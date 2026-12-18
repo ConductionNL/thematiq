@@ -14,6 +14,9 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Server\Controller;
 
 use OC\AppFramework\Http\Dispatcher;
+use OCA\Thematiq\Service\TokenSetEntryBuilder;
+use OCA\Thematiq\Service\TokenSetShippedWarnings;
+use OCA\Thematiq\Service\TokenSetWarningsCache;
 use OCA\Thematiq\AppInfo\Application;
 use OCA\Thematiq\AppInfo\OwnClassAutoloader;
 use OCA\Thematiq\Capabilities;
@@ -235,6 +238,9 @@ use ReflectionProperty;
 #[UsesClass(ConfigSourceSwitch::class)]
 #[UsesClass(DecodedJsonFile::class)]
 #[UsesClass(\OCA\Thematiq\Service\TokenSetCatalogueLevel::class)]
+#[UsesClass(TokenSetEntryBuilder::class)]
+#[UsesClass(TokenSetShippedWarnings::class)]
+#[UsesClass(TokenSetWarningsCache::class)]
 class RestrictedSetRequestPathTest extends TestCase {
 
 	use RestrictedSetFixture;

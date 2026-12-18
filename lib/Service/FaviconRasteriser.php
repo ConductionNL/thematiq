@@ -59,7 +59,7 @@ class FaviconRasteriser {
 	 *
 	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-favicon-is-a-core-image-slot-the-theming-sync-may-fill-req-tplat-003
 	 */
-	public function rasterPath(string $path): ?string {
+	public function rasterPath(string $path): string|null {
 		$mime = mime_content_type($path);
 		if ($mime === false || str_starts_with($mime, 'image/svg') === false) {
 			return $path;
@@ -70,13 +70,24 @@ class FaviconRasteriser {
 			return null;
 		}
 
+		return $this->writePng(png: $png);
+	}//end rasterPath()
+
+	/**
+	 * Write PNG bytes to a temporary file.
+	 *
+	 * @param string $png The PNG bytes.
+	 *
+	 * @return string|null The temporary file's path, or null when it cannot be written.
+	 */
+	private function writePng(string $png): string|null {
 		$target = $this->tempManager->getTemporaryFile('.png');
 		if ($target === false || file_put_contents($target, $png) === false) {
 			return null;
 		}
 
 		return $target;
-	}//end rasterPath()
+	}//end writePng()
 
 	/**
 	 * Render an SVG to a square PNG, centred on a transparent ground.

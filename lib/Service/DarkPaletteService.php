@@ -773,7 +773,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 *
 	 * @return string|null The CSS, or null when the set has no stylesheet.
 	 */
-	private function readTokenCss(string $setId): ?string {
+	private function readTokenCss(string $setId): string|null {
 		$name = 'css/tokens/' . $setId . '.css';
 		if ($this->isUploaded(setId: $setId) === true) {
 			return $this->store->read(name: $name);
@@ -951,6 +951,18 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			}
 		}
 
+		return $this->withBackgroundFallback(declarations: $declarations, theming: $theming);
+	}//end resolveLightDeclarations()
+
+	/**
+	 * The declarations with the set's theming background, when no explicit background token is declared.
+	 *
+	 * @param array<string, string> $declarations The merged light declarations.
+	 * @param array<string, mixed> $theming The set's theming metadata.
+	 *
+	 * @return array<string, string> The declarations.
+	 */
+	private function withBackgroundFallback(array $declarations, array $theming): array {
 		if (isset($declarations['--nldesign-color-background']) === false
 			&& isset($theming['background_color']) === true
 			&& is_string($theming['background_color']) === true
@@ -959,7 +971,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		}
 
 		return $declarations;
-	}//end resolveLightDeclarations()
+	}//end withBackgroundFallback()
 
 	/**
 	 * Derive the dark declarations for every literal color token in the
@@ -1160,12 +1172,12 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 
 		[$hue, $darkSaturation, $darkLightness] = $this->darkHsl(token: $token, hsl: $this->rgbToHsl(rgb: $rgb));
 
-		$darkRgb = $this->hslToRgb(hue: $hue, saturation: $darkSaturation, lightness: $darkLightness);
+		$darkRgb = $this->hslToRgb(hsl: [$hue, $darkSaturation, $darkLightness]);
 
 		if ($token === '--nldesign-color-background'
 			&& $this->luminanceOf(rgb: $darkRgb) > self::PAGE_BACKGROUND_MAX_LUMINANCE
 		) {
-			$darkRgb = $this->hslToRgb(hue: $hue, saturation: $darkSaturation, lightness: self::PAGE_BACKGROUND_DARK_LIGHTNESS);
+			$darkRgb = $this->hslToRgb(hsl: [$hue, $darkSaturation, self::PAGE_BACKGROUND_DARK_LIGHTNESS]);
 		}
 
 		return $this->rgbToHex(rgb: $darkRgb);
@@ -1543,8 +1555,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 
 		$declarations[$fgName] = $this->repairForeground(
 			fgValue: $declarations[$fgName],
-			bgValue: $bgValue,
-			threshold: $warning['threshold']
+			against: ['background' => $bgValue, 'threshold' => $warning['threshold']]
 		);
 
 		return $declarations;
@@ -1644,7 +1655,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	private function pairBackground(array $declarations, string $token): ?string {
 		$wash = [];
 		if (preg_match(self::WASH_PATTERN, $token, $wash) === 1) {
-			return $this->washOver(declarations: $declarations, token: $wash[1], percent: (int)$wash[2], under: $wash[3]);
+			return $this->washOver(declarations: $declarations, wash: $wash);
 		}
 
 		if (str_starts_with($token, 'var(') === true) {
@@ -1699,31 +1710,30 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * Nextcloud's dark navigation for `transparent`, else the colour named.
 	 *
 	 * @param array<string, string> $declarations The dark declarations.
-	 * @param string $token The washed token.
-	 * @param int $percent Its share, 0 to 100.
-	 * @param string $under `transparent` or a hex colour.
+	 * @param array<int, string> $wash The WASH_PATTERN match: the washed token, its share (0 to 100) and
+	 *     what it lies over, `transparent` or a hex colour.
 	 *
 	 * @return string|null The composited hex, or null when the token is absent or not a colour.
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	private function washOver(array $declarations, string $token, int $percent, string $under = 'transparent'): ?string {
-		$value = ($declarations[$token] ?? null);
+	private function washOver(array $declarations, array $wash): string|null {
+		$value = ($declarations[$wash[1]] ?? null);
 		if ($value === null) {
 			return null;
 		}
 
 		$top = $this->contrast->parseColor(value: $value);
-		if ($this->isTransparent(value: $under) === true) {
-			$under = self::NEXTCLOUD_DARK_MAIN_BACKGROUND;
+		if ($this->isTransparent(value: $wash[3]) === true) {
+			$wash[3] = self::NEXTCLOUD_DARK_MAIN_BACKGROUND;
 		}
 
-		$ground = $this->contrast->parseColor(value: $under);
+		$ground = $this->contrast->parseColor(value: $wash[3]);
 		if ($top === null || $ground === null) {
 			return null;
 		}
 
-		return $this->blend(top: $top, under: $ground, share: ($percent / 100));
+		return $this->blend(top: $top, under: $ground, share: ((int)$wash[2] / 100));
 	}//end washOver()
 
 	/**
@@ -1768,16 +1778,17 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * higher ratio and log a warning naming the pair and the snap.
 	 *
 	 * @param string $fgValue The current foreground value.
-	 * @param string $bgValue The background value (never modified here).
-	 * @param float $threshold The AA threshold this pair must reach.
+	 * @param array{background: string, threshold: float} $against The background value (never modified here)
+	 *     and the AA threshold this pair must reach.
 	 *
 	 * @return string The repaired (or snapped) foreground hex value.
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	private function repairForeground(string $fgValue, string $bgValue, float $threshold): string {
+	private function repairForeground(string $fgValue, array $against): string {
+		$threshold = $against['threshold'];
 		$fgRgb = $this->contrast->parseColor(value: $fgValue);
-		$bgRgb = $this->contrast->parseColor(value: $bgValue);
+		$bgRgb = $this->contrast->parseColor(value: $against['background']);
 		if ($fgRgb === null || $bgRgb === null) {
 			// Unevaluated — nothing literal to adjust.
 			return $fgValue;
@@ -1793,15 +1804,13 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 
 		$candidateL = $this->passingLightness(
 			hsl: [$hue, $saturation, $lightness],
-			background: $bgRgb,
-			threshold: $threshold,
-			direction: $direction
+			goal: ['background' => $bgRgb, 'threshold' => $threshold, 'direction' => $direction]
 		);
 		if ($candidateL !== null) {
-			return $this->rgbToHex(rgb: $this->hslToRgb(hue: $hue, saturation: $saturation, lightness: $candidateL));
+			return $this->rgbToHex(rgb: $this->hslToRgb(hsl: [$hue, $saturation, $candidateL]));
 		}
 
-		return $this->snapForeground(bgRgb: $bgRgb, threshold: $threshold, originalFg: $fgValue);
+		return $this->snapForeground(bgRgb: $bgRgb, failing: ['threshold' => $threshold, 'original' => $fgValue]);
 	}//end repairForeground()
 
 	/**
@@ -1809,21 +1818,20 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * until the ratio clears the threshold.
 	 *
 	 * @param array{0: float, 1: float, 2: float} $hsl The foreground's hue, saturation and lightness.
-	 * @param array<int, int> $background The background colour.
-	 * @param float $threshold The ratio to clear.
-	 * @param float $direction The direction to step in.
+	 * @param array{background: array<int, int>, threshold: float, direction: float} $goal The background colour,
+	 *     the ratio to clear and the direction to step in.
 	 *
 	 * @return float|null The first passing lightness, or null when none of the steps passes.
 	 */
-	private function passingLightness(array $hsl, array $background, float $threshold, float $direction): ?float {
+	private function passingLightness(array $hsl, array $goal): ?float {
 		[$hue, $saturation, $candidateL] = $hsl;
 		$step = self::INITIAL_STEP;
 
 		for ($i = 0; $i < self::MAX_BINARY_STEPS; $i++) {
-			$candidateL = $this->clamp(value: ($candidateL + ($direction * $step)), min: 0.0, max: 1.0);
-			$candidateRgb = $this->hslToRgb(hue: $hue, saturation: $saturation, lightness: $candidateL);
+			$candidateL = $this->clamp(value: ($candidateL + ($goal['direction'] * $step)), min: 0.0, max: 1.0);
+			$candidateRgb = $this->hslToRgb(hsl: [$hue, $saturation, $candidateL]);
 
-			if ($this->contrast->ratio(first: $candidateRgb, second: $background) >= $threshold) {
+			if ($this->contrast->ratio(first: $candidateRgb, second: $goal['background']) >= $goal['threshold']) {
 				return $candidateL;
 			}
 
@@ -1838,14 +1846,14 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * comes closest to passing) against the background, logging a warning.
 	 *
 	 * @param array{0:int,1:int,2:int} $bgRgb The background RGB.
-	 * @param float $threshold The AA threshold.
-	 * @param string $originalFg The original (failing) foreground value, for the log message.
+	 * @param array{threshold: float, original: string} $failing The AA threshold and the original (failing)
+	 *     foreground value, for the log message.
 	 *
 	 * @return string The snapped hex value.
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	private function snapForeground(array $bgRgb, float $threshold, string $originalFg): string {
+	private function snapForeground(array $bgRgb, array $failing): string {
 		$whiteRgb = ($this->contrast->parseColor(value: self::NEAR_WHITE) ?? [235, 235, 235]);
 		$blackRgb = ($this->contrast->parseColor(value: self::NEAR_BLACK) ?? [17, 17, 17]);
 
@@ -1861,8 +1869,8 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			'NL Design dark-variant contrast repair could not reach {threshold}:1 within the bounded '
 			. 'search; snapped {original} to {chosen}.',
 			[
-				'threshold' => $threshold,
-				'original' => $originalFg,
+				'threshold' => $failing['threshold'],
+				'original' => $failing['original'],
 				'chosen' => $chosen,
 			]
 		);
@@ -2167,7 +2175,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			}
 
 			$lightness = max(0.0, ($lightness - self::STATUS_TINT_STEP));
-			$candidate = $this->hslToRgb(hue: $hue, saturation: $saturation, lightness: $lightness);
+			$candidate = $this->hslToRgb(hsl: [$hue, $saturation, $lightness]);
 		}
 
 		if ($candidate === $tint) {
@@ -2526,22 +2534,22 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		$delta = ($max - $min);
 		$h = $this->hueDegrees(channels: [$r, $g, $b], delta: $delta);
 
-		return [$h, $this->hslSaturation(delta: $delta, max: $max, min: $min, lightness: $l), $l];
+		return [$h, $this->hslSaturation(range: [$max, $min], lightness: $l), $l];
 	}//end rgbToHsl()
 
 	/**
 	 * The HSL saturation of a colour that is not grey.
 	 *
-	 * @param float $delta The spread between the largest and the smallest channel (non-zero).
-	 * @param float $max The largest channel.
-	 * @param float $min The smallest channel.
+	 * @param array{0: float, 1: float} $range The largest and the smallest channel (they differ).
 	 * @param float $lightness The HSL lightness.
 	 *
 	 * @return float The saturation in [0, 1].
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	private function hslSaturation(float $delta, float $max, float $min, float $lightness): float {
+	private function hslSaturation(array $range, float $lightness): float {
+		[$max, $min] = $range;
+		$delta = ($max - $min);
 		if ($lightness > 0.5) {
 			return ($delta / (2 - $max - $min));
 		}
@@ -2609,15 +2617,15 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	/**
 	 * Convert [hue, saturation, lightness] to an RGB triple.
 	 *
-	 * @param float $hue Hue in degrees [0, 360).
-	 * @param float $saturation Saturation in [0, 1].
-	 * @param float $lightness Lightness in [0, 1].
+	 * @param array{0: float, 1: float, 2: float} $hsl Hue in degrees [0, 360), saturation in [0, 1] and
+	 *     lightness in [0, 1].
 	 *
 	 * @return array{0:int,1:int,2:int} The RGB triple (0-255 each).
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	private function hslToRgb(float $hue, float $saturation, float $lightness): array {
+	private function hslToRgb(array $hsl): array {
+		[$hue, $saturation, $lightness] = $hsl;
 		$saturation = $this->clamp(value: $saturation, min: 0.0, max: 1.0);
 		$lightness = $this->clamp(value: $lightness, min: 0.0, max: 1.0);
 
@@ -2627,12 +2635,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			return [$v, $v, $v];
 		}
 
-		$q = (($lightness + $saturation) - ($lightness * $saturation));
-		if ($lightness < 0.5) {
-			$q = ($lightness * (1 + $saturation));
-		}
-
-		$p = ((2 * $lightness) - $q);
+		$pq = $this->hslIntermediates(saturation: $saturation, lightness: $lightness);
 
 		// Use fmod(), not `%` — see the rgbToHsl() note above.
 		$hNorm = (fmod($hue, 360) / 360);
@@ -2640,27 +2643,41 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			$hNorm += 1;
 		}
 
-		$r = $this->hueToRgbChannel(p: $p, q: $q, t: ($hNorm + (1 / 3)));
-		$g = $this->hueToRgbChannel(p: $p, q: $q, t: $hNorm);
-		$b = $this->hueToRgbChannel(p: $p, q: $q, t: ($hNorm - (1 / 3)));
-
-		return [
-			$this->toByte(unit: $r),
-			$this->toByte(unit: $g),
-			$this->toByte(unit: $b),
-		];
+		return array_map(
+			fn (float $t): int => $this->toByte(unit: $this->hueToRgbChannel(pq: $pq, t: $t)),
+			[($hNorm + (1 / 3)), $hNorm, ($hNorm - (1 / 3))]
+		);
 	}//end hslToRgb()
+
+	/**
+	 * The P and Q intermediates of the HSL->RGB conversion.
+	 *
+	 * @param float $saturation Saturation in [0, 1].
+	 * @param float $lightness Lightness in [0, 1].
+	 *
+	 * @return array{0: float, 1: float} P and Q.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function hslIntermediates(float $saturation, float $lightness): array {
+		$q = (($lightness + $saturation) - ($lightness * $saturation));
+		if ($lightness < 0.5) {
+			$q = ($lightness * (1 + $saturation));
+		}
+
+		return [((2 * $lightness) - $q), $q];
+	}//end hslIntermediates()
 
 	/**
 	 * One channel of the standard HSL->RGB conversion.
 	 *
-	 * @param float $p The P intermediate.
-	 * @param float $q The Q intermediate.
+	 * @param array{0: float, 1: float} $pq The P and Q intermediates.
 	 * @param float $t The hue-shifted normalised position.
 	 *
 	 * @return float The channel value in [0, 1].
 	 */
-	private function hueToRgbChannel(float $p, float $q, float $t): float {
+	private function hueToRgbChannel(array $pq, float $t): float {
+		[$p, $q] = $pq;
 		$t = $this->wrapHue(t: $t);
 
 		if ($t < (1 / 6)) {

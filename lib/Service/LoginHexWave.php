@@ -131,14 +131,28 @@ final class LoginHexWave {
 	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md#requirement-a-token-set-may-draw-the-hex-wave-behind-its-login-page
 	 */
 	public static function isOrigin(mixed $value): bool {
-		if (is_int($value) === true || is_float($value) === true) {
-			return ($value >= 0 && $value <= 10000);
-		}
-
-		if (is_string($value) === true && preg_match('/^(100|[0-9]{1,2})(\.[0-9]+)?%$/', $value) === 1) {
-			return (float) $value <= 100;
-		}
-
-		return false;
+		return (self::isPxOrigin(value: $value) === true || self::isPercentOrigin(value: $value) === true);
 	}//end isOrigin()
+
+	/**
+	 * Whether a value is a number of px from 0 to 10000.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True when it is.
+	 */
+	private static function isPxOrigin(mixed $value): bool {
+		return ((is_int($value) === true || is_float($value) === true) && $value >= 0 && $value <= 10000);
+	}//end isPxOrigin()
+
+	/**
+	 * Whether a value is a percentage from 0 to 100.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True when it is.
+	 */
+	private static function isPercentOrigin(mixed $value): bool {
+		return (is_string($value) === true && preg_match('/^(100|[0-9]{1,2})(\.[0-9]+)?%$/', $value) === 1 && (float) $value <= 100);
+	}//end isPercentOrigin()
 }//end class

@@ -88,6 +88,10 @@ use RuntimeException;
  * @uses   \OCA\Thematiq\Service\TokenSetDownload
  * @uses   \OCA\Thematiq\Service\TypedValue
  * @uses   \OCA\Thematiq\Service\TokenReference
+ * @uses   \OCA\Thematiq\Service\ColourBlend
+ * @uses   \OCA\Thematiq\Service\ContrastActionCheck
+ * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
+ * @uses   \OCA\Thematiq\Service\CssVarResolver
  */
 class TokenSetConverterGoldenTest extends TestCase {
 

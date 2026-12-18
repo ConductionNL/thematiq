@@ -216,7 +216,7 @@ class ShellCatalogueFonts {
 	 *
 	 * @return string|null The SPDX identifier, or null when a file has none of its own or they differ.
 	 */
-	private function statedLicence(array $files, array $annotations): ?string {
+	private function statedLicence(array $files, array $annotations): string|null {
 		$licence = null;
 		foreach ($files as $file) {
 			$found = $this->ownLicenceOf(file: $file, annotations: $annotations);

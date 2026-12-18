@@ -57,7 +57,7 @@ class SetFileReader {
 	 *
 	 * @spec openspec/specs/runtime-file-storage/spec.md
 	 */
-	public function read(string $appPath, string $name, ?RuntimeFileStore $store): ?string {
+	public function read(string $appPath, string $name, RuntimeFileStore|null $store): string|null {
 		if ($store !== null && preg_match(self::UPLOADED, $name) === 1) {
 			return $store->read(name: $name);
 		}
@@ -211,7 +211,7 @@ class SetFileReader {
 	 *
 	 * @spec openspec/specs/runtime-file-storage/spec.md
 	 */
-	public function darkDeclarations(string $appPath, string $id, ?RuntimeFileStore $store): array {
+	public function darkDeclarations(string $appPath, string $id, RuntimeFileStore|null $store): array {
 		$css = (string)$this->read(appPath: $appPath, name: 'css/tokens/dark/' . $id . '.css', store: $store);
 		$start = strpos($css, 'body[data-theme-dark]');
 		if ($start === false) {

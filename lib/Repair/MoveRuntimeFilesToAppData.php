@@ -127,17 +127,7 @@ class MoveRuntimeFilesToAppData implements IRepairStep {
 	private function candidates(string $appPath): array {
 		$names = [];
 		foreach (self::CANDIDATES as $pattern) {
-			$paths = glob($appPath . '/' . $pattern);
-			if ($paths === false) {
-				continue;
-			}
-
-			foreach ($paths as $path) {
-				$name = substr($path, (strlen($appPath) + 1));
-				if (is_file($path) === true && $this->names->isAllowed(name: $name) === true) {
-					$names[] = $name;
-				}
-			}
+			$names = array_merge($names, $this->namesMatching(appPath: $appPath, pattern: $pattern));
 		}
 
 		$names = array_values(array_unique($names));
@@ -145,6 +135,31 @@ class MoveRuntimeFilesToAppData implements IRepairStep {
 
 		return $names;
 	}//end candidates()
+
+	/**
+	 * The allowed file names in the app directory that match one glob pattern.
+	 *
+	 * @param string $appPath The app directory.
+	 * @param string $pattern The glob pattern, relative to the app directory.
+	 *
+	 * @return array<int, string> App-relative names.
+	 */
+	private function namesMatching(string $appPath, string $pattern): array {
+		$paths = glob($appPath . '/' . $pattern);
+		if ($paths === false) {
+			return [];
+		}
+
+		$names = [];
+		foreach ($paths as $path) {
+			$name = substr($path, (strlen($appPath) + 1));
+			if (is_file($path) === true && $this->names->isAllowed(name: $name) === true) {
+				$names[] = $name;
+			}
+		}
+
+		return $names;
+	}//end namesMatching()
 
 	/**
 	 * Copy one file into the store unless the store already holds it, then remove the original.

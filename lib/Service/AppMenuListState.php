@@ -51,12 +51,12 @@ class AppMenuListState {
 	public function __construct(
 		private readonly AppMenuOrder $order,
 		private readonly IUserSession $userSession,
-		private readonly ?AppMenuPins $pins = null,
-		private readonly ?AppMenuSettings $settings = null,
-		private readonly ?IURLGenerator $urls = null,
-		private readonly ?IGroupManager $groups = null,
-		private readonly ?AppMenuLegacyExternalApps $legacy = null,
-		private readonly ?WalkthroughPreferences $walkthrough = null,
+		private readonly AppMenuPins|null $pins = null,
+		private readonly AppMenuSettings|null $settings = null,
+		private readonly IURLGenerator|null $urls = null,
+		private readonly IGroupManager|null $groups = null,
+		private readonly AppMenuLegacyExternalApps|null $legacy = null,
+		private readonly WalkthroughPreferences|null $walkthrough = null,
 	) {
 	}//end __construct()
 
@@ -205,12 +205,10 @@ class AppMenuListState {
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
 	 */
 	private function withConfigured(array $apps, IL10N $l): ?array {
-		$icons = AppMenuExternalApp::icons();
-		$stroke = AppMenuExternalApp::strokeIcons();
 		$section = ['title' => $l->t('External apps'), 'note' => $l->t('opens in a new tab'), 'apps' => []];
 		foreach ($apps as $app) {
 			if ($app['visible'] === true) {
-				$section['apps'][] = $this->externalEntry(app: $app, l: $l, icons: $icons, stroke: $stroke);
+				$section['apps'][] = $this->externalEntry(app: $app, l: $l);
 			}
 		}
 
@@ -226,14 +224,12 @@ class AppMenuListState {
 	 *
 	 * @param array<string, mixed> $app The configured external app.
 	 * @param IL10N $l The language of this request.
-	 * @param array<string, string> $icons The library icons by name.
-	 * @param array<int, string> $stroke The names of the icons drawn as strokes.
 	 *
 	 * @return array<string, mixed> The entry.
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
 	 */
-	private function externalEntry(array $app, IL10N $l, array $icons, array $stroke): array {
+	private function externalEntry(array $app, IL10N $l): array {
 		$entry = [
 			'key' => AppMenuExternalApp::key(app: $app),
 			'label' => AppMenuExternalApp::inLanguage(value: $app['title'], language: $l->getLanguageCode()),
@@ -241,13 +237,35 @@ class AppMenuListState {
 			'url' => $app['url'],
 			'icon' => '',
 		];
+
+		return array_merge($entry, $this->externalIcon(app: $app));
+	}//end externalEntry()
+
+	/**
+	 * The icon fields of one external app: a library glyph or an uploaded image.
+	 *
+	 * @param array<string, mixed> $app The configured external app.
+	 *
+	 * @return array<string, mixed> The `icon`/`stroke` or `iconUrl` fields.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - AppMenuExternalApp holds the icon tables.
+	 */
+	private function externalIcon(array $app): array {
 		if (isset($app['icon']['library']) === true) {
-			$entry['icon'] = $icons[$app['icon']['library']];
-			$entry['stroke'] = in_array($app['icon']['library'], $stroke, true);
-		} elseif ($this->urls !== null) {
-			$entry['iconUrl'] = $this->urls->linkToRoute('thematiq.appMenuSettings.icon', ['id' => $app['icon']['upload']]);
+			$library = $app['icon']['library'];
+
+			$icons = AppMenuExternalApp::icons();
+			$stroke = in_array($library, AppMenuExternalApp::strokeIcons(), true);
+
+			return ['icon' => $icons[$library], 'stroke' => $stroke];
 		}
 
-		return $entry;
-	}//end externalEntry()
+		if ($this->urls === null) {
+			return [];
+		}
+
+		return ['iconUrl' => $this->urls->linkToRoute('thematiq.appMenuSettings.icon', ['id' => $app['icon']['upload']])];
+	}//end externalIcon()
 }//end class

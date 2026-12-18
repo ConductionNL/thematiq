@@ -223,8 +223,11 @@ class BrandFormService {
 		return match ((string)($rule[0] ?? '')) {
 			'from' => $first,
 			'onColor' => $this->onColor(background: $first),
-			'darken' => $this->darken(value: $first, fraction: (float)($rule[2] ?? 0)),
-			'mix' => $this->mix(value: $first, with: (string)($known[(string)($rule[2] ?? '')] ?? ''), weight: (float)($rule[3] ?? 1)),
+			'darken' => (new ColourBlend(contrast: $this->contrast))->darken(value: $first, fraction: (float)($rule[2] ?? 0)),
+			'mix' => (new ColourBlend(contrast: $this->contrast))->mix(
+				value: $first,
+				with: ['colour' => (string)($known[(string)($rule[2] ?? '')] ?? ''), 'weight' => (float)($rule[3] ?? 1)],
+			),
 			'legible' => $this->legible(value: $first, background: $known['background'], fallback: (string)($defaults[$token] ?? '')),
 			default => (string)($defaults[$token] ?? ''),
 		};
@@ -238,6 +241,8 @@ class BrandFormService {
 	 * @return string The colour.
 	 *
 	 * @throws InvalidArgumentException When it is not `#rgb` or `#rrggbb`.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - ColourBlend holds the pure colour maths.
 	 */
 	private function hex(string $value): string {
 		$value = strtolower(trim($value));
@@ -247,7 +252,7 @@ class BrandFormService {
 
 		$rgb = (array)$this->contrast->parseColor(value: $value);
 
-		return $this->toHex(rgb: [(int)$rgb[0], (int)$rgb[1], (int)$rgb[2]]);
+		return ColourBlend::toHex(rgb: [(int)$rgb[0], (int)$rgb[1], (int)$rgb[2]]);
 	}//end hex()
 
 	/**
@@ -300,59 +305,4 @@ class BrandFormService {
 
 		return round($this->contrast->ratio(first: $one, second: $two), 2);
 	}//end ratio()
-
-	/**
-	 * Darken a colour. Mirrors `darken()` in `js/lib/tokenConverter.js` and `TokenSetConverterService`.
-	 *
-	 * @param string $value The colour.
-	 * @param float $fraction 0 unchanged, 1 black.
-	 *
-	 * @return string The colour.
-	 */
-	private function darken(string $value, float $fraction): string {
-		$rgb = $this->contrast->parseColor(value: $value);
-		if ($rgb === null) {
-			return $value;
-		}
-
-		$factor = (1 - min(1, max(0, $fraction)));
-
-		return $this->toHex(rgb: array_map(fn (int $channel): int => max(0, (int)round($channel * $factor)), $rgb));
-	}//end darken()
-
-	/**
-	 * Mix two colours; `weight` is the share of the first kept. Mirrors `mix()` in `js/lib/tokenConverter.js`.
-	 *
-	 * @param string $value The first colour.
-	 * @param string $with The second colour.
-	 * @param float $weight Share of the first (0-1).
-	 *
-	 * @return string The colour.
-	 */
-	private function mix(string $value, string $with, float $weight): string {
-		$base = $this->contrast->parseColor(value: $value);
-		$other = $this->contrast->parseColor(value: $with);
-		if ($base === null || $other === null) {
-			return $value;
-		}
-
-		$share = min(1, max(0, $weight));
-		$out = [];
-		foreach ([0, 1, 2] as $index) {
-			$out[] = (int)round(($base[$index] * $share) + ($other[$index] * (1 - $share)));
-		}
-
-		return $this->toHex(rgb: $out);
-	}//end mix()
-
-	/**
-	 * Render an RGB triple as `#rrggbb`.
-	 *
-	 * @param array<int, int> $rgb The channels.
-	 *
-	 * @return string The colour.
-	 */
-	private function toHex(array $rgb): string {
-		return sprintf('#%02x%02x%02x', max(0, min(255, $rgb[0])), max(0, min(255, $rgb[1])), max(0, min(255, $rgb[2])));
-	}//end toHex()
 }//end class

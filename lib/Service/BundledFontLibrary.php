@@ -155,7 +155,7 @@ class BundledFontLibrary {
 	 *
 	 * @return array{family: string, file: string, weight: string, style: string}|null Null without a family or a WOFF2 file.
 	 */
-	private function faceIn(string $block): ?array {
+	private function faceIn(string $block): array|null {
 		if (preg_match('/font-family:\s*[\'"]([^\'"]+)[\'"]/', $block, $family) !== 1
 			|| preg_match('/url\([\'"]?([^\'")]+\.woff2)[\'"]?\)/', $block, $file) !== 1
 		) {
@@ -183,7 +183,7 @@ class BundledFontLibrary {
 	 *
 	 * @return string|null Null when a file has no stated licence or the files disagree.
 	 */
-	private function licenceOf(array $faces, array $annotations): ?string {
+	private function licenceOf(array $faces, array $annotations): string|null {
 		$licence = null;
 		foreach ($faces as $face) {
 			$found = $this->licences->licenceOf(file: $face['file'], annotations: $annotations);
