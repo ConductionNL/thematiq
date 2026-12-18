@@ -3508,8 +3508,8 @@
 				"en": "Welcome back"
 			},
 			"subtitle": {
-				"nl": "Log in op je werkplek bij Office EU.",
-				"en": "Sign in to your workplace at Office EU."
+				"nl": "Log in op je Europese werkplek, 100% in de EU.",
+				"en": "Sign in to your European workplace, 100% in the EU."
 			},
 			"sso_label": {
 				"nl": "Inloggen met je Office EU-account",
@@ -3532,8 +3532,8 @@
 				"en": "or with a password"
 			},
 			"footer": {
-				"nl": "Office EU · werkplek op Nextcloud Hub · gehost in de EU",
-				"en": "Office EU · workplace on Nextcloud Hub · hosted in the EU"
+				"nl": "Office EU · 100% Europees · gehost in de EU · open source",
+				"en": "Office EU · 100% European · hosted in the EU · open source"
 			}
 		},
 		"files_details": {

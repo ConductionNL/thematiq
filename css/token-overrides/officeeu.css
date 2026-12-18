@@ -946,36 +946,145 @@ body#body-login .input-field__input:focus-visible,
 	font-size: var(--thematiq-bar-search-size);
 }
 
-/* THE LOGIN BAND (SignIn.buildmap.md, boards SignIn and SignInDark): a navy
- * band of 300px (200px on a phone) behind the white wordmark, the yellow
- * block of the tag line top right; the card sits half on it. Navy and
- * yellow are the bar's tokens, so the dark scheme follows them. */
-:root body#body-login {
-	background-image: linear-gradient(
-		to bottom,
-		var(--officeeu-bar) 0 300px,
-		transparent 300px
-	) !important;
-	background-repeat: no-repeat !important;
+/* THE SIGNATURE SIGN-IN (SignInSignature.buildmap.md, boards SignInSignature,
+ * -Dark, -Phone, -PhoneDark): the page is the world of the concept. The
+ * navy band with its large tags, the seven product tabs on the edge and the
+ * desk with the pale and the solid tags are one animated SVG on
+ * body#body-login::before; the yellow EU tag at the end of the line is
+ * ::after. Nothing on the page itself animates: the motion lives inside the
+ * background image, and the one animation on the page is the stamp of the
+ * EU tag. The tokens name the motion in the engine's own vocabulary; the url
+ * resolves against this sheet, which also reads it. */
+:root {
+	--brand-motion: on;
+	--brand-motion-kind: label;
+	--brand-motion-loop: 16s;
+	--brand-motion-easing: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--brand-motion-surface: body;
+	--brand-motion-image: url('../../img/brand-motion/officeeu/label-line.svg');
+	--brand-motion-image-still: url('../../img/brand-motion/officeeu/label-line-still.svg');
+	--officeeu-eu-tag-shape: radial-gradient(
+		circle 4.8px at 0 68%,
+		transparent 99%,
+		#000 100%
+	);
 }
 
-:root body#body-login::after {
+:root body#body-login {
+	position: relative;
+	background-image: none !important;
+}
+
+:root body#body-login::before {
 	content: '';
 	position: absolute;
-	top: 0;
+	inset: 0;
 	inset-inline-end: 0;
-	width: 96px;
-	height: 4px;
-	background: var(--officeeu-bar-tag);
+	bottom: 0;
+	width: auto;
+	height: auto;
+	min-height: 1020px;
+	background: transparent var(--brand-motion-image) center top / 1440px 1020px
+		no-repeat;
+	opacity: 1;
+	pointer-events: none;
+	z-index: 0;
 }
 
-@media (max-width: 480px) {
-	:root body#body-login {
-		background-image: linear-gradient(
-			to bottom,
-			var(--officeeu-bar) 0 200px,
-			transparent 200px
-		) !important;
+:root body#body-login > .wrapper,
+:root body#body-login > footer {
+	position: relative;
+	z-index: 1;
+}
+
+/* The EU tag: the item shape with the word on it. Its right edge sits where
+ * the line ends in the image (x 1392 of 1440, centred), so it follows the
+ * image on a wide window too. */
+:root body#body-login::after {
+	content: 'EU';
+	position: absolute;
+	top: 280px;
+	inset-inline-end: calc(50% - 672px);
+	width: 96px;
+	height: 40px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--officeeu-bar-tag);
+	color: var(--officeeu-bar-tag-ink);
+	font: 700 18px/1 Montserrat, system-ui, sans-serif;
+	letter-spacing: 0.04em;
+	border-radius: 5px;
+	-webkit-mask-image: var(--officeeu-eu-tag-shape);
+	mask-image: var(--officeeu-eu-tag-shape);
+	transform-origin: 50% 50%;
+	animation: thematiq-brand-motion-press 16s cubic-bezier(0.2, 0.8, 0.2, 1)
+		infinite both;
+	pointer-events: none;
+	z-index: 2;
+}
+
+/* The stamp at 11.2 s of the 16 s cycle; the ring that grows out of it lives
+ * in the image on the same clock. */
+@keyframes thematiq-brand-motion-press {
+	0%,
+	70% {
+		transform: scale(1);
+	}
+
+	71.5% {
+		transform: scale(1.16);
+	}
+
+	75%,
+	100% {
+		transform: scale(1);
+	}
+}
+
+@media (max-width: 759px) {
+	:root {
+		--brand-motion-image: url('../../img/brand-motion/officeeu/label-line-phone.svg');
+		--brand-motion-image-still: url('../../img/brand-motion/officeeu/label-line-phone-still.svg');
+	}
+
+	:root body#body-login::before {
+		min-height: 940px;
+		background-size: 390px 940px;
+	}
+
+	:root body#body-login::after {
+		top: 128px;
+		inset-inline-end: calc(50% - 187px);
+		width: 52px;
+		height: 26px;
+		font-size: 13px;
+		border-radius: 3.25px;
+		-webkit-mask-image: radial-gradient(
+			circle 3.12px at 0 68%,
+			transparent 99%,
+			#000 100%
+		);
+		mask-image: radial-gradient(
+			circle 3.12px at 0 68%,
+			transparent 99%,
+			#000 100%
+		);
+	}
+
+	/* The strip of tabs sits above the card on a phone. */
+	:root body#body-login .wrapper {
+		padding-top: 96px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root body#body-login::before {
+		background-image: var(--brand-motion-image-still);
+	}
+
+	:root body#body-login::after {
+		animation: none;
 	}
 }
 
@@ -989,6 +1098,18 @@ body#body-login .input-field__input:focus-visible,
  * visible edge (its inner sheets take the card's colour), the fields on the
  * dark bar navy with a #b8b9cc edge. */
 @media (prefers-color-scheme: dark) {
+	:root {
+		--brand-motion-image: url('../../img/brand-motion/officeeu/label-line-dark.svg');
+		--brand-motion-image-still: url('../../img/brand-motion/officeeu/label-line-still-dark.svg');
+	}
+
+	@media (max-width: 759px) {
+		:root {
+			--brand-motion-image: url('../../img/brand-motion/officeeu/label-line-phone-dark.svg');
+			--brand-motion-image-still: url('../../img/brand-motion/officeeu/label-line-phone-still-dark.svg');
+		}
+	}
+
 	:root body#body-login {
 		background-color: #06060f !important;
 	}

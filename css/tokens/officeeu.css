@@ -205,9 +205,11 @@
 	--nl-color-red-text: #B42318;
 	--nl-color-teal-text: #007A80;
 	--nl-color-grey-text: #414651;
-	/* The login watermark: the mark in grey, large and faint. */
-	--nldesign-login-watermark-image: url('../../img/logos/officeeu-emblem-grey.svg');
-	--nldesign-login-watermark-opacity: 0.08;
+	/* No login watermark: the signature sign-in draws the whole page and a
+	 * half-cut emblem in the corner would read as a leftover (SignInSignature
+	 * build map). The login page's ::before is the signature, see
+	 * css/token-overrides/officeeu.css. */
+	--nldesign-login-watermark-image: none;
 	/* The motif, the tag line (boards officeeu/Header and SignIn): a 4px
 	 * navy line that ends in a 96px yellow block, along the top of the bar
 	 * and the login card. For the component library, which draws three
