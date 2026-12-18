@@ -194,17 +194,7 @@ class ExternalApps {
 	private function normalizeAll(array $urls): array {
 		$refused = [];
 		$clean   = [];
-		foreach ($urls as $key => $url) {
-			$key = (string)$key;
-			if ($key !== self::OPENPROJECT && isset(self::APPS[$key]) === false) {
-				continue;
-			}
-
-			if (is_string($url) === false) {
-				$url = '';
-			}
-
-			$url        = trim($url);
+		foreach ($this->knownAddresses(urls: $urls) as $key => $url) {
 			$normalized = $this->openProject->normalize(value: $url);
 			if ($url !== '' && $normalized === null) {
 				$refused[] = $key;
@@ -216,6 +206,28 @@ class ExternalApps {
 
 		return [$clean, $refused];
 	}//end normalizeAll()
+
+	/**
+	 * The trimmed string addresses of the known apps; other keys are left out, other values read as empty.
+	 *
+	 * @param array<mixed> $urls The addresses by key.
+	 *
+	 * @return array<string, string>
+	 */
+	private function knownAddresses(array $urls): array {
+		$known = [];
+		foreach ($urls as $key => $url) {
+			$key = (string)$key;
+			if ($key === self::OPENPROJECT || isset(self::APPS[$key]) === true) {
+				$known[$key] = '';
+				if (is_string($url) === true) {
+					$known[$key] = trim($url);
+				}
+			}
+		}
+
+		return $known;
+	}//end knownAddresses()
 
 	/**
 	 * The stored addresses of the known apps that are http or https, in the order of APPS.

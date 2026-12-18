@@ -546,18 +546,11 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 	 * @return array<int, string>|null
 	 */
 	private function filenamesOf(mixed $data): ?array {
-		if (is_array($data) === false || isset($data['files']) === false || is_array($data['files']) === false) {
+		if (is_array($data) === false || is_array($data['files'] ?? null) === false) {
 			return null;
 		}
 
-		$paths = [];
-		foreach ($data['files'] as $file) {
-			if (isset($file['filename']) === true && is_string($file['filename']) === true) {
-				$paths[] = $file['filename'];
-			}
-		}
-
-		return $paths;
+		return array_values(array_filter(array_column($data['files'], 'filename'), 'is_string'));
 	}//end filenamesOf()
 
 	/**

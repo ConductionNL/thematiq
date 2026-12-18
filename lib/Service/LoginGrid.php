@@ -123,7 +123,7 @@ final class LoginGrid {
 			return self::fromAside(source: $source, language: $language);
 		}
 
-		$widgets = self::widgets(listed: ($grid['widgets'] ?? null), language: $language, now: ($now ?? new DateTimeImmutable()));
+		$widgets = self::widgets(listed: ($grid['widgets'] ?? null), context: [$language, ($now ?? new DateTimeImmutable())]);
 		if ($widgets === []) {
 			return null;
 		}
@@ -134,26 +134,20 @@ final class LoginGrid {
 	/**
 	 * The valid widgets of a listed grid, at most {@see self::MAX_WIDGETS}.
 	 *
-	 * @param mixed             $listed   The widgets list of the source.
-	 * @param string            $language The language to pick the copy in.
-	 * @param DateTimeImmutable $now      The current time.
+	 * @param mixed                              $listed  The widgets list of the source.
+	 * @param array{0: string, 1: DateTimeImmutable} $context The language to pick the copy in and the current time.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private static function widgets(mixed $listed, string $language, DateTimeImmutable $now): array {
-		$widgets = [];
-		if (is_array($listed) === false || array_is_list($listed) === false) {
-			return $widgets;
-		}
-
-		foreach ($listed as $index => $widget) {
-			$one = self::widget(widget: $widget, index: $index, language: $language, now: $now);
-			if ($one !== null && count($widgets) < self::MAX_WIDGETS) {
-				$widgets[] = $one;
+	private static function widgets(mixed $listed, array $context): array {
+		$valid = [];
+		if (is_array($listed) === true && array_is_list($listed) === true) {
+			foreach ($listed as $index => $widget) {
+				$valid[] = self::widget(widget: $widget, index: $index, language: $context[0], now: $context[1]);
 			}
 		}
 
-		return $widgets;
+		return array_slice(array_values(array_filter($valid)), 0, self::MAX_WIDGETS);
 	}//end widgets()
 
 	/**
