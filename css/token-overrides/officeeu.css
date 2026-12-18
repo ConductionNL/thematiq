@@ -966,8 +966,19 @@ body#body-login .input-field__input:focus-visible,
 	--officeeu-eu-tag-shape: radial-gradient(
 		circle 4.8px at 0 68%,
 		transparent 99%,
-		#000 100%
+		black 100%
 	);
+	--thematiq-item-shape: label;
+	--thematiq-item-shape-radius: 12.5%;
+	--thematiq-item-shape-mask: radial-gradient(
+		ellipse 12% 12% at 0 68%,
+		transparent 98.5%,
+		black 100%
+	);
+
+	/* No login watermark: the signature sign-in draws the whole page and a
+	 * half-cut emblem in the corner would read as a leftover. */
+	--nldesign-login-watermark-image: none;
 }
 
 :root body#body-login {
@@ -1012,7 +1023,10 @@ body#body-login .input-field__input:focus-visible,
 	justify-content: center;
 	background: var(--officeeu-bar-tag);
 	color: var(--officeeu-bar-tag-ink);
-	font: 700 18px/1 Montserrat, system-ui, sans-serif;
+	font:
+		700 18px/1 Montserrat,
+		system-ui,
+		sans-serif;
 	letter-spacing: 0.04em;
 	border-radius: 5px;
 	-webkit-mask-image: var(--officeeu-eu-tag-shape);
@@ -1063,18 +1077,28 @@ body#body-login .input-field__input:focus-visible,
 		-webkit-mask-image: radial-gradient(
 			circle 3.12px at 0 68%,
 			transparent 99%,
-			#000 100%
+			black 100%
 		);
 		mask-image: radial-gradient(
 			circle 3.12px at 0 68%,
 			transparent 99%,
-			#000 100%
+			black 100%
 		);
 	}
 
-	/* The strip of tabs sits above the card on a phone. */
+	/* The strip of tabs sits above the card on a phone (the card at y 176):
+	 * the page starts at the top, the wordmark small above the tabs. */
+	:root body#body-login {
+		justify-content: flex-start !important;
+	}
+
 	:root body#body-login .wrapper {
-		padding-top: 96px;
+		padding-top: 40px !important;
+	}
+
+	:root body#body-login #header.header-guest .logo {
+		height: 41px !important;
+		margin-bottom: 95px !important;
 	}
 }
 
@@ -1237,4 +1261,232 @@ body#body-login .input-field__input:focus-visible,
 	:root body#body-login .login-box__wrapper > #lost-password {
 		color: #b2ddff !important;
 	}
+}
+
+/* THE ITEM SHAPE (ItemShape.buildmap.md, boards ItemShape and
+ * ItemShapeDark): the label, a rounded square with a notch, in place of the
+ * hexagon that the per-app workplace sheets draw for every set. Avatars, the
+ * calendar's today marker, file tiles, list markers and the icon grounds all
+ * take it; the element keeps its own background, its img child fills it, and
+ * a status dot is a 12px label with the same two declarations. The three
+ * tokens name the shape; a set without them keeps the hexagon. The mask is
+ * the notch: 0.12 of the side, at 0.68 of the height. The :not(#x) ties the
+ * rule above the app sheet's own. A guard spec
+ * (tests/vitest/officeeuItemShape.spec.js) fails when a workplace-apps rule
+ * draws a hexagon that this section does not take back. */
+/* 8px square */
+:is(#content, #content-vue).app-deck .card .card-labels .labels li:not(#x)::before {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 8px !important;
+}
+
+/* 10px square */
+:is(#content, #content-vue).app-deck .vs__selected .tag:not(#x)::before,
+:root[data-thematiq-deck-card='open'] .modal-mask .vs__selected .tag:not(#x)::before,
+:is(#content, #content-vue).app-notes
+	.tiptap.ProseMirror
+	ul:not(.contains-task-list, [data-type])
+	> li:not(#x)::before,
+:is(#content, #content-vue).app-spreed
+	.rich-text--wrapper-markdown
+	ul
+	> li:not(#x)::before,
+:is(#content, #content-vue).app-tasks
+	.task-body__icons
+	.calendar__indicator:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 10px !important;
+}
+
+/* 12px square */
+:is(#content, #content-vue).app-notes
+	:is(.save-status.saved, .save-status.error, .save-status.saving)
+	button:not(#x)::before,
+:is(#content, #content-vue).app-spreed .avatardiv__user-status:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 12px !important;
+}
+
+/* 14px square */
+:is(#content, #content-vue).app-deck
+	#app-navigation-vue
+	.app-navigation-entry__icon-bullet
+	> div:not(#x),
+:is(#content, #content-vue).app-tasks
+	#app-navigation-vue
+	.app-navigation-entry__icon-bullet:not(#x),
+:is(#content, #content-vue).app-tasks .heading__icon-bullet:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 14px !important;
+}
+
+/* 16px square */
+:is(#content, #content-vue).app-deck .board-wrapper .controls .board-bullet:not(#x),
+:is(#content, #content-vue).app-deck .board-list-bullet:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 16px !important;
+}
+
+/* 22px square */
+:is(#content, #content-vue).app-spreed
+	.rich-text--wrapper-markdown
+	ol
+	> li:not(#x)::before {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 22px !important;
+}
+
+/* 24px square */
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	:is(li[data-cy='navigationTableItem'], li[data-cy='navigationContextItem'])
+	> .app-navigation-entry
+	.app-navigation-entry-icon:not(:has(svg)):not(#x)::before,
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	.app-navigation-entry__utils
+	.avatardiv:not(#x),
+:is(#content, #content-vue).app-tables
+	.custom-table
+	.cell-usergroup
+	.avatardiv:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 24px !important;
+}
+
+/* 28px square */
+.file-picker .file-picker__name-container > :first-child:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 28px !important;
+}
+
+/* 32px square */
+:is(#content, #content-vue).app-calendar
+	#app-navigation-vue
+	.thematiq-calendar-month
+	button[data-thematiq-today]:not(#x),
+:is(#content, #content-vue).app-calendar
+	.fc-day-today
+	.fc-col-header-cell-cushion
+	.thematiq-day-number:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 32px !important;
+	width: 32px !important;
+}
+
+/* 32px square (Files) */
+:is(#content, #content-vue).app-files
+	:where(.files-list:not(.files-list--grid))
+	tr.files-list__row
+	.files-list__row-icon:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 32px !important;
+	width: 32px !important;
+}
+
+/* 40px square */
+:is(#content, #content-vue).app-contacts
+	.contacts-list__item-icon
+	.avatardiv:not(#x),
+:is(#content, #content-vue).app-mail
+	:is(.envelope-list, #mail-message)
+	.avatardiv:not(#x),
+:is(#content, #content-vue).app-tables
+	#app-sidebar-vue
+	.share-internal-link__icon:not(#x),
+:is(#content, #content-vue).app-tables
+	#app-sidebar-vue
+	ul.sharedWithList
+	.avatardiv:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 40px !important;
+}
+
+/* 48px square */
+:is(#content, #content-vue).app-files .app-sidebar-header__figure:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 48px !important;
+}
+
+/* 64px square */
+:is(#content, #content-vue).app-contacts
+	.related-resources
+	.empty-content__icon:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 64px !important;
+}
+
+/* 75px square */
+:is(#content, #content-vue).app-contacts .contact-header-avatar__photo:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 75px !important;
+}
+
+/* 106px square */
+:is(#content, #content-vue).app-settings .preview-card__avatar:not(#x),
+:is(#content, #content-vue).app-settings .preview-card__avatar img:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 106px !important;
+}
+
+/* as drawn, square */
+:is(#content, #content-vue).app-contacts
+	.contacts-list__item-icon
+	.avatardiv
+	img:not(#x),
+:is(#content, #content-vue).app-contacts .contact-header-avatar__photo img:not(#x),
+:is(#content, #content-vue).app-deck .card .badge-right .avatardiv:not(#x),
+:is(#content, #content-vue).app-spreed
+	:is(.avatar, .avatardiv, .conversation-icon img, .avatar-wrapper):not(
+		.avatardiv__user-status
+	):not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
 }
