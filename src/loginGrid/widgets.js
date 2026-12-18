@@ -263,7 +263,10 @@ function contactHours(rows) {
 	return h(
 		'dl',
 		{ class: WIDGET + '__hours' },
-		hours.flatMap((row) => [h('dt', textOf(row.days)), h('dd', textOf(row.time))]),
+		hours.flatMap((row) => [
+			h('dt', textOf(row.days)),
+			h('dd', textOf(row.time)),
+		]),
 	)
 }
 
