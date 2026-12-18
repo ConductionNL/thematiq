@@ -193,5 +193,10 @@
 		"selector": ":is(#content, #content-vue).app-tasks .task-body__icons .calendar__indicator:not(#x)",
 		"set": "officeeu",
 		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-spreed :is(.avatar, .avatardiv, .conversation-icon img, .avatar-wrapper):not( .avatardiv__user-status ):not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
 	}
 ]
