@@ -862,6 +862,29 @@ select {
 	border-radius: var(--nldesign-border-radius) !important;
 }
 
+/* The bell's panel is a .header-menu descendant too, so the rule above
+ * outranked the panel radius tokens of component-scopes.css: conduction-new
+ * drew 6px instead of its 10px panel and square-topped phone sheet (measured
+ * on NC 35). The tokens win here; a set without them keeps the brand radius. */
+#header #notifications .header-menu__wrapper {
+	border-radius: var(
+		--thematiq-notification-panel-radius,
+		var(--thematiq-menu-radius, var(--nldesign-border-radius))
+	) !important;
+}
+
+@media (max-width: 719px) {
+	#header #notifications .header-menu__wrapper {
+		border-radius: var(
+			--thematiq-notification-sheet-radius,
+			var(
+				--thematiq-notification-panel-radius,
+				var(--thematiq-menu-radius, var(--nldesign-border-radius))
+			)
+		) !important;
+	}
+}
+
 /* ============================================
    HEADER — Token-driven, works for all themes
    ============================================ */

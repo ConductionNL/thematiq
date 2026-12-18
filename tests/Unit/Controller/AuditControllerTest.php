@@ -155,6 +155,30 @@ class AuditControllerTest extends TestCase {
 	}//end testListNamesWhoActedAndHow()
 
 	/**
+	 * A sub-admin without groups, and an ordinary user, are named without a team.
+	 *
+	 * @return void
+	 */
+	public function testListNamesAGrouplessSubAdminAndAnOrdinaryUser(): void {
+		$sub = $this->createMock(originalClassName: IUser::class);
+		$sub->method('getDisplayName')->willReturn('Joke de Wit');
+		$plain = $this->createMock(originalClassName: IUser::class);
+		$plain->method('getDisplayName')->willReturn('Piet Jansen');
+		$this->users->method('get')->willReturnMap([['joke', $sub], ['piet', $plain]]);
+		$this->groups->method('isAdmin')->willReturn(false);
+		$this->subAdmins->method('isSubAdmin')->willReturnMap([[$sub, true], [$plain, false]]);
+		$this->subAdmins->method('getSubAdminsGroups')->willReturn([]);
+		$this->auditService->method('getRecent')->willReturn([['actor' => 'joke'], ['actor' => 'piet']]);
+
+		$who = array_map(
+			static fn (array $entry): string => $entry['actorName'] . ' / ' . $entry['actorRole'],
+			$this->controller->list()->getData()['entries']
+		);
+
+		$this->assertSame(expected: ['Joke de Wit / sub-admin', 'Piet Jansen / '], actual: $who);
+	}//end testListNamesAGrouplessSubAdminAndAnOrdinaryUser()
+
+	/**
 	 * The default limit (20) is passed straight through to getRecent().
 	 *
 	 * @return void

@@ -58,31 +58,68 @@ final class LoginHexWave {
 			return null;
 		}
 
-		$block = [];
+		return array_merge(
+			self::originsOf(wave: $wave),
+			self::cellOf(wave: $wave),
+			self::emblemOf(wave: $wave)
+		);
+	}//end fromSource()
+
+	/**
+	 * The valid origin offsets of a wave block, keyed by their camelCase names.
+	 *
+	 * @param array<string, mixed> $wave The wave block of the source.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function originsOf(array $wave): array {
 		$origins = [
 			'origin_x'        => 'originX',
 			'origin_y'        => 'originY',
 			'origin_x_narrow' => 'originXNarrow',
 			'origin_y_narrow' => 'originYNarrow',
 		];
+		$block   = [];
 		foreach ($origins as $key => $camel) {
 			if (self::isOrigin(value: ($wave[$key] ?? null)) === true) {
 				$block[$camel] = $wave[$key];
 			}
 		}
 
+		return $block;
+	}//end originsOf()
+
+	/**
+	 * The cell size of a wave block when it lies in the allowed range.
+	 *
+	 * @param array<string, mixed> $wave The wave block of the source.
+	 *
+	 * @return array<string, int>
+	 */
+	private static function cellOf(array $wave): array {
 		$cell = ($wave['cell'] ?? null);
 		if (is_int($cell) === true && $cell >= self::CELL_RANGE[0] && $cell <= self::CELL_RANGE[1]) {
-			$block['cell'] = $cell;
+			return ['cell' => $cell];
 		}
 
+		return [];
+	}//end cellOf()
+
+	/**
+	 * The emblem path of a wave block when it is a bundled svg under img/.
+	 *
+	 * @param array<string, mixed> $wave The wave block of the source.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function emblemOf(array $wave): array {
 		$emblem = ($wave['emblem'] ?? null);
 		if (is_string($emblem) === true && preg_match('#^img/[a-z0-9_-]+(/[a-z0-9_-]+)*\.svg$#', $emblem) === 1) {
-			$block['emblem'] = $emblem;
+			return ['emblem' => $emblem];
 		}
 
-		return $block;
-	}//end fromSource()
+		return [];
+	}//end emblemOf()
 
 	/**
 	 * Whether a value is an origin: a number of px from 0 to 10000, or a percentage from 0 to 100.
