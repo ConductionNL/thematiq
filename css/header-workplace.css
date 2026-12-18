@@ -30,16 +30,13 @@ body:not(#body-login) #header .header-start {
 	flex: 0 0 auto;
 }
 
-/* Until the brand block is drawn, on every page: Nextcloud's logo and the
- * app's name in bold, a hairline, then the apps grid, as MlHeader, ClWeek,
- * TbBoard and DqHeader draw the bar's start. The name is Nextcloud's own, so it
- * is translated and read out as before. The rules step back once
- * js/header-brand.js put the block in the bar (`data-thematiq-brand`), and
- * while the bar holds an older nextcloud-vue's own brand
- * (`.cn-brand-bar-host`). A brand in the app's navigation does not count: the
- * top bar keeps its brand on every page. A browser
- * without `:has()` drops these rules and keeps the start hidden, so it never
- * shows two brands. No colour is written. */
+/* Until the brand block is drawn: Nextcloud's logo and the app's name in bold
+ * (translated, read out as before), a hairline, then the apps grid. The rules
+ * step back once js/header-brand.js put the block in the bar
+ * (`data-thematiq-brand`) or the bar holds nextcloud-vue's own brand
+ * (`.cn-brand-bar-host`); a brand in the app's navigation does not count. A
+ * browser without `:has()` keeps the start hidden, so never two brands. No
+ * colour is written. */
 body:not(#body-login)
 	#header:not([data-thematiq-brand]):not(:has(> .cn-brand-bar-host))
 	#nextcloud {
