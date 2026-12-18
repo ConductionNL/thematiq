@@ -13,6 +13,7 @@
  */
 
 body:not(#body-login) #header {
+	box-sizing: border-box;
 	flex-wrap: nowrap;
 	gap: 0;
 	padding-inline: 14px 20px;

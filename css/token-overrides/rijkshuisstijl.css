@@ -438,7 +438,6 @@ html {
 :root body:not(#body-login) #header {
 	--thematiq-icon-radius: 0;
 
-	box-sizing: border-box;
 	padding-inline: 24px !important;
 	/* The board draws its 2px lintblauw 300 rule as a line under the bar, not as
 	   the bar's border: a 2px band at the foot of the background, the 72px row

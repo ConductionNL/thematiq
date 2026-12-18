@@ -163,7 +163,6 @@ html {
 }
 
 :root body:not(#body-login) #header {
-	box-sizing: border-box;
 	padding-block-start: 6px;
 }
 
