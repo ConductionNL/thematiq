@@ -403,7 +403,7 @@ class AppMenuSettings {
 				continue;
 			}
 
-			$checked = self::check(key: $key, value: $value, known: $known);
+			$checked = (new AppMenuValueRules(known: $known))->check(key: $key, value: $value);
 			if ($checked === null) {
 				throw new InvalidArgumentException($key);
 			}
@@ -458,150 +458,9 @@ class AppMenuSettings {
 			return;
 		}
 
-		$checked = self::check(key: $key, value: json_decode($stored, true), known: null);
+		$checked = (new AppMenuValueRules(known: null))->check(key: $key, value: json_decode($stored, true));
 		if ($checked !== null) {
 			$values[$key] = $checked;
 		}
 	}//end keep()
-
-	/**
-	 * One value checked against its key's rule.
-	 *
-	 * @param string $key The setting.
-	 * @param mixed $value The value.
-	 * @param array<int, string>|null $known The entry keys a list may name, or null for any well-formed key.
-	 *
-	 * @return mixed The clean value, or null when it is not allowed.
-	 *
-	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-checked-before-they-are-stored
-	 */
-	private static function check(string $key, mixed $value, array|null $known): mixed {
-		if (self::isScalarKey(key: $key) === true) {
-			return self::scalar(key: $key, value: $value);
-		}
-
-		if (is_array($value) === false) {
-			return null;
-		}
-
-		if ($key === 'externalApps') {
-			return AppMenuExternalApp::cleanList(apps: $value);
-		}
-
-		$keys = self::knownKeys(value: $value, known: $known);
-		if ($key === 'pinned') {
-			return array_slice($keys, 0, self::MAX_PINNED);
-		}
-
-		return $keys;
-	}//end check()
-
-	/**
-	 * Whether a setting holds one choice, number or switch rather than a list.
-	 *
-	 * @param string $key The setting.
-	 *
-	 * @return bool True for a choice, number or switch.
-	 *
-	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-checked-before-they-are-stored
-	 */
-	private static function isScalarKey(string $key): bool {
-		return isset(self::CHOICES[$key]) === true || isset(self::RANGES[$key]) === true
-			|| in_array($key, self::SWITCHES, true) === true;
-	}//end isScalarKey()
-
-	/**
-	 * One choice, number or switch checked against its key's rule.
-	 *
-	 * @param string $key The setting.
-	 * @param mixed $value The value.
-	 *
-	 * @return mixed The clean value, or null when it is not allowed.
-	 *
-	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-checked-before-they-are-stored
-	 */
-	private static function scalar(string $key, mixed $value): mixed {
-		if (isset(self::CHOICES[$key]) === true) {
-			return self::choice(choices: self::CHOICES[$key], value: $value);
-		}
-
-		if (isset(self::RANGES[$key]) === true) {
-			return self::number(value: $value, range: self::RANGES[$key]);
-		}
-
-		return self::toggle(value: $value);
-	}//end scalar()
-
-	/**
-	 * A value that is one of the allowed choices, or null.
-	 *
-	 * @param array<int, string> $choices The allowed choices.
-	 * @param mixed $value The value.
-	 *
-	 * @return string|null The choice, or null when it is not allowed.
-	 *
-	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-checked-before-they-are-stored
-	 */
-	private static function choice(array $choices, mixed $value): ?string {
-		if (is_string($value) === true && in_array($value, $choices, true) === true) {
-			return $value;
-		}
-
-		return null;
-	}//end choice()
-
-	/**
-	 * A switch as true or false, or null when the value is not a switch value.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool|null The switch, or null when it is not allowed.
-	 *
-	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-checked-before-they-are-stored
-	 */
-	private static function toggle(mixed $value): ?bool {
-		return match ($value) {
-			true, 'true', '1', 1 => true,
-			false, 'false', '0', 0 => false,
-			default => null,
-		};
-	}//end toggle()
-
-	/**
-	 * The well-formed entry keys of a list that the list may name.
-	 *
-	 * @param array<mixed> $value The list as sent.
-	 * @param array<int, string>|null $known The entry keys a list may name, or null for any well-formed key.
-	 *
-	 * @return array<int, string> The entry keys.
-	 *
-	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-checked-before-they-are-stored
-	 */
-	private static function knownKeys(array $value, ?array $known): array {
-		return array_values(
-			array_filter(
-				AppMenuOrder::clean(keys: $value),
-				static fn (string $entry): bool => $known === null || in_array($entry, $known, true) === true
-			)
-		);
-	}//end knownKeys()
-
-	/**
-	 * A whole number inside a range, or null.
-	 *
-	 * @param mixed $value The value.
-	 * @param array{0: int, 1: int} $range The lowest and highest allowed.
-	 *
-	 * @return int|null The number.
-	 *
-	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-checked-before-they-are-stored
-	 */
-	private static function number(mixed $value, array $range): ?int {
-		$number = filter_var($value, FILTER_VALIDATE_INT);
-		if (is_int($number) === true && $number >= $range[0] && $number <= $range[1]) {
-			return $number;
-		}
-
-		return null;
-	}//end number()
 }//end class

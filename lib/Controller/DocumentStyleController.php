@@ -28,7 +28,6 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
-use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IL10N;
@@ -47,6 +46,8 @@ use RuntimeException;
  * @spec openspec/specs/document-house-style/spec.md
  */
 class DocumentStyleController extends Controller {
+
+	use ImageResponseTrait;
 
 	/**
 	 * Constructor.
@@ -95,17 +96,7 @@ class DocumentStyleController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function asset(string $kind): Response {
-		$file = $this->assets->read(kind: $kind);
-		if ($file === null) {
-			return new Response(Http::STATUS_NOT_FOUND);
-		}
-
-		$response = new DataDisplayResponse($file['bytes'], Http::STATUS_OK, ['Content-Type' => $file['mime']]);
-		$response->addHeader('X-Content-Type-Options', 'nosniff');
-		$response->addHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src data:");
-		$response->addHeader('Cache-Control', 'private, max-age=3600');
-
-		return $response;
+		return $this->imageResponse(image: $this->assets->read(kind: $kind), cacheControl: 'private, max-age=3600');
 	}//end asset()
 
 	/**

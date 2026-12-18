@@ -55,12 +55,8 @@ class CopyValues {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-login-copy
 	 */
 	public static function pick(mixed $value, string $language): string|null {
-		if (is_array($value) === true) {
-			$primary = strtolower((string)preg_replace('/[-_].*$/', '', $language));
-			$value = ($value[$language] ?? $value[$primary] ?? null);
-		}
-
-		if (is_string($value) === false) {
+		$value = self::text(value: $value, language: $language);
+		if ($value === null) {
 			return null;
 		}
 
@@ -71,6 +67,53 @@ class CopyValues {
 
 		return $value;
 	}//end pick()
+
+	/**
+	 * The string a value stands for in a language, as written: the value itself, or
+	 * the map's entry for the language, else for its primary subtag. Null when there is none.
+	 *
+	 * @param mixed $value A string or a map from language code to string.
+	 * @param string $language The request's language code.
+	 *
+	 * @return string|null The string, or null.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-login-copy
+	 */
+	public static function text(mixed $value, string $language): string|null {
+		if (is_array($value) === true) {
+			$primary = strtolower((string)preg_replace('/[-_].*$/', '', $language));
+			$value = ($value[$language] ?? $value[$primary] ?? null);
+		}
+
+		if (is_string($value) === false) {
+			return null;
+		}
+
+		return $value;
+	}//end text()
+
+	/**
+	 * The picked values of an entry: each given key that has a value in the language.
+	 *
+	 * @param array<array-key, mixed> $values The entry.
+	 * @param list<string> $keys The keys.
+	 * @param string $language The request's language.
+	 *
+	 * @return array<string, string> The picked values.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-login-copy
+	 */
+	public static function pickedKeys(array $values, array $keys, string $language): array {
+		$picked = [];
+		foreach ($keys as $key) {
+			$value = self::pick(value: ($values[$key] ?? null), language: $language);
+			if ($value !== null) {
+				$picked[$key] = $value;
+			}
+		}
+
+		return $picked;
+	}//end pickedKeys()
 
 	/**
 	 * Whether an address may be linked: an absolute http(s) address, or a

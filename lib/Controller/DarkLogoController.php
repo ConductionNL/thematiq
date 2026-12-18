@@ -28,7 +28,6 @@ use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
-use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IL10N;
@@ -43,6 +42,8 @@ use RuntimeException;
  * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
  */
 class DarkLogoController extends Controller {
+
+	use ImageResponseTrait;
 
 	/**
 	 * Constructor.
@@ -74,17 +75,7 @@ class DarkLogoController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 480, period: 60)]
 	public function asset(): Response {
-		$file = $this->darkLogo->read();
-		if ($file === null) {
-			return new Response(Http::STATUS_NOT_FOUND);
-		}
-
-		$response = new DataDisplayResponse($file['bytes'], Http::STATUS_OK, ['Content-Type' => $file['mime']]);
-		$response->addHeader('X-Content-Type-Options', 'nosniff');
-		$response->addHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src data:");
-		$response->addHeader('Cache-Control', 'public, max-age=86400');
-
-		return $response;
+		return $this->imageResponse(image: $this->darkLogo->read(), cacheControl: 'public, max-age=86400');
 	}//end asset()
 
 	/**

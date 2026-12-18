@@ -24,11 +24,9 @@ use OCA\Thematiq\Service\AppBrandSources;
 use OCA\Thematiq\Service\Exception\AppBrandException;
 use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
-use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IL10N;
@@ -42,6 +40,8 @@ use OCP\IRequest;
  * @spec openspec/specs/per-app-theming/spec.md
  */
 class AppBrandController extends Controller {
+
+	use ImageResponseTrait;
 
 	/**
 	 * Constructor.
@@ -156,17 +156,7 @@ class AppBrandController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function logo(string $appId, string $size): Response {
-		$logo = $this->sources->brands->readLogo(appId: $appId, size: $size);
-		if ($logo === null) {
-			return new Response(Http::STATUS_NOT_FOUND);
-		}
-
-		$response = new DataDisplayResponse($logo['bytes'], Http::STATUS_OK, ['Content-Type' => $logo['mime']]);
-		$response->addHeader('X-Content-Type-Options', 'nosniff');
-		$response->addHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src data:");
-		$response->addHeader('Cache-Control', 'private, max-age=86400');
-
-		return $response;
+		return $this->imageResponse(image: $this->sources->brands->readLogo(appId: $appId, size: $size), cacheControl: 'private, max-age=86400');
 	}//end logo()
 
 	/**

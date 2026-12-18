@@ -2829,7 +2829,7 @@ class TokenSetConverterService {
 				continue;
 			}
 
-			$ramp[$this->toHex(rgb: $rgb)] = $rgb;
+			$ramp[ColourBlend::toHex(rgb: $rgb)] = $rgb;
 		}
 
 		return $ramp;
@@ -2972,8 +2972,8 @@ class TokenSetConverterService {
 	 */
 	private function transform(string $kind, string $value, array $args, array $semantic): string {
 		$transforms = [
-			'darken' => fn (): string => $this->darken(value: $value, fraction: (float)($args['fraction'] ?? 0.1)),
-			'mix' => fn (): string => $this->mix(
+			'darken' => fn (): string => (new ColourBlend(contrast: $this->contrast))->darken(value: $value, fraction: (float)($args['fraction'] ?? 0.1)),
+			'mix' => fn (): string => (new ColourBlend(contrast: $this->contrast))->mix(
 				value: $value,
 				with: $this->mixPartner(args: $args, semantic: $semantic),
 				weight: (float)($args['weight'] ?? 0.5)
@@ -3098,7 +3098,7 @@ class TokenSetConverterService {
 	private function darkenToClear(string $value, array $target): string {
 		$candidate = $value;
 		for ($step = 0; $step < self::MAX_CONTRAST_STEPS; $step++) {
-			$candidate = $this->darken(value: $candidate, fraction: 0.1);
+			$candidate = (new ColourBlend(contrast: $this->contrast))->darken(value: $candidate, fraction: 0.1);
 			$candidateRgb = $this->contrast->parseColor(value: $candidate);
 			if ($candidateRgb === null || $this->contrast->ratio(first: $candidateRgb, second: $target['against']) >= $target['min']) {
 				return $candidate;
@@ -3159,63 +3159,6 @@ class TokenSetConverterService {
 
 		return false;
 	}//end isUploadedFont()
-
-	/**
-	 * Darken a hex colour by a fraction. Mirrors `darkenHex()` in
-	 * `js/lib/tokenTransforms.js` so both runtimes agree to the byte.
-	 *
-	 * @param string $value The colour.
-	 * @param float $fraction The fraction to darken by (0 unchanged, 1 black).
-	 *
-	 * @return string The darkened colour, or the input when it is not a colour.
-	 */
-	private function darken(string $value, float $fraction): string {
-		$rgb = $this->contrast->parseColor(value: $value);
-		if ($rgb === null) {
-			return $value;
-		}
-
-		$factor = (1 - min(1, max(0, $fraction)));
-
-		return $this->toHex(
-			rgb: [
-				max(0, (int)round($rgb[0] * $factor)),
-				max(0, (int)round($rgb[1] * $factor)),
-				max(0, (int)round($rgb[2] * $factor)),
-			]
-		);
-	}//end darken()
-
-	/**
-	 * Mix a colour with another by weight.
-	 *
-	 * `weight` is the share of the ORIGINAL retained, matching how
-	 * `CommonThemeTrait` mixes an element colour with the main background, so a
-	 * derived tint matches what Nextcloud would have computed itself.
-	 *
-	 * @param string $value The base colour.
-	 * @param string $with The colour to mix in.
-	 * @param float $weight The share of the base retained (0-1).
-	 *
-	 * @return string The mixed colour, or the input when either side is not a colour.
-	 */
-	private function mix(string $value, string $with, float $weight): string {
-		$base = $this->contrast->parseColor(value: $value);
-		$other = $this->contrast->parseColor(value: $with);
-		if ($base === null || $other === null) {
-			return $value;
-		}
-
-		$share = min(1, max(0, $weight));
-
-		return $this->toHex(
-			rgb: [
-				(int)round(($base[0] * $share) + ($other[0] * (1 - $share))),
-				(int)round(($base[1] * $share) + ($other[1] * (1 - $share))),
-				(int)round(($base[2] * $share) + ($other[2] * (1 - $share))),
-			]
-		);
-	}//end mix()
 
 	/**
 	 * Render a colour as the bare `r, g, b` triplet Nextcloud's `-rgb` tokens want.
@@ -3298,17 +3241,6 @@ class TokenSetConverterService {
 
 		return $dark;
 	}//end onColor()
-
-	/**
-	 * Render an RGB triple as a lower-case `#rrggbb` string.
-	 *
-	 * @param array{0: int, 1: int, 2: int} $rgb The colour.
-	 *
-	 * @return string The hex string.
-	 */
-	private function toHex(array $rgb): string {
-		return sprintf('#%02x%02x%02x', max(0, min(255, $rgb[0])), max(0, min(255, $rgb[1])), max(0, min(255, $rgb[2])));
-	}//end toHex()
 
 	/**
 	 * Tally the report by action, for the provenance block and the UI summary.

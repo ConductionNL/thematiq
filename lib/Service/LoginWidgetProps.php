@@ -128,7 +128,7 @@ final class LoginWidgetProps {
 			return null;
 		}
 
-		return self::with(picked: self::picked(values: $props, keys: ['title'], language: $language), key: 'markdown', value: $markdown);
+		return self::with(picked: CopyValues::pickedKeys(values: $props, keys: ['title'], language: $language), key: 'markdown', value: $markdown);
 	}//end text()
 
 	/**
@@ -147,7 +147,7 @@ final class LoginWidgetProps {
 			return null;
 		}
 
-		$picked = self::picked(values: $props, keys: ['title', 'text'], language: $language);
+		$picked = CopyValues::pickedKeys(values: $props, keys: ['title', 'text'], language: $language);
 		if (isset($picked['text']) === false) {
 			return null;
 		}
@@ -186,7 +186,7 @@ final class LoginWidgetProps {
 	private static function links(array $props, string $language): array|null {
 		$links = [];
 		foreach (self::items(value: ($props['links'] ?? null)) as $link) {
-			$picked = self::picked(values: $link, keys: ['label', 'url'], language: $language);
+			$picked = CopyValues::pickedKeys(values: $link, keys: ['label', 'url'], language: $language);
 			if (isset($picked['label'], $picked['url']) === true && self::isLink(value: $picked['url']) === true) {
 				$links[] = $picked;
 			}
@@ -196,7 +196,7 @@ final class LoginWidgetProps {
 			return null;
 		}
 
-		return self::with(picked: self::picked(values: $props, keys: ['title'], language: $language), key: 'links', value: $links);
+		return self::with(picked: CopyValues::pickedKeys(values: $props, keys: ['title'], language: $language), key: 'links', value: $links);
 	}//end links()
 
 	/**
@@ -210,7 +210,7 @@ final class LoginWidgetProps {
 	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the login copy's address rule.
 	 */
 	private static function image(array $props, string $language): array|null {
-		$picked = self::picked(values: $props, keys: ['src', 'alt', 'link'], language: $language);
+		$picked = CopyValues::pickedKeys(values: $props, keys: ['src', 'alt', 'link'], language: $language);
 		if (isset($picked['src']) === false || CopyValues::isAddress(value: $picked['src']) === false) {
 			return null;
 		}
@@ -233,7 +233,7 @@ final class LoginWidgetProps {
 	 */
 	private static function contact(array $props, string $language): ?array {
 		$picked = self::withoutBadContact(
-			picked: self::picked(values: $props, keys: ['title', 'phone', 'email', 'address'], language: $language)
+			picked: CopyValues::pickedKeys(values: $props, keys: ['title', 'phone', 'email', 'address'], language: $language)
 		);
 		$hours = self::openingHours(props: $props, language: $language);
 		if ($hours !== []) {
@@ -277,7 +277,7 @@ final class LoginWidgetProps {
 	private static function openingHours(array $props, string $language): array {
 		$hours = [];
 		foreach (self::items(value: ($props['hours'] ?? null)) as $row) {
-			$picked = self::picked(values: $row, keys: ['days', 'time'], language: $language);
+			$picked = CopyValues::pickedKeys(values: $row, keys: ['days', 'time'], language: $language);
 			if (isset($picked['days'], $picked['time']) === true) {
 				$hours[] = $picked;
 			}
@@ -310,12 +310,8 @@ final class LoginWidgetProps {
 	 * @return string|null The markdown.
 	 */
 	private static function markdown(mixed $value, string $language): string|null {
-		if (is_array($value) === true) {
-			$primary = strtolower((string)preg_replace('/[-_].*$/', '', $language));
-			$value = ($value[$language] ?? $value[$primary] ?? null);
-		}
-
-		if (is_string($value) === false) {
+		$value = CopyValues::text(value: $value, language: $language);
+		if ($value === null) {
 			return null;
 		}
 
@@ -326,29 +322,6 @@ final class LoginWidgetProps {
 
 		return $value;
 	}//end markdown()
-
-	/**
-	 * The given keys that have a value in the page's language.
-	 *
-	 * @param array<array-key, mixed> $values The entry.
-	 * @param list<string> $keys The keys.
-	 * @param string $language The request's language.
-	 *
-	 * @return array<string, string> The picked values.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the login copy's value rules.
-	 */
-	private static function picked(array $values, array $keys, string $language): array {
-		$picked = [];
-		foreach ($keys as $key) {
-			$value = CopyValues::pick(value: ($values[$key] ?? null), language: $language);
-			if ($value !== null) {
-				$picked[$key] = $value;
-			}
-		}
-
-		return $picked;
-	}//end picked()
 
 	/**
 	 * The picked values with one more.

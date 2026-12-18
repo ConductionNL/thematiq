@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
 use OCP\App\IAppManager;
 use OCP\IConfig;
@@ -43,12 +42,6 @@ use OCP\IConfig;
  * @spec openspec/specs/icon-packs/spec.md
  */
 class DesignSystemService {
-
-	/**
-	 * The appconfig key holding the (optional) instance-wide icon-pack
-	 * override — a directory name under img/icons/, e.g. "dsfr".
-	 */
-	private const ICON_PACK_CONFIG_KEY = 'icon_pack';
 
 	/**
 	 * The app manager for resolving paths.
@@ -79,11 +72,18 @@ class DesignSystemService {
 	private ?array $tokenSetMeta = null;
 
 	/**
-	 * The admin-created sets' manifest, decoded once per request.
+	 * Icon pack name and override handling.
 	 *
-	 * @var array<string, mixed>|null
+	 * @var IconPackSupport
 	 */
-	private ?array $customTokenSetMeta = null;
+	private IconPackSupport $icons;
+
+	/**
+	 * The admin-created sets' manifest reader.
+	 *
+	 * @var CustomSetMetaReader
+	 */
+	private CustomSetMetaReader $customMeta;
 
 	/**
 	 * Constructor.
@@ -99,6 +99,8 @@ class DesignSystemService {
 	) {
 		$this->appManager = $appManager;
 		$this->config = $config;
+		$this->icons = new IconPackSupport(config: $config);
+		$this->customMeta = new CustomSetMetaReader(config: $config);
 	}//end __construct()
 
 	/**
@@ -204,62 +206,8 @@ class DesignSystemService {
 			return $this->tokenSetMeta[$tokenSetId];
 		}
 
-		return $this->getCustomTokenSetMeta(tokenSetId: $tokenSetId);
+		return $this->customMeta->entry(tokenSetId: $tokenSetId);
 	}//end getTokenSetMeta()
-
-	/**
-	 * A custom set's manifest entry, from appconfig rather than a shipped file.
-	 *
-	 * Custom sets used to answer `[]` here, so every one of them fell back to
-	 * `nldesign` — and that quietly decided far more than the token list did. A
-	 * theme saved from the stock Nextcloud set came back wearing Fira Sans,
-	 * `defaults.css` and `element-overrides.css`, because "no metadata" was read
-	 * as "NL Design System". An admin who saved the stock theme with one colour
-	 * changed did not get the stock theme with one colour changed.
-	 *
-	 * So a custom set now carries the design system it was CREATED from, and
-	 * this reads it back. One written before that field existed still has no
-	 * `design_system`, and still resolves to `nldesign` through the same `??` in
-	 * CssInjectionService — which is what those sets have always been, so they
-	 * do not change under an admin who is not expecting it.
-	 *
-	 * Read straight from the appconfig key rather than through
-	 * CustomTokenSetService: that service reaches back into this one, and this
-	 * lookup runs on every themed page render.
-	 *
-	 * @param string $tokenSetId The token set identifier.
-	 *
-	 * @return array<string, mixed> The manifest entry, or [] when there is none.
-	 *
-	 * @spec openspec/specs/custom-token-sets/spec.md
-	 */
-	private function getCustomTokenSetMeta(string $tokenSetId): array {
-		if (str_starts_with($tokenSetId, CustomTokenSetService::ID_PREFIX) === false) {
-			return [];
-		}
-
-		if ($this->customTokenSetMeta === null) {
-			$raw = $this->config->getAppValue(
-				Application::APP_ID,
-				CustomTokenSetService::MANIFEST_KEY,
-				'{}'
-			);
-
-			$decoded = json_decode($raw, true);
-			if (is_array($decoded) === false) {
-				$decoded = [];
-			}
-
-			$this->customTokenSetMeta = $decoded;
-		}
-
-		$entry = ($this->customTokenSetMeta[$tokenSetId] ?? []);
-		if (is_array($entry) === false) {
-			return [];
-		}
-
-		return $entry;
-	}//end getCustomTokenSetMeta()
 
 	/**
 	 * Get a design system's icon pack, normalized to an ordered list.
@@ -279,7 +227,7 @@ class DesignSystemService {
 	public function getIconPacks(string $designSystemId): array {
 		$system = $this->getDesignSystem(id: $designSystemId);
 
-		return $this->normalizeIconPack(pack: $system['icon_pack'] ?? null);
+		return $this->icons->normalize(pack: $system['icon_pack'] ?? null);
 	}//end getIconPacks()
 
 	/**
@@ -300,7 +248,7 @@ class DesignSystemService {
 	 * @spec openspec/specs/icon-packs/spec.md
 	 */
 	public function resolveActiveIconPacks(string $tokenSetId): array {
-		$override = $this->overrideIconPack();
+		$override = $this->icons->override(appPath: $this->getAppPath());
 		if ($override !== []) {
 			return $override;
 		}
@@ -308,7 +256,7 @@ class DesignSystemService {
 		$tokenSetMeta = $this->getTokenSetMeta(tokenSetId: $tokenSetId);
 
 		// Reserved per-token-set override (future field) — honored when present.
-		$tokenSetPack = $this->normalizeIconPack(pack: $tokenSetMeta['icon_pack'] ?? null);
+		$tokenSetPack = $this->icons->normalize(pack: $tokenSetMeta['icon_pack'] ?? null);
 		if ($tokenSetPack !== []) {
 			return $tokenSetPack;
 		}
@@ -326,38 +274,8 @@ class DesignSystemService {
 		// id/name/description/theming but no design_system) would resolve to NO
 		// icon pack instead of the Dutch packs, silently breaking the
 		// "Dutch government → Dutch icons" contract.
-		return $this->getIconPacks(designSystemId: $this->designSystemOf(meta: $tokenSetMeta));
+		return $this->getIconPacks(designSystemId: $this->icons->designSystemOf(meta: $tokenSetMeta));
 	}//end resolveActiveIconPacks()
-
-	/**
-	 * The admin-chosen icon pack override, when its pack directory exists.
-	 *
-	 * @return string[] The single override pack, or an empty list.
-	 */
-	private function overrideIconPack(): array {
-		$override = trim((string)$this->config->getAppValue(appName: Application::APP_ID, key: self::ICON_PACK_CONFIG_KEY, default: ''));
-		if ($override !== '' && $this->packDirectoryExists(pack: $override) === true) {
-			return [$override];
-		}
-
-		return [];
-	}//end overrideIconPack()
-
-	/**
-	 * The design system id of a token set manifest entry, `nldesign` when it omits one.
-	 *
-	 * @param array<string, mixed> $meta The token set manifest entry.
-	 *
-	 * @return string The design system id.
-	 */
-	private function designSystemOf(array $meta): string {
-		$designSystemId = ($meta['design_system'] ?? '');
-		if (is_string($designSystemId) === true && $designSystemId !== '') {
-			return $designSystemId;
-		}
-
-		return 'nldesign';
-	}//end designSystemOf()
 
 	/**
 	 * Resolve an icon name to its `imagePath`-relative path within the
@@ -376,7 +294,7 @@ class DesignSystemService {
 	 * @spec openspec/specs/icon-packs/spec.md
 	 */
 	public function resolveIconPath(string $name, string $tokenSetId): ?string {
-		if ($this->isSafeIconName(name: $name) === false) {
+		if ($this->icons->isSafeIconName(name: $name) === false) {
 			return null;
 		}
 
@@ -389,73 +307,6 @@ class DesignSystemService {
 
 		return null;
 	}//end resolveIconPath()
-
-	/**
-	 * Normalize an `icon_pack` manifest value to an ordered string list.
-	 *
-	 * @param mixed $pack The raw `icon_pack` value (string, array, or absent/null).
-	 *
-	 * @return string[] The normalized ordered pack list.
-	 */
-	private function normalizeIconPack(mixed $pack): array {
-		if (is_string($pack) === true && $pack !== '') {
-			return [$pack];
-		}
-
-		if (is_array($pack) === true) {
-			return array_values(
-				array_filter(
-					$pack,
-					static fn ($entry): bool => is_string($entry) === true && $entry !== ''
-				)
-			);
-		}
-
-		return [];
-	}//end normalizeIconPack()
-
-	/**
-	 * Whether `img/icons/{pack}/` exists on disk, rejecting a `$pack`
-	 * containing a path separator or `..` (no traversal outside img/icons/).
-	 *
-	 * @param string $pack The candidate pack directory name.
-	 *
-	 * @return bool True when the pack directory exists.
-	 */
-	private function packDirectoryExists(string $pack): bool {
-		if ($this->isSafePathSegment(segment: $pack) === false) {
-			return false;
-		}
-
-		return is_dir($this->getAppPath() . '/img/icons/' . $pack);
-	}//end packDirectoryExists()
-
-	/**
-	 * Whether an icon name is safe to interpolate into a filesystem path
-	 * (non-empty, no path separators, no `..`).
-	 *
-	 * @param string $name The candidate icon name.
-	 *
-	 * @return bool True when safe.
-	 */
-	private function isSafeIconName(string $name): bool {
-		return $name !== '' && $this->isSafePathSegment(segment: $name);
-	}//end isSafeIconName()
-
-	/**
-	 * Whether a string is safe to use as a single path segment (no `/`, `\`,
-	 * or `..`).
-	 *
-	 * @param string $segment The candidate path segment.
-	 *
-	 * @return bool True when safe.
-	 */
-	private function isSafePathSegment(string $segment): bool {
-		return $segment !== ''
-			&& str_contains($segment, '/') === false
-			&& str_contains($segment, '\\') === false
-			&& str_contains($segment, '..') === false;
-	}//end isSafePathSegment()
 
 	/**
 	 * Whether a generated `css/tokens/dark/{id}.css` file exists for a token

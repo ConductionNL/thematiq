@@ -101,7 +101,7 @@ final class LoginAside {
 			return null;
 		}
 
-		$picked = self::picked(values: $figure, keys: ['label', 'value', 'caption'], language: $language);
+		$picked = CopyValues::pickedKeys(values: $figure, keys: ['label', 'value', 'caption'], language: $language);
 		if (isset($picked['value']) === false) {
 			return null;
 		}
@@ -124,34 +124,11 @@ final class LoginAside {
 			return null;
 		}
 
-		$picked = self::picked(values: $feature, keys: ['eyebrow', 'title', 'text'], language: $language);
+		$picked = CopyValues::pickedKeys(values: $feature, keys: ['eyebrow', 'title', 'text'], language: $language);
 		if (isset($picked['title']) === false) {
 			return null;
 		}
 
 		return $picked;
 	}//end feature()
-
-	/**
-	 * The given keys that have a value in the page's language.
-	 *
-	 * @param array<array-key, mixed> $values The entry.
-	 * @param list<string> $keys The keys to read, in order.
-	 * @param string $language The request's language.
-	 *
-	 * @return array<string, string> The picked values.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the pure value rules shared by the login copy.
-	 */
-	private static function picked(array $values, array $keys, string $language): array {
-		$picked = [];
-		foreach ($keys as $key) {
-			$value = CopyValues::pick(value: ($values[$key] ?? null), language: $language);
-			if ($value !== null) {
-				$picked[$key] = $value;
-			}
-		}
-
-		return $picked;
-	}//end picked()
 }//end class

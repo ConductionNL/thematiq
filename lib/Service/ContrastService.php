@@ -89,7 +89,7 @@ class ContrastService implements ContrastServiceInterface {
 			}
 		}
 
-		return array_merge($warnings, $this->checkAction(declarations: $declarations));
+		return array_merge($warnings, (new ContrastActionCheck(contrast: $this))->warnings(declarations: $declarations));
 	}//end check()
 
 	/**
@@ -144,100 +144,6 @@ class ContrastService implements ContrastServiceInterface {
 	}//end ratioWarning()
 
 	/**
-	 * The text on the action colour, checked like the text on the primary.
-	 *
-	 * The action colour is optional: a set declares `--nldesign-color-action`
-	 * (and `--nldesign-color-action-text`) to give the main button a colour of
-	 * its own, and each falls back to its primary counterpart. So the pair is
-	 * only measured when a set moved a side of it. A set that declares neither,
-	 * or declares them equal to the primary pair, gets no entry here: that is
-	 * the pair {@see self::PAIRS} already measured, and reporting it twice
-	 * would change what every existing set is told.
-	 *
-	 * @param array<string, string> $declarations Map of token name => value.
-	 *
-	 * @return array<array{pair: string, ratio: float|null, threshold: float, level: string, unevaluated?: bool}> Zero or one warning.
-	 *
-	 * @spec openspec/specs/action-colour/spec.md#requirement-the-text-on-the-action-colour-is-checked
-	 */
-	private function checkAction(array $declarations): array {
-		$colours = $this->actionColours(declarations: $declarations);
-		if ($colours === null) {
-			return [];
-		}
-
-		$ratio = $this->measure(
-			foreground: $colours['text'],
-			background: $colours['action'],
-			page: ($declarations['--nldesign-color-background'] ?? null)
-		);
-
-		$warning = $this->ratioWarning(
-			pair: ['fg' => '--nldesign-color-action-text', 'bg' => '--nldesign-color-action', 'threshold' => self::ROLE_TEXT_THRESHOLD],
-			ratio: $ratio
-		);
-		if ($warning === null) {
-			return [];
-		}
-
-		return [$warning];
-	}//end checkAction()
-
-	/**
-	 * The action colour and its text, each falling back to the primary's, when
-	 * both are set and they are not simply the primary pair again.
-	 *
-	 * @param array<string, string> $declarations The set's declarations.
-	 *
-	 * @return array{action: string, text: string}|null The colours, or null when there is nothing of its own to check.
-	 */
-	private function actionColours(array $declarations): ?array {
-		$action = $this->firstOf(declarations: $declarations, names: ['--nldesign-color-action', '--nldesign-color-primary']);
-		$actionText = $this->firstOf(declarations: $declarations, names: ['--nldesign-color-action-text', '--nldesign-color-primary-text']);
-
-		if ($action === null || $actionText === null
-			|| $this->isPrimaryPair(declarations: $declarations, action: $action, actionText: $actionText) === true
-		) {
-			return null;
-		}
-
-		return ['action' => $action, 'text' => $actionText];
-	}//end actionColours()
-
-	/**
-	 * The value of the first token the set declares.
-	 *
-	 * @param array<string, string> $declarations The set's declarations.
-	 * @param array<int, string> $names The tokens, in order of preference.
-	 *
-	 * @return string|null The value, or null when it declares none of them.
-	 */
-	private function firstOf(array $declarations, array $names): ?string {
-		foreach ($names as $name) {
-			$value = ($declarations[$name] ?? null);
-			if ($value !== null) {
-				return $value;
-			}
-		}
-
-		return null;
-	}//end firstOf()
-
-	/**
-	 * Whether the action pair is the primary pair itself, so {@see self::PAIRS} already measured it.
-	 *
-	 * @param array<string, string> $declarations Map of token name => value.
-	 * @param string $action The action colour.
-	 * @param string $actionText The text on it.
-	 *
-	 * @return bool True when both sides equal their primary counterparts.
-	 */
-	private function isPrimaryPair(array $declarations, string $action, string $actionText): bool {
-		return $action === ($declarations['--nldesign-color-primary'] ?? null)
-			&& $actionText === ($declarations['--nldesign-color-primary-text'] ?? null);
-	}//end isPrimaryPair()
-
-	/**
 	 * Evaluate an arbitrary list of candidate colors against one background,
 	 * generalising `check()` beyond its two fixed token pairs.
 	 *
@@ -261,64 +167,14 @@ class ContrastService implements ContrastServiceInterface {
 	 * @spec openspec/specs/app-token-set-selection/spec.md
 	 */
 	public function evaluate(array $candidates, string $background): array {
+		$verdict = new ContrastCandidateVerdict(contrast: $this);
 		$results = [];
 		foreach ($candidates as $candidate) {
-			$results[] = $this->evaluateCandidate(candidate: $candidate, background: $background);
+			$results[] = $verdict->of(candidate: $candidate, background: $background);
 		}
 
 		return $results;
 	}//end evaluate()
-
-	/**
-	 * One candidate's verdict: text at 4.5:1, anything else at 3:1; an
-	 * unmeasurable value is unevaluated, never passing. A translucent candidate
-	 * is measured blended over the background.
-	 *
-	 * @param array{name: string, role: string, value: string} $candidate The candidate.
-	 * @param string $background The background colour.
-	 *
-	 * @return array<string, mixed> The verdict.
-	 */
-	private function evaluateCandidate(array $candidate, string $background): array {
-		$threshold = self::ROLE_UI_THRESHOLD;
-		if ($candidate['role'] === 'text') {
-			$threshold = self::ROLE_TEXT_THRESHOLD;
-		}
-
-		$measured = $this->measure(foreground: (string)$candidate['value'], background: $background);
-		if ($measured === null) {
-			return $this->unevaluated(name: $candidate['name'], threshold: $threshold);
-		}
-
-		$ratio = round($measured, 2);
-
-		return [
-			'name' => $candidate['name'],
-			'ratio' => $ratio,
-			'threshold' => $threshold,
-			'level' => 'AA',
-			'pass' => ($ratio >= $threshold),
-		];
-	}//end evaluateCandidate()
-
-	/**
-	 * The verdict of a candidate whose value cannot be measured.
-	 *
-	 * @param string $name The candidate's name.
-	 * @param float $threshold The ratio it had to reach.
-	 *
-	 * @return array<string, mixed> The verdict.
-	 */
-	private function unevaluated(string $name, float $threshold): array {
-		return [
-			'name' => $name,
-			'ratio' => null,
-			'threshold' => $threshold,
-			'level' => 'AA',
-			'pass' => false,
-			'unevaluated' => true,
-		];
-	}//end unevaluated()
 
 	/**
 	 * Compute the WCAG 2.1 contrast ratio between two RGB colours.
