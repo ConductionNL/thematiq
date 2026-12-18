@@ -46,11 +46,13 @@ describe('the KVK sign-in rhythm', () => {
 	})
 
 	it('draws "Wachtwoord vergeten?" as a bare 18px link', () => {
-		const link = rule('#lost-password$')
-		expect(link).toMatch(/height: 18px !important;/)
-		expect(link).toMatch(/padding-block: 0 !important;/)
-		expect(rule('#lost-password .button-vue__text')).toMatch(
-			/padding: 0 !important;/,
+		expect(sheet).toMatch(/--thematiq-login-lost-link-fixed: 1;/)
+		const shared = read('css/workplace-login.css')
+		expect(shared).toMatch(
+			/@container style\(--thematiq-login-lost-link-fixed: 1\)[\s\S]*?height: 18px !important;[\s\S]*?padding-block: 0 !important;/,
+		)
+		expect(shared).toMatch(
+			/#lost-password\s+\.button-vue__text \{\s*padding: 0 !important;/,
 		)
 	})
 
