@@ -306,11 +306,7 @@ final class AppMenuPolicy {
 	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-an-additive-list-keeps-the-administrators-entries-req-tqpp-003
 	 */
 	public static function ownEntries(array $clean, array $admin, array $policy): array {
-		foreach (self::LISTS as $key) {
-			if (isset($clean[$key]) === false || ($policy[$key] ?? self::FREE) !== self::ADDITIVE) {
-				continue;
-			}
-
+		foreach (self::additiveKeys(clean: $clean, policy: $policy) as $key) {
 			$own = self::withoutAdmins(own: $clean[$key], admin: $admin[$key], key: $key);
 
 			if ($key === 'pinned') {
@@ -325,6 +321,21 @@ final class AppMenuPolicy {
 
 		return $clean;
 	}//end ownEntries()
+
+	/**
+	 * The list keys that were sent and whose policy is additive.
+	 *
+	 * @param array<string, mixed> $clean The checked values.
+	 * @param array<string, string> $policy The policy, by personal key.
+	 *
+	 * @return array<int, string> The keys.
+	 */
+	private static function additiveKeys(array $clean, array $policy): array {
+		return array_filter(
+			self::LISTS,
+			static fn (string $key): bool => isset($clean[$key]) && ($policy[$key] ?? self::FREE) === self::ADDITIVE
+		);
+	}//end additiveKeys()
 
 	/**
 	 * The administrator's values of the personal keys.

@@ -158,7 +158,7 @@ class OpenProjectModules {
 	 *
 	 * @spec openspec/specs/external-apps-in-the-app-menu/spec.md#requirement-the-apps-menu-lists-the-external-apps-from-menu-settings
 	 */
-	public function save(string $url, ?string $modules): bool {
+	public function save(string $url, string|null $modules): bool {
 		$normalized = $this->normalize(value: $url);
 		if (trim($url) !== '' && $normalized === null) {
 			return false;

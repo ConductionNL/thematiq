@@ -21,7 +21,6 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\AppInfo\Application;
-use OCP\ICache;
 use OCP\IConfig;
 
 /**
@@ -66,14 +65,6 @@ class TokenSetService {
 	use ProvidesLicenceGate;
 
 	/**
-	 * TTL (seconds) for a shipped set's cached warnings. The key already
-	 * changes with the app version and the set's own CSS; the TTL bounds how
-	 * long an edit to a shared design-system file, which the key does not
-	 * cover, can go unseen on a development checkout.
-	 */
-	private const WARNINGS_CACHE_TTL = 3600;
-
-	/**
 	 * Distributed cache for the resolved WCAG level, keyed by set id.
 	 * Deliberately the same `ICache` prefix (`thematiq_wcag_level`)
 	 * `Capabilities` uses, so the public catalogue and the active-theme
@@ -87,11 +78,11 @@ class TokenSetService {
 	private TokenSetCatalogueLevel $wcagLevels;
 
 	/**
-	 * Local cache for a shipped set's audit warnings (see cachedShippedWarnings()).
+	 * Builds the catalogue entry of one discovered set file.
 	 *
-	 * @var ICache
+	 * @var TokenSetEntryBuilder
 	 */
-	private ICache $warningsCache;
+	private TokenSetEntryBuilder $entries;
 
 	/**
 	 * Constructor.
@@ -110,8 +101,39 @@ class TokenSetService {
 			setFiles: $setFiles,
 			wcagCache: $runtime->cacheFactory->createDistributed(prefix: 'thematiq_wcag_level')
 		);
-		$this->warningsCache = $runtime->cacheFactory->createLocal(prefix: 'thematiq_set_warnings');
+		$this->entries = $this->entryBuilder();
 	}//end __construct()
+
+	/**
+	 * The builder of one catalogue entry.
+	 *
+	 * @return TokenSetEntryBuilder The builder.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md
+	 */
+	private function entryBuilder(): TokenSetEntryBuilder {
+		return new TokenSetEntryBuilder(
+			warnings: $this->shippedWarnings(),
+			hooks: ['logger' => $this->runtime->logger, 'licenceGate' => fn (): RestrictedSetGate => $this->licenceGate()]
+		);
+	}//end entryBuilder()
+
+	/**
+	 * The audit warnings of the shipped sets, cached locally.
+	 *
+	 * @return TokenSetShippedWarnings The warnings.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md
+	 */
+	private function shippedWarnings(): TokenSetShippedWarnings {
+		return new TokenSetShippedWarnings(
+			cache: new TokenSetWarningsCache(
+				setFiles: $this->setFiles,
+				cache: $this->runtime->cacheFactory->createLocal(prefix: 'thematiq_set_warnings')
+			),
+			audits: $this->audits
+		);
+	}//end shippedWarnings()
 
 	/**
 	 * Get the absolute path to the app's directory.
@@ -186,7 +208,7 @@ class TokenSetService {
 		$tokenSets = [];
 		foreach ($this->setFiles->files->fileNames(appPath: $appPath, directory: 'css/tokens', store: $this->setFiles->store) as $file) {
 			if (str_ends_with($file, '.css') === true) {
-				$tokenSets[] = $this->catalogueEntry(id: basename($file, '.css'), sources: $sources);
+				$tokenSets[] = $this->entries->entry(id: basename($file, '.css'), sources: $sources);
 			}
 		}
 
@@ -267,284 +289,6 @@ class TokenSetService {
 	}//end getPublicCatalogue()
 
 	/**
-	 * Apply optional upstream provenance fields (upstream-freshness spec)
-	 * onto a token set entry. Passed through unmodified when present in the
-	 * manifest; absence never affects discovery, validation, activation, or
-	 * rendering — only the freshness comparison ever interprets them.
-	 *
-	 * @param array<string, mixed> $tokenSet The token set entry being built.
-	 * @param array<string, mixed> $meta The merged manifest metadata for this id.
-	 *
-	 * @return array<string, mixed> The token set entry with provenance applied.
-	 *
-	 * @spec openspec/specs/upstream-freshness/spec.md
-	 */
-	private function applyProvenance(array $tokenSet, array $meta): array {
-		if (isset($meta['upstreamVersion']) === true) {
-			$tokenSet['upstreamVersion'] = $meta['upstreamVersion'];
-		}
-
-		if (isset($meta['upstreamRef']) === true) {
-			$tokenSet['upstreamRef'] = $meta['upstreamRef'];
-		}
-
-		$licence = $this->licenceGate()->licenceOf(tokenSetId: (string)$tokenSet['id']);
-		if ($licence !== null) {
-			$licence['confirmed'] = ($this->licenceGate()->confirmation(tokenSetId: (string)$tokenSet['id']) !== null);
-			$tokenSet['licence'] = $licence;
-		}
-
-		return $tokenSet;
-	}//end applyProvenance()
-
-	/**
-	 * The catalogue entry of one discovered set file.
-	 *
-	 * @param string $id The token set id (the file name without `.css`).
-	 * @param array<string, mixed> $sources The app path, and the shipped and uploaded metadata and captured branding by id.
-	 *
-	 * @return array<string, mixed> The entry.
-	 *
-	 * @spec openspec/specs/token-sets/spec.md
-	 */
-	private function catalogueEntry(string $id, array $sources): array {
-		// Shipped manifest takes precedence on an (impossible) id collision;
-		// resolveMeta() logs it so the operator can investigate.
-		$shippedMeta = ($sources['shipped'][$id] ?? null);
-		$meta = $this->resolveMeta(id: $id, shippedMeta: $shippedMeta, customMeta: ($sources['custom'][$id] ?? null));
-
-		$tokenSet = $this->baseEntry(id: $id, meta: $meta);
-		$theming = $this->entryTheming(candidates: [($sources['captured'][$id] ?? null), ($meta['theming'] ?? null)]);
-		if ($theming !== null) {
-			$tokenSet['theming'] = $theming;
-		}
-
-		// The workplace layout the set brings, for the Layout column of the token sets table.
-		$workplaceLayout = ($meta['layout']['workplace_layout'] ?? null);
-		if (is_string($workplaceLayout) === true) {
-			$tokenSet['workplaceLayout'] = $workplaceLayout;
-		}
-
-		// Every layout default the set brings, for the "the theme says" lines of the Layout panel.
-		if (is_array($meta['layout'] ?? null) === true) {
-			$tokenSet['layout'] = $meta['layout'];
-		}
-
-		$listed = new ListedTokenSet(
-			id: $id,
-			appPath: $sources['appPath'],
-			meta: ($meta ?? []),
-			entry: $this->applyProvenance(tokenSet: $tokenSet, meta: ($meta ?? []))
-		);
-
-		return $this->applyWarnings(set: $listed, isCustom: (str_starts_with($id, 'custom-') === true && $shippedMeta === null));
-	}//end catalogueEntry()
-
-	/**
-	 * The id, name, description and design system of a catalogue entry, with
-	 * defaults where the metadata has none.
-	 *
-	 * @param string $id The token set id.
-	 * @param array<string, mixed>|null $meta The resolved metadata.
-	 *
-	 * @return array<string, mixed> The entry.
-	 *
-	 * @spec openspec/specs/token-sets/spec.md
-	 */
-	private function baseEntry(string $id, ?array $meta): array {
-		return [
-			'id' => $id,
-			'name' => $meta['name'] ?? $this->formatName(id: $id),
-			'description' => $meta['description'] ?? 'Design tokens for ' . $this->formatName(id: $id),
-			'design_system' => $meta['design_system'] ?? 'nldesign',
-		];
-	}//end baseEntry()
-
-	/**
-	 * The theming block of a catalogue entry: the captured branding when the
-	 * set has one, else the manifest's own block.
-	 *
-	 * @param array<int, mixed> $candidates The captured branding, then the manifest's block.
-	 *
-	 * @return array<string, mixed>|null The first candidate that is a block, or null.
-	 *
-	 * @spec openspec/specs/token-sets/spec.md
-	 */
-	private function entryTheming(array $candidates): ?array {
-		foreach ($candidates as $theming) {
-			if (is_array($theming) === true) {
-				return $theming;
-			}
-		}
-
-		return null;
-	}//end entryTheming()
-
-	/**
-	 * Resolve the merged metadata for one discovered id, logging (and
-	 * dropping) the custom-manifest side on an (impossible) id collision so
-	 * the shipped manifest always takes precedence.
-	 *
-	 * @param string $id The token set id.
-	 * @param array<string, mixed>|null $shippedMeta The shipped manifest entry, if any.
-	 * @param array<string, mixed>|null $customMeta The custom manifest entry, if any.
-	 *
-	 * @return array<string, mixed>|null The resolved metadata, or null when neither manifest has an entry.
-	 *
-	 * @spec openspec/specs/token-sets/spec.md
-	 */
-	private function resolveMeta(string $id, ?array $shippedMeta, ?array $customMeta): ?array {
-		if ($shippedMeta !== null && $customMeta !== null) {
-			$this->runtime->logger->warning(
-				'NL Design token set id "' . $id . '" exists in both the shipped and custom manifests; using the shipped metadata.'
-			);
-
-			return $shippedMeta;
-		}
-
-		return ($shippedMeta ?? $customMeta);
-	}//end resolveMeta()
-
-	/**
-	 * Resolve the WCAG contrast warnings for a token set entry: the
-	 * uploader-supplied warnings for a genuine custom set, or a live audit
-	 * against the shared ContrastService for a shipped set (or a custom id
-	 * shadowed by a shipped manifest entry).
-	 *
-	 * @param ListedTokenSet $set The set: its id, app path, merged manifest metadata and entry so far.
-	 * @param bool $isCustom Whether this is a genuine (unshadowed) custom upload.
-	 *
-	 * @return array<string, mixed> The token set entry with warnings applied, if any.
-	 *
-	 * @spec openspec/specs/token-sets/spec.md
-	 * @spec openspec/specs/token-sets/spec.md#requirement-incomplete-sets-are-surfaced-in-the-admin-dropdown
-	 */
-	private function applyWarnings(ListedTokenSet $set, bool $isCustom): array {
-		$tokenSet = $set->entry;
-		if ($isCustom === true) {
-			$tokenSet['custom'] = true;
-			if (isset($set->meta['warnings']) === true && is_array($set->meta['warnings']) === true) {
-				$tokenSet['warnings'] = $set->meta['warnings'];
-			}
-
-			return $tokenSet;
-		}
-
-		$warnings = $this->cachedShippedWarnings(set: $set);
-		if (empty($warnings) === false) {
-			$tokenSet['warnings'] = $warnings;
-		}
-
-		return $tokenSet;
-	}//end applyWarnings()
-
-	/**
-	 * The warnings of a shipped set, from the local cache when its inputs are
-	 * unchanged.
-	 *
-	 * The three audits parse the set's CSS and the design system's own files,
-	 * which for the whole catalogue took seconds on every request that lists
-	 * the sets (the admin page among them). Their result depends only on those
-	 * files and on the entry itself, so the key covers the app version (the
-	 * shipped files), the set's CSS content (a synced or edited set), and the
-	 * entry's design system, theming and metadata (captured branding, manifest
-	 * changes). Local, not distributed: the inputs are this server's files.
-	 * Without a `memcache.local` Nextcloud hands out a NullCache, and the
-	 * audits then run on every read, as they did before this cache.
-	 *
-	 * On a local cache miss (after a PHP-FPM restart, or once the hour is up)
-	 * the warnings come from AuditWarningsStore when the app's files are
-	 * unchanged, so the first read after a deploy does not audit every set
-	 * again (~3 s for the shipped catalogue).
-	 *
-	 * @param ListedTokenSet $set The set: its id, app path, merged manifest metadata and entry so far.
-	 *
-	 * @return array<int, mixed> The set's warnings, contrast first.
-	 *
-	 * @spec openspec/specs/token-sets/spec.md#requirement-incomplete-sets-are-surfaced-in-the-admin-dropdown
-	 */
-	private function cachedShippedWarnings(ListedTokenSet $set): array {
-		$fingerprint = $this->setFiles->files->fingerprint(appPath: $set->appPath, name: 'css/tokens/' . $set->id . '.css', store: $this->setFiles->store);
-		$key = $set->id . '-' . md5(
-			(string)json_encode(
-				[
-					$this->setFiles->appManager->getAppVersion('thematiq'),
-					// The file's fingerprint, not its content: hashing every shipped
-					// set's CSS (~9 MB) meant reading all of it on each catalogue read.
-					$fingerprint,
-					$set->entry['design_system'],
-					($set->entry['theming'] ?? []),
-					$set->meta,
-				]
-			)
-		);
-
-		$cached = $this->warningsCache->get(key: $key);
-		if (is_array($cached) === true) {
-			$this->audits->stored()?->keep(key: $key, warnings: $cached);
-			return $cached;
-		}
-
-		// The local cache empties on every PHP-FPM restart: take the warnings
-		// app data kept for the same inputs before auditing again.
-		$warnings = $this->audits->stored()?->get(appPath: $set->appPath, key: $key);
-		if ($warnings === null) {
-			$warnings = $this->auditShippedSet(set: $set);
-			$this->audits->stored()?->put(key: $key, warnings: $warnings);
-		}
-
-		$this->warningsCache->set(key: $key, value: $warnings, ttl: self::WARNINGS_CACHE_TTL);
-
-		return $warnings;
-	}//end cachedShippedWarnings()
-
-	/**
-	 * Run the contrast, vocabulary and typeface audits for a shipped set.
-	 *
-	 * @param ListedTokenSet $set The set: its id, app path, merged manifest metadata and entry so far.
-	 *
-	 * @return array<int, mixed> The set's warnings, contrast first.
-	 *
-	 * @spec openspec/specs/token-sets/spec.md#requirement-incomplete-sets-are-surfaced-in-the-admin-dropdown
-	 * @spec openspec/specs/token-sets/spec.md#requirement-a-set-says-when-its-typeface-cannot-be-served
-	 */
-	private function auditShippedSet(ListedTokenSet $set): array {
-		// Shipped set: surface the same non-blocking WCAG contrast warning
-		// the apply dialog raises for a custom upload, so a sub-AA or
-		// unevaluated shipped set is not silently applied.
-		$warnings = $this->audits->audit()->warningsFor(
-			appPath: $set->appPath,
-			id: $set->id,
-			designSystem: $set->entry['design_system'],
-			theming: ($set->entry['theming'] ?? [])
-		);
-
-		// ...and the vocabulary verdict on the same channel: a set that never
-		// declares the tokens the design system reads renders as the
-		// defaults.css brand (Rijkshuisstijl), not as its own, which no
-		// contrast ratio can reveal. Appended after the contrast warnings so
-		// the existing ones keep their position in the list.
-		$warnings = array_merge(
-			$warnings,
-			$this->audits->vocabularyAudit()->warningsFor(appPath: $set->appPath, id: $set->id, meta: $set->meta)
-		);
-
-		// ...and the typeface verdict, on the same channel. A set that names a
-		// family nothing serves renders the next one in its stack, usually
-		// Arial, and no contrast ratio or missing-token count reveals that: the
-		// page just looks like another organisation. Where the family cannot be
-		// redistributed, the warning carries the licence position and the action
-		// from the set's own `font` block, so the administrator is told rather
-		// than left to notice.
-		$warnings = array_merge(
-			$warnings,
-			$this->audits->fontAudit()->warningsFor(appPath: $set->appPath, id: $set->id, meta: $set->meta)
-		);
-
-		return $warnings;
-	}//end auditShippedSet()
-
-	/**
 	 * Check if a token set exists on the filesystem.
 	 *
 	 * @param string $tokenSetId The token set identifier.
@@ -597,16 +341,4 @@ class TokenSetService {
 		return $decoded;
 	}//end readCustomManifest()
 
-	/**
-	 * Format a kebab-case id into a display name.
-	 *
-	 * @param string $id The kebab-case identifier.
-	 *
-	 * @return string The formatted display name.
-	 *
-	 * @spec openspec/specs/token-sets/spec.md
-	 */
-	private function formatName(string $id): string {
-		return ucwords(str_replace('-', ' ', $id));
-	}//end formatName()
 }//end class

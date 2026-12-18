@@ -52,7 +52,7 @@ final class EmailLogoAddress {
 	 *
 	 * @spec openspec/specs/email-theming/spec.md
 	 */
-	public function urlOf(?string $logoPath): ?string {
+	public function urlOf(string|null $logoPath): string|null {
 		if ($logoPath === null || $logoPath === '') {
 			return null;
 		}

@@ -113,9 +113,7 @@ class DenhaagContrastPairs {
 		foreach (self::PAIRS as $pair => [$foreground, $background]) {
 			$results[$pair] = $this->pairResult(
 				declarations: $declarations,
-				foreground: $foreground,
-				background: $background,
-				page: $page
+				pair: ['foreground' => $foreground, 'background' => $background, 'page' => $page]
 			);
 		}
 
@@ -126,15 +124,17 @@ class DenhaagContrastPairs {
 	 * The measured result of one pair.
 	 *
 	 * @param array<string, string> $declarations The cascade.
-	 * @param string $foreground The foreground property.
-	 * @param string $background The background property.
-	 * @param string $page The page colour the pair is measured on.
+	 * @param array{foreground: string, background: string, page: string} $pair The foreground property, the
+	 *     background property and the page colour the pair is measured on.
 	 *
 	 * @return array{foreground: string, background: string, ratio: float|null, verdict: string} The result.
 	 *
 	 * @spec openspec/specs/token-set-contrast-audit/spec.md
 	 */
-	private function pairResult(array $declarations, string $foreground, string $background, string $page): array {
+	private function pairResult(array $declarations, array $pair): array {
+		$foreground = $pair['foreground'];
+		$background = $pair['background'];
+		$page = $pair['page'];
 		$fgValue = $this->resolve(declarations: $declarations, name: $foreground);
 		$bgValue = $page;
 		if ($background !== self::PAGE) {
@@ -246,7 +246,7 @@ class DenhaagContrastPairs {
 			return null;
 		}
 
-		$literal = $this->resolveValue(declarations: $declarations, value: $declarations[$name], depth: 0);
+		$literal = $this->resolveValue(declarations: $declarations, step: ['value' => $declarations[$name], 'depth' => 0]);
 		if ($literal === null) {
 			return null;
 		}
@@ -261,35 +261,78 @@ class DenhaagContrastPairs {
 	 * call is cut out by counting parentheses rather than by a pattern.
 	 *
 	 * @param array<string, string> $declarations The cascade.
-	 * @param string $value The raw value.
-	 * @param int $depth How many substitutions deep this is.
+	 * @param array{value: string, depth: int} $step The raw value and how many substitutions deep this is.
 	 *
 	 * @return string|null The literal value, or null when a reference cannot be resolved.
 	 */
-	private function resolveValue(array $declarations, string $value, int $depth): ?string {
-		$start = strpos($value, 'var(');
+	private function resolveValue(array $declarations, array $step): ?string {
+		$start = strpos($step['value'], 'var(');
 		if ($start === false) {
-			return trim($value);
+			return trim($step['value']);
 		}
 
-		$call = $this->cutCall(value: $value, start: $start);
-		if ($depth > self::MAX_DEPTH || $call === null) {
+		$call = $this->callAt(step: $step, start: $start);
+		if ($call === null) {
 			return null;
 		}
 
-		[$end, $reference, $fallback] = $call;
 		$replacement = $this->firstResolved(
-			candidates: [($declarations[$reference] ?? null), $fallback],
-			resolve: fn (string $candidate): ?string => $this->resolveValue(declarations: $declarations, value: $candidate, depth: ($depth + 1))
+			candidates: $this->candidateValues(declarations: $declarations, call: $call),
+			resolve: $this->resolver(declarations: $declarations, depth: $step['depth'])
 		);
 		if ($replacement === null) {
 			return null;
 		}
 
-		$next = substr($value, 0, $start) . $replacement . substr($value, ($end + 1));
+		$next = substr($step['value'], 0, $start) . $replacement . substr($step['value'], ($call[0] + 1));
 
-		return $this->resolveValue(declarations: $declarations, value: $next, depth: $depth + 1);
+		return $this->resolveValue(declarations: $declarations, step: ['value' => $next, 'depth' => ($step['depth'] + 1)]);
 	}//end resolveValue()
+
+	/**
+	 * The closure that resolves one candidate one substitution deeper.
+	 *
+	 * @param array<string, string> $declarations The cascade.
+	 * @param int $depth How many substitutions deep the caller is.
+	 *
+	 * @return Closure Resolves a candidate to a literal, or null.
+	 */
+	private function resolver(array $declarations, int $depth): Closure {
+		$deeper = ($depth + 1);
+
+		return fn (string $candidate): string|null => $this->resolveValue(
+			declarations: $declarations,
+			step: ['value' => $candidate, 'depth' => $deeper]
+		);
+	}//end resolver()
+
+	/**
+	 * The var() call at an offset, unless the substitutions are too deep.
+	 *
+	 * @param array{value: string, depth: int} $step The value and how many substitutions deep this is.
+	 * @param int $start Where `var(` starts.
+	 *
+	 * @return array{0: int, 1: string, 2: string|null}|null The cut call, or null when too deep or malformed.
+	 */
+	private function callAt(array $step, int $start): array|null {
+		if ($step['depth'] > self::MAX_DEPTH) {
+			return null;
+		}
+
+		return $this->cutCall(value: $step['value'], start: $start);
+	}//end callAt()
+
+	/**
+	 * The values to try for a var() call: the reference's value, then the fallback.
+	 *
+	 * @param array<string, string> $declarations The cascade.
+	 * @param array{0: int, 1: string, 2: string|null} $call The cut call.
+	 *
+	 * @return array<int, string|null> The values in order.
+	 */
+	private function candidateValues(array $declarations, array $call): array {
+		return [($declarations[$call[1]] ?? null), $call[2]];
+	}//end candidateValues()
 
 	/**
 	 * The first candidate value that resolves to a literal.

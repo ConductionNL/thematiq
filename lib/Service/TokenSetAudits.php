@@ -57,11 +57,11 @@ final class TokenSetAudits {
 	 * @spec openspec/specs/token-sets/spec.md
 	 */
 	public function __construct(
-		private ?ShippedTokenSetAuditService $audit = null,
-		private ?TokenSetVocabularyAuditService $vocabularyAudit = null,
-		private ?TokenSetFontAuditService $fontAudit = null,
-		private ?AuditWarningsStore $stored = null,
-		private readonly ?ContainerInterface $container = null,
+		private ShippedTokenSetAuditService|null $audit = null,
+		private TokenSetVocabularyAuditService|null $vocabularyAudit = null,
+		private TokenSetFontAuditService|null $fontAudit = null,
+		private AuditWarningsStore|null $stored = null,
+		private readonly ContainerInterface|null $container = null,
 	) {
 		$this->storedResolved = ($stored !== null || $container === null);
 	}//end __construct()

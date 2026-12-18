@@ -37,7 +37,7 @@ class ImageSniffer {
 	 *
 	 * @spec openspec/specs/per-app-theming/spec.md
 	 */
-	public function type(string $bytes): ?string {
+	public function type(string $bytes): string|null {
 		if (str_starts_with($bytes, "\x89PNG\r\n\x1a\n") === true) {
 			return 'image/png';
 		}
@@ -46,7 +46,7 @@ class ImageSniffer {
 			return 'image/jpeg';
 		}
 
-		if (substr($bytes, 0, 4) === 'RIFF' && substr($bytes, 8, 4) === 'WEBP') {
+		if ($this->isWebp(bytes: $bytes) === true) {
 			return 'image/webp';
 		}
 
@@ -56,6 +56,17 @@ class ImageSniffer {
 
 		return null;
 	}//end type()
+
+	/**
+	 * Whether the bytes open a WebP container.
+	 *
+	 * @param string $bytes The file.
+	 *
+	 * @return bool True for WebP.
+	 */
+	private function isWebp(string $bytes): bool {
+		return substr($bytes, 0, 4) === 'RIFF' && substr($bytes, 8, 4) === 'WEBP';
+	}//end isWebp()
 
 	/**
 	 * Whether an SVG holds no script, event handler, foreign object, entity or `javascript:` address.

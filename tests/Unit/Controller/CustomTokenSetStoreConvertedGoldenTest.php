@@ -159,7 +159,8 @@ class CustomTokenSetStoreConvertedGoldenTest extends TestCase {
 		if ($parsed !== null) {
 			$response = (new ReflectionMethod(CustomTokenSetController::class, 'persist'))->invoke($controller, $name, $parsed);
 		} else {
-			$response = (new ReflectionMethod(CustomTokenSetController::class, 'storeConverted'))->invoke($controller, $name, $slug, $read);
+			$input = ['name' => $name, 'slug' => $slug, 'read' => $read];
+			$response = (new ReflectionMethod(CustomTokenSetController::class, 'storeConverted'))->invoke($controller, $input);
 		}
 		self::assertInstanceOf(expected: JSONResponse::class, actual: $response);
 

@@ -418,14 +418,9 @@ class DesignTokensMapper {
 	 *
 	 * @spec openspec/specs/token-editor-ui/spec.md#scenario-an-imported-alias-stays-a-reference
 	 */
-	private function referenceTarget(string $path, LeafMappingRun $run): ?string {
-		$value = $run->leaves[$path]['value'];
-		if (is_string($value) === false || preg_match('/^\{(.+)\}$/', trim($value), $matches) !== 1) {
-			return null;
-		}
-
-		$targetPath = trim($matches[1]);
-		if (isset($run->leaves[$targetPath]) === false || isset($run->referenceOnly[$targetPath]) === true) {
+	private function referenceTarget(string $path, LeafMappingRun $run): string|null {
+		$targetPath = $this->aliasPath(value: $run->leaves[$path]['value']);
+		if ($targetPath === null || isset($run->leaves[$targetPath]) === false || isset($run->referenceOnly[$targetPath]) === true) {
 			return null;
 		}
 
@@ -436,6 +431,21 @@ class DesignTokensMapper {
 
 		return $target;
 	}//end referenceTarget()
+
+	/**
+	 * The dotted path an alias value points at, such as `color.primary` for `{color.primary}`.
+	 *
+	 * @param mixed $value The leaf's resolved value.
+	 *
+	 * @return string|null The path, or null when the value is not an alias.
+	 */
+	private function aliasPath(mixed $value): string|null {
+		if (is_string($value) === false || preg_match('/^\{(.+)\}$/', trim($value), $matches) !== 1) {
+			return null;
+		}
+
+		return trim($matches[1]);
+	}//end aliasPath()
 
 	/**
 	 * Whether a target is a `--nldesign-*` token other than the leaf's own.

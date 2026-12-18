@@ -156,7 +156,7 @@ class FilesDetailsSlotService {
 	 *
 	 * @return array<string, string>|null The note.
 	 */
-	private static function note(array $row, string $language): ?array {
+	private static function note(array $row, string $language): array|null {
 		$copy = CopyValues::picked(
 			values: CopyValues::only(source: $row, keys: ['title', 'text', 'link_label', 'link_url']),
 			language: $language
@@ -166,13 +166,23 @@ class FilesDetailsSlotService {
 			return null;
 		}
 
-		$hasLink = (isset($copy['linkLabel'], $copy['linkUrl']) === true && CopyValues::isAddress(value: $copy['linkUrl']) === true);
-		if ($hasLink === false) {
+		if (self::hasLink(copy: $copy) === false) {
 			unset($copy['linkLabel'], $copy['linkUrl']);
 		}
 
 		return ['type' => 'note', 'tab' => $tab] + $copy;
 	}//end note()
+
+	/**
+	 * Whether a note's copy has a link label and a valid link address.
+	 *
+	 * @param array<string, string> $copy The picked copy.
+	 *
+	 * @return bool True when the link is complete.
+	 */
+	private static function hasLink(array $copy): bool {
+		return (isset($copy['linkLabel'], $copy['linkUrl']) === true && CopyValues::isAddress(value: $copy['linkUrl']) === true);
+	}//end hasLink()
 
 	/**
 	 * A chip, or null when it has no label or no extension.

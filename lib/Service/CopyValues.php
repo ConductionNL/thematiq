@@ -54,13 +54,9 @@ class CopyValues {
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-login-copy
 	 */
-	public static function pick(mixed $value, string $language): ?string {
-		if (is_array($value) === true) {
-			$primary = strtolower((string)preg_replace('/[-_].*$/', '', $language));
-			$value = ($value[$language] ?? $value[$primary] ?? null);
-		}
-
-		if (is_string($value) === false) {
+	public static function pick(mixed $value, string $language): string|null {
+		$value = self::text(value: $value, language: $language);
+		if ($value === null) {
 			return null;
 		}
 
@@ -71,6 +67,72 @@ class CopyValues {
 
 		return $value;
 	}//end pick()
+
+	/**
+	 * The string a value stands for in a language, as written: the value itself, or
+	 * the map's entry for the language, else for its primary subtag. Null when there is none.
+	 *
+	 * @param mixed $value A string or a map from language code to string.
+	 * @param string $language The request's language code.
+	 *
+	 * @return string|null The string, or null.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-login-copy
+	 */
+	public static function text(mixed $value, string $language): string|null {
+		if (is_array($value) === true) {
+			$primary = strtolower((string)preg_replace('/[-_].*$/', '', $language));
+			$value = ($value[$language] ?? $value[$primary] ?? null);
+		}
+
+		if (is_string($value) === false) {
+			return null;
+		}
+
+		return $value;
+	}//end text()
+
+	/**
+	 * The picked values of an entry: each given key that has a value in the language.
+	 *
+	 * @param array<array-key, mixed> $values The entry.
+	 * @param array{keys: list<string>, language: string} $spec The keys to pick and the request's language.
+	 *
+	 * @return array<string, string> The picked values.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-login-copy
+	 */
+	public static function pickedKeys(array $values, array $spec): array {
+		$picked = [];
+		foreach ($spec['keys'] as $key) {
+			$value = self::pick(value: ($values[$key] ?? null), language: $spec['language']);
+			if ($value !== null) {
+				$picked[$key] = $value;
+			}
+		}
+
+		return $picked;
+	}//end pickedKeys()
+
+	/**
+	 * One link in a language, or null when it has no label, no address or an address that is not allowed.
+	 *
+	 * @param array<mixed> $row The link as written.
+	 * @param string $language The request's language code.
+	 *
+	 * @return array{label: string, url: string}|null The link.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-not-found-copy
+	 */
+	public static function link(array $row, string $language): array|null {
+		$label = self::pick(value: ($row['label'] ?? null), language: $language);
+		$url = self::pick(value: ($row['url'] ?? null), language: $language);
+		if ($label === null || $url === null || self::isAddress(value: $url) === false) {
+			return null;
+		}
+
+		return ['label' => $label, 'url' => $url];
+	}//end link()
 
 	/**
 	 * Whether an address may be linked: an absolute http(s) address, or a

@@ -123,9 +123,20 @@ class LayoutController extends Controller {
 
 		foreach ($values as $key => $value) {
 			$previous = $this->layoutOptions->setOption(key: $key, value: $value);
-			$this->logChange(key: $key, old: $previous, new: $value);
+			$this->logChange(key: $key, change: ['old' => $previous, 'new' => $value]);
 		}
 
+		return new JSONResponse($this->savedAnswer(values: $values));
+	}//end save()
+
+	/**
+	 * The answer to a saved request: the stored choices and what the token set now resolves to.
+	 *
+	 * @param array<string, string> $values The stored values, by option key.
+	 *
+	 * @return array<string, mixed> The answer's body.
+	 */
+	private function savedAnswer(array $values): array {
 		$answer = ['status' => 'ok'];
 		foreach (self::FIELDS as $param => $key) {
 			$answer[$param] = $values[$key];
@@ -133,8 +144,8 @@ class LayoutController extends Controller {
 
 		$answer['resolved'] = $this->layoutOptions->resolved(tokenSet: $this->activeTokenSet->getActive());
 
-		return new JSONResponse($answer);
-	}//end save()
+		return $answer;
+	}//end savedAnswer()
 
 	/**
 	 * The answer to a request with a value its option does not accept: the
@@ -167,14 +178,15 @@ class LayoutController extends Controller {
 	 * Write one audit entry for an option that changed.
 	 *
 	 * @param string $key The app config key.
-	 * @param string $old The previously stored value.
-	 * @param string $new The value just stored.
+	 * @param array{old: string, new: string} $change The previously stored value and the value just stored.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-complete-call-site-coverage
 	 */
-	private function logChange(string $key, string $old, string $new): void {
+	private function logChange(string $key, array $change): void {
+		$old = $change['old'];
+		$new = $change['new'];
 		if ($old === $new) {
 			return;
 		}

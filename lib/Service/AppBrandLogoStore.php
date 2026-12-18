@@ -193,7 +193,7 @@ class AppBrandLogoStore {
 	 *
 	 * @spec openspec/specs/per-app-theming/spec.md
 	 */
-	public function layer(?array $brand, string $tokenSet, string $styleId): ?array {
+	public function layer(array|null $brand, string $tokenSet, string $styleId): array|null {
 		if ($brand === null || $brand['tokenSet'] !== $tokenSet || $brand['large'] === null) {
 			return null;
 		}

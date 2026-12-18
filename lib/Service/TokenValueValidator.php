@@ -289,7 +289,7 @@ class TokenValueValidator {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - TokenReference is a final class of pure functions
 	 */
-	private function valueProblem(mixed $value, string $type): ?string {
+	private function valueProblem(mixed $value, string $type): string|null {
 		if (is_string($value) === false || preg_match('/[{};]|\\/\\*|\\*\\//', $value) === 1) {
 			return 'not an allowed value';
 		}
