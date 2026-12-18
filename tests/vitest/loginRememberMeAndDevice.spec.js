@@ -10,7 +10,7 @@
  * @spec openspec/specs/workplace-layout/spec.md
  */
 import { describe, expect, it } from 'vitest'
-import fs from 'node:fs'
+import fs from './helpers/cssSource.js'
 import path from 'node:path'
 
 const css = fs
