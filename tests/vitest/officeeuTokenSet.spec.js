@@ -633,7 +633,11 @@ describe('officeeu: Files as the boards draw it', () => {
 		expect(rules.length).toBeGreaterThan(0)
 		for (const rule of rules) {
 			for (const sel of rule.selectors) {
-				expect(sel.startsWith('#content.app-files '), sel).toBe(true)
+				// Nextcloud 35 roots Files at #content-vue; older servers at #content.
+				expect(
+					sel.startsWith(':is(#content, #content-vue).app-files '),
+					sel,
+				).toBe(true)
 			}
 		}
 	})

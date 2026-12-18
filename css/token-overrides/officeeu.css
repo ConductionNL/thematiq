@@ -101,33 +101,33 @@
  * the open and the checked row, the list header's small uppercase labels,
  * the selection bar on the blue tint, the current crumb in navy, the empty
  * folder as a dashed drop zone and the search hit on the yellow tag. Every
- * rule starts at `#content.app-files`, so no other app is touched, and its
+ * rule starts at `:is(#content, #content-vue).app-files`, so no other app is touched, and its
  * id outranks the scoped Files rules. */
-#content.app-files .files-list {
+:is(#content, #content-vue).app-files .files-list {
 	--row-height: 54px;
 }
 
-#content.app-files .files-list__row-name-text {
+:is(#content, #content-vue).app-files .files-list__row-name-text {
 	font-weight: 600;
 }
 
-#content.app-files .files-list__row-name-ext {
+:is(#content, #content-vue).app-files .files-list__row-name-ext {
 	color: var(--color-text-maxcontrast);
 	font-weight: 400;
 }
 
-#content.app-files .files-list__row--active,
-#content.app-files .files-list__row:has(.files-list__row-checkbox input:checked) {
+:is(#content, #content-vue).app-files .files-list__row--active,
+:is(#content, #content-vue).app-files .files-list__row:has(.files-list__row-checkbox input:checked) {
 	background-color: var(--color-primary-element-light) !important;
 	box-shadow: inset 4px 0 0 var(--color-primary-element);
 }
 
-#content.app-files .files-list__thead {
+:is(#content, #content-vue).app-files .files-list__thead {
 	background-color: var(--nldesign-color-background-dark) !important;
 }
 
-#content.app-files .files-list__thead th,
-#content.app-files .files-list__thead th .button-vue__text {
+:is(#content, #content-vue).app-files .files-list__thead th,
+:is(#content, #content-vue).app-files .files-list__thead th .button-vue__text {
 	font-size: 12px;
 	font-weight: 600;
 	letter-spacing: 0.04em;
@@ -135,18 +135,18 @@
 	color: var(--color-text-maxcontrast);
 }
 
-#content.app-files .files-list__thead:has(.files-list__row-head--selected) {
+:is(#content, #content-vue).app-files .files-list__thead:has(.files-list__row-head--selected) {
 	background-color: var(--color-primary-element-light) !important;
 	box-shadow: inset 0 -1px 0 var(--nldesign-color-primary-light-hover);
 }
 
-#content.app-files .files-list__breadcrumbs .vue-crumb {
+:is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb {
 	font-size: 15px;
 	font-weight: 500;
 }
 
-#content.app-files .files-list__breadcrumbs .vue-crumb:last-child,
-#content.app-files .files-list__breadcrumbs .vue-crumb:last-child .button-vue__text {
+:is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb:last-child,
+:is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb:last-child .button-vue__text {
 	color: var(--nldesign-component-heading-color);
 	font-weight: 600;
 }
@@ -157,8 +157,8 @@
  * filter with a choice made, and the toggle, take the blue tint as the
  * board's pressed state. Nextcloud 34 draws no sort button in the bar: the
  * sort stays on the list header, whose labels are styled above. */
-#content.app-files [data-test-id='files-list-filters'] .button-vue,
-#content.app-files .files-list__header-grid-button {
+:is(#content, #content-vue).app-files [data-test-id='files-list-filters'] .button-vue,
+:is(#content, #content-vue).app-files .files-list__header-grid-button {
 	min-height: 36px;
 	height: 36px;
 	padding-inline: 12px 10px;
@@ -170,21 +170,21 @@
 	font-weight: 500;
 }
 
-#content.app-files .files-list__header-grid-button {
+:is(#content, #content-vue).app-files .files-list__header-grid-button {
 	width: 40px;
 	padding: 0;
 }
 
-#content.app-files [data-test-id='files-list-filters'] .button-vue:hover,
-#content.app-files .files-list__header-grid-button:hover {
+:is(#content, #content-vue).app-files [data-test-id='files-list-filters'] .button-vue:hover,
+:is(#content, #content-vue).app-files .files-list__header-grid-button:hover {
 	border-color: var(--officeeu-color-navy);
 	background-color: var(--color-main-background);
 }
 
-#content.app-files
+:is(#content, #content-vue).app-files
 	[data-test-id='files-list-filters']
 	.button-vue[aria-pressed='true'],
-#content.app-files
+:is(#content, #content-vue).app-files
 	[data-test-id='files-list-filters']
 	.button-vue[aria-expanded='true'] {
 	border-color: var(--officeeu-color-blue);
@@ -192,15 +192,15 @@
 	color: var(--officeeu-color-blue-hover);
 }
 
-#content.app-files #app-content-vue > .empty-content,
-#content.app-files .files-list__empty .empty-content {
+:is(#content, #content-vue).app-files #app-content-vue > .empty-content,
+:is(#content, #content-vue).app-files .files-list__empty .empty-content {
 	margin: 24px;
 	padding: 48px 24px;
 	border: 2px dashed var(--nldesign-color-border-dark);
 	border-radius: var(--nldesign-border-radius-large);
 }
 
-#content.app-files mark {
+:is(#content, #content-vue).app-files mark {
 	padding: 0 2px;
 	border-radius: 4px;
 	background-color: var(--officeeu-color-yellow);
@@ -239,18 +239,18 @@
  * viewer on the navy frame. The product squares by file type (EU Docs
  * purple, EU Spreadsheet brown, EU Presentation teal, image magenta) are on
  * the row icon's MIME class and on the grid tile's preview. */
-#content.app-files .files-list--grid .files-list__row {
+:is(#content, #content-vue).app-files .files-list--grid .files-list__row {
 	border: 1px solid var(--officeeu-color-line);
 	border-radius: 16px;
 	overflow: hidden;
 }
 
-#content.app-files .files-list--grid .files-list__row:hover {
+:is(#content, #content-vue).app-files .files-list--grid .files-list__row:hover {
 	border-color: var(--officeeu-color-blue);
 }
 
-#content.app-files .files-list--grid .files-list__row--active,
-#content.app-files
+:is(#content, #content-vue).app-files .files-list--grid .files-list__row--active,
+:is(#content, #content-vue).app-files
 	.files-list--grid
 	.files-list__row:has(.files-list__row-checkbox input:checked) {
 	border-color: var(--officeeu-color-blue);
@@ -259,26 +259,26 @@
 	outline-offset: -2px;
 }
 
-#content.app-files .files-list__row-icon-preview-container {
+:is(#content, #content-vue).app-files .files-list__row-icon-preview-container {
 	border-radius: 7px;
 }
 
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime*='wordprocessingml']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime*='opendocument.text']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.docx' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.doc' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.odt' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.rtf' i]
 	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-docs);
@@ -289,22 +289,22 @@
 	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime*='spreadsheetml']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime*='opendocument.spreadsheet']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.xlsx' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.xls' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.ods' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.csv' i]
 	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-sheet);
@@ -315,19 +315,19 @@
 	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime*='presentationml']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime*='opendocument.presentation']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.pptx' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.ppt' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.odp' i]
 	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-slides);
@@ -338,10 +338,10 @@
 	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime='application/pdf']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.pdf' i]
 	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-color-muted);
@@ -352,16 +352,16 @@
 	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime^='text/plain']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime='text/markdown']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.md' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.txt' i]
 	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-color-muted);
@@ -372,39 +372,50 @@
 	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime^='image/']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.png' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.jpg' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.jpeg' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.gif' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.webp' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.svg' i]
 	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-image);
 	--officeeu-product-ground: var(--officeeu-product-image-ground);
 }
 
-#content.app-files .files-list__row .files-list__row-icon {
+:is(#content, #content-vue).app-files .files-list__row .files-list__row-icon {
 	position: relative;
-	border-radius: 7px;
+	border-radius: 8px;
 	background-color: var(
 		--officeeu-office,
 		var(--officeeu-product-ground, transparent)
 	);
 	color: var(--officeeu-product, inherit);
+}
+
+/* The shared Files layer sets the icon box's ground and height with
+ * !important (the hex of the other sets), so the product square of a
+ * recognised kind states both again: 32px, in the product colour. Folders
+ * keep the layer's accent, a kind the set does not name its ground. */
+:is(#content, #content-vue).app-files
+	.files-list__row
+	.files-list__row-icon:not(:has(.folder-icon)) {
+	height: 32px !important;
+	background: var(--officeeu-office, var(--color-background-dark)) !important;
 }
 
 /* Nextcloud 34 loads a preview for docx, xlsx, pptx, pdf and md rows: a
@@ -414,11 +425,11 @@
  * KIND): the product colour with its white glyph. Image rows keep their
  * preview on the pale ground. The kind rules above set the variables; a row
  * of any other kind leaves them unset and draws as before. */
-#content.app-files .files-list__row .files-list__row-icon > * {
+:is(#content, #content-vue).app-files .files-list__row .files-list__row-icon > * {
 	opacity: var(--officeeu-preview-opacity, 1);
 }
 
-#content.app-files .files-list__row .files-list__row-icon::after {
+:is(#content, #content-vue).app-files .files-list__row .files-list__row-icon::after {
 	content: '';
 	position: absolute;
 	inset: 0;
@@ -430,12 +441,12 @@
 
 /* The grid tile (board officeeu/FilesGrid): the pale product ground with a
  * 6px bar in the product colour and the 28px product square at its top left. */
-#content.app-files .files-list--grid .files-list__row .files-list__row-icon {
+:is(#content, #content-vue).app-files .files-list--grid .files-list__row .files-list__row-icon {
 	background-color: var(--officeeu-product-ground, transparent);
 	box-shadow: inset 0 6px 0 var(--officeeu-office, transparent);
 }
 
-#content.app-files .files-list--grid .files-list__row .files-list__row-icon::before {
+:is(#content, #content-vue).app-files .files-list--grid .files-list__row .files-list__row-icon::before {
 	content: '';
 	position: absolute;
 	inset: 18px auto auto 12px;
@@ -446,7 +457,7 @@
 	background-color: var(--officeeu-office, transparent);
 }
 
-#content.app-files .files-list--grid .files-list__row .files-list__row-icon::after {
+:is(#content, #content-vue).app-files .files-list--grid .files-list__row .files-list__row-icon::after {
 	inset: 18px auto auto 12px;
 	inline-size: 28px;
 	block-size: 28px;
@@ -496,8 +507,8 @@ body#body-login .input-field__input:focus-visible {
  * (Markering) and folder tree (Mapboom) are not on the board, so the set
  * leaves them out. Each entry carries its view id in
  * data-cy-files-navigation-item; a view the set does not name stays. */
-#content.app-files [data-cy-files-navigation-item='tags'],
-#content.app-files [data-cy-files-navigation-item='folders'] {
+:is(#content, #content-vue).app-files [data-cy-files-navigation-item='tags'],
+:is(#content, #content-vue).app-files [data-cy-files-navigation-item='folders'] {
 	display: none;
 }
 
@@ -505,23 +516,23 @@ body#body-login .input-field__input:focus-visible {
  * strip above the rows. The recommendations app registers it as a Files list
  * header with id 'recommendations', which Nextcloud renders in
  * .files-list__header-recommendations; no other list header is touched. */
-#content.app-files .files-list__header-recommendations {
+:is(#content, #content-vue).app-files .files-list__header-recommendations {
 	display: none;
 }
 
 /* Quota card on the navigation's foot. */
-#content.app-files .app-navigation .app-navigation-entry__settings-quota,
-#content.app-files .app-navigation-entry--quota {
+:is(#content, #content-vue).app-files .app-navigation .app-navigation-entry__settings-quota,
+:is(#content, #content-vue).app-files .app-navigation-entry--quota {
 	border: 1px solid var(--officeeu-color-line);
 	border-radius: 12px;
 	background-color: var(--officeeu-color-ground);
 }
 
-#content.app-files progress.progress-bar::-webkit-progress-value {
+:is(#content, #content-vue).app-files progress.progress-bar::-webkit-progress-value {
 	background-color: var(--officeeu-color-blue);
 }
 
-#content.app-files progress.progress-bar::-moz-progress-bar {
+:is(#content, #content-vue).app-files progress.progress-bar::-moz-progress-bar {
 	background-color: var(--officeeu-color-blue);
 }
 
