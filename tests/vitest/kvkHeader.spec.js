@@ -45,14 +45,21 @@ describe('the KVK top bar', () => {
 		expect(pin).toMatch(/padding: 0 12px;/)
 		expect(pin).toMatch(/background: transparent;/)
 		expect(pin).toMatch(/font-size: 15px;/)
-		expect(
-			block(kvk, `${PIN}[data-thematiq-pin] > .thematiq-app-pins__icon`),
-		).toMatch(/display: none;/)
+		const pins = block(
+			kvk,
+			':root body:not(#body-login) #header .thematiq-app-pins',
+		)
+		expect(pins).toMatch(/--thematiq-pin-icon-display: none;/)
 	})
 
-	it('writes the name when the bar has no titles', () => {
-		expect(block(kvk, `${PIN}:not([data-thematiq-titled])::after`)).toMatch(
-			/content: attr\(data-thematiq-name\);/,
+	it('writes the name when the bar has no titles, through the shared pin rule', () => {
+		const pins = block(
+			kvk,
+			':root body:not(#body-login) #header .thematiq-app-pins',
+		)
+		expect(pins).toMatch(/--thematiq-pin-name-display: inline;/)
+		expect(read('css/app-menu.css')).toMatch(
+			/:not\(\[data-thematiq-titled\]\)::after \{\s*content: attr\(data-thematiq-name\);\s*display: var\(--thematiq-pin-name-display, none\);/,
 		)
 	})
 
@@ -80,8 +87,8 @@ describe('the KVK top bar', () => {
 		expect(read('css/app-menu.css')).toMatch(
 			/#header \.thematiq-app-pins__pin,\nbody:not\(#body-login\) #header \.thematiq-app-pins__drop \{[\s\S]*?width: 40px;/,
 		)
-		expect(read('css/app-menu.css')).not.toMatch(
-			/content: attr\(data-thematiq-name\)/,
+		expect(read('css/app-menu.css')).toMatch(
+			/display: var\(--thematiq-pin-icon-display, flex\);/,
 		)
 	})
 })

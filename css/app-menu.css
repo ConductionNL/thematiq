@@ -876,6 +876,26 @@ body:not(#body-login) #header .thematiq-app-pins__name {
 	white-space: nowrap;
 }
 
+/* The pins as text tabs: a set that sets `--thematiq-pin-icon-display: none`
+ * and `--thematiq-pin-name-display: inline` on `.thematiq-app-pins` draws the
+ * name (`data-thematiq-name`, written by js/app-menu.js) instead of the icon.
+ * The defaults keep the icon tile. */
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-app-pins__pin[data-thematiq-pin]
+	> .thematiq-app-pins__icon {
+	display: var(--thematiq-pin-icon-display, flex);
+}
+
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-app-pins__pin[data-thematiq-pin]:not([data-thematiq-titled])::after {
+	content: attr(data-thematiq-name);
+	display: var(--thematiq-pin-name-display, none);
+}
+
 /* Below 1240px the brand block, four named pins, the search field and the
  * bar's end no longer fit in one row (REVIEW-THEMATIQ 16: the avatar ran off
  * the window at 1280px and under): a named pin draws its icon only, named by

@@ -179,6 +179,9 @@ html {
 }
 
 :root body:not(#body-login) #header .thematiq-app-pins {
+	--thematiq-pin-icon-display: none;
+	--thematiq-pin-name-display: inline;
+
 	gap: 6px;
 }
 
@@ -193,21 +196,6 @@ html {
 	font-size: 15px;
 	font-weight: 400;
 	white-space: nowrap;
-}
-
-:root
-	body:not(#body-login)
-	#header
-	.thematiq-app-pins__pin[data-thematiq-pin]
-	> .thematiq-app-pins__icon {
-	display: none;
-}
-
-:root
-	body:not(#body-login)
-	#header
-	.thematiq-app-pins__pin:not([data-thematiq-titled])::after {
-	content: attr(data-thematiq-name);
 }
 
 :root body:not(#body-login) #header .thematiq-app-pins__name {

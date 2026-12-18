@@ -271,6 +271,9 @@
 
 /* The pinned apps: their names in white, 15px, 40px high, 6px corners. */
 :root body:not(#body-login) #header:not(#x) .thematiq-app-pins {
+	--thematiq-pin-icon-display: none;
+	--thematiq-pin-name-display: inline;
+
 	gap: 2px;
 }
 
@@ -289,21 +292,6 @@
 	font-size: 15px;
 	font-weight: 500;
 	white-space: nowrap;
-}
-
-:root
-	body:not(#body-login)
-	#header:not(#x)
-	.thematiq-app-pins__pin[data-thematiq-pin]
-	> .thematiq-app-pins__icon {
-	display: none;
-}
-
-:root
-	body:not(#body-login)
-	#header:not(#x)
-	.thematiq-app-pins__pin[data-thematiq-pin]:not([data-thematiq-titled])::after {
-	content: attr(data-thematiq-name);
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-app-pins__name {

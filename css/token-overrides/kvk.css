@@ -960,6 +960,9 @@ body .cn-files-browser .cn-files-browser__bar {
    outrank the shared pin sheets (css/app-menu.css, css/header-hairline.css),
    whichever loads last. Every colour is a token of the set. */
 :root body:not(#body-login) #header .thematiq-app-pins {
+	--thematiq-pin-icon-display: none;
+	--thematiq-pin-name-display: inline;
+
 	/* A page that names itself is not the app's start page (board
 	   kvk/Dashboard: no current link on a dashboard, while LpStart marks
 	   Intranet). js/app-menu.js reads this; every other set keeps the open
@@ -981,21 +984,6 @@ body .cn-files-browser .cn-files-browser__bar {
 	font-size: 15px;
 	font-weight: 400;
 	white-space: nowrap;
-}
-
-:root
-	body:not(#body-login)
-	#header
-	.thematiq-app-pins__pin[data-thematiq-pin]
-	> .thematiq-app-pins__icon {
-	display: none;
-}
-
-:root
-	body:not(#body-login)
-	#header
-	.thematiq-app-pins__pin:not([data-thematiq-titled])::after {
-	content: attr(data-thematiq-name);
 }
 
 :root body:not(#body-login) #header .thematiq-app-pins__name {

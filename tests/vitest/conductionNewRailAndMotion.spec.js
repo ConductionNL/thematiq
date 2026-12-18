@@ -106,20 +106,9 @@ describe('conduction-new workplace bar', () => {
 		expect(pin.background).toBe('transparent')
 		expect(pin['border-radius']).toBe('6px')
 		expect(pin.color).toBe('var(--conduction-new-bar-ink)')
-		expect(
-			declsFor(
-				ends(
-					'.thematiq-app-pins__pin[data-thematiq-pin] > .thematiq-app-pins__icon',
-				),
-			).display,
-		).toBe('none')
-		expect(
-			declsFor(
-				ends(
-					'.thematiq-app-pins__pin[data-thematiq-pin]:not([data-thematiq-titled])::after',
-				),
-			).content,
-		).toBe('attr(data-thematiq-name)')
+		const pins = declsFor(ends('.thematiq-app-pins'))
+		expect(pins['--thematiq-pin-icon-display']).toBe('none')
+		expect(pins['--thematiq-pin-name-display']).toBe('inline')
 	})
 
 	it('draws the open app under a straight 3px line with square ends, in the bar ink', () => {
