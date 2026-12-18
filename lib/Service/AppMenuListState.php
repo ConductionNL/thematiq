@@ -51,12 +51,12 @@ class AppMenuListState {
 	public function __construct(
 		private readonly AppMenuOrder $order,
 		private readonly IUserSession $userSession,
-		private readonly ?AppMenuPins $pins = null,
-		private readonly ?AppMenuSettings $settings = null,
-		private readonly ?IURLGenerator $urls = null,
-		private readonly ?IGroupManager $groups = null,
-		private readonly ?AppMenuLegacyExternalApps $legacy = null,
-		private readonly ?WalkthroughPreferences $walkthrough = null,
+		private readonly AppMenuPins|null $pins = null,
+		private readonly AppMenuSettings|null $settings = null,
+		private readonly IURLGenerator|null $urls = null,
+		private readonly IGroupManager|null $groups = null,
+		private readonly AppMenuLegacyExternalApps|null $legacy = null,
+		private readonly WalkthroughPreferences|null $walkthrough = null,
 	) {
 	}//end __construct()
 

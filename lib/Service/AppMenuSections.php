@@ -78,8 +78,8 @@ class AppMenuSections {
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
 	 */
-	private static function group(mixed $row, string $language): ?array {
-		if (is_array($row) === false || is_array($row['apps'] ?? null) === false) {
+	private static function group(mixed $row, string $language): array|null {
+		if (self::hasApps(row: $row) === false) {
 			return null;
 		}
 
@@ -91,12 +91,20 @@ class AppMenuSections {
 
 		$group = ['title' => $title, 'apps' => $apps];
 		$link = self::link(row: ($row['link'] ?? null), language: $language);
-		if ($link !== null) {
-			$group['link'] = $link;
-		}
 
-		return $group;
+		return $link === null ? $group : ($group + ['link' => $link]);
 	}//end group()
+
+	/**
+	 * Whether a section row has an `apps` list.
+	 *
+	 * @param mixed $row The section as written.
+	 *
+	 * @return bool True for an array with an `apps` array.
+	 */
+	private static function hasApps(mixed $row): bool {
+		return is_array($row) === true && is_array($row['apps'] ?? null) === true;
+	}//end hasApps()
 
 	/**
 	 * The apps of a section: an app id (lower case, digits, underscores), an
@@ -203,7 +211,7 @@ class AppMenuSections {
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
 	 */
-	private static function link(mixed $row, string $language): ?array {
+	private static function link(mixed $row, string $language): array|null {
 		if (is_array($row) === false) {
 			return null;
 		}

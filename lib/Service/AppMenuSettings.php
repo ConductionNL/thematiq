@@ -244,12 +244,7 @@ class AppMenuSettings {
 	 */
 	public function saveOverrides(string $userId, array $values, array $known): array {
 		$policy = $this->policy()->all();
-		foreach (array_keys($values) as $key) {
-			if (in_array($key, self::PERSONAL, true) === false || $policy[$key] === AppMenuPolicy::FIXED) {
-				throw new InvalidArgumentException((string)$key);
-			}
-		}
-
+		self::assertPersonal(values: $values, policy: $policy);
 		$clean = self::strict(values: $values, known: $known);
 		$clean = AppMenuPolicy::ownEntries(clean: $clean, admin: array_merge(self::DEFAULTS, $this->defaults()), policy: $policy);
 		foreach (array_keys($values) as $key) {
@@ -263,6 +258,24 @@ class AppMenuSettings {
 
 		return $clean;
 	}//end saveOverrides()
+
+	/**
+	 * Refuse a key that is not personal or that the administrator fixed.
+	 *
+	 * @param array<mixed> $values The values as sent.
+	 * @param array<array-key, mixed> $policy The personal policy per key.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException Naming the first key that is not allowed.
+	 */
+	private static function assertPersonal(array $values, array $policy): void {
+		foreach (array_keys($values) as $key) {
+			if (in_array($key, self::PERSONAL, true) === false || $policy[$key] === AppMenuPolicy::FIXED) {
+				throw new InvalidArgumentException((string)$key);
+			}
+		}
+	}//end assertPersonal()
 
 	/**
 	 * Store the administrator's values for everyone. A key sent as null goes back to the shipped
@@ -382,13 +395,10 @@ class AppMenuSettings {
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-checked-before-they-are-stored
 	 */
-	public static function strict(array $values, ?array $known): array {
+	public static function strict(array $values, array|null $known): array {
 		$clean = [];
 		foreach ($values as $key => $value) {
-			if (is_string($key) === false || array_key_exists($key, self::DEFAULTS) === false) {
-				throw new InvalidArgumentException((string)$key);
-			}
-
+			$key = self::settingKey(key: $key);
 			if ($value === null) {
 				continue;
 			}
@@ -403,6 +413,23 @@ class AppMenuSettings {
 
 		return $clean;
 	}//end strict()
+
+	/**
+	 * A key of the values as sent, when it names a setting.
+	 *
+	 * @param int|string $key The key.
+	 *
+	 * @return string The key.
+	 *
+	 * @throws InvalidArgumentException When the key names no setting.
+	 */
+	private static function settingKey(int|string $key): string {
+		if (is_string($key) === false || array_key_exists($key, self::DEFAULTS) === false) {
+			throw new InvalidArgumentException((string)$key);
+		}
+
+		return $key;
+	}//end settingKey()
 
 	/**
 	 * The personal policy the administrator set.
@@ -448,7 +475,7 @@ class AppMenuSettings {
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-checked-before-they-are-stored
 	 */
-	private static function check(string $key, mixed $value, ?array $known): mixed {
+	private static function check(string $key, mixed $value, array|null $known): mixed {
 		if (self::isScalarKey(key: $key) === true) {
 			return self::scalar(key: $key, value: $value);
 		}

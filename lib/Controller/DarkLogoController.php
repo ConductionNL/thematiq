@@ -124,7 +124,7 @@ class DarkLogoController extends Controller {
 	#[AuthorizedAdminSetting(Admin::class)]
 	public function upload(): JSONResponse {
 		$file = $this->request->getUploadedFile('file');
-		if (empty($file) === true || isset($file['tmp_name']) === false || ($file['error'] ?? 0) !== 0) {
+		if ($this->hasUpload(file: $file) === false) {
 			return new JSONResponse(['error' => $this->l10n->t('No file uploaded.')], Http::STATUS_BAD_REQUEST);
 		}
 
@@ -140,6 +140,17 @@ class DarkLogoController extends Controller {
 
 		return $this->state();
 	}//end upload()
+
+	/**
+	 * Whether the request carries a usable uploaded file.
+	 *
+	 * @param mixed $file The uploaded file entry.
+	 *
+	 * @return bool True when it has a temporary file and no upload error.
+	 */
+	private function hasUpload(mixed $file): bool {
+		return (empty($file) === false && isset($file['tmp_name']) === true && ($file['error'] ?? 0) === 0);
+	}//end hasUpload()
 
 	/**
 	 * The saved choice and the own file's metadata.

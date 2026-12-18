@@ -149,15 +149,32 @@ class NotFoundCopyService {
 				continue;
 			}
 
-			$label = CopyValues::pick(value: ($row['label'] ?? null), language: $language);
-			$url = CopyValues::pick(value: ($row['url'] ?? null), language: $language);
-			if ($label !== null && $url !== null && CopyValues::isAddress(value: $url) === true) {
-				$links[] = ['label' => $label, 'url' => $url];
+			$link = self::link(row: $row, language: $language);
+			if ($link !== null) {
+				$links[] = $link;
 			}
 		}
 
 		return array_slice($links, 0, self::MAX_LINKS);
 	}//end links()
+
+	/**
+	 * One link in a language, or null when it has no label, no address or an address that is not allowed.
+	 *
+	 * @param array<mixed> $row The link as written.
+	 * @param string $language The request's language code.
+	 *
+	 * @return array{label: string, url: string}|null The link.
+	 */
+	private static function link(array $row, string $language): array|null {
+		$label = CopyValues::pick(value: ($row['label'] ?? null), language: $language);
+		$url = CopyValues::pick(value: ($row['url'] ?? null), language: $language);
+		if ($label === null || $url === null || CopyValues::isAddress(value: $url) === false) {
+			return null;
+		}
+
+		return ['label' => $label, 'url' => $url];
+	}//end link()
 
 	/**
 	 * Provide the copy and load the script on a not-found page drawn by the

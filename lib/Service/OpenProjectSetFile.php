@@ -240,7 +240,7 @@ class OpenProjectSetFile {
 			$text = trim($entry->value);
 		}
 
-		if ($text === '' || str_contains($text, '{') === true || str_contains($text, '}') === true) {
+		if ($this->notCssValue(text: $text) === true) {
 			$run->skipped[] = ['path' => $entry->path, 'reason' => 'value-not-a-css-value'];
 
 			return;
@@ -248,4 +248,15 @@ class OpenProjectSetFile {
 
 		$run->declarations[$entry->name] = $text;
 	}//end take()
+
+	/**
+	 * Whether a trimmed text cannot be a CSS value: it is empty or holds a brace.
+	 *
+	 * @param string $text The trimmed text.
+	 *
+	 * @return bool True when it is not a CSS value.
+	 */
+	private function notCssValue(string $text): bool {
+		return $text === '' || str_contains($text, '{') === true || str_contains($text, '}') === true;
+	}//end notCssValue()
 }//end class

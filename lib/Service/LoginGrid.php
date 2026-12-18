@@ -216,16 +216,13 @@ final class LoginGrid {
 	 *
 	 * @return array<string, mixed>|null The widget.
 	 */
-	private static function widget(mixed $widget, int|string $index, string $language, DateTimeImmutable $now): ?array {
-		if (is_array($widget) === false) {
+	private static function widget(mixed $widget, int|string $index, string $language, DateTimeImmutable $now): array|null {
+		$parts = self::keyAndProps(widget: $widget);
+		if ($parts === null) {
 			return null;
 		}
 
-		$key = ($widget['widgetKey'] ?? null);
-		$given = ($widget['props'] ?? []);
-		if (is_string($key) === false || is_array($given) === false) {
-			return null;
-		}
+		[$key, $given] = $parts;
 
 		$props = self::props(key: $key, props: $given, language: $language, now: $now);
 		$place = self::place(widget: $widget);
@@ -237,6 +234,27 @@ final class LoginGrid {
 
 		return ['id' => $id, 'widgetKey' => $key] + $place + ['props' => $props];
 	}//end widget()
+
+	/**
+	 * The widget key and its props, when the entry has both in the right shape.
+	 *
+	 * @param mixed $widget One entry of `widgets`.
+	 *
+	 * @return array{0: string, 1: array<string, mixed>}|null The key and props.
+	 */
+	private static function keyAndProps(mixed $widget): array|null {
+		if (is_array($widget) === false) {
+			return null;
+		}
+
+		$key = ($widget['widgetKey'] ?? null);
+		$given = ($widget['props'] ?? []);
+		if (is_string($key) === false || is_array($given) === false) {
+			return null;
+		}
+
+		return [$key, $given];
+	}//end keyAndProps()
 
 	/**
 	 * The widget id when it is a valid slug, else the fallback.

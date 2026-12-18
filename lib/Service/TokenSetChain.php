@@ -100,7 +100,7 @@ class TokenSetChain {
 	 *
 	 * @return string|null The parent id, or null.
 	 */
-	private function parentOf(string $tokenSet): ?string {
+	private function parentOf(string $tokenSet): string|null {
 		$parent = ($this->designSystemService->getTokenSetMeta(tokenSetId: $tokenSet)['extends'] ?? null);
 		if (is_string($parent) === false || $parent === '' || $parent === $tokenSet) {
 			return null;

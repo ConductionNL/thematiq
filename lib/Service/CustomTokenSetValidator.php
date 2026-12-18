@@ -221,17 +221,30 @@ class CustomTokenSetValidator {
 
 		// Find every block selector (text preceding a `{`). The only one allowed
 		// is `:root` (optionally `html` is NOT allowed — strictly :root).
-		if (preg_match_all('/([^{}]+)\{/', $stripped, $matches) > 0) {
-			foreach ($matches[1] as $selector) {
-				$selector = trim($selector);
-				if ($selector !== '' && strcasecmp($selector, ':root') !== 0) {
-					return true;
-				}
+		foreach ($this->blockSelectors(css: $stripped) as $selector) {
+			$selector = trim($selector);
+			if ($selector !== '' && strcasecmp($selector, ':root') !== 0) {
+				return true;
 			}
 		}
 
 		return false;
 	}//end hasDisallowedSelector()
+
+	/**
+	 * The text preceding every `{` of a CSS string.
+	 *
+	 * @param string $css The CSS without comments.
+	 *
+	 * @return string[] The block selectors.
+	 */
+	private function blockSelectors(string $css): array {
+		if (preg_match_all('/([^{}]+)\{/', $css, $matches) > 0) {
+			return $matches[1];
+		}
+
+		return [];
+	}//end blockSelectors()
 
 	/**
 	 * Determine whether a single declaration value is forbidden.

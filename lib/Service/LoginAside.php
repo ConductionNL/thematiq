@@ -79,19 +79,13 @@ final class LoginAside {
 	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
 	 */
 	public static function figures(mixed $listed, string $language): array {
-		$figures = [];
 		if (is_array($listed) === false || array_is_list($listed) === false) {
-			return $figures;
+			return [];
 		}
 
-		foreach ($listed as $figure) {
-			$one = self::figure(figure: $figure, language: $language);
-			if ($one !== null && count($figures) < self::MAX_FIGURES) {
-				$figures[] = $one;
-			}
-		}
+		$figures = array_map(static fn (mixed $figure): array|null => self::figure(figure: $figure, language: $language), $listed);
 
-		return $figures;
+		return array_slice(array_values(array_filter($figures, static fn (array|null $one): bool => $one !== null)), 0, self::MAX_FIGURES);
 	}//end figures()
 
 	/**

@@ -114,13 +114,33 @@ class TokenSourceController extends Controller {
 	private function readInput(): array|JSONResponse {
 		$file = $this->request->getUploadedFile(key: 'file');
 		if (is_array($file) === true && (string)($file['tmp_name'] ?? '') !== '') {
-			if ((int)($file['size'] ?? 0) > CustomTokenSetValidator::MAX_SIZE) {
-				return new JSONResponse(['error' => $this->l->t('The file exceeds the 512 KB size limit.')], 413);
-			}
-
-			return ['content' => (string)file_get_contents((string)$file['tmp_name']), 'name' => (string)($file['name'] ?? '')];
+			return $this->uploadedInput(file: $file);
 		}
 
+		return $this->pastedInput();
+	}//end readInput()
+
+	/**
+	 * The new content from an uploaded file, at most 512 KB.
+	 *
+	 * @param array<mixed> $file The uploaded file.
+	 *
+	 * @return array{content: string, name: string|null}|JSONResponse
+	 */
+	private function uploadedInput(array $file): array|JSONResponse {
+		if ((int)($file['size'] ?? 0) > CustomTokenSetValidator::MAX_SIZE) {
+			return new JSONResponse(['error' => $this->l->t('The file exceeds the 512 KB size limit.')], 413);
+		}
+
+		return ['content' => (string)file_get_contents((string)$file['tmp_name']), 'name' => (string)($file['name'] ?? '')];
+	}//end uploadedInput()
+
+	/**
+	 * The new content from the pasted `content` parameter, at most 512 KB.
+	 *
+	 * @return array{content: string, name: string|null}|JSONResponse
+	 */
+	private function pastedInput(): array|JSONResponse {
 		$content = (string)$this->request->getParam('content', '');
 		if (trim($content) === '') {
 			return new JSONResponse(['error' => $this->l->t('Choose a file or paste the contents of a theme file.')], 400);
@@ -131,5 +151,5 @@ class TokenSourceController extends Controller {
 		}
 
 		return ['content' => $content, 'name' => null];
-	}//end readInput()
+	}//end pastedInput()
 }//end class

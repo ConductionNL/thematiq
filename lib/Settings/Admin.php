@@ -582,20 +582,28 @@ class Admin implements IDelegatedSettings {
 			return null;
 		}
 
-		$meta = $this->services->tokenSets->getAvailableTokenSets();
-		$name = $preview['tokenSet'];
-		foreach ($meta as $tokenSet) {
-			if ($tokenSet['id'] === $preview['tokenSet']) {
-				$name = $tokenSet['name'];
-				break;
+		return [
+			'tokenSet' => $preview['tokenSet'],
+			'name' => $this->previewName(tokenSetId: $preview['tokenSet']),
+		];
+	}//end getActivePreviewForCurrentUser()
+
+	/**
+	 * The display name of a token set, or its id when it is not among the available sets.
+	 *
+	 * @param string $tokenSetId The token set id.
+	 *
+	 * @return string The name.
+	 */
+	private function previewName(string $tokenSetId): string {
+		foreach ($this->services->tokenSets->getAvailableTokenSets() as $tokenSet) {
+			if ($tokenSet['id'] === $tokenSetId) {
+				return $tokenSet['name'];
 			}
 		}
 
-		return [
-			'tokenSet' => $preview['tokenSet'],
-			'name' => $name,
-		];
-	}//end getActivePreviewForCurrentUser()
+		return $tokenSetId;
+	}//end previewName()
 
 	/**
 	 * Get the settings section identifier.

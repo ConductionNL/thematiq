@@ -54,7 +54,7 @@ class CopyValues {
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-login-copy
 	 */
-	public static function pick(mixed $value, string $language): ?string {
+	public static function pick(mixed $value, string $language): string|null {
 		if (is_array($value) === true) {
 			$primary = strtolower((string)preg_replace('/[-_].*$/', '', $language));
 			$value = ($value[$language] ?? $value[$primary] ?? null);

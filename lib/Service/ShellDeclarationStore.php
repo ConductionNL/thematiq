@@ -102,7 +102,7 @@ final class ShellDeclarationStore {
 	 *
 	 * @return string|null The key.
 	 */
-	private function keyFor(string $appPath, string $id, array $names): ?string {
+	private function keyFor(string $appPath, string $id, array $names): string|null {
 		if (preg_match('/^[a-z0-9][a-z0-9-]*$/', $id) !== 1 || str_starts_with(haystack: $id, needle: 'custom-') === true) {
 			return null;
 		}
@@ -129,9 +129,9 @@ final class ShellDeclarationStore {
 	 *
 	 * @return array<string, string>|null The declarations.
 	 */
-	private function kept(string $key): ?array {
+	private function kept(string $key): array|null {
 		$stored = json_decode($this->config->getAppValue(Application::APP_ID, self::STORE_KEY, ''), true);
-		if (is_array($stored) === false || ($stored['key'] ?? null) !== $key || is_array($stored['declarations'] ?? null) === false) {
+		if ($this->isStoredFor(stored: $stored, key: $key) === false) {
 			return null;
 		}
 
@@ -146,6 +146,20 @@ final class ShellDeclarationStore {
 
 		return $declarations;
 	}//end kept()
+
+	/**
+	 * Whether a stored value is the one kept under this key.
+	 *
+	 * @param mixed $stored The decoded stored value.
+	 * @param string $key The key.
+	 *
+	 * @return bool True when it carries this key and a declarations list.
+	 *
+	 * @psalm-assert-if-true array{declarations: array<mixed>} $stored
+	 */
+	private function isStoredFor(mixed $stored, string $key): bool {
+		return is_array($stored) === true && ($stored['key'] ?? null) === $key && is_array($stored['declarations'] ?? null) === true;
+	}//end isStoredFor()
 
 	/**
 	 * Keep freshly resolved declarations; a failed write only means the next read resolves again.

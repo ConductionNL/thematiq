@@ -673,7 +673,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 	 *
 	 * @spec openspec/specs/config-portability/spec.md
 	 */
-	private function validateScheduledSwitches(array $bundle, array $resolved, array &$errors): ?array {
+	private function validateScheduledSwitches(array $bundle, array $resolved, array &$errors): array|null {
 		$config = ($bundle['config'] ?? []);
 		if (is_array($config) === false || array_key_exists('scheduledSwitches', $config) === false) {
 			return null;

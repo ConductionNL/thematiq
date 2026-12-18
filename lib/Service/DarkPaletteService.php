@@ -773,7 +773,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 *
 	 * @return string|null The CSS, or null when the set has no stylesheet.
 	 */
-	private function readTokenCss(string $setId): ?string {
+	private function readTokenCss(string $setId): string|null {
 		$name = 'css/tokens/' . $setId . '.css';
 		if ($this->isUploaded(setId: $setId) === true) {
 			return $this->store->read(name: $name);
@@ -951,6 +951,18 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			}
 		}
 
+		return $this->withBackgroundFallback(declarations: $declarations, theming: $theming);
+	}//end resolveLightDeclarations()
+
+	/**
+	 * The declarations with the set's theming background, when no explicit background token is declared.
+	 *
+	 * @param array<string, string> $declarations The merged light declarations.
+	 * @param array<string, mixed> $theming The set's theming metadata.
+	 *
+	 * @return array<string, string> The declarations.
+	 */
+	private function withBackgroundFallback(array $declarations, array $theming): array {
 		if (isset($declarations['--nldesign-color-background']) === false
 			&& isset($theming['background_color']) === true
 			&& is_string($theming['background_color']) === true
@@ -959,7 +971,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		}
 
 		return $declarations;
-	}//end resolveLightDeclarations()
+	}//end withBackgroundFallback()
 
 	/**
 	 * Derive the dark declarations for every literal color token in the
@@ -1707,7 +1719,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	private function washOver(array $declarations, string $token, int $percent, string $under = 'transparent'): ?string {
+	private function washOver(array $declarations, string $token, int $percent, string $under = 'transparent'): string|null {
 		$value = ($declarations[$token] ?? null);
 		if ($value === null) {
 			return null;

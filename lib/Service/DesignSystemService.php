@@ -300,9 +300,9 @@ class DesignSystemService {
 	 * @spec openspec/specs/icon-packs/spec.md
 	 */
 	public function resolveActiveIconPacks(string $tokenSetId): array {
-		$override = trim((string)$this->config->getAppValue(appName: Application::APP_ID, key: self::ICON_PACK_CONFIG_KEY, default: ''));
-		if ($override !== '' && $this->packDirectoryExists(pack: $override) === true) {
-			return [$override];
+		$override = $this->overrideIconPack();
+		if ($override !== []) {
+			return $override;
 		}
 
 		$tokenSetMeta = $this->getTokenSetMeta(tokenSetId: $tokenSetId);
@@ -326,13 +326,38 @@ class DesignSystemService {
 		// id/name/description/theming but no design_system) would resolve to NO
 		// icon pack instead of the Dutch packs, silently breaking the
 		// "Dutch government → Dutch icons" contract.
-		$designSystemId = ($tokenSetMeta['design_system'] ?? '');
-		if (is_string($designSystemId) === false || $designSystemId === '') {
-			$designSystemId = 'nldesign';
+		return $this->getIconPacks(designSystemId: $this->designSystemOf(meta: $tokenSetMeta));
+	}//end resolveActiveIconPacks()
+
+	/**
+	 * The admin-chosen icon pack override, when its pack directory exists.
+	 *
+	 * @return string[] The single override pack, or an empty list.
+	 */
+	private function overrideIconPack(): array {
+		$override = trim((string)$this->config->getAppValue(appName: Application::APP_ID, key: self::ICON_PACK_CONFIG_KEY, default: ''));
+		if ($override !== '' && $this->packDirectoryExists(pack: $override) === true) {
+			return [$override];
 		}
 
-		return $this->getIconPacks(designSystemId: $designSystemId);
-	}//end resolveActiveIconPacks()
+		return [];
+	}//end overrideIconPack()
+
+	/**
+	 * The design system id of a token set manifest entry, `nldesign` when it omits one.
+	 *
+	 * @param array<string, mixed> $meta The token set manifest entry.
+	 *
+	 * @return string The design system id.
+	 */
+	private function designSystemOf(array $meta): string {
+		$designSystemId = ($meta['design_system'] ?? '');
+		if (is_string($designSystemId) === true && $designSystemId !== '') {
+			return $designSystemId;
+		}
+
+		return 'nldesign';
+	}//end designSystemOf()
 
 	/**
 	 * Resolve an icon name to its `imagePath`-relative path within the

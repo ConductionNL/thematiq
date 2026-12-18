@@ -302,18 +302,13 @@ final class LoginGridValidator {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues and LoginWidgetProps hold the value rules.
 	 */
-	private static function leafError(mixed $value, string $rule): ?string {
+	private static function leafError(mixed $value, string $rule): string|null {
 		if (is_string($value) === false) {
 			return 'type';
 		}
 
 		$value = trim($value);
-		$limit = LoginWidgetProps::MAX_MARKDOWN;
-		if ($rule !== 'markdown') {
-			$limit = CopyValues::MAX_LENGTH;
-		}
-
-		if (mb_strlen($value) > $limit) {
+		if (mb_strlen($value) > self::limitFor(rule: $rule)) {
 			return 'too_long';
 		}
 
@@ -323,6 +318,17 @@ final class LoginGridValidator {
 
 		return null;
 	}//end leafError()
+
+	/**
+	 * The most characters a value of this prop may have.
+	 *
+	 * @param string $rule The prop it belongs to.
+	 *
+	 * @return int The limit.
+	 */
+	private static function limitFor(string $rule): int {
+		return $rule === 'markdown' ? LoginWidgetProps::MAX_MARKDOWN : CopyValues::MAX_LENGTH;
+	}//end limitFor()
 
 	/**
 	 * Whether a non-empty value is refused as an address for the prop it belongs to.

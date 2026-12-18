@@ -183,7 +183,7 @@ final class LoginWidgetProps {
 	 *
 	 * @return array<string, mixed>|null The props.
 	 */
-	private static function links(array $props, string $language): ?array {
+	private static function links(array $props, string $language): array|null {
 		$links = [];
 		foreach (self::items(value: ($props['links'] ?? null)) as $link) {
 			$picked = self::picked(values: $link, keys: ['label', 'url'], language: $language);
@@ -209,7 +209,7 @@ final class LoginWidgetProps {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the login copy's address rule.
 	 */
-	private static function image(array $props, string $language): ?array {
+	private static function image(array $props, string $language): array|null {
 		$picked = self::picked(values: $props, keys: ['src', 'alt', 'link'], language: $language);
 		if (isset($picked['src']) === false || CopyValues::isAddress(value: $picked['src']) === false) {
 			return null;
@@ -309,7 +309,7 @@ final class LoginWidgetProps {
 	 *
 	 * @return string|null The markdown.
 	 */
-	private static function markdown(mixed $value, string $language): ?string {
+	private static function markdown(mixed $value, string $language): string|null {
 		if (is_array($value) === true) {
 			$primary = strtolower((string)preg_replace('/[-_].*$/', '', $language));
 			$value = ($value[$language] ?? $value[$primary] ?? null);

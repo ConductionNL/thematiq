@@ -393,7 +393,7 @@ class TokenSetService {
 	 *
 	 * @spec openspec/specs/token-sets/spec.md
 	 */
-	private function resolveMeta(string $id, ?array $shippedMeta, ?array $customMeta): ?array {
+	private function resolveMeta(string $id, array|null $shippedMeta, array|null $customMeta): array|null {
 		if ($shippedMeta !== null && $customMeta !== null) {
 			$this->runtime->logger->warning(
 				'NL Design token set id "' . $id . '" exists in both the shipped and custom manifests; using the shipped metadata.'

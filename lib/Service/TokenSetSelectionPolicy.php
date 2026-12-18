@@ -122,12 +122,28 @@ class TokenSetSelectionPolicy {
 
 		$ids = [];
 		foreach ($manifest as $entry) {
-			if (is_array($entry) === true && is_string($entry['id'] ?? null) === true) {
-				$ids[] = $entry['id'];
+			$id = $this->entryId(entry: $entry);
+			if ($id !== null) {
+				$ids[] = $id;
 			}
 		}
 
 		return $ids;
+	}
+
+	/**
+	 * The set id of one manifest entry, or null when it names none.
+	 *
+	 * @param mixed $entry One manifest entry.
+	 *
+	 * @return string|null The set id.
+	 */
+	private function entryId(mixed $entry): string|null {
+		if (is_array($entry) === true && is_string($entry['id'] ?? null) === true) {
+			return $entry['id'];
+		}
+
+		return null;
 	}
 
 	/**

@@ -131,17 +131,27 @@ class DtcgValueTyper {
 	 * @return array<string, mixed>|null
 	 */
 	private function dimensionToken(string $value): ?array {
-		if (preg_match('/^(' . self::NUMBER . ')(px|rem|ms|s)$/', $value, $match) !== 1 || $this->exact(numbers: [$match[1]]) === false) {
+		if (preg_match('/^(' . self::NUMBER . ')(px|rem|ms|s)$/', $value, $match) !== 1) {
 			return null;
 		}
 
-		$type = 'dimension';
-		if ($match[2] === 'ms' || $match[2] === 's') {
-			$type = 'duration';
+		if ($this->exact(numbers: [$match[1]]) === false) {
+			return null;
 		}
 
-		return ['$type' => $type, '$value' => ['value' => $this->toNumber(text: $match[1]), 'unit' => $match[2]]];
+		return ['$type' => $this->dimensionType(unit: $match[2]), '$value' => ['value' => $this->toNumber(text: $match[1]), 'unit' => $match[2]]];
 	}//end dimensionToken()
+
+	/**
+	 * The DTCG type of a unit: a duration for ms and s, a dimension otherwise.
+	 *
+	 * @param string $unit The unit.
+	 *
+	 * @return string The DTCG type.
+	 */
+	private function dimensionType(string $unit): string {
+		return (in_array($unit, ['ms', 's'], true) === true) ? 'duration' : 'dimension';
+	}//end dimensionType()
 
 	/**
 	 * A cubic Bézier curve, written exactly.
@@ -151,17 +161,45 @@ class DtcgValueTyper {
 	 * @return array<string, mixed>|null
 	 */
 	private function bezierToken(string $value): ?array {
-		$n = '\s*(' . self::NUMBER . ')\s*';
-		// DTCG 2025.10 section 8.6: both x values lie in 0..1; a curve outside that stays CSS only.
-		if (preg_match('/^cubic-bezier\(' . $n . ',' . $n . ',' . $n . ',' . $n . '\)$/', $value, $match) === 1
-			&& $this->exact(numbers: array_slice($match, 1, 4)) === true
-			&& min((float)$match[1], (float)$match[3]) >= 0 && max((float)$match[1], (float)$match[3]) <= 1
-		) {
-			return ['$type' => 'cubicBezier', '$value' => array_map(fn (string $v): int|float => $this->toNumber(text: $v), array_slice($match, 1, 4))];
+		$match = $this->bezierMatch(value: $value);
+		if ($match === null) {
+			return null;
 		}
 
-		return null;
+		return ['$type' => 'cubicBezier', '$value' => array_map(fn (string $v): int|float => $this->toNumber(text: $v), array_slice($match, 1, 4))];
 	}//end bezierToken()
+
+	/**
+	 * The regex match of an exactly written cubic Bézier whose x values lie in 0..1.
+	 *
+	 * @param string $value The value.
+	 *
+	 * @return array<int, string>|null The match, or null.
+	 */
+	private function bezierMatch(string $value): array|null {
+		$n = '\s*(' . self::NUMBER . ')\s*';
+		if (preg_match('/^cubic-bezier\(' . $n . ',' . $n . ',' . $n . ',' . $n . '\)$/', $value, $match) !== 1) {
+			return null;
+		}
+
+		// DTCG 2025.10 section 8.6: both x values lie in 0..1; a curve outside that stays CSS only.
+		if ($this->exact(numbers: array_slice($match, 1, 4)) === false || $this->xInRange(match: $match) === false) {
+			return null;
+		}
+
+		return $match;
+	}//end bezierMatch()
+
+	/**
+	 * Whether both x values of a matched Bézier lie in 0..1.
+	 *
+	 * @param array<int, string> $match The regex match.
+	 *
+	 * @return bool True when both lie in range.
+	 */
+	private function xInRange(array $match): bool {
+		return min((float)$match[1], (float)$match[3]) >= 0 && max((float)$match[1], (float)$match[3]) <= 1;
+	}//end xInRange()
 
 	/**
 	 * A font stack in a font-family token, or a weight in a font-weight token. A stack is
@@ -185,12 +223,28 @@ class DtcgValueTyper {
 	 * @return array<string, mixed>|null
 	 */
 	private function fontWeightToken(string $name, string $value): ?array {
-		if (str_contains($name, 'font-weight') === true && preg_match('/^\d+$/', $value) === 1 && (int)$value >= 1 && (int)$value <= 1000) {
+		if ($this->isFontWeight(name: $name, value: $value) === true) {
 			return ['$type' => 'fontWeight', '$value' => (int)$value];
 		}
 
 		return null;
 	}//end fontWeightToken()
+
+	/**
+	 * Whether a font-weight token holds a whole weight from 1 to 1000.
+	 *
+	 * @param string $name The custom property.
+	 * @param string $value The value.
+	 *
+	 * @return bool True for a weight.
+	 */
+	private function isFontWeight(string $name, string $value): bool {
+		if (str_contains($name, 'font-weight') === false || preg_match('/^\d+$/', $value) !== 1) {
+			return false;
+		}
+
+		return (int)$value >= 1 && (int)$value <= 1000;
+	}//end isFontWeight()
 
 	/**
 	 * A font stack in a font-family token, when the importer writes it back to the same text.

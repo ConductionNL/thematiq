@@ -102,7 +102,7 @@ class ThemeVersionRestoreService implements ThemeVersionRestoreServiceInterface 
 	 *
 	 * @spec openspec/specs/theme-versions/spec.md
 	 */
-	public function restore(string $id, ?string $actor = null): ?array {
+	public function restore(string $id, string|null $actor = null): array|null {
 		$preview = $this->preview(id: $id);
 		if ($preview === null) {
 			return null;

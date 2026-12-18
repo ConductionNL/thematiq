@@ -272,15 +272,15 @@ class DenhaagContrastPairs {
 			return trim($value);
 		}
 
-		$call = $this->cutCall(value: $value, start: $start);
-		if ($depth > self::MAX_DEPTH || $call === null) {
+		$call = $this->callAt(value: $value, start: $start, depth: $depth);
+		if ($call === null) {
 			return null;
 		}
 
-		[$end, $reference, $fallback] = $call;
+		$end = $call[0];
 		$replacement = $this->firstResolved(
-			candidates: [($declarations[$reference] ?? null), $fallback],
-			resolve: fn (string $candidate): ?string => $this->resolveValue(declarations: $declarations, value: $candidate, depth: ($depth + 1))
+			candidates: $this->candidateValues(declarations: $declarations, call: $call),
+			resolve: $this->resolver(declarations: $declarations, depth: $depth)
 		);
 		if ($replacement === null) {
 			return null;
@@ -290,6 +290,47 @@ class DenhaagContrastPairs {
 
 		return $this->resolveValue(declarations: $declarations, value: $next, depth: $depth + 1);
 	}//end resolveValue()
+
+	/**
+	 * The closure that resolves one candidate one substitution deeper.
+	 *
+	 * @param array<string, string> $declarations The cascade.
+	 * @param int $depth How many substitutions deep the caller is.
+	 *
+	 * @return Closure Resolves a candidate to a literal, or null.
+	 */
+	private function resolver(array $declarations, int $depth): Closure {
+		return fn (string $candidate): string|null => $this->resolveValue(declarations: $declarations, value: $candidate, depth: ($depth + 1));
+	}//end resolver()
+
+	/**
+	 * The var() call at an offset, unless the substitutions are too deep.
+	 *
+	 * @param string $value The value.
+	 * @param int $start Where `var(` starts.
+	 * @param int $depth How many substitutions deep this is.
+	 *
+	 * @return array{0: int, 1: string, 2: string|null}|null The cut call, or null when too deep or malformed.
+	 */
+	private function callAt(string $value, int $start, int $depth): array|null {
+		if ($depth > self::MAX_DEPTH) {
+			return null;
+		}
+
+		return $this->cutCall(value: $value, start: $start);
+	}//end callAt()
+
+	/**
+	 * The values to try for a var() call: the reference's value, then the fallback.
+	 *
+	 * @param array<string, string> $declarations The cascade.
+	 * @param array{0: int, 1: string, 2: string|null} $call The cut call.
+	 *
+	 * @return array<int, string|null> The values in order.
+	 */
+	private function candidateValues(array $declarations, array $call): array {
+		return [($declarations[$call[1]] ?? null), $call[2]];
+	}//end candidateValues()
 
 	/**
 	 * The first candidate value that resolves to a literal.

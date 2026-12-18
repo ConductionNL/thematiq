@@ -561,16 +561,8 @@ class CssInjectionService {
 		// addStyle() entries the toggles landed before custom-overrides. The
 		// spec puts them after it (css-architecture, hide-slogan, menu-labels),
 		// which is also where the admin page appends them on a toggle.
-		if ($this->context->config->getAppValue(Application::APP_ID, 'hide_slogan', '0') === '1') {
-			$this->emitStylesheetLink(url: $this->staticLayerUrl(file: 'hide-slogan'));
-		}
-
-		// Nextcloud's own menu labels, with Show titles in the top bar on and no workplace apps
-		// menu on the page: its .app-item__label rules would reach the workplace menu too.
-		$topBarTitles = new AppMenuTopBarTitles(config: $this->context->config);
-		if ($topBarTitles->isOn() === true && $topBarTitles->workplaceMenu(sheets: $this->layoutOptions->stylesheets(tokenSet: $tokenSet)) === false) {
-			$this->emitStylesheetLink(url: $this->staticLayerUrl(file: 'show-menu-labels'));
-		}
+		$this->emitHideSlogan();
+		$this->emitMenuLabels(tokenSet: $tokenSet);
 
 		$resolved = $this->layoutOptions->resolved(tokenSet: $tokenSet);
 		$sheets = new LayoutStylesheets();
@@ -584,12 +576,46 @@ class CssInjectionService {
 
 		array_map(fn (array $row) => $this->emitInlineStyle(css: $row['css'], id: $row['id']), $this->layoutOptions->inlineStyles(tokenSet: $tokenSet));
 
-		// A header, so it follows the overrides and custom CSS links: it must
-		// come last, or a stored value would beat the lock.
+		$this->emitPrimaryLock();
+	}//end injectConditionalStyles()
+
+	/**
+	 * Link the stylesheet that hides the slogan, when the setting is on.
+	 *
+	 * @return void
+	 */
+	private function emitHideSlogan(): void {
+		if ($this->context->config->getAppValue(Application::APP_ID, 'hide_slogan', '0') === '1') {
+			$this->emitStylesheetLink(url: $this->staticLayerUrl(file: 'hide-slogan'));
+		}
+	}//end emitHideSlogan()
+
+	/**
+	 * Link the stylesheet for Nextcloud's own menu labels, with Show titles in the top bar on and
+	 * no workplace apps menu on the page: its .app-item__label rules would reach the workplace menu too.
+	 *
+	 * @param string $tokenSet The set the page resolved to.
+	 *
+	 * @return void
+	 */
+	private function emitMenuLabels(string $tokenSet): void {
+		$topBarTitles = new AppMenuTopBarTitles(config: $this->context->config);
+		if ($topBarTitles->isOn() === true && $topBarTitles->workplaceMenu(sheets: $this->layoutOptions->stylesheets(tokenSet: $tokenSet)) === false) {
+			$this->emitStylesheetLink(url: $this->staticLayerUrl(file: 'show-menu-labels'));
+		}
+	}//end emitMenuLabels()
+
+	/**
+	 * Link the primary-lock stylesheet, when the setting is on. A header, so it follows the
+	 * overrides and custom CSS links: it must come last, or a stored value would beat the lock.
+	 *
+	 * @return void
+	 */
+	private function emitPrimaryLock(): void {
 		if ($this->context->config->getAppValue(Application::APP_ID, 'primary_drives_components', '0') === '1') {
 			$this->emitStylesheetLink(url: $this->staticLayerUrl(file: 'primary-lock'));
 		}
-	}//end injectConditionalStyles()
+	}//end emitPrimaryLock()
 
 	/**
 	 * The `id` the logo `<style>` carries on the page.

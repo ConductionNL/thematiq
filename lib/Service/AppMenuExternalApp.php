@@ -298,6 +298,17 @@ final class AppMenuExternalApp {
 			}
 		}
 
+		return self::firstText(value: $value);
+	}//end inLanguage()
+
+	/**
+	 * The first non-empty text of a language map, else an empty string.
+	 *
+	 * @param array<string, string> $value The map.
+	 *
+	 * @return string The text.
+	 */
+	private static function firstText(array $value): string {
 		foreach ($value as $text) {
 			if ($text !== '') {
 				return $text;
@@ -305,7 +316,7 @@ final class AppMenuExternalApp {
 		}
 
 		return '';
-	}//end inLanguage()
+	}//end firstText()
 
 
 	/**
@@ -350,19 +361,41 @@ final class AppMenuExternalApp {
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
 	 */
-	private static function icon(mixed $value): ?array {
+	private static function icon(mixed $value): array|null {
 		if (is_array($value) === false || count($value) !== 1) {
 			return null;
 		}
 
+		return (self::libraryIcon(value: $value) ?? self::uploadIcon(value: $value));
+	}//end icon()
+
+	/**
+	 * `{library: <name>}` when the value names an icon of the library.
+	 *
+	 * @param array<array-key, mixed> $value The icon.
+	 *
+	 * @return array<string, string>|null The icon.
+	 */
+	private static function libraryIcon(array $value): array|null {
 		if (is_string($value['library'] ?? null) === true && isset(self::icons()[$value['library']]) === true) {
 			return ['library' => $value['library']];
 		}
 
+		return null;
+	}//end libraryIcon()
+
+	/**
+	 * `{upload: <id>}` when the value carries a well formed uploaded icon id.
+	 *
+	 * @param array<array-key, mixed> $value The icon.
+	 *
+	 * @return array<string, string>|null The icon.
+	 */
+	private static function uploadIcon(array $value): array|null {
 		if (is_string($value['upload'] ?? null) === true && preg_match(AppMenuIcons::ID_PATTERN, $value['upload']) === 1) {
 			return ['upload' => $value['upload']];
 		}
 
 		return null;
-	}//end icon()
+	}//end uploadIcon()
 }//end class

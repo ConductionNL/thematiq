@@ -252,7 +252,7 @@ class CustomCssValidator {
 	 *
 	 * @spec openspec/specs/custom-css-freeform/spec.md
 	 */
-	private function firstDisallowedUrlScheme(string $css): ?string {
+	private function firstDisallowedUrlScheme(string $css): string|null {
 		$found = preg_match_all(
 			'#url\(\s*[\'"]?\s*([a-z][a-z0-9+.-]*:|//)#i',
 			$css,
@@ -324,18 +324,40 @@ class CustomCssValidator {
 				continue;
 			}
 
-			if ($char === '"' || $char === "'") {
+			if ($this->isQuote(char: $char) === true) {
 				$i = $this->skipQuoted(css: $css, start: $i, length: $length, quote: $char);
 				continue;
 			}
 
-			if ($char === '{' || $char === '}') {
+			if ($this->isBrace(char: $char) === true) {
 				$braces[] = $char;
 			}
 		}//end for
 
 		return $braces;
 	}//end structuralBraces()
+
+	/**
+	 * Report whether a character opens a quoted string.
+	 *
+	 * @param string $char The character.
+	 *
+	 * @return boolean True for a double or single quote.
+	 */
+	private function isQuote(string $char): bool {
+		return in_array($char, ['"', "'"], true);
+	}//end isQuote()
+
+	/**
+	 * Report whether a character is a curly brace.
+	 *
+	 * @param string $char The character.
+	 *
+	 * @return boolean True for `{` or `}`.
+	 */
+	private function isBrace(string $char): bool {
+		return in_array($char, ['{', '}'], true);
+	}//end isBrace()
 
 	/**
 	 * Report whether a `/*` comment opener starts at the given index.

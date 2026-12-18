@@ -79,15 +79,39 @@ final class CompiledJsonFile {
 		}
 
 		$compiled = (static fn (string $file): mixed => include $file)($path);
-		if (is_array($compiled) === false
-			|| ($compiled['hash'] ?? null) !== $hash
-			|| is_array($compiled['data'] ?? null) === false
-		) {
+
+		return $this->currentData(compiled: $compiled, hash: $hash);
+	}//end read()
+
+	/**
+	 * The data of a compiled copy when it is for this hash.
+	 *
+	 * @param mixed  $compiled The value the compiled file returned.
+	 * @param string $hash     The hash of the JSON file's bytes.
+	 *
+	 * @return array<mixed>|null The data; null when the copy is damaged or stale.
+	 */
+	private function currentData(mixed $compiled, string $hash): array|null {
+		if (is_array($compiled) === false || $this->hashMatches(compiled: $compiled, hash: $hash) === false) {
 			return null;
 		}
 
-		return $compiled['data'];
-	}//end read()
+		$data = $compiled['data'] ?? null;
+
+		return is_array($data) ? $data : null;
+	}//end currentData()
+
+	/**
+	 * Whether a compiled copy was made for this hash.
+	 *
+	 * @param array<mixed> $compiled The compiled copy.
+	 * @param string       $hash     The hash of the JSON file's bytes.
+	 *
+	 * @return bool True when the hashes are equal.
+	 */
+	private function hashMatches(array $compiled, string $hash): bool {
+		return ($compiled['hash'] ?? null) === $hash;
+	}//end hashMatches()
 
 	/**
 	 * The PHP source of the compiled copy of JSON bytes.

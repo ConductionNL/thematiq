@@ -318,7 +318,7 @@ class Capabilities implements IPublicCapability {
 	 *
 	 * @spec openspec/specs/theming-capability/spec.md
 	 */
-	private function storedLevelKey(CapabilityTokenSet $set): ?string {
+	private function storedLevelKey(CapabilityTokenSet $set): string|null {
 		if (str_starts_with(haystack: $set->id, needle: 'custom-') === true || ($set->meta['custom'] ?? false) === true) {
 			return null;
 		}
@@ -345,7 +345,7 @@ class Capabilities implements IPublicCapability {
 	 *
 	 * @spec openspec/specs/theming-capability/spec.md
 	 */
-	private function storedLevel(?string $storedKey): ?string {
+	private function storedLevel(string|null $storedKey): string|null {
 		if ($storedKey === null) {
 			return null;
 		}
