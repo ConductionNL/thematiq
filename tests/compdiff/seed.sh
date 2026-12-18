@@ -267,8 +267,10 @@ tour)
 		python3 -c 'import json,sys; print(json.load(sys.stdin)["ocs"]["data"]["capabilities"].get("nldesign",{}).get("logos",{}).get("emblem",""))')
 	json assistant-mark '{"enabled":true,"organisation":"Municipality of Zuiddrecht","logo":"'"$emblem"'"}'
 	# TqBrandPerApp draws a mobile logo and a home screen icon (a square PNG of
-	# at least 120 px, written here), and a brand for Learniq and Portaliq when
-	# those apps are installed (a brand needs an installed app).
+	# at least 120 px, written here), and a brand for Learniq and Portaliq (a
+	# brand needs an installed app). Where those apps are not installed, Log
+	# Reader and Monitoring stand in: no measured board shows their pages, and
+	# compdiff compares the rows' look, not their names.
 	icon=$(mktemp --suffix=.png)
 	python3 - "$icon" <<'PY'
 import struct, sys, zlib
@@ -285,8 +287,9 @@ PY
 	api -F "file=@$icon;type=image/png;filename=startscherm-180.png" \
 		"$BASE/index.php/apps/thematiq/settings/workspace-icons/touch-icon"
 	brands=$(api "$BASE/index.php/apps/thematiq/settings/app-brands")
-	for brand in 'learniq|wilgenboom|1' 'portaliq|custom-zuiddrecht-participation|0'; do
-		IFS='|' read -r app set small <<<"$brand"
+	for brand in 'learniq|logreader|wilgenboom|1' 'portaliq|serverinfo|custom-zuiddrecht-participation|0'; do
+		IFS='|' read -r app standin set small <<<"$brand"
+		grep -q "\"id\":\"$app\"" <<<"$brands" || app=$standin
 		grep -q "\"id\":\"$app\"" <<<"$brands" || continue
 		api -X POST "$BASE/index.php/apps/thematiq/settings/app-brands/$app" --data-urlencode "tokenSet=$set"
 		api -F "file=@$DIR/img/logos/zuiddrecht.svg;type=image/svg+xml;filename=groot.svg" \

@@ -62,6 +62,21 @@ class ConfigVersionCommandsTest extends TestCase {
 	}//end testVersionsListsEachVersion()
 
 	/**
+	 * With nothing kept yet the versions command says so and still exits 0.
+	 *
+	 * @return void
+	 */
+	public function testVersionsSaysSoWhenNoneAreKept(): void {
+		$versions = $this->createMock(originalClassName: ThemeVersionService::class);
+		$versions->expects($this->once())->method('list')->willReturn([]);
+
+		$tester = $this->tester(command: new ConfigVersions(versions: $versions));
+
+		$this->assertSame(expected: Command::SUCCESS, actual: $tester->execute([]));
+		$this->assertSame(expected: "No versions are kept yet.\n", actual: $tester->getDisplay());
+	}//end testVersionsSaysSoWhenNoneAreKept()
+
+	/**
 	 * --dry-run prints the changes and writes nothing; without it the restore applies and exits 0.
 	 *
 	 * @return void

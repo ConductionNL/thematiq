@@ -374,7 +374,7 @@ class LayoutControllerTest extends TestCase {
 			'an unknown entry style' => ['', '', ['navigationActiveStyle' => 'bold']],
 			'an unknown placement' => ['', '', ['brandStripePlacement' => 'footer']],
 			'a watermark that is not a flag' => ['', '', ['loginWatermark' => 'yes']],
-			'an unknown header style' => ['', '', ['headerStyle' => 'dark']],
+			'an unknown header style' => ['', '', ['headerStyle' => 'navy']],
 			'an unknown stripe edge' => ['', '', ['brandStripeEdge' => 'left']],
 			'an unknown bar logo' => ['', '', ['workplaceBarLogo' => 'banner']],
 		];

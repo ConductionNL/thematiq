@@ -180,7 +180,9 @@ test.describe('admin audit log and downloads', () => {
 					'token_set_changed',
 				)
 				// The Who cell has two lines since TqLog: the name, then the role.
-				await expect(top.locator('.nldesign-audit-actor-name')).toHaveText(uid)
+				await expect(top.locator('.nldesign-audit-actor-name')).toHaveText(
+					uid,
+				)
 				const values = top.locator('.nldesign-audit-value')
 				await expect(values.nth(0)).toContainText(previous)
 				await expect(values.nth(1)).toContainText(next)

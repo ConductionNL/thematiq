@@ -17,14 +17,12 @@ The addresses an administrator gave on the admin page before Menu settings exist
 `menu.externalApps` once, keeping their menu keys.
 
 #### Scenario: An administrator adds two external apps
-@e2e exclude Unit: vitest tests/vitest/menuSettingsDialog.spec.js and tests/vitest/appMenuSettings.spec.js; server check in tests/Unit/Service/AppMenuSettingsTest.php
 - GIVEN an administrator adds OpenProject at `https://op.example.org` and Forgejo at `https://code.example.org` for everyone
 - WHEN a person opens the apps menu with More unfolded
 - THEN both MUST be listed after the Nextcloud apps
 - AND Forgejo MUST link to `https://code.example.org` in a new tab
 
 #### Scenario: An address that is not one
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testAnExternalAppIsChecked)
 - WHEN an administrator saves an external app with `javascript:alert(1)` as its address
 - THEN the answer MUST be 400 and nothing MUST be stored
 

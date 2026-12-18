@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Settings;
 
+use OCA\Thematiq\Service\DarkLogoService;
 use OCA\Thematiq\Service\DesignSystemService;
 use OCA\Thematiq\Service\EmailThemingService;
 use OCA\Thematiq\Service\ThemePreviewService;
@@ -97,4 +98,34 @@ class AdminFormServicesCoreDefaultsTest extends TestCase {
 		$this->assertStringContainsString(needle: "\$l->t('Legal notice link')", haystack: $template);
 		$this->assertStringContainsString(needle: "\$l->t('At the bottom of the login page, next to the privacy policy link')", haystack: $template);
 	}//end testTemplateUsesThemAsPlaceholdersUnderNextcloudsLabels()
+
+	/**
+	 * Without the dark logo service the form shows the set's own dark logo and nothing chosen;
+	 * with it, the stored mode, the set's file for the given set and the uploaded asset.
+	 *
+	 * @return void
+	 */
+	public function testDarkLogoParamsComeFromTheDarkLogoService(): void {
+		$this->assertSame(
+			expected: ['mode' => 'set', 'setFile' => null, 'asset' => null],
+			actual: $this->services(defaults: null)->darkLogoParams(tokenSet: 'utrecht')
+		);
+
+		$darkLogo = $this->createMock(originalClassName: DarkLogoService::class);
+		$darkLogo->method('getMode')->willReturn('upload');
+		$darkLogo->expects($this->once())->method('setFile')->with('utrecht')->willReturn('img/utrecht-dark.svg');
+		$darkLogo->method('getAsset')->willReturn(['mime' => 'image/png', 'size' => 10, 'uploadedAt' => 1, 'name' => 'dark.png']);
+		$services = new AdminFormServices(
+			tokenSets: $this->createMock(originalClassName: TokenSetService::class),
+			emailTheming: $this->createMock(originalClassName: EmailThemingService::class),
+			previews: $this->createMock(originalClassName: ThemePreviewService::class),
+			designSystems: $this->createMock(originalClassName: DesignSystemService::class),
+			darkLogo: $darkLogo
+		);
+
+		$this->assertSame(
+			expected: ['mode' => 'upload', 'setFile' => 'img/utrecht-dark.svg', 'asset' => ['mime' => 'image/png', 'size' => 10, 'uploadedAt' => 1, 'name' => 'dark.png']],
+			actual: $services->darkLogoParams(tokenSet: 'utrecht')
+		);
+	}//end testDarkLogoParamsComeFromTheDarkLogoService()
 }//end class

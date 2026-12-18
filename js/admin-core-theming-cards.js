@@ -487,7 +487,7 @@
 				fileInput.files && fileInput.files.length > 0
 					? fileInput.files[0]
 					: null
-			if (mode === form.getAttribute('data-saved') && file === null) {
+			if (mode === form.dataset.saved && file === null) {
 				say(status, t('thematiq', 'Nothing changed.'))
 				return
 			}
@@ -529,7 +529,7 @@
 					).then(jsonOrError)
 				})
 				.then(function (data) {
-					form.setAttribute('data-saved', data.mode)
+					form.dataset.saved = data.mode
 					say(status, t('thematiq', 'Saved.'))
 				})
 				.catch(function (error) {

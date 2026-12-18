@@ -67,7 +67,11 @@ async function closeMenu(page: Page): Promise<void> {
 const entry = (page: Page, key: string): Locator =>
 	key.startsWith('external-')
 		? grid(page).locator(`a[data-thematiq-external="${key}"]`)
-		: grid(page).locator(`a.app-item[href*="/apps/${key}/"]`).first()
+		: grid(page)
+				.locator(
+					`a.app-item:is([href*="/apps/${key}/"], [href$="/apps/${key}"])`,
+				)
+				.first()
 
 const toggle = (page: Page): Locator =>
 	grid(page).locator('[data-thematiq-row="toggle"] > button')
@@ -306,7 +310,7 @@ test.describe('the apps menu as one ordered list', () => {
 		await expect(waffle).toBeFocused()
 	})
 
-	// @e2e external-apps-in-the-app-menu::an-administrator-gives-two-addresses
+	// @e2e external-apps-in-the-app-menu::an-administrator-adds-two-external-apps
 	// @e2e external-apps-in-the-app-menu::an-address-that-is-not-one
 	test('external apps from the menu settings are listed, a bad address is refused', async ({
 		page,

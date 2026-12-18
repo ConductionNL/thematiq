@@ -28,7 +28,6 @@ The admin settings panel MUST be registered in the Nextcloud Theming section wit
 - AND both sections MUST be independently scrollable
 
 #### Scenario: Settings panel is absent when app is disabled
-@e2e exclude Requires disabling the app mid-session — not safe to test in shared environment.
 - GIVEN the nldesign app is not enabled
 - WHEN the admin navigates to Settings -> Administration -> Theming
 - THEN the "Thematiq" section MUST NOT appear
@@ -36,7 +35,7 @@ The admin settings panel MUST be registered in the Nextcloud Theming section wit
 
 ### Requirement: Template Response and Parameters
 The settings form MUST return a `TemplateResponse` with all required parameters for the admin template.
-@e2e exclude PHP controller internals (TemplateResponse parameters, default config values) — not testable via browser UI; covered by unit tests.
+@e2e exclude no UI: the TemplateResponse name and the parameters and defaults it hands the template are server internals, not page state.
 
 #### Scenario: Settings panel loads template with all parameters
 - GIVEN the admin opens the NL Design settings panel
@@ -75,7 +74,6 @@ The settings panel MUST provide a searchable dropdown for selecting the active d
 - AND the currently active token set MUST have the `selected` attribute
 
 #### Scenario: Admin selects a different token set
-@e2e exclude POSTs to IConfig and triggers theming-sync dialog — covered by token-set-apply-dialog spec-coverage tests which use Cancel to avoid mutating shared env.
 - GIVEN the admin changes the dropdown to "Gemeente Amsterdam"
 - WHEN the selection is saved (via JavaScript calling `POST /apps/nldesign/settings/tokenset`)
 - THEN the active token set MUST be updated in IConfig
@@ -83,7 +81,6 @@ The settings panel MUST provide a searchable dropdown for selecting the active d
 - AND if the selected token set has theming metadata, the theming sync dialog MUST be triggered
 
 #### Scenario: Token set with stock Nextcloud design system
-@e2e exclude Requires saving a specific token set and verifying CSS injection — mutates IConfig; CSS injection is a PHP boot-time concern not testable via DOM assertion.
 - GIVEN the admin selects the "Nextcloud" token set (design_system: "none")
 - WHEN the selection is saved
 - THEN no nldesign design system stylesheets MUST be loaded
@@ -112,14 +109,12 @@ The settings panel MUST include a preview box that shows the visual effect of th
 - AND the preview MUST be contained in a `.nldesign-preview-box` element
 
 #### Scenario: Preview updates on token set change
-@e2e exclude Requires triggering dropdown change and asserting CSS color on preview element — overlaps with token-set-apply-dialog trigger tests which use Cancel to avoid saving.
 - GIVEN the admin selects a different token set from the dropdown
 - WHEN the JavaScript handles the change event
 - THEN the preview box MUST update its colors to reflect the newly selected token set
 - AND the update MUST happen without a full page reload
 
 #### Scenario: Preview reflects Rijkshuisstijl defaults for unknown sets
-@e2e exclude Requires a token set not in the hardcoded color map — no such token set guaranteed to exist in the test environment.
 - GIVEN the admin selects a token set that is not in the hardcoded `tokenSetColors` map
 - WHEN the preview renders
 - THEN it MUST fall back to Rijkshuisstijl default colors (#154273 primary, #ffffff text)
@@ -142,7 +137,6 @@ The settings panel MUST include a checkbox to toggle the hide slogan feature.
 - AND the checkbox MUST have `class="checkbox"` for Nextcloud styling
 
 #### Scenario: Checkbox reflects disabled state
-@e2e exclude Requires IConfig to be set to disabled state — not guaranteed in shared env; initial-state tested by checkbox-presence test in admin-settings spec-coverage.
 - GIVEN the hide slogan setting is disabled (value `'0'` in IConfig)
 - WHEN the settings panel loads
 - THEN the `#nldesign-hide-slogan` checkbox MUST NOT be checked
@@ -154,7 +148,6 @@ The settings panel MUST include a checkbox to toggle the hide slogan feature.
 - AND this MUST satisfy WCAG AA SC 1.3.1 (Info and Relationships)
 
 #### Scenario: Checkbox change triggers API call
-@e2e exclude API call assertion (POST /settings/slogan) — not testable via DOM; would also toggle shared-env IConfig state.
 - GIVEN the admin toggles the hide slogan checkbox
 - WHEN the change event fires
 - THEN JavaScript MUST call `POST /apps/nldesign/settings/slogan` with `hideSlogan` as a boolean
@@ -168,27 +161,23 @@ MUST save at once through `POST /apps/thematiq/app-menu/defaults` with `{topBarT
 "Saved" in the page's polite live region, and on a failure say why in an alert and set the switch
 back. The change MUST be listed among the changes in this session.
 
-#### Scenario: Checkbox reflects enabled state
-@e2e exclude the checked state of one switch from a stored value; proven by tests/vitest/adminLayoutTopBarTitles.spec.js (the switch is checked from the administrator's topBarTitles)
+#### Scenario: Checkbox reflects enabled state (show Menu Labels Checkbox)
 - GIVEN the administrator's `menu.topBarTitles` is true
 - WHEN the settings panel loads
 - THEN "Show titles in the top bar" MUST be checked
 
-#### Scenario: Checkbox reflects disabled state
-@e2e exclude the unchecked state of one switch from a stored value; proven by tests/vitest/adminLayoutTopBarTitles.spec.js (the switch is unchecked by default)
+#### Scenario: Checkbox reflects disabled state (show Menu Labels Checkbox)
 - GIVEN no `menu.topBarTitles` is stored
 - WHEN the settings panel loads
 - THEN "Show titles in the top bar" MUST NOT be checked
 
-#### Scenario: Checkbox label text and accessibility
-@e2e exclude the label and role of one switch; proven by tests/vitest/adminLayoutTopBarTitles.spec.js (the switch is labelled and has its help text)
+#### Scenario: Checkbox label text and accessibility (show Menu Labels Checkbox)
 - GIVEN the settings panel renders
 - THEN the switch MUST read "Show titles in the top bar" (localized via `$l->t()`) with `role="switch"`
 - AND its help text MUST be its description
 - AND the former text "Show text labels in app menu (hide icons)" MUST NOT be on the page
 
-#### Scenario: Checkbox change triggers API call
-@e2e exclude the request a toggle sends; proven by tests/vitest/adminLayoutTopBarTitles.spec.js (a toggle saves topBarTitles through the menu defaults and says Saved)
+#### Scenario: Checkbox change triggers API call (show Menu Labels Checkbox)
 - GIVEN the administrator toggles "Show titles in the top bar" on
 - WHEN the change is saved
 - THEN `POST /apps/thematiq/app-menu/defaults` MUST be called with `{topBarTitles: true}`
@@ -213,7 +202,6 @@ The settings panel MUST include external links to relevant documentation with pr
 - AND the link text MUST read "Learn more about NL Design System" (localized) with an arrow indicator
 
 #### Scenario: Links open in new tab without security risk
-@e2e exclude rel/target attribute presence is verified by admin-settings spec-coverage link tests; behaviour of window.opener is browser-intrinsic and not testable via DOM assertion.
 - GIVEN the admin clicks any external link in the settings panel
 - WHEN the link opens
 - THEN `rel="noopener noreferrer"` MUST prevent the opened page from accessing `window.opener`
@@ -231,27 +219,24 @@ initial-state key. `js/admin.js` MUST update the link's href when the token set 
 a set of another design system. The section heading MUST read "Thematiq", not a design system name.
 
 #### Scenario: The link opens the docs of the active design system
-@e2e exclude href per design system needs a token set switch on the shared instance; covered by AdminInitialStateTest, DesignSystemDocumentationTest and tests/vitest/admin-doc-link.spec.js
 - GIVEN the active token set belongs to the `lasuite` design system
 - WHEN the settings panel renders
 - THEN the Documentation link MUST point at `https://github.com/suitenumerique/cunningham`
 - AND a token set of the `nldesign` design system MUST get `https://nldesignsystem.nl`
 
 #### Scenario: The link follows the dropdown
-@e2e exclude covered by tests/vitest/admin-doc-link.spec.js against the real js/admin.js
 - GIVEN the settings panel shows an `nldesign` token set
 - WHEN the admin picks a token set of the `lasuite` design system in the dropdown
 - THEN the Documentation link's href MUST change to the lasuite documentation without a reload
 
 #### Scenario: A design system without docs of its own
-@e2e exclude manifest fallback, covered by AdminInitialStateTest
 - GIVEN a design system with no `documentation_url`, or one that is not https
 - WHEN the documentation links are resolved
 - THEN its link MUST be `https://thematiq.conduction.nl`
 
 ### Requirement: Vanilla Implementation (No Vue)
 The admin settings MUST be implemented using vanilla PHP templates and vanilla JavaScript without Vue, webpack, or any frontend build step.
-@e2e exclude Implementation-architecture requirement (template type, build tooling) — verified by code inspection and the fact that the admin page loads correctly; not testable via browser UI.
+@e2e exclude no browser-observable behaviour: which template type and build tooling the page uses is an architecture rule read from the code.
 
 #### Scenario: Template is plain PHP
 - GIVEN the settings template at `templates/settings/admin.php`
@@ -278,13 +263,11 @@ The admin settings MUST be implemented using vanilla PHP templates and vanilla J
 All settings endpoints and the settings panel MUST be restricted to administrators.
 
 #### Scenario: Settings panel restricted to admin
-@e2e exclude Requires a non-admin session — test environment only has the admin user.
 - GIVEN a non-admin user navigates to the admin settings area
 - WHEN Nextcloud checks the `ISettings` implementation
 - THEN the NL Design settings panel MUST NOT be visible to non-admin users
 
 #### Scenario: API endpoints restricted to admin via annotation
-@e2e exclude Requires a non-admin session to test the 403 response — test environment only has the admin user.
 - GIVEN the `@AuthorizedAdminSetting(settings=OCA\Thematiq\Settings\Admin)` annotation on all controller methods
 - WHEN a non-admin user calls any `/settings/*` endpoint
 - THEN the request MUST be rejected with an appropriate error response
@@ -307,14 +290,12 @@ The settings panel MUST include a mount point for the token editor that allows c
 - AND the JavaScript MUST populate this element with the token editor UI on page load
 
 #### Scenario: Token editor loads override data from API
-@e2e exclude Network-request assertion (GET /settings/overrides) — not testable via DOM; tab rendering is covered by token-editor-ui spec-coverage tests.
 - GIVEN the settings panel loads and JavaScript initializes
 - WHEN the token editor mounts
 - THEN it MUST call `GET /apps/nldesign/settings/overrides` to fetch the registry, tabs, and current overrides
 - AND it MUST render a tabbed interface for browsing tokens by category
 
 #### Scenario: Token editor saves changes via API
-@e2e exclude Network-request assertion (POST /settings/overrides) — not testable via DOM; clicking Save would mutate shared-env custom-overrides.css.
 - GIVEN the admin modifies a token value in the editor
 - WHEN the save action is triggered
 - THEN it MUST call `POST /apps/nldesign/settings/overrides` with the updated overrides map
@@ -333,13 +314,12 @@ The settings panel MUST include instructional text explaining the purpose of the
 - AND there MUST NOT be a separate Thematiq heading row
 
 #### Scenario: Hint text is localized
-@e2e exclude Requires Dutch-language Nextcloud session — test environment uses English locale.
 - GIVEN the admin has their Nextcloud language set to Dutch
 - WHEN the settings panel loads
 - THEN the line MUST be displayed in Dutch via the `$l->t()` localization function
 
 #### Scenario: Hint text provides sufficient context
-@e2e exclude Subjective copy-quality assertion — not verifiable via automated DOM test; hint text presence is covered by admin-settings spec-coverage.
+@e2e exclude a reading judgement on the copy, not a page state; that the hint is present is its own scenario.
 - GIVEN a first-time admin user opens the settings panel
 - WHEN they read the line
 - THEN they MUST understand that they can either choose a token set as a base OR adjust single tokens
@@ -376,7 +356,7 @@ empty string and rendering as though the server had sent nothing at all.
 - AND neither value MUST appear as a `data-*` attribute on any rendered element
 
 #### Scenario: JavaScript reads initial state on initialization
-@e2e exclude Internal JS initialization detail — the observable effect (correct dropdown state, preview, and icon-pack indicator) is covered by admin-settings spec-coverage; the read path itself is covered by tests/vitest/admin-a11y.spec.js and tests/vitest/admin-dark-mode.spec.js, which fail if the script falls back to defaults.
+@e2e exclude no page state of its own: reading the initial state is an internal step whose effects are the dropdown, preview and icon-pack scenarios.
 - GIVEN the admin.js script loads
 - WHEN it initializes the settings panel
 - THEN it MUST read token set data via `OCP.InitialState.loadState('nldesign', 'tokenSets', [])`
@@ -386,7 +366,6 @@ empty string and rendering as though the server had sent nothing at all.
 
 ### Requirement: Localization Support
 All user-visible text in the settings panel MUST be localizable via Nextcloud's l10n system.
-@e2e exclude l10n system verification — requires Dutch-language session and translation file inspection; not testable via browser UI in English-only test environment.
 
 #### Scenario: All static text uses l10n
 - GIVEN the settings template renders
@@ -468,16 +447,18 @@ core branding follow the instance default set, not the group set. Rendering an e
 
 #### Scenario: Admin adds, reorders, and saves a mapping
 
-- GIVEN the admin adds a row mapping `gemeente-b` to `utrecht` and moves it above an existing
-  row using the move-up button
-- WHEN they press Save
+- GIVEN the admin adds a row mapping `gemeente-b` to `utrecht`
+- AND the new row's move-up and move-down buttons are disabled while it is not saved yet (a row
+  being added has no place in the order yet, as the TqGroups board draws it)
+- AND the admin presses Save, then moves the saved row above an existing row using the move-up
+  button
+- WHEN they press Save again
 - THEN the POST body MUST contain the rows in the displayed order
 - AND on success the feedback element MUST announce the save
 - AND after a panel reload the rows MUST render in the saved order
 
 #### Scenario: Server validation error is surfaced per entry
 
-@e2e exclude error branch — vitest with a mocked 422 response
 - GIVEN the server rejects the save with HTTP 422 naming an offending entry
 - WHEN the response is handled
 - THEN the feedback element MUST display the localized error including the offending
@@ -559,7 +540,6 @@ path and covers the complete configuration, unlike the overrides-only download.
 
 #### Scenario: Successful upload refreshes panel state
 
-@e2e exclude uploading a bundle to the shared instance would apply it there; proven by tests/vitest/admin-bundle-preview.spec.js
 - GIVEN a valid bundle whose token set differs from the live one
 - WHEN the admin uploads it
 - THEN the dialog MUST name the old and the new token set before anything is applied
@@ -568,7 +548,6 @@ path and covers the complete configuration, unlike the overrides-only download.
 
 #### Scenario: Failed upload shows the full error listing and changes nothing
 
-@e2e exclude network-layer refusal; proven by tests/vitest/admin-bundle-preview.spec.js and tests/vitest/admin-refusals-at-the-field.spec.js
 - GIVEN a bundle with a hard validation error in one section
 - WHEN the admin uploads it
 - THEN the panel MUST show the complete per-section error listing (HTTP 400 body) and open no dialog
@@ -650,14 +629,12 @@ demo data (names, counts, dates) MAY differ.
 - THEN General MUST be selected and the version card shown first
 
 #### Scenario: Every tab draws the same head
-@e2e exclude covered by tests/vitest/admin-tab-header.spec.js; the layout is measured with compdiff
 - GIVEN an administrator on `/settings/admin/theming`
 - WHEN they switch from General to Lettering and dark variant, Changes and Name, colour and logo
 - THEN the head MUST show each tab's label as its title, the breadcrumb and the scope line
 - AND the tab strip MUST stay at the same height
 
 #### Scenario: No link empties the page
-@e2e exclude covered by tests/vitest/admin-tab-header.spec.js and admin-switches-to-active.spec.js
 - GIVEN an administrator on a panel of `/settings/admin/theming`
 - WHEN they follow "Themes and appearance" or "Token sets" in the breadcrumb, or a link to a bare `#`
 - THEN General MUST be selected and shown
@@ -689,7 +666,6 @@ demo data (names, counts, dates) MAY differ.
 - THEN the Lettering and dark variant tab MUST be selected and the Fonts panel open
 
 #### Scenario: The page against its board
-@e2e exclude Measured with compdiff, the layout check of the screens repo
 - GIVEN an administrator on `/settings/admin/theming`
 - WHEN compdiff measures each tab against its board
 - THEN every board component MUST pair with a live component
@@ -711,7 +687,6 @@ TqAddToken, TqDeprecateToken, TqRestoreVersion). Each dialog MUST be a file of i
 close on Escape and give focus back to the control that opened it.
 
 #### Scenario: Applying another set
-@e2e exclude Measured with compdiff against TqApplyTokenSet; the e2e test is task 4.2
 - GIVEN an administrator on the Theming page
 - WHEN they choose another set and apply it
 - THEN the dialog of TqApplyTokenSet MUST open
@@ -726,11 +701,17 @@ TqEnvironmentMarker and TqPreviewSession. A board element whose feature thematiq
 MUST be left out and named in the task of its board.
 
 #### Scenario: The token set page
-@e2e exclude Measured with compdiff against TqTokenSet
 - GIVEN an administrator on the Theming page
 - WHEN they open the Zuiddrecht set
 - THEN the page MUST be drawn as TqTokenSet
 - AND compdiff MUST pair every component with no flag
+
+#### Scenario: An accent that carries ink is measured with the ink on it
+- GIVEN a set whose `--nldesign-color-accent-text` differs from its `--nldesign-color-accent` (zuidwaard: sun #F28C28, orange text #9A4D00, text #1B1C1D)
+- WHEN an administrator opens that set's page, tab Colours
+- THEN the accent row MUST measure the accent against the set's `--nldesign-color-text` and read "Ink on it, 7.0 : 1" in a passing pill, as board zuidwaard/TqSet draws it
+- AND the accent-text row MUST keep the text measure on white
+- AND a set whose accent text equals its accent, or that declares none, MUST still measure the accent as text on white
 
 ### Requirement: Table column headers sort and filter (REQ-ASET-104)
 Every data column header of the panel tables whose board draws header controls (TqLog,
@@ -761,7 +742,6 @@ marker's "What the marker looks like" table (TqEnvironmentMarker) carries plain 
 - AND the filter button's name MUST be "Filter by Action (active)"
 
 #### Scenario: The environment marker's reference table has plain headers
-@e2e exclude Static markup; covered by tests/vitest/admin-reference-table-controls.spec.js
 - GIVEN an administrator on the Environment marker panel
 - WHEN they look at the "What the marker looks like" table
 - THEN its headers MUST carry no sort button and no filter button
@@ -783,7 +763,6 @@ options on the overview card MUST keep saving at once.
 Boards: TqLayout.
 
 #### Scenario: A choice waits in the preview
-@e2e exclude no request is made; proven by tests/vitest/adminLayoutCreateSwitches.spec.js (holds a toggle until Save)
 - GIVEN an administrator on Layout and options
 - WHEN they switch "Create row in the apps menu" off
 - THEN no save request MUST be sent
@@ -797,7 +776,6 @@ Boards: TqLayout.
 - AND the session card MUST say "No choices waiting to be saved."
 
 #### Scenario: Leaving unsaved sets the choices back
-@e2e exclude a restored control; proven by tests/vitest/adminLayoutCreateSwitches.spec.js (sets waiting choices back when the panel closes)
 - GIVEN an administrator on Layout and options with one waiting choice
 - WHEN they leave the panel without Save
 - THEN nothing MUST be saved
@@ -866,14 +844,12 @@ it MUST open with "Your code reads N tokens", followed by where a value from the
 changed, and show each token's value and reset button without the source column or opacity.
 
 #### Scenario: The dark line resets on its own
-@e2e exclude proven by tests/vitest/admin-token-value-types.spec.js (resets the dark line on its own)
 - GIVEN an administrator on Components and tokens with an own dark value for a colour token
 - WHEN they press the reset button on that token's dark line
 - THEN the dark field MUST be empty and show the derived value
 - AND the token's light value MUST stay as it was
 
 #### Scenario: The locked base tokens say why, above the rows
-@e2e exclude proven by tests/vitest/admin-token-editor-dark-and-lock.spec.js (the note on Nextcloud's base tokens)
 - GIVEN an administrator on Components and tokens
 - WHEN the token list renders
 - THEN a note above the first row MUST say that Nextcloud's base tokens are locked and why
@@ -886,13 +862,11 @@ changed, and show each token's value and reset button without the source column 
 - AND Animation fast, Animation slow and Animation easing MUST be editable
 
 #### Scenario: The component groups are a tablist
-@e2e exclude proven by tests/vitest/playgroundSelection.spec.js (the tab strip as a tablist)
 - GIVEN an administrator on Components and tokens with the focus on the Content group
 - WHEN they press the right arrow key
 - THEN the next group MUST open and take the focus
 
 #### Scenario: The panels pair with their boards
-@e2e exclude measured with compdiff against TqComponents, TqOwnComponent and TqMotion
 - GIVEN the seeded instance of tests/compdiff/seed.sh
 - WHEN compdiff measures the three rows of tests/compdiff/admin-boards.tsv
 - THEN every component of each board MUST pair with the panel, except the drawing of an own
@@ -915,7 +889,6 @@ locked under a note that points to the switch; turning the switch off MUST unloc
 reload. The card's intro MUST NOT name a count its facts do not match.
 
 #### Scenario: The tab opens on the cards
-@e2e exclude measured with compdiff against TqAdminNameColourLogo
 - GIVEN the seeded instance of tests/compdiff/seed.sh
 - WHEN compdiff measures the TqAdminNameColourLogo row of tests/compdiff/admin-boards.tsv
 - THEN Name and links and Colours and images MUST pair with their board with no flag
@@ -928,7 +901,6 @@ reload. The card's intro MUST NOT name a count its facts do not match.
 - AND turning the switch off MUST unlock them without a reload
 
 #### Scenario: Updating the Nextcloud theme once
-@e2e exclude covered by SettingsControllerTest, ActiveTokenSetServiceTest and tests/vitest/admin-core-theming-update-now.spec.js
 - GIVEN "Keep the Nextcloud theme in line with the set" is off
 - WHEN the administrator presses "Update the Nextcloud theme now"
 - THEN the active set MUST be applied to Nextcloud's theme
@@ -958,7 +930,6 @@ pairs measured, how many meet AA and AAA, when it was measured, the Markdown and
 Open report.
 
 #### Scenario: The tab opens on the four cards
-@e2e exclude measured with compdiff against TqAdminFonts
 - GIVEN the seeded instance of tests/compdiff/seed.sh
 - WHEN compdiff measures the TqAdminFonts row of tests/compdiff/admin-boards.tsv
 - THEN every card MUST pair with its board with no flag
@@ -981,7 +952,6 @@ that runs no script. An SVG with script or other active content, a file of anoth
 be refused with the reason.
 
 #### Scenario: The card pairs with its board
-@e2e exclude measured with compdiff against TqAdminNameColourLogo
 - GIVEN the seeded instance of tests/compdiff/seed.sh
 - WHEN compdiff measures the TqAdminNameColourLogo row of tests/compdiff/admin-boards.tsv
 - THEN the card Dark version of the logo MUST pair with its board
@@ -1015,13 +985,11 @@ softly where the browser may break a line, scroll a run it cannot break, and sho
 when it takes keyboard focus.
 
 #### Scenario: No code-block tokens in the set
-@e2e exclude a computed colour, proved by tests/vitest/admin-code-blocks.spec.js against the stylesheet and a static harness with Nextcloud's server.css
 - GIVEN an active set that declares no code-block token
 - WHEN an administrator opens Environment marker in the light and in the dark theme
 - THEN the occ command and the config.php line MUST have Nextcloud's `--color-background-dark` as background and `--color-main-text` as text colour
 
 #### Scenario: The set's code-block tokens show through
-@e2e exclude a computed colour, proved by tests/vitest/admin-code-blocks.spec.js against the stylesheet and a static harness with Nextcloud's server.css
 - GIVEN an active set that declares `--utrecht-code-block-background-color: magenta`, `--utrecht-code-block-color: white` and `--nldesign-component-code-block-border-color: cyan`
 - WHEN an administrator opens any panel with a code block
 - THEN every code block MUST have a magenta background, white text and a cyan border

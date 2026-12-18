@@ -117,7 +117,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: "8.3"
+          php-version: "8.4"
           tools: composer
           # The gate measures no coverage; a loaded Xdebug made every gate run
           # several times slower and pushed the job past its timeout.
@@ -175,6 +175,7 @@ jobs:
         # every golden only moves the ones that read the sets.
         run: |
           php scripts/generate-shell-catalogue.php > /dev/null
+          php scripts/compile-manifest.php > /dev/null
           for test in $(grep -rlE 'THEMATIQ_GOLDEN_RECORD' tests/Unit --include='*Test.php'); do
             THEMATIQ_GOLDEN_RECORD=1 php vendor/bin/phpunit --no-coverage --bootstrap tests/bootstrap.php "$test" > /dev/null
           done
@@ -191,7 +192,7 @@ jobs:
       - name: Check for changes
         id: changes
         run: |
-          git add css/tokens/ css/public-bridge.css token-sets.json tests/Unit/fixtures/token-set-vocabulary-allowlist.json tests/Unit/fixtures/golden/ docs/reference/ docs/features/ README.md project.md
+          git add css/tokens/ css/public-bridge.css token-sets.json token-sets.compiled.php tests/Unit/fixtures/token-set-vocabulary-allowlist.json tests/Unit/fixtures/golden/ docs/reference/ docs/features/ README.md project.md
           if git diff --cached --quiet; then
             echo "has_changes=false" >> "$GITHUB_OUTPUT"
           else

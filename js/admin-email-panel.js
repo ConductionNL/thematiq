@@ -27,18 +27,42 @@
 	}
 
 	/**
-	 * The header line. Whether the template is on is the saved state, which
-	 * js/admin.js keeps in data-state from the server's answers; the checkbox
-	 * says it before a save and after a refused one.
+	 * The saved e-mail theming state at page load ('enabled', 'disabled' or
+	 * 'foreign'), published by the server as initial state.
+	 *
+	 * @return {string} The state.
+	 */
+	function initialSaved() {
+		try {
+			var state =
+				window.OCP && window.OCP.InitialState
+					? window.OCP.InitialState.loadState(
+							'thematiq',
+							'emailThemingState',
+							null,
+						)
+					: null
+			return state && typeof state.state === 'string'
+				? state.state
+				: 'disabled'
+		} catch (e) {
+			return 'disabled'
+		}
+	}
+
+	var saved = initialSaved()
+
+	/**
+	 * The header line. Whether the template is on is the saved state: the
+	 * initial state, then each answer js/admin.js passes on in its
+	 * thematiq:email-theming event; the checkbox says it before a save and
+	 * after a refused one.
 	 *
 	 * @return {string} The line.
 	 */
 	function line() {
-		var root = document.getElementById('nldesign-email-theming')
 		var mail =
-			root !== null && root.getAttribute('data-state') === 'enabled'
-				? tr('Email template on')
-				: tr('Email template off')
+			saved === 'enabled' ? tr('Email template on') : tr('Email template off')
 		var logo =
 			preview !== null && preview.querySelector('img') !== null
 				? tr('document logo set')
@@ -79,9 +103,7 @@
 			window.ThematiqPanels !== undefined
 			&& window.ThematiqPanels.current() === 'email'
 		) {
-			var intro = document.querySelector(
-				'#thematiq-lead-line',
-			)
+			var intro = document.querySelector('#thematiq-lead-line')
 			if (intro !== null) {
 				intro.textContent = line()
 			}
@@ -106,13 +128,20 @@
 				window.OCP && window.OCP.InitialState
 					? window.OCP.InitialState.loadState('core', 'capabilities', {})
 					: {}
-			var logos = (capabilities && capabilities.nldesign && capabilities.nldesign.logos) || {}
+			var logos =
+				(capabilities
+					&& capabilities.nldesign
+					&& capabilities.nldesign.logos)
+				|| {}
 			url = typeof logos.default === 'string' ? logos.default : ''
 		} catch (e) {
 			url = ''
 		}
 		if (url !== '') {
-			logo.style.setProperty('--thematiq-email-logo', 'url("' + url.replace(/["\\\n]/g, '') + '")')
+			logo.style.setProperty(
+				'--thematiq-email-logo',
+				'url("' + url.replace(/["\\\n]/g, '') + '")',
+			)
 		}
 	}
 
@@ -128,7 +157,13 @@
 		new MutationObserver(render).observe(preview, { childList: true })
 	}
 	// js/admin.js fills the toggle and the footer fields once the panel opens.
-	document.addEventListener('thematiq:email-theming', render)
+	document.addEventListener('thematiq:email-theming', function (event) {
+		var state = event.detail ? event.detail.state : null
+		if (state && typeof state.state === 'string') {
+			saved = state.state
+		}
+		render()
+	})
 
 	if (window.ThematiqPanels !== undefined) {
 		window.ThematiqPanels.register('email', {

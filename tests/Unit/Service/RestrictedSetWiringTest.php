@@ -19,6 +19,7 @@ use OCA\Thematiq\Service\AppBrandLogoStore;
 use OCA\Thematiq\Service\AppBrandService;
 use OCA\Thematiq\Service\AppThemingService;
 use OCA\Thematiq\Service\BundleExtraSections;
+use OCA\Thematiq\Service\CompiledJsonFile;
 use OCA\Thematiq\Service\ConfigBundleAppSettings;
 use OCA\Thematiq\Service\ConfigBundleBranding;
 use OCA\Thematiq\Service\ConfigBundleSections;
@@ -31,6 +32,7 @@ use OCA\Thematiq\Service\CustomTokenSetLineage;
 use OCA\Thematiq\Service\CustomTokenSetsBundleSection;
 use OCA\Thematiq\Service\CustomTokenSetService;
 use OCA\Thematiq\Service\CustomTokenSetValidator;
+use OCA\Thematiq\Service\DecodedJsonFile;
 use OCA\Thematiq\Service\DelegatedChoice;
 use OCA\Thematiq\Service\DelegatedGroupThemingService;
 use OCA\Thematiq\Service\EmailThemingService;
@@ -135,6 +137,10 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[UsesClass(\OCA\Thematiq\Service\AppBrandRecords::class)]
 #[UsesClass(\OCA\Thematiq\Service\DelegatedChoice::class)]
 #[UsesClass(\OCA\Thematiq\Service\RuntimeFile\AppFilePath::class)]
+#[UsesClass(CompiledJsonFile::class)]
+#[UsesClass(CustomTokenSetLineage::class)]
+#[UsesClass(DecodedJsonFile::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenSetCatalogueLevel::class)]
 class RestrictedSetWiringTest extends TestCase {
 
 	use RestrictedSetFixture;

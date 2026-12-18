@@ -11,6 +11,10 @@
  * the real menu. The label is `aria-hidden`: the button keeps its own name,
  * and the menu it opens already names the person.
  *
+ * When the person uploaded a picture, the state also carries its URL
+ * (`avatar`) and the label's avatar shows that picture; a generated avatar
+ * gives no URL and the label keeps the initials.
+ *
  * Without a name, or without the account menu, it does nothing and the bar
  * keeps Nextcloud's avatar. When the account menu re-renders and drops the
  * label, the label is put back.
@@ -28,6 +32,7 @@
 	var SVG_NS = 'http://www.w3.org/2000/svg'
 
 	var REPLAY_ID = 'thematiq-replay-walkthrough'
+	var MENU_ARIA = ['aria-haspopup', 'aria-expanded']
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', thematiqHeaderUserMain)
@@ -35,6 +40,69 @@
 	} else {
 		thematiqHeaderUserMain()
 		thematiqReplayEntryMain()
+	}
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', thematiqHeaderMenuAriaMain)
+	} else {
+		thematiqHeaderMenuAriaMain()
+	}
+
+	/**
+	 * Move a header menu's popup state from its wrapper to its button.
+	 * Nextcloud's header menus (the phone search among them) put
+	 * `aria-haspopup` and `aria-expanded` on a plain `div.header-menu`, a role
+	 * that allows neither (axe aria-allowed-attr). The button inside opens the
+	 * menu, so it carries the state instead.
+	 *
+	 * @param {Element} header The top bar.
+	 * @return {void}
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function moveMenuAria(header) {
+		header
+			.querySelectorAll(
+				'div.header-menu[aria-haspopup], div.header-menu[aria-expanded]',
+			)
+			.forEach(function (menu) {
+				if (menu.hasAttribute('role')) {
+					return
+				}
+				var trigger = menu.querySelector(':scope > .header-menu__trigger')
+				if (trigger === null) {
+					return
+				}
+				MENU_ARIA.forEach(function (name) {
+					if (menu.hasAttribute(name)) {
+						trigger.setAttribute(name, menu.getAttribute(name))
+						menu.removeAttribute(name)
+					}
+				})
+			})
+	}
+
+	/**
+	 * Keep header menus' popup state on their buttons. A menu that opens or
+	 * closes writes `aria-expanded` on its wrapper again, so the bar is watched.
+	 *
+	 * @return {void}
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function thematiqHeaderMenuAriaMain() {
+		var header = document.getElementById('header')
+		if (header === null) {
+			return
+		}
+		moveMenuAria(header)
+		if (typeof MutationObserver === 'function') {
+			new MutationObserver(function () {
+				moveMenuAria(header)
+			}).observe(header, {
+				childList: true,
+				subtree: true,
+				attributes: true,
+				attributeFilter: MENU_ARIA,
+			})
+		}
 	}
 
 	/**
@@ -74,9 +142,7 @@
 		}
 		link.addEventListener('click', function (event) {
 			event.preventDefault()
-			var trigger = document.querySelector(
-				'#user-menu [aria-expanded="true"]',
-			)
+			var trigger = document.querySelector('#user-menu [aria-expanded="true"]')
 			if (trigger !== null) {
 				trigger.click()
 			}
@@ -97,11 +163,17 @@
 	function tourState() {
 		var tour = null
 		try {
-			tour = window.OCP.InitialState.loadState('thematiq', 'app-menu', {}).walkthrough
+			tour = window.OCP.InitialState.loadState(
+				'thematiq',
+				'app-menu',
+				{},
+			).walkthrough
 		} catch (e) {
 			return null
 		}
-		return tour && typeof tour.replayLabel === 'string' && tour.replayLabel !== ''
+		return tour
+			&& typeof tour.replayLabel === 'string'
+			&& tour.replayLabel !== ''
 			? tour
 			: null
 	}
@@ -179,9 +251,66 @@
 	}
 
 	/**
-	 * Build the label: the initials avatar, the name and the role, a chevron.
+	 * The picture's URL with Nextcloud's avatar version, so a new upload is
+	 * fetched instead of the browser's cached copy.
 	 *
-	 * @param {{name: string, role: string}} person The person.
+	 * @param {string} url The avatar route.
+	 * @return {string} The URL to load.
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function versioned(url) {
+		var version = null
+		try {
+			version = window.oc_userconfig.avatar.version
+		} catch (e) {
+			version = null
+		}
+		if (version === null || version === undefined || version === '') {
+			return url
+		}
+		return (
+			url
+			+ (url.indexOf('?') === -1 ? '?' : '&')
+			+ 'v='
+			+ encodeURIComponent(String(version))
+		)
+	}
+
+	/**
+	 * Put the person's picture in the avatar; when it does not load, the
+	 * initials come back.
+	 *
+	 * @param {HTMLElement} avatar The label's avatar.
+	 * @param {string} url The picture's URL.
+	 * @param {string} initials The initials to fall back to.
+	 * @return {void}
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function showPicture(avatar, url, initials) {
+		var img = document.createElement('img')
+		img.className = CHIP_CLASS + '__photo'
+		img.setAttribute('alt', '')
+		img.setAttribute('src', versioned(url))
+		// Sized here, not in the sheet: the layout CSS a page pays is capped
+		// (layoutBudget). The picture fills the avatar's shape, a set's
+		// hexagon clip included.
+		img.style.cssText = 'display:block;width:100%;height:100%;object-fit:cover'
+		img.addEventListener('error', function () {
+			avatar.classList.remove(CHIP_CLASS + '__avatar--photo')
+			avatar.style.overflow = ''
+			avatar.textContent = initials
+		})
+		avatar.textContent = ''
+		avatar.classList.add(CHIP_CLASS + '__avatar--photo')
+		avatar.style.overflow = 'hidden'
+		avatar.appendChild(img)
+	}
+
+	/**
+	 * Build the label: the avatar (the picture, or the initials), the name
+	 * and the role, a chevron.
+	 *
+	 * @param {{name: string, role: string, avatar: string}} person The person.
 	 * @return {HTMLElement} The label.
 	 * @spec openspec/specs/workplace-layout/spec.md
 	 */
@@ -192,7 +321,11 @@
 
 		var avatar = document.createElement('span')
 		avatar.className = CHIP_CLASS + '__avatar'
-		avatar.textContent = initialsOf(person.name)
+		if (person.avatar) {
+			showPicture(avatar, person.avatar, initialsOf(person.name))
+		} else {
+			avatar.textContent = initialsOf(person.name)
+		}
 		chip.appendChild(avatar)
 
 		var text = document.createElement('span')
@@ -255,6 +388,7 @@
 		person = {
 			name: person.name.trim(),
 			role: typeof person.role === 'string' ? person.role.trim() : '',
+			avatar: typeof person.avatar === 'string' ? person.avatar.trim() : '',
 		}
 
 		var header = document.getElementById('header')
@@ -269,6 +403,15 @@
 			}
 			if (menu.querySelector(':scope > .' + CHIP_CLASS) === null) {
 				menu.insertBefore(buildChip(person), menu.firstChild)
+			}
+			// The label's words are cut at 150px (the sheet); the button's
+			// title carries the full name and role, so a hover shows them.
+			var trigger = menu.querySelector(':scope > .header-menu__trigger')
+			if (trigger !== null) {
+				trigger.setAttribute(
+					'title',
+					person.role ? person.name + ', ' + person.role : person.name,
+				)
 			}
 			header.setAttribute('data-thematiq-user-chip', '')
 			return true

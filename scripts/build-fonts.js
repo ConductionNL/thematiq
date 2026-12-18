@@ -636,6 +636,113 @@ const FAMILIES = [
 			},
 		],
 	},
+	{
+		family: 'Nunito Sans',
+		spdx: 'OFL-1.1',
+		copyright:
+			'2016 The Nunito Sans Project Authors (https://github.com/Fonthausen/NunitoSans)',
+		upstream: '@fontsource/nunito-sans 5.3.1',
+		note: 'The open stand-in for Rijksoverheid Sans in the commonground set; 800 is the display line of the boards.',
+		faces: [
+			{
+				weight: 400,
+				style: 'normal',
+				local: 'Nunito Sans',
+				file: 'nunito-sans-latin-400-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 600,
+				style: 'normal',
+				local: 'Nunito Sans SemiBold',
+				file: 'nunito-sans-latin-600-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 700,
+				style: 'normal',
+				local: 'Nunito Sans Bold',
+				file: 'nunito-sans-latin-700-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 800,
+				style: 'normal',
+				local: 'Nunito Sans ExtraBold',
+				file: 'nunito-sans-latin-800-normal',
+				formats: ['woff2'],
+			},
+		],
+	},
+	{
+		family: 'Montserrat',
+		spdx: 'OFL-1.1',
+		copyright:
+			'2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)',
+		upstream: '@fontsource/montserrat 5.3.1',
+		note: 'The typeface office.eu serves itself, for the officeeu set; 700 is reserved for the biggest numbers.',
+		faces: [
+			{
+				weight: 400,
+				style: 'normal',
+				local: 'Montserrat',
+				file: 'montserrat-latin-400-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 500,
+				style: 'normal',
+				local: 'Montserrat Medium',
+				file: 'montserrat-latin-500-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 600,
+				style: 'normal',
+				local: 'Montserrat SemiBold',
+				file: 'montserrat-latin-600-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 700,
+				style: 'normal',
+				local: 'Montserrat Bold',
+				file: 'montserrat-latin-700-normal',
+				formats: ['woff2'],
+			},
+		],
+	},
+	{
+		family: 'Poppins',
+		spdx: 'OFL-1.1',
+		copyright:
+			'2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)',
+		upstream: '@fontsource/poppins 5.3.1',
+		note: 'The typeface proxy.nl serves itself, for the proxyservices set; 600 is its weight for headings and buttons.',
+		faces: [
+			{
+				weight: 400,
+				style: 'normal',
+				local: 'Poppins',
+				file: 'poppins-latin-400-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 500,
+				style: 'normal',
+				local: 'Poppins Medium',
+				file: 'poppins-latin-500-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 600,
+				style: 'normal',
+				local: 'Poppins SemiBold',
+				file: 'poppins-latin-600-normal',
+				formats: ['woff2'],
+			},
+		],
+	},
 ]
 
 /**

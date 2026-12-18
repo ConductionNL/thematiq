@@ -12,7 +12,7 @@
  * @spec openspec/changes/admin-pages-as-the-tq-boards/design.md
  */
 
-import { readFileSync } from 'node:fs'
+import { readFileSync } from './helpers/cssSource.js'
 import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -194,7 +194,9 @@ describe('panels of the Theming page', () => {
 		const label = document.querySelector('label[for="nldesign-dark-variants"]')
 		const home = label.parentNode
 		await hashTo('#layout')
-		const slot = document.querySelector('[data-thematiq-slot="nldesign-dark-variants"]')
+		const slot = document.querySelector(
+			'[data-thematiq-slot="nldesign-dark-variants"]',
+		)
 		expect(slot.firstElementChild).toBe(label)
 		expect(label.querySelector('#nldesign-dark-variants')).not.toBeNull()
 		expect(label.textContent).toContain('Turn on the dark variant')

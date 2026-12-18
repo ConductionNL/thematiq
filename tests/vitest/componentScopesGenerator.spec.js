@@ -305,12 +305,14 @@ describe('workplace component tokens: a refining token falls back to the token i
 	})
 })
 
-describe('a component\'s except list', () => {
+describe("a component's except list", () => {
 	it('keeps a link drawn as a button out of the link scope (launchpad REQ-LBN-007)', () => {
 		const link = MAPPING.components.link
 		expect(link.selectors).toEqual(['a'])
 		const rule = SCOPES.nodes.find(
-			(node) => node.type === 'rule' && node.selectors.includes("[data-thematiq-component='link']"),
+			(node) =>
+				node.type === 'rule'
+				&& node.selectors.includes("[data-thematiq-component='link']"),
 		)
 		expect(rule).toBeDefined()
 		const anchor = rule.selectors.find((s) => s.startsWith('a'))

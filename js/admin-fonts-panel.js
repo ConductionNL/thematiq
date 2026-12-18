@@ -238,9 +238,7 @@
 			window.ThematiqPanels !== undefined
 			&& window.ThematiqPanels.current() === 'fonts'
 		) {
-			var intro = document.querySelector(
-				'#thematiq-lead-line',
-			)
+			var intro = document.querySelector('#thematiq-lead-line')
 			if (intro !== null) {
 				intro.textContent = line()
 			}

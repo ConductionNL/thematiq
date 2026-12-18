@@ -72,11 +72,19 @@ async function findOptionWithChanges(
 						window as unknown as {
 							OCP: {
 								InitialState: {
-									loadState: (a: string, k: string, f: unknown) => unknown
+									loadState: (
+										a: string,
+										k: string,
+										f: unknown,
+									) => unknown
 								}
 							}
 						}
-					).OCP.InitialState.loadState('thematiq', 'tokenSets', []) as Array<{
+					).OCP.InitialState.loadState(
+						'thematiq',
+						'tokenSets',
+						[],
+					) as Array<{
 						id: string
 						theming?: { primary_color?: string }
 					}>
@@ -90,7 +98,10 @@ async function findOptionWithChanges(
 				try {
 					const ocx = (
 						window as unknown as {
-							OC: { generateUrl: (p: string) => string; requestToken: string }
+							OC: {
+								generateUrl: (p: string) => string
+								requestToken: string
+							}
 						}
 					).OC
 					const saved = (await (
@@ -102,7 +113,9 @@ async function findOptionWithChanges(
 							{ headers: { requesttoken: ocx.requestToken } },
 						)
 					).json()) as { overrides?: Record<string, string> }
-					for (const [name, value] of Object.entries(saved.overrides ?? {})) {
+					for (const [name, value] of Object.entries(
+						saved.overrides ?? {},
+					)) {
 						if (resolved[name] !== undefined) resolved[name] = value
 					}
 				} catch {
@@ -110,7 +123,10 @@ async function findOptionWithChanges(
 				}
 				const keys = Object.keys(resolved).filter(
 					(k) =>
-						!(setTheming?.primary_color && k.indexOf('--color-primary') === 0),
+						!(
+							setTheming?.primary_color
+							&& k.indexOf('--color-primary') === 0
+						),
 				)
 				if (keys.length === 0) return false
 				const root = getComputedStyle(document.documentElement)

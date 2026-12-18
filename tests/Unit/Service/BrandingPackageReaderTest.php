@@ -231,4 +231,32 @@ final class BrandingPackageReaderTest extends TestCase {
 		$this->assertSame(expected: 'FONT-S', actual: file_get_contents($this->tmp . '/out/fonts/serif-2.woff2'));
 		$this->assertSame(expected: ['inter.woff2', 'serif-2.woff2'], actual: array_values(array_diff(scandir($this->tmp . '/out/fonts'), ['.', '..'])));
 	}//end testWritingAPackageListsWhatItWrote()
+
+	/**
+	 * A package directory that cannot be created is refused, naming the directory.
+	 *
+	 * @return void
+	 */
+	public function testAPackageDirectoryThatCannotBeCreatedIsRefused(): void {
+		file_put_contents($this->tmp . '/file', 'not a directory');
+
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'Cannot create the package directory ' . $this->tmp . '/file/pkg.');
+
+		@$this->reader->write(dir: $this->tmp . '/file/pkg', content: new PackageContent(bundle: [], fonts: []));
+	}//end testAPackageDirectoryThatCannotBeCreatedIsRefused()
+
+	/**
+	 * A bundle.json that cannot be written is refused, naming the file.
+	 *
+	 * @return void
+	 */
+	public function testABundleThatCannotBeWrittenIsRefused(): void {
+		mkdir($this->tmp . '/pkg/bundle.json', 0777, true);
+
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'Cannot write ' . $this->tmp . '/pkg/bundle.json.');
+
+		@$this->reader->write(dir: $this->tmp . '/pkg', content: new PackageContent(bundle: ['name' => 'x'], fonts: []));
+	}//end testABundleThatCannotBeWrittenIsRefused()
 }//end class

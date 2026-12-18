@@ -77,7 +77,7 @@ class MetricsControllerTest extends TestCase {
 	/**
 	 * Build a controller whose collaborators can be made to fail.
 	 *
-	 * @param \Exception|null $tokenSetError Thrown by `TokenSetService::getAvailableTokenSets()`.
+	 * @param \Exception|null $tokenSetError Thrown by `TokenSetService::countAvailableTokenSets()`.
 	 * @param \Exception|null $overridesError Thrown by `CustomOverridesService::read()`.
 	 * @param LoggerInterface|null $logger The logger, so a test can expect warnings.
 	 *
@@ -99,9 +99,9 @@ class MetricsControllerTest extends TestCase {
 
 		$tokenSetService = $this->createMock(originalClassName: TokenSetService::class);
 		if ($tokenSetError !== null) {
-			$tokenSetService->method('getAvailableTokenSets')->willThrowException($tokenSetError);
+			$tokenSetService->method('countAvailableTokenSets')->willThrowException($tokenSetError);
 		} else {
-			$tokenSetService->method('getAvailableTokenSets')->willReturn([]);
+			$tokenSetService->method('countAvailableTokenSets')->willReturn(0);
 		}
 
 		$overridesService = $this->createMock(originalClassName: CustomOverridesService::class);

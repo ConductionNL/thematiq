@@ -7,7 +7,7 @@
  *
  * @spec openspec/changes/kvk-header/specs/token-sets/spec.md
  */
-import fs from 'node:fs'
+import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -31,7 +31,9 @@ describe('the KVK top bar', () => {
 			wordmark,
 			'body:not(#body-login) #header a.thematiq-brand::before,\nbody:not(#body-login) #header .cn-brand-bar__brand::before',
 		)
-		expect(logo).toMatch(/background-image: var\(--image-logoheader, var\(--image-logo, none\)\);/)
+		expect(logo).toMatch(
+			/background-image: var\(--image-logoheader, var\(--image-logo, none\)\);/,
+		)
 		expect(logo).not.toMatch(/linear-gradient/)
 		expect(logo).toMatch(/background-size: contain;/)
 	})
@@ -43,9 +45,9 @@ describe('the KVK top bar', () => {
 		expect(pin).toMatch(/padding: 0 12px;/)
 		expect(pin).toMatch(/background: transparent;/)
 		expect(pin).toMatch(/font-size: 15px;/)
-		expect(block(kvk, `${PIN}[data-thematiq-pin] > .thematiq-app-pins__icon`)).toMatch(
-			/display: none;/,
-		)
+		expect(
+			block(kvk, `${PIN}[data-thematiq-pin] > .thematiq-app-pins__icon`),
+		).toMatch(/display: none;/)
 	})
 
 	it('writes the name when the bar has no titles', () => {
@@ -56,8 +58,12 @@ describe('the KVK top bar', () => {
 
 	it('marks the open app in light petrol, petrol text and a magenta foot line', () => {
 		const open = block(kvk, `${PIN}[aria-current='page']`)
-		expect(open).toMatch(/background: var\(--kvk-basis-color-accent-1-bg-subtle\);/)
-		expect(open).toMatch(/color: var\(--kvk-basis-color-accent-1-color-default\);/)
+		expect(open).toMatch(
+			/background: var\(--kvk-basis-color-accent-1-bg-subtle\);/,
+		)
+		expect(open).toMatch(
+			/color: var\(--kvk-basis-color-accent-1-color-default\);/,
+		)
 		expect(open).toMatch(
 			/box-shadow: inset 0 -3px 0 var\(--kvk-basis-color-action-1-bg-default\);/,
 		)
@@ -74,13 +80,17 @@ describe('the KVK top bar', () => {
 		expect(read('css/app-menu.css')).toMatch(
 			/#header \.thematiq-app-pins__pin,\nbody:not\(#body-login\) #header \.thematiq-app-pins__drop \{[\s\S]*?width: 40px;/,
 		)
-		expect(read('css/app-menu.css')).not.toMatch(/content: attr\(data-thematiq-name\)/)
+		expect(read('css/app-menu.css')).not.toMatch(
+			/content: attr\(data-thematiq-name\)/,
+		)
 	})
 })
 
 describe('the KVK top bar, its end', () => {
 	it('is 75px high with the row centred under the 6px band', () => {
-		expect(block(kvk, ':root body:not(#body-login)')).toMatch(/--header-height: 75px;/)
+		expect(block(kvk, ':root body:not(#body-login)')).toMatch(
+			/--header-height: 75px;/,
+		)
 		expect(block(kvk, ':root body:not(#body-login) #header')).toMatch(
 			/padding-block-start: 6px;/,
 		)
@@ -88,7 +98,9 @@ describe('the KVK top bar, its end', () => {
 
 	it('draws the create button as a magenta 40px square with 4px corners, no written label', () => {
 		expect(kvk).not.toMatch(/--thematiq-quick-add-labelled/)
-		expect(kvk).toMatch(/\nhtml \{\n\t--thematiq-quick-add-own-only: 1;\n[^}]*\}/)
+		expect(kvk).toMatch(
+			/\nhtml \{\n\t--thematiq-quick-add-own-only: 1;\n[^}]*\}/,
+		)
 		const button = block(
 			kvk,
 			':root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__button',
@@ -98,7 +110,9 @@ describe('the KVK top bar, its end', () => {
 		expect(button).toMatch(/padding: 0;/)
 		expect(button).toMatch(/border-radius: 4px;/)
 		expect(button).toMatch(/background: var\(--nldesign-color-action\);/)
-		expect(button).toMatch(/color: var\(--nldesign-color-action-text\) !important;/)
+		expect(button).toMatch(
+			/color: var\(--nldesign-color-action-text\) !important;/,
+		)
 	})
 
 	it('draws the plus white, the menu entries in the body ink, the menu 3px over the bar', () => {
@@ -107,8 +121,12 @@ describe('the KVK top bar, its end', () => {
 			':root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg *',
 		)
 		// `#header *` paints the path itself petrol: the rule names the svg and the path.
-		expect(kvk).toContain(':root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg,\n')
-		expect(plus).toMatch(/color: var\(--kvk-basis-color-action-1-inverse-bg-default\) !important;/)
+		expect(kvk).toContain(
+			':root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg,\n',
+		)
+		expect(plus).toMatch(
+			/color: var\(--kvk-basis-color-action-1-inverse-bg-default\) !important;/,
+		)
 		const at = kvk.indexOf(
 			':root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__item > span:not(.thematiq-quick-add__mark) {',
 		)
@@ -131,7 +149,9 @@ describe('the KVK top bar, its end', () => {
 		)
 		expect(field).toMatch(/height: 40px !important;/)
 		expect(field).toMatch(/border-radius: 4px !important;/)
-		expect(field).toMatch(/background-color: var\(--color-main-background\) !important;/)
+		expect(field).toMatch(
+			/background-color: var\(--color-main-background\) !important;/,
+		)
 		const menu = block(
 			kvk,
 			':root body:not(#body-login) #header:has(.thematiq-quick-add) .unified-search-menu',
@@ -143,7 +163,7 @@ describe('the KVK top bar, its end', () => {
 	it('lets the search field fill the bar beside titled pins without a create button', () => {
 		const menu = block(
 			kvk,
-			':root body:not(#body-login) #header:has(.thematiq-app-pins__pin[data-thematiq-titled]) .unified-search-menu',
+			':root body:not(#body-login) #header[data-thematiq-pins-titled] .unified-search-menu',
 		)
 		expect(menu).toMatch(/flex: 1 1 200px;/)
 		expect(menu).toMatch(/max-width: 420px;/)
@@ -157,20 +177,32 @@ describe('the KVK top bar, its end', () => {
 				':root body:not(#body-login) #header #notifications .header-menu__trigger:has(.notification__dot)::after',
 			),
 		).toMatch(/background-color: var\(--thematiq-bell-unread\);/)
-		const avatar = block(kvk, '#header .thematiq-user-chip .thematiq-user-chip__avatar')
+		const avatar = block(
+			kvk,
+			'#header .thematiq-user-chip .thematiq-user-chip__avatar',
+		)
 		expect(avatar).toMatch(/width: 36px;/)
-		expect(avatar).toMatch(/background-color: var\(--kvk-basis-color-accent-1-bg-default\);/)
+		expect(avatar).toMatch(
+			/background-color: var\(--kvk-basis-color-accent-1-bg-default\);/,
+		)
 	})
 
 	it('draws the contacts button as the board card with a solid person', () => {
-		const icon = block(kvk, ':root body:not(#body-login) #header .contactsmenu__trigger-icon')
-		expect(icon).toMatch(/mask: url\("data:image\/svg\+xml,[^"]*M17 16C17 13\.9 13\.69 13 12 13S7 13\.9 7 16V17H17V16Z'/)
+		const icon = block(
+			kvk,
+			':root body:not(#body-login) #header .contactsmenu__trigger-icon',
+		)
+		expect(icon).toMatch(
+			/mask: url\("data:image\/svg\+xml,[^"]*M17 16C17 13\.9 13\.69 13 12 13S7 13\.9 7 16V17H17V16Z'/,
+		)
 		expect(icon).not.toMatch(/M4 0H20V2H4/)
 		expect(read('css/header-workplace.css')).toMatch(/M4 0H20V2H4/)
 	})
 
 	it('leaves the shared bar alone: other sets keep 68px and the round plus', () => {
 		expect(read('css/workplace-layout.css')).toMatch(/--header-height: 68px;/)
-		expect(read('css/header-workplace.css')).not.toMatch(/--thematiq-quick-add-labelled/)
+		expect(read('css/header-workplace.css')).not.toMatch(
+			/--thematiq-quick-add-labelled/,
+		)
 	})
 })

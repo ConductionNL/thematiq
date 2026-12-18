@@ -8,13 +8,15 @@
  *
  * @spec openspec/specs/kvk-token-set/spec.md
  */
-import fs from 'node:fs'
+import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '')
-const kvk = strip(fs.readFileSync(path.join(ROOT, 'css/token-overrides/kvk.css'), 'utf8'))
+const kvk = strip(
+	fs.readFileSync(path.join(ROOT, 'css/token-overrides/kvk.css'), 'utf8'),
+)
 const body = (selector) => {
 	const at = kvk.indexOf(selector + ' {')
 	expect(at, selector).toBeGreaterThan(-1)
@@ -23,18 +25,34 @@ const body = (selector) => {
 
 describe('the KVK navigation column', () => {
 	it('scrolls as a whole instead of inside the main list', () => {
-		expect(body(':is(#content, #content-vue) #app-navigation-vue.app-navigation__content')).toMatch(/overflow-y: auto;/)
-		expect(body(':is(#content, #content-vue) #app-navigation-vue.app-navigation__content > *')).toMatch(/flex-shrink: 0 !important;/)
-		const list = body(':is(#content, #content-vue) #app-navigation-vue .app-navigation__list')
+		expect(
+			body(
+				':is(#content, #content-vue) #app-navigation-vue.app-navigation__content',
+			),
+		).toMatch(/overflow-y: auto;/)
+		expect(
+			body(
+				':is(#content, #content-vue) #app-navigation-vue.app-navigation__content > *',
+			),
+		).toMatch(/flex-shrink: 0 !important;/)
+		const list = body(
+			':is(#content, #content-vue) #app-navigation-vue .app-navigation__list',
+		)
 		expect(list).toMatch(/height: auto !important;/)
 		expect(list).toMatch(/overflow: visible !important;/)
 	})
 
 	it('puts the footer 14px under the last entry (22px column gap less 8px)', () => {
-		expect(kvk).toMatch(/#app-navigation-vue \.cn-app-nav__footer-list \{\s*margin-top: -8px;/)
+		expect(kvk).toMatch(
+			/#app-navigation-vue \.cn-app-nav__footer-list \{\s*margin-top: -8px;/,
+		)
 	})
 
 	it('draws Advanced with the filled cog', () => {
-		expect(body(":is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__icon svg path")).toMatch(/d: path\('M12,15\.5A3\.5/)
+		expect(
+			body(
+				":is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__icon svg path",
+			),
+		).toMatch(/d: path\('M12,15\.5A3\.5/)
 	})
 })

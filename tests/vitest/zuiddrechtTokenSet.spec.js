@@ -331,6 +331,13 @@ describe('zuiddrecht: the palette', () => {
 		).toBe('#CC0000')
 	})
 
+	it('draws the navigation count in the light primary, not the alert red', () => {
+		expect(LIGHT['--nldesign-component-navigation-badge-background-color']).toBe(
+			'#EAF0F7',
+		)
+		expect(LIGHT['--nldesign-component-navigation-badge-color']).toBe('#234A78')
+	})
+
 	it("draws a site card's line in the boards' grey, and a dark one in both dark scopes", () => {
 		expect(LIGHT['--nldesign-website-card-border-color']).toBe('#D3D8DF')
 		for (const scope of [GENERATED.media, GENERATED.explicit]) {
@@ -384,7 +391,7 @@ describe('zuiddrecht: every text pair reaches AA', () => {
 })
 
 describe('zuiddrecht: the dark workspace', () => {
-	it('sets the dark page and surface in both dark scopes, and no colour in the light', () => {
+	it('sets only the status tints in both dark scopes, and no colour in the light', () => {
 		// Outside the dark scopes the file holds geometry and type only (the
 		// login logo box, the workplace boards' measures): every colour there
 		// goes through a token, so no colour literal of its own, and the
@@ -411,43 +418,45 @@ describe('zuiddrecht: the dark workspace', () => {
 		expect(literals).toEqual([])
 
 		for (const scope of [OVERRIDES.media, OVERRIDES.explicit]) {
-			// The page and surface, and the two status tints the generated dark
-			// file leaves under AA for badge text (statusHueTints.spec.js).
-			expect(Object.keys(scope).sort()).toEqual([
-				'--color-background-plain',
-				'--color-background-plain-text',
-				'--nl-color-purple-light',
-				'--nl-color-teal-light',
-				SURFACE,
-			])
-			expect(scope['--color-background-plain']).toBe(scope[SURFACE])
+			// Page, surface and status tints all come from the generated file
+			// (withDarkWorkspace, withStatusTints): no dark scope is left here.
+			expect(Object.keys(scope)).toEqual([])
 		}
 	})
 
-	it('puts the workspace below the cards, where the generator put it above', () => {
-		const pinned = OVERRIDES.explicit[SURFACE]
-		expect(luminance(pinned)).toBeLessThan(luminance(MAIN_BACKGROUND.dark))
-		expect(luminance(GENERATED.explicit[SURFACE])).toBeGreaterThan(
-			luminance(MAIN_BACKGROUND.dark),
-		)
+	it('gets the workspace below the cards from the generator', () => {
+		for (const scope of [GENERATED.media, GENERATED.explicit]) {
+			expect(luminance(scope[SURFACE])).toBeLessThan(
+				luminance(MAIN_BACKGROUND.dark),
+			)
+			expect(scope['--color-background-plain']).toBe(scope[SURFACE])
+			expect(scope['--color-background-plain-text']).toBe(
+				'var(--color-main-text)',
+			)
+		}
 	})
 
-	it('outranks the generated dark file, which loads after it', () => {
-		// Same scopes, one more simple selector in front: (0,2,1) against (0,1,1).
-		const selectors = []
-		postcss
-			.parse(read('css/token-overrides/zuiddrecht.css'))
-			.walkRules((rule) => {
-				if (rule.nodes.some((node) => node.prop === SURFACE)) {
-					selectors.push(
-						...rule.selectors.map((sel) =>
-							sel.replace(/\s+/g, ' ').trim(),
-						),
-					)
-				}
-			})
-		expect(selectors.length).toBe(3)
-		expect(selectors.every((sel) => sel.startsWith(':root body'))).toBe(true)
+	it('gets the status tints from the generator, at AA for the badge text', () => {
+		// dossiq's badge text is the hue mixed 65% into the ink (statusHueTints.spec.js).
+		const mix = (hue, ink) =>
+			'#'
+			+ channels(hue)
+				.map((v, i) => Math.round(v * 0.65 + channels(ink)[i] * 0.35))
+				.map((v) => v.toString(16).padStart(2, '0'))
+				.join('')
+		for (const scope of [GENERATED.media, GENERATED.explicit]) {
+			for (const [hue, value] of [
+				['purple', '#762f8e'],
+				['teal', '#1d5e66'],
+			]) {
+				const tint = scope[`--nl-color-${hue}-light`]
+				expect(tint, hue).toMatch(/^#[0-9a-f]{6}$/i)
+				expect(
+					ratio(mix(value, scope['--nldesign-color-text']), tint),
+					hue,
+				).toBeGreaterThanOrEqual(4.5)
+			}
+		}
 	})
 })
 
@@ -478,22 +487,20 @@ describe('zuiddrecht: the logo on the login card', () => {
 	}
 
 	const base = loginLogoRule('css/systems/nldesign/theme.css')
-	const override = loginLogoRule('css/token-overrides/zuiddrecht.css')
 
 	it('follows the NL Design rule it overrides, selector for selector', () => {
 		// Same selectors and the same importance, in a file that loads later:
 		// that is what makes the override win, and a selector the base rule
 		// gains later shows up here.
-		expect(base.decls.width).toBe('40px !important')
-		expect(override.selectors).toEqual(base.selectors)
+		expect(base.decls.width).toBe(
+			'var(--thematiq-login-logo-box-width, 40px) !important',
+		)
 	})
 
 	it('gives the wordmark 200 by 44 pixels, centred in the 100px above the form', () => {
-		expect(override.decls).toEqual({
-			top: '28px !important',
-			width: '200px !important',
-			height: '44px !important',
-		})
+		expect(LIGHT['--thematiq-login-logo-top']).toBe('28px')
+		expect(LIGHT['--thematiq-login-logo-box-width']).toBe('200px')
+		expect(LIGHT['--thematiq-login-logo-height']).toBe('44px')
 		// 4545 by 970 artwork at 200px wide is 42.7px high, so 44px holds it.
 		expect((200 * 970) / 4545).toBeLessThan(44)
 		expect(28 + 44 + 28).toBe(100)
@@ -594,13 +601,17 @@ describe('zuiddrecht: what the layout options carry, and the day-close link', ()
 describe('zuiddrecht: square surfaces (every demo style, 5 Dec 2026)', () => {
 	it('draws cards, panels, tabs and containers square and leaves dialogs and controls alone', () => {
 		const found = {}
-		postcss.parse(read('css/token-overrides/zuiddrecht.css')).walkRules((rule) => {
-			if (rule.selector === 'body') {
-				rule.walkDecls((decl) => {
-					found[decl.prop] = decl.important ? `${decl.value} !important` : decl.value
-				})
-			}
-		})
+		postcss
+			.parse(read('css/token-overrides/zuiddrecht.css'))
+			.walkRules((rule) => {
+				if (rule.selector === 'body') {
+					rule.walkDecls((decl) => {
+						found[decl.prop] = decl.important
+							? `${decl.value} !important`
+							: decl.value
+					})
+				}
+			})
 		expect(found).toMatchObject({
 			'--cn-surface-radius': '0px',
 			'--cn-tab-radius': '0px',
@@ -620,15 +631,31 @@ describe('zuiddrecht: square surfaces (every demo style, 5 Dec 2026)', () => {
 	// the board look declares its card radius on `.cn-look-board`.
 	it('reaches the cards past the NL Design theme and the board look', () => {
 		const bySelector = {}
-		postcss.parse(read('css/token-overrides/zuiddrecht.css')).walkRules((rule) => {
-			rule.walkDecls((decl) => {
-				bySelector[rule.selector] = { ...(bySelector[rule.selector] || {}), [decl.prop]: decl.important ? `${decl.value} !important` : decl.value }
+		postcss
+			.parse(read('css/token-overrides/zuiddrecht.css'))
+			.walkRules((rule) => {
+				rule.walkDecls((decl) => {
+					bySelector[rule.selector] = {
+						...(bySelector[rule.selector] || {}),
+						[decl.prop]: decl.important
+							? `${decl.value} !important`
+							: decl.value,
+					}
+				})
 			})
-		})
 		expect(bySelector.body['--nldesign-border-radius-large']).toBe('0px')
-		expect(bySelector['body .cn-look-board']).toEqual({ '--cn-board-card-radius': '0px' })
-		expect(bySelector['body .cn-dialog-board']).toEqual({ '--cn-board-card-radius': '12px' })
-		const banner = Object.keys(bySelector).find((sel) => sel.includes('.launchpad-widget--banner'))
+		expect(bySelector['body .cn-look-board']).toEqual({
+			'--cn-board-card-radius': '0px',
+		})
+		expect(bySelector['body .cn-dialog-board']).toEqual({
+			'--cn-board-card-radius': '12px',
+		})
+		expect(bySelector['body .cn-walkthrough--board']).toEqual({
+			'--cn-board-card-radius': '12px',
+		})
+		const banner = Object.keys(bySelector).find((sel) =>
+			sel.includes('.launchpad-widget--banner'),
+		)
 		expect(bySelector[banner]).toEqual({ 'border-radius': '0 !important' })
 	})
 })
@@ -636,30 +663,43 @@ describe('zuiddrecht: square surfaces (every demo style, 5 Dec 2026)', () => {
 describe('zuiddrecht: an app tile is a tile like its launcher tiles (board LpDepartment)', () => {
 	it('fills its cell on a launchpad dashboard', () => {
 		const found = {}
-		postcss.parse(read('css/token-overrides/zuiddrecht.css')).walkRules((rule) => {
-			if (rule.selector === ':root #launchpad-app .launchpad-widget .cn-app-tile-widget > .cn-app-tile') {
-				rule.walkDecls((decl) => {
-					found[decl.prop] = decl.value
-				})
-			}
+		postcss
+			.parse(read('css/token-overrides/zuiddrecht.css'))
+			.walkRules((rule) => {
+				if (
+					rule.selector
+					=== ':root #launchpad-app .launchpad-widget .cn-app-tile-widget > .cn-app-tile'
+				) {
+					rule.walkDecls((decl) => {
+						found[decl.prop] = decl.value
+					})
+				}
+			})
+		expect(found).toEqual({
+			width: '100%',
+			height: '100%',
+			'aspect-ratio': 'auto',
 		})
-		expect(found).toEqual({ width: '100%', height: '100%', 'aspect-ratio': 'auto' })
 	})
 })
 
-describe('zuiddrecht: square people initials and status marks (board LpDepartment)', () => {
-	it('draws a people list\'s initials badge and status dot with radius 0', () => {
-		let found = null
-		postcss.parse(read('css/token-overrides/zuiddrecht.css')).walkRules((rule) => {
-			if (rule.selector.includes('.cn-people-widget__list-initials')) {
-				found = rule
-			}
-		})
-		expect(found).not.toBeNull()
-		expect(found.selector).toContain('.cn-people-widget__status--dot::before')
+describe('zuiddrecht: round people initials and status marks (boards LpDepartment, LpToday, LpIntranet)', () => {
+	it("leaves a people list's initials badge and status dot round, as the library draws them", () => {
 		const radius = []
-		found.walkDecls('border-radius', (decl) => radius.push(decl.value))
-		expect(radius).toEqual(['0'])
+		postcss
+			.parse(read('css/token-overrides/zuiddrecht.css'))
+			.walkRules((rule) => {
+				if (
+					/\.cn-people-widget__(list-initials|status--dot)/.test(
+						rule.selector,
+					)
+				) {
+					rule.walkDecls('border-radius', (decl) =>
+						radius.push(decl.value),
+					)
+				}
+			})
+		expect(radius).toEqual([])
 	})
 })
 
@@ -672,15 +712,27 @@ describe('zuiddrecht: the app navigation reaches past the shell canon (board DqS
 	postcss.parse(read('css/token-overrides/zuiddrecht.css')).walkRules((rule) => {
 		const decls = {}
 		rule.walkDecls((decl) => {
-			decls[decl.prop] = decl.important ? `${decl.value} !important` : decl.value
+			decls[decl.prop] = decl.important
+				? `${decl.value} !important`
+				: decl.value
 		})
 		rules.push({ selector: rule.selector.replace(/\s+/g, ' '), decls })
 	})
-	const find = (...parts) => rules.find((r) => r.selector.startsWith(':root') && parts.every((p) => r.selector.includes(p)))
+	const find = (...parts) =>
+		rules.find(
+			(r) =>
+				r.selector.startsWith(':root')
+				&& parts.every((p) => r.selector.includes(p)),
+		)
 
 	it('sets the entry labels 500', () => {
-		const r = find('.app-navigation-entry-wrapper', '.app-navigation-entry__name')
-		expect(r && !r.selector.includes('footer') ? r.decls['font-weight'] : null).toBe('500')
+		const r = find(
+			'.app-navigation-entry-wrapper',
+			'.app-navigation-entry__name',
+		)
+		expect(
+			r && !r.selector.includes('footer') ? r.decls['font-weight'] : null,
+		).toBe('500')
 	})
 
 	it('keeps the create button 42px', () => {
@@ -690,12 +742,17 @@ describe('zuiddrecht: the app navigation reaches past the shell canon (board DqS
 	})
 
 	it('draws the footer entries 40px in 15px regular', () => {
-		expect(find('.cn-app-nav__footer-list', '.app-navigation-entry-link)').decls.height).toBe('40px !important')
+		expect(
+			find('.cn-app-nav__footer-list', '.app-navigation-entry-link)').decls
+				.height,
+		).toBe('40px !important')
 		const label = find('.cn-app-nav__footer-list', '.app-navigation-entry__name')
 		expect(label.decls).toEqual({ 'font-size': '15px', 'font-weight': '400' })
 	})
 
 	it('paints the captions in the set muted grey', () => {
-		expect(find('.app-navigation-caption__name').decls.color).toMatch(/--nldesign-color-text-muted.*!important$/s)
+		expect(find('.app-navigation-caption__name').decls.color).toMatch(
+			/--nldesign-color-text-muted.*!important$/s,
+		)
 	})
 })

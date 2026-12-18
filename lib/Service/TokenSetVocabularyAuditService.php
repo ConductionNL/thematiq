@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
+use OCA\Thematiq\Service\RuntimeFile\AppFilePath;
+
 /**
  * Audits whether a shipped token set actually defines the vocabulary the
  * design system reads.
@@ -200,7 +202,16 @@ class TokenSetVocabularyAuditService {
 		}
 
 		$auditable = in_array($set->designSystem(), $this->nldesignConsumingSystems(appPath: $appPath), true);
-		$declarations = $this->declarationsOf(filePath: $appPath . '/css/tokens/' . $id . '.css');
+		// A set that extends another declares only its deltas: judge what the page
+		// resolves, the ancestors' declarations root first, the set's own on top.
+		$declarations = [];
+		foreach ((new ManifestTokenSetChain())->members(appPath: $appPath, setId: $id) as $member) {
+			$declarations = array_merge(
+				$declarations,
+				$this->declarationsOf(appPath: $appPath, filePath: $appPath . '/css/tokens/' . $member . '.css')
+			);
+		}
+
 		$verdict = $this->vocabularyFindings(appPath: $appPath, declarations: $declarations)
 			+ $this->primaryFindings(meta: $meta, cssValue: ($declarations['--nldesign-color-primary'] ?? null));
 
@@ -304,7 +315,7 @@ class TokenSetVocabularyAuditService {
 	private function auditOwnVocabulary(string $appPath, VocabularySet $set): array {
 		$vocabulary = self::OWN_VOCABULARIES[$set->designSystem()];
 
-		$declarations = $this->declarationsOf(filePath: $appPath . '/css/tokens/' . $set->id . '.css', prefix: $vocabulary['prefix']);
+		$declarations = $this->declarationsOf(appPath: $appPath, filePath: $appPath . '/css/tokens/' . $set->id . '.css', prefix: $vocabulary['prefix']);
 		$layers = $this->ownVocabulary(appPath: $appPath, prefix: $vocabulary['prefix']);
 		$verdict = $this->ownVocabularyFindings(declaredNames: array_keys($declarations), layers: $layers)
 			+ $this->primaryFindings(meta: $set->meta, cssValue: ($declarations[$vocabulary['primary']] ?? null));
@@ -371,7 +382,7 @@ class TokenSetVocabularyAuditService {
 		$read = [];
 		$declared = [];
 		foreach ((new LayerCssFiles())->under(directory: $appPath . '/css') as $file) {
-			$css = $this->stripComments(css: $this->readFile(filePath: $file));
+			$css = $this->stripComments(css: $this->readFile(appPath: $appPath, filePath: $file));
 			$read += $this->matchedNames(css: $css, pattern: '/var\(\s*(' . $quoted . '[A-Za-z0-9_-]+)/');
 			$declared += $this->matchedNames(css: $css, pattern: '/(' . $quoted . '[A-Za-z0-9_-]+)\s*:/');
 		}
@@ -508,7 +519,7 @@ class TokenSetVocabularyAuditService {
 
 		$names = [];
 		foreach ((new LayerCssFiles())->under(directory: $appPath . '/css') as $file) {
-			foreach ($this->nldesignNames(css: $this->readFile(filePath: $file)) as $name) {
+			foreach ($this->nldesignNames(css: $this->readFile(appPath: $appPath, filePath: $file)) as $name) {
 				$names[$name] = true;
 			}
 		}
@@ -604,7 +615,7 @@ class TokenSetVocabularyAuditService {
 			}
 
 			$path = $appPath . '/css/' . $stylesheet . '.css';
-			if (is_file($path) === true && $this->nldesignNames(css: $this->readFile(filePath: $path)) !== []) {
+			if (is_file($path) === true && $this->nldesignNames(css: $this->readFile(appPath: $appPath, filePath: $path)) !== []) {
 				return true;
 			}
 		}
@@ -639,17 +650,18 @@ class TokenSetVocabularyAuditService {
 	 * The custom properties under one prefix (`--nldesign-` unless told
 	 * otherwise) a CSS file DECLARES, name => value.
 	 *
+	 * @param string $appPath The app root path.
 	 * @param string $filePath The absolute file path.
 	 * @param string $prefix The token prefix to keep.
 	 *
 	 * @return array<string, string> The declarations (empty when absent).
 	 */
-	private function declarationsOf(string $filePath, string $prefix = '--nldesign-'): array {
+	private function declarationsOf(string $appPath, string $filePath, string $prefix = '--nldesign-'): array {
 		// Comments are stripped BEFORE parsing: CssParserService::parseDeclarations()
 		// does not strip them, so a commented-out `--nldesign-color-primary: red;`
 		// would otherwise count as a declaration and hide a missing token. The Node
 		// mirror (scripts/audit-token-sets.mjs) strips them for the same reason.
-		$css = $this->stripComments(css: $this->readFile(filePath: $filePath));
+		$css = $this->stripComments(css: $this->readFile(appPath: $appPath, filePath: $filePath));
 		$declarations = ($this->parser->parseDeclarations(content: $css) ?? []);
 
 		return array_filter(
@@ -674,16 +686,18 @@ class TokenSetVocabularyAuditService {
 	/**
 	 * Read a file, returning an empty string when it is absent or unreadable.
 	 *
+	 * @param string $appPath The app root path the file must lie under.
 	 * @param string $filePath The absolute file path.
 	 *
 	 * @return string The file contents.
 	 */
-	private function readFile(string $filePath): string {
-		if (is_file($filePath) === false) {
+	private function readFile(string $appPath, string $filePath): string {
+		$real = (new AppFilePath())->within(root: $appPath, path: $filePath);
+		if ($real === null) {
 			return '';
 		}
 
-		$content = file_get_contents($filePath);
+		$content = file_get_contents($real);
 		if ($content === false) {
 			return '';
 		}
@@ -725,7 +739,7 @@ class TokenSetVocabularyAuditService {
 	 * @return array<string, array<string, mixed>> The manifest entries by id.
 	 */
 	private function readManifest(string $appPath): array {
-		$manifest = json_decode($this->readFile(filePath: $appPath . '/token-sets.json'), true);
+		$manifest = json_decode($this->readFile(appPath: $appPath, filePath: $appPath . '/token-sets.json'), true);
 		if (is_array($manifest) === false) {
 			return [];
 		}
@@ -750,7 +764,7 @@ class TokenSetVocabularyAuditService {
 	 * @return array<int, mixed> The design-system entries.
 	 */
 	private function readDesignSystems(string $appPath): array {
-		$systems = json_decode($this->readFile(filePath: $appPath . '/design-systems.json'), true);
+		$systems = json_decode($this->readFile(appPath: $appPath, filePath: $appPath . '/design-systems.json'), true);
 		if (is_array($systems) === false) {
 			return [];
 		}

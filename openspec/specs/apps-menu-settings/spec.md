@@ -18,14 +18,12 @@ these settings (user value `app_menu_order`) MUST still be read while `menu.orde
 effective settings MUST be in the `thematiq/app-menu` initial state as `settings`, `order` and `pins`.
 
 #### Scenario: A person's pins win, the theming is the administrator's
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testThePersonsOwnKeysWinAndTheirAppsFollowTheAdministrators)
 - GIVEN an administrator set 3 columns, square items and Files pinned for everyone
 - AND Anna pinned Deck for herself
 - THEN Anna's menu MUST have 3 columns, square items and Deck pinned
 - AND Bob's menu MUST have Files pinned
 
 #### Scenario: A person turns the Create row back on
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testAPersonsCreateSwitchesWinOverTheAdministrators)
 - GIVEN an administrator switched the Create row off for everyone
 - AND Anna switched it on for herself
 - THEN Anna's apps menu MUST show the Create row
@@ -42,7 +40,7 @@ An unknown key or a value outside its rule MUST refuse the whole save with 400 n
 nothing MUST be stored. A key sent as null MUST follow the default again.
 
 #### Scenario: A person may not change the theming
-@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/AppMenuSettingsControllerTest.php (testAPersonSavesOnlyTheirOwnKeys)
+@e2e exclude a request the page never sends: the settings form offers no such value, so only a hand-made request reaches this refusal; proven by PHPUnit tests/Unit/Controller/AppMenuSettingsControllerTest.php (testAPersonSavesOnlyTheirOwnKeys)
 - GIVEN a person who is not an administrator
 - WHEN they send `{columns: 3}`
 - THEN the answer MUST be 400 naming `columns` and nothing MUST change
@@ -55,7 +53,6 @@ the order kept before these settings, so the administrator's values apply again.
 confirmation first and then call the endpoint of the chosen scope.
 
 #### Scenario: A person resets their menu items
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testResetClearsTheScope)
 - GIVEN Anna pinned nothing for herself while the administrator pinned Deck
 - WHEN she resets
 - THEN Deck MUST be pinned in her menu again
@@ -73,7 +70,6 @@ needs no upgrade. The admin page MUST no longer edit external apps: its block po
 Menu settings, and its endpoints `/settings/external-apps` and `/settings/openproject` are gone.
 
 #### Scenario: The demo's OpenProject and XWiki move
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuLegacyExternalAppsTest.php (testTheAdminPageAppsMoveOnceAndKeepTheirKeys)
 - GIVEN OpenProject at `http://localhost:8077` and XWiki at `http://localhost:8078` on the admin page
 - WHEN the menu is drawn
 - THEN Menu settings MUST list Work packages, Gantt charts, Boards, Meetings and XWiki with edit and delete
@@ -94,13 +90,11 @@ icon MUST be a PNG or an SVG without script, event handlers or foreign objects, 
 people with `Content-Security-Policy: default-src 'none'` and `X-Content-Type-Options: nosniff`.
 
 #### Scenario: An http address is refused
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testAnExternalAppIsChecked)
 - GIVEN an external app with the address `http://intranet.example.org`
 - WHEN it is saved
 - THEN the answer MUST be 400 naming `externalApps`
 
 #### Scenario: An SVG with script is refused
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuIconsTest.php (testWhatMayNotRunOrIsTooLargeIsRefused)
 - GIVEN an SVG icon with a script element
 - WHEN it is uploaded
 - THEN it MUST NOT be stored
@@ -120,7 +114,6 @@ shipped value or the nearest allowed number. The footer MUST show a gear button 
 apps their payoff too.
 
 #### Scenario: Four columns of two rows
-@e2e exclude the demo stack is being filmed and cannot be deployed to; proven by tests/vitest/appMenuSettings.spec.js (shows four columns of two rows by default)
 - GIVEN the shipped settings
 - WHEN the apps menu opens
 - THEN 8 entries MUST show before More
@@ -132,7 +125,6 @@ no menu state and no script. An administrator MUST get one row with the gear at 
 menu, so the style can be set back; only the dialog's script and stylesheet load for that.
 
 #### Scenario: A person on the classic menu
-@e2e exclude no demo deploy during filming; proven by tests/Unit/Service/AppMenuServiceTest.php (testTheClassicStyleLeavesTheMenuAlone)
 - GIVEN the administrator chose the classic menu for everyone
 - WHEN a person who is not an administrator opens a page
 - THEN the apps menu script and stylesheet MUST NOT load
@@ -165,13 +157,11 @@ clear the person's keys or restore the shipped defaults. After a save or reset t
 on a failure the dialog MUST say so in an alert. Closing MUST give focus back to the gear.
 
 #### Scenario: A person pins an app in the dialog
-@e2e exclude the demo stack is being filmed; proven by tests/vitest/menuSettingsDialog.spec.js (orders, pins and hides apps, and a person saves only what they changed)
 - GIVEN a person opens Menu settings
 - WHEN they pin Calendar, hide Notes and press Save
 - THEN `POST /apps/thematiq/app-menu/settings` MUST carry `pinned`, `hidden` and `order` only
 
 #### Scenario: An external app needs an https address
-@e2e exclude the demo stack is being filmed; proven by tests/vitest/menuSettingsDialog.spec.js (adds an external app after checking its title and https address)
 - GIVEN the Add external app dialog with the address `http://intranet.example.org`
 - WHEN Add is pressed
 - THEN the URL field MUST be marked invalid and the app MUST NOT be added
@@ -192,7 +182,6 @@ Boards: TqMenuTourReplay, AppMenuSettings.
 - THEN the dialog MUST close, the apps menu MUST open and the tour MUST start at the open step
 
 #### Scenario: Unsaved changes are not lost without asking
-@e2e exclude a dialog detail; proven by tests/vitest/menuSettingsDialog.spec.js (replay asks before dropping unsaved changes)
 - GIVEN Menu settings with an app pinned and not yet saved
 - WHEN "Replay walkthrough" is pressed
 - THEN the dialog MUST ask whether to drop the changes before it closes
@@ -233,7 +222,6 @@ Boards: AppMenuQuickActions, AppMenuConfiguration, MlInbox, ClWeek, TbBoard.
 - AND the templates API MUST NOT be asked
 
 #### Scenario: A person's switch wins over the administrator's default
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testAPersonsCreateSwitchesWinOverTheAdministrators)
 - GIVEN the administrator switched the Create button off for everyone
 - AND Anna switched it on for herself in Menu settings
 - THEN Anna MUST get the Quick add button on every page and Bob MUST NOT
@@ -249,14 +237,14 @@ does, MUST be read as the same value for both new keys and MUST NOT store the ol
 setup MUST send the two new keys.
 
 #### Scenario: An administrator who switched create actions off keeps both off
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTheFormerCreateSwitchMovesIntoBothNewSwitches)
+@e2e exclude a stored-value migration with no page of its own: the former switch is rewritten when the menu is read; proven by PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTheFormerCreateSwitchMovesIntoBothNewSwitches)
 - GIVEN the app value `menu.showCreateActions` is false
 - WHEN the menu is drawn
 - THEN `menu.showCreateButton` and `menu.showCreateRow` MUST be false
 - AND `menu.showCreateActions` MUST be gone
 
 #### Scenario: The old key on a save sets both
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTheFormerCreateSwitchOnASaveSetsBoth)
+@e2e exclude a request the page never sends: the retired showCreateActions key reaches the server only from an old client; proven by PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTheFormerCreateSwitchOnASaveSetsBoth)
 - GIVEN an administrator
 - WHEN `{showCreateActions: false}` is sent to `POST /apps/thematiq/app-menu/defaults`
 - THEN `menu.showCreateButton` and `menu.showCreateRow` MUST be false and `menu.showCreateActions` MUST NOT be stored
@@ -283,7 +271,6 @@ Boards: TqLayout.
 - AND a person without their own value MUST get no Create row in the apps menu
 
 #### Scenario: The classic menu disables the switches
-@e2e exclude a disabled state of two switches; proven by tests/vitest/adminLayoutCreateSwitches.spec.js (disables the create switches with the classic menu)
 - GIVEN the administrator chose the classic menu for everyone
 - WHEN they open Layout and options
 - THEN both create switches MUST be disabled with "Only with the workplace menu."
@@ -326,13 +313,11 @@ rules of the bar can read it; with the classic menu style it MUST NOT write it.
 - THEN their hover backgrounds MUST be round, as before this requirement
 
 #### Scenario: The page root carries the shape
-@e2e exclude Unit: vitest tests/vitest/appMenuSettings.spec.js writes the checked shape on the root, round for a value that is not allowed
 - GIVEN effective settings with `shape` set to a value that is not allowed
 - WHEN the apps menu script starts
 - THEN the page root MUST carry `data-thematiq-shape="round"`
 
 #### Scenario: The classic style leaves the bar alone
-@e2e exclude Unit: vitest tests/vitest/appMenuSettings.spec.js starts the script with the classic style
 - GIVEN the classic menu style
 - WHEN the apps menu script starts
 - THEN the page root MUST NOT carry `data-thematiq-shape`
@@ -364,27 +349,23 @@ Boards: AppMenuConfiguration, AppMenu.
 - WHEN Anna opens Files
 - THEN the contacts menu button MUST stand after the bell in the top bar
 
-#### Scenario: A person's switch wins over the administrator's default
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testAPersonsContactsMenuSwitchWinsOverTheAdministrators)
+#### Scenario: A person's switch wins over the administrator's default (contacts menu in the top bar switches off for)
 - GIVEN the administrator switched the contacts menu off for everyone
 - AND Anna switched it on for herself in Menu settings
 - THEN Anna's top bar MUST have the contacts menu and Bob's MUST NOT
 
 #### Scenario: The stylesheet comes only with the switch off
-@e2e exclude asset loading of one page request; proven by tests/Unit/Service/AppMenuServiceTest.php (testTheContactsMenuStylesheetLoadsOnlyWhenSwitchedOff)
 - GIVEN the effective `showContactsMenu` is off
 - WHEN a page with the workplace top bar is drawn
 - THEN `css/top-bar-no-contacts.css` MUST be added, and with it on MUST NOT
 
 #### Scenario: The classic header loses the button too
-@e2e exclude switching the shared instance to the classic menu for everyone disturbs parallel runs; proven by tests/Unit/Service/AppMenuServiceTest.php (testTheContactsMenuStylesheetLoadsWithTheClassicStyle)
 - GIVEN the classic menu style and `showContactsMenu` off for everyone
 - WHEN a person who is not an administrator opens Files
 - THEN Nextcloud's header MUST have no contacts menu button
 - AND the apps menu script MUST still not load
 
 #### Scenario: A person switches it in Menu settings
-@e2e exclude a dialog save; proven by tests/vitest/menuSettingsDialog.spec.js (the contacts menu switch is editable in Only for me and saved as a personal key)
 - GIVEN a person in Menu settings, Only for me, tab Configuration
 - WHEN they switch "Contacts button in the top bar" off and press Save
 - THEN `POST /apps/thematiq/app-menu/settings` MUST carry `showContactsMenu: false`
@@ -408,7 +389,6 @@ Boards: TqLayout.
 - AND a person without their own value MUST get no contacts menu button in the top bar
 
 #### Scenario: The switch stays enabled with the classic menu
-@e2e exclude an enabled state of one switch; proven by tests/vitest/adminLayoutCreateSwitches.spec.js (keeps the contacts button switch enabled with the classic menu)
 - GIVEN the administrator chose the classic menu for everyone
 - WHEN they open Layout and options
 - THEN the create switches MUST be disabled and the contacts button switch MUST NOT
@@ -425,19 +405,18 @@ MUST remove it with the other `menu.<key>` values. With the classic menu style i
 Boards: AppMenuTheming.
 
 #### Scenario: Titles are on unless the administrator switches them off
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTitlesShipOnAndFollowTheAdministrator)
 - GIVEN no `menu.titles` is stored
 - THEN the effective `titles` MUST be true
 - AND after an administrator stores `{titles: false}` for everyone it MUST be false for every person
 
 #### Scenario: A person may not switch titles off for themselves
-@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/AppMenuSettingsControllerTest.php (testAPersonMayNotSetTitles)
+@e2e exclude a request the page never sends: the settings form offers no such value, so only a hand-made request reaches this refusal; proven by PHPUnit tests/Unit/Controller/AppMenuSettingsControllerTest.php (testAPersonMayNotSetTitles)
 - GIVEN a person who is not an administrator
 - WHEN they send `{titles: false}` to `POST /apps/thematiq/app-menu/settings`
 - THEN the answer MUST be 400 naming `titles` and nothing MUST change
 
 #### Scenario: A value that is not a switch is refused
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTitlesIsASwitch)
+@e2e exclude a request the page never sends: the settings form offers no such value, so only a hand-made request reaches this refusal; proven by PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTitlesIsASwitch)
 - GIVEN an administrator
 - WHEN they send `{titles: "no"}` to `POST /apps/thematiq/app-menu/defaults`
 - THEN the answer MUST be 400 naming `titles` and nothing MUST be stored
@@ -462,13 +441,11 @@ Boards: AppMenuWithoutTitles, AppMenuAll.
 - AND the headings "Apps" and "Create" and the More toggle MUST still show their text
 
 #### Scenario: An icon-only external app says it opens in a new tab
-@e2e exclude depends on an external app set for everyone on the shared instance; proven by tests/vitest/appMenuTitles.spec.js (an icon-only external app keeps its title and the new tab note as its name)
 - GIVEN titles off and the external app XWiki
 - WHEN the apps menu opens
 - THEN the XWiki link MUST have the accessible name "XWiki (opens in a new tab)"
 
 #### Scenario: Pinning still names the app
-@e2e exclude the same key handler as with titles on; proven by tests/vitest/appMenuTitles.spec.js (Alt+P on an icon-only entry announces the app's name)
 - GIVEN titles off and focus on Mail in the open apps menu
 - WHEN Alt+P is pressed
 - THEN the live region MUST say "Mail pinned to the top bar."
@@ -505,7 +482,6 @@ Boards: AppMenuWithoutTitles, AppMenuPin.
 - AND the pin MUST show a visible focus ring
 
 #### Scenario: The tooltip can be hovered
-@e2e exclude a pointer path from the entry onto its tooltip is timing-bound in a browser run; proven by tests/vitest/appMenuTitles.spec.js (the tooltip stays while the pointer moves onto it)
 - GIVEN titles off and a tooltip showing on hover over Deck
 - WHEN the pointer moves from Deck onto the tooltip
 - THEN the tooltip MUST stay visible
@@ -531,13 +507,11 @@ Boards: AppMenuTheming, TqSetupAppMenu.
 - AND after Save the app value `menu.titles` MUST be false and `menu.payoff` MUST keep its value
 
 #### Scenario: Switching titles back on brings the payoff back
-@e2e exclude a dialog state; proven by tests/vitest/menuSettingsDialog.spec.js (payoff keeps its value while titles is off)
 - GIVEN titles off and payoff on for everyone
 - WHEN the administrator switches "Show titles" on and saves
 - THEN the apps menu MUST show names and payoffs again
 
 #### Scenario: The setup wizard stores titles
-@e2e exclude the wizard's apps menu step is not built yet and is built with this switch; proven by tests/vitest/setupWizard.spec.js (the apps menu step offers Show titles before Show payoff) and tests/Unit/Service/SetupRequestTest.php (testTheMenuKeysIncludeTitles)
 - GIVEN the apps menu step of the setup wizard with the thematiq apps menu on
 - WHEN the administrator switches "Show titles" off and presses Apply
 - THEN `menu.titles` MUST be false for everyone
@@ -561,7 +535,6 @@ disable Show payoff. Save with For everyone MUST send it with the other settings
 Boards: AppMenuTheming, TqLayout.
 
 #### Scenario: Titles in the top bar are off unless the administrator switches them on
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTopBarTitlesShipOff)
 - GIVEN neither `menu.topBarTitles` nor `show_menu_labels` is stored
 - THEN the effective `topBarTitles` MUST be false
 
@@ -572,14 +545,13 @@ Boards: AppMenuTheming, TqLayout.
 - THEN `menu.topBarTitles` MUST be true and `show_menu_labels` MUST be gone
 
 #### Scenario: The administrator switches titles in the top bar on in Menu settings
-@e2e exclude a dialog save; proven by tests/vitest/menuSettingsDialog.spec.js (Show titles in the top bar sits under Show titles and is saved for everyone)
 - GIVEN an administrator in Menu settings, For everyone, tab Theming
 - WHEN they switch "Show titles in the top bar" on and press Save
 - THEN `POST /apps/thematiq/app-menu/defaults` MUST carry `topBarTitles: true`
 - AND "Show payoff" MUST stay as it was
 
 #### Scenario: A person may not set titles in the top bar
-@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/AppMenuSettingsControllerTest.php (testAPersonMayNotSetTopBarTitles)
+@e2e exclude a request the page never sends: the settings form offers no such value, so only a hand-made request reaches this refusal; proven by PHPUnit tests/Unit/Controller/AppMenuSettingsControllerTest.php (testAPersonMayNotSetTopBarTitles)
 - GIVEN a person who is not an administrator
 - WHEN they send `{topBarTitles: true}` to `POST /apps/thematiq/app-menu/settings`
 - THEN the answer MUST be 400 naming `topBarTitles` and nothing MUST change
@@ -603,7 +575,6 @@ Boards: AppMenuBarTitles, AppMenuPin, TqLayout.
 - AND focusing the Deck pin MUST NOT show a tooltip
 
 #### Scenario: The classic menu keeps its text labels
-@e2e exclude switching the shared instance to the classic menu for everyone disturbs parallel runs; proven by tests/Unit/Service/CssInjectionServiceTest.php (testTopBarTitlesLoadTheLabelsStylesheetOnNextcloudsOwnMenu)
 - GIVEN `topBarTitles` on and the classic menu style
 - WHEN a person opens Files
 - THEN Nextcloud's apps menu MUST show the app names
@@ -621,19 +592,18 @@ MUST refuse the whole save with 400 naming `personalPolicy`, and nothing MUST be
 read as `free` for the key it names.
 
 #### Scenario: No policy leaves everything free
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuPolicyTest.php
 - GIVEN an install where nobody set a personal policy
 - THEN every personal key MUST read as `free`
 - AND a person's pins MUST still win over the administrator's
 
 #### Scenario: Additive on a switch is refused
-@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/AppMenuPolicyControllersTest.php
+@e2e exclude a request the page never sends: the settings form offers no such value, so only a hand-made request reaches this refusal; proven by PHPUnit tests/Unit/Controller/AppMenuPolicyControllersTest.php
 - GIVEN an administrator
 - WHEN they send `{personalPolicy: {showCreateRow: "additive"}}`
 - THEN the answer MUST be 400 naming `personalPolicy` and nothing MUST change
 
 #### Scenario: An unknown key is refused
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuPolicyTest.php
+@e2e exclude a request the page never sends: the settings form offers no such value, so only a hand-made request reaches this refusal; proven by PHPUnit tests/Unit/Service/AppMenuPolicyTest.php
 - WHEN an administrator sends `{personalPolicy: {columns: "fixed"}}`
 - THEN the save MUST be refused naming `personalPolicy`
 
@@ -646,7 +616,6 @@ naming a fixed key, with a value or with null, MUST refuse the whole save with 4
 MUST answer 403 when `order` is fixed; nothing MUST be stored.
 
 #### Scenario: A fixed order wins over the person's
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuPolicyTest.php
 - GIVEN an administrator set the order Files, Mail and made `order` fixed
 - AND Anna had saved the order Mail, Files
 - THEN Anna's menu MUST have the order Files, Mail
@@ -654,13 +623,12 @@ MUST answer 403 when `order` is fixed; nothing MUST be stored.
 - THEN Anna's menu MUST have the order Mail, Files
 
 #### Scenario: A person cannot change a fixed switch
-@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/AppMenuPolicyControllersTest.php
+@e2e exclude a request the page never sends: the settings form offers no such value, so only a hand-made request reaches this refusal; proven by PHPUnit tests/Unit/Controller/AppMenuPolicyControllersTest.php
 - GIVEN `showCreateRow` is fixed
 - WHEN Anna sends `{showCreateRow: false}`
 - THEN the answer MUST be 400 naming `showCreateRow` and nothing MUST change
 
 #### Scenario: Drag to pin is refused when pins are fixed
-@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/AppMenuPolicyControllersTest.php
 - GIVEN `pinned` is fixed
 - WHEN Anna drags Deck to the pins
 - THEN the answer MUST be 403 and her stored pins MUST NOT change
@@ -675,20 +643,17 @@ for `pinned` the person's own MUST be cut so the total stays at most 5. The pins
 and answer with the effective pins.
 
 #### Scenario: The administrator's pins stay
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuPolicyTest.php
 - GIVEN an administrator pinned Intranet, Mail and Calendar and made `pinned` additive
 - AND Anna sends the pins Deck, Mail
 - THEN Anna's stored pins MUST be Deck
 - AND her menu MUST pin Intranet, Mail, Calendar, Deck
 
 #### Scenario: Five pins in total
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuPolicyTest.php
 - GIVEN an administrator pinned four apps and made `pinned` additive
 - WHEN Anna pins Deck and Talk
 - THEN her menu MUST pin the four and Deck only
 
 #### Scenario: An app the administrator hid stays hidden
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/AppMenuPolicyTest.php
 - GIVEN an administrator hid Photos and made `hidden` additive
 - WHEN Anna sends hidden apps Activity only
 - THEN her menu MUST hide Photos and Activity
@@ -702,13 +667,11 @@ MUST offer "Gebruikers mogen dit aanpassen", "Alleen toevoegen" (only for the th
 in Dutch and English, sentence case.
 
 #### Scenario: A fixed switch is read-only
-@e2e exclude Component logic: vitest tests/vitest/menuSettingsPolicy.spec.js
 - GIVEN `showCreateRow` is fixed
 - WHEN Anna opens Menu settings
 - THEN the Create row switch MUST be disabled with "Ingesteld door de beheerder"
 
 #### Scenario: The administrator's pins are locked
-@e2e exclude Component logic: vitest tests/vitest/menuSettingsPolicy.spec.js
 - GIVEN `pinned` is additive and the administrator pinned Mail
 - WHEN Anna opens Menu settings
 - THEN Mail MUST be listed first among the pins and MUST NOT offer unpin
@@ -720,13 +683,11 @@ policy as `appMenu.personalPolicy` and import it with the same check (a value th
 nothing is imported). An install MAY seed it with `occ config:app:set thematiq menu.personalPolicy`.
 
 #### Scenario: A changed policy is audited
-@e2e exclude Pure controller logic: PHPUnit tests/Unit/Controller/AppMenuPolicyControllersTest.php
 - GIVEN `pinned` is free
 - WHEN an administrator makes it additive
 - THEN the audit trail MUST hold `toggle_changed` for `menu.personalPolicy` with old `{}` and new `{"pinned":"additive"}`
 
 #### Scenario: A bundle carries the policy
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/ConfigBundleServiceTest.php
 - GIVEN a bundle with `appMenu.personalPolicy` `{"pinned":"additive","hidden":"additive"}`
 - WHEN it is imported
 - THEN `menu.personalPolicy` MUST hold that object
@@ -739,14 +700,12 @@ default MUST be an empty list, which leaves the menu as it was. A person MUST NO
 set `menu.folded`.
 
 #### Scenario: Folded apps behind More with room to spare
-@e2e exclude the demo stack is being filmed and cannot be deployed to; proven by tests/vitest/appMenuSettings.spec.js (puts folded apps behind More even when every app fits above the fold)
 - GIVEN 12 apps, 5 columns, 3 rows above the fold and `folded` deck and talk
 - WHEN the apps menu opens
 - THEN 10 apps MUST show, without deck and talk, and the More toggle MUST show
 - AND after More, deck and talk MUST show after the toggle
 
 #### Scenario: No folded apps
-@e2e exclude the demo stack is being filmed and cannot be deployed to; proven by tests/vitest/appMenuSettings.spec.js (draws no More when nothing is folded and every app fits)
 - GIVEN 12 apps, 5 columns, 3 rows above the fold and no `folded`
 - WHEN the apps menu opens
 - THEN all 12 apps MUST show and no More toggle

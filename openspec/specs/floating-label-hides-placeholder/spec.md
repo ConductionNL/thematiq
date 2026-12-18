@@ -15,7 +15,6 @@ A theme that sets placeholder opacity SHALL keep the placeholder of a field with
 - **THEN** the placeholder SHALL have opacity 0 and only "Soort" SHALL show
 - **AND** on focus the placeholder SHALL show in the theme's placeholder colour
 
-@e2e exclude A cascade-order defect; the vitest guard reads the shipped stylesheets, and the live check was made on :8080 with computed styles.
 
 #### Scenario: A text area with its label inside shows only its label at rest
 - **GIVEN** the nldesign or high-contrast theme is active
@@ -24,4 +23,3 @@ A theme that sets placeholder opacity SHALL keep the placeholder of a field with
 - **AND** on focus the placeholder SHALL have opacity 1 in the theme's placeholder colour
 - **AND** a field with its label outside, and a plain input, SHALL keep an opaque placeholder
 
-@e2e exclude A cascade defect; the vitest guard matches the shipped opaque rule against field fixtures, and the computed placeholder opacity was measured in headless Chrome against Nextcloud's own rules.

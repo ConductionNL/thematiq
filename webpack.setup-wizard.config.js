@@ -33,7 +33,12 @@ function boardDialogRule(selector) {
 	if (plain === '.cn-look-board') {
 		return true
 	}
-	return /\.cn-(dialog-board|dialog-header|stepper)(?![a-z-])/.test(plain) && !/\.cn-(?!dialog\b|dialog[-_]|look-board|wizard-dialog|stepper)[a-z]/.test(plain)
+	return (
+		/\.cn-(dialog-board|dialog-header|stepper)(?![a-z-])/.test(plain)
+		&& !/\.cn-(?!dialog\b|dialog[-_]|look-board|wizard-dialog|stepper)[a-z]/.test(
+			plain,
+		)
+	)
 }
 
 module.exports = {
@@ -47,29 +52,80 @@ module.exports = {
 		// sax (through @nextcloud/vue) names Node's stream for a code path the browser never takes.
 		fallback: { stream: false },
 		alias: {
-						// Single-file components this app has no loader for (src/walkthroughIcons.js).
-			'vue-material-design-icons/Close.vue$': path.join(__dirname, 'src', 'icons', 'Close.js'),
-			'vue-material-design-icons/ChevronLeft.vue$': path.join(__dirname, 'src', 'icons', 'ChevronLeft.js'),
-			'vue-material-design-icons/ChevronRight.vue$': path.join(__dirname, 'src', 'icons', 'ChevronRight.js'),
-			'vue-material-design-icons/Check.vue$': path.join(__dirname, 'src', 'icons', 'Check.js'),
-			'vue-material-design-icons/Magnify.vue$': path.join(__dirname, 'src', 'icons', 'Magnify.js'),
-			'vue-material-design-icons/HelpCircleOutline.vue$': path.join(__dirname, 'src', 'icons', 'HelpCircleOutline.js'),
-			'vue-material-design-icons/CircleOutline.vue$': path.join(__dirname, 'src', 'icons', 'CircleOutline.js'),
-			'vue-material-design-icons/AlertCircleOutline.vue$': path.join(__dirname, 'src', 'icons', 'AlertCircleOutline.js'),
+			// Single-file components this app has no loader for (src/walkthroughIcons.js).
+			'vue-material-design-icons/Close.vue$': path.join(
+				__dirname,
+				'src',
+				'icons',
+				'Close.js',
+			),
+			'vue-material-design-icons/ChevronLeft.vue$': path.join(
+				__dirname,
+				'src',
+				'icons',
+				'ChevronLeft.js',
+			),
+			'vue-material-design-icons/ChevronRight.vue$': path.join(
+				__dirname,
+				'src',
+				'icons',
+				'ChevronRight.js',
+			),
+			'vue-material-design-icons/Check.vue$': path.join(
+				__dirname,
+				'src',
+				'icons',
+				'Check.js',
+			),
+			'vue-material-design-icons/Magnify.vue$': path.join(
+				__dirname,
+				'src',
+				'icons',
+				'Magnify.js',
+			),
+			'vue-material-design-icons/HelpCircleOutline.vue$': path.join(
+				__dirname,
+				'src',
+				'icons',
+				'HelpCircleOutline.js',
+			),
+			'vue-material-design-icons/CircleOutline.vue$': path.join(
+				__dirname,
+				'src',
+				'icons',
+				'CircleOutline.js',
+			),
+			'vue-material-design-icons/AlertCircleOutline.vue$': path.join(
+				__dirname,
+				'src',
+				'icons',
+				'AlertCircleOutline.js',
+			),
 		},
 	},
 	module: {
 		rules: [
 			{
 				test: packageCss,
-				use: [{
-					loader,
-					options: {
-						scopeOf: ['CnWizardDialog/CnWizardDialog', 'CnStepper/CnStepper', 'CnDialog/CnDialog'].map((name) =>
-							require.resolve('@conduction/nextcloud-vue/dist/esm/components/' + name + '.vue.js')),
-						alsoKeep: boardDialogRule,
+				use: [
+					{
+						loader,
+						options: {
+							scopeOf: [
+								'CnWizardDialog/CnWizardDialog',
+								'CnStepper/CnStepper',
+								'CnDialog/CnDialog',
+							].map((name) =>
+								require.resolve(
+									'@conduction/nextcloud-vue/dist/esm/components/'
+										+ name
+										+ '.vue.js',
+								),
+							),
+							alsoKeep: boardDialogRule,
+						},
 					},
-				}],
+				],
 			},
 			{
 				test: /\.css$/,

@@ -17,7 +17,13 @@
  * snapshotted in beforeAll and RESTORED in afterAll.
  */
 import { test, expect, type Page } from '@playwright/test'
-import { openTheming, requestToken, saveLayout, setSlogan, setMenuLabels } from './_helpers'
+import {
+	openTheming,
+	requestToken,
+	saveLayout,
+	setSlogan,
+	setMenuLabels,
+} from './_helpers'
 
 async function checkboxState(page: Page, id: string): Promise<boolean> {
 	// The native checkbox is visually hidden by Nextcloud styling; read the
@@ -62,7 +68,10 @@ async function setCheckbox(
 		// `resp.json()` would wait for ever. The switch's own live region says
 		// Saved once the answer is ok; the reload in the caller proves the store.
 		await expect(
-			page.locator(`#${id}`).locator('xpath=..').locator('.thematiq-create-switches__live'),
+			page
+				.locator(`#${id}`)
+				.locator('xpath=..')
+				.locator('.thematiq-create-switches__live'),
 		).toHaveText(/\S/, { timeout: 5_000 })
 	} else {
 		const body = await resp.json()

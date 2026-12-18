@@ -210,9 +210,13 @@ class ShippedTokenSetAuditService implements ShippedTokenSetAuditServiceInterfac
 	public function resolveDeclarations(string $appPath, string $id, array $theming): array {
 		$declarations = $this->parser->parseFile(filePath: $appPath . '/css/systems/nldesign/defaults.css');
 
-		$tokenCss = $this->files->read(store: $this->store, appPath: $appPath, name: 'css/tokens/' . $id . '.css');
-		if ($tokenCss !== null) {
-			$declarations = $this->withOwnTokens(declarations: $declarations, tokenCss: $tokenCss);
+		// A set that extends another is measured on its whole chain, root first, the order
+		// TokenSetLayers emits the token files in.
+		foreach ((new ManifestTokenSetChain())->members(appPath: $appPath, setId: $id) as $member) {
+			$tokenCss = $this->files->read(store: $this->store, appPath: $appPath, name: 'css/tokens/' . $member . '.css');
+			if ($tokenCss !== null) {
+				$declarations = $this->withOwnTokens(declarations: $declarations, tokenCss: $tokenCss);
+			}
 		}
 
 		// Background is managed by Nextcloud theming for many sets, so it is
@@ -300,15 +304,8 @@ class ShippedTokenSetAuditService implements ShippedTokenSetAuditServiceInterfac
 	 */
 	public function auditSet(string $appPath, string $id, array $theming, string $level = 'AA'): array {
 		$declarations = $this->resolveDeclarations(appPath: $appPath, id: $id, theming: $theming);
-		$measurement = $this->measure(declarations: $declarations, level: $level);
 
-		return [
-			'id' => $id,
-			'textRatio' => $measurement->textRatio,
-			'uiRatio' => $measurement->uiRatio,
-			'textThreshold' => $measurement->textThreshold,
-			'uiThreshold' => $measurement->uiThreshold,
-			'verdict' => $measurement->verdict(),
+		return $this->summaryOf(id: $id, measurement: $this->measure(declarations: $declarations, level: $level)) + [
 			'pairs' => $this->settablePairs->pairs(declarations: $declarations),
 			// Reported, not part of the verdict: the Den Haag pairs judge what a
 			// portal draws, and the verdict above stays what the apply dialog
@@ -316,6 +313,62 @@ class ShippedTokenSetAuditService implements ShippedTokenSetAuditServiceInterfac
 			'denhaag' => $this->denhaagPairs->pairs(declarations: $this->portalCascade(appPath: $appPath, id: $id)),
 		];
 	}//end auditSet()
+
+	/**
+	 * The verdict of a single token set and the two ratios it rests on, without the pair lists.
+	 *
+	 * What auditSet() returns minus `pairs` and `denhaag`, which cost more than
+	 * the verdict itself (the Den Haag pairs resolve the whole portal cascade):
+	 * for a caller that shows only the ratios and the verdict, such as the
+	 * contrast line of the token reference.
+	 *
+	 * @param string $appPath The app root path.
+	 * @param string $id The token set id.
+	 * @param array<string, mixed> $theming The set's theming block.
+	 * @param string $level The WCAG threshold profile: 'AA' (default) or 'AAA'.
+	 *
+	 * @return array{
+	 *     id: string,
+	 *     textRatio: float|null,
+	 *     uiRatio: float|null,
+	 *     textThreshold: float,
+	 *     uiThreshold: float,
+	 *     verdict: string
+	 * }
+	 *
+	 * @spec openspec/specs/token-set-contrast-audit/spec.md
+	 */
+	public function auditSummary(string $appPath, string $id, array $theming, string $level = 'AA'): array {
+		$declarations = $this->resolveDeclarations(appPath: $appPath, id: $id, theming: $theming);
+
+		return $this->summaryOf(id: $id, measurement: $this->measure(declarations: $declarations, level: $level));
+	}//end auditSummary()
+
+	/**
+	 * The id, ratios, thresholds and verdict of a measurement.
+	 *
+	 * @param string $id The token set id.
+	 * @param ContrastMeasurement $measurement The measurement.
+	 *
+	 * @return array{
+	 *     id: string,
+	 *     textRatio: float|null,
+	 *     uiRatio: float|null,
+	 *     textThreshold: float,
+	 *     uiThreshold: float,
+	 *     verdict: string
+	 * }
+	 */
+	private function summaryOf(string $id, ContrastMeasurement $measurement): array {
+		return [
+			'id' => $id,
+			'textRatio' => $measurement->textRatio,
+			'uiRatio' => $measurement->uiRatio,
+			'textThreshold' => $measurement->textThreshold,
+			'uiThreshold' => $measurement->uiThreshold,
+			'verdict' => $measurement->verdict(),
+		];
+	}//end summaryOf()
 
 	/**
 	 * A set's primary/text and primary/background ratios, and the thresholds of its level.
@@ -363,9 +416,12 @@ class ShippedTokenSetAuditService implements ShippedTokenSetAuditServiceInterfac
 			$this->parser->parseFile(filePath: $appPath . '/css/public-bridge.css')
 		);
 
-		// An unknown set has no file: an empty one parses to no declarations.
-		$tokenCss = ($this->files->read(store: $this->store, appPath: $appPath, name: 'css/tokens/' . $id . '.css') ?? '');
-		$declarations = array_merge($declarations, ($this->parser->parseDeclarations(content: $tokenCss) ?? []));
+		// An unknown set has no file: an empty one parses to no declarations. A set that
+		// extends another layers its ancestors' files first.
+		foreach ((new ManifestTokenSetChain())->members(appPath: $appPath, setId: $id) as $member) {
+			$tokenCss = ($this->files->read(store: $this->store, appPath: $appPath, name: 'css/tokens/' . $member . '.css') ?? '');
+			$declarations = array_merge($declarations, ($this->parser->parseDeclarations(content: $tokenCss) ?? []));
+		}
 
 		// NOT theming.background_color, which resolveDeclarations() falls back
 		// to: that is Nextcloud's login background (vng's is #0277BD), and a

@@ -8,7 +8,7 @@
  *
  * @spec openspec/changes/page-watermark-over-look-ground/specs/workplace-layout/spec.md
  */
-import fs from 'node:fs'
+import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -22,28 +22,45 @@ const body = (css, selector) => {
 	expect(at, selector).toBeGreaterThan(-1)
 	return css.slice(at, css.indexOf('}', at))
 }
-const LOOK = "#launchpad-app .launchpad-container[style*='--launchpad-look-background']"
+const LOOK =
+	"#launchpad-app .launchpad-container[style*='--launchpad-look-background']"
 
 describe('the page watermark over a look ground', () => {
 	it('is switched on by the page watermark sheet only', () => {
-		expect(body(sheet, ':where(body:not(#body-login))')).toMatch(/--thematiq-page-watermark-display: flex;/)
-		for (const file of fs.readdirSync(path.join(ROOT, 'css')).filter((f) => f.endsWith('.css') && f !== 'page-watermark.css')) {
-			expect(read('css/' + file), file).not.toMatch(/--thematiq-page-watermark-display:/)
+		expect(body(sheet, ':where(body:not(#body-login))')).toMatch(
+			/--thematiq-page-watermark-display: flex;/,
+		)
+		for (const file of fs
+			.readdirSync(path.join(ROOT, 'css'))
+			.filter((f) => f.endsWith('.css') && f !== 'page-watermark.css')) {
+			expect(read('css/' + file), file).not.toMatch(
+				/--thematiq-page-watermark-display:/,
+			)
 		}
 	})
 
 	it('draws the mark after the ground, under the cards, as the panel does', () => {
-		expect(kvk.indexOf(LOOK + '::before {')).toBeLessThan(kvk.indexOf(LOOK + '::after {'))
+		expect(kvk.indexOf(LOOK + '::before {')).toBeLessThan(
+			kvk.indexOf(LOOK + '::after {'),
+		)
 		const mark = body(kvk, LOOK + '::after')
 		expect(mark).toMatch(/position: fixed;/)
 		expect(mark).toMatch(/z-index: -1;/)
-		expect(mark).toMatch(/display: var\(--thematiq-page-watermark-display, none\);/)
-		expect(mark).toMatch(/background-image: var\(--thematiq-page-watermark-image, none\);/)
-		expect(mark).toMatch(/opacity: var\(--thematiq-page-watermark-opacity, 0\.06\);/)
+		expect(mark).toMatch(
+			/display: var\(--thematiq-page-watermark-display, none\);/,
+		)
+		expect(mark).toMatch(
+			/background-image: var\(--thematiq-page-watermark-image, none\);/,
+		)
+		expect(mark).toMatch(
+			/opacity: var\(--thematiq-page-watermark-opacity, 0\.06\);/,
+		)
 		expect(mark).toMatch(/pointer-events: none;/)
 	})
 
 	it('hides the mark on paper', () => {
-		expect(kvk).toMatch(/@media print \{\s*#launchpad-app \.launchpad-container\[style\*='--launchpad-look-background'\]::after \{\s*display: none;/)
+		expect(kvk).toMatch(
+			/@media print \{\s*#launchpad-app \.launchpad-container\[style\*='--launchpad-look-background'\]::after \{\s*display: none;/,
+		)
 	})
 })

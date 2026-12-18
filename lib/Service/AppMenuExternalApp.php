@@ -183,98 +183,108 @@ final class AppMenuExternalApp {
 	 *
 	 * @return array<string, mixed>|null The clean app, or null when it is not allowed.
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) - one condition per field of the app.
+	 * @SuppressWarnings(PHPMD.StaticAccess) - AppMenuExternalAppFields holds the fields' pure value rules.
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
 	 */
 	public static function clean(array $app, int $index): ?array {
-		$id = ($app['id'] ?? '');
-		if ($id === '') {
-			$id = bin2hex(random_bytes(6));
-		}
-
-		$title = self::text(value: ($app['title'] ?? null), max: 60);
-		$payoff = self::text(value: ($app['payoff'] ?? ''), max: 80);
-		$url = self::address(value: ($app['url'] ?? null));
-		$icon = self::icon(value: ($app['icon'] ?? null));
-		$visible = ($app['visible'] ?? true);
-		$order = filter_var(($app['order'] ?? $index), FILTER_VALIDATE_INT);
-		if (is_string($id) === false || preg_match('/^[a-z0-9_-]{1,40}$/', $id) !== 1
-			|| $title === null || $title === '' || $payoff === null || $url === null || $icon === null
-			|| is_bool($visible) === false || is_int($order) === false
-		) {
+		$clean = [
+			'id'      => self::appId(id: ($app['id'] ?? '')),
+			'title'   => AppMenuExternalAppFields::words(value: ($app['title'] ?? null), max: 60),
+			'payoff'  => AppMenuExternalAppFields::words(value: ($app['payoff'] ?? ''), max: 80),
+			'url'     => AppMenuExternalAppFields::address(value: ($app['url'] ?? null)),
+			'icon'    => self::icon(value: ($app['icon'] ?? null)),
+			'visible' => ($app['visible'] ?? true),
+			'order'   => filter_var(($app['order'] ?? $index), FILTER_VALIDATE_INT),
+		];
+		if (self::allowed(app: $clean) === false) {
 			return null;
 		}
 
-		return ['id' => $id, 'title' => $title, 'payoff' => $payoff, 'url' => $url, 'icon' => $icon, 'visible' => $visible, 'order' => $order];
+		return $clean;
 	}//end clean()
 
+
 	/**
-	 * A single line of text without markup, trimmed, at most `max` characters.
+	 * The id as sent, or a new one when none is given.
 	 *
-	 * @param mixed $value The text.
-	 * @param int $max The most characters.
+	 * @param mixed $id The id as sent.
 	 *
-	 * @return string|null The text, or null when it is not allowed.
+	 * @return mixed The id to check.
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
 	 */
-	private static function text(mixed $value, int $max): ?string {
-		if (is_string($value) === false) {
-			return null;
+	private static function appId(mixed $id): mixed {
+		if ($id === '') {
+			return bin2hex(random_bytes(6));
 		}
 
-		$value = trim($value);
-		if (mb_strlen($value) > $max || preg_match('/[<>\x00-\x1F\x7F]/u', $value) === 1) {
-			return null;
-		}
+		return $id;
+	}//end appId()
 
-		return $value;
-	}//end text()
 
 	/**
-	 * An https address with a host, or null. Plain http is allowed only on this machine's loopback
-	 * address (localhost, 127.x, ::1), where a development or demo service runs without TLS.
+	 * Whether every field of a checked app holds an allowed value.
 	 *
-	 * @param mixed $value The address.
+	 * @param array<string, mixed> $app The app with its fields checked.
 	 *
-	 * @return string|null The address.
+	 * @return bool True when the app is allowed.
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
 	 */
-	private static function address(mixed $value): ?string {
-		if (is_string($value) === false || strlen($value) > 2000) {
-			return null;
-		}
+	private static function allowed(array $app): bool {
+		return in_array(null, $app, true) === false && $app['title'] !== ''
+			&& self::validId(id: $app['id']) === true
+			&& is_bool($app['visible']) === true && is_int($app['order']) === true;
+	}//end allowed()
 
-		$value = trim($value);
-		$parts = parse_url($value);
-		if ($parts === false || ($parts['host'] ?? '') === '' || isset($parts['user']) === true || preg_match('/\s/', $value) === 1) {
-			return null;
-		}
-
-		$scheme = strtolower($parts['scheme'] ?? '');
-		if ($scheme !== 'https' && ($scheme !== 'http' || self::isLoopback(host: $parts['host']) === false)) {
-			return null;
-		}
-
-		return $value;
-	}//end address()
 
 	/**
-	 * Whether a host is this machine's loopback address.
+	 * Whether an id is 1 to 40 lowercase letters, digits, dashes or underscores.
 	 *
-	 * @param string $host The host.
+	 * @param mixed $id The id.
 	 *
-	 * @return bool True for localhost, 127.x and ::1.
+	 * @return bool True when it is.
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
 	 */
-	private static function isLoopback(string $host): bool {
-		$host = strtolower(trim($host, '[]'));
+	private static function validId(mixed $id): bool {
+		return is_string($id) === true && preg_match('/^[a-z0-9_-]{1,40}$/', $id) === 1;
+	}//end validId()
 
-		return $host === 'localhost' || $host === '::1' || preg_match('/^127(\.\d{1,3}){3}$/', $host) === 1;
-	}//end isLoopback()
+
+	/**
+	 * A title or payoff in one language: the text as written, or the map's entry for the
+	 * language, else for its base language, else the first entry.
+	 *
+	 * @param string|array<string, string> $value The text or the map.
+	 * @param string $language The language code (`en`, `en_GB`).
+	 *
+	 * @return string The text.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
+	 */
+	public static function inLanguage(string|array $value, string $language): string {
+		if (is_string($value) === true) {
+			return $value;
+		}
+
+		$base = strtolower(explode('_', str_replace('-', '_', $language))[0]);
+		foreach ([$language, $base] as $key) {
+			if (($value[$key] ?? '') !== '') {
+				return $value[$key];
+			}
+		}
+
+		foreach ($value as $text) {
+			if ($text !== '') {
+				return $text;
+			}
+		}
+
+		return '';
+	}//end inLanguage()
+
 
 	/**
 	 * Every icon an external app may name: the library the dialog offers, and the icons the

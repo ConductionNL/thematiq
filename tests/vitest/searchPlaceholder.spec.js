@@ -182,7 +182,10 @@ describe('the search placeholder', () => {
 						return 'Zoek op het intranet'
 					}
 					if (key === 'search-placeholder-pages') {
-						return { '/apps/launchpad/dashboards/': 'Zoek in alle apps', '/apps/launchpad/': 'te kort' }
+						return {
+							'/apps/launchpad/dashboards/': 'Zoek in alle apps',
+							'/apps/launchpad/': 'te kort',
+						}
 					}
 					return fallback
 				},

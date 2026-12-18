@@ -124,9 +124,14 @@
 	 */
 	function drawSwatches(strip) {
 		var style = getComputedStyle(document.body)
+		// Every colour is read before the strip changes: a read after a
+		// change to the page makes the browser recalculate every style again.
+		var values = SWATCHES.map(function (swatch) {
+			return readVar(style, swatch.vars)
+		})
 		strip.textContent = ''
-		SWATCHES.forEach(function (swatch) {
-			var value = readVar(style, swatch.vars)
+		SWATCHES.forEach(function (swatch, index) {
+			var value = values[index]
 			var item = el('div', 'thematiq-swatch')
 			var chip = el('span', 'thematiq-swatch__colour')
 			chip.style.background = value

@@ -218,4 +218,43 @@ class CssParserServiceTest extends TestCase {
 		$this->assertNull(actual: $result['value'], message: 'A cycle must not resolve to a value.');
 		$this->assertNotNull(actual: $result['unresolved'], message: 'A cycle must name the token it stopped on.');
 	}//end testAnUnresolvableChainIsReportedNotGuessed()
+
+	/**
+	 * A file that exists but cannot be read parses to nothing rather than failing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableFileParsesToNothing(): void {
+		$file = (string)tempnam(sys_get_temp_dir(), 'thematiq-css-');
+		file_put_contents($file, ':root { --a: #fff; }');
+		chmod($file, 0000);
+
+		try {
+			if (is_readable($file) === true) {
+				$this->markTestSkipped('Running as a user that reads any file (root).');
+			}
+
+			set_error_handler(static fn (): bool => true);
+			try {
+				$parsed = $this->parser->parseFile(filePath: $file);
+			} finally {
+				restore_error_handler();
+			}
+
+			$this->assertSame(expected: [], actual: $parsed);
+		} finally {
+			chmod($file, 0600);
+			unlink($file);
+		}
+	}//end testAnUnreadableFileParsesToNothing()
+
+	/**
+	 * An overrides file whose :root block declares nothing has no light values to import.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyRootBlockInAnOverridesFileIsNothingToImport(): void {
+		$this->assertNull(actual: $this->parser->parseOverridesFile(css: ":root {\n  /* nothing */\n}\n--a: #fff;"));
+		$this->assertSame(expected: ['--a' => '#fff'], actual: $this->parser->parseOverridesFile(css: ':root { --a: #fff; }'));
+	}//end testAnEmptyRootBlockInAnOverridesFileIsNothingToImport()
 }//end class

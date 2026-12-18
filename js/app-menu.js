@@ -128,9 +128,49 @@
 	var MORE_ICON =
 		'M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z'
 	var PLUS_ICON = 'M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z'
-	var OWN_CREATE = '#app-navigation-vue .app-navigation-new'
+	// The open app's create button, or a create action the page declares
+	// where it has no app navigation (`[data-page-create]`, a hidden link).
+	var OWN_CREATE = '#app-navigation-vue .app-navigation-new, [data-page-create]'
 	var FILE_ICON =
 		'M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z'
+	// The kinds the shared create list knows beyond the Create row's four, so
+	// that every entry gets its kind's icon and label and each kind is listed
+	// once: `names` matches a Nextcloud navigation action by its name.
+	var LIST_KINDS = [
+		{
+			kind: 'diagram',
+			label: 'newDiagram',
+			icon: 'M4,2H10V8H8V11H16V8H14V2H20V8H18V13H13V16H15V22H9V16H11V13H6V8H4V2M6,4V6H8V4H6M16,4V6H18V4H16M11,18V20H13V18H11Z',
+			app: 'drawio',
+			mimetypes: ['application/x-drawio', 'application/vnd.jgraph.mxfile'],
+			names: /diagram/i,
+		},
+		{
+			kind: 'text',
+			label: 'newTextFile',
+			icon: 'M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M8,12H16V14H8V12M8,16H13V18H8V16Z',
+			app: 'text',
+			mimetypes: ['text/markdown', 'text/plain'],
+			names: /\b(text|tekst)/i,
+		},
+		{
+			kind: 'event',
+			label: 'newEvent',
+			icon: 'M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M17,12H12V17H17V12Z',
+			app: 'calendar',
+			mimetypes: [],
+			names: /\b(event|afspraak|gebeurtenis|appointment)/i,
+		},
+	]
+	// How a navigation action's name names one of the Create row's kinds.
+	var ROW_NAMES = {
+		document: /\bdocument/i,
+		spreadsheet: /spreadsheet|rekenblad/i,
+		presentation: /presentati/i,
+		whiteboard: /whiteboard/i,
+	}
+	// The editors preferred for a kind when several apps offer it.
+	var PREFERRED_APPS = ['eurooffice']
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', thematiqAppMenuMain)
@@ -266,7 +306,7 @@
 
 	/**
 	 * The title at the top of the panel ("Apps", or the menu's own `title`),
- * added once per grid.
+	 * added once per grid.
 	 *
 	 * With the set's `hintPlace` "title", the drag hint sits beside it
 	 * instead of in the footer, and the keyboard hint stays for assistive
@@ -321,9 +361,11 @@
 	 * @spec openspec/changes/apps-menu-board-options/specs/workplace-layout/spec.md#requirement-a-token-set-may-shape-the-apps-menus-sections-and-footer
 	 */
 	function hintAtTitle(menu) {
-		return text(menu || {}, 'hintPlace') === 'title'
+		return (
+			text(menu || {}, 'hintPlace') === 'title'
 			&& (text(menu || {}, 'title') !== ''
 				|| text((menu || {}).labels || {}, 'title') !== '')
+		)
 	}
 
 	/**
@@ -384,6 +426,7 @@
 	 */
 	function rowCreators(list) {
 		var taken = []
+		list = preferred(list)
 		return KINDS.map(function (kind) {
 			var found = null
 			kind.mimetypes.some(function (type) {
@@ -413,6 +456,85 @@
 		}).filter(function (item) {
 			return item.creator !== null
 		})
+	}
+
+	/**
+	 * The creators with the preferred editors first, otherwise in Nextcloud's
+	 * order, so a kind two apps offer goes to the instance's default editor.
+	 *
+	 * @param {Array<object>} list The creators.
+	 * @return {Array<object>} The same creators, reordered.
+	 * @spec openspec/changes/create-menu-one-entry-per-kind/specs/workplace-quick-add/spec.md
+	 */
+	function preferred(list) {
+		var rank = function (creator) {
+			var at = PREFERRED_APPS.indexOf(creator && creator.app)
+			return at === -1 ? PREFERRED_APPS.length : at
+		}
+		return list
+			.map(function (creator, index) {
+				return { creator: creator, index: index }
+			})
+			.sort(function (a, b) {
+				return rank(a.creator) - rank(b.creator) || a.index - b.index
+			})
+			.map(function (item) {
+				return item.creator
+			})
+	}
+
+	/**
+	 * The kind a Files creator makes: one of the Create row's kinds or of
+	 * LIST_KINDS, by its mimetypes first and its app second; null when none.
+	 *
+	 * @param {object} creator The creator.
+	 * @return {object|null} The kind.
+	 * @spec openspec/changes/create-menu-one-entry-per-kind/specs/workplace-quick-add/spec.md
+	 */
+	function creatorKind(creator) {
+		// LIST_KINDS first: the row takes markdown for a document only when no office app offers one.
+		var all = LIST_KINDS.concat(KINDS)
+		var types = Array.isArray(creator.mimetypes) ? creator.mimetypes : []
+		var byType = all.filter(function (kind) {
+			return kind.mimetypes.some(function (type) {
+				return types.indexOf(type) !== -1
+			})
+		})[0]
+		if (byType) {
+			return byType
+		}
+		return (
+			all.filter(function (kind) {
+				return kind.app && kind.app === creator.app
+			})[0] || null
+		)
+	}
+
+	/**
+	 * The kind a Nextcloud navigation action creates, read from its name;
+	 * null when the name names none.
+	 *
+	 * @param {object} action The action.
+	 * @return {object|null} The kind.
+	 * @spec openspec/changes/create-menu-one-entry-per-kind/specs/workplace-quick-add/spec.md
+	 */
+	function actionKind(action) {
+		var name = text(action, 'name')
+		var row = KINDS.filter(function (kind) {
+			return ROW_NAMES[kind.kind] && ROW_NAMES[kind.kind].test(name)
+		})
+		var listed = LIST_KINDS.filter(function (kind) {
+			return kind.names.test(name)
+		})
+		// A whiteboard or diagram name can also say "document"; the narrower kind wins.
+		var order = listed.concat(row).sort(function (a, b) {
+			var narrow = ['whiteboard', 'diagram', 'event']
+			return (
+				(narrow.indexOf(a.kind) === -1 ? 1 : 0)
+				- (narrow.indexOf(b.kind) === -1 ? 1 : 0)
+			)
+		})
+		return order[0] || null
 	}
 
 	/**
@@ -550,9 +672,15 @@
 	 * create button, no creator of the kind, an app not in the navigation)
 	 * is left out.
 	 *
+	 * The open app's own action names what it creates; a written entry with
+	 * that same name steps back for it, so nothing is listed twice (the
+	 * zuidwaard set lists Nieuwe lead for every page, and Pipelinq's own
+	 * button already reads so).
+	 *
 	 * @param {Array<object>} items The cleaned `createItems`.
 	 * @return {Promise<Array<object>>} `{name, icon, stroke?, run}` entries.
 	 * @spec openspec/changes/header-create-items/specs/workplace-quick-add/spec.md
+	 * @spec openspec/specs/workplace-quick-add/spec.md#requirement-a-written-entry-with-the-own-actions-name-steps-back-for-it
 	 */
 	function configuredCreate(items) {
 		var needsFiles = items.some(function (item) {
@@ -562,13 +690,32 @@
 		return files.then(function (list) {
 			var row = rowCreators(list)
 			var navigation = navigationIds()
+			var ownName = ''
+			items.forEach(function (item) {
+				var own =
+					item.own === true && ownName === ''
+						? configuredEntry(item, row, navigation)
+						: null
+				if (own !== null) {
+					ownName = own.name
+				}
+			})
 			var entries = []
 			items.forEach(function (item) {
 				var entry = configuredEntry(item, row, navigation)
+				if (
+					entry !== null
+					&& item.own !== true
+					&& ownName !== ''
+					&& entry.name === ownName
+				) {
+					return
+				}
 				if (entry !== null) {
 					if (typeof item.path === 'string' && item.path !== '') {
 						entry.icon = item.path
-						entry.stroke = typeof item.stroke === 'number' ? item.stroke : 0
+						entry.stroke =
+							typeof item.stroke === 'number' ? item.stroke : 0
 					}
 					entries.push(entry)
 				}
@@ -590,7 +737,11 @@
 		var label = text(item, 'label')
 		if (item.own === true) {
 			var own = document.querySelector(OWN_CREATE)
-			var ownText = own ? String(own.textContent || '').replace(/\s+/g, ' ').trim() : ''
+			var ownText = own
+				? String(own.textContent || '')
+						.replace(/\s+/g, ' ')
+						.trim()
+				: ''
 			if (own === null || (label === '' && ownText === '')) {
 				return null
 			}
@@ -598,7 +749,9 @@
 				name: label || ownText,
 				icon: PLUS_ICON,
 				run: function () {
-					var target = own.matches('button, a') ? own : own.querySelector('button, a')
+					var target = own.matches('button, a')
+						? own
+						: own.querySelector('button, a')
 					;(target || own).click()
 				},
 			}
@@ -655,6 +808,131 @@
 	}
 
 	/**
+	 * The shared create list when no entries are written: one entry per kind,
+	 * each with its kind's icon and the label in the person's language. The
+	 * Create row's kinds come first, then the other file kinds, then an
+	 * appointment, then creators and actions of no known kind. A creator or a
+	 * navigation action of a kind already listed is left out, so three
+	 * whiteboard apps make one "New whiteboard". An entry carries its group
+	 * (`files`, `schedule`, `other`) so a menu can draw dividers between them.
+	 *
+	 * @param {Array<object>} list The creators.
+	 * @param {object} labels The menu's labels.
+	 * @return {Array<object>} `{name, icon, group, run}` entries.
+	 * @spec openspec/changes/create-menu-one-entry-per-kind/specs/workplace-quick-add/spec.md
+	 */
+	function defaultCreate(list, labels) {
+		var ordered = preferred(list)
+		var row = rowCreators(ordered)
+		var seen = []
+		var names = []
+		var entries = []
+		var add = function (entry, kind) {
+			var key = String(entry.name).toLowerCase()
+			if (
+				(kind && seen.indexOf(kind.kind) !== -1)
+				|| names.indexOf(key) !== -1
+			) {
+				return
+			}
+			if (kind) {
+				seen.push(kind.kind)
+			}
+			names.push(key)
+			entries.push(entry)
+		}
+		row.forEach(function (item) {
+			add(
+				{
+					name:
+						text(labels, item.kind.label) || text(item.creator, 'label'),
+					icon: item.kind.icon,
+					group: 'files',
+					run: function (failed) {
+						return createFile(item.creator, failed)
+					},
+				},
+				item.kind,
+			)
+		})
+		var others = ordered.filter(function (creator) {
+			return !row.some(function (item) {
+				return item.creator === creator
+			})
+		})
+		var actions = coreActions()
+		var fileEntry = function (creator, kind) {
+			return {
+				name:
+					(kind && text(labels, kind.label))
+					|| text(creator, 'actionLabel')
+					|| text(creator, 'label'),
+				icon: kind ? kind.icon : FILE_ICON,
+				group:
+					kind && kind.kind === 'event'
+						? 'schedule'
+						: kind
+							? 'files'
+							: 'other',
+				run: function (failed) {
+					return createFile(creator, failed)
+				},
+			}
+		}
+		var actionEntry = function (action, kind) {
+			return {
+				name: (kind && text(labels, kind.label)) || text(action, 'name'),
+				icon: kind ? kind.icon : PLUS_ICON,
+				group:
+					kind && kind.kind === 'event'
+						? 'schedule'
+						: kind
+							? 'files'
+							: 'other',
+				run: function () {
+					runAction(action)
+				},
+			}
+		}
+		// The known kinds in their order: file kinds, then the appointment.
+		LIST_KINDS.forEach(function (kind) {
+			var creator = others.filter(function (candidate) {
+				return creatorKind(candidate) === kind
+			})[0]
+			if (creator) {
+				add(fileEntry(creator, kind), kind)
+				return
+			}
+			var action = actions.filter(function (candidate) {
+				return actionKind(candidate) === kind
+			})[0]
+			if (action) {
+				add(actionEntry(action, kind), kind)
+			}
+		})
+		others.forEach(function (creator) {
+			add(fileEntry(creator, creatorKind(creator)), creatorKind(creator))
+		})
+		actions.forEach(function (action) {
+			add(actionEntry(action, actionKind(action)), actionKind(action))
+		})
+		var groups = ['files', 'schedule', 'other']
+		return entries
+			.map(function (entry, index) {
+				return { entry: entry, index: index }
+			})
+			.sort(function (a, b) {
+				return (
+					groups.indexOf(a.entry.group) - groups.indexOf(b.entry.group)
+					|| a.index - b.index
+				)
+			})
+			.map(function (item) {
+				return item.entry
+			})
+	}
+
+	/**
 	 * Offer the Create row's actions to the other scripts of the bar (the top
 	 * bar's Quick add menu, js/header-create.js), so both list the same things
 	 * in the same order: `window.thematiqCreateActions.list()` resolves to
@@ -686,44 +964,7 @@
 					return configuredCreate(items)
 				}
 				return creators().then(function (list) {
-					var row = rowCreators(list)
-					var entries = row.map(function (item) {
-						return {
-							name:
-								text(labels, item.kind.label)
-								|| text(item.creator, 'label'),
-							icon: item.kind.icon,
-							run: function (failed) {
-								return createFile(item.creator, failed)
-							},
-						}
-					})
-					list.forEach(function (creator) {
-						var inRow = row.some(function (item) {
-							return item.creator === creator
-						})
-						if (!inRow) {
-							entries.push({
-								name:
-									text(creator, 'actionLabel')
-									|| text(creator, 'label'),
-								icon: FILE_ICON,
-								run: function (failed) {
-									return createFile(creator, failed)
-								},
-							})
-						}
-					})
-					coreActions().forEach(function (action) {
-						entries.push({
-							name: text(action, 'name'),
-							icon: MORE_ICON,
-							run: function () {
-								runAction(action)
-							},
-						})
-					})
-					return entries
+					return defaultCreate(list, labels)
 				})
 			},
 		}
@@ -745,8 +986,7 @@
 	 */
 	function createRow(grid, menu) {
 		var labels = menu.labels || {}
-		var off =
-			text(labels, 'create') === '' || !settingsOf(menu).showCreateRow
+		var off = text(labels, 'create') === '' || !settingsOf(menu).showCreateRow
 		var heading = grid.querySelector(
 			':scope > [data-thematiq-row="create-title"]',
 		)
@@ -831,9 +1071,13 @@
 			})
 			actions.forEach(function (action) {
 				more.appendChild(
-					chip(text(action, 'name'), MORE_ICON, function () {
-						runAction(action)
-					}),
+					chip(
+						text(action, 'name'),
+						actionKind(action) ? actionKind(action).icon : PLUS_ICON,
+						function () {
+							runAction(action)
+						},
+					),
 				)
 			})
 			var moreButton = chip(text(labels, 'more'), MORE_ICON, function () {
@@ -859,7 +1103,9 @@
 	 */
 	function createChipTitles(grid, off) {
 		grid.querySelectorAll(
-			':scope > [data-thematiq-row="create"] > .' + BLOCK + '__create:not([aria-controls])',
+			':scope > [data-thematiq-row="create"] > .'
+				+ BLOCK
+				+ '__create:not([aria-controls])',
 		).forEach(function (button) {
 			var label = button.querySelector('.' + BLOCK + '__create-label')
 			iconOnly(button, label ? label.textContent.trim() : '', '', off)
@@ -880,7 +1126,9 @@
 	function linkTiles(grid, groups) {
 		var drawn = {}
 		Array.prototype.forEach.call(
-			grid.querySelectorAll(':scope > a.app-item:not([data-thematiq-external])'),
+			grid.querySelectorAll(
+				':scope > a.app-item:not([data-thematiq-external])',
+			),
 			function (tile) {
 				drawn[appIdOf(tile)] = true
 			},
@@ -960,7 +1208,7 @@
 				svg.setAttribute('height', '20')
 				svg.setAttribute('aria-hidden', 'true')
 				var own = configuredGlyph(menu, app.key)
-				var stroke = own ? own.stroke : (app.stroke === true ? 1.75 : 0)
+				var stroke = own ? own.stroke : app.stroke === true ? 1.75 : 0
 				if (stroke) {
 					svg.setAttribute('fill', 'none')
 					svg.setAttribute('stroke', 'currentColor')
@@ -976,7 +1224,11 @@
 					path.setAttribute('d', d)
 					svg.appendChild(path)
 				}
-				if (!own && linkable(app.iconUrl) && !/^https?:/i.test(app.iconUrl)) {
+				if (
+					!own
+					&& linkable(app.iconUrl)
+					&& !/^https?:/i.test(app.iconUrl)
+				) {
 					var img = document.createElement('img')
 					img.className = BLOCK + '__external-icon'
 					img.src = app.iconUrl
@@ -1090,13 +1342,22 @@
 			var label = tile.querySelector('.app-item__label')
 			// app-menu-app-title: the configured name replaces the app's own.
 			var title = spot ? text(spot.app, 'title') : ''
-			if (title !== '' && label !== null && label.textContent.trim() !== title) {
+			if (
+				title !== ''
+				&& label !== null
+				&& label.textContent.trim() !== title
+			) {
 				label.textContent = title
 			}
 			if (title !== '' && tile.hasAttribute('title')) {
 				tile.setAttribute('title', title)
 			}
-			iconOnly(tile, label ? label.textContent.trim() : '', '', !settings.titles)
+			iconOnly(
+				tile,
+				label ? label.textContent.trim() : '',
+				'',
+				!settings.titles,
+			)
 			entries.push({
 				key: key,
 				el: tile,
@@ -1126,7 +1387,12 @@
 		var note = text(menu.external || {}, 'note')
 		external.forEach(function (a) {
 			var label = a.querySelector('.app-item__label')
-			iconOnly(a, label ? label.textContent.trim() : '', note, !settings.titles)
+			iconOnly(
+				a,
+				label ? label.textContent.trim() : '',
+				note,
+				!settings.titles,
+			)
 		})
 		external.forEach(function (a, i) {
 			entries.push({
@@ -1211,7 +1477,10 @@
 	 */
 	function iconOnly(el, name, note, on) {
 		if (on && name !== '') {
-			el.setAttribute('aria-label', note !== '' ? name + ' (' + note + ')' : name)
+			el.setAttribute(
+				'aria-label',
+				note !== '' ? name + ' (' + note + ')' : name,
+			)
 			el.setAttribute('data-thematiq-name', name)
 			el.setAttribute(TIP_TARGET, '')
 			return
@@ -1265,9 +1534,9 @@
 		}
 		var drawn = el.querySelector('.' + PINS + '__name')
 		if (
-			drawn !== null &&
-			window.getComputedStyle(drawn).display !== 'none' &&
-			drawn.scrollWidth <= drawn.clientWidth
+			drawn !== null
+			&& window.getComputedStyle(drawn).display !== 'none'
+			&& drawn.scrollWidth <= drawn.clientWidth
 		) {
 			return null
 		}
@@ -1372,7 +1641,9 @@
 		var keep = function (node) {
 			return (
 				onTip(node)
-				|| (state.target !== null && node instanceof Node && state.target.contains(node))
+				|| (state.target !== null
+					&& node instanceof Node
+					&& state.target.contains(node))
 			)
 		}
 		var handlers = {
@@ -1390,11 +1661,17 @@
 				}
 			},
 			mouseout: function (event) {
-				if (keep(event.relatedTarget) || (tipTarget(event.target) === null && !onTip(event.target))) {
+				if (
+					keep(event.relatedTarget)
+					|| (tipTarget(event.target) === null && !onTip(event.target))
+				) {
 					return
 				}
 				later(function () {
-					if (state.target === null || document.activeElement !== state.target) {
+					if (
+						state.target === null
+						|| document.activeElement !== state.target
+					) {
 						hideTip()
 					}
 				}, TIP_HIDE)
@@ -1408,7 +1685,11 @@
 				}
 			},
 			focusout: function (event) {
-				if (state.target !== null && event.target === state.target && !keep(event.relatedTarget)) {
+				if (
+					state.target !== null
+					&& event.target === state.target
+					&& !keep(event.relatedTarget)
+				) {
 					hideTip()
 				}
 			},
@@ -1584,10 +1865,7 @@
 
 		var section = menu.external || {}
 		var sectionTitle = text(menu, 'externalTitle') || text(section, 'title')
-		if (
-			(restExternal.length > 0 || apart.length > 0)
-			&& sectionTitle !== ''
-		) {
+		if ((restExternal.length > 0 || apart.length > 0) && sectionTitle !== '') {
 			var heading = row(grid, 'external', 4999)
 			heading.className = BLOCK + '__heading'
 			if (heading.childElementCount === 0) {
@@ -1614,8 +1892,42 @@
 		title(grid, labels, menu)
 		createRow(grid, menu)
 		footer(grid, menu, found.manage, counts)
+		panel(grid)
 		wire(grid, menu, save)
 		hooks(grid, menu)
+	}
+
+	/**
+	 * The arranged menu holds headings, a status line, a button bar and a footer
+	 * as well as the app links, so it is a panel, not a `menu` (a menu may hold
+	 * only items: axe aria-required-children). The popover becomes a labelled
+	 * dialog and the links and buttons in it are plain ones: a `menuitem` needs
+	 * a `menu` parent (aria-required-parent), and the arranged panel has none.
+	 *
+	 * @param {Element} grid The grid.
+	 * @return {void}
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function panel(grid) {
+		var pop = grid.closest('.app-menu__popover')
+		if (pop === null || pop.getAttribute('role') !== 'menu') {
+			return
+		}
+		pop.setAttribute('role', 'dialog')
+		var heading = grid.querySelector('#thematiq-app-menu-title')
+		if (heading !== null) {
+			pop.setAttribute('aria-labelledby', heading.id)
+		} else if (!pop.hasAttribute('aria-label')) {
+			pop.setAttribute('aria-label', 'Apps')
+		}
+		grid.setAttribute('role', 'group')
+		if (heading !== null) {
+			grid.setAttribute('aria-labelledby', heading.id)
+		}
+		var items = pop.querySelectorAll('[role="menuitem"]')
+		for (var i = 0; i < items.length; i++) {
+			items[i].removeAttribute('role')
+		}
 	}
 
 	/**
@@ -1645,11 +1957,7 @@
 		var lines = hintAtTitle(menu)
 			? []
 			: [text(labels, 'dragHint'), text(labels, 'moveHint')].filter(Boolean)
-		if (
-			lines.length === 0
-			&& !hintAtTitle(menu)
-			&& text(menu, 'hint') !== ''
-		) {
+		if (lines.length === 0 && !hintAtTitle(menu) && text(menu, 'hint') !== '') {
 			lines = [text(menu, 'hint')]
 		}
 		var label = text(menu, 'manageLabel')
@@ -2127,8 +2435,15 @@
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
 	 */
 	function configuredGlyph(menu, key) {
-		var icons = menu && menu.appIcons && typeof menu.appIcons === 'object' ? menu.appIcons : {}
-		var entry = typeof key === 'string' && Object.prototype.hasOwnProperty.call(icons, key) ? icons[key] : null
+		var icons =
+			menu && menu.appIcons && typeof menu.appIcons === 'object'
+				? menu.appIcons
+				: {}
+		var entry =
+			typeof key === 'string'
+			&& Object.prototype.hasOwnProperty.call(icons, key)
+				? icons[key]
+				: null
 		if (
 			!entry
 			|| typeof entry.path !== 'string'
@@ -2138,7 +2453,12 @@
 		}
 		return {
 			path: entry.path,
-			stroke: typeof entry.stroke === 'number' && entry.stroke > 0 && entry.stroke <= 4 ? entry.stroke : 0,
+			stroke:
+				typeof entry.stroke === 'number'
+				&& entry.stroke > 0
+				&& entry.stroke <= 4
+					? entry.stroke
+					: 0,
 		}
 	}
 
@@ -2159,9 +2479,16 @@
 		}
 		var stroke = own.stroke
 		var paint = stroke
-			? "fill='none' stroke='black' stroke-width='" + stroke + "' stroke-linecap='round' stroke-linejoin='round'"
+			? "fill='none' stroke='black' stroke-width='"
+				+ stroke
+				+ "' stroke-linecap='round' stroke-linejoin='round'"
 			: "fill='black'"
-		var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' " + paint + "><path d='" + own.path + "'/></svg>"
+		var svg =
+			"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' "
+			+ paint
+			+ "><path d='"
+			+ own.path
+			+ "'/></svg>"
 		return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")'
 	}
 
@@ -2179,20 +2506,34 @@
 	 * @spec openspec/changes/named-page-chrome/specs/workplace-layout/spec.md
 	 */
 	function namedPageHidesCurrent(el) {
-		var style = window.getComputedStyle(el)
+		var name = document.documentElement.getAttribute('data-page-name')
+		var named = typeof name === 'string' && name.trim() !== ''
+		// The two properties come from the set's sheets only, which the
+		// server links in the head before this script runs, so they are read
+		// once per pin row and page name. The scan runs on every change under
+		// body; reading the computed style each time made Chrome recalculate
+		// the page's style after every change while a page loads (Files:
+		// about 340 ms per load). Not keyed on document.styleSheets: Files
+		// keeps adding its own chunk sheets while it loads.
+		var key = named ? name : ''
+		var cached = el.thematiqPinCurrent
+		if (!cached || cached.key !== key) {
+			var style = window.getComputedStyle(el)
+			cached = {
+				key: key,
+				current: style.getPropertyValue('--thematiq-pin-current').trim(),
+				onNamed: style
+					.getPropertyValue('--thematiq-pin-current-on-named-page')
+					.trim(),
+			}
+			el.thematiqPinCurrent = cached
+		}
 		// pin-current-switch: a set whose boards never mark the open app in
 		// the bar turns the mark off on every page. Unset, the mark stays.
-		if (style.getPropertyValue('--thematiq-pin-current').trim() === 'none') {
+		if (cached.current === 'none') {
 			return true
 		}
-		var name = document.documentElement.getAttribute('data-page-name')
-		if (typeof name !== 'string' || name.trim() === '') {
-			return false
-		}
-		return (
-			style.getPropertyValue('--thematiq-pin-current-on-named-page').trim()
-			=== 'none'
-		)
+		return named && cached.onNamed === 'none'
 	}
 
 	/**
@@ -2208,6 +2549,31 @@
 	 */
 	function pinsSignature(menu, el) {
 		return menu.pins.join(',') + (namedPageHidesCurrent(el) ? '|named' : '')
+	}
+
+	/**
+	 * Mark the top bar when it holds pinned apps (`data-thematiq-pinned`)
+	 * and when they carry their names (`data-thematiq-pins-titled`), so the
+	 * header sheets select `#header[data-thematiq-pinned]` instead of
+	 * `#header:has(.thematiq-app-pins__pin)`. That `:has()` made every style
+	 * recalculation of the page about three times as expensive (Files: about
+	 * 650 ms per load on the sandbox reference stack).
+	 *
+	 * @param {HTMLElement} el The pin row.
+	 * @return {void}
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqkop
+	 */
+	function markHeader(el) {
+		var header = el.closest('#header')
+		if (header === null) {
+			return
+		}
+		var pins = el.querySelectorAll(':scope > .' + PINS + '__pin')
+		var titled = el.querySelector(
+			':scope > .' + PINS + '__pin[data-thematiq-titled]',
+		)
+		header.toggleAttribute('data-thematiq-pinned', pins.length > 0)
+		header.toggleAttribute('data-thematiq-pins-titled', titled !== null)
 	}
 
 	/**
@@ -2438,7 +2804,8 @@
 				var el = nav()
 				if (
 					el !== null
-					&& el.getAttribute('data-thematiq-pins') !== pinsSignature(menu, el)
+					&& el.getAttribute('data-thematiq-pins')
+						!== pinsSignature(menu, el)
 				) {
 					bar.render()
 				}
@@ -2495,6 +2862,7 @@
 					}
 				})
 				el.hidden = el.childElementCount === 0
+				markHeader(el)
 				el.setAttribute('data-thematiq-pins', pinsSignature(menu, el))
 				if (!bar.wired) {
 					bar.wired = true
@@ -2549,7 +2917,10 @@
 				// to a row a fraction too narrow and the last pin wrapped
 				// and folded although it fitted.
 				Array.prototype.forEach.call(pins, function (a, i) {
-					var drawn = Math.max(a.offsetWidth, a.getBoundingClientRect().width)
+					var drawn = Math.max(
+						a.offsetWidth,
+						a.getBoundingClientRect().width,
+					)
 					natural += drawn + (i > 0 ? gap : 0)
 				})
 				// The row is told its pins' width, the width it asks for and
@@ -2893,12 +3264,19 @@
 			}
 		}
 		var shown = function (el) {
-			return el !== null && !el.hasAttribute('data-thematiq-folded') ? el : null
+			return el !== null && !el.hasAttribute('data-thematiq-folded')
+				? el
+				: null
 		}
 		mark('apps-menu-button', document.querySelector('.app-menu__waffle'))
 		mark('apps-menu-list', firstApps(grid))
 		// The side cards sit beside the whole menu, as the TqMenuTour boards draw them.
-		mark('apps-menu-panel', grid.closest('.v-popper__inner') || grid.closest('.app-menu__popover') || grid.parentElement)
+		mark(
+			'apps-menu-panel',
+			grid.closest('.v-popper__inner')
+				|| grid.closest('.app-menu__popover')
+				|| grid.parentElement,
+		)
 		var toggle = grid.querySelector(':scope > [data-thematiq-row="toggle"]')
 		mark('apps-menu-more', shown(toggle))
 		var first = null
@@ -2953,9 +3331,10 @@
 	 */
 	function placeFirstApps(grid, frame) {
 		var toggle = grid.querySelector(':scope > [data-thematiq-row="toggle"]')
-		var limit = toggle !== null && !toggle.hasAttribute('data-thematiq-folded')
-			? Number(toggle.style.order) || 500
-			: 4999
+		var limit =
+			toggle !== null && !toggle.hasAttribute('data-thematiq-folded')
+				? Number(toggle.style.order) || 500
+				: 4999
 		var box = null
 		Array.prototype.forEach.call(grid.children, function (el) {
 			var order = Number(el.style && el.style.order)
@@ -2966,11 +3345,19 @@
 			if (r.width === 0 || r.height === 0) {
 				return
 			}
-			box = box === null
-				? { left: r.left, top: r.top, right: r.right, bottom: r.bottom }
-				: { left: Math.min(box.left, r.left), top: Math.min(box.top, r.top), right: Math.max(box.right, r.right), bottom: Math.max(box.bottom, r.bottom) }
+			box =
+				box === null
+					? { left: r.left, top: r.top, right: r.right, bottom: r.bottom }
+					: {
+							left: Math.min(box.left, r.left),
+							top: Math.min(box.top, r.top),
+							right: Math.max(box.right, r.right),
+							bottom: Math.max(box.bottom, r.bottom),
+						}
 		})
-		var base = frame.offsetParent ? frame.offsetParent.getBoundingClientRect() : { left: 0, top: 0 }
+		var base = frame.offsetParent
+			? frame.offsetParent.getBoundingClientRect()
+			: { left: 0, top: 0 }
 		frame.style.left = (box === null ? 0 : box.left - base.left) + 'px'
 		frame.style.top = (box === null ? 0 : box.top - base.top) + 'px'
 		frame.style.width = (box === null ? 0 : box.right - box.left) + 'px'
@@ -3089,7 +3476,9 @@
 			window.removeEventListener('thematiq:menu-walkthrough-ready', ready)
 			done()
 		})
-		if (document.querySelector('script[data-thematiq-menu-walkthrough]') !== null) {
+		if (
+			document.querySelector('script[data-thematiq-menu-walkthrough]') !== null
+		) {
 			return
 		}
 		var script = document.createElement('script')
@@ -3445,7 +3834,9 @@
 				var grid = document.querySelector('.app-menu__grid')
 				var focusable =
 					grid !== null
-						? grid.querySelector('[data-walkthrough-id="apps-menu-first-entry"]')
+						? grid.querySelector(
+								'[data-walkthrough-id="apps-menu-first-entry"]',
+							)
 						: null
 				if (focusable !== null && typeof focusable.focus === 'function') {
 					focusable.focus()
@@ -3631,7 +4022,12 @@
 					})
 				walkthroughOnScan(menu)
 				var tip = window.thematiqAppMenuTip
-				if (tip && tip.target !== null && (!tip.target.isConnected || tip.target.closest('[data-thematiq-folded]') !== null)) {
+				if (
+					tip
+					&& tip.target !== null
+					&& (!tip.target.isConnected
+						|| tip.target.closest('[data-thematiq-folded]') !== null)
+				) {
 					hideTip()
 				}
 			} finally {

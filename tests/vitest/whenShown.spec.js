@@ -62,7 +62,9 @@ describe('ThematiqWhenShown', () => {
 			'<div data-thematiq-tab="typography" hidden><section id="block"></section></div>'
 		const tab = document.querySelector('[data-thematiq-tab]')
 		const run = vi.fn()
-		expect(window.ThematiqWhenShown(document.getElementById('block'), run)).toBeUndefined()
+		expect(
+			window.ThematiqWhenShown(document.getElementById('block'), run),
+		).toBeUndefined()
 		await flush()
 		expect(run).not.toHaveBeenCalled()
 
@@ -251,7 +253,10 @@ describe('ThematiqWhenNear', () => {
 	it('does not build a block far below the fold at once, and builds it once it nears the screen', () => {
 		document.body.innerHTML = '<div id="preview"></div><div id="editor"></div>'
 		const run = vi.fn()
-		const targets = [document.getElementById('preview'), document.getElementById('editor')]
+		const targets = [
+			document.getElementById('preview'),
+			document.getElementById('editor'),
+		]
 		window.ThematiqWhenNear(targets, run, { settle: 100000 })
 		expect(run).not.toHaveBeenCalled()
 		expect(observers).toHaveLength(1)
@@ -285,7 +290,9 @@ describe('ThematiqWhenNear', () => {
 		expect(window.ThematiqWhenNear([null], run)).toBe('built')
 		delete window.IntersectionObserver
 		document.body.innerHTML = '<div id="editor"></div>'
-		expect(window.ThematiqWhenNear([document.getElementById('editor')], run)).toBe('built')
+		expect(
+			window.ThematiqWhenNear([document.getElementById('editor')], run),
+		).toBe('built')
 		expect(run).toHaveBeenCalledTimes(2)
 	})
 })

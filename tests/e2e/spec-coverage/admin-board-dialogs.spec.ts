@@ -211,14 +211,22 @@ test.describe('the dialogs of the admin Theming page', () => {
 			await expect(deprecated).toBeVisible()
 
 			await deprecated
-				.getByRole('button', { name: 'Actions for the deprecation of ' + name })
+				.getByRole('button', {
+					name: 'Actions for the deprecation of ' + name,
+				})
 				.click()
 			await deprecated
-				.getByRole('menuitem', { name: 'Withdraw the deprecation of ' + name })
+				.getByRole('menuitem', {
+					name: 'Withdraw the deprecation of ' + name,
+				})
 				.click()
 			await expect(deprecated).toHaveCount(0)
-			const tokenRow = page.locator('#nldesign-own-token-list tr', { hasText: name })
-			await tokenRow.getByRole('button', { name: 'Actions for ' + name }).click()
+			const tokenRow = page.locator('#nldesign-own-token-list tr', {
+				hasText: name,
+			})
+			await tokenRow
+				.getByRole('button', { name: 'Actions for ' + name })
+				.click()
 			await tokenRow.getByRole('menuitem', { name: 'Remove ' + name }).click()
 			await expect(
 				page.locator('#nldesign-own-token-list tr', { hasText: name }),
@@ -351,7 +359,9 @@ test.describe('the dialogs of the admin Theming page', () => {
 	}) => {
 		// The page's first reads come with its render; this test stubs one, so the page fetches.
 		await page.addInitScript(() => {
-			(window as unknown as { ThematiqBootReadsOff: boolean }).ThematiqBootReadsOff = true
+			;(
+				window as unknown as { ThematiqBootReadsOff: boolean }
+			).ThematiqBootReadsOff = true
 		})
 		// The uploaded-fonts list is answered with one font; a delete is refused here.
 		await page.route(

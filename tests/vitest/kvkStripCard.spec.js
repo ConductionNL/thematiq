@@ -14,14 +14,21 @@ import path from 'node:path'
 import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'
 
-const kvk = fs.readFileSync(path.resolve(__dirname, '../../css/token-overrides/kvk.css'), 'utf8')
+const kvk = fs.readFileSync(
+	path.resolve(__dirname, '../../css/token-overrides/kvk.css'),
+	'utf8',
+)
 
 const rules = []
 postcss.parse(kvk).walkRules((rule) => {
 	rules.push(rule)
 })
 
-const strip = rules.find((r) => r.selector.includes('.cn-widget-wrapper--single-row') && r.selector.includes('__content'))
+const strip = rules.find(
+	(r) =>
+		r.selector.includes('.cn-widget-wrapper--single-row')
+		&& r.selector.includes('__content'),
+)
 
 describe('kvk strip card', () => {
 	it('has a single-row body rule', () => {
@@ -41,6 +48,8 @@ describe('kvk strip card', () => {
 		// Three content classes plus the two wrapper classes beat the list rules'
 		// wrapper class, its :not() and the :has() list (at most class + element).
 		expect(strip.selector.match(/\.cn-widget-wrapper__content/g)).toHaveLength(3)
-		expect(strip.selector).toMatch(/\.cn-widget-wrapper\.cn-widget-wrapper--single-row/)
+		expect(strip.selector).toMatch(
+			/\.cn-widget-wrapper\.cn-widget-wrapper--single-row/,
+		)
 	})
 })

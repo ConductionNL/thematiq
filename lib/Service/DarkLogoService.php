@@ -170,19 +170,8 @@ class DarkLogoService {
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
 	 */
 	public function store(string $bytes, string $name): array {
-		if (strlen($bytes) > self::MAX_BYTES) {
-			throw new RuntimeException(message: 'The file is larger than 2 MB.', code: 413);
-		}
-
-		$sniffer = new ImageSniffer();
-		$mime = $sniffer->type(bytes: $bytes);
-		if ($mime === null || isset(self::TYPES[$mime]) === false) {
-			throw new RuntimeException(message: 'Upload an SVG or PNG.', code: 422);
-		}
-
-		if ($mime === 'image/svg+xml' && $sniffer->isSafeSvg(svg: $bytes) === false) {
-			throw new RuntimeException(message: 'The SVG contains script or other active content.', code: 422);
-		}
+		$mime = $this->acceptedMime(bytes: $bytes);
+		$this->assertSafeSvg(mime: $mime, bytes: $bytes);
 
 		$folder = $this->folder();
 		$this->removeFiles(folder: $folder);
@@ -198,6 +187,44 @@ class DarkLogoService {
 
 		return $meta;
 	}//end store()
+
+	/**
+	 * The type of a file that is small enough and an SVG or a PNG.
+	 *
+	 * @param string $bytes The file.
+	 *
+	 * @return string The MIME type.
+	 *
+	 * @throws RuntimeException Code 413 when too large, 422 when not an SVG or PNG.
+	 */
+	private function acceptedMime(string $bytes): string {
+		if (strlen($bytes) > self::MAX_BYTES) {
+			throw new RuntimeException(message: 'The file is larger than 2 MB.', code: 413);
+		}
+
+		$mime = (new ImageSniffer())->type(bytes: $bytes);
+		if ($mime === null || isset(self::TYPES[$mime]) === false) {
+			throw new RuntimeException(message: 'Upload an SVG or PNG.', code: 422);
+		}
+
+		return $mime;
+	}//end acceptedMime()
+
+	/**
+	 * Refuse an SVG that holds script or other active content.
+	 *
+	 * @param string $mime The file's MIME type.
+	 * @param string $bytes The file.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException Code 422 for an unsafe SVG.
+	 */
+	private function assertSafeSvg(string $mime, string $bytes): void {
+		if ($mime === 'image/svg+xml' && (new ImageSniffer())->isSafeSvg(svg: $bytes) === false) {
+			throw new RuntimeException(message: 'The SVG contains script or other active content.', code: 422);
+		}
+	}//end assertSafeSvg()
 
 	/**
 	 * The own file.

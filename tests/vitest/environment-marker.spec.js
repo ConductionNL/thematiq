@@ -61,6 +61,10 @@ describe('environment marker', () => {
 		expect(note.textContent).toBe('Test environment')
 		expect(note.classList.contains('thematiq-env-marker--test')).toBe(true)
 		expect(document.querySelectorAll('[role="note"]')[0]).toBe(note)
+		// The stylesheet makes room for the stripe from this class, not from :has().
+		expect(document.body.classList.contains('thematiq-has-env-marker')).toBe(
+			true,
+		)
 		expect(document.title).toBe('[Test] Files - Nextcloud')
 	})
 

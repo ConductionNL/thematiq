@@ -14,13 +14,11 @@ colour to rood 500 with hover rood 600. It MUST NOT introduce a colour that is n
 `css/tokens/rijkshuisstijl.css`.
 
 #### Scenario: Every colour is a step of the set
-@e2e exclude Static file check: Vitest tests/vitest/rijkshuisstijlTokenSet.spec.js
 - GIVEN the override layer
 - WHEN every colour literal and every `var(--rijkshuisstijl-*)` reference in it is read
 - THEN each MUST resolve to a value the generated light file declares
 
 #### Scenario: A text field's edge is the accent
-@e2e exclude Static file check: Vitest tests/vitest/rijkshuisstijlTokenSet.spec.js
 - GIVEN the override layer after the generated light file
 - WHEN `--nldesign-color-border-dark` is resolved
 - THEN it MUST be lintblauw 500 `#154273`, the source's `utrecht.textbox.border-color`
@@ -32,7 +30,6 @@ not use rounded corners, and the community's `border-radius-md` (4px) and `borde
 are not used.
 
 #### Scenario: A button, a field, a card and a badge
-@e2e exclude Static file check: Vitest tests/vitest/rijkshuisstijlTokenSet.spec.js
 - GIVEN the override layer
 - WHEN the radius tokens are read
 - THEN each MUST resolve to 0px
@@ -52,13 +49,11 @@ logo masked in `--nldesign-color-primary-text` at its foot. The set's logo file
 (EUPL-1.2), not the Rijkslogo.
 
 #### Scenario: No ribbon tokens in the header
-@e2e exclude Static file check: Vitest tests/vitest/rijkshuisstijlTokenSet.spec.js
 - GIVEN the override layer
 - WHEN the declarations of the `:root` block and of both dark scopes are read
 - THEN none of them MUST be `--nldesign-color-logo-background`, `--nldesign-size-lint`, `--nldesign-size-lint-height` or `--nldesign-logo-filter`
 
 #### Scenario: The ribbon tokens on the login page
-@e2e exclude Static file check: Vitest tests/vitest/rijkshuisstijlTokenSet.spec.js
 - GIVEN the override layer
 - WHEN the rule for `:root body#body-login, :root body.guest` is read
 - THEN it MUST set `--nldesign-color-logo-background` to lintblauw 500, `--nldesign-size-lint` to `48px`, `--nldesign-size-lint-height` to `96px` and `--nldesign-logo-filter` to `brightness(0) invert(1)`, and nothing else
@@ -95,7 +90,6 @@ reach 4.5:1 and a control edge 3:1 on that ground.
 palette step and the value.
 
 #### Scenario: The note exists
-@e2e exclude Static file check: Vitest tests/vitest/rijkshuisstijlTokenSet.spec.js
 - GIVEN the notes directory
 - WHEN the set's note is read
 - THEN it MUST contain the heading
@@ -107,7 +101,6 @@ name over the purpose, the title 24px bold in the primary, the systems' heading 
 rule. Other sets MUST NOT change.
 
 #### Scenario: The menu rules
-@e2e exclude Static file check: Vitest tests/vitest/rijkshuisstijlTokenSet.spec.js and appMenuShift.spec.js
 - GIVEN the set's override layer
 - THEN no rule MUST write a colour literal
 - AND only the rijkshuisstijl and kvk sets MUST move the panel sideways
@@ -118,7 +111,6 @@ the cool-grey hairline and its title 30px bold lintblauw, as board `rijkshuissti
 sets MUST NOT change.
 
 #### Scenario: The head card rules
-@e2e exclude Static file check: Vitest tests/vitest/rijkshuisstijlTokenSet.spec.js
 - GIVEN the set's override layer
 - THEN `.cn-detail-page__header--board` MUST have a 1px cool-grey 300 border and radius 0
 - AND its title MUST be 30px in `--nldesign-color-primary`
@@ -130,7 +122,6 @@ The `rijkshuisstijl` override layer MUST NOT draw nextcloud-vue's list pager
 sets MUST NOT change.
 
 #### Scenario: The pager rule
-@e2e exclude Static file check: Vitest tests/vitest/rijkshuisstijlTokenSet.spec.js
 - GIVEN the set's override layer
 - THEN a rule for `.cn-detail-page__list-nav` MUST set `display: none`
 - AND the rule MUST be scoped to the content area
@@ -141,7 +132,6 @@ The `rijkshuisstijl` override layer MUST draw Dossiq's case overview sections as
 in the primary. Other sets MUST NOT change.
 
 #### Scenario: The section card rules
-@e2e exclude Static file check: Vitest tests/vitest/rijkshuisstijlTokenSet.spec.js
 - GIVEN the set's override layer
 - THEN a case overview section card MUST have no rounded corner and the set's hairline
 - AND its title MUST be 24px bold in the primary
@@ -153,7 +143,6 @@ The `rijkshuisstijl` override layer MUST draw nextcloud-vue's `CnDataTable` head
 NOT change.
 
 #### Scenario: The table head and cell rules
-@e2e exclude Static file check: Vitest tests/vitest/rijkshuisstijlTokenSet.spec.js
 - GIVEN the set's override layer
 - THEN a visible table head cell MUST be 16px bold with a 2px cool-grey rule under it and no fill
 - AND a body cell MUST be 16px, padded 12px, with a 1px cool-grey rule under it
@@ -166,7 +155,6 @@ the primary, and from 1280px the search field 247px wide, with tokens only. Othe
 change.
 
 #### Scenario: The bar parts
-@e2e exclude Static file check: Vitest tests/vitest/rijkshuisstijlTokenSet.spec.js
 - GIVEN the set's override layer
 - THEN the bar MUST have no bottom border and a 2px lintblauw 300 band at the foot of its background
 - AND the bell and contacts triggers MUST be 48px tall in the primary with a 24px icon
@@ -178,7 +166,6 @@ The `rijkshuisstijl` override layer MUST give the top bar's bell and contacts ic
 primary colour, as board `rijkshuisstijl/Header`. Other sets MUST NOT change.
 
 #### Scenario: The icon colour rule
-@e2e exclude Static file check: Vitest tests/vitest/rijkshuisstijlTokenSet.spec.js
 - GIVEN the set's override layer
 - THEN the rule for `.notifications-button__icon` and `.contactsmenu__trigger-icon` MUST set
   `color: var(--nldesign-color-primary)`
@@ -188,7 +175,6 @@ The `rijkshuisstijl` override layer MUST draw an app's list page title, descript
 as board `rijkshuisstijl/DqKamervragen` does, with tokens only. Other sets MUST NOT change.
 
 #### Scenario: The page title and table card rules
-@e2e exclude Static file check: Vitest tests/vitest/rijkshuisstijlTokenSet.spec.js
 - GIVEN the set's override layer
 - THEN the page title MUST be 30px bold in lintblauw
 - AND the list page's table card MUST be square
@@ -202,7 +188,6 @@ app name in the primary colour, the create button written and filled with the pr
 bell's count on the primary.
 
 #### Scenario: One bar
-@e2e exclude Static file check: Vitest tests/vitest/rijkshuisstijlTokenSet.spec.js
 - GIVEN the set's entry and its override layer
 - THEN the layout MUST be `{workplace_layout: light, header_style: workplace}`
 - AND the header rules MUST write no colour literal and no rounded corner
@@ -225,7 +210,6 @@ words and icons are the set's link colour, the open row bold in the text colour 
 and the counts on the primary. Other sets MUST NOT change.
 
 #### Scenario: The navigation rules
-@e2e exclude Static file check: Vitest tests/vitest/rijkshuisstijlTokenSet.spec.js
 - GIVEN the set's override layer
 - THEN every `#app-navigation-vue` rule MUST write no colour literal
 - AND the rows MUST be 54px with square corners and the create button 48px and square
@@ -258,7 +242,6 @@ content area radius 0. Buttons, fields and dialogs MUST keep their radius. Other
 change.
 
 #### Scenario: The container radius rules
-@e2e exclude Static file check: Vitest tests/vitest/rijkshuisstijlTokenSet.spec.js
 - GIVEN the set's override layer
 - THEN `.cn-look-board` inside the content area MUST set `--cn-board-card-radius` and
   `--cn-tab-radius` to 0
@@ -271,7 +254,6 @@ over the cool-grey 50 ground, as boards `rijkshuisstijl/LpToday` and `rijkshuiss
 with tokens only. Other sets MUST NOT change.
 
 #### Scenario: The band and ground rules
-@e2e exclude Static file check: Vitest tests/vitest/rijkshuisstijlTokenSet.spec.js
 - GIVEN the set's override layer
 - THEN launchpad's content holding a title widget MUST have the cool-grey 50 ground
 - AND the title widget's grid item MUST be white with a 1px cool-grey line under it
@@ -284,7 +266,6 @@ square with a hairline and no shadow, card titles 24px bold in the primary, the 
 the primary. Other sets MUST NOT change.
 
 #### Scenario: The card rules
-@e2e exclude Static file check: Vitest tests/vitest/rijkshuisstijlTokenSet.spec.js
 - GIVEN the set's override layer
 - THEN every widget and launchpad rule MUST write no colour literal and no rounded corner
 - AND the card title MUST be 24px in the primary
@@ -304,7 +285,6 @@ assigned-cases rows as board `rijkshuisstijl/LpToday` does, with tokens only. Ot
 change.
 
 #### Scenario: The greeting line and case row rules
-@e2e exclude Static file check: Vitest tests/vitest/rijkshuisstijlTokenSet.spec.js
 - GIVEN the set's override layer
 - THEN the greeting's summary line MUST be 20px at weight 400
 - AND an assigned-cases row MUST be padded 12px top and bottom with the set's hairline on top

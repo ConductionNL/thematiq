@@ -63,7 +63,10 @@
 			if (node.hidden === true) {
 				return node
 			}
-			node = node.parentElement !== null ? node.parentElement.closest(CONTAINERS) : null
+			node =
+				node.parentElement !== null
+					? node.parentElement.closest(CONTAINERS)
+					: null
 		}
 		return null
 	}

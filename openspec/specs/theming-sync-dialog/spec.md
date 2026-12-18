@@ -110,21 +110,18 @@ saved, whichever path saved it: the apply dialog's confirm (token diffs present)
 - AND only fields that differ between current and proposed SHALL be displayed
 
 #### Scenario: Dialog not shown for token set without theming metadata
-@e2e exclude Requires selecting a token set AND verifying dialog absence — selection mutates IConfig token_set; non-appearance of dialog cannot be safely verified without saving.
 - GIVEN the admin selects a token set without a `theming` object
 - WHEN the token set is saved successfully
 - THEN no dialog SHALL appear
 - AND the token set change SHALL complete normally
 
 #### Scenario: Dialog not shown when values already match
-@e2e exclude Requires specific IConfig state where token-set theming already matches NC theming — not deterministic in shared env.
 - GIVEN the admin selects a token set whose theming values already match Nextcloud's current values
 - WHEN the token set is saved successfully
 - THEN no dialog SHALL appear
 
 ### Requirement: Dialog Preview Boxes
 The confirmation dialog MUST display Nextcloud-style theming preview boxes showing the visual effect of the proposed changes.
-@e2e exclude Dialog-internal rendering — only verifiable after triggering the dialog via token-set save, which mutates IConfig and NC theming; safe-to-trigger path not available.
 
 #### Scenario: Current preview reflects active theming
 - GIVEN the dialog is displayed
@@ -141,25 +138,29 @@ The confirmation dialog MUST display Nextcloud-style theming preview boxes showi
 - AND if the token set has a `logo`, it SHALL be overlaid in the center
 
 ### Requirement: Dialog User Actions
-The dialog MUST provide Cancel and Update actions. Confirming MUST refresh the page's styles in
-place rather than reloading.
+The dialog MUST provide Cancel and Update actions. Confirming MUST refresh the page's styles in place rather than reloading. When the dialog was offered for a set that changes the top bar's scripts, the page MUST reload once the dialog closes, whichever action closed it, and carry the theming result with the apply result (`token-set-apply-dialog` "The Page Reloads When The New Set Changes The Top Bar").
 
 #### Scenario: User confirms update
-- GIVEN the dialog is displayed
+- GIVEN the dialog is displayed for a set whose top bar scripts are the page's
 - WHEN the admin clicks "Update theming"
 - THEN `POST /settings/theming` SHALL be called with all differing theming values
-- AND the page SHALL re-request core theming's `/apps/theming/theme/*.css` stylesheets (a new `v=`)
-  so the synced primary, background and logo take effect on the current page
-- AND the core Theming panel's fields on the same page SHALL show the synced values (via core's
-  `data-admin-theming-setting-primary-color`, `-background-color`, `-preview-logo` hooks)
+- AND the page SHALL re-request core theming's `/apps/theming/theme/*.css` stylesheets (a new `v=`) so the synced primary, background and logo take effect on the current page
+- AND the core Theming panel's fields on the same page SHALL show the synced values (via core's `data-admin-theming-setting-primary-color`, `-background-color`, `-preview-logo` hooks)
 - AND a success notification SHALL be shown
 - AND the page MUST NOT reload
+
+#### Scenario: User confirms update for a set with another top bar
+- GIVEN the dialog is displayed after applying a set that changes the top bar's scripts
+- WHEN the admin clicks "Update theming"
+- THEN `POST /settings/theming` SHALL be called with all differing theming values
+- AND the page MUST then reload, and after the reload show the apply result and the theming result
 
 #### Scenario: User cancels update
 - GIVEN the dialog is displayed
 - WHEN the admin clicks "Cancel"
 - THEN no theming values SHALL be changed
 - AND the token set SHALL remain applied to the page (only Nextcloud theming is skipped)
+- AND when the set changes the top bar's scripts, the page MUST then reload
 
 ### Requirement: Bundled Organization Images
 Organization logos and background images MUST be stored as static files within the nldesign app directory.
@@ -284,7 +285,6 @@ The `Current` and `Proposed` preview images MUST be constrained to their preview
 fill the dialog.
 
 #### Scenario: A wide wordmark stays inside its preview box
-@e2e exclude A rule on one class in css/admin.css (`.nldesign-dialog-preview-logo`: max-width 70%, max-height 56px, object-fit contain); no assertion can tell a fitted logo from a cropped one without a visual baseline. Seen live on 9 Oct 2026 on a throwaway instance: switching from vng to leiden, the dialog drew the VNG logo inside its 56px box.
 - GIVEN the current logo is an SVG with a 1369 by 436 viewBox
 - WHEN the sync dialog shows it as `Current`
 - THEN the image MUST be no taller than its box and no wider than 70% of it

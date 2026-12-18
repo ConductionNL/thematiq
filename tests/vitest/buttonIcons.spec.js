@@ -16,9 +16,11 @@ import { describe, expect, it } from 'vitest'
 const root = join(__dirname, '..', '..')
 const css = readFileSync(join(root, 'css', 'admin-page.css'), 'utf8')
 const defined = new Set(
-	[...css.matchAll(/\[data-thematiq-icon='([a-z-]+)'\] \{\n\t--thematiq-button-icon: url\("data:image\/svg\+xml,[^"]+%3Cpath d='M[^']+'/g)].map(
-		(m) => m[1],
-	),
+	[
+		...css.matchAll(
+			/\[data-thematiq-icon='([a-z-]+)'\] \{\n\t--thematiq-button-icon: url\("data:image\/svg\+xml,[^"]+%3Cpath d='M[^']+'/g,
+		),
+	].map((m) => m[1]),
 )
 
 function used(text, pattern) {
@@ -35,7 +37,10 @@ describe('button icons', () => {
 	})
 
 	it('names only defined icons in the template and the panel scripts', () => {
-		const template = readFileSync(join(root, 'templates', 'settings', 'admin.php'), 'utf8')
+		const template = readFileSync(
+			join(root, 'templates', 'settings', 'admin.php'),
+			'utf8',
+		)
 		const scripts = [
 			'admin.js',
 			'admin-panels.js',
@@ -51,13 +56,17 @@ describe('button icons', () => {
 			'admin-components-panel.js',
 			'admin-motion-panel.js',
 			'admin-workspace-icons.js',
-		].map((file) => readFileSync(join(root, 'js', file), 'utf8')).join('\n')
+		]
+			.map((file) => readFileSync(join(root, 'js', file), 'utf8'))
+			.join('\n')
 		const names = [
 			...used(template, /data-thematiq-icon="([a-z-]+)"/g),
 			...used(scripts, /data-thematiq-icon="([a-z-]+)"/g),
 			...used(scripts, /thematiqIcon = '([a-z-]+)'/g),
 			...used(scripts, /'(download|upload)' : '(?:download|upload)'/g),
-			...used(scripts, /,\s*'([a-z-]+)',?\s*\)/g).filter((n) => defined.has(n)),
+			...used(scripts, /,\s*'([a-z-]+)',?\s*\)/g).filter((n) =>
+				defined.has(n),
+			),
 		]
 		expect(names.length).toBeGreaterThan(15)
 		names.forEach((name) => expect(defined.has(name), name).toBe(true))

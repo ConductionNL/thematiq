@@ -137,7 +137,7 @@ describe('Email and documents header line', () => {
 		expect(lead()).toBe('Email template off, no document logo')
 		$('nldesign-email-theming-enabled').click()
 		expect(lead()).toBe('Email template off, no document logo')
-		// invalid_footer: js/admin.js only reports it; data-state stays.
+		// invalid_footer: js/admin.js only reports it; the saved state stays.
 		document.dispatchEvent(
 			new CustomEvent('thematiq:email-theming', { detail: { state: null } }),
 		)
@@ -146,7 +146,6 @@ describe('Email and documents header line', () => {
 
 	it('says on after a save that went through', () => {
 		$('nldesign-email-theming-enabled').click()
-		$('nldesign-email-theming').setAttribute('data-state', 'enabled')
 		document.dispatchEvent(
 			new CustomEvent('thematiq:email-theming', {
 				detail: { state: { state: 'enabled' } },

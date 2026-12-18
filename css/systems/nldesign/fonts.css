@@ -761,3 +761,134 @@
 	font-style: normal;
 	font-display: swap;
 }
+
+/*
+ * Nunito Sans — OFL-1.1.
+ * Copyright 2016 The Nunito Sans Project Authors (https://github.com/Fonthausen/NunitoSans).
+ * From @fontsource/nunito-sans 5.3.1, latin subset.
+ * The open stand-in for Rijksoverheid Sans in the commonground set; 800 is the display line of the boards.
+ */
+
+@font-face {
+	font-family: 'Nunito Sans';
+	src:
+		local('Nunito Sans'),
+		url('fonts/nunito-sans-latin-400-normal.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Nunito Sans';
+	src:
+		local('Nunito Sans SemiBold'),
+		url('fonts/nunito-sans-latin-600-normal.woff2') format('woff2');
+	font-weight: 600;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Nunito Sans';
+	src:
+		local('Nunito Sans Bold'),
+		url('fonts/nunito-sans-latin-700-normal.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Nunito Sans';
+	src:
+		local('Nunito Sans ExtraBold'),
+		url('fonts/nunito-sans-latin-800-normal.woff2') format('woff2');
+	font-weight: 800;
+	font-style: normal;
+	font-display: swap;
+}
+
+/*
+ * Montserrat — OFL-1.1.
+ * Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat).
+ * From @fontsource/montserrat 5.3.1, latin subset.
+ * The typeface office.eu serves itself, for the officeeu set; 700 is reserved for the biggest numbers.
+ */
+
+@font-face {
+	font-family: 'Montserrat';
+	src:
+		local('Montserrat'),
+		url('fonts/montserrat-latin-400-normal.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Montserrat';
+	src:
+		local('Montserrat Medium'),
+		url('fonts/montserrat-latin-500-normal.woff2') format('woff2');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Montserrat';
+	src:
+		local('Montserrat SemiBold'),
+		url('fonts/montserrat-latin-600-normal.woff2') format('woff2');
+	font-weight: 600;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Montserrat';
+	src:
+		local('Montserrat Bold'),
+		url('fonts/montserrat-latin-700-normal.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+/*
+ * Poppins — OFL-1.1.
+ * Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins).
+ * From @fontsource/poppins 5.3.1, latin subset.
+ * The typeface proxy.nl serves itself, for the proxyservices set; 600 is its weight for headings and buttons.
+ */
+
+@font-face {
+	font-family: 'Poppins';
+	src:
+		local('Poppins'),
+		url('fonts/poppins-latin-400-normal.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Poppins';
+	src:
+		local('Poppins Medium'),
+		url('fonts/poppins-latin-500-normal.woff2') format('woff2');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Poppins';
+	src:
+		local('Poppins SemiBold'),
+		url('fonts/poppins-latin-600-normal.woff2') format('woff2');
+	font-weight: 600;
+	font-style: normal;
+	font-display: swap;
+}

@@ -187,6 +187,9 @@ class AppMenuServiceTest extends TestCase {
 				'newSpreadsheet' => 'New spreadsheet',
 				'newPresentation' => 'New presentation',
 				'newWhiteboard' => 'New whiteboard',
+				'newDiagram' => 'New diagram',
+				'newTextFile' => 'New text file',
+				'newEvent' => 'New appointment',
 				'more' => 'More',
 				'createFailed' => 'The file could not be created.',
 				'pinned' => 'Pinned apps',
@@ -949,4 +952,22 @@ class AppMenuServiceTest extends TestCase {
 			);
 		}//end foreach
 	}//end testTheTourStateJoinsTheWorkplaceMenu()
+
+	/**
+	 * A section that is not a list entry, or whose apps are not a list, is dropped before its title is read.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
+	 *
+	 * @return void
+	 */
+	public function testASectionThatIsNoListIsDropped(): void {
+		$this->configure(
+			block: ['groups' => ['Werk', ['title' => 'Werk', 'apps' => 'files'], ['title' => 'Samen', 'apps' => ['files']]]]
+		);
+
+		$this->assertSame(
+			expected: ['groups' => [['title' => 'Samen', 'apps' => [['id' => 'files']]]]],
+			actual: $this->service()->resolveMenu(tokenSet: 'x', language: 'nl')
+		);
+	}//end testASectionThatIsNoListIsDropped()
 }//end class

@@ -537,4 +537,29 @@ class ShellCatalogueTest extends TestCase {
 			$this->assertStringContainsString(needle: $name . ':', haystack: $css, message: $name);
 		}
 	}//end testEveryRoleNameIsAShippedToken()
+
+	/**
+	 * An unusable `token-sets.json` lends no names: a set is then named after its id.
+	 *
+	 * @return void
+	 */
+	public function testAnUnusableManifestNamesASetAfterItsId(): void {
+		$dir = sys_get_temp_dir() . '/thematiq-catalogue-' . bin2hex(random_bytes(4));
+		mkdir($dir . '/css/tokens', 0777, true);
+		file_put_contents($dir . '/css/tokens/gemeente-proef.css', ":root {\n\t--nldesign-color-primary: #154273;\n}\n");
+
+		try {
+			file_put_contents($dir . '/token-sets.json', json_encode([['id' => 'gemeente-proef', 'name' => 'Proefgemeente']]));
+			$named = $this->service()->build(appPath: $dir);
+			$this->assertSame(expected: 'Proefgemeente', actual: $named['sets'][0]['name'], message: 'control: a usable manifest names the set');
+
+			file_put_contents($dir . '/token-sets.json', 'not json at all');
+			$catalogue = $this->service()->build(appPath: $dir);
+		} finally {
+			exec('rm -rf ' . escapeshellarg($dir));
+		}
+
+		$this->assertSame(expected: ['gemeente-proef'], actual: array_column($catalogue['sets'], 'id'));
+		$this->assertSame(expected: 'Gemeente Proef', actual: $catalogue['sets'][0]['name']);
+	}//end testAnUnusableManifestNamesASetAfterItsId()
 }//end class

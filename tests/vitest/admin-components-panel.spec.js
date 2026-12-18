@@ -160,9 +160,7 @@ describe('components panel', () => {
 		expect(crumbs[crumbs.length - 2].getAttribute('href')).toBe(
 			'#set/zuiddrecht',
 		)
-		const intro = document.querySelector(
-			'#thematiq-lead-line',
-		).textContent
+		const intro = document.querySelector('#thematiq-lead-line').textContent
 		expect(intro).toContain('Active')
 		expect(intro).toContain('714 editable tokens')
 	})

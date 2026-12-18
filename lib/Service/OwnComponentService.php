@@ -148,31 +148,71 @@ class OwnComponentService {
 	public function save(string $name, string $html, string $css): array {
 		$name = trim($name);
 		$slug = self::slugFor(name: $name);
-		if ($name === '' || mb_strlen($name) > 80 || self::isSlug(slug: $slug) === false) {
-			throw new InvalidArgumentException('name', 400);
-		}
-
-		if ((strlen($html) + strlen($css)) > self::MAX_BYTES) {
-			throw new InvalidArgumentException('size', 400);
-		}
-
-		$folder = $this->folder();
-		$file = $slug . '.json';
-		if ($folder->fileExists($file) === false && count($folder->getDirectoryListing()) >= self::MAX_COMPONENTS) {
-			throw new InvalidArgumentException('count', 400);
-		}
+		self::assertName(name: $name, slug: $slug);
+		self::assertSize(bytes: (strlen($html) + strlen($css)));
 
 		$component = ['name' => $name, 'slug' => $slug, 'html' => $html, 'css' => $css, 'updatedAt' => gmdate(DATE_ATOM)];
-		$json = (string)json_encode($component, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-		if ($folder->fileExists($file) === true) {
-			$folder->getFile($file)->putContent($json);
-			return $component;
-		}
-
-		$folder->newFile($file, $json);
+		$this->store(slug: $slug, component: $component);
 
 		return $component;
 	}//end save()
+
+	/**
+	 * Refuse a name that is empty, over 80 characters or has no valid slug.
+	 *
+	 * @param string $name The trimmed name.
+	 * @param string $slug The slug made from it.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException 400: `name`.
+	 */
+	private static function assertName(string $name, string $slug): void {
+		if ($name === '' || mb_strlen($name) > 80 || self::isSlug(slug: $slug) === false) {
+			throw new InvalidArgumentException('name', 400);
+		}
+	}//end assertName()
+
+	/**
+	 * Refuse a component whose HTML and CSS together are over the size limit.
+	 *
+	 * @param int $bytes The bytes of the HTML and the CSS together.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException 400: `size`.
+	 */
+	private static function assertSize(int $bytes): void {
+		if ($bytes > self::MAX_BYTES) {
+			throw new InvalidArgumentException('size', 400);
+		}
+	}//end assertSize()
+
+	/**
+	 * Write a component's file: replace it, or add it while the folder has room.
+	 *
+	 * @param string $slug The slug, which names the file.
+	 * @param array<string, string> $component The component.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException 400: `count`, for a new component in a full folder.
+	 */
+	private function store(string $slug, array $component): void {
+		$folder = $this->folder();
+		$file = $slug . '.json';
+		$json = (string)json_encode($component, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+		if ($folder->fileExists($file) === true) {
+			$folder->getFile($file)->putContent($json);
+			return;
+		}
+
+		if (count($folder->getDirectoryListing()) >= self::MAX_COMPONENTS) {
+			throw new InvalidArgumentException('count', 400);
+		}
+
+		$folder->newFile($file, $json);
+	}//end store()
 
 	/**
 	 * Remove a component.
