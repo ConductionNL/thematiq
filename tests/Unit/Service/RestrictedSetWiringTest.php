@@ -13,6 +13,9 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\TokenSetEntryBuilder;
+use OCA\Thematiq\Service\TokenSetShippedWarnings;
+use OCA\Thematiq\Service\TokenSetWarningsCache;
 use OCA\Thematiq\Command\ThemeSet;
 use OCA\Thematiq\Service\ActiveTokenSetService;
 use OCA\Thematiq\Service\AppBrandLogoStore;
@@ -141,6 +144,9 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[UsesClass(CustomTokenSetLineage::class)]
 #[UsesClass(DecodedJsonFile::class)]
 #[UsesClass(\OCA\Thematiq\Service\TokenSetCatalogueLevel::class)]
+#[UsesClass(TokenSetEntryBuilder::class)]
+#[UsesClass(TokenSetShippedWarnings::class)]
+#[UsesClass(TokenSetWarningsCache::class)]
 class RestrictedSetWiringTest extends TestCase {
 
 	use RestrictedSetFixture;

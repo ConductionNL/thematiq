@@ -102,26 +102,36 @@ final class ShellDeclarationStore {
 	 * @return string|null The key.
 	 */
 	private function keyFor(array $set, array $names): string|null {
-		$appPath = $set['appPath'];
-		$id = $set['id'];
-		if (preg_match('/^[a-z0-9][a-z0-9-]*$/', $id) !== 1 || str_starts_with(haystack: $id, needle: 'custom-') === true) {
+		if (preg_match('/^[a-z0-9][a-z0-9-]*$/', $set['id']) !== 1 || str_starts_with(haystack: $set['id'], needle: 'custom-') === true) {
 			return null;
 		}
 
+		$files = $this->fileStamps(set: $set);
+		$version = $this->config->getAppValue(Application::APP_ID, 'installed_version', '');
+
+		return md5((string)json_encode([$version, $set['id'], $names, $files]));
+	}//end keyFor()
+
+	/**
+	 * The modification time and size of every file the declarations are read from.
+	 *
+	 * @param array{appPath: string, id: string} $set The app directory and the token set id.
+	 *
+	 * @return array<string, string> `time:size` per file name, or `missing`.
+	 */
+	private function fileStamps(array $set): array {
 		$files = [];
 		foreach (self::INPUTS as $input) {
-			$name = sprintf($input, $id);
-			$path = rtrim($appPath, '/') . '/' . $name;
+			$name = sprintf($input, $set['id']);
+			$path = rtrim($set['appPath'], '/') . '/' . $name;
 			$files[$name] = 'missing';
 			if (is_file($path) === true) {
 				$files[$name] = (string)filemtime($path) . ':' . (string)filesize($path);
 			}
 		}
 
-		$version = $this->config->getAppValue(Application::APP_ID, 'installed_version', '');
-
-		return md5((string)json_encode([$version, $id, $names, $files]));
-	}//end keyFor()
+		return $files;
+	}//end fileStamps()
 
 	/**
 	 * The declarations kept under this key, or null when none are.

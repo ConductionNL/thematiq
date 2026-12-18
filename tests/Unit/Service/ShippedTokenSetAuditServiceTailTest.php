@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\CssVarResolver;
 use OCA\Thematiq\Service\AuditedTokenSet;
 use OCA\Thematiq\Service\ColourFunctionEvaluator;
 use OCA\Thematiq\Service\ColourRgba;
@@ -49,6 +50,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SettableContrastPairs::class)]
 #[UsesClass(\OCA\Thematiq\Service\TokenSetManifestFile::class)]
 #[UsesClass(\OCA\Thematiq\Service\ManifestTokenSetChain::class)]
+#[UsesClass(CssVarResolver::class)]
 final class ShippedTokenSetAuditServiceTailTest extends TestCase {
 
 	/**

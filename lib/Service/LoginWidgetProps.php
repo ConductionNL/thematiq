@@ -128,7 +128,9 @@ final class LoginWidgetProps {
 			return null;
 		}
 
-		return self::with(picked: CopyValues::pickedKeys(values: $props, keys: ['title'], language: $language), key: 'markdown', value: $markdown);
+		$picked = CopyValues::pickedKeys(values: $props, spec: ['keys' => ['title'], 'language' => $language]);
+
+		return self::with(picked: $picked, key: 'markdown', value: $markdown);
 	}//end text()
 
 	/**
@@ -147,7 +149,7 @@ final class LoginWidgetProps {
 			return null;
 		}
 
-		$picked = CopyValues::pickedKeys(values: $props, keys: ['title', 'text'], language: $language);
+		$picked = CopyValues::pickedKeys(values: $props, spec: ['keys' => ['title', 'text'], 'language' => $language]);
 		if (isset($picked['text']) === false) {
 			return null;
 		}
@@ -188,7 +190,7 @@ final class LoginWidgetProps {
 	private static function links(array $props, string $language): array|null {
 		$links = [];
 		foreach (self::items(value: ($props['links'] ?? null)) as $link) {
-			$picked = CopyValues::pickedKeys(values: $link, keys: ['label', 'url'], language: $language);
+			$picked = CopyValues::pickedKeys(values: $link, spec: ['keys' => ['label', 'url'], 'language' => $language]);
 			if (isset($picked['label'], $picked['url']) === true && self::isLink(value: $picked['url']) === true) {
 				$links[] = $picked;
 			}
@@ -198,7 +200,9 @@ final class LoginWidgetProps {
 			return null;
 		}
 
-		return self::with(picked: CopyValues::pickedKeys(values: $props, keys: ['title'], language: $language), key: 'links', value: $links);
+		$picked = CopyValues::pickedKeys(values: $props, spec: ['keys' => ['title'], 'language' => $language]);
+
+		return self::with(picked: $picked, key: 'links', value: $links);
 	}//end links()
 
 	/**
@@ -212,7 +216,7 @@ final class LoginWidgetProps {
 	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the login copy's address rule.
 	 */
 	private static function image(array $props, string $language): array|null {
-		$picked = CopyValues::pickedKeys(values: $props, keys: ['src', 'alt', 'link'], language: $language);
+		$picked = CopyValues::pickedKeys(values: $props, spec: ['keys' => ['src', 'alt', 'link'], 'language' => $language]);
 		if (isset($picked['src']) === false || CopyValues::isAddress(value: $picked['src']) === false) {
 			return null;
 		}
@@ -237,7 +241,7 @@ final class LoginWidgetProps {
 	 */
 	private static function contact(array $props, string $language): ?array {
 		$picked = self::withoutBadContact(
-			picked: CopyValues::pickedKeys(values: $props, keys: ['title', 'phone', 'email', 'address'], language: $language)
+			picked: CopyValues::pickedKeys(values: $props, spec: ['keys' => ['title', 'phone', 'email', 'address'], 'language' => $language])
 		);
 		$hours = self::openingHours(props: $props, language: $language);
 		if ($hours !== []) {
@@ -283,7 +287,7 @@ final class LoginWidgetProps {
 	private static function openingHours(array $props, string $language): array {
 		$hours = [];
 		foreach (self::items(value: ($props['hours'] ?? null)) as $row) {
-			$picked = CopyValues::pickedKeys(values: $row, keys: ['days', 'time'], language: $language);
+			$picked = CopyValues::pickedKeys(values: $row, spec: ['keys' => ['days', 'time'], 'language' => $language]);
 			if (isset($picked['days'], $picked['time']) === true) {
 				$hours[] = $picked;
 			}

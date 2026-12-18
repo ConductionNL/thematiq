@@ -96,17 +96,16 @@ class CopyValues {
 	 * The picked values of an entry: each given key that has a value in the language.
 	 *
 	 * @param array<array-key, mixed> $values The entry.
-	 * @param list<string> $keys The keys.
-	 * @param string $language The request's language.
+	 * @param array{keys: list<string>, language: string} $spec The keys to pick and the request's language.
 	 *
 	 * @return array<string, string> The picked values.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-login-copy
 	 */
-	public static function pickedKeys(array $values, array $keys, string $language): array {
+	public static function pickedKeys(array $values, array $spec): array {
 		$picked = [];
-		foreach ($keys as $key) {
-			$value = self::pick(value: ($values[$key] ?? null), language: $language);
+		foreach ($spec['keys'] as $key) {
+			$value = self::pick(value: ($values[$key] ?? null), language: $spec['language']);
 			if ($value !== null) {
 				$picked[$key] = $value;
 			}
@@ -114,6 +113,26 @@ class CopyValues {
 
 		return $picked;
 	}//end pickedKeys()
+
+	/**
+	 * One link in a language, or null when it has no label, no address or an address that is not allowed.
+	 *
+	 * @param array<mixed> $row The link as written.
+	 * @param string $language The request's language code.
+	 *
+	 * @return array{label: string, url: string}|null The link.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-not-found-copy
+	 */
+	public static function link(array $row, string $language): array|null {
+		$label = self::pick(value: ($row['label'] ?? null), language: $language);
+		$url = self::pick(value: ($row['url'] ?? null), language: $language);
+		if ($label === null || $url === null || self::isAddress(value: $url) === false) {
+			return null;
+		}
+
+		return ['label' => $label, 'url' => $url];
+	}//end link()
 
 	/**
 	 * Whether an address may be linked: an absolute http(s) address, or a

@@ -1206,15 +1206,12 @@ class TokenSetConverterService {
 	 * @return array<string, string> The declarations under this node, in document order.
 	 */
 	private function collectStyleDictionaryLeaves(mixed $node, array $trail): array {
-		$path = $trail['path'];
-		$slug = $trail['slug'];
-		$depth = $trail['depth'];
-		if ($this->isWalkable(node: $node, depth: $depth) === false) {
+		if ($this->isWalkable(node: $node, depth: $trail['depth']) === false) {
 			return [];
 		}
 
 		if ($this->isStyleDictionaryLeaf(node: $node) === true) {
-			$prefixed = $this->styleDictionaryLeafName(path: $path, slug: $slug);
+			$prefixed = $this->styleDictionaryLeafName(path: $trail['path'], slug: $trail['slug']);
 			if ($prefixed === null) {
 				return [];
 			}
@@ -1222,21 +1219,28 @@ class TokenSetConverterService {
 			return [$prefixed => trim((string)$node['value'])];
 		}
 
-		// A later leaf that gets the same name replaces the value and keeps the first one's place.
-		$declarations = [];
+		return $this->collectStyleDictionaryBranch(node: $node, trail: $trail);
+	}//end collectStyleDictionaryLeaves()
 
+	/**
+	 * Flatten the children of a Style Dictionary branch; a later leaf that gets the same name
+	 * replaces the value and keeps the first one's place.
+	 *
+	 * @param array<mixed> $node The branch.
+	 * @param array{path: array<int, string>, slug: string, depth: int} $trail The path walked so far, the
+	 *     brand prefix and the current recursion depth.
+	 *
+	 * @return array<string, string> The declarations under this branch, in document order.
+	 */
+	private function collectStyleDictionaryBranch(array $node, array $trail): array {
+		$declarations = [];
 		foreach ($this->styleDictionaryChildren(node: $node) as [$key, $child]) {
-			$declarations = array_replace(
-				$declarations,
-				$this->collectStyleDictionaryLeaves(
-					node: $child,
-					trail: ['path' => array_merge($path, [$key]), 'slug' => $slug, 'depth' => ($depth + 1)]
-				)
-			);
+			$childTrail = ['path' => array_merge($trail['path'], [$key]), 'slug' => $trail['slug'], 'depth' => ($trail['depth'] + 1)];
+			$declarations = array_replace($declarations, $this->collectStyleDictionaryLeaves(node: $child, trail: $childTrail));
 		}
 
 		return $declarations;
-	}//end collectStyleDictionaryLeaves()
+	}//end collectStyleDictionaryBranch()
 
 	/**
 	 * Whether a Style Dictionary node is a tree the walk descends into.
@@ -2840,8 +2844,7 @@ class TokenSetConverterService {
 	 * Pick a grey out of a non-empty ramp by the rule's criterion.
 	 *
 	 * @param array<string, mixed> $spec The ramp spec.
-	 * @param array{ramp: array<string, array{0: int, 1: int, 2: int}>, semantic: array<string, string>} $input
-	 *     The ramp (hex => channels) and the semantic layer so far.
+	 * @param array{ramp: array<string, array{0: int, 1: int, 2: int}>, semantic: array<string, string>} $input The ramp and semantic layer so far.
 	 *
 	 * @return string|null The picked colour, or null when no grey in the ramp qualifies.
 	 *
@@ -2973,37 +2976,23 @@ class TokenSetConverterService {
 	 * @return string The transformed value.
 	 */
 	private function transform(string $value, array $call): string {
-		$kind = $call['kind'];
 		$args = $call['args'];
-		$semantic = $call['semantic'];
-		$transforms = [
-			'darken' => fn (): string => (new ColourBlend(contrast: $this->contrast))->darken(value: $value, fraction: (float)($args['fraction'] ?? 0.1)),
-			'mix' => fn (): string => (new ColourBlend(contrast: $this->contrast))->mix(
-				value: $value,
-				with: $this->mixPartner(args: $args, semantic: $semantic),
-				weight: (float)($args['weight'] ?? 0.5)
-			),
-			'rgbTriplet' => fn (): string => $this->rgbTriplet(value: $value),
-			'alpha' => fn (): string => $this->alpha(value: $value, fraction: (float)($args['fraction'] ?? 0.5)),
-			'radiusScale' => fn (): string => $this->radiusScale(
-				value: $value,
-				factor: (float)($args['factor'] ?? 2),
-				clampPx: (float)($args['clampPx'] ?? 16)
-			),
-			'onColor' => fn (): string => $this->onColor(
-				background: $value,
-				light: (string)($args['light'] ?? '#ffffff'),
-				dark: (string)($args['dark'] ?? '#000000')
-			),
-			'literal' => fn (): string => str_replace('{value}', $value, (string)($args['template'] ?? '{value}')),
-		];
+		$blend = new ColourBlend(contrast: $this->contrast);
 
 		// `copy` and an unknown kind return the value unchanged.
-		if (isset($transforms[$kind]) === false) {
-			return $value;
-		}
-
-		return $transforms[$kind]();
+		return match ($call['kind']) {
+			'darken' => $blend->darken(value: $value, fraction: (float)($args['fraction'] ?? 0.1)),
+			'mix' => $blend->mix(
+				value: $value,
+				with: ['colour' => $this->mixPartner(args: $args, semantic: $call['semantic']), 'weight' => (float)($args['weight'] ?? 0.5)]
+			),
+			'rgbTriplet' => $this->rgbTriplet(value: $value),
+			'alpha' => $this->alpha(value: $value, fraction: (float)($args['fraction'] ?? 0.5)),
+			'radiusScale' => $this->radiusScale(value: $value, factor: (float)($args['factor'] ?? 2), clampPx: (float)($args['clampPx'] ?? 16)),
+			'onColor' => $this->onColor(background: $value, light: (string)($args['light'] ?? '#ffffff'), dark: (string)($args['dark'] ?? '#000000')),
+			'literal' => str_replace('{value}', $value, (string)($args['template'] ?? '{value}')),
+			default => $value,
+		};
 	}//end transform()
 
 	/**

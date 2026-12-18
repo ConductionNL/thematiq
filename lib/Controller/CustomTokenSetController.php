@@ -32,6 +32,7 @@ use OCA\Thematiq\Service\CustomSetSources;
 use OCA\Thematiq\Service\CustomSetUploadPipeline;
 use OCA\Thematiq\Service\CustomTokenSetService;
 use OCA\Thematiq\Service\CustomTokenSetValidator;
+use OCA\Thematiq\Service\MultiBrandImportService;
 use OCA\Thematiq\Service\NewCustomTokenSet;
 use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
@@ -193,7 +194,7 @@ class CustomTokenSetController extends Controller {
 	 * A multi-brand upload: without `brands` the brands are listed and nothing is stored;
 	 * with `brands` the chosen ones are stored together, or none.
 	 *
-	 * @param array{name: string, read: array{content: string, sourceName: string|null}} $input The source's display
+	 * @param array{name: string, slug: string, read: array{content: string, sourceName: string|null}} $input The source's display
 	 *     name and the payload from readInput().
 	 * @param array<int, array<string, mixed>> $brands The brands the source holds.
 	 *
@@ -202,28 +203,42 @@ class CustomTokenSetController extends Controller {
 	 * @spec openspec/specs/multi-brand-token-sources/spec.md#requirement-a-brand-is-a-custom-token-set-linked-to-its-source
 	 */
 	private function uploadBrands(array $input, array $brands): JSONResponse {
-		$name = $input['name'];
-		$read = $input['read'];
 		$chosen = $this->request->getParam('brands', null);
-		if ($chosen === null || $this->sources->multiBrand === null) {
+		$importer = $this->sources->multiBrand;
+		if ($chosen === null || $importer === null) {
 			return new JSONResponse(['multiBrand' => true, 'stored' => false, 'brands' => $brands]);
 		}
 
-		$selection = new BrandSelection(document: new BrandDocument(content: $read['content'], fileName: $read['sourceName']), keys: (array)$chosen);
+		$document = new BrandDocument(content: $input['read']['content'], fileName: $input['read']['sourceName']);
+		$selection = new BrandSelection(document: $document, keys: (array)$chosen);
+
+		return $this->importBrands(importer: $importer, request: ['name' => $input['name'], 'selection' => $selection]);
+	}//end uploadBrands()
+
+	/**
+	 * Import the chosen brands of a multi-brand source.
+	 *
+	 * @param MultiBrandImportService $importer Lists and imports the brands of a multi-brand source.
+	 * @param array{name: string, selection: BrandSelection} $request The source's display name and the brands chosen.
+	 *
+	 * @return JSONResponse The stored sets, or an error naming the brand.
+	 *
+	 * @spec openspec/specs/multi-brand-token-sources/spec.md#requirement-a-brand-is-a-custom-token-set-linked-to-its-source
+	 */
+	private function importBrands(MultiBrandImportService $importer, array $request): JSONResponse {
 		try {
-			$result = $this->sources->multiBrand->import(sourceName: $name, selection: $selection);
+			$result = $importer->import(sourceName: $request['name'], selection: $request['selection']);
 		} catch (RuntimeException $e) {
-			$code = match ($e->getCode()) {
-				404 => 404,
-				409 => 409,
-				default => 422,
-			};
+			$code = 422;
+			if (in_array($e->getCode(), [404, 409], true) === true) {
+				$code = $e->getCode();
+			}
 
 			return new JSONResponse(['error' => $e->getMessage()], $code);
 		}
 
 		return new JSONResponse(['multiBrand' => true, 'stored' => true] + $result);
-	}//end uploadBrands()
+	}//end importBrands()
 
 	/**
 	 * The design system a file exported by Thematiq says it was taken from.

@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Thematiq\Service\RuntimeFile\SetFileReader
  * @uses   \OCA\Thematiq\Service\DenhaagContrastPairs
  * @uses   \OCA\Thematiq\Service\SettableContrastPairs
+ * @uses   \OCA\Thematiq\Service\CssVarResolver
  *
  * @spec openspec/changes/token-set-inheritance/tasks.md#task-3.1
  */

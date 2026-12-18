@@ -15,6 +15,9 @@ namespace OCA\Thematiq\Tests\Unit\Service;
 
 use DateTime;
 use InvalidArgumentException;
+use OCA\Thematiq\Service\TokenSetEntryBuilder;
+use OCA\Thematiq\Service\TokenSetShippedWarnings;
+use OCA\Thematiq\Service\TokenSetWarningsCache;
 use OCA\Thematiq\Service\AppBrandService;
 use OCA\Thematiq\Service\CompiledJsonFile;
 use OCA\Thematiq\Service\CssDeclarationScanner;
@@ -62,6 +65,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Thematiq\Service\TokenSetCatalogueLevel::class)]
 #[UsesClass(CompiledJsonFile::class)]
 #[UsesClass(DecodedJsonFile::class)]
+#[UsesClass(TokenSetEntryBuilder::class)]
+#[UsesClass(TokenSetShippedWarnings::class)]
+#[UsesClass(TokenSetWarningsCache::class)]
 class TokenSetLicenceServiceTest extends TestCase {
 
 	use RestrictedSetFixture;

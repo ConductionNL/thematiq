@@ -226,8 +226,7 @@ class BrandFormService {
 			'darken' => (new ColourBlend(contrast: $this->contrast))->darken(value: $first, fraction: (float)($rule[2] ?? 0)),
 			'mix' => (new ColourBlend(contrast: $this->contrast))->mix(
 				value: $first,
-				with: (string)($known[(string)($rule[2] ?? '')] ?? ''),
-				weight: (float)($rule[3] ?? 1),
+				with: ['colour' => (string)($known[(string)($rule[2] ?? '')] ?? ''), 'weight' => (float)($rule[3] ?? 1)],
 			),
 			'legible' => $this->legible(value: $first, background: $known['background'], fallback: (string)($defaults[$token] ?? '')),
 			default => (string)($defaults[$token] ?? ''),

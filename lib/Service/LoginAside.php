@@ -103,7 +103,7 @@ final class LoginAside {
 			return null;
 		}
 
-		$picked = CopyValues::pickedKeys(values: $figure, keys: ['label', 'value', 'caption'], language: $language);
+		$picked = CopyValues::pickedKeys(values: $figure, spec: ['keys' => ['label', 'value', 'caption'], 'language' => $language]);
 		if (isset($picked['value']) === false) {
 			return null;
 		}
@@ -128,7 +128,7 @@ final class LoginAside {
 			return null;
 		}
 
-		$picked = CopyValues::pickedKeys(values: $feature, keys: ['eyebrow', 'title', 'text'], language: $language);
+		$picked = CopyValues::pickedKeys(values: $feature, spec: ['keys' => ['eyebrow', 'title', 'text'], 'language' => $language]);
 		if (isset($picked['title']) === false) {
 			return null;
 		}

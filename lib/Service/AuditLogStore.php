@@ -105,12 +105,12 @@ final class AuditLogStore {
 		if (strlen($updated) > self::MAX_BYTES) {
 			// The full (overflowing) content becomes the single rotated
 			// generation; the current file starts fresh and empty.
-			$this->writeRaw(folder: $folder, name: self::ROTATED_NAME, content: $updated);
-			$this->writeRaw(folder: $folder, name: self::FILE_NAME, content: '');
+			$this->writeRaw(folder: $folder, file: ['name' => self::ROTATED_NAME, 'content' => $updated]);
+			$this->writeRaw(folder: $folder, file: ['name' => self::FILE_NAME, 'content' => '']);
 			return;
 		}
 
-		$this->writeRaw(folder: $folder, name: self::FILE_NAME, content: $updated);
+		$this->writeRaw(folder: $folder, file: ['name' => self::FILE_NAME, 'content' => $updated]);
 	}//end append()
 
 	/**
@@ -144,17 +144,16 @@ final class AuditLogStore {
 	 * Write (creating or overwriting) a file's full content.
 	 *
 	 * @param ISimpleFolder $folder The audit folder.
-	 * @param string $name The file name.
-	 * @param string $content The full content to persist.
+	 * @param array{name: string, content: string} $file The file name and the full content to persist.
 	 *
 	 * @return void
 	 */
-	private function writeRaw(ISimpleFolder $folder, string $name, string $content): void {
-		if ($folder->fileExists($name) === true) {
-			$folder->getFile($name)->putContent($content);
+	private function writeRaw(ISimpleFolder $folder, array $file): void {
+		if ($folder->fileExists($file['name']) === true) {
+			$folder->getFile($file['name'])->putContent($file['content']);
 			return;
 		}
 
-		$folder->newFile($name, $content);
+		$folder->newFile($file['name'], $file['content']);
 	}//end writeRaw()
 }//end class

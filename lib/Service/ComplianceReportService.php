@@ -383,10 +383,8 @@ class ComplianceReportService implements ComplianceReportServiceInterface {
 	 * @spec openspec/specs/compliance-evidence/spec.md
 	 */
 	private function evaluatePair(array $pairDef, array $context): array {
-		$layers = $context['layers'];
-		$tokenSetMeta = $context['tokenSetMeta'];
-		$fgResolved = $this->resolveColorToken(token: $pairDef['fg'], layers: $layers);
-		$bgResolved = $this->resolveBackground(token: $pairDef['bg'], context: ['layers' => $layers, 'tokenSetMeta' => $tokenSetMeta]);
+		$fgResolved = $this->resolveColorToken(token: $pairDef['fg'], layers: $context['layers']);
+		$bgResolved = $this->resolveBackground(token: $pairDef['bg'], context: $context);
 		$fgColor = $this->parsedColor(resolved: $fgResolved);
 		$bgColor = $this->parsedColor(resolved: $bgResolved);
 		$entry = $this->pairEntry(pairDef: $pairDef, values: ['fg' => $fgResolved['value'], 'bg' => $bgResolved['value']]);
@@ -534,8 +532,7 @@ class ComplianceReportService implements ComplianceReportServiceInterface {
 			return $this->resolveVarChain(value: $declarations['--nldesign-color-background'], declarations: $declarations);
 		}
 
-		$theming = ($tokenSetMeta['theming'] ?? []);
-		$fallback = ($theming['background_color'] ?? null);
+		$fallback = ($tokenSetMeta['theming']['background_color'] ?? null);
 		if (is_string($fallback) === true && $fallback !== '') {
 			return ['value' => $fallback, 'unresolved' => null];
 		}
