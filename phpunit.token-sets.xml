@@ -4,7 +4,7 @@
     img/logos/ or the generated docs about them, and needs no Nextcloud runtime.
     scripts/token-set-gate.sh runs it, and the nightly token sync
     (.github/workflows/sync-tokens.yml) refuses to open a PR when it fails.
-    The full suite stays the authority in code-quality.yml; this is the subset that can
+    The full suite stays the authority in CI (.github/workflows/ci.yml); this is the subset that can
     run in the sync job.
 -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"

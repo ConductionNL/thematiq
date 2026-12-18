@@ -346,7 +346,7 @@ function allowedReason(selector: string): string | null {
  *
  * MEASURED, not assumed. CI pins
  * `nextcloud-test-refs: ["stable34", "stable32"]` (see
- * .github/workflows/code-quality.yml — openregister cannot install below 32),
+ * .github/workflow-sync.yml — openregister cannot install below 32),
  * and Playwright surveys entry [0], so THIS SPEC NOW RUNS ON NC 34. Probing
  * both versions with `lasuite` active, on /apps/files/ at rest:
  *
@@ -435,7 +435,7 @@ function deferredUntil(selector: string): { since: number; reason: string } | nu
  *
  * Same shape as SINCE, different precondition. CI builds its instance from a
  * `nextcloud/server` checkout plus `additional-apps`
- * (.github/workflows/code-quality.yml: openregister and nldesign, nothing
+ * (.github/workflow-sync.yml: openregister and nldesign, nothing
  * else). Several apps that ship inside the released Nextcloud tarball live in
  * their OWN repositories and are therefore absent from that fixture — and any
  * theme rule targeting their markup then matches nothing, on an instance where
