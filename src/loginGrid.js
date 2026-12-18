@@ -68,6 +68,25 @@ export function readGrid(win = window) {
 }
 
 /**
+ * Add the aside panel the grid mounts in, and mark the body for its layout.
+ *
+ * @param {Document} doc The document.
+ * @param {string} side The form side, 'start' or 'end'.
+ * @return {HTMLElement} The inner element to mount on.
+ */
+function addAside(doc, side) {
+	const panel = doc.createElement('aside')
+	panel.className = ASIDE
+	const inner = doc.createElement('div')
+	inner.className = ASIDE + '__inner thematiq-login-grid'
+	panel.appendChild(inner)
+	doc.body.appendChild(panel)
+	doc.body.setAttribute('data-thematiq-login-aside', '')
+	doc.body.setAttribute('data-thematiq-login-grid', side)
+	return inner
+}
+
+/**
  * Draw the panel and mount the grid in it, once.
  *
  * @param {{formSide: string, widgets: Array<object>}} grid The grid.
@@ -83,18 +102,7 @@ export function mountLoginGrid(grid, doc = document) {
 		return null
 	}
 	registerLoginWidgets()
-
-	const panel = doc.createElement('aside')
-	panel.className = ASIDE
-	const inner = doc.createElement('div')
-	inner.className = ASIDE + '__inner thematiq-login-grid'
-	panel.appendChild(inner)
-	doc.body.appendChild(panel)
-	doc.body.setAttribute('data-thematiq-login-aside', '')
-	doc.body.setAttribute(
-		'data-thematiq-login-grid',
-		grid.formSide === 'end' ? 'end' : 'start',
-	)
+	const inner = addAside(doc, grid.formSide === 'end' ? 'end' : 'start')
 
 	const app = createApp({
 		render: () =>

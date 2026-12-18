@@ -780,18 +780,27 @@ function loginStyles() {
  * @return {object} house, colour, buttonText, ground and name.
  */
 function previewLook(house, set) {
+	if (!house) {
+		// Nextcloud default keeps the stylesheet's ground (Nextcloud's own background).
+		return {
+			house,
+			colour: 'var(--color-primary-element)',
+			buttonText: 'var(--color-primary-element-text)',
+			ground: null,
+			name: 'Nextcloud',
+		}
+	}
 	const theming = set.theming || {}
-	const primary = house ? theming.primary_color : null
+	const primary = theming.primary_color
 	return {
 		house,
 		colour: primary || 'var(--color-primary-element)',
 		// The button text is the set's own pair, black or white on its primary: the page's
 		// --color-primary-element-text belongs to the viewer's theme, not to the set.
 		buttonText: readableOn(primary) || 'var(--color-primary-element-text)',
-		// Follow the house style: a plain ground in the set's colour. Nextcloud default keeps the
-		// stylesheet's ground (Nextcloud's own background).
-		ground: house ? previewGround(theming) : null,
-		name: house ? set.name : 'Nextcloud',
+		// Follow the house style: a plain ground in the set's colour.
+		ground: previewGround(theming),
+		name: set.name,
 	}
 }
 
