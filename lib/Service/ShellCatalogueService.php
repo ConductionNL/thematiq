@@ -198,24 +198,38 @@ class ShellCatalogueService {
 		// Optional: only a set that ships a dark variant has dark roles.
 		$dark = $this->files->darkDeclarations(appPath: $appPath, id: $id, store: $store);
 		if ($dark !== []) {
-			// A set that names no page background draws on Nextcloud's own,
-			// which is white in light and dark in dark. The light
-			// declarations carry the white; a dark page must not inherit it.
-			if (isset($dark['--nldesign-color-background']) === false) {
-				$dark['--nldesign-color-background'] = DarkPaletteService::NEXTCLOUD_DARK_MAIN_BACKGROUND;
-			}
-
-			$set['dark'] = ['tokens' => $this->mapper->mapDark(tokens: array_merge($light, $dark))];
-
-			// The dark variant's own values for the vocabulary, as its file states them.
-			$darkVocabulary = $this->vocabulary->ofDeclarations(declarations: $dark);
-			if ($darkVocabulary !== []) {
-				$set['dark']['vocabulary'] = $darkVocabulary;
-			}
+			$set['dark'] = $this->darkEntry(light: $light, dark: $dark);
 		}
 
 		return $set;
 	}//end entry()
+
+	/**
+	 * The dark variant of a catalogue entry: its role tokens and, where it has any, its own vocabulary.
+	 *
+	 * @param array<string, string> $light The light declarations of the set.
+	 * @param array<string, string> $dark The dark declarations, not empty.
+	 *
+	 * @return array<string, mixed> The `dark` block.
+	 */
+	private function darkEntry(array $light, array $dark): array {
+		// A set that names no page background draws on Nextcloud's own,
+		// which is white in light and dark in dark. The light
+		// declarations carry the white; a dark page must not inherit it.
+		if (isset($dark['--nldesign-color-background']) === false) {
+			$dark['--nldesign-color-background'] = DarkPaletteService::NEXTCLOUD_DARK_MAIN_BACKGROUND;
+		}
+
+		$block = ['tokens' => $this->mapper->mapDark(tokens: array_merge($light, $dark))];
+
+		// The dark variant's own values for the vocabulary, as its file states them.
+		$darkVocabulary = $this->vocabulary->ofDeclarations(declarations: $dark);
+		if ($darkVocabulary !== []) {
+			$block['vocabulary'] = $darkVocabulary;
+		}
+
+		return $block;
+	}//end darkEntry()
 
 	/**
 	 * The catalogue as the file that is committed: pretty printed, one trailing newline.
