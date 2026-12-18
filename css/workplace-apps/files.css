@@ -146,6 +146,7 @@
 	padding: 0 14px !important;
 	font-size: 14px !important;
 	font-weight: 600 !important;
+	--font-weight-element: 600;
 }
 
 :is(#content, #content-vue).app-files #app-content-vue .files-list__breadcrumbs {
@@ -220,6 +221,7 @@
 	background: var(--color-main-background) !important;
 	font-size: 13px !important;
 	font-weight: var(--thematiq-files-filter-weight, 600) !important;
+	--font-weight-element: var(--thematiq-files-filter-weight, 600);
 	color: var(--thematiq-files-filter-ink, var(--tq-files-ink-soft)) !important;
 }
 
