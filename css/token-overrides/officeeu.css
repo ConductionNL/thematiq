@@ -46,6 +46,7 @@
 		--thematiq-bar-muted: #b8b9cc;
 		--thematiq-bar-field: #1b1d49;
 		--thematiq-bar-field-border: #2e2e39;
+		--thematiq-bell-ring: #0a0b2e;
 		--thematiq-files-favorite-background: #ffe600;
 		--thematiq-files-favorite-ink: #020434;
 		--thematiq-files-favorite-ring: 0 0 0 2px var(--color-main-background);
@@ -78,6 +79,7 @@
 	--thematiq-bar-muted: #b8b9cc;
 	--thematiq-bar-field: #1b1d49;
 	--thematiq-bar-field-border: #2e2e39;
+	--thematiq-bell-ring: #0a0b2e;
 	--thematiq-files-favorite-background: #ffe600;
 	--thematiq-files-favorite-ink: #020434;
 	--thematiq-files-favorite-ring: 0 0 0 2px var(--color-main-background);

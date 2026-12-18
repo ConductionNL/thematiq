@@ -440,7 +440,8 @@ body:not(#body-login) #header .notifications-button__icon svg {
 /* The unread dot: Nextcloud draws its bell with a dot only while there is
  * something new; then the board's dot sits on the bell's shoulder, red
  * (--thematiq-bell-unread, the set's error red, css/error-contrast.css) with a
- * ring of the bar's own colour, a 13px square rounded 5px. */
+ * ring of the bar's own colour, a 13px square rounded 5px. A set changes the
+ * ring (--thematiq-bell-ring) and the rounding (--thematiq-bell-radius). */
 body:not(#body-login)
 	#header
 	#notifications
@@ -451,8 +452,8 @@ body:not(#body-login)
 	right: 10px;
 	width: 9px;
 	height: 9px;
-	border: 2px solid var(--color-main-background);
-	border-radius: 5px;
+	border: 2px solid var(--thematiq-bell-ring, var(--color-main-background));
+	border-radius: var(--thematiq-bell-radius, 5px);
 	background-color: var(
 		--thematiq-bell-unread,
 		var(--nldesign-color-error, var(--color-error))

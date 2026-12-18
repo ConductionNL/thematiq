@@ -262,6 +262,10 @@
 	--thematiq-bar-muted: #B8B9CC;
 	--thematiq-bar-field: #1B1D49;
 	--thematiq-bar-field-border: #2E2E39;
+	/* The unread mark on the bell: a yellow dot ringed in the bar's navy. */
+	--thematiq-bell-unread: #FFE600;
+	--thematiq-bell-ring: #020434;
+	--thematiq-bell-radius: 50%;
 	--thematiq-bar-field-height: 40px;
 	--thematiq-bar-field-radius: 8px;
 	--officeeu-bar: #020434;
