@@ -154,26 +154,46 @@ final class AppMenuExternalApp {
 			return null;
 		}
 
-		$clean = [];
-		$ids = [];
-		foreach ($apps as $index => $app) {
-			if (is_array($app) === false) {
-				return null;
-			}
-
-			$one = self::clean(app: $app, index: $index);
-			if ($one === null || isset($ids[$one['id']]) === true) {
-				return null;
-			}
-
-			$ids[$one['id']] = true;
-			$clean[] = $one;
+		$clean = array_map(static fn (mixed $app, int $index) => self::cleanOne(app: $app, index: $index), $apps, array_keys($apps));
+		if (self::distinct(clean: $clean) === false) {
+			return null;
 		}
 
 		usort($clean, static fn (array $a, array $b): int => ($a['order'] <=> $b['order']));
 
 		return $clean;
 	}//end cleanList()
+
+	/**
+	 * One external app of a list, checked; null when it is not an app row or not allowed.
+	 *
+	 * @param mixed $app The app as sent.
+	 * @param int $index Its position in the list.
+	 *
+	 * @return array<string, mixed>|null The clean app.
+	 */
+	private static function cleanOne(mixed $app, int $index): ?array {
+		if (is_array($app) === false) {
+			return null;
+		}
+
+		return self::clean(app: $app, index: $index);
+	}//end cleanOne()
+
+	/**
+	 * Whether every app of a checked list passed and no two share an id.
+	 *
+	 * @param array<int, array<string, mixed>|null> $clean The checked apps.
+	 *
+	 * @return bool True when all are clean and distinct.
+	 */
+	private static function distinct(array $clean): bool {
+		if (in_array(null, $clean, true) === true) {
+			return false;
+		}
+
+		return count(array_unique(array_column($clean, 'id'))) === count($clean);
+	}//end distinct()
 
 	/**
 	 * One external app checked: an id is made when none is given.
