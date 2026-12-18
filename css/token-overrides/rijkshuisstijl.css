@@ -57,7 +57,6 @@
 :root {
 	--thematiq-search-fixed: 1;
 	--thematiq-search-height: 44px;
-	--thematiq-search-border: 1px solid var(--nldesign-color-primary);
 	--thematiq-search-radius: 0;
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
@@ -579,6 +578,10 @@ html {
 	body:not(#body-login)
 	#header
 	:is(.unified-search-input__button, .unified-search-input__field) {
+	/* The edge names the primary here, not on :root: the header's dark scope
+	 * redefines it, and a var() in a token resolves where it is declared. */
+	--thematiq-search-border: 1px solid var(--nldesign-color-primary);
+
 	font-size: 17px !important;
 }
 
