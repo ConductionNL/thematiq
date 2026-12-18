@@ -535,20 +535,23 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 			return null;
 		}
 
-		$data = json_decode($response->getBody(), true);
-		if (is_array($data) === false || isset($data['files']) === false || is_array($data['files']) === false) {
+		return $this->filenamesOf(data: json_decode($response->getBody(), true));
+	}//end fetchChangedPaths()
+
+	/**
+	 * The file names of a compare answer, or null when it carries no files list.
+	 *
+	 * @param mixed $data The decoded compare answer.
+	 *
+	 * @return array<int, string>|null
+	 */
+	private function filenamesOf(mixed $data): ?array {
+		if (is_array($data) === false || is_array($data['files'] ?? null) === false) {
 			return null;
 		}
 
-		$paths = [];
-		foreach ($data['files'] as $file) {
-			if (isset($file['filename']) === true && is_string($file['filename']) === true) {
-				$paths[] = $file['filename'];
-			}
-		}
-
-		return $paths;
-	}//end fetchChangedPaths()
+		return array_values(array_filter(array_column($data['files'], 'filename'), 'is_string'));
+	}//end filenamesOf()
 
 	/**
 	 * Derive the compare-API URL from the pinned manifest URL by replacing
