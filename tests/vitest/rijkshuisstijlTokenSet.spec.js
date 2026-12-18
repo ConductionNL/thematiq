@@ -391,6 +391,8 @@ describe('the Rijkshuisstijl override layer', () => {
 		const flags = rules.find((rule) => rule.selector === 'html')
 		expect(flags.body).toContain('--thematiq-quick-add-labelled: 1')
 		expect(flags.body).toContain('--thematiq-bell-count: 1')
+		expect(flags.body).toContain('--thematiq-bell-badge-fixed: 1')
+		expect(flags.body).toContain('--thematiq-bell-size: 24px')
 		const bar = rules.find(
 			(rule) => rule.selector === ':root body:not(#body-login) #header',
 		)

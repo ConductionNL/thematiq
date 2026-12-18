@@ -138,7 +138,7 @@
 }
 
 /* `--thematiq-bell-badge-fixed: 1`: the bell's round badge and its count from
- * `--thematiq-bell-size`, `-top`, `-right`, `-pad`. */
+ * `--thematiq-bell-size`, `-top`, `-right`, `-pad`, `-font-size`. */
 @container style(--thematiq-bell-badge-fixed: 1) {
 	:root
 		body:not(#body-login)
@@ -170,7 +170,7 @@
 		min-width: var(--thematiq-bell-size, 18px);
 		padding: 0 var(--thematiq-bell-pad, 5px);
 		color: var(--thematiq-bell-unread-text);
-		font-size: 11px;
+		font-size: var(--thematiq-bell-font-size, 11px);
 		font-weight: 700;
 		line-height: var(--thematiq-bell-size, 18px);
 	}

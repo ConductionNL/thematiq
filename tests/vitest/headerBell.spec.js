@@ -125,11 +125,11 @@ describe('the KVK bell', () => {
 		expect(rule).toMatch(/content: attr\(data-thematiq-bell-count\);/)
 		expect(rule).toMatch(/min-width: var\(--thematiq-bell-size, 18px\);/)
 		expect(rule).toMatch(/color: var\(--thematiq-bell-unread-text\);/)
-		expect(rule).toMatch(/font-size: 11px;/)
+		expect(rule).toMatch(/font-size: var\(--thematiq-bell-font-size, 11px\);/)
 		expect(rule).toMatch(/font-weight: 700;/)
 	})
 
-	it.each(['kvk', 'zuidwaard', 'frankendesk'])(
+	it.each(['kvk', 'zuidwaard', 'frankendesk', 'rijkshuisstijl'])(
 		'lets %s ask for the number and the shared badge',
 		(name) => {
 			const sheet = read('css/token-overrides/' + name + '.css')

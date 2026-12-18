@@ -425,6 +425,12 @@ html {
 	--thematiq-quick-add-labelled: 1;
 	--thematiq-quick-add-own-only: 1;
 	--thematiq-bell-count: 1;
+	--thematiq-bell-badge-fixed: 1;
+	--thematiq-bell-size: 24px;
+	--thematiq-bell-top: 2px;
+	--thematiq-bell-right: 2px;
+	--thematiq-bell-pad: 8px;
+	--thematiq-bell-font-size: 14px;
 }
 
 :root body:not(#body-login) {
@@ -691,39 +697,6 @@ html {
    person (the board draws none). */
 :root body:not(#x):not(#y) #header .unified-search-menu {
 	flex: 0 1 247px;
-}
-
-:root
-	body:not(#body-login)
-	#header
-	#notifications
-	.header-menu__trigger:has(.notification__dot)::after {
-	top: 2px;
-	right: 2px;
-	width: 24px;
-	height: 24px;
-	box-sizing: border-box;
-	border: 0;
-	border-radius: 12px;
-	background-color: var(--thematiq-bell-unread);
-}
-
-:root
-	body:not(#body-login)
-	#header
-	#notifications
-	.header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
-	content: attr(data-thematiq-bell-count);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: auto;
-	min-width: 24px;
-	padding: 2px 8px;
-	color: var(--thematiq-bell-unread-text);
-	font-size: 14px;
-	font-weight: 700;
-	line-height: 20px;
 }
 
 :root body:not(#body-login) #header .header-end > :has(+ #user-menu)::after {
