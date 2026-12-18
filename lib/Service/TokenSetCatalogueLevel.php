@@ -80,24 +80,23 @@ final class TokenSetCatalogueLevel {
 			return $stored[0];
 		}
 
-		return $this->remember(store: $store, slot: [$key => $measure()]);
+		return $this->remember(store: $store, slot: ['key' => $key, 'level' => $measure()]);
 	}//end level()
 
 	/**
 	 * Keep a freshly measured level in app data, so the next miss reads it back.
 	 *
 	 * @param AuditWarningsStore $store The app-data store.
-	 * @param array<string, string|null> $slot The key and the measured level (null is not kept).
+	 * @param array{key: string, level: string|null} $slot The key and the measured level (null is not kept).
 	 *
 	 * @return string|null The level.
 	 */
 	private function remember(AuditWarningsStore $store, array $slot): ?string {
-		$level = current($slot);
-		if ($level !== null) {
-			$store->put(key: (string)key($slot), warnings: [$level]);
+		if ($slot['level'] !== null) {
+			$store->put(key: $slot['key'], warnings: [$slot['level']]);
 		}
 
-		return $level;
+		return $slot['level'];
 	}//end remember()
 
 	/**

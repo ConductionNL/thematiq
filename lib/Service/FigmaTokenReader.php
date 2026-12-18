@@ -257,7 +257,7 @@ class FigmaTokenReader {
 	 * the extension, a plain value becomes a CSS value, and a cycle or a value that is no
 	 * CSS value is left out with its reason.
 	 *
-	 * @param array<string, mixed> $leaf   The leaf, with its `dotted` path and CSS `name`.
+	 * @param array<string, mixed> $leaf The leaf, with its `dotted` path and CSS `name`.
 	 * @param array<string, mixed> $leaves Every leaf of the document.
 	 *
 	 * @return array{0: array<string, mixed>|null, 1: string|null, 2: string|null} The token to keep, the CSS value, the skip reason.

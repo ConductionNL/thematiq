@@ -186,6 +186,8 @@ final class AppMenuExternalApp {
 	 * @param array<int, array<string, mixed>|null> $clean The checked apps.
 	 *
 	 * @return bool True when all are clean and distinct.
+	 *
+	 * @psalm-assert-if-true list<array<string, mixed>> $clean
 	 */
 	private static function distinct(array $clean): bool {
 		if (in_array(null, $clean, true) === true) {
