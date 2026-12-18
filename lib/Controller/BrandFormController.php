@@ -243,6 +243,17 @@ class BrandFormController extends Controller {
 			return null;
 		}
 
+		return $this->checkLogo(file: $file);
+	}//end readLogo()
+
+	/**
+	 * Check an uploaded logo for size, type and content.
+	 *
+	 * @param array<mixed> $file The uploaded file entry.
+	 *
+	 * @return array{path: string, contents: string}|JSONResponse The asset, or an error.
+	 */
+	private function checkLogo(array $file): array|JSONResponse {
 		$extension = strtolower(pathinfo((string)($file['name'] ?? ''), PATHINFO_EXTENSION));
 		$size = (int)($file['size'] ?? 0);
 		if ($size > CustomTokenSetValidator::MAX_SIZE) {
@@ -255,7 +266,7 @@ class BrandFormController extends Controller {
 		}
 
 		return ['path' => 'logo.' . $extension, 'contents' => $contents];
-	}//end readLogo()
+	}//end checkLogo()
 
 	/**
 	 * Whether the bytes are an image of the claimed type.

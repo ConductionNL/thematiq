@@ -83,9 +83,7 @@ class AppMenuIcons {
 	 */
 	public function store(string $bytes): ?string {
 		$mime = $this->sniffer->type(bytes: $bytes);
-		if (strlen($bytes) > self::MAX_BYTES || $mime === null || isset(self::TYPES[$mime]) === false
-			|| ($mime === 'image/svg+xml' && $this->sniffer->isSafeSvg(svg: $bytes) === false)
-		) {
+		if ($mime === null || $this->acceptable(bytes: $bytes, mime: $mime) === false) {
 			return null;
 		}
 
@@ -98,6 +96,20 @@ class AppMenuIcons {
 
 		return $id;
 	}//end store()
+
+	/**
+	 * Whether the bytes are a small icon of an allowed type, an SVG only when it is safe.
+	 *
+	 * @param string $bytes The file.
+	 * @param string $mime The sniffed type.
+	 *
+	 * @return bool True when the icon may be kept.
+	 */
+	private function acceptable(string $bytes, string $mime): bool {
+		return strlen($bytes) <= self::MAX_BYTES
+			&& isset(self::TYPES[$mime]) === true
+			&& ($mime !== 'image/svg+xml' || $this->sniffer->isSafeSvg(svg: $bytes) === true);
+	}//end acceptable()
 
 	/**
 	 * Read an icon.

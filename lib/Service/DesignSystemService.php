@@ -326,13 +326,24 @@ class DesignSystemService {
 		// id/name/description/theming but no design_system) would resolve to NO
 		// icon pack instead of the Dutch packs, silently breaking the
 		// "Dutch government → Dutch icons" contract.
-		$designSystemId = ($tokenSetMeta['design_system'] ?? '');
-		if (is_string($designSystemId) === false || $designSystemId === '') {
-			$designSystemId = 'nldesign';
+		return $this->getIconPacks(designSystemId: $this->designSystemOf(meta: $tokenSetMeta));
+	}//end resolveActiveIconPacks()
+
+	/**
+	 * The design system a token set names, `nldesign` when it omits one.
+	 *
+	 * @param array<string, mixed> $meta The token set's manifest entry.
+	 *
+	 * @return string The design system id.
+	 */
+	private function designSystemOf(array $meta): string {
+		$designSystemId = ($meta['design_system'] ?? '');
+		if (is_string($designSystemId) === true && $designSystemId !== '') {
+			return $designSystemId;
 		}
 
-		return $this->getIconPacks(designSystemId: $designSystemId);
-	}//end resolveActiveIconPacks()
+		return 'nldesign';
+	}//end designSystemOf()
 
 	/**
 	 * Resolve an icon name to its `imagePath`-relative path within the

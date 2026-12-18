@@ -324,12 +324,12 @@ class CustomCssValidator {
 				continue;
 			}
 
-			if ($char === '"' || $char === "'") {
+			if (in_array($char, ['"', "'"], true) === true) {
 				$i = $this->skipQuoted(css: $css, start: $i, length: $length, quote: $char);
 				continue;
 			}
 
-			if ($char === '{' || $char === '}') {
+			if (in_array($char, ['{', '}'], true) === true) {
 				$braces[] = $char;
 			}
 		}//end for

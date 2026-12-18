@@ -261,17 +261,28 @@ class DocumentAssetService implements DocumentAssetServiceInterface {
 			return ['errors' => [], 'value' => null];
 		}
 
-		$line = null;
-		if (is_array($section) === true && is_string($section['footerLine'] ?? null) === true) {
-			$line = trim($section['footerLine']);
-		}
-
+		$line = $this->footerLineOf(section: $section);
 		if ($line === null || mb_strlen($line) > self::MAX_FOOTER_LINE || preg_match('/[\r\n]/', $line) === 1) {
 			return ['errors' => ['"documentStyle.footerLine" must be one line of at most 200 characters.'], 'value' => null];
 		}
 
 		return ['errors' => [], 'value' => $line];
 	}//end validateBundle()
+
+	/**
+	 * The footer line a `documentStyle` section carries, trimmed.
+	 *
+	 * @param mixed $section The section.
+	 *
+	 * @return string|null The line, or null when the section has none.
+	 */
+	private function footerLineOf(mixed $section): ?string {
+		if (is_array($section) === true && is_string($section['footerLine'] ?? null) === true) {
+			return trim($section['footerLine']);
+		}
+
+		return null;
+	}//end footerLineOf()
 
 	/**
 	 * The image type of a file from its first bytes.

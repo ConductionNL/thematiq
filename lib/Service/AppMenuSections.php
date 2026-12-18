@@ -152,13 +152,24 @@ class AppMenuSections {
 			}
 		}
 
+		return $app + self::hrefOf(row: $row);
+	}//end app()
+
+	/**
+	 * The app's own link, when it is a path on this server.
+	 *
+	 * @param array<mixed> $row The app as written.
+	 *
+	 * @return array{href?: string} The link, or nothing.
+	 */
+	private static function hrefOf(array $row): array {
 		$href = ($row['href'] ?? null);
 		if (self::isLocalPath(path: $href) === true) {
-			$app['href'] = $href;
+			return ['href' => $href];
 		}
 
-		return $app;
-	}//end app()
+		return [];
+	}//end hrefOf()
 
 	/**
 	 * Whether a value is a path on this server: a leading slash, then letters,

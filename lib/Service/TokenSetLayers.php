@@ -246,15 +246,7 @@ class TokenSetLayers {
 	 */
 	private function tokenLayers(string $tokenSet): array {
 		$chain = $this->chain->members(tokenSet: $tokenSet);
-		$layers = [];
-		foreach ($chain as $member) {
-			$tokenLayer = $this->entries->file(layer: 'tokens', file: 'tokens/' . $member);
-			if ($member === self::STOCK_TOKEN_SET) {
-				$tokenLayer = ($this->entries->stockTokens() ?? $tokenLayer);
-			}
-
-			$layers[] = $tokenLayer;
-		}
+		$layers = array_map($this->memberTokens(...), $chain);
 
 		$logo = ($this->brandLogo ?? $this->logoLayer->layer(tokenSet: $this->logoOwner(chain: $chain)));
 		if ($logo !== null) {
@@ -278,6 +270,22 @@ class TokenSetLayers {
 
 		return $layers;
 	}//end tokenLayers()
+
+	/**
+	 * The token file layer of one set of the chain.
+	 *
+	 * @param string $member The set id.
+	 *
+	 * @return array{layer: string, kind: string, file?: string, name?: string, css?: string, id?: string} The layer.
+	 */
+	private function memberTokens(string $member): array {
+		$tokenLayer = $this->entries->file(layer: 'tokens', file: 'tokens/' . $member);
+		if ($member === self::STOCK_TOKEN_SET) {
+			return ($this->entries->stockTokens() ?? $tokenLayer);
+		}
+
+		return $tokenLayer;
+	}//end memberTokens()
 
 	/**
 	 * The generated dark variant, then the dark logo as an absolute url after

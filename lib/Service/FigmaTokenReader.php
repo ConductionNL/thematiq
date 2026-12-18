@@ -229,32 +229,7 @@ class FigmaTokenReader {
 		$cssOnly = (array)($document['$extensions'][self::EXTENSION]['cssOnly'] ?? []);
 
 		foreach ($leaves as $dotted => $leaf) {
-			$name = '--' . implode('-', $leaf['path']);
-			if (preg_match('/^--[a-z][a-z0-9]*-[a-z0-9-]+$/', $name) !== 1) {
-				continue;
-			}
-
-			$value = $leaf['token']['$value'];
-			if ((new FigmaCssValue())->cycles(start: $dotted, leaves: $leaves) === true) {
-				$skipped[] = ['path' => $dotted, 'reason' => 'alias-cycle'];
-				$this->set(tree: $document, path: $leaf['path'], token: null);
-				continue;
-			}
-
-			if (is_scalar($value) === false || ($leaf['token']['$type'] ?? null) === 'color') {
-				$leaf['token']['$extensions'][self::EXTENSION]['cssVariable'] ??= $name;
-				$this->set(tree: $document, path: $leaf['path'], token: $leaf['token']);
-				continue;
-			}
-
-			$css = (new FigmaCssValue())->cssValue(value: $value, leaves: $leaves);
-			$this->set(tree: $document, path: $leaf['path'], token: null);
-			if ($css === null) {
-				$skipped[] = ['path' => $dotted, 'reason' => 'value-not-a-css-value'];
-				continue;
-			}
-
-			$cssOnly[$name] = $css;
+			$this->nameLeaf(document: $document, dotted: (string)$dotted, leaf: $leaf, leaves: $leaves, cssOnly: $cssOnly, skipped: $skipped);
 		}
 
 		$document['$extensions'][self::EXTENSION]['setId'] = self::UPLOAD_ID;
@@ -262,6 +237,47 @@ class FigmaTokenReader {
 
 		return $document;
 	}//end named()
+
+	/**
+	 * Name one token: keep a colour as a token, send another plain value to `cssOnly`, or report it skipped.
+	 *
+	 * @param array<string, mixed> $document The document, changed in place.
+	 * @param string $dotted The token's dotted path.
+	 * @param array<string, mixed> $leaf The token and its path.
+	 * @param array<string, mixed> $leaves Every token of the document by dotted path.
+	 * @param array<string, string> $cssOnly The plain CSS values by variable name, appended to.
+	 * @param array<int, array{path: string, reason: string}> $skipped Appended to.
+	 *
+	 * @return void
+	 */
+	private function nameLeaf(array &$document, string $dotted, array $leaf, array $leaves, array &$cssOnly, array &$skipped): void {
+		$name = '--' . implode('-', $leaf['path']);
+		if (preg_match('/^--[a-z][a-z0-9]*-[a-z0-9-]+$/', $name) !== 1) {
+			return;
+		}
+
+		$value = $leaf['token']['$value'];
+		if ((new FigmaCssValue())->cycles(start: $dotted, leaves: $leaves) === true) {
+			$skipped[] = ['path' => $dotted, 'reason' => 'alias-cycle'];
+			$this->set(tree: $document, path: $leaf['path'], token: null);
+			return;
+		}
+
+		if (is_scalar($value) === false || ($leaf['token']['$type'] ?? null) === 'color') {
+			$leaf['token']['$extensions'][self::EXTENSION]['cssVariable'] ??= $name;
+			$this->set(tree: $document, path: $leaf['path'], token: $leaf['token']);
+			return;
+		}
+
+		$css = (new FigmaCssValue())->cssValue(value: $value, leaves: $leaves);
+		$this->set(tree: $document, path: $leaf['path'], token: null);
+		if ($css === null) {
+			$skipped[] = ['path' => $dotted, 'reason' => 'value-not-a-css-value'];
+			return;
+		}
+
+		$cssOnly[$name] = $css;
+	}//end nameLeaf()
 
 	/**
 	 * Replace the token at a path, or remove it.

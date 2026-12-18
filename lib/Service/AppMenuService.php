@@ -254,21 +254,7 @@ class AppMenuService {
 				return;
 			}
 
-			// Before the classic style's return, so both menu styles lose the button.
-			if (($menu['settings']['showContactsMenu'] ?? AppMenuSettings::DEFAULTS['showContactsMenu']) === false) {
-				$this->emitNoContactsStyle();
-			}
-
-			$workplace = ($menu['settings']['style'] ?? AppMenuSettings::DEFAULTS['style']) !== 'classic';
-			if ($workplace === false && ($menu['admin'] ?? false) !== true) {
-				return;
-			}
-
-			$this->initialState->provideInitialState(self::STATE_KEY, $menu);
-			$this->emitScript();
-			if ($workplace === true) {
-				$this->emitMenuStyle();
-			}
+			$this->emitMenu(menu: $menu);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: the apps menu sections failed for this render; the menu keeps one grid.',
@@ -276,6 +262,31 @@ class AppMenuService {
 			);
 		}
 	}//end inject()
+
+	/**
+	 * Emit the menu's state, script and style for a page with a workplace header.
+	 *
+	 * @param array<string, mixed> $menu The menu.
+	 *
+	 * @return void
+	 */
+	private function emitMenu(array $menu): void {
+		// Before the classic style's return, so both menu styles lose the button.
+		if (($menu['settings']['showContactsMenu'] ?? AppMenuSettings::DEFAULTS['showContactsMenu']) === false) {
+			$this->emitNoContactsStyle();
+		}
+
+		$workplace = ($menu['settings']['style'] ?? AppMenuSettings::DEFAULTS['style']) !== 'classic';
+		if ($workplace === false && ($menu['admin'] ?? false) !== true) {
+			return;
+		}
+
+		$this->initialState->provideInitialState(self::STATE_KEY, $menu);
+		$this->emitScript();
+		if ($workplace === true) {
+			$this->emitMenuStyle();
+		}
+	}//end emitMenu()
 
 	/**
 	 * The menu for a page whose header style resolves to `workplace`, with the list's state

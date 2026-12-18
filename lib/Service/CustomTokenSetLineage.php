@@ -127,14 +127,25 @@ final class CustomTokenSetLineage {
 		$id = ($raw['id'] ?? null);
 		$brand = ($raw['brand'] ?? null);
 		$idKnown = (is_string($id) === true && is_array($this->sourceRecords()[$id] ?? null) === true);
-		// A brand key is the source's own theme id or class name: any text without control characters.
-		$brandValid = (is_string($brand) === true && $brand !== '' && preg_match('/[\x00-\x1F\x7F]/', $brand) === 0);
-		if ($idKnown === false || $brandValid === false) {
+		if ($idKnown === false || $this->isBrandKey(brand: $brand) === false) {
 			return null;
 		}
 
 		return ['id' => $id, 'brand' => $brand];
 	}//end source()
+
+	/**
+	 * Whether a value is a brand key: the source's own theme id or class name, any text without control characters.
+	 *
+	 * @param mixed $brand The value.
+	 *
+	 * @return bool True for a usable brand key.
+	 *
+	 * @psalm-assert-if-true string $brand
+	 */
+	private function isBrandKey(mixed $brand): bool {
+		return is_string($brand) === true && $brand !== '' && preg_match('/[\x00-\x1F\x7F]/', $brand) === 0;
+	}//end isBrandKey()
 
 	/**
 	 * This server's multi-brand source records, as {@see MultiBrandImportService::records()} stores them.

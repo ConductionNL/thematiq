@@ -331,16 +331,38 @@ class CustomOverridesService {
 		$declared = (new SetFileReader())->darkDeclarations(appPath: dirname(__DIR__, 2), id: $setId, store: $this->storage->store);
 		$dark = [];
 		foreach (TokenRegistry::getTokens() as $name => $meta) {
-			$token = TokenRegistry::mappedToken(tokenName: $name);
-			if ($token !== null && isset($declared[$token]) === true
-				&& ($meta['settable'] ?? false) !== true && $this->values->hasDarkValue(meta: $meta) === true
-			) {
-				$dark[$name] = $declared[$token];
+			$value = $this->darkOf(name: $name, meta: $meta, declared: $declared);
+			if ($value !== null) {
+				$dark[$name] = $value;
 			}
 		}
 
 		return $dark;
 	}//end setDark()
+
+	/**
+	 * The dark value a set declares for one editor token, null when it gets none.
+	 *
+	 * @param string $name The editor token.
+	 * @param array<string, mixed> $meta Its registry entry.
+	 * @param array<string, string> $declared The set's dark declarations by mapped token.
+	 *
+	 * @return string|null The dark value.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - TokenRegistry uses static methods by design
+	 */
+	private function darkOf(string $name, array $meta, array $declared): ?string {
+		$token = TokenRegistry::mappedToken(tokenName: $name);
+		if ($token === null || isset($declared[$token]) === false) {
+			return null;
+		}
+
+		if (($meta['settable'] ?? false) === true || $this->values->hasDarkValue(meta: $meta) === false) {
+			return null;
+		}
+
+		return $declared[$token];
+	}//end darkOf()
 
 	/**
 	 * The set a call is about: the one named, else the instance's active set.

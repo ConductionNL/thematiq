@@ -118,6 +118,19 @@ class AppMenuCreateItems {
 			return null;
 		}
 
+		return self::decorate(item: $item, row: $row, label: $label);
+	}//end item()
+
+	/**
+	 * Add the label and the icon to an entry's target.
+	 *
+	 * @param array<string, mixed> $item The target.
+	 * @param array<mixed> $row The entry as written.
+	 * @param string|null $label The resolved label.
+	 *
+	 * @return array<string, mixed> The entry.
+	 */
+	private static function decorate(array $item, array $row, ?string $label): array {
 		if ($label !== null) {
 			$item['label'] = $label;
 		}
@@ -128,7 +141,7 @@ class AppMenuCreateItems {
 		}
 
 		return $item;
-	}//end item()
+	}//end decorate()
 
 	/**
 	 * What an entry does: the app's own action, a Files kind, or a local page.
@@ -147,6 +160,17 @@ class AppMenuCreateItems {
 			return ['kind' => $kind];
 		}
 
+		return self::pageTarget(row: $row);
+	}//end target()
+
+	/**
+	 * A local page target, with the app it belongs to when named.
+	 *
+	 * @param array<mixed> $row The entry as written.
+	 *
+	 * @return array<string, mixed>|null The target, or null when the href is not a local path.
+	 */
+	private static function pageTarget(array $row): ?array {
 		$href = ($row['href'] ?? null);
 		if (self::isLocalPath(path: $href) === false) {
 			return null;
@@ -160,7 +184,7 @@ class AppMenuCreateItems {
 		}
 
 		return $item;
-	}//end target()
+	}//end pageTarget()
 
 	/**
 	 * Whether a value is a path on this server: a leading slash, then letters,

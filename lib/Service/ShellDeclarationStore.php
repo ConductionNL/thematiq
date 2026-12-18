@@ -135,8 +135,19 @@ final class ShellDeclarationStore {
 			return null;
 		}
 
+		return $this->onlyStrings(map: $stored['declarations']);
+	}//end kept()
+
+	/**
+	 * The map when every name and value is a string, else null.
+	 *
+	 * @param array<mixed> $map The stored map.
+	 *
+	 * @return array<string, string>|null The map.
+	 */
+	private function onlyStrings(array $map): ?array {
 		$declarations = [];
-		foreach ($stored['declarations'] as $name => $value) {
+		foreach ($map as $name => $value) {
 			if (is_string($name) === false || is_string($value) === false) {
 				return null;
 			}
@@ -145,7 +156,7 @@ final class ShellDeclarationStore {
 		}
 
 		return $declarations;
-	}//end kept()
+	}//end onlyStrings()
 
 	/**
 	 * Keep freshly resolved declarations; a failed write only means the next read resolves again.

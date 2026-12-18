@@ -323,13 +323,26 @@ class DenhaagContrastPairs {
 				if ($level === 0) {
 					return $this->callParts(value: $value, span: [$open, $comma, $i]);
 				}
-			} elseif ($char === ',' && $level === 1 && $comma === null) {
+			} elseif ($this->isFirstTopComma(char: $char, level: $level, comma: $comma) === true) {
 				$comma = $i;
 			}
 		}//end for
 
 		return null;
 	}//end cutCall()
+
+	/**
+	 * Whether a character is the first comma at the top level of a call.
+	 *
+	 * @param string   $char  The character.
+	 * @param int      $level The parenthesis depth.
+	 * @param int|null $comma The offset of the comma already found, or null.
+	 *
+	 * @return bool True for the first top-level comma.
+	 */
+	private function isFirstTopComma(string $char, int $level, ?int $comma): bool {
+		return $char === ',' && $level === 1 && $comma === null;
+	}//end isFirstTopComma()
 
 	/**
 	 * The reference and the fallback of a var() call whose parentheses were found.

@@ -53,19 +53,43 @@ class AuditArrayDiff {
 		}
 
 		if ($isList === true) {
-			$oldValues = array_map($this->identityOf(...), $old);
-			$newValues = array_map($this->identityOf(...), $new);
-
-			return array_values(
-				array_unique(
-					array_merge(
-						array_diff($oldValues, $newValues),
-						array_diff($newValues, $oldValues)
-					)
-				)
-			);
+			return $this->listDiff(old: $old, new: $new);
 		}
 
+		return $this->mapDiff(old: $old, new: $new);
+	}//end changed()
+
+	/**
+	 * The list values that are in one list and not in the other.
+	 *
+	 * @param array<int|string, mixed> $old The prior list.
+	 * @param array<int|string, mixed> $new The new list.
+	 *
+	 * @return array<int, int|string> The changed values.
+	 */
+	private function listDiff(array $old, array $new): array {
+		$oldValues = array_map($this->identityOf(...), $old);
+		$newValues = array_map($this->identityOf(...), $new);
+
+		return array_values(
+			array_unique(
+				array_merge(
+					array_diff($oldValues, $newValues),
+					array_diff($newValues, $oldValues)
+				)
+			)
+		);
+	}//end listDiff()
+
+	/**
+	 * The keys that are in one map and not in the other, plus those whose value differs.
+	 *
+	 * @param array<int|string, mixed> $old The prior map.
+	 * @param array<int|string, mixed> $new The new map.
+	 *
+	 * @return array<int, int|string> The changed keys.
+	 */
+	private function mapDiff(array $old, array $new): array {
 		$oldKeys = array_keys($old);
 		$newKeys = array_keys($new);
 
@@ -81,7 +105,7 @@ class AuditArrayDiff {
 		}
 
 		return array_values(array_unique($changed));
-	}//end changed()
+	}//end mapDiff()
 
 	/**
 	 * Whether every item of a list is an entry with a string `group`.

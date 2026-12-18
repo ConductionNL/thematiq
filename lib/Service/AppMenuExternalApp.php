@@ -154,14 +154,32 @@ final class AppMenuExternalApp {
 			return null;
 		}
 
+		$clean = self::cleanEach(apps: $apps);
+		if ($clean === null) {
+			return null;
+		}
+
+		usort($clean, static fn (array $a, array $b): int => ($a['order'] <=> $b['order']));
+
+		return $clean;
+	}//end cleanList()
+
+	/**
+	 * Every app checked, null when one is not allowed or an id repeats.
+	 *
+	 * @param array<mixed> $apps The apps as sent.
+	 *
+	 * @return array<int, array<string, mixed>>|null The clean apps in the order sent.
+	 */
+	private static function cleanEach(array $apps): ?array {
 		$clean = [];
 		$ids = [];
 		foreach ($apps as $index => $app) {
-			if (is_array($app) === false) {
-				return null;
+			$one = null;
+			if (is_array($app) === true) {
+				$one = self::clean(app: $app, index: $index);
 			}
 
-			$one = self::clean(app: $app, index: $index);
 			if ($one === null || isset($ids[$one['id']]) === true) {
 				return null;
 			}
@@ -170,10 +188,8 @@ final class AppMenuExternalApp {
 			$clean[] = $one;
 		}
 
-		usort($clean, static fn (array $a, array $b): int => ($a['order'] <=> $b['order']));
-
 		return $clean;
-	}//end cleanList()
+	}//end cleanEach()
 
 	/**
 	 * One external app checked: an id is made when none is given.
@@ -333,14 +349,36 @@ final class AppMenuExternalApp {
 			return null;
 		}
 
+		return (self::libraryIcon(value: $value) ?? self::uploadIcon(value: $value));
+	}//end icon()
+
+	/**
+	 * `{library: <name>}` when the icon names one in the library.
+	 *
+	 * @param array<mixed> $value The icon.
+	 *
+	 * @return array<string, string>|null The icon.
+	 */
+	private static function libraryIcon(array $value): ?array {
 		if (is_string($value['library'] ?? null) === true && isset(self::icons()[$value['library']]) === true) {
 			return ['library' => $value['library']];
 		}
 
+		return null;
+	}//end libraryIcon()
+
+	/**
+	 * `{upload: <id>}` when the icon names a well-formed uploaded icon.
+	 *
+	 * @param array<mixed> $value The icon.
+	 *
+	 * @return array<string, string>|null The icon.
+	 */
+	private static function uploadIcon(array $value): ?array {
 		if (is_string($value['upload'] ?? null) === true && preg_match(AppMenuIcons::ID_PATTERN, $value['upload']) === 1) {
 			return ['upload' => $value['upload']];
 		}
 
 		return null;
-	}//end icon()
+	}//end uploadIcon()
 }//end class

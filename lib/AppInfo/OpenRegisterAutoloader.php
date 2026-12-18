@@ -132,20 +132,7 @@ final class OpenRegisterAutoloader {
 				return true;
 			}
 
-			$path = rtrim($manager->getAppPath(self::OPENREGISTER_APP_ID), '/');
-			if (is_dir($path . '/lib') === false) {
-				return false;
-			}
-
-			self::$loader = static function (string $class) use ($path): void {
-				$file = self::classFile(appPath: $path, class: $class);
-				if ($file !== null && is_file($file) === true) {
-					include_once $file;
-				}
-			};
-			spl_autoload_register(self::$loader);
-
-			return true;
+			return $this->wire(path: rtrim($manager->getAppPath(self::OPENREGISTER_APP_ID), '/'));
 		} catch (Throwable) {
 			// OpenRegister absent, disabled, or the server container is not
 			// available (unit tests). The caller degrades as designed. Never
@@ -154,6 +141,29 @@ final class OpenRegisterAutoloader {
 			return false;
 		}//end try
 	}//end ensure()
+
+	/**
+	 * Put the OpenRegister class loader on the SPL chain.
+	 *
+	 * @param string $path OpenRegister's app path.
+	 *
+	 * @return bool True when the loader is registered, false when OpenRegister has no lib/.
+	 */
+	private function wire(string $path): bool {
+		if (is_dir($path . '/lib') === false) {
+			return false;
+		}
+
+		self::$loader = static function (string $class) use ($path): void {
+			$file = self::classFile(appPath: $path, class: $class);
+			if ($file !== null && is_file($file) === true) {
+				include_once $file;
+			}
+		};
+		spl_autoload_register(self::$loader);
+
+		return true;
+	}//end wire()
 
 	/**
 	 * Take the loader off the SPL chain (tests, and OpenRegister disabled).
