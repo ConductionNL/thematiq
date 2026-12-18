@@ -232,9 +232,6 @@ body:not(#body-login) {
 }
 
 /* The create button: 42px, square, 15px regular. */
-:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__primary-action {
-	padding: 0;
-}
 
 :is(#content, #content-vue)
 	#app-navigation-vue
@@ -257,13 +254,6 @@ body:not(#body-login) {
 }
 
 /* A group caption: 6px above its first entry, 20px under the group before. */
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
-	display: block !important;
-	flex-shrink: 0;
-	height: auto !important;
-	margin-top: 18px;
-	padding: 0 10px 4px;
-}
 
 :is(#content, #content-vue)
 	#app-navigation-vue
@@ -349,22 +339,9 @@ body:not(#body-login) {
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
-	padding: 0;
 	font-size: 14px !important;
 	font-weight: inherit;
 	line-height: 34px;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__utils {
-	margin: 0 !important;
-	padding: 0 10px 0 0 !important;
-}
-
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-entry__counter-wrapper {
-	margin: 0 !important;
-	padding: 0 !important;
 }
 
 /* The entry you are on: the soft wash, its label and icon in the deep gold. */

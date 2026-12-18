@@ -139,14 +139,8 @@ body:not(#body-login) {
 /*
  * THE STANDARD APPS: CARDS ON THE SURFACE (the DqTokens board;
  * openspec/changes/workplace-layout-standard-apps/specs/workplace-layout/spec.md).
- *
- * A grey surface with white cards: the container radius, a hairline, the
- * cards' shadow colour; dashboard panels take the container radius and the
- * card title size (`--nldesign-component-heading-3-font-size`). The Files list
- * is one card: its sticky rows and the README block take the card's own
- * background again (thematiq#1061), from selectors one class stronger. The
- * settings sections and the profile section are cards too; the theme picker's
- * select is 44px high like the other controls.
+ * A grey surface with white cards; the Files list is one card, its sticky rows
+ * and README block take the card's background again (thematiq#1061).
  */
 :where(body:not(#body-login)) #content.app-dashboard .panel {
 	border: 1px solid var(--color-border) !important;
@@ -362,15 +356,9 @@ body:not(#body-login) {
 
 /*
  * EVERY APP'S STANDARD STRUCTURES (openspec/changes/archive/2026-11-29-same-shell-every-page).
- *
- * No thematiq page differs from another: what the boards draw on Nextcloud's
- * standard structures (MlNav, ClNav, TbNav, MlThreadList, TbCard, MlInbox)
- * holds in every app, Conduction's own included. Every rule starts at the
- * content element and names only structural ids and @nextcloud/vue classes,
- * never an app; the legacy `#app-navigation` is left alone. What one app alone
- * has stays in its sheet under css/workplace-apps/. No colour is written. The
- * selected navigation entry follows the administrator's entry style
- * (navigation-active-soft.css).
+ * No thematiq page differs from another: every rule starts at the content
+ * element and names only structural ids and @nextcloud/vue classes, never an
+ * app (one app's own rules stay in css/workplace-apps/). No colour is written.
  */
 
 /* js/workplace-apps.js needs this. */
@@ -683,7 +671,7 @@ body:not(#body-login) {
 	}
 }
 
-/* `--thematiq-nav-column-fixed: 1`: the column's inset and gap; its groups lose theirs. */
+/* `--thematiq-nav-column-fixed: 1`: column inset and gap, entry name/utils/count, captions. */
 @container style(--thematiq-nav-column-fixed: 1) {
 	:where(body:not(#body-login)) :is(#content, #content-vue) #app-navigation-vue {
 		--app-navigation-padding: 0px;
@@ -702,6 +690,27 @@ body:not(#body-login) {
 
 		& :is(.app-navigation__search, .app-navigation__body):empty {
 			display: none;
+		}
+
+		& .cn-app-nav__primary-action,
+		& .app-navigation-entry__name {
+			padding: 0;
+		}
+
+		& .app-navigation-caption {
+			flex-shrink: 0;
+			height: auto !important;
+			padding: 0 10px 4px;
+		}
+
+		& .app-navigation-entry__utils {
+			margin: 0 !important;
+			padding: 0 10px 0 0 !important;
+		}
+
+		& .app-navigation-entry__counter-wrapper {
+			margin: 0 !important;
+			padding: 0 !important;
 		}
 	}
 }

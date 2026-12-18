@@ -372,9 +372,6 @@ body:not(#body-login) {
 }
 
 /* The primary button: 42px, the controls' radius, 15px semibold. */
-:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__primary-action {
-	padding: 0;
-}
 
 /* The shell canon sets every navigation button 34px with !important
  * (workplace-layout.css, loaded later); the board's create button is 42px,
@@ -393,13 +390,6 @@ body:not(#body-login) {
 
 /* A group caption: 12px small capitals in grey, 6px above its first entry
  * and 20px under the group before it. */
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
-	display: block !important;
-	flex-shrink: 0;
-	height: auto !important;
-	margin-top: 18px;
-	padding: 0 10px 4px;
-}
 
 /* Only a caption that opens the navigation or its list starts at the top:
  * Calendar wraps each caption in a list of its own, where `:first-child`
@@ -493,7 +483,6 @@ body:not(#body-login) {
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
-	padding: 0;
 	font-size: 14px;
 	font-weight: inherit;
 	line-height: 34px;
@@ -504,18 +493,6 @@ body:not(#body-login) {
 	.cn-app-nav__footer-list
 	.app-navigation-entry__name {
 	line-height: 40px;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__utils {
-	margin: 0 !important;
-	padding: 0 10px 0 0 !important;
-}
-
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-entry__counter-wrapper {
-	margin: 0 !important;
-	padding: 0 !important;
 }
 
 /* The count: a 22px light-blue circle with deep-blue 12px bold figures (it grows into
