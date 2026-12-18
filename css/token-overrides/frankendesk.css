@@ -146,6 +146,7 @@
 	--thematiq-nav-inset: 12px;
 	--thematiq-nav-font-size: 15px;
 	--thematiq-nav-gap: 12px;
+	--thematiq-nav-gap-fixed: 1;
 	--frankendesk-workplace-ground: #f6f6f6;
 	--thematiq-page-watermark-image: url('../img/illustrations/europe_opensource-tone.svg');
 	--thematiq-page-watermark-width: 440px;

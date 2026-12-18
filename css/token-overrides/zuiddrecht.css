@@ -66,7 +66,7 @@
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-nav-inset: 10px;
-	--thematiq-nav-font-size: 14px;
+	--thematiq-nav-font-size: 15px;
 	/* Headings: the NL Design sheet sizes every h2 and h3 from these tokens
 	 * with !important, so a class rule cannot. h2 stays the defaults' 2rem
 	 * (30px: DqTokens "Paginatitel 30"); h3, the card title, is 18px
