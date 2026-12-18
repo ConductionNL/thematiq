@@ -234,27 +234,16 @@ class FigmaTokenReader {
 				continue;
 			}
 
-			$value = $leaf['token']['$value'];
-			if ((new FigmaCssValue())->cycles(start: $dotted, leaves: $leaves) === true) {
-				$skipped[] = ['path' => $dotted, 'reason' => 'alias-cycle'];
-				$this->set(tree: $document, path: $leaf['path'], token: null);
+			[$token, $css, $reason] = $this->classify(leaf: $leaf + ['dotted' => $dotted, 'name' => $name], leaves: $leaves);
+			$this->set(tree: $document, path: $leaf['path'], token: $token);
+			if ($reason !== null) {
+				$skipped[] = ['path' => $dotted, 'reason' => $reason];
 				continue;
 			}
 
-			if (is_scalar($value) === false || ($leaf['token']['$type'] ?? null) === 'color') {
-				$leaf['token']['$extensions'][self::EXTENSION]['cssVariable'] ??= $name;
-				$this->set(tree: $document, path: $leaf['path'], token: $leaf['token']);
-				continue;
+			if ($css !== null) {
+				$cssOnly[$name] = $css;
 			}
-
-			$css = (new FigmaCssValue())->cssValue(value: $value, leaves: $leaves);
-			$this->set(tree: $document, path: $leaf['path'], token: null);
-			if ($css === null) {
-				$skipped[] = ['path' => $dotted, 'reason' => 'value-not-a-css-value'];
-				continue;
-			}
-
-			$cssOnly[$name] = $css;
 		}
 
 		$document['$extensions'][self::EXTENSION]['setId'] = self::UPLOAD_ID;
@@ -262,6 +251,35 @@ class FigmaTokenReader {
 
 		return $document;
 	}//end named()
+
+	/**
+	 * Decide what becomes of one leaf: a colour or compound value stays a token named in
+	 * the extension, a plain value becomes a CSS value, and a cycle or a value that is no
+	 * CSS value is left out with its reason.
+	 *
+	 * @param array<string, mixed> $leaf   The leaf, with its `dotted` path and CSS `name`.
+	 * @param array<string, mixed> $leaves Every leaf of the document.
+	 *
+	 * @return array{0: array<string, mixed>|null, 1: string|null, 2: string|null} The token to keep, the CSS value, the skip reason.
+	 */
+	private function classify(array $leaf, array $leaves): array {
+		if ((new FigmaCssValue())->cycles(start: $leaf['dotted'], leaves: $leaves) === true) {
+			return [null, null, 'alias-cycle'];
+		}
+
+		$token = $leaf['token'];
+		if (is_scalar($token['$value']) === false || ($token['$type'] ?? null) === 'color') {
+			$token['$extensions'][self::EXTENSION]['cssVariable'] ??= $leaf['name'];
+			return [$token, null, null];
+		}
+
+		$css = (new FigmaCssValue())->cssValue(value: $token['$value'], leaves: $leaves);
+		if ($css === null) {
+			return [null, null, 'value-not-a-css-value'];
+		}
+
+		return [null, $css, null];
+	}//end classify()
 
 	/**
 	 * Replace the token at a path, or remove it.

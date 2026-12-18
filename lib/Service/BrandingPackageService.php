@@ -241,31 +241,58 @@ class BrandingPackageService {
 			return null;
 		}
 
+		$font = $this->fontFields(meta: $meta, bytes: $bytes);
+		$message = $this->fontProblem(id: $id, font: $font);
+		if ($message !== null) {
+			$errors[] = ['section' => 'customFonts', 'id' => $id, 'message' => $message];
+
+			return null;
+		}
+
+		return $font;
+	}//end validateFont()
+
+	/**
+	 * One package font as name, role and bytes; metadata that is not an object reads as empty.
+	 *
+	 * @param mixed $meta The font's metadata from the manifest.
+	 * @param string $bytes The font file.
+	 *
+	 * @return array{name: string, role: string, bytes: string} The font.
+	 */
+	private function fontFields($meta, string $bytes): array {
 		if (is_array($meta) === false) {
 			$meta = [];
 		}
 
-		$name = (string)($meta['name'] ?? '');
-		$role = (string)($meta['role'] ?? '');
+		return ['name' => (string)($meta['name'] ?? ''), 'role' => (string)($meta['role'] ?? ''), 'bytes' => $bytes];
+	}//end fontFields()
+
+	/**
+	 * What is wrong with one package font, if anything: its name, role, bytes or size,
+	 * or an id that does not match its name.
+	 *
+	 * @param string $id The font id.
+	 * @param array{name: string, role: string, bytes: string} $font The font.
+	 *
+	 * @return string|null The error message, or null when the font is valid.
+	 */
+	private function fontProblem(string $id, array $font): ?string {
 		try {
-			$this->fontValidator->validateDisplayName(name: $name);
-			$this->fontValidator->validateRole(role: $role);
-			$this->fontValidator->validateMagicBytes(bytes: $bytes);
-			$this->fontValidator->validateSize(size: strlen($bytes));
+			$this->fontValidator->validateDisplayName(name: $font['name']);
+			$this->fontValidator->validateRole(role: $font['role']);
+			$this->fontValidator->validateMagicBytes(bytes: $font['bytes']);
+			$this->fontValidator->validateSize(size: strlen($font['bytes']));
 		} catch (RuntimeException $e) {
-			$errors[] = ['section' => 'customFonts', 'id' => $id, 'message' => 'fonts/' . $id . '.woff2: ' . $e->getMessage()];
-
-			return null;
+			return 'fonts/' . $id . '.woff2: ' . $e->getMessage();
 		}
 
-		if (FontService::ID_PREFIX . $this->fontService->slugify(name: $name) !== $id) {
-			$errors[] = ['section' => 'customFonts', 'id' => $id, 'message' => 'The font id ' . $id . ' does not match its name "' . $name . '".'];
-
-			return null;
+		if (FontService::ID_PREFIX . $this->fontService->slugify(name: $font['name']) !== $id) {
+			return 'The font id ' . $id . ' does not match its name "' . $font['name'] . '".';
 		}
 
-		return ['name' => $name, 'role' => $role, 'bytes' => $bytes];
-	}//end validateFont()
+		return null;
+	}//end fontProblem()
 
 	/**
 	 * Store the package fonts, replacing a font with the same id.

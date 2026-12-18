@@ -63,30 +63,64 @@ final class TokenSetCatalogueLevel {
 	 * @spec openspec/specs/token-sets/spec.md
 	 */
 	public function level(string $appPath, array $entry): ?string {
-		$measure = fn (): ?string => $this->audits->audit()->computeCachedWcagLevel(
+		$measure = fn () => $this->audits->audit()->computeCachedWcagLevel(
 			cache: $this->wcagCache,
 			appPath: $appPath,
 			tokenSetId: $entry['id'],
 			tokenSetMeta: $entry
 		);
 		$store = $this->audits->stored();
-		if ($store === null || ($entry['custom'] ?? false) === true || str_starts_with((string)$entry['id'], 'custom-') === true) {
+		if ($store === null || $this->isUploaded(entry: $entry) === true) {
 			return $measure();
 		}
 
-		$key = 'wcag-' . $entry['id'] . '-' . md5(
-			(string)json_encode([$this->setFiles->appManager->getAppVersion('thematiq'), $entry])
-		);
+		$key = $this->storeKey(entry: $entry);
 		$stored = $store->get(appPath: $appPath, key: $key);
 		if (is_string($stored[0] ?? null) === true) {
 			return $stored[0];
 		}
 
-		$level = $measure();
+		return $this->remember(store: $store, slot: [$key => $measure()]);
+	}//end level()
+
+	/**
+	 * Keep a freshly measured level in app data, so the next miss reads it back.
+	 *
+	 * @param AuditWarningsStore $store The app-data store.
+	 * @param array<string, string|null> $slot The key and the measured level (null is not kept).
+	 *
+	 * @return string|null The level.
+	 */
+	private function remember(AuditWarningsStore $store, array $slot): ?string {
+		$level = current($slot);
 		if ($level !== null) {
-			$store->put(key: $key, warnings: [$level]);
+			$store->put(key: (string)key($slot), warnings: [$level]);
 		}
 
 		return $level;
-	}//end level()
+	}//end remember()
+
+	/**
+	 * Whether a catalogue entry is an uploaded (custom) set rather than a shipped one.
+	 *
+	 * @param array<string, mixed> $entry The catalogue entry.
+	 *
+	 * @return bool True for an uploaded set.
+	 */
+	private function isUploaded(array $entry): bool {
+		return ($entry['custom'] ?? false) === true || str_starts_with((string)$entry['id'], 'custom-') === true;
+	}//end isUploaded()
+
+	/**
+	 * The app-data key of a shipped set's level: its id, plus the app version and the entry it was measured for.
+	 *
+	 * @param array<string, mixed> $entry The catalogue entry.
+	 *
+	 * @return string The key.
+	 */
+	private function storeKey(array $entry): string {
+		return 'wcag-' . $entry['id'] . '-' . md5(
+			(string)json_encode([$this->setFiles->appManager->getAppVersion('thematiq'), $entry])
+		);
+	}//end storeKey()
 }//end class

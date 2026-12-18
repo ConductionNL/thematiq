@@ -387,29 +387,36 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 	private function getStaleComparableSets(string $headSha): array {
 		$stale = [];
 		foreach ($this->tokenSetService->getAvailableTokenSets() as $set) {
-			$id = $set['id'];
-			if (str_starts_with($id, 'custom-') === true) {
+			$upstreamRef = $this->comparableRef(set: $set);
+			if ($upstreamRef === null || $upstreamRef === $headSha) {
 				continue;
 			}
 
-			$upstreamRef = $set['upstreamRef'] ?? null;
-			if (is_string($upstreamRef) === false || $upstreamRef === '') {
-				continue;
-			}
-
-			if ($upstreamRef === $headSha) {
-				continue;
-			}
-
-			$stale[$id] = [
+			$stale[$set['id']] = [
 				'name' => $set['name'],
 				'upstreamRef' => $upstreamRef,
 				'upstreamVersion' => ($set['upstreamVersion'] ?? null),
 			];
-		}//end foreach
+		}
 
 		return $stale;
 	}//end getStaleComparableSets()
+
+	/**
+	 * The upstreamRef a set is compared on, or null for a custom set or one that records none.
+	 *
+	 * @param array<string, mixed> $set The catalogue entry.
+	 *
+	 * @return string|null The recorded upstream ref.
+	 */
+	private function comparableRef(array $set): ?string {
+		$upstreamRef = ($set['upstreamRef'] ?? null);
+		if (str_starts_with($set['id'], 'custom-') === true || is_string($upstreamRef) === false || $upstreamRef === '') {
+			return null;
+		}
+
+		return $upstreamRef;
+	}//end comparableRef()
 
 	/**
 	 * Attribute the upstream change to installed sets via one compare-API
