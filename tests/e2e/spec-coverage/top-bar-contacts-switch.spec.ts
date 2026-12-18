@@ -39,7 +39,9 @@ const THEMING = '/index.php/settings/admin/theming'
 
 /** Set the signed-in person's own contacts menu switch (null follows the administrator). */
 async function setOwn(page: Page, value: boolean | null): Promise<void> {
-	const res = await api(page, 'POST', SETTINGS, { settings: { showContactsMenu: value } })
+	const res = await api(page, 'POST', SETTINGS, {
+		settings: { showContactsMenu: value },
+	})
 	expect(res.status, JSON.stringify(res.json)).toBe(200)
 }
 
@@ -48,7 +50,11 @@ async function setOwn(page: Page, value: boolean | null): Promise<void> {
  * header menu with the same id inside it, so the id alone matches two elements: take the header menu.
  */
 function bellMenu(page: Page): Locator {
-	return page.locator('#header #notifications.header-menu, #header #notifications .header-menu').first()
+	return page
+		.locator(
+			'#header #notifications.header-menu, #header #notifications .header-menu',
+		)
+		.first()
 }
 
 /** Open Files and wait for the top bar. */
@@ -62,18 +68,24 @@ async function expectNoContactsMenu(page: Page): Promise<void> {
 	const menu = page.locator('#header #contactsmenu')
 	if ((await menu.count()) > 0) {
 		await expect(menu).toBeHidden()
-		expect(await menu.evaluate((el) => getComputedStyle(el).display)).toBe('none')
+		expect(await menu.evaluate((el) => getComputedStyle(el).display)).toBe(
+			'none',
+		)
 	}
 	const bell = bellMenu(page).locator('button, [role="button"]').first()
 	await bell.focus()
 	await page.keyboard.press('Tab')
 	const inContacts = await page.evaluate(
-		() => document.activeElement !== null && document.activeElement.closest('#contactsmenu') !== null,
+		() =>
+			document.activeElement !== null
+			&& document.activeElement.closest('#contactsmenu') !== null,
 	)
 	expect(inContacts).toBe(false)
 	// The bar still ends bell, divider, person: the last shown control before the person carries the divider.
 	const divider = await page.evaluate(() => {
-		let el = document.querySelector('#header #user-menu')?.previousElementSibling ?? null
+		let el =
+			document.querySelector('#header #user-menu')?.previousElementSibling
+			?? null
 		while (el !== null && getComputedStyle(el).display === 'none') {
 			el = el.previousElementSibling
 		}
@@ -91,7 +103,9 @@ test.describe('the contacts menu in the top bar switches off', () => {
 	test.beforeAll(async ({ browser }) => {
 		const ctx = await adminContext(browser)
 		try {
-			snapshot = await applyThemeState(await ctx.newPage(), { tokenSet: 'zuiddrecht' })
+			snapshot = await applyThemeState(await ctx.newPage(), {
+				tokenSet: 'zuiddrecht',
+			})
 		} finally {
 			await ctx.close()
 		}
@@ -119,24 +133,36 @@ test.describe('the contacts menu in the top bar switches off', () => {
 	})
 
 	// @e2e apps-menu-settings::on-by-default
-	test('on by default: the contacts menu stands after the bell', async ({ page }) => {
+	test('on by default: the contacts menu stands after the bell', async ({
+		page,
+	}) => {
 		await setOwn(page, null)
 		const before = (await api(page, 'GET', SETTINGS)).json
-		test.skip(before.defaults?.showContactsMenu === false, 'the administrator switched it off on this instance')
+		test.skip(
+			before.defaults?.showContactsMenu === false,
+			'the administrator switched it off on this instance',
+		)
 		await openFiles(page)
 		const menu = page.locator('#header #contactsmenu')
 		await expect(menu).toBeVisible({ timeout: 15_000 })
 		const after = await page.evaluate(() => {
 			const bell = document.getElementById('notifications')
 			const contacts = document.getElementById('contactsmenu')
-			return bell !== null && contacts !== null
-				&& (bell.compareDocumentPosition(contacts) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+			return (
+				bell !== null
+				&& contacts !== null
+				&& (bell.compareDocumentPosition(contacts)
+					& Node.DOCUMENT_POSITION_FOLLOWING)
+					!== 0
+			)
 		})
 		expect(after).toBe(true)
 	})
 
 	// @e2e apps-menu-settings::a-person-switches-the-contacts-menu-off
-	test('a person switches it off: no contacts menu, Tab from the bell passes it, the Contacts app stays', async ({ page }) => {
+	test('a person switches it off: no contacts menu, Tab from the bell passes it, the Contacts app stays', async ({
+		page,
+	}) => {
 		await setOwn(page, false)
 		const css: string[] = []
 		page.on('request', (request) => {
@@ -160,28 +186,44 @@ test.describe('the contacts menu in the top bar switches off', () => {
 	})
 
 	// @e2e apps-menu-settings::the-administrator-switches-the-contacts-menu-off-for-everyone
-	test('the administrator switches it off for everyone; a person without their own value gets none', async ({ page }) => {
+	test('the administrator switches it off for everyone; a person without their own value gets none', async ({
+		page,
+	}) => {
 		const before = (await api(page, 'GET', SETTINGS)).json
 		expect(before.admin, 'the spec runs as an administrator').toBe(true)
 		const was = before.defaults.showContactsMenu
 		try {
 			if (was === false) {
-				await api(page, 'POST', DEFAULTS, { settings: { showContactsMenu: true } })
+				await api(page, 'POST', DEFAULTS, {
+					settings: { showContactsMenu: true },
+				})
 			}
 			// On Layout and options the switch waits for Save in the row under the strip (REQ-ASET-105).
 			await page.goto(THEMING + '#layout', { waitUntil: 'domcontentloaded' })
 			const panel = page.locator('[data-thematiq-panel="layout"]')
 			await expect(panel).toBeVisible({ timeout: 30_000 })
-			await panel.getByRole('switch', { name: 'Contacts button in the top bar' }).uncheck()
-			expect((await api(page, 'GET', SETTINGS)).json.defaults.showContactsMenu).toBe(true)
+			await panel
+				.getByRole('switch', { name: 'Contacts button in the top bar' })
+				.uncheck()
+			expect(
+				(await api(page, 'GET', SETTINGS)).json.defaults.showContactsMenu,
+			).toBe(true)
 			const answer = page.waitForResponse(
-				(response) => response.request().method() === 'POST' && response.url().includes(DEFAULTS_ROUTE),
+				(response) =>
+					response.request().method() === 'POST'
+					&& response.url().includes(DEFAULTS_ROUTE),
 			)
-			await page.locator('#thematiq-tab-actions .thematiq-layout-panel__save').click()
+			await page
+				.locator('#thematiq-tab-actions .thematiq-layout-panel__save')
+				.click()
 			const saved = await answer
 			expect(saved.status()).toBe(200)
-			expect(JSON.parse(saved.request().postData() ?? '{}')).toEqual({ settings: { showContactsMenu: false } })
-			expect((await api(page, 'GET', SETTINGS)).json.defaults.showContactsMenu).toBe(false)
+			expect(JSON.parse(saved.request().postData() ?? '{}')).toEqual({
+				settings: { showContactsMenu: false },
+			})
+			expect(
+				(await api(page, 'GET', SETTINGS)).json.defaults.showContactsMenu,
+			).toBe(false)
 			await setOwn(page, null)
 			await openFiles(page)
 			await expectNoContactsMenu(page)
@@ -189,9 +231,13 @@ test.describe('the contacts menu in the top bar switches off', () => {
 			// A person's own value wins again.
 			await setOwn(page, true)
 			await openFiles(page)
-			await expect(page.locator('#header #contactsmenu')).toBeVisible({ timeout: 15_000 })
+			await expect(page.locator('#header #contactsmenu')).toBeVisible({
+				timeout: 15_000,
+			})
 		} finally {
-			await api(page, 'POST', DEFAULTS, { settings: { showContactsMenu: was === false ? false : null } })
+			await api(page, 'POST', DEFAULTS, {
+				settings: { showContactsMenu: was === false ? false : null },
+			})
 		}
 	})
 })

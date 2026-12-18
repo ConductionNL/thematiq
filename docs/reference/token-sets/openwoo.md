@@ -2,7 +2,7 @@
 
 # OpenWOO
 
-Token set `openwoo`: 48 declared by this set, 125 from the defaults layer.
+Token set `openwoo`: 49 declared by this set, 125 from the defaults layer.
 
 Contrast: primary text on primary 4.64:1, primary on background 4.64:1 (pass).
 
@@ -22,6 +22,7 @@ Contrast: primary text on primary 4.64:1, primary on background 4.64:1 (pass).
 | `--nldesign-color-error` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23dc3545%22%2F%3E%3C%2Fsvg%3E) `#dc3545` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23c42c3a%22%2F%3E%3C%2Fsvg%3E) `#c42c3a` | this set | Border error, Element error, Error color, Text error, Text input invalid |
 | `--nldesign-color-error-hover` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23721c24%22%2F%3E%3C%2Fsvg%3E) `#721c24` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23db838b%22%2F%3E%3C%2Fsvg%3E) `#db838b` | this set | Error hover |
 | `--nldesign-color-error-rgb` | `220, 53, 69` | `196, 44, 58` | this set | Error text color |
+| `--nldesign-color-error-text` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23dc3545%22%2F%3E%3C%2Fsvg%3E) `#dc3545` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23e25a67%22%2F%3E%3C%2Fsvg%3E) `#e25a67` | this set | Text error |
 | `--nldesign-color-favorite` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ffc107%22%2F%3E%3C%2Fsvg%3E) `#ffc107` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23edb50c%22%2F%3E%3C%2Fsvg%3E) `#edb50c` | this set | Background blur filter |
 | `--nldesign-color-focus` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22rgba%2817%2C%2048%2C%2078%2C%200.5%29%22%2F%3E%3C%2Fsvg%3E) `rgba(17, 48, 78, 0.5)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23a0c3e680%22%2F%3E%3C%2Fsvg%3E) `#a0c3e680` | this set | Button focus ring |
 | `--nldesign-color-focus-rgb` | `17, 48, 78` | `160, 195, 230` | this set | |

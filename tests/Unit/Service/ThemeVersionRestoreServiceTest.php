@@ -237,4 +237,25 @@ class ThemeVersionRestoreServiceTest extends TestCase {
 		);
 		$this->assertSame(expected: ['tokenSet', 'showMenuLabels', 'disabledApps', 'customOverridesCss', 'scheduledSwitches', 'emailFooter'], actual: array_column($changes, 'field'));
 	}//end testEveryKindOfChangeInOrder()
+
+	/**
+	 * A version that passes the dry run but is not applied reports the import's errors and audits nothing.
+	 *
+	 * @return void
+	 */
+	public function testARestoreTheImportDoesNotApplyIsNotAudited(): void {
+		$this->bundles->expects($this->exactly(count: 2))->method('import')->willReturnCallback(
+			fn (array $bundle, bool $dryRun = false): array => match ($dryRun) {
+				true => ['valid' => true, 'dryRun' => true, 'applied' => false],
+				false => ['valid' => true, 'dryRun' => false, 'applied' => false, 'errors' => [['section' => 'config', 'message' => 'locked']]],
+			}
+		);
+		$this->audit->expects($this->never())->method('log');
+
+		$result = $this->service()->restore(id: $this->version['id']);
+
+		$this->assertFalse(condition: $result['applied']);
+		$this->assertSame(expected: [['section' => 'config', 'message' => 'locked']], actual: $result['errors']);
+		$this->assertTrue(condition: $result['valid']);
+	}//end testARestoreTheImportDoesNotApplyIsNotAudited()
 }//end class

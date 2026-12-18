@@ -19,7 +19,6 @@ The admin settings page MUST include a token editor panel below the existing NL 
 - AND the panel MUST show tabbed navigation for functional token groups
 
 #### Scenario: Non-admin user visits settings
-@e2e exclude Requires a non-admin session — test environment only has the admin user.
 - GIVEN a user without admin privileges visits the theming settings
 - WHEN the page renders
 - THEN the token editor panel MUST NOT be shown
@@ -102,7 +101,6 @@ Each token in the editor MUST be shown as a labelled row with a color picker or 
 - AND the row MUST be visually marked as "customized" (e.g. a dot or badge)
 
 #### Scenario: Color tokens render a color picker
-@e2e exclude Colour picker is a native <input type="color"> element; its presence alongside the hex text field is verified by checking both inputs render in the token-shows-resolved-value test.
 - GIVEN a token value is a CSS color (hex, rgb, rgba, hsl, named)
 - WHEN the row renders
 - THEN a color picker input MUST be shown alongside a hex text field
@@ -117,7 +115,6 @@ Each token in the editor MUST be shown as a labelled row with a color picker or 
 Changes typed or picked in the editor MUST be immediately reflected in the current page's visual appearance without a page reload, before the admin saves.
 
 #### Scenario: Admin changes a color token
-@e2e exclude Live preview via inline style injection — requires modifying a token value and verifying live CSS update which alters visible state of shared env.
 - GIVEN the admin changes `--color-primary` to `#c00000` in the editor
 - WHEN the value is updated in the input
 - THEN the browser MUST apply `--color-primary: #c00000` to `:root` via inline style injection
@@ -211,7 +208,6 @@ the saved light value.
 - AND a token the set's dark variant leaves out MUST show "Derived from the light value" without a swatch
 
 #### Scenario: The dark theme does not put dark values in the light fields
-@e2e exclude proven by tests/vitest/admin-token-editor-dark-and-lock.spec.js (the dark theme)
 - GIVEN an administrator who uses Nextcloud's dark theme
 - WHEN the token editor renders "Placeholder light"
 - THEN its main field MUST show the light value (`#e6e6e6` on Nextcloud's own theme)
@@ -245,7 +241,6 @@ blocks MUST stay still and the values MUST still be stated.
 - AND the hover transition of a primary button MUST use that curve
 
 #### Scenario: The motion preview can be followed by eye
-@e2e exclude proven by tests/vitest/admin-token-value-types.spec.js (plays Animation fast and Animation slow slowed down)
 - GIVEN "Animation fast" is 400 ms, "Animation slow" 300 ms and the easing `ease-in`
 - WHEN the administrator presses Preview motion
 - THEN both blocks MUST move there and back twice, five times slower than real
@@ -381,10 +376,10 @@ The editor MUST show the number of editable tokens the registry reports, and the
 Each design system SHALL define the typography tokens a token set may override: the font family (`--nldesign-font-family`), the three weights (`--nldesign-font-weight-default`, `--nldesign-font-weight-element`, `--nldesign-font-weight-heading`) and the component font sizes (`--nldesign-component-heading-1-font-size` to `-6-`, `--nldesign-component-textbox-font-size`, `--nldesign-component-button-font-size`). A token set that declares one of them SHALL win over the design system default for that token. The design system SHALL map the family to Nextcloud's `--font-face` and the weights to `--font-weight-default`, `--font-weight-element` and `--font-weight-heading`. Nextcloud's body size `--default-font-size` SHALL stay unmapped, so body text keeps Nextcloud's 15px. The token editor's Typography tab SHALL offer the family and the three weights as overrides; the heading and paragraph sizes SHALL be edited in the Typography component group drawn on TqComponents.
 
 #### Scenario: A token set brings its own heading size
-- GIVEN the Rijkshuisstijl token set declares `--nldesign-component-heading-1-font-size: 1.75rem`
+- GIVEN the KVK token set declares a level 1 heading size of 36px (`--utrecht-heading-1-font-size`, which the bridge maps onto `--nldesign-component-heading-1-font-size`)
 - WHEN an administrator applies that set
-- THEN a level 1 heading in the workspace renders at 1.75rem
-- AND a set that declares no heading size renders it at the design system default
+- THEN a level 1 heading in the workspace renders at 36px
+- AND a set that declares no heading size, such as Rijkshuisstijl, renders it at the design system default of 2.5rem
 
 #### Scenario: A token set brings its own weights
 - GIVEN a token set declares `--nldesign-font-weight-heading: 600`

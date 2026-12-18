@@ -65,7 +65,6 @@ While `thematiq.config_source` is set, the configuration bundle block MUST show 
 
 #### Scenario: An administrator sees the house style is managed from Git
 
-@e2e exclude needs thematiq.config_source in config.php of the shared CI instance; proven by tests/vitest/admin-config-source.spec.js and tests/Unit/Service/ConfigSourceServiceTest.php::testStatusShowsRevisionAndDrift
 
 - GIVEN a server with `thematiq.config_source` set and an applied package with revision `3f2a9c1`
 - WHEN an administrator opens Settings > Administration > Theming
@@ -73,7 +72,6 @@ While `thematiq.config_source` is set, the configuration bundle block MUST show 
 
 #### Scenario: A web change shows as drift
 
-@e2e exclude needs thematiq.config_source in config.php of the shared CI instance; proven by tests/Unit/Service/ConfigSourceServiceTest.php::testStatusShowsRevisionAndDrift and tests/vitest/admin-config-source.spec.js
 
 - GIVEN a managed server without the lock
 - WHEN an administrator changes the token set on the settings page
@@ -81,7 +79,6 @@ While `thematiq.config_source` is set, the configuration bundle block MUST show 
 
 #### Scenario: The lock refuses web changes
 
-@e2e exclude needs thematiq.config_source_lock in config.php of the shared CI instance; proven by tests/Unit/Middleware/ConfigSourceLockMiddlewareTest.php::testSettersAnswer423WhileLocked
 
 - GIVEN a managed server with `thematiq.config_source_lock` true
 - WHEN an administrator calls `POST /apps/thematiq/settings/tokenset`

@@ -5,11 +5,13 @@
    login logo, as css/token-overrides/zuiddrecht.css sets them for zuiddrecht
    and for the same reasons (openspec/changes/school-token-sets).
 
-   1. THE PAGE BACKGROUND. Nextcloud keeps the theming background (#F5F6F8)
+   1. THE PAGE BACKGROUND (derived since part 2 of
+      thematiq-inheritance: DarkPaletteService::withDarkWorkspace()).
+      Nextcloud keeps the theming background (#F5F6F8)
       in the dark, so a dark workplace would sit in a light grey frame. In the
       dark the page takes the colour of the workspace.
 
-   2. THE WORKSPACE. The generator turns the light #F5F6F8 into a grey that is
+   2. THE WORKSPACE (derived as well, same method). The generator turns the light #F5F6F8 into a grey that is
       lighter than Nextcloud's dark cards (#171717), so the cards would sink
       into it. In the dark the workspace is #121315, below the cards.
 
@@ -17,6 +19,11 @@
       tests/vitest/schoolTokenSets.spec.js; each is set by hand here:
       - --nldesign-color-info: the generator kept the info colour at #2f5bd7, 3.07:1 on the dark cards; it takes the dark link colour, as info equals the link in the light
       - --nldesign-color-info-rgb: the same colour as channels
+
+   The status tints are derived as well (DarkPaletteService::withStatusTints()):
+   the generator darkens a tint until a badge's text, its hue mixed 65% into the
+   dark ink, reads on it at AA. They were set by hand here until part 2 of
+   thematiq-inheritance.
 
    This lives outside `css/tokens/` because a shipped token file is one flat
    `:root { }` block with no at-rule (TokenCssShapeTest). The selectors start
@@ -27,14 +34,6 @@
 		body:not([data-theme-light]):not([data-theme-dark]):not(
 			[data-theme-light-highcontrast]
 		):not([data-theme-dark-highcontrast]) {
-		/* The status tints: a badge's text is its hue mixed 65% into the light
-		 * ink, and the generated dark purple and teal tints left it under AA
-		 * (4.43, 3.85); these reach 4.62 and 4.63. */
-		--nl-color-purple-light: #141028;
-		--nl-color-teal-light: #101f22;
-		--color-background-plain: #121315;
-		--color-background-plain-text: var(--color-main-text);
-		--nldesign-component-content-surface-background-color: #121315;
 		--nldesign-color-info: #9aafec;
 		--nldesign-color-info-rgb: 154, 175, 236;
 	}
@@ -42,31 +41,8 @@
 
 :root body[data-theme-dark],
 :root body[data-themes*='dark'] {
-	/* The status tints: a badge's text is its hue mixed 65% into the light
-	 * ink, and the generated dark purple and teal tints left it under AA
-	 * (4.43, 3.85); these reach 4.62 and 4.63. */
-	--nl-color-purple-light: #141028;
-	--nl-color-teal-light: #101f22;
-	--color-background-plain: #121315;
-	--color-background-plain-text: var(--color-main-text);
-	--nldesign-component-content-surface-background-color: #121315;
 	--nldesign-color-info: #9aafec;
 	--nldesign-color-info-rgb: 154, 175, 236;
-}
-
-/* The logo on the login card. The NL Design sheet draws it in a 40 by 32
- * pixel box, which suits an emblem; this logo is a wordmark,
- * 3.47 times as wide as it is high. It gets 200 by 44 pixels,
- * centred in the 100px the card keeps free above the form (the box is
- * `contain`, so the wordmark keeps its proportions inside it). Same
- * selectors as the rule it follows (css/systems/nldesign/theme.css). */
-#body-login .guest-box.login-box::after,
-#body-login div.guest-box::after,
-.guest-box.login-box::after,
-div.guest-box.login-box::after {
-	top: 28px !important;
-	width: 200px !important;
-	height: 44px !important;
 }
 
 /* The solid selected entry: ink on the accent.

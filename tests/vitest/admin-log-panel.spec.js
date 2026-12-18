@@ -83,9 +83,9 @@ describe('Log panel', () => {
 		expect(
 			document.querySelector('.thematiq-log-panel__versions').textContent,
 		).toBe('6 of 50')
-		expect(
-			document.querySelector('#thematiq-lead-line').textContent,
-		).toMatch(/^7 changes since .*2026$/)
+		expect(document.querySelector('#thematiq-lead-line').textContent).toMatch(
+			/^7 changes since .*2026$/,
+		)
 	})
 
 	it("downloads through the table's own button", () => {

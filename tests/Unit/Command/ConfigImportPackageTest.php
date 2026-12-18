@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Command;
 
 use OCA\Thematiq\Command\ConfigImport;
+use OCA\Thematiq\Kernel\Contracts\ThemingAuditServiceInterface;
 use OCA\Thematiq\Service\BrandingPackageService;
 use OCA\Thematiq\Service\ConfigBundleService;
 use PHPUnit\Framework\TestCase;
@@ -39,7 +40,7 @@ class ConfigImportPackageTest extends TestCase {
 			['valid' => true, 'dryRun' => true, 'sections' => ['fonts' => ['count' => 1]]]
 		);
 
-		$tester = new CommandTester(new ConfigImport(service: $service, packages: $packages));
+		$tester = new CommandTester(new ConfigImport(service: $service, packages: $packages, audit: $this->createMock(originalClassName: ThemingAuditServiceInterface::class)));
 
 		$this->assertSame(expected: Command::SUCCESS, actual: $tester->execute(['file' => '/tmp/pkg', '--dry-run' => true]));
 		$this->assertSame(
@@ -59,7 +60,7 @@ class ConfigImportPackageTest extends TestCase {
 		$packages->method('import')->with('/tmp/pkg', false)->willReturn(['valid' => false, 'errors' => [[]]]);
 
 		$tester = new CommandTester(
-			new ConfigImport(service: $this->createMock(originalClassName: ConfigBundleService::class), packages: $packages)
+			new ConfigImport(service: $this->createMock(originalClassName: ConfigBundleService::class), packages: $packages, audit: $this->createMock(originalClassName: ThemingAuditServiceInterface::class))
 		);
 
 		$this->assertSame(expected: Command::FAILURE, actual: $tester->execute(['file' => '/tmp/pkg']));

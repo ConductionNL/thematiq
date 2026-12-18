@@ -198,6 +198,21 @@ class ShellRoleMapper {
 	}//end __construct()
 
 	/**
+	 * Every declaration name {@see self::map()} reads from a set's tokens.
+	 *
+	 * The administrator's own values are read separately, so they are not
+	 * listed. A caller that keeps only these names of a set's declarations
+	 * gets the same roles back from {@see self::map()}.
+	 *
+	 * @return string[] The names, each once.
+	 *
+	 * @spec openspec/specs/shell-tokens/spec.md#requirement-another-product-reads-the-active-shell-tokens
+	 */
+	public function readNames(): array {
+		return array_values(array_unique(array_merge(array_merge(...array_values(self::SOURCES)), self::PRIMARY_HOVER, ['--nldesign-color-action'])));
+	}//end readNames()
+
+	/**
 	 * The eighteen roles of one token set.
 	 *
 	 * @param array<string, string> $tokens The set's declarations with `var()` chains resolved.

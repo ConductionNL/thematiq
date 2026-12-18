@@ -218,9 +218,10 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 	 * @param array<string, mixed> $bundle The decoded bundle.
 	 * @param bool $dryRun When true, validate only — never write.
 	 *
-	 * @return array<string, mixed> `{valid, dryRun, applied, sections?, errors?}`.
+	 * @return array<string, mixed> `{valid, dryRun, applied, sections?, errors?}`; a valid dry run adds `changes` ({@see ConfigBundleChanges}).
 	 *
 	 * @spec openspec/specs/config-portability/spec.md
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) - `$dryRun` IS the spec-required distinction
 	 * between "validate only" and "validate then apply" (`occ thematiq:config:import --dry-run`);
@@ -237,7 +238,12 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 		$sections = $report->summary(resolved: $validation['resolved']);
 
 		if ($dryRun === true) {
-			return $report->accepted(dryRun: true, sections: $sections);
+			$changes = (new ConfigBundleChanges(tokenSources: $this->tokenSources))->list(
+				current: $this->export(),
+				resolved: $validation['resolved']
+			);
+
+			return $report->accepted(dryRun: true, sections: $sections) + ['changes' => $changes];
 		}
 
 		$this->apply(resolved: $validation['resolved']);
@@ -555,7 +561,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 	 * @param array<string, mixed> $bundle The decoded bundle.
 	 * @param array<int, array<string, mixed>> $errors Accumulator, appended to on failure.
 	 *
-	 * @return array{tokens: array<string, string>, skipped: string[]} The editable tokens to write, and the skipped names.
+	 * @return array{tokens: array<string, string>, skipped: string[], dark: array<string, string>} Tokens, skipped names, own dark values.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - TokenRegistry uses static methods by design
 	 *
@@ -566,7 +572,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 		if (is_string($css) === false) {
 			$errors[] = ['section' => 'customOverridesCss', 'message' => '"customOverridesCss" must be a string.'];
 
-			return ['tokens' => [], 'skipped' => []];
+			return ['tokens' => [], 'skipped' => [], 'dark' => []];
 		}
 
 		$parsed = $this->tokenSources->cssParser->parseOverridesFile(css: $css);
@@ -588,6 +594,8 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 		return [
 			'tokens' => $tokens,
 			'skipped' => $skipped,
+			// Without them an import put every colour's derived dark value back.
+			'dark' => $this->tokenSources->overridesService->ownDarkValues(css: $css),
 		];
 	}//end validateOverridesSection()
 
@@ -736,7 +744,10 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 
 		// Own tokens first: the overrides file written next renders them.
 		$this->sections->lifecycle?->apply(resolved: ($resolved['lifecycle'] ?? null));
-		$this->tokenSources->overridesService->write(tokens: $resolved['customOverrides']['tokens']);
+		$this->tokenSources->overridesService->write(
+			tokens: $resolved['customOverrides']['tokens'],
+			darkTokens: $resolved['customOverrides']['dark']
+		);
 		$this->sections->customTokenSets->apply(resolved: $resolved['customTokenSets']);
 
 		if ($resolved['scheduledSwitches'] !== null) {

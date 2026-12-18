@@ -121,9 +121,13 @@ afterEach(() => {
 describe('header brand', () => {
 	describe('caption source (--thematiq-brand-caption)', () => {
 		const SLOGAN_CAPABILITIES = {
-			theming: { name: 'La Frankendesk', slogan: ' Joint Office for Shared Workplaces ' },
+			theming: {
+				name: 'La Frankendesk',
+				slogan: ' Joint Office for Shared Workplaces ',
+			},
 		}
-		const caption = () => document.querySelector('.thematiq-brand__caption').textContent
+		const caption = () =>
+			document.querySelector('.thematiq-brand__caption').textContent
 
 		it('shows the slogan when the sheets ask for it', async () => {
 			installState(MAIL_APPS, SLOGAN_CAPABILITIES)
@@ -158,9 +162,24 @@ describe('header brand', () => {
 	describe('name sources (--thematiq-brand-name, data-page-name)', () => {
 		const LAUNCHPAD_APPS = {
 			files: { id: 'files', active: false, name: 'Files' },
-			launchpad: { id: 'launchpad', active: true, name: 'Launchpad', href: '/apps/launchpad/' },
+			launchpad: {
+				id: 'launchpad',
+				active: true,
+				name: 'Launchpad',
+				href: '/apps/launchpad/',
+			},
 		}
-		const MENU = { groups: [{ title: 'Apps', apps: [{ id: 'files' }, { id: 'launchpad', title: ' Intranet ' }] }] }
+		const MENU = {
+			groups: [
+				{
+					title: 'Apps',
+					apps: [
+						{ id: 'files' },
+						{ id: 'launchpad', title: ' Intranet ' },
+					],
+				},
+			],
+		}
 		const name = () => {
 			const el = document.querySelector('.thematiq-brand__name')
 			return el === null ? null : el.textContent
@@ -182,7 +201,10 @@ describe('header brand', () => {
 		})
 
 		it('finds the app by its key when the entry carries no id', async () => {
-			installState({ launchpad: { active: true, name: 'Launchpad' } }, CAPABILITIES)
+			installState(
+				{ launchpad: { active: true, name: 'Launchpad' } },
+				CAPABILITIES,
+			)
 			menuState = MENU
 			nameValue = 'menu'
 			await loadScript()
@@ -315,17 +337,43 @@ describe('header brand', () => {
 
 	describe('when Nextcloud marks no settings entry active (Nextcloud 34 on Personal and Administration settings)', () => {
 		const NC34_SETTINGS = {
-			accessibility_settings: { active: false, name: 'Appearance and accessibility', href: '/index.php/settings/user/theming' },
-			settings: { active: false, name: 'Personal settings', href: '/index.php/settings/user' },
-			admin_settings: { active: false, name: 'Administration settings', href: '/index.php/settings/admin/overview' },
-			core_users: { active: false, name: 'Accounts', href: '/index.php/settings/users' },
-			logout: { active: false, name: 'Log out', href: '/index.php/logout?requesttoken=x' },
+			accessibility_settings: {
+				active: false,
+				name: 'Appearance and accessibility',
+				href: '/index.php/settings/user/theming',
+			},
+			settings: {
+				active: false,
+				name: 'Personal settings',
+				href: '/index.php/settings/user',
+			},
+			admin_settings: {
+				active: false,
+				name: 'Administration settings',
+				href: '/index.php/settings/admin/overview',
+			},
+			core_users: {
+				active: false,
+				name: 'Accounts',
+				href: '/index.php/settings/users',
+			},
+			logout: {
+				active: false,
+				name: 'Log out',
+				href: '/index.php/logout?requesttoken=x',
+			},
 		}
 		const nameOn = async (path) => {
 			window.history.pushState({}, '', path)
-			installState({ files: { active: false, name: 'Files' } }, CAPABILITIES, NC34_SETTINGS)
+			installState(
+				{ files: { active: false, name: 'Files' } },
+				CAPABILITIES,
+				NC34_SETTINGS,
+			)
 			await loadScript()
-			const name = document.querySelector('a.thematiq-brand .thematiq-brand__name')
+			const name = document.querySelector(
+				'a.thematiq-brand .thematiq-brand__name',
+			)
 			return name === null ? null : name.textContent
 		}
 
@@ -338,13 +386,19 @@ describe('header brand', () => {
 			['/index.php/settings/user/theming', 'Appearance and accessibility'],
 			['/index.php/settings/admin', 'Administration settings'],
 			['/index.php/settings/admin/theming', 'Administration settings'],
-		])('on %s names %s: the longest link prefix, else the entry sharing the first two path parts', async (path, name) => {
-			expect(await nameOn(path)).toBe(name)
-		})
+		])(
+			'on %s names %s: the longest link prefix, else the entry sharing the first two path parts',
+			async (path, name) => {
+				expect(await nameOn(path)).toBe(name)
+			},
+		)
 
-		it.each([['/index.php/settings/userx'], ['/index.php/apps/files/']])('names no section on %s, which no settings entry covers', async (path) => {
-			expect(await nameOn(path)).toBe(null)
-		})
+		it.each([['/index.php/settings/userx'], ['/index.php/apps/files/']])(
+			'names no section on %s, which no settings entry covers',
+			async (path) => {
+				expect(await nameOn(path)).toBe(null)
+			},
+		)
 	})
 
 	it('reads a settings navigation given as a list', async () => {

@@ -283,6 +283,18 @@ class ThemeGalleryService implements ThemeGalleryServiceInterface {
 			return $cache['entries'];
 		}
 
+		return $this->storeFetched(response: $response, now: $now);
+	}//end readIndex()
+
+	/**
+	 * Validate a fresh index answer, cache its entries and return them.
+	 *
+	 * @param array<string, mixed> $response The fetch answer (status, body, etag).
+	 * @param int                  $now      The current time.
+	 *
+	 * @return array<int, mixed>|null The entries, or null when the answer holds no entries list.
+	 */
+	private function storeFetched(array $response, int $now): ?array {
 		$decoded = json_decode($response['body'], true);
 		if ($response['status'] !== 200 || is_array($decoded) === false || is_array($decoded['entries'] ?? null) === false) {
 			$this->fetching->logger->info('thematiq gallery: the index answered {status} without an entries list', ['status' => $response['status']]);
@@ -298,7 +310,7 @@ class ThemeGalleryService implements ThemeGalleryServiceInterface {
 		$this->writeCache(cache: $cache);
 
 		return $cache['entries'];
-	}//end readIndex()
+	}//end storeFetched()
 
 	/**
 	 * The cached index for the current URL, or null.

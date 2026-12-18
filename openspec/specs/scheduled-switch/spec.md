@@ -6,11 +6,10 @@ An administrator plans a token set switch for a date, optionally with an end dat
 ## Requirements
 ### Requirement: An administrator plans a switch
 
-Settings > Administration > Theming MUST let an administrator plan a switch to any available token set at a start date and time, with an optional end date and time. The app MUST refuse a planned switch whose token set does not exist, whose end is not after its start, or whose window overlaps another planned switch, and MUST say why.
+Settings > Administration > Theming MUST let an administrator plan a switch to any available token set at a start date and time, with an optional end date and time. The app MUST refuse a planned switch whose token set does not exist, whose start lies before the current minute, whose end is not after its start or has passed, or whose window overlaps another planned switch, and MUST say why: at the field the reason is about (`aria-invalid` and the message under the field), or at the form for an overlap, and never as a code, nor a known token set by its id.
 
 #### Scenario: An administrator plans a campaign look
 
-@e2e exclude writes a planned switch into the shared CI instance that the other e2e specs read; proven by tests/Unit/Service/ScheduledSwitchServiceTest.php::testPlanningStoresTheSwitchAndChangesNothingYet and tests/vitest/admin-scheduled-switches.spec.js 'plans a switch with the local times sent as UTC'
 
 - GIVEN an administrator on Settings > Administration > Theming with `rijkshuisstijl` active
 - WHEN they plan a switch to `koningsdag-oranje` from 26 April 18:00 to 28 April 08:00 and save
@@ -19,7 +18,6 @@ Settings > Administration > Theming MUST let an administrator plan a switch to a
 
 #### Scenario: Now active says what the next planned switch does
 
-@e2e exclude needs a planned switch in the shared CI instance; proven by tests/vitest/admin-scheduled-switches.spec.js 'shows the last run and warns on AJAX cron' and 'says no switch runs when none is running or planned'
 
 - GIVEN `rijkshuisstijl` is active, no switch runs, and a switch to `koningsdag-oranje` is planned from 26 April to 28 April
 - WHEN the administrator opens the switches panel
@@ -28,12 +26,21 @@ Settings > Administration > Theming MUST let an administrator plan a switch to a
 
 #### Scenario: Overlapping plans are refused
 
-@e2e exclude proven by tests/Unit/Service/ScheduledSwitchServiceTest.php::testOverlappingPlanIsRefused, tests/Unit/Controller/ScheduledSwitchControllerTest.php::testARefusedPlanAnswers400WithTheReason and tests/vitest/admin-scheduled-switches.spec.js 'shows the reason when a plan is refused'
 
 - GIVEN a planned switch from 1 May to 7 May
 - WHEN an administrator plans a second switch from 5 May to 10 May
 - THEN the save MUST fail with a message that the windows overlap
 - AND the list MUST still hold only the first switch
+- AND the message MUST name the planned switch's token set by its name
+
+#### Scenario: A start in the past is refused
+
+
+- GIVEN it is 20 April 2027, 12:00
+- WHEN an administrator plans a switch that starts on 5 January 2020, with or without an end
+- THEN the save MUST fail with "The start must be in the future." under the Start field
+- AND no switch MUST be planned, so the next run of the background job applies nothing
+- AND a start in the current minute MUST be accepted, because the form has no seconds
 
 ### Requirement: The app applies a due switch and switches back
 
@@ -61,7 +68,6 @@ Until its end, a running switch MUST stay applied: when another token set is act
 
 #### Scenario: A switch to a deleted set fails visibly
 
-@e2e exclude needs a custom set deleted after planning and a job run; proven by tests/Unit/Service/ScheduledSwitchServiceTest.php::testASwitchToADeletedSetFailsVisibly and tests/vitest/admin-scheduled-switches.spec.js 'lists the switches with a cancel button each and the failure reason'
 
 - GIVEN a planned switch to the custom set `custom-campagne`, which an administrator deleted afterwards
 - WHEN the switch becomes due
@@ -120,7 +126,6 @@ The "Planned switches" block MUST show when the scheduling job last ran, and MUS
 
 #### Scenario: An administrator on AJAX cron is warned
 
-@e2e exclude the CI instance runs cron mode, which cannot be switched for one spec; proven by tests/Unit/Service/ScheduledSwitchServiceTest.php::testStatusNamesTheLastRunTheCronModeAndTheActiveWindow and tests/vitest/admin-scheduled-switches.spec.js 'shows the last run and warns on AJAX cron'
 
 - GIVEN a server whose background jobs run in AJAX mode
 - WHEN an administrator opens the "Planned switches" block

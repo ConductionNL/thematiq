@@ -13,9 +13,12 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit;
 
+use OCA\Thematiq\Service\CompiledJsonFile;
+use OCA\Thematiq\Service\DecodedJsonFile;
 use OCA\Thematiq\Service\RestrictedSetGate;
 use OCP\IConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -23,17 +26,19 @@ use PHPUnit\Framework\TestCase;
  * licence and ships the text; the audit table in the docs lists each one.
  */
 #[CoversClass(RestrictedSetGate::class)]
+#[UsesClass(DecodedJsonFile::class)]
+#[UsesClass(CompiledJsonFile::class)]
 class ShippedSetLicencesTest extends TestCase {
 
 	/**
 	 * The sets the audit of 14 October 2026 found restricted.
 	 */
 	private const RESTRICTED = [
-		'amsterdam', 'baarn', 'bodegraven-reeuwijk', 'borne', 'buren', 'demodam', 'dinkelland', 'drechterland', 'duiven', 'duo',
+		'amsterdam', 'baarn', 'bodegraven-reeuwijk', 'borne', 'buren', 'commonground', 'demodam', 'dinkelland', 'drechterland', 'duiven', 'duo',
 		'enkhuizen', 'enschede', 'epe', 'groningen', 'haarlem', 'haarlemmermeer', 'hoeksche-waard', 'hoorn', 'horstaandemaas', 'kvk',
-		'leiden', 'leidschendam-voorburg', 'losser', 'nijmegen', 'noaberkracht', 'noordoostpolder', 'noordwijk', 'nora', 'openwoo',
-		'provincie-zuid-holland', 'purmerend', 'riddeliemers', 'ridderkerk', 'rijkshuisstijl', 'rotterdam', 'sittard-geleen', 'stedebroec',
-		'tilburg', 'tubbergen', 'utrecht', 'venray', 'vidar', 'vng', 'voorne-aan-zee', 'vught', 'westervoort', 'xxllnc', 'zaanstad', 'zevenaar', 'zwolle',
+		'leiden', 'leidschendam-voorburg', 'losser', 'nijmegen', 'noaberkracht', 'noordoostpolder', 'noordwijk', 'nora', 'officeeu', 'openwoo',
+		'provincie-zuid-holland', 'proxyservices', 'purmerend', 'riddeliemers', 'ridderkerk', 'rijkshuisstijl', 'rotterdam', 'sittard-geleen', 'stedebroec',
+		'tilburg', 'tubbergen', 'utrecht', 'venray', 'vidar', 'vng', 'voorne-aan-zee', 'vught', 'westervoort', 'xxllnc', 'zaanstad', 'zeeland', 'zevenaar', 'zwolle',
 	];
 
 	/**

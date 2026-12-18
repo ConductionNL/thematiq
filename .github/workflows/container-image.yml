@@ -86,4 +86,8 @@ jobs:
             org.opencontainers.image.version=${{ steps.release.outputs.version }}
             org.opencontainers.image.revision=${{ steps.commit.outputs.sha }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # A run started by workflow_run gets a cache token without write
+          # scope ("cache write denied: token has no writable scopes"), which
+          # failed the whole build after the image itself was fine. The cache
+          # only speeds the build up, so a refused write is not a failure.
+          cache-to: type=gha,mode=max,ignore-error=true

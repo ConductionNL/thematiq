@@ -49,7 +49,6 @@ consumers. This URL contract only holds while the nldesign app is enabled; consu
 MUST state that consumers need a fallback (or an app dependency) for instances without nldesign.
 
 #### Scenario: Icon resolves through the image-path API
-@e2e exclude server-side image-path contract — static asset served by the NC app-image route, not a UI flow; verified by curl against the dev container and by the inventory regression test (tests/Unit/IconAssetsTest.php)
 - GIVEN the nldesign app is enabled
 - WHEN a page references the URL produced by `imagePath('nldesign', 'icons/rvo/home.svg')` (any
   existing pack key)
@@ -57,7 +56,6 @@ MUST state that consumers need a fallback (or an app dependency) for instances w
 - AND the same MUST hold for logos via `imagePath('nldesign', 'logos/amsterdam.svg')`
 
 #### Scenario: Disabled app means no icon URLs
-@e2e exclude negative-availability statement — documented contract, verified manually at consumer level
 - GIVEN the nldesign app is disabled
 - WHEN a consumer app resolves an nldesign icon path
 - THEN the asset MUST NOT be expected to load
@@ -172,7 +170,6 @@ MUST both state that the aliases are removed in the next minor release; that rem
 the alias map and stop emitting top-level files.
 
 #### Scenario: Aliased legacy URL serves replacement artwork
-@e2e exclude static asset contract — curl against the dev container + PHPUnit alias test
 - GIVEN `scripts/icon-aliases.json` maps `Star` to a replacement pack icon
 - WHEN a consumer requests the URL for `imagePath('nldesign', 'icons/Star.svg')`
 - THEN the server MUST return HTTP 200 with SVG content byte-identical to the mapped
@@ -180,7 +177,6 @@ the alias map and stop emitting top-level files.
 - AND the served bytes MUST NOT be the removed Amsterdam artwork
 
 #### Scenario: Unmapped legacy name is gone
-@e2e exclude negative contract — curl against the dev container
 - GIVEN a legacy Amsterdam icon name that has no entry in `scripts/icon-aliases.json`
 - WHEN its old URL `img/icons/{Name}.svg` is requested
 - THEN the server MUST return HTTP 404

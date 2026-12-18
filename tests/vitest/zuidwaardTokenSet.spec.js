@@ -450,7 +450,7 @@ describe('zuidwaard: every text pair reaches AA', () => {
 })
 
 describe('zuidwaard: the dark workspace', () => {
-	it('sets the dark page, the surface and the sun badge in both dark scopes, and no colour in the light', () => {
+	it('sets only the sun badge in both dark scopes, and no colour in the light', () => {
 		// Outside the dark scopes the file holds geometry only (the login
 		// logo box): every colour there goes through a token, so no colour
 		// literal of its own, and the generated dark variant keeps up on its
@@ -476,37 +476,40 @@ describe('zuidwaard: the dark workspace', () => {
 		expect(literals).toEqual([])
 
 		for (const scope of [OVERRIDES.media, OVERRIDES.explicit]) {
-			// The page and surface, and the sun badge the generator would have
-			// dimmed to a dark orange with white on it.
+			// The sun badge the generator would have dimmed to a dark orange
+			// with white on it; the page and surface are derived.
 			expect(Object.keys(scope).sort()).toEqual([
-				'--color-background-plain',
-				'--color-background-plain-text',
-				SURFACE,
 				'--nldesign-component-navigation-badge-background-color',
 				'--nldesign-component-navigation-badge-color',
 			])
-			expect(scope['--color-background-plain']).toBe(scope[SURFACE])
 			expect(
 				scope['--nldesign-component-navigation-badge-background-color'],
 			).toBe('#f28c28')
 		}
 	})
 
-	it('puts the workspace below the cards, where the generator put it above', () => {
-		const pinned = OVERRIDES.explicit[SURFACE]
-		expect(luminance(pinned)).toBeLessThan(luminance(MAIN_BACKGROUND.dark))
-		expect(luminance(GENERATED.explicit[SURFACE])).toBeGreaterThan(
-			luminance(MAIN_BACKGROUND.dark),
-		)
+	it('gets the workspace and page below the cards from the generator', () => {
+		for (const scope of [GENERATED.media, GENERATED.explicit]) {
+			expect(luminance(scope[SURFACE])).toBeLessThan(
+				luminance(MAIN_BACKGROUND.dark),
+			)
+			expect(scope['--color-background-plain']).toBe(scope[SURFACE])
+		}
 	})
 
-	it('outranks the generated dark file, which loads after it', () => {
+	it('outranks the generated dark file with its sun badge', () => {
 		// Same scopes, one more simple selector in front: (0,2,1) against (0,1,1).
 		const selectors = []
 		postcss
 			.parse(read('css/token-overrides/zuidwaard.css'))
 			.walkRules((rule) => {
-				if (rule.nodes.some((node) => node.prop === SURFACE)) {
+				if (
+					rule.nodes.some(
+						(node) =>
+							node.prop
+							=== '--nldesign-component-navigation-badge-background-color',
+					)
+				) {
 					selectors.push(
 						...rule.selectors.map((sel) =>
 							sel.replace(/\s+/g, ' ').trim(),
@@ -560,19 +563,17 @@ describe('zuidwaard: the logo on the login card', () => {
 	}
 
 	const base = loginLogoRule('css/systems/nldesign/theme.css')
-	const override = loginLogoRule('css/token-overrides/zuidwaard.css')
 
 	it('follows the NL Design rule it overrides, selector for selector', () => {
-		expect(base.decls.width).toBe('40px !important')
-		expect(override.selectors).toEqual(base.selectors)
+		expect(base.decls.width).toBe(
+			'var(--thematiq-login-logo-box-width, 40px) !important',
+		)
 	})
 
 	it('gives the mark with the wordmark 196 by 56 pixels, centred in the 100px above the form', () => {
-		expect(override.decls).toEqual({
-			top: '22px !important',
-			width: '196px !important',
-			height: '56px !important',
-		})
+		expect(LIGHT['--thematiq-login-logo-top']).toBe('22px')
+		expect(LIGHT['--thematiq-login-logo-box-width']).toBe('196px')
+		expect(LIGHT['--thematiq-login-logo-height']).toBe('56px')
 		// The artwork is 281 by 80 (viewBox): at 196px wide it is 55.8px high.
 		const viewBox = /viewBox="0 0 (\d+) (\d+)"/.exec(
 			read('img/logos/zuidwaard.svg'),
@@ -616,5 +617,70 @@ describe('zuidwaard: the font', () => {
 			).toBe(true)
 		}
 		expect(read(sheet)).toMatch(/Source Sans 3 — OFL-1\.1/)
+	})
+})
+
+describe("zuidwaard: the create menu names the company's objects", () => {
+	const ITEMS = ENTRY.app_menu.create_items
+	const PAGES = [
+		['Nieuwe lead', 'New lead', 'pipelinq'],
+		['Nieuwe klus', 'New job', 'planninq'],
+		['Nieuwe factuur', 'New invoice', 'shillinq'],
+		['Nieuwe afspraak', 'New appointment', 'calendar'],
+		['Nieuwe e-mail', 'New email', 'mail'],
+		['Nieuw document', 'New document', null],
+		['Nieuw contact', 'New contact', 'contacts'],
+	]
+
+	it('lists the own action first and then the seven choices of board zuidwaard/CreateMenu, in order', () => {
+		expect(ITEMS).toHaveLength(8)
+		expect(ITEMS[0]).toEqual({
+			own: true,
+			path: 'M12 5v14M5 12h14',
+			stroke: 1.6,
+		})
+		expect(ITEMS.slice(1).map((item) => item.label.nl)).toEqual(
+			PAGES.map(([nl]) => nl),
+		)
+	})
+
+	it("names each page entry's app, so it stays away where that app is not in the navigation", () => {
+		ITEMS.slice(1).forEach((item, i) => {
+			const app = PAGES[i][2]
+			if (app === null) {
+				expect(item.kind).toBe('document')
+				expect(item.href).toBeUndefined()
+			} else {
+				expect(item.app).toBe(app)
+				expect(item.href).toBe('/apps/' + app + '/')
+			}
+		})
+	})
+
+	it('speaks Dutch first and English second on every label, plainly', () => {
+		ITEMS.slice(1).forEach((item, i) => {
+			expect(Object.keys(item.label)).toEqual(['nl', 'en'])
+			expect(item.label.en).toBe(PAGES[i][1])
+			expect(item.label.nl + item.label.en).not.toMatch(/—/)
+			expect(item.label.nl).not.toMatch(/\b[Uu]w?\b/)
+		})
+	})
+
+	it('draws every glyph as an outline of path data only', () => {
+		for (const item of ITEMS) {
+			expect(item.stroke).toBe(1.6)
+			expect(item.path).toMatch(/^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/)
+		}
+	})
+
+	it("only lists apps the set's own app menu knows", () => {
+		const known = ENTRY.app_menu.groups.flatMap((group) =>
+			group.apps.map((app) => app.id),
+		)
+		for (const item of ITEMS) {
+			if (typeof item.app === 'string') {
+				expect(known, item.app).toContain(item.app)
+			}
+		}
 	})
 })

@@ -25,18 +25,35 @@ import {
 	themeStepSkipped,
 } from '../../src/setupWizard/model.js'
 
-vi.mock('@conduction/nextcloud-vue/dist/esm/components/CnWizardDialog/CnWizardDialog.vue.js', () => ({ default: { name: 'CnWizardDialog', render: () => null } }))
+vi.mock(
+	'@conduction/nextcloud-vue/dist/esm/components/CnWizardDialog/CnWizardDialog.vue.js',
+	() => ({ default: { name: 'CnWizardDialog', render: () => null } }),
+)
 vi.mock('@conduction/nextcloud-vue/dist/nextcloud-vue.css', () => ({}))
 vi.mock('../../src/setupWizard.css', () => ({}))
 
 const LICENCES = [
-	{ id: 'amsterdam', name: 'Gemeente Amsterdam', licence: { holder: 'Gemeente Amsterdam', restricted: true }, confirmation: null },
-	{ id: 'denhaag', name: 'Den Haag', licence: { holder: 'Den Haag', restricted: true }, confirmation: { by: 'admin' } },
+	{
+		id: 'amsterdam',
+		name: 'Gemeente Amsterdam',
+		licence: { holder: 'Gemeente Amsterdam', restricted: true },
+		confirmation: null,
+	},
+	{
+		id: 'denhaag',
+		name: 'Den Haag',
+		licence: { holder: 'Den Haag', restricted: true },
+		confirmation: { by: 'admin' },
+	},
 ]
 
 describe('the setup model', () => {
 	it('opens on the shipped defaults when nothing is set, and on the stored choices on Set up again', () => {
-		const fresh = initialChoices({ completed: false, configured: false, current: { tokenSet: 'nextcloud' } })
+		const fresh = initialChoices({
+			completed: false,
+			configured: false,
+			current: { tokenSet: 'nextcloud' },
+		})
 		expect(fresh.tokenSet).toBe('nextcloud')
 		expect(fresh.nextcloudThemeFollows).toBe(true)
 		expect(fresh.menu.enabled).toBe(true)
@@ -47,9 +64,20 @@ describe('the setup model', () => {
 
 		const again = initialChoices({
 			completed: { by: 'admin' },
-			current: { tokenSet: 'zuiddrecht', nextcloudThemeFollows: false, loginStyle: 'nextcloud', hideSlogan: true, menu: { enabled: false } },
+			current: {
+				tokenSet: 'zuiddrecht',
+				nextcloudThemeFollows: false,
+				loginStyle: 'nextcloud',
+				hideSlogan: true,
+				menu: { enabled: false },
+			},
 		})
-		expect(again).toMatchObject({ tokenSet: 'zuiddrecht', nextcloudThemeFollows: false, loginStyle: 'nextcloud', hideSlogan: true })
+		expect(again).toMatchObject({
+			tokenSet: 'zuiddrecht',
+			nextcloudThemeFollows: false,
+			loginStyle: 'nextcloud',
+			hideSlogan: true,
+		})
 		expect(again.menu.enabled).toBe(false)
 		expect(initialChoices(null).tokenSet).toBe('nextcloud')
 	})
@@ -57,9 +85,15 @@ describe('the setup model', () => {
 	it('passes over the Nextcloud theme step for Nextcloud default, both ways', () => {
 		expect(themeStepSkipped({ tokenSet: 'nextcloud' })).toBe(true)
 		expect(themeStepSkipped({ tokenSet: 'amsterdam' })).toBe(false)
-		expect(passOver({ tokenSet: 'nextcloud' }, 'nextcloud-theme', 'next')).toBe('login-page')
-		expect(passOver({ tokenSet: 'nextcloud' }, 'nextcloud-theme', 'back')).toBe('house-style')
-		expect(passOver({ tokenSet: 'amsterdam' }, 'nextcloud-theme', 'next')).toBeNull()
+		expect(passOver({ tokenSet: 'nextcloud' }, 'nextcloud-theme', 'next')).toBe(
+			'login-page',
+		)
+		expect(passOver({ tokenSet: 'nextcloud' }, 'nextcloud-theme', 'back')).toBe(
+			'house-style',
+		)
+		expect(
+			passOver({ tokenSet: 'amsterdam' }, 'nextcloud-theme', 'next'),
+		).toBeNull()
 		expect(passOver({ tokenSet: 'nextcloud' }, 'login-page', 'next')).toBeNull()
 	})
 
@@ -67,8 +101,18 @@ describe('the setup model', () => {
 		expect(confirmationNeeded('amsterdam', LICENCES).id).toBe('amsterdam')
 		expect(confirmationNeeded('denhaag', LICENCES)).toBeNull()
 		expect(confirmationNeeded('zuiddrecht', LICENCES)).toBeNull()
-		expect(houseStyleReady({ tokenSet: 'amsterdam', confirmRestricted: false }, LICENCES)).toBe(false)
-		expect(houseStyleReady({ tokenSet: 'amsterdam', confirmRestricted: true }, LICENCES)).toBe(true)
+		expect(
+			houseStyleReady(
+				{ tokenSet: 'amsterdam', confirmRestricted: false },
+				LICENCES,
+			),
+		).toBe(false)
+		expect(
+			houseStyleReady(
+				{ tokenSet: 'amsterdam', confirmRestricted: true },
+				LICENCES,
+			),
+		).toBe(true)
 	})
 
 	it('sends every choice once; the menu off sends only enabled false; the confirmation only when needed', () => {
@@ -84,7 +128,17 @@ describe('the setup model', () => {
 			nextcloudThemeFollows: true,
 			loginStyle: 'house-style',
 			hideSlogan: false,
-			menu: { enabled: true, columns: 5, rowsAboveFold: 2, titles: true, payoff: true, showCreateRow: true, showExternalApps: true, showCreateButton: false, showContactsMenu: false },
+			menu: {
+				enabled: true,
+				columns: 5,
+				rowsAboveFold: 2,
+				titles: true,
+				payoff: true,
+				showCreateRow: true,
+				showExternalApps: true,
+				showCreateButton: false,
+				showContactsMenu: false,
+			},
 		})
 
 		choices.menu.enabled = false
@@ -98,12 +152,22 @@ describe('the setup model', () => {
 	it('holds numbers in range, lists the parts and starts the walkthrough at once', () => {
 		expect(clamp('x', [3, 5], 4)).toBe(4)
 		expect(clamp(1, [3, 5], 4)).toBe(3)
-		expect(partsOf({ applied: ['house-style', 'apps-menu'], failed: ['login-page'] })).toEqual([
+		expect(
+			partsOf({
+				applied: ['house-style', 'apps-menu'],
+				failed: ['login-page'],
+			}),
+		).toEqual([
 			{ id: 'house-style', applied: true },
 			{ id: 'login-page', applied: false },
 			{ id: 'apps-menu', applied: true },
 		])
-		expect(JSON.parse(immediateWalkthrough())).toEqual({ tourId: 'apps-menu', stepId: 'open', index: 0, immediate: true })
+		expect(JSON.parse(immediateWalkthrough())).toEqual({
+			tourId: 'apps-menu',
+			stepId: 'open',
+			index: 0,
+			immediate: true,
+		})
 	})
 })
 
@@ -114,14 +178,29 @@ describe('the wizard', () => {
 	beforeEach(() => {
 		calls = []
 		answers = {}
-		window.OC = { requestToken: 'token', generateUrl: (path) => '/index.php' + path }
+		window.OC = {
+			requestToken: 'token',
+			generateUrl: (path) => '/index.php' + path,
+		}
 		window.thematiqSetupWizardManual = true
-		vi.stubGlobal('fetch', vi.fn((url, options) => {
-			const body = options.body instanceof FormData ? options.body : (options.body ? JSON.parse(options.body) : undefined)
-			calls.push({ url, method: options.method, body })
-			const answer = answers[url] || { ok: true, status: 200, data: {} }
-			return Promise.resolve({ ok: answer.ok, status: answer.status, json: () => Promise.resolve(answer.data) })
-		}))
+		vi.stubGlobal(
+			'fetch',
+			vi.fn((url, options) => {
+				const body =
+					options.body instanceof FormData
+						? options.body
+						: options.body
+							? JSON.parse(options.body)
+							: undefined
+				calls.push({ url, method: options.method, body })
+				const answer = answers[url] || { ok: true, status: 200, data: {} }
+				return Promise.resolve({
+					ok: answer.ok,
+					status: answer.status,
+					json: () => Promise.resolve(answer.data),
+				})
+			}),
+		)
 	})
 
 	afterEach(() => {
@@ -140,7 +219,12 @@ describe('the wizard', () => {
 	async function wizard(status = null) {
 		const { SetupWizard } = await import('../../src/setupWizard.js')
 		const closed = vi.fn()
-		const vm = { ...SetupWizard.methods, onClosed: closed, closed, state: SetupWizard.setup({ status }).state }
+		const vm = {
+			...SetupWizard.methods,
+			onClosed: closed,
+			closed,
+			state: SetupWizard.setup({ status }).state,
+		}
 		vm.state.licences = LICENCES
 		return vm
 	}
@@ -158,14 +242,22 @@ describe('the wizard', () => {
 	it('Skip runs skip and closes', async () => {
 		const vm = await wizard()
 		await vm.skip()
-		expect(calls).toEqual([{ url: '/index.php/apps/thematiq/api/setup/action/skip', method: 'POST', body: {} }])
+		expect(calls).toEqual([
+			{
+				url: '/index.php/apps/thematiq/api/setup/action/skip',
+				method: 'POST',
+				body: {},
+			},
+		])
 		expect(vm.closed).toHaveBeenCalled()
 	})
 
 	it('holds Next on a restricted set until the statement is ticked', async () => {
 		const vm = await wizard()
 		vm.state.choices.tokenSet = 'amsterdam'
-		expect(await vm.validate('house-style')).toBe('Confirm that you may use this house style first.')
+		expect(await vm.validate('house-style')).toBe(
+			'Confirm that you may use this house style first.',
+		)
 		vm.state.choices.confirmRestricted = true
 		expect(await vm.validate('house-style')).toBe(true)
 	})
@@ -173,10 +265,25 @@ describe('the wizard', () => {
 	it('Apply sends the choices once and moves on; a refusal keeps step 5 with the reason', async () => {
 		const vm = await wizard()
 		const apply = '/index.php/apps/thematiq/api/setup/action/apply'
-		answers[apply] = { ok: false, status: 403, data: { error: 'restricted_set_not_confirmed', message: 'Confirm the licence first.' } }
+		answers[apply] = {
+			ok: false,
+			status: 403,
+			data: {
+				error: 'restricted_set_not_confirmed',
+				message: 'Confirm the licence first.',
+			},
+		}
 		expect(await vm.validate('apps-menu')).toBe('Confirm the licence first.')
 
-		answers[apply] = { ok: true, status: 200, data: { applied: ['house-style', 'login-page', 'apps-menu'], failed: [], completed: true } }
+		answers[apply] = {
+			ok: true,
+			status: 200,
+			data: {
+				applied: ['house-style', 'login-page', 'apps-menu'],
+				failed: [],
+				completed: true,
+			},
+		}
 		expect(await vm.validate('apps-menu')).toBe(true)
 		expect(calls.filter((call) => call.url === apply)).toHaveLength(2)
 		expect(vm.state.result.completed).toBe(true)
@@ -188,39 +295,83 @@ describe('the wizard', () => {
 			if (Array.isArray(node)) {
 				node.forEach((child) => inputs(child, out))
 			} else if (node && typeof node === 'object') {
-				if (node.type === 'input' && node.props && node.props.role === 'switch') {
+				if (
+					node.type === 'input'
+					&& node.props
+					&& node.props.role === 'switch'
+				) {
 					out.push(node.props)
 				}
 				inputs(node.children, out)
 			}
 			return out
 		}
-		const switches = () => inputs(vm.appsMenu()).map((props) => [props.id, props.disabled])
-		expect(switches().map(([id]) => id)).toEqual(['tq-setup-menu', 'tq-setup-titles', 'tq-setup-payoff', 'tq-setup-showCreateRow', 'tq-setup-showExternalApps', 'tq-setup-showCreateButton', 'tq-setup-showContactsMenu'])
+		const switches = () =>
+			inputs(vm.appsMenu()).map((props) => [props.id, props.disabled])
+		expect(switches().map(([id]) => id)).toEqual([
+			'tq-setup-menu',
+			'tq-setup-titles',
+			'tq-setup-payoff',
+			'tq-setup-showCreateRow',
+			'tq-setup-showExternalApps',
+			'tq-setup-showCreateButton',
+			'tq-setup-showContactsMenu',
+		])
 		expect(switches()).toContainEqual(['tq-setup-payoff', false])
 
 		vm.state.choices.menu.titles = false
 		expect(switches()).toContainEqual(['tq-setup-payoff', true])
 		expect(vm.state.choices.menu.payoff).toBe(true)
-		expect(applyRequest(vm.state.choices, LICENCES).menu).toMatchObject({ titles: false, payoff: true })
+		expect(applyRequest(vm.state.choices, LICENCES).menu).toMatchObject({
+			titles: false,
+			payoff: true,
+		})
 	})
 
 	it('names the parts that were not applied and keeps Apply open', async () => {
 		const vm = await wizard()
-		answers['/index.php/apps/thematiq/api/setup/action/apply'] = { ok: false, status: 500, data: { applied: ['login-page', 'apps-menu'], failed: ['house-style'], completed: false } }
-		expect(await vm.validate('apps-menu')).toBe('Not applied: House style. Press Apply to try again.')
+		answers['/index.php/apps/thematiq/api/setup/action/apply'] = {
+			ok: false,
+			status: 500,
+			data: {
+				applied: ['login-page', 'apps-menu'],
+				failed: ['house-style'],
+				completed: false,
+			},
+		}
+		expect(await vm.validate('apps-menu')).toBe(
+			'Not applied: House style. Press Apply to try again.',
+		)
 	})
 
 	it('says the house styles are loading until the sets arrive, and offers the cards after', async () => {
 		const vm = await wizard()
-		const texts = (node) => (node == null ? [] : typeof node === 'string' ? [node] : [].concat(...[].concat(node.children || []).map(texts)))
+		const texts = (node) =>
+			node == null
+				? []
+				: typeof node === 'string'
+					? [node]
+					: [].concat(...[].concat(node.children || []).map(texts))
 		const loading = vm.houseStyle()
 		expect(vm.state.setsLoaded).toBe(false)
 		expect(texts(loading)).toContain('Loading the house styles…')
 		expect(texts(loading).some((line) => line.startsWith('All '))).toBe(false)
 
-		answers['/index.php/apps/thematiq/settings/tokensets'] = { ok: true, status: 200, data: { tokenSets: [{ id: 'nextcloud', name: 'Nextcloud' }, { id: 'zuiddrecht', name: 'Zuiddrecht' }] } }
-		answers['/index.php/apps/thematiq/settings/tokensets/licences'] = { ok: true, status: 200, data: { sets: LICENCES } }
+		answers['/index.php/apps/thematiq/settings/tokensets'] = {
+			ok: true,
+			status: 200,
+			data: {
+				tokenSets: [
+					{ id: 'nextcloud', name: 'Nextcloud' },
+					{ id: 'zuiddrecht', name: 'Zuiddrecht' },
+				],
+			},
+		}
+		answers['/index.php/apps/thematiq/settings/tokensets/licences'] = {
+			ok: true,
+			status: 200,
+			data: { sets: LICENCES },
+		}
 		await vm.loadCatalogue()
 		expect(vm.state.setsLoaded).toBe(true)
 		expect(vm.state.sets).toHaveLength(2)
@@ -231,49 +382,132 @@ describe('the wizard', () => {
 	})
 
 	it('keeps the stored set and Nextcloud default first while picking, keys every card, and keeps a picked set in view', async () => {
-		const vm = await wizard({ completed: false, configured: false, current: { tokenSet: 'nextcloud' } })
+		const vm = await wizard({
+			completed: false,
+			configured: false,
+			current: { tokenSet: 'nextcloud' },
+		})
 		vm.state.setsLoaded = true
-		vm.state.sets = ['amsterdam', 'basis', 'college', 'demodam', 'duo', 'esdoornveen', 'nextcloud', 'rijkshuisstijl', 'rotterdam', 'zuiddrecht'].map((id) => ({ id, name: id }))
+		vm.state.sets = [
+			'amsterdam',
+			'basis',
+			'college',
+			'demodam',
+			'duo',
+			'esdoornveen',
+			'nextcloud',
+			'rijkshuisstijl',
+			'rotterdam',
+			'zuiddrecht',
+		].map((id) => ({ id, name: id }))
 		const order = () => vm.setCards().children.map((card) => card.key)
 		// TqSetupHouseStyle: the featured sets, Nextcloud default, then the upload card.
-		expect(order()).toEqual(['zuiddrecht', 'rijkshuisstijl', 'amsterdam', 'rotterdam', 'nextcloud', 'tq-setup-upload'])
+		expect(order()).toEqual([
+			'zuiddrecht',
+			'rijkshuisstijl',
+			'amsterdam',
+			'rotterdam',
+			'nextcloud',
+			'tq-setup-upload',
+		])
 
 		vm.state.choices.tokenSet = 'amsterdam'
-		expect(order()).toEqual(['zuiddrecht', 'rijkshuisstijl', 'amsterdam', 'rotterdam', 'nextcloud', 'tq-setup-upload'])
-		const checked = vm.setCards().children.filter((card) => card.key !== 'tq-setup-upload' && card.children[0].children[0].props.checked).map((card) => card.key)
+		expect(order()).toEqual([
+			'zuiddrecht',
+			'rijkshuisstijl',
+			'amsterdam',
+			'rotterdam',
+			'nextcloud',
+			'tq-setup-upload',
+		])
+		const checked = vm
+			.setCards()
+			.children.filter(
+				(card) =>
+					card.key !== 'tq-setup-upload'
+					&& card.children[0].children[0].props.checked,
+			)
+			.map((card) => card.key)
 		expect(checked).toEqual(['amsterdam'])
 
 		vm.state.choices.tokenSet = 'duo'
-		expect(order()).toEqual(['zuiddrecht', 'rijkshuisstijl', 'amsterdam', 'rotterdam', 'nextcloud', 'duo', 'tq-setup-upload'])
+		expect(order()).toEqual([
+			'zuiddrecht',
+			'rijkshuisstijl',
+			'amsterdam',
+			'rotterdam',
+			'nextcloud',
+			'duo',
+			'tq-setup-upload',
+		])
 	})
 
 	it('puts a stored set that is not featured first', async () => {
-		const vm = await wizard({ completed: true, configured: true, current: { tokenSet: 'duo' } })
+		const vm = await wizard({
+			completed: true,
+			configured: true,
+			current: { tokenSet: 'duo' },
+		})
 		vm.state.setsLoaded = true
-		vm.state.sets = ['amsterdam', 'duo', 'nextcloud', 'rijkshuisstijl', 'rotterdam', 'zuiddrecht'].map((id) => ({ id, name: id }))
-		expect(vm.setCards().children.map((card) => card.key)).toEqual(['duo', 'zuiddrecht', 'rijkshuisstijl', 'amsterdam', 'nextcloud', 'tq-setup-upload'])
+		vm.state.sets = [
+			'amsterdam',
+			'duo',
+			'nextcloud',
+			'rijkshuisstijl',
+			'rotterdam',
+			'zuiddrecht',
+		].map((id) => ({ id, name: id }))
+		expect(vm.setCards().children.map((card) => card.key)).toEqual([
+			'duo',
+			'zuiddrecht',
+			'rijkshuisstijl',
+			'amsterdam',
+			'nextcloud',
+			'tq-setup-upload',
+		])
 	})
 
 	it('stops saying loading when reading the sets fails', async () => {
 		const vm = await wizard()
-		vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('offline'))))
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(() => Promise.reject(new Error('offline'))),
+		)
 		await expect(vm.loadCatalogue()).rejects.toThrow('offline')
 		expect(vm.state.setsLoaded).toBe(true)
 	})
 
 	it('Upload your own set stores the set among the own sets and chooses it, without applying it', async () => {
 		const vm = await wizard()
-		answers['/index.php/apps/thematiq/settings/tokensets/upload'] = { ok: true, status: 200, data: { id: 'custom-ours' } }
-		answers['/index.php/apps/thematiq/settings/tokensets'] = { ok: true, status: 200, data: { tokenSets: [{ id: 'custom-ours', name: 'Ours' }] } }
+		answers['/index.php/apps/thematiq/settings/tokensets/upload'] = {
+			ok: true,
+			status: 200,
+			data: { id: 'custom-ours' },
+		}
+		answers['/index.php/apps/thematiq/settings/tokensets'] = {
+			ok: true,
+			status: 200,
+			data: { tokenSets: [{ id: 'custom-ours', name: 'Ours' }] },
+		}
 		const file = new File(['{}'], 'ours.json', { type: 'application/json' })
 		await vm.upload(file)
-		expect(calls[0].url).toBe('/index.php/apps/thematiq/settings/tokensets/upload')
+		expect(calls[0].url).toBe(
+			'/index.php/apps/thematiq/settings/tokensets/upload',
+		)
 		expect(calls[0].body.get('file').name).toBe('ours.json')
 		expect(vm.state.choices.tokenSet).toBe('custom-ours')
-		expect(vm.state.uploadMessage).toBe('Uploaded. It is applied when you click Apply.')
-		expect(calls.some((call) => call.url.includes('/api/setup/action/apply'))).toBe(false)
+		expect(vm.state.uploadMessage).toBe(
+			'Uploaded. It is applied when you click Apply.',
+		)
+		expect(
+			calls.some((call) => call.url.includes('/api/setup/action/apply')),
+		).toBe(false)
 
-		answers['/index.php/apps/thematiq/settings/tokensets/upload'] = { ok: false, status: 400, data: { message: 'Not a token set.' } }
+		answers['/index.php/apps/thematiq/settings/tokensets/upload'] = {
+			ok: false,
+			status: 400,
+			data: { message: 'Not a token set.' },
+		}
 		await vm.upload(file)
 		expect(vm.state.uploadMessage).toBe('Not a token set.')
 	})
@@ -287,20 +521,29 @@ describe('the wizard', () => {
 	async function framed(status = null) {
 		const { SetupWizard } = await import('../../src/setupWizard.js')
 		const vm = await wizard(status)
-		vm.state.sets = [{ id: 'zuiddrecht', name: 'Gemeente Zuiddrecht', theming: {} }]
+		vm.state.sets = [
+			{ id: 'zuiddrecht', name: 'Gemeente Zuiddrecht', theming: {} },
+		]
 		Object.keys(SetupWizard.computed).forEach((key) => {
-			Object.defineProperty(vm, key, { get: () => SetupWizard.computed[key].call(vm) })
+			Object.defineProperty(vm, key, {
+				get: () => SetupWizard.computed[key].call(vm),
+			})
 		})
 		vm.render = () => SetupWizard.render.call(vm)
 		return vm
 	}
 
 	// @spec openspec/changes/archive/2026-11-28-first-time-setup/tasks.md#6-live-check
-	it('draws the frame as the TqSetup boards: board look, eyebrow, the step\'s own title in the head', async () => {
+	it("draws the frame as the TqSetup boards: board look, eyebrow, the step's own title in the head", async () => {
 		const vm = await framed()
 		vm.state.choices.tokenSet = 'zuiddrecht'
 		const props = vm.render().props
-		expect(props).toMatchObject({ look: 'board', width: 'wizard', eyebrowContext: 'Set up Thematiq', stepEyebrow: '{context}, step {step} of {total}' })
+		expect(props).toMatchObject({
+			look: 'board',
+			width: 'wizard',
+			eyebrowContext: 'Set up Thematiq',
+			stepEyebrow: '{context}, step {step} of {total}',
+		})
 		const titles = {
 			welcome: 'Welcome to Thematiq',
 			'house-style': 'Choose the house style',
@@ -320,10 +563,16 @@ describe('the wizard', () => {
 	// @spec openspec/changes/archive/2026-11-28-first-time-setup/tasks.md#6-live-check
 	it('Skip is a link at the start of the footer on every step but done', async () => {
 		const vm = await framed()
-		const [skip] = vm.footer({ currentStep: { id: 'house-style' }, loading: false })
+		const [skip] = vm.footer({
+			currentStep: { id: 'house-style' },
+			loading: false,
+		})
 		expect(skip.props.class).toBe('tq-setup__skip')
 		expect(skip.props['data-testid']).toBe('tq-setup-skip')
-		expect(vm.footer({ currentStep: { id: 'welcome' }, loading: true })[0].props.disabled).toBe(true)
+		expect(
+			vm.footer({ currentStep: { id: 'welcome' }, loading: true })[0].props
+				.disabled,
+		).toBe(true)
 	})
 
 	// @spec openspec/changes/archive/2026-11-28-first-time-setup/tasks.md#6-live-check

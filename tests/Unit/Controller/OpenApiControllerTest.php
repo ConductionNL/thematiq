@@ -18,8 +18,11 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Controller;
 
 use OCA\Thematiq\Controller\OpenApiController;
+use OCA\Thematiq\Http\EncodedJsonResponse;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\Response;
+use OCP\ICache;
+use OCP\ICacheFactory;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
@@ -28,26 +31,62 @@ use ReflectionProperty;
  * Pins what GET /api/openapi.json serves.
  *
  * @covers \OCA\Thematiq\Controller\OpenApiController
+ * @uses   \OCA\Thematiq\Http\EncodedJsonResponse
  */
 class OpenApiControllerTest extends TestCase {
+
+	/**
+	 * What the local cache double holds, shared by every controller a test builds.
+	 *
+	 * @var array<string,mixed>
+	 */
+	private array $cached = [];
 
 	/**
 	 * Build the controller over an app directory.
 	 *
 	 * @param string $appPath The app directory.
+	 * @param string $version The installed app version.
 	 *
 	 * @return OpenApiController The controller.
 	 */
-	private function controller(string $appPath): OpenApiController {
+	private function controller(string $appPath, string $version = '9.8.7'): OpenApiController {
 		$appManager = $this->createMock(originalClassName: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($appPath);
-		$appManager->method('getAppVersion')->willReturn('9.8.7');
+		$appManager->method('getAppVersion')->willReturn($version);
+
+		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache->method('get')->willReturnCallback(fn (string $key): mixed => $this->cached[$key] ?? null);
+		$cache->method('set')->willReturnCallback(
+			function (string $key, mixed $value): bool {
+				$this->cached[$key] = $value;
+				return true;
+			}
+		);
+		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory->method('createLocal')->willReturn($cache);
 
 		return new OpenApiController(
 			request: $this->createMock(originalClassName: IRequest::class),
-			appManager: $appManager
+			appManager: $appManager,
+			cacheFactory: $cacheFactory
 		);
 	}//end controller()
+
+	/**
+	 * The JSON body a response serves.
+	 *
+	 * @param Response $response The response.
+	 *
+	 * @return string The body.
+	 */
+	private function body(Response $response): string {
+		if ($response instanceof EncodedJsonResponse) {
+			return $response->render();
+		}
+
+		return (string)json_encode($response->getData());
+	}//end body()
 
 	/**
 	 * The shipped document is served with the installed version, readable from any origin.
@@ -56,7 +95,7 @@ class OpenApiControllerTest extends TestCase {
 	 */
 	public function testServesTheShippedDocument(): void {
 		$response = $this->controller(appPath: dirname(__DIR__, 3))->show();
-		$document = json_decode((string)json_encode($response->getData()), true);
+		$document = json_decode($this->body(response: $response), true);
 
 		$this->assertSame(expected: 200, actual: $response->getStatus());
 		$this->assertSame(expected: '*', actual: $this->headersOf(response: $response)['Access-Control-Allow-Origin']);
@@ -78,8 +117,57 @@ class OpenApiControllerTest extends TestCase {
 		unlink($dir . '/openapi.json');
 		rmdir($dir);
 
-		$this->assertStringContainsString(needle: '"security":[{}]', haystack: (string)json_encode($response->getData()));
+		$this->assertStringContainsString(needle: '"security":[{}]', haystack: $this->body(response: $response));
 	}//end testEmptyObjectsStayObjects()
+
+	/**
+	 * A second read serves the kept body; an upgrade or a changed file is served at once.
+	 *
+	 * @return void
+	 */
+	public function testKeptBodyFollowsVersionAndFile(): void {
+		$dir = sys_get_temp_dir() . '/openapi-' . uniqid();
+		mkdir($dir);
+		file_put_contents($dir . '/openapi.json', '{"openapi":"3.0.3","info":{"version":"0","title":"a"},"paths":{}}');
+
+		$first = $this->body(response: $this->controller(appPath: $dir)->show());
+		$keys = array_keys($this->cached);
+		$second = $this->body(response: $this->controller(appPath: $dir)->show());
+		$keptTo = array_keys($this->cached);
+		$newer = json_decode($this->body(response: $this->controller(appPath: $dir, version: '9.9.0')->show()), true);
+
+		file_put_contents($dir . '/openapi.json', '{"openapi":"3.0.3","info":{"version":"0","title":"a much longer title"},"paths":{}}');
+		clearstatcache();
+		$changed = json_decode($this->body(response: $this->controller(appPath: $dir)->show()), true);
+		unlink($dir . '/openapi.json');
+		rmdir($dir);
+
+		$this->assertCount(expectedCount: 1, haystack: $keys);
+		$this->assertSame(expected: $first, actual: $second);
+		$this->assertSame(expected: $keys, actual: $keptTo);
+		$this->assertSame(expected: '9.9.0', actual: $newer['info']['version']);
+		$this->assertSame(expected: 'a much longer title', actual: $changed['info']['title']);
+		$this->assertSame(expected: '9.8.7', actual: $changed['info']['version']);
+	}//end testKeptBodyFollowsVersionAndFile()
+
+	/**
+	 * The served body is what JSONResponse rendered before: JSON content type, tags escaped.
+	 *
+	 * @return void
+	 */
+	public function testServedAsJson(): void {
+		$dir = sys_get_temp_dir() . '/openapi-' . uniqid();
+		mkdir($dir);
+		file_put_contents($dir . '/openapi.json', '{"openapi":"3.0.3","info":{"version":"0","description":"<b>x</b>"},"paths":{}}');
+
+		$response = $this->controller(appPath: $dir)->show();
+		unlink($dir . '/openapi.json');
+		rmdir($dir);
+
+		$this->assertSame(expected: 'application/json; charset=utf-8', actual: $this->headersOf(response: $response)['Content-Type']);
+		$this->assertArrayNotHasKey(key: 'Content-Disposition', array: $this->headersOf(response: $response));
+		$this->assertStringContainsString(needle: '\u003Cb\u003Ex', haystack: $this->body(response: $response));
+	}//end testServedAsJson()
 
 	/**
 	 * Without a document the endpoint answers 404 rather than an empty document.

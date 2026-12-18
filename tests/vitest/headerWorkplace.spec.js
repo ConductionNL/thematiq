@@ -94,9 +94,9 @@ describe('the DqHeader bar', () => {
 
 	it('gives the Nextcloud 35 centre column the room between the start and the bell when it holds the pair', () => {
 		// The end column keeps `flex: 1 1 auto`; 1000 to 1 leaves it its content.
-		expect(
-			declsOf(`${BAR} .header-center:has(> .thematiq-quick-add)`),
-		).toEqual({ flex: '1e3 1 auto' })
+		expect(declsOf(`${BAR} .header-center:has(> .thematiq-quick-add)`)).toEqual({
+			flex: '1e3 1 auto',
+		})
 		expect(declsOf(`${BAR} .header-end`).flex).toBe('1 1 auto')
 	})
 
@@ -153,6 +153,23 @@ describe('the DqHeader bar', () => {
 		})
 	})
 
+	it('keeps the words of the person in a 150px column, the name and the role each ending in an ellipsis', () => {
+		// Board zuidwaard/Header: with six titled pins and a written create
+		// button, a long role must not push the field under 160px or fold a pin.
+		expect(declsOf('#header .thematiq-user-chip__text')).toMatchObject({
+			'max-width': '150px',
+			'min-width': '0',
+		})
+		for (const line of ['name', 'role']) {
+			expect(declsOf(`#header .thematiq-user-chip__${line}`)).toMatchObject({
+				'max-width': '100%',
+				overflow: 'hidden',
+				'text-overflow': 'ellipsis',
+				'white-space': 'nowrap',
+			})
+		}
+	})
+
 	it("reads the brand block in the bar in the light bar's muted text and border colours", () => {
 		// Important: the nldesign theme forces the header colour on `#header *`.
 		expect(declsOf(`${BAR} .cn-brand-bar__caption`).color).toBe(
@@ -165,7 +182,10 @@ describe('the DqHeader bar', () => {
 
 	it("keeps Nextcloud's fallback brand while only the app navigation carries a brand", () => {
 		// @spec openspec/specs/workplace-header-brand/spec.md#requirement-every-page-falls-back-to-nextclouds-logo-and-name-req-tqwh-005
-		const css = fs.readFileSync(path.join(ROOT, 'css/header-workplace.css'), 'utf8')
+		const css = fs.readFileSync(
+			path.join(ROOT, 'css/header-workplace.css'),
+			'utf8',
+		)
 		expect(css).not.toContain(':has(.cn-app-nav__brand)')
 		expect(
 			declsOf(
@@ -197,6 +217,19 @@ describe('the DqHeader bar', () => {
 			declsOf(
 				'body:not(#body-login) #header .thematiq-brand__text',
 				'(max-width: 420px)',
+			),
+		).toMatchObject({ position: 'absolute', 'clip-path': 'inset(50%)' })
+		// Clipped, not display:none: the words name the link (axe link-name).
+		expect(
+			declsOf(
+				'body:not(#body-login) #header .thematiq-brand__text',
+				'(max-width: 420px)',
+			).display,
+		).toBeUndefined()
+		expect(
+			declsOf(
+				'body:not(#body-login) #header .thematiq-brand__divider',
+				'(max-width: 420px)',
 			).display,
 		).toBe('none')
 	})
@@ -227,7 +260,7 @@ describe('the menu shape on every icon of the bar and the menu', () => {
 	const SQUARE = ":root[data-thematiq-shape='square']"
 	const POPOVER = 'body:not(#body-login) .app-menu__popover-base'
 
-	it('sets the radius variable under the square root only, to the menu icons\' radius', () => {
+	it("sets the radius variable under the square root only, to the menu icons' radius", () => {
 		expect(declsOf(SQUARE, '', MENU)).toEqual({
 			'--thematiq-icon-radius': 'var(--border-radius-element, 8px)',
 		})
@@ -240,22 +273,34 @@ describe('the menu shape on every icon of the bar and the menu', () => {
 	})
 
 	it('gives the app icons in the menu the square under the square root', () => {
-		expect(
-			declsOf(`${SQUARE} ${POPOVER} .app-item__circle`, '', MENU),
-		).toEqual({ 'border-radius': 'var(--thematiq-icon-radius)' })
+		expect(declsOf(`${SQUARE} ${POPOVER} .app-item__circle`, '', MENU)).toEqual({
+			'border-radius': 'var(--thematiq-icon-radius)',
+		})
 	})
 
 	it('keeps every other icon round without the variable', () => {
 		const round = [
 			[MENU, `${POPOVER} .thematiq-app-menu__create-icon`, '50%'],
-			[MENU, `${POPOVER} .thematiq-app-menu__external .app-item__circle`, '50%'],
+			[
+				MENU,
+				`${POPOVER} .thematiq-app-menu__external .app-item__circle`,
+				'50%',
+			],
 			[
 				MENU,
 				'body:not(#body-login) .thematiq-app-pins__ghost > .thematiq-app-pins__icon',
 				'50%',
 			],
-			[undefined, `${BAR} #notifications .header-menu__trigger`, '22px !important'],
-			[undefined, `${BAR} #contactsmenu .header-menu__trigger`, '22px !important'],
+			[
+				undefined,
+				`${BAR} #notifications .header-menu__trigger`,
+				'22px !important',
+			],
+			[
+				undefined,
+				`${BAR} #contactsmenu .header-menu__trigger`,
+				'22px !important',
+			],
 			[undefined, `${BAR} .thematiq-quick-add__button`, '22px'],
 			[undefined, `${BAR} .thematiq-quick-add__mark`, '50%'],
 			[
@@ -299,7 +344,7 @@ describe('the menu shape on every icon of the bar and the menu', () => {
  * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqheader
  */
 describe('the search field on Nextcloud 35', () => {
-	it('starts the magnifier and the label at the field\'s edge, as on 34, without the shortcut hint', () => {
+	it("starts the magnifier and the label at the field's edge, as on 34, without the shortcut hint", () => {
 		expect(declsOf(`${BAR} .unified-search-input__field`)).toMatchObject({
 			'--search-icon-pad': '14px',
 			'--search-icon-gap': '10px',
@@ -319,21 +364,27 @@ describe('the search field on Nextcloud 35', () => {
 		})
 	})
 
-	it('gives the hairline bar\'s field its box without padding, and leaves the field\'s own buttons alone', () => {
+	it("gives the hairline bar's field its box without padding, and leaves the field's own buttons alone", () => {
 		const sheet = 'css/header-hairline.css'
-		expect(declsOf(`${BAR} .unified-search-input__field`, '', sheet)).toMatchObject({
+		expect(
+			declsOf(`${BAR} .unified-search-input__field`, '', sheet),
+		).toMatchObject({
 			height: '40px !important',
 			border: '1px solid var(--color-border-maxcontrast) !important',
 			padding: '0 !important',
 		})
 		expect(
-			declsOf(`${BAR} .unified-search-menu button:not(.unified-search-input__field *)`, '', sheet),
+			declsOf(
+				`${BAR} .unified-search-menu button:not(.unified-search-input__field *)`,
+				'',
+				sheet,
+			),
 		).toMatchObject({ width: '100% !important' })
 		expect(declsOf(`${BAR} .unified-search-menu button`, '', sheet)).toEqual({})
 	})
 
 	it.each(['baarn', 'frankendesk', 'kvk', 'rijkshuisstijl', 'zuidwaard'])(
-		'%s boxes Nextcloud 35\'s field as it boxes 34\'s button',
+		"%s boxes Nextcloud 35's field as it boxes 34's button",
 		(set) => {
 			// frankendesk outranks css/header-hairline.css's field rule with
 			// `#header:not(#x)` (openspec/changes/frankendesk-header-search).
@@ -345,18 +396,26 @@ describe('the search field on Nextcloud 35', () => {
 			)
 			expect(decls['border-radius']).toBeDefined()
 			expect(
-				declsOf(`:root ${bar} .unified-search-input__button`, '', `css/token-overrides/${set}.css`),
+				declsOf(
+					`:root ${bar} .unified-search-input__button`,
+					'',
+					`css/token-overrides/${set}.css`,
+				),
 			).not.toHaveProperty('border')
 		},
 	)
 
-	it('places rijkshuisstijl\'s magnifier 12px in (1px edge + 11px) on both majors, through padding on 34 and the variables on 35', () => {
+	it("places rijkshuisstijl's magnifier 12px in (1px edge + 11px) on both majors, through padding on 34 and the variables on 35", () => {
 		const sheet = 'css/token-overrides/rijkshuisstijl.css'
-		expect(declsOf(`:root ${BAR} .unified-search-input__button`, '', sheet)).toEqual({
+		expect(
+			declsOf(`:root ${BAR} .unified-search-input__button`, '', sheet),
+		).toEqual({
 			'padding-inline': '11px 12px !important',
 			gap: '8px !important',
 		})
-		expect(declsOf(`:root ${BAR} .unified-search-input__field`, '', sheet)).toEqual({
+		expect(
+			declsOf(`:root ${BAR} .unified-search-input__field`, '', sheet),
+		).toEqual({
 			'--search-icon-pad': '11px',
 			'--search-icon-gap': '8px',
 			'--search-icon-size': '20px',

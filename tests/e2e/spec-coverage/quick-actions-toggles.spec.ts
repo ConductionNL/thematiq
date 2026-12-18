@@ -49,10 +49,14 @@ const THEMING = '/index.php/settings/admin/theming'
 
 type Switches = { showCreateButton: boolean | null; showCreateRow: boolean | null }
 
-const quickAdd = (page: Page): Locator => page.locator('#header .header-end > .thematiq-quick-add')
-const grid = (page: Page): Locator => page.locator('.app-menu__grid[data-thematiq-app-menu]')
+const quickAdd = (page: Page): Locator =>
+	page.locator('#header .header-end > .thematiq-quick-add')
+const grid = (page: Page): Locator =>
+	page.locator('.app-menu__grid[data-thematiq-app-menu]')
 const createRow = (page: Page): Locator =>
-	grid(page).locator(':scope > [data-thematiq-row="create"]:not([data-thematiq-folded])')
+	grid(page).locator(
+		':scope > [data-thematiq-row="create"]:not([data-thematiq-folded])',
+	)
 
 /** Set the signed-in person's own create switches (null follows the administrator). */
 async function setOwn(page: Page, switches: Switches): Promise<void> {
@@ -61,7 +65,11 @@ async function setOwn(page: Page, switches: Switches): Promise<void> {
 }
 
 /** Open a page and check that Quick add stands before the bell, or that there is none. */
-async function expectQuickAdd(page: Page, path: string, drawn: boolean): Promise<void> {
+async function expectQuickAdd(
+	page: Page,
+	path: string,
+	drawn: boolean,
+): Promise<void> {
 	await page.goto(path, { waitUntil: 'domcontentloaded' })
 	await expect(page.locator('.app-menu__waffle')).toBeVisible({ timeout: 30_000 })
 	if (!drawn) {
@@ -72,8 +80,13 @@ async function expectQuickAdd(page: Page, path: string, drawn: boolean): Promise
 	}
 	const wrap = quickAdd(page)
 	await expect(wrap).toBeVisible({ timeout: 15_000 })
-	await expect(wrap.getByRole('button', { name: 'Quick add' })).toHaveAttribute('aria-haspopup', 'menu')
-	expect(await wrap.evaluate((el) => el.nextElementSibling?.id)).toBe('notifications')
+	await expect(wrap.getByRole('button', { name: 'Quick add' })).toHaveAttribute(
+		'aria-haspopup',
+		'menu',
+	)
+	expect(await wrap.evaluate((el) => el.nextElementSibling?.id)).toBe(
+		'notifications',
+	)
 }
 
 /** Open the apps menu and check the Create row is drawn, or not. */
@@ -98,7 +111,9 @@ test.describe('the Create button and the Create row switch apart', () => {
 	test.beforeAll(async ({ browser }) => {
 		const ctx = await adminContext(browser)
 		try {
-			snapshot = await applyThemeState(await ctx.newPage(), { tokenSet: 'zuiddrecht' })
+			snapshot = await applyThemeState(await ctx.newPage(), {
+				tokenSet: 'zuiddrecht',
+			})
 		} finally {
 			await ctx.close()
 		}
@@ -127,7 +142,9 @@ test.describe('the Create button and the Create row switch apart', () => {
 
 	// @e2e apps-menu-settings::both-on
 	// @e2e workplace-quick-add::files-has-the-button
-	test('both on: Quick add before the bell on Files, and the Create row in the apps menu', async ({ page }) => {
+	test('both on: Quick add before the bell on Files, and the Create row in the apps menu', async ({
+		page,
+	}) => {
 		await setOwn(page, { showCreateButton: true, showCreateRow: true })
 		await expectQuickAdd(page, FILES, true)
 		await expectCreateRow(page, true)
@@ -140,27 +157,35 @@ test.describe('the Create button and the Create row switch apart', () => {
 	})
 
 	// @e2e apps-menu-settings::only-the-create-button
-	test('only the Create button: Quick add lists the Create actions, the apps menu has no Create row', async ({ page }) => {
+	test('only the Create button: Quick add lists the Create actions, the apps menu has no Create row', async ({
+		page,
+	}) => {
 		await setOwn(page, { showCreateButton: true, showCreateRow: false })
 		await expectQuickAdd(page, FILES, true)
 		const button = quickAdd(page).getByRole('button', { name: 'Quick add' })
 		await button.click()
 		const menu = page.locator('#thematiq-quick-add-menu')
 		await expect(menu).toBeVisible()
-		await expect(menu.getByRole('menuitem').first()).toBeVisible({ timeout: 15_000 })
+		await expect(menu.getByRole('menuitem').first()).toBeVisible({
+			timeout: 15_000,
+		})
 		await page.keyboard.press('Escape')
 		await expectCreateRow(page, false)
 	})
 
 	// @e2e apps-menu-settings::only-the-create-row
-	test('only the Create row: no Quick add, the Create row in the apps menu', async ({ page }) => {
+	test('only the Create row: no Quick add, the Create row in the apps menu', async ({
+		page,
+	}) => {
 		await setOwn(page, { showCreateButton: false, showCreateRow: true })
 		await expectQuickAdd(page, FILES, false)
 		await expectCreateRow(page, true)
 	})
 
 	// @e2e apps-menu-settings::neither
-	test('neither: no Quick add, no Create row, and the templates API is not asked', async ({ page }) => {
+	test('neither: no Quick add, no Create row, and the templates API is not asked', async ({
+		page,
+	}) => {
 		await setOwn(page, { showCreateButton: false, showCreateRow: false })
 		const asked: string[] = []
 		page.on('request', (request) => {
@@ -175,51 +200,76 @@ test.describe('the Create button and the Create row switch apart', () => {
 
 	// @e2e apps-menu-settings::the-administrator-switches-the-create-row-off-for-everyone
 	// @e2e admin-settings::save-puts-the-waiting-choices-live
-	test('the administrator switches the Create row off for everyone with Save; a person without their own value gets none', async ({ page }) => {
+	test('the administrator switches the Create row off for everyone with Save; a person without their own value gets none', async ({
+		page,
+	}) => {
 		const before = (await api(page, 'GET', SETTINGS)).json
 		expect(before.admin, 'the spec runs as an administrator').toBe(true)
 		const was = before.defaults.showCreateRow
 		try {
 			if (was !== true) {
-				await api(page, 'POST', DEFAULTS, { settings: { showCreateRow: true } })
+				await api(page, 'POST', DEFAULTS, {
+					settings: { showCreateRow: true },
+				})
 			}
 			await setOwn(page, { showCreateButton: null, showCreateRow: null })
 			const posted: string[] = []
 			page.on('request', (request) => {
-				if (request.method() === 'POST' && request.url().includes(DEFAULTS_ROUTE)) {
+				if (
+					request.method() === 'POST'
+					&& request.url().includes(DEFAULTS_ROUTE)
+				) {
 					posted.push(request.postData() ?? '')
 				}
 			})
 			await page.goto(THEMING + '#layout', { waitUntil: 'domcontentloaded' })
 			const panel = page.locator('[data-thematiq-panel="layout"]')
-			const save = page.locator('#thematiq-tab-actions .thematiq-layout-panel__save')
+			const save = page.locator(
+				'#thematiq-tab-actions .thematiq-layout-panel__save',
+			)
 			await expect(panel).toBeVisible({ timeout: 30_000 })
 			await expect(save).toBeDisabled()
 
 			// The toggle waits in the preview (TqLayout, REQ-ASET-105): nothing is sent yet.
-			await panel.getByRole('switch', { name: 'Create row in the apps menu' }).uncheck()
-			await expect(panel.locator('.thematiq-layout-panel__summary')).toHaveText(
-				'1 choice, only in the preview until you save.',
-			)
+			await panel
+				.getByRole('switch', { name: 'Create row in the apps menu' })
+				.uncheck()
+			await expect(
+				panel.locator('.thematiq-layout-panel__summary'),
+			).toHaveText('1 choice, only in the preview until you save.')
 			expect(posted).toEqual([])
-			expect((await api(page, 'GET', SETTINGS)).json.defaults.showCreateRow).toBe(true)
+			expect(
+				(await api(page, 'GET', SETTINGS)).json.defaults.showCreateRow,
+			).toBe(true)
 
 			// Save puts it live for everyone, with only its own key.
 			const answer = page.waitForResponse(
-				(response) => response.request().method() === 'POST' && response.url().includes(DEFAULTS_ROUTE),
+				(response) =>
+					response.request().method() === 'POST'
+					&& response.url().includes(DEFAULTS_ROUTE),
 			)
 			await save.click()
 			expect((await answer).status()).toBe(200)
-			expect(posted.map((body) => JSON.parse(body))).toEqual([{ settings: { showCreateRow: false } }])
-			await expect(panel.locator('.thematiq-layout-panel__summary')).toHaveText('No choices waiting to be saved.')
+			expect(posted.map((body) => JSON.parse(body))).toEqual([
+				{ settings: { showCreateRow: false } },
+			])
+			await expect(
+				panel.locator('.thematiq-layout-panel__summary'),
+			).toHaveText('No choices waiting to be saved.')
 			await expect(save).toBeDisabled()
-			expect((await api(page, 'GET', SETTINGS)).json.defaults.showCreateRow).toBe(false)
+			expect(
+				(await api(page, 'GET', SETTINGS)).json.defaults.showCreateRow,
+			).toBe(false)
 
 			await page.goto(FILES, { waitUntil: 'domcontentloaded' })
-			await expect(page.locator('.app-menu__waffle')).toBeVisible({ timeout: 30_000 })
+			await expect(page.locator('.app-menu__waffle')).toBeVisible({
+				timeout: 30_000,
+			})
 			await expectCreateRow(page, false)
 		} finally {
-			await api(page, 'POST', DEFAULTS, { settings: { showCreateRow: was === true ? null : was } })
+			await api(page, 'POST', DEFAULTS, {
+				settings: { showCreateRow: was === true ? null : was },
+			})
 		}
 	})
 })

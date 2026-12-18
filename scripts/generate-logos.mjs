@@ -50,7 +50,7 @@ const logos = [
 	{ id: 'tilburg', abbr: 'Ti', color: '#003366', name: 'Tilburg' },
 	{ id: 'tubbergen', abbr: 'Tb', color: '#067432', name: 'Tubbergen' },
 	{ id: 'venray', abbr: 'Ve', color: '#2A8113', name: 'Venray' },
-	{ id: 'vng', abbr: 'VNG', color: '#003865', name: 'VNG', fontSize: 16 },
+	{ id: 'vng', abbr: 'VNG', color: '#004488', name: 'VNG', fontSize: 16 },
 	{ id: 'vught', abbr: 'Vu', color: '#0088AD', name: 'Vught' },
 	{ id: 'westervoort', abbr: 'Wv', color: '#003C6B', name: 'Westervoort' },
 	{ id: 'xxllnc', abbr: 'xx', color: '#333333', name: 'xxllnc' },

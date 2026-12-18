@@ -339,7 +339,12 @@
 			},
 			actions: function () {
 				return [
-					headerButton(tr('Download'), 'nldesign-export-btn', false, 'download'),
+					headerButton(
+						tr('Download'),
+						'nldesign-export-btn',
+						false,
+						'download',
+					),
 					headerButton(tr('Save'), 'nldesign-save-btn', true),
 				]
 			},

@@ -42,14 +42,14 @@ function declsOf(sheet, selector) {
 }
 
 describe('same-shell-every-page 6.3: the app pages as the boards draw them', () => {
-	it("Mail's New message is 34px, like the shared new-item button (MlInbox)", () => {
+	it("Mail's New message is the outlined 48px button of the board (MlInbox)", () => {
 		const decls = declsOf(
 			'css/workplace-apps/mail.css',
-			':is(#content, #content-vue).app-mail .mail-navigation__new-message-button .button-vue--vue-secondary',
+			':is(#content, #content-vue).app-mail .mail-navigation__new-message-button .button-vue',
 		)
 		expect(decls).toMatchObject({
-			'min-height': '34px !important',
-			height: '34px !important',
+			'min-height': '48px !important',
+			height: '48px !important',
 		})
 	})
 
@@ -72,13 +72,13 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 		)
 	})
 
-	it("Deck's board title is 20px with the open-card count under it (TbBoard)", () => {
+	it("Deck's board title is 20px next to its colour hex (DkBoard)", () => {
 		expect(
 			declsOf(
 				'css/workplace-apps/deck.css',
-				':is(#content, #content-vue).app-deck .controls .board-title[data-thematiq-open] h2',
-			)['font-size'],
-		).toBe('20px !important')
+				':is(#content, #content-vue).app-deck .board-wrapper .controls .board-title h2',
+			).font,
+		).toBe('700 20px/1.2 var(--font-face, Figtree, sans-serif) !important')
 	})
 
 	it("a sidebar in a modal, Deck's bigger view, keeps the shared 20px title (TbCard)", () => {
@@ -107,7 +107,7 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 	})
 
 	it('the search field sits in the flow after pins of either kind, 560px at most, 352px with names (DqHeader, REVIEW-THEMATIQ 16)', () => {
-		const PINNED = 'body:not(#body-login) #header:has(.thematiq-app-pins__pin)'
+		const PINNED = 'body:not(#body-login) #header[data-thematiq-pinned]'
 		const FIELD = `${PINNED} .unified-search-menu, body:not(#body-login) #header .unified-search-menu:has(+ .thematiq-quick-add)`
 		expect(declsOf('css/header-workplace.css', FIELD)).toEqual({
 			position: 'static',
@@ -118,29 +118,46 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 			'margin-inline': 'auto',
 			contain: 'inline-size',
 		})
-		expect(declsOf('css/header-workplace.css', `${PINNED} .header-end`)).toEqual({
-			'flex-shrink': '1000',
-			'min-width': 'min-content',
-			'padding-inline-start': '16px !important',
-		})
+		expect(declsOf('css/header-workplace.css', `${PINNED} .header-end`)).toEqual(
+			{
+				'flex-shrink': '1000',
+				'min-width': 'min-content',
+				'padding-inline-start': '16px !important',
+			},
+		)
 		expect(
 			declsOf(
 				'css/header-workplace.css',
-				'body:not(#body-login) #header:has(.thematiq-app-pins__pin[data-thematiq-titled]) .unified-search-menu',
+				'body:not(#body-login) #header[data-thematiq-pins-titled] .unified-search-menu',
 			),
 		).toEqual({ 'flex-basis': '352px', 'max-width': '352px' })
 	})
 
 	it('only the search field gives way, so the bar stays inside the window (REVIEW-THEMATIQ 16)', () => {
-		const PINNED = 'body:not(#body-login) #header:has(.thematiq-app-pins__pin)'
-		expect(declsOf('css/header-workplace.css', `${PINNED} .header-end > :not(.unified-search-menu)`)).toEqual({
+		const PINNED = 'body:not(#body-login) #header[data-thematiq-pinned]'
+		expect(
+			declsOf(
+				'css/header-workplace.css',
+				`${PINNED} .header-end > :not(.unified-search-menu)`,
+			),
+		).toEqual({
 			'flex-shrink': '0',
 		})
-		expect(declsOf('css/header-workplace.css', `${PINNED} .unified-search-input__button`)).toEqual({
+		expect(
+			declsOf(
+				'css/header-workplace.css',
+				`${PINNED} .unified-search-input__button`,
+			),
+		).toEqual({
 			'min-width': '0 !important',
 			'max-width': '100%',
 		})
-		expect(declsOf('css/header-workplace.css', `${PINNED} .unified-search-input__label`)).toEqual({
+		expect(
+			declsOf(
+				'css/header-workplace.css',
+				`${PINNED} .unified-search-input__label`,
+			),
+		).toEqual({
 			overflow: 'hidden',
 			'text-overflow': 'ellipsis',
 			'white-space': 'nowrap',
@@ -148,8 +165,11 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 	})
 
 	it('a tablet bar folds the pins: the start joins the bar, the pin row shrinks and clips (REVIEW-THEMATIQ 16)', () => {
-		const PINNED = 'body:not(#body-login) #header:has(.thematiq-app-pins__pin)'
-		const css = fs.readFileSync(path.join(ROOT, 'css/header-workplace.css'), 'utf8')
+		const PINNED = 'body:not(#body-login) #header[data-thematiq-pinned]'
+		const css = fs.readFileSync(
+			path.join(ROOT, 'css/header-workplace.css'),
+			'utf8',
+		)
 		const found = {}
 		postcss.parse(css).walkRules((rule) => {
 			const parent = rule.parent
@@ -164,7 +184,8 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 			})
 			parent.walkDecls((d) => {
 				if (d.parent === parent) {
-					found['start ' + d.prop] = d.value + (d.important ? ' !important' : '')
+					found['start ' + d.prop] =
+						d.value + (d.important ? ' !important' : '')
 				}
 			})
 		})
@@ -199,11 +220,17 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 				found[rule.selector.replace(/\s+/g, ' ').trim()] = decls
 			})
 		})
-		expect(found['body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-titled]']).toEqual({
+		expect(
+			found[
+				'body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-titled]'
+			],
+		).toEqual({
 			'justify-content': 'center',
 			width: '40px',
 			'padding-inline-end': '0',
 		})
-		expect(found['body:not(#body-login) #header .thematiq-app-pins__name']).toEqual({ display: 'none' })
+		expect(
+			found['body:not(#body-login) #header .thematiq-app-pins__name'],
+		).toEqual({ display: 'none' })
 	})
 })

@@ -8,7 +8,7 @@
  * @spec openspec/specs/first-time-setup/spec.md
  */
 
-import { readFileSync } from 'node:fs'
+import { readFileSync } from './helpers/cssSource.js'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
@@ -87,7 +87,7 @@ describe('the setup wizard stylesheet', () => {
 
 	it('draws a passed-over theme step as skipped in the rail, without "completed" (#2493)', () => {
 		const item =
-			'.cn-dialog-board:has(.tq-setup__step[data-tq-theme-skipped]) .cn-stepper__item[data-step-id="nextcloud-theme"]'
+			".cn-dialog-board:has(.tq-setup__step[data-tq-theme-skipped]) .cn-stepper__item[data-step-id='nextcloud-theme']"
 		expect(rule(item + ' .cn-stepper__dot')).toContain('dashed')
 		// The label itself says "skipped" (setupWizardSteps.spec.js); no strike-through.
 		expect(rule(item + ' .cn-stepper__label')).not.toContain('line-through')

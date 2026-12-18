@@ -1,0 +1,99 @@
+/**
+ * Header style: dark
+ * (openspec/changes/header-style-dark, boards officeeu/Header and Main).
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * Loaded right after css/header-workplace.css while the header style resolves
+ * to `dark`, so the dark bar is the workplace bar with these differences on
+ * top:
+ *
+ * - the bar takes the set's own header colour (`--nldesign-color-header-background`
+ *   as the set declares it, before the light layout resets it on the bar), with
+ *   no line under it;
+ * - text, icons, dividers and hover fills on the bar read the set's header text
+ *   colour (`--nldesign-color-header-text`), so the brand block, the pinned apps,
+ *   the bell, the name and the role read on the dark ground;
+ * - the search field stays a light field: the page's own colours apply inside it,
+ *   so it reads as a field;
+ * - the menus that open from the bar (quick add, notifications, contacts, the
+ *   account menu) keep the page's own colours.
+ *
+ * No colour is written: every value reads a token, with Nextcloud's own
+ * variable behind it.
+ */
+
+/* The page's colours, kept before the bar redefines them for its own children. */
+body:not(#body-login) {
+	--thematiq-dark-bar-background: var(
+		--nldesign-color-header-background,
+		var(--color-primary)
+	);
+	--thematiq-dark-bar-text: var(
+		--nldesign-color-header-text,
+		var(--color-primary-text)
+	);
+	--thematiq-page-main-text: var(--color-main-text);
+	--thematiq-page-maxcontrast: var(--color-text-maxcontrast);
+	--thematiq-page-border: var(--color-border);
+	--thematiq-page-background: var(--color-main-background);
+	--thematiq-page-hover: var(--color-background-hover);
+}
+
+/* The bar: the set's header colour, light text on it. */
+body:not(#body-login) #header {
+	--color-main-text: var(--thematiq-dark-bar-text);
+	--color-text-maxcontrast: color-mix(
+		in srgb,
+		var(--thematiq-dark-bar-text) 72%,
+		transparent
+	);
+	--color-border: color-mix(
+		in srgb,
+		var(--thematiq-dark-bar-text) 24%,
+		transparent
+	);
+	--color-background-hover: color-mix(
+		in srgb,
+		var(--thematiq-dark-bar-text) 12%,
+		transparent
+	);
+	--color-main-background: var(--thematiq-dark-bar-background);
+	--color-background-plain-text: var(--thematiq-dark-bar-text);
+	--nldesign-component-header-color: var(--thematiq-dark-bar-text);
+
+	background-color: var(--thematiq-dark-bar-background) !important;
+	border-bottom-color: transparent !important;
+	color: var(--thematiq-dark-bar-text);
+}
+
+/* The search field and every menu that opens from the bar keep the page's colours. */
+body:not(#body-login)
+	#header
+	:is(
+		.unified-search-input,
+		.local-unified-search--open,
+		.thematiq-quick-add__menu,
+		.header-menu__wrapper,
+		.header-menu__content,
+		.account-menu,
+		[role='menu'],
+		[role='dialog']
+	) {
+	--color-main-text: var(--thematiq-page-main-text);
+	--color-text-maxcontrast: var(--thematiq-page-maxcontrast);
+	--color-border: var(--thematiq-page-border);
+	--color-main-background: var(--thematiq-page-background);
+	--color-background-hover: var(--thematiq-page-hover);
+	--color-background-plain-text: var(--thematiq-page-main-text);
+
+	color: var(--thematiq-page-main-text);
+}
+
+/* The field itself is drawn light, so it reads as a field on the dark bar. */
+body:not(#body-login) #header .unified-search-input__field,
+body:not(#body-login) #header .unified-search-input__button {
+	background-color: var(--thematiq-page-background) !important;
+	color: var(--thematiq-page-main-text) !important;
+}

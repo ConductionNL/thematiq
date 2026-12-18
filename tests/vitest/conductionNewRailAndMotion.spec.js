@@ -1,0 +1,356 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The Conduction 2026 set draws the workplace bar as the conduction Header
+ * board does: cobalt, white text, the open app under a straight 3px white
+ * line with square ends, a white search field, an orange create button and a
+ * white hexagon for the person. The selected row in the app navigation is
+ * the Sidebar board's: cobalt-100 with a straight 3px rail. The set also
+ * exposes the kit's motion tokens, zero under `prefers-reduced-motion`.
+ */
+
+import fs from './helpers/cssSource.js'
+import path from 'node:path'
+import postcss from 'postcss'
+import { describe, expect, it } from 'vitest'
+
+const read = (file) =>
+	fs.readFileSync(path.resolve(__dirname, '../../', file), 'utf8')
+
+const css = read('css/token-overrides/conduction-new.css')
+const root = postcss.parse(css)
+
+const declsFor = (test, inMedia = null) => {
+	const out = {}
+	root.walkRules((rule) => {
+		const media = rule.parent.type === 'atrule' ? rule.parent.params : null
+		if (media !== inMedia || !test(rule.selector)) {
+			return
+		}
+		rule.walkDecls((d) => {
+			out[d.prop] = d.important ? `${d.value} !important` : d.value
+		})
+	})
+	return out
+}
+
+const tokenValue = (file, name) => {
+	const values = []
+	postcss.parse(read(file)).walkDecls(name, (d) => values.push(d.value))
+	return values
+}
+
+const flat = (value) => value.replace(/\s+/g, ' ')
+const ends = (suffix) => (s) => s.endsWith(suffix)
+const tokens = declsFor((s) => s === ':root')
+
+describe('conduction-new workplace bar', () => {
+	it('paints the bar from the header component tokens, cobalt with white text', () => {
+		const bar = declsFor(
+			(s) => s === ':root body:not(#body-login) #header:not(#x)',
+		)
+		expect(bar['background-color']).toBe(
+			'var(--conduction-new-bar-background) !important',
+		)
+		expect(bar['border-bottom']).toBe('0 !important')
+		expect(bar['--nldesign-header-icon-filter']).toBe('none')
+		expect(tokens['--conduction-new-bar-background']).toBe(
+			'var(--nldesign-component-header-background-color)',
+		)
+		expect(tokens['--conduction-new-bar-ink']).toBe(
+			'var(--nldesign-component-header-color)',
+		)
+		const light = 'css/tokens/conduction-new.css'
+		expect(
+			tokenValue(light, '--nldesign-component-header-background-color'),
+		).toEqual(['var(--c-blue-cobalt)'])
+		expect(tokenValue(light, '--nldesign-component-header-color')).toEqual([
+			'var(--c-white)',
+		])
+	})
+
+	it('keeps the site header tokens white for the public bridge', () => {
+		const light = 'css/tokens/conduction-new.css'
+		expect(tokenValue(light, '--nldesign-color-header-background')).toEqual([
+			'var(--c-white)',
+		])
+	})
+
+	it('sinks the bar to cobalt-800 in the dark file, white text, cobalt-700 hover', () => {
+		const dark = 'css/tokens/dark/conduction-new.css'
+		expect(
+			tokenValue(dark, '--nldesign-component-header-background-color'),
+		).toEqual(['#102246', '#102246'])
+		expect(tokenValue(dark, '--nldesign-component-header-color')).toEqual([
+			'#FFFFFF',
+			'#FFFFFF',
+		])
+		expect(
+			tokenValue(dark, '--nldesign-component-header-hover-background-color'),
+		).toEqual(['#152D5C', '#152D5C'])
+	})
+
+	it('hands the menus that open from the bar the page text back', () => {
+		const menus = declsFor((s) =>
+			s.includes(':is(.header-menu__wrapper, .thematiq-quick-add__menu)'),
+		)
+		expect(menus['--nldesign-component-header-color']).toBe(
+			'var(--color-main-text)',
+		)
+		expect(menus.color).toBe('var(--color-main-text)')
+	})
+
+	it('draws the pinned apps as their names, quiet, on 6px corners', () => {
+		const pin = declsFor(ends('.thematiq-app-pins__pin[data-thematiq-pin]'))
+		expect(pin.background).toBe('transparent')
+		expect(pin['border-radius']).toBe('6px')
+		expect(pin.color).toBe('var(--conduction-new-bar-ink)')
+		expect(
+			declsFor(
+				ends(
+					'.thematiq-app-pins__pin[data-thematiq-pin] > .thematiq-app-pins__icon',
+				),
+			).display,
+		).toBe('none')
+		expect(
+			declsFor(
+				ends(
+					'.thematiq-app-pins__pin[data-thematiq-pin]:not([data-thematiq-titled])::after',
+				),
+			).content,
+		).toBe('attr(data-thematiq-name)')
+	})
+
+	it('draws the open app under a straight 3px line with square ends, in the bar ink', () => {
+		const current = declsFor(
+			ends(".thematiq-app-pins__pin[aria-current='page']"),
+		)
+		expect(current['border-radius']).toBe('6px 6px 0 0')
+		expect(flat(current['box-shadow'])).toBe(
+			'inset 0 calc(-1 * var(--conduction-new-header-current-rail-width)) 0 var(--conduction-new-header-current-color)',
+		)
+		expect(tokens['--conduction-new-header-current-rail-width']).toBe('3px')
+		expect(tokens['--conduction-new-header-current-color']).toBe(
+			'var(--conduction-new-bar-ink)',
+		)
+		expect(current.background).toBe('transparent')
+		expect(current['font-weight']).toBe('700')
+	})
+
+	it('never draws a pin line with a pseudo-element or a border', () => {
+		root.walkRules((rule) => {
+			if (!rule.selector.includes('thematiq-app-pins__pin')) {
+				return
+			}
+			rule.walkDecls((d) => {
+				expect(d.prop).not.toMatch(/^border-(bottom|block-end)/)
+				if (/::?(after|before)/.test(rule.selector)) {
+					expect(d.prop).toBe('content')
+				}
+			})
+		})
+	})
+
+	it('draws a white search field with a cobalt-600 edge and the create button in coral', () => {
+		const field = declsFor((s) =>
+			s.includes(
+				'.unified-search-menu :is(.header-menu__trigger, button, .unified-search-input__field)',
+			),
+		)
+		expect(field['background-color']).toBe(
+			'var(--conduction-new-bar-field) !important',
+		)
+		expect(field['border-radius']).toBe('6px !important')
+		expect(tokens['--conduction-new-bar-field']).toBe('var(--c-white)')
+		expect(tokens['--conduction-new-bar-line']).toBe('var(--c-cobalt-600)')
+		const create = declsFor(ends('.thematiq-quick-add__button'))
+		expect(create.background).toBe('var(--conduction-new-bar-create)')
+		expect(tokens['--conduction-new-bar-create']).toBe('var(--c-coral-600)')
+	})
+
+	it('draws the person as a white hexagon with cobalt initials', () => {
+		const avatar = declsFor(ends('.thematiq-user-chip__avatar'))
+		expect(avatar['clip-path']).toBe(
+			'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)',
+		)
+		expect(avatar['background-color']).toBe('var(--conduction-new-bar-badge)')
+		expect(tokens['--conduction-new-bar-badge-ink']).toBe('var(--c-blue-cobalt)')
+	})
+
+	it('rings focus on the bar in orange with a cobalt-900 halo', () => {
+		const focus = declsFor(
+			(s) => s.endsWith(':focus-visible') && s.includes('#header'),
+		)
+		expect(focus.outline).toBe(
+			'2px solid var(--conduction-new-bar-focus) !important',
+		)
+		expect(tokens['--conduction-new-bar-focus']).toBe('var(--c-orange-knvb)')
+		expect(tokens['--conduction-new-bar-focus-halo']).toBe('var(--c-cobalt-900)')
+	})
+
+	it('reads only tokens for its colours', () => {
+		expect(css.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/#[0-9a-f]{3,8}\b/i)
+	})
+})
+
+describe('conduction-new selected navigation row', () => {
+	it('names the rail style in the set layout', () => {
+		const sets = JSON.parse(read('token-sets.json'))
+		const set = sets.find((s) => s.id === 'conduction-new')
+		expect(set.layout.navigation_active_style).toBe('rail')
+	})
+
+	it('sizes the rail to 3px on cobalt-100, the rail side square', () => {
+		expect(tokens['--thematiq-navigation-rail-width']).toBe('3px')
+		expect(tokens['--thematiq-navigation-rail-radius']).toBe('0')
+		expect(tokens['--thematiq-navigation-rail-background']).toBe(
+			'var(--nldesign-component-navigation-active-background-color)',
+		)
+		expect(
+			declsFor((s) => s === "[dir='rtl']")[
+				'--thematiq-navigation-rail-radius'
+			],
+		).toBeUndefined()
+		const light = 'css/tokens/conduction-new.css'
+		expect(
+			tokenValue(
+				light,
+				'--nldesign-component-navigation-active-background-color',
+			),
+		).toEqual(['var(--c-cobalt-100)'])
+		expect(
+			tokenValue(light, '--nldesign-component-navigation-active-color'),
+		).toEqual(['var(--c-cobalt-900)'])
+	})
+})
+
+describe('conduction-new motion tokens', () => {
+	const reduced = declsFor(
+		(s) => s === ':root',
+		'(prefers-reduced-motion: reduce)',
+	)
+
+	it('exposes the kit tempos and easing', () => {
+		expect(tokens['--conduction-motion-fast']).toBe('160ms')
+		expect(tokens['--conduction-motion-enter']).toBe('320ms')
+		expect(tokens['--conduction-motion-stagger']).toBe('50ms')
+		expect(tokens['--conduction-motion-stagger-row']).toBe('70ms')
+		expect(tokens['--conduction-motion-ambient']).toBe('9s')
+		expect(tokens['--conduction-motion-easing']).toBe(
+			'cubic-bezier(0.2, 0, 0, 1)',
+		)
+		expect(tokens['--conduction-motion-ambient-easing']).toBe('ease-in-out')
+	})
+
+	it('zeroes every duration under reduced motion', () => {
+		const durations = Object.keys(tokens).filter(
+			(name) =>
+				name.startsWith('--conduction-motion-') && !name.endsWith('easing'),
+		)
+		expect(durations.length).toBe(5)
+		for (const name of durations) {
+			expect(reduced[name]).toMatch(/^0m?s$/)
+		}
+	})
+})
+
+describe('conduction-new bar details (Header board)', () => {
+	const bar = ':root body:not(#body-login) #header:not(#x)'
+
+	it('asks for the written create button with one word, and the number on the bell', () => {
+		expect(tokens['--thematiq-quick-add-labelled']).toBe('1')
+		expect(tokens['--thematiq-quick-add-generic-label']).toBe('1')
+		expect(tokens['--thematiq-bell-count']).toBe('1')
+	})
+
+	it('keeps the board 20px before the emblem and 16px after the account', () => {
+		expect(declsFor((s) => s === bar)['padding-inline']).toBe(
+			'20px 16px !important',
+		)
+		expect(declsFor(ends('.thematiq-user-chip')).padding).toBe('0 6px 0 4px')
+	})
+
+	it('draws the mesh as a decorative mask in the bar line colour, right-anchored, behind the controls', () => {
+		const mesh = declsFor((s) => s === `${bar}::before`)
+		expect(mesh.content).toBe("'' !important")
+		expect(mesh['background-color']).toBe('var(--conduction-new-bar-line)')
+		expect(mesh['pointer-events']).toBe('none')
+		expect(mesh['z-index']).toBe('-1')
+		expect(mesh.mask).toBe(
+			'var(--conduction-new-bar-mesh) right top / 520px 100% no-repeat',
+		)
+		const svg = decodeURIComponent(mesh['--conduction-new-bar-mesh'])
+		expect(svg).toContain("fill='none'")
+		expect(svg).not.toMatch(/gradient|rgba/i)
+		// Pointy-top: each hexagon starts at its top vertex.
+		expect(svg).toContain(
+			"points='0,-16 13.86,-8 13.86,8 0,16 -13.86,8 -13.86,-8'",
+		)
+	})
+
+	it('writes the bell count in a white hexagon with cobalt ink', () => {
+		const count = declsFor(
+			ends(
+				'.header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after',
+			),
+		)
+		expect(count.content).toBe('attr(data-thematiq-bell-count)')
+		expect(count.height).toBe('20px')
+		expect(count['min-width']).toBe('18px')
+		expect(count.color).toBe('var(--conduction-new-bar-badge-ink)')
+		const dot = declsFor(
+			ends('.header-menu__trigger:has(.notification__dot)::after'),
+		)
+		expect(dot['background-color']).toBe('var(--conduction-new-bar-badge)')
+		expect(dot['clip-path']).toBe(
+			'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)',
+		)
+	})
+
+	it('draws the app grid as the board hex cluster', () => {
+		const grid = declsFor(ends('.app-menu__waffle .dots-grid-icon'))
+		expect(grid['--tq-icon']).toContain('M12 1.5 15.5 3.5v4L12 9.5 8.5 7.5v-4Z')
+		expect(grid.width).toBe('22px')
+	})
+
+	it('writes Nieuw on the coral button and keeps the word as the name on a phone', () => {
+		const button = declsFor(
+			ends('.thematiq-quick-add--labelled .thematiq-quick-add__button'),
+		)
+		expect(button.padding).toBe('0 16px 0 12px')
+		expect(button['font-weight']).toBe('600')
+		expect(button.border).toBe('1px solid var(--conduction-new-bar-create)')
+		const phone = declsFor(
+			ends('.thematiq-quick-add__label'),
+			'(max-width: 512px)',
+		)
+		expect(phone['clip-path']).toBe('inset(50%)')
+		expect(phone.display).toBeUndefined()
+	})
+})
+
+describe('conduction-new account end (Header board, 390px)', () => {
+	it('spaces the end of the bar as the board: 4px gaps, the divider 8px clear', () => {
+		expect(declsFor(ends('#header:not(#x) .header-end')).gap).toBe('4px')
+		expect(
+			declsFor(ends('.header-end > :has(+ #user-menu)::after'))[
+				'margin-inline'
+			],
+		).toBe('8px')
+	})
+
+	it('hangs the account menu under the account on a phone, on the bar 16px end line', () => {
+		const sheet = declsFor(
+			ends('#user-menu .header-menu__wrapper'),
+			'(max-width: 512px)',
+		)
+		expect(sheet.top).toBe('var(--header-height) !important')
+		expect(sheet['inset-inline']).toBe('auto 16px !important')
+		expect(sheet.width).toBe('min(320px, calc(100vw - 32px)) !important')
+		expect(
+			declsFor(ends('#user-menu .header-menu__carret'), '(max-width: 512px)')
+				.display,
+		).toBe('none !important')
+	})
+})

@@ -255,21 +255,31 @@ describe('admin.js keyboard accessibility', () => {
 			const search = document.getElementById('nldesign-app-theming-search')
 			expect(search.getAttribute('aria-label')).toBe('Search apps')
 			const box = document.querySelector('input[data-app-id="files"]')
-			expect(document.querySelector('label[for="' + box.id + '"]').textContent).toBe('Files')
+			expect(
+				document.querySelector('label[for="' + box.id + '"]').textContent,
+			).toBe('Files')
 		})
 
 		it('keeps Show more out of the tab order until there are more apps than shown', async () => {
 			await renderList([{ id: 'files', name: 'Files', themed: true }])
-			expect(document.getElementById('nldesign-app-theming-more').hidden).toBe(true)
+			expect(document.getElementById('nldesign-app-theming-more').hidden).toBe(
+				true,
+			)
 		})
 
 		it('tells assistive technology whether Show more has expanded the list', async () => {
 			await renderList(
-				Array.from({ length: 18 }, (_, i) => ({ id: 'a' + i, name: 'App ' + String(i).padStart(2, '0'), themed: true })),
+				Array.from({ length: 18 }, (_, i) => ({
+					id: 'a' + i,
+					name: 'App ' + String(i).padStart(2, '0'),
+					themed: true,
+				})),
 			)
 			const more = document.getElementById('nldesign-app-theming-more')
 			expect(more.hidden).toBe(false)
-			expect(more.getAttribute('aria-controls')).toBe('nldesign-app-theming-list')
+			expect(more.getAttribute('aria-controls')).toBe(
+				'nldesign-app-theming-list',
+			)
 			expect(more.getAttribute('aria-expanded')).toBe('false')
 			more.click()
 			expect(more.getAttribute('aria-expanded')).toBe('true')

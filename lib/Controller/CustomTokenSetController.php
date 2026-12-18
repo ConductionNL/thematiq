@@ -118,6 +118,26 @@ class CustomTokenSetController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(Admin::class)]
 	public function upload(): JSONResponse {
+		$input = $this->namedInput();
+		if ($input instanceof JSONResponse) {
+			return $input;
+		}
+
+		// One source, several brands: listed first, stored on the admin's choice.
+		$brands = ($this->sources->multiBrand?->brands(content: $input['read']['content']) ?? []);
+		if ($brands !== []) {
+			return $this->uploadBrands(name: $input['name'], read: $input['read'], brands: $brands);
+		}
+
+		return $this->storeUploaded(input: $input);
+	}//end upload()
+
+	/**
+	 * The set's name, its slug and the uploaded content, or the refusal of a missing name, a name without a letter or digit, or no usable input.
+	 *
+	 * @return array{name: string, slug: string, read: array{content: string, sourceName: string|null}}|JSONResponse The input, or the error.
+	 */
+	private function namedInput(): array|JSONResponse {
 		$name = trim((string)($this->request->getParam('name', '')));
 		if ($name === '') {
 			return new JSONResponse(['error' => $this->records->l->t('A token set name is required.')], 400);
@@ -133,12 +153,17 @@ class CustomTokenSetController extends Controller {
 			return $read;
 		}
 
-		// One source, several brands: listed first, stored on the admin's choice.
-		$brands = ($this->sources->multiBrand?->brands(content: $read['content']) ?? []);
-		if ($brands !== []) {
-			return $this->uploadBrands(name: $name, read: $read, brands: $brands);
-		}
+		return ['name' => $name, 'slug' => $slug, 'read' => $read];
+	}//end namedInput()
 
+	/**
+	 * Store a single-brand upload: a token set as it is, or an unknown document through the converter.
+	 *
+	 * @param array{name: string, slug: string, read: array{content: string, sourceName: string|null}} $input The input from namedInput().
+	 *
+	 * @return JSONResponse The stored set, or the error.
+	 */
+	private function storeUploaded(array $input): JSONResponse {
 		// ALREADY A TOKEN SET — store it without converting it.
 		//
 		// The token editor's "save as a new theme" serialises the active set and
@@ -156,13 +181,13 @@ class CustomTokenSetController extends Controller {
 		// file is a token set already: converting it filled every token the set
 		// left out with nldesign fallbacks, so an exported theme came back as a
 		// different one.
-		$exported = $this->exportedDesignSystem(content: $read['content']);
+		$exported = $this->exportedDesignSystem(content: $input['read']['content']);
 		if ($this->request->getParam('raw', false) === true || $exported !== null) {
-			return $this->storeRaw(name: $name, slug: $slug, content: $read['content'], designSystem: $exported);
+			return $this->storeRaw(name: $input['name'], slug: $input['slug'], content: $input['read']['content'], designSystem: $exported);
 		}
 
-		return $this->storeConverted(name: $name, slug: $slug, read: $read);
-	}//end upload()
+		return $this->storeConverted(name: $input['name'], slug: $input['slug'], read: $input['read']);
+	}//end storeUploaded()
 
 	/**
 	 * A multi-brand upload: without `brands` the brands are listed and nothing is stored;
@@ -244,35 +269,62 @@ class CustomTokenSetController extends Controller {
 		// one, so a crafted file could hide a whole rule between two :root
 		// declarations and still validate.
 
-		// Which design system the editor was looking at when it serialised
-		// this. Allow-listed against the shipped manifest rather than taken
-		// on trust: it decides which stylesheet layers every page load emits.
-		$claimed = ($designSystem ?? trim((string)$this->request->getParam('designSystem', '')));
-		if ($claimed !== '' && isset($this->sources->designSystems->getDesignSystems()[$claimed]) === true) {
+		$claimed = $this->claimedDesignSystem(designSystem: $designSystem);
+		if ($claimed !== null) {
 			$parsed['designSystem'] = $claimed;
 		}
 
-		$response = $this->persist(name: $name, parsed: $parsed);
+		return $this->withCapturedTheming(response: $this->persist(name: $name, parsed: $parsed));
+	}//end storeRaw()
 
-		// A theme saved from the editor keeps the Nextcloud branding that
-		// was on when it was saved — colours, background, logos, favicon —
-		// so applying it later brings that back too. Only once the set is
-		// safely stored: a refused save must not leave copied images behind.
-		if ($this->request->getParam('captureTheming', false) === true
-			&& $this->sources->brandingCapture !== null
-			&& $response->getStatus() === 200
+	/**
+	 * The design system the editor was looking at when it serialised the set, when it is a shipped one.
+	 *
+	 * Allow-listed against the shipped manifest rather than taken on trust: it decides which
+	 * stylesheet layers every page load emits.
+	 *
+	 * @param string|null $designSystem The design system the file itself names, which outranks the request's claim.
+	 *
+	 * @return string|null The design system, or null to store none.
+	 */
+	private function claimedDesignSystem(?string $designSystem): ?string {
+		$claimed = ($designSystem ?? trim((string)$this->request->getParam('designSystem', '')));
+		if ($claimed !== '' && isset($this->sources->designSystems->getDesignSystems()[$claimed]) === true) {
+			return $claimed;
+		}
+
+		return null;
+	}//end claimedDesignSystem()
+
+	/**
+	 * The response of a stored set, with the Nextcloud branding that was on when it was saved.
+	 *
+	 * A theme saved from the editor keeps the branding (colours, background, logos, favicon) so
+	 * applying it later brings that back too. Only once the set is safely stored: a refused save
+	 * must not leave copied images behind.
+	 *
+	 * @param JSONResponse $response The response of persist().
+	 *
+	 * @return JSONResponse The response, with `theming` where it was captured.
+	 */
+	private function withCapturedTheming(JSONResponse $response): JSONResponse {
+		if ($this->request->getParam('captureTheming', false) !== true
+			|| $this->sources->brandingCapture === null
+			|| $response->getStatus() !== 200
 		) {
-			// The persist() response is always an array; getData() is typed
-			// array|object, so say which before indexing it.
-			$data = $response->getData();
-			if (is_array($data) === true) {
-				$data['theming'] = $this->sources->brandingCapture->capture(setId: (string)$data['id']);
-				$response->setData($data);
-			}
+			return $response;
+		}
+
+		// The persist() response is always an array; getData() is typed
+		// array|object, so say which before indexing it.
+		$data = $response->getData();
+		if (is_array($data) === true) {
+			$data['theming'] = $this->sources->brandingCapture->capture(setId: (string)$data['id']);
+			$response->setData($data);
 		}
 
 		return $response;
-	}//end storeRaw()
+	}//end withCapturedTheming()
 
 	/**
 	 * Convert an uploaded design-system document and store the result.

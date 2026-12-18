@@ -49,7 +49,7 @@ class LayoutControllerSaveGoldenTest extends TestCase {
 		'navigationActiveStyle' => ['', 'default', 'soft', 'bold'],
 		'brandStripePlacement' => ['', 'header-and-login', 'header', 'login', 'footer'],
 		'loginWatermark' => ['', '1', '0', 'yes'],
-		'headerStyle' => ['', 'default', 'workplace', 'dark'],
+		'headerStyle' => ['', 'default', 'workplace', 'navy'],
 	];
 
 	/**

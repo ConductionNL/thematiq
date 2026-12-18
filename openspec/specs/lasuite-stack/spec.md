@@ -156,8 +156,6 @@ are Nextcloud component metrics and information architecture, not design-system 
 
 #### Scenario: Controls carry La Suite radii
 
-@e2e exclude partly asserted by tests/e2e/spec-coverage/lasuite-parity.spec.ts ('primary button' row: brand fill, brand-050 text, 4px radius) and lasuite-radius-scale.spec.ts; the hover step is static CSS in css/systems/lasuite/element-overrides.css, verified by the live side-by-side capture of task 5.3 (2026-07-30)
-
 - GIVEN the lasuite system is active
 - WHEN a primary button renders
 - THEN its background MUST be the brand color, its text white, and its border-radius `4px`
@@ -171,8 +169,6 @@ are Nextcloud component metrics and information architecture, not design-system 
 
 #### Scenario: Header sits flush against content with no visible chrome
 
-@e2e exclude partly asserted by tests/e2e/spec-coverage/lasuite-parity.spec.ts ('header bar' row: white surface, 1px solid bottom border); the 0px gap, 18px padding and no position override are static CSS in css/systems/lasuite/element-overrides.css, verified by the live side-by-side capture of task 5.3 (2026-07-30)
-
 - GIVEN the lasuite system is active
 - WHEN `#header` and `#content-vue` render
 - THEN `#header` MUST NOT declare an overriding `position` value (it remains Nextcloud's own
@@ -183,8 +179,6 @@ are Nextcloud component metrics and information architecture, not design-system 
 
 #### Scenario: Grey canvas separates the main area from a white content card
 
-@e2e exclude static CSS in css/systems/lasuite/element-overrides.css, verified by the live side-by-side capture of task 5.3 (2026-07-30)
-
 - GIVEN the lasuite system is active
 - WHEN the main app area renders
 - THEN the shell (`#content-vue`) MUST paint the grey canvas (`gray-025` in light mode)
@@ -193,8 +187,6 @@ are Nextcloud component metrics and information architecture, not design-system 
   box-shadow
 
 #### Scenario: Shell and sidebar render full-bleed
-
-@e2e exclude partly asserted by tests/e2e/spec-coverage/lasuite-parity.spec.ts ('app navigation sidebar' row: white surface, radius 0); the shadow and the shell margins are static CSS in css/systems/lasuite/element-overrides.css, verified by the live side-by-side capture of task 5.3 (2026-07-30)
 
 - GIVEN the lasuite system is active
 - WHEN `#content-vue` and the sidebar render

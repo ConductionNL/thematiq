@@ -32,11 +32,16 @@ const grid = (page: Page): Locator =>
 	page.locator('.app-menu__grid[data-thematiq-app-menu]')
 const tooltip = (page: Page): Locator => page.locator('#thematiq-app-menu__tooltip')
 const entry = (page: Page, app: string): Locator =>
-	grid(page).locator(`a.app-item[href*="/apps/${app}/"]`).first()
+	grid(page)
+		.locator(`a.app-item:is([href*="/apps/${app}/"], [href$="/apps/${app}"])`)
+		.first()
 const pin = (page: Page, app: string): Locator =>
 	page.locator(`#header nav.thematiq-app-pins a[data-thematiq-pin="${app}"]`)
 
-async function setDefaults(page: Page, settings: Record<string, unknown>): Promise<void> {
+async function setDefaults(
+	page: Page,
+	settings: Record<string, unknown>,
+): Promise<void> {
 	const saved = await api(page, 'POST', DEFAULTS, { settings })
 	expect(saved.status).toBe(200)
 	await page.reload({ waitUntil: 'domcontentloaded' })
@@ -51,7 +56,7 @@ test.describe('show titles in the apps menu and the top bar', () => {
 	test.describe.configure({ mode: 'serial' })
 
 	let snapshot: ThemeSnapshot | null = null
-	let before: { titles: boolean, topBarTitles: boolean, payoff: boolean } = {
+	let before: { titles: boolean; topBarTitles: boolean; payoff: boolean } = {
 		titles: true,
 		topBarTitles: false,
 		payoff: true,
@@ -72,8 +77,19 @@ test.describe('show titles in the apps menu and the top bar', () => {
 			}
 			// The pins come with the page's menu state, not with the settings.
 			pinsBefore = await page.evaluate(() => {
-				const state = (window as unknown as { OCP?: { InitialState?: { loadState: (a: string, k: string, f: unknown) => { pins?: string[] } | null } } })
-					.OCP?.InitialState?.loadState('thematiq', 'app-menu', null)
+				const state = (
+					window as unknown as {
+						OCP?: {
+							InitialState?: {
+								loadState: (
+									a: string,
+									k: string,
+									f: unknown,
+								) => { pins?: string[] } | null
+							}
+						}
+					}
+				).OCP?.InitialState?.loadState('thematiq', 'app-menu', null)
 				return Array.isArray(state?.pins) ? state.pins : []
 			})
 		} finally {
@@ -101,7 +117,9 @@ test.describe('show titles in the apps menu and the top bar', () => {
 	})
 
 	// @e2e apps-menu-settings::the-administrator-switches-titles-off
-	test('titles off: every app entry is its icon, named by aria-label, without payoff', async ({ page }) => {
+	test('titles off: every app entry is its icon, named by aria-label, without payoff', async ({
+		page,
+	}) => {
 		try {
 			await setDefaults(page, { titles: false, payoff: true })
 			await openMenu(page)
@@ -109,17 +127,25 @@ test.describe('show titles in the apps menu and the top bar', () => {
 			const files = entry(page, 'files')
 			await expect(files).toHaveAttribute('aria-label', /\S/)
 			await expect(files.locator('.app-item__label')).toBeHidden()
-			await expect(grid(page).locator('.thematiq-app-menu__description')).toHaveCount(0)
+			await expect(
+				grid(page).locator('.thematiq-app-menu__description'),
+			).toHaveCount(0)
 			// Headings keep their text.
-			await expect(grid(page).locator('h2.thematiq-app-menu__apps-title')).toBeVisible()
+			await expect(
+				grid(page).locator('h2.thematiq-app-menu__apps-title'),
+			).toBeVisible()
 		} finally {
-			await api(page, 'POST', DEFAULTS, { settings: { titles: before.titles } })
+			await api(page, 'POST', DEFAULTS, {
+				settings: { titles: before.titles },
+			})
 		}
 	})
 
 	// @e2e apps-menu-settings::keyboard-focus-shows-the-name
 	// @e2e apps-menu-settings::escape-dismisses-the-tooltip-and-keeps-the-menu-open
-	test('keyboard focus shows the name at once, off the focus ring; Escape hides it and keeps the menu open', async ({ page }) => {
+	test('keyboard focus shows the name at once, off the focus ring; Escape hides it and keeps the menu open', async ({
+		page,
+	}) => {
 		try {
 			await setDefaults(page, { titles: false })
 			await openMenu(page)
@@ -137,7 +163,8 @@ test.describe('show titles in the apps menu and the top bar', () => {
 			expect(entryBox).not.toBeNull()
 			expect(tipBox).not.toBeNull()
 			const overlaps =
-				tipBox!.y < entryBox!.y + entryBox!.height && tipBox!.y + tipBox!.height > entryBox!.y
+				tipBox!.y < entryBox!.y + entryBox!.height
+				&& tipBox!.y + tipBox!.height > entryBox!.y
 			expect(overlaps).toBe(false)
 
 			await page.keyboard.press('Escape')
@@ -145,12 +172,16 @@ test.describe('show titles in the apps menu and the top bar', () => {
 			await expect(grid(page)).toBeVisible()
 			await expect(focused).toBeFocused()
 		} finally {
-			await api(page, 'POST', DEFAULTS, { settings: { titles: before.titles } })
+			await api(page, 'POST', DEFAULTS, {
+				settings: { titles: before.titles },
+			})
 		}
 	})
 
 	// @e2e apps-menu-settings::the-tooltip-can-be-hovered
-	test('the tooltip shows after the pointer rests and stays while the pointer is on it', async ({ page }) => {
+	test('the tooltip shows after the pointer rests and stays while the pointer is on it', async ({
+		page,
+	}) => {
 		try {
 			await setDefaults(page, { titles: false })
 			await openMenu(page)
@@ -160,12 +191,16 @@ test.describe('show titles in the apps menu and the top bar', () => {
 			await page.waitForTimeout(400)
 			await expect(tooltip(page)).toBeVisible()
 		} finally {
-			await api(page, 'POST', DEFAULTS, { settings: { titles: before.titles } })
+			await api(page, 'POST', DEFAULTS, {
+				settings: { titles: before.titles },
+			})
 		}
 	})
 
 	// @e2e apps-menu-settings::the-administrator-switches-titles-off-in-menu-settings
-	test('Menu settings, Theming: Show titles off disables Show payoff with its note', async ({ page }) => {
+	test('Menu settings, Theming: Show titles off disables Show payoff with its note', async ({
+		page,
+	}) => {
 		await openMenu(page)
 		await grid(page).locator('.thematiq-app-menu__settings').click()
 		const dialog = page.locator('dialog.thematiq-menu-settings')
@@ -182,7 +217,9 @@ test.describe('show titles in the apps menu and the top bar', () => {
 	})
 
 	// @e2e apps-menu-settings::a-pin-shows-its-name-on-focus
-	test('titles in the top bar off: a pin shows its name in the tooltip on focus', async ({ page }) => {
+	test('titles in the top bar off: a pin shows its name in the tooltip on focus', async ({
+		page,
+	}) => {
 		await api(page, 'POST', PINS, { pins: ['files', 'dashboard'] })
 		await setDefaults(page, { topBarTitles: false })
 		const files = pin(page, 'files')
@@ -190,12 +227,16 @@ test.describe('show titles in the apps menu and the top bar', () => {
 		await expect(files.locator('.thematiq-app-pins__name')).toHaveCount(0)
 		await files.focus()
 		await expect(tooltip(page)).toBeVisible()
-		await expect(tooltip(page)).toHaveText((await files.getAttribute('aria-label')) ?? '')
+		await expect(tooltip(page)).toHaveText(
+			(await files.getAttribute('aria-label')) ?? '',
+		)
 	})
 
 	// @e2e apps-menu-settings::pins-show-their-names
 	// @e2e menu-labels::checkbox-change-triggers-save
-	test('titles in the top bar on: each pin draws its name next to the icon', async ({ page }) => {
+	test('titles in the top bar on: each pin draws its name next to the icon', async ({
+		page,
+	}) => {
 		await api(page, 'POST', PINS, { pins: ['files', 'dashboard'] })
 		try {
 			await setDefaults(page, { topBarTitles: true })
@@ -205,9 +246,13 @@ test.describe('show titles in the apps menu and the top bar', () => {
 				(await files.getAttribute('aria-label')) ?? '',
 			)
 			// The workplace menu never loads Nextcloud's text-label sheet next to it.
-			await expect(page.locator('link[href*="show-menu-labels"]')).toHaveCount(0)
+			await expect(page.locator('link[href*="show-menu-labels"]')).toHaveCount(
+				0,
+			)
 		} finally {
-			await api(page, 'POST', DEFAULTS, { settings: { topBarTitles: before.topBarTitles } })
+			await api(page, 'POST', DEFAULTS, {
+				settings: { topBarTitles: before.topBarTitles },
+			})
 		}
 	})
 })

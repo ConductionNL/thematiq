@@ -121,11 +121,15 @@ async function load() {
 
 describe('admin.js planned switches', () => {
 	beforeEach(() => {
+		// Before the planned starts: a start that passed is listed as due.
+		vi.useFakeTimers({ toFake: ['Date'] })
+		vi.setSystemTime(new Date('2027-04-20T12:00:00Z'))
 		install()
 	})
 
 	afterEach(() => {
 		document.body.innerHTML = ''
+		vi.useRealTimers()
 		vi.restoreAllMocks()
 	})
 
@@ -175,7 +179,9 @@ describe('admin.js planned switches', () => {
 		).toContain('last run')
 		expect(
 			document.getElementById('nldesign-scheduled-status').textContent,
-		).toMatch(/^After the switch of .+: koningsdag-oranje until .+, then rijkshuisstijl again\.$/)
+		).toMatch(
+			/^After the switch of .+: koningsdag-oranje until .+, then rijkshuisstijl again\.$/,
+		)
 	})
 
 	it('says no switch runs when none is running or planned', async () => {
@@ -250,10 +256,14 @@ describe('admin.js planned switches', () => {
 			document.querySelector('.thematiq-switches-panel__active').textContent,
 		).toBe("Koningsdag 's-Hertogenbosch")
 		expect(
-			item.querySelector('.thematiq-switches-panel__toggle').getAttribute('aria-label'),
+			item
+				.querySelector('.thematiq-switches-panel__toggle')
+				.getAttribute('aria-label'),
 		).toBe("Actions for Koningsdag 's-Hertogenbosch: cancel switch")
 		expect(
-			item.querySelector('.nldesign-scheduled-cancel').getAttribute('aria-label'),
+			item
+				.querySelector('.nldesign-scheduled-cancel')
+				.getAttribute('aria-label'),
 		).toBe("Cancel the switch to Koningsdag 's-Hertogenbosch")
 		// Nextcloud's t() escapes placeholder values unless told not to, and
 		// these strings go into textContent and aria-label.

@@ -366,7 +366,13 @@ table,
 	);
 }
 
-th {
+/* Not in the Files list: its header cells are flex items with margins, so a
+   per-cell fill showed as separate blocks with gaps (render after
+   thematiq#3474/#3475, files.png); its thead takes the content surface in one
+   piece (systems/nldesign/element-overrides.css). Not in a board-look table
+   either, which draws its own header row. Same exclusions as theme.css;
+   :where keeps the element-level specificity. */
+th:where(:not(.files-list *):not(.cn-look-board *)) {
 	color: var(--nldesign-component-table-header-color, inherit);
 	background-color: var(--nldesign-component-table-header-background-color, transparent);
 	font-weight: var(--nldesign-component-table-header-font-weight, normal);
@@ -1135,4 +1141,135 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 		--nldesign-component-text-success-color,
 		var(--thematiq-global-color-text-success)
 	);
+}
+
+/* One caret for the header popovers: a triangle
+ * under the trigger; a set reshapes it with the --thematiq-menu-caret-*
+ * tokens or its own clip-path. The body:not() guard sits in :where() so a
+ * set's own panel rules (conduction-new's hex pointer, 408px panel, no
+ * shadow) keep winning: measured on NC 35, the unwrapped selector beat them.
+ * The bell panel hangs under the bell (below), so the same caret points at
+ * it: inset 14px plus half the 16px width is the 44px bell's centre. */
+:where(body:not(#body-login)) #header .thematiq-quick-add__menu::before,
+:where(body:not(#body-login)) #header #notifications .header-menu__wrapper::before {
+	content: '';
+	position: absolute;
+	inset-block-start: calc(-1 * var(--thematiq-menu-caret-height, 8px));
+	inset-inline-end: var(--thematiq-menu-caret-inset, 14px);
+	width: var(--thematiq-menu-caret-width, 16px);
+	height: var(--thematiq-menu-caret-height, 8px);
+	background-color: var(--color-main-background);
+	clip-path: polygon(50% 0, 100% 100%, 0 100%);
+	pointer-events: none;
+}
+
+/* The bell's panel shares the create menu's radius, hairline and shadow.
+ * nldesign sets read the radius tokens in nldesign/element-overrides.css. */
+:where(body:not(#body-login)) #header #notifications .header-menu__wrapper {
+	box-sizing: border-box;
+	width: var(--thematiq-notification-panel-width, auto);
+	max-width: calc(100vw - 16px);
+	border: 1px solid var(--color-border);
+	border-radius: var(
+		--thematiq-notification-panel-radius,
+		var(--thematiq-menu-radius, var(--border-radius-container-large, 12px))
+	);
+	box-shadow: var(
+		--thematiq-notification-panel-shadow,
+		var(--thematiq-menu-shadow, 0 8px 24px rgba(27, 28, 29, 0.12))
+	);
+}
+
+/* The notifications app gives its content a fixed 350px, so a set that sizes
+ * the panel (conduction-new: 408px) left the rows, their dividers and the
+ * dismiss-all row 56px short of the panel's right edge. At least the panel's
+ * width; a panel sized by its content keeps its 350px. */
+:where(body:not(#body-login)) #header #notifications .header-menu__content {
+	min-width: 100%;
+}
+
+/* A notification's action is a primary NcButton inside #header, and nldesign/element-overrides.css paints
+ * everything under #header with the bar's text colour (!important), so the button and its label took the
+ * bar's white: white on a set's white action ground in the light, and a pale label on it in the dark
+ * (1.29:1). A set's own bar rule for the bell's buttons reaches them too (conduction-new: specificity
+ * 4,2,1), hence the :not(#x):not(#y) pins. The button takes the set's action ink, hovered or focused its
+ * hover ink, both falling back to Nextcloud's primary text; the label follows the button. */
+:where(body:not(#body-login)) #header:not(#x):not(#y) #notifications .notification-actions .button-vue.button-vue {
+	color: var(--thematiq-notification-action-ink, var(--color-primary-element-text)) !important;
+}
+
+:where(body:not(#body-login))
+	#header:not(#x):not(#y)
+	#notifications
+	.notification-actions
+	.button-vue.button-vue:is(:hover, :focus-visible) {
+	color: var(--thematiq-notification-action-hover-ink, var(--color-primary-element-text)) !important;
+}
+
+:where(body:not(#body-login))
+	#header
+	#notifications
+	.notification-actions
+	.button-vue
+	:is(.button-vue__wrapper, .button-vue__text) {
+	color: inherit !important;
+}
+
+/* Nextcloud pins the bell's wrapper to the viewport's right edge, so on a
+ * desktop it opened about 200px right of the bell, under the user menu
+ * (measured at 1440 in five sets). Anchored to the bell's own menu it opens
+ * right-aligned under its trigger, like the create menu. The bell's menu
+ * then lets its overflow show: nldesign/element-overrides.css clips every
+ * .header-menu (with !important), which would hide the absolute panel. */
+@media (min-width: 720px) {
+	:where(body:not(#body-login)) #header #notifications .header-menu {
+		position: relative;
+		overflow: visible !important;
+	}
+
+	:where(body:not(#body-login)) #header #notifications .header-menu__wrapper {
+		position: absolute;
+		inset-inline-end: 0;
+		margin-inline-end: 0;
+	}
+}
+
+@media (max-width: 719px) {
+	:where(body:not(#body-login)) #header .thematiq-quick-add__menu::before,
+	:where(body:not(#body-login))
+		#header
+		#notifications
+		.header-menu__wrapper::before {
+		display: none;
+	}
+}
+
+/* On a phone both header popovers sit inside the viewport (measured on NC 35
+ * at 390px: the create menu started 7px and the bell panel 8px off screen).
+ * The create menu selector names its wrapper too: header-workplace.css loads
+ * after this sheet and its absolute position would win at equal weight. */
+@media (max-width: 719px) {
+	body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__menu,
+	body:not(#body-login) #header #notifications .header-menu__wrapper {
+		position: fixed;
+		inset-inline: 8px;
+		inset-block-start: calc(var(--header-height, 50px) + 4px);
+		width: auto;
+		min-width: 0;
+		max-width: calc(100vw - 16px);
+	}
+}
+
+/* The bell's sheet on a phone keeps the panel's corners unless a set gives
+ * it its own (conduction-new: square top, flush under the bar). */
+@media (max-width: 719px) {
+	:where(body:not(#body-login)) #header #notifications .header-menu__wrapper {
+		border-radius: var(
+			--thematiq-notification-sheet-radius,
+			var(
+				--thematiq-notification-panel-radius,
+				var(--thematiq-menu-radius, var(--border-radius-container-large, 12px))
+			)
+		);
+	}
 }

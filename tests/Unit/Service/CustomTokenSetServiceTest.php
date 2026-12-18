@@ -415,4 +415,42 @@ class CustomTokenSetServiceTest extends TestCase {
 		$this->assertFalse(condition: $this->service->isCustomId(id: 'custom-../x'));
 		$this->assertFalse(condition: $this->service->isCustomId(id: 'custom-UPPER'));
 	}//end testIsCustomId()
+
+	/**
+	 * Kept dark values are written even when making the dark variant again fails, and the failure is swallowed.
+	 *
+	 * @return void
+	 */
+	public function testKeepDarkValuesSurvivesADarkVariantFailure(): void {
+		$darkPalette = $this->createMock(originalClassName: DarkPaletteService::class);
+		$darkPalette->expects($this->once())->method('generateAndWrite')
+			->with('custom-acme', true)
+			->willThrowException(new RuntimeException('no dark variant'));
+		$service = new CustomTokenSetService(
+			store: new DirectoryRuntimeFileStore(root: $this->appDir),
+			config: $this->createMock(originalClassName: IConfig::class),
+			validator: new CustomTokenSetValidator(),
+			contrast: new ContrastService(),
+			darkPalette: $darkPalette
+		);
+
+		$service->keepDarkValues(id: 'custom-acme', declarations: ['--color-primary' => '#ffffff']);
+
+		$this->assertSame(
+			expected: ":root {\n\t--color-primary: #ffffff;\n}\n",
+			actual: file_get_contents($this->appDir . '/css/tokens/dark-pins/custom-acme.css')
+		);
+	}//end testKeepDarkValuesSurvivesADarkVariantFailure()
+
+	/**
+	 * The raw content of a shipped (non-custom) id is never served.
+	 *
+	 * @return void
+	 */
+	public function testGetRawContentRefusesANonCustomId(): void {
+		file_put_contents($this->appDir . '/css/tokens/rijkshuisstijl.css', ':root { --a: #fff; }');
+
+		$this->assertNull(actual: $this->service->getRawContent(id: 'rijkshuisstijl'));
+		$this->assertNull(actual: $this->service->getRawContent(id: '../css/tokens/rijkshuisstijl'));
+	}//end testGetRawContentRefusesANonCustomId()
 }//end class

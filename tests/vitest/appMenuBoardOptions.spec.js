@@ -40,7 +40,19 @@ function tile(id, { outlined = false, href } = {}) {
 	)
 }
 
-const APPS = ['launchpad', 'dossiq', 'pipelinq', 'files', 'calendar', 'mail', 'spreed', 'learniq', 'decidiq', 'thematiq', 'contacts']
+const APPS = [
+	'launchpad',
+	'dossiq',
+	'pipelinq',
+	'files',
+	'calendar',
+	'mail',
+	'spreed',
+	'learniq',
+	'decidiq',
+	'thematiq',
+	'contacts',
+]
 
 function openMenu() {
 	document.body.innerHTML =
@@ -66,7 +78,12 @@ const EXTERNAL = {
 
 function menu(extra = {}) {
 	return {
-		groups: [{ title: 'Werk', apps: APPS.map((id) => ({ id, description: 'regel ' + id })) }],
+		groups: [
+			{
+				title: 'Werk',
+				apps: APPS.map((id) => ({ id, description: 'regel ' + id })),
+			},
+		],
 		external: EXTERNAL,
 		manageLabel: 'Apps beheren',
 		labels: {
@@ -126,14 +143,25 @@ describe('the set options of the apps menu', () => {
 		expect(heading.querySelector('h2').textContent).toBe('KVK-systemen')
 		// The external apps follow the apps, after the heading.
 		const lastApp = Math.max(
-			...visible(grid, ':scope > a.app-item:not([data-thematiq-external]):not([data-thematiq-outlined])').map((a) => Number(a.style.order)),
+			...visible(
+				grid,
+				':scope > a.app-item:not([data-thematiq-external]):not([data-thematiq-outlined])',
+			).map((a) => Number(a.style.order)),
 		)
 		expect(Number(heading.style.order)).toBeGreaterThan(lastApp)
-		expect(external.every((a) => Number(a.style.order) > Number(heading.style.order))).toBe(true)
+		expect(
+			external.every(
+				(a) => Number(a.style.order) > Number(heading.style.order),
+			),
+		).toBe(true)
 		// Eleven apps fit the twelve places above the fold: no toggle.
 		const toggle = grid.querySelector('[data-thematiq-row="toggle"]')
-		expect(toggle === null || toggle.hasAttribute('data-thematiq-folded')).toBe(true)
-		expect(grid.querySelector('.thematiq-app-menu__count').textContent).toBe('11 apps, 4 systemen')
+		expect(toggle === null || toggle.hasAttribute('data-thematiq-folded')).toBe(
+			true,
+		)
+		expect(grid.querySelector('.thematiq-app-menu__count').textContent).toBe(
+			'11 apps, 4 systemen',
+		)
 	})
 
 	it('puts the hint beside the title and labels the settings button', async () => {
@@ -146,23 +174,37 @@ describe('the set options of the apps menu', () => {
 
 		const row = grid.querySelector('[data-thematiq-row="title"]')
 		expect(row.getAttribute('data-thematiq-hint-place')).toBe('title')
-		expect(row.querySelector('.thematiq-app-menu__title-hint').textContent).toBe(BOARD.hint)
-		expect(row.querySelector('.hidden-visually').textContent).toBe('Alt met een pijltjestoets verplaatst de app.')
+		expect(row.querySelector('.thematiq-app-menu__title-hint').textContent).toBe(
+			BOARD.hint,
+		)
+		expect(row.querySelector('.hidden-visually').textContent).toBe(
+			'Alt met een pijltjestoets verplaatst de app.',
+		)
 		const footer = grid.querySelector('[data-thematiq-row="footer"]')
 		expect(footer.querySelector('.thematiq-app-menu__hint')).toBeNull()
-		expect(footer.querySelector('.thematiq-app-menu__settings').textContent).toBe('Appmenu instellen')
+		expect(
+			footer.querySelector('.thematiq-app-menu__settings').textContent,
+		).toBe('Appmenu instellen')
 		expect(footer.lastElementChild.className).toBe('thematiq-app-menu__count')
 	})
 
 	it('names the panel with the menu title and keeps the hint beside it', async () => {
 		const grid = openMenu()
-		installState(menu({ ...BOARD, title: 'Apps van de werkplek', hint: 'Ministerie van Voorbeeldzaken' }))
+		installState(
+			menu({
+				...BOARD,
+				title: 'Apps van de werkplek',
+				hint: 'Ministerie van Voorbeeldzaken',
+			}),
+		)
 		await loadScript()
 
 		const row = grid.querySelector('[data-thematiq-row="title"]')
 		expect(row.querySelector('h2').textContent).toBe('Apps van de werkplek')
 		expect(row.getAttribute('data-thematiq-hint-place')).toBe('title')
-		expect(row.querySelector('.thematiq-app-menu__title-hint').textContent).toBe('Ministerie van Voorbeeldzaken')
+		expect(row.querySelector('.thematiq-app-menu__title-hint').textContent).toBe(
+			'Ministerie van Voorbeeldzaken',
+		)
 	})
 
 	it('keeps "Apps" as the title without a menu title', async () => {
@@ -170,7 +212,9 @@ describe('the set options of the apps menu', () => {
 		installState(menu(BOARD))
 		await loadScript()
 
-		expect(grid.querySelector('[data-thematiq-row="title"] h2').textContent).toBe('Apps')
+		expect(
+			grid.querySelector('[data-thematiq-row="title"] h2').textContent,
+		).toBe('Apps')
 	})
 
 	it('arranges the menu as before without the options', async () => {
@@ -180,11 +224,23 @@ describe('the set options of the apps menu', () => {
 
 		// Eight above the fold, the rest and every external app folded.
 		expect(visible(grid, ':scope > a[data-thematiq-external]')).toHaveLength(0)
-		expect(grid.querySelector('[data-thematiq-row="external"] h2').textContent).toBe('Externe apps')
-		expect(grid.querySelector('[data-thematiq-row="toggle"]').hasAttribute('data-thematiq-folded')).toBe(false)
+		expect(
+			grid.querySelector('[data-thematiq-row="external"] h2').textContent,
+		).toBe('Externe apps')
+		expect(
+			grid
+				.querySelector('[data-thematiq-row="toggle"]')
+				.hasAttribute('data-thematiq-folded'),
+		).toBe(false)
 		const footer = grid.querySelector('[data-thematiq-row="footer"]')
-		expect(footer.querySelector('.thematiq-app-menu__hint').textContent).toContain('Sleep een app om de volgorde te wijzigen.')
+		expect(
+			footer.querySelector('.thematiq-app-menu__hint').textContent,
+		).toContain('Sleep een app om de volgorde te wijzigen.')
 		expect(footer.querySelector('.thematiq-app-menu__count')).toBeNull()
-		expect(grid.querySelector('[data-thematiq-row="title"]').hasAttribute('data-thematiq-hint-place')).toBe(false)
+		expect(
+			grid
+				.querySelector('[data-thematiq-row="title"]')
+				.hasAttribute('data-thematiq-hint-place'),
+		).toBe(false)
 	})
 })

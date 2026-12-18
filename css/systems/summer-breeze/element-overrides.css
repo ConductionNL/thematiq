@@ -29,6 +29,9 @@ body,
 #app-content,
 #app-content-vue,
 .app-content {
+	/* What shows through, for the parts drawn over it (css/admin-page.css). */
+	--thematiq-page-surface: var(--summer-color-background-plain);
+
 	background: transparent !important;
 	background-color: transparent !important;
 }

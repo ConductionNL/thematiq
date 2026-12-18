@@ -33,6 +33,8 @@ script('thematiq', 'lib/layerSwap');
 // functions the panel renders each entry with. A module of its own so they can
 // be unit-tested; admin.js falls back to raw values when it is absent.
 script('thematiq', 'lib/auditFormat');
+// The error state of a form field, its reason under it (window.ThematiqFieldError).
+script('thematiq', 'lib/fieldError');
 // The simple brand form (window.NldesignBrandForm, on window.NldesignTokenConverter): the preview
 // derives the set from two colours exactly as BrandFormService stores it.
 script('thematiq', 'lib/tokenConverter');
@@ -59,6 +61,7 @@ script('thematiq', 'dialogs/new-theme-dialog');
 script('thematiq', 'dialogs/save-overrides-dialog');
 script('thematiq', 'dialogs/base-tokens-dialog');
 script('thematiq', 'dialogs/theming-update-dialog');
+script('thematiq', 'dialogs/bundle-preview-dialog');
 style('thematiq', 'admin-dialog');
 script('thematiq', 'admin');
 script('thematiq', 'admin-assistant-mark');
@@ -779,7 +782,7 @@ if ($_['mockUi'] === true) {
 					<?php p($l->t('Top bar style')); ?>
 				</label>
 				<select name="thematiq-header-style" id="thematiq-header-style">
-					<option value="" <?php if (in_array($_['headerStyle'], ['default', 'workplace', 'hairline'], true) === false): ?>selected<?php endif; ?>>
+					<option value="" <?php if (in_array($_['headerStyle'], ['default', 'workplace', 'hairline', 'dark'], true) === false): ?>selected<?php endif; ?>>
 						<?php p($l->t('Follow the theme')); ?>
 					</option>
 					<option value="default" <?php if ($_['headerStyle'] === 'default'): ?>selected<?php endif; ?>>
@@ -790,6 +793,9 @@ if ($_['mockUi'] === true) {
 					</option>
 					<option value="hairline" <?php if ($_['headerStyle'] === 'hairline'): ?>selected<?php endif; ?>>
 						<?php p($l->t('Hairline, with the logo and a search button')); ?>
+					</option>
+					<option value="dark" <?php if ($_['headerStyle'] === 'dark'): ?>selected<?php endif; ?>>
+						<?php p($l->t('Dark, with your name and role on the theme colour')); ?>
 					</option>
 				</select>
 				<p class="settings-hint">
@@ -1509,7 +1515,7 @@ if ($_['mockUi'] === true) {
 							<th scope="col"><?php p($l->t('From')); ?></th>
 							<th scope="col"><?php p($l->t('To')); ?></th>
 							<th scope="col"><?php p($l->t('Changed')); ?></th>
-							<th scope="col"><?php p($l->t('Version')); ?></th>
+							<th scope="col" data-column-controls="off"><?php p($l->t('Restore')); ?></th>
 						</tr>
 					</thead>
 					<tbody id="nldesign-audit-table-body">

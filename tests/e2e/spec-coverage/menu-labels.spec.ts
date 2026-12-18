@@ -148,6 +148,15 @@ async function styleOf(
 }
 
 /**
+ * A set with a white header and no layout defaults, so Nextcloud's label sheet
+ * may load. CI seeds rijkshuisstijl, whose light workplace layout brings its
+ * own apps menu and so keeps show-menu-labels.css off the page by design
+ * (CssInjectionService::injectConditionalStyles); a test that expects the
+ * sheet names this set instead of relying on the seeded one.
+ */
+const LABELS_SET = 'denhaag'
+
+/**
  * Load the probe page with labels on (and the given set), mount the fixture, run `fn`.
  *
  * The default set is an NL Design set with a white header and no layout
@@ -159,7 +168,7 @@ async function withLabels(
 	browser: Browser,
 	page: Page,
 	fn: () => Promise<void>,
-	tokenSet = 'denhaag',
+	tokenSet = LABELS_SET,
 ): Promise<void> {
 	await withThemeState(browser, { tokenSet, showMenuLabels: true }, async () => {
 		await page.goto(PROBE_URL, { waitUntil: 'domcontentloaded' })
@@ -185,7 +194,6 @@ test.describe('menu-labels', () => {
 
 	test(
 		// @e2e openspec/specs/menu-labels/spec.md#setting-stored-as-enabled
-		// @e2e openspec/specs/menu-labels/spec.md#toggle-menu-labels-on
 		'the menu defaults store topBarTitles true and the capability says so',
 		async ({ browser, page }) => {
 			await withThemeState(browser, { showMenuLabels: false }, async () => {
@@ -202,7 +210,6 @@ test.describe('menu-labels', () => {
 
 	test(
 		// @e2e openspec/specs/menu-labels/spec.md#setting-stored-as-disabled
-		// @e2e openspec/specs/menu-labels/spec.md#toggle-menu-labels-off
 		'the menu defaults store topBarTitles false and the capability says so',
 		async ({ browser, page }) => {
 			await withThemeState(browser, { showMenuLabels: true }, async () => {
@@ -250,7 +257,7 @@ test.describe('menu-labels', () => {
 			// holds for any position.
 			await withThemeState(
 				browser,
-				{ showMenuLabels: true, overrides: {} },
+				{ tokenSet: LABELS_SET, showMenuLabels: true, overrides: {} },
 				async () => {
 					await page.goto(PROBE_URL, { waitUntil: 'domcontentloaded' })
 					const layers = await thematiqLayers(page)
@@ -305,7 +312,12 @@ test.describe('menu-labels', () => {
 			// rely on an earlier spec having left one behind.
 			await withThemeState(
 				browser,
-				{ hideSlogan: true, showMenuLabels: true, overrides: {} },
+				{
+					tokenSet: LABELS_SET,
+					hideSlogan: true,
+					showMenuLabels: true,
+					overrides: {},
+				},
 				async () => {
 					await page.goto(PROBE_URL, { waitUntil: 'domcontentloaded' })
 					const layers = await thematiqLayers(page)
@@ -850,7 +862,7 @@ test.describe('menu-labels', () => {
 			await ensureNonAdminUser(page)
 			await withThemeState(
 				browser,
-				{ hideSlogan: true, showMenuLabels: true },
+				{ tokenSet: LABELS_SET, hideSlogan: true, showMenuLabels: true },
 				async () => {
 					const anon = await anonymousPage(browser)
 					try {
@@ -903,7 +915,7 @@ test.describe('menu-labels', () => {
 			await ensureNonAdminUser(page)
 			await withThemeState(
 				browser,
-				{ hideSlogan: false, showMenuLabels: true },
+				{ tokenSet: LABELS_SET, hideSlogan: false, showMenuLabels: true },
 				async () => {
 					const anon = await anonymousPage(browser)
 					try {
@@ -967,26 +979,35 @@ test.describe('menu-labels', () => {
 			const tokenSet = 'nextcloud'
 
 			// Control: without labels, core hides the button below 1024px.
-			await withThemeState(browser, { tokenSet, showMenuLabels: false }, async () => {
-				await page.goto(appPage, { waitUntil: 'domcontentloaded' })
-				await page
-					.locator('#header .app-menu')
-					.waitFor({ state: 'attached' })
-				test.skip(
-					(await page.locator('#header .app-menu__waffle').count()) === 0,
-					'Nextcloud 32 renders no waffle menu; its labels are covered by the fixture tests above',
-				)
-				await expect(current).toHaveCount(1)
-				await expect(current).toBeHidden()
-			})
+			await withThemeState(
+				browser,
+				{ tokenSet, showMenuLabels: false },
+				async () => {
+					await page.goto(appPage, { waitUntil: 'domcontentloaded' })
+					await page
+						.locator('#header .app-menu')
+						.waitFor({ state: 'attached' })
+					test.skip(
+						(await page.locator('#header .app-menu__waffle').count())
+							=== 0,
+						'Nextcloud 32 renders no waffle menu; its labels are covered by the fixture tests above',
+					)
+					await expect(current).toHaveCount(1)
+					await expect(current).toBeHidden()
+				},
+			)
 
-			await withThemeState(browser, { tokenSet, showMenuLabels: true }, async () => {
-				await page.goto(appPage, { waitUntil: 'domcontentloaded' })
-				expect(await thematiqLayers(page)).toContain('show-menu-labels')
-				await expect(current).toBeVisible()
-				await expect(name).toBeVisible()
-				expect(((await name.textContent()) ?? '').trim()).not.toBe('')
-			})
+			await withThemeState(
+				browser,
+				{ tokenSet, showMenuLabels: true },
+				async () => {
+					await page.goto(appPage, { waitUntil: 'domcontentloaded' })
+					expect(await thematiqLayers(page)).toContain('show-menu-labels')
+					await expect(current).toBeVisible()
+					await expect(name).toBeVisible()
+					expect(((await name.textContent()) ?? '').trim()).not.toBe('')
+				},
+			)
 		},
 	)
 
@@ -997,38 +1018,45 @@ test.describe('menu-labels', () => {
 			// On the stock header: under the workplace header (Zuiddrecht) the
 			// waffle opens the board's own app panel, which folds tiles away
 			// on purpose (apps-menu-ordered-list covers that panel).
-			await withThemeState(browser, { tokenSet: 'nextcloud', showMenuLabels: true }, async () => {
-				await page.goto(PROBE_URL, { waitUntil: 'domcontentloaded' })
-				await page
-					.locator('#header .app-menu')
-					.waitFor({ state: 'attached' })
-				test.skip(
-					(await page.locator('#header .app-menu__waffle').count()) === 0,
-					'Nextcloud 32 renders no waffle menu; its labels are covered by the fixture tests above',
-				)
-				await page.locator('#header .app-menu__waffle').click()
-				const labels = page.locator('.app-menu__popover .app-item__label')
-				await expect(labels.first()).toBeVisible()
-				const count = await labels.count()
-				expect(count).toBeGreaterThan(0)
-				for (let i = 0; i < count; i++) {
-					await expect(labels.nth(i)).toBeVisible()
-					expect(
-						((await labels.nth(i).textContent()) ?? '').trim(),
-					).not.toBe('')
-				}
-				const active = page.locator(
-					'.app-menu__popover .app-item--active .app-item__label',
-				)
-				if ((await active.count()) > 0) {
-					expect(
-						await active
-							.first()
-							.evaluate((el) => getComputedStyle(el).fontWeight),
-					).toBe('600')
-				}
-				await page.keyboard.press('Escape')
-			})
+			await withThemeState(
+				browser,
+				{ tokenSet: 'nextcloud', showMenuLabels: true },
+				async () => {
+					await page.goto(PROBE_URL, { waitUntil: 'domcontentloaded' })
+					await page
+						.locator('#header .app-menu')
+						.waitFor({ state: 'attached' })
+					test.skip(
+						(await page.locator('#header .app-menu__waffle').count())
+							=== 0,
+						'Nextcloud 32 renders no waffle menu; its labels are covered by the fixture tests above',
+					)
+					await page.locator('#header .app-menu__waffle').click()
+					const labels = page.locator(
+						'.app-menu__popover .app-item__label',
+					)
+					await expect(labels.first()).toBeVisible()
+					const count = await labels.count()
+					expect(count).toBeGreaterThan(0)
+					for (let i = 0; i < count; i++) {
+						await expect(labels.nth(i)).toBeVisible()
+						expect(
+							((await labels.nth(i).textContent()) ?? '').trim(),
+						).not.toBe('')
+					}
+					const active = page.locator(
+						'.app-menu__popover .app-item--active .app-item__label',
+					)
+					if ((await active.count()) > 0) {
+						expect(
+							await active
+								.first()
+								.evaluate((el) => getComputedStyle(el).fontWeight),
+						).toBe('600')
+					}
+					await page.keyboard.press('Escape')
+				},
+			)
 		},
 	)
 })

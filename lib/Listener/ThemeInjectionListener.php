@@ -139,6 +139,7 @@ class ThemeInjectionListener implements IEventListener {
 		$this->styles->cssInjectionService->inject(context: 'login');
 		if ($this->styles->cssInjectionService->isContextThemed(context: 'login') === true) {
 			$this->pageCopy->loginCopy?->injectForLogin();
+			$this->pageCopy->loginCopy?->injectGuestFooter();
 		}
 	}//end injectLogin()
 
@@ -160,7 +161,51 @@ class ThemeInjectionListener implements IEventListener {
 		);
 
 		$this->injectNotFoundCopy(response: $response);
+		$this->injectGuestFooter(response: $response);
+		$this->injectFilesDetails(response: $response);
 	}//end injectTemplate()
+
+	/**
+	 * The set's components in the details sidebar of Nextcloud Files, on a themed Files page of a
+	 * signed-in user (a public share has no details sidebar). A set without a `files_details` block
+	 * loads nothing.
+	 *
+	 * @param TemplateResponse $response The response being rendered.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/files-details-slot/specs/files-details-slot/spec.md
+	 */
+	private function injectFilesDetails(TemplateResponse $response): void {
+		if ($response->getApp() !== 'files' || $this->resolveContext(response: $response) !== 'user') {
+			return;
+		}
+
+		if ($this->styles->cssInjectionService->isContextThemed(context: 'user') === true) {
+			$this->pageCopy->filesDetails?->inject();
+		}
+	}//end injectFilesDetails()
+
+	/**
+	 * The footer line of a guest page (an error page, a public share, the
+	 * password reset, maintenance) when its context is themed.
+	 *
+	 * @param TemplateResponse $response The response being rendered.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-joins-the-guest-footer-with-a-middle-dot
+	 */
+	private function injectGuestFooter(TemplateResponse $response): void {
+		$context = $this->resolveContext(response: $response);
+		if (in_array($context, ['guest', 'error'], true) === false) {
+			return;
+		}
+
+		if ($this->styles->cssInjectionService->isContextThemed(context: $context) === true) {
+			$this->pageCopy->loginCopy?->injectGuestFooter();
+		}
+	}//end injectGuestFooter()
 
 	/**
 	 * Nextcloud's own "page not found" page, drawn as the NotFound board

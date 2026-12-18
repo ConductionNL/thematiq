@@ -126,6 +126,76 @@ async function failingPairs(page: Page): Promise<string[]> {
 	return failures
 }
 
+/** The workplace layer's surfaces in the DSFR dark scheme (the spec's list). */
+const DARK_SURFACES: Array<[string, string]> = [
+	['--frankendesk-workplace-ground', '#161616'],
+	['--frankendesk-workplace-card', '#1e1e1e'],
+	['--frankendesk-workplace-field', '#242424'],
+	['--frankendesk-workplace-line', '#3a3a3a'],
+	['--frankendesk-workplace-link', '#8585f6'],
+	['--frankendesk-workplace-muted', '#929292'],
+]
+
+/** Workplace text on the surface it sits on: 4.5:1. */
+const WORKPLACE_TEXT_PAIRS: Array<[string, string]> = [
+	['--frankendesk-workplace-ink', '--frankendesk-workplace-ground'],
+	['--frankendesk-workplace-text', '--frankendesk-workplace-card'],
+	['--frankendesk-workplace-muted', '--frankendesk-workplace-card'],
+	['--frankendesk-workplace-subtle', '--frankendesk-workplace-ground'],
+	['--frankendesk-workplace-link', '--frankendesk-workplace-card'],
+	['--frankendesk-workplace-chip-text', '--frankendesk-workplace-chip'],
+	['--frankendesk-workplace-button-text', '--frankendesk-workplace-button'],
+]
+
+/** The field edge on the field and the button outline on the card: 3:1. */
+const WORKPLACE_EDGE_PAIRS: Array<[string, string]> = [
+	['--frankendesk-workplace-field-edge', '--frankendesk-workplace-field'],
+	['--frankendesk-workplace-control-edge', '--frankendesk-workplace-card'],
+]
+
+/** Every workplace pair resolved on <body>, failures as `fg on bg = ratio`. */
+async function failingWorkplacePairs(page: Page): Promise<string[]> {
+	const failures: string[] = []
+	const pairs: Array<[string, string, number]> = [
+		...WORKPLACE_TEXT_PAIRS.map(
+			([f, b]) => [f, b, 4.5] as [string, string, number],
+		),
+		...WORKPLACE_EDGE_PAIRS.map(
+			([f, b]) => [f, b, 3] as [string, string, number],
+		),
+	]
+	for (const [fg, bg, min] of pairs) {
+		const f = await bodyVar(page, fg)
+		const b = await bodyVar(page, bg)
+		expect(f, `${fg} must resolve on body`).not.toBe('')
+		expect(b, `${bg} must resolve on body`).not.toBe('')
+		const ratio = contrastRatio(
+			await resolveColor(page, f),
+			await resolveColor(page, b),
+		)
+		if (ratio < min) {
+			failures.push(
+				`${fg} ${f} on ${bg} ${b} = ${ratio.toFixed(2)}:1 (< ${min}:1)`,
+			)
+		}
+	}
+	return failures
+}
+
+/** Every workplace variable the pairs name, resolved on <body>. */
+async function workplaceValues(page: Page): Promise<Record<string, string>> {
+	const names = new Set<string>()
+	for (const [f, b] of [...WORKPLACE_TEXT_PAIRS, ...WORKPLACE_EDGE_PAIRS]) {
+		names.add(f)
+		names.add(b)
+	}
+	const out: Record<string, string> = {}
+	for (const name of names) {
+		out[name] = await resolveColor(page, await bodyVar(page, name))
+	}
+	return out
+}
+
 /** Start from the auto theme: no explicit choice on <body>. */
 async function expectAutoTheme(page: Page): Promise<void> {
 	const attrs = await page.evaluate(() => ({
@@ -243,11 +313,16 @@ test.describe('La Frankendesk token set', () => {
 		expect(drift).toEqual([])
 	})
 
-	// @e2e frankendesk-token-set::the-font-stack-is-the-one-departure
+	// @e2e frankendesk-token-set::public-sans-square-corners
 	// Public Sans, square corners (frankendesk-tricolore-tokens).
-	test('the set wears the tricolore: bleu France, Public Sans, square corners', async ({ page }) => {
+	test('the set wears the tricolore: bleu France, Public Sans, square corners', async ({
+		page,
+	}) => {
 		expect(
-			await resolveColor(page, await rootVar(page, '--nldesign-color-primary')),
+			await resolveColor(
+				page,
+				await rootVar(page, '--nldesign-color-primary'),
+			),
 		).toBe(await resolveColor(page, '#000091'))
 		expect(
 			await resolveColor(page, await rootVar(page, '--nldesign-color-link')),
@@ -258,20 +333,28 @@ test.describe('La Frankendesk token set', () => {
 			'--lasuite-font-family',
 		]) {
 			const stack = await rootVar(page, name)
-			expect(stack.split(',')[0].trim().replace(/['"]/g, ''), name).toBe('Public Sans')
+			expect(stack.split(',')[0].trim().replace(/['"]/g, ''), name).toBe(
+				'Public Sans',
+			)
 			expect(stack).not.toMatch(/marianne/i)
 		}
 		const parent = rootDeclarations(repoFile('css/tokens/lasuite.css'))
-		const radii = [...parent.keys()].filter((n) => n.startsWith('--nldesign-border-radius'))
-		expect(radii.length, 'precondition: lasuite declares radii').toBeGreaterThan(0)
+		const radii = [...parent.keys()].filter((n) =>
+			n.startsWith('--nldesign-border-radius'),
+		)
+		expect(radii.length, 'precondition: lasuite declares radii').toBeGreaterThan(
+			0,
+		)
 		for (const name of radii) {
 			expect(await rootVar(page, name), name).toBe('0')
 		}
 		// The set's override file declares the self-hosted faces on the page.
-		const faces = await page.evaluate(() => [...document.fonts]
-			.filter((f) => f.family.replace(/['"]/g, '') === 'Public Sans')
-			.map((f) => String(f.weight))
-			.sort())
+		const faces = await page.evaluate(() =>
+			[...document.fonts]
+				.filter((f) => f.family.replace(/['"]/g, '') === 'Public Sans')
+				.map((f) => String(f.weight))
+				.sort(),
+		)
 		expect(faces).toEqual(expect.arrayContaining(['400', '500', '700']))
 	})
 
@@ -374,5 +457,39 @@ test.describe('La Frankendesk token set', () => {
 			expect(luminance(footer)).toBeLessThan(0.05)
 			expect(contrastRatio(text, footer)).toBeGreaterThanOrEqual(4.5)
 		})
+		// @e2e frankendesk-token-set::the-dark-scopes-use-the-dsfr-dark-surfaces
+		test(`the workplace uses the DSFR dark surfaces (${scope})`, async ({
+			page,
+		}) => {
+			await enter(page)
+			for (const [name, expected] of DARK_SURFACES) {
+				expect(
+					await resolveColor(page, await bodyVar(page, name)),
+					name,
+				).toBe(await resolveColor(page, expected))
+			}
+		})
 	}
+
+	// @e2e frankendesk-token-set::the-surfaces-reach-aa-in-light-and-dark
+	test('the workplace surfaces reach AA in light and in both dark scopes', async ({
+		page,
+	}) => {
+		await expectAutoTheme(page)
+		expect(await failingWorkplacePairs(page), 'light').toEqual([])
+		const light = await workplaceValues(page)
+
+		const dark: Array<Record<string, string>> = []
+		for (const [scope, enter] of DARK_SCOPES) {
+			await enter(page)
+			expect(await failingWorkplacePairs(page), scope).toEqual([])
+			dark.push(await workplaceValues(page))
+		}
+		// Positive control: the dark scopes really differ from light.
+		expect(dark[0]['--frankendesk-workplace-card']).not.toBe(
+			light['--frankendesk-workplace-card'],
+		)
+		// Both dark scopes declare the same values.
+		expect(dark[1]).toEqual(dark[0])
+	})
 })

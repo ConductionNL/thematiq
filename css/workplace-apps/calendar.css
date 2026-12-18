@@ -11,10 +11,8 @@
  * popover's, which is mounted at the end of the body; every colour is a
  * variable, and an entry keeps its calendar's own colour.
  *
- * The grid is white with hairlines, the weekend a shade darker. A day heading
- * is the day in muted text; today is the primary. An entry is its
- * calendar's tint with a 3px edge, the title semibold over the time in muted
- * text.
+ * White grid, darker weekend, today the primary hex; an entry is its
+ * calendar's tint with a 3px edge, the time in mono.
  */
 
 /* js/workplace-apps.js sets Calendar's words and day names only while this sheet is on the page. */
@@ -83,26 +81,18 @@
 }
 
 :is(#content, #content-vue).app-calendar .fc .fc-col-header-cell-cushion {
+	display: flex;
+	align-items: center;
+	gap: 8px;
 	padding: 0 !important;
-	font-size: 13px;
-	font-weight: 400;
+	font: 500 11px var(--font-face-mono, monospace);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
 	color: var(--color-text-maxcontrast) !important;
-	line-height: 20px;
 }
 
 :is(#content, #content-vue).app-calendar .fc .fc-col-header-cell.fc-day-today {
 	background-color: transparent !important;
-}
-
-:is(#content, #content-vue).app-calendar
-	.fc
-	.fc-col-header-cell.fc-day-today
-	.fc-col-header-cell-cushion {
-	padding: 2px 6px !important;
-	border-radius: var(--border-radius-small, 4px);
-	background-color: var(--color-primary-element) !important;
-	font-weight: 600;
-	color: var(--color-primary-element-text) !important;
 }
 
 :is(#content, #content-vue).app-calendar .fc .fc-timegrid-slot {
@@ -129,6 +119,7 @@
 	flex-direction: row !important;
 	justify-content: flex-start !important;
 	padding: 4px 6px 0;
+	opacity: 1;
 }
 
 :is(#content, #content-vue).app-calendar .fc .fc-daygrid-day-number {
@@ -136,7 +127,12 @@
 	font-weight: 400;
 }
 
-:is(#content, #content-vue).app-calendar .fc .fc-day-today .fc-daygrid-day-number {
+:is(#content, #content-vue).app-calendar
+	.fc
+	.fc-daygrid-day.fc-day-today
+	.fc-daygrid-day-frame
+	.fc-daygrid-day-top
+	a.fc-daygrid-day-number {
 	padding: 0 6px;
 	border-radius: var(--border-radius-small, 4px);
 	background-color: var(--color-primary-element);
@@ -162,9 +158,7 @@
 }
 
 :is(#content, #content-vue).app-calendar .fc .fc-event-time {
-	font-size: 11px;
-	font-weight: 400;
-	line-height: 14px;
+	font: 500 11px/14px var(--font-face-mono, monospace);
 }
 
 /*
@@ -197,8 +191,9 @@
 	line-height: 12px;
 }
 
-/* An entry: the calendar's colour at 14% on white, its text the colour
-   darkened, the title first and the time under it in muted text. */
+/* An entry: the calendar's colour at 14% on white, its text the main text
+   (build map: cobalt-900; a tint of a light colour fails 4.5:1), the title
+   first and the time under it in muted text. */
 :is(#content, #content-vue).app-calendar
 	.fc
 	:is(.fc-timegrid-event, .fc-daygrid-block-event) {
@@ -214,11 +209,7 @@
 	:is(.fc-timegrid-event, .fc-daygrid-block-event)
 	.fc-event-main {
 	padding: 4px 7px !important;
-	color: color-mix(
-		in srgb,
-		var(--nc-event-color, var(--color-primary-element)) 60%,
-		var(--color-main-text)
-	) !important;
+	color: var(--color-main-text) !important;
 }
 
 :is(#content, #content-vue).app-calendar
@@ -235,7 +226,6 @@
 	order: 2;
 	margin: 0;
 	line-height: 15px;
-	color: var(--color-text-maxcontrast);
 }
 
 :is(#content, #content-vue).app-calendar
@@ -285,8 +275,12 @@
 	content: none;
 }
 
-/* The navigation's rows, captions and their buttons are the shared ones
- * (css/workplace-layout.css); Calendar sets no caption box of its own. */
+/* Closed: move the 264px navigation 264px (not 300), toggle on screen. */
+:is(#content, #content-vue).app-calendar .app-navigation--closed {
+	margin-inline-start: -264px !important;
+}
+
+/* The navigation rows are the shared ones (css/workplace-layout.css). */
 :is(#content, #content-vue).app-calendar
 	#app-navigation-vue
 	.new-event-today-view-section
@@ -348,10 +342,8 @@
 	font-size: 14px;
 }
 
-/* The month: a timed entry is a chip as in ClMonth: its calendar's tint, a
-   3px edge, the time in 10px muted text and the title in 11px. Calendar
-   gives a month entry its colour only on the dot, so the dot becomes the
-   edge, and its ::after takes the dot's colour as the 14% tint. */
+/* A month entry (ClMonth chip): Calendar colours only the dot, so the dot
+   is the edge and its ::after the 14% tint. */
 :is(#content, #content-vue).app-calendar
 	.fc
 	.fc-dayGridMonth-view
@@ -365,7 +357,7 @@
 	position: relative;
 	isolation: isolate;
 	overflow: hidden;
-	height: 18px;
+	height: 24px;
 	margin: 1px 3px 0 !important;
 	padding: 0 5px 0 8px !important;
 	gap: 4px;
@@ -373,7 +365,7 @@
 	border-radius: var(--border-radius-small, 4px) !important;
 	background: var(--color-main-background) !important;
 	font-size: 11px;
-	line-height: 18px;
+	line-height: 24px;
 	color: var(--color-main-text) !important;
 }
 
@@ -407,15 +399,14 @@
 
 :is(#content, #content-vue).app-calendar .fc .fc-daygrid-dot-event .fc-event-time {
 	margin: 0;
-	font-size: 10px;
-	font-weight: 400;
-	color: var(--color-text-maxcontrast);
+	font: 500 10px var(--font-face-mono, monospace);
+	color: var(--color-main-text);
 }
 
 :is(#content, #content-vue).app-calendar .fc .fc-daygrid-dot-event .fc-event-title {
-	font-size: 11px;
+	font-size: 12px;
 	font-weight: 600;
-	line-height: 18px;
+	line-height: 24px;
 }
 
 :is(#content, #content-vue).app-calendar .fc .fc-daygrid-more-link {
@@ -439,7 +430,8 @@
 	padding: 12px 16px 16px !important;
 }
 
-.event-popover .property-title__input--readonly {
+.event-popover .property-title :is(input, .property-title__input--readonly) {
+	font-weight: 700;
 	font-size: 18px !important;
 	line-height: 24px !important;
 }
@@ -450,6 +442,12 @@
 		.property-text__readonly-value
 	) {
 	font-size: 14px;
+}
+
+.event-popover .datepicker-label {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--color-text-maxcontrast);
 }
 
 .event-popover .button-vue {
@@ -472,24 +470,10 @@
 }
 
 /*
- * Entry states, as ClWeek draws them
- * (openspec/changes/archive/2026-11-24-workplace-app-sheets-entry-states).
- *
- * The classes, read from the apps' own code (nextcloud/calendar main,
- * 23 November 2026):
- *   - `fc-event-past`: FullCalendar's, on an entry that has ended.
- *   - `fc-event-nc-tentative`: Calendar's, when the event's STATUS is
- *     TENTATIVE or the person answered "tentative"
- *     (src/fullcalendar/eventSources/eventSourceFunction.js).
- *   - `fc-event-nc-needs-action`: Calendar's, when the person has not
- *     answered yet (their PARTSTAT is NEEDS-ACTION).
- * Calendar sets the entry's colour as `--nc-event-color` on the element
- * (src/fullcalendar/rendering/eventDidMount.js), and draws a tentative entry
- * with inline stripes, which the rules below replace.
- *
- * A past entry is faded: a lighter tint, a lighter edge and its text in the
- * muted text colour, which keeps 4.5:1 on that tint. Its colours are mixed,
- * not made transparent, so the text keeps its contrast.
+ * Entry states as ClWeek draws them: `fc-event-past` (FullCalendar), `fc-event-nc-tentative`
+ * and `fc-event-nc-needs-action` (Calendar). The entry's colour is `--nc-event-color`.
+ * A past entry is a lighter tint with muted text; colours are mixed, not transparent,
+ * so the text keeps 4.5:1.
  */
 :is(#content, #content-vue).app-calendar
 	.fc
@@ -621,9 +605,8 @@
 	margin: 0 !important;
 }
 
-/* A day of the month before or after, as ClMonth draws it: its number in muted
- * text. The number is a link, so the rule outranks element-overrides.css's
- * link colour (one id, six classes, four elements). */
+/* A day of another month: muted number. Numbers are links, so this and the
+ * today rule outrank element-overrides.css's link colour. */
 :is(#content, #content-vue).app-calendar
 	.fc
 	.fc-daygrid-day.fc-day-other
@@ -639,53 +622,21 @@
 	background-color: var(--color-main-background) !important;
 }
 
-/* A week day's heading as ClWeek draws it: the weekday in muted text, the day
- * of the month after it in the text colour and semibold, and today's number
- * alone in the primary badge (js/workplace-apps.js puts the number in
- * `.thematiq-day-number`; without the script the whole heading keeps the
- * badge). */
-:is(#content, #content-vue).app-calendar
-	.fc
-	.fc-col-header-cell-cushion
-	.thematiq-day-number {
-	margin-inline-start: 2px;
-	font-weight: 600;
-	color: var(--color-main-text);
-}
-
-:is(#content, #content-vue).app-calendar
-	.fc
-	.fc-col-header-cell.fc-day-today
-	.fc-col-header-cell-cushion:has(.thematiq-day-number) {
-	padding: 0 !important;
-	background-color: transparent !important;
-	font-weight: 400;
-	color: var(--color-text-maxcontrast) !important;
-}
-
-:is(#content, #content-vue).app-calendar
-	.fc
-	.fc-col-header-cell.fc-day-today
-	.thematiq-day-number {
-	display: inline-block;
-	padding: 0 5px;
-	border-radius: var(--border-radius-small, 4px);
-	background-color: var(--color-primary-element);
-	color: var(--color-primary-element-text);
-}
-
 /*
  * The head as ClWeek and ClMonth draw it (js/workplace-apps.js builds it):
  * the content opens with a 56px title row, the month semibold with the year
  * muted, the week number, then Calendar's own view menu, Today and arrows.
  * The navigation holds "New event" and the month to pick a day from (ClNav).
  */
-:is(#content, #content-vue).app-calendar .calendar-wrapper:has(> .thematiq-calendar-title) {
+:is(#content, #content-vue).app-calendar
+	.calendar-wrapper:has(> .thematiq-calendar-title) {
 	display: flex;
 	flex-direction: column;
 }
 
-:is(#content, #content-vue).app-calendar .calendar-wrapper > :not(.thematiq-calendar-title, .app-navigation-toggle-wrapper) {
+:is(#content, #content-vue).app-calendar
+	.calendar-wrapper
+	> :not(.thematiq-calendar-title, .app-navigation-toggle-wrapper) {
 	flex: 1 1 auto;
 	min-height: 0;
 }
@@ -693,18 +644,19 @@
 :is(#content, #content-vue).app-calendar .thematiq-calendar-title {
 	flex: none;
 	display: flex;
-	align-items: baseline;
+	align-items: center;
 	gap: 10px;
-	height: 56px;
-	padding: 0 16px 0 20px;
+	min-height: 64px;
+	padding: 8px 16px 8px 56px;
+	border-bottom: 1px solid var(--color-border);
 	white-space: nowrap;
 }
 
 :is(#content, #content-vue).app-calendar .thematiq-calendar-title h2 {
 	margin: 0;
 	font-size: 22px;
-	font-weight: 600;
-	line-height: 56px;
+	font-weight: 700;
+	line-height: 28px;
 }
 
 :is(#content, #content-vue).app-calendar .thematiq-calendar-title h2 > span + span,
@@ -718,7 +670,9 @@
 }
 
 :is(#content, #content-vue).app-calendar .thematiq-calendar-title > div,
-:is(#content, #content-vue).app-calendar .thematiq-calendar-title .datepicker-button-section {
+:is(#content, #content-vue).app-calendar
+	.thematiq-calendar-title
+	.datepicker-button-section {
 	display: flex;
 	align-items: center;
 	gap: 4px;
@@ -729,7 +683,9 @@
 	margin-inline-start: auto;
 }
 
-:is(#content, #content-vue).app-calendar .thematiq-calendar-title .datepicker-button-section__datepicker {
+:is(#content, #content-vue).app-calendar
+	.thematiq-calendar-title
+	.datepicker-button-section__datepicker {
 	display: none !important;
 }
 
@@ -742,7 +698,9 @@
 	color: var(--color-main-text) !important;
 }
 
-:is(#content, #content-vue).app-calendar .thematiq-calendar-title .action-item__menutoggle {
+:is(#content, #content-vue).app-calendar
+	.thematiq-calendar-title
+	.action-item__menutoggle {
 	width: 34px !important;
 	min-width: 34px !important;
 	padding: 0 !important;
@@ -753,13 +711,18 @@
 	font-weight: 600;
 }
 
-:is(#content, #content-vue).app-calendar .thematiq-calendar-title .datepicker-button-section .button-vue {
+:is(#content, #content-vue).app-calendar
+	.thematiq-calendar-title
+	.datepicker-button-section
+	.button-vue {
 	border-color: transparent !important;
 	background: transparent !important;
 	color: var(--color-text-maxcontrast) !important;
 }
 
-:is(#content, #content-vue).app-calendar #app-navigation-vue .thematiq-calendar-month {
+:is(#content, #content-vue).app-calendar
+	#app-navigation-vue
+	.thematiq-calendar-month {
 	order: 2;
 	flex: 1 1 100%;
 	display: flex;
@@ -790,21 +753,29 @@
 	color: var(--color-main-text);
 }
 
-:is(#content, #content-vue).app-calendar .thematiq-calendar-month > div:first-child button {
+:is(#content, #content-vue).app-calendar
+	.thematiq-calendar-month
+	> div:first-child
+	button {
 	width: 26px;
 	font-size: 18px;
 	color: var(--color-text-maxcontrast);
 }
 
 :is(#content, #content-vue).app-calendar .thematiq-calendar-month > div:nth-child(2),
-:is(#content, #content-vue).app-calendar .thematiq-calendar-month > div:last-child > div {
+:is(#content, #content-vue).app-calendar
+	.thematiq-calendar-month
+	> div:last-child
+	> div {
 	display: grid;
 	grid-template-columns: repeat(7, 1fr);
 	gap: 2px;
 	text-align: center;
 }
 
-:is(#content, #content-vue).app-calendar .thematiq-calendar-month > div:nth-child(2) {
+:is(#content, #content-vue).app-calendar
+	.thematiq-calendar-month
+	> div:nth-child(2) {
 	font-size: 11px;
 	font-weight: 600;
 	line-height: 18px;
@@ -812,12 +783,16 @@
 	color: var(--color-text-maxcontrast);
 }
 
-:is(#content, #content-vue).app-calendar .thematiq-calendar-month [data-thematiq-shown] {
+:is(#content, #content-vue).app-calendar
+	.thematiq-calendar-month
+	[data-thematiq-shown] {
 	border-radius: var(--border-radius-small, 4px);
 	background: var(--color-primary-element-light);
 }
 
-:is(#content, #content-vue).app-calendar .thematiq-calendar-month button[data-thematiq-other] {
+:is(#content, #content-vue).app-calendar
+	.thematiq-calendar-month
+	button[data-thematiq-other] {
 	color: var(--color-text-maxcontrast);
 }
 
@@ -825,12 +800,16 @@
 	background: var(--color-background-hover);
 }
 
-:is(#content, #content-vue).app-calendar .thematiq-calendar-month button[aria-current] {
+:is(#content, #content-vue).app-calendar
+	.thematiq-calendar-month
+	button[aria-current] {
 	font-weight: 700;
 	color: var(--color-primary-element-light-text);
 }
 
-:is(#content, #content-vue).app-calendar .thematiq-calendar-month button[data-thematiq-today] {
+:is(#content, #content-vue).app-calendar
+	.thematiq-calendar-month
+	button[data-thematiq-today] {
 	background: var(--color-primary, var(--color-primary-element)) !important;
 	font-weight: 700;
 	color: var(--color-primary-element-text) !important;
@@ -839,10 +818,16 @@
 /* No "Unscheduled tasks" sidebar on the week and the month (ClWeek, ClMonth draw none). */
 :root[data-thematiq-calendar-view='timeGridWeek']
 	:is(#content, #content-vue).app-calendar
-	:is(#app-sidebar-vue:has(.unscheduled-tasks-list), .calendar-wrapper > .app-navigation-toggle-wrapper),
+	:is(
+		#app-sidebar-vue:has(.unscheduled-tasks-list),
+		.calendar-wrapper > .app-navigation-toggle-wrapper
+	),
 :root[data-thematiq-calendar-view='dayGridMonth']
 	:is(#content, #content-vue).app-calendar
-	:is(#app-sidebar-vue:has(.unscheduled-tasks-list), .calendar-wrapper > .app-navigation-toggle-wrapper) {
+	:is(
+		#app-sidebar-vue:has(.unscheduled-tasks-list),
+		.calendar-wrapper > .app-navigation-toggle-wrapper
+	) {
 	display: none !important;
 }
 
@@ -864,7 +849,11 @@
 
 :root[data-thematiq-calendar-popover='new']
 	.event-popover
-	:is(.event-popover__header, .event-popover__content, .event-popover__date-options) {
+	:is(
+		.event-popover__header,
+		.event-popover__content,
+		.event-popover__date-options
+	) {
 	display: contents;
 }
 
@@ -872,7 +861,9 @@
 	order: 1;
 }
 
-:root[data-thematiq-calendar-popover='new'] .event-popover .property-title-time-picker {
+:root[data-thematiq-calendar-popover='new']
+	.event-popover
+	.property-title-time-picker {
 	order: 2;
 }
 
@@ -923,7 +914,9 @@
 	line-height: 24px;
 }
 
-:root[data-thematiq-calendar-popover='new'] .event-popover .event-popover__top-actions {
+:root[data-thematiq-calendar-popover='new']
+	.event-popover
+	.event-popover__top-actions {
 	position: absolute;
 	top: 8px;
 	inset-inline-end: 8px;
@@ -948,7 +941,9 @@
 	content: var(--thematiq-calendar-label-title);
 }
 
-:root[data-thematiq-calendar-popover='new'] .event-popover .calendar-picker-header::before {
+:root[data-thematiq-calendar-popover='new']
+	.event-popover
+	.calendar-picker-header::before {
 	content: var(--thematiq-calendar-label-calendar);
 }
 
@@ -960,7 +955,10 @@
 	width: 100%;
 }
 
-:root[data-thematiq-calendar-popover='new'] .event-popover .calendar-picker-header .button-vue {
+:root[data-thematiq-calendar-popover='new']
+	.event-popover
+	.calendar-picker-header
+	.button-vue {
 	--button-vue-justify: flex-start;
 	box-sizing: border-box;
 	justify-content: flex-start;
@@ -1036,4 +1034,75 @@
 	.calendar-picker-header
 	.button-vue__wrapper {
 	justify-content: flex-start !important;
+}
+
+/* CalendarApp build map, first increment: today's hex in the mini month, week heads in mono with the day number as a hex. */
+:is(#content, #content-vue).app-calendar {
+	--tq-hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+:is(#content, #content-vue).app-calendar
+	#app-navigation-vue
+	.thematiq-calendar-month
+	button[data-thematiq-today] {
+	width: 30px !important;
+	height: 34px !important;
+	border-radius: 0 !important;
+	clip-path: var(--tq-hex) !important;
+}
+
+:is(#content, #content-vue).app-calendar
+	.fc-col-header-cell-cushion
+	.thematiq-day-number {
+	order: -1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 37px;
+	font-family: var(--font-face, sans-serif);
+	font-size: 17px;
+	font-weight: 700;
+	color: var(--color-main-text);
+}
+
+:is(#content, #content-vue).app-calendar
+	.fc-day-today
+	.fc-col-header-cell-cushion
+	.thematiq-day-number {
+	color: var(--color-primary-element-text);
+	background: var(--color-primary-element);
+	clip-path: var(--tq-hex);
+}
+
+:is(#content, #content-vue).app-calendar
+	.fc
+	.fc-day-today
+	.fc-col-header-cell-cushion {
+	background: transparent !important;
+	color: var(--color-text-maxcontrast) !important;
+}
+
+/* The detailed editor (ClEditor): a 22px title, labels 14px semibold, less air above. */
+.calendar-edit-full .app-full {
+	margin-top: 16px;
+	padding-top: 0;
+}
+
+.calendar-edit-full .property-title input {
+	height: 44px;
+	font-size: 22px !important;
+	font-weight: 700;
+}
+
+.calendar-edit-full .datepicker-label {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--color-main-text);
+}
+
+.calendar-edit-full
+	:is(p, .editor-invitee-list-no-email-configured-message__caption)
+	a {
+	text-decoration: underline;
 }

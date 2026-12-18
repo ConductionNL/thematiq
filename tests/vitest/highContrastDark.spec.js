@@ -38,6 +38,9 @@ const BUNDLE = [
 
 const AAA_TEXT = 7
 const AAA_UI = 4.5
+// A done step's check on its solid status fill is a graphic: WCAG 1.4.11.
+const NON_TEXT = 3
+const STATUSES = ['error', 'warning', 'success', 'info']
 
 /**
  * The environments a page can be in. `themes` is body's `data-themes`
@@ -289,6 +292,11 @@ const PAIRS = [
 	['--color-border-dark', '--color-main-background', AAA_UI],
 	['--color-border-maxcontrast', '--color-main-background', AAA_UI],
 	['--color-primary-element', '--color-main-background', AAA_UI],
+	...STATUSES.map((status) => [
+		'--color-primary-element-text',
+		`--color-element-${status}`,
+		NON_TEXT,
+	]),
 ]
 
 /**
@@ -320,6 +328,17 @@ describe('high-contrast dark variant (thematiq#1023)', () => {
 	it('loads the real bundle, dark variant included', () => {
 		expect(BUNDLE).toContain('css/systems/high-contrast/theme.css')
 		expect(BUNDLE).toContain(DARK_VARIANT)
+	})
+
+	it("draws the solid status fills in the set's status colours, light and dark", () => {
+		for (const env of [LIGHT, ...Object.values(DARK_ENVIRONMENTS)]) {
+			const p = page(env)
+			for (const status of STATUSES) {
+				expect(p.v(`--color-element-${status}`), status).toBe(
+					p.v(`--color-${status}`),
+				)
+			}
+		}
 	})
 
 	it('stays AAA in the light theme', () => {

@@ -1,0 +1,1030 @@
+/**
+ * Workplace app layer: Notes (notes 6.1 on Nextcloud 35), drawn as the boards
+ * NtEditor, NtSidebar, NtSettings, NtPhone and their dark twins.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * Loaded only on Notes' own pages, after css/workplace-layout.css, and only
+ * while the workplace layout is light (LayoutStylesheets::forApp()). The values
+ * follow screens-src/conduction/NotesApp.buildmap.md in ConductionNL/design-system.
+ * Colours come from the set's scale (`--c-cobalt-*`) through the local `--nt-*`
+ * names below, which flip once for the dark scheme, so no rule repeats a dark
+ * value. Nothing here adds, removes or reorders markup.
+ */
+
+:root {
+	--nt-ground: var(--c-cobalt-50, #eef2f8);
+	--nt-panel: var(--c-white, #fff);
+	--nt-edge: var(--c-cobalt-100, #dce3f0);
+	--nt-field-edge: var(--c-cobalt-300, #8095bd);
+	--nt-control-edge: var(--c-cobalt-400, #4d69a4);
+	--nt-ink: var(--c-cobalt-700, #152d5c);
+	--nt-text: var(--c-cobalt-800, #102246);
+	--nt-strong: var(--c-cobalt-900, #0a172f);
+	--nt-muted: var(--c-cobalt-400, #4d69a4);
+	--nt-icon: var(--c-cobalt-400, #4d69a4);
+	--nt-accent: var(--c-cobalt-500, #21468b);
+	--nt-on-accent: var(--c-white, #fff);
+	--nt-open: var(--c-cobalt-100, #dce3f0);
+	--nt-hover: var(--c-cobalt-50, #eef2f8);
+	--nt-counter: var(--c-cobalt-100, #dce3f0);
+	--nt-counter-ink: var(--c-cobalt-700, #152d5c);
+	--nt-link: var(--c-cobalt-500, #21468b);
+	--nt-star: var(--c-coral-600, #c64e0b);
+	--nt-saved: var(--c-forest-500, #3d7c3a);
+	--nt-error: var(--c-coral-600, #c64e0b);
+	--nt-saving: var(--c-cobalt-300, #8095bd);
+	--nt-code: var(--c-cobalt-900, #0a172f);
+	--nt-code-ink: var(--c-cobalt-100, #dce3f0);
+	--nt-code-edge: var(--c-cobalt-900, #0a172f);
+	--nt-focus: var(--c-orange-knvb, #f36c21);
+	--nt-tick-ground: var(--c-cobalt-500, #21468b);
+	--nt-tick: var(--c-white, #fff);
+	--nt-kbd: var(--c-cobalt-50, #eef2f8);
+	--nt-halo: var(--c-cobalt-900, #0a172f);
+	--nt-hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	--nt-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not(:has(> body:is([data-theme-light], [data-theme-light-highcontrast]))) {
+		--nt-ground: var(--c-cobalt-900, #0a172f);
+		--nt-panel: var(--c-cobalt-800, #102246);
+		--nt-edge: var(--c-cobalt-600, #1b3a75);
+		--nt-field-edge: var(--c-cobalt-300, #8095bd);
+		--nt-control-edge: var(--c-cobalt-300, #8095bd);
+		--nt-ink: var(--c-cobalt-100, #dce3f0);
+		--nt-text: var(--c-cobalt-100, #dce3f0);
+		--nt-strong: var(--c-white, #fff);
+		--nt-muted: var(--c-cobalt-200, #b6c2dd);
+		--nt-icon: var(--c-cobalt-200, #b6c2dd);
+		--nt-accent: var(--c-cobalt-300, #8095bd);
+		--nt-on-accent: var(--c-cobalt-900, #0a172f);
+		--nt-open: var(--c-cobalt-700, #152d5c);
+		--nt-hover: var(--c-cobalt-700, #152d5c);
+		--nt-counter: var(--c-cobalt-900, #0a172f);
+		--nt-counter-ink: var(--c-cobalt-300, #8095bd);
+		--nt-link: var(--c-cobalt-200, #b6c2dd);
+		--nt-star: var(--c-orange-knvb, #f36c21);
+		--nt-saved: var(--c-forest-300, #9bd09a);
+		--nt-error: var(--c-coral-300, #fab29c);
+		--nt-code-edge: var(--c-cobalt-600, #1b3a75);
+		--nt-tick-ground: var(--c-cobalt-300, #8095bd);
+		--nt-tick: var(--c-cobalt-900, #0a172f);
+		--nt-kbd: var(--c-cobalt-900, #0a172f);
+		--nt-halo: var(--c-white, #fff);
+	}
+}
+
+:root:has(> body[data-theme-dark], > body[data-theme-dark-highcontrast]) {
+	--nt-ground: var(--c-cobalt-900, #0a172f);
+	--nt-panel: var(--c-cobalt-800, #102246);
+	--nt-edge: var(--c-cobalt-600, #1b3a75);
+	--nt-field-edge: var(--c-cobalt-300, #8095bd);
+	--nt-control-edge: var(--c-cobalt-300, #8095bd);
+	--nt-ink: var(--c-cobalt-100, #dce3f0);
+	--nt-text: var(--c-cobalt-100, #dce3f0);
+	--nt-strong: var(--c-white, #fff);
+	--nt-muted: var(--c-cobalt-200, #b6c2dd);
+	--nt-icon: var(--c-cobalt-200, #b6c2dd);
+	--nt-accent: var(--c-cobalt-300, #8095bd);
+	--nt-on-accent: var(--c-cobalt-900, #0a172f);
+	--nt-open: var(--c-cobalt-700, #152d5c);
+	--nt-hover: var(--c-cobalt-700, #152d5c);
+	--nt-counter: var(--c-cobalt-900, #0a172f);
+	--nt-counter-ink: var(--c-cobalt-300, #8095bd);
+	--nt-link: var(--c-cobalt-200, #b6c2dd);
+	--nt-star: var(--c-orange-knvb, #f36c21);
+	--nt-saved: var(--c-forest-300, #9bd09a);
+	--nt-error: var(--c-coral-300, #fab29c);
+	--nt-code-edge: var(--c-cobalt-600, #1b3a75);
+	--nt-tick-ground: var(--c-cobalt-300, #8095bd);
+	--nt-tick: var(--c-cobalt-900, #0a172f);
+	--nt-kbd: var(--c-cobalt-900, #0a172f);
+	--nt-halo: var(--c-white, #fff);
+}
+
+/* Focus: one orange ring with a halo on every interactive element. */
+:is(#content, #content-vue).app-notes
+	:is(button, a, input, [tabindex]):focus-visible,
+.modal-mask.app-settings :is(button, a, input, label):focus-visible {
+	outline: 2px solid var(--nt-focus);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 4px var(--nt-halo);
+}
+
+/* Navigation column: the categories with counters, the caption, the two settings entries. */
+:is(#content, #content-vue).app-notes #app-navigation-vue {
+	width: 264px;
+	background: var(--nt-panel);
+	border-right: 1px solid var(--nt-edge);
+}
+
+:is(#content, #content-vue).app-notes #app-navigation-vue ul.app-navigation-list {
+	padding: 8px;
+	gap: 2px;
+}
+
+:is(#content, #content-vue).app-notes #app-navigation-vue .app-navigation-entry {
+	/* workplace-layout.css draws every app's rows at 34px; the Notes boards draw 44px. */
+	min-height: 44px !important;
+	border-radius: 6px;
+	background: transparent;
+	box-shadow: none;
+}
+
+:is(#content, #content-vue).app-notes
+	#app-navigation-vue
+	.app-navigation-entry:hover {
+	background: var(--nt-hover);
+}
+
+:is(#content, #content-vue).app-notes
+	#app-navigation-vue
+	.app-navigation-entry-link {
+	min-height: 44px !important;
+	gap: 12px;
+	padding: 0 12px 0 0;
+	font: 500 15px var(--font-face, Figtree, sans-serif);
+	/* the set's theme.css colours every link with !important */
+	color: var(--nt-ink) !important;
+}
+
+:is(#content, #content-vue).app-notes
+	#app-navigation-vue
+	.app-navigation-entry-icon {
+	width: 44px;
+	min-width: 44px;
+	color: var(--nt-icon);
+}
+
+:is(#content, #content-vue).app-notes
+	#app-navigation-vue
+	.app-navigation-entry.active {
+	background: var(--nt-open);
+	box-shadow: inset 3px 0 0 var(--nt-accent);
+	border-radius: 0 6px 6px 0;
+}
+
+:is(#content, #content-vue).app-notes
+	#app-navigation-vue
+	.app-navigation-entry.active
+	.app-navigation-entry__name {
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--nt-strong) !important;
+}
+
+/* The app paints the counter highlighted (coral through the set); the boards keep it on the scale. */
+:is(#content, #content-vue).app-notes #app-navigation-vue .counter-bubble__counter {
+	min-width: 22px;
+	height: 22px;
+	box-sizing: border-box;
+	border-radius: 999px;
+	background: var(--nt-counter);
+	color: var(--nt-counter-ink);
+	font: 700 12px/22px var(--font-face, Figtree, sans-serif);
+}
+
+:is(#content, #content-vue).app-notes
+	#app-navigation-vue
+	.app-navigation-entry.active
+	.counter-bubble__counter {
+	background: var(--nt-accent);
+	color: var(--nt-on-accent);
+}
+
+:is(#content, #content-vue).app-notes #app-navigation-vue li.app-navigation-caption {
+	margin-top: 12px;
+}
+
+:is(#content, #content-vue).app-notes
+	#app-navigation-vue
+	.app-navigation-caption__name {
+	padding-left: 12px;
+	font: 500 11px var(--nt-mono);
+	/* workplace-layout.css sets the caption 600 12px grey with !important */
+	font-size: 11px !important;
+	font-weight: 500 !important;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--nt-muted) !important;
+}
+
+:is(#content, #content-vue).app-notes
+	#app-navigation-vue
+	.app-navigation-caption__actions
+	button {
+	width: 40px;
+	height: 40px;
+	min-width: 40px;
+	min-height: 40px !important;
+}
+
+:is(#content, #content-vue).app-notes
+	#app-navigation-vue
+	ul.app-navigation-entry__settings {
+	margin-top: auto;
+	padding: 8px 8px 12px;
+	border-top: 1px solid var(--nt-edge);
+}
+
+:is(#content, #content-vue).app-notes
+	#app-navigation-vue
+	ul.app-navigation-entry__settings
+	.app-navigation-entry-link {
+	min-height: 44px !important;
+	padding: 0 12px;
+	gap: 12px;
+	font: 500 15px var(--font-face, Figtree, sans-serif);
+}
+
+/* The note list: the primary New note button, the search field, one-line rows. */
+/* The list fills its pane: the pane is a share of the window, so a fixed width left a band of
+   page ground between the list and the editor on wide screens. */
+:is(#content, #content-vue).app-notes .app-content-list.content-list {
+	width: 100%;
+	max-width: none;
+	border-right: 1px solid var(--nt-edge);
+	background: var(--nt-panel);
+	scrollbar-width: thin;
+}
+
+:is(#content, #content-vue).app-notes .splitpanes__splitter {
+	background: var(--nt-panel);
+}
+
+:is(#content, #content-vue).app-notes .content-list__search {
+	padding: 16px 12px 8px;
+	gap: 8px;
+	background: var(--nt-panel);
+}
+
+:is(#content, #content-vue).app-notes
+	.content-list__actions
+	.button-vue--vue-primary {
+	width: 100%;
+	height: 48px;
+	justify-content: center;
+	border-radius: 6px;
+	background: var(--nt-accent);
+	color: var(--nt-on-accent);
+	font: 600 15px var(--font-face, Figtree, sans-serif);
+}
+
+:is(#content, #content-vue).app-notes
+	.content-list__actions
+	.button-vue--vue-primary
+	:is(.button-vue__text, .button-vue__icon) {
+	color: var(--nt-on-accent);
+}
+
+/* The editor column is one panel, edge to edge (Text paints its own main background). */
+:is(#content, #content-vue).app-notes
+	:is(.note-container, .text-editor__wrapper, .text-editor, .text-editor .editor) {
+	background: var(--nt-panel);
+}
+
+:is(#content, #content-vue).app-notes .content-list__search .input-field__input {
+	height: 40px;
+	padding-left: 38px;
+	border: 1px solid var(--nt-field-edge);
+	border-radius: 6px;
+	font: 400 14px var(--font-face, Figtree, sans-serif);
+	color: var(--nt-strong);
+	background: var(--nt-panel);
+}
+
+:is(#content, #content-vue).app-notes
+	ul.notes-list
+	li.list-item__wrapper
+	.list-item {
+	min-height: 44px;
+	margin: 0 8px;
+	border-radius: 0;
+	border-bottom: 1px solid var(--nt-edge);
+	background: transparent;
+	box-shadow: none;
+}
+
+:is(#content, #content-vue).app-notes
+	ul.notes-list
+	li.list-item__wrapper
+	.list-item:hover {
+	background: var(--nt-hover);
+}
+
+:is(#content, #content-vue).app-notes ul.notes-list .list-item__anchor {
+	padding: 0 4px 0 12px;
+}
+
+:is(#content, #content-vue).app-notes ul.notes-list .list-item-content__name {
+	font: 500 15px var(--font-face, Figtree, sans-serif);
+	color: var(--nt-strong);
+}
+
+/* The app sets #FC0 inline on the star; the boards draw it in the set's accent orange. */
+:is(#content, #content-vue).app-notes ul.notes-list .star-icon svg {
+	fill: var(--nt-star) !important;
+}
+
+:is(#content, #content-vue).app-notes
+	ul.notes-list
+	li.list-item__wrapper--active
+	.list-item {
+	background: var(--nt-open);
+	box-shadow: inset 3px 0 0 var(--nt-accent);
+	border-radius: 0 6px 6px 0;
+}
+
+:is(#content, #content-vue).app-notes
+	ul.notes-list
+	li.list-item__wrapper--active
+	.list-item-content__name {
+	font-weight: 700;
+}
+
+:is(#content, #content-vue).app-notes
+	ul.notes-list
+	.list-item-content__actions
+	.action-item__menutoggle {
+	width: 44px;
+	height: 44px;
+	min-width: 44px;
+	color: var(--nt-ink);
+}
+
+/* The Text menu bar, the save status and the people in the note. */
+:is(#content, #content-vue).app-notes .text-menubar {
+	min-height: 56px;
+	box-sizing: border-box;
+	padding: 6px 12px;
+	border-bottom: 1px solid var(--nt-edge);
+	background: var(--nt-panel);
+}
+
+:is(#content, #content-vue).app-notes .text-menubar__entries {
+	margin-left: 0;
+	gap: 2px;
+}
+
+:is(#content, #content-vue).app-notes .text-menubar__entries .entry-action {
+	width: 44px;
+	height: 44px;
+	min-width: 44px;
+	border-radius: 6px;
+	color: var(--nt-ink);
+}
+
+:is(#content, #content-vue).app-notes .text-menubar__entries .entry-action:hover {
+	background: var(--nt-hover);
+}
+
+:is(#content, #content-vue).app-notes
+	.text-menubar__entries
+	.entry-action.is-active {
+	background: var(--nt-open);
+	color: var(--nt-strong);
+}
+
+:is(#content, #content-vue).app-notes
+	.text-menubar__slot
+	.text-editor__session-list {
+	gap: 2px;
+	height: 44px;
+	align-items: center;
+}
+
+/* Text sizes the status box 34px; the 44px button in it hung 10px below the menu bar's icons. */
+:is(#content, #content-vue).app-notes .save-status,
+:is(#content, #content-vue).app-notes .save-status button {
+	width: 44px;
+	height: 44px;
+	min-width: 44px;
+}
+
+/* The status is a hex plus the button's label, never colour alone. */
+:is(#content, #content-vue).app-notes
+	:is(.save-status.saved, .save-status.error, .save-status.saving)
+	button
+	:is(svg, .icon) {
+	display: none;
+}
+
+:is(#content, #content-vue).app-notes
+	:is(.save-status.saved, .save-status.error, .save-status.saving)
+	button::before {
+	content: '';
+	display: block;
+	width: 12px;
+	height: 14px;
+	margin: auto;
+	clip-path: var(--nt-hex);
+	background: var(--nt-saved);
+}
+
+:is(#content, #content-vue).app-notes .save-status.error button::before {
+	background: var(--nt-error);
+}
+
+:is(#content, #content-vue).app-notes .save-status.saving button::before {
+	background: var(--nt-saving);
+}
+
+:is(#content, #content-vue).app-notes .session-list .avatar-list {
+	min-width: 44px;
+	height: 44px;
+}
+
+/* The note as formatted text of 760px. */
+:is(#content, #content-vue).app-notes .editor__content.text-editor__content {
+	/* Text caps this at min(769px, 100% - 80px) and pins the editable's margin to 0
+	   (!important), so the centred box is the 760px of text plus this padding. */
+	box-sizing: border-box;
+	max-width: 808px;
+	padding: 24px 24px 48px;
+	background: var(--nt-panel);
+}
+
+:is(#content, #content-vue).app-notes .tiptap.ProseMirror {
+	max-width: 760px;
+	margin: 0 auto;
+	/* Text pads the editable 4px 8px 50px 14px; the boards start the text at the edge */
+	padding-inline: 0;
+	font: 400 16px/1.6 var(--font-face, Figtree, sans-serif);
+	color: var(--nt-text);
+}
+
+:is(#content, #content-vue).app-notes .tiptap.ProseMirror h1 {
+	font: 700 32px/1.15 var(--font-face, Figtree, sans-serif);
+	/* the set's theme.css sizes h1 and h2 with !important */
+	font-size: 32px !important;
+	letter-spacing: -0.02em;
+	color: var(--nt-strong);
+}
+
+:is(#content, #content-vue).app-notes .tiptap.ProseMirror h2 {
+	font: 700 20px/1.3 var(--font-face, Figtree, sans-serif);
+	font-size: 20px !important;
+	color: var(--nt-strong);
+}
+
+:is(#content, #content-vue).app-notes .tiptap.ProseMirror strong {
+	color: var(--nt-strong);
+}
+
+:is(#content, #content-vue).app-notes .tiptap.ProseMirror a {
+	color: var(--nt-link);
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+:is(#content, #content-vue).app-notes
+	.tiptap.ProseMirror
+	ul:not(.contains-task-list, [data-type]) {
+	list-style: none;
+}
+
+:is(#content, #content-vue).app-notes
+	.tiptap.ProseMirror
+	ul:not(.contains-task-list, [data-type])
+	> li {
+	position: relative;
+}
+
+:is(#content, #content-vue).app-notes
+	.tiptap.ProseMirror
+	ul:not(.contains-task-list, [data-type])
+	> li::before {
+	content: '';
+	position: absolute;
+	top: 0.55em;
+	left: -18px;
+	width: 10px;
+	height: 12px;
+	clip-path: var(--nt-hex);
+	background: var(--nt-accent);
+}
+
+:is(#content, #content-vue).app-notes
+	.tiptap.ProseMirror
+	ul.contains-task-list
+	> li.task-list-item {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	min-height: 32px;
+}
+
+/* Text draws the box as the row's ::before; the boards draw it 20px with a 2px edge. */
+:is(#content, #content-vue).app-notes
+	.tiptap.ProseMirror
+	ul.contains-task-list
+	> li.task-list-item::before {
+	width: 20px;
+	min-width: 20px;
+	height: 20px;
+	box-sizing: border-box;
+	margin-top: 0.2em;
+	border: 2px solid var(--nt-field-edge);
+	border-radius: 4px;
+	background-color: var(--nt-panel);
+}
+
+:is(#content, #content-vue).app-notes
+	.tiptap.ProseMirror
+	ul.contains-task-list
+	> li.task-list-item.checked::before {
+	border-color: var(--nt-tick-ground);
+	background-color: var(--nt-tick-ground);
+}
+
+:is(#content, #content-vue).app-notes
+	.tiptap.ProseMirror
+	ul.contains-task-list
+	> li.task-list-item.checked
+	> .task-item-content {
+	text-decoration: line-through;
+	color: var(--nt-muted);
+}
+
+:is(#content, #content-vue).app-notes .tiptap.ProseMirror table {
+	border-collapse: collapse;
+}
+
+:is(#content, #content-vue).app-notes .tiptap.ProseMirror th {
+	padding: 8px 12px;
+	background: transparent !important;
+	border: 0;
+	border-bottom: 1px solid var(--nt-edge);
+	font: 500 11px var(--nt-mono);
+	/* Text sets its table heads 700 and black with !important */
+	font-weight: 500 !important;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--nt-muted) !important;
+}
+
+:is(#content, #content-vue).app-notes .tiptap.ProseMirror tr {
+	background: transparent;
+}
+
+:is(#content, #content-vue).app-notes .tiptap.ProseMirror td {
+	padding: 10px 12px;
+	border: 0;
+	border-bottom: 1px solid var(--nt-edge);
+	font-size: 15px;
+}
+
+:is(#content, #content-vue).app-notes .tiptap.ProseMirror pre {
+	padding: 16px 20px;
+	border: 1px solid var(--nt-code-edge);
+	border-radius: 8px;
+	background: var(--nt-code);
+	color: var(--nt-code-ink);
+	font: 400 14px/1.6 var(--nt-mono);
+}
+
+:is(#content, #content-vue).app-notes .tiptap.ProseMirror pre code {
+	color: inherit;
+	background: transparent;
+}
+
+:is(#content, #content-vue).app-notes .tiptap.ProseMirror blockquote {
+	margin: 0;
+	padding: 4px 0 4px 16px;
+	border-left: 3px solid var(--nt-control-edge);
+	color: var(--nt-ink);
+}
+
+/* The sidebar: the name, size and date, the close, the tabs and the details rows. */
+:is(#content, #content-vue).app-notes #app-sidebar-vue.app-sidebar {
+	width: 360px !important;
+	min-width: 360px;
+	border-left: 1px solid var(--nt-edge);
+	background: var(--nt-panel);
+}
+
+:is(#content, #content-vue).app-notes
+	#app-sidebar-vue
+	.app-sidebar-header__mainname {
+	font: 700 20px/1.2 var(--font-face, Figtree, sans-serif);
+	color: var(--nt-strong);
+}
+
+:is(#content, #content-vue).app-notes #app-sidebar-vue .note-sidebar-subname {
+	font: 400 12px var(--nt-mono);
+	color: var(--nt-muted);
+}
+
+:is(#content, #content-vue).app-notes
+	#app-sidebar-vue
+	.note-sidebar-subname__separator {
+	margin: 0 6px;
+}
+
+:is(#content, #content-vue).app-notes #app-sidebar-vue .app-sidebar__close {
+	width: 44px;
+	height: 44px;
+}
+
+:is(#content, #content-vue).app-notes #app-sidebar-vue .app-sidebar-tabs__nav {
+	padding: 0 16px;
+	gap: 4px;
+	border-bottom: 1px solid var(--nt-edge);
+}
+
+:is(#content, #content-vue).app-notes
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> :is(button, .app-sidebar-tabs__tab) {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	height: 56px !important;
+	min-height: 56px !important;
+	padding: 6px 10px 8px !important;
+	/* workplace-layout.css draws every sidebar tab as a folder tab with
+	   !important; the Notes board draws flat tabs, icon over label, with a line under it. */
+	margin: 0 !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	font: 500 13px/1.2 var(--font-face, Figtree, sans-serif);
+	color: var(--nt-ink);
+	box-shadow: inset 0 -3px 0 transparent;
+}
+
+:is(#content, #content-vue).app-notes
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	[class*='_sidebarTabsButton__icon_'] {
+	width: 20px;
+	height: 20px;
+	position: static;
+}
+
+:is(#content, #content-vue).app-notes
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	[class*='_sidebarTabsButton__iconLayer_hidden'] {
+	display: none;
+}
+
+:is(#content, #content-vue).app-notes
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	[class*='_sidebarTabsButton__name_'] {
+	position: static;
+	height: auto;
+	font: inherit;
+}
+
+:is(#content, #content-vue).app-notes
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	:is([class*='_sidebarTabsButton_selected'], [aria-selected='true']) {
+	font-weight: 700;
+	color: var(--nt-accent);
+	background: transparent !important;
+	box-shadow: inset 0 -3px 0 var(--nt-accent);
+}
+
+:is(#content, #content-vue).app-notes #app-sidebar-vue dl.note-info {
+	margin: 0;
+	padding: 4px 16px 20px;
+}
+
+:is(#content, #content-vue).app-notes #app-sidebar-vue .note-info__row {
+	display: grid;
+	grid-template-columns: 20px minmax(0, 1fr);
+	column-gap: 12px;
+	padding: 12px 0;
+	border-bottom: 1px solid var(--nt-edge);
+}
+
+:is(#content, #content-vue).app-notes #app-sidebar-vue .note-info__label {
+	grid-column: 2;
+	margin: 0;
+	font: 600 13px var(--font-face, Figtree, sans-serif);
+	color: var(--nt-muted);
+}
+
+:is(#content, #content-vue).app-notes #app-sidebar-vue .note-info__value {
+	grid-column: 2;
+	margin: 0;
+	font-size: 15px;
+	color: var(--nt-strong);
+	overflow-wrap: anywhere;
+}
+
+/* The settings dialog (NcAppSettingsDialog with navigation, teleported to body). */
+.modal-mask.app-settings .modal-container {
+	border: 1px solid var(--nt-edge);
+	border-radius: 10px;
+	background: var(--nt-panel);
+}
+
+.modal-mask.app-settings .app-settings__navigation {
+	/* NcAppSettingsDialog fixes its navigation at 200px; the board's column is 232px. */
+	flex: 0 0 232px !important;
+	width: 232px !important;
+	min-width: 232px !important;
+	max-width: 232px !important;
+	box-sizing: border-box;
+	padding: 12px 4px;
+	border-right: 1px solid var(--nt-edge);
+	background: var(--nt-panel);
+}
+
+.modal-mask.app-settings .app-settings__title {
+	padding: 8px 12px 12px;
+	font: 700 20px/1.2 var(--font-face, Figtree, sans-serif);
+	color: var(--nt-strong);
+}
+
+.modal-mask.app-settings .navigation-list__link {
+	min-height: 44px;
+	padding: 0 12px;
+	border-radius: 6px;
+	font: 500 15px var(--font-face, Figtree, sans-serif);
+	color: var(--nt-ink);
+}
+
+.modal-mask.app-settings .navigation-list__link--active {
+	background: var(--nt-open);
+	box-shadow: inset 3px 0 0 var(--nt-accent);
+	border-radius: 0 6px 6px 0;
+	font-weight: 700;
+	color: var(--nt-strong);
+}
+
+.modal-mask.app-settings .app-settings__content {
+	padding: 16px 64px 24px 24px;
+	gap: 24px;
+	background: var(--nt-panel);
+}
+
+.modal-mask.app-settings .app-settings-section__name {
+	font: 700 17px/1.25 var(--font-face, Figtree, sans-serif);
+	color: var(--nt-strong);
+}
+
+.modal-mask.app-settings .radio-group {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.modal-mask.app-settings .radio-group__label {
+	font: 600 14px var(--font-face, Figtree, sans-serif);
+	color: var(--nt-strong);
+}
+
+.modal-mask.app-settings .radio-group__description {
+	font-size: 13px;
+	color: var(--nt-muted);
+}
+
+.modal-mask.app-settings
+	:is([class*='_radioGroupButton_'], .radio-group-button):not(
+		[class*='_radioGroupButton__']
+	) {
+	height: 44px;
+	padding: 0 16px;
+	font: 600 14px var(--font-face, Figtree, sans-serif);
+	color: var(--nt-accent);
+	border-right: 1px solid var(--nt-control-edge);
+}
+
+.modal-mask.app-settings
+	[class*='_radioGroupButton_'][class*='_radioGroupButton_active_']:not(
+		[class*='_radioGroupButton__']
+	) {
+	background: var(--nt-accent);
+	color: var(--nt-on-accent);
+}
+
+.modal-mask.app-settings .form-box {
+	border: 1px solid var(--nt-control-edge);
+	border-radius: 6px;
+}
+
+.modal-mask.app-settings .form-box-button {
+	min-height: 52px;
+	padding: 0 12px;
+	gap: 12px;
+}
+
+.modal-mask.app-settings .form-box-button__label {
+	font: 600 15px var(--font-face, Figtree, sans-serif);
+	color: var(--nt-strong);
+}
+
+.modal-mask.app-settings .form-box-button__description {
+	font: 400 12px var(--nt-mono);
+	color: var(--nt-muted);
+}
+
+.modal-mask.app-settings .checkbox-radio-switch {
+	min-height: 44px;
+	gap: 12px;
+	font-size: 15px;
+}
+
+.modal-mask.app-settings
+	:is([class*='_hotkey_'], .hotkey):not(
+		[class*='_hotkey__'],
+		[class*='_hotkeyList']
+	) {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	min-height: 44px;
+	border-bottom: 1px solid var(--nt-edge);
+	font-size: 15px;
+}
+
+.modal-mask.app-settings :is([class*='_hotkey__keys_'], [class*='_hotkey__label_']) {
+	border-top: 0;
+}
+
+.modal-mask.app-settings :is([class*='_hotkey__keys_'], .hotkey) kbd {
+	height: 26px;
+	padding: 0 8px;
+	box-sizing: border-box;
+	border: 1px solid var(--nt-control-edge);
+	border-bottom-width: 2px;
+	border-radius: 4px;
+	background: var(--nt-kbd);
+	font: 500 12px/24px var(--nt-mono);
+	color: var(--nt-strong);
+}
+
+/* Phone: one pane at a time, the toggles keep their 44px. */
+@media (max-width: 1024px) {
+	:is(#content, #content-vue).app-notes .content-list__search {
+		padding-left: 52px;
+	}
+
+	:is(#content, #content-vue).app-notes .app-content-list.content-list {
+		width: 100%;
+		max-width: none;
+		border-right: 0;
+	}
+
+	:is(#content, #content-vue).app-notes .app-details-toggle {
+		width: 44px;
+		min-width: 44px;
+		height: 44px;
+	}
+
+	/* NcAppNavigation hides the closed column with a fixed -300px margin; the column is 264px here,
+	   so the toggle that rides on its edge landed 36px off screen. Hide it by its own width. */
+	:is(#content, #content-vue).app-notes .app-navigation--closed {
+		margin-inline-start: -264px;
+	}
+
+	:is(#content, #content-vue).app-notes
+		.app-navigation--closed
+		.app-navigation-toggle {
+		width: 44px;
+		height: 44px;
+	}
+
+	:is(#content, #content-vue).app-notes .editor__content.text-editor__content {
+		padding: 16px;
+	}
+}
+
+/* The chosen state is the fill: the label and icon inside follow the button's own colour. */
+.modal-mask.app-settings
+	[class*='_radioGroupButton_']
+	:is([class*='_radioGroupButton__label_'], [class*='_radioGroupButton__icon_']) {
+	color: inherit !important;
+}
+
+/* Weergave and Bestandsextensie: one framed group of buttons as wide as its labels. */
+.modal-mask.app-settings [class*='_ncFormBox_row_'] {
+	display: inline-flex;
+	align-self: flex-start;
+	width: auto;
+	max-width: 100%;
+	gap: 0;
+	border: 1px solid var(--nt-control-edge);
+	border-radius: 6px;
+	overflow: hidden;
+}
+
+.modal-mask.app-settings [class*='_ncFormBox_row_'] > [class*='_radioGroupButton_'] {
+	flex: 0 0 auto;
+	width: auto;
+	border: 0;
+	border-right: 1px solid var(--nt-control-edge);
+	border-radius: 0;
+}
+
+.modal-mask.app-settings
+	[class*='_ncFormBox_row_']
+	> [class*='_radioGroupButton_']:last-child {
+	border-right: 0;
+}
+
+/* The shared layer sets the navigation names 400 14px straight on the inner element. */
+:is(#content, #content-vue).app-notes
+	#app-navigation-vue
+	.app-navigation-entry:not(.active)
+	.app-navigation-entry__name {
+	font-size: 15px;
+	font-weight: 500;
+}
+
+/* The set's theme.css sizes every paragraph with !important. */
+:is(#content, #content-vue).app-notes .tiptap.ProseMirror p {
+	font-size: 16px !important;
+	color: var(--nt-text) !important;
+}
+
+/* NcTextField sizes the input at 100% of its wrapper (!important), so the wrapper carries
+   the size: 44px gives the 40px field (NcTextField insets the input 2px); the label is the placeholder and sits where the text starts, after the
+   magnifier the boards draw. */
+:is(#content, #content-vue).app-notes
+	.content-list__search
+	.input-field__main-wrapper {
+	height: 44px;
+}
+
+:is(#content, #content-vue).app-notes
+	.content-list__search
+	.input-field__main-wrapper::before {
+	content: '';
+	position: absolute;
+	z-index: 1;
+	inset-inline-start: 12px;
+	top: 50%;
+	width: 16px;
+	height: 16px;
+	margin-top: -8px;
+	background: var(--nt-muted);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+	pointer-events: none;
+}
+
+:is(#content, #content-vue).app-notes .content-list__search .input-field__label {
+	margin-inline-start: 38px;
+	font-size: 14px;
+	font-weight: 400 !important;
+	color: var(--nt-muted) !important;
+}
+
+/* The details rows carry their icon in the first column (folder, clock, file, and a lock
+   for Toegang on a read-only note), drawn as a mask in the row's own colour. */
+:is(#content, #content-vue).app-notes #app-sidebar-vue .note-info__row::before {
+	content: '';
+	grid-row: 1 / span 2;
+	width: 20px;
+	height: 20px;
+	background: var(--nt-icon);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 4H4c-1.11 0-2 .89-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8c0-1.11-.9-2-2-2h-8l-2-2Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
+:is(#content, #content-vue).app-notes
+	#app-sidebar-vue
+	.note-info__row:nth-child(2)::before {
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16m0-18a10 10 0 1 1 0 20C6.47 22 2 17.5 2 12A10 10 0 0 1 12 2m.5 5v5.25l4.5 2.67-.75 1.23L11 13V7h1.5Z'/%3E%3C/svg%3E");
+}
+
+:is(#content, #content-vue).app-notes
+	#app-sidebar-vue
+	.note-info__row:nth-child(3)::before {
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 9h5.5L13 3.5V9M6 2h8l6 6v12a2 2 0 0 1-2 2H6c-1.11 0-2-.9-2-2V4c0-1.11.89-2 2-2m9 16v-2H6v2h9m3-4v-2H6v2h12Z'/%3E%3C/svg%3E");
+}
+
+:is(#content, #content-vue).app-notes
+	#app-sidebar-vue
+	.note-info__row:nth-child(4)::before {
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 17a2 2 0 0 0 2-2c0-1.11-.9-2-2-2a2 2 0 0 0-2 2 2 2 0 0 0 2 2m6-9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10c0-1.11.9-2 2-2h1V6a5 5 0 0 1 10 0v2h1m-6-5a3 3 0 0 0-3 3v2h6V6a3 3 0 0 0-3-3Z'/%3E%3C/svg%3E");
+}
+
+/* The path is a file path: mono, 12px, broken anywhere. */
+:is(#content, #content-vue).app-notes
+	#app-sidebar-vue
+	.note-info__row:nth-child(3)
+	.note-info__value {
+	font: 400 12px var(--nt-mono);
+	overflow-wrap: anywhere;
+}
+
+/* Text paints the editable table's sticky row-action cells and its settings button in
+   --color-main-background, black in dark against the panel: they take the note's panel. */
+:is(#content, #content-vue).app-notes
+	.tiptap.ProseMirror
+	:is(td.row-actions, .table-wrapper > .action-item) {
+	background-color: var(--nt-panel);
+}

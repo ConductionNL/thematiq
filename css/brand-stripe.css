@@ -108,8 +108,14 @@
 /* Along the top edge of the login card. */
 #body-login div[class*='login-box__wrapper']::before {
 	top: 0;
-	height: var(--nldesign-login-brand-stripe-height, var(--nldesign-brand-stripe-height, 4px));
-	background-image: var(--nldesign-login-brand-stripe-image, var(--thematiq-stripe-image));
+	height: var(
+		--nldesign-login-brand-stripe-height,
+		var(--nldesign-brand-stripe-height, 4px)
+	);
+	background-image: var(
+		--nldesign-login-brand-stripe-image,
+		var(--thematiq-stripe-image)
+	);
 }
 
 /*

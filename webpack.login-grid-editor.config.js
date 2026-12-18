@@ -26,9 +26,18 @@ module.exports = {
 	},
 	resolve: {
 		alias: {
-			[path.join(path.dirname(require.resolve('@conduction/nextcloud-vue/dist/esm/components/CnWidgetGrid/CnWidgetGrid.vue.js')), 'builtInWidgets.js')]:
-				path.join(__dirname, 'src', 'loginGrid', 'noBuiltInWidgets.js'),
-			'vue-material-design-icons/AlertCircleOutline.vue$': path.join(__dirname, 'src', 'icons', 'AlertCircleOutline.js'),
+			[path.join(
+				path.dirname(
+					require.resolve('@conduction/nextcloud-vue/dist/esm/components/CnWidgetGrid/CnWidgetGrid.vue.js'),
+				),
+				'builtInWidgets.js',
+			)]: path.join(__dirname, 'src', 'loginGrid', 'noBuiltInWidgets.js'),
+			'vue-material-design-icons/AlertCircleOutline.vue$': path.join(
+				__dirname,
+				'src',
+				'icons',
+				'AlertCircleOutline.js',
+			),
 		},
 	},
 	module: {

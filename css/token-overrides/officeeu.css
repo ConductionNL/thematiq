@@ -1,0 +1,580 @@
+/* SPDX-License-Identifier: EUPL-1.2
+   SPDX-FileCopyrightText: 2026 Conduction B.V.
+
+   Office EU overrides: what the dark generator derives below AA or away
+   from the brand, set by hand in the two dark scopes.
+
+   1. THE BAR STAYS NAVY. The generator treats the navy header as a surface
+      to lighten and turned it into a lilac #b0b3f8 with a grey #9e9e9e
+      label (1.35:1), under the white wordmark. In the dark the bar is the
+      dark navy #0a0b2e of office.eu's dark scheme, with white on it
+      (19.09:1).
+
+   2. THE SELECTED ENTRY. The generated label #5687e7 is 4.42:1 on the wash
+      Nextcloud 34 draws and 4.14:1 hovered, and the generated solid fill
+      #1b6de0 carries the dark primary text #111111 at 3.87:1. Both take the
+      dark primary #8cb9f7: the label 6.49:1 on its wash (5.62:1 hovered),
+      #111111 on the fill 9.35:1.
+
+   3. THREE DERIVED PAIRS UNDER AA. The info colour #3371de is 3.89:1 on a
+      dark card; it takes office.eu's dark link #2e90fa, 5.54:1. The purple
+      hue text #8058e4 is 4.16:1 on its tint; it takes #9b8afb, 6.98:1. The
+      hero button keeps its blue #1b6de0, and its label, generated grey
+      #9e9e9e (1.81:1), turns white, 4.87:1.
+
+   This lives outside `css/tokens/` because a shipped token file is one flat
+   `:root { }` block with no at-rule (TokenCssShapeTest). The selectors start
+   with `:root` so they outrank the generated dark file, which loads after
+   this one. */
+@media (prefers-color-scheme: dark) {
+	:root
+		body:not([data-theme-light]):not([data-theme-dark]):not(
+			[data-theme-light-highcontrast]
+		):not([data-theme-dark-highcontrast]) {
+		--nldesign-color-header-background: #0a0b2e;
+		--nldesign-color-header-text: #ffffff;
+		--nldesign-component-navigation-active-background-color: #8cb9f7;
+		--nldesign-component-navigation-active-color: #8cb9f7;
+		--nldesign-color-info: #2e90fa;
+		--nldesign-color-info-rgb: 46, 144, 250;
+		--nl-color-purple-text: #9b8afb;
+		--nldesign-hero-action-color: #ffffff;
+	}
+}
+
+:root body[data-theme-dark],
+:root body[data-themes*='dark'] {
+	--nldesign-color-header-background: #0a0b2e;
+	--nldesign-color-header-text: #ffffff;
+	--nldesign-component-navigation-active-background-color: #8cb9f7;
+	--nldesign-component-navigation-active-color: #8cb9f7;
+	--nldesign-color-info: #2e90fa;
+	--nldesign-color-info-rgb: 46, 144, 250;
+	--nl-color-purple-text: #9b8afb;
+	--nldesign-hero-action-color: #ffffff;
+}
+
+/* FILES (boards officeeu/FilesList, FilesGrid, FilesEmpty and FilesSearch,
+ * design-system#1499). Nextcloud Files takes the set's tokens for the folder
+ * colour, the hovered and selected rows, the hairlines, the muted text and
+ * the corners; these rules add what the boards draw beyond the tokens:
+ * 54px rows with the name in 600 and its extension muted, the blue rail on
+ * the open and the checked row, the list header's small uppercase labels,
+ * the selection bar on the blue tint, the current crumb in navy, the empty
+ * folder as a dashed drop zone and the search hit on the yellow tag. Every
+ * rule starts at `#content.app-files`, so no other app is touched, and its
+ * id outranks the scoped Files rules. */
+#content.app-files .files-list {
+	--row-height: 54px;
+}
+
+#content.app-files .files-list__row-name-text {
+	font-weight: 600;
+}
+
+#content.app-files .files-list__row-name-ext {
+	color: var(--color-text-maxcontrast);
+	font-weight: 400;
+}
+
+#content.app-files .files-list__row--active,
+#content.app-files .files-list__row:has(.files-list__row-checkbox input:checked) {
+	background-color: var(--color-primary-element-light) !important;
+	box-shadow: inset 4px 0 0 var(--color-primary-element);
+}
+
+#content.app-files .files-list__thead {
+	background-color: var(--nldesign-color-background-dark) !important;
+}
+
+#content.app-files .files-list__thead th,
+#content.app-files .files-list__thead th .button-vue__text {
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--color-text-maxcontrast);
+}
+
+#content.app-files .files-list__thead:has(.files-list__row-head--selected) {
+	background-color: var(--color-primary-element-light) !important;
+	box-shadow: inset 0 -1px 0 var(--nldesign-color-primary-light-hover);
+}
+
+#content.app-files .files-list__breadcrumbs .vue-crumb {
+	font-size: 15px;
+	font-weight: 500;
+}
+
+#content.app-files .files-list__breadcrumbs .vue-crumb:last-child,
+#content.app-files .files-list__breadcrumbs .vue-crumb:last-child .button-vue__text {
+	color: var(--nldesign-component-heading-color);
+	font-weight: 600;
+}
+
+/* The content bar (board officeeu/FilesList): the filters (Type, Gewijzigd,
+ * Mensen) and the view toggle are 36px outlined controls on the page ground,
+ * 8px corners, 13px in 500, not Nextcloud's borderless tertiary buttons. A
+ * filter with a choice made, and the toggle, take the blue tint as the
+ * board's pressed state. Nextcloud 34 draws no sort button in the bar: the
+ * sort stays on the list header, whose labels are styled above. */
+#content.app-files [data-test-id='files-list-filters'] .button-vue,
+#content.app-files .files-list__header-grid-button {
+	min-height: 36px;
+	height: 36px;
+	padding-inline: 12px 10px;
+	border: 1px solid var(--officeeu-color-field);
+	border-radius: 8px;
+	background-color: var(--color-main-background);
+	color: var(--officeeu-color-text);
+	font-size: 13px;
+	font-weight: 500;
+}
+
+#content.app-files .files-list__header-grid-button {
+	width: 40px;
+	padding: 0;
+}
+
+#content.app-files [data-test-id='files-list-filters'] .button-vue:hover,
+#content.app-files .files-list__header-grid-button:hover {
+	border-color: var(--officeeu-color-navy);
+	background-color: var(--color-main-background);
+}
+
+#content.app-files
+	[data-test-id='files-list-filters']
+	.button-vue[aria-pressed='true'],
+#content.app-files
+	[data-test-id='files-list-filters']
+	.button-vue[aria-expanded='true'] {
+	border-color: var(--officeeu-color-blue);
+	background-color: var(--officeeu-color-blue-tint);
+	color: var(--officeeu-color-blue-hover);
+}
+
+#content.app-files #app-content-vue > .empty-content,
+#content.app-files .files-list__empty .empty-content {
+	margin: 24px;
+	padding: 48px 24px;
+	border: 2px dashed var(--nldesign-color-border-dark);
+	border-radius: var(--nldesign-border-radius-large);
+}
+
+#content.app-files mark {
+	padding: 0 2px;
+	border-radius: 4px;
+	background-color: var(--officeeu-color-yellow);
+	color: var(--officeeu-color-navy);
+}
+
+/* THE RAIL'S CORNERS (board officeeu/Sidebar). The entry's tint is square
+ * at the inline start, where the 4px rail sits, and rounded (8px, the set's
+ * --thematiq-navigation-rail-radius) at the end. The rail sheet draws all
+ * four corners from that one token; the logical longhands below take the
+ * two start corners back to 0 and so follow the reading direction. The
+ * `:root` prefix outranks the rail sheet whatever the load order. */
+:root
+	#app-navigation
+	.app-navigation-entry:not(.app-navigation-entry--legacy).active,
+:root
+	#app-navigation-vue
+	.app-navigation-entry:not(.app-navigation-entry--legacy).active,
+:root #app-navigation .app-navigation-entry.active .app-navigation-entry-link,
+:root #app-navigation-vue .app-navigation-entry.active .app-navigation-entry-link {
+	border-start-start-radius: 0 !important;
+	border-end-start-radius: 0 !important;
+}
+
+/* THE SELECTED LABEL COLOUR. The board draws the selected label in #175CD3
+ * (blue-hover); the set keeps #1849A9 (blue-deep). Nextcloud draws the
+ * selected entry on a 16% wash of the primary (#DAE8FC) and 22% hovered
+ * (#CCE0FB): #175CD3 reads 4.83:1 on the first and 4.45:1 on the second,
+ * under AA for normal text; #1849A9 reads 6.60:1 and 6.09:1. The live colour
+ * stays, the board's is not taken over. */
+
+/* FILES, GRID, SIDEBAR, DETAILS AND VIEWER (boards officeeu/FilesGrid,
+ * FilesDetails, FilesSharing, FilesViewer). Only what plain CSS reaches from
+ * the Nextcloud markup is drawn here: the tiles on the 16px card, the
+ * sidebar tabs on the navy underline, the quota meter in the primary and the
+ * viewer on the navy frame. The product squares by file type (EU Docs
+ * purple, EU Spreadsheet brown, EU Presentation teal, image magenta) are on
+ * the row icon's MIME class and on the grid tile's preview. */
+#content.app-files .files-list--grid .files-list__row {
+	border: 1px solid var(--officeeu-color-line);
+	border-radius: 16px;
+	overflow: hidden;
+}
+
+#content.app-files .files-list--grid .files-list__row:hover {
+	border-color: var(--officeeu-color-blue);
+}
+
+#content.app-files .files-list--grid .files-list__row--active,
+#content.app-files
+	.files-list--grid
+	.files-list__row:has(.files-list__row-checkbox input:checked) {
+	border-color: var(--officeeu-color-blue);
+	background-color: var(--officeeu-color-blue-tint) !important;
+	outline: 1px solid var(--officeeu-color-blue);
+	outline-offset: -2px;
+}
+
+#content.app-files .files-list__row-icon-preview-container {
+	border-radius: 7px;
+}
+
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime*='wordprocessingml']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime*='opendocument.text']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.docx' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.doc' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.odt' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.rtf' i]
+	.files-list__row-icon {
+	--officeeu-product: var(--officeeu-product-docs);
+	--officeeu-product-ground: var(--officeeu-product-docs-ground);
+	--officeeu-office: var(--officeeu-product-docs);
+	--officeeu-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5'/%3E%3C/svg%3E");
+	--officeeu-glyph-ink: var(--nldesign-color-primary-text);
+	--officeeu-preview-opacity: 0;
+}
+
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime*='spreadsheetml']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime*='opendocument.spreadsheet']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.xlsx' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.xls' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.ods' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.csv' i]
+	.files-list__row-icon {
+	--officeeu-product: var(--officeeu-product-sheet);
+	--officeeu-product-ground: var(--officeeu-product-sheet-ground);
+	--officeeu-office: var(--officeeu-product-sheet);
+	--officeeu-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v14H4zM4 10h16M4 15h16M10 5v14'/%3E%3C/svg%3E");
+	--officeeu-glyph-ink: var(--nldesign-color-primary-text);
+	--officeeu-preview-opacity: 0;
+}
+
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime*='presentationml']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime*='opendocument.presentation']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.pptx' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.ppt' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.odp' i]
+	.files-list__row-icon {
+	--officeeu-product: var(--officeeu-product-slides);
+	--officeeu-product-ground: var(--officeeu-product-slides-ground);
+	--officeeu-office: var(--officeeu-product-slides);
+	--officeeu-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h18v12H3zM12 16v4M8 20h8M8 12l3-3 2 2 3-4'/%3E%3C/svg%3E");
+	--officeeu-glyph-ink: var(--nldesign-color-primary-text);
+	--officeeu-preview-opacity: 0;
+}
+
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime='application/pdf']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.pdf' i]
+	.files-list__row-icon {
+	--officeeu-product: var(--officeeu-color-muted);
+	--officeeu-product-ground: var(--officeeu-color-soft);
+	--officeeu-office: var(--officeeu-color-muted);
+	--officeeu-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 15h8M8 11h2'/%3E%3C/svg%3E");
+	--officeeu-glyph-ink: var(--nldesign-color-primary-text);
+	--officeeu-preview-opacity: 0;
+}
+
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime^='text/plain']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime='text/markdown']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.md' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.txt' i]
+	.files-list__row-icon {
+	--officeeu-product: var(--officeeu-color-muted);
+	--officeeu-product-ground: var(--officeeu-color-soft);
+	--officeeu-office: var(--officeeu-color-muted);
+	--officeeu-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h10'/%3E%3C/svg%3E");
+	--officeeu-glyph-ink: var(--nldesign-color-primary-text);
+	--officeeu-preview-opacity: 0;
+}
+
+#content.app-files
+	.files-list__row[data-cy-files-list-row-mime^='image/']
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.png' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.jpg' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.jpeg' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.gif' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.webp' i]
+	.files-list__row-icon,
+#content.app-files
+	.files-list__row[data-cy-files-list-row-name$='.svg' i]
+	.files-list__row-icon {
+	--officeeu-product: var(--officeeu-product-image);
+	--officeeu-product-ground: var(--officeeu-product-image-ground);
+}
+
+#content.app-files .files-list__row .files-list__row-icon {
+	position: relative;
+	border-radius: 7px;
+	background-color: var(
+		--officeeu-office,
+		var(--officeeu-product-ground, transparent)
+	);
+	color: var(--officeeu-product, inherit);
+}
+
+/* Nextcloud 34 loads a preview for docx, xlsx, pptx, pdf and md rows: a
+ * plain white page in the icon box, and its rows carry no MIME attribute, so
+ * the kind is read from the file name above. For those kinds the preview
+ * goes and the icon draws the board's product square (officeeu/FilesGrid
+ * KIND): the product colour with its white glyph. Image rows keep their
+ * preview on the pale ground. The kind rules above set the variables; a row
+ * of any other kind leaves them unset and draws as before. */
+#content.app-files .files-list__row .files-list__row-icon > * {
+	opacity: var(--officeeu-preview-opacity, 1);
+}
+
+#content.app-files .files-list__row .files-list__row-icon::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background-color: var(--officeeu-glyph-ink, transparent);
+	-webkit-mask: var(--officeeu-glyph, none) center / 16px 16px no-repeat;
+	mask: var(--officeeu-glyph, none) center / 16px 16px no-repeat;
+}
+
+/* The grid tile (board officeeu/FilesGrid): the pale product ground with a
+ * 6px bar in the product colour and the 28px product square at its top left. */
+#content.app-files .files-list--grid .files-list__row .files-list__row-icon {
+	background-color: var(--officeeu-product-ground, transparent);
+	box-shadow: inset 0 6px 0 var(--officeeu-office, transparent);
+}
+
+#content.app-files .files-list--grid .files-list__row .files-list__row-icon::before {
+	content: '';
+	position: absolute;
+	inset: 18px auto auto 12px;
+	inline-size: 28px;
+	block-size: 28px;
+	border-radius: 7px;
+	pointer-events: none;
+	background-color: var(--officeeu-office, transparent);
+}
+
+#content.app-files .files-list--grid .files-list__row .files-list__row-icon::after {
+	inset: 18px auto auto 12px;
+	inline-size: 28px;
+	block-size: 28px;
+}
+
+/* Sign-in fields: one even border, and a focus ring that follows the field.
+ * Nextcloud draws the field's border and, on focus, a second ring around the
+ * wrapper with a gap; the wrapper's ring goes, the field's own border turns
+ * blue and gains a 2px ring that touches it. */
+body#body-login .input-field__main-wrapper,
+body#body-login .input-field__main-wrapper:focus-within {
+	border: 0 !important;
+	outline: 0 !important;
+	box-shadow: none !important;
+}
+
+body#body-login .input-field__input {
+	border: 1px solid var(--officeeu-color-line) !important;
+	outline: 0 !important;
+	box-shadow: none !important;
+}
+
+body#body-login .input-field__input:hover:not(:focus) {
+	border-color: var(--officeeu-color-navy) !important;
+}
+
+body#body-login .input-field__input:focus,
+body#body-login .input-field__input:focus-visible {
+	border-color: var(--officeeu-color-blue) !important;
+	/* One ring drawn outside the unchanged 1px edge: no shadow, so it cannot
+	   stack on Nextcloud's own focus shadow (tests/vitest/textFieldFocusRing.spec.js). */
+	outline: 1px solid var(--officeeu-color-blue) !important;
+	outline-offset: 0 !important;
+	box-shadow: none !important;
+}
+
+/* Sidebar tabs: navy underline on the active tab. */
+#app-sidebar-vue .app-sidebar-tabs__tab[aria-selected='true'],
+#app-sidebar-vue .app-sidebar-tabs__tab--active {
+	color: var(--officeeu-color-navy);
+	font-weight: 600;
+	box-shadow: inset 0 -2px 0 var(--officeeu-color-navy);
+}
+
+/* The navigation the board draws (officeeu/FilesList, Sidebar): Alle
+ * bestanden, Recent, Favorieten and the shared views. Nextcloud's Tags view
+ * (Markering) and folder tree (Mapboom) are not on the board, so the set
+ * leaves them out. Each entry carries its view id in
+ * data-cy-files-navigation-item; a view the set does not name stays. */
+#content.app-files [data-cy-files-navigation-item='tags'],
+#content.app-files [data-cy-files-navigation-item='folders'] {
+	display: none;
+}
+
+/* The Files list the board draws (officeeu/FilesList) has no recommendations
+ * strip above the rows. The recommendations app registers it as a Files list
+ * header with id 'recommendations', which Nextcloud renders in
+ * .files-list__header-recommendations; no other list header is touched. */
+#content.app-files .files-list__header-recommendations {
+	display: none;
+}
+
+/* Quota card on the navigation's foot. */
+#content.app-files .app-navigation .app-navigation-entry__settings-quota,
+#content.app-files .app-navigation-entry--quota {
+	border: 1px solid var(--officeeu-color-line);
+	border-radius: 12px;
+	background-color: var(--officeeu-color-ground);
+}
+
+#content.app-files progress.progress-bar::-webkit-progress-value {
+	background-color: var(--officeeu-color-blue);
+}
+
+#content.app-files progress.progress-bar::-moz-progress-bar {
+	background-color: var(--officeeu-color-blue);
+}
+
+/* Viewer frame: the navy bar over the document. */
+#viewer .modal-header,
+#viewer .modal-header__name {
+	color: var(--nldesign-color-header-text);
+}
+
+#viewer .modal-wrapper .modal-container {
+	border-radius: 16px;
+}
+
+/* THE FILES DETAILS SLOT (boards officeeu/FilesSharing and FilesDetails).
+ * The set's `files_details` components (the data residency note under
+ * Sharing, the product chip next to the file name) are drawn by the generic
+ * slot (css/files-details-slot.css); the boards put the note on the soft
+ * grey with the teal shield before it, in ink and text, the link in the deep
+ * blue without underline, and the chip on the blue tint in the deep blue. */
+.thematiq-files-slot-note {
+	position: relative;
+	padding-inline-start: 52px;
+	background: var(--officeeu-color-soft);
+	color: var(--officeeu-color-text);
+}
+
+.thematiq-files-slot-note::before {
+	content: '';
+	position: absolute;
+	inset-block-start: 14px;
+	inset-inline-start: 16px;
+	width: 24px;
+	height: 24px;
+	background-color: var(--officeeu-color-teal-text);
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
+.thematiq-files-slot-note__title {
+	color: var(--officeeu-color-ink);
+}
+
+.thematiq-files-slot-note__link {
+	color: var(--officeeu-color-blue-deep);
+	text-decoration: none;
+}
+
+.thematiq-files-slot-chip--primary {
+	background: var(--officeeu-color-blue-tint);
+	color: var(--officeeu-color-blue-deep);
+}
+
+/* THE VERSIONS TAB (board officeeu/FilesDetails, Versies). The current
+ * version wears the yellow EU label, as the board's 'Huidig' tag does; an
+ * automatic version reads in the regular weight, a named one stays bold
+ * (Nextcloud's own label weight). The set's versions note is the board's
+ * plain line under the list, not a card: small, muted, without the shield,
+ * its title kept for screen readers only. */
+#tab-files_versions .version:first-of-type .version__info__label {
+	min-width: 0;
+	padding: 2px 7px;
+	border-radius: 5px;
+	background-color: var(--officeeu-color-yellow);
+	color: var(--officeeu-color-navy);
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 16px;
+}
+
+#tab-files_versions .version__info__author_name {
+	font-weight: 400;
+}
+
+#tab-files_versions .thematiq-files-slot-note {
+	margin: 8px 4px 0;
+	padding: 0;
+	background: none;
+	color: var(--officeeu-color-muted);
+	font-size: 12px;
+}
+
+#tab-files_versions .thematiq-files-slot-note::before {
+	content: none;
+}
+
+#tab-files_versions .thematiq-files-slot-note__title {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

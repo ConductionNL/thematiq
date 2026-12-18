@@ -222,15 +222,17 @@ class CustomOverridesService {
 	}//end readDark()
 
 	/**
-	 * The administrator's own dark values in one overrides file's content.
+	 * The administrator's own dark values in one overrides file's content,
+	 * such as a configuration bundle's `customOverridesCss`.
 	 *
 	 * @param string $css The content of an overrides file.
 	 *
 	 * @return array<string, string> Token => dark value, only where it differs from the derived value.
 	 *
 	 * @spec openspec/specs/token-editor-ui/spec.md#requirement-each-colour-token-has-an-optional-dark-value
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
 	 */
-	private function ownDarkValues(string $css): array {
+	public function ownDarkValues(string $css): array {
 		$start = strpos($css, 'body[data-theme-dark]');
 		if ($start === false) {
 			return [];

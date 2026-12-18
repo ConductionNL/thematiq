@@ -1,0 +1,818 @@
+/**
+ * Workplace app layer: the personal settings pages (Nextcloud 35 server
+ * settings: /settings/user, /settings/user/security, /settings/user/theming),
+ * drawn as the boards StPersonal, StSecurity, StAppearance, StPhone and their
+ * dark twins.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * Loaded only on the settings pages, after css/workplace-layout.css, and only
+ * while the workplace layout is light (LayoutStylesheets::forApp()). The values
+ * follow screens-src/conduction/SettingsApp.buildmap.md in
+ * ConductionNL/design-system. Colours come from the set's scale (`--c-cobalt-*`)
+ * through the local `--st-*` names below, which flip once for the dark scheme,
+ * so no rule repeats a dark value. CSS only: nothing is added to or removed
+ * from the server's markup.
+ */
+
+:root {
+	--st-panel: var(--c-white, #fff);
+	--st-edge: var(--c-cobalt-100, #dce3f0);
+	--st-line: var(--c-cobalt-200, #b6c2dd);
+	--st-hex-fill: var(--c-cobalt-100, #dce3f0);
+	--st-hex-ink: var(--c-cobalt-600, #1b3a75);
+	--st-field-edge: var(--c-cobalt-400, #4d69a4);
+	--st-ink: var(--c-cobalt-700, #152d5c);
+	--st-strong: var(--c-cobalt-900, #0a172f);
+	--st-muted: var(--c-cobalt-400, #4d69a4);
+	--st-icon: var(--c-cobalt-400, #4d69a4);
+	--st-accent: var(--c-cobalt-500, #21468b);
+	--st-on-accent: var(--c-white, #fff);
+	--st-open: var(--c-cobalt-100, #dce3f0);
+	--st-head: var(--c-cobalt-100, #dce3f0);
+	--st-head-ink: var(--c-cobalt-700, #152d5c);
+	--st-track: var(--c-cobalt-100, #dce3f0);
+	--st-note: var(--c-cobalt-100, #dce3f0);
+	--st-preview-edge: var(--c-cobalt-100, #dce3f0);
+	--st-panel-shadow: rgba(33, 70, 139, 0.08);
+	--st-hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	--st-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not(:has(> body:is([data-theme-light], [data-theme-light-highcontrast]))) {
+		--st-panel: var(--c-cobalt-800, #102246);
+		--st-edge: var(--c-cobalt-600, #1b3a75);
+		--st-line: var(--c-cobalt-600, #1b3a75);
+		--st-hex-fill: var(--c-cobalt-700, #152d5c);
+		--st-hex-ink: var(--c-cobalt-100, #dce3f0);
+		--st-field-edge: var(--c-cobalt-300, #8095bd);
+		--st-ink: var(--c-cobalt-100, #dce3f0);
+		--st-strong: var(--c-white, #fff);
+		--st-muted: var(--c-cobalt-200, #b6c2dd);
+		--st-icon: var(--c-cobalt-200, #b6c2dd);
+		--st-accent: var(--c-cobalt-300, #8095bd);
+		--st-on-accent: var(--c-cobalt-900, #0a172f);
+		--st-open: var(--c-cobalt-700, #152d5c);
+		--st-head: var(--c-cobalt-700, #152d5c);
+		--st-head-ink: var(--c-cobalt-100, #dce3f0);
+		--st-track: var(--c-cobalt-700, #152d5c);
+		--st-note: var(--c-cobalt-700, #152d5c);
+		--st-preview-edge: var(--c-cobalt-600, #1b3a75);
+	}
+}
+
+:root:has(> body[data-theme-dark], > body[data-theme-dark-highcontrast]) {
+	--st-panel: var(--c-cobalt-800, #102246);
+	--st-edge: var(--c-cobalt-600, #1b3a75);
+	--st-line: var(--c-cobalt-600, #1b3a75);
+	--st-hex-fill: var(--c-cobalt-700, #152d5c);
+	--st-hex-ink: var(--c-cobalt-100, #dce3f0);
+	--st-field-edge: var(--c-cobalt-300, #8095bd);
+	--st-ink: var(--c-cobalt-100, #dce3f0);
+	--st-strong: var(--c-white, #fff);
+	--st-muted: var(--c-cobalt-200, #b6c2dd);
+	--st-icon: var(--c-cobalt-200, #b6c2dd);
+	--st-accent: var(--c-cobalt-300, #8095bd);
+	--st-on-accent: var(--c-cobalt-900, #0a172f);
+	--st-open: var(--c-cobalt-700, #152d5c);
+	--st-head: var(--c-cobalt-700, #152d5c);
+	--st-head-ink: var(--c-cobalt-100, #dce3f0);
+	--st-track: var(--c-cobalt-700, #152d5c);
+	--st-note: var(--c-cobalt-700, #152d5c);
+	--st-preview-edge: var(--c-cobalt-600, #1b3a75);
+}
+
+/* ---- Navigation: 264px, the heading Persoonlijk, the sections. ---- */
+
+:is(#content, #content-vue).app-settings
+	#app-navigation-vue.app-navigation__content {
+	background: var(--st-panel) !important;
+	border-right: 1px solid var(--st-edge);
+}
+
+/* The build map draws 44px rows 46px apart: the shared layout's 34px row and the
+   library's 4px list gap are set back here, in this app's navigation only. */
+:is(#content, #content-vue).app-settings #app-navigation-vue {
+	--tq-row: 44px;
+}
+
+:is(#content, #content-vue).app-settings #app-navigation-vue ul.app-navigation-list {
+	gap: 1px;
+}
+
+/* 264px on a desktop only: below 1024px Nextcloud slides the panel out by its own width. */
+@media (min-width: 1025px) {
+	:is(#content, #content-vue).app-settings
+		#app-navigation-vue.app-navigation__content {
+		width: 264px;
+	}
+}
+
+:is(#content, #content-vue).app-settings
+	#app-navigation-vue
+	.app-navigation-caption__name {
+	padding-left: 0;
+	font: 500 11px var(--st-mono) !important;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--st-muted) !important;
+}
+
+:is(#content, #content-vue).app-settings
+	li.app-navigation-entry-wrapper
+	.app-navigation-entry {
+	min-height: 44px;
+	border-radius: 6px;
+}
+
+:is(#content, #content-vue).app-settings
+	#app-navigation-vue
+	.app-navigation-entry-link {
+	gap: 0 !important;
+	align-items: center;
+	padding: 0 !important;
+	font: 500 15px var(--font-face, Figtree, sans-serif);
+	color: var(--st-ink) !important;
+}
+
+:is(#content, #content-vue).app-settings
+	#app-navigation-vue
+	.app-navigation-entry-icon {
+	width: 44px !important;
+	min-width: 44px !important;
+	height: 44px !important;
+	color: var(--st-icon);
+}
+
+:is(#content, #content-vue).app-settings .app-navigation-entry.active {
+	background: var(--st-open) !important;
+	box-shadow: inset 3px 0 0 var(--st-accent);
+	border-radius: 0 6px 6px 0 !important;
+}
+
+:is(#content, #content-vue).app-settings
+	#app-navigation-vue
+	.app-navigation-entry__name {
+	font: 500 15px var(--font-face, Figtree, sans-serif) !important;
+	color: var(--st-ink) !important;
+}
+
+:is(#content, #content-vue).app-settings
+	#app-navigation-vue
+	.app-navigation-entry.active
+	.app-navigation-entry__name {
+	font-weight: 700 !important;
+	color: var(--st-strong) !important;
+}
+
+/* The server's section icons (img on NC 35) drawn at the board's 20px. */
+:is(#content, #content-vue).app-settings
+	#app-navigation-vue
+	.app-navigation-entry-icon
+	img {
+	width: 20px;
+	height: 20px;
+}
+
+/* The heading sits 27px under the header and 11px above the first row. */
+:is(#content, #content-vue).app-settings
+	#app-navigation-vue
+	.app-navigation-caption--heading {
+	height: auto !important;
+	min-height: 0;
+	padding: 27px 8px 3px 16px;
+}
+
+:is(#content, #content-vue).app-settings
+	#app-navigation-vue
+	.app-navigation-caption--heading
+	.app-navigation-caption__name {
+	margin: 0;
+	line-height: 14px;
+}
+
+:is(#content, #content-vue).app-settings .settings-content {
+	padding-top: 22px;
+}
+
+:is(#content, #content-vue).app-settings .app-navigation-toggle {
+	color: var(--st-accent) !important;
+}
+
+/* ---- Personal pages (Nextcloud 35): profile and contact, language and locale. ----
+   NC 35 renders one `.settings-section--limit-width` column per page (not the
+   NC 34 `#personal-settings` grid): a card with the profile preview, the
+   NcFormBox rows, the avatar actions and one `section.property-section` per
+   field. The card, field, hex and scope-button language of the build map is
+   kept; the three-column grid is not reproducible on this markup. */
+
+:is(#content, #content-vue).app-settings
+	:is(.profile-contact-settings, .language-locale-settings)
+	.settings-section--limit-width {
+	padding: 0 0 20px;
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+}
+
+/* StPersonal (redrawn for NC 35, design-system#1565): the column sits on the
+   ground with no card, title 8px above the preview card. */
+:is(#content, #content-vue).app-settings
+	.profile-contact-settings
+	.settings-section__name {
+	margin: 0 0 8px;
+}
+
+/* The fields span the 700px column; NC 35 already places the scope button 8px outside it. */
+/* NC 35 insets the field 2px inside its wrapper; the board draws it on the column edge. */
+:is(#content, #content-vue).app-settings
+	.profile-contact-settings
+	.property
+	.input-field__main-wrapper {
+	padding: 0;
+}
+
+/* The birthdate's scope button sits beside the field, not under it. */
+:is(#content, #content-vue).app-settings
+	.profile-contact-settings
+	.property:has(> .native-datetime-picker)
+	> .property__scope {
+	position: absolute;
+	top: 19px;
+	left: calc(100% + 8px);
+}
+
+:is(#content, #content-vue).app-settings
+	.profile-contact-settings
+	:is(.property__field, .property__field.input-field) {
+	margin: 0 !important;
+}
+
+:is(#content, #content-vue).app-settings
+	.profile-contact-settings
+	:is(.property__scope, .avatar-section__scope) {
+	width: 44px;
+	height: 44px;
+	flex: none;
+}
+
+:is(#content, #content-vue).app-settings
+	:is(
+		.profile-contact-settings__subheading,
+		.language-section__heading,
+		.locale-section__heading
+	) {
+	font: 700 17px/1.3 var(--font-face, Figtree, sans-serif);
+	color: var(--st-strong);
+	margin: 24px 0 8px;
+}
+
+:is(#content, #content-vue).app-settings .profile-contact-settings__hint,
+:is(#content, #content-vue).app-settings .avatar-section__hint {
+	font: 400 14px/1.5 var(--font-face, Figtree, sans-serif);
+	color: var(--st-muted);
+}
+
+/* The fields: 40 px, the set's edge, label in the notch. */
+:is(#content, #content-vue).app-settings .property .input-field__main-wrapper {
+	min-height: 40px;
+}
+
+:is(#content, #content-vue).app-settings
+	:is(
+		.property .input-field__input,
+		.native-datetime-picker--input,
+		.property .textarea__input
+	) {
+	min-height: 40px;
+	border: 1px solid var(--st-field-edge) !important;
+	border-radius: 6px !important;
+	padding: 0 12px;
+	font: 400 15px var(--font-face, Figtree, sans-serif);
+	color: var(--st-strong);
+	background: var(--st-panel);
+	box-shadow: none !important;
+}
+
+:is(#content, #content-vue).app-settings .property .textarea__input {
+	padding: 10px 12px;
+}
+
+:is(#content, #content-vue).app-settings
+	:is(.property .input-field__label, .property .textarea__label) {
+	inset-inline-start: 8px !important;
+	top: -8px !important;
+	height: 16px;
+	padding: 0 4px !important;
+	margin: 0 !important;
+	border-radius: 0 !important;
+	font: 500 12px/16px var(--font-face, Figtree, sans-serif) !important;
+	color: var(--st-accent) !important;
+	background: var(--st-panel) !important;
+}
+
+:is(#content, #content-vue).app-settings .native-datetime-picker--label {
+	margin: 0 0 3px !important;
+	font: 600 14px/16px var(--font-face, Figtree, sans-serif) !important;
+	color: var(--st-strong) !important;
+}
+
+:is(#content, #content-vue).app-settings .property .input-field__label {
+	display: flex;
+	align-items: center;
+}
+
+/* The label of an empty field sits on the field's centre line, not its top edge. */
+:is(#content, #content-vue).app-settings
+	.property
+	.input-field__input:placeholder-shown:not(:focus)
+	+ .input-field__label {
+	top: 12px !important;
+	inset-inline-start: 12px !important;
+	padding: 0 !important;
+	transform: none;
+	font: 400 15px/16px var(--font-face, Figtree, sans-serif) !important;
+	color: var(--st-muted) !important;
+	background: transparent !important;
+}
+
+/* Scope (federation) buttons keep a 44 px hit area. */
+:is(#content, #content-vue).app-settings .property__scope .button-vue,
+:is(#content, #content-vue).app-settings button.property__scope,
+:is(#content, #content-vue).app-settings .avatar-section__scope .button-vue {
+	min-width: 44px;
+	min-height: 44px;
+	color: var(--st-accent);
+}
+
+/* The form-box rows. */
+:is(#content, #content-vue).app-settings [class*='_ncFormBox__item_'] {
+	min-height: 44px;
+	padding: 0 12px 0 16px;
+	border: 1px solid var(--st-line);
+	border-radius: 6px !important;
+	background: var(--st-panel);
+}
+
+:is(#content, #content-vue).app-settings [class*='_ncFormBox__item_']:first-child {
+	border-radius: 10px 10px 6px 6px !important;
+}
+
+:is(#content, #content-vue).app-settings [class*='_ncFormBox__item_']:last-child {
+	border-radius: 6px 6px 10px 10px !important;
+}
+
+:is(#content, #content-vue).app-settings [class*='_ncFormBox__item_']:only-child {
+	border-radius: 10px !important;
+}
+
+:is(#content, #content-vue).app-settings [class*='_formBoxItem__content_'] {
+	padding: 0;
+}
+
+:is(#content, #content-vue).app-settings [class*='_formBoxItem__icon_'] {
+	color: var(--st-accent);
+}
+
+/* NcFormBox rows sit 4px apart; the box sits 8px under the preview card. */
+:is(#content, #content-vue).app-settings [class*='_ncFormBox_col_'] {
+	gap: 4px;
+}
+
+:is(#content, #content-vue).app-settings [class*='_formBoxButton_'] {
+	min-height: 42px;
+	display: flex;
+	align-items: center;
+	font: 500 15px var(--font-face, Figtree, sans-serif);
+	color: var(--st-strong);
+}
+
+/* A link row (Volledig profiel bekijken) reads as a link, a button row as text. */
+:is(#content, #content-vue).app-settings a[class*='_formBoxButton_'] {
+	color: var(--st-accent);
+}
+
+/* The profile preview card: accent banner, the set's hex avatar. */
+:is(#content, #content-vue).app-settings .preview-card {
+	margin: 0;
+	border-radius: 10px;
+	border: 2px solid var(--st-line);
+	box-shadow: none;
+}
+
+:is(#content, #content-vue).app-settings .preview-card__banner {
+	background: var(--st-accent);
+}
+
+:is(#content, #content-vue).app-settings .preview-card__body {
+	background: var(--st-panel);
+}
+
+:is(#content, #content-vue).app-settings .preview-card__name {
+	color: var(--st-on-accent);
+	font: 700 20px var(--font-face, Figtree, sans-serif);
+}
+
+:is(#content, #content-vue).app-settings .preview-card__secondary {
+	color: var(--st-on-accent);
+	font-size: 14px;
+}
+
+:is(#content, #content-vue).app-settings .preview-card__avatar,
+:is(#content, #content-vue).app-settings .preview-card__avatar img {
+	width: 106px !important;
+	height: 122px !important;
+	border-radius: 0 !important;
+	clip-path: var(--st-hex);
+	background: var(--st-hex-fill) !important;
+	color: var(--st-hex-ink);
+	font: 700 36px var(--font-face, Figtree, sans-serif);
+}
+
+:is(#content, #content-vue).app-settings .preview-card__avatar {
+	left: 20px;
+	top: 23px;
+	border: 0 !important;
+	box-shadow: none !important;
+}
+
+:is(#content, #content-vue).app-settings
+	.preview-card__avatar
+	.avatardiv__user-status {
+	display: none;
+}
+
+/* Language, locale, first day, timezone. */
+:is(#content, #content-vue).app-settings
+	:is(
+		.language__select,
+		.locale__select,
+		.fdow-section__day-select,
+		.timezone-section__picker
+	)
+	.vs__dropdown-toggle {
+	min-height: 44px;
+	margin: 6px 0 4px;
+	border: 1px solid var(--st-field-edge) !important;
+	border-radius: 6px !important;
+	box-shadow: none !important;
+	font: 400 15px var(--font-face, Figtree, sans-serif);
+}
+
+:is(#content, #content-vue).app-settings .language a em {
+	font-style: normal;
+	color: var(--st-accent);
+	text-decoration: underline;
+	display: inline-block;
+	min-height: 24px;
+	line-height: 24px;
+}
+
+:is(#content, #content-vue).app-settings .locale .example {
+	margin: 10px 0;
+	font-size: 15px;
+	color: var(--st-strong);
+}
+
+:is(#content, #content-vue).app-settings .locale .example svg {
+	fill: var(--st-icon);
+}
+
+/* ---- Security: the password form, the sections, the devices table. ---- */
+
+:is(#content, #content-vue).app-settings .settings-section--limit-width {
+	padding: 30px;
+	border-bottom: 1px solid var(--st-edge);
+}
+
+:is(#content, #content-vue).app-settings .settings-section__name {
+	font: 700 22px/1.25 var(--font-face, Figtree, sans-serif) !important;
+	letter-spacing: -0.02em;
+	color: var(--st-strong);
+}
+
+:is(#content, #content-vue).app-settings
+	.settings-section--limit-width
+	.input-field__input {
+	height: 40px !important;
+	border: 1px solid var(--st-field-edge) !important;
+	border-radius: 6px !important;
+	padding-right: 44px;
+}
+
+:is(#content, #content-vue).app-settings
+	.settings-section--limit-width
+	.input-field__trailing-button {
+	width: 36px !important;
+	height: 36px !important;
+	min-height: 36px !important;
+	margin: 2px !important;
+	border: 0 !important;
+	background: transparent !important;
+	color: var(--st-accent);
+}
+
+/* StSecurity: the password fields sit on the form edge (no 2px wrapper inset),
+   8px apart, their empty label inside the field; the submit sits 14px under them. */
+:is(#content, #content-vue).app-settings
+	.settings-section--limit-width
+	form
+	.input-field__main-wrapper {
+	min-height: 40px;
+	padding: 0;
+}
+
+:is(#content, #content-vue).app-settings
+	.settings-section--limit-width
+	form
+	.input-field {
+	margin: 0 !important;
+}
+
+:is(#content, #content-vue).app-settings
+	.settings-section--limit-width
+	form
+	[class*='_ncFormBox_col_'] {
+	gap: 8px;
+}
+
+:is(#content, #content-vue).app-settings
+	.settings-section--limit-width
+	form:has(.input-field) {
+	gap: 8px;
+}
+
+:is(#content, #content-vue).app-settings
+	.settings-section--limit-width
+	form
+	.input-field__input:placeholder-shown:not(:focus)
+	+ .input-field__label {
+	inset-inline-start: 12px !important;
+	top: 11px !important;
+	margin: 0 !important;
+	font: 400 15px var(--font-face, Figtree, sans-serif) !important;
+	color: var(--st-muted) !important;
+}
+
+:is(#content, #content-vue).app-settings
+	.settings-section--limit-width
+	form
+	button[type='submit'] {
+	margin-top: 6px;
+}
+
+:is(#content, #content-vue).app-settings
+	.settings-section--limit-width
+	.button-vue--vue-primary {
+	height: 44px;
+	font: 600 15px var(--font-face, Figtree, sans-serif);
+	background: var(--st-accent) !important;
+	color: var(--st-on-accent) !important;
+	border-radius: 6px;
+}
+
+:is(#content, #content-vue).app-settings .section,
+:is(#content, #content-vue).app-settings
+	.settings-section--limit-width:has(#app-tokens-table) {
+	padding: 28px 32px;
+	margin: 16px 24px;
+	border-radius: 16px;
+	background: var(--st-panel);
+	border: 1px solid var(--st-line);
+	box-shadow: 0 1px 2px var(--st-panel-shadow);
+}
+
+:is(#content, #content-vue).app-settings .section h2 {
+	font: 700 22px/1.25 var(--font-face, Figtree, sans-serif);
+	color: var(--st-strong);
+}
+
+:is(#content, #content-vue).app-settings #two-factor-auth h2 {
+	line-height: 40px;
+}
+
+:is(#content, #content-vue).app-settings .section .icon-info {
+	vertical-align: top;
+	margin-top: 7px;
+	width: 40px;
+	height: 40px;
+	color: var(--st-accent);
+}
+
+:is(#content, #content-vue).app-settings .settings-hint {
+	max-width: none;
+	font: 400 15px/1.5 var(--font-face, Figtree, sans-serif);
+	color: var(--st-muted);
+}
+
+:is(#content, #content-vue).app-settings #two-factor-auth h3 {
+	margin: 24px 0 12px;
+	font: 700 17px/1.3 var(--font-face, Figtree, sans-serif);
+}
+
+:is(#content, #content-vue).app-settings
+	:is(#twofactor-totp-settings, #twofactor-backupcodes-settings) {
+	margin-left: 20px;
+}
+
+:is(#content, #content-vue).app-settings
+	:is(#twofactor-backupcodes-settings, #security-webauthn)
+	.button-vue--vue-primary {
+	min-height: 44px;
+	font: 600 15px var(--font-face, Figtree, sans-serif);
+}
+
+:is(#content, #content-vue).app-settings #totp-enabled + label {
+	min-height: 44px;
+	font: 600 15px var(--font-face, Figtree, sans-serif);
+}
+
+:is(#content, #content-vue).app-settings .notecard--info {
+	padding: 8px 12px;
+	border-radius: 6px;
+	background: var(--st-note) !important;
+	border-left: 3px solid var(--st-accent) !important;
+	color: var(--st-strong);
+}
+
+:is(#content, #content-vue).app-settings .notecard--info svg {
+	fill: var(--st-accent);
+}
+
+:is(#content, #content-vue).app-settings #app-tokens-table.token-list {
+	margin-top: 5px;
+}
+
+:is(#content, #content-vue).app-settings #app-tokens-table th {
+	padding: 10px 0 10px 10px;
+	background: var(--st-head);
+	font: 500 11px var(--st-mono) !important;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--st-head-ink) !important;
+}
+
+:is(#content, #content-vue).app-settings #app-tokens-table th:first-child {
+	padding-left: 50px;
+	border-radius: 6px 0 0 6px;
+}
+
+:is(#content, #content-vue).app-settings #app-tokens-table th:last-child {
+	border-radius: 0 6px 6px 0;
+}
+
+:is(#content, #content-vue).app-settings #app-tokens-table tr.auth-token td {
+	height: 54px;
+	border-bottom: 1px solid var(--st-edge);
+	font-size: 15px;
+	color: var(--st-strong);
+}
+
+:is(#content, #content-vue).app-settings .auth-token__name .icon-vue {
+	width: 34px;
+	height: 34px;
+	color: var(--st-icon);
+}
+
+:is(#content, #content-vue).app-settings .auth-token--current .auth-token__name {
+	font-weight: 600;
+}
+
+:is(#content, #content-vue).app-settings .auth-token__last-activity {
+	font: 400 12px var(--st-mono);
+	color: var(--st-muted);
+}
+
+:is(#content, #content-vue).app-settings
+	.auth-token__actions
+	.action-item__menutoggle {
+	width: 40px !important;
+	height: 40px !important;
+	color: var(--st-accent);
+}
+
+/* ---- Appearance: the theme rows, primary colour and background. ---- */
+
+:is(#content, #content-vue).app-settings .settings-section.theming {
+	margin: 28px;
+	padding-bottom: 20px;
+	max-width: 900px;
+}
+
+:is(#content, #content-vue).app-settings .settings-section.theming p {
+	max-width: none;
+	margin: 0 0 8px;
+	font: 400 15px/1.5 var(--font-face, Figtree, sans-serif);
+	color: var(--st-strong);
+}
+
+:is(#content, #content-vue).app-settings .settings-section.theming p a {
+	display: inline-block;
+	min-height: 24px;
+	font-weight: 600;
+	color: var(--st-accent);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+:is(#content, #content-vue).app-settings .theming__preview-list {
+	gap: 30px;
+	margin-top: 30px;
+}
+
+:is(#content, #content-vue).app-settings .theming__preview {
+	gap: 30px;
+}
+
+:is(#content, #content-vue).app-settings .theming__preview-image {
+	width: 258px !important;
+	height: 162px !important;
+	margin: 0 !important;
+	border-radius: 6px;
+	border: 1px solid var(--st-line);
+}
+
+:is(#content, #content-vue).app-settings .theming__preview-description h3 {
+	margin: 24px 0 12px !important;
+	font: 700 17px/1.3 var(--font-face, Figtree, sans-serif);
+}
+
+:is(#content, #content-vue).app-settings .theming__preview-explanation {
+	margin: 0 0 10px;
+	font-size: 15px;
+	color: var(--st-ink) !important;
+}
+
+:is(#content, #content-vue).app-settings .theming__preview-toggle {
+	min-height: 44px;
+	gap: 10px;
+	font-size: 15px;
+}
+
+/* The radio starts on the column edge and its label is regular weight. */
+:is(#content, #content-vue).app-settings
+	.theming__preview-toggle
+	.checkbox-radio-switch__content {
+	padding-inline-start: 0 !important;
+	font-weight: 400;
+}
+
+:is(#content, #content-vue).app-settings .settings-section__desc {
+	font: 400 15px/1.5 var(--font-face, Figtree, sans-serif);
+	color: var(--st-muted);
+}
+
+:is(#content, #content-vue).app-settings .background [aria-pressed='true'] {
+	outline: 3px solid var(--st-accent);
+	outline-offset: 2px;
+}
+
+/* ---- Phone: the sections as the full screen, one column. ---- */
+
+/* Closed, the library slides the navigation out by min(300px, --app-navigation-max-width); at 264px
+ * wide that left its toggle 29px off screen on a phone. Capping the width puts it on screen (StPhone). */
+:is(#content, #content-vue).app-settings .app-navigation {
+	--app-navigation-max-width: 264px;
+}
+
+@media (max-width: 1024px) {
+	:is(#content, #content-vue).app-settings .settings-content {
+		padding-top: 56px;
+	}
+
+	:is(#content, #content-vue).app-settings .app-navigation-toggle-wrapper {
+		top: 10px;
+		inset-inline-end: -23px;
+	}
+
+	:is(#content, #content-vue).app-settings .app-navigation-toggle {
+		--button-size: 44px;
+		width: 44px !important;
+		height: 44px !important;
+		background: transparent !important;
+		box-shadow: none !important;
+	}
+
+	/* The column keeps 48px from the screen edges, as the board. */
+	:is(#content, #content-vue).app-settings
+		.profile-contact-settings
+		.settings-section--limit-width {
+		width: auto;
+		margin-inline: 6px;
+	}
+
+	:is(#content, #content-vue).app-settings #personal-settings {
+		grid-template-columns: 1fr;
+		margin: 8px 12px;
+		padding: 8px;
+	}
+
+	:is(#content, #content-vue).app-settings .avatar__preview .avatardiv {
+		width: 120px !important;
+		height: 139px !important;
+	}
+}

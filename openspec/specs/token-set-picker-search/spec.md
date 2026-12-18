@@ -20,6 +20,5 @@ set. Searching MUST NOT change the selection.
 - AND the selected set MUST be the same as before
 
 #### Scenario: Accents and case
-@e2e exclude a fixture with a set name that has an accent is needed, and no shipped set name is guaranteed to keep one; proven by tests/vitest/admin-token-set-search.spec.js (ignores case and accents, and matches the id too)
 - WHEN the administrator types `FRYSLAN`
 - THEN `Provinsje Fryslân` MUST match

@@ -1,0 +1,75 @@
+/**
+ * Files details slot: the chip next to the file name, the note at the end of a sidebar tab and
+ * the line under the file list (js/files-details-slot.js). Colours come from Nextcloud's own variables, so every token set
+ * that lists components gets them in its house style; a set may refine them in its overrides.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ */
+
+.thematiq-files-slot-chip {
+	display: inline-flex;
+	align-items: center;
+	margin-inline-start: 8px;
+	padding: 2px 10px;
+	border-radius: 999px;
+	background: var(--color-background-dark);
+	color: var(--color-main-text);
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 18px;
+	white-space: nowrap;
+	vertical-align: middle;
+}
+
+.thematiq-files-slot-chip--primary {
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+}
+
+.thematiq-files-slot-chip--ok {
+	background: var(--color-success-hover, var(--color-background-dark));
+	color: var(--color-success-text, var(--color-main-text));
+}
+
+.thematiq-files-slot-chip--warn {
+	background: var(--color-warning-hover, var(--color-background-dark));
+	color: var(--color-warning-text, var(--color-main-text));
+}
+
+.thematiq-files-slot-note {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 16px 0 8px;
+	padding: 14px 16px;
+	border-radius: 12px;
+	background: var(--color-background-dark);
+	color: var(--color-main-text);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.thematiq-files-slot-note__title {
+	font-weight: 600;
+}
+
+.thematiq-files-slot-note__text {
+	margin: 0;
+}
+
+.thematiq-files-slot-note__link {
+	color: var(--color-primary-element-text-dark, var(--color-primary-element));
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.thematiq-files-slot-footer {
+	margin: 0;
+	padding: 12px 16px;
+	color: var(--color-text-maxcontrast);
+	font-size: 12px;
+	line-height: 18px;
+	text-align: center;
+}

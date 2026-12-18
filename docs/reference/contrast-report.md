@@ -24,6 +24,7 @@ system reads `--nldesign-*` tokens, computed by `ContrastService` over
 | bodegraven-reeuwijk | 5.57:1 | 4.5:1 | 5.57:1 | 3.0:1 | pass |
 | borne | 13.16:1 | 4.5:1 | 13.16:1 | 3.0:1 | pass |
 | buren | 5.35:1 | 4.5:1 | 5.35:1 | 3.0:1 | pass |
+| commonground | 12.37:1 | 4.5:1 | 11.53:1 | 3.0:1 | pass |
 | conduction-new | 9.08:1 | 4.5:1 | 9.08:1 | 3.0:1 | pass |
 | cunningham | 7.80:1 | 4.5:1 | 6.02:1 | 3.0:1 | pass |
 | demodam | 4.60:1 | 4.5:1 | 4.56:1 | 3.0:1 | pass |
@@ -59,9 +60,11 @@ system reads `--nldesign-*` tokens, computed by `ContrastService` over
 | noordoostpolder | 4.56:1 | 4.5:1 | 4.61:1 | 3.0:1 | pass |
 | noordwijk | 13.15:1 | 4.5:1 | 12.18:1 | 3.0:1 | pass |
 | nora | 13.86:1 | 4.5:1 | 13.86:1 | 3.0:1 | pass |
+| officeeu | 4.57:1 | 4.5:1 | 4.34:1 | 3.0:1 | pass |
 | opencatalogi | 5.05:1 | 4.5:1 | 5.05:1 | 3.0:1 | pass |
 | openwoo | 4.64:1 | 4.5:1 | 4.64:1 | 3.0:1 | pass |
 | provincie-zuid-holland | 5.82:1 | 4.5:1 | 5.82:1 | 3.0:1 | pass |
+| proxyservices | 16.67:1 | 4.5:1 | 15.29:1 | 3.0:1 | pass |
 | purmerend | 4.60:1 | 4.5:1 | 4.60:1 | 3.0:1 | pass |
 | riddeliemers | 10.20:1 | 4.5:1 | 10.20:1 | 3.0:1 | pass |
 | ridderkerk | 4.53:1 | 4.5:1 | 4.53:1 | 3.0:1 | pass |
@@ -76,7 +79,7 @@ system reads `--nldesign-*` tokens, computed by `ContrastService` over
 | vaartveld | 6.63:1 | 4.5:1 | 6.13:1 | 3.0:1 | pass |
 | venray | 4.94:1 | 4.5:1 | 4.94:1 | 3.0:1 | pass |
 | vidar | 7.88:1 | 4.5:1 | 7.88:1 | 3.0:1 | pass |
-| vng | 11.98:1 | 4.5:1 | 11.98:1 | 3.0:1 | pass |
+| vng | 9.62:1 | 4.5:1 | 9.62:1 | 3.0:1 | pass |
 | voorne-aan-zee | 6.97:1 | 4.5:1 | 6.97:1 | 3.0:1 | pass |
 | vught | 4.62:1 | 4.5:1 | 4.55:1 | 3.0:1 | pass |
 | warmtepompacademie | 5.96:1 | 4.5:1 | 5.51:1 | 3.0:1 | pass |
@@ -84,6 +87,7 @@ system reads `--nldesign-*` tokens, computed by `ContrastService` over
 | wilgenboom | 6.32:1 | 4.5:1 | 5.84:1 | 3.0:1 | pass |
 | xxllnc | 11.24:1 | 4.5:1 | 14.16:1 | 3.0:1 | pass |
 | zaanstad | 7.90:1 | 4.5:1 | 7.90:1 | 3.0:1 | pass |
+| zeeland | 6.18:1 | 4.5:1 | 5.72:1 | 3.0:1 | pass |
 | zevenaar | 5.70:1 | 4.5:1 | 5.70:1 | 3.0:1 | pass |
 | zuiddrecht | 5.64:1 | 4.5:1 | 5.22:1 | 3.0:1 | pass |
 | zuidwaard | 10.98:1 | 4.5:1 | 10.15:1 | 3.0:1 | pass |
@@ -106,6 +110,7 @@ Pairs: step-current, step-checked, step-not-checked, case-title, case-subtitle, 
 | bodegraven-reeuwijk | 15 | 0 | 0 |  |
 | borne | 15 | 0 | 0 |  |
 | buren | 15 | 0 | 0 |  |
+| commonground | 15 | 0 | 0 |  |
 | conduction-new | 15 | 0 | 0 |  |
 | cunningham | 15 | 0 | 0 |  |
 | demodam | 15 | 0 | 0 |  |
@@ -141,9 +146,11 @@ Pairs: step-current, step-checked, step-not-checked, case-title, case-subtitle, 
 | noordoostpolder | 15 | 0 | 0 |  |
 | noordwijk | 15 | 0 | 0 |  |
 | nora | 15 | 0 | 0 |  |
+| officeeu | 15 | 0 | 0 |  |
 | opencatalogi | 15 | 0 | 0 |  |
 | openwoo | 15 | 0 | 0 |  |
 | provincie-zuid-holland | 15 | 0 | 0 |  |
+| proxyservices | 15 | 0 | 0 |  |
 | purmerend | 15 | 0 | 0 |  |
 | riddeliemers | 15 | 0 | 0 |  |
 | ridderkerk | 15 | 0 | 0 |  |
@@ -166,6 +173,7 @@ Pairs: step-current, step-checked, step-not-checked, case-title, case-subtitle, 
 | wilgenboom | 15 | 0 | 0 |  |
 | xxllnc | 15 | 0 | 0 |  |
 | zaanstad | 15 | 0 | 0 |  |
+| zeeland | 15 | 0 | 0 |  |
 | zevenaar | 15 | 0 | 0 |  |
 | zuiddrecht | 15 | 0 | 0 |  |
 | zuidwaard | 15 | 0 | 0 |  |

@@ -5,13 +5,20 @@
    css/token-overrides/zuiddrecht.css sets them for zuiddrecht and for the
    same reasons.
 
-   1. THE PAGE BACKGROUND. Nextcloud keeps the theming background (#F4F4F4)
+   1. THE PAGE BACKGROUND (derived since part 2 of
+      thematiq-inheritance: DarkPaletteService::withDarkWorkspace()).
+      Nextcloud keeps the theming background (#F4F4F4)
       in the dark, so a dark workplace would sit in a light grey frame. In the
       dark the page takes the colour of the workspace.
 
-   2. THE WORKSPACE. The generator turns the light #F4F4F4 into a grey that is
+   2. THE WORKSPACE (derived as well, same method). The generator turns the light #F4F4F4 into a grey that is
       lighter than Nextcloud's dark cards (#171717), so the cards would sink
       into it. In the dark the workspace is #121315, below the cards.
+
+   The status tints are derived as well (DarkPaletteService::withStatusTints()):
+   the generator darkens a tint until a badge's text, its hue mixed 65% into the
+   dark ink, reads on it at AA. They were set by hand here until part 2 of
+   thematiq-inheritance.
 
    This lives outside `css/tokens/` because a shipped token file is one flat
    `:root { }` block with no at-rule (TokenCssShapeTest). The selectors start
@@ -22,14 +29,6 @@
 		body:not([data-theme-light]):not([data-theme-dark]):not(
 			[data-theme-light-highcontrast]
 		):not([data-theme-dark-highcontrast]) {
-		/* The status tints: a badge's text is its hue mixed 65% into the light
-		 * ink, and the generated dark purple and teal tints left it under AA
-		 * (4.43, 3.85); these reach 4.62 and 4.63. */
-		--nl-color-purple-light: #141028;
-		--nl-color-teal-light: #101f22;
-		--color-background-plain: #121315;
-		--color-background-plain-text: var(--color-main-text);
-		--nldesign-component-content-surface-background-color: #121315;
 		/* The generator derives the dark label of the table header from the
 		 * light ink and leaves it unreadable on the blue (#9e9e9e, 1.12:1);
 		 * it takes the dark ink, 6.32:1. The selected navigation entry needs
@@ -37,7 +36,7 @@
 		 * the dark 16% wash of 34 and later, where dark ink on the gold reads
 		 * 1.44:1. In the dark the entry is the set's deep gold #7A4F00 with a
 		 * white label: 7.13:1 on the fill, 16.13:1 on the wash. */
-		--nldesign-component-navigation-active-background-color: #7A4F00;
+		--nldesign-component-navigation-active-background-color: #7a4f00;
 		--nldesign-component-navigation-active-color: #ffffff;
 		--nldesign-component-table-header-color: #111111;
 		/* In the dark the selected entry keeps the label of the soft style
@@ -49,15 +48,7 @@
 
 :root body[data-theme-dark],
 :root body[data-themes*='dark'] {
-	/* The status tints: a badge's text is its hue mixed 65% into the light
-	 * ink, and the generated dark purple and teal tints left it under AA
-	 * (4.43, 3.85); these reach 4.62 and 4.63. */
-	--nl-color-purple-light: #141028;
-	--nl-color-teal-light: #101f22;
-	--color-background-plain: #121315;
-	--color-background-plain-text: var(--color-main-text);
-	--nldesign-component-content-surface-background-color: #121315;
-	--nldesign-component-navigation-active-background-color: #7A4F00;
+	--nldesign-component-navigation-active-background-color: #7a4f00;
 	--nldesign-component-navigation-active-color: #ffffff;
 	--nldesign-component-table-header-color: #111111;
 	--baarn-navigation-active-color: var(--nldesign-color-accent-text);
@@ -75,12 +66,16 @@
 	--thematiq-bell-unread: var(--baarn-color-gold);
 }
 
-:root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field),
+:root
+	body:not(#body-login)
+	#header
+	:is(.unified-search-input__button, .unified-search-input__field),
 :root body:not(#x):not(#y) #header .thematiq-user-chip__avatar {
 	border-radius: 0 !important;
 }
 
-:root body:not(#body-login)
+:root
+	body:not(#body-login)
 	#header
 	#notifications
 	.header-menu__trigger:has(.notification__dot)::after {
@@ -102,8 +97,19 @@
    its path: the header's svg rule also colours every child of an icon, so
    live 6 Dec still drew the path in rgb(51, 51, 51). */
 :root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button,
-:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg,
-:root body:not(#x):not(#y) #header .thematiq-quick-add .thematiq-quick-add__button svg * {
+:root
+	body:not(#x):not(#y)
+	#header
+	.thematiq-quick-add
+	.thematiq-quick-add__button
+	svg,
+:root
+	body:not(#x):not(#y)
+	#header
+	.thematiq-quick-add
+	.thematiq-quick-add__button
+	svg
+	* {
 	color: var(--nldesign-color-primary-light-text) !important;
 }
 
@@ -163,12 +169,17 @@ body {
 /* The board look declares its own card radius on `.cn-look-board` (12px,
  * nextcloud-vue), nearer the cards than the body above, so the set
  * redeclares it there, one step more specific (as kvk.css). A board dialog
- * reads the same token and keeps the look's 12px. */
+ * and the menu walkthrough's card (nextcloud-vue CnWalkthrough, a dialog over
+ * the page, board TqMenuTour) read the same token and keep the look's 12px. */
 body .cn-look-board {
 	--cn-board-card-radius: 0px;
 }
 
 body .cn-dialog-board {
+	--cn-board-card-radius: 12px;
+}
+
+body .cn-walkthrough--board {
 	--cn-board-card-radius: 12px;
 }
 
@@ -389,7 +400,11 @@ body:not(#body-login) {
 :is(#content, #content-vue)
 	#app-navigation-vue
 	.app-navigation-entry.active
-	:is(.app-navigation-entry-link, .app-navigation-entry__name, .app-navigation-entry-icon) {
+	:is(
+		.app-navigation-entry-link,
+		.app-navigation-entry__name,
+		.app-navigation-entry-icon
+	) {
 	color: var(--baarn-navigation-active-color) !important;
 	font-weight: 600;
 }
@@ -598,7 +613,9 @@ body:not(#body-login) {
 
 :root
 	#launchpad-app
-	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless):not(.cn-widget-wrapper--borderless) {
+	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless):not(
+		.cn-widget-wrapper--borderless
+	) {
 	border-radius: 0 !important;
 }
 
@@ -622,24 +639,40 @@ body:not(#body-login) {
    at 24px on a 1.2 line and the line under it 14px. Section 6 set every
    header title light in the blue, which reached the greeting too (it drew
    30px at 300, bottom-aligned on a 16px 24px inset). */
-:root #launchpad-app .launchpad-widget--banner .cn-header-widget .cn-header-widget__content {
+:root
+	#launchpad-app
+	.launchpad-widget--banner
+	.cn-header-widget
+	.cn-header-widget__content {
 	justify-content: center !important;
 	padding: 18px 20px !important;
 	gap: 6px !important;
 }
 
-:root #launchpad-app .launchpad-widget--banner .cn-header-widget .cn-header-widget__date {
+:root
+	#launchpad-app
+	.launchpad-widget--banner
+	.cn-header-widget
+	.cn-header-widget__date {
 	font-size: 13px !important;
 }
 
-:root #launchpad-app .launchpad-widget--banner .cn-header-widget .cn-header-widget__title {
+:root
+	#launchpad-app
+	.launchpad-widget--banner
+	.cn-header-widget
+	.cn-header-widget__title {
 	font-size: 24px !important;
 	font-weight: 700 !important;
 	line-height: 1.2 !important;
 	color: var(--color-primary-element-text) !important;
 }
 
-:root #launchpad-app .launchpad-widget--banner .cn-header-widget .cn-header-widget__subtitle {
+:root
+	#launchpad-app
+	.launchpad-widget--banner
+	.cn-header-widget
+	.cn-header-widget__subtitle {
 	font-size: 14px !important;
 	line-height: 1.4 !important;
 }
@@ -719,8 +752,49 @@ body:not(#body-login) {
    sidebar and the dialogs it opens every element goes square, except the
    round marks: avatars, chips, pills, badges, counters, dots, status marks,
    switches, radios and loaders. The app navigation keeps section 4. */
-:root body:not(#x) :is(#content, #content-vue).app-dossiq :is(#app-content-vue, #app-content, #app-sidebar-vue, .app-sidebar) :not(img, input[type='radio'], [class*='avatar'], [class*='avatar'] *, [class*='chip'], [class*='pill'], [class*='badge'], [class*='bubble'], [class*='counter'], [class*='dot'], [class*='status-mark'], [class*='marker'], [class*='switch'], [class*='radio'], [class*='loading'], [class*='spinner']),
-:root body:not(#x):has(.app-dossiq) :is(.modal-container, .v-popper__inner) :not(img, input[type='radio'], [class*='avatar'], [class*='avatar'] *, [class*='chip'], [class*='pill'], [class*='badge'], [class*='bubble'], [class*='counter'], [class*='dot'], [class*='status-mark'], [class*='marker'], [class*='switch'], [class*='radio'], [class*='loading'], [class*='spinner']),
+:root
+	body:not(#x)
+	:is(#content, #content-vue).app-dossiq
+	:is(#app-content-vue, #app-content, #app-sidebar-vue, .app-sidebar)
+	:not(
+		img,
+		input[type='radio'],
+		[class*='avatar'],
+		[class*='avatar'] *,
+		[class*='chip'],
+		[class*='pill'],
+		[class*='badge'],
+		[class*='bubble'],
+		[class*='counter'],
+		[class*='dot'],
+		[class*='status-mark'],
+		[class*='marker'],
+		[class*='switch'],
+		[class*='radio'],
+		[class*='loading'],
+		[class*='spinner']
+	),
+:root
+	body:not(#x):has(.app-dossiq)
+	:is(.modal-container, .v-popper__inner)
+	:not(
+		img,
+		input[type='radio'],
+		[class*='avatar'],
+		[class*='avatar'] *,
+		[class*='chip'],
+		[class*='pill'],
+		[class*='badge'],
+		[class*='bubble'],
+		[class*='counter'],
+		[class*='dot'],
+		[class*='status-mark'],
+		[class*='marker'],
+		[class*='switch'],
+		[class*='radio'],
+		[class*='loading'],
+		[class*='spinner']
+	),
 :root body:not(#x):has(.app-dossiq) :is(.modal-container, .v-popper__inner) {
 	border-radius: 0 !important;
 }
@@ -814,13 +888,30 @@ body:not(#body-login) {
    (workspace.css `.cn-widget-wrapper__header` border-bottom) and its header
    leaves 4px more room, so the first file sat 6.5px low (compdiff run
    47543688296: gap below title 28 vs 21.5, the 18px icon box takes 1.5). */
-:root #launchpad-app .cn-widget-wrapper--nc-dashboard:has(> .cn-widget-wrapper__content .cn-files-widget--compact) > .cn-widget-wrapper__header {
+:root
+	#launchpad-app
+	.cn-widget-wrapper--nc-dashboard:has(
+		> .cn-widget-wrapper__content .cn-files-widget--compact
+	)
+	> .cn-widget-wrapper__header {
 	border-bottom: none !important;
 }
 
-:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name,
-:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name:visited,
-:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name:hover {
+:root
+	body:not(#body-login)
+	#launchpad-app
+	.cn-files-widget--compact
+	a.cn-files-widget__row-name,
+:root
+	body:not(#body-login)
+	#launchpad-app
+	.cn-files-widget--compact
+	a.cn-files-widget__row-name:visited,
+:root
+	body:not(#body-login)
+	#launchpad-app
+	.cn-files-widget--compact
+	a.cn-files-widget__row-name:hover {
 	color: var(--baarn-color-ink) !important;
 }
 
@@ -843,7 +934,10 @@ body:not(#body-login) {
    badge on --color-background-dark with the main text (compdiff run
    47580905300, badge "New"). Launchpad status lists only; the badges of
    Dossiq's and Pipelinq's own pages keep their look. */
-:root #launchpad-app .cn-status-list .cn-status-badge--default:not(.cn-status-badge--solid) {
+:root
+	#launchpad-app
+	.cn-status-list
+	.cn-status-badge--default:not(.cn-status-badge--solid) {
 	--cn-status-badge-ink: var(--baarn-color-ink);
 	background-color: var(--nl-color-grey-light);
 	color: var(--cn-status-badge-ink);
@@ -856,7 +950,12 @@ body:not(#body-login) {
    it (compdiff run 47613257028: 61 vs 45). Here the header row's gap is the
    8px and the icon keeps no margin. Launchpad only; cards without a title
    icon keep their gap. */
-:root #launchpad-app .cn-widget-wrapper .cn-widget-wrapper__header-left:has(> .cn-widget-wrapper__title-icon:first-child) {
+:root
+	#launchpad-app
+	.cn-widget-wrapper
+	.cn-widget-wrapper__header-left:has(
+		> .cn-widget-wrapper__title-icon:first-child
+	) {
 	gap: 8px;
 }
 
@@ -871,7 +970,11 @@ body:not(#body-login) {
    44px badge). A placement opts in with nextcloud-vue's people list
    `listAvatar: 'picture'`, which reads these frame variables; plain initials
    badges keep their look. Launchpad only. */
-:root body #launchpad-app .cn-people-widget .cn-people-widget__list-initials--picture {
+:root
+	body
+	#launchpad-app
+	.cn-people-widget
+	.cn-people-widget__list-initials--picture {
 	--cn-people-list-picture-border: 2px solid var(--color-main-background);
 	--cn-people-list-picture-ring: 0 0 0 1px var(--baarn-color-line);
 	--cn-people-list-picture-radius: 0;

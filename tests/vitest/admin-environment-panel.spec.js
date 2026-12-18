@@ -39,7 +39,13 @@ describe('Environment marker panel', () => {
 			InitialState: {
 				loadState: (app, key, fallback) =>
 					app === 'core' && key === 'capabilities'
-						? { nldesign: { logos: { emblem: '/apps/thematiq/img/logos/zuiddrecht-emblem.svg' } } }
+						? {
+								nldesign: {
+									logos: {
+										emblem: '/apps/thematiq/img/logos/zuiddrecht-emblem.svg',
+									},
+								},
+							}
 						: fallback,
 			},
 		}
@@ -78,19 +84,23 @@ describe('Environment marker panel', () => {
 		expect(
 			document.querySelector('.thematiq-page-header__title').textContent,
 		).toBe('Environment marker')
-		expect(
-			document.querySelector('#thematiq-lead-line').textContent,
-		).toBe('Environment: test, set in config.php')
+		expect(document.querySelector('#thematiq-lead-line').textContent).toBe(
+			'Environment: test, set in config.php',
+		)
 	})
 
 	it('keeps Documentation in the head and puts no action in the row under it', () => {
 		expect(
-			document.querySelector('.thematiq-page-header__actions #nldesign-doc-link'),
+			document.querySelector(
+				'.thematiq-page-header__actions #nldesign-doc-link',
+			),
 		).not.toBeNull()
-		expect(document.getElementById('thematiq-tab-actions').childNodes).toHaveLength(0)
+		expect(
+			document.getElementById('thematiq-tab-actions').childNodes,
+		).toHaveLength(0)
 	})
 
-	it('gives the marker previews the set\'s emblem', () => {
+	it("gives the marker previews the set's emblem", () => {
 		expect(
 			document
 				.querySelector('.thematiq-environment-panel__samples')

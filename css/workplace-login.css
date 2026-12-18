@@ -288,13 +288,54 @@ body#body-login footer.guest-box {
 	-webkit-backdrop-filter: none !important;
 }
 
+/* An error page, an expired share link or a signed-out notice (a guest page
+ * without the sign-in form) is a centred card on a neutral ground. Without
+ * this the ground is Nextcloud's own blue, which the footer link and the
+ * wordmark of every set fail AA on. The ground is the scheme's dark
+ * background, and the text on it the main text colour, so it holds in light
+ * and dark for any set. */
+:root body#body-login:not(:has(.login-box)):not(#x):not(#y):not(#z) {
+	--color-background-plain: var(
+		--color-background-dark,
+		var(--color-main-background)
+	);
+	--color-background-plain-text: var(--color-main-text);
+	background-color: var(
+		--color-background-dark,
+		var(--color-main-background)
+	) !important;
+	background-image: none !important;
+}
+
+/* Nextcloud paints the html element with the same variable; a set that
+ * paints its own body ground leaves that blue showing at the edges. */
+html:has(body#body-login):not(:has(.login-box)):not(#x):not(#y):not(#z) {
+	background-color: var(
+		--color-background-dark,
+		var(--color-main-background)
+	) !important;
+}
+
+/* The footer line reads the main text on this ground in every set (a set's
+ * muted grey was drawn for a white ground and fails AA on this one). */
+:root
+	body#body-login:not(:has(.login-box)):not(#x):not(#y):not(#z)
+	footer.guest-box
+	p.info {
+	color: var(--color-main-text) !important;
+}
+
 body#body-login footer.guest-box p.info,
 body#body-login footer.guest-box p.info a.entity-name {
-	color: var(--color-text-maxcontrast) !important;
+	color: var(--color-background-plain-text, var(--color-main-text)) !important;
 	font-size: 13px !important;
 	font-weight: 400 !important;
 	line-height: normal !important;
 	text-decoration: none !important;
+}
+
+body#body-login footer.guest-box p.info a.entity-name {
+	text-decoration: underline !important;
 }
 
 /*
@@ -695,12 +736,16 @@ body#body-login footer.guest-box p.thematiq-login-footer-hint a {
  *
  * Its search icon draws nothing in the light workplace and left an empty
  * white block above the title; the NotFound board has no icon, so it
- * goes. js/not-found.js writes the set's copy and marks the card
+ * goes. The same holds for every guest page's big icon (the lock on 403,
+ * the error sign on maintenance): the NL Design sheet paints the card's
+ * own divs with the main background, which wipes the icon and leaves a
+ * white box, so in the light workplace no guest page shows one. js/not-found.js writes the set's copy and marks the card
  * `data-thematiq-not-found`: the card then reads as the board's content
  * column, left-aligned, 24px between the parts: the error code, a 44px
  * title, the explanation, "Of ga verder naar" with its links, a closing line.
  */
-body#body-login .guest-content .body-login-container .icon-big.icon-search {
+body#body-login .guest-content .body-login-container .icon-big.icon-search,
+body#body-login .guest-content .body-login-container > .icon-big {
 	display: none !important;
 }
 
@@ -884,11 +929,14 @@ body#body-login footer.guest-box > .thematiq-login-device {
 		background-position: left center !important;
 	}
 
-	body#body-login[data-thematiq-login-aside] #header.header-guest[data-thematiq-login-brand] {
+	body#body-login[data-thematiq-login-aside]
+		#header.header-guest[data-thematiq-login-brand] {
 		justify-content: flex-start;
 		margin-bottom: 36px !important;
 	}
-	body#body-login[data-thematiq-login-aside] #header.header-guest[data-thematiq-login-brand] .logo {
+	body#body-login[data-thematiq-login-aside]
+		#header.header-guest[data-thematiq-login-brand]
+		.logo {
 		margin: 0 !important;
 	}
 	body#body-login[data-thematiq-login-aside] .guest-box.login-box,
@@ -906,11 +954,14 @@ body#body-login footer.guest-box > .thematiq-login-device {
 		-webkit-backdrop-filter: none !important;
 	}
 
-	body#body-login[data-thematiq-login-aside] .guest-box div[class*='login-box__wrapper'] {
+	body#body-login[data-thematiq-login-aside]
+		.guest-box
+		div[class*='login-box__wrapper'] {
 		padding-top: 0 !important;
 	}
 
-	body#body-login[data-thematiq-login-aside] div[class*='login-box__wrapper']::before {
+	body#body-login[data-thematiq-login-aside]
+		div[class*='login-box__wrapper']::before {
 		position: fixed !important;
 		top: 0 !important;
 		inset-inline: 0 !important;
@@ -969,7 +1020,9 @@ body#body-login footer.guest-box > .thematiq-login-device {
 		display: none !important;
 	}
 
-	body#body-login[data-thematiq-login-aside] footer.guest-box > .thematiq-login-device {
+	body#body-login[data-thematiq-login-aside]
+		footer.guest-box
+		> .thematiq-login-device {
 		display: inline-flex !important;
 		align-items: center;
 		gap: 8px;
@@ -979,7 +1032,9 @@ body#body-login footer.guest-box > .thematiq-login-device {
 		text-decoration: none;
 	}
 
-	body#body-login[data-thematiq-login-aside] footer.guest-box > .thematiq-login-device::before {
+	body#body-login[data-thematiq-login-aside]
+		footer.guest-box
+		> .thematiq-login-device::before {
 		content: '';
 		flex: 0 0 18px;
 		width: 18px;
@@ -1001,7 +1056,11 @@ body#body-login footer.guest-box > .thematiq-login-device {
 		overflow: hidden;
 		background: linear-gradient(
 				160deg,
-				var(--thematiq-login-aside-ground, var(--color-primary-element-light)) 0%,
+				var(
+						--thematiq-login-aside-ground,
+						var(--color-primary-element-light)
+					)
+					0%,
 				var(--color-main-background) 100%
 			)
 			var(--thematiq-login-aside-ground, var(--color-primary-element-light));
@@ -1107,10 +1166,7 @@ body#body-login footer.guest-box > .thematiq-login-device {
 	}
 
 	.thematiq-login-aside__value {
-		font-family: var(
-			--nldesign-component-heading-font-family,
-			var(--font-face)
-		);
+		font-family: var(--nldesign-component-heading-font-family, var(--font-face));
 		font-size: 36px;
 		font-weight: 700;
 		line-height: 1.2;
@@ -1130,10 +1186,7 @@ body#body-login footer.guest-box > .thematiq-login-device {
 		padding: 28px 30px;
 		border-radius: var(
 			--thematiq-login-feature-radius,
-			var(
-				--thematiq-login-aside-radius,
-				var(--border-radius-container, 8px)
-			)
+			var(--thematiq-login-aside-radius, var(--border-radius-container, 8px))
 		);
 		background: var(--color-primary-element);
 		color: var(--color-primary-element-text);
@@ -1148,10 +1201,7 @@ body#body-login footer.guest-box > .thematiq-login-device {
 	}
 
 	.thematiq-login-aside__title {
-		font-family: var(
-			--nldesign-component-heading-font-family,
-			var(--font-face)
-		);
+		font-family: var(--nldesign-component-heading-font-family, var(--font-face));
 		font-size: 32px;
 		font-weight: 700;
 		line-height: 1.2;
@@ -1298,4 +1348,37 @@ body#body-login footer.guest-box > .thematiq-login-device {
 	.thematiq-login-grid .cn-grid__item:has(.thematiq-login-aside__feature) {
 		display: none;
 	}
+}
+
+/* The lost password link beside the password label (copy `reset_place:
+ * beside_password`): js/login-copy.js draws a link of its own on the label's
+ * row of the password field and Nextcloud's button below the form steps
+ * aside; the link clicks that button, so the reset form stays Nextcloud's. */
+body#body-login
+	.guest-box.login-box[data-thematiq-login-reset='beside']
+	.login-box__wrapper
+	> #lost-password {
+	display: none !important;
+}
+
+body#body-login
+	.guest-box.login-box[data-thematiq-login-reset='beside']
+	.thematiq-login-reset {
+	position: absolute;
+	z-index: 1;
+	inset-block-start: 0;
+	inset-inline-end: 0;
+	font-size: 14px;
+	line-height: 17px;
+	color: var(--color-primary-element);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+body#body-login
+	.guest-box.login-box[data-thematiq-login-reset='beside']
+	.thematiq-login-reset:focus-visible {
+	outline: 2px solid var(--color-primary-element);
+	outline-offset: 2px;
+	border-radius: 2px;
 }

@@ -26,8 +26,6 @@ to the NL Design System stay.
 
 #### Scenario: Assets resolve under the new id
 
-@e2e exclude every spec-coverage run loads the admin page under /apps/thematiq/ and fails on unstyled or missing assets; this change adds no page of its own
-
 - **GIVEN** a page that loads this app's scripts and styles
 - **WHEN** it renders
 - **THEN** every asset resolves
