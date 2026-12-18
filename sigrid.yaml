@@ -60,6 +60,9 @@ exclude:
   # Translation catalogues. l10n/<locale>.js is generated from l10n/<locale>.json
   # (an OC.L10N.register() call around the same key/value pairs); no logic.
   - ".*/l10n/[^/]*[.]js"
+  # Compiled token-set cache: generated from token-sets.json by
+  # `composer compile:manifest` (see its header), a single array literal with no logic.
+  - ".*/token-sets[.]compiled[.]php"
   # Developer tooling: translation, quality, release and test-runner scripts.
   # Not part of the shipped app.
   - ".*/scripts/.*"
