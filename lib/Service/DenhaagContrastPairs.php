@@ -102,36 +102,57 @@ class DenhaagContrastPairs {
 
 		$results = [];
 		foreach (self::PAIRS as $pair => [$foreground, $background]) {
-			$fgValue = $this->resolve(declarations: $declarations, name: $foreground);
-			$bgValue = $page;
-			if ($background !== self::PAGE) {
-				$bgValue = $this->resolve(declarations: $declarations, name: $background);
-			}
-
-			$ratio = null;
-			if ($fgValue !== null && $bgValue !== null) {
-				$ratio = $this->contrast->measure(foreground: $fgValue, background: $bgValue, page: $page);
-			}
-
-			$verdict = 'unevaluated';
-			if ($ratio !== null) {
-				$ratio = round($ratio, 2);
-				$verdict = 'fail';
-				if ($ratio >= self::AA_TEXT) {
-					$verdict = 'pass';
-				}
-			}
-
-			$results[$pair] = [
-				'foreground' => $foreground,
-				'background' => $background,
-				'ratio' => $ratio,
-				'verdict' => $verdict,
-			];
-		}//end foreach
+			$results[$pair] = $this->pairResult(
+				declarations: $declarations,
+				foreground: $foreground,
+				background: $background,
+				page: $page
+			);
+		}
 
 		return $results;
 	}//end pairs()
+
+	/**
+	 * The measured result of one pair.
+	 *
+	 * @param array<string, string> $declarations The cascade.
+	 * @param string $foreground The foreground property.
+	 * @param string $background The background property.
+	 * @param string $page The page colour the pair is measured on.
+	 *
+	 * @return array{foreground: string, background: string, ratio: float|null, verdict: string} The result.
+	 *
+	 * @spec openspec/specs/token-set-contrast-audit/spec.md
+	 */
+	private function pairResult(array $declarations, string $foreground, string $background, string $page): array {
+		$fgValue = $this->resolve(declarations: $declarations, name: $foreground);
+		$bgValue = $page;
+		if ($background !== self::PAGE) {
+			$bgValue = $this->resolve(declarations: $declarations, name: $background);
+		}
+
+		$ratio = null;
+		if ($fgValue !== null && $bgValue !== null) {
+			$ratio = $this->contrast->measure(foreground: $fgValue, background: $bgValue, page: $page);
+		}
+
+		$verdict = 'unevaluated';
+		if ($ratio !== null) {
+			$ratio = round($ratio, 2);
+			$verdict = 'fail';
+			if ($ratio >= self::AA_TEXT) {
+				$verdict = 'pass';
+			}
+		}
+
+		return [
+			'foreground' => $foreground,
+			'background' => $background,
+			'ratio' => $ratio,
+			'verdict' => $verdict,
+		];
+	}//end pairResult()
 
 	/**
 	 * The Den Haag component pairs section of the contrast report.
@@ -158,29 +179,42 @@ class DenhaagContrastPairs {
 		$lines[] = '|-----------|-----:|-----:|------------:|----------------------------|';
 
 		foreach ($rows as $row) {
-			$counts = ['pass' => 0, 'fail' => 0, 'unevaluated' => 0];
-			$named = [];
-			foreach (($row['denhaag'] ?? []) as $pair => $result) {
-				$counts[$result['verdict']]++;
-				if ($result['verdict'] !== 'pass') {
-					$named[] = $pair . ' ' . (new ContrastReportCells())->ratio(ratio: $result['ratio']);
-				}
-			}
-
-			$lines[] = sprintf(
-				'| %s | %d | %d | %d | %s |',
-				$row['id'],
-				$counts['pass'],
-				$counts['fail'],
-				$counts['unevaluated'],
-				implode(', ', $named)
-			);
+			$lines[] = $this->rowLine(row: $row);
 		}
 
 		$lines[] = '';
 
 		return $lines;
 	}//end reportLines()
+
+	/**
+	 * One token set's table row of the report: its counts and the pairs below the threshold.
+	 *
+	 * @param array<string, mixed> $row The audit row.
+	 *
+	 * @return string The table row.
+	 *
+	 * @spec openspec/specs/token-set-contrast-audit/spec.md
+	 */
+	private function rowLine(array $row): string {
+		$counts = ['pass' => 0, 'fail' => 0, 'unevaluated' => 0];
+		$named = [];
+		foreach (($row['denhaag'] ?? []) as $pair => $result) {
+			$counts[$result['verdict']]++;
+			if ($result['verdict'] !== 'pass') {
+				$named[] = $pair . ' ' . (new ContrastReportCells())->ratio(ratio: $result['ratio']);
+			}
+		}
+
+		return sprintf(
+			'| %s | %d | %d | %d | %s |',
+			$row['id'],
+			$counts['pass'],
+			$counts['fail'],
+			$counts['unevaluated'],
+			implode(', ', $named)
+		);
+	}//end rowLine()
 
 	/**
 	 * Resolve one property to a literal through its var() chain.

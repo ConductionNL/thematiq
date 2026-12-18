@@ -106,14 +106,14 @@ class AppMenuService {
 	 *
 	 * @var int
 	 */
-	public const MAX_GROUPS = 4;
+	public const MAX_GROUPS = AppMenuSections::MAX_GROUPS;
 
 	/**
 	 * The most apps in one section.
 	 *
 	 * @var int
 	 */
-	public const MAX_APPS = 24;
+	public const MAX_APPS = AppMenuSections::MAX_APPS;
 
 	/**
 	 * Constructor.
@@ -171,7 +171,7 @@ class AppMenuService {
 			}
 
 			if (is_array($source['groups'] ?? null) === true) {
-				$menu['groups'] = self::groups(rows: $source['groups'], language: $language);
+				$menu['groups'] = AppMenuSections::groups(rows: $source['groups'], language: $language);
 			}
 
 			if (array_key_exists(AppMenuCreateItems::KEY, $source) === true) {
@@ -209,133 +209,6 @@ class AppMenuService {
 	}//end withExternalTitle()
 
 	/**
-	 * The sections that may be shown: a title and at least one valid app.
-	 *
-	 * @param array<mixed> $rows The `groups` list as written.
-	 * @param string $language The request's language code.
-	 *
-	 * @return array<int, array<string, mixed>> The sections.
-	 *
-	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
-	 */
-	private static function groups(array $rows, string $language): array {
-		$groups = [];
-		foreach ($rows as $row) {
-			if (is_array($row) === false || is_array($row['apps'] ?? null) === false) {
-				continue;
-			}
-
-			$title = CopyValues::pick(value: ($row['title'] ?? null), language: $language);
-			$apps = self::apps(rows: $row['apps'], language: $language);
-			if ($title === null || $apps === []) {
-				continue;
-			}
-
-			$group = ['title' => $title, 'apps' => $apps];
-			$link = self::link(row: ($row['link'] ?? null), language: $language);
-			if ($link !== null) {
-				$group['link'] = $link;
-			}
-
-			$groups[] = $group;
-		}
-
-		return array_slice($groups, 0, self::MAX_GROUPS);
-	}//end groups()
-
-	/**
-	 * The apps of a section: an app id (lower case, digits, underscores), an
-	 * optional title (the name the menu and the top bar show instead of the
-	 * app's own), an optional description and an optional `href`: a path on
-	 * this server the menu links a tile of its own to when Nextcloud draws no
-	 * tile for the app (an app without a navigation entry).
-	 *
-	 * @param array<mixed> $rows The `apps` list as written.
-	 * @param string $language The request's language code.
-	 *
-	 * @return array<int, array{id: string, title?: string, description?: string, href?: string}> The apps.
-	 *
-	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
-	 */
-	private static function apps(array $rows, string $language): array {
-		$apps = [];
-		foreach ($rows as $row) {
-			if (is_array($row) === false) {
-				$row = ['id' => $row];
-			}
-
-			$id = ($row['id'] ?? null);
-			if (is_string($id) === false || preg_match('/^[a-z0-9_]{1,64}$/', $id) !== 1) {
-				continue;
-			}
-
-			$app = ['id' => $id];
-			$title = CopyValues::pick(value: ($row['title'] ?? null), language: $language);
-			if ($title !== null) {
-				$app['title'] = $title;
-			}
-
-			$description = CopyValues::pick(value: ($row['description'] ?? null), language: $language);
-			if ($description !== null) {
-				$app['description'] = $description;
-			}
-
-			$href = ($row['href'] ?? null);
-			if (self::isLocalPath(path: $href) === true) {
-				$app['href'] = $href;
-			}
-
-			$apps[] = $app;
-		}
-
-		return array_slice($apps, 0, self::MAX_APPS);
-	}//end apps()
-
-	/**
-	 * Whether a value is a path on this server: a leading slash, then letters,
-	 * digits, `_`, `-`, `.` and `/`, no `//` and no `..`.
-	 *
-	 * @param mixed $path The value.
-	 *
-	 * @return bool True for a local path.
-	 *
-	 * @psalm-assert-if-true string $path
-	 *
-	 * @spec openspec/changes/app-menu-link-tiles/specs/workplace-layout/spec.md
-	 */
-	private static function isLocalPath(mixed $path): bool {
-		return is_string($path) === true
-			&& preg_match('#^/[A-Za-z0-9_./-]{0,200}$#', $path) === 1
-			&& str_contains($path, '//') === false
-			&& str_contains($path, '..') === false;
-	}//end isLocalPath()
-
-	/**
-	 * The link beside a section's heading: a label and an http(s) address or
-	 * a path on this server, else null.
-	 *
-	 * @param mixed $row The `link` as written.
-	 * @param string $language The request's language code.
-	 *
-	 * @return array{label: string, url: string}|null The link.
-	 *
-	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
-	 */
-	private static function link(mixed $row, string $language): ?array {
-		if (is_array($row) === false) {
-			return null;
-		}
-
-		$label = CopyValues::pick(value: ($row['label'] ?? null), language: $language);
-		$url = CopyValues::pick(value: ($row['url'] ?? null), language: $language);
-		if ($label === null || $url === null || CopyValues::isAddress(value: $url) === false) {
-			return null;
-		}
-
-		return ['label' => $label, 'url' => $url];
-	}//end link()
-
-	/**
 	 * Provide the sections and load the script, for a page whose header style
 	 * resolves to `workplace`. Fails open.
 	 *
@@ -350,18 +223,10 @@ class AppMenuService {
 	 */
 	public function inject(string $tokenSet, LayoutOptionsService $layoutOptions): void {
 		try {
-			$sheets = $layoutOptions->stylesheets(tokenSet: $tokenSet);
-			if (in_array(LayoutOptionsService::HEADER_WORKPLACE_STYLESHEET, $sheets, true) === false) {
+			$menu = $this->pageMenu(tokenSet: $tokenSet, layoutOptions: $layoutOptions);
+			if ($menu === null) {
 				return;
 			}
-
-			$l10n = $this->l10nFactory->get(Application::APP_ID);
-			$menu = $this->resolveMenu(tokenSet: $tokenSet, language: $l10n->getLanguageCode());
-			if ($this->listState !== null) {
-				$menu = array_merge($menu, $this->listState->state(l: $l10n));
-			}
-
-			$menu = self::withExternalTitle(menu: $menu);
 
 			// Before the classic style's return, so both menu styles lose the button.
 			if (($menu['settings']['showContactsMenu'] ?? AppMenuSettings::DEFAULTS['showContactsMenu']) === false) {
@@ -385,6 +250,32 @@ class AppMenuService {
 			);
 		}
 	}//end inject()
+
+	/**
+	 * The menu for a page whose header style resolves to `workplace`, with the list's state
+	 * and the external section's title; null for any other header.
+	 *
+	 * @param string $tokenSet The token set the page renders with.
+	 * @param LayoutOptionsService $layoutOptions Resolves the page's layout stylesheets.
+	 *
+	 * @return array<string, mixed>|null The menu, or null when the page has no workplace header.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-draws-the-apps-menu-of-the-board
+	 */
+	private function pageMenu(string $tokenSet, LayoutOptionsService $layoutOptions): ?array {
+		$sheets = $layoutOptions->stylesheets(tokenSet: $tokenSet);
+		if (in_array(LayoutOptionsService::HEADER_WORKPLACE_STYLESHEET, $sheets, true) === false) {
+			return null;
+		}
+
+		$l10n = $this->l10nFactory->get(Application::APP_ID);
+		$menu = $this->resolveMenu(tokenSet: $tokenSet, language: $l10n->getLanguageCode());
+		if ($this->listState !== null) {
+			$menu = array_merge($menu, $this->listState->state(l: $l10n));
+		}
+
+		return self::withExternalTitle(menu: $menu);
+	}//end pageMenu()
 
 	/**
 	 * Load js/app-menu.js and the Menu settings dialog with its stylesheet. A seam, so unit tests
