@@ -325,6 +325,11 @@
 	--thematiq-files-tab-line: #1570EF;
 	--thematiq-files-close-size: 44px;
 	--thematiq-files-close-radius: 8px;
+	--thematiq-files-chip-height: 26px;
+	--thematiq-files-chip-radius: 13px;
+	--thematiq-files-chip-background: #EFF8FF;
+	--thematiq-files-chip-ink: #175CD3;
+	--thematiq-files-chip-font: 500 13px var(--font-face);
 	/* The favourite as a 16px yellow badge with a white ring, its star 10px
 	   navy, at the icon's top end (Files.buildmap.md). */
 	--thematiq-files-favorite-top: -6px;

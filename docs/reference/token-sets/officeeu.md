@@ -2,7 +2,7 @@
 
 # Office EU
 
-Token set `officeeu`: 217 declared by this set, 129 from the defaults layer.
+Token set `officeeu`: 222 declared by this set, 129 from the defaults layer.
 
 Contrast: primary text on primary 4.57:1, primary on background 4.34:1 (pass).
 
@@ -381,6 +381,11 @@ Contrast: primary text on primary 4.57:1, primary on background 4.34:1 (pass).
 | `--thematiq-files-action-radius` | `8px` | | this set | |
 | `--thematiq-files-action-size` | `40px` | | this set | |
 | `--thematiq-files-card-radius` | `16px` | | this set | |
+| `--thematiq-files-chip-background` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23EFF8FF%22%2F%3E%3C%2Fsvg%3E) `#EFF8FF` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23031e34%22%2F%3E%3C%2Fsvg%3E) `#031e34` | this set | |
+| `--thematiq-files-chip-font` | `500 13px var(--font-face)` | | this set | |
+| `--thematiq-files-chip-height` | `26px` | | this set | |
+| `--thematiq-files-chip-ink` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23175CD3%22%2F%3E%3C%2Fsvg%3E) `#175CD3` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%233371de%22%2F%3E%3C%2Fsvg%3E) `#3371de` | this set | |
+| `--thematiq-files-chip-radius` | `13px` | | this set | |
 | `--thematiq-files-close-radius` | `8px` | | this set | |
 | `--thematiq-files-close-size` | `44px` | | this set | |
 | `--thematiq-files-crumb-current-weight` | `600` | | this set | |

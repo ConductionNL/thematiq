@@ -198,6 +198,15 @@
 	color: var(--tq-files-muted) !important;
 }
 
+/* The active filter chip above the list (search in a folder); unset tokens leave Nextcloud's own look. */
+:is(#content, #content-vue).app-files .files-list__filters .nc-chip {
+	height: var(--thematiq-files-chip-height, 24px) !important;
+	border-radius: var(--thematiq-files-chip-radius, revert-layer) !important;
+	background: var(--thematiq-files-chip-background, revert-layer) !important;
+	color: var(--thematiq-files-chip-ink, revert-layer) !important;
+	font: var(--thematiq-files-chip-font, revert-layer) !important;
+}
+
 /* The filters as pill chips; the edge is the stronger one because they sit on the app ground. */
 :is(#content, #content-vue).app-files
 	[class*='_fileListFilters_']
