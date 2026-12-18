@@ -196,19 +196,39 @@ class AuditController extends Controller {
 			return ['actorName' => $actor, 'actorRole' => ''];
 		}
 
-		$role = '';
-		if ($this->groupManager->isAdmin($actor) === true) {
-			$role = $this->l10n->t('administrator');
-		} elseif ($this->subAdmin->isSubAdmin($user) === true) {
-			$groups = $this->subAdmin->getSubAdminsGroups($user);
-			$role = $this->l10n->t('sub-admin');
-			if ($groups !== []) {
-				$role = $this->l10n->t('sub-admin %s', [$groups[0]->getDisplayName()]);
-			}
+		return ['actorName' => $user->getDisplayName(), 'actorRole' => $this->roleOf(actor: $actor)];
+	}//end describeActor()
+
+	/**
+	 * How a user acts: administrator, sub-admin (with their first group), or nothing.
+	 *
+	 * @param string $actor The user id.
+	 *
+	 * @return string The role, or an empty string for an ordinary user.
+	 *
+	 * @spec openspec/specs/theming-audit/spec.md#requirement-admin-audit-endpoints
+	 */
+	private function roleOf(string $actor): string {
+		$user = $this->userManager->get($actor);
+		if ($user === null) {
+			return '';
 		}
 
-		return ['actorName' => $user->getDisplayName(), 'actorRole' => $role];
-	}//end describeActor()
+		if ($this->groupManager->isAdmin($actor) === true) {
+			return $this->l10n->t('administrator');
+		}
+
+		if ($this->subAdmin->isSubAdmin($user) === false) {
+			return '';
+		}
+
+		$groups = $this->subAdmin->getSubAdminsGroups($user);
+		if ($groups === []) {
+			return $this->l10n->t('sub-admin');
+		}
+
+		return $this->l10n->t('sub-admin %s', [$groups[0]->getDisplayName()]);
+	}//end roleOf()
 
 	/**
 	 * Stream the full retained log (rotated generation + current file) as a
