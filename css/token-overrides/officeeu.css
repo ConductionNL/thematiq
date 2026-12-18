@@ -51,6 +51,8 @@
 		--thematiq-files-favorite-ink: #020434;
 		--thematiq-files-favorite-ring: 0 0 0 2px var(--color-main-background);
 		--thematiq-files-sidebar-name-ink: #e4e4ef;
+		--thematiq-files-filter-edge: #b8b9cc;
+		--thematiq-files-filter-ink: #e4e4ef;
 		--officeeu-files-folder-ground: #1b1d49;
 		--officeeu-files-folder-ink: #1570ef;
 		--officeeu-files-link: #2e90fa;
@@ -99,6 +101,8 @@
 	--thematiq-files-favorite-ink: #020434;
 	--thematiq-files-favorite-ring: 0 0 0 2px var(--color-main-background);
 	--thematiq-files-sidebar-name-ink: #e4e4ef;
+	--thematiq-files-filter-edge: #b8b9cc;
+	--thematiq-files-filter-ink: #e4e4ef;
 	--officeeu-files-folder-ground: #1b1d49;
 	--officeeu-files-folder-ink: #1570ef;
 	--officeeu-files-link: #2e90fa;
