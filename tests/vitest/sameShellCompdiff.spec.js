@@ -130,7 +130,10 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 				'css/header-workplace.css',
 				'body:not(#body-login) #header[data-thematiq-pins-titled] .unified-search-menu',
 			),
-		).toEqual({ 'flex-basis': '352px', 'max-width': '352px' })
+		).toEqual({
+			'flex-basis': 'var(--thematiq-bar-search-titled-width, 352px)',
+			'max-width': 'var(--thematiq-bar-search-titled-width, 352px)',
+		})
 	})
 
 	it('only the search field gives way, so the bar stays inside the window (REVIEW-THEMATIQ 16)', () => {

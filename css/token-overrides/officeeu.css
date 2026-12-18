@@ -53,6 +53,9 @@
 		--thematiq-files-sidebar-name-ink: #e4e4ef;
 		--officeeu-files-folder-ground: #1b1d49;
 		--officeeu-files-folder-ink: #1570ef;
+		--officeeu-files-link: #2e90fa;
+		--officeeu-files-toggle-ink: #e4e4ef;
+		--officeeu-files-wash: #1b1d49;
 		--nldesign-nc-color-main-background: #0a0b2e;
 		--nldesign-color-nav-background: #0a0b2e;
 		--nldesign-color-background-dark: #06060f;
@@ -98,6 +101,9 @@
 	--thematiq-files-sidebar-name-ink: #e4e4ef;
 	--officeeu-files-folder-ground: #1b1d49;
 	--officeeu-files-folder-ink: #1570ef;
+	--officeeu-files-link: #2e90fa;
+	--officeeu-files-toggle-ink: #e4e4ef;
+	--officeeu-files-wash: #1b1d49;
 	--nldesign-nc-color-main-background: #0a0b2e;
 	--nldesign-color-nav-background: #0a0b2e;
 	--nldesign-color-background-dark: #06060f;
@@ -209,8 +215,7 @@
  * sort stays on the list header, whose labels are styled above. */
 :is(#content, #content-vue).app-files
 	[data-test-id='files-list-filters']
-	.button-vue,
-:is(#content, #content-vue).app-files .files-list__header-grid-button {
+	.button-vue {
 	min-height: 36px;
 	height: 36px;
 	padding-inline: 12px 10px;
@@ -222,17 +227,49 @@
 	font-weight: 500;
 }
 
+:is(#content, #content-vue).app-files
+	[data-test-id='files-list-filters']
+	.button-vue:hover {
+	border-color: var(--officeeu-color-navy);
+	background-color: var(--color-main-background);
+}
+
+/* The view toggle (board officeeu/FilesTable, .oe-ib): a 44px icon button
+ * without an edge, 8px corners, the text colour; the soft wash on hover. */
 :is(#content, #content-vue).app-files .files-list__header-grid-button {
-	width: 40px;
-	padding: 0;
+	border-color: transparent;
+	border-radius: 8px;
+	background-color: transparent;
+	color: var(--officeeu-files-toggle-ink, var(--officeeu-color-text));
+}
+
+:is(#content, #content-vue).app-files .files-list__header-grid-button:hover {
+	background-color: var(--officeeu-files-wash, var(--officeeu-color-soft));
+}
+
+/* The selection head's actions (board officeeu/FilesTable, .oe-btn-3):
+ * 34px blue text buttons on the head's tint, 13px semibold, no edge; white
+ * under the pointer. */
+:is(#content, #content-vue).app-files
+	.files-list__row-actions-batch
+	.button-vue--vue-secondary {
+	min-height: 34px;
+	height: 34px;
+	padding-inline: 12px;
+	/* !important: the NL Design secondary button and the workplace list's
+	   14px rule both carry it. */
+	border-color: transparent !important;
+	border-radius: 8px;
+	background-color: transparent !important;
+	color: var(--officeeu-files-link, var(--officeeu-color-blue-hover)) !important;
+	font-size: 13px !important;
+	font-weight: 600;
 }
 
 :is(#content, #content-vue).app-files
-	[data-test-id='files-list-filters']
-	.button-vue:hover,
-:is(#content, #content-vue).app-files .files-list__header-grid-button:hover {
-	border-color: var(--officeeu-color-navy);
-	background-color: var(--color-main-background);
+	.files-list__row-actions-batch
+	.button-vue--vue-secondary:hover {
+	background-color: var(--color-main-background) !important;
 }
 
 :is(#content, #content-vue).app-files
@@ -594,7 +631,9 @@ body#body-login .input-field__input:hover:not(:focus) {
 }
 
 body#body-login .input-field__input:focus,
-body#body-login .input-field__input:focus-visible {
+body#body-login .input-field__input:focus-visible,
+:root body#body-login .login-form .input-field__input:focus,
+:root body#body-login .login-form .input-field__input:focus-visible {
 	border-color: var(--officeeu-color-blue) !important;
 	/* One ring drawn outside the unchanged 1px edge: no shadow, so it cannot
 	   stack on Nextcloud's own focus shadow (tests/vitest/textFieldFocusRing.spec.js). */
@@ -904,6 +943,7 @@ body#body-login .input-field__input:focus-visible {
 :root body:not(#body-login) #header:not(#x) .unified-search-input__input {
 	background: transparent !important;
 	color: var(--officeeu-bar-ink) !important;
+	font-size: var(--thematiq-bar-search-size);
 }
 
 /* THE LOGIN BAND (SignIn.buildmap.md, boards SignIn and SignInDark): a navy
@@ -963,6 +1003,12 @@ body#body-login .input-field__input:focus-visible {
 	:root body#body-login .login-form .input-field__input {
 		border-color: #b8b9cc !important;
 		background-color: #0a0b2e !important;
+	}
+
+	:root body#body-login .login-form .input-field__input:focus,
+	:root body#body-login .login-form .input-field__input:focus-visible {
+		border-color: #2e90fa !important;
+		outline-color: #2e90fa !important;
 	}
 }
 

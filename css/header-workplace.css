@@ -141,10 +141,8 @@ body:not(#body-login) #header .unified-search-menu:has(+ .thematiq-quick-add) {
 	contain: inline-size;
 }
 
-/* Only the field gives way: the quick-add button, the bell, the contacts and
- * the avatar keep their size, and the field's own button and placeholder
- * shrink with it (core draws the button `min-width: max-content`) instead of
- * running under the quick-add button. */
+/* Only the field gives way; its button and placeholder shrink with it
+ * (core: `min-width: max-content`) instead of running under quick-add. */
 body:not(#body-login)
 	#header[data-thematiq-pinned]
 	.header-end
@@ -195,11 +193,11 @@ body:not(#body-login) #header[data-thematiq-pinned] {
 	}
 }
 
-/* With the names next to the pinned apps (menu.topBarTitles), the field is
- * 352px at most, as DqHeader draws it with titles in the bar. */
+/* With pin names (menu.topBarTitles) the field is 352px at most (DqHeader);
+ * a set may name its own width. */
 body:not(#body-login) #header[data-thematiq-pins-titled] .unified-search-menu {
-	flex-basis: 352px;
-	max-width: 352px;
+	flex-basis: var(--thematiq-bar-search-titled-width, 352px);
+	max-width: var(--thematiq-bar-search-titled-width, 352px);
 }
 
 /* The create button directly right of the search (js/header-create.js),
@@ -330,7 +328,7 @@ body:not(#body-login) #header .unified-search-input__shortcut {
 }
 
 body:not(#body-login) #header .unified-search-input__label {
-	font-size: 15px !important;
+	font-size: var(--thematiq-bar-search-size, 15px) !important;
 	font-weight: 400 !important;
 	color: var(--thematiq-bar-muted, var(--color-text-maxcontrast)) !important;
 }

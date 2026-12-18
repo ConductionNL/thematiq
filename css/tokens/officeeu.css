@@ -268,6 +268,10 @@
 	--thematiq-bell-radius: 50%;
 	--thematiq-bar-field-height: 40px;
 	--thematiq-bar-field-radius: 8px;
+	/* The search (Header board): 14px text, up to 420px next to the titled
+	   pins, shrinking with the bar. */
+	--thematiq-bar-search-size: 14px;
+	--thematiq-bar-search-titled-width: 420px;
 	--officeeu-bar: #020434;
 	--officeeu-bar-ink: #FFFFFF;
 	--officeeu-bar-soft-ink: #E4E4EF;
