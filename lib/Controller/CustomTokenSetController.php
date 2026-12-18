@@ -596,12 +596,9 @@ class CustomTokenSetController extends Controller {
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
 	private function readUpload(?array $file) {
-		if (empty($file) === true || isset($file['tmp_name']) === false) {
-			return new JSONResponse(['error' => $this->records->l->t('No file uploaded.')], 400);
-		}
-
-		if (($file['size'] ?? 0) > CustomTokenSetValidator::MAX_SIZE) {
-			return new JSONResponse(['error' => $this->records->l->t('File exceeds the 512 KB size limit.')], 413);
+		$refusal = $this->uploadRefusal(file: $file);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$content = file_get_contents($file['tmp_name']);
@@ -614,11 +611,27 @@ class CustomTokenSetController extends Controller {
 			$fileName = null;
 		}
 
-		return [
-			'content' => $content,
-			'sourceName' => $fileName,
-		];
+		return ['content' => $content, 'sourceName' => $fileName];
 	}//end readUpload()
+
+	/**
+	 * The error response for an upload that is missing or too large, or null when it may be read.
+	 *
+	 * @param array<string, mixed>|null $file The uploaded file array from the request.
+	 *
+	 * @return JSONResponse|null The refusal.
+	 */
+	private function uploadRefusal(array|null $file): JSONResponse|null {
+		if (empty($file) === true || isset($file['tmp_name']) === false) {
+			return new JSONResponse(['error' => $this->records->l->t('No file uploaded.')], 400);
+		}
+
+		if (($file['size'] ?? 0) > CustomTokenSetValidator::MAX_SIZE) {
+			return new JSONResponse(['error' => $this->records->l->t('File exceeds the 512 KB size limit.')], 413);
+		}
+
+		return null;
+	}//end uploadRefusal()
 
 	/**
 	 * The tokens the conversion could not use, in the `{path, reason}` shape the

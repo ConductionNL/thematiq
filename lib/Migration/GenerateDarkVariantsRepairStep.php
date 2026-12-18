@@ -87,24 +87,10 @@ class GenerateDarkVariantsRepairStep implements IRepairStep {
 	 */
 	public function run(IOutput $output): void {
 		$results = $this->darkPalette->generateAll(force: false);
-		$written = 0;
-		$notWritable = false;
+		$this->logFailedWrites(results: $results);
+		$written = count(array_filter(array_column($results, 'written'), static fn ($flag) => $flag === true));
 
-		foreach ($results as $setId => $result) {
-			if ($result['written'] === true) {
-				$written++;
-			}
-
-			if ($result['reason'] === 'not-writable') {
-				$notWritable = true;
-			}
-
-			if ($result['reason'] === 'write-failed') {
-				$this->logger->warning('NL Design dark-variant generation failed for "{set}" during repair.', ['set' => $setId]);
-			}
-		}
-
-		if ($notWritable === true) {
+		if (in_array('not-writable', array_column($results, 'reason'), true) === true) {
 			$output->warning('css/tokens/dark/ is not writable — dark-mode variants will not be generated; theming continues light-only.');
 
 			return;
@@ -112,4 +98,19 @@ class GenerateDarkVariantsRepairStep implements IRepairStep {
 
 		$output->info('NL Design dark-mode variants: ' . $written . ' written.');
 	}//end run()
+
+	/**
+	 * Log every set whose dark variant could not be written.
+	 *
+	 * @param array<string, array<string, mixed>> $results The generation result per set id, as DarkPaletteService::generateAll() returns it.
+	 *
+	 * @return void
+	 */
+	private function logFailedWrites(array $results): void {
+		foreach ($results as $setId => $result) {
+			if ($result['reason'] === 'write-failed') {
+				$this->logger->warning('NL Design dark-variant generation failed for "{set}" during repair.', ['set' => $setId]);
+			}
+		}
+	}//end logFailedWrites()
 }//end class

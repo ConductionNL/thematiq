@@ -74,6 +74,13 @@ class DenhaagContrastPairs {
 	private const MAX_DEPTH = 40;
 
 	/**
+	 * How each parenthesis moves the nesting level while a call is scanned.
+	 *
+	 * @var array<string, int>
+	 */
+	private const PAREN_STEP = ['(' => 1, ')' => -1];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContrastService $contrast The WCAG contrast service.
@@ -139,22 +146,28 @@ class DenhaagContrastPairs {
 			$ratio = $this->contrast->measure(foreground: $fgValue, background: $bgValue, page: $page);
 		}
 
-		$verdict = 'unevaluated';
-		if ($ratio !== null) {
-			$ratio = round($ratio, 2);
-			$verdict = 'fail';
-			if ($ratio >= self::AA_TEXT) {
-				$verdict = 'pass';
-			}
+		return ['foreground' => $foreground, 'background' => $background] + $this->verdict(ratio: $ratio);
+	}//end pairResult()
+
+	/**
+	 * The rounded ratio and its verdict against AA text contrast.
+	 *
+	 * @param float|null $ratio The measured ratio, null when a colour did not resolve.
+	 *
+	 * @return array{ratio: float|null, verdict: string} The ratio and `pass`, `fail` or `unevaluated`.
+	 */
+	private function verdict(?float $ratio): array {
+		if ($ratio === null) {
+			return ['ratio' => null, 'verdict' => 'unevaluated'];
 		}
 
-		return [
-			'foreground' => $foreground,
-			'background' => $background,
-			'ratio' => $ratio,
-			'verdict' => $verdict,
-		];
-	}//end pairResult()
+		$ratio = round($ratio, 2);
+		if ($ratio >= self::AA_TEXT) {
+			return ['ratio' => $ratio, 'verdict' => 'pass'];
+		}
+
+		return ['ratio' => $ratio, 'verdict' => 'fail'];
+	}//end verdict()
 
 	/**
 	 * The Den Haag component pairs section of the contrast report.
@@ -311,25 +324,40 @@ class DenhaagContrastPairs {
 	 */
 	private function cutCall(string $value, int $start): ?array {
 		$open = ($start + 3);
+		$scan = $this->scan(value: $value, open: $open);
+		if ($scan['close'] === null) {
+			return null;
+		}
+
+		return $this->callParts(value: $value, span: [$open, $scan['comma'], $scan['close']]);
+	}//end cutCall()
+
+	/**
+	 * Walk a parenthesised call from its opening parenthesis: where it closes, and
+	 * the first comma at its own level (the start of a var() fallback).
+	 *
+	 * @param string $value The value.
+	 * @param int $open The offset of the opening parenthesis.
+	 *
+	 * @return array{close: int|null, comma: int|null} The closing parenthesis offset and the comma offset, each null when absent.
+	 */
+	private function scan(string $value, int $open): array {
 		$level = 0;
 		$comma = null;
 		$length = strlen($value);
 		for ($i = $open; $i < $length; $i++) {
-			$char = $value[$i];
-			if ($char === '(') {
-				$level++;
-			} elseif ($char === ')') {
-				$level--;
-				if ($level === 0) {
-					return $this->callParts(value: $value, span: [$open, $comma, $i]);
-				}
-			} elseif ($char === ',' && $level === 1 && $comma === null) {
-				$comma = $i;
+			$level += (self::PAREN_STEP[$value[$i]] ?? 0);
+			if ($level === 0) {
+				return ['close' => $i, 'comma' => $comma];
 			}
-		}//end for
 
-		return null;
-	}//end cutCall()
+			if ($level === 1 && $value[$i] === ',') {
+				$comma ??= $i;
+			}
+		}
+
+		return ['close' => null, 'comma' => null];
+	}//end scan()
 
 	/**
 	 * The reference and the fallback of a var() call whose parentheses were found.

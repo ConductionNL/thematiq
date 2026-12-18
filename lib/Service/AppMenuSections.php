@@ -144,21 +144,34 @@ class AppMenuSections {
 			return null;
 		}
 
-		$app = ['id' => $id];
+		return ['id' => $id] + self::appCopy(row: $row, language: $language);
+	}//end app()
+
+	/**
+	 * The title and description of a section app, each in the request's language when
+	 * written, and its href when that is a local path.
+	 *
+	 * @param array<mixed> $row The app as written.
+	 * @param string $language The request's language code.
+	 *
+	 * @return array{title?: string, description?: string, href?: string} The fields.
+	 */
+	private static function appCopy(array $row, string $language): array {
+		$copy = [];
 		foreach (['title', 'description'] as $key) {
 			$value = CopyValues::pick(value: ($row[$key] ?? null), language: $language);
 			if ($value !== null) {
-				$app[$key] = $value;
+				$copy[$key] = $value;
 			}
 		}
 
 		$href = ($row['href'] ?? null);
 		if (self::isLocalPath(path: $href) === true) {
-			$app['href'] = $href;
+			$copy['href'] = $href;
 		}
 
-		return $app;
-	}//end app()
+		return $copy;
+	}//end appCopy()
 
 	/**
 	 * Whether a value is a path on this server: a leading slash, then letters,
