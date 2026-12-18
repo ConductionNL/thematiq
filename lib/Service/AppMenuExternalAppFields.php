@@ -55,14 +55,9 @@ final class AppMenuExternalAppFields {
 			return null;
 		}
 
-		$map = [];
-		foreach ($value as $language => $text) {
-			$clean = self::text(value: $text, max: $max);
-			if (is_string($language) === false || preg_match(self::LANGUAGE, $language) !== 1 || $clean === null) {
-				return null;
-			}
-
-			$map[$language] = $clean;
+		$map = self::languageMap(value: $value, max: $max);
+		if ($map === null) {
+			return null;
 		}
 
 		if (implode('', $map) === '') {
@@ -71,6 +66,43 @@ final class AppMenuExternalAppFields {
 
 		return $map;
 	}//end words()
+
+	/**
+	 * Check every language key and text of a map.
+	 *
+	 * @param array<mixed> $value The map.
+	 * @param int          $max   The most characters per text.
+	 *
+	 * @return array<string, string>|null The cleaned map, or null when one entry is not allowed.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
+	 */
+	private static function languageMap(array $value, int $max): ?array {
+		$map = [];
+		foreach ($value as $language => $text) {
+			$clean = self::text(value: $text, max: $max);
+			if ($clean === null || self::isLanguage(language: $language) === false) {
+				return null;
+			}
+
+			$map[$language] = $clean;
+		}
+
+		return $map;
+	}//end languageMap()
+
+	/**
+	 * Whether a map key is a language code.
+	 *
+	 * @param mixed $language The key.
+	 *
+	 * @return bool True for a well-formed language code.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
+	 */
+	private static function isLanguage(mixed $language): bool {
+		return is_string($language) === true && preg_match(self::LANGUAGE, $language) === 1;
+	}//end isLanguage()
 
 	/**
 	 * A single line of text without markup, trimmed, at most `max` characters.
@@ -112,7 +144,7 @@ final class AppMenuExternalAppFields {
 
 		$value = trim($value);
 		$parts = parse_url($value);
-		if ($parts === false || ($parts['host'] ?? '') === '' || isset($parts['user']) === true || preg_match('/\s/', $value) === 1) {
+		if (self::usableParts(parts: $parts, value: $value) === false) {
 			return null;
 		}
 
@@ -122,6 +154,24 @@ final class AppMenuExternalAppFields {
 
 		return $value;
 	}//end address()
+
+	/**
+	 * Whether a parsed address has a host, no credentials and no whitespace.
+	 *
+	 * @param array<string, mixed>|false $parts The parse_url result.
+	 * @param string                     $value The address as written.
+	 *
+	 * @return bool True when the address is usable.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
+	 */
+	private static function usableParts(array|false $parts, string $value): bool {
+		if ($parts === false || ($parts['host'] ?? '') === '') {
+			return false;
+		}
+
+		return isset($parts['user']) === false && preg_match('/\s/', $value) !== 1;
+	}//end usableParts()
 
 	/**
 	 * Whether an address's scheme is allowed: https anywhere, plain http only on loopback.
