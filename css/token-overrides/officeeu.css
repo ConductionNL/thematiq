@@ -117,6 +117,27 @@
 	--officeeu-bar-create-hover: #175cd3;
 }
 
+/* The same text, muted and line tokens on the root: Nextcloud's colours and
+ * the sheets that alias them on :root (css/workplace-apps/files.css) resolve
+ * there, where the generated dark would otherwise stand. */
+@media (prefers-color-scheme: dark) {
+	:root:has(
+		> body:not([data-theme-light]):not([data-theme-dark]):not(
+				[data-theme-light-highcontrast]
+			):not([data-theme-dark-highcontrast])
+	) {
+		--nldesign-color-text: #e4e4ef;
+		--nldesign-color-text-muted: #b8b9cc;
+		--nldesign-color-border: #2e2e39;
+	}
+}
+
+:root:not(#x):has(> body[data-theme-dark], > body[data-themes*='dark']) {
+	--nldesign-color-text: #e4e4ef;
+	--nldesign-color-text-muted: #b8b9cc;
+	--nldesign-color-border: #2e2e39;
+}
+
 /* FILES (boards officeeu/FilesList, FilesGrid, FilesEmpty and FilesSearch,
  * design-system#1499). Nextcloud Files takes the set's tokens for the folder
  * colour, the hovered and selected rows, the hairlines, the muted text and
