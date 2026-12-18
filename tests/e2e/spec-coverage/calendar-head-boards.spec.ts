@@ -25,7 +25,11 @@ import { withThemeState } from './_theme-state'
 
 /** Whether an app is enabled for the current user, read from its navigation entry. */
 async function appEnabled(page: Page, appId: string): Promise<boolean> {
-	const res = await api(page, 'GET', '/ocs/v2.php/core/navigation/apps?format=json')
+	const res = await api(
+		page,
+		'GET',
+		'/ocs/v2.php/core/navigation/apps?format=json',
+	)
 	const entries: Array<{ id: string }> = res.json?.ocs?.data ?? []
 	return entries.some((entry) => entry.id === appId)
 }
@@ -35,21 +39,25 @@ async function openCalendar(page: Page, view: string, day = 'now'): Promise<void
 	await page.goto(`/index.php/apps/calendar/${view}/${day}`, {
 		waitUntil: 'domcontentloaded',
 	})
-	await expect(page.locator('.app-calendar .thematiq-calendar-title')).toBeVisible()
+	await expect(
+		page.locator('.app-calendar .thematiq-calendar-title'),
+	).toBeVisible()
 }
 
 test.describe('Calendar drawn as ClWeek, ClMonth and ClEventPopover', () => {
 	test.describe.configure({ mode: 'serial' })
 
 	test.beforeEach(async ({ page }) => {
-		await page.goto('/index.php/apps/dashboard/', { waitUntil: 'domcontentloaded' })
+		await page.goto('/index.php/apps/dashboard/', {
+			waitUntil: 'domcontentloaded',
+		})
 		test.skip(
 			!(await appEnabled(page, 'calendar')),
 			'Calendar is not enabled on this instance',
 		)
 	})
 
-	test('the week opens with the title row and Calendar\'s own controls in it', async ({
+	test("the week opens with the title row and Calendar's own controls in it", async ({
 		page,
 		browser,
 	}) => {
@@ -61,9 +69,15 @@ test.describe('Calendar drawn as ClWeek, ClMonth and ClEventPopover', () => {
 			expect((await row.boundingBox())?.height).toBe(56)
 			await expect(row.locator('.today')).toBeVisible()
 			await expect(row.locator('.action-item__menutoggle')).toBeVisible()
-			await expect(row.locator('.datepicker-button-section__left')).toBeVisible()
-			await expect(row.locator('.datepicker-button-section__datepicker')).toBeHidden()
-			await expect(page.locator('#app-navigation-vue .new-event')).toBeVisible()
+			await expect(
+				row.locator('.datepicker-button-section__left'),
+			).toBeVisible()
+			await expect(
+				row.locator('.datepicker-button-section__datepicker'),
+			).toBeHidden()
+			await expect(
+				page.locator('#app-navigation-vue .new-event'),
+			).toBeVisible()
 			await expect(page.locator('#app-navigation-vue .today')).toHaveCount(0)
 
 			// The arrows are Calendar's: the next week opens.
@@ -78,24 +92,27 @@ test.describe('Calendar drawn as ClWeek, ClMonth and ClEventPopover', () => {
 	}) => {
 		await withThemeState(browser, { tokenSet: 'zuiddrecht' }, async () => {
 			await openCalendar(page, 'dayGridMonth', '2026-10-14')
-			const month = page.locator('#app-navigation-vue .thematiq-calendar-month')
-			await expect(month).toHaveAttribute('aria-label', 'October 2026')
-			await expect(month.locator('button[aria-current="date"]')).toHaveAttribute(
-				'data-date',
-				'2026-10-14',
+			const month = page.locator(
+				'#app-navigation-vue .thematiq-calendar-month',
 			)
+			await expect(month).toHaveAttribute('aria-label', 'October 2026')
+			await expect(
+				month.locator('button[aria-current="date"]'),
+			).toHaveAttribute('data-date', '2026-10-14')
 			await month.locator(':scope > div:first-child > button').nth(1).click()
 			await expect(month).toHaveAttribute('aria-label', 'November 2026')
 			await month.locator('button[data-date="2026-11-12"]').click()
 			await expect(page).toHaveURL(/\/dayGridMonth\/2026-11-12$/)
-			await expect(page.locator('.thematiq-calendar-title h2')).toHaveText('November 2026')
+			await expect(page.locator('.thematiq-calendar-title h2')).toHaveText(
+				'November 2026',
+			)
 			await expect(
 				page.locator('.fc-daygrid-day[data-date="2026-11-12"]'),
 			).toBeVisible()
 		})
 	})
 
-	test('the quick popover of a new event is 340px with the board\'s fields', async ({
+	test("the quick popover of a new event is 340px with the board's fields", async ({
 		page,
 		browser,
 	}) => {
@@ -108,8 +125,12 @@ test.describe('Calendar drawn as ClWeek, ClMonth and ClEventPopover', () => {
 			const box = await popover.boundingBox()
 			expect(Math.round(box?.width ?? 0)).toBeLessThanOrEqual(342)
 			await expect(popover.locator('.property-title')).toBeVisible()
-			await expect(popover.locator('.property-title-time-picker')).toBeVisible()
-			await expect(popover.locator('.checkbox-radio-switch').first()).toBeVisible()
+			await expect(
+				popover.locator('.property-title-time-picker'),
+			).toBeVisible()
+			await expect(
+				popover.locator('.checkbox-radio-switch').first(),
+			).toBeVisible()
 			await expect(popover.locator('.calendar-picker-header')).toBeVisible()
 			await expect(popover.locator('.save-buttons')).toBeVisible()
 			for (const hidden of [

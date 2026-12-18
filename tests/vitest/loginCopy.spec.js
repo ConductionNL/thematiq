@@ -268,7 +268,7 @@ describe('the La Frankendesk login card', () => {
 			)
 	}
 
-	it('draws the SSO icon once before the button\'s words', async () => {
+	it("draws the SSO icon once before the button's words", async () => {
 		cardPage()
 		installState(FRANKENDESK)
 		await loadScript()
@@ -278,7 +278,9 @@ describe('the La Frankendesk login card', () => {
 		expect(icons).toHaveLength(1)
 		expect(icons[0].getAttribute('aria-hidden')).toBe('true')
 		expect(icons[0].nextElementSibling.className).toBe('button-vue__text')
-		expect(icons[0].querySelector('path').getAttribute('d')).toBe(FRANKENDESK.ssoIcon)
+		expect(icons[0].querySelector('path').getAttribute('d')).toBe(
+			FRANKENDESK.ssoIcon,
+		)
 	})
 
 	it('draws no SSO icon for a value that is not one SVG path', async () => {
@@ -400,7 +402,9 @@ describe('the sign-in board details (login-aside-board-details)', () => {
 		boardPage()
 		installState({ rememberDefault: 'off' })
 		await loadScript()
-		const box = document.querySelector('[data-login-form-input-rememberme] input')
+		const box = document.querySelector(
+			'[data-login-form-input-rememberme] input',
+		)
 		expect(box.checked).toBe(false)
 		box.click()
 		await new Promise((resolve) => setTimeout(resolve, 0))
@@ -411,14 +415,19 @@ describe('the sign-in board details (login-aside-board-details)', () => {
 		boardPage()
 		installState({ title: 'Inloggen' })
 		await loadScript()
-		expect(document.querySelector('[data-login-form-input-rememberme] input').checked).toBe(true)
+		expect(
+			document.querySelector('[data-login-form-input-rememberme] input')
+				.checked,
+		).toBe(true)
 	})
 
 	it('draws a twin of the device login at the top of the footer that presses it', async () => {
 		boardPage()
 		installState({ deviceLabel: 'Inloggen met een apparaat' })
 		await loadScript()
-		const twin = document.querySelector('footer.guest-box > .thematiq-login-device')
+		const twin = document.querySelector(
+			'footer.guest-box > .thematiq-login-device',
+		)
 		expect(twin).not.toBeNull()
 		expect(twin.textContent).toBe('Inloggen met een apparaat')
 		expect(twin.parentNode.firstChild).toBe(twin)
@@ -444,8 +453,12 @@ describe('the sign-in board details (login-aside-board-details)', () => {
 		})
 		await loadScript()
 		const info = document.querySelector('footer.guest-box p.info')
-		expect(info.textContent).toBe('KVK · werkplek op Nextcloud · Storing en onderhoud')
-		expect(info.querySelector('a.thematiq-login-footer-hint').getAttribute('href')).toBe('/status.php')
+		expect(info.textContent).toBe(
+			'KVK · werkplek op Nextcloud · Storing en onderhoud',
+		)
+		expect(
+			info.querySelector('a.thematiq-login-footer-hint').getAttribute('href'),
+		).toBe('/status.php')
 		expect(document.querySelectorAll('footer.guest-box > p').length).toBe(1)
 	})
 })
@@ -458,19 +471,27 @@ describe('the intro heading level', () => {
 
 	it('is the h1 on a page with a panel and an h2 on the card alone', async () => {
 		page()
-		installState({ title: 'Inloggen op de werkplek', grid: { formSide: 'start', widgets: [] } })
+		installState({
+			title: 'Inloggen op de werkplek',
+			grid: { formSide: 'start', widgets: [] },
+		})
 		await loadScript()
-		expect(document.querySelector('.thematiq-login-intro__title').tagName).toBe('H1')
+		expect(document.querySelector('.thematiq-login-intro__title').tagName).toBe(
+			'H1',
+		)
 
 		page()
 		installState({ title: 'Inloggen bij de werkplek' })
 		await loadScript()
-		expect(document.querySelector('.thematiq-login-intro__title').tagName).toBe('H2')
+		expect(document.querySelector('.thematiq-login-intro__title').tagName).toBe(
+			'H2',
+		)
 	})
 })
 
 describe('the brand caption beside the guest logo (login-brand-caption)', () => {
-	const header = '<header id="header" class="header-guest"><div class="logo"></div></header>'
+	const header =
+		'<header id="header" class="header-guest"><div class="logo"></div></header>'
 
 	afterEach(() => {
 		delete global.OCP
@@ -480,15 +501,22 @@ describe('the brand caption beside the guest logo (login-brand-caption)', () => 
 	it('puts the name and the tagline beside the logo, once, as text', async () => {
 		page()
 		document.body.insertAdjacentHTML('afterbegin', header)
-		installState({ brandName: 'Ministerie van <b>Voorbeeldzaken</b>', brandTagline: 'werkplek voor beleid en wetgeving' })
+		installState({
+			brandName: 'Ministerie van <b>Voorbeeldzaken</b>',
+			brandTagline: 'werkplek voor beleid en wetgeving',
+		})
 		await loadScript()
 		const head = document.querySelector('#header.header-guest')
 		expect(head.hasAttribute('data-thematiq-login-brand')).toBe(true)
 		const captions = head.querySelectorAll(':scope > .thematiq-login-brand')
 		expect(captions).toHaveLength(1)
-		expect(captions[0].querySelector('.thematiq-login-brand__name').textContent).toBe('Ministerie van <b>Voorbeeldzaken</b>')
+		expect(
+			captions[0].querySelector('.thematiq-login-brand__name').textContent,
+		).toBe('Ministerie van <b>Voorbeeldzaken</b>')
 		expect(captions[0].querySelector('b')).toBeNull()
-		expect(captions[0].querySelector('.thematiq-login-brand__tagline').textContent).toBe('werkplek voor beleid en wetgeving')
+		expect(
+			captions[0].querySelector('.thematiq-login-brand__tagline').textContent,
+		).toBe('werkplek voor beleid en wetgeving')
 		expect(head.firstElementChild.classList.contains('logo')).toBe(true)
 	})
 
@@ -498,7 +526,9 @@ describe('the brand caption beside the guest logo (login-brand-caption)', () => 
 		installState({ brandTagline: 'werkplek' })
 		await loadScript()
 		expect(document.querySelector('.thematiq-login-brand__name')).toBeNull()
-		expect(document.querySelector('.thematiq-login-brand__tagline').textContent).toBe('werkplek')
+		expect(
+			document.querySelector('.thematiq-login-brand__tagline').textContent,
+		).toBe('werkplek')
 	})
 
 	it('draws nothing without a name or a tagline', async () => {
@@ -507,6 +537,10 @@ describe('the brand caption beside the guest logo (login-brand-caption)', () => 
 		installState({ title: 'Inloggen' })
 		await loadScript()
 		expect(document.querySelector('.thematiq-login-brand')).toBeNull()
-		expect(document.querySelector('#header').hasAttribute('data-thematiq-login-brand')).toBe(false)
+		expect(
+			document
+				.querySelector('#header')
+				.hasAttribute('data-thematiq-login-brand'),
+		).toBe(false)
 	})
 })

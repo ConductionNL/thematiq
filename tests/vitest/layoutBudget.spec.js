@@ -49,14 +49,17 @@ function sheetsFor(layout, app) {
 		if (layout.login_watermark === false) {
 			files.push('login-watermark-off')
 		}
-		if (['workplace', 'hairline'].includes(layout.header_style)) {
+		if (['workplace', 'hairline', 'dark'].includes(layout.header_style)) {
 			files.push('header-workplace')
 		}
 		if (layout.header_style === 'hairline') {
 			files.push('header-hairline')
 		}
+		if (layout.header_style === 'dark') {
+			files.push('header-dark')
+		}
 		if (
-			['workplace', 'hairline'].includes(layout.header_style)
+			['workplace', 'hairline', 'dark'].includes(layout.header_style)
 			&& ['wordmark', 'none'].includes(layout.workplace_bar_logo)
 		) {
 			files.push('header-bar-logo-' + layout.workplace_bar_logo)
@@ -82,7 +85,7 @@ function sheetsFor(layout, app) {
 	if (layout.navigation_active_style === 'rail') {
 		files.push('navigation-active-rail')
 	}
-	if (light && ['mail', 'calendar', 'deck'].includes(app)) {
+	if (light && ['mail', 'calendar', 'deck', 'files'].includes(app)) {
 		files.push('workplace-apps/' + app)
 	}
 	return files
@@ -130,6 +133,7 @@ describe('the layout CSS a page pays under La Frankendesk', () => {
 			'header-hairline',
 			'navigation-width',
 			'navigation-active-rail',
+			'workplace-apps/files',
 		])
 	})
 

@@ -180,9 +180,7 @@ describe('token set panel', () => {
 			),
 		].map((el) => el.textContent)
 		expect(crumbs.slice(-2)).toEqual(['Token sets', 'Gemeente Zuiddrecht'])
-		const intro = document.querySelector(
-			'#thematiq-lead-line',
-		).textContent
+		const intro = document.querySelector('#thematiq-lead-line').textContent
 		expect(intro).toContain('Active')
 		expect(intro).toContain('Light and dark')
 		expect(intro).toContain('NL Design System, 18 tokens, Fira Sans')
@@ -589,9 +587,7 @@ describe('token set panel helpers', () => {
 			'--nldesign-color-badge-background': '#f5f6f8',
 			'--nldesign-color-badge-text': '#ffffff',
 		}
-		const rows = helpers
-			.classify(tokens)
-			.colours.flatMap((group) => group.rows)
+		const rows = helpers.classify(tokens).colours.flatMap((group) => group.rows)
 		const of = (name) => rows.find((entry) => entry.name === name)
 		expect(of('--nldesign-color-footer-text').pass).toBe(true)
 		expect(of('--nldesign-color-footer-text').verdict).toBe(
@@ -603,5 +599,59 @@ describe('token set panel helpers', () => {
 		expect(
 			helpers.shortfalls(helpers.classify(tokens).colours).map((e) => e.name),
 		).toEqual(['--nldesign-color-badge-text'])
+	})
+
+	it('measures an accent that carries ink with the text colour on it (board zuidwaard/TqSet)', () => {
+		const tokens = {
+			'--nldesign-color-text': '#1B1C1D',
+			'--nldesign-color-accent': '#F28C28',
+			'--nldesign-color-accent-light': '#FDEEDC',
+			'--nldesign-color-accent-text': '#9A4D00',
+		}
+		const rows = helpers.classify(tokens).colours.flatMap((group) => group.rows)
+		const of = (name) => rows.find((entry) => entry.name === name)
+		expect(of('--nldesign-color-accent').kind).toBe('ink')
+		expect(of('--nldesign-color-accent').verdict).toBe('Ink on it, 7.0 : 1')
+		expect(of('--nldesign-color-accent').pass).toBe(true)
+		// The orange that is set as text keeps the text measure on white.
+		expect(of('--nldesign-color-accent-text').kind).toBe('text')
+		expect(of('--nldesign-color-accent-text').verdict).toBe('6.1 : 1')
+		expect(helpers.shortfalls(helpers.classify(tokens).colours)).toEqual([])
+	})
+
+	it('keeps an accent that passes on white as text, even when its accent-text differs (board TqTokenSet, Zuiddrecht)', () => {
+		const tokens = {
+			'--nldesign-color-text': '#1B1C1D',
+			'--nldesign-color-accent': '#CC0000',
+			'--nldesign-color-accent-light': '#FCEDEC',
+			'--nldesign-color-accent-text': '#A30000',
+		}
+		const rows = helpers.classify(tokens).colours.flatMap((group) => group.rows)
+		const accent = rows.find((entry) => entry.name === '--nldesign-color-accent')
+		expect(accent.kind).toBe('text')
+		expect(accent.verdict).toBe('5.9 : 1')
+		expect(accent.pass).toBe(true)
+		expect(helpers.shortfalls(helpers.classify(tokens).colours)).toEqual([])
+	})
+
+	it('keeps measuring the accent as text on white when the set uses it as text', () => {
+		const same = {
+			'--nldesign-color-text': '#1B1C1D',
+			'--nldesign-color-accent': '#F28C28',
+			'--nldesign-color-accent-text': 'var(--nldesign-color-accent)',
+		}
+		const none = {
+			'--nldesign-color-text': '#1B1C1D',
+			'--nldesign-color-accent': '#F28C28',
+		}
+		;[same, none].forEach((tokens) => {
+			const accent = helpers
+				.classify(tokens)
+				.colours.flatMap((group) => group.rows)
+				.find((entry) => entry.name === '--nldesign-color-accent')
+			expect(accent.kind).toBe('text')
+			expect(accent.verdict).toBe('2.5 : 1')
+			expect(accent.pass).toBe(false)
+		})
 	})
 })

@@ -60,19 +60,14 @@ final class LoginGridValidator {
 		}
 
 		$errors = [];
-		$side = ($grid['formSide'] ?? 'start');
-		if (in_array($side, LoginGrid::FORM_SIDES, true) === false) {
+		if (in_array(($grid['formSide'] ?? 'start'), LoginGrid::FORM_SIDES, true) === false) {
 			$errors[] = ['path' => 'formSide', 'reason' => 'value'];
 		}
 
 		$widgets = ($grid['widgets'] ?? null);
-		if (is_array($widgets) === false || array_is_list($widgets) === false) {
-			$errors[] = ['path' => 'widgets', 'reason' => 'shape'];
-			return $errors;
-		}
-
-		if (count($widgets) > LoginGrid::MAX_WIDGETS) {
-			$errors[] = ['path' => 'widgets', 'reason' => 'too_many'];
+		$listReason = self::listReason(widgets: $widgets);
+		if ($listReason !== null) {
+			$errors[] = ['path' => 'widgets', 'reason' => $listReason];
 			return $errors;
 		}
 
@@ -82,6 +77,27 @@ final class LoginGridValidator {
 
 		return $errors;
 	}//end errors()
+
+	/**
+	 * Why the widgets list as a whole is refused, or null.
+	 *
+	 * @param mixed $widgets The `widgets` value.
+	 *
+	 * @return string|null `shape`, `too_many` or null.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginGrid holds the grid's pure rules.
+	 */
+	private static function listReason(mixed $widgets): ?string {
+		if (is_array($widgets) === false || array_is_list($widgets) === false) {
+			return 'shape';
+		}
+
+		if (count($widgets) > LoginGrid::MAX_WIDGETS) {
+			return 'too_many';
+		}
+
+		return null;
+	}//end listReason()
 
 	/**
 	 * The refused fields of one widget.
@@ -94,20 +110,13 @@ final class LoginGridValidator {
 	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginGrid holds the grid's pure rules.
 	 */
 	private static function widgetErrors(mixed $widget, string $path): array {
-		if (is_array($widget) === false) {
-			return [['path' => $path, 'reason' => 'shape']];
+		$refused = self::headerErrors(widget: $widget, path: $path);
+		if ($refused !== null) {
+			return $refused;
 		}
 
-		$key = ($widget['widgetKey'] ?? null);
-		if (in_array($key, LoginGrid::TYPES, true) === false) {
-			return [['path' => $path . '.widgetKey', 'reason' => 'unknown']];
-		}
-
+		$key = $widget['widgetKey'];
 		$props = ($widget['props'] ?? []);
-		if (is_array($props) === false) {
-			return [['path' => $path . '.props', 'reason' => 'shape']];
-		}
-
 		$errors = [];
 		if (LoginGrid::isPlaced(widget: $widget) === false) {
 			$errors[] = ['path' => $path, 'reason' => 'place'];
@@ -120,6 +129,32 @@ final class LoginGridValidator {
 
 		return $errors;
 	}//end widgetErrors()
+
+	/**
+	 * The refusal of a widget that is not an object, names no known widget type or has props that are not an object.
+	 *
+	 * @param mixed $widget The widget.
+	 * @param string $path Its path.
+	 *
+	 * @return list<array{path: string, reason: string}>|null The refusal, or null when the widget has its basic shape.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginGrid holds the grid's pure rules.
+	 */
+	private static function headerErrors(mixed $widget, string $path): ?array {
+		if (is_array($widget) === false) {
+			return [['path' => $path, 'reason' => 'shape']];
+		}
+
+		if (in_array(($widget['widgetKey'] ?? null), LoginGrid::TYPES, true) === false) {
+			return [['path' => $path . '.widgetKey', 'reason' => 'unknown']];
+		}
+
+		if (is_array(($widget['props'] ?? [])) === false) {
+			return [['path' => $path . '.props', 'reason' => 'shape']];
+		}
+
+		return null;
+	}//end headerErrors()
 
 	/**
 	 * Whether a widget shows something in at least one of its languages.
@@ -209,16 +244,8 @@ final class LoginGridValidator {
 	private static function valueErrors(array $values, string $path, string $key): array {
 		$errors = [];
 		foreach ($values as $name => $value) {
-			$here = $path . '.' . $name;
-			$rule = (string)$name;
-			if (is_int($name) === true) {
-				$here = $path . '[' . $name . ']';
-			}
-
-			if (is_int($name) === true || self::isLanguage(name: (string)$name) === true) {
-				$rule = $key;
-			}
-
+			$here = self::childPath(path: $path, name: $name);
+			$rule = self::ruleFor(name: $name, key: $key);
 			if (is_array($value) === true) {
 				$errors = array_merge($errors, self::valueErrors(values: $value, path: $here, key: $rule));
 				continue;
@@ -232,6 +259,38 @@ final class LoginGridValidator {
 
 		return $errors;
 	}//end valueErrors()
+
+	/**
+	 * The path of a child: `path[0]` for a list entry, `path.name` for a key.
+	 *
+	 * @param string $path The parent's path.
+	 * @param int|string $name The child's key.
+	 *
+	 * @return string The path.
+	 */
+	private static function childPath(string $path, int|string $name): string {
+		if (is_int($name) === true) {
+			return $path . '[' . $name . ']';
+		}
+
+		return $path . '.' . $name;
+	}//end childPath()
+
+	/**
+	 * The prop a value is checked as: its own key, or its parent's for a list entry or a language.
+	 *
+	 * @param int|string $name The key.
+	 * @param string $key The key the tree hangs under.
+	 *
+	 * @return string The rule.
+	 */
+	private static function ruleFor(int|string $name, string $key): string {
+		if (is_int($name) === true || self::isLanguage(name: $name) === true) {
+			return $key;
+		}
+
+		return $name;
+	}//end ruleFor()
 
 	/**
 	 * Why one value is refused, or null.
@@ -249,29 +308,39 @@ final class LoginGridValidator {
 		}
 
 		$value = trim($value);
-		$limit = CopyValues::MAX_LENGTH;
-		if ($rule === 'markdown') {
-			$limit = LoginWidgetProps::MAX_MARKDOWN;
+		$limit = LoginWidgetProps::MAX_MARKDOWN;
+		if ($rule !== 'markdown') {
+			$limit = CopyValues::MAX_LENGTH;
 		}
 
 		if (mb_strlen($value) > $limit) {
 			return 'too_long';
 		}
 
-		if ($value === '') {
-			return null;
-		}
-
-		if (in_array($rule, self::LINK_KEYS, true) === true && LoginWidgetProps::isLink(value: $value) === false) {
-			return 'address';
-		}
-
-		if ($rule === 'src' && CopyValues::isAddress(value: $value) === false) {
+		if ($value !== '' && self::addressRefused(value: $value, rule: $rule) === true) {
 			return 'address';
 		}
 
 		return null;
 	}//end leafError()
+
+	/**
+	 * Whether a non-empty value is refused as an address for the prop it belongs to.
+	 *
+	 * @param string $value The trimmed value.
+	 * @param string $rule The prop it belongs to.
+	 *
+	 * @return bool True when the prop takes an address and the value is not one.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues and LoginWidgetProps hold the value rules.
+	 */
+	private static function addressRefused(string $value, string $rule): bool {
+		if (in_array($rule, self::LINK_KEYS, true) === true) {
+			return LoginWidgetProps::isLink(value: $value) === false;
+		}
+
+		return $rule === 'src' && CopyValues::isAddress(value: $value) === false;
+	}//end addressRefused()
 
 	/**
 	 * Whether a key names a language (`nl`, `en_GB`).

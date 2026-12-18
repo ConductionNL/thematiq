@@ -5,36 +5,14 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * Loaded only while the workplace layout resolves to `light`: an administrator
- * chose it, or the active token set names it in its `layout` block and the
- * administrator left the choice to the theme.
- *
- * WHAT IT DOES. The top bar stops being the page background (or the brand
- * colour a set paints it with) and becomes a sheet of the main background with
- * the main text colour on it and a hairline under it: the same white bar as
- * the app navigation and the cards below it.
- *
- * IT REDECLARES VARIABLES, IT DOES NOT REPAINT ELEMENTS. Every design system
- * here already paints the header from variables: Nextcloud's own rules read
- * `--color-background-plain-text` and `--background-image-invert-if-bright`,
- * and the NL Design sheets read the `--nldesign-color-header-*` tokens. So the
- * rule below hands those variables new values inside the header, and the rules
- * that already win keep winning. That is also why no colour is written here:
- * the bar is the scheme's own main background, so it is white in the light and
- * dark in the dark without a second block.
- *
- * `--background-invert-if-bright` is Nextcloud's own answer to "is this scheme
- * light": `invert(100%)` in the light, where its white header icons have to
- * turn black, and `no` in the dark, which is not a filter and so leaves them
- * white.
- *
- * A header token a set or an administrator has set still wins: the component
- * tokens are tried first. The login page is left alone; its `#header` is the
- * logo's own wrapper (see `header-bar` in scripts/mapping/component-tokens.json).
- *
- * WHAT IT CANNOT DO. It cannot redraw a logo. A set whose logo was drawn for a
- * coloured bar, white artwork for one, needs a logo that reads on a light bar
- * before this layout suits it.
+ * Loaded only while the workplace layout resolves to `light` (chosen by an
+ * administrator or named in the active set's `layout` block). The top bar
+ * becomes a sheet of the main background with the main text colour and a
+ * hairline under it. It redeclares the variables Nextcloud and the NL Design
+ * sheets already paint the header from, so no colour is written here and the
+ * dark scheme needs no second block. A header token a set or administrator
+ * has set still wins. The login page is left alone. It cannot redraw a logo
+ * made for a coloured bar.
  */
 :where(body:not(#body-login)) #header,
 :where(body:not(#body-login)) header#header {
@@ -97,15 +75,16 @@ body#body-login::before {
  *
  * 68px high: Nextcloud sizes the bar AND the offset of everything under it
  * from `--header-height`, so the one variable moves both. The app grid
- * button is a 40px square on the workspace colour with the controls' radius.
+ * button is a 40px square on the workspace colour, controls' radius.
  * The search field is a 44px pill on the workspace colour with a hairline
  * edge and a regular-weight muted label; Nextcloud draws it as a translucent
  * dark bar with a bold label, which is the look of its coloured header.
  *
- * `--button-size` is the variable the library's icon-only button reads for
- * its width and minimum width, so the square is said through it, not against it.
+ * `--button-size` is what the library's icon-only button reads for its
+ * width and minimum width, so the square is said through it.
  */
 body:not(#body-login) {
+	--tq-row: 34px;
 	--header-height: 68px;
 	/* Nextcloud works out the page height once, at the root, from its own
 	 * 50px bar; with the taller bar the page would run 18px past the window. */
@@ -209,10 +188,7 @@ body:not(#body-login) {
  * decision in COORDINATOR-QUEUE 4 Dec). The panel titles keep main text: they
  * sit on the white cards. */
 :where(body:not(#body-login)) #content.app-dashboard #app-dashboard > h2 {
-	color: var(
-		--color-background-plain-text,
-		var(--color-main-text)
-	) !important;
+	color: var(--color-background-plain-text, var(--color-main-text)) !important;
 }
 
 /* The content panel's ground, one rule for every app (REVIEW-THEMATIQ 15,
@@ -247,23 +223,35 @@ body:not(#body-login) {
 	border-inline-start: 1px solid var(--color-border);
 }
 
-:where(body:not(#body-login)) :is(#content, #content-vue) #app-sidebar-vue .app-sidebar-header__desc {
+:where(body:not(#body-login))
+	:is(#content, #content-vue)
+	#app-sidebar-vue
+	.app-sidebar-header__desc {
 	padding: 12px 76px 8px 16px !important;
 }
 
-:where(body:not(#body-login)) :is(#content, #content-vue) #app-sidebar-vue .app-sidebar-header__subname {
+:where(body:not(#body-login))
+	:is(#content, #content-vue)
+	#app-sidebar-vue
+	.app-sidebar-header__subname {
 	margin-top: 2px;
 	font-size: 13px;
 	line-height: normal;
 	color: var(--color-text-maxcontrast);
 }
 
-:where(body:not(#body-login)) :is(#content, #content-vue) #app-sidebar-vue .app-sidebar__close {
+:where(body:not(#body-login))
+	:is(#content, #content-vue)
+	#app-sidebar-vue
+	.app-sidebar__close {
 	border-radius: var(--border-radius-element, 8px);
 	color: var(--color-main-text);
 }
 
-:where(body:not(#body-login)) :is(#content, #content-vue) #app-sidebar-vue .app-sidebar__tab {
+:where(body:not(#body-login))
+	:is(#content, #content-vue)
+	#app-sidebar-vue
+	.app-sidebar__tab {
 	padding: 12px 16px !important;
 }
 
@@ -380,13 +368,6 @@ body:not(#body-login) {
 	padding: 12px 16px !important;
 }
 
-:where(body:not(#body-login)) #nldesign-settings #nldesign-token-set-select {
-	height: 44px !important;
-	min-height: 44px !important;
-	padding-inline: 12px !important;
-	font-size: 16px !important;
-}
-
 :where(body:not(#body-login))
 	#nldesign-settings
 	.nldesign-token-set-selector
@@ -414,18 +395,20 @@ body:not(#body-login) {
 }
 
 :where(body:not(#body-login)) :is(#content, #content-vue) {
-	/* The navigation (REQ-TQSS-001): 34px rows in 14px, the active label 600,
-	 * a 16px icon, a 10px gap, 1px between rows, 34px action buttons; a
-	 * caption on one line in 12px semibold muted capitals, its actions at the
-	 * end. */
+	/* The navigation (REQ-TQSS-001): rows of --tq-row (34px) in 14px, the
+	 * active label 600, a 16px icon, 10px gap, 1px between rows; a caption on
+	 * one line in 12px semibold muted capitals, its actions at the end. */
 	& #app-navigation-vue {
 		& :is(.app-navigation-entry, .app-navigation-entry-link) {
-			min-height: 34px !important;
-			height: 34px;
+			min-height: var(--tq-row) !important;
+			height: var(--tq-row);
 		}
 
 		& .app-navigation-entry {
-			border-radius: var(--border-radius-element, 8px);
+			border-radius: var(
+				--thematiq-nav-radius,
+				var(--border-radius-element, 8px)
+			);
 		}
 
 		& .app-navigation-entry-link {
@@ -442,7 +425,7 @@ body:not(#body-login) {
 		& .app-navigation-entry__name {
 			font-size: 14px;
 			font-weight: 400;
-			line-height: 34px;
+			line-height: var(--tq-row);
 		}
 
 		& .app-navigation-entry.active .app-navigation-entry__name {
@@ -507,8 +490,8 @@ body:not(#body-login) {
 	/* The new-item button (NcAppNavigationNew): the filled primary, 34px in
 	 * 14px semibold. */
 	& .app-navigation-new .button-vue {
-		min-height: 34px !important;
-		height: 34px !important;
+		min-height: var(--thematiq-nav-new-height, 34px) !important;
+		height: var(--thematiq-nav-new-height, 34px) !important;
 		padding-block: 0 !important;
 		border-color: var(
 			--nldesign-color-button-primary-border,

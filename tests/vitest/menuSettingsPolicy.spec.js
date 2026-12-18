@@ -183,22 +183,28 @@ describe('the personal policy in Menu settings', () => {
 	})
 
 	it('shows a fixed switch read-only with the note', async () => {
-		const dialog = await openDialog(withPolicy(false, { showCreateRow: 'fixed' }))
+		const dialog = await openDialog(
+			withPolicy(false, { showCreateRow: 'fixed' }),
+		)
 		dialog.querySelector('#thematiq-menu-settings-tab-configuration').click()
 
-		const row = dialog.querySelector('#thematiq-menu-settings-switch-showCreateRow')
+		const row = dialog.querySelector(
+			'#thematiq-menu-settings-switch-showCreateRow',
+		)
 		expect(row.disabled).toBe(true)
 		expect(row.closest('.thematiq-menu-settings__toggle').textContent).toContain(
 			'policySetByAdmin',
 		)
-		const free = dialog.querySelector('#thematiq-menu-settings-switch-showCreateButton')
-		expect(free.disabled).toBe(false)
-		expect(free.closest('.thematiq-menu-settings__toggle').textContent).not.toContain(
-			'policySetByAdmin',
+		const free = dialog.querySelector(
+			'#thematiq-menu-settings-switch-showCreateButton',
 		)
+		expect(free.disabled).toBe(false)
+		expect(
+			free.closest('.thematiq-menu-settings__toggle').textContent,
+		).not.toContain('policySetByAdmin')
 	})
 
-	it('locks the administrator\'s pins and hidden apps of an additive list', async () => {
+	it("locks the administrator's pins and hidden apps of an additive list", async () => {
 		const data = withPolicy(
 			false,
 			{ pinned: 'additive', hidden: 'additive' },
@@ -210,9 +216,15 @@ describe('the personal policy in Menu settings', () => {
 		const adminPin = row(dialog, 'files').querySelector('[data-part="pin"]')
 		expect(adminPin.disabled).toBe(true)
 		expect(adminPin.getAttribute('title')).toBe('policySetByAdmin')
-		expect(row(dialog, 'deck').querySelector('[data-part="pin"]').disabled).toBe(false)
-		expect(row(dialog, 'notes').querySelector('[data-part="show"]').disabled).toBe(true)
-		expect(row(dialog, 'mail').querySelector('[data-part="show"]').disabled).toBe(false)
+		expect(row(dialog, 'deck').querySelector('[data-part="pin"]').disabled).toBe(
+			false,
+		)
+		expect(
+			row(dialog, 'notes').querySelector('[data-part="show"]').disabled,
+		).toBe(true)
+		expect(
+			row(dialog, 'mail').querySelector('[data-part="show"]').disabled,
+		).toBe(false)
 		expect(dialog.querySelector('[data-part="set-by-admin"]').textContent).toBe(
 			'policySetByAdminItems',
 		)
@@ -227,20 +239,34 @@ describe('the personal policy in Menu settings', () => {
 
 	it('locks the order and the external apps when they are fixed', async () => {
 		const dialog = await openDialog(
-			withPolicy(false, { order: 'fixed', pinned: 'fixed', externalApps: 'fixed' }),
+			withPolicy(false, {
+				order: 'fixed',
+				pinned: 'fixed',
+				externalApps: 'fixed',
+			}),
 		)
 
-		expect(row(dialog, 'dossiq').querySelector('[data-part="up"]').disabled).toBe(true)
-		expect(row(dialog, 'dossiq').querySelector('[data-part="pin"]').disabled).toBe(true)
-		expect(dialog.querySelector('[data-part="add-external"]').disabled).toBe(true)
+		expect(
+			row(dialog, 'dossiq').querySelector('[data-part="up"]').disabled,
+		).toBe(true)
+		expect(
+			row(dialog, 'dossiq').querySelector('[data-part="pin"]').disabled,
+		).toBe(true)
+		expect(dialog.querySelector('[data-part="add-external"]').disabled).toBe(
+			true,
+		)
 	})
 
 	it('leaves everything editable for a person when every key is free', async () => {
 		const dialog = await openDialog(withPolicy(false, {}))
 
 		expect(dialog.querySelector('[data-part="set-by-admin"]')).toBeNull()
-		expect(row(dialog, 'dossiq').querySelector('[data-part="up"]').disabled).toBe(false)
-		expect(dialog.querySelector('[data-part="add-external"]').disabled).toBe(false)
+		expect(
+			row(dialog, 'dossiq').querySelector('[data-part="up"]').disabled,
+		).toBe(false)
+		expect(dialog.querySelector('[data-part="add-external"]').disabled).toBe(
+			false,
+		)
 	})
 
 	it('lets the administrator choose the policy per key and saves it with the defaults', async () => {
@@ -248,14 +274,18 @@ describe('the personal policy in Menu settings', () => {
 		dialog.querySelector('#thematiq-menu-settings-tab-configuration').click()
 
 		const selects = Array.from(dialog.querySelectorAll('select[data-policy]'))
-		expect(selects.map((s) => s.getAttribute('data-policy'))).toEqual(Object.keys(FREE))
+		expect(selects.map((s) => s.getAttribute('data-policy'))).toEqual(
+			Object.keys(FREE),
+		)
 		const options = (key) =>
-			Array.from(dialog.querySelector('select[data-policy="' + key + '"]').options).map(
-				(o) => o.value,
-			)
+			Array.from(
+				dialog.querySelector('select[data-policy="' + key + '"]').options,
+			).map((o) => o.value)
 		expect(options('pinned')).toEqual(['free', 'additive', 'fixed'])
 		expect(options('showCreateRow')).toEqual(['free', 'fixed'])
-		expect(dialog.querySelector('select[data-policy="hidden"]').value).toBe('additive')
+		expect(dialog.querySelector('select[data-policy="hidden"]').value).toBe(
+			'additive',
+		)
 
 		const pinned = dialog.querySelector('select[data-policy="pinned"]')
 		pinned.value = 'additive'
@@ -271,7 +301,7 @@ describe('the personal policy in Menu settings', () => {
 		})
 	})
 
-	it('offers no policy choice in the person\'s own scope', async () => {
+	it("offers no policy choice in the person's own scope", async () => {
 		const dialog = await openDialog(withPolicy(false, {}))
 		dialog.querySelector('#thematiq-menu-settings-tab-configuration').click()
 

@@ -66,10 +66,7 @@
 			window.ThematiqPanels !== undefined
 			&& window.ThematiqPanels.current() === 'own-tokens'
 		) {
-			set(
-				'#thematiq-lead-line',
-				tokens() + ', ' + deprecated(),
-			)
+			set('#thematiq-lead-line', tokens() + ', ' + deprecated())
 		}
 	}
 

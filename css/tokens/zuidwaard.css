@@ -56,6 +56,10 @@
 
 	/* Logo image */
 	--nldesign-logo-url: url('../../img/logos/zuidwaard.svg');
+	/* Login card logo box. */
+	--thematiq-login-logo-top: 22px;
+	--thematiq-login-logo-box-width: 196px;
+	--thematiq-login-logo-height: 56px;
 	/* The logo is the mark with the wordmark, 3.51 times as wide as it is
 	 * high. 112px gives it 32px of height in Nextcloud's header. */
 	--nldesign-logo-width: 112px;

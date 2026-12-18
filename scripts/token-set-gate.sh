@@ -24,6 +24,9 @@ node scripts/update-coverage-claims.mjs > /dev/null
 # render, so a sync that forgets this step fails rather than publishing stale
 # coverage claims.
 node scripts/audit-token-sets.mjs --markdown > /dev/null
+# The OPcache copy of token-sets.json the app reads instead of decoding it
+# (lib/Service/CompiledJsonFile.php); CompiledManifestTest fails while it is stale.
+php scripts/compile-manifest.php > /dev/null
 # The sync's per-set retry narrows the gate to the tests that failed: a PHPUnit
 # --filter pattern, and/or the vitest spec files to run. The run that accepts
 # the result is always the full gate.
@@ -55,4 +58,5 @@ npx vitest run \
 	tests/vitest/schoolTokenSets.spec.js \
 	tests/vitest/publicBridgeRoleLayer.spec.js \
 	tests/vitest/componentScopesGenerator.spec.js \
-	tests/vitest/workplaceLayout.spec.js
+	tests/vitest/workplaceLayout.spec.js \
+	tests/vitest/tokenOverrideSharedSelectors.spec.js

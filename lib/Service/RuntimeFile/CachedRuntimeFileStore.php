@@ -33,8 +33,9 @@ use Throwable;
  * lookup in the file cache (~0.5 ms). The answers are kept under a generation
  * that every `write()` and `delete()` through this store replaces, so a change
  * shows on the next request on every server that shares the cache. Without a
- * cache every call goes to the store, as before. Reads, listings and revisions
- * always go to the store.
+ * cache the store lists a directory once per request and the existence
+ * questions about it are answered from that listing; a write or delete through
+ * this store drops it. Reads, listings and revisions always go to the store.
  *
  * @spec openspec/specs/runtime-file-storage/spec.md
  */
@@ -76,6 +77,21 @@ final class CachedRuntimeFileStore implements RuntimeFileStore {
 	private ?string $generation = null;
 
 	/**
+	 * Without a cache: the names each directory held when it was first asked
+	 * about in this request, as keys. Emptied by a write or delete.
+	 *
+	 * @var array<string, array<string, true>>
+	 */
+	private array $listings = [];
+
+	/**
+	 * The name policy, for the same refusal the store gives.
+	 *
+	 * @var RuntimeFileNames
+	 */
+	private readonly RuntimeFileNames $names;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param AppDataRuntimeFileStore $store The store that holds the files.
@@ -87,6 +103,7 @@ final class CachedRuntimeFileStore implements RuntimeFileStore {
 		private readonly AppDataRuntimeFileStore $store,
 		ICacheFactory $cacheFactory,
 	) {
+		$this->names = new RuntimeFileNames();
 		try {
 			if ($cacheFactory->isAvailable() === true) {
 				$this->cache = $cacheFactory->createDistributed(self::CACHE_PREFIX);
@@ -123,6 +140,7 @@ final class CachedRuntimeFileStore implements RuntimeFileStore {
 		try {
 			$this->store->write(name: $name, content: $content);
 		} finally {
+			$this->listings = [];
 			$this->renewGeneration();
 		}
 	}//end write()
@@ -139,7 +157,7 @@ final class CachedRuntimeFileStore implements RuntimeFileStore {
 	public function exists(string $name): bool {
 		$cache = $this->cache;
 		if ($cache === null) {
-			return $this->store->exists(name: $name);
+			return $this->listedInRequest(name: $name);
 		}
 
 		$key = 'exists/' . $this->generation() . '/' . sha1($name);
@@ -160,6 +178,28 @@ final class CachedRuntimeFileStore implements RuntimeFileStore {
 	}//end exists()
 
 	/**
+	 * Without a cache: whether the store holds a file, from one listing of its directory per request.
+	 *
+	 * A themed page asks about up to fifteen logo names in one directory (the
+	 * dark, emblem and watermark variants, each in five extensions), and the
+	 * store answers each with its own file cache lookup. One listing answers
+	 * them all. The listing holds the same allowed names the store would find.
+	 *
+	 * @param string $name An allowed name.
+	 *
+	 * @return bool True when it does.
+	 */
+	private function listedInRequest(string $name): bool {
+		$this->names->assertAllowed(name: $name);
+		[$directory] = $this->names->split(name: $name);
+		if (isset($this->listings[$directory]) === false) {
+			$this->listings[$directory] = array_fill_keys($this->store->listDirectory(directory: $directory), true);
+		}
+
+		return isset($this->listings[$directory][$name]);
+	}//end listedInRequest()
+
+	/**
 	 * Delete a file, and replace the generation so every server sees it.
 	 *
 	 * @param string $name An allowed name.
@@ -172,6 +212,7 @@ final class CachedRuntimeFileStore implements RuntimeFileStore {
 		try {
 			$this->store->delete(name: $name);
 		} finally {
+			$this->listings = [];
 			$this->renewGeneration();
 		}
 	}//end delete()

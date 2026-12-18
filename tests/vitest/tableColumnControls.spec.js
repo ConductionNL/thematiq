@@ -61,7 +61,9 @@ describe('table column controls', () => {
 	})
 
 	afterEach(() => {
-		document.querySelectorAll('.thematiq-column-filter').forEach((el) => el.remove())
+		document
+			.querySelectorAll('.thematiq-column-filter')
+			.forEach((el) => el.remove())
 		document.body.innerHTML = ''
 		delete window.ThematiqTableColumnControls
 	})
@@ -79,7 +81,9 @@ describe('table column controls', () => {
 	it('skips a spanning header and the visually hidden Actions header', () => {
 		expect(header(2).querySelector('.thematiq-column-head')).toBeNull()
 		expect(header(3).querySelector('.thematiq-column-head')).toBeNull()
-		expect(header(3).querySelector('.hidden-visually').textContent).toBe('Actions')
+		expect(header(3).querySelector('.hidden-visually').textContent).toBe(
+			'Actions',
+		)
 	})
 
 	it('wires a table only once', () => {
@@ -92,13 +96,27 @@ describe('table column controls', () => {
 	it('sorts ascending, then descending, with numbers in order', () => {
 		const sort = header(0).querySelector('.thematiq-column-head__sort')
 		sort.click()
-		expect(names()).toEqual(['Amsterdam', 'Utrecht', 'zuiddrecht 9', 'zuiddrecht 10'])
+		expect(names()).toEqual([
+			'Amsterdam',
+			'Utrecht',
+			'zuiddrecht 9',
+			'zuiddrecht 10',
+		])
 		expect(header(0).getAttribute('aria-sort')).toBe('ascending')
-		expect(sort.classList.contains('thematiq-column-head__sort--sorted')).toBe(true)
+		expect(sort.classList.contains('thematiq-column-head__sort--sorted')).toBe(
+			true,
+		)
 		sort.click()
-		expect(names()).toEqual(['zuiddrecht 10', 'zuiddrecht 9', 'Utrecht', 'Amsterdam'])
+		expect(names()).toEqual([
+			'zuiddrecht 10',
+			'zuiddrecht 9',
+			'Utrecht',
+			'Amsterdam',
+		])
 		expect(header(0).getAttribute('aria-sort')).toBe('descending')
-		expect(sort.classList.contains('thematiq-column-head__sort--descending')).toBe(true)
+		expect(
+			sort.classList.contains('thematiq-column-head__sort--descending'),
+		).toBe(true)
 	})
 
 	it('moves the sort mark to the column sorted last', () => {
@@ -106,7 +124,12 @@ describe('table column controls', () => {
 		header(1).querySelector('.thematiq-column-head__sort').click()
 		expect(header(0).hasAttribute('aria-sort')).toBe(false)
 		expect(header(1).getAttribute('aria-sort')).toBe('ascending')
-		expect(names()).toEqual(['Amsterdam', 'zuiddrecht 9', 'Utrecht', 'zuiddrecht 10'])
+		expect(names()).toEqual([
+			'Amsterdam',
+			'zuiddrecht 9',
+			'Utrecht',
+			'zuiddrecht 10',
+		])
 	})
 
 	it('filters on ticked values and shows the filter as active', () => {
@@ -116,13 +139,19 @@ describe('table column controls', () => {
 		expect(dialog.getAttribute('role')).toBe('dialog')
 		expect(filter.getAttribute('aria-expanded')).toBe('true')
 		const options = Array.from(dialog.querySelectorAll('input[type="checkbox"]'))
-		expect(options.map((box) => box.value)).toEqual(['Failed', 'Running', 'Scheduled'])
+		expect(options.map((box) => box.value)).toEqual([
+			'Failed',
+			'Running',
+			'Scheduled',
+		])
 		options[2].checked = true
 		dialog.querySelector('.thematiq-column-filter__button--primary').click()
 		expect(names()).toEqual(['Utrecht', 'zuiddrecht 10'])
 		expect(document.querySelector('.thematiq-column-filter')).toBeNull()
 		expect(filter.getAttribute('aria-label')).toBe('Filter by Status (active)')
-		expect(filter.classList.contains('thematiq-column-head__filter--active')).toBe(true)
+		expect(
+			filter.classList.contains('thematiq-column-head__filter--active'),
+		).toBe(true)
 		expect(document.activeElement).toBe(filter)
 	})
 
@@ -133,8 +162,14 @@ describe('table column controls', () => {
 		document.querySelector('.thematiq-column-filter__button--primary').click()
 		expect(names()).toEqual(['Amsterdam'])
 		filter.click()
-		expect(document.querySelectorAll('.thematiq-column-filter input')[0].checked).toBe(true)
-		document.querySelector('.thematiq-column-filter__button:not(.thematiq-column-filter__button--primary)').click()
+		expect(
+			document.querySelectorAll('.thematiq-column-filter input')[0].checked,
+		).toBe(true)
+		document
+			.querySelector(
+				'.thematiq-column-filter__button:not(.thematiq-column-filter__button--primary)',
+			)
+			.click()
 		expect(names()).toHaveLength(4)
 		expect(filter.getAttribute('aria-label')).toBe('Filter by Status')
 	})
@@ -150,9 +185,13 @@ describe('table column controls', () => {
 		const dialog = document.querySelector('.thematiq-column-filter')
 		expect(dialog.querySelector('input[type="checkbox"]')).toBeNull()
 		const input = dialog.querySelector('.thematiq-column-filter__input')
-		expect(dialog.querySelector('.thematiq-column-filter__label').textContent).toBe('Contains')
+		expect(
+			dialog.querySelector('.thematiq-column-filter__label').textContent,
+		).toBe('Contains')
 		input.value = 'ZUID'
-		input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+		input.dispatchEvent(
+			new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+		)
 		expect(names()).toEqual(['zuiddrecht 10', 'zuiddrecht 9'])
 	})
 
@@ -160,9 +199,11 @@ describe('table column controls', () => {
 		const filter = header(0).querySelector('.thematiq-column-head__filter')
 		filter.click()
 		const dialog = document.querySelector('.thematiq-column-filter')
-		dialog.querySelector('input').dispatchEvent(
-			new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
-		)
+		dialog
+			.querySelector('input')
+			.dispatchEvent(
+				new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+			)
 		expect(document.querySelector('.thematiq-column-filter')).toBeNull()
 		expect(filter.getAttribute('aria-expanded')).toBe('false')
 		expect(document.activeElement).toBe(filter)
@@ -190,9 +231,9 @@ describe('table column controls', () => {
 		await new Promise((resolve) => setTimeout(resolve, 0))
 		header(1).querySelector('.thematiq-column-head__filter').click()
 		const dialog = document.querySelector('.thematiq-column-filter')
-		expect(dialog.querySelector('.thematiq-column-filter__hint').textContent).toBe(
-			'No values to filter on',
-		)
+		expect(
+			dialog.querySelector('.thematiq-column-filter__hint').textContent,
+		).toBe('No values to filter on')
 		header(0).querySelector('.thematiq-column-head__sort').click()
 		expect(document.querySelector('tbody tr').hidden).toBe(false)
 	})

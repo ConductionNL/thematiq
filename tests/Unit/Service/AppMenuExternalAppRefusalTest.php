@@ -19,14 +19,17 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\AppMenuExternalApp;
+use OCA\Thematiq\Service\AppMenuExternalAppFields;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A list of external apps is refused as a whole when one part is not allowed.
  */
 #[CoversClass(AppMenuExternalApp::class)]
+#[UsesClass(AppMenuExternalAppFields::class)]
 final class AppMenuExternalAppRefusalTest extends TestCase {
 
 	/**
@@ -48,6 +51,29 @@ final class AppMenuExternalAppRefusalTest extends TestCase {
 		$this->assertSame(expected: 'wiki', actual: $clean[0]['id']);
 		$this->assertSame(expected: ['library' => 'shield'], actual: $clean[0]['icon']);
 	}//end testAValidListIsKept()
+
+	/**
+	 * A title and payoff may be a map of language to text; each language reads its own.
+	 *
+	 * @return void
+	 */
+	public function testATitleAndPayoffMayBeWordsPerLanguage(): void {
+		$app = array_merge(
+			self::app(),
+			[
+				'title' => ['nl' => 'Documentair systeem', 'en' => 'Records system'],
+				'payoff' => ['nl' => 'archief van het ministerie', 'en' => "the ministry's archive"],
+			]
+		);
+
+		$clean = AppMenuExternalApp::clean(app: $app, index: 0);
+
+		$this->assertSame(expected: ['nl' => 'archief van het ministerie', 'en' => "the ministry's archive"], actual: $clean['payoff']);
+		$this->assertSame(expected: 'Records system', actual: AppMenuExternalApp::inLanguage(value: $clean['title'], language: 'en_GB'));
+		$this->assertSame(expected: 'Documentair systeem', actual: AppMenuExternalApp::inLanguage(value: $clean['title'], language: 'nl'));
+		$this->assertSame(expected: 'Documentair systeem', actual: AppMenuExternalApp::inLanguage(value: $clean['title'], language: 'de'));
+		$this->assertSame(expected: 'Wiki', actual: AppMenuExternalApp::inLanguage(value: 'Wiki', language: 'en'));
+	}//end testATitleAndPayoffMayBeWordsPerLanguage()
 
 	/**
 	 * More than MAX apps, a keyed list or a list with a non-array entry is refused.
@@ -72,6 +98,11 @@ final class AppMenuExternalAppRefusalTest extends TestCase {
 			'url too long' => [['url' => 'https://wiki.example.org/' . str_repeat('a', 2000)]],
 			'icon not an array' => [['icon' => 'shield']],
 			'icon with two members' => [['icon' => ['library' => 'shield', 'upload' => 'x']]],
+			'title map keyed by a non-language' => [['title' => ['wiki' => 'Wiki']]],
+			'title map with markup' => [['title' => ['nl' => 'Wiki', 'en' => '<b>Wiki</b>']]],
+			'title map without text' => [['title' => ['nl' => '', 'en' => '']]],
+			'empty title map' => [['title' => []]],
+			'payoff map with a list value' => [['payoff' => ['nl' => ['archief']]]],
 		];
 	}//end badFields()
 

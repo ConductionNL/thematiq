@@ -48,7 +48,20 @@ function tile(id) {
 	)
 }
 
-const APPS = ['files', 'dossiq', 'calendar', 'pipelinq', 'mail', 'contacts', 'deck', 'photos', 'activity', 'talk', 'notes', 'tasks']
+const APPS = [
+	'files',
+	'dossiq',
+	'calendar',
+	'pipelinq',
+	'mail',
+	'contacts',
+	'deck',
+	'photos',
+	'activity',
+	'talk',
+	'notes',
+	'tasks',
+]
 
 function header(open) {
 	document.body.innerHTML =
@@ -92,13 +105,31 @@ function menu(walkthrough, settings = {}) {
 		labels: LABELS,
 		order: [],
 		pins: [],
-		settings: { style: 'workplace', columns: 4, rows: 6, rowsAboveFold: 2, showCreateButton: false, showCreateRow: false, ...settings },
+		settings: {
+			style: 'workplace',
+			columns: 4,
+			rows: 6,
+			rowsAboveFold: 2,
+			showCreateButton: false,
+			showCreateRow: false,
+			...settings,
+		},
 		walkthrough,
 	}
 }
 
-const DUE = { seen: '', progress: '', appVersion: '9.9.9', replayLabel: 'Replay walkthrough' }
-const SEEN = { seen: '9.9.9', progress: '', appVersion: '9.9.9', replayLabel: 'Replay walkthrough' }
+const DUE = {
+	seen: '',
+	progress: '',
+	appVersion: '9.9.9',
+	replayLabel: 'Replay walkthrough',
+}
+const SEEN = {
+	seen: '9.9.9',
+	progress: '',
+	appVersion: '9.9.9',
+	replayLabel: 'Replay walkthrough',
+}
 
 /** A stand-in for the bundle's global. */
 function fakeTour() {
@@ -123,7 +154,10 @@ function fakeTour() {
 describe('the apps menu walkthrough in the menu script', () => {
 	beforeEach(() => {
 		window.ThematiqMenuSettingsDialog = { open: vi.fn() }
-		global.OC = { filePath: (app, type, file) => `/apps/${app}/${type}/${file}`, generateUrl: (u) => u }
+		global.OC = {
+			filePath: (app, type, file) => `/apps/${app}/${type}/${file}`,
+			generateUrl: (u) => u,
+		}
 	})
 
 	afterEach(() => {
@@ -131,7 +165,9 @@ describe('the apps menu walkthrough in the menu script', () => {
 			window.thematiqAppMenuObserver.disconnect()
 		}
 		document.body.innerHTML = ''
-		document.head.querySelectorAll('script[data-thematiq-menu-walkthrough]').forEach((el) => el.remove())
+		document.head
+			.querySelectorAll('script[data-thematiq-menu-walkthrough]')
+			.forEach((el) => el.remove())
 		delete window.thematiqMenuWalkthrough
 		delete global.OCP
 		delete global.OC
@@ -145,21 +181,35 @@ describe('the apps menu walkthrough in the menu script', () => {
 		await loadScript()
 		const grid = document.querySelector('.app-menu__grid')
 		const id = (ref) => document.querySelector(`[data-walkthrough-id="${ref}"]`)
-		expect(id('apps-menu-button')).toBe(document.querySelector('.app-menu__waffle'))
+		expect(id('apps-menu-button')).toBe(
+			document.querySelector('.app-menu__waffle'),
+		)
 		// The Apps step rings the first apps: an empty frame over them, in the grid, hidden from assistive tech.
-		expect(id('apps-menu-list')).toBe(grid.querySelector(':scope > [data-thematiq-row="first-apps"]'))
+		expect(id('apps-menu-list')).toBe(
+			grid.querySelector(':scope > [data-thematiq-row="first-apps"]'),
+		)
 		expect(id('apps-menu-list').getAttribute('aria-hidden')).toBe('true')
 		// The side cards are set beside the menu's panel.
 		expect(id('apps-menu-panel')).not.toBeNull()
 		expect(id('apps-menu-panel').contains(grid)).toBe(true)
-		expect(id('apps-menu-more')).toBe(grid.querySelector('[data-thematiq-row="toggle"]'))
+		expect(id('apps-menu-more')).toBe(
+			grid.querySelector('[data-thematiq-row="toggle"]'),
+		)
 		expect(id('apps-menu-first-entry').style.order).toBe('100')
 		// No app is pinned: the menu's corner of the bar.
-		expect(id('apps-menu-pins')).toBe(document.querySelector('#header .app-menu'))
-		expect(id('apps-menu-settings')).toBe(grid.querySelector('.thematiq-app-menu__settings'))
+		expect(id('apps-menu-pins')).toBe(
+			document.querySelector('#header .app-menu'),
+		)
+		expect(id('apps-menu-settings')).toBe(
+			grid.querySelector('.thematiq-app-menu__settings'),
+		)
 		// The Create row is off: no hook, so its optional step is skipped.
 		expect(id('apps-menu-create')).toBeNull()
-		expect(document.querySelectorAll('[data-walkthrough-id="apps-menu-first-entry"]')).toHaveLength(1)
+		expect(
+			document.querySelectorAll(
+				'[data-walkthrough-id="apps-menu-first-entry"]',
+			),
+		).toHaveLength(1)
 	})
 
 	it('leaves the hooks out without the tour state', async () => {
@@ -173,15 +223,21 @@ describe('the apps menu walkthrough in the menu script', () => {
 		installState(menu({ ...DUE }))
 		const waffle = header(false)
 		await loadScript()
-		expect(document.querySelector('script[data-thematiq-menu-walkthrough]')).toBeNull()
+		expect(
+			document.querySelector('script[data-thematiq-menu-walkthrough]'),
+		).toBeNull()
 		waffle.click()
 		await tick()
-		const script = document.querySelector('script[data-thematiq-menu-walkthrough]')
+		const script = document.querySelector(
+			'script[data-thematiq-menu-walkthrough]',
+		)
 		expect(script).not.toBeNull()
-		expect(script.getAttribute('src')).toBe('/apps/thematiq/js/vendor/menuWalkthrough.js')
+		expect(script.getAttribute('src')).toBe(
+			'/apps/thematiq/js/vendor/menuWalkthrough.js',
+		)
 	})
 
-	it('starts the tour inside the menu\'s popover with the state, once per page', async () => {
+	it("starts the tour inside the menu's popover with the state, once per page", async () => {
 		const tour = fakeTour()
 		installState(menu({ ...DUE }, { showCreateRow: true }))
 		const waffle = header(false)
@@ -216,7 +272,10 @@ describe('the apps menu walkthrough in the menu script', () => {
 
 		installState(menu({ ...DUE }))
 		waffle = header(false)
-		document.body.insertAdjacentHTML('beforeend', '<div data-thematiq-setup-wizard></div>')
+		document.body.insertAdjacentHTML(
+			'beforeend',
+			'<div data-thematiq-setup-wizard></div>',
+		)
 		await loadScript()
 		waffle.click()
 		await tick()
@@ -225,12 +284,22 @@ describe('the apps menu walkthrough in the menu script', () => {
 
 	it('is due again for progress left part-way, and opens the menu by itself for an immediate start', async () => {
 		const tour = fakeTour()
-		installState(menu({ ...SEEN, progress: '{"tourId":"apps-menu","stepId":"open","index":0,"immediate":true}' }))
+		installState(
+			menu({
+				...SEEN,
+				progress:
+					'{"tourId":"apps-menu","stepId":"open","index":0,"immediate":true}',
+			}),
+		)
 		header(false)
 		await loadScript()
 		await new Promise((r) => setTimeout(r, 0))
 		await tick()
-		expect(document.querySelector('.app-menu__waffle').getAttribute('aria-expanded')).toBe('true')
+		expect(
+			document
+				.querySelector('.app-menu__waffle')
+				.getAttribute('aria-expanded'),
+		).toBe('true')
 		expect(tour.start).toHaveBeenCalledTimes(1)
 	})
 
@@ -243,11 +312,21 @@ describe('the apps menu walkthrough in the menu script', () => {
 		window.matchMedia = () => ({ matches: true })
 		document.hasFocus = () => true
 		// Opened by resting the pointer on the button: a look that closes on leave.
-		waffle.dispatchEvent(new MouseEvent('pointerover', { bubbles: true, relatedTarget: document.getElementById('elsewhere') }))
+		waffle.dispatchEvent(
+			new MouseEvent('pointerover', {
+				bubbles: true,
+				relatedTarget: document.getElementById('elsewhere'),
+			}),
+		)
 		vi.advanceTimersByTime(200)
 		await tick()
 		expect(tour.start).toHaveBeenCalledTimes(1)
-		waffle.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: document.getElementById('elsewhere') }))
+		waffle.dispatchEvent(
+			new MouseEvent('pointerout', {
+				bubbles: true,
+				relatedTarget: document.getElementById('elsewhere'),
+			}),
+		)
 		vi.advanceTimersByTime(500)
 		expect(waffle.getAttribute('aria-expanded')).toBe('true')
 		// A click on the grid button does not close it either.
@@ -264,13 +343,19 @@ describe('the apps menu walkthrough in the menu script', () => {
 		await tick()
 		const seen = []
 		document.addEventListener('keydown', (e) => seen.push(e.key))
-		document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
-		document.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape', bubbles: true }))
+		document.dispatchEvent(
+			new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+		)
+		document.dispatchEvent(
+			new KeyboardEvent('keyup', { key: 'Escape', bubbles: true }),
+		)
 		expect(tour.close).toHaveBeenCalledTimes(1)
 		expect(seen).toEqual([])
 		expect(waffle.getAttribute('aria-expanded')).toBe('true')
 		// A second Escape belongs to the menu again.
-		document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+		document.dispatchEvent(
+			new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+		)
 		expect(seen).toEqual(['Escape'])
 	})
 
@@ -285,7 +370,11 @@ describe('the apps menu walkthrough in the menu script', () => {
 		await tick()
 		vi.advanceTimersByTime(150)
 		await tick()
-		expect(document.querySelector('.app-menu__waffle').getAttribute('aria-expanded')).toBe('true')
+		expect(
+			document
+				.querySelector('.app-menu__waffle')
+				.getAttribute('aria-expanded'),
+		).toBe('true')
 		expect(tour.start).toHaveBeenCalledTimes(1)
 		expect(tour.starts[0].mode).toBe('replay')
 	})

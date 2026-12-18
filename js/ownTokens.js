@@ -157,7 +157,9 @@
 			event.stopPropagation()
 			var open = menu.hidden
 			Array.prototype.forEach.call(
-				document.querySelectorAll('.nldesign-own-token-actions [role="menu"]'),
+				document.querySelectorAll(
+					'.nldesign-own-token-actions [role="menu"]',
+				),
 				function (other) {
 					other.hidden = true
 					other.previousSibling.setAttribute('aria-expanded', 'false')
@@ -408,9 +410,15 @@
 					},
 					{
 						label: t('thematiq', 'Deprecate'),
-						name: t('thematiq', 'Deprecate {name}', { name: token.name }),
+						name: t('thematiq', 'Deprecate {name}', {
+							name: token.name,
+						}),
 						run: function (from) {
-							openDeprecationDialog(from, token.name, token.deprecation)
+							openDeprecationDialog(
+								from,
+								token.name,
+								token.deprecation,
+							)
 						},
 					},
 					{
@@ -481,7 +489,7 @@
 			if (record.replacement) {
 				replacement = code(record.replacement)
 			}
-			// Its own line under the severity, so the Replacement column holds only the replacement.
+			// Its own line under the replacement, as TqOwnTokens draws it.
 			var when = document.createElement('div')
 			when.className = 'nldesign-deprecation-when'
 			when.textContent =
@@ -537,8 +545,8 @@
 
 			row.append(
 				cell([code(record.token)]),
-				cell([severityPill(record), when]),
-				cell([replacement], 'nldesign-deprecation-replacement'),
+				cell([severityPill(record)]),
+				cell([replacement, when], 'nldesign-deprecation-replacement'),
 				cell(message, 'nldesign-own-token-about'),
 				actions,
 			)

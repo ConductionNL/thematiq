@@ -216,6 +216,34 @@ class ConfigImportTest extends TestCase {
 	}//end testSuccessfulImportExitsZeroAndPrintsSections()
 
 	/**
+	 * An applied import that reports a revision and a hash carries both into the audit entry.
+	 *
+	 * @return void
+	 */
+	public function testAppliedImportAuditsItsRevisionAndHash(): void {
+		$path = $this->writeBundleFile(content: '{"format":"nldesign-config-bundle","bundleVersion":1}');
+
+		$this->service->method('import')->willReturn(
+			[
+				'valid' => true,
+				'dryRun' => false,
+				'applied' => true,
+				'sections' => ['config' => ['tokenSet' => 'utrecht']],
+				'revision' => '7',
+				'hash' => 'abc123',
+			]
+		);
+		$this->audit->expects($this->once())
+			->method('log')
+			->with(
+				'config_imported',
+				['source' => 'occ', 'sections' => ['config' => ['tokenSet' => 'utrecht']], 'revision' => '7', 'hash' => 'abc123']
+			);
+
+		$this->assertSame(expected: 0, actual: $this->tester->execute(['file' => $path]));
+	}//end testAppliedImportAuditsItsRevisionAndHash()
+
+	/**
 	 * A service-level exception is exit 1.
 	 *
 	 * @return void

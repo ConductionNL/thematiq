@@ -104,17 +104,19 @@ describe('navigation width', () => {
 describe('the selected navigation entry: light tint with a straight rail', () => {
 	const sheet = rules('css/navigation-active-rail.css')
 
-	it('tints the entry with the primary tint and draws the rail inset, square unless the set names a radius', () => {
+	it('tints the entry with the primary tint unless the set names one, and draws the rail inset, square unless the set names a radius', () => {
 		const entry = sheet.find(
 			(rule) => 'background-color' in rule.decls && !/rtl/.test(rule.selector),
 		)
 		expect(entry.decls['background-color'].value).toBe(
-			'var( --nldesign-color-primary-light, var(--color-primary-element-light) )',
+			'var( --thematiq-navigation-rail-background, var(--nldesign-color-primary-light, var(--color-primary-element-light)) )',
 		)
 		expect(entry.decls['box-shadow'].value).toBe(
 			'inset var(--thematiq-navigation-rail-width, 2px) 0 0 0 var(--nldesign-color-primary, var(--color-primary-element))',
 		)
-		expect(entry.decls['border-radius'].value).toBe('var(--thematiq-navigation-rail-radius, 0)')
+		expect(entry.decls['border-radius'].value).toBe(
+			'var(--thematiq-navigation-rail-radius, 0)',
+		)
 	})
 
 	it('mirrors the rail for right-to-left pages', () => {
@@ -124,7 +126,9 @@ describe('the selected navigation entry: light tint with a straight rail', () =>
 
 	it('labels it in the primary, in 700 unless the set names a weight', () => {
 		const link = sheet.find((rule) => 'font-weight' in rule.decls)
-		expect(link.decls['font-weight'].value).toBe('var(--thematiq-navigation-rail-weight, 700)')
+		expect(link.decls['font-weight'].value).toBe(
+			'var(--thematiq-navigation-rail-weight, 700)',
+		)
 		expect(link.decls.color.value).toBe(
 			'var( --nldesign-component-navigation-active-color, var(--nldesign-color-primary, var(--color-primary-element)) )',
 		)
@@ -356,7 +360,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 		expect(listed).toEqual([])
 	})
 
-	it('only the Rijkshuisstijl, La Frankendesk, Conduction 2026, Zuiddrecht, KVK, Baarn and Zuidwaard name a newer layout option among the shipped sets', () => {
+	it('only the Rijkshuisstijl, La Frankendesk, Conduction 2026, Zuiddrecht, KVK, Baarn, Zeeland, Zuidwaard, Common Ground, Office EU and Proxy Services name a newer layout option among the shipped sets', () => {
 		const sets = JSON.parse(read('token-sets.json'))
 		const naming = sets
 			.filter(
@@ -373,7 +377,10 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 			)
 			.map((entry) => [entry.id, entry.layout])
 		expect(naming).toEqual([
-			['rijkshuisstijl', { workplace_layout: 'light', header_style: 'workplace' }],
+			[
+				'rijkshuisstijl',
+				{ workplace_layout: 'light', header_style: 'workplace' },
+			],
 			[
 				'frankendesk',
 				{
@@ -390,7 +397,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 				{
 					workplace_layout: 'light',
 					navigation_width: 264,
-					navigation_active_style: 'soft',
+					navigation_active_style: 'rail',
 					header_style: 'workplace',
 				},
 			],
@@ -429,6 +436,18 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 				},
 			],
 			[
+				'zeeland',
+				{
+					workplace_layout: 'light',
+					brand_stripe: true,
+					brand_stripe_edge: 'bottom',
+					navigation_width: 264,
+					navigation_active_style: 'rail',
+					header_style: 'workplace',
+					workplace_bar_logo: 'wordmark',
+				},
+			],
+			[
 				'zuidwaard',
 				{
 					workplace_layout: 'light',
@@ -437,6 +456,36 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					navigation_width: 264,
 					navigation_active_style: 'rail',
 					header_style: 'workplace',
+				},
+			],
+			[
+				'commonground',
+				{
+					brand_stripe: true,
+					brand_stripe_edge: 'top',
+					navigation_width: 264,
+					navigation_active_style: 'rail',
+				},
+			],
+			[
+				'officeeu',
+				{
+					workplace_layout: 'light',
+					brand_stripe: true,
+					brand_stripe_edge: 'top',
+					navigation_width: 264,
+					navigation_active_style: 'rail',
+					header_style: 'dark',
+				},
+			],
+			[
+				'proxyservices',
+				{
+					workplace_layout: 'light',
+					header_style: 'workplace',
+					brand_stripe: true,
+					navigation_width: 264,
+					navigation_active_style: 'rail',
 				},
 			],
 		])

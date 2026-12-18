@@ -115,7 +115,7 @@ test.describe('nldesign rules under the Zuiddrecht set', () => {
 	)
 
 	test(
-		// @e2e error-text-ink::a-late-deadline-on-dqdagafsluiten
+		// @e2e error-text-ink::a-late-deadline-on-dqcloseday
 		'error text reads the error ink, error buttons keep the error colour',
 		async ({ page }) => {
 			const html =

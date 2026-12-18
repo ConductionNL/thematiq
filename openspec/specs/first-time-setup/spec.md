@@ -34,7 +34,6 @@ Board: TqSetupWelcome.
 - AND the page MUST NOT carry the `setup_status` initial state or load the wizard's script
 
 #### Scenario: A delegated theming administrator does not get it
-@e2e exclude needs a delegation set up on the shared instance; proven by tests/Unit/Listener/SetupWizardListenerTest.php (testADelegatedAdministratorGetsNoWizard)
 - GIVEN setup is due and a user who is not in the `admin` group has delegated access to the Theming settings
 - WHEN that user opens the dashboard
 - THEN no wizard MUST open and the page MUST NOT carry the wizard's state or script
@@ -123,7 +122,6 @@ Boards: TqSetupWelcome, TqSetupHouseStyle.
 - AND on the next page no wizard MUST open
 
 #### Scenario: Skip on a later step keeps an uploaded set
-@e2e exclude uploading a set in the wizard is covered by tests/vitest/setupWizard.spec.js (an uploaded set stays after Skip); Skip itself is covered by the scenario above
 - GIVEN the administrator uploaded their own set on the house style step and is on the login page step
 - WHEN they press "Skip, keep Nextcloud as it is"
 - THEN the uploaded set MUST be among the own sets and MUST NOT be the active token set
@@ -241,7 +239,6 @@ Board: TqSetupTheming.
 - THEN Nextcloud's theming values MUST be unchanged
 
 #### Scenario: Nextcloud default passes over the step and keeps the count
-@e2e exclude the rail's drawing and the jump past the step are pinned by tests/vitest/setupWizardSteps.spec.js and tests/vitest/setupWizardCss.spec.js; the first scenario of REQ-TQFS-001 reads "step 1 of 6" live
 - GIVEN the wizard opens on an instance with no house style, so Nextcloud default is chosen
 - THEN the eyebrow MUST read "Set up Thematiq, step 1 of 6"
 - WHEN the administrator keeps Nextcloud default and presses Next on the house style step
@@ -250,7 +247,6 @@ Board: TqSetupTheming.
 - THEN the total MUST stay 6
 
 #### Scenario: A later change of set follows
-@e2e exclude a second set change on the shared instance repeats the first scenario through the settings page; proven by tests/Unit/Service/ActiveTokenSetServiceTest.php (testAFollowingThemeIsSyncedOnEverySwitch)
 - GIVEN `core_theming_follows_set` is `1`
 - WHEN an operator runs `occ thematiq:theme:set rijkshuisstijl`
 - THEN Nextcloud's primary colour MUST be the Rijkshuisstijl's
@@ -299,7 +295,6 @@ as they are.
 Board: TqSetupAppMenu, without its Style row (Ruben, 27 November 2026).
 
 #### Scenario: The step offers no style choice
-@e2e exclude the absence of a control on a step; proven by tests/vitest/setupWizard.spec.js (the apps menu step has one switch and no Style choice)
 - GIVEN the apps menu step is open
 - THEN it MUST show the switch "Use the Thematiq apps menu"
 - AND it MUST NOT offer Workplace or Classic
@@ -317,7 +312,6 @@ Board: TqSetupAppMenu, without its Style row (Ruben, 27 November 2026).
 - AND a user who is not an administrator MUST see the workplace top bar with the workplace apps menu
 
 #### Scenario: The menu off keeps Nextcloud's own menu
-@e2e exclude switching everyone to the classic style is proven against the shared instance by apps-menu-settings; the stored default by tests/Unit/Controller/SetupControllerTest.php (testTheMenuSwitchStoresTheStyle)
 - GIVEN the apps menu step is open and the active `header_style` is `nextcloud`
 - WHEN the administrator turns "Use the Thematiq apps menu" off and presses Apply
 - THEN the administrator's `menu.style` default MUST be classic
@@ -342,7 +336,6 @@ without a check. Apply's answer carries this as `nextcloudTheme: {follows, appli
 Board: TqSetupDone.
 
 #### Scenario: The switch off says Nextcloud keeps its own theme
-@e2e exclude a read of the done step's copy; proven by tests/vitest/setupWizardSteps.spec.js and tests/Unit/Service/SetupActionsTest.php (testTheSwitchOffSaysNextcloudKeepsItsTheme, testASlotCoreRefusedIsNamed)
 - GIVEN the administrator turned "Keep the Nextcloud theme in line with the set" off
 - WHEN they press Apply
 - THEN the done step MUST say "Nextcloud keeps its own theme" and not "Nextcloud theme updated"
@@ -391,13 +384,11 @@ Board: TqSetupAgain.
 - THEN the version card MUST read "Completed by admin on" followed by the date and time
 
 #### Scenario: No apps menu disables the walkthrough button
-@e2e exclude needs the shared instance's active set switched to one without the workplace top bar; proven by tests/vitest/adminVersionCardDetail.spec.js (the button is marked unavailable with the note when the page has no apps menu)
 - GIVEN the active token set does not use the workplace top bar, so the page loads no apps menu
 - WHEN an administrator opens the Theming settings page
 - THEN "Apps menu walkthrough" MUST be marked unavailable and described by the note why
 
 #### Scenario: Theme as code disables the button
-@e2e exclude needs config.php; proven by tests/vitest/adminVersionCard.spec.js (the button is disabled with the source note under a configuration source)
 - GIVEN `thematiq.config_source` is set
 - WHEN an administrator opens the Theming settings page
 - THEN "Set up again" MUST be disabled with the note who manages the house style
@@ -434,7 +425,7 @@ Board: TqTheming (Active token set card), not drawn yet (Ruben, 27 November 2026
 - THEN no theming sync dialog MUST open
 - AND Nextcloud's primary colour MUST be the new set's
 
-#### Scenario: Off leaves Nextcloud's theme alone
+#### Scenario: Off leaves Nextcloud's theme alone (settings page switches Nextcloud's theme in line with the)
 - GIVEN the switch is on
 - WHEN the administrator turns it off and then chooses another set with theming metadata
 - THEN `core_theming_follows_set` MUST be `0`
@@ -445,14 +436,13 @@ Board: TqTheming (Active token set card), not drawn yet (Ruben, 27 November 2026
 - WHEN they open the Theming settings page
 - THEN the switch MUST be on
 
-#### Scenario: A user who is not an administrator is refused
+#### Scenario: A user who is not an administrator is refused (settings page switches Nextcloud's theme in line with the)
 @e2e exclude pure controller authorisation; proven by tests/Unit/Controller/SettingsControllerTest.php (testCoreThemingFollowsIsAdminOnly) and the route-auth gate
 - GIVEN a user who is not an administrator
 - WHEN they post to `/apps/thematiq/settings/core-theming-follows`
 - THEN the answer MUST be 403 and `core_theming_follows_set` MUST be unchanged
 
 #### Scenario: Theme as code disables the switch
-@e2e exclude needs config.php; proven by tests/Unit/Controller/SettingsControllerTest.php (testCoreThemingFollowsIsLockedUnderASource) and the admin page vitest
 - GIVEN `thematiq.config_source` is set
 - WHEN an administrator opens the Theming settings page
 - THEN the switch MUST be disabled with the note who manages the house style

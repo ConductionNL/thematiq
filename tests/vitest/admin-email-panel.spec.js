@@ -23,7 +23,7 @@ const PAGE = `
 	</section>
 	<div id="nldesign-settings">
 		<section class="thematiq-panel" data-thematiq-panel="email" hidden>
-			<div id="nldesign-email-theming" data-state="enabled"></div>
+			<div id="nldesign-email-theming"></div>
 			<input type="checkbox" id="nldesign-email-theming-enabled" checked>
 			<input id="nldesign-email-footer-org-name" value="Gemeente Zuiddrecht">
 			<input id="nldesign-documents-footer-line" value="">
@@ -46,10 +46,21 @@ describe('Email and documents panel', () => {
 		window.scrollTo = vi.fn()
 		window.OCP = {
 			InitialState: {
-				loadState: (app, key, fallback) =>
-					app === 'core' && key === 'capabilities'
-						? { nldesign: { logos: { default: '/apps/thematiq/img/logos/zuiddrecht.svg' } } }
-						: fallback,
+				loadState: (app, key, fallback) => {
+					if (app === 'thematiq' && key === 'emailThemingState') {
+						return { state: 'enabled' }
+					}
+					return app === 'core' && key === 'capabilities'
+						? {
+								nldesign: {
+									logos: {
+										default:
+											'/apps/thematiq/img/logos/zuiddrecht.svg',
+									},
+								},
+							}
+						: fallback
+				},
 			},
 		}
 		document.body.innerHTML = PAGE
@@ -126,16 +137,19 @@ describe('Email and documents panel', () => {
 		const toggle = document.getElementById('nldesign-email-theming-enabled')
 		const org = document.getElementById('nldesign-email-footer-org-name')
 		toggle.checked = false
-		document
-			.getElementById('nldesign-email-theming')
-			.setAttribute('data-state', 'disabled')
 		org.value = 'Gemeente Noorddam'
-		document.dispatchEvent(new CustomEvent('thematiq:email-theming', { detail: {} }))
-		expect(text('#thematiq-lead-line')).toBe('Email template off, no document logo')
+		document.dispatchEvent(
+			new CustomEvent('thematiq:email-theming', {
+				detail: { state: { state: 'disabled' } },
+			}),
+		)
+		expect(text('#thematiq-lead-line')).toBe(
+			'Email template off, no document logo',
+		)
 		expect(text('.thematiq-email-panel__org')).toBe('Gemeente Noorddam')
 	})
 
-	it('puts the token set\'s own logo in the example mail\'s header, as the template does', () => {
+	it("puts the token set's own logo in the example mail's header, as the template does", () => {
 		expect(
 			document
 				.querySelector('.thematiq-email-panel__logo')

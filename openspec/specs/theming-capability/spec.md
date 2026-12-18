@@ -121,6 +121,10 @@ sets the audit cannot cover (custom/unknown sets). The computed level MUST be ca
 cache via `ICacheFactory`, TTL at most one hour, keyed by the active token set id) so that
 serving the capabilities document never re-parses token CSS per request; changing the active
 token set MUST yield the new set's level on the next capabilities read (new cache key).
+On a stack without a distributed cache (Nextcloud then hands out a null cache), the level of a
+shipped set MUST also be kept in appconfig, keyed on the app version, the set id, its manifest
+entry and the files the audit reads, so that a later request reads it instead of auditing again;
+custom sets are not kept there.
 
 #### Scenario: AA shipped set reports AA
 @e2e exclude audit derivation — PHPUnit with mocked audit service
@@ -140,6 +144,13 @@ token set MUST yield the new set's level on the next capabilities read (new cach
 - WHEN both requests are served
 - THEN the contrast audit MUST run at most once
 - AND both responses MUST report the same `wcagLevel`
+
+#### Scenario: Audit result is kept without a distributed cache
+@e2e exclude caching branch — PHPUnit asserts single audit invocation across requests
+- GIVEN a stack without a distributed cache and an active shipped set
+- WHEN two capability computations are served in separate requests
+- THEN the contrast audit MUST run at most once
+- AND a change to the set's CSS, its manifest entry or the app version MUST be measured again
 
 #### Scenario: Token set change is reflected
 - GIVEN the admin switches the active token set from an AA set to the high-contrast AAA set

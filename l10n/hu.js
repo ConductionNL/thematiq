@@ -1351,6 +1351,9 @@ OC.L10N.register(
         "New spreadsheet": "New spreadsheet",
         "New presentation": "New presentation",
         "New whiteboard": "New whiteboard",
+        "New diagram": "New diagram",
+        "New text file": "New text file",
+        "New appointment": "New appointment",
         "More": "More",
         "The file could not be created.": "The file could not be created.",
         "Drag an app to reorder it or pin it to the top bar.": "Drag an app to reorder it or pin it to the top bar.",
@@ -2115,6 +2118,7 @@ OC.L10N.register(
         "Priority high": "Priority high",
         "{ratio} on action": "{ratio} on action",
         "Surface, {ratio}": "Surface, {ratio}",
+        "Ink on it, {ratio}": "Ink on it, {ratio}",
         "Other colours": "Other colours",
         "{tab} 1 token": "{tab} 1 token",
         "{tab} {count} tokens": "{tab} {count} tokens",
@@ -2455,6 +2459,7 @@ OC.L10N.register(
         "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.": "Group theme changed by sub-admin {actor}: {group} from {old} to {new}.",
         "Group themes changed by {actor}.": "Group themes changed by {actor}.",
         "Hairline, with the logo and a search button": "Hairline, with the logo and a search button",
+        "Dark, with your name and role on the theme colour": "Dark, with your name and role on the theme colour",
         "Dark version of the logo": "A logó sötét változata",
         "Logo on a dark background": "Logó sötét háttéren",
         "The logo from the token set ({file})": "A tokenkészlet logója ({file})",
@@ -2632,7 +2637,8 @@ OC.L10N.register(
         "{total} ({count} not measured)": "{total} ({count} not measured)",
         "{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}": "{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}",
         "Not resolved": "Not resolved",
-        "Not resolved, refers to {token}": "Not resolved, refers to {token}"
+        "Not resolved, refers to {token}": "Not resolved, refers to {token}",
+        "Builds on": "Builds on"
     },
     "nplurals=2; plural=(n != 1);"
 )

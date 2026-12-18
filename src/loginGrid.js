@@ -16,7 +16,10 @@
 
 import { createApp, h } from 'vue'
 import CnWidgetGrid from '@conduction/nextcloud-vue/dist/esm/components/CnWidgetGrid/CnWidgetGrid.vue.js'
-import { getWidgetTypeEntry, registerDashboardWidget } from '@conduction/nextcloud-vue/dist/esm/components/CnWidgetGrid/dashboardWidgetRegistry.js'
+import {
+	getWidgetTypeEntry,
+	registerDashboardWidget,
+} from '@conduction/nextcloud-vue/dist/esm/components/CnWidgetGrid/dashboardWidgetRegistry.js'
 import { LOGIN_WIDGETS } from './loginGrid/widgets.js'
 
 export const ASIDE = 'thematiq-login-aside'
@@ -56,7 +59,9 @@ export function readGrid(win = window) {
 	try {
 		const copy = state.loadState('thematiq', 'login-copy', null)
 		const grid = copy && typeof copy === 'object' ? copy.grid : null
-		return grid && Array.isArray(grid.widgets) && grid.widgets.length > 0 ? grid : null
+		return grid && Array.isArray(grid.widgets) && grid.widgets.length > 0
+			? grid
+			: null
 	} catch (e) {
 		return null
 	}
@@ -70,7 +75,11 @@ export function readGrid(win = window) {
  * @return {object|null} The mounted app, or null when there was nothing to do.
  */
 export function mountLoginGrid(grid, doc = document) {
-	if (grid === null || doc.body === null || doc.querySelector('.' + ASIDE) !== null) {
+	if (
+		grid === null
+		|| doc.body === null
+		|| doc.querySelector('.' + ASIDE) !== null
+	) {
 		return null
 	}
 	registerLoginWidgets()
@@ -82,15 +91,19 @@ export function mountLoginGrid(grid, doc = document) {
 	panel.appendChild(inner)
 	doc.body.appendChild(panel)
 	doc.body.setAttribute('data-thematiq-login-aside', '')
-	doc.body.setAttribute('data-thematiq-login-grid', grid.formSide === 'end' ? 'end' : 'start')
+	doc.body.setAttribute(
+		'data-thematiq-login-grid',
+		grid.formSide === 'end' ? 'end' : 'start',
+	)
 
 	const app = createApp({
-		render: () => h(CnWidgetGrid, {
-			widgets: grid.widgets,
-			slotName: 'body',
-			host: 'public',
-			columns: 12,
-		}),
+		render: () =>
+			h(CnWidgetGrid, {
+				widgets: grid.widgets,
+				slotName: 'body',
+				host: 'public',
+				columns: 12,
+			}),
 	})
 	app.mount(inner)
 	return app

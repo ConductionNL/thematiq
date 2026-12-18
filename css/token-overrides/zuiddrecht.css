@@ -7,13 +7,15 @@
    colour the token file declares. Two things it cannot get right, and this
    file sets them by hand for the same two dark scopes it uses.
 
-   1. THE PAGE BACKGROUND. Nextcloud paints the page with the background colour
+   1. THE PAGE BACKGROUND (derived since part 2 of
+      thematiq-inheritance: DarkPaletteService::withDarkWorkspace()).
+      Nextcloud paints the page with the background colour
       from its theming settings, #F5F6F8 for this set, and keeps that colour in
       the dark. A dark workplace would then sit in a light grey frame. In the
       dark the page takes the colour of the workspace, as it does in the light,
       and the text Nextcloud pairs with the page takes the main text colour.
 
-   2. THE WORKSPACE. In the light the workspace is a grey (#F5F6F8) that white
+   2. THE WORKSPACE (derived as well, same method). In the light the workspace is a grey (#F5F6F8) that white
       cards stand out from. The generator turns that grey into #171a20, which
       is LIGHTER than Nextcloud's dark cards (#171717): the cards would sink
       into the surface instead of standing on it, and the set's error text is
@@ -21,56 +23,17 @@
       the cards, and every text colour of the set reaches AA on it (error
       4.79:1, link 5.19:1, muted text 6.76:1, text 14.47:1).
 
+   The status tints are derived as well (DarkPaletteService::withStatusTints()):
+   the generator darkens a tint until a badge's text, its hue mixed 65% into the
+   dark ink, reads on it at AA. They were set by hand here until part 2 of
+   thematiq-inheritance.
+
    ⚠️ THIS LIVES OUTSIDE `css/tokens/` ON PURPOSE. A shipped token file is one
    flat `:root { }` block with no at-rule (TokenCssShapeTest), so a dark value
    set by hand cannot live there.
 
    The selectors start with `:root` so they outrank the generated dark file,
    which is loaded after this one and uses the same two scopes without it. */
-@media (prefers-color-scheme: dark) {
-	:root
-		body:not([data-theme-light]):not([data-theme-dark]):not(
-			[data-theme-light-highcontrast]
-		):not([data-theme-dark-highcontrast]) {
-		/* The status tints: a badge's text is its hue mixed 65% into the light
-		 * ink, and the generated dark purple and teal tints left it under AA
-		 * (4.43, 3.85); these reach 4.62 and 4.63. */
-		--nl-color-purple-light: #141028;
-		--nl-color-teal-light: #101f22;
-		--color-background-plain: #121315;
-		--color-background-plain-text: var(--color-main-text);
-		--nldesign-component-content-surface-background-color: #121315;
-	}
-}
-
-:root body[data-theme-dark],
-:root body[data-themes*='dark'] {
-	/* The status tints: a badge's text is its hue mixed 65% into the light
-	 * ink, and the generated dark purple and teal tints left it under AA
-	 * (4.43, 3.85); these reach 4.62 and 4.63. */
-	--nl-color-purple-light: #141028;
-	--nl-color-teal-light: #101f22;
-	--color-background-plain: #121315;
-	--color-background-plain-text: var(--color-main-text);
-	--nldesign-component-content-surface-background-color: #121315;
-}
-
-/* The logo on the login card.
- *
- * The NL Design sheet draws every set's logo there in a 40 by 32 pixel box,
- * which suits an emblem. This logo is a wordmark, 4.7 times as wide as it is
- * high: in that box it is 40px wide and under 9px high. Here it gets 200 by
- * 44 pixels, centred in the 100px the card keeps free above the form. Same
- * selectors as the rule it follows (css/systems/nldesign/theme.css), and this
- * file loads after that one. */
-#body-login .guest-box.login-box::after,
-#body-login div.guest-box::after,
-.guest-box.login-box::after,
-div.guest-box.login-box::after {
-	top: 28px !important;
-	width: 200px !important;
-	height: 44px !important;
-}
 
 /* THE WORKPLACE BOARDS (DqTokens, DqSidebar, DqDashboard, DqCases, DqCase:
  * ~/memcap-work/zuiddrecht/project, canvas QaVhkmB26mfFGJs8VWUDRF). What the
@@ -140,12 +103,17 @@ body {
 /* The board look declares its own card radius on `.cn-look-board` (12px,
  * nextcloud-vue), nearer the cards than the body above, so the set
  * redeclares it there, one step more specific (as kvk.css). A board dialog
- * reads the same token and keeps the look's 12px. */
+ * and the menu walkthrough's card (nextcloud-vue CnWalkthrough, a dialog over
+ * the page, board TqMenuTour) read the same token and keep the look's 12px. */
 body .cn-look-board {
 	--cn-board-card-radius: 0px;
 }
 
 body .cn-dialog-board {
+	--cn-board-card-radius: 12px;
+}
+
+body .cn-walkthrough--board {
 	--cn-board-card-radius: 12px;
 }
 
@@ -159,7 +127,10 @@ body .cn-dialog-board {
 /* The greeting banner on the start pages (launchpad draws it with a literal
  * 12px): square as every surface, the same rule as baarn.css. */
 :root #launchpad-app .launchpad-widget--banner,
-:root #launchpad-app .launchpad-widget--banner :is(.cn-widget-wrapper, .cn-header-widget) {
+:root
+	#launchpad-app
+	.launchpad-widget--banner
+	:is(.cn-widget-wrapper, .cn-header-widget) {
 	border-radius: 0 !important;
 }
 
@@ -175,14 +146,10 @@ body .cn-dialog-board {
 	aspect-ratio: auto;
 }
 
-/* A people list's initials badge and status dot are square as every surface
- * here (board LpDepartment "Collega's" and LpToday's people rows draw square
- * 34px initials and square status marks; workspace-demo run 47522122834).
- * The library draws both round (50%). */
-:root body .cn-people-widget .cn-people-widget__list-initials,
-:root body .cn-people-widget .cn-people-widget__status--dot::before {
-	border-radius: 0;
-}
+/* A people list's initials badge and status dot stay round, as the library
+ * draws them (50%): boards LpDepartment, LpToday and LpIntranet draw round
+ * initials (17-22px radius on 34-44px) and round status marks, and Ruben's
+ * 27 Nov decision keeps avatars round on every surface. */
 
 /* The captions: small capitals in grey. */
 #app-navigation-vue .app-navigation-caption__name,
@@ -582,7 +549,7 @@ body:not(#body-login) {
 	padding: 0 !important;
 }
 
-/* The count: a 22px red circle with white 12px bold figures (it grows into
+/* The count: a 22px light-blue circle with deep-blue 12px bold figures (it grows into
  * a pill past two figures). The NL Design element sheet paints every `div`
  * outside the header with an id-strength rule, so this carries three. */
 :is(#content, #content-vue)
@@ -745,8 +712,20 @@ body:not(#body-login) {
  * link rule (element-overrides.css, `a:not(#header a)...`, !important) reaches
  * the row's link, so this rule carries two ids to outweigh it, as baarn's
  * section 11. Launchpad only; the row height is left as it is. */
-:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name,
-:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name:visited,
-:root body:not(#body-login) #launchpad-app .cn-files-widget--compact a.cn-files-widget__row-name:hover {
+:root
+	body:not(#body-login)
+	#launchpad-app
+	.cn-files-widget--compact
+	a.cn-files-widget__row-name,
+:root
+	body:not(#body-login)
+	#launchpad-app
+	.cn-files-widget--compact
+	a.cn-files-widget__row-name:visited,
+:root
+	body:not(#body-login)
+	#launchpad-app
+	.cn-files-widget--compact
+	a.cn-files-widget__row-name:hover {
 	color: var(--color-main-text) !important;
 }

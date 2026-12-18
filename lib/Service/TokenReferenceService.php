@@ -380,7 +380,7 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 	 * @return string The sentence.
 	 */
 	private function contrastLine(string $appPath, string $id, array $theming): string {
-		$result = $this->audit->auditSet(appPath: $appPath, id: $id, theming: $theming);
+		$result = $this->audit->auditSummary(appPath: $appPath, id: $id, theming: $theming);
 
 		return sprintf(
 			'Contrast: primary text on primary %s, primary on background %s (%s).',

@@ -42,19 +42,25 @@ function run(css, opts) {
 	return JSON.parse(/^var css = (.*);$/m.exec(out)[1])
 }
 
-describe('the setup wizard bundle\'s styles', () => {
+describe("the setup wizard bundle's styles", () => {
 	it('keeps the board tokens and the dialog frame, header and stepper rules', () => {
 		const kept = run(CSS, { scopeOf: [], alsoKeep: options.alsoKeep })
 		expect(kept).toContain('--cn-board-control-radius:8px')
 		expect(kept).toContain('--cn-field-height:40px')
-		expect(kept).toContain('.cn-dialog-board .dialog__actions button{height:40px}')
+		expect(kept).toContain(
+			'.cn-dialog-board .dialog__actions button{height:40px}',
+		)
 		expect(kept).toContain('.cn-dialog-board .cn-dialog__tertiary{color:red}')
 		expect(kept).toContain('.cn-dialog-header__eyebrow{font-weight:700}')
-		expect(kept).toContain('.cn-look-board .cn-stepper__label{white-space:normal}')
-		expect(kept).toContain('@media (max-width:600px){.cn-dialog-board .dialog__content{padding:0}}')
+		expect(kept).toContain(
+			'.cn-look-board .cn-stepper__label{white-space:normal}',
+		)
+		expect(kept).toContain(
+			'@media (max-width:600px){.cn-dialog-board .dialog__content{padding:0}}',
+		)
 	})
 
-	it('leaves out another component\'s rules and the board look of the rest of the app', () => {
+	it("leaves out another component's rules and the board look of the rest of the app", () => {
 		const kept = run(CSS, { scopeOf: [], alsoKeep: options.alsoKeep })
 		expect(kept).not.toContain('cn-assign-dialog')
 		expect(kept).not.toContain('cn-edit-view')

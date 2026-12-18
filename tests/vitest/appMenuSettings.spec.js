@@ -223,7 +223,9 @@ describe('the apps menu drawn from the settings', () => {
 		expect(onScreen(grid)).toContain('deck')
 		expect(onScreen(grid)).toContain('talk')
 		const order = (id) =>
-			Number(grid.querySelector(`a[href="/index.php/apps/${id}/"]`).style.order)
+			Number(
+				grid.querySelector(`a[href="/index.php/apps/${id}/"]`).style.order,
+			)
 		expect(order('deck')).toBeGreaterThan(Number(toggle.style.order))
 		expect(order('talk')).toBeGreaterThan(Number(toggle.style.order))
 	})
@@ -234,7 +236,9 @@ describe('the apps menu drawn from the settings', () => {
 		await loadScript()
 
 		const toggle = grid.querySelector('[data-thematiq-row="toggle"]')
-		expect(toggle === null || toggle.hasAttribute('data-thematiq-folded')).toBe(true)
+		expect(toggle === null || toggle.hasAttribute('data-thematiq-folded')).toBe(
+			true,
+		)
 		expect(onScreen(grid)).toHaveLength(12)
 	})
 

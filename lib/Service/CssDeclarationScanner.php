@@ -98,10 +98,23 @@ final class CssDeclarationScanner {
 	 * @spec openspec/specs/token-import-export/spec.md
 	 */
 	public function scan(): array {
-		for ($this->index = 0; $this->index < $this->length; $this->index++) {
+		$this->index = 0;
+		while ($this->index < $this->length) {
+			// A run of bytes that changes no state is buffered in one copy: one
+			// step per byte made a large token set cost tens of milliseconds a
+			// parse, and every audit and reference read parses several.
+			$run = $this->plainRun();
+			if ($run > 0) {
+				$this->buffer .= substr($this->content, $this->index, $run);
+				$this->index += $run;
+				continue;
+			}
+
 			if ($this->step(char: $this->content[$this->index]) === false) {
 				break;
 			}
+
+			$this->index++;
 		}
 
 		// Whatever is left after the last terminator (a final declaration with neither `;` nor `}`).
@@ -109,6 +122,23 @@ final class CssDeclarationScanner {
 
 		return $this->parsed;
 	}//end scan()
+
+	/**
+	 * The length of the run from the current index that step() would only append.
+	 *
+	 * Outside a string every byte but a quote, a bracket, a terminator and a
+	 * slash (a possible comment) is appended as is; inside a string every byte
+	 * but a backslash and the closing quote.
+	 *
+	 * @return int The number of bytes, zero when the current byte needs step().
+	 */
+	private function plainRun(): int {
+		if ($this->quote !== null) {
+			return strcspn($this->content, '\\' . $this->quote, $this->index);
+		}
+
+		return strcspn($this->content, '"\'();}/', $this->index);
+	}//end plainRun()
 
 	/**
 	 * Consume one character.

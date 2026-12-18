@@ -357,7 +357,9 @@ describe('admin.js typed token values', () => {
 		it('draws a known dark value as a swatch beside the field and repaints it on input', async () => {
 			await mount({ darkDerived: { [BASE]: '#6c95c4' } })
 			const line = row(BASE).el.querySelector('.nldesign-token-dark')
-			const fill = line.querySelector('[data-dark-token] .nldesign-color-swatch-fill')
+			const fill = line.querySelector(
+				'[data-dark-token] .nldesign-color-swatch-fill',
+			)
 
 			expect(line.classList.contains('nldesign-token-dark--known')).toBe(true)
 			expect(fill.style.background).toBe('rgb(108, 149, 196)')
@@ -382,7 +384,9 @@ describe('admin.js typed token values', () => {
 			})
 			const line = row(HOVER).el.querySelector('.nldesign-token-dark')
 			const reset = line.querySelector('.nldesign-dark-reset-btn')
-			const fill = line.querySelector('[data-dark-token] .nldesign-color-swatch-fill')
+			const fill = line.querySelector(
+				'[data-dark-token] .nldesign-color-swatch-fill',
+			)
 
 			expect(reset.getAttribute('aria-label')).toBe(
 				'Reset the dark value of Background hover',

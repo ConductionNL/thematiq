@@ -109,7 +109,12 @@
 		var list = document.createElement('dl')
 		list.className = 'nldesign-documents-profile'
 		row(list, t('thematiq', 'House style'), profile.tokenSet.name)
-		row(list, t('thematiq', 'Primary colour'), profile.colours.primary || '', true)
+		row(
+			list,
+			t('thematiq', 'Primary colour'),
+			profile.colours.primary || '',
+			true,
+		)
 		row(list, t('thematiq', 'Text colour'), profile.colours.text || '', true)
 		row(
 			list,
@@ -175,11 +180,20 @@
 		// the uploaded file's name, so it names the kind and the type.
 		// @spec openspec/specs/document-house-style/spec.md
 		function showAssets(assets) {
-			var types = { 'image/svg+xml': 'svg', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }
+			var types = {
+				'image/svg+xml': 'svg',
+				'image/png': 'png',
+				'image/jpeg': 'jpg',
+				'image/webp': 'webp',
+			}
 			;['logo', 'cover'].forEach(function (kind) {
 				var meta = assets && !Array.isArray(assets) ? assets[kind] : null
-				var remove = document.getElementById('nldesign-documents-' + kind + '-remove')
-				var name = document.getElementById('nldesign-documents-' + kind + '-name')
+				var remove = document.getElementById(
+					'nldesign-documents-' + kind + '-remove',
+				)
+				var name = document.getElementById(
+					'nldesign-documents-' + kind + '-name',
+				)
 				if (remove) {
 					remove.hidden = !meta
 				}
@@ -187,9 +201,10 @@
 					if (meta) {
 						name.textContent = kind + '.' + (types[meta.mime] || 'img')
 					} else {
-						name.textContent = kind === 'cover'
-							? t('thematiq', 'No image, the cover is plain')
-							: t('thematiq', 'No file chosen')
+						name.textContent =
+							kind === 'cover'
+								? t('thematiq', 'No image, the cover is plain')
+								: t('thematiq', 'No file chosen')
 					}
 				}
 			})

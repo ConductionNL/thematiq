@@ -627,4 +627,17 @@ final class WorkspaceIconServiceTest extends TestCase {
 			$this->assertSame(expected: ['apple-touch-icon', null], actual: array_map(static fn (array $t): ?string => ($t['attributes']['rel'] ?? null), $tags), message: (string)json_encode($odd));
 		}
 	}//end testTheListenerOrderAndItsFailures()
+
+	/**
+	 * A touch icon with a PNG signature but no readable header is refused, not stored.
+	 *
+	 * @return void
+	 */
+	public function testATouchIconWhoseSizeCannotBeReadIsRefused(): void {
+		$this->assertSame(
+			expected: [AppBrandException::BAD_IMAGE, 422],
+			actual: $this->refusal(kind: 'touch-icon', bytes: "\x89PNG\r\n\x1a\n" . str_repeat('A', 16))
+		);
+		$this->assertSame(expected: [], actual: array_keys($this->files));
+	}//end testATouchIconWhoseSizeCannotBeReadIsRefused()
 }//end class

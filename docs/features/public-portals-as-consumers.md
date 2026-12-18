@@ -46,13 +46,13 @@ to travel through that bridge, or it reaches nothing.
 Portaliq links it before the resolved set (portaliq `PortalThemeResolver`,
 requirement REQ-STB-001 of its `portaliq-cms` spec).
 
-Measured coverage of the listed sets (`token-sets.json`, 70 sets):
+Measured coverage of the listed sets (`token-sets.json`, 74 sets):
 
 | What a set declares | Sets |
 | --- | --- |
 | the full `--utrecht-*` role layer | 55 |
-| only `--nldesign-*` | 13 |
-| Den Haag component properties | 26 |
+| only `--nldesign-*` | 17 |
+| Den Haag component properties | 27 |
 | a case card property | 2 |
 
 ### The Den Haag components

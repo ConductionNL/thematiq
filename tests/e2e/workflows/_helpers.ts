@@ -177,13 +177,19 @@ export async function getOverrides(
 	token: string,
 	tokenSet?: string,
 ): Promise<Record<string, string>> {
-	return await page.evaluate(async ({ t, q }) => {
-		const r = await fetch(OC.generateUrl('/apps/thematiq/settings/overrides') + q, {
-			headers: { requesttoken: t },
-		})
-		const j = await r.json()
-		return j.overrides || {}
-	}, { t: token, q: overridesQuery(tokenSet) })
+	return await page.evaluate(
+		async ({ t, q }) => {
+			const r = await fetch(
+				OC.generateUrl('/apps/thematiq/settings/overrides') + q,
+				{
+					headers: { requesttoken: t },
+				},
+			)
+			const j = await r.json()
+			return j.overrides || {}
+		},
+		{ t: token, q: overridesQuery(tokenSet) },
+	)
 }
 
 /**
@@ -208,7 +214,9 @@ export async function setOverrides(
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json', requesttoken: t },
 					body: JSON.stringify(
-						ts === null ? { overrides: ov } : { overrides: ov, tokenSet: ts },
+						ts === null
+							? { overrides: ov }
+							: { overrides: ov, tokenSet: ts },
 					),
 				},
 			)
@@ -299,6 +307,12 @@ export async function setTokenSet(
 	token: string,
 	tokenSet: string,
 ): Promise<void> {
+	// The page may still be loading after a navigation or a reload the caller
+	// triggered (theming-sync's finally block runs straight after a set change);
+	// OC only exists once core's scripts have run.
+	await page.waitForFunction(
+		() => typeof (window as any).OC?.generateUrl === 'function',
+	)
 	const res = await page.evaluate(
 		async ({ t, ts }) => {
 			const r = await fetch(
@@ -380,7 +394,7 @@ export type GroupTokenSet = { group: string; tokenSet: string }
 export type TokenSetOffer = { previousMapping: GroupTokenSet[]; groups: string[] }
 
 /** Replace the whole per-group theming mapping (POST /settings/group-theming). */
-async function setGroupMapping(
+export async function setGroupMapping(
 	page: Page,
 	token: string,
 	mapping: GroupTokenSet[],

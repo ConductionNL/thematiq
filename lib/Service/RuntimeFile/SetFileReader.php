@@ -37,6 +37,13 @@ class SetFileReader {
 	/**
 	 * Names that belong to an uploaded set.
 	 */
+	/**
+	 * How recently a release file may have changed before its stat is trusted.
+	 *
+	 * @var int
+	 */
+	private const RACY_SECONDS = 2;
+
 	private const UPLOADED = '#^css/tokens/(?:dark/)?custom-[a-z0-9-]+\.css$#';
 
 	/**
@@ -62,6 +69,66 @@ class SetFileReader {
 
 		return (new LocalFile())->contents(path: $path);
 	}//end read()
+
+	/**
+	 * A fingerprint that changes whenever the file's content changes.
+	 *
+	 * An uploaded file is hashed: the store gives no cheaper signal. A release
+	 * file is identified by its size, modification time and inode instead of
+	 * its content, so a caller that keys a cache on every shipped set (about
+	 * 9 MB of CSS) does not read and hash all of them on each request; an
+	 * edit or a replaced file changes at least one of the three, except an
+	 * edit within the same second at the same size, which is why a file
+	 * changed in the last seconds is still hashed.
+	 *
+	 * @param string $appPath The app directory.
+	 * @param string $name The app-relative name, such as `css/tokens/utrecht.css`.
+	 * @param RuntimeFileStore|null $store The runtime store, or null for the release only.
+	 *
+	 * @return string The fingerprint; the same value for a missing file every time.
+	 *
+	 * @spec openspec/specs/runtime-file-storage/spec.md
+	 */
+	public function fingerprint(string $appPath, string $name, ?RuntimeFileStore $store): string {
+		if ($store !== null && preg_match(self::UPLOADED, $name) === 1) {
+			return 'content:' . hash('xxh3', (string)$store->read(name: $name));
+		}
+
+		$path = (new AppFilePath())->join(root: $appPath, name: $name);
+		if ($path === null) {
+			return 'missing';
+		}
+
+		return $this->fileFingerprint(path: $path);
+	}//end fingerprint()
+
+	/**
+	 * The fingerprint of a file on disk.
+	 *
+	 * @param string $path The file's path.
+	 *
+	 * @return string `missing` for a missing file, the content hash for a file changed within the last seconds, else its size, time and inode.
+	 */
+	private function fileFingerprint(string $path): string {
+		clearstatcache(true, $path);
+		if (is_file($path) === false) {
+			return 'missing';
+		}
+
+		$stat = stat($path);
+		if ($stat === false) {
+			return 'missing';
+		}
+
+		// A file changed within the last seconds may change again within the
+		// same second at the same size, which the stat cannot tell apart (git's
+		// "racy" case): hash such a fresh file. A release file is old.
+		if ((time() - $stat['mtime']) < self::RACY_SECONDS) {
+			return 'content:' . hash('xxh3', (string)(new LocalFile())->contents(path: $path));
+		}
+
+		return 'file:' . $stat['size'] . ':' . $stat['mtime'] . ':' . $stat['ino'];
+	}//end fileFingerprint()
 
 	/**
 	 * Whether a set file exists.

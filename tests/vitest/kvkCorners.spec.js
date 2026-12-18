@@ -7,7 +7,7 @@
  *
  * @spec openspec/changes/kvk-corners/specs/token-sets/spec.md
  */
-import fs from 'node:fs'
+import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -28,13 +28,19 @@ describe('the KVK corners', () => {
 		expect(root).toMatch(/--nldesign-nc-border-radius-container: 0px;/)
 		expect(root).toMatch(/--nldesign-nc-border-radius-container-large: 0px;/)
 		expect(root).toMatch(/--nldesign-component-dialog-border-radius: 8px;/)
-		expect(block('body .cn-dialog-board')).toMatch(/--cn-board-card-radius: 8px;/)
+		expect(block('body .cn-dialog-board')).toMatch(
+			/--cn-board-card-radius: 8px;/,
+		)
 	})
 
 	it('keeps the create menu at the boards 8px (kvk/CreateMenu)', () => {
-		const at = sheet.indexOf(':root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__menu {')
+		const at = sheet.indexOf(
+			':root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__menu {',
+		)
 		expect(at).toBeGreaterThan(-1)
-		expect(sheet.slice(at, sheet.indexOf('}', at))).toMatch(/border-radius: 8px;/)
+		expect(sheet.slice(at, sheet.indexOf('}', at))).toMatch(
+			/border-radius: 8px;/,
+		)
 	})
 
 	it('squares the cards the library rounds with a fixed corner', () => {
@@ -48,19 +54,35 @@ describe('the KVK corners', () => {
 	it('squares the case tabs and overview cards, Termijn actions as 4px buttons', () => {
 		const tab = block('body .cn-tabs .cn-tabs__nav .cn-tabs__nav-item')
 		expect(tab).toMatch(/--border-radius-element: 0px !important;/)
-		expect(tab).toMatch(/--nldesign-component-button-border-radius: 0px !important;/)
+		expect(tab).toMatch(
+			/--nldesign-component-button-border-radius: 0px !important;/,
+		)
 		expect(tab).toMatch(/border-radius: 0 !important;/)
-		expect(block('body .case-overview-sections .case-overview-sections__card')).toMatch(/border-radius: 0 !important;/)
-		const action = block('body .cn-countdown-widget .cn-countdown-widget__actions .cn-countdown-widget__action')
+		expect(
+			block('body .case-overview-sections .case-overview-sections__card'),
+		).toMatch(/border-radius: 0 !important;/)
+		const action = block(
+			'body .cn-countdown-widget .cn-countdown-widget__actions .cn-countdown-widget__action',
+		)
 		expect(action).toMatch(/border-radius: 4px !important;/)
-		expect(action).toMatch(/--nldesign-component-button-border-radius: 4px !important;/)
+		expect(action).toMatch(
+			/--nldesign-component-button-border-radius: 4px !important;/,
+		)
 	})
 
 	it('lays the files tab out as one toolbar row, chips below, square table', () => {
 		expect(block('.cn-files-browser')).toMatch(/border-radius: 0;/)
-		expect(block('body .cn-files-browser .cn-files-browser__bar')).toMatch(/gap: 8px;[\s\S]*justify-content: flex-start;/)
-		expect(block('.cn-files-browser .cn-files-browser__bar > [data-testid="cn-files-browser-upload-button"]')).toMatch(/margin-inline-start: auto;/)
-		expect(sheet).toContain('.cn-files-browser .cn-files-browser__facets,\n.cn-files-browser .cn-files-browser__facet {\n\tgap: 8px;')
+		expect(block('body .cn-files-browser .cn-files-browser__bar')).toMatch(
+			/gap: 8px;[\s\S]*justify-content: flex-start;/,
+		)
+		expect(
+			block(
+				".cn-files-browser .cn-files-browser__bar > [data-testid='cn-files-browser-upload-button']",
+			),
+		).toMatch(/margin-inline-start: auto;/)
+		expect(sheet).toContain(
+			'.cn-files-browser .cn-files-browser__facets,\n.cn-files-browser .cn-files-browser__facet {\n\tgap: 8px;',
+		)
 	})
 
 	it('squares the navigation entries and the detail header card', () => {

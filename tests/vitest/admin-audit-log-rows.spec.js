@@ -109,12 +109,19 @@ describe('the Changes table', () => {
 		vi.restoreAllMocks()
 	})
 
-	it('shows one label per action, so the Action filter offers the label alone', async () => {
+	it('shows the label with the stored code under it, and filters by the label alone', async () => {
 		await load()
 
 		const action = rows()[2].querySelector('.nldesign-audit-action')
-		expect(action.textContent).toBe('First-time setup skipped')
-		expect(action.querySelector('code')).toBeNull()
+		expect(action.querySelector('.nldesign-audit-pill').textContent).toBe(
+			'First-time setup skipped',
+		)
+		expect(action.querySelector('code.nldesign-audit-code').textContent).toBe(
+			'setup_skipped',
+		)
+		expect(action.getAttribute('data-sort-value')).toBe(
+			'First-time setup skipped',
+		)
 		expect(action.getAttribute('data-action')).toBe('setup_skipped')
 	})
 

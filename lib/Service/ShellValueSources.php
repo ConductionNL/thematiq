@@ -33,6 +33,7 @@ final class ShellValueSources {
 	 * @param ShippedTokenSetAuditService $declarations Resolves the set's declarations.
 	 * @param StockTokensService $stockTokens The stock set's values on this instance.
 	 * @param ShellRoleMapper $mapper Maps the declarations onto the roles.
+	 * @param ShellDeclarationStore|null $store Keeps a shipped set's resolved declarations, or null to resolve on every read.
 	 *
 	 * @spec openspec/specs/shell-tokens/spec.md#requirement-another-product-reads-the-active-shell-tokens
 	 */
@@ -40,6 +41,7 @@ final class ShellValueSources {
 		public readonly ShippedTokenSetAuditService $declarations,
 		public readonly StockTokensService $stockTokens,
 		public readonly ShellRoleMapper $mapper,
+		public readonly ?ShellDeclarationStore $store = null,
 	) {
 	}//end __construct()
 }//end class

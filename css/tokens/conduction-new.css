@@ -90,6 +90,8 @@
 	--c-gold-500: #C99A1F;
 	--c-gray-300: #B7BDC9;
 	--c-gray-500: #6B7280;
+	/* Neutral secondary ink: gray-500 is 4.30:1 on the cobalt-50 workspace, under AA. */
+	--c-gray-600: #4B5563;
 
 	/* ---------------------------------------------------------------- */
 	/* Semantics — the only layer anything below is allowed to reference */
@@ -102,14 +104,17 @@
 	--conduction-color-background-inverse: var(--c-blue-cobalt);
 	--conduction-color-background-muted: var(--c-cobalt-50);
 
-	--conduction-color-text-default: var(--c-blue-cobalt);
+	/* Body text and headings are the neutral ink, not the brand (link) blue. */
+	--conduction-color-text-default: var(--c-cobalt-900);
 	--conduction-color-text-inverse: var(--c-white);
 	--conduction-color-text-strong: var(--c-cobalt-900);
 	--conduction-color-text-body: var(--c-cobalt-700);
 	/* Text-safe orange (tokens.css: coral-600, 4.67:1 on white); the KNVB
 	   orange itself stays a fill, focus and icon accent. */
 	--conduction-color-text-accent: var(--c-coral-600);
-	--conduction-color-text-muted: var(--c-cobalt-400);
+	/* Secondary text is a neutral grey so it does not read as a link:
+	   7.56:1 on white, 6.73:1 on the cobalt-50 workspace. */
+	--conduction-color-text-muted: var(--c-gray-600);
 
 	--conduction-color-link-default: var(--c-blue-cobalt);
 	--conduction-color-link-hover: var(--c-coral-600);
@@ -720,7 +725,7 @@
 
 	/* Ink */
 	--nldesign-color-text: var(--c-cobalt-900);
-	--nldesign-color-text-muted: var(--c-cobalt-400);
+	--nldesign-color-text-muted: var(--conduction-color-text-muted);
 	--nldesign-color-text-light: var(--conduction-color-text-inverse);
 
 	/* Grounds: white panels on a cobalt-50 workspace */
@@ -732,11 +737,19 @@
 	--nldesign-color-placeholder-light: var(--c-cobalt-50);
 	--nldesign-color-placeholder-dark: var(--c-cobalt-200);
 
-	/* Top bar: white, the brand's most recognisable feature (see above).
-	   The app-menu icons are white image files; this filter paints them
-	   cobalt (solved for #21468B, lands on #2C4A80). */
+	/* Top bar. The header tokens stay white with cobalt ink: the public
+	   bridge reads them for the site header, which the boards keep white.
+	   The workplace bar is cobalt with white text, as the conduction Header
+	   board draws it: the component tokens are the ones
+	   css/workplace-layout.css lets win over its white bar, and they reach
+	   only the signed-in bar. The app-menu icons are white image files; this
+	   filter paints them cobalt on a white bar (solved for #21468B, lands on
+	   #2C4A80), and the set's overrides lift it on the cobalt bar. */
 	--nldesign-color-header-background: var(--c-white);
 	--nldesign-color-header-text: var(--c-cobalt-700);
+	--nldesign-component-header-background-color: var(--c-blue-cobalt);
+	--nldesign-component-header-color: var(--c-white);
+	--nldesign-component-header-hover-background-color: var(--c-cobalt-600);
 	/* cobalt-100 as a literal: a composite value keeps no var() through the token converters. */
 	--nldesign-header-border-bottom: 1px solid #DCE3F0;
 	--nldesign-header-icon-filter: brightness(0) saturate(100%) invert(23%) sepia(89%) saturate(530%) hue-rotate(181deg) brightness(90%) contrast(88%);
@@ -805,10 +818,12 @@
 	--nldesign-component-content-card-shadow-color: rgba(33, 70, 139, 0.08);
 	--nldesign-component-dashboard-card-header-border-style: none;
 
-	/* Navigation: the selected entry as the site's nav hover, cobalt-700 on
-	   cobalt-50; counters in the text-safe orange. */
-	--nldesign-component-navigation-active-background-color: var(--c-cobalt-50);
-	--nldesign-component-navigation-active-color: var(--c-cobalt-700);
+	/* Navigation: the selected entry as the Sidebar board draws it, cobalt-900
+	   on cobalt-100 with a straight 3px cobalt rail (the rail itself is
+	   css/navigation-active-rail.css, sized in the set's overrides); counters
+	   in the text-safe orange. */
+	--nldesign-component-navigation-active-background-color: var(--c-cobalt-100);
+	--nldesign-component-navigation-active-color: var(--c-cobalt-900);
 	--nldesign-component-navigation-badge-background-color: var(--c-coral-600);
 	--nldesign-component-navigation-badge-color: var(--c-white);
 

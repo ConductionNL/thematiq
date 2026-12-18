@@ -484,7 +484,7 @@ class ClaimAccuracyTest extends TestCase {
 	 * @return int[] the major versions provisioned by CI, ascending
 	 */
 	private function testedNextcloudMajors(): array {
-		$workflow = $this->readFile(relativePath: '.github/workflows/code-quality.yml');
+		$workflow = $this->readFile(relativePath: '.github/workflows/ci.yml');
 
 		// Anchored to the start of a (possibly indented) line so the many
 		// COMMENTS in this file that quote the key — including one quoting the
@@ -498,7 +498,7 @@ class ClaimAccuracyTest extends TestCase {
 		$this->assertSame(
 			expected: 1,
 			actual: $matched,
-			message: '.github/workflows/code-quality.yml must pin `nextcloud-test-refs` explicitly. '
+			message: '.github/workflows/ci.yml (from .github/workflow-sync.yml) must pin `nextcloud-test-refs` explicitly. '
 			. 'Inheriting the shared default silently widens the tested matrix, which is how '
 			. 'the floor and the matrix drifted apart in #241/#242.'
 		);

@@ -13,10 +13,13 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\CompiledJsonFile;
+use OCA\Thematiq\Service\DecodedJsonFile;
 use OCA\Thematiq\Service\Exception\RestrictedSetNotConfirmedException;
 use OCA\Thematiq\Service\RestrictedSetGate;
 use OCA\Thematiq\Tests\Unit\Support\RestrictedSetFixture;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -25,6 +28,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(RestrictedSetGate::class)]
 #[CoversClass(RestrictedSetNotConfirmedException::class)]
+#[UsesClass(CompiledJsonFile::class)]
+#[UsesClass(DecodedJsonFile::class)]
 class RestrictedSetGateTest extends TestCase {
 
 	use RestrictedSetFixture;
@@ -221,4 +226,28 @@ class RestrictedSetGateTest extends TestCase {
 		unlink($dir . '/token-sets.json');
 		rmdir($dir);
 	}//end testOddManifests()
+
+	/**
+	 * A licence text the process cannot read is no licence text.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableLicenceTextIsNull(): void {
+		$licence = $this->appDir . '/css/tokens/owned.LICENSE.md';
+		chmod($licence, 0000);
+		if (is_readable($licence) === true) {
+			chmod($licence, 0644);
+			$this->markTestSkipped(message: 'Running as a user that can read a 0000 file (root); unreadability cannot be produced.');
+		}
+
+		try {
+			// file_get_contents() warns before it returns false; the false return is what is under test.
+			$text = @$this->gate->licenceText('owned');
+		} finally {
+			chmod($licence, 0644);
+		}
+
+		$this->assertNull(actual: $text);
+		$this->assertNotNull(actual: $this->gate->licenceText('owned'), message: 'control: readable again, the text is back');
+	}//end testAnUnreadableLicenceTextIsNull()
 }//end class

@@ -41,7 +41,6 @@ TqMenuTourPin, TqMenuTourNew, TqMenuTourSettings.
 - AND the card MUST read "Step 1 of 6" on the first step
 
 #### Scenario: The copy is in Dutch for a Dutch person
-@e2e exclude a second account in Dutch adds nothing the l10n check cannot show; proven by tests/l10n/check-l10n-completeness.js (every step key has a Dutch string) and tests/vitest/menuWalkthrough.spec.js (the step texts go through t('thematiq'))
 - GIVEN a person whose language is Dutch
 - WHEN the tour shows the pin step
 - THEN its title MUST read "Zet een app vast in de bovenbalk"
@@ -114,7 +113,6 @@ Boards: TqMenuTourMore, TqMenuTourReorder, TqMenuTourPin.
 - THEN the tour MUST close and the apps menu MUST stay open
 
 #### Scenario: Dragging still works under the tour
-@e2e exclude a pointer drag under the dimmer is the engine's cutout, which nextcloud-vue proves; the drag itself is proven by tests/vitest/appMenu.spec.js and the keyboard paths above prove the same handlers under the tour
 - GIVEN the tour on the reorder step
 - WHEN an app is dragged onto the first app
 - THEN it MUST be at place 1
@@ -142,7 +140,6 @@ Board: TqMenuTourSettings.
 - THEN the answer MUST be 404 and nothing MUST be stored
 
 #### Scenario: One person's tour state is not another's
-@e2e exclude a second account adds nothing a unit test cannot show; proven by tests/Unit/Controller/PreferencesControllerTest.php (testItWritesOnlyTheSignedInUser)
 - GIVEN two people, one of whom finished the tour
 - WHEN the other opens the apps menu for the first time
 - THEN the tour MUST start for the other
@@ -189,7 +186,6 @@ Boards: TqMenuTourReplay, TqMenuTourSettings, TqSetupAgain.
 - THEN the apps menu MUST open and the tour MUST start at the open step
 
 #### Scenario: The classic style has no tour entry
-@e2e exclude switching everyone to the classic style changes the shared instance; proven by tests/Unit/Service/AppMenuServiceTest.php (testTheClassicStyleLeavesTheMenuAlone) and tests/vitest/headerUser.spec.js (no tour entry without the menu state)
 - GIVEN the administrator chose the classic menu for everyone
 - WHEN a person opens the account menu
 - THEN it MUST NOT have a "Replay walkthrough" entry
@@ -210,7 +206,6 @@ Board: TqMenuTour.
 - THEN the live region MUST say "Step 2 of 7: Your apps in a row"
 
 #### Scenario: Reduced motion
-@e2e exclude a transition's absence is a style rule of the engine; proven by tests/vitest/menuWalkthrough.spec.js (the reduced-motion look is passed to CnWalkthrough)
 - GIVEN `prefers-reduced-motion: reduce`
 - WHEN the tour moves to the next step
 - THEN it MUST draw without a transition

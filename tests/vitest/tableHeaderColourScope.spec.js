@@ -49,8 +49,16 @@ describe('the table header colour scope', () => {
 	})
 
 	it('paints the header cells from the token, inheriting without one', () => {
-		expect(bodiesOf('th').join('\n')).toMatch(
+		expect(
+			bodiesOf('th:where(:not(.files-list *):not(.cn-look-board *))').join(
+				'\n',
+			),
+		).toMatch(
 			/color:\s*var\(--nldesign-component-table-header-color,\s*inherit\)/,
 		)
+	})
+
+	it('leaves the Files list header cells unfilled, so its header is one piece', () => {
+		expect(bodiesOf('th')).toEqual([])
 	})
 })

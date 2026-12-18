@@ -151,10 +151,23 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
 	// the wizard itself.
 	await page
 		.evaluate(async () => {
-			const OC = (window as unknown as { OC?: { requestToken: string; generateUrl: (path: string) => string } }).OC
+			const OC = (
+				window as unknown as {
+					OC?: {
+						requestToken: string
+						generateUrl: (path: string) => string
+					}
+				}
+			).OC
 			if (OC === undefined) return
-			const headers = { requesttoken: OC.requestToken, 'OCS-APIRequest': 'true' }
-			const status = await fetch(OC.generateUrl('/apps/thematiq/api/setup/status'), { headers })
+			const headers = {
+				requesttoken: OC.requestToken,
+				'OCS-APIRequest': 'true',
+			}
+			const status = await fetch(
+				OC.generateUrl('/apps/thematiq/api/setup/status'),
+				{ headers },
+			)
 			if (!status.ok) return
 			const body = await status.json()
 			if ([body.completed, body.skipped, body.configured].some(Boolean)) return

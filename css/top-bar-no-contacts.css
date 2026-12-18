@@ -23,7 +23,10 @@ body:not(#body-login) #header .header-end > :has(+ #contactsmenu + #user-menu) {
 	align-items: center;
 }
 
-body:not(#body-login) #header .header-end > :has(+ #contactsmenu + #user-menu)::after {
+body:not(#body-login)
+	#header
+	.header-end
+	> :has(+ #contactsmenu + #user-menu)::after {
 	content: '';
 	flex: none;
 	width: 1px;

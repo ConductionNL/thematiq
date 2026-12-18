@@ -91,7 +91,9 @@ const tileIcon = (grid, id) =>
 
 const pinIcon = (id) =>
 	document
-		.querySelector(`nav.thematiq-app-pins > a[href="/index.php/apps/${id}/"] .thematiq-app-pins__icon`)
+		.querySelector(
+			`nav.thematiq-app-pins > a[href="/index.php/apps/${id}/"] .thematiq-app-pins__icon`,
+		)
 		.style.getPropertyValue('--thematiq-app-icon')
 
 describe('an app’s configured icon', () => {
@@ -127,7 +129,9 @@ describe('an app’s configured icon', () => {
 		expect(filled).toContain("fill='black'")
 		expect(filled).not.toContain('stroke')
 		expect(tileIcon(grid, 'dossiq')).toBe('url("/apps/dossiq/img/app.svg")')
-		expect(decodeURIComponent(pinIcon('launchpad'))).toContain("d='M3 10l9-7 9 7'")
+		expect(decodeURIComponent(pinIcon('launchpad'))).toContain(
+			"d='M3 10l9-7 9 7'",
+		)
 		expect(pinIcon('dossiq')).toBe('url("/apps/dossiq/img/app.svg")')
 	})
 
@@ -136,47 +140,87 @@ describe('an app’s configured icon', () => {
 		installState(state({ launchpad: { path: "M0 0'/><script>" } }))
 		await loadScript()
 
-		expect(tileIcon(grid, 'launchpad')).toBe('url("/apps/launchpad/img/app.svg")')
+		expect(tileIcon(grid, 'launchpad')).toBe(
+			'url("/apps/launchpad/img/app.svg")',
+		)
 	})
 
 	it('draws a configured path on an external app’s tile in place of its own icon', async () => {
 		const grid = page()
 		installState({
-			...state({ 'external-ubo-register': { path: 'M8 10a3 3 0 1 0 0-6', stroke: 1.6 } }),
+			...state({
+				'external-ubo-register': {
+					path: 'M8 10a3 3 0 1 0 0-6',
+					stroke: 1.6,
+				},
+			}),
 			external: {
 				title: 'Systemen',
 				apps: [
-					{ key: 'external-ubo-register', label: 'UBO-register', url: 'https://example.org/ubo', icon: 'M1 1h2v2H1z' },
-					{ key: 'external-other', label: 'Other', url: 'https://example.org/other', icon: 'M1 1h2v2H1z' },
+					{
+						key: 'external-ubo-register',
+						label: 'UBO-register',
+						url: 'https://example.org/ubo',
+						icon: 'M1 1h2v2H1z',
+					},
+					{
+						key: 'external-other',
+						label: 'Other',
+						url: 'https://example.org/other',
+						icon: 'M1 1h2v2H1z',
+					},
 				],
 			},
 		})
 		await loadScript()
 
-		const own = grid.querySelector('a[data-thematiq-external="external-ubo-register"] svg')
+		const own = grid.querySelector(
+			'a[data-thematiq-external="external-ubo-register"] svg',
+		)
 		expect(own.getAttribute('fill')).toBe('none')
 		expect(own.getAttribute('stroke-width')).toBe('1.6')
-		expect(own.querySelector('path').getAttribute('d')).toBe('M8 10a3 3 0 1 0 0-6')
-		const other = grid.querySelector('a[data-thematiq-external="external-other"] svg')
+		expect(own.querySelector('path').getAttribute('d')).toBe(
+			'M8 10a3 3 0 1 0 0-6',
+		)
+		const other = grid.querySelector(
+			'a[data-thematiq-external="external-other"] svg',
+		)
 		expect(other.getAttribute('fill')).toBe('currentColor')
 		expect(other.querySelector('path').getAttribute('d')).toBe('M1 1h2v2H1z')
 	})
 
 	it('draws a tile of its own for a grouped app with an href that Nextcloud draws none for', async () => {
 		const grid = page()
-		const base = state({ thematiq: { path: 'M12 3a9 9 0 1 0 0 18', stroke: 1.6 } })
-		base.groups[0].apps.push({ id: 'thematiq', title: 'Thema', description: 'huisstijl', href: '/index.php/settings/user/theming' })
+		const base = state({
+			thematiq: { path: 'M12 3a9 9 0 1 0 0 18', stroke: 1.6 },
+		})
+		base.groups[0].apps.push({
+			id: 'thematiq',
+			title: 'Thema',
+			description: 'huisstijl',
+			href: '/index.php/settings/user/theming',
+		})
 		base.groups[0].apps.push({ id: 'other', href: 'https://example.org/' })
 		installState(base)
 		await loadScript()
 
 		const tiles = grid.querySelectorAll('a[data-thematiq-link-tile]')
 		expect(tiles).toHaveLength(1)
-		expect(tiles[0].getAttribute('href')).toBe('/index.php/settings/user/theming')
+		expect(tiles[0].getAttribute('href')).toBe(
+			'/index.php/settings/user/theming',
+		)
 		expect(tiles[0].querySelector('.app-item__label').textContent).toBe('Thema')
-		expect(decodeURIComponent(tiles[0].querySelector('.app-item__circle').style.getPropertyValue('--thematiq-app-icon'))).toContain("d='M12 3a9 9 0 1 0 0 18'")
+		expect(
+			decodeURIComponent(
+				tiles[0]
+					.querySelector('.app-item__circle')
+					.style.getPropertyValue('--thematiq-app-icon'),
+			),
+		).toContain("d='M12 3a9 9 0 1 0 0 18'")
 		// files has a Nextcloud tile, so a link on it never adds a second one.
-		expect(grid.querySelectorAll('a.app-item[href="/index.php/apps/files/"]')).toHaveLength(1)
+		expect(
+			grid.querySelectorAll('a.app-item[href="/index.php/apps/files/"]'),
+		).toHaveLength(1)
 	})
 
 	it('keeps every app’s own icon without configured ones', async () => {
@@ -184,7 +228,9 @@ describe('an app’s configured icon', () => {
 		installState(state(null))
 		await loadScript()
 
-		expect(tileIcon(grid, 'launchpad')).toBe('url("/apps/launchpad/img/app.svg")')
+		expect(tileIcon(grid, 'launchpad')).toBe(
+			'url("/apps/launchpad/img/app.svg")',
+		)
 		expect(pinIcon('launchpad')).toBe('url("/apps/launchpad/img/app.svg")')
 	})
 })

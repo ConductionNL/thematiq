@@ -34,16 +34,16 @@ function block(selector) {
 }
 
 describe('the Theme card', () => {
-	it("draws core's theming block as a 12px card with the board's padding", () => {
+	it("draws core's theming block as the page's shared card", () => {
 		const card = block('#settings-admin-theming')
-		expect(card).toMatch(/padding:\s*22px 24px/)
-		expect(card).toMatch(/border:\s*1px solid var\(--color-border\)/)
 		expect(card).toMatch(
-			/border-radius:\s*var\(--border-radius-container-large, 12px\)/,
+			/padding:\s*var\(--thematiq-card-padding-block\) var\(--thematiq-card-padding-inline\)/,
 		)
+		expect(card).toMatch(/border:\s*var\(--thematiq-card-border\)/)
+		expect(card).toMatch(/border-radius:\s*var\(--thematiq-card-radius\)/)
 	})
 
-	it("lays the fields in the board's grid with the label above a 40px field", () => {
+	it("lays the fields in the board's grid with the label above a field of Nextcloud's height", () => {
 		expect(
 			block(
 				'#settings-admin-theming > .settings-section > div:has(> .input-field)',
@@ -55,7 +55,7 @@ describe('the Theme card', () => {
 			/position:\s*absolute !important/,
 		)
 		expect(block('#settings-admin-theming .input-field__input')).toMatch(
-			/height:\s*40px !important/,
+			/height:\s*var\(--default-clickable-area, 34px\) !important/,
 		)
 	})
 

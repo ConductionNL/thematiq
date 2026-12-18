@@ -63,7 +63,6 @@ Installing an entry MUST download its file, compare the SHA-256 with the index, 
 
 #### Scenario: An administrator installs a house style from the gallery
 
-@e2e exclude writes a custom token set into the shared CI instance that the other e2e specs read; proven by tests/Unit/Service/GalleryInstallServiceTest.php::testAMatchingFileIsInstalledWithProvenance and tests/vitest/admin-gallery.spec.js 'installs through POST and refreshes the token set list'
 
 - GIVEN the gallery lists `provincie-utrecht` with a correct checksum
 - WHEN an administrator chooses install
@@ -85,7 +84,6 @@ When the index lists a different checksum for an installed gallery set, the bloc
 
 #### Scenario: A supplier publishes a corrected set
 
-@e2e exclude needs an installed gallery set and a changed index; proven by tests/Unit/Service/ThemeGalleryServiceTest.php::testAnInstalledSetWithANewChecksumOffersAnUpdate, tests/Unit/Service/GalleryInstallServiceTest.php::testAnUpdateReplacesTheSetAndKeepsItActive and tests/vitest/admin-gallery.spec.js 'offers an update for an installed set with a new checksum, and marks one that is current'
 
 - GIVEN an installed gallery set and a newer entry for it in the index
 - WHEN an administrator opens the Gallery block

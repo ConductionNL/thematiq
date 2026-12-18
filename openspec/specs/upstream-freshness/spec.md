@@ -170,8 +170,6 @@ The upstream token updates hint MUST NOT claim that the freshness check is the o
 
 #### Scenario: An administrator reads which hosts the app can contact
 
-@e2e exclude static copy on the settings page; proven by the template text (templates/settings/admin.php, Upstream token updates and Theme gallery blocks) and tests/vitest/admin-gallery.spec.js 'is off on a fresh install, names the host and lists nothing'
-
 - GIVEN an administrator on Settings > Administration > Theming
 - WHEN they read the Upstream token updates block and the Gallery block
 - THEN each block MUST name the host it contacts and that it is off by default

@@ -910,7 +910,8 @@ test.describe('css-architecture: the nldesign cascade on an nldesign set', () =>
 					})
 				expect(box.background).toBe('rgb(255, 255, 255)')
 				expect(
-					box.shadow === 'none' || box.shadow.startsWith('rgba(0, 0, 0, 0)'),
+					box.shadow === 'none'
+						|| box.shadow.startsWith('rgba(0, 0, 0, 0)'),
 				).toBe(true)
 
 				const strip = await pseudoStyle(
@@ -933,7 +934,9 @@ test.describe('css-architecture: the nldesign cascade on an nldesign set', () =>
 							border: s.borderTopColor,
 							borderWidth: s.borderTopWidth,
 							color: s.color,
-							token: s.getPropertyValue('--nldesign-color-primary').trim(),
+							token: s
+								.getPropertyValue('--nldesign-color-primary')
+								.trim(),
 						}
 					})
 				expect(button.token).not.toBe('')
@@ -1279,7 +1282,14 @@ test.describe('css-architecture: design systems and layers on other sets', () =>
 			await ensureNonAdminUser(page)
 			await withThemeState(
 				browser,
-				{ overrides: {}, hideSlogan: true, showMenuLabels: true },
+				{
+					// Not the seeded rijkshuisstijl: its light workplace layout
+					// keeps show-menu-labels.css off the page by design.
+					tokenSet: 'denhaag',
+					overrides: {},
+					hideSlogan: true,
+					showMenuLabels: true,
+				},
 				async () => {
 					const layers = await probeLayers(page)
 					const overrides = layers.findIndex((l) =>

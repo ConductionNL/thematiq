@@ -372,6 +372,7 @@ class CssInjectionServiceTest extends TestCase {
 				'token-overrides/rijkshuisstijl',
 				'icon-contrast',
 				'error-contrast',
+				'rich-text-contrast',
 				'theme-scopes',
 				'component-scopes',
 			],
@@ -814,6 +815,7 @@ class CssInjectionServiceTest extends TestCase {
 				'tokens/lasuite',
 				'icon-contrast',
 				'error-contrast',
+				'rich-text-contrast',
 				'theme-scopes',
 				'component-scopes',
 			],
@@ -1784,10 +1786,94 @@ class CssInjectionServiceTest extends TestCase {
 
 		$styleLog = [];
 		$linkLog = [];
-		$this->buildService(styleLog: $styleLog, fontLog: $linkLog)->inject(context: 'user', appId: 'files');
+		$this->buildService(styleLog: $styleLog, fontLog: $linkLog)->inject(context: 'user', appId: 'activity');
 
 		$this->assertSame(expected: [], actual: preg_grep('#/css/workplace-apps/#', $linkLog));
 	}//end testTheRenderedAppLinksItsOwnWorkplaceStylesheet()
+
+	/**
+	 * A Notes page with the light layout links Notes' own sheet.
+	 *
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheNotesPageLinksTheNotesWorkplaceStylesheet(): void {
+		$this->configureAppValues(overrides: ['token_set' => 'conduction-new']);
+		$this->configureLayoutSet(meta: ['layout' => ['workplace_layout' => 'light', 'header_style' => 'workplace']]);
+
+		$styleLog = [];
+		$linkLog = [];
+		$this->buildService(styleLog: $styleLog, fontLog: $linkLog)->inject(context: 'user', appId: 'notes');
+
+		$this->assertSame(
+			expected: ['/custom_apps/thematiq/css/workplace-apps/notes.css'],
+			actual: array_values(array_map(fn (string $url) => explode('?', $url)[0], preg_grep('#/css/workplace-apps/#', $linkLog)))
+		);
+	}//end testTheNotesPageLinksTheNotesWorkplaceStylesheet()
+
+	/**
+	 * A Talk page (app id spreed) with the light layout links Talk's own sheet.
+	 *
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheTalkPageLinksTheSpreedWorkplaceStylesheet(): void {
+		$this->configureAppValues(overrides: ['token_set' => 'conduction-new']);
+		$this->configureLayoutSet(meta: ['layout' => ['workplace_layout' => 'light', 'header_style' => 'workplace']]);
+
+		$styleLog = [];
+		$linkLog = [];
+		$this->buildService(styleLog: $styleLog, fontLog: $linkLog)->inject(context: 'user', appId: 'spreed');
+
+		$this->assertSame(
+			expected: ['/custom_apps/thematiq/css/workplace-apps/spreed.css'],
+			actual: array_values(array_map(fn (string $url) => explode('?', $url)[0], preg_grep('#/css/workplace-apps/#', $linkLog)))
+		);
+	}//end testTheTalkPageLinksTheSpreedWorkplaceStylesheet()
+
+	/**
+	 * A Tables page with the light layout links Tables' own sheet.
+	 *
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheTablesPageLinksTheTablesWorkplaceStylesheet(): void {
+		$this->configureAppValues(overrides: ['token_set' => 'conduction-new']);
+		$this->configureLayoutSet(meta: ['layout' => ['workplace_layout' => 'light', 'header_style' => 'workplace']]);
+
+		$styleLog = [];
+		$linkLog = [];
+		$this->buildService(styleLog: $styleLog, fontLog: $linkLog)->inject(context: 'user', appId: 'tables');
+
+		$this->assertSame(
+			expected: ['/custom_apps/thematiq/css/workplace-apps/tables.css'],
+			actual: array_values(array_map(fn (string $url) => explode('?', $url)[0], preg_grep('#/css/workplace-apps/#', $linkLog)))
+		);
+	}//end testTheTablesPageLinksTheTablesWorkplaceStylesheet()
+
+	/**
+	 * A Contacts page with the light layout links Contacts' own sheet.
+	 *
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheContactsPageLinksTheContactsWorkplaceStylesheet(): void {
+		$this->configureAppValues(overrides: ['token_set' => 'conduction-new']);
+		$this->configureLayoutSet(meta: ['layout' => ['workplace_layout' => 'light', 'header_style' => 'workplace']]);
+
+		$styleLog = [];
+		$linkLog = [];
+		$this->buildService(styleLog: $styleLog, fontLog: $linkLog)->inject(context: 'user', appId: 'contacts');
+
+		$this->assertSame(
+			expected: ['/custom_apps/thematiq/css/workplace-apps/contacts.css'],
+			actual: array_values(array_map(fn (string $url) => explode('?', $url)[0], preg_grep('#/css/workplace-apps/#', $linkLog)))
+		);
+	}//end testTheContactsPageLinksTheContactsWorkplaceStylesheet()
 
 	/**
 	 * A stored choice wins over the set, in both directions: an administrator

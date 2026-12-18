@@ -449,14 +449,6 @@ export function buildRampTables(brand, roleEffective) {
 	const rampByName = new Map()
 	const rampByValue = new Map()
 
-	// Literals the role layer hard-codes inside component declarations rather
-	// than reaching for the ramp. They have no ramp NAME to key on, so the
-	// brand names them by value. Seeded first so a ramp entry can still
-	// override one if the two ever collide.
-	for (const [oldValue, entry] of Object.entries(brand.literalOverrides ?? {})) {
-		rampByValue.set(normaliseHex(oldValue), entry.value)
-	}
-
 	for (const [key, entry] of Object.entries(brand.ramp)) {
 		const newValue = entry.value
 		for (const family of ['--vng-color-', '--tilburg-color-']) {
@@ -468,6 +460,15 @@ export function buildRampTables(brand, roleEffective) {
 				rampByValue.set(normaliseHex(oldValue), newValue)
 			}
 		}
+	}
+
+	// Literals the role layer hard-codes inside component declarations rather
+	// than reaching for the ramp. They have no ramp NAME to key on, so the
+	// brand names them by value. Set last: when a literal equals a ramp step's
+	// value (the role layer's #004488 is both blue-500 and the interaction
+	// colour), the brand's explicit choice for the literal wins.
+	for (const [oldValue, entry] of Object.entries(brand.literalOverrides ?? {})) {
+		rampByValue.set(normaliseHex(oldValue), entry.value)
 	}
 
 	return { rampByName, rampByValue }

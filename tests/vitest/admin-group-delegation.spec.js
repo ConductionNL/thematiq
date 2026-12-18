@@ -139,13 +139,15 @@ describe('admin.js group delegation', () => {
 
 	/** The allowed sets a row shows as pills. */
 	const pills = (row) =>
-		Array.from(row.querySelectorAll('.nldesign-group-theming-allowed__pill')).map(
-			(pill) => pill.textContent,
-		)
+		Array.from(
+			row.querySelectorAll('.nldesign-group-theming-allowed__pill'),
+		).map((pill) => pill.textContent)
 	/** The editor's checkbox for one token set. */
 	const box = (value) =>
 		document.querySelector(
-			'#nldesign-group-delegation-sets [data-field="allowedTokenSets"][value="' + value + '"]',
+			'#nldesign-group-delegation-sets [data-field="allowedTokenSets"][value="'
+				+ value
+				+ '"]',
 		)
 
 	it('shows a delegated row with its allowed sets as pills, and a locked row without', async () => {
@@ -182,50 +184,70 @@ describe('admin.js group delegation', () => {
 		expect(list.getAttribute('aria-label')).toContain('subadmins')
 		expect(pills(rows[0])).toEqual(['Amsterdam', 'Utrecht'])
 		expect(rows[1].querySelector('[data-field="delegated"]').checked).toBe(false)
-		expect(rows[1].querySelector('.nldesign-group-theming-allowed').hidden).toBe(true)
+		expect(rows[1].querySelector('.nldesign-group-theming-allowed').hidden).toBe(
+			true,
+		)
 
 		// The card edits the one delegated group: its sets ticked, the current one locked.
-		expect(document.getElementById('nldesign-group-delegation').hidden).toBe(false)
+		expect(document.getElementById('nldesign-group-delegation').hidden).toBe(
+			false,
+		)
 		const groups = document.getElementById('nldesign-group-delegation-group')
-		expect(Array.from(groups.options).map((o) => o.textContent)).toEqual(['Gemeente A'])
+		expect(Array.from(groups.options).map((o) => o.textContent)).toEqual([
+			'Gemeente A',
+		])
 		expect(box('amsterdam').checked).toBe(true)
 		expect(box('amsterdam').disabled).toBe(true)
 		expect(box('utrecht').checked).toBe(true)
 		expect(box('utrecht').disabled).toBe(false)
 	})
 
-	it('names a saved row\'s group as text over its id, and lets a new row pick one', async () => {
+	it("names a saved row's group as text over its id, and lets a new row pick one", async () => {
 		buildDom()
 		installFetchRouter([
 			[
 				'/settings/group-theming',
 				'GET',
-				{ mapping: [{ group: 'gemeente-b', tokenSet: 'utrecht' }], groups: GROUPS, tokenSets: TOKEN_SETS },
+				{
+					mapping: [{ group: 'gemeente-b', tokenSet: 'utrecht' }],
+					groups: GROUPS,
+					tokenSets: TOKEN_SETS,
+				},
 			],
 		])
 
 		await loadAdminScript()
 
 		const saved = document.querySelector('.nldesign-group-theming-row')
-		expect(saved.querySelector('.nldesign-group-theming-name strong').textContent).toBe('Gemeente B')
-		expect(saved.querySelector('.nldesign-group-theming-id').textContent).toBe('gemeente-b')
+		expect(
+			saved.querySelector('.nldesign-group-theming-name strong').textContent,
+		).toBe('Gemeente B')
+		expect(saved.querySelector('.nldesign-group-theming-id').textContent).toBe(
+			'gemeente-b',
+		)
 		expect(saved.querySelector('[data-field="group"]').type).toBe('hidden')
 		expect(saved.querySelector('select[data-field="group"]')).toBeNull()
 
 		document.getElementById('nldesign-group-theming-add').click()
 		const added = document.querySelectorAll('.nldesign-group-theming-row')[1]
-		const search = added.querySelector('input[role="combobox"][data-field="group"]')
+		const search = added.querySelector(
+			'input[role="combobox"][data-field="group"]',
+		)
 		expect(search).not.toBeNull()
 		expect(added.querySelector('select[data-field="group"]')).toBeNull()
 	})
 
-	it('finds a new row\'s group by search, leaving out groups already linked', async () => {
+	it("finds a new row's group by search, leaving out groups already linked", async () => {
 		buildDom()
 		installFetchRouter([
 			[
 				'/settings/group-theming',
 				'GET',
-				{ mapping: [{ group: 'gemeente-b', tokenSet: 'utrecht' }], groups: GROUPS, tokenSets: TOKEN_SETS },
+				{
+					mapping: [{ group: 'gemeente-b', tokenSet: 'utrecht' }],
+					groups: GROUPS,
+					tokenSets: TOKEN_SETS,
+				},
 			],
 		])
 
@@ -240,10 +262,14 @@ describe('admin.js group delegation', () => {
 		const list = document.getElementById(search.getAttribute('aria-controls'))
 		expect(list.hidden).toBe(false)
 		expect(search.getAttribute('aria-expanded')).toBe('true')
-		const options = Array.from(list.querySelectorAll('[role="option"]')).map((o) => o.textContent)
+		const options = Array.from(list.querySelectorAll('[role="option"]')).map(
+			(o) => o.textContent,
+		)
 		expect(options).not.toContain('Gemeente B')
 		expect(options.length).toBeGreaterThan(0)
-		expect(list.querySelector('[role="none"]').textContent).toContain('Groups already linked are not listed.')
+		expect(list.querySelector('[role="none"]').textContent).toContain(
+			'Groups already linked are not listed.',
+		)
 
 		search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
 		expect(list.hidden).toBe(true)
@@ -267,8 +293,12 @@ describe('admin.js group delegation', () => {
 		document.getElementById('nldesign-group-theming-save').click()
 		await Promise.resolve()
 
-		expect(document.getElementById('nldesign-group-theming-feedback').textContent).toBe('Choose a group for row 1.')
-		const posts = global.fetch.mock.calls.filter(([, options]) => options && options.method === 'POST')
+		expect(
+			document.getElementById('nldesign-group-theming-feedback').textContent,
+		).toBe('Choose a group for row 1.')
+		const posts = global.fetch.mock.calls.filter(
+			([, options]) => options && options.method === 'POST',
+		)
 		expect(posts).toHaveLength(0)
 	})
 
@@ -289,14 +319,20 @@ describe('admin.js group delegation', () => {
 
 		await loadAdminScript()
 
-		expect(document.getElementById('nldesign-group-delegation').hidden).toBe(true)
+		expect(document.getElementById('nldesign-group-delegation').hidden).toBe(
+			true,
+		)
 		const row = document.querySelector('.nldesign-group-theming-row')
 		const toggle = row.querySelector('[data-field="delegated"]')
 		toggle.checked = true
 		toggle.dispatchEvent(new Event('change'))
-		expect(row.querySelector('.nldesign-group-theming-allowed').hidden).toBe(false)
+		expect(row.querySelector('.nldesign-group-theming-allowed').hidden).toBe(
+			false,
+		)
 		expect(pills(row)).toEqual(['Utrecht'])
-		expect(document.getElementById('nldesign-group-delegation').hidden).toBe(false)
+		expect(document.getElementById('nldesign-group-delegation').hidden).toBe(
+			false,
+		)
 		expect(box('utrecht').checked).toBe(true)
 		expect(box('amsterdam').checked).toBe(false)
 

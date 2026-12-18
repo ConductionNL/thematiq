@@ -229,6 +229,67 @@
 	}
 
 	/**
+	 * The page's language, from the html element Nextcloud renders (`en`, `en-GB`).
+	 *
+	 * @return {string} The language code, lower case; '' when unknown.
+	 */
+	function pageLanguage() {
+		return String(
+			document.documentElement.getAttribute('lang') || '',
+		).toLowerCase()
+	}
+
+	/**
+	 * A title or payoff in the page's language: the text as written, or a
+	 * language map's entry for the language, else its base, else the first.
+	 *
+	 * @param {string|object} value The text or the map (`{nl: '…', en: '…'}`).
+	 * @return {string} The text.
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
+	 */
+	function words(value) {
+		if (!value || typeof value !== 'object') {
+			return String(value || '')
+		}
+		var language = pageLanguage().replace('-', '_')
+		var base = language.split('_')[0]
+		var keys = Object.keys(value)
+		var match =
+			keys.filter(function (key) {
+				return key.toLowerCase() === language && value[key]
+			})[0]
+			|| keys.filter(function (key) {
+				return key.toLowerCase() === base && value[key]
+			})[0]
+			|| keys.filter(function (key) {
+				return value[key]
+			})[0]
+		return match ? String(value[match]) : ''
+	}
+
+	/**
+	 * What an edited title or payoff stores: the original map when the text in
+	 * the page's language did not change, the map with that language's text
+	 * replaced when it did, or the plain text when the original was plain.
+	 *
+	 * @param {string|object} original The stored text or map.
+	 * @param {string} edited The text in the form.
+	 * @return {string|object} What to store.
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
+	 */
+	function edits(original, edited) {
+		if (!original || typeof original !== 'object') {
+			return edited
+		}
+		if (edited === words(original)) {
+			return original
+		}
+		var out = Object.assign({}, original)
+		out[pageLanguage().split('-')[0] || 'en'] = edited
+		return out
+	}
+
+	/**
 	 * The working copy of one scope: every setting, the apps in their order,
 	 * and the external apps of that scope.
 	 *
@@ -688,7 +749,8 @@
 											+ '"] [data-part="show"]',
 									)
 								},
-								!editable('hidden') || adminsEntry('hidden', entry.key),
+								!editable('hidden')
+									|| adminsEntry('hidden', entry.key),
 							),
 						]),
 					],
@@ -828,7 +890,7 @@
 					})
 					say(
 						fill((options.menu.labels || {}).moved, {
-							app: app.title,
+							app: words(app.title),
 							place: to + 1,
 							total: own.length,
 						}),
@@ -878,17 +940,17 @@
 								'span',
 								{ class: BLOCK + '__name ' + BLOCK + '__name--two' },
 								[
-									h('span', { text: app.title }),
+									h('span', { text: words(app.title) }),
 									h('span', {
 										class: BLOCK + '__sub',
-										text: [app.payoff, host]
+										text: [words(app.payoff), host]
 											.filter(Boolean)
 											.join(' · '),
 									}),
 								],
 							),
 							iconButton(
-								t('moveUp', { app: app.title }),
+								t('moveUp', { app: words(app.title) }),
 								ICONS.up,
 								function () {
 									move(-1, 'up')
@@ -896,7 +958,7 @@
 								{ 'data-part': 'up' },
 							),
 							iconButton(
-								t('moveDown', { app: app.title }),
+								t('moveDown', { app: words(app.title) }),
 								ICONS.down,
 								function () {
 									move(1, 'down')
@@ -923,14 +985,14 @@
 									sw.removeAttribute('id')
 									sw.setAttribute(
 										'aria-label',
-										t('show', { app: app.title }),
+										t('show', { app: words(app.title) }),
 									)
 									sw.setAttribute('data-part', 'show')
 									return sw
 								})(),
 							]),
 							iconButton(
-								t('edit', { app: app.title }),
+								t('edit', { app: words(app.title) }),
 								ICONS.edit,
 								function (event) {
 									externalForm(app, event.currentTarget)
@@ -938,7 +1000,7 @@
 								{ 'aria-haspopup': 'dialog', 'data-part': 'edit' },
 							),
 							iconButton(
-								t('delete', { app: app.title }),
+								t('delete', { app: words(app.title) }),
 								ICONS.trash,
 								function () {
 									touched.externalApps = true
@@ -1367,7 +1429,9 @@
 								value: choice,
 								selected: choice === current,
 								text: t(
-									'policy' + choice.charAt(0).toUpperCase() + choice.slice(1),
+									'policy'
+										+ choice.charAt(0).toUpperCase()
+										+ choice.slice(1),
 								),
 							})
 						}),
@@ -1652,6 +1716,8 @@
 						visible: true,
 						order: form.externalApps.length,
 					}
+			draft.title = words(draft.title)
+			draft.payoff = words(draft.payoff)
 			var sub = h('dialog', {
 				class: BLOCK + ' ' + BLOCK + '--form',
 				'aria-labelledby': BLOCK + '-form-title',
@@ -1888,6 +1954,8 @@
 					return
 				}
 				if (app) {
+					draft.title = edits(app.title, draft.title)
+					draft.payoff = edits(app.payoff, draft.payoff)
 					touched.externalApps = true
 					Object.assign(app, draft)
 				} else {
@@ -2016,7 +2084,8 @@
 		 */
 		var replay = function () {
 			var changed =
-				Object.keys(touched).length > 0 || JSON.stringify(forms) !== initialForms
+				Object.keys(touched).length > 0
+				|| JSON.stringify(forms) !== initialForms
 			if (changed && !window.confirm(tour.replayDiscard || '')) {
 				return
 			}

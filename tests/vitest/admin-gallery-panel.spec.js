@@ -69,8 +69,7 @@ describe('Theme gallery panel', () => {
 		delete document.documentElement.dataset.thematiqOpenPanel
 	})
 
-	const intro = () =>
-		document.querySelector('#thematiq-lead-line').textContent
+	const intro = () => document.querySelector('#thematiq-lead-line').textContent
 
 	it('opens with the title, the short crumb, and the gallery off', () => {
 		expect(

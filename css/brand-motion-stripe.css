@@ -1,0 +1,68 @@
+/**
+ * Brand motion: the stripe fills in (openspec change: brand-motion-engine).
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * Loaded after css/brand-stripe.css, only on a page that is not a signed-in
+ * user's page (the login page and the guest pages that share #body-login),
+ * and only while the stripe shows on the login card. A user's page never
+ * pays for it.
+ *
+ * The stripe along the top of the card grows in from the left, once, when
+ * the page loads. The bands keep their order, so the first colour arrives
+ * first. Only `transform` moves: no layout property, and the form never
+ * waits for it. A set tunes or silences it with these tokens:
+ *
+ *   --brand-motion            on | off    off draws the finished stripe at once
+ *   --brand-motion-duration   e.g. 500ms
+ *   --brand-motion-easing     any timing function
+ *   --brand-motion-delay      e.g. 0ms
+ *   --brand-motion-origin-x   where it grows from, e.g. 0% (left) or 100%
+ *   --brand-motion-origin-y   e.g. 50%
+ *
+ * The defaults are Zuiddrecht's: 500 ms, cubic-bezier(.2, .7, .2, 1), from the
+ * left. `--brand-motion-kind` names the engine's other motions (mark, frame,
+ * grid, drop); a set whose kind is not `stripe` leaves this one to them.
+ */
+#body-login div[class*='login-box__wrapper']::before {
+	transform-origin: var(--brand-motion-origin-x, 0%)
+		var(--brand-motion-origin-y, 50%);
+	animation: thematiq-brand-motion-stripe var(--brand-motion-duration, 500ms)
+		var(--brand-motion-easing, cubic-bezier(0.2, 0.7, 0.2, 1))
+		var(--brand-motion-delay, 0ms) 1 both;
+}
+
+@keyframes thematiq-brand-motion-stripe {
+	from {
+		transform: scaleX(0);
+	}
+
+	to {
+		transform: scaleX(1);
+	}
+}
+
+@container style(--brand-motion: off) {
+	#body-login div[class*='login-box__wrapper']::before {
+		animation: none;
+	}
+}
+
+@container style(--brand-motion-kind: grid) {
+	#body-login div[class*='login-box__wrapper']::before {
+		animation: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#body-login div[class*='login-box__wrapper']::before {
+		animation: none;
+	}
+}
+
+@media (forced-colors: active) {
+	#body-login div[class*='login-box__wrapper']::before {
+		animation: none;
+	}
+}

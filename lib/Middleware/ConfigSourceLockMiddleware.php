@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Middleware;
 
 use Exception;
-use OCA\Thematiq\Service\ConfigSourceService;
+use OCA\Thematiq\Service\ConfigSourceSwitch;
 use OCA\Thematiq\Service\Exception\ConfigSourceLockedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -62,12 +62,12 @@ class ConfigSourceLockMiddleware extends Middleware {
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
-	 * @param ConfigSourceService $source The configuration source service.
+	 * @param ConfigSourceSwitch $source The config.php switches of the configuration source (not the apply service: this runs on every request).
 	 * @param IL10N $l10n Translations.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
-		private readonly ConfigSourceService $source,
+		private readonly ConfigSourceSwitch $source,
 		private readonly IL10N $l10n,
 	) {
 	}//end __construct()
@@ -102,7 +102,7 @@ class ConfigSourceLockMiddleware extends Middleware {
 		throw new ConfigSourceLockedException(
 			message: $this->l10n->t(
 				'The house style is managed from deployment configuration (%s). Change it there.',
-				[(string)$this->source->getSourcePath()]
+				[(string)$this->source->sourcePath()]
 			)
 		);
 	}//end beforeController()

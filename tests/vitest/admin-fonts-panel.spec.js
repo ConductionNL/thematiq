@@ -75,14 +75,14 @@ describe('Fonts panel', () => {
 		expect(
 			document.querySelector('.thematiq-page-header__title').textContent,
 		).toBe('Typefaces')
-		expect(
-			document.querySelector('#thematiq-lead-line').textContent,
-		).toBe('2 uploaded fonts')
+		expect(document.querySelector('#thematiq-lead-line').textContent).toBe(
+			'2 uploaded fonts',
+		)
 		document.querySelector('#nldesign-font-list .thematiq-font-row').remove()
 		await flush()
-		expect(
-			document.querySelector('#thematiq-lead-line').textContent,
-		).toBe('1 uploaded font')
+		expect(document.querySelector('#thematiq-lead-line').textContent).toBe(
+			'1 uploaded font',
+		)
 	})
 
 	it('says which font the headings and the body text use now', () => {

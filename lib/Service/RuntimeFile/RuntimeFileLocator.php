@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service\RuntimeFile;
 
 use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Service\DecodedJsonFile;
 use OCP\App\IAppManager;
 use OCP\ITempManager;
 use OCP\IURLGenerator;
@@ -153,17 +154,7 @@ class RuntimeFileLocator {
 	 * @return array<mixed> The entries; empty when the file is missing or not a list.
 	 */
 	private function manifestSets(): array {
-		$manifest = $this->appPath() . '/token-sets.json';
-		if (is_file($manifest) === false) {
-			return [];
-		}
-
-		$sets = json_decode((string)file_get_contents($manifest), true);
-		if (is_array($sets) === false) {
-			return [];
-		}
-
-		return $sets;
+		return ((new DecodedJsonFile())->read(path: $this->appPath() . '/token-sets.json') ?? []);
 	}//end manifestSets()
 
 	/**

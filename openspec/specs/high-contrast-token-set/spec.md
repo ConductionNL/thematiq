@@ -14,7 +14,7 @@ The app MUST ship a `high-contrast` design system in `design-systems.json` — a
 - AND the resolved primary/primary-text contrast MUST be at least 7:1
 
 #### Scenario: High-contrast set passes the AAA contrast gate
-@e2e exclude backend computation — asserted by the shipped-token-set-contrast-audit PHPUnit gate
+@e2e exclude a pure data rule: the contrast audit computes the ratios from the shipped hoog-contrast token file at the AAA threshold, not a page property; asserted by the shipped-token-set-contrast-audit PHPUnit gate
 - GIVEN the `hoog-contrast` token set
 - WHEN the contrast audit evaluates it at the AAA threshold
 - THEN the primary/primary-text pair MUST be `AA`-and-`AAA` compliant (≥ 7:1)
@@ -24,14 +24,12 @@ The app MUST ship a `high-contrast` design system in `design-systems.json` — a
 The high-contrast design system stylesheet MUST honor `@media (prefers-contrast: more)` and `@media (forced-colors: active)`. Under `forced-colors: active` (e.g. Windows High Contrast Mode), the theme MUST use CSS `system-color` keywords and MUST preserve visible text, borders, and focus indicators rather than hardcoding colors the operating system overrides. This satisfies the EN 301 549 expectation referenced by Digitoegankelijk.
 
 #### Scenario: Forced-colors mode keeps the UI operable
-@e2e exclude OS-level rendering — verified under forced-colors emulation, not a standard localhost UI flow
 - GIVEN the `hoog-contrast` set is active
 - WHEN the page is rendered with `forced-colors: active`
 - THEN text, input borders, and focus indicators MUST remain visible
 - AND the stylesheet MUST NOT suppress the OS-provided high-contrast colors
 
 #### Scenario: prefers-contrast:more strengthens the theme
-@e2e exclude media-query branch — computed-style assertion under an emulated media feature
 - GIVEN a user whose environment reports `prefers-contrast: more`
 - WHEN a themed page is rendered with the `hoog-contrast` set
 - THEN the applied contrast MUST be at least as strong as the default `hoog-contrast` values

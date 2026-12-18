@@ -22,6 +22,7 @@ use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -361,6 +362,8 @@ class ThemeVersionServiceTest extends TestCase {
 	private function service(?LoggerInterface $logger = null, ?IAppDataFactory $appFactory = null): ThemeVersionService {
 		$bundleService = $this->createMock(originalClassName: ConfigBundleService::class);
 		$bundleService->method('export')->willReturnCallback(fn (): array => $this->bundle);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->with(ConfigBundleService::class)->willReturn($bundleService);
 
 		$time = $this->createMock(originalClassName: ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn (): int => $this->time);
@@ -372,7 +375,7 @@ class ThemeVersionServiceTest extends TestCase {
 
 		return new ThemeVersionService(
 			appDataFactory: $appFactory,
-			bundleService: $bundleService,
+			container: $container,
 			timeFactory: $time,
 			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
 		);
@@ -396,6 +399,31 @@ class ThemeVersionServiceTest extends TestCase {
 			actual: $service->list()
 		);
 	}//end testCaptureStoresTheBundleAndListsIt()
+
+	/**
+	 * Building the service and reading versions never builds the bundle
+	 * service: every read of the active set reaches this service through the
+	 * audit log, and only a capture needs a bundle.
+	 *
+	 * @return void
+	 */
+	public function testReadsNeverResolveTheBundleService(): void {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$appFactory = $this->createMock(originalClassName: IAppDataFactory::class);
+		$appFactory->method('get')->willReturn($this->root);
+
+		$service = new ThemeVersionService(
+			appDataFactory: $appFactory,
+			container: $container,
+			timeFactory: $this->createMock(originalClassName: ITimeFactory::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
+		$service->list();
+		$service->get(id: '20200101000000-0001');
+
+		$this->addToAssertionCount(count: 1);
+	}//end testReadsNeverResolveTheBundleService()
 
 	/**
 	 * Versions list newest first, also within one second.

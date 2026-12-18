@@ -47,6 +47,7 @@ use Random\Randomizer;
  *
  * @covers \OCA\Thematiq\Service\TokenSetService
  * @uses   \OCA\Thematiq\Service\TokenSetAudits
+ * @uses   \OCA\Thematiq\Service\TokenSetCatalogueLevel
  * @uses   \OCA\Thematiq\Service\TokenSetFiles
  * @uses   \OCA\Thematiq\Service\TokenSetRuntime
  * @uses   \OCA\Thematiq\Service\RestrictedSetGate
@@ -55,6 +56,10 @@ use Random\Randomizer;
  * @uses   \OCA\Thematiq\Service\ListedTokenSet
  * @uses   \OCA\Thematiq\Service\RuntimeFile\LocalFile
  * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
+ * @uses   \OCA\Thematiq\Service\CompiledJsonFile
+ * @uses   \OCA\Thematiq\Service\DecodedJsonFile
+ * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
+ * @uses   \OCA\Thematiq\Service\TokenSetManifestFile
  */
 class TokenSetCatalogueGoldenTest extends TestCase {
 

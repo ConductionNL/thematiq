@@ -54,6 +54,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Thematiq\Service\ColourRgba
  * @uses   \OCA\Thematiq\Service\ContrastService
  * @uses   \OCA\Thematiq\Service\OwnTokenCss
+ * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
  */
 class TokenReferencesTest extends TestCase {
 
