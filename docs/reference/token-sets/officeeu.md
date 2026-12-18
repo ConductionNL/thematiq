@@ -2,7 +2,7 @@
 
 # Office EU
 
-Token set `officeeu`: 190 declared by this set, 129 from the defaults layer.
+Token set `officeeu`: 202 declared by this set, 129 from the defaults layer.
 
 Contrast: primary text on primary 4.57:1, primary on background 4.34:1 (pass).
 
@@ -380,6 +380,17 @@ Contrast: primary text on primary 4.57:1, primary on background 4.34:1 (pass).
 | `--thematiq-files-card-radius` | `16px` | | this set | |
 | `--thematiq-files-close-radius` | `8px` | | this set | |
 | `--thematiq-files-close-size` | `44px` | | this set | |
+| `--thematiq-files-favorite-background` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FFE600%22%2F%3E%3C%2Fsvg%3E) `#FFE600` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23f2dc0d%22%2F%3E%3C%2Fsvg%3E) `#f2dc0d` | this set | |
+| `--thematiq-files-favorite-end` | `-6px` | | this set | |
+| `--thematiq-files-favorite-glyph` | `10px` | | this set | |
+| `--thematiq-files-favorite-grid-inset` | `6px` | | this set | |
+| `--thematiq-files-favorite-grid-size` | `24px` | | this set | |
+| `--thematiq-files-favorite-halo` | `0` | | this set | |
+| `--thematiq-files-favorite-ink` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23020434%22%2F%3E%3C%2Fsvg%3E) `#020434` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23b0b3f8%22%2F%3E%3C%2Fsvg%3E) `#b0b3f8` | this set | |
+| `--thematiq-files-favorite-radius` | `50%` | | this set | |
+| `--thematiq-files-favorite-ring` | `0 0 0 2px #FFFFFF` | | this set | |
+| `--thematiq-files-favorite-size` | `16px` | | this set | |
+| `--thematiq-files-favorite-top` | `-6px` | | this set | |
 | `--thematiq-files-filter-active-background` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23EFF8FF%22%2F%3E%3C%2Fsvg%3E) `#EFF8FF` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23031e34%22%2F%3E%3C%2Fsvg%3E) `#031e34` | this set | |
 | `--thematiq-files-filter-active-edge` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231570EF%22%2F%3E%3C%2Fsvg%3E) `#1570EF` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231b6de0%22%2F%3E%3C%2Fsvg%3E) `#1b6de0` | this set | |
 | `--thematiq-files-filter-active-ink` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23175CD3%22%2F%3E%3C%2Fsvg%3E) `#175CD3` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%233371de%22%2F%3E%3C%2Fsvg%3E) `#3371de` | this set | |
@@ -390,6 +401,7 @@ Contrast: primary text on primary 4.57:1, primary on background 4.34:1 (pass).
 | `--thematiq-files-filter-weight` | `500` | | this set | |
 | `--thematiq-files-head-font` | `600 12px var(--font-face)` | | this set | |
 | `--thematiq-files-head-spacing` | `0.04em` | | this set | |
+| `--thematiq-files-icon-clip` | `none` | | this set | |
 | `--thematiq-files-meta-size` | `13px` | | this set | |
 | `--thematiq-files-name-size` | `14px` | | this set | |
 | `--thematiq-files-new-height` | `40px` | | this set | |

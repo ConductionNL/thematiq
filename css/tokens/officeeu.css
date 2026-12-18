@@ -316,4 +316,20 @@
 	--thematiq-files-tab-line: #1570EF;
 	--thematiq-files-close-size: 44px;
 	--thematiq-files-close-radius: 8px;
+	/* The favourite as a 16px yellow badge with a white ring, its star 10px
+	   navy, at the icon's top end (Files.buildmap.md). */
+	--thematiq-files-favorite-top: -6px;
+	--thematiq-files-favorite-end: -6px;
+	--thematiq-files-favorite-size: 16px;
+	--thematiq-files-favorite-radius: 50%;
+	--thematiq-files-favorite-background: #FFE600;
+	--thematiq-files-favorite-ring: 0 0 0 2px #FFFFFF;
+	--thematiq-files-favorite-ink: #020434;
+	--thematiq-files-favorite-glyph: 10px;
+	--thematiq-files-favorite-halo: 0;
+	--thematiq-files-favorite-grid-inset: 6px;
+	--thematiq-files-favorite-grid-size: 24px;
+	/* No hex clip on the file icon: the product square is rounded and the
+	   badge sits past its corner. */
+	--thematiq-files-icon-clip: none;
 }

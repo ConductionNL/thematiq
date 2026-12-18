@@ -225,9 +225,18 @@
 :is(#content, #content-vue).app-files
 	[class*='_fileListFilters_']
 	button:not(#file-list-filters-menu-trigger)[aria-pressed='true'] {
-	background: var(--thematiq-files-filter-active-background, var(--tq-files-accent)) !important;
-	border-color: var(--thematiq-files-filter-active-edge, var(--tq-files-accent)) !important;
-	color: var(--thematiq-files-filter-active-ink, var(--tq-files-accent-text)) !important;
+	background: var(
+		--thematiq-files-filter-active-background,
+		var(--tq-files-accent)
+	) !important;
+	border-color: var(
+		--thematiq-files-filter-active-edge,
+		var(--tq-files-accent)
+	) !important;
+	color: var(
+		--thematiq-files-filter-active-ink,
+		var(--tq-files-accent-text)
+	) !important;
 }
 
 /* The list card. */
@@ -278,7 +287,7 @@
 	height: 37px !important;
 	flex: 0 0 32px !important;
 	margin-right: 12px !important;
-	clip-path: var(--tq-files-hex) !important;
+	clip-path: var(--thematiq-files-icon-clip, var(--tq-files-hex)) !important;
 	background: var(--color-background-dark) !important;
 }
 
@@ -311,6 +320,67 @@
 	object-fit: cover !important;
 }
 
+/* The favourite marker on the icon. A set can draw it as a badge through
+ * --thematiq-files-favorite-*; the fallbacks are Nextcloud 35's own (top 0,
+ * 10px past the icon's end, no ground, the 20px star with its 8px halo). */
+:is(#content, #content-vue).app-files
+	tr.files-list__row
+	.files-list__row-icon
+	.files-list__row-icon-favorite {
+	top: var(--thematiq-files-favorite-top, 0px) !important;
+	inset-inline-end: var(--thematiq-files-favorite-end, -10px) !important;
+	width: var(--thematiq-files-favorite-size, auto) !important;
+	height: var(--thematiq-files-favorite-size, auto) !important;
+	border-radius: var(--thematiq-files-favorite-radius, 0) !important;
+	background: var(--thematiq-files-favorite-background, transparent) !important;
+	box-shadow: var(--thematiq-files-favorite-ring, none) !important;
+}
+
+:is(#content, #content-vue).app-files
+	tr.files-list__row
+	.files-list__row-icon
+	.files-list__row-icon-favorite
+	.favorite-marker-icon {
+	color: var(--thematiq-files-favorite-ink, var(--color-favorite)) !important;
+}
+
+:is(#content, #content-vue).app-files
+	tr.files-list__row
+	.files-list__row-icon
+	.files-list__row-icon-favorite
+	svg {
+	width: var(--thematiq-files-favorite-glyph, 20px) !important;
+	height: var(--thematiq-files-favorite-glyph, 20px) !important;
+}
+
+:is(#content, #content-vue).app-files
+	tr.files-list__row
+	.files-list__row-icon
+	.files-list__row-icon-favorite
+	svg
+	path {
+	stroke-width: var(--thematiq-files-favorite-halo, 8px) !important;
+}
+
+/* The grid places the marker in the tile's top end; Nextcloud: top 0, end 0,
+ * the clickable area square. */
+:is(#content, #content-vue).app-files
+	.files-list--grid
+	tr.files-list__row
+	.files-list__row-icon
+	.files-list__row-icon-favorite {
+	top: var(--thematiq-files-favorite-grid-inset, 0px) !important;
+	inset-inline-end: var(--thematiq-files-favorite-grid-inset, 0px) !important;
+	width: var(
+		--thematiq-files-favorite-grid-size,
+		var(--clickable-area)
+	) !important;
+	height: var(
+		--thematiq-files-favorite-grid-size,
+		var(--clickable-area)
+	) !important;
+}
+
 :is(#content, #content-vue).app-files #app-content-vue .files-list__row-name-text {
 	padding: 4px 0 !important;
 	font-size: var(--thematiq-files-name-size, 15px) !important;
@@ -330,7 +400,10 @@
 	width: var(--thematiq-files-action-size, 40px) !important;
 	height: var(--thematiq-files-action-size, 40px) !important;
 	min-height: var(--thematiq-files-action-size, 40px) !important;
-	border-radius: var(--thematiq-files-action-radius, var(--border-radius-element, 8px)) !important;
+	border-radius: var(
+		--thematiq-files-action-radius,
+		var(--border-radius-element, 8px)
+	) !important;
 	color: var(--thematiq-files-action-ink, var(--tq-files-ink-soft)) !important;
 }
 
@@ -382,7 +455,7 @@
 	width: 48px !important;
 	height: 55px !important;
 	margin: 16px 0 0 20px !important;
-	clip-path: var(--tq-files-hex) !important;
+	clip-path: var(--thematiq-files-icon-clip, var(--tq-files-hex)) !important;
 	background-size: cover !important;
 }
 
@@ -460,7 +533,10 @@
 :is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar__close {
 	width: var(--thematiq-files-close-size, 44px) !important;
 	height: var(--thematiq-files-close-size, 44px) !important;
-	border-radius: var(--thematiq-files-close-radius, var(--border-radius-element, 8px)) !important;
+	border-radius: var(
+		--thematiq-files-close-radius,
+		var(--border-radius-element, 8px)
+	) !important;
 }
 
 /* The Sharing tab: headings at 15px, searches at 40px, entries on a three column grid. */
@@ -585,7 +661,7 @@
 	width: 28px !important;
 	height: 32px !important;
 	margin-right: 12px !important;
-	clip-path: var(--tq-files-hex) !important;
+	clip-path: var(--thematiq-files-icon-clip, var(--tq-files-hex)) !important;
 	background-color: var(--color-primary-element-light) !important;
 	background-size: 18px 18px !important;
 	background-repeat: no-repeat !important;
