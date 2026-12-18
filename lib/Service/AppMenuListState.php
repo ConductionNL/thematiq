@@ -249,6 +249,8 @@ class AppMenuListState {
 	 * @return array<string, mixed> The `icon`/`stroke` or `iconUrl` fields.
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - AppMenuExternalApp holds the icon tables.
 	 */
 	private function externalIcon(array $app): array {
 		if (isset($app['icon']['library']) === true) {
