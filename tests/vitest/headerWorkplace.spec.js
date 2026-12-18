@@ -108,9 +108,15 @@ describe('the DqHeader bar', () => {
 			height: '44px !important',
 			'border-radius': 'var(--thematiq-icon-radius, 22px) !important',
 		})
-		expect(declsOf(`${BAR} #notifications .header-menu__trigger`)).toEqual(
-			button,
+		const bell = declsOf(`${BAR} #notifications .header-menu__trigger`)
+		bell['border-radius'] = bell['border-radius'].replace(/\( | \)/g, (m) =>
+			m.trim(),
 		)
+		expect(bell).toEqual({
+			...button,
+			'border-radius':
+				'var(--thematiq-bell-radius, var(--thematiq-icon-radius, 22px)) !important',
+		})
 	})
 
 	// @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-shape-applies-to-every-icon-of-the-apps-menu-and-the-top-bar-req-tqms-001
@@ -312,8 +318,15 @@ describe('the menu shape on every icon of the bar and the menu', () => {
 		round.forEach(([sheet, selector, radius]) => {
 			const value = radius.replace(' !important', '')
 			const important = radius.endsWith('!important') ? ' !important' : ''
-			expect(declsOf(selector, '', sheet)['border-radius'], selector).toBe(
-				`var(--thematiq-icon-radius, ${value})${important}`,
+			const own = `var(--thematiq-icon-radius, ${value})`
+			expect(
+				declsOf(selector, '', sheet)['border-radius'].replace(
+					/\( | \)/g,
+					(m) => m.trim(),
+				),
+				selector,
+			).toBe(
+				`${selector.endsWith('#notifications .header-menu__trigger') ? `var(--thematiq-bell-radius, ${own})` : own}${important}`,
 			)
 		})
 	})

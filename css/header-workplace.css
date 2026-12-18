@@ -343,9 +343,7 @@ body:not(#body-login) #header .unified-search-input__label {
 	color: var(--thematiq-bar-muted, var(--color-text-maxcontrast)) !important;
 }
 
-/* The bell and the contacts menu: 44px round buttons, 22px icon. The bar's
- * icon buttons read --thematiq-icon-radius (css/app-menu.css sets the square
- * shape); without it they stay round. */
+/* The bell and the contacts menu: 44px round buttons, 22px icon. */
 body:not(#body-login) #header .header-end > #notifications {
 	display: flex;
 	align-items: center;
@@ -376,9 +374,15 @@ body:not(#body-login) #header #contactsmenu .header-menu__trigger {
 	border-radius: var(--thematiq-icon-radius, 22px) !important;
 }
 
-/* Nextcloud draws its header menu triggers without a background of their
- * own; the bar gives them the hover, focus and open background of its other
- * icon buttons, and the outline Nextcloud removes. */
+body:not(#body-login) #header #notifications .header-menu__trigger {
+	border-radius: var(
+		--thematiq-bell-radius,
+		var(--thematiq-icon-radius, 22px)
+	) !important;
+}
+
+/* The hover, focus and open background and the focus outline of the menu
+ * triggers, which Nextcloud draws bare. */
 body:not(#body-login) #header #notifications .header-menu__trigger:hover,
 body:not(#body-login) #header #notifications .header-menu__trigger:focus-visible,
 body:not(#body-login) #header #notifications .header-menu__trigger:active,

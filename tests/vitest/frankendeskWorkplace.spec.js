@@ -583,7 +583,7 @@ describe('the La Frankendesk header parts', () => {
 
 	it('gives the bell square corners and the text colour', () => {
 		const bell = decls('#notifications .header-menu__trigger')
-		expect(bell['border-radius']).toBe('0')
+		expect(CSS.toString()).toMatch(/--thematiq-bell-radius:\s*0;/)
 		expect(bell.color).toBe('var(--frankendesk-workplace-text)')
 	})
 
