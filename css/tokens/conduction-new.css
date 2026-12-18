@@ -899,4 +899,7 @@
 	--nldesign-website-attention-color: var(--c-cobalt-900);
 	--nldesign-website-placeholder-background-color: var(--c-cobalt-100);
 	--nldesign-website-button-font-weight: 500;
+	--nldesign-website-page-title-size: 2rem;
+	--nldesign-website-page-title-line-height: 1.15;
+	--nldesign-website-account-title-size: 2rem;
 }
