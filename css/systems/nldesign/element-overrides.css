@@ -1296,25 +1296,6 @@ body:not(#body-login) #notifications .empty-content {
 	}
 }
 
-/* A navigation group caption in every set: colour, size, weight and tracking
- * read the caption tokens and a set only names its values. The NL Design text
- * sheet paints spans through --nldesign-color-on-surface, so the colour token
- * feeds that variable too. */
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
-	--nldesign-color-on-surface: var(
-		--thematiq-nav-caption-color,
-		var(--color-text-maxcontrast)
-	);
-
-	color: var(
-		--thematiq-nav-caption-color,
-		var(--color-text-maxcontrast)
-	) !important;
-	font-size: var(--thematiq-nav-caption-size, 12px) !important;
-	font-weight: var(--thematiq-nav-caption-weight, 600) !important;
-	letter-spacing: var(--thematiq-nav-caption-tracking, 0.02em) !important;
-}
-
 /* `--thematiq-nav-toggle-hidden: 1`: a set whose boards draw no fold button
  * keeps the navigation open on a wide screen. Below 1024px, where Nextcloud
  * slides it in and out, the button stays. */

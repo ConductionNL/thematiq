@@ -1273,3 +1273,24 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 		);
 	}
 }
+
+/* `--thematiq-nav-caption-fixed: 1`: a navigation group caption reads the
+ * caption tokens (colour, size, weight, tracking); a set only names values.
+ * Sets without the flag keep Nextcloud's own heading. The NL Design text sheet
+ * paints spans through --nldesign-color-on-surface, so the colour feeds it too. */
+@container style(--thematiq-nav-caption-fixed: 1) {
+	:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
+		--nldesign-color-on-surface: var(
+			--thematiq-nav-caption-color,
+			var(--color-text-maxcontrast)
+		);
+
+		color: var(
+			--thematiq-nav-caption-color,
+			var(--color-text-maxcontrast)
+		) !important;
+		font-size: var(--thematiq-nav-caption-size, 12px) !important;
+		font-weight: var(--thematiq-nav-caption-weight, 600) !important;
+		letter-spacing: var(--thematiq-nav-caption-tracking, 0.02em) !important;
+	}
+}

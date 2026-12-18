@@ -135,6 +135,7 @@
 :root {
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
+	--thematiq-nav-caption-fixed: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-nav-column-fixed: 1;
 	--thematiq-nav-toggle-hidden: 1;
