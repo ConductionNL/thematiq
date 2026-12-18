@@ -219,14 +219,6 @@ final class LoginWidgetProps {
 	 * @return array<string, mixed>|null The props.
 	 */
 	private static function contact(array $props, string $language): ?array {
-		$hours = [];
-		foreach (self::items(value: ($props['hours'] ?? null)) as $row) {
-			$picked = self::picked(values: $row, keys: ['days', 'time'], language: $language);
-			if (isset($picked['days'], $picked['time']) === true) {
-				$hours[] = $picked;
-			}
-		}
-
 		$picked = self::picked(values: $props, keys: ['title', 'phone', 'email', 'address'], language: $language);
 		if (isset($picked['phone']) === true && preg_match('#^\+?[0-9 ()-]{3,24}$#', $picked['phone']) !== 1) {
 			unset($picked['phone']);
@@ -236,6 +228,7 @@ final class LoginWidgetProps {
 			unset($picked['email']);
 		}
 
+		$hours = self::openingHours(props: $props, language: $language);
 		if ($hours !== []) {
 			$picked['hours'] = $hours;
 		}
@@ -246,6 +239,26 @@ final class LoginWidgetProps {
 
 		return $picked;
 	}//end contact()
+
+	/**
+	 * The opening hours rows that carry both days and time.
+	 *
+	 * @param array<string, mixed> $props    The widget props.
+	 * @param string               $language The language to pick the copy in.
+	 *
+	 * @return array<int, array<string, string>>
+	 */
+	private static function openingHours(array $props, string $language): array {
+		$hours = [];
+		foreach (self::items(value: ($props['hours'] ?? null)) as $row) {
+			$picked = self::picked(values: $row, keys: ['days', 'time'], language: $language);
+			if (isset($picked['days'], $picked['time']) === true) {
+				$hours[] = $picked;
+			}
+		}
+
+		return $hours;
+	}//end openingHours()
 
 	/**
 	 * The entries of a list that are themselves maps, at most {@see self::MAX_ITEMS}.
