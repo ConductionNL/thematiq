@@ -34,6 +34,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Thematiq\Service\RuntimeFile\LocalFile
  * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
  * @uses   \OCA\Thematiq\Service\ContrastActionCheck
+ * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
+ * @uses   \OCA\Thematiq\Service\CssVarResolver
  *
  * @spec openspec/changes/token-set-inheritance/tasks.md#task-3.1
  */

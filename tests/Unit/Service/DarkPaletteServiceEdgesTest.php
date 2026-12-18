@@ -42,6 +42,9 @@ use ReflectionMethod;
  * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
  * @uses   \OCA\Thematiq\Service\ColourRgba
  * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
+ * @uses   \OCA\Thematiq\Service\ContrastActionCheck
+ * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
+ * @uses   \OCA\Thematiq\Service\CssVarResolver
  */
 class DarkPaletteServiceEdgesTest extends TestCase {
 
