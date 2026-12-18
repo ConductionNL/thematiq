@@ -1163,7 +1163,8 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 	pointer-events: none;
 }
 
-/* The bell's panel shares the create menu's radius, hairline and shadow. */
+/* The bell's panel shares the create menu's radius, hairline and shadow.
+ * nldesign sets read the radius tokens in nldesign/element-overrides.css. */
 :where(body:not(#body-login)) #header #notifications .header-menu__wrapper {
 	box-sizing: border-box;
 	width: var(--thematiq-notification-panel-width, auto);

@@ -70,6 +70,16 @@ describe('conduction-new notifications panel', () => {
 		)
 		const d = declsFor(ends('.header-menu__wrapper'), null, [scopes])
 		expect(d.width).toContain('--thematiq-notification-panel-width')
+		// nldesign gives everything under .header-menu the brand radius with
+		// !important; the panel's own rule there must read the tokens, or the
+		// 10px never renders (it drew 6px on NC 35).
+		const nl = declsFor(ends('.header-menu__wrapper'))
+		expect(nl['border-radius']).toContain('--thematiq-notification-panel-radius')
+		expect(
+			declsFor(ends('.header-menu__wrapper'), '(max-width: 719px)')[
+				'border-radius'
+			],
+		).toContain('--thematiq-notification-sheet-radius')
 		expect(d.border).toBe('1px solid var(--color-border)')
 	})
 
