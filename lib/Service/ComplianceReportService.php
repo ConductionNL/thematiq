@@ -182,7 +182,7 @@ class ComplianceReportService implements ComplianceReportServiceInterface {
 		$layers = ['customOverrides' => $customOverrides, 'mapping' => $mapping, 'declarations' => $declarations, 'designSystemId' => $designSystemId];
 		$pairs = [];
 		foreach (self::PAIR_MATRIX as $pairDef) {
-			$pairs[] = $this->evaluatePair(pairDef: $pairDef, layers: $layers, tokenSetMeta: $set->meta);
+			$pairs[] = $this->evaluatePair(pairDef: $pairDef, context: ['layers' => $layers, 'tokenSetMeta' => $set->meta]);
 		}
 
 		return [
@@ -374,15 +374,17 @@ class ComplianceReportService implements ComplianceReportServiceInterface {
 	 * Evaluate a single pair-matrix entry into its full report row.
 	 *
 	 * @param array{fg: string, bg: string, threshold: float, basis: string} $pairDef The matrix entry.
-	 * @param ColourLayers $layers The custom-overrides layer, the --color-* => --nldesign-* mapping, the layered
-	 *                             --nldesign-* declarations and the active design system id.
-	 * @param array<string, mixed> $tokenSetMeta The active token set's metadata.
+	 * @param array{layers: ColourLayers, tokenSetMeta: array<string, mixed>} $context The colour layers (the
+	 *     custom-overrides layer, the --color-* => --nldesign-* mapping, the layered --nldesign-* declarations
+	 *     and the active design system id) and the active token set's metadata.
 	 *
 	 * @return array<string, mixed> The evaluated pair row.
 	 *
 	 * @spec openspec/specs/compliance-evidence/spec.md
 	 */
-	private function evaluatePair(array $pairDef, array $layers, array $tokenSetMeta): array {
+	private function evaluatePair(array $pairDef, array $context): array {
+		$layers = $context['layers'];
+		$tokenSetMeta = $context['tokenSetMeta'];
 		$fgResolved = $this->resolveColorToken(token: $pairDef['fg'], layers: $layers);
 		$bgResolved = $this->resolveBackground(token: $pairDef['bg'], context: ['layers' => $layers, 'tokenSetMeta' => $tokenSetMeta]);
 		$fgColor = $this->parsedColor(resolved: $fgResolved);
@@ -413,8 +415,7 @@ class ComplianceReportService implements ComplianceReportServiceInterface {
 		$resolved = $this->resolveColorToken(token: $token, layers: $context['layers']);
 		if ($token === self::MAIN_BACKGROUND_PROPERTY) {
 			$resolved = $this->resolveMainBackground(
-				customOverrides: $context['layers']['customOverrides'],
-				declarations: $context['layers']['declarations'],
+				layers: $context['layers'],
 				tokenSetMeta: $context['tokenSetMeta']
 			);
 		}
@@ -515,15 +516,16 @@ class ComplianceReportService implements ComplianceReportServiceInterface {
 	 * --nldesign-color-background, else the set's theming.background_color,
 	 * else #ffffff (last resort — this path never leaves the pair unevaluated).
 	 *
-	 * @param array<string, string> $customOverrides The custom-overrides layer.
-	 * @param array<string, string> $declarations The layered --nldesign-* declarations.
+	 * @param ColourLayers $layers The colour layers: the custom-overrides layer and the layered --nldesign-* declarations.
 	 * @param array<string, mixed> $tokenSetMeta The active token set's metadata.
 	 *
 	 * @return array{value: string|null, unresolved: string|null} The resolution result.
 	 *
 	 * @spec openspec/specs/compliance-evidence/spec.md
 	 */
-	private function resolveMainBackground(array $customOverrides, array $declarations, array $tokenSetMeta): array {
+	private function resolveMainBackground(array $layers, array $tokenSetMeta): array {
+		$customOverrides = $layers['customOverrides'];
+		$declarations = $layers['declarations'];
 		if (array_key_exists(self::MAIN_BACKGROUND_PROPERTY, $customOverrides) === true) {
 			return ['value' => $customOverrides[self::MAIN_BACKGROUND_PROPERTY], 'unresolved' => null];
 		}

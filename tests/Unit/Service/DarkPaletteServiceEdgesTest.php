@@ -108,8 +108,8 @@ class DarkPaletteServiceEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnevaluatedPairIsNotRepaired(): void {
-		$this->assertSame(expected: 'var(--fg)', actual: $this->step(method: 'repairForeground', args: ['var(--fg)', '#000000', 4.5]));
-		$this->assertSame(expected: '#777777', actual: $this->step(method: 'repairForeground', args: ['#777777', 'transparent-ish', 4.5]));
+		$this->assertSame(expected: 'var(--fg)', actual: $this->step(method: 'repairForeground', args: ['var(--fg)', ['background' => '#000000', 'threshold' => 4.5]]));
+		$this->assertSame(expected: '#777777', actual: $this->step(method: 'repairForeground', args: ['#777777', ['background' => 'transparent-ish', 'threshold' => 4.5]]));
 	}//end testAnUnevaluatedPairIsNotRepaired()
 
 	/**
@@ -144,10 +144,10 @@ class DarkPaletteServiceEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testANegativeHueWraps(): void {
-		$this->assertSame(expected: [0, 0, 255], actual: $this->step(method: 'hslToRgb', args: [-120.0, 1.0, 0.5]));
+		$this->assertSame(expected: [0, 0, 255], actual: $this->step(method: 'hslToRgb', args: [[-120.0, 1.0, 0.5]]));
 		$this->assertSame(
-			expected: $this->step(method: 'hslToRgb', args: [330.0, 0.6, 0.4]),
-			actual: $this->step(method: 'hslToRgb', args: [-30.0, 0.6, 0.4])
+			expected: $this->step(method: 'hslToRgb', args: [[330.0, 0.6, 0.4]]),
+			actual: $this->step(method: 'hslToRgb', args: [[-30.0, 0.6, 0.4]])
 		);
 	}//end testANegativeHueWraps()
 

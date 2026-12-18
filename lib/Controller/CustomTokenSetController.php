@@ -126,7 +126,7 @@ class CustomTokenSetController extends Controller {
 		// One source, several brands: listed first, stored on the admin's choice.
 		$brands = ($this->sources->multiBrand?->brands(content: $input['read']['content']) ?? []);
 		if ($brands !== []) {
-			return $this->uploadBrands(name: $input['name'], read: $input['read'], brands: $brands);
+			return $this->uploadBrands(input: $input, brands: $brands);
 		}
 
 		return $this->storeUploaded(input: $input);
@@ -183,25 +183,27 @@ class CustomTokenSetController extends Controller {
 		// different one.
 		$exported = $this->exportedDesignSystem(content: $input['read']['content']);
 		if ($this->request->getParam('raw', false) === true || $exported !== null) {
-			return $this->storeRaw(name: $input['name'], slug: $input['slug'], content: $input['read']['content'], designSystem: $exported);
+			return $this->storeRaw(input: $input, designSystem: $exported);
 		}
 
-		return $this->storeConverted(name: $input['name'], slug: $input['slug'], read: $input['read']);
+		return $this->storeConverted(input: $input);
 	}//end storeUploaded()
 
 	/**
 	 * A multi-brand upload: without `brands` the brands are listed and nothing is stored;
 	 * with `brands` the chosen ones are stored together, or none.
 	 *
-	 * @param string $name The source's display name.
-	 * @param array{content: string, sourceName: string|null} $read The payload from readInput().
+	 * @param array{name: string, read: array{content: string, sourceName: string|null}} $input The source's display
+	 *     name and the payload from readInput().
 	 * @param array<int, array<string, mixed>> $brands The brands the source holds.
 	 *
 	 * @return JSONResponse `{multiBrand, stored, brands}` or `{multiBrand, stored, sourceId, sets}`, or an error naming the brand.
 	 *
 	 * @spec openspec/specs/multi-brand-token-sources/spec.md#requirement-a-brand-is-a-custom-token-set-linked-to-its-source
 	 */
-	private function uploadBrands(string $name, array $read, array $brands): JSONResponse {
+	private function uploadBrands(array $input, array $brands): JSONResponse {
+		$name = $input['name'];
+		$read = $input['read'];
 		$chosen = $this->request->getParam('brands', null);
 		if ($chosen === null || $this->sources->multiBrand === null) {
 			return new JSONResponse(['multiBrand' => true, 'stored' => false, 'brands' => $brands]);
@@ -247,16 +249,18 @@ class CustomTokenSetController extends Controller {
 	/**
 	 * Store a token set that arrived already in the `css/tokens/*.css` shape.
 	 *
-	 * @param string $name The set's display name.
-	 * @param string $slug The slug derived from the name.
-	 * @param string $content The token set CSS, as sent; only its validated declarations are stored.
+	 * @param array{name: string, slug: string, read: array{content: string, sourceName: string|null}} $input The input from namedInput(): the set's display name, the slug derived
+	 *     from it and the token set CSS, as sent; only its validated declarations are stored.
 	 * @param string|null $designSystem The design system the file itself names, which outranks the request's claim.
 	 *
 	 * @return JSONResponse The persisted set, or the validator's error.
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
-	private function storeRaw(string $name, string $slug, string $content, ?string $designSystem = null): JSONResponse {
+	private function storeRaw(array $input, ?string $designSystem = null): JSONResponse {
+		$name = $input['name'];
+		$slug = $input['slug'];
+		$content = $input['read']['content'];
 		$parsed = $this->mapFromCss(content: $content, slug: $slug);
 		if ($parsed instanceof JSONResponse) {
 			return $parsed;
@@ -329,15 +333,16 @@ class CustomTokenSetController extends Controller {
 	/**
 	 * Convert an uploaded design-system document and store the result.
 	 *
-	 * @param string $name The set's display name.
-	 * @param string $slug The slug derived from the name.
-	 * @param array{content: string, sourceName: string|null} $read The payload from readInput().
+	 * @param array{name: string, slug: string, read: array{content: string, sourceName: string|null}} $input The input from namedInput().
 	 *
 	 * @return JSONResponse `{ id, imported, skipped, warnings, report, counts, inputKind }` or an error.
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
-	private function storeConverted(string $name, string $slug, array $read): JSONResponse {
+	private function storeConverted(array $input): JSONResponse {
+		$name = $input['name'];
+		$slug = $input['slug'];
+		$read = $input['read'];
 		$converted = $this->convertUpload(upload: $read + ['name' => $name, 'slug' => $slug]);
 		if ($converted instanceof JSONResponse) {
 			return $converted;

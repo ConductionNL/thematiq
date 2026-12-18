@@ -143,7 +143,7 @@ final class LoginGrid {
 		$valid = [];
 		if (is_array($listed) === true && array_is_list($listed) === true) {
 			foreach ($listed as $index => $widget) {
-				$valid[] = self::widget(widget: $widget, index: $index, language: $context[0], now: $context[1]);
+				$valid[] = self::widget(entry: ['widget' => $widget, 'index' => $index], context: $context);
 			}
 		}
 
@@ -209,14 +209,14 @@ final class LoginGrid {
 	 * One widget, or null when its type is not a public login widget, it
 	 * lies off the grid, or it has nothing to show in the page's language.
 	 *
-	 * @param mixed $widget One entry of `widgets`.
-	 * @param int|string $index Its position, for a default id.
-	 * @param string $language The request's language.
-	 * @param DateTimeImmutable $now The moment the page is drawn.
+	 * @param array{widget: mixed, index: int|string} $entry One entry of `widgets` and its position, for a default id.
+	 * @param array{0: string, 1: DateTimeImmutable} $context The request's language and the moment the page is drawn.
 	 *
 	 * @return array<string, mixed>|null The widget.
 	 */
-	private static function widget(mixed $widget, int|string $index, string $language, DateTimeImmutable $now): array|null {
+	private static function widget(array $entry, array $context): array|null {
+		$widget = $entry['widget'];
+		$index = $entry['index'];
 		$parts = self::keyAndProps(widget: $widget);
 		if ($parts === null) {
 			return null;
@@ -224,7 +224,7 @@ final class LoginGrid {
 
 		[$key, $given] = $parts;
 
-		$props = self::props(key: $key, props: $given, language: $language, now: $now);
+		$props = self::props(key: $key, props: $given, context: $context);
 		$place = self::place(widget: $widget);
 		if ($props === null || $place === null) {
 			return null;
@@ -348,14 +348,14 @@ final class LoginGrid {
 	 *
 	 * @param string $key The widget type.
 	 * @param array<array-key, mixed> $props The configured props.
-	 * @param string $language The request's language.
-	 * @param DateTimeImmutable $now The moment the page is drawn.
+	 * @param array{0: string, 1: DateTimeImmutable} $context The request's language and the moment the page is drawn.
 	 *
 	 * @return array<string, mixed>|null The props, or null for an unknown type or nothing to show.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginAside and LoginWidgetProps hold the widgets' pure value rules.
 	 */
-	private static function props(string $key, array $props, string $language, DateTimeImmutable $now): ?array {
+	private static function props(string $key, array $props, array $context): ?array {
+		[$language, $now] = $context;
 		if ($key === self::FIGURES) {
 			$figures = LoginAside::figures(listed: ($props['figures'] ?? null), language: $language);
 			if ($figures === []) {

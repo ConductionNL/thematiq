@@ -205,12 +205,10 @@ class AppMenuListState {
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
 	 */
 	private function withConfigured(array $apps, IL10N $l): ?array {
-		$icons = AppMenuExternalApp::icons();
-		$stroke = AppMenuExternalApp::strokeIcons();
 		$section = ['title' => $l->t('External apps'), 'note' => $l->t('opens in a new tab'), 'apps' => []];
 		foreach ($apps as $app) {
 			if ($app['visible'] === true) {
-				$section['apps'][] = $this->externalEntry(app: $app, l: $l, icons: $icons, stroke: $stroke);
+				$section['apps'][] = $this->externalEntry(app: $app, l: $l);
 			}
 		}
 
@@ -226,14 +224,14 @@ class AppMenuListState {
 	 *
 	 * @param array<string, mixed> $app The configured external app.
 	 * @param IL10N $l The language of this request.
-	 * @param array<string, string> $icons The library icons by name.
-	 * @param array<int, string> $stroke The names of the icons drawn as strokes.
 	 *
 	 * @return array<string, mixed> The entry.
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
 	 */
-	private function externalEntry(array $app, IL10N $l, array $icons, array $stroke): array {
+	private function externalEntry(array $app, IL10N $l): array {
+		$icons = AppMenuExternalApp::icons();
+		$stroke = AppMenuExternalApp::strokeIcons();
 		$entry = [
 			'key' => AppMenuExternalApp::key(app: $app),
 			'label' => AppMenuExternalApp::inLanguage(value: $app['title'], language: $l->getLanguageCode()),

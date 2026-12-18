@@ -77,7 +77,7 @@ final class ShellDeclarationStore {
 	 * @spec openspec/specs/shell-tokens/spec.md#requirement-another-product-reads-the-active-shell-tokens
 	 */
 	public function declarations(string $appPath, string $id, array $names, callable $resolve): array {
-		$key = $this->keyFor(appPath: $appPath, id: $id, names: $names);
+		$key = $this->keyFor(set: ['appPath' => $appPath, 'id' => $id], names: $names);
 		if ($key === null) {
 			return $resolve();
 		}
@@ -96,13 +96,14 @@ final class ShellDeclarationStore {
 	/**
 	 * The key a shipped set's declarations are kept under, or null when they must not be kept.
 	 *
-	 * @param string $appPath The app directory.
-	 * @param string $id The token set id.
+	 * @param array{appPath: string, id: string} $set The app directory and the token set id.
 	 * @param string[] $names The names kept.
 	 *
 	 * @return string|null The key.
 	 */
-	private function keyFor(string $appPath, string $id, array $names): string|null {
+	private function keyFor(array $set, array $names): string|null {
+		$appPath = $set['appPath'];
+		$id = $set['id'];
 		if (preg_match('/^[a-z0-9][a-z0-9-]*$/', $id) !== 1 || str_starts_with(haystack: $id, needle: 'custom-') === true) {
 			return null;
 		}

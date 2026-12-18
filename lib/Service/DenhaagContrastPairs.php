@@ -113,9 +113,7 @@ class DenhaagContrastPairs {
 		foreach (self::PAIRS as $pair => [$foreground, $background]) {
 			$results[$pair] = $this->pairResult(
 				declarations: $declarations,
-				foreground: $foreground,
-				background: $background,
-				page: $page
+				pair: ['foreground' => $foreground, 'background' => $background, 'page' => $page]
 			);
 		}
 
@@ -126,15 +124,17 @@ class DenhaagContrastPairs {
 	 * The measured result of one pair.
 	 *
 	 * @param array<string, string> $declarations The cascade.
-	 * @param string $foreground The foreground property.
-	 * @param string $background The background property.
-	 * @param string $page The page colour the pair is measured on.
+	 * @param array{foreground: string, background: string, page: string} $pair The foreground property, the
+	 *     background property and the page colour the pair is measured on.
 	 *
 	 * @return array{foreground: string, background: string, ratio: float|null, verdict: string} The result.
 	 *
 	 * @spec openspec/specs/token-set-contrast-audit/spec.md
 	 */
-	private function pairResult(array $declarations, string $foreground, string $background, string $page): array {
+	private function pairResult(array $declarations, array $pair): array {
+		$foreground = $pair['foreground'];
+		$background = $pair['background'];
+		$page = $pair['page'];
 		$fgValue = $this->resolve(declarations: $declarations, name: $foreground);
 		$bgValue = $page;
 		if ($background !== self::PAGE) {
@@ -246,7 +246,7 @@ class DenhaagContrastPairs {
 			return null;
 		}
 
-		$literal = $this->resolveValue(declarations: $declarations, value: $declarations[$name], depth: 0);
+		$literal = $this->resolveValue(declarations: $declarations, step: ['value' => $declarations[$name], 'depth' => 0]);
 		if ($literal === null) {
 			return null;
 		}
@@ -261,12 +261,13 @@ class DenhaagContrastPairs {
 	 * call is cut out by counting parentheses rather than by a pattern.
 	 *
 	 * @param array<string, string> $declarations The cascade.
-	 * @param string $value The raw value.
-	 * @param int $depth How many substitutions deep this is.
+	 * @param array{value: string, depth: int} $step The raw value and how many substitutions deep this is.
 	 *
 	 * @return string|null The literal value, or null when a reference cannot be resolved.
 	 */
-	private function resolveValue(array $declarations, string $value, int $depth): ?string {
+	private function resolveValue(array $declarations, array $step): ?string {
+		$value = $step['value'];
+		$depth = $step['depth'];
 		$start = strpos($value, 'var(');
 		if ($start === false) {
 			return trim($value);
@@ -288,7 +289,7 @@ class DenhaagContrastPairs {
 
 		$next = substr($value, 0, $start) . $replacement . substr($value, ($end + 1));
 
-		return $this->resolveValue(declarations: $declarations, value: $next, depth: $depth + 1);
+		return $this->resolveValue(declarations: $declarations, step: ['value' => $next, 'depth' => ($depth + 1)]);
 	}//end resolveValue()
 
 	/**
@@ -300,7 +301,12 @@ class DenhaagContrastPairs {
 	 * @return Closure Resolves a candidate to a literal, or null.
 	 */
 	private function resolver(array $declarations, int $depth): Closure {
-		return fn (string $candidate): string|null => $this->resolveValue(declarations: $declarations, value: $candidate, depth: ($depth + 1));
+		$deeper = ($depth + 1);
+
+		return fn (string $candidate): string|null => $this->resolveValue(
+			declarations: $declarations,
+			step: ['value' => $candidate, 'depth' => $deeper]
+		);
 	}//end resolver()
 
 	/**

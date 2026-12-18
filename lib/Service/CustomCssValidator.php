@@ -319,13 +319,13 @@ class CustomCssValidator {
 		for ($i = 0; $i < $length; $i++) {
 			$char = $css[$i];
 
-			if ($this->opensCommentAt(css: $css, index: $i, length: $length) === true) {
-				$i = $this->skipComment(css: $css, start: $i, length: $length);
+			if ($this->opensCommentAt(css: $css, index: $i) === true) {
+				$i = $this->skipComment(css: $css, start: $i);
 				continue;
 			}
 
 			if ($this->isQuote(char: $char) === true) {
-				$i = $this->skipQuoted(css: $css, start: $i, length: $length, quote: $char);
+				$i = $this->skipQuoted(css: $css, start: $i);
 				continue;
 			}
 
@@ -364,12 +364,11 @@ class CustomCssValidator {
 	 *
 	 * @param string $css The CSS being scanned.
 	 * @param integer $index The index to test.
-	 * @param integer $length The total length of $css.
 	 *
 	 * @return boolean True when a comment opens at $index.
 	 */
-	private function opensCommentAt(string $css, int $index, int $length): bool {
-		return ($css[$index] === '/' && ($index + 1) < $length && $css[($index + 1)] === '*');
+	private function opensCommentAt(string $css, int $index): bool {
+		return ($css[$index] === '/' && ($index + 1) < strlen($css) && $css[($index + 1)] === '*');
 	}//end opensCommentAt()
 
 	/**
@@ -381,11 +380,11 @@ class CustomCssValidator {
 	 *
 	 * @param string $css The CSS being scanned.
 	 * @param integer $start The index of the comment's opening slash.
-	 * @param integer $length The total length of $css.
 	 *
-	 * @return integer The index of the closing slash, or $length when unterminated.
+	 * @return integer The index of the closing slash, or the length of $css when unterminated.
 	 */
-	private function skipComment(string $css, int $start, int $length): int {
+	private function skipComment(string $css, int $start): int {
+		$length = strlen($css);
 		for ($i = ($start + 2); $i < $length; $i++) {
 			if ($css[$i] === '*' && ($i + 1) < $length && $css[($i + 1)] === '/') {
 				return ($i + 1);
@@ -404,12 +403,12 @@ class CustomCssValidator {
 	 *
 	 * @param string $css The CSS being scanned.
 	 * @param integer $start The index of the opening quote.
-	 * @param integer $length The total length of $css.
-	 * @param string $quote The quote character that opened the string.
 	 *
-	 * @return integer The index of the closing quote, or $length when unterminated.
+	 * @return integer The index of the closing quote, or the length of $css when unterminated.
 	 */
-	private function skipQuoted(string $css, int $start, int $length, string $quote): int {
+	private function skipQuoted(string $css, int $start): int {
+		$length = strlen($css);
+		$quote = $css[$start];
 		for ($i = ($start + 1); $i < $length; $i++) {
 			if ($css[$i] === '\\') {
 				$i++;

@@ -337,7 +337,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			(new RestrictedSetsInBundle())->errors(bundle: $run->bundle, tokenSets: $this->tokenSources->tokenSetService, config: $this->appSettings->config)
 		);
 
-		$run->resolved['scheduledSwitches'] = $this->validateScheduledSwitches(bundle: $run->bundle, resolved: $run->resolved, errors: $errors);
+		$run->resolved['scheduledSwitches'] = $this->validateScheduledSwitches(run: $run, errors: $errors);
 		$run->resolved['lifecycle'] = $this->sections->lifecycle?->validate(bundle: $run->bundle, errors: $errors);
 		$run->resolved['extra'] = $this->validateExtraSections(run: $run, errors: $errors);
 		$run->errors = $errors;
@@ -665,16 +665,16 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 	 * overlap, and each set is installed or carried by this bundle. Absent
 	 * (a version 1 bundle) means the planned switches are left alone.
 	 *
-	 * @param array<string, mixed> $bundle The decoded bundle.
-	 * @param array<string, mixed> $resolved The per-section resolved data so far.
+	 * @param BundleValidationRun $run The validation: the decoded bundle and the per-section resolved data so far.
 	 * @param array<int, array<string, mixed>> $errors Accumulator, appended to on failure.
 	 *
 	 * @return array<int, array<string, mixed>>|null The entries to store, or null to leave them alone.
 	 *
 	 * @spec openspec/specs/config-portability/spec.md
 	 */
-	private function validateScheduledSwitches(array $bundle, array $resolved, array &$errors): array|null {
-		$config = ($bundle['config'] ?? []);
+	private function validateScheduledSwitches(BundleValidationRun $run, array &$errors): array|null {
+		$resolved = $run->resolved;
+		$config = ($run->bundle['config'] ?? []);
 		if (is_array($config) === false || array_key_exists('scheduledSwitches', $config) === false) {
 			return null;
 		}

@@ -138,7 +138,7 @@ class BrandingPackageService {
 
 		$errors = [];
 		$bundle = $this->tokenSources->intoBundle(package: $package, errors: $errors);
-		$fonts = $this->validateFonts(bundle: $bundle, files: $package['fonts'], errors: $errors);
+		$fonts = $this->validateFonts(source: ['bundle' => $bundle, 'files' => $package['fonts']], errors: $errors);
 
 		$check = $this->bundleService->import(bundle: $bundle, dryRun: true);
 		if ($check['valid'] === false) {
@@ -192,15 +192,17 @@ class BrandingPackageService {
 	/**
 	 * Check every `customFonts` entry against its file in the package.
 	 *
-	 * @param array<string, mixed> $bundle The bundle.
-	 * @param array<string, string> $files Font bytes keyed by id.
+	 * @param array{bundle: array<string, mixed>, files: array<string, string>} $source The bundle and the font
+	 *     bytes keyed by id.
 	 * @param array<int, array<string, mixed>> $errors Accumulator.
 	 *
 	 * @return array<string, array{name: string, role: string, bytes: string}> The fonts to store, keyed by id.
 	 *
 	 * @spec openspec/specs/config-portability/spec.md
 	 */
-	private function validateFonts(array $bundle, array $files, array &$errors): array {
+	private function validateFonts(array $source, array &$errors): array {
+		$bundle = $source['bundle'];
+		$files = $source['files'];
 		$manifest = ($bundle['customFonts']['manifest'] ?? []);
 		if (is_array($manifest) === false) {
 			return [];
@@ -208,7 +210,7 @@ class BrandingPackageService {
 
 		$fonts = [];
 		foreach ($manifest as $id => $meta) {
-			$font = $this->validateFont(id: (string)$id, meta: $meta, bytes: ($files[(string)$id] ?? null), errors: $errors);
+			$font = $this->validateFont(entry: ['id' => (string)$id, 'meta' => $meta, 'bytes' => ($files[(string)$id] ?? null)], errors: $errors);
 			if ($font !== null) {
 				$fonts[(string)$id] = $font;
 			}
@@ -225,16 +227,18 @@ class BrandingPackageService {
 	/**
 	 * Check one font entry and its file.
 	 *
-	 * @param string $id The font id.
-	 * @param mixed $meta The manifest entry.
-	 * @param string|null $bytes The file, or null when the package lacks it.
+	 * @param array{id: string, meta: mixed, bytes: string|null} $entry The font id, its manifest entry and
+	 *     the file (null when the package lacks it).
 	 * @param array<int, array<string, mixed>> $errors Accumulator.
 	 *
 	 * @return array{name: string, role: string, bytes: string}|null The font, or null on failure.
 	 *
 	 * @spec openspec/specs/config-portability/spec.md
 	 */
-	private function validateFont(string $id, $meta, ?string $bytes, array &$errors): ?array {
+	private function validateFont(array $entry, array &$errors): ?array {
+		$id = $entry['id'];
+		$meta = $entry['meta'];
+		$bytes = $entry['bytes'];
 		if ($bytes === null) {
 			$errors[] = ['section' => 'customFonts', 'id' => $id, 'message' => 'Missing font file fonts/' . $id . '.woff2.'];
 

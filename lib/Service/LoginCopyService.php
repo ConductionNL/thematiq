@@ -222,7 +222,7 @@ class LoginCopyService {
 		$copy = [];
 		foreach ([$fromSet, $fromAdmin] as $source) {
 			if (is_array($source) === true) {
-				$copy = $this->applySource(copy: $copy, source: $source, language: $language);
+				$copy = $this->applySource(copy: $copy, scope: ['source' => $source, 'language' => $language]);
 			}
 		}
 
@@ -243,14 +243,16 @@ class LoginCopyService {
 	 * Lay one source's text values and structured blocks over the copy so far.
 	 *
 	 * @param array<string, mixed> $copy The copy so far.
-	 * @param array<array-key, mixed> $source The set's `login` block or the administrator's override.
-	 * @param string $language The request's language.
+	 * @param array{source: array<array-key, mixed>, language: string} $scope The set's `login` block or the
+	 *     administrator's override, and the request's language.
 	 *
 	 * @return array<string, mixed> The copy with the source laid over it.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - the Login* classes hold the pure rules of each block.
 	 */
-	private function applySource(array $copy, array $source, string $language): array {
+	private function applySource(array $copy, array $scope): array {
+		$source = $scope['source'];
+		$language = $scope['language'];
 		$copy = array_replace($copy, $this->sourceCopy(source: $source, language: $language));
 		$blocks = [
 			'parts' => LoginParts::fromSource(source: $source, language: $language),

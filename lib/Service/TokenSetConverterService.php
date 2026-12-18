@@ -1049,7 +1049,7 @@ class TokenSetConverterService {
 			return $this->dtcgDeclarations(decoded: $decoded, run: $run);
 		}
 
-		$declarations = $this->collectStyleDictionaryLeaves(node: $decoded, path: [], slug: $run->slug);
+		$declarations = $this->collectStyleDictionaryLeaves(node: $decoded, trail: ['path' => [], 'slug' => $run->slug, 'depth' => 0]);
 
 		return ['declarations' => $this->resolveStyleDictionaryAliases(declarations: $declarations, slug: $run->slug), 'version' => null];
 	}//end declarationsFromJson()
@@ -1200,13 +1200,15 @@ class TokenSetConverterService {
 	 * step must never end up under the app's own `--nldesign-` vocabulary.
 	 *
 	 * @param mixed $node The current node.
-	 * @param array<int, string> $path The path walked so far.
-	 * @param string $slug The brand prefix.
-	 * @param int $depth Current recursion depth.
+	 * @param array{path: array<int, string>, slug: string, depth: int} $trail The path walked so far, the
+	 *     brand prefix and the current recursion depth.
 	 *
 	 * @return array<string, string> The declarations under this node, in document order.
 	 */
-	private function collectStyleDictionaryLeaves(mixed $node, array $path, string $slug, int $depth = 0): array {
+	private function collectStyleDictionaryLeaves(mixed $node, array $trail): array {
+		$path = $trail['path'];
+		$slug = $trail['slug'];
+		$depth = $trail['depth'];
 		if ($this->isWalkable(node: $node, depth: $depth) === false) {
 			return [];
 		}
@@ -1226,7 +1228,10 @@ class TokenSetConverterService {
 		foreach ($this->styleDictionaryChildren(node: $node) as [$key, $child]) {
 			$declarations = array_replace(
 				$declarations,
-				$this->collectStyleDictionaryLeaves(node: $child, path: array_merge($path, [$key]), slug: $slug, depth: ($depth + 1))
+				$this->collectStyleDictionaryLeaves(
+					node: $child,
+					trail: ['path' => array_merge($path, [$key]), 'slug' => $slug, 'depth' => ($depth + 1)]
+				)
 			);
 		}
 
@@ -2429,10 +2434,8 @@ class TokenSetConverterService {
 
 		if (isset($rule['transform']) === true && $entry['source'] !== '') {
 			$entry['value'] = $this->transform(
-				kind: (string)$rule['transform'],
 				value: $entry['value'],
-				args: ($rule['args'] ?? []),
-				semantic: $run->semantic
+				call: ['kind' => (string)$rule['transform'], 'args' => ($rule['args'] ?? []), 'semantic' => $run->semantic]
 			);
 		}
 
@@ -2479,7 +2482,7 @@ class TokenSetConverterService {
 	 */
 	private function fallbackEntry(array $step, ConversionRun $run): ?array {
 		$fallback = ($step['rule']['fallback'] ?? []);
-		$derived = $this->applyFallback(fallback: $fallback, semantic: $run->semantic, declarations: $run->ruleInput['declarations']);
+		$derived = $this->applyFallback(fallback: $fallback, run: $run);
 		if ($derived === null) {
 			return null;
 		}
@@ -2704,12 +2707,11 @@ class TokenSetConverterService {
 	 * Run a rule's fallback.
 	 *
 	 * @param array<string, mixed> $fallback The fallback spec, empty when the rule has none.
-	 * @param array<string, string> $semantic The semantic layer so far.
-	 * @param array<string, string> $declarations The resolved input.
+	 * @param ConversionRun $run The conversion so far: the semantic layer and the resolved input.
 	 *
 	 * @return array{value: string, source: string, reason: string}|null The derived value, or null when it cannot be derived.
 	 */
-	private function applyFallback(array $fallback, array $semantic, array $declarations): ?array {
+	private function applyFallback(array $fallback, ConversionRun $run): ?array {
 		// No fallback, a `manifest` fallback and an unknown kind all give no value.
 		$kind = (string)($fallback['kind'] ?? '');
 
@@ -2722,11 +2724,11 @@ class TokenSetConverterService {
 		}
 
 		if ($kind === 'derive') {
-			return $this->derivedFallback(spec: $fallback, semantic: $semantic);
+			return $this->derivedFallback(spec: $fallback, semantic: $run->semantic);
 		}
 
 		if ($kind === 'ramp') {
-			return $this->pickFromRamp(spec: $fallback, declarations: $declarations, semantic: $semantic);
+			return $this->pickFromRamp(spec: $fallback, run: $run);
 		}
 
 		return null;
@@ -2749,10 +2751,8 @@ class TokenSetConverterService {
 
 		return [
 			'value' => $this->transform(
-				kind: (string)($spec['transform'] ?? 'copy'),
 				value: $base,
-				args: ($spec['args'] ?? []),
-				semantic: $semantic
+				call: ['kind' => (string)($spec['transform'] ?? 'copy'), 'args' => ($spec['args'] ?? []), 'semantic' => $semantic]
 			),
 			'source' => $from,
 			'reason' => 'derived-from-brand',
@@ -2768,8 +2768,7 @@ class TokenSetConverterService {
 	 * Rijkshuisstijl, which is the whole defect this converter exists to fix.
 	 *
 	 * @param array<string, mixed> $spec The ramp spec.
-	 * @param array<string, string> $declarations The resolved input.
-	 * @param array<string, string> $semantic The semantic layer so far.
+	 * @param ConversionRun $run The conversion so far: the resolved input and the semantic layer.
 	 *
 	 * A theme that declares greys but none that stands apart from the page
 	 * background (its only grey is white, #933) gets the role's default from
@@ -2778,8 +2777,8 @@ class TokenSetConverterService {
 	 *
 	 * @return array{value: string, source: string, reason: string}|null The derived value, or null when the theme has no ramp.
 	 */
-	private function pickFromRamp(array $spec, array $declarations, array $semantic): ?array {
-		$ramp = $this->neutralRamp(declarations: $declarations);
+	private function pickFromRamp(array $spec, ConversionRun $run): ?array {
+		$ramp = $this->neutralRamp(declarations: $run->ruleInput['declarations']);
 		$default = ($spec['default'] ?? null);
 		if ($ramp === []) {
 			// A theme with no neutral greys still needs a body text and a border
@@ -2787,7 +2786,7 @@ class TokenSetConverterService {
 			return $this->rampDefault(default: $default);
 		}
 
-		$picked = $this->pickByCriterion(spec: $spec, ramp: $ramp, semantic: $semantic);
+		$picked = $this->pickByCriterion(spec: $spec, input: ['ramp' => $ramp, 'semantic' => $run->semantic]);
 		if ($picked !== null) {
 			return ['value' => $picked, 'source' => '(brand ramp)', 'reason' => 'derived-from-brand'];
 		}
@@ -2841,13 +2840,15 @@ class TokenSetConverterService {
 	 * Pick a grey out of a non-empty ramp by the rule's criterion.
 	 *
 	 * @param array<string, mixed> $spec The ramp spec.
-	 * @param array<string, array{0: int, 1: int, 2: int}> $ramp Hex => channels.
-	 * @param array<string, string> $semantic The semantic layer so far.
+	 * @param array{ramp: array<string, array{0: int, 1: int, 2: int}>, semantic: array<string, string>} $input
+	 *     The ramp (hex => channels) and the semantic layer so far.
 	 *
 	 * @return string|null The picked colour, or null when no grey in the ramp qualifies.
 	 *
 	 */
-	private function pickByCriterion(array $spec, array $ramp, array $semantic): ?string {
+	private function pickByCriterion(array $spec, array $input): ?string {
+		$ramp = $input['ramp'];
+		$semantic = $input['semantic'];
 		// The page background the picked grey has to stand apart from. A ramp
 		// of one grey still has a "darkest" and a "nearest" member, and when
 		// that grey is the background itself every role came out white on
@@ -2965,14 +2966,16 @@ class TokenSetConverterService {
 	/**
 	 * Apply one of the closed transform set.
 	 *
-	 * @param string $kind The transform name.
 	 * @param string $value The input value.
-	 * @param array<string, mixed> $args Transform arguments.
-	 * @param array<string, string> $semantic The semantic layer so far (for `mix` against another token).
+	 * @param array{kind: string, args: array<string, mixed>, semantic: array<string, string>} $call The transform
+	 *     name, its arguments and the semantic layer so far (for `mix` against another token).
 	 *
 	 * @return string The transformed value.
 	 */
-	private function transform(string $kind, string $value, array $args, array $semantic): string {
+	private function transform(string $value, array $call): string {
+		$kind = $call['kind'];
+		$args = $call['args'];
+		$semantic = $call['semantic'];
 		$transforms = [
 			'darken' => fn (): string => (new ColourBlend(contrast: $this->contrast))->darken(value: $value, fraction: (float)($args['fraction'] ?? 0.1)),
 			'mix' => fn (): string => (new ColourBlend(contrast: $this->contrast))->mix(
