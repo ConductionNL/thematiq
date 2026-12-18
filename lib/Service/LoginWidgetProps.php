@@ -143,9 +143,7 @@ final class LoginWidgetProps {
 	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginWidgetWindow holds the pure date rules.
 	 */
 	private static function notice(array $props, string $language, DateTimeImmutable $now): ?array {
-		if (LoginWidgetWindow::isPast(value: ($props['until'] ?? null), now: $now) === true
-			|| LoginWidgetWindow::isFuture(value: ($props['from'] ?? null), now: $now) === true
-		) {
+		if (self::outsideWindow(props: $props, now: $now) === true) {
 			return null;
 		}
 
@@ -161,6 +159,21 @@ final class LoginWidgetProps {
 
 		return $picked;
 	}//end notice()
+
+	/**
+	 * Whether a notice has ended or has not started yet.
+	 *
+	 * @param array<array-key, mixed> $props The props.
+	 * @param DateTimeImmutable $now Now.
+	 *
+	 * @return bool True when `until` is past or `from` is still ahead.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginWidgetWindow holds the pure date rules.
+	 */
+	private static function outsideWindow(array $props, DateTimeImmutable $now): bool {
+		return LoginWidgetWindow::isPast(value: ($props['until'] ?? null), now: $now) === true
+			|| LoginWidgetWindow::isFuture(value: ($props['from'] ?? null), now: $now) === true;
+	}//end outsideWindow()
 
 	/**
 	 * A links list: an optional title and the links that may be linked.
@@ -219,23 +232,10 @@ final class LoginWidgetProps {
 	 * @return array<string, mixed>|null The props.
 	 */
 	private static function contact(array $props, string $language): ?array {
-		$hours = [];
-		foreach (self::items(value: ($props['hours'] ?? null)) as $row) {
-			$picked = self::picked(values: $row, keys: ['days', 'time'], language: $language);
-			if (isset($picked['days'], $picked['time']) === true) {
-				$hours[] = $picked;
-			}
-		}
-
-		$picked = self::picked(values: $props, keys: ['title', 'phone', 'email', 'address'], language: $language);
-		if (isset($picked['phone']) === true && preg_match('#^\+?[0-9 ()-]{3,24}$#', $picked['phone']) !== 1) {
-			unset($picked['phone']);
-		}
-
-		if (isset($picked['email']) === true && filter_var($picked['email'], FILTER_VALIDATE_EMAIL) === false) {
-			unset($picked['email']);
-		}
-
+		$picked = self::withoutBadContact(
+			picked: self::picked(values: $props, keys: ['title', 'phone', 'email', 'address'], language: $language)
+		);
+		$hours = self::openingHours(props: $props, language: $language);
 		if ($hours !== []) {
 			$picked['hours'] = $hours;
 		}
@@ -246,6 +246,45 @@ final class LoginWidgetProps {
 
 		return $picked;
 	}//end contact()
+
+	/**
+	 * The contact fields without a phone number or an email address that is not valid.
+	 *
+	 * @param array<string, string> $picked The picked contact fields.
+	 *
+	 * @return array<string, string> The fields, without an invalid phone or email.
+	 */
+	private static function withoutBadContact(array $picked): array {
+		if (isset($picked['phone']) === true && preg_match('#^\+?[0-9 ()-]{3,24}$#', $picked['phone']) !== 1) {
+			unset($picked['phone']);
+		}
+
+		if (isset($picked['email']) === true && filter_var($picked['email'], FILTER_VALIDATE_EMAIL) === false) {
+			unset($picked['email']);
+		}
+
+		return $picked;
+	}//end withoutBadContact()
+
+	/**
+	 * The opening hours rows that carry both days and time.
+	 *
+	 * @param array<string, mixed> $props    The widget props.
+	 * @param string               $language The language to pick the copy in.
+	 *
+	 * @return array<int, array<string, string>>
+	 */
+	private static function openingHours(array $props, string $language): array {
+		$hours = [];
+		foreach (self::items(value: ($props['hours'] ?? null)) as $row) {
+			$picked = self::picked(values: $row, keys: ['days', 'time'], language: $language);
+			if (isset($picked['days'], $picked['time']) === true) {
+				$hours[] = $picked;
+			}
+		}
+
+		return $hours;
+	}//end openingHours()
 
 	/**
 	 * The entries of a list that are themselves maps, at most {@see self::MAX_ITEMS}.

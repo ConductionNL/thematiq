@@ -42,9 +42,32 @@
    sheet with the same selectors. */
 
 :root {
+	/* Dialog (shared rule in css/systems/nldesign/theme.css): the board
+	   conduction/Dialog draws a 10px corner and no shadow. Set here, not in
+	   tokens/conduction-new.css, so the generated dark file stays as is. */
+	--nldesign-component-dialog-border-radius: 10px;
+	--nldesign-component-dialog-box-shadow: none;
+	/* The backdrop is the ::before layer below, so the mask itself is
+	   clear; a 1px outline on the container only (NcDialog's inner .dialog
+	   drew a second line before); the action row is 8px apart and 28px in
+	   from both sides. */
+	--thematiq-dialog-backdrop: transparent;
+	--thematiq-dialog-border: 1px solid var(--color-border);
+	--thematiq-dialog-actions-gap: 8px;
+	--thematiq-dialog-actions-padding-inline: 28px;
 	--thematiq-quick-add-labelled: 1;
 	--thematiq-quick-add-generic-label: 1;
 	--thematiq-bell-count: 1;
+	--thematiq-notification-row-hover: var(--c-cobalt-100);
+	--conduction-new-notification-hover-ink: var(--c-cobalt-700);
+	--conduction-new-notification-action-ground: var(--c-white);
+	--thematiq-notification-action-ink: var(--c-blue-cobalt);
+	--thematiq-notification-action-hover-ink: var(--c-white);
+	--thematiq-notification-text-inset: 48px;
+	--thematiq-notification-panel-width: 408px;
+	--thematiq-notification-panel-radius: 10px;
+	--thematiq-notification-panel-shadow: none;
+	--thematiq-notification-sheet-radius: 0 0 12px 12px;
 	--conduction-motion-fast: 160ms;
 	--conduction-motion-enter: 320ms;
 	--conduction-motion-stagger: 50ms;
@@ -72,6 +95,8 @@
 	--conduction-new-bar-badge-ink: var(--c-blue-cobalt);
 	--conduction-new-bar-focus: var(--c-orange-knvb);
 	--conduction-new-bar-focus-halo: var(--c-cobalt-900);
+	--thematiq-nav-radius: 0;
+	--thematiq-nav-new-height: 44px;
 	--thematiq-navigation-rail-width: 3px;
 	--thematiq-navigation-rail-radius: 0;
 	--thematiq-navigation-rail-weight: 700;
@@ -82,7 +107,10 @@
 
 /* The dark scheme: the dark token file sinks the bar to cobalt-800 over the
    cobalt-900 ground, hovering on cobalt-700; its line follows to cobalt-700.
-   The text and the field stay. */
+   The text and the field stay. A notification row hovers on cobalt-700 too,
+   as everything hovered in the dark does: the light cobalt-100 wash under the
+   dark scheme's white text was unreadable (thematiq#3544), and the time
+   above it turns cobalt-200 instead of cobalt-700. */
 @media (prefers-color-scheme: dark) {
 	:root:is(
 		:not(
@@ -97,11 +125,19 @@
 		)
 	) {
 		--conduction-new-bar-line: var(--c-cobalt-700);
+		--thematiq-notification-row-hover: var(--c-cobalt-700);
+		--conduction-new-notification-hover-ink: var(--c-cobalt-200);
+		--conduction-new-notification-action-ground: var(--c-cobalt-800);
+		--thematiq-notification-action-ink: var(--c-cobalt-100);
 	}
 }
 
 :root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])) {
 	--conduction-new-bar-line: var(--c-cobalt-700);
+	--thematiq-notification-row-hover: var(--c-cobalt-700);
+	--conduction-new-notification-hover-ink: var(--c-cobalt-200);
+	--conduction-new-notification-action-ground: var(--c-cobalt-800);
+	--thematiq-notification-action-ink: var(--c-cobalt-100);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -650,39 +686,32 @@
 	:is(.app-navigation-new, .cn-app-nav__primary-action)
 	.button-vue {
 	width: 100%;
-	height: 44px !important;
-	min-height: 44px !important;
+	height: var(--thematiq-nav-new-height) !important;
+	min-height: var(--thematiq-nav-new-height) !important;
 	border-radius: 6px !important;
 }
 
-/* Navigation entries (board conduction/Shell): 34px high, square, 8px in
-   from the column edge, the selected one on a straight 3px cobalt rail
-   (css/navigation-active-rail.css, sized by the rail variables above). The
-   workplace layout's 40px rows and 8px radius yield to the ids here. */
+/* Navigation entries (board conduction/Shell): square, 8px in from the column
+   edge (brand: the board's inset). Row height, label line and the radius are
+   shared rules in css/workplace-layout.css, driven by the tokens in :root. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	:is(.app-navigation__list, .app-navigation-list) {
 	padding-inline: 8px !important;
 }
 
+/* The row height and the square corner also win over nldesign's !important
+   entry radius and Talk's own rows, which the shared layer leaves alone so
+   other sets keep theirs (kvk draws 42px rows). */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	:is(.app-navigation-entry, .app-navigation-entry-link) {
-	min-height: 34px !important;
-	height: 34px !important;
-	border-radius: 0 !important;
+	height: var(--tq-row) !important;
+	border-radius: var(--thematiq-nav-radius) !important;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
-	line-height: 34px;
-}
-
-/* Dialogs (NcModal, NcDialog). The backdrop is a layer, never an rgba fill:
-   cobalt-900 at 0.6 opacity. */
-.modal-mask {
-	background-color: transparent;
-}
-
+/* Dialogs (NcModal, NcDialog). Brand: the backdrop is a layer, never an
+   rgba fill: cobalt-900 at 0.6 opacity (the mask is cleared by a token). */
 .modal-mask::before {
 	content: '';
 	position: absolute;
@@ -696,12 +725,6 @@
 	position: relative;
 }
 
-:root :is(.modal-container, .dialog) {
-	border: 1px solid var(--color-border);
-	border-radius: 10px;
-	box-shadow: none;
-}
-
 :root :is(.dialog__name, .modal-header h2) {
 	padding: 24px 28px 0;
 	color: var(--conduction-color-text-strong);
@@ -711,9 +734,9 @@
 	letter-spacing: -0.02em;
 }
 
+/* The gap and side padding of the action row are tokens (:root above). */
 :root .dialog__actions {
-	gap: 8px;
-	padding: 16px 28px 20px;
+	padding-block: 16px 20px;
 	border-top: 1px solid var(--color-border);
 }
 
@@ -1237,6 +1260,19 @@
 	--color-background-plain: var(--c-blue-cobalt);
 	--cn-hex-wave-light: var(--c-cobalt-100);
 	--cn-hex-wave-line: var(--c-cobalt-800);
+	/* the heartbeat fades out with the distance from the emblem (design-system
+	   #1559/#1562, HexWave.dc.html): unitless px, read by nextcloud-vue's
+	   hex-wave.css; a nextcloud-vue without the fade ignores it */
+	--cn-hex-wave-fade-radius: 1000;
+	/* the hex wave is this page's brand motion: the stripe fill stays still
+	   (css/brand-motion-stripe.css yields to kind grid) */
+	--brand-motion-kind: grid;
+}
+
+@media (max-width: 759px) {
+	:root body#body-login:has(> #thematiq-login-hexwave) {
+		--cn-hex-wave-fade-radius: 560;
+	}
 }
 
 :root:has(> body#body-login > #thematiq-login-hexwave) {
@@ -1429,23 +1465,18 @@
 }
 
 :root body:not(#body-login) #notifications .header-menu__wrapper {
-	box-sizing: border-box;
-	width: 408px;
-	max-width: calc(100vw - 16px);
-	border: 1px solid var(--color-border);
-	border-radius: 10px;
 	background-color: var(--c-white);
-	box-shadow: none;
 	animation: thematiq-conduction-panel-enter var(--conduction-motion-enter)
 		var(--conduction-motion-easing) both;
 }
 
-/* The hex pointer under the bell. */
+/* The hex pointer under the bell: 15px plus half its 14px width is the
+   44px bell's centre. */
 :root body:not(#body-login) #notifications .header-menu__wrapper::before {
 	content: '';
 	position: absolute;
 	inset-block-start: -8px;
-	inset-inline-end: 18px;
+	inset-inline-end: 15px;
 	width: 14px;
 	height: 16px;
 	background-color: var(--c-white);
@@ -1465,63 +1496,16 @@
 	}
 }
 
-/* A row, laid out on the notifications app's own markup (NC 34):
-   li.notification > div.notification-heading (time, dismiss button)
-                   > a|div.notification-subject > span.image > img.notification-icon
-                                                > span.subject
-                   > div.notification-message, div.notification-actions
-   The heading comes FIRST in the markup, so a flex row put the time before
-   the subject and squeezed the subject to about 50px, a few letters per line
-   (render after thematiq#3474/#3475, notifications.png). A two-track grid
-   places it: subject and message fill the first track, time and dismiss sit
-   in the second, at the right. */
+/* The row layout (grid, whole-row link, time and dismiss, empty state) is the
+   shared rules in css/systems/nldesign/element-overrides.css; what stays here is Conduction's
+   brand: the cobalt hex icon, its colours, the 48px text inset. */
 :root body:not(#body-login) #notifications .notification {
-	position: relative;
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
-	column-gap: 12px;
-	align-items: start;
-	padding: 12px 12px 12px 18px;
-	border-radius: 0;
-	background: transparent;
 	color: var(--conduction-color-text-strong);
 }
 
-:root body:not(#body-login) #notifications .notification:hover,
-:root body:not(#body-login) #notifications .notification:focus-within {
-	background-color: var(--c-cobalt-100);
-}
-
-/* Icon and subject text, side by side, in the first track. */
 :root body:not(#body-login) #notifications .notification-subject {
-	display: flex;
-	grid-column: 1;
-	grid-row: 1;
-	align-items: flex-start;
-	gap: 12px;
-	min-width: 0;
-	margin: 0;
-	padding: 0;
 	color: var(--conduction-color-text-strong);
 	font-weight: 500;
-}
-
-:root body:not(#body-login) #notifications .notification-subject > .subject,
-:root
-	body:not(#body-login)
-	#notifications
-	.notification-subject
-	> .rich-text--wrapper {
-	min-width: 0;
-	padding-inline-start: 0;
-	overflow-wrap: anywhere;
-}
-
-/* The whole row is the link: the subject anchor's ::after covers it. */
-:root body:not(#body-login) #notifications a.notification-subject::after {
-	content: '';
-	position: absolute;
-	inset: 0;
 }
 
 /* The hex app icon: 36 by 41, cobalt, the app's glyph in white. */
@@ -1542,37 +1526,9 @@
 	filter: brightness(0) invert(1);
 }
 
-/* The message, under the subject text, in the first track. */
 :root body:not(#body-login) #notifications .notification-message,
 :root body:not(#body-login) #notifications .notification-full-message {
-	grid-column: 1;
-	margin: 4px 0 0;
-	padding-inline-start: 48px;
-	color: var(--color-text-maxcontrast);
 	font-weight: 400;
-	overflow-wrap: anywhere;
-}
-
-/* Time and dismiss in the second track, in the app's own font; above the
-   row link so the dismiss button stays clickable. */
-:root body:not(#body-login) #notifications .notification-heading {
-	position: relative;
-	z-index: 1;
-	display: flex;
-	grid-column: 2;
-	grid-row: 1;
-	align-items: center;
-	gap: 4px;
-	min-height: 28px;
-	color: var(--color-text-maxcontrast);
-	font-family: inherit;
-	font-size: 12px;
-	white-space: nowrap;
-}
-
-:root body:not(#body-login) #notifications .notification-heading .notification-time {
-	margin: 0;
-	color: inherit;
 }
 
 :root
@@ -1580,43 +1536,14 @@
 	#notifications
 	.notification:is(:hover, :focus-within)
 	.notification-heading {
-	color: var(--c-cobalt-700);
-}
-
-/* Dismiss: a 28px cross, shown on hover or focus. */
-:root body:not(#body-login) #notifications .notification-dismiss-button {
-	width: 28px;
-	min-width: 28px;
-	height: 28px;
-	min-height: 28px;
-	margin: 0;
-	border-radius: 6px;
-	opacity: 0;
-}
-
-:root
-	body:not(#body-login)
-	#notifications
-	.notification:is(:hover, :focus-within)
-	.notification-dismiss-button {
-	opacity: 1;
-}
-
-/* An inline action, when the app offers one: the 32px secondary button. */
-:root body:not(#body-login) #notifications .notification-actions {
-	position: relative;
-	z-index: 1;
-	grid-column: 1 / -1;
-	margin: 8px 0 0;
-	padding-inline-start: 48px;
+	color: var(--conduction-new-notification-hover-ink);
 }
 
 :root body:not(#body-login) #notifications .notification-actions .button-vue {
 	min-height: 32px;
 	border: 1px solid var(--c-cobalt-300);
 	border-radius: 6px;
-	background: var(--c-white);
-	color: var(--c-blue-cobalt);
+	background: var(--conduction-new-notification-action-ground);
 }
 
 /* One ring everywhere: the kit's, drawn inset so the panel does not clip it. */
@@ -1629,15 +1556,13 @@
 	box-shadow: inset 0 0 0 4px var(--conduction-color-text-strong);
 }
 
-/* The empty state: a quiet centred message. */
 :root body:not(#body-login) #notifications .empty-content {
-	padding: 40px 24px;
 	color: var(--c-cobalt-700);
-	text-align: center;
 }
 
-/* The empty state's picture: three hexes (cobalt-100, cobalt-300, the orange
-   one) in place of the grey bell, as the board draws them. */
+/* The empty state's picture, as conduction-NotificationsEmpty draws it: two
+   outlined hexes and a cobalt one with a white check, in place of the grey
+   bell. */
 :root body:not(#body-login) #notifications .empty-content .empty-content__icon {
 	display: none;
 }
@@ -1645,33 +1570,15 @@
 :root body:not(#body-login) #notifications .empty-content::before {
 	content: '';
 	display: block;
-	width: 96px;
-	height: 40px;
-	margin: 0 auto 16px;
-	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 40'%3E%3Cpath d='M16 4l12 7v14l-12 7-12-7V11z' fill='%23dfe6f5'/%3E%3Cpath d='M48 4l12 7v14l-12 7-12-7V11z' fill='%23a9b8e0'/%3E%3Cpath d='M80 4l12 7v14l-12 7-12-7V11z' fill='%23f36c21'/%3E%3C/svg%3E")
+	width: 112px;
+	height: 72px;
+	margin: 0 auto 10px;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 72'%3E%3Cpolygon points='30,8 48,18.4 48,39.2 30,49.6 12,39.2 12,18.4' fill='none' stroke='%23b6c2dd' stroke-width='2'/%3E%3Cpolygon points='82,8 100,18.4 100,39.2 82,49.6 64,39.2 64,18.4' fill='none' stroke='%23b6c2dd' stroke-width='2'/%3E%3Cpolygon points='56,22 74,32.4 74,53.2 56,63.6 38,53.2 38,32.4' fill='%2321468b'/%3E%3Cpath d='M50 43.5l4 4 8-8' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
 		center / contain no-repeat;
 }
 
 @media (prefers-reduced-motion: reduce) {
 	:root body:not(#body-login) #notifications .header-menu__wrapper {
 		animation: none;
-	}
-}
-
-/* The phone: a sheet the full width under the bar, no pointer, the cross
-   always there. */
-@media (max-width: 719px) {
-	:root body:not(#body-login) #notifications .header-menu__wrapper {
-		width: 100%;
-		max-width: none;
-		border-radius: 0 0 12px 12px;
-	}
-
-	:root body:not(#body-login) #notifications .header-menu__wrapper::before {
-		display: none;
-	}
-
-	:root body:not(#body-login) #notifications .notification-dismiss-button {
-		opacity: 1;
 	}
 }

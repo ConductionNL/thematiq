@@ -29,7 +29,9 @@ let sheetLoaded = true
 let appLayer = null
 const pageLayer = () => {
 	const content = document.querySelector('#content, #content-vue')
-	const match = content ? /app-(mail|calendar|deck)/.exec(content.className) : null
+	const match = content
+		? /app-(mail|calendar|deck|files)/.exec(content.className)
+		: null
 	return match ? match[1] : ''
 }
 const realComputedStyle = window.getComputedStyle.bind(window)
@@ -565,7 +567,7 @@ describe('the app sheets show the words only once the script set them', () => {
 		expect(read('css/workplace-layout.css')).toMatch(
 			/--thematiq-light-layout: 1;/,
 		)
-		for (const app of ['mail', 'calendar', 'deck']) {
+		for (const app of ['mail', 'calendar', 'deck', 'tasks', 'contacts']) {
 			expect(read('css/workplace-apps/' + app + '.css')).toMatch(
 				new RegExp('--thematiq-app-layer: ' + app + ';'),
 			)
@@ -588,9 +590,15 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 		'body:not(#body-login) #header',
 		'#openregister-mail-sidebar',
 		'.event-popover',
+		// The detailed editor Calendar mounts as a modal at the end of the body.
+		'.calendar-edit-full',
+		// The file picker Files mounts at the end of the body.
+		'.file-picker',
 		// The mask Calendar mounts with the quick popover; calendar.css only clears its dimming
 		// while the root says that popover is open (ClEventPopover).
 		'.modal-mask',
+		// Mail's settings dialog, a large modal at the end of the body (MlSettings).
+		'.modal-wrapper--large',
 	]
 	const CONTENT = ':is(#content, #content-vue)'
 
@@ -656,12 +664,18 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 		return found
 	}
 
-	it('finds the three sheets', () => {
+	it('finds the sheets', () => {
 		expect(SHEETS.sort()).toEqual([
 			'calendar.css',
+			'contacts.css',
 			'deck.css',
+			'files.css',
 			'mail.css',
 			'notes.css',
+			'settings.css',
+			'spreed.css',
+			'tables.css',
+			'tasks.css',
 		])
 	})
 
@@ -915,7 +929,8 @@ describe('the app sheets hold no shared rule', () => {
 		},
 	)
 
-	it.each(['mail.css', 'deck.css', 'calendar.css'])(
+	// Deck draws its own navigation, card panel and tabs from the DeckApp build map, as Tables does.
+	it.each(['mail.css', 'calendar.css', 'contacts.css'])(
 		'%s styles no navigation row, caption, panel title or tab on its own',
 		(sheet) => {
 			const strays = []
@@ -955,25 +970,8 @@ describe('the app sheets hold no shared rule', () => {
 		})
 	})
 
-	it('Mail only switches the shared rail on, on its content element', () => {
-		for (const [sheet, app] of [['mail.css', 'mail']]) {
-			const sets = []
-			postcss
-				.parse(read('css/workplace-apps/' + sheet))
-				.walkDecls('--thematiq-rail', (decl) => {
-					sets.push([
-						decl.parent.selector.replace(/\s+/g, ' '),
-						decl.value,
-					])
-				})
-			expect(sets).toHaveLength(1)
-			expect(sets[0][0]).toMatch(
-				new RegExp(
-					'^:is\\(#content, #content-vue\\)\\.app-' + app + ':has\\(',
-				),
-			)
-			expect(sets[0][1]).toBe('1')
-		}
+	it('Mail draws its navigation as a 264px column and never switches the rail on', () => {
+		expect(read('css/workplace-apps/mail.css')).not.toContain('--thematiq-rail')
 		expect(read('css/workplace-apps/calendar.css')).not.toContain(
 			'--thematiq-rail',
 		)

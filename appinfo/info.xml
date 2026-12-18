@@ -110,7 +110,7 @@ Doe een [featureverzoek](https://github.com/ConductionNL/thematiq/issues/new/cho
 		which quoted the grep command in order to WARN about the problem —
 		made it read ")[^". The warning reproduced the bug it described.
 	-->
-	<version>1.3.0-beta.3</version>
+	<version>1.3.0-beta.8</version>
 	<licence>EUPL-1.2</licence>
 	<author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
 	<namespace>Thematiq</namespace>
@@ -151,7 +151,7 @@ Doe een [featureverzoek](https://github.com/ConductionNL/thematiq/issues/new/cho
 		        on. NC32 is the first release whose own floor is 8.3, so 32 is
 		        where the two declarations stop contradicting each other.
 
-		     2. It is what is actually tested. `.github/workflows/code-quality.yml`
+		     2. It is what is actually tested. `.github/workflow-sync.yml`
 		        pins `nextcloud-test-refs: '["stable34", "stable32"]'`, so both
 		        ends of this range carry PHPUnit legs: `NC stable32` proves the
 		        floor is real, `NC stable34` proves the ceiling is. Nothing has

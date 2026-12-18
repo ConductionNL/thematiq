@@ -42,14 +42,14 @@ function declsOf(sheet, selector) {
 }
 
 describe('same-shell-every-page 6.3: the app pages as the boards draw them', () => {
-	it("Mail's New message is 34px, like the shared new-item button (MlInbox)", () => {
+	it("Mail's New message is the outlined 48px button of the board (MlInbox)", () => {
 		const decls = declsOf(
 			'css/workplace-apps/mail.css',
-			':is(#content, #content-vue).app-mail .mail-navigation__new-message-button .button-vue--vue-secondary',
+			':is(#content, #content-vue).app-mail .mail-navigation__new-message-button .button-vue',
 		)
 		expect(decls).toMatchObject({
-			'min-height': '34px !important',
-			height: '34px !important',
+			'min-height': '48px !important',
+			height: '48px !important',
 		})
 	})
 
@@ -72,13 +72,13 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 		)
 	})
 
-	it("Deck's board title is 20px with the open-card count under it (TbBoard)", () => {
+	it("Deck's board title is 20px next to its colour hex (DkBoard)", () => {
 		expect(
 			declsOf(
 				'css/workplace-apps/deck.css',
-				':is(#content, #content-vue).app-deck .controls .board-title[data-thematiq-open] h2',
-			)['font-size'],
-		).toBe('20px !important')
+				':is(#content, #content-vue).app-deck .board-wrapper .controls .board-title h2',
+			).font,
+		).toBe('700 20px/1.2 var(--font-face, Figtree, sans-serif) !important')
 	})
 
 	it("a sidebar in a modal, Deck's bigger view, keeps the shared 20px title (TbCard)", () => {

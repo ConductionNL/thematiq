@@ -295,12 +295,32 @@
 	}
 
 	/**
+	 * Hand each Deck label's own colour to the stylesheet as `--label-color`: Deck writes it as the
+	 * chip's inline background, which the chip needs for its cobalt-100 ground, so the label hex
+	 * before the name reads the variable instead.
+	 *
+	 * @spec openspec/specs/workplace-app-sheets/spec.md
+	 */
+	function paintLabelColours() {
+		var chips = document.querySelectorAll(
+			'.app-deck .card-labels .labels li, .app-deck .vs__selected .tag, .modal-mask .vs__selected .tag',
+		)
+		Array.prototype.forEach.call(chips, function (chip) {
+			var colour = chip.style.backgroundColor
+			if (colour && chip.style.getPropertyValue('--label-color') !== colour) {
+				chip.style.setProperty('--label-color', colour)
+			}
+		})
+	}
+
+	/**
 	 * Give Deck's cards their number beside the type, their due date as a
 	 * short date, and the board title the number of open cards (TbBoard).
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-draws-mail-calendar-and-deck-as-the-boards
 	 */
 	function drawDeckCards() {
+		paintLabelColours()
 		var root = document.documentElement
 		var locale = (root.getAttribute('data-locale') || root.lang || 'en').replace(
 			'_',

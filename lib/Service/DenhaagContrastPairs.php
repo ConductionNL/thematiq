@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
+use Closure;
+
 /**
  * Measures the text pairs of the Den Haag mijn-omgeving components for a set.
  *
@@ -102,36 +104,57 @@ class DenhaagContrastPairs {
 
 		$results = [];
 		foreach (self::PAIRS as $pair => [$foreground, $background]) {
-			$fgValue = $this->resolve(declarations: $declarations, name: $foreground);
-			$bgValue = $page;
-			if ($background !== self::PAGE) {
-				$bgValue = $this->resolve(declarations: $declarations, name: $background);
-			}
-
-			$ratio = null;
-			if ($fgValue !== null && $bgValue !== null) {
-				$ratio = $this->contrast->measure(foreground: $fgValue, background: $bgValue, page: $page);
-			}
-
-			$verdict = 'unevaluated';
-			if ($ratio !== null) {
-				$ratio = round($ratio, 2);
-				$verdict = 'fail';
-				if ($ratio >= self::AA_TEXT) {
-					$verdict = 'pass';
-				}
-			}
-
-			$results[$pair] = [
-				'foreground' => $foreground,
-				'background' => $background,
-				'ratio' => $ratio,
-				'verdict' => $verdict,
-			];
-		}//end foreach
+			$results[$pair] = $this->pairResult(
+				declarations: $declarations,
+				foreground: $foreground,
+				background: $background,
+				page: $page
+			);
+		}
 
 		return $results;
 	}//end pairs()
+
+	/**
+	 * The measured result of one pair.
+	 *
+	 * @param array<string, string> $declarations The cascade.
+	 * @param string $foreground The foreground property.
+	 * @param string $background The background property.
+	 * @param string $page The page colour the pair is measured on.
+	 *
+	 * @return array{foreground: string, background: string, ratio: float|null, verdict: string} The result.
+	 *
+	 * @spec openspec/specs/token-set-contrast-audit/spec.md
+	 */
+	private function pairResult(array $declarations, string $foreground, string $background, string $page): array {
+		$fgValue = $this->resolve(declarations: $declarations, name: $foreground);
+		$bgValue = $page;
+		if ($background !== self::PAGE) {
+			$bgValue = $this->resolve(declarations: $declarations, name: $background);
+		}
+
+		$ratio = null;
+		if ($fgValue !== null && $bgValue !== null) {
+			$ratio = $this->contrast->measure(foreground: $fgValue, background: $bgValue, page: $page);
+		}
+
+		$verdict = 'unevaluated';
+		if ($ratio !== null) {
+			$ratio = round($ratio, 2);
+			$verdict = 'fail';
+			if ($ratio >= self::AA_TEXT) {
+				$verdict = 'pass';
+			}
+		}
+
+		return [
+			'foreground' => $foreground,
+			'background' => $background,
+			'ratio' => $ratio,
+			'verdict' => $verdict,
+		];
+	}//end pairResult()
 
 	/**
 	 * The Den Haag component pairs section of the contrast report.
@@ -158,29 +181,42 @@ class DenhaagContrastPairs {
 		$lines[] = '|-----------|-----:|-----:|------------:|----------------------------|';
 
 		foreach ($rows as $row) {
-			$counts = ['pass' => 0, 'fail' => 0, 'unevaluated' => 0];
-			$named = [];
-			foreach (($row['denhaag'] ?? []) as $pair => $result) {
-				$counts[$result['verdict']]++;
-				if ($result['verdict'] !== 'pass') {
-					$named[] = $pair . ' ' . (new ContrastReportCells())->ratio(ratio: $result['ratio']);
-				}
-			}
-
-			$lines[] = sprintf(
-				'| %s | %d | %d | %d | %s |',
-				$row['id'],
-				$counts['pass'],
-				$counts['fail'],
-				$counts['unevaluated'],
-				implode(', ', $named)
-			);
+			$lines[] = $this->rowLine(row: $row);
 		}
 
 		$lines[] = '';
 
 		return $lines;
 	}//end reportLines()
+
+	/**
+	 * One token set's table row of the report: its counts and the pairs below the threshold.
+	 *
+	 * @param array<string, mixed> $row The audit row.
+	 *
+	 * @return string The table row.
+	 *
+	 * @spec openspec/specs/token-set-contrast-audit/spec.md
+	 */
+	private function rowLine(array $row): string {
+		$counts = ['pass' => 0, 'fail' => 0, 'unevaluated' => 0];
+		$named = [];
+		foreach (($row['denhaag'] ?? []) as $pair => $result) {
+			$counts[$result['verdict']]++;
+			if ($result['verdict'] !== 'pass') {
+				$named[] = $pair . ' ' . (new ContrastReportCells())->ratio(ratio: $result['ratio']);
+			}
+		}
+
+		return sprintf(
+			'| %s | %d | %d | %d | %s |',
+			$row['id'],
+			$counts['pass'],
+			$counts['fail'],
+			$counts['unevaluated'],
+			implode(', ', $named)
+		);
+	}//end rowLine()
 
 	/**
 	 * Resolve one property to a literal through its var() chain.
@@ -229,15 +265,10 @@ class DenhaagContrastPairs {
 		}
 
 		[$end, $reference, $fallback] = $call;
-		$replacement = null;
-		if (isset($declarations[$reference]) === true) {
-			$replacement = $this->resolveValue(declarations: $declarations, value: $declarations[$reference], depth: $depth + 1);
-		}
-
-		if ($replacement === null && $fallback !== null) {
-			$replacement = $this->resolveValue(declarations: $declarations, value: $fallback, depth: $depth + 1);
-		}
-
+		$replacement = $this->firstResolved(
+			candidates: [($declarations[$reference] ?? null), $fallback],
+			resolve: fn (string $candidate): ?string => $this->resolveValue(declarations: $declarations, value: $candidate, depth: ($depth + 1))
+		);
 		if ($replacement === null) {
 			return null;
 		}
@@ -246,6 +277,29 @@ class DenhaagContrastPairs {
 
 		return $this->resolveValue(declarations: $declarations, value: $next, depth: $depth + 1);
 	}//end resolveValue()
+
+	/**
+	 * The first candidate value that resolves to a literal.
+	 *
+	 * @param array<int, string|null> $candidates The values to try in order: the reference's value, then the fallback.
+	 * @param Closure $resolve Resolves one candidate to a literal, or null.
+	 *
+	 * @return string|null The literal of the first candidate that resolves, or null when none does.
+	 */
+	private function firstResolved(array $candidates, Closure $resolve): ?string {
+		foreach ($candidates as $candidate) {
+			if ($candidate === null) {
+				continue;
+			}
+
+			$resolved = $resolve($candidate);
+			if ($resolved !== null) {
+				return $resolved;
+			}
+		}
+
+		return null;
+	}//end firstResolved()
 
 	/**
 	 * Cut one var() call out of a value.
@@ -267,13 +321,7 @@ class DenhaagContrastPairs {
 			} elseif ($char === ')') {
 				$level--;
 				if ($level === 0) {
-					$head = substr($value, ($open + 1), (($comma ?? $i) - $open - 1));
-					$fallback = null;
-					if ($comma !== null) {
-						$fallback = trim(substr($value, ($comma + 1), ($i - $comma - 1)));
-					}
-
-					return [$i, trim($head), $fallback];
+					return $this->callParts(value: $value, span: [$open, $comma, $i]);
 				}
 			} elseif ($char === ',' && $level === 1 && $comma === null) {
 				$comma = $i;
@@ -282,4 +330,23 @@ class DenhaagContrastPairs {
 
 		return null;
 	}//end cutCall()
+
+	/**
+	 * The reference and the fallback of a var() call whose parentheses were found.
+	 *
+	 * @param string                  $value The value holding the call.
+	 * @param array<int, int|null>    $span  The offsets of the opening parenthesis, the first top-level comma (or null) and the closing parenthesis.
+	 *
+	 * @return array{0: int, 1: string, 2: string|null} The closing offset, the reference and the fallback.
+	 */
+	private function callParts(string $value, array $span): array {
+		[$open, $comma, $close] = $span;
+		$head     = substr($value, ($open + 1), (($comma ?? $close) - $open - 1));
+		$fallback = null;
+		if ($comma !== null) {
+			$fallback = trim(substr($value, ($comma + 1), ($close - $comma - 1)));
+		}
+
+		return [$close, trim($head), $fallback];
+	}//end callParts()
 }//end class

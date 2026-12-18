@@ -122,7 +122,7 @@ cannot show is left out.
 - GIVEN the files under `css/workplace-apps/`
 - WHEN their declarations are read
 - THEN no value MUST hold a hex, rgb() or hsl() colour
-- AND every selector MUST start at `:is(#content, #content-vue)`, at `body:not(#body-login) #header`, at `#openregister-mail-sidebar` or at `.event-popover`
+- AND every selector MUST start at `:is(#content, #content-vue)`, at `body:not(#body-login) #header`, at `#openregister-mail-sidebar`, at `.event-popover`, at `:root` (the sheet's own tokens), or at a dialog Nextcloud mounts on `<body>`: `.modal-mask`, `.file-picker` or `.calendar-edit-full`
 - AND a selector with `:has(` MUST start at `:is(#content, #content-vue)`
 
 ### Requirement: The Workplace Layout Is An Admin Option
@@ -616,6 +616,8 @@ The rules MUST start at `:where(body:not(#body-login)) :is(#content, #content-vu
 an app's class. The rules MUST apply to Conduction's own apps wherever they use these structures.
 Nextcloud's legacy navigation (`#app-navigation` without the Vue component) MUST be
 left alone.
+The entry height MUST be the custom property `--tq-row` (default 34 px), so an app sheet
+loaded for one app can set another board's height on its own scope without `!important` and without a higher-specificity override.
 
 #### Scenario: Files has the boards' navigation
 - GIVEN the Zuiddrecht set and a 1440 px window

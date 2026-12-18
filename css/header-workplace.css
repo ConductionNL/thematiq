@@ -600,18 +600,19 @@ body:not(#body-login) #header .thematiq-quick-add__item:focus-visible {
 
 body:not(#body-login) #header .thematiq-quick-add__menu {
 	position: absolute;
-	inset-block-start: calc(50% + 28px);
+	inset-block-start: calc(50% + 30px);
 	inset-inline-end: 0;
 	z-index: 2000;
 	box-sizing: border-box;
 	min-width: 260px;
-	max-height: calc(100vh - var(--header-height, 68px) - 24px);
-	overflow-y: auto;
-	padding: 8px;
+	padding: var(--thematiq-menu-padding, 8px);
 	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius-container-large, 12px);
+	border-radius: var(
+		--thematiq-menu-radius,
+		var(--border-radius-container-large, 12px)
+	);
 	background: var(--color-main-background);
-	box-shadow: 0 8px 24px rgba(27, 28, 29, 0.12);
+	box-shadow: var(--thematiq-menu-shadow, 0 8px 24px rgba(27, 28, 29, 0.12));
 }
 
 body:not(#body-login) #header .thematiq-quick-add__menu[hidden] {
@@ -810,6 +811,44 @@ body:not(#body-login)
 
 	body:not(#body-login) #header .header-end > #user-menu {
 		flex: none;
+	}
+
+	/* The global search folds to its icon: the 240px field was clipped by
+	 * the screen and sat over the app's own search ("Search contacts").
+	 * The label stays for assistive technology (clipped, not removed). */
+	body:not(#body-login)
+		#header
+		.unified-search-menu:not(:has(.local-unified-search--open)) {
+		flex: none;
+		width: 44px;
+		min-width: 44px;
+		max-width: 44px;
+		margin-inline: auto 0;
+	}
+
+	body:not(#body-login) #header .unified-search-input__button {
+		padding: 0 !important;
+		justify-content: center !important;
+	}
+
+	body:not(#body-login) #header .unified-search-input__label {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	body:not(#body-login) #header .unified-search-input__resting {
+		justify-content: center;
+		padding-inline: 0;
+	}
+
+	/* While an app's own search bar is open it takes the bar's row. */
+	body:not(#body-login) #header .local-unified-search--open {
+		min-width: 0;
+		max-width: 100%;
 	}
 }
 

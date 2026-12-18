@@ -99,6 +99,17 @@ class SetFileReader {
 			return 'missing';
 		}
 
+		return $this->fileFingerprint(path: $path);
+	}//end fingerprint()
+
+	/**
+	 * The fingerprint of a file on disk.
+	 *
+	 * @param string $path The file's path.
+	 *
+	 * @return string `missing` for a missing file, the content hash for a file changed within the last seconds, else its size, time and inode.
+	 */
+	private function fileFingerprint(string $path): string {
 		clearstatcache(true, $path);
 		if (is_file($path) === false) {
 			return 'missing';
@@ -117,7 +128,7 @@ class SetFileReader {
 		}
 
 		return 'file:' . $stat['size'] . ':' . $stat['mtime'] . ':' . $stat['ino'];
-	}//end fingerprint()
+	}//end fileFingerprint()
 
 	/**
 	 * Whether a set file exists.
