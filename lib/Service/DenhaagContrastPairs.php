@@ -263,15 +263,11 @@ class DenhaagContrastPairs {
 		}
 
 		[$end, $reference, $fallback] = $call;
-		$replacement = null;
-		if (isset($declarations[$reference]) === true) {
-			$replacement = $this->resolveValue(declarations: $declarations, value: $declarations[$reference], depth: $depth + 1);
-		}
-
-		if ($replacement === null && $fallback !== null) {
-			$replacement = $this->resolveValue(declarations: $declarations, value: $fallback, depth: $depth + 1);
-		}
-
+		$replacement = $this->firstResolved(
+			declarations: $declarations,
+			candidates: [($declarations[$reference] ?? null), $fallback],
+			depth: ($depth + 1)
+		);
 		if ($replacement === null) {
 			return null;
 		}
@@ -280,6 +276,30 @@ class DenhaagContrastPairs {
 
 		return $this->resolveValue(declarations: $declarations, value: $next, depth: $depth + 1);
 	}//end resolveValue()
+
+	/**
+	 * The first candidate value that resolves to a literal.
+	 *
+	 * @param array<string, string> $declarations The cascade.
+	 * @param array<int, string|null> $candidates The values to try in order: the reference's value, then the fallback.
+	 * @param int $depth How many substitutions deep this is.
+	 *
+	 * @return string|null The literal of the first candidate that resolves, or null when none does.
+	 */
+	private function firstResolved(array $declarations, array $candidates, int $depth): ?string {
+		foreach ($candidates as $candidate) {
+			if ($candidate === null) {
+				continue;
+			}
+
+			$resolved = $this->resolveValue(declarations: $declarations, value: $candidate, depth: $depth);
+			if ($resolved !== null) {
+				return $resolved;
+			}
+		}
+
+		return null;
+	}//end firstResolved()
 
 	/**
 	 * Cut one var() call out of a value.
