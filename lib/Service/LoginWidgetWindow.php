@@ -122,6 +122,10 @@ final class LoginWidgetWindow {
 	 * @return DateTimeImmutable The moment.
 	 */
 	private static function dayBoundary(DateTimeImmutable $moment, bool $endOfDay): DateTimeImmutable {
-		return $endOfDay === true ? $moment->setTime(23, 59, 59) : $moment->setTime(0, 0);
+		if ($endOfDay === true) {
+			return $moment->setTime(23, 59, 59);
+		}
+
+		return $moment->setTime(0, 0);
 	}//end dayBoundary()
 }//end class
