@@ -498,7 +498,10 @@ body#body-login
 	margin-block: 0 var(--thematiq-login-device-margin-end, -7px) !important;
 	padding-top: var(--thematiq-login-device-padding-top, 15px) !important;
 	border: 0 !important;
-	border-top: var(--thematiq-login-device-rule, 1px solid var(--color-border)) !important;
+	border-top: var(
+		--thematiq-login-device-rule,
+		1px solid var(--color-border)
+	) !important;
 	border-radius: var(--thematiq-login-device-radius, 0) !important;
 }
 
