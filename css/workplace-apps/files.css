@@ -248,7 +248,9 @@
 /* The head row draws one line, across the whole row. The cells drew their
  * own as well, a few pixels above the row's, which read as a doubled and
  * broken rule (the cells do not fill the row). */
-:is(#content, #content-vue).app-files thead.files-list__thead tr.files-list__row-head {
+:is(#content, #content-vue).app-files
+	thead.files-list__thead
+	tr.files-list__row-head {
 	height: var(--thematiq-files-head-height, var(--row-height)) !important;
 	border-block-end: 1px solid var(--tq-files-edge) !important;
 }
@@ -272,7 +274,9 @@
 	height: var(--thematiq-files-foot-height, var(--row-height)) !important;
 }
 
-:is(#content, #content-vue).app-files tfoot.files-list__tfoot td.files-list__row-name {
+:is(#content, #content-vue).app-files
+	tfoot.files-list__tfoot
+	td.files-list__row-name {
 	font-size: var(--thematiq-files-foot-size, inherit) !important;
 }
 
@@ -304,13 +308,19 @@
 	fill: var(--tq-files-accent) !important;
 }
 
-/* A row: 56px, a hex icon, the name with a muted extension, mono size, muted date. */
-:is(#content, #content-vue).app-files tr.files-list__row {
+/* A row: 56px, a hex icon, the name with a muted extension, mono size, muted date.
+ * The list only: in the grid these sizes squashed the tiles to a row's height. */
+:is(#content, #content-vue).app-files
+	:where(.files-list:not(.files-list--grid))
+	tr.files-list__row {
 	height: var(--thematiq-files-row-height, 56px) !important;
 	border-bottom: 1px solid var(--tq-files-edge) !important;
 }
 
-:is(#content, #content-vue).app-files tr.files-list__row .files-list__row-icon {
+:is(#content, #content-vue).app-files
+	:where(.files-list:not(.files-list--grid))
+	tr.files-list__row
+	.files-list__row-icon {
 	display: inline-flex !important;
 	align-items: center !important;
 	justify-content: center !important;
@@ -323,20 +333,30 @@
 }
 
 :is(#content, #content-vue).app-files
+	:where(.files-list:not(.files-list--grid))
 	tr.files-list__row
 	.files-list__row-icon:has(.folder-icon) {
 	background: var(--tq-files-accent) !important;
 	color: var(--tq-files-accent-text) !important;
 }
 
-:is(#content, #content-vue).app-files tr.files-list__row .files-list__row-icon svg,
-:is(#content, #content-vue).app-files tr.files-list__row .files-list__row-icon img {
+:is(#content, #content-vue).app-files
+	:where(.files-list:not(.files-list--grid))
+	tr.files-list__row
+	.files-list__row-icon
+	svg,
+:is(#content, #content-vue).app-files
+	:where(.files-list:not(.files-list--grid))
+	tr.files-list__row
+	.files-list__row-icon
+	img {
 	width: 18px !important;
 	height: 18px !important;
 	fill: var(--color-main-text) !important;
 }
 
 :is(#content, #content-vue).app-files
+	:where(.files-list:not(.files-list--grid))
 	tr.files-list__row
 	.files-list__row-icon:has(.folder-icon)
 	svg {
@@ -344,6 +364,7 @@
 }
 
 :is(#content, #content-vue).app-files
+	:where(.files-list:not(.files-list--grid))
 	tr.files-list__row
 	.files-list__row-icon-preview {
 	width: 32px !important;

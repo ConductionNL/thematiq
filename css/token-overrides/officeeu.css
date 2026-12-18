@@ -412,6 +412,7 @@
  * recognised kind states both again: 32px, in the product colour. Folders
  * keep the layer's accent, a kind the set does not name its ground. */
 :is(#content, #content-vue).app-files
+	:where(.files-list:not(.files-list--grid))
 	.files-list__row
 	.files-list__row-icon:not(:has(.folder-icon)) {
 	height: 32px !important;
