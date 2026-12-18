@@ -255,17 +255,6 @@ body:not(#body-login) {
 
 /* A group caption: 6px above its first entry, 20px under the group before. */
 
-:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation__body, .app-navigation-list)
-	> .app-navigation-caption:first-child,
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-list__highlight
-	+ .app-navigation-caption {
-	margin-top: 0;
-}
-
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
 	--nldesign-color-on-surface: var(--nldesign-color-text-muted);
 

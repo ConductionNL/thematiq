@@ -423,10 +423,9 @@ body:not(#body-login) {
 			padding: 0 !important;
 		}
 
-		/* A caption sits 18px under the list above it, in every app (Calendar
-		 * wraps each caption in its own list, so Nextcloud's
-		 * `:not(:first-child)` spacing never reaches it); only a caption that
-		 * opens the navigation starts at its top. */
+		/* A caption sits 18px under the list above it in every app (Calendar
+		 * wraps each in its own list); only one that opens the navigation or
+		 * follows the highlight list starts at its top. */
 		& .app-navigation-caption {
 			display: flex !important;
 			flex-wrap: nowrap;
@@ -437,7 +436,8 @@ body:not(#body-login) {
 
 		&
 			:is(.app-navigation__body, .app-navigation-list)
-			> .app-navigation-caption:first-child {
+			> .app-navigation-caption:first-child,
+		& .app-navigation-list__highlight + .app-navigation-caption {
 			margin-top: 0;
 		}
 
