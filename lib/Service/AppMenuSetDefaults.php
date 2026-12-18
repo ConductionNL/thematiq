@@ -58,19 +58,30 @@ final class AppMenuSetDefaults {
 			return [];
 		}
 
+		return self::checked(menu: $menu);
+	}//end values()
+
+	/**
+	 * The entries of a `menu` block that name a setting and pass its rule.
+	 *
+	 * @param array<mixed> $menu The block as declared.
+	 *
+	 * @return array<string, mixed> Setting key => checked value.
+	 */
+	private static function checked(array $menu): array {
 		$rules = new AppMenuValueRules(known: null);
 		$values = [];
 		foreach ($menu as $key => $value) {
-			if (is_string($key) === false || array_key_exists($key, AppMenuSettings::DEFAULTS) === false) {
-				continue;
+			$checked = null;
+			if (is_string($key) === true && array_key_exists($key, AppMenuSettings::DEFAULTS) === true) {
+				$checked = $rules->check(key: $key, value: $value);
 			}
 
-			$checked = $rules->check(key: $key, value: $value);
 			if ($checked !== null) {
 				$values[$key] = $checked;
 			}
 		}
 
 		return $values;
-	}//end values()
+	}//end checked()
 }//end class
