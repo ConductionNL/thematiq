@@ -513,30 +513,9 @@ class FontService {
 			return '';
 		}
 
-		$faces = [];
-		$roleMap = [
-			'body' => null,
-			'heading' => null,
-		];
-
-		foreach (array_unique($libraryRoles) as $name) {
-			$escaped = $this->escapeCssString(value: $name);
-			$faces[] = $this->buildLibraryFaceRules(name: $name, escapedName: $escaped);
-		}
-
-		foreach ($libraryRoles as $role => $name) {
-			$roleMap[$role] = $this->escapeCssString(value: $name);
-		}
-
-		foreach ($manifest as $id => $entry) {
-			[$name, $role] = $this->resolveEntryNameAndRole(entry: $entry, id: (string)$id);
-			$escaped = $this->escapeCssString(value: $name);
-			$faces[] = $this->buildFontFaceRule(id: (string)$id, escapedName: $escaped);
-
-			if (array_key_exists($role, $roleMap) === true && $roleMap[$role] === null) {
-				$roleMap[$role] = $escaped;
-			}
-		}
+		$entries = $this->manifestEntries(manifest: $manifest);
+		$roleMap = $this->roleMap(libraryRoles: $libraryRoles, entries: $entries);
+		$faces = array_merge($this->libraryFaces(libraryRoles: $libraryRoles), $this->manifestFaces(entries: $entries));
 
 		$css = implode(PHP_EOL, $faces) . PHP_EOL;
 		$css .= $this->buildRootOverride(cssVariable: '--nldesign-font-family', family: $roleMap['body']);
@@ -544,6 +523,81 @@ class FontService {
 
 		return $css;
 	}//end buildCss()
+
+	/**
+	 * The escaped name and role of every manifest entry, in manifest order.
+	 *
+	 * @param array<array-key, mixed> $manifest The font manifest.
+	 *
+	 * @return array<int, array{id: string, escaped: string, role: string}> The entries.
+	 */
+	private function manifestEntries(array $manifest): array {
+		$entries = [];
+		foreach ($manifest as $id => $entry) {
+			[$name, $role] = $this->resolveEntryNameAndRole(entry: $entry, id: (string)$id);
+			$entries[] = ['id' => (string)$id, 'escaped' => $this->escapeCssString(value: $name), 'role' => $role];
+		}
+
+		return $entries;
+	}//end manifestEntries()
+
+	/**
+	 * The escaped family each role uses: a library font wins, a stored font fills a role that is still free.
+	 *
+	 * @param array<array-key, string> $libraryRoles The library font name by role.
+	 * @param array<int, array{id: string, escaped: string, role: string}> $entries The manifest entries.
+	 *
+	 * @return array<array-key, string|null> The escaped family by role, null where none is set.
+	 */
+	private function roleMap(array $libraryRoles, array $entries): array {
+		$roleMap = [
+			'body' => null,
+			'heading' => null,
+		];
+		foreach ($libraryRoles as $role => $name) {
+			$roleMap[$role] = $this->escapeCssString(value: $name);
+		}
+
+		foreach ($entries as $entry) {
+			if (array_key_exists($entry['role'], $roleMap) === true && $roleMap[$entry['role']] === null) {
+				$roleMap[$entry['role']] = $entry['escaped'];
+			}
+		}
+
+		return $roleMap;
+	}//end roleMap()
+
+	/**
+	 * The font-face rules of the library fonts, one per distinct font.
+	 *
+	 * @param array<array-key, string> $libraryRoles The library font name by role.
+	 *
+	 * @return array<int, string> The rules.
+	 */
+	private function libraryFaces(array $libraryRoles): array {
+		$faces = [];
+		foreach (array_unique($libraryRoles) as $name) {
+			$faces[] = $this->buildLibraryFaceRules(name: $name, escapedName: $this->escapeCssString(value: $name));
+		}
+
+		return $faces;
+	}//end libraryFaces()
+
+	/**
+	 * The font-face rules of the stored fonts.
+	 *
+	 * @param array<int, array{id: string, escaped: string, role: string}> $entries The manifest entries.
+	 *
+	 * @return array<int, string> The rules.
+	 */
+	private function manifestFaces(array $entries): array {
+		$faces = [];
+		foreach ($entries as $entry) {
+			$faces[] = $this->buildFontFaceRule(id: $entry['id'], escapedName: $entry['escaped']);
+		}
+
+		return $faces;
+	}//end manifestFaces()
 
 	/**
 	 * Resolve the display name and role of a manifest entry, defaulting
