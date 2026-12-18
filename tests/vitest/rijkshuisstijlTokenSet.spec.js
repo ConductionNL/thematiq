@@ -439,7 +439,11 @@ describe('the Rijkshuisstijl override layer', () => {
 				rule.selector
 				=== ':root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field)',
 		)
-		expect(box.body).toContain('border-radius: 0 !important')
+		expect(box.body).toContain('font-size: 17px !important')
+		// The box itself is the shared rule's, from the set's tokens.
+		const tokens = rules.find((rule) => rule.selector === ':root')
+		expect(tokens.body).toContain('--thematiq-search-height: 44px')
+		expect(tokens.body).toContain('--thematiq-search-radius: 0')
 		const field = rules.find(
 			(rule) =>
 				rule.selector

@@ -390,14 +390,9 @@ html {
 
 /* The search field as the board's: white, 40px, a 1px edge in the field
  * grey and 6px corners. Nextcloud draws the collapsed search as a grey pill. */
-:root
-	body:not(#body-login)
-	#header
-	:is(.unified-search-input__button, .unified-search-input__field) {
-	box-sizing: border-box;
-	height: 40px !important;
-	min-height: 40px !important;
-	border: 1px solid var(--nldesign-color-border-dark) !important;
-	border-radius: 6px !important;
-	background-color: var(--color-main-background) !important;
+:root {
+	--thematiq-search-fixed: 1;
+	--thematiq-search-height: 40px;
+	--thematiq-search-border: 1px solid var(--nldesign-color-border-dark);
+	--thematiq-search-radius: 6px;
 }

@@ -143,15 +143,11 @@ describe('the KVK top bar, its end', () => {
 
 	it('draws the search field white and square-cornered, at most 420px', () => {
 		// Nextcloud 34's button and Nextcloud 35's field take the same box.
-		const field = block(
-			kvk,
-			':root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field)',
-		)
-		expect(field).toMatch(/height: 40px !important;/)
-		expect(field).toMatch(/border-radius: 4px !important;/)
-		expect(field).toMatch(
-			/background-color: var\(--color-main-background\) !important;/,
-		)
+		// The shared rule in css/header-workplace.css reads the set's tokens.
+		const tokens = block(kvk, ':root')
+		expect(tokens).toMatch(/--thematiq-search-fixed: 1;/)
+		expect(tokens).toMatch(/--thematiq-search-height: 40px;/)
+		expect(tokens).toMatch(/--thematiq-search-radius: 4px;/)
 		const menu = block(
 			kvk,
 			':root body:not(#body-login) #header:has(.thematiq-quick-add) .unified-search-menu',

@@ -55,6 +55,10 @@
    ⚠️ THIS LIVES OUTSIDE `css/tokens/` ON PURPOSE. A shipped token file is one
    flat `:root { }` block with no at-rule (TokenCssShapeTest). */
 :root {
+	--thematiq-search-fixed: 1;
+	--thematiq-search-height: 44px;
+	--thematiq-search-border: 1px solid var(--nldesign-color-primary);
+	--thematiq-search-radius: 0;
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-link-fixed: 1;
@@ -576,12 +580,6 @@ html {
 	body:not(#body-login)
 	#header
 	:is(.unified-search-input__button, .unified-search-input__field) {
-	box-sizing: border-box;
-	height: 44px !important;
-	min-height: 44px !important;
-	border: 1px solid var(--nldesign-color-primary) !important;
-	border-radius: 0 !important;
-	background: var(--color-main-background) !important;
 	font-size: 17px !important;
 }
 

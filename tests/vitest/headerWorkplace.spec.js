@@ -383,7 +383,7 @@ describe('the search field on Nextcloud 35', () => {
 		expect(declsOf(`${BAR} .unified-search-menu button`, '', sheet)).toEqual({})
 	})
 
-	it.each(['baarn', 'frankendesk', 'kvk', 'rijkshuisstijl', 'zuidwaard'])(
+	it.each(['baarn', 'frankendesk'])(
 		"%s boxes Nextcloud 35's field as it boxes 34's button",
 		(set) => {
 			// frankendesk outranks css/header-hairline.css's field rule with
@@ -402,6 +402,21 @@ describe('the search field on Nextcloud 35', () => {
 					`css/token-overrides/${set}.css`,
 				),
 			).not.toHaveProperty('border')
+		},
+	)
+
+	it.each(['kvk', 'rijkshuisstijl', 'zuidwaard'])(
+		'%s boxes the search through the shared token rule',
+		(set) => {
+			const tokens = declsOf(':root', '', `css/token-overrides/${set}.css`)
+			expect(tokens['--thematiq-search-fixed']).toBe('1')
+			expect(tokens['--thematiq-search-radius']).toBeDefined()
+			const shared = declsOf(
+				`:root ${BAR} .unified-search-input__field`,
+				'style(--thematiq-search-fixed: 1)',
+				'css/header-workplace.css',
+			)
+			expect(shared['border-radius']).toContain('--thematiq-search-radius')
 		},
 	)
 
