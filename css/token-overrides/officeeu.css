@@ -910,6 +910,10 @@ body#body-login .input-field__input:focus-visible,
 
 /* The person: yellow initials, the name in white, the role muted. */
 :root body:not(#body-login) #header:not(#x) .thematiq-user-chip__avatar {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask) !important;
+	mask-image: var(--thematiq-item-shape-mask) !important;
 	background: var(--officeeu-bar-tag) !important;
 	color: var(--officeeu-bar-tag-ink) !important;
 	font-size: 14px;
@@ -983,6 +987,7 @@ body#body-login .input-field__input:focus-visible,
 
 :root body#body-login {
 	position: relative;
+	justify-content: flex-start !important;
 	background-image: none !important;
 }
 
@@ -1003,7 +1008,7 @@ body#body-login .input-field__input:focus-visible,
 }
 
 :root body#body-login > .wrapper,
-:root body#body-login > footer {
+:root body#body-login > footer.guest-box {
 	position: relative;
 	z-index: 1;
 }
@@ -1099,6 +1104,35 @@ body#body-login .input-field__input:focus-visible,
 	:root body#body-login #header.header-guest .logo {
 		height: 41px !important;
 		margin-bottom: 95px !important;
+	}
+}
+
+/* The page starts at the top, as the board does: Nextcloud centres the
+ * guest page, which drops the wordmark and the card over the band's tags.
+ * The wrapper takes the free height so the footer line sits on the ground. */
+:root body#body-login .wrapper {
+	flex: 1 0 auto;
+	justify-content: flex-start !important;
+	min-height: 0 !important;
+}
+
+/* The footer line sits 24px above the page's foot on a desktop, 38px on a
+ * phone (the boards' y 986 and y 892). */
+:root body#body-login > footer.guest-box {
+	margin-bottom: 38px !important;
+}
+
+@media (min-width: 760px) {
+	:root body#body-login > footer.guest-box {
+		margin-bottom: 24px !important;
+	}
+
+	:root body#body-login .wrapper {
+		padding-top: 88px !important;
+	}
+
+	:root body#body-login #header.header-guest .logo {
+		margin-bottom: 26px !important;
 	}
 }
 

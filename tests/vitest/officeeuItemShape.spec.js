@@ -95,6 +95,26 @@ describe('Office EU item shape', () => {
 	it('keeps no polygon hexagon of its own', () => {
 		expect(override).not.toContain('polygon(50% 0, 100% 25%')
 	})
+
+	it('draws the header user avatar as the label, not a circle', () => {
+		const rule = override.match(/\.thematiq-user-chip__avatar\s*\{([^}]*)\}/)
+		expect(rule).not.toBeNull()
+		expect(rule[1]).toContain('var(--thematiq-item-shape-radius)')
+		expect(rule[1]).toContain('var(--thematiq-item-shape-mask)')
+	})
+
+	it('draws the Mail sender avatars as the label', () => {
+		expect(flat).toMatch(
+			/\.app-mail :is\(\.envelope-list, #mail-message\) \.avatardiv/,
+		)
+	})
+
+	it('starts the desktop sign-in at the top and lets the footer sit low', () => {
+		expect(override).toMatch(
+			/@media \(min-width: 760px\)\s*\{[^@]*?body#body-login \.wrapper\s*\{\s*padding-top: 88px/,
+		)
+		expect(override).toMatch(/body#body-login \.wrapper\s*\{\s*flex: 1 0 auto;/)
+	})
 })
 
 describe('Office EU signature sign-in', () => {
