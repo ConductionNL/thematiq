@@ -245,10 +245,41 @@
 	border: 1px solid var(--tq-files-edge) !important;
 }
 
+/* The head row draws one line, across the whole row. The cells drew their
+ * own as well, a few pixels above the row's, which read as a doubled and
+ * broken rule (the cells do not fill the row). */
+:is(#content, #content-vue).app-files thead.files-list__thead tr.files-list__row-head {
+	height: var(--thematiq-files-head-height, var(--row-height)) !important;
+	border-block-end: 1px solid var(--tq-files-edge) !important;
+}
+
+:is(#content, #content-vue).app-files thead.files-list__thead {
+	background-color: var(
+		--thematiq-files-head-background,
+		var(--color-main-background)
+	) !important;
+}
+
+/* The foot with the count and the total size (a set may size and tint it). */
+:is(#content, #content-vue).app-files tfoot.files-list__tfoot {
+	background-color: var(
+		--thematiq-files-foot-background,
+		var(--color-main-background)
+	) !important;
+}
+
+:is(#content, #content-vue).app-files tfoot.files-list__tfoot :is(tr, th, td) {
+	height: var(--thematiq-files-foot-height, var(--row-height)) !important;
+}
+
+:is(#content, #content-vue).app-files tfoot.files-list__tfoot td.files-list__row-name {
+	font-size: var(--thematiq-files-foot-size, inherit) !important;
+}
+
 /* Column heads in mono (a set may name its own font through tokens). */
 :is(#content, #content-vue).app-files thead.files-list__thead th.files-list__column {
 	height: 44px !important;
-	border-bottom: 1px solid var(--tq-files-edge) !important;
+	border-bottom: 0 !important;
 }
 
 :is(#content, #content-vue).app-files

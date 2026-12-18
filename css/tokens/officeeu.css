@@ -338,4 +338,9 @@
 	--thematiq-files-icon-clip: none;
 	--thematiq-files-crumb-radius: 8px;
 	--thematiq-files-crumb-current-weight: 600;
+	--thematiq-files-head-height: 44px;
+	--thematiq-files-head-background: var(--nldesign-color-background-dark);
+	--thematiq-files-foot-height: 48px;
+	--thematiq-files-foot-size: 13px;
+	--thematiq-files-foot-background: var(--nldesign-color-background-dark);
 }

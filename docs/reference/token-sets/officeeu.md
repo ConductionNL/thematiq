@@ -2,7 +2,7 @@
 
 # Office EU
 
-Token set `officeeu`: 207 declared by this set, 129 from the defaults layer.
+Token set `officeeu`: 212 declared by this set, 129 from the defaults layer.
 
 Contrast: primary text on primary 4.57:1, primary on background 4.34:1 (pass).
 
@@ -404,7 +404,12 @@ Contrast: primary text on primary 4.57:1, primary on background 4.34:1 (pass).
 | `--thematiq-files-filter-ink` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%232E2E39%22%2F%3E%3C%2Fsvg%3E) `#2E2E39` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23b9b9c5%22%2F%3E%3C%2Fsvg%3E) `#b9b9c5` | this set | |
 | `--thematiq-files-filter-radius` | `8px` | | this set | |
 | `--thematiq-files-filter-weight` | `500` | | this set | |
+| `--thematiq-files-foot-background` | `var(--nldesign-color-background-dark)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23191919%22%2F%3E%3C%2Fsvg%3E) `#191919` | this set | |
+| `--thematiq-files-foot-height` | `48px` | | this set | |
+| `--thematiq-files-foot-size` | `13px` | | this set | |
+| `--thematiq-files-head-background` | `var(--nldesign-color-background-dark)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23191919%22%2F%3E%3C%2Fsvg%3E) `#191919` | this set | |
 | `--thematiq-files-head-font` | `600 12px var(--font-face)` | | this set | |
+| `--thematiq-files-head-height` | `44px` | | this set | |
 | `--thematiq-files-head-spacing` | `0.04em` | | this set | |
 | `--thematiq-files-icon-clip` | `none` | | this set | |
 | `--thematiq-files-meta-size` | `13px` | | this set | |
