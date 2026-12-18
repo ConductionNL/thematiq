@@ -515,15 +515,42 @@
 	padding: 12px 8px 8px 12px !important;
 }
 
-:is(#content, #content-vue).app-files h2.app-sidebar-header__mainname {
-	font-size: var(--thematiq-files-sidebar-name-size, 18px) !important;
-	font-weight: 700 !important;
-	color: var(--tq-files-ink) !important;
+/* The title: the shared panel title (20px bold) unless a set names its own.
+ * The id makes it outrank the shared layer's #app-sidebar-vue rule. */
+:is(#content, #content-vue).app-files
+	#app-sidebar-vue
+	h2.app-sidebar-header__mainname {
+	font-size: var(--thematiq-files-sidebar-name-size, 20px) !important;
+	font-weight: var(--thematiq-files-sidebar-name-weight, 700) !important;
+	line-height: var(--thematiq-files-sidebar-name-line, 26px) !important;
+	color: var(--thematiq-files-sidebar-name-ink, var(--tq-files-ink)) !important;
 }
 
 :is(#content, #content-vue).app-files .app-sidebar-header__subname {
-	font: 500 12px var(--font-face-mono, 'IBM Plex Mono', ui-monospace, monospace) !important;
+	font: var(
+		--thematiq-files-sidebar-subname-font,
+		500 12px var(--font-face-mono, 'IBM Plex Mono', ui-monospace, monospace)
+	) !important;
 	color: var(--tq-files-muted) !important;
+}
+
+/* The title's menu button (Nextcloud: the 34px clickable area). */
+:is(#content, #content-vue).app-files
+	#app-sidebar-vue
+	.app-sidebar-header__menu
+	button {
+	width: var(
+		--thematiq-files-sidebar-menu-size,
+		var(--default-clickable-area, 34px)
+	) !important;
+	height: var(
+		--thematiq-files-sidebar-menu-size,
+		var(--default-clickable-area, 34px)
+	) !important;
+	min-height: var(
+		--thematiq-files-sidebar-menu-size,
+		var(--default-clickable-area, 34px)
+	) !important;
 }
 
 :is(#content, #content-vue).app-files .app-sidebar-header .user-bubble__content {

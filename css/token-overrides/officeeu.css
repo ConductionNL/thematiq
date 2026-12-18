@@ -50,6 +50,7 @@
 		--thematiq-files-favorite-background: #ffe600;
 		--thematiq-files-favorite-ink: #020434;
 		--thematiq-files-favorite-ring: 0 0 0 2px var(--color-main-background);
+		--thematiq-files-sidebar-name-ink: #e4e4ef;
 		--officeeu-bar: #0a0b2e;
 		--officeeu-bar-ink: #ffffff;
 		--officeeu-bar-soft-ink: #e4e4ef;
@@ -83,6 +84,7 @@
 	--thematiq-files-favorite-background: #ffe600;
 	--thematiq-files-favorite-ink: #020434;
 	--thematiq-files-favorite-ring: 0 0 0 2px var(--color-main-background);
+	--thematiq-files-sidebar-name-ink: #e4e4ef;
 	--officeeu-bar: #0a0b2e;
 	--officeeu-bar-ink: #ffffff;
 	--officeeu-bar-soft-ink: #e4e4ef;

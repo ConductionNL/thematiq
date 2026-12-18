@@ -2,7 +2,7 @@
 
 # Office EU
 
-Token set `officeeu`: 212 declared by this set, 129 from the defaults layer.
+Token set `officeeu`: 217 declared by this set, 129 from the defaults layer.
 
 Contrast: primary text on primary 4.57:1, primary on background 4.34:1 (pass).
 
@@ -416,7 +416,12 @@ Contrast: primary text on primary 4.57:1, primary on background 4.34:1 (pass).
 | `--thematiq-files-name-size` | `14px` | | this set | |
 | `--thematiq-files-new-height` | `40px` | | this set | |
 | `--thematiq-files-row-height` | `54px` | | this set | |
-| `--thematiq-files-sidebar-name-size` | `30px` | | this set | |
+| `--thematiq-files-sidebar-menu-size` | `44px` | | this set | |
+| `--thematiq-files-sidebar-name-ink` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23020434%22%2F%3E%3C%2Fsvg%3E) `#020434` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23b0b3f8%22%2F%3E%3C%2Fsvg%3E) `#b0b3f8` | this set | |
+| `--thematiq-files-sidebar-name-line` | `1.3` | | this set | |
+| `--thematiq-files-sidebar-name-size` | `18px` | | this set | |
+| `--thematiq-files-sidebar-name-weight` | `600` | | this set | |
+| `--thematiq-files-sidebar-subname-font` | `400 13px var(--font-face)` | | this set | |
 | `--thematiq-files-size-family` | `var(--font-face)` | | this set | |
 | `--thematiq-files-tab-checked-ink` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23175CD3%22%2F%3E%3C%2Fsvg%3E) `#175CD3` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%233371de%22%2F%3E%3C%2Fsvg%3E) `#3371de` | this set | |
 | `--thematiq-files-tab-checked-weight` | `600` | | this set | |
