@@ -535,7 +535,17 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 			return null;
 		}
 
-		$data = json_decode($response->getBody(), true);
+		return $this->filenamesOf(data: json_decode($response->getBody(), true));
+	}//end fetchChangedPaths()
+
+	/**
+	 * The file names of a compare answer, or null when it carries no files list.
+	 *
+	 * @param mixed $data The decoded compare answer.
+	 *
+	 * @return array<int, string>|null
+	 */
+	private function filenamesOf(mixed $data): ?array {
 		if (is_array($data) === false || isset($data['files']) === false || is_array($data['files']) === false) {
 			return null;
 		}
@@ -548,7 +558,7 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 		}
 
 		return $paths;
-	}//end fetchChangedPaths()
+	}//end filenamesOf()
 
 	/**
 	 * Derive the compare-API URL from the pinned manifest URL by replacing
