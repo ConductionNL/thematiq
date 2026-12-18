@@ -2485,24 +2485,52 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		}
 
 		$delta = ($max - $min);
+		$h = $this->hueDegrees(channels: [$r, $g, $b], delta: $delta);
 
-		$s = ($delta / ($max + $min));
-		if ($l > 0.5) {
-			$s = ($delta / (2 - $max - $min));
+		return [$h, $this->hslSaturation(delta: $delta, max: $max, min: $min, lightness: $l), $l];
+	}//end rgbToHsl()
+
+	/**
+	 * The HSL saturation of a colour that is not grey.
+	 *
+	 * @param float $delta The spread between the largest and the smallest channel (non-zero).
+	 * @param float $max The largest channel.
+	 * @param float $min The smallest channel.
+	 * @param float $lightness The HSL lightness.
+	 *
+	 * @return float The saturation in [0, 1].
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function hslSaturation(float $delta, float $max, float $min, float $lightness): float {
+		if ($lightness > 0.5) {
+			return ($delta / (2 - $max - $min));
 		}
 
-		$h = $this->hueSector(channels: [$r, $g, $b], delta: $delta);
+		return ($delta / ($max + $min));
+	}//end hslSaturation()
 
+	/**
+	 * The hue in degrees [0, 360) of a colour that is not grey.
+	 *
+	 * @param array{0: float, 1: float, 2: float} $channels The red, green and blue channels, normalised to [0, 1].
+	 * @param float $delta The spread between the largest and the smallest channel (non-zero).
+	 *
+	 * @return float The hue in degrees.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function hueDegrees(array $channels, float $delta): float {
 		// Use fmod(), not `%` — the hue is a float, and PHP's `%` silently
 		// truncates both operands to int, which would corrupt sub-degree hue
 		// precision (and break the "hue preserved" contract).
-		$h = fmod($h * 60, 360);
+		$h = fmod($this->hueSector(channels: $channels, delta: $delta) * 60, 360);
 		if ($h < 0) {
 			$h += 360;
 		}
 
-		return [$h, $s, $l];
-	}//end rgbToHsl()
+		return $h;
+	}//end hueDegrees()
 
 	/**
 	 * Compute the pre-normalisation hue sector value (before the `* 60` scale
