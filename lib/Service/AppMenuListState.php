@@ -230,8 +230,6 @@ class AppMenuListState {
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
 	 */
 	private function externalEntry(array $app, IL10N $l): array {
-		$icons = AppMenuExternalApp::icons();
-		$stroke = AppMenuExternalApp::strokeIcons();
 		$entry = [
 			'key' => AppMenuExternalApp::key(app: $app),
 			'label' => AppMenuExternalApp::inLanguage(value: $app['title'], language: $l->getLanguageCode()),
@@ -239,13 +237,30 @@ class AppMenuListState {
 			'url' => $app['url'],
 			'icon' => '',
 		];
+
+		return array_merge($entry, $this->externalIcon(app: $app));
+	}//end externalEntry()
+
+	/**
+	 * The icon fields of one external app: a library glyph or an uploaded image.
+	 *
+	 * @param array<string, mixed> $app The configured external app.
+	 *
+	 * @return array<string, mixed> The `icon`/`stroke` or `iconUrl` fields.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
+	 */
+	private function externalIcon(array $app): array {
 		if (isset($app['icon']['library']) === true) {
-			$entry['icon'] = $icons[$app['icon']['library']];
-			$entry['stroke'] = in_array($app['icon']['library'], $stroke, true);
-		} elseif ($this->urls !== null) {
-			$entry['iconUrl'] = $this->urls->linkToRoute('thematiq.appMenuSettings.icon', ['id' => $app['icon']['upload']]);
+			$library = $app['icon']['library'];
+
+			return ['icon' => AppMenuExternalApp::icons()[$library], 'stroke' => in_array($library, AppMenuExternalApp::strokeIcons(), true)];
 		}
 
-		return $entry;
-	}//end externalEntry()
+		if ($this->urls === null) {
+			return [];
+		}
+
+		return ['iconUrl' => $this->urls->linkToRoute('thematiq.appMenuSettings.icon', ['id' => $app['icon']['upload']])];
+	}//end externalIcon()
 }//end class

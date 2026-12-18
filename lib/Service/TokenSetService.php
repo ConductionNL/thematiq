@@ -114,8 +114,7 @@ class TokenSetService {
 	private function entryBuilder(): TokenSetEntryBuilder {
 		return new TokenSetEntryBuilder(
 			warnings: $this->shippedWarnings(),
-			logger: $this->runtime->logger,
-			licenceGate: fn (): RestrictedSetGate => $this->licenceGate()
+			hooks: ['logger' => $this->runtime->logger, 'licenceGate' => fn (): RestrictedSetGate => $this->licenceGate()]
 		);
 	}//end entryBuilder()
 
@@ -128,9 +127,11 @@ class TokenSetService {
 	 */
 	private function shippedWarnings(): TokenSetShippedWarnings {
 		return new TokenSetShippedWarnings(
-			setFiles: $this->setFiles,
-			audits: $this->audits,
-			cache: $this->runtime->cacheFactory->createLocal(prefix: 'thematiq_set_warnings')
+			cache: new TokenSetWarningsCache(
+				setFiles: $this->setFiles,
+				cache: $this->runtime->cacheFactory->createLocal(prefix: 'thematiq_set_warnings')
+			),
+			audits: $this->audits
 		);
 	}//end shippedWarnings()
 

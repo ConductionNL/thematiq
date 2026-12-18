@@ -220,13 +220,7 @@ class AppMenuSections {
 			return null;
 		}
 
-		$label = CopyValues::pick(value: ($row['label'] ?? null), language: $language);
-		$url = CopyValues::pick(value: ($row['url'] ?? null), language: $language);
-		if ($label === null || $url === null || CopyValues::isAddress(value: $url) === false) {
-			return null;
-		}
-
-		return ['label' => $label, 'url' => $url];
+		return CopyValues::link(row: $row, language: $language);
 	}//end link()
 
 }//end class

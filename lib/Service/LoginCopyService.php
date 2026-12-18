@@ -251,13 +251,11 @@ class LoginCopyService {
 	 * @SuppressWarnings(PHPMD.StaticAccess) - the Login* classes hold the pure rules of each block.
 	 */
 	private function applySource(array $copy, array $scope): array {
-		$source = $scope['source'];
-		$language = $scope['language'];
-		$copy = array_replace($copy, $this->sourceCopy(source: $source, language: $language));
+		$copy = array_replace($copy, $this->sourceCopy(source: $scope['source'], language: $scope['language']));
 		$blocks = [
-			'parts' => LoginParts::fromSource(source: $source, language: $language),
-			'aside' => LoginAside::fromSource(source: $source, language: $language),
-			'grid' => LoginGrid::fromSource(source: $source, language: $language),
+			'parts' => LoginParts::fromSource(source: $scope['source'], language: $scope['language']),
+			'aside' => LoginAside::fromSource(source: $scope['source'], language: $scope['language']),
+			'grid' => LoginGrid::fromSource(source: $scope['source'], language: $scope['language']),
 		];
 		foreach ($blocks as $key => $block) {
 			if ($block !== null) {
@@ -265,7 +263,22 @@ class LoginCopyService {
 			}
 		}
 
-		// The administrator's `hex_wave: {enabled: false}` switches off the set's.
+		$copy = $this->withHexWave(copy: $copy, source: $scope['source']);
+
+		return $copy;
+	}//end applySource()
+
+	/**
+	 * Apply the administrator's `hex_wave: {enabled: false}`, which switches off the set's wave.
+	 *
+	 * @param array<string, mixed> $copy The copy so far.
+	 * @param array<array-key, mixed> $source The set's `login` block or the administrator's override.
+	 *
+	 * @return array<string, mixed> The copy with the wave replaced or removed.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginHexWave holds the pure rules of the block.
+	 */
+	private function withHexWave(array $copy, array $source): array {
 		if (isset($source['hex_wave']) === true) {
 			unset($copy['hexWave']);
 			$wave = LoginHexWave::fromSource(source: $source);
@@ -275,7 +288,7 @@ class LoginCopyService {
 		}
 
 		return $copy;
-	}//end applySource()
+	}//end withHexWave()
 
 	/**
 	 * The values one source gives that may be shown, in key order, under their camel-case names.

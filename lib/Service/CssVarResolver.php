@@ -70,31 +70,30 @@ final class CssVarResolver {
 			return ['value' => null, 'unresolved' => $matches[1]];
 		}
 
-		return $this->follow(reference: $matches[1], fallback: trim(($matches[2] ?? '')), depth: $depth);
+		return $this->follow(reference: ['token' => $matches[1], 'fallback' => trim(($matches[2] ?? ''))], depth: $depth);
 	}//end chain()
 
 	/**
 	 * Follow one reference to its declaration, else to its fallback.
 	 *
-	 * @param string $reference The referenced token.
-	 * @param string $fallback The var() fallback, empty when none.
+	 * @param array{token: string, fallback: string} $reference The referenced token and the var() fallback, empty when none.
 	 * @param int $depth The depth of the reference.
 	 *
 	 * @return array{value: string|null, unresolved: string|null} The result.
 	 *
 	 * @spec openspec/specs/token-set-contrast-audit/spec.md#requirement-automated-contrast-audit-over-all-shipped-token-sets
 	 */
-	private function follow(string $reference, string $fallback, int $depth): array {
-		if (array_key_exists($reference, $this->declarations) === true) {
-			return $this->chain(value: $this->declarations[$reference], depth: ($depth + 1));
+	private function follow(array $reference, int $depth): array {
+		if (array_key_exists($reference['token'], $this->declarations) === true) {
+			return $this->chain(value: $this->declarations[$reference['token']], depth: ($depth + 1));
 		}
 
 		// The referenced token is absent, so the browser takes the fallback.
-		if ($fallback !== '') {
-			return $this->chain(value: $fallback, depth: ($depth + 1));
+		if ($reference['fallback'] !== '') {
+			return $this->chain(value: $reference['fallback'], depth: ($depth + 1));
 		}
 
-		return ['value' => null, 'unresolved' => $reference];
+		return ['value' => null, 'unresolved' => $reference['token']];
 	}//end follow()
 
 	/**

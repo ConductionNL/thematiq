@@ -370,10 +370,8 @@ class ThemingService {
 	public function applyImages(array $params): array {
 		$updated = [];
 		$applier = new ThemeImageApplier(
-			files: $this->files,
-			favicons: $this->favicons,
-			imageManager: $this->imageManager,
-			themingDefaults: $this->themingDefaults,
+			paths: new ThemeImagePath(files: $this->files, favicons: $this->favicons),
+			core: new ThemeImageCore(imageManager: $this->imageManager, themingDefaults: $this->themingDefaults),
 		);
 
 		foreach (['logo', 'logoheader', 'favicon', 'background'] as $imageKey) {

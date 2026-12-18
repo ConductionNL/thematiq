@@ -673,13 +673,12 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 	 * @spec openspec/specs/config-portability/spec.md
 	 */
 	private function validateScheduledSwitches(BundleValidationRun $run, array &$errors): array|null {
-		$resolved = $run->resolved;
 		$config = ($run->bundle['config'] ?? []);
 		if (is_array($config) === false || array_key_exists('scheduledSwitches', $config) === false) {
 			return null;
 		}
 
-		$bundledIds = array_column(($resolved['customTokenSets'] ?? []), 'id');
+		$bundledIds = array_column(($run->resolved['customTokenSets'] ?? []), 'id');
 		$result = $this->tokenSources->scheduledSwitches->validateImport(
 			raw: $config['scheduledSwitches'],
 			setExists: fn (string $id): bool => (

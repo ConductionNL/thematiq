@@ -266,30 +266,27 @@ class DenhaagContrastPairs {
 	 * @return string|null The literal value, or null when a reference cannot be resolved.
 	 */
 	private function resolveValue(array $declarations, array $step): ?string {
-		$value = $step['value'];
-		$depth = $step['depth'];
-		$start = strpos($value, 'var(');
+		$start = strpos($step['value'], 'var(');
 		if ($start === false) {
-			return trim($value);
+			return trim($step['value']);
 		}
 
-		$call = $this->callAt(value: $value, start: $start, depth: $depth);
+		$call = $this->callAt(step: $step, start: $start);
 		if ($call === null) {
 			return null;
 		}
 
-		$end = $call[0];
 		$replacement = $this->firstResolved(
 			candidates: $this->candidateValues(declarations: $declarations, call: $call),
-			resolve: $this->resolver(declarations: $declarations, depth: $depth)
+			resolve: $this->resolver(declarations: $declarations, depth: $step['depth'])
 		);
 		if ($replacement === null) {
 			return null;
 		}
 
-		$next = substr($value, 0, $start) . $replacement . substr($value, ($end + 1));
+		$next = substr($step['value'], 0, $start) . $replacement . substr($step['value'], ($call[0] + 1));
 
-		return $this->resolveValue(declarations: $declarations, step: ['value' => $next, 'depth' => ($depth + 1)]);
+		return $this->resolveValue(declarations: $declarations, step: ['value' => $next, 'depth' => ($step['depth'] + 1)]);
 	}//end resolveValue()
 
 	/**
@@ -312,18 +309,17 @@ class DenhaagContrastPairs {
 	/**
 	 * The var() call at an offset, unless the substitutions are too deep.
 	 *
-	 * @param string $value The value.
+	 * @param array{value: string, depth: int} $step The value and how many substitutions deep this is.
 	 * @param int $start Where `var(` starts.
-	 * @param int $depth How many substitutions deep this is.
 	 *
 	 * @return array{0: int, 1: string, 2: string|null}|null The cut call, or null when too deep or malformed.
 	 */
-	private function callAt(string $value, int $start, int $depth): array|null {
-		if ($depth > self::MAX_DEPTH) {
+	private function callAt(array $step, int $start): array|null {
+		if ($step['depth'] > self::MAX_DEPTH) {
 			return null;
 		}
 
-		return $this->cutCall(value: $value, start: $start);
+		return $this->cutCall(value: $step['value'], start: $start);
 	}//end callAt()
 
 	/**

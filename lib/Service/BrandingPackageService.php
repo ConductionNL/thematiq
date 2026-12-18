@@ -201,28 +201,40 @@ class BrandingPackageService {
 	 * @spec openspec/specs/config-portability/spec.md
 	 */
 	private function validateFonts(array $source, array &$errors): array {
-		$bundle = $source['bundle'];
-		$files = $source['files'];
-		$manifest = ($bundle['customFonts']['manifest'] ?? []);
+		$manifest = ($source['bundle']['customFonts']['manifest'] ?? []);
 		if (is_array($manifest) === false) {
 			return [];
 		}
 
 		$fonts = [];
 		foreach ($manifest as $id => $meta) {
-			$font = $this->validateFont(entry: ['id' => (string)$id, 'meta' => $meta, 'bytes' => ($files[(string)$id] ?? null)], errors: $errors);
+			$font = $this->validateFont(entry: ['id' => (string)$id, 'meta' => $meta, 'bytes' => ($source['files'][(string)$id] ?? null)], errors: $errors);
 			if ($font !== null) {
 				$fonts[(string)$id] = $font;
 			}
 		}
 
+		$this->checkFontCount(fonts: $fonts, errors: $errors);
+
+		return $fonts;
+	}//end validateFonts()
+
+	/**
+	 * Refuse a package whose fonts, with those already on the server, exceed the cap.
+	 *
+	 * @param array<string, array{name: string, role: string, bytes: string}> $fonts The fonts the package brings.
+	 * @param array<int, array<string, mixed>> $errors Accumulator.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md
+	 */
+	private function checkFontCount(array $fonts, array &$errors): void {
 		$kept = array_diff(array_keys($this->fontService->getManifest()), array_keys($fonts));
 		if ((count($kept) + count($fonts)) > FontValidator::MAX_FONTS) {
 			$errors[] = ['section' => 'customFonts', 'message' => 'The package would take the server over ' . FontValidator::MAX_FONTS . ' fonts.'];
 		}
-
-		return $fonts;
-	}//end validateFonts()
+	}//end checkFontCount()
 
 	/**
 	 * Check one font entry and its file.
@@ -236,19 +248,16 @@ class BrandingPackageService {
 	 * @spec openspec/specs/config-portability/spec.md
 	 */
 	private function validateFont(array $entry, array &$errors): ?array {
-		$id = $entry['id'];
-		$meta = $entry['meta'];
-		$bytes = $entry['bytes'];
-		if ($bytes === null) {
-			$errors[] = ['section' => 'customFonts', 'id' => $id, 'message' => 'Missing font file fonts/' . $id . '.woff2.'];
+		if ($entry['bytes'] === null) {
+			$errors[] = ['section' => 'customFonts', 'id' => $entry['id'], 'message' => 'Missing font file fonts/' . $entry['id'] . '.woff2.'];
 
 			return null;
 		}
 
-		$font = $this->fontFields(meta: $meta, bytes: $bytes);
-		$message = $this->fontProblem(id: $id, font: $font);
+		$font = $this->fontFields(meta: $entry['meta'], bytes: $entry['bytes']);
+		$message = $this->fontProblem(id: $entry['id'], font: $font);
 		if ($message !== null) {
-			$errors[] = ['section' => 'customFonts', 'id' => $id, 'message' => $message];
+			$errors[] = ['section' => 'customFonts', 'id' => $entry['id'], 'message' => $message];
 
 			return null;
 		}

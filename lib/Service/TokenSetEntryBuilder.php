@@ -34,13 +34,12 @@ final class TokenSetEntryBuilder {
 	 * Constructor.
 	 *
 	 * @param TokenSetShippedWarnings $warnings The shipped sets' audit warnings.
-	 * @param LoggerInterface $logger The logger.
-	 * @param Closure $licenceGate Returns the licence gate of the owning service.
+	 * @param array{logger: LoggerInterface, licenceGate: Closure} $hooks The logger, and a closure returning
+	 *     the licence gate of the owning service.
 	 */
 	public function __construct(
 		private readonly TokenSetShippedWarnings $warnings,
-		private readonly LoggerInterface $logger,
-		private readonly Closure $licenceGate,
+		private readonly array $hooks,
 	) {
 	}//end __construct()
 
@@ -57,7 +56,7 @@ final class TokenSetEntryBuilder {
 	public function entry(string $id, array $sources): array {
 		// Shipped manifest takes precedence on an (impossible) id collision.
 		$shippedMeta = ($sources['shipped'][$id] ?? null);
-		$meta = $this->resolveMeta(id: $id, shippedMeta: $shippedMeta, customMeta: ($sources['custom'][$id] ?? null));
+		$meta = $this->resolveMeta(id: $id, metas: ['shipped' => $shippedMeta, 'custom' => ($sources['custom'][$id] ?? null)]);
 
 		$tokenSet = $this->baseEntry(id: $id, meta: $meta);
 		$tokenSet = $this->withTheming(tokenSet: $tokenSet, candidates: [($sources['captured'][$id] ?? null), ($meta['theming'] ?? null)]);
@@ -92,7 +91,7 @@ final class TokenSetEntryBuilder {
 			$tokenSet['upstreamRef'] = $meta['upstreamRef'];
 		}
 
-		$gate = ($this->licenceGate)();
+		$gate = $this->hooks['licenceGate']();
 		$licence = $gate->licenceOf(tokenSetId: (string)$tokenSet['id']);
 		if ($licence !== null) {
 			$licence['confirmed'] = ($gate->confirmation(tokenSetId: (string)$tokenSet['id']) !== null);
@@ -193,23 +192,23 @@ final class TokenSetEntryBuilder {
 	 * side on an (impossible) id collision so the shipped manifest wins.
 	 *
 	 * @param string $id The token set id.
-	 * @param array<string, mixed>|null $shippedMeta The shipped manifest entry, if any.
-	 * @param array<string, mixed>|null $customMeta The custom manifest entry, if any.
+	 * @param array{shipped: array<string, mixed>|null, custom: array<string, mixed>|null} $metas The shipped and the
+	 *     custom manifest entry, each null when there is none.
 	 *
 	 * @return array<string, mixed>|null The resolved metadata, or null when neither manifest has an entry.
 	 *
 	 * @spec openspec/specs/token-sets/spec.md
 	 */
-	private function resolveMeta(string $id, array|null $shippedMeta, array|null $customMeta): array|null {
-		if ($shippedMeta !== null && $customMeta !== null) {
-			$this->logger->warning(
+	private function resolveMeta(string $id, array $metas): array|null {
+		if ($metas['shipped'] !== null && $metas['custom'] !== null) {
+			$this->hooks['logger']->warning(
 				'NL Design token set id "' . $id . '" exists in both the shipped and custom manifests; using the shipped metadata.'
 			);
 
-			return $shippedMeta;
+			return $metas['shipped'];
 		}
 
-		return ($shippedMeta ?? $customMeta);
+		return ($metas['shipped'] ?? $metas['custom']);
 	}//end resolveMeta()
 
 	/**

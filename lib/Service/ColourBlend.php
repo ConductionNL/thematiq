@@ -42,6 +42,8 @@ final class ColourBlend {
 	 * @param float $fraction 0 unchanged, 1 black.
 	 *
 	 * @return string The colour, or the input when it is not a colour.
+	 *
+	 * @spec openspec/specs/token-set-converter/spec.md
 	 */
 	public function darken(string $value, float $fraction): string {
 		$rgb = $this->contrast->parseColor(value: $value);
@@ -58,19 +60,20 @@ final class ColourBlend {
 	 * Mix two colours; `weight` is the share of the first kept.
 	 *
 	 * @param string $value The first colour.
-	 * @param string $with The second colour.
-	 * @param float $weight Share of the first (0-1).
+	 * @param array{colour: string, weight: float} $with The second colour and the share (0-1) of the first.
 	 *
 	 * @return string The colour, or the input when either side is not a colour.
+	 *
+	 * @spec openspec/specs/token-set-converter/spec.md
 	 */
-	public function mix(string $value, string $with, float $weight): string {
+	public function mix(string $value, array $with): string {
 		$base = $this->contrast->parseColor(value: $value);
-		$other = $this->contrast->parseColor(value: $with);
+		$other = $this->contrast->parseColor(value: $with['colour']);
 		if ($base === null || $other === null) {
 			return $value;
 		}
 
-		$share = min(1, max(0, $weight));
+		$share = min(1, max(0, $with['weight']));
 		$out = [];
 		foreach ([0, 1, 2] as $index) {
 			$out[] = (int)round(($base[$index] * $share) + ($other[$index] * (1 - $share)));
@@ -85,6 +88,8 @@ final class ColourBlend {
 	 * @param array<int, int> $rgb The channels.
 	 *
 	 * @return string The colour.
+	 *
+	 * @spec openspec/specs/token-set-converter/spec.md
 	 */
 	public static function toHex(array $rgb): string {
 		return sprintf('#%02x%02x%02x', max(0, min(255, $rgb[0])), max(0, min(255, $rgb[1])), max(0, min(255, $rgb[2])));

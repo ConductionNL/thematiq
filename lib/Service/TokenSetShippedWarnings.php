@@ -20,8 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCP\ICache;
-
 /**
  * The audit warnings of a shipped set, from the local cache or the stored
  * audits when the set's inputs are unchanged. Split from TokenSetService.
@@ -31,23 +29,14 @@ use OCP\ICache;
 final class TokenSetShippedWarnings {
 
 	/**
-	 * TTL (seconds) for a shipped set's cached warnings. The key changes with
-	 * the app version and the set's own CSS; the TTL bounds how long an edit to
-	 * a shared design-system file, which the key does not cover, goes unseen.
-	 */
-	private const WARNINGS_CACHE_TTL = 3600;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param TokenSetFiles $setFiles The app manager and the set file reader.
+	 * @param TokenSetWarningsCache $cache The local cache of the warnings, and their key.
 	 * @param TokenSetAudits $audits The contrast, vocabulary and typeface audits.
-	 * @param ICache $cache The local cache of the warnings.
 	 */
 	public function __construct(
-		private readonly TokenSetFiles $setFiles,
+		private readonly TokenSetWarningsCache $cache,
 		private readonly TokenSetAudits $audits,
-		private readonly ICache $cache,
 	) {
 	}//end __construct()
 
@@ -62,7 +51,7 @@ final class TokenSetShippedWarnings {
 	 * @spec openspec/specs/token-sets/spec.md#requirement-incomplete-sets-are-surfaced-in-the-admin-dropdown
 	 */
 	public function warnings(ListedTokenSet $set): array {
-		$key = $this->cacheKey(set: $set);
+		$key = $this->cache->key(set: $set);
 		$cached = $this->cache->get(key: $key);
 		if (is_array($cached) === true) {
 			$this->audits->stored()?->keep(key: $key, warnings: $cached);
@@ -71,29 +60,6 @@ final class TokenSetShippedWarnings {
 
 		return $this->measured(set: $set, key: $key);
 	}//end warnings()
-
-	/**
-	 * The key covering the app version, the set's CSS fingerprint, its design
-	 * system, theming and metadata.
-	 *
-	 * @param ListedTokenSet $set The set.
-	 *
-	 * @return string The cache key.
-	 *
-	 * @spec openspec/specs/token-sets/spec.md
-	 */
-	private function cacheKey(ListedTokenSet $set): string {
-		$fingerprint = $this->setFiles->files->fingerprint(appPath: $set->appPath, name: 'css/tokens/' . $set->id . '.css', store: $this->setFiles->store);
-		$inputs = [
-			$this->setFiles->appManager->getAppVersion('thematiq'),
-			$fingerprint,
-			$set->entry['design_system'],
-			($set->entry['theming'] ?? []),
-			$set->meta,
-		];
-
-		return $set->id . '-' . md5((string)json_encode($inputs));
-	}//end cacheKey()
 
 	/**
 	 * The warnings from the stored audits, or a fresh audit, then cached.
@@ -112,7 +78,7 @@ final class TokenSetShippedWarnings {
 			$this->audits->stored()?->put(key: $key, warnings: $warnings);
 		}
 
-		$this->cache->set(key: $key, value: $warnings, ttl: self::WARNINGS_CACHE_TTL);
+		$this->cache->put(key: $key, warnings: $warnings);
 
 		return $warnings;
 	}//end measured()

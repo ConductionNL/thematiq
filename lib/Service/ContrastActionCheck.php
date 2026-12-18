@@ -96,13 +96,16 @@ final class ContrastActionCheck {
 		$action = $this->firstOf(declarations: $declarations, names: ['--nldesign-color-action', '--nldesign-color-primary']);
 		$actionText = $this->firstOf(declarations: $declarations, names: ['--nldesign-color-action-text', '--nldesign-color-primary-text']);
 
-		if ($action === null || $actionText === null
-			|| $this->isPrimaryPair(declarations: $declarations, action: $action, actionText: $actionText) === true
-		) {
+		if ($action === null || $actionText === null) {
 			return null;
 		}
 
-		return ['action' => $action, 'text' => $actionText];
+		$colours = ['action' => $action, 'text' => $actionText];
+		if ($this->isPrimaryPair(declarations: $declarations, colours: $colours) === true) {
+			return null;
+		}
+
+		return $colours;
 	}//end actionColours()
 
 	/**
@@ -128,13 +131,12 @@ final class ContrastActionCheck {
 	 * Whether the action pair is the primary pair itself, so it is already measured.
 	 *
 	 * @param array<string, string> $declarations Map of token name => value.
-	 * @param string $action The action colour.
-	 * @param string $actionText The text on it.
+	 * @param array{action: string, text: string} $colours The action colour and the text on it.
 	 *
 	 * @return bool True when both sides equal their primary counterparts.
 	 */
-	private function isPrimaryPair(array $declarations, string $action, string $actionText): bool {
-		return $action === ($declarations['--nldesign-color-primary'] ?? null)
-			&& $actionText === ($declarations['--nldesign-color-primary-text'] ?? null);
+	private function isPrimaryPair(array $declarations, array $colours): bool {
+		return $colours['action'] === ($declarations['--nldesign-color-primary'] ?? null)
+			&& $colours['text'] === ($declarations['--nldesign-color-primary-text'] ?? null);
 	}//end isPrimaryPair()
 }//end class
