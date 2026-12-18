@@ -773,6 +773,18 @@ function loginStyles() {
 }
 
 /**
+ * The login preview in Nextcloud's own style: it keeps the stylesheet's ground
+ * (Nextcloud's own background) and the viewer's primary colours.
+ */
+const NEXTCLOUD_LOOK = Object.freeze({
+	house: false,
+	colour: 'var(--color-primary-element)',
+	buttonText: 'var(--color-primary-element-text)',
+	ground: null,
+	name: 'Nextcloud',
+})
+
+/**
  * The colours and name the login preview shows for the chosen style.
  *
  * @param {boolean} house True when the login page follows the house style.
@@ -781,14 +793,7 @@ function loginStyles() {
  */
 function previewLook(house, set) {
 	if (!house) {
-		// Nextcloud default keeps the stylesheet's ground (Nextcloud's own background).
-		return {
-			house,
-			colour: 'var(--color-primary-element)',
-			buttonText: 'var(--color-primary-element-text)',
-			ground: null,
-			name: 'Nextcloud',
-		}
+		return NEXTCLOUD_LOOK
 	}
 	const theming = set.theming || {}
 	const primary = theming.primary_color

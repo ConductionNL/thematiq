@@ -376,11 +376,7 @@ class ThemingService {
 	 * @return bool True when core took the image.
 	 */
 	private function applyImage(string $imageKey, string $name): bool {
-		$fullPath = $this->files->localPath(name: $name);
-		if ($fullPath !== null && $imageKey === 'favicon') {
-			$fullPath = $this->favicons->rasterPath(path: $fullPath);
-		}
-
+		$fullPath = $this->localImagePath(imageKey: $imageKey, name: $name);
 		if ($fullPath === null) {
 			return false;
 		}
@@ -394,6 +390,23 @@ class ThemingService {
 		$this->themingDefaults->set(setting: $imageKey . 'Mime', value: $mime);
 		return true;
 	}//end applyImage()
+
+	/**
+	 * The local path core reads an image from; a favicon is rasterised first.
+	 *
+	 * @param string $imageKey The core image slot.
+	 * @param string $name     The image's file name.
+	 *
+	 * @return string|null The path, or null when the image is not there.
+	 */
+	private function localImagePath(string $imageKey, string $name): ?string {
+		$fullPath = $this->files->localPath(name: $name);
+		if ($fullPath === null || $imageKey !== 'favicon') {
+			return $fullPath;
+		}
+
+		return $this->favicons->rasterPath(path: $fullPath);
+	}//end localImagePath()
 
 	/**
 	 * The settings a reset to stock Nextcloud undoes, in the order core's own
