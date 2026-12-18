@@ -430,7 +430,10 @@ body:not(#body-login) {
 		}
 
 		& .app-navigation-entry.active {
-			border-radius: var(--thematiq-nav-active-radius, var(--thematiq-nav-radius, var(--border-radius-element, 8px)));
+			border-radius: var(
+				--thematiq-nav-active-radius,
+				var(--thematiq-nav-radius, var(--border-radius-element, 8px))
+			);
 		}
 
 		& .app-navigation-entry.active .app-navigation-entry__name {
