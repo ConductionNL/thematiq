@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkthematiq_docs)?globalThis.webpackChunkthematiq_docs:globalThis.webpackChunkthematiq_docs=[]).push([[2194],{22194(a,e,s){s.d(e,{createTreemapServices:()=>h.d});var h=s(81048);s(80184)}}]);

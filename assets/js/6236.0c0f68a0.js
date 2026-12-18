@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkthematiq_docs)?globalThis.webpackChunkthematiq_docs:globalThis.webpackChunkthematiq_docs=[]).push([[6236],{66236(a,e,s){s.d(e,{createCynefinServices:()=>h.t});var h=s(49760);s(80184)}}]);
