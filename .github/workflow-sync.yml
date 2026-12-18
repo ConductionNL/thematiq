@@ -2,9 +2,83 @@
 # and mirror.yml from. quality: is code-quality.yml's `with:` verbatim (18 Dec 2026).
 quality:
   app-name: thematiq
-  php-version: '8.4'
+  php-version: "8.4"
   php-test-versions: '["8.4"]'
+  # Pinned to agree with appinfo/info.xml (tests/Unit/ClaimAccuracyTest and
+  # gate 65 check it). Main still runs only the newest one (ADR-142).
   nextcloud-test-refs: '["stable32", "stable33", "stable34", "stable35"]'
+  # Pinned, because the shared workflow's DEFAULT is '["stable31", "stable32"]'
+  # and stable31 CANNOT WORK here. `additional-apps` below installs
+  # openregister, which declares min-version="32" (its
+  # lib/ContextChat/ContentProvider.php implements
+  # OCP\ContextChat\IContentProvider, absent from core before NC32). On NC31
+  # `occ app:enable openregister` fails with
+  #   App "Open Register" cannot be installed because it is not compatible
+  #   with this version of the server.
+  # and the run continues anyway, because that failure is only a ::warning::.
+  # Every /apps/openregister/... call then returns Nextcloud's HTML 404 page.
+  #
+  # Order matters as much as membership: newman, playwright and
+  # journeydoc-capture all check out `fromJSON(nextcloud-test-refs)[0]` as
+  # their single server, so with the inherited default those three jobs ran
+  # entirely on the version openregister cannot load.
+  #
+  # EVERY MAJOR IN THE DECLARED RANGE, NOT JUST ITS ENDS. appinfo/info.xml declares
+  # <nextcloud min-version="32" max-version="35"/>, and
+  # tests/Unit/ClaimAccuracyTest::testDeclaredNextcloudRangeMatchesTheTestedMatrix
+  # asserts that the lowest ref here EQUALS that floor. A matrix of stable34
+  # alone therefore advertises 32 and 33 to the app store while exercising
+  # neither — the exact drift #241/#242 introduced and that test was written
+  # to stop. Adding stable34 to the existing stable32 leg is what the NC 34
+  # adoption actually needs: the stable34 leg is the only thing that can
+  # catch a symbol REMOVED in 33/34, and the stable32 leg is the only thing
+  # that can catch a symbol that does not exist yet at the floor.
+  #
+  # stable33 IS now included, where an earlier revision argued it was
+  # unnecessary. Ends-only leaves the middle major advertised to the App Store
+  # and touched by nothing, and Nextcloud's own version-matrix action derives a
+  # leg for every branch in the declared range — so ends-only is a divergence
+  # in the LOOSER direction, which this fleet does not take. The floor is still
+  # 32, so ClaimAccuracyTest's lowest-ref-equals-floor assertion is unaffected.
+  #
+  # stable35 is FIRST deliberately, and moved there when max-version rose to
+  # 35. Playwright is the job that reads [0], and
+  # tests/e2e/spec-coverage/selector-liveness.spec.ts is a cross-version
+  # stylesheet audit whose SINCE deferrals expire only once the survey
+  # reaches the newest supported major (MAX_SUPPORTED_NC, a constant in that
+  # spec file that mirrors info.xml BY HAND — it still reads 34, so raising
+  # it is a separate decision: it expires that file's SINCE deferrals).
+  # Surveying 32 would defer the NC33+ header selectors
+  # indefinitely; surveying the newest major forces them to be proven live —
+  # which is how the eight dead NC 32/33-only selectors now recorded in that
+  # file's ALLOWED list were found. Leaving stable34 in front of a declared
+  # 35 would put the survey one major behind the claim and start that drift
+  # over again.
+  # These three were `false`, and that is worse than it sounds. The shared
+  # workflow builds one matrix leg per tool unconditionally; a disabled leg
+  # prints "<tool> is disabled — skipping." and `exit 0`. The job therefore
+  # COMPLETES SUCCESSFULLY, and GitHub publishes a check context named
+  # `quality / PHP Quality (psalm)` with a green tick — for a run in which
+  # psalm was never invoked. On PR #206 that leg finished in ~13s with no
+  # psalm output at all. Three checks named after three analysers were
+  # reporting the analysers' ABSENCE as their SUCCESS.
+  #
+  # Turning them on rather than dressing up the skip, because all three
+  # already pass on this repo today — the configs (phpcs.xml, phpstan.neon,
+  # psalm.xml) are present, complete and were clearly once in use. Measured
+  # on 9a0fbac under PHP 8.4:
+  #
+  #     phpcs    exit 0   0 errors, 5 warnings  (warnings fixed in this PR)
+  #     phpstan  exit 0   [OK] No errors        (level 5)
+  #     psalm    exit 0   No errors found
+  #
+  # Each was positive-controlled before being trusted, because a tool that
+  # cannot START is indistinguishable from a tool that found nothing — the
+  # first local attempt at phpcs exited 255 in vendor/composer/platform_check.php
+  # (host PHP 8.2 vs the required 8.3) and printed no findings, which reads
+  # exactly like a clean run. Injecting one deliberately broken class into
+  # lib/Service/ turned all three red — phpcs 2, phpstan 1, psalm 2 — so
+  # the green above is a verdict, not a silence.
   enable-psalm: true
   enable-phpstan: true
   enable-phpcs: true
@@ -12,22 +86,250 @@ quality:
   enable-frontend: true
   enable-eslint: true
   enable-sbom: true
+  # PHPUnit runs in the shared job, split over six shards (ADR-142).
+  # Pull requests into main and pushes on main run PHP 8.4 against the
+  # newest declared Nextcloud; beta, stable*, dispatch and schedule run
+  # the full product.
   enable-phpunit: true
   phpunit-shards: 6
+  # thematiq ships ZERO .vue files — nc-vue is a build-only devDependency
+  # used for icon generation. That is precisely why this app NEEDS e2e
+  # rather than being exempt from it: thematiq's entire product surface is
+  # runtime CSS — design tokens, token sets, dark mode, high-contrast, the
+  # NL Design System variable mapping onto Nextcloud's own theming. None of
+  # that is observable from a unit test, because there is no component to
+  # mount; it only exists once a browser has resolved the cascade against a
+  # running Nextcloud. tests/e2e/spec-coverage/ holds 31 specs that do
+  # exactly that.
+  #
+  # `playwright-test-path` is left at its default (`tests/e2e`). The shared
+  # workflow uses it twice: to assert tests exist, and to locate a config —
+  # first `tests/e2e/playwright.config.ts`, then the repo root. thematiq has
+  # no config under tests/e2e, so the root `playwright.config.ts` is used,
+  # whose `chromium` project runs spec-coverage/ and testIgnores visual/
+  # (PNG baselines are host-font/GPU specific and cannot gate on a runner).
+  #
+  # workers stays at 1 deliberately. These specs mutate GLOBAL admin
+  # theming state — active token set, dark mode, hidden slogan, custom CSS.
+  # Two workers racing on one Nextcloud would cross-contaminate, so the
+  # suite stays at one worker per leg; `fullyParallel: true` in
+  # playwright.config.ts only changes how the suite is sharded.
   enable-playwright: true
+  # Split over 8 legs, the most the shared workflow takes. Each leg has its
+  # own Nextcloud and database, so the reason for `workers: 1` above holds
+  # per leg. Playwright shards per test here (`fullyParallel: true`), about
+  # 53 tests a leg. Measured in run 37453545530: about 47 minutes of tests
+  # in all, the slowest leg 13.2 minutes for the whole job, inside the
+  # 38-minute globalTimeout in playwright.config.ts. E2E only runs on the
+  # promotion path (pull requests and pushes to beta and main) and on
+  # manual runs, so this is 8 runners per release, not per development
+  # push.
   e2e-shards: 8
-  playwright-seed-command: php occ app:enable notifications && php occ config:app:set thematiq token_set --value rijkshuisstijl
+  # A fresh Nextcloud has thematiq's `token_set` unset, which resolves to
+  # the `nextcloud` set, whose design_system is `none` — and `none` means
+  # CssInjectionService emits NO design-system layer and NO token layer at
+  # all. That is a correct, deliberate stock-Nextcloud state, and it is also
+  # not the state these specs describe: they assert the cascade
+  # systems/… → tokens/<set>.css → custom-overrides.css, and a dark variant
+  # next to the light one. On the first CI execution three of them failed
+  # with a bare index of -1 for a stylesheet that was never supposed to be
+  # there yet (run 30889958278).
+  #
+  # Seeding an actually-themed set is the precondition, not a workaround —
+  # `rijkshuisstijl` has no explicit design_system, so it resolves to
+  # `nldesign`, and it is one of the 41 sets that ships a generated dark
+  # variant under css/tokens/dark/, which the dark-mode specs need.
+  # dark_variants already defaults to '1'.
+  #
+  # The notifications app is not part of a server git checkout (it ships
+  # in the release tarball only), so the browser stack had no bell: the
+  # bell, badge and header-shape specs failed on a 404 from
+  # /ocs/v2.php/apps/notifications and a missing #notifications (main run
+  # 49541711112). It comes in through `e2e-additional-apps` below, pinned
+  # to the E2E server's ref (stable35, nextcloud-test-refs[0]); the shared
+  # workflow checks that list out but enables only `additional-apps`, and
+  # notifications has no <default_enable/>, so the seed enables it.
+  playwright-seed-command: 'php occ app:enable notifications && php occ config:app:set thematiq token_set --value rijkshuisstijl'
   e2e-additional-apps: '[{"repo":"nextcloud/notifications","app":"notifications","ref":"stable35"}]'
+  # OpenRegister is installed here so the E2E job also covers the paths
+  # that only run with it (the AppHost health engine, the shareable
+  # config type). Thematiq itself no longer needs it to serve a route.
+  #
+  # History: HealthController used to extend
+  # OCA\OpenRegister\AppHost\Controller\GenericHealthController. With
+  # OpenRegister absent, `/apps/thematiq/` returned HTTP 500, because
+  # Nextcloud's router reflects every registered controller while MATCHING
+  # a route, so the missing parent took down every route. #208 replaced the
+  # `extends` with composition (thematiq#207).
+  #
+  # Because this job always has OpenRegister, it cannot see that regression
+  # come back. tests/Unit/Controller/ControllersStandaloneTest.php
+  # (testNoControllerNamesAnotherAppsClass) guards it instead, and
+  # tests/Unit/Controller/HealthControllerTest.php asserts the degraded
+  # 200 the probe answers with when the engine is absent.
   additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"}]'
+
+  # ── Integration tests ────────────────────────────────────────────────
+  # `enable-newman` defaults to FALSE and this caller never set it, so
+  # tests/integration/thematiq.postman_collection.json had never executed in
+  # CI. It sits at the default `newman-collection-path` (tests/integration),
+  # which is both the directory the validator counts collections in and the
+  # directory the run step globs `*.postman_collection.json` in — flat, not
+  # recursively.
   enable-newman: true
+
+  # ── Licensing ────────────────────────────────────────────────────────
+  # REUSE findings fail the build. The shared workflow defaults this OFF
+  # because most fleet apps ship no REUSE.toml or LICENSES/ directory;
+  # thematiq now ships both and lints at 3680/3680 with 0 missing, 0
+  # unused and 0 invalid expressions, compliant with version 3.3 of the
+  # REUSE specification.
+  #
+  # It stayed off while the repo was NOT compliant, deliberately: turning
+  # it on then would have failed every open PR for a debt none of them
+  # introduced. Now that the tree is clean, off is the worse default —
+  # non-blocking surfaces a regression only as REUSE ❌ in the Quality
+  # Report comment, which is easy to miss.
+  #
+  # The blanket `path = "**"` annotation in REUSE.toml makes every new file
+  # compliant on arrival, whatever its type, so ordinary work cannot trip
+  # this. Two regression modes remain: vendoring a file whose own SPDX
+  # header names a licence with no text in LICENSES/, and writing prose
+  # that QUOTES an SPDX tag outside a REUSE-IgnoreStart/End pair.
   reuse-blocking: true
+
+  # ── Frontend Check legs ──────────────────────────────────────────────
+  # `frontend-checks` defaults to `[]`, and an empty list means the shared
+  # workflow emits NO "Frontend Check" job at all — so these two validators
+  # ran nowhere while the run still looked complete. Both are self-contained
+  # `node` scripts, which is what a leg has to be.
+  # Measured on this tree before enabling: BOTH FAIL — `check:manifest` on
+  # `top-level: menu (array) is required` + `pages (array) is required`
+  # (thematiq's src/manifest.json does not carry the fleet manifest shape at
+  # all), `test:l10n` on source strings missing from l10n/en.json. Real
+  # pre-existing defects; the gate is what makes them visible.
+  # `test` / `test:unit` are NOT listed: "Frontend Tests (unit)" runs them.
+  #
+  # `format` (prettier --check) is listed because the shared workflow has NO
+  # prettier job of its own — `quality.yml` runs eslint and stylelint and
+  # mentions prettier ZERO times. This repo already carries
+  # `@nextcloud/prettier-config` and a `format` script, so without this leg
+  # `npm run format` never runs outside a developer's editor and the tree
+  # drifts straight back out of format between merges — the same inert-
+  # formatter failure mode that made the old `.prettierrc` worth deleting.
+  # Centralising the config never stopped drift; the gate does.
+  # Measured on this tree before enabling: FAILED on css/fonts.css, the only
+  # drifted file in the repo (4-space indent + a single-line multi-value
+  # `src:`). Reformatted in the preceding commit, so this leg is green as it
+  # lands. 90 of 189 tracked frontend files are in scope — the gap is
+  # css/tokens/ (87 GENERATED design-token files, excluded deliberately: a
+  # formatter there would fight the token generator on every sync).
+  #
+  # `test:fonts` and `test:token-set-coverage` are the two new legs. Both are
+  # self-contained node scripts and both fail on a tree that LOOKS fine:
+  # `test:fonts` on a hand edit to a generated font stylesheet, a missing
+  # woff2, a licence notice that does not name a bundled family, or a font
+  # binary whose copyright holder is recorded nowhere;
+  # `test:token-set-coverage` on docs/reference/token-set-coverage.md being
+  # stale, which is the only thing that keeps the published per-set coverage
+  # table honest between syncs.
   frontend-checks: '["check:manifest", "test:l10n", "format", "test:fonts", "test:token-set-coverage"]'
+
+  # ── Coverage ratchet ─────────────────────────────────────────────────
+  # `enable-coverage-guard` defaults to FALSE, which is why both
+  # "Coverage Baseline Protection" and "Coverage Baseline Check" have only
+  # ever reported `skipped`. It needs two inputs this repo did not have,
+  # both added in this commit: `scripts/coverage-guard.php` (byte-identical
+  # to openregister's) and `.coverage-baseline` = 77.48, this repo's own
+  # measured coverage (3410 of 4401 statements) read from clover.xml in the
+  # `coverage-report` artifact of run 30911331815.
   enable-coverage-guard: true
+
+  # ── Hydra mechanical gates ───────────────────────────────────────────
+  # `enable-hydra-gates` defaults to FALSE, so this tier has never executed
+  # here — the job reported `skipped`, which the Quality Report renders
+  # identically to a pass.
+  # `enable-axe` deliberately NOT set: a vanilla Nextcloud 34 already carries
+  # serious/critical violations on core's OWN routes that DOM scoping does
+  # not remove. Enabling axe is a separate decision.
+  #
+  # ⚠️ That reason is a claim about a state of the world, so it was tested
+  # (nldesign#268). It is HALF true, and the false half cost us four serious
+  # WCAG AA failures. Measured with axe on one NC 34 rig, changing only
+  # whether this app was enabled: core carries 1 serious and 0 critical
+  # across /settings/user, /apps/dashboard/ and /settings/admin, and ZERO
+  # `color-contrast` violations — while nldesign added FOUR, including
+  # 2.06:1 on the `hoog-contrast` set. So core's noise was never loud enough
+  # to hide our own signal; the premise that it would be is what kept this
+  # unmeasured, in the theming and accessibility app of all places.
+  #
+  # Fixed, and the profile is now byte-identical to core's on those routes.
+  # A quiet gate-33 still means runtime a11y is UNVERIFIED here, never
+  # verified-clean. What now enforces the specific class, without waiting on
+  # this decision, is tests/e2e/spec-coverage/rendered-surface-contrast.spec.ts
+  # — a rendered-surface contrast check in a suite CI already runs.
+  #
+  # If this is ever turned on: read `.github#351` first. `axe-run.cjs` reads
+  # a null `page.goto()` as HTTP 0 and hard-dies, and the error blames YOUR
+  # config, so the natural response is to delete routes until it goes green
+  # — which narrows a11y coverage to the landing page while looking like a
+  # fix. Scope it to the rules where core is clean rather than dropping
+  # routes.
   enable-hydra-gates: true
+  # Gate 122 (SIG unit ratchet) blocks: a unit this change adds or makes
+  # worse must stay at NLOC 60, McCabe 10 and at most 4 parameters, and a
+  # new duplicated fragment of 6+ lines fails. Units the change does not
+  # touch, or touches without making worse, are inherited and do not count.
   hydra-gates-sig-blocking: true
+  # Maintainability floor: no rating in .maintainability-floor.json may drop
+  # more than 0.01 against the merge base (pull request) or below the
+  # committed floor (push). The floor is raised after improving merges.
   enable-maintainability-floor: true
+  # No `hydra-gates-ref` here on purpose. The shared workflow defaults it
+  # to @main, and this workflow is itself consumed at @main, so the two
+  # sides move together and a gate fix reaches this repo without a commit
+  # in this repo. A pin is a silent expiry date: 22 repos sat on v1.0.1 and
+  # 16 gates were dead fleet-wide while every one reported PASS (.github#159),
+  # and a default flipped at @main later reached those old runners and made
+  # them red on gates they had no subject matter for (.github#173) — that is
+  # what blocked this repo's #220 and #217.
+  # To hold this repo still for a specific reason, set the input explicitly
+  # and say why — it is still honoured. To roll back for everyone, revert on
+  # ConductionNL/.github main.
+  #
+  # THIRD CAUSE, and the one that is failing this repo RIGHT NOW
+  # (.github#177): quality.yml@main began executing three gate helpers BY
+  # NAME — check_spec_anchors.py, check_form_labels.py and
+  # check_license_triangle.py — which exist in NO tag before v1.5.0.
+  # Verified by DIRECTORY LISTING of each tag, not by per-file lookups:
+  # those answered "present" uniformly across v1.0.0..v1.5.0, and the
+  # uniformity across independent inputs was the tell that the instrument
+  # was wrong. So the Hydra Gates job here fails at "Verify the pinned gates
+  # package satisfies this workflow", before a single gate runs, with the
+  # workflow's own words: "This is NOT a code-quality finding about your
+  # repository." Removing the pin is the repair.
+  #
+  # Unpinning also picks up v1.5.1's push scoping (.github#179): on a push to
+  # `development`, `origin/development` IS `HEAD`, so the diff was empty by
+  # construction — <= v1.4.0 passed over it (permanently green) and v1.5.0
+  # refused with exit 99 (permanently red). The scope is now
+  # `github.event.before...HEAD`, what the push actually changed.
+  # ── Cost controls (see ConductionNL/.github#596, #599) ───────────────
+  # Run PHPUnit and Playwright only when the diff could change their
+  # verdict. Fails safe TOWARDS running: an unreadable diff, a force-push,
+  # a branch creation or a dispatch all run everything, and a filtered
+  # skip is a declared state in the Quality Report, not a missing one.
   enable-path-filtering: true
-  path-filter-code-globs: lib/** src/** tests/** appinfo/** composer.json composer.lock package.json package-lock.json .github/workflows/** css/** docs/** img/** fonts/** l10n/** scripts/** templates/** README.md token-sets.json design-systems.json
+  # The suite reads more than code: stylesheets, the generated reference
+  # pages under docs, images, fonts, translations and the token-set data
+  # files. A push that touched only those used to skip PHPUnit, and a stale
+  # generated page stayed red behind a green run (measured 2026-10-12).
+  # These globs replace the shared default, so the default's entries are
+  # repeated first.
+  path-filter-code-globs: "lib/** src/** tests/** appinfo/** composer.json composer.lock package.json package-lock.json .github/workflows/** css/** docs/** img/** fonts/** l10n/** scripts/** templates/** README.md token-sets.json design-systems.json"
+  # reduce-pr-matrix is gone: since ADR-142 the shared workflow reduces
+  # the matrix on main by default, and Playwright, Newman and journeydoc
+  # run towards releases only (ADR-145).
 release:
   previous-app-id: nldesign
 keep:
