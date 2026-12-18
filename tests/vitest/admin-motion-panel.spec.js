@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * Motion tokens (js/admin-motion-panel.js, the TqBeweging board), the panel at #motion: it
+ * Motion tokens (js/admin-motion-panel.js, the TqMotion board), the panel at #motion: it
  * borrows the overview's token editor, reads the motion rows for its preview and readout,
  * and presses the editor's own Download and Save from the header.
  *
@@ -16,7 +16,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const PAGE = `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
-		<div class="thematiq-page-header__actions"></div>
+		<div id="thematiq-lead-line"></div>
+		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
 	</section>
@@ -153,14 +154,14 @@ describe('motion panel', () => {
 		]
 		expect(crumbs.slice(-4).map((el) => el.textContent)).toEqual([
 			'Token sets',
-			'zuiddrecht',
+			'Gemeente Zuiddrecht',
 			'Components',
 			'Motion',
 		])
 		const save = vi.fn()
 		document.getElementById('nldesign-save-btn').addEventListener('click', save)
 		const buttons = [
-			...document.querySelectorAll('.thematiq-page-header__actions > button'),
+			...document.querySelectorAll('#thematiq-tab-actions > button'),
 		]
 		expect(buttons.map((b) => b.textContent)).toEqual(['Download', 'Save'])
 		buttons[1].click()
@@ -202,6 +203,14 @@ describe('motion panel', () => {
 		const box = document.getElementById('nldesign-base-unlock')
 		box.checked = true
 		box.dispatchEvent(new Event('change', { bubbles: true }))
+		expect(notice.textContent).toContain('They are open because')
+	})
+
+	it('follows an unlock confirmed in the dialog, after the change event', async () => {
+		await openAt('#motion')
+		const notice = document.querySelector('.thematiq-motion-panel__notice')
+		document.getElementById('nldesign-base-unlock').checked = true
+		document.dispatchEvent(new CustomEvent('thematiq:base-unlock'))
 		expect(notice.textContent).toContain('They are open because')
 	})
 

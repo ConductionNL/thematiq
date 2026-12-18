@@ -45,6 +45,8 @@ use Throwable;
  * Nextcloud's menu, which css/header-workplace.css still draws as the board.
  *
  * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the pure value rules shared with the login and not-found copy.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) - the menu's state gathers every source of the menu (set, override,
+ *                                                   list state, icons); each rule lives in its own small class.
  *
  * @spec openspec/specs/workplace-layout/spec.md
  */
@@ -72,6 +74,13 @@ class AppMenuService {
 	public const DIALOG = 'dialogs/menu-settings-dialog';
 
 	/**
+	 * The scripts {@see self::emitScript()} loads, in that order.
+	 *
+	 * @var list<string>
+	 */
+	public const SCRIPTS = [self::DIALOG, self::SCRIPT];
+
+	/**
 	 * The app config key an administrator overrides the set's block in.
 	 *
 	 * @var string
@@ -83,21 +92,28 @@ class AppMenuService {
 	 *
 	 * @var array<int, string>
 	 */
-	public const KEYS = ['others_title', 'hint', 'manage_label'];
+	public const KEYS = ['title', 'others_title', 'hint', 'manage_label', 'external_title', 'settings_label', 'count', 'hint_place'];
+
+	/**
+	 * The switches of the block: true or false as written, anything else left out.
+	 *
+	 * @var array<int, string>
+	 */
+	public const FLAGS = ['external_open'];
 
 	/**
 	 * The most sections, and the most apps in one.
 	 *
 	 * @var int
 	 */
-	public const MAX_GROUPS = 4;
+	public const MAX_GROUPS = AppMenuSections::MAX_GROUPS;
 
 	/**
 	 * The most apps in one section.
 	 *
 	 * @var int
 	 */
-	public const MAX_APPS = 24;
+	public const MAX_APPS = AppMenuSections::MAX_APPS;
 
 	/**
 	 * Constructor.
@@ -126,10 +142,15 @@ class AppMenuService {
 	 * @param string $tokenSet The token set the page renders with.
 	 * @param string $language The request's language code.
 	 *
-	 * @return array<string, mixed> `othersTitle`, `hint`, `manageLabel` and `groups`
-	 *                              (each `{title, link?: {label, url}, apps: [{id, description?}]}`).
+	 * @return array<string, mixed> `title`, `othersTitle`, `hint`, `manageLabel`, `externalTitle`, `settingsLabel`,
+	 *                              `count`, `hintPlace`, `externalOpen`, `groups`
+	 *                              (each `{title, link?: {label, url}, apps: [{id, description?}]}`)
+	 *                              `appIcons` (`{appId: {path, stroke?}}`) and `createItems`
+	 *                              (the create menu's entries, {@see AppMenuCreateItems}).
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
+	 * @spec openspec/changes/apps-menu-board-options/specs/workplace-layout/spec.md#requirement-a-token-set-may-shape-the-apps-menus-sections-and-footer
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
 	 */
 	public function resolveMenu(string $tokenSet, string $language): array {
 		$meta = $this->designSystemService->getTokenSetMeta(tokenSetId: $tokenSet);
@@ -142,110 +163,76 @@ class AppMenuService {
 				continue;
 			}
 
-			$menu = array_merge($menu, CopyValues::picked(values: CopyValues::only(source: $source, keys: self::KEYS), language: $language));
-
-			if (is_array($source['groups'] ?? null) === true) {
-				$menu['groups'] = self::groups(rows: $source['groups'], language: $language);
-			}
+			$menu = array_merge($menu, self::layerOf(source: $source, language: $language));
+			$menu = self::withAppIcons(menu: $menu, source: $source);
 		}
 
 		return $menu;
 	}//end resolveMenu()
 
 	/**
-	 * The sections that may be shown: a title and at least one valid app.
+	 * What one block of the menu configuration adds: its texts, switches, sections and create items.
 	 *
-	 * @param array<mixed> $rows The `groups` list as written.
-	 * @param string $language The request's language code.
+	 * @param array<array-key, mixed> $source The set's `app_menu` block or the administrator's stored one.
+	 * @param string $language The request's language.
 	 *
-	 * @return array<int, array<string, mixed>> The sections.
-	 *
-	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
+	 * @return array<string, mixed> The resolved keys of this block.
 	 */
-	private static function groups(array $rows, string $language): array {
-		$groups = [];
-		foreach ($rows as $row) {
-			if (is_array($row) === false || is_array($row['apps'] ?? null) === false) {
-				continue;
+	private static function layerOf(array $source, string $language): array {
+		$layer = CopyValues::picked(values: CopyValues::only(source: $source, keys: self::KEYS), language: $language);
+		foreach (self::FLAGS as $flag) {
+			if (is_bool($source[$flag] ?? null) === true) {
+				$layer[CopyValues::camel(key: $flag)] = $source[$flag];
 			}
-
-			$title = CopyValues::pick(value: ($row['title'] ?? null), language: $language);
-			$apps = self::apps(rows: $row['apps'], language: $language);
-			if ($title === null || $apps === []) {
-				continue;
-			}
-
-			$group = ['title' => $title, 'apps' => $apps];
-			$link = self::link(row: ($row['link'] ?? null), language: $language);
-			if ($link !== null) {
-				$group['link'] = $link;
-			}
-
-			$groups[] = $group;
 		}
 
-		return array_slice($groups, 0, self::MAX_GROUPS);
-	}//end groups()
+		if (is_array($source['groups'] ?? null) === true) {
+			$layer['groups'] = AppMenuSections::groups(rows: $source['groups'], language: $language);
+		}
+
+		if (array_key_exists(AppMenuCreateItems::KEY, $source) === true) {
+			$layer['createItems'] = AppMenuCreateItems::clean(value: $source[AppMenuCreateItems::KEY], language: $language);
+		}
+
+		return $layer;
+	}//end layerOf()
 
 	/**
-	 * The apps of a section: an app id (lower case, digits, underscores) and
-	 * an optional description.
+	 * The menu with the block's app icons added. App by app: an administrator's groups never drop the set's icons.
 	 *
-	 * @param array<mixed> $rows The `apps` list as written.
-	 * @param string $language The request's language code.
+	 * @param array<string, mixed> $menu The menu so far.
+	 * @param array<array-key, mixed> $source The block.
 	 *
-	 * @return array<int, array{id: string, description?: string}> The apps.
-	 *
-	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
+	 * @return array<string, mixed> The menu, with `appIcons` where there are any.
 	 */
-	private static function apps(array $rows, string $language): array {
-		$apps = [];
-		foreach ($rows as $row) {
-			if (is_array($row) === false) {
-				$row = ['id' => $row];
-			}
-
-			$id = ($row['id'] ?? null);
-			if (is_string($id) === false || preg_match('/^[a-z0-9_]{1,64}$/', $id) !== 1) {
-				continue;
-			}
-
-			$app = ['id' => $id];
-			$description = CopyValues::pick(value: ($row['description'] ?? null), language: $language);
-			if ($description !== null) {
-				$app['description'] = $description;
-			}
-
-			$apps[] = $app;
+	private static function withAppIcons(array $menu, array $source): array {
+		$icons = (AppMenuAppIcons::clean(value: ($source[AppMenuAppIcons::KEY] ?? null)) + ($menu['appIcons'] ?? []));
+		if ($icons !== []) {
+			$menu['appIcons'] = $icons;
 		}
 
-		return array_slice($apps, 0, self::MAX_APPS);
-	}//end apps()
+		return $menu;
+	}//end withAppIcons()
 
 	/**
-	 * The link beside a section's heading: a label and an http(s) address or
-	 * a path on this server, else null.
+	 * The heading of the external apps section: the configured `external_title` when there is one,
+	 * else the list's own words. The key itself never reaches the page.
 	 *
-	 * @param mixed $row The `link` as written.
-	 * @param string $language The request's language code.
+	 * @param array<string, mixed> $menu The resolved menu with the list's state.
 	 *
-	 * @return array{label: string, url: string}|null The link.
+	 * @return array<string, mixed> The menu, its external section retitled.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
 	 */
-	private static function link(mixed $row, string $language): ?array {
-		if (is_array($row) === false) {
-			return null;
+	private static function withExternalTitle(array $menu): array {
+		$title = ($menu['externalTitle'] ?? null);
+		unset($menu['externalTitle']);
+		if (is_string($title) === true && is_array($menu['external'] ?? null) === true) {
+			$menu['external']['title'] = $title;
 		}
 
-		$label = CopyValues::pick(value: ($row['label'] ?? null), language: $language);
-		$url = CopyValues::pick(value: ($row['url'] ?? null), language: $language);
-		if ($label === null || $url === null || CopyValues::isAddress(value: $url) === false) {
-			return null;
-		}
-
-		return ['label' => $label, 'url' => $url];
-	}//end link()
+		return $menu;
+	}//end withExternalTitle()
 
 	/**
 	 * Provide the sections and load the script, for a page whose header style
@@ -258,18 +245,18 @@ class AppMenuService {
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-draws-the-apps-menu-of-the-board
 	 * @spec openspec/specs/external-apps-in-the-app-menu/spec.md#requirement-the-apps-menu-lists-the-external-apps-from-menu-settings
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-contacts-menu-in-the-top-bar-switches-off-for-a-person-req-tqcm-001
 	 */
 	public function inject(string $tokenSet, LayoutOptionsService $layoutOptions): void {
 		try {
-			$sheets = $layoutOptions->stylesheets(tokenSet: $tokenSet);
-			if (in_array(LayoutOptionsService::HEADER_WORKPLACE_STYLESHEET, $sheets, true) === false) {
+			$menu = $this->pageMenu(tokenSet: $tokenSet, layoutOptions: $layoutOptions);
+			if ($menu === null) {
 				return;
 			}
 
-			$l10n = $this->l10nFactory->get(Application::APP_ID);
-			$menu = $this->resolveMenu(tokenSet: $tokenSet, language: $l10n->getLanguageCode());
-			if ($this->listState !== null) {
-				$menu = array_merge($menu, $this->listState->state(l: $l10n));
+			// Before the classic style's return, so both menu styles lose the button.
+			if (($menu['settings']['showContactsMenu'] ?? AppMenuSettings::DEFAULTS['showContactsMenu']) === false) {
+				$this->emitNoContactsStyle();
 			}
 
 			$workplace = ($menu['settings']['style'] ?? AppMenuSettings::DEFAULTS['style']) !== 'classic';
@@ -291,6 +278,32 @@ class AppMenuService {
 	}//end inject()
 
 	/**
+	 * The menu for a page whose header style resolves to `workplace`, with the list's state
+	 * and the external section's title; null for any other header.
+	 *
+	 * @param string $tokenSet The token set the page renders with.
+	 * @param LayoutOptionsService $layoutOptions Resolves the page's layout stylesheets.
+	 *
+	 * @return array<string, mixed>|null The menu, or null when the page has no workplace header.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-draws-the-apps-menu-of-the-board
+	 */
+	private function pageMenu(string $tokenSet, LayoutOptionsService $layoutOptions): ?array {
+		$sheets = $layoutOptions->stylesheets(tokenSet: $tokenSet);
+		if (in_array(LayoutOptionsService::HEADER_WORKPLACE_STYLESHEET, $sheets, true) === false) {
+			return null;
+		}
+
+		$l10n = $this->l10nFactory->get(Application::APP_ID);
+		$menu = $this->resolveMenu(tokenSet: $tokenSet, language: $l10n->getLanguageCode());
+		if ($this->listState !== null) {
+			$menu = array_merge($menu, $this->listState->state(l: $l10n));
+		}
+
+		return self::withExternalTitle(menu: $menu);
+	}//end pageMenu()
+
+	/**
 	 * Load js/app-menu.js and the Menu settings dialog with its stylesheet. A seam, so unit tests
 	 * need no Nextcloud bootstrap.
 	 *
@@ -299,8 +312,9 @@ class AppMenuService {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-draws-the-apps-menu-of-the-board
 	 */
 	protected function emitScript(): void {
-		\OCP\Util::addScript(application: Application::APP_ID, file: self::DIALOG);
-		\OCP\Util::addScript(application: Application::APP_ID, file: self::SCRIPT);
+		foreach (self::SCRIPTS as $script) {
+			\OCP\Util::addScript(application: Application::APP_ID, file: $script);
+		}
 		\OCP\Util::addStyle(application: Application::APP_ID, file: 'menu-settings-dialog');
 	}//end emitScript()
 
@@ -315,4 +329,17 @@ class AppMenuService {
 	protected function emitMenuStyle(): void {
 		\OCP\Util::addStyle(application: Application::APP_ID, file: self::SCRIPT);
 	}//end emitMenuStyle()
+
+	/**
+	 * Load css/top-bar-no-contacts.css, which leaves Nextcloud's contacts menu out of the top bar.
+	 * With the page, so the button never shows first. A seam, so unit tests need no Nextcloud
+	 * bootstrap.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-contacts-menu-in-the-top-bar-switches-off-for-a-person-req-tqcm-001
+	 */
+	protected function emitNoContactsStyle(): void {
+		\OCP\Util::addStyle(application: Application::APP_ID, file: 'top-bar-no-contacts');
+	}//end emitNoContactsStyle()
 }//end class

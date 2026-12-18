@@ -13,7 +13,6 @@ values. A set that declares a role itself MUST keep its own value, because it lo
 bridge.
 
 #### Scenario: A school set paints the whole site
-@e2e exclude Static file check: tests/vitest/publicBridgeRoleLayer.spec.js resolves the bridge and each set the way a page does
 - GIVEN a portal on `wilgenboom`, `vaartveld`, `esdoornveen`, `warmtepompacademie` or `zuiddrecht`
 - WHEN the bridge and the set are resolved
 - THEN every role in `tests/vitest/fixtures/portal-site-roles.json` MUST be declared
@@ -21,7 +20,6 @@ bridge.
 - AND the header logo MUST be the set's own logo, 50px high
 
 #### Scenario: A set with a role layer keeps it
-@e2e exclude Static file check: tests/vitest/publicBridgeRoleLayer.spec.js
 - GIVEN a portal on `example-basisschool`
 - WHEN the bridge and the set are resolved
 - THEN the primary button MUST keep the set's own value
@@ -34,21 +32,18 @@ so a set that declares no stripe draws none. `css/brand-stripe.css` MUST hand th
 to the component library on Nextcloud's pages, also without a fallback.
 
 #### Scenario: Zuiddrecht keeps its three bands
-@e2e exclude Static file check: tests/vitest/publicBridgeRoleLayer.spec.js and workplaceLayout.spec.js
 - GIVEN a portal on `zuiddrecht`
 - WHEN the stripe tokens are resolved
 - THEN the colours MUST be #CC0000, #3669A5 and #CC0000 in the ratio 6 : 3 : 1, 5px high
 - AND no stripe image MUST resolve
 
 #### Scenario: A school motif and its inverse
-@e2e exclude Static file check: tests/vitest/publicBridgeRoleLayer.spec.js
 - GIVEN a portal on `wilgenboom`
 - WHEN the stripe tokens are resolved
 - THEN `--cn-brand-stripe-image` MUST be the twigs as an SVG data URI
 - AND `--cn-brand-stripe-image-inverse` MUST be the light green twigs
 
 #### Scenario: A set without a stripe draws none
-@e2e exclude Static file check: tests/vitest/publicBridgeRoleLayer.spec.js
 - GIVEN a portal on `vng`
 - WHEN the stripe tokens are resolved
 - THEN `--cn-brand-stripe-height` and `--cn-brand-stripe-image` MUST be the guaranteed-invalid value
@@ -62,14 +57,12 @@ primary's matching step, and the set's navigation badge tokens into
 colour of a button or a link.
 
 #### Scenario: The school accents
-@e2e exclude Static file check: tests/vitest/publicBridgeRoleLayer.spec.js
 - GIVEN a school set
 - WHEN its accent tokens are read
 - THEN they MUST equal the set's palette entries `--<set>-color-accent`, `-accent-light` and `-accent-text`
 - AND `--thematiq-accent-color` MUST resolve to the accent, not the primary
 
 #### Scenario: A set without an accent
-@e2e exclude Static file check: tests/vitest/publicBridgeRoleLayer.spec.js
 - GIVEN a portal on `vng`
 - WHEN `--thematiq-accent-color` is resolved
 - THEN it MUST be the set's primary colour
@@ -81,7 +74,6 @@ MUST map them onto the logo roles and `--thematiq-logo-text-font-size`, and MUST
 `--nldesign-logo-inverse-url` on the footer when the portal names it, else the set's logo.
 
 #### Scenario: The school logo carries the name
-@e2e exclude Static file check: tests/vitest/publicBridgeRoleLayer.spec.js
 - GIVEN a school set
 - WHEN the logo roles are resolved
 - THEN the header logo MUST be 50px high and `--thematiq-logo-text-font-size` MUST be 0
@@ -93,13 +85,11 @@ The public bridge MUST carry `--nldesign-website-alert-info-border-width` into
 the width every melding has.
 
 #### Scenario: A school set
-@e2e exclude Token resolution checked in vitest: tests/vitest/publicBridgeRoleLayer.spec.js
 - GIVEN the wilgenboom set, which names `--nldesign-website-alert-info-border-width: 0`
 - WHEN a portal renders an info melding
 - THEN it has no line, and a warning melding keeps its line
 
 #### Scenario: A set names nothing
-@e2e exclude Token resolution checked in vitest: tests/vitest/publicBridgeRoleLayer.spec.js
 - GIVEN the zuiddrecht set
 - WHEN a portal renders an info melding
 - THEN its line is 1px, as every melding on that set
@@ -111,7 +101,6 @@ border from their boards, and every school set a 1px notice line. The esdoornvee
 MUST name a semibold hero search label, and the esdoornveen set the hero photo's clip path.
 
 #### Scenario: Wilgenboom's "Let op"
-@e2e exclude Token resolution in vitest: tests/vitest/publicBridgeRoleLayer.spec.js; measured on :8092
 - GIVEN the wilgenboom set
 - WHEN the home page renders its notice strip
 - THEN it is `#FDF3D7` with a 1px `#ECD391` line under it
@@ -124,13 +113,11 @@ content text and 21px as the lead. The warmtepompacademie set MUST name capitals
 date tile; the bridge MUST pass it on without a fallback.
 
 #### Scenario: De Wilgenboom's content page
-@e2e exclude Token resolution in vitest: tests/vitest/publicBridgeRoleLayer.spec.js; measured on :8092 in the PR
 - GIVEN the wilgenboom set on a public portal
 - WHEN "Uw kind afwezig melden" renders
 - THEN its title is 44px and its paragraphs 17px
 
 #### Scenario: The academy's course days
-@e2e exclude Token resolution in vitest: tests/vitest/publicBridgeRoleLayer.spec.js
 - GIVEN the warmtepompacademie set
 - WHEN the bridge resolves `--thematiq-date-month-text-transform`
 - THEN it is `uppercase`, and nothing for every other set
@@ -148,14 +135,12 @@ four without a fallback so a consumer's own fallback applies where a set names n
 stylesheet an instance page loads MUST read any of them.
 
 #### Scenario: Zuiddrecht draws its site
-@e2e exclude Static file check: tests/vitest/publicBridgeRoleLayer.spec.js resolves the bridge and the set the way a page does
 - GIVEN a portal on `zuiddrecht`
 - WHEN the bridge and the set are resolved
 - THEN the page title role MUST be 2.75rem on a 1.15 line, the lead 18px, the notice text
   #1A1A1A and the surface #F4F6F9
 
 #### Scenario: A set that names none keeps every value
-@e2e exclude Static file check: tests/vitest/publicBridgeRoleLayer.spec.js (the control)
 - GIVEN a portal on a school set or on `vng`
 - WHEN the same roles are resolved
 - THEN the lead MUST be 20px
@@ -176,14 +161,12 @@ attention strip ("Let op"), apart from the plain notice `--nldesign-website-noti
 `--thematiq-attention-border-color` and `--thematiq-attention-color`, without a fallback.
 
 #### Scenario: Zuiddrecht draws a yellow strip next to its blue notice
-@e2e exclude Static file check: tests/vitest/publicBridgeRoleLayer.spec.js resolves the bridge and the set the way a page does
 - GIVEN a portal on `zuiddrecht`
 - WHEN the bridge and the set are resolved
 - THEN the attention roles MUST be #FFF4DE, #E8C77D and #1A1A1A
 - AND the plain notice ground MUST stay #EAF0F7
 
 #### Scenario: A set that names none draws no strip colours
-@e2e exclude Static file check: tests/vitest/publicBridgeRoleLayer.spec.js (the control)
 - GIVEN a portal on a school set or on `vng`
 - WHEN the attention roles are resolved
 - THEN each MUST resolve to nothing
@@ -211,7 +194,6 @@ stylesheet reads. The step marker roles MUST be wrapped by the generator from th
 section of the mapping, never by hand.
 
 #### Scenario: Zuiddrecht draws its boards
-@e2e exclude Static file check: tests/vitest/publicBridgeRoleLayer.spec.js resolves the bridge and the set the way a page does
 - GIVEN a portal on `zuiddrecht`
 - WHEN the bridge and the set are resolved
 - THEN the heading sizes MUST be 44px, 40px and 26px, the button and text box borders 2px, the
@@ -219,8 +201,7 @@ section of the mapping, never by hand.
   a blue line after it, the current marker white with a #CC0000 ring and number, the plain alert
   #EAF0F7 with a 1px #B9CBE2 border, and the tab roles #D3D8DF and #CC0000
 
-#### Scenario: A set that names none keeps every value
-@e2e exclude Static file check: tests/vitest/publicBridgeRoleLayer.spec.js (the control)
+#### Scenario: A set that names none keeps every value (website type scale, controls and marks are vocabulary)
 - GIVEN a portal on a school set or on `vng`
 - WHEN the same roles are resolved
 - THEN the heading sizes MUST be 36px, 32px and 24px, the button border 1px, the alert border 2px,
@@ -228,7 +209,36 @@ section of the mapping, never by hand.
 - AND the plain alert ground and border and the two tab roles MUST resolve to nothing
 
 #### Scenario: The generator refuses a website rule nothing reads
-@e2e exclude Static file check: scripts/generate-denhaag-bridge.mjs --check
 - GIVEN a `website` rule for a property no pinned component reads, or one naming a token outside `--nldesign-website-*`
 - WHEN the section is built
 - THEN the generator MUST report it as a problem
+
+### Requirement: A typed melding has a ground and a line
+`css/public-bridge.css` MUST declare `--utrecht-alert-ok-background-color`,
+`--utrecht-alert-warning-background-color`, `--utrecht-alert-error-background-color` and the
+matching `-border-color` roles. Each ground MUST read, in this order, the set's
+`--nldesign-website-alert-<kind>-background-color`, its
+`--nldesign-component-status-badge-<status>-background-color` (success, warning, error), and a
+`color-mix()` of the status colour at 12% on `--nldesign-color-background` (white when unset).
+Each line MUST read `--nldesign-website-alert-<kind>-border-color`, else the same mix at 40%.
+A set MAY name `--nldesign-website-color-text`, the site's ink; the document, paragraph, lead and
+heading roles MUST read it with `--nldesign-color-text` as the fallback.
+
+#### Scenario: Zuiddrecht draws the Storing strip as its Home board does
+- GIVEN a portal on `zuiddrecht`
+- WHEN the error melding roles and the document colour are resolved
+- THEN the ground MUST be #FDECEC and the line #E3A1A1
+- AND the document, paragraph, lead and heading colours MUST be #1A1A1A
+- AND the warning ground MUST be the set's badge wash #FFF4DE
+
+#### Scenario: A set with a badge wash takes it
+- GIVEN a portal on `zuidwaard`, which names no melding colours
+- WHEN the error, warning and ok grounds are resolved
+- THEN they MUST be #FCEDEC, #FFF4DE and #E7F3EA
+- AND the document colour MUST stay the set's #1B1C1D
+
+#### Scenario: A set with neither mixes a wash from its status colour
+- GIVEN a portal on `amsterdam`
+- WHEN the error ground and line are resolved
+- THEN each MUST be a `color-mix()` of the set's error colour on white, 12% and 40%
+- AND the document colour MUST be the set's text colour

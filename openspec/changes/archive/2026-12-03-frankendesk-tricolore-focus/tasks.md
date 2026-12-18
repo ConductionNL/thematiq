@@ -1,0 +1,3 @@
+- [x] One 2px focus ring with a 2px gap
+- [x] Apps menu icon blocks on the soft blue
+- [x] Table head 12px 700 on the dark line

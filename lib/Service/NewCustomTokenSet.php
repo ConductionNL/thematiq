@@ -40,6 +40,7 @@ final class NewCustomTokenSet {
 		'theming' => [],
 		'logoAsset' => null,
 		'designSystem' => null,
+		'origin' => null,
 	];
 
 	/**
@@ -126,6 +127,15 @@ final class NewCustomTokenSet {
 	public readonly ?string $designSystem;
 
 	/**
+	 * How the set was made, for the own sets table's Made from column (TqUploadSet): `{kind: file,
+	 * input: A|B|C|D}` for an upload (the converter's input kind), `{kind: colours}` for the brand
+	 * form, `{kind: gallery}` for a gallery install. Left unset, the table shows no origin.
+	 *
+	 * @var array{kind: string, input?: string}|null
+	 */
+	public readonly ?array $origin;
+
+	/**
 	 * Build the set from named fields.
 	 *
 	 * @param array<string, mixed> $fields displayName, description and declarations, plus any optional field.
@@ -145,6 +155,7 @@ final class NewCustomTokenSet {
 		$this->theming = $all['theming'];
 		$this->logoAsset = $all['logoAsset'];
 		$this->designSystem = $all['designSystem'];
+		$this->origin = $all['origin'];
 	}//end __construct()
 
 	/**

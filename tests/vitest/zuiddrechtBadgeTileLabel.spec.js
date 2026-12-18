@@ -4,7 +4,7 @@
  *
  * The set keeps a counter's label at 400, but not on the tile with its icon
  * in a circle at the end, which the boards set at 600 (DqDashboard,
- * DqMijnTeam) and the library styles so.
+ * DqMyTeam) and the library styles so.
  *
  * @spec openspec/specs/zuiddrecht-token-set/spec.md
  */

@@ -1,18 +1,21 @@
 /**
- * The pages of the Theming admin page (TqLayout, TqDonker and the others),
+ * The pages of the Theming admin page (TqLayout, TqDark and the others),
  * as panels of the one page, addressed by a URL hash (#layout, #dark).
  *
  * A panel is `<section class="thematiq-panel" data-thematiq-panel="<hash>" hidden>`
  * in templates/settings/admin.php. While it is open the overview is hidden,
- * the page header shows the panel's title, breadcrumb, line and actions, and
+ * the page header shows the panel's title and breadcrumb with the page's scope
+ * after them, the row under the strip its lead line (#thematiq-lead-line, with
+ * the panel's status pills) and its actions (#thematiq-tab-actions), and
  * each `data-thematiq-slot="<id>"` in the panel borrows that control's option
- * from the overview; closing gives everything back. The hash makes the
+ * from the overview; closing gives everything back. With no panel open the head
+ * names the open tab the same way (dressTab). The hash makes the
  * browser's back button and deep links work.
  *
  * `window.ThematiqPanels.register(hash, {title, crumbs, intro, actions, onOpen, onClose})`
  * describes a panel. `crumbs` are the steps between Thematiq and the page itself, which
  * the breadcrumb names `crumb` (the title when left out);
- * `intro` is the line under them, text or nodes; `actions` returns the header buttons.
+ * `intro` is the lead line of the row under the strip, text or nodes; `actions` returns that row's buttons.
  * A panel about one thing (one token set) is opened as `#<hash>/<argument>`; its
  * functions and `onOpen(section, argument)` receive the argument.
  *
@@ -22,6 +25,8 @@
  * @spec openspec/changes/admin-pages-as-the-tq-boards/design.md
  */
 ;(function thematiqPanels() {
+	// The start of the page: General, with the Active token set and the Token sets table.
+	var GENERAL = '#general'
 	var panels = {}
 	var current = null
 	var argument = ''
@@ -39,9 +44,9 @@
 	}
 
 	/**
-	 * The page header's parts.
+	 * The page header's parts, and the row under the strip that holds a panel's lead line and actions.
 	 *
-	 * @return {object|null} The title, breadcrumb, line and actions, or null without a header.
+	 * @return {object|null} The title, breadcrumb, line, lead and actions, or null without a header.
 	 */
 	function header() {
 		var root = document.getElementById('thematiq-page-header')
@@ -52,7 +57,8 @@
 			title: root.querySelector('.thematiq-page-header__title'),
 			crumbs: root.querySelector('.thematiq-page-header__crumbs'),
 			intro: root.querySelector('.thematiq-page-header__intro'),
-			actions: root.querySelector('.thematiq-page-header__actions'),
+			lead: document.getElementById('thematiq-lead-line'),
+			actions: document.getElementById('thematiq-tab-actions'),
 		}
 	}
 
@@ -87,34 +93,28 @@
 	}
 
 	/**
-	 * Show the panel's words and actions in the page header.
+	 * Write the head as every tab and panel draws it: the title, the breadcrumb to it and the page's scope.
 	 *
-	 * @param {object} config The panel.
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-is-drawn-as-tqtheming-req-aset-101
+	 * @param {object} parts The page header's parts.
+	 * @param {string} title The title.
+	 * @param {Array<{text: string, href: (string|undefined)}>|undefined} crumbs The steps between Thematiq and the page.
+	 * @param {string} last The breadcrumb's name for the page itself.
 	 * @return {void}
 	 */
-	function dressHeader(config) {
-		var parts = header()
-		if (parts === null) {
-			return
-		}
-		saved = {
-			title: parts.title.textContent,
-			crumbs: Array.prototype.slice.call(parts.crumbs.childNodes),
-			intro: Array.prototype.slice.call(parts.intro.childNodes),
-			actions: Array.prototype.slice.call(parts.actions.childNodes),
-		}
-		parts.title.textContent = resolve(config.title)
-		var crumbs = resolve(config.crumbs)
+	function drawHead(parts, title, crumbs, last) {
+		parts.title.textContent = title
 		var steps = [
 			[tr('Administration settings'), null],
-			[tr('Themes and appearance'), '#'],
+			[tr('Themes and appearance'), GENERAL],
 			['Thematiq', null],
 		].concat(
 			(crumbs || []).map(function (step) {
-				return [step.text, step.href || null]
+				// A bare `#` would only close the panel; it means General, which lists the token sets.
+				return [step.text, step.href === '#' ? GENERAL : step.href || null]
 			}),
 		)
-		steps.push([resolve(config.crumb) || resolve(config.title), null])
+		steps.push([last, null])
 		parts.crumbs.replaceChildren()
 		steps.forEach(function (step, index) {
 			if (index > 0) {
@@ -127,11 +127,60 @@
 				crumb(step[0], step[1], index === steps.length - 1),
 			)
 		})
+		parts.intro.textContent = tr('applies to the whole organisation')
+	}
+
+	/**
+	 * With no panel open, name the open tab in the head (js/admin-tabs.js), so every tab's head
+	 * looks alike and its title is the tab's label.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-is-drawn-as-tqtheming-req-aset-101
+	 * @return {void}
+	 */
+	function dressTab() {
+		var parts = header()
+		var id = document.documentElement.dataset.thematiqOpenTab
+		var button =
+			id !== undefined
+				? document.querySelector('[data-thematiq-tab-button="' + id + '"]')
+				: null
+		if (parts === null || current !== null || button === null) {
+			return
+		}
+		var label = button.textContent.trim()
+		drawHead(parts, label, [], label)
+	}
+
+	/**
+	 * Show the panel's words in the page header and its lead line and actions in the row under the strip.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-is-drawn-as-tqtheming-req-aset-101
+	 * @param {object} config The panel.
+	 * @return {void}
+	 */
+	function dressHeader(config) {
+		var parts = header()
+		if (parts === null) {
+			return
+		}
+		saved = {
+			title: parts.title.textContent,
+			crumbs: Array.prototype.slice.call(parts.crumbs.childNodes),
+			intro: Array.prototype.slice.call(parts.intro.childNodes),
+			lead: Array.prototype.slice.call(parts.lead.childNodes),
+			actions: Array.prototype.slice.call(parts.actions.childNodes),
+		}
+		drawHead(
+			parts,
+			resolve(config.title),
+			resolve(config.crumbs),
+			resolve(config.crumb) || resolve(config.title),
+		)
 		var intro = resolve(config.intro) || ''
 		if (Array.isArray(intro) === true) {
-			parts.intro.replaceChildren.apply(parts.intro, intro)
+			parts.lead.replaceChildren.apply(parts.lead, intro)
 		} else {
-			parts.intro.textContent = intro
+			parts.lead.textContent = intro
 		}
 		parts.actions.replaceChildren.apply(
 			parts.actions,
@@ -152,6 +201,7 @@
 		parts.title.textContent = saved.title
 		parts.crumbs.replaceChildren.apply(parts.crumbs, saved.crumbs)
 		parts.intro.replaceChildren.apply(parts.intro, saved.intro)
+		parts.lead.replaceChildren.apply(parts.lead, saved.lead)
 		parts.actions.replaceChildren.apply(parts.actions, saved.actions)
 		saved = null
 	}
@@ -170,7 +220,11 @@
 			if (control === null) {
 				return
 			}
-			var option = control.closest('.nldesign-option') || control
+			// A switch drawn inside its own label travels with it, so it keeps its name and text.
+			var option =
+				control.closest('.nldesign-option')
+				|| control.closest('label')
+				|| control
 			borrowed.push({
 				option: option,
 				parent: option.parentNode,
@@ -217,12 +271,45 @@
 		delete document.documentElement.dataset.thematiqOpenPanel
 		current = null
 		argument = ''
+		dressTab()
 		if (typeof config.onClose === 'function') {
 			config.onClose()
 		}
-		if (link !== null) {
+		if (link !== null && !focusOnTab()) {
 			link.focus()
 		}
+	}
+
+	/**
+	 * Whether keyboard focus is on a tab of the strip. Opening or closing a panel moves
+	 * focus to the page title or back to the link that opened it, except when a tab of
+	 * the strip did it: focus stays on that tab, so the arrow keys go on to the next
+	 * tab (REQ-ASET-101).
+	 *
+	 * @return {boolean} Whether a tab of the strip has focus.
+	 */
+	function focusOnTab() {
+		var focused = document.activeElement
+		return focused !== null && focused.hasAttribute('data-thematiq-tab-button')
+	}
+
+	/**
+	 * The panel a tab's fragment lands on: the tab's list of panels
+	 * (templates/settings/page-header.php) marks its landing panel, so #sets
+	 * opens Own token sets.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 * @param {string} hash The fragment's first part.
+	 * @return {string} The landing panel, or the hash itself.
+	 */
+	function landing(hash) {
+		if (panels[hash] !== undefined || hash === '') {
+			return hash
+		}
+		var entry = document.querySelector(
+			'[data-thematiq-subtabs="' + hash + '"] [data-thematiq-landing]',
+		)
+		return entry !== null ? entry.getAttribute('data-thematiq-subtab') : hash
 	}
 
 	/**
@@ -233,7 +320,9 @@
 	 */
 	function open(target) {
 		var cut = String(target).indexOf('/')
-		var hash = cut === -1 ? String(target) : String(target).slice(0, cut)
+		var hash = landing(
+			cut === -1 ? String(target) : String(target).slice(0, cut),
+		)
 		var wanted =
 			cut === -1 ? '' : decodeURIComponent(String(target).slice(cut + 1))
 		var config = panels[hash]
@@ -260,7 +349,7 @@
 		var title = document.querySelector(
 			'#thematiq-page-header .thematiq-page-header__title',
 		)
-		if (title !== null) {
+		if (title !== null && !focusOnTab()) {
 			title.setAttribute('tabindex', '-1')
 			title.focus()
 		}
@@ -289,7 +378,11 @@
 	function register(hash, config) {
 		panels[hash] = config
 		var wanted = window.location.hash.replace(/^#/, '')
-		if (wanted === hash || wanted.indexOf(hash + '/') === 0) {
+		if (
+			wanted === hash
+			|| wanted.indexOf(hash + '/') === 0
+			|| (wanted !== hash && landing(wanted) === hash)
+		) {
 			open(wanted)
 		}
 	}
@@ -309,9 +402,11 @@
 		toggle.type = 'button'
 		toggle.className = 'thematiq-page-header__action thematiq-page-header__more'
 		toggle.textContent = label
+		toggle.dataset.thematiqIcon = 'chevron-down'
 		toggle.setAttribute('aria-haspopup', 'true')
 		toggle.setAttribute('aria-expanded', 'false')
-		var list = document.createElement('div')
+		// A list with one presentational item per entry: the ARIA menu pattern, as the boards draw it.
+		var list = document.createElement('ul')
 		list.className = 'thematiq-page-header__menu'
 		list.setAttribute('role', 'menu')
 		list.hidden = true
@@ -326,9 +421,8 @@
 			}
 		}
 		items.forEach(function (item) {
-			var entry = document.createElement(
-				item.href !== undefined ? 'a' : 'button',
-			)
+			// Every entry is a link, as the boards draw them; a press is a link that runs its action.
+			var entry = document.createElement('a')
 			entry.className = 'thematiq-page-header__menu-item'
 			entry.setAttribute('role', 'menuitem')
 			if (item.href !== undefined) {
@@ -341,10 +435,17 @@
 					entry.rel = 'noopener noreferrer'
 				}
 			} else {
-				entry.type = 'button'
-				entry.addEventListener('click', function () {
+				entry.href = '#'
+				entry.addEventListener('click', function (event) {
+					event.preventDefault()
 					shut(false)
 					item.run()
+				})
+				entry.addEventListener('keydown', function (event) {
+					if (event.key === ' ') {
+						event.preventDefault()
+						entry.click()
+					}
 				})
 			}
 			var name = document.createElement('strong')
@@ -353,7 +454,10 @@
 			hint.textContent = item.hint
 			entry.appendChild(name)
 			entry.appendChild(hint)
-			list.appendChild(entry)
+			var holder = document.createElement('li')
+			holder.setAttribute('role', 'none')
+			holder.appendChild(entry)
+			list.appendChild(holder)
 		})
 		toggle.addEventListener('click', function (event) {
 			event.stopPropagation()
@@ -363,8 +467,9 @@
 			}
 			list.hidden = false
 			toggle.setAttribute('aria-expanded', 'true')
-			if (list.firstChild !== null) {
-				list.firstChild.focus()
+			var first = list.querySelector('[role="menuitem"]')
+			if (first !== null) {
+				first.focus()
 			}
 		})
 		list.addEventListener('keydown', function (event) {
@@ -403,6 +508,7 @@
 		argument: function () {
 			return argument
 		},
+		dressTab: dressTab,
 		menu: menu,
 	}
 })()

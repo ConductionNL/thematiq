@@ -1,5 +1,5 @@
 /**
- * The result of a token set upload as the TqSetUploaden board draws it: what was saved, one row
+ * The result of a token set upload as the TqUploadSet board draws it: what was saved, one row
  * per token thematiq reports on, the warnings, the deprecations the file names, or the refusal.
  * js/admin.js draws the model this returns in the upload result region of the own sets panel.
  *

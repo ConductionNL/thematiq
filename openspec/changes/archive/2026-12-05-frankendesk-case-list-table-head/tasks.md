@@ -1,0 +1,3 @@
+- [x] Selection column 44px, checkbox 14px in
+- [x] No sort chevron beside the column heads
+- [x] `tests/vitest/frankendeskWorkplace.spec.js` follows

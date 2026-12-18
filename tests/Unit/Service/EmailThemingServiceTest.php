@@ -601,4 +601,83 @@ class EmailThemingServiceTest extends TestCase {
 			$this->assertSame(expected: $expected, actual: $this->service->getState());
 		}
 	}//end testTheToggleState()
+	/**
+	 * An organisation name over the length cap is rejected, naming the field.
+	 *
+	 * @return void
+	 */
+	public function testFooterOrgNameTooLongIsRejected(): void {
+		try {
+			$this->service->validateFooterConfig(str_repeat('a', 2049), '', '');
+			$this->fail('Expected FooterValidationException');
+		} catch (FooterValidationException $e) {
+			$this->assertSame(expected: 'orgName', actual: $e->getField());
+			$this->assertSame(expected: 'Organization name exceeds the maximum length.', actual: $e->getMessage());
+		}
+
+		// Exactly at the cap is accepted.
+		$this->service->validateFooterConfig(str_repeat('a', 2048), '', '');
+	}//end testFooterOrgNameTooLongIsRejected()
+
+	/**
+	 * A URL over the length cap is rejected, naming its field.
+	 *
+	 * @return void
+	 */
+	public function testFooterUrlTooLongIsRejected(): void {
+		try {
+			$this->service->validateFooterConfig('Org', '', 'https://example.org/' . str_repeat('a', 2048));
+			$this->fail('Expected FooterValidationException');
+		} catch (FooterValidationException $e) {
+			$this->assertSame(expected: 'privacyUrl', actual: $e->getField());
+			$this->assertSame(expected: 'URL exceeds the maximum length.', actual: $e->getMessage());
+		}
+	}//end testFooterUrlTooLongIsRejected()
+
+	/**
+	 * isEnabled() is true only when the configured class is this app's template.
+	 *
+	 * @return void
+	 */
+	public function testIsEnabled(): void {
+		$this->config->method('getSystemValue')->with('mail_template_class', '')
+			->willReturnOnConsecutiveCalls(NLDesignEMailTemplate::class, 'OCA\\Other\\Template', '');
+
+		$this->assertTrue(condition: $this->service->isEnabled());
+		$this->assertFalse(condition: $this->service->isEnabled());
+		$this->assertFalse(condition: $this->service->isEnabled());
+	}//end testIsEnabled()
+
+	/**
+	 * Disabling with the read-only flag set throws before touching config.php.
+	 *
+	 * @return void
+	 */
+	public function testDisableThrowsOnReadOnlyFlag(): void {
+		$this->config->method('getSystemValue')->willReturn(NLDesignEMailTemplate::class);
+		$this->config->method('getSystemValueBool')->willReturn(true);
+		$this->config->expects($this->never())->method('deleteSystemValue');
+
+		$this->expectException(exception: ConfigReadOnlyException::class);
+		$this->service->disable();
+	}//end testDisableThrowsOnReadOnlyFlag()
+
+	/**
+	 * A HintException from the delete becomes the typed read-only exception, keeping the cause.
+	 *
+	 * @return void
+	 */
+	public function testDisableThrowsOnReadOnlyHintExceptionFromDelete(): void {
+		$hint = new HintException('read-only', 'hint');
+		$this->config->method('getSystemValue')->willReturn(NLDesignEMailTemplate::class);
+		$this->config->method('getSystemValueBool')->willReturn(false);
+		$this->config->expects($this->once())->method('deleteSystemValue')->willThrowException($hint);
+
+		try {
+			$this->service->disable();
+			$this->fail('Expected ConfigReadOnlyException');
+		} catch (ConfigReadOnlyException $e) {
+			$this->assertSame(expected: $hint, actual: $e->getPrevious());
+		}
+	}//end testDisableThrowsOnReadOnlyHintExceptionFromDelete()
 }//end class

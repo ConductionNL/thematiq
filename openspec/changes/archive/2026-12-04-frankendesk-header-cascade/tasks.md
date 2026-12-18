@@ -1,0 +1,5 @@
+- [x] Bar start 24px `!important` over the La Suite element sheet
+- [x] Pin rules outrank `css/header-hairline.css` with `#header:not(#x)`
+- [x] User name in the ink, initials 700
+- [x] Apps menu titles 700, external entries' names in the ink
+- [x] `tests/vitest/frankendeskWorkplace.spec.js` follows

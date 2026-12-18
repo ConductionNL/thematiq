@@ -23,19 +23,23 @@ declare(strict_types=1);
 namespace OCA\Thematiq\AppInfo;
 
 use OCA\Thematiq\Capabilities;
+use OCA\Thematiq\Listener\SetupWizardListener;
 use OCA\Thematiq\Listener\ThemeInjectionListener;
 use OCA\Thematiq\Listener\WorkspaceIconListener;
 use OCA\Thematiq\Middleware\ApiContractMiddleware;
 use OCA\Thematiq\Middleware\ConfigSourceLockMiddleware;
+use OCA\Thematiq\Middleware\ParameterRangeMiddleware;
 use OCA\Thematiq\Service\ContractBindings;
-use OCA\Thematiq\Service\RuntimeFile\AppDataRuntimeFileStore;
+use OCA\Thematiq\Service\RuntimeFile\CachedRuntimeFileStore;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
+use OCA\Thematiq\Service\TokenSetAudits;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeLoginTemplateRenderedEvent;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
+use Psr\Container\ContainerInterface;
 
 /**
  * Main application class for NL Design.
@@ -115,20 +119,18 @@ class Application extends App implements IBootstrap {
 		// problem details). Registered first: Nextcloud runs afterController in
 		// reverse order, so it sees the final response of every other middleware.
 		$context->registerMiddleware(class: ApiContractMiddleware::class);
-		// Load the app's composer autoloader so this app's classes are resolvable
-		// process-wide, not only inside this app's own container — required so a
-		// cross-app event listener (e.g. the OpenRegister federated-config type)
-		// can be constructed by another app's dispatcher. Mirrors hermiq.
+		// Make this app's own classes resolvable process-wide, not only inside
+		// this app's container, so a cross-app event listener (e.g. the
+		// OpenRegister federated-config type) can be constructed by another
+		// app's dispatcher.
 		//
-		// Guarded, because an install without `vendor/` (a git checkout nobody
-		// ran composer in) is legitimate: the app has no runtime composer
-		// dependency and Nextcloud autoloads `lib/` itself. Unguarded, the
-		// include_once logged two warnings on every request that booted the
-		// app (thematiq#266).
-		$autoloader = $this->composerAutoloader();
-		if (is_file($autoloader) === true) {
-			include_once $autoloader;
-		}
+		// NEVER vendor/autoload.php. The app has no runtime composer dependency,
+		// so vendor/ holds development tools whose `files` autoloads declare
+		// global functions on include: on a dev install that put amphp's
+		// Amp\delay() in the process and Mail fatalled on enable. The loader
+		// below maps only OCA\Thematiq\ onto lib/. See OwnClassAutoloader and
+		// openspec/changes/archive/2026-12-01-no-vendor-autoload-at-runtime.
+		(new OwnClassAutoloader(libDir: $this->libDirectory()))->register();
 
 		// Health endpoint served by Controller\HealthController, which drives
 		// the AppHost engine by composition — no explicit registration needed.
@@ -138,19 +140,35 @@ class Application extends App implements IBootstrap {
 		// Runtime files (overrides, custom CSS, uploaded sets, captured images)
 		// live in app data, never in the signed app directory. See
 		// lib/Service/RuntimeFile/RuntimeFileStore.php.
-		$context->registerServiceAlias(RuntimeFileStore::class, AppDataRuntimeFileStore::class);
+		// CachedRuntimeFileStore answers exists() from the distributed cache (the
+		// theme listener asks on every page) in front of AppDataRuntimeFileStore.
+		$context->registerServiceAlias(RuntimeFileStore::class, CachedRuntimeFileStore::class);
 
 		// Other components depend on the contracts in lib/Kernel/Contracts;
 		// each one resolves to the service that implements it.
 		(new ContractBindings())->register(context: $context);
 
+		// The token set audits are resolved on first use: TokenSetService is
+		// built on many requests that never audit a set. See TokenSetAudits.
+		$context->registerService(
+			TokenSetAudits::class,
+			static fn (ContainerInterface $container): TokenSetAudits => new TokenSetAudits(container: $container)
+		);
+
 		// Theme as code (openspec/specs/theme-as-code/spec.md): while
 		// thematiq.config_source_lock is on, configuration setters answer 423.
 		$context->registerMiddleware(ConfigSourceLockMiddleware::class);
 
+		// Nextcloud range-checks every int parameter named `limit` (1..500) before
+		// the controller runs; out of range is a 400, not a bare 500 page.
+		$context->registerMiddleware(ParameterRangeMiddleware::class);
+
 		// Event-driven CSS injection — see lib/Listener/ThemeInjectionListener.php.
 		$context->registerEventListener(BeforeTemplateRenderedEvent::class, ThemeInjectionListener::class);
 		$context->registerEventListener(BeforeLoginTemplateRenderedEvent::class, ThemeInjectionListener::class);
+
+		// The first-time setup over an administrator's first page (openspec/specs/first-time-setup).
+		$context->registerEventListener(BeforeTemplateRenderedEvent::class, SetupWizardListener::class);
 
 		// The workspace's mobile logo and touch icon (openspec/changes/mobile-logo-and-touch-icon).
 		$context->registerEventListener(BeforeTemplateRenderedEvent::class, WorkspaceIconListener::class);
@@ -198,17 +216,17 @@ class Application extends App implements IBootstrap {
 	}//end register()
 
 	/**
-	 * The path of this app's composer autoloader, which may not exist.
+	 * The directory holding this app's `OCA\Thematiq\` classes.
 	 *
-	 * Its own method so a test can point register() at a missing file.
+	 * Its own method so a test can point register() at a fixture app root.
 	 *
-	 * @return string The absolute path to `vendor/autoload.php`.
+	 * @return string The absolute path to `lib/`.
 	 *
-	 * @spec openspec/specs/prometheus-metrics/spec.md
+	 * @spec openspec/specs/vendor-isolation/spec.md
 	 */
-	protected function composerAutoloader(): string {
-		return dirname(__DIR__, 2) . '/vendor/autoload.php';
-	}//end composerAutoloader()
+	protected function libDirectory(): string {
+		return dirname(__DIR__);
+	}//end libDirectory()
 
 	/**
 	 * Boot the application.

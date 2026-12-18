@@ -1,5 +1,5 @@
 /**
- * Brand per app (the TqMerkPerApp board), the panel of the Theming page at
+ * Brand per app (the TqBrandPerApp board), the panel of the Theming page at
  * #brands. js/admin-app-brands.js lists and saves the brands and sends what it
  * loaded as `thematiq:app-brands`; admin.js draws the theme per app list. This
  * script says in the header how many apps have a brand of their own and how
@@ -70,9 +70,7 @@
 		) {
 			return
 		}
-		var intro = document.querySelector(
-			'#thematiq-page-header .thematiq-page-header__intro',
-		)
+		var intro = document.querySelector('#thematiq-lead-line')
 		if (intro !== null) {
 			intro.textContent = line()
 		}
@@ -89,6 +87,7 @@
 		add.className =
 			'thematiq-page-header__action thematiq-page-header__action--primary'
 		add.textContent = tr('Add brand')
+		add.dataset.thematiqIcon = 'plus'
 		add.addEventListener('click', function () {
 			var app = document.getElementById('nldesign-app-brands-app')
 			if (app !== null) {

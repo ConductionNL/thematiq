@@ -26,6 +26,25 @@ const CORE_EXCLUSIONS: Array<{ selector: string; reason: string }> = [
 	},
 ]
 
+/**
+ * Frames the scan leaves out, and why. axe runs its script inside every frame
+ * and waits for the answer; a sandboxed frame without allow-scripts never
+ * answers, so the scan hung until the test's timeout.
+ */
+const FRAME_EXCLUSIONS: Array<{ selector: string; reason: string }> = [
+	{
+		selector: '.nldesign-own-frame',
+		reason: "the #components/own preview: the administrator's own component HTML in an iframe sandboxed without scripts (allow-same-origin only), the way it is shown on purpose; it is the administrator's content, not the page",
+	},
+]
+
+/**
+ * The tabs of the page that show cards of their own, besides General, which the
+ * overview scan opens (REQ-ASET-101); a tab with a landing panel is scanned
+ * with its panels. axe leaves hidden content out, so each tab is its own scan.
+ */
+const TABS = ['nextcloud', 'typography']
+
 /** The panels whose hash takes an argument, with the argument the scan opens. */
 const PANEL_ARGUMENTS: Record<string, string[]> = {
 	set: ['zuiddrecht'],
@@ -34,16 +53,24 @@ const PANEL_ARGUMENTS: Record<string, string[]> = {
 
 /** The dialogs that open with one click, by the control that opens them. */
 const CLICK_DIALOGS: Array<{ name: string; hash: string; opener: string }> = [
-	{ name: 'TqTerugNaarNextcloud', hash: '', opener: '#nldesign-reset-theme-btn' },
-	{ name: 'TqBasistokens', hash: '', opener: 'label[for=nldesign-base-unlock]' },
-	{ name: 'TqOverridesUploaden', hash: '', opener: '#nldesign-import-btn' },
+	{ name: 'TqBackToNextcloud', hash: '', opener: '#nldesign-reset-theme-btn' },
 	{
-		name: 'TqTokenToevoegen',
+		name: 'TqBaseTokens',
+		hash: 'components',
+		opener: 'label[for=nldesign-base-unlock]',
+	},
+	{
+		name: 'TqUploadOverrides',
+		hash: 'components',
+		opener: '#nldesign-import-btn',
+	},
+	{
+		name: 'TqAddToken',
 		hash: 'own-tokens',
 		opener: '#nldesign-own-token-add',
 	},
 	{
-		name: 'TqTokenUitfaseren',
+		name: 'TqDeprecateToken',
 		hash: 'own-tokens',
 		opener: '#nldesign-deprecation-add',
 	},
@@ -76,15 +103,23 @@ function panelHashes(): string[] {
  * @param {string} what The state being scanned, for the failure message.
  */
 async function expectNoViolations(page: Page, what: string): Promise<void> {
+	// Let the transitions settle. Only finite ones: an infinite animation (the
+	// code editor's blinking cursor on #components/own) never finishes, and
+	// waiting for it held the test until its timeout.
 	await page.evaluate(() =>
 		Promise.all(
 			document
 				.getAnimations()
+				.filter(
+					(animation) =>
+						animation.effect?.getComputedTiming().iterations
+						!== Infinity,
+				)
 				.map((animation) => animation.finished.catch(() => undefined)),
 		),
 	)
 	let builder = new AxeBuilder({ page }).withTags(TAGS)
-	for (const exclusion of CORE_EXCLUSIONS) {
+	for (const exclusion of [...CORE_EXCLUSIONS, ...FRAME_EXCLUSIONS]) {
 		builder = builder.exclude(exclusion.selector)
 	}
 	const { violations } = await builder.analyze()
@@ -113,13 +148,17 @@ async function expectNoViolations(page: Page, what: string): Promise<void> {
  * Open the Theming page at a hash and wait until thematiq has drawn it.
  *
  * @param {Page} page The page.
- * @param {string} hash The panel hash, or '' for the overview.
+ * @param {string} hash The panel or tab hash, or '' for the overview.
  */
 async function openAt(page: Page, hash: string): Promise<void> {
 	await page.goto(THEMING_URL + (hash === '' ? '' : '#' + hash))
 	await page.waitForLoadState('domcontentloaded')
 	await expect(page.locator('#thematiq-page-header')).toBeVisible()
-	if (hash !== '') {
+	if (TABS.includes(hash)) {
+		await expect(
+			page.locator('[data-thematiq-tab-button="' + hash + '"]'),
+		).toHaveAttribute('aria-selected', 'true')
+	} else if (hash !== '') {
 		await expect(
 			page.locator(
 				'section[data-thematiq-panel="' + hash.split('/')[0] + '"]',
@@ -133,6 +172,13 @@ test.describe('the admin Theming page against WCAG 2.2 AA', () => {
 		await openAt(page, '')
 		await expectNoViolations(page, 'overview')
 	})
+
+	for (const tab of TABS) {
+		test('the tab at #' + tab, async ({ page }) => {
+			await openAt(page, tab)
+			await expectNoViolations(page, '#' + tab)
+		})
+	}
 
 	for (const hash of panelHashes()) {
 		test('the panel at #' + hash, async ({ page }) => {

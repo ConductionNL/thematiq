@@ -25,6 +25,7 @@ use OCP\L10N\IFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use ReflectionMethod;
 use RuntimeException;
 
 /**
@@ -77,6 +78,20 @@ class LoginCopyServiceTest extends TestCase {
 	private int $scripts = 0;
 
 	/**
+	 * How many times the login grid's bundle was loaded.
+	 *
+	 * @var int
+	 */
+	private int $gridScripts = 0;
+
+	/**
+	 * Whether the login grid's bundle counts as built.
+	 *
+	 * @var bool
+	 */
+	private bool $gridBuilt = false;
+
+	/**
 	 * Set up the mocks.
 	 *
 	 * @return void
@@ -89,6 +104,8 @@ class LoginCopyServiceTest extends TestCase {
 		$this->l10nFactory = $this->createMock(originalClassName: IFactory::class);
 		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$this->scripts = 0;
+		$this->gridScripts = 0;
+		$this->gridBuilt = false;
 	}//end setUp()
 
 	/**
@@ -99,13 +116,19 @@ class LoginCopyServiceTest extends TestCase {
 	private function service(): LoginCopyService {
 		$service = $this->getMockBuilder(className: LoginCopyService::class)
 			->setConstructorArgs([$this->sources(), $this->logger])
-			->onlyMethods(['emitScript'])
+			->onlyMethods(['emitScript', 'emitGridScript', 'hasGridBundle'])
 			->getMock();
 		$service->method('emitScript')->willReturnCallback(
 			function (): void {
 				$this->scripts++;
 			}
 		);
+		$service->method('emitGridScript')->willReturnCallback(
+			function (): void {
+				$this->gridScripts++;
+			}
+		);
+		$service->method('hasGridBundle')->willReturnCallback(fn (): bool => $this->gridBuilt);
 
 		return $service;
 	}//end service()
@@ -132,7 +155,7 @@ class LoginCopyServiceTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	private function configure(?array $login, string $override = ''): void {
+	private function configure(?array $login, string $override = '', string $gridOverride = ''): void {
 		$meta = ['design_system' => 'nldesign'];
 		if ($login !== null) {
 			$meta['login'] = $login;
@@ -140,8 +163,8 @@ class LoginCopyServiceTest extends TestCase {
 
 		$this->designSystemService->method('getTokenSetMeta')->willReturn($meta);
 		$this->config->method('getAppValue')->willReturnCallback(
-			fn (string $app, string $key, string $default) => (match ($key === LoginCopyService::CONFIG_KEY) {
-				true => $override, default => $default
+			fn (string $app, string $key, string $default) => (match ($key) {
+				LoginCopyService::CONFIG_KEY => $override, 'login_grid_x' => $gridOverride, default => $default
 			})
 		);
 	}//end configure()
@@ -217,6 +240,156 @@ class LoginCopyServiceTest extends TestCase {
 		$this->assertSame(expected: 'Sign in', actual: $copy['submitLabel']);
 		$this->assertSame(expected: 'Forgot your password?', actual: $copy['resetLabel']);
 	}//end testZuiddrechtWordsTheLoginActionsInEnglish()
+
+	/**
+	 * The shipped KVK copy, in Dutch and English, as board kvk/SignIn writes it.
+	 *
+	 * @spec openspec/changes/kvk-login-copy/specs/workplace-layout/spec.md
+	 *
+	 * @return void
+	 */
+	public function testKvkShipsTheSignInBoardsCopy(): void {
+		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../token-sets.json'), true);
+		$entry = array_values(array_filter($manifest, fn (array $set) => $set['id'] === 'kvk'))[0];
+		$this->configure(login: $entry['login']);
+
+		$copy = $this->service()->resolveCopy(tokenSet: 'kvk', language: 'nl');
+
+		$this->assertSame(expected: 'Inloggen op de werkplek', actual: $copy['title']);
+		$this->assertSame(
+			expected: 'Voor medewerkers van KVK. Log in met je KVK-account, dan sta je direct in je werkvoorraad.',
+			actual: $copy['subtitle']
+		);
+		$this->assertSame(expected: 'Inloggen met je KVK-account', actual: $copy['ssoLabel']);
+		$this->assertSame(expected: 'of', actual: $copy['divider']);
+		$this->assertSame(expected: 'Onthoud mij op dit apparaat', actual: $copy['rememberLabel']);
+		$this->assertSame(expected: 'Inloggen met een apparaat', actual: $copy['deviceLabel']);
+		$this->assertSame(expected: 'KVK · werkplek op Nextcloud', actual: $copy['footer']);
+
+		$this->assertSame(expected: 'Storing en onderhoud', actual: $copy['footerLinkLabel']);
+		$this->assertSame(expected: '/status.php', actual: $copy['footerLinkUrl']);
+		$this->assertSame(expected: 'off', actual: $copy['rememberDefault']);
+
+		$english = $this->service()->resolveCopy(tokenSet: 'kvk', language: 'en');
+		$this->assertSame(expected: 'Sign in to the workplace', actual: $english['title']);
+		$this->assertSame(expected: 'Sign in with your KVK account', actual: $english['ssoLabel']);
+	}//end testKvkShipsTheSignInBoardsCopy()
+
+	/**
+	 * The Rijkshuisstijl set ships the Rijk's own login words, nothing of one
+	 * ministry; a demo's override adds the organisation's name and tagline,
+	 * which resolve as the brand caption.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 *
+	 * @return void
+	 */
+	public function testRijkshuisstijlShipsTheRijksWordsAndAnOverrideAddsTheBrand(): void {
+		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../token-sets.json'), true);
+		$entry = array_values(array_filter($manifest, fn (array $set) => $set['id'] === 'rijkshuisstijl'))[0];
+		$this->assertSame(expected: 'light', actual: $entry['layout']['workplace_layout']);
+		$this->assertArrayNotHasKey(key: 'brand_name', array: $entry['login']);
+		$this->assertArrayNotHasKey(key: 'aside', array: $entry['login']);
+
+		$this->configure(
+			login: $entry['login'],
+			override: (string)json_encode(
+				[
+					'brand_name' => 'Ministerie van Voorbeeldzaken',
+					'brand_tagline' => ['nl' => 'werkplek voor beleid en wetgeving', 'en' => 'workplace for policy'],
+				]
+			)
+		);
+		$copy = $this->service()->resolveCopy(tokenSet: 'rijkshuisstijl', language: 'nl');
+
+		$this->assertSame(expected: 'Inloggen met je werkaccount', actual: $copy['ssoLabel']);
+		$this->assertSame(expected: 'Ministerie van Voorbeeldzaken', actual: $copy['brandName']);
+		$this->assertSame(expected: 'werkplek voor beleid en wetgeving', actual: $copy['brandTagline']);
+	}//end testRijkshuisstijlShipsTheRijksWordsAndAnOverrideAddsTheBrand()
+
+	/**
+	 * Remember me's default takes `on` or `off` only (the kvk set's `off` is pinned above); anything else is left out.
+	 *
+	 * @spec openspec/changes/login-aside-board-details/specs/workplace-layout/spec.md
+	 *
+	 * @return void
+	 */
+	public function testRememberDefaultTakesOnOrOffOnly(): void {
+		$this->configure(login: ['remember_default' => 'sometimes', 'title' => 'Inloggen']);
+		$this->assertArrayNotHasKey(key: 'rememberDefault', array: $this->service()->resolveCopy(tokenSet: 'kvk', language: 'nl'));
+	}//end testRememberDefaultTakesOnOrOffOnly()
+
+	/**
+	 * The reset link's place takes `below` or `beside_password` only; anything else is left out.
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+	 *
+	 * @return void
+	 */
+	public function testResetPlaceTakesBelowOrBesidePasswordOnly(): void {
+		$this->configure(login: ['reset_place' => 'beside_password', 'title' => 'Inloggen']);
+		$this->assertSame(expected: 'beside_password', actual: $this->service()->resolveCopy(tokenSet: 'kvk', language: 'nl')['resetPlace']);
+	}//end testResetPlaceTakesBelowOrBesidePasswordOnly()
+
+	/**
+	 * A reset link place other than `below` or `beside_password` is left out.
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+	 *
+	 * @return void
+	 */
+	public function testResetPlaceLeavesOutAnyOtherValue(): void {
+		$this->configure(login: ['reset_place' => 'above', 'title' => 'Inloggen']);
+		$this->assertArrayNotHasKey(key: 'resetPlace', array: $this->service()->resolveCopy(tokenSet: 'kvk', language: 'nl'));
+	}//end testResetPlaceLeavesOutAnyOtherValue()
+
+	/**
+	 * The SSO icon is one SVG path or nothing.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 *
+	 * @return void
+	 */
+	public function testSsoIconTakesOneSvgPathOnly(): void {
+		$this->configure(login: ['sso_icon' => '<svg onload="x">', 'title' => 'Inloggen']);
+		$this->assertArrayNotHasKey(key: 'ssoIcon', array: $this->service()->resolveCopy(tokenSet: 'kvk', language: 'nl'));
+	}//end testSsoIconTakesOneSvgPathOnly()
+
+	/**
+	 * A valid SSO icon path is passed on as `ssoIcon`.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 *
+	 * @return void
+	 */
+	public function testSsoIconPassesOnASvgPath(): void {
+		$this->configure(login: ['sso_icon' => 'M3,3H11V13H3Z']);
+		$copy = $this->service()->resolveCopy(tokenSet: 'kvk', language: 'nl');
+		$this->assertSame(expected: 'M3,3H11V13H3Z', actual: $copy['ssoIcon']);
+	}//end testSsoIconPassesOnASvgPath()
+
+	/**
+	 * The KVK set's aside resolves with the copy: two figures and the feature.
+	 *
+	 * @spec openspec/changes/login-aside/specs/workplace-layout/spec.md
+	 *
+	 * @return void
+	 */
+	public function testKvkShipsTheSignInBoardsAside(): void {
+		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../token-sets.json'), true);
+		$entry = array_values(array_filter($manifest, fn (array $set) => $set['id'] === 'kvk'))[0];
+		$this->configure(login: $entry['login']);
+
+		$copy = $this->service()->resolveCopy(tokenSet: 'kvk', language: 'nl');
+
+		$this->assertSame(expected: '1.248', actual: $copy['aside']['figures'][0]['value']);
+		$this->assertSame(expected: '1,6 dag', actual: $copy['aside']['figures'][1]['value']);
+		$this->assertSame(expected: 'Werkplek', actual: $copy['aside']['feature']['eyebrow']);
+		$this->assertSame(
+			expected: ['login-figures', 'login-feature'],
+			actual: array_column($copy['grid']['widgets'], 'widgetKey')
+		);
+	}//end testKvkShipsTheSignInBoardsAside()
 
 	/**
 	 * A language map picks the request's language, then its primary subtag;
@@ -322,6 +495,86 @@ class LoginCopyServiceTest extends TestCase {
 	}//end testTheLightWorkplaceLoadsTheScript()
 
 	/**
+	 * With an aside and the grid's bundle built, the page gets the grid
+	 * instead of the aside, and the bundle loads; without the bundle the
+	 * aside stays and the bundle does not load.
+	 *
+	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnAsideLoadsTheGridWhenItsBundleIsBuilt(): void {
+		$this->configure(login: ['aside' => ['feature' => ['title' => 'Werkplek']]]);
+		$this->language(language: 'nl');
+		$states = [];
+		$this->initialState->method('provideInitialState')->willReturnCallback(
+			function (string $key, array $state) use (&$states): void {
+				$states[] = $state;
+			}
+		);
+
+		$this->gridBuilt = true;
+		$this->service()->inject(tokenSet: 'x', layoutOptions: $this->layout(layout: 'light'));
+		$this->gridBuilt = false;
+		$this->service()->inject(tokenSet: 'x', layoutOptions: $this->layout(layout: 'light'));
+
+		$this->assertSame(expected: 'login-feature', actual: $states[0]['grid']['widgets'][0]['widgetKey']);
+		$this->assertArrayNotHasKey(key: 'aside', array: $states[0]);
+		$this->assertSame(expected: 'Werkplek', actual: $states[1]['aside']['feature']['title']);
+		$this->assertArrayNotHasKey(key: 'grid', array: $states[1]);
+		$this->assertSame(expected: 1, actual: $this->gridScripts);
+		$this->assertSame(expected: 2, actual: $this->scripts);
+	}//end testAnAsideLoadsTheGridWhenItsBundleIsBuilt()
+
+	/**
+	 * The administrator's grid for the set replaces the set's grid and aside; an empty one removes both.
+	 *
+	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheAdministratorsGridReplacesTheSets(): void {
+		$login = ['aside' => ['feature' => ['title' => 'Werkplek']]];
+		$this->configure(login: $login, gridOverride: (string)json_encode(['widgets' => [['widgetKey' => 'login-notice', 'props' => ['text' => 'Onderhoud']]]]));
+
+		$copy = $this->service()->resolveCopy(tokenSet: 'x', language: 'nl');
+
+		$this->assertSame(expected: ['login-notice'], actual: array_column($copy['grid']['widgets'], 'widgetKey'));
+		$this->assertArrayNotHasKey(key: 'aside', array: $copy);
+	}//end testTheAdministratorsGridReplacesTheSets()
+
+	/**
+	 * An empty grid from the administrator removes the set's panel.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyAdministratorsGridRemovesThePanel(): void {
+		$this->configure(login: ['aside' => ['feature' => ['title' => 'Werkplek']]], gridOverride: '{"widgets":[]}');
+
+		$copy = $this->service()->resolveCopy(tokenSet: 'x', language: 'nl');
+
+		$this->assertArrayNotHasKey(key: 'grid', array: $copy);
+		$this->assertArrayNotHasKey(key: 'aside', array: $copy);
+	}//end testAnEmptyAdministratorsGridRemovesThePanel()
+
+	/**
+	 * A set with neither a grid nor an aside never loads the grid's bundle.
+	 *
+	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+	 *
+	 * @return void
+	 */
+	public function testNoGridLoadsNoGridBundle(): void {
+		$this->configure(login: ['title' => 'Inloggen']);
+		$this->language(language: 'nl');
+		$this->gridBuilt = true;
+
+		$this->service()->inject(tokenSet: 'zuiddrecht', layoutOptions: $this->layout(layout: 'light'));
+
+		$this->assertSame(expected: 0, actual: $this->gridScripts);
+	}//end testNoGridLoadsNoGridBundle()
+
+	/**
 	 * Every other layout keeps Nextcloud's login page: no state, no script.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-draws-the-login-card-of-the-board
@@ -376,7 +629,7 @@ class LoginCopyServiceTest extends TestCase {
 
 		$service = $this->getMockBuilder(className: LoginCopyService::class)
 			->setConstructorArgs([$this->sources(), $this->logger, $groups, $this->layout(layout: 'light')])
-			->onlyMethods(['emitScript'])
+			->onlyMethods(['emitScript', 'hasGridBundle'])
 			->getMock();
 		$service->injectForLogin();
 
@@ -410,4 +663,148 @@ class LoginCopyServiceTest extends TestCase {
 		$this->configure(login: null, override: '"a string"');
 		$this->assertSame(expected: [], actual: $this->service()->resolveCopy(tokenSet: 'x', language: 'en'));
 	}//end testTheOrderAndAnOverrideThatMayNotBeShown()
+
+	/**
+	 * The words Nextcloud draws on the card follow this app's translation: a
+	 * translated language gets them, English gets the English words, and a
+	 * language this app has no translation for leaves Nextcloud's own.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-every-word-on-the-login-card-follows-the-language
+	 *
+	 * @return void
+	 */
+	public function testTheCardWordsFollowTheLanguage(): void {
+		$this->configure(login: null);
+		$dutch = ['or' => 'of', 'Password' => 'Wachtwoord', 'Remember me' => 'Onthoud mij', 'Log in with a device' => 'Inloggen met een apparaat'];
+		$cases = [
+			'nl' => ['divider' => 'of', 'passwordLabel' => 'Wachtwoord', 'rememberLabel' => 'Onthoud mij', 'deviceLabel' => 'Inloggen met een apparaat'],
+			'en_GB' => ['divider' => 'or', 'passwordLabel' => 'Password', 'rememberLabel' => 'Remember me', 'deviceLabel' => 'Log in with a device'],
+			'ga' => ['divider' => 'or'],
+		];
+		foreach ($cases as $language => $expected) {
+			$l10n = $this->createMock(originalClassName: IL10N::class);
+			$l10n->method('getLanguageCode')->willReturn($language);
+			$l10n->method('t')->willReturnCallback(fn (string $text) => (match ($language === 'nl') {
+				true => ($dutch[$text] ?? $text), default => $text
+			}));
+			$factory = $this->createMock(originalClassName: IFactory::class);
+			$factory->method('get')->willReturn($l10n);
+			$this->l10nFactory = $factory;
+
+			$provided = null;
+			$state = $this->createMock(originalClassName: IInitialState::class);
+			$state->method('provideInitialState')->willReturnCallback(
+				function (string $key, mixed $value) use (&$provided): void {
+					$provided = $value;
+				}
+			);
+			$this->initialState = $state;
+
+			$this->service()->inject(tokenSet: 'x', layoutOptions: $this->layout(layout: 'light'));
+			$this->assertSame(expected: $expected, actual: $provided, message: $language);
+		}//end foreach
+	}//end testTheCardWordsFollowTheLanguage()
+
+	/**
+	 * La Frankendesk's copy: the SSO route and its helper line, the card's
+	 * words and the six parts of the workplace, in Dutch and in English.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-login-card-may-list-the-parts-of-the-workplace
+	 *
+	 * @return void
+	 */
+	public function testLaFrankendeskShipsTheBoardsCopy(): void {
+		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../token-sets.json'), true);
+		$entry = array_values(array_filter($manifest, fn (array $set) => $set['id'] === 'frankendesk'))[0];
+		$this->configure(login: $entry['login']);
+
+		$dutch = $this->service()->resolveCopy(tokenSet: 'frankendesk', language: 'nl');
+		$this->assertSame(expected: 'Inloggen met je account', actual: $dutch['ssoLabel']);
+		$this->assertSame(expected: 'Via Keycloak, het inlogsysteem van je organisatie', actual: $dutch['ssoHint']);
+		$this->assertStringStartsWith(prefix: 'M12,1L3,5V11', string: $dutch['ssoIcon']);
+		$this->assertSame(expected: 'Wachtwoord', actual: $dutch['passwordLabel']);
+		$this->assertSame(expected: 'Onthoud mij op dit apparaat', actual: $dutch['rememberLabel']);
+		$this->assertSame(expected: 'Inloggen met een apparaat', actual: $dutch['deviceLabel']);
+		$this->assertCount(expectedCount: 6, haystack: $dutch['parts']);
+		$this->assertSame(expected: 'Bestanden', actual: $dutch['parts'][1]['label']);
+
+		$english = $this->service()->resolveCopy(tokenSet: 'frankendesk', language: 'en');
+		$this->assertSame(expected: 'Sign in with your account', actual: $english['ssoLabel']);
+		$this->assertSame(expected: 'Files', actual: $english['parts'][1]['label']);
+		$this->assertSame(expected: 'Parts of the workplace', actual: $english['partsLabel']);
+	}//end testLaFrankendeskShipsTheBoardsCopy()
+
+	/**
+	 * Without the group theming and layout services (a unit test of inject()) the login entry does nothing.
+	 *
+	 * @return void
+	 */
+	public function testTheLoginEntryWithoutItsResolversDoesNothing(): void {
+		$this->designSystemService->expects($this->never())->method('getTokenSetMeta');
+		$this->initialState->expects($this->never())->method('provideInitialState');
+
+		(new LoginCopyService(sources: $this->sources(), logger: $this->logger))->injectForLogin();
+	}//end testTheLoginEntryWithoutItsResolversDoesNothing()
+
+	/**
+	 * No picked value is never shown, whatever the key.
+	 *
+	 * @return void
+	 */
+	public function testNoValueIsNeverShown(): void {
+		$isShown = new ReflectionMethod(LoginCopyService::class, 'isShown');
+		$service = new LoginCopyService(sources: $this->sources(), logger: $this->logger);
+
+		$this->assertFalse(condition: $isShown->invoke($service, 'title', null));
+		$this->assertTrue(condition: $isShown->invoke($service, 'title', 'Inloggen'));
+	}//end testNoValueIsNeverShown()
+
+	/**
+	 * The grid bundle counts as built exactly when its file is on disk.
+	 *
+	 * @return void
+	 */
+	public function testTheGridBundleIsBuiltWhenItsFileExists(): void {
+		$hasGridBundle = new ReflectionMethod(LoginCopyService::class, 'hasGridBundle');
+		$service = new LoginCopyService(sources: $this->sources(), logger: $this->logger);
+
+		$this->assertSame(
+			expected: is_file(\dirname(__DIR__, 3) . '/js/' . LoginCopyService::GRID_SCRIPT . '.js'),
+			actual: $hasGridBundle->invoke($service)
+		);
+	}//end testTheGridBundleIsBuiltWhenItsFileExists()
+
+	/**
+	 * A set's hex_wave block reaches the copy as hexWave.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md#requirement-a-token-set-may-draw-the-hex-wave-behind-its-login-page
+	 */
+	public function testSetHexWaveReachesTheCopy(): void {
+		$this->configure(login: ['hex_wave' => ['origin_x' => '20%', 'emblem' => 'img/logos/conduction-new-emblem-white.svg']]);
+
+		$copy = $this->service()->resolveCopy(tokenSet: 'conduction-new', language: 'nl');
+
+		$this->assertSame(expected: ['originX' => '20%', 'emblem' => 'img/logos/conduction-new-emblem-white.svg'], actual: $copy['hexWave']);
+	}//end testSetHexWaveReachesTheCopy()
+
+	/**
+	 * The administrator's hex_wave: {enabled: false} switches off the set's.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md#requirement-a-token-set-may-draw-the-hex-wave-behind-its-login-page
+	 */
+	public function testAdministratorSwitchesTheHexWaveOff(): void {
+		$this->configure(
+			login: ['hex_wave' => ['origin_x' => '20%']],
+			override: (string) json_encode(value: ['hex_wave' => ['enabled' => false]])
+		);
+
+		$copy = $this->service()->resolveCopy(tokenSet: 'conduction-new', language: 'nl');
+
+		$this->assertArrayNotHasKey(key: 'hexWave', array: $copy);
+	}//end testAdministratorSwitchesTheHexWaveOff()
 }//end class
+

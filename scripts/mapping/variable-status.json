@@ -250,6 +250,7 @@
 			"label": "Invert filter on a bright background",
 			"perScheme": true,
 			"note": "Bright mode inversion; NC theme dependent",
+			"description": "Filter for icons shown over a bright background, such as icons in the search dialog, and in the top bar of the workplace layout. Nextcloud inverts them so they stay visible; another value can make the icons disappear.",
 			"category": "Filters & Inversion"
 		},
 		"--background-invert-if-dark": {
@@ -260,6 +261,7 @@
 			"label": "Invert filter on a dark background",
 			"perScheme": true,
 			"note": "Dark mode image inversion; NC theme dependent",
+			"description": "Filter for icons shown over a dark background, such as in the dark theme. Nextcloud inverts them so they stay visible; another value can make the icons disappear.",
 			"category": "Filters & Inversion"
 		},
 		"--be84d992": {
@@ -278,6 +280,7 @@
 			"label": "Body container margin",
 			"advanced": true,
 			"note": "Body container margin; NC layout dependent",
+			"description": "Space between the main content area and the edges of the window. A larger value leaves less room for content.",
 			"category": "Layout & Dimensions"
 		},
 		"--body-container-radius": {
@@ -287,6 +290,7 @@
 			"type": "text",
 			"label": "Body container radius",
 			"note": "Body container radius; depends on border-radius-container-large",
+			"description": "How round the corners of the main content area are. By default it follows the large container radius.",
 			"category": "Layout & Dimensions"
 		},
 		"--body-height": {
@@ -297,6 +301,7 @@
 			"label": "Body height",
 			"advanced": true,
 			"note": "Body height calculation; NC layout dependent",
+			"description": "Height of the main content area, calculated from the window, the top bar and the margin. Another value can cut off content or add a second scroll bar.",
 			"category": "Layout & Dimensions"
 		},
 		"--border": {
@@ -317,6 +322,7 @@
 			"type": "text",
 			"label": "Container radius",
 			"note": "Containers (12px); intentionally not overridden for layout consistency",
+			"description": "How round the corners of cards, panels and menus are.",
 			"category": "Border Radius"
 		},
 		"--border-radius-container-large": {
@@ -326,6 +332,7 @@
 			"type": "text",
 			"label": "Large container radius",
 			"note": "Large containers (16px); intentionally not overridden",
+			"description": "How round the corners of large surfaces are, such as the main content area and dialogs.",
 			"category": "Border Radius"
 		},
 		"--border-radius-element": {
@@ -370,6 +377,7 @@
 			"type": "text",
 			"label": "Input border width",
 			"note": "Input border width (1px); standard across all themes",
+			"description": "Thickness of the border around text fields and other inputs. A thinner border can make fields hard to see.",
 			"category": "Borders"
 		},
 		"--border-width-input-focused": {
@@ -379,6 +387,7 @@
 			"type": "text",
 			"label": "Focused input border width",
 			"note": "Focused input border width (2px); standard",
+			"description": "Thickness of the border around the field that has keyboard focus. Keep it thicker than the normal border, so keyboard users can see where they are.",
 			"category": "Borders"
 		},
 		"--breakpoint-mobile": {
@@ -389,6 +398,7 @@
 			"label": "Mobile breakpoint",
 			"advanced": true,
 			"note": "Mobile breakpoint (1024px); NC responsive design",
+			"description": "Window width meant for switching to the mobile layout. Nextcloud's own mobile layout switches at a fixed width and does not read this value; changing it only affects apps or custom CSS that use it.",
 			"category": "Layout & Dimensions"
 		},
 		"--button-cancel-bg-color": {
@@ -535,6 +545,7 @@
 			"label": "Large clickable area",
 			"advanced": true,
 			"note": "Large touch target (48px); accessibility standard",
+			"description": "Size of large buttons and click targets. Smaller targets are harder to hit, especially on touch screens.",
 			"category": "Spacing & Clickable Areas"
 		},
 		"--clickable-area-small": {
@@ -545,6 +556,7 @@
 			"label": "Small clickable area",
 			"advanced": true,
 			"note": "Small touch target (24px); accessibility standard",
+			"description": "Size of small click targets, such as compact icon buttons. Below 24 pixels they no longer meet the WCAG minimum target size.",
 			"category": "Spacing & Clickable Areas"
 		},
 		"--cn-ai-pointer-offset": {
@@ -763,6 +775,7 @@
 			"label": "Assistant background color",
 			"perScheme": true,
 			"note": "AI assistant background; NC-specific feature",
+			"description": "Background of the panels of the Nextcloud Assistant (AI). Only visible when the Assistant app is installed.",
 			"category": "Assistant (AI)"
 		},
 		"--color-background-dark": {
@@ -800,6 +813,7 @@
 			"type": "color",
 			"label": "Text on the plain background",
 			"note": "Text on plain background; auto-calculated by Nextcloud",
+			"description": "Colour of text and icons drawn directly on the page background (colour or image), such as the top bar and the dashboard greeting. Nextcloud picks it for contrast with that background; check the contrast after a change.",
 			"category": "Main Background"
 		},
 		"--color-background-selection": {
@@ -824,6 +838,7 @@
 			"label": "Assistant border",
 			"perScheme": true,
 			"note": "AI assistant border gradient; NC-specific",
+			"description": "Border of the elements of the Nextcloud Assistant (AI), a colour gradient. Only visible when the Assistant app is installed.",
 			"category": "Assistant (AI)"
 		},
 		"--color-border-dark": {
@@ -862,6 +877,7 @@
 			"label": "Box shadow color",
 			"perScheme": true,
 			"note": "Box shadow color; depends on --color-box-shadow-rgb",
+			"description": "Colour of the shadows under menus, popovers and dialogs. By default it is built from the box shadow RGB value.",
 			"category": "Shadows"
 		},
 		"--color-box-shadow-rgb": {
@@ -872,6 +888,7 @@
 			"label": "Box shadow RGB",
 			"perScheme": true,
 			"note": "Box shadow RGB; auto-calculated from background",
+			"description": "The shadow colour as three numbers for red, green and blue, separated by commas. The box shadow colour is built from it.",
 			"category": "Shadows"
 		},
 		"--color-circle-icon": {
@@ -890,6 +907,7 @@
 			"label": "Assistant element background",
 			"perScheme": true,
 			"note": "AI assistant element gradient; NC-specific",
+			"description": "Background of the buttons and highlighted elements of the Nextcloud Assistant (AI), a colour gradient. Only visible when the Assistant app is installed.",
 			"category": "Assistant (AI)"
 		},
 		"--color-element-assistant-icon": {
@@ -900,6 +918,7 @@
 			"label": "Assistant icon background",
 			"perScheme": true,
 			"note": "AI assistant icon gradient; NC-specific",
+			"description": "Background behind the icon of the Nextcloud Assistant (AI), a colour gradient. Only visible when the Assistant app is installed.",
 			"category": "Assistant (AI)"
 		},
 		"--color-element-error": {
@@ -959,6 +978,7 @@
 			"label": "Error text color",
 			"perScheme": true,
 			"note": "Error text color; NC auto-calculates for contrast",
+			"description": "Colour of error text, such as the message under a field that was filled in wrongly. Nextcloud picks it for contrast; check the contrast after a change.",
 			"category": "Status: Error"
 		},
 		"--color-favorite": {
@@ -987,6 +1007,7 @@
 			"label": "Info hover color",
 			"perScheme": true,
 			"note": "Info hover; no NL Design equivalent",
+			"description": "Background of an information element while the mouse pointer is on it.",
 			"category": "Status: Info"
 		},
 		"--color-info-rgb": {
@@ -1004,6 +1025,7 @@
 			"label": "Info text color",
 			"perScheme": true,
 			"note": "Info text; NC auto-calculates for contrast",
+			"description": "Colour of information text. Nextcloud picks it for contrast; check the contrast after a change.",
 			"category": "Status: Info"
 		},
 		"--color-loading-dark": {
@@ -1014,6 +1036,7 @@
 			"label": "Loading spinner dark color",
 			"perScheme": true,
 			"note": "Loading animation dark; NC internal",
+			"description": "Colour of the turning part of the loading spinner.",
 			"category": "Special Colors"
 		},
 		"--color-loading-light": {
@@ -1024,6 +1047,7 @@
 			"label": "Loading spinner light color",
 			"perScheme": true,
 			"note": "Loading animation light; NC internal",
+			"description": "Colour of the ring behind the turning part of the loading spinner. Keep it different from the turning part, or the spinner seems to stand still.",
 			"category": "Special Colors"
 		},
 		"--color-main-background": {
@@ -1034,6 +1058,7 @@
 			"label": "Main background color",
 			"perScheme": true,
 			"note": "Core page background; overriding breaks dark mode and accessibility themes",
+			"description": "Background colour of every page. All text and icons are drawn on it, so check the contrast in the light and dark theme after a change; a wrong value can make the dark and high-contrast themes unreadable.",
 			"category": "Main Background"
 		},
 		"--color-main-background-blur": {
@@ -1072,6 +1097,7 @@
 			"label": "Search highlight color",
 			"perScheme": true,
 			"note": "`<mark>` highlight tint (#fff0c7); new in NC 33/34. No NL Design highlight token, and the tint has to stay legible under the text colour",
+			"description": "Background of highlighted text, such as search matches. Keep it light enough for the text on it to stay readable.",
 			"category": "Special Colors"
 		},
 		"--color-norder-error": {
@@ -1198,6 +1224,7 @@
 			"type": "color",
 			"label": "Scrollbar color",
 			"note": "Scrollbar color; depends on border-maxcontrast",
+			"description": "Colours of the scroll bars: first the handle, then the track. By default the handle follows the strong border colour.",
 			"category": "Special Colors"
 		},
 		"--color-success": {
@@ -1215,6 +1242,7 @@
 			"label": "Success hover color",
 			"perScheme": true,
 			"note": "Success hover; no NL Design equivalent",
+			"description": "Background of a success element while the mouse pointer is on it.",
 			"category": "Status: Success"
 		},
 		"--color-success-rgb": {
@@ -1232,6 +1260,7 @@
 			"label": "Success text color",
 			"perScheme": true,
 			"note": "Success text; NC auto-calculates for contrast",
+			"description": "Colour of success text, such as a confirmation message. Nextcloud picks it for contrast; check the contrast after a change.",
 			"category": "Status: Success"
 		},
 		"--color-text": {
@@ -1279,6 +1308,7 @@
 			"label": "Muted text default color",
 			"perScheme": true,
 			"note": "Default maxcontrast; auto-calculated by Nextcloud per theme",
+			"description": "Nextcloud's default for muted text, such as hints and dates. Muted text normally follows the set's muted text colour, so this value is rarely visible.",
 			"category": "Text Colors"
 		},
 		"--color-text-selection": {
@@ -1288,6 +1318,7 @@
 			"type": "color",
 			"label": "Selected text color",
 			"note": "Selected text; new in NC 33/34. Derived from `--color-main-text`, which is mapped",
+			"description": "Colour of text the user has selected. By default it follows the main text colour.",
 			"category": "Special Colors"
 		},
 		"--color-text-success": {
@@ -1319,6 +1350,7 @@
 			"label": "Warning hover color",
 			"perScheme": true,
 			"note": "Warning hover; no NL Design equivalent",
+			"description": "Background of a warning element while the mouse pointer is on it.",
 			"category": "Status: Warning"
 		},
 		"--color-warning-rgb": {
@@ -1336,6 +1368,7 @@
 			"label": "Warning text color",
 			"perScheme": true,
 			"note": "Warning text; NC auto-calculates for contrast",
+			"description": "Colour of warning text. Nextcloud picks it for contrast; check the contrast after a change.",
 			"category": "Status: Warning"
 		},
 		"--confetti-i": {
@@ -1398,6 +1431,7 @@
 			"label": "Default clickable area",
 			"advanced": true,
 			"note": "Touch target (34px); accessibility standard",
+			"description": "Size of buttons and other click targets throughout Nextcloud. Smaller targets are harder to hit, especially on touch screens.",
 			"category": "Spacing & Clickable Areas"
 		},
 		"--default-font-size": {
@@ -1407,6 +1441,7 @@
 			"type": "text",
 			"label": "Base font size",
 			"note": "Base font size (15px); standard across themes",
+			"description": "Size of normal text throughout Nextcloud. Smaller text is harder to read.",
 			"category": "Typography"
 		},
 		"--default-grid-baseline": {
@@ -1417,6 +1452,7 @@
 			"label": "Grid baseline",
 			"advanced": true,
 			"note": "Base grid unit (4px); core layout building block",
+			"description": "Base unit for spacing: most margins and gaps in Nextcloud are a multiple of it, so a change moves the spacing on every page.",
 			"category": "Spacing & Clickable Areas"
 		},
 		"--default-line-height": {
@@ -1426,6 +1462,7 @@
 			"type": "text",
 			"label": "Base line height",
 			"note": "Line height (1.5); standard",
+			"description": "Space between lines of text, as a multiple of the font size. Below 1.5 longer texts get harder to read.",
 			"category": "Typography"
 		},
 		"--dfb017de": {
@@ -1820,6 +1857,7 @@
 			"label": "Background blur filter",
 			"advanced": true,
 			"note": "Background blur filter; Nextcloud handles browser compat",
+			"description": "Blur behind see-through surfaces, such as menus over the background image. Set it to none to turn the blur off.",
 			"category": "Animations"
 		},
 		"--findbarButton-next-icon": {
@@ -1872,6 +1910,7 @@
 			"type": "text",
 			"label": "Small font size",
 			"note": "Small font size (13px); standard",
+			"description": "Size of small text, such as hints and labels. Smaller text is harder to read.",
 			"category": "Typography"
 		},
 		"--font-weight-default": {
@@ -1954,6 +1993,7 @@
 			"label": "Header height",
 			"advanced": true,
 			"note": "Header height (50px); overriding breaks NC layout",
+			"description": "Height of the top bar. Other parts of the page are placed from it, so another value can make menus and panels overlap or leave gaps.",
 			"category": "Layout & Dimensions"
 		},
 		"--header-menu-icon-mask": {
@@ -1971,6 +2011,7 @@
 			"label": "Header menu item height",
 			"advanced": true,
 			"note": "Header menu item height; NC layout dependent",
+			"description": "Height meant for the entries in the menus of the top bar. Nextcloud's own top bar uses a fixed height and does not read this value; changing it only affects apps or custom CSS that use it.",
 			"category": "Layout & Dimensions"
 		},
 		"--height": {
@@ -3184,6 +3225,7 @@
 			"label": "Navigation width",
 			"advanced": true,
 			"note": "Navigation panel width (300px); NC layout dependent",
+			"description": "Width of the navigation panel on the left of an app. A wider panel leaves less room for content.",
 			"category": "Layout & Dimensions"
 		},
 		"--nc-form-box-item-border-width": {
@@ -4552,6 +4594,7 @@
 			"label": "Sidebar maximum width",
 			"advanced": true,
 			"note": "Sidebar max width; NC layout dependent",
+			"description": "Largest width the sidebar on the right of an app can take. A wide sidebar leaves less room for content.",
 			"category": "Layout & Dimensions"
 		},
 		"--sidebar-min-width": {
@@ -4562,6 +4605,7 @@
 			"label": "Sidebar minimum width",
 			"advanced": true,
 			"note": "Sidebar min width; NC layout dependent",
+			"description": "Smallest width the sidebar on the right of an app can take. A narrow sidebar can cut off its tabs and fields.",
 			"category": "Layout & Dimensions"
 		},
 		"--sidebar-narrow-bg-color": {

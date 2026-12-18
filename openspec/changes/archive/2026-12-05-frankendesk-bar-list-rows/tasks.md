@@ -1,0 +1,2 @@
+- [x] Frankendesk overrides: launchpad bar-list rows
+- [x] Vitest guard

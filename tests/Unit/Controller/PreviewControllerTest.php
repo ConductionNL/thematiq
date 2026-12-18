@@ -197,4 +197,20 @@ class PreviewControllerTest extends TestCase {
 		$this->assertSame(expected: 400, actual: $controller->discard()->getStatus());
 		$this->assertSame(expected: 400, actual: $controller->publish()->getStatus());
 	}//end testNoUserSessionReturns400OnEveryEndpoint()
+	/**
+	 * start() and publish() answer a restricted, unconfirmed set with 403 naming the set.
+	 *
+	 * @return void
+	 */
+	public function testARestrictedSetIsForbiddenOnStartAndPublish(): void {
+		$this->previewService->method('startPreview')
+			->willThrowException(new \OCA\Thematiq\Service\Exception\RestrictedSetNotConfirmedException(tokenSetId: 'owned'));
+		$this->previewService->method('publishPreview')
+			->willThrowException(new \OCA\Thematiq\Service\Exception\RestrictedSetNotConfirmedException(tokenSetId: 'owned'));
+
+		foreach ([$this->controller->start(tokenSet: 'owned'), $this->controller->publish()] as $response) {
+			$this->assertSame(expected: 403, actual: $response->getStatus());
+			$this->assertSame(expected: ['error' => 'restricted_set_not_confirmed', 'tokenSet' => 'owned'], actual: $response->getData());
+		}
+	}//end testARestrictedSetIsForbiddenOnStartAndPublish()
 }//end class

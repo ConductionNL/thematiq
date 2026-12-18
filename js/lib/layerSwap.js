@@ -315,6 +315,49 @@
 	}
 
 	/**
+	 * Whether the page loaded one of these thematiq scripts.
+	 *
+	 * @param {Document} doc The document.
+	 * @param {Array<string>} names Script paths under `js/`, without extension.
+	 * @return {boolean} True when one of them is on the page.
+	 */
+	function hasAppScript(doc, names) {
+		var scripts = doc.querySelectorAll('script[src]')
+		for (var index = 0; index < scripts.length; index++) {
+			var match = /\/thematiq\/js\/([\w/-]+)\.m?js$/.exec(
+				pathnameOf(scripts[index].getAttribute('src')),
+			)
+			if (match !== null && names.indexOf(match[1]) !== -1) {
+				return true
+			}
+		}
+		return false
+	}
+
+	/**
+	 * Whether putting a set on the page needs a reload.
+	 *
+	 * The light layout and the workplace header come with scripts the server
+	 * only adds on render, and those build the brand block, Quick add, pins and
+	 * name chip in the top bar. A swap can neither load them nor take their
+	 * elements away, so it only works while every group of them is on the page
+	 * exactly when the new set loads it. The server names the groups in the
+	 * set's manifest (`topBarScripts`).
+	 *
+	 * @param {Document} doc The document.
+	 * @param {Array<{scripts: Array<string>, loads: boolean}>|null|undefined} groups The new set's top-bar script groups from its manifest.
+	 * @return {boolean} True when a group is on the page and the set does not load it, or the other way round.
+	 */
+	function topBarNeedsReload(doc, groups) {
+		if (Array.isArray(groups) === false) {
+			return false
+		}
+		return groups.some(function (group) {
+			return hasAppScript(doc, group.scripts || []) !== (group.loads === true)
+		})
+	}
+
+	/**
 	 * Re-request core theming's own stylesheets so a just-synced primary
 	 * colour, background and logo reach the page.
 	 *
@@ -388,6 +431,7 @@
 		insertBeforeAnchor: insertBeforeAnchor,
 		createLayerElement: createLayerElement,
 		swap: swap,
+		topBarNeedsReload: topBarNeedsReload,
 		refreshStylesheets: refreshStylesheets,
 		refreshThemeStylesheets: refreshThemeStylesheets,
 	}

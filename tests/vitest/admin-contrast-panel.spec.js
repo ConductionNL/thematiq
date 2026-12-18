@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The Contrast report panel (js/admin-contrast-panel.js, the TqContrastrapport
+ * The Contrast report panel (js/admin-contrast-panel.js, the TqContrastReport
  * board): totals, pairs with example, ratio, standard and verdict, the about
  * card, the header line and its downloads.
  *
@@ -18,6 +18,7 @@ const REPORT = {
 		tokenSet: { name: 'Gemeente Zuiddrecht' },
 		designSystem: 'nldesign',
 		generatedAt: '2026-10-07T12:12:00Z',
+		overridesCount: 42,
 	},
 	pairs: [
 		{
@@ -47,7 +48,8 @@ const REPORT = {
 const PAGE = `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
-		<div class="thematiq-page-header__actions"></div>
+		<div id="thematiq-lead-line"></div>
+		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
 	</section>
@@ -124,9 +126,9 @@ describe('Contrast report panel', () => {
 		expect(
 			document.querySelector('.thematiq-page-header__title').textContent,
 		).toBe('Contrast report')
-		expect(
-			document.querySelector('.thematiq-page-header__intro').textContent,
-		).toBe('1 of 2 pairs pass, token set Gemeente Zuiddrecht')
+		expect(document.querySelector('#thematiq-lead-line').textContent).toBe(
+			'1 of 2 pairs pass, token set Gemeente Zuiddrecht',
+		)
 	})
 
 	it('draws each pair with its example, ratio, standard and verdict', () => {
@@ -146,6 +148,12 @@ describe('Contrast report panel', () => {
 			rows[1].querySelector('.thematiq-contrast-panel__pill--fail')
 				.textContent,
 		).toBe('Too low')
+		for (const verdict of ['pass', 'fail']) {
+			const icon = document.querySelector(
+				`.thematiq-contrast-panel__pill--${verdict} .thematiq-contrast-panel__pill-icon`,
+			)
+			expect(icon.getAttribute('aria-hidden')).toBe('true')
+		}
 		expect(
 			rows[0].querySelector('.thematiq-contrast-panel__example').style
 				.background,
@@ -156,10 +164,22 @@ describe('Contrast report panel', () => {
 		expect(
 			document.querySelector('.thematiq-contrast-panel__about').textContent,
 		).toContain('NL Design System')
+		const rows = [
+			...document.querySelectorAll('.thematiq-contrast-panel__about > div'),
+		].map((row) => row.firstChild.textContent)
+		expect(rows).toEqual([
+			'Token set',
+			'Design system',
+			'Own adjustments',
+			'Made',
+		])
+		expect(
+			document.querySelector('.thematiq-contrast-panel__about').textContent,
+		).toContain('42 tokens counted')
 		const json = document.getElementById('nldesign-compliance-report-json')
 		const pressed = vi.fn()
 		json.addEventListener('click', pressed)
-		document.querySelectorAll('.thematiq-page-header__actions button')[1].click()
+		document.querySelectorAll('#thematiq-tab-actions button')[1].click()
 		expect(pressed).toHaveBeenCalledTimes(1)
 	})
 })

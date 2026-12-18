@@ -51,7 +51,7 @@ interface ConfigBundleServiceInterface {
 	 * @param array<string, mixed> $bundle The decoded bundle.
 	 * @param bool $dryRun When true, validate only — never write.
 	 *
-	 * @return array<string, mixed> `{valid, dryRun, applied, sections?, errors?}`.
+	 * @return array<string, mixed> `{valid, dryRun, applied, sections?, errors?}`; a valid dry run adds `changes`.
 	 *
 	 * @spec openspec/specs/config-portability/spec.md
 	 *

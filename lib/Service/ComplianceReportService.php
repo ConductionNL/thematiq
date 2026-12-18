@@ -249,6 +249,7 @@ class ComplianceReportService implements ComplianceReportServiceInterface {
 			'- Design system: ' . $meta['designSystem'],
 			'- Generated at: ' . $meta['generatedAt'],
 			'- Custom overrides SHA-256: ' . $meta['overridesHash'],
+			'- Custom overrides counted: ' . $meta['overridesCount'],
 			'',
 		];
 	}//end metadataLines()
@@ -541,32 +542,20 @@ class ComplianceReportService implements ComplianceReportServiceInterface {
 	}//end resolveMainBackground()
 
 	/**
-	 * Resolve a value transitively through var(--token) indirections.
+	 * Resolve a value transitively through var(--token) indirections, taking a
+	 * var()'s fallback when its token is absent, as the browser does
+	 * (overrides.css maps --color-primary-light-text to
+	 * var(--nldesign-color-primary-light-text, var(--nldesign-color-primary))).
 	 *
 	 * @param string $value The raw value (may be a var() reference).
 	 * @param array<string, string> $declarations The declaration map to resolve against.
-	 * @param int $depth The current recursion depth (internal).
 	 *
 	 * @return array{value: string|null, unresolved: string|null} The resolved literal, or the unresolved token name.
 	 *
 	 * @spec openspec/specs/compliance-evidence/spec.md
 	 */
-	private function resolveVarChain(string $value, array $declarations, int $depth = 0): array {
-		$trimmed = trim($value);
-
-		if (preg_match('/^var\(\s*(--[\w-]+)\s*\)$/', $trimmed, $matches) !== 1) {
-			// Not a var() indirection — a literal (parseable or not).
-			return ['value' => $trimmed, 'unresolved' => null];
-		}
-
-		$reference = $matches[1];
-
-		// Depth cap: at least 4 levels of var() indirection are resolved.
-		if ($depth >= 4 || array_key_exists($reference, $declarations) === false) {
-			return ['value' => null, 'unresolved' => $reference];
-		}
-
-		return $this->resolveVarChain(value: $declarations[$reference], declarations: $declarations, depth: ($depth + 1));
+	private function resolveVarChain(string $value, array $declarations): array {
+		return $this->measuring->cssParser->resolveVarChain(value: $value, declarations: $declarations);
 	}//end resolveVarChain()
 
 	/**
@@ -625,40 +614,38 @@ class ComplianceReportService implements ComplianceReportServiceInterface {
 	 * @spec openspec/specs/compliance-evidence/spec.md
 	 */
 	private function classifySummary(array $pairs): array {
-		$passed = 0;
-		$failed = 0;
-		$unevaluated = 0;
-
-		foreach ($pairs as $pair) {
-			if ($pair['verdict'] === 'pass') {
-				$passed++;
-				continue;
-			}
-
-			if ($pair['verdict'] === 'fail') {
-				$failed++;
-				continue;
-			}
-
-			$unevaluated++;
-		}
-
-		// Any unevaluated pair caps the overall verdict at "incomplete" — a
-		// clean pass requires zero failures AND zero unevaluated pairs.
-		$verdict = 'pass';
-		if ($failed > 0) {
-			$verdict = 'fail';
-		} elseif ($unevaluated > 0) {
-			$verdict = 'incomplete';
-		}
+		$counts = array_count_values(array_column($pairs, 'verdict'));
+		$passed = ($counts['pass'] ?? 0);
+		$failed = ($counts['fail'] ?? 0);
+		$unevaluated = (count($pairs) - $passed - $failed);
 
 		return [
 			'passed' => $passed,
 			'failed' => $failed,
 			'unevaluated' => $unevaluated,
-			'verdict' => $verdict,
+			'verdict' => $this->overallVerdict(failed: $failed, unevaluated: $unevaluated),
 		];
 	}//end classifySummary()
+
+	/**
+	 * The overall verdict: any unevaluated pair caps it at "incomplete", a clean pass needs zero failures AND zero unevaluated pairs.
+	 *
+	 * @param int $failed How many pairs failed.
+	 * @param int $unevaluated How many pairs could not be evaluated.
+	 *
+	 * @return string `pass`, `fail` or `incomplete`.
+	 */
+	private function overallVerdict(int $failed, int $unevaluated): string {
+		if ($failed > 0) {
+			return 'fail';
+		}
+
+		if ($unevaluated > 0) {
+			return 'incomplete';
+		}
+
+		return 'pass';
+	}//end overallVerdict()
 
 	/**
 	 * Assemble the report metadata block (identical shape for both formats).
@@ -686,6 +673,7 @@ class ComplianceReportService implements ComplianceReportServiceInterface {
 			'designSystem' => $set->designSystem(),
 			'generatedAt' => gmdate('Y-m-d\TH:i:s\Z', $this->instance->timeFactory->getTime()),
 			'overridesHash' => $this->computeOverridesHash(overrides: $customOverrides),
+			'overridesCount' => count($customOverrides),
 		];
 	}//end buildMetadata()
 

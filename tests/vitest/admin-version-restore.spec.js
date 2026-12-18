@@ -132,9 +132,9 @@ describe('admin.js version restore', () => {
 		const row = document.querySelector('#nldesign-audit-table-body tr')
 		expect(row.querySelector('.nldesign-audit-date').textContent).not.toBe('')
 		expect(row.querySelector('.nldesign-audit-pill')).not.toBeNull()
-		expect(row.querySelector('.nldesign-audit-code').textContent).toBe(
-			ENTRIES[0].action,
-		)
+		expect(
+			row.querySelector('.nldesign-audit-action').getAttribute('data-action'),
+		).toBe(ENTRIES[0].action)
 		expect(rendered).toHaveBeenCalledTimes(1)
 		expect(rendered.mock.calls[0][0].detail.count).toBe(ENTRIES.length)
 	})
@@ -166,7 +166,7 @@ describe('admin.js version restore', () => {
 		expect(preview.method).toBe('POST')
 		const dialog = calls.find((c) => c.dialog).dialog
 		expect(dialog).toContain('Restore this version?')
-		expect(dialog).toContain('tokenSet: custom-bad becomes rijkshuisstijl')
+		expect(dialog).toContain('Token set: custom-bad becomes rijkshuisstijl')
 		expect(dialog).toContain('custom-bad')
 		expect(dialog).toContain('Gone Sans')
 		const restore = calls.find(

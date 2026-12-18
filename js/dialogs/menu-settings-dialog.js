@@ -1,6 +1,6 @@
 /**
- * The Menu settings dialog of the workplace apps menu (the AppMenuInstellingen,
- * AppMenuConfiguratie, AppMenuVormgeving and AppMenuExterneApp boards).
+ * The Menu settings dialog of the workplace apps menu (the AppMenuSettings,
+ * AppMenuConfiguration, AppMenuTheming and AppMenuExternalApp boards).
  *
  * js/app-menu.js opens it from the gear in the menu's footer with
  * `window.ThematiqMenuSettingsDialog.open({menu, entries, opener})`. It asks
@@ -20,7 +20,18 @@
 ;(function thematiqMenuSettingsDialog() {
 	var SVG_NS = 'http://www.w3.org/2000/svg'
 	var BLOCK = 'thematiq-menu-settings'
-	var PERSONAL = ['order', 'pinned', 'hidden', 'externalApps']
+	// The keys a person sets for themselves (AppMenuSettings::PERSONAL): the
+	// two create switches (quick-actions-toggles) and the contacts menu switch
+	// (top-bar-contacts-switch) stay editable in Only for me.
+	var PERSONAL = [
+		'order',
+		'pinned',
+		'hidden',
+		'externalApps',
+		'showCreateButton',
+		'showCreateRow',
+		'showContactsMenu',
+	]
 	var MAX_PINNED = 5
 	var RANGES = { columns: [2, 5], rows: [1, 12], rowsAboveFold: [1, 12] }
 	var ICONS = {
@@ -218,6 +229,67 @@
 	}
 
 	/**
+	 * The page's language, from the html element Nextcloud renders (`en`, `en-GB`).
+	 *
+	 * @return {string} The language code, lower case; '' when unknown.
+	 */
+	function pageLanguage() {
+		return String(
+			document.documentElement.getAttribute('lang') || '',
+		).toLowerCase()
+	}
+
+	/**
+	 * A title or payoff in the page's language: the text as written, or a
+	 * language map's entry for the language, else its base, else the first.
+	 *
+	 * @param {string|object} value The text or the map (`{nl: '…', en: '…'}`).
+	 * @return {string} The text.
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
+	 */
+	function words(value) {
+		if (!value || typeof value !== 'object') {
+			return String(value || '')
+		}
+		var language = pageLanguage().replace('-', '_')
+		var base = language.split('_')[0]
+		var keys = Object.keys(value)
+		var match =
+			keys.filter(function (key) {
+				return key.toLowerCase() === language && value[key]
+			})[0]
+			|| keys.filter(function (key) {
+				return key.toLowerCase() === base && value[key]
+			})[0]
+			|| keys.filter(function (key) {
+				return value[key]
+			})[0]
+		return match ? String(value[match]) : ''
+	}
+
+	/**
+	 * What an edited title or payoff stores: the original map when the text in
+	 * the page's language did not change, the map with that language's text
+	 * replaced when it did, or the plain text when the original was plain.
+	 *
+	 * @param {string|object} original The stored text or map.
+	 * @param {string} edited The text in the form.
+	 * @return {string|object} What to store.
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
+	 */
+	function edits(original, edited) {
+		if (!original || typeof original !== 'object') {
+			return edited
+		}
+		if (edited === words(original)) {
+			return original
+		}
+		var out = Object.assign({}, original)
+		out[pageLanguage().split('-')[0] || 'en'] = edited
+		return out
+	}
+
+	/**
 	 * The working copy of one scope: every setting, the apps in their order,
 	 * and the external apps of that scope.
 	 *
@@ -240,6 +312,9 @@
 			delete copy.own
 			return copy
 		})
+		if (scope === 'everyone') {
+			form.personalPolicy = Object.assign({}, data.policy || {})
+		}
 		return form
 	}
 
@@ -261,6 +336,7 @@
 			me: formFor(data, 'me'),
 		}
 		var form = forms[scope]
+		var initialForms = JSON.stringify(forms)
 		var touched = {}
 		var apps = (options.entries || []).filter(function (entry) {
 			return !entry.external
@@ -282,14 +358,38 @@
 			role: 'alert',
 			hidden: true,
 		})
+		// The scope switch and the tabs stay put above the scrolling panel.
+		var bar = h('div', { class: BLOCK + '__bar' })
 		var body = h('div', { class: BLOCK + '__body' })
 		var dialog = h('dialog', {
 			class: BLOCK,
 			'aria-labelledby': BLOCK + '-title',
 		})
 
+		// The personal policy (REQ-TQPP-004): what the administrator lets a
+		// person change. `fixed` is read-only for them; an `additive` list
+		// keeps the administrator's entries locked.
+		var policy = data.policy || {}
+		var adminValues = data.adminValues || {}
+		var policyOf = function (key) {
+			return policy[key] || 'free'
+		}
 		var editable = function (key) {
-			return scope === 'everyone' || PERSONAL.indexOf(key) !== -1
+			return (
+				scope === 'everyone'
+				|| (PERSONAL.indexOf(key) !== -1 && policyOf(key) !== 'fixed')
+			)
+		}
+		// An entry of an additive list the administrator set: locked for a person.
+		var adminsEntry = function (key, entryKey) {
+			return (
+				scope === 'me'
+				&& policyOf(key) === 'additive'
+				&& (adminValues[key] || []).indexOf(entryKey) !== -1
+			)
+		}
+		var adminSets = function (key) {
+			return scope === 'me' && policyOf(key) !== 'free'
 		}
 
 		var close = function () {
@@ -323,11 +423,12 @@
 			) {
 				tab = 'items'
 			}
+			bar.textContent = ''
 			body.textContent = ''
 			if (admin) {
-				body.appendChild(scopeSwitch())
+				bar.appendChild(scopeSwitch())
 			}
-			body.appendChild(tabList(tabs))
+			bar.appendChild(tabList(tabs))
 			var panel = h('div', {
 				class: BLOCK + '__panel ' + BLOCK + '__panel--' + tab,
 				role: 'tabpanel',
@@ -589,7 +690,7 @@
 							function () {
 								move(-1, '[data-part="up"]')
 							},
-							{ 'data-part': 'up' },
+							{ 'data-part': 'up', disabled: !editable('order') },
 						),
 						iconButton(
 							t('moveDown', { app: entry.name }),
@@ -597,7 +698,7 @@
 							function () {
 								move(1, '[data-part="down"]')
 							},
-							{ 'data-part': 'down' },
+							{ 'data-part': 'down', disabled: !editable('order') },
 						),
 						iconButton(
 							t('pin', { app: entry.name }),
@@ -621,7 +722,13 @@
 								'data-part': 'pin',
 								'aria-pressed': pinned ? 'true' : 'false',
 								class: BLOCK + '__icon-button ' + BLOCK + '__pin',
-								disabled: !pinned && pinnedCount >= MAX_PINNED,
+								disabled:
+									!editable('pinned')
+									|| adminsEntry('pinned', entry.key)
+									|| (!pinned && pinnedCount >= MAX_PINNED),
+								title: adminsEntry('pinned', entry.key)
+									? t('policySetByAdmin')
+									: null,
 							},
 						),
 						h('span', { class: BLOCK + '__switch-wrap' }, [
@@ -642,7 +749,8 @@
 											+ '"] [data-part="show"]',
 									)
 								},
-								false,
+								!editable('hidden')
+									|| adminsEntry('hidden', entry.key),
 							),
 						]),
 					],
@@ -653,7 +761,7 @@
 				sw.setAttribute('data-part', 'show')
 				list.appendChild(row)
 			})
-			dragSort(list, function (key, beforeKey) {
+			var onSort = function (key, beforeKey) {
 				touched.order = true
 				form.order = keys.filter(function (other) {
 					return other !== key
@@ -664,7 +772,10 @@
 						: form.order.indexOf(beforeKey)
 				form.order.splice(at, 0, key)
 				render()
-			})
+			}
+			if (editable('order')) {
+				dragSort(list, onSort)
+			}
 			panel.appendChild(
 				h(
 					'section',
@@ -682,6 +793,13 @@
 									max: MAX_PINNED,
 								}),
 							}),
+							['order', 'pinned', 'hidden'].some(adminSets)
+								? h('span', {
+										class: BLOCK + '__help ' + BLOCK + '__note',
+										'data-part': 'set-by-admin',
+										text: t('policySetByAdminItems'),
+									})
+								: null,
 						]),
 						list,
 					],
@@ -772,7 +890,7 @@
 					})
 					say(
 						fill((options.menu.labels || {}).moved, {
-							app: app.title,
+							app: words(app.title),
 							place: to + 1,
 							total: own.length,
 						}),
@@ -822,17 +940,17 @@
 								'span',
 								{ class: BLOCK + '__name ' + BLOCK + '__name--two' },
 								[
-									h('span', { text: app.title }),
+									h('span', { text: words(app.title) }),
 									h('span', {
 										class: BLOCK + '__sub',
-										text: [app.payoff, host]
+										text: [words(app.payoff), host]
 											.filter(Boolean)
 											.join(' · '),
 									}),
 								],
 							),
 							iconButton(
-								t('moveUp', { app: app.title }),
+								t('moveUp', { app: words(app.title) }),
 								ICONS.up,
 								function () {
 									move(-1, 'up')
@@ -840,7 +958,7 @@
 								{ 'data-part': 'up' },
 							),
 							iconButton(
-								t('moveDown', { app: app.title }),
+								t('moveDown', { app: words(app.title) }),
 								ICONS.down,
 								function () {
 									move(1, 'down')
@@ -867,14 +985,14 @@
 									sw.removeAttribute('id')
 									sw.setAttribute(
 										'aria-label',
-										t('show', { app: app.title }),
+										t('show', { app: words(app.title) }),
 									)
 									sw.setAttribute('data-part', 'show')
 									return sw
 								})(),
 							]),
 							iconButton(
-								t('edit', { app: app.title }),
+								t('edit', { app: words(app.title) }),
 								ICONS.edit,
 								function (event) {
 									externalForm(app, event.currentTarget)
@@ -882,7 +1000,7 @@
 								{ 'aria-haspopup': 'dialog', 'data-part': 'edit' },
 							),
 							iconButton(
-								t('delete', { app: app.title }),
+								t('delete', { app: words(app.title) }),
 								ICONS.trash,
 								function () {
 									touched.externalApps = true
@@ -914,6 +1032,12 @@
 								class: BLOCK + '__help',
 								text: t('externalHelp'),
 							}),
+							adminSets('externalApps')
+								? h('span', {
+										class: BLOCK + '__help ' + BLOCK + '__note',
+										text: t('policySetByAdmin'),
+									})
+								: null,
 						]),
 						h(
 							'button',
@@ -922,6 +1046,7 @@
 								class: BLOCK + '__button',
 								'aria-haspopup': 'dialog',
 								'data-part': 'add-external',
+								disabled: !editable('externalApps'),
 								on: {
 									click: function (event) {
 										externalForm(null, event.currentTarget)
@@ -1202,8 +1327,13 @@
 					],
 				),
 			)
+			// The create switches and the contacts menu switch are a person's
+			// own (REQ-TQQT-001, REQ-TQCM-001); the external apps switch is the
+			// administrator's.
 			var toggles = [
-				['showCreateActions', 'showCreateActionsHelp'],
+				['showCreateButton', 'showCreateButtonHelp'],
+				['showCreateRow', 'showCreateRowHelp'],
+				['showContactsMenu', 'showContactsMenuHelp'],
 				['showExternalApps', 'showExternalAppsHelp'],
 			]
 			panel.appendChild(
@@ -1217,11 +1347,19 @@
 						h('h3', { id: BLOCK + '-sections', text: t('sections') }),
 					].concat(
 						toggles.map(function (item) {
-							return toggleRow(item[0], item[1], locked)
+							return toggleRow(
+								item[0],
+								item[1],
+								!editable(item[0]),
+								adminSets(item[0]) ? 'policySetByAdmin' : undefined,
+							)
 						}),
 					),
 				),
 			)
+			if (scope === 'everyone') {
+				panel.appendChild(policySection())
+			}
 			if (admin && typeof data.manageUrl === 'string') {
 				panel.appendChild(
 					h('div', { class: BLOCK + '__admin' }, [
@@ -1255,7 +1393,67 @@
 			}
 		}
 
-		var toggleRow = function (key, helpKey, locked) {
+		// What people may change, per personal key (REQ-TQPP-004): free, only
+		// add (the three lists) or fixed. Stored with the defaults as
+		// `personalPolicy`.
+		var POLICY_NAMES = {
+			order: 'policyOrder',
+			pinned: 'policyPinned',
+			hidden: 'policyHidden',
+			externalApps: 'external',
+		}
+		var policySection = function () {
+			var rows = PERSONAL.map(function (key) {
+				var id = BLOCK + '-policy-' + key
+				var choices = ['free']
+				if (['pinned', 'hidden', 'externalApps'].indexOf(key) !== -1) {
+					choices.push('additive')
+				}
+				choices.push('fixed')
+				var current = form.personalPolicy[key] || 'free'
+				return h('div', { class: BLOCK + '__field' }, [
+					h('label', { for: id, text: t(POLICY_NAMES[key] || key) }),
+					h(
+						'select',
+						{
+							id: id,
+							'data-policy': key,
+							on: {
+								change: function (event) {
+									form.personalPolicy[key] = event.target.value
+								},
+							},
+						},
+						choices.map(function (choice) {
+							return h('option', {
+								value: choice,
+								selected: choice === current,
+								text: t(
+									'policy'
+										+ choice.charAt(0).toUpperCase()
+										+ choice.slice(1),
+								),
+							})
+						}),
+					),
+				])
+			})
+			return h(
+				'section',
+				{
+					class: BLOCK + '__section ' + BLOCK + '__policy',
+					'aria-labelledby': BLOCK + '-policy',
+				},
+				[
+					h('h3', { id: BLOCK + '-policy', text: t('policyTitle') }),
+					h('p', { class: BLOCK + '__help', text: t('policyHelp') }),
+				].concat(rows),
+			)
+		}
+
+		// A switch row; `noteKey` adds a note under the help (Show payoff's
+		// "Only with Show titles." while titles are off, REQ-TQMT-004).
+		var toggleRow = function (key, helpKey, locked, noteKey) {
 			var labelId = BLOCK + '-label-' + key
 			return h('div', { class: BLOCK + '__toggle' }, [
 				h('span', { class: BLOCK + '__toggle-text' }, [
@@ -1265,6 +1463,12 @@
 						text: t(key),
 					}),
 					h('span', { class: BLOCK + '__help', text: t(helpKey) }),
+					noteKey
+						? h('span', {
+								class: BLOCK + '__help ' + BLOCK + '__note',
+								text: t(noteKey),
+							})
+						: null,
 				]),
 				swatch(
 					form[key] === true,
@@ -1272,6 +1476,8 @@
 					labelId,
 					function () {
 						form[key] = !form[key]
+						// A person's save sends only the keys they touched.
+						touched[key] = true
 						render('#' + BLOCK + '-switch-' + key)
 					},
 					locked,
@@ -1324,7 +1530,17 @@
 					{ class: BLOCK + '__section', 'aria-label': t('look') },
 					[
 						toggleRow('tiles', 'tilesHelp', false),
-						toggleRow('payoff', 'payoffHelp', false),
+						// Show titles, then Show titles in the top bar, then
+						// Show payoff, which needs titles: disabled while they
+						// are off, its value kept (apps-menu-show-titles).
+						toggleRow('titles', 'titlesHelp', false),
+						toggleRow('topBarTitles', 'topBarTitlesHelp', false),
+						toggleRow(
+							'payoff',
+							'payoffHelp',
+							form.titles === false,
+							form.titles === false ? 'payoffNeedsTitles' : null,
+						),
 					],
 				),
 			)
@@ -1430,6 +1646,7 @@
 				'data-icon-size': form.iconSize,
 				'data-icon-colour': form.iconColour,
 				'data-tiles': form.tiles ? 'true' : 'false',
+				'data-titles': form.titles === false ? 'false' : 'true',
 			})
 			apps.slice(0, 4).forEach(function (entry) {
 				sample.appendChild(
@@ -1447,15 +1664,18 @@
 									+ '")'
 								: null,
 						}),
-						h('span', { class: BLOCK + '__sample-text' }, [
-							h('span', { text: entry.name }),
-							form.payoff && entry.description
-								? h('span', {
-										class: BLOCK + '__sub',
-										text: entry.description,
-									})
-								: null,
-						]),
+						// Without titles the preview shows the icons alone.
+						form.titles === false
+							? null
+							: h('span', { class: BLOCK + '__sample-text' }, [
+									h('span', { text: entry.name }),
+									form.payoff && entry.description
+										? h('span', {
+												class: BLOCK + '__sub',
+												text: entry.description,
+											})
+										: null,
+								]),
 					]),
 				)
 			})
@@ -1466,7 +1686,12 @@
 					form.iconColour === 'neutral'
 						? t('colourNeutral')
 						: t('colourBrand'),
-				payoff: form.payoff ? t('withPayoff') : t('withoutPayoff'),
+				payoff:
+					form.titles === false
+						? t('withoutTitles')
+						: form.payoff
+							? t('withPayoff')
+							: t('withoutPayoff'),
 				tiles: form.tiles ? t('withTiles') : t('withoutTiles'),
 			})
 			panel.appendChild(
@@ -1491,6 +1716,8 @@
 						visible: true,
 						order: form.externalApps.length,
 					}
+			draft.title = words(draft.title)
+			draft.payoff = words(draft.payoff)
 			var sub = h('dialog', {
 				class: BLOCK + ' ' + BLOCK + '--form',
 				'aria-labelledby': BLOCK + '-form-title',
@@ -1727,6 +1954,8 @@
 					return
 				}
 				if (app) {
+					draft.title = edits(app.title, draft.title)
+					draft.payoff = edits(app.payoff, draft.payoff)
 					touched.externalApps = true
 					Object.assign(app, draft)
 				} else {
@@ -1847,6 +2076,36 @@
 				})
 		}
 
+		/**
+		 * Close without saving, asking first when something changed, and start
+		 * the apps menu walkthrough from its first step.
+		 *
+		 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-offers-to-replay-the-tour-req-tqwt-008
+		 */
+		var replay = function () {
+			var changed =
+				Object.keys(touched).length > 0
+				|| JSON.stringify(forms) !== initialForms
+			if (changed && !window.confirm(tour.replayDiscard || '')) {
+				return
+			}
+			// After the dialog has closed and handed focus back, so the menu it
+			// opens is not closed again by that focus move.
+			dialog.addEventListener(
+				'close',
+				function () {
+					setTimeout(window.thematiqAppMenuReplay, 0)
+				},
+				{ once: true },
+			)
+			close()
+		}
+		var tour = (options.menu && options.menu.walkthrough) || {}
+		var canReplay =
+			typeof window.thematiqAppMenuReplay === 'function'
+			&& typeof tour.replayLabel === 'string'
+			&& tour.replayLabel !== ''
+
 		var reset = function () {
 			if (
 				!window.confirm(
@@ -1884,6 +2143,7 @@
 				),
 			]),
 		)
+		dialog.appendChild(bar)
 		dialog.appendChild(body)
 		dialog.appendChild(alertEl)
 		dialog.appendChild(
@@ -1899,6 +2159,15 @@
 					[svg(ICONS.reset, 18), t('reset')],
 				),
 				h('div', { class: BLOCK + '__foot-end' }, [
+					canReplay
+						? h('button', {
+								type: 'button',
+								class: BLOCK + '__button',
+								'data-part': 'replay',
+								text: tour.replayLabel,
+								on: { click: replay },
+							})
+						: null,
 					h('button', {
 						type: 'button',
 						class: BLOCK + '__button',

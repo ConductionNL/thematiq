@@ -1,17 +1,21 @@
 /**
  * @vitest-environment jsdom
  *
- * The Quick add button in the workplace top bar (MlInbox, ClWeek, TbBoard):
- * js/header-create.js draws it before the bell on Mail, Calendar and Deck,
- * and its menu lists the apps menu's own Create actions.
+ * The Quick add button in the workplace top bar (MlInbox, ClWeek, TbBoard,
+ * AppMenuQuickActions): js/header-create.js draws it before the bell on every
+ * page while the Create button is on, and its menu lists the apps menu's own
+ * Create actions.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/workplace-layout/spec.md
+ * @spec openspec/specs/workplace-quick-add/spec.md#requirement-every-page-shows-the-create-button-in-the-bar-req-tqqa-003
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import fs from 'node:fs'
+import path from 'node:path'
 
 const BAR =
 	'<header id="header"><div class="header-end">'
@@ -45,6 +49,7 @@ describe('the Quick add button', () => {
 		global.t = (app, text) => text
 		ran = []
 		window.thematiqCreateActions = {
+			button: true,
 			title: 'Create',
 			failed: 'The file could not be created.',
 			list: vi.fn(() =>
@@ -71,7 +76,24 @@ describe('the Quick add button', () => {
 		delete window.thematiqCreateActions
 	})
 
-	it('sits before the bell on Mail, a 44px round button with a menu', async () => {
+	it('marks a stroked icon as a line, so the header rules leave it unfilled', async () => {
+		installState('mail')
+		await loadScript()
+
+		const svg = document.querySelector('#header .thematiq-quick-add__button svg')
+		expect(svg.getAttribute('fill')).toBe('none')
+		expect(svg.getAttribute('class')).toBe('thematiq-icon-line')
+		// Every set, not only kvk: the Zuidwaard menu drew its funnel filled.
+		const sheet = fs.readFileSync(
+			path.resolve(__dirname, '../../css/header-workplace.css'),
+			'utf8',
+		)
+		expect(sheet).toMatch(
+			/body:not\(#body-login\):not\(#y\) #header \.thematiq-icon-line \*\s*\{\s*fill: none !important;/,
+		)
+	})
+
+	it('sits before the bell, a 44px round button with a menu', async () => {
 		installState('mail')
 		await loadScript()
 
@@ -85,10 +107,87 @@ describe('the Quick add button', () => {
 		expect(button.getAttribute('aria-expanded')).toBe('false')
 	})
 
-	it('is not drawn on an app whose board has no Quick add', async () => {
-		installState('dossiq')
+	it('stands directly right of the search when the end of the bar holds it (Nextcloud 34)', async () => {
+		document.body.innerHTML =
+			'<header id="header"><div class="header-end">'
+			+ '<div class="unified-search-menu"></div>'
+			+ '<div id="notifications"></div><div id="contactsmenu"></div><nav id="user-menu"></nav>'
+			+ '</div></header>'
+		installState('mail')
 		await loadScript()
 
+		const wrap = document.querySelector('.thematiq-quick-add')
+		expect(wrap.previousElementSibling.className).toBe('unified-search-menu')
+		expect(wrap.nextElementSibling.id).toBe('notifications')
+	})
+
+	it('stands directly right of the search in the centre column (Nextcloud 35)', async () => {
+		document.body.innerHTML =
+			'<header id="header"><div class="header-start"></div>'
+			+ '<div class="header-center"><div id="unified-search"></div></div>'
+			+ '<div class="header-end"><div id="notifications"></div><nav id="user-menu"></nav></div>'
+			+ '</header>'
+		installState('files')
+		await loadScript()
+
+		const wrap = document.querySelector('.thematiq-quick-add')
+		expect(wrap.parentElement.className).toBe('header-center')
+		expect(wrap.previousElementSibling.id).toBe('unified-search')
+	})
+
+	it('follows the search again when Nextcloud mounts it after the button', async () => {
+		document.body.innerHTML =
+			'<header id="header"><div class="header-end">'
+			+ '<div id="notifications"></div><nav id="user-menu"></nav>'
+			+ '</div></header>'
+		installState('deck')
+		await loadScript()
+		const wrap = document.querySelector('.thematiq-quick-add')
+		expect(wrap.nextElementSibling.id).toBe('notifications')
+
+		const search = document.createElement('div')
+		search.className = 'unified-search-menu'
+		const end = document.querySelector('#header .header-end')
+		end.insertBefore(search, end.firstChild)
+		await flush()
+
+		expect(search.nextElementSibling).toBe(wrap)
+	})
+
+	it('draws the same button and the same entries on every app', async () => {
+		const drawn = []
+		for (const app of ['files', 'calendar', 'settings', 'dossiq']) {
+			document.body.innerHTML = BAR
+			installState(app)
+			await loadScript()
+			const wrap = document.querySelector(
+				'#header .header-end > .thematiq-quick-add',
+			)
+			expect(wrap, app).not.toBeNull()
+			expect(wrap.nextElementSibling.id).toBe('notifications')
+			wrap.querySelector('button').click()
+			await flush()
+			drawn.push(
+				Array.from(wrap.querySelectorAll('[role="menuitem"]')).map(
+					(item) => item.textContent,
+				),
+			)
+		}
+		expect(drawn).toEqual(Array(4).fill(['New document', 'New spreadsheet']))
+	})
+
+	it('draws the button without asking for the actions, and asks once on the first open', async () => {
+		installState('files')
+		await loadScript()
+		expect(document.querySelector('.thematiq-quick-add')).not.toBeNull()
+		expect(window.thematiqCreateActions.list).not.toHaveBeenCalled()
+	})
+
+	it('is not drawn with the Create button switched off', async () => {
+		window.thematiqCreateActions.button = false
+		installState('files')
+		await loadScript()
+		document.dispatchEvent(new window.CustomEvent('thematiq:create-actions'))
 		expect(document.querySelector('.thematiq-quick-add')).toBeNull()
 	})
 
@@ -249,22 +348,16 @@ describe('the Quick add button', () => {
 		expect(wrap.nextElementSibling.id).toBe('notifications')
 	})
 
-	it('is not drawn without translations or when the apps state cannot be read', async () => {
+	it('is not drawn without translations, and needs no apps state', async () => {
 		installState('mail')
 		delete global.t
 		await loadScript()
 		expect(document.querySelector('.thematiq-quick-add')).toBeNull()
 
 		global.t = (app, text) => text
-		global.OCP = {
-			InitialState: {
-				loadState: () => {
-					throw new Error('no state')
-				},
-			},
-		}
+		delete global.OCP
 		await loadScript()
-		expect(document.querySelector('.thematiq-quick-add')).toBeNull()
+		expect(document.querySelector('.thematiq-quick-add')).not.toBeNull()
 	})
 
 	it('waits for DOMContentLoaded while the page is loading', async () => {
@@ -279,5 +372,198 @@ describe('the Quick add button', () => {
 		document.dispatchEvent(new Event('DOMContentLoaded'))
 		expect(document.querySelector('.thematiq-quick-add')).not.toBeNull()
 		readyState.mockRestore()
+	})
+	it('stays round and unlabelled unless the set asks for a written button', async () => {
+		installState('mail')
+		await loadScript()
+		const button = document.querySelector('.thematiq-quick-add__button')
+		expect(button.getAttribute('aria-label')).toBe('Quick add')
+		expect(document.querySelector('.thematiq-quick-add__label')).toBeNull()
+		expect(document.querySelector('.thematiq-quick-add--labelled')).toBeNull()
+	})
+
+	it('writes the open app create label when the set asks for it', async () => {
+		document.documentElement.style.setProperty(
+			'--thematiq-quick-add-labelled',
+			'1',
+		)
+		document.body.insertAdjacentHTML(
+			'beforeend',
+			'<div id="content"><div id="app-navigation-vue"><div class="app-navigation-new"><button> Nieuwe  zaak </button></div></div></div>',
+		)
+		try {
+			installState('dossiq')
+			await loadScript()
+			const button = document.querySelector('.thematiq-quick-add__button')
+			expect(button.hasAttribute('aria-label')).toBe(false)
+			expect(
+				button.querySelector('.thematiq-quick-add__label').textContent,
+			).toBe('Nieuwe zaak')
+			expect(
+				document.querySelector('.thematiq-quick-add--labelled'),
+			).not.toBeNull()
+		} finally {
+			document.documentElement.style.removeProperty(
+				'--thematiq-quick-add-labelled',
+			)
+		}
+	})
+
+	it('falls back to the menu title when the open app has no create button', async () => {
+		document.documentElement.style.setProperty(
+			'--thematiq-quick-add-labelled',
+			'1',
+		)
+		try {
+			installState('mail')
+			await loadScript()
+			expect(
+				document.querySelector('.thematiq-quick-add__label').textContent,
+			).toBe('Create')
+		} finally {
+			document.documentElement.style.removeProperty(
+				'--thematiq-quick-add-labelled',
+			)
+		}
+	})
+	it('writes the one generic word on every page when the set asks for it', async () => {
+		document.documentElement.style.setProperty(
+			'--thematiq-quick-add-labelled',
+			'1',
+		)
+		document.documentElement.style.setProperty(
+			'--thematiq-quick-add-generic-label',
+			'1',
+		)
+		document.body.insertAdjacentHTML(
+			'beforeend',
+			'<div id="content"><div id="app-navigation-vue"><div class="app-navigation-new"><button>Nieuwe zaak</button></div></div></div>',
+		)
+		try {
+			installState('dossiq')
+			await loadScript()
+			const button = document.querySelector('.thematiq-quick-add__button')
+			expect(
+				button.querySelector('.thematiq-quick-add__label').textContent,
+			).toBe('New')
+			expect(button.hasAttribute('aria-label')).toBe(false)
+		} finally {
+			document.documentElement.style.removeProperty(
+				'--thematiq-quick-add-labelled',
+			)
+			document.documentElement.style.removeProperty(
+				'--thematiq-quick-add-generic-label',
+			)
+		}
+	})
+
+	it('keeps the generic word round and unlabelled without the labelled option', async () => {
+		document.documentElement.style.setProperty(
+			'--thematiq-quick-add-generic-label',
+			'1',
+		)
+		try {
+			installState('mail')
+			await loadScript()
+			expect(document.querySelector('.thematiq-quick-add__label')).toBeNull()
+			expect(
+				document
+					.querySelector('.thematiq-quick-add__button')
+					.getAttribute('aria-label'),
+			).toBe('Quick add')
+		} finally {
+			document.documentElement.style.removeProperty(
+				'--thematiq-quick-add-generic-label',
+			)
+		}
+	})
+
+	it('hides the button on an app without its own create button when the set asks for it', async () => {
+		document.documentElement.style.setProperty(
+			'--thematiq-quick-add-own-only',
+			'1',
+		)
+		try {
+			installState('launchpad')
+			await loadScript()
+			const wrap = document.querySelector('.thematiq-quick-add')
+			expect(wrap).not.toBeNull()
+			expect(wrap.hidden).toBe(true)
+			document.body.insertAdjacentHTML(
+				'beforeend',
+				'<div id="content"><div id="app-navigation-vue"><div class="app-navigation-new"><button>Nieuwe zaak</button></div></div></div>',
+			)
+			document.dispatchEvent(new Event('thematiq:create-actions'))
+			expect(wrap.hidden).toBe(false)
+		} finally {
+			document.documentElement.style.removeProperty(
+				'--thematiq-quick-add-own-only',
+			)
+		}
+	})
+
+	it('writes and shows the create action a page declares without app navigation', async () => {
+		document.documentElement.style.setProperty(
+			'--thematiq-quick-add-labelled',
+			'1',
+		)
+		document.documentElement.style.setProperty(
+			'--thematiq-quick-add-own-only',
+			'1',
+		)
+		try {
+			installState('launchpad')
+			document.body.insertAdjacentHTML('beforeend', '<div id="content"></div>')
+			await loadScript()
+			const wrap = document.querySelector('.thematiq-quick-add')
+			expect(wrap.hidden).toBe(true)
+			document
+				.getElementById('content')
+				.insertAdjacentHTML(
+					'beforeend',
+					'<a hidden data-page-create href="/index.php/apps/pipelinq/leads?action=create"> Nieuwe  lead </a>',
+				)
+			await flush()
+			expect(wrap.hidden).toBe(false)
+			expect(
+				wrap.querySelector('.thematiq-quick-add__label').textContent,
+			).toBe('Nieuwe lead')
+		} finally {
+			document.documentElement.style.removeProperty(
+				'--thematiq-quick-add-labelled',
+			)
+			document.documentElement.style.removeProperty(
+				'--thematiq-quick-add-own-only',
+			)
+		}
+	})
+
+	it('prefers the app navigation create button over a declared one', async () => {
+		document.documentElement.style.setProperty(
+			'--thematiq-quick-add-labelled',
+			'1',
+		)
+		document.body.insertAdjacentHTML(
+			'beforeend',
+			'<div id="content"><div id="app-navigation-vue"><div class="app-navigation-new"><button>Nieuwe zaak</button></div></div>'
+				+ '<a hidden data-page-create href="/x">Nieuwe lead</a></div>',
+		)
+		try {
+			installState('dossiq')
+			await loadScript()
+			expect(
+				document.querySelector('.thematiq-quick-add__label').textContent,
+			).toBe('Nieuwe zaak')
+		} finally {
+			document.documentElement.style.removeProperty(
+				'--thematiq-quick-add-labelled',
+			)
+		}
+	})
+
+	it('keeps the button on every app without the own-only option', async () => {
+		installState('launchpad')
+		await loadScript()
+		expect(document.querySelector('.thematiq-quick-add').hidden).toBe(false)
 	})
 })

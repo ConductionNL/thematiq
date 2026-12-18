@@ -59,6 +59,13 @@ class SearchPlaceholderServiceTest extends TestCase {
 	private int $scripts = 0;
 
 	/**
+	 * The person's language.
+	 *
+	 * @var string
+	 */
+	private string $language = 'en';
+
+	/**
 	 * The service, with the script seam counted.
 	 *
 	 * @return SearchPlaceholderService The service.
@@ -70,9 +77,10 @@ class SearchPlaceholderServiceTest extends TestCase {
 		);
 
 		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory->method('findLanguage')->willReturnCallback(fn () => $this->language);
 		$factory->method('get')->willReturnCallback(function (string $app) {
 			$l10n = $this->createMock(originalClassName: IL10N::class);
-			$l10n->method('t')->willReturnCallback(fn (string $text) => $app.':'.$text);
+			$l10n->method('t')->willReturnCallback(fn (string $text) => ($app === 'emptycatalogue' ? '' : $app . ':' . $text));
 			return $l10n;
 		});
 
@@ -87,7 +95,13 @@ class SearchPlaceholderServiceTest extends TestCase {
 			 * @param LoggerInterface $logger Logger.
 			 * @param SearchPlaceholderServiceTest $test The test counting scripts.
 			 */
-			public function __construct($appConfig, $factory, $initialState, $logger, private SearchPlaceholderServiceTest $test) {
+			public function __construct(
+				$appConfig,
+				$factory,
+				$initialState,
+				$logger,
+				private SearchPlaceholderServiceTest $test,
+			) {
 				parent::__construct($appConfig, $factory, $initialState, $logger);
 			}
 
@@ -122,16 +136,27 @@ class SearchPlaceholderServiceTest extends TestCase {
 		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$this->values = [];
 		$this->scripts = 0;
+		$this->language = 'en';
 	}
 
 	/**
-	 * An app's own text, translated through the app's catalogue (DqKop).
+	 * An app's own text, translated through the app's catalogue (DqHeader).
 	 *
 	 * @return void
 	 */
 	public function testTheAppsOwnTextThroughItsCatalogue(): void {
 		$this->values['dossiq']['search_placeholder'] = 'Search cases, documents or contacts';
 		$this->assertSame(expected: 'dossiq:Search cases, documents or contacts', actual: $this->service()->placeholderFor('dossiq'));
+	}
+
+	/**
+	 * A catalogue that answers an empty string leaves the source text in place.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyTranslationKeepsTheSourceText(): void {
+		$this->values['emptycatalogue']['search_placeholder'] = 'Search records';
+		$this->assertSame(expected: 'Search records', actual: $this->service()->placeholderFor('emptycatalogue'));
 	}
 
 	/**
@@ -180,6 +205,74 @@ class SearchPlaceholderServiceTest extends TestCase {
 		$this->assertSame(expected: 1, actual: $this->scripts);
 
 		$this->service()->inject('files');
+		$this->assertSame(expected: 1, actual: $this->scripts);
+	}
+
+	/**
+	 * Keys that start with `/` name page addresses, through thematiq's catalogue, and never an app.
+	 *
+	 * @return void
+	 */
+	public function testPageEntries(): void {
+		$this->values['thematiq']['search_placeholders'] = json_encode([
+			'launchpad' => 'Search the intranet',
+			'/apps/launchpad/dashboards/' => 'Search all apps',
+			'/' => 'too short',
+			'/apps/x' => '  ',
+		]);
+		$this->assertSame(
+			expected: ['/apps/launchpad/dashboards/' => 'thematiq:Search all apps'],
+			actual: $this->service()->pagePlaceholders()
+		);
+		$this->assertSame(expected: 'launchpad:Search the intranet', actual: $this->service()->placeholderFor('launchpad'));
+	}
+
+	/**
+	 * A language map entry gives the person's language as written, its base
+	 * language for a regional code, else its first entry.
+	 *
+	 * @return void
+	 */
+	public function testALanguageMapEntryGivesThePersonsLanguage(): void {
+		$this->values['thematiq']['search_placeholders'] = json_encode([
+			'launchpad' => ['nl' => 'Zoek op het intranet', 'en' => 'Search the intranet'],
+			'/apps/launchpad/demo-kcc' => ['nl' => 'Zoek in alle apps', 'en' => 'Search all apps'],
+			'dossiq' => ['nl' => ' ', 'de' => 3],
+		]);
+		$this->assertSame(expected: 'Search the intranet', actual: $this->service()->placeholderFor('launchpad'));
+		$this->assertSame(expected: ['/apps/launchpad/demo-kcc' => 'Search all apps'], actual: $this->service()->pagePlaceholders());
+		$this->assertNull(actual: $this->service()->placeholderFor('dossiq'));
+
+		$this->language = 'nl';
+		$this->assertSame(expected: 'Zoek op het intranet', actual: $this->service()->placeholderFor('launchpad'));
+
+		$this->language = 'en_GB';
+		$this->assertSame(expected: 'Search the intranet', actual: $this->service()->placeholderFor('launchpad'));
+
+		$this->language = 'fr';
+		$this->assertSame(expected: 'Zoek op het intranet', actual: $this->service()->placeholderFor('launchpad'));
+	}
+
+	/**
+	 * Page entries alone load the script, with empty words for the app.
+	 *
+	 * @return void
+	 */
+	public function testInjectWithPageEntriesOnly(): void {
+		$this->values['thematiq']['search_placeholders'] = json_encode(['/apps/launchpad/dashboards/' => 'Search all apps']);
+		$calls = [];
+		$this->initialState->expects($this->exactly(count: 2))->method('provideInitialState')
+			->willReturnCallback(function (string $key, mixed $value) use (&$calls): void {
+				$calls[$key] = $value;
+			});
+		$this->service()->inject('files');
+		$this->assertSame(
+			expected: [
+				'search-placeholder' => '',
+				'search-placeholder-pages' => ['/apps/launchpad/dashboards/' => 'thematiq:Search all apps'],
+			],
+			actual: $calls
+		);
 		$this->assertSame(expected: 1, actual: $this->scripts);
 	}
 

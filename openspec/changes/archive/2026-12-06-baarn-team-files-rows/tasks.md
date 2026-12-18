@@ -1,0 +1,3 @@
+- [x] baarn.css section 11
+- [x] tests/vitest/baarnTokenSet.spec.js: padding variable, ink names, no other set
+- [x] Headless Chromium: link blue -> rgb(51, 51, 51), row padding 7px -> 12px

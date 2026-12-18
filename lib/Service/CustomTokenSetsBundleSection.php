@@ -20,9 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
-use OCP\App\IAppManager;
-
 /**
  * Bundle section `customTokenSets`: exports every custom set with its CSS,
  * validates each entry's id, name, CSS and declarations (via
@@ -45,13 +42,13 @@ class CustomTokenSetsBundleSection {
 	 * @param CustomTokenSetService $customSets The custom token set storage.
 	 * @param CustomTokenSetValidator $validator The custom token set declaration validator.
 	 * @param CssParserService $cssParser The CSS parser.
-	 * @param IAppManager $appManager For the app path of the design systems manifest.
+	 * @param CustomTokenSetLineage $lineage Reads a set's design system, provenance and source.
 	 */
 	public function __construct(
 		private readonly CustomTokenSetService $customSets,
 		private readonly CustomTokenSetValidator $validator,
 		private readonly CssParserService $cssParser,
-		private readonly IAppManager $appManager,
+		private readonly CustomTokenSetLineage $lineage,
 	) {
 	}//end __construct()
 
@@ -173,7 +170,7 @@ class CustomTokenSetsBundleSection {
 	 *
 	 * @return array{id?: string, message: string}|null The problem, or null when the shape is fine.
 	 */
-	private function shapeProblem(mixed $set): array|null {
+	private function shapeProblem(mixed $set): ?array {
 		if (is_array($set) === false) {
 			return ['message' => 'Entry must be an object.'];
 		}
@@ -198,7 +195,7 @@ class CustomTokenSetsBundleSection {
 	 *
 	 * @return string|null The problem, or null.
 	 */
-	private function nameProblem(array $set): string|null {
+	private function nameProblem(array $set): ?string {
 		if (trim((string)($set['name'] ?? '')) === '') {
 			return 'Missing "name".';
 		}
@@ -213,7 +210,7 @@ class CustomTokenSetsBundleSection {
 	 *
 	 * @return string|null The problem, or null.
 	 */
-	private function cssProblem(array $set): string|null {
+	private function cssProblem(array $set): ?string {
 		$css = ($set['css'] ?? null);
 		if (is_string($css) === false || $css === '') {
 			return 'Missing or invalid "css".';
@@ -293,10 +290,21 @@ class CustomTokenSetsBundleSection {
 		// off stock Nextcloud came back from a version restore or a bundle as an
 		// NL Design System one, with every layer of that system on top of it.
 		// Allow-listed, like the upload's claim: it decides which stylesheets load.
-		$designSystem = $this->shippedDesignSystem(set: $set);
+		$designSystem = $this->lineage->designSystem(set: $set);
 		if ($designSystem !== null) {
 			$entry['design_system'] = $designSystem;
 		}
+
+		// How the set was made (the own sets table's Made from), allow-listed
+		// so a bundle cannot put arbitrary text in the table.
+		$origin = $this->originOf(set: $set);
+		if ($origin !== null) {
+			$entry['origin'] = $origin;
+		}
+
+		// The gallery entry or multi-brand source it came from; dropped, a
+		// re-import lost the set's link to it.
+		$entry += array_filter(['provenance' => $this->lineage->provenance(set: $set), 'source' => $this->lineage->source(set: $set)]);
 
 		return [
 			'id' => $shape['id'],
@@ -339,39 +347,37 @@ class CustomTokenSetsBundleSection {
 	}//end optionalFields()
 
 	/**
-	 * The design system the set names, when the app ships it.
+	 * The set's origin when it is one the app writes: `{kind: colours}`, `{kind: gallery}` or
+	 * `{kind: file, input: A|B|C|D}`.
 	 *
 	 * @param array<string, mixed> $set The raw entry.
 	 *
-	 * @return string|null The design-system id, or null.
+	 * @return array{kind: string, input?: string}|null The origin, or null.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
-	private function shippedDesignSystem(array $set): string|null {
-		$designSystem = ($set['design_system'] ?? null);
-		if (is_string($designSystem) === true && in_array($designSystem, $this->shippedDesignSystemIds(), true) === true) {
-			return $designSystem;
+	private function originOf(array $set): ?array {
+		$origin = ($set['origin'] ?? null);
+		$kind = null;
+		if (is_array($origin) === true) {
+			$kind = ($origin['kind'] ?? null);
+		}
+
+		if ($kind === 'colours' || $kind === 'gallery') {
+			return ['kind' => $kind];
+		}
+
+		if ($kind === 'file') {
+			$input = ($origin['input'] ?? '');
+			if (in_array($input, ['A', 'B', 'C', 'D'], true) === false) {
+				$input = '';
+			}
+
+			return ['kind' => 'file', 'input' => $input];
 		}
 
 		return null;
-	}//end shippedDesignSystem()
-
-	/**
-	 * The ids of the design systems the app ships, from its design-systems.json.
-	 *
-	 * @return array<int, string> The ids; empty when the manifest is missing or unreadable.
-	 *
-	 * @spec openspec/specs/config-portability/spec.md
-	 */
-	private function shippedDesignSystemIds(): array {
-		$path = $this->appManager->getAppPath(Application::APP_ID) . '/design-systems.json';
-		$manifest = [];
-		if (is_file($path) === true) {
-			$manifest = json_decode((string)file_get_contents($path), true);
-		}
-
-		$ids = array_column(array_filter((array)$manifest, 'is_array'), 'id');
-
-		return array_values(array_filter($ids, 'is_string'));
-	}//end shippedDesignSystemIds()
+	}//end originOf()
 
 	/**
 	 * Write every resolved custom set.

@@ -459,6 +459,7 @@ class MultiBrandImportService {
 				'declarations' => $plan['accepted'],
 				'css' => $plan['css'],
 				'theming' => $plan['theming'],
+				'origin' => ['kind' => 'file', 'input' => (string)($plan['inputKind'] ?? '')],
 			]
 		);
 	}//end newSet()

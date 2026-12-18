@@ -62,4 +62,35 @@ final class AppFilePath {
 
 		return rtrim($root, '/') . '/' . $name;
 	}//end join()
+
+	/**
+	 * The path of an existing file, or null when it is not a file lexically inside the directory (no `..`; a symlink under the directory is followed).
+	 *
+	 * For a path a directory scan produced, where there is no name to check but the
+	 * result must still lie under the directory.
+	 *
+	 * @param string $root The directory.
+	 * @param string $path The absolute path to check.
+	 *
+	 * @return string|null The resolved path.
+	 *
+	 * @psalm-taint-escape file
+	 * @psalm-taint-escape ssrf
+	 * @psalm-taint-escape url_component
+	 * @psalm-taint-escape url_path
+	 *
+	 * @spec openspec/specs/runtime-file-storage/spec.md
+	 */
+	public function within(string $root, string $path): ?string {
+		$prefix = rtrim($root, '/') . '/';
+		if (str_starts_with($path, $prefix) === false || preg_match('#(^|/)\.\.(/|$)#', $path) === 1) {
+			return null;
+		}
+
+		if (is_file($path) === false) {
+			return null;
+		}
+
+		return $path;
+	}//end within()
 }//end class

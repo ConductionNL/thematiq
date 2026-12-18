@@ -1,21 +1,27 @@
 /**
  * Header style "workplace": the brand block at the start of the top bar (the
- * DqKop board) for the apps that draw none of their own: Files, Mail,
+ * DqHeader board) for the apps that draw none of their own: Files, Mail,
  * Calendar, Deck and every other app.
  *
  * The block is the one @conduction/nextcloud-vue's CnBrandBar draws for a
  * Conduction app: a 237px link to the app with the set's emblem, the
  * organisation (Nextcloud's theming name) over the app's name, then a thin
  * divider. The emblem comes from the capabilities thematiq publishes
- * (`nldesign.logos.emblem`), the app's name and link from Nextcloud's own
- * navigation entry for the open app.
+ * (`nldesign.logos.emblem`), the page's name and link from Nextcloud's own
+ * navigation entry for the open app, or, on a page without an open app,
+ * from the active entry of Nextcloud's settings navigation
+ * (`core/settingsNavEntries`, which the account menu reads too), such as
+ * "Personal settings", translated as Nextcloud translates it. With neither,
+ * the block shows the emblem and the organisation alone, never an empty name.
  *
- * An app that draws its own brand wins: when CnBrandBar's host
- * (`.cn-brand-bar-host`) is in the bar, or the app's navigation carries the
- * brand (`.cn-app-nav__brand`), this block is not drawn, and it is taken out
- * again when either appears later. Without an open app, or without a name to
- * show, nothing is drawn and the bar keeps what css/header-workplace.css and
- * css/workplace-apps/brand.css give it.
+ * The block is the one top bar brand on every page. Only an older
+ * nextcloud-vue that still mounts CnBrandBar's host (`.cn-brand-bar-host`) in
+ * the bar keeps the block out, so the bar never shows two brands; a brand in
+ * the app's navigation (`.cn-app-nav__brand`) no longer takes the top bar's
+ * brand away, so an app with brand placement 'nav' starts its bar as every
+ * other page does. With nothing to show at all (no emblem,
+ * no organisation, no name), nothing is drawn and the bar keeps the fallback
+ * css/header-workplace.css gives it.
  *
  * While the block is in the bar, the bar is marked `data-thematiq-brand`.
  * The block is drawn only when css/header-workplace.css styles it, so a
@@ -25,11 +31,14 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/workplace-layout/spec.md
+ * @spec openspec/specs/workplace-header-brand/spec.md#requirement-every-app-gets-the-brand-block-in-the-workplace-bar-req-tqwh-001
+ * @spec openspec/specs/workplace-header-brand/spec.md#requirement-one-top-bar-brand-on-every-page-req-tqwh-002
  */
 ;(function thematiqHeaderBrandInit() {
 	var HOST_CLASS = 'thematiq-brand-host'
 	var BRAND_ATTR = 'data-thematiq-brand'
-	var OWN_BRAND = '#header > .cn-brand-bar-host, .cn-app-nav__brand'
+	var OWN_BRAND = '#header > .cn-brand-bar-host'
+	var PAGE_NAME_ATTR = 'data-page-name'
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', thematiqHeaderBrandMain)
@@ -55,38 +64,239 @@
 	}
 
 	/**
-	 * What the block shows: the emblem, the organisation and the open app.
+	 * The active entry of one of Nextcloud's navigation states (an object
+	 * keyed by id, or a list), or null.
 	 *
-	 * @return {{emblem: string, caption: string, name: string, href: string}|null} The brand, or null without an open app.
-	 * @spec openspec/specs/workplace-layout/spec.md
+	 * @param {*} entries The state.
+	 * @return {object|null} The active entry with a name.
+	 * @spec openspec/specs/workplace-header-brand/spec.md#requirement-every-app-gets-the-brand-block-in-the-workplace-bar-req-tqwh-001
 	 */
-	function resolveBrand() {
-		var apps = readState('core', 'apps', null)
-		var open = null
-		if (apps !== null && typeof apps === 'object') {
-			Object.keys(apps).forEach(function (key) {
-				if (open === null && apps[key] && apps[key].active === true) {
-					open = apps[key]
-				}
-			})
+	function activeEntry(entries) {
+		if (entries === null || typeof entries !== 'object') {
+			return null
 		}
+		var found = null
+		Object.keys(entries).forEach(function (key) {
+			var entry = entries[key]
+			if (
+				found === null
+				&& entry
+				&& entry.active === true
+				&& typeof entry.name === 'string'
+				&& entry.name.trim() !== ''
+			) {
+				found = entry
+				if (typeof entry.id !== 'string' || entry.id === '') {
+					found = Object.assign({}, entry, { id: String(key) })
+				}
+			}
+		})
+		return found
+	}
+
+	/**
+	 * The path of a navigation href without its query, its front controller and a trailing slash.
+	 *
+	 * @param {string} href The href or the page path.
+	 * @return {string} The path, such as `/settings/user/personal-info`.
+	 * @spec openspec/specs/workplace-header-brand/spec.md#requirement-every-app-gets-the-brand-block-in-the-workplace-bar-req-tqwh-001
+	 */
+	function routeOf(href) {
+		return String(href)
+			.split('?')[0]
+			.split('#')[0]
+			.replace(/^.*?\/index\.php(?=\/)/, '')
+			.replace(/\/+$/, '')
+	}
+
+	/**
+	 * The settings entry the page belongs to when Nextcloud marks none active. Nextcloud 34 marks
+	 * the Apps entry active but not Personal or Administration settings, so their pages would name no
+	 * section. The entry whose href is the longest prefix of the page path wins; else the entry that
+	 * shares the page's first two path parts (`/settings/admin/overview` for `/settings/admin/theming`).
+	 *
+	 * @param {*} entries The `core/settingsNavEntries` state (an object keyed by id, or a list).
+	 * @param {string} pathname The page path.
+	 * @return {object|null} The entry with a name, or null.
+	 * @spec openspec/specs/workplace-header-brand/spec.md#requirement-every-app-gets-the-brand-block-in-the-workplace-bar-req-tqwh-001
+	 */
+	function routeEntry(entries, pathname) {
 		if (
-			open === null
-			|| typeof open.name !== 'string'
-			|| open.name.trim() === ''
+			entries === null
+			|| typeof entries !== 'object'
+			|| typeof pathname !== 'string'
 		) {
 			return null
 		}
+		var page = routeOf(pathname)
+		var section = page.split('/').slice(0, 3).join('/')
+		var best = null
+		var bestLength = -1
+		var sibling = null
+		Object.keys(entries).forEach(function (key) {
+			var entry = entries[key]
+			if (
+				!entry
+				|| typeof entry.name !== 'string'
+				|| entry.name.trim() === ''
+				|| typeof entry.href !== 'string'
+				|| entry.href === ''
+			) {
+				return
+			}
+			var route = routeOf(entry.href)
+			if (route === '') {
+				return
+			}
+			if (
+				(page === route || page.indexOf(route + '/') === 0)
+				&& route.length > bestLength
+			) {
+				best = entry
+				bestLength = route.length
+			}
+			if (
+				sibling === null
+				&& section.split('/').length === 3
+				&& route.split('/').slice(0, 3).join('/') === section
+			) {
+				sibling = entry
+			}
+		})
+		return best || sibling
+	}
+
+	/**
+	 * What the block shows: the emblem, the organisation and the page's name:
+	 * the open app's, else the active settings section's, else none.
+	 *
+	 * @return {{emblem: string, caption: string, slogan: string, name: string, href: string}|null} The brand, or null with nothing to show.
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 * @spec openspec/specs/workplace-header-brand/spec.md#requirement-every-app-gets-the-brand-block-in-the-workplace-bar-req-tqwh-001
+	 */
+	function resolveBrand() {
+		var settings = readState('core', 'settingsNavEntries', null)
+		var openApp = activeEntry(readState('core', 'apps', null))
+		var open =
+			openApp
+			|| activeEntry(settings)
+			|| routeEntry(settings, window.location ? window.location.pathname : '')
 
 		var capabilities = readState('core', 'capabilities', {}) || {}
 		var logos = (capabilities.nldesign && capabilities.nldesign.logos) || {}
 		var theming = capabilities.theming || {}
-
-		return {
+		var brand = {
 			emblem: typeof logos.emblem === 'string' ? logos.emblem : '',
 			caption: typeof theming.name === 'string' ? theming.name.trim() : '',
-			name: open.name.trim(),
-			href: typeof open.href === 'string' ? open.href : '',
+			slogan: typeof theming.slogan === 'string' ? theming.slogan.trim() : '',
+			name: open !== null ? open.name.trim() : '',
+			href: open !== null && typeof open.href === 'string' ? open.href : '',
+			appId: openApp !== null ? openApp.id : '',
+		}
+		if (brand.emblem === '' && brand.caption === '' && brand.name === '') {
+			return null
+		}
+		if (brand.href === '') {
+			brand.href =
+				(window.OC && typeof OC.webroot === 'string' ? OC.webroot : '') + '/'
+		}
+		return brand
+	}
+
+	/**
+	 * The name the page gives itself: `data-page-name` on the root element,
+	 * which an app sets for the page it shows (LaunchPad: a dashboard opened
+	 * by its address) and removes when it leaves that page. Shown only by a
+	 * set that asks for it (`--thematiq-brand-name: menu`). Empty without one.
+	 *
+	 * @return {string} The page's name, trimmed, or ''.
+	 * @spec openspec/changes/header-brand-name-sources/specs/workplace-header-brand/spec.md
+	 */
+	function pageName() {
+		var value = document.documentElement.getAttribute(PAGE_NAME_ATTR)
+		return typeof value === 'string' ? value.trim() : ''
+	}
+
+	/**
+	 * The title the apps menu gives the open app (thematiq's `app-menu` state:
+	 * `groups[].apps[]`, `{id, title}`), or '' when it gives none.
+	 *
+	 * @param {string} appId The open app's id.
+	 * @return {string} The menu's title, trimmed, or ''.
+	 * @spec openspec/changes/header-brand-name-sources/specs/workplace-header-brand/spec.md
+	 */
+	function menuTitle(appId) {
+		if (typeof appId !== 'string' || appId === '') {
+			return ''
+		}
+		var menu = readState('thematiq', 'app-menu', null)
+		var groups = menu && Array.isArray(menu.groups) ? menu.groups : []
+		for (var i = 0; i < groups.length; i++) {
+			var apps =
+				groups[i] && Array.isArray(groups[i].apps) ? groups[i].apps : []
+			for (var j = 0; j < apps.length; j++) {
+				var app = apps[j]
+				if (
+					app
+					&& app.id === appId
+					&& typeof app.title === 'string'
+					&& app.title.trim() !== ''
+				) {
+					return app.title.trim()
+				}
+			}
+		}
+		return ''
+	}
+
+	/**
+	 * Which name the block shows for the open app: `menu` when the active
+	 * sheets set `--thematiq-brand-name: menu` on the host (a set whose apps
+	 * menu renames apps, so the bar says what the menu says), else the
+	 * navigation entry's name, as always.
+	 *
+	 * @param {CSSStyleDeclaration} style The host's computed style.
+	 * @return {string} `menu` or `navigation`.
+	 * @spec openspec/changes/header-brand-name-sources/specs/workplace-header-brand/spec.md
+	 */
+	function nameSource(style) {
+		return style.getPropertyValue('--thematiq-brand-name').trim() === 'menu'
+			? 'menu'
+			: 'navigation'
+	}
+
+	/**
+	 * Write the name the block shows. When the sheets ask for it: the page's
+	 * own name, else the menu's title; else, and for every other set, the
+	 * navigation entry's name.
+	 * Without any, the name element goes, never an empty name.
+	 *
+	 * @param {HTMLElement} host The host.
+	 * @param {{name: string, appId: string}} brand The brand.
+	 * @param {boolean} fromMenu Whether the sheets ask for the menu's title.
+	 * @spec openspec/changes/header-brand-name-sources/specs/workplace-header-brand/spec.md
+	 */
+	function applyName(host, brand, fromMenu) {
+		var text = host.querySelector('.thematiq-brand__text')
+		if (text === null) {
+			return
+		}
+		var wanted =
+			(fromMenu ? pageName() || menuTitle(brand.appId) : '') || brand.name
+		var name = text.querySelector('.thematiq-brand__name')
+		if (wanted === '') {
+			if (name !== null) {
+				text.removeChild(name)
+			}
+			return
+		}
+		if (name === null) {
+			name = document.createElement('strong')
+			name.className = 'thematiq-brand__name'
+			text.appendChild(name)
+		}
+		if (name.textContent !== wanted) {
+			name.textContent = wanted
 		}
 	}
 
@@ -103,7 +313,7 @@
 
 		var link = document.createElement('a')
 		link.className = 'thematiq-brand'
-		link.href = brand.href || '#'
+		link.href = brand.href
 
 		if (brand.emblem !== '') {
 			// Decorative beside the name: the name already says whose app it is.
@@ -122,10 +332,12 @@
 			caption.textContent = brand.caption
 			text.appendChild(caption)
 		}
-		var name = document.createElement('strong')
-		name.className = 'thematiq-brand__name'
-		name.textContent = brand.name
-		text.appendChild(name)
+		if (brand.name !== '') {
+			var name = document.createElement('strong')
+			name.className = 'thematiq-brand__name'
+			name.textContent = brand.name
+			text.appendChild(name)
+		}
 		link.appendChild(text)
 		host.appendChild(link)
 
@@ -141,24 +353,57 @@
 	 * Whether css/header-workplace.css styles the block: its rule for the
 	 * host sets `--thematiq-brand-block: 1`.
 	 *
-	 * @param {HTMLElement} host The host, in the bar.
+	 * @param {CSSStyleDeclaration} style The host's computed style.
 	 * @return {boolean} True when the sheet's rules reach it.
 	 * @spec openspec/specs/workplace-layout/spec.md
 	 */
-	function styled(host) {
-		return (
-			window
-				.getComputedStyle(host)
-				.getPropertyValue('--thematiq-brand-block')
-				.trim() === '1'
-		)
+	function styled(style) {
+		return style.getPropertyValue('--thematiq-brand-block').trim() === '1'
 	}
 
 	/**
-	 * Draw the block when the open app has no brand of its own, and keep it
-	 * first in the bar.
+	 * Which theming text the caption shows: `slogan` when the active sheets set
+	 * `--thematiq-brand-caption: slogan` on the host (a set whose organisation
+	 * differs from its brand name), else the theming name, as always.
+	 *
+	 * @param {CSSStyleDeclaration} style The host's computed style.
+	 * @return {string} `slogan` or `name`.
+	 * @spec openspec/specs/workplace-header-brand/spec.md
+	 */
+	function captionSource(style) {
+		return style.getPropertyValue('--thematiq-brand-caption').trim() === 'slogan'
+			? 'slogan'
+			: 'name'
+	}
+
+	/**
+	 * Show the slogan in the caption when the sheets ask for it and theming has one.
+	 *
+	 * @param {HTMLElement} host The host, in the bar.
+	 * @param {CSSStyleDeclaration} style The host's computed style.
+	 * @param {{caption: string, slogan: string}} brand The brand.
+	 * @spec openspec/specs/workplace-header-brand/spec.md
+	 */
+	function applyCaptionSource(host, style, brand) {
+		if (brand.slogan === '' || captionSource(style) !== 'slogan') {
+			return
+		}
+		var caption = host.querySelector('.thematiq-brand__caption')
+		if (caption === null) {
+			caption = document.createElement('span')
+			caption.className = 'thematiq-brand__caption'
+			var text = host.querySelector('.thematiq-brand__text')
+			text.insertBefore(caption, text.firstChild)
+		}
+		caption.textContent = brand.slogan
+	}
+
+	/**
+	 * Draw the block on every page, unless an older CnBrandBar host already
+	 * sits in the bar, and keep it first in the bar.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md
+	 * @spec openspec/specs/workplace-header-brand/spec.md#requirement-one-top-bar-brand-on-every-page-req-tqwh-002
 	 */
 	function thematiqHeaderBrandMain() {
 		if (typeof OCP === 'undefined' || !OCP.InitialState) {
@@ -176,6 +421,7 @@
 		var host = buildBrand(brand)
 		// Whether the sheet styles the block cannot change while the page lives, so it is read once.
 		var sheetStylesBlock = null
+		var fromMenu = false
 		var sync = function () {
 			if (document.querySelector(OWN_BRAND) !== null) {
 				if (host.parentNode !== null) {
@@ -190,13 +436,19 @@
 			// A browser that still holds an older css/header-workplace.css has
 			// no rules for the block and would draw the emblem at full size.
 			if (sheetStylesBlock === null) {
-				sheetStylesBlock = styled(host)
+				var style = window.getComputedStyle(host)
+				sheetStylesBlock = styled(style)
+				if (sheetStylesBlock) {
+					applyCaptionSource(host, style, brand)
+					fromMenu = nameSource(style) === 'menu'
+				}
 			}
 			if (!sheetStylesBlock) {
 				header.removeChild(host)
 				header.removeAttribute(BRAND_ATTR)
 				return
 			}
+			applyName(host, brand, fromMenu)
 			if (!header.hasAttribute(BRAND_ATTR)) {
 				header.setAttribute(BRAND_ATTR, '')
 			}
@@ -246,6 +498,15 @@
 					sync()
 				})
 			}).observe(document.body, { childList: true, subtree: true })
+			// An app that moves between its pages without a reload renames the brand on the root.
+			new MutationObserver(function () {
+				if (host.parentNode !== null) {
+					applyName(host, brand, fromMenu)
+				}
+			}).observe(document.documentElement, {
+				attributes: true,
+				attributeFilter: [PAGE_NAME_ATTR],
+			})
 		}
 	}
 })()

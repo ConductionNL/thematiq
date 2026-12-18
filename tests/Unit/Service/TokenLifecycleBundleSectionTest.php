@@ -138,4 +138,16 @@ class TokenLifecycleBundleSectionTest extends TestCase {
 			$this->assertSame(expected: $expected, actual: [$applied, $this->calls], message: (string)json_encode($resolved));
 		}
 	}//end testApplyGolden()
+	/**
+	 * The summary of nothing resolved is empty; otherwise it counts each section.
+	 *
+	 * @return void
+	 */
+	public function testSummary(): void {
+		$this->assertSame(expected: [], actual: $this->section()->summary(resolved: null));
+		$this->assertSame(
+			expected: ['ownTokens' => ['applied' => true, 'count' => 2], 'tokenDeprecations' => ['applied' => false, 'count' => 0]],
+			actual: $this->section()->summary(resolved: ['ownTokens' => ['a' => 1, 'b' => 2], 'tokenDeprecations' => null])
+		);
+	}//end testSummary()
 }//end class

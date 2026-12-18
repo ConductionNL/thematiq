@@ -58,7 +58,7 @@ async function escapeReturnsFocus(page: Page, opener: Locator): Promise<void> {
 }
 
 test.describe('the dialogs of the admin Theming page', () => {
-	test('TqTerugNaarNextcloud opens from Back to Nextcloud, Cancel and Escape close it', async ({
+	test('TqBackToNextcloud opens from Back to Nextcloud, Cancel and Escape close it', async ({
 		page,
 	}) => {
 		await openAt(page)
@@ -79,10 +79,10 @@ test.describe('the dialogs of the admin Theming page', () => {
 		await escapeReturnsFocus(page, opener)
 	})
 
-	test('TqBasistokens unlocks the base tokens on confirm, and Escape leaves them locked', async ({
+	test('TqBaseTokens unlocks the base tokens on confirm, and Escape leaves them locked', async ({
 		page,
 	}) => {
-		await openAt(page)
+		await openAt(page, 'components')
 		const box = page.locator('#nldesign-base-unlock')
 		const label = page.locator('label[for=nldesign-base-unlock]')
 		await expect(box).not.toBeChecked()
@@ -103,10 +103,10 @@ test.describe('the dialogs of the admin Theming page', () => {
 		await expect(box).not.toBeChecked()
 	})
 
-	test('TqOverridesUploaden opens from Import, offers the file, and Escape closes it', async ({
+	test('TqUploadOverrides opens from Import, offers the file, and Escape closes it', async ({
 		page,
 	}) => {
-		await openAt(page)
+		await openAt(page, 'components')
 		const opener = page.locator('#nldesign-import-btn')
 		await opener.click()
 		const dialog = openDialog(page)
@@ -115,10 +115,10 @@ test.describe('the dialogs of the admin Theming page', () => {
 		await escapeReturnsFocus(page, opener)
 	})
 
-	test('TqOverridesOpslaan or TqNieuwThema opens when an edited token is saved, and Escape keeps the edit unsaved', async ({
+	test('TqSaveOverrides or TqNewTheme opens when an edited token is saved, and Escape keeps the edit unsaved', async ({
 		page,
 	}) => {
-		await openAt(page)
+		await openAt(page, 'components')
 		// With "do not ask again" stored, Save would write without a dialog.
 		const asks = await page.evaluate(() =>
 			['nldesign-confirm-save-theme', 'nldesign-confirm-save-stock'].every(
@@ -143,7 +143,7 @@ test.describe('the dialogs of the admin Theming page', () => {
 		await field.dispatchEvent('input')
 		const save = page.locator('#nldesign-save-btn')
 		await save.click()
-		// On the stock theme the question is TqNieuwThema, on any other set TqOverridesOpslaan.
+		// On the stock theme the question is TqNewTheme, on any other set TqSaveOverrides.
 		const dialog = openDialog(page)
 		await expect(dialog).toBeVisible()
 		const stock =
@@ -160,8 +160,10 @@ test.describe('the dialogs of the admin Theming page', () => {
 		await expect(page.locator('#nldesign-save-status')).toHaveText(/unsaved/i)
 	})
 
-	test('TqTokenToevoegen and TqTokenUitfaseren add, deprecate, withdraw and remove an own token', async ({
+	test('TqAddToken and TqDeprecateToken add, deprecate, withdraw and remove an own token', async ({
 		page,
+		playwright,
+		baseURL,
 	}) => {
 		const slug = 'e2e-dialog-probe-' + Date.now()
 		const name = '--nldesign-org-' + slug
@@ -191,7 +193,9 @@ test.describe('the dialogs of the admin Theming page', () => {
 			})
 			await expect(row).toBeVisible()
 
-			await row.getByRole('button', { name: 'Deprecate ' + name }).click()
+			// Row actions sit behind the row's menu since TqOwnTokens (#2267).
+			await row.getByRole('button', { name: 'Actions for ' + name }).click()
+			await row.getByRole('menuitem', { name: 'Deprecate ' + name }).click()
 			const deprecationDialog = page.locator('#nldesign-deprecation-dialog')
 			await expect(
 				deprecationDialog.locator('input[name="token"]'),
@@ -207,43 +211,53 @@ test.describe('the dialogs of the admin Theming page', () => {
 			await expect(deprecated).toBeVisible()
 
 			await deprecated
-				.getByRole('button', { name: 'Withdraw the deprecation of ' + name })
+				.getByRole('button', {
+					name: 'Actions for the deprecation of ' + name,
+				})
+				.click()
+			await deprecated
+				.getByRole('menuitem', {
+					name: 'Withdraw the deprecation of ' + name,
+				})
 				.click()
 			await expect(deprecated).toHaveCount(0)
-			await page
-				.locator('#nldesign-own-token-list tr', { hasText: name })
-				.getByRole('button', { name: 'Remove ' + name })
+			const tokenRow = page.locator('#nldesign-own-token-list tr', {
+				hasText: name,
+			})
+			await tokenRow
+				.getByRole('button', { name: 'Actions for ' + name })
 				.click()
+			await tokenRow.getByRole('menuitem', { name: 'Remove ' + name }).click()
 			await expect(
 				page.locator('#nldesign-own-token-list tr', { hasText: name }),
 			).toHaveCount(0)
 		} finally {
-			await page.evaluate(async (token) => {
-				const oc = (
-					window as unknown as {
-						OC: {
-							generateUrl: (p: string) => string
-							requestToken: string
-						}
-					}
-				).OC
-				const headers = { requesttoken: oc.requestToken }
-				const base = '/apps/thematiq/settings/tokens'
-				await fetch(
-					oc.generateUrl(
-						base + '/deprecations/' + encodeURIComponent(token),
-					),
-					{ method: 'DELETE', headers },
-				)
-				await fetch(
-					oc.generateUrl(base + '/own/' + encodeURIComponent(token)),
-					{ method: 'DELETE', headers },
-				)
-			}, name)
+			// A fresh client, not the page: when the test times out its page is
+			// already closed, and a cleanup through it left the probe token in
+			// custom-overrides.css for every later spec.
+			const user = process.env.NC_ADMIN_USER ?? 'admin'
+			const password = process.env.NC_ADMIN_PASS ?? 'admin'
+			const api = await playwright.request.newContext({
+				baseURL,
+				extraHTTPHeaders: {
+					Authorization:
+						'Basic '
+						+ Buffer.from(user + ':' + password).toString('base64'),
+					'OCS-APIRequest': 'true',
+					Accept: 'application/json',
+				},
+			})
+			const base = '/index.php/apps/thematiq/settings/tokens'
+			try {
+				await api.delete(base + '/deprecations/' + encodeURIComponent(name))
+				await api.delete(base + '/own/' + encodeURIComponent(name))
+			} finally {
+				await api.dispose()
+			}
 		}
 	})
 
-	test('TqVersieHerstellen opens from a version in the log, Cancel and Escape close it', async ({
+	test('TqRestoreVersion opens from a version in the log, Cancel and Escape close it', async ({
 		page,
 	}) => {
 		// The log answers with one version and its preview; the restore itself
@@ -301,7 +315,7 @@ test.describe('the dialogs of the admin Theming page', () => {
 		await escapeReturnsFocus(page, restore)
 	})
 
-	test('TqMerkenKiezen opens after uploading a file with several brands, and Escape imports nothing', async ({
+	test('TqChooseBrands opens after uploading a file with several brands, and Escape imports nothing', async ({
 		page,
 	}) => {
 		// The upload is answered here with two brands; nothing reaches the server.
@@ -340,9 +354,15 @@ test.describe('the dialogs of the admin Theming page', () => {
 		expect(uploads).toBe(1)
 	})
 
-	test('the font delete dialog (TqLettertypen) opens from Delete, and Cancel and Escape keep the font', async ({
+	test('the font delete dialog (TqFonts) opens from Delete, and Cancel and Escape keep the font', async ({
 		page,
 	}) => {
+		// The page's first reads come with its render; this test stubs one, so the page fetches.
+		await page.addInitScript(() => {
+			;(
+				window as unknown as { ThematiqBootReadsOff: boolean }
+			).ThematiqBootReadsOff = true
+		})
 		// The uploaded-fonts list is answered with one font; a delete is refused here.
 		await page.route(
 			(url) => url.pathname.endsWith('/apps/thematiq/settings/fonts'),
@@ -381,13 +401,13 @@ test.describe('the dialogs of the admin Theming page', () => {
 		await escapeReturnsFocus(page, remove)
 	})
 
-	test('TqThemingBijwerken and TqNieuwThema close on Escape and give focus back', async ({
+	test('TqUpdateTheming and TqNewTheme close on Escape and give focus back', async ({
 		page,
 	}) => {
 		// Their real triggers apply a token set or save over the stock theme,
 		// which changes the shared instance; the frame's behaviour is checked
 		// by opening them as admin.js does.
-		await openAt(page)
+		await openAt(page, 'components')
 		const opener = page.locator('#nldesign-import-btn')
 		await opener.focus()
 		await page.evaluate(() => {

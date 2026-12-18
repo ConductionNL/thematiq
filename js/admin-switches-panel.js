@@ -1,5 +1,5 @@
 /**
- * Scheduled switches (the TqWissels board), the panel of the Theming page at
+ * Scheduled switches (the TqSwitches board), the panel of the Theming page at
  * #switches. js/admin.js plans, lists and cancels the switches and sends what
  * it loaded as `thematiq:scheduled-switches`; this script writes the counts in
  * the header and above the table, and the background-job mode as a pill.
@@ -10,6 +10,23 @@
  * @spec openspec/changes/admin-pages-as-the-tq-boards/specs/admin-settings/spec.md
  */
 ;(function thematiqSwitchesPanel() {
+	/**
+	 * The user's Nextcloud locale as a BCP 47 tag (en_GB -> en-GB), so dates
+	 * and numbers follow the locale set in Personal settings, not the browser.
+	 *
+	 * @return {string|undefined} The tag; undefined lets the browser decide.
+	 */
+	function userLocale() {
+		var root = document.documentElement
+		var tag = (root.getAttribute('data-locale') || root.lang || '')
+			.replace(/@.*/, '')
+			.replace(/_/g, '-')
+		try {
+			return tag !== '' ? Intl.getCanonicalLocales(tag)[0] : undefined
+		} catch (e) {
+			return undefined
+		}
+	}
 	var loaded = null
 
 	/**
@@ -56,7 +73,13 @@
 				return entry.startAt
 			})
 			.sort()[0]
-		var day = new Date(next).toLocaleDateString([], {
+		// A start that passed waits for the background job, not for its date (#2575).
+		if (new Date(next) <= new Date()) {
+			return tr('{count} scheduled, the next starts on the next run', {
+				count: planned.length,
+			})
+		}
+		var day = new Date(next).toLocaleDateString(userLocale(), {
 			day: 'numeric',
 			month: 'long',
 			year: 'numeric',
@@ -109,6 +132,13 @@
 							? ''
 							: 'Cron'
 			mode.hidden = cron === ''
+			if (cron !== '') {
+				// The board's check (cron, webcron) or alert (AJAX) before the mode.
+				var mark = document.createElement('span')
+				mark.className = 'thematiq-contrast-panel__pill-icon'
+				mark.setAttribute('aria-hidden', 'true')
+				mode.insertBefore(mark, mode.firstChild)
+			}
 			mode.classList.toggle(
 				'thematiq-contrast-panel__pill--pass',
 				cron !== '' && cron !== 'ajax',
@@ -122,9 +152,7 @@
 			window.ThematiqPanels !== undefined
 			&& window.ThematiqPanels.current() === 'switches'
 		) {
-			var intro = document.querySelector(
-				'#thematiq-page-header .thematiq-page-header__intro',
-			)
+			var intro = document.querySelector('#thematiq-lead-line')
 			if (intro !== null) {
 				intro.textContent = line()
 			}
@@ -142,6 +170,7 @@
 		plan.className =
 			'thematiq-page-header__action thematiq-page-header__action--primary'
 		plan.textContent = tr('Plan a switch')
+		plan.dataset.thematiqIcon = 'plus'
 		plan.addEventListener('click', function () {
 			var field = document.getElementById('nldesign-scheduled-set')
 			if (field !== null) {
@@ -151,9 +180,35 @@
 		return [plan]
 	}
 
+	/**
+	 * Point "To the active token set" in the side card Now active at the set active now.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-is-drawn-as-tqtheming-req-aset-101
+	 * @param {string|undefined} id The active set's id.
+	 * @return {void}
+	 */
+	function pointAtActive(id) {
+		var link = document.querySelector('.thematiq-switches-panel__to-active')
+		if (link !== null && typeof id === 'string' && id !== '') {
+			link.setAttribute('href', '#set/' + encodeURIComponent(id))
+		}
+	}
+
 	document.addEventListener('thematiq:scheduled-switches', function (event) {
 		loaded = event.detail || null
+		pointAtActive(
+			loaded !== null && loaded.status
+				? loaded.status.activeTokenSet
+				: undefined,
+		)
 		render()
+	})
+
+	// A preview in the admin's own session changes nothing for the organisation.
+	document.addEventListener('thematiq:theme-applied', function (event) {
+		if (event.detail && event.detail.preview !== true) {
+			pointAtActive(event.detail.tokenSet)
+		}
 	})
 
 	if (window.ThematiqPanels !== undefined) {

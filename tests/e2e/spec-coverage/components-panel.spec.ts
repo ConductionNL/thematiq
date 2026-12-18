@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Components and tokens (TqComponenten), the panel of the Theming page at
- * #components, and #components/own on Your components (TqEigenComponent): it
+ * Components and tokens (TqComponents), the panel of the Theming page at
+ * #components, and #components/own on Your components (TqOwnComponent): it
  * shows the overview's component selector, preview and token editor, its
  * header carries Download, More and Save, and closing it gives the instrument
  * back to the overview. Read-only: nothing here saves.
@@ -36,9 +36,7 @@ test.describe('the components and tokens panel', () => {
 		page,
 	}) => {
 		await page.goto(THEMING_URL + '#components')
-		const actions = page.locator(
-			'#thematiq-page-header .thematiq-page-header__actions',
-		)
+		const actions = page.locator('#thematiq-tab-actions')
 		await expect(
 			actions.getByRole('button', { name: 'Download', exact: true }),
 		).toBeVisible()
@@ -55,7 +53,8 @@ test.describe('the components and tokens panel', () => {
 		await expect(more).toBeFocused()
 	})
 
-	test('closing the panel gives the instrument back to the overview', async ({
+	// @e2e openspec/specs/admin-settings/spec.md#the-token-editor-has-one-home
+	test('the instrument stays in the panel, and General holds no token editor', async ({
 		page,
 	}) => {
 		await page.goto(THEMING_URL)
@@ -73,11 +72,36 @@ test.describe('the components and tokens panel', () => {
 			page.locator('section[data-thematiq-panel="components"]'),
 		).toBeHidden()
 		await expect(
-			page.locator('#nldesign-settings > #nldesign-token-editor'),
+			page.locator(
+				'section[data-thematiq-panel="components"] #nldesign-token-editor',
+			),
 		).toBeAttached()
 		await expect(
-			page.locator('#nldesign-settings > #nldesign-preview'),
-		).toBeAttached()
+			page.locator('#thematiq-tab-general #nldesign-token-editor'),
+		).toHaveCount(0)
+		await expect(
+			page.locator('#thematiq-tab-general #nldesign-preview'),
+		).toHaveCount(0)
+	})
+
+	test("#tokens and the preview's own fragment open the panel", async ({
+		page,
+	}) => {
+		const panel = page.locator('section[data-thematiq-panel="components"]')
+		await page.goto(THEMING_URL + '#tokens')
+		await expect(panel.locator('#nldesign-token-editor')).toBeVisible()
+		await page.goto(THEMING_URL + '#preview=status/primary-button')
+		await page.reload()
+		await expect(panel.locator('#nldesign-preview')).toBeVisible()
+		await expect(page.locator('#thematiq-tab-button-tokens')).toHaveAttribute(
+			'aria-selected',
+			'true',
+		)
+		await expect(
+			panel.locator('.nldesign-pg-chip[data-label="Primary button"]'),
+		).toHaveAttribute('aria-pressed', 'true')
+		// The selection stays in the address, so the link can be shared.
+		await expect(page).toHaveURL(/#preview=status\/primary-button$/)
 	})
 
 	test('#components/own opens Your components, and More leads there', async ({
@@ -92,9 +116,7 @@ test.describe('the components and tokens panel', () => {
 
 		await page.goto(THEMING_URL + '#components')
 		await expect(panel.locator('.nldesign-pg-selector')).toBeVisible()
-		const actions = page.locator(
-			'#thematiq-page-header .thematiq-page-header__actions',
-		)
+		const actions = page.locator('#thematiq-tab-actions')
 		await actions.locator('.thematiq-page-header__more').click()
 		await actions.getByRole('menuitem', { name: /Own component/ }).click()
 		await expect(page).toHaveURL(/#components\/own$/)

@@ -89,6 +89,17 @@ A theme sets the stripe with seven tokens:
 
 A theme without these tokens gets three equal bands in its primary colours, 4px high.
 
+**Motion on the login page.** The stripe on the login card grows in from the left once, when the page loads, in 500 ms. Only `transform` moves, and the form never waits for it. A theme tunes it with these tokens:
+
+| Token | What it does |
+|---|---|
+| `--brand-motion` | `off` draws the finished stripe at once |
+| `--brand-motion-duration`, `--brand-motion-easing`, `--brand-motion-delay` | Timing, such as `500ms`, `cubic-bezier(0.2, 0.7, 0.2, 1)` and `0ms` |
+| `--brand-motion-origin-x`, `--brand-motion-origin-y` | Where it grows from, such as `0%` (left) and `50%` |
+| `--brand-motion-kind` | `stripe` is the default. Another kind, such as `grid`, takes the motion over and the stripe stays still. conduction-new sets `grid` on a page that drew the hex wave |
+
+The motion is off for visitors who ask for reduced motion and in forced-colours mode, and the stripe is then finished from the first frame. `tests/vitest/brandMotionProperties.spec.js` holds every brand motion keyframe to `transform`, `opacity`, `fill-opacity` and `stroke-dashoffset`.
+
 **How it works:** while the stripe is on, Thematiq loads `css/brand-stripe.css`. The stripe sits inside the bar, so no app moves. It takes no clicks, so the controls in the bar keep working. On the login page the stripe runs along the top edge of the login card.
 
 ```bash
@@ -108,6 +119,22 @@ php occ config:app:delete thematiq brand_stripe
 Only while the brand stripe is on. **Top bar and login card** is how the stripe has always been drawn and what a theme that names nothing gets. **Top bar only** leaves the login card plain; **Login card only** leaves the top bar plain, the way the Zuiddrecht workplace boards draw it (the stripe marks the login screen, the bar carries a hairline).
 
 **How it works:** the stripe keeps its one stylesheet; a placement other than both loads `css/brand-stripe-header-only.css` or `css/brand-stripe-login-only.css` after it, which takes the other copy off again.
+
+## Which edge of the top bar the brand stripe runs along
+
+**Setting:** `thematiq:brand_stripe_edge` (`bottom`, `top`, or not set)
+
+Only while the brand stripe is on the top bar. **Bottom edge** is how the stripe has always been drawn and what a theme that names nothing gets. **Top edge** draws it as a band along the top of the bar, above the logo and the menu, the way a site header with a colour band over it looks (the KVK set names it). The login card's stripe runs along the card's top edge either way.
+
+**How it works:** the stripe stays inside the bar, so nothing below it moves; the top edge loads `css/brand-stripe-top.css` after the stripe's own stylesheet, which moves the bar's copy from the bottom edge to the top.
+
+## Logo in the workplace top bar
+
+**Setting:** `thematiq:workplace_bar_logo` (`emblem`, `wordmark`, `none`, or not set)
+
+Only with a workplace top bar (`header_style` `workplace` or `hairline`). **Emblem** is how the brand block has always been drawn and what a theme that names nothing gets: the set's square emblem, then the organisation over the app's name. **Wordmark** draws the organisation's full logo first (the header logo uploaded in Nextcloud Theming, at most 88 by 24 pixels and never cropped), then the organisation over the app's name, then the block's thin divider; the KVK set names it. **None** shows the text only.
+
+**How it works:** CSS only. `wordmark` loads `css/header-bar-logo-wordmark.css` and `none` loads `css/header-bar-logo-none.css`, after the workplace header's own sheet. Both hide the emblem of thematiq's brand block and of the apps that draw their own (CnBrandBar); the wordmark sheet draws `--image-logoheader` (falling back to `--image-logo`) on the brand link's `::before`. The organisation line is Nextcloud's theming name: set it with `php occ theming:config name "Kamer van Koophandel"`.
 
 ## Navigation width
 
@@ -135,13 +162,15 @@ With the light top bar, a theme can draw its emblem large and faint on the login
 
 ## Top bar style
 
-**Setting:** `thematiq:header_style` (`default`, `workplace`, or not set)
+**Setting:** `thematiq:header_style` (`default`, `workplace`, `hairline`, or not set)
 
-**Default** is the top bar as Nextcloud draws it. **Workplace** draws the bar of the Zuiddrecht workplace boards (DqKop), and only with the light workplace layout. It drops the logo and the current app's name, since the app navigation carries the brand. The search field sits right beside the app grid button. At the end you see the bell, a thin divider and your own initials, name and role.
+**Default** is the top bar as Nextcloud draws it. **Workplace** draws the bar of the Zuiddrecht workplace boards (DqHeader), and only with the light workplace layout. It drops the logo and the current app's name, since the app navigation carries the brand. The search field sits right beside the app grid button. At the end you see the bell, a thin divider and your own initials, name and role.
+
+**Hairline** is the workplace bar as the La Frankendesk boards draw it (Header), also only with the light workplace layout. The bar is white with a 1px line under it and 64px high. It starts with the theme's logo and wordmark, then the organisation and the app's name. The search is a button with a magnifier at the end of the bar. The app grid button has no fill and turns light violet while its menu is open. Pinned apps are quiet, and the app you are in gets the light primary tint.
 
 **Where the role comes from:** the Role field on your personal profile (Personal info, Role). Without a role you see your name only.
 
-**How it works:** while the layout is light and the style is `workplace`, Thematiq loads `css/header-workplace.css` and the small script `js/header-user.js`. The page hands the script your display name and role as initial state. The script puts them in Nextcloud's account menu, so a click on them opens that menu. Without the script, or before it runs, the bar shows Nextcloud's own avatar.
+**How it works:** while the layout is light and the style is `workplace` or `hairline`, Thematiq loads `css/header-workplace.css` and the small script `js/header-user.js`. The page hands the script your display name and role as initial state. The script puts them in Nextcloud's account menu, so a click on them opens that menu. Without the script, or before it runs, the bar shows Nextcloud's own avatar. With `hairline` it loads `css/header-hairline.css` right after, which draws the differences.
 
 ```bash
 # The stripe on the login card only, a 264px navigation, the soft entry, no watermark
@@ -150,6 +179,8 @@ php occ config:app:set thematiq navigation_width --value=264
 php occ config:app:set thematiq navigation_active_style --value=soft
 php occ config:app:set thematiq login_watermark --value=0
 php occ config:app:set thematiq header_style --value=workplace
+php occ config:app:set thematiq brand_stripe_edge --value=top
+php occ config:app:set thematiq workplace_bar_logo --value=wordmark
 
 # Follow the theme again
 php occ config:app:delete thematiq brand_stripe_placement
@@ -157,6 +188,8 @@ php occ config:app:delete thematiq navigation_width
 php occ config:app:delete thematiq navigation_active_style
 php occ config:app:delete thematiq login_watermark
 php occ config:app:delete thematiq header_style
+php occ config:app:delete thematiq brand_stripe_edge
+php occ config:app:delete thematiq workplace_bar_logo
 ```
 
 ### Layout defaults in a token set
@@ -171,7 +204,8 @@ A shipped token set can carry defaults for every layout setting in `token-sets.j
 	"navigation_width": 264,
 	"navigation_active_style": "soft",
 	"login_watermark": false,
-	"header_style": "workplace"
+	"header_style": "workplace",
+	"brand_stripe_edge": "top"
 }
 ```
 

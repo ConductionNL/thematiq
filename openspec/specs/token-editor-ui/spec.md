@@ -19,7 +19,6 @@ The admin settings page MUST include a token editor panel below the existing NL 
 - AND the panel MUST show tabbed navigation for functional token groups
 
 #### Scenario: Non-admin user visits settings
-@e2e exclude Requires a non-admin session — test environment only has the admin user.
 - GIVEN a user without admin privileges visits the theming settings
 - WHEN the page renders
 - THEN the token editor panel MUST NOT be shown
@@ -102,7 +101,6 @@ Each token in the editor MUST be shown as a labelled row with a color picker or 
 - AND the row MUST be visually marked as "customized" (e.g. a dot or badge)
 
 #### Scenario: Color tokens render a color picker
-@e2e exclude Colour picker is a native <input type="color"> element; its presence alongside the hex text field is verified by checking both inputs render in the token-shows-resolved-value test.
 - GIVEN a token value is a CSS color (hex, rgb, rgba, hsl, named)
 - WHEN the row renders
 - THEN a color picker input MUST be shown alongside a hex text field
@@ -117,7 +115,6 @@ Each token in the editor MUST be shown as a labelled row with a color picker or 
 Changes typed or picked in the editor MUST be immediately reflected in the current page's visual appearance without a page reload, before the admin saves.
 
 #### Scenario: Admin changes a color token
-@e2e exclude Live preview via inline style injection — requires modifying a token value and verifying live CSS update which alters visible state of shared env.
 - GIVEN the admin changes `--color-primary` to `#c00000` in the editor
 - WHEN the value is updated in the input
 - THEN the browser MUST apply `--color-primary: #c00000` to `:root` via inline style injection
@@ -188,7 +185,9 @@ Every `color` row MUST offer a "Dark" value with its own picker, opacity control
 When the dark value is empty, the field MUST show the derived dark value as its placeholder, and
 saving MUST store that derived value. The derived value MUST come from the same code that
 generates the set's dark stylesheet. `GET /apps/thematiq/settings/overrides` MUST return the dark
-values, and `POST` MUST accept them as `darkOverrides`.
+values, and `POST` MUST accept them as `darkOverrides`. The main field of a row MUST show its light value
+and the Dark field its dark value whatever theme the administrator uses, and reset MUST go back to
+the saved light value.
 
 #### Scenario: An administrator gives the primary colour its own dark value
 - GIVEN an administrator in the token editor
@@ -202,6 +201,19 @@ values, and `POST` MUST accept them as `darkOverrides`.
 - THEN the dark field's placeholder MUST show the value the dark palette derives for `#f0f4f8`
 - AND saving MUST store that value as the dark override
 
+#### Scenario: A token nobody overrode shows the set's dark value
+- GIVEN the Zuiddrecht set is active and nobody overrode "Background hover"
+- WHEN the row renders
+- THEN its dark line MUST show a swatch and the value the set's dark variant gives the token it maps to (`--nldesign-color-background-hover`)
+- AND a token the set's dark variant leaves out MUST show "Derived from the light value" without a swatch
+
+#### Scenario: The dark theme does not put dark values in the light fields
+- GIVEN an administrator who uses Nextcloud's dark theme
+- WHEN the token editor renders "Placeholder light"
+- THEN its main field MUST show the light value (`#e6e6e6` on Nextcloud's own theme)
+- AND its Dark field MUST show the dark value
+- AND saving MUST store a typed light value as the override and a typed dark value as the dark override
+
 ### Requirement: Motion tokens are typed and reach every transition
 
 The editor MUST list `--animation-quick` and `--animation-slow` as `duration` rows: a number
@@ -210,12 +222,14 @@ thematiq name (`--nldesign-animation-quick`, `--nldesign-animation-slow`) with t
 editable token `--nldesign-animation-easing` MUST be an `easing` row: a select with `linear`,
 `ease`, `ease-in`, `ease-out`, `ease-in-out` and "Custom curve", which opens four number fields for
 `cubic-bezier()`. Every transition in `css/systems/nldesign/theme.css` that uses `ease` today MUST
-read `--nldesign-animation-easing` instead. A preview MUST move a block with the chosen duration
-and easing, and MUST stay still under `prefers-reduced-motion: reduce`.
+read `--nldesign-animation-easing` instead. A preview MUST move a block for Animation fast and
+one for Animation slow with the chosen easing, slowed down and repeated so the eye can follow
+it, and MUST state the real durations and the easing. Under `prefers-reduced-motion: reduce` the
+blocks MUST stay still and the values MUST still be stated.
 
 #### Scenario: An administrator slows down quick animations
 - GIVEN an administrator in the token editor, content area tab
-- WHEN the administrator sets "Animation quick" to 150 ms and saves
+- WHEN the administrator sets "Animation fast" to 150 ms and saves
 - THEN `custom-overrides.css` MUST declare `--nldesign-animation-quick: 150ms !important`
 - AND it MUST declare `--animation-quick: 150ms !important`
 - AND the hover transition of a primary button MUST take 150 ms
@@ -226,6 +240,12 @@ and easing, and MUST stay still under `prefers-reduced-motion: reduce`.
 - THEN `--nldesign-animation-easing` MUST be `cubic-bezier(0.2, 0, 0, 1)`
 - AND the hover transition of a primary button MUST use that curve
 
+#### Scenario: The motion preview can be followed by eye
+- GIVEN "Animation fast" is 400 ms, "Animation slow" 300 ms and the easing `ease-in`
+- WHEN the administrator presses Preview motion
+- THEN both blocks MUST move there and back twice, five times slower than real
+- AND the readout MUST say "Animation fast 400ms, Animation slow 300ms, easing ease-in." and that it plays five times slower
+
 #### Scenario: Existing motion overrides survive the upgrade
 @e2e exclude Upgrade step, covered by PHPUnit on the repair step
 - GIVEN `custom-overrides.css` declares `--animation-quick: 200ms !important` before the upgrade
@@ -233,7 +253,7 @@ and easing, and MUST stay still under `prefers-reduced-motion: reduce`.
 - THEN the file MUST declare `--nldesign-animation-quick: 200ms !important` and `--animation-quick: 200ms !important`
 
 #### Scenario: Reduced motion still wins
-- GIVEN "Animation quick" is set to 400 ms
+- GIVEN "Animation fast" is set to 400 ms
 - AND a user whose system asks for reduced motion
 - WHEN the user hovers a primary button
 - THEN no transition MUST run, as the reduced motion rules in `css/systems/nldesign/theme.css` require
@@ -300,7 +320,7 @@ The Advanced group MUST be collapsed by default and MUST show a warning, in text
 - AND it MUST NOT rely on colour alone
 
 ### Requirement: Each row shows Nextcloud's own value and the token's note
-Each row MUST show the value Nextcloud gives the variable under the admin's current theme, and the inventory note when one exists.
+Each row MUST show the value Nextcloud gives the variable under the admin's current theme, and the token's description when one exists. The description is the `description` of its `variable-status.json` entry: plain text for an administrator, saying what the token changes and when changing it is risky, translated into the administrator's language. The entry's `note` is a developer note and MUST NOT be shown in the editor.
 
 #### Scenario: Stock value of a hardcoded colour
 - GIVEN the admin uses the default light theme
@@ -308,9 +328,10 @@ Each row MUST show the value Nextcloud gives the variable under the admin's curr
 - THEN the row for `--dp-hover-color` MUST show Nextcloud's own light value next to the field
 
 #### Scenario: A note is shown
-- GIVEN the inventory note for `--color-text-selection` says it pairs with the selection wash
+- GIVEN the description of `--color-text-selection` says it colours the text the user has selected
 - WHEN its row renders
-- THEN the note MUST be shown with the row
+- THEN the description MUST be shown with the row
+- AND the developer note of the entry MUST NOT be shown
 
 ### Requirement: Settable rows take a separate dark value
 Rows for the 45 settable theme tokens and for internal colour tokens MUST offer an optional dark value that, left empty, keeps Nextcloud's own dark value. Brand rows MUST keep the optional dark value from `authoring-token-value-types` (#809), which, left empty, is derived.
@@ -352,13 +373,13 @@ The editor MUST show the number of editable tokens the registry reports, and the
 - THEN the editor MUST state N editable tokens
 
 ### Requirement: Font family, size and weight come from the house style
-Each design system SHALL define the typography tokens a token set may override: the font family (`--nldesign-font-family`), the three weights (`--nldesign-font-weight-default`, `--nldesign-font-weight-element`, `--nldesign-font-weight-heading`) and the component font sizes (`--nldesign-component-heading-1-font-size` to `-6-`, `--nldesign-component-textbox-font-size`, `--nldesign-component-button-font-size`). A token set that declares one of them SHALL win over the design system default for that token. The design system SHALL map the family to Nextcloud's `--font-face` and the weights to `--font-weight-default`, `--font-weight-element` and `--font-weight-heading`. Nextcloud's body size `--default-font-size` SHALL stay unmapped, so body text keeps Nextcloud's 15px. The token editor's Typography tab SHALL offer the family and the three weights as overrides; the heading and paragraph sizes SHALL be edited in the Typography component group drawn on TqComponenten.
+Each design system SHALL define the typography tokens a token set may override: the font family (`--nldesign-font-family`), the three weights (`--nldesign-font-weight-default`, `--nldesign-font-weight-element`, `--nldesign-font-weight-heading`) and the component font sizes (`--nldesign-component-heading-1-font-size` to `-6-`, `--nldesign-component-textbox-font-size`, `--nldesign-component-button-font-size`). A token set that declares one of them SHALL win over the design system default for that token. The design system SHALL map the family to Nextcloud's `--font-face` and the weights to `--font-weight-default`, `--font-weight-element` and `--font-weight-heading`. Nextcloud's body size `--default-font-size` SHALL stay unmapped, so body text keeps Nextcloud's 15px. The token editor's Typography tab SHALL offer the family and the three weights as overrides; the heading and paragraph sizes SHALL be edited in the Typography component group drawn on TqComponents.
 
 #### Scenario: A token set brings its own heading size
-- GIVEN the Rijkshuisstijl token set declares `--nldesign-component-heading-1-font-size: 1.75rem`
+- GIVEN the KVK token set declares a level 1 heading size of 36px (`--utrecht-heading-1-font-size`, which the bridge maps onto `--nldesign-component-heading-1-font-size`)
 - WHEN an administrator applies that set
-- THEN a level 1 heading in the workspace renders at 1.75rem
-- AND a set that declares no heading size renders it at the design system default
+- THEN a level 1 heading in the workspace renders at 36px
+- AND a set that declares no heading size, such as Rijkshuisstijl, renders it at the design system default of 2.5rem
 
 #### Scenario: A token set brings its own weights
 - GIVEN a token set declares `--nldesign-font-weight-heading: 600`

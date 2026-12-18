@@ -47,7 +47,8 @@ FontControllerTest upload-success case (PHPUnit)
 - GIVEN a TrueType font renamed to `font.woff2` (bytes begin `\x00\x01\x00\x00`) uploaded
   with MIME type `font/woff2`
 - WHEN the upload is validated
-- THEN it MUST be rejected with HTTP 422 identifying the content check that failed
+- THEN it MUST be rejected with HTTP 422 and a translated message that the file is not a WOFF2
+  font and should be converted to WOFF2; the validator's exception still names the failed check
 - AND no file MUST be written and no manifest entry created
 
 #### Scenario: Oversized upload is rejected
@@ -88,7 +89,6 @@ the organization is licensed to self-host may be uploaded and that licensing res
 rests with the uploader. The notice MUST be a translatable string with an ENGLISH source key.
 
 #### Scenario: License notice is visible before upload
-@e2e exclude covered by a template-content assertion in AdminFontNoticeTest (PHPUnit);
 live visual placement check deferred to tasks.md#task-6.3
 
 - GIVEN an admin opens the Custom fonts section

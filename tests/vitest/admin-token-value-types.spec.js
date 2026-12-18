@@ -17,10 +17,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const BASE = '--color-primary-element'
 const QUICK = '--animation-quick'
+const SLOW = '--animation-slow'
 const EASING = '--nldesign-animation-easing'
 const BUTTON = '--nldesign-component-button-primary-background'
 const INFO_RGB = '--nldesign-color-info-rgb'
 const FONT = '--nldesign-font-family'
+const HOVER = '--color-background-hover'
 
 const REGISTRY = {
 	[BASE]: { tab: 'content', type: 'color', label: 'Primary', group: 'brand' },
@@ -33,10 +35,22 @@ const REGISTRY = {
 	},
 	[INFO_RGB]: { tab: 'status', type: 'rgb', label: 'Info' },
 	[FONT]: { tab: 'typography', type: 'text', label: 'Font' },
+	[HOVER]: {
+		tab: 'content',
+		type: 'color',
+		label: 'Background hover',
+		group: 'internal',
+	},
 	[QUICK]: {
 		tab: 'content',
 		type: 'duration',
-		label: 'Animation quick',
+		label: 'Animation fast',
+		group: 'brand',
+	},
+	[SLOW]: {
+		tab: 'content',
+		type: 'duration',
+		label: 'Animation slow',
 		group: 'brand',
 	},
 	[EASING]: {
@@ -281,6 +295,7 @@ describe('admin.js typed token values', () => {
 
 	afterEach(() => {
 		document.body.innerHTML = ''
+		delete window.HTMLElement.prototype.animate
 		vi.restoreAllMocks()
 	})
 
@@ -339,6 +354,61 @@ describe('admin.js typed token values', () => {
 			expect(body.overrides[BASE]).toBe('#154273')
 		})
 
+		it('draws a known dark value as a swatch beside the field and repaints it on input', async () => {
+			await mount({ darkDerived: { [BASE]: '#6c95c4' } })
+			const line = row(BASE).el.querySelector('.nldesign-token-dark')
+			const fill = line.querySelector(
+				'[data-dark-token] .nldesign-color-swatch-fill',
+			)
+
+			expect(line.classList.contains('nldesign-token-dark--known')).toBe(true)
+			expect(fill.style.background).toBe('rgb(108, 149, 196)')
+
+			type(line.querySelector('.nldesign-dark-text'), '#5b9bd5')
+			expect(fill.style.background).toBe('rgb(91, 155, 213)')
+		})
+
+		it('draws no swatch while no dark value is known', async () => {
+			await mount()
+			const line = row(BASE).el.querySelector('.nldesign-token-dark')
+
+			expect(line.classList.contains('nldesign-token-dark--known')).toBe(false)
+			expect(line.querySelector('[data-dark-token]')).toBeNull()
+		})
+
+		it('resets the dark line on its own, back to the derived value', async () => {
+			await mount({
+				overrides: { [HOVER]: '#f0f1f3' },
+				darkOverrides: { [HOVER]: '#2b2e36' },
+				darkDerived: { [HOVER]: '#24272d' },
+			})
+			const line = row(HOVER).el.querySelector('.nldesign-token-dark')
+			const reset = line.querySelector('.nldesign-dark-reset-btn')
+			const fill = line.querySelector(
+				'[data-dark-token] .nldesign-color-swatch-fill',
+			)
+
+			expect(reset.getAttribute('aria-label')).toBe(
+				'Reset the dark value of Background hover',
+			)
+			expect(reset.disabled).toBe(false)
+			reset.click()
+
+			expect(line.querySelector('.nldesign-dark-text').value).toBe('')
+			expect(fill.style.background).toBe('rgb(36, 39, 45)')
+			expect(row(HOVER).el.querySelector('.nldesign-color-text').value).toBe(
+				'#f0f1f3',
+			)
+		})
+
+		it('locks the dark reset with its row', async () => {
+			await mount({ darkDerived: { [BASE]: '#6c95c4' } })
+
+			expect(
+				row(BASE).el.querySelector('.nldesign-dark-reset-btn').disabled,
+			).toBe(true)
+		})
+
 		it('loads an own dark value into the field', async () => {
 			await mount({
 				overrides: { [BASE]: '#154273' },
@@ -368,7 +438,7 @@ describe('admin.js typed token values', () => {
 			const message = toasts().pop()
 			expect(message).toContain('Nothing was saved.')
 			expect(message).toContain(
-				'Animation quick (--animation-quick): use a number with ms or s, up to 5 seconds',
+				'Animation fast (--animation-quick): use a number with ms or s, up to 5 seconds',
 			)
 			expect(message).toContain(
 				'Primary (--color-primary-element), dark value: this is not a colour',
@@ -426,17 +496,50 @@ describe('admin.js typed token values', () => {
 			)
 		})
 
-		it('moves the preview block with the chosen speed and curve', async () => {
+		it('plays Animation fast and Animation slow slowed down and repeated, stating the real values', async () => {
+			const animate = vi.fn()
+			window.HTMLElement.prototype.animate = animate
 			await mount({
 				overrides: { [QUICK]: '400ms', [EASING]: 'ease-in' },
 			})
+			const labels = [
+				...document.querySelectorAll('.nldesign-motion-label'),
+			].map((label) => label.textContent)
+			expect(labels).toEqual(['Animation fast', 'Animation slow'])
+
 			click(document.querySelector('.nldesign-motion-play'))
 
-			const block = document.querySelector('.nldesign-motion-block')
-			expect(block.classList.contains('nldesign-motion-block--moved')).toBe(
-				true,
+			expect(animate).toHaveBeenCalledTimes(2)
+			expect(animate.mock.calls[0][1]).toEqual({
+				duration: 2000,
+				easing: 'ease-in',
+				iterations: 4,
+				direction: 'alternate',
+			})
+			// Animation slow has no own value here: Nextcloud's 300ms.
+			expect(animate.mock.calls[1][1].duration).toBe(1500)
+			expect(
+				document.querySelector('.nldesign-motion-readout').textContent,
+			).toBe(
+				'Animation fast 400ms, Animation slow 300ms, easing ease-in. Played 5 times slower than real, there and back twice.',
 			)
-			expect(block.style.transition).toBe('transform 400ms ease-in')
+		})
+
+		it('starts over on a second press, and only says it slowed down what it played', async () => {
+			await mount({ overrides: { [QUICK]: '400ms' } })
+			const readout = () =>
+				document.querySelector('.nldesign-motion-readout').textContent
+			click(document.querySelector('.nldesign-motion-play'))
+			expect(readout()).not.toContain('Played')
+
+			const running = { cancel: vi.fn() }
+			window.HTMLElement.prototype.animate = vi.fn()
+			window.HTMLElement.prototype.getAnimations = () => [running]
+			click(document.querySelector('.nldesign-motion-play'))
+
+			expect(running.cancel).toHaveBeenCalledTimes(2)
+			expect(readout()).toContain('Played 5 times slower')
+			delete window.HTMLElement.prototype.getAnimations
 		})
 
 		it('labels the unit select after its row', async () => {
@@ -445,7 +548,7 @@ describe('admin.js typed token values', () => {
 				row(QUICK)
 					.el.querySelector('.nldesign-duration-unit')
 					.getAttribute('aria-label'),
-			).toBe('Unit of Animation quick')
+			).toBe('Unit of Animation fast')
 		})
 
 		it('keeps the preview still and says the values under reduced motion', async () => {
@@ -453,16 +556,15 @@ describe('admin.js typed token values', () => {
 				matches: q.indexOf('reduce') !== -1,
 				addEventListener: vi.fn(),
 			}))
+			const animate = vi.fn()
+			window.HTMLElement.prototype.animate = animate
 			await mount({ overrides: { [QUICK]: '400ms' } })
 			click(document.querySelector('.nldesign-motion-play'))
 
-			const block = document.querySelector('.nldesign-motion-block')
-			expect(block.classList.contains('nldesign-motion-block--moved')).toBe(
-				false,
-			)
+			expect(animate).not.toHaveBeenCalled()
 			expect(
 				document.querySelector('.nldesign-motion-readout').textContent,
-			).toContain('400ms')
+			).toBe('Animation fast 400ms, Animation slow 300ms, easing ease.')
 		})
 	})
 

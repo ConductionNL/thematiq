@@ -181,6 +181,42 @@ class ApiContractMiddlewareTest extends TestCase {
 	}//end testUnversionedPathAnnouncesItsSuccessor()
 
 	/**
+	 * A request whose path cannot be split is no API request and is left alone.
+	 *
+	 * @return void
+	 */
+	public function testAnUnsplittablePathIsNoApiRequest(): void {
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getPathInfo')->willThrowException(new \Exception('no path'));
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->expects($this->never())->method('getAppVersion');
+
+		$response = (new ApiContractMiddleware(request: $request, appManager: $appManager))
+			->afterController(controller: null, methodName: 'any', response: new JSONResponse(data: ['error' => 'x'], statusCode: 404));
+
+		$this->assertArrayNotHasKey(key: 'API-Version', array: $this->headersOf(response: $response));
+		$this->assertSame(expected: ['error' => 'x'], actual: $response->getData());
+	}//end testAnUnsplittablePathIsNoApiRequest()
+
+	/**
+	 * When the request URI does not carry the path info, the successor link has no prefix.
+	 *
+	 * @return void
+	 */
+	public function testASuccessorWithoutAPrefixInTheUri(): void {
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getPathInfo')->willReturn('/apps/thematiq/api/things/7/parts');
+		$request->method('getRequestUri')->willReturn('/rewritten');
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('getAppVersion')->willReturn('1.2.3');
+
+		$response = (new ApiContractMiddleware(request: $request, appManager: $appManager))
+			->afterController(controller: null, methodName: 'any', response: new JSONResponse(data: []));
+
+		$this->assertSame(expected: '</apps/thematiq/api/v1/things/7/parts>; rel="successor-version"', actual: $this->headersOf(response: $response)['Link']);
+	}//end testASuccessorWithoutAPrefixInTheUri()
+
+	/**
 	 * A versioned API path is not deprecated, and still carries the version.
 	 *
 	 * @return void

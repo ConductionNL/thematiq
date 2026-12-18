@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\Exception\FontFormatException;
 use OCA\Thematiq\Service\FontValidator;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -128,6 +129,18 @@ class FontValidatorTest extends TestCase {
 			$this->assertStringContainsString(needle: 'magic byte', haystack: $e->getMessage());
 		}
 	}//end testMagicByteErrorNamesTheCheck()
+
+	/**
+	 * A file that is not WOFF2 is refused with its own exception, so the upload
+	 * endpoint can answer with a plain message instead of the check's details.
+	 *
+	 * @return void
+	 */
+	public function testNonWoff2IsAFontFormatException(): void {
+		$this->expectException(exception: FontFormatException::class);
+		$this->expectExceptionCode(code: 422);
+		$this->validator->validateMagicBytes(bytes: "this is just a text file, not a font\n");
+	}//end testNonWoff2IsAFontFormatException()
 
 	/**
 	 * A size at exactly the 2 MB cap is accepted.

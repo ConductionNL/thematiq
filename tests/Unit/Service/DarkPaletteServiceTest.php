@@ -676,11 +676,16 @@ class DarkPaletteServiceTest extends TestCase {
 
 		$this->assertStringContainsString(needle: '@media (prefers-color-scheme: dark) {', haystack: $css);
 		$this->assertStringContainsString(
-			needle: 'body:not([data-theme-light]):not([data-theme-dark]):not([data-theme-light-highcontrast]):not([data-theme-dark-highcontrast]) {',
+			needle: 'body:not([data-theme-light]):not([data-theme-dark]):not([data-theme-light-highcontrast]):not([data-theme-dark-highcontrast]),',
 			haystack: $css
 		);
 		$this->assertStringContainsString(needle: 'body[data-theme-dark],', haystack: $css);
-		$this->assertStringContainsString(needle: 'body[data-themes*=dark] {', haystack: $css);
+		$this->assertStringContainsString(needle: 'body[data-themes*=dark],', haystack: $css);
+		$this->assertStringContainsString(
+			needle: ':root:is(:not(:has(> body:is([data-theme-light], [data-theme-dark], [data-theme-light-highcontrast], [data-theme-dark-highcontrast])))) {',
+			haystack: $css
+		);
+		$this->assertStringContainsString(needle: ':root:is(:has(> body[data-theme-dark]), :has(> body[data-themes*=dark])) {', haystack: $css);
 		$this->assertStringContainsString(needle: '--nldesign-color-primary: #4844ad;', haystack: $css);
 		$this->assertStringContainsString(needle: 'sha256:deadbeef', haystack: $css);
 		$this->assertStringNotContainsString(needle: '!important', haystack: $css);
@@ -982,7 +987,9 @@ class DarkPaletteServiceTest extends TestCase {
 
 	/**
 	 * `logo_dark` theming metadata is emitted as a dark-scoped
-	 * `--nldesign-logo-url` override, relative to `css/tokens/dark/`.
+	 * `--nldesign-logo-url` override, spelled as the light file spells its
+	 * logo (`../../img/...`): a custom property's relative url() resolves where
+	 * the var() is used, so dark must mirror light or it leaves the app.
 	 *
 	 * @return void
 	 */
@@ -1005,7 +1012,7 @@ class DarkPaletteServiceTest extends TestCase {
 
 		$this->assertNotNull(actual: $generated);
 		$this->assertStringContainsString(
-			needle: "--nldesign-logo-url: url('../../../img/logos/withlogo-dark.svg');",
+			needle: "--nldesign-logo-url: url('../../img/logos/withlogo-dark.svg');",
 			haystack: $generated['css']
 		);
 	}//end testLogoDarkEmitsRelativeLogoUrlOverride()
@@ -1034,6 +1041,28 @@ class DarkPaletteServiceTest extends TestCase {
 			$this->assertArrayNotHasKey(key: $token, array: $derived, message: $token . ' belongs to a dark footer and must keep its light value');
 		}
 	}//end testAnAlreadyDarkFooterKeepsItsLightValues()
+
+	/**
+	 * An app bar that is already dark in light mode keeps its light values too:
+	 * Common Ground's #143462 bar inverted to #8fb2e3 under a #9e9e9e label
+	 * (1.9:1). A table header is not the bar and still derives dark.
+	 *
+	 * @return void
+	 */
+	public function testAnAlreadyDarkHeaderKeepsItsLightValuesButTableHeadersDeriveDark(): void {
+		$derived = $this->service->deriveDarkDeclarations(
+			[
+				'--nldesign-color-background' => '#ffffff',
+				'--nldesign-color-header-background' => '#143462',
+				'--nldesign-color-header-text' => '#ffffff',
+				'--nldesign-component-table-header-background-color' => '#f0f0f0',
+			]
+		);
+
+		$this->assertArrayNotHasKey(key: '--nldesign-color-header-background', array: $derived);
+		$this->assertArrayNotHasKey(key: '--nldesign-color-header-text', array: $derived);
+		$this->assertArrayHasKey(key: '--nldesign-component-table-header-background-color', array: $derived);
+	}//end testAnAlreadyDarkHeaderKeepsItsLightValuesButTableHeadersDeriveDark()
 
 	/**
 	 * A light footer still derives dark, and an alias to a dark literal
@@ -1102,6 +1131,140 @@ class DarkPaletteServiceTest extends TestCase {
 	}//end testTheRepairLoopFixesTheHeroAndFooterForegrounds()
 
 	/**
+	 * A hero that names its own ground is measured there, the footer text on
+	 * the footer's bottom band, and the primary's hover fill under its text.
+	 * The values are zuiddrecht's dark variant as v9 wrote it.
+	 *
+	 * @return void
+	 */
+	public function testTheRepairLoopFixesTheHeroGroundTheLegalBandAndThePrimaryHover(): void {
+		$result = $this->service->verifyAndRepair(
+			[
+				'--nldesign-color-background' => '#141414',
+				'--nldesign-color-primary' => '#84aad7',
+				'--nldesign-color-primary-text' => '#111111',
+				'--nldesign-color-primary-hover' => '#234a78',
+				'--nldesign-hero-background-color' => '#13202e',
+				'--nldesign-hero-title-color' => '#111111',
+				'--nldesign-hero-body-color' => '#111111',
+				'--nldesign-color-footer-background' => '#7fa6d4',
+				'--nldesign-color-footer-text' => '#2e2e2e',
+			]
+		);
+
+		$this->assertSame(expected: [], actual: $result['warnings']);
+		$d = $result['declarations'];
+		$legal = $this->contrast->parseColor(value: $d['--nldesign-color-footer-background']);
+		$legalHex = sprintf('#%02x%02x%02x', ...array_map(static fn (int $c): int => (int)round($c * 0.8), $legal));
+		foreach ([
+			[$d['--nldesign-hero-title-color'], '#13202e'],
+			[$d['--nldesign-hero-body-color'], '#13202e'],
+			[$d['--nldesign-color-primary-text'], $d['--nldesign-color-primary-hover']],
+			[$d['--nldesign-color-primary-text'], $d['--nldesign-color-primary']],
+			[$d['--nldesign-color-footer-text'], $legalHex],
+			[$d['--nldesign-color-footer-text'], $d['--nldesign-color-footer-background']],
+		] as [$fg, $bg]) {
+			$this->assertGreaterThanOrEqual(
+				expected: 4.5,
+				actual: $this->contrast->measure(foreground: $fg, background: $bg),
+				message: $fg . ' on ' . $bg
+			);
+		}
+	}//end testTheRepairLoopFixesTheHeroGroundTheLegalBandAndThePrimaryHover()
+
+	/**
+	 * Every shipped dark variant passes the pairs a public portal paints:
+	 * the hero type on its ground, the primary's text on its hover, and the
+	 * footer text on the footer's bottom band. Measured on the committed
+	 * files with the light declarations underneath.
+	 *
+	 * @return void
+	 */
+	public function testEveryShippedDarkVariantPassesThePortalPairs(): void {
+		$root = dirname(__DIR__, 3);
+		$failures = [];
+		foreach (glob($root . '/css/tokens/dark/*.css') as $file) {
+			$id = basename($file, '.css');
+			$lightFile = $root . '/css/tokens/' . $id . '.css';
+			if (is_file($lightFile) === false || $id === 'conduction-new') {
+				continue;
+			}
+
+			$d = array_merge($this->declarationsIn(css: (string)file_get_contents($lightFile)), $this->explicitDarkBlock(css: (string)file_get_contents($file)));
+			$value = fn (string $token): ?string => $this->literal(token: $token, declarations: $d);
+			$hero = ($value('--nldesign-hero-background-color') ?? $value('--nldesign-color-primary'));
+			$footer = $this->contrast->parseColor(value: (string)$value('--nldesign-color-footer-background'));
+			$legal = ($footer === null) ? null : sprintf('#%02x%02x%02x', ...array_map(static fn (int $c): int => (int)round($c * 0.8), $footer));
+			foreach ([
+				['hero title', $value('--nldesign-hero-title-color'), $hero],
+				['hero body', $value('--nldesign-hero-body-color'), $hero],
+				['primary hover', $value('--nldesign-color-primary-text'), $value('--nldesign-color-primary-hover')],
+				['legal band', $value('--nldesign-color-footer-text'), $legal],
+			] as [$name, $fg, $bg]) {
+				$ratio = ($fg === null || $bg === null) ? null : $this->contrast->measure(foreground: $fg, background: $bg);
+				if ($ratio !== null && $ratio < 4.5) {
+					$failures[] = $id . ' ' . $name . ' ' . $fg . ' on ' . $bg . ' ' . round($ratio, 2);
+				}
+			}
+		}
+
+		$this->assertSame(expected: [], actual: $failures);
+	}//end testEveryShippedDarkVariantPassesThePortalPairs()
+
+	/**
+	 * Every custom property a stylesheet declares, first declaration wins.
+	 *
+	 * @param string $css The stylesheet.
+	 *
+	 * @return array<string, string>
+	 */
+	private function declarationsIn(string $css): array {
+		preg_match_all('/(--[\w-]+)\s*:\s*([^;{}]+);/', $css, $matches, PREG_SET_ORDER);
+		$declared = [];
+		foreach ($matches as $match) {
+			$declared[$match[1]] ??= trim($match[2]);
+		}
+
+		return $declared;
+	}//end declarationsIn()
+
+	/**
+	 * The explicit dark block of a dark variant.
+	 *
+	 * @param string $css The dark variant.
+	 *
+	 * @return array<string, string>
+	 */
+	private function explicitDarkBlock(string $css): array {
+		if (preg_match('/body\[data-theme-dark\][^{]*\{([^}]*)\}/', $css, $block) !== 1) {
+			return [];
+		}
+
+		return $this->declarationsIn(css: $block[1]);
+	}//end explicitDarkBlock()
+
+	/**
+	 * A token's value with its aliases followed, or null when none ends in a literal.
+	 *
+	 * @param string $token The token.
+	 * @param array<string, string> $declarations The declarations.
+	 *
+	 * @return string|null
+	 */
+	private function literal(string $token, array $declarations): ?string {
+		$value = ($declarations[$token] ?? null);
+		for ($depth = 0; $value !== null && $depth < 8; $depth++) {
+			if (preg_match('/^var\(\s*(--[\w-]+)\s*(?:,\s*(.+))?\)$/', $value, $match) !== 1) {
+				return $value;
+			}
+
+			$value = ($declarations[$match[1]] ?? ($match[2] ?? null));
+		}
+
+		return null;
+	}//end literal()
+
+	/**
 	 * La Frankendesk's own bands read in its generated dark variant: the
 	 * footer foregrounds on the footer, the hero foregrounds on the primary
 	 * fill, its links on the page (thematiq#1021). Measured against the real tree, with the light
@@ -1121,7 +1284,7 @@ class DarkPaletteServiceTest extends TestCase {
 		$light = ($parser->parseDeclarations(content: (string)file_get_contents($realAppRoot . '/css/tokens/frankendesk.css')) ?? []);
 		$this->assertSame(
 			expected: 1,
-			actual: preg_match('/body\[data-theme-dark\],\s*body\[data-themes\*=dark\]\s*\{([^}]*)\}/', $generated['css'], $block)
+			actual: preg_match('/body\[data-theme-dark\],\s*body\[data-themes\*=dark\][^{]*\{([^}]*)\}/', $generated['css'], $block)
 		);
 		$dark = array_merge($light, ($parser->parseDeclarations(content: $block[1]) ?? []));
 

@@ -1,0 +1,3 @@
+- [x] Baarn: stat note with the error variant in the gold ink (launchpad only)
+- [x] Vitest guard
+- [x] Measure zuiddrecht style=baarn LpStart (dossiq tile note in #7A4F00): live 6 Dec 2026 (live-3, NC 34 + PG 16, thematiq development, baarn applied, launchpad zuiddrecht-boards --lang en, pieter): the dossiq tile note "3 deadlines this week" (cn-kpi-card__label--error) computes rgb(122, 79, 0) = #7A4F00, weight 600; the other tiles' notes keep #6F6F6F; compdiff LpStart --ds baarn 9/9 paired, no colour flag on the dossiq tile

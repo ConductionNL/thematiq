@@ -110,7 +110,7 @@ Doe een [featureverzoek](https://github.com/ConductionNL/thematiq/issues/new/cho
 		which quoted the grep command in order to WARN about the problem —
 		made it read ")[^". The warning reproduced the bug it described.
 	-->
-	<version>1.2.44-unstable.20261125102054</version>
+	<version>1.3.0-beta.8</version>
 	<licence>EUPL-1.2</licence>
 	<author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
 	<namespace>Thematiq</namespace>
@@ -142,7 +142,7 @@ Doe een [featureverzoek](https://github.com/ConductionNL/thematiq/issues/new/cho
 	<screenshot>https://raw.githubusercontent.com/ConductionNL/thematiq/main/img/screenshot-3-editor-buttons.png</screenshot>
 
 	<dependencies>
-		<php min-version="8.3"/>
+		<php min-version="8.4"/>
 		<!-- Floor 32, aligned with the fleet. Two reasons, both verifiable here:
 
 		     1. PHP. This app already requires 8.3. Nextcloud 31 and below run on
@@ -151,7 +151,7 @@ Doe een [featureverzoek](https://github.com/ConductionNL/thematiq/issues/new/cho
 		        on. NC32 is the first release whose own floor is 8.3, so 32 is
 		        where the two declarations stop contradicting each other.
 
-		     2. It is what is actually tested. `.github/workflows/code-quality.yml`
+		     2. It is what is actually tested. `.github/workflow-sync.yml`
 		        pins `nextcloud-test-refs: '["stable34", "stable32"]'`, so both
 		        ends of this range carry PHPUnit legs: `NC stable32` proves the
 		        floor is real, `NC stable34` proves the ceiling is. Nothing has
@@ -231,6 +231,9 @@ Doe een [featureverzoek](https://github.com/ConductionNL/thematiq/issues/new/cho
 	<repair-steps>
 		<post-migration>
 			<step>OCA\Thematiq\Repair\MigrateAppConfigKeys</step>
+			<!-- After MigrateAppConfigKeys, which moves show_menu_labels from the old app id first:
+			     the older menu labels option moves into menu.topBarTitles (apps-menu-show-titles). -->
+			<step>OCA\Thematiq\Repair\MigrateMenuLabelsToTopBarTitles</step>
 			<step>OCA\Thematiq\Repair\MigrateUserPreferences</step>
 			<step>OCA\Thematiq\Repair\MigrateStoredClassNames</step>
 			<!--
@@ -281,6 +284,10 @@ Doe een [featureverzoek](https://github.com/ConductionNL/thematiq/issues/new/cho
 			     this records that it needs a confirmation, which the admin
 			     settings then ask for. After ApplyConfigSource, which may apply a set. -->
 			<step>OCA\Thematiq\Repair\RecordRestrictedSetsAwaitingConfirmation</step>
+			<!-- Last: list the catalogue once so the shipped sets' audits are
+			     stored in app data before the first admin page needs them
+			     (~3 s otherwise, on every install and upgrade). Never throws. -->
+			<step>OCA\Thematiq\Repair\WarmTokenSetAudits</step>
 		</post-migration>
 		<install>
 			<step>OCA\Thematiq\Repair\MigrateAppConfigKeys</step>
@@ -294,6 +301,8 @@ Doe een [featureverzoek](https://github.com/ConductionNL/thematiq/issues/new/cho
 			<!-- Dark-mode token variants — see the note under <post-migration>. -->
 			<step>OCA\Thematiq\Repair\MoveRuntimeFilesToAppData</step>
 			<step>OCA\Thematiq\Migration\GenerateDarkVariantsRepairStep</step>
+			<!-- Shipped sets' audits ahead of the first admin page; see <post-migration>. -->
+			<step>OCA\Thematiq\Repair\WarmTokenSetAudits</step>
 		</install>
 	</repair-steps>
 	<commands>

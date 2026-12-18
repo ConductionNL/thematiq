@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\Kernel\Contracts\ThemeVersionRestoreServiceInterface;
+
 /**
  * Previews and restores a kept version.
  *
@@ -180,7 +181,7 @@ class ThemeVersionRestoreService implements ThemeVersionRestoreServiceInterface 
 	 *
 	 * @return array{field: string, from: mixed, to: mixed}|null The change.
 	 */
-	private function disabledAppsChange(array $current, array $target): array|null {
+	private function disabledAppsChange(array $current, array $target): ?array {
 		$fromApps = ($current['config']['disabledApps'] ?? []);
 		$toApps = ($target['config']['disabledApps'] ?? []);
 		if ($fromApps === $toApps) {
@@ -198,7 +199,7 @@ class ThemeVersionRestoreService implements ThemeVersionRestoreServiceInterface 
 	 *
 	 * @return array{field: string, from: string, to: string}|null The change.
 	 */
-	private function overridesChange(array $current, array $target): array|null {
+	private function overridesChange(array $current, array $target): ?array {
 		if (($current['customOverridesCss'] ?? '') === ($target['customOverridesCss'] ?? '')) {
 			return null;
 		}
@@ -215,7 +216,7 @@ class ThemeVersionRestoreService implements ThemeVersionRestoreServiceInterface 
 	 *
 	 * @return array{field: string, from: int, to: int}|null The change.
 	 */
-	private function scheduledSwitchesChange(array $current, array $target): array|null {
+	private function scheduledSwitchesChange(array $current, array $target): ?array {
 		if (array_key_exists('scheduledSwitches', ($target['config'] ?? [])) === false
 			|| ($current['config']['scheduledSwitches'] ?? []) === $target['config']['scheduledSwitches']
 		) {
@@ -237,7 +238,7 @@ class ThemeVersionRestoreService implements ThemeVersionRestoreServiceInterface 
 	 *
 	 * @return array{field: string, from: mixed, to: mixed}|null The change.
 	 */
-	private function emailFooterChange(array $current, array $target): array|null {
+	private function emailFooterChange(array $current, array $target): ?array {
 		if (($current['emailFooter'] ?? []) === ($target['emailFooter'] ?? [])) {
 			return null;
 		}

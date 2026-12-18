@@ -1,4 +1,4 @@
 # Screens
 
-- TqEigenSets https://identity.conduction.nl/screens/board?id=thematiq/TqEigenSets
-- TqSetUploaden https://identity.conduction.nl/screens/board?id=thematiq/TqSetUploaden
+- TqOwnSets https://identity.conduction.nl/screens/board?id=thematiq/TqOwnSets
+- TqUploadSet https://identity.conduction.nl/screens/board?id=thematiq/TqUploadSet

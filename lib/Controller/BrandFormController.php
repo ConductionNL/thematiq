@@ -205,6 +205,7 @@ class BrandFormController extends Controller {
 							'background_color' => $declarations['--nldesign-color-nav-background'],
 						],
 						'logoAsset' => $input['logo'],
+						'origin' => ['kind' => 'colours'],
 					]
 				)
 			);

@@ -182,7 +182,7 @@ class StockTokensService {
 	 *
 	 * @return string|null The stylesheet body, or null when it could not be resolved.
 	 */
-	private function resolveCss(string $key): string|null {
+	private function resolveCss(string $key): ?string {
 		$cached = $this->cache->get($key);
 		if (is_string($cached) === true) {
 			$this->memo = $cached;
@@ -200,7 +200,7 @@ class StockTokensService {
 	 *
 	 * @return string|null The stylesheet body, or null when it could not be resolved.
 	 */
-	private function buildAndKeep(string $key): string|null {
+	private function buildAndKeep(string $key): ?string {
 		$css = $this->build();
 
 		// Only a success is kept. A failure is the theming app being absent or

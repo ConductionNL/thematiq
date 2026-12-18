@@ -101,6 +101,48 @@ describe('navigation width', () => {
 	})
 })
 
+describe('the selected navigation entry: light tint with a straight rail', () => {
+	const sheet = rules('css/navigation-active-rail.css')
+
+	it('tints the entry with the primary tint unless the set names one, and draws the rail inset, square unless the set names a radius', () => {
+		const entry = sheet.find(
+			(rule) => 'background-color' in rule.decls && !/rtl/.test(rule.selector),
+		)
+		expect(entry.decls['background-color'].value).toBe(
+			'var( --thematiq-navigation-rail-background, var(--nldesign-color-primary-light, var(--color-primary-element-light)) )',
+		)
+		expect(entry.decls['box-shadow'].value).toBe(
+			'inset var(--thematiq-navigation-rail-width, 2px) 0 0 0 var(--nldesign-color-primary, var(--color-primary-element))',
+		)
+		expect(entry.decls['border-radius'].value).toBe(
+			'var(--thematiq-navigation-rail-radius, 0)',
+		)
+	})
+
+	it('mirrors the rail for right-to-left pages', () => {
+		const rtl = sheet.find((rule) => /\[dir='rtl'\]/.test(rule.selector))
+		expect(rtl.decls['box-shadow'].value).toMatch(/^inset calc\(-1 \* /)
+	})
+
+	it('labels it in the primary, in 700 unless the set names a weight', () => {
+		const link = sheet.find((rule) => 'font-weight' in rule.decls)
+		expect(link.decls['font-weight'].value).toBe(
+			'var(--thematiq-navigation-rail-weight, 700)',
+		)
+		expect(link.decls.color.value).toBe(
+			'var( --nldesign-component-navigation-active-color, var(--nldesign-color-primary, var(--color-primary-element)) )',
+		)
+	})
+
+	it('writes no colour literal', () => {
+		const withoutComments = read('css/navigation-active-rail.css').replace(
+			/\/\*[\s\S]*?\*\//g,
+			'',
+		)
+		expect(withoutComments).not.toMatch(/:\s*#[0-9a-f]{3,8}\b/i)
+	})
+})
+
 describe('the selected navigation entry: soft tint with a bold label', () => {
 	const sheet = rules('css/navigation-active-soft.css')
 
@@ -176,6 +218,72 @@ describe('the brand stripe placement', () => {
 	})
 })
 
+describe('the brand stripe edge', () => {
+	const stripe = rules('css/brand-stripe.css')
+	const shared = stripe.find((rule) => 'background-image' in rule.decls)
+	const headerSelector = split(shared.selector).find((s) => s.includes('#header'))
+	const bottom = stripe.find(
+		(rule) => rule.selector === headerSelector && 'bottom' in rule.decls,
+	)
+
+	it('the shared sheet draws the top bar copy along the bottom edge', () => {
+		expect(bottom.decls.bottom).toEqual({ value: '0', important: false })
+	})
+
+	it('the top edge: moves the top bar copy up, on the selector that put it at the bottom', () => {
+		const sheet = rules('css/brand-stripe-top.css')
+		expect(sheet).toHaveLength(1)
+		expect(sheet[0].selector).toBe(headerSelector)
+		expect(sheet[0].decls.top).toEqual({ value: '0', important: false })
+		expect(sheet[0].decls.bottom).toEqual({ value: 'auto', important: false })
+	})
+
+	it('the top edge leaves the login card alone', () => {
+		expect(read('css/brand-stripe-top.css')).not.toMatch(/login-box/)
+	})
+})
+
+describe('the workplace bar logo', () => {
+	const brandEmblems = [
+		'body:not(#body-login) #header .thematiq-brand__emblem',
+		'body:not(#body-login) #header .cn-brand-bar__emblem',
+	]
+
+	it('the wordmark: hides both emblems and draws the theming header logo, never cropped', () => {
+		const sheet = rules('css/header-bar-logo-wordmark.css')
+		const hide = sheet.find((rule) => rule.selector.includes('__emblem'))
+		brandEmblems.forEach((selector) => expect(hide.selector).toContain(selector))
+		expect(hide.decls.display).toEqual({ value: 'none', important: true })
+		const logo = sheet.find(
+			(rule) =>
+				rule.selector.includes('a.thematiq-brand::before')
+				&& !rule.selector.includes('rtl'),
+		)
+		expect(logo.selector).toContain('.cn-brand-bar__brand::before')
+		expect(logo.decls['background-image'].value).toMatch(
+			/^var\(--image-logoheader, var\(--image-logo/,
+		)
+		expect(logo.decls['background-size'].value).toBe('contain')
+		// The divider is the brand block's own, after the label (kvk/Header).
+		expect(logo.decls['background-image'].value).not.toMatch(/linear-gradient/)
+	})
+
+	it('the wordmark sheet holds no colour literal', () => {
+		expect(read('css/header-bar-logo-wordmark.css')).not.toMatch(
+			/#[0-9a-f]{3,8}\b|rgba?\(/i,
+		)
+	})
+
+	it('none: hides both emblems and draws nothing in their place', () => {
+		const sheet = rules('css/header-bar-logo-none.css')
+		expect(sheet).toHaveLength(1)
+		brandEmblems.forEach((selector) =>
+			expect(sheet[0].selector).toContain(selector),
+		)
+		expect(read('css/header-bar-logo-none.css')).not.toMatch(/::before/)
+	})
+})
+
 describe('the login watermark switch', () => {
 	it('off: takes the mark off the pseudo-element the layout sheet draws it on', () => {
 		const layout = rules('css/workplace-layout.css')
@@ -193,12 +301,58 @@ describe('the login watermark switch', () => {
 	})
 })
 
+describe('the page watermark', () => {
+	const sheet = rules('css/page-watermark.css')
+	const marks = sheet.filter((rule) => rule.decls.position?.value === 'fixed')
+
+	it('draws one fixed mark behind the content panel, never on the login page', () => {
+		expect(marks).toHaveLength(1)
+		expect(marks[0].selector).toContain('#app-content-vue::before')
+		expect(marks[0].selector).toContain(':not(:has(#app-content-vue))::before')
+		expect(marks[0].decls['z-index'].value).toBe('-1')
+		expect(marks[0].decls['pointer-events'].value).toBe('none')
+		for (const rule of sheet) {
+			expect(rule.selector).toContain(':not(#body-login)')
+		}
+	})
+
+	it('draws nothing unless the set names an image or a text', () => {
+		expect(marks[0].decls['background-image'].value).toBe(
+			'var(--thematiq-page-watermark-image, none)',
+		)
+		expect(marks[0].decls.content.value).toBe(
+			"var(--thematiq-page-watermark-text, '') / ''",
+		)
+	})
+
+	it('isolates the host, so the mark paints under every card in it', () => {
+		const host = sheet.find((rule) => rule.decls.isolation !== undefined)
+		expect(host.decls.isolation.value).toBe('isolate')
+	})
+
+	it('is hidden in the dark unless the set names an opacity, and on paper', () => {
+		const css = read('css/page-watermark.css')
+		expect(css).toMatch(
+			/opacity: var\(--thematiq-page-watermark-opacity-dark, 0\)/,
+		)
+		expect(css).toMatch(/@media print/)
+	})
+
+	it('no design system lists the sheet, so only the option loads it', () => {
+		const systems = JSON.parse(read('design-systems.json'))
+		const listed = systems.flatMap((system) =>
+			(system.stylesheets || []).filter((name) => /page-watermark/.test(name)),
+		)
+		expect(listed).toEqual([])
+	})
+})
+
 describe('the newer layout stylesheets are off unless asked for', () => {
 	it('no design system lists them, so only the option loads them', () => {
 		const systems = JSON.parse(read('design-systems.json'))
 		const listed = systems.flatMap((system) =>
 			(system.stylesheets || []).filter((sheet) =>
-				/navigation-width|navigation-active-soft|brand-stripe-(header|login)-only|login-watermark-off|header-workplace/.test(
+				/navigation-width|navigation-active-soft|navigation-active-rail|brand-stripe-(header|login)-only|brand-stripe-top|login-watermark-off|header-workplace|header-hairline|header-bar-logo/.test(
 					sheet,
 				),
 			),
@@ -206,7 +360,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 		expect(listed).toEqual([])
 	})
 
-	it('only Zuiddrecht names a navigation width, the soft entry, a stripe placement and the workplace bar among the shipped sets', () => {
+	it('only the Rijkshuisstijl, La Frankendesk, Conduction 2026, Zuiddrecht, KVK, Baarn, Zeeland, Zuidwaard, Common Ground, Office EU and Proxy Services name a newer layout option among the shipped sets', () => {
 		const sets = JSON.parse(read('token-sets.json'))
 		const naming = sets
 			.filter(
@@ -216,10 +370,37 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 						|| entry.layout.navigation_active_style !== undefined
 						|| entry.layout.brand_stripe_placement !== undefined
 						|| entry.layout.login_watermark !== undefined
-						|| entry.layout.header_style !== undefined),
+						|| entry.layout.header_style !== undefined
+						|| entry.layout.brand_stripe_edge !== undefined
+						|| entry.layout.workplace_bar_logo !== undefined
+						|| entry.layout.page_watermark !== undefined),
 			)
 			.map((entry) => [entry.id, entry.layout])
 		expect(naming).toEqual([
+			[
+				'rijkshuisstijl',
+				{ workplace_layout: 'light', header_style: 'workplace' },
+			],
+			[
+				'frankendesk',
+				{
+					workplace_layout: 'light',
+					brand_stripe: false,
+					navigation_width: 264,
+					navigation_active_style: 'rail',
+					header_style: 'hairline',
+					page_watermark: '1',
+				},
+			],
+			[
+				'conduction-new',
+				{
+					workplace_layout: 'light',
+					navigation_width: 264,
+					navigation_active_style: 'rail',
+					header_style: 'workplace',
+				},
+			],
 			[
 				'zuiddrecht',
 				{
@@ -229,6 +410,82 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					navigation_active_style: 'soft',
 					brand_stripe_placement: 'login',
 					header_style: 'workplace',
+				},
+			],
+			[
+				'kvk',
+				{
+					workplace_layout: 'light',
+					header_style: 'workplace',
+					brand_stripe: true,
+					brand_stripe_edge: 'top',
+					workplace_bar_logo: 'wordmark',
+					navigation_width: 264,
+					page_watermark: '1',
+				},
+			],
+			[
+				'baarn',
+				{
+					workplace_layout: 'light',
+					brand_stripe: true,
+					navigation_width: 264,
+					navigation_active_style: 'soft',
+					header_style: 'workplace',
+					workplace_bar_logo: 'wordmark',
+				},
+			],
+			[
+				'zeeland',
+				{
+					workplace_layout: 'light',
+					brand_stripe: true,
+					brand_stripe_edge: 'bottom',
+					navigation_width: 264,
+					navigation_active_style: 'rail',
+					header_style: 'workplace',
+					workplace_bar_logo: 'wordmark',
+				},
+			],
+			[
+				'zuidwaard',
+				{
+					workplace_layout: 'light',
+					brand_stripe: true,
+					brand_stripe_edge: 'top',
+					navigation_width: 264,
+					navigation_active_style: 'rail',
+					header_style: 'workplace',
+				},
+			],
+			[
+				'commonground',
+				{
+					brand_stripe: true,
+					brand_stripe_edge: 'top',
+					navigation_width: 264,
+					navigation_active_style: 'rail',
+				},
+			],
+			[
+				'officeeu',
+				{
+					workplace_layout: 'light',
+					brand_stripe: true,
+					brand_stripe_edge: 'top',
+					navigation_width: 264,
+					navigation_active_style: 'rail',
+					header_style: 'dark',
+				},
+			],
+			[
+				'proxyservices',
+				{
+					workplace_layout: 'light',
+					header_style: 'workplace',
+					brand_stripe: true,
+					navigation_width: 264,
+					navigation_active_style: 'rail',
 				},
 			],
 		])

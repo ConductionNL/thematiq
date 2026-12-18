@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Error text on the page is a set's error ink, not its error fill. The boards
- * draw late deadlines ("1 dag te laat", DqDagAfsluiten) in Zuiddrecht's
+ * draw late deadlines ("1 dag te laat", DqCloseDay) in Zuiddrecht's
  * #A30000, while the error fill behind buttons and badges stays #CC0000.
  * A set without an error ink keeps reading its error colour.
  *

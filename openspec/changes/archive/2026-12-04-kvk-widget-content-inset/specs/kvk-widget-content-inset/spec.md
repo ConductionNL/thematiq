@@ -1,0 +1,13 @@
+## ADDED Requirements
+
+### Requirement: The kvk set insets a widget body as its boards
+
+While the kvk token set is active, the body of a padded widget card SHALL put its text 22px in from the card's sides
+and end 8px above the card's foot. Unpadded bodies (chromeless, borderless, flush, tables) and other sets SHALL not
+change.
+
+#### Scenario: The agenda card
+
+- **GIVEN** the kvk token set is active
+- **WHEN** the card "Agenda" renders its items
+- **THEN** the item text starts 22px inside the card's left border

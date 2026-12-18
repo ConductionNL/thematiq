@@ -5,33 +5,6 @@ The Quick add button the MlInbox, ClWeek and TbBoard boards draw in the top bar 
 
 ## Requirements
 
-### Requirement: Mail, Calendar and Deck show Quick add in the bar (REQ-TQQA-001)
-While the header style resolves to `workplace`, a page of Mail, Calendar or Deck MUST show a 44 px
-round button with a plus before the bell, as MlInbox, ClWeek and TbBoard draw it, named "Quick add",
-with `aria-haspopup="menu"`, `aria-expanded` and `aria-controls` naming its menu. No other app MUST get
-it. The button MUST be drawn only once the apps menu has shared its Create actions
-(`window.thematiqCreateActions`); with the Create actions switched off in Menu settings, or without that
-source, no button MUST be drawn. The button MUST stay in the bar when Nextcloud renders the bar's end
-again. Every colour MUST read a token.
-
-#### Scenario: Calendar's bar
-@e2e exclude Unit: vitest tests/vitest/headerCreate.spec.js places the button before #notifications
-- GIVEN the workplace header and a Calendar page
-- WHEN the bar renders
-- THEN "Quick add" MUST stand before the bell
-
-#### Scenario: Files has none
-@e2e exclude Unit: vitest tests/vitest/headerCreate.spec.js
-- GIVEN the workplace header and a Files page
-- WHEN the bar renders
-- THEN no Quick add button MUST be drawn
-
-#### Scenario: Create actions switched off
-@e2e exclude Unit: vitest tests/vitest/headerCreate.spec.js and tests/vitest/appMenuCreate.spec.js
-- GIVEN `showCreateActions` is off
-- WHEN a Mail page renders
-- THEN no Quick add button MUST be drawn
-
 ### Requirement: Quick add lists the apps menu's Create actions (REQ-TQQA-002)
 Quick add MUST list the same Create actions as the apps menu, in the same order, fetched on the first
 open only. A choice MUST run that action. With nothing to create the menu MUST say "Nothing to create
@@ -39,13 +12,203 @@ here." The arrow keys MUST move through the entries, Escape MUST close the menu 
 the button, Tab and a click outside MUST close it.
 
 #### Scenario: The same list as the apps menu
-@e2e exclude Unit: vitest tests/vitest/headerCreate.spec.js
 - GIVEN the Create row offers New document and New spreadsheet
 - WHEN Quick add opens
 - THEN it MUST list New document and New spreadsheet in that order
 
 #### Scenario: Escape closes
-@e2e exclude Unit: vitest tests/vitest/headerCreate.spec.js
 - GIVEN Quick add is open with focus on an entry
 - WHEN Escape is pressed
 - THEN the menu MUST close and focus MUST be on the button
+
+### Requirement: Every page shows the Create button in the bar (REQ-TQQA-003)
+While the header style resolves to `workplace` and the effective menu setting `showCreateButton` is on,
+every Nextcloud page with the workplace top bar MUST show the same 44 px round button with a plus before
+the bell, as the apps menu button is on every page: Files, Settings, Mail, Calendar, Deck and every
+other app alike. No app MUST get a button, an entry or a position of its own. It MUST look as MlInbox,
+ClWeek and TbBoard draw it, be named "Quick add", and carry `aria-haspopup="menu"`, `aria-expanded` and
+`aria-controls` naming its menu. The button MUST be drawn only once the apps menu has shared its Create
+actions (`window.thematiqCreateActions`); with `showCreateButton` off, or without that source, no
+button MUST be drawn on any page. Drawing the button MUST NOT ask the templates API: the Create actions
+MUST be fetched on the first open of Quick add or the apps menu, once per page, so a page where neither
+opens pays nothing. Whether the apps menu draws its Create row (`showCreateRow`) MUST NOT change whether
+the button is drawn. The button MUST stay in the bar when Nextcloud renders the bar's end again. Every
+colour MUST read a token.
+
+Boards: AppMenuQuickActions, MlInbox, ClWeek, TbBoard.
+
+#### Scenario: Files has the button
+- GIVEN the workplace header, `showCreateButton` on and a Files page
+- WHEN the bar renders
+- THEN "Quick add" MUST stand before the bell
+
+#### Scenario: Settings has the button
+- GIVEN the workplace header, `showCreateButton` on and the personal settings page
+- WHEN the bar renders
+- THEN "Quick add" MUST stand before the bell
+
+#### Scenario: Calendar gets the same button as Files
+- GIVEN the workplace header and `showCreateButton` on
+- WHEN a Calendar page and a Files page render and Quick add is opened on each
+- THEN both MUST list the same Create actions in the same order
+
+#### Scenario: Drawing the button asks nothing
+- GIVEN `showCreateButton` on and a Files page
+- WHEN the bar renders and nobody opens Quick add or the apps menu
+- THEN the templates API MUST NOT be asked
+- WHEN Quick add is opened twice
+- THEN the templates API MUST be asked once
+
+#### Scenario: The Create button switched off
+- GIVEN `showCreateButton` is off
+- WHEN a Files, Mail or Settings page renders
+- THEN no Quick add button MUST be drawn
+
+### Requirement: A set can keep the create button to apps with their own
+With `--thematiq-quick-add-own-only: 1` in the active set's sheet, the top bar's create button MUST be hidden
+while the open app has no create button of its own, and MUST show once the app draws one. Without the option
+the button MUST show on every page as before.
+
+#### Scenario: The start page with the option
+- GIVEN a set with `--thematiq-quick-add-own-only: 1`
+- WHEN a page of an app without its own create button is open (the Launchpad start page)
+- THEN the bar MUST NOT show the create button
+- AND the search field MUST take the freed room
+
+#### Scenario: An app with its own create button
+- GIVEN the same set on a Dossiq page whose navigation draws "Nieuwe zaak"
+- THEN the bar MUST show the create button labelled "Nieuwe zaak"
+
+#### Scenario: A set without the option
+- GIVEN the zuiddrecht set
+- THEN the create button MUST show on every page as before
+
+### Requirement: A page without app navigation declares its own create action
+A page MAY declare its own create action as an element with `data-page-create` (a hidden link whose text is the
+label). Where the open app's navigation has no create button, the top bar MUST take the first such element as the
+open app's own create button: a written button MUST carry its text, the own-only option MUST show the button, and the
+create menu's own entry MUST follow it. The app navigation's create button MUST win over a declared one.
+
+#### Scenario: The sales start page
+- GIVEN the zuidwaard set (written button, own-only) and Joost Hermans' Launchpad start page, which declares "Nieuwe lead"
+- THEN the bar MUST show the create button labelled "Nieuwe lead"
+- AND the create menu's first entry "Nieuwe lead" MUST open pipelinq's leads with the create dialog
+
+#### Scenario: The owner's start page declares nothing
+- GIVEN the same set on Marloes Verbrugge's start page, which declares no create action
+- THEN the bar MUST NOT show the create button
+
+### Requirement: A set or an administrator names what the create menu offers
+The `app_menu` block (a token set's, or the administrator's `app_menu_config`, key by key) MAY carry
+`create_items`: a list of entries for the top bar's create menu, in order. An entry MUST be one of: the
+open app's own create action (`own: true`), a Files kind (`kind`: document, spreadsheet, presentation
+or whiteboard) or a page on this server (`href`, with an optional `app`). An entry other than `own`
+MUST have a `label`. Only local paths and SVG path data MUST be kept, and at most 12 entries. With
+`create_items` present the create menu MUST list exactly those entries, leaving out an entry whose
+target is missing on the page (no own create button, no creator of the kind, `app` not in the person's
+navigation). Without it the menu MUST list the Files creators and Nextcloud's actions as before.
+
+#### Scenario: The KVK menu on a Dossiq page
+- GIVEN the kvk set with its five entries and a Dossiq page whose own create button reads "Nieuwe zaak"
+- WHEN the "+" in the top bar is pressed
+- THEN the menu MUST list Nieuwe zaak, Nieuwe e-mail, Nieuw document, Nieuwe afspraak and Nieuw contact
+- AND pressing Nieuwe zaak MUST press Dossiq's own create button
+
+#### Scenario: Another set keeps its menu
+- GIVEN a set without `create_items`
+- WHEN the create menu opens
+- THEN it MUST list the Files creators and Nextcloud's actions, as before
+
+### Requirement: A written entry with the own action's name steps back for it
+When `create_items` lists the open app's own create action and that action is on the page, a written
+entry (a page or a Files kind) whose label is the own action's text MUST be left out of the create
+menu, so the menu never lists the same name twice. On a page without an own create button the written
+entry MUST be listed as before.
+
+#### Scenario: Nieuwe lead on a Pipelinq page
+- GIVEN the zuidwaard set, whose entries list the own action and then Nieuwe lead (Pipelinq), and a Pipelinq page whose own create button reads "Nieuwe lead"
+- WHEN the create menu opens
+- THEN it MUST list Nieuwe lead once, as the app's own action, followed by the other entries
+
+#### Scenario: Nieuwe lead on a page without an own button
+- GIVEN the same entries and a page whose app has no create button
+- WHEN the create menu opens
+- THEN it MUST list Nieuwe lead as the page entry
+
+### Requirement: A Line Icon In The Create Menu Stays A Line
+A create menu icon drawn as a stroke (the plus, an entry with a `stroke`) MUST carry the class
+`thematiq-icon-line`, and a set that draws outlined entries MUST render them unfilled, whatever the
+design system's header rules paint on header icons.
+
+#### Scenario: An outlined envelope
+- GIVEN the kvk set and the entry "Nieuwe e-mail" with a stroked envelope path
+- WHEN the create menu is opened on a Dossiq page
+- THEN the envelope MUST render as an outline (computed `fill: none`), not a solid block
+
+#### Scenario: A filled icon
+- GIVEN an entry without a stroke
+- WHEN the create menu is opened
+- THEN its icon MUST stay filled in the icon colour
+
+### Requirement: The KVK Create Menu Draws As Its Board
+The kvk set MUST draw the create button's plus white on the magenta square, the menu entries in
+the body ink (#343434) with petrol icons, and the menu 3px over the bar's lower edge.
+
+#### Scenario: The open menu at 1440px
+- GIVEN the kvk set on /apps/dossiq/cases
+- WHEN the create button is clicked
+- THEN compdiff kvk-CreateMenu MUST report no colour flag on the button or the entries and no spacing flag on the menu
+
+### Requirement: The create button stands directly right of the search
+While the workplace header draws the create button, the button MUST stand directly to the right of
+Nextcloud's search field, in every token set and on every Nextcloud version: on 34, where the search
+sits in the end of the bar, and on 35, where it sits in `.header-center`. Nothing MUST stand between
+the field and the button. The bar MUST stay one row, with the brand block at its start. A bar
+without a search field MUST keep the button before the bell. A set MAY space and place the pair
+itself; it MUST NOT separate the two.
+
+#### Scenario: Nextcloud 34
+- GIVEN the workplace header, the create button on, and the search in the end of the bar
+- WHEN the bar renders
+- THEN the button MUST be the search's next sibling, before the bell
+
+#### Scenario: Nextcloud 35
+- GIVEN the search in `.header-center`
+- WHEN the bar renders
+- THEN the button MUST stand in `.header-center`, right after the search
+
+#### Scenario: The search mounts late
+- GIVEN the button drawn before the bell because no search was in the bar yet
+- WHEN Nextcloud mounts the search
+- THEN the button MUST move to right after it
+
+#### Scenario: The field leaves the absolute centre
+- GIVEN a search followed by the create button
+- WHEN css/header-workplace.css applies
+- THEN the field MUST be in the flow of the bar, 8px before the button, the pair centred between the bar's start and the bell
+
+#### Scenario: The pair is centred on Nextcloud 35 too
+- GIVEN Nextcloud 35, the search and the create button in `.header-center`
+- WHEN css/header-workplace.css applies
+- THEN `.header-center` MUST take the room between the bar's start and the end column, so the pair stands where it stands on Nextcloud 34
+
+### Requirement: A set can write one word on the create button on every page
+With `--thematiq-quick-add-labelled: 1` and `--thematiq-quick-add-generic-label: 1` in the active set's sheet,
+the top bar's written create button MUST read "New" in the user's language on every page, whatever the open app
+creates. Without the generic option the written button MUST keep the open app's own label, else the menu's
+title. Without the labelled option the generic option MUST change nothing.
+
+#### Scenario: The conduction-new set on a Dossiq page
+- GIVEN the conduction-new set, which sets both options
+- WHEN a Dossiq page whose navigation draws "Nieuwe zaak" is open in Dutch
+- THEN the bar's create button MUST read "Nieuw"
+- AND the word MUST be the button's accessible name
+
+#### Scenario: A set with only the labelled option
+- GIVEN the kvk set
+- WHEN the same Dossiq page is open
+- THEN the bar's create button MUST read "Nieuwe zaak"
+
+#### Scenario: The generic option alone
+- GIVEN a set with only `--thematiq-quick-add-generic-label: 1`
+- THEN the create button MUST stay the round, unlabelled button named "Quick add"

@@ -1,4 +1,4 @@
 # Screens
 
-- TqContrastrapport https://identity.conduction.nl/screens/board?id=thematiq/TqContrastrapport
-- TqDonker https://identity.conduction.nl/screens/board?id=thematiq/TqDonker
+- TqContrastReport https://identity.conduction.nl/screens/board?id=thematiq/TqContrastReport
+- TqDark https://identity.conduction.nl/screens/board?id=thematiq/TqDark

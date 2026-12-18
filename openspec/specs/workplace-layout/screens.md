@@ -1,18 +1,18 @@
 # Screens
 
-- DqKop: the top bar under the workplace header style https://identity.conduction.nl/screens/board?id=werkplek/DqKop
-- From change `workplace-header-dqkop`: The top bar of every app under the workplace header style: `dossiq/DqKop`, as used by `dossiq/DqZaken` and `pipelinq/PqLeads`.
+- DqHeader: the top bar under the workplace header style https://identity.conduction.nl/screens/board?id=werkplek/DqHeader
+- From change `workplace-header-dqkop`: The top bar of every app under the workplace header style: `dossiq/DqHeader`, as used by `dossiq/DqCases` and `pipelinq/PqLeads`.
 - TqLayout https://identity.conduction.nl/screens/board?id=thematiq/TqLayout
 - TqTheming https://identity.conduction.nl/screens/board?id=thematiq/TqTheming
 - NcLogin https://identity.conduction.nl/screens/board?id=wilgenboom/NcLogin
 - LqTokens https://identity.conduction.nl/screens/board?id=wilgenboom/LqTokens
-- WerkKop https://identity.conduction.nl/screens/board?id=wilgenboom/WerkKop
+- WorkHeader https://identity.conduction.nl/screens/board?id=wilgenboom/WorkHeader
 - NcLogin https://identity.conduction.nl/screens/board?id=vaartveld/NcLogin
 - LqTokens https://identity.conduction.nl/screens/board?id=vaartveld/LqTokens
-- WerkKop https://identity.conduction.nl/screens/board?id=vaartveld/WerkKop
+- WorkHeader https://identity.conduction.nl/screens/board?id=vaartveld/WorkHeader
 - LqTokens https://identity.conduction.nl/screens/board?id=esdoornveen/LqTokens
-- AppZijbalk https://identity.conduction.nl/screens/board?id=esdoornveen/AppZijbalk
-- WerkKop https://identity.conduction.nl/screens/board?id=esdoornveen/WerkKop
+- AppSidebar https://identity.conduction.nl/screens/board?id=esdoornveen/AppSidebar
+- WorkHeader https://identity.conduction.nl/screens/board?id=esdoornveen/WorkHeader
 - LqTokens https://identity.conduction.nl/screens/board?id=warmtepompacademie/LqTokens
-- AppZijbalk https://identity.conduction.nl/screens/board?id=warmtepompacademie/AppZijbalk
-- WerkKop https://identity.conduction.nl/screens/board?id=warmtepompacademie/WerkKop
+- AppSidebar https://identity.conduction.nl/screens/board?id=warmtepompacademie/AppSidebar
+- WorkHeader https://identity.conduction.nl/screens/board?id=warmtepompacademie/WorkHeader

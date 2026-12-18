@@ -19,7 +19,13 @@ use OCA\Thematiq\Service\ThemeVersionService;
 use OCA\Thematiq\Service\ThemingAuditService;
 use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
+use OCP\Group\ISubAdmin;
+use OCP\IGroup;
+use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
+use OCP\IUser;
+use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -55,6 +61,27 @@ class AuditControllerTest extends TestCase {
 	private $restorer;
 
 	/**
+	 * Names the acting user.
+	 *
+	 * @var IUserManager&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private $users;
+
+	/**
+	 * Tells an administrator from a sub-admin.
+	 *
+	 * @var IGroupManager&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private $groups;
+
+	/**
+	 * The groups a sub-admin manages.
+	 *
+	 * @var ISubAdmin&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private $subAdmins;
+
+	/**
 	 * Set up each test.
 	 *
 	 * @return void
@@ -65,14 +92,91 @@ class AuditControllerTest extends TestCase {
 		$this->auditService = $this->createMock(originalClassName: ThemingAuditService::class);
 		$this->versions = $this->createMock(originalClassName: ThemeVersionService::class);
 		$this->restorer = $this->createMock(originalClassName: ThemeVersionRestoreService::class);
+		$this->users = $this->createMock(originalClassName: IUserManager::class);
+		$this->groups = $this->createMock(originalClassName: IGroupManager::class);
+		$this->subAdmins = $this->createMock(originalClassName: ISubAdmin::class);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
+		);
 		$this->controller = new AuditController(
 			appName: 'nldesign',
 			request: $this->createMock(originalClassName: IRequest::class),
 			auditService: $this->auditService,
 			versionService: $this->versions,
-			restoreService: $this->restorer
+			restoreService: $this->restorer,
+			userManager: $this->users,
+			groupManager: $this->groups,
+			subAdmin: $this->subAdmins,
+			l10n: $l10n
 		);
 	}//end setUp()
+
+	/**
+	 * Who on the log: a name and how they acted, for an administrator, a
+	 * sub-admin, occ, the background job and a user that no longer exists.
+	 *
+	 * @return void
+	 */
+	public function testListNamesWhoActedAndHow(): void {
+		$admin = $this->createMock(originalClassName: IUser::class);
+		$admin->method('getDisplayName')->willReturn('Ruud van Dijk');
+		$sub = $this->createMock(originalClassName: IUser::class);
+		$sub->method('getDisplayName')->willReturn('Joke de Wit');
+		$team = $this->createMock(originalClassName: IGroup::class);
+		$team->method('getDisplayName')->willReturn('Team Wilgenboom');
+		$this->users->method('get')->willReturnMap([['ruud', $admin], ['joke', $sub], ['gone', null]]);
+		$this->groups->method('isAdmin')->willReturnMap([['ruud', true], ['joke', false]]);
+		$this->subAdmins->method('isSubAdmin')->willReturnMap([[$sub, true]]);
+		$this->subAdmins->method('getSubAdminsGroups')->willReturnMap([[$sub, [$team]]]);
+		$this->auditService->method('getRecent')->willReturn([
+			['actor' => 'ruud'],
+			['actor' => 'joke'],
+			['actor' => 'cli'],
+			['actor' => 'system'],
+			['actor' => 'gone'],
+		]);
+
+		$who = array_map(
+			static fn (array $entry): string => $entry['actorName'] . ' / ' . $entry['actorRole'],
+			$this->controller->list()->getData()['entries']
+		);
+
+		$this->assertSame(
+			expected: [
+				'Ruud van Dijk / administrator',
+				'Joke de Wit / sub-admin Team Wilgenboom',
+				'Administrator / through occ',
+				'System / background job',
+				'gone / ',
+			],
+			actual: $who
+		);
+	}//end testListNamesWhoActedAndHow()
+
+	/**
+	 * A sub-admin without groups, and an ordinary user, are named without a team.
+	 *
+	 * @return void
+	 */
+	public function testListNamesAGrouplessSubAdminAndAnOrdinaryUser(): void {
+		$sub = $this->createMock(originalClassName: IUser::class);
+		$sub->method('getDisplayName')->willReturn('Joke de Wit');
+		$plain = $this->createMock(originalClassName: IUser::class);
+		$plain->method('getDisplayName')->willReturn('Piet Jansen');
+		$this->users->method('get')->willReturnMap([['joke', $sub], ['piet', $plain]]);
+		$this->groups->method('isAdmin')->willReturn(false);
+		$this->subAdmins->method('isSubAdmin')->willReturnMap([[$sub, true], [$plain, false]]);
+		$this->subAdmins->method('getSubAdminsGroups')->willReturn([]);
+		$this->auditService->method('getRecent')->willReturn([['actor' => 'joke'], ['actor' => 'piet']]);
+
+		$who = array_map(
+			static fn (array $entry): string => $entry['actorName'] . ' / ' . $entry['actorRole'],
+			$this->controller->list()->getData()['entries']
+		);
+
+		$this->assertSame(expected: ['Joke de Wit / sub-admin', 'Piet Jansen / '], actual: $who);
+	}//end testListNamesAGrouplessSubAdminAndAnOrdinaryUser()
 
 	/**
 	 * The default limit (20) is passed straight through to getRecent().
@@ -87,7 +191,7 @@ class AuditControllerTest extends TestCase {
 
 		$response = $this->controller->list();
 
-		$this->assertSame(expected: ['entries' => []], actual: $response->getData());
+		$this->assertSame(expected: ['entries' => [], 'versionBytes' => 0], actual: $response->getData());
 	}//end testListUsesDefaultLimit()
 
 	/**
@@ -188,6 +292,22 @@ class AuditControllerTest extends TestCase {
 		$this->assertSame(expected: 404, actual: $this->controller->previewVersion(id: 'nope')->getStatus());
 		$this->assertSame(expected: 404, actual: $this->controller->restoreVersion(id: 'nope')->getStatus());
 	}//end testAnUnknownVersionIs404()
+
+	/**
+	 * A known version's preview is answered as the restore service gave it.
+	 *
+	 * @spec openspec/specs/theme-versions/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAKnownVersionPreviewIsReturned(): void {
+		$preview = ['dryRun' => ['valid' => true], 'changes' => ['token_set']];
+		$this->restorer->expects($this->once())->method('preview')->with('v1')->willReturn($preview);
+
+		$response = $this->controller->previewVersion(id: 'v1');
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: $preview, actual: $response->getData());
+	}//end testAKnownVersionPreviewIsReturned()
 
 	/**
 	 * A refused restore answers 422 with the errors; an applied one 200.

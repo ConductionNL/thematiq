@@ -309,6 +309,22 @@ class DocumentStyleServiceTest extends TestCase {
 	}//end testSetWithoutLogoAndSystemFonts()
 
 	/**
+	 * A set without a heading font sets its headings in the body font, and says so.
+	 *
+	 * @spec openspec/specs/document-house-style/spec.md
+	 *
+	 * @return void
+	 */
+	public function testASetWithoutAHeadingFontGivesTheBodyFont(): void {
+		$this->app['token_set'] = 'zuiddrecht';
+
+		$fonts = $this->service()->forUser(uid: null)['fonts'];
+
+		$this->assertNotNull(actual: $fonts['body']['family']);
+		$this->assertSame(expected: $fonts['body'], actual: $fonts['heading']);
+	}//end testASetWithoutAHeadingFontGivesTheBodyFont()
+
+	/**
 	 * An uploaded font names its family and its file URL.
 	 *
 	 * @return void
@@ -445,10 +461,41 @@ class DocumentStyleServiceTest extends TestCase {
 		$this->app['token_set'] = 'westervoort';
 		$out[] = $this->service()->forUser(uid: null);
 
+		// 07f692816f38642d since a set without a heading font reports its body font as the heading font.
 		$this->assertSame(
-			expected: '788ce4e5947a455f',
+			expected: '07f692816f38642d',
 			actual: substr(hash('sha256', (string)json_encode($out)), 0, 16),
 			message: (string)json_encode($out[0])
 		);
 	}//end testTheWholeProfileGolden()
+
+	/**
+	 * A colour that is a `var()` is followed to its value, through a fallback; one that leads nowhere is null.
+	 *
+	 * @spec openspec/specs/document-house-style/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAColourThatIsAVarIsFollowedToItsValue(): void {
+		$dir = sys_get_temp_dir() . '/thematiq-doc-' . uniqid();
+		mkdir($dir . '/css/tokens', 0777, true);
+		mkdir($dir . '/css/systems/nldesign', 0777, true);
+		file_put_contents(
+			$dir . '/css/tokens/verwijzing.css',
+			":root {\n\t--nldesign-color-primary: var(--nldesign-color-primary-dark);\n\t--nldesign-color-primary-dark: #154273;\n"
+			. "\t--nldesign-color-text: var(--nldesign-color-missing, #222222);\n\t--nldesign-color-primary-text: var(--nldesign-color-absent);\n}\n"
+		);
+		file_put_contents($dir . '/token-sets.json', '[]');
+		$this->app['token_set'] = 'verwijzing';
+
+		try {
+			$colours = $this->service(tokenDir: $dir)->forUser(uid: null)['colours'];
+		} finally {
+			exec('rm -rf ' . escapeshellarg($dir));
+		}
+
+		$this->assertSame(expected: '#154273', actual: $colours['primary']);
+		$this->assertSame(expected: '#222222', actual: $colours['text']);
+		$this->assertNull(actual: $colours['primaryText']);
+	}//end testAColourThatIsAVarIsFollowedToItsValue()
 }//end class

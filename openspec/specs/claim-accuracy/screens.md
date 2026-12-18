@@ -1,3 +1,3 @@
 # Screens
 
-- TqLettertypen https://identity.conduction.nl/screens/board?id=thematiq/TqLettertypen
+- TqFonts https://identity.conduction.nl/screens/board?id=thematiq/TqFonts

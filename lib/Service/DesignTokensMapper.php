@@ -430,13 +430,28 @@ class DesignTokensMapper {
 		}
 
 		$target = $run->leaves[$targetPath]['cssVariable'] ?? $this->resolveTarget(path: $targetPath);
-		$own = ($this->extensionTarget ?? $this->resolveTarget(path: $path));
-		if ($target === null || $target === $own || str_starts_with($target, '--nldesign-') === false) {
+		if ($this->isForeignNldesign(target: $target, path: $path) === false) {
 			return null;
 		}
 
 		return $target;
 	}//end referenceTarget()
+
+	/**
+	 * Whether a target is a `--nldesign-*` token other than the leaf's own.
+	 *
+	 * @param string|null $target The referred token.
+	 * @param string      $path   The leaf's dotted path.
+	 *
+	 * @return bool True when the leaf may keep referring to it.
+	 *
+	 * @spec openspec/specs/token-editor-ui/spec.md#scenario-an-imported-alias-stays-a-reference
+	 */
+	private function isForeignNldesign(?string $target, string $path): bool {
+		$own = ($this->extensionTarget ?? $this->resolveTarget(path: $path));
+
+		return $target !== null && $target !== $own && str_starts_with($target, '--nldesign-') === true;
+	}//end isForeignNldesign()
 
 	/**
 	 * Declare an alias as a reference to its target, once its resolved value
@@ -472,7 +487,7 @@ class DesignTokensMapper {
 	 *
 	 * @return array{value: mixed, type: string|null}|null The value and type, or null when the alias does not resolve.
 	 */
-	private function resolvedLeaf(string $path, LeafMappingRun $run): array|null {
+	private function resolvedLeaf(string $path, LeafMappingRun $run): ?array {
 		$leaf = $run->leaves[$path];
 		if (is_string($leaf['value']) === false || $this->aliasResolver->isAlias(value: $leaf['value']) === false) {
 			return ['value' => $leaf['value'], 'type' => $leaf['type']];
@@ -566,7 +581,7 @@ class DesignTokensMapper {
 	 *
 	 * @return string|null The target, or null when the path is unmapped or the target taken.
 	 */
-	private function freeTarget(MappedToken $token): string|null {
+	private function freeTarget(MappedToken $token): ?string {
 		$path = $token->ref->path;
 		// The thematiq extension names the target before the suffix table is tried.
 		$target = ($this->extensionTarget ?? $this->resolveTarget(path: $path));
@@ -701,7 +716,7 @@ class DesignTokensMapper {
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
-	private function maybeWarnDeprecated(MappedToken $token, string|null $target): void {
+	private function maybeWarnDeprecated(MappedToken $token, ?string $target): void {
 		$deprecated = $token->ref->deprecated;
 		if ($deprecated === null || $deprecated === false) {
 			return;

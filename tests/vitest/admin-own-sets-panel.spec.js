@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The own token sets panel (js/admin-own-sets-panel.js, the TqEigenSets
+ * The own token sets panel (js/admin-own-sets-panel.js, the TqOwnSets
  * board): the counts, the scheduled switches in the Used column, the
  * contrast warnings in the aside and the header's Create house style.
  *
@@ -16,7 +16,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const PAGE = `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
-		<div class="thematiq-page-header__actions"></div>
+		<div id="thematiq-lead-line"></div>
+		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
 	</section>
@@ -91,11 +92,11 @@ describe('Own token sets panel', () => {
 	it('counts the own sets against all sets', () => {
 		expect(
 			document.querySelector('.thematiq-page-header__title').textContent,
-		).toBe('Own token sets')
+		).toBe('Own sets and gallery')
 		send('thematiq:custom-sets', { sets: SETS })
-		expect(
-			document.querySelector('.thematiq-page-header__intro').textContent,
-		).toBe('3 own sets, 3 token sets in total')
+		expect(document.querySelector('#thematiq-lead-line').textContent).toBe(
+			'3 own sets, 6 token sets in total',
+		)
 		expect(
 			document.querySelector('.thematiq-own-sets-panel__count').textContent,
 		).toBe('3 own token sets')
@@ -150,10 +151,9 @@ describe('Own token sets panel', () => {
 		const tab = document.getElementById('nldesign-create-tab-colours')
 		const clicked = vi.fn()
 		tab.addEventListener('click', clicked)
-		const button = document.querySelector(
-			'.thematiq-page-header__actions button',
-		)
+		const button = document.querySelector('#thematiq-tab-actions button')
 		expect(button.textContent).toBe('Create house style')
+		expect(button.dataset.thematiqIcon).toBe('plus')
 		button.click()
 		expect(clicked).toHaveBeenCalled()
 		expect(document.activeElement.id).toBe('nldesign-brand-name')

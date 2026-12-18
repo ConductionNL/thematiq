@@ -2,7 +2,7 @@
 
 # Gemeente Losser
 
-Token set `losser`: 2846 declared by this set, 129 from the defaults layer.
+Token set `losser`: 3297 declared by this set, 129 from the defaults layer.
 
 Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 
@@ -37,7 +37,7 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--nldesign-color-placeholder-dark` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23e7e7e7%22%2F%3E%3C%2Fsvg%3E) `#e7e7e7` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23292929%22%2F%3E%3C%2Fsvg%3E) `#292929` | this set | Placeholder dark |
 | `--nldesign-color-placeholder-light` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ecf1f7%22%2F%3E%3C%2Fsvg%3E) `#ecf1f7` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23141f2b%22%2F%3E%3C%2Fsvg%3E) `#141f2b` | this set | Placeholder light |
 | `--nldesign-color-primary` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%232065A4%22%2F%3E%3C%2Fsvg%3E) `#2065A4` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2363a5e1%22%2F%3E%3C%2Fsvg%3E) `#63a5e1` | this set | Badge background, Primary button background, Primary button border, Primary color, Primary element color and 7 more |
-| `--nldesign-color-primary-hover` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E) `#FFFFFF` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E) `#ffffff` | this set | Primary button hover, Primary element hover, Primary hover color |
+| `--nldesign-color-primary-hover` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E) `#FFFFFF` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23818181%22%2F%3E%3C%2Fsvg%3E) `#818181` | this set | Primary button hover, Primary element hover, Primary hover color |
 | `--nldesign-color-primary-light` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23e9f0f6%22%2F%3E%3C%2Fsvg%3E) `#e9f0f6` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2315222e%22%2F%3E%3C%2Fsvg%3E) `#15222e` | this set | Primary element light, Tertiary button hover, `--color-primary-element-text-dark` |
 | `--nldesign-color-primary-light-hover` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23d2e0ed%22%2F%3E%3C%2Fsvg%3E) `#d2e0ed` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231d3041%22%2F%3E%3C%2Fsvg%3E) `#1d3041` | this set | Primary element light hover, Primary light hover, Tertiary button pressed |
 | `--nldesign-color-primary-light-text` | `var(--nldesign-color-primary)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%235da1df%22%2F%3E%3C%2Fsvg%3E) `#5da1df` | defaults | Primary element light text, Primary light text |
@@ -307,10 +307,13 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--ams-card-outline-offset` | `auto` | | this set | |
 | `--ams-date-input-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23E7E7E7%22%2F%3E%3C%2Fsvg%3E) `#E7E7E7` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23292929%22%2F%3E%3C%2Fsvg%3E) `#292929` | this set | |
 | `--ams-date-input-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23717171%22%2F%3E%3C%2Fsvg%3E) `#717171` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%238c8c8c%22%2F%3E%3C%2Fsvg%3E) `#8c8c8c` | this set | |
+| `--ams-date-input-border-radius` | `var(--utrecht-textbox-border-radius)` | | this set | |
 | `--ams-date-input-border-style` | `solid` | | this set | |
 | `--ams-date-input-border-width` | `0.0625rem` | | this set | |
+| `--ams-date-input-box-shadow` | `''` | | this set | |
 | `--ams-date-input-calendar-picker-indicator-background-image` | `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='%23004699'><path d='M28 6V2h-4v4H12V2H8v4H2v28h32V6zm2 24H6V14h24z'/><path d='M10 17h4v4h-4zm6 0h4v4h-4zm6 0h4v4h-4zm-12 6h4v4h-4zm6 0h4v4h-4z'/></svg>")` | | this set | |
 | `--ams-date-input-calendar-picker-indicator-cursor` | `default` | | this set | |
+| `--ams-date-input-calender-picker-indicator-background-image` | `url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNSIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSJXaW5kb3dUZXh0IiBkPSJNMjAgM2gtMVYxaC0ydjJIN1YxSDV2Mkg0Yy0xLjEgMC0yIC45LTIgMnYxNmMwIDEuMS45IDIgMiAyaDE2YzEuMSAwIDItLjkgMi0yVjVjMC0xLjEtLjktMi0yLTJ6bTAgMThINFY4aDE2djEzeiIvPjxwYXRoIGZpbGw9Im5vbmUiIGQ9Ik0wIDBoMjR2MjRIMHoiLz48L3N2Zz4=')` | | this set | |
 | `--ams-date-input-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
 | `--ams-date-input-disabled-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23AEAEAE%22%2F%3E%3C%2Fsvg%3E) `#AEAEAE` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23585858%22%2F%3E%3C%2Fsvg%3E) `#585858` | this set | |
 | `--ams-date-input-disabled-calendar-picker-indicator-background-image` | `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='%23767676'><path d='M28 6V2h-4v4H12V2H8v4H2v28h32V6zm2 24H6V14h24z'/><path d='M10 17h4v4h-4zm6 0h4v4h-4zm6 0h4v4h-4zm-12 6h4v4h-4zm6 0h4v4h-4z'/></svg>")` | | this set | |
@@ -320,9 +323,11 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--ams-date-input-font-size` | `1rem` | | this set | |
 | `--ams-date-input-font-weight` | `Regular` | | this set | |
 | `--ams-date-input-hover-calendar-picker-indicator-background-image` | `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='%23003677'><path d='M28 6V2h-4v4H12V2H8v4H2v28h32V6zm2 24H6V14h24z'/><path d='M10 17h4v4h-4zm6 0h4v4h-4zm6 0h4v4h-4zm-12 6h4v4h-4zm6 0h4v4h-4z'/></svg>")` | | this set | |
+| `--ams-date-input-hover-calender-picker-indicator-background-image` | `url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNSIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSJXaW5kb3dUZXh0IiBkPSJNMjAgM2gtMVYxaC0ydjJIN1YxSDV2Mkg0Yy0xLjEgMC0yIC45LTIgMnYxNmMwIDEuMS45IDIgMiAyaDE2YzEuMSAwIDItLjkgMi0yVjVjMC0xLjEtLjktMi0yLTJ6bTAgMThINFY4aDE2djEzeiIvPjxwYXRoIGZpbGw9Im5vbmUiIGQ9Ik0wIDBoMjR2MjRIMHoiLz48L3N2Zz4=')` | | this set | |
 | `--ams-date-input-invalid-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23F14848%22%2F%3E%3C%2Fsvg%3E) `#F14848` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23b71818%22%2F%3E%3C%2Fsvg%3E) `#b71818` | this set | |
 | `--ams-date-input-invalid-hover-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23EF2929%22%2F%3E%3C%2Fsvg%3E) `#EF2929` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23d01a1a%22%2F%3E%3C%2Fsvg%3E) `#d01a1a` | this set | |
 | `--ams-date-input-line-height` | `150%` | | this set | |
+| `--ams-date-input-margin-block` | `var(--utrecht-textbox-margin-block)` | | this set | |
 | `--ams-date-input-min-block-size` | `3rem` | | this set | |
 | `--ams-date-input-min-inline-size` | `10rem` | | this set | |
 | `--ams-date-input-outline-offset` | `auto` | | this set | |
@@ -473,6 +478,61 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--ams-page-header-padding-block` | `24px` | | this set | |
 | `--ams-page-header-padding-inline` | `16px` | | this set | |
 | `--ams-page-header-wide-padding-inline` | `96px` | | this set | |
+| `--ams-pagination-button-active-background-color` | `transparent` | | this set | |
+| `--ams-pagination-button-active-border-color` | `transparent` | | this set | |
+| `--ams-pagination-button-active-text-decoration` | `underline` | | this set | |
+| `--ams-pagination-button-background-color` | `transparent` | | this set | |
+| `--ams-pagination-button-border-color` | `transparent` | | this set | |
+| `--ams-pagination-button-border-radius` | `0px` | | this set | |
+| `--ams-pagination-button-border-width` | `var(--tilburg-border-width-sm)` | | this set | |
+| `--ams-pagination-button-current-border-color` | `transparent` | | this set | |
+| `--ams-pagination-button-current-font-weight` | `var( --tilburg-document-strong-font-weight )` | | this set | |
+| `--ams-pagination-button-current-text-decoration` | `none` | | this set | |
+| `--ams-pagination-button-focus-text-decoration` | `none` | | this set | |
+| `--ams-pagination-button-font-weight` | `var(--tilburg-document-font-weight)` | | this set | |
+| `--ams-pagination-button-hover-background-color` | `transparent` | | this set | |
+| `--ams-pagination-button-hover-border-color` | `transparent` | | this set | |
+| `--ams-pagination-button-hover-text-decoration` | `underline` | | this set | |
+| `--ams-pagination-button-min-block-size` | `var(--tilburg-pointer-target-min-size)` | | this set | |
+| `--ams-pagination-button-min-inline-size` | `var(--tilburg-pointer-target-min-size)` | | this set | |
+| `--ams-pagination-button-padding-block-end` | `var(--tilburg-space-block-snail)` | | this set | |
+| `--ams-pagination-button-padding-block-start` | `var(--tilburg-space-block-snail)` | | this set | |
+| `--ams-pagination-button-padding-inline` | `var(--tilburg-space-inline-snail)` | | this set | |
+| `--ams-pagination-button-padding-inline-end` | `var(--tilburg-space-inline-snail)` | | this set | |
+| `--ams-pagination-button-padding-inline-start` | `var(--tilburg-space-inline-snail)` | | this set | |
+| `--ams-pagination-button-text-decoration` | `none` | | this set | |
+| `--ams-pagination-description-font-weight` | `var(--tilburg-document-font-weight)` | | this set | |
+| `--ams-pagination-ellipses-font-weight` | `var(--tilburg-document-font-weight)` | | this set | |
+| `--ams-pagination-ellipses-padding-block-end` | `var(--tilburg-space-block-snail)` | | this set | |
+| `--ams-pagination-ellipses-padding-block-start` | `var(--tilburg-space-block-snail)` | | this set | |
+| `--ams-pagination-ellipses-padding-inline-end` | `var(--tilburg-space-inline-ant)` | | this set | |
+| `--ams-pagination-ellipses-padding-inline-start` | `var(--tilburg-space-inline-ant)` | | this set | |
+| `--ams-pagination-font-size` | `var(--tilburg-document-font-size)` | | this set | |
+| `--ams-pagination-line-height` | `var(--tilburg-document-line-height)` | | this set | |
+| `--ams-pagination-relative-link-active-background-color` | `transparent` | | this set | |
+| `--ams-pagination-relative-link-active-border-color` | `transparent` | | this set | |
+| `--ams-pagination-relative-link-active-text-decoration` | `underline` | | this set | |
+| `--ams-pagination-relative-link-background-color` | `transparent` | | this set | |
+| `--ams-pagination-relative-link-border-color` | `transparent` | | this set | |
+| `--ams-pagination-relative-link-border-radius` | `0px` | | this set | |
+| `--ams-pagination-relative-link-border-width` | `var(--tilburg-border-width-sm)` | | this set | |
+| `--ams-pagination-relative-link-disabled-background-color` | `transparent` | | this set | |
+| `--ams-pagination-relative-link-disabled-border-color` | `transparent` | | this set | |
+| `--ams-pagination-relative-link-disabled-color` | `var(--tilburg-color-gray-500)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23b1b1b1%22%2F%3E%3C%2Fsvg%3E) `#b1b1b1` | this set | |
+| `--ams-pagination-relative-link-focus-text-decoration` | `none` | | this set | |
+| `--ams-pagination-relative-link-font-weight` | `var(--tilburg-document-font-weight)` | | this set | |
+| `--ams-pagination-relative-link-hover-background-color` | `transparent` | | this set | |
+| `--ams-pagination-relative-link-hover-border-color` | `transparent` | | this set | |
+| `--ams-pagination-relative-link-hover-text-decoration` | `underline` | | this set | |
+| `--ams-pagination-relative-link-icon-margin-inline` | `var( --tilburg-space-text-beetle )` | | this set | |
+| `--ams-pagination-relative-link-icon-size` | `var(--tilburg-icon-functional-size)` | | this set | |
+| `--ams-pagination-relative-link-min-block-size` | `var( --tilburg-pointer-target-min-size )` | | this set | |
+| `--ams-pagination-relative-link-min-inline-size` | `var( --tilburg-pointer-target-min-size )` | | this set | |
+| `--ams-pagination-relative-link-padding-block-end` | `var(--tilburg-space-block-snail)` | | this set | |
+| `--ams-pagination-relative-link-padding-block-start` | `var( --tilburg-space-block-snail )` | | this set | |
+| `--ams-pagination-relative-link-padding-inline-end` | `0px` | | this set | |
+| `--ams-pagination-relative-link-padding-inline-start` | `0px` | | this set | |
+| `--ams-pagination-relative-link-text-decoration` | `none` | | this set | |
 | `--ams-password-input-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23E7E7E7%22%2F%3E%3C%2Fsvg%3E) `#E7E7E7` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23292929%22%2F%3E%3C%2Fsvg%3E) `#292929` | this set | |
 | `--ams-password-input-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23717171%22%2F%3E%3C%2Fsvg%3E) `#717171` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%238c8c8c%22%2F%3E%3C%2Fsvg%3E) `#8c8c8c` | this set | |
 | `--ams-password-input-border-style` | `solid` | | this set | |
@@ -504,6 +564,94 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--ams-tabs-button-padding-inline` | `16px` | | this set | |
 | `--ams-tabs-button-selected-font-weight` | `Bold` | | this set | |
 | `--ams-tabs-gap` | `24px` | | this set | |
+| `--conduction-logo-footer-background-image` | `var(--nldesign-logo-inverse-url, var(--nldesign-logo-url, none))` | | this set | |
+| `--conduction-logo-footer-block-size` | `50px` | | this set | |
+| `--conduction-logo-footer-inline-size` | `96px` | | this set | |
+| `--conduction-logo-header-background-image` | `var(--nldesign-logo-url, none)` | | this set | |
+| `--conduction-logo-header-block-size` | `50px` | | this set | |
+| `--conduction-logo-header-inline-size` | `96px` | | this set | |
+| `--conduction-logo-navbar-background-image` | `var(--nldesign-logo-url, none)` | | this set | |
+| `--conduction-logo-navbar-block-size` | `50px` | | this set | |
+| `--conduction-logo-navbar-inline-size` | `96px` | | this set | |
+| `--conduction-primary-top-nav-current-box-shadow` | `unset` | | this set | |
+| `--conduction-primary-top-nav-current-mobile-box-shadow` | `unset` | | this set | |
+| `--conduction-primary-top-nav-dropdown-current-box-shadow` | `unset` | | this set | |
+| `--conduction-primary-top-nav-dropdown-current-mobile-box-shadow` | `unset` | | this set | |
+| `--conduction-primary-top-nav-dropdown-hover-text-decoration` | `underline` | | this set | |
+| `--conduction-primary-top-nav-dropdown-text-decoration` | `none` | | this set | |
+| `--conduction-primary-top-nav-item-padding` | `18px` | | this set | |
+| `--conduction-primary-top-nav-padding-block-end` | `16px` | | this set | |
+| `--conduction-primary-top-nav-padding-block-start` | `16px` | | this set | |
+| `--conduction-primary-top-nav-padding-inline-end` | `16px` | | this set | |
+| `--conduction-primary-top-nav-padding-inline-start` | `16px` | | this set | |
+| `--conduction-tabs-scroll-button-border-color` | `unset` | | this set | |
+| `--conduction-tabs-scroll-button-border-style` | `unset` | | this set | |
+| `--conduction-tabs-scroll-button-border-width` | `unset` | | this set | |
+| `--conduction-tabs-tab-background-color` | `transparent` | | this set | |
+| `--conduction-tabs-tab-border-bottom` | `unset` | | this set | |
+| `--conduction-tabs-tab-border-bottom-color` | `unset` | | this set | |
+| `--conduction-tabs-tab-border-bottom-style` | `unset` | | this set | |
+| `--conduction-tabs-tab-border-bottom-width` | `unset` | | this set | |
+| `--conduction-tabs-tab-border-color` | `unset` | | this set | |
+| `--conduction-tabs-tab-border-style` | `unset` | | this set | |
+| `--conduction-tabs-tab-border-width` | `unset` | | this set | |
+| `--conduction-tabs-tab-bottom` | `-3px` | | this set | |
+| `--conduction-tabs-tab-button-bottom` | `0px` | | this set | |
+| `--conduction-tabs-tab-color` | `var(--utrecht-document-color)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
+| `--conduction-tabs-tab-font-size` | `16px` | | this set | |
+| `--conduction-tabs-tab-font-weight` | `400` | | this set | |
+| `--conduction-tabs-tab-hover-background-color` | `transparent` | | this set | |
+| `--conduction-tabs-tab-hover-color` | `var(--utrecht-document-color)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
+| `--conduction-tabs-tab-hover-font-weight` | `700` | | this set | |
+| `--conduction-tabs-tab-hover-text-decoration` | `unset` | | this set | |
+| `--conduction-tabs-tab-letter-spacing` | `0.02857em` | | this set | |
+| `--conduction-tabs-tab-list-border-bottom-style` | `solid` | | this set | |
+| `--conduction-tabs-tab-list-border-bottom-width` | `0.3rem` | | this set | |
+| `--conduction-tabs-tab-list-margin-block-end` | `0px` | | this set | |
+| `--conduction-tabs-tab-list-padding-inline-end` | `2px` | | this set | |
+| `--conduction-tabs-tab-list-padding-inline-start` | `2px` | | this set | |
+| `--conduction-tabs-tab-margin-inline-end` | `unset` | | this set | |
+| `--conduction-tabs-tab-max-width` | `unset` | | this set | |
+| `--conduction-tabs-tab-min-height` | `48px` | | this set | |
+| `--conduction-tabs-tab-min-width` | `160px` | | this set | |
+| `--conduction-tabs-tab-padding-block-end` | `6px` | | this set | |
+| `--conduction-tabs-tab-padding-block-start` | `6px` | | this set | |
+| `--conduction-tabs-tab-padding-inline-end` | `12px` | | this set | |
+| `--conduction-tabs-tab-padding-inline-start` | `12px` | | this set | |
+| `--conduction-tabs-tab-panel-background-color` | `unset` | | this set | |
+| `--conduction-tabs-tab-panel-border-color` | `unset` | | this set | |
+| `--conduction-tabs-tab-panel-border-style` | `unset` | | this set | |
+| `--conduction-tabs-tab-panel-border-top` | `unset` | | this set | |
+| `--conduction-tabs-tab-panel-border-width` | `unset` | | this set | |
+| `--conduction-tabs-tab-panel-padding-block-end` | `24px` | | this set | |
+| `--conduction-tabs-tab-panel-padding-block-start` | `24px` | | this set | |
+| `--conduction-tabs-tab-panel-padding-inline-end` | `24px` | | this set | |
+| `--conduction-tabs-tab-panel-padding-inline-start` | `24px` | | this set | |
+| `--conduction-tabs-tab-selected-background-color` | `transparent` | | this set | |
+| `--conduction-tabs-tab-selected-border-bottom` | `unset` | | this set | |
+| `--conduction-tabs-tab-selected-border-bottom-style` | `solid` | | this set | |
+| `--conduction-tabs-tab-selected-border-bottom-width` | `0.3rem` | | this set | |
+| `--conduction-tabs-tab-selected-border-color` | `unset` | | this set | |
+| `--conduction-tabs-tab-selected-border-style` | `unset` | | this set | |
+| `--conduction-tabs-tab-selected-border-width` | `unset` | | this set | |
+| `--conduction-tabs-tab-selected-box-shadow` | `unset` | | this set | |
+| `--conduction-tabs-tab-selected-color` | `var(--tilburg-color-blue-500)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%235da1df%22%2F%3E%3C%2Fsvg%3E) `#5da1df` | this set | |
+| `--conduction-tabs-tab-selected-font-weight` | `700` | | this set | |
+| `--conduction-tabs-tab-selected-hover-background-color` | `unset` | | this set | |
+| `--conduction-tabs-tab-selected-hover-color` | `var(--tilburg-color-blue-500)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%235da1df%22%2F%3E%3C%2Fsvg%3E) `#5da1df` | this set | |
+| `--conduction-tabs-tab-selected-hover-font-weight` | `700` | | this set | |
+| `--conduction-tabs-tab-selected-hover-text-decoration` | `unset` | | this set | |
+| `--conduction-tabs-tab-text-transform` | `unset` | | this set | |
+| `--conduction-tooltip-background-color` | `var(--tilburg-color-black)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23e6e6e6%22%2F%3E%3C%2Fsvg%3E) `#e6e6e6` | this set | |
+| `--conduction-tooltip-border-color` | `unset` | | this set | |
+| `--conduction-tooltip-border-radius` | `0px` | | this set | |
+| `--conduction-tooltip-border-style` | `unset` | | this set | |
+| `--conduction-tooltip-border-width` | `0px` | | this set | |
+| `--conduction-tooltip-padding-block-end` | `8px` | | this set | |
+| `--conduction-tooltip-padding-block-start` | `8px` | | this set | |
+| `--conduction-tooltip-padding-inline-end` | `14px` | | this set | |
+| `--conduction-tooltip-padding-inline-start` | `14px` | | this set | |
+| `--conduction-tooltip-z-index` | `9999` | | this set | |
 | `--denhaag-action-actions-gap` | `8px` | | this set | |
 | `--denhaag-action-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E) `#ffffff` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23141414%22%2F%3E%3C%2Fsvg%3E) `#141414` | this set | |
 | `--denhaag-action-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23AEAEAE%22%2F%3E%3C%2Fsvg%3E) `#AEAEAE` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23585858%22%2F%3E%3C%2Fsvg%3E) `#585858` | this set | |
@@ -2180,6 +2328,151 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--losser-toolbar-button-padding-block-start` | `12px` | | this set | |
 | `--losser-toolbar-button-padding-inline-end` | `8px` | | this set | |
 | `--losser-toolbar-button-padding-inline-start` | `8px` | | this set | |
+| `--tilburg-border-radius-lg` | `16px` | | this set | |
+| `--tilburg-border-radius-md` | `8px` | | this set | |
+| `--tilburg-border-radius-round` | `999px` | | this set | |
+| `--tilburg-border-radius-sm` | `4px` | | this set | |
+| `--tilburg-border-width-lg` | `4px` | | this set | |
+| `--tilburg-border-width-md` | `2px` | | this set | |
+| `--tilburg-border-width-sm` | `1px` | | this set | |
+| `--tilburg-box-shadow-sm` | `[object Object]` | | this set | |
+| `--tilburg-color-black` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23e6e6e6%22%2F%3E%3C%2Fsvg%3E) `#e6e6e6` | this set | |
+| `--tilburg-color-black-txt` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23e6e6e6%22%2F%3E%3C%2Fsvg%3E) `#e6e6e6` | this set | |
+| `--tilburg-color-blue-500` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%232065a4%22%2F%3E%3C%2Fsvg%3E) `#2065a4` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%235a9bd7%22%2F%3E%3C%2Fsvg%3E) `#5a9bd7` | this set | |
+| `--tilburg-color-gray-300` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23717171%22%2F%3E%3C%2Fsvg%3E) `#717171` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%238c8c8c%22%2F%3E%3C%2Fsvg%3E) `#8c8c8c` | this set | |
+| `--tilburg-color-gray-500` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%234e4e4e%22%2F%3E%3C%2Fsvg%3E) `#4e4e4e` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23a9a9a9%22%2F%3E%3C%2Fsvg%3E) `#a9a9a9` | this set | |
+| `--tilburg-document-font-size` | `var(--tilburg-typography-font-size-md)` | | this set | |
+| `--tilburg-document-font-weight` | `var(--tilburg-typography-font-weight-normal)` | | this set | |
+| `--tilburg-document-line-height` | `var(--tilburg-typography-line-height-md)` | | this set | |
+| `--tilburg-document-strong-font-weight` | `var(--tilburg-typography-font-weight-bold)` | | this set | |
+| `--tilburg-erm-font-size` | `16px` | | this set | |
+| `--tilburg-focus-outline-offset` | `0` | | this set | |
+| `--tilburg-focus-outline-style` | `dotted` | | this set | |
+| `--tilburg-focus-outline-width` | `var(--tilburg-border-width-md)` | | this set | |
+| `--tilburg-footer-link-hover-text-decoration` | `underline` | | this set | |
+| `--tilburg-footer-link-text-decoration` | `none` | | this set | |
+| `--tilburg-form-control-active-border-color` | `var(--tilburg-color-gray-500)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23a9a9a9%22%2F%3E%3C%2Fsvg%3E) `#a9a9a9` | this set | |
+| `--tilburg-form-control-active-border-width` | `var(--tilburg-border-width-md)` | | this set | |
+| `--tilburg-form-control-border-color` | `var(--tilburg-color-gray-500)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23a9a9a9%22%2F%3E%3C%2Fsvg%3E) `#a9a9a9` | this set | |
+| `--tilburg-form-control-border-width` | `var(--tilburg-border-width-sm)` | | this set | |
+| `--tilburg-form-control-disabled-accent-color` | `var(--tilburg-color-gray-500)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23a9a9a9%22%2F%3E%3C%2Fsvg%3E) `#a9a9a9` | this set | |
+| `--tilburg-form-control-disabled-border-color` | `var(--tilburg-color-gray-500)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23a9a9a9%22%2F%3E%3C%2Fsvg%3E) `#a9a9a9` | this set | |
+| `--tilburg-form-control-focus-border-color` | `var(--tilburg-color-black)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23e6e6e6%22%2F%3E%3C%2Fsvg%3E) `#e6e6e6` | this set | |
+| `--tilburg-form-control-focus-border-width` | `var(--tilburg-border-width-md)` | | this set | |
+| `--tilburg-form-control-hover-border-color` | `var(--tilburg-color-gray-500)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23a9a9a9%22%2F%3E%3C%2Fsvg%3E) `#a9a9a9` | this set | |
+| `--tilburg-form-control-hover-border-width` | `var(--tilburg-border-width-md)` | | this set | |
+| `--tilburg-form-control-invalid-border-width` | `var(--tilburg-border-width-md)` | | this set | |
+| `--tilburg-form-control-read-only-border-color` | `var(--tilburg-color-gray-500)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23a9a9a9%22%2F%3E%3C%2Fsvg%3E) `#a9a9a9` | this set | |
+| `--tilburg-heading-color` | `var(--tilburg-color-black)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
+| `--tilburg-heading-font-weight` | `var(--tilburg-typography-font-weight-bold)` | | this set | |
+| `--tilburg-icon-functional-size` | `var(--tilburg-size-icon-md)` | | this set | |
+| `--tilburg-icon-toptask-size` | `var(--tilburg-size-icon-4xl)` | | this set | |
+| `--tilburg-line-border-width` | `var(--tilburg-border-width-sm)` | | this set | |
+| `--tilburg-navigation-font-weight` | `700` | | this set | |
+| `--tilburg-navigation-hover-font-weight` | `700` | | this set | |
+| `--tilburg-pointer-target-min-size` | `var(--tilburg-size-md)` | | this set | |
+| `--tilburg-size-2xl` | `160px` | | this set | |
+| `--tilburg-size-2xs` | `16px` | | this set | |
+| `--tilburg-size-3xs` | `8px` | | this set | |
+| `--tilburg-size-4xs` | `4px` | | this set | |
+| `--tilburg-size-5xs` | `2px` | | this set | |
+| `--tilburg-size-icon-2xl` | `32px` | | this set | |
+| `--tilburg-size-icon-3xl` | `40px` | | this set | |
+| `--tilburg-size-icon-4xl` | `48px` | | this set | |
+| `--tilburg-size-icon-lg` | `24px` | | this set | |
+| `--tilburg-size-icon-md` | `24px` | | this set | |
+| `--tilburg-size-icon-sm` | `16px` | | this set | |
+| `--tilburg-size-icon-xl` | `24px` | | this set | |
+| `--tilburg-size-lg` | `64px` | | this set | |
+| `--tilburg-size-md` | `48px` | | this set | |
+| `--tilburg-size-sm` | `32px` | | this set | |
+| `--tilburg-size-xl` | `96px` | | this set | |
+| `--tilburg-size-xs` | `24px` | | this set | |
+| `--tilburg-space-block-ant` | `4px` | | this set | |
+| `--tilburg-space-block-beetle` | `8px` | | this set | |
+| `--tilburg-space-block-cat` | `32px` | | this set | |
+| `--tilburg-space-block-dog` | `48px` | | this set | |
+| `--tilburg-space-block-flea` | `2px` | | this set | |
+| `--tilburg-space-block-mouse` | `16px` | | this set | |
+| `--tilburg-space-block-pig` | `64px` | | this set | |
+| `--tilburg-space-block-rabbit` | `24px` | | this set | |
+| `--tilburg-space-block-rat` | `20px` | | this set | |
+| `--tilburg-space-block-snail` | `12px` | | this set | |
+| `--tilburg-space-column-ant` | `2px` | | this set | |
+| `--tilburg-space-column-beetle` | `4px` | | this set | |
+| `--tilburg-space-column-cat` | `24px` | | this set | |
+| `--tilburg-space-column-dog` | `28px` | | this set | |
+| `--tilburg-space-column-elephant` | `96px` | | this set | |
+| `--tilburg-space-column-flea` | `1px` | | this set | |
+| `--tilburg-space-column-giraffe` | `160px` | | this set | |
+| `--tilburg-space-column-horse` | `64px` | | this set | |
+| `--tilburg-space-column-mouse` | `12px` | | this set | |
+| `--tilburg-space-column-pig` | `32px` | | this set | |
+| `--tilburg-space-column-rabbit` | `20px` | | this set | |
+| `--tilburg-space-column-rat` | `16px` | | this set | |
+| `--tilburg-space-column-snail` | `8px` | | this set | |
+| `--tilburg-space-column-tiger` | `48px` | | this set | |
+| `--tilburg-space-inline-ant` | `4px` | | this set | |
+| `--tilburg-space-inline-beetle` | `8px` | | this set | |
+| `--tilburg-space-inline-cat` | `28px` | | this set | |
+| `--tilburg-space-inline-dog` | `32px` | | this set | |
+| `--tilburg-space-inline-flea` | `2px` | | this set | |
+| `--tilburg-space-inline-mouse` | `16px` | | this set | |
+| `--tilburg-space-inline-pig` | `48px` | | this set | |
+| `--tilburg-space-inline-rabbit` | `24px` | | this set | |
+| `--tilburg-space-inline-rat` | `20px` | | this set | |
+| `--tilburg-space-inline-snail` | `12px` | | this set | |
+| `--tilburg-space-row-ant` | `2px` | | this set | |
+| `--tilburg-space-row-beetle` | `4px` | | this set | |
+| `--tilburg-space-row-cat` | `24px` | | this set | |
+| `--tilburg-space-row-dog` | `28px` | | this set | |
+| `--tilburg-space-row-elephant` | `96px` | | this set | |
+| `--tilburg-space-row-flea` | `1px` | | this set | |
+| `--tilburg-space-row-giraffe` | `160px` | | this set | |
+| `--tilburg-space-row-horse` | `64px` | | this set | |
+| `--tilburg-space-row-mouse` | `12px` | | this set | |
+| `--tilburg-space-row-pig` | `32px` | | this set | |
+| `--tilburg-space-row-rabbit` | `20px` | | this set | |
+| `--tilburg-space-row-rat` | `16px` | | this set | |
+| `--tilburg-space-row-snail` | `8px` | | this set | |
+| `--tilburg-space-row-tiger` | `48px` | | this set | |
+| `--tilburg-space-text-ant` | `2px` | | this set | |
+| `--tilburg-space-text-beetle` | `4px` | | this set | |
+| `--tilburg-space-text-cat` | `16px` | | this set | |
+| `--tilburg-space-text-dog` | `24px` | | this set | |
+| `--tilburg-space-text-flea` | `1px` | | this set | |
+| `--tilburg-space-text-mouse` | `8px` | | this set | |
+| `--tilburg-space-text-rabbit` | `14px` | | this set | |
+| `--tilburg-space-text-rat` | `12px` | | this set | |
+| `--tilburg-space-text-snail` | `6px` | | this set | |
+| `--tilburg-status-badge-border-color` | `transparent` | | this set | |
+| `--tilburg-status-badge-border-radius` | `var(--tilburg-border-radius-sm)` | | this set | |
+| `--tilburg-status-badge-border-width` | `var(--tilburg-border-width-sm)` | | this set | |
+| `--tilburg-status-badge-font-size` | `var(--tilburg-typography-font-size-sm)` | | this set | |
+| `--tilburg-status-badge-font-weight` | `var(--tilburg-document-strong-font-weight)` | | this set | |
+| `--tilburg-status-badge-informative-border-color` | `transparent` | | this set | |
+| `--tilburg-status-badge-line-height` | `var(--tilburg-document-line-height)` | | this set | |
+| `--tilburg-status-badge-negative-border-color` | `transparent` | | this set | |
+| `--tilburg-status-badge-padding-block` | `var(--tilburg-space-block-flea)` | | this set | |
+| `--tilburg-status-badge-padding-inline` | `var(--tilburg-space-inline-ant)` | | this set | |
+| `--tilburg-status-badge-positive-border-color` | `transparent` | | this set | |
+| `--tilburg-status-badge-warning-border-color` | `transparent` | | this set | |
+| `--tilburg-typography-font-family-primary` | `'Avenir', sans-serif` | | this set | |
+| `--tilburg-typography-font-family-secondary` | `'Avenir', sans-serif` | | this set | |
+| `--tilburg-typography-font-size-2xl` | `32px` | | this set | |
+| `--tilburg-typography-font-size-3xl` | `36px` | | this set | |
+| `--tilburg-typography-font-size-4xl` | `48px` | | this set | |
+| `--tilburg-typography-font-size-lg` | `20px` | | this set | |
+| `--tilburg-typography-font-size-md` | `16px` | | this set | |
+| `--tilburg-typography-font-size-sm` | `14px` | | this set | |
+| `--tilburg-typography-font-size-xl` | `24px` | | this set | |
+| `--tilburg-typography-font-weight-bold` | `700` | | this set | |
+| `--tilburg-typography-font-weight-normal` | `400` | | this set | |
+| `--tilburg-typography-line-height-lg` | `200%` | | this set | |
+| `--tilburg-typography-line-height-md` | `150%` | | this set | |
+| `--tilburg-typography-line-height-sm` | `125%` | | this set | |
+| `--tilburg-typography-line-height-xs` | `100%` | | this set | |
+| `--utrecht-accordion-border-radius` | `0px` | | this set | |
 | `--utrecht-accordion-button-active-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2316456F%22%2F%3E%3C%2Fsvg%3E) `#16456F` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2385b5e1%22%2F%3E%3C%2Fsvg%3E) `#85b5e1` | this set | |
 | `--utrecht-accordion-button-active-border-color` | `transparent` | | this set | |
 | `--utrecht-accordion-button-active-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E) `#FFFFFF` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239e9e9e%22%2F%3E%3C%2Fsvg%3E) `#9e9e9e` | this set | |
@@ -2188,15 +2481,21 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-accordion-button-border-radius` | `0px` | | this set | |
 | `--utrecht-accordion-button-border-width` | `0.0625rem` | | this set | |
 | `--utrecht-accordion-button-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E) `#FFFFFF` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239e9e9e%22%2F%3E%3C%2Fsvg%3E) `#9e9e9e` | this set | |
+| `--utrecht-accordion-button-expanded-border-color` | `transparent` | | this set | |
+| `--utrecht-accordion-button-focus-border-color` | `transparent` | | this set | |
 | `--utrecht-accordion-button-focus-visible-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ffdd00%22%2F%3E%3C%2Fsvg%3E) `#ffdd00` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23f2d40d%22%2F%3E%3C%2Fsvg%3E) `#f2d40d` | this set | |
 | `--utrecht-accordion-button-focus-visible-border-color` | `transparent` | | this set | |
 | `--utrecht-accordion-button-focus-visible-border-width` | `0.0625rem` | | this set | |
 | `--utrecht-accordion-button-focus-visible-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%230b0c0c%22%2F%3E%3C%2Fsvg%3E) `#0b0c0c` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23eaebeb%22%2F%3E%3C%2Fsvg%3E) `#eaebeb` | this set | |
+| `--utrecht-accordion-button-font-size` | `var(--tilburg-document-font-size)` | | this set | |
+| `--utrecht-accordion-button-font-weight` | `var(--tilburg-document-strong-font-weight)` | | this set | |
 | `--utrecht-accordion-button-gap` | `8px` | | this set | |
 | `--utrecht-accordion-button-hover-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231B5589%22%2F%3E%3C%2Fsvg%3E) `#1B5589` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2370a9dc%22%2F%3E%3C%2Fsvg%3E) `#70a9dc` | this set | |
 | `--utrecht-accordion-button-hover-border-color` | `transparent` | | this set | |
 | `--utrecht-accordion-button-hover-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23000000%22%2F%3E%3C%2Fsvg%3E) `#000000` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
+| `--utrecht-accordion-button-icon-margin-inline` | `var(--tilburg-space-text-mouse)` | | this set | |
 | `--utrecht-accordion-button-icon-size` | `1.5rem` | | this set | |
+| `--utrecht-accordion-button-line-height` | `var(--tilburg-document-line-height)` | | this set | |
 | `--utrecht-accordion-button-padding-block-end` | `12px` | | this set | |
 | `--utrecht-accordion-button-padding-block-start` | `12px` | | this set | |
 | `--utrecht-accordion-button-padding-inline-end` | `16px` | | this set | |
@@ -2210,6 +2509,7 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-accordion-panel-padding-inline-end` | `16px` | | this set | |
 | `--utrecht-accordion-panel-padding-inline-start` | `16px` | | this set | |
 | `--utrecht-accordion-row-gap` | `0px` | | this set | |
+| `--utrecht-accordion-section-border-block-end-width` | `var(--tilburg-border-width-sm)` | | this set | |
 | `--utrecht-accordion-section-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23AEAEAE%22%2F%3E%3C%2Fsvg%3E) `#AEAEAE` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23585858%22%2F%3E%3C%2Fsvg%3E) `#585858` | this set | |
 | `--utrecht-accordion-section-border-width` | `0.0625rem` | | this set | |
 | `--utrecht-accordion-section-hover-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23AEAEAE%22%2F%3E%3C%2Fsvg%3E) `#AEAEAE` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23585858%22%2F%3E%3C%2Fsvg%3E) `#585858` | this set | |
@@ -2232,21 +2532,32 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-alert-error-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FEEDED%22%2F%3E%3C%2Fsvg%3E) `#FEEDED` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23330606%22%2F%3E%3C%2Fsvg%3E) `#330606` | this set | |
 | `--utrecht-alert-error-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23F14848%22%2F%3E%3C%2Fsvg%3E) `#F14848` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23b71818%22%2F%3E%3C%2Fsvg%3E) `#b71818` | this set | |
 | `--utrecht-alert-error-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23410000%22%2F%3E%3C%2Fsvg%3E) `#410000` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ffbebe%22%2F%3E%3C%2Fsvg%3E) `#ffbebe` | this set | |
+| `--utrecht-alert-heading-font-size` | `var(--tilburg-typography-font-size-xl)` | | this set | |
+| `--utrecht-alert-heading-font-weight` | `var(--tilburg-heading-font-weight)` | | this set | |
+| `--utrecht-alert-heading-line-height` | `var(--tilburg-typography-line-height-sm)` | | this set | |
 | `--utrecht-alert-icon-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231B59A4%22%2F%3E%3C%2Fsvg%3E) `#1B59A4` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%235b99e4%22%2F%3E%3C%2Fsvg%3E) `#5b99e4` | this set | |
 | `--utrecht-alert-icon-error-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23B70000%22%2F%3E%3C%2Fsvg%3E) `#B70000` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ff4848%22%2F%3E%3C%2Fsvg%3E) `#ff4848` | this set | |
 | `--utrecht-alert-icon-info-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231B59A4%22%2F%3E%3C%2Fsvg%3E) `#1B59A4` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%235b99e4%22%2F%3E%3C%2Fsvg%3E) `#5b99e4` | this set | |
 | `--utrecht-alert-icon-inset-block-start` | `0px` | | this set | |
 | `--utrecht-alert-icon-ok-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23006827%22%2F%3E%3C%2Fsvg%3E) `#006827` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2397ffbe%22%2F%3E%3C%2Fsvg%3E) `#97ffbe` | this set | |
+| `--utrecht-alert-icon-padding-block-end` | `var(--tilburg-space-block-snail)` | | this set | |
+| `--utrecht-alert-icon-padding-block-start` | `var(--tilburg-space-block-snail)` | | this set | |
+| `--utrecht-alert-icon-padding-inline-end` | `0px` | | this set | |
+| `--utrecht-alert-icon-padding-inline-start` | `0px` | | this set | |
 | `--utrecht-alert-icon-size` | `2rem` | | this set | |
 | `--utrecht-alert-icon-warning-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23844C12%22%2F%3E%3C%2Fsvg%3E) `#844C12` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23edb57b%22%2F%3E%3C%2Fsvg%3E) `#edb57b` | this set | |
 | `--utrecht-alert-info-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ECF1F7%22%2F%3E%3C%2Fsvg%3E) `#ECF1F7` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23141f2b%22%2F%3E%3C%2Fsvg%3E) `#141f2b` | this set | |
 | `--utrecht-alert-info-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%235C89BE%22%2F%3E%3C%2Fsvg%3E) `#5C89BE` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%234770a1%22%2F%3E%3C%2Fsvg%3E) `#4770a1` | this set | |
+| `--utrecht-alert-info-border-width` | `var(--tilburg-border-width-md)` | | this set | |
 | `--utrecht-alert-info-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23001B3C%22%2F%3E%3C%2Fsvg%3E) `#001B3C` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23c3deff%22%2F%3E%3C%2Fsvg%3E) `#c3deff` | this set | |
 | `--utrecht-alert-margin-block-end` | `0px` | | this set | |
 | `--utrecht-alert-margin-block-start` | `0px` | | this set | |
+| `--utrecht-alert-message-padding-block-end` | `var(--tilburg-space-block-snail)` | | this set | |
+| `--utrecht-alert-message-padding-block-start` | `var(--tilburg-space-block-beetle)` | | this set | |
 | `--utrecht-alert-message-row-gap` | `8px` | | this set | |
 | `--utrecht-alert-ok-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23E4F5EA%22%2F%3E%3C%2Fsvg%3E) `#E4F5EA` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23153320%22%2F%3E%3C%2Fsvg%3E) `#153320` | this set | |
 | `--utrecht-alert-ok-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23009B3A%22%2F%3E%3C%2Fsvg%3E) `#009B3A` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%235df696%22%2F%3E%3C%2Fsvg%3E) `#5df696` | this set | |
+| `--utrecht-alert-ok-border-width` | `1px` | | this set | |
 | `--utrecht-alert-ok-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2300210C%22%2F%3E%3C%2Fsvg%3E) `#00210C` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23d6ffe5%22%2F%3E%3C%2Fsvg%3E) `#d6ffe5` | this set | |
 | `--utrecht-alert-padding-block-end` | `20px` | | this set | |
 | `--utrecht-alert-padding-block-start` | `16px` | | this set | |
@@ -2262,6 +2573,16 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-backdrop-opacity` | `0.2` | | this set | |
 | `--utrecht-backdrop-reduced-transparency-opacity` | `0.98` | | this set | |
 | `--utrecht-backdrop-z-index` | `auto` | | this set | |
+| `--utrecht-badge-counter-border-color` | `transparent` | | this set | |
+| `--utrecht-badge-counter-border-radius` | `var(--tilburg-border-radius-round)` | | this set | |
+| `--utrecht-badge-counter-border-width` | `var(--tilburg-border-width-sm)` | | this set | |
+| `--utrecht-badge-counter-font-size` | `var(--tilburg-typography-font-size-sm)` | | this set | |
+| `--utrecht-badge-counter-font-weight` | `var(--tilburg-document-strong-font-weight)` | | this set | |
+| `--utrecht-badge-counter-line-height` | `var(--tilburg-document-line-height)` | | this set | |
+| `--utrecht-badge-counter-min-block-size` | `var(--tilburg-size-xs)` | | this set | |
+| `--utrecht-badge-counter-min-inline-size` | `var(--tilburg-size-xs)` | | this set | |
+| `--utrecht-badge-counter-padding-block` | `var(--tilburg-space-block-ant)` | | this set | |
+| `--utrecht-badge-counter-padding-inline` | `var(--tilburg-space-inline-ant)` | | this set | |
 | `--utrecht-blockquote-attribution-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%234E4E4E%22%2F%3E%3C%2Fsvg%3E) `#4E4E4E` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23b1b1b1%22%2F%3E%3C%2Fsvg%3E) `#b1b1b1` | this set | |
 | `--utrecht-blockquote-attribution-font-size` | `1rem` | | this set | |
 | `--utrecht-blockquote-background-color` | `transparent` | | this set | |
@@ -2288,8 +2609,10 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-body-font-size` | `1rem` | | this set | |
 | `--utrecht-body-font-weight` | `Regular` | | this set | |
 | `--utrecht-body-line-height` | `150%` | | this set | |
+| `--utrecht-breadcrumb-nav-divider-size` | `var(--tilburg-size-2xs)` | | this set | |
 | `--utrecht-breadcrumb-nav-font-family` | `IBM Plex Sans, sans-serif` | | this set | |
 | `--utrecht-breadcrumb-nav-font-size` | `1rem` | | this set | |
+| `--utrecht-breadcrumb-nav-font-weight` | `var(--tilburg-document-font-weight)` | | this set | |
 | `--utrecht-breadcrumb-nav-item-first-padding-inline-start` | `0px` | | this set | |
 | `--utrecht-breadcrumb-nav-item-padding-block-end` | `12px` | | this set | |
 | `--utrecht-breadcrumb-nav-item-padding-block-start` | `12px` | | this set | |
@@ -2306,7 +2629,14 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-breadcrumb-nav-link-focus-text-decoration` | `None` | | this set | |
 | `--utrecht-breadcrumb-nav-link-hover-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23000000%22%2F%3E%3C%2Fsvg%3E) `#000000` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
 | `--utrecht-breadcrumb-nav-link-hover-text-decoration` | `None` | | this set | |
+| `--utrecht-breadcrumb-nav-link-icon-margin-inline` | `var(--tilburg-space-text-beetle)` | | this set | |
+| `--utrecht-breadcrumb-nav-link-icon-size` | `var(--tilburg-icon-functional-size)` | | this set | |
+| `--utrecht-breadcrumb-nav-link-padding-block-end` | `var(--tilburg-space-block-snail)` | | this set | |
+| `--utrecht-breadcrumb-nav-link-padding-block-start` | `var( --tilburg-space-block-snail )` | | this set | |
+| `--utrecht-breadcrumb-nav-link-padding-inline-end` | `0px` | | this set | |
+| `--utrecht-breadcrumb-nav-link-padding-inline-start` | `0px` | | this set | |
 | `--utrecht-breadcrumb-nav-link-text-decoration` | `underline` | | this set | |
+| `--utrecht-breadcrumb-nav-margin-inline` | `var(--tilburg-space-inline-beetle)` | | this set | |
 | `--utrecht-breadcrumb-nav-min-block-size` | `3rem` | | this set | |
 | `--utrecht-breadcrumb-nav-separator-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%234E4E4E%22%2F%3E%3C%2Fsvg%3E) `#4E4E4E` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23a9a9a9%22%2F%3E%3C%2Fsvg%3E) `#a9a9a9` | this set | |
 | `--utrecht-breadcrumb-nav-separator-icon-size` | `1.25rem` | | this set | |
@@ -2331,9 +2661,15 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-button-hover-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E) `#FFFFFF` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23141414%22%2F%3E%3C%2Fsvg%3E) `#141414` | this set | |
 | `--utrecht-button-hover-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%232065A4%22%2F%3E%3C%2Fsvg%3E) `#2065A4` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%235a9bd7%22%2F%3E%3C%2Fsvg%3E) `#5a9bd7` | this set | |
 | `--utrecht-button-hover-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23000000%22%2F%3E%3C%2Fsvg%3E) `#000000` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
+| `--utrecht-button-icon-gap` | `var(--tilburg-space-text-beetle)` | | this set | |
 | `--utrecht-button-icon-size` | `1.5rem` | | this set | |
 | `--utrecht-button-line-height` | `150%` | | this set | |
+| `--utrecht-button-min-block-size` | `var(--tilburg-pointer-target-min-size)` | | this set | |
 | `--utrecht-button-min-inline-size` | `3rem` | | this set | |
+| `--utrecht-button-padding-block-end` | `var(--tilburg-space-block-snail)` | | this set | |
+| `--utrecht-button-padding-block-start` | `var(--tilburg-space-block-snail)` | | this set | |
+| `--utrecht-button-padding-inline-end` | `var(--tilburg-space-inline-mouse)` | | this set | |
+| `--utrecht-button-padding-inline-start` | `var(--tilburg-space-inline-mouse)` | | this set | |
 | `--utrecht-button-pressed-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2316456F%22%2F%3E%3C%2Fsvg%3E) `#16456F` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2385b5e1%22%2F%3E%3C%2Fsvg%3E) `#85b5e1` | this set | |
 | `--utrecht-button-pressed-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%235D5D5D%22%2F%3E%3C%2Fsvg%3E) `#5D5D5D` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239c9c9c%22%2F%3E%3C%2Fsvg%3E) `#9c9c9c` | this set | |
 | `--utrecht-button-pressed-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23292929%22%2F%3E%3C%2Fsvg%3E) `#292929` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23d6d6d6%22%2F%3E%3C%2Fsvg%3E) `#d6d6d6` | this set | |
@@ -2451,10 +2787,18 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-checkbox-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23717171%22%2F%3E%3C%2Fsvg%3E) `#717171` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%238c8c8c%22%2F%3E%3C%2Fsvg%3E) `#8c8c8c` | this set | |
 | `--utrecht-checkbox-border-radius` | `0px` | | this set | |
 | `--utrecht-checkbox-border-width` | `0.0625rem` | | this set | |
+| `--utrecht-checkbox-checked-active-border-color` | `transparent` | | this set | |
+| `--utrecht-checkbox-checked-active-border-width` | `var( --tilburg-form-control-active-border-width )` | | this set | |
 | `--utrecht-checkbox-checked-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231B59A4%22%2F%3E%3C%2Fsvg%3E) `#1B59A4` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%235994db%22%2F%3E%3C%2Fsvg%3E) `#5994db` | this set | |
 | `--utrecht-checkbox-checked-border-color` | `transparent` | | this set | |
 | `--utrecht-checkbox-checked-border-width` | `0.0625rem` | | this set | |
 | `--utrecht-checkbox-checked-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E) `#FFFFFF` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239e9e9e%22%2F%3E%3C%2Fsvg%3E) `#9e9e9e` | this set | |
+| `--utrecht-checkbox-checked-disabled-background-color` | `var( --tilburg-form-control-disabled-accent-color )` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23a9a9a9%22%2F%3E%3C%2Fsvg%3E) `#a9a9a9` | this set | |
+| `--utrecht-checkbox-checked-disabled-border-color` | `transparent` | | this set | |
+| `--utrecht-checkbox-checked-focus-border-color` | `var( --tilburg-form-control-focus-border-color )` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23e6e6e6%22%2F%3E%3C%2Fsvg%3E) `#e6e6e6` | this set | |
+| `--utrecht-checkbox-checked-focus-border-width` | `var( --tilburg-form-control-focus-border-width )` | | this set | |
+| `--utrecht-checkbox-checked-hover-border-color` | `transparent` | | this set | |
+| `--utrecht-checkbox-checked-hover-border-width` | `var( --tilburg-form-control-hover-border-width )` | | this set | |
 | `--utrecht-checkbox-disabled-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%232065A4%22%2F%3E%3C%2Fsvg%3E) `#2065A4` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%235a9bd7%22%2F%3E%3C%2Fsvg%3E) `#5a9bd7` | this set | |
 | `--utrecht-checkbox-disabled-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23AEAEAE%22%2F%3E%3C%2Fsvg%3E) `#AEAEAE` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23585858%22%2F%3E%3C%2Fsvg%3E) `#585858` | this set | |
 | `--utrecht-checkbox-focus-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23E7E7E7%22%2F%3E%3C%2Fsvg%3E) `#E7E7E7` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23292929%22%2F%3E%3C%2Fsvg%3E) `#292929` | this set | |
@@ -2464,10 +2808,18 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-checkbox-hover-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23666666%22%2F%3E%3C%2Fsvg%3E) `#666666` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23959595%22%2F%3E%3C%2Fsvg%3E) `#959595` | this set | |
 | `--utrecht-checkbox-hover-border-width` | `0.125rem` | | this set | |
 | `--utrecht-checkbox-icon-size` | `1.5rem` | | this set | |
+| `--utrecht-checkbox-indeterminate-active-border-color` | `transparent` | | this set | |
+| `--utrecht-checkbox-indeterminate-active-border-width` | `var( --tilburg-form-control-active-border-width )` | | this set | |
 | `--utrecht-checkbox-indeterminate-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231B59A4%22%2F%3E%3C%2Fsvg%3E) `#1B59A4` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%235994db%22%2F%3E%3C%2Fsvg%3E) `#5994db` | this set | |
 | `--utrecht-checkbox-indeterminate-border-color` | `transparent` | | this set | |
 | `--utrecht-checkbox-indeterminate-border-width` | `0.0625rem` | | this set | |
 | `--utrecht-checkbox-indeterminate-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E) `#FFFFFF` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239e9e9e%22%2F%3E%3C%2Fsvg%3E) `#9e9e9e` | this set | |
+| `--utrecht-checkbox-indeterminate-disabled-background-color` | `var( --tilburg-form-control-disabled-accent-color )` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23a9a9a9%22%2F%3E%3C%2Fsvg%3E) `#a9a9a9` | this set | |
+| `--utrecht-checkbox-indeterminate-disabled-border-color` | `transparent` | | this set | |
+| `--utrecht-checkbox-indeterminate-focus-border-color` | `var( --tilburg-form-control-focus-border-color )` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23e6e6e6%22%2F%3E%3C%2Fsvg%3E) `#e6e6e6` | this set | |
+| `--utrecht-checkbox-indeterminate-focus-border-width` | `var( --tilburg-form-control-focus-border-width )` | | this set | |
+| `--utrecht-checkbox-indeterminate-hover-border-color` | `transparent` | | this set | |
+| `--utrecht-checkbox-indeterminate-hover-border-width` | `var( --tilburg-form-control-hover-border-width )` | | this set | |
 | `--utrecht-checkbox-invalid-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FEEDED%22%2F%3E%3C%2Fsvg%3E) `#FEEDED` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23330606%22%2F%3E%3C%2Fsvg%3E) `#330606` | this set | |
 | `--utrecht-checkbox-invalid-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23F14848%22%2F%3E%3C%2Fsvg%3E) `#F14848` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23b71818%22%2F%3E%3C%2Fsvg%3E) `#b71818` | this set | |
 | `--utrecht-checkbox-invalid-border-width` | `0.125rem` | | this set | |
@@ -2504,10 +2856,44 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-data-badge-min-inline-size` | `32px` | | this set | |
 | `--utrecht-data-badge-padding-block` | `0px` | | this set | |
 | `--utrecht-data-badge-padding-inline` | `4px` | | this set | |
+| `--utrecht-data-list-font-size` | `var(--tilburg-document-font-size)` | | this set | |
+| `--utrecht-data-list-item-action-padding-block-end` | `var( --tilburg-space-block-snail )` | | this set | |
+| `--utrecht-data-list-item-action-padding-block-start` | `var( --tilburg-space-block-snail )` | | this set | |
+| `--utrecht-data-list-item-action-padding-inline-end` | `var( --tilburg-space-inline-mouse )` | | this set | |
+| `--utrecht-data-list-item-action-padding-inline-start` | `0px` | | this set | |
+| `--utrecht-data-list-item-action-row-padding-block-end` | `var( --tilburg-space-block-snail )` | | this set | |
+| `--utrecht-data-list-item-action-row-padding-block-start` | `var( --tilburg-space-block-snail )` | | this set | |
+| `--utrecht-data-list-item-action-row-padding-inline-end` | `0px` | | this set | |
+| `--utrecht-data-list-item-action-row-padding-inline-start` | `var( --tilburg-space-inline-mouse )` | | this set | |
+| `--utrecht-data-list-item-border-width` | `var(--tilburg-border-width-sm)` | | this set | |
+| `--utrecht-data-list-item-key-font-weight` | `var( --tilburg-document-strong-font-weight )` | | this set | |
+| `--utrecht-data-list-item-key-padding-block-end` | `var(--tilburg-space-block-ant)` | | this set | |
+| `--utrecht-data-list-item-key-padding-block-start` | `var(--tilburg-space-block-snail)` | | this set | |
+| `--utrecht-data-list-item-key-padding-inline-end` | `0px` | | this set | |
+| `--utrecht-data-list-item-key-padding-inline-start` | `0px` | | this set | |
+| `--utrecht-data-list-item-key-row-padding-block-end` | `var( --tilburg-space-block-snail )` | | this set | |
+| `--utrecht-data-list-item-key-row-padding-block-start` | `var( --tilburg-space-block-snail )` | | this set | |
+| `--utrecht-data-list-item-key-row-padding-inline-end` | `var( --tilburg-space-inline-mouse )` | | this set | |
+| `--utrecht-data-list-item-key-row-padding-inline-start` | `0px` | | this set | |
+| `--utrecht-data-list-item-value-font-weight` | `var(--tilburg-document-font-weight)` | | this set | |
+| `--utrecht-data-list-item-value-padding-block-end` | `var(--tilburg-space-block-snail)` | | this set | |
+| `--utrecht-data-list-item-value-padding-block-start` | `var(--tilburg-space-block-ant)` | | this set | |
+| `--utrecht-data-list-item-value-padding-inline-end` | `0px` | | this set | |
+| `--utrecht-data-list-item-value-padding-inline-start` | `0px` | | this set | |
+| `--utrecht-data-list-item-value-row-padding-block-end` | `var( --tilburg-space-block-snail )` | | this set | |
+| `--utrecht-data-list-item-value-row-padding-block-start` | `var( --tilburg-space-block-snail )` | | this set | |
+| `--utrecht-data-list-item-value-row-padding-inline-end` | `0px` | | this set | |
+| `--utrecht-data-list-item-value-row-padding-inline-start` | `0px` | | this set | |
+| `--utrecht-data-list-line-height` | `var(--tilburg-document-line-height)` | | this set | |
+| `--utrecht-data-list-rows-item-padding-block-end` | `var(--tilburg-space-block-ant)` | | this set | |
+| `--utrecht-data-list-rows-item-padding-block-start` | `var( --tilburg-space-block-snail )` | | this set | |
 | `--utrecht-document-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23E7E7E7%22%2F%3E%3C%2Fsvg%3E) `#E7E7E7` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23292929%22%2F%3E%3C%2Fsvg%3E) `#292929` | this set | |
 | `--utrecht-document-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
 | `--utrecht-document-font-family` | `IBM Plex Sans, sans-serif` | | this set | |
+| `--utrecht-document-font-size` | `var(--tilburg-typography-font-size-md)` | | this set | |
 | `--utrecht-document-font-weight` | `Regular` | | this set | |
+| `--utrecht-document-line-height` | `var(--tilburg-typography-line-height-md)` | | this set | |
+| `--utrecht-document-strong-font-weight` | `var(--tilburg-typography-font-weight-bold)` | | this set | |
 | `--utrecht-drawer-backdrop-min-size` | `3rem` | | this set | |
 | `--utrecht-drawer-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23E7E7E7%22%2F%3E%3C%2Fsvg%3E) `#E7E7E7` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23292929%22%2F%3E%3C%2Fsvg%3E) `#292929` | this set | |
 | `--utrecht-drawer-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23AEAEAE%22%2F%3E%3C%2Fsvg%3E) `#AEAEAE` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23585858%22%2F%3E%3C%2Fsvg%3E) `#585858` | this set | |
@@ -2530,6 +2916,7 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-form-field-description-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%234E4E4E%22%2F%3E%3C%2Fsvg%3E) `#4E4E4E` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23b1b1b1%22%2F%3E%3C%2Fsvg%3E) `#b1b1b1` | this set | |
 | `--utrecht-form-field-description-font-family` | `IBM Plex Sans, sans-serif` | | this set | |
 | `--utrecht-form-field-description-font-size` | `1rem` | | this set | |
+| `--utrecht-form-field-description-font-weight` | `var(--tilburg-document-font-weight)` | | this set | |
 | `--utrecht-form-field-description-line-height` | `150%` | | this set | |
 | `--utrecht-form-field-description-margin-block-end` | `12px` | | this set | |
 | `--utrecht-form-field-description-margin-block-start` | `0px` | | this set | |
@@ -2538,6 +2925,8 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-form-field-error-message-font-family` | `IBM Plex Sans, sans-serif` | | this set | |
 | `--utrecht-form-field-error-message-font-size` | `1rem` | | this set | |
 | `--utrecht-form-field-error-message-font-weight` | `Regular` | | this set | |
+| `--utrecht-form-field-error-message-icon-margin-inline-end` | `var( --tilburg-space-text-mouse )` | | this set | |
+| `--utrecht-form-field-error-message-icon-size` | `var(--tilburg-icon-functional-size)` | | this set | |
 | `--utrecht-form-field-error-message-line-height` | `150%` | | this set | |
 | `--utrecht-form-field-error-message-margin-block-end` | `12px` | | this set | |
 | `--utrecht-form-field-error-message-margin-block-start` | `0px` | | this set | |
@@ -2572,6 +2961,7 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-form-label-disabled-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%234E4E4E%22%2F%3E%3C%2Fsvg%3E) `#4E4E4E` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23b1b1b1%22%2F%3E%3C%2Fsvg%3E) `#b1b1b1` | this set | |
 | `--utrecht-form-label-font-size` | `1rem` | | this set | |
 | `--utrecht-form-label-font-weight` | `Bold` | | this set | |
+| `--utrecht-form-label-line-height` | `var(--tilburg-document-line-height)` | | this set | |
 | `--utrecht-form-label-margin-block-end` | `12px` | | this set | |
 | `--utrecht-form-label-radio-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
 | `--utrecht-form-label-radio-font-weight` | `Regular` | | this set | |
@@ -2612,48 +3002,67 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-form-toggle-width` | `5rem` | | this set | |
 | `--utrecht-heading-1-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
 | `--utrecht-heading-1-font-family` | `IBM Plex Sans, sans-serif` | | this set | |
+| `--utrecht-heading-1-font-size` | `var(--tilburg-typography-font-size-3xl)` | | this set | |
 | `--utrecht-heading-1-font-weight` | `Bold` | | this set | |
+| `--utrecht-heading-1-line-height` | `var(--tilburg-typography-line-height-sm)` | | this set | |
 | `--utrecht-heading-1-margin-block-end` | `0px` | | this set | |
 | `--utrecht-heading-1-margin-block-start` | `0px` | | this set | |
 | `--utrecht-heading-2-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
 | `--utrecht-heading-2-font-family` | `IBM Plex Sans, sans-serif` | | this set | |
+| `--utrecht-heading-2-font-size` | `var(--tilburg-typography-font-size-2xl)` | | this set | |
 | `--utrecht-heading-2-font-weight` | `Bold` | | this set | |
+| `--utrecht-heading-2-line-height` | `var(--tilburg-typography-line-height-sm)` | | this set | |
 | `--utrecht-heading-2-margin-block-end` | `0px` | | this set | |
 | `--utrecht-heading-2-margin-block-start` | `0px` | | this set | |
 | `--utrecht-heading-3-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
 | `--utrecht-heading-3-font-family` | `IBM Plex Sans, sans-serif` | | this set | |
+| `--utrecht-heading-3-font-size` | `var(--tilburg-typography-font-size-xl)` | | this set | |
 | `--utrecht-heading-3-font-weight` | `Bold` | | this set | |
+| `--utrecht-heading-3-line-height` | `var(--tilburg-typography-line-height-sm)` | | this set | |
 | `--utrecht-heading-3-margin-block-end` | `0px` | | this set | |
 | `--utrecht-heading-3-margin-block-start` | `0px` | | this set | |
 | `--utrecht-heading-4-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
 | `--utrecht-heading-4-font-family` | `IBM Plex Sans, sans-serif` | | this set | |
+| `--utrecht-heading-4-font-size` | `var(--tilburg-typography-font-size-lg)` | | this set | |
 | `--utrecht-heading-4-font-weight` | `Bold` | | this set | |
+| `--utrecht-heading-4-line-height` | `var(--tilburg-typography-line-height-md)` | | this set | |
 | `--utrecht-heading-4-margin-block-end` | `0px` | | this set | |
 | `--utrecht-heading-4-margin-block-start` | `0px` | | this set | |
 | `--utrecht-heading-5-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
 | `--utrecht-heading-5-font-family` | `IBM Plex Sans, sans-serif` | | this set | |
+| `--utrecht-heading-5-font-size` | `var(--tilburg-typography-font-size-md)` | | this set | |
 | `--utrecht-heading-5-font-weight` | `Bold` | | this set | |
+| `--utrecht-heading-5-line-height` | `var(--tilburg-typography-line-height-md)` | | this set | |
 | `--utrecht-heading-5-margin-block-end` | `0px` | | this set | |
 | `--utrecht-heading-5-margin-block-start` | `0px` | | this set | |
 | `--utrecht-heading-6-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
 | `--utrecht-heading-6-font-family` | `IBM Plex Sans, sans-serif` | | this set | |
+| `--utrecht-heading-6-font-size` | `var(--tilburg-typography-font-size-sm)` | | this set | |
 | `--utrecht-heading-6-font-weight` | `Bold` | | this set | |
+| `--utrecht-heading-6-line-height` | `var(--tilburg-typography-line-height-md)` | | this set | |
 | `--utrecht-heading-6-margin-block-end` | `0px` | | this set | |
 | `--utrecht-heading-6-margin-block-start` | `0px` | | this set | |
 | `--utrecht-icon-baseline-inset-block-start` | `0px` | | this set | |
 | `--utrecht-icon-inset-block-start` | `0px` | | this set | |
 | `--utrecht-icon-size` | `1.5rem` | | this set | |
 | `--utrecht-link-active-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E) `#FFFFFF` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239e9e9e%22%2F%3E%3C%2Fsvg%3E) `#9e9e9e` | this set | |
+| `--utrecht-link-active-text-decoration` | `none` | | this set | |
 | `--utrecht-link-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E) `#FFFFFF` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239e9e9e%22%2F%3E%3C%2Fsvg%3E) `#9e9e9e` | this set | |
 | `--utrecht-link-column-gap` | `4px` | | this set | |
 | `--utrecht-link-focus-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ffdd00%22%2F%3E%3C%2Fsvg%3E) `#ffdd00` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23f2d40d%22%2F%3E%3C%2Fsvg%3E) `#f2d40d` | this set | |
 | `--utrecht-link-focus-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%230b0c0c%22%2F%3E%3C%2Fsvg%3E) `#0b0c0c` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23eaebeb%22%2F%3E%3C%2Fsvg%3E) `#eaebeb` | this set | |
+| `--utrecht-link-focus-text-decoration` | `none` | | this set | |
+| `--utrecht-link-focus-text-decoration-thickness` | `auto` | | this set | |
 | `--utrecht-link-focus-visible-text-decoration` | `None` | | this set | |
 | `--utrecht-link-focus-visible-text-decoration-thickness` | `auto` | | this set | |
+| `--utrecht-link-font-size` | `var(--tilburg-document-font-size)` | | this set | |
+| `--utrecht-link-font-weight` | `var(--tilburg-document-font-weight)` | | this set | |
 | `--utrecht-link-hover-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23000000%22%2F%3E%3C%2Fsvg%3E) `#000000` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
 | `--utrecht-link-hover-text-decoration` | `None` | | this set | |
 | `--utrecht-link-hover-text-decoration-thickness` | `auto` | | this set | |
+| `--utrecht-link-icon-margin-inline` | `var(--tilburg-space-text-beetle)` | | this set | |
 | `--utrecht-link-icon-size` | `1.5rem` | | this set | |
+| `--utrecht-link-line-height` | `var(--tilburg-document-line-height)` | | this set | |
 | `--utrecht-link-list-icon-inset-block-start` | `0px` | | this set | |
 | `--utrecht-link-list-icon-size` | `1.5rem` | | this set | |
 | `--utrecht-link-list-link-column-gap` | `4px` | | this set | |
@@ -2722,6 +3131,7 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-number-badge-padding-block` | `4px` | | this set | |
 | `--utrecht-number-badge-padding-inline` | `4px` | | this set | |
 | `--utrecht-ordered-list-font-size` | `1rem` | | this set | |
+| `--utrecht-ordered-list-font-weight` | `var(--tilburg-document-font-weight)` | | this set | |
 | `--utrecht-ordered-list-item-margin-block-end` | `4px` | | this set | |
 | `--utrecht-ordered-list-item-margin-block-start` | `4px` | | this set | |
 | `--utrecht-ordered-list-item-padding-inline-start` | `8px` | | this set | |
@@ -2790,11 +3200,13 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-pagination-relative-link-text-transform` | `None` | | this set | |
 | `--utrecht-paragraph-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
 | `--utrecht-paragraph-font-family` | `IBM Plex Sans, sans-serif` | | this set | |
+| `--utrecht-paragraph-font-size` | `var(--tilburg-document-font-size)` | | this set | |
 | `--utrecht-paragraph-font-weight` | `Regular` | | this set | |
 | `--utrecht-paragraph-lead-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
 | `--utrecht-paragraph-lead-font-size` | `1.25rem` | | this set | |
 | `--utrecht-paragraph-lead-font-weight` | `Regular` | | this set | |
 | `--utrecht-paragraph-lead-line-height` | `125%` | | this set | |
+| `--utrecht-paragraph-line-height` | `var(--tilburg-document-line-height)` | | this set | |
 | `--utrecht-paragraph-small-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
 | `--utrecht-paragraph-small-font-size` | `0.875rem` | | this set | |
 | `--utrecht-paragraph-small-font-weight` | `Regular` | | this set | |
@@ -2821,6 +3233,8 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-radio-button-checked-border-color` | `transparent` | | this set | |
 | `--utrecht-radio-button-checked-border-width` | `0.0625rem` | | this set | |
 | `--utrecht-radio-button-checked-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E) `#FFFFFF` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239e9e9e%22%2F%3E%3C%2Fsvg%3E) `#9e9e9e` | this set | |
+| `--utrecht-radio-button-checked-disabled-border-color` | `var( --tilburg-form-control-disabled-border-color )` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23a9a9a9%22%2F%3E%3C%2Fsvg%3E) `#a9a9a9` | this set | |
+| `--utrecht-radio-button-checked-disabled-border-width` | `var( --tilburg-form-control-disabled-border-width )` | | this set | |
 | `--utrecht-radio-button-checked-focus-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23E7E7E7%22%2F%3E%3C%2Fsvg%3E) `#E7E7E7` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23292929%22%2F%3E%3C%2Fsvg%3E) `#292929` | this set | |
 | `--utrecht-radio-button-checked-focus-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%235D5D5D%22%2F%3E%3C%2Fsvg%3E) `#5D5D5D` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239c9c9c%22%2F%3E%3C%2Fsvg%3E) `#9c9c9c` | this set | |
 | `--utrecht-radio-button-checked-focus-border-width` | `0.125rem` | | this set | |
@@ -2832,6 +3246,7 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-radio-button-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23717171%22%2F%3E%3C%2Fsvg%3E) `#717171` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239e9e9e%22%2F%3E%3C%2Fsvg%3E) `#9e9e9e` | this set | |
 | `--utrecht-radio-button-disabled-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%232065A4%22%2F%3E%3C%2Fsvg%3E) `#2065A4` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%235a9bd7%22%2F%3E%3C%2Fsvg%3E) `#5a9bd7` | this set | |
 | `--utrecht-radio-button-disabled-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23AEAEAE%22%2F%3E%3C%2Fsvg%3E) `#AEAEAE` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23585858%22%2F%3E%3C%2Fsvg%3E) `#585858` | this set | |
+| `--utrecht-radio-button-disabled-border-width` | `var( --tilburg-form-control-disabled-border-width )` | | this set | |
 | `--utrecht-radio-button-disabled-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23AEAEAE%22%2F%3E%3C%2Fsvg%3E) `#AEAEAE` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239e9e9e%22%2F%3E%3C%2Fsvg%3E) `#9e9e9e` | this set | |
 | `--utrecht-radio-button-focus-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23E7E7E7%22%2F%3E%3C%2Fsvg%3E) `#E7E7E7` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23292929%22%2F%3E%3C%2Fsvg%3E) `#292929` | this set | |
 | `--utrecht-radio-button-focus-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%235D5D5D%22%2F%3E%3C%2Fsvg%3E) `#5D5D5D` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239c9c9c%22%2F%3E%3C%2Fsvg%3E) `#9c9c9c` | this set | |
@@ -2846,9 +3261,14 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-radio-button-invalid-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23F14848%22%2F%3E%3C%2Fsvg%3E) `#F14848` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23b71818%22%2F%3E%3C%2Fsvg%3E) `#b71818` | this set | |
 | `--utrecht-radio-button-invalid-border-width` | `0.125rem` | | this set | |
 | `--utrecht-radio-button-invalid-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23F14848%22%2F%3E%3C%2Fsvg%3E) `#F14848` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23f14b4b%22%2F%3E%3C%2Fsvg%3E) `#f14b4b` | this set | |
+| `--utrecht-radio-button-label-font-size` | `var(--tilburg-document-font-size)` | | this set | |
+| `--utrecht-radio-button-label-font-weight` | `var(--tilburg-document-font-weight)` | | this set | |
+| `--utrecht-radio-button-label-line-height` | `var(--tilburg-document-line-height)` | | this set | |
 | `--utrecht-radio-button-margin-block-end` | `0px` | | this set | |
 | `--utrecht-radio-button-margin-block-start` | `0px` | | this set | |
 | `--utrecht-radio-button-margin-inline-end` | `8px` | | this set | |
+| `--utrecht-radio-button-min-block-size` | `16px` | | this set | |
+| `--utrecht-radio-button-min-inline-size` | `16px` | | this set | |
 | `--utrecht-radio-button-size` | `24px` | | this set | |
 | `--utrecht-root-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23E7E7E7%22%2F%3E%3C%2Fsvg%3E) `#E7E7E7` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23292929%22%2F%3E%3C%2Fsvg%3E) `#292929` | this set | |
 | `--utrecht-root-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
@@ -2857,7 +3277,9 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-root-font-size-adjust` | `0.515` | | this set | |
 | `--utrecht-root-line-height` | `150%` | | this set | |
 | `--utrecht-select-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23E7E7E7%22%2F%3E%3C%2Fsvg%3E) `#E7E7E7` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23292929%22%2F%3E%3C%2Fsvg%3E) `#292929` | this set | |
+| `--utrecht-select-background-image` | `url("data:image/svg+xml,%3Csvg width='14' height='8' viewBox='0 0 14 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M0.292893 0.292893C0.683417 -0.0976311 1.31658 -0.0976311 1.70711 0.292893L7 5.58579L12.2929 0.292893C12.6834 -0.0976311 13.3166 -0.0976311 13.7071 0.292893C14.0976 0.683417 14.0976 1.31658 13.7071 1.70711L7.70711 7.70711C7.31658 8.09763 6.68342 8.09763 6.29289 7.70711L0.292893 1.70711C-0.0976311 1.31658 -0.0976311 0.683417 0.292893 0.292893Z' fill='%23001737'/%3E%3C/svg%3E")` | | this set | |
 | `--utrecht-select-border-block-end-width` | `0.0625rem` | | this set | |
+| `--utrecht-select-border-bottom-width` | `auto` | | this set | |
 | `--utrecht-select-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23717171%22%2F%3E%3C%2Fsvg%3E) `#717171` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%238c8c8c%22%2F%3E%3C%2Fsvg%3E) `#8c8c8c` | this set | |
 | `--utrecht-select-border-radius` | `0px` | | this set | |
 | `--utrecht-select-border-width` | `0.0625rem` | | this set | |
@@ -2867,13 +3289,16 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-select-disabled-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%234E4E4E%22%2F%3E%3C%2Fsvg%3E) `#4E4E4E` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23b1b1b1%22%2F%3E%3C%2Fsvg%3E) `#b1b1b1` | this set | |
 | `--utrecht-select-focus-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23E7E7E7%22%2F%3E%3C%2Fsvg%3E) `#E7E7E7` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23292929%22%2F%3E%3C%2Fsvg%3E) `#292929` | this set | |
 | `--utrecht-select-focus-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%235D5D5D%22%2F%3E%3C%2Fsvg%3E) `#5D5D5D` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239c9c9c%22%2F%3E%3C%2Fsvg%3E) `#9c9c9c` | this set | |
+| `--utrecht-select-focus-border-width` | `var( --tilburg-form-control-focus-border-width )` | | this set | |
 | `--utrecht-select-focus-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
 | `--utrecht-select-font-family` | `IBM Plex Sans, sans-serif` | | this set | |
 | `--utrecht-select-font-size` | `1rem` | | this set | |
 | `--utrecht-select-font-weight` | `Regular` | | this set | |
 | `--utrecht-select-hover-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231B5589%22%2F%3E%3C%2Fsvg%3E) `#1B5589` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2370a9dc%22%2F%3E%3C%2Fsvg%3E) `#70a9dc` | this set | |
 | `--utrecht-select-hover-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23666666%22%2F%3E%3C%2Fsvg%3E) `#666666` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23959595%22%2F%3E%3C%2Fsvg%3E) `#959595` | this set | |
+| `--utrecht-select-hover-border-width` | `var( --tilburg-form-control-hover-border-width )` | | this set | |
 | `--utrecht-select-hover-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
+| `--utrecht-select-icon-size` | `var(--tilburg-icon-functional-size)` | | this set | |
 | `--utrecht-select-invalid-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FEEDED%22%2F%3E%3C%2Fsvg%3E) `#FEEDED` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23330606%22%2F%3E%3C%2Fsvg%3E) `#330606` | this set | |
 | `--utrecht-select-invalid-border-block-end-width` | `0.125rem` | | this set | |
 | `--utrecht-select-invalid-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23F14848%22%2F%3E%3C%2Fsvg%3E) `#F14848` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23b71818%22%2F%3E%3C%2Fsvg%3E) `#b71818` | this set | |
@@ -2885,15 +3310,24 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-select-padding-block-start` | `12px` | | this set | |
 | `--utrecht-select-padding-inline-end` | `12px` | | this set | |
 | `--utrecht-select-padding-inline-start` | `12px` | | this set | |
+| `--utrecht-separator-block-end` | `0` | | this set | |
 | `--utrecht-separator-block-size` | `4px` | | this set | |
+| `--utrecht-separator-block-start` | `0` | | this set | |
 | `--utrecht-separator-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23717171%22%2F%3E%3C%2Fsvg%3E) `#717171` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%238c8c8c%22%2F%3E%3C%2Fsvg%3E) `#8c8c8c` | this set | |
 | `--utrecht-separator-margin-block-end` | `0px` | | this set | |
 | `--utrecht-separator-margin-block-start` | `0px` | | this set | |
+| `--utrecht-separator-width` | `100%` | | this set | |
 | `--utrecht-skip-link-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23242424%22%2F%3E%3C%2Fsvg%3E) `#242424` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23cccccc%22%2F%3E%3C%2Fsvg%3E) `#cccccc` | this set | |
+| `--utrecht-skip-link-border-color` | `transparent` | | this set | |
+| `--utrecht-skip-link-border-width` | `var(--tilburg-border-width-sm)` | | this set | |
 | `--utrecht-skip-link-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E) `#FFFFFF` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239e9e9e%22%2F%3E%3C%2Fsvg%3E) `#9e9e9e` | this set | |
 | `--utrecht-skip-link-focus-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ffdd00%22%2F%3E%3C%2Fsvg%3E) `#ffdd00` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23f2d40d%22%2F%3E%3C%2Fsvg%3E) `#f2d40d` | this set | |
+| `--utrecht-skip-link-focus-border-color` | `transparent` | | this set | |
 | `--utrecht-skip-link-focus-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%230b0c0c%22%2F%3E%3C%2Fsvg%3E) `#0b0c0c` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23eaebeb%22%2F%3E%3C%2Fsvg%3E) `#eaebeb` | this set | |
+| `--utrecht-skip-link-focus-text-decoration` | `none` | | this set | |
 | `--utrecht-skip-link-focus-visible-text-decoration` | `None` | | this set | |
+| `--utrecht-skip-link-font-size` | `var(--tilburg-document-font-size)` | | this set | |
+| `--utrecht-skip-link-font-weight` | `var(--tilburg-document-strong-font-weight)` | | this set | |
 | `--utrecht-skip-link-min-block-size` | `3rem` | | this set | |
 | `--utrecht-skip-link-min-inline-size` | `3rem` | | this set | |
 | `--utrecht-skip-link-padding-block-end` | `12px` | | this set | |
@@ -2983,22 +3417,30 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-table-caption-font-weight` | `Bold` | | this set | |
 | `--utrecht-table-caption-line-height` | `125%` | | this set | |
 | `--utrecht-table-caption-margin-block-end` | `24px` | | this set | |
+| `--utrecht-table-cell-line-height` | `var(--tilburg-typography-line-height-md)` | | this set | |
 | `--utrecht-table-cell-padding-block-end` | `12px` | | this set | |
 | `--utrecht-table-cell-padding-block-start` | `12px` | | this set | |
 | `--utrecht-table-cell-padding-inline-end` | `16px` | | this set | |
 | `--utrecht-table-cell-padding-inline-start` | `16px` | | this set | |
+| `--utrecht-table-data-cell-font-size` | `var(--tilburg-document-font-size)` | | this set | |
+| `--utrecht-table-data-cell-font-weight` | `var(--tilburg-document-font-weight)` | | this set | |
 | `--utrecht-table-font-family` | `IBM Plex Sans, sans-serif` | | this set | |
 | `--utrecht-table-font-size` | `1rem` | | this set | |
 | `--utrecht-table-footer-background-color` | `transparent` | | this set | |
+| `--utrecht-table-footer-border-block-end-width` | `var(--tilburg-border-width-sm)` | | this set | |
+| `--utrecht-table-footer-cell-font-size` | `var(--tilburg-document-font-size)` | | this set | |
+| `--utrecht-table-footer-cell-font-weight` | `var( --tilburg-document-strong-font-weight )` | | this set | |
 | `--utrecht-table-footer-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
 | `--utrecht-table-header-background-color` | `transparent` | | this set | |
 | `--utrecht-table-header-border-block-end-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23AEAEAE%22%2F%3E%3C%2Fsvg%3E) `#AEAEAE` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23585858%22%2F%3E%3C%2Fsvg%3E) `#585858` | this set | |
 | `--utrecht-table-header-border-block-end-width` | `0.125rem` | | this set | |
+| `--utrecht-table-header-cell-font-size` | `var(--tilburg-document-font-size)` | | this set | |
 | `--utrecht-table-header-cell-font-weight` | `Bold` | | this set | |
 | `--utrecht-table-header-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
 | `--utrecht-table-line-height` | `150%` | | this set | |
 | `--utrecht-table-margin-block-end` | `0px` | | this set | |
 | `--utrecht-table-margin-block-start` | `0px` | | this set | |
+| `--utrecht-table-row-background-color` | `transparent` | | this set | |
 | `--utrecht-table-row-border-block-end-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23AEAEAE%22%2F%3E%3C%2Fsvg%3E) `#AEAEAE` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23585858%22%2F%3E%3C%2Fsvg%3E) `#585858` | this set | |
 | `--utrecht-table-row-border-block-end-width` | `0.0625rem` | | this set | |
 | `--utrecht-textarea-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23E7E7E7%22%2F%3E%3C%2Fsvg%3E) `#E7E7E7` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23292929%22%2F%3E%3C%2Fsvg%3E) `#292929` | this set | |
@@ -3043,10 +3485,13 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-textbox-disabled-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%234E4E4E%22%2F%3E%3C%2Fsvg%3E) `#4E4E4E` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23b1b1b1%22%2F%3E%3C%2Fsvg%3E) `#b1b1b1` | this set | |
 | `--utrecht-textbox-focus-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23E7E7E7%22%2F%3E%3C%2Fsvg%3E) `#E7E7E7` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23292929%22%2F%3E%3C%2Fsvg%3E) `#292929` | this set | |
 | `--utrecht-textbox-focus-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%235D5D5D%22%2F%3E%3C%2Fsvg%3E) `#5D5D5D` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%239c9c9c%22%2F%3E%3C%2Fsvg%3E) `#9c9c9c` | this set | |
+| `--utrecht-textbox-focus-border-width` | `var( --tilburg-form-control-focus-border-width )` | | this set | |
 | `--utrecht-textbox-focus-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
 | `--utrecht-textbox-font-family` | `IBM Plex Sans, sans-serif` | | this set | |
 | `--utrecht-textbox-font-size` | `1rem` | | this set | |
 | `--utrecht-textbox-font-weight` | `Regular` | | this set | |
+| `--utrecht-textbox-hover-border-color` | `var( --tilburg-form-control-hover-border-color )` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23a9a9a9%22%2F%3E%3C%2Fsvg%3E) `#a9a9a9` | this set | |
+| `--utrecht-textbox-hover-border-width` | `var( --tilburg-form-control-hover-border-width )` | | this set | |
 | `--utrecht-textbox-invalid-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FEEDED%22%2F%3E%3C%2Fsvg%3E) `#FEEDED` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23330606%22%2F%3E%3C%2Fsvg%3E) `#330606` | this set | |
 | `--utrecht-textbox-invalid-border-block-end-width` | `0.125rem` | | this set | |
 | `--utrecht-textbox-invalid-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23F14848%22%2F%3E%3C%2Fsvg%3E) `#F14848` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23b71818%22%2F%3E%3C%2Fsvg%3E) `#b71818` | this set | |
@@ -3064,9 +3509,15 @@ Contrast: primary text on primary 6.07:1, primary on background 6.07:1 (pass).
 | `--utrecht-textbox-read-only-border-color` | `transparent` | | this set | |
 | `--utrecht-textbox-read-only-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb%22%2F%3E%3C%2Fsvg%3E) `#ebebeb` | this set | |
 | `--utrecht-unordered-list-font-size` | `1rem` | | this set | |
+| `--utrecht-unordered-list-font-weight` | `var(--tilburg-document-font-weight)` | | this set | |
 | `--utrecht-unordered-list-item-margin-block-end` | `4px` | | this set | |
 | `--utrecht-unordered-list-item-margin-block-start` | `4px` | | this set | |
 | `--utrecht-unordered-list-item-padding-inline-start` | `8px` | | this set | |
 | `--utrecht-unordered-list-line-height` | `150%` | | this set | |
 | `--utrecht-unordered-list-marker-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23e6e6e6%22%2F%3E%3C%2Fsvg%3E) `#e6e6e6` | this set | |
 | `--utrecht-unordered-list-padding-inline-start` | `16px` | | this set | |
+| `--vng-color-black` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23e6e6e6%22%2F%3E%3C%2Fsvg%3E) `#e6e6e6` | this set | |
+| `--vng-color-black-txt` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23060606%22%2F%3E%3C%2Fsvg%3E) `#060606` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23e6e6e6%22%2F%3E%3C%2Fsvg%3E) `#e6e6e6` | this set | |
+| `--vng-color-blue-500` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%232065a4%22%2F%3E%3C%2Fsvg%3E) `#2065a4` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%235a9bd7%22%2F%3E%3C%2Fsvg%3E) `#5a9bd7` | this set | |
+| `--vng-color-gray-300` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23717171%22%2F%3E%3C%2Fsvg%3E) `#717171` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%238c8c8c%22%2F%3E%3C%2Fsvg%3E) `#8c8c8c` | this set | |
+| `--vng-color-gray-500` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%234e4e4e%22%2F%3E%3C%2Fsvg%3E) `#4e4e4e` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23a9a9a9%22%2F%3E%3C%2Fsvg%3E) `#a9a9a9` | this set | |

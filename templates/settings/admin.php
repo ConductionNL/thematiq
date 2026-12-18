@@ -17,6 +17,8 @@
  * @var string $environmentCommand
  */
 
+// The page's first reads are answered from its render (bootReads); before every script that reads.
+script('thematiq', 'lib/bootReads');
 // Load the pure token/colour transforms first so admin.js can consume them via
 // window.NldesignTokenTransforms (admin.js falls back to inline copies if absent).
 script('thematiq', 'lib/tokenTransforms');
@@ -31,6 +33,8 @@ script('thematiq', 'lib/layerSwap');
 // functions the panel renders each entry with. A module of its own so they can
 // be unit-tested; admin.js falls back to raw values when it is absent.
 script('thematiq', 'lib/auditFormat');
+// The error state of a form field, its reason under it (window.ThematiqFieldError).
+script('thematiq', 'lib/fieldError');
 // The simple brand form (window.NldesignBrandForm, on window.NldesignTokenConverter): the preview
 // derives the set from two colours exactly as BrandFormService stores it.
 script('thematiq', 'lib/tokenConverter');
@@ -46,6 +50,10 @@ script('thematiq', 'lib/themingPlan');
 // The inert markup renderer (window.NldesignMarkupRender) admin.js and the
 // playground put their built markup through instead of assigning innerHTML.
 script('thematiq', 'lib/markupRender');
+// Sort and filter from the column headers of every table[data-column-controls].
+script('thematiq', 'lib/tableColumnControls');
+// The board-drawn icon inside every button that names one (data-thematiq-icon).
+script('thematiq', 'lib/buttonIcons');
 // The board-drawn dialog frame and the dialogs admin.js opens in it.
 script('thematiq', 'dialogs/admin-dialog');
 script('thematiq', 'dialogs/reset-theme-dialog');
@@ -53,6 +61,7 @@ script('thematiq', 'dialogs/new-theme-dialog');
 script('thematiq', 'dialogs/save-overrides-dialog');
 script('thematiq', 'dialogs/base-tokens-dialog');
 script('thematiq', 'dialogs/theming-update-dialog');
+script('thematiq', 'dialogs/bundle-preview-dialog');
 style('thematiq', 'admin-dialog');
 script('thematiq', 'admin');
 script('thematiq', 'admin-assistant-mark');
@@ -60,6 +69,8 @@ script('thematiq', 'admin-active-set-preview');
 script('thematiq', 'admin-token-sets-table');
 script('thematiq', 'admin-website-lettering');
 script('thematiq', 'admin-panels');
+// The tabs of the page, the open one in the URL fragment (after the panels, which share the fragment).
+script('thematiq', 'admin-tabs');
 script('thematiq', 'admin-layout-panel');
 script('thematiq', 'admin-dark-panel');
 script('thematiq', 'admin-token-set-panel');
@@ -82,6 +93,7 @@ script('thematiq', 'admin-environment-panel');
 style('thematiq', 'environment-marker');
 style('thematiq', 'admin-panels');
 script('thematiq', 'admin-config-source');
+script('thematiq', 'admin-version-card');
 script('thematiq', 'admin-documents');
 script('thematiq', 'admin-app-brands');
 script('thematiq', 'admin-set-licence');
@@ -101,6 +113,10 @@ script('thematiq', 'lib/ownComponentFrame');
 if (file_exists(__DIR__ . '/../../js/vendor/codeEditor.js') === true) {
 	script('thematiq', 'vendor/codeEditor');
 }
+script('thematiq', 'admin-core-theming-cards');
+script('thematiq', 'admin-typography-cards');
+style('thematiq', 'admin-typography-cards');
+style('thematiq', 'admin-core-theming-cards');
 script('thematiq', 'playground');
 style('thematiq', 'playground');
 // Nextcloud's own login-page stylesheet, scoped to the playground's login card.
@@ -121,27 +137,84 @@ if ($_['mockUi'] === true) {
      lib/Settings/Admin.php and read with OCP.InitialState.loadState() — NOT
      via data-* attributes on this element. See ADR-004. -->
 <div id="nldesign-settings" class="section">
-	<!-- The heading row TqTheming draws: the title, the environment chip and
-	     one line. The OTAP environment is the one this server declares in
-	     config.php, read-only (openspec/specs/environment-marker/spec.md); no
-	     control writes it. Without one, the occ command goes on a line under
-	     the row. -->
-	<div class="nldesign-settings-header">
-		<h2>Thematiq</h2>
-		<div class="nldesign-environment" id="nldesign-environment">
-			<?php // phpcs:disable Squiz.NamingConventions.ValidVariableName.NotCamelCaps -- a template reads its parameters from $_. ?>
-			<?php if ($_['environment'] !== ''): ?>
-				<span class="nldesign-environment__chip"><?php p($l->t('Environment: {environment}', ['environment' => $_['environment']])); ?></span>
-			<?php else: ?>
-				<p class="settings-hint"><?php p($l->t('No environment is set, so no page is marked. Declare it in config.php with:')); ?></p>
-				<code><?php p($_['environmentCommand']); ?></code>
-			<?php endif; ?>
-			<?php // phpcs:enable Squiz.NamingConventions.ValidVariableName.NotCamelCaps ?>
+	<!-- The tabs of the page (js/admin-tabs.js, strip in page-header.php): each tab is the
+	     URL fragment (#general, #nextcloud, #sets, #layout, #typography, #tokens, #groups, #log).
+	     The panels below belong to the tab whose row lists them (page-header.php). -->
+	<div class="thematiq-tab" id="thematiq-tab-general" data-thematiq-tab="general" role="tabpanel" aria-labelledby="thematiq-tab-button-general">
+	<!-- General's row under the head, as TqTheming draws it: what the page does, then Preview. -->
+	<div class="thematiq-general-row">
+		<p class="thematiq-general-row__lead">
+			<?php
+			// One literal, so the translation tools find the sentence whole.
+			// phpcs:ignore Generic.Files.LineLength.MaxExceeded
+			p($l->t('Nextcloud sets the name, the colour and the logo. On top of that, thematiq lays your organisation\'s house style over the whole workplace: tokens, layout, website and the dark variant.'));
+			?>
+		</p>
+		<div class="thematiq-tab-actions" id="thematiq-general-actions">
+			<button type="button" id="nldesign-preview-btn" class="thematiq-page-header__action">
+				<span class="thematiq-page-header__icon thematiq-page-header__icon--preview" aria-hidden="true"></span>
+				<?php p($l->t('Preview in my session')); ?>
+			</button>
 		</div>
-		<span class="nldesign-settings-header__line">
-			<?php p($l->t('Choose a token set from a Dutch government body as a base, or adjust single tokens.')); ?>
-		</span>
 	</div>
+	<!-- The version card TqTheming draws (first-time-setup REQ-TQFS-012): filled and wired by
+	     js/admin-version-card.js from GET /api/setup/status. -->
+	<section class="thematiq-card thematiq-version-card" id="thematiq-version-card" aria-labelledby="thematiq-version-card-title">
+		<div class="thematiq-version-card__head">
+			<div class="thematiq-version-card__titles">
+				<h2 id="thematiq-version-card-title" class="thematiq-card__title"><?php p($l->t('Version information')); ?></h2>
+				<span class="thematiq-card__lead"><?php p($l->t('About this installation of Thematiq.')); ?></span>
+			</div>
+			<!-- The OTAP environment this server declares in config.php, read-only
+			     (openspec/specs/environment-marker/spec.md). -->
+			<div class="nldesign-environment" id="nldesign-environment">
+				<?php // phpcs:disable Squiz.NamingConventions.ValidVariableName.NotCamelCaps -- a template reads its parameters from $_. ?>
+				<?php if ($_['environment'] !== ''): ?>
+					<span class="nldesign-environment__chip"><?php
+						p(str_replace('{environment}', (string)($_['environment']), $l->t('Environment: {environment}')));
+					?></span>
+				<?php else: ?>
+					<p class="settings-hint"><?php p($l->t('No environment is set, so no page is marked. Declare it in config.php with:')); ?></p>
+					<code class="thematiq-code-block"><?php p($_['environmentCommand']); ?></code>
+				<?php endif; ?>
+				<?php // phpcs:enable Squiz.NamingConventions.ValidVariableName.NotCamelCaps ?>
+			</div>
+		</div>
+		<dl class="thematiq-version-card__rows">
+			<dt><?php p($l->t('Version')); ?></dt>
+			<dd class="thematiq-version-card__version">-</dd>
+			<dt><?php p($l->t('Configured version')); ?></dt>
+			<dd class="thematiq-version-card__configured">-</dd>
+			<dt><?php p($l->t('Nextcloud')); ?></dt>
+			<dd class="thematiq-version-card__nextcloud">-</dd>
+			<dt><?php p($l->t('First-time setup')); ?></dt>
+			<dd>
+				<span class="thematiq-version-card__state">-</span>
+				<span class="thematiq-version-card__detail settings-hint"></span>
+			</dd>
+			<dt><?php p($l->t('Support')); ?></dt>
+			<dd class="thematiq-version-card__support">
+				<a href="mailto:support@conduction.nl">support@conduction.nl</a><?php p($l->t(', for an SLA')); ?>
+				<a href="mailto:sales@conduction.nl">sales@conduction.nl</a>
+			</dd>
+		</dl>
+		<div class="thematiq-version-card__actions">
+			<button type="button" class="button thematiq-version-card__setup"><?php p($l->t('Set up again')); ?></button>
+			<button type="button" class="button thematiq-version-card__walkthrough">
+				<?php p($l->t('Apps menu walkthrough')); ?>
+			</button>
+			<a class="button thematiq-version-card__help" target="_blank" rel="noopener noreferrer"
+			   href="https://github.com/ConductionNL/thematiq/issues/new?template=feature-request.yml&amp;title=%5BFEATURE%5D+">
+				<?php p($l->t('Help us: suggest an idea')); ?>
+			</a>
+		</div>
+		<p class="settings-hint thematiq-version-card__walkthrough-note" id="thematiq-version-card-walkthrough-note" hidden>
+			<?php p($l->t('Not available: the Thematiq apps menu shows only with the workplace top bar. On the Layout tab, choose "Workplace layout: Light top bar" and "Top bar style: Workplace, with your name and role".')); ?>
+		</p>
+		<p class="settings-hint thematiq-version-card__locked" hidden>
+			<?php p($l->t('The house style of this environment comes from the deployment configuration, so it is set up there.')); ?>
+		</p>
+	</section>
 
 	<!-- The Active token set card TqTheming draws: the picker with its chips, then
 	     what can be done with the set. -->
@@ -181,6 +254,25 @@ if ($_['mockUi'] === true) {
 		<!-- A running planned switch puts its token set back on every job run, so a
 		     set picked here would silently not last. admin.js fills and shows this
 		     while one runs (openspec/specs/scheduled-switch/spec.md). -->
+		<!-- Nextcloud's own theme follows every change of set (openspec/specs/first-time-setup,
+		     REQ-TQFS-013); js/admin.js saves it at once. Locked with the rest under a configuration source. -->
+		<label class="thematiq-core-follows" for="thematiq-core-theming-follows">
+			<!-- TqTheming draws this as one bordered row: the title and its hint on the left, the switch on
+			     the right. The whole row is the switch's label; the title alone names it. -->
+			<strong class="thematiq-core-follows__title" id="thematiq-core-theming-follows-title">
+				<?php p($l->t('Keep the Nextcloud theme in line with the set')); ?>
+			</strong>
+			<span class="settings-hint" id="thematiq-core-theming-follows-hint">
+				<?php p($l->t(
+					'Nextcloud\'s logo, colours and favicon follow the set, also on the next change. Off: thematiq leaves the Nextcloud theme alone.'
+				)); ?>
+			</span>
+			<span class="settings-hint" id="thematiq-core-theming-follows-status" role="status" aria-live="polite"></span>
+			<!-- Checked by js/admin.js from the coreThemingFollows initial state. -->
+			<input type="checkbox" class="thematiq-core-follows__switch" role="switch" id="thematiq-core-theming-follows"
+				   aria-labelledby="thematiq-core-theming-follows-title"
+				   aria-describedby="thematiq-core-theming-follows-hint">
+		</label>
 		<!-- The preview tabs, swatches and samples; js/admin-active-set-preview.js draws them. -->
 		<div class="thematiq-active-set-preview" id="thematiq-active-set-preview"></div>
 		<p class="settings-hint" id="nldesign-token-set-switch-note" role="status" hidden></p>
@@ -205,15 +297,15 @@ if ($_['mockUi'] === true) {
 				<option value="tokens-studio-legacy"><?php p($l->t('Tokens Studio for Figma, older spelling')); ?></option>
 				<option value="openproject"><?php p($l->t('OpenProject plugin set file')); ?></option>
 			</select>
-			<button type="button" id="nldesign-dtcg-download" class="button">
+			<button type="button" id="nldesign-dtcg-download" data-thematiq-icon="download" class="button">
 				<?php p($l->t('Download as design tokens')); ?>
 			</button>
 			<!-- Token reference of the selected set (openspec/specs/token-reference/spec.md);
 			     admin.js keeps both links on the selected set. -->
 			<span class="nldesign-token-set-links">
-				<a id="nldesign-token-reference-link" class="nldesign-token-reference-link"
-					target="_blank" rel="noopener noreferrer"><?php p($l->t('Open token set')); ?></a>
-				<a id="nldesign-token-reference-download" class="nldesign-token-reference-link"><?php p($l->t('Download token overview')); ?></a>
+				<a id="nldesign-token-reference-link" class="nldesign-token-reference-link" data-thematiq-icon="open-in-new"
+					target="_blank" rel="noopener noreferrer"><?php p($l->t('Open token set')); ?><span class="hidden-visually"> <?php p($l->t('(opens in a new tab)')); ?></span></a>
+				<a id="nldesign-token-reference-download" class="nldesign-token-reference-link" data-thematiq-icon="download"><?php p($l->t('Download token overview')); ?></a>
 			</span>
 		</div>
 		<p class="thematiq-card__note">
@@ -241,7 +333,7 @@ if ($_['mockUi'] === true) {
 					<input type="search" id="thematiq-token-sets-search" class="thematiq-token-sets__search"
 						placeholder="<?php p($l->t('Search token sets')); ?>" autocomplete="off">
 				</span>
-				<button type="button" class="thematiq-token-sets__own"><?php p($l->t('Own token set')); ?></button>
+				<button type="button" class="thematiq-token-sets__own" data-thematiq-icon="plus"><?php p($l->t('Own token set')); ?></button>
 			</div>
 		</div>
 		<div class="thematiq-card thematiq-token-sets__card">
@@ -267,7 +359,262 @@ if ($_['mockUi'] === true) {
 		</div>
 	</section>
 
-	<!-- Layout, Website: lettering and Dark variant, in two columns as TqTheming draws them. -->
+	<!-- House styles whose licence limits their use to their owner: the warning,
+	     the licence text and the confirmation per set
+	     (openspec/changes/archive/2026-11-22-token-set-licence-gate/specs/token-set-licences/spec.md). Filled by js/admin-set-licence.js. -->
+	<!-- A card with a search over a list of its own height: six rows at least, fewer only when the search leaves fewer (#2512). -->
+	<section class="thematiq-card nldesign-set-licences" id="nldesign-set-licences" aria-labelledby="nldesign-set-licences-title" hidden>
+		<h2 id="nldesign-set-licences-title" class="thematiq-card__title"><?php p($l->t('House styles of other organisations')); ?></h2>
+		<div class="nldesign-set-licences-awaiting" id="nldesign-set-licences-awaiting" role="alert" hidden></div>
+		<p class="settings-hint"><?php p($l->t('These house styles belong to the organisation they are named after. You can apply one after you confirm that you may use it.')); ?></p>
+		<label for="nldesign-set-licences-search" class="hidden-visually"><?php p($l->t('Search house styles')); ?></label>
+		<span class="thematiq-token-sets__field nldesign-set-licences-field">
+			<span class="thematiq-token-sets__icon thematiq-token-sets__icon--search" aria-hidden="true"></span>
+			<input type="search" id="nldesign-set-licences-search" class="thematiq-token-sets__search nldesign-set-licences-search"
+				placeholder="<?php p($l->t('Search house styles')); ?>" autocomplete="off"
+				aria-controls="nldesign-set-licences-list" aria-describedby="nldesign-set-licences-count">
+		</span>
+		<div class="nldesign-set-licences-scroll" id="nldesign-set-licences-scroll" tabindex="0" role="region" aria-labelledby="nldesign-set-licences-title nldesign-set-licences-count">
+			<div id="nldesign-set-licences-list" data-compdiff-exempt="sample-list"></div>
+		</div>
+		<p class="nldesign-set-licences-empty" id="nldesign-set-licences-empty" hidden><?php p($l->t('No house style matches your search.')); ?></p>
+		<!-- Made live by js/admin-set-licence.js after its first fill. -->
+		<p class="nldesign-set-licences-count" id="nldesign-set-licences-count"></p>
+	</section>
+
+	<!-- Active icon pack — read-only indicator (theme-switchable iconography,
+	     openspec/specs/icon-packs/spec.md). Reflects the currently PERSISTED
+	     token set (not an unpublished dropdown selection); no write control
+	     for the appconfig `icon_pack` override in this change. -->
+	<div class="nldesign-icon-pack-indicator" id="nldesign-icon-pack-indicator">
+		<h3><?php p($l->t('Active icon pack')); ?></h3>
+		<p class="nldesign-icon-pack-value" id="nldesign-icon-pack-value">
+			<?php if (empty($_['activeIconPacks'])): ?>
+				<?php p($l->t('Nextcloud stock icons (no custom pack)')); ?>
+			<?php else: ?>
+				<?php p(implode(', ', $_['activeIconPacks'])); ?>
+			<?php endif; ?>
+		</p>
+		<p class="settings-hint" id="nldesign-icon-pack-source">
+			<?php if ($_['iconPackSource'] === 'override'): ?>
+				<?php p($l->t('Source: set by an administrator with occ config:app:set thematiq icon_pack')); ?>
+			<?php else: ?>
+				<?php p($l->t('Source: the active design system')); ?>
+			<?php endif; ?>
+		</p>
+		<p class="settings-hint">
+			<?php
+			// One literal, so the translation tools find the sentence whole.
+			// phpcs:ignore Generic.Files.LineLength.MaxExceeded
+			p($l->t('The icon pack is the set of icons that comes with the house style, such as the icons of the Dutch or the French government. Thematiq and the apps that ask it for an icon use this pack. Nextcloud\'s own icons stay as they are, apart from what the house style restyles.'));
+			?>
+		</p>
+	</div>
+
+	<!-- Marianne (French State typeface) — restricted, gated, off by default.
+	     Only meaningful for the lasuite design system: server-rendered
+	     hidden otherwise for the initial paint, and toggled live by
+	     admin.js on token-set selection (same data-design-system option
+	     attribute updateDesignSystemBadge() already reads). Notice text is
+	     unmissable at this point-of-selection per
+	     openspec/specs/marianne-font/spec.md. -->
+	<div class="nldesign-marianne-gate" id="nldesign-marianne-gate"
+		 style="<?php echo ($_['currentDesignSystem'] !== 'lasuite') ? 'display:none' : ''; ?>">
+		<p class="nldesign-license-notice" id="nldesign-marianne-notice">
+			<?php p($l->t('Marianne is the official typeface of the French State and is reserved for French State administrations. Enable it only if your organisation is a French State agency. Otherwise Inter is used.')); ?>
+		</p>
+		<div class="nldesign-option">
+			<input type="checkbox"
+				   name="nldesign-marianne-enabled"
+				   id="nldesign-marianne-enabled"
+				   class="checkbox"
+				   <?php if ($_['marianneEnabled']): ?>checked<?php endif; ?>>
+			<label for="nldesign-marianne-enabled">
+				<?php p($l->t('Our organisation is a French State agency (administration de l\'État)')); ?>
+			</label>
+		</div>
+	</div>
+
+	<!-- Active theme preview ("proefdraaien") — only rendered for the
+	     requesting admin's own active preview; publishing runs the existing
+	     apply + theming-sync dialogs before calling the publish endpoint. -->
+	<div class="nldesign-active-preview" id="nldesign-active-preview"
+		 style="<?php echo ($_['activePreview'] === null) ? 'display:none' : ''; ?>">
+		<p class="settings-hint" role="status">
+			<?php // phpcs:ignore Squiz.NamingConventions.ValidVariableName.NotCamelCaps -- a template reads its parameters from $_.
+			p(str_replace('{name}', (string)(($_['activePreview']['name'] ?? '')), $l->t('Previewing "{name}" in your session only.'))); ?>
+		</p>
+		<button type="button" id="nldesign-preview-publish-btn" class="button">
+			<?php p($l->t('Publish')); ?>
+		</button>
+		<button type="button" id="nldesign-preview-discard-btn" class="button">
+			<?php p($l->t('Discard')); ?>
+		</button>
+	</div>
+	</div>
+
+	<!-- Name, colour and logo (#nextcloud), as TqAdminNameColourLogo draws it: thematiq's cards over
+	     Nextcloud's own theming values, above Nextcloud's own form. js/admin-tabs.js moves this block in
+	     front of that form and shows both with the tab; js/admin-core-theming-cards.js saves the cards
+	     through Nextcloud's own theming endpoints. -->
+	<?php
+	// phpcs:disable Squiz.NamingConventions.ValidVariableName.NotCamelCaps -- a template reads its parameters from $_.
+	$core = $_['coreTheming'];
+	$follows = $_['coreFollows'] === true;
+	$primaryFact = $core['primary_color'] !== '' ? strtoupper($core['primary_color']) : $l->t('Nextcloud\'s default');
+	if ($follows === true && $core['primary_color'] !== '') {
+		$primaryFact = str_replace('{colour}', strtoupper($core['primary_color']), $l->t('{colour}, from the token set'));
+	}
+	$plainBackground = ($core['backgroundMime'] === 'backgroundColor');
+	$backgroundColour = $core['background_color'] !== '' ? strtoupper($core['background_color']) : $l->t('Nextcloud\'s default');
+	$backgroundFact = $plainBackground === true
+		? str_replace('{colour}', $backgroundColour, $l->t('{colour}, plain, no image'))
+		: str_replace('{colour}', $backgroundColour, $l->t('{colour}, under the background image'));
+	if ($core['logoMime'] === '') {
+		$logoFact = $l->t('Nextcloud\'s own logo');
+	} elseif ($follows === true) {
+		$logoFact = $l->t('The logo of the token set');
+	} else {
+		$logoFact = $l->t('An uploaded logo');
+	}
+	if ($plainBackground === true) {
+		$imageFact = $follows === true ? $l->t('No image, the theme draws the emblem') : $l->t('No image');
+	} elseif ($core['backgroundMime'] === '') {
+		$imageFact = $l->t('Nextcloud\'s own image');
+	} else {
+		$imageFact = $l->t('An uploaded image');
+	}
+	$faviconFact = $core['faviconMime'] !== '' ? $l->t('An uploaded favicon') : $l->t('From the logo, 32 and 180 px');
+	// The labels are those of Nextcloud's own form below; an empty value shows what Nextcloud uses then.
+	$coreDefaults = $_['coreDefaults'];
+	$linkFields = [
+		['name', 'text', $l->t('Name'), $l->t('In the title of every page and in email'), $coreDefaults['name']],
+		['url', 'url', $l->t('Web link'), $l->t('Where the logo goes on the login page'), $coreDefaults['url']],
+		['slogan', 'text', $l->t('Slogan'), $l->t('Thematiq hides it on the login page'), $coreDefaults['slogan']],
+		['privacyUrl', 'url', $l->t('Privacy policy link'), $l->t('At the bottom of the login page'), ''],
+		['imprintUrl', 'url', $l->t('Legal notice link'), $l->t('At the bottom of the login page, next to the privacy policy link'), ''],
+	];
+	?>
+	<div class="thematiq-core-cards" id="thematiq-core-cards" data-thematiq-core-cards hidden>
+		<section class="thematiq-card thematiq-core-card" id="thematiq-core-links" aria-labelledby="thematiq-core-links-title">
+			<h2 id="thematiq-core-links-title" class="thematiq-card__title"><?php p($l->t('Name and links')); ?></h2>
+			<p class="thematiq-core-card__desc"><?php p($l->t('From Nextcloud itself. Visible to everyone and in the apps on phone and computer.')); ?></p>
+			<form class="thematiq-core-links" id="thematiq-core-links-form" novalidate>
+				<?php foreach ($linkFields as [$key, $type, $label, $hint, $placeholder]): ?>
+					<div class="thematiq-core-links__field thematiq-core-links__field--<?php p($key); ?>">
+						<label for="thematiq-core-<?php p($key); ?>"><?php p($label); ?></label>
+						<input type="<?php p($type); ?>" id="thematiq-core-<?php p($key); ?>" name="<?php p($key); ?>"
+							value="<?php p($core[$key]); ?>" data-saved="<?php p($core[$key]); ?>"
+							placeholder="<?php p($placeholder); ?>" maxlength="<?php p($key === 'name' ? '250' : '500'); ?>"
+							aria-describedby="thematiq-core-<?php p($key); ?>-hint">
+						<span class="thematiq-core-links__hint" id="thematiq-core-<?php p($key); ?>-hint"><?php p($hint); ?></span>
+						<!-- Nextcloud's message when it refuses the value; js/admin-core-theming-cards.js fills it. -->
+						<span class="thematiq-core-links__error" id="thematiq-core-<?php p($key); ?>-error" hidden></span>
+					</div>
+				<?php endforeach; ?>
+				<div class="thematiq-core-card__actions">
+					<span class="settings-hint" id="thematiq-core-links-status" role="status" aria-live="polite"></span>
+					<button type="submit" class="button primary"><?php p($l->t('Save')); ?></button>
+				</div>
+			</form>
+		</section>
+
+		<section class="thematiq-card thematiq-core-card" id="thematiq-core-images" aria-labelledby="thematiq-core-images-title">
+			<h2 id="thematiq-core-images-title" class="thematiq-card__title"><?php p($l->t('Colours and images')); ?></h2>
+			<p class="thematiq-core-card__desc"><?php
+				p(str_replace('{set}', $_['activeSetName'], $l->t('Thematiq sets these from the active token set, now {set}. Turn the switch off to choose them yourself.')));
+			?></p>
+			<!-- The same setting as the switch on General; js/admin-core-theming-cards.js keeps the two in step. -->
+			<label class="thematiq-core-switch" for="thematiq-core-follows-mirror">
+				<input type="checkbox" class="thematiq-core-switch__input" role="switch" id="thematiq-core-follows-mirror"
+					<?php if ($follows === true): ?>checked<?php endif; ?>
+					aria-describedby="thematiq-core-follows-mirror-hint">
+				<span class="thematiq-core-switch__text">
+					<strong><?php p($l->t('Keep the Nextcloud theme in line with the set')); ?></strong>
+					<span class="thematiq-core-switch__hint" id="thematiq-core-follows-mirror-hint"><?php
+						p($l->t('Nextcloud\'s logo, colours and favicon follow the set, also on the next change. The old theme stays as a version.'));
+					?></span>
+				</span>
+			</label>
+			<dl class="thematiq-core-facts">
+				<dt><?php p($l->t('Primary colour')); ?></dt>
+				<dd><?php p($primaryFact); ?></dd>
+				<dt><?php p($l->t('Background colour')); ?></dt>
+				<dd><?php p($backgroundFact); ?></dd>
+				<dt><?php p($l->t('Logo')); ?></dt>
+				<dd><?php p($logoFact); ?></dd>
+				<dt><?php p($l->t('Background and login image')); ?></dt>
+				<dd><?php p($imageFact); ?></dd>
+				<dt><?php p($l->t('Favicon')); ?></dt>
+				<dd><?php p($faviconFact); ?></dd>
+			</dl>
+			<p class="thematiq-core-card__note"><?php
+				p($l->t('While the switch is on, Nextcloud\'s fields are locked. A colour you choose here loses to the set on the next change.'));
+			?></p>
+			<?php // The stock set has no theme of its own to hand Nextcloud; js/admin-core-theming-cards.js follows a change of set.
+			$nothingToUpdate = ($_['currentTokenSet'] === \OCA\Thematiq\Service\ActiveTokenSetService::DEFAULT_SET); ?>
+			<div class="thematiq-core-card__buttons">
+				<button type="button" class="button" id="thematiq-core-update-now"
+					<?php if ($nothingToUpdate === true): ?>disabled aria-describedby="thematiq-core-update-now-hint"<?php endif; ?>><?php p($l->t('Update the Nextcloud theme now')); ?></button>
+				<button type="button" class="button" id="thematiq-core-back-to-standard"><?php p($l->t('Back to standard Nextcloud')); ?></button>
+			</div>
+			<p class="settings-hint thematiq-core-card__hint" id="thematiq-core-update-now-hint" <?php if ($nothingToUpdate === false): ?>hidden<?php endif; ?>><?php
+				p($l->t('Nothing to update: the active token set is Nextcloud\'s own.'));
+			?></p>
+			<p class="settings-hint" id="thematiq-core-images-status" role="status" aria-live="polite"></p>
+		</section>
+
+		<?php
+		$darkLogo = $_['darkLogo'];
+		$darkSetFile = $darkLogo['setFile'];
+		$darkAsset = $darkLogo['asset'];
+		$darkOptions = [
+			[
+				'set',
+				$darkSetFile !== null ? str_replace('{file}', $darkSetFile, $l->t('The logo from the token set ({file})')) : $l->t('The logo from the token set'),
+				$darkSetFile !== null ? $l->t('The set supplies a white version; it appears in the dark variant and on the primary colour.') : $l->t('This set has no dark version; the dark variant shows the light logo.'),
+			],
+			['same', $l->t('The same logo as in the light version'), $l->t('Only if the logo is legible on dark and light.')],
+			['custom', $l->t('Your own file'), $l->t('SVG or PNG, at most 2 MB.')],
+		];
+		?>
+		<section class="thematiq-card thematiq-core-card" id="thematiq-core-dark-logo" aria-labelledby="thematiq-core-dark-logo-title">
+			<h2 id="thematiq-core-dark-logo-title" class="thematiq-card__title"><?php p($l->t('Dark version of the logo')); ?></h2>
+			<form class="thematiq-core-dark-logo" id="thematiq-core-dark-logo-form" data-saved="<?php p($darkLogo['mode']); ?>" novalidate>
+				<fieldset class="thematiq-core-dark-logo__choice">
+					<legend class="thematiq-core-dark-logo__legend"><?php p($l->t('Logo on a dark background')); ?></legend>
+					<?php foreach ($darkOptions as [$value, $label, $hint]): ?>
+						<label class="thematiq-core-dark-logo__option" for="thematiq-core-dark-logo-<?php p($value); ?>">
+							<input type="radio" name="mode" value="<?php p($value); ?>" id="thematiq-core-dark-logo-<?php p($value); ?>"
+								<?php if ($darkLogo['mode'] === $value): ?>checked<?php endif; ?>
+								aria-describedby="thematiq-core-dark-logo-<?php p($value); ?>-hint">
+							<span class="thematiq-core-dark-logo__text">
+								<span class="thematiq-core-dark-logo__label"><?php p($label); ?></span>
+								<span class="thematiq-core-dark-logo__hint" id="thematiq-core-dark-logo-<?php p($value); ?>-hint"><?php p($hint); ?></span>
+							</span>
+						</label>
+					<?php endforeach; ?>
+				</fieldset>
+				<div class="thematiq-core-dark-logo__file" id="thematiq-core-dark-logo-file-row" <?php if ($darkLogo['mode'] !== 'custom'): ?>hidden<?php endif; ?>>
+					<label for="thematiq-core-dark-logo-file" class="hidden-visually"><?php p($l->t('Your own file')); ?></label>
+					<input type="file" id="thematiq-core-dark-logo-file" accept="image/svg+xml,image/png,.svg,.png">
+					<span class="thematiq-core-dark-logo__current" id="thematiq-core-dark-logo-current"><?php
+						if ($darkAsset !== null) {
+							p($darkAsset['name']);
+						}
+					?></span>
+				</div>
+				<div class="thematiq-core-card__actions">
+					<span class="settings-hint" id="thematiq-core-dark-logo-status" role="status" aria-live="polite"></span>
+					<button type="submit" class="button primary"><?php p($l->t('Save')); ?></button>
+				</div>
+			</form>
+		</section>
+	</div>
+	<?php // phpcs:enable Squiz.NamingConventions.ValidVariableName.NotCamelCaps ?>
+
+	<!-- Layout: the options TqLayout (#layout) borrows while it is open. -->
+	<div class="thematiq-tab" id="thematiq-tab-layout" data-thematiq-tab="layout" role="tabpanel" aria-labelledby="thematiq-tab-button-layout" hidden>
 	<?php // phpcs:disable Squiz.NamingConventions.ValidVariableName.NotCamelCaps,Generic.Files.LineLength -- a template reads its parameters from $_; the options keep their markup. ?>
 	<div class="thematiq-card-grid">
 		<section class="thematiq-card thematiq-layout-card" aria-labelledby="thematiq-layout-title">
@@ -296,7 +643,7 @@ if ($_['mockUi'] === true) {
 					</option>
 				</select>
 				<p class="settings-hint">
-					<?php p($l->t('The light layout paints the top bar in the main background, with its text color. A theme can turn it on by itself. Your choice here always wins.')); ?>
+					<?php p($l->t('The light layout paints the top bar in the main background, with its text colour. A theme can turn it on by itself. Your choice here always wins.')); ?>
 				</p>
 			</div>
 
@@ -316,7 +663,7 @@ if ($_['mockUi'] === true) {
 					</option>
 				</select>
 				<p class="settings-hint">
-					<?php p($l->t('Three colors along the bottom edge of the top bar. The theme sets the colors and their ratio.')); ?>
+					<?php p($l->t('Three colours along the bottom edge of the top bar. The theme sets the colours and their ratio.')); ?>
 				</p>
 			</div>
 
@@ -348,6 +695,26 @@ if ($_['mockUi'] === true) {
 			</div>
 
 			<div class="nldesign-option">
+				<label for="thematiq-brand-stripe-edge">
+					<?php p($l->t('Edge of the top bar the brand stripe runs along')); ?>
+				</label>
+				<select name="thematiq-brand-stripe-edge" id="thematiq-brand-stripe-edge">
+					<option value="" <?php if (in_array($_['brandStripeEdge'], ['bottom', 'top'], true) === false): ?>selected<?php endif; ?>>
+						<?php p($l->t('Follow the theme')); ?>
+					</option>
+					<option value="bottom" <?php if ($_['brandStripeEdge'] === 'bottom'): ?>selected<?php endif; ?>>
+						<?php p($l->t('Bottom edge')); ?>
+					</option>
+					<option value="top" <?php if ($_['brandStripeEdge'] === 'top'): ?>selected<?php endif; ?>>
+						<?php p($l->t('Top edge')); ?>
+					</option>
+				</select>
+				<p class="settings-hint">
+					<?php p($l->t('Only while the brand stripe is on the top bar. A theme that names nothing draws it along the bottom edge.')); ?>
+				</p>
+			</div>
+
+			<div class="nldesign-option">
 				<label for="thematiq-navigation-width-input">
 					<?php p($l->t('Navigation width in pixels')); ?>
 				</label>
@@ -369,7 +736,7 @@ if ($_['mockUi'] === true) {
 					<?php p($l->t('Selected navigation entry')); ?>
 				</label>
 				<select name="thematiq-navigation-active-style" id="thematiq-navigation-active-style">
-					<option value="" <?php if (in_array($_['navigationActiveStyle'], ['default', 'soft'], true) === false): ?>selected<?php endif; ?>>
+					<option value="" <?php if (in_array($_['navigationActiveStyle'], ['default', 'soft', 'rail'], true) === false): ?>selected<?php endif; ?>>
 						<?php p($l->t('Follow the theme')); ?>
 					</option>
 					<option value="default" <?php if ($_['navigationActiveStyle'] === 'default'): ?>selected<?php endif; ?>>
@@ -378,9 +745,12 @@ if ($_['mockUi'] === true) {
 					<option value="soft" <?php if ($_['navigationActiveStyle'] === 'soft'): ?>selected<?php endif; ?>>
 						<?php p($l->t('Soft tint with a bold label')); ?>
 					</option>
+					<option value="rail" <?php if ($_['navigationActiveStyle'] === 'rail'): ?>selected<?php endif; ?>>
+						<?php p($l->t('Light tint with a straight rail')); ?>
+					</option>
 				</select>
 				<p class="settings-hint">
-					<?php p($l->t('The soft style draws the entry you are on as a light tint of the accent color, with the accent as its label. A theme without an accent uses its primary color.')); ?>
+					<?php p($l->t('The soft style draws the entry you are on as a light tint of the accent colour, with the accent as its label. A theme without an accent uses its primary colour.')); ?>
 				</p>
 			</div>
 
@@ -405,14 +775,14 @@ if ($_['mockUi'] === true) {
 			</div>
 
 			<!-- The header style (openspec/changes/header-style-workplace): the
-			     workplace top bar of the DqKop board, with the light workplace layout
+			     workplace top bar of the DqHeader board, with the light workplace layout
 			     only. Same three states: an empty value follows the theme. -->
 			<div class="nldesign-option">
 				<label for="thematiq-header-style">
 					<?php p($l->t('Top bar style')); ?>
 				</label>
 				<select name="thematiq-header-style" id="thematiq-header-style">
-					<option value="" <?php if (in_array($_['headerStyle'], ['default', 'workplace'], true) === false): ?>selected<?php endif; ?>>
+					<option value="" <?php if (in_array($_['headerStyle'], ['default', 'workplace', 'hairline', 'dark'], true) === false): ?>selected<?php endif; ?>>
 						<?php p($l->t('Follow the theme')); ?>
 					</option>
 					<option value="default" <?php if ($_['headerStyle'] === 'default'): ?>selected<?php endif; ?>>
@@ -421,9 +791,40 @@ if ($_['mockUi'] === true) {
 					<option value="workplace" <?php if ($_['headerStyle'] === 'workplace'): ?>selected<?php endif; ?>>
 						<?php p($l->t('Workplace, with your name and role')); ?>
 					</option>
+					<option value="hairline" <?php if ($_['headerStyle'] === 'hairline'): ?>selected<?php endif; ?>>
+						<?php p($l->t('Hairline, with the logo and a search button')); ?>
+					</option>
+					<option value="dark" <?php if ($_['headerStyle'] === 'dark'): ?>selected<?php endif; ?>>
+						<?php p($l->t('Dark, with your name and role on the theme colour')); ?>
+					</option>
 				</select>
 				<p class="settings-hint">
 					<?php p($l->t('Only with the light workplace layout. The workplace bar drops the logo and the app name. It shows your name and the role from your profile.')); ?>
+				</p>
+			</div>
+
+			<!-- Which logo the brand block at the start of the workplace bar draws
+			     (openspec/specs/workplace-header-brand). An empty value follows the theme. -->
+			<div class="nldesign-option">
+				<label for="thematiq-workplace-bar-logo">
+					<?php p($l->t('Logo in the workplace top bar')); ?>
+				</label>
+				<select name="thematiq-workplace-bar-logo" id="thematiq-workplace-bar-logo">
+					<option value="" <?php if (in_array($_['workplaceBarLogo'], ['emblem', 'wordmark', 'none'], true) === false): ?>selected<?php endif; ?>>
+						<?php p($l->t('Follow the theme')); ?>
+					</option>
+					<option value="emblem" <?php if ($_['workplaceBarLogo'] === 'emblem'): ?>selected<?php endif; ?>>
+						<?php p($l->t('Emblem')); ?>
+					</option>
+					<option value="wordmark" <?php if ($_['workplaceBarLogo'] === 'wordmark'): ?>selected<?php endif; ?>>
+						<?php p($l->t('Full logo')); ?>
+					</option>
+					<option value="none" <?php if ($_['workplaceBarLogo'] === 'none'): ?>selected<?php endif; ?>>
+						<?php p($l->t('No logo')); ?>
+					</option>
+				</select>
+				<p class="settings-hint">
+					<?php p($l->t('Only with a workplace top bar. The full logo is the header logo you uploaded in Theming. A theme that names nothing shows the emblem.')); ?>
 				</p>
 			</div>
 
@@ -441,10 +842,10 @@ if ($_['mockUi'] === true) {
 					   class="checkbox"
 					   <?php if ($_['primaryDrivesComponents'] === true): ?>checked<?php endif; ?>>
 				<label for="nldesign-primary-drives-components">
-					<?php p($l->t('Let the primary color drive every component')); ?>
+					<?php p($l->t('Let the primary colour drive every component')); ?>
 				</label>
 				<p class="settings-hint">
-					<?php p($l->t('While this is on, the brand primary overrules any color set on an individual component, and those controls are locked. Switching it off gives each component its own color back.')); ?>
+					<?php p($l->t('While this is on, the brand primary overrules any colour set on an individual component, and those controls are locked. Switching it off gives each component its own colour back.')); ?>
 				</p>
 			</div>
 			<!-- Hide Slogan/Payoff Option -->
@@ -453,60 +854,127 @@ if ($_['mockUi'] === true) {
 					   name="nldesign-hide-slogan"
 					   id="nldesign-hide-slogan"
 					   class="checkbox"
+					   aria-describedby="nldesign-hide-slogan-help"
 					   <?php if ($_['hideSlogan'] === true): ?>checked<?php endif; ?>>
 				<label for="nldesign-hide-slogan">
-					<?php p($l->t('Hide Nextcloud slogan/payoff on login page')); ?>
+					<?php p($l->t('Hide the Nextcloud slogan on the login page')); ?>
 				</label>
+				<p class="settings-hint" id="nldesign-hide-slogan-help">
+					<?php p($l->t('The slogan line at the foot of the login page. Off: the login page shows it.')); ?>
+				</p>
 			</div>
 
-			<!-- Show Menu Labels Option -->
-			<div class="nldesign-option">
+			<!-- Show titles in the top bar (apps-menu-show-titles REQ-TQMT-005, board TqLayout): the
+			     administrator's menu setting topBarTitles, saved at once by js/admin-layout-panel.js
+			     through the menu defaults. It works with the workplace and the classic menu. -->
+			<div class="nldesign-option thematiq-menu-switch">
 				<input type="checkbox"
 					   name="nldesign-show-menu-labels"
 					   id="nldesign-show-menu-labels"
 					   class="checkbox"
+					   role="switch"
+					   data-menu-key="topBarTitles"
+					   aria-describedby="nldesign-show-menu-labels-help"
 					   <?php if ($_['showMenuLabels'] === true): ?>checked<?php endif; ?>>
 				<label for="nldesign-show-menu-labels">
-					<?php p($l->t('Show text labels in app menu (hide icons)')); ?>
+					<?php p($l->t('Show titles in the top bar')); ?>
 				</label>
+				<p class="settings-hint" id="nldesign-show-menu-labels-help"><?php p($l->t('The name next to the icon of every pinned app in the top bar. Off: icons only, the name appears as a tooltip.')); ?></p>
+				<p class="hidden-visually thematiq-create-switches__live" role="status" aria-live="polite"></p>
+				<p class="thematiq-create-switches__alert" role="alert" hidden></p>
 			</div>
 		</section>
+	</div>
+	<?php // phpcs:enable Squiz.NamingConventions.ValidVariableName.NotCamelCaps,Generic.Files.LineLength ?>
+
+	<!-- The external apps of the apps menu live in the menu settings
+	     (apps-menu-create-pins-settings); this block only points there. -->
+	<div class="nldesign-external-apps" id="nldesign-external-apps" style="margin-top:2em">
+		<h3><?php p($l->t('External apps in the apps menu')); ?></h3>
+		<p class="settings-hint">
+			<?php p($l->t('Add, change or remove external apps in the apps menu: Menu settings, Menu items.')); ?>
+		</p>
+	</div>
+	</div>
+
+	<!-- Lettering and dark variant (TqAdminFonts): Website: lettering and Dark variant;
+	     Fonts, the dark panel and the Contrast report open from the row under the head. -->
+	<div class="thematiq-tab" id="thematiq-tab-typography" data-thematiq-tab="typography" role="tabpanel"
+		aria-labelledby="thematiq-tab-button-typography" hidden>
+	<?php // phpcs:disable Squiz.NamingConventions.ValidVariableName.NotCamelCaps,Generic.Files.LineLength -- a template reads its parameters from $_; the options keep their markup. ?>
+	<div class="thematiq-card-grid">
 		<div class="thematiq-card-column">
-			<!-- js/admin-website-lettering.js draws the sizes the active set gives the website. -->
+			<!-- The four cards of TqAdminFonts. js/admin-website-lettering.js fills the lettering table;
+			     js/admin-typography-cards.js fills Typefaces, the Dark variant facts and the Contrast report figures. -->
 			<section class="thematiq-card thematiq-lettering-card" id="thematiq-website-lettering" aria-labelledby="thematiq-lettering-title">
-				<div class="thematiq-card__head">
-					<h2 id="thematiq-lettering-title" class="thematiq-card__title"><?php p($l->t('Website: lettering')); ?></h2>
-					<a class="thematiq-card__link thematiq-lettering__link" target="_blank" rel="noopener noreferrer"><?php p($l->t('In the token set')); ?></a>
+				<h2 id="thematiq-lettering-title" class="thematiq-card__title"><?php p($l->t('Website: lettering')); ?></h2>
+				<span class="thematiq-card__lead"><?php p($l->t('The portaliq website reads these sizes from the token set.')); ?></span>
+				<table class="thematiq-lettering">
+					<thead>
+						<tr>
+							<th scope="col"><?php p($l->t('Role')); ?></th>
+							<th scope="col"><?php p($l->t('Size')); ?></th>
+							<th scope="col"><?php p($l->t('Weight')); ?></th>
+							<th scope="col"><?php p($l->t('Preview')); ?></th>
+						</tr>
+					</thead>
+					<tbody></tbody>
+				</table>
+				<div class="thematiq-typography__foot">
+					<a class="thematiq-lettering__link" target="_blank" rel="noopener noreferrer"><?php p($l->t('In the token set')); ?><span class="thematiq-page-header__icon thematiq-page-header__icon--external" aria-hidden="true"></span><span class="hidden-visually"> <?php p($l->t('(opens in a new tab)')); ?></span></a>
 				</div>
-				<span class="thematiq-card__lead"><?php p($l->t('The website reads these sizes from the token set. Drawn here at 60 percent.')); ?></span>
-				<div class="thematiq-lettering"></div>
 			</section>
-			<section class="thematiq-card thematiq-dark-card" aria-labelledby="thematiq-dark-title">
-				<div class="thematiq-card__head">
-					<h2 id="thematiq-dark-title" class="thematiq-card__title"><?php p($l->t('Dark variant')); ?></h2>
-					<a class="thematiq-card__link" href="#dark"><?php p($l->t('View and adjust')); ?></a>
+			<!-- Typefaces: the faces in use, the uploaded fonts and the library, with the ways in to the Fonts panel (#fonts). -->
+			<section class="thematiq-card thematiq-fonts-card" id="thematiq-typefaces" aria-labelledby="thematiq-fonts-card-title">
+				<h2 id="thematiq-fonts-card-title" class="thematiq-card__title"><?php p($l->t('Typefaces')); ?></h2>
+				<span class="thematiq-card__lead"><?php p($l->t('Your own fonts for headings and body text, or a font from the library of approved government typefaces.')); ?></span>
+				<dl class="thematiq-typography__facts thematiq-typefaces__facts"></dl>
+				<div class="thematiq-typefaces__uploads" role="list" hidden></div>
+				<div class="thematiq-typography__foot">
+					<a class="button primary" href="#fonts"><?php p($l->t('Upload font')); ?></a>
+					<a class="button" href="#fonts"><?php p($l->t('Manage fonts')); ?></a>
 				</div>
-				<!-- Dark mode variants — instance-wide toggle for the generated dark
-				     stylesheets (openspec/specs/dark-mode/spec.md). Never touches the
-				     user's/instance's Nextcloud dark/light/system theme choice; it only
-				     follows whatever Nextcloud itself already decided. -->
-				<div class="nldesign-option">
-					<input type="checkbox"
+			</section>
+			<section class="thematiq-card thematiq-dark-card" id="thematiq-dark-card" aria-labelledby="thematiq-dark-title">
+				<h2 id="thematiq-dark-title" class="thematiq-card__title"><?php p($l->t('Dark variant')); ?></h2>
+				<span class="thematiq-card__lead"><?php p($l->t('Generated from the light tokens of the active set, adjustable per token.')); ?></span>
+				<!-- Dark mode variants: instance-wide toggle for the generated dark stylesheets
+				     (openspec/specs/dark-mode/spec.md). It never touches the Nextcloud dark/light/system
+				     choice; js/admin.js saves it when it changes. -->
+				<label class="thematiq-typography__switch" for="nldesign-dark-variants">
+					<input type="checkbox" role="switch"
 						   name="nldesign-dark-variants"
 						   id="nldesign-dark-variants"
-						   class="checkbox"
+						   class="thematiq-typography__switch-input"
+						   aria-describedby="nldesign-dark-variants-hint"
 						   <?php if ($_['darkVariantsEnabled'] === true): ?>checked<?php endif; ?>>
-					<label for="nldesign-dark-variants">
-						<?php p($l->t('Enable dark mode variants for the active token set')); ?>
-					</label>
+					<span class="thematiq-typography__switch-text">
+						<strong><?php p($l->t('Turn on the dark variant of the active token set')); ?></strong>
+						<span class="thematiq-typography__hint" id="nldesign-dark-variants-hint"><?php p($l->t('Follows the choice Nextcloud already makes, system, light or dark, and never changes it.')); ?></span>
+					</span>
+				</label>
+				<dl class="thematiq-typography__facts thematiq-dark-card__facts"></dl>
+				<div class="thematiq-typography__foot">
+					<button type="button" class="button primary" id="thematiq-dark-variants-save"><?php p($l->t('Save')); ?></button>
+					<a class="button" href="#dark"><?php p($l->t('View and adjust the dark variant')); ?></a>
 				</div>
-				<p class="settings-hint">
-					<?php p($l->t('When enabled, a generated dark-mode stylesheet follows whichever Nextcloud dark/light/system theme is already active — it never changes your Nextcloud theme choice itself.')); ?>
-				</p>
+			</section>
+			<!-- Contrast report: the four figures of the report, its downloads and the way in to the panel (#contrast). -->
+			<section class="thematiq-card thematiq-contrast-card" id="thematiq-contrast-card" aria-labelledby="thematiq-contrast-card-title">
+				<h2 id="thematiq-contrast-card-title" class="thematiq-card__title"><?php p($l->t('Contrast report')); ?></h2>
+				<span class="thematiq-card__lead"><?php p($l->t('Proof of the colour contrast of the active token set, for the accessibility statement.')); ?></span>
+				<dl class="thematiq-contrast-card__figures"></dl>
+				<div class="thematiq-contrast-card__buttons">
+					<button type="button" class="button" data-thematiq-download="markdown"><?php p($l->t('Download as Markdown')); ?></button>
+					<button type="button" class="button" data-thematiq-download="json"><?php p($l->t('Download as JSON')); ?></button>
+					<a class="button" href="#contrast"><?php p($l->t('Open report')); ?></a>
+				</div>
 			</section>
 		</div>
 	</div>
 	<?php // phpcs:enable Squiz.NamingConventions.ValidVariableName.NotCamelCaps,Generic.Files.LineLength ?>
+	</div>
+
 
 	<?php // phpcs:disable Squiz.NamingConventions.ValidVariableName.NotCamelCaps,Generic.Files.LineLength -- a template reads its parameters from $_; the panel keeps the board's markup. ?>
 	<!-- Layout and options (TqLayout), a panel of this page at #layout (design.md).
@@ -519,20 +987,64 @@ if ($_['mockUi'] === true) {
 					<h2 class="thematiq-panel__card-title"><?php p($l->t('Workspace')); ?></h2>
 					<div data-thematiq-slot="thematiq-workplace-layout"></div>
 					<div data-thematiq-slot="thematiq-header-style"></div>
+					<div data-thematiq-slot="thematiq-workplace-bar-logo"></div>
 				</section>
 				<section class="thematiq-card thematiq-panel__card">
 					<h2 class="thematiq-panel__card-title"><?php p($l->t('Menu')); ?></h2>
 					<div data-thematiq-slot="thematiq-navigation-active-style"></div>
 					<div data-thematiq-slot="thematiq-navigation-width-input"></div>
 					<div data-thematiq-slot="nldesign-show-menu-labels"></div>
+					<!-- The quick actions for everyone (quick-actions-toggles REQ-TQQT-003, board TqLayout):
+					     saved at once by js/admin-layout-panel.js; people can change both in Menu settings. -->
+					<?php $classicMenu = ($_['menuStyle'] === 'classic'); ?>
+					<div class="thematiq-create-switches"<?php if ($classicMenu === true): ?> data-classic-menu<?php endif; ?>>
+						<?php foreach (['showCreateButton' => [$l->t('Create button in the top bar'), $l->t('The plus button before the notifications, on every page.')], 'showCreateRow' => [$l->t('Create row in the apps menu'), $l->t('The Create row at the bottom of the menu.')]] as $menuKey => $menuText): ?>
+						<div class="nldesign-option">
+							<input type="checkbox" class="checkbox" role="switch"
+								   id="thematiq-<?php p($menuKey); ?>"
+								   data-menu-key="<?php p($menuKey); ?>"
+								   aria-describedby="thematiq-<?php p($menuKey); ?>-help<?php if ($classicMenu === true): ?> thematiq-create-switches-classic<?php endif; ?>"
+								   <?php if ($_[$menuKey] === true): ?>checked<?php endif; ?>
+								   <?php if ($classicMenu === true): ?>disabled<?php endif; ?>>
+							<label for="thematiq-<?php p($menuKey); ?>"><?php p($menuText[0]); ?></label>
+							<p class="settings-hint" id="thematiq-<?php p($menuKey); ?>-help"><?php p($menuText[1]); ?></p>
+						</div>
+						<?php endforeach; ?>
+						<!-- The contacts menu for everyone (top-bar-contacts-switch REQ-TQCM-002, board TqLayout):
+						     works with the classic menu too, so it is never disabled. -->
+						<div class="nldesign-option">
+							<input type="checkbox" class="checkbox" role="switch"
+								   id="thematiq-showContactsMenu"
+								   data-menu-key="showContactsMenu"
+								   data-any-menu-style
+								   aria-describedby="thematiq-showContactsMenu-help"
+								   <?php if ($_['showContactsMenu'] === true): ?>checked<?php endif; ?>>
+							<label for="thematiq-showContactsMenu"><?php p($l->t('Contacts button in the top bar')); ?></label>
+							<p class="settings-hint" id="thematiq-showContactsMenu-help"><?php p($l->t('The address book next to the notifications. This is the default; off leaves the button out, the Contacts app stays in the apps menu.')); ?></p>
+						</div>
+						<p class="settings-hint thematiq-create-switches__note"><?php p($l->t('People can change these for themselves in Menu settings.')); ?></p>
+						<?php if ($classicMenu === true): ?>
+						<p class="settings-hint" id="thematiq-create-switches-classic"><?php p($l->t('Only with the workplace menu.')); ?></p>
+						<?php endif; ?>
+						<p class="hidden-visually thematiq-create-switches__live" role="status" aria-live="polite"></p>
+						<p class="thematiq-create-switches__alert" role="alert" hidden></p>
+					</div>
 				</section>
 				<section class="thematiq-card thematiq-panel__card">
-					<h2 class="thematiq-panel__card-title"><?php p($l->t('Brand stripe and sign-in page')); ?></h2>
+					<h2 class="thematiq-panel__card-title"><?php p($l->t('Brand stripe and login page')); ?></h2>
 					<div data-thematiq-slot="thematiq-brand-stripe"></div>
 					<div data-thematiq-slot="thematiq-brand-stripe-placement"></div>
 					<div data-thematiq-slot="thematiq-login-watermark"></div>
 					<div data-thematiq-slot="nldesign-hide-slogan"></div>
 				</section>
+				<?php if (is_file(__DIR__.'/../../js/vendor/loginGridEditor.js') === true) : ?>
+				<?php script('thematiq', 'vendor/loginGridEditor'); ?>
+				<section class="thematiq-card thematiq-panel__card thematiq-login-grid-card" aria-labelledby="thematiq-login-grid-title">
+					<h2 class="thematiq-panel__card-title" id="thematiq-login-grid-title"><?php p($l->t('Login page widgets')); ?></h2>
+					<p class="settings-hint"><?php p($l->t('News, a notice, links, an image, figures or opening hours beside the login form, per theme. Visitors who are not logged in see them, so put nothing confidential here.')); ?></p>
+					<div id="thematiq-login-grid-editor" data-active-set="<?php p($_['currentTokenSet']); ?>"></div>
+				</section>
+				<?php endif; ?>
 				<section class="thematiq-card thematiq-panel__card">
 					<h2 class="thematiq-panel__card-title"><?php p($l->t('Icons, colour and website')); ?></h2>
 					<div data-thematiq-slot="nldesign-primary-drives-components"></div>
@@ -557,7 +1069,7 @@ if ($_['mockUi'] === true) {
 						</div>
 						<div class="thematiq-panel__fact-value">
 							<span class="thematiq-layout-panel__website"></span>
-							<a class="thematiq-layout-panel__website-link" target="_blank" rel="noopener noreferrer"><?php p($l->t('In the token set')); ?></a>
+							<a class="thematiq-layout-panel__website-link" target="_blank" rel="noopener noreferrer"><?php p($l->t('In the token set')); ?><span class="thematiq-page-header__icon thematiq-page-header__icon--external" aria-hidden="true"></span><span class="hidden-visually"> <?php p($l->t('(opens in a new tab)')); ?></span></a>
 						</div>
 					</div>
 					<div class="thematiq-panel__fact">
@@ -566,6 +1078,7 @@ if ($_['mockUi'] === true) {
 							<span class="thematiq-panel__fact-hint"><?php p($l->t('Generated from the light tokens, adjustable per token.')); ?></span>
 						</div>
 						<div class="thematiq-panel__fact-value">
+							<span class="thematiq-layout-panel__dark-version" hidden></span>
 							<a href="#dark"><?php p($l->t('Open dark variant')); ?></a>
 						</div>
 					</div>
@@ -579,13 +1092,23 @@ if ($_['mockUi'] === true) {
 					</div>
 					<span class="thematiq-layout-panel__summary"></span>
 					<div class="thematiq-layout-panel__changes"></div>
-					<span class="thematiq-panel__fact-hint"><?php p($l->t('Each choice is live for everyone as you make it, and writes a line in the log.')); ?></span>
+					<span class="thematiq-panel__fact-hint"><?php p($l->t('Save puts them live for everyone and writes a line in the log.')); ?></span>
+				</section>
+				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card thematiq-panel__entry" aria-labelledby="thematiq-layout-environment-title">
+					<h2 id="thematiq-layout-environment-title" class="thematiq-panel__card-title"><?php p($l->t('Environment marker')); ?></h2>
+					<p class="thematiq-panel__fact-hint"><?php p($l->t('Show which environment someone works in: test, acceptance or production. A band in the top bar, with the name in it.')); ?></p>
+					<a href="#environment" class="thematiq-bundle-panel__link"><?php p($l->t('Set up the environment marker')); ?></a>
+				</section>
+				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card thematiq-panel__entry" aria-labelledby="thematiq-layout-assistant-title">
+					<h2 id="thematiq-layout-assistant-title" class="thematiq-panel__card-title"><?php p($l->t('AI assistant')); ?></h2>
+					<p class="thematiq-panel__fact-hint"><?php p($l->t('Show which AI assistant the organisation approved: name and logo at the foot of the assistant panel in the apps.')); ?></p>
+					<a href="#assistant" class="thematiq-bundle-panel__link"><?php p($l->t('Set up the AI assistant')); ?></a>
 				</section>
 			</aside>
 		</div>
 	</section>
 
-	<!-- Dark variant (TqDonker), a panel of this page at #dark (design.md).
+	<!-- Dark variant (TqDark), a panel of this page at #dark (design.md).
 	     js/admin-dark-panel.js draws the previews, the tokens and the contrast check
 	     from the active set's light and generated dark token files. -->
 	<section class="thematiq-panel thematiq-dark-panel" data-thematiq-panel="dark" aria-labelledby="thematiq-page-title" hidden>
@@ -639,7 +1162,8 @@ if ($_['mockUi'] === true) {
 						</label>
 						<span class="thematiq-set-panel__summary" role="status"></span>
 					</div>
-					<div class="thematiq-set-panel__groups"></div>
+					<!-- data-compdiff-exempt: TqTokenSet draws these lists at sample length; compdiff --exempt sample-list leaves them out on both sides. -->
+					<div class="thematiq-set-panel__groups" data-compdiff-exempt="sample-list"></div>
 				</section>
 			</div>
 			<aside class="thematiq-panel__aside thematiq-set-panel__aside">
@@ -652,7 +1176,7 @@ if ($_['mockUi'] === true) {
 						</div>
 					</div>
 					<div class="thematiq-set-panel__frame" aria-hidden="true">
-						<div class="thematiq-set-panel__frame-bar"><span class="thematiq-set-panel__frame-app"><?php p($l->t('Cases')); ?></span><span class="thematiq-set-panel__frame-user">PJ</span></div>
+						<div class="thematiq-set-panel__frame-bar"><img class="thematiq-set-panel__frame-emblem" alt="" hidden><span class="thematiq-set-panel__frame-app"><?php p($l->t('Cases')); ?></span><span class="thematiq-set-panel__frame-user">PJ</span></div>
 						<div class="thematiq-set-panel__frame-body">
 							<div class="thematiq-set-panel__frame-nav">
 								<span class="thematiq-set-panel__frame-active"><?php p($l->t('All cases')); ?></span>
@@ -692,15 +1216,191 @@ if ($_['mockUi'] === true) {
 		<div class="thematiq-set-panel__licences" data-thematiq-slot="nldesign-set-licences"></div>
 	</section>
 
-	<!-- Components and tokens (TqComponenten), a panel of this page at #components (design.md);
-	     #components/own opens it on Your components (TqEigenComponent). js/admin-components-panel.js
-	     lends it the component selector, the preview and the token editor of the overview. -->
-	<section class="thematiq-panel thematiq-components-panel" data-thematiq-panel="components" aria-labelledby="thematiq-page-title" hidden>
-		<div class="thematiq-components-panel__instrument"></div>
+	<!-- Components and tokens (TqComponents), a panel of this page at #components (design.md);
+	     #components/own opens it on Your components (TqOwnComponent). The token editor and the preview
+	     live here only; js/playground.js builds the component selector in front of the preview. -->
+	<section class="thematiq-panel thematiq-components-panel" id="thematiq-panel-components" data-thematiq-panel="components" aria-labelledby="thematiq-page-title" hidden>
+		<div class="thematiq-components-panel__columns">
+			<div class="thematiq-components-panel__instrument">
+				<div class="nldesign-preview" id="nldesign-preview">
+					<div class="nldesign-preview-head">
+						<h3><?php p($l->t('Preview')); ?></h3>
+						<div class="nldesign-preview-switch" role="tablist" aria-label="<?php p($l->t('Preview view')); ?>">
+							<button type="button" class="nldesign-preview-switch-btn active" data-view="app" role="tab" id="nldesign-preview-tab-app" aria-selected="true"><?php p($l->t('App')); ?></button>
+							<button type="button" class="nldesign-preview-switch-btn" data-view="login" role="tab" id="nldesign-preview-tab-login" aria-selected="false" tabindex="-1"><?php p($l->t('Login')); ?></button>
+						</div>
+					</div>
+
+					<!-- App-shell preview: it mirrors the REAL Nextcloud shell, because that is
+					     what an admin compares it against.
+					       - the header bar spans the full width and sits on the page
+					         background, with the app menu on the left and the account
+					         glyphs on the right;
+					       - the content CONTAINER is inset from the page background and
+					         clips the navigation and the app content into one rounded
+					         rectangle (Nextcloud's `#content`, `--body-container-radius`);
+					       - navigation entries are full-width pills carrying an icon and a
+					         label, grouped under captions, and the selected one is FILLED
+					         with the primary colour and labelled in its paired text colour
+					         (`--border-radius-pill`, `--color-primary-element`);
+					       - the app sidebar is a real panel with a heading and a close
+					         control, not a second strip of grey lines.
+					     Captions and body text are drawn as bars rather than words on
+					     purpose: the shell is a scale model, and only the roles that carry a
+					     token need to be legible. -->
+					<div class="nldesign-preview-stage" data-view="app">
+						<div class="nl-mini">
+							<div class="nl-mini__navbar">
+								<span class="nl-mini__logo"></span>
+								<span class="nl-mini__navitem nl-mini__navitem--active"></span>
+								<span class="nl-mini__navitem"></span>
+								<span class="nl-mini__navitem"></span>
+								<span class="nl-mini__navspacer"></span>
+								<span class="nl-mini__navglyph"></span>
+								<span class="nl-mini__navglyph"></span>
+								<span class="nl-mini__avatar"><i class="nl-mini__avatar-status"></i></span>
+							</div>
+							<div class="nl-mini__body">
+								<nav class="nl-mini__menu">
+									<span class="nl-mini__caption"></span>
+									<span class="nl-mini__menuitem nl-mini__menuitem--active"><i class="nl-mini__menuicon"></i><?php p($l->t('Dashboard')); ?></span>
+									<span class="nl-mini__menuitem"><i class="nl-mini__menuicon"></i><?php p($l->t('Orders')); ?></span>
+									<span class="nl-mini__menuitem"><i class="nl-mini__menuicon"></i><?php p($l->t('Reports')); ?></span>
+									<span class="nl-mini__caption"></span>
+									<span class="nl-mini__menuitem"><i class="nl-mini__menuicon"></i><?php p($l->t('Settings')); ?></span>
+								</nav>
+								<main class="nl-mini__content">
+									<!-- Breadcrumbs: a link crumb, a hovered one, and the
+									     current one, split by separators. -->
+									<div class="nl-mini__crumbs">
+										<span class="nl-mini__crumb"><?php p($l->t('Home')); ?></span>
+										<span class="nl-mini__crumb-sep">›</span>
+										<span class="nl-mini__crumb nl-mini__crumb--hover"><?php p($l->t('Orders')); ?></span>
+										<span class="nl-mini__crumb-sep">›</span>
+										<span class="nl-mini__crumb nl-mini__crumb--current">2026</span>
+									</div>
+									<div class="nl-mini__widget">
+										<div class="nl-mini__widget-head"><?php p($l->t('Orders')); ?><span class="nl-mini__star" aria-hidden="true">★</span></div>
+										<!-- A table with its header labels, row rules, a zebra
+										     row and a hovered row. -->
+										<table class="nl-mini__table">
+											<thead><tr><th scope="col"><?php p($l->t('Name')); ?></th><th scope="col"><?php p($l->t('Date')); ?></th><th scope="col"><?php p($l->t('Status')); ?></th></tr></thead>
+											<tbody>
+												<tr><td></td><td></td><td><span class="nl-mini__pill nl-mini__pill--primary"></span></td></tr>
+												<tr class="is-zebra"><td></td><td></td><td><span class="nl-mini__pill nl-mini__pill--warning"></span></td></tr>
+												<tr class="is-hover"><td></td><td></td><td><span class="nl-mini__pill nl-mini__pill--info"></span></td></tr>
+											</tbody>
+										</table>
+										<!-- A form row: a text field, a checked checkbox and a
+										     progress bar. -->
+										<div class="nl-mini__form">
+											<span class="nl-mini__input"><span class="nl-mini__input-text"></span></span>
+											<span class="nl-mini__check"></span>
+											<span class="nl-mini__progress"><i class="nl-mini__progress-fill"></i></span>
+										</div>
+									</div>
+								</main>
+								<aside class="nl-mini__sidebar">
+									<div class="nl-mini__sidebar-head"><?php p($l->t('Details')); ?><span class="nl-mini__sidebar-close"></span></div>
+									<!-- The tab strip: its rule is the sidebar's divider, the
+									     open tab's underline its active colour. -->
+									<span class="nl-mini__sidebar-tabs"><span class="nl-mini__sidebar-tab nl-mini__sidebar-tab--active"></span><span class="nl-mini__sidebar-tab"></span></span>
+									<span class="nl-mini__line"></span>
+									<span class="nl-mini__line nl-mini__line--short"></span>
+									<span class="nl-mini__line"></span>
+								</aside>
+							</div>
+							<div class="nl-mini__modal-overlay">
+								<div class="nl-mini__modal">
+									<div class="nl-mini__modal-head"><?php p($l->t('Dialog')); ?><span class="nl-mini__counter">12</span></div>
+									<div class="nl-mini__modal-body">
+										<!-- Typography: a heading, body text with a link, then the
+										     muted and status texts, each painted from its own token
+										     (css/admin.css). Plain elements on purpose: a real h3 or
+										     p takes the design system's full-page font sizes. -->
+										<div class="nl-mini__type">
+											<div class="nl-mini__type-heading"><?php p($l->t('Heading')); ?></div>
+											<div class="nl-mini__type-paragraph"><?php p($l->t('Body text of a page, with')); ?> <a href="#" class="nl-mini__type-link"><?php p($l->t('a link')); ?></a>.</div>
+											<div class="nl-mini__type-row">
+												<span class="nl-mini__type-muted"><?php p($l->t('Muted')); ?></span>
+												<span class="nl-mini__type-light"><?php p($l->t('Light')); ?></span>
+												<span class="nl-mini__type-lighter"><?php p($l->t('Lighter')); ?></span>
+											</div>
+											<div class="nl-mini__type-row">
+												<span class="nl-mini__type-error"><?php p($l->t('Error')); ?></span>
+												<span class="nl-mini__type-warning"><?php p($l->t('Warning')); ?></span>
+												<span class="nl-mini__type-success"><?php p($l->t('Success')); ?></span>
+											</div>
+										</div>
+										<!-- One note card of each type, each painted from its own
+										     note card tokens. -->
+										<div class="nl-mini__notes">
+											<span class="nl-mini__note nl-mini__note--info"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
+											<span class="nl-mini__note nl-mini__note--warning"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
+											<span class="nl-mini__note nl-mini__note--error"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
+											<span class="nl-mini__note nl-mini__note--success"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
+										</div>
+									</div>
+									<div class="nl-mini__modal-actions">
+										<!-- The five NcButton variants, each painted from its own
+										     component tokens (css/admin.css), so the dialog is a
+										     small overview of every button an admin can theme. -->
+										<button type="button" class="nl-btn nl-btn--primary"><?php p($l->t('Primary')); ?></button>
+										<button type="button" class="nl-btn nl-btn--secondary"><?php p($l->t('Secondary')); ?></button>
+										<button type="button" class="nl-btn nl-btn--tertiary"><?php p($l->t('Tertiary')); ?></button>
+										<button type="button" class="nl-btn nl-btn--error"><?php p($l->t('Danger')); ?></button>
+										<button type="button" class="nl-btn nl-btn--success"><?php p($l->t('Success')); ?></button>
+									</div>
+								</div>
+							</div>
+							<!-- Toasts, one of each type, above the dialog as Nextcloud
+							     shows them. -->
+							<div class="nl-mini__toasts" aria-hidden="true">
+								<span class="nl-mini__toast nl-mini__toast--success"><span class="nl-mini__toast-text"></span></span>
+								<span class="nl-mini__toast nl-mini__toast--error"><span class="nl-mini__toast-text"></span></span>
+								<span class="nl-mini__toast nl-mini__toast--warning"><span class="nl-mini__toast-text"></span></span>
+								<span class="nl-mini__toast nl-mini__toast--info"><span class="nl-mini__toast-text"></span></span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Login-page preview -->
+					<div class="nldesign-preview-stage" data-view="login" hidden>
+						<div class="nl-login">
+							<div class="nl-login__logo"></div>
+							<div class="nl-login__card">
+								<span class="nl-login__field"><span class="nl-login__placeholder"></span></span>
+								<span class="nl-login__field"><span class="nl-login__placeholder"></span></span>
+								<button type="button" class="nl-btn nl-btn--primary nl-login__submit"><?php p($l->t('Log in')); ?></button>
+							</div>
+							<div class="nl-login__slogan"><?php p($l->t('A safe home for all your data')); ?></div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Token Editor Panel — mounted by admin.js -->
+				<div id="nldesign-token-editor">
+					<p class="settings-hint"><?php p($l->t('Loading token editor…')); ?></p>
+				</div>
+			</div>
+			<!-- The ways in to Own tokens and Custom CSS, as TqComponents draws them. -->
+			<aside class="thematiq-components-panel__aside" aria-label="<?php p($l->t('Also on this tab')); ?>">
+				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card thematiq-panel__entry" aria-labelledby="thematiq-components-own-tokens-title">
+					<h2 id="thematiq-components-own-tokens-title" class="thematiq-panel__card-title"><?php p($l->t('Own tokens')); ?></h2>
+					<p class="thematiq-panel__fact-hint"><?php p($l->t("Tokens your organisation adds, such as a brand accent. Apps and custom CSS read them straight away.")); ?></p>
+					<a href="#own-tokens" class="thematiq-bundle-panel__link"><?php p($l->t('Manage own tokens')); ?></a>
+				</section>
+				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card thematiq-panel__entry" aria-labelledby="thematiq-components-css-title">
+					<h2 id="thematiq-components-css-title" class="thematiq-panel__card-title"><?php p($l->t('Custom CSS')); ?></h2>
+					<p class="thematiq-panel__fact-hint"><?php p($l->t('Your own rules on top of the house style. The check refuses what breaks the house style.')); ?></p>
+					<a href="#css" class="thematiq-bundle-panel__link"><?php p($l->t('Edit custom CSS')); ?></a>
+				</section>
+			</aside>
+		</div>
 	</section>
 
-	<!-- Motion tokens (TqBeweging), a panel of this page at #motion (design.md): js/admin-motion-panel.js
-	     lends it the overview's token editor, which shows only its motion rows here, and plays
+	<!-- Motion tokens (TqMotion), a panel of this page at #motion (design.md): js/admin-motion-panel.js
+	     lends it the token editor of Components and tokens, which shows only its motion rows here, and plays
 	     the preview with their values. -->
 	<section class="thematiq-panel thematiq-motion-panel" data-thematiq-panel="motion" aria-labelledby="thematiq-page-title" hidden>
 		<div class="thematiq-panel__columns">
@@ -716,7 +1416,7 @@ if ($_['mockUi'] === true) {
 						<div class="thematiq-motion-panel__sample thematiq-motion-panel__toast"><?php p($l->t('Notification: saved')); ?></div>
 					</div>
 					<div class="thematiq-css-panel__actions">
-						<button type="button" class="thematiq-css-panel__save thematiq-motion-panel__play"><?php p($l->t('Play motion')); ?></button>
+						<button type="button" class="thematiq-css-panel__save thematiq-motion-panel__play" data-thematiq-icon="play"><?php p($l->t('Play motion')); ?></button>
 						<span class="thematiq-panel__fact-hint thematiq-motion-panel__readout" role="status" aria-live="polite"></span>
 					</div>
 				</section>
@@ -739,7 +1439,7 @@ if ($_['mockUi'] === true) {
 		</div>
 	</section>
 
-	<!-- Custom CSS (TqEigenCss), a panel of this page at #css (design.md): admin-authored
+	<!-- Custom CSS (TqOwnCss), a panel of this page at #css (design.md): admin-authored
 	     rules, checked server-side and emitted after every other theming layer.
 	     js/admin.js saves them; js/admin-custom-css-panel.js numbers the lines. -->
 	<section class="thematiq-panel thematiq-css-panel" data-thematiq-panel="css" aria-labelledby="thematiq-page-title" hidden>
@@ -751,7 +1451,7 @@ if ($_['mockUi'] === true) {
 						<span class="thematiq-panel__fact-hint thematiq-css-panel__lead"><?php p($l->t('Free CSS for what the tokens cannot express. Use a token where you can, then your CSS follows the house style.')); ?></span>
 					</div>
 					<div class="thematiq-css-panel__check">
-						<input type="checkbox" id="nldesign-custom-css-enabled" class="checkbox" aria-describedby="thematiq-css-enabled-hint">
+						<input type="checkbox" id="nldesign-custom-css-enabled" aria-describedby="thematiq-css-enabled-hint">
 						<label for="nldesign-custom-css-enabled"><?php p($l->t('Enable custom CSS')); ?></label>
 						<span id="thematiq-css-enabled-hint" class="thematiq-panel__fact-hint"><?php p($l->t('Off: the CSS is not loaded.')); ?></span>
 					</div>
@@ -785,26 +1485,28 @@ if ($_['mockUi'] === true) {
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-css-tokens-title">
 					<h2 id="thematiq-css-tokens-title" class="thematiq-panel__card-title"><?php p($l->t('Using custom tokens')); ?></h2>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('A custom token such as --nldesign-org-brand-accent can be read here directly with var(). So you change a colour in one place only.')); ?></p>
+					<a href="#own-tokens" class="thematiq-bundle-panel__link"><?php p($l->t('Manage custom tokens')); ?></a>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-css-log-title">
 					<h2 id="thematiq-css-log-title" class="thematiq-panel__card-title"><?php p($l->t('In the log')); ?></h2>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('Every save goes in the log, with who and when.')); ?></p>
+					<a href="#log" class="thematiq-bundle-panel__link"><?php p($l->t('Open log')); ?></a>
 				</section>
 			</aside>
 		</div>
 	</section>
 
-	<!-- Log (TqLogboek), a panel of this page at #log (design.md): who changed which theming
+	<!-- Log (TqLog), a panel of this page at #log (design.md): who changed which theming
 	     setting, from what, to what, and when; evidence for accessibility audits.
 	     js/admin.js fills the table; js/admin-log-panel.js the counts. -->
-	<section class="thematiq-panel thematiq-log-panel" data-thematiq-panel="log" aria-labelledby="thematiq-page-title" hidden>
+	<section class="thematiq-panel thematiq-log-panel" id="thematiq-panel-log" data-thematiq-panel="log" aria-labelledby="thematiq-page-title" hidden>
 		<section class="thematiq-card thematiq-panel__card nldesign-audit-log" id="nldesign-audit-log" aria-labelledby="thematiq-log-title">
 			<div class="thematiq-css-panel__head">
 				<h2 id="thematiq-log-title" class="thematiq-panel__card-title thematiq-css-panel__title"><?php p($l->t('Changes')); ?></h2>
 				<span class="thematiq-panel__fact-hint thematiq-css-panel__lead"><?php p($l->t('Who changed what, from what to what, and when. Usable as evidence in an accessibility audit.')); ?></span>
 			</div>
 			<div class="nldesign-audit-scroll" tabindex="0" role="region" aria-label="<?php p($l->t('Changes')); ?>">
-				<table class="nldesign-audit-table" id="nldesign-audit-table">
+				<table class="nldesign-audit-table" data-column-controls id="nldesign-audit-table">
 					<thead>
 						<tr>
 							<th scope="col"><?php p($l->t('Time')); ?></th>
@@ -813,7 +1515,7 @@ if ($_['mockUi'] === true) {
 							<th scope="col"><?php p($l->t('From')); ?></th>
 							<th scope="col"><?php p($l->t('To')); ?></th>
 							<th scope="col"><?php p($l->t('Changed')); ?></th>
-							<th scope="col"><?php p($l->t('Version')); ?></th>
+							<th scope="col" data-column-controls="off"><?php p($l->t('Restore')); ?></th>
 						</tr>
 					</thead>
 					<tbody id="nldesign-audit-table-body">
@@ -830,12 +1532,13 @@ if ($_['mockUi'] === true) {
 				<p class="thematiq-panel__fact-hint"><?php p($l->t('Every change keeps the configuration that resulted from it, up to the last 50 changes or 20 MB. Restore first shows what changes before anything is written.')); ?></p>
 				<div class="thematiq-css-panel__rules">
 					<div><span><?php p($l->t('Saved versions')); ?></span><strong class="thematiq-log-panel__versions"></strong></div>
+					<div><span><?php p($l->t('Space')); ?></span><strong class="thematiq-log-panel__space"></strong></div>
 				</div>
 			</section>
 			<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-log-occ-title">
 				<h2 id="thematiq-log-occ-title" class="thematiq-panel__card-title"><?php p($l->t('Also via occ')); ?></h2>
-				<code class="thematiq-log-panel__code">occ thematiq:config:versions</code>
-				<code class="thematiq-log-panel__code">occ thematiq:config:restore &lt;id&gt; --dry-run</code>
+				<code class="thematiq-code-block">occ thematiq:config:versions</code>
+				<code class="thematiq-code-block">occ thematiq:config:restore &lt;id&gt; --dry-run</code>
 			</section>
 			<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-log-kinds-title">
 				<h2 id="thematiq-log-kinds-title" class="thematiq-panel__card-title"><?php p($l->t('What goes in the log')); ?></h2>
@@ -844,7 +1547,7 @@ if ($_['mockUi'] === true) {
 		</div>
 	</section>
 
-	<!-- Fonts (TqLettertypen), a panel of this page at #fonts (design.md): self-hosted
+	<!-- Fonts (TqFonts), a panel of this page at #fonts (design.md): self-hosted
 	     WOFF2 uploads and the approved library. js/admin.js uploads, lists and assigns. -->
 	<section class="thematiq-panel thematiq-fonts-panel nldesign-custom-fonts" id="nldesign-custom-fonts" data-thematiq-panel="fonts" aria-labelledby="thematiq-page-title" hidden>
 		<div class="thematiq-panel__columns">
@@ -922,7 +1625,7 @@ if ($_['mockUi'] === true) {
 		</div>
 	</section>
 
-	<!-- Contrast report (TqContrastrapport), a panel of this page at #contrast (design.md):
+	<!-- Contrast report (TqContrastReport), a panel of this page at #contrast (design.md):
 	     the colour contrast of the active theme's tokens, as evidence for an accessibility
 	     statement. js/admin-contrast-panel.js reads the report; js/admin.js downloads it. -->
 	<section class="thematiq-panel thematiq-contrast-panel nldesign-compliance-report" id="nldesign-compliance-report" data-thematiq-panel="contrast" aria-labelledby="thematiq-page-title" hidden>
@@ -933,7 +1636,7 @@ if ($_['mockUi'] === true) {
 				<span class="thematiq-panel__fact-hint thematiq-css-panel__lead"><?php p($l->t('Text must reach at least 4.5:1, parts such as borders and icons at least 3:1 (WCAG 2.1 AA, 1.4.3 and 1.4.11).')); ?></span>
 			</div>
 			<div class="nldesign-audit-scroll" tabindex="0" role="region" aria-label="<?php p($l->t('Colour pairs of the active token set')); ?>">
-				<table class="nldesign-audit-table thematiq-contrast-panel__table">
+				<table data-column-controls class="nldesign-audit-table thematiq-contrast-panel__table">
 					<thead>
 						<tr>
 							<th scope="col"><?php p($l->t('Foreground')); ?></th>
@@ -963,13 +1666,13 @@ if ($_['mockUi'] === true) {
 			</section>
 			<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-contrast-occ-title">
 				<h2 id="thematiq-contrast-occ-title" class="thematiq-panel__card-title"><?php p($l->t('Also via occ')); ?></h2>
-				<code class="thematiq-log-panel__code">occ thematiq:compliance-report</code>
+				<code class="thematiq-code-block">occ thematiq:compliance-report</code>
 				<p class="thematiq-panel__fact-hint"><?php p($l->t('Gives the same report, for example for an accessibility statement you update with every release.')); ?></p>
 			</section>
 		</div>
 	</section>
 
-	<!-- Configuration bundle (TqBundel), a panel of this page at #bundle (design.md): the
+	<!-- Configuration bundle (TqBundle), a panel of this page at #bundle (design.md): the
 	     complete configuration as one JSON file, for DTAP promotion, and theme as code
 	     (openspec/specs/config-portability, openspec/specs/theme-as-code). js/admin.js
 	     downloads and uploads; js/admin-bundle-panel.js lists what is in it. -->
@@ -1004,9 +1707,9 @@ if ($_['mockUi'] === true) {
 			<aside class="thematiq-panel__aside" aria-label="<?php p($l->t('Explanation')); ?>">
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-bundle-occ-title">
 					<h2 id="thematiq-bundle-occ-title" class="thematiq-panel__card-title"><?php p($l->t('Also via occ')); ?></h2>
-					<code class="thematiq-log-panel__code">occ thematiq:config:export &lt;file&gt;</code>
-					<code class="thematiq-log-panel__code">occ thematiq:config:import &lt;file&gt;</code>
-					<code class="thematiq-log-panel__code">occ thematiq:config:apply</code>
+					<code class="thematiq-code-block">occ thematiq:config:export &lt;file&gt;</code>
+					<code class="thematiq-code-block">occ thematiq:config:import &lt;file&gt;</code>
+					<code class="thematiq-code-block">occ thematiq:config:apply</code>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('Handy in a deployment script. An import checks everything first and then applies everything at once, or nothing.')); ?></p>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-bundle-log-title">
@@ -1018,7 +1721,7 @@ if ($_['mockUi'] === true) {
 		</div>
 	</section>
 
-	<!-- AI assistant (TqAiAssistent), a panel of this page at #assistant (design.md): the
+	<!-- AI assistant (TqAiAssistant), a panel of this page at #assistant (design.md): the
 	     approved mark (openspec/specs/assistant-approved-mark/spec.md). Filled and saved by
 	     js/admin-assistant-mark.js; js/admin-assistant-panel.js shows it in a sample panel. -->
 	<section class="thematiq-panel thematiq-assistant-panel nldesign-assistant-mark" id="nldesign-assistant-mark" data-thematiq-panel="assistant" aria-labelledby="thematiq-page-title" hidden>
@@ -1028,7 +1731,7 @@ if ($_['mockUi'] === true) {
 					<h2 id="thematiq-assistant-title" class="thematiq-panel__card-title thematiq-css-panel__title"><?php p($l->t('AI assistant')); ?></h2>
 					<p class="thematiq-bundle-panel__text"><?php p($l->t('Show users which AI assistant your organisation has approved. The mark sits at the bottom of the assistant panel in Conduction apps. The mark informs honest users. It is not a security measure.')); ?></p>
 					<div class="thematiq-css-panel__check">
-						<input type="checkbox" id="nldesign-assistant-mark-enabled" class="checkbox">
+						<input type="checkbox" id="nldesign-assistant-mark-enabled">
 						<label for="nldesign-assistant-mark-enabled"><?php p($l->t('Show the approval mark')); ?></label>
 					</div>
 					<div class="thematiq-fonts-panel__field">
@@ -1053,12 +1756,16 @@ if ($_['mockUi'] === true) {
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-fonts-panel__card" aria-labelledby="thematiq-assistant-sample-title">
 					<div class="thematiq-css-panel__head">
-						<h2 id="thematiq-assistant-sample-title" class="thematiq-panel__card-title"><?php p($l->t('How an employee sees it')); ?></h2>
+						<h2 id="thematiq-assistant-sample-title" class="thematiq-panel__card-title thematiq-assistant-panel__sample-heading"><?php p($l->t('How an employee sees it')); ?></h2>
 						<span class="thematiq-panel__fact-hint"><?php p($l->t('The assistant panel of a Conduction app, with the mark at the bottom.')); ?></span>
 					</div>
 					<div class="thematiq-assistant-panel__sample-row">
 						<div class="thematiq-assistant-panel__sample" role="img" aria-label="<?php p($l->t('Preview of the assistant panel')); ?>">
-							<div class="thematiq-assistant-panel__sample-head"><?php p($l->t('Assistant')); ?></div>
+							<div class="thematiq-assistant-panel__sample-head">
+								<svg class="thematiq-assistant-panel__sample-mark" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L11.5 9.5L17 12L11.5 14.5L9 20L6.5 14.5L1 12L6.5 9.5L9 4M9 8.83L8 11L5.83 12L8 13L9 15.17L10 13L12.17 12L10 11L9 8.83M19 9L17.74 6.26L15 5L17.74 3.75L19 1L20.25 3.75L23 5L20.25 6.26L19 9M19 23L17.74 20.26L15 19L17.74 17.75L19 15L20.25 17.75L23 19L20.25 20.26L19 23Z" /></svg>
+								<span class="thematiq-assistant-panel__sample-title"><?php p($l->t('Assistant')); ?></span>
+								<svg class="thematiq-assistant-panel__sample-close" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z" /></svg>
+							</div>
 							<div class="thematiq-assistant-panel__sample-chat">
 								<div class="thematiq-assistant-panel__bubble thematiq-assistant-panel__bubble--user"><span><?php p($l->t('You')); ?></span><?php p($l->t('Summarise the advice on the lighting of the cycle path.')); ?></div>
 								<div class="thematiq-assistant-panel__bubble"><span><?php p($l->t('Assistant')); ?></span><?php p($l->t('The advice recommends 42 energy-saving street lights along the whole cycle path. The work takes about six weeks.')); ?></div>
@@ -1093,7 +1800,7 @@ if ($_['mockUi'] === true) {
 			</aside>
 		</div>
 	</section>
-	<!-- Scheduled switches (TqWissels), a panel of this page at #switches (design.md): a token set
+	<!-- Scheduled switches (TqSwitches), a panel of this page at #switches (design.md): a token set
 	     for a period (openspec/specs/scheduled-switch). admin.js plans, lists and cancels;
 	     js/admin-switches-panel.js writes the counts and the background-job mode. -->
 	<section class="thematiq-panel thematiq-switches-panel" id="nldesign-scheduled-switches" data-thematiq-panel="switches" aria-labelledby="thematiq-page-title" hidden>
@@ -1133,7 +1840,7 @@ if ($_['mockUi'] === true) {
 						</p>
 						<div class="thematiq-css-panel__actions">
 							<span class="thematiq-preview__spacer"></span>
-							<button type="submit" class="thematiq-css-panel__save" id="nldesign-scheduled-submit"><?php p($l->t('Schedule')); ?></button>
+							<button type="submit" class="thematiq-css-panel__save" id="nldesign-scheduled-submit" data-thematiq-icon="calendar-clock"><?php p($l->t('Schedule')); ?></button>
 						</div>
 					</form>
 				</section>
@@ -1143,7 +1850,7 @@ if ($_['mockUi'] === true) {
 						<span class="thematiq-panel__fact-hint thematiq-css-panel__lead thematiq-switches-panel__summary"></span>
 					</div>
 					<div class="nldesign-audit-scroll" tabindex="0" role="region" aria-label="<?php p($l->t('Switches')); ?>">
-						<table class="nldesign-audit-table thematiq-switches-panel__table">
+						<table data-column-controls class="nldesign-audit-table thematiq-switches-panel__table">
 							<thead>
 								<tr>
 									<th scope="col"><?php p($l->t('Token set')); ?></th>
@@ -1163,7 +1870,7 @@ if ($_['mockUi'] === true) {
 					<h2 id="thematiq-switches-jobs-title" class="thematiq-panel__card-title"><?php p($l->t('Background jobs')); ?></h2>
 					<div class="thematiq-switches-panel__jobs">
 						<span class="thematiq-contrast-panel__pill thematiq-switches-panel__mode"></span>
-						<span class="thematiq-panel__fact-hint" id="nldesign-scheduled-last-run"></span>
+						<span class="thematiq-switches-panel__last-run" id="nldesign-scheduled-last-run"></span>
 					</div>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('If background jobs run in AJAX mode, a switch may start later. Then choose Cron under Basic settings, Background jobs.')); ?></p>
 					<p class="thematiq-fonts-panel__notice" id="nldesign-scheduled-cron-warning" role="status" hidden><?php p($l->t('Background jobs run in AJAX mode, so a planned switch may start late. Choose Cron under Administration settings, Basic settings, Background jobs.')); ?></p>
@@ -1172,7 +1879,8 @@ if ($_['mockUi'] === true) {
 					<h2 id="thematiq-switches-active-title" class="thematiq-panel__card-title"><?php p($l->t('Now active')); ?></h2>
 					<span class="thematiq-switches-panel__active"></span>
 					<p class="thematiq-panel__fact-hint" id="nldesign-scheduled-status" aria-live="polite"></p>
-					<a href="#" class="thematiq-bundle-panel__link"><?php p($l->t('To the active token set')); ?></a>
+					<!-- js/admin-switches-panel.js keeps it on the set active now. -->
+					<a href="#set/<?php p(rawurlencode((string)$_['currentTokenSet'])); ?>" class="thematiq-bundle-panel__link thematiq-switches-panel__to-active"><?php p($l->t('To the active token set')); ?></a>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-switches-log-title">
 					<h2 id="thematiq-switches-log-title" class="thematiq-panel__card-title"><?php p($l->t('In the log')); ?></h2>
@@ -1182,7 +1890,7 @@ if ($_['mockUi'] === true) {
 			</aside>
 		</div>
 	</section>
-	<!-- Theme gallery and updates (TqGalerij), a panel of this page at #gallery (design.md): an
+	<!-- Theme gallery and updates (TqGallery), a panel of this page at #gallery (design.md): an
 	     opt-in index of house styles others built (openspec/specs/theme-gallery/spec.md) and the
 	     opt-in daily check for upstream token updates (openspec/specs/upstream-freshness/spec.md).
 	     Both are off by default; admin.js fills them, js/admin-gallery-panel.js the header line. -->
@@ -1195,7 +1903,7 @@ if ($_['mockUi'] === true) {
 						<span class="thematiq-panel__fact-hint thematiq-css-panel__lead"><?php p($l->t('Install a house style another organisation made. Every package has an open licence and a fixed checksum.')); ?></span>
 					</div>
 					<div class="thematiq-css-panel__check">
-						<input type="checkbox" id="nldesign-gallery-toggle" class="checkbox" aria-describedby="nldesign-gallery-toggle-hint">
+						<input type="checkbox" id="nldesign-gallery-toggle" aria-describedby="nldesign-gallery-toggle-hint">
 						<label for="nldesign-gallery-toggle"><?php p($l->t('Show the theme gallery')); ?></label>
 						<span id="nldesign-gallery-toggle-hint" class="thematiq-panel__fact-hint"><?php p($l->t('Reads the gallery index while you have this page open. Off by default.')); ?></span>
 					</div>
@@ -1210,7 +1918,7 @@ if ($_['mockUi'] === true) {
 						<span class="thematiq-panel__fact-hint thematiq-css-panel__lead"><?php p($l->t('Check once a day whether the NL Design System themes have new tokens.')); ?></span>
 					</div>
 					<div class="thematiq-css-panel__check">
-						<input type="checkbox" id="nldesign-upstream-freshness-toggle" class="checkbox" aria-describedby="thematiq-upstream-hint">
+						<input type="checkbox" id="nldesign-upstream-freshness-toggle" aria-describedby="thematiq-upstream-hint">
 						<label for="nldesign-upstream-freshness-toggle"><?php p($l->t('Check daily for new tokens (via api.github.com)')); ?></label>
 						<span id="thematiq-upstream-hint" class="thematiq-panel__fact-hint"><?php p($l->t('Off by default. It never applies anything: you review and apply updates yourself.')); ?></span>
 					</div>
@@ -1241,7 +1949,7 @@ if ($_['mockUi'] === true) {
 			</aside>
 		</div>
 	</section>
-	<!-- Own token sets (TqEigenSets), a panel of this page at #own-sets (design.md): a house style
+	<!-- Own token sets (TqOwnSets), a panel of this page at #own-sets (design.md): a house style
 	     of your own, uploaded as a file or made from colours (openspec/specs/custom-token-sets,
 	     openspec/specs/simple-brand-form). admin.js uploads, creates, lists and deletes;
 	     js/admin-own-sets-panel.js writes the counts, the use and the contrast warnings. -->
@@ -1256,8 +1964,8 @@ if ($_['mockUi'] === true) {
 					<div>
 						<!-- One form on screen at a time; admin.js switches the panels. -->
 						<div class="nldesign-create-tabs" role="tablist" aria-label="<?php p($l->t('Add a custom token set')); ?>">
-							<button type="button" class="nldesign-create-tab active" role="tab" id="nldesign-create-tab-upload" aria-selected="true" aria-controls="nldesign-create-panel-upload"><?php p($l->t('Upload file')); ?></button>
-							<button type="button" class="nldesign-create-tab" role="tab" id="nldesign-create-tab-colours" aria-selected="false" aria-controls="nldesign-brand-form" tabindex="-1"><?php p($l->t('Start from your colours')); ?></button>
+							<button type="button" class="nldesign-create-tab active" role="tab" id="nldesign-create-tab-upload" data-thematiq-icon="upload" aria-selected="true" aria-controls="nldesign-create-panel-upload"><?php p($l->t('Upload file')); ?></button>
+							<button type="button" class="nldesign-create-tab" role="tab" id="nldesign-create-tab-colours" data-thematiq-icon="palette" aria-selected="false" aria-controls="nldesign-brand-form" tabindex="-1"><?php p($l->t('Start from your colours')); ?></button>
 						</div>
 						<div class="nldesign-create-panels">
 						<div class="nldesign-create-panel" id="nldesign-create-panel-upload" role="tabpanel"
@@ -1265,12 +1973,23 @@ if ($_['mockUi'] === true) {
 							<p class="settings-hint">
 								<?php p($l->t('An NL Design CSS file with --nldesign-* variables, a JSON file in the W3C Design Tokens format, a file from Figma, or the OpenProject plugin set file.')); ?>
 							</p>
-							<div class="nldesign-fields">
+							<!-- TqUploadSet: the Figma note as an info note, then the name and
+							     the upload button on one row. -->
+							<p class="thematiq-switches-panel__applies nldesign-upload-figma-hint" id="nldesign-upload-figma-hint">
+								<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+								<span><?php p($l->t('From Figma: a Tokens Studio file with $themes or $metadata becomes a custom token set. Thematiq merges the sets in the theme order and reads both value and $value. What it leaves out is named in the message after the upload: a disabled set, a reference cycle or a sum. A file with a light and a dark theme is one house style, not two brands.')); ?></span>
+							</p>
+							<div class="nldesign-upload-row">
 								<div class="nldesign-field">
 									<label for="nldesign-upload-name"><?php p($l->t('Token set name')); ?></label>
 									<input type="text" id="nldesign-upload-name" class="nldesign-upload-name"
 										   placeholder="<?php p($l->t('e.g. Gemeente Voorbeeld')); ?>"
 										   maxlength="64">
+								</div>
+								<div class="nldesign-form-actions">
+									<button type="button" id="nldesign-upload-btn" data-thematiq-icon="file-upload" class="button primary">
+										<?php p($l->t('Choose and upload file')); ?>
+									</button>
 								</div>
 							</div>
 							<!-- Named, even though it is hidden. The visible <button> below is
@@ -1286,14 +2005,6 @@ if ($_['mockUi'] === true) {
 							<input type="file" id="nldesign-upload-input" accept=".css,.json,.tokens.json"
 								   aria-label="<?php p($l->t('Token set file to upload (NL Design CSS or W3C Design Tokens JSON)')); ?>"
 								   style="display:none">
-							<p class="nldesign-hint" id="nldesign-upload-figma-hint">
-								<?php p($l->t('From Figma: a Tokens Studio file with $themes or $metadata becomes a custom token set. Thematiq merges the sets in the theme order and reads both value and $value. What it leaves out is named in the message after the upload: a disabled set, a reference cycle or a sum. A file with a light and a dark theme is one house style, not two brands.')); ?>
-							</p>
-							<div class="nldesign-form-actions">
-								<button type="button" id="nldesign-upload-btn" class="button primary">
-									<?php p($l->t('Choose file and upload')); ?>
-								</button>
-							</div>
 							<!-- A theme mostly arrives as text in a clipboard, not as a file
 							     (nlds-theme-converter, openspec/changes/nlds-theme-converter).
 							     The server converts it exactly as it converts an uploaded
@@ -1341,7 +2052,7 @@ if ($_['mockUi'] === true) {
 									<label for="nldesign-brand-action-enabled"><?php p($l->t('Main button colour')); ?> <span class="thematiq-switches-panel__optional"><?php p($l->t('(optional)')); ?></span></label>
 									<input type="color" id="nldesign-brand-action" class="nldesign-brand-colour" value="#1f883d" disabled
 										   aria-label="<?php p($l->t('Main button colour')); ?>" aria-describedby="thematiq-own-sets-action-hint">
-									<span id="thematiq-own-sets-action-hint" class="thematiq-panel__fact-hint"><?php p($l->t('Off: the main button takes the primary colour. On: it becomes --nldesign-color-action.')); ?></span>
+									<span id="thematiq-own-sets-action-hint" class="thematiq-panel__fact-hint"><?php p($l->t('Off: the main button takes the primary colour. On: it takes the colour you choose here.')); ?></span>
 								</div>
 								<div class="nldesign-field">
 									<!-- No `for`: a label for the button would replace its name with
@@ -1383,17 +2094,18 @@ if ($_['mockUi'] === true) {
 						<span class="thematiq-panel__fact-hint thematiq-css-panel__lead thematiq-own-sets-panel__count"></span>
 					</div>
 					<div class="nldesign-audit-scroll" tabindex="0" role="region" aria-label="<?php p($l->t('Your own token sets')); ?>">
-						<table class="nldesign-audit-table thematiq-own-sets-panel__table">
+						<table data-column-controls class="nldesign-audit-table thematiq-own-sets-panel__table">
 							<thead>
 								<tr>
 									<th scope="col"><?php p($l->t('Token set')); ?></th>
+									<th scope="col"><?php p($l->t('Made from')); ?></th>
 									<th scope="col"><?php p($l->t('Contrast')); ?></th>
 									<th scope="col"><?php p($l->t('Used')); ?></th>
 									<th scope="col"><span class="hidden-visually"><?php p($l->t('Actions')); ?></span></th>
 								</tr>
 							</thead>
 							<tbody id="nldesign-custom-set-list" class="nldesign-custom-set-list">
-								<tr><td colspan="4" class="settings-hint"><?php p($l->t('Loading custom token sets…')); ?></td></tr>
+								<tr><td colspan="5" class="settings-hint"><?php p($l->t('Loading custom token sets…')); ?></td></tr>
 							</tbody>
 						</table>
 					</div>
@@ -1414,10 +2126,20 @@ if ($_['mockUi'] === true) {
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('Own token sets are included in the configuration bundle.')); ?></p>
 					<a href="#bundle" class="thematiq-bundle-panel__link"><?php p($l->t('Configuration bundle')); ?></a>
 				</section>
+				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card thematiq-panel__entry" aria-labelledby="thematiq-own-sets-gallery-title">
+					<h2 id="thematiq-own-sets-gallery-title" class="thematiq-panel__card-title"><?php p($l->t('Gallery and updates')); ?></h2>
+					<p class="thematiq-panel__fact-hint"><?php p($l->t("Install another government's house style from the gallery. Follow the source and you see here when a new version is out.")); ?></p>
+					<a href="#gallery" class="thematiq-bundle-panel__link"><?php p($l->t('Open the gallery')); ?></a>
+				</section>
+				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card thematiq-panel__entry" aria-labelledby="thematiq-own-sets-switches-title">
+					<h2 id="thematiq-own-sets-switches-title" class="thematiq-panel__card-title"><?php p($l->t('Scheduled switches')); ?></h2>
+					<p class="thematiq-panel__fact-hint"><?php p($l->t("Schedule a token set for a period, such as King's Day or the elections. After the end date the default set returns.")); ?></p>
+					<a href="#switches" class="thematiq-bundle-panel__link"><?php p($l->t('Schedule switches')); ?></a>
+				</section>
 			</aside>
 		</div>
 	</section>
-	<!-- House style per group (TqGroepen), a panel of this page at #groups (design.md): groups
+	<!-- House style per group (TqGroups), a panel of this page at #groups (design.md): groups
 	     mapped to token sets for a shared instance (openspec/specs/per-group-theming/spec.md).
 	     Row order is precedence, moved with buttons, not dragged. admin.js loads, edits and
 	     saves; js/admin-groups-panel.js writes the counts. -->
@@ -1445,7 +2167,7 @@ if ($_['mockUi'] === true) {
 						</table>
 					</div>
 					<div class="thematiq-css-panel__actions">
-						<button type="button" id="nldesign-group-theming-add" class="thematiq-groups-panel__add"><?php p($l->t('Add connection')); ?></button>
+						<button type="button" id="nldesign-group-theming-add" class="thematiq-groups-panel__add" data-thematiq-icon="plus" disabled><?php p($l->t('Add connection')); ?></button>
 						<span id="nldesign-group-theming-feedback" class="thematiq-css-panel__feedback nldesign-group-theming-feedback" role="status" aria-live="polite"></span>
 						<span class="thematiq-preview__spacer"></span>
 						<button type="button" id="nldesign-group-theming-save" class="thematiq-css-panel__save"><?php p($l->t('Save group theme')); ?></button>
@@ -1457,6 +2179,17 @@ if ($_['mockUi'] === true) {
 						<span class="thematiq-panel__fact-hint thematiq-css-panel__lead thematiq-groups-panel__delegated"></span>
 					</div>
 					<p class="thematiq-groups-panel__text"><?php p($l->t("Tick Sub-admins choose to let a group's sub-admins pick the house style themselves, from the token sets you allow. They choose under Personal settings, Appearance and accessibility.")); ?></p>
+					<?php // The allowed sets of one delegated group, as TqGroups draws them; admin.js fills it. ?>
+					<div id="nldesign-group-delegation" class="nldesign-group-delegation" hidden>
+						<div class="nldesign-group-delegation__group">
+							<label for="nldesign-group-delegation-group"><?php p($l->t('Group')); ?></label>
+							<select id="nldesign-group-delegation-group"></select>
+						</div>
+						<fieldset class="nldesign-group-delegation__allowed">
+							<legend><?php p($l->t('Allowed token sets')); ?></legend>
+							<div id="nldesign-group-delegation-sets" class="nldesign-group-delegation__sets"></div>
+						</fieldset>
+					</div>
 					<p class="thematiq-switches-panel__applies">
 						<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
 						<span><?php p($l->t("A sub-admin chooses from this list only. Every choice goes in the log with the sub-admin's name.")); ?></span>
@@ -1472,17 +2205,34 @@ if ($_['mockUi'] === true) {
 						<div><span><?php p($l->t('Linked groups')); ?></span><strong class="thematiq-groups-panel__linked"></strong></div>
 						<div><span><?php p($l->t('Delegated')); ?></span><strong class="thematiq-groups-panel__delegated-count"></strong></div>
 					</div>
-					<a href="#" class="thematiq-bundle-panel__link"><?php p($l->t('Change default token set')); ?></a>
+					<!-- The default token set is the one picked under Active token set on General. -->
+					<a href="#general" class="thematiq-bundle-panel__link"><?php p($l->t('Change default token set')); ?></a>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-groups-subadmin-title">
 					<h2 id="thematiq-groups-subadmin-title" class="thematiq-panel__card-title"><?php p($l->t('What a sub-admin sees')); ?></h2>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('Under Appearance and accessibility, the card House style of my groups, with the allowed token sets per group.')); ?></p>
 					<a href="../user/theming" class="thematiq-bundle-panel__link"><?php p($l->t('View personal settings')); ?></a>
 				</section>
+				<!-- The latest group theme change from the log; js/admin-groups-panel.js fills it. -->
+				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-groups-last-change-title">
+					<h2 id="thematiq-groups-last-change-title" class="thematiq-panel__card-title"><?php p($l->t('Last change')); ?></h2>
+					<p class="thematiq-panel__fact-hint thematiq-groups-panel__last-change"><?php p($l->t('No group theme has changed yet.')); ?></p>
+					<a href="#log" class="thematiq-bundle-panel__link"><?php p($l->t('Open log')); ?></a>
+				</section>
+				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card thematiq-panel__entry" aria-labelledby="thematiq-groups-brands-title">
+					<h2 id="thematiq-groups-brands-title" class="thematiq-panel__card-title"><?php p($l->t('Brand per app')); ?></h2>
+					<p class="thematiq-panel__fact-hint"><?php p($l->t('Give an app its own brand, or exempt it from the house style. Choose the mobile logo and the home screen icon here too.')); ?></p>
+					<a href="#brands" class="thematiq-bundle-panel__link"><?php p($l->t('Set up brand per app')); ?></a>
+				</section>
+				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card thematiq-panel__entry" aria-labelledby="thematiq-groups-email-title">
+					<h2 id="thematiq-groups-email-title" class="thematiq-panel__card-title"><?php p($l->t('Email and documents')); ?></h2>
+					<p class="thematiq-panel__fact-hint"><?php p($l->t('Put the house style on every email Nextcloud sends and on the documents apps make.')); ?></p>
+					<a href="#email" class="thematiq-bundle-panel__link"><?php p($l->t('Set up email and documents')); ?></a>
+				</section>
 			</aside>
 		</div>
 	</section>
-	<!-- Brand per app (TqMerkPerApp), a panel of this page at #brands (design.md): the workspace's
+	<!-- Brand per app (TqBrandPerApp), a panel of this page at #brands (design.md): the workspace's
 	     mobile logo and home screen icon (openspec/changes/mobile-logo-and-touch-icon, filled by
 	     js/admin-workspace-icons.js), an app's own token set and logos
 	     (openspec/specs/per-app-theming/spec.md, js/admin-app-brands.js) and the apps the house
@@ -1505,7 +2255,7 @@ if ($_['mockUi'] === true) {
 						<span class="thematiq-panel__fact-hint thematiq-css-panel__lead"><?php p($l->t("Give an app its own house style and logo, such as a knowledge base or a participation platform. On that app's pages the brand replaces the house style, for everyone. Other pages stay as they are.")); ?></span>
 					</div>
 					<div class="nldesign-audit-scroll" tabindex="0" role="region" aria-label="<?php p($l->t('Brand per app')); ?>">
-						<table class="nldesign-audit-table thematiq-brands-panel__table">
+						<table data-column-controls class="nldesign-audit-table thematiq-brands-panel__table">
 							<thead>
 								<tr>
 									<th scope="col"><?php p($l->t('App')); ?></th>
@@ -1529,6 +2279,24 @@ if ($_['mockUi'] === true) {
 							<select id="nldesign-app-brands-set"></select>
 						</div>
 					</div>
+					<div class="thematiq-brands-panel__fields">
+						<div class="thematiq-fonts-panel__field nldesign-app-brands-new-logo">
+							<span id="nldesign-app-brands-new-large-label" class="nldesign-app-brands-new-logo__label"><?php p($l->t('Large logo')); ?> <span class="nldesign-app-brands-new-logo__optional"><?php p($l->t('(optional)')); ?></span></span>
+							<span class="nldesign-file-pick">
+								<input type="file" id="nldesign-app-brands-new-large" hidden accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-labelledby="nldesign-app-brands-new-large-label">
+								<button type="button" class="button" id="nldesign-app-brands-new-large-btn" data-thematiq-icon="image" aria-labelledby="nldesign-app-brands-new-large-label nldesign-app-brands-new-large-btn"><?php p($l->t('Choose logo')); ?></button>
+								<span class="nldesign-file-pick__name" id="nldesign-app-brands-new-large-name"><?php p($l->t('No file chosen')); ?></span>
+							</span>
+						</div>
+						<div class="thematiq-fonts-panel__field nldesign-app-brands-new-logo">
+							<span id="nldesign-app-brands-new-small-label" class="nldesign-app-brands-new-logo__label"><?php p($l->t('Small logo')); ?> <span class="nldesign-app-brands-new-logo__optional"><?php p($l->t('(optional)')); ?></span></span>
+							<span class="nldesign-file-pick">
+								<input type="file" id="nldesign-app-brands-new-small" hidden accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-labelledby="nldesign-app-brands-new-small-label">
+								<button type="button" class="button" id="nldesign-app-brands-new-small-btn" data-thematiq-icon="image" aria-labelledby="nldesign-app-brands-new-small-label nldesign-app-brands-new-small-btn"><?php p($l->t('Choose logo')); ?></button>
+								<span class="nldesign-file-pick__name" id="nldesign-app-brands-new-small-name"><?php p($l->t('No file chosen')); ?></span>
+							</span>
+						</div>
+					</div>
 					<div class="thematiq-css-panel__actions">
 						<span id="nldesign-app-brands-feedback" class="thematiq-css-panel__feedback" role="status" aria-live="polite"></span>
 						<span class="thematiq-preview__spacer"></span>
@@ -1544,13 +2312,24 @@ if ($_['mockUi'] === true) {
 						<p class="settings-hint"><?php p($l->t('Loading apps…')); ?></p>
 					</div>
 					<div class="thematiq-css-panel__actions">
+						<span id="nldesign-app-theming-count" class="nldesign-app-theming-count" aria-live="polite"></span>
 						<span id="nldesign-app-theming-feedback" class="thematiq-css-panel__feedback nldesign-app-theming-feedback" role="status" aria-live="polite"></span>
 						<span class="thematiq-preview__spacer"></span>
+						<button type="button" id="nldesign-app-theming-more" class="button nldesign-app-theming-more" aria-controls="nldesign-app-theming-list" hidden><?php p($l->t('Show more')); ?></button>
 						<button type="button" id="nldesign-app-theming-save" class="thematiq-css-panel__save"><?php p($l->t('Save theme per app')); ?></button>
 					</div>
 				</section>
 			</div>
 			<aside class="thematiq-panel__aside" aria-label="<?php p($l->t('Explanation')); ?>">
+				<?php // The first brand as everyone sees it (TqBrandPerApp's Example card); js/admin-app-brands.js fills and shows it. ?>
+				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card nldesign-app-brand-example" id="nldesign-app-brand-example" aria-labelledby="nldesign-app-brand-example-title" hidden>
+					<h2 id="nldesign-app-brand-example-title" class="thematiq-panel__card-title"></h2>
+					<div class="nldesign-app-brand-example__frame" aria-hidden="true">
+						<div class="nldesign-app-brand-example__bar"><span class="nldesign-app-brand-example__icon"></span><span class="nldesign-app-brand-example__app"></span><span class="nldesign-app-brand-example__spacer"></span><span class="nldesign-app-brand-example__avatar"></span></div>
+						<div class="nldesign-app-brand-example__body"><span class="nldesign-app-brand-example__primary"><?php p($l->t('Primary button')); ?></span><span class="nldesign-app-brand-example__secondary"><?php p($l->t('Second button')); ?></span></div>
+					</div>
+					<p class="thematiq-panel__fact-hint nldesign-app-brand-example__text"></p>
+				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-brands-two-title">
 					<h2 id="thematiq-brands-two-title" class="thematiq-panel__card-title"><?php p($l->t('Two settings, two questions')); ?></h2>
 					<div class="thematiq-css-panel__rules">
@@ -1567,7 +2346,7 @@ if ($_['mockUi'] === true) {
 			</aside>
 		</div>
 	</section>
-	<!-- Email and documents (TqEmailDocumenten), a panel of this page at #email (design.md): the
+	<!-- Email and documents (TqEmailDocuments), a panel of this page at #email (design.md): the
 	     mail template with its compliance footer, and the document house style profile that fleet
 	     apps read for letters and PDF exports (openspec/specs/document-house-style/spec.md).
 	     admin.js and js/admin-documents.js fill and save; js/admin-email-panel.js draws the examples. -->
@@ -1583,10 +2362,10 @@ if ($_['mockUi'] === true) {
 						<span class="thematiq-panel__fact-hint thematiq-css-panel__lead"><?php p($l->t('For the mails Nextcloud itself sends. The footer goes under every mail.')); ?></span>
 					</div>
 					<?php if ($_['emailThemingState']['state'] === 'foreign'): ?>
-						<p class="thematiq-fonts-panel__notice nldesign-email-foreign-note" role="alert"><?php p($l->t('A different mail template class is already configured ({class}); nldesign will not overwrite it.', ['class' => $_['emailThemingState']['foreignClass']])); ?></p>
+						<p class="thematiq-fonts-panel__notice nldesign-email-foreign-note" role="alert"><?php p(str_replace('{class}', (string)($_['emailThemingState']['foreignClass']), $l->t('A different mail template class is already configured ({class}); nldesign will not overwrite it.'))); ?></p>
 					<?php endif; ?>
 					<div class="thematiq-css-panel__check">
-						<input type="checkbox" name="nldesign-email-theming-enabled" id="nldesign-email-theming-enabled" class="checkbox" aria-describedby="thematiq-email-enabled-hint"
+						<input type="checkbox" name="nldesign-email-theming-enabled" id="nldesign-email-theming-enabled" aria-describedby="thematiq-email-enabled-hint"
 							<?php if ($_['emailThemingState']['state'] === 'enabled'): ?>checked<?php endif; ?>
 							<?php if ($_['emailThemingState']['state'] === 'foreign'): ?>disabled<?php endif; ?>>
 						<label for="nldesign-email-theming-enabled"><?php p($l->t('Use NL Design email template')); ?></label>
@@ -1624,20 +2403,20 @@ if ($_['mockUi'] === true) {
 							<label id="nldesign-documents-logo-label" for="nldesign-documents-logo"><?php p($l->t('Document logo')); ?></label>
 							<div class="nldesign-file-pick">
 								<input type="file" id="nldesign-documents-logo" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
-								<button type="button" class="button" id="nldesign-documents-logo-btn" aria-labelledby="nldesign-documents-logo-label nldesign-documents-logo-btn"><?php p($l->t('Choose file')); ?></button>
+								<button type="button" class="button" id="nldesign-documents-logo-btn" data-thematiq-icon="image" aria-labelledby="nldesign-documents-logo-label nldesign-documents-logo-btn"><?php p($l->t('Choose file')); ?></button>
 								<span class="nldesign-file-pick__name" id="nldesign-documents-logo-name"><?php p($l->t('No file chosen')); ?></span>
 							</div>
-							<button type="button" class="button thematiq-email-panel__remove" id="nldesign-documents-logo-remove"><?php p($l->t('Remove document logo')); ?></button>
+							<button type="button" class="button thematiq-email-panel__remove" id="nldesign-documents-logo-remove" hidden><?php p($l->t('Remove document logo')); ?></button>
 							<span class="thematiq-panel__fact-hint"><?php p($l->t('PNG, JPEG, WebP or SVG, at most 2 MB')); ?></span>
 						</div>
 						<div class="thematiq-fonts-panel__field nldesign-documents-upload">
 							<label id="nldesign-documents-cover-label" for="nldesign-documents-cover"><?php p($l->t('Cover image')); ?></label>
 							<div class="nldesign-file-pick">
 								<input type="file" id="nldesign-documents-cover" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
-								<button type="button" class="button" id="nldesign-documents-cover-btn" aria-labelledby="nldesign-documents-cover-label nldesign-documents-cover-btn"><?php p($l->t('Choose file')); ?></button>
+								<button type="button" class="button" id="nldesign-documents-cover-btn" data-thematiq-icon="image" aria-labelledby="nldesign-documents-cover-label nldesign-documents-cover-btn"><?php p($l->t('Choose file')); ?></button>
 								<span class="nldesign-file-pick__name" id="nldesign-documents-cover-name"><?php p($l->t('No file chosen')); ?></span>
 							</div>
-							<button type="button" class="button thematiq-email-panel__remove" id="nldesign-documents-cover-remove"><?php p($l->t('Remove cover image')); ?></button>
+							<button type="button" class="button thematiq-email-panel__remove" id="nldesign-documents-cover-remove" hidden><?php p($l->t('Remove cover image')); ?></button>
 							<span class="thematiq-panel__fact-hint"><?php p($l->t('PNG, JPEG, WebP or SVG, at most 2 MB')); ?></span>
 						</div>
 					</div>
@@ -1651,8 +2430,10 @@ if ($_['mockUi'] === true) {
 						<span class="thematiq-preview__spacer"></span>
 						<button type="button" class="thematiq-css-panel__save" id="nldesign-documents-footer-save"><?php p($l->t('Save footer line')); ?></button>
 					</div>
-					<h3 class="thematiq-brands-panel__subtitle"><?php p($l->t('What apps receive')); ?></h3>
-					<div class="nldesign-documents-preview" id="nldesign-documents-preview" aria-live="polite"></div>
+					<div class="thematiq-email-panel__receives">
+						<h3 class="thematiq-email-panel__receives-title"><?php p($l->t('What apps receive')); ?></h3>
+						<div class="nldesign-documents-preview" id="nldesign-documents-preview" aria-live="polite"></div>
+					</div>
 				</section>
 			</div>
 			<aside class="thematiq-panel__aside" aria-label="<?php p($l->t('Explanation')); ?>">
@@ -1660,40 +2441,44 @@ if ($_['mockUi'] === true) {
 					<h2 id="thematiq-email-example-title" class="thematiq-panel__card-title"><?php p($l->t('Example: email')); ?></h2>
 					<div class="thematiq-email-panel__mail" role="img" aria-label="<?php p($l->t('Example of a system mail in the house style')); ?>">
 						<div class="thematiq-email-panel__subject"><?php p($l->t('Subject: Pieter Jansen shared "Raadsvoorstel Havenpark" with you')); ?></div>
-						<div class="thematiq-email-panel__bar"></div>
 						<div class="thematiq-email-panel__body">
+							<span class="thematiq-email-panel__logo"></span>
 							<strong><?php p($l->t('A file was shared with you')); ?></strong>
 							<span><?php p($l->t('Pieter Jansen shared Raadsvoorstel Havenpark.pdf with you.')); ?></span>
 							<span class="thematiq-email-panel__button"><?php p($l->t('Open')); ?></span>
 						</div>
-						<div class="thematiq-email-panel__foot"><span class="thematiq-email-panel__org"></span> · <span><?php p($l->t('Accessibility')); ?></span> <span><?php p($l->t('Privacy')); ?></span></div>
+						<div class="thematiq-email-panel__foot"><span class="thematiq-email-panel__org"></span><br><span class="thematiq-email-panel__link"><?php p($l->t('Accessibility')); ?></span> · <span class="thematiq-email-panel__link"><?php p($l->t('Privacy')); ?></span></div>
 					</div>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-email-letter-title">
 					<h2 id="thematiq-email-letter-title" class="thematiq-panel__card-title"><?php p($l->t('Example: letter')); ?></h2>
 					<div class="thematiq-email-panel__letter" role="img" aria-label="<?php p($l->t('Example of a letter in the house style')); ?>">
 						<div class="thematiq-email-panel__letter-logo"></div>
+						<span class="thematiq-email-panel__letter-rule"></span>
 						<strong><?php p($l->t('Decision on your application')); ?></strong>
-						<span class="thematiq-email-panel__letter-lines"></span>
+						<span class="thematiq-email-panel__letter-line"></span>
+						<span class="thematiq-email-panel__letter-line"></span>
+						<span class="thematiq-email-panel__letter-line"></span>
+						<span class="thematiq-preview__spacer"></span>
 						<span class="thematiq-email-panel__letter-foot"></span>
 					</div>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('This is how an app reads the document values, for example for a decision letter.')); ?></p>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-email-other-title">
 					<h2 id="thematiq-email-other-title" class="thematiq-panel__card-title"><?php p($l->t('If there is already another template')); ?></h2>
-					<p class="thematiq-panel__fact-hint"><?php p($l->t('If another email template is already set, thematiq does not overwrite it: the checkbox is then off and cannot be used.')); ?></p>
+					<p class="thematiq-panel__fact-hint thematiq-email-panel__notice"><?php p($l->t('If another email template is already set, thematiq does not overwrite it: the checkbox is then off and cannot be used.')); ?></p>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('A link in the footer must start with http:// or https://. Otherwise thematiq saves nothing and you see which field is wrong.')); ?></p>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-email-readonly-title">
 					<h2 id="thematiq-email-readonly-title" class="thematiq-panel__card-title"><?php p($l->t('If config.php is read-only')); ?></h2>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('Then thematiq cannot enable the template itself. Run one of these commands yourself:')); ?></p>
-					<code class="thematiq-log-panel__code" id="nldesign-email-occ-enable"><?php p($_['occEnableCommand']); ?></code>
-					<code class="thematiq-log-panel__code" id="nldesign-email-occ-disable"><?php p($_['occDisableCommand']); ?></code>
+					<code class="thematiq-code-block" id="nldesign-email-occ-enable" tabindex="0" role="region" aria-label="<?php p($l->t('occ command to enable the email template')); ?>"><?php p($_['occEnableCommand']); ?></code>
+					<code class="thematiq-code-block" id="nldesign-email-occ-disable" tabindex="0" role="region" aria-label="<?php p($l->t('occ command to disable the email template')); ?>"><?php p($_['occDisableCommand']); ?></code>
 				</section>
 			</aside>
 		</div>
 	</section>
-	<!-- Environment marker (TqOmgevingsmarkering), a panel of this page at #environment (design.md):
+	<!-- Environment marker (TqEnvironmentMarker), a panel of this page at #environment (design.md):
 	     the OTAP environment this server declares in config.php, read-only
 	     (openspec/specs/environment-marker/spec.md), and what each marker looks like. -->
 	<section class="thematiq-panel thematiq-environment-panel" data-thematiq-panel="environment" aria-labelledby="thematiq-page-title" hidden>
@@ -1706,10 +2491,10 @@ if ($_['mockUi'] === true) {
 		$environmentLine = $l->t('No environment set');
 		$environmentNote = $l->t('No page of this server carries a marker.');
 		if ($_['environment'] !== '') {
-			$environmentLine = $l->t('Environment: {environment}, set in config.php', ['environment' => $_['environment']]);
+			$environmentLine = str_replace('{environment}', (string)($_['environment']), $l->t('Environment: {environment}, set in config.php'));
 		}
 		if ($_['environment'] !== '' && $_['environment'] !== 'production') {
-			$environmentNote = $l->t('Every page of this server carries the marker {marker}.', ['marker' => ($environmentMarkers[$_['environment']] ?? $l->t('Unknown environment'))]);
+			$environmentNote = str_replace('{marker}', (string)(($environmentMarkers[$_['environment']] ?? $l->t('Unknown environment'))), $l->t('Every page of this server carries the marker {marker}.'));
 		}
 		?>
 		<p class="thematiq-environment-panel__line" hidden><?php p($environmentLine); ?></p>
@@ -1722,18 +2507,26 @@ if ($_['mockUi'] === true) {
 					</div>
 					<?php if ($_['environment'] !== ''): ?>
 						<div class="thematiq-environment-panel__now">
-							<span class="nldesign-environment__chip"><?php p($l->t('Environment: {environment}', ['environment' => $_['environment']])); ?></span>
+							<span class="nldesign-environment__chip"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 4.6V9.4C2 10.3 2.5 11 3.2 11H20.9C21.5 11 22.1 10.3 22.1 9.4V4.6C22 3.7 21.5 3 20.8 3H3.2C2.5 3 2 3.7 2 4.6M10 8V6H9V8H10M5 8H7V6H5V8M20 9H4V5H20V9M2 14.6V19.4C2 20.3 2.5 21 3.2 21H20.9C21.5 21 22.1 20.3 22.1 19.4V14.6C22.1 13.7 21.6 13 20.9 13H3.2C2.5 13 2 13.7 2 14.6M10 18V16H9V18H10M5 18H7V16H5V18M20 19H4V15H20V19Z" /></svg><?php p(str_replace('{environment}', (string)($_['environment']), $l->t('Environment: {environment}'))); ?></span>
 							<span class="thematiq-environment-panel__marker"><?php p($environmentNote); ?></span>
 						</div>
 					<?php endif; ?>
 					<p class="thematiq-groups-panel__text"><?php p($l->t('The environment belongs to the server, not to the database. That is why it sits in config.php and you can only read it here. A database copied from production to test thus keeps the label test.')); ?></p>
-					<h3 class="thematiq-brands-panel__subtitle"><?php p($l->t('If no environment is set')); ?></h3>
+					<?php if ($_['environment'] !== ''): ?>
+						<h3 class="thematiq-brands-panel__subtitle"><?php p($l->t('Change the environment')); ?></h3>
+					<?php else: ?>
+						<h3 class="thematiq-brands-panel__subtitle"><?php p($l->t('If no environment is set')); ?></h3>
+					<?php endif; ?>
 					<div class="thematiq-environment-panel__box">
-						<p class="thematiq-groups-panel__text"><?php p($l->t('No environment is set, so no page is marked. Set the environment in config.php with:')); ?></p>
-						<code class="thematiq-log-panel__code"><?php p($_['environmentCommand']); ?></code>
+						<?php if ($_['environment'] !== ''): ?>
+							<p class="thematiq-groups-panel__text"><?php p($l->t('To change the environment, set it in config.php with:')); ?></p>
+						<?php else: ?>
+							<p class="thematiq-groups-panel__text"><?php p($l->t('No environment is set, so no page is marked. Set the environment in config.php with:')); ?></p>
+						<?php endif; ?>
+						<code class="thematiq-code-block"><?php p($_['environmentCommand']); ?></code>
 					</div>
 					<p class="thematiq-groups-panel__text"><?php p($l->t('Or directly in config.php, for example from your Helm values or deployment scripts:')); ?></p>
-					<code class="thematiq-log-panel__code thematiq-environment-panel__code">'thematiq.environment' =&gt; 'acceptance',</code>
+					<code class="thematiq-code-block">'thematiq.environment' =&gt; 'acceptance',</code>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-fonts-panel__card" aria-labelledby="thematiq-environment-looks-title">
 					<div class="thematiq-css-panel__head">
@@ -1744,25 +2537,26 @@ if ($_['mockUi'] === true) {
 							<figure class="thematiq-environment-panel__sample">
 								<div class="thematiq-environment-panel__screen" aria-hidden="true">
 									<div class="thematiq-environment-panel__stripe thematiq-env-marker--development"><span class="thematiq-env-marker--development"><?php p($l->t('Development environment')); ?></span></div>
-									<div class="thematiq-environment-panel__bar"><span>Dossiq</span></div>
+									<div class="thematiq-environment-panel__bar"><span class="thematiq-environment-panel__logo"></span><span class="thematiq-environment-panel__app">Dossiq</span><span class="thematiq-environment-panel__search"></span><span class="thematiq-environment-panel__avatar"></span></div><div class="thematiq-environment-panel__ground"></div>
 								</div>
-								<figcaption><strong><?php p($l->t('Development environment')); ?></strong><span><?php p($l->t('Tab: {prefix} Cases - Dossiq', ['prefix' => $l->t('[Development]')])); ?></span></figcaption>
+								<figcaption><strong><?php p($l->t('Development environment')); ?></strong><span><?php p(str_replace('{prefix}', $l->t('[Development]'), $l->t('Tab: {prefix} Cases - Dossiq'))); ?></span></figcaption>
 							</figure>
 							<figure class="thematiq-environment-panel__sample">
 								<div class="thematiq-environment-panel__screen" aria-hidden="true">
 									<div class="thematiq-environment-panel__stripe thematiq-env-marker--test"><span class="thematiq-env-marker--test"><?php p($l->t('Test environment')); ?></span></div>
-									<div class="thematiq-environment-panel__bar"><span>Dossiq</span></div>
+									<div class="thematiq-environment-panel__bar"><span class="thematiq-environment-panel__logo"></span><span class="thematiq-environment-panel__app">Dossiq</span><span class="thematiq-environment-panel__search"></span><span class="thematiq-environment-panel__avatar"></span></div><div class="thematiq-environment-panel__ground"></div>
 								</div>
-								<figcaption><strong><?php p($l->t('Test environment')); ?></strong><span><?php p($l->t('Tab: {prefix} Cases - Dossiq', ['prefix' => $l->t('[Test]')])); ?></span></figcaption>
+								<figcaption><strong><?php p($l->t('Test environment')); ?></strong><span><?php p(str_replace('{prefix}', $l->t('[Test]'), $l->t('Tab: {prefix} Cases - Dossiq'))); ?></span></figcaption>
 							</figure>
 							<figure class="thematiq-environment-panel__sample">
 								<div class="thematiq-environment-panel__screen" aria-hidden="true">
 									<div class="thematiq-environment-panel__stripe thematiq-env-marker--acceptance"><span class="thematiq-env-marker--acceptance"><?php p($l->t('Acceptance environment')); ?></span></div>
-									<div class="thematiq-environment-panel__bar"><span>Dossiq</span></div>
+									<div class="thematiq-environment-panel__bar"><span class="thematiq-environment-panel__logo"></span><span class="thematiq-environment-panel__app">Dossiq</span><span class="thematiq-environment-panel__search"></span><span class="thematiq-environment-panel__avatar"></span></div><div class="thematiq-environment-panel__ground"></div>
 								</div>
-								<figcaption><strong><?php p($l->t('Acceptance environment')); ?></strong><span><?php p($l->t('Tab: {prefix} Cases - Dossiq', ['prefix' => $l->t('[Acceptance]')])); ?></span></figcaption>
+								<figcaption><strong><?php p($l->t('Acceptance environment')); ?></strong><span><?php p(str_replace('{prefix}', $l->t('[Acceptance]'), $l->t('Tab: {prefix} Cases - Dossiq'))); ?></span></figcaption>
 							</figure>
 					</div>
+					<!-- A fixed reference of five rows: its headers get no sort or filter (REQ-ASET-104). -->
 					<div class="nldesign-audit-scroll" tabindex="0" role="region" aria-label="<?php p($l->t('What the marker looks like')); ?>">
 						<table class="nldesign-audit-table thematiq-environment-panel__table">
 							<thead><tr><th scope="col"><?php p($l->t('Value in config.php')); ?></th><th scope="col"><?php p($l->t('Marker')); ?></th><th scope="col"><?php p($l->t('Tab title starts with')); ?></th></tr></thead>
@@ -1775,7 +2569,7 @@ if ($_['mockUi'] === true) {
 							</tbody>
 						</table>
 					</div>
-					<p class="thematiq-panel__fact-hint"><?php p($l->t('The stripe sits at the top of every page, also on the sign-in page, on public share pages and in apps you excluded from the house style. The label is text, so it does not depend on colour alone. A screen reader reads it as the first note.')); ?></p>
+					<p class="thematiq-groups-panel__text thematiq-environment-panel__note"><?php p($l->t('The stripe sits at the top of every page, also on the sign-in page, on public share pages and in apps you excluded from the house style. The label is text, so it does not depend on colour alone. A screen reader reads it as the first note.')); ?></p>
 				</section>
 			</div>
 			<aside class="thematiq-panel__aside" aria-label="<?php p($l->t('Explanation')); ?>">
@@ -1797,268 +2591,10 @@ if ($_['mockUi'] === true) {
 	</section>
 	<?php // phpcs:enable Squiz.NamingConventions.ValidVariableName.NotCamelCaps,Generic.Files.LineLength ?>
 
-	<!-- The pages that have no card of their own on the overview, as links to their panels (design.md). -->
-	<nav class="thematiq-card thematiq-tools" aria-labelledby="thematiq-tools-title">
-		<h2 id="thematiq-tools-title" class="thematiq-card__title"><?php p($l->t('More settings')); ?></h2>
-		<ul class="thematiq-tools__list">
-			<li><a href="#css"><?php p($l->t('Custom CSS')); ?></a></li>
-			<li><a href="#fonts"><?php p($l->t('Typefaces')); ?></a></li>
-			<li><a href="#contrast"><?php p($l->t('Contrast report')); ?></a></li>
-			<li><a href="#assistant"><?php p($l->t('AI assistant')); ?></a></li>
-			<li><a href="#switches"><?php p($l->t('Scheduled switches')); ?></a></li>
-			<li><a href="#own-sets"><?php p($l->t('Own token sets')); ?></a></li>
-			<li><a href="#groups"><?php p($l->t('House style per group')); ?></a></li>
-			<li><a href="#brands"><?php p($l->t('Brand per app')); ?></a></li>
-			<li><a href="#email"><?php p($l->t('Email and documents')); ?></a></li>
-			<li><a href="#own-tokens"><?php p($l->t('Own tokens')); ?></a></li>
-			<li><a href="#motion"><?php p($l->t('Motion tokens')); ?></a></li>
-			<li><a href="#environment"><?php p($l->t('Environment marker')); ?></a></li>
-			<li><a href="#gallery"><?php p($l->t('Theme gallery')); ?></a></li>
-			<li><a href="#bundle"><?php p($l->t('Configuration bundle')); ?></a></li>
-			<li><a href="#log"><?php p($l->t('Log')); ?></a></li>
-		</ul>
-	</nav>
 
-
-
-	<!-- House styles whose licence limits their use to their owner: the warning,
-	     the licence text and the confirmation per set
-	     (openspec/changes/archive/2026-11-22-token-set-licence-gate/specs/token-set-licences/spec.md). Filled by js/admin-set-licence.js. -->
-	<div class="nldesign-set-licences" id="nldesign-set-licences" hidden>
-		<h3><?php p($l->t('House styles of other organisations')); ?></h3>
-		<div class="nldesign-set-licences-awaiting" id="nldesign-set-licences-awaiting" role="alert" hidden></div>
-		<p class="settings-hint"><?php p($l->t('These house styles belong to the organisation they are named after. You can apply one after you confirm that you may use it.')); ?></p>
-		<div id="nldesign-set-licences-list"></div>
-	</div>
-
-	<!-- Active icon pack — read-only indicator (theme-switchable iconography,
-	     openspec/specs/icon-packs/spec.md). Reflects the currently PERSISTED
-	     token set (not an unpublished dropdown selection); no write control
-	     for the appconfig `icon_pack` override in this change. -->
-	<div class="nldesign-icon-pack-indicator" id="nldesign-icon-pack-indicator">
-		<h3><?php p($l->t('Active icon pack')); ?></h3>
-		<p class="nldesign-icon-pack-value" id="nldesign-icon-pack-value">
-			<?php if (empty($_['activeIconPacks'])): ?>
-				<?php p($l->t('Nextcloud stock icons (no custom pack)')); ?>
-			<?php else: ?>
-				<?php p(implode(', ', $_['activeIconPacks'])); ?>
-			<?php endif; ?>
-		</p>
-		<p class="settings-hint" id="nldesign-icon-pack-source">
-			<?php if ($_['iconPackSource'] === 'override'): ?>
-				<?php p($l->t('Source: admin override (occ config:app:set nldesign icon_pack)')); ?>
-			<?php else: ?>
-				<?php p($l->t('Source: the active design system')); ?>
-			<?php endif; ?>
-		</p>
-		<p class="settings-hint">
-			<?php p($l->t('This only switches the icon assets nldesign itself serves through imagePath. It does not replace Nextcloud\'s built-in core icons beyond what the active theme\'s CSS already restyles.')); ?>
-		</p>
-	</div>
-
-	<!-- Marianne (French State typeface) — restricted, gated, off by default.
-	     Only meaningful for the lasuite design system: server-rendered
-	     hidden otherwise for the initial paint, and toggled live by
-	     admin.js on token-set selection (same data-design-system option
-	     attribute updateDesignSystemBadge() already reads). Notice text is
-	     unmissable at this point-of-selection per
-	     openspec/specs/marianne-font/spec.md. -->
-	<div class="nldesign-marianne-gate" id="nldesign-marianne-gate"
-		 style="<?php echo ($_['currentDesignSystem'] !== 'lasuite') ? 'display:none' : ''; ?>">
-		<p class="nldesign-license-notice" id="nldesign-marianne-notice">
-			<?php p($l->t('Marianne is the official typeface of the French State and is reserved for French State administrations. Enable it only if your organisation is a French State agency. Otherwise Inter is used.')); ?>
-		</p>
-		<div class="nldesign-option">
-			<input type="checkbox"
-				   name="nldesign-marianne-enabled"
-				   id="nldesign-marianne-enabled"
-				   class="checkbox"
-				   <?php if ($_['marianneEnabled']): ?>checked<?php endif; ?>>
-			<label for="nldesign-marianne-enabled">
-				<?php p($l->t('Our organisation is a French State agency (administration de l\'État)')); ?>
-			</label>
-		</div>
-	</div>
-
-	<!-- Active theme preview ("proefdraaien") — only rendered for the
-	     requesting admin's own active preview; publishing runs the existing
-	     apply + theming-sync dialogs before calling the publish endpoint. -->
-	<div class="nldesign-active-preview" id="nldesign-active-preview"
-		 style="<?php echo ($_['activePreview'] === null) ? 'display:none' : ''; ?>">
-		<p class="settings-hint" role="status">
-			<?php p($l->t('Previewing "{name}" in your session only.', ['name' => ($_['activePreview']['name'] ?? '')])); ?>
-		</p>
-		<button type="button" id="nldesign-preview-publish-btn" class="button">
-			<?php p($l->t('Publish')); ?>
-		</button>
-		<button type="button" id="nldesign-preview-discard-btn" class="button">
-			<?php p($l->t('Discard')); ?>
-		</button>
-	</div>
-
-	<div class="nldesign-preview" id="nldesign-preview">
-		<div class="nldesign-preview-head">
-			<h3><?php p($l->t('Preview')); ?></h3>
-			<div class="nldesign-preview-switch" role="tablist" aria-label="<?php p($l->t('Preview view')); ?>">
-				<button type="button" class="nldesign-preview-switch-btn active" data-view="app" role="tab" id="nldesign-preview-tab-app" aria-selected="true"><?php p($l->t('App')); ?></button>
-				<button type="button" class="nldesign-preview-switch-btn" data-view="login" role="tab" id="nldesign-preview-tab-login" aria-selected="false" tabindex="-1"><?php p($l->t('Login')); ?></button>
-			</div>
-		</div>
-
-		<!-- App-shell preview: it mirrors the REAL Nextcloud shell, because that is
-		     what an admin compares it against.
-		       - the header bar spans the full width and sits on the page
-		         background, with the app menu on the left and the account
-		         glyphs on the right;
-		       - the content CONTAINER is inset from the page background and
-		         clips the navigation and the app content into one rounded
-		         rectangle (Nextcloud's `#content`, `--body-container-radius`);
-		       - navigation entries are full-width pills carrying an icon and a
-		         label, grouped under captions, and the selected one is FILLED
-		         with the primary colour and labelled in its paired text colour
-		         (`--border-radius-pill`, `--color-primary-element`);
-		       - the app sidebar is a real panel with a heading and a close
-		         control, not a second strip of grey lines.
-		     Captions and body text are drawn as bars rather than words on
-		     purpose: the shell is a scale model, and only the roles that carry a
-		     token need to be legible. -->
-		<div class="nldesign-preview-stage" data-view="app">
-			<div class="nl-mini">
-				<div class="nl-mini__navbar">
-					<span class="nl-mini__logo"></span>
-					<span class="nl-mini__navitem nl-mini__navitem--active"></span>
-					<span class="nl-mini__navitem"></span>
-					<span class="nl-mini__navitem"></span>
-					<span class="nl-mini__navspacer"></span>
-					<span class="nl-mini__navglyph"></span>
-					<span class="nl-mini__navglyph"></span>
-					<span class="nl-mini__avatar"><i class="nl-mini__avatar-status"></i></span>
-				</div>
-				<div class="nl-mini__body">
-					<nav class="nl-mini__menu">
-						<span class="nl-mini__caption"></span>
-						<span class="nl-mini__menuitem nl-mini__menuitem--active"><i class="nl-mini__menuicon"></i><?php p($l->t('Dashboard')); ?></span>
-						<span class="nl-mini__menuitem"><i class="nl-mini__menuicon"></i><?php p($l->t('Orders')); ?></span>
-						<span class="nl-mini__menuitem"><i class="nl-mini__menuicon"></i><?php p($l->t('Reports')); ?></span>
-						<span class="nl-mini__caption"></span>
-						<span class="nl-mini__menuitem"><i class="nl-mini__menuicon"></i><?php p($l->t('Settings')); ?></span>
-					</nav>
-					<main class="nl-mini__content">
-						<!-- Breadcrumbs: a link crumb, a hovered one, and the
-						     current one, split by separators. -->
-						<div class="nl-mini__crumbs">
-							<span class="nl-mini__crumb"><?php p($l->t('Home')); ?></span>
-							<span class="nl-mini__crumb-sep">›</span>
-							<span class="nl-mini__crumb nl-mini__crumb--hover"><?php p($l->t('Orders')); ?></span>
-							<span class="nl-mini__crumb-sep">›</span>
-							<span class="nl-mini__crumb nl-mini__crumb--current">2026</span>
-						</div>
-						<div class="nl-mini__widget">
-							<div class="nl-mini__widget-head"><?php p($l->t('Orders')); ?><span class="nl-mini__star" aria-hidden="true">★</span></div>
-							<!-- A table with its header labels, row rules, a zebra
-							     row and a hovered row. -->
-							<table class="nl-mini__table">
-								<thead><tr><th scope="col"><?php p($l->t('Name')); ?></th><th scope="col"><?php p($l->t('Date')); ?></th><th scope="col"><?php p($l->t('Status')); ?></th></tr></thead>
-								<tbody>
-									<tr><td></td><td></td><td><span class="nl-mini__pill nl-mini__pill--primary"></span></td></tr>
-									<tr class="is-zebra"><td></td><td></td><td><span class="nl-mini__pill nl-mini__pill--warning"></span></td></tr>
-									<tr class="is-hover"><td></td><td></td><td><span class="nl-mini__pill nl-mini__pill--info"></span></td></tr>
-								</tbody>
-							</table>
-							<!-- A form row: a text field, a checked checkbox and a
-							     progress bar. -->
-							<div class="nl-mini__form">
-								<span class="nl-mini__input"><span class="nl-mini__input-text"></span></span>
-								<span class="nl-mini__check"></span>
-								<span class="nl-mini__progress"><i class="nl-mini__progress-fill"></i></span>
-							</div>
-						</div>
-					</main>
-					<aside class="nl-mini__sidebar">
-						<div class="nl-mini__sidebar-head"><?php p($l->t('Details')); ?><span class="nl-mini__sidebar-close"></span></div>
-						<!-- The tab strip: its rule is the sidebar's divider, the
-						     open tab's underline its active colour. -->
-						<span class="nl-mini__sidebar-tabs"><span class="nl-mini__sidebar-tab nl-mini__sidebar-tab--active"></span><span class="nl-mini__sidebar-tab"></span></span>
-						<span class="nl-mini__line"></span>
-						<span class="nl-mini__line nl-mini__line--short"></span>
-						<span class="nl-mini__line"></span>
-					</aside>
-				</div>
-				<div class="nl-mini__modal-overlay">
-					<div class="nl-mini__modal">
-						<div class="nl-mini__modal-head"><?php p($l->t('Dialog')); ?><span class="nl-mini__counter">12</span></div>
-						<div class="nl-mini__modal-body">
-							<!-- Typography: a heading, body text with a link, then the
-							     muted and status texts, each painted from its own token
-							     (css/admin.css). Plain elements on purpose: a real h3 or
-							     p takes the design system's full-page font sizes. -->
-							<div class="nl-mini__type">
-								<div class="nl-mini__type-heading"><?php p($l->t('Heading')); ?></div>
-								<div class="nl-mini__type-paragraph"><?php p($l->t('Body text of a page, with')); ?> <a href="#" class="nl-mini__type-link"><?php p($l->t('a link')); ?></a>.</div>
-								<div class="nl-mini__type-row">
-									<span class="nl-mini__type-muted"><?php p($l->t('Muted')); ?></span>
-									<span class="nl-mini__type-light"><?php p($l->t('Light')); ?></span>
-									<span class="nl-mini__type-lighter"><?php p($l->t('Lighter')); ?></span>
-								</div>
-								<div class="nl-mini__type-row">
-									<span class="nl-mini__type-error"><?php p($l->t('Error')); ?></span>
-									<span class="nl-mini__type-warning"><?php p($l->t('Warning')); ?></span>
-									<span class="nl-mini__type-success"><?php p($l->t('Success')); ?></span>
-								</div>
-							</div>
-							<!-- One note card of each type, each painted from its own
-							     note card tokens. -->
-							<div class="nl-mini__notes">
-								<span class="nl-mini__note nl-mini__note--info"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
-								<span class="nl-mini__note nl-mini__note--warning"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
-								<span class="nl-mini__note nl-mini__note--error"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
-								<span class="nl-mini__note nl-mini__note--success"><i class="nl-mini__note-icon"></i><span class="nl-mini__note-text"></span></span>
-							</div>
-						</div>
-						<div class="nl-mini__modal-actions">
-							<!-- The five NcButton variants, each painted from its own
-							     component tokens (css/admin.css), so the dialog is a
-							     small overview of every button an admin can theme. -->
-							<button type="button" class="nl-btn nl-btn--primary"><?php p($l->t('Primary')); ?></button>
-							<button type="button" class="nl-btn nl-btn--secondary"><?php p($l->t('Secondary')); ?></button>
-							<button type="button" class="nl-btn nl-btn--tertiary"><?php p($l->t('Tertiary')); ?></button>
-							<button type="button" class="nl-btn nl-btn--error"><?php p($l->t('Danger')); ?></button>
-							<button type="button" class="nl-btn nl-btn--success"><?php p($l->t('Success')); ?></button>
-						</div>
-					</div>
-				</div>
-				<!-- Toasts, one of each type, above the dialog as Nextcloud
-				     shows them. -->
-				<div class="nl-mini__toasts" aria-hidden="true">
-					<span class="nl-mini__toast nl-mini__toast--success"><span class="nl-mini__toast-text"></span></span>
-					<span class="nl-mini__toast nl-mini__toast--error"><span class="nl-mini__toast-text"></span></span>
-					<span class="nl-mini__toast nl-mini__toast--warning"><span class="nl-mini__toast-text"></span></span>
-					<span class="nl-mini__toast nl-mini__toast--info"><span class="nl-mini__toast-text"></span></span>
-				</div>
-			</div>
-		</div>
-
-		<!-- Login-page preview -->
-		<div class="nldesign-preview-stage" data-view="login" hidden>
-			<div class="nl-login">
-				<div class="nl-login__logo"></div>
-				<div class="nl-login__card">
-					<span class="nl-login__field"><span class="nl-login__placeholder"></span></span>
-					<span class="nl-login__field"><span class="nl-login__placeholder"></span></span>
-					<button type="button" class="nl-btn nl-btn--primary nl-login__submit"><?php p($l->t('Log in')); ?></button>
-				</div>
-				<div class="nl-login__slogan"><?php p($l->t('A safe home for all your data')); ?></div>
-			</div>
-		</div>
-	</div>
-
-	<!-- Token Editor Panel — mounted by admin.js -->
-	<div id="nldesign-token-editor" style="margin-top:2em">
-		<p class="settings-hint"><?php p($l->t('Loading token editor…')); ?></p>
-	</div>
 
 	<?php // phpcs:disable Generic.Files.LineLength -- the panel keeps the board's markup on one line per element. ?>
-	<!-- Own tokens (TqEigenTokens), a panel of this page at #own-tokens (design.md): your own
+	<!-- Own tokens (TqOwnTokens), a panel of this page at #own-tokens (design.md): your own
 	     tokens and the deprecations list (authoring-token-lifecycle). js/ownTokens.js draws the
 	     tables and opens the dialogs below; js/admin-own-tokens-panel.js writes the counts. -->
 	<section class="thematiq-panel thematiq-own-tokens-panel nldesign-own-tokens" id="nldesign-own-tokens" data-thematiq-panel="own-tokens" aria-labelledby="thematiq-page-title" hidden>
@@ -2070,7 +2606,7 @@ if ($_['mockUi'] === true) {
 						<span class="thematiq-panel__fact-hint thematiq-css-panel__lead"><?php p($l->t('Add your own token, such as a brand accent. The name starts with --nldesign-org-. Custom CSS and apps can read it straight away, for example var(--nldesign-org-brand-accent).')); ?></span>
 					</div>
 					<div class="nldesign-audit-scroll" tabindex="0" role="region" aria-label="<?php p($l->t('Your own tokens')); ?>">
-						<table class="nldesign-audit-table thematiq-own-tokens-panel__table">
+						<table data-column-controls class="nldesign-audit-table thematiq-own-tokens-panel__table">
 							<thead><tr><th scope="col"><?php p($l->t('Token')); ?></th><th scope="col"><?php p($l->t('Kind')); ?></th><th scope="col"><?php p($l->t('Value')); ?></th><th scope="col"><?php p($l->t('Description')); ?></th><th scope="col"><span class="hidden-visually"><?php p($l->t('Actions')); ?></span></th></tr></thead>
 							<tbody class="nldesign-own-token-list" id="nldesign-own-token-list"></tbody>
 						</table>
@@ -2078,7 +2614,7 @@ if ($_['mockUi'] === true) {
 					<div class="thematiq-css-panel__actions">
 						<span class="thematiq-panel__fact-hint thematiq-own-tokens-panel__count"></span>
 						<span class="thematiq-preview__spacer"></span>
-						<button type="button" id="nldesign-own-token-add" class="thematiq-groups-panel__add"><?php p($l->t('Add token')); ?></button>
+						<button type="button" id="nldesign-own-token-add" data-thematiq-icon="plus" class="thematiq-groups-panel__add"><?php p($l->t('Add token')); ?></button>
 					</div>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-fonts-panel__card" aria-labelledby="nldesign-deprecations-heading">
@@ -2087,7 +2623,7 @@ if ($_['mockUi'] === true) {
 						<span class="thematiq-panel__fact-hint thematiq-css-panel__lead"><?php p($l->t('Tell the teams that use the house style that a token is going away: which token replaces it and when it can be removed. Deprecating never changes a value.')); ?></span>
 					</div>
 					<div class="nldesign-audit-scroll" tabindex="0" role="region" aria-label="<?php p($l->t('Deprecated tokens')); ?>">
-						<table class="nldesign-audit-table thematiq-own-tokens-panel__table">
+						<table data-column-controls class="nldesign-audit-table thematiq-own-tokens-panel__table">
 							<thead><tr><th scope="col"><?php p($l->t('Token')); ?></th><th scope="col"><?php p($l->t('Severity')); ?></th><th scope="col"><?php p($l->t('Replacement')); ?></th><th scope="col"><?php p($l->t('Message')); ?></th><th scope="col"><span class="hidden-visually"><?php p($l->t('Actions')); ?></span></th></tr></thead>
 							<tbody class="nldesign-deprecations" id="nldesign-deprecation-list"></tbody>
 						</table>
@@ -2095,7 +2631,7 @@ if ($_['mockUi'] === true) {
 					<div class="thematiq-css-panel__actions">
 						<span class="thematiq-panel__fact-hint thematiq-own-tokens-panel__deprecated"></span>
 						<span class="thematiq-preview__spacer"></span>
-						<button type="button" id="nldesign-deprecation-add" class="thematiq-groups-panel__add"><?php p($l->t('Deprecate token')); ?></button>
+						<button type="button" id="nldesign-deprecation-add" data-thematiq-icon="deprecate" class="thematiq-groups-panel__add"><?php p($l->t('Deprecate token')); ?></button>
 					</div>
 					<p id="nldesign-own-tokens-status" class="thematiq-panel__fact-hint" role="status" aria-live="polite"></p>
 				</section>
@@ -2103,13 +2639,13 @@ if ($_['mockUi'] === true) {
 			<aside class="thematiq-panel__aside" aria-label="<?php p($l->t('Explanation')); ?>">
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-own-tokens-css-title">
 					<h2 id="thematiq-own-tokens-css-title" class="thematiq-panel__card-title"><?php p($l->t('Use in custom CSS')); ?></h2>
-					<code class="thematiq-log-panel__code">.zd-banner { border-top: 4px solid var(--nldesign-org-brand-accent); }</code>
+					<code class="thematiq-code-block">.zd-banner { border-top: 4px solid var(--nldesign-org-brand-accent); }</code>
 					<a href="#css" class="thematiq-bundle-panel__link"><?php p($l->t('To custom CSS')); ?></a>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-own-tokens-apps-title">
 					<h2 id="thematiq-own-tokens-apps-title" class="thematiq-panel__card-title"><?php p($l->t('For apps')); ?></h2>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('Apps read the list of deprecated tokens through the API and show a notice to their developers.')); ?></p>
-					<code class="thematiq-log-panel__code">/apps/thematiq/api/token-deprecations</code>
+					<code class="thematiq-code-block">/apps/thematiq/api/token-deprecations</code>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-css-panel__aside-card" aria-labelledby="thematiq-own-tokens-rules-title">
 					<h2 id="thematiq-own-tokens-rules-title" class="thematiq-panel__card-title"><?php p($l->t('Rules for a name')); ?></h2>
@@ -2126,8 +2662,8 @@ if ($_['mockUi'] === true) {
 	<?php // phpcs:enable Generic.Files.LineLength ?>
 
 	<?php // phpcs:disable Generic.Files.LineLength -- the dialogs keep the board's markup on one line per element. ?>
-	<!-- Add a token and Deprecate a token, drawn as the TqTokenToevoegen and
-	     TqTokenUitfaseren boards in the admin dialog frame (css/admin-dialog.css).
+	<!-- Add a token and Deprecate a token, drawn as the TqAddToken and
+	     TqDeprecateToken boards in the admin dialog frame (css/admin-dialog.css).
 	     js/ownTokens.js opens, fills and saves them. -->
 	<dialog id="nldesign-own-token-dialog" class="nldesign-own-dialog thematiq-admin-dialog" aria-labelledby="nldesign-own-token-dialog-title" style="max-width: min(640px, calc(100vw - 32px))">
 		<form method="dialog" class="thematiq-admin-dialog__form">
@@ -2181,13 +2717,13 @@ if ($_['mockUi'] === true) {
 				</div>
 				<div class="thematiq-admin-dialog__usage">
 					<span><?php p($l->t('How to use it')); ?></span>
-					<code class="nldesign-own-token-usage">background: var(--nldesign-org-…);</code>
+					<code class="thematiq-code-block nldesign-own-token-usage">background: var(--nldesign-org-…);</code>
 				</div>
 				<p class="nldesign-dialog-error thematiq-admin-dialog__error" role="alert"></p>
 			</div>
 			<div class="thematiq-admin-dialog__foot">
 				<button type="button" class="thematiq-admin-dialog__button thematiq-admin-dialog__button--secondary nldesign-dialog-cancel"><?php p($l->t('Cancel')); ?></button>
-				<button type="submit" class="thematiq-admin-dialog__button thematiq-admin-dialog__button--primary"><?php p($l->t('Save token')); ?></button>
+				<button type="submit" class="thematiq-admin-dialog__button thematiq-admin-dialog__button--primary" data-thematiq-icon="check"><?php p($l->t('Save token')); ?></button>
 			</div>
 		</form>
 	</dialog>
@@ -2236,24 +2772,10 @@ if ($_['mockUi'] === true) {
 			</div>
 			<div class="thematiq-admin-dialog__foot">
 				<button type="button" class="thematiq-admin-dialog__button thematiq-admin-dialog__button--secondary nldesign-dialog-cancel"><?php p($l->t('Cancel')); ?></button>
-				<button type="submit" class="thematiq-admin-dialog__button thematiq-admin-dialog__button--primary"><?php p($l->t('Save deprecation')); ?></button>
+				<button type="submit" class="thematiq-admin-dialog__button thematiq-admin-dialog__button--primary" data-thematiq-icon="check"><?php p($l->t('Save deprecation')); ?></button>
 			</div>
 		</form>
 	</dialog>
 	<?php // phpcs:enable Generic.Files.LineLength ?>
 
-	<!-- The external apps of the apps menu live in the menu settings
-	     (apps-menu-create-pins-settings); this block only points there. -->
-	<div class="nldesign-external-apps" id="nldesign-external-apps" style="margin-top:2em">
-		<h3><?php p($l->t('External apps in the apps menu')); ?></h3>
-		<p class="settings-hint">
-			<?php p($l->t('Add, change or remove external apps in the apps menu: Menu settings, Menu items.')); ?>
-		</p>
-	</div>
-
-	<p class="nldesign-info">
-		<a href="https://nldesignsystem.nl/" target="_blank" rel="noopener noreferrer">
-			<?php p($l->t('Learn more about NL Design System')); ?> ↗
-		</a>
-	</p>
 </div>

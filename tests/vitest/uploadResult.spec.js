@@ -1,5 +1,5 @@
 /**
- * Unit tests for js/lib/uploadResult.js, the model of the TqSetUploaden upload result.
+ * Unit tests for js/lib/uploadResult.js, the model of the TqUploadSet upload result.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>

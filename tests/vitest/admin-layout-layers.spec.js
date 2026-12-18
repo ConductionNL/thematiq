@@ -129,6 +129,8 @@ describe('admin.js layout layers', () => {
 			brandStripePlacement: 'both',
 			loginWatermark: 'on',
 			headerStyle: '',
+			brandStripeEdge: '',
+			workplaceBarLogo: '',
 		})
 	})
 
@@ -141,6 +143,8 @@ describe('admin.js layout layers', () => {
 				headerStyle: 'workplace',
 				brandStripe: true,
 				brandStripePlacement: 'header',
+				brandStripeEdge: 'top',
+				workplaceBarLogo: 'wordmark',
 				navigationWidth: 300,
 				navigationActiveStyle: 'soft',
 			},
@@ -150,6 +154,8 @@ describe('admin.js layout layers', () => {
 		expect(layers()).toEqual([
 			'brand-stripe',
 			'brand-stripe-header-only',
+			'brand-stripe-top',
+			'header-bar-logo-wordmark',
 			'header-workplace',
 			'login-watermark-off',
 			'navigation-active-soft',

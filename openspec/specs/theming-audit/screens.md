@@ -1,11 +1,11 @@
 # Screens
 
-- TqEigenSets https://identity.conduction.nl/screens/board?id=thematiq/TqEigenSets
-- TqEigenTokens https://identity.conduction.nl/screens/board?id=thematiq/TqEigenTokens
-- TqLogboek https://identity.conduction.nl/screens/board?id=thematiq/TqLogboek
-- TqMerkenKiezen https://identity.conduction.nl/screens/board?id=thematiq/TqMerkenKiezen
-- TqTokenToevoegen https://identity.conduction.nl/screens/board?id=thematiq/TqTokenToevoegen
-- TqTokenUitfaseren https://identity.conduction.nl/screens/board?id=thematiq/TqTokenUitfaseren
-- TqVersieHerstellen https://identity.conduction.nl/screens/board?id=thematiq/TqVersieHerstellen
-- TqOverridesOpslaan https://identity.conduction.nl/screens/board?id=thematiq/TqOverridesOpslaan
-- TqWissels https://identity.conduction.nl/screens/board?id=thematiq/TqWissels
+- TqOwnSets https://identity.conduction.nl/screens/board?id=thematiq/TqOwnSets
+- TqOwnTokens https://identity.conduction.nl/screens/board?id=thematiq/TqOwnTokens
+- TqLog https://identity.conduction.nl/screens/board?id=thematiq/TqLog
+- TqChooseBrands https://identity.conduction.nl/screens/board?id=thematiq/TqChooseBrands
+- TqAddToken https://identity.conduction.nl/screens/board?id=thematiq/TqAddToken
+- TqDeprecateToken https://identity.conduction.nl/screens/board?id=thematiq/TqDeprecateToken
+- TqRestoreVersion https://identity.conduction.nl/screens/board?id=thematiq/TqRestoreVersion
+- TqSaveOverrides https://identity.conduction.nl/screens/board?id=thematiq/TqSaveOverrides
+- TqSwitches https://identity.conduction.nl/screens/board?id=thematiq/TqSwitches

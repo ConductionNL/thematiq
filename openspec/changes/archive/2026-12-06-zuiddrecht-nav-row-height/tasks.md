@@ -1,0 +1,4 @@
+- [x] zuiddrecht.css: the 42px :root row rule removed; entry, link and label at 34px / 14px (decision 5 Dec 11:10Z)
+- [x] e2e same-shell-every-page "Files has the boards' navigation" (zuiddrecht: row 34px, label 14px) green
+- [x] design-system: DqSidebar and AppSidebar boards redrawn to 34px rows at 14px (design-system#1378)
+- [x] Measure zuiddrecht DqSidebar on a workspace-demo runner (reproduced on the sandbox stack, live-1, 6 Dec 2026, NC 34.0.6 + PostgreSQL 16, dossiq development 60a4f900, compdiff from design-system main --ds zuiddrecht --chrome nav, set zuiddrecht: Dashboard, All cases, Work board, Tasks, Organisations, Queue 34/34px at 14/14px. Other flags noted to the coordinator: item radius 8 against 0, weight 500 against 400, New case 42 against 34)

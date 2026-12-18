@@ -298,7 +298,7 @@ class ThemePreviewService {
 	 *
 	 * @throws RestrictedSetNotConfirmedException When the previewed set lost its confirmation.
 	 */
-	private function adminPreview(string $uid, string $activeTokenSet): array|null {
+	private function adminPreview(string $uid, string $activeTokenSet): ?array {
 		$previewTokenSet = $this->config->getUserValue($uid, Application::APP_ID, self::USER_KEY_TOKEN_SET, '');
 		if ($previewTokenSet === '') {
 			return null;
@@ -340,7 +340,7 @@ class ThemePreviewService {
 	 *
 	 * @return int|null The expiry, or null when it has passed.
 	 */
-	private function liveExpiry(string $uid): int|null {
+	private function liveExpiry(string $uid): ?int {
 		$expiresAt = (int)$this->config->getUserValue($uid, Application::APP_ID, self::USER_KEY_EXPIRES_AT, '0');
 		if ($expiresAt <= time()) {
 			return null;

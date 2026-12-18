@@ -10,6 +10,16 @@
       "script": {
         "type": "text/javascript",
         "exec": [
+          "// cookie jar: a non-admin request must not ride the admin session (Newman keeps the oc_session cookie of earlier admin basic-auth calls and Nextcloud prefers the session).",
+          "(function () {",
+          "    const auth = pm.request.auth;",
+          "    const user = auth && auth.type === 'basic' ? (auth.parameters().get('username') || '') : null;",
+          "    const admin = pm.variables.get('adminUser') || 'admin';",
+          "    if (auth && auth.type === 'basic' && pm.variables.replaceIn(user) === admin) { return; }",
+          "    if ((!auth || auth.type === 'inherit') && !true) { return; }",
+          "    const url = pm.variables.replaceIn(pm.request.url.toString());",
+          "    pm.cookies.jar().clear(url, function () {});",
+          "})();",
           "// Honour the snake_case variable names the shared CI workflow passes.",
           "//",
           "// ConductionNL/.github .github/workflows/quality.yml (job `newman`) runs",
@@ -488,7 +498,14 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('unknown preview -> 404', () => pm.response.to.have.status(404));",
-                  "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));"
+                  "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 404) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -544,7 +561,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));"
+                  "pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 401) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -580,7 +604,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('anonymous write rejected 401', () => pm.response.to.have.status(401));"
+                  "pm.test('anonymous write rejected 401', () => pm.response.to.have.status(401));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 401) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -746,17 +777,16 @@
           }
         },
         {
-          "name": "Set menu-labels (200, status ok)",
+          "name": "Set Show titles in the top bar (200, menu defaults)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('menu labels set (200)', () => pm.response.to.have.status(200));",
+                  "pm.test('top bar titles set (200)', () => pm.response.to.have.status(200));",
                   "const b = pm.response.json();",
-                  "pm.test('status ok', () => pm.expect(b.status).to.eql('ok'));",
-                  "pm.test('echoes showMenuLabels true', () => pm.expect(b.showMenuLabels).to.eql(true));"
+                  "pm.test('the defaults hold topBarTitles true', () => pm.expect(b.defaults.topBarTitles).to.eql(true));"
                 ]
               }
             }
@@ -794,10 +824,10 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"showMenuLabels\": true\n}"
+              "raw": "{\n  \"settings\": {\n    \"topBarTitles\": true\n  }\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/index.php/apps/thematiq/settings/menulabels",
+              "raw": "{{baseUrl}}/index.php/apps/thematiq/app-menu/defaults",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -805,8 +835,8 @@
                 "index.php",
                 "apps",
                 "thematiq",
-                "settings",
-                "menulabels"
+                "app-menu",
+                "defaults"
               ]
             }
           }
@@ -819,7 +849,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));"
+                  "pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 401) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -855,7 +892,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('anonymous write rejected 401', () => pm.response.to.have.status(401));"
+                  "pm.test('anonymous write rejected 401', () => pm.response.to.have.status(401));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 401) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -1030,7 +1074,14 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('non-object overrides -> 400', () => pm.response.to.have.status(400));",
-                  "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));"
+                  "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 400) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -1223,7 +1274,15 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('wrong dark value -> 400', () => pm.response.to.have.status(400));"
+                  "pm.test('wrong dark value -> 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 400) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+                  "    pm.expect(b[\"rejected\"]).to.be.an('object');",
+                  "});"
                 ]
               }
             }
@@ -1466,7 +1525,14 @@
                   "// uploaded'), not a 500. Asserts the upload validation contract boundary",
                   "// without driving the in-browser file-picker flow (covered by Playwright).",
                   "pm.test('no file -> 400', () => pm.response.to.have.status(400));",
-                  "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));"
+                  "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 400) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -1522,7 +1588,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));"
+                  "pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 401) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -1558,7 +1631,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('anonymous write rejected 401', () => pm.response.to.have.status(401));"
+                  "pm.test('anonymous write rejected 401', () => pm.response.to.have.status(401));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 401) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -1608,7 +1688,14 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('no file -> 400', () => pm.response.to.have.status(400));",
-                  "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));"
+                  "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 400) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -1675,7 +1762,14 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('no name -> 400', () => pm.response.to.have.status(400));",
-                  "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));"
+                  "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 400) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -1819,7 +1913,14 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('collision -> 409', () => pm.response.to.have.status(409));",
-                  "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));"
+                  "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 409) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -2095,7 +2196,14 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('malformed json -> 422', () => pm.response.to.have.status(422));",
-                  "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));"
+                  "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 422) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -2283,7 +2391,14 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('unknown export -> 404', () => pm.response.to.have.status(404));",
-                  "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));"
+                  "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 404) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -2397,7 +2512,14 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('non-custom id -> 400', () => pm.response.to.have.status(400));",
-                  "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));"
+                  "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 400) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -2454,7 +2576,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('anonymous upload rejected 401', () => pm.response.to.have.status(401));"
+                  "pm.test('anonymous upload rejected 401', () => pm.response.to.have.status(401));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 401) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -2501,7 +2630,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('anonymous list rejected 401', () => pm.response.to.have.status(401));"
+                  "pm.test('anonymous list rejected 401', () => pm.response.to.have.status(401));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 401) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -2807,6 +2943,13 @@
                 "exec": [
                   "pm.test('anonymous/non-admin rejected (401 or 412)', () => {",
                   "  pm.expect(pm.response.code).to.be.oneOf([401, 412]);",
+                  "});",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 401) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"message\"]).to.be.a(\"string\");",
                   "});"
                 ]
               }
@@ -2845,6 +2988,13 @@
                 "exec": [
                   "pm.test('anonymous/non-admin rejected (401 or 412)', () => {",
                   "  pm.expect(pm.response.code).to.be.oneOf([401, 412]);",
+                  "});",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 401) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"message\"]).to.be.a(\"string\");",
                   "});"
                 ]
               }
@@ -2968,7 +3118,18 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));"
+                  "pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 401) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+                  "    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+                  "    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+                  "    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+                  "    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -3083,7 +3244,18 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));"
+                  "pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 401) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+                  "    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+                  "    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+                  "    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+                  "    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -3556,7 +3728,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('deprecated (200)', () => pm.response.to.have.status(200));"
+                  "pm.test('deprecated (200)', () => pm.response.to.have.status(200));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 200) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b[\"deprecation\"]).to.be.an('object');",
+                  "    pm.expect(b[\"status\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -3678,7 +3857,18 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));"
+                  "pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 401) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+                  "    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+                  "    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+                  "    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+                  "    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -3718,7 +3908,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));"
+                  "pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 401) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -3759,7 +3956,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('withdrawn (200)', () => pm.response.to.have.status(200));"
+                  "pm.test('withdrawn (200)', () => pm.response.to.have.status(200));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 200) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b).to.have.property(\"deprecation\");",
+                  "    pm.expect(b[\"status\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -3816,7 +4020,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('removed (200)', () => pm.response.to.have.status(200));"
+                  "pm.test('removed (200)', () => pm.response.to.have.status(200));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 200) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b[\"status\"]).to.be.a(\"string\");",
+                  "    pm.expect(b).to.have.property(\"token\");",
+                  "});"
                 ]
               }
             }
@@ -3873,7 +4084,15 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('unknown -> 404', () => pm.response.to.have.status(404));"
+                  "pm.test('unknown -> 404', () => pm.response.to.have.status(404));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 404) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+                  "    pm.expect(b[\"field\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -3997,7 +4216,14 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('unknown -> 404', () => pm.response.to.have.status(404));",
-                  "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));"
+                  "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 404) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -4054,7 +4280,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));"
+                  "pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 401) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -4297,7 +4530,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));"
+                  "pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 401) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -4338,7 +4578,13 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('removed (200)', () => pm.response.to.have.status(200));"
+                  "pm.test('removed (200)', () => pm.response.to.have.status(200));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 200) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b[\"status\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -4395,7 +4641,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('unknown -> 404', () => pm.response.to.have.status(404));"
+                  "pm.test('unknown -> 404', () => pm.response.to.have.status(404));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 404) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -4524,7 +4777,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('unknown brand -> 422', () => pm.response.to.have.status(422));"
+                  "pm.test('unknown brand -> 422', () => pm.response.to.have.status(422));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 422) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -4653,7 +4913,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('exists -> 409', () => pm.response.to.have.status(409));"
+                  "pm.test('exists -> 409', () => pm.response.to.have.status(409));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 409) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -4783,7 +5050,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('unknown -> 404', () => pm.response.to.have.status(404));"
+                  "pm.test('unknown -> 404', () => pm.response.to.have.status(404));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 404) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -4848,7 +5122,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));"
+                  "pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 401) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -4898,7 +5179,13 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('deleted (200)', () => pm.response.to.have.status(200));"
+                  "pm.test('deleted (200)', () => pm.response.to.have.status(200));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 200) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b[\"status\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -4955,7 +5242,13 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('deleted (200)', () => pm.response.to.have.status(200));"
+                  "pm.test('deleted (200)', () => pm.response.to.have.status(200));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 200) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b[\"status\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -5020,7 +5313,15 @@
                   "// The original token_set must be a valid id (it was read live), so this",
                   "// restore is a 200. If the instance had never set one, the capability",
                   "// defaults to 'nextcloud' which is also valid.",
-                  "pm.test('token set restored (200)', () => pm.response.to.have.status(200));"
+                  "pm.test('token set restored (200)', () => pm.response.to.have.status(200));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 200) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b[\"nextcloudFollowed\"]).to.be.a(\"boolean\");",
+                  "    pm.expect(b[\"status\"]).to.be.a(\"string\");",
+                  "    pm.expect(b[\"tokenSet\"]).to.be.a(\"string\");",
+                  "});"
                 ]
               }
             }
@@ -5095,7 +5396,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('overrides restored (200)', () => pm.response.to.have.status(200));"
+                  "pm.test('overrides restored (200)', () => pm.response.to.have.status(200));",
+                  "pm.test(\"the body has the recorded shape\", function () {",
+                  "    if (pm.response.code !== 200) { return; }",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b[\"status\"]).to.be.a(\"string\");",
+                  "    pm.expect(b[\"written\"]).to.be.a(\"number\");",
+                  "});"
                 ]
               }
             }

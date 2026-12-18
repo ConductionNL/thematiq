@@ -43,6 +43,32 @@ test.describe('admin-settings', () => {
 		await page?.context().close()
 	})
 
+	/**
+	 * Run checks with one tab of the page open, then return to General. The
+	 * page is in tabs (REQ-ASET-101), so a control on another tab is only
+	 * visible with that tab open; the shared page goes back to General so
+	 * the tests after this one see the page as it arrives.
+	 *
+	 * @param {string} id The tab's fragment.
+	 * @param {Function} checks The checks to run on that tab.
+	 */
+	async function onTab(id: string, checks: () => Promise<void>): Promise<void> {
+		const opened = async (tab: string): Promise<void> => {
+			await page.evaluate((hash) => {
+				window.location.hash = hash
+			}, tab)
+			await expect(
+				page.locator('[data-thematiq-tab-button="' + tab + '"]'),
+			).toHaveAttribute('aria-selected', 'true')
+		}
+		await opened(id)
+		try {
+			await checks()
+		} finally {
+			await opened('general')
+		}
+	}
+
 	// The shared page is not the test's own `page` fixture, so Playwright
 	// takes no screenshot of it on a failure; this one does.
 	test.afterEach(async ({}, testInfo) => {
@@ -62,8 +88,10 @@ test.describe('admin-settings', () => {
 		// @e2e openspec/specs/admin-settings/spec.md#settings-panel-appears-in-admin-area
 		'Settings panel appears in admin area',
 		async () => {
-			const heading = page.locator('h2:has-text("Thematiq")')
-			await expect(heading).toBeVisible()
+			// The section opens with the version card ("Version information"
+			// since the TqTheming board), no longer with a "Thematiq" heading.
+			await expect(page.locator('#nldesign-settings')).toBeVisible()
+			await expect(page.locator('#thematiq-version-card-title')).toBeVisible()
 		},
 	)
 
@@ -71,14 +99,20 @@ test.describe('admin-settings', () => {
 		// @e2e openspec/specs/admin-settings/spec.md#settings-panel-position-relative-to-nextcloud-theming
 		'Settings panel position relative to Nextcloud theming',
 		async () => {
-			// Both sections are present — the native "Theming" heading and the
-			// NL Design heading, which must come after.
-			const sections = page.locator('main h2')
-			const texts = await sections.allTextContents()
-			const themeIdx = texts.findIndex((t) => /^Theming/.test(t.trim()))
-			const nlIdx = texts.findIndex((t) => /Thematiq/.test(t))
-			expect(themeIdx).toBeGreaterThanOrEqual(0)
-			expect(nlIdx).toBeGreaterThan(themeIdx)
+			// Both sections are present: the native "Theming" heading, and the
+			// Thematiq section, which must come after it.
+			const after = await page.evaluate(() => {
+				const native = [...document.querySelectorAll('main h2')].find((h) =>
+					/^Theming/.test(h.textContent.trim()),
+				)
+				const own = document.getElementById('nldesign-settings')
+				if (!native || !own) return null
+				return Boolean(
+					native.compareDocumentPosition(own)
+					& Node.DOCUMENT_POSITION_FOLLOWING,
+				)
+			})
+			expect(after).toBe(true)
 		},
 	)
 
@@ -174,7 +208,7 @@ test.describe('admin-settings', () => {
 		'Preview box renders with token set colors',
 		async ({ page }) => {
 			// Its own page: opening the Buttons & Status tab changes the page.
-			await page.goto(THEMING_URL)
+			await page.goto(THEMING_URL + '#components')
 			await page.waitForLoadState('domcontentloaded')
 			// Live preview is rendered as `.nldesign-preview` (id #nldesign-preview)
 			// containing app/login `.nldesign-preview-stage` shells. The primary
@@ -210,8 +244,10 @@ test.describe('admin-settings', () => {
 			const checkbox = page.locator('#nldesign-hide-slogan')
 			await expect(checkbox).toBeAttached()
 			const label = page.locator('label[for="nldesign-hide-slogan"]')
-			await expect(label).toBeVisible()
-			await expect(label).toContainText('Hide Nextcloud slogan')
+			await onTab('layout', async () => {
+				await expect(label).toBeVisible()
+			})
+			await expect(label).toContainText('Hide the Nextcloud slogan')
 		},
 	)
 
@@ -225,7 +261,7 @@ test.describe('admin-settings', () => {
 		async () => {
 			const label = page.locator('label[for="nldesign-hide-slogan"]')
 			await expect(label).toContainText(
-				'Hide Nextcloud slogan/payoff on login page',
+				'Hide the Nextcloud slogan on the login page',
 			)
 			// label[for] links it to the checkbox — WCAG SC 1.3.1
 			const checkbox = page.locator('#nldesign-hide-slogan')
@@ -264,8 +300,12 @@ test.describe('admin-settings', () => {
 			const checkbox = page.locator('#nldesign-show-menu-labels')
 			await expect(checkbox).toBeAttached()
 			const label = page.locator('label[for="nldesign-show-menu-labels"]')
-			await expect(label).toBeVisible()
-			await expect(label).toContainText('Show text labels in app menu')
+			await onTab('layout', async () => {
+				await expect(label).toBeVisible()
+			})
+			// apps-menu-show-titles (#2187) replaced the old 'text labels' option
+			// with 'Show titles in the top bar' on the same switch.
+			await expect(label).toContainText('Show titles in the top bar')
 		},
 	)
 
@@ -278,8 +318,10 @@ test.describe('admin-settings', () => {
 		'Show menu labels checkbox label text and accessibility',
 		async () => {
 			const label = page.locator('label[for="nldesign-show-menu-labels"]')
-			await expect(label).toContainText(
-				'Show text labels in app menu (hide icons)',
+			await expect(label).toContainText('Show titles in the top bar')
+			await expect(page.locator('#nldesign-show-menu-labels')).toHaveAttribute(
+				'aria-describedby',
+				'nldesign-show-menu-labels-help',
 			)
 			const checkbox = page.locator('#nldesign-show-menu-labels')
 			await expect(checkbox).toBeAttached()
@@ -311,8 +353,14 @@ test.describe('admin-settings', () => {
 	test(
 		// @e2e openspec/specs/admin-settings/spec.md#nl-design-system-info-link-rendered
 		'NL Design System info link rendered',
-		async () => {
-			const link = page.locator('a[href="https://nldesignsystem.nl/"]')
+		async ({ page }) => {
+			// The link is the token editor card's last line (#2557), so it is
+			// on the Components and tokens panel, drawn once the editor renders.
+			await page.goto(THEMING_URL + '#components')
+			await page.waitForLoadState('domcontentloaded')
+			const link = page.locator(
+				'#nldesign-token-editor a[href="https://nldesignsystem.nl/"]',
+			)
 			await expect(link).toBeVisible()
 			await expect(link).toHaveAttribute('target', '_blank')
 			await expect(link).toHaveAttribute('rel', /noopener/)
@@ -350,7 +398,7 @@ test.describe('admin-settings', () => {
 		'Admin with valid session can access settings page',
 		async () => {
 			await expect(page).not.toHaveURL(/login/)
-			await expect(page.locator('h2:has-text("Thematiq")')).toBeVisible()
+			await expect(page.locator('#nldesign-settings')).toBeVisible()
 		},
 	)
 
@@ -383,10 +431,21 @@ test.describe('admin-settings', () => {
 		// @e2e openspec/specs/admin-settings/spec.md#settings-hint-rendered
 		'Settings hint text rendered',
 		async () => {
-			const hint = page.locator('.nldesign-settings-header__line').filter({
-				hasText: 'Choose a token set from a Dutch government body as a base',
-			})
-			await expect(hint).toBeVisible()
+			const card = page.locator('#thematiq-version-card')
+			await expect(
+				card.getByRole('heading', { name: 'Version information' }),
+			).toBeVisible()
+			for (const row of [
+				'Version',
+				'Configured version',
+				'Nextcloud',
+				'First-time setup',
+				'Support',
+			]) {
+				await expect(
+					card.locator('dt', { hasText: new RegExp(`^${row}$`) }),
+				).toBeVisible()
+			}
 		},
 	)
 

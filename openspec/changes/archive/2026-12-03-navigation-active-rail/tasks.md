@@ -1,0 +1,5 @@
+- [x] `rail` accepted by `navigation_active_style`, stylesheet emitted for it
+- [x] css/navigation-active-rail.css
+- [x] Admin option, live preview layer, en/nl strings
+- [x] frankendesk layout `rail`
+- [x] PHPUnit and vitest

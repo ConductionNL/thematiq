@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\AppInfo\Application;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -62,6 +63,27 @@ class LoginCopyService {
 	public const SCRIPT = 'login-copy';
 
 	/**
+	 * The login grid's bundle under js/ (src/loginGrid.js, built by webpack).
+	 *
+	 * @var string
+	 */
+	public const GRID_SCRIPT = 'vendor/loginGrid';
+
+	/**
+	 * The hex wave's bundle under js/ (src/loginHexWave.js, built by webpack).
+	 *
+	 * @var string
+	 */
+	public const HEX_WAVE_SCRIPT = 'vendor/loginHexWave';
+
+	/**
+	 * The guest pages' footer script under `js/`, without the extension.
+	 *
+	 * @var string
+	 */
+	public const GUEST_FOOTER_SCRIPT = 'guest-footer';
+
+	/**
 	 * The app config key an administrator overrides the set's copy in.
 	 *
 	 * @var string
@@ -74,13 +96,23 @@ class LoginCopyService {
 	 * @var array<int, string>
 	 */
 	public const KEYS = [
+		'brand_name',
+		'brand_tagline',
 		'title',
 		'subtitle',
 		'sso_label',
+		'sso_hint',
+		'sso_icon',
 		'username_label',
+		'password_label',
+		'remember_label',
+		'remember_default',
 		'submit_label',
 		'reset_label',
+		'reset_place',
+		'device_label',
 		'divider',
+		'parts_label',
 		'footer',
 		'footer_hint',
 		'footer_link_label',
@@ -138,6 +170,34 @@ class LoginCopyService {
 	}//end injectForLogin()
 
 	/**
+	 * Every guest page's entry (the login page, an error page, a public share,
+	 * the password reset, maintenance): in the light workplace the footer line
+	 * joins the organisation's name and the slogan with a middle dot, as the
+	 * boards draw it, where Nextcloud writes a dash. Fails open.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-joins-the-guest-footer-with-a-middle-dot
+	 */
+	public function injectGuestFooter(): void {
+		if ($this->groupTheming === null || $this->layoutOptions === null) {
+			return;
+		}
+
+		try {
+			$tokenSet = $this->groupTheming->resolveTokenSetForRequest(appBrandSet: null);
+			if ($this->layoutOptions->workplaceLayout(tokenSet: $tokenSet) === LayoutOptionsService::LAYOUT_LIGHT) {
+				$this->emitGuestFooterScript();
+			}
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'thematiq: the guest footer could not resolve the token set; the footer keeps Nextcloud\'s dash.',
+				['app' => Application::APP_ID, 'exception' => $e]
+			);
+		}
+	}//end injectGuestFooter()
+
+	/**
 	 * The copy for a page rendered with this token set, in this language.
 	 *
 	 * The set's `login` block first, then the administrator's override on top
@@ -147,7 +207,8 @@ class LoginCopyService {
 	 * @param string $tokenSet The token set the page renders with.
 	 * @param string $language The request's language code, e.g. `nl` or `en_GB`.
 	 *
-	 * @return array<string, string> The resolved copy, keyed in camel case (`ssoLabel`).
+	 * @return array<string, mixed> The resolved copy, keyed in camel case (`ssoLabel`): text values,
+	 *                              plus the structured `parts`, `aside` and `grid` blocks when present.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the pure value rules shared with the not-found page.
 	 *
@@ -161,12 +222,58 @@ class LoginCopyService {
 		$copy = [];
 		foreach ([$fromSet, $fromAdmin] as $source) {
 			if (is_array($source) === true) {
-				$copy = array_replace($copy, $this->sourceCopy(source: $source, language: $language));
+				$copy = $this->applySource(copy: $copy, source: $source, language: $language);
+			}
+		}
+
+		// The administrator's grid for this set replaces the set's as a whole; an empty one removes it.
+		$ownGrid = json_decode($this->sources->config->getAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX . $tokenSet, ''), true);
+		if (is_array($ownGrid) === true) {
+			unset($copy['grid'], $copy['aside']);
+			$grid = LoginGrid::fromSource(source: ['grid' => $ownGrid], language: $language);
+			if ($grid !== null) {
+				$copy['grid'] = $grid;
 			}
 		}
 
 		return $copy;
 	}//end resolveCopy()
+
+	/**
+	 * Lay one source's text values and structured blocks over the copy so far.
+	 *
+	 * @param array<string, mixed> $copy The copy so far.
+	 * @param array<array-key, mixed> $source The set's `login` block or the administrator's override.
+	 * @param string $language The request's language.
+	 *
+	 * @return array<string, mixed> The copy with the source laid over it.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - the Login* classes hold the pure rules of each block.
+	 */
+	private function applySource(array $copy, array $source, string $language): array {
+		$copy = array_replace($copy, $this->sourceCopy(source: $source, language: $language));
+		$blocks = [
+			'parts' => LoginParts::fromSource(source: $source, language: $language),
+			'aside' => LoginAside::fromSource(source: $source, language: $language),
+			'grid' => LoginGrid::fromSource(source: $source, language: $language),
+		];
+		foreach ($blocks as $key => $block) {
+			if ($block !== null) {
+				$copy[$key] = $block;
+			}
+		}
+
+		// The administrator's `hex_wave: {enabled: false}` switches off the set's.
+		if (isset($source['hex_wave']) === true) {
+			unset($copy['hexWave']);
+			$wave = LoginHexWave::fromSource(source: $source);
+			if ($wave !== null) {
+				$copy['hexWave'] = $wave;
+			}
+		}
+
+		return $copy;
+	}//end applySource()
 
 	/**
 	 * The values one source gives that may be shown, in key order, under their camel-case names.
@@ -191,7 +298,9 @@ class LoginCopyService {
 	}//end sourceCopy()
 
 	/**
-	 * Whether a picked value may be shown: any value, and for the footer link only a web address or a path here.
+	 * Whether a picked value may be shown: any value, for the footer link only a web address or a path here,
+	 * for Remember me's default only `on` or `off`, for the reset link's place only `below` or `beside_password`,
+	 * and for the SSO icon only one SVG path.
 	 *
 	 * @param string $key The copy key.
 	 * @param string|null $value The picked value, null when there is none.
@@ -200,9 +309,18 @@ class LoginCopyService {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the pure value rules shared with the not-found page.
 	 */
-	private function isShown(string $key, string|null $value): bool {
+	private function isShown(string $key, ?string $value): bool {
 		if ($value === null) {
 			return false;
+		}
+
+		$choices = ['remember_default' => ['on', 'off'], 'reset_place' => ['below', 'beside_password']];
+		if (isset($choices[$key]) === true) {
+			return in_array($value, $choices[$key], true);
+		}
+
+		if ($key === 'sso_icon') {
+			return LoginParts::isPath(value: $value);
 		}
 
 		return ($key !== 'footer_link_url' || CopyValues::isAddress(value: $value) === true);
@@ -244,13 +362,90 @@ class LoginCopyService {
 	 * @return void
 	 */
 	private function provideCopy(string $tokenSet): void {
-		$l10n = $this->sources->l10nFactory->get(Application::APP_ID);
-		$copy = $this->resolveCopy(tokenSet: $tokenSet, language: $l10n->getLanguageCode());
-		$copy['divider'] = ($copy['divider'] ?? $l10n->t('or'));
+		$copy = $this->copyWithDefaults(tokenSet: $tokenSet);
+
+		// With the grid's bundle the grid draws the panel and the aside is one of its widgets;
+		// without it js/login-copy.js keeps drawing the aside.
+		$gridShown = (isset($copy['grid']) === true && $this->hasGridBundle() === true);
+		$copy = $this->withoutUnshown(copy: $copy, gridShown: $gridShown);
 
 		$this->sources->initialState->provideInitialState(self::STATE_KEY, $copy);
 		$this->emitScript();
+		if ($gridShown === true) {
+			$this->emitGridScript();
+		}
+
+		if (isset($copy['hexWave']) === true) {
+			$this->emitHexWaveScript();
+		}
 	}//end provideCopy()
+
+	/**
+	 * The set's login copy with the divider and the card's own words filled in.
+	 *
+	 * @param string $tokenSet The active token set.
+	 *
+	 * @return array<string, mixed> The copy.
+	 */
+	private function copyWithDefaults(string $tokenSet): array {
+		$l10n = $this->sources->l10nFactory->get(Application::APP_ID);
+		$copy = $this->resolveCopy(tokenSet: $tokenSet, language: $l10n->getLanguageCode());
+		$copy['divider'] = ($copy['divider'] ?? $l10n->t('or'));
+		$copy += $this->cardDefaults(l10n: $l10n);
+
+		return $copy;
+	}//end copyWithDefaults()
+
+	/**
+	 * The copy without the panel that is not drawn: the aside when the grid draws, the grid when not, and the hex wave without its bundle.
+	 *
+	 * @param array<string, mixed> $copy The copy.
+	 * @param bool $gridShown Whether the grid bundle draws the panel.
+	 *
+	 * @return array<string, mixed> The copy to hand to the page.
+	 */
+	private function withoutUnshown(array $copy, bool $gridShown): array {
+		// The grid when its bundle is missing (false, index 0), the aside when the grid draws (true, index 1).
+		unset($copy[['grid', 'aside'][(int)$gridShown]]);
+		if ($this->hasHexWaveBundle() === false) {
+			unset($copy['hexWave']);
+		}
+
+		return $copy;
+	}//end withoutUnshown()
+
+	/**
+	 * The card's own words that Nextcloud draws, in this app's translation:
+	 * the password label, Remember me and the device login. Nextcloud's
+	 * login bundle may lack a translation the rest of the card has (measured
+	 * on the Zuiddrecht demo: "Password", "Remember me" and "Log in with a
+	 * device" stayed English on a Dutch page), so the script writes them in the
+	 * language this app resolved. A word this app has no translation for in
+	 * that language is left out, and Nextcloud's own stays.
+	 *
+	 * @param IL10N $l10n This app's translation for the request.
+	 *
+	 * @return array<string, string> The labels, keyed in camel case.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-every-word-on-the-login-card-follows-the-language
+	 */
+	private function cardDefaults(IL10N $l10n): array {
+		$english = str_starts_with(haystack: strtolower($l10n->getLanguageCode()), needle: 'en');
+		$sources = [
+			'passwordLabel' => 'Password',
+			'rememberLabel' => 'Remember me',
+			'deviceLabel' => 'Log in with a device',
+		];
+		$labels = [];
+		foreach ($sources as $key => $source) {
+			$translated = $l10n->t($source);
+			if ($english === true || $translated !== $source) {
+				$labels[$key] = $translated;
+			}
+		}
+
+		return $labels;
+	}//end cardDefaults()
 
 	/**
 	 * Load js/login-copy.js. A seam, so unit tests need no Nextcloud bootstrap.
@@ -264,4 +459,66 @@ class LoginCopyService {
 	protected function emitScript(): void {
 		\OCP\Util::addScript(application: Application::APP_ID, file: self::SCRIPT);
 	}//end emitScript()
+
+	/**
+	 * Load js/guest-footer.js. A seam, so unit tests need no Nextcloud bootstrap.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - \OCP\Util is the Nextcloud API for asset injection.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-joins-the-guest-footer-with-a-middle-dot
+	 */
+	protected function emitGuestFooterScript(): void {
+		\OCP\Util::addScript(application: Application::APP_ID, file: self::GUEST_FOOTER_SCRIPT);
+	}//end emitGuestFooterScript()
+
+	/**
+	 * Whether the login grid's bundle is built (`npm run build`). Without it
+	 * the page keeps the aside that js/login-copy.js draws.
+	 *
+	 * @return bool True when js/vendor/loginGrid.js exists.
+	 *
+	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+	 */
+	protected function hasGridBundle(): bool {
+		return is_file(dirname(__DIR__, 2) . '/js/' . self::GRID_SCRIPT . '.js');
+	}//end hasGridBundle()
+
+	/**
+	 * Load the login grid's bundle. A seam, so unit tests need no Nextcloud bootstrap.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - \OCP\Util is the Nextcloud API for asset injection.
+	 *
+	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+	 */
+	protected function emitGridScript(): void {
+		\OCP\Util::addScript(application: Application::APP_ID, file: self::GRID_SCRIPT);
+	}//end emitGridScript()
+
+	/**
+	 * Whether the hex wave's bundle is built (`npm run build`). Without it the page keeps its static ground.
+	 *
+	 * @return bool True when js/vendor/loginHexWave.js exists.
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+	 */
+	protected function hasHexWaveBundle(): bool {
+		return is_file(dirname(__DIR__, 2) . '/js/' . self::HEX_WAVE_SCRIPT . '.js');
+	}//end hasHexWaveBundle()
+
+	/**
+	 * Load the hex wave's bundle. A seam, so unit tests need no Nextcloud bootstrap.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - \OCP\Util is the Nextcloud API for asset injection.
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+	 */
+	protected function emitHexWaveScript(): void {
+		\OCP\Util::addScript(application: Application::APP_ID, file: self::HEX_WAVE_SCRIPT);
+	}//end emitHexWaveScript()
 }//end class

@@ -14,8 +14,6 @@
  * @link      https://github.com/ConductionNL/thematiq
  *
  * @spec openspec/specs/admin-settings/spec.md
- * @spec openspec/specs/admin-settings/spec.md
- * @spec openspec/specs/admin-settings/spec.md
  * @spec openspec/specs/admin-settings/spec.md#requirement-session-preview-controls
  * @spec openspec/specs/icon-packs/spec.md
  */
@@ -25,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Settings;
 
 use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Service\AppMenuTopBarTitles;
 use OCA\Thematiq\Service\EmailThemingService;
 use OCA\Thematiq\Service\TokenSetSelectionPolicy;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -38,8 +37,6 @@ use OCP\Settings\IDelegatedSettings;
  * Provides the configuration interface for selecting design token sets.
  * Implements IDelegatedSettings so AuthorizedAdminSetting can reference this class.
  *
- * @spec openspec/specs/admin-settings/spec.md
- * @spec openspec/specs/admin-settings/spec.md
  * @spec openspec/specs/admin-settings/spec.md
  */
 class Admin implements IDelegatedSettings {
@@ -164,16 +161,19 @@ class Admin implements IDelegatedSettings {
 	 * @return array<string, bool>
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md
 	 */
 	private function flagState(): array {
 		return [
 			'hideSlogan' => $this->isFlagOn(key: 'hide_slogan'),
-			'showMenuLabels' => $this->isFlagOn(key: 'show_menu_labels'),
+			// "Show titles in the top bar" (apps-menu-show-titles REQ-TQMT-005), in the old checkbox's place.
+			'showMenuLabels' => (new AppMenuTopBarTitles(config: $this->config))->isOn(),
 			'primaryDrivesComponents' => $this->isFlagOn(key: 'primary_drives_components'),
 			'confirmSaveStock' => $this->isFlagOn(key: 'confirm_save_stock', fallback: '1'),
 			'confirmSaveTheme' => $this->isFlagOn(key: 'confirm_save_theme', fallback: '1'),
 			'darkVariantsEnabled' => $this->isFlagOn(key: 'dark_variants', fallback: '1'),
 			'marianneEnabled' => $this->isFlagOn(key: 'marianne_enabled'),
+			'coreThemingFollows' => $this->isFlagOn(key: 'core_theming_follows_set'),
 		];
 	}//end flagState()
 
@@ -204,7 +204,8 @@ class Admin implements IDelegatedSettings {
 	 * Publish the server state js/admin.js needs at boot over the canonical channel (ADR-004).
 	 *
 	 * The save-confirmation flags go through initial state rather than the template because the two
-	 * controls they drive are rendered by js/admin.js inside the token editor.
+	 * controls they drive are rendered by js/admin.js inside the token editor. The e-mail theming
+	 * state does too: js/admin-email-panel.js says in the header whether the template is on.
 	 *
 	 * @param array<string, mixed> $state The form state.
 	 *
@@ -213,13 +214,34 @@ class Admin implements IDelegatedSettings {
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
 	private function publishBootState(array $state): void {
-		foreach (['tokenSets', 'currentTokenSet', 'confirmSaveStock', 'confirmSaveTheme'] as $key) {
+		foreach (['tokenSets', 'currentTokenSet', 'confirmSaveStock', 'confirmSaveTheme', 'coreThemingFollows', 'emailThemingState'] as $key) {
 			$this->page->initialState->provideInitialState($key, $state[$key]);
 		}
 
 		$this->publishPreviewState(activePreview: $state['activePreview'], iconPackSource: $state['iconPackSource']);
 		$this->publishPlaygroundState(currentTokenSet: $state['currentTokenSet'], activePreview: $state['activePreview']);
+		$this->publishBootReads(currentTokenSet: $state['currentTokenSet']);
 	}//end publishBootState()
+
+	/**
+	 * Hand the page the answers to the GETs its blocks make as it opens (`bootReads`), so they
+	 * do not queue behind one another in the browser. js/lib/bootReads.js serves them.
+	 *
+	 * The editor opens on the persisted set (a session preview does not change what it edits).
+	 *
+	 * @param string $currentTokenSet The persisted token set id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	private function publishBootReads(string $currentTokenSet): void {
+		if ($this->page->bootReads === null) {
+			return;
+		}
+
+		$this->page->initialState->provideInitialState('bootReads', $this->page->bootReads->forTokenSet(tokenSetId: $currentTokenSet));
+	}//end publishBootReads()
 
 	/**
 	 * The template parameters: the form state, the mock switch, the environment marker, the
@@ -242,7 +264,8 @@ class Admin implements IDelegatedSettings {
 
 		$params['mockUi'] = ($this->page->request->getParam('mock') === '1');
 
-		return $params + $this->environmentParams() + $this->layoutParams() + $this->documentationParams(designSystem: $state['currentDesignSystem']);
+		return $params + $this->environmentParams() + $this->layoutParams() + $this->coreThemingParams(state: $state)
+			+ $this->documentationParams(designSystem: $state['currentDesignSystem']);
 	}//end templateParams()
 
 	/**
@@ -261,13 +284,21 @@ class Admin implements IDelegatedSettings {
 	 *     navigationWidth: string,
 	 *     navigationActiveStyle: string,
 	 *     brandStripePlacement: string,
+	 *     brandStripeEdge: string,
+	 *     workplaceBarLogo: string,
 	 *     loginWatermark: string,
-	 *     headerStyle: string
+	 *     headerStyle: string,
+	 *     menuStyle: string,
+	 *     showCreateButton: bool,
+	 *     showCreateRow: bool,
+	 *     showContactsMenu: bool
 	 * } The template parameters.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-layout-is-an-admin-option
 	 * @spec openspec/specs/brand-stripe/spec.md#requirement-the-brand-stripe-is-an-admin-option
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-navigation-width-is-an-admin-option
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-administrator-sets-the-defaults-on-thematiqs-admin-page-req-tqqt-003
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-administrator-sets-the-contacts-menu-default-on-thematiqs-admin-page-req-tqcm-002
 	 */
 	private function layoutParams(): array {
 		return [
@@ -276,10 +307,114 @@ class Admin implements IDelegatedSettings {
 			'navigationWidth' => $this->config->getAppValue(Application::APP_ID, 'navigation_width', ''),
 			'navigationActiveStyle' => $this->config->getAppValue(Application::APP_ID, 'navigation_active_style', ''),
 			'brandStripePlacement' => $this->config->getAppValue(Application::APP_ID, 'brand_stripe_placement', ''),
+			'brandStripeEdge' => $this->config->getAppValue(Application::APP_ID, 'brand_stripe_edge', ''),
+			'workplaceBarLogo' => $this->config->getAppValue(Application::APP_ID, 'workplace_bar_logo', ''),
 			'loginWatermark' => $this->config->getAppValue(Application::APP_ID, 'login_watermark', ''),
 			'headerStyle' => $this->config->getAppValue(Application::APP_ID, 'header_style', ''),
+			'menuStyle' => $this->menuValue(key: 'style', fallback: 'workplace'),
+			'showCreateButton' => $this->createSwitch(key: 'showCreateButton'),
+			'showCreateRow' => $this->createSwitch(key: 'showCreateRow'),
+			'showContactsMenu' => $this->menuSwitch(key: 'showContactsMenu'),
 		];
 	}//end layoutParams()
+
+	/**
+	 * One of the administrator's apps menu values (app value `menu.<key>`, stored as JSON), as
+	 * stored, read straight from the app config for the same coupling reason as layoutParams().
+	 *
+	 * @param string $key The menu key.
+	 * @param string $fallback What an absent or unreadable value gives.
+	 *
+	 * @return string The value.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-administrator-sets-the-defaults-on-thematiqs-admin-page-req-tqqt-003
+	 */
+	private function menuValue(string $key, string $fallback): string {
+		$value = json_decode($this->config->getAppValue(Application::APP_ID, 'menu.' . $key, ''), true);
+		if (is_string($value) === true && $value !== '') {
+			return $value;
+		}
+
+		return $fallback;
+	}//end menuValue()
+
+	/**
+	 * The administrator's value of one create switch: its own app value, else the former single
+	 * switch `menu.showCreateActions` while that is not moved yet, else on.
+	 *
+	 * @param string $key `showCreateButton` or `showCreateRow`.
+	 *
+	 * @return bool Whether the switch is on for everyone.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-administrator-sets-the-defaults-on-thematiqs-admin-page-req-tqqt-003
+	 */
+	private function createSwitch(string $key): bool {
+		foreach (['menu.' . $key, 'menu.showCreateActions'] as $stored) {
+			$value = json_decode($this->config->getAppValue(Application::APP_ID, $stored, ''), true);
+			if (is_bool($value) === true) {
+				return $value;
+			}
+		}
+
+		return true;
+	}//end createSwitch()
+
+	/**
+	 * The administrator's value of one apps menu switch (app value `menu.<key>`, JSON), on when
+	 * absent or unreadable.
+	 *
+	 * @param string $key The switch, such as `showContactsMenu`.
+	 *
+	 * @return bool Whether the switch is on for everyone.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-administrator-sets-the-contacts-menu-default-on-thematiqs-admin-page-req-tqcm-002
+	 */
+	private function menuSwitch(string $key): bool {
+		$value = json_decode($this->config->getAppValue(Application::APP_ID, 'menu.' . $key, ''), true);
+		if (is_bool($value) === true) {
+			return $value;
+		}
+
+		return true;
+	}//end menuSwitch()
+
+	/**
+	 * Nextcloud's own theming values, for the cards of the Name, colour and logo tab.
+	 *
+	 * Read raw from the theming app's config, as Nextcloud stores them; the cards write them back
+	 * through Nextcloud's own theming endpoints. An empty value means Nextcloud's default.
+	 *
+	 * @param array<string, mixed> $state The form state, for the active set's name.
+	 *
+	 * @return array<string, mixed> The template parameters: coreTheming, coreDefaults, activeSetName, coreFollows and darkLogo.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
+	 */
+	private function coreThemingParams(array $state): array {
+		$values = [];
+		$keys = [
+			'name', 'url', 'slogan', 'imprintUrl', 'privacyUrl',
+			'primary_color', 'background_color', 'logoMime', 'backgroundMime', 'faviconMime',
+		];
+		foreach ($keys as $key) {
+			$values[$key] = $this->config->getAppValue('theming', $key, '');
+		}
+
+		$setName = (string)$state['currentTokenSet'];
+		foreach ((array)$state['tokenSets'] as $tokenSet) {
+			if (is_array($tokenSet) === true && ($tokenSet['id'] ?? null) === $state['currentTokenSet']) {
+				$setName = (string)($tokenSet['name'] ?? $setName);
+			}
+		}
+
+		return [
+			'coreTheming' => $values,
+			'coreDefaults' => $this->services->coreDefaults(),
+			'activeSetName' => $setName,
+			'coreFollows' => ($state['coreThemingFollows'] ?? false) === true,
+			'darkLogo' => $this->services->darkLogoParams(tokenSet: (string)$state['currentTokenSet']),
+		];
+	}//end coreThemingParams()
 
 	/**
 	 * The environment config.php declares, shown read-only, and the command
@@ -522,6 +657,8 @@ class Admin implements IDelegatedSettings {
 				'/navigation_width/',
 				'/navigation_active_style/',
 				'/brand_stripe_placement/',
+				'/brand_stripe_edge/',
+				'/workplace_bar_logo/',
 				'/login_watermark/',
 				'/header_style/',
 				'/dark_variants/',

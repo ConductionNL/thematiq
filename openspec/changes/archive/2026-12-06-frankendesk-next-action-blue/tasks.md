@@ -1,0 +1,3 @@
+- [x] Token on the bordered next-action button
+- [x] Vitest guard
+- [x] Measure frankendesk LpTeamLead (lane FD3) (live-1, 6 Dec 2026, NC 34.0.6 + PostgreSQL 16, set frankendesk, launchpad seed frankendesk-boards, example set frankendesk on dossiq development 60a4f900; LpTeamLead Termijnen "Give priority" label rgb(0, 0, 145) with a 1px rgb(0, 0, 145) border, as the board's Prioritise)

@@ -31,23 +31,39 @@ import {
 	tokenSetManifest,
 	withThemeState,
 } from './_theme-state'
-import { openTheming } from '../workflows/_helpers'
+import { openTheming, saveLayout } from '../workflows/_helpers'
 
 const SLOGAN_ENDPOINT = '/index.php/apps/thematiq/settings/slogan'
 const FOOTER = 'footer.guest-box'
 
-/** Computed display/visibility of the login footer. */
+/** Collapse runs of whitespace, as a reader (and innerText) sees the words. */
+const words = (text: string): string => text.replace(/\s+/g, ' ').trim()
+
+/**
+ * Computed display/visibility of the login footer, and the footer's own text.
+ * thematiq's login copy puts a twin of the device login at the top of the
+ * footer (`.thematiq-login-device`, js/login-copy.js) that shows only on the
+ * two-column login page; it is the card's button, not the slogan, so its
+ * words are left out of what this test calls the slogan.
+ */
 async function footerStyle(
 	page: Page,
-): Promise<{ display: string; visibility: string; text: string }> {
+): Promise<{ display: string; visibility: string; text: string; lines: string[] }> {
 	return page
 		.locator(FOOTER)
 		.first()
-		.evaluate((el) => ({
-			display: getComputedStyle(el).display,
-			visibility: getComputedStyle(el).visibility,
-			text: (el.textContent ?? '').trim(),
-		}))
+		.evaluate((el) => {
+			const own = el.cloneNode(true) as HTMLElement
+			own.querySelectorAll('.thematiq-login-device').forEach((n) => n.remove())
+			return {
+				display: getComputedStyle(el).display,
+				visibility: getComputedStyle(el).visibility,
+				text: (own.textContent ?? '').replace(/\s+/g, ' ').trim(),
+				lines: [...own.querySelectorAll('p')]
+					.map((n) => (n.textContent ?? '').replace(/\s+/g, ' ').trim())
+					.filter((line) => line !== ''),
+			}
+		})
 }
 
 /** Open the login page anonymously, run `fn` on it, close it. */
@@ -74,7 +90,7 @@ async function sloganState(
 	return {
 		display: footer.display,
 		visibility: footer.visibility,
-		onScreen: footer.text !== '' && screen.includes(footer.text),
+		onScreen: footer.text !== '' && words(screen).includes(footer.text),
 	}
 }
 
@@ -230,7 +246,7 @@ test.describe('hide-slogan', () => {
 						footer.text,
 					)
 					expect(
-						await page.evaluate(() => document.body.innerText),
+						words(await page.evaluate(() => document.body.innerText)),
 					).toContain(footer.text)
 				})
 			})
@@ -370,13 +386,15 @@ test.describe('hide-slogan', () => {
 		async ({ browser }) => {
 			await withThemeState(browser, { hideSlogan: true }, async () => {
 				await onLoginPage(browser, async (page) => {
-					const text = (await footerStyle(page)).text
+					const { text, lines } = await footerStyle(page)
 					expect(
 						text,
 						'the footer still carries the slogan in the DOM',
 					).not.toBe('')
-					const tree = await page.locator('body').ariaSnapshot()
-					expect(tree).not.toContain(text.split('\n')[0].trim())
+					const tree = words(await page.locator('body').ariaSnapshot())
+					for (const line of lines.length > 0 ? lines : [text]) {
+						expect(tree).not.toContain(line)
+					}
 				})
 			})
 		},
@@ -401,12 +419,12 @@ test.describe('hide-slogan', () => {
 		async ({ browser, page }) => {
 			const box = page.locator('#nldesign-hide-slogan')
 			await withThemeState(browser, { hideSlogan: true }, async () => {
-				await openTheming(page)
+				await openTheming(page, 'layout')
 				await expect(box).toBeChecked()
 				await expect(box).toHaveClass(/\bcheckbox\b/)
 			})
 			await withThemeState(browser, { hideSlogan: false }, async () => {
-				await openTheming(page)
+				await openTheming(page, 'layout')
 				await expect(box).not.toBeChecked()
 			})
 		},
@@ -417,15 +435,16 @@ test.describe('hide-slogan', () => {
 		'unchecking the box posts hideSlogan false and the stored value follows',
 		async ({ browser, page }) => {
 			await withThemeState(browser, { hideSlogan: true }, async () => {
-				await openTheming(page)
+				await openTheming(page, 'layout')
 				await expect(page.locator('#nldesign-hide-slogan')).toBeChecked()
+				await page.locator('label[for="nldesign-hide-slogan"]').click()
 				const [response] = await Promise.all([
 					page.waitForResponse(
 						(r) =>
 							r.url().includes('/settings/slogan')
 							&& r.request().method() === 'POST',
 					),
-					page.locator('label[for="nldesign-hide-slogan"]').click(),
+					saveLayout(page),
 				])
 				expect(response.request().postDataJSON()).toEqual({
 					hideSlogan: false,
@@ -440,10 +459,10 @@ test.describe('hide-slogan', () => {
 		// @e2e openspec/specs/hide-slogan/spec.md#checkbox-label-is-localized
 		'the checkbox label reads the translated string and points at the box',
 		async ({ page }) => {
-			await openTheming(page)
+			await openTheming(page, 'layout')
 			const label = page.locator('label[for="nldesign-hide-slogan"]')
 			await expect(label).toHaveText(
-				'Hide Nextcloud slogan/payoff on login page',
+				'Hide the Nextcloud slogan on the login page',
 			)
 			await expect(label).toHaveAttribute('for', 'nldesign-hide-slogan')
 		},
@@ -561,14 +580,15 @@ test.describe('hide-slogan', () => {
 		'after enabling in the admin panel, a fresh private window shows no slogan',
 		async ({ browser, page }) => {
 			await withThemeState(browser, { hideSlogan: false }, async () => {
-				await openTheming(page)
+				await openTheming(page, 'layout')
+				await page.locator('label[for="nldesign-hide-slogan"]').click()
 				await Promise.all([
 					page.waitForResponse(
 						(r) =>
 							r.url().includes('/settings/slogan')
 							&& r.request().method() === 'POST',
 					),
-					page.locator('label[for="nldesign-hide-slogan"]').click(),
+					saveLayout(page),
 				])
 				await onLoginPage(browser, async (login) => {
 					expect(await sloganState(login)).toEqual(HIDDEN)

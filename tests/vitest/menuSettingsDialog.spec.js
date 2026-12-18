@@ -24,10 +24,14 @@ const DEFAULTS = {
 	columns: 4,
 	rows: 6,
 	rowsAboveFold: 2,
-	showCreateActions: true,
+	showCreateButton: true,
+	showCreateRow: true,
+	showContactsMenu: true,
 	showExternalApps: true,
 	shape: 'round',
 	tiles: false,
+	titles: true,
+	topBarTitles: false,
 	payoff: true,
 	iconSize: 'large',
 	iconColour: 'brand',
@@ -228,6 +232,19 @@ describe('the Menu settings dialog', () => {
 		expect(document.activeElement.id).toBe('thematiq-menu-settings-tab-theming')
 	})
 
+	it('keeps the scope switch and the tabs above the panel, out of the scrolling body', async () => {
+		const dialog = await openDialog(answer(true))
+		const body = dialog.querySelector('.thematiq-menu-settings__body')
+		const bar = dialog.querySelector('.thematiq-menu-settings__bar')
+		expect(bar.nextElementSibling).toBe(body)
+		expect(
+			bar.querySelector('[role="radiogroup"][aria-label="scope"]'),
+		).not.toBeNull()
+		expect(bar.querySelector('[role="tablist"]')).not.toBeNull()
+		expect(body.querySelector('[role="tablist"]')).toBeNull()
+		expect(body.querySelector('[role="tabpanel"]')).not.toBeNull()
+	})
+
 	it('lets an administrator switch to Only for me, which has no Theming tab', async () => {
 		const dialog = await openDialog(answer(true))
 		const scope = dialog.querySelector('[role="radiogroup"][aria-label="scope"]')
@@ -296,6 +313,48 @@ describe('the Menu settings dialog', () => {
 			'launchpad',
 		])
 		expect(reload).toHaveBeenCalled()
+	})
+
+	it('the contacts menu switch is editable in Only for me and saved as a personal key', async () => {
+		const dialog = await openDialog(answer(false))
+		dialog.querySelector('#thematiq-menu-settings-tab-configuration').click()
+		const panel = dialog.querySelector('[role="tabpanel"]')
+		const toggle = panel.querySelector(
+			'#thematiq-menu-settings-switch-showContactsMenu',
+		)
+		expect(toggle).not.toBeNull()
+		expect(toggle.getAttribute('role')).toBe('switch')
+		expect(
+			toggle.disabled === true
+				|| toggle.getAttribute('aria-disabled') === 'true',
+		).toBe(false)
+		expect(panel.textContent).toContain('showContactsMenuHelp')
+		// After the create switches, before the external apps.
+		const names = Array.from(
+			panel.querySelectorAll('.thematiq-menu-settings__toggle-name'),
+		).map((el) => el.id)
+		expect(names.indexOf('thematiq-menu-settings-label-showContactsMenu')).toBe(
+			names.indexOf('thematiq-menu-settings-label-showCreateRow') + 1,
+		)
+
+		toggle.click()
+		dialog.querySelector('[data-part="save"]').click()
+		await flush()
+		const saved = requests.find((r) => r.method === 'POST')
+		expect(saved.url).toBe('/apps/thematiq/app-menu/settings')
+		expect(saved.body.settings).toEqual({ showContactsMenu: false })
+	})
+
+	it('saves a create switch a person turned off as their own key', async () => {
+		const dialog = await openDialog(answer(false))
+		dialog.querySelector('#thematiq-menu-settings-tab-configuration').click()
+		dialog
+			.querySelector('#thematiq-menu-settings-switch-showCreateButton')
+			.click()
+		dialog.querySelector('[data-part="save"]').click()
+		await flush()
+		const saved = requests.find((r) => r.method === 'POST')
+		expect(saved.body.settings).toEqual({ showCreateButton: false })
 	})
 
 	it('pins at most five apps', async () => {
@@ -403,6 +462,45 @@ describe('the Menu settings dialog', () => {
 		])
 	})
 
+	it("shows an external app written per language in the page's language and keeps the other languages on an edit", async () => {
+		document.documentElement.setAttribute('lang', 'en')
+		const data = answer(true)
+		data.defaults.externalApps = [
+			{
+				...data.defaults.externalApps[0],
+				title: { nl: 'Documentair systeem', en: 'Records system' },
+				payoff: {
+					nl: 'archief van het ministerie',
+					en: "the ministry's archive",
+				},
+			},
+		]
+		const dialog = await openDialog(data)
+		const row = dialog.querySelector('[data-external="adm"]')
+		expect(row.textContent).toContain('Records system')
+		expect(row.textContent).toContain("the ministry's archive")
+		expect(row.textContent).not.toContain('[object Object]')
+
+		row.querySelector('[data-part="edit"]').click()
+		const form = dialog.querySelector('dialog.thematiq-menu-settings--form')
+		expect(form.querySelector('#thematiq-menu-settings-field-title').value).toBe(
+			'Records system',
+		)
+		const payoff = form.querySelector('#thematiq-menu-settings-field-payoff')
+		payoff.value = 'the archive'
+		payoff.dispatchEvent(new Event('input'))
+		form.querySelector('[data-part="submit"]').click()
+
+		dialog.querySelector('[data-part="save"]').click()
+		await flush()
+		const saved = requests.find((r) => r.method !== 'GET')
+		expect(saved.body.settings.externalApps[0]).toMatchObject({
+			title: { nl: 'Documentair systeem', en: 'Records system' },
+			payoff: { nl: 'archief van het ministerie', en: 'the archive' },
+		})
+		document.documentElement.removeAttribute('lang')
+	})
+
 	it('resets the scope after a confirmation, and Cancel sends nothing and gives focus back', async () => {
 		const opener = document.createElement('button')
 		document.body.appendChild(opener)
@@ -465,6 +563,59 @@ describe('the Menu settings dialog', () => {
 			.dispatchEvent(new Event('change'))
 		expect(caption()).toContain('withTiles')
 		expect(caption()).toContain('colourNeutral')
+	})
+
+	// @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-and-the-setup-wizard-offer-show-titles-req-tqmt-004
+	it('places Show titles after the tiles and Show titles in the top bar under it, disables Show payoff without titles and keeps its value', async () => {
+		const dialog = await openDialog(answer(true))
+		dialog.querySelector('#thematiq-menu-settings-tab-theming').click()
+
+		const names = Array.from(
+			dialog.querySelectorAll('.thematiq-menu-settings__toggle-name'),
+		).map((name) => name.textContent)
+		expect(names.slice(names.indexOf('tiles'))).toEqual([
+			'tiles',
+			'titles',
+			'topBarTitles',
+			'payoff',
+		])
+		const payoff = () =>
+			dialog.querySelector('#thematiq-menu-settings-switch-payoff')
+		expect(payoff().disabled).toBe(false)
+		expect(dialog.querySelector('.thematiq-menu-settings__note')).toBeNull()
+
+		dialog.querySelector('#thematiq-menu-settings-switch-titles').click()
+		expect(payoff().disabled).toBe(true)
+		expect(payoff().getAttribute('aria-checked')).toBe('true')
+		expect(
+			dialog.querySelector('.thematiq-menu-settings__note').textContent,
+		).toBe('payoffNeedsTitles')
+
+		const sample = dialog.querySelector('.thematiq-menu-settings__sample')
+		expect(sample.getAttribute('data-titles')).toBe('false')
+		expect(
+			sample.querySelectorAll('.thematiq-menu-settings__sample-text'),
+		).toHaveLength(0)
+		expect(
+			sample.querySelectorAll('.thematiq-menu-settings__sample-item'),
+		).toHaveLength(4)
+		expect(
+			dialog.querySelector('.thematiq-menu-settings__figure figcaption')
+				.textContent,
+		).toBe(
+			'round, sizeLarge icons in colourBrand, withoutTitles and withoutTiles.',
+		)
+
+		dialog.querySelector('#thematiq-menu-settings-switch-topBarTitles').click()
+		dialog.querySelector('[data-part="save"]').click()
+		await flush()
+		const saved = requests.find((r) => r.method === 'POST')
+		expect(saved.url).toBe('/apps/thematiq/app-menu/defaults')
+		expect(saved.body.settings).toMatchObject({
+			titles: false,
+			topBarTitles: true,
+			payoff: true,
+		})
 	})
 
 	it('offers the picker icons only, and colours only the work apps in the brand', async () => {
@@ -530,5 +681,85 @@ describe('the Menu settings dialog', () => {
 		expect(note.querySelector('svg path').getAttribute('d')).toMatch(
 			/^M14,3V5H17\.59/,
 		)
+	})
+})
+
+describe('replaying the apps menu walkthrough from Menu settings', () => {
+	const TOUR = {
+		seen: '1.2.49',
+		replayLabel: 'Replay walkthrough',
+		replayDiscard: 'Drop your unsaved changes and start the walkthrough?',
+	}
+
+	async function openWithTour(data, walkthrough) {
+		installFetch(data)
+		vi.resetModules()
+		await import('../../js/dialogs/menu-settings-dialog.js?t=' + Math.random())
+		await window.ThematiqMenuSettingsDialog.open({
+			menu: { labels: LABELS, walkthrough },
+			entries: ENTRIES,
+		})
+		await flush()
+		return document.querySelector('dialog.thematiq-menu-settings')
+	}
+
+	beforeEach(() => {
+		global.OC = { generateUrl: (url) => url, requestToken: 'token' }
+		window.thematiqAppMenuReplay = vi.fn()
+		window.confirm = vi.fn(() => false)
+		if (!HTMLDialogElement.prototype.showModal) {
+			HTMLDialogElement.prototype.showModal = function () {
+				this.setAttribute('open', '')
+			}
+		}
+		if (!HTMLDialogElement.prototype.close) {
+			HTMLDialogElement.prototype.close = function () {
+				this.removeAttribute('open')
+				this.dispatchEvent(new Event('close'))
+			}
+		}
+	})
+
+	afterEach(() => {
+		document.body.innerHTML = ''
+		delete window.thematiqAppMenuReplay
+		delete window.ThematiqMenuSettingsDialog
+		delete global.OC
+		delete global.fetch
+	})
+
+	it('draws Replay walkthrough between Reset to default and Cancel, closes and starts the tour', async () => {
+		const dialog = await openWithTour(answer(false), TOUR)
+		const foot = Array.from(
+			dialog.querySelectorAll('.thematiq-menu-settings__foot [data-part]'),
+		).map((el) => el.getAttribute('data-part'))
+		expect(foot).toEqual(['reset', 'replay', 'cancel', 'save'])
+		expect(dialog.querySelector('[data-part="replay"]').textContent).toBe(
+			'Replay walkthrough',
+		)
+		dialog.querySelector('[data-part="replay"]').click()
+		await new Promise((r) => setTimeout(r, 0))
+		await new Promise((r) => setTimeout(r, 0))
+		expect(document.querySelector('dialog.thematiq-menu-settings')).toBeNull()
+		expect(window.confirm).not.toHaveBeenCalled()
+		expect(window.thematiqAppMenuReplay).toHaveBeenCalledTimes(1)
+		expect(requests.filter((r) => r.method !== 'GET')).toHaveLength(0)
+	})
+
+	it('asks before dropping unsaved changes, and stays when the answer is no', async () => {
+		const dialog = await openWithTour(answer(false), TOUR)
+		row(dialog, 'calendar').querySelector('[data-part="pin"]').click()
+		dialog.querySelector('[data-part="replay"]').click()
+		await new Promise((r) => setTimeout(r, 0))
+		expect(window.confirm).toHaveBeenCalledWith(TOUR.replayDiscard)
+		expect(
+			document.querySelector('dialog.thematiq-menu-settings'),
+		).not.toBeNull()
+		expect(window.thematiqAppMenuReplay).not.toHaveBeenCalled()
+	})
+
+	it('has no replay without the tour, as with the classic style', async () => {
+		const dialog = await openWithTour(answer(true), undefined)
+		expect(dialog.querySelector('[data-part="replay"]')).toBeNull()
 	})
 })

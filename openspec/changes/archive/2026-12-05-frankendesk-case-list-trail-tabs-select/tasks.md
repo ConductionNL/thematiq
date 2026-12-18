@@ -1,0 +1,5 @@
+- [x] Trail crumbs flat, one 13px line
+- [x] Tabs tablist as wide as the row; toolbar 20px under the hairline
+- [x] Filter select as wide as its words
+- [x] Column chooser 16px in
+- [x] `tests/vitest/frankendeskWorkplace.spec.js` follows

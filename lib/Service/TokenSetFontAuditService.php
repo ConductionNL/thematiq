@@ -47,6 +47,8 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
+use OCA\Thematiq\Service\RuntimeFile\AppFilePath;
+
 /**
  * Measures whether each shipped set's named typeface is actually served.
  *
@@ -150,8 +152,8 @@ class TokenSetFontAuditService {
 	private function linkedFaces(string $appPath, mixed $stylesheets): array {
 		$families = [];
 		foreach ($stylesheets as $stylesheet) {
-			$path = $appPath . '/css/' . $stylesheet . '.css';
-			if (is_file($path) === false) {
+			$path = (new AppFilePath())->join(root: $appPath, name: 'css/' . (string)$stylesheet . '.css');
+			if ($path === null || is_file($path) === false) {
 				continue;
 			}
 
@@ -206,7 +208,7 @@ class TokenSetFontAuditService {
 		$declarations = $this->setDeclarations(appPath: $appPath, id: $id);
 		$family = $this->familyOf(declarations: $declarations);
 		$declared = $this->fontBlock(meta: $meta);
-		$selfHosted = ($family !== null && \in_array($family, $this->systemFaces(appPath: $appPath, meta: $meta), true) === true);
+		$selfHosted = ($family !== null && \in_array($family, $this->systemFaces(appPath: $appPath, meta: $meta, id: $id), true) === true);
 		$kind = ($this->servedKind(family: $family, selfHosted: $selfHosted) ?? $this->declaredKind(declared: $declared));
 
 		return [
@@ -225,11 +227,22 @@ class TokenSetFontAuditService {
 	 *
 	 * @param string $appPath The app root path.
 	 * @param array<string, mixed> $meta The set's manifest entry, naming its design system (`nldesign` when none).
+	 * @param string|null $id The set's id, whose own override stylesheet also counts; null for none.
 	 *
 	 * @return array<int, string> The self-hosted family names.
 	 */
-	private function systemFaces(string $appPath, array $meta): array {
-		return $this->selfHostedFamilies(appPath: $appPath, designSystem: (string)($meta['design_system'] ?? 'nldesign'));
+	private function systemFaces(string $appPath, array $meta, ?string $id = null): array {
+		$families = $this->selfHostedFamilies(appPath: $appPath, designSystem: (string)($meta['design_system'] ?? 'nldesign'));
+		if ($id === null) {
+			return $families;
+		}
+
+		// The set's own override stylesheet is emitted for that set alone
+		// (CssInjectionService::injectTokenSetOverrides()), so a face it
+		// declares is served to the set.
+		$own = $this->linkedFaces(appPath: $appPath, stylesheets: ['token-overrides/' . $id]);
+
+		return array_values(array_unique(array_merge($families, array_keys($own))));
 	}//end systemFaces()
 
 	/**
@@ -241,8 +254,8 @@ class TokenSetFontAuditService {
 	 * @return array<string, string> The declarations.
 	 */
 	private function setDeclarations(string $appPath, string $id): array {
-		$path = $appPath . '/css/tokens/' . $id . '.css';
-		if (is_file($path) === false) {
+		$path = (new AppFilePath())->join(root: $appPath, name: 'css/tokens/' . $id . '.css');
+		if ($path === null || is_file($path) === false) {
 			return [];
 		}
 
@@ -389,7 +402,7 @@ class TokenSetFontAuditService {
 	 *
 	 * @return string|null `system` or `self-hosted`, or null when it is neither.
 	 */
-	private function servedKind(string|null $family, bool $selfHosted): string|null {
+	private function servedKind(?string $family, bool $selfHosted): ?string {
 		// A set that names no family of its own leaves the choice to its design
 		// system's own stylesheet; there is nothing here to serve or to declare.
 		if ($family === null || \in_array($family, self::SYSTEM_FAMILIES, true) === true) {

@@ -1,0 +1,2 @@
+- [x] `bar.fold` sums the pins' drawn widths
+- [x] `tests/vitest/appMenuPins.spec.js`: a row of 72.3px pins measuring 72 by offsetWidth gets at least the drawn width

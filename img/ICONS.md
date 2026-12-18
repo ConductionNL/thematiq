@@ -273,7 +273,7 @@ PHP/template and other non-Vue consumers.
 These URLs only resolve while the nldesign app is enabled. Consumers must ship a fallback
 icon or declare a dependency on `nldesign`.
 
-## Logos (57 total)
+## Logos (87 total)
 
 Available in: `img/logos/`. Static, checked-in huisstijl assets tied to token sets
 (`token-sets.json` `theming.logo` entries) — organisation marks displayed as that
@@ -281,6 +281,16 @@ organisation's own identity on that organisation's own instance. **Not build out
 `scripts/build-icons.js` never creates, modifies, or deletes anything under `img/logos/`.
 
 - amsterdam
+- commonground-dark
+- commonground-emblem-grey
+- commonground-emblem
+- commonground-on-light
+- commonground
+- conduction-new-dark
+- conduction-new-emblem-grey
+- conduction-new-emblem-white
+- conduction-new-emblem
+- conduction-new
 - denhaag
 - dinkelland
 - drechterland
@@ -296,6 +306,9 @@ organisation's own identity on that organisation's own instance. **Not build out
 - example-opleider
 - example-voortgezet
 - frankendesk-dark
+- frankendesk-emblem-grey
+- frankendesk-emblem-white
+- frankendesk-emblem
 - frankendesk
 - ggd-amsterdam
 - hoorn
@@ -306,9 +319,19 @@ organisation's own identity on that organisation's own instance. **Not build out
 - noaberkracht
 - noordwijk-dark
 - noordwijk
+- officeeu-dark
+- officeeu-emblem-grey
+- officeeu-emblem
+- officeeu-on-light
+- officeeu
 - opencatalogi
 - provincie-zuid-holland-dark
 - provincie-zuid-holland
+- proxyservices-dark
+- proxyservices-emblem-grey
+- proxyservices-emblem
+- proxyservices
+- rijkshuisstijl-emblem
 - rijkshuisstijl
 - rotterdam
 - stadsarchief
@@ -333,10 +356,17 @@ organisation's own identity on that organisation's own instance. **Not build out
 - wilgenboom
 - xxllnc-dark
 - xxllnc
+- zeeland-dark
+- zeeland-emblem
+- zeeland
 - zuiddrecht-dark
 - zuiddrecht-emblem-grey
 - zuiddrecht-emblem
 - zuiddrecht
+- zuidwaard-dark
+- zuidwaard-emblem-grey
+- zuidwaard-emblem
+- zuidwaard
 
 ## Naming stability (public API)
 

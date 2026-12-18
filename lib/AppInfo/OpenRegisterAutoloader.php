@@ -174,7 +174,7 @@ final class OpenRegisterAutoloader {
 	 * never answers for (and shadows) names another loader owns.
 	 *
 	 * @param string $appPath Absolute path to the openregister app, no trailing slash.
-	 * @param string $class   The fully qualified class name being resolved.
+	 * @param string $class The fully qualified class name being resolved.
 	 *
 	 * @return string|null The candidate file, or null when not OpenRegister's.
 	 */

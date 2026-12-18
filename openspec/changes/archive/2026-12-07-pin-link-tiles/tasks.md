@@ -1,0 +1,6 @@
+- [x] resolvePin falls back to a grouped app with a local href
+- [x] `--thematiq-pin-current: none` leaves every pin unmarked
+- [x] frankendesk.css sets the switch
+- [x] vitest: both cases red before, green after
+- [x] Measure frankendesk Header and AppMenu on a workspace-demo runner
+  - Measured 7 Dec 2026 by localhost-1 on the laptop demo host (NC 34.0.0 + PG 16, OR main db863cba, thematiq development, dossiq 84faed27, launchpad dd4cf484, workspace-demo frankendesk seed 1559dd6 with its thematiq lines and demo.sql; Element, OpenProject, XWiki and Docs as their link tiles, no Talk; compdiff --ds frankendesk --lang nl, design-system main c057b15, boards fresh): frankendesk-Header 18/18 paired, 0 flagged (pins unmarked, as --thematiq-pin-current: none). frankendesk-AppMenu 39/40 paired, 0 flagged: Keycloak and Personeelsportaal draw their 26px line icons (outline, rgb(58,58,58) on the 44px #eee ground) as the board; Docs pairs as a link tile, 0 flags; missing Meet (Talk not installed on the laptop stack), extra Deck in its place.

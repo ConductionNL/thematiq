@@ -1,0 +1,3 @@
+- [x] Zuiddrecht and baarn: people list initials and status dot radius 0
+- [x] Vitest guards
+- [x] Measure zuiddrecht style=baarn LpDepartment and LpToday (live-1, 6 Dec 2026: LpDepartment initials and status dots radius 0 (dot ::before 8px, radius 0), LpToday New colleagues and Find a colleague initials radius 0)

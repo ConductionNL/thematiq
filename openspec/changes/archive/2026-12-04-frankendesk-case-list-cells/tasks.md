@@ -1,0 +1,5 @@
+- [x] List card square
+- [x] Row title in the ink without underline, blue underlined on hover
+- [x] Search input as the board's grey field
+- [x] Person chip initials 700 on the soft blue
+- [x] `tests/vitest/frankendeskWorkplace.spec.js` follows

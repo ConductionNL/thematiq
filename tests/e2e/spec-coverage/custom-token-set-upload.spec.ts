@@ -28,17 +28,23 @@ async function openRowMenu(row: Locator): Promise<void> {
 }
 
 /**
- * Delete a custom set from its row menu and confirm. Delete opens an
- * OC.dialogs.confirm, an @nextcloud/dialogs Vue dialog whose confirm button
- * is "Yes", found by accessible name: its primary-variant class differs
- * between @nextcloud/vue 8 and 9 (run 30889958278).
+ * Delete a custom set from its row menu and confirm. Delete opens thematiq's
+ * admin dialog as TqOwnSets draws it: eyebrow "Own token sets", the set in
+ * the title and a red "Delete token set".
  */
 async function deleteRow(page: Page, row: Locator): Promise<void> {
 	await openRowMenu(row)
 	await row.getByRole('button', { name: 'Delete', exact: true }).click()
-	const dialog = page.locator('.dialog__modal[role="dialog"]')
+	const dialog = page.locator('#thematiq-delete-custom-set-dialog')
 	await expect(dialog).toBeVisible({ timeout: 10000 })
-	const confirmBtn = dialog.getByRole('button', { name: 'Yes', exact: true })
+	await expect(dialog).toContainText('Own token sets')
+	await expect(dialog.getByRole('heading')).toContainText(
+		'Delete custom token set',
+	)
+	const confirmBtn = dialog.getByRole('button', {
+		name: 'Delete token set',
+		exact: true,
+	})
 	await expect(confirmBtn).toBeVisible({ timeout: 10000 })
 	await confirmBtn.click()
 	await expect(row).toBeHidden({ timeout: 10000 })
@@ -94,7 +100,7 @@ test.describe('custom-token-set-upload', () => {
 				),
 			})
 
-			// The result draws the TqSetUploaden board: Uploaded, the file, what was saved.
+			// The result draws the TqUploadSet board: Uploaded, the file, what was saved.
 			const result = page.locator(
 				'#nldesign-upload-result .thematiq-upload-result',
 			)
@@ -145,7 +151,7 @@ test.describe('custom-token-set-upload', () => {
 	// @e2e exclude openspec/specs/custom-token-sets/spec.md#disallowed-css-payload-is-rejected-with-a-structured-error
 	// Security validation branch — PHPUnit on the validator payload corpus.
 	test(
-		// @e2e openspec/specs/custom-token-sets/spec.md#external-url-in-a-token-value-is-rejected
+		// @e2e openspec/specs/custom-token-sets/spec.md#a-dangerous-construct-that-survives-normalisation-is-a-hard-422
 		'A refused file is drawn as Refused file: nothing saved, and why',
 		async ({ page }) => {
 			await page.goto(THEMING_URL)
@@ -187,10 +193,8 @@ test.describe('custom-token-set-upload', () => {
 
 	// @e2e exclude openspec/specs/custom-token-sets/spec.md#dtcg-color-tokens-map-onto-the-nldesign-vocabulary
 	// Mapping logic — PHPUnit on DesignTokensMapper with DTCG fixtures.
-	// @e2e exclude openspec/specs/custom-token-sets/spec.md#unmapped-dtcg-tokens-degrade-to-skipped-counts
-	// Mapping tolerance — PHPUnit on the mapper.
-	// @e2e exclude openspec/specs/custom-token-sets/spec.md#malformed-json-is-rejected
-	// Parse guard — Newman on the controller (422).
+	// Scenarios unmapped-dtcg-tokens-degrade-to-skipped-counts and
+	// malformed-json-is-rejected: covered in custom-token-set-dtcg-import.spec.ts.
 
 	// -----------------------------------------------------------------------
 	// Requirement: WCAG AA Contrast Warnings on Upload
@@ -232,8 +236,8 @@ test.describe('custom-token-set-upload', () => {
 	// variant of the same dialog warning.
 
 	// Scenario: Compliant upload produces no warnings
-	// @e2e exclude openspec/specs/custom-token-sets/spec.md#compliant-upload-produces-no-warnings
-	// Computation branch — PHPUnit on ContrastService with known-ratio fixtures.
+	// Compliant upload produces no warnings: covered in
+	// custom-token-set-upload-outcomes.spec.ts (the row carries no warning badge).
 
 	// -----------------------------------------------------------------------
 	// Requirement: Custom Set Metadata and Theming Bridge
@@ -275,7 +279,7 @@ test.describe('custom-token-set-upload', () => {
 				hasText: setName,
 			})
 			await expect(row).toBeVisible({ timeout: 10000 })
-			// The row's actions sit behind its "…" menu (TqEigenSets board). By
+			// The row's actions sit behind its "…" menu (TqOwnSets board). By
 			// exact accessible name: the menu also carries "Download as design
 			// tokens" (#870), which a text match on "Download" finds as well.
 			await openRowMenu(row)

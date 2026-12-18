@@ -121,11 +121,15 @@ async function load() {
 
 describe('admin.js planned switches', () => {
 	beforeEach(() => {
+		// Before the planned starts: a start that passed is listed as due.
+		vi.useFakeTimers({ toFake: ['Date'] })
+		vi.setSystemTime(new Date('2027-04-20T12:00:00Z'))
 		install()
 	})
 
 	afterEach(() => {
 		document.body.innerHTML = ''
+		vi.useRealTimers()
 		vi.restoreAllMocks()
 	})
 
@@ -146,6 +150,22 @@ describe('admin.js planned switches', () => {
 			items[1].querySelector('.thematiq-switches-panel__status').textContent,
 		).toBe('Failed')
 		expect(items[1].children[2].textContent).toBe('no end')
+		// TqSwitches: the set's swatch before its name, the planned pill in
+		// the primary tint, the actions behind one menu button.
+		expect(
+			items[0].querySelector('.thematiq-switches-panel__swatch'),
+		).not.toBeNull()
+		expect(
+			items[0].querySelector('.thematiq-switches-panel__status--planned'),
+		).not.toBeNull()
+		expect(
+			items[0]
+				.querySelector('.thematiq-switches-panel__toggle')
+				.getAttribute('aria-haspopup'),
+		).toBe('menu')
+		expect(
+			items[0].querySelector('.nldesign-scheduled-cancel').textContent,
+		).toBe('Cancel switch')
 	})
 
 	it('shows the last run and warns on AJAX cron', async () => {
@@ -157,6 +177,17 @@ describe('admin.js planned switches', () => {
 		expect(
 			document.getElementById('nldesign-scheduled-last-run').textContent,
 		).toContain('last run')
+		expect(
+			document.getElementById('nldesign-scheduled-status').textContent,
+		).toMatch(
+			/^After the switch of .+: koningsdag-oranje until .+, then rijkshuisstijl again\.$/,
+		)
+	})
+
+	it('says no switch runs when none is running or planned', async () => {
+		state.switches = state.switches.filter((entry) => entry.status !== 'planned')
+		await load()
+
 		expect(
 			document.getElementById('nldesign-scheduled-status').textContent,
 		).toBe('No switch is running now.')
@@ -224,9 +255,16 @@ describe('admin.js planned switches', () => {
 		expect(
 			document.querySelector('.thematiq-switches-panel__active').textContent,
 		).toBe("Koningsdag 's-Hertogenbosch")
-		expect(item.querySelector('button').getAttribute('aria-label')).toBe(
-			"Cancel the switch to Koningsdag 's-Hertogenbosch",
-		)
+		expect(
+			item
+				.querySelector('.thematiq-switches-panel__toggle')
+				.getAttribute('aria-label'),
+		).toBe("Actions for Koningsdag 's-Hertogenbosch: cancel switch")
+		expect(
+			item
+				.querySelector('.nldesign-scheduled-cancel')
+				.getAttribute('aria-label'),
+		).toBe("Cancel the switch to Koningsdag 's-Hertogenbosch")
 		// Nextcloud's t() escapes placeholder values unless told not to, and
 		// these strings go into textContent and aria-label.
 		const cancelCall = global.t.mock.calls.find(
@@ -279,8 +317,16 @@ describe('admin.js planned switches', () => {
 	it('cancels a switch through DELETE and reloads the list', async () => {
 		await load()
 
-		document.querySelector('#nldesign-scheduled-list tr button').click()
+		const row = document.querySelector('#nldesign-scheduled-list tr')
+		const toggle = row.querySelector('.thematiq-switches-panel__toggle')
+		const menu = row.querySelector('[role="menu"]')
+		expect(menu.hidden).toBe(true)
+		toggle.click()
+		expect(menu.hidden).toBe(false)
+		expect(toggle.getAttribute('aria-expanded')).toBe('true')
+		menu.querySelector('.nldesign-scheduled-cancel').click()
 		await flush()
+		expect(menu.hidden).toBe(true)
 
 		const del = calls.find((c) => c.method === 'DELETE')
 		expect(del.url).toContain('/settings/scheduled-switches/a1')

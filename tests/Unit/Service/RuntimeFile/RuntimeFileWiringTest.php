@@ -28,6 +28,7 @@ use OCA\Thematiq\Service\NewCustomTokenSet;
 use OCA\Thematiq\Service\OverridesStorage;
 use OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileLocator;
+use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
 use OCA\Thematiq\Service\RuntimeFile\SetFileReader;
 use OCA\Thematiq\Service\TokenSetAudits;
 use OCA\Thematiq\Service\TokenSetFiles;
@@ -383,6 +384,29 @@ class RuntimeFileWiringTest extends TestCase {
 	}//end testTheRouteRefusesEverythingElse()
 
 	/**
+	 * A file that is gone by the time it is read (removed between the check and
+	 * the read) is a bare 404, not an empty 200.
+	 *
+	 * @return void
+	 */
+	public function testTheRouteAnswers404WhenTheFileVanishesBeforeTheRead(): void {
+		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store->expects($this->once())->method('read')->with('css/custom.css')->willReturn(null);
+		$locator = $this->createMock(originalClassName: RuntimeFileLocator::class);
+		$locator->method('inStore')->with('css/custom.css')->willReturn(true);
+		$locator->method('store')->willReturn($store);
+		$locator->expects($this->never())->method('contentType');
+
+		$controller = new RuntimeFileController(
+			appName: 'thematiq',
+			request: $this->createMock(originalClassName: IRequest::class),
+			files: $locator
+		);
+
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $controller->serve('css/custom.css')->getStatus());
+	}//end testTheRouteAnswers404WhenTheFileVanishesBeforeTheRead()
+
+	/**
 	 * The repair step moves an older installs files and keeps shipped ones.
 	 *
 	 * @return void
@@ -445,11 +469,33 @@ class RuntimeFileWiringTest extends TestCase {
 		// (hoog-contrast, thematiq#1023): the generator never touches it, so
 		// it cannot go stale. Only an ineligible set may carry one.
 		$skipped = (new \ReflectionClassConstant(DarkPaletteService::class, 'SKIPPED_DESIGN_SYSTEMS'))->getValue();
-		$designSystems = array_column((array)json_decode((string)file_get_contents($repo . '/token-sets.json'), true), 'design_system', 'id');
+		$manifest = (array)json_decode((string)file_get_contents($repo . '/token-sets.json'), true);
+		$designSystems = array_column($manifest, 'design_system', 'id');
+		// A set that extends another hashes its ancestors' light files too, root first
+		// (DarkPaletteService::sourceHash), so a parent edit makes the child stale.
+		$parents = array_column($manifest, 'extends', 'id');
 		$stale = [];
 		foreach (FileList::glob(pattern: $repo . '/css/tokens/dark/*.css') as $dark) {
 			$id = basename($dark, '.css');
 			$source = $reader->read($repo, 'css/tokens/' . $id . '.css', null);
+			$hash = ($source === null) ? '' : hash('sha256', $source);
+			$chain = [$id];
+			while (count($chain) <= 4 && is_string($parents[$chain[0]] ?? null) === true
+				&& array_key_exists($parents[$chain[0]], $designSystems) === true
+				&& in_array($parents[$chain[0]], $chain, true) === false
+			) {
+				array_unshift($chain, $parents[$chain[0]]);
+			}
+
+			if (count($chain) > 1) {
+				$data = '';
+				foreach ($chain as $member) {
+					$data .= $member . "\n" . ($reader->read($repo, 'css/tokens/' . $member . '.css', null) ?? '') . "\n";
+				}
+
+				$hash = hash('sha256', $data);
+			}
+
 			$header = substr((string)file_get_contents($dark), 0, 512);
 			if (str_starts_with($header, '/* HAND-WRITTEN ') === true
 				&& in_array(($designSystems[$id] ?? 'nldesign'), $skipped, true) === true
@@ -459,7 +505,7 @@ class RuntimeFileWiringTest extends TestCase {
 
 			if ($source === null
 				|| str_contains($header, 'DarkPaletteService v' . DarkPaletteService::GENERATOR_VERSION . ' ') === false
-				|| str_contains($header, 'sha256:' . hash('sha256', $source)) === false
+				|| str_contains($header, 'sha256:' . $hash) === false
 			) {
 				$stale[] = $id;
 			}
@@ -479,6 +525,7 @@ class RuntimeFileWiringTest extends TestCase {
 		$allowed = [
 			'Service/RuntimeFile/DirectoryRuntimeFileStore.php' => 'the store tests and the build script use; never wired in the container',
 			'Service/RuntimeFile/RuntimeFileLocator.php' => 'a temporary copy from ITempManager, for core APIs that only take a path',
+			'Service/FaviconRasteriser.php' => 'the PNG of an SVG favicon, in a temporary file from ITempManager, for core\'s image slot',
 			'Repair/MoveRuntimeFilesToAppData.php' => 'removes an older install\'s runtime files from the app directory',
 			'Command/ComplianceReport.php' => 'writes the report to the path the admin passes on the command line',
 			'Command/ConfigExport.php' => 'writes the export to the path the admin passes on the command line',

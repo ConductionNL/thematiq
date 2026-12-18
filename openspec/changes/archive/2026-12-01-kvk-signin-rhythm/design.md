@@ -1,0 +1,2 @@
+# Design
+Every rule sits in the kvk override file behind the selectors the existing kvk sign-in rules use (`body#body-login:not(#x):not(#y) .guest-box.login-box ...`), so it outranks css/workplace-login.css and the NL Design button rules without touching them. Colours are kvk tokens (`--kvk-basis-color-default-color-default`, `--kvk-basis-color-default-color-subtle`). The 36px above the SSO button applies only when the box carries `data-thematiq-sso`; without an SSO provider the form keeps the column's 18px gap.

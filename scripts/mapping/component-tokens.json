@@ -1618,6 +1618,17 @@
 		"link": {
 			"tab": "typography",
 			"selectors": ["a"],
+			"except": [
+				".button-vue",
+				".button",
+				"[role='button']",
+				".cn-banner-widget__action",
+				".cn-link-button-widget__button",
+				".cn-week-strip__item",
+				".cn-app-tile",
+				".cn-calendar-widget__list-join",
+				".cn-people-widget__initials"
+			],
 			"tokens": {
 				"--nldesign-component-link-color": {
 					"global": "--color-primary",

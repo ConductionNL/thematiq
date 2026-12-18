@@ -1,0 +1,3 @@
+- [x] Index card square through `--cn-board-card-radius` and `.cn-index-page__main--table`
+- [x] Title cell in the ink without underline, blue underlined on hover
+- [x] `tests/vitest/frankendeskWorkplace.spec.js` follows

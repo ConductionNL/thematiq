@@ -1,0 +1,2 @@
+- [x] Frankendesk overrides: figure value line and warning accent
+- [x] Vitest guard

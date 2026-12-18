@@ -110,9 +110,12 @@ describe('House styles of other organisations', () => {
 
 		expect(document.getElementById('nldesign-set-licences').hidden).toBe(false)
 		const owned = document.getElementById('nldesign-set-licence-owned')
-		expect(owned.querySelector('summary').textContent).toBe(
-			'Gemeente Voorbeeld · Not confirmed',
-		)
+		expect(
+			owned.querySelector('summary .nldesign-set-licence-name').textContent,
+		).toBe('Gemeente Voorbeeld')
+		expect(
+			owned.querySelector('summary .nldesign-set-licence-status').textContent,
+		).toBe('Not confirmed')
 		expect(
 			owned.querySelector('.nldesign-set-licence-warning').textContent,
 		).toBe(
@@ -121,10 +124,12 @@ describe('House styles of other organisations', () => {
 		expect(owned.textContent).toContain(
 			'Source: @example/voorbeeld-design-tokens 1.0.3',
 		)
+		const two = document.getElementById('nldesign-set-licence-owned-two')
 		expect(
-			document
-				.getElementById('nldesign-set-licence-owned-two')
-				.querySelector('summary').textContent,
+			two.querySelector('summary .nldesign-set-licence-status').textContent,
+		).toBe('Confirmed')
+		expect(
+			two.querySelector('.nldesign-set-licence-body').textContent,
 		).toContain('Confirmed by ruben on ')
 	})
 
@@ -171,9 +176,7 @@ describe('House styles of other organisations', () => {
 		)
 		expect(JSON.parse(post.body)).toEqual({ confirmed: true })
 		expect(
-			document
-				.getElementById('nldesign-set-licence-owned')
-				.querySelector('summary').textContent,
+			document.getElementById('nldesign-set-licence-owned').textContent,
 		).toContain('Confirmed by noor on ')
 	})
 

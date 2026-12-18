@@ -12,6 +12,8 @@
  * @spec openspec/changes/admin-pages-as-the-tq-boards/specs/admin-settings/spec.md
  */
 ;(function thematiqTokenSetPanel() {
+	// The stock set's id, as CssInjectionService::STOCK_TOKEN_SET spells it.
+	var STOCK_TOKEN_SET = 'nextcloud'
 	var DESIGN_SYSTEMS = {
 		nldesign: 'NL Design System',
 		lasuite: 'La Suite',
@@ -286,6 +288,70 @@
 	}
 
 	/**
+	 * The set's own colour that stands in for a group row the set leaves to
+	 * Nextcloud. A set without a background token (Nextcloud's theming owns
+	 * it) still names its work area, `--<set>-color-surface`: TqTokenSet lists
+	 * that as Work area at the head of Surface.
+	 *
+	 * @param {Array} item The group row: label, token, kind.
+	 * @param {Object<string,string>} tokens The set's tokens.
+	 * @return {Array|null} The row to list instead, or null.
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	function standIn(item, tokens) {
+		if (item[1] !== '--nldesign-color-background') {
+			return null
+		}
+		var own = Object.keys(tokens).filter(function (name) {
+			return /^--(?!nldesign-|nl-)[a-z0-9-]+-colou?r-surface$/.test(name)
+		})
+		return own.length > 0 ? ['Work area', own[0], 'surface'] : null
+	}
+
+	/**
+	 * The name a set gives a colour: the label of its own palette token with
+	 * that value (`--zuiddrecht-color-red` is Red), else null.
+	 * TqTokenSet's brand stripe names its colours so: Red, blue, red.
+	 *
+	 * @param {string} colour The colour, as #rrggbb.
+	 * @param {Object<string,string>} tokens The set's tokens.
+	 * @return {string|null} The name in lower case, or null for none.
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	function paletteName(colour, tokens) {
+		var found = Object.keys(tokens).filter(function (name) {
+			return (
+				/^--(?!nldesign-|nl-)[a-z0-9-]+-colou?r-[a-z]+$/.test(name)
+				&& hex(resolve(tokens[name], tokens)) === colour
+			)
+		})
+		return found.length > 0 ? labelOf(found[0]).toLowerCase() : null
+	}
+
+	/**
+	 * The brand stripe's colours as words: by the set's palette names when
+	 * each has one (Red, blue, red), else as their hex values.
+	 *
+	 * @param {Array<string>} colours The colours, as #rrggbb.
+	 * @return {string} The list.
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	function stripeColours(colours) {
+		var names = colours.map(function (colour) {
+			return paletteName(colour, state.tokens)
+		})
+		if (names.indexOf(null) !== -1) {
+			return colours
+				.map(function (colour) {
+					return colour.toUpperCase()
+				})
+				.join(', ')
+		}
+		var text = names.join(', ')
+		return text.charAt(0).toUpperCase() + text.slice(1)
+	}
+
+	/**
 	 * A readable label for a token the board does not name.
 	 *
 	 * @param {string} name The token.
@@ -308,6 +374,10 @@
 	 * @return {string} surface, border or text.
 	 */
 	function kindOf(name, colour) {
+		// Light text is set on a dark fill (the header's avatar initials), never on white.
+		if (/-text-(light|inverse)$/.test(name)) {
+			return 'on-primary'
+		}
 		if (
 			/text|ink|link|-color$|foreground/.test(name)
 			&& !/background/.test(name)
@@ -318,6 +388,61 @@
 			return /dark|strong/.test(name) ? 'border' : 'surface'
 		}
 		return ratio(colour, '#ffffff') < 3 ? 'surface' : 'text'
+	}
+
+	/**
+	 * The fill a text token is set on, when the set names it: `--x-text` sits on
+	 * `--x-background` (a button's or the footer's text on its own fill). A white
+	 * fill counts as none.
+	 *
+	 * @param {string} name The token.
+	 * @param {Object<string,string>} tokens The set's tokens.
+	 * @return {string|null} The fill as a hex colour, or null.
+	 */
+	function fillOf(name, tokens) {
+		if (/-text$/.test(name) === false) {
+			return null
+		}
+		var fill = name.replace(/-text$/, '-background')
+		var colour =
+			tokens[fill] === undefined ? null : hex(resolve(tokens[fill], tokens))
+		// Text on a white fill is measured on white, as every other text colour.
+		return colour === null || colour.toLowerCase() === '#ffffff' ? null : colour
+	}
+
+	/**
+	 * The ink an accent carries, when the set never uses the accent as text: a
+	 * set whose `--nldesign-color-accent-text` differs from its accent sets
+	 * orange text in that token, so the accent itself is a surface with the
+	 * set's text colour on it (board zuidwaard/TqSet, 'Inkt erop'). The
+	 * accent-text row keeps the text measure on white. An accent that reaches
+	 * 4.5 : 1 on white itself keeps that measure: Zuiddrecht's red carries
+	 * white, not ink (board TqTokenSet, all text colours pass).
+	 *
+	 * @param {string} name The token.
+	 * @param {string} colour The token's colour.
+	 * @param {Object<string,string>} tokens The set's tokens.
+	 * @return {string|null} The ink as a hex colour, or null to measure as before.
+	 */
+	function inkOf(name, colour, tokens) {
+		if (name !== '--nldesign-color-accent') {
+			return null
+		}
+		var text =
+			tokens['--nldesign-color-accent-text'] === undefined
+				? null
+				: hex(resolve(tokens['--nldesign-color-accent-text'], tokens))
+		if (text === null || text.toLowerCase() === colour.toLowerCase()) {
+			return null
+		}
+		if (ratio(colour, '#ffffff') >= 4.5) {
+			return null
+		}
+		var ink =
+			tokens['--nldesign-color-text'] === undefined
+				? null
+				: hex(resolve(tokens['--nldesign-color-text'], tokens))
+		return ink === null ? '#000000' : ink
 	}
 
 	/**
@@ -346,12 +471,32 @@
 			return entry
 		}
 		entry.kind = kind || kindOf(name, colour)
+		var ink = inkOf(name, colour, tokens)
+		if (ink !== null) {
+			// A surface that carries ink (board zuidwaard/TqSet: 'Inkt erop').
+			entry.kind = 'ink'
+			entry.ratio = ratio(colour, ink)
+			entry.pass = entry.ratio >= 4.5
+			entry.verdict = tr('Ink on it, {ratio}', {
+				ratio: formatRatio(entry.ratio),
+			})
+			return entry
+		}
 		if (entry.kind === 'on-primary') {
 			var primary =
 				hex(resolve(tokens['--nldesign-color-primary'], tokens)) || '#ffffff'
 			entry.ratio = ratio(colour, primary)
 			entry.pass = entry.ratio >= 4.5
 			entry.verdict = tr('{ratio} on action', {
+				ratio: formatRatio(entry.ratio),
+			})
+			return entry
+		}
+		var fill = entry.kind === 'text' ? fillOf(name, tokens) : null
+		if (fill !== null) {
+			entry.ratio = ratio(colour, fill)
+			entry.pass = entry.ratio >= 4.5
+			entry.verdict = tr('{ratio} on its background', {
 				ratio: formatRatio(entry.ratio),
 			})
 			return entry
@@ -385,8 +530,13 @@
 		}
 		GROUPS.forEach(function (group) {
 			var rows = group[1]
+				.map(function (item) {
+					return tokens[item[1]] === undefined
+						? standIn(item, tokens)
+						: item
+				})
 				.filter(function (item) {
-					return tokens[item[1]] !== undefined
+					return item !== null && tokens[item[1]] !== undefined
 				})
 				.map(function (item) {
 					named[item[1]] = true
@@ -684,6 +834,41 @@
 	}
 
 	/**
+	 * The emblem at the start of the sample's top bar, as the workplace bar draws
+	 * it: the active set's emblem from the capabilities, shown only while the
+	 * panel shows the active set; hidden otherwise.
+	 *
+	 * @param {HTMLElement} frame The sample.
+	 * @return {void}
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-each-tool-is-the-page-or-panel-its-board-draws-req-aset-103
+	 */
+	function drawEmblem(frame) {
+		var img = frame.querySelector('.thematiq-set-panel__frame-emblem')
+		if (img === null) {
+			return
+		}
+		var caps = {}
+		try {
+			caps =
+				window.OCP.InitialState.loadState('core', 'capabilities', {}) || {}
+		} catch (e) {
+			caps = {}
+		}
+		var logos = (caps.nldesign && caps.nldesign.logos) || {}
+		var src =
+			state.id === activeId() && typeof logos.emblem === 'string'
+				? logos.emblem
+				: ''
+		if (src === '') {
+			img.removeAttribute('src')
+			img.hidden = true
+			return
+		}
+		img.src = src
+		img.hidden = false
+	}
+
+	/**
 	 * Draw the sample in the set's light or dark tokens.
 	 *
 	 * @param {HTMLElement} root The panel.
@@ -737,6 +922,10 @@
 			),
 			'--frame-muted': pick(['--nldesign-color-text-muted'], '#5e6168'),
 			'--frame-line': pick(['--nldesign-color-border'], '#e4e6ea'),
+			'--frame-control-line': pick(
+				['--nldesign-color-border-dark'],
+				'#828a95',
+			),
 			'--frame-link': pick(
 				['--nldesign-color-link', '--nldesign-color-primary'],
 				'#3669a5',
@@ -796,6 +985,7 @@
 		Object.keys(vars).forEach(function (name) {
 			frame.style.setProperty(name, vars[name])
 		})
+		drawEmblem(frame)
 		root.querySelectorAll('.thematiq-set-panel__mode').forEach(
 			function (button) {
 				var pressed = button.dataset.mode === state.mode
@@ -856,22 +1046,25 @@
 		card.querySelector('.thematiq-set-panel__stripe-line').textContent = tr(
 			'{colours} in {ratios}, {height} high',
 			{
-				colours: colours
-					.map(function (colour) {
-						return colour.toUpperCase()
-					})
-					.join(', '),
+				colours: stripeColours(colours),
 				ratios: ratios.join(' : '),
-				height: height || '–',
+				height: height.replace(/^([\d.]+)([a-z%]+)$/, '$1 $2') || '–',
 			},
 		)
 		var placement = layout.brand_stripe_placement || 'header-and-login'
+		var top = layout.brand_stripe_edge === 'top'
 		card.querySelector('.thematiq-set-panel__stripe-where').textContent =
 			placement === 'login'
 				? tr('Drawn on the sign-in card')
 				: placement === 'header'
-					? tr('Drawn under the top bar')
-					: tr('Drawn under the top bar and on the sign-in card')
+					? top
+						? tr('Drawn along the top of the top bar')
+						: tr('Drawn under the top bar')
+					: top
+						? tr(
+								'Drawn along the top of the top bar and on the sign-in card',
+							)
+						: tr('Drawn under the top bar and on the sign-in card')
 	}
 
 	/**
@@ -891,6 +1084,8 @@
 				tr('Design system'),
 				DESIGN_SYSTEMS[set.design_system] || set.design_system || '–',
 			],
+			// A set that extends another says so: the parent's layers load first.
+			set.extends ? [tr('Builds on'), String(set.extends)] : null,
 			[
 				tr('Layout'),
 				layout.workplace_layout === 'light'
@@ -921,7 +1116,7 @@
 			],
 		]
 		var nodes = []
-		rows.forEach(function (fact) {
+		rows.filter(Boolean).forEach(function (fact) {
 			nodes.push(el('dt', '', fact[0]))
 			nodes.push(el('dd', '', fact[1]))
 		})
@@ -953,9 +1148,7 @@
 		drawPreview(root)
 		drawStripe(root, set)
 		drawAbout(root, set)
-		var intro = document.querySelector(
-			'#thematiq-page-header .thematiq-page-header__intro',
-		)
+		var intro = document.querySelector('#thematiq-lead-line')
 		if (
 			intro !== null
 			&& window.ThematiqPanels !== undefined
@@ -1064,6 +1257,7 @@
 	 *
 	 * @param {string} id The set.
 	 * @return {Promise<void>} Done.
+	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	function load(id) {
 		state.id = id
@@ -1088,7 +1282,11 @@
 		}
 		return Promise.all([
 			file('css/tokens/' + id + '.css'),
-			file('css/tokens/dark/' + id + '.css'),
+			// The stock set has no generated dark file (Nextcloud's own dark
+			// theme is its dark variant): do not ask for one.
+			id === STOCK_TOKEN_SET
+				? Promise.resolve('')
+				: file('css/tokens/dark/' + id + '.css'),
 		]).then(function (files) {
 			if (state.id !== id) {
 				return
@@ -1167,9 +1365,10 @@
 	if (root !== null) {
 		wire(root)
 	}
+	// A preview in the admin's own session does not make its set the active one.
 	document.addEventListener('thematiq:theme-applied', function (event) {
 		state.active =
-			event.detail && event.detail.tokenSet
+			event.detail && event.detail.tokenSet && event.detail.preview !== true
 				? event.detail.tokenSet
 				: state.active
 	})
@@ -1178,9 +1377,6 @@
 		window.ThematiqPanels.register('set', {
 			title: function (id) {
 				return setById(id).name || id
-			},
-			crumb: function (id) {
-				return id
 			},
 			crumbs: [{ text: tr('Token sets'), href: '#' }],
 			intro: introNodes,

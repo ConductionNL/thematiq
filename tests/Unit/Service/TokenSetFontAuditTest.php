@@ -389,4 +389,28 @@ class TokenSetFontAuditTest extends TestCase {
 
 		return $byId;
 	}//end manifest()
+	/**
+	 * A family behind a var() that resolves to nothing, or an empty first family, names no family.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableOrEmptyFirstFamilyNamesNothing(): void {
+		$probe = sys_get_temp_dir() . '/thematiq-font-unresolved-' . getmypid() . '-' . uniqid();
+		mkdir($probe . '/css/tokens', 0777, true);
+		file_put_contents($probe . '/css/tokens/dangling.css', ":root {\n\t--nldesign-font-family: var(--nowhere);\n}\n");
+		file_put_contents($probe . '/css/tokens/blank.css', ":root {\n\t--nldesign-font-family: '', Arial;\n}\n");
+
+		try {
+			$dangling = $this->service()->auditSet($probe, 'dangling', ['design_system' => 'nldesign']);
+			$blank = $this->service()->auditSet($probe, 'blank', ['design_system' => 'nldesign']);
+		} finally {
+			exec('rm -rf ' . escapeshellarg($probe));
+		}
+
+		$this->assertSame(expected: 'var(--nowhere)', actual: $dangling['stack']);
+		$this->assertNull(actual: $dangling['family']);
+		$this->assertFalse(condition: $dangling['selfHosted']);
+		$this->assertNull(actual: $blank['family']);
+		$this->assertSame(expected: 'system', actual: $blank['kind']);
+	}//end testAnUnresolvableOrEmptyFirstFamilyNamesNothing()
 }//end class

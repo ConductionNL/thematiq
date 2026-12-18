@@ -1,5 +1,5 @@
 /**
- * Update the Nextcloud theme (the TqThemingBijwerken board): asked after a
+ * Update the Nextcloud theme (the TqUpdateTheming board): asked after a
  * token set is chosen whose house style differs from Nextcloud's own theming.
  * Lists each setting that differs with its current and its proposed value.
  * Choosing the stock set asks the same with Nextcloud's defaults proposed.
@@ -39,6 +39,7 @@
 	 * @param {string} options.setName The chosen token set.
 	 * @param {Array<object>} options.diffs The settings that differ.
 	 * @param {Function} options.onConfirm Called with the open dialog and the button pressed.
+	 * @param {Function} [options.onClose] Called once the dialog has closed, however it closed.
 	 * @return {object|null} The open dialog, or null without the dialog frame.
 	 */
 	function open(options) {
@@ -52,6 +53,7 @@
 			id: 'nldesign-theming-dialog-overlay',
 			width: 720,
 			opener: options.opener,
+			onClose: options.onClose,
 			eyebrow: tr('After choosing a token set'),
 			title: reset
 				? tr('Reset the Nextcloud theme to the default?')

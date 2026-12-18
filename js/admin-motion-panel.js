@@ -1,8 +1,8 @@
 /**
- * Motion tokens (the TqBeweging board), the panel of the Theming page at #motion.
- * The token editor of the overview is lent to the panel while it is open and shows only
- * its three motion rows (Animation quick, Animation slow, Animation easing) and the switch
- * that unlocks Nextcloud's base tokens, so the rows save exactly as on the overview. The
+ * Motion tokens (the TqMotion board), the panel of the Theming page at #motion.
+ * The token editor of Components and tokens is lent to the panel while it is open and shows
+ * only its three motion rows (Animation fast, Animation slow, Animation easing) and the switch
+ * that unlocks Nextcloud's base tokens, so the rows save exactly as there. The
  * preview plays a dialog and a notification with the values in the rows.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -222,7 +222,7 @@
 	}
 
 	/**
-	 * Give the token editor back to the overview.
+	 * Give the token editor back to Components and tokens.
 	 *
 	 * @return {void}
 	 */
@@ -264,15 +264,19 @@
 	 * @param {string} label The text.
 	 * @param {string} id The control's id.
 	 * @param {boolean} primary Whether it is the main action.
+	 * @param {string} [icon] The board's button icon (data-thematiq-icon).
 	 * @return {HTMLElement} The button.
 	 */
-	function headerButton(label, id, primary) {
+	function headerButton(label, id, primary, icon) {
 		var button = document.createElement('button')
 		button.type = 'button'
 		button.className =
 			'thematiq-page-header__action'
 			+ (primary === true ? ' thematiq-page-header__action--primary' : '')
 		button.textContent = label
+		if (icon) {
+			button.dataset.thematiqIcon = icon
+		}
 		button.addEventListener('click', function () {
 			var control = document.getElementById(id)
 			if (control !== null) {
@@ -300,6 +304,10 @@
 		section.addEventListener('change', function () {
 			refresh(section)
 		})
+		// The unlock is confirmed in a dialog, after its change event.
+		document.addEventListener('thematiq:base-unlock', function () {
+			refresh(section)
+		})
 		var button = section.querySelector('.thematiq-motion-panel__play')
 		if (button !== null) {
 			button.addEventListener('click', function () {
@@ -315,9 +323,14 @@
 			crumbs: function () {
 				var select = document.getElementById('nldesign-token-set-select')
 				var id = select !== null ? select.value : ''
+				var option =
+					select !== null
+						? select.options[select.selectedIndex]
+						: undefined
+				var name = option !== undefined ? option.textContent.trim() : id
 				return [
 					{ text: tr('Token sets'), href: '#' },
-					{ text: id, href: '#set/' + encodeURIComponent(id) },
+					{ text: name, href: '#set/' + encodeURIComponent(id) },
 					{ text: tr('Components'), href: '#components' },
 				]
 			},
@@ -326,7 +339,12 @@
 			},
 			actions: function () {
 				return [
-					headerButton(tr('Download'), 'nldesign-export-btn', false),
+					headerButton(
+						tr('Download'),
+						'nldesign-export-btn',
+						false,
+						'download',
+					),
 					headerButton(tr('Save'), 'nldesign-save-btn', true),
 				]
 			},

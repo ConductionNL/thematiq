@@ -113,7 +113,6 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 	 */
 	private const array CONFIG_FLAG_KEYS = [
 		'hideSlogan' => 'hide_slogan',
-		'showMenuLabels' => 'show_menu_labels',
 		'primaryDrivesComponents' => 'primary_drives_components',
 	];
 
@@ -161,6 +160,8 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 	 * The bundle's `config` section: the active set, the toggles, the exclusions and the schedule.
 	 *
 	 * @return array<string, mixed> The section.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-show-titles-in-the-top-bar-is-a-theming-choice-of-the-administrator-req-tqmt-005
 	 */
 	private function exportedConfig(): array {
 		$config = $this->appSettings->config;
@@ -168,7 +169,8 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 		return [
 			'tokenSet' => $config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud'),
 			'hideSlogan' => ($config->getAppValue(Application::APP_ID, 'hide_slogan', '0') === '1'),
-			'showMenuLabels' => ($config->getAppValue(Application::APP_ID, 'show_menu_labels', '0') === '1'),
+			// The bundle key keeps its name and carries "Show titles in the top bar" (apps-menu-show-titles).
+			'showMenuLabels' => (new AppMenuTopBarTitles(config: $config))->isOn(),
 			'primaryDrivesComponents' => ($config->getAppValue(Application::APP_ID, 'primary_drives_components', '0') === '1'),
 			'layoutOptions' => $this->exportLayoutOptions(),
 			'disabledApps' => $this->appSettings->appThemingService->getDisabledApps(),
@@ -216,9 +218,10 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 	 * @param array<string, mixed> $bundle The decoded bundle.
 	 * @param bool $dryRun When true, validate only — never write.
 	 *
-	 * @return array<string, mixed> `{valid, dryRun, applied, sections?, errors?}`.
+	 * @return array<string, mixed> `{valid, dryRun, applied, sections?, errors?}`; a valid dry run adds `changes` ({@see ConfigBundleChanges}).
 	 *
 	 * @spec openspec/specs/config-portability/spec.md
+	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) - `$dryRun` IS the spec-required distinction
 	 * between "validate only" and "validate then apply" (`occ thematiq:config:import --dry-run`);
@@ -235,7 +238,12 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 		$sections = $report->summary(resolved: $validation['resolved']);
 
 		if ($dryRun === true) {
-			return $report->accepted(dryRun: true, sections: $sections);
+			$changes = (new ConfigBundleChanges(tokenSources: $this->tokenSources))->list(
+				current: $this->export(),
+				resolved: $validation['resolved']
+			);
+
+			return $report->accepted(dryRun: true, sections: $sections) + ['changes' => $changes];
 		}
 
 		$this->apply(resolved: $validation['resolved']);
@@ -402,7 +410,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 		}
 
 		$resolved = ['tokenSet' => $this->validateConfigTokenSet(config: $config, errors: $errors)];
-		$flags = $this->flagValues(config: $config, flags: array_keys(self::CONFIG_FLAG_KEYS));
+		$flags = $this->flagValues(config: $config, flags: array_merge(array_keys(self::CONFIG_FLAG_KEYS), ['showMenuLabels']));
 		$resolved += $this->validateConfigFlags(values: $flags, errors: $errors);
 		$resolved['layoutOptions'] = LayoutOptionValues::fromBundle(options: ($config['layoutOptions'] ?? null), errors: $errors);
 		$resolved['disabledApps'] = $this->validateDisabledApps(config: $config, errors: $errors);
@@ -553,7 +561,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 	 * @param array<string, mixed> $bundle The decoded bundle.
 	 * @param array<int, array<string, mixed>> $errors Accumulator, appended to on failure.
 	 *
-	 * @return array{tokens: array<string, string>, skipped: string[]} The editable tokens to write, and the skipped names.
+	 * @return array{tokens: array<string, string>, skipped: string[], dark: array<string, string>} Tokens, skipped names, own dark values.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - TokenRegistry uses static methods by design
 	 *
@@ -564,7 +572,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 		if (is_string($css) === false) {
 			$errors[] = ['section' => 'customOverridesCss', 'message' => '"customOverridesCss" must be a string.'];
 
-			return ['tokens' => [], 'skipped' => []];
+			return ['tokens' => [], 'skipped' => [], 'dark' => []];
 		}
 
 		$parsed = $this->tokenSources->cssParser->parseOverridesFile(css: $css);
@@ -586,6 +594,8 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 		return [
 			'tokens' => $tokens,
 			'skipped' => $skipped,
+			// Without them an import put every colour's derived dark value back.
+			'dark' => $this->tokenSources->overridesService->ownDarkValues(css: $css),
 		];
 	}//end validateOverridesSection()
 
@@ -693,12 +703,17 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/config-portability/spec.md
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-show-titles-in-the-top-bar-is-a-theming-choice-of-the-administrator-req-tqmt-005
 	 */
 	private function applyConfig(array $config): void {
 		$this->appSettings->config->setAppValue(Application::APP_ID, 'token_set', $config['tokenSet']);
 		foreach (self::CONFIG_FLAG_KEYS as $flag => $key) {
 			$this->appSettings->config->setAppValue(Application::APP_ID, $key, (string)(int)$config[$flag]);
 		}
+
+		// `showMenuLabels` is "Show titles in the top bar" now: menu.topBarTitles, the older key gone.
+		(new AppMenuTopBarTitles(config: $this->appSettings->config))->set(on: (bool)$config['showMenuLabels']);
+		$this->appSettings->config->deleteAppValue(Application::APP_ID, AppMenuTopBarTitles::LEGACY_KEY);
 
 		foreach ($config['layoutOptions'] as $key => $value) {
 			$this->appSettings->config->setAppValue(Application::APP_ID, $key, $value);
@@ -729,7 +744,10 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 
 		// Own tokens first: the overrides file written next renders them.
 		$this->sections->lifecycle?->apply(resolved: ($resolved['lifecycle'] ?? null));
-		$this->tokenSources->overridesService->write(tokens: $resolved['customOverrides']['tokens']);
+		$this->tokenSources->overridesService->write(
+			tokens: $resolved['customOverrides']['tokens'],
+			darkTokens: $resolved['customOverrides']['dark']
+		);
 		$this->sections->customTokenSets->apply(resolved: $resolved['customTokenSets']);
 
 		if ($resolved['scheduledSwitches'] !== null) {

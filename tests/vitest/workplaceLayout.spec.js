@@ -16,7 +16,7 @@
  * @spec openspec/specs/brand-stripe/spec.md
  */
 
-import fs from 'node:fs'
+import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'
@@ -114,7 +114,7 @@ describe('workplace layout: the light top bar', () => {
 	it("paints the bar with the scheme's main background and writes no colour of its own", () => {
 		const decls = rules[0].decls
 		expect(decls['background-color']).toBe(
-			'var( --nldesign-component-header-background-color, var(--color-main-background) ) !important',
+			'var(--nldesign-component-header-background-color, var(--color-main-background)) !important',
 		)
 		for (const [prop, value] of Object.entries(decls)) {
 			expect(
@@ -128,7 +128,7 @@ describe('workplace layout: the light top bar', () => {
 		const decls = rules[0].decls
 		// Nextcloud's own header rules.
 		expect(decls['--color-background-plain-text']).toBe(
-			'var( --nldesign-component-header-color, var(--color-main-text) )',
+			'var(--nldesign-component-header-color, var(--color-main-text))',
 		)
 		expect(decls['--background-image-invert-if-bright']).toBe(
 			'var(--background-invert-if-bright)',
@@ -199,7 +199,7 @@ describe('workplace layout: the login watermark', () => {
 		)
 	})
 
-	it('is named by Zuiddrecht and its four demo schools only among the shipped sets', () => {
+	it('is named by Baarn, Common Ground, Conduction 2026, Office EU, Proxy Services, Zuiddrecht, its four demo schools and Zuidwaard only among the shipped sets', () => {
 		const dir = path.join(ROOT, 'css/tokens')
 		const namers = fs
 			.readdirSync(dir)
@@ -210,11 +210,18 @@ describe('workplace layout: the login watermark', () => {
 					.includes('--nldesign-login-watermark-image'),
 			)
 		expect(namers.sort()).toEqual([
+			'baarn.css',
+			'commonground.css',
+			'conduction-new.css',
 			'esdoornveen.css',
+			'officeeu.css',
+			'proxyservices.css',
 			'vaartveld.css',
 			'warmtepompacademie.css',
 			'wilgenboom.css',
+			'zeeland.css',
 			'zuiddrecht.css',
+			'zuidwaard.css',
 		])
 	})
 })
@@ -263,7 +270,16 @@ describe('brand stripe', () => {
 		expect(rules.length).toBe(4)
 		expect([...rules[0].selectors].sort()).toEqual([LOGIN, HEADER].sort())
 		expect(rules[1]).toEqual({ selectors: [HEADER], decls: { bottom: '0' } })
-		expect(rules[2]).toEqual({ selectors: [LOGIN], decls: { top: '0' } })
+		expect(rules[2]).toEqual({
+			selectors: [LOGIN],
+			decls: {
+				top: '0',
+				height: 'var(--nldesign-login-brand-stripe-height, var(--nldesign-brand-stripe-height, 4px))',
+				'background-image':
+					'var(--nldesign-login-brand-stripe-image, var(--thematiq-stripe-image))',
+			},
+		})
+		expect(stripe['background-image']).toBe('var(--thematiq-stripe-image)')
 		expect(stripe['pointer-events']).toBe('none')
 		expect(stripe.position).toBe('absolute')
 		expect(stripe.height).toBe('var(--nldesign-brand-stripe-height, 4px)')
@@ -291,7 +307,7 @@ describe('brand stripe', () => {
 			'var(--nldesign-brand-stripe-image)',
 		)
 		expect(handed['--cn-brand-stripe-image-inverse'].replace(/\s+/g, ' ')).toBe(
-			'var( --nldesign-brand-stripe-image-inverse, var(--nldesign-brand-stripe-image) )',
+			'var(--nldesign-brand-stripe-image-inverse, var(--nldesign-brand-stripe-image))',
 		)
 		expect(Object.keys(handed).length).toBe(9)
 	})
@@ -401,7 +417,7 @@ describe('brand stripe', () => {
 	})
 
 	it('gives each band a hard edge: both neighbours share the stop', () => {
-		const gradient = stripe['background-image']
+		const gradient = stripe['--thematiq-stripe-image']
 		expect(gradient).toContain(
 			'var(--thematiq-stripe-color-1) 0 var(--thematiq-stripe-stop-1)',
 		)
@@ -421,12 +437,38 @@ describe('the brand stripe: a motif of its own', () => {
 	it('draws a set image in place of the three bands, and the bands without one', () => {
 		const sheet = postcss.parse(read('css/brand-stripe.css'))
 		let image = null
-		sheet.walkDecls('background-image', (d) => {
+		sheet.walkDecls('--thematiq-stripe-image', (d) => {
 			image = d.value.replace(/\s+/g, ' ').trim()
 		})
 		expect(
-			image.startsWith('var( --nldesign-brand-stripe-image, linear-gradient('),
+			image.startsWith('var(--nldesign-brand-stripe-image, linear-gradient('),
 		).toBe(true)
+	})
+
+	/**
+	 * @spec openspec/changes/login-brand-stripe-own/specs/brand-stripe/spec.md
+	 */
+	it("lets the login card wear a stripe of its own, the bar's stripe without one", () => {
+		const sheet = postcss.parse(read('css/brand-stripe.css'))
+		const login = []
+		sheet.walkRules((rule) => {
+			if (
+				rule.selector
+				=== "#body-login div[class*='login-box__wrapper']::before"
+			) {
+				rule.walkDecls((d) => login.push([d.prop, d.value]))
+			}
+		})
+		expect(Object.fromEntries(login)).toMatchObject({
+			'background-image':
+				'var(--nldesign-login-brand-stripe-image, var(--thematiq-stripe-image))',
+			height: 'var(--nldesign-login-brand-stripe-height, var(--nldesign-brand-stripe-height, 4px))',
+		})
+		const baarn = read('css/tokens/baarn.css')
+		expect(baarn).toContain(
+			'--nldesign-login-brand-stripe-image: linear-gradient(90deg, #E0AD10 0 60%, #1A7ABF 60% 90%, #E0AD10 90%);',
+		)
+		expect(baarn).toContain('--nldesign-login-brand-stripe-height: 5px;')
 	})
 })
 
@@ -435,7 +477,7 @@ describe('the layout stylesheets are off unless asked for', () => {
 		const systems = JSON.parse(read('design-systems.json'))
 		const listed = systems.flatMap((system) =>
 			(system.stylesheets || []).filter((sheet) =>
-				/workplace-layout|brand-stripe|navigation-width|navigation-active-soft|login-watermark-off/.test(
+				/workplace-layout|brand-stripe|navigation-width|navigation-active-soft|navigation-active-rail|login-watermark-off/.test(
 					sheet,
 				),
 			),
@@ -443,16 +485,26 @@ describe('the layout stylesheets are off unless asked for', () => {
 		expect(listed).toEqual([])
 	})
 
-	it('only Zuiddrecht and its four demo schools carry layout defaults among the shipped sets', () => {
+	it('only the Rijkshuisstijl, La Frankendesk, Conduction 2026, Zuiddrecht, its four demo schools, KVK, Baarn, Zuidwaard, Common Ground, Office EU and Proxy Services carry layout defaults among the shipped sets', () => {
 		const carriers = JSON.parse(read('token-sets.json'))
 			.filter((entry) => entry.layout !== undefined)
 			.map((entry) => entry.id)
 		expect(carriers).toEqual([
+			'rijkshuisstijl',
+			'frankendesk',
+			'conduction-new',
 			'zuiddrecht',
 			'wilgenboom',
 			'vaartveld',
 			'esdoornveen',
 			'warmtepompacademie',
+			'kvk',
+			'baarn',
+			'zeeland',
+			'zuidwaard',
+			'commonground',
+			'officeeu',
+			'proxyservices',
 		])
 	})
 })
@@ -475,7 +527,20 @@ function withSelector(rules, needle) {
 
 describe('workplace layout: the login page and the guest pages', () => {
 	// @spec openspec/specs/workplace-layout/spec.md
-	const rules = rulesOf('css/workplace-layout.css')
+	const rules = rulesOf('css/workplace-login.css')
+
+	it("hides every guest page's big icon, so no empty white box sits above the title", () => {
+		const [icon] = withSelector(rules, '.body-login-container > .icon-big')
+		expect(icon.decls.display).toBe('none !important')
+	})
+
+	it("keeps the NL Design card background off a guest page's big icon", () => {
+		const theme = rulesOf('css/systems/nldesign/theme.css')
+		const [card] = withSelector(theme, '.body-login-container > div')
+		expect(card.selectors.join()).toContain(
+			'.body-login-container > div:not(.icon-big)',
+		)
+	})
 
 	it("shows Nextcloud's own guest logo above the card, 56px high, with the set's logo in it", () => {
 		const [logo] = withSelector(rules, '#header.header-guest .logo')
@@ -488,9 +553,42 @@ describe('workplace layout: the login page and the guest pages', () => {
 		expect(header.decls.display).toBe('block !important')
 	})
 
+	it('gives the login logo its own wordmark-wide box, never a width taken from the header', () => {
+		const [logo] = withSelector(rules, '#header.header-guest .logo')
+		expect(logo.decls.width).toBe(
+			'min(var(--thematiq-login-logo-width, 320px), calc(100vw - 32px)) !important',
+		)
+		expect(logo.decls['max-width']).toBe('none !important')
+		expect(logo.decls['background-size']).toBe('contain !important')
+		const header = rules.find(
+			(rule) =>
+				rule.selectors.join() === 'body#body-login #header.header-guest'
+				&& rule.decls['align-self'] !== undefined,
+		)
+		expect(header.decls['align-self']).toBe('stretch !important')
+		expect(header.decls.width).toBe('100% !important')
+	})
+
+	it("draws a guest page's card with the set's login radius", () => {
+		const container = withSelector(
+			rules,
+			'.guest-content .body-login-container',
+		).find((rule) => rule.decls['border-radius'] !== undefined)
+		expect(container.decls['border-radius']).toBe(
+			'var(--nldesign-component-login-box-border-radius, var(--border-radius-container-large)) !important',
+		)
+	})
+
 	it('retires the in-card stamp and the room the NL Design sheet keeps for it', () => {
 		const [stamp] = withSelector(rules, '.guest-box.login-box::after')
 		expect(stamp.decls.display).toBe('none !important')
+		// The lint strip (rijkshuisstijl) goes too, inside the card only.
+		const [card] = rules.filter(
+			(rule) =>
+				rule.selectors.join() === 'body#body-login .guest-box.login-box',
+		)
+		expect(card.decls['--nldesign-size-lint']).toBe('0px')
+		expect(card.decls['--nldesign-size-lint-height']).toBe('0px')
 		const [wrapper] = withSelector(rules, "div[class*='login-box__wrapper']")
 		expect(wrapper.decls['padding-top']).toBe(
 			'var(--nldesign-brand-stripe-height, 0px) !important',
@@ -507,10 +605,10 @@ describe('workplace layout: the login page and the guest pages', () => {
 			'1px solid var(--nldesign-component-login-box-border-color, var(--color-border)) !important',
 		)
 		expect(card.decls['border-radius']).toBe(
-			'var( --nldesign-component-login-box-border-radius, var(--border-radius-container-large) ) !important',
+			'var(--nldesign-component-login-box-border-radius, var(--border-radius-container-large)) !important',
 		)
 		expect(card.decls['box-shadow']).toBe(
-			'0 2px 12px var( --nldesign-login-card-shadow-color, var(--nldesign-component-content-card-shadow-color, transparent) ) !important',
+			'0 2px 12px var(--nldesign-login-card-shadow-color, var(--nldesign-component-content-card-shadow-color, transparent)) !important',
 		)
 	})
 
@@ -533,7 +631,7 @@ describe('workplace layout: the login page and the guest pages', () => {
 			'.body-login-container a.button.primary',
 		)
 		expect(action.decls.color).toBe(
-			'var( --nldesign-component-login-button-color, var(--color-primary-element-text) ) !important',
+			'var(--nldesign-component-login-button-color, var(--color-primary-element-text)) !important',
 		)
 		for (const selector of action.selectors) {
 			const [ids, classes] = specificity(selector)
@@ -550,7 +648,7 @@ describe('workplace layout: the login page and the guest pages', () => {
 				),
 		)
 		expect(actions.decls['--nldesign-color-on-surface']).toBe(
-			'var( --nldesign-color-link, var(--color-primary-element) )',
+			'var(--nldesign-color-link, var(--color-primary-element))',
 		)
 		expect(actions.decls.color).toBe(
 			'var(--nldesign-color-link, var(--color-primary-element)) !important',
@@ -565,7 +663,9 @@ describe('workplace layout: the login page and the guest pages', () => {
 		const [footer] = withSelector(rules, 'body#body-login footer.guest-box')
 		expect(footer.decls.background).toBe('transparent !important')
 		const [line] = withSelector(rules, 'footer.guest-box p.info a.entity-name')
-		expect(line.decls.color).toBe('var(--color-text-maxcontrast) !important')
+		expect(line.decls.color).toBe(
+			'var(--color-background-plain-text, var(--color-main-text)) !important',
+		)
 		for (const selector of line.selectors.filter((s) =>
 			s.endsWith(' a.entity-name'),
 		)) {
@@ -674,7 +774,7 @@ describe('workplace layout: the standard apps as cards on the surface', () => {
 		expect(rows).toBeDefined()
 	})
 
-	it('draws the settings sections as cards and the theme picker select 44px high', () => {
+	it('draws the settings sections as cards and leaves the theme picker select to the Theming page (#2549)', () => {
 		const [section] = withSelector(
 			rules,
 			'#content.app-settings #app-content-vue .section',
@@ -686,7 +786,244 @@ describe('workplace layout: the standard apps as cards on the surface', () => {
 		expect(section.decls['border-radius']).toBe(
 			'var(--border-radius-container-large) !important',
 		)
-		const [select] = withSelector(rules, '#nldesign-token-set-select')
-		expect(select.decls.height).toBe('44px !important')
+		expect(withSelector(rules, '#nldesign-token-set-select')).toEqual([])
+	})
+})
+
+/**
+ * The shared section of css/workplace-layout.css: what every app's standard
+ * structures look like in the light layout, Files and Conduction's apps alike.
+ *
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-every-apps-navigation-is-drawn-as-the-boards-draw-it-req-tqss-001
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-every-apps-list-rows-are-drawn-as-the-boards-draw-them-req-tqss-002
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-every-apps-panels-buttons-and-empty-states-are-drawn-as-the-boards-draw-them-req-tqss-003
+ * @spec openspec/specs/workplace-layout/spec.md#requirement-the-navigation-rail-is-one-mechanism-req-tqss-004
+ */
+describe("workplace layout: every app's standard structures", () => {
+	const SOURCE = read('css/workplace-layout.css')
+	const START = SOURCE.indexOf("EVERY APP'S STANDARD STRUCTURES")
+	const END = SOURCE.lastIndexOf(
+		'/*',
+		SOURCE.indexOf('The keyboard ring of the light workplace'),
+	)
+	const section = postcss.parse(SOURCE.slice(SOURCE.lastIndexOf('/*', START), END))
+	const ROOT_START = ':where(body:not(#body-login)) :is(#content, #content-vue)'
+	const POINTER_START = ':root[data-thematiq-pointer] ' + ROOT_START
+
+	const splitList = (selector) => {
+		const parts = []
+		let depth = 0
+		let current = ''
+		for (const char of selector) {
+			if (char === '(' || char === '[') depth++
+			if (char === ')' || char === ']') depth--
+			if (char === ',' && depth === 0) {
+				parts.push(current.trim())
+				current = ''
+				continue
+			}
+			current += char
+		}
+		parts.push(current.trim())
+		return parts.map((part) => part.replace(/\s+/g, ' '))
+	}
+
+	// A nested rule's selectors written out in full: `&` is its parent's selector (one each here).
+	const fullSelectors = (rule) => {
+		let parent = rule.parent
+		while (parent && parent.type !== 'rule' && parent.type !== 'root') {
+			parent = parent.parent
+		}
+		const own = splitList(rule.selector)
+		if (!parent || parent.type === 'root') {
+			return own
+		}
+		const outer = fullSelectors(parent)
+		return own.flatMap((selector) =>
+			outer.map((up) =>
+				selector.includes('&')
+					? selector.split('&').join(up)
+					: up + ' ' + selector,
+			),
+		)
+	}
+
+	const rules = []
+	section.walkRules((rule) => {
+		if (
+			rule.parent
+			&& rule.parent.type === 'atrule'
+			&& /keyframes$/.test(rule.parent.name)
+		) {
+			return
+		}
+		rule.full = fullSelectors(rule).map((selector) =>
+			selector.replace(/\s+/g, ' '),
+		)
+		rules.push(rule)
+	})
+	const leaf = (pattern) =>
+		rules.find((rule) => rule.full.some((selector) => pattern.test(selector)))
+
+	it('is there, between the top bar and the keyboard ring', () => {
+		expect(START).toBeGreaterThan(0)
+		expect(END).toBeGreaterThan(START)
+		expect(rules.length).toBeGreaterThan(20)
+	})
+
+	it('starts every rule at the content element and names no app', () => {
+		const strays = []
+		for (const rule of rules) {
+			if (rule.selector.trim() === ':root') {
+				continue
+			}
+			for (const selector of rule.full) {
+				if (
+					!selector.startsWith(ROOT_START)
+					&& !selector.startsWith(POINTER_START)
+				) {
+					strays.push(selector)
+				}
+				if (
+					/\.app-(?!navigation|sidebar|content|menu)[a-z]/.test(selector)
+				) {
+					strays.push(selector)
+				}
+			}
+		}
+		expect(strays).toEqual([])
+	})
+
+	it('writes no colour literal', () => {
+		const literal = /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i
+		section.walkDecls((decl) => {
+			expect(literal.test(decl.value), `${decl.prop}: ${decl.value}`).toBe(
+				false,
+			)
+		})
+	})
+
+	it('sets the mark the script waits for on the root', () => {
+		const root = rules.find((rule) => rule.selector.trim() === ':root')
+		expect(root.toString()).toMatch(/--thematiq-light-layout: 1;/)
+	})
+
+	it('gives list rows geometry and colour only: no display, overflow or visibility', () => {
+		const bad = []
+		for (const rule of rules) {
+			if (!/\.list-item/.test(rule.selector)) {
+				continue
+			}
+			rule.walkDecls((decl) => {
+				if (/^(display|overflow|visibility)$/.test(decl.prop)) {
+					bad.push(rule.selector + ' { ' + decl.prop + ' }')
+				}
+			})
+		}
+		expect(bad).toEqual([])
+	})
+
+	it('draws 34px navigation rows and the 20px sidebar title, and leaves the legacy navigation alone', () => {
+		const row = leaf(
+			/#content-vue\) #app-navigation-vue :is\(\.app-navigation-entry, \.app-navigation-entry-link\)$/,
+		)
+		expect(row.toString()).toMatch(/min-height: var\(--tq-row\) !important;/)
+		const title = leaf(/#app-sidebar-vue \.app-sidebar-header__mainname$/)
+		expect(title.toString()).toMatch(/font-size: 20px !important;/)
+		for (const rule of rules) {
+			expect(rule.selector).not.toMatch(/#app-navigation(?![-\w])/)
+		}
+	})
+
+	it('leaves the selected entry to the navigation entry style: no accent or navigation token redeclared', () => {
+		section.walkDecls((decl) => {
+			expect(decl.prop).not.toMatch(
+				/^--nldesign-(color-accent|component-navigation)/,
+			)
+		})
+	})
+
+	it('drops the ring of a heading an app focuses itself under the pointer only', () => {
+		const pointer = rules.find((rule) =>
+			rule.selector.includes(':root[data-thematiq-pointer]'),
+		)
+		expect(pointer.full).toContain(
+			POINTER_START + ' #app-sidebar-vue .app-sidebar-header__mainname:focus',
+		)
+		expect(pointer.full).toContain(
+			ROOT_START
+				+ ' #app-sidebar-vue .app-sidebar-header__mainname:focus:not(:focus-visible)',
+		)
+		expect(pointer.toString()).toMatch(/outline: none !important/)
+	})
+
+	it('carries the rail once: one registered property, folded rules under its style query, switched on only for an app that declares the fold', () => {
+		const properties = []
+		section.walkAtRules('property', (at) => properties.push(at.params))
+		expect(properties).toEqual(['--thematiq-rail'])
+		const queries = []
+		section.walkAtRules('container', (at) =>
+			queries.push(at.params.replace(/\s+/g, ' ')),
+		)
+		expect(queries).toContain('style(--thematiq-rail: 1)')
+		const declared = []
+		section.walkDecls('--thematiq-rail', (decl) => {
+			const query = decl.parent.parent
+			if (
+				query?.type === 'atrule'
+				&& query.params.replace(/\s+/g, ' ')
+					=== 'style(--thematiq-nav-fold: sidebar)'
+			) {
+				declared.push(decl.parent.selector.replace(/\s+/g, ' '))
+				expect(decl.value.trim()).toBe('1')
+				return
+			}
+			expect(decl.value.trim(), 'only the unfolding sets it, to 0').toBe('0')
+		})
+		expect(declared).toEqual([
+			':where(body:not(#body-login)) :is(#content, #content-vue):has(#app-sidebar-vue)',
+		])
+		expect(section.toString()).not.toMatch(/\.app-(mail|deck|calendar|files)\b/)
+	})
+})
+
+describe('workplace layout: sidebar tabs with an icon grow with their content', () => {
+	const grow = rulesOf('css/rich-text-contrast.css').find((r) =>
+		r.selectors.some((s) =>
+			s.includes(
+				".app-sidebar-tabs__tab:has(> [class*='sidebarTabsButton__icon'])",
+			),
+		),
+	)
+	const selected = rulesOf('css/workplace-layout.css').find((r) =>
+		r.selectors.some((s) =>
+			s.includes(".app-sidebar-tabs__tab[aria-selected='true']"),
+		),
+	)
+	// ids and classes (attributes, pseudo-classes) of a selector; :where() counts nothing
+	const specificity = (sel) => {
+		const s = sel.replace(/:where\([^)]*\)/g, '')
+		const ids = (s.match(/#[\w-]+/g) ?? []).length
+		const classes = (s.match(/\.[\w-]+|\[[^\]]+\]/g) ?? []).length
+		return ids * 100 + classes
+	}
+
+	it('lets an icon-over-label tab take the height its content needs', () => {
+		expect(grow).toBeDefined()
+		expect(grow.decls.height).toBe('auto !important')
+		expect(grow.decls['min-height']).toBe('36px !important')
+	})
+
+	it('keeps the 4px active bar below the label', () => {
+		const padding = grow.decls.padding.replace(' !important', '').split(' ')
+		// the library draws the bar 4px high at the tab's bottom edge
+		expect(parseFloat(padding[2] ?? padding[0])).toBeGreaterThanOrEqual(8)
+	})
+
+	it("outranks the layout's fixed 37px of the selected tab, whatever the sheet order", () => {
+		expect(selected.decls.height).toBe('37px !important')
+		// the layout rule nests under :is(#content, #content-vue) and #app-sidebar-vue: two ids, two classes
+		const layout = 2 * 100 + 2
+		expect(specificity(grow.selectors[0])).toBeGreaterThan(layout)
 	})
 })

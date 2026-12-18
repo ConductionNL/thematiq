@@ -158,14 +158,13 @@ Token set CSS files MUST override `--nldesign-*` variables on `:root` for organi
 - THEN the resolved value MUST be `#004699` (Amsterdam blue)
 - AND all variables in Layers 4-7 referencing `--nldesign-color-primary` MUST use this value
 
-#### Scenario: Rijkshuisstijl lint tokens
-- GIVEN the active token set is `rijkshuisstijl`
-- AND it defines `--nldesign-color-logo-background: #154273`, `--nldesign-size-lint: 48px`, `--nldesign-size-lint-height: 96px`
+#### Scenario: A set that defines lint tokens
+- GIVEN the active token set defines `--nldesign-color-logo-background`, `--nldesign-size-lint` and `--nldesign-size-lint-height` with a colour and non-zero sizes in its own file
 - WHEN the header renders
-- THEN a colored lint/ribbon MUST appear behind the logo
+- THEN a colored lint/ribbon MUST appear behind the logo in that colour and size
 
 #### Scenario: Non-lint theme (no logo background)
-- GIVEN the active token set does NOT define `--nldesign-color-logo-background`
+- GIVEN the active token set does NOT define `--nldesign-color-logo-background` (every shipped set, the `rijkshuisstijl` set included: brand decision 2 December 2026, no lint)
 - WHEN the header renders
 - THEN the lint pseudo-element MUST be invisible (0px width, transparent background from defaults)
 - AND the logo MUST display in its natural colors without a filter
@@ -231,6 +230,8 @@ The theme layer MUST apply `--nldesign-*` tokens to Nextcloud element selectors 
 - AND the guest-box MUST have a white background with no shadows
 - AND the lint/ribbon pseudo-elements MUST render on the login box
 - AND primary buttons MUST use `--nldesign-component-button-primary-action-*` tokens
+- AND when the set's light workplace layout draws the login page (workplace-layout), Nextcloud's guest header MUST show instead, its logo carrying the lint above the card, and the login box MUST hang no lint of its own, so the lint is drawn once (board rijkshuisstijl/SignIn)
+- AND where a set's login board draws the password form's button outlined (rijkshuisstijl/SignIn), that button MUST be white with a 1px edge and its words in `--nldesign-color-primary`, instead of the primary-action fill
 
 #### Scenario: Focus states for accessibility
 - GIVEN any interactive element receives keyboard focus
@@ -273,7 +274,6 @@ The overrides layer MUST map Nextcloud `--color-*` CSS variables to `--nldesign-
 The element-overrides layer MUST apply NL Design styling to specific HTML elements and Nextcloud components.
 
 #### Scenario: Font family forced on all elements
-@e2e exclude browser-observable (computed font-family on a button, input, textarea, select and label, and on an icon-font glyph that must keep its own), but no browser test asserts it yet; the test is owed under #897
 - GIVEN Layer 5 (`css/systems/nldesign/theme.css`) sets `font-family: var(--nldesign-font-family)` on `body`, `#body-user`, `#body-login`, `#body-public`, `#app`, `#content` and `.app-content`, and every other element inherits it
 - AND Layer 7 (`css/systems/nldesign/element-overrides.css`) is loaded
 - WHEN the browser resolves the font of a `button`, `input`, `textarea`, `select` or `label`
@@ -281,7 +281,6 @@ The element-overrides layer MUST apply NL Design styling to specific HTML elemen
 - AND no layer MUST set `font-family` on a universal or wildcard descendant selector (`*`, `html body *`, `#body-user *`, `#app *`, `#content *`), because that clobbers icon fonts, monospace code editors and any component that declares its own font (ADR-CSS-001)
 
 #### Scenario: Header icons visible on themed background
-@e2e exclude browser-observable (computed color and filter on a header-end svg, and the avatar keeping its own colour), but no browser test asserts it yet; the test is owed under #897
 - GIVEN the header has a white or light background from the token set (Rijkshuisstijl, Amsterdam and Cunningham paint it `#ffffff`), while Nextcloud ships every header glyph white
 - WHEN Layer 7 is loaded
 - THEN the header glyphs (`#header .header-end svg`, `.button-vue__icon`, `.icon-vue`, `.unified-search__button`, the same glyphs in `.header-start`, and `.app-menu__waffle`) MUST take `color: var(--nldesign-component-header-color, var(--nldesign-color-header-text))`, which their `currentColor` fill follows
@@ -289,7 +288,6 @@ The element-overrides layer MUST apply NL Design styling to specific HTML elemen
 - AND the avatar (`.avatardiv`, `[class*='avatar' i]`) and the user-status icon MUST be excluded from the forced glyph fill and MUST carry `filter: none`, so the avatar keeps its generated colour or photo and the status badge its own status colour
 
 #### Scenario: App navigation styled as card
-@e2e exclude browser-observable (computed background and a 0px margin-right on #app-navigation, and no gap between it and #app-content), but no browser test asserts it yet; the test is owed under #897
 - GIVEN the app navigation sidebar renders inside `#content`, which is `display: flex`, clips its children to `--body-container-radius` and has no background of its own
 - WHEN Layer 7 styles are applied
 - THEN `#app-navigation`, `.app-navigation` and `#app-navigation-vue` MUST use `var(--color-main-background)` as background
@@ -297,7 +295,6 @@ The element-overrides layer MUST apply NL Design styling to specific HTML elemen
 - AND the former 30px right margin MUST NOT return: it opened empty flex space inside `#content`, and the page background showed through it as a vertical strip between the menu and the content
 
 #### Scenario: App-specific exclusions
-@e2e exclude browser-observable (computed color of a span, div and link inside a .tile-widget against the same element outside one), but no shipped page renders a .tile-widget, so a browser test needs a fixture element (owed under #897); until then tests/vitest/tileWidgetOptOut.spec.js matches every forcing selector against a tile fixture
 - GIVEN Layer 7 forces `color: var(--nldesign-color-on-surface, var(--nldesign-color-text))` with `!important` onto `body`, `#app`, `#content`, `.app-content`, `p`, `span`, `div`, `li` and `a`, and the link colour onto `a`
 - WHEN an element renders that is a `.tile-widget` or sits inside one
 - THEN its `span`, `div` and `a` elements MUST be excluded from both rules, so the tile keeps the colours its app paints
@@ -348,7 +345,6 @@ All color token combinations used for text-on-background MUST meet WCAG 2.1 AA m
 - THEN the contrast ratio MUST be at least 4.5:1 for normal text
 
 #### Scenario: Focus indicator visible
-@e2e exclude browser-observable (the computed outline colour against the page background), but no browser test asserts the ratio yet; vitest tests/vitest/focusRingContrast.spec.js resolves every focus-visible outline colour in theme.css for the default set and asserts at least 3:1 on white and on the dark surface
 - GIVEN `--nldesign-color-focus` is translucent on purpose (ADR-CSS-003), and on its own the default rgba(0, 123, 199, 0.5) composites to about 2.0:1 on white
 - WHEN a focus outline appears on any background
 - THEN the 2px outline MUST be the focus colour made opaque, with the translucent token as the halo around it
@@ -527,7 +523,7 @@ The app MUST emit the internal scopes as an inline `<style id="thematiq-internal
 
 @e2e exclude Stylesheet order is a server-side injection fact; the browser-visible effect is tested in `component-tokens`.
 
-#### Scenario: Order on a workspace page
+#### Scenario: Order on a workspace page (internal scopes sit after the component scopes)
 - GIVEN the active set gives `--nldesign-nc-dp-hover-color` a value
 - WHEN a workspace page is rendered
 - THEN the stylesheet manifest MUST list `component-scopes`, then `internal-scopes`, as an inline layer
@@ -551,7 +547,7 @@ show-menu-labels stylesheets, the preview banner) MUST stay outside the list and
 after it.
 
 #### Scenario: The page render is the list, verbatim
-@e2e exclude Pure service logic — PHPUnit on CssInjectionService with the emit seams stubbed
+@e2e exclude no page state of its own: the list of layers the server computes for a render, whose visible effect is the stylesheets the page links (their own scenarios); proven by PHPUnit on CssInjectionService with the emit seams stubbed
 - GIVEN the active set is `rijkshuisstijl` on the `nldesign` design system
 - WHEN `inject('user')` runs
 - THEN the emitted files MUST be, in order, the six design-system stylesheets,
@@ -559,23 +555,26 @@ after it.
 - AND the emitted order MUST be unchanged from before this change
 
 ### Requirement: Stylesheet Manifest Endpoint
-The app MUST expose `GET /settings/tokenset-stylesheets/{tokenSetId}` (admin-only, read-only,
-no side effects) answering `{tokenSet, designSystem, layers}` where `layers` is the set-dependent
-list for that set resolved to `{layer, kind: "file", href}` or `{layer, kind: "inline", id, css}`
-entries, in cascade order, plus the custom-font link when the design system reads token variables
-and fonts exist.
+The app MUST expose `GET /settings/tokenset-stylesheets/{tokenSetId}` (admin-only, read-only, no side effects) answering `{tokenSet, designSystem, layers, layout, topBarScripts}`. `layers` is the set-dependent list for that set resolved to `{layer, kind: "file", href}` or `{layer, kind: "inline", id, css}` entries, in cascade order, plus the custom-font link when the design system reads token variables and fonts exist. `layout` is the set's resolved layout. `topBarScripts` lists the groups of scripts that build Thematiq's top bar, as `{scripts, loads}`: the light layout's script, then the workplace header's and the apps menu's. The names MUST come from the constants the services that add them load (`HeaderUserService::LIGHT_LAYOUT_SCRIPT`, `HeaderUserService::HEADER_SCRIPTS`, `AppMenuService::SCRIPTS`), and `loads` MUST be true exactly when a page with the set has the stylesheet those services add the group with (`workplace-layout`, `header-workplace`).
 
 #### Scenario: Manifest equals the injected set layers
-@e2e exclude Pure service logic — PHPUnit on CssInjectionService
+@e2e exclude no page state of its own: the list of layers the server computes for a render, whose visible effect is the stylesheets the page links (their own scenarios); proven by PHPUnit on CssInjectionService
 - GIVEN the same configuration as the page render
 - WHEN `getStylesheetManifest('rijkshuisstijl')` is called
-- THEN its `file` layers, reduced to their path under `css/`, MUST equal the files `inject()` emitted
-  minus the set-independent ones, in the same order
+- THEN its `file` layers, reduced to their path under `css/`, MUST equal the files `inject()` emitted minus the set-independent ones, in the same order
 - AND every `file` href MUST carry `?v=<installed app version>`
 - AND the inline layer MUST carry `id` `nldesign-logo-url`
 
+#### Scenario: The manifest names the top-bar scripts the set loads
+@e2e exclude no page state of its own: the list of layers the server computes for a render, whose visible effect is the stylesheets the page links (their own scenarios); proven by PHPUnit CssInjectionServiceTest::testTheManifestNamesTheTopBarScriptsTheSetLoads
+- GIVEN a set with the light layout and the workplace header style
+- WHEN its manifest is built
+- THEN `topBarScripts` MUST be `[{scripts: ["workplace-apps"], loads: true}, {scripts: ["header-user", "header-brand", "header-create", "header-bell", "dialogs/menu-settings-dialog", "app-menu"], loads: true}]`
+- AND for a set with the light layout under Nextcloud's own header, only the first group MUST load
+- AND for a set that names no layout, neither group MUST load
+
 #### Scenario: Stock Nextcloud has an empty manifest
-@e2e exclude Pure service logic — PHPUnit on CssInjectionService
+@e2e exclude no page state of its own: the list of layers the server computes for a render, whose visible effect is the stylesheets the page links (their own scenarios); proven by PHPUnit on CssInjectionService
 - GIVEN the set `nextcloud` (design system `none`)
 - WHEN its manifest is requested
 - THEN `layers` MUST be `[]`, so a client switching to stock removes every Thematiq layer
@@ -593,7 +592,6 @@ style has nothing else to be found by. The logo layer MUST accept `img/logos/<se
 served the same way as a shipped SVG.
 
 #### Scenario: The logo style is found by its id, and a raster logo is served like an SVG
-@e2e exclude Asserted on the injected manifest, not in a browser: tests/Unit/Service/CssInjectionServiceTest.php asserts the inline logo layer carries CssInjectionService::LOGO_STYLE_ID, tests/vitest/layerSwap.spec.js keys it as inline:nldesign-logo-url, and tests/Unit/Service/CustomTokenSetLogoAssetTest.php::testAcceptedExtensionsAreWrittenUnderTheirOwnName covers the five extensions. Seen live on 9 Oct 2026: the swap kept the header logo across a set change.
 - GIVEN a set whose logo is `img/logos/<set>.png`
 - WHEN the stylesheet manifest for that set is built
 - THEN the inline layer that declares `--nldesign-logo-url` MUST carry `id="nldesign-logo-url"`
@@ -625,7 +623,6 @@ inline on `<html>`.
 The nldesign solid-background rule SHALL paint Nextcloud's panels, its dashboard widget and its reference widget cards with `var(--color-main-background)`, and SHALL NOT select an element by a substring of its class name "widget". A widget drawn by an app or by nextcloud-vue keeps the ground it draws.
 
 #### Scenario: A nextcloud-vue widget area keeps its own ground
-@e2e exclude a cascade defect over the shipped stylesheet; tests/vitest/widgetPartsKeepTheirColour.spec.js matches every background selector against Nextcloud, nextcloud-vue and app fixtures, and the live check was made on :8080 with computed styles
 - **GIVEN** the nldesign design system is active
 - **WHEN** a page renders `.cn-reports-page__widgets`, a borderless `.cn-widget-wrapper`, a `.cn-stages-widget` or an app's `.dq-case-widget`
 - **THEN** the solid-background rule SHALL NOT match them
@@ -651,7 +648,7 @@ link decoration.
 
 A CnWeekStripWidget item (`a.cn-week-strip__item`) MUST NOT be painted by a forced link colour rule and MUST NOT be underlined, in any state; its frame marks it as a control.
 
-#### Scenario: DqMijnWerk Termijnen deze week
+#### Scenario: DqMyWork Termijnen deze week
 - GIVEN the case "Parkeervergunningen binnenstad" in Wednesday's column
 - THEN its title reads in the body ink, not underlined
 
@@ -662,7 +659,6 @@ properties on `:root` and Nextcloud's own variables. Another app MUST be able to
 those variables with no build step, no import and no script of this app.
 
 #### Scenario: Another app uses the brand colour
-@e2e exclude Stylesheet contract; covered by PHPUnit (CssInjectionServiceTest)
 - GIVEN the `rijkshuisstijl` set is active
 - WHEN another app's page sets `color: var(--color-primary-element)`
 - THEN that text MUST be drawn in the set's primary colour
@@ -675,7 +671,6 @@ menu and the others specified in `workplace-layout` and `environment-marker`) ar
 requirement.
 
 #### Scenario: An ordinary page under a theme
-@e2e exclude Injection contract; covered by PHPUnit (CssInjectionServiceTest::testAnOrdinaryPageGetsStylesheetsAndHeadersOnly)
 - GIVEN the `rijkshuisstijl` set is active and no opt-in page feature is on
 - WHEN a user opens Files
 - THEN the theme MUST have added stylesheets and style headers only
@@ -701,7 +696,7 @@ values `thematiq` / `installed_version` and `theming` / `cachebuster`, each `0` 
 links and the stylesheet manifest of apply-without-reload MUST carry the same value.
 
 #### Scenario: A deploy raises only the cachebuster
-@e2e exclude Pure service logic: PHPUnit tests/Unit/Service/CssInjectionServiceTest.php pins `9.9.9-42`
+@e2e exclude a server-side version string: which number the cachebuster carries is not a page behaviour; proven by PHPUnit tests/Unit/Service/CssInjectionServiceTest.php pins `9.9.9-42`
 - GIVEN `installed_version` 9.9.9 and the theming cachebuster 42
 - WHEN the light layout's sheets are linked
 - THEN `header-workplace.css` MUST be linked with `?v=9.9.9-42`
@@ -713,7 +708,6 @@ Fira's own middle dot under that code point (SIL OFL 1.1, as Fira). `scripts/bui
 generate these faces, and its check mode MUST report no drift.
 
 #### Scenario: Deck's card panel
-@e2e exclude Static file check: vitest tests/vitest/separatorGlyph.spec.js reads the font stylesheets and the font file
 - GIVEN Deck's card panel writes "Modified: 2 days ago ⸱ Created: 5 days ago"
 - WHEN it renders in Fira Sans regular or bold
 - THEN the separator MUST draw as a dot, not as an empty box
@@ -723,8 +717,7 @@ An app tile (`a.cn-app-tile`) is a link drawn as a button. The link rules of the
 of the high-contrast system MUST leave it out wherever they leave out the other button-like links: no
 link colour in any state and no underline.
 
-#### Scenario: A blue tile on LpVandaag
-@e2e exclude Static file check: vitest tests/vitest/anchorButtonText.spec.js (app tile) and highContrastDark.spec.js
+#### Scenario: A blue tile on LpToday
 - GIVEN a filled app tile on launchpad's today page under the Zuiddrecht set
 - WHEN it renders, at rest and on hover
 - THEN its label MUST keep the tile's own text colour and MUST NOT be underlined
@@ -735,11 +728,21 @@ and without a presentation role. The table part of the selector MUST sit in `:wh
 keeps about the specificity it had.
 
 #### Scenario: Calendar's week grid
-@e2e exclude Static file check: vitest tests/vitest/tableRowHover.spec.js; counted live on :8076 (Files 60 cells, dossiq 35, Calendar 0 of 115)
 - GIVEN Calendar's week view, a table whose one row holds the whole week
 - WHEN the pointer rests on the grid
 - THEN no cell MUST be greyed by the row hover
 - AND a row of the Files list MUST still grey on hover
+
+### Requirement: A People Widget Initials Badge Is Drawn As A Button, Not A Prose Link
+The body-link colour and underline rules of the NL Design and high-contrast systems MUST leave an
+`a.cn-people-widget__initials` out, as they leave out the other links drawn as buttons: the badge
+MUST keep the colours CnPeopleWidget gives it and MUST NOT be underlined in any state.
+
+#### Scenario: The kvk team strip draws plain initials
+- GIVEN a page whose people widget uses `layout: 'avatars'`
+- WHEN the page is drawn under any NL Design set or high contrast
+- THEN no forced link colour rule paints the initials badge
+- AND no rule underlines it, in its normal, hover, visited or focus state
 
 ## Current Implementation Status
 

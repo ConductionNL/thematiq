@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Controller;
 
 use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Http\EncodedJsonResponse;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -31,6 +32,9 @@ use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\Response;
+use OCP\ICache;
+use OCP\ICacheFactory;
 use OCP\IRequest;
 use stdClass;
 
@@ -48,18 +52,29 @@ use stdClass;
 class OpenApiController extends Controller {
 
 	/**
+	 * Local cache for the encoded document, so a read does not decode and
+	 * re-encode the whole file every time.
+	 *
+	 * @var ICache
+	 */
+	private readonly ICache $cache;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
 	 * @param IAppManager $appManager Resolves the app path and the installed version.
+	 * @param ICacheFactory $cacheFactory Gives the local cache the encoded document is kept in.
 	 *
 	 * @psalm-suppress PossiblyUnusedMethod Instantiated via Nextcloud dependency injection.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly IAppManager $appManager,
+		ICacheFactory $cacheFactory,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
+		$this->cache = $cacheFactory->createLocal(prefix: 'thematiq_openapi');
 	}//end __construct()
 
 	/**
@@ -69,7 +84,7 @@ class OpenApiController extends Controller {
 	 * `info.version` is the installed app version, which is also what every
 	 * API response carries in `API-Version`.
 	 *
-	 * @return JSONResponse The document, or 404 when it is not installed.
+	 * @return Response The document as JSON, or a 404 JSON error when it is not installed.
 	 *
 	 * @PublicPage
 	 * @NoCSRFRequired
@@ -79,15 +94,14 @@ class OpenApiController extends Controller {
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 120, period: 60)]
-	public function show(): JSONResponse {
-		$document = $this->document();
+	public function show(): Response {
+		$body = $this->encodedDocument();
 		$response = new JSONResponse(
 			data: ['error' => 'The OpenAPI document is not installed'],
 			statusCode: Http::STATUS_NOT_FOUND
 		);
-		if ($document !== null) {
-			$document->info->version = $this->appManager->getAppVersion(appId: Application::APP_ID);
-			$response = new JSONResponse(data: $document);
+		if ($body !== null) {
+			$response = new EncodedJsonResponse(body: $body);
 		}
 
 		$response->addHeader(name: 'Access-Control-Allow-Origin', value: '*');
@@ -96,18 +110,52 @@ class OpenApiController extends Controller {
 	}//end show()
 
 	/**
-	 * The installed OpenAPI document, decoded with empty JSON objects kept as objects.
+	 * The installed document as the JSON body to serve, with the installed version.
 	 *
-	 * @return stdClass|null The document, or null when it is missing or not a document.
+	 * The body is kept in the local cache under the app version and the
+	 * file's size and modification time, so a changed file or an upgrade
+	 * is served at once and an unchanged one is not decoded again.
+	 *
+	 * @return string|null The body, or null when the document is missing or not a document.
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
-	private function document(): ?stdClass {
+	private function encodedDocument(): ?string {
 		$path = $this->appManager->getAppPath(appId: Application::APP_ID) . '/openapi.json';
 		if (is_readable($path) === false) {
 			return null;
 		}
 
+		$version = $this->appManager->getAppVersion(appId: Application::APP_ID);
+		$key = hash(algo: 'xxh128', data: $version . '|' . (int)filemtime($path) . '|' . (int)filesize($path) . '|' . $path);
+		$cached = $this->cache->get(key: $key);
+		if (is_string($cached) === true) {
+			return $cached;
+		}
+
+		$document = $this->document(path: $path);
+		if ($document === null) {
+			return null;
+		}
+
+		$document->info->version = $version;
+		// The same flags JSONResponse renders with, so the body is byte-for-byte what it served.
+		$body = (string)json_encode($document, JSON_HEX_TAG);
+		$this->cache->set(key: $key, value: $body, ttl: 3600);
+
+		return $body;
+	}//end encodedDocument()
+
+	/**
+	 * The installed OpenAPI document, decoded with empty JSON objects kept as objects.
+	 *
+	 * @param string $path The readable document file.
+	 *
+	 * @return stdClass|null The document, or null when it is not a document.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md
+	 */
+	private function document(string $path): ?stdClass {
 		$document = json_decode((string)file_get_contents($path), false);
 		if ($document instanceof stdClass && ($document->info ?? null) instanceof stdClass) {
 			return $document;

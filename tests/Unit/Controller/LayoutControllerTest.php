@@ -148,6 +148,8 @@ class LayoutControllerTest extends TestCase {
 				'brandStripePlacement' => '',
 				'loginWatermark' => '',
 				'headerStyle' => '',
+				'brandStripeEdge' => '',
+				'workplaceBarLogo' => '',
 				'resolved' => [
 					'workplaceLayout' => 'default',
 					'brandStripe' => false,
@@ -156,6 +158,9 @@ class LayoutControllerTest extends TestCase {
 					'brandStripePlacement' => 'header-and-login',
 					'loginWatermark' => true,
 					'headerStyle' => 'default',
+					'brandStripeEdge' => 'bottom',
+					'workplaceBarLogo' => 'emblem',
+					'pageWatermark' => false,
 				],
 			],
 			actual: $response->getData()
@@ -188,6 +193,9 @@ class LayoutControllerTest extends TestCase {
 				'brandStripePlacement' => 'header-and-login',
 				'loginWatermark' => true,
 				'headerStyle' => 'default',
+				'brandStripeEdge' => 'bottom',
+				'workplaceBarLogo' => 'emblem',
+				'pageWatermark' => false,
 			],
 			actual: $response->getData()['resolved']
 		);
@@ -212,6 +220,8 @@ class LayoutControllerTest extends TestCase {
 				'brandStripePlacement' => 'login',
 				'loginWatermark' => '0',
 				'headerStyle' => 'workplace',
+				'brandStripeEdge' => 'top',
+				'workplaceBarLogo' => 'wordmark',
 			]
 		);
 
@@ -221,6 +231,8 @@ class LayoutControllerTest extends TestCase {
 		$this->assertSame(expected: 'login', actual: $this->stored['brand_stripe_placement']);
 		$this->assertSame(expected: '0', actual: $this->stored['login_watermark']);
 		$this->assertSame(expected: 'workplace', actual: $this->stored['header_style']);
+		$this->assertSame(expected: 'top', actual: $this->stored['brand_stripe_edge']);
+		$this->assertSame(expected: 'wordmark', actual: $this->stored['workplace_bar_logo']);
 		$this->assertSame(
 			expected: [
 				'workplaceLayout' => 'light',
@@ -230,6 +242,9 @@ class LayoutControllerTest extends TestCase {
 				'brandStripePlacement' => 'login',
 				'loginWatermark' => false,
 				'headerStyle' => 'workplace',
+				'brandStripeEdge' => 'top',
+				'workplaceBarLogo' => 'wordmark',
+				'pageWatermark' => false,
 			],
 			actual: $response->getData()['resolved']
 		);
@@ -240,6 +255,8 @@ class LayoutControllerTest extends TestCase {
 				['action' => 'toggle_changed', 'context' => ['key' => 'brand_stripe_placement', 'old' => '', 'new' => 'login']],
 				['action' => 'toggle_changed', 'context' => ['key' => 'login_watermark', 'old' => '', 'new' => '0']],
 				['action' => 'toggle_changed', 'context' => ['key' => 'header_style', 'old' => '', 'new' => 'workplace']],
+				['action' => 'toggle_changed', 'context' => ['key' => 'brand_stripe_edge', 'old' => '', 'new' => 'top']],
+				['action' => 'toggle_changed', 'context' => ['key' => 'workplace_bar_logo', 'old' => '', 'new' => 'wordmark']],
 			],
 			actual: $this->audit
 		);
@@ -266,6 +283,27 @@ class LayoutControllerTest extends TestCase {
 		$this->assertSame(expected: [], actual: $this->stored);
 		$this->assertSame(expected: [], actual: $this->audit);
 	}//end testAnUnknownValueStoresNothing()
+
+	/**
+	 * A refusal names the field it refuses, and says what the width accepts.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-navigation-width-is-an-admin-option
+	 *
+	 * @return void
+	 */
+	public function testARefusalNamesTheField(): void {
+		$width = $this->save(params: ['workplaceLayout' => 'light', 'navigationWidth' => '100']);
+		$this->assertSame(expected: 400, actual: $width->getStatus());
+		$this->assertSame(expected: 'navigationWidth', actual: $width->getData()['field']);
+		$this->assertStringContainsString(needle: 'from 200 to 480 pixels', haystack: $width->getData()['reason']);
+
+		$stripe = $this->save(params: ['workplaceLayout' => 'light', 'brandStripe' => 'true']);
+		$this->assertSame(expected: 'brandStripe', actual: $stripe->getData()['field']);
+
+		$notAString = $this->save(params: ['navigationWidth' => ['300']]);
+		$this->assertSame(expected: 'navigationWidth', actual: $notAString->getData()['field']);
+		$this->assertSame(expected: [], actual: $this->stored);
+	}//end testARefusalNamesTheField()
 
 	/**
 	 * A value that is not a string, such as an array in the JSON body, refuses the request like an unknown value.
@@ -336,7 +374,9 @@ class LayoutControllerTest extends TestCase {
 			'an unknown entry style' => ['', '', ['navigationActiveStyle' => 'bold']],
 			'an unknown placement' => ['', '', ['brandStripePlacement' => 'footer']],
 			'a watermark that is not a flag' => ['', '', ['loginWatermark' => 'yes']],
-			'an unknown header style' => ['', '', ['headerStyle' => 'dark']],
+			'an unknown header style' => ['', '', ['headerStyle' => 'navy']],
+			'an unknown stripe edge' => ['', '', ['brandStripeEdge' => 'left']],
+			'an unknown bar logo' => ['', '', ['workplaceBarLogo' => 'banner']],
 		];
 	}//end unknownValueProvider()
 

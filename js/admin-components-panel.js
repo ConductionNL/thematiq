@@ -1,11 +1,11 @@
 /**
- * Components and tokens (the TqComponenten board), the panel of the Theming
+ * Components and tokens (the TqComponents board), the panel of the Theming
  * page at #components; #components/own opens it on Your components (the
- * TqEigenComponent board). The instrument itself, the component selector, the
- * preview and the token editor (js/playground.js over admin.js's editor), is
- * lent to the panel while it is open and given back when it closes, so it
- * saves exactly as on the overview. The header carries Download, a More menu
- * and Save, each pressing the editor's own control.
+ * TqOwnComponent board). The instrument itself, the component selector, the
+ * preview and the token editor (js/playground.js over admin.js's editor),
+ * lives in the panel. The header carries Download, a More menu and Save, each
+ * pressing the editor's own control. The preview's own fragment
+ * (#preview=<tab>/<component>) opens the panel too.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -13,13 +13,6 @@
  * @spec openspec/changes/admin-pages-as-the-tq-boards/specs/admin-settings/spec.md
  */
 ;(function thematiqComponentsPanel() {
-	/** The instrument's parts, in the order the panel shows them. */
-	var PARTS = [
-		'.nldesign-pg-selector',
-		'#nldesign-preview',
-		'#nldesign-token-editor',
-	]
-	var lent = []
 	var waiting = null
 
 	/**
@@ -74,15 +67,19 @@
 	 * @param {string} label The text.
 	 * @param {string} id The control's id.
 	 * @param {boolean} primary Whether it is the main action.
+	 * @param {string} [icon] The board's button icon (data-thematiq-icon).
 	 * @return {HTMLElement} The button.
 	 */
-	function headerButton(label, id, primary) {
+	function headerButton(label, id, primary, icon) {
 		var button = document.createElement('button')
 		button.type = 'button'
 		button.className =
 			'thematiq-page-header__action'
 			+ (primary === true ? ' thematiq-page-header__action--primary' : '')
 		button.textContent = label
+		if (icon) {
+			button.dataset.thematiqIcon = icon
+		}
 		button.addEventListener('click', function () {
 			press(id)
 		})
@@ -130,11 +127,14 @@
 			})
 		}
 		return [
-			headerButton(tr('Download'), 'nldesign-export-btn', false),
+			headerButton(tr('Download'), 'nldesign-export-btn', false, 'download'),
 			window.ThematiqPanels.menu(tr('More'), items),
 			headerButton(tr('Save'), 'nldesign-save-btn', true),
 		]
 	}
+
+	/** Follows the editor's token count into the line under the breadcrumb. */
+	var countWatch = null
 
 	/**
 	 * The line under the breadcrumb: Active and the number of editable tokens.
@@ -148,53 +148,44 @@
 			'thematiq-set-panel__status thematiq-set-panel__status--active'
 		active.textContent = tr('Active')
 		nodes.push(active)
-		var count = document.getElementById('nldesign-token-count')
-		if (count !== null && count.textContent.trim() !== '') {
-			var line = document.createElement('span')
-			line.className = 'thematiq-set-panel__line'
-			line.textContent = count.textContent.trim()
-			nodes.push(line)
-		}
+		var line = document.createElement('span')
+		line.className = 'thematiq-set-panel__line'
+		nodes.push(line)
+		followCount(line, 0)
 		return nodes
 	}
 
 	/**
-	 * Lend the instrument to the panel, each part leaving a marker where it stood.
+	 * Keep the line's count equal to the editor's, which the editor writes
+	 * after the panel opens (and may build after it, too).
 	 *
-	 * @param {HTMLElement} section The panel.
+	 * @param {HTMLElement} line The line.
+	 * @param {number} tries How often the count was looked for.
 	 * @return {void}
 	 */
-	function lend(section) {
-		var slot = section.querySelector('.thematiq-components-panel__instrument')
-		PARTS.forEach(function (selector) {
-			var part = document.querySelector(selector)
-			if (part === null || slot.contains(part)) {
-				return
+	function followCount(line, tries) {
+		var count = document.getElementById('nldesign-token-count')
+		if (count === null) {
+			if (tries < 40) {
+				window.setTimeout(function () {
+					followCount(line, tries + 1)
+				}, 250)
 			}
-			var marker = document.createComment('thematiq: ' + selector)
-			part.parentNode.insertBefore(marker, part)
-			lent.push({ part: part, marker: marker })
-			slot.appendChild(part)
-		})
-	}
-
-	/**
-	 * Give the instrument back to the overview. A selector the playground built inside the
-	 * panel meanwhile goes back in front of the preview, where it builds it.
-	 *
-	 * @param {HTMLElement} section The panel.
-	 * @return {void}
-	 */
-	function giveBack(section) {
-		lent.forEach(function (entry) {
-			entry.marker.parentNode.insertBefore(entry.part, entry.marker)
-			entry.marker.parentNode.removeChild(entry.marker)
-		})
-		lent = []
-		var selector = section.querySelector('.nldesign-pg-selector')
-		var preview = document.getElementById('nldesign-preview')
-		if (selector !== null && preview !== null) {
-			preview.parentNode.insertBefore(selector, preview)
+			return
+		}
+		line.textContent = count.textContent.trim()
+		if (countWatch !== null) {
+			countWatch.disconnect()
+		}
+		if (typeof window.MutationObserver === 'function') {
+			countWatch = new window.MutationObserver(function () {
+				line.textContent = count.textContent.trim()
+			})
+			countWatch.observe(count, {
+				childList: true,
+				characterData: true,
+				subtree: true,
+			})
 		}
 	}
 
@@ -237,8 +228,16 @@
 		waiting.observe(section, { childList: true, subtree: true })
 	}
 
-	if (typeof module !== 'undefined' && module.exports) {
-		module.exports = { PARTS: PARTS }
+	/**
+	 * Open the panel on the preview's own fragment (#preview=<tab>/<component>), as the
+	 * preview lives here; js/playground.js reads the selection from the fragment.
+	 *
+	 * @return {void}
+	 */
+	function followPreview() {
+		if (window.location.hash.indexOf('#preview=') === 0) {
+			window.ThematiqPanels.open('components')
+		}
 	}
 
 	if (window.ThematiqPanels !== undefined) {
@@ -249,13 +248,12 @@
 				var set = activeSet()
 				return [
 					{ text: tr('Token sets'), href: '#' },
-					{ text: set.id, href: '#set/' + encodeURIComponent(set.id) },
+					{ text: set.name, href: '#set/' + encodeURIComponent(set.id) },
 				]
 			},
 			intro: introNodes,
 			actions: actions,
 			onOpen: function (section, argument) {
-				lend(section)
 				chooseTab(section, argument)
 			},
 			onClose: function () {
@@ -264,9 +262,10 @@
 				)
 				if (section !== null) {
 					chooseTab(section, '')
-					giveBack(section)
 				}
 			},
 		})
+		window.addEventListener('hashchange', followPreview)
+		followPreview()
 	}
 })()

@@ -1,6 +1,6 @@
 /**
- * The Menu settings dialog of the apps menu (the AppMenuInstellingen,
- * AppMenuConfiguratie, AppMenuVormgeving and AppMenuExterneApp boards), and
+ * The Menu settings dialog of the apps menu (the AppMenuSettings,
+ * AppMenuConfiguration, AppMenuTheming and AppMenuExternalApp boards), and
  * the gear row an administrator gets in Nextcloud's classic apps menu.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -64,6 +64,36 @@ dialog.thematiq-menu-settings--form > .thematiq-menu-settings__body {
 	font-size: 20px !important;
 	font-weight: 700 !important;
 	line-height: 1.2 !important;
+}
+
+/* Scope switch and tabs: a fixed band between the title and the scrolling panel. */
+.thematiq-menu-settings__bar {
+	display: contents;
+}
+
+.thematiq-menu-settings__bar > * {
+	flex: none;
+}
+
+.thematiq-menu-settings__bar > :first-child {
+	margin-block-start: 4px;
+}
+
+.thematiq-menu-settings__bar > .thematiq-menu-settings__scope-row {
+	padding: 0 28px 12px;
+}
+
+.thematiq-menu-settings__bar > .thematiq-menu-settings__tabs-row {
+	padding: 0 28px;
+	border-bottom: 0;
+}
+
+.thematiq-menu-settings__bar .thematiq-menu-settings__tabs {
+	border-bottom: 1px solid var(--color-border);
+}
+
+.thematiq-menu-settings__bar + .thematiq-menu-settings__body {
+	padding-block-start: 16px;
 }
 
 .thematiq-menu-settings__body {
@@ -1379,4 +1409,18 @@ dialog.thematiq-menu-settings label.thematiq-menu-settings__inline-radio {
 	align-items: center;
 	gap: 10px;
 	cursor: pointer;
+}
+
+/* What people may change (REQ-TQPP-004): one row per personal key, its name and the choice. */
+.thematiq-menu-settings__policy .thematiq-menu-settings__field {
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.thematiq-menu-settings__policy select {
+	min-width: 220px;
+	min-height: 44px;
+	margin: 0;
 }

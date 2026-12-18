@@ -1,63 +1,18 @@
 /**
- * Workplace app layer: Deck, drawn as the task boards (TbBoard, TbCard).
+ * Workplace app layer: Deck (deck 1.19 on Nextcloud 35), drawn as the boards DkBoards, DkBoard,
+ * DkCard and DkPhone and their dark twins (DeckApp.buildmap.md in ConductionNL/design-system).
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * Loaded only on Deck's own pages, and only while the workplace layout is
- * light (LayoutStylesheets::forApp()). Every rule starts at
- * `:is(#content, #content-vue).app-deck`, so no other page pays for it, and every colour is a
- * Nextcloud or NL Design variable, so the dark scheme follows by itself.
- *
- * The board: a white canvas, a 60px title row with a hairline under it, and
- * one grey 224px column per stack on it. A column has a small uppercase
- * heading and white cards with a hairline and the control radius. A card
- * shows its labels above the title as coloured capitals, the title at 14px,
- * then the person and the due date in 12px. An open card sits in a 480px
- * panel with its tabs as a strip of folder tabs.
+ * Loaded only on Deck's own pages, after css/workplace-layout.css and only while the workplace
+ * layout is light (LayoutStylesheets::forApp()). Every rule starts at
+ * `:is(#content, #content-vue).app-deck`.
  */
 
-:is(#content, #content-vue).app-deck #app-content-vue {
-	background-color: var(
-		--thematiq-global-color-main-background,
-		var(--color-main-background)
-	) !important;
-}
-
 /* The title row. */
-:is(#content, #content-vue).app-deck .board-wrapper > .controls {
-	min-height: 60px;
-	margin: 0 !important;
-	padding: 0 16px !important;
-	box-sizing: border-box;
-	align-items: center;
-	border-bottom: 1px solid var(--color-border);
-}
-
-:is(#content, #content-vue).app-deck .controls .board-title {
-	align-items: center;
-	gap: 8px;
-}
-
-:is(#content, #content-vue).app-deck .controls .board-title h2 {
-	margin: 0 !important;
-	font-size: 20px !important;
-	font-weight: 700 !important;
-	line-height: 24px !important;
-}
-
-:is(#content, #content-vue).app-deck .controls .board-bullet {
-	width: 10px !important;
-	height: 10px !important;
-	margin: 0 !important;
-	display: none !important;
-}
 
 /* The columns. */
-:is(#content, #content-vue).app-deck .board {
-	padding: 12px 12px 0 !important;
-	box-sizing: border-box;
-}
 
 :is(#content, #content-vue).app-deck .board > .smooth-dnd-container.horizontal {
 	gap: 10px;
@@ -74,56 +29,9 @@
 	min-width: 0 !important;
 }
 
-:is(#content, #content-vue).app-deck .stack {
-	width: 224px !important;
-	height: auto !important;
-	max-height: calc(100vh - var(--header-height, 68px) - 88px);
-	overflow-y: auto;
-	padding: 0 6px 6px !important;
-	box-sizing: border-box;
-	border-radius: var(--border-radius-element, 8px);
-	background-color: color-mix(
-		in srgb,
-		var(--color-border) 60%,
-		var(--color-main-background)
-	) !important;
-	--thematiq-deck-dot: var(--thematiq-deck-status-closed);
-	--thematiq-deck-dot-ring: var(--thematiq-deck-status-closed-ring);
-
-	position: relative;
-	counter-reset: thematiq-deck-cards;
-}
-
-:is(#content, #content-vue).app-deck .stack__header {
-	min-height: 32px;
-	height: 32px;
-	background-color: transparent !important;
-	box-shadow: none !important;
-	margin: 6px 0 2px;
-	gap: 8px;
-	padding: 0 4px 0 6px !important;
-}
-
 :is(#content, #content-vue).app-deck .stack__header::before,
 :is(#content, #content-vue).app-deck .stack__header::after {
 	display: none !important;
-}
-
-:is(#content, #content-vue).app-deck .stack__title {
-	font-size: 12px !important;
-	font-weight: 600 !important;
-	line-height: 14px !important;
-	letter-spacing: 0.02em;
-	text-transform: uppercase;
-	color: var(--color-main-text) !important;
-}
-
-:is(#content, #content-vue).app-deck .stack__header .button-vue--icon-only {
-	color: var(--color-text-maxcontrast) !important;
-	width: 28px !important;
-	min-width: 28px !important;
-	height: 28px !important;
-	min-height: 28px !important;
 }
 
 :is(#content, #content-vue).app-deck .stack .dnd-container {
@@ -144,30 +52,6 @@
 	overflow: visible;
 }
 
-:is(#content, #content-vue).app-deck .card {
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
-	width: auto !important;
-	margin: 0 !important;
-	padding: 10px 12px !important;
-	border: 1px solid var(--color-border) !important;
-	border-radius: var(--border-radius-element, 8px) !important;
-	background-color: var(--color-main-background) !important;
-	box-shadow: none !important;
-}
-
-:is(#content, #content-vue).app-deck .card:hover,
-:is(#content, #content-vue).app-deck .card:focus-within {
-	border-color: var(--color-border-maxcontrast) !important;
-}
-
-:is(#content, #content-vue).app-deck .card.current-card {
-	border-color: var(--color-primary-element) !important;
-	background-color: var(--color-primary-element-light) !important;
-	box-shadow: inset 0 0 0 1px var(--color-primary-element) !important;
-}
-
 :is(#content, #content-vue).app-deck .card .card-labels {
 	order: -1;
 	display: flex;
@@ -178,14 +62,6 @@
 :is(#content, #content-vue).app-deck .card .card-upper {
 	min-height: 0 !important;
 	padding: 0 !important;
-}
-
-:is(#content, #content-vue).app-deck .card .card-upper h4 {
-	margin: 0 !important;
-	padding: 0 !important;
-	font-size: 14px !important;
-	font-weight: 500 !important;
-	line-height: 20px !important;
 }
 
 :is(#content, #content-vue).app-deck .card .labels {
@@ -220,29 +96,12 @@
 	margin-top: 2px !important;
 }
 
-:is(#content, #content-vue).app-deck .card .badges {
-	align-items: center;
-	height: 22px;
-	gap: 6px;
-}
-
 :is(#content, #content-vue).app-deck .card .badges .due {
 	padding: 0 !important;
 	background-color: transparent !important;
 	gap: 4px;
-	color: var(--color-text-maxcontrast) !important;
-	font-size: 12px !important;
+
 	font-weight: 400;
-}
-
-:is(#content, #content-vue).app-deck .card .duedate[data-due-state='Overdue'] .due {
-	color: var(--color-error-text, var(--color-error)) !important;
-	font-weight: 600;
-}
-
-:is(#content, #content-vue).app-deck .card .duedate[data-due-state='Now'] .due {
-	color: var(--color-main-text) !important;
-	font-weight: 600;
 }
 
 :is(#content, #content-vue).app-deck .card .avatars {
@@ -258,15 +117,7 @@
 	min-height: 28px !important;
 }
 
-/*
- * Pass two, measured against TbBoard frame (a): a 60px title row with the
- * title in 20px, 224px columns 10px apart on a 12px margin, a 32px column
- * heading, 14px card titles, labels as coloured capitals with no chip, and
- * the person first in the card's footer.
- */
-
-/* The column scrolls as a whole; its card list does not get a scrollbar of
-   its own inside it. */
+/* The column scrolls as a whole, not its card list. */
 
 :is(#content, #content-vue).app-deck
 	.stack
@@ -274,9 +125,6 @@
 	> .smooth-dnd-draggable-wrapper {
 	margin: 0 !important;
 }
-
-/* A label is its own colour as text: the chip's background is clipped to
-   the letters, so every label keeps the colour Deck gives it. */
 
 :is(#content, #content-vue).app-deck .card .badges .icon-badge {
 	height: 22px;
@@ -330,150 +178,7 @@
 	opacity: 1;
 }
 
-/* The navigation: 34px rows in 14px. */
-:is(#content, #content-vue).app-deck #app-navigation-vue .app-navigation-entry {
-	min-height: 34px;
-	height: 34px;
-	border-radius: var(--border-radius-element, 8px);
-}
-
-:is(#content, #content-vue).app-deck #app-navigation-vue .app-navigation-entry-link {
-	min-height: 34px;
-	height: 34px;
-	font-size: 14px;
-	font-weight: 400;
-	line-height: 21px;
-}
-
-:is(#content, #content-vue).app-deck
-	#app-navigation-vue
-	.app-navigation-entry
-	.button-vue {
-	min-height: 34px !important;
-	height: 34px !important;
-}
-
-:is(#content, #content-vue).app-deck
-	#app-navigation-vue
-	.app-navigation-entry-wrapper
-	+ .app-navigation-entry-wrapper {
-	margin-top: 1px;
-}
-
-/* The card panel (TbCard): 480px, the title in 18px without the focus ring
-   its opening puts on it, and the tabs as a strip of folder tabs in text. */
-:is(#content, #content-vue).app-deck #app-sidebar-vue {
-	--app-sidebar-width: 480px;
-
-	width: 480px !important;
-	max-width: 100vw;
-	border-inline-start: 1px solid var(--color-border);
-}
-
-:is(#content, #content-vue).app-deck #app-sidebar-vue .app-sidebar-header__desc {
-	padding: 12px 76px 8px 16px !important;
-}
-
-:is(#content, #content-vue).app-deck #app-sidebar-vue .app-sidebar-header__mainname {
-	font-size: 18px !important;
-	line-height: 24px !important;
-}
-
-:is(#content, #content-vue).app-deck
-	#app-sidebar-vue
-	.app-sidebar-header__mainname:focus:not(:focus-visible),
-:root[data-thematiq-pointer]
-	:is(#content, #content-vue).app-deck
-	#app-sidebar-vue
-	.app-sidebar-header__mainname:focus {
-	outline: none !important;
-	box-shadow: none !important;
-}
-
-:is(#content, #content-vue).app-deck #app-sidebar-vue .app-sidebar-header__subname {
-	font-size: 13px;
-	color: var(--color-text-maxcontrast);
-}
-
-:is(#content, #content-vue).app-deck #app-sidebar-vue .app-sidebar-tabs__nav {
-	gap: 4px;
-	margin: 0 !important;
-	padding: 0 16px !important;
-	border-bottom: 1px solid var(--color-border-maxcontrast);
-}
-
-:is(#content, #content-vue).app-deck #app-sidebar-vue .app-sidebar-tabs__tab {
-	flex: none !important;
-	height: 36px !important;
-	min-height: 36px !important;
-	margin: 0 0 -1px !important;
-	padding: 0 !important;
-	border: 1px solid var(--color-border-maxcontrast) !important;
-	border-bottom: 0 !important;
-	border-radius: var(--border-radius-element, 8px)
-		var(--border-radius-element, 8px) 0 0 !important;
-	background-color: color-mix(
-		in srgb,
-		var(--color-border) 60%,
-		var(--color-main-background)
-	) !important;
-}
-
-:is(#content, #content-vue).app-deck
-	#app-sidebar-vue
-	.app-sidebar-tabs__tab[aria-selected='true'],
-:is(#content, #content-vue).app-deck
-	#app-sidebar-vue
-	.app-sidebar-tabs__tab.checkbox-radio-switch--checked {
-	height: 37px !important;
-	background-color: var(--color-main-background) !important;
-}
-
-:is(#content, #content-vue).app-deck
-	#app-sidebar-vue
-	.app-sidebar-tabs__tab
-	.checkbox-content {
-	flex-direction: row !important;
-	height: 36px;
-	padding: 0 12px !important;
-	border: 0 !important;
-	background: none !important;
-	box-shadow: none !important;
-}
-
-:is(#content, #content-vue).app-deck
-	#app-sidebar-vue
-	.app-sidebar-tabs__tab
-	.checkbox-content__icon {
-	display: none !important;
-}
-
-:is(#content, #content-vue).app-deck
-	#app-sidebar-vue
-	.app-sidebar-tabs__tab-caption {
-	font-size: 14px;
-	font-weight: 500;
-	color: var(--color-main-text);
-}
-
-:is(#content, #content-vue).app-deck #app-sidebar-vue .app-sidebar__tab {
-	padding: 12px 16px !important;
-}
-
-/*
- * A card mid-move, as TbBoard draws it
- * (openspec/changes/archive/2026-11-24-workplace-app-sheets-entry-states).
- *
- * Deck moves cards with vue3-smooth-dnd over smooth-dnd 0.12, without a
- * `dragClass`, `dropClass` or `dropPlaceholder` (src/components/board/Stack.vue,
- * nextcloud/deck main, 23 November 2026). smooth-dnd then draws the dragged
- * copy as `.smooth-dnd-ghost`, a fixed wrapper it appends to the parent of the
- * card's `.smooth-dnd-draggable-wrapper`: the stack's container, inside Deck's
- * content element, so the lift starts there. It moves the ghost with an inline
- * transform, so the tilt goes on the card inside it. Without `dropPlaceholder`
- * smooth-dnd draws no element where the card will land, only a gap between
- * the cards, so there is no slot to draw dashed (see the change's tasks).
- */
+/* A card mid-move (`.smooth-dnd-ghost`): only the lift and the tilt. */
 :is(#content, #content-vue).app-deck .smooth-dnd-ghost .card {
 	border-color: var(--color-border-dark, var(--color-border)) !important;
 	box-shadow: 0 8px 24px
@@ -486,382 +191,19 @@
 	}
 }
 
-/*
- * With a card open the navigation folds to a 64px rail of icons with a small
- * label under each, as TbCard draws it; the board keeps the room. Keyboard
- * focus or an open menu unfolds the full column over the board at once, the
- * pointer after 200ms, as Mail's rail does (css/workplace-apps/mail.css).
- * The boards under All boards and rows without an icon have nothing to show
- * in the rail. Without style queries the column stays unfolded.
- */
-@property --thematiq-deck-rail {
-	syntax: '<integer>';
-	inherits: true;
-	initial-value: 0;
-}
-
-@keyframes thematiq-deck-rail-unfold {
-	from,
-	to {
-		--thematiq-deck-rail: 0;
-	}
-}
-
-@media (min-width: 1024px) {
-	:is(#content, #content-vue).app-deck:has(#app-sidebar-vue) .app-navigation {
-		--thematiq-deck-rail: 1;
-
-		position: relative;
-		z-index: 2000;
-		flex: 0 0 64px !important;
-		width: 64px !important;
-		min-width: 64px !important;
-		max-width: 64px !important;
-	}
-
-	:is(#content, #content-vue).app-deck:has(#app-sidebar-vue)
-		.app-navigation:is(
-			:focus-within,
-			:has(#app-navigation-vue [aria-haspopup][aria-expanded='true'])
-		) {
-		--thematiq-deck-rail: 0;
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		:is(#content, #content-vue).app-deck:has(#app-sidebar-vue)
-			.app-navigation:hover {
-			animation: thematiq-deck-rail-unfold 1ms 200ms forwards;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		:is(#content, #content-vue).app-deck:has(#app-sidebar-vue)
-			.app-navigation:hover {
-			--thematiq-deck-rail: 0;
-		}
-	}
-
-	:is(#content, #content-vue).app-deck:has(#app-sidebar-vue) #app-navigation-vue {
-		position: absolute;
-		inset-block: 0;
-		inset-inline-start: 0;
-		width: 264px;
-		border-inline-end: 1px solid var(--color-border);
-		background-color: var(--color-main-background);
-		box-shadow: 0 4px 16px var(--color-box-shadow);
-	}
-
-	@container style(--thematiq-deck-rail: 1) {
-		:is(#content, #content-vue).app-deck:has(#app-sidebar-vue)
-			#app-navigation-vue {
-			width: 64px;
-			box-shadow: none;
-			padding-inline: 4px !important;
-			overflow: hidden;
-		}
-
-		:is(#content, #content-vue).app-deck:has(#app-sidebar-vue)
-			#app-navigation-vue
-			:is(
-				.app-navigation-entry__children,
-				.app-navigation-entry__actions,
-				.app-navigation-entry__utils,
-				.app-navigation-caption,
-				.icon-collapse
-			) {
-			display: none !important;
-		}
-
-		:is(#content, #content-vue).app-deck:has(#app-sidebar-vue)
-			#app-navigation-vue
-			.app-navigation-entry-wrapper:has(.app-navigation-entry-icon:empty) {
-			display: none !important;
-		}
-
-		:is(#content, #content-vue).app-deck:has(#app-sidebar-vue)
-			#app-navigation-vue
-			.app-navigation-list {
-			padding-inline: 0 !important;
-		}
-
-		:is(#content, #content-vue).app-deck:has(#app-sidebar-vue)
-			#app-navigation-vue
-			:is(.app-navigation-entry, .app-navigation-entry-link) {
-			height: auto !important;
-			min-height: 48px !important;
-		}
-
-		:is(#content, #content-vue).app-deck:has(#app-sidebar-vue)
-			#app-navigation-vue
-			.app-navigation-entry-link {
-			flex-direction: column;
-			justify-content: center;
-			align-items: center;
-			width: 100% !important;
-			padding: 4px 0 !important;
-		}
-
-		:is(#content, #content-vue).app-deck:has(#app-sidebar-vue)
-			#app-navigation-vue
-			.app-navigation-entry-icon {
-			width: 20px !important;
-			height: 22px !important;
-			min-height: 22px !important;
-			margin: 0 !important;
-		}
-
-		:is(#content, #content-vue).app-deck:has(#app-sidebar-vue)
-			#app-navigation-vue
-			.app-navigation-entry__name {
-			max-width: 56px;
-			height: auto !important;
-			min-height: 0 !important;
-			padding: 0 !important;
-			overflow: hidden;
-			font-size: 11px !important;
-			line-height: 14px !important;
-			text-align: center;
-			text-overflow: ellipsis;
-			white-space: nowrap;
-		}
-	}
-}
-
-/*
- * Pass three, measured against TbBoard frame (a) at 1440px.
- *
- * A column heading is a status dot, the name, the number of cards in a
- * pill and a plus; the list menu shows in place of the pill while the column
- * is pointed at or has the focus. A card reads the type and its number on
- * one line, the title in 14px medium, then the person as initials in the
- * primary's tint and the due date as a calendar and a short date ("16 Oct"),
- * in the text colour and semibold within two days, in the error colour once
- * overdue. The number and the short date come from js/workplace-apps.js.
- */
-
-/* The status colours OpenProject gives its statuses, fill and ring. */
-:root {
-	--thematiq-deck-status-new: #c3fae8;
-	--thematiq-deck-status-new-ring: #7bf4cc;
-	--thematiq-deck-status-progress: #66d9e8;
-	--thematiq-deck-status-progress-ring: #21c8de;
-	--thematiq-deck-status-review: #d3f9d8;
-	--thematiq-deck-status-review-ring: #8ff09c;
-	--thematiq-deck-status-hold: #ffc078;
-	--thematiq-deck-status-hold-ring: #ff9d2e;
-	--thematiq-deck-status-closed: #dee2e6;
-	--thematiq-deck-status-closed-ring: #adb5bd;
-}
-
-:is(#content, #content-vue).app-deck
-	.stack:is(
-		[data-cy-stack='New' i],
-		[data-cy-stack='To do' i],
-		[data-cy-stack='Nieuw' i]
-	) {
-	--thematiq-deck-dot: var(--thematiq-deck-status-new);
-	--thematiq-deck-dot-ring: var(--thematiq-deck-status-new-ring);
-}
-
-:is(#content, #content-vue).app-deck
-	.stack:is(
-		[data-cy-stack='In progress' i],
-		[data-cy-stack='In development' i],
-		[data-cy-stack='Doing' i],
-		[data-cy-stack='In behandeling' i]
-	) {
-	--thematiq-deck-dot: var(--thematiq-deck-status-progress);
-	--thematiq-deck-dot-ring: var(--thematiq-deck-status-progress-ring);
-}
-
-:is(#content, #content-vue).app-deck
-	.stack:is(
-		[data-cy-stack='In review' i],
-		[data-cy-stack='Review' i],
-		[data-cy-stack='Ter controle' i]
-	) {
-	--thematiq-deck-dot: var(--thematiq-deck-status-review);
-	--thematiq-deck-dot-ring: var(--thematiq-deck-status-review-ring);
-}
-
-:is(#content, #content-vue).app-deck
-	.stack:is(
-		[data-cy-stack='On hold' i],
-		[data-cy-stack='Blocked' i],
-		[data-cy-stack='Geparkeerd' i]
-	) {
-	--thematiq-deck-dot: var(--thematiq-deck-status-hold);
-	--thematiq-deck-dot-ring: var(--thematiq-deck-status-hold-ring);
-}
-
-:is(#content, #content-vue).app-deck .stack__header > h3 {
-	display: flex;
-	flex: 1 1 auto;
-	align-items: center;
-	gap: 8px;
-	min-width: 0;
-	margin: 0 !important;
-	padding: 0 !important;
-}
-
-:is(#content, #content-vue).app-deck .stack__header > h3::before {
-	content: '';
-	flex: none;
-	width: 12px;
-	height: 12px;
-	box-sizing: border-box;
-	border: 1.5px solid var(--thematiq-deck-dot-ring);
-	border-radius: 6px;
-	background-color: var(--thematiq-deck-dot);
-}
-
 :is(#content, #content-vue).app-deck .stack__header > h3 > span {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
-
-:is(#content, #content-vue).app-deck .stack__done-icon {
-	display: none !important;
-}
-
-/* The count: a counter over the cards, drawn after the last of them and
-   placed in the heading, left of the plus. */
-:is(#content, #content-vue).app-deck
-	.stack
-	.dnd-container
-	> .smooth-dnd-draggable-wrapper:not(.smooth-dnd-ghost) {
-	counter-increment: thematiq-deck-cards;
-}
-
-:is(#content, #content-vue).app-deck .stack::after {
-	content: counter(thematiq-deck-cards);
-	position: absolute;
-	top: 12px;
-	inset-inline-end: 46px;
-	box-sizing: border-box;
-	min-width: 22px;
-	padding: 0 7px;
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius-element, 8px);
-	background-color: var(--color-main-background);
-	color: var(--color-text-maxcontrast);
-	font-size: 12px;
-	font-weight: 600;
-	line-height: 18px;
-	text-align: center;
-	white-space: nowrap;
-	pointer-events: none;
-}
-
-:is(#content, #content-vue).app-deck .stack:is(:hover, :focus-within)::after {
-	visibility: hidden;
-}
-
-/* The list menu sits where the count is, and shows in its place. */
-:is(#content, #content-vue).app-deck .stack__header > .action-item:not(:last-child) {
-	order: 1;
-	opacity: 0;
-}
-
-:is(#content, #content-vue).app-deck .stack__header > .action-item:last-child {
-	order: 2;
-}
-
-:is(#content, #content-vue).app-deck
-	.stack:is(:hover, :focus-within)
-	.stack__header
-	> .action-item:not(:last-child),
-:is(#content, #content-vue).app-deck
-	.stack__header
-	> .action-item--open:not(:last-child) {
-	opacity: 1;
-}
-
-/* The plus of TbBoard for Deck's "add card" icon, and a calendar for the
-   due date's clock: the path is redrawn, so the button and its name stay. */
 :is(#content, #content-vue).app-deck .card .due svg,
 :is(#content, #content-vue).app-deck .card .inline-badges svg {
 	width: 14px;
 	height: 14px;
 }
 
-:is(#content, #content-vue).app-deck .stack__header > .action-item:last-child svg {
-	width: 16px;
-	height: 16px;
-}
-
-:is(#content, #content-vue).app-deck
-	.stack__header
-	> .action-item:last-child
-	svg
-	path,
-:is(#content, #content-vue).app-deck
-	.card
-	.duedate:not([data-due-state='Done'])
-	.due
-	svg
-	path,
-:is(#content, #content-vue).app-deck .card .icon-badge .attachment-icon svg path {
-	fill: none;
-	stroke: currentColor;
-	stroke-width: 1.75px;
-	stroke-linecap: round;
-	stroke-linejoin: round;
-}
-
-:is(#content, #content-vue).app-deck
-	.stack__header
-	> .action-item:last-child
-	svg
-	path {
-	d: path('M12 5v14M5 12h14');
-}
-
-:is(#content, #content-vue).app-deck
-	.card
-	.duedate:not([data-due-state='Done'])
-	.due
-	svg
-	path {
-	d: path(
-		'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z'
-	);
-}
-
-:is(#content, #content-vue).app-deck .card .icon-badge .attachment-icon svg path {
-	d: path(
-		'm21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48'
-	);
-}
-
-/* The card face. */
-
-:is(#content, #content-vue).app-deck .card .labels[data-thematiq-number]::after {
-	content: attr(data-thematiq-number);
-	margin-inline-start: 6px;
-	color: var(--color-main-text);
-	font-size: 12px;
-	font-weight: 400;
-	line-height: 16px;
-	letter-spacing: 0;
-	opacity: 0.85;
-}
-
 :is(#content, #content-vue).app-deck .card .cardid {
 	display: none !important;
-}
-
-:is(#content, #content-vue).app-deck .card .card-upper h4,
-:is(#content, #content-vue).app-deck .card .card-upper h4 span {
-	display: -webkit-box;
-	overflow: hidden;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 2;
-	color: var(--color-main-text);
-	font-size: 14px !important;
-	font-weight: 500 !important;
-	line-height: 20px !important;
 }
 
 /* The description mark is not on the board's card face. */
@@ -877,115 +219,6 @@
 	flex-wrap: nowrap !important;
 	gap: 6px;
 	margin-inline-start: auto;
-}
-
-:is(#content, #content-vue).app-deck .card .inline-badges .icon-badge {
-	gap: 2px;
-	color: var(--color-text-maxcontrast);
-	font-size: 12px;
-}
-
-:is(#content, #content-vue).app-deck .card .due[data-thematiq-due] .due--label {
-	display: none;
-}
-
-:is(#content, #content-vue).app-deck .card .due[data-thematiq-due]::after {
-	content: attr(data-thematiq-due);
-	font-size: 12px;
-	line-height: 16px;
-	white-space: nowrap;
-}
-
-:is(#content, #content-vue).app-deck
-	.card
-	.duedate:is([data-due-state='Now'], [data-due-state='Next'])
-	.due {
-	color: var(--color-main-text) !important;
-	font-weight: 600;
-}
-
-/* The person as initials in the primary's tint, from the names
-   js/workplace-apps.js reads off the card; without them Deck's picture stays. */
-
-/* The open card on the board: the primary's ring and tint. */
-
-/* The board title with the number of open cards under it. */
-:is(#content, #content-vue).app-deck .controls .board-title[data-thematiq-open] {
-	display: grid !important;
-	grid-template-columns: auto;
-	gap: 0;
-}
-
-:is(#content, #content-vue).app-deck .controls .board-title[data-thematiq-open] h2 {
-	font-size: 18px !important;
-	line-height: 22px !important;
-}
-
-:is(#content, #content-vue).app-deck
-	.controls
-	.board-title[data-thematiq-open]::after {
-	content: attr(data-thematiq-open);
-	color: var(--color-text-maxcontrast);
-	font-size: 11px;
-	line-height: 14px;
-}
-
-/*
- * The card's own lines (TbBoard): the project under the title, "From mail:
- * <sender>" with a mail mark, and the priority mark at the end of the type
- * line, from the data attributes js/workplace-apps.js sets. A label that
- * only says the priority is not shown as a label.
- */
-:is(#content, #content-vue).app-deck .card .card-upper[data-thematiq-project] {
-	flex-wrap: wrap;
-}
-
-:is(#content, #content-vue).app-deck
-	.card
-	.card-upper[data-thematiq-project]::after {
-	content: attr(data-thematiq-project);
-	flex: 1 0 100%;
-	overflow: hidden;
-	margin-top: 4px;
-	color: var(--color-text-maxcontrast);
-	font-size: 12px;
-	line-height: 16px;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-:is(#content, #content-vue).app-deck
-	.card
-	.card-controls[data-thematiq-mail]::before {
-	content: attr(data-thematiq-mail);
-	display: block;
-	overflow: hidden;
-	margin-bottom: 6px;
-	padding-inline-start: 19px;
-	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235e6168' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zM22 6l-10 7L2 6'/%3E%3C/svg%3E")
-		left center / 14px 14px no-repeat;
-	color: var(--color-text-maxcontrast);
-	font-size: 12px;
-	line-height: 16px;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-:is(#content, #content-vue).app-deck .card .labels li[data-thematiq-priority] {
-	display: none !important;
-}
-
-:is(#content, #content-vue).app-deck
-	.card
-	.card-labels[data-thematiq-priority]::after {
-	content: '';
-	flex: none;
-	width: 16px;
-	height: 16px;
-	margin-inline-start: auto;
-	background-color: var(--thematiq-deck-status-hold-ring);
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 13 6-6 6 6M6 19l6-6 6 6'/%3E%3C/svg%3E")
-		center / 16px 16px no-repeat;
 }
 
 :is(#content, #content-vue).app-deck
@@ -1012,4 +245,829 @@
 	font-size: 10px;
 	font-weight: 700;
 	line-height: 22px;
+}
+
+/* The modal's name stays the dialog's accessible name, not drawn. */
+:root[data-thematiq-deck-card='open'] .modal-mask .modal-header__name {
+	position: absolute !important;
+	width: 1px !important;
+	height: 1px !important;
+	overflow: hidden !important;
+	clip-path: inset(50%) !important;
+	white-space: nowrap !important;
+}
+
+/* ---- The Deck build map (DeckApp.buildmap.md in design-system): colours via --dk-*, flipped once for dark. ---- */
+
+:root {
+	--thematiq-app-layer: deck;
+	--thematiq-nav-fold: sidebar;
+	--dk-panel: var(--c-white, #fff);
+	--dk-stack: var(--c-cobalt-50, #eef2f8);
+	--dk-edge: var(--c-cobalt-100, #dce3f0);
+	--dk-card-hover-edge: var(--c-cobalt-300, #8095bd);
+	--dk-control-edge: var(--c-cobalt-400, #4d69a4);
+	--dk-ink: var(--c-cobalt-700, #152d5c);
+	--dk-strong: var(--c-cobalt-900, #0a172f);
+	--dk-muted: var(--c-cobalt-400, #4d69a4);
+	--dk-accent: var(--c-cobalt-500, #21468b);
+	--dk-open: var(--c-cobalt-100, #dce3f0);
+	--dk-hover: var(--c-cobalt-50, #eef2f8);
+	--dk-count: var(--c-white, #fff);
+	--dk-count-ink: var(--c-cobalt-700, #152d5c);
+	--dk-chip: var(--c-cobalt-100, #dce3f0);
+	--dk-chip-ink: var(--c-cobalt-900, #0a172f);
+	--dk-overdue: var(--c-coral-600, #c64e0b);
+	--dk-done: var(--c-forest-500, #1f7a4d);
+	--dk-tab-active: var(--c-cobalt-500, #21468b);
+	--dk-hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	--dk-magnify: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='6'/%3E%3Cpath d='M15 15l6 6'/%3E%3C/svg%3E");
+	--dk-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not(:has(> body:is([data-theme-light], [data-theme-light-highcontrast]))) {
+		--dk-panel: var(--c-cobalt-800, #102246);
+		--dk-stack: var(--c-cobalt-700, #152d5c);
+		--dk-edge: var(--c-cobalt-600, #1b3a75);
+		--dk-card-hover-edge: var(--c-cobalt-300, #8095bd);
+		--dk-control-edge: var(--c-cobalt-300, #8095bd);
+		--dk-ink: var(--c-cobalt-100, #dce3f0);
+		--dk-strong: var(--c-white, #fff);
+		--dk-muted: var(--c-cobalt-200, #b6c2dd);
+		--dk-accent: var(--c-cobalt-300, #8095bd);
+		--dk-open: var(--c-cobalt-700, #152d5c);
+		--dk-hover: var(--c-cobalt-700, #152d5c);
+		--dk-count: var(--c-cobalt-800, #102246);
+		--dk-count-ink: var(--c-cobalt-100, #dce3f0);
+		--dk-chip: var(--c-cobalt-700, #152d5c);
+		--dk-chip-ink: var(--c-white, #fff);
+		--dk-overdue: var(--c-orange-knvb, #f36c21);
+		--dk-done: var(--c-forest-300, #7bc8a0);
+		--dk-tab-active: var(--c-cobalt-200, #b6c2dd);
+	}
+}
+
+:root:has(> body[data-theme-dark], > body[data-theme-dark-highcontrast]) {
+	--dk-panel: var(--c-cobalt-800, #102246);
+	--dk-stack: var(--c-cobalt-700, #152d5c);
+	--dk-edge: var(--c-cobalt-600, #1b3a75);
+	--dk-card-hover-edge: var(--c-cobalt-300, #8095bd);
+	--dk-control-edge: var(--c-cobalt-300, #8095bd);
+	--dk-ink: var(--c-cobalt-100, #dce3f0);
+	--dk-strong: var(--c-white, #fff);
+	--dk-muted: var(--c-cobalt-200, #b6c2dd);
+	--dk-accent: var(--c-cobalt-300, #8095bd);
+	--dk-open: var(--c-cobalt-700, #152d5c);
+	--dk-hover: var(--c-cobalt-700, #152d5c);
+	--dk-count: var(--c-cobalt-800, #102246);
+	--dk-count-ink: var(--c-cobalt-100, #dce3f0);
+	--dk-chip: var(--c-cobalt-700, #152d5c);
+	--dk-chip-ink: var(--c-white, #fff);
+	--dk-overdue: var(--c-orange-knvb, #f36c21);
+	--dk-done: var(--c-forest-300, #7bc8a0);
+	--dk-tab-active: var(--c-cobalt-200, #b6c2dd);
+}
+
+/* Navigation: 264px, 44px rows, the open row with an accent bar. */
+:is(#content, #content-vue).app-deck #app-navigation-vue.app-navigation__content {
+	background: var(--dk-panel) !important;
+	border-right: 1px solid var(--dk-edge);
+}
+
+@media (min-width: 1025px) {
+	:is(#content, #content-vue).app-deck
+		#app-navigation-vue.app-navigation__content {
+		width: 264px;
+	}
+}
+
+:is(#content, #content-vue).app-deck #app-navigation-vue .app-navigation-entry {
+	border-radius: 6px;
+}
+
+:is(#content, #content-vue).app-deck
+	#app-navigation-vue
+	:is(.app-navigation-entry, .app-navigation-entry-link) {
+	min-height: 44px !important;
+	height: auto;
+}
+
+:is(#content, #content-vue).app-deck #app-navigation-vue .app-navigation-entry-link {
+	gap: 0;
+	padding: 0;
+	font: 500 15px var(--font-face, Figtree, sans-serif);
+	color: var(--dk-ink);
+}
+
+:is(#content, #content-vue).app-deck #app-navigation-vue .app-navigation-entry-icon {
+	width: 44px;
+	min-width: 44px;
+	color: var(--dk-muted);
+}
+
+:is(#content, #content-vue).app-deck
+	#app-navigation-vue
+	.app-navigation-entry.active {
+	background: var(--dk-open) !important;
+	box-shadow: inset 3px 0 0 var(--dk-accent);
+	border-radius: 0 6px 6px 0;
+}
+
+:is(#content, #content-vue).app-deck
+	#app-navigation-vue
+	.app-navigation-entry:not(.active):hover {
+	background: var(--dk-hover);
+}
+
+:is(#content, #content-vue).app-deck
+	#app-navigation-vue
+	.app-navigation-entry.active
+	.app-navigation-entry__name {
+	font-weight: 700;
+	color: var(--dk-strong);
+}
+
+:is(#content, #content-vue).app-deck
+	#app-navigation-vue
+	.app-navigation-entry__children {
+	padding-left: 10px;
+}
+
+/* A board's colour dot becomes a hex; the app keeps writing the colour inline. */
+:is(#content, #content-vue).app-deck
+	#app-navigation-vue
+	.app-navigation-entry__icon-bullet
+	> div {
+	width: 14px !important;
+	height: 16px !important;
+	border-radius: 0 !important;
+	clip-path: var(--dk-hex);
+}
+
+:is(#content, #content-vue).app-deck
+	#app-navigation-vue
+	.app-navigation-entry__actions
+	.action-item__menutoggle {
+	width: 40px;
+	min-width: 40px;
+	height: 40px;
+	min-height: 40px;
+}
+
+:is(#content, #content-vue).app-deck
+	#app-navigation-vue
+	ul.app-navigation-entry__settings {
+	margin-top: auto;
+	padding: 8px 8px 12px;
+	border-top: 1px solid var(--dk-edge);
+}
+
+/* The controls row: the colour hex, the title, the search field. */
+:is(#content, #content-vue).app-deck .controls {
+	min-height: 64px;
+	padding: 8px 16px;
+	box-sizing: border-box;
+	border-bottom: 1px solid var(--dk-edge);
+}
+
+:is(#content, #content-vue).app-deck .board-wrapper .controls .board-title {
+	gap: 10px;
+}
+
+:is(#content, #content-vue).app-deck .board-wrapper .controls .board-bullet {
+	display: block !important;
+	width: 16px !important;
+	height: 18px !important;
+	margin: 0 !important;
+	border-radius: 0 !important;
+	clip-path: var(--dk-hex);
+}
+
+:is(#content, #content-vue).app-deck .board-wrapper .controls .board-title h2 {
+	font: 700 20px/1.2 var(--font-face, Figtree, sans-serif) !important;
+	letter-spacing: -0.02em;
+	color: var(--dk-strong);
+}
+
+:is(#content, #content-vue).app-deck .controls .board-actions {
+	gap: 4px;
+}
+
+:is(#content, #content-vue).app-deck .controls #stack-add .action-item {
+	width: 44px;
+	min-width: 44px;
+	height: 44px;
+	min-height: 44px;
+	color: var(--dk-accent);
+}
+
+:is(#content, #content-vue).app-deck .controls .board-search .input-field__input,
+:is(#content, #content-vue).app-deck #deck-search-input {
+	height: 40px !important;
+	border: 1px solid var(--dk-control-edge) !important;
+	border-radius: 6px !important;
+}
+
+:is(#content, #content-vue).app-deck .controls .board-search {
+	flex: none;
+	width: 280px;
+}
+
+:is(#content, #content-vue).app-deck .controls .board-action-buttons .button-vue {
+	width: 44px;
+	min-width: 44px;
+	height: 44px;
+	min-height: 44px;
+	border-radius: 6px;
+	color: var(--dk-accent);
+}
+
+/* The board list (Alle borden). */
+:is(#content, #content-vue).app-deck .board-list {
+	padding: 12px 24px 24px;
+}
+
+:is(#content, #content-vue).app-deck .board-list-row {
+	display: grid;
+	grid-template-columns: 44px minmax(0, 1fr) auto 44px;
+	column-gap: 12px;
+	align-items: center;
+	min-height: 56px;
+	padding: 0 8px;
+	border-bottom: 1px solid var(--dk-edge);
+}
+
+:is(#content, #content-vue).app-deck a.board-list-row:hover {
+	background: var(--dk-hover);
+}
+
+:is(#content, #content-vue).app-deck .board-list-header-row {
+	min-height: 44px;
+	font: 500 11px var(--dk-mono);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--dk-muted);
+}
+
+:is(#content, #content-vue).app-deck .board-list-bullet {
+	width: 16px !important;
+	height: 18px !important;
+	border-radius: 0 !important;
+	clip-path: var(--dk-hex);
+}
+
+:is(#content, #content-vue).app-deck .board-list-title-cell {
+	font: 600 15px var(--font-face, Figtree, sans-serif);
+	color: var(--dk-strong);
+}
+
+/* The stacks: 280px grey columns, mono capitals, a white count pill. */
+:is(#content, #content-vue).app-deck .board {
+	box-sizing: border-box;
+	padding: 16px 16px 0;
+}
+
+:is(#content, #content-vue).app-deck .smooth-dnd-container.horizontal {
+	gap: 12px;
+}
+
+:is(#content, #content-vue).app-deck .stack {
+	counter-reset: thematiq-deck-cards;
+
+	position: relative;
+	--thematiq-deck-dot-ring: var(--thematiq-deck-status-closed-ring);
+	--thematiq-deck-dot: var(--thematiq-deck-status-closed);
+	box-sizing: border-box;
+	overflow-y: auto;
+	max-height: calc(100vh - var(--header-height, 68px) - 88px);
+	height: auto !important;
+	width: 280px;
+	padding: 0 6px 6px;
+	border-radius: 8px;
+	background: var(--dk-stack);
+}
+
+:is(#content, #content-vue).app-deck h3.stack__title {
+	gap: 8px;
+	font: 500 11px var(--dk-mono) !important;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--dk-ink) !important;
+}
+
+:is(#content, #content-vue).app-deck .stack__card-count {
+	min-width: 22px;
+	height: 22px;
+	padding: 0 6px;
+	box-sizing: border-box;
+	border-radius: 999px;
+	background: var(--dk-count) !important;
+	color: var(--dk-count-ink) !important;
+	font: 700 11px var(--font-face, Figtree, sans-serif);
+	letter-spacing: 0;
+	line-height: 22px;
+	text-align: center;
+}
+
+:is(#content, #content-vue).app-deck .stack__header .action-item__menutoggle,
+:is(#content, #content-vue).app-deck .stack__header [data-cy='action:add-card'] {
+	width: 36px;
+	min-width: 36px;
+	height: 36px;
+	min-height: 36px;
+	color: var(--dk-ink);
+}
+
+:is(#content, #content-vue).app-deck .smooth-dnd-container.vertical {
+	gap: 8px;
+}
+
+/* A card: white, a cobalt hairline, hex avatars and label hexes. */
+:is(#content, #content-vue).app-deck .card {
+	box-shadow: none !important;
+	margin: 0 !important;
+	width: auto !important;
+	flex-direction: column;
+	display: flex;
+	padding: 10px 12px;
+	gap: 6px;
+	border: 1px solid var(--dk-edge);
+	border-radius: 8px;
+	background: var(--dk-panel);
+}
+
+:is(#content, #content-vue).app-deck .card:hover {
+	border-color: var(--dk-card-hover-edge);
+}
+
+:is(#content, #content-vue).app-deck .card:is(.card--selected, [aria-current]) {
+	border-color: var(--dk-accent);
+	box-shadow: inset 3px 0 0 var(--dk-accent);
+	border-radius: 0 8px 8px 0;
+}
+
+:is(#content, #content-vue).app-deck .card .card-upper h4 {
+	padding: 0 !important;
+	margin: 0 !important;
+	font: 600 15px/1.3 var(--font-face, Figtree, sans-serif);
+	color: var(--dk-strong);
+}
+
+:is(#content, #content-vue).app-deck .card .card-menu .action-item__menutoggle {
+	width: 32px;
+	min-width: 32px;
+	height: 32px;
+	min-height: 32px;
+	color: var(--dk-muted);
+}
+
+/* A label is a chip on cobalt-100: the app's inline colour moves to the hex before the name. */
+
+:is(#content, #content-vue).app-deck .card .card-labels .labels li::before {
+	content: '';
+	width: 8px;
+	height: 9px;
+	clip-path: var(--dk-hex);
+	background: var(--label-color, var(--dk-accent));
+}
+
+/* The same hex before a label in the card's label select, in the label's own colour. */
+:is(#content, #content-vue).app-deck .vs__selected .tag::before,
+:root[data-thematiq-deck-card='open'] .modal-mask .vs__selected .tag::before {
+	content: '';
+	width: 10px;
+	height: 11px;
+	flex: none;
+	clip-path: var(--dk-hex);
+	background: var(--label-color, var(--dk-accent));
+}
+
+:is(#content, #content-vue).app-deck .card .badges {
+	height: 22px;
+	align-items: center;
+	min-height: 24px;
+	gap: 8px;
+}
+
+:is(#content, #content-vue).app-deck .card .badge-left {
+	gap: 10px;
+	font: 400 11px var(--dk-mono);
+	color: var(--dk-muted);
+}
+
+:is(#content, #content-vue).app-deck .card .duedate .due {
+	gap: 4px;
+	font-weight: 500;
+	color: var(--dk-ink);
+}
+
+:is(#content, #content-vue).app-deck .card .duedate[data-due-state='Overdue'] .due {
+	color: var(--dk-overdue);
+}
+
+:is(#content, #content-vue).app-deck .card .duedate[data-due-state='Done'] .due {
+	color: var(--dk-done);
+}
+
+:is(#content, #content-vue).app-deck .card .duedate[data-due-state='Now'] .due {
+	color: var(--dk-accent);
+}
+
+:is(#content, #content-vue).app-deck .card .icon-badge {
+	gap: 3px;
+}
+
+:is(#content, #content-vue).app-deck .card .badge-right .avatardiv {
+	border-radius: 0 !important;
+	clip-path: var(--dk-hex);
+}
+
+/* The card in the bigger view: the dialog, the sidebar head and the four tabs. */
+:is(#content, #content-vue).app-deck .modal-container #app-sidebar-vue.app-sidebar,
+:root[data-thematiq-deck-card='open']
+	.modal-mask
+	.modal-container
+	#app-sidebar-vue.app-sidebar {
+	--color-main-background: var(--dk-panel);
+	background: var(--dk-panel);
+}
+
+:is(#content, #content-vue).app-deck .app-sidebar-tabs__nav,
+:root[data-thematiq-deck-card='open'] .modal-mask .app-sidebar-tabs__nav {
+	margin: 10px 8px 0;
+	padding-bottom: 4px;
+	gap: 4px;
+	border-bottom: 1px solid var(--dk-edge);
+}
+
+:is(#content, #content-vue).app-deck .app-sidebar-tabs__tab,
+:root[data-thematiq-deck-card='open'] .modal-mask .app-sidebar-tabs__tab {
+	flex: 1;
+	flex-direction: column;
+	min-height: 64px;
+	padding: 8px 12px 10px;
+	gap: 4px;
+	border-radius: 6px;
+	font: 500 14px var(--font-face, Figtree, sans-serif);
+	color: var(--dk-ink);
+}
+
+:is(#content, #content-vue).app-deck .app-sidebar-tabs__tab:hover,
+:root[data-thematiq-deck-card='open'] .modal-mask .app-sidebar-tabs__tab:hover {
+	background: var(--dk-hover);
+}
+
+:is(#content, #content-vue).app-deck
+	.app-sidebar-tabs__tab:is(
+		.app-sidebar-tabs__tab--active,
+		[aria-selected='true']
+	),
+:root[data-thematiq-deck-card='open']
+	.modal-mask
+	.app-sidebar-tabs__tab:is(
+		.app-sidebar-tabs__tab--active,
+		[aria-selected='true']
+	) {
+	background: var(--dk-open);
+	color: var(--dk-tab-active);
+	font-weight: 700;
+	box-shadow: inset 0 -3px 0 var(--dk-tab-active);
+}
+
+/* rich-text-contrast.css sizes tabs via two ids. */
+:is(#content, #content-vue).app-deck
+	#app-sidebar-vue#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> .app-sidebar-tabs__tab,
+:root[data-thematiq-deck-card='open']
+	.modal-mask
+	#app-sidebar-vue#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> .app-sidebar-tabs__tab {
+	min-height: 64px !important;
+	padding: 8px 12px 10px !important;
+}
+
+/* The detail rows. */
+:is(#content, #content-vue).app-deck #tab-details.app-sidebar__tab,
+:root[data-thematiq-deck-card='open'] .modal-mask #tab-details.app-sidebar__tab {
+	padding: 10px 10px 16px;
+}
+
+:is(#content, #content-vue).app-deck .selector-wrapper,
+:root[data-thematiq-deck-card='open'] .modal-mask .selector-wrapper {
+	display: grid;
+	grid-template-columns: 34px minmax(0, 1fr);
+	margin-top: 10px;
+	min-height: 48px;
+}
+
+:is(#content, #content-vue).app-deck .selector-wrapper--icon,
+:root[data-thematiq-deck-card='open'] .modal-mask .selector-wrapper--icon {
+	color: var(--dk-muted);
+}
+
+:is(#content, #content-vue).app-deck
+	.selector-wrapper--selector
+	.vs__dropdown-toggle,
+:root[data-thematiq-deck-card='open']
+	.modal-mask
+	.selector-wrapper--selector
+	.vs__dropdown-toggle {
+	min-height: 44px;
+	padding: 4px 10px;
+	border: 1px solid var(--dk-control-edge);
+	border-radius: 6px;
+	box-shadow: none;
+	gap: 6px;
+	background: var(--dk-panel);
+}
+
+:is(#content, #content-vue).app-deck .vs__selected .tag,
+:root[data-thematiq-deck-card='open'] .modal-mask .vs__selected .tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 28px;
+	padding: 0 10px;
+	border-radius: 999px;
+	background: var(--dk-chip) !important;
+	color: var(--dk-chip-ink) !important;
+	font: 600 13px var(--font-face, Figtree, sans-serif);
+}
+
+/* Due-date row: wraps rather than clip the done button. */
+:is(#content, #content-vue) #tab-details .selector-wrapper--content,
+.modal-mask #tab-details .selector-wrapper--content {
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+}
+
+:is(#content, #content-vue) #tab-details .native-datetime-picker__input,
+.modal-mask #tab-details .native-datetime-picker__input {
+	width: 260px;
+	height: 40px;
+	padding: 0 10px;
+	border: 1px solid var(--dk-control-edge);
+	border-radius: 6px;
+	font: 400 14px var(--dk-mono);
+	color: var(--dk-strong);
+}
+
+.modal-mask #tab-details .selector-wrapper--content > .action-item button {
+	width: 44px;
+	min-width: 44px;
+	height: 44px;
+}
+
+.modal-mask #tab-details .completed-button,
+.modal-mask #tab-details .button-vue--tertiary:not(.button-vue--icon-only) {
+	height: 44px;
+	color: var(--dk-accent);
+	font: 600 15px var(--font-face, Figtree, sans-serif);
+}
+
+.modal-mask #tab-details .completed-button {
+	margin-left: auto;
+	border-color: var(--dk-control-edge);
+}
+
+.modal-mask #tab-details .button-vue--tertiary:not(.button-vue--icon-only) {
+	padding: 0 12px 0 8px;
+}
+
+/* The description; the shipped heading-5 size is !important. */
+.modal-mask [data-test='description'] h5 {
+	margin: 12px 0 0;
+	padding-bottom: 6px;
+	font: 700 16px/1.3 var(--font-face, Figtree, sans-serif);
+	font-size: 16px !important;
+	color: var(--dk-strong);
+	border-bottom: 1px solid var(--dk-edge);
+}
+
+.modal-mask .description__text .ProseMirror {
+	padding: 12px 8px 8px;
+	font: 400 15px/1.55 var(--font-face, Figtree, sans-serif);
+	color: var(--dk-ink);
+}
+
+/* Phone: the stacks scroll sideways, the card dialog fills the screen. */
+@media (max-width: 1024px) {
+	/* Title and buttons share a row; search below. */
+	:is(#content, #content-vue).app-deck .controls {
+		display: flex;
+		flex-flow: row wrap;
+		align-items: center;
+		min-height: 56px;
+		padding-left: 52px;
+		padding-right: 8px;
+	}
+
+	:is(#content, #content-vue).app-deck .controls .board-title {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	:is(#content, #content-vue).app-deck .controls .board-actions {
+		display: contents;
+	}
+
+	:is(#content, #content-vue).app-deck
+		.controls
+		.board-actions
+		> :not(.board-search) {
+		order: 2;
+	}
+
+	:is(#content, #content-vue).app-deck .controls .board-search {
+		order: 3;
+		flex: 1 0 100%;
+		width: auto;
+		margin: 0 0 8px;
+	}
+
+	/* Hidden by its own width, so the toggle stays on screen. */
+	:is(#content, #content-vue).app-deck .app-navigation--closed {
+		margin-inline-start: -264px;
+	}
+
+	:is(#content, #content-vue).app-deck
+		.app-navigation--closed
+		.app-navigation-toggle {
+		width: 44px;
+		height: 44px;
+	}
+
+	:is(#content, #content-vue).app-deck .board {
+		padding: 12px 12px 0;
+	}
+
+	:is(#content, #content-vue).app-deck .stack {
+		width: 300px !important;
+	}
+
+	:is(#content, #content-vue).app-deck
+		#app-sidebar-vue#app-sidebar-vue
+		.app-sidebar-tabs__nav
+		> .app-sidebar-tabs__tab,
+	:root[data-thematiq-deck-card='open']
+		.modal-mask
+		#app-sidebar-vue#app-sidebar-vue
+		.app-sidebar-tabs__nav
+		> .app-sidebar-tabs__tab {
+		padding: 8px 4px 10px !important;
+		font-size: 12px;
+	}
+
+	/* The date field takes the row; its menu and the done button wrap under it. */
+	:is(#content, #content-vue) #tab-details .native-datetime-picker,
+	.modal-mask #tab-details .native-datetime-picker {
+		flex: 1 0 100%;
+	}
+
+	:is(#content, #content-vue) #tab-details .native-datetime-picker__input,
+	.modal-mask #tab-details .native-datetime-picker__input {
+		width: 100%;
+	}
+}
+
+:is(#content, #content-vue).app-deck .stack__header > .action-item:not(:last-child) {
+	order: 0;
+	opacity: 1;
+}
+
+:is(#content, #content-vue).app-deck .stack__done-icon {
+	display: inline-block !important;
+	width: 16px;
+	height: 16px;
+	fill: var(--dk-done);
+	color: var(--dk-done);
+}
+
+:is(#content, #content-vue).app-deck .stack__header {
+	box-shadow: none !important;
+	background-color: transparent !important;
+	height: auto;
+	min-height: 36px;
+	padding: 0 2px 0 8px !important;
+	margin: 6px 0 4px;
+	gap: 6px;
+}
+
+:is(#content, #content-vue).app-deck .stack__header > h3 {
+	padding: 0 !important;
+	margin: 0 !important;
+	min-width: 0;
+	align-items: center;
+	flex: 1 1 auto;
+	display: flex;
+	gap: 8px;
+}
+
+:is(#content, #content-vue).app-deck .stack__header .button-vue--icon-only {
+	width: 36px !important;
+	min-width: 36px !important;
+	height: 36px !important;
+	min-height: 36px !important;
+	color: var(--dk-ink) !important;
+}
+
+/* Labels: a cobalt-100 chip, the label colour as the hex before the name. */
+:is(#content, #content-vue).app-deck .card .card-labels .labels li {
+	color: var(--dk-chip-ink) !important;
+	background-color: var(--dk-chip) !important;
+	gap: 5px;
+	align-items: center;
+	display: inline-flex;
+	height: 20px;
+	padding: 0 7px !important;
+	border-radius: 999px !important;
+	-webkit-background-clip: border-box;
+	background-clip: border-box;
+	font: 700 11px/20px var(--font-face, Figtree, sans-serif) !important;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+:is(#content, #content-vue).app-deck .card .card-labels .labels li span {
+	padding: 0 !important;
+	font: inherit !important;
+	line-height: 20px !important;
+	color: var(--dk-chip-ink) !important;
+}
+
+:is(#content, #content-vue).app-deck .card .card-upper h4,
+:is(#content, #content-vue).app-deck .card .card-upper h4 span {
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	display: -webkit-box;
+	font: 600 15px/1.3 var(--font-face, Figtree, sans-serif) !important;
+	color: var(--dk-strong);
+}
+
+:is(#content, #content-vue).app-deck .card .inline-badges .icon-badge {
+	gap: 2px;
+	font: 400 11px var(--dk-mono);
+	color: var(--dk-muted);
+}
+
+:is(#content, #content-vue).app-deck .card .badges .duedate .due {
+	font: 500 11px var(--dk-mono);
+}
+
+/* The open card: cobalt edge and the accent bar. */
+:is(#content, #content-vue).app-deck .card.current-card {
+	border-color: var(--dk-accent) !important;
+	background-color: var(--dk-panel) !important;
+	box-shadow: inset 3px 0 0 var(--dk-accent) !important;
+	border-radius: 0 8px 8px 0;
+}
+
+/* Add card at the bottom of a stack: the 40px ghost button of the map. */
+:is(#content, #content-vue).app-deck .stack .stack__card-add-button,
+:is(#content, #content-vue).app-deck .stack .stack__card-add .button-vue {
+	height: 40px;
+	min-height: 40px;
+	border: 0 !important;
+	background: transparent !important;
+	color: var(--dk-ink) !important;
+	font: 600 15px var(--font-face, Figtree, sans-serif);
+}
+
+/* The search field: label inside, 40px, the set's control edge. */
+:is(#content, #content-vue).app-deck .controls .board-search .input-field__label {
+	left: 38px;
+	font: 400 14px var(--font-face, Figtree, sans-serif);
+	/* The shipped form-label rule is !important. */
+	font-weight: 400 !important;
+	color: var(--dk-muted) !important;
+}
+
+/* The magnifier before the placeholder, drawn in the muted ink. */
+:is(#content, #content-vue).app-deck
+	.controls
+	.board-search
+	.input-field__main-wrapper::before {
+	content: '';
+	position: absolute;
+	z-index: 1;
+	top: 50%;
+	left: 12px;
+	width: 16px;
+	height: 16px;
+	transform: translateY(-50%);
+	pointer-events: none;
+	background: var(--dk-muted);
+	-webkit-mask: var(--dk-magnify) center / contain no-repeat;
+	mask: var(--dk-magnify) center / contain no-repeat;
+}
+
+:is(#content, #content-vue).app-deck .controls .board-search .input-field__input {
+	padding-left: 38px;
+	font: 400 14px var(--font-face, Figtree, sans-serif);
+	color: var(--dk-ink);
 }

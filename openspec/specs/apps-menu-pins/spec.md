@@ -18,14 +18,12 @@ a polite live region. The footer MUST read "Drag an app to reorder it or pin it 
 "Alt with an arrow key moves, Alt+P pins or unpins."
 
 #### Scenario: Drag an app onto the top bar
-@e2e exclude a pointer drag across the popover and the bar needs the live demo, which is being filmed; proven by tests/vitest/appMenuPins.spec.js (pins an app dragged onto the bar, with a drop slot and its hint)
 - GIVEN the open apps menu and Files pinned
 - WHEN Deck is dragged onto the top bar
 - THEN a dashed slot with "Drop to pin" MUST show
 - AND after release Deck MUST be pinned after Files
 
 #### Scenario: Pin with the keyboard
-@e2e exclude the same path as the drag through the key handler; proven by tests/vitest/appMenuPins.spec.js (pins and unpins the focused app with Alt+P, says so and saves)
 - GIVEN focus on Mail in the open apps menu
 - WHEN Alt+P is pressed
 - THEN Mail MUST be pinned and the live region MUST say "Mail pinned to the top bar."
@@ -38,7 +36,6 @@ MUST unpin it and move focus to the next pin, or to the grid button; Alt with an
 one place and the live region MUST say its new place.
 
 #### Scenario: Drag a pin off the bar
-@e2e exclude a pointer drag needs the live demo, which is being filmed; proven by tests/vitest/appMenuPins.spec.js (unpins a pin dragged off the bar, with its hint, and the drag does not open the app)
 - GIVEN Files and Deck pinned
 - WHEN Deck is dragged off the bar and released
 - THEN only Files MUST be pinned
@@ -59,6 +56,33 @@ value.
 - THEN `["files", "external-code", "deck", "mail", "talk"]` MUST be stored
 
 #### Scenario: One person's pins are not another's
-@e2e exclude a second account adds nothing a unit test cannot show; proven by tests/Unit/Controller/AppMenuPinsControllerTest.php (testItWritesOnlyTheSignedInUsersKnownApps)
 - GIVEN a person saves pins
 - THEN only that person's user value MUST change
+
+### Requirement: A link tile can be pinned
+A pinned key that is neither a navigation entry nor an external app MUST be drawn as a pin when the menu's groups
+hold an app with that id and a local `href` that passes the link-tile address rule.
+
+#### Scenario: Docs pinned as a link tile
+- GIVEN the menu groups hold `{id: "docs", title: "Docs", href: "/docs/"}` and the person's pins hold `docs`
+- WHEN the top bar is drawn
+- THEN a pin named Docs leads to `/docs/`
+
+#### Scenario: A grouped app with a remote address is not pinned
+- GIVEN the menu groups hold `{id: "nowhere", href: "https://example.org/"}` and the pins hold `nowhere`
+- WHEN the top bar is drawn
+- THEN no pin is drawn for `nowhere`
+
+### Requirement: A set may leave the open app's pin unmarked
+When the pin row's computed `--thematiq-pin-current` is `none`, no pin MUST carry `aria-current`. Without it the
+open app's pin MUST keep `aria-current="page"`.
+
+#### Scenario: frankendesk on Dossiq's case list
+- GIVEN the frankendesk set and Dossiq pinned
+- WHEN the person opens /apps/dossiq/cases
+- THEN the Dossiq pin is drawn like the other pins, without `aria-current`
+
+#### Scenario: another set
+- GIVEN a set that does not set the property
+- WHEN the person opens a pinned app
+- THEN that app's pin carries `aria-current="page"`

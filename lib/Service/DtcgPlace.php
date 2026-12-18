@@ -34,7 +34,7 @@ final class DtcgPlace {
 	 * @param string $path The dotted path of the node, empty for the document itself.
 	 */
 	public function __construct(
-		public readonly string|null $type,
+		public readonly ?string $type,
 		public readonly string $path,
 	) {
 	}//end __construct()

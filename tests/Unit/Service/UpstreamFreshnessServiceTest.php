@@ -399,6 +399,25 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	}//end testDismissalHidesNoticeUntilNewerVersionDetected()
 
 	/**
+	 * A dismissal map that is not a JSON object is read as empty: the notice shows,
+	 * and a new dismissal replaces it.
+	 *
+	 * @return void
+	 */
+	public function testACorruptDismissalMapIsReadAsEmpty(): void {
+		$this->configStore['upstream_updates'] = json_encode(
+			['utrecht' => ['installedRef' => 'old-ref', 'installedVersion' => '0.9.0', 'headSha' => 'sha1', 'upstreamVersion' => '1.0.0', 'detectedAt' => 1]]
+		);
+		$this->configStore['upstream_freshness_dismissed'] = 'not json';
+
+		$service = $this->makeService(tokenSets: []);
+		$this->assertCount(expectedCount: 1, haystack: $service->getStatus()['notices']);
+
+		$service->dismiss(setId: 'utrecht', versionOrSha: '1.0.0');
+		$this->assertSame(expected: ['utrecht' => '1.0.0'], actual: json_decode($this->configStore['upstream_freshness_dismissed'], true));
+	}//end testACorruptDismissalMapIsReadAsEmpty()
+
+	/**
 	 * (i) Never more than two HTTP requests per run, even with several
 	 * stale, attributable sets.
 	 *

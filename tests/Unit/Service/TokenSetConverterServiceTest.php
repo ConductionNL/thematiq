@@ -27,12 +27,14 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\ContrastService;
+use OCA\Thematiq\Service\ConversionRun;
 use OCA\Thematiq\Service\CssParserService;
 use OCA\Thematiq\Service\DesignTokensMapper;
 use OCA\Thematiq\Service\FontService;
 use OCA\Thematiq\Service\TokenSetConverterService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -403,4 +405,217 @@ class TokenSetConverterServiceTest extends TestCase {
 			$this->assertArrayHasKey(key: (string)$item['reason'], array: $reasons, message: (string)$item['source']);
 		}
 	}//end testEveryReasonHasCopyInTheTable()
+
+	/**
+	 * Call one of the converter's private steps.
+	 *
+	 * @param TokenSetConverterService $converter The converter.
+	 * @param string $method The step.
+	 * @param array<int, mixed> $args The positional arguments.
+	 *
+	 * @return mixed
+	 */
+	private function step(TokenSetConverterService $converter, string $method, array $args): mixed {
+		return (new ReflectionMethod(TokenSetConverterService::class, $method))->invokeArgs($converter, $args);
+	}//end step()
+
+	/**
+	 * A converter reading its table from a scratch app root that has no `css/` directory.
+	 *
+	 * @param array<string, mixed> $table The mapping table.
+	 * @param FontService|null $fonts The font service, a bare mock when null.
+	 *
+	 * @return TokenSetConverterService
+	 */
+	private function converterWith(array $table, ?FontService $fonts = null): TokenSetConverterService {
+		$root = sys_get_temp_dir() . '/thematiq-converter-' . bin2hex(random_bytes(6));
+		mkdir($root . '/scripts/mapping', 0777, true);
+		file_put_contents($root . '/scripts/mapping/nlds-to-nextcloud.json', (string)json_encode($table));
+		$this->scratch[] = $root;
+
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('getAppPath')->willReturn($root);
+
+		return new TokenSetConverterService(
+			appManager: $appManager,
+			cssParser: new CssParserService(),
+			contrast: new ContrastService(),
+			dtcgMapper: new DesignTokensMapper(),
+			fonts: ($fonts ?? $this->createMock(originalClassName: FontService::class)),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
+	}//end converterWith()
+
+	/**
+	 * Scratch app roots to remove after the test.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $scratch = [];
+
+	/**
+	 * Remove the scratch app roots.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		foreach ($this->scratch as $root) {
+			@unlink($root . '/scripts/mapping/nlds-to-nextcloud.json');
+			@rmdir($root . '/scripts/mapping');
+			@rmdir($root . '/scripts');
+			@rmdir($root);
+		}
+
+		$this->scratch = [];
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * A table without a `reasons` block has no reason copy, and one without a `logo` block extracts no logo.
+	 *
+	 * @return void
+	 */
+	public function testATableWithoutReasonsOrLogoGivesNone(): void {
+		$converter = $this->converterWith(table: ['rules' => []]);
+
+		$this->assertSame(expected: [], actual: $converter->getReasons());
+		$this->assertNull(
+			$this->step(
+				converter: $converter,
+				method: 'extractLogo',
+				args: [['--demo-logo' => 'url("data:image/svg+xml,%3Csvg%3E%3C/svg%3E")'], new ConversionRun(slug: 'demo', displayName: 'Demo')]
+			)
+		);
+	}//end testATableWithoutReasonsOrLogoGivesNone()
+
+	/**
+	 * Without a `css/` directory the vocabulary is empty.
+	 *
+	 * @return void
+	 */
+	public function testAMissingStylesheetDirectoryGivesNoVocabulary(): void {
+		$converter = $this->converterWith(table: ['rules' => []]);
+
+		$this->assertSame(expected: [], actual: $this->step(converter: $converter, method: 'vocabulary', args: []));
+		$this->assertSame(expected: [], actual: $this->step(converter: $converter, method: 'directoryEntries', args: ['/nonexistent/thematiq']));
+	}//end testAMissingStylesheetDirectoryGivesNoVocabulary()
+
+	/**
+	 * A var() chain is followed to its hex colour, and a cycle stops without one.
+	 *
+	 * @return void
+	 */
+	public function testALiteralColourFollowsItsChainAndStopsOnACycle(): void {
+		$this->assertSame(
+			expected: '#abcdef',
+			actual: $this->step(
+				converter: $this->converter,
+				method: 'literalColour',
+				args: ['--a', ['--a' => 'var(--b)', '--b' => 'var( --c )', '--c' => '#ABCDEF']]
+			)
+		);
+		$this->assertNull(
+			$this->step(converter: $this->converter, method: 'literalColour', args: ['--a', ['--a' => 'var(--b)', '--b' => 'var(--a)']])
+		);
+	}//end testALiteralColourFollowsItsChainAndStopsOnACycle()
+
+	/**
+	 * A Style Dictionary path of separators only names no property, so its alias stays as written.
+	 *
+	 * @return void
+	 */
+	public function testAnAliasToAnEmptyPathStaysAsWritten(): void {
+		$this->assertNull($this->step(converter: $this->converter, method: 'styleDictionaryName', args: [['--', '!'], 'demo']));
+		$this->assertSame(
+			expected: '{..}',
+			actual: $this->step(converter: $this->converter, method: 'aliasReference', args: [['{..}', '..'], 'demo'])
+		);
+	}//end testAnAliasToAnEmptyPathStaysAsWritten()
+
+	/**
+	 * A failing substitution (the PCRE backtrack limit) gives no value instead of a broken one.
+	 *
+	 * @return void
+	 */
+	public function testAFailedSubstitutionGivesNoValue(): void {
+		$jit = ini_get('pcre.jit');
+		$limit = ini_get('pcre.backtrack_limit');
+		ini_set('pcre.jit', '0');
+		ini_set('pcre.backtrack_limit', '1');
+		try {
+			$result = $this->step(converter: $this->converter, method: 'replaceReferences', args: ['var(--a, b c d e f)', ['#ffffff']]);
+		} finally {
+			ini_set('pcre.jit', (string)$jit);
+			ini_set('pcre.backtrack_limit', (string)$limit);
+		}
+
+		$this->assertNull($result);
+		$this->assertSame(
+			expected: '#ffffff',
+			actual: $this->step(converter: $this->converter, method: 'replaceReferences', args: [' var(--a, b c d e f) ', ['#ffffff']])
+		);
+	}//end testAFailedSubstitutionGivesNoValue()
+
+	/**
+	 * A base64 logo payload that does not decode gives no bytes; a percent-encoded one decodes.
+	 *
+	 * @return void
+	 */
+	public function testAnInvalidBase64LogoGivesNoBytes(): void {
+		$this->assertNull($this->step(converter: $this->converter, method: 'logoPayload', args: [['', 'png', ';base64', '!!not base64!!']]));
+		$this->assertSame(
+			expected: '<svg>',
+			actual: $this->step(converter: $this->converter, method: 'logoPayload', args: [['', 'svg+xml', '', '%3Csvg%3E']])
+		);
+	}//end testAnInvalidBase64LogoGivesNoBytes()
+
+	/**
+	 * A rule without a target never applies; a partner no rule targets has no declared value.
+	 *
+	 * @return void
+	 */
+	public function testARuleWithoutATargetOrPartnerGivesNothing(): void {
+		$this->assertFalse($this->step(converter: $this->converter, method: 'ruleApplies', args: [['target' => ''], new ConversionRun(slug: 'demo', displayName: 'Demo')]));
+		$this->assertNull($this->step(converter: $this->converter, method: 'declaredPartner', args: ['--nldesign-no-such-target', []]));
+	}//end testARuleWithoutATargetOrPartnerGivesNothing()
+
+	/**
+	 * A ramp rule without a default, and a target that is no colour, pick nothing.
+	 *
+	 * @return void
+	 */
+	public function testARampWithoutDefaultOrColourTargetPicksNothing(): void {
+		$this->assertNull($this->step(converter: $this->converter, method: 'rampDefault', args: [null]));
+		$this->assertNull($this->step(converter: $this->converter, method: 'rampDefault', args: ['']));
+		$this->assertSame(
+			expected: ['value' => '#ededed', 'source' => '(Nextcloud default)', 'reason' => 'nextcloud-default-used'],
+			actual: $this->step(converter: $this->converter, method: 'rampDefault', args: ['#ededed'])
+		);
+		$this->assertNull(
+			$this->step(
+				converter: $this->converter,
+				method: 'nearestLuminance',
+				args: [['#ffffff' => [255, 255, 255]], ['background' => [0, 0, 0], 'target' => 'not-a-colour']]
+			)
+		);
+	}//end testARampWithoutDefaultOrColourTargetPicksNothing()
+
+	/**
+	 * An empty stack is no font, a generic family always is, and an uploaded family is found by id or by name.
+	 *
+	 * @return void
+	 */
+	public function testAFontIsAvailableWhenGenericBundledOrUploaded(): void {
+		$fonts = $this->createMock(originalClassName: FontService::class);
+		$fonts->method('slugify')->willReturnCallback(static fn (string $name): string => strtolower(str_replace(' ', '-', $name)));
+		$fonts->method('list')->willReturn([['id' => 'acme-sans', 'name' => 'Something'], ['id' => 'other', 'name' => 'Rijks Text']]);
+		$converter = $this->converterWith(table: ['rules' => []], fonts: $fonts);
+
+		$this->assertFalse($this->step(converter: $converter, method: 'fontIsAvailable', args: ['"", serif']));
+		$this->assertTrue($this->step(converter: $converter, method: 'fontIsAvailable', args: ['Sans-Serif']));
+		$this->assertTrue($this->step(converter: $converter, method: 'fontIsAvailable', args: ['"Acme Sans", sans-serif']));
+		$this->assertTrue($this->step(converter: $converter, method: 'fontIsAvailable', args: ['rijks text']));
+		$this->assertTrue($this->step(converter: $converter, method: 'fontIsAvailable', args: ['Inter']));
+		$this->assertFalse($this->step(converter: $converter, method: 'fontIsAvailable', args: ['Unknown Grotesk, sans-serif']));
+	}//end testAFontIsAvailableWhenGenericBundledOrUploaded()
 }//end class

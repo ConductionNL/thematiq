@@ -1,7 +1,7 @@
 # Screens
 
-- TqComponenten https://identity.conduction.nl/screens/board?id=thematiq/TqComponenten
+- TqComponents https://identity.conduction.nl/screens/board?id=thematiq/TqComponents
 - TqLayout https://identity.conduction.nl/screens/board?id=thematiq/TqLayout
-- TqLettertypen https://identity.conduction.nl/screens/board?id=thematiq/TqLettertypen
+- TqFonts https://identity.conduction.nl/screens/board?id=thematiq/TqFonts
 - TqTheming https://identity.conduction.nl/screens/board?id=thematiq/TqTheming
-- TqTokensetToepassen https://identity.conduction.nl/screens/board?id=thematiq/TqTokensetToepassen
+- TqApplyTokenSet https://identity.conduction.nl/screens/board?id=thematiq/TqApplyTokenSet

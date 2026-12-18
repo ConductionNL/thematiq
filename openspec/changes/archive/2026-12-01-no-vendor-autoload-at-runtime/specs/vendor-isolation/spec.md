@@ -1,0 +1,24 @@
+## ADDED Requirements
+
+### Requirement: thematiq never loads third-party code from its vendor directory at runtime
+
+The app MUST NOT include its `vendor/autoload.php` or any other file under `vendor/` while
+Nextcloud runs. Its own classes MUST resolve through a loader limited to the `OCA\Thematiq\`
+prefix over `lib/`. A runtime composer dependency MUST be scoped under an app prefix before it is
+loaded.
+
+#### Scenario: a dev install runs next to Mail
+- GIVEN a thematiq checkout where `composer install` put `amphp/amp` in `vendor/`
+- WHEN thematiq and Mail are both enabled
+- THEN no function or class from thematiq's `vendor/` is declared
+- AND Mail loads its own `Amp\delay()` without a redeclaration error
+
+#### Scenario: thematiq classes resolve from another app
+- GIVEN thematiq has registered
+- WHEN another app's dispatcher constructs `OCA\Thematiq\Listener\ShareableConfigTypeListener`
+- THEN the class resolves from thematiq's `lib/`
+
+#### Scenario: a runtime dependency is added unscoped
+- GIVEN `composer.json` `require` names a package
+- WHEN the unit suite runs
+- THEN `VendorIsolationTest` fails and names the package

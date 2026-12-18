@@ -21,6 +21,10 @@ return \OCA\Thematiq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		// posture (#[PublicPage] + #[NoCSRFRequired]) and the
 		// {status, app, version, checks} contract.
 		['name' => 'health#index', 'url' => '/api/health', 'verb' => 'GET'],
+		// First-time setup (ADR-042 contract, change first-time-setup). Admin only: no
+		// #[NoAdminRequired] on SetupController, CSRF on the POST, 423 under a configuration source.
+		['name' => 'setup#status', 'url' => '/api/setup/status', 'verb' => 'GET'],
+		['name' => 'setup#action', 'url' => '/api/setup/action/{actionId}', 'verb' => 'POST'],
 
 		// Non-admin, read-only token-set catalogue + shared contrast
 		// evaluation (app-token-set-selection) — #[NoAdminRequired] on both
@@ -31,7 +35,10 @@ return \OCA\Thematiq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		// Token deprecations for consuming apps (authoring-token-lifecycle), signed-in users.
 		['name' => 'catalog#deprecations', 'url' => '/api/token-deprecations', 'verb' => 'GET'],
 		['name' => 'assistantMark#show', 'url' => '/api/assistant-mark', 'verb' => 'GET'],
+		// The bell's number for sets with --thematiq-bell-count (workplace-layout), signed-in users.
+		['name' => 'bellCount#show', 'url' => '/api/bell-count', 'verb' => 'GET'],
 		['name' => 'documentStyle#show', 'url' => '/api/document-style', 'verb' => 'GET'],
+		['name' => 'darkLogo#asset', 'url' => '/api/dark-logo', 'verb' => 'GET'],
 		['name' => 'documentStyle#asset', 'url' => '/api/document-style/{kind}', 'verb' => 'GET'],
 		['name' => 'appBrand#logo', 'url' => '/api/app-brands/{appId}/logo/{size}', 'verb' => 'GET'],
 		// The workspace's mobile logo and touch icon, public: a phone fetches the touch icon without a session.
@@ -50,12 +57,15 @@ return \OCA\Thematiq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 
 		['name' => 'settings#getAvailableTokenSets', 'url' => '/settings/tokensets', 'verb' => 'GET'],
 		['name' => 'settings#setTokenSet', 'url' => '/settings/tokenset', 'verb' => 'POST'],
+		// Nextcloud's theme follows every change of set (first-time-setup, REQ-TQFS-013), admin only.
+		['name' => 'settings#setCoreThemingFollows', 'url' => '/settings/core-theming-follows', 'verb' => 'POST'],
+		// "Update the Nextcloud theme now": the active set once, following left as it is (REQ-ASET-107), admin only.
+		['name' => 'settings#applyCoreTheming', 'url' => '/settings/core-theming-apply', 'verb' => 'POST'],
 		// Planned token set switches (openspec/specs/scheduled-switch).
 		['name' => 'scheduledSwitch#index', 'url' => '/settings/scheduled-switches', 'verb' => 'GET'],
 		['name' => 'scheduledSwitch#create', 'url' => '/settings/scheduled-switches', 'verb' => 'POST'],
 		['name' => 'scheduledSwitch#cancel', 'url' => '/settings/scheduled-switches/{id}', 'verb' => 'DELETE'],
 		['name' => 'settings#setSloganSetting', 'url' => '/settings/slogan', 'verb' => 'POST'],
-		['name' => 'settings#setMenuLabelsSetting', 'url' => '/settings/menulabels', 'verb' => 'POST'],
 		['name' => 'layout#save', 'url' => '/settings/layout', 'verb' => 'POST'],
 		['name' => 'settings#setPrimaryDrivesComponentsSetting', 'url' => '/settings/primary-drives-components', 'verb' => 'POST'],
 		['name' => 'settings#setSaveConfirmSettings', 'url' => '/settings/save-confirmations', 'verb' => 'POST'],
@@ -88,6 +98,9 @@ return \OCA\Thematiq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		['name' => 'appMenuSettings#resetDefaults', 'url' => '/app-menu/defaults', 'verb' => 'DELETE'],
 		['name' => 'appMenuSettings#uploadIcon', 'url' => '/app-menu/icons', 'verb' => 'POST'],
 		['name' => 'appMenuSettings#icon', 'url' => '/app-menu/icons/{id}', 'verb' => 'GET'],
+		// The signed-in person's apps menu tour state (apps-menu-walkthrough), the nextcloud-vue preference contract.
+		['name' => 'preferences#show', 'url' => '/api/preferences/{key}', 'verb' => 'GET'],
+		['name' => 'preferences#update', 'url' => '/api/preferences/{key}', 'verb' => 'PUT'],
 		['name' => 'workspaceIcon#index', 'url' => '/settings/workspace-icons', 'verb' => 'GET'],
 		['name' => 'workspaceIcon#upload', 'url' => '/settings/workspace-icons/{kind}', 'verb' => 'POST'],
 		['name' => 'workspaceIcon#remove', 'url' => '/settings/workspace-icons/{kind}', 'verb' => 'DELETE'],
@@ -140,6 +153,10 @@ return \OCA\Thematiq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		['name' => 'dtcgExport#export', 'url' => '/settings/tokensets/{id}/dtcg', 'verb' => 'GET'],
 		// A set's licence, and the confirmation an administrator gives before a
 		// restricted set can be applied (token-set-licences), admin-only.
+		// The login page's widget grid per set (openspec/changes/login-widget-grid), administrators only.
+		['name' => 'loginGrid#show', 'url' => '/settings/login-grid/{id}', 'verb' => 'GET'],
+		['name' => 'loginGrid#update', 'url' => '/settings/login-grid/{id}', 'verb' => 'PUT'],
+		['name' => 'loginGrid#destroy', 'url' => '/settings/login-grid/{id}', 'verb' => 'DELETE'],
 		['name' => 'tokenSetLicence#index', 'url' => '/settings/tokensets/licences', 'verb' => 'GET'],
 		['name' => 'tokenSetLicence#show', 'url' => '/settings/tokensets/{id}/licence', 'verb' => 'GET'],
 		['name' => 'tokenSetLicence#confirm', 'url' => '/settings/tokensets/{id}/licence/confirmation', 'verb' => 'POST'],
@@ -214,5 +231,7 @@ return \OCA\Thematiq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		['name' => 'documentStyle#saveFooter', 'url' => '/settings/document-style', 'verb' => 'POST'],
 		['name' => 'documentStyle#upload', 'url' => '/settings/document-style/{kind}', 'verb' => 'POST'],
 		['name' => 'documentStyle#remove', 'url' => '/settings/document-style/{kind}', 'verb' => 'DELETE'],
+		['name' => 'darkLogo#save', 'url' => '/settings/dark-logo', 'verb' => 'POST'],
+		['name' => 'darkLogo#upload', 'url' => '/settings/dark-logo/file', 'verb' => 'POST'],
 	],
 ]);

@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The Log panel (js/admin-log-panel.js, the TqLogboek board): the counts
+ * The Log panel (js/admin-log-panel.js, the TqLog board): the counts
  * from the rendered table, the header line, and the header's download button.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -15,7 +15,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const PAGE = `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
-		<div class="thematiq-page-header__actions"></div>
+		<div id="thematiq-lead-line"></div>
+		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
 	</section>
@@ -75,23 +76,23 @@ describe('Log panel', () => {
 	it('writes the counts and the header line', () => {
 		expect(
 			document.querySelector('.thematiq-page-header__title').textContent,
-		).toBe('Log')
+		).toBe('Changes')
 		expect(
 			document.querySelector('.thematiq-log-panel__count').textContent,
 		).toBe('7 of 7 changes')
 		expect(
 			document.querySelector('.thematiq-log-panel__versions').textContent,
 		).toBe('6 of 50')
-		expect(
-			document.querySelector('.thematiq-page-header__intro').textContent,
-		).toMatch(/^7 changes since .*2026$/)
+		expect(document.querySelector('#thematiq-lead-line').textContent).toMatch(
+			/^7 changes since .*2026$/,
+		)
 	})
 
 	it("downloads through the table's own button", () => {
 		const download = document.getElementById('nldesign-audit-download-btn')
 		const pressed = vi.fn()
 		download.addEventListener('click', pressed)
-		document.querySelector('.thematiq-page-header__actions button').click()
+		document.querySelector('#thematiq-tab-actions button').click()
 		expect(pressed).toHaveBeenCalledTimes(1)
 	})
 })

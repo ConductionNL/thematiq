@@ -36,7 +36,7 @@ final class CssUploadCheck {
 	 *
 	 * @spec openspec/specs/token-import-export/spec.md
 	 */
-	public function refusal(mixed $file): UploadRefusal|null {
+	public function refusal(mixed $file): ?UploadRefusal {
 		if (empty($file) === true || isset($file['tmp_name']) === false) {
 			return new UploadRefusal(status: 400, error: 'No file uploaded');
 		}
@@ -56,7 +56,7 @@ final class CssUploadCheck {
 	 *
 	 * @return UploadRefusal|null A 415 refusal, or null when it is a stylesheet.
 	 */
-	private function typeRefusal(mixed $file): UploadRefusal|null {
+	private function typeRefusal(mixed $file): ?UploadRefusal {
 		// Validate file extension.
 		$originalName = $file['name'] ?? '';
 		$extension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));

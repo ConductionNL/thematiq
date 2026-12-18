@@ -138,7 +138,7 @@ class ScheduledSwitchServiceTest extends TestCase {
 		$tokenSets->method('getAvailableTokenSets')->willReturnCallback(
 			fn () => [
 				['id' => 'rijkshuisstijl', 'theming' => ['primary_color' => '#154273', 'logo' => 'img/logos/rijkshuisstijl.svg']],
-				['id' => 'koningsdag-oranje', 'theming' => ['primary_color' => '#FF6600', 'background_color' => '#FFFFFF']],
+				['id' => 'koningsdag-oranje', 'name' => 'Koningsdag Oranje', 'theming' => ['primary_color' => '#FF6600', 'background_color' => '#FFFFFF']],
 			]
 		);
 
@@ -154,13 +154,8 @@ class ScheduledSwitchServiceTest extends TestCase {
 
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
-			function (string $text, $params = []): string {
-				foreach ((array)$params as $key => $value) {
-					$text = str_replace('{' . $key . '}', (string)$value, $text);
-				}
-
-				return $text;
-			}
+			// As Nextcloud's L10NString: vsprintf, so a {placeholder} is never filled here.
+			static fn (string $text, $params = []): string => vsprintf($text, (array)$params)
 		);
 
 		$this->theming = $this->createMock(originalClassName: ThemingService::class);
@@ -262,7 +257,12 @@ class ScheduledSwitchServiceTest extends TestCase {
 			$this->service->create(plan: new SwitchPlan(tokenSet: 'custom-campagne', window: new SwitchWindow(startAt: '2027-05-05T00:00:00Z', endAt: '2027-05-10T00:00:00Z')), createdBy: 'admin');
 			$this->fail(message: 'An overlapping window was accepted.');
 		} catch (ScheduledSwitchException $e) {
-			$this->assertStringContainsString(needle: 'overlaps', haystack: $e->getMessage());
+			// The set by its name, not its id (#2578), and about the window, not one field.
+			$this->assertSame(
+				expected: 'This window overlaps the planned switch to Koningsdag Oranje. Change the times or cancel that switch first.',
+				actual: $e->getMessage()
+			);
+			$this->assertSame(expected: '', actual: $e->getField());
 		}
 
 		$this->assertCount(expectedCount: 1, haystack: $this->service->list());
@@ -304,7 +304,7 @@ class ScheduledSwitchServiceTest extends TestCase {
 
 	/**
 	 * A window that is already over is refused, so it is not applied and
-	 * reverted on the next run; one that is still running is accepted.
+	 * reverted on the next run.
 	 *
 	 * @return void
 	 */
@@ -313,14 +313,37 @@ class ScheduledSwitchServiceTest extends TestCase {
 			$this->service->create(plan: new SwitchPlan(tokenSet: 'koningsdag-oranje', window: new SwitchWindow(startAt: '2027-04-19T08:00:00Z', endAt: '2027-04-20T12:00:00Z')), createdBy: 'admin');
 			$this->fail(message: 'A window that ended was accepted.');
 		} catch (ScheduledSwitchException $e) {
-			$this->assertStringContainsString(needle: 'in the future', haystack: $e->getMessage());
+			// The start is checked first, so a window entirely in the past is marked on Start.
+			$this->assertSame(expected: 'The start must be in the future.', actual: $e->getMessage());
+			$this->assertSame(expected: 'startAt', actual: $e->getField());
+		}
+
+		$this->assertSame(expected: [], actual: $this->service->list());
+	}//end testAWindowThatIsAlreadyOverIsRefused()
+
+	/**
+	 * A start that has passed is refused, with or without an end, so the next
+	 * run does not apply it at once (#2575); a start in the current minute is not.
+	 *
+	 * @return void
+	 */
+	public function testAStartThatHasPassedIsRefused(): void {
+		foreach (['2027-04-21T08:00:00Z', null] as $end) {
+			try {
+				$this->service->create(plan: new SwitchPlan(tokenSet: 'koningsdag-oranje', window: new SwitchWindow(startAt: '2020-01-05T09:00:00+01:00', endAt: $end)), createdBy: 'admin');
+				$this->fail(message: 'A start in the past was accepted.');
+			} catch (ScheduledSwitchException $e) {
+				$this->assertSame(expected: 'The start must be in the future.', actual: $e->getMessage());
+				$this->assertSame(expected: 'startAt', actual: $e->getField());
+			}
 		}
 
 		$this->assertSame(expected: [], actual: $this->service->list());
 
-		$entry = $this->service->create(plan: new SwitchPlan(tokenSet: 'koningsdag-oranje', window: new SwitchWindow(startAt: '2027-04-19T08:00:00Z', endAt: '2027-04-21T08:00:00Z')), createdBy: 'admin');
+		$this->at(iso: '2027-04-20T12:00:40Z');
+		$entry = $this->service->create(plan: new SwitchPlan(tokenSet: 'koningsdag-oranje', window: new SwitchWindow(startAt: '2027-04-20T14:00:00+02:00', endAt: null)), createdBy: 'admin');
 		$this->assertSame(expected: 'planned', actual: $entry['status']);
-	}//end testAWindowThatIsAlreadyOverIsRefused()
+	}//end testAStartThatHasPassedIsRefused()
 
 	/**
 	 * A time that does not parse is refused.
@@ -813,6 +836,22 @@ class ScheduledSwitchServiceTest extends TestCase {
 		$this->assertArrayHasKey(key: 'coreThemingRestored', array: $this->audit[1][1]);
 		$this->assertSame(expected: [], actual: $this->snapshots);
 	}//end testCancellingARunningCampaignSwitchesBackAtOnce()
+
+	/**
+	 * Cancelling one of two planned switches removes only that one.
+	 *
+	 * @return void
+	 */
+	public function testCancellingTheSecondOfTwoPlansKeepsTheFirst(): void {
+		$first = $this->planKingsDay();
+		$second = $this->service->create(plan: new SwitchPlan(tokenSet: 'koningsdag-oranje', window: new SwitchWindow(startAt: '2027-05-04T18:00:00+02:00', endAt: '2027-05-06T08:00:00+02:00')), createdBy: 'admin');
+
+		$this->service->cancel(id: $second['id']);
+
+		$left = $this->service->list();
+		$this->assertCount(expectedCount: 1, haystack: $left);
+		$this->assertSame(expected: $first['id'], actual: array_values($left)[0]['id']);
+	}//end testCancellingTheSecondOfTwoPlansKeepsTheFirst()
 
 	/**
 	 * Cancelling an id that is not planned says so.

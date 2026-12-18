@@ -1,0 +1,3 @@
+- [x] The set's header search field wins over css/header-hairline.css
+- [x] The field at most 394px wide
+- [x] `tests/vitest/frankendeskWorkplace.spec.js` follows

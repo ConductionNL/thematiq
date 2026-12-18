@@ -43,9 +43,21 @@ class LayoutOptionValuesTest extends TestCase {
 			}
 		}
 
-		// Recorded on the code before the split; the message shows a slice when it fails.
-		$this->assertSame(expected: 'f891e788c8cc3c7a', actual: substr(hash('sha256', implode("\n", $out)), 0, 16), message: implode("\n", array_slice($out, 40, 20)));
+		// Recorded on the code before the split, re-recorded when brand_stripe_edge and then workplace_bar_logo joined the keys;
+		// the message shows a slice when it fails.
+		$this->assertSame(expected: '2d258171020a8821', actual: substr(hash('sha256', implode("\n", $out)), 0, 16), message: implode("\n", array_slice($out, 40, 20)));
 	}//end testWhatEachOptionAccepts()
+
+	/**
+	 * The rail style is a value of the selected-entry option, and of no other.
+	 *
+	 * @return void
+	 */
+	public function testTheRailIsASelectedEntryStyle(): void {
+		$key = LayoutOptionValues::NAVIGATION_ACTIVE_STYLE_KEY;
+		$this->assertSame(expected: 'rail', actual: LayoutOptionValues::accepted(key: $key, value: 'rail'));
+		$this->assertNull(actual: LayoutOptionValues::accepted(key: LayoutOptionValues::HEADER_STYLE_KEY, value: 'rail'));
+	}//end testTheRailIsASelectedEntryStyle()
 
 	/**
 	 * A bundle's layout options: absent, not an object, and each value checked.
@@ -75,6 +87,8 @@ class LayoutOptionValuesTest extends TestCase {
 				LayoutOptionValues::BRAND_STRIPE_PLACEMENT_KEY => '',
 				LayoutOptionValues::LOGIN_WATERMARK_KEY => '0',
 				LayoutOptionValues::HEADER_STYLE_KEY => 'workplace',
+				LayoutOptionValues::BRAND_STRIPE_EDGE_KEY => '',
+				LayoutOptionValues::WORKPLACE_BAR_LOGO_KEY => '',
 			],
 			actual: $resolved
 		);

@@ -46,6 +46,7 @@ class AppMenuListState {
 	 * @param IURLGenerator|null $urls Builds the address of an uploaded icon.
 	 * @param IGroupManager|null $groups Whether the person is an administrator.
 	 * @param AppMenuLegacyExternalApps|null $legacy Moves the admin page's external apps into the settings, once.
+	 * @param WalkthroughPreferences|null $walkthrough The person's apps menu tour state.
 	 */
 	public function __construct(
 		private readonly AppMenuOrder $order,
@@ -55,6 +56,7 @@ class AppMenuListState {
 		private readonly ?IURLGenerator $urls = null,
 		private readonly ?IGroupManager $groups = null,
 		private readonly ?AppMenuLegacyExternalApps $legacy = null,
+		private readonly ?WalkthroughPreferences $walkthrough = null,
 	) {
 	}//end __construct()
 
@@ -63,42 +65,81 @@ class AppMenuListState {
 	 *
 	 * @param IL10N $l The language of this request.
 	 *
-	 * @return array<string, mixed> `external` (when an app has an address), `order`, `pins`, `settings` and `labels`.
+	 * @return array<string, mixed> `external` (when an app has an address), `order`, `pins`, `settings`, `labels`
+	 *                              and, with the workplace menu, `walkthrough`.
 	 *
 	 * @spec openspec/specs/apps-menu-order/spec.md#requirement-the-order-is-stored-for-the-person-on-the-server
 	 * @spec openspec/specs/external-apps-in-the-app-menu/spec.md#requirement-the-apps-menu-lists-the-external-apps-from-menu-settings
 	 * @spec openspec/specs/apps-menu-create/spec.md#requirement-the-create-row-offers-what-nextcloud-offers
 	 * @spec openspec/specs/apps-menu-pins/spec.md#requirement-pins-are-stored-for-the-person-on-the-server
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-admin-defaults-with-per-user-overrides
+	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-the-tour-starts-on-the-first-open-of-the-apps-menu-req-tqwt-002
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-former-create-switch-moves-into-the-two-new-switches-req-tqqt-002
 	 */
 	public function state(IL10N $l): array {
-		$state = [];
 		$this->legacy?->migrateOnce(l: $l);
+		$this->settings?->moveFormerCreateSwitch();
 
-		$state['order'] = [];
-		$state['pins'] = [];
 		$user = $this->userSession->getUser();
-		if ($user !== null) {
-			$state['order'] = $this->order->get(userId: $user->getUID());
-			$state['pins'] = ($this->pins?->get(userId: $user->getUID()) ?? []);
-		}
-
-		if ($this->settings !== null) {
-			$settings = $this->settings->effective(userId: $user?->getUID());
-			$state['order'] = $settings['order'];
-			$state['pins'] = $settings['pinned'];
-			$state['external'] = $this->withConfigured(apps: $settings['externalApps'], l: $l);
-			if ($state['external'] === null) {
-				unset($state['external']);
-			}
-
-			unset($settings['order'], $settings['pinned'], $settings['externalApps']);
-			$state['settings'] = $settings;
-		}
-
+		$state = $this->personState(userId: $user?->getUID(), l: $l);
 		$state['admin'] = ($user !== null && $this->groups?->isAdmin($user->getUID()) === true);
 
-		$state['labels'] = [
+		$walkthrough = $this->walkthroughState(settings: ($state['settings'] ?? []), userId: $user?->getUID(), l: $l);
+		if ($walkthrough !== null) {
+			$state['walkthrough'] = $walkthrough;
+		}
+
+		$state['labels'] = self::labels(l: $l);
+
+		return $state;
+	}//end state()
+
+	/**
+	 * The person's order and pins, and, with settings, the effective settings and external apps.
+	 *
+	 * @param string|null $userId The signed-in person.
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<string, mixed> `order`, `pins`, and `external` and `settings` when settings are available.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-admin-defaults-with-per-user-overrides
+	 */
+	private function personState(?string $userId, IL10N $l): array {
+		$state = ['order' => [], 'pins' => []];
+		if ($userId !== null) {
+			$state['order'] = $this->order->get(userId: $userId);
+			$state['pins'] = ($this->pins?->get(userId: $userId) ?? []);
+		}
+
+		if ($this->settings === null) {
+			return $state;
+		}
+
+		$settings = $this->settings->effective(userId: $userId);
+		$state['order'] = $settings['order'];
+		$state['pins'] = $settings['pinned'];
+		$state['external'] = $this->withConfigured(apps: $settings['externalApps'], l: $l);
+		if ($state['external'] === null) {
+			unset($state['external']);
+		}
+
+		unset($settings['order'], $settings['pinned'], $settings['externalApps']);
+		$state['settings'] = $settings;
+
+		return $state;
+	}//end personState()
+
+	/**
+	 * The menu's texts in the request's language.
+	 *
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<string, string> The labels by key.
+	 *
+	 * @spec openspec/specs/apps-menu-create/spec.md#requirement-the-create-row-offers-what-nextcloud-offers
+	 */
+	private static function labels(IL10N $l): array {
+		return [
 			'title' => $l->t('Apps'),
 			'allApps' => $l->t('More'),
 			'hideApps' => $l->t('Fewer'),
@@ -111,6 +152,9 @@ class AppMenuListState {
 			'newSpreadsheet' => $l->t('New spreadsheet'),
 			'newPresentation' => $l->t('New presentation'),
 			'newWhiteboard' => $l->t('New whiteboard'),
+			'newDiagram' => $l->t('New diagram'),
+			'newTextFile' => $l->t('New text file'),
+			'newEvent' => $l->t('New appointment'),
 			'more' => $l->t('More'),
 			'createFailed' => $l->t('The file could not be created.'),
 			'pinned' => $l->t('Pinned apps'),
@@ -122,9 +166,33 @@ class AppMenuListState {
 			'pinSaveFailed' => $l->t('The pinned apps could not be saved.'),
 			'menuSettings' => $l->t('Menu settings'),
 		];
+	}//end labels()
 
-		return $state;
-	}//end state()
+	/**
+	 * The apps menu tour's state: only with the workplace menu, which the classic style does not draw.
+	 *
+	 * @param array<string, mixed> $settings The effective menu settings.
+	 * @param string|null $userId The signed-in person.
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<string, string>|null `seen`, `progress`, `appVersion`, `replayLabel` and `replayDiscard`, or null.
+	 *
+	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-the-tour-starts-on-the-first-open-of-the-apps-menu-req-tqwt-002
+	 */
+	private function walkthroughState(array $settings, ?string $userId, IL10N $l): ?array {
+		$style = ($settings['style'] ?? AppMenuSettings::DEFAULTS['style']);
+		if ($this->walkthrough === null || $style === 'classic') {
+			return null;
+		}
+
+		return array_merge(
+			$this->walkthrough->state(userId: $userId),
+			[
+				'replayLabel' => $l->t('Replay walkthrough'),
+				'replayDiscard' => $l->t('Drop your unsaved changes and start the walkthrough?'),
+			]
+		);
+	}//end walkthroughState()
 
 	/**
 	 * The external apps section with the visible apps an administrator or the person added.
@@ -141,19 +209,9 @@ class AppMenuListState {
 		$stroke = AppMenuExternalApp::strokeIcons();
 		$section = ['title' => $l->t('External apps'), 'note' => $l->t('opens in a new tab'), 'apps' => []];
 		foreach ($apps as $app) {
-			if ($app['visible'] !== true) {
-				continue;
+			if ($app['visible'] === true) {
+				$section['apps'][] = $this->externalEntry(app: $app, l: $l, icons: $icons, stroke: $stroke);
 			}
-
-			$entry = ['key' => AppMenuExternalApp::key(app: $app), 'label' => $app['title'], 'line' => $app['payoff'], 'url' => $app['url'], 'icon' => ''];
-			if (isset($app['icon']['library']) === true) {
-				$entry['icon'] = $icons[$app['icon']['library']];
-				$entry['stroke'] = in_array($app['icon']['library'], $stroke, true);
-			} elseif ($this->urls !== null) {
-				$entry['iconUrl'] = $this->urls->linkToRoute('thematiq.appMenuSettings.icon', ['id' => $app['icon']['upload']]);
-			}
-
-			$section['apps'][] = $entry;
 		}
 
 		if ($section['apps'] === []) {
@@ -162,4 +220,34 @@ class AppMenuListState {
 
 		return $section;
 	}//end withConfigured()
+
+	/**
+	 * One external app of the section: its label, line, address and icon.
+	 *
+	 * @param array<string, mixed> $app The configured external app.
+	 * @param IL10N $l The language of this request.
+	 * @param array<string, string> $icons The library icons by name.
+	 * @param array<int, string> $stroke The names of the icons drawn as strokes.
+	 *
+	 * @return array<string, mixed> The entry.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
+	 */
+	private function externalEntry(array $app, IL10N $l, array $icons, array $stroke): array {
+		$entry = [
+			'key' => AppMenuExternalApp::key(app: $app),
+			'label' => AppMenuExternalApp::inLanguage(value: $app['title'], language: $l->getLanguageCode()),
+			'line' => AppMenuExternalApp::inLanguage(value: $app['payoff'], language: $l->getLanguageCode()),
+			'url' => $app['url'],
+			'icon' => '',
+		];
+		if (isset($app['icon']['library']) === true) {
+			$entry['icon'] = $icons[$app['icon']['library']];
+			$entry['stroke'] = in_array($app['icon']['library'], $stroke, true);
+		} elseif ($this->urls !== null) {
+			$entry['iconUrl'] = $this->urls->linkToRoute('thematiq.appMenuSettings.icon', ['id' => $app['icon']['upload']]);
+		}
+
+		return $entry;
+	}//end externalEntry()
 }//end class

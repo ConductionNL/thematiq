@@ -28,7 +28,6 @@ The admin settings panel MUST be registered in the Nextcloud Theming section wit
 - AND both sections MUST be independently scrollable
 
 #### Scenario: Settings panel is absent when app is disabled
-@e2e exclude Requires disabling the app mid-session — not safe to test in shared environment.
 - GIVEN the nldesign app is not enabled
 - WHEN the admin navigates to Settings -> Administration -> Theming
 - THEN the "Thematiq" section MUST NOT appear
@@ -36,7 +35,7 @@ The admin settings panel MUST be registered in the Nextcloud Theming section wit
 
 ### Requirement: Template Response and Parameters
 The settings form MUST return a `TemplateResponse` with all required parameters for the admin template.
-@e2e exclude PHP controller internals (TemplateResponse parameters, default config values) — not testable via browser UI; covered by unit tests.
+@e2e exclude no UI: the TemplateResponse name and the parameters and defaults it hands the template are server internals, not page state.
 
 #### Scenario: Settings panel loads template with all parameters
 - GIVEN the admin opens the NL Design settings panel
@@ -45,7 +44,7 @@ The settings form MUST return a `TemplateResponse` with all required parameters 
 - AND the template parameters MUST include `tokenSets` (array of all available token sets from `TokenSetService::getAvailableTokenSets()`)
 - AND the template parameters MUST include `currentTokenSet` (string, current active token set id, default `'nextcloud'`)
 - AND the template parameters MUST include `hideSlogan` (boolean, from IConfig `hide_slogan` compared with `=== '1'`)
-- AND the template parameters MUST include `showMenuLabels` (boolean, from IConfig `show_menu_labels` compared with `=== '1'`)
+- AND the template parameters MUST include `topBarTitles` (boolean, the administrator's effective `menu.topBarTitles`)
 
 #### Scenario: Token sets include design system metadata
 - GIVEN `Admin::getForm()` retrieves token sets
@@ -58,7 +57,7 @@ The settings form MUST return a `TemplateResponse` with all required parameters 
 - WHEN `Admin::getForm()` is called
 - THEN `currentTokenSet` MUST be `'nextcloud'`
 - AND `hideSlogan` MUST be `false`
-- AND `showMenuLabels` MUST be `false`
+- AND `topBarTitles` MUST be `false`
 
 ### Requirement: Token Set Selector Dropdown
 The settings panel MUST provide a searchable dropdown for selecting the active design token set from the SELECTABLE sets — the fully functional brands, plus the sets an instance is already using. See the token-sets spec, "Only Fully Functional Brands Are Selectable": the catalogue is unchanged and still holds every shipped set, but a brand that does not declare the vocabulary the design system reads is not offered for selection.
@@ -75,7 +74,6 @@ The settings panel MUST provide a searchable dropdown for selecting the active d
 - AND the currently active token set MUST have the `selected` attribute
 
 #### Scenario: Admin selects a different token set
-@e2e exclude POSTs to IConfig and triggers theming-sync dialog — covered by token-set-apply-dialog spec-coverage tests which use Cancel to avoid mutating shared env.
 - GIVEN the admin changes the dropdown to "Gemeente Amsterdam"
 - WHEN the selection is saved (via JavaScript calling `POST /apps/nldesign/settings/tokenset`)
 - THEN the active token set MUST be updated in IConfig
@@ -83,7 +81,6 @@ The settings panel MUST provide a searchable dropdown for selecting the active d
 - AND if the selected token set has theming metadata, the theming sync dialog MUST be triggered
 
 #### Scenario: Token set with stock Nextcloud design system
-@e2e exclude Requires saving a specific token set and verifying CSS injection — mutates IConfig; CSS injection is a PHP boot-time concern not testable via DOM assertion.
 - GIVEN the admin selects the "Nextcloud" token set (design_system: "none")
 - WHEN the selection is saved
 - THEN no nldesign design system stylesheets MUST be loaded
@@ -112,14 +109,12 @@ The settings panel MUST include a preview box that shows the visual effect of th
 - AND the preview MUST be contained in a `.nldesign-preview-box` element
 
 #### Scenario: Preview updates on token set change
-@e2e exclude Requires triggering dropdown change and asserting CSS color on preview element — overlaps with token-set-apply-dialog trigger tests which use Cancel to avoid saving.
 - GIVEN the admin selects a different token set from the dropdown
 - WHEN the JavaScript handles the change event
 - THEN the preview box MUST update its colors to reflect the newly selected token set
 - AND the update MUST happen without a full page reload
 
 #### Scenario: Preview reflects Rijkshuisstijl defaults for unknown sets
-@e2e exclude Requires a token set not in the hardcoded color map — no such token set guaranteed to exist in the test environment.
 - GIVEN the admin selects a token set that is not in the hardcoded `tokenSetColors` map
 - WHEN the preview renders
 - THEN it MUST fall back to Rijkshuisstijl default colors (#154273 primary, #ffffff text)
@@ -142,48 +137,51 @@ The settings panel MUST include a checkbox to toggle the hide slogan feature.
 - AND the checkbox MUST have `class="checkbox"` for Nextcloud styling
 
 #### Scenario: Checkbox reflects disabled state
-@e2e exclude Requires IConfig to be set to disabled state — not guaranteed in shared env; initial-state tested by checkbox-presence test in admin-settings spec-coverage.
 - GIVEN the hide slogan setting is disabled (value `'0'` in IConfig)
 - WHEN the settings panel loads
 - THEN the `#nldesign-hide-slogan` checkbox MUST NOT be checked
 
 #### Scenario: Checkbox label text and accessibility
 - GIVEN the settings panel renders
-- THEN the checkbox label MUST read "Hide Nextcloud slogan/payoff on login page" (localized via `$l->t()`)
+- THEN the checkbox label MUST read "Hide the Nextcloud slogan on the login page" (localized via `$l->t()`)
 - AND the label MUST have `for="nldesign-hide-slogan"` to associate with the input
 - AND this MUST satisfy WCAG AA SC 1.3.1 (Info and Relationships)
 
 #### Scenario: Checkbox change triggers API call
-@e2e exclude API call assertion (POST /settings/slogan) — not testable via DOM; would also toggle shared-env IConfig state.
 - GIVEN the admin toggles the hide slogan checkbox
 - WHEN the change event fires
 - THEN JavaScript MUST call `POST /apps/nldesign/settings/slogan` with `hideSlogan` as a boolean
 - AND the response MUST be checked for success before confirming the change
 
 ### Requirement: Show Menu Labels Checkbox
-The settings panel MUST include a checkbox to toggle the show menu labels feature.
+The Menu card of Layout and options MUST have the switch "Show titles in the top bar"
+(`role="switch"`, with its help text) in place of the former checkbox "Show text labels in app menu
+(hide icons)". It MUST be checked from the administrator's effective `menu.topBarTitles`. Toggling it
+MUST save at once through `POST /apps/thematiq/app-menu/defaults` with `{topBarTitles}` only, say
+"Saved" in the page's polite live region, and on a failure say why in an alert and set the switch
+back. The change MUST be listed among the changes in this session.
 
-#### Scenario: Checkbox reflects enabled state
-- GIVEN the show menu labels setting is enabled (value `'1'` in IConfig)
+#### Scenario: Checkbox reflects enabled state (show Menu Labels Checkbox)
+- GIVEN the administrator's `menu.topBarTitles` is true
 - WHEN the settings panel loads
-- THEN the `#nldesign-show-menu-labels` checkbox MUST be checked
+- THEN "Show titles in the top bar" MUST be checked
 
-#### Scenario: Checkbox reflects disabled state
-@e2e exclude Requires IConfig to be set to disabled state — not guaranteed in shared env; covered by initial-state assertions in admin-settings spec-coverage.
-- GIVEN the show menu labels setting is disabled (value `'0'` in IConfig)
+#### Scenario: Checkbox reflects disabled state (show Menu Labels Checkbox)
+- GIVEN no `menu.topBarTitles` is stored
 - WHEN the settings panel loads
-- THEN the `#nldesign-show-menu-labels` checkbox MUST NOT be checked
+- THEN "Show titles in the top bar" MUST NOT be checked
 
-#### Scenario: Checkbox label text and accessibility
+#### Scenario: Checkbox label text and accessibility (show Menu Labels Checkbox)
 - GIVEN the settings panel renders
-- THEN the checkbox label MUST read "Show text labels in app menu (hide icons)" (localized via `$l->t()`)
-- AND the label MUST have `for="nldesign-show-menu-labels"` to associate with the input
+- THEN the switch MUST read "Show titles in the top bar" (localized via `$l->t()`) with `role="switch"`
+- AND its help text MUST be its description
+- AND the former text "Show text labels in app menu (hide icons)" MUST NOT be on the page
 
-#### Scenario: Checkbox change triggers API call
-@e2e exclude API call assertion (POST /settings/menulabels) — not testable via DOM; would also toggle shared-env IConfig state.
-- GIVEN the admin toggles the show menu labels checkbox
-- WHEN the change event fires
-- THEN JavaScript MUST call `POST /apps/nldesign/settings/menulabels` with `showMenuLabels` as a boolean
+#### Scenario: Checkbox change triggers API call (show Menu Labels Checkbox)
+- GIVEN the administrator toggles "Show titles in the top bar" on
+- WHEN the change is saved
+- THEN `POST /apps/thematiq/app-menu/defaults` MUST be called with `{topBarTitles: true}`
+- AND the live region MUST say "Saved"
 
 ### Requirement: External Documentation Links
 The settings panel MUST include external links to relevant documentation with proper security attributes.
@@ -204,7 +202,6 @@ The settings panel MUST include external links to relevant documentation with pr
 - AND the link text MUST read "Learn more about NL Design System" (localized) with an arrow indicator
 
 #### Scenario: Links open in new tab without security risk
-@e2e exclude rel/target attribute presence is verified by admin-settings spec-coverage link tests; behaviour of window.opener is browser-intrinsic and not testable via DOM assertion.
 - GIVEN the admin clicks any external link in the settings panel
 - WHEN the link opens
 - THEN `rel="noopener noreferrer"` MUST prevent the opened page from accessing `window.opener`
@@ -222,27 +219,24 @@ initial-state key. `js/admin.js` MUST update the link's href when the token set 
 a set of another design system. The section heading MUST read "Thematiq", not a design system name.
 
 #### Scenario: The link opens the docs of the active design system
-@e2e exclude href per design system needs a token set switch on the shared instance; covered by AdminInitialStateTest, DesignSystemDocumentationTest and tests/vitest/admin-doc-link.spec.js
 - GIVEN the active token set belongs to the `lasuite` design system
 - WHEN the settings panel renders
 - THEN the Documentation link MUST point at `https://github.com/suitenumerique/cunningham`
 - AND a token set of the `nldesign` design system MUST get `https://nldesignsystem.nl`
 
 #### Scenario: The link follows the dropdown
-@e2e exclude covered by tests/vitest/admin-doc-link.spec.js against the real js/admin.js
 - GIVEN the settings panel shows an `nldesign` token set
 - WHEN the admin picks a token set of the `lasuite` design system in the dropdown
 - THEN the Documentation link's href MUST change to the lasuite documentation without a reload
 
 #### Scenario: A design system without docs of its own
-@e2e exclude manifest fallback, covered by AdminInitialStateTest
 - GIVEN a design system with no `documentation_url`, or one that is not https
 - WHEN the documentation links are resolved
 - THEN its link MUST be `https://thematiq.conduction.nl`
 
 ### Requirement: Vanilla Implementation (No Vue)
 The admin settings MUST be implemented using vanilla PHP templates and vanilla JavaScript without Vue, webpack, or any frontend build step.
-@e2e exclude Implementation-architecture requirement (template type, build tooling) — verified by code inspection and the fact that the admin page loads correctly; not testable via browser UI.
+@e2e exclude no browser-observable behaviour: which template type and build tooling the page uses is an architecture rule read from the code.
 
 #### Scenario: Template is plain PHP
 - GIVEN the settings template at `templates/settings/admin.php`
@@ -269,13 +263,11 @@ The admin settings MUST be implemented using vanilla PHP templates and vanilla J
 All settings endpoints and the settings panel MUST be restricted to administrators.
 
 #### Scenario: Settings panel restricted to admin
-@e2e exclude Requires a non-admin session — test environment only has the admin user.
 - GIVEN a non-admin user navigates to the admin settings area
 - WHEN Nextcloud checks the `ISettings` implementation
 - THEN the NL Design settings panel MUST NOT be visible to non-admin users
 
 #### Scenario: API endpoints restricted to admin via annotation
-@e2e exclude Requires a non-admin session to test the 403 response — test environment only has the admin user.
 - GIVEN the `@AuthorizedAdminSetting(settings=OCA\Thematiq\Settings\Admin)` annotation on all controller methods
 - WHEN a non-admin user calls any `/settings/*` endpoint
 - THEN the request MUST be rejected with an appropriate error response
@@ -298,14 +290,12 @@ The settings panel MUST include a mount point for the token editor that allows c
 - AND the JavaScript MUST populate this element with the token editor UI on page load
 
 #### Scenario: Token editor loads override data from API
-@e2e exclude Network-request assertion (GET /settings/overrides) — not testable via DOM; tab rendering is covered by token-editor-ui spec-coverage tests.
 - GIVEN the settings panel loads and JavaScript initializes
 - WHEN the token editor mounts
 - THEN it MUST call `GET /apps/nldesign/settings/overrides` to fetch the registry, tabs, and current overrides
 - AND it MUST render a tabbed interface for browsing tokens by category
 
 #### Scenario: Token editor saves changes via API
-@e2e exclude Network-request assertion (POST /settings/overrides) — not testable via DOM; clicking Save would mutate shared-env custom-overrides.css.
 - GIVEN the admin modifies a token value in the editor
 - WHEN the save action is triggered
 - THEN it MUST call `POST /apps/nldesign/settings/overrides` with the updated overrides map
@@ -316,19 +306,20 @@ The settings panel MUST include instructional text explaining the purpose of the
 
 #### Scenario: Settings hint rendered
 - GIVEN the settings panel is loaded
-- WHEN the heading row renders
-- THEN the row MUST hold the "Thematiq" title, the environment chip when the server declares an environment, and the line "Choose a token set from a Dutch government body as a base, or adjust single tokens." (localized), as TqTheming draws it
-- AND without a declared environment the occ command that declares one MUST show on a line under the row
-- AND the row MUST appear before the token set selector
+- WHEN the General tab renders
+- THEN the version card MUST hold the "Version information" title with the lead "About this installation of Thematiq.", the environment chip right of the title when the server declares an environment, and the rows Version (the code's version), Configured version (the version Nextcloud recorded as installed, "up to date" or "waiting for the upgrade"), Nextcloud, First-time setup and Support (localized), as TqTheming draws it
+- AND without a declared environment the occ command that declares one MUST show on the version card
+- AND the line that explains what thematiq does MUST be the General tab's lead line in the row under the tab strip, not a line on the version card
+- AND the version card MUST appear before the token set selector
+- AND there MUST NOT be a separate Thematiq heading row
 
 #### Scenario: Hint text is localized
-@e2e exclude Requires Dutch-language Nextcloud session — test environment uses English locale.
 - GIVEN the admin has their Nextcloud language set to Dutch
 - WHEN the settings panel loads
 - THEN the line MUST be displayed in Dutch via the `$l->t()` localization function
 
 #### Scenario: Hint text provides sufficient context
-@e2e exclude Subjective copy-quality assertion — not verifiable via automated DOM test; hint text presence is covered by admin-settings spec-coverage.
+@e2e exclude a reading judgement on the copy, not a page state; that the hint is present is its own scenario.
 - GIVEN a first-time admin user opens the settings panel
 - WHEN they read the line
 - THEN they MUST understand that they can either choose a token set as a base OR adjust single tokens
@@ -365,7 +356,7 @@ empty string and rendering as though the server had sent nothing at all.
 - AND neither value MUST appear as a `data-*` attribute on any rendered element
 
 #### Scenario: JavaScript reads initial state on initialization
-@e2e exclude Internal JS initialization detail — the observable effect (correct dropdown state, preview, and icon-pack indicator) is covered by admin-settings spec-coverage; the read path itself is covered by tests/vitest/admin-a11y.spec.js and tests/vitest/admin-dark-mode.spec.js, which fail if the script falls back to defaults.
+@e2e exclude no page state of its own: reading the initial state is an internal step whose effects are the dropdown, preview and icon-pack scenarios.
 - GIVEN the admin.js script loads
 - WHEN it initializes the settings panel
 - THEN it MUST read token set data via `OCP.InitialState.loadState('nldesign', 'tokenSets', [])`
@@ -375,7 +366,6 @@ empty string and rendering as though the server had sent nothing at all.
 
 ### Requirement: Localization Support
 All user-visible text in the settings panel MUST be localizable via Nextcloud's l10n system.
-@e2e exclude l10n system verification — requires Dutch-language session and translation file inspection; not testable via browser UI in English-only test environment.
 
 #### Scenario: All static text uses l10n
 - GIVEN the settings template renders
@@ -457,16 +447,18 @@ core branding follow the instance default set, not the group set. Rendering an e
 
 #### Scenario: Admin adds, reorders, and saves a mapping
 
-- GIVEN the admin adds a row mapping `gemeente-b` to `utrecht` and moves it above an existing
-  row using the move-up button
-- WHEN they press Save
+- GIVEN the admin adds a row mapping `gemeente-b` to `utrecht`
+- AND the new row's move-up and move-down buttons are disabled while it is not saved yet (a row
+  being added has no place in the order yet, as the TqGroups board draws it)
+- AND the admin presses Save, then moves the saved row above an existing row using the move-up
+  button
+- WHEN they press Save again
 - THEN the POST body MUST contain the rows in the displayed order
 - AND on success the feedback element MUST announce the save
 - AND after a panel reload the rows MUST render in the saved order
 
 #### Scenario: Server validation error is surfaced per entry
 
-@e2e exclude error branch — vitest with a mocked 422 response
 - GIVEN the server rejects the save with HTTP 422 naming an offending entry
 - WHEN the response is handled
 - THEN the feedback element MUST display the localized error including the offending
@@ -529,11 +521,13 @@ programmatically associated with their controls.
 
 The settings panel MUST provide a "Configuration" block with a **Download configuration** button
 (navigating to `GET /settings/config/export`) and an **Upload configuration** control
-(multipart `POST /settings/config/import`). After an upload, the panel MUST display the
-per-section import result — applied counts on success, or the complete all-or-nothing error
-listing on validation failure — as a dismissible message, and on a successfully applied import
-MUST refresh the panel so the token set dropdown, toggles, exclusion list, and token editor
-reflect the imported state. The controls MUST follow the panel's vanilla-JS architecture (no
+(multipart `POST /settings/config/import`). An upload MUST NOT apply at once: the panel MUST first
+run the dry run and show what the file would change per section in a dialog with Cancel and Apply,
+or say that nothing would change and offer only Close (config-portability, "The Panel Previews An
+Upload Before It Applies"). After Apply, or when the file is refused, the panel MUST display the
+import result — success, or the complete all-or-nothing error listing on validation failure — as
+a message under the card, and on a successfully applied import MUST refresh the panel so the token
+set dropdown, toggles, exclusion list, and token editor reflect the imported state. The controls MUST follow the panel's vanilla-JS architecture (no
 Vue, no build step), be localized with English source keys, and have labels programmatically
 associated with the controls. The block SHOULD state that this bundle is the OTAP-promotion
 path and covers the complete configuration, unlike the overrides-only download.
@@ -548,15 +542,15 @@ path and covers the complete configuration, unlike the overrides-only download.
 
 - GIVEN a valid bundle whose token set differs from the live one
 - WHEN the admin uploads it
-- THEN the per-section applied counts MUST be shown
-- AND after refresh the dropdown, toggles, exclusion list, and token editor MUST show the
-  imported values
+- THEN the dialog MUST name the old and the new token set before anything is applied
+- AND after Apply and the refresh the dropdown, toggles, exclusion list, and token editor MUST
+  show the imported values
 
 #### Scenario: Failed upload shows the full error listing and changes nothing
 
 - GIVEN a bundle with a hard validation error in one section
 - WHEN the admin uploads it
-- THEN the panel MUST show the complete per-section error listing (HTTP 400 body)
+- THEN the panel MUST show the complete per-section error listing (HTTP 400 body) and open no dialog
 - AND every control MUST still show the pre-upload configuration
 
 ### Requirement: The Panel Publishes What The Instrument Reads
@@ -593,48 +587,199 @@ a component to set it.
 - THEN every token of the open tab MUST be listed again, unchanged
 
 ### Requirement: The admin page is drawn as TqTheming (REQ-ASET-101)
-The Theming administration page MUST show, in this order, the page header, the Theme card, the
-thematiq heading with the environment chip, the Active token set card, the Token sets table and the
-Layout, Website: lettering and Dark variant cards, with the structure, labels, spacing, sizes,
-colours and radii of the TqTheming board. Only demo data (names, counts, dates) MAY differ.
+The Theming administration page MUST show the fleet admin head (title, Documentation, the breadcrumb
+Administration settings / Theming / tab, the scope line) and under it an underline tab strip, as the
+`TqAdminHeader` board draws it, with eight tabs in this order and with these fragments: General
+(`#general`), Name, colour and logo (`#nextcloud`), Own sets and gallery (`#sets`), Layout
+(`#layout`), Lettering and dark variant (`#typography`), Components and tokens (`#tokens`), Groups
+and apps (`#groups`) and Changes (`#log`). General MUST hold the version card first (with the
+environment chip), then the Active token set card and the Token sets table, and MUST NOT hold the
+token editor or its preview; Name, colour and logo
+MUST hold Nextcloud's own theming form and the switch Keep the Nextcloud theme in line with the set;
+Own sets and gallery MUST hold the own token sets (the panel titled Own sets and gallery), Theme gallery and updates, Scheduled switches and
+Configuration bundle; Layout MUST hold the Layout cards, Environment marker and AI assistant;
+Lettering and dark variant MUST hold Website: lettering, Fonts, Dark variant and Contrast report;
+Components and tokens MUST hold Components and tokens and Custom CSS; Groups and apps MUST hold
+the house style per group (the panel titled Groups and apps), Brand per app and Email and documents; Changes MUST hold the log and Restore.
+There MUST NOT be a tab that only lists links, and no row of panel links under the strip: each panel MUST open from an entry the boards draw on its tab, a side card with a link (Theme gallery and updates and Scheduled switches on Own sets and gallery; Environment marker and AI assistant on Layout; Brand per app and Email and documents on Groups and apps; Own tokens and Custom CSS on Components and tokens, beside the preview) or a card with buttons (Fonts and Contrast report on Lettering and dark variant). The open tab MUST be the URL fragment: a fragment
+naming a tab MUST open it, without one General MUST open, and a panel's hash MUST open the tab that
+holds the panel and the panel inside it. Only the open tab MUST be shown. The strip MUST be a
+`tablist` whose tabs move with the arrow keys, Home and End. The strip MUST wrap onto another row instead of scrolling when the tabs do not fit, and opening, hovering or focusing a tab MUST NOT change any tab's width or position. The page MUST NOT show a buildiq square
+and the head MUST NOT carry page-local actions: a tab's actions sit in the row under the head, Save
+at the right of the card it saves. The head MUST look the same on every tab, so the tab strip stays
+in place: the title of the open panel, or the open tab's label when no panel is open, then the
+breadcrumb (Administration settings / Themes and appearance / Thematiq / ...), naming a set by its
+name, followed by the page's scope ("applies to the whole organisation") after a middle
+dot. The panel a tab opens on is titled after the tab. A panel's lead line, its status pills first, MUST sit at the left of the row under the
+tab strip with the panel's actions at the right, as every panel board draws it. The cards keep the structure, labels, spacing, sizes, colours and
+radii of their boards (`TqTheming`, `TqAdminNameColourLogo`, `TqOwnSets`, `TqLayout`,
+`TqAdminFonts`, `TqComponents`, `TqGroups`, `TqLog` and the detail boards of each tab). Only
+demo data (names, counts, dates) MAY differ.
+
+#### Scenario: Each tab opens by its fragment
+- GIVEN an administrator
+- WHEN they open `/settings/admin/theming#layout`
+- THEN the Layout tab MUST be selected and the Layout card shown
+- AND the version card and Nextcloud's own form MUST be hidden
+- AND the same MUST hold for `#general`, `#nextcloud`, `#sets`, `#typography`, `#tokens`, `#groups` and `#log` with their own content
+
+#### Scenario: General opens on arrival
+- GIVEN an administrator
+- WHEN they open `/settings/admin/theming` without a fragment
+- THEN General MUST be selected and the version card shown first
+
+#### Scenario: Every tab draws the same head
+- GIVEN an administrator on `/settings/admin/theming`
+- WHEN they switch from General to Lettering and dark variant, Changes and Name, colour and logo
+- THEN the head MUST show each tab's label as its title, the breadcrumb and the scope line
+- AND the tab strip MUST stay at the same height
+
+#### Scenario: No link empties the page
+- GIVEN an administrator on a panel of `/settings/admin/theming`
+- WHEN they follow "Themes and appearance" or "Token sets" in the breadcrumb, or a link to a bare `#`
+- THEN General MUST be selected and shown
+- AND "To the active token set" in Scheduled switches MUST open the active set's page (`#set/<id>`)
+- AND "Change default token set" in Groups and apps MUST open General, where the set is chosen
+
+#### Scenario: The token editor has one home
+- GIVEN an administrator on General
+- WHEN they look for "Custom token overrides"
+- THEN General MUST NOT show it
+- AND `#tokens`, `#components` and the preview's own fragment `#preview=<tab>/<component>` MUST open Components and tokens with the selector, the preview and the token editor
+
+#### Scenario: A panel's lead line sits in the row under the strip
+- GIVEN an administrator
+- WHEN they open `/settings/admin/theming#switches`
+- THEN the panel's line, how many switches are planned, MUST sit at the left of the row under the tab strip, beside Plan a switch
+- AND the head MUST show the breadcrumb, a middle dot and "applies to the whole organisation"
+- AND no status pill or panel line MUST sit in the head
+
+#### Scenario: A panel opens from the entry its tab draws
+- GIVEN an administrator on `/settings/admin/theming#groups`
+- WHEN they follow "Set up brand per app" in the side card Brand per app
+- THEN the Brand per app panel MUST open
+- AND no row of panel links MUST be shown under the tab strip
+
+#### Scenario: A panel's hash lands on its tab
+- GIVEN an administrator
+- WHEN they open `/settings/admin/theming#fonts`
+- THEN the Lettering and dark variant tab MUST be selected and the Fonts panel open
 
 #### Scenario: The page against its board
-@e2e exclude Measured with compdiff, the layout check of the screens repo
 - GIVEN an administrator on `/settings/admin/theming`
-- WHEN compdiff measures the page against the TqTheming board
+- WHEN compdiff measures each tab against its board
 - THEN every board component MUST pair with a live component
 - AND no paired component MUST carry a flag
+
+#### Scenario: The tab strip wraps and holds still
+- GIVEN an administrator on `/settings/admin/theming` in a window too narrow for the eight tabs on one row
+- WHEN the strip wraps onto a second row
+- THEN it MUST keep one rule under the whole strip and MUST NOT scroll
+- AND opening, hovering or focusing a tab MUST NOT change any tab's width or position, nor where the strip wraps
 
 ### Requirement: Each confirmation is the dialog its board draws (REQ-ASET-102)
 Applying a set, updating the Nextcloud theme, going back to Nextcloud, saving as a new theme, saving
 or uploading overrides, editing base tokens, choosing brands on import, the result of a set upload,
 adding or deprecating a token and restoring a version MUST each open a modal dialog drawn as its
-board (TqTokensetToepassen, TqThemingBijwerken, TqTerugNaarNextcloud, TqNieuwThema,
-TqOverridesOpslaan, TqOverridesUploaden, TqBasistokens, TqMerkenKiezen, TqSetUploaden,
-TqTokenToevoegen, TqTokenUitfaseren, TqVersieHerstellen). Each dialog MUST be a file of its own,
+board (TqApplyTokenSet, TqUpdateTheming, TqBackToNextcloud, TqNewTheme,
+TqSaveOverrides, TqUploadOverrides, TqBaseTokens, TqChooseBrands, TqUploadSet,
+TqAddToken, TqDeprecateToken, TqRestoreVersion). Each dialog MUST be a file of its own,
 close on Escape and give focus back to the control that opened it.
 
 #### Scenario: Applying another set
-@e2e exclude Measured with compdiff against TqTokensetToepassen; the e2e test is task 4.2
 - GIVEN an administrator on the Theming page
 - WHEN they choose another set and apply it
-- THEN the dialog of TqTokensetToepassen MUST open
+- THEN the dialog of TqApplyTokenSet MUST open
 - AND compdiff MUST pair every component of that board with no flag
 
 ### Requirement: Each tool is the page or panel its board draws (REQ-ASET-103)
 The tools that the page now lists one under the other MUST each be reachable from the Theming page
-and drawn as their board: TqTokenSet, TqComponenten, TqEigenComponent, TqBeweging, TqLayout,
-TqDonker, TqEigenSets, TqEigenTokens, TqMerkPerApp, TqGroepen, TqLettertypen, TqEmailDocumenten,
-TqEigenCss, TqWissels, TqGalerij, TqBundel, TqContrastrapport, TqLogboek, TqAiAssistent,
-TqOmgevingsmarkering and TqVoorbeeldSessie. A board element whose feature thematiq does not have
+and drawn as their board: TqTokenSet, TqComponents, TqOwnComponent, TqMotion, TqLayout,
+TqDark, TqOwnSets, TqOwnTokens, TqBrandPerApp, TqGroups, TqFonts, TqEmailDocuments,
+TqOwnCss, TqSwitches, TqGallery, TqBundle, TqContrastReport, TqLog, TqAiAssistant,
+TqEnvironmentMarker and TqPreviewSession. A board element whose feature thematiq does not have
 MUST be left out and named in the task of its board.
 
 #### Scenario: The token set page
-@e2e exclude Measured with compdiff against TqTokenSet
 - GIVEN an administrator on the Theming page
 - WHEN they open the Zuiddrecht set
 - THEN the page MUST be drawn as TqTokenSet
 - AND compdiff MUST pair every component with no flag
+
+#### Scenario: An accent that carries ink is measured with the ink on it
+- GIVEN a set whose `--nldesign-color-accent-text` differs from its `--nldesign-color-accent` (zuidwaard: sun #F28C28, orange text #9A4D00, text #1B1C1D)
+- WHEN an administrator opens that set's page, tab Colours
+- THEN the accent row MUST measure the accent against the set's `--nldesign-color-text` and read "Ink on it, 7.0 : 1" in a passing pill, as board zuidwaard/TqSet draws it
+- AND the accent-text row MUST keep the text measure on white
+- AND a set whose accent text equals its accent, or that declares none, MUST still measure the accent as text on white
+
+### Requirement: Table column headers sort and filter (REQ-ASET-104)
+Every data column header of the panel tables whose board draws header controls (TqLog,
+TqContrastReport, TqSwitches, TqOwnSets, TqBrandPerApp and both tables of TqOwnTokens) MUST carry
+the label and a chevron as one sort button, followed by a 22px filter
+button with `aria-haspopup="dialog"` and the accessible name "Filter by <column>". An empty or
+visually hidden header (the Actions column) and a header that spans columns MUST get neither.
+Sorting MUST order the table's rows by that column's text, ascending first and descending on the
+next press, with `aria-sort` on the header. The filter button MUST open a dialog with a checkbox
+list of the column's values when there are at most twelve, else a "Contains" text box, with Clear
+and Apply; Escape MUST close it and return focus to the filter button. A set filter MUST show on
+its button (primary colour and a dot) and end its accessible name in "(active)". Sort and filter
+MUST hold when the panel reloads its rows, and a row with one cell spanning the table (an empty
+state) MUST never be sorted or hidden. TqGroups draws no header controls and gets none. A fixed
+reference table, whose rows are the same on every server, MUST get none either: the Environment
+marker's "What the marker looks like" table (TqEnvironmentMarker) carries plain headers.
+
+#### Scenario: Sorting the switches by token set
+- GIVEN an administrator on the Scheduled switches panel with two switches listed
+- WHEN they press the "Token set" header
+- THEN the rows MUST be ordered by token set, A to Z
+- AND the header MUST carry `aria-sort="ascending"`
+
+#### Scenario: Filtering the log by action
+- GIVEN an administrator on the Log panel
+- WHEN they press "Filter by Action", tick one action and press Apply
+- THEN only the rows with that action MUST stay visible
+- AND the filter button's name MUST be "Filter by Action (active)"
+
+#### Scenario: The environment marker's reference table has plain headers
+- GIVEN an administrator on the Environment marker panel
+- WHEN they look at the "What the marker looks like" table
+- THEN its headers MUST carry no sort button and no filter button
+- AND the Scheduled switches table MUST still carry both
+
+### Requirement: Layout and options wait for Save (REQ-ASET-105)
+A choice made in the Layout and options panel (TqLayout) MUST NOT be saved when it is made: every
+option and switch of the panel, the borrowed overview options and the Menu card's switches alike,
+MUST stay in the panel's Before and After preview and in the changes in this session until the
+administrator presses Save in the panel's header. The session card MUST count the waiting choices and
+say "{count} choices, only in the preview until you save." ("1 choice, ..." for one, "No choices
+waiting to be saved." for none), with the hint "Save puts them live for everyone and writes a line in
+the log." A choice set back to its saved value MUST leave the list. Save MUST be
+the header's primary action, disabled while nothing waits; pressing it MUST save every waiting choice
+through that choice's own endpoint (the layout options in one request) and empty the list. Leaving the
+panel without Save MUST set every waiting choice back to its saved value, saving nothing. The same
+options on the overview card MUST keep saving at once.
+
+Boards: TqLayout.
+
+#### Scenario: A choice waits in the preview
+- GIVEN an administrator on Layout and options
+- WHEN they switch "Create row in the apps menu" off
+- THEN no save request MUST be sent
+- AND the session card MUST say "1 choice, only in the preview until you save."
+- AND Save in the header MUST be enabled
+
+#### Scenario: Save puts the waiting choices live
+- GIVEN an administrator on Layout and options with one waiting choice
+- WHEN they press Save in the header
+- THEN the choice MUST be saved for everyone
+- AND the session card MUST say "No choices waiting to be saved."
+
+#### Scenario: Leaving unsaved sets the choices back
+- GIVEN an administrator on Layout and options with one waiting choice
+- WHEN they leave the panel without Save
+- THEN nothing MUST be saved
+- AND the control MUST show its saved value again
 
 ## Current Implementation Status
 
@@ -644,7 +789,7 @@ MUST be left out and named in the task of its board.
 - Token set dropdown populated from `TokenSetService::getAvailableTokenSets()` with `<option>` elements using `id` as value, `name` as display text, and `data-design-system` attribute (`templates/settings/admin.php` lines 27-36)
 - Token set selection saves via JS `POST /apps/nldesign/settings/tokenset` (`js/admin.js`)
 - Live preview box with `.nldesign-preview-box`, preview header bar, primary and secondary buttons (`templates/settings/admin.php` lines 63-72)
-- Hide slogan checkbox with id `nldesign-hide-slogan`, checked state from `$_['hideSlogan']`, label text "Hide Nextcloud slogan/payoff on login page" (`templates/settings/admin.php` lines 39-49)
+- Hide slogan checkbox with id `nldesign-hide-slogan`, checked state from `$_['hideSlogan']`, label text "Hide the Nextcloud slogan on the login page" (`templates/settings/admin.php` lines 39-49)
 - Show menu labels checkbox with id `nldesign-show-menu-labels`, checked state from `$_['showMenuLabels']`, label text "Show text labels in app menu (hide icons)" (`templates/settings/admin.php` lines 51-61)
 - Documentation link per design system (`documentation_url` in `design-systems.json`, `Admin::getForm()`), rendered from `documentationUrl` and kept in step with the dropdown by `js/admin.js` `updateDocumentationLink()`, with `target="_blank"` and `rel="noopener noreferrer"`
 - External link to `https://nldesignsystem.nl/` with arrow indicator (`templates/settings/admin.php` lines 80-82)
@@ -666,3 +811,185 @@ MUST be left out and named in the task of its board.
 - WCAG 2.1 AA: form labels are associated with inputs via `for`/`id` attributes (SC 1.3.1, SC 3.3.2)
 - OWASP XSS prevention via PHP `p()` helper for HTML escaping
 - Nextcloud l10n: `IL10N::t()` for translatable strings
+
+### Requirement: The component instruments follow their boards (REQ-ASET-106)
+The Components and tokens panel (TqComponents, TqOwnComponent) is the token editor's only home. It
+MUST stack three cards: the second, the preview, in an 800px column beside the side cards, the
+first and the third, the token list, across the width of that column and the side cards, so the
+token names and values fit; in a card narrower than 720px
+a row MUST put its controls under its name. The first card MUST carry the title "Custom token overrides", the component groups
+as a tablist and the components of the open group as chips as wide as their own bold text. The
+second card MUST carry the preview, titled "Preview" with the open group and component after it,
+and draw the workspace as a flat frame with no shadow. The third card MUST carry the number of
+editable tokens as its title, the search field, a note above the rows that says Nextcloud's base
+tokens are locked and why, with the switch "Also edit Nextcloud's base tokens" in it, the token
+rows, a row of Download, Upload, Export as token set and Save overrides under a rule, and the two
+switches about asking before saving. Every reset button MUST end at the row's right edge. The
+component variable groups MUST be disclosure rows with a chevron icon. A token row MUST put its
+name on the left and its value line on the right, with the value line's reset button at its end.
+A colour row with a dark line MUST give that line its own reset button. That button MUST empty
+the dark field, so the dark value is derived from the light value again. The Motion tokens panel
+(TqMotion) MUST put Full view and Motion in a main column next to a 300px Where motion lives
+card, and the Motion card MUST show the switch "Also edit Nextcloud's base tokens" under its notice,
+which MUST say that the rows are open once the switch is on. Full view MUST draw its title and lead on one line and the dialog and notification on a
+grey stage, as the board places them.
+The line under the breadcrumb MUST show the number of editable tokens beside Active, and follow
+it when the editor counts again. The breadcrumb MUST name the active set by its display name. On Components and tokens the Own tokens and Custom CSS cards MUST
+start level with the Preview card; on Your components they MUST NOT show and the column MUST be
+800px wide. On both panels every reset button MUST be an outlined
+button with the undo icon, and a field the base token lock holds MUST show a light grey ground
+with grey text. A saved own component MUST sit in a dashed frame, with its drawing in a frame as
+tall as the drawing, the note on a rule under it, and Save and Remove in one row; the rows under
+it MUST open with "Your code reads N tokens", followed by where a value from the token set is
+changed, and show each token's value and reset button without the source column or opacity.
+
+#### Scenario: The dark line resets on its own
+- GIVEN an administrator on Components and tokens with an own dark value for a colour token
+- WHEN they press the reset button on that token's dark line
+- THEN the dark field MUST be empty and show the derived value
+- AND the token's light value MUST stay as it was
+
+#### Scenario: The locked base tokens say why, above the rows
+- GIVEN an administrator on Components and tokens
+- WHEN the token list renders
+- THEN a note above the first row MUST say that Nextcloud's base tokens are locked and why
+- AND it MUST hold "Also edit Nextcloud's base tokens", which after the warning opens the rows and says so
+
+#### Scenario: Motion tokens offers the unlock its notice asks for
+- GIVEN an administrator on Motion tokens
+- WHEN they tick "Also edit Nextcloud's base tokens" in the Motion card and accept the warning
+- THEN the notice MUST say the rows are open
+- AND Animation fast, Animation slow and Animation easing MUST be editable
+
+#### Scenario: The component groups are a tablist
+- GIVEN an administrator on Components and tokens with the focus on the Content group
+- WHEN they press the right arrow key
+- THEN the next group MUST open and take the focus
+
+#### Scenario: The panels pair with their boards
+- GIVEN the seeded instance of tests/compdiff/seed.sh
+- WHEN compdiff measures the three rows of tests/compdiff/admin-boards.tsv
+- THEN every component of each board MUST pair with the panel, except the drawing of an own
+  component, which the panel draws inside its own frame (an iframe) that compdiff does not read
+
+### Requirement: The Name, colour and logo tab is drawn as TqAdminNameColourLogo (REQ-ASET-107)
+The Name, colour and logo tab (`#nextcloud`) MUST open with thematiq's cards of
+TqAdminNameColourLogo above Nextcloud's own theming form. **Name and links** MUST show Nextcloud's
+name, web link, slogan, privacy policy link and legal notice link under the labels Nextcloud's own
+form gives them, each with the hint its board draws, one term ("login page") for the login page, and
+Nextcloud's own name, web link and slogan as the placeholder while none is stored, and its Save MUST write the changed values through Nextcloud's own theming endpoint, so Nextcloud's
+validation and messages apply. **Colours and images** MUST carry the same "Keep the Nextcloud theme
+in line with the set" switch as General (one setting, both switches show it), the facts its board
+lists (primary colour, background colour, logo, background and login image, favicon) as Nextcloud
+holds them now, "Update the Nextcloud theme now", which applies the active set to Nextcloud's theme
+at once (`POST /apps/thematiq/settings/core-theming-apply`) and leaves the switch as it is, and "Back to standard Nextcloud", which turns the switch off and puts Nextcloud's own
+colours and images back; name and links stay. While the switch is on, the fields of Nextcloud's own
+form that the set fills (primary and background colour, background image, logos and favicon) MUST be
+locked under a note that points to the switch; turning the switch off MUST unlock them without a
+reload. The card's intro MUST NOT name a count its facts do not match.
+
+#### Scenario: The tab opens on the cards
+- GIVEN the seeded instance of tests/compdiff/seed.sh
+- WHEN compdiff measures the TqAdminNameColourLogo row of tests/compdiff/admin-boards.tsv
+- THEN Name and links and Colours and images MUST pair with their board with no flag
+
+#### Scenario: Nextcloud's fields are locked while the theme follows the set
+- GIVEN "Keep the Nextcloud theme in line with the set" is on
+- WHEN the administrator opens `/settings/admin/theming#nextcloud`
+- THEN the colour, image, logo and favicon fields of Nextcloud's form MUST be locked, with a note that
+  points to the switch, and "Disable user theming" MUST stay editable
+- AND turning the switch off MUST unlock them without a reload
+
+#### Scenario: Updating the Nextcloud theme once
+- GIVEN "Keep the Nextcloud theme in line with the set" is off
+- WHEN the administrator presses "Update the Nextcloud theme now"
+- THEN the active set MUST be applied to Nextcloud's theme
+- AND the switch MUST still be off after the page reloads, with no `toggle_changed` line in the log
+- AND while Nextcloud's own set is active the button MUST be disabled with the reason beside it, as
+  there is nothing to apply
+
+#### Scenario: Saving a link
+- GIVEN an administrator on `/settings/admin/theming#nextcloud`
+- WHEN they fill in Legal notice link and press Save
+- THEN Nextcloud's `imprintUrl` MUST hold the address
+- AND a value Nextcloud refuses, such as a web link that is not a URL, MUST show Nextcloud's own message
+  under that field, drawn as an error with an icon, and the field MUST be marked invalid (`aria-invalid`)
+  with the message tied to it
+
+### Requirement: Lettering and dark variant is drawn as TqAdminFonts (REQ-ASET-108)
+The Lettering and dark variant tab (`#typography`) MUST show the four cards of TqAdminFonts.
+**Website: lettering** MUST list each size the active set gives the portaliq website in a table of
+role, size, weight and a preview in that weight, with "In the token set" at the card's foot.
+**Typefaces** MUST state the face of the headings and of the body text (uploaded, from the library
+or from the token set), the uploaded fonts and the library, list each uploaded font with its file
+facts, its role and Delete (which asks as the Fonts panel does), and lead to the Fonts panel with
+Upload font and Manage fonts. **Dark variant** MUST carry the dark-variants switch with its hint,
+the generator version, how many of the listed colours the dark file adjusts and its contrast
+warnings, Save and "View and adjust the dark variant". **Contrast report** MUST show the colour
+pairs measured, how many meet AA and AAA, when it was measured, the Markdown and JSON downloads and
+Open report.
+
+#### Scenario: The tab opens on the four cards
+- GIVEN the seeded instance of tests/compdiff/seed.sh
+- WHEN compdiff measures the TqAdminFonts row of tests/compdiff/admin-boards.tsv
+- THEN every card MUST pair with its board with no flag
+- AND the board's uploaded fonts list MUST pair only after `seed.sh font`, which the seed leaves out
+  because an uploaded font becomes the face of every page
+
+#### Scenario: AAA is counted against the stricter threshold
+- GIVEN a contrast report whose pair needs 4.5:1 and reaches 5.6:1
+- WHEN the Contrast report card draws its figures
+- THEN the pair MUST count for AA and not for AAA, which asks 7:1
+
+### Requirement: The dark version of the logo is a choice (REQ-ASET-109)
+The Name, colour and logo tab MUST show the card **Dark version of the logo** of TqAdminNameColourLogo under
+Colours and images, with one choice, "Logo on a dark background": the logo from the token set (naming its file),
+the same logo as in the light version, or an own file, SVG or PNG of at most 2 MB, and Save. The dark mode MUST
+show the chosen logo: the set's dark logo, the light logo, or the own file. Without a saved choice the dark mode
+MUST behave as before (the set's dark logo when it ships one). An admin's brand logo MUST still win in both modes.
+The own file MUST be readable without signing in, because the login page shows it, and MUST be served as an image
+that runs no script. An SVG with script or other active content, a file of another type and a file over 2 MB MUST
+be refused with the reason.
+
+#### Scenario: The card pairs with its board
+- GIVEN the seeded instance of tests/compdiff/seed.sh
+- WHEN compdiff measures the TqAdminNameColourLogo row of tests/compdiff/admin-boards.tsv
+- THEN the card Dark version of the logo MUST pair with its board
+
+#### Scenario: Same logo in dark mode
+- GIVEN a set that ships a dark logo
+- WHEN an administrator chooses "The same logo as in the light version" and presses Save
+- THEN the dark mode MUST show the light logo
+
+#### Scenario: Own file
+- GIVEN an administrator on the tab
+- WHEN they choose "Your own file", pick a PNG of 40 KB and press Save
+- THEN the dark mode MUST show that file, also on the login page
+- AND an SVG with a script element MUST be refused with "Upload an SVG or PNG; an SVG may not contain script."
+
+### Requirement: Code blocks follow the theme and the token set (REQ-ASET-110)
+Every code block on the Theming page (an occ command, a config.php line, a CSS or API example) MUST
+look the same on every panel and MUST NOT be drawn in the inverse of the page colours. When the
+active token set declares them, each property MUST come from these tokens, the first one declared:
+background `--utrecht-code-block-background-color`, `--nl-code-block-background-color`; text colour
+`--utrecht-code-block-color`, `--nl-code-block-color`; font family, font size and line height
+`--utrecht-code-block-font-family` / `-font-size` / `-line-height`, then the same `--nl-code-block-*`
+names; padding `--utrecht-code-block-padding-{block,inline}-{start,end}`, then
+`--nl-code-block-padding-{block,inline}`; font weight only `--utrecht-code-block-font-weight`; corner
+radius only `--nl-code-block-border-radius`; border width and colour only
+`--nldesign-component-code-block-border-width` and `--nldesign-component-code-block-border-color`,
+which neither standard has. Without them it MUST follow Nextcloud's theme: `--color-background-dark`
+(a step darker than the page in light, a step lighter in dark), `--color-main-text`, a 1px border in
+`--color-border-dark` (then `--color-border`) and `--border-radius-small`. A long command MUST wrap
+softly where the browser may break a line, scroll a run it cannot break, and show a focus outline
+when it takes keyboard focus.
+
+#### Scenario: No code-block tokens in the set
+- GIVEN an active set that declares no code-block token
+- WHEN an administrator opens Environment marker in the light and in the dark theme
+- THEN the occ command and the config.php line MUST have Nextcloud's `--color-background-dark` as background and `--color-main-text` as text colour
+
+#### Scenario: The set's code-block tokens show through
+- GIVEN an active set that declares `--utrecht-code-block-background-color: magenta`, `--utrecht-code-block-color: white` and `--nldesign-component-code-block-border-color: cyan`
+- WHEN an administrator opens any panel with a code block
+- THEN every code block MUST have a magenta background, white text and a cyan border

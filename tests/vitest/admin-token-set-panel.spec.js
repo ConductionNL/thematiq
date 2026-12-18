@@ -23,6 +23,8 @@ const LIGHT = `/* a comment: --not-a-token: red; */
 	--nldesign-color-border-dark: #c0c4cc;
 	--nldesign-color-link: var(--nldesign-color-primary);
 	--zuiddrecht-color-surface: #F5F6F8;
+	--zuiddrecht-color-red: #CC0000;
+	--zuiddrecht-color-blue: #3669A5;
 	--nldesign-font-family: 'Fira Sans', sans-serif;
 	--nldesign-border-radius: 8px;
 	--nldesign-component-navigation-active-color: #A30000;
@@ -70,14 +72,15 @@ const PANEL = readFileSync(
 const PAGE = `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
-		<div class="thematiq-page-header__actions"></div>
+		<div id="thematiq-lead-line"></div>
+		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
 	</section>
 	<div id="nldesign-settings">
 		<select id="nldesign-token-set-select"><option value="zuiddrecht" selected>Gemeente Zuiddrecht</option><option value="utrecht">Gemeente Utrecht</option></select>
 		<a href="#set/zuiddrecht" id="row-link">Gemeente Zuiddrecht</a>
-		<div class="nldesign-set-licences" id="nldesign-set-licences"><h3>House styles of other organisations</h3></div>
+		<section class="thematiq-card nldesign-set-licences" id="nldesign-set-licences" aria-labelledby="nldesign-set-licences-title"><h2 id="nldesign-set-licences-title" class="thematiq-card__title">House styles of other organisations</h2></section>
 		${PANEL}
 	</div>
 `
@@ -176,13 +179,11 @@ describe('token set panel', () => {
 				'.thematiq-page-header__crumbs > :not([aria-hidden])',
 			),
 		].map((el) => el.textContent)
-		expect(crumbs.slice(-2)).toEqual(['Token sets', 'zuiddrecht'])
-		const intro = document.querySelector(
-			'.thematiq-page-header__intro',
-		).textContent
+		expect(crumbs.slice(-2)).toEqual(['Token sets', 'Gemeente Zuiddrecht'])
+		const intro = document.querySelector('#thematiq-lead-line').textContent
 		expect(intro).toContain('Active')
 		expect(intro).toContain('Light and dark')
-		expect(intro).toContain('NL Design System, 16 tokens, Fira Sans')
+		expect(intro).toContain('NL Design System, 18 tokens, Fira Sans')
 	})
 
 	it('offers Use this token set only for a set that is not active', async () => {
@@ -201,6 +202,33 @@ describe('token set panel', () => {
 		expect(changed).toHaveBeenCalledTimes(1)
 	})
 
+	it('keeps the active set through a preview in my session, not through an applied set (#2574)', async () => {
+		const reopen = async (hash) => {
+			window.history.replaceState(null, '', '#set/zuiddrecht')
+			window.dispatchEvent(new HashChangeEvent('hashchange'))
+			await flush()
+			window.history.replaceState(null, '', hash)
+			window.dispatchEvent(new HashChangeEvent('hashchange'))
+			await flush()
+		}
+		await openAt('#set/utrecht')
+		document.dispatchEvent(
+			new CustomEvent('thematiq:theme-applied', {
+				detail: { tokenSet: 'utrecht', preview: true },
+			}),
+		)
+		await reopen('#set/utrecht')
+		expect(document.querySelector('.thematiq-set-panel__use')).not.toBeNull()
+
+		document.dispatchEvent(
+			new CustomEvent('thematiq:theme-applied', {
+				detail: { tokenSet: 'utrecht', preview: false },
+			}),
+		)
+		await reopen('#set/utrecht')
+		expect(document.querySelector('.thematiq-set-panel__use')).toBeNull()
+	})
+
 	it('opens the More menu with the reference and its download, and Escape closes it', async () => {
 		await openAt('#set/zuiddrecht')
 		const more = document.querySelector('.thematiq-page-header__more')
@@ -215,7 +243,7 @@ describe('token set panel', () => {
 			'/index.php/apps/thematiq/api/token-sets/zuiddrecht/reference?format=html',
 			'/index.php/apps/thematiq/api/token-sets/zuiddrecht/reference?format=md&download=1',
 		])
-		expect(document.activeElement).toBe(menu.firstChild)
+		expect(document.activeElement).toBe(menu.querySelector('[role="menuitem"]'))
 		menu.dispatchEvent(
 			new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
 		)
@@ -262,9 +290,14 @@ describe('token set panel', () => {
 		const surface = rows.find((row) =>
 			row.textContent.includes('--zuiddrecht-color-surface'),
 		)
+		// A set without a background token heads Surface with its own work
+		// area, as TqTokenSet draws it.
 		expect(surface.querySelector('.thematiq-set-panel__label').textContent).toBe(
-			'Surface',
+			'Work area',
 		)
+		expect(
+			surface.closest('.thematiq-set-panel__group, section, div').textContent,
+		).toContain('Surface')
 		expect(
 			surface.querySelector('.thematiq-set-panel__pill--surface').textContent,
 		).toBe('Surface, 1.1 : 1')
@@ -289,7 +322,7 @@ describe('token set panel', () => {
 		await openAt('#set/zuiddrecht')
 		const tabs = [...document.querySelectorAll('.thematiq-set-panel__tab')]
 		expect(tabs.map((tab) => tab.getAttribute('aria-label'))).toEqual([
-			'Colours 9 tokens',
+			'Colours 11 tokens',
 			'Typography 1 token',
 			'Shape 4 tokens',
 			'Components 1 token',
@@ -346,7 +379,8 @@ describe('token set panel', () => {
 		)
 		expect(
 			document.querySelector('.thematiq-set-panel__stripe-line').textContent,
-		).toBe('#CC0000, #3669A5 in 6 : 3, 5px high')
+			// Named by the set's own palette tokens, as TqTokenSet draws it.
+		).toBe('Red, blue in 6 : 3, 5 px high')
 		expect(
 			document.querySelector('.thematiq-set-panel__stripe-where').textContent,
 		).toBe('Drawn on the sign-in card')
@@ -380,6 +414,47 @@ describe('token set panel', () => {
 		).toBe('true')
 	})
 
+	it('gives the sample the control border and, for the active set, its emblem', async () => {
+		const loadState = window.OCP.InitialState.loadState
+		window.OCP.InitialState.loadState = (app, key, fallback) =>
+			app === 'core' && key === 'capabilities'
+				? {
+						nldesign: {
+							logos: {
+								emblem: '/apps/thematiq/img/logos/zuiddrecht-emblem.svg',
+							},
+						},
+					}
+				: loadState(app, key, fallback)
+		await openAt('#set/zuiddrecht')
+		const frame = document.querySelector('.thematiq-set-panel__frame')
+		expect(frame.style.getPropertyValue('--frame-control-line')).toBe('#c0c4cc')
+		const emblem = frame.querySelector('.thematiq-set-panel__frame-emblem')
+		expect(emblem.hidden).toBe(false)
+		expect(emblem.getAttribute('src')).toBe(
+			'/apps/thematiq/img/logos/zuiddrecht-emblem.svg',
+		)
+		expect(emblem.getAttribute('alt')).toBe('')
+	})
+
+	it('hides the emblem in the sample of a set that is not active', async () => {
+		const loadState = window.OCP.InitialState.loadState
+		window.OCP.InitialState.loadState = (app, key, fallback) =>
+			app === 'core' && key === 'capabilities'
+				? {
+						nldesign: {
+							logos: {
+								emblem: '/apps/thematiq/img/logos/zuiddrecht-emblem.svg',
+							},
+						},
+					}
+				: loadState(app, key, fallback)
+		await openAt('#set/utrecht')
+		const emblem = document.querySelector('.thematiq-set-panel__frame-emblem')
+		expect(emblem.hidden).toBe(true)
+		expect(emblem.hasAttribute('src')).toBe(false)
+	})
+
 	it('borrows the house styles of other organisations and gives them back on close', async () => {
 		await openAt('#set/zuiddrecht')
 		expect(
@@ -398,6 +473,24 @@ describe('token set panel', () => {
 			),
 		).toBeNull()
 		expect(document.activeElement).toBe(document.getElementById('row-link'))
+	})
+
+	it('asks no dark file for the stock set, which has none', async () => {
+		window.OCP.InitialState.loadState = (app, key) =>
+			({
+				tokenSets: [
+					...SETS,
+					{ id: 'nextcloud', name: 'Nextcloud', design_system: 'none' },
+				],
+				currentTokenSet: 'zuiddrecht',
+			})[key]
+		await openAt('#set/nextcloud')
+		const urls = global.fetch.mock.calls.map((call) => call[0])
+		expect(urls).toContain('/apps/thematiq/css/tokens/nextcloud.css')
+		expect(urls.filter((url) => url.indexOf('/dark/') !== -1)).toEqual([])
+		expect(document.querySelector('.thematiq-set-panel__dark-link').hidden).toBe(
+			true,
+		)
 	})
 
 	it('hides the dark link and the dark toggle for a set without a dark file', async () => {
@@ -481,5 +574,84 @@ describe('token set panel helpers', () => {
 		expect(helpers.labelOf('--nldesign-border-radius-small')).toBe(
 			'Border radius small',
 		)
+	})
+
+	it('measures light text on its own fill, not on white', () => {
+		const tokens = {
+			'--nldesign-color-primary': '#3669a5',
+			'--nldesign-color-text': '#1b1c1d',
+			'--nldesign-color-background': '#ffffff',
+			'--nldesign-color-text-light': '#ffffff',
+			'--nldesign-color-footer-background': '#234a78',
+			'--nldesign-color-footer-text': '#ffffff',
+			'--nldesign-color-badge-background': '#f5f6f8',
+			'--nldesign-color-badge-text': '#ffffff',
+		}
+		const rows = helpers.classify(tokens).colours.flatMap((group) => group.rows)
+		const of = (name) => rows.find((entry) => entry.name === name)
+		expect(of('--nldesign-color-footer-text').pass).toBe(true)
+		expect(of('--nldesign-color-footer-text').verdict).toBe(
+			'9.0 : 1 on its background',
+		)
+		expect(of('--nldesign-color-text-light').pass).toBe(true)
+		expect(of('--nldesign-color-text').verdict).toBe('17.1 : 1')
+		expect(of('--nldesign-color-badge-text').pass).toBe(false)
+		expect(
+			helpers.shortfalls(helpers.classify(tokens).colours).map((e) => e.name),
+		).toEqual(['--nldesign-color-badge-text'])
+	})
+
+	it('measures an accent that carries ink with the text colour on it (board zuidwaard/TqSet)', () => {
+		const tokens = {
+			'--nldesign-color-text': '#1B1C1D',
+			'--nldesign-color-accent': '#F28C28',
+			'--nldesign-color-accent-light': '#FDEEDC',
+			'--nldesign-color-accent-text': '#9A4D00',
+		}
+		const rows = helpers.classify(tokens).colours.flatMap((group) => group.rows)
+		const of = (name) => rows.find((entry) => entry.name === name)
+		expect(of('--nldesign-color-accent').kind).toBe('ink')
+		expect(of('--nldesign-color-accent').verdict).toBe('Ink on it, 7.0 : 1')
+		expect(of('--nldesign-color-accent').pass).toBe(true)
+		// The orange that is set as text keeps the text measure on white.
+		expect(of('--nldesign-color-accent-text').kind).toBe('text')
+		expect(of('--nldesign-color-accent-text').verdict).toBe('6.1 : 1')
+		expect(helpers.shortfalls(helpers.classify(tokens).colours)).toEqual([])
+	})
+
+	it('keeps an accent that passes on white as text, even when its accent-text differs (board TqTokenSet, Zuiddrecht)', () => {
+		const tokens = {
+			'--nldesign-color-text': '#1B1C1D',
+			'--nldesign-color-accent': '#CC0000',
+			'--nldesign-color-accent-light': '#FCEDEC',
+			'--nldesign-color-accent-text': '#A30000',
+		}
+		const rows = helpers.classify(tokens).colours.flatMap((group) => group.rows)
+		const accent = rows.find((entry) => entry.name === '--nldesign-color-accent')
+		expect(accent.kind).toBe('text')
+		expect(accent.verdict).toBe('5.9 : 1')
+		expect(accent.pass).toBe(true)
+		expect(helpers.shortfalls(helpers.classify(tokens).colours)).toEqual([])
+	})
+
+	it('keeps measuring the accent as text on white when the set uses it as text', () => {
+		const same = {
+			'--nldesign-color-text': '#1B1C1D',
+			'--nldesign-color-accent': '#F28C28',
+			'--nldesign-color-accent-text': 'var(--nldesign-color-accent)',
+		}
+		const none = {
+			'--nldesign-color-text': '#1B1C1D',
+			'--nldesign-color-accent': '#F28C28',
+		}
+		;[same, none].forEach((tokens) => {
+			const accent = helpers
+				.classify(tokens)
+				.colours.flatMap((group) => group.rows)
+				.find((entry) => entry.name === '--nldesign-color-accent')
+			expect(accent.kind).toBe('text')
+			expect(accent.verdict).toBe('2.5 : 1')
+			expect(accent.pass).toBe(false)
+		})
 	})
 })

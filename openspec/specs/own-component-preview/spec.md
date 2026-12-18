@@ -11,9 +11,8 @@ The component playground MUST end its tab strip with a tab "Your components", wh
 a chip "New component" followed by one chip per saved component, and no shipped component. The
 tabs of the shipped components MUST NOT offer own components. Opening the tab, or choosing "New
 component", MUST open a stage with an HTML field, a CSS field, a light and dark switch and a
-preview frame. A saved component MUST open the way a shipped one does: its name, the frame and
-the rows of the tokens it reads, with the HTML and CSS fields, the name and saving behind an
-"Edit" button. The HTML and CSS fields MUST be code editors, the shared CodeMirror editor of
+preview frame. A saved component MUST open as TqOwnComponent draws it: its name, the HTML and CSS
+fields, the frame, its name field with Save and Delete, and the rows of the tokens it reads. The HTML and CSS fields MUST be code editors, the shared CodeMirror editor of
 `@conduction/nextcloud-vue` (`CnJsonViewer`), highlighting each language the installed package
 supports; when the bundled editor is not loaded they MUST stay plain text fields. The playground
 MUST keep working when this stage cannot build, as the playground's own spec requires for the
@@ -52,7 +51,6 @@ MUST NOT carry `allow-scripts`, `allow-forms`, `allow-popups`, `allow-modals` or
 - AND the stage MUST report that one external address was removed
 
 #### Scenario: The sandbox attribute cannot drift
-@e2e exclude Attribute pin, covered by vitest on playground.js
 - GIVEN the code that builds the frame
 - WHEN the unit test builds it
 - THEN the `sandbox` attribute MUST equal `allow-same-origin`
@@ -66,14 +64,12 @@ other than `data:image/...`, and every `url()` other than `data:`. It MUST retur
 and the stage MUST show that list. A saved component MUST be cleaned again each time it renders.
 
 #### Scenario: A javascript link is removed
-@e2e exclude Sanitiser rules, covered by vitest on markupSanitizer.js
 - GIVEN the markup `<a href="javascript:alert(1)">Open</a>`
 - WHEN it is cleaned
 - THEN the result MUST be `<a>Open</a>`
 - AND the removal list MUST name the `href`
 
 #### Scenario: Allowed structure survives
-@e2e exclude Sanitiser rules, covered by vitest on markupSanitizer.js
 - GIVEN the markup `<nav aria-label="Menu"><ul><li><a href="#start" class="link">Start</a></li></ul></nav>`
 - WHEN it is cleaned
 - THEN the result MUST be identical to the input

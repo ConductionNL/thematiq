@@ -72,7 +72,7 @@ final class AppBrandRecords {
 	 *
 	 * @return array{tokenSet: string, logoLarge: array<string, mixed>|null, logoSmall: array<string, mixed>|null}|null The brand.
 	 */
-	private function cleanBrand(mixed $brand): array|null {
+	private function cleanBrand(mixed $brand): ?array {
 		if (is_array($brand) === false || is_string($brand['tokenSet'] ?? null) === false) {
 			return null;
 		}
@@ -107,7 +107,7 @@ final class AppBrandRecords {
 	 *
 	 * @spec openspec/specs/per-app-theming/spec.md
 	 */
-	public function withLogos(array|null $stored, string $tokenSet): array {
+	public function withLogos(?array $stored, string $tokenSet): array {
 		return [
 			'tokenSet' => $tokenSet,
 			'logoLarge' => ($stored['logoLarge'] ?? null),

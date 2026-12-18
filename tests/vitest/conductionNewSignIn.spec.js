@@ -1,0 +1,149 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The Conduction 2026 set draws the workplace sign-in as the design-system
+ * board conduction/SignIn does (PR #1509): a 7/12 cobalt brand panel with
+ * the hex mesh and a 5/12 white form, light whatever the user's theme.
+ */
+
+import fs from './helpers/cssSource.js'
+import path from 'node:path'
+import postcss from 'postcss'
+import { describe, expect, it } from 'vitest'
+
+const read = (f) => fs.readFileSync(path.resolve(__dirname, '../../', f), 'utf8')
+const root = postcss.parse(read('css/token-overrides/conduction-new.css'))
+
+const declsFor = (test, media = null) => {
+	const out = {}
+	root.walkRules((rule) => {
+		const m = rule.parent.type === 'atrule' ? rule.parent.params : null
+		if (m !== media || !test(rule.selector)) {
+			return
+		}
+		rule.walkDecls((d) => {
+			out[d.prop] = d.value
+		})
+	})
+	return out
+}
+
+describe('conduction-new sign-in', () => {
+	it('draws the brand copy in the panel, in nl and en, hidden on the phone', () => {
+		expect(
+			declsFor((s) => s === ':root body#body-login::after')['content'],
+		).toContain('Cases, documents')
+		expect(
+			declsFor((s) => s === ':root:lang(nl) body#body-login::after')[
+				'content'
+			],
+		).toContain('Zaken, documenten')
+		expect(
+			declsFor((s) => s === ':root:lang(nl) body#body-login .wrapper::before')[
+				'content'
+			],
+		).toContain('Welkom terug')
+		expect(
+			declsFor(
+				(s) =>
+					s.includes('body#body-login::after')
+					&& s.includes('.wrapper::before'),
+				'(max-width: 719px)',
+			)['display'],
+		).toBe('none')
+	})
+
+	it('keeps the field radius in every state so the focus ring follows it', () => {
+		expect(
+			declsFor(
+				(s) => s === ':root body#body-login .login-form .input-field__input',
+			)['border-radius'],
+		).toBe('6px')
+	})
+
+	it('stays light', () => {
+		expect(declsFor((s) => s === ':root body#body-login')['color-scheme']).toBe(
+			'light',
+		)
+	})
+
+	it('splits 7/12 and 5/12', () => {
+		expect(
+			declsFor((s) => s === ':root body#body-login')['--thematiq-login-split'],
+		).toBe('58.3333%')
+		const wrapper = declsFor((s) => s === ':root body#body-login .wrapper')
+		expect(wrapper.width).toBe('calc(100% - var(--thematiq-login-split))')
+		expect(wrapper['margin-inline']).toBe('var(--thematiq-login-split) 0')
+	})
+
+	it('paints the panel cobalt with the mesh and no gradient', () => {
+		const d = declsFor((s) => s === ':root body#body-login::before')
+		expect(d['background-color']).toBe('var(--c-blue-cobalt)')
+		expect(d['background-image']).toMatch(
+			/url\('\.\.\/\.\.\/img\/login-mesh\.svg'\)$/,
+		)
+		expect(JSON.stringify(d)).not.toMatch(/gradient|rgba/)
+	})
+
+	it('ships the mesh with cobalt-600 outlines and the white wordmark', () => {
+		expect(read('img/login-mesh.svg')).toContain('#1b3a75')
+		expect(read('img/logos/conduction-new-dark.svg')).toContain('#FFFFFF')
+		expect(
+			declsFor((s) => s === ':root body#body-login')['--nldesign-logo-url'],
+		).toContain('conduction-new-dark.svg')
+	})
+
+	it('draws 48px fields and button with radius 6', () => {
+		expect(
+			declsFor((s) => s.endsWith('.input-field__input'))['min-height'],
+		).toBe('48px')
+		const b = declsFor((s) => s.endsWith("button[type='submit']"))
+		expect(b['min-height']).toBe('48px')
+		expect(b['border-radius']).toBe('6px')
+	})
+
+	it('draws the error banner with a straight 3px red-700 rail', () => {
+		const d = declsFor((s) => s.endsWith('.login-form .warning'))
+		expect(d['border-inline-start']).toBe('3px solid var(--c-red-700)')
+		expect(d['background']).toBe('var(--c-red-50)')
+	})
+
+	it('draws the board app ring in the panel only where it fits', () => {
+		const d = declsFor((s) => s === ':root body#body-login::before')
+		expect(d['background-image']).toBe(
+			"url('../../img/login-app-ring.svg'), url('../../img/login-mesh.svg')",
+		)
+		expect(d['background-position']).toBe('left 440px center, right center')
+		expect(d['background-size']).toBe('312px 300px, auto 100%')
+		const narrow = declsFor(
+			(s) => s === ':root body#body-login::before',
+			'(max-width: 1299px), (max-height: 759px)',
+		)
+		expect(narrow['background-image']).toBe("url('../../img/login-mesh.svg')")
+
+		// The ring is the board's geometry: the white emblem hex and six app hexes.
+		const svg = read('img/login-app-ring.svg')
+		expect(svg).toContain('viewBox="0 0 312 300"')
+		expect(svg.match(/<polygon points=[^>]*fill="#1b3a75"/g)).toHaveLength(6)
+		for (const app of [
+			'Dossiq',
+			'Filinq',
+			'Pipelinq',
+			'Open Register',
+			'Integriq',
+			'Open Catalogi',
+		]) {
+			expect(svg).toContain(`>${app}</text>`)
+		}
+	})
+
+	it('goes to one column under 720px', () => {
+		const d = declsFor(
+			(s) => s === ':root body#body-login .wrapper',
+			'(max-width: 719px)',
+		)
+		expect(d.width).toBe('100%')
+		expect(d['margin-inline']).toBe('0')
+	})
+})

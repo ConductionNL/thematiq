@@ -314,17 +314,7 @@ class RestrictedSetGate {
 	 * @return array<array-key, mixed> The entries, or empty when the file is missing or not a list.
 	 */
 	private function manifestData(): array {
-		$path = $this->appPath . '/token-sets.json';
-		if (is_file($path) === false) {
-			return [];
-		}
-
-		$data = json_decode((string)file_get_contents($path), true);
-		if (is_array($data) === false) {
-			return [];
-		}
-
-		return $data;
+		return ((new DecodedJsonFile())->read(path: $this->appPath . '/token-sets.json') ?? []);
 	}//end manifestData()
 
 	/**

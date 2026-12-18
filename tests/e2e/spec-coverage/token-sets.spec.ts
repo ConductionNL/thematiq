@@ -605,7 +605,12 @@ test.describe('token-sets', () => {
 				{ tokenSet: 'utrecht' },
 			)
 			expect(res.status).toBe(200)
-			expect(res.json).toEqual({ status: 'ok', tokenSet: 'utrecht' })
+			// nextcloudFollowed: false, Nextcloud's theme does not follow the set here (first-time-setup REQ-TQFS-013).
+			expect(res.json).toEqual({
+				status: 'ok',
+				tokenSet: 'utrecht',
+				nextcloudFollowed: false,
+			})
 			expect(await getTokenSet(page, await requestToken(page))).toBe('utrecht')
 		})
 	})
@@ -976,7 +981,11 @@ test.describe('token-sets', () => {
 				'/apps/thematiq/settings/tokenset',
 				{ tokenSet: 'denhaag' },
 			)
-			expect(res.json).toEqual({ status: 'ok', tokenSet: 'denhaag' })
+			expect(res.json).toEqual({
+				status: 'ok',
+				tokenSet: 'denhaag',
+				nextcloudFollowed: false,
+			})
 			expect(await getTokenSet(page, await requestToken(page))).toBe('denhaag')
 		})
 	})
@@ -1712,6 +1721,12 @@ test.describe('token-sets', () => {
 	test('the custom-set list badge ranks incomplete over contrast over OK', async ({
 		page,
 	}) => {
+		// The page's first reads come with its render; this test stubs one, so the page fetches.
+		await page.addInitScript(() => {
+			;(
+				window as unknown as { ThematiqBootReadsOff: boolean }
+			).ThematiqBootReadsOff = true
+		})
 		// The server never sends an incomplete finding for an upload today (the
 		// spec says so), so the list response is stubbed to hold all three
 		// states and the badge logic is what is under test.
@@ -1771,7 +1786,7 @@ test.describe('token-sets', () => {
 				'--nldesign-color-text',
 			)
 			await expect(row('E2E contrast')).toHaveText('Contrast warning')
-			// The TqEigenSets board labels a clean set "WCAG AA".
+			// The TqOwnSets board labels a clean set "WCAG AA".
 			await expect(row('E2E clean')).toHaveText('WCAG AA')
 		} finally {
 			await page.unrouteAll({ behavior: 'ignoreErrors' })

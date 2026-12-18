@@ -16,6 +16,7 @@ use OCA\Thematiq\Service\CssParserService;
 use OCA\Thematiq\Service\CustomOverridesService;
 use OCA\Thematiq\Service\DarkPaletteService;
 use OCA\Thematiq\Service\DesignSystemService;
+use OCA\Thematiq\Service\OverridesCssBuilder;
 use OCA\Thematiq\Service\OverridesSetContext;
 use OCA\Thematiq\Service\OverridesStorage;
 use OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore;
@@ -279,4 +280,66 @@ class CustomOverridesServicePerSetTest extends TestCase {
 			haystack: (string)file_get_contents($this->appDir . '/css/custom-overrides.css')
 		);
 	}//end testOverridesLiveInTheFileAndNeverInAppConfig()
+
+	/**
+	 * A colour token nobody overrode gets the dark value the active set's dark
+	 * variant gives the token it maps to; an override's derived value wins over it.
+	 *
+	 * @return void
+	 */
+	public function testTheDarkValueOfATokenNobodyOverrodeComesFromTheSetsDarkVariant(): void {
+		$this->values['token_set'] = 'zuiddrecht';
+		$dark = $this->service->derivedDark();
+
+		self::assertSame(expected: '#1d1f23', actual: ($dark['--color-background-hover'] ?? null));
+		self::assertSame(expected: '#24272d', actual: ($dark['--color-border'] ?? null));
+		self::assertArrayNotHasKey(key: '--border-radius', array: $dark);
+
+		$this->service->write(tokens: ['--color-background-hover' => '#e0e0e0']);
+		$derived = $this->service->derivedDark()['--color-background-hover'];
+		self::assertNotSame(expected: '#1d1f23', actual: $derived);
+	}//end testTheDarkValueOfATokenNobodyOverrodeComesFromTheSetsDarkVariant()
+
+	/**
+	 * A service built without the set lookup knows no set, so only overrides get one.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheSetLookupOnlyOverridesGetADarkValue(): void {
+		$parser = new CssParserService();
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('getAppPath')->willReturn($this->appDir);
+		$service = new CustomOverridesService(
+			storage: new OverridesStorage(
+				store: new DirectoryRuntimeFileStore(root: $this->appDir),
+				cssParser: $parser,
+				darkPalette: new DarkPaletteService(
+					contrast: new ContrastService(),
+					parser: $parser,
+					appManager: $appManager,
+					logger: $this->createMock(originalClassName: LoggerInterface::class)
+				)
+			)
+		);
+
+		self::assertSame(expected: [], actual: $service->derivedDark());
+	}//end testWithoutTheSetLookupOnlyOverridesGetADarkValue()
+
+	/**
+	 * The download of a set without an overrides file is an empty `:root` under the header; with one, the file.
+	 *
+	 * @return void
+	 */
+	public function testTheRawContentOfASetWithoutAFileIsAnEmptyRoot(): void {
+		$this->assertSame(
+			expected: OverridesCssBuilder::CSS_HEADER . PHP_EOL . ':root {}' . PHP_EOL,
+			actual: $this->service->getRawContent(tokenSet: 'nextcloud')
+		);
+
+		$this->service->write(tokens: ['--color-primary' => '#112233'], tokenSet: 'nextcloud');
+		$this->assertSame(
+			expected: file_get_contents($this->appDir . '/css/custom-overrides-nextcloud.css'),
+			actual: $this->service->getRawContent(tokenSet: 'nextcloud')
+		);
+	}//end testTheRawContentOfASetWithoutAFileIsAnEmptyRoot()
 }//end class

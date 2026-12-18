@@ -1,0 +1,5 @@
+- [x] News list: no top padding, no rule on the first card
+- [x] Bar list: no top padding, body 20px in
+- [x] Greeting figures: warning in the set orange
+- [x] Vitest guards
+- [x] Measure frankendesk LpToday / LpTeamLead (lane FD3) (live-1, 6 Dec 2026, NC 34.0.6 + PostgreSQL 16, set frankendesk, launchpad seed frankendesk-boards, example set frankendesk on dossiq development 60a4f900; LpTeamLead greeting figure "deadlines this week" rgb(179, 64, 0); news card header rule 1/1, gapBelowTitle 26/25.7. LpToday's wide news card reads gapBelowTitle 24.7 against 22 (NOTE to the coordinator))

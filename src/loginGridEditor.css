@@ -1,0 +1,199 @@
+/*
+ * The login grid editor in thematiq's admin settings (change login-widget-grid, 9c).
+ * The preview draws each widget as a plain card: it is for placing and sizing, the login page
+ * itself draws the set's look. Scheme tokens only.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ */
+
+.thematiq-login-editor {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	container-type: inline-size;
+}
+
+.thematiq-login-editor__bar,
+.thematiq-login-editor__add,
+.thematiq-login-editor__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: flex-end;
+}
+
+.thematiq-login-editor__bar label,
+.thematiq-login-editor__field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.thematiq-login-editor__stage {
+	padding: 16px;
+	border: 1px dashed var(--color-border-dark);
+	border-radius: var(--border-radius-large);
+	background: var(--color-background-hover);
+}
+
+.thematiq-login-editor__stage .grid-stack-item-content {
+	overflow: auto;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+	background: var(--color-main-background);
+	cursor: move;
+}
+
+.thematiq-login-editor__stage .thematiq-login-widget,
+.thematiq-login-editor__stage .thematiq-login-aside__figure,
+.thematiq-login-editor__stage .thematiq-login-aside__feature {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 12px;
+}
+
+.thematiq-login-editor__stage .thematiq-login-aside__figures {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+}
+
+/* A widget without content renders nothing: the placeholder is then the first element. */
+.thematiq-login-editor__placeholder {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin: 0;
+	padding: 12px;
+	color: var(--color-text-maxcontrast);
+}
+
+.thematiq-login-editor__placeholder strong {
+	color: var(--color-main-text);
+}
+
+.thematiq-login-editor__placeholder:not(:first-child) {
+	display: none;
+}
+
+/* The fields in two columns, the same two as the NL and EN columns of a translated field; one
+ * column when the editor is narrow. */
+.thematiq-login-editor__widget,
+.thematiq-login-editor__languages {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px 16px;
+	align-items: end;
+}
+
+@container (max-width: 480px) {
+	.thematiq-login-editor__widget,
+	.thematiq-login-editor__languages {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.thematiq-login-editor__widget {
+	padding: 12px 16px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+}
+
+.thematiq-login-editor__wide {
+	grid-column: 1 / -1;
+}
+
+.thematiq-login-editor__widget--error {
+	border-color: var(--color-error);
+}
+
+.thematiq-login-editor__widget legend,
+.thematiq-login-editor__label {
+	font-weight: bold;
+}
+
+.thematiq-login-editor__row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	align-items: flex-end;
+}
+
+.thematiq-login-editor__row .thematiq-login-editor__field {
+	flex: 1 1 160px;
+}
+
+.thematiq-login-editor__language {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+/* Nextcloud gives every input a fixed 130px width; here they fill their column. */
+.thematiq-login-editor__widget input,
+.thematiq-login-editor__widget select,
+.thematiq-login-editor__widget textarea {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	margin: 0;
+}
+
+.thematiq-login-editor__widget textarea {
+	min-height: 80px;
+	resize: vertical;
+}
+
+.thematiq-login-editor__list > .button,
+.thematiq-login-editor__widget > .thematiq-login-editor__remove {
+	justify-self: start;
+	align-self: start;
+	width: auto;
+}
+
+.thematiq-login-editor__widget > .thematiq-login-editor__remove {
+	grid-column: 1 / -1;
+}
+
+/* A destructive action, drawn as the page's `nldesign-btn--danger`. Outranks the panel's outlined
+ * `button.button` rule. */
+#nldesign-settings
+	.thematiq-login-editor
+	.thematiq-login-editor__widget
+	button.button.thematiq-login-editor__remove:not(.primary) {
+	border-color: transparent !important;
+	background: color-mix(
+		in srgb,
+		var(--color-error-text, var(--color-error)) 10%,
+		var(--color-main-background)
+	) !important;
+	color: var(--color-error-text, var(--color-error)) !important;
+}
+
+#nldesign-settings
+	.thematiq-login-editor
+	.thematiq-login-editor__widget
+	button.button.thematiq-login-editor__remove:not(.primary):hover,
+#nldesign-settings
+	.thematiq-login-editor
+	.thematiq-login-editor__widget
+	button.button.thematiq-login-editor__remove:not(.primary):focus-visible {
+	background: color-mix(
+		in srgb,
+		var(--color-error-text, var(--color-error)) 18%,
+		var(--color-main-background)
+	) !important;
+}
+
+.thematiq-login-editor__list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.thematiq-login-editor__errors {
+	margin: 0;
+	color: var(--color-error-text, var(--color-error));
+}

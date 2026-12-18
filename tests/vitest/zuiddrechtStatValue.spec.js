@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The stat tile's number keeps the library's size: the boards draw it at 28px
- * (DqDashboard, DqTermijnen, DqTeamwachtrij) and the board look sets that.
+ * (DqDashboard, DqDeadlines, DqTeamQueue) and the board look sets that.
  * The set sets no font size of its own on it.
  *
  * @spec openspec/specs/zuiddrecht-token-set/spec.md

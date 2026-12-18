@@ -1,0 +1,4 @@
+- [x] zuiddrecht.css: compact files list names in the ink (two ids, launchpad only)
+- [x] tests/vitest/zuiddrechtTeamFilesInk.spec.js: ink rule, no row padding variable
+- [x] Measure zuiddrecht LpDepartment Team files (names rgb(27, 28, 29))
+  - MEASURED live 5 Dec (live-launchpad-1): NC 34.0.6 + PG16, php -S, APCu; launchpad development 274e1974 (nextcloud-vue 2.312.0-dev.21), OpenRegister main ef3df330, thematiq this branch, set zuiddrecht; `launchpad:demo:load --seed zuiddrecht-boards`, default_locale en_GB; compdiff design-system 2dd8079, workspace-demo row LpDepartment (marieke, 1440): Team files first row 14px 400 rgb(27, 28, 29) (board equal; was rgb(54, 105, 165)).

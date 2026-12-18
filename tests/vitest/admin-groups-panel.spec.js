@@ -1,9 +1,9 @@
 /**
  * @vitest-environment jsdom
  *
- * The house style per group panel (js/admin-groups-panel.js, the TqGroepen
- * board): the counts from the rows admin.js draws, the default token set and
- * the header's Add connection.
+ * The house style per group panel (js/admin-groups-panel.js, the TqGroups
+ * board): the counts from the rows admin.js draws, the default token set, the
+ * Last change card and the header's Add connection.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -16,7 +16,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const PAGE = `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
-		<div class="thematiq-page-header__actions"></div>
+		<div id="thematiq-lead-line"></div>
+		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
 	</section>
@@ -29,6 +30,7 @@ const PAGE = `
 			<strong class="thematiq-groups-panel__delegated-count"></strong>
 			<button type="button" id="nldesign-group-theming-add"></button>
 			<input type="checkbox" data-field="delegated">
+			<p class="thematiq-groups-panel__last-change">No group theme has changed yet.</p>
 		</section>
 	</div>
 `
@@ -81,8 +83,8 @@ describe('House style per group panel', () => {
 	const text = (selector) => document.querySelector(selector).textContent
 
 	it('opens with the title, the short crumb and the default token set', () => {
-		expect(text('.thematiq-page-header__title')).toBe('House style per group')
-		expect(text('[aria-current="page"]')).toBe('Groups')
+		expect(text('.thematiq-page-header__title')).toBe('Groups and apps')
+		expect(text('[aria-current="page"]')).toBe('Groups and apps')
 		expect(text('.thematiq-groups-panel__default')).toBe('Zuiddrecht')
 	})
 
@@ -94,7 +96,7 @@ describe('House style per group panel', () => {
 			{},
 		]
 		send(rows)
-		expect(text('.thematiq-page-header__intro')).toBe(
+		expect(text('#thematiq-lead-line')).toBe(
 			'4 groups linked, 2 with delegated choice',
 		)
 		expect(text('.thematiq-groups-panel__delegated')).toBe(
@@ -113,11 +115,56 @@ describe('House style per group panel', () => {
 		document
 			.getElementById('nldesign-group-theming-add')
 			.addEventListener('click', clicked)
-		const button = document.querySelector(
-			'.thematiq-page-header__actions button',
-		)
+		const button = document.querySelector('#thematiq-tab-actions button')
 		expect(button.textContent).toBe('Add connection')
 		button.click()
 		expect(clicked).toHaveBeenCalled()
+	})
+
+	const audit = (entries) =>
+		document.dispatchEvent(
+			new CustomEvent('thematiq:audit-rendered', { detail: { entries } }),
+		)
+
+	it('names the latest sub-admin choice in Last change', () => {
+		audit([
+			{ action: 'toggle_changed', ts: '2026-10-04T08:00:00Z', actor: 'admin' },
+			{
+				action: 'token_set_changed',
+				ts: '2026-10-03T10:42:00Z',
+				actor: 'joke',
+				delegated: true,
+				group: 'Team Wilgenboom',
+				old: 'a',
+				new: 'z',
+			},
+			{
+				action: 'group_theming_changed',
+				ts: '2026-10-01T09:00:00Z',
+				actor: 'admin',
+			},
+		])
+		const line = text('.thematiq-groups-panel__last-change')
+		expect(line).toContain(
+			'Group theme changed by sub-admin joke: Team Wilgenboom from Other to Zuiddrecht.',
+		)
+		expect(line).toContain('2026')
+	})
+
+	it('names an administrator save of the mapping, and keeps the empty line without one', () => {
+		audit([
+			{
+				action: 'token_set_changed',
+				ts: '2026-10-04T08:00:00Z',
+				actor: 'admin',
+			},
+		])
+		expect(text('.thematiq-groups-panel__last-change')).toBe(
+			'No group theme has changed yet.',
+		)
+		audit([{ action: 'group_theming_changed', ts: 'bad', actor: 'admin' }])
+		expect(text('.thematiq-groups-panel__last-change')).toBe(
+			'Group themes changed by admin.',
+		)
 	})
 })

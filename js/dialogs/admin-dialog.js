@@ -258,6 +258,7 @@
 	 * @param {string} [options.id] The dialog's id.
 	 * @param {string} [options.focus] A selector for what gets focus when it opens.
 	 * @param {Element} [options.opener] What gets focus back when the dialog closes.
+	 * @param {string} [options.describedBy] The id of the body text that describes the dialog.
 	 * @param {Function} [options.onClose] Called once the dialog has closed.
 	 * @param {Function} [options.onDismiss] Called instead of closing on Escape and the close button.
 	 * @return {{el: HTMLDialogElement, close: Function, busy: Function}} The open dialog.
@@ -275,6 +276,9 @@
 				+ (options.width || 560)
 				+ 'px, calc(100vw - 32px))',
 		})
+		if (options.describedBy) {
+			el.setAttribute('aria-describedby', options.describedBy)
+		}
 
 		/**
 		 * Close the dialog and give focus back.
@@ -298,19 +302,47 @@
 			}
 		}
 
+		// The control that had focus when the dialog went busy.
+		var focusedBeforeBusy = null
+
 		/**
-		 * Lock the dialog's controls while a request is in flight.
+		 * Lock the dialog's controls while a request is in flight. Focus moves
+		 * to the dialog's title, so it does not fall out of the dialog with the
+		 * disabled control and Escape still reaches the dialog's own handling.
 		 *
 		 * @param {boolean} on Whether a request is in flight.
 		 * @return {void}
 		 */
 		function busy(on) {
+			var title = el.querySelector('#' + titleId)
+			var active = document.activeElement
+			if (on && active !== title && el.contains(active)) {
+				focusedBeforeBusy = active
+			}
 			el.querySelectorAll('button, input, select, textarea').forEach(
 				function (control) {
 					control.disabled = on
 				},
 			)
 			el.setAttribute('aria-busy', on ? 'true' : 'false')
+			if (on) {
+				title.setAttribute('tabindex', '-1')
+				title.focus()
+				return
+			}
+			// Only when focus is still where busy() put it, and before the title
+			// stops being focusable.
+			if (document.activeElement === title) {
+				var back =
+					focusedBeforeBusy !== null && el.contains(focusedBeforeBusy)
+						? focusedBeforeBusy
+						: el.querySelector('.' + BLOCK + '__foot button')
+				if (back !== null) {
+					back.focus()
+				}
+			}
+			title.removeAttribute('tabindex')
+			focusedBeforeBusy = null
 		}
 
 		var handle = { el: el, close: close, busy: busy }

@@ -18,6 +18,13 @@
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
+        "baarn": {
+            "verdict": "pass",
+            "textRatio": 4.59,
+            "uiRatio": 4.17,
+            "textThreshold": 4.5,
+            "uiThreshold": 3.0
+        },
         "bodegraven-reeuwijk": {
             "verdict": "pass",
             "textRatio": 5.57,
@@ -36,6 +43,13 @@
             "verdict": "pass",
             "textRatio": 5.35,
             "uiRatio": 5.35,
+            "textThreshold": 4.5,
+            "uiThreshold": 3.0
+        },
+        "commonground": {
+            "verdict": "pass",
+            "textRatio": 12.37,
+            "uiRatio": 11.53,
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
@@ -111,8 +125,8 @@
         },
         "epe": {
             "verdict": "pass",
-            "textRatio": 7.6,
-            "uiRatio": 7.6,
+            "textRatio": 5.98,
+            "uiRatio": 5.98,
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
@@ -160,8 +174,8 @@
         },
         "frankendesk": {
             "verdict": "pass",
-            "textRatio": 7.76,
-            "uiRatio": 7.76,
+            "textRatio": 14.91,
+            "uiRatio": 14.91,
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
@@ -188,8 +202,8 @@
         },
         "hoeksche-waard": {
             "verdict": "pass",
-            "textRatio": 4.56,
-            "uiRatio": 4.56,
+            "textRatio": 5.11,
+            "uiRatio": 5.11,
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
@@ -211,6 +225,13 @@
             "verdict": "pass",
             "textRatio": 6.64,
             "uiRatio": 6.64,
+            "textThreshold": 4.5,
+            "uiThreshold": 3.0
+        },
+        "kvk": {
+            "verdict": "pass",
+            "textRatio": 8.63,
+            "uiRatio": 7.51,
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
@@ -251,8 +272,8 @@
         },
         "noaberkracht": {
             "verdict": "pass",
-            "textRatio": 4.5,
-            "uiRatio": 4.5,
+            "textRatio": 4.84,
+            "uiRatio": 4.84,
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
@@ -277,6 +298,13 @@
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
+        "officeeu": {
+            "verdict": "pass",
+            "textRatio": 4.57,
+            "uiRatio": 4.34,
+            "textThreshold": 4.5,
+            "uiThreshold": 3.0
+        },
         "opencatalogi": {
             "verdict": "pass",
             "textRatio": 5.05,
@@ -295,6 +323,13 @@
             "verdict": "pass",
             "textRatio": 5.82,
             "uiRatio": 5.82,
+            "textThreshold": 4.5,
+            "uiThreshold": 3.0
+        },
+        "proxyservices": {
+            "verdict": "pass",
+            "textRatio": 16.67,
+            "uiRatio": 15.29,
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
@@ -398,8 +433,8 @@
         },
         "vng": {
             "verdict": "pass",
-            "textRatio": 11.98,
-            "uiRatio": 11.98,
+            "textRatio": 9.62,
+            "uiRatio": 9.62,
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
@@ -447,8 +482,15 @@
         },
         "zaanstad": {
             "verdict": "pass",
-            "textRatio": 5.23,
-            "uiRatio": 5.23,
+            "textRatio": 7.9,
+            "uiRatio": 7.9,
+            "textThreshold": 4.5,
+            "uiThreshold": 3.0
+        },
+        "zeeland": {
+            "verdict": "pass",
+            "textRatio": 6.18,
+            "uiRatio": 5.72,
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
@@ -463,6 +505,13 @@
             "verdict": "pass",
             "textRatio": 5.64,
             "uiRatio": 5.22,
+            "textThreshold": 4.5,
+            "uiThreshold": 3.0
+        },
+        "zuidwaard": {
+            "verdict": "pass",
+            "textRatio": 10.98,
+            "uiRatio": 10.15,
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },

@@ -20,6 +20,7 @@ use OCA\Thematiq\Service\ComplianceReportService;
 use OCA\Thematiq\Service\EmailThemingService;
 use OCA\Thematiq\Service\EmailThemingSettings;
 use OCA\Thematiq\Service\Exception\ConfigReadOnlyException;
+use OCA\Thematiq\Service\Exception\RestrictedSetNotConfirmedException;
 use OCA\Thematiq\Service\GroupThemingService;
 use OCA\Thematiq\Service\SettingsConfigServices;
 use OCA\Thematiq\Service\SettingsReportServices;
@@ -27,6 +28,7 @@ use OCA\Thematiq\Service\SettingsTokenSetServices;
 use OCA\Thematiq\Service\ThemingAuditService;
 use OCA\Thematiq\Service\ThemingService;
 use OCA\Thematiq\Service\TokenSetPreviewService;
+use OCA\Thematiq\Service\TokenSetSelectionPolicy;
 use OCA\Thematiq\Service\TokenSetService;
 use OCA\Thematiq\Service\UpstreamFreshnessService;
 use OCP\IConfig;
@@ -43,23 +45,31 @@ class SettingsControllerTest extends TestCase {
 	 * for the other constructor dependencies (unused by these tests).
 	 *
 	 * @param EmailThemingService $emailThemingService The stubbed service.
+	 * @param ActiveTokenSetService|null $active The active set service, or an inert mock.
+	 * @param TokenSetService|null $tokenSetService The token set service, or an inert mock.
+	 * @param IConfig|null $config The config, or an inert mock.
 	 *
 	 * @return SettingsController The controller under test.
 	 */
-	private function makeController(EmailThemingService $emailThemingService): SettingsController {
+	private function makeController(
+		EmailThemingService $emailThemingService,
+		?ActiveTokenSetService $active = null,
+		?TokenSetService $tokenSetService = null,
+		?IConfig $config = null
+	): SettingsController {
 		return new SettingsController(
 			appName: 'nldesign',
 			request: $this->createMock(originalClassName: IRequest::class),
 			settings: new SettingsConfigServices(
-				config: $this->createMock(originalClassName: IConfig::class),
+				config: $config ?? $this->createMock(originalClassName: IConfig::class),
 				auditService: $this->createMock(originalClassName: ThemingAuditService::class),
 				appThemingService: $this->createMock(originalClassName: AppThemingService::class),
 				groupThemingService: $this->createMock(originalClassName: GroupThemingService::class)
 			),
 			tokenSets: new SettingsTokenSetServices(
-				tokenSetService: $this->createMock(originalClassName: TokenSetService::class),
+				tokenSetService: $tokenSetService ?? $this->createMock(originalClassName: TokenSetService::class),
 				previewService: $this->createMock(originalClassName: TokenSetPreviewService::class),
-				activeTokenSet: $this->createMock(originalClassName: ActiveTokenSetService::class),
+				activeTokenSet: $active ?? $this->createMock(originalClassName: ActiveTokenSetService::class),
 				themingService: $this->createMock(originalClassName: ThemingService::class)
 			),
 			reports: new SettingsReportServices(
@@ -163,4 +173,176 @@ class SettingsControllerTest extends TestCase {
 		$this->assertSame(expected: 'ok', actual: $data['status']);
 		$this->assertSame(expected: 'enabled', actual: $data['state']['state']);
 	}//end testSetEmailThemingSucceeds()
+
+	/**
+	 * The switch stores through the active set service and answers what it applied; a non-boolean is refused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-settings-page-switches-nextclouds-theme-in-line-with-the-set-req-tqfs-013
+	 */
+	public function testCoreThemingFollowsStoresAndApplies(): void {
+		$active = $this->createMock(originalClassName: ActiveTokenSetService::class);
+		$active->expects($this->once())->method('setNextcloudFollows')->with(true)->willReturn(['primary_color']);
+		$controller = $this->makeController(emailThemingService: $this->createMock(originalClassName: EmailThemingService::class), active: $active);
+
+		$response = $controller->setCoreThemingFollows(follows: true);
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: ['status' => 'ok', 'follows' => true, 'applied' => ['primary_color']], actual: $response->getData());
+
+		$this->assertSame(expected: 400, actual: $controller->setCoreThemingFollows(follows: 'yes')->getStatus());
+	}//end testCoreThemingFollowsStoresAndApplies()
+
+	/**
+	 * The route is for administrators only: its one attribute is the admin setting, never NoAdminRequired.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-settings-page-switches-nextclouds-theme-in-line-with-the-set-req-tqfs-013
+	 */
+	public function testCoreThemingFollowsIsAdminOnly(): void {
+		$attributes = array_map(
+			static fn ($attribute) => $attribute->getName(),
+			(new \ReflectionMethod(SettingsController::class, 'setCoreThemingFollows'))->getAttributes()
+		);
+
+		$this->assertSame(expected: [\OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting::class], actual: $attributes);
+	}//end testCoreThemingFollowsIsAdminOnly()
+
+	/**
+	 * Under a configuration source the lock middleware refuses the POST, as for every other setting.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-settings-page-switches-nextclouds-theme-in-line-with-the-set-req-tqfs-013
+	 */
+	public function testCoreThemingFollowsIsLockedUnderASource(): void {
+		$this->assertNotContains(
+			needle: 'SettingsController::setCoreThemingFollows',
+			haystack: \OCA\Thematiq\Middleware\ConfigSourceLockMiddleware::SESSION_ONLY
+		);
+	}//end testCoreThemingFollowsIsLockedUnderASource()
+
+	/**
+	 * "Update the Nextcloud theme now" applies the set once and never stores following (#2517).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
+	 */
+	public function testApplyCoreThemingAppliesOnceWithoutFollowing(): void {
+		$active = $this->createMock(originalClassName: ActiveTokenSetService::class);
+		$active->expects($this->once())->method('applyToNextcloud')->willReturn(['primary_color', 'logo']);
+		$active->expects($this->never())->method('setNextcloudFollows');
+		$active->method('nextcloudFollows')->willReturn(false);
+		$controller = $this->makeController(emailThemingService: $this->createMock(originalClassName: EmailThemingService::class), active: $active);
+
+		$response = $controller->applyCoreTheming();
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: ['status' => 'ok', 'follows' => false, 'applied' => ['primary_color', 'logo']], actual: $response->getData());
+	}//end testApplyCoreThemingAppliesOnceWithoutFollowing()
+
+	/**
+	 * The apply-once route is for administrators only, routed as a POST and locked under a configuration source.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
+	 */
+	public function testApplyCoreThemingIsAdminOnlyAndRouted(): void {
+		$attributes = array_map(
+			static fn ($attribute) => $attribute->getName(),
+			(new \ReflectionMethod(SettingsController::class, 'applyCoreTheming'))->getAttributes()
+		);
+		$this->assertSame(expected: [\OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting::class], actual: $attributes);
+
+		$routes = (string)file_get_contents(dirname(__DIR__, 3) . '/appinfo/routes.php');
+		$this->assertStringContainsString(
+			needle: "['name' => 'settings#applyCoreTheming', 'url' => '/settings/core-theming-apply', 'verb' => 'POST']",
+			haystack: $routes
+		);
+		$this->assertNotContains(
+			needle: 'SettingsController::applyCoreTheming',
+			haystack: \OCA\Thematiq\Middleware\ConfigSourceLockMiddleware::SESSION_ONLY
+		);
+	}//end testApplyCoreThemingIsAdminOnlyAndRouted()
+	/**
+	 * A restricted set nobody confirmed answers 403 with the set id; an unknown set 400; a good one its follow state.
+	 *
+	 * @return void
+	 */
+	public function testSetTokenSetAnswers(): void {
+		$active = $this->createMock(originalClassName: ActiveTokenSetService::class);
+		$active->method('switchTo')->willReturnCallback(
+			function (string $tokenSet): string {
+				if ($tokenSet === 'restricted') {
+					throw new RestrictedSetNotConfirmedException(tokenSetId: 'restricted');
+				}
+
+				if ($tokenSet === 'missing') {
+					throw new \InvalidArgumentException('unknown');
+				}
+
+				return 'rijkshuisstijl';
+			}
+		);
+		$active->method('nextcloudFollows')->willReturn(true);
+		$controller = $this->makeController(emailThemingService: $this->createMock(originalClassName: EmailThemingService::class), active: $active);
+
+		$refused = $controller->setTokenSet(tokenSet: 'restricted');
+		$this->assertSame(expected: 403, actual: $refused->getStatus());
+		$this->assertSame(expected: ['error' => RestrictedSetNotConfirmedException::ERROR, 'tokenSet' => 'restricted'], actual: $refused->getData());
+
+		$unknown = $controller->setTokenSet(tokenSet: 'missing');
+		$this->assertSame(expected: 400, actual: $unknown->getStatus());
+		$this->assertSame(expected: ['error' => 'Invalid token set'], actual: $unknown->getData());
+
+		$ok = $controller->setTokenSet(tokenSet: 'amsterdam');
+		$this->assertSame(expected: 200, actual: $ok->getStatus());
+		$this->assertSame(expected: ['status' => 'ok', 'tokenSet' => 'amsterdam', 'nextcloudFollowed' => true], actual: $ok->getData());
+	}//end testSetTokenSetAnswers()
+
+	/**
+	 * The dropdown lists only the selectable sets: named ones, the active one and custom imports.
+	 *
+	 * @return void
+	 */
+	public function testGetAvailableTokenSetsIsTheSelectableList(): void {
+		$appPath = sys_get_temp_dir() . '/thematiq-settings-sets-' . bin2hex(random_bytes(4));
+		mkdir($appPath);
+		file_put_contents($appPath . '/token-sets.json', json_encode([['id' => 'amsterdam'], ['id' => 'broken']]));
+		try {
+			$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+			$tokenSets->method('getAppPath')->willReturn($appPath);
+			$tokenSets->method('getAvailableTokenSets')->willReturn(
+				[
+					['id' => 'amsterdam'],
+					['id' => 'broken', 'warnings' => [['kind' => TokenSetSelectionPolicy::INCOMPLETE_WARNING_KIND]]],
+					['id' => 'conduction'],
+					['id' => 'running'],
+					['id' => 'custom-school'],
+				]
+			);
+			$config = $this->createMock(originalClassName: IConfig::class);
+			$config->method('getAppValue')->willReturnCallback(
+				fn (string $app, string $key, $default = '') => ($key === 'token_set' ? 'running' : $default)
+			);
+			$controller = $this->makeController(
+				emailThemingService: $this->createMock(originalClassName: EmailThemingService::class),
+				tokenSetService: $tokenSets,
+				config: $config
+			);
+
+			$response = $controller->getAvailableTokenSets();
+		} finally {
+			exec('rm -rf ' . escapeshellarg($appPath));
+		}
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(
+			expected: ['tokenSets' => [['id' => 'amsterdam'], ['id' => 'running'], ['id' => 'custom-school']]],
+			actual: $response->getData()
+		);
+	}//end testGetAvailableTokenSetsIsTheSelectableList()
 }//end class

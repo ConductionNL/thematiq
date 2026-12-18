@@ -109,6 +109,20 @@ final class MultiBrandImportServiceTest extends TestCase {
 	private IConfig $config;
 
 	/**
+	 * The real converter.
+	 *
+	 * @var TokenSetConverterService
+	 */
+	private TokenSetConverterService $converter;
+
+	/**
+	 * The real dark palette.
+	 *
+	 * @var DarkPaletteService
+	 */
+	private DarkPaletteService $dark;
+
+	/**
 	 * Set up.
 	 *
 	 * @return void
@@ -151,17 +165,31 @@ final class MultiBrandImportServiceTest extends TestCase {
 			fonts: $this->createMock(originalClassName: FontService::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
-		$this->imports = new MultiBrandImportService(
+		$this->converter = $converter;
+		$this->dark      = $dark;
+		$this->imports   = $this->importsWith(converter: $converter, dark: $dark);
+	}//end setUp()
+
+	/**
+	 * The import service over the shared sets and config, with this converter and dark palette.
+	 *
+	 * @param TokenSetConverterService $converter The converter.
+	 * @param DarkPaletteService $dark The dark palette.
+	 *
+	 * @return MultiBrandImportService
+	 */
+	private function importsWith(TokenSetConverterService $converter, DarkPaletteService $dark): MultiBrandImportService {
+		return new MultiBrandImportService(
 			conversion: new BrandConversion(
 				source: new MultiBrandSource(),
 				converter: $converter,
 				validator: new CustomTokenSetValidator(),
-				cssParser: $parser
+				cssParser: new CssParserService()
 			),
 			storage: new BrandSetStorage(customSets: $this->sets, contrast: new ContrastService(), darkPalette: $dark),
 			records: new BrandImportRecords(config: $this->config, audit: $this->audit)
 		);
-	}//end setUp()
+	}//end importsWith()
 
 	/**
 	 * Remove the temp dir.
@@ -708,4 +736,99 @@ final class MultiBrandImportServiceTest extends TestCase {
 
 		$this->imports->update(sourceId: 'onbekend', document: new BrandDocument(content: $this->fixture(name: 'two-brand-classes.css')));
 	}//end testUpdateOfAnUnknownSourceIs404()
+	/**
+	 * More than MAX_BRANDS brands, all present in the source, are refused with 422 and nothing is stored.
+	 *
+	 * @return void
+	 */
+	public function testMoreThanTheMaximumBrandsIs422(): void {
+		$css  = '';
+		$keys = [];
+		for ($i = 1; $i <= (MultiBrandImportService::MAX_BRANDS + 1); $i++) {
+			$keys[] = 'merk' . $i;
+			$css   .= '.merk' . $i . '-theme { --voorbeeld-color-primary: #154273; }' . "\n";
+		}
+
+		try {
+			$this->imports->import(sourceName: 'Voorbeeld', selection: new BrandSelection(document: new BrandDocument(content: $css), keys: $keys));
+			$this->fail(message: 'expected a refusal');
+		} catch (RuntimeException $e) {
+			$this->assertSame(expected: 422, actual: $e->getCode());
+			$this->assertSame(expected: 'One import can hold at most 20 brands.', actual: $e->getMessage());
+		}
+
+		$this->assertSame(expected: [], actual: $this->imports->records());
+	}//end testMoreThanTheMaximumBrandsIs422()
+
+	/**
+	 * Forgetting a set no source lists leaves every record as it was.
+	 *
+	 * @return void
+	 */
+	public function testForgettingAnUnlistedSetKeepsTheRecords(): void {
+		$this->imports->import(
+			sourceName: 'Voorbeeld',
+			selection: new BrandSelection(document: new BrandDocument(content: $this->fixture(name: 'two-brand-classes.css')), keys: ['noord', 'zuid'])
+		);
+		$before = $this->stored[MultiBrandImportService::SOURCES_KEY];
+
+		$this->imports->forgetSet(id: 'custom-elders');
+
+		$this->assertSame(expected: $before, actual: $this->stored[MultiBrandImportService::SOURCES_KEY]);
+		$this->assertCount(expectedCount: 2, haystack: $this->imports->records()['voorbeeld']['brands']);
+	}//end testForgettingAnUnlistedSetKeepsTheRecords()
+
+	/**
+	 * A stored value that is not a JSON object reads as no records.
+	 *
+	 * @return void
+	 */
+	public function testACorruptSourceListReadsAsEmpty(): void {
+		$this->stored[MultiBrandImportService::SOURCES_KEY] = '"kapot"';
+
+		$this->assertSame(expected: [], actual: $this->imports->records());
+	}//end testACorruptSourceListReadsAsEmpty()
+
+	/**
+	 * A conversion failure is a 422 naming the brand.
+	 *
+	 * @return void
+	 */
+	public function testAConversionFailureNamesTheBrand(): void {
+		$converter = $this->createMock(originalClassName: TokenSetConverterService::class);
+		$converter->method('convert')->willThrowException(new RuntimeException('no colours found', 400));
+
+		try {
+			$this->importsWith(converter: $converter, dark: $this->dark)->import(
+				sourceName: 'Voorbeeld',
+				selection: new BrandSelection(document: new BrandDocument(content: $this->fixture(name: 'two-brand-classes.css')), keys: ['noord'])
+			);
+			$this->fail(message: 'expected a refusal');
+		} catch (RuntimeException $e) {
+			$this->assertSame(expected: 422, actual: $e->getCode());
+			$this->assertSame(expected: 'Brand "noord": no colours found', actual: $e->getMessage());
+		}
+
+		$this->assertSame(expected: [], actual: $this->imports->records());
+	}//end testAConversionFailureNamesTheBrand()
+
+	/**
+	 * A failing dark variant never fails the update: every brand is still replaced.
+	 *
+	 * @return void
+	 */
+	public function testAFailingDarkVariantDoesNotFailTheUpdate(): void {
+		$this->imports->import(
+			sourceName: 'Voorbeeld',
+			selection: new BrandSelection(document: new BrandDocument(content: $this->fixture(name: 'two-brand-classes.css')), keys: ['noord', 'zuid'])
+		);
+		$dark = $this->createMock(originalClassName: DarkPaletteService::class);
+		$dark->expects($this->exactly(2))->method('generateAndWrite')->willThrowException(new \Error('disk full'));
+		$changed = str_replace('#154273', '#0b2a4a', $this->fixture(name: 'two-brand-classes.css'));
+
+		$report = $this->importsWith(converter: $this->converter, dark: $dark)->update(sourceId: 'voorbeeld', document: new BrandDocument(content: $changed));
+
+		$this->assertSame(expected: ['noord', 'zuid'], actual: $report['updated']);
+		$this->assertStringContainsString(needle: '#0b2a4a', haystack: (string)$this->sets->getRawContent(id: 'custom-voorbeeld-noord'));
+	}//end testAFailingDarkVariantDoesNotFailTheUpdate()
 }//end class

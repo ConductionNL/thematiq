@@ -19,9 +19,9 @@ const THEMING_URL = '/settings/admin/theming'
 /** The date picker's hover colour, owned by the date picker group. */
 const DP_HOVER = '--nldesign-nc-dp-hover-color'
 
-/** Open the Theming page and wait until the token editor is drawn. */
+/** Open Components and tokens and wait until the token editor is drawn. */
 async function openEditor(page: Page): Promise<void> {
-	await page.goto(THEMING_URL)
+	await page.goto(THEMING_URL + '#components')
 	await page.waitForLoadState('domcontentloaded')
 	await expect(page.locator('#nldesign-token-search')).toBeAttached({
 		timeout: 30_000,
@@ -155,7 +155,7 @@ test.describe('token editor search and groups', () => {
 
 	test(
 		// @e2e token-editor-ui::a-note-is-shown
-		'a row shows its inventory note',
+		'a row shows its description, not the developer note',
 		async ({ page }) => {
 			await openEditor(page)
 			await page.locator('#nldesign-token-search').fill('Selected text color')
@@ -167,9 +167,9 @@ test.describe('token editor search and groups', () => {
 				)
 				.first()
 			await expect(row).toBeVisible()
-			await expect(row.locator('.nldesign-token-note')).toContainText(
-				'Selected text',
-			)
+			const note = row.locator('.nldesign-token-note')
+			await expect(note).toContainText('text the user has selected')
+			await expect(note).not.toContainText('NC 33/34')
 		},
 	)
 })

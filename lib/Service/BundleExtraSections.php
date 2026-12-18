@@ -42,11 +42,13 @@ class BundleExtraSections {
 	 * @param AssistantMarkService $assistantMark The approved mark for the AI assistant.
 	 * @param DocumentAssetService $documentAssets The document footer line (images travel as metadata).
 	 * @param AppBrandService $appBrands The brand per app (logos travel as metadata).
+	 * @param AppMenuPolicyBundle|null $appMenu The apps menu's personal policy.
 	 */
 	public function __construct(
 		private readonly AssistantMarkService $assistantMark,
 		private readonly DocumentAssetService $documentAssets,
 		private readonly AppBrandService $appBrands,
+		private readonly ?AppMenuPolicyBundle $appMenu = null,
 	) {
 	}//end __construct()
 
@@ -58,11 +60,16 @@ class BundleExtraSections {
 	 * @spec openspec/specs/config-portability/spec.md
 	 */
 	public function export(): array {
-		return [
+		$sections = [
 			'assistantMark' => $this->assistantMark->exportBundle(),
 			'documentStyle' => $this->documentAssets->exportBundle(),
 			'appBrands' => (object)$this->appBrands->exportBundle(),
 		];
+		if ($this->appMenu !== null) {
+			$sections['appMenu'] = $this->appMenu->exportBundle();
+		}
+
+		return $sections;
 	}//end export()
 
 	/**
@@ -82,6 +89,9 @@ class BundleExtraSections {
 			'documentStyle' => $this->documentAssets->validateBundle(section: ($bundle['documentStyle'] ?? null)),
 			'appBrands' => $this->appBrands->validateBundle(section: ($bundle['appBrands'] ?? null), setExists: $setExists),
 		];
+		if ($this->appMenu !== null) {
+			$results['appMenu'] = $this->appMenu->validateBundle(section: ($bundle['appMenu'] ?? null));
+		}
 
 		$resolved = [];
 		foreach ($results as $section => $result) {
@@ -113,6 +123,7 @@ class BundleExtraSections {
 				'applied' => (($resolved['appBrands'] ?? null) !== null),
 				'logosIncluded' => false,
 			],
+			'appMenu' => ['applied' => (($resolved['appMenu'] ?? null) !== null)],
 		];
 	}//end summary()
 
@@ -136,6 +147,10 @@ class BundleExtraSections {
 
 		if (($resolved['appBrands'] ?? null) !== null) {
 			$this->appBrands->applyBundle(value: $resolved['appBrands']);
+		}
+
+		if (($resolved['appMenu'] ?? null) !== null) {
+			$this->appMenu?->applyBundle(value: $resolved['appMenu']);
 		}
 	}//end apply()
 }//end class

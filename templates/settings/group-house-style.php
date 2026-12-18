@@ -7,7 +7,7 @@
  * House style of my groups: a group subadmin picks the set of a delegated
  * group (openspec/specs/per-group-theming/spec.md). Filled by
  * js/admin-group-house-style.js. In the personal Appearance section
- * (`personal`) it is drawn as the TqPersoonlijk board's block.
+ * (`personal`) it is drawn as the TqPersonal board's block.
  *
  * @var \OCP\IL10N $l
  * @var array $_
@@ -17,9 +17,11 @@ script('thematiq', 'admin-group-house-style');
 style('thematiq', 'group-house-style');
 // phpcs:ignore Squiz.NamingConventions.ValidVariableName.NotCamelCaps -- Nextcloud hands a template its parameters as $_.
 $personal = (($_['personal'] ?? false) === true);
+// In the personal Appearance section the block is one of the page's own sections, a rule over
+// its title, not a card (TqPersonal); `section` would draw it as a settings card.
 $blockClass = 'section';
 if ($personal === true) {
-	$blockClass .= ' thematiq-my-groups--personal';
+	$blockClass = 'thematiq-my-groups--personal';
 }
 ?>
 <div id="thematiq-my-groups" class="<?php p($blockClass); ?>">

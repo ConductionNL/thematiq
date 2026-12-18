@@ -17,11 +17,14 @@ namespace OCA\Thematiq\Tests\Unit\Repair;
 use DateTime;
 use OCA\Thematiq\Repair\RecordRestrictedSetsAwaitingConfirmation;
 use OCA\Thematiq\Service\ActiveTokenSetService;
+use OCA\Thematiq\Service\CompiledJsonFile;
+use OCA\Thematiq\Service\DecodedJsonFile;
 use OCA\Thematiq\Service\RestrictedSetGate;
 use OCA\Thematiq\Service\RuntimeFile\SetFileReader;
 use OCA\Thematiq\Service\ScheduledSwitchStore;
 use OCA\Thematiq\Service\ThemingAuditService;
 use OCA\Thematiq\Service\TokenSetAudits;
+use OCA\Thematiq\Service\TokenSetCatalogueLevel;
 use OCA\Thematiq\Service\TokenSetFiles;
 use OCA\Thematiq\Service\TokenSetFontAuditService;
 use OCA\Thematiq\Service\TokenSetLicenceService;
@@ -44,6 +47,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(RestrictedSetGate::class)]
 #[UsesClass(TokenSetService::class)]
 #[UsesClass(TokenSetAudits::class)]
+#[UsesClass(TokenSetCatalogueLevel::class)]
 #[UsesClass(TokenSetFiles::class)]
 #[UsesClass(TokenSetRuntime::class)]
 #[UsesClass(ActiveTokenSetService::class)]
@@ -51,6 +55,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(SetFileReader::class)]
 #[UsesClass(TokenSetFontAuditService::class)]
 #[UsesClass(\OCA\Thematiq\Service\RuntimeFile\AppFilePath::class)]
+#[UsesClass(CompiledJsonFile::class)]
+#[UsesClass(DecodedJsonFile::class)]
 class RecordRestrictedSetsAwaitingConfirmationTest extends TestCase {
 
 	use RestrictedSetFixture;
@@ -121,10 +127,17 @@ class RecordRestrictedSetsAwaitingConfirmationTest extends TestCase {
 			haystack: $steps,
 			message: 'the step is not registered for an upgrade'
 		);
-		$this->assertSame(
-			expected: RecordRestrictedSetsAwaitingConfirmation::class,
-			actual: end($steps),
+		// After ApplyConfigSource, which may apply a set. Only WarmTokenSetAudits,
+		// which changes no configuration, may follow it.
+		$this->assertGreaterThan(
+			expected: array_search(\OCA\Thematiq\Repair\ApplyConfigSource::class, $steps, true),
+			actual: array_search(RecordRestrictedSetsAwaitingConfirmation::class, $steps, true),
 			message: 'it runs after ApplyConfigSource, which may apply a set'
+		);
+		$this->assertSame(
+			expected: [RecordRestrictedSetsAwaitingConfirmation::class, \OCA\Thematiq\Repair\WarmTokenSetAudits::class],
+			actual: array_slice($steps, -2),
+			message: 'only the audit warm-up follows it'
 		);
 
 		$class = RecordRestrictedSetsAwaitingConfirmation::class;

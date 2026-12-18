@@ -187,7 +187,7 @@ class CustomTokenSetService {
 				'theming' => array_merge($this->deriveTheming(declarations: $set->declarations), $theming),
 				'warnings' => $warnings,
 			],
-			optional: ['version' => $set->version, 'importWarnings' => $set->importWarnings, 'designSystem' => $set->designSystem]
+			optional: ['version' => $set->version, 'importWarnings' => $set->importWarnings, 'designSystem' => $set->designSystem, 'origin' => $set->origin]
 		);
 		$this->register(id: $id, entry: $entry);
 
@@ -271,7 +271,7 @@ class CustomTokenSetService {
 	 * opinion (an upload of an unknown document), which still resolves to `nldesign` downstream.
 	 *
 	 * @param array<string, mixed> $entry The manifest entry.
-	 * @param array{version: string|null, importWarnings: array<int, array<string, mixed>>, designSystem: string|null} $optional The optional fields.
+	 * @param array<string, mixed> $optional The optional fields: version, importWarnings, designSystem and origin.
 	 *
 	 * @return array<string, mixed> The entry with the given optional fields.
 	 *
@@ -288,6 +288,10 @@ class CustomTokenSetService {
 
 		if ($optional['designSystem'] !== null && $optional['designSystem'] !== '') {
 			$entry['design_system'] = $optional['designSystem'];
+		}
+
+		if ($optional['origin'] !== null) {
+			$entry['origin'] = $optional['origin'];
 		}
 
 		return $entry;

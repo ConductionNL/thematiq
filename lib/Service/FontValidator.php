@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
+use OCA\Thematiq\Service\Exception\FontFormatException;
 use RuntimeException;
 
 /**
@@ -100,17 +101,17 @@ class FontValidator {
 	 *
 	 * @return void
 	 *
-	 * @throws RuntimeException Code 422 when the first four bytes are not
-	 *                          exactly `wOF2`. The extension and client MIME type are never
-	 *                          consulted for this check.
+	 * @throws FontFormatException Code 422 when the first four bytes are not
+	 *                             exactly `wOF2`. The extension and client MIME type are never
+	 *                             consulted for this check.
 	 *
 	 * @spec openspec/specs/custom-fonts/spec.md
 	 */
 	public function validateMagicBytes(string $bytes): void {
 		if (strncmp($bytes, self::MAGIC_BYTES, 4) !== 0) {
-			throw new RuntimeException(
-				'The uploaded file is not a valid WOFF2 font (magic byte check failed: expected "wOF2" at offset 0).',
-				422
+			throw new FontFormatException(
+				message: 'The uploaded file is not a valid WOFF2 font (magic byte check failed: expected "wOF2" at offset 0).',
+				code: 422
 			);
 		}
 	}//end validateMagicBytes()

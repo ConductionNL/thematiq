@@ -1,5 +1,5 @@
 /**
- * Own tokens (the TqEigenTokens board), the panel of the Theming page at
+ * Own tokens (the TqOwnTokens board), the panel of the Theming page at
  * #own-tokens. js/ownTokens.js draws the tables and opens the dialogs, and
  * sends what it drew as `thematiq:own-tokens`; this script writes the counts
  * and gives the header its Deprecate token and Add token buttons.
@@ -66,10 +66,7 @@
 			window.ThematiqPanels !== undefined
 			&& window.ThematiqPanels.current() === 'own-tokens'
 		) {
-			set(
-				'#thematiq-page-header .thematiq-page-header__intro',
-				tokens() + ', ' + deprecated(),
-			)
+			set('#thematiq-lead-line', tokens() + ', ' + deprecated())
 		}
 	}
 
@@ -79,15 +76,19 @@
 	 * @param {string} label The text.
 	 * @param {string} id The panel button's id.
 	 * @param {boolean} primary Whether it is the main action.
+	 * @param {string} [icon] The board's button icon (data-thematiq-icon).
 	 * @return {HTMLElement} The button.
 	 */
-	function headerButton(label, id, primary) {
+	function headerButton(label, id, primary, icon) {
 		var button = document.createElement('button')
 		button.type = 'button'
 		button.className =
 			'thematiq-page-header__action'
 			+ (primary === true ? ' thematiq-page-header__action--primary' : '')
 		button.textContent = label
+		if (icon) {
+			button.dataset.thematiqIcon = icon
+		}
 		button.addEventListener('click', function () {
 			var own = document.getElementById(id)
 			if (own !== null) {
@@ -120,8 +121,14 @@
 						tr('Deprecate token'),
 						'nldesign-deprecation-add',
 						false,
+						'deprecate',
 					),
-					headerButton(tr('Add token'), 'nldesign-own-token-add', true),
+					headerButton(
+						tr('Add token'),
+						'nldesign-own-token-add',
+						true,
+						'plus',
+					),
 				]
 			},
 			onOpen: render,

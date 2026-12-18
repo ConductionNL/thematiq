@@ -4,6 +4,7 @@ Source Sans: Copyright 2010-2020 Adobe (http://www.adobe.com/), with Reserved Fo
 Source Sans Pro: Copyright 2010-2020 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
 Open Sans: Copyright 2020 The Open Sans Project Authors (https://github.com/googlefonts/opensans)
 Lato: Copyright 2010-2011 by tyPoland Lukasz Dziedzic (team@latofonts.com) with Reserved Font Name "Lato"
+Carlito: Copyright 2013 The Carlito Project Authors (https://github.com/googlefonts/carlito)
 Roboto: Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)
 IBM Plex Sans: Copyright 2017 IBM Corp. with Reserved Font Name "Plex" (https://github.com/IBM/plex)
 IBM Plex Mono: Copyright 2017 IBM Corp. with Reserved Font Name "Plex" (https://github.com/IBM/plex)
@@ -13,6 +14,9 @@ Red Hat Text: Copyright 2024 The Red Hat Project Authors (https://github.com/Red
 Barlow: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 Barlow Semi Condensed: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 Figtree: Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
+Nunito Sans: Copyright 2016 The Nunito Sans Project Authors (https://github.com/Fonthausen/NunitoSans)
+Montserrat: Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)
+Poppins: Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)
 
 licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

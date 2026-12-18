@@ -25,7 +25,7 @@ use OCP\AppFramework\Http\TemplateResponse;
 
 /**
  * "House style of my groups" in the personal Appearance and accessibility section (whose id
- * is also `theming`), after Nextcloud's own theme settings, as the TqPersoonlijk board draws
+ * is also `theming`), after Nextcloud's own theme settings, as the TqPersonal board draws
  * it. The same block, the same visibility (a subadmin of a delegated group only) and the same
  * endpoints as {@see GroupHouseStyle}; only the form is drawn in its personal shape.
  *

@@ -1,6 +1,6 @@
 # Screens
 
-- TqLettertypen https://identity.conduction.nl/screens/board?id=thematiq/TqLettertypen
+- TqFonts https://identity.conduction.nl/screens/board?id=thematiq/TqFonts
 - Main https://identity.conduction.nl/screens/board?id=vaartveld/Main
 - Main https://identity.conduction.nl/screens/board?id=esdoornveen/Main
 - LqTokens https://identity.conduction.nl/screens/board?id=esdoornveen/LqTokens

@@ -43,8 +43,10 @@
 	gap: 8px;
 }
 
-.nldesign-preview-banner-publish,
-.nldesign-preview-banner-discard {
+/* Under the banner's id: Nextcloud's button rules and a design system's button skin are more
+   specific than a class, and gave Publish square corners and Discard a tinted fill (TqPreviewSession). */
+#nldesign-preview-banner .nldesign-preview-banner-publish,
+#nldesign-preview-banner .nldesign-preview-banner-discard {
 	display: inline-flex;
 	align-items: center;
 	box-sizing: border-box;
@@ -62,8 +64,8 @@
 	white-space: nowrap;
 }
 
-.nldesign-preview-banner-publish:focus-visible,
-.nldesign-preview-banner-discard:focus-visible {
+#nldesign-preview-banner .nldesign-preview-banner-publish:focus-visible,
+#nldesign-preview-banner .nldesign-preview-banner-discard:focus-visible {
 	outline: 2px solid var(--color-main-text);
 	outline-offset: 2px;
 }

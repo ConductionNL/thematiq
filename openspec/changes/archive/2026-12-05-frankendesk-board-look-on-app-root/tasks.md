@@ -1,0 +1,2 @@
+- [x] Rewrite the frankendesk set's `#app-content-vue .cn-look-board` selectors to reach the app root's board look
+- [x] Vitest guard against the dead form; existing assertions follow the new selector text

@@ -1,0 +1,89 @@
+{
+	"$schema": "../../../gallery/index.schema.json",
+	"entries": [
+		{
+			"id": "wilgenoord",
+			"name": "Municipality of Wilgenoord",
+			"organisation": "Municipality of Wilgenoord",
+			"description": "Green house style with calm greys, tested for contrast in light and dark.",
+			"licence": "EUPL-1.2",
+			"sourceUrl": "https://github.com/ConductionNL/thematiq/tree/development/tests/compdiff/gallery",
+			"fileUrl": "https://raw.githubusercontent.com/ConductionNL/thematiq/development/tests/compdiff/gallery/wilgenoord.css",
+			"sha256": "e0d773fdd2c90cf0d8bafcb747fd65e1bb7a11e0afea399ffc39b11a716b9a0d",
+			"format": "css",
+			"swatches": {
+				"primary": "#2f6b4a",
+				"background": "#e7f3ea",
+				"text": "#1b1c1d"
+			},
+			"contrast": {
+				"pass": 42,
+				"fail": 0
+			},
+			"addedOn": "2026-09-12"
+		},
+		{
+			"id": "vaartland",
+			"name": "Water authority Vaartland",
+			"organisation": "Water authority Vaartland",
+			"description": "Blue with a turquoise accent, for water authorities.",
+			"licence": "CC0-1.0",
+			"sourceUrl": "https://github.com/ConductionNL/thematiq/tree/development/tests/compdiff/gallery",
+			"fileUrl": "https://raw.githubusercontent.com/ConductionNL/thematiq/development/tests/compdiff/gallery/vaartland.css",
+			"sha256": "c36c49291b24502965c0b10f46ea7c5682b69d3d146fde44c05a7d263599a4ae",
+			"format": "css",
+			"swatches": {
+				"primary": "#1f4fd8",
+				"background": "#e3f1f3",
+				"text": "#1d5e66"
+			},
+			"contrast": {
+				"pass": 42,
+				"fail": 0
+			},
+			"addedOn": "2026-09-28"
+		},
+		{
+			"id": "lingewaard",
+			"name": "Lingewaard region",
+			"organisation": "Lingewaard partnership",
+			"description": "Neutral base for a shared workspace of five municipalities.",
+			"licence": "MIT",
+			"sourceUrl": "https://github.com/ConductionNL/thematiq/tree/development/tests/compdiff/gallery",
+			"fileUrl": "https://raw.githubusercontent.com/ConductionNL/thematiq/development/tests/compdiff/gallery/lingewaard.css",
+			"sha256": "d21768622cd2a06ca56363b623fa44799513257bfeb40b1f1f53df1ce7b620a5",
+			"format": "css",
+			"swatches": {
+				"primary": "#4a3f8f",
+				"background": "#e8e6f6",
+				"text": "#3d4047"
+			},
+			"contrast": {
+				"pass": 42,
+				"fail": 0
+			},
+			"addedOn": "2026-10-03"
+		},
+		{
+			"id": "provincie-utrecht",
+			"name": "Provincie Utrecht",
+			"organisation": "Provincie Utrecht",
+			"description": "The provincial house style: red and yellow on a calm base, contrast passed in light and dark.",
+			"licence": "EUPL-1.2",
+			"sourceUrl": "https://github.com/ConductionNL/thematiq/tree/development/tests/compdiff/gallery",
+			"fileUrl": "https://raw.githubusercontent.com/ConductionNL/thematiq/development/tests/compdiff/gallery/provincie-utrecht.css",
+			"sha256": "8154b7ebdb979aaaf63b4116188ccdcaab04548982a0b348181c84ad3ecbe012",
+			"format": "css",
+			"swatches": {
+				"primary": "#c8102e",
+				"background": "#ffd200",
+				"text": "#3d4047"
+			},
+			"contrast": {
+				"pass": 42,
+				"fail": 0
+			},
+			"addedOn": "2026-10-09"
+		}
+	]
+}

@@ -1,8 +1,8 @@
 # Screens
 
-- TqComponenten https://identity.conduction.nl/screens/board?id=thematiq/TqComponenten
-- TqTokensetToepassen https://identity.conduction.nl/screens/board?id=thematiq/TqTokensetToepassen
-- TqVoorbeeldSessie https://identity.conduction.nl/screens/board?id=thematiq/TqVoorbeeldSessie
+- TqComponents https://identity.conduction.nl/screens/board?id=thematiq/TqComponents
+- TqApplyTokenSet https://identity.conduction.nl/screens/board?id=thematiq/TqApplyTokenSet
+- TqPreviewSession https://identity.conduction.nl/screens/board?id=thematiq/TqPreviewSession
 - TqTheming https://identity.conduction.nl/screens/board?id=thematiq/TqTheming
-- NcThema https://identity.conduction.nl/screens/board?id=wilgenboom/NcThema
-- NcThema https://identity.conduction.nl/screens/board?id=vaartveld/NcThema
+- NcTheme https://identity.conduction.nl/screens/board?id=wilgenboom/NcTheme
+- NcTheme https://identity.conduction.nl/screens/board?id=vaartveld/NcTheme

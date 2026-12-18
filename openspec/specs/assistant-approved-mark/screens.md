@@ -1,3 +1,3 @@
 # Screens
 
-- TqAiAssistent https://identity.conduction.nl/screens/board?id=thematiq/TqAiAssistent
+- TqAiAssistant https://identity.conduction.nl/screens/board?id=thematiq/TqAiAssistant

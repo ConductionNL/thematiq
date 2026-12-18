@@ -53,6 +53,13 @@ final class LayoutOptionValues {
 	public const BRAND_STRIPE_PLACEMENT_KEY = 'brand_stripe_placement';
 
 	/**
+	 * The app config key holding which edge of the top bar the brand stripe runs along.
+	 *
+	 * @var string
+	 */
+	public const BRAND_STRIPE_EDGE_KEY = 'brand_stripe_edge';
+
+	/**
 	 * The app config key holding the login watermark choice.
 	 *
 	 * @var string
@@ -60,11 +67,26 @@ final class LayoutOptionValues {
 	public const LOGIN_WATERMARK_KEY = 'login_watermark';
 
 	/**
+	 * The app config key holding whether the page watermark is drawn behind the content of every
+	 * signed-in page (`1`) or not (`0`, the default).
+	 *
+	 * @var string
+	 */
+	public const PAGE_WATERMARK_KEY = 'page_watermark';
+
+	/**
 	 * The app config key holding the top bar's style.
 	 *
 	 * @var string
 	 */
 	public const HEADER_STYLE_KEY = 'header_style';
+
+	/**
+	 * The app config key holding which logo the workplace brand block draws.
+	 *
+	 * @var string
+	 */
+	public const WORKPLACE_BAR_LOGO_KEY = 'workplace_bar_logo';
 
 	/**
 	 * The narrowest navigation an administrator may ask for, in pixels.
@@ -96,6 +118,14 @@ final class LayoutOptionValues {
 	public const ACTIVE_STYLE_SOFT = 'soft';
 
 	/**
+	 * The selected entry on the primary's light tint, a straight 2px rail in
+	 * the primary along its inline start and the primary as its bold label.
+	 *
+	 * @var string
+	 */
+	public const ACTIVE_STYLE_RAIL = 'rail';
+
+	/**
 	 * The stripe on the top bar and along the top of the login card: how it
 	 * has always been drawn.
 	 *
@@ -118,6 +148,42 @@ final class LayoutOptionValues {
 	public const PLACEMENT_LOGIN = 'login';
 
 	/**
+	 * The stripe along the bottom edge of the top bar: how it has always been drawn.
+	 *
+	 * @var string
+	 */
+	public const EDGE_BOTTOM = 'bottom';
+
+	/**
+	 * The stripe along the top edge of the top bar, a band above everything in it.
+	 *
+	 * @var string
+	 */
+	public const EDGE_TOP = 'top';
+
+	/**
+	 * The brand block draws the set's square emblem: how it has always been drawn.
+	 *
+	 * @var string
+	 */
+	public const BAR_LOGO_EMBLEM = 'emblem';
+
+	/**
+	 * The brand block draws the organisation's full logo from Nextcloud theming
+	 * (its header logo) first, then a divider, then the organisation and the app's name.
+	 *
+	 * @var string
+	 */
+	public const BAR_LOGO_WORDMARK = 'wordmark';
+
+	/**
+	 * The brand block draws no logo, only the organisation and the app's name.
+	 *
+	 * @var string
+	 */
+	public const BAR_LOGO_NONE = 'none';
+
+	/**
 	 * The top bar as Nextcloud draws it: its logo, the current app's name,
 	 * its own avatar.
 	 *
@@ -126,7 +192,7 @@ final class LayoutOptionValues {
 	public const HEADER_STYLE_DEFAULT = 'default';
 
 	/**
-	 * The workplace top bar (the DqKop board): no logo and no app name, the
+	 * The workplace top bar (the DqHeader board): no logo and no app name, the
 	 * search beside the grid button, and the bell, a divider and the name
 	 * and role of the signed-in person at the end. Only drawn with the light
 	 * workplace layout.
@@ -134,6 +200,48 @@ final class LayoutOptionValues {
 	 * @var string
 	 */
 	public const HEADER_STYLE_WORKPLACE = 'workplace';
+
+	/**
+	 * The hairline top bar (the La Frankendesk Header board): the workplace bar
+	 * with a white ground and a 1px line under it, the logo with its wordmark
+	 * at the start, the search as a button and a light active app. It loads the
+	 * workplace bar and draws its differences over it. Only drawn with the light
+	 * workplace layout.
+	 *
+	 * @var string
+	 */
+	public const HEADER_STYLE_HAIRLINE = 'hairline';
+
+	/**
+	 * The dark workplace bar (boards officeeu/Header and Main): the workplace bar
+	 * drawn on the set's own header colour, with light text and icons and a light
+	 * search field. Loads `css/header-dark.css` right after the workplace bar.
+	 * Only drawn with the light workplace layout.
+	 *
+	 * @var string
+	 */
+	public const HEADER_STYLE_DARK = 'dark';
+
+	/**
+	 * The header styles that draw the workplace bar: the hairline bar is the
+	 * workplace bar with its own differences on top.
+	 *
+	 * @var array<int, string>
+	 */
+	public const WORKPLACE_HEADER_STYLES = [self::HEADER_STYLE_WORKPLACE, self::HEADER_STYLE_HAIRLINE, self::HEADER_STYLE_DARK];
+
+	/**
+	 * The layout options, with their values, that together draw the workplace top bar: the light
+	 * workplace layout and the workplace header.
+	 *
+	 * @var array<string, string>
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-apps-menu-step-is-one-switch-req-tqfs-010
+	 */
+	public const WORKPLACE_TOP_BAR = [
+		LayoutOptionsService::WORKPLACE_LAYOUT_KEY => LayoutOptionsService::LAYOUT_LIGHT,
+		self::HEADER_STYLE_KEY => self::HEADER_STYLE_WORKPLACE,
+	];
 
 	/**
 	 * The values each option may hold, by app config key, the two older
@@ -145,10 +253,13 @@ final class LayoutOptionValues {
 	public const VALUES = [
 		LayoutOptionsService::WORKPLACE_LAYOUT_KEY => LayoutOptionsService::LAYOUTS,
 		LayoutOptionsService::BRAND_STRIPE_KEY => ['1', '0'],
-		self::NAVIGATION_ACTIVE_STYLE_KEY => [self::ACTIVE_STYLE_DEFAULT, self::ACTIVE_STYLE_SOFT],
+		self::NAVIGATION_ACTIVE_STYLE_KEY => [self::ACTIVE_STYLE_DEFAULT, self::ACTIVE_STYLE_SOFT, self::ACTIVE_STYLE_RAIL],
 		self::BRAND_STRIPE_PLACEMENT_KEY => [self::PLACEMENT_HEADER_AND_LOGIN, self::PLACEMENT_HEADER, self::PLACEMENT_LOGIN],
+		self::BRAND_STRIPE_EDGE_KEY => [self::EDGE_BOTTOM, self::EDGE_TOP],
 		self::LOGIN_WATERMARK_KEY => ['1', '0'],
-		self::HEADER_STYLE_KEY => [self::HEADER_STYLE_DEFAULT, self::HEADER_STYLE_WORKPLACE],
+		self::PAGE_WATERMARK_KEY => ['1', '0'],
+		self::HEADER_STYLE_KEY => [self::HEADER_STYLE_DEFAULT, self::HEADER_STYLE_WORKPLACE, self::HEADER_STYLE_HAIRLINE, self::HEADER_STYLE_DARK],
+		self::WORKPLACE_BAR_LOGO_KEY => [self::BAR_LOGO_EMBLEM, self::BAR_LOGO_WORDMARK, self::BAR_LOGO_NONE],
 	];
 
 	/**
@@ -164,10 +275,13 @@ final class LayoutOptionValues {
 		self::BRAND_STRIPE_PLACEMENT_KEY => self::PLACEMENT_HEADER_AND_LOGIN,
 		self::LOGIN_WATERMARK_KEY => '1',
 		self::HEADER_STYLE_KEY => self::HEADER_STYLE_DEFAULT,
+		self::BRAND_STRIPE_EDGE_KEY => self::EDGE_BOTTOM,
+		self::WORKPLACE_BAR_LOGO_KEY => self::BAR_LOGO_EMBLEM,
+		self::PAGE_WATERMARK_KEY => '0',
 	];
 
 	/**
-	 * The seven layout options as the configuration bundle names them under
+	 * The nine layout options as the configuration bundle names them under
 	 * `config.layoutOptions`, with the app config key each is stored under.
 	 *
 	 * @var array<string, string>
@@ -180,6 +294,8 @@ final class LayoutOptionValues {
 		'brandStripePlacement' => self::BRAND_STRIPE_PLACEMENT_KEY,
 		'loginWatermark' => self::LOGIN_WATERMARK_KEY,
 		'headerStyle' => self::HEADER_STYLE_KEY,
+		'brandStripeEdge' => self::BRAND_STRIPE_EDGE_KEY,
+		'workplaceBarLogo' => self::WORKPLACE_BAR_LOGO_KEY,
 	];
 
 	/**
@@ -216,7 +332,7 @@ final class LayoutOptionValues {
 	 *
 	 * @return string|null The accepted string form, or null.
 	 */
-	private static function acceptedChoice(string $key, mixed $value): string|null {
+	private static function acceptedChoice(string $key, mixed $value): ?string {
 		$choices = (self::VALUES[$key] ?? []);
 		if (is_bool($value) === true && in_array('1', $choices, true) === true) {
 			return self::flag(value: $value);

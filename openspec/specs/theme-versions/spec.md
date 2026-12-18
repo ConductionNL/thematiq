@@ -10,7 +10,6 @@ After every theming configuration change that writes an audit entry, the app MUS
 
 #### Scenario: Switching the token set leaves a version
 
-@e2e exclude mutates the shared CI instance's theming configuration (token set, custom sets) that the other e2e specs read; proven by tests/Unit/Service/ThemeVersionServiceTest.php::testCaptureStoresTheBundleAndListsIt and tests/Unit/Service/ThemingAuditServiceTest.php::testAnEntryNamesTheVersionItProduced
 
 - GIVEN an administrator on Settings > Administration > Theming with token set `rijkshuisstijl` active
 - WHEN they switch the token set to `amsterdam`
@@ -32,7 +31,6 @@ The theming audit log panel MUST offer a restore action on every entry that has 
 
 #### Scenario: An administrator restores the version from before a bad change
 
-@e2e exclude mutates the shared CI instance's theming configuration (token set, custom sets) that the other e2e specs read; proven by tests/vitest/admin-version-restore.spec.js (preview, dialog lists the changes, restore on confirm) and tests/Unit/Service/ThemeVersionRestoreServiceTest.php::testARestoreImportsAndIsAudited
 
 - GIVEN an administrator who uploaded a custom token set that turned every button unreadable
 - WHEN they open Settings > Administration > Theming, find the entry before the upload in the audit log and choose restore
@@ -42,7 +40,6 @@ The theming audit log panel MUST offer a restore action on every entry that has 
 
 #### Scenario: Cancelling the dialog changes nothing
 
-@e2e exclude proven by tests/vitest/admin-version-restore.spec.js 'changes nothing on cancel and returns focus to the button', which drives the real admin.js against the dialog callback
 
 - GIVEN the restore dialog is open
 - WHEN the administrator cancels it
@@ -51,7 +48,6 @@ The theming audit log panel MUST offer a restore action on every entry that has 
 
 #### Scenario: A version that no longer validates is refused whole
 
-@e2e exclude mutates the shared CI instance's theming configuration (token set, custom sets) that the other e2e specs read; proven by tests/Unit/Service/ThemeVersionRestoreServiceTest.php::testAnInvalidVersionWritesNothing and tests/Unit/Controller/AuditControllerTest.php::testRestoreAnswersByOutcome
 
 - GIVEN a version holding a custom token set that fails today's CSS validation whitelist
 - WHEN the administrator restores it
@@ -64,7 +60,6 @@ A restore MUST store a new version like any other change, so the configuration f
 
 #### Scenario: Undoing a restore
 
-@e2e exclude mutates the shared CI instance's theming configuration (token set, custom sets) that the other e2e specs read; proven by tests/Unit/Service/ThemeVersionRestoreServiceTest.php::testARestoreImportsAndIsAudited (the version_restored entry goes through ThemingAuditService::log, which keeps a version)
 
 - GIVEN an administrator restored an older version
 - WHEN they open the audit log
@@ -102,7 +97,6 @@ A version names custom fonts by metadata only. When a version names a font that 
 
 #### Scenario: Restoring a version whose heading font was deleted
 
-@e2e exclude mutates the shared CI instance's theming configuration (token set, custom sets) that the other e2e specs read; proven by tests/Unit/Service/ThemeVersionRestoreServiceTest.php::testThePreviewListsTheChangesAndWritesNothing (missingFonts) and the vitest dialog text
 
 - GIVEN a version whose heading font was deleted after the version was kept
 - WHEN the administrator previews the restore

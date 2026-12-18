@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  *
  * Edit Nextcloud's base tokens (js/dialogs/base-tokens-dialog.js, the
- * TqBasistokens board) and the frame's table.
+ * TqBaseTokens board) and the frame's table.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>

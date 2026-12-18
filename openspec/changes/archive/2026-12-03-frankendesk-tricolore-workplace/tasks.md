@@ -1,0 +1,5 @@
+- [x] Workplace roles to v2, light and both dark scopes
+- [x] Tricolore band: bar, sign-in card, navigation foot, apps menu divider
+- [x] Fields, pills, count, avatars, square corners, focus colour
+- [x] Public Sans restated for --lasuite-font-family
+- [x] vitest frankendeskWorkplace and headerBell updated

@@ -429,7 +429,7 @@ class ColourLiteralParser {
 	 *
 	 * @return list<float>|null The components, or null when one is malformed.
 	 */
-	private function oklabValues(array $parts): array|null {
+	private function oklabValues(array $parts): ?array {
 		$values = [];
 		foreach (array_slice($parts, 0, 3) as $index => $part) {
 			$number = $this->arguments->oklabComponent(part: $part, index: $index);

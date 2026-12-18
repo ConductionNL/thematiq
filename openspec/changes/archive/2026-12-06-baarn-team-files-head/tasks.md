@@ -1,0 +1,3 @@
+- [x] baarn.css section 11: no header rule on a compact files card, list 4px up
+- [x] tests/vitest/baarnTokenSet.spec.js: both rules, no other set
+- [x] Measure zuiddrecht style=baarn LpDepartment (Team files gapBelowTitle 21.5, header rule 0) (live-1, 6 Dec 2026, compdiff --ds baarn --login teamlead: Team files 0 flags, gapBelowTitle 21.5/21.5, rowBorderBottom 0/0)

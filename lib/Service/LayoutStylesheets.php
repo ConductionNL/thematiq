@@ -29,38 +29,120 @@ namespace OCA\Thematiq\Service;
 final class LayoutStylesheets {
 
 	/**
-	 * The apps the light layout draws with a stylesheet of their own, under `css/workplace-apps/`.
+	 * The apps with content of their own that a board draws, under `css/workplace-apps/`: what every
+	 * app shares (the navigation rows, list rows, panels and the rail) is in `css/workplace-layout.css`,
+	 * and the top bar's brand fallback in `css/header-workplace.css`, so only these three pay a sheet more.
 	 *
 	 * @var string[]
 	 */
-	public const array APP_LAYERS = ['mail', 'calendar', 'deck'];
+	public const array APP_LAYERS = ['mail', 'calendar', 'deck', 'notes', 'spreed', 'files', 'tables', 'tasks', 'contacts', 'settings'];
 
 	/**
-	 * The stylesheets the light layout adds for one app, only on that app's own pages: with the
-	 * workplace header first `workplace-apps/brand`, the organisation and the app name at the start
-	 * of the bar, then `workplace-apps/common`, what the three apps share, then the app's own sheet.
+	 * The stylesheet the light layout adds for one app, only on that app's own pages: the app's own
+	 * sheet under `css/workplace-apps/`, with what exists in that app alone.
 	 *
 	 * @param array<string, mixed> $resolved The resolved options.
 	 * @param string|null $appId The rendered app.
 	 *
-	 * @return array<int, string> No stylesheet, or two or three.
+	 * @return array<int, string> No stylesheet, or the app's own.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-draws-mail-calendar-and-deck-as-the-boards
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-what-stays-app-specific-is-listed-req-tqss-006
 	 */
 	public function forApp(array $resolved, ?string $appId): array {
 		if ($resolved['workplaceLayout'] !== LayoutOptionsService::LAYOUT_LIGHT || in_array($appId, self::APP_LAYERS, true) === false) {
 			return [];
 		}
 
-		$files = [];
-		if ($resolved['headerStyle'] === LayoutOptionValues::HEADER_STYLE_WORKPLACE) {
-			$files[] = 'workplace-apps/brand';
+		return ['workplace-apps/' . $appId];
+	}//end forApp()
+
+	/**
+	 * The stylesheet of the light layout for the login page and the guest pages that share `#body-login`.
+	 *
+	 * @var string
+	 */
+	public const string LOGIN_STYLESHEET = 'workplace-login';
+
+	/**
+	 * The brand stripe's fill-in motion, loaded only on a page that is not a signed-in user's page.
+	 *
+	 * @var string
+	 */
+	public const string STRIPE_MOTION_STYLESHEET = 'brand-motion-stripe';
+
+	/**
+	 * The hairline bar's differences, loaded right after the workplace bar
+	 * (`header_style` = `hairline`, the La Frankendesk Header board).
+	 *
+	 * @var string
+	 */
+	public const string HEADER_HAIRLINE_STYLESHEET = 'header-hairline';
+
+	/**
+	 * The dark bar's differences, loaded right after the workplace bar
+	 * (`header_style` = `dark`, boards officeeu/Header and Main).
+	 *
+	 * @var string
+	 */
+	public const string HEADER_DARK_STYLESHEET = 'header-dark';
+
+	/**
+	 * The page's stylesheets with the light layout's login sheet right after the layout's own, on every
+	 * render that is not a signed-in user's page (the login page, a guest, error or public page, or a
+	 * context Nextcloud adds later). A user's page never shows the login card, so it does not load it.
+	 *
+	 * @param array<int, string> $files The stylesheets {@see self::forOptions()} gave the page.
+	 * @param array<string, mixed> $resolved The resolved options.
+	 * @param string $context The render context.
+	 *
+	 * @return array<int, string> The stylesheets.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-no-page-pays-more-layout-css-than-mail-paid-req-tqss-007
+	 */
+	public function withContext(array $files, array $resolved, string $context): array {
+		if ($context === 'user') {
+			return $files;
 		}
 
-		$files[] = 'workplace-apps/common';
-		$files[] = 'workplace-apps/' . $appId;
+		$files = $this->withStripeMotion(files: $files, resolved: $resolved);
+		$at = array_search(LayoutOptionsService::LIGHT_LAYOUT_STYLESHEET, $files, true);
+		if ($at === false || $resolved['workplaceLayout'] !== LayoutOptionsService::LAYOUT_LIGHT) {
+			return $files;
+		}
+
+		array_splice($files, ((int)$at + 1), 0, [self::LOGIN_STYLESHEET]);
 		return $files;
-	}//end forApp()
+	}//end withContext()
+
+	/**
+	 * The stripe's fill-in motion, right after the last brand stripe sheet, while the stripe shows on the
+	 * login card. Only {@see self::withContext()} calls it, so a signed-in user's page never loads it.
+	 *
+	 * @param array<int, string> $files The stylesheets so far.
+	 * @param array<string, mixed> $resolved The resolved options.
+	 *
+	 * @return array<int, string> The stylesheets.
+	 *
+	 * @spec openspec/specs/brand-stripe/spec.md#requirement-the-stripe-is-one-conditional-stylesheet
+	 */
+	private function withStripeMotion(array $files, array $resolved): array {
+		if (in_array('brand-stripe', $files, true) === false
+			|| ($resolved['brandStripePlacement'] ?? null) === LayoutOptionValues::PLACEMENT_HEADER
+		) {
+			return $files;
+		}
+
+		$last = 0;
+		foreach ($files as $index => $file) {
+			if (str_starts_with($file, 'brand-stripe') === true) {
+				$last = $index;
+			}
+		}
+
+		array_splice($files, ($last + 1), 0, [self::STRIPE_MOTION_STYLESHEET]);
+		return $files;
+	}//end withStripeMotion()
 
 	/**
 	 * The stylesheets of the workplace layout, the brand stripe and the navigation, in that order.
@@ -75,7 +157,8 @@ final class LayoutStylesheets {
 		return array_merge(
 			$this->workplaceStylesheets(resolved: $resolved),
 			$this->brandStripeStylesheets(resolved: $resolved),
-			$this->navigationStylesheets(resolved: $resolved)
+			$this->navigationStylesheets(resolved: $resolved),
+			$this->pageWatermarkStylesheets(resolved: $resolved)
 		);
 	}//end forOptions()
 
@@ -91,20 +174,50 @@ final class LayoutStylesheets {
 			return [];
 		}
 
-		$files = ['workplace-layout'];
+		$files = [LayoutOptionsService::LIGHT_LAYOUT_STYLESHEET];
 		if ($resolved['loginWatermark'] === false) {
 			$files[] = 'login-watermark-off';
 		}
 
-		if ($resolved['headerStyle'] === LayoutOptionValues::HEADER_STYLE_WORKPLACE) {
+		if (in_array($resolved['headerStyle'], LayoutOptionValues::WORKPLACE_HEADER_STYLES, true) === true) {
 			$files[] = LayoutOptionsService::HEADER_WORKPLACE_STYLESHEET;
 		}
 
-		return $files;
+		if ($resolved['headerStyle'] === LayoutOptionValues::HEADER_STYLE_HAIRLINE) {
+			$files[] = self::HEADER_HAIRLINE_STYLESHEET;
+		}
+
+		if ($resolved['headerStyle'] === LayoutOptionValues::HEADER_STYLE_DARK) {
+			$files[] = self::HEADER_DARK_STYLESHEET;
+		}
+
+		return array_merge($files, $this->barLogoStylesheets(resolved: $resolved));
 	}//end workplaceStylesheets()
 
 	/**
-	 * The stylesheets of the brand stripe, and of where it is placed when not everywhere.
+	 * The stylesheet of the logo the workplace brand block draws, only while a workplace header is on.
+	 *
+	 * @param array<string, mixed> $resolved The resolved options.
+	 *
+	 * @return array<int, string> `header-bar-logo-wordmark` or `header-bar-logo-none`; empty for the emblem.
+	 *
+	 * @spec openspec/specs/workplace-header-brand/spec.md
+	 */
+	private function barLogoStylesheets(array $resolved): array {
+		if (in_array($resolved['headerStyle'], LayoutOptionValues::WORKPLACE_HEADER_STYLES, true) === false) {
+			return [];
+		}
+
+		$logo = ($resolved['workplaceBarLogo'] ?? LayoutOptionValues::BAR_LOGO_EMBLEM);
+		if ($logo === LayoutOptionValues::BAR_LOGO_WORDMARK || $logo === LayoutOptionValues::BAR_LOGO_NONE) {
+			return ['header-bar-logo-' . $logo];
+		}
+
+		return [];
+	}//end barLogoStylesheets()
+
+	/**
+	 * The stylesheets of the brand stripe, of where it is placed when not everywhere, and of its top edge.
 	 *
 	 * @param array<string, mixed> $resolved The resolved options.
 	 *
@@ -122,8 +235,30 @@ final class LayoutStylesheets {
 			$files[] = 'brand-stripe-login-only';
 		}
 
+		if ($resolved['brandStripeEdge'] === LayoutOptionValues::EDGE_TOP) {
+			$files[] = 'brand-stripe-top';
+		}
+
 		return $files;
 	}//end brandStripeStylesheets()
+
+	/**
+	 * The stylesheet of the page watermark, while it resolves to on. In either layout: the sheet
+	 * draws on Nextcloud's own content panel, and a set without the option loads nothing.
+	 *
+	 * @param array<string, mixed> $resolved The resolved options.
+	 *
+	 * @return array<int, string> `page-watermark`, or none.
+	 *
+	 * @spec openspec/changes/page-watermark/specs/workplace-layout/spec.md
+	 */
+	private function pageWatermarkStylesheets(array $resolved): array {
+		if (($resolved['pageWatermark'] ?? false) !== true) {
+			return [];
+		}
+
+		return ['page-watermark'];
+	}//end pageWatermarkStylesheets()
 
 	/**
 	 * The stylesheets of the navigation width and the soft active style.
@@ -140,6 +275,10 @@ final class LayoutStylesheets {
 
 		if ($resolved['navigationActiveStyle'] === LayoutOptionValues::ACTIVE_STYLE_SOFT) {
 			$files[] = 'navigation-active-soft';
+		}
+
+		if ($resolved['navigationActiveStyle'] === LayoutOptionValues::ACTIVE_STYLE_RAIL) {
+			$files[] = 'navigation-active-rail';
 		}
 
 		return $files;

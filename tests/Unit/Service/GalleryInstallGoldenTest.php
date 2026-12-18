@@ -328,7 +328,8 @@ class GalleryInstallGoldenTest extends TestCase {
 	private function l10n(): IL10N {
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
-			static fn (string $text, $parameters = []): string => strtr($text, ['{reason}' => (string)(((array)$parameters)['reason'] ?? '')])
+			// As Nextcloud's L10NString: vsprintf, so a {placeholder} is never filled here.
+			static fn (string $text, $parameters = []): string => vsprintf($text, (array)$parameters)
 		);
 
 		return $l10n;

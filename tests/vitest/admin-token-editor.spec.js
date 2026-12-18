@@ -396,7 +396,7 @@ describe('admin.js token editor', () => {
 			REGISTRY[QUICK] = {
 				tab: 'content',
 				type: 'duration',
-				label: 'Animation quick',
+				label: 'Animation fast',
 				group: 'brand',
 			}
 			REGISTRY[EASING] = {
@@ -456,7 +456,7 @@ describe('admin.js token editor', () => {
 				true,
 			)
 			expect(button.picker.getAttribute('title')).toContain(
-				'The primary color drives this component',
+				'The primary colour drives this component',
 			)
 		})
 
@@ -1113,6 +1113,94 @@ describe('admin.js token editor', () => {
 			expect(toasts()).toContain('Theme "OpenWoo" created and applied.')
 		})
 
+		describe('when the new theme has another top bar', () => {
+			const originalLocation = window.location
+			let reload
+
+			beforeEach(() => {
+				installLayerSwap()
+				window.NldesignLayerSwap.topBarNeedsReload = vi.fn(() => true)
+				reload = vi.fn()
+				Object.defineProperty(window, 'location', {
+					configurable: true,
+					value: { ...originalLocation, reload },
+				})
+				answer('POST', '/settings/tokensets/upload', 200, {
+					id: 'custom-openwoo',
+				})
+				answer('POST', COMMIT, 200, { status: 'ok' })
+			})
+
+			afterEach(() => {
+				Object.defineProperty(window, 'location', {
+					configurable: true,
+					value: originalLocation,
+				})
+				window.sessionStorage.clear()
+			})
+
+			/** Save the edited row as the new theme "OpenWoo". */
+			async function saveAsOpenWoo(unexpressed, extraHtml = '') {
+				await mount({ current: 'nextcloud', extraHtml })
+				window.ThematiqPlayground = {
+					liveTokens: (tokens) => tokens,
+					exportCss: () => ({ css: ':root {}', unexpressed }),
+				}
+				type(row(FONT).text, 'Fira Sans')
+				click(document.getElementById('nldesign-save-btn'))
+				document.getElementById('nldesign-save-newset-name').value =
+					'OpenWoo'
+				click(saveDialog().querySelector('.nldesign-dialog-confirm'))
+				await flush()
+			}
+
+			it('reloads at once: the edited rows are in the theme, so nothing is unsaved', async () => {
+				await saveAsOpenWoo([])
+
+				expect(window.NldesignLayerSwap.swap).not.toHaveBeenCalled()
+				expect(document.getElementById('thematiq-reload-dialog')).toBeNull()
+				expect(reload).toHaveBeenCalledTimes(1)
+				expect(
+					window.sessionStorage.getItem('thematiq-reload-message'),
+				).toBe(
+					'Theme "OpenWoo" created and applied. The page reloaded to show the new top bar.',
+				)
+			})
+
+			it('does not reload over other unsaved work, and says to reload', async () => {
+				await saveAsOpenWoo(
+					[],
+					`<section data-thematiq-panel="layout">
+						<div class="thematiq-layout-panel__change">Header style</div>
+					</section>`,
+				)
+
+				expect(reload).not.toHaveBeenCalled()
+				expect(document.getElementById('thematiq-reload-dialog')).toBeNull()
+				expect(toasts()).toContain(
+					'Theme "OpenWoo" created and set as the active theme. Reload the page to see it.',
+				)
+			})
+
+			it('saves the values the theme cannot hold before it reloads, and says so after', async () => {
+				answer('POST', '/settings/overrides', 200, { status: 'ok' })
+				await saveAsOpenWoo([FONT])
+
+				expect(lastBody('/settings/overrides')).toEqual({
+					overrides: { [FONT]: 'Fira Sans' },
+					tokenSet: 'custom-openwoo',
+				})
+				expect(reload).toHaveBeenCalledTimes(1)
+				expect(
+					window.sessionStorage.getItem('thematiq-reload-message'),
+				).toBe(
+					'Theme "OpenWoo" created and applied. These values could not be written into a theme and are kept as overrides instead: '
+						+ FONT
+						+ ' The page reloaded to show the new top bar.',
+				)
+			})
+		})
+
 		it('leaves the link alone when it already points at the right file, and refreshes it after a save', async () => {
 			installLayerSwap()
 			answer('POST', '/settings/overrides', 200, { status: 'ok' })
@@ -1135,6 +1223,22 @@ describe('admin.js token editor', () => {
 			click(document.getElementById('nldesign-save-btn'))
 			await flush()
 			expect(window.NldesignLayerSwap.refreshStylesheets).toHaveBeenCalled()
+		})
+
+		it("grounds the preview on the set's workspace surface, not Nextcloud's plain colour", async () => {
+			await mount()
+			const style = document.createElement('style')
+			style.textContent =
+				'#nldesign-preview { --color-background-plain: #00679e; --nldesign-component-content-surface-background-color: #f5f6f8; }'
+			document.head.appendChild(style)
+			const preview = document.getElementById('nldesign-preview')
+			preview.style.removeProperty('--prev-plain')
+
+			type(row(BASE).text, '#112233')
+			await new Promise((resolve) => requestAnimationFrame(resolve))
+			await flush()
+
+			expect(preview.style.getPropertyValue('--prev-plain')).toBe('#f5f6f8')
 		})
 
 		it('stops painting the edits an apply discarded, on the preview and the settings section', async () => {

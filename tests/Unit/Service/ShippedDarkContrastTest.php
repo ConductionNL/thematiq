@@ -61,6 +61,18 @@ class ShippedDarkContrastTest extends TestCase {
 			'--nldesign-color-button-primary-text',
 			'--nldesign-color-button-primary-background',
 		],
+		// Nextcloud's own primary button (NcButton variant primary, the Files
+		// "New" and Talk "Start meeting now" buttons): theme.css and
+		// overrides.css map --color-primary-element to --nldesign-color-primary
+		// and --color-primary-element-text to --nldesign-color-primary-text.
+		'Nextcloud primary element label' => [
+			'--nldesign-color-primary-text',
+			'--nldesign-color-primary',
+		],
+		'Nextcloud primary element label on hover' => [
+			'--nldesign-color-primary-text',
+			'--nldesign-color-primary-hover',
+		],
 		// Nextcloud's own secondary button: primary-coloured text on the
 		// primary-light wash (overrides.css maps --color-primary-element-light
 		// and its -text there), at rest and on hover (thematiq#969).
@@ -252,7 +264,7 @@ class ShippedDarkContrastTest extends TestCase {
 		$this->assertSame(
 			expected: 1,
 			actual: preg_match(
-				'/@media \(prefers-color-scheme: dark\) \{\s*body:not\(\[data-theme-light\]\):not\(\[data-theme-dark\]\):not\(\[data-theme-light-highcontrast\]\):not\(\[data-theme-dark-highcontrast\]\) \{([^}]*)\}\s*\}/',
+				'/@media \(prefers-color-scheme: dark\) \{\s*body:not\(\[data-theme-light\]\):not\(\[data-theme-dark\]\):not\(\[data-theme-light-highcontrast\]\):not\(\[data-theme-dark-highcontrast\]\)[^{]*\{([^}]*)\}\s*\}/',
 				$css,
 				$media
 			),
@@ -261,7 +273,7 @@ class ShippedDarkContrastTest extends TestCase {
 		$explicit = [];
 		$this->assertSame(
 			expected: 1,
-			actual: preg_match('/body\[data-theme-dark\],\s*body\[data-themes\*=dark\] \{([^}]*)\}/', $css, $explicit),
+			actual: preg_match('/body\[data-theme-dark\],\s*body\[data-themes\*=dark\][^{]*\{([^}]*)\}/', $css, $explicit),
 			message: $setId . ': no explicit dark scope'
 		);
 

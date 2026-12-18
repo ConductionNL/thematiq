@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  *
  * The admin dialog frame (js/dialogs/admin-dialog.js) and the reset dialog
- * drawn in it (js/dialogs/reset-theme-dialog.js, the TqTerugNaarNextcloud
+ * drawn in it (js/dialogs/reset-theme-dialog.js, the TqBackToNextcloud
  * board): what it lists, what its buttons do, and focus going back.
  *
  * SPDX-License-Identifier: EUPL-1.2

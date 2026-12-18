@@ -1,0 +1,6 @@
+- [x] LINE_ICONS with shield-line and person-line, merged into icons()
+- [x] Unit test: in the library, drawn as a line; shield and people stay filled
+- [x] workspace-demo frankendesk seed: Keycloak shield-line, Personeelsportaal person-line
+  - Done in workspace-demo#131 (a478451): demos/frankendesk/snapshot/seed.sh menu.externalApps gives Keycloak {"library":"shield-line"} and Personeelsportaal {"library":"person-line"}; seeded on the laptop demo host 7 Dec 2026 (localhost-1).
+- [x] Measure frankendesk AppMenu
+  - Measured 7 Dec 2026 by localhost-1 on the laptop demo host (NC 34.0.0 + PG 16, OR main db863cba, thematiq development, dossiq 84faed27, launchpad dd4cf484, workspace-demo frankendesk seed 1559dd6 with its thematiq lines and demo.sql; Element, OpenProject, XWiki and Docs as their link tiles, no Talk; compdiff --ds frankendesk --lang nl, design-system main c057b15, boards fresh): frankendesk-AppMenu 39/40 paired, 0 flagged: Keycloak and Personeelsportaal draw their 26px line icons (outline, rgb(58,58,58) on the 44px #eee ground) as the board; Docs pairs as a link tile, 0 flags; missing Meet (Talk not installed on the laptop stack), extra Deck in its place.

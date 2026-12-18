@@ -33,13 +33,13 @@ const LOW_CONTRAST_CSS =
 	+ '\t--nldesign-color-background: #ffffff;\n}\n'
 
 /**
- * The contrast warning in the apply dialog. The incomplete-set and typeface
- * warnings share its `.nldesign-contrast-warning` box, so it is told apart by
- * its own heading.
+ * The contrast notice in the apply dialog, as TqApplyTokenSet draws it: its own
+ * notice, one sentence per finding below the WCAG AA threshold. The
+ * incomplete-set notice sits beside it with a class of its own.
  */
 function contrastWarning(overlay: Locator): Locator {
-	return overlay.locator('.nldesign-contrast-warning', {
-		hasText: /contrast warning/i,
+	return overlay.locator('.thematiq-apply-notice--contrast', {
+		hasText: /below the WCAG 2\.1 AA threshold/i,
 	})
 }
 

@@ -1,4 +1,4 @@
 # Screens
 
-- TqEigenSets https://identity.conduction.nl/screens/board?id=thematiq/TqEigenSets
-- TqMerkenKiezen https://identity.conduction.nl/screens/board?id=thematiq/TqMerkenKiezen
+- TqOwnSets https://identity.conduction.nl/screens/board?id=thematiq/TqOwnSets
+- TqChooseBrands https://identity.conduction.nl/screens/board?id=thematiq/TqChooseBrands

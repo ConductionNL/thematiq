@@ -97,7 +97,7 @@ final class TokenReference {
 	 * @return list<string>|null The chain, start and end included.
 	 */
 	private static function chainFrom(string $start, array $tokens): ?array {
-		$chain   = [$start];
+		$chain = [$start];
 		$current = self::targetOf(value: ($tokens[$start] ?? null));
 		while ($current !== null) {
 			$chain[] = $current;

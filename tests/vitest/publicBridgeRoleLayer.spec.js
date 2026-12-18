@@ -664,3 +664,83 @@ describe('the Zuiddrecht controls follow the Mijn Zuiddrecht boards', () => {
 		}
 	})
 })
+
+/**
+ * A typed melding has a ground and a line (openspec/changes/typed-melding-ground).
+ * Measured on a live Zuiddrecht portal, 3 Dec 2026: the 'Storing' strip read
+ * --utrecht-alert-error-background-color, found nothing, and drew white.
+ */
+describe('a typed melding draws a ground and a line of its own', () => {
+	it('zuiddrecht draws the Storing strip as the Home board does, in the site ink', () => {
+		expect(token('zuiddrecht', '--utrecht-alert-error-background-color')).toBe(
+			'#FDECEC',
+		)
+		expect(token('zuiddrecht', '--utrecht-alert-error-border-color')).toBe(
+			'#E3A1A1',
+		)
+		// The warning kind has no board value and takes the badge wash.
+		expect(token('zuiddrecht', '--utrecht-alert-warning-background-color')).toBe(
+			'#FFF4DE',
+		)
+		expect(token('zuiddrecht', '--utrecht-alert-ok-background-color')).toBe(
+			'#E7F3EA',
+		)
+		// The site's ink is the boards' #1A1A1A, not the workplace's #1B1C1D.
+		for (const role of [
+			'--utrecht-document-color',
+			'--utrecht-paragraph-color',
+			'--utrecht-paragraph-lead-color',
+			'--utrecht-heading-color',
+			'--utrecht-heading-1-color',
+			'--utrecht-heading-2-color',
+			'--utrecht-heading-3-color',
+		]) {
+			expect(token('zuiddrecht', role)).toBe('#1A1A1A')
+		}
+	})
+
+	it('zuidwaard, which names no melding colours, takes its status badge wash', () => {
+		expect(token('zuidwaard', '--utrecht-alert-error-background-color')).toBe(
+			'#FCEDEC',
+		)
+		expect(token('zuidwaard', '--utrecht-alert-warning-background-color')).toBe(
+			'#FFF4DE',
+		)
+		expect(token('zuidwaard', '--utrecht-alert-ok-background-color')).toBe(
+			'#E7F3EA',
+		)
+		// No website ink named: the workplace text colour stands.
+		expect(token('zuidwaard', '--utrecht-document-color')).toBe('#1B1C1D')
+		expect(token('zuidwaard', '--utrecht-heading-1-color')).toBe('#1B1C1D')
+	})
+
+	it('a set with neither mixes a wash and a line from its status colour on its ground', () => {
+		const ground = token('amsterdam', '--utrecht-alert-error-background-color')
+		expect(ground).toMatch(/^color-mix\( ?in srgb, #[0-9a-fA-F]{6} 12%, #/)
+		expect(ground).toContain(token('amsterdam', '--nldesign-color-error'))
+		// amsterdam names no page ground, so the mix falls back to white.
+		expect(ground).toMatch(/, #fff ?\)$/)
+		const line = token('amsterdam', '--utrecht-alert-error-border-color')
+		expect(line).toMatch(/^color-mix\( ?in srgb, #[0-9a-fA-F]{6} 40%, #/)
+		expect(
+			token('amsterdam', '--utrecht-alert-warning-background-color'),
+		).toContain(token('amsterdam', '--nldesign-color-warning'))
+		expect(token('amsterdam', '--utrecht-alert-ok-background-color')).toContain(
+			token('amsterdam', '--nldesign-color-success'),
+		)
+		// The site ink falls back to the set's text colour.
+		expect(token('amsterdam', '--utrecht-document-color')).toBe(
+			token('amsterdam', '--nldesign-color-text'),
+		)
+	})
+
+	it('a set without a status colour at all still resolves to a wash', () => {
+		const tokens = { ...BRIDGE }
+		const ground = resolve(
+			tokens,
+			tokens['--utrecht-alert-error-background-color'],
+		)
+		expect(ground).toBe('color-mix( in srgb, #d52b1e 12%, #fff )')
+		expect(resolve(tokens, tokens['--utrecht-document-color'])).toBe('#1b1b23')
+	})
+})

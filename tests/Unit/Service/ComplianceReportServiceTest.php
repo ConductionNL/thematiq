@@ -27,6 +27,7 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IConfig;
 use OCP\IURLGenerator;
+use OCP\ServerVersion;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -424,6 +425,7 @@ class ComplianceReportServiceTest extends TestCase {
 			expected: $withoutOverrides['metadata']['overridesHash'],
 			actual: $withOverrides['metadata']['overridesHash']
 		);
+		$this->assertSame(expected: 1, actual: $withOverrides['metadata']['overridesCount']);
 	}//end testOverridesHashChangesWithOverrides()
 
 	/**
@@ -526,6 +528,7 @@ class ComplianceReportServiceTest extends TestCase {
 		$this->assertSame(expected: 'nldesign', actual: $meta['designSystem']);
 		$this->assertSame(expected: '2026-01-01T00:00:00Z', actual: $meta['generatedAt']);
 		$this->assertSame(expected: 64, actual: strlen((string)$meta['overridesHash']));
+		$this->assertSame(expected: 0, actual: $meta['overridesCount']);
 	}//end testMetadataIdentifiesTheAuditedConfiguration()
 
 	/**
@@ -657,4 +660,107 @@ class ComplianceReportServiceTest extends TestCase {
 		$this->assertSame(expected: 'unevaluated', actual: $shippedUnevaluated['verdict']);
 		$this->assertSame(expected: 'unevaluated', actual: $complianceUnevaluated['verdict']);
 	}//end testSharedContractWithShippedTokenSetAuditService()
+	/**
+	 * A missing --color-* mapping file leaves every mapped pair unevaluated, naming the missing mapping.
+	 *
+	 * @return void
+	 */
+	public function testMissingMappingFileLeavesPairsUnevaluated(): void {
+		unlink($this->appDir . '/css/systems/nldesign/overrides.css');
+
+		$data = $this->service->generate();
+		$pair = $this->findPair(pairs: $data['pairs'], foreground: '--color-main-text');
+
+		$this->assertSame(expected: 'unevaluated', actual: $pair['verdict']);
+		$this->assertStringContainsString(needle: 'no nldesign token mapping for design system "nldesign"', haystack: (string)$pair['note']);
+		$this->assertSame(expected: 'incomplete', actual: $data['summary']['verdict']);
+	}//end testMissingMappingFileLeavesPairsUnevaluated()
+
+	/**
+	 * The Nextcloud version comes from the server version, and a failing lookup reports "unknown".
+	 *
+	 * @return void
+	 */
+	public function testNextcloudVersionFromServerVersion(): void {
+		$build = function (ServerVersion $version): ComplianceReportService {
+			$base = $this->buildService();
+			$ref = new \ReflectionClass(ComplianceReportService::class);
+
+			return new ComplianceReportService(
+				measuring: $ref->getProperty('measuring')->getValue($base),
+				theme: $ref->getProperty('theme')->getValue($base),
+				instance: $ref->getProperty('instance')->getValue($base),
+				serverVersion: $version
+			);
+		};
+
+		// ServerVersion is readonly from Nextcloud 33 and plain before, so it cannot be extended on both:
+		// build it without its constructor and give it a version in its own scope.
+		$working = (new \ReflectionClass(ServerVersion::class))->newInstanceWithoutConstructor();
+		(function (): void {
+			$this->version = [33, 0, 1, 2];
+		})->call($working);
+		$this->assertSame(expected: '33.0.1.2', actual: $build($working)->generate()['metadata']['nextcloudVersion']);
+
+		// Never given a version, reading it throws.
+		$failing = (new \ReflectionClass(ServerVersion::class))->newInstanceWithoutConstructor();
+		$this->assertSame(expected: 'unknown', actual: $build($failing)->generate()['metadata']['nextcloudVersion']);
+	}//end testNextcloudVersionFromServerVersion()
+
+	/**
+	 * A mapping file that exists but cannot be read counts as no mapping at all.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableMappingFileLeavesPairsUnevaluated(): void {
+		if (posix_geteuid() === 0) {
+			$this->markTestSkipped(message: 'root reads a file whatever its mode');
+		}
+
+		chmod($this->appDir . '/css/systems/nldesign/overrides.css', 0);
+
+		$data = @$this->service->generate();
+		$pair = $this->findPair(pairs: $data['pairs'], foreground: '--color-main-text');
+
+		$this->assertSame(expected: 'unevaluated', actual: $pair['verdict']);
+		$this->assertStringContainsString(needle: 'no nldesign token mapping for design system "nldesign"', haystack: (string)$pair['note']);
+	}//end testAnUnreadableMappingFileLeavesPairsUnevaluated()
+
+	/**
+	 * A shipped set file that exists but cannot be read adds nothing: the design system defaults stand.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableSetFileLeavesTheDefaults(): void {
+		if (posix_geteuid() === 0) {
+			$this->markTestSkipped(message: 'root reads a file whatever its mode');
+		}
+
+		$setFile = $this->appDir . '/css/tokens/nldesign-fixture.css';
+		file_put_contents($setFile, ":root {\n  --nldesign-color-text: #222222;\n}\n");
+		$this->assertSame(
+			expected: '#222222',
+			actual: $this->findPair(pairs: $this->service->generate()['pairs'], foreground: '--color-main-text')['foregroundValue']
+		);
+
+		chmod($setFile, 0);
+		$pair = $this->findPair(pairs: @$this->service->generate()['pairs'], foreground: '--color-main-text');
+
+		$this->assertSame(expected: '#000000', actual: $pair['foregroundValue']);
+		$this->assertSame(expected: 'pass', actual: $pair['verdict']);
+	}//end testAnUnreadableSetFileLeavesTheDefaults()
+
+	/**
+	 * An override that carries no value leaves its pair unevaluated, saying no value could be resolved.
+	 *
+	 * @return void
+	 */
+	public function testAnOverrideWithoutAValueIsReportedAsUnresolved(): void {
+		$this->customOverrides = ['--color-main-text' => null];
+
+		$pair = $this->findPair(pairs: $this->service->generate()['pairs'], foreground: '--color-main-text');
+
+		$this->assertSame(expected: 'unevaluated', actual: $pair['verdict']);
+		$this->assertSame(expected: '--color-main-text: no effective value could be resolved', actual: $pair['note']);
+	}//end testAnOverrideWithoutAValueIsReportedAsUnresolved()
 }//end class

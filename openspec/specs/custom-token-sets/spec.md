@@ -21,21 +21,18 @@ The admin settings panel MUST provide an upload control that accepts a CSS file 
 - AND the token set dropdown MUST list "Gemeente Voorbeeld" after a panel reload without any other configuration
 
 #### Scenario: Upload endpoint is admin-only and CSRF-protected
-@e2e exclude auth-posture assertion — PHPUnit/Newman verify middleware rejection, not a UI flow
 - GIVEN a non-admin authenticated user
 - WHEN they POST a file to `/settings/tokensets/upload`
 - THEN Nextcloud's SecurityMiddleware MUST reject the request (no `NoAdminRequired` on the method)
 - AND requests without a CSRF token MUST be rejected (no `NoCSRFRequired` on the method)
 
 #### Scenario: Slug collisions are rejected
-@e2e exclude validation branch — PHPUnit on the service
 - GIVEN an existing custom set `custom-gemeente-voorbeeld`
 - WHEN the admin uploads another file with display name "Gemeente Voorbeeld"
 - THEN the upload MUST be rejected with HTTP 409 and a localized message offering to delete or rename
 - AND the existing file MUST NOT be modified
 
 #### Scenario: Shipped set ids can never be shadowed
-@e2e exclude namespace invariant — PHPUnit on the service
 - GIVEN the shipped token set `utrecht`
 - WHEN any custom set is created
 - THEN its id MUST start with `custom-`
@@ -175,7 +172,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: DTCG color tokens map onto the nldesign vocabulary
 
-@e2e exclude mapping logic, PHPUnit on the mapper with DTCG fixtures
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit on the mapper with DTCG fixtures
 - GIVEN a `huisstijl.tokens.json` containing `{ "color": { "primary": { "$type": "color", "$value": "#154273" }, "on-primary": { "$type": "color", "$value": "#ffffff" } } }`
 - WHEN the admin uploads it with display name "Eigen huisstijl"
 - THEN `css/tokens/custom-eigen-huisstijl.css` MUST contain `--nldesign-color-primary: #154273` and `--nldesign-color-primary-text: #ffffff`
@@ -183,7 +180,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: Group-level $type is inherited by descendant tokens
 
-@e2e exclude mapping logic, PHPUnit on the mapper
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit on the mapper
 - GIVEN a document `{ "color": { "$type": "color", "primary": { "$value": "#154273" } } }`
   where the token itself declares no `$type`
 - WHEN the document is imported
@@ -192,7 +189,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: v2025.10 object color and dimension values serialize to CSS
 
-@e2e exclude mapping logic, PHPUnit on the mapper
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit on the mapper
 - GIVEN a `color.primary` token whose `$value` is the object form with an sRGB color space and
   hex fallback for `#154273`, and a `dimension.border-radius` token with
   `$value: { "value": 8, "unit": "px" }`
@@ -204,7 +201,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: An oklch brand colour is converted to sRGB
 
-@e2e exclude mapping logic, PHPUnit on the mapper and ColorSpaceConverter
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit on the mapper and ColorSpaceConverter
 - GIVEN an administrator on Settings > Administration > Theming
 - AND a `color.primary` token `{ "colorSpace": "oklch", "components": [0.5, 0.1, 250] }`
 - WHEN the administrator uploads the document
@@ -213,7 +210,6 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: A display-p3 colour outside sRGB is clipped and reported
 
-@e2e exclude mapping logic, PHPUnit on the mapper
 - GIVEN a `color.primary` token `{ "colorSpace": "display-p3", "components": [1, 0, 0] }` with no `hex`
 - WHEN the document is imported
 - THEN `--nldesign-color-primary` MUST be `#ff0000`
@@ -221,7 +217,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: A linear sRGB grey keeps its lightness
 
-@e2e exclude mapping logic, PHPUnit on the mapper
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit on the mapper
 - GIVEN a `color.background` token `{ "colorSpace": "srgb-linear", "components": [0.5, 0.5, 0.5] }` with no `hex`
 - WHEN the document is imported
 - THEN `--nldesign-color-background` MUST be `#bcbcbc`
@@ -229,14 +225,14 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: A translucent colour keeps its alpha
 
-@e2e exclude mapping logic, PHPUnit on the mapper
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit on the mapper
 - GIVEN a `color.primary-light` token `{ "colorSpace": "srgb", "components": [0.0824, 0.2588, 0.451], "alpha": 0.5 }`
 - WHEN the document is imported
 - THEN `--nldesign-color-primary-light` MUST be `#15427380`
 
 #### Scenario: The thematiq extension names the target
 
-@e2e exclude mapping logic, PHPUnit on the mapper
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit on the mapper
 - GIVEN a token at `nldesign.color.error` carrying
   `"$extensions": { "nl.conduction.thematiq": { "cssVariable": "--nldesign-color-error" } }`
 - WHEN the document is imported
@@ -245,7 +241,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: Composite typography token maps sub-values individually
 
-@e2e exclude mapping logic, PHPUnit on the mapper
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit on the mapper
 - GIVEN a `typography.font-family`-adjacent composite token of `$type: "typography"` whose
   `$value.fontFamily` is `["Fira Sans", "sans-serif"]`
 - WHEN the document is imported
@@ -255,7 +251,6 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: Unmapped DTCG tokens degrade to skipped counts
 
-@e2e exclude mapping tolerance, PHPUnit on the mapper
 - GIVEN a DTCG file containing a recognized `color.primary` token and an unrecognized
   `shadow.elevation-1` token
 - WHEN the admin uploads it
@@ -264,7 +259,6 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: Deprecated token imports with a surfaced warning
 
-@e2e exclude mapping logic, PHPUnit on the mapper
 - GIVEN a mapped token carrying `"$deprecated": "Use color.brand.primary instead"`
 - WHEN the document is imported
 - THEN the token MUST still be imported
@@ -273,7 +267,6 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: Malformed JSON is rejected
 
-@e2e exclude parse guard, PHPUnit on the controller
 - GIVEN a `.json` upload that is not valid JSON
 - WHEN the admin uploads it
 - THEN the upload MUST be rejected with HTTP 422 and a localized parse error
@@ -296,7 +289,6 @@ The server MUST compute WCAG 2.1 relative-luminance contrast ratios for the fixe
 - AND the admin MUST still be able to apply the set (warning is non-blocking)
 
 #### Scenario: Compliant upload produces no warnings
-@e2e exclude computation branch — PHPUnit on the contrast service with known-ratio fixtures
 - GIVEN a CSS upload with `--nldesign-color-primary: #154273` and `--nldesign-color-primary-text: #ffffff` (ratio ≥ 4.5:1)
 - WHEN the admin uploads it
 - THEN the response `warnings` array MUST be empty
@@ -311,14 +303,13 @@ always warn-only, consistent with the upload-time policy above.
 Custom-set metadata (display name, description, `theming.primary_color`, `theming.background_color`) MUST be stored in the `nldesign` appconfig key `custom_token_sets` as a JSON object indexed by set id. `theming.primary_color` and `theming.background_color` MUST be derived from the uploaded `--nldesign-color-primary` / `--nldesign-color-background` values when present so the theming-sync dialog works for custom sets exactly as for shipped sets.
 
 #### Scenario: Uploaded set participates in theming sync
-@e2e exclude theme-config scenario; covered by themer integration, no standalone e2e
 - GIVEN a custom set uploaded with `--nldesign-color-primary: #007bc7`
 - WHEN the admin selects the custom set and the theming sync dialog opens
 - THEN the dialog MUST offer to sync `#007bc7` as the Nextcloud primary color
 - AND accepting MUST behave identically to a shipped set with the same theming metadata
 
 #### Scenario: Manifest entry without a file is dropped
-@e2e exclude discovery edge — PHPUnit on the discovery merge
+@e2e exclude needs a manifest entry whose CSS file is gone from the server's disk; a page cannot remove it. Proven by PHPUnit on the discovery merge
 - GIVEN the appconfig manifest contains `custom-stale` but `css/tokens/custom-stale.css` does not exist
 - WHEN token sets are discovered
 - THEN `custom-stale` MUST NOT appear in the available token sets
@@ -340,7 +331,6 @@ The admin panel MUST list uploaded sets with their contrast status and provide d
 - AND the set MUST disappear from the dropdown and the custom-set list
 
 #### Scenario: Deleting the active set falls back to nextcloud
-@e2e exclude theme-config scenario; covered by themer integration, no standalone e2e
 - GIVEN `custom-gemeente-voorbeeld` is the active token set
 - WHEN the admin deletes it
 - THEN the active token set MUST be reset to `nextcloud`
@@ -359,7 +349,7 @@ than a documented bound (at least 10 hops) MUST fail with reason `alias-depth-ex
 
 #### Scenario: Transitive alias chain resolves to the concrete value
 
-@e2e exclude resolution logic — PHPUnit on the mapper
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit on the mapper
 - GIVEN a document where `color.primary.$value` is `{brand.blue}` and `brand.blue.$value` is
   `{palette.blue-500}` and `palette.blue-500` is a concrete `color` token `#154273`
 - WHEN the document is imported
@@ -368,7 +358,6 @@ than a documented bound (at least 10 hops) MUST fail with reason `alias-depth-ex
 
 #### Scenario: Alias cycle produces an actionable per-token error
 
-@e2e exclude resolution logic — PHPUnit on the mapper
 - GIVEN a document where `a.x.$value` is `{b.y}` and `b.y.$value` is `{a.x}` alongside an
   unrelated valid `color.primary` token
 - WHEN the document is imported
@@ -378,7 +367,6 @@ than a documented bound (at least 10 hops) MUST fail with reason `alias-depth-ex
 
 #### Scenario: Dangling alias is reported with its missing target
 
-@e2e exclude resolution logic — PHPUnit on the mapper
 - GIVEN a token whose `$value` is `{does.not.exist}`
 - WHEN the document is imported
 - THEN that token MUST appear in `errors` with reason `alias-target-missing` and the path
@@ -399,7 +387,6 @@ imported declarations.
 
 #### Scenario: Mixed-quality package yields one aggregated diagnosis
 
-@e2e exclude aggregation logic — PHPUnit on the mapper/controller
 - GIVEN a real municipal DTCG package snippet containing mappable colors, unmapped component
   tokens, one dangling alias, and one typeless token
 - WHEN the admin uploads it
@@ -410,7 +397,6 @@ imported declarations.
 
 #### Scenario: Zero-yield import fails actionably
 
-@e2e exclude guard branch — PHPUnit on the controller
 - GIVEN a syntactically valid DTCG document none of whose tokens map to an `--nldesign-*` target
 - WHEN the admin uploads it
 - THEN the upload MUST be rejected with HTTP 422
@@ -432,7 +418,6 @@ covers recording and display.
 
 #### Scenario: Declared package version is recorded and listed
 
-@e2e exclude metadata persistence — PHPUnit on the service
 - GIVEN a DTCG upload whose document carries `"$version": "2.3.1"`
 - WHEN the import succeeds as set `custom-eigen-huisstijl`
 - THEN the manifest entry for `custom-eigen-huisstijl` MUST contain `version: "2.3.1"`
@@ -441,7 +426,6 @@ covers recording and display.
 
 #### Scenario: Version-less package stores no fabricated version
 
-@e2e exclude metadata persistence — PHPUnit on the service
 - GIVEN a DTCG upload declaring no version in any recognized location
 - WHEN the import succeeds
 - THEN the manifest entry MUST NOT contain a `version` key
@@ -475,16 +459,22 @@ catalogue in line with the server's selectable list, so the new set can be chose
   stored
 
 ### Requirement: A Deleted Set Leaves The Dropdown Without A Reload
-After a successful delete the admin panel MUST remove the set's option and catalogue entry, and MUST
-mirror the server's reset to `nextcloud` on the page when the deleted set was the one on it.
+After a successful delete the admin panel MUST remove the set's option and catalogue entry, and MUST mirror the server's reset to `nextcloud` on the page when the deleted set was the one on it. When `nextcloud` changes the top bar's scripts, the page MUST reload instead of swapping, as `token-set-apply-dialog` "The Page Reloads When The New Set Changes The Top Bar" describes, with "Custom token set deleted." as the result.
 
 #### Scenario: Deleting the active set
-- GIVEN `custom-openwoo` is the active set and is on the page
+- GIVEN `custom-openwoo` is the active set and is on the page, and it does not have the workplace top bar
 - WHEN the admin confirms its deletion and the server answers `{status: "ok"}`
 - THEN its `<option>` and `tokenSetsData` entry MUST be removed
 - AND the page's stylesheet run MUST be swapped to `nextcloud`'s (empty)
 - AND the dropdown MUST show `nextcloud`
 - AND the page MUST NOT reload
+
+#### Scenario: Deleting the active set that has the workplace top bar
+- GIVEN `custom-x` is the active set, is on the page and has the workplace top bar
+- WHEN the admin confirms its deletion and the server answers `{status: "ok"}`
+- THEN the page MUST reload
+- AND after the reload the page MUST show "Custom token set deleted. The page reloaded to show the new top bar."
+- AND with unsaved work on the page, the panel MUST ask "Reload the page?" after the delete confirmation and before `DELETE`; Cancel MUST delete nothing
 
 #### Scenario: Deleting an inactive set
 - GIVEN `custom-x` exists but is neither selected nor on the page
@@ -505,7 +495,6 @@ to a token set before validation and storage. It MUST NOT require the admin to p
 - AND the response MUST confirm the set was added and is selectable
 
 #### Scenario: A file whose content contradicts its extension is handled by content
-@e2e exclude Server-side detection by content: PHPUnit CustomTokenSetUploadWritesTest and TokenSetConverterServiceTest
 - GIVEN a file named `tokens.json` whose content is CSS
 - WHEN the upload is submitted
 - THEN the input MUST be detected as CSS from the content
@@ -531,7 +520,6 @@ identical for both paths.
 - AND no set MUST be created
 
 #### Scenario: Pasted content over the size limit is refused
-@e2e exclude Size limit enforced server-side: PHPUnit CustomTokenSetControllerTest
 - GIVEN pasted content larger than `CustomTokenSetValidator::MAX_SIZE`
 - WHEN Convert is submitted
 - THEN the response MUST refuse it with the same 512 KB limit the file path enforces
@@ -560,19 +548,19 @@ asked for that Nextcloud will not do.
 `utrecht-bridge.css` and Conduction's own apps read. The value rules MUST NOT be relaxed.
 
 #### Scenario: A component-prefix declaration is stored
-@e2e exclude Validator rule: PHPUnit CustomTokenSetValidatorTest::testTheConvertersComponentPrefixesAreAccepted
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit CustomTokenSetValidatorTest::testTheConvertersComponentPrefixesAreAccepted
 - GIVEN a converted set declaring `--utrecht-button-border-radius: 3px`
 - WHEN it is validated
 - THEN the declaration MUST be accepted and stored
 
 #### Scenario: The value gate is unchanged for the widened vocabulary
-@e2e exclude Validator rule: PHPUnit CustomTokenSetValidatorTest::testAComponentPrefixDoesNotLoosenTheValueGate
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit CustomTokenSetValidatorTest::testAComponentPrefixDoesNotLoosenTheValueGate
 - GIVEN a declaration `--utrecht-button-border-radius: 3px; background: url(x)`
 - WHEN it is validated
 - THEN it MUST be rejected by `isForbiddenValue()` exactly as a `--nldesign-*` declaration would be
 
 #### Scenario: An external url() never reaches the validator
-@e2e exclude Security path: PHPUnit TokenSetConverterServiceTest::testAnExternalUrlIsDroppedBeforeTheValidator
+@e2e exclude a pure data rule of the import: the CSS values written to the stored token file, which no page displays; proven by PHPUnit TokenSetConverterServiceTest::testAnExternalUrlIsDroppedBeforeTheValidator
 - GIVEN a theme declaring a logo token pointing at a remote host
 - WHEN it is converted and validated
 - THEN the converter MUST have dropped the declaration with reason `external-url-blocked`
@@ -580,42 +568,58 @@ asked for that Nextcloud will not do.
 
 ### Requirement: An admin SHALL be able to save edits as a new theme
 
-When an admin saves token edits while no token set is active (the admin works on Nextcloud's own
-theme), the system SHALL ask whether to save the edits as a new theme or to change the Nextcloud
-theme. Saving as a new theme SHALL store the edited tokens as a custom token set under the name
-the admin gives. The new set SHALL appear in the active token set list without a reload. Edited
-values that do not fit in a token set SHALL stay saved as overrides, and the system SHALL show the
-admin which values those are. Choosing to change the Nextcloud theme SHALL save the edits as
-overrides, as Save does today. An admin SHALL be able to switch the question off.
+When an admin saves token edits while no token set is active (the admin works on Nextcloud's own theme), the system SHALL ask whether to save the edits as a new theme or to change the Nextcloud theme. Saving as a new theme SHALL store the edited tokens as a custom token set under the name the admin gives. The new set SHALL appear in the active token set list without a reload, unless it changes the top bar's scripts; then the page SHALL reload as `token-set-apply-dialog` "The Page Reloads When The New Set Changes The Top Bar" describes, without asking about the edited rows, which the new theme holds. The theme is saved before its top bar is known, so with other unsaved work on the page it SHALL NOT reload and SHALL say to reload instead. Edited values that do not fit in a token set SHALL stay saved as overrides, and the system SHALL show the admin which values those are; before a reload it SHALL wait until they are saved. Choosing to change the Nextcloud theme SHALL save the edits as overrides, as Save does today. An admin SHALL be able to switch the question off.
 
 Rows: `aut-save-as-new-theme` (thematiq matrix).
 
 #### Scenario: Edits become a new named theme
-@e2e exclude Covered by Vitest in tests/vitest/admin-token-editor.spec.js ("creates the theme as it is ... and selects it"); the upload and the dropdown are mocked at the fetch boundary.
 - **GIVEN** no token set is active and the admin changed two table tokens
 - **WHEN** the admin saves, enters "Zuiddrecht tabellen" and chooses "Bewaren als nieuw thema"
 - **THEN** a custom token set "Zuiddrecht tabellen" holds both tokens
 - **AND** it appears in the active token set list without a reload
 
+#### Scenario: A new theme with another top bar reloads once it is saved
+- **GIVEN** the new theme changes the top bar's scripts and one edited value fits no token set
+- **WHEN** the admin saves the edits as a new theme
+- **THEN** the page reloads without asking about unsaved work
+- **AND** the reload waits until the leftover value is saved as an override of the new theme
+- **AND** after the reload the page shows the theme was created and applied, which values were kept as overrides, and that the page reloaded to show the new top bar
+
+#### Scenario: A new theme with another top bar does not reload over other unsaved work
+- **GIVEN** the new theme changes the top bar's scripts and the Layout panel holds choices waiting for Save
+- **WHEN** the admin saves the edits as a new theme
+- **THEN** the page does not reload
+- **AND** the admin sees 'Theme "{name}" created and set as the active theme. Reload the page to see it.'
+
 #### Scenario: Values that fit no token set stay as overrides
-@e2e exclude Covered by Vitest in tests/vitest/admin-token-editor.spec.js: the leftover is saved as an override of the new set and listed, or listed as not saved when that fails.
 - **GIVEN** an edit that a token set cannot hold
 - **WHEN** the admin saves the edits as a new theme
 - **THEN** that value stays saved as an override and the admin sees it listed
 
 #### Scenario: Changing the Nextcloud theme saves overrides
-@e2e exclude Covered by Vitest in tests/vitest/admin-token-editor.spec.js ("writes over the Nextcloud theme when asked to").
 - **WHEN** the admin chooses "Het Nextcloud-thema aanpassen"
 - **THEN** the edits are saved as overrides and no new token set is created
 
 #### Scenario: The question only comes on Nextcloud's own theme
-@e2e exclude Covered by Vitest in tests/vitest/admin-token-editor.spec.js ("saving on a token set" and "does not ask when told not to").
 - **GIVEN** a token set is active
 - **WHEN** the admin saves edits
 - **THEN** the system saves them without asking
 
 #### Scenario: A name already in use is refused
-@e2e exclude Covered by Vitest in tests/vitest/admin-token-editor.spec.js ("keeps the dialog open with the server refusal") and by the upload's 409 in PHPUnit.
 - **GIVEN** a custom token set named "Zuiddrecht tabellen" exists
 - **WHEN** the admin saves edits as a new theme with that name
 - **THEN** the system asks for another name and saves nothing
+
+### Requirement: A set keeps how it was made
+
+A stored custom set MUST keep its origin in its manifest entry: `{kind: "file", input}` for an upload or a multi-brand import, where `input` is the converter's input kind (`A` design tokens CSS, `B` W3C Design Tokens JSON, `C` Style Dictionary JSON, `D` NL Design CSS), `{kind: "colours"}` for the brand form and `{kind: "gallery"}` for a gallery install. A configuration bundle or a restored version MUST carry the origin over only in one of these shapes. The own sets table (the TqUploadSet board) MUST show it in a Made from column (File, Colours, Gallery) and on the line under the set's name: the declared version, when there is one, then "uploaded as <format>" or "made from colours". A set stored before the origin was kept shows no origin; nothing is invented, including no version for a set made from colours.
+
+#### Scenario: An upload names its format
+- **GIVEN** an admin uploads a W3C Design Tokens JSON file that declares version 3
+- **WHEN** the own sets table lists it
+- **THEN** Made from reads File and the line under its name reads "v3, uploaded as W3C Design Tokens JSON"
+
+#### Scenario: A bundle cannot put text in the table
+- **GIVEN** a bundle whose set carries `origin: {kind: "<b>evil</b>"}`
+- **WHEN** the bundle is imported
+- **THEN** the set is stored without an origin

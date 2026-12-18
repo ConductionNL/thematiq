@@ -82,9 +82,9 @@ class TokenSetService {
 	 * only `Capabilities`, the sharing this comment promises silently stopped
 	 * happening and the level was computed twice.
 	 *
-	 * @var ICache
+	 * @var TokenSetCatalogueLevel
 	 */
-	private ICache $wcagCache;
+	private TokenSetCatalogueLevel $wcagLevels;
 
 	/**
 	 * Local cache for a shipped set's audit warnings (see cachedShippedWarnings()).
@@ -105,7 +105,11 @@ class TokenSetService {
 		private readonly TokenSetRuntime $runtime,
 		private readonly TokenSetAudits $audits,
 	) {
-		$this->wcagCache = $runtime->cacheFactory->createDistributed(prefix: 'thematiq_wcag_level');
+		$this->wcagLevels = new TokenSetCatalogueLevel(
+			audits: $audits,
+			setFiles: $setFiles,
+			wcagCache: $runtime->cacheFactory->createDistributed(prefix: 'thematiq_wcag_level')
+		);
 		$this->warningsCache = $runtime->cacheFactory->createLocal(prefix: 'thematiq_set_warnings');
 	}//end __construct()
 
@@ -134,6 +138,23 @@ class TokenSetService {
 	protected function licenceConfig(): IConfig {
 		return $this->runtime->config;
 	}//end licenceConfig()
+
+	/**
+	 * How many token sets {@see self::getAvailableTokenSets()} lists, without building the catalogue.
+	 *
+	 * One entry per stylesheet in the release's `css/tokens/` and in the
+	 * runtime store, exactly the files the catalogue scans; the manifests,
+	 * the captured branding and the audits are not read.
+	 *
+	 * @return int The number of available token sets.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md
+	 */
+	public function countAvailableTokenSets(): int {
+		$files = $this->setFiles->files->fileNames(appPath: $this->getAppPath(), directory: 'css/tokens', store: $this->setFiles->store);
+
+		return count(array_filter($files, static fn (string $file): bool => str_ends_with($file, '.css') === true));
+	}//end countAvailableTokenSets()
 
 	/**
 	 * Get all available token sets with metadata.
@@ -168,6 +189,9 @@ class TokenSetService {
 				$tokenSets[] = $this->catalogueEntry(id: basename($file, '.css'), sources: $sources);
 			}
 		}
+
+		// Keep what this read audited for the next read after a cache flush.
+		$this->audits->stored()?->write(appPath: $appPath);
 
 		// Sort alphabetically by name.
 		usort($tokenSets, fn ($a, $b) => strcasecmp($a['name'], $b['name']));
@@ -232,14 +256,12 @@ class TokenSetService {
 				'name' => $entry['name'],
 				'design_system' => $entry['design_system'],
 				'theming' => $theming,
-				'wcagLevel' => $this->audits->audit->computeCachedWcagLevel(
-					cache: $this->wcagCache,
-					appPath: $appPath,
-					tokenSetId: $entry['id'],
-					tokenSetMeta: $entry
-				),
+				'wcagLevel' => $this->wcagLevels->level(appPath: $appPath, entry: $entry),
 			];
 		}//end foreach
+
+		// Keep the levels this read measured for the next read after a cache flush.
+		$this->audits->stored()?->write(appPath: $appPath);
 
 		return $catalogue;
 	}//end getPublicCatalogue()
@@ -430,6 +452,11 @@ class TokenSetService {
 	 * Without a `memcache.local` Nextcloud hands out a NullCache, and the
 	 * audits then run on every read, as they did before this cache.
 	 *
+	 * On a local cache miss (after a PHP-FPM restart, or once the hour is up)
+	 * the warnings come from AuditWarningsStore when the app's files are
+	 * unchanged, so the first read after a deploy does not audit every set
+	 * again (~3 s for the shipped catalogue).
+	 *
 	 * @param ListedTokenSet $set The set: its id, app path, merged manifest metadata and entry so far.
 	 *
 	 * @return array<int, mixed> The set's warnings, contrast first.
@@ -437,12 +464,14 @@ class TokenSetService {
 	 * @spec openspec/specs/token-sets/spec.md#requirement-incomplete-sets-are-surfaced-in-the-admin-dropdown
 	 */
 	private function cachedShippedWarnings(ListedTokenSet $set): array {
-		$css = $this->setFiles->files->read(appPath: $set->appPath, name: 'css/tokens/' . $set->id . '.css', store: $this->setFiles->store);
+		$fingerprint = $this->setFiles->files->fingerprint(appPath: $set->appPath, name: 'css/tokens/' . $set->id . '.css', store: $this->setFiles->store);
 		$key = $set->id . '-' . md5(
 			(string)json_encode(
 				[
 					$this->setFiles->appManager->getAppVersion('thematiq'),
-					md5((string)$css),
+					// The file's fingerprint, not its content: hashing every shipped
+					// set's CSS (~9 MB) meant reading all of it on each catalogue read.
+					$fingerprint,
 					$set->entry['design_system'],
 					($set->entry['theming'] ?? []),
 					$set->meta,
@@ -452,10 +481,18 @@ class TokenSetService {
 
 		$cached = $this->warningsCache->get(key: $key);
 		if (is_array($cached) === true) {
+			$this->audits->stored()?->keep(key: $key, warnings: $cached);
 			return $cached;
 		}
 
-		$warnings = $this->auditShippedSet(set: $set);
+		// The local cache empties on every PHP-FPM restart: take the warnings
+		// app data kept for the same inputs before auditing again.
+		$warnings = $this->audits->stored()?->get(appPath: $set->appPath, key: $key);
+		if ($warnings === null) {
+			$warnings = $this->auditShippedSet(set: $set);
+			$this->audits->stored()?->put(key: $key, warnings: $warnings);
+		}
+
 		$this->warningsCache->set(key: $key, value: $warnings, ttl: self::WARNINGS_CACHE_TTL);
 
 		return $warnings;
@@ -475,7 +512,7 @@ class TokenSetService {
 		// Shipped set: surface the same non-blocking WCAG contrast warning
 		// the apply dialog raises for a custom upload, so a sub-AA or
 		// unevaluated shipped set is not silently applied.
-		$warnings = $this->audits->audit->warningsFor(
+		$warnings = $this->audits->audit()->warningsFor(
 			appPath: $set->appPath,
 			id: $set->id,
 			designSystem: $set->entry['design_system'],
@@ -489,7 +526,7 @@ class TokenSetService {
 		// the existing ones keep their position in the list.
 		$warnings = array_merge(
 			$warnings,
-			$this->audits->vocabularyAudit->warningsFor(appPath: $set->appPath, id: $set->id, meta: $set->meta)
+			$this->audits->vocabularyAudit()->warningsFor(appPath: $set->appPath, id: $set->id, meta: $set->meta)
 		);
 
 		// ...and the typeface verdict, on the same channel. A set that names a
@@ -501,7 +538,7 @@ class TokenSetService {
 		// than left to notice.
 		$warnings = array_merge(
 			$warnings,
-			$this->audits->fontAudit->warningsFor(appPath: $set->appPath, id: $set->id, meta: $set->meta)
+			$this->audits->fontAudit()->warningsFor(appPath: $set->appPath, id: $set->id, meta: $set->meta)
 		);
 
 		return $warnings;

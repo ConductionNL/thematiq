@@ -1,0 +1,4 @@
+- [x] Flat content area and no navigation toggle on a La Frankendesk list page
+- [x] Index page padding 24px 32px 48px
+- [x] Trail above the title without the current crumb, title 36px line, buttons at the foot
+- [x] `tests/vitest/frankendeskWorkplace.spec.js` follows

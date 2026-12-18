@@ -93,7 +93,7 @@ class EmailThemingSettings {
 	 *
 	 * @return array{status: 422, body: array<string, mixed>}|null The 422 answer, or null when they are stored.
 	 */
-	private function footerRefusal(array $footer): array|null {
+	private function footerRefusal(array $footer): ?array {
 		try {
 			$this->emailThemingService->setFooterConfig($footer['orgName'], $footer['accessibilityUrl'], $footer['privacyUrl']);
 		} catch (FooterValidationException $e) {

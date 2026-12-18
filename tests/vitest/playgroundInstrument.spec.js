@@ -216,7 +216,7 @@ describe('the component instrument in the browser', { timeout: 20000 }, () => {
 	})
 
 	// Live check 2026-10-09 (component-scoped-tokens 8.8): with Primary button
-	// open, switching "Let the primary color drive every component" left the
+	// open, switching "Let the primary colour drive every component" left the
 	// rows on screen editable, because the lock refresh asked the clones, which
 	// carry no `data-token-row`, for a token name and unlocked them.
 	it('locks and unlocks the open component rows when the primary setting is switched', async () => {

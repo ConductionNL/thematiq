@@ -39,6 +39,7 @@ use ReflectionMethod;
  * @uses   \OCA\Thematiq\Service\CssParserService
  * @uses   \OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore
  * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
+ * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
  */
 class DarkPaletteChannelRoundingTest extends TestCase {
 
@@ -66,8 +67,8 @@ class DarkPaletteChannelRoundingTest extends TestCase {
 	/**
 	 * A normalised value scales to the same byte on every PHP version.
 	 *
-	 * @param float $unit     The normalised value.
-	 * @param int   $expected The byte.
+	 * @param float $unit The normalised value.
+	 * @param int $expected The byte.
 	 *
 	 * @return void
 	 */

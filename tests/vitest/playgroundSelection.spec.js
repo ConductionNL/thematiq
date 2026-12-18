@@ -110,6 +110,24 @@ describe('component instrument: the chips', () => {
 	})
 })
 
+describe('component instrument: the tab strip as a tablist', () => {
+	it('moves right and left, wrapping round at either end', () => {
+		expect(playground.nextTabIndex('ArrowRight', 0, 5)).toBe(1)
+		expect(playground.nextTabIndex('ArrowRight', 4, 5)).toBe(0)
+		expect(playground.nextTabIndex('ArrowLeft', 0, 5)).toBe(4)
+	})
+
+	it('jumps to the first and last tab with Home and End', () => {
+		expect(playground.nextTabIndex('Home', 3, 5)).toBe(0)
+		expect(playground.nextTabIndex('End', 1, 5)).toBe(4)
+	})
+
+	it('leaves every other key alone', () => {
+		expect(playground.nextTabIndex('Enter', 2, 5)).toBe(-1)
+		expect(playground.nextTabIndex('ArrowDown', 2, 5)).toBe(-1)
+	})
+})
+
 describe('component instrument: the rows under a component', () => {
 	const component = playground.componentById(inventory, 'primary-button')
 
@@ -165,20 +183,39 @@ describe('component instrument: the rows under a component', () => {
 })
 
 describe('component instrument: the URL hash', () => {
-	it("keeps the components panel's own hash while that panel is open", () => {
+	it('puts the chosen tab and component in the hash inside the components panel, and rests on its own', () => {
 		expect(playground.hashIn('components', 'status', 'primary-button')).toBe(
-			'#components',
+			'#preview=status/primary-button',
 		)
+		expect(playground.hashIn('components', 'status', playground.FULL_VIEW)).toBe(
+			'#preview=status/full-view',
+		)
+		expect(
+			playground.hashIn('components', 'content', playground.FULL_VIEW),
+		).toBe('#components')
 		expect(playground.hashIn('components', 'own', 'own')).toBe('#components/own')
+		expect(playground.hashIn('components', 'own', playground.FULL_VIEW)).toBe(
+			'#components/own',
+		)
+		expect(playground.hashIn('components', 'own', 'own-afvalkaart')).toBe(
+			'#preview=own/own-afvalkaart',
+		)
 		expect(playground.hashIn('motion', 'content', playground.FULL_VIEW)).toBe(
 			'#motion',
 		)
 		expect(playground.hashIn(null, 'status', 'primary-button')).toBe(
 			'#preview=status/primary-button',
 		)
-		expect(playground.hashIn('layout', 'content', playground.FULL_VIEW)).toBe(
-			playground.hashFor('content', playground.FULL_VIEW),
-		)
+		expect(
+			playground.hashIn('layout', 'content', playground.FULL_VIEW),
+		).toBeNull()
+	})
+
+	it('leaves the hash of a panel that does not hold the preview alone', () => {
+		expect(
+			playground.hashIn('groups', 'content', playground.FULL_VIEW),
+		).toBeNull()
+		expect(playground.hashIn('own-sets', 'status', 'primary-button')).toBeNull()
 	})
 
 	it('round-trips a selection', () => {

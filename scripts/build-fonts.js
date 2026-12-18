@@ -306,12 +306,44 @@ const FAMILIES = [
 		],
 	},
 	{
+		family: 'Carlito',
+		spdx: 'OFL-1.1',
+		copyright:
+			'2013 The Carlito Project Authors (https://github.com/googlefonts/carlito)',
+		upstream: '@fontsource/carlito 5.3.0',
+		note: 'Metric-compatible with Calibri, so a set that names Calibri (baarn) sets the same measure where Calibri is not installed. Upstream ships 400 and 700 only.',
+		faces: [
+			{
+				weight: 400,
+				style: 'normal',
+				local: 'Carlito',
+				file: 'carlito-latin-400-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 700,
+				style: 'normal',
+				local: 'Carlito Bold',
+				file: 'carlito-latin-700-normal',
+				formats: ['woff2'],
+			},
+		],
+	},
+	{
 		family: 'Roboto',
 		spdx: 'OFL-1.1',
 		copyright:
 			'2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)',
 		upstream: '@fontsource/roboto 5.3.0',
+		note: 'Light (300) is there for kvk, whose login intro and aside copy are set in it.',
 		faces: [
+			{
+				weight: 300,
+				style: 'normal',
+				local: 'Roboto Light',
+				file: 'roboto-latin-300-normal',
+				formats: ['woff2'],
+			},
 			{
 				weight: 400,
 				style: 'normal',
@@ -604,19 +636,179 @@ const FAMILIES = [
 			},
 		],
 	},
+	{
+		family: 'Nunito Sans',
+		spdx: 'OFL-1.1',
+		copyright:
+			'2016 The Nunito Sans Project Authors (https://github.com/Fonthausen/NunitoSans)',
+		upstream: '@fontsource/nunito-sans 5.3.1',
+		note: 'The open stand-in for Rijksoverheid Sans in the commonground set; 800 is the display line of the boards.',
+		faces: [
+			{
+				weight: 400,
+				style: 'normal',
+				local: 'Nunito Sans',
+				file: 'nunito-sans-latin-400-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 600,
+				style: 'normal',
+				local: 'Nunito Sans SemiBold',
+				file: 'nunito-sans-latin-600-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 700,
+				style: 'normal',
+				local: 'Nunito Sans Bold',
+				file: 'nunito-sans-latin-700-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 800,
+				style: 'normal',
+				local: 'Nunito Sans ExtraBold',
+				file: 'nunito-sans-latin-800-normal',
+				formats: ['woff2'],
+			},
+		],
+	},
+	{
+		family: 'Montserrat',
+		spdx: 'OFL-1.1',
+		copyright:
+			'2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)',
+		upstream: '@fontsource/montserrat 5.3.1',
+		note: 'The typeface office.eu serves itself, for the officeeu set; 700 is reserved for the biggest numbers.',
+		faces: [
+			{
+				weight: 400,
+				style: 'normal',
+				local: 'Montserrat',
+				file: 'montserrat-latin-400-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 500,
+				style: 'normal',
+				local: 'Montserrat Medium',
+				file: 'montserrat-latin-500-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 600,
+				style: 'normal',
+				local: 'Montserrat SemiBold',
+				file: 'montserrat-latin-600-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 700,
+				style: 'normal',
+				local: 'Montserrat Bold',
+				file: 'montserrat-latin-700-normal',
+				formats: ['woff2'],
+			},
+		],
+	},
+	{
+		family: 'Poppins',
+		spdx: 'OFL-1.1',
+		copyright:
+			'2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)',
+		upstream: '@fontsource/poppins 5.3.1',
+		note: 'The typeface proxy.nl serves itself, for the proxyservices set; 600 is its weight for headings and buttons.',
+		faces: [
+			{
+				weight: 400,
+				style: 'normal',
+				local: 'Poppins',
+				file: 'poppins-latin-400-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 500,
+				style: 'normal',
+				local: 'Poppins Medium',
+				file: 'poppins-latin-500-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 600,
+				style: 'normal',
+				local: 'Poppins SemiBold',
+				file: 'poppins-latin-600-normal',
+				formats: ['woff2'],
+			},
+		],
+	},
 ]
 
 /**
  * Bundled typefaces whose `@font-face` lives in another stylesheet, listed here
  * so the licence notice beside the binaries still names them.
  *
- * Empty since IBM Plex Mono moved into FAMILIES for the esdoornveen set. It
- * used to sit here because only `css/fonts-conduction.css`, a layer no design
+ * Holds Roboto Medium, which only the kvk override declares. IBM Plex Mono
+ * sat here until it moved into FAMILIES for the esdoornveen set, because only
+ * `css/fonts-conduction.css`, a layer no design
  * system linked (retired on 12 Oct 2026), declared it: generating the notice from the emitting table
  * alone had dropped it from `css/fonts/OFL.txt`. Keep the table for the next
  * family in that position.
  */
-const NOTICE_ONLY = []
+const NOTICE_ONLY = [
+	{
+		// Public Sans: the frankendesk set's own override
+		// (css/token-overrides/frankendesk.css) declares these faces, so they
+		// reach no other set.
+		family: 'Public Sans',
+		spdx: 'OFL-1.1',
+		copyright:
+			'2015 The Public Sans Project Authors (https://github.com/uswds/public-sans)',
+		upstream: '@fontsource/public-sans 5.3.0',
+		faces: [
+			{
+				weight: 400,
+				style: 'normal',
+				local: 'Public Sans',
+				file: 'public-sans-latin-400-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 500,
+				style: 'normal',
+				local: 'Public Sans Medium',
+				file: 'public-sans-latin-500-normal',
+				formats: ['woff2'],
+			},
+			{
+				weight: 700,
+				style: 'normal',
+				local: 'Public Sans Bold',
+				file: 'public-sans-latin-700-normal',
+				formats: ['woff2'],
+			},
+		],
+	},
+	{
+		// Roboto Medium: the kvk set's own override (css/token-overrides/kvk.css)
+		// declares this face, so it reaches no other set that names Roboto.
+		family: 'Roboto',
+		spdx: 'OFL-1.1',
+		copyright:
+			'2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)',
+		upstream: '@fontsource/roboto 5.3.0',
+		faces: [
+			{
+				weight: 500,
+				style: 'normal',
+				local: 'Roboto Medium',
+				file: 'roboto-latin-500-normal',
+				formats: ['woff2'],
+			},
+		],
+	},
+]
 
 /**
  * The notice file each licence's bundled families are named in, beside the
@@ -780,7 +972,10 @@ function renderNotice(dir, spdx, notice) {
 		if (ships === false) {
 			continue
 		}
-		lines.push(`${family.family}: Copyright ${family.copyright}`)
+		const line = `${family.family}: Copyright ${family.copyright}`
+		if (lines.includes(line) === false) {
+			lines.push(line)
+		}
 	}
 
 	return lines.join('\n') + '\n\n' + current.slice(index)

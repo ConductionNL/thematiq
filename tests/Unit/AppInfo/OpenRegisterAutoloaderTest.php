@@ -77,8 +77,8 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testSourceUsesNoPrivateOcAppApi(): void {
-		$source = (string) file_get_contents(__DIR__ . '/../../../lib/AppInfo/OpenRegisterAutoloader.php');
-		$code   = (string) preg_replace('#/\*.*?\*/|//[^\n]*#s', '', $source);
+		$source = (string)file_get_contents(__DIR__ . '/../../../lib/AppInfo/OpenRegisterAutoloader.php');
+		$code = (string)preg_replace('#/\*.*?\*/|//[^\n]*#s', '', $source);
 		$this->assertStringNotContainsString(needle: 'OC_App', haystack: $code);
 	}//end testSourceUsesNoPrivateOcAppApi()
 
@@ -110,6 +110,23 @@ class OpenRegisterAutoloaderTest extends TestCase {
 
 		$this->assertFalse(condition: (new OpenRegisterAutoloader())->ensure($appManager));
 	}//end testDisabledOpenRegisterDegradesToFalse()
+
+	/**
+	 * An enabled OpenRegister whose directory has no lib/ registers nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnAppDirectoryWithoutLibDegradesToFalse(): void {
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('isEnabledForAnyone')->with('openregister')->willReturn(true);
+		$appManager->expects($this->exactly(2))->method('getAppPath')->with('openregister')
+			->willReturn($this->appPath . '/lib/Fake/');
+		$before = count(spl_autoload_functions());
+
+		$this->assertFalse(condition: (new OpenRegisterAutoloader())->ensure($appManager));
+		$this->assertFalse(condition: (new OpenRegisterAutoloader())->ensure($appManager), message: 'Nothing was cached as registered.');
+		$this->assertCount(expectedCount: $before, haystack: spl_autoload_functions());
+	}//end testAnAppDirectoryWithoutLibDegradesToFalse()
 
 	/**
 	 * The loader only ever answers for OpenRegister's namespace.

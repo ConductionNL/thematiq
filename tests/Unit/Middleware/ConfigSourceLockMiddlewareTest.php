@@ -26,9 +26,12 @@ use OCA\Thematiq\Controller\PreviewController;
 use OCA\Thematiq\Controller\SettingsController;
 use OCA\Thematiq\Middleware\ConfigSourceLockMiddleware;
 use OCA\Thematiq\Service\ConfigSourceService;
+use OCA\Thematiq\Service\ConfigSourceSwitch;
 use OCA\Thematiq\Service\Exception\ConfigSourceLockedException;
 use OCA\Thematiq\Settings\Admin;
+use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
+use OCP\IConfig;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
@@ -53,9 +56,10 @@ class ConfigSourceLockMiddlewareTest extends TestCase {
 	private function middleware(string $method, bool $locked): ConfigSourceLockMiddleware {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getMethod')->willReturn($method);
-		$source = $this->createMock(originalClassName: ConfigSourceService::class);
-		$source->method('isLocked')->willReturn($locked);
-		$source->method('getSourcePath')->willReturn('/srv/branding');
+		$config = $this->createMock(originalClassName: IConfig::class);
+		$config->method('getSystemValueString')->willReturnMap([[ConfigSourceService::SOURCE_KEY, '', '/srv/branding']]);
+		$config->method('getSystemValueBool')->willReturnMap([[ConfigSourceService::LOCK_KEY, false, $locked]]);
+		$source = new ConfigSourceSwitch(config: $config);
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text, array $params = []) => vsprintf($text, $params));
 
@@ -97,6 +101,57 @@ class ConfigSourceLockMiddlewareTest extends TestCase {
 		$this->middleware(method: 'POST', locked: false)->beforeController($settings, 'setTokenSet');
 		$this->addToAssertionCount(count: 3);
 	}//end testReadsSessionActionsAndUnlockedPass()
+
+	/**
+	 * Another app's controller is never refused, even for a write while locked.
+	 *
+	 * @return void
+	 */
+	public function testOtherAppsControllerPassesWhileLocked(): void {
+		$controller = new class('files', $this->createMock(originalClassName: IRequest::class)) extends Controller {
+		};
+		$this->middleware(method: 'POST', locked: true)->beforeController($controller, 'setTokenSet');
+		$this->addToAssertionCount(count: 1);
+	}//end testOtherAppsControllerPassesWhileLocked()
+
+	/**
+	 * The middleware runs on every thematiq request: it must not depend on the
+	 * apply service, whose constructor graph is the whole bundle pipeline.
+	 *
+	 * @return void
+	 */
+	public function testMiddlewareDependsOnlyOnTheConfigSwitches(): void {
+		$types = array_map(
+			static fn (\ReflectionParameter $parameter): string => (string)$parameter->getType(),
+			(new ReflectionMethod(ConfigSourceLockMiddleware::class, '__construct'))->getParameters()
+		);
+
+		$this->assertNotContains(needle: ConfigSourceService::class, haystack: $types);
+		$this->assertContains(needle: ConfigSourceSwitch::class, haystack: $types);
+	}//end testMiddlewareDependsOnlyOnTheConfigSwitches()
+
+	/**
+	 * The switch reads the same config.php keys the service always did.
+	 *
+	 * @return void
+	 */
+	public function testSwitchNeedsBothASourceAndTheLock(): void {
+		$cases = [
+			['', true, null, false],
+			['  ', true, null, false],
+			['/srv/branding', false, '/srv/branding', false],
+			[' /srv/branding ', true, '/srv/branding', true],
+		];
+		foreach ($cases as [$path, $lock, $expectedPath, $expectedLocked]) {
+			$config = $this->createMock(originalClassName: IConfig::class);
+			$config->method('getSystemValueString')->willReturnMap([[ConfigSourceService::SOURCE_KEY, '', $path]]);
+			$config->method('getSystemValueBool')->willReturnMap([[ConfigSourceService::LOCK_KEY, false, $lock]]);
+			$switch = new ConfigSourceSwitch(config: $config);
+
+			$this->assertSame(expected: $expectedPath, actual: $switch->sourcePath());
+			$this->assertSame(expected: $expectedLocked, actual: $switch->isLocked());
+		}
+	}//end testSwitchNeedsBothASourceAndTheLock()
 
 	/**
 	 * Other exceptions pass through unchanged.

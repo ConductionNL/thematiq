@@ -50,7 +50,7 @@ async function mount(state) {
 	}
 	document.body.innerHTML = `
 		<div id="nldesign-settings" class="section">
-			<div class="nldesign-settings-header">
+			<div class="thematiq-version-card">
 				<h2>Thematiq</h2>
 				<a href="https://nldesignsystem.nl" id="nldesign-doc-link" target="_blank" rel="noopener noreferrer">Documentation</a>
 			</div>

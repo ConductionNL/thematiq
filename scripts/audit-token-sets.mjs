@@ -692,14 +692,22 @@ function bridgedSystems(root) {
 		.map((system) => system.id)
 }
 
-/** The font families a design system's own linked stylesheets declare. */
-function selfHostedFamilies(root, designSystem) {
+/**
+ * The font families a design system's own linked stylesheets declare, plus
+ * the set's own override stylesheet (css/token-overrides/<id>.css), which the
+ * renderer emits for that set alone.
+ */
+function selfHostedFamilies(root, designSystem, id = null) {
 	const families = new Set()
 	for (const system of designSystems(root)) {
 		if (system.id !== designSystem) {
 			continue
 		}
-		for (const stylesheet of system.stylesheets ?? []) {
+		const stylesheets = [...(system.stylesheets ?? [])]
+		if (id !== null) {
+			stylesheets.push(`token-overrides/${id}`)
+		}
+		for (const stylesheet of stylesheets) {
 			const path = join(root, 'css', `${stylesheet}.css`)
 			let css
 			try {
@@ -754,7 +762,7 @@ function coverageFor(root, id, meta, context) {
 			family = first === '' ? null : first
 		}
 	}
-	const hosted = selfHostedFamilies(root, designSystem)
+	const hosted = selfHostedFamilies(root, designSystem, id)
 	let fontKind = 'undeclared'
 	if (family === null || SYSTEM_FAMILIES.includes(family) === true) {
 		fontKind = 'system'

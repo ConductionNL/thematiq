@@ -27,7 +27,8 @@ use OCP\Settings\ISettings;
 /**
  * The header TqTheming draws over the whole Theming page: the title, the
  * breadcrumb, the intro and the page actions (Preview in my session and
- * Documentation).
+ * Documentation), and under it the tab strip of the page. An admin page carries
+ * no buildiq square.
  *
  * Nextcloud lists the blocks of a section by priority and draws its own
  * theming form at 5, so the header is a block of its own at 1 and comes
@@ -43,10 +44,13 @@ class PageHeader implements ISettings {
 	 *
 	 * @return TemplateResponse The template.
 	 *
-	 * @spec openspec/changes/admin-pages-as-the-tq-boards/specs/admin-settings/spec.md#requirement-the-admin-page-is-drawn-as-tqtheming-req-aset-101
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-is-drawn-as-tqtheming-req-aset-101
 	 */
 	public function getForm(): TemplateResponse {
-		return new TemplateResponse(Application::APP_ID, 'settings/page-header', []);
+		return new TemplateResponse(
+			Application::APP_ID,
+			'settings/page-header'
+		);
 	}//end getForm()
 
 	/**

@@ -1,3 +1,3 @@
 # Screens
 
-- TqMerkPerApp https://identity.conduction.nl/screens/board?id=thematiq/TqMerkPerApp
+- TqBrandPerApp https://identity.conduction.nl/screens/board?id=thematiq/TqBrandPerApp

@@ -14,13 +14,19 @@ import { test, expect, type Page } from '@playwright/test'
 import { activateTokenSet, openThemedPage } from './_token-css'
 import { requestToken } from '../workflows/_helpers'
 
-/** The admin page's fonts panel (TqLettertypen); its list is hidden until the panel is open. */
+/** The admin page's fonts panel (TqFonts); its list is hidden until the panel is open. */
 const THEMING_URL = '/settings/admin/theming#fonts'
 
 type LibraryFont = { name: string; licence?: string; roles?: string[] }
 
 /** Answer the uploaded-fonts request (and only that one) with `fonts`. */
 async function stubFonts(page: Page, fonts: unknown[]): Promise<void> {
+	// The page's first reads come with its render; the stub only works when the page fetches.
+	await page.addInitScript(() => {
+		;(
+			window as unknown as { ThematiqBootReadsOff: boolean }
+		).ThematiqBootReadsOff = true
+	})
 	await page.route(
 		(url) => url.pathname.endsWith('/apps/thematiq/settings/fonts'),
 		(route) =>

@@ -229,6 +229,7 @@ class GalleryInstallService implements GalleryInstallServiceInterface {
 			'css' => $converted['css'],
 			'theming' => ($converted['manifestEntry']['theming'] ?? []),
 			'logoAsset' => ($converted['logoAsset'] ?? null),
+			'origin' => ['kind' => 'gallery'],
 		];
 	}//end storeArguments()
 
@@ -431,6 +432,6 @@ class GalleryInstallService implements GalleryInstallServiceInterface {
 	 * @return string The message.
 	 */
 	private function refused(string $reason): string {
-		return $this->l10n->t('The file was refused, so nothing was installed: {reason}', ['reason' => $reason]);
+		return str_replace('{reason}', $reason, $this->l10n->t('The file was refused, so nothing was installed: {reason}'));
 	}//end refused()
 }//end class

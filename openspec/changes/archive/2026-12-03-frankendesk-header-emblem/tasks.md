@@ -1,0 +1,3 @@
+- [x] Emblem-only logo in both brand blocks for the frankendesk set
+- [x] Caption back to the theming name (drop the slogan switch)
+- [x] vitest pins the rules

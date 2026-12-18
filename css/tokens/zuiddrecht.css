@@ -51,6 +51,10 @@
 
 	/* Logo image */
 	--nldesign-logo-url: url('../../img/logos/zuiddrecht.svg');
+	/* Login card logo box. */
+	--thematiq-login-logo-top: 28px;
+	--thematiq-login-logo-box-width: 200px;
+	--thematiq-login-logo-height: 44px;
 	/* The logo is a wordmark, 4.7 times as wide as it is high. In Nextcloud's
 	 * 62px slot it would be 13px high; 150px gives it 32px. */
 	--nldesign-logo-width: 150px;
@@ -157,10 +161,12 @@
 	--nldesign-component-navigation-active-background-color: #CC0000;
 	--nldesign-component-navigation-active-color: #A30000;
 
-	/* The count badge, red in the navigation only (white on it is 5.89:1).
-	 * Every other counter keeps the primary blue. */
-	--nldesign-component-navigation-badge-background-color: #CC0000;
-	--nldesign-component-navigation-badge-color: #ffffff;
+	/* The count badge in the navigation: the light primary with the deep
+	 * primary figures (7.88:1), like every other counter. Red is the alert
+	 * colour, and a red count on Notes, Contacts, Tasks, Talk, Deck and
+	 * Tables read as an alert (15 Dec 2026 design audit). */
+	--nldesign-component-navigation-badge-background-color: #EAF0F7;
+	--nldesign-component-navigation-badge-color: #234A78;
 
 	/* The workspace: a grey surface that white cards sit on. Cards get a
 	 * hairline border and a very light shadow (4% ink). */
@@ -237,13 +243,14 @@
 	--nldesign-website-logo-height: 50px;
 	--nldesign-website-logo-width: 234px;
 	--nldesign-website-logo-text-size: 0;
-	/* The hero on the website: a light ground with dark type (14.88:1) and
+	/* The hero on the website: a light ground with dark type and
 	 * the emblem in grey as a faint watermark. The portal names the grey
 	 * emblem in --nldesign-emblem-grey-url and the coloured one in
-	 * --nldesign-emblem-url. */
+	 * --nldesign-emblem-url. The type is the site's ink #1A1A1A (15.17:1), as
+	 * board Home draws "Wat wilt u regelen?". */
 	--nldesign-hero-background-color: #EAF0F7;
-	--nldesign-hero-title-color: #1B1C1D;
-	--nldesign-hero-body-color: #1B1C1D;
+	--nldesign-hero-title-color: #1A1A1A;
+	--nldesign-hero-body-color: #1A1A1A;
 	--nldesign-hero-decoration-image: var(--nldesign-emblem-grey-url, var(--nldesign-emblem-url));
 	/* THE SIGNED-IN PAGES (openspec/changes/zuiddrecht-website-type-and-controls),
 	 * as the Mijn Zuiddrecht boards draw them. Read by css/public-bridge.css
@@ -271,7 +278,7 @@
 	--nldesign-website-badge-border-radius: 14px;
 	/* 28px high with its 2px padding and 1px edge: 15px text in 600, 12px
 	 * either side
-	 * (Machtigingen "Wacht op antwoord", MijnTaken "Nog 3 dagen"). */
+	 * (Authorisations "Wacht op antwoord", MyTasks "Nog 3 dagen"). */
 	--nldesign-website-badge-font-size: 15px;
 	--nldesign-website-badge-line-height: 22px;
 	--nldesign-website-badge-padding-inline: 12px;
@@ -296,16 +303,16 @@
 	--nldesign-website-card-border-color: #D3D8DF;
 
 	/* THE PUBLIC SITE (openspec/changes/zuiddrecht-site-page-title-notice-surface),
-	 * as the Kop, Home and Contentpagina boards draw it. Read by
+	 * as the Header, Home and ContentPage boards draw it. Read by
 	 * css/public-bridge.css and by the portal's own site stylesheet only.
 	 * A content page's title: 44px (2.75rem) on a 1.15 line, said for the h1
 	 * the site draws above the page's own heading scale. The lead paragraph
-	 * under it is 21px (Contentpagina), the running text 17px. */
+	 * under it is 21px (ContentPage), the running text 17px. */
 	--nldesign-website-page-title-size: 2.75rem;
 	--nldesign-website-page-title-line-height: 1.15;
 	--nldesign-website-lead-font-size: 21px;
 	--nldesign-website-content-font-size: 17px;
-	/* The site's columns (Kop, Home, Contentpagina): the page 1328px wide
+	/* The site's columns (Header, Home, ContentPage): the page 1328px wide
 	 * with a 24px gutter, so the content is 1280px; the header's row is the
 	 * same 1280px with no gutter of its own, and a band that opens a page is
 	 * 1280px too. */
@@ -315,10 +322,10 @@
 	--nldesign-website-header-max-width: 1280px;
 	--nldesign-website-header-gutter: 0px;
 	/* The menu item on screen: a blue bar in the red line under the menu
-	 * (Kop), not above it. */
+	 * (Header), not above it. */
 	--nldesign-website-nav-current-in-line: 1;
 	--nldesign-website-nav-current-color: #3669A5;
-	/* Buttons on the site are semibold (Kop "Mijn Zuiddrecht", Home). */
+	/* Buttons on the site are semibold (Header "Mijn Zuiddrecht", Home). */
 	--nldesign-website-button-font-weight: 600;
 	/* The site's grey text is darker than the workplace's #5E6168: #4A4A4A,
 	 * 8.86:1 on white, 8.19:1 on the site's surface #F4F6F9 and 6.83:1 on
@@ -335,12 +342,21 @@
 	 * the workplace's #F5F6F8. Ink on it 16.08:1, muted text 5.73:1, the
 	 * link blue 5.21:1 and the dark red 7.58:1. */
 	--nldesign-color-surface: #F4F6F9;
-	/* The attention strip ("Let op" on the Home and MijnOverzicht boards):
+	/* The attention strip ("Let op" on the Home and MyOverview boards):
 	 * a soft yellow with an amber border and ink on it, 15.95:1. The plain
 	 * notice above stays light blue; the boards draw both. */
 	--nldesign-website-attention-background-color: #FFF4DE;
 	--nldesign-website-attention-border-color: #E8C77D;
 	--nldesign-website-attention-color: #1A1A1A;
+	/* The site's ink: the boards draw #1A1A1A for body text, headings and the
+	 * lead, a step darker than the workplace's #1B1C1D. 16.08:1 on the
+	 * surface, 17.40:1 on white. */
+	--nldesign-website-color-text: #1A1A1A;
+	/* The error melding ("Storing" on the Home board): a pale red ground with
+	 * a soft red line, as the board draws it. Ink on it 15.24:1, the dark red
+	 * #A30000 7.19:1. The badge wash (#FCEDEC) would have been one step off. */
+	--nldesign-website-alert-error-background-color: #FDECEC;
+	--nldesign-website-alert-error-border-color: #E3A1A1;
 
 	/* The set follows Cunningham's cards: a dashboard card carries its title and
 	 * body on one surface, with no rule between them (as the lasuite and

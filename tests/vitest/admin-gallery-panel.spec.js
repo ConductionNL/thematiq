@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The theme gallery panel (js/admin-gallery-panel.js, the TqGalerij board):
+ * The theme gallery panel (js/admin-gallery-panel.js, the TqGallery board):
  * the header line from what admin.js loaded of the gallery and the upstream
  * check, and the breadcrumb's short name.
  *
@@ -16,7 +16,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const PAGE = `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
-		<div class="thematiq-page-header__actions"></div>
+		<div id="thematiq-lead-line"></div>
+		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
 	</section>
@@ -68,8 +69,7 @@ describe('Theme gallery panel', () => {
 		delete document.documentElement.dataset.thematiqOpenPanel
 	})
 
-	const intro = () =>
-		document.querySelector('.thematiq-page-header__intro').textContent
+	const intro = () => document.querySelector('#thematiq-lead-line').textContent
 
 	it('opens with the title, the short crumb, and the gallery off', () => {
 		expect(

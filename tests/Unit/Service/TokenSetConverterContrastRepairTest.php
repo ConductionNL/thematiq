@@ -156,6 +156,54 @@ class TokenSetConverterContrastRepairTest extends TestCase {
 	}//end testRepairsOnlyWhatFails()
 
 	/**
+	 * A repaired token's `-rgb` companion is rewritten to the repaired channels.
+	 *
+	 * @return void
+	 */
+	public function testARepairedTokenRewritesItsRgbCompanion(): void {
+		$repair = new ConverterColourRepair(contrast: new ContrastService());
+		$table = json_decode((string)file_get_contents(\dirname(__DIR__, 3) . '/scripts/mapping/nlds-to-nextcloud.json'), true);
+		$manifest = [];
+		$report = [];
+
+		$semantic = $repair->repairContrast(
+			semantic: ['--nldesign-color-primary' => '#f0b800', '--nldesign-color-primary-rgb' => '240, 184, 0', '--nldesign-color-text' => '#333333'],
+			table: $table,
+			manifest: $manifest,
+			report: $report
+		);
+
+		$hex = ltrim($semantic['--nldesign-color-primary'], '#');
+		$this->assertNotSame(expected: 'f0b800', actual: $hex);
+		$this->assertSame(
+			expected: hexdec(substr($hex, 0, 2)) . ', ' . hexdec(substr($hex, 2, 2)) . ', ' . hexdec(substr($hex, 4, 2)),
+			actual: $semantic['--nldesign-color-primary-rgb']
+		);
+	}//end testARepairedTokenRewritesItsRgbCompanion()
+
+	/**
+	 * A table without a contrast-repair spec leaves both layers as they are and reports nothing.
+	 *
+	 * @return void
+	 */
+	public function testWithoutARepairSpecNothingChanges(): void {
+		$repair = new ConverterColourRepair(contrast: new ContrastService());
+		$manifest = [];
+		$report = [];
+		$semantic = ['--nldesign-color-primary' => '#f0b800'];
+		$component = ['--nldesign-button-color' => '#f0f0f0'];
+
+		$this->assertSame(expected: $semantic, actual: $repair->repairContrast(semantic: $semantic, table: [], manifest: $manifest, report: $report));
+		$this->assertSame(
+			expected: $semantic,
+			actual: $repair->repairContrast(semantic: $semantic, table: ['contrastRepair' => ['pairs' => 'none']], manifest: $manifest, report: $report)
+		);
+		$this->assertSame(expected: $component, actual: $repair->repairComponents(component: $component, semantic: $semantic, table: [], report: $report));
+		$this->assertSame(expected: [], actual: $report);
+		$this->assertSame(expected: [], actual: $manifest);
+	}//end testWithoutARepairSpecNothingChanges()
+
+	/**
 	 * A primary that reaches 4.5:1 on the light primary and its hover writes no light-text step.
 	 *
 	 * @spec openspec/specs/primary-light-text-step/spec.md#requirement-text-on-the-light-primary-reaches-451

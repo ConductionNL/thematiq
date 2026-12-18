@@ -111,9 +111,18 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 	 * added by change `token-set-licence-gate` (an administrator states that
 	 * this organisation may use a restricted token set, or takes that back).
 	 *
+	 * `setup_completed` and `setup_skipped` added by change `first-time-setup`
+	 * (an administrator applied the first-time setup, or skipped it).
+	 *
+	 * `custom_css_written`, `custom_css_rejected` (custom-css-freeform) and
+	 * `theming_sync_reset` (the Nextcloud theme reset) were logged before they
+	 * were listed here, so their entries were dropped (#2576).
+	 *
+	 * Public so ThemingAuditVocabularyTest can check every call site against it.
+	 *
 	 * @var array<int, string>
 	 */
-	private const VOCABULARY = [
+	public const VOCABULARY = [
 		'token_set_changed',
 		'toggle_changed',
 		'overrides_written',
@@ -122,6 +131,7 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 		'custom_set_uploaded',
 		'custom_set_deleted',
 		'theming_sync_applied',
+		'theming_sync_reset',
 		'config_imported',
 		'preview_published',
 		'group_theming_changed',
@@ -132,7 +142,20 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 		'token_deprecation_changed',
 		'restricted_set_confirmed',
 		'restricted_set_confirmation_withdrawn',
+		'setup_completed',
+		'setup_skipped',
+		'custom_css_written',
+		'custom_css_rejected',
 	];
+
+	/**
+	 * Actions that record a refused write: nothing changed, so no version is
+	 * kept. A version would only push a real one out of the cap and offer a
+	 * restore that changes nothing.
+	 *
+	 * @var array<int, string>
+	 */
+	private const NO_VERSION = ['custom_css_rejected'];
 
 	/**
 	 * Context keys that are never copied verbatim into the persisted entry —
@@ -222,7 +245,8 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 	 * Keep the configuration this change produced, so the entry can be
 	 * restored later. A capture that fails leaves the entry without a
 	 * versionId and never blocks it (openspec/specs/theme-versions/spec.md).
-	 * A versionId the context carried is never kept.
+	 * A versionId the context carried is never kept, and a refused write
+	 * (NO_VERSION) keeps no version.
 	 *
 	 * @param array<string, mixed> $entry The built entry.
 	 * @param string $action The audited action.
@@ -231,6 +255,10 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 	 */
 	private function withVersion(array $entry, string $action): array {
 		unset($entry['versionId']);
+		if (in_array($action, self::NO_VERSION, true) === true) {
+			return $entry;
+		}
+
 		try {
 			$versionId = $this->versionService->capture(auditAction: $action, actor: (string)$entry['actor']);
 			if ($versionId !== null) {
@@ -358,30 +386,47 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 			'action' => $action,
 		];
 
-		$oldRaw = ($context['old'] ?? null);
-		$newRaw = ($context['new'] ?? null);
-		$oldIsCss = (($context['oldIsCss'] ?? false) === true);
-		$newIsCss = (($context['newIsCss'] ?? false) === true);
-
-		$entry['old'] = $this->summarizeValue(value: $oldRaw, isCss: $oldIsCss);
-		$entry['new'] = $this->summarizeValue(value: $newRaw, isCss: $newIsCss);
-
-		if (is_array($oldRaw) === true && is_array($newRaw) === true && $oldIsCss === false && $newIsCss === false) {
-			$entry['changed'] = (new AuditArrayDiff())->changed(old: $oldRaw, new: $newRaw);
-		}
-
-		foreach ($context as $key => $value) {
-			if (in_array($key, self::RESERVED_CONTEXT_KEYS, true) === true) {
-				continue;
-			}
-
-			$entry[$key] = $value;
-		}
+		$entry = array_merge($entry, $this->valueSummaries(context: $context), $this->copiedContext(context: $context));
 
 		$entry['tokenSetVersion'] = $this->resolveTokenSetVersion(context: $context);
 
 		return $entry;
 	}//end buildEntry()
+
+	/**
+	 * The summaries of the old and new value, and the changed identities when both are plain arrays.
+	 *
+	 * @param array<string, mixed> $context The caller-supplied context.
+	 *
+	 * @return array<string, mixed> The `old`, `new` and, where owed, `changed` keys.
+	 */
+	private function valueSummaries(array $context): array {
+		$oldRaw = ($context['old'] ?? null);
+		$newRaw = ($context['new'] ?? null);
+		$oldIsCss = (($context['oldIsCss'] ?? false) === true);
+		$newIsCss = (($context['newIsCss'] ?? false) === true);
+
+		$summaries = [
+			'old' => $this->summarizeValue(value: $oldRaw, isCss: $oldIsCss),
+			'new' => $this->summarizeValue(value: $newRaw, isCss: $newIsCss),
+		];
+		if (is_array($oldRaw) === true && is_array($newRaw) === true && $oldIsCss === false && $newIsCss === false) {
+			$summaries['changed'] = (new AuditArrayDiff())->changed(old: $oldRaw, new: $newRaw);
+		}
+
+		return $summaries;
+	}//end valueSummaries()
+
+	/**
+	 * The context keys that are copied into the entry as given.
+	 *
+	 * @param array<string, mixed> $context The caller-supplied context.
+	 *
+	 * @return array<string, mixed> The context without the reserved keys.
+	 */
+	private function copiedContext(array $context): array {
+		return array_diff_key($context, array_flip(self::RESERVED_CONTEXT_KEYS));
+	}//end copiedContext()
 
 	/**
 	 * Resolve the acting identity: session uid, else `cli` for occ/CLI

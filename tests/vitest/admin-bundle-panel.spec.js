@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The Configuration bundle panel (js/admin-bundle-panel.js, the TqBundel
+ * The Configuration bundle panel (js/admin-bundle-panel.js, the TqBundle
  * board): what the bundle holds, and the header's download and upload.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -30,7 +30,8 @@ const BUNDLE = {
 const PAGE = `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
-		<div class="thematiq-page-header__actions"></div>
+		<div id="thematiq-lead-line"></div>
+		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
 	</section>
@@ -114,14 +115,35 @@ describe('Configuration bundle panel', () => {
 		document
 			.getElementById('nldesign-config-bundle-upload-btn')
 			.addEventListener('click', pressed)
-		const buttons = document.querySelectorAll(
-			'.thematiq-page-header__actions button',
-		)
+		const buttons = document.querySelectorAll('#thematiq-tab-actions button')
 		expect([...buttons].map((b) => b.textContent)).toEqual([
 			'Download configuration',
 			'Upload configuration',
 		])
+		expect([...buttons].map((b) => b.dataset.thematiqIcon)).toEqual([
+			'download',
+			'upload',
+		])
 		buttons[1].click()
 		expect(pressed).toHaveBeenCalledTimes(1)
+	})
+
+	it('has focus on the header upload button when it presses the hidden one', () => {
+		// jsdom, like Safari, does not focus a clicked button.
+		let focused = null
+		document
+			.getElementById('nldesign-config-bundle-upload-btn')
+			.addEventListener('click', () => {
+				focused = document.activeElement
+			})
+		const upload = document.querySelectorAll('#thematiq-tab-actions button')[1]
+		document.activeElement.blur()
+
+		upload.click()
+
+		expect(focused).toBe(upload)
+		expect(upload.dataset.thematiqPresses).toBe(
+			'nldesign-config-bundle-upload-btn',
+		)
 	})
 })

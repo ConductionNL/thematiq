@@ -425,4 +425,155 @@ class BrandingPackageServiceTest extends TestCase {
 		file_put_contents($package . '/REVISION', 'abc');
 		$this->assertNotSame(expected: $first, actual: $reader->hash(path: $package));
 	}//end testHashChangesWithContentOnly()
+	/**
+	 * Rewrite the exported package's bundle.json through a callback.
+	 *
+	 * @param string $package The package directory.
+	 * @param callable $change Takes and returns the decoded bundle.
+	 *
+	 * @return void
+	 */
+	private function rewriteBundle(string $package, callable $change): void {
+		$bundle = json_decode((string)file_get_contents($package . '/bundle.json'), true);
+		file_put_contents($package . '/bundle.json', json_encode($change($bundle)));
+	}//end rewriteBundle()
+
+	/**
+	 * A package that cannot be read is invalid, with the reader's message under `package`.
+	 *
+	 * @return void
+	 */
+	public function testUnreadablePackageIsInvalid(): void {
+		$result = $this->service()->import(path: $this->dir . '/missing', dryRun: true);
+
+		$this->assertFalse(condition: $result['valid']);
+		$this->assertTrue(condition: $result['dryRun']);
+		$this->assertSame(expected: 'package', actual: $result['errors'][0]['section']);
+		$this->assertStringContainsString(needle: 'does not exist', haystack: $result['errors'][0]['message']);
+		$this->assertSame(expected: [], actual: $this->imported);
+	}//end testUnreadablePackageIsInvalid()
+
+	/**
+	 * The bundle service's own dry-run errors refuse the package and nothing is applied.
+	 *
+	 * @return void
+	 */
+	public function testBundleValidationErrorsRefuseThePackage(): void {
+		$package = $this->dir . '/branding';
+		$this->service()->export(dir: $package);
+
+		$this->bundleService = $this->createMock(originalClassName: ConfigBundleService::class);
+		$this->bundleService->expects($this->once())->method('import')
+			->with($this->isType('array'), true)
+			->willReturn(['valid' => false, 'errors' => [['section' => 'config', 'message' => 'Bad config.']]]);
+
+		$result = $this->service()->import(path: $package);
+
+		$this->assertFalse(condition: $result['valid']);
+		$this->assertContains(needle: ['section' => 'config', 'message' => 'Bad config.'], haystack: $result['errors']);
+		$this->assertSame(expected: [], actual: $this->stored);
+	}//end testBundleValidationErrorsRefuseThePackage()
+
+	/**
+	 * A font manifest that is not a list stores no fonts but still applies the bundle.
+	 *
+	 * @return void
+	 */
+	public function testNonArrayFontManifestStoresNoFonts(): void {
+		$package = $this->dir . '/branding';
+		$this->service()->export(dir: $package);
+		$this->rewriteBundle(package: $package, change: function (array $bundle): array {
+			$bundle['customFonts']['manifest'] = 'none';
+			return $bundle;
+		});
+
+		$result = $this->service()->import(path: $package);
+
+		$this->assertTrue(condition: $result['valid'], message: json_encode($result['errors'] ?? []));
+		$this->assertSame(expected: [], actual: $this->stored);
+	}//end testNonArrayFontManifestStoresNoFonts()
+
+	/**
+	 * A package that would take the server over the font limit is refused.
+	 *
+	 * @return void
+	 */
+	public function testPackageOverTheFontLimitIsRefused(): void {
+		$package = $this->dir . '/branding';
+		$this->service()->export(dir: $package);
+		for ($i = 0; $i < FontValidator::MAX_FONTS; $i++) {
+			$this->manifest['custom-other-' . $i] = ['name' => 'Other ' . $i, 'role' => 'body', 'size' => 8];
+		}
+
+		$result = $this->service()->import(path: $package);
+
+		$this->assertFalse(condition: $result['valid']);
+		$this->assertSame(
+			expected: ['section' => 'customFonts', 'message' => 'The package would take the server over ' . FontValidator::MAX_FONTS . ' fonts.'],
+			actual: end($result['errors'])
+		);
+		$this->assertSame(expected: [], actual: $this->stored);
+	}//end testPackageOverTheFontLimitIsRefused()
+
+	/**
+	 * A manifest entry that is not an object has no name, so the font is refused.
+	 *
+	 * @return void
+	 */
+	public function testNonArrayFontEntryIsRefusedForItsName(): void {
+		$package = $this->dir . '/branding';
+		$this->service()->export(dir: $package);
+		$this->rewriteBundle(package: $package, change: function (array $bundle): array {
+			$bundle['customFonts']['manifest']['custom-corporate'] = 'Corporate';
+			return $bundle;
+		});
+
+		$result = $this->service()->import(path: $package);
+
+		$this->assertFalse(condition: $result['valid']);
+		$this->assertSame(expected: 'custom-corporate', actual: $result['errors'][0]['id']);
+		$this->assertSame(expected: 'fonts/custom-corporate.woff2: A font display name is required.', actual: $result['errors'][0]['message']);
+	}//end testNonArrayFontEntryIsRefusedForItsName()
+
+	/**
+	 * A font whose id does not match its name is refused.
+	 *
+	 * @return void
+	 */
+	public function testFontIdNotMatchingItsNameIsRefused(): void {
+		$package = $this->dir . '/branding';
+		$this->service()->export(dir: $package);
+		$this->rewriteBundle(package: $package, change: function (array $bundle): array {
+			$bundle['customFonts']['manifest']['custom-corporate']['name'] = 'Something Else';
+			return $bundle;
+		});
+
+		$result = $this->service()->import(path: $package);
+
+		$this->assertFalse(condition: $result['valid']);
+		$this->assertSame(
+			expected: ['section' => 'customFonts', 'id' => 'custom-corporate', 'message' => 'The font id custom-corporate does not match its name "Something Else".'],
+			actual: $result['errors'][0]
+		);
+		$this->assertSame(expected: [], actual: $this->stored);
+	}//end testFontIdNotMatchingItsNameIsRefused()
+
+	/**
+	 * A font already on the server under the same id is deleted before the package's copy is stored.
+	 *
+	 * @return void
+	 */
+	public function testExistingFontIsReplaced(): void {
+		$package = $this->dir . '/branding';
+		$this->service()->export(dir: $package);
+		$this->fontService->method('getEntry')->willReturnCallback(
+			fn (string $id): ?array => ($id === 'custom-corporate' ? ['name' => 'Corporate'] : null)
+		);
+		$this->fontService->expects($this->once())->method('delete')->with('custom-corporate');
+
+		$result = $this->service()->import(path: $package);
+
+		$this->assertTrue(condition: $result['valid'], message: json_encode($result['errors'] ?? []));
+		$this->assertCount(expectedCount: 2, haystack: $this->stored);
+	}//end testExistingFontIsReplaced()
 }//end class

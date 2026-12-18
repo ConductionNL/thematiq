@@ -439,34 +439,28 @@ for (const [id, want] of Object.entries(SETS)) {
 	})
 
 	describe(id + ': the overrides', () => {
-		it('sets the dark page and surface in both dark scopes', () => {
-			for (const scope of [OVERRIDES.media, OVERRIDES.explicit]) {
+		it('gets the dark page and surface from the generator, not by hand', () => {
+			for (const scope of [GENERATED.media, GENERATED.explicit]) {
 				expect(scope['--color-background-plain']).toBe('#121315')
+				expect(scope['--color-background-plain-text']).toBe(
+					'var(--color-main-text)',
+				)
 				expect(scope[SURFACE]).toBe('#121315')
 				expect(luminance(scope[SURFACE])).toBeLessThan(
 					luminance(MAIN_BACKGROUND.dark),
 				)
 			}
+			for (const scope of [OVERRIDES.media, OVERRIDES.explicit]) {
+				expect(scope?.[SURFACE]).toBeUndefined()
+				expect(scope?.['--color-background-plain']).toBeUndefined()
+			}
 		})
 
-		it('gives the wordmark 200 by 44 pixels on the login card', () => {
-			const decls = {}
-			postcss.parse(OVERRIDES_CSS).walkRules((rule) => {
-				if (
-					rule.selectors
-						.map((s) => s.trim())
-						.includes('#body-login .guest-box.login-box::after')
-				) {
-					rule.walkDecls((d) => {
-						decls[d.prop] = d.value + (d.important ? ' !important' : '')
-					})
-				}
-			})
-			expect(decls).toEqual({
-				top: '28px !important',
-				width: '200px !important',
-				height: '44px !important',
-			})
+		it('gives the wordmark 200 by 44 pixels on the login card, by tokens', () => {
+			expect(LIGHT['--thematiq-login-logo-top']).toBe('28px')
+			expect(LIGHT['--thematiq-login-logo-box-width']).toBe('200px')
+			expect(LIGHT['--thematiq-login-logo-height']).toBe('44px')
+			expect(OVERRIDES_CSS).not.toMatch(/login-box::after/)
 		})
 
 		it('writes ink on the solid accent only where white would fail', () => {
@@ -609,7 +603,7 @@ describe('the public bridge hands the website its own corners and heading face',
 		expect(readers).toEqual(['css/public-bridge.css'])
 	})
 
-	it('gives every heading level the set heading face before its text face', () => {
+	it('gives every heading level the website heading face, then the set heading face, before its text face', () => {
 		for (const role of [
 			'--utrecht-heading-font-family',
 			'--utrecht-heading-1-font-family',
@@ -617,7 +611,7 @@ describe('the public bridge hands the website its own corners and heading face',
 			'--utrecht-heading-3-font-family',
 		]) {
 			expect(flat(BRIDGE[role]), role).toBe(
-				'var( --nldesign-component-heading-font-family, var(--nldesign-font-family, system-ui, sans-serif) )',
+				'var( --nldesign-website-heading-font-family, var( --nldesign-component-heading-font-family, var(--nldesign-font-family, system-ui, sans-serif) ) )',
 			)
 		}
 	})

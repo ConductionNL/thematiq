@@ -29,7 +29,11 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\Group\ISubAdmin;
+use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
+use OCP\IUserManager;
 
 /**
  * Admin-only controller exposing the theming audit trail: the most recent
@@ -65,6 +69,10 @@ class AuditController extends Controller {
 	 * @param ThemingAuditServiceInterface $auditService The theming audit trail service.
 	 * @param ThemeVersionService $versionService The kept configuration versions.
 	 * @param ThemeVersionRestoreServiceInterface $restoreService Previews and restores a version.
+	 * @param IUserManager $userManager Names the acting user.
+	 * @param IGroupManager $groupManager Tells an administrator from a sub-admin.
+	 * @param ISubAdmin $subAdmin The groups a sub-admin manages.
+	 * @param IL10N $l10n Translates the Who line.
 	 */
 	public function __construct(
 		string $appName,
@@ -72,6 +80,10 @@ class AuditController extends Controller {
 		ThemingAuditServiceInterface $auditService,
 		private readonly ThemeVersionService $versionService,
 		private readonly ThemeVersionRestoreServiceInterface $restoreService,
+		private readonly IUserManager $userManager,
+		private readonly IGroupManager $groupManager,
+		private readonly ISubAdmin $subAdmin,
+		private readonly IL10N $l10n,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 		$this->auditService = $auditService;
@@ -136,14 +148,106 @@ class AuditController extends Controller {
 	 *
 	 * @param int $limit Requested entry count (default 20, hard-capped at 200).
 	 *
-	 * @return JSONResponse `{ entries: [...] }`.
+	 * @return JSONResponse `{ entries: [...], versionBytes: int }`: each entry
+	 *                      also names who acted (actorName, actorRole), and
+	 *                      versionBytes is what the kept versions take.
 	 *
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-admin-audit-endpoints
 	 */
 	#[AuthorizedAdminSetting(Admin::class)]
 	public function list(int $limit = 20): JSONResponse {
-		return new JSONResponse(['entries' => $this->auditService->getRecent(limit: $this->capLimit(limit: $limit))]);
+		$who = [];
+		$entries = [];
+		foreach ($this->auditService->getRecent(limit: $this->capLimit(limit: $limit)) as $entry) {
+			$actor = (string)($entry['actor'] ?? '');
+			$who[$actor] ??= $this->describeActor(actor: $actor);
+			$entries[] = array_merge($entry, $who[$actor]);
+		}
+
+		return new JSONResponse(['entries' => $entries, 'versionBytes' => $this->versionService->totalBytes()]);
 	}//end list()
+
+	/**
+	 * The Who cell of the log for an actor: a name, and how they acted (the
+	 * TqLog board: "Ruud van Dijk / administrator", "Administrator / through
+	 * occ", "System / background job"). An unknown user keeps their id.
+	 *
+	 * @param string $actor The entry's actor: a user id, `cli` or `system`.
+	 *
+	 * @return array{actorName: string, actorRole: string} The two lines.
+	 *
+	 * @spec openspec/specs/theming-audit/spec.md#requirement-admin-audit-endpoints
+	 */
+	private function describeActor(string $actor): array {
+		if ($actor === 'cli') {
+			return ['actorName' => $this->l10n->t('Administrator'), 'actorRole' => $this->l10n->t('through occ')];
+		}
+
+		if ($actor === 'system') {
+			return ['actorName' => $this->l10n->t('System'), 'actorRole' => $this->l10n->t('background job')];
+		}
+
+		$user = null;
+		if ($actor !== '') {
+			$user = $this->userManager->get($actor);
+		}
+
+		if ($user === null) {
+			return ['actorName' => $actor, 'actorRole' => ''];
+		}
+
+		return ['actorName' => $user->getDisplayName(), 'actorRole' => $this->roleOf(actor: $actor)];
+	}//end describeActor()
+
+	/**
+	 * How a user acts: administrator, sub-admin (with their first group), or nothing.
+	 *
+	 * @param string $actor The user id.
+	 *
+	 * @return string The role, or an empty string for an ordinary user.
+	 *
+	 * @spec openspec/specs/theming-audit/spec.md#requirement-admin-audit-endpoints
+	 */
+	private function roleOf(string $actor): string {
+		$user = $this->userManager->get($actor);
+		if ($user === null) {
+			return '';
+		}
+
+		if ($this->groupManager->isAdmin($actor) === true) {
+			return $this->l10n->t('administrator');
+		}
+
+		$isSubAdmin = ($this->subAdmin->isSubAdmin($user) === true);
+		$groups     = [];
+		if ($isSubAdmin === true) {
+			$groups = $this->subAdmin->getSubAdminsGroups($user);
+		}
+
+		return $this->subAdminLabel(isSubAdmin: $isSubAdmin, groups: $groups);
+	}//end roleOf()
+
+	/**
+	 * The sub-admin role text, with the first group when there is one.
+	 *
+	 * @param bool               $isSubAdmin Whether the user is a sub-admin.
+	 * @param array<int, object> $groups     The groups they administer.
+	 *
+	 * @return string The role, or an empty string.
+	 *
+	 * @spec openspec/specs/theming-audit/spec.md#requirement-admin-audit-endpoints
+	 */
+	private function subAdminLabel(bool $isSubAdmin, array $groups): string {
+		if ($isSubAdmin === false) {
+			return '';
+		}
+
+		if ($groups === []) {
+			return $this->l10n->t('sub-admin');
+		}
+
+		return $this->l10n->t('sub-admin %s', [$groups[0]->getDisplayName()]);
+	}//end subAdminLabel()
 
 	/**
 	 * Stream the full retained log (rotated generation + current file) as a

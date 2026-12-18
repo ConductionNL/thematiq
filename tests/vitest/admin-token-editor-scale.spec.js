@@ -168,6 +168,10 @@ describe('the token editor at scale', () => {
 		)
 	})
 
+	it("titles the editor's card with the count, as a heading", () => {
+		expect(document.getElementById('nldesign-token-count').tagName).toBe('H2')
+	})
+
 	it('builds no row of a collapsed group on load', () => {
 		expect(rowOf('--color-primary')).not.toBeNull()
 		expect(rowOf('--nldesign-nc-dp-hover-color')).toBeNull()

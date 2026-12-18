@@ -1,5 +1,5 @@
 /**
- * Contrast report (the TqContrastrapport board), the panel of the Theming page
+ * Contrast report (the TqContrastReport board), the panel of the Theming page
  * at #contrast. It reads the report the export endpoint gives as JSON and draws
  * the totals, the colour pairs with an example, their ratio, standard and
  * verdict, and what the report is about. The header's download buttons press
@@ -11,6 +11,23 @@
  * @spec openspec/changes/admin-pages-as-the-tq-boards/specs/admin-settings/spec.md
  */
 ;(function thematiqContrastPanel() {
+	/**
+	 * The user's Nextcloud locale as a BCP 47 tag (en_GB -> en-GB), so dates
+	 * and numbers follow the locale set in Personal settings, not the browser.
+	 *
+	 * @return {string|undefined} The tag; undefined lets the browser decide.
+	 */
+	function userLocale() {
+		var root = document.documentElement
+		var tag = (root.getAttribute('data-locale') || root.lang || '')
+			.replace(/@.*/, '')
+			.replace(/_/g, '-')
+		try {
+			return tag !== '' ? Intl.getCanonicalLocales(tag)[0] : undefined
+		} catch (e) {
+			return undefined
+		}
+	}
 	var report = null
 
 	/**
@@ -57,43 +74,121 @@
 	 */
 	function ratio(value, digits) {
 		return (
-			Number(value).toLocaleString(
-				document.documentElement.lang || undefined,
-				{
-					minimumFractionDigits: digits,
-					maximumFractionDigits: digits,
-				},
-			) + ':1'
+			Number(value).toLocaleString(userLocale(), {
+				minimumFractionDigits: digits,
+				maximumFractionDigits: digits,
+			}) + ':1'
 		)
 	}
 
 	/**
-	 * A colour cell: swatch, token and value.
+	 * Whether one side of a pair resolved to a colour. A measured pair resolved
+	 * both; for one that cannot be assessed, the report's note names each side
+	 * it could not resolve, and a value still holding var() never resolved.
 	 *
+	 * @param {object} pair The report's pair.
+	 * @param {string} token The side's token.
+	 * @param {string|null} value The side's value.
+	 * @return {boolean} Whether it is a colour.
+	 * @spec openspec/specs/compliance-evidence/spec.md
+	 */
+	function resolved(pair, token, value) {
+		if (!value || /var\(/i.test(String(value))) {
+			return false
+		}
+		if (pair.verdict === 'pass' || pair.verdict === 'fail') {
+			return true
+		}
+		return String(pair.note || '').indexOf(token + ':') === -1
+	}
+
+	/**
+	 * What a colour the report could not resolve reads as: "not resolved",
+	 * with the token it refers to when the value or the note names one.
+	 *
+	 * @param {object} pair The report's pair.
+	 * @param {string} token The side's token.
+	 * @param {string|null} value The side's value.
+	 * @return {Array<Node>} The text, the token it refers to in a code element of its own.
+	 */
+	function notResolved(pair, token, value) {
+		var ref = /var\(\s*(--[\w-]+)/.exec(String(value || ''))
+		if (ref === null) {
+			// Token names are [\w-] only, so they need no escaping here.
+			ref = new RegExp(token + ': unresolved reference (--[\\w-]+)').exec(
+				String(pair.note || ''),
+			)
+		}
+		if (ref === null) {
+			return [document.createTextNode(tr('Not resolved'))]
+		}
+		var parts = tr('Not resolved, refers to {token}', {
+			token: '{token}',
+		}).split('{token}')
+		var nodes = [document.createTextNode(parts[0])]
+		nodes.push(tokenName(ref[1]))
+		if (parts.length > 1) {
+			nodes.push(document.createTextNode(parts.slice(1).join(ref[1])))
+		}
+		return nodes
+	}
+
+	/**
+	 * A token name that breaks only after one of its inner hyphens. The value
+	 * line around it breaks anywhere (word-break: break-all), which cut names
+	 * mid-word.
+	 *
+	 * @param {string} name The token, e.g. --nldesign-color-text.
+	 * @return {HTMLElement} The name.
+	 */
+	function tokenName(name) {
+		var code = el('code', 'thematiq-contrast-panel__ref')
+		code.style.wordBreak = 'normal'
+		code.style.overflowWrap = 'normal'
+		var piece = ''
+		for (var i = 0; i < name.length; i++) {
+			piece += name[i]
+			// Not inside the leading "--".
+			if (name[i] === '-' && i > 1 && name[i - 1] !== '-') {
+				code.appendChild(document.createTextNode(piece))
+				code.appendChild(document.createElement('wbr'))
+				piece = ''
+			}
+		}
+		code.appendChild(document.createTextNode(piece))
+		return code
+	}
+
+	/**
+	 * A colour cell: swatch, token and value. A colour that was not resolved
+	 * gets no swatch and says so instead of showing a CSS expression (#2596).
+	 *
+	 * @param {object} pair The report's pair.
 	 * @param {string} token The token.
 	 * @param {string|null} value The colour.
 	 * @return {HTMLElement} The cell.
 	 */
-	function colourCell(token, value) {
+	function colourCell(pair, token, value) {
 		var cell = el('td', '')
 		var wrap = el('span', 'thematiq-contrast-panel__colour')
 		var swatch = el('span', 'thematiq-contrast-panel__swatch')
-		if (value) {
+		var colour = resolved(pair, token, value)
+		if (colour) {
 			swatch.style.background = value
+		} else {
+			swatch.style.visibility = 'hidden'
 		}
 		var text = el('span', 'thematiq-contrast-panel__colour-text')
 		text.appendChild(el('code', '', token))
-		text.appendChild(
-			el(
-				'span',
-				'thematiq-contrast-panel__value',
-				value
-					? /^#[0-9a-f]{3,8}$/i.test(value)
-						? String(value).toUpperCase()
-						: String(value)
-					: '–',
-			),
-		)
+		var shown = el('span', 'thematiq-contrast-panel__value')
+		if (colour) {
+			shown.textContent = /^#[0-9a-f]{3,8}$/i.test(value)
+				? String(value).toUpperCase()
+				: String(value)
+		} else {
+			shown.replaceChildren.apply(shown, notResolved(pair, token, value))
+		}
+		text.appendChild(shown)
 		wrap.appendChild(swatch)
 		wrap.appendChild(text)
 		cell.appendChild(wrap)
@@ -113,6 +208,36 @@
 	}
 
 	/**
+	 * The example of a measured pair, in its own colours: text for a text pair,
+	 * and for a part (3:1, a border or an icon) a bordered box and a bar, as
+	 * TqContrastReport draws it. The shapes only show the colours: the row
+	 * already names the pair and its ratio.
+	 *
+	 * @param {object} pair The report's pair.
+	 * @return {HTMLElement} The example.
+	 */
+	function partOrText(pair) {
+		var example
+		if (pair.basis === 'ui-component') {
+			example = el(
+				'span',
+				'thematiq-contrast-panel__example thematiq-contrast-panel__example--part',
+			)
+			example.setAttribute('aria-hidden', 'true')
+			var box = el('span', 'thematiq-contrast-panel__part-box')
+			box.style.borderColor = pair.foregroundValue
+			var bar = el('span', 'thematiq-contrast-panel__part-bar')
+			bar.style.background = pair.foregroundValue
+			example.append(box, bar)
+		} else {
+			example = el('span', 'thematiq-contrast-panel__example', tr('Text Aa'))
+			example.style.color = pair.foregroundValue
+		}
+		example.style.background = pair.backgroundValue
+		return example
+	}
+
+	/**
 	 * Draw the colour pairs.
 	 *
 	 * @param {HTMLElement} panel The panel.
@@ -124,17 +249,21 @@
 			body,
 			(report.pairs || []).map(function (pair) {
 				var row = el('tr', '')
-				row.appendChild(colourCell(pair.foreground, pair.foregroundValue))
-				row.appendChild(colourCell(pair.background, pair.backgroundValue))
-				var example = el(
-					'span',
-					'thematiq-contrast-panel__example',
-					tr('Text Aa'),
+				row.appendChild(
+					colourCell(pair, pair.foreground, pair.foregroundValue),
 				)
-				if (pair.foregroundValue && pair.backgroundValue) {
-					example.style.color = pair.foregroundValue
-					example.style.background = pair.backgroundValue
-				}
+				row.appendChild(
+					colourCell(pair, pair.background, pair.backgroundValue),
+				)
+				var measured = pair.verdict === 'pass' || pair.verdict === 'fail'
+				// No example in colours that were never measured.
+				var example = measured
+					? partOrText(pair)
+					: el(
+							'span',
+							'thematiq-contrast-panel__value',
+							tr('Not measured'),
+						)
 				row.appendChild(cellWith(example))
 				row.appendChild(
 					cellWith(
@@ -174,6 +303,12 @@
 						+ pair.verdict,
 					verdict,
 				)
+				if (pair.verdict === 'pass' || pair.verdict === 'fail') {
+					// The board's 14px check or alert before the verdict.
+					var mark = el('span', 'thematiq-contrast-panel__pill-icon')
+					mark.setAttribute('aria-hidden', 'true')
+					pill.insertBefore(mark, pill.firstChild)
+				}
 				if (pair.note) {
 					pill.title = pair.note
 				}
@@ -191,12 +326,13 @@
 	 */
 	function drawTiles(panel) {
 		var summary = report.summary || {}
-		var total = (report.pairs || []).length
+		// Pairs that cannot be assessed were not measured (#2537).
+		var measured = (summary.passed || 0) + (summary.failed || 0)
 		var tiles = panel.querySelector('.thematiq-contrast-panel__tiles')
 		tiles.replaceChildren.apply(
 			tiles,
 			[
-				[total, tr('pairs measured'), 'total'],
+				[measured, tr('pairs measured'), 'total'],
 				[summary.passed || 0, tr('pass WCAG 2.1 AA'), 'pass'],
 				[summary.failed || 0, tr('too low'), 'fail'],
 				[summary.unevaluated || 0, tr('cannot be assessed'), 'unevaluated'],
@@ -218,6 +354,22 @@
 	}
 
 	/**
+	 * How many own adjustments the report counted, as the board writes it.
+	 *
+	 * @param {number} [count] The report's overridesCount.
+	 * @return {string} The line.
+	 * @spec openspec/specs/compliance-evidence/spec.md
+	 */
+	function overridesLine(count) {
+		if (!count) {
+			return tr('None')
+		}
+		return count === 1
+			? tr('1 token counted')
+			: tr('{count} tokens counted', { count: count })
+	}
+
+	/**
 	 * Draw what the report is about.
 	 *
 	 * @param {HTMLElement} panel The panel.
@@ -236,13 +388,14 @@
 					|| meta.designSystem
 					|| '',
 			],
+			[tr('Own adjustments'), overridesLine(meta.overridesCount)],
 			[
 				tr('Made'),
 				made !== null && !isNaN(made.getTime())
-					? made.toLocaleString(
-							document.documentElement.lang || undefined,
-							{ dateStyle: 'medium', timeStyle: 'short' },
-						)
+					? made.toLocaleString(userLocale(), {
+							dateStyle: 'medium',
+							timeStyle: 'short',
+						})
 					: '',
 			],
 		]
@@ -268,10 +421,23 @@
 			return ''
 		}
 		var meta = report.metadata || {}
+		var summary = report.summary || {}
+		var name = meta.tokenSet ? meta.tokenSet.name : ''
+		if (summary.unevaluated > 0) {
+			return tr(
+				'{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}',
+				{
+					passed: summary.passed || 0,
+					measured: (summary.passed || 0) + (summary.failed || 0),
+					unmeasured: summary.unevaluated,
+					name: name,
+				},
+			)
+		}
 		return tr('{passed} of {total} pairs pass, token set {name}', {
-			passed: (report.summary || {}).passed || 0,
+			passed: summary.passed || 0,
 			total: (report.pairs || []).length,
-			name: meta.tokenSet ? meta.tokenSet.name : '',
+			name: name,
 		})
 	}
 
@@ -292,9 +458,7 @@
 			window.ThematiqPanels !== undefined
 			&& window.ThematiqPanels.current() === 'contrast'
 		) {
-			var intro = document.querySelector(
-				'#thematiq-page-header .thematiq-page-header__intro',
-			)
+			var intro = document.querySelector('#thematiq-lead-line')
 			if (intro !== null) {
 				intro.textContent = line()
 			}
@@ -348,6 +512,7 @@
 			['nldesign-compliance-report-json', tr('Download as JSON')],
 		].map(function (entry) {
 			var button = el('button', 'thematiq-page-header__action', entry[1])
+			button.dataset.thematiqIcon = 'download'
 			button.type = 'button'
 			button.addEventListener('click', function () {
 				var link = document.getElementById(entry[0])

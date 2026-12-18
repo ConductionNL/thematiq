@@ -270,6 +270,13 @@ class TokenSetSelectionPolicyTest extends TestCase {
 			actual: $this->ids(entries: $this->policy()->selectable($service, $config, $probe))
 		);
 
+		// Present but not JSON at all.
+		file_put_contents($probe . '/token-sets.json', '[{"id":"amsterdam"');
+		$this->assertSame(
+			expected: ['utrecht'],
+			actual: $this->ids(entries: $this->policy()->selectable($service, $config, $probe))
+		);
+
 		// Present, a list, with one usable entry and two unusable ones.
 		file_put_contents(
 			$probe . '/token-sets.json',

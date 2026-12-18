@@ -6,16 +6,18 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * Loaded only on Mail's pages while the workplace layout is light
- * (LayoutStylesheets::forApp()), after workplace-apps/common.css. Every rule
+ * (LayoutStylesheets::forApp()), after css/workplace-layout.css, whose shared
+ * section draws what every app has (the navigation rows, list rows, panels
+ * and the rail). Every rule
  * starts at `.app-mail` under the content element; every colour is a
  * variable.
  *
- * The folders are 34px rows in body text under a 34px New message button with
- * a pencil; with a conversation open they fold to a 64px rail that unfolds on
- * hover or keyboard focus. Unread is an 8px dot before the avatar, and the
+ * The folders are 44px rows in body text under the New message button with
+ * a pencil, in a 264px navigation that stays open with a conversation open.
+ * Unread is an 8px dot before the avatar, and the
  * date groups are for screen readers only. With no conversation open the pane
  * shows an envelope over Mail's heading. Attachments are rows with a typed
- * badge, and Reply starts its row. The list is one 410px white column
+ * badge, and Reply starts its row. The list is one 360px white column
  * of rows with a hairline between them, not floating rounded tiles: a 32px
  * initials circle in the primary's light tint, then sender, subject and a
  * one-line preview. The selected row is in the primary's light tint with a
@@ -23,76 +25,55 @@
  * a white subject bar, its subject in the page title size of the boards (20px).
  */
 
-/* "New message" is the filled primary action. */
+/* js/workplace-apps.js sets Mail's words only while this sheet is on the page. */
+:root {
+	--thematiq-app-layer: mail;
+}
+
+/* "New message" is the outlined 48px primary-coloured button of MlInbox, with
+ * the refresh button (44px) beside it. Mail 5.13 draws it outside
+ * NcAppNavigationNew, so the shared new-item rule misses it. */
+:is(#content, #content-vue).app-mail
+	.mail-navigation__new-message-button
+	.button-vue {
+	min-height: 48px !important;
+	height: 48px !important;
+	padding-block: 0 !important;
+	font-size: 15px;
+	font-weight: 600;
+}
+
 :is(#content, #content-vue).app-mail
 	.mail-navigation__new-message-button
 	.button-vue--vue-secondary {
-	border-color: var(
-		--nldesign-color-button-primary-border,
-		var(--nldesign-color-primary)
-	) !important;
-	background-color: var(
-		--nldesign-color-button-primary-background,
-		var(--nldesign-color-primary)
-	) !important;
-	color: var(
-		--nldesign-color-button-primary-text,
-		var(--nldesign-color-primary-text)
-	) !important;
+	border: 1px solid var(--nldesign-color-primary) !important;
+	border-radius: var(--border-radius-element, 6px) !important;
+	background-color: transparent !important;
+	color: var(--nldesign-color-primary) !important;
 }
 
 :is(#content, #content-vue).app-mail
 	.mail-navigation__new-message-button
 	.button-vue--vue-secondary:hover {
-	background-color: var(
-		--nldesign-color-button-primary-hover,
-		var(--nldesign-color-primary-hover)
-	) !important;
-}
-
-/* The folders. */
-:is(#content, #content-vue).app-mail
-	#app-navigation-vue
-	:is(
-		.app-navigation-entry,
-		.app-navigation-entry-link,
-		.app-navigation-entry-icon,
-		.app-navigation-entry__name
-	) {
-	min-height: 34px !important;
-	height: 34px;
-}
-
-:is(#content, #content-vue).app-mail
-	#app-navigation-vue
-	.app-navigation-entry__name {
-	font-size: 14px;
-	font-weight: 400;
-	line-height: 34px;
-}
-
-:is(#content, #content-vue).app-mail
-	#app-navigation-vue
-	.app-navigation-entry.active
-	.app-navigation-entry__name {
-	font-weight: 600;
+	background-color: var(--color-primary-element-light) !important;
 }
 
 :is(#content, #content-vue).app-mail
 	.mail-navigation__new-message-button
-	.button-vue {
-	min-height: 34px !important;
-	height: 34px !important;
-	padding-block: 0 !important;
-	font-size: 14px;
-	font-weight: 600;
+	.refresh__button {
+	flex: none;
+	width: 44px !important;
+	min-width: 44px !important;
+	height: 44px !important;
+	min-height: 44px !important;
+	color: var(--nldesign-color-primary) !important;
 }
 
 /* The list. */
 @media (min-width: 1024px) {
 	:is(#content, #content-vue).app-mail .splitpanes__pane-list {
-		flex: 0 0 410px !important;
-		width: 410px !important;
+		flex: 0 0 360px !important;
+		width: 360px !important;
 	}
 
 	:is(#content, #content-vue).app-mail .splitpanes__pane-details {
@@ -102,20 +83,29 @@
 	}
 }
 
-/* Senders are initials in a small tinted circle, in the list and the conversation. */
+/* Senders are hexes (40 x 46) in the primary's light tint, in the list and the conversation. */
 :is(#content, #content-vue).app-mail :is(.envelope-list, #mail-message) .avatardiv {
-	width: 32px !important;
-	height: 32px !important;
+	width: 40px !important;
+	height: 46px !important;
+	border-radius: 0 !important;
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 	background-color: var(--color-primary-element-light) !important;
+}
+
+:is(#content, #content-vue).app-mail
+	:is(.envelope-list, #mail-message)
+	.avatardiv
+	img {
+	border-radius: 0 !important;
 }
 
 :is(#content, #content-vue).app-mail
 	:is(.envelope-list, #mail-message)
 	.avatardiv__initials {
 	color: var(--color-primary-element-light-text) !important;
-	font-size: 12px !important;
+	font-size: 13px !important;
 	font-weight: 700 !important;
-	line-height: 32px !important;
+	line-height: 46px !important;
 }
 
 :is(#content, #content-vue).app-mail .splitpanes__pane-list {
@@ -133,30 +123,21 @@
 	);
 }
 
-:is(#content, #content-vue).app-mail .envelope-list .list-item__wrapper {
-	padding: 0 !important;
-}
-
 :is(#content, #content-vue).app-mail .envelope-list .list-item {
 	position: relative;
 	padding: 9px 14px 9px 22px !important;
-	border-bottom: 1px solid var(--color-border);
-	border-radius: 0 !important;
 	background-color: var(
 		--thematiq-global-color-main-background,
 		var(--color-main-background)
 	) !important;
 }
 
-:is(#content, #content-vue).app-mail .envelope-list .list-item:hover {
-	background-color: var(--color-background-hover) !important;
-}
-
+/* The selected conversation keeps the shared selected row (MlInbox, MlThread):
+ * the primary's light tint with a 3px primary edge. The white row above is
+ * more specific than the shared rule, so the selected one is named here. */
 :is(#content, #content-vue).app-mail
 	.envelope-list
-	.list-item__wrapper--active
-	.list-item,
-:is(#content, #content-vue).app-mail .envelope-list .list-item--active {
+	:is(.list-item__wrapper--active .list-item, .list-item--active) {
 	box-shadow: inset 3px 0 0 var(--color-primary-element);
 	background-color: var(--color-primary-element-light) !important;
 }
@@ -182,6 +163,7 @@
 :is(#content, #content-vue).app-mail .envelope-list .envelope__preview-text {
 	display: block !important;
 	overflow: hidden;
+	font-size: 13px;
 	white-space: nowrap;
 	text-overflow: ellipsis;
 }
@@ -232,16 +214,20 @@
 	font-size: 20px !important;
 	font-weight: 700 !important;
 	line-height: 28px !important;
+	letter-spacing: -0.02em;
 }
 
 :is(#content, #content-vue).app-mail #mail-message .envelope {
+	margin-inline: 20px;
+	margin-block-end: 12px;
 	border: 1px solid var(--color-border) !important;
-	border-radius: var(--border-radius-element, 8px) !important;
+	border-radius: 10px !important;
+	background-color: var(--color-main-background);
 	box-shadow: none !important;
 }
 
 :is(#content, #content-vue).app-mail #mail-message .envelope .sender {
-	font-size: 14px;
+	font-size: 15px;
 	font-weight: 700;
 }
 
@@ -251,6 +237,9 @@
 }
 
 :is(#content, #content-vue).app-mail #mail-message .mail-message-attachments {
+	/* Attachment names are rows, not links in prose: no underline. */
+	--nldesign-component-link-text-decoration: none;
+
 	margin: 0 12px;
 	padding-inline-start: 12px !important;
 	border-top: 1px solid var(--color-border);
@@ -261,236 +250,21 @@
 	font-size: 14px;
 }
 
-/* With a conversation open the folders fold to a 64px rail of icons with a
- * small label under each (MlThread, MlFolding). Keyboard focus or an open
- * folder menu unfolds the full column over the list at once; the pointer
- * unfolds it after 200ms, so crossing the rail does not flash it. The state
- * is a registered property the folded rules query, because a hover delay
- * cannot be written as a selector. Without style queries the column simply
- * stays unfolded. */
-@property --thematiq-mail-rail {
-	syntax: '<integer>';
-	inherits: true;
-	initial-value: 0;
+/* The navigation is the boards' 264px column with 44px rows 46px apart, with a
+ * conversation open as well: no rail (MlInbox, MlPhone). The 34px row of the
+ * shared layout and the library's 4px list gap are set back here, for Mail only. */
+:is(#content, #content-vue).app-mail #app-navigation-vue {
+	--tq-row: 44px;
 }
 
-@keyframes thematiq-mail-rail-unfold {
-	from,
-	to {
-		--thematiq-mail-rail: 0;
-	}
+:is(#content, #content-vue).app-mail #app-navigation-vue ul.app-navigation-list {
+	gap: 1px;
 }
 
-@media (min-width: 1024px) {
-	:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-		.app-navigation.mail-navigation {
-		--thematiq-mail-rail: 1;
-
-		position: relative;
-		z-index: 2000;
-		flex: 0 0 64px !important;
-		width: 64px !important;
-		min-width: 64px !important;
-		max-width: 64px !important;
-	}
-
-	:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-		.app-navigation.mail-navigation:is(
-			:focus-within,
-			:has(#app-navigation-vue [aria-haspopup][aria-expanded='true'])
-		) {
-		--thematiq-mail-rail: 0;
-	}
-
-	:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-		.app-navigation.mail-navigation:hover {
-		animation: thematiq-mail-rail-unfold 1ms 200ms forwards;
-	}
-
-	:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-		#app-navigation-vue {
-		position: absolute;
-		inset-block: 0;
-		inset-inline-start: 0;
+@media (min-width: 1025px) {
+	:is(#content, #content-vue).app-mail
+		#app-navigation-vue.app-navigation__content {
 		width: 264px;
-		border-inline-end: 1px solid var(--color-border);
-		background-color: var(--color-main-background);
-		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-	}
-
-	@container style(--thematiq-mail-rail: 1) {
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue {
-			width: 64px;
-			box-shadow: none;
-			padding-inline: 4px !important;
-			overflow: hidden;
-		}
-
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			:is(
-				.refresh__button,
-				.button-vue__text,
-				.app-navigation-entry__actions,
-				.app-navigation-caption__actions,
-				.app-navigation-caption__name
-			) {
-			display: none !important;
-		}
-
-		/* A row without an icon ("Show all folders") has nothing to show in the rail. */
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.app-navigation-entry-wrapper:has(.app-navigation-entry-icon:empty) {
-			display: none !important;
-		}
-
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.mail-navigation__new-message-button {
-			justify-content: center;
-			padding: 0 !important;
-		}
-
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.mail-navigation__new-message-button
-			.button-vue {
-			width: 40px !important;
-			min-width: 40px !important;
-			height: 40px !important;
-			min-height: 40px !important;
-			padding: 0 !important;
-		}
-
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.app-navigation-caption {
-			height: 1px;
-			margin: 8px 12px !important;
-			padding: 0 !important;
-			border-top: 1px solid var(--color-border);
-		}
-
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.app-navigation-list {
-			padding-inline: 0 !important;
-		}
-
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			:is(.app-navigation-entry, .app-navigation-entry-link) {
-			height: auto !important;
-			min-height: 48px !important;
-		}
-
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.app-navigation-entry-link {
-			position: relative;
-			flex-direction: column;
-			justify-content: center;
-			align-items: center;
-			width: 100% !important;
-			padding: 4px 0 !important;
-		}
-
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.app-navigation-entry-icon {
-			width: 20px !important;
-			height: 22px !important;
-			min-height: 22px !important;
-			margin: 0 !important;
-		}
-
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.app-navigation-entry__name {
-			max-width: 56px;
-			height: auto !important;
-			min-height: 0 !important;
-			padding: 0 !important;
-			overflow: hidden;
-			font-size: 11px !important;
-			line-height: 14px !important;
-			text-align: center;
-			text-overflow: ellipsis;
-			white-space: nowrap;
-		}
-
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.app-navigation-entry__utils {
-			position: absolute;
-			top: 2px;
-			inset-inline-end: 8px;
-			width: auto !important;
-			height: auto !important;
-			min-height: 0 !important;
-			padding: 0 !important;
-		}
-
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.app-navigation-entry__counter-wrapper {
-			margin: 0 !important;
-		}
-
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.app-navigation-entry__counter-wrapper
-			.counter-bubble__counter {
-			min-width: 16px !important;
-			height: 16px !important;
-			padding: 0 4px !important;
-			font-size: 10px !important;
-			line-height: 16px !important;
-		}
-
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.mail-settings
-			.app-navigation-entry__name {
-			display: none;
-		}
-
-		/* The rail shows the folders of the account that is open, as MlThread
-		 * draws one account's rail: with several accounts the other accounts'
-		 * folders, and the shared views above the first account (Priority
-		 * inbox, All inboxes) unless one of them is open, wait in the full
-		 * column. An account's caption and folders are siblings in one list,
-		 * so the account is told apart by the caption before it. */
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.app-navigation-list:has(.app-navigation-caption ~ li .active)
-			> li:not(.app-navigation-caption ~ li):not(.app-navigation-caption):not(
-				:has(.active)
-			),
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.app-navigation-list
-			> li:has(.active)
-			~ .app-navigation-caption,
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.app-navigation-list
-			> li:has(.active)
-			~ .app-navigation-caption
-			~ li,
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.app-navigation-list
-			> .app-navigation-caption:has(~ .app-navigation-caption ~ li .active),
-		:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-			#app-navigation-vue
-			.app-navigation-list
-			> .app-navigation-caption
-			~ li:has(~ .app-navigation-caption ~ li .active) {
-			display: none !important;
-		}
 	}
 }
 
@@ -515,13 +289,7 @@
 	display: none;
 }
 
-/* New message is a 34px button with a pencil; the boards have no refresh button. */
-:is(#content, #content-vue).app-mail
-	.mail-navigation__new-message-button
-	.refresh__button {
-	display: none !important;
-}
-
+/* New message carries a pencil in place of the plus. */
 :is(#content, #content-vue).app-mail
 	.mail-navigation__new-message-button
 	.plus-icon
@@ -673,7 +441,7 @@
 	width: 34px;
 	height: 22px;
 	border-radius: var(--border-radius-element, 8px);
-	color: #fff;
+	color: var(--color-primary-element-text);
 	font-size: 10px;
 	font-weight: 700;
 	line-height: 22px;
@@ -748,46 +516,6 @@
 
 :is(#content, #content-vue).app-mail #mail-message .reply-buttons > .button-vue {
 	margin-inline: 0 !important;
-}
-
-/* Reduced motion: the rail unfolds on hover at once, without the delayed
- * one-frame animation that stands in for a hover delay. */
-@media (prefers-reduced-motion: reduce) and (min-width: 1024px) {
-	:is(#content, #content-vue).app-mail:has(#mail-thread-header)
-		.app-navigation.mail-navigation:hover {
-		--thematiq-mail-rail: 0;
-
-		animation: none;
-	}
-}
-
-/* An account's caption on one line, its menu at the end, as the navigation
- * captions of MlInbox and MlNav sit ("FOLDERS" with its button). The design
- * system lays a caption out as a block, which put the account's menu on a
- * row of its own under the address. */
-:is(#content, #content-vue).app-mail #app-navigation-vue .app-navigation-caption {
-	display: flex !important;
-	flex-wrap: nowrap;
-	align-items: center;
-	gap: 4px;
-}
-
-:is(#content, #content-vue).app-mail
-	#app-navigation-vue
-	.app-navigation-caption__name {
-	flex: 1 1 auto;
-	width: auto;
-	min-width: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-:is(#content, #content-vue).app-mail
-	#app-navigation-vue
-	.app-navigation-caption__actions {
-	flex: none;
-	width: auto;
 }
 
 /* The list's search field starts at the list's edge. Mail keeps room before
@@ -880,4 +608,173 @@
 			display: none !important;
 		}
 	}
+}
+
+/* MlThread: Reply under a message is the board's 40px outlined button in the
+ * ink, not Mail's 48px filled one. */
+:is(#content, #content-vue).app-mail .reply-buttons .reply-buttons__notsuggested {
+	height: 40px !important;
+	min-height: 40px !important;
+	padding-inline: 14px !important;
+	border: 1px solid var(--color-border-maxcontrast) !important;
+	border-radius: var(--border-radius-element, 8px) !important;
+	background: var(--color-main-background) !important;
+	color: var(--color-main-text) !important;
+	font-size: 14px !important;
+	font-weight: 600 !important;
+}
+
+:is(#content, #content-vue).app-mail
+	.reply-buttons
+	.reply-buttons__notsuggested:hover {
+	background: var(--color-background-hover) !important;
+}
+
+/* The list's search field: 40px with a 1px edge and room for the icon (MlInbox). */
+:is(#content, #content-vue).app-mail .search-messages--input {
+	height: 40px;
+	padding-inline: 38px 12px;
+	border: 1px solid var(--nldesign-color-primary);
+	border-radius: var(--border-radius-element, 6px);
+	background-color: var(--color-main-background);
+	color: var(--color-main-text);
+	font-size: 15px;
+}
+
+/* A row reads sender 600 14px, subject 500 15px, preview 13px (MlInbox). */
+:is(#content, #content-vue).app-mail .envelope-list .envelope__recipient-text {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+:is(#content, #content-vue).app-mail
+	.envelope-list
+	.envelope__subtitle__subject__text {
+	/* Mail sets the weight on the subtitle (700 unread); a read row keeps its own. */
+	font-size: 15px;
+	font-weight: inherit;
+}
+
+/* The conversation sits on the grey ground with white cards, 10px radius (MlInbox). */
+:is(#content, #content-vue).app-mail #mail-message {
+	background-color: var(--color-background-hover, var(--color-background-dark));
+}
+
+/* The floating composer: a 720 x 640 panel with a tinted header bar, fields on 48px
+ * rows with hairlines between them (MlCompose). */
+:is(#content, #content-vue).app-mail .floating-composer {
+	right: 24px;
+	width: min(720px, calc(100vw - 48px));
+	height: min(640px, calc(100vh - 100px));
+	border: 1px solid var(--color-border);
+	border-radius: 10px 10px 0 0;
+	background-color: var(--color-main-background);
+	box-shadow: 0 8px 24px var(--color-box-shadow);
+}
+
+:is(#content, #content-vue).app-mail .floating-composer__header {
+	padding: 8px 8px 8px 20px;
+	border-bottom: 1px solid var(--color-border);
+	background-color: var(--color-primary-element-light);
+}
+
+:is(#content, #content-vue).app-mail .floating-composer__title {
+	color: var(--color-primary-element-light-text);
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+:is(#content, #content-vue).app-mail .floating-composer__actions .button-vue {
+	width: 40px;
+	min-width: 40px;
+	height: 40px;
+	min-height: 40px;
+	color: var(--color-primary-element-light-text);
+}
+
+:is(#content, #content-vue).app-mail .floating-composer .message-composer {
+	padding: 0 20px;
+}
+
+:is(#content, #content-vue).app-mail .floating-composer .composer-fields {
+	min-height: 48px;
+	gap: 12px;
+	border-bottom: 1px solid var(--color-border);
+}
+
+:is(#content, #content-vue).app-mail
+	.floating-composer
+	.composer-fields
+	:is(.from-label, .to-label) {
+	width: 48px;
+	color: var(--color-text-maxcontrast);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+:is(#content, #content-vue).app-mail .floating-composer #subject.subject {
+	height: 44px;
+	border: 0;
+	/* nldesign paints every text input with its textbox token, !important. */
+	background-color: transparent !important;
+	color: var(--color-main-text);
+	font-size: 16px;
+	font-weight: 600;
+}
+
+/* Placeholders read as hints in the list search and the composer, light and dark (the input token is a tinted cobalt). */
+:is(#content, #content-vue).app-mail :is(input, textarea)::placeholder {
+	color: var(--color-text-maxcontrast) !important;
+	opacity: 1;
+}
+
+:is(#content, #content-vue).app-mail
+	.floating-composer
+	.message-editor
+	.message-body {
+	padding: 12px 0;
+	font-size: 15px;
+	line-height: 1.55;
+}
+
+:is(#content, #content-vue).app-mail .floating-composer .composer-actions {
+	padding: 8px 0 12px;
+	border-top: 1px solid var(--color-border);
+}
+
+/* The sender and recipient fields are borderless rows; the row's hairline is the edge. */
+:is(#content, #content-vue).app-mail
+	.floating-composer
+	.composer-fields--custom
+	:is(.vs__dropdown-toggle, .input-field__input, .select__input) {
+	border: 0;
+	box-shadow: none;
+	background-color: transparent;
+}
+
+/* ---- Phone (MlPhone): the folded navigation's toggle stays on screen. ---- */
+@media (max-width: 1024px) {
+	/* NcAppNavigation hides the closed column by a fixed 300px; it is 264px here, so its toggle sat off screen. */
+	:is(#content, #content-vue).app-mail
+		.app-navigation:is(.app-navigation--close, .app-navigation--closed) {
+		margin-inline-start: -264px;
+	}
+
+	:is(#content, #content-vue).app-mail
+		.app-navigation:is(.app-navigation--close, .app-navigation--closed)
+		.app-navigation-toggle {
+		width: 44px !important;
+		height: 44px !important;
+	}
+}
+
+/* ---- Settings dialog (MlSettings): 900 x 800 panel, centred. The dialog is teleported to body. ---- */
+.modal-mask .modal-wrapper--large .modal-container {
+	height: 800px;
+	max-height: calc(100vh - 128px);
+}
+
+.modal-mask .modal-wrapper--large .app-settings__navigation .app-settings__title {
+	padding-block: 20px 12px;
 }

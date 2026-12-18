@@ -1,0 +1,2 @@
+- [x] kvk.css rule for `.lp-more-menu__trigger--customize`
+- [x] vitest kvkCustomizeWidgetsButton

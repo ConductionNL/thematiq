@@ -196,26 +196,40 @@ class ShellCatalogueService {
 		}
 
 		// Optional: only a set that ships a dark variant has dark roles.
-		$dark = $this->darkDeclarations(appPath: $appPath, id: $id, store: $store);
+		$dark = $this->files->darkDeclarations(appPath: $appPath, id: $id, store: $store);
 		if ($dark !== []) {
-			// A set that names no page background draws on Nextcloud's own,
-			// which is white in light and dark in dark. The light
-			// declarations carry the white; a dark page must not inherit it.
-			if (isset($dark['--nldesign-color-background']) === false) {
-				$dark['--nldesign-color-background'] = DarkPaletteService::NEXTCLOUD_DARK_MAIN_BACKGROUND;
-			}
-
-			$set['dark'] = ['tokens' => $this->mapper->mapDark(tokens: array_merge($light, $dark))];
-
-			// The dark variant's own values for the vocabulary, as its file states them.
-			$darkVocabulary = $this->vocabulary->ofDeclarations(declarations: $dark);
-			if ($darkVocabulary !== []) {
-				$set['dark']['vocabulary'] = $darkVocabulary;
-			}
+			$set['dark'] = $this->darkEntry(light: $light, dark: $dark);
 		}
 
 		return $set;
 	}//end entry()
+
+	/**
+	 * The dark variant of a catalogue entry: its role tokens and, where it has any, its own vocabulary.
+	 *
+	 * @param array<string, string> $light The light declarations of the set.
+	 * @param array<string, string> $dark The dark declarations, not empty.
+	 *
+	 * @return array<string, mixed> The `dark` block.
+	 */
+	private function darkEntry(array $light, array $dark): array {
+		// A set that names no page background draws on Nextcloud's own,
+		// which is white in light and dark in dark. The light
+		// declarations carry the white; a dark page must not inherit it.
+		if (isset($dark['--nldesign-color-background']) === false) {
+			$dark['--nldesign-color-background'] = DarkPaletteService::NEXTCLOUD_DARK_MAIN_BACKGROUND;
+		}
+
+		$block = ['tokens' => $this->mapper->mapDark(tokens: array_merge($light, $dark))];
+
+		// The dark variant's own values for the vocabulary, as its file states them.
+		$darkVocabulary = $this->vocabulary->ofDeclarations(declarations: $dark);
+		if ($darkVocabulary !== []) {
+			$block['vocabulary'] = $darkVocabulary;
+		}
+
+		return $block;
+	}//end darkEntry()
 
 	/**
 	 * The catalogue as the file that is committed: pretty printed, one trailing newline.
@@ -257,46 +271,6 @@ class ShellCatalogueService {
 
 		return $files;
 	}//end redistributableLogos()
-
-	/**
-	 * What a set's dark variant declares, or nothing when it ships none.
-	 *
-	 * Read from the committed `css/tokens/dark/<id>.css`, the file a dark
-	 * page gets: {@see DarkPaletteService} wrote it (or, for the high contrast
-	 * set, a person did), so these are thematiq's own dark values and no
-	 * second derivation. The file states its declarations twice, for the
-	 * system preference and for Nextcloud's explicit dark theme; the explicit
-	 * block is read. A token the dark variant leaves out keeps its light
-	 * value, as it does in the browser.
-	 *
-	 * @param string $appPath The app root path.
-	 * @param string $id The set id.
-	 * @param RuntimeFileStore|null $store Where uploaded sets live.
-	 *
-	 * @return array<string, string> Declaration name => dark value.
-	 */
-	private function darkDeclarations(string $appPath, string $id, ?RuntimeFileStore $store): array {
-		$css = (string)$this->files->read(appPath: $appPath, name: 'css/tokens/dark/' . $id . '.css', store: $store);
-		$start = strpos($css, 'body[data-theme-dark]');
-		if ($start === false) {
-			return [];
-		}
-
-		$open = strpos($css, '{', $start);
-		$close = strpos($css, '}', (int)$open);
-		if ($open === false || $close === false) {
-			return [];
-		}
-
-		preg_match_all('/(--[\w-]+)\s*:\s*([^;]+);/', substr($css, ($open + 1), ($close - $open - 1)), $matches, PREG_SET_ORDER);
-
-		$declared = [];
-		foreach ($matches as $match) {
-			$declared[$match[1]] = trim($match[2]);
-		}
-
-		return $declared;
-	}//end darkDeclarations()
 
 	/**
 	 * The entries of `token-sets.json`, by id.

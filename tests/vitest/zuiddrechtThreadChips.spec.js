@@ -4,9 +4,9 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The set's 38px quick-filter pills are the list views' (DqZaken). Inside a
+ * The set's 38px quick-filter pills are the list views' (DqCases). Inside a
  * record card the boards draw the contact thread's channel chips at 36px,
- * radius 18 (DqZaakContact), which nextcloud-vue's board look sets; the set's
+ * radius 18 (DqCaseContact), which nextcloud-vue's board look sets; the set's
  * id-level size rule leaves those chips to it.
  *
  * @spec openspec/specs/zuiddrecht-token-set/spec.md

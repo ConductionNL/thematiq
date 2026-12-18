@@ -21,7 +21,7 @@ test.describe('token-editor-ui', () => {
 		// @e2e openspec/specs/token-editor-ui/spec.md#admin-opens-settings
 		'Admin opens settings — token editor panel is visible',
 		async ({ page }) => {
-			await page.goto(THEMING_URL)
+			await page.goto(THEMING_URL + '#components')
 			await page.waitForLoadState('domcontentloaded')
 			// Token editor is inside #nldesign-token-editor
 			const editorEl = page.locator('#nldesign-token-editor')
@@ -48,7 +48,7 @@ test.describe('token-editor-ui', () => {
 		// @e2e openspec/specs/token-editor-ui/spec.md#admin-selects-login-page-tab
 		'Login page & Branding tab shows primary-color tokens',
 		async ({ page }) => {
-			await page.goto(THEMING_URL)
+			await page.goto(THEMING_URL + '#components')
 			await page.waitForLoadState('domcontentloaded')
 			// The "Login page & Branding" tab should be active by default or clickable
 			const tab = page.locator('button:has-text("Login page & Branding")')
@@ -64,7 +64,7 @@ test.describe('token-editor-ui', () => {
 		// @e2e openspec/specs/token-editor-ui/spec.md#admin-selects-login-page-tab
 		'Switching tabs activates the clicked panel and hides the previous one',
 		async ({ page }) => {
-			await page.goto(THEMING_URL)
+			await page.goto(THEMING_URL + '#components')
 			await page.waitForSelector('#nldesign-token-editor', { timeout: 15_000 })
 
 			// Opening Login page & Branding activates its panel, which must contain
@@ -106,7 +106,7 @@ test.describe('token-editor-ui', () => {
 		// @e2e openspec/specs/token-editor-ui/spec.md#every-editable-token-appears-in-exactly-one-tab
 		'All four tabs are rendered in token editor',
 		async ({ page }) => {
-			await page.goto(THEMING_URL)
+			await page.goto(THEMING_URL + '#components')
 			await page.waitForLoadState('domcontentloaded')
 			await expect(
 				page.locator('button:has-text("Login page & Branding")'),
@@ -133,7 +133,7 @@ test.describe('token-editor-ui', () => {
 		// @e2e openspec/specs/token-editor-ui/spec.md#excluded-tokens-are-not-shown-in-ui
 		'Excluded tokens like --color-main-background are not shown in any tab',
 		async ({ page }) => {
-			await page.goto(THEMING_URL)
+			await page.goto(THEMING_URL + '#components')
 			await page.waitForLoadState('domcontentloaded')
 			// Check all tabs for the excluded token
 			const tabs = [
@@ -162,7 +162,7 @@ test.describe('token-editor-ui', () => {
 		// @e2e openspec/specs/token-editor-ui/spec.md#token-shows-resolved-current-value
 		'Token rows show resolved current value in inputs',
 		async ({ page }) => {
-			await page.goto(THEMING_URL)
+			await page.goto(THEMING_URL + '#components')
 			await page.waitForSelector('#nldesign-token-editor', { timeout: 15_000 })
 			// Click Login page tab
 			await page.locator('button:has-text("Login page & Branding")').click()
@@ -213,7 +213,7 @@ test.describe('token-editor-ui', () => {
 		// @e2e openspec/specs/token-editor-ui/spec.md#admin-saves-changes
 		'Save overrides button is present',
 		async ({ page }) => {
-			await page.goto(THEMING_URL)
+			await page.goto(THEMING_URL + '#components')
 			await page.waitForLoadState('domcontentloaded')
 			const saveBtn = page.locator('button:has-text("Save overrides")')
 			await expect(saveBtn).toBeVisible()
@@ -232,7 +232,7 @@ test.describe('token-editor-ui', () => {
 		// @e2e openspec/specs/token-editor-ui/spec.md#admin-resets-a-customized-token
 		'Per-token reset buttons are present in the editor',
 		async ({ page }) => {
-			await page.goto(THEMING_URL)
+			await page.goto(THEMING_URL + '#components')
 			await page.waitForLoadState('domcontentloaded')
 			await page.locator('button:has-text("Login page & Branding")').click()
 			// Each token row must have a reset button (↺)

@@ -4,6 +4,8 @@
 
 # NL Design System Theme for Nextcloud
 
+Mirror: https://codeberg.org/Conduction/thematiq (read-only; work and issues on GitHub)
+
 Apply Dutch government design tokens (NL Design System) to your Nextcloud instance with open-source fonts and components.
 
 ## Test coverage
@@ -14,7 +16,7 @@ Measured test coverage: 96.2% of statements (PHP 96.2% of 13,818 statements), at
 
 ## Features
 
-- **67 token sets**: Choose from Dutch government design systems, including:
+- **74 token sets**: Choose from Dutch government design systems, including:
   - Rijkshuisstijl (Dutch national government)
   - Gemeente Utrecht
   - Gemeente Amsterdam
@@ -33,13 +35,13 @@ Measured test coverage: 96.2% of statements (PHP 96.2% of 13,818 statements), at
 
 - **No Build Required**: Tokens are pre-compiled CSS and fonts are bundled and self-hosted (no external CDN)
 
-- **NL-Government and French-Government Icons**: Includes 1488 SVG icons sourced from `@conduction/nextcloud-vue`'s EUPL-compatible NL-government packs (RVO, OpenGemeenten, Gemeente Den Haag) plus 1038 SVG icons from the French-government DSFR pack (`@gouvfr/dsfr`, Etalab-2.0) — 2526 icons total — plus 57 organization and example logos, for use across all Nextcloud apps
+- **NL-Government and French-Government Icons**: Includes 1488 SVG icons sourced from `@conduction/nextcloud-vue`'s EUPL-compatible NL-government packs (RVO, OpenGemeenten, Gemeente Den Haag) plus 1038 SVG icons from the French-government DSFR pack (`@gouvfr/dsfr`, Etalab-2.0) — 2526 icons total — plus 87 organization and example logos, for use across all Nextcloud apps
 
 - **Theme-switchable iconography**: The icon pack an app resolves through nldesign travels with the active design system — a French-government (`lasuite`) theme serves the DSFR pack, a Dutch-government theme serves the RVO/OpenGemeenten/Den Haag packs — resolved via `DesignSystemService` and advertised on the public capability (`iconPacks`). See `img/ICONS.md`.
 
 ## Icons
 
-The app includes **2526 icons** across four government icon sets and **57 logos**:
+The app includes **2526 icons** across four government icon sets and **87 logos**:
 
 - RVO, OpenGemeenten, Gemeente Den Haag — **1488 icons** (CC0-1.0 / CC0-1.0 / EUPL-1.2), materialized from `@conduction/nextcloud-vue`
 - DSFR (Système de Design de l'État) — **1038 icons** (**Etalab-2.0**), materialized from `@gouvfr/dsfr`
@@ -340,6 +342,32 @@ These packages inspired our token definitions but are not direct dependencies:
 - `@utrecht/design-tokens` - Utrecht municipality tokens
 
 Note: We maintain manual CSS token files for better compatibility with Nextcloud's asset pipeline, but they're based on the official NL Design System specifications.
+
+## Core apps check
+
+A Playwright and axe-core spec opens the apps people use every day (Files, Talk, Notes, Tables, Calendar, Deck, Contacts, Mail, personal settings, the app menu and user menu) under a token set. For every page it asserts WCAG 2.1 AA (axe tags wcag2a, wcag2aa, wcag21a, wcag21aa; color-contrast, button-name, link-name, label and region are the rules we name), that every visible button, link and tab has an accessible name, is not clipped by an ancestor and is not covered at its centre, and that no element carrying the hex mask sits outside its avatar's box. It saves a screenshot per page and set to `test-results/core-apps/<set>/`. An app that is not installed is skipped.
+
+```bash
+# seed the content the pages open (writes to the instance; never use cloud.conduction.nl)
+NC_URL=http://localhost:8810 NC_USER=noor NC_PASS='...' npm run seed:core-apps
+
+# check one set on the instance as it shows now
+npm run test:core-apps -- --base-url http://localhost:8810 --set conduction-new
+
+# check several sets; --occ applies each with thematiq:theme:set first
+npm run test:core-apps -- --base-url http://localhost:8810 \
+  --sets conduction-new,officeeu,zuiddrecht,kvk,rijkshuisstijl \
+  --occ 'docker exec -u www-data <container> php occ'
+
+# read-only against a live instance (no occ, no seeding)
+npm run test:core-apps -- --base-url https://cloud.conduction.nl --user <u> --password <p> --read-only
+```
+
+Findings per page are written next to the screenshot as `<page>.findings.json`.
+
+On a `php -S` sandbox the router must set `front_controller_active=true` (`putenv`), or apps that route on pretty URLs (Calendar) render an empty page and time out. Start it with `PHP_CLI_SERVER_WORKERS=8` so pages that fire many DAV requests do not queue.
+
+A restricted set (officeeu and the other house styles of another organisation) refuses `thematiq:theme:set` until an administrator confirms it. On a test instance, confirm it first: `occ config:app:set thematiq restricted_set_confirmations --value='{"officeeu":{"uid":"admin","at":"2026-12-16T00:00:00Z"}}'`.
 
 ## Compliance
 

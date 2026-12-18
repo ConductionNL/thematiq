@@ -15,21 +15,21 @@ is a no-op for that design system. The shipped mapping MUST be: `nldesign` →
 (the French-government pack), and `none` / `summer-breeze` / `high-contrast` → no `icon_pack`.
 
 #### Scenario: NL design system declares the Dutch packs
-@e2e exclude manifest-model — verified by DesignSystemServiceTest against design-systems.json
+@e2e exclude a pure data rule on design-systems.json: which packs a design system declares, read before any page; proven by verified by DesignSystemServiceTest against design-systems.json
 - GIVEN the `nldesign` entry in `design-systems.json`
 - WHEN its `icon_pack` field is read
 - THEN it MUST resolve to the ordered list `["rvo", "open-gemeenten", "den-haag"]`
 - AND every named directory MUST exist under `img/icons/`
 
 #### Scenario: La Suite design system declares the French pack
-@e2e exclude manifest-model — verified by DesignSystemServiceTest against design-systems.json
+@e2e exclude a pure data rule on design-systems.json: which packs a design system declares, read before any page; proven by verified by DesignSystemServiceTest against design-systems.json
 - GIVEN the `lasuite` entry in `design-systems.json`
 - WHEN its `icon_pack` field is read
 - THEN it MUST resolve to the single-element list `["dsfr"]`
 - AND `img/icons/dsfr/` MUST exist
 
 #### Scenario: A design system without an icon pack serves NC stock icons
-@e2e exclude manifest-model — verified by DesignSystemServiceTest
+@e2e exclude a pure data rule on design-systems.json: which packs a design system declares, read before any page; proven by verified by DesignSystemServiceTest
 - GIVEN a design system entry with no `icon_pack` field (e.g. `none`, `summer-breeze`, `high-contrast`)
 - WHEN its icon pack is resolved
 - THEN the resolved pack list MUST be empty
@@ -50,21 +50,18 @@ naming a non-existent directory MUST degrade to an empty list and MUST NOT throw
 `GroupThemingService::resolveTokenSetForRequest()` (preview → group → instance default).
 
 #### Scenario: Active French theme resolves the DSFR pack
-@e2e exclude resolver logic — PHPUnit on DesignSystemService::resolveActiveIconPacks
 - GIVEN the active token set has `design_system: "lasuite"`
 - AND no appconfig `icon_pack` override is set
 - WHEN `resolveActiveIconPacks()` is called for that token set
 - THEN it MUST return `["dsfr"]`
 
 #### Scenario: Active Dutch theme resolves the Dutch packs
-@e2e exclude resolver logic — PHPUnit on DesignSystemService::resolveActiveIconPacks
 - GIVEN the active token set resolves to `design_system: "nldesign"` (e.g. `utrecht`, `denhaag`, `rijkshuisstijl`)
 - AND no appconfig `icon_pack` override is set
 - WHEN `resolveActiveIconPacks()` is called
 - THEN it MUST return `["rvo", "open-gemeenten", "den-haag"]`
 
 #### Scenario: Admin override wins over the design system default
-@e2e exclude resolver logic — PHPUnit on DesignSystemService::resolveActiveIconPacks
 - GIVEN the appconfig `icon_pack` for app `nldesign` is set to `dsfr`
 - AND `img/icons/dsfr/` exists
 - WHEN `resolveActiveIconPacks()` is called for ANY active token set
@@ -72,7 +69,6 @@ naming a non-existent directory MUST degrade to an empty list and MUST NOT throw
 - AND an override naming a non-existent directory MUST be ignored (fall through to the design-system default)
 
 #### Scenario: Unknown or pack-less theme resolves to no pack
-@e2e exclude resolver safety — PHPUnit on DesignSystemService::resolveActiveIconPacks
 - GIVEN the active token set has `design_system: "none"` OR references a design system absent from `design-systems.json`
 - AND no valid appconfig `icon_pack` override is set
 - WHEN `resolveActiveIconPacks()` is called
@@ -99,7 +95,6 @@ default), redirect to `imagePath()` of the resolved path, and answer 404 when th
 `null`.
 
 #### Scenario: The route serves the active pack's icon
-@e2e exclude route wiring, covered by PHPUnit IconControllerTest which drives the real DesignSystemService behind the controller
 - GIVEN the request's token set resolves to the `lasuite` design system (pack `dsfr`)
 - AND `img/icons/dsfr/home.svg` exists
 - WHEN `GET /apps/thematiq/icons/home` is requested
@@ -108,7 +103,7 @@ default), redirect to `imagePath()` of the resolved path, and answer 404 when th
 - AND a name no active pack has MUST answer 404
 
 #### Scenario: Name resolves within the active pack
-@e2e exclude resolver logic — PHPUnit on DesignSystemService::resolveIconPath
+@e2e exclude a pure data rule of the resolver: which file a name maps to inside the packs, not shown by a page beyond the icon itself, which the pack scenarios cover; proven by PHPUnit on DesignSystemService::resolveIconPath
 - GIVEN the active theme resolves to the `["dsfr"]` pack
 - AND `img/icons/dsfr/arrow-right-line.svg` exists
 - WHEN `resolveIconPath('arrow-right-line', tokenSetId)` is called
@@ -116,14 +111,14 @@ default), redirect to `imagePath()` of the resolved path, and answer 404 when th
 - AND `imagePath('nldesign', 'icons/dsfr/arrow-right-line.svg')` MUST serve that file
 
 #### Scenario: First matching pack wins across an ordered list
-@e2e exclude resolver logic — PHPUnit on DesignSystemService::resolveIconPath
+@e2e exclude a pure data rule of the resolver: which file a name maps to inside the packs, not shown by a page beyond the icon itself, which the pack scenarios cover; proven by PHPUnit on DesignSystemService::resolveIconPath
 - GIVEN the active theme resolves to `["rvo", "open-gemeenten", "den-haag"]`
 - AND the name exists in more than one of those packs
 - WHEN `resolveIconPath(name, tokenSetId)` is called
 - THEN it MUST return the path in the FIRST pack (in declared order) that contains the name
 
 #### Scenario: Missing name and traversal input return null
-@e2e exclude resolver safety — PHPUnit on DesignSystemService::resolveIconPath
+@e2e exclude a security rule on a request the page never sends: an unknown or path-traversing icon name only arrives by hand; proven by PHPUnit on DesignSystemService::resolveIconPath
 - GIVEN an active pack that does not contain `does-not-exist`
 - WHEN `resolveIconPath('does-not-exist', tokenSetId)` is called
 - THEN it MUST return `null`
@@ -146,7 +141,7 @@ active. The capability MUST NEVER throw on account of this key: the minimal degr
 - AND for an `nldesign`-active instance it MUST equal `["rvo", "open-gemeenten", "den-haag"]`
 
 #### Scenario: Degrade payload keeps the key
-@e2e exclude capability degrade — PHPUnit on Capabilities::minimalPayload
+@e2e exclude no page involved: the reduced capabilities payload is a server document for API clients; proven by PHPUnit on Capabilities::minimalPayload
 - GIVEN `Capabilities::buildPayload()` throws for any reason
 - WHEN the minimal payload is returned
 - THEN it MUST include `iconPacks` as an empty array
@@ -196,9 +191,10 @@ where it comes from. The indicator MUST show the resolved ordered pack list (or 
 icons" when no pack is active) and its source — the active design system, or an admin override when
 the appconfig `icon_pack` override is set. This change MUST NOT add a write control for the override
 (occ/appconfig only); keeping the pack tied to the design system is the recommended, coherent
-default. The indicator MUST state the honest limitation that this switches nldesign's bundled icon
-assets served through `imagePath`, and does NOT force-replace Nextcloud's built-in core icons beyond
-what the active theme's CSS already restyles.
+default. The indicator MUST state, in words an administrator understands, the honest limitation
+that this switches the icons thematiq itself serves, and does NOT force-replace Nextcloud's built-in
+core icons beyond what the active theme's CSS already restyles. An override MUST be labelled with the
+command that sets it, `occ config:app:set thematiq icon_pack`.
 
 #### Scenario: Indicator shows the design-system pack
 - GIVEN the active theme resolves to the `nldesign` design system with no appconfig override

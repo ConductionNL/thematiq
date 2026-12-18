@@ -21,6 +21,49 @@ list is in `docs/reference/token-set-licences.md`.
 - **Your name and the time go into the audit log** when you confirm.
 
 ### Added
+- **La Frankendesk wears its boards.** The `frankendesk` set now draws Nextcloud as the La
+  Frankendesk boards: the light workplace on a grey ground with flat white cards, a 264px
+  navigation without a rail, and a login card of 440px with a dashed violet seam. Single sign-on
+  comes first ("Sign in with your account", "Via Keycloak"), then the password form with an
+  outlined button, and the parts of the workplace sit under the card. Dark mode follows the
+  SignInDark board.
+- **The hairline top bar.** **Top bar style** has a third choice, **Hairline**: a white 64px bar
+  with a 1px line, the logo with its wordmark, the search as a button and a quiet app grid button.
+- **The login card speaks one language.** "Password", "Remember me" and "Log in with a device" now
+  follow the language of the rest of the card, for every set with the light workplace.
+- **Proxy Services.** The `proxyservices` token set gives the environments of Proxy Services
+  (proxy.nl, Managed Nextcloud) and the client portal Mijn Proxy the look of proxy.nl: Proxy black
+  `#1e1e1e` for every action, the orange `#fa3200` as the signal with black `#000000` on it (the
+  count badge, the flame line under the white bar, the primary button of the component library),
+  the orange as text `#b82500`, square corners and Poppins. The light workplace with a 264px
+  navigation and a black rail on the grey, the traced Proxy logos and a generated dark variant
+  that keeps the orange. Restricted: the brand is Proxy Services'. Poppins (SIL OFL) is now
+  self-hosted.
+- **Office EU.** The `officeeu` token set gives the environments of Office EU, the European office
+  suite of EUfforic Europe B.V., the look of office.eu: blue `#1570EF` for every action, a navy
+  `#020434` bar and headings, the yellow EU tag `#FFE600` with navy on it for the count badge and
+  the end of the tag line along the top of the bar, teal only as a dot or an icon, 8px corners and
+  Montserrat. A 264px navigation with a blue rail on the blue tint, office.eu's own logos and a
+  generated dark variant that keeps the bar navy. Restricted: the brand is EUfforic Europe's.
+  Montserrat (SIL OFL) is now self-hosted.
+- **Common Ground.** The `commonground` token set gives the DAWO workplaces on commonground.nu
+  the look of Common Ground, the programme of VNG: navy `#143462` for every action, the top bar and
+  the selected entry, yellow `#F6AD00` and cyan `#00A1E5` as fills only (the seam along the top of
+  the bar is half yellow, half cyan), links in `#006B99`, 6px corners and Nunito Sans. A 264px
+  navigation with a navy rail on the light blue, the Common Ground logos and a generated dark
+  variant that keeps the bar navy. Restricted: the brand is VNG's. Nunito Sans (SIL OFL) is now
+  self-hosted.
+- **Gemeente Baarn.** The `baarn` token set is Conduction's reading of baarn.nl for Gemeente
+  Baarn's own use (the municipality publishes no NL Design System package): blue `#1A7ABF` for
+  actions, links and light headings, the gold of the arms `#E0AD10` as the accent with ink on it,
+  square corners like the site (0 everywhere, pills stay round), the site's crimson `#9A002A` for errors
+  and Calibri. A light workplace with a gold and blue stripe on the top bar's edge, the site's grey
+  band `#F4F4F4` as the workspace, the soft selected entry on a pale gold wash, blue table headers
+  and a generated dark variant. Restricted, no logo shipped. Carlito (SIL OFL), the
+  metric-compatible stand-in for Calibri, is now self-hosted; the set names it after Calibri.
+- **Conduction 2026, redesigned.** The `conduction-new` set now follows conduction.nl and the
+  brand kit: cobalt primary, cobalt-tinted neutrals, a white header over a thin rule, Figtree,
+  the Conduction logo and a designed dark mode. All text and control pairs meet AA.
 - **Paste a theme instead of uploading a file.** The Custom token sets panel has a paste box
   beside the file picker. Paste a `design-tokens.css`, a W3C Design Tokens JSON or a Style
   Dictionary `tokens.json`, convert it, and the result lists the counts and every token that was

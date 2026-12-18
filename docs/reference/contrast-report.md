@@ -20,9 +20,11 @@ system reads `--nldesign-*` tokens, computed by `ContrastService` over
 | Token set | primary/text | text ≥ | primary/bg | bg ≥ | Verdict |
 |-----------|-------------:|:------:|-----------:|:----:|:-------:|
 | amsterdam | 8.99:1 | 4.5:1 | 8.99:1 | 3.0:1 | pass |
+| baarn | 4.59:1 | 4.5:1 | 4.17:1 | 3.0:1 | pass |
 | bodegraven-reeuwijk | 5.57:1 | 4.5:1 | 5.57:1 | 3.0:1 | pass |
 | borne | 13.16:1 | 4.5:1 | 13.16:1 | 3.0:1 | pass |
 | buren | 5.35:1 | 4.5:1 | 5.35:1 | 3.0:1 | pass |
+| commonground | 12.37:1 | 4.5:1 | 11.53:1 | 3.0:1 | pass |
 | conduction-new | 9.08:1 | 4.5:1 | 9.08:1 | 3.0:1 | pass |
 | cunningham | 7.80:1 | 4.5:1 | 6.02:1 | 3.0:1 | pass |
 | demodam | 4.60:1 | 4.5:1 | 4.56:1 | 3.0:1 | pass |
@@ -33,33 +35,36 @@ system reads `--nldesign-*` tokens, computed by `ContrastService` over
 | duo | 7.93:1 | 4.5:1 | 7.93:1 | 3.0:1 | pass |
 | enkhuizen | 7.23:1 | 4.5:1 | 7.23:1 | 3.0:1 | pass |
 | enschede | 4.88:1 | 4.5:1 | 4.88:1 | 3.0:1 | pass |
-| epe | 7.60:1 | 4.5:1 | 7.60:1 | 3.0:1 | pass |
+| epe | 5.98:1 | 4.5:1 | 5.98:1 | 3.0:1 | pass |
 | esdoornveen | 9.36:1 | 4.5:1 | 8.65:1 | 3.0:1 | pass |
 | example-basisschool | 6.07:1 | 4.5:1 | 6.07:1 | 3.0:1 | pass |
 | example-college | 9.34:1 | 4.5:1 | 9.34:1 | 3.0:1 | pass |
 | example-gemeente | 8.80:1 | 4.5:1 | 8.80:1 | 3.0:1 | pass |
 | example-opleider | 9.40:1 | 4.5:1 | 9.40:1 | 3.0:1 | pass |
 | example-voortgezet | 7.67:1 | 4.5:1 | 7.67:1 | 3.0:1 | pass |
-| frankendesk | 7.76:1 | 4.5:1 | 7.76:1 | 3.0:1 | pass |
+| frankendesk | 14.91:1 | 4.5:1 | 14.91:1 | 3.0:1 | pass |
 | groningen | 6.59:1 | 4.5:1 | 6.59:1 | 3.0:1 | pass |
 | haarlem | 7.19:1 | 4.5:1 | 7.19:1 | 3.0:1 | pass |
 | haarlemmermeer | 4.63:1 | 4.5:1 | 4.54:1 | 3.0:1 | pass |
-| hoeksche-waard | 4.56:1 | 4.5:1 | 4.56:1 | 3.0:1 | pass |
+| hoeksche-waard | 5.11:1 | 4.5:1 | 5.11:1 | 3.0:1 | pass |
 | hoog-contrast | 21.00:1 | 7.0:1 | 21.00:1 | 4.5:1 | pass |
 | hoorn | 11.96:1 | 4.5:1 | 11.96:1 | 3.0:1 | pass |
 | horstaandemaas | 6.64:1 | 4.5:1 | 6.64:1 | 3.0:1 | pass |
+| kvk | 8.63:1 | 4.5:1 | 7.51:1 | 3.0:1 | pass |
 | lasuite | 7.76:1 | 4.5:1 | 7.76:1 | 3.0:1 | pass |
 | leiden | 5.10:1 | 4.5:1 | 5.10:1 | 3.0:1 | pass |
 | leidschendam-voorburg | 15.67:1 | 4.5:1 | 15.67:1 | 3.0:1 | pass |
 | losser | 6.07:1 | 4.5:1 | 6.07:1 | 3.0:1 | pass |
 | nijmegen | 5.10:1 | 4.5:1 | 5.10:1 | 3.0:1 | pass |
-| noaberkracht | 4.50:1 | 4.5:1 | 4.50:1 | 3.0:1 | pass |
+| noaberkracht | 4.84:1 | 4.5:1 | 4.84:1 | 3.0:1 | pass |
 | noordoostpolder | 4.56:1 | 4.5:1 | 4.61:1 | 3.0:1 | pass |
 | noordwijk | 13.15:1 | 4.5:1 | 12.18:1 | 3.0:1 | pass |
 | nora | 13.86:1 | 4.5:1 | 13.86:1 | 3.0:1 | pass |
+| officeeu | 4.57:1 | 4.5:1 | 4.34:1 | 3.0:1 | pass |
 | opencatalogi | 5.05:1 | 4.5:1 | 5.05:1 | 3.0:1 | pass |
 | openwoo | 4.64:1 | 4.5:1 | 4.64:1 | 3.0:1 | pass |
 | provincie-zuid-holland | 5.82:1 | 4.5:1 | 5.82:1 | 3.0:1 | pass |
+| proxyservices | 16.67:1 | 4.5:1 | 15.29:1 | 3.0:1 | pass |
 | purmerend | 4.60:1 | 4.5:1 | 4.60:1 | 3.0:1 | pass |
 | riddeliemers | 10.20:1 | 4.5:1 | 10.20:1 | 3.0:1 | pass |
 | ridderkerk | 4.53:1 | 4.5:1 | 4.53:1 | 3.0:1 | pass |
@@ -74,16 +79,18 @@ system reads `--nldesign-*` tokens, computed by `ContrastService` over
 | vaartveld | 6.63:1 | 4.5:1 | 6.13:1 | 3.0:1 | pass |
 | venray | 4.94:1 | 4.5:1 | 4.94:1 | 3.0:1 | pass |
 | vidar | 7.88:1 | 4.5:1 | 7.88:1 | 3.0:1 | pass |
-| vng | 11.98:1 | 4.5:1 | 11.98:1 | 3.0:1 | pass |
+| vng | 9.62:1 | 4.5:1 | 9.62:1 | 3.0:1 | pass |
 | voorne-aan-zee | 6.97:1 | 4.5:1 | 6.97:1 | 3.0:1 | pass |
 | vught | 4.62:1 | 4.5:1 | 4.55:1 | 3.0:1 | pass |
 | warmtepompacademie | 5.96:1 | 4.5:1 | 5.51:1 | 3.0:1 | pass |
 | westervoort | 11.30:1 | 4.5:1 | 11.30:1 | 3.0:1 | pass |
 | wilgenboom | 6.32:1 | 4.5:1 | 5.84:1 | 3.0:1 | pass |
 | xxllnc | 11.24:1 | 4.5:1 | 14.16:1 | 3.0:1 | pass |
-| zaanstad | 5.23:1 | 4.5:1 | 5.23:1 | 3.0:1 | pass |
+| zaanstad | 7.90:1 | 4.5:1 | 7.90:1 | 3.0:1 | pass |
+| zeeland | 6.18:1 | 4.5:1 | 5.72:1 | 3.0:1 | pass |
 | zevenaar | 5.70:1 | 4.5:1 | 5.70:1 | 3.0:1 | pass |
 | zuiddrecht | 5.64:1 | 4.5:1 | 5.22:1 | 3.0:1 | pass |
+| zuidwaard | 10.98:1 | 4.5:1 | 10.15:1 | 3.0:1 | pass |
 | zwolle | 5.06:1 | 4.5:1 | 5.06:1 | 3.0:1 | pass |
 
 ## Den Haag component pairs
@@ -99,9 +106,11 @@ Pairs: step-current, step-checked, step-not-checked, case-title, case-subtitle, 
 | Token set | pass | fail | unevaluated | Below 4.5:1 or unevaluated |
 |-----------|-----:|-----:|------------:|----------------------------|
 | amsterdam | 15 | 0 | 0 |  |
+| baarn | 15 | 0 | 0 |  |
 | bodegraven-reeuwijk | 15 | 0 | 0 |  |
 | borne | 15 | 0 | 0 |  |
 | buren | 15 | 0 | 0 |  |
+| commonground | 15 | 0 | 0 |  |
 | conduction-new | 15 | 0 | 0 |  |
 | cunningham | 15 | 0 | 0 |  |
 | demodam | 15 | 0 | 0 |  |
@@ -127,6 +136,7 @@ Pairs: step-current, step-checked, step-not-checked, case-title, case-subtitle, 
 | hoog-contrast | 15 | 0 | 0 |  |
 | hoorn | 15 | 0 | 0 |  |
 | horstaandemaas | 15 | 0 | 0 |  |
+| kvk | 15 | 0 | 0 |  |
 | lasuite | 15 | 0 | 0 |  |
 | leiden | 15 | 0 | 0 |  |
 | leidschendam-voorburg | 15 | 0 | 0 |  |
@@ -136,9 +146,11 @@ Pairs: step-current, step-checked, step-not-checked, case-title, case-subtitle, 
 | noordoostpolder | 15 | 0 | 0 |  |
 | noordwijk | 15 | 0 | 0 |  |
 | nora | 15 | 0 | 0 |  |
+| officeeu | 15 | 0 | 0 |  |
 | opencatalogi | 15 | 0 | 0 |  |
 | openwoo | 15 | 0 | 0 |  |
 | provincie-zuid-holland | 15 | 0 | 0 |  |
+| proxyservices | 15 | 0 | 0 |  |
 | purmerend | 15 | 0 | 0 |  |
 | riddeliemers | 15 | 0 | 0 |  |
 | ridderkerk | 15 | 0 | 0 |  |
@@ -161,7 +173,9 @@ Pairs: step-current, step-checked, step-not-checked, case-title, case-subtitle, 
 | wilgenboom | 15 | 0 | 0 |  |
 | xxllnc | 15 | 0 | 0 |  |
 | zaanstad | 15 | 0 | 0 |  |
+| zeeland | 15 | 0 | 0 |  |
 | zevenaar | 15 | 0 | 0 |  |
 | zuiddrecht | 15 | 0 | 0 |  |
+| zuidwaard | 15 | 0 | 0 |  |
 | zwolle | 15 | 0 | 0 |  |
 

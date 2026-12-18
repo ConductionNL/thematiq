@@ -22,6 +22,7 @@ use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -361,6 +362,8 @@ class ThemeVersionServiceTest extends TestCase {
 	private function service(?LoggerInterface $logger = null, ?IAppDataFactory $appFactory = null): ThemeVersionService {
 		$bundleService = $this->createMock(originalClassName: ConfigBundleService::class);
 		$bundleService->method('export')->willReturnCallback(fn (): array => $this->bundle);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->with(ConfigBundleService::class)->willReturn($bundleService);
 
 		$time = $this->createMock(originalClassName: ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn (): int => $this->time);
@@ -372,7 +375,7 @@ class ThemeVersionServiceTest extends TestCase {
 
 		return new ThemeVersionService(
 			appDataFactory: $appFactory,
-			bundleService: $bundleService,
+			container: $container,
 			timeFactory: $time,
 			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
 		);
@@ -396,6 +399,31 @@ class ThemeVersionServiceTest extends TestCase {
 			actual: $service->list()
 		);
 	}//end testCaptureStoresTheBundleAndListsIt()
+
+	/**
+	 * Building the service and reading versions never builds the bundle
+	 * service: every read of the active set reaches this service through the
+	 * audit log, and only a capture needs a bundle.
+	 *
+	 * @return void
+	 */
+	public function testReadsNeverResolveTheBundleService(): void {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$appFactory = $this->createMock(originalClassName: IAppDataFactory::class);
+		$appFactory->method('get')->willReturn($this->root);
+
+		$service = new ThemeVersionService(
+			appDataFactory: $appFactory,
+			container: $container,
+			timeFactory: $this->createMock(originalClassName: ITimeFactory::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
+		$service->list();
+		$service->get(id: '20200101000000-0001');
+
+		$this->addToAssertionCount(count: 1);
+	}//end testReadsNeverResolveTheBundleService()
 
 	/**
 	 * Versions list newest first, also within one second.
@@ -451,6 +479,29 @@ class ThemeVersionServiceTest extends TestCase {
 	}//end testTheSizeCapRemovesTheOldest()
 
 	/**
+	 * totalBytes() adds up what the kept versions take, and reads 0 with no
+	 * folder.
+	 *
+	 * @return void
+	 */
+	public function testTotalBytesAddsUpTheKeptVersions(): void {
+		$service = $this->service();
+		$this->assertSame(expected: 0, actual: $service->totalBytes());
+
+		$service->capture(auditAction: 'toggle_changed', actor: 'admin');
+		$one = $service->totalBytes();
+		$this->time++;
+		$service->capture(auditAction: 'toggle_changed', actor: 'admin');
+
+		$this->assertGreaterThan(expected: 0, actual: $one);
+		$this->assertSame(expected: (2 * $one), actual: $service->totalBytes());
+
+		$factory = $this->createMock(originalClassName: IAppDataFactory::class);
+		$factory->method('get')->willThrowException(new RuntimeException('read-only'));
+		$this->assertSame(expected: 0, actual: $this->service(appFactory: $factory)->totalBytes());
+	}//end testTotalBytesAddsUpTheKeptVersions()
+
+	/**
 	 * A failing app data folder is logged and never thrown.
 	 *
 	 * @return void
@@ -476,4 +527,31 @@ class ThemeVersionServiceTest extends TestCase {
 		$this->assertNull(actual: $service->get(id: '20260101000000-0001'));
 		$this->assertNull(actual: $service->get(id: '../audit/audit.jsonl'));
 	}//end testUnknownAndMalformedIdsReadAsNull()
+	/**
+	 * A failing app data folder lists nothing and reads every id as null.
+	 *
+	 * @return void
+	 */
+	public function testAFailingAppDataFolderListsNothing(): void {
+		$factory = $this->createMock(originalClassName: IAppDataFactory::class);
+		$factory->method('get')->willThrowException(new RuntimeException('read-only'));
+		$service = $this->service(appFactory: $factory);
+
+		$this->assertSame(expected: [], actual: $service->list());
+		$this->assertNull(actual: $service->get(id: '20260101000000-0001'));
+	}//end testAFailingAppDataFolderListsNothing()
+
+	/**
+	 * A version file without a bundle is skipped in the list and reads as null.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedVersionFileIsSkipped(): void {
+		$service = $this->service();
+		$id = $service->capture(auditAction: 'toggle_changed', actor: 'admin');
+		$this->root->folder->newFile('20200101000000-0001.json', json_encode(['id' => '20200101000000-0001', 'bundle' => 'none']));
+
+		$this->assertSame(expected: [$id], actual: array_column($service->list(), 'id'));
+		$this->assertNull(actual: $service->get(id: '20200101000000-0001'));
+	}//end testAMalformedVersionFileIsSkipped()
 }//end class

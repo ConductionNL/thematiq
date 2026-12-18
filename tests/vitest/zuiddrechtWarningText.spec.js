@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Zuiddrecht's warning text is its own warning ink #7A4F00, the colour the
- * boards draw on a warning note ("Advies gevraagd", DqZaaktypeOverzicht).
+ * boards draw on a warning note ("Advies gevraagd", DqCaseTypeOverview).
  * Left unset, Nextcloud derives #664700 from the warning colour.
  *
  * @spec openspec/specs/zuiddrecht-warning-text/spec.md

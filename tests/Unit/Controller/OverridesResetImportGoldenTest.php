@@ -49,6 +49,7 @@ use RuntimeException;
  * @uses   \OCA\Thematiq\Service\TokenRegistry
  * @uses   \OCA\Thematiq\Service\CssUploadCheck
  * @uses   \OCA\Thematiq\Service\UploadRefusal
+ * @uses   \OCA\Thematiq\Service\TokenDescriptions
  */
 class OverridesResetImportGoldenTest extends TestCase {
 

@@ -94,9 +94,26 @@ class TokenRegistry implements TokenRegistryInterface {
 	/**
 	 * Decoded settable entries, or null before the first read.
 	 *
-	 * @var array<string, array{tab: string, type: string, label: string, settable: true, token: string, advanced: bool, perScheme: bool}>|null
+	 * @var array<string, array{
+	 *     tab: string,
+	 *     type: string,
+	 *     label: string,
+	 *     settable: true,
+	 *     token: string,
+	 *     advanced: bool,
+	 *     perScheme: bool,
+	 *     note: string,
+	 *     stock: array{light: string, dark: string}
+	 * }>|null
 	 */
 	private static ?array $settableTokens = null;
+
+	/**
+	 * Mapped variable => the design-system token it reads, or null before the first read.
+	 *
+	 * @var array<string, string>|null
+	 */
+	private static ?array $mappedTokens = null;
 
 	/**
 	 * The internal token map, generated from the inventory by
@@ -143,7 +160,9 @@ class TokenRegistry implements TokenRegistryInterface {
 	 *     settable?: true,
 	 *     token?: string,
 	 *     advanced?: bool,
-	 *     perScheme?: bool
+	 *     perScheme?: bool,
+	 *     note?: string,
+	 *     stock?: array{light: string, dark: string}
 	 * }> The token registry.
 	 *
 	 * @spec openspec/specs/token-editor-ui/spec.md
@@ -169,7 +188,9 @@ class TokenRegistry implements TokenRegistryInterface {
 	 *     settable?: true,
 	 *     token?: string,
 	 *     advanced?: bool,
-	 *     perScheme?: bool
+	 *     perScheme?: bool,
+	 *     note?: string,
+	 *     stock?: array{light: string, dark: string}
 	 * }> The brand tokens.
 	 *
 	 * @spec openspec/specs/component-tokens/spec.md
@@ -196,9 +217,21 @@ class TokenRegistry implements TokenRegistryInterface {
 	 *
 	 * A missing or malformed table yields none, so the brand tokens still edit.
 	 *
-	 * Returns name => tab, type, label, settable, token, advanced and perScheme.
+	 * Returns name => tab, type, label, settable, token, advanced, perScheme, note and stock.
+	 * The `note` is the entry's `description`, the English text the editor shows administrators;
+	 * the table's own `note` is a developer note and stays out of the editor.
 	 *
-	 * @return array<string, array{tab: string, type: string, label: string, settable: true, token: string, advanced: bool, perScheme: bool}>
+	 * @return array<string, array{
+	 *     tab: string,
+	 *     type: string,
+	 *     label: string,
+	 *     settable: true,
+	 *     token: string,
+	 *     advanced: bool,
+	 *     perScheme: bool,
+	 *     note: string,
+	 *     stock: array{light: string, dark: string}
+	 * }> The settable tokens.
 	 *
 	 * @spec openspec/specs/nextcloud-variable-mapping/spec.md
 	 */
@@ -227,7 +260,7 @@ class TokenRegistry implements TokenRegistryInterface {
 				'token' => $entry['token'],
 				'advanced' => (($entry['advanced'] ?? false) === true),
 				'perScheme' => (($entry['perScheme'] ?? false) === true),
-				'note' => (string)($entry['note'] ?? ''),
+				'note' => (string)($entry['description'] ?? ''),
 				'stock' => (self::$themeStock[$name] ?? ['light' => '', 'dark' => '']),
 			];
 		}
@@ -282,6 +315,29 @@ class TokenRegistry implements TokenRegistryInterface {
 	public static function settableToken(string $tokenName): ?string {
 		return (self::getSettableTokens()[$tokenName]['token'] ?? null);
 	}//end settableToken()
+
+	/**
+	 * The design-system token a mapped Nextcloud variable reads, such as
+	 * `--nldesign-color-background-hover` for `--color-background-hover`, or null when it is not mapped.
+	 *
+	 * @param string $tokenName A registry name.
+	 *
+	 * @return string|null The token.
+	 *
+	 * @spec openspec/specs/nextcloud-variable-mapping/spec.md
+	 */
+	public static function mappedToken(string $tokenName): ?string {
+		if (self::$mappedTokens === null) {
+			self::$mappedTokens = [];
+			foreach ((self::readJsonFile(path: self::STATUS_PATH)['variables'] ?? []) as $name => $entry) {
+				if (($entry['status'] ?? '') === 'mapped' && is_string($entry['token'] ?? null) === true) {
+					self::$mappedTokens[(string)$name] = $entry['token'];
+				}
+			}
+		}
+
+		return (self::$mappedTokens[$tokenName] ?? null);
+	}//end mappedToken()
 
 	/**
 	 * Returns the component layer, read from the shared mapping table.
@@ -398,7 +454,7 @@ class TokenRegistry implements TokenRegistryInterface {
 			'--border-radius-rounded' => ['tab' => 'content', 'type' => 'text',  'label' => 'Border radius rounded'],
 			'--border-radius-pill' => ['tab' => 'content', 'type' => 'text',  'label' => 'Border radius pill'],
 			'--body-container-radius' => ['tab' => 'content', 'type' => 'text',  'label' => 'Body container radius'],
-			'--animation-quick' => ['tab' => 'content', 'type' => 'duration', 'label' => 'Animation quick'],
+			'--animation-quick' => ['tab' => 'content', 'type' => 'duration', 'label' => 'Animation fast'],
 			'--animation-slow' => ['tab' => 'content', 'type' => 'duration', 'label' => 'Animation slow'],
 			'--nldesign-animation-easing' => ['tab' => 'content', 'type' => 'easing', 'label' => 'Animation easing'],
 		];
@@ -510,6 +566,22 @@ class TokenRegistry implements TokenRegistryInterface {
 	}//end isEditable()
 
 	/**
+	 * A stamp that changes whenever the shipped internal-token registry does
+	 * (its modification time and size), for caches of output built from it.
+	 *
+	 * @return string The stamp, `missing` when the file cannot be read.
+	 *
+	 * @spec openspec/specs/component-tokens/spec.md
+	 */
+	public static function internalTokensStamp(): string {
+		if (is_file(self::INTERNAL_TOKENS_PATH) === false) {
+			return 'missing';
+		}
+
+		return filemtime(self::INTERNAL_TOKENS_PATH) . ':' . filesize(self::INTERNAL_TOKENS_PATH);
+	}//end internalTokensStamp()
+
+	/**
 	 * The internal tokens: one per settable component, slot and Conduction variable.
 	 *
 	 * Keyed by token name (`--nldesign-nc-dp-hover-color`, `--nldesign-cn-kpi-accent`).
@@ -590,7 +662,9 @@ class TokenRegistry implements TokenRegistryInterface {
 	 *     settable?: true,
 	 *     token?: string,
 	 *     advanced?: bool,
-	 *     perScheme?: bool
+	 *     perScheme?: bool,
+	 *     note?: string,
+	 *     stock?: array{light: string, dark: string}
 	 * }>>
 	 *         Tokens grouped by tab id.
 	 *

@@ -173,9 +173,8 @@ If the REUSE check goes red, it is almost always one of three things:
 
 3. **You wrote an SPDX tag in prose** while explaining the convention in a comment,
    a README or a workflow file, and REUSE parsed your explanation as a real
-   tag. Wrap the passage in REUSE's ignore markers; `.github/workflows/`
-   `code-quality.yml` has a worked example of both markers and the rule for
-   using them. Two traps, both of which this repository has already hit: naming
+   tag. Wrap the passage in REUSE's ignore markers;
+   `scripts/generate-guest-css.mjs` has a worked example of both markers. Two traps, both of which this repository has already hit: naming
    the closing marker inside the region terminates it early, and a licence
    identifier mentioned in prose without a licence text under `LICENSES/` fails
    the same way a real one does.

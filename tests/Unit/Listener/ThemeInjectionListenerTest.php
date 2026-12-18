@@ -17,6 +17,7 @@ use OCA\Thematiq\Listener\ThemeInjectionListener;
 use OCA\Thematiq\Service\AppThemingService;
 use OCA\Thematiq\Service\CssInjectionService;
 use OCA\Thematiq\Service\EnvironmentMarkerService;
+use OCA\Thematiq\Service\FilesDetailsSlotService;
 use OCA\Thematiq\Service\LoginCopyService;
 use OCA\Thematiq\Service\NotFoundCopyService;
 use OCA\Thematiq\Service\PageCopyServices;
@@ -247,6 +248,22 @@ class ThemeInjectionListenerTest extends TestCase {
 
 		$this->listener->handle(new BeforeTemplateRenderedEvent(true, $response));
 	}//end testResolverThrowingFailsOpenToThemed()
+
+	/**
+	 * A path resolver that throws resolves no app: the guard and the injection both see null.
+	 *
+	 * @return void
+	 */
+	public function testPathResolverThrowingResolvesNoApp(): void {
+		$response = new TemplateResponse('core', 'index', [], TemplateResponse::RENDER_AS_USER);
+
+		$this->request->method('getPathInfo')->willReturn('/apps/calendar/');
+		$this->appThemingService->method('resolveAppIdFromPath')->willThrowException(new \RuntimeException('boom'));
+		$this->appThemingService->expects($this->once())->method('isThemingDisabledFor')->with(null)->willReturn(false);
+		$this->cssInjectionService->expects($this->once())->method('inject')->with('user', null);
+
+		$this->listener->handle(new BeforeTemplateRenderedEvent(true, $response));
+	}//end testPathResolverThrowingResolvesNoApp()
 
 	/**
 	 * An event that is neither of the two handled types is a no-op — no
@@ -544,4 +561,47 @@ class ThemeInjectionListenerTest extends TestCase {
 			actual: $trail
 		);
 	}//end testTheCallOrderPerRender()
+	/**
+	 * The Files details slot loads on a themed Files page of a signed-in user only.
+	 *
+	 * @param string $app The response's app.
+	 * @param string $renderAs The response's renderAs.
+	 * @param bool $themed Whether the user context is themed.
+	 * @param int $expected How often the slot is injected.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider filesDetailsProvider
+	 */
+	public function testTheFilesDetailsSlotLoadsOnFilesPagesOnly(string $app, string $renderAs, bool $themed, int $expected): void {
+		$this->cssInjectionService->method('isContextThemed')->willReturn($themed);
+		$slot = $this->createMock(originalClassName: FilesDetailsSlotService::class);
+		$slot->expects($this->exactly(count: $expected))->method('inject');
+		$listener = new ThemeInjectionListener(
+			styles: new ThemeInjectionStyles(
+				cssInjectionService: $this->cssInjectionService,
+				appThemingService: $this->appThemingService,
+				environmentMarker: $this->environmentMarker
+			),
+			request: $this->request,
+			logger: $this->logger,
+			pageCopy: new PageCopyServices(filesDetails: $slot)
+		);
+
+		$listener->handle(new BeforeTemplateRenderedEvent(true, new TemplateResponse($app, 'index', [], $renderAs)));
+	}//end testTheFilesDetailsSlotLoadsOnFilesPagesOnly()
+
+	/**
+	 * Files pages and their controls.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: bool, 3: int}>
+	 */
+	public static function filesDetailsProvider(): array {
+		return [
+			'files, signed in' => ['files', TemplateResponse::RENDER_AS_USER, true, 1],
+			'files, unthemed' => ['files', TemplateResponse::RENDER_AS_USER, false, 0],
+			'files, public share' => ['files', TemplateResponse::RENDER_AS_PUBLIC, true, 0],
+			'another app' => ['calendar', TemplateResponse::RENDER_AS_USER, true, 0],
+		];
+	}//end filesDetailsProvider()
 }//end class

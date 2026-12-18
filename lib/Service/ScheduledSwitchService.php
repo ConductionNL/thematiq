@@ -140,7 +140,10 @@ class ScheduledSwitchService {
 	 */
 	private function assertMayPlan(string $tokenSet): void {
 		if ($this->targets->tokenSets->isValidTokenSet(tokenSetId: $tokenSet) === false) {
-			throw new ScheduledSwitchException(message: $this->l10n->t('The token set {set} does not exist.', ['set' => $tokenSet]));
+			throw new ScheduledSwitchException(
+				message: str_replace('{set}', $tokenSet, $this->l10n->t('The token set {set} does not exist.')),
+				field: 'tokenSet'
+			);
 		}
 
 		// A restricted set nobody confirmed is refused here too; the controller answers 403.
@@ -153,7 +156,7 @@ class ScheduledSwitchService {
 	 * @return PlannedSwitches The list.
 	 */
 	private function plannedSwitches(): PlannedSwitches {
-		return new PlannedSwitches(store: $this->store, l10n: $this->l10n);
+		return new PlannedSwitches(store: $this->store, l10n: $this->l10n, setName: $this->targets->tokenSetName(...));
 	}//end plannedSwitches()
 
 	/**
@@ -218,10 +221,9 @@ class ScheduledSwitchService {
 	private function switchBackIfRunning(array $entry): void {
 		if (($entry['status'] ?? 'planned') === 'running' && $this->switchBack(entry: $entry) === false) {
 			throw new ScheduledSwitchException(
-				message: $this->l10n->t(
-					'The token set {set} no longer exists, so the switch cannot go back to it. Choose a token set by hand.',
-					['set' => (string)($entry['revertTo'] ?? '')]
-				)
+				message: str_replace('{set}', (string)($entry['revertTo'] ?? ''), $this->l10n->t(
+					'The token set {set} no longer exists, so the switch cannot go back to it. Choose a token set by hand.'
+				))
 			);
 		}
 	}//end switchBackIfRunning()
@@ -345,10 +347,9 @@ class ScheduledSwitchService {
 		}
 
 		$entry['status'] = 'failed';
-		$entry['failureReason'] = $this->l10n->t(
-			'The token set {set} no longer exists, so the switch could not go back to it.',
-			['set' => (string)$entry['revertTo']]
-		);
+		$entry['failureReason'] = str_replace('{set}', (string)$entry['revertTo'], $this->l10n->t(
+			'The token set {set} no longer exists, so the switch could not go back to it.'
+		));
 
 		return $entry;
 	}//end keepOrEnd()
@@ -442,7 +443,7 @@ class ScheduledSwitchService {
 	 */
 	private function failedStart(array $entry, \InvalidArgumentException $e): array {
 		$tokenSet = (string)$entry['tokenSet'];
-		$reason = $this->l10n->t(self::START_REFUSALS[(int)($e instanceof RestrictedSetNotConfirmedException)], ['set' => $tokenSet]);
+		$reason = str_replace('{set}', $tokenSet, $this->l10n->t(self::START_REFUSALS[(int)($e instanceof RestrictedSetNotConfirmedException)]));
 
 		$this->runtime->logger->warning(
 			'thematiq: planned switch {id} to {set} failed: {why}',

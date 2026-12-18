@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * The Fonts panel (js/admin-fonts-panel.js, the TqLettertypen board): the
+ * The Fonts panel (js/admin-fonts-panel.js, the TqFonts board): the
  * header line from the uploaded fonts, and the Upload font button.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -15,7 +15,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const PAGE = `
 	<section id="thematiq-page-header">
 		<h1 class="thematiq-page-header__title">Themes and appearance</h1>
-		<div class="thematiq-page-header__actions"></div>
+		<div id="thematiq-lead-line"></div>
+		<div class="thematiq-tab-actions" id="thematiq-tab-actions"></div>
 		<nav class="thematiq-page-header__crumbs"></nav>
 		<p class="thematiq-page-header__intro"></p>
 	</section>
@@ -74,14 +75,14 @@ describe('Fonts panel', () => {
 		expect(
 			document.querySelector('.thematiq-page-header__title').textContent,
 		).toBe('Typefaces')
-		expect(
-			document.querySelector('.thematiq-page-header__intro').textContent,
-		).toBe('2 uploaded fonts')
+		expect(document.querySelector('#thematiq-lead-line').textContent).toBe(
+			'2 uploaded fonts',
+		)
 		document.querySelector('#nldesign-font-list .thematiq-font-row').remove()
 		await flush()
-		expect(
-			document.querySelector('.thematiq-page-header__intro').textContent,
-		).toBe('1 uploaded font')
+		expect(document.querySelector('#thematiq-lead-line').textContent).toBe(
+			'1 uploaded font',
+		)
 	})
 
 	it('says which font the headings and the body text use now', () => {
@@ -91,7 +92,7 @@ describe('Fonts panel', () => {
 	})
 
 	it('takes the admin to the upload form', () => {
-		document.querySelector('.thematiq-page-header__actions button').click()
+		document.querySelector('#thematiq-tab-actions button').click()
 		expect(document.activeElement).toBe(
 			document.getElementById('nldesign-font-name'),
 		)

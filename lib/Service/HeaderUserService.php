@@ -21,8 +21,9 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\AppInfo\Application;
-use OCP\Accounts\IAccountManager;
 use OCP\AppFramework\Services\IInitialState;
+use OCP\IAvatarManager;
+use OCP\IURLGenerator;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -31,7 +32,7 @@ use Throwable;
  * The name and the role of the signed-in person, for the workplace top bar.
  *
  * Nextcloud's account menu shows an avatar and nothing else. The workplace
- * header style (the DqKop board) shows the name beside it and, under the
+ * header style (the DqHeader board) shows the name beside it and, under the
  * name, the role the person filled in on their profile (the account's `role`
  * property). This service hands those two to js/header-user.js as initial
  * state and loads that script, only on a page whose header style resolves to
@@ -39,6 +40,13 @@ use Throwable;
  *
  * The person sees only their own name and role, both of which they can see
  * and change on their own profile page, whatever the scope of the property.
+ * The profile holds one role in one language; the user setting
+ * {@see self::ROLE_TRANSLATIONS_KEY}, a map of language code to role, names it
+ * in other languages, and the page's language picks from it.
+ *
+ * The label's avatar shows the person's own picture when they uploaded one
+ * ({@see self::AVATAR_SIZE}); a generated avatar (Nextcloud's letter image)
+ * gives no URL, and the label keeps its initials.
  *
  * Presentation, never a dependency: with nobody signed in it does nothing,
  * and a failure is logged and leaves the page with Nextcloud's own avatar.
@@ -53,6 +61,20 @@ class HeaderUserService {
 	 * @var string
 	 */
 	public const STATE_KEY = 'header-user';
+
+	/**
+	 * The user setting with the role per language, a JSON map such as `{"en": "Registration officer"}`.
+	 *
+	 * @var string
+	 */
+	public const ROLE_TRANSLATIONS_KEY = 'role_translations';
+
+	/**
+	 * The pixel size of the picture the label asks for: the 38px avatar at up to three device pixels per CSS pixel.
+	 *
+	 * @var int
+	 */
+	public const AVATAR_SIZE = 128;
 
 	/**
 	 * The script under `js/`, without the extension.
@@ -76,33 +98,56 @@ class HeaderUserService {
 	public const CREATE_SCRIPT = 'header-create';
 
 	/**
-	 * The script that gives Mail, Calendar and Deck the boards' words and day names (js/workplace-apps.js).
-	 * It acts only while css/workplace-apps/common.css is on the page.
+	 * The script that writes the number of unread notifications on the bell, for a set that asks for it
+	 * with `--thematiq-bell-count: 1` (js/header-bell.js). It does nothing for any other set.
 	 *
 	 * @var string
 	 */
-	public const APPS_SCRIPT = 'workplace-apps';
+	public const BELL_SCRIPT = 'header-bell';
+
+	/**
+	 * The workplace header's scripts, in the order {@see self::emitScript()} loads them.
+	 *
+	 * @var list<string>
+	 */
+	public const HEADER_SCRIPTS = [self::SCRIPT, self::BRAND_SCRIPT, self::CREATE_SCRIPT, self::BELL_SCRIPT];
+
+	/**
+	 * The light layout's script (js/workplace-apps.js): the input mode and the words on every page,
+	 * an app's words and redraw on that app's page. It goes with css/workplace-layout.css, whatever
+	 * the header style.
+	 *
+	 * @var string
+	 */
+	public const LIGHT_LAYOUT_SCRIPT = 'workplace-apps';
 
 	/**
 	 * Constructor.
 	 *
 	 * @param IUserSession $userSession The signed-in person.
-	 * @param IAccountManager $accountManager Reads the profile's role.
+	 * @param HeaderUserRole $role The role under the person's name.
 	 * @param IInitialState $initialState The initial state channel.
 	 * @param LoggerInterface $logger Records a swallowed failure.
+	 * @param IAvatarManager|null $avatarManager Tells an uploaded picture from a generated one; null keeps the initials.
+	 * @param IURLGenerator|null $urlGenerator Builds the picture's URL; null keeps the initials.
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
-		private readonly IAccountManager $accountManager,
+		private readonly HeaderUserRole $role,
 		private readonly IInitialState $initialState,
 		private readonly LoggerInterface $logger,
+		private readonly ?IAvatarManager $avatarManager = null,
+		private readonly ?IURLGenerator $urlGenerator = null,
 	) {
 	}//end __construct()
 
 	/**
 	 * The signed-in person's name and role, or null with nobody signed in.
 	 *
-	 * @return array{name: string, role: string}|null The person; the role is empty when the profile names none.
+	 * @return array{name: string, role: string, avatar: string}|null The person; the role is empty when the profile
+	 *                                                                 names none, and is the one for the page's language
+	 *                                                                 when the person's role translations name one. The
+	 *                                                                 avatar is the URL of the uploaded picture, or empty.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-shows-the-name-and-the-role
 	 */
@@ -112,20 +157,52 @@ class HeaderUserService {
 			return null;
 		}
 
-		$account = $this->accountManager->getAccount($user);
-		$property = $account->getProperty(IAccountManager::PROPERTY_ROLE);
-		$role = trim($property->getValue());
-
 		return [
-			'name' => trim($user->getDisplayName()),
-			'role' => $role,
+			'name'   => trim($user->getDisplayName()),
+			'role'   => $this->role->forUser(user: $user),
+			'avatar' => $this->avatarUrl(userId: $user->getUID()),
 		];
 	}//end person()
 
 	/**
-	 * Provide the person and load the script, for a page whose header style
-	 * resolves to `workplace` with the light layout (the page then also loads
-	 * `css/header-workplace.css`). Fails open.
+	 * The URL of the person's uploaded picture, or an empty string for a generated avatar. Nextcloud serves both
+	 * from the same route, so the label asks the avatar manager which one it is. A failure keeps the initials.
+	 *
+	 * @param string $userId The person.
+	 *
+	 * @return string The picture's URL, or ''.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-shows-the-name-and-the-role
+	 */
+	private function avatarUrl(string $userId): string {
+		if ($this->avatarManager === null || $this->urlGenerator === null) {
+			return '';
+		}
+
+		try {
+			if ($this->avatarManager->getAvatar($userId)->isCustomAvatar() === false) {
+				return '';
+			}
+
+			return $this->urlGenerator->linkToRoute(
+				'core.avatar.getAvatar',
+				['userId' => $userId, 'size' => self::AVATAR_SIZE]
+			);
+		} catch (Throwable $e) {
+			$this->logger->debug(
+				'thematiq: the uploaded avatar could not be read; the top bar keeps the initials.',
+				['app' => Application::APP_ID, 'exception' => $e]
+			);
+			return '';
+		}
+	}//end avatarUrl()
+
+	/**
+	 * Load the light layout's script on every page with the light layout,
+	 * whatever the header style; then provide the person and load the header's
+	 * scripts, for a page whose header style resolves to `workplace` with the
+	 * light layout (the page then also loads `css/header-workplace.css`).
+	 * Fails open.
 	 *
 	 * @param string $tokenSet The token set the page renders with.
 	 * @param LayoutOptionsService $layoutOptions Resolves the page's layout stylesheets.
@@ -133,10 +210,15 @@ class HeaderUserService {
 	 * @return void
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-shows-the-name-and-the-role
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layouts-script-acts-on-every-page-req-tqss-005
 	 */
 	public function inject(string $tokenSet, LayoutOptionsService $layoutOptions): void {
 		try {
 			$sheets = $layoutOptions->stylesheets(tokenSet: $tokenSet);
+			if (in_array(LayoutOptionsService::LIGHT_LAYOUT_STYLESHEET, $sheets, true) === true) {
+				$this->emitLightLayoutScript();
+			}
+
 			if (in_array(LayoutOptionsService::HEADER_WORKPLACE_STYLESHEET, $sheets, true) === false) {
 				return;
 			}
@@ -157,18 +239,32 @@ class HeaderUserService {
 	}//end inject()
 
 	/**
-	 * Load js/header-user.js, js/header-brand.js, js/header-create.js and js/workplace-apps.js. A seam, so unit tests need no Nextcloud bootstrap.
+	 * Load js/header-user.js, js/header-brand.js, js/header-create.js and js/header-bell.js. A seam, so unit tests need no
+	 * Nextcloud bootstrap. js/workplace-apps.js is not one of them: {@see self::emitLightLayoutScript()}.
 	 *
 	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - \OCP\Util is the Nextcloud API for asset injection.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-shows-the-name-and-the-role
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layouts-script-acts-on-every-page-req-tqss-005
 	 */
 	protected function emitScript(): void {
-		\OCP\Util::addScript(application: Application::APP_ID, file: self::SCRIPT);
-		\OCP\Util::addScript(application: Application::APP_ID, file: self::BRAND_SCRIPT);
-		\OCP\Util::addScript(application: Application::APP_ID, file: self::CREATE_SCRIPT);
-		\OCP\Util::addScript(application: Application::APP_ID, file: self::APPS_SCRIPT);
+		foreach (self::HEADER_SCRIPTS as $script) {
+			\OCP\Util::addScript(application: Application::APP_ID, file: $script);
+		}
 	}//end emitScript()
+
+	/**
+	 * Load js/workplace-apps.js, the light layout's script. A seam, so unit tests need no Nextcloud bootstrap.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - \OCP\Util is the Nextcloud API for asset injection.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layouts-script-acts-on-every-page-req-tqss-005
+	 */
+	protected function emitLightLayoutScript(): void {
+		\OCP\Util::addScript(application: Application::APP_ID, file: self::LIGHT_LAYOUT_SCRIPT);
+	}//end emitLightLayoutScript()
 }//end class

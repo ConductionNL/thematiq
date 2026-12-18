@@ -1,0 +1,3 @@
+- [x] Frankendesk overrides: launchpad table card body without padding, head 12px above the table
+- [x] Vitest guard
+- [x] Name the object list's table too (the start page's widget), with a vitest guard

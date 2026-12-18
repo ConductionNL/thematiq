@@ -12,7 +12,8 @@
  * css/tokens/dark/frankendesk.css. These tests read those real files in that
  * order and resolve every value through the cascade:
  *
- *   - the set keeps every token of its parent (`extends` in token-sets.json)
+ *   - the set declares only deltas on its parent (`extends` in token-sets.json)
+ *     and the page resolves every parent token through the chain,
  *     and agrees with the colours the bundle's own bridge derives from the
  *     Cunningham ramp, with one documented departure (the font stack);
  *   - its logo reaches the header: the file exists, the token file points at
@@ -44,10 +45,26 @@ const BUNDLE = JSON.parse(read('design-systems.json')).find(
 	(d) => d.id === ENTRY.design_system,
 )
 
-/** The one token the set changes on purpose, and why (see the spec). */
-const DEPARTURES = {
-	'--nldesign-font-family':
-		'Inter first and no Marianne: we ship no Marianne @font-face',
+/** The v2 record (design-system screens-src/frankendesk/tokens/frankendesk-v2.css). */
+const TRICOLORE = {
+	'--nldesign-color-primary': '#000091',
+	'--nldesign-color-primary-hover': '#1212ff',
+	'--nldesign-color-primary-light': '#f5f5fe',
+	'--nldesign-color-primary-light-hover': '#ececfe',
+	'--nldesign-color-link': '#000091',
+	'--nldesign-color-text': '#161616',
+	'--nldesign-color-text-muted': '#666666',
+	'--nldesign-color-border': '#dddddd',
+	'--nldesign-color-border-dark': '#3a3a3a',
+	'--nldesign-color-background-hover': '#eeeeee',
+	'--nldesign-color-error': '#ce0500',
+	'--nldesign-color-warning': '#b34000',
+	'--nldesign-color-success': '#18753c',
+	'--nldesign-color-info': '#0063cb',
+	'--nldesign-color-focus': '#0a76f6',
+	'--frankendesk-accent': '#e1000f',
+	'--frankendesk-accent-text': '#c9191e',
+	'--frankendesk-ground': '#f6f6f6',
 }
 
 /**
@@ -237,8 +254,11 @@ function contrast(fg, bg) {
 }
 
 const SET_CSS = read(`css/tokens/${SET_ID}.css`)
-const SET = rootTokens(SET_CSS)
 const PARENT_TOKENS = rootTokens(read(`css/tokens/${PARENT.id}.css`))
+/** What the set's own file declares: its deltas on the parent. */
+const OWN = rootTokens(SET_CSS)
+/** What the page resolves: the parent's tokens, the set's own on top (TokenSetLayers). */
+const SET = { ...PARENT_TOKENS, ...OWN }
 
 /** The bundle's own :root layers, in the declared load order. */
 const BUNDLE_TOKENS = Object.assign(
@@ -314,7 +334,7 @@ const TEXT_PAIRS = [
 	['--frankendesk-footer-social-color', '--nldesign-color-footer-background'],
 ]
 
-describe('La Frankendesk is the lasuite set plus a delta', () => {
+describe('La Frankendesk is the lasuite structure in the tricolore palette', () => {
 	it('names lasuite as its parent and runs on the same design system', () => {
 		expect(ENTRY.extends).toBe('lasuite')
 		expect(ENTRY.design_system).toBe('lasuite')
@@ -322,65 +342,90 @@ describe('La Frankendesk is the lasuite set plus a delta', () => {
 		expect(BUNDLE, 'design-systems.json ships lasuite').toBeTruthy()
 	})
 
-	it('carries every token of its parent with the same value', () => {
-		// The renderer loads ONE token file per set, so `extends` does not pull
-		// lasuite.css in first. A parent token missing here is a token the set
-		// silently lacks; a changed one is a drift nobody chose.
-		const drift = Object.entries(PARENT_TOKENS)
-			.filter(([name]) => DEPARTURES[name] === undefined)
+	it('declares only deltas: no token repeats its parent at the parent value', () => {
+		// `extends` loads tokens/lasuite first, so a repeated parent value is
+		// noise that hides what the set actually changes.
+		// The header and navigation fills stay declared: the converter repair
+		// reads the set's own file and derives the header text from them.
+		const KEPT = [
+			'--nldesign-color-header-background',
+			'--nldesign-color-nav-background',
+		]
+		const repeated = Object.entries(OWN)
+			.filter(([name]) => !KEPT.includes(name))
 			.filter(
-				([name, value]) => SET[name]?.toLowerCase() !== value.toLowerCase(),
+				([name, value]) =>
+					PARENT_TOKENS[name]?.toLowerCase() === value.toLowerCase(),
 			)
-			.map(([name, value]) => `${name}: parent ${value}, set ${SET[name]}`)
-		expect(drift).toEqual([])
+			.map(([name]) => name)
+		expect(repeated).toEqual([])
 	})
 
-	it('departs from its parent only where the spec says so', () => {
-		for (const name of Object.keys(DEPARTURES)) {
-			expect(PARENT_TOKENS[name], `${name} is a parent token`).toBeDefined()
-			expect(SET[name]).not.toBe(PARENT_TOKENS[name])
-		}
+	it('resolves every token of its parent, from the chain or in its own colours', () => {
+		const missing = Object.keys(PARENT_TOKENS).filter(
+			(name) => SET[name] === undefined,
+		)
+		expect(missing).toEqual([])
 	})
 
-	it('agrees with the bundle bridge on brand, text, surface and border colours', () => {
-		// bridge.css maps --nldesign-* onto the Cunningham ramp for the plain
-		// lasuite pick; the set restates them as literals, which must be the
-		// same colours. Status colours are left out on purpose: they follow the
-		// parent's literals (#1006), which no longer match the ramp's status
-		// steps. That drift belongs to lasuite and is recorded in the spec.
-		const disagree = Object.keys(PARENT_TOKENS)
+	it('wears the tricolore record', () => {
+		const off = Object.entries(TRICOLORE)
+			.filter(([name, hex]) => SET[name]?.toLowerCase() !== hex)
+			.map(([name, hex]) => `${name}: record ${hex}, set ${SET[name]}`)
+		expect(off).toEqual([])
+		expect(ENTRY.theming.primary_color.toLowerCase()).toBe('#000091')
+		expect(ENTRY.theming.background_color.toLowerCase()).toBe('#f6f6f6')
+	})
+
+	it('redirects the lasuite ramp so the bundle bridge derives the tricolore', () => {
+		// bridge.css paints Nextcloud's --color-primary* from the brand ramp
+		// with !important; the set redirects the ramp, so the bridge's own
+		// mappings resolve to the set's colours.
+		const page = { ...BUNDLE_TOKENS, ...SET }
+		const disagree = Object.keys(BUNDLE_TOKENS)
 			.filter((name) =>
-				/^--nldesign-color-(primary|text|background|header|nav|border|link)/.test(
-					name,
-				),
+				/^--nldesign-color-(primary|text|header|nav|border|link)/.test(name),
 			)
-			.filter((name) => BUNDLE_TOKENS[name] !== undefined)
-			.map((name) => [name, resolve(BUNDLE_TOKENS[name], BUNDLE_TOKENS)])
+			.filter((name) => SET[name] !== undefined)
+			// The bridge reads the dark border from the muted step (gray-500);
+			// the record draws it in the text grey #3a3a3a, which the set
+			// declares itself and which wins because the set loads later.
+			.filter((name) => name !== '--nldesign-color-border-dark')
+			.map((name) => [name, resolve(BUNDLE_TOKENS[name], page)])
 			.filter(
 				([name, bridge]) => bridge.toLowerCase() !== SET[name].toLowerCase(),
 			)
 			.map(([name, bridge]) => `${name}: bridge ${bridge}, set ${SET[name]}`)
 		expect(disagree).toEqual([])
+		expect(resolve('var(--lasuite-color-brand-650)', page)).toBe('#000091')
+		expect(resolve('var(--lasuite-color-brand-550)', page)).toBe('#000091')
 	})
 
-	it('uses La Suite violet brand-650 as its primary, as the manifest says', () => {
-		const brand650 = resolve('var(--lasuite-color-brand-650)', BUNDLE_TOKENS)
-		expect(SET['--nldesign-color-primary'].toLowerCase()).toBe(
-			brand650.toLowerCase(),
-		)
-		expect(ENTRY.theming.primary_color.toLowerCase()).toBe(
-			brand650.toLowerCase(),
-		)
-		expect(SET['--nldesign-color-link']).toBe(SET['--nldesign-color-primary'])
+	it('sets every corner square', () => {
+		for (const name of Object.keys(SET).filter((n) =>
+			/^--nldesign-border-radius/.test(n),
+		)) {
+			expect(SET[name], name).toBe('0')
+		}
+		expect(SET['--lasuite-border-radius']).toBe('0')
 	})
 
-	it('sets body copy in self-hosted Inter and never names Marianne', () => {
+	it('sets body copy in self-hosted Public Sans and never names Marianne', () => {
 		for (const name of [
 			'--nldesign-font-family',
 			'--nldesign-body-font-family',
+			'--lasuite-font-family',
 		]) {
-			expect(SET[name].split(',')[0].trim()).toBe('Inter')
+			expect(SET[name].split(',')[0].trim()).toBe("'Public Sans'")
 			expect(SET[name]).not.toMatch(/marianne/i)
+		}
+		const override = read(`css/token-overrides/${SET_ID}.css`)
+		for (const weight of [400, 500, 700]) {
+			const file = `css/fonts/public-sans-latin-${weight}-normal.woff2`
+			expect(fs.existsSync(path.join(ROOT, file)), file).toBe(true)
+			expect(override).toContain(
+				`../fonts/public-sans-latin-${weight}-normal.woff2`,
+			)
 		}
 	})
 
@@ -434,14 +479,14 @@ describe('the La Frankendesk logo reaches the header', () => {
 })
 
 describe('the La Frankendesk dark logo (thematiq#1021)', () => {
-	// The light mark's stitches and neck bolts are #111111, which nearly
-	// vanishes on the dark header (#141414, 1.03:1). The dark mark recolours
-	// exactly those, and nothing else.
-	const DARK_HEADER = '#141414'
-	const LIGHT_INK = '#111111'
-	const svgColours = (svg) =>
-		[...svg.matchAll(/(fill|stroke)="(#[0-9a-f]{3,8})"/gi)].map((m) =>
-			m[2].toLowerCase(),
+	// v2 "tricolore": the light logo's wordmark is bleu France #000091, which
+	// vanishes on the dark bar (#1e1e1e). The dark logo is the board's white
+	// variant (logo-wit): a white wordmark, the frames in their dark tones.
+	const DARK_HEADER = '#1e1e1e'
+	const LIGHT_INK_BOARD = '#000091'
+	const svgColours = (svg, attr = '(?:fill|stroke)') =>
+		[...svg.matchAll(new RegExp(`${attr}="(#[0-9a-f]{3,8})"`, 'gi'))].map((m) =>
+			m[1].toLowerCase(),
 		)
 	const stripComments = (svg) => svg.replace(/<!--[\s\S]*?-->/g, '')
 
@@ -451,37 +496,52 @@ describe('the La Frankendesk dark logo (thematiq#1021)', () => {
 		expect(read('img/ICONS.md')).toMatch(new RegExp(`^- ${SET_ID}-dark$`, 'm'))
 	})
 
-	it('recolours only the dark ink, to a colour that reaches 3:1 on the dark header', () => {
-		const light = read(ENTRY.theming.logo)
-		const dark = read(ENTRY.theming.logo_dark)
-		const lightColours = svgColours(light)
-		const darkColours = svgColours(dark)
-		expect(darkColours).toHaveLength(lightColours.length)
-		const recoloured = new Set()
-		lightColours.forEach((colour, i) => {
-			if (colour === LIGHT_INK) {
-				recoloured.add(darkColours[i])
-			} else {
-				expect(darkColours[i], `colour ${i} must not change`).toBe(colour)
-			}
-		})
-		expect(recoloured.size).toBe(1)
-		const [ink] = [...recoloured]
-		expect(contrast(LIGHT_INK, DARK_HEADER)).toBeLessThan(3)
-		expect(contrast(ink, DARK_HEADER)).toBeGreaterThanOrEqual(3)
-		// The artwork is otherwise identical: same shapes, same geometry.
-		expect(stripComments(dark).split(ink).join(LIGHT_INK)).toBe(
-			stripComments(light),
+	it('draws every ink of the dark logo at 3:1 or more on the dark header and the dark login page', () => {
+		// #1e1e1e is the dark card colour, drawn as the inner frame's ground;
+		// it is a cut-out, not an ink. #161616 is the stitch and the bolts'
+		// edge, drawn ON the rouge frame and the gold bolts, never on the page.
+		const DARK_PAGE = '#161616'
+		const CUT = '#1e1e1e'
+		const STITCH = '#161616'
+		const light = svgColours(read(ENTRY.theming.logo), 'fill')
+		const dark = svgColours(read(ENTRY.theming.logo_dark))
+		expect(light).toContain(LIGHT_INK_BOARD)
+		expect(svgColours(read(ENTRY.theming.logo_dark), 'fill')).not.toContain(
+			LIGHT_INK_BOARD,
+		)
+		expect(svgColours(read(ENTRY.theming.logo_dark), 'fill')).not.toContain(
+			STITCH,
+		)
+		const inks = [...new Set(dark)].filter(
+			(colour) => colour !== CUT && colour !== STITCH,
+		)
+		expect(inks.length).toBeGreaterThan(0)
+		for (const ink of inks) {
+			expect(
+				contrast(ink, DARK_HEADER),
+				ink + ' on the header',
+			).toBeGreaterThanOrEqual(3)
+			expect(
+				contrast(ink, DARK_PAGE),
+				ink + ' on the page',
+			).toBeGreaterThanOrEqual(3)
+		}
+		expect(stripComments(read(ENTRY.theming.logo_dark))).toMatch(
+			/aria-label="La Frankendesk"/,
 		)
 	})
 
+	// The dark file spells the path as the light file does, relative to
+	// css/tokens/, not to its own css/tokens/dark/: a relative url() in an
+	// unregistered custom property resolves where the var() is used, so the
+	// two must agree or the dark logo lands one directory too high.
 	it('is declared by both scopes of the generated dark variant', () => {
 		for (const scope of [DARK_FILE.media, DARK_FILE.explicit]) {
 			const m = (scope['--nldesign-logo-url'] ?? '').match(
 				/^url\(['"]?([^'")]+)['"]?\)$/,
 			)
 			expect(m, 'the dark file declares --nldesign-logo-url').toBeTruthy()
-			expect(path.normalize(path.join('css/tokens/dark', m[1]))).toBe(
+			expect(path.normalize(path.join('css/tokens', m[1]))).toBe(
 				path.normalize(ENTRY.theming.logo_dark),
 			)
 		}

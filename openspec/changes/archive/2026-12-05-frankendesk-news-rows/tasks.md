@@ -1,0 +1,2 @@
+- [x] Frankendesk overrides: launchpad announcement cards as rows
+- [x] Vitest guard

@@ -78,13 +78,17 @@
 !/js/environment-marker.js
 !/js/header-user.js
 !/js/header-brand.js
+!/js/setup-wizard-loader.js
 !/js/header-create.js
+!/js/header-bell.js
+!/js/files-details-slot.js
 !/js/workplace-apps.js
 !/js/app-menu.js
 !/js/dialogs/
 !/js/search-placeholder.js
 !/js/login-copy.js
 !/js/not-found.js
+!/js/guest-footer.js
 !/js/playground.js
 !/js/playground/
 !/js/ownTokens.js

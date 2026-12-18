@@ -12,7 +12,6 @@ it is unfolded. The chevron MUST be hidden from assistive technology; the button
 `aria-expanded`.
 
 #### Scenario: The chevron turns with the toggle
-@e2e exclude a drawing detail of one button; proven by tests/vitest/appMenuCreate.spec.js (titles the panel and draws a chevron that turns with the toggle)
 - GIVEN the open apps menu with more than nine entries
 - WHEN All apps is pressed
 - THEN the button MUST read "Hide apps" and its chevron MUST point up
@@ -26,19 +25,26 @@ document for a word processing, OpenDocument text or Markdown creator, spreadshe
 for their office mimetypes, whiteboard for the Whiteboard app. More MUST unfold every creator and
 every Nextcloud navigation action (`core/navigationActions`) and fold them again; it carries
 `aria-expanded` and `aria-controls`. Without any creator or action the heading and the row MUST NOT
-be drawn. When the person switched create actions off, the menu MUST NOT ask the templates API.
+be drawn. With the effective `showCreateRow` off the heading and the row MUST NOT be drawn. The
+menu MUST share the Create actions (`window.thematiqCreateActions`) whenever `showCreateButton` or
+`showCreateRow` is on, so Quick add works without the row; with both off it MUST NOT share them and
+MUST NOT ask the templates API.
 
 #### Scenario: A kind no installed app offers is left out
-@e2e exclude installing or removing an office app changes the shared instance; proven by tests/vitest/appMenuCreate.spec.js (shows a chip per kind an installed app offers, and no whiteboard without one)
 - GIVEN ONLYOFFICE and Text are installed and Whiteboard is not
 - WHEN the apps menu opens
 - THEN the row MUST show New document, New spreadsheet, New presentation and More, and no New whiteboard
 
 #### Scenario: More unfolds the full list
-@e2e exclude depends on the installed creators; proven by tests/vitest/appMenuCreate.spec.js (unfolds every creator and Nextcloud action under More)
 - GIVEN the open apps menu
 - WHEN More is pressed
 - THEN every creator and every Nextcloud navigation action MUST show, and `aria-expanded` MUST be true
+
+#### Scenario: The Create row switched off leaves Quick add working
+- GIVEN `showCreateRow` is off and `showCreateButton` is on
+- WHEN the apps menu script runs on a Files page
+- THEN the Create row MUST NOT be drawn
+- AND `window.thematiqCreateActions` MUST list the Create actions
 
 ### Requirement: A create action makes the file and opens it
 A chip MUST create an empty file named after the creator's label with its extension in the person's
@@ -47,7 +53,6 @@ MUST try again with a number, "New document (2).docx", up to 20 tries. On succes
 at `/f/<fileid>`. On failure the menu's polite live region MUST say "The file could not be created."
 
 #### Scenario: A taken name gets a number
-@e2e exclude creating files in a shared demo account leaves files behind; proven by tests/vitest/appMenuCreate.spec.js (creates the file in the home folder, numbers a taken name, and opens it)
 - GIVEN "New document.docx" exists in the home folder
 - WHEN New document is pressed
 - THEN "New document (2).docx" MUST be created and opened
