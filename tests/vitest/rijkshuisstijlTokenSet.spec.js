@@ -457,12 +457,8 @@ describe('the Rijkshuisstijl override layer', () => {
 				=== ':root body:not(#body-login) #header .unified-search-input__icon',
 		)
 		expect(icon.body).toContain('width: 20px !important')
-		const label = rules.find(
-			(rule) =>
-				rule.selector
-				=== ':root body:not(#body-login) #header .unified-search-input__label',
-		)
-		expect(label.body).toContain('font-size: 17px !important')
+		// The label's size is the shared rule's, from the token.
+		expect(tokens.body).toContain('--thematiq-bar-search-size: 17px')
 		// The map beside the organisation: the set ships it as its emblem, which the brand block draws.
 		const emblem = read('img/logos/rijkshuisstijl-emblem.svg')
 		expect(emblem).toContain('viewBox="0 0 48 57"')

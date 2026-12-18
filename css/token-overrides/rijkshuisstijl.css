@@ -57,6 +57,7 @@
 :root {
 	--thematiq-search-fixed: 1;
 	--thematiq-search-height: 44px;
+	--thematiq-bar-search-size: 17px;
 	--thematiq-search-radius: 0;
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
@@ -604,10 +605,6 @@ html {
 :root body:not(#body-login) #header .unified-search-input__icon {
 	width: 20px !important;
 	height: 20px !important;
-}
-
-:root body:not(#body-login) #header .unified-search-input__label {
-	font-size: 17px !important;
 }
 
 :root body:not(#body-login) #header .thematiq-quick-add--labelled {
