@@ -137,6 +137,7 @@
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-nav-column-fixed: 1;
+	--thematiq-nav-toggle-hidden: 1;
 	--thematiq-nav-inset: 10px;
 	--thematiq-nav-font-size: 15px;
 	--baarn-navigation-active-color: var(--baarn-color-gold-ink);
@@ -478,15 +479,6 @@ body:not(#body-login) {
 	#app-navigation-vue
 	.cn-app-nav__footer-list--after-settings {
 	margin-top: -18px;
-}
-
-/* The boards draw no button that folds the navigation away on a wide
-   screen; below 1024px, where Nextcloud slides it in and out, it stays. */
-@media (min-width: 1024px) {
-	:is(#content, #content-vue) .app-navigation-toggle-wrapper,
-	:is(#content, #content-vue) .app-navigation .app-navigation-toggle {
-		display: none !important;
-	}
 }
 
 /* 5. THE APPS MENU (board AppMenu with ds=baarn, measured 4 Dec 2026 in

@@ -483,6 +483,7 @@
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-nav-column-fixed: 1;
+	--thematiq-nav-toggle-hidden: 1;
 	--thematiq-nav-entry-fixed: 1;
 	--thematiq-nav-entry-square: 1;
 	--thematiq-nav-entry-height: 42px;
@@ -920,17 +921,6 @@ body .cn-files-browser .cn-files-browser__bar {
 	.cn-detail-page__header--board.cn-detail-page__header--with-tabs.cn-detail-page__header--with-tile
 	.cn-detail-page__header-text {
 	margin-top: -10px;
-}
-
-/* The button that folds the navigation away sat over the start of the
-   breadcrumb ('lle zaken', 'ndernemingen'). The kvk boards draw no such
-   button: on a wide screen the navigation stays. Below 1024px, where
-   Nextcloud slides the navigation in and out, the button stays. */
-@media (min-width: 1024px) {
-	:is(#content, #content-vue) .app-navigation-toggle-wrapper,
-	:is(#content, #content-vue) .app-navigation .app-navigation-toggle {
-		display: none !important;
-	}
 }
 
 /* The company's tab strip as the header card's last row (kvk/DqCompany:

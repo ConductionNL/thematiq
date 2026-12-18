@@ -1314,3 +1314,15 @@ body:not(#body-login) #notifications .empty-content {
 	font-weight: var(--thematiq-nav-caption-weight, 600) !important;
 	letter-spacing: var(--thematiq-nav-caption-tracking, 0.02em) !important;
 }
+
+/* `--thematiq-nav-toggle-hidden: 1`: a set whose boards draw no fold button
+ * keeps the navigation open on a wide screen. Below 1024px, where Nextcloud
+ * slides it in and out, the button stays. */
+@container style(--thematiq-nav-toggle-hidden: 1) {
+	@media (min-width: 1024px) {
+		:is(#content, #content-vue) .app-navigation-toggle-wrapper,
+		:is(#content, #content-vue) .app-navigation .app-navigation-toggle {
+			display: none !important;
+		}
+	}
+}

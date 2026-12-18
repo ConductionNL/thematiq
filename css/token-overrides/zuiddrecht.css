@@ -66,6 +66,7 @@
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-nav-column-fixed: 1;
+	--thematiq-nav-toggle-hidden: 1;
 	--thematiq-nav-inset: 10px;
 	--thematiq-nav-font-size: 15px;
 	/* Headings: the NL Design sheet sizes every h2 and h3 from these tokens
@@ -601,17 +602,6 @@ body:not(#body-login) {
 	#app-navigation-vue
 	.cn-app-nav__footer-list--after-settings {
 	margin-top: -18px;
-}
-
-/* The button that folds the navigation away sits over the top left corner
- * of the page (it covered the "T" of the Theming title). The boards draw no
- * such button: on a wide screen the navigation stays. Below 1024px, where
- * Nextcloud slides the navigation in and out, the button stays. */
-@media (min-width: 1024px) {
-	:is(#content, #content-vue) .app-navigation-toggle-wrapper,
-	:is(#content, #content-vue) .app-navigation .app-navigation-toggle {
-		display: none !important;
-	}
 }
 
 /* The Team files list (board LpDepartment, zuiddrecht, measured 5 Dec 2026 on
