@@ -237,44 +237,64 @@ export const LoginContact = {
 		address: { type: String, default: '' },
 	},
 	render() {
-		const hours = this.hours.filter(
-			(row) => row && textOf(row.days) !== '' && textOf(row.time) !== '',
-		)
-		const body = []
-		if (hours.length > 0) {
-			body.push(
-				h(
-					'dl',
-					{ class: WIDGET + '__hours' },
-					hours.flatMap((row) => [
-						h('dt', textOf(row.days)),
-						h('dd', textOf(row.time)),
-					]),
-				),
-			)
-		}
-		const phone = textOf(this.phone)
-		if (phone !== '') {
-			body.push(
-				h('p', { class: WIDGET + '__phone' }, [
-					h('a', { href: 'tel:' + phone.replace(/[^0-9+]/g, '') }, phone),
-				]),
-			)
-		}
-		const email = textOf(this.email)
-		if (email !== '' && isLink('mailto:' + email)) {
-			body.push(
-				h('p', { class: WIDGET + '__email' }, [
-					h('a', { href: 'mailto:' + email }, email),
-				]),
-			)
-		}
-		const address = textNode('p', WIDGET + '__address', this.address)
-		if (address !== null) {
-			body.push(address)
-		}
+		const body = [
+			contactHours(this.hours),
+			contactPhone(textOf(this.phone)),
+			contactEmail(textOf(this.email)),
+			textNode('p', WIDGET + '__address', this.address),
+		].filter((node) => node !== null)
 		return body.length === 0 ? null : card('contact', this.title, body)
 	},
+}
+
+/**
+ * The opening hours list, without rows that miss a day or a time.
+ *
+ * @param {Array} rows The configured rows.
+ * @return {object|null} The vnode, or null when no row is complete.
+ */
+function contactHours(rows) {
+	const hours = rows.filter(
+		(row) => row && textOf(row.days) !== '' && textOf(row.time) !== '',
+	)
+	if (hours.length === 0) {
+		return null
+	}
+	return h(
+		'dl',
+		{ class: WIDGET + '__hours' },
+		hours.flatMap((row) => [h('dt', textOf(row.days)), h('dd', textOf(row.time))]),
+	)
+}
+
+/**
+ * The phone line, dialable.
+ *
+ * @param {string} phone The phone number as written.
+ * @return {object|null} The vnode, or null without a number.
+ */
+function contactPhone(phone) {
+	if (phone === '') {
+		return null
+	}
+	return h('p', { class: WIDGET + '__phone' }, [
+		h('a', { href: 'tel:' + phone.replace(/[^0-9+]/g, '') }, phone),
+	])
+}
+
+/**
+ * The e-mail line, only for an address that makes a safe mailto link.
+ *
+ * @param {string} email The address.
+ * @return {object|null} The vnode, or null.
+ */
+function contactEmail(email) {
+	if (email === '' || !isLink('mailto:' + email)) {
+		return null
+	}
+	return h('p', { class: WIDGET + '__email' }, [
+		h('a', { href: 'mailto:' + email }, email),
+	])
 }
 
 /**

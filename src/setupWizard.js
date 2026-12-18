@@ -772,6 +772,67 @@ function loginStyles() {
 	]
 }
 
+/**
+ * The colours and name the login preview shows for the chosen style.
+ *
+ * @param {boolean} house True when the login page follows the house style.
+ * @param {object} set The chosen token set.
+ * @return {object} house, colour, buttonText, ground and name.
+ */
+function previewLook(house, set) {
+	const theming = set.theming || {}
+	const primary = house ? theming.primary_color : null
+	return {
+		house,
+		colour: primary || 'var(--color-primary-element)',
+		// The button text is the set's own pair, black or white on its primary: the page's
+		// --color-primary-element-text belongs to the viewer's theme, not to the set.
+		buttonText: readableOn(primary) || 'var(--color-primary-element-text)',
+		// Follow the house style: a plain ground in the set's colour. Nextcloud default keeps the
+		// stylesheet's ground (Nextcloud's own background).
+		ground: house ? previewGround(theming) : null,
+		name: house ? set.name : 'Nextcloud',
+	}
+}
+
+/**
+ * The plain ground of a house-style login page.
+ *
+ * @param {object} theming The set's theming values.
+ * @return {string|undefined} The colour.
+ */
+function previewGround(theming) {
+	return theming.background_color || theming.primary_color
+}
+
+/**
+ * The line that sums up the chosen set, with the gallery link while it is closed.
+ *
+ * @param {object} state The wizard state.
+ * @param {string} summary The summary line.
+ * @return {object} The vnode.
+ */
+function summaryPanel(state, summary) {
+	const closed = !state.showAll && state.setsLoaded
+	return h('div', { class: 'tq-setup__summary-panel' }, [
+		h('p', { class: 'tq-setup__summary', 'aria-live': 'polite' }, summary),
+		closed ? showAllButton(state) : null,
+	])
+}
+
+/**
+ * The status line after an upload, when there is one.
+ *
+ * @param {string} message The message.
+ * @return {object|null} The vnode, or null.
+ */
+function uploadStatus(message) {
+	if (!message) {
+		return null
+	}
+	return h('p', { class: 'tq-setup__hint', role: 'status' }, message)
+}
+
 function houseStyleText() {
 	return t(
 		APP_ID,
@@ -1711,21 +1772,8 @@ export const SetupWizard = {
 				houseStyleIntro(),
 				h('strong', { class: 'tq-setup__label' }, t(APP_ID, 'Token set')),
 				state.setsLoaded ? this.setCards() : setsLoading(),
-				h('div', { class: 'tq-setup__summary-panel' }, [
-					h(
-						'p',
-						{ class: 'tq-setup__summary', 'aria-live': 'polite' },
-						this.setSummary(),
-					),
-					state.showAll || !state.setsLoaded ? null : showAllButton(state),
-				]),
-				state.uploadMessage
-					? h(
-							'p',
-							{ class: 'tq-setup__hint', role: 'status' },
-							state.uploadMessage,
-						)
-					: null,
+				summaryPanel(state, this.setSummary()),
+				uploadStatus(state.uploadMessage),
 				// The gallery draws the statement among the cards (setCards).
 				needed && !state.showAll ? this.licence(needed) : null,
 			])
@@ -1786,20 +1834,10 @@ export const SetupWizard = {
 		 */
 		loginPreview() {
 			const choices = this.state.choices
-			const theming = this.chosenSet.theming || {}
-			const house = choices.loginStyle === 'house-style'
-			const primary = house ? theming.primary_color : null
-			const colour = primary || 'var(--color-primary-element)'
-			// The button text is the set's own pair, black or white on its primary: the page's
-			// --color-primary-element-text belongs to the viewer's theme, not to the set.
-			const buttonText =
-				readableOn(primary) || 'var(--color-primary-element-text)'
-			// Follow the house style: a plain ground in the set's colour. Nextcloud default keeps the
-			// stylesheet's ground (Nextcloud's own background).
-			const ground = house
-				? theming.background_color || theming.primary_color
-				: null
-			const name = house ? this.chosenSet.name : 'Nextcloud'
+			const { house, colour, buttonText, ground, name } = previewLook(
+				choices.loginStyle === 'house-style',
+				this.chosenSet,
+			)
 			return h(
 				'div',
 				{
