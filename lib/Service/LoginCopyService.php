@@ -362,24 +362,12 @@ class LoginCopyService {
 	 * @return void
 	 */
 	private function provideCopy(string $tokenSet): void {
-		$l10n = $this->sources->l10nFactory->get(Application::APP_ID);
-		$copy = $this->resolveCopy(tokenSet: $tokenSet, language: $l10n->getLanguageCode());
-		$copy['divider'] = ($copy['divider'] ?? $l10n->t('or'));
-		$copy += $this->cardDefaults(l10n: $l10n);
+		$copy = $this->copyWithDefaults(tokenSet: $tokenSet);
 
 		// With the grid's bundle the grid draws the panel and the aside is one of its widgets;
 		// without it js/login-copy.js keeps drawing the aside.
 		$gridShown = (isset($copy['grid']) === true && $this->hasGridBundle() === true);
-		$dropped = 'grid';
-		if ($gridShown === true) {
-			$dropped = 'aside';
-		}
-
-		unset($copy[$dropped]);
-
-		if (isset($copy['hexWave']) === true && $this->hasHexWaveBundle() === false) {
-			unset($copy['hexWave']);
-		}
+		$copy = $this->withoutUnshown(copy: $copy, gridShown: $gridShown);
 
 		$this->sources->initialState->provideInitialState(self::STATE_KEY, $copy);
 		$this->emitScript();
@@ -391,6 +379,40 @@ class LoginCopyService {
 			$this->emitHexWaveScript();
 		}
 	}//end provideCopy()
+
+	/**
+	 * The set's login copy with the divider and the card's own words filled in.
+	 *
+	 * @param string $tokenSet The active token set.
+	 *
+	 * @return array<string, mixed> The copy.
+	 */
+	private function copyWithDefaults(string $tokenSet): array {
+		$l10n = $this->sources->l10nFactory->get(Application::APP_ID);
+		$copy = $this->resolveCopy(tokenSet: $tokenSet, language: $l10n->getLanguageCode());
+		$copy['divider'] = ($copy['divider'] ?? $l10n->t('or'));
+		$copy += $this->cardDefaults(l10n: $l10n);
+
+		return $copy;
+	}//end copyWithDefaults()
+
+	/**
+	 * The copy without the panel that is not drawn: the aside when the grid draws, the grid when not, and the hex wave without its bundle.
+	 *
+	 * @param array<string, mixed> $copy The copy.
+	 * @param bool $gridShown Whether the grid bundle draws the panel.
+	 *
+	 * @return array<string, mixed> The copy to hand to the page.
+	 */
+	private function withoutUnshown(array $copy, bool $gridShown): array {
+		// The grid when its bundle is missing (false, index 0), the aside when the grid draws (true, index 1).
+		unset($copy[['grid', 'aside'][(int)$gridShown]]);
+		if ($this->hasHexWaveBundle() === false) {
+			unset($copy['hexWave']);
+		}
+
+		return $copy;
+	}//end withoutUnshown()
 
 	/**
 	 * The card's own words that Nextcloud draws, in this app's translation:
