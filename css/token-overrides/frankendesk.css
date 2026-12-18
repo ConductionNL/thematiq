@@ -142,6 +142,10 @@
 :root {
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
+	--thematiq-nav-link-fixed: 1;
+	--thematiq-nav-inset: 12px;
+	--thematiq-nav-font-size: 15px;
+	--thematiq-nav-gap: 12px;
 	--frankendesk-workplace-ground: #f6f6f6;
 	--thematiq-page-watermark-image: url('../img/illustrations/europe_opensource-tone.svg');
 	--thematiq-page-watermark-width: 440px;
@@ -696,13 +700,8 @@ body {
 	min-height: 40px !important;
 }
 
-/* The light workplace layout sets a 10px gap on the same selector and loads
- * after this sheet: `:root` and !important make the board's 12px in, 12px gap
- * (words 44px in) win. */
+/* The board's 12px in, 12px gap (words 44px in) are the nav tokens above. */
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
-	gap: 12px !important;
-	padding-inline: 12px 0 !important;
-	font-size: 15px !important;
 	font-weight: 400;
 }
 

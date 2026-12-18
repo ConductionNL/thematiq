@@ -57,6 +57,10 @@
 :root {
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
+	--thematiq-nav-link-fixed: 1;
+	--thematiq-nav-inset: 10px;
+	--thematiq-nav-font-size: 20px;
+	--thematiq-nav-gap: 8px;
 	/* 1. No lint in the header: --nldesign-color-logo-background,
 	   --nldesign-size-lint and --nldesign-size-lint-height keep the nldesign
 	   defaults (transparent, 0px) here; the login scope below sets them. */
@@ -1149,9 +1153,6 @@ html {
 }
 
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
-	gap: 8px;
-	padding-inline: 10px 0 !important;
-	font-size: 20px !important;
 	font-weight: 400;
 }
 

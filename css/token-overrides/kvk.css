@@ -477,6 +477,9 @@
 :root {
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
+	--thematiq-nav-link-fixed: 1;
+	--thematiq-nav-inset: 10px;
+	--thematiq-nav-font-size: 15px;
 	/* Nextcloud's cards and panels (the Files list, settings sections, the
 	   dashboard panels, the Dossiq case page's cards) read the container
 	   radii: square, as every card in the set (Ruben, 5 Dec 2026: "everything
@@ -1152,19 +1155,12 @@ body .cn-files-browser .cn-files-browser__bar {
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
-	gap: 14px;
-	padding-inline: 10px 0 !important;
 	font-weight: 400;
-}
-
-:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
-	font-size: 15px !important;
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
 	padding: 0;
+	font-size: 15px !important;
 	line-height: 42px !important;
 }
 

@@ -107,9 +107,9 @@ describe('the KVK sidebar', () => {
 		expect(block('.app-navigation:has(#app-navigation-vue)')).toMatch(
 			/border-inline-end: 1px solid/,
 		)
-		expect(block('#app-navigation-vue .app-navigation-entry-link')).toMatch(
-			/gap: 14px;/,
-		)
+		// The entry's start inset and label size are the shared nav-link tokens.
+		expect(sheet).toMatch(/--thematiq-nav-inset: 10px;/)
+		expect(sheet).toMatch(/--thematiq-nav-font-size: 15px;/)
 		expect(
 			block(
 				"[data-testid='cn-nav-settings'] > :first-child .button-vue__wrapper",

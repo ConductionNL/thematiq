@@ -356,12 +356,13 @@ describe('the La Frankendesk navigation rows', () => {
 		)
 		expect(row.height).toBe('40px')
 		expect(row['min-height']).toBe('40px')
-		expect(link['padding-inline']).toBe('12px 0')
-		expect(link.gap).toBe('12px')
-		expect(link['font-size']).toBe('15px')
 		expect(link['font-weight']).toBe('400')
-		// The 20px icon is the shared fixed-icon rule, driven by two tokens.
+		// Gap, inset and size are the shared nav-link rule, driven by tokens.
 		const root = decls(':root')
+		expect(root['--thematiq-nav-link-fixed']).toBe('1')
+		expect(root['--thematiq-nav-inset']).toBe('12px')
+		expect(root['--thematiq-nav-gap']).toBe('12px')
+		expect(root['--thematiq-nav-font-size']).toBe('15px')
 		expect(root['--thematiq-nav-icon-size']).toBe('20px')
 		expect(root['--thematiq-nav-icon-fixed']).toBe('1')
 	})

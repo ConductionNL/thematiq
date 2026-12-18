@@ -142,18 +142,13 @@ body:not(#body-login) {
  * THE STANDARD APPS: CARDS ON THE SURFACE (the DqTokens board;
  * openspec/changes/workplace-layout-standard-apps/specs/workplace-layout/spec.md).
  *
- * The workplace is a grey surface with white cards on it: the container
- * radius, a hairline, the cards' shadow colour. The NL Design sheet gives the
- * dashboard's panels the controls' radius and the page title size; here they
- * take the container radius and the card title size
- * (`--nldesign-component-heading-3-font-size`, 18px on Zuiddrecht). The Files
- * list becomes one card: the shared sheet paints its sticky header and footer
- * rows and the README block with the SURFACE colour so they do not show as
- * strips on it (thematiq#1061); inside a card they take the card's own
- * background again, from selectors that outrank the shared ones by one class.
- * The settings sections, the personal settings block and the profile section
- * are cards too. The theme picker's token set select is 44px high, the
- * height of the workplace's controls.
+ * A grey surface with white cards: the container radius, a hairline, the
+ * cards' shadow colour; dashboard panels take the container radius and the
+ * card title size (`--nldesign-component-heading-3-font-size`). The Files list
+ * is one card: its sticky rows and the README block take the card's own
+ * background again (thematiq#1061), from selectors one class stronger. The
+ * settings sections and the profile section are cards too; the theme picker's
+ * select is 44px high like the other controls.
  */
 :where(body:not(#body-login)) #content.app-dashboard .panel {
 	border: 1px solid var(--color-border) !important;
@@ -661,6 +656,18 @@ body:not(#body-login) {
 			width: var(--thematiq-nav-icon-size);
 			height: var(--thematiq-nav-icon-size);
 		}
+	}
+}
+
+/* `--thematiq-nav-link-fixed: 1`: entry gap, inset and size from tokens. */
+@container style(--thematiq-nav-link-fixed: 1) {
+	:where(body:not(#body-login))
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.app-navigation-entry-link {
+		gap: var(--thematiq-nav-gap, 10px);
+		padding-inline: var(--thematiq-nav-inset, 0) 0 !important;
+		font-size: var(--thematiq-nav-font-size, 14px) !important;
 	}
 }
 

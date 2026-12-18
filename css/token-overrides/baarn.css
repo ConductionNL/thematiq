@@ -135,6 +135,9 @@
 :root {
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
+	--thematiq-nav-link-fixed: 1;
+	--thematiq-nav-inset: 10px;
+	--thematiq-nav-font-size: 14px;
 	--baarn-navigation-active-color: var(--baarn-color-gold-ink);
 
 	/* The board's caption grey (#6F6F6F, 5.0:1 on white): a step lighter
@@ -361,9 +364,6 @@ body:not(#body-login) {
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
-	gap: 12px;
-	padding-inline: 10px 0 !important;
-	font-size: 14px !important;
 	font-weight: 500;
 }
 
