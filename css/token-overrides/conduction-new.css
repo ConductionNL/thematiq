@@ -64,6 +64,9 @@
 	--thematiq-notification-action-ink: var(--c-blue-cobalt);
 	--thematiq-notification-action-hover-ink: var(--c-white);
 	--thematiq-notification-text-inset: 48px;
+	--thematiq-notification-panel-width: 408px;
+	--thematiq-notification-panel-radius: 10px;
+	--thematiq-notification-panel-shadow: none;
 	--conduction-motion-fast: 160ms;
 	--conduction-motion-enter: 320ms;
 	--conduction-motion-stagger: 50ms;
@@ -1461,13 +1464,7 @@
 }
 
 :root body:not(#body-login) #notifications .header-menu__wrapper {
-	box-sizing: border-box;
-	width: 408px;
-	max-width: calc(100vw - 16px);
-	border: 1px solid var(--color-border);
-	border-radius: 10px;
 	background-color: var(--c-white);
-	box-shadow: none;
 	animation: thematiq-conduction-panel-enter var(--conduction-motion-enter)
 		var(--conduction-motion-easing) both;
 }

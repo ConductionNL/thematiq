@@ -1165,12 +1165,18 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 
 /* The bell's panel shares the create menu's radius, hairline and shadow. */
 :where(body:not(#body-login)) #header #notifications .header-menu__wrapper {
+	box-sizing: border-box;
+	width: var(--thematiq-notification-panel-width, auto);
+	max-width: calc(100vw - 16px);
 	border: 1px solid var(--color-border);
 	border-radius: var(
-		--thematiq-menu-radius,
-		var(--border-radius-container-large, 12px)
+		--thematiq-notification-panel-radius,
+		var(--thematiq-menu-radius, var(--border-radius-container-large, 12px))
 	);
-	box-shadow: var(--thematiq-menu-shadow, 0 8px 24px rgba(27, 28, 29, 0.12));
+	box-shadow: var(
+		--thematiq-notification-panel-shadow,
+		var(--thematiq-menu-shadow, 0 8px 24px rgba(27, 28, 29, 0.12))
+	);
 }
 
 /* The notifications app gives its content a fixed 350px, so a set that sizes

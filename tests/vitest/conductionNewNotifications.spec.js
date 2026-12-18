@@ -53,9 +53,23 @@ const ends = (tail) => (s) => s.includes('#notifications') && s.endsWith(tail)
 
 describe('conduction-new notifications panel', () => {
 	it('is a 408px panel with a hairline and a 10px radius', () => {
-		const d = declsFor(ends('.header-menu__wrapper'))
-		expect(d.width).toBe('408px')
-		expect(d['border-radius']).toBe('10px')
+		// The panel's geometry is the shared rule in component-scopes.css reading
+		// these tokens; the set only holds their values.
+		const tokens = {}
+		root.walkDecls(/^--thematiq-notification-panel-/, (d) => {
+			tokens[d.prop] = d.value
+		})
+		expect(tokens['--thematiq-notification-panel-width']).toBe('408px')
+		expect(tokens['--thematiq-notification-panel-radius']).toBe('10px')
+		expect(tokens['--thematiq-notification-panel-shadow']).toBe('none')
+		const scopes = postcss.parse(
+			fs.readFileSync(
+				path.resolve(__dirname, '../../css/component-scopes.css'),
+				'utf8',
+			),
+		)
+		const d = declsFor(ends('.header-menu__wrapper'), null, [scopes])
+		expect(d.width).toContain('--thematiq-notification-panel-width')
 		expect(d.border).toBe('1px solid var(--color-border)')
 	})
 
