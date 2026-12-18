@@ -75,6 +75,8 @@
 	--officeeu-color-soft: #EFF0F7;
 	--officeeu-color-chip: #F5F5F5;
 	--officeeu-color-ground: #F9F9F9;
+	--officeeu-color-error: #BF000F;
+	--officeeu-card-shadow: 0 2px 8px 0 rgb(2 4 52 / 5%);
 	/* Product colours of the file squares (boards officeeu/FilesGrid): EU Docs,
 	 * EU Spreadsheet, EU Presentation and images, each with its pale ground. */
 	--officeeu-product-docs: #491C84;
@@ -275,6 +277,11 @@
 	--thematiq-login-field-height: 48px;
 	--thematiq-login-button-height: 48px;
 	--thematiq-login-eye-size: 40px;
+	/* The device link is a quiet 40px link, not a ruled strip. */
+	--thematiq-login-device-rule: 0 solid transparent;
+	--thematiq-login-device-padding-top: 0;
+	--thematiq-login-device-margin-end: 0;
+	--thematiq-login-device-radius: 8px;
 	/* Files (design-system screens-src/officeeu/Files.buildmap.md): the New
 	   button 40px, rows 54px, the name 14px and the size and date 13px. */
 	--thematiq-files-new-height: 40px;

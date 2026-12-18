@@ -60,7 +60,7 @@ describe('Remember me and Log in with a device on the login card', () => {
 
 	it('gives the device link a strip of its own with a phone icon', () => {
 		expect(block('> .button-vue--vue-tertiary:not(#lost-password)')).toMatch(
-			/border-top:\s*1px solid var\(--color-border\)/,
+			/border-top:\s*var\(--thematiq-login-device-rule,\s*1px solid var\(--color-border\)\)/,
 		)
 		expect(
 			block(

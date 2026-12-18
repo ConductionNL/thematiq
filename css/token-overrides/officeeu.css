@@ -54,6 +54,7 @@
 		--officeeu-bar-tag-ink: #020434;
 		--officeeu-bar-create: #1570ef;
 		--officeeu-bar-create-hover: #175cd3;
+		--officeeu-color-error: #ff8f96;
 	}
 }
 
@@ -833,5 +834,111 @@ body#body-login .input-field__input:focus-visible {
 	:root body#body-login .login-form .input-field__input {
 		border-color: #b8b9cc !important;
 		background-color: #0a0b2e !important;
+	}
+}
+
+/* THE LOGIN CARD (SignIn.buildmap.md): the 16px card with its hairline and
+ * soft shadow, the intro in the house weights, quiet 40px text links under
+ * the form instead of the shared layer's ruled strip, the error colours and
+ * the footer line. Light first, the dark values below. */
+:root body#body-login .guest-box.login-box {
+	border: 1px solid var(--officeeu-color-line) !important;
+	border-radius: 16px !important;
+	box-shadow: var(--officeeu-card-shadow) !important;
+	overflow: hidden;
+}
+
+:root body#body-login .guest-box .thematiq-login-intro__title {
+	color: var(--officeeu-color-navy) !important;
+	font-size: 24px !important;
+	font-weight: 600 !important;
+	line-height: 32px !important;
+}
+
+:root body#body-login .thematiq-login-intro__subtitle {
+	--nldesign-color-on-surface: var(--officeeu-color-muted);
+
+	color: var(--officeeu-color-muted) !important;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 24px !important;
+}
+
+:root body#body-login .login-form .input-field__label {
+	color: var(--officeeu-color-ink) !important;
+}
+
+:root body#body-login .login-form .input-field__input {
+	border-radius: 8px !important;
+	color: var(--officeeu-color-ink);
+	font-size: 15px;
+}
+
+:root body#body-login .login-form .input-field__trailing-button {
+	border-radius: 6px !important;
+	color: var(--officeeu-color-muted) !important;
+}
+
+:root body#body-login .login-form .input-field__trailing-button:hover {
+	background: var(--officeeu-color-soft) !important;
+	color: var(--officeeu-color-navy) !important;
+}
+
+:root body#body-login .login-form button[type='submit'] {
+	border-radius: 8px !important;
+	font-size: 16px !important;
+	font-weight: 600 !important;
+}
+
+:root body#body-login .login-box__wrapper > #lost-password {
+	border: 0 !important;
+	border-radius: 8px !important;
+	color: var(--officeeu-color-blue-hover) !important;
+	font-size: 14px !important;
+	font-weight: 500 !important;
+}
+
+:root body#body-login .login-box__wrapper > #lost-password:hover {
+	background: var(--officeeu-color-soft) !important;
+	color: var(--officeeu-color-navy) !important;
+}
+
+:root body#body-login .input-field--error .input-field__input {
+	border-color: var(--officeeu-color-error) !important;
+	box-shadow: 0 0 0 1px var(--officeeu-color-error) !important;
+}
+
+:root body#body-login .input-field__helper-text-message--error {
+	color: var(--officeeu-color-error) !important;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+:root body#body-login footer.guest-box p.info {
+	color: var(--officeeu-color-muted) !important;
+	font-size: 13px !important;
+	line-height: 20px !important;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root body#body-login .guest-box .thematiq-login-intro__title {
+		color: #cbcdfd !important;
+	}
+
+	:root body#body-login .thematiq-login-intro__subtitle,
+	:root body#body-login footer.guest-box p.info {
+		--nldesign-color-on-surface: #a8a8a8;
+
+		color: #a8a8a8 !important;
+	}
+
+	:root body#body-login .login-form .input-field__label,
+	:root body#body-login .login-form .input-field__input {
+		color: #ffffff !important;
+	}
+
+	:root body#body-login .login-box__wrapper > #lost-password {
+		color: #b2ddff !important;
 	}
 }
