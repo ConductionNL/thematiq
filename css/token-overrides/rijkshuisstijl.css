@@ -1299,12 +1299,11 @@ html {
 }
 
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
-	--nldesign-color-on-surface: var(--rijkshuisstijl-color-cool-grey-700);
+	--thematiq-nav-caption-color: var(--rijkshuisstijl-color-cool-grey-700);
+	--thematiq-nav-caption-size: 14px;
+	--thematiq-nav-caption-weight: 700;
+	--thematiq-nav-caption-tracking: 0.06em;
 
-	color: var(--rijkshuisstijl-color-cool-grey-700) !important;
-	font-size: 14px !important;
-	font-weight: 700 !important;
-	letter-spacing: 0.06em !important;
 	text-transform: uppercase;
 }
 

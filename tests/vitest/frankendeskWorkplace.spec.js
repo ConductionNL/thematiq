@@ -379,9 +379,11 @@ describe('the La Frankendesk navigation rows', () => {
 
 	it('sets a caption 12px bold in the subtle grey', () => {
 		const caption = decls('.app-navigation-caption__name')
-		expect(caption.color).toBe('var(--frankendesk-workplace-subtle)')
-		expect(caption['font-weight']).toBe('700')
-		expect(caption['font-size']).toBe('12px')
+		expect(caption['--thematiq-nav-caption-color']).toBe(
+			'var(--frankendesk-workplace-subtle)',
+		)
+		expect(caption['--thematiq-nav-caption-weight']).toBe('700')
+		expect(caption['font-size']).toBeUndefined()
 	})
 
 	it('draws the current entry bold with a 2px rail in the link colour', () => {

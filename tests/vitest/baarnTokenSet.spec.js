@@ -608,7 +608,7 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 
 	it("captions in the board's grey, AA on white, and in the muted text in the dark", () => {
 		expect(rule('.app-navigation-caption__name {')).toMatch(
-			/color:\s*var\(--baarn-navigation-caption-color\) !important;/,
+			/--thematiq-nav-caption-color:\s*var\(--baarn-navigation-caption-color\);/,
 		)
 		const grey = section.match(
 			/--baarn-navigation-caption-color:\s*(#[0-9a-f]{6});/i,

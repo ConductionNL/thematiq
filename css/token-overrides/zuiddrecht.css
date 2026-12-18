@@ -160,11 +160,13 @@ body .cn-walkthrough--board {
 /* The captions: small capitals in grey. */
 #app-navigation-vue .app-navigation-caption__name,
 .app-navigation .app-navigation-caption__name {
-	font-size: 12px;
-	font-weight: 600;
-	letter-spacing: 0.06em;
+	--thematiq-nav-caption-color: var(
+		--nldesign-color-text-muted,
+		var(--color-text-maxcontrast)
+	);
+	--thematiq-nav-caption-tracking: 0.06em;
+
 	text-transform: uppercase;
-	color: var(--color-text-maxcontrast);
 }
 
 /* The card at the foot of the navigation (DqSidebar "Dag afsluiten"): its
@@ -396,19 +398,7 @@ body:not(#body-login) {
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
 	/* The NL Design text sheet paints every span the surface text with an
 	 * id-strength !important rule; it reads this variable first. */
-	--nldesign-color-on-surface: var(
-		--nldesign-color-text-muted,
-		var(--color-text-maxcontrast)
-	);
-
 	overflow: hidden;
-	color: var(
-		--nldesign-color-text-muted,
-		var(--color-text-maxcontrast)
-	) !important;
-	font-size: 12px !important;
-	font-weight: 600 !important;
-	letter-spacing: 0.06em !important;
 	text-overflow: ellipsis;
 	text-transform: uppercase;
 	white-space: nowrap;
@@ -418,19 +408,6 @@ body:not(#body-login) {
 	margin: 0 !important;
 	padding: 0 !important;
 	line-height: 16px !important;
-}
-
-/* The caption in the set's muted grey (#5E6168, board DqSidebar): the shell
- * canon paints it Nextcloud's maxcontrast with !important and loads later. */
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-caption
-	.app-navigation-caption__name {
-	color: var(
-		--nldesign-color-text-muted,
-		var(--color-text-maxcontrast)
-	) !important;
 }
 
 /* An entry: the shell canon's 34px row at 14px (same-shell-every-page,

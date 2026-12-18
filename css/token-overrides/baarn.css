@@ -256,14 +256,11 @@ body:not(#body-login) {
 /* A group caption: 6px above its first entry, 20px under the group before. */
 
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
-	--nldesign-color-on-surface: var(--nldesign-color-text-muted);
+	--thematiq-nav-caption-color: var(--baarn-navigation-caption-color);
+	--thematiq-nav-caption-tracking: 0.06em;
 
 	overflow: hidden;
-	color: var(--baarn-navigation-caption-color) !important;
 	font-family: var(--nldesign-font-family) !important;
-	font-size: 12px !important;
-	font-weight: 600 !important;
-	letter-spacing: 0.06em !important;
 	text-overflow: ellipsis;
 	text-transform: uppercase;
 	white-space: nowrap;

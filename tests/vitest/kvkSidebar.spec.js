@@ -75,8 +75,8 @@ describe('the KVK sidebar', () => {
 
 	it('draws section labels in 12px 500 capitals in the subtle grey', () => {
 		const caption = block('.app-navigation-caption__name')
-		expect(caption).toMatch(/font-weight: 500 !important;/)
-		expect(caption).toMatch(/letter-spacing: 0.06em;/)
+		expect(caption).toMatch(/--thematiq-nav-caption-weight: 500;/)
+		expect(caption).toMatch(/--thematiq-nav-caption-tracking: 0.06em;/)
 		expect(caption).toMatch(/text-transform: uppercase;/)
 		expect(caption).toMatch(/var\(--kvk-basis-color-default-color-subtle\)/)
 	})

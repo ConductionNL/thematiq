@@ -1225,11 +1225,12 @@ body .cn-files-browser .cn-files-browser__bar {
 	.app-navigation-caption__name {
 	/* A caption is an h2, so the heading face would reach it; the board
 	   draws section labels in the body face. */
+	--thematiq-nav-caption-color: var(--kvk-basis-color-default-color-subtle);
+	--thematiq-nav-caption-weight: 500;
+	--thematiq-nav-caption-tracking: 0.06em;
+
 	font-family: var(--nldesign-font-family) !important;
-	font-weight: 500 !important;
-	letter-spacing: 0.06em;
 	text-transform: uppercase;
-	color: var(--kvk-basis-color-default-color-subtle) !important;
 }
 
 /* "Mijn weergaven" is a plain caption on the board (kvk/Sidebar), without

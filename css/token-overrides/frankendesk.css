@@ -749,12 +749,10 @@ body {
  * The NL Design text sheet paints every span with an id-strength rule that
  * reads --nldesign-color-on-surface first. */
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
-	--nldesign-color-on-surface: var(--frankendesk-workplace-subtle);
+	--thematiq-nav-caption-color: var(--frankendesk-workplace-subtle);
+	--thematiq-nav-caption-weight: 700;
+	--thematiq-nav-caption-tracking: 0.04em;
 
-	color: var(--frankendesk-workplace-subtle) !important;
-	font-size: 12px !important;
-	font-weight: 700 !important;
-	letter-spacing: 0.04em !important;
 	text-transform: uppercase;
 	padding-inline: 10px 0 !important;
 }
