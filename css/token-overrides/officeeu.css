@@ -722,7 +722,6 @@ body#body-login .input-field__input:focus-visible {
 	#header:not(#x)
 	.thematiq-app-pins__pin[data-thematiq-pin]
 	> .thematiq-app-pins__icon {
-	background-color: var(--officeeu-bar-ink);
 	color: var(--officeeu-bar-ink);
 }
 
