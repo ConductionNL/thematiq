@@ -859,6 +859,8 @@ body#body-login .input-field__input:focus-visible,
 	height: 40px;
 	border-radius: 8px;
 	background: transparent;
+	/* The nldesign rule `#header a` paints every header link with this token, !important. */
+	--nldesign-component-header-color: var(--officeeu-bar-soft-ink);
 	color: var(--officeeu-bar-soft-ink);
 	font-size: 14px;
 	font-weight: 600;
@@ -869,6 +871,7 @@ body#body-login .input-field__input:focus-visible,
 	#header:not(#x)
 	.thematiq-app-pins__pin[data-thematiq-pin]
 	> .thematiq-app-pins__icon {
+	--nldesign-component-header-color: var(--officeeu-bar-ink);
 	color: var(--officeeu-bar-ink);
 }
 
@@ -881,6 +884,7 @@ body#body-login .input-field__input:focus-visible,
 	#header:not(#x)
 	.thematiq-app-pins__pin[data-thematiq-pin]:hover {
 	background: var(--thematiq-bar-raised);
+	--nldesign-component-header-color: var(--officeeu-bar-ink);
 	color: var(--officeeu-bar-ink);
 }
 
@@ -891,6 +895,7 @@ body#body-login .input-field__input:focus-visible,
 	border-radius: 8px 8px 0 0;
 	background: var(--thematiq-bar-raised);
 	box-shadow: inset 0 -3px 0 var(--officeeu-bar-tag);
+	--nldesign-component-header-color: var(--officeeu-bar-ink);
 	color: var(--officeeu-bar-ink);
 }
 
