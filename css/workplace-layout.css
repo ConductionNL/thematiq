@@ -161,12 +161,9 @@ body:not(#body-login) {
 	color: var(--color-main-text) !important;
 }
 
-/* The greeting stands on Nextcloud's page ground, not on a card, so it reads
- * Nextcloud's own pairing for that ground: black on a light background, white
- * on a dark one. Main text here measured 2.92:1 on an install whose background
- * is still Nextcloud's default blue (rendered-surface-contrast, rijkshuisstijl;
- * decision in COORDINATOR-QUEUE 4 Dec). The panel titles keep main text: they
- * sit on the white cards. */
+/* The greeting stands on the page ground, so it reads Nextcloud's pairing for
+ * that ground (black on light, white on dark): main text measured 2.92:1 on the
+ * default blue. Panel titles keep main text, on the white cards. */
 :where(body:not(#body-login)) #content.app-dashboard #app-dashboard > h2 {
 	color: var(--color-background-plain-text, var(--color-main-text)) !important;
 }

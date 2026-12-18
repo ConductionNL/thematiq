@@ -584,7 +584,10 @@ describe('the La Frankendesk header parts', () => {
 	it('gives the bell square corners and the text colour', () => {
 		const bell = decls('#notifications .header-menu__trigger')
 		expect(CSS.toString()).toMatch(/--thematiq-bell-radius:\s*0;/)
-		expect(bell.color).toBe('var(--frankendesk-workplace-text)')
+		expect(CSS.toString()).toMatch(
+			/--thematiq-bell-ink:\s*var\(--frankendesk-workplace-text\);/,
+		)
+		expect(bell.color).toBeUndefined()
 	})
 
 	it('draws the user medium and the avatar round, bleu on its soft tint', () => {

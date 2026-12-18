@@ -165,6 +165,8 @@
 	--frankendesk-workplace-ink: #161616;
 	--frankendesk-workplace-text: #3a3a3a;
 	--thematiq-bell-radius: 0;
+	--thematiq-bell-ink: var(--frankendesk-workplace-text);
+	--thematiq-bell-ink-fixed: 1;
 	--frankendesk-workplace-muted: #666666;
 	--frankendesk-workplace-subtle: #666666;
 	--frankendesk-workplace-link: #000091;
@@ -1199,13 +1201,9 @@ body {
 	}
 }
 
-/* The bell: its corners are the controls' square ones (--thematiq-bell-radius,
- * set with the workplace tokens), its icon in the text colour. The app grid's
+/* The bell: its corners are the controls' square ones (--thematiq-bell-radius)
+ * and its icon the text colour (--thematiq-bell-ink), both set with the workplace tokens. The app grid's
  * icon is the link blue. */
-:root body:not(#body-login) #header #notifications .header-menu__trigger {
-	color: var(--frankendesk-workplace-text) !important;
-}
-
 :root body:not(#body-login) #header .app-menu__waffle.button-vue {
 	color: var(--frankendesk-workplace-link) !important;
 }

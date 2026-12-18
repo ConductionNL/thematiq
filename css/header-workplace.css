@@ -381,8 +381,14 @@ body:not(#body-login) #header #notifications .header-menu__trigger {
 	) !important;
 }
 
-/* The hover, focus and open background and the focus outline of the menu
- * triggers, which Nextcloud draws bare. */
+/* `--thematiq-bell-ink-fixed`: bell icon colour. */
+@container style(--thematiq-bell-ink-fixed: 1) {
+	body:not(#body-login) #header #notifications .header-menu__trigger {
+		color: var(--thematiq-bell-ink, currentcolor) !important;
+	}
+}
+
+/* Hover, focus and open background and focus outline of the triggers. */
 body:not(#body-login) #header #notifications .header-menu__trigger:hover,
 body:not(#body-login) #header #notifications .header-menu__trigger:focus-visible,
 body:not(#body-login) #header #notifications .header-menu__trigger:active,
