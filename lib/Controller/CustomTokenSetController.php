@@ -249,8 +249,8 @@ class CustomTokenSetController extends Controller {
 	/**
 	 * Store a token set that arrived already in the `css/tokens/*.css` shape.
 	 *
-	 * @param array{name: string, slug: string, read: array{content: string, sourceName: string|null}} $input The input from namedInput(): the set's display name, the slug derived
-	 *     from it and the token set CSS, as sent; only its validated declarations are stored.
+	 * @param array{name: string, slug: string, read: array{content: string, sourceName: string|null}} $input The input from namedInput(), as sent;
+	 *     only its validated declarations are stored.
 	 * @param string|null $designSystem The design system the file itself names, which outranks the request's claim.
 	 *
 	 * @return JSONResponse The persisted set, or the validator's error.
