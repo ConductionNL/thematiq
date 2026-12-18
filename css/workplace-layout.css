@@ -480,13 +480,17 @@ body:not(#body-login) {
 			width: auto;
 			min-width: 0;
 			overflow: hidden;
-			font-size: 12px !important;
-			font-weight: 600 !important;
-			letter-spacing: 0.02em;
+			padding-inline-start: var(--thematiq-nav-caption-inset, 0);
+			font-size: var(--thematiq-nav-caption-size, 12px) !important;
+			font-weight: var(--thematiq-nav-caption-weight, 600) !important;
+			letter-spacing: var(--thematiq-nav-caption-spacing, 0.02em);
 			text-overflow: ellipsis;
 			text-transform: uppercase;
 			white-space: nowrap;
-			color: var(--color-text-maxcontrast) !important;
+			color: var(
+				--thematiq-nav-caption-color,
+				var(--color-text-maxcontrast)
+			) !important;
 		}
 
 		& .app-navigation-caption__actions {

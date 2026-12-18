@@ -104,6 +104,11 @@
 	--thematiq-nav-active-weight: 700;
 	--thematiq-nav-icon-color: var(--c-cobalt-400);
 	--thematiq-nav-new-height: 44px;
+	--thematiq-nav-caption-size: 11px;
+	--thematiq-nav-caption-weight: 500;
+	--thematiq-nav-caption-spacing: 0.08em;
+	--thematiq-nav-caption-color: var(--c-cobalt-400);
+	--thematiq-nav-caption-inset: 12px;
 	--thematiq-navigation-rail-width: 3px;
 	--thematiq-navigation-rail-radius: 0;
 	--thematiq-navigation-rail-weight: 700;
