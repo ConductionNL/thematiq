@@ -396,6 +396,11 @@ body:not(#body-login) {
 	padding: 0 !important;
 }
 
+/* html:root:root outranks the soft sheet's own :root:root, which loads later. */
+html:root:root {
+	--tq-files-ink-active: var(--baarn-navigation-active-color);
+}
+
 /* The entry you are on: the soft wash, its label and icon in the deep gold. */
 :is(#content, #content-vue)
 	#app-navigation-vue
