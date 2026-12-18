@@ -81,7 +81,7 @@ final class AppMenuExternalAppFields {
 		$map = [];
 		foreach ($value as $language => $text) {
 			$clean = self::text(value: $text, max: $max);
-			if (is_string($language) === false || preg_match(self::LANGUAGE, $language) !== 1 || $clean === null) {
+			if ($clean === null || self::isLanguage(language: $language) === false) {
 				return null;
 			}
 
@@ -90,6 +90,19 @@ final class AppMenuExternalAppFields {
 
 		return $map;
 	}//end languageMap()
+
+	/**
+	 * Whether a map key is a language code.
+	 *
+	 * @param mixed $language The key.
+	 *
+	 * @return bool True for a well-formed language code.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
+	 */
+	private static function isLanguage(mixed $language): bool {
+		return is_string($language) === true && preg_match(self::LANGUAGE, $language) === 1;
+	}//end isLanguage()
 
 	/**
 	 * A single line of text without markup, trimmed, at most `max` characters.

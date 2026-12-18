@@ -218,17 +218,36 @@ class AuditController extends Controller {
 			return $this->l10n->t('administrator');
 		}
 
-		if ($this->subAdmin->isSubAdmin($user) === false) {
+		$isSubAdmin = ($this->subAdmin->isSubAdmin($user) === true);
+		$groups     = [];
+		if ($isSubAdmin === true) {
+			$groups = $this->subAdmin->getSubAdminsGroups($user);
+		}
+
+		return $this->subAdminLabel(isSubAdmin: $isSubAdmin, groups: $groups);
+	}//end roleOf()
+
+	/**
+	 * The sub-admin role text, with the first group when there is one.
+	 *
+	 * @param bool               $isSubAdmin Whether the user is a sub-admin.
+	 * @param array<int, object> $groups     The groups they administer.
+	 *
+	 * @return string The role, or an empty string.
+	 *
+	 * @spec openspec/specs/theming-audit/spec.md#requirement-admin-audit-endpoints
+	 */
+	private function subAdminLabel(bool $isSubAdmin, array $groups): string {
+		if ($isSubAdmin === false) {
 			return '';
 		}
 
-		$groups = $this->subAdmin->getSubAdminsGroups($user);
 		if ($groups === []) {
 			return $this->l10n->t('sub-admin');
 		}
 
 		return $this->l10n->t('sub-admin %s', [$groups[0]->getDisplayName()]);
-	}//end roleOf()
+	}//end subAdminLabel()
 
 	/**
 	 * Stream the full retained log (rotated generation + current file) as a
