@@ -195,6 +195,11 @@ body:not(#body-login) #header[data-thematiq-pinned] {
 body:not(#body-login) #header[data-thematiq-pins-titled] .unified-search-menu {
 	flex-basis: var(--thematiq-bar-search-titled-width, 352px);
 	max-width: var(--thematiq-bar-search-titled-width, 352px);
+	min-width: var(--thematiq-bar-search-titled-min, 160px);
+
+	@media (max-width: 800px) {
+		min-width: 120px;
+	}
 }
 
 /* The create button directly right of the search (js/header-create.js),
