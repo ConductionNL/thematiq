@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
+use Closure;
+
 /**
  * Measures the text pairs of the Den Haag mijn-omgeving components for a set.
  *
@@ -263,15 +265,10 @@ class DenhaagContrastPairs {
 		}
 
 		[$end, $reference, $fallback] = $call;
-		$replacement = null;
-		if (isset($declarations[$reference]) === true) {
-			$replacement = $this->resolveValue(declarations: $declarations, value: $declarations[$reference], depth: $depth + 1);
-		}
-
-		if ($replacement === null && $fallback !== null) {
-			$replacement = $this->resolveValue(declarations: $declarations, value: $fallback, depth: $depth + 1);
-		}
-
+		$replacement = $this->firstResolved(
+			candidates: [($declarations[$reference] ?? null), $fallback],
+			resolve: fn (string $candidate): ?string => $this->resolveValue(declarations: $declarations, value: $candidate, depth: ($depth + 1))
+		);
 		if ($replacement === null) {
 			return null;
 		}
@@ -280,6 +277,29 @@ class DenhaagContrastPairs {
 
 		return $this->resolveValue(declarations: $declarations, value: $next, depth: $depth + 1);
 	}//end resolveValue()
+
+	/**
+	 * The first candidate value that resolves to a literal.
+	 *
+	 * @param array<int, string|null> $candidates The values to try in order: the reference's value, then the fallback.
+	 * @param Closure $resolve Resolves one candidate to a literal, or null.
+	 *
+	 * @return string|null The literal of the first candidate that resolves, or null when none does.
+	 */
+	private function firstResolved(array $candidates, Closure $resolve): ?string {
+		foreach ($candidates as $candidate) {
+			if ($candidate === null) {
+				continue;
+			}
+
+			$resolved = $resolve($candidate);
+			if ($resolved !== null) {
+				return $resolved;
+			}
+		}
+
+		return null;
+	}//end firstResolved()
 
 	/**
 	 * Cut one var() call out of a value.

@@ -163,30 +163,56 @@ class AppMenuService {
 				continue;
 			}
 
-			$menu = array_merge($menu, CopyValues::picked(values: CopyValues::only(source: $source, keys: self::KEYS), language: $language));
-			foreach (self::FLAGS as $flag) {
-				if (is_bool($source[$flag] ?? null) === true) {
-					$menu[CopyValues::camel(key: $flag)] = $source[$flag];
-				}
-			}
-
-			if (is_array($source['groups'] ?? null) === true) {
-				$menu['groups'] = AppMenuSections::groups(rows: $source['groups'], language: $language);
-			}
-
-			if (array_key_exists(AppMenuCreateItems::KEY, $source) === true) {
-				$menu['createItems'] = AppMenuCreateItems::clean(value: $source[AppMenuCreateItems::KEY], language: $language);
-			}
-
-			// App by app: an administrator's groups never drop the set's icons.
-			$icons = (AppMenuAppIcons::clean(value: ($source[AppMenuAppIcons::KEY] ?? null)) + ($menu['appIcons'] ?? []));
-			if ($icons !== []) {
-				$menu['appIcons'] = $icons;
-			}
+			$menu = array_merge($menu, self::layerOf(source: $source, language: $language));
+			$menu = self::withAppIcons(menu: $menu, source: $source);
 		}
 
 		return $menu;
 	}//end resolveMenu()
+
+	/**
+	 * What one block of the menu configuration adds: its texts, switches, sections and create items.
+	 *
+	 * @param array<array-key, mixed> $source The set's `app_menu` block or the administrator's stored one.
+	 * @param string $language The request's language.
+	 *
+	 * @return array<string, mixed> The resolved keys of this block.
+	 */
+	private static function layerOf(array $source, string $language): array {
+		$layer = CopyValues::picked(values: CopyValues::only(source: $source, keys: self::KEYS), language: $language);
+		foreach (self::FLAGS as $flag) {
+			if (is_bool($source[$flag] ?? null) === true) {
+				$layer[CopyValues::camel(key: $flag)] = $source[$flag];
+			}
+		}
+
+		if (is_array($source['groups'] ?? null) === true) {
+			$layer['groups'] = AppMenuSections::groups(rows: $source['groups'], language: $language);
+		}
+
+		if (array_key_exists(AppMenuCreateItems::KEY, $source) === true) {
+			$layer['createItems'] = AppMenuCreateItems::clean(value: $source[AppMenuCreateItems::KEY], language: $language);
+		}
+
+		return $layer;
+	}//end layerOf()
+
+	/**
+	 * The menu with the block's app icons added. App by app: an administrator's groups never drop the set's icons.
+	 *
+	 * @param array<string, mixed> $menu The menu so far.
+	 * @param array<array-key, mixed> $source The block.
+	 *
+	 * @return array<string, mixed> The menu, with `appIcons` where there are any.
+	 */
+	private static function withAppIcons(array $menu, array $source): array {
+		$icons = (AppMenuAppIcons::clean(value: ($source[AppMenuAppIcons::KEY] ?? null)) + ($menu['appIcons'] ?? []));
+		if ($icons !== []) {
+			$menu['appIcons'] = $icons;
+		}
+
+		return $menu;
+	}//end withAppIcons()
 
 	/**
 	 * The heading of the external apps section: the configured `external_title` when there is one,

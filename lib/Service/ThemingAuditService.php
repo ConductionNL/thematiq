@@ -386,30 +386,47 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 			'action' => $action,
 		];
 
-		$oldRaw = ($context['old'] ?? null);
-		$newRaw = ($context['new'] ?? null);
-		$oldIsCss = (($context['oldIsCss'] ?? false) === true);
-		$newIsCss = (($context['newIsCss'] ?? false) === true);
-
-		$entry['old'] = $this->summarizeValue(value: $oldRaw, isCss: $oldIsCss);
-		$entry['new'] = $this->summarizeValue(value: $newRaw, isCss: $newIsCss);
-
-		if (is_array($oldRaw) === true && is_array($newRaw) === true && $oldIsCss === false && $newIsCss === false) {
-			$entry['changed'] = (new AuditArrayDiff())->changed(old: $oldRaw, new: $newRaw);
-		}
-
-		foreach ($context as $key => $value) {
-			if (in_array($key, self::RESERVED_CONTEXT_KEYS, true) === true) {
-				continue;
-			}
-
-			$entry[$key] = $value;
-		}
+		$entry = array_merge($entry, $this->valueSummaries(context: $context), $this->copiedContext(context: $context));
 
 		$entry['tokenSetVersion'] = $this->resolveTokenSetVersion(context: $context);
 
 		return $entry;
 	}//end buildEntry()
+
+	/**
+	 * The summaries of the old and new value, and the changed identities when both are plain arrays.
+	 *
+	 * @param array<string, mixed> $context The caller-supplied context.
+	 *
+	 * @return array<string, mixed> The `old`, `new` and, where owed, `changed` keys.
+	 */
+	private function valueSummaries(array $context): array {
+		$oldRaw = ($context['old'] ?? null);
+		$newRaw = ($context['new'] ?? null);
+		$oldIsCss = (($context['oldIsCss'] ?? false) === true);
+		$newIsCss = (($context['newIsCss'] ?? false) === true);
+
+		$summaries = [
+			'old' => $this->summarizeValue(value: $oldRaw, isCss: $oldIsCss),
+			'new' => $this->summarizeValue(value: $newRaw, isCss: $newIsCss),
+		];
+		if (is_array($oldRaw) === true && is_array($newRaw) === true && $oldIsCss === false && $newIsCss === false) {
+			$summaries['changed'] = (new AuditArrayDiff())->changed(old: $oldRaw, new: $newRaw);
+		}
+
+		return $summaries;
+	}//end valueSummaries()
+
+	/**
+	 * The context keys that are copied into the entry as given.
+	 *
+	 * @param array<string, mixed> $context The caller-supplied context.
+	 *
+	 * @return array<string, mixed> The context without the reserved keys.
+	 */
+	private function copiedContext(array $context): array {
+		return array_diff_key($context, array_flip(self::RESERVED_CONTEXT_KEYS));
+	}//end copiedContext()
 
 	/**
 	 * Resolve the acting identity: session uid, else `cli` for occ/CLI

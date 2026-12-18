@@ -110,20 +110,13 @@ final class LoginGridValidator {
 	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginGrid holds the grid's pure rules.
 	 */
 	private static function widgetErrors(mixed $widget, string $path): array {
-		if (is_array($widget) === false) {
-			return [['path' => $path, 'reason' => 'shape']];
+		$refused = self::headerErrors(widget: $widget, path: $path);
+		if ($refused !== null) {
+			return $refused;
 		}
 
-		$key = ($widget['widgetKey'] ?? null);
-		if (in_array($key, LoginGrid::TYPES, true) === false) {
-			return [['path' => $path . '.widgetKey', 'reason' => 'unknown']];
-		}
-
+		$key = $widget['widgetKey'];
 		$props = ($widget['props'] ?? []);
-		if (is_array($props) === false) {
-			return [['path' => $path . '.props', 'reason' => 'shape']];
-		}
-
 		$errors = [];
 		if (LoginGrid::isPlaced(widget: $widget) === false) {
 			$errors[] = ['path' => $path, 'reason' => 'place'];
@@ -136,6 +129,32 @@ final class LoginGridValidator {
 
 		return $errors;
 	}//end widgetErrors()
+
+	/**
+	 * The refusal of a widget that is not an object, names no known widget type or has props that are not an object.
+	 *
+	 * @param mixed $widget The widget.
+	 * @param string $path Its path.
+	 *
+	 * @return list<array{path: string, reason: string}>|null The refusal, or null when the widget has its basic shape.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginGrid holds the grid's pure rules.
+	 */
+	private static function headerErrors(mixed $widget, string $path): ?array {
+		if (is_array($widget) === false) {
+			return [['path' => $path, 'reason' => 'shape']];
+		}
+
+		if (in_array(($widget['widgetKey'] ?? null), LoginGrid::TYPES, true) === false) {
+			return [['path' => $path . '.widgetKey', 'reason' => 'unknown']];
+		}
+
+		if (is_array(($widget['props'] ?? [])) === false) {
+			return [['path' => $path . '.props', 'reason' => 'shape']];
+		}
+
+		return null;
+	}//end headerErrors()
 
 	/**
 	 * Whether a widget shows something in at least one of its languages.

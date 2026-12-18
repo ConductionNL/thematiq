@@ -1976,19 +1976,9 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	public function withDarkWorkspace(array $light, array $derived, array $theming): array {
-		$surface = ($light[self::WORKSPACE_TOKEN] ?? null);
-		$page = ($theming['background_color'] ?? null);
-		$darkSurface = ($derived[self::WORKSPACE_TOKEN] ?? null);
-		if (is_string($surface) === false || is_string($page) === false || is_string($darkSurface) === false
-			|| preg_match('/^#[0-9A-Fa-f]{6}$/', $surface) !== 1
-			|| strtolower($surface) !== strtolower($page)
+		if ($this->pageSharesWorkspaceColour(light: $light, theming: $theming) === false
+			|| $this->darkWorkspaceIsBelowCards(derived: $derived) === true
 		) {
-			return $derived;
-		}
-
-		$cards = $this->contrast->parseColor(value: self::NEXTCLOUD_DARK_MAIN_BACKGROUND);
-		$dark = $this->contrast->parseColor(value: $darkSurface);
-		if ($cards === null || $dark === null || $this->luminanceOf(rgb: $dark) < $this->luminanceOf(rgb: $cards)) {
 			return $derived;
 		}
 
@@ -1998,6 +1988,42 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 
 		return $derived;
 	}//end withDarkWorkspace()
+
+	/**
+	 * Whether the set declares its workspace as a literal hex colour and its theming page background is that colour.
+	 *
+	 * @param array<string, string> $light The resolved light declarations.
+	 * @param array<string, mixed> $theming The set's theming block from token-sets.json.
+	 *
+	 * @return bool True when the page and the workspace are one literal colour.
+	 */
+	private function pageSharesWorkspaceColour(array $light, array $theming): bool {
+		$surface = ($light[self::WORKSPACE_TOKEN] ?? null);
+		$page = ($theming['background_color'] ?? null);
+		if (is_string($surface) === false || is_string($page) === false) {
+			return false;
+		}
+
+		return preg_match('/^#[0-9A-Fa-f]{6}$/', $surface) === 1 && strtolower($surface) === strtolower($page);
+	}//end pageSharesWorkspaceColour()
+
+	/**
+	 * Whether the derived dark workspace is missing or darker than Nextcloud's dark cards.
+	 *
+	 * @param array<string, string> $derived The derived dark declarations.
+	 *
+	 * @return bool True when the workspace must stay as derived.
+	 */
+	private function darkWorkspaceIsBelowCards(array $derived): bool {
+		$darkSurface = ($derived[self::WORKSPACE_TOKEN] ?? null);
+		$cards = $this->contrast->parseColor(value: self::NEXTCLOUD_DARK_MAIN_BACKGROUND);
+		$dark = null;
+		if (is_string($darkSurface) === true) {
+			$dark = $this->contrast->parseColor(value: $darkSurface);
+		}
+
+		return $cards === null || $dark === null || $this->luminanceOf(rgb: $dark) < $this->luminanceOf(rgb: $cards);
+	}//end darkWorkspaceIsBelowCards()
 
 	/**
 	 * The derived dark values with the set's own dark values on top, the
@@ -2083,25 +2109,13 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	public function withStatusTints(array $declarations, array $protectedTokens = []): array {
-		$ink = $this->hexRgb(value: ($declarations['--nldesign-color-text'] ?? null));
-		if ($ink === null) {
-			return $declarations;
-		}
-
-		foreach (self::STATUS_HUES as $hue => $hueHex) {
+		foreach (array_keys(self::STATUS_HUES) as $hue) {
 			$token = '--nl-color-' . $hue . '-light';
-			$tint = $this->hexRgb(value: ($declarations[$token] ?? null));
-			if ($tint === null || in_array($token, $protectedTokens, true) === true) {
+			if (in_array($token, $protectedTokens, true) === true) {
 				continue;
 			}
 
-			$texts = [$this->blend(top: $this->contrast->parseColor(value: $hueHex), under: $ink, share: self::STATUS_HUE_SHARE)];
-			$ownText = $this->hexRgb(value: ($declarations['--nl-color-' . $hue . '-text'] ?? null));
-			if ($ownText !== null) {
-				$texts[] = $this->rgbToHex(rgb: $ownText);
-			}
-
-			$darkened = $this->darkenedTint(tint: $tint, texts: $texts);
+			$darkened = $this->darkenedStatusTint(hue: $hue, declarations: $declarations);
 			if ($darkened !== null) {
 				$declarations[$token] = $darkened;
 			}
@@ -2109,6 +2123,31 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 
 		return $declarations;
 	}//end withStatusTints()
+
+	/**
+	 * The status tint of one hue darkened until its badge text reads on it, or null to keep it.
+	 *
+	 * @param string $hue The status hue name, a key of {@see self::STATUS_HUES}.
+	 * @param array<string, string> $declarations The repaired dark declarations.
+	 *
+	 * @return string|null The darkened hex tint, or null when ink or tint is not a plain hex colour or it already reads.
+	 */
+	private function darkenedStatusTint(string $hue, array $declarations): ?string {
+		$ink = $this->hexRgb(value: ($declarations['--nldesign-color-text'] ?? null));
+		$tint = $this->hexRgb(value: ($declarations['--nl-color-' . $hue . '-light'] ?? null));
+		if ($ink === null || $tint === null) {
+			return null;
+		}
+
+		$mixed = $this->blend(top: $this->contrast->parseColor(value: self::STATUS_HUES[$hue]), under: $ink, share: self::STATUS_HUE_SHARE);
+		$ownText = $this->hexRgb(value: ($declarations['--nl-color-' . $hue . '-text'] ?? null));
+		$texts = [$mixed];
+		if ($ownText !== null) {
+			$texts[] = $this->rgbToHex(rgb: $ownText);
+		}
+
+		return $this->darkenedTint(tint: $tint, texts: $texts);
+	}//end darkenedStatusTint()
 
 	/**
 	 * The tint, darkened in lightness steps until every text reads on it, or
