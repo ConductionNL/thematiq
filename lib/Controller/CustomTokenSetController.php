@@ -244,35 +244,62 @@ class CustomTokenSetController extends Controller {
 		// one, so a crafted file could hide a whole rule between two :root
 		// declarations and still validate.
 
-		// Which design system the editor was looking at when it serialised
-		// this. Allow-listed against the shipped manifest rather than taken
-		// on trust: it decides which stylesheet layers every page load emits.
-		$claimed = ($designSystem ?? trim((string)$this->request->getParam('designSystem', '')));
-		if ($claimed !== '' && isset($this->sources->designSystems->getDesignSystems()[$claimed]) === true) {
+		$claimed = $this->claimedDesignSystem(designSystem: $designSystem);
+		if ($claimed !== null) {
 			$parsed['designSystem'] = $claimed;
 		}
 
-		$response = $this->persist(name: $name, parsed: $parsed);
+		return $this->withCapturedTheming(response: $this->persist(name: $name, parsed: $parsed));
+	}//end storeRaw()
 
-		// A theme saved from the editor keeps the Nextcloud branding that
-		// was on when it was saved — colours, background, logos, favicon —
-		// so applying it later brings that back too. Only once the set is
-		// safely stored: a refused save must not leave copied images behind.
-		if ($this->request->getParam('captureTheming', false) === true
-			&& $this->sources->brandingCapture !== null
-			&& $response->getStatus() === 200
+	/**
+	 * The design system the editor was looking at when it serialised the set, when it is a shipped one.
+	 *
+	 * Allow-listed against the shipped manifest rather than taken on trust: it decides which
+	 * stylesheet layers every page load emits.
+	 *
+	 * @param string|null $designSystem The design system the file itself names, which outranks the request's claim.
+	 *
+	 * @return string|null The design system, or null to store none.
+	 */
+	private function claimedDesignSystem(?string $designSystem): ?string {
+		$claimed = ($designSystem ?? trim((string)$this->request->getParam('designSystem', '')));
+		if ($claimed !== '' && isset($this->sources->designSystems->getDesignSystems()[$claimed]) === true) {
+			return $claimed;
+		}
+
+		return null;
+	}//end claimedDesignSystem()
+
+	/**
+	 * The response of a stored set, with the Nextcloud branding that was on when it was saved.
+	 *
+	 * A theme saved from the editor keeps the branding (colours, background, logos, favicon) so
+	 * applying it later brings that back too. Only once the set is safely stored: a refused save
+	 * must not leave copied images behind.
+	 *
+	 * @param JSONResponse $response The response of persist().
+	 *
+	 * @return JSONResponse The response, with `theming` where it was captured.
+	 */
+	private function withCapturedTheming(JSONResponse $response): JSONResponse {
+		if ($this->request->getParam('captureTheming', false) !== true
+			|| $this->sources->brandingCapture === null
+			|| $response->getStatus() !== 200
 		) {
-			// The persist() response is always an array; getData() is typed
-			// array|object, so say which before indexing it.
-			$data = $response->getData();
-			if (is_array($data) === true) {
-				$data['theming'] = $this->sources->brandingCapture->capture(setId: (string)$data['id']);
-				$response->setData($data);
-			}
+			return $response;
+		}
+
+		// The persist() response is always an array; getData() is typed
+		// array|object, so say which before indexing it.
+		$data = $response->getData();
+		if (is_array($data) === true) {
+			$data['theming'] = $this->sources->brandingCapture->capture(setId: (string)$data['id']);
+			$response->setData($data);
 		}
 
 		return $response;
-	}//end storeRaw()
+	}//end withCapturedTheming()
 
 	/**
 	 * Convert an uploaded design-system document and store the result.
