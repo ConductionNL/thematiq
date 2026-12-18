@@ -641,6 +641,15 @@ body {
 
 /* The page ground behind the cards, and the 68px bar (the band and 64px). */
 :root body:not(#body-login) {
+	/* The menu footer and its settings link: shared rules in app-menu.css. */
+	--thematiq-app-menu-footer-fixed: 1;
+	--thematiq-app-menu-footer-gap: 6px;
+	--thematiq-app-menu-footer-pad: 12px;
+	--thematiq-app-menu-footer-rule: var(--frankendesk-workplace-line);
+	--thematiq-app-menu-footer-size: 14px;
+	--thematiq-app-menu-settings-link: 1;
+	--thematiq-app-menu-settings-ink: var(--frankendesk-workplace-link);
+	--thematiq-app-menu-settings-hover: var(--frankendesk-workplace-link-hover);
 	--header-height: 68px;
 
 	background-color: var(--frankendesk-workplace-ground) !important;
@@ -2647,50 +2656,6 @@ html {
 
 :root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__count {
 	font-size: 14px;
-}
-
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__footer {
-	margin-block-start: 6px;
-	padding-block-start: 12px;
-	border-top: 1px solid var(--frankendesk-workplace-line);
-	font-size: 14px;
-}
-
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings {
-	min-height: 0;
-	padding: 0;
-	border: 0;
-	background: transparent;
-	color: var(--frankendesk-workplace-link);
-	font-weight: 500;
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.thematiq-app-menu__settings:hover {
-	color: var(--frankendesk-workplace-link-hover);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.thematiq-app-menu__settings
-	> svg {
-	display: none;
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.thematiq-app-menu__settings::after {
-	content: '';
-	flex: none;
-	width: 16px;
-	height: 16px;
-	background-color: currentcolor;
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
-		center / contain no-repeat;
 }
 
 /* The bell's glyph is a mask painted in its own `color`; the notifications

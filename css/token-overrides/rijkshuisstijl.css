@@ -434,6 +434,17 @@ html {
 }
 
 :root body:not(#body-login) {
+	/* The menu footer and its settings link: shared rules in app-menu.css. */
+	--thematiq-app-menu-footer-fixed: 1;
+	--thematiq-app-menu-footer-gap: 8px;
+	--thematiq-app-menu-footer-pad: 14px;
+	--thematiq-app-menu-footer-rule: var(--rijkshuisstijl-color-cool-grey-300);
+	--thematiq-app-menu-footer-size: 16px;
+	--thematiq-app-menu-settings-link: 1;
+	--thematiq-app-menu-settings-size: 16px;
+	--thematiq-app-menu-settings-weight: 400;
+	--thematiq-app-menu-settings-radius: 0;
+	--thematiq-app-menu-settings-underline: underline;
 	--header-height: 74px;
 	/* Board AppMenu: the panel at 48 under a button at 298; Nextcloud places it 82px left of the button. */
 	--thematiq-app-menu-shift-x: -168px;
@@ -969,50 +980,8 @@ html {
 	background: var(--rijkshuisstijl-color-cool-grey-300);
 }
 
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__footer {
-	margin-block-start: 8px;
-	padding-block-start: 14px;
-	border-top: 1px solid var(--rijkshuisstijl-color-cool-grey-300);
-	font-size: 16px;
-}
-
 :root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__count {
 	font-size: 16px;
-}
-
-:root body:not(#x):not(#y) .app-menu__popover-base .thematiq-app-menu__settings {
-	gap: 6px;
-	min-height: 0;
-	padding: 0;
-	border: 0;
-	border-radius: 0;
-	background: transparent;
-	color: var(--nldesign-color-link, var(--color-primary-element));
-	font-size: 16px;
-	font-weight: 400;
-	text-decoration: underline;
-	text-underline-offset: 2px;
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.thematiq-app-menu__settings
-	> svg {
-	display: none;
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.thematiq-app-menu__settings::after {
-	content: '';
-	flex: none;
-	width: 16px;
-	height: 16px;
-	background-color: currentColor;
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
-		center / contain no-repeat;
 }
 
 /* 7e. The top bar, measured 4 Dec 2026 08:57 (workspace-demo run 47302080112):

@@ -1279,6 +1279,15 @@ html {
 }
 
 :root body:not(#body-login) {
+	/* The menu footer and its settings link: shared rules in app-menu.css. */
+	--thematiq-app-menu-footer-fixed: 1;
+	--thematiq-app-menu-footer-gap: 4px;
+	--thematiq-app-menu-footer-pad: 12px;
+	--thematiq-app-menu-footer-rule: var(--kvk-basis-color-default-border-subtle);
+	--thematiq-app-menu-footer-size: 14px;
+	--thematiq-app-menu-settings-link: 1;
+	--thematiq-app-menu-settings-underline: underline;
+	--thematiq-app-menu-settings-chevron: var(--kvk-basis-color-action-1-bg-default);
 	--header-height: 75px;
 	/* Board kvk/AppMenu opens the menu with its left edge 124px left of the
 	   apps button (panel at 150 under a button at 274.5); Nextcloud places
@@ -1771,45 +1780,6 @@ html {
 	.thematiq-app-menu__title-row[data-thematiq-hint-place='title']
 	h2.thematiq-app-menu__apps-title {
 	margin: 0 !important;
-}
-
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__footer {
-	margin-block-start: 4px;
-	padding-block-start: 12px;
-	border-top: 1px solid var(--kvk-basis-color-default-border-subtle);
-	font-size: 14px;
-}
-
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings {
-	min-height: 0;
-	padding: 0;
-	border: 0;
-	background: transparent;
-	color: var(--nldesign-color-link, var(--color-primary-element));
-	font-weight: 500;
-	text-decoration: underline;
-	text-underline-offset: 2px;
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.thematiq-app-menu__settings
-	> svg {
-	display: none;
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.thematiq-app-menu__settings::after {
-	content: '';
-	flex: none;
-	width: 16px;
-	height: 16px;
-	background-color: var(--kvk-basis-color-action-1-bg-default);
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
-		center / contain no-repeat;
 }
 
 /* THE HEADINGS (every kvk board): the heading face, Ciutadella, in petrol.
