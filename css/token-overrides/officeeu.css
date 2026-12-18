@@ -527,6 +527,28 @@
 	block-size: 28px;
 }
 
+/* A folder row in the list (board officeeu/FilesList): Nextcloud's folder
+ * glyph, 32px, in the set's blue on no square. The shared layer draws the
+ * accent square with a white glyph for the other sets. */
+:is(#content, #content-vue)
+	.files-list:not(.files-list--grid)
+	tr.files-list__row
+	.files-list__row-icon:has(.folder-icon) {
+	height: 32px !important;
+	background: transparent !important;
+	color: var(--officeeu-files-folder-ink, var(--officeeu-color-blue)) !important;
+}
+
+:is(#content, #content-vue)
+	.files-list:not(.files-list--grid)
+	tr.files-list__row
+	.files-list__row-icon:has(.folder-icon)
+	svg {
+	width: 32px !important;
+	height: 32px !important;
+	fill: currentcolor !important;
+}
+
 /* A folder tile in the grid (board officeeu/FilesGrid): the soft ground with
  * Nextcloud's folder glyph in the set's blue, 120px, and no product bar. The
  * rules above draw it from these two variables; the list keeps the shared
