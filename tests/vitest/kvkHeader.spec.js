@@ -167,12 +167,10 @@ describe('the KVK top bar, its end', () => {
 	})
 
 	it('marks new notifications red and draws a petrol avatar', () => {
-		expect(
-			block(
-				kvk,
-				':root body:not(#body-login) #header #notifications .header-menu__trigger:has(.notification__dot)::after',
-			),
-		).toMatch(/background-color: var\(--thematiq-bell-unread\);/)
+		expect(kvk).toMatch(/--thematiq-bell-badge-fixed: 1;/)
+		expect(read('css/error-contrast.css')).toMatch(
+			/\.header-menu__trigger:has\(\.notification__dot\)::after \{[^}]*background-color: var\(--thematiq-bell-unread\);/,
+		)
 		const avatar = block(
 			kvk,
 			'#header .thematiq-user-chip .thematiq-user-chip__avatar',

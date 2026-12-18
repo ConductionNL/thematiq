@@ -137,6 +137,45 @@
 	fill: var(--thematiq-bell-unread) !important;
 }
 
+/* `--thematiq-bell-badge-fixed: 1`: the bell's round badge and its count from
+ * `--thematiq-bell-size`, `-top`, `-right`, `-pad`. */
+@container style(--thematiq-bell-badge-fixed: 1) {
+	:root
+		body:not(#body-login)
+		#header
+		#notifications
+		.header-menu__trigger:has(.notification__dot)::after {
+		top: var(--thematiq-bell-top, 6px);
+		right: var(--thematiq-bell-right, 6px);
+		width: var(--thematiq-bell-size, 18px);
+		height: var(--thematiq-bell-size, 18px);
+		box-sizing: border-box;
+		border: 0;
+		border-radius: calc(var(--thematiq-bell-size, 18px) / 2);
+		background-color: var(--thematiq-bell-unread);
+	}
+
+	:root
+		body:not(#body-login)
+		#header
+		#notifications
+		.header-menu__trigger[data-thematiq-bell-count]:has(
+			.notification__dot
+		)::after {
+		content: attr(data-thematiq-bell-count);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: auto;
+		min-width: var(--thematiq-bell-size, 18px);
+		padding: 0 var(--thematiq-bell-pad, 5px);
+		color: var(--thematiq-bell-unread-text);
+		font-size: 11px;
+		font-weight: 700;
+		line-height: var(--thematiq-bell-size, 18px);
+	}
+}
+
 /*
  * Error helper text under an input (the sign-in form's "wrong password") on
  * the dark ground: a set's saturated error red is 4.1:1 there (kvk #e72e2e on
