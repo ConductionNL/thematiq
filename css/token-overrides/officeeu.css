@@ -158,15 +158,6 @@
 	--row-height: 54px;
 }
 
-:is(#content, #content-vue).app-files .files-list__row-name-text {
-	font-weight: 600;
-}
-
-:is(#content, #content-vue).app-files .files-list__row-name-ext {
-	color: var(--color-text-maxcontrast);
-	font-weight: 400;
-}
-
 :is(#content, #content-vue).app-files .files-list__row--active,
 :is(#content, #content-vue).app-files
 	.files-list__row:has(.files-list__row-checkbox input:checked) {
