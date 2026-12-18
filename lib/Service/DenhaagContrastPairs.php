@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
+use Closure;
+
 /**
  * Measures the text pairs of the Den Haag mijn-omgeving components for a set.
  *
@@ -264,9 +266,8 @@ class DenhaagContrastPairs {
 
 		[$end, $reference, $fallback] = $call;
 		$replacement = $this->firstResolved(
-			declarations: $declarations,
 			candidates: [($declarations[$reference] ?? null), $fallback],
-			depth: ($depth + 1)
+			resolve: fn (string $candidate): ?string => $this->resolveValue(declarations: $declarations, value: $candidate, depth: ($depth + 1))
 		);
 		if ($replacement === null) {
 			return null;
@@ -280,19 +281,18 @@ class DenhaagContrastPairs {
 	/**
 	 * The first candidate value that resolves to a literal.
 	 *
-	 * @param array<string, string> $declarations The cascade.
 	 * @param array<int, string|null> $candidates The values to try in order: the reference's value, then the fallback.
-	 * @param int $depth How many substitutions deep this is.
+	 * @param Closure $resolve Resolves one candidate to a literal, or null.
 	 *
 	 * @return string|null The literal of the first candidate that resolves, or null when none does.
 	 */
-	private function firstResolved(array $declarations, array $candidates, int $depth): ?string {
+	private function firstResolved(array $candidates, Closure $resolve): ?string {
 		foreach ($candidates as $candidate) {
 			if ($candidate === null) {
 				continue;
 			}
 
-			$resolved = $this->resolveValue(declarations: $declarations, value: $candidate, depth: $depth);
+			$resolved = $resolve($candidate);
 			if ($resolved !== null) {
 				return $resolved;
 			}
