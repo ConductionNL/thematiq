@@ -4,7 +4,7 @@
    Office EU overrides: what the dark generator derives below AA or away
    from the brand, set by hand in the two dark scopes.
 
-   1. THE BAR STAYS NAVY. The generator treats the navy header as a surface
+   1. THE BAR STAYS NAVY (also the workplace bar's tokens, section below). The generator treats the navy header as a surface
       to lighten and turned it into a lilac #b0b3f8 with a grey #9e9e9e
       label (1.35:1), under the white wordmark. In the dark the bar is the
       dark navy #0a0b2e of office.eu's dark scheme, with white on it
@@ -39,6 +39,41 @@
 		--nldesign-color-info-rgb: 46, 144, 250;
 		--nl-color-purple-text: #9b8afb;
 		--nldesign-hero-action-color: #ffffff;
+		--nldesign-component-header-background-color: #0a0b2e;
+		--nldesign-component-header-color: #ffffff;
+		--nldesign-component-header-hover-background-color: #1b1d49;
+		--thematiq-bar-raised: #1b1d49;
+		--thematiq-bar-muted: #b8b9cc;
+		--thematiq-bar-field: #1b1d49;
+		--thematiq-bar-field-border: #2e2e39;
+		--thematiq-bell-ring: #0a0b2e;
+		--thematiq-files-favorite-background: #ffe600;
+		--thematiq-files-favorite-ink: #020434;
+		--thematiq-files-favorite-ring: 0 0 0 2px var(--color-main-background);
+		--thematiq-files-sidebar-name-ink: #e4e4ef;
+		--officeeu-files-folder-ground: #1b1d49;
+		--officeeu-files-folder-ink: #1570ef;
+		--officeeu-files-link: #2e90fa;
+		--officeeu-files-toggle-ink: #e4e4ef;
+		--officeeu-files-wash: #1b1d49;
+		--nldesign-nc-color-main-background: #0a0b2e;
+		--nldesign-color-nav-background: #0a0b2e;
+		--nldesign-color-background-dark: #06060f;
+		--nldesign-color-background-hover: #1b1d49;
+		--nldesign-color-border: #2e2e39;
+		--nldesign-color-text: #e4e4ef;
+		--nldesign-color-text-muted: #b8b9cc;
+		--thematiq-files-head-background: #06060f;
+		--thematiq-files-foot-background: #06060f;
+		--officeeu-bar: #0a0b2e;
+		--officeeu-bar-ink: #ffffff;
+		--officeeu-bar-soft-ink: #e4e4ef;
+		--officeeu-bar-line: #2e2e39;
+		--officeeu-bar-tag: #ffe600;
+		--officeeu-bar-tag-ink: #020434;
+		--officeeu-bar-create: #1570ef;
+		--officeeu-bar-create-hover: #175cd3;
+		--officeeu-color-error: #ff8f96;
 	}
 }
 
@@ -52,6 +87,61 @@
 	--nldesign-color-info-rgb: 46, 144, 250;
 	--nl-color-purple-text: #9b8afb;
 	--nldesign-hero-action-color: #ffffff;
+	--nldesign-component-header-background-color: #0a0b2e;
+	--nldesign-component-header-color: #ffffff;
+	--nldesign-component-header-hover-background-color: #1b1d49;
+	--thematiq-bar-raised: #1b1d49;
+	--thematiq-bar-muted: #b8b9cc;
+	--thematiq-bar-field: #1b1d49;
+	--thematiq-bar-field-border: #2e2e39;
+	--thematiq-bell-ring: #0a0b2e;
+	--thematiq-files-favorite-background: #ffe600;
+	--thematiq-files-favorite-ink: #020434;
+	--thematiq-files-favorite-ring: 0 0 0 2px var(--color-main-background);
+	--thematiq-files-sidebar-name-ink: #e4e4ef;
+	--officeeu-files-folder-ground: #1b1d49;
+	--officeeu-files-folder-ink: #1570ef;
+	--officeeu-files-link: #2e90fa;
+	--officeeu-files-toggle-ink: #e4e4ef;
+	--officeeu-files-wash: #1b1d49;
+	--nldesign-nc-color-main-background: #0a0b2e;
+	--nldesign-color-nav-background: #0a0b2e;
+	--nldesign-color-background-dark: #06060f;
+	--nldesign-color-background-hover: #1b1d49;
+	--nldesign-color-border: #2e2e39;
+	--nldesign-color-text: #e4e4ef;
+	--nldesign-color-text-muted: #b8b9cc;
+	--thematiq-files-head-background: #06060f;
+	--thematiq-files-foot-background: #06060f;
+	--officeeu-bar: #0a0b2e;
+	--officeeu-bar-ink: #ffffff;
+	--officeeu-bar-soft-ink: #e4e4ef;
+	--officeeu-bar-line: #2e2e39;
+	--officeeu-bar-tag: #ffe600;
+	--officeeu-bar-tag-ink: #020434;
+	--officeeu-bar-create: #1570ef;
+	--officeeu-bar-create-hover: #175cd3;
+}
+
+/* The same text, muted and line tokens on the root: Nextcloud's colours and
+ * the sheets that alias them on :root (css/workplace-apps/files.css) resolve
+ * there, where the generated dark would otherwise stand. */
+@media (prefers-color-scheme: dark) {
+	:root:has(
+		> body:not([data-theme-light]):not([data-theme-dark]):not(
+				[data-theme-light-highcontrast]
+			):not([data-theme-dark-highcontrast])
+	) {
+		--nldesign-color-text: #e4e4ef;
+		--nldesign-color-text-muted: #b8b9cc;
+		--nldesign-color-border: #2e2e39;
+	}
+}
+
+:root:not(#x):has(> body[data-theme-dark], > body[data-themes*='dark']) {
+	--nldesign-color-text: #e4e4ef;
+	--nldesign-color-text-muted: #b8b9cc;
+	--nldesign-color-border: #2e2e39;
 }
 
 /* FILES (boards officeeu/FilesList, FilesGrid, FilesEmpty and FilesSearch,
@@ -62,33 +152,34 @@
  * the open and the checked row, the list header's small uppercase labels,
  * the selection bar on the blue tint, the current crumb in navy, the empty
  * folder as a dashed drop zone and the search hit on the yellow tag. Every
- * rule starts at `#content.app-files`, so no other app is touched, and its
+ * rule starts at `:is(#content, #content-vue).app-files`, so no other app is touched, and its
  * id outranks the scoped Files rules. */
-#content.app-files .files-list {
+:is(#content, #content-vue).app-files .files-list {
 	--row-height: 54px;
 }
 
-#content.app-files .files-list__row-name-text {
+:is(#content, #content-vue).app-files .files-list__row-name-text {
 	font-weight: 600;
 }
 
-#content.app-files .files-list__row-name-ext {
+:is(#content, #content-vue).app-files .files-list__row-name-ext {
 	color: var(--color-text-maxcontrast);
 	font-weight: 400;
 }
 
-#content.app-files .files-list__row--active,
-#content.app-files .files-list__row:has(.files-list__row-checkbox input:checked) {
+:is(#content, #content-vue).app-files .files-list__row--active,
+:is(#content, #content-vue).app-files
+	.files-list__row:has(.files-list__row-checkbox input:checked) {
 	background-color: var(--color-primary-element-light) !important;
 	box-shadow: inset 4px 0 0 var(--color-primary-element);
 }
 
-#content.app-files .files-list__thead {
+:is(#content, #content-vue).app-files .files-list__thead {
 	background-color: var(--nldesign-color-background-dark) !important;
 }
 
-#content.app-files .files-list__thead th,
-#content.app-files .files-list__thead th .button-vue__text {
+:is(#content, #content-vue).app-files .files-list__thead th,
+:is(#content, #content-vue).app-files .files-list__thead th .button-vue__text {
 	font-size: 12px;
 	font-weight: 600;
 	letter-spacing: 0.04em;
@@ -96,18 +187,22 @@
 	color: var(--color-text-maxcontrast);
 }
 
-#content.app-files .files-list__thead:has(.files-list__row-head--selected) {
+:is(#content, #content-vue).app-files
+	.files-list__thead:has(.files-list__row-head--selected) {
 	background-color: var(--color-primary-element-light) !important;
 	box-shadow: inset 0 -1px 0 var(--nldesign-color-primary-light-hover);
 }
 
-#content.app-files .files-list__breadcrumbs .vue-crumb {
+:is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb {
 	font-size: 15px;
 	font-weight: 500;
 }
 
-#content.app-files .files-list__breadcrumbs .vue-crumb:last-child,
-#content.app-files .files-list__breadcrumbs .vue-crumb:last-child .button-vue__text {
+:is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb:last-child,
+:is(#content, #content-vue).app-files
+	.files-list__breadcrumbs
+	.vue-crumb:last-child
+	.button-vue__text {
 	color: var(--nldesign-component-heading-color);
 	font-weight: 600;
 }
@@ -118,8 +213,9 @@
  * filter with a choice made, and the toggle, take the blue tint as the
  * board's pressed state. Nextcloud 34 draws no sort button in the bar: the
  * sort stays on the list header, whose labels are styled above. */
-#content.app-files [data-test-id='files-list-filters'] .button-vue,
-#content.app-files .files-list__header-grid-button {
+:is(#content, #content-vue).app-files
+	[data-test-id='files-list-filters']
+	.button-vue {
 	min-height: 36px;
 	height: 36px;
 	padding-inline: 12px 10px;
@@ -131,21 +227,55 @@
 	font-weight: 500;
 }
 
-#content.app-files .files-list__header-grid-button {
-	width: 40px;
-	padding: 0;
-}
-
-#content.app-files [data-test-id='files-list-filters'] .button-vue:hover,
-#content.app-files .files-list__header-grid-button:hover {
+:is(#content, #content-vue).app-files
+	[data-test-id='files-list-filters']
+	.button-vue:hover {
 	border-color: var(--officeeu-color-navy);
 	background-color: var(--color-main-background);
 }
 
-#content.app-files
+/* The view toggle (board officeeu/FilesTable, .oe-ib): a 44px icon button
+ * without an edge, 8px corners, the text colour; the soft wash on hover. */
+:is(#content, #content-vue).app-files .files-list__header-grid-button {
+	border-color: transparent;
+	border-radius: 8px;
+	background-color: transparent;
+	color: var(--officeeu-files-toggle-ink, var(--officeeu-color-text));
+}
+
+:is(#content, #content-vue).app-files .files-list__header-grid-button:hover {
+	background-color: var(--officeeu-files-wash, var(--officeeu-color-soft));
+}
+
+/* The selection head's actions (board officeeu/FilesTable, .oe-btn-3):
+ * 34px blue text buttons on the head's tint, 13px semibold, no edge; white
+ * under the pointer. */
+:is(#content, #content-vue).app-files
+	.files-list__row-actions-batch
+	.button-vue--vue-secondary {
+	min-height: 34px;
+	height: 34px;
+	padding-inline: 12px;
+	/* !important: the NL Design secondary button and the workplace list's
+	   14px rule both carry it. */
+	border-color: transparent !important;
+	border-radius: 8px;
+	background-color: transparent !important;
+	color: var(--officeeu-files-link, var(--officeeu-color-blue-hover)) !important;
+	font-size: 13px !important;
+	font-weight: 600;
+}
+
+:is(#content, #content-vue).app-files
+	.files-list__row-actions-batch
+	.button-vue--vue-secondary:hover {
+	background-color: var(--color-main-background) !important;
+}
+
+:is(#content, #content-vue).app-files
 	[data-test-id='files-list-filters']
 	.button-vue[aria-pressed='true'],
-#content.app-files
+:is(#content, #content-vue).app-files
 	[data-test-id='files-list-filters']
 	.button-vue[aria-expanded='true'] {
 	border-color: var(--officeeu-color-blue);
@@ -153,15 +283,15 @@
 	color: var(--officeeu-color-blue-hover);
 }
 
-#content.app-files #app-content-vue > .empty-content,
-#content.app-files .files-list__empty .empty-content {
+:is(#content, #content-vue).app-files #app-content-vue > .empty-content,
+:is(#content, #content-vue).app-files .files-list__empty .empty-content {
 	margin: 24px;
 	padding: 48px 24px;
 	border: 2px dashed var(--nldesign-color-border-dark);
 	border-radius: var(--nldesign-border-radius-large);
 }
 
-#content.app-files mark {
+:is(#content, #content-vue).app-files mark {
 	padding: 0 2px;
 	border-radius: 4px;
 	background-color: var(--officeeu-color-yellow);
@@ -200,18 +330,18 @@
  * viewer on the navy frame. The product squares by file type (EU Docs
  * purple, EU Spreadsheet brown, EU Presentation teal, image magenta) are on
  * the row icon's MIME class and on the grid tile's preview. */
-#content.app-files .files-list--grid .files-list__row {
+:is(#content, #content-vue).app-files .files-list--grid .files-list__row {
 	border: 1px solid var(--officeeu-color-line);
 	border-radius: 16px;
 	overflow: hidden;
 }
 
-#content.app-files .files-list--grid .files-list__row:hover {
+:is(#content, #content-vue).app-files .files-list--grid .files-list__row:hover {
 	border-color: var(--officeeu-color-blue);
 }
 
-#content.app-files .files-list--grid .files-list__row--active,
-#content.app-files
+:is(#content, #content-vue).app-files .files-list--grid .files-list__row--active,
+:is(#content, #content-vue).app-files
 	.files-list--grid
 	.files-list__row:has(.files-list__row-checkbox input:checked) {
 	border-color: var(--officeeu-color-blue);
@@ -220,26 +350,26 @@
 	outline-offset: -2px;
 }
 
-#content.app-files .files-list__row-icon-preview-container {
+:is(#content, #content-vue).app-files .files-list__row-icon-preview-container {
 	border-radius: 7px;
 }
 
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime*='wordprocessingml']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime*='opendocument.text']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.docx' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.doc' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.odt' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.rtf' i]
 	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-docs);
@@ -250,22 +380,22 @@
 	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime*='spreadsheetml']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime*='opendocument.spreadsheet']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.xlsx' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.xls' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.ods' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.csv' i]
 	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-sheet);
@@ -276,19 +406,19 @@
 	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime*='presentationml']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime*='opendocument.presentation']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.pptx' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.ppt' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.odp' i]
 	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-slides);
@@ -299,10 +429,10 @@
 	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime='application/pdf']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.pdf' i]
 	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-color-muted);
@@ -313,16 +443,16 @@
 	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime^='text/plain']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime='text/markdown']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.md' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.txt' i]
 	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-color-muted);
@@ -333,39 +463,51 @@
 	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime^='image/']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.png' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.jpg' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.jpeg' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.gif' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.webp' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.svg' i]
 	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-image);
 	--officeeu-product-ground: var(--officeeu-product-image-ground);
 }
 
-#content.app-files .files-list__row .files-list__row-icon {
+:is(#content, #content-vue).app-files .files-list__row .files-list__row-icon {
 	position: relative;
-	border-radius: 7px;
+	border-radius: 8px;
 	background-color: var(
 		--officeeu-office,
 		var(--officeeu-product-ground, transparent)
 	);
 	color: var(--officeeu-product, inherit);
+}
+
+/* The shared Files layer sets the icon box's ground and height with
+ * !important (the hex of the other sets), so the product square of a
+ * recognised kind states both again: 32px, in the product colour. Folders
+ * keep the layer's accent, a kind the set does not name its ground. */
+:is(#content, #content-vue).app-files
+	:where(.files-list:not(.files-list--grid))
+	.files-list__row
+	.files-list__row-icon:not(:has(.folder-icon)) {
+	height: 32px !important;
+	background: var(--officeeu-office, var(--color-background-dark)) !important;
 }
 
 /* Nextcloud 34 loads a preview for docx, xlsx, pptx, pdf and md rows: a
@@ -375,11 +517,11 @@
  * KIND): the product colour with its white glyph. Image rows keep their
  * preview on the pale ground. The kind rules above set the variables; a row
  * of any other kind leaves them unset and draws as before. */
-#content.app-files .files-list__row .files-list__row-icon > * {
+:is(#content, #content-vue).app-files .files-list__row .files-list__row-icon > * {
 	opacity: var(--officeeu-preview-opacity, 1);
 }
 
-#content.app-files .files-list__row .files-list__row-icon::after {
+:is(#content, #content-vue).app-files .files-list__row .files-list__row-icon::after {
 	content: '';
 	position: absolute;
 	inset: 0;
@@ -391,12 +533,18 @@
 
 /* The grid tile (board officeeu/FilesGrid): the pale product ground with a
  * 6px bar in the product colour and the 28px product square at its top left. */
-#content.app-files .files-list--grid .files-list__row .files-list__row-icon {
+:is(#content, #content-vue).app-files
+	.files-list--grid
+	.files-list__row
+	.files-list__row-icon {
 	background-color: var(--officeeu-product-ground, transparent);
 	box-shadow: inset 0 6px 0 var(--officeeu-office, transparent);
 }
 
-#content.app-files .files-list--grid .files-list__row .files-list__row-icon::before {
+:is(#content, #content-vue).app-files
+	.files-list--grid
+	.files-list__row
+	.files-list__row-icon::before {
 	content: '';
 	position: absolute;
 	inset: 18px auto auto 12px;
@@ -407,10 +555,58 @@
 	background-color: var(--officeeu-office, transparent);
 }
 
-#content.app-files .files-list--grid .files-list__row .files-list__row-icon::after {
+:is(#content, #content-vue).app-files
+	.files-list--grid
+	.files-list__row
+	.files-list__row-icon::after {
 	inset: 18px auto auto 12px;
 	inline-size: 28px;
 	block-size: 28px;
+}
+
+/* A folder row in the list (board officeeu/FilesList): Nextcloud's folder
+ * glyph, 32px, in the set's blue on no square. The shared layer draws the
+ * accent square with a white glyph for the other sets. */
+:is(#content, #content-vue)
+	.files-list:not(.files-list--grid)
+	tr.files-list__row
+	.files-list__row-icon:has(.folder-icon) {
+	height: 32px !important;
+	background: transparent !important;
+	color: var(--officeeu-files-folder-ink, var(--officeeu-color-blue)) !important;
+}
+
+:is(#content, #content-vue)
+	.files-list:not(.files-list--grid)
+	tr.files-list__row
+	.files-list__row-icon:has(.folder-icon)
+	svg {
+	width: 32px !important;
+	height: 32px !important;
+	fill: currentcolor !important;
+}
+
+/* A folder tile in the grid (board officeeu/FilesGrid): the soft ground with
+ * Nextcloud's folder glyph in the set's blue, 120px, and no product bar. The
+ * rules above draw it from these two variables; the list keeps the shared
+ * layer's accent square. */
+.files-list--grid .files-list__row .files-list__row-icon:has(.folder-icon) {
+	--officeeu-product: var(--officeeu-files-folder-ink, var(--officeeu-color-blue));
+	--officeeu-product-ground: var(
+		--officeeu-files-folder-ground,
+		var(--officeeu-color-soft)
+	);
+}
+
+:is(#content, #content-vue)
+	.files-list--grid
+	.files-list__tbody
+	tr.files-list__row
+	.files-list__row-icon
+	.folder-icon
+	svg {
+	width: 120px;
+	height: 120px;
 }
 
 /* Sign-in fields: one even border, and a focus ring that follows the field.
@@ -435,7 +631,9 @@ body#body-login .input-field__input:hover:not(:focus) {
 }
 
 body#body-login .input-field__input:focus,
-body#body-login .input-field__input:focus-visible {
+body#body-login .input-field__input:focus-visible,
+:root body#body-login .login-form .input-field__input:focus,
+:root body#body-login .login-form .input-field__input:focus-visible {
 	border-color: var(--officeeu-color-blue) !important;
 	/* One ring drawn outside the unchanged 1px edge: no shadow, so it cannot
 	   stack on Nextcloud's own focus shadow (tests/vitest/textFieldFocusRing.spec.js). */
@@ -457,8 +655,8 @@ body#body-login .input-field__input:focus-visible {
  * (Markering) and folder tree (Mapboom) are not on the board, so the set
  * leaves them out. Each entry carries its view id in
  * data-cy-files-navigation-item; a view the set does not name stays. */
-#content.app-files [data-cy-files-navigation-item='tags'],
-#content.app-files [data-cy-files-navigation-item='folders'] {
+:is(#content, #content-vue).app-files [data-cy-files-navigation-item='tags'],
+:is(#content, #content-vue).app-files [data-cy-files-navigation-item='folders'] {
 	display: none;
 }
 
@@ -466,23 +664,25 @@ body#body-login .input-field__input:focus-visible {
  * strip above the rows. The recommendations app registers it as a Files list
  * header with id 'recommendations', which Nextcloud renders in
  * .files-list__header-recommendations; no other list header is touched. */
-#content.app-files .files-list__header-recommendations {
+:is(#content, #content-vue).app-files .files-list__header-recommendations {
 	display: none;
 }
 
 /* Quota card on the navigation's foot. */
-#content.app-files .app-navigation .app-navigation-entry__settings-quota,
-#content.app-files .app-navigation-entry--quota {
+:is(#content, #content-vue).app-files
+	.app-navigation
+	.app-navigation-entry__settings-quota,
+:is(#content, #content-vue).app-files .app-navigation-entry--quota {
 	border: 1px solid var(--officeeu-color-line);
 	border-radius: 12px;
 	background-color: var(--officeeu-color-ground);
 }
 
-#content.app-files progress.progress-bar::-webkit-progress-value {
+:is(#content, #content-vue).app-files progress.progress-bar::-webkit-progress-value {
 	background-color: var(--officeeu-color-blue);
 }
 
-#content.app-files progress.progress-bar::-moz-progress-bar {
+:is(#content, #content-vue).app-files progress.progress-bar::-moz-progress-bar {
 	background-color: var(--officeeu-color-blue);
 }
 
@@ -577,4 +777,343 @@ body#body-login .input-field__input:focus-visible {
 	overflow: hidden;
 	clip-path: inset(50%);
 	white-space: nowrap;
+}
+
+/* THE WORKPLACE BAR (design-system screens-src/officeeu/Shell.buildmap.md,
+ * boards Header and HeaderDark; Ruben, 17 Dec 2026: Office EU uses the
+ * workplace header). css/header-workplace.css draws the bar for a white
+ * sheet and reads the --thematiq-bar-* tokens for its controls; Office EU
+ * keeps the bar navy with white on it, the controls raised on #1b1d49, the
+ * yellow EU tag for the open app's line, the person's initials and the focus
+ * ring. The light values are tokens in css/tokens/officeeu.css; the dark
+ * scopes at the top pin them (the bar itself moves to #0a0b2e). Office EU's own
+ * blocks (brand, pins, create, the person) are styled below; the selectors
+ * carry `:not(#x)` to outrank css/header-hairline.css, which loads after
+ * this sheet. */
+:root body:not(#body-login) #header:not(#x) {
+	--color-background-plain-text: var(--officeeu-bar-ink);
+	--nldesign-header-icon-filter: none;
+	--background-image-invert-if-bright: no;
+
+	background-color: var(--officeeu-bar) !important;
+	border-bottom: 0 !important;
+	color: var(--officeeu-bar-ink);
+}
+
+/* The menus Nextcloud nests in the bar are page sheets: they take the
+ * page's text back from the bar's white (allowlisted: the bar's ink is
+ * inherited, and only a set that turns it white must hand it back). */
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	:is(.header-menu__wrapper, .thematiq-quick-add__menu) {
+	--nldesign-component-header-color: var(--color-main-text);
+	--color-background-plain-text: var(--color-main-text);
+
+	color: var(--color-main-text);
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	> *
+	:is(a, button, input, [tabindex]):focus-visible {
+	outline: 2px solid var(--officeeu-bar-tag) !important;
+	outline-offset: 2px;
+}
+
+/* The brand block: the emblem, "Office EU" muted, the app's name in white. */
+:root body:not(#body-login) #header:not(#x) .thematiq-brand {
+	color: var(--officeeu-bar-ink);
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-brand:hover {
+	background-color: var(--thematiq-bar-raised);
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-brand__caption {
+	color: var(--thematiq-bar-muted) !important;
+	font-size: 12px;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-brand__name {
+	color: var(--officeeu-bar-ink) !important;
+	font-size: 17px;
+	font-weight: 700;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-brand__divider,
+:root body:not(#body-login) #header:not(#x) .header-end > :has(+ #user-menu)::after {
+	background: var(--officeeu-bar-line);
+}
+
+/* The pins with their names; the open app raised with the yellow tag line. */
+:root body:not(#body-login) #header:not(#x) .thematiq-app-pins {
+	gap: 8px;
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-app-pins__pin[data-thematiq-pin] {
+	height: 40px;
+	border-radius: 8px;
+	background: transparent;
+	color: var(--officeeu-bar-soft-ink);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-app-pins__pin[data-thematiq-pin]
+	> .thematiq-app-pins__icon {
+	color: var(--officeeu-bar-ink);
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__name {
+	color: inherit !important;
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-app-pins__pin[data-thematiq-pin]:hover {
+	background: var(--thematiq-bar-raised);
+	color: var(--officeeu-bar-ink);
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-app-pins__pin[aria-current='page'] {
+	border-radius: 8px 8px 0 0;
+	background: var(--thematiq-bar-raised);
+	box-shadow: inset 0 -3px 0 var(--officeeu-bar-tag);
+	color: var(--officeeu-bar-ink);
+}
+
+/* Create: the one blue round button. */
+:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__button {
+	border-radius: 22px;
+	background: var(--officeeu-bar-create);
+	color: var(--officeeu-bar-ink) !important;
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-quick-add__button:is(:hover, :active, [aria-expanded='true']) {
+	background: var(--officeeu-bar-create-hover);
+}
+
+/* The person: yellow initials, the name in white, the role muted. */
+:root body:not(#body-login) #header:not(#x) .thematiq-user-chip__avatar {
+	background: var(--officeeu-bar-tag) !important;
+	color: var(--officeeu-bar-tag-ink) !important;
+	font-size: 14px;
+	font-weight: 700;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-user-chip__name {
+	color: var(--officeeu-bar-ink) !important;
+	font-size: 14px;
+	font-weight: 700;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-user-chip__role {
+	color: var(--thematiq-bar-muted) !important;
+	font-size: 12px;
+}
+
+/* The search on Nextcloud 35: a raised navy field with the bar's hairline
+ * and white input text (allowlisted: Nextcloud scopes --resting-background
+ * on the field itself, so a shared token rule has no neutral fallback). */
+:root body:not(#body-login) #header:not(#x) .unified-search-input__field {
+	--resting-background: var(--thematiq-bar-field);
+	--resting-background-hover: var(--thematiq-bar-raised);
+
+	box-sizing: border-box;
+	height: var(--thematiq-bar-field-height);
+	border: 1px solid var(--thematiq-bar-field-border);
+	border-radius: var(--thematiq-bar-field-radius);
+}
+
+:root body:not(#body-login) #header:not(#x) .unified-search-input__input {
+	background: transparent !important;
+	color: var(--officeeu-bar-ink) !important;
+	font-size: var(--thematiq-bar-search-size);
+}
+
+/* THE LOGIN BAND (SignIn.buildmap.md, boards SignIn and SignInDark): a navy
+ * band of 300px (200px on a phone) behind the white wordmark, the yellow
+ * block of the tag line top right; the card sits half on it. Navy and
+ * yellow are the bar's tokens, so the dark scheme follows them. */
+:root body#body-login {
+	background-image: linear-gradient(
+		to bottom,
+		var(--officeeu-bar) 0 300px,
+		transparent 300px
+	) !important;
+	background-repeat: no-repeat !important;
+}
+
+:root body#body-login::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	inset-inline-end: 0;
+	width: 96px;
+	height: 4px;
+	background: var(--officeeu-bar-tag);
+}
+
+@media (max-width: 480px) {
+	:root body#body-login {
+		background-image: linear-gradient(
+			to bottom,
+			var(--officeeu-bar) 0 200px,
+			transparent 200px
+		) !important;
+	}
+}
+
+/* The footer line sits on the ground, without a sheet behind it. */
+:root body#body-login footer.guest-box {
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+/* The dark login: the ground #06060f, the card raised navy without a
+ * visible edge (its inner sheets take the card's colour), the fields on the
+ * dark bar navy with a #b8b9cc edge. */
+@media (prefers-color-scheme: dark) {
+	:root body#body-login {
+		background-color: #06060f !important;
+	}
+
+	:root body#body-login .guest-box.login-box {
+		--color-main-background: #1b1d49;
+
+		border-color: transparent !important;
+		background-color: #1b1d49 !important;
+	}
+
+	:root body#body-login .login-form .input-field__input {
+		border-color: #b8b9cc !important;
+		background-color: #0a0b2e !important;
+	}
+
+	:root body#body-login .login-form .input-field__input:focus,
+	:root body#body-login .login-form .input-field__input:focus-visible {
+		border-color: #2e90fa !important;
+		outline-color: #2e90fa !important;
+	}
+}
+
+/* THE LOGIN CARD (SignIn.buildmap.md): the 16px card with its hairline and
+ * soft shadow, the intro in the house weights, quiet 40px text links under
+ * the form instead of the shared layer's ruled strip, the error colours and
+ * the footer line. Light first, the dark values below. */
+:root body#body-login .guest-box.login-box {
+	border: 1px solid var(--officeeu-color-line) !important;
+	border-radius: 16px !important;
+	box-shadow: var(--officeeu-card-shadow) !important;
+	overflow: hidden;
+}
+
+:root body#body-login .guest-box .thematiq-login-intro__title {
+	color: var(--officeeu-color-navy) !important;
+	font-size: 24px !important;
+	font-weight: 600 !important;
+	line-height: 32px !important;
+}
+
+:root body#body-login .thematiq-login-intro__subtitle {
+	--nldesign-color-on-surface: var(--officeeu-color-muted);
+
+	color: var(--officeeu-color-muted) !important;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 24px !important;
+}
+
+:root body#body-login .login-form .input-field__label {
+	color: var(--officeeu-color-ink) !important;
+}
+
+:root body#body-login .login-form .input-field__input {
+	border-radius: 8px !important;
+	color: var(--officeeu-color-ink);
+	font-size: 15px;
+}
+
+:root body#body-login .login-form .input-field__trailing-button {
+	border-radius: 6px !important;
+	color: var(--officeeu-color-muted) !important;
+}
+
+:root body#body-login .login-form .input-field__trailing-button:hover {
+	background: var(--officeeu-color-soft) !important;
+	color: var(--officeeu-color-navy) !important;
+}
+
+:root body#body-login .login-form button[type='submit'] {
+	border-radius: 8px !important;
+	font-size: 16px !important;
+	font-weight: 600 !important;
+}
+
+:root body#body-login .login-box__wrapper > #lost-password {
+	border: 0 !important;
+	border-radius: 8px !important;
+	color: var(--officeeu-color-blue-hover) !important;
+	font-size: 14px !important;
+	font-weight: 500 !important;
+}
+
+:root body#body-login .login-box__wrapper > #lost-password:hover {
+	background: var(--officeeu-color-soft) !important;
+	color: var(--officeeu-color-navy) !important;
+}
+
+:root body#body-login .input-field--error .input-field__input {
+	border-color: var(--officeeu-color-error) !important;
+	box-shadow: 0 0 0 1px var(--officeeu-color-error) !important;
+}
+
+:root body#body-login .input-field__helper-text-message--error {
+	color: var(--officeeu-color-error) !important;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+:root body#body-login footer.guest-box p.info {
+	color: var(--officeeu-color-muted) !important;
+	font-size: 13px !important;
+	line-height: 20px !important;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root body#body-login .guest-box .thematiq-login-intro__title {
+		color: #cbcdfd !important;
+	}
+
+	:root body#body-login .thematiq-login-intro__subtitle,
+	:root body#body-login footer.guest-box p.info {
+		--nldesign-color-on-surface: #a8a8a8;
+
+		color: #a8a8a8 !important;
+	}
+
+	:root body#body-login .login-form .input-field__label,
+	:root body#body-login .login-form .input-field__input {
+		color: #ffffff !important;
+	}
+
+	:root body#body-login .login-box__wrapper > #lost-password {
+		color: #b2ddff !important;
+	}
 }

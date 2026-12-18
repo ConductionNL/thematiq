@@ -372,14 +372,14 @@ describe('officeeu: the manifest entry', () => {
 		expect(grey).not.toMatch(/#FFE600|#020434/)
 	})
 
-	it('carries the tag line along the top of the bar, a 264px navigation, the rail entry and the dark workplace bar', () => {
+	it('carries the tag line along the top of the bar, a 264px navigation, the rail entry and the navy workplace header', () => {
 		expect(ENTRY.layout).toEqual({
 			workplace_layout: 'light',
 			brand_stripe: true,
 			brand_stripe_edge: 'top',
 			navigation_width: 264,
 			navigation_active_style: 'rail',
-			header_style: 'dark',
+			header_style: 'workplace',
 		})
 	})
 
@@ -633,7 +633,11 @@ describe('officeeu: Files as the boards draw it', () => {
 		expect(rules.length).toBeGreaterThan(0)
 		for (const rule of rules) {
 			for (const sel of rule.selectors) {
-				expect(sel.startsWith('#content.app-files '), sel).toBe(true)
+				// Nextcloud 35 roots Files at #content-vue; older servers at #content.
+				expect(
+					sel.startsWith(':is(#content, #content-vue).app-files '),
+					sel,
+				).toBe(true)
 			}
 		}
 	})
@@ -665,19 +669,34 @@ describe('officeeu: Files as the boards draw it', () => {
 		expect(hidden.sort()).toEqual(['folders', 'tags'])
 	})
 
-	it('draws the filters and the view toggle as 36px outlined controls, the pressed filter on the blue tint', () => {
+	it('draws the filters as 36px outlined controls, the pressed filter on the blue tint', () => {
 		const filters = "[data-test-id='files-list-filters'] .button-vue"
 		expect(declared(filters, 'height')).toEqual(['36px'])
-		expect(declared('.files-list__header-grid-button', 'border')).toEqual([
+		expect(declared(filters, 'border')).toEqual([
 			'1px solid var(--officeeu-color-field)',
 		])
 		expect(declared(filters, 'border-radius')).toEqual(['8px'])
 		expect(declared("[aria-pressed='true']", 'background-color')).toEqual([
 			'var(--officeeu-color-blue-tint)',
 		])
-		expect(declared('.files-list__header-grid-button', 'width')).toEqual([
-			'40px',
+	})
+
+	it('draws the view toggle as an icon button without an edge (FilesTable .oe-ib)', () => {
+		expect(declared('.files-list__header-grid-button', 'border-color')).toEqual([
+			'transparent',
 		])
+		expect(
+			declared('.files-list__header-grid-button', 'background-color'),
+		).toContain('transparent')
+		expect(declared('.files-list__header-grid-button', 'border')).toEqual([])
+	})
+
+	it('draws the selection actions as 34px blue text buttons (FilesTable .oe-btn-3)', () => {
+		const batch = '.files-list__row-actions-batch .button-vue--vue-secondary'
+		expect(declared(batch, 'height')).toEqual(['34px'])
+		expect(declared(batch, 'font-size')).toEqual(['13px'])
+		expect(declared(batch, 'border-color')).toEqual(['transparent'])
+		expect(declared(batch, 'color')[0]).toMatch(/--officeeu-files-link/)
 	})
 
 	it('leaves out the recommendations strip above the Files list, no other list header', () => {

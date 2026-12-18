@@ -594,6 +594,8 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 		'.calendar-edit-full',
 		// The file picker Files mounts at the end of the body.
 		'.file-picker',
+		// The action menus (the New menu among them) Files mounts at the end of the body.
+		'.action-item__popper',
 		// The mask Calendar mounts with the quick popover; calendar.css only clears its dimming
 		// while the root says that popover is open (ClEventPopover).
 		'.modal-mask',

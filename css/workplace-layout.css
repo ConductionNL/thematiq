@@ -66,17 +66,10 @@ body#body-login::before {
  * loaded with this sheet on every render that is not a user's page. */
 
 /*
- * THE TOP BAR (the DqHeader board).
- *
- * 68px high: Nextcloud sizes the bar AND the offset of everything under it
- * from `--header-height`, so the one variable moves both. The app grid
- * button is a 40px square on the workspace colour, controls' radius.
- * The search field is a 44px pill on the workspace colour with a hairline
- * edge and a regular-weight muted label; Nextcloud draws it as a translucent
- * dark bar with a bold label, which is the look of its coloured header.
- *
- * `--button-size` is what the library's icon-only button reads for its
- * width and minimum width, so the square is said through it.
+ * THE TOP BAR (DqHeader board). 68px: Nextcloud sizes the bar and the
+ * offset under it from `--header-height`. The app grid is a 40px square
+ * (`--button-size`), the search a 44px pill with a hairline and a muted
+ * label, on the workspace colour; a coloured bar sets --thematiq-bar-*.
  */
 body:not(#body-login) {
 	--tq-row: 34px;
@@ -100,24 +93,31 @@ body:not(#body-login) {
 	margin-inline: 4px;
 	border-radius: var(--border-radius-element) !important;
 	background-color: var(
-		--nldesign-component-content-surface-background-color,
-		var(--color-background-hover)
+		--thematiq-bar-control-background,
+		var(
+			--nldesign-component-content-surface-background-color,
+			var(--color-background-hover)
+		)
 	) !important;
 }
 
 :where(body:not(#body-login)) #header .unified-search-menu .header-menu__trigger,
 :where(body:not(#body-login)) #header .unified-search-menu button,
 :where(body:not(#body-login)) #header .unified-search__button {
-	height: 44px !important;
-	min-height: 44px !important;
+	height: var(--thematiq-bar-field-height, 44px) !important;
+	min-height: var(--thematiq-bar-field-height, 44px) !important;
 	max-width: 560px !important;
-	border: 1px solid var(--color-border-maxcontrast) !important;
-	border-radius: 22px !important;
+	border: 1px solid
+		var(--thematiq-bar-field-border, var(--color-border-maxcontrast)) !important;
+	border-radius: var(--thematiq-bar-field-radius, 22px) !important;
 	background-color: var(
-		--nldesign-component-content-surface-background-color,
-		var(--color-background-hover)
+		--thematiq-bar-field,
+		var(
+			--nldesign-component-content-surface-background-color,
+			var(--color-background-hover)
+		)
 	) !important;
-	color: var(--color-text-maxcontrast) !important;
+	color: var(--thematiq-bar-muted, var(--color-text-maxcontrast)) !important;
 	font-weight: 400 !important;
 }
 
