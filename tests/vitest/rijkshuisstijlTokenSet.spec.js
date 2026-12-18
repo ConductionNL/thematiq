@@ -532,10 +532,10 @@ describe('the Rijkshuisstijl override layer', () => {
 	})
 
 	it('draws the start pages: a 1280px column, square hairline cards with 24px lintblauw titles, no colour of its own', () => {
-		const column = rules.find(
-			(rule) => rule.selector === '#launchpad-app .launchpad-container',
-		)
-		expect(column.body).toContain('max-width: 1280px')
+		const sheet = read('css/token-overrides/rijkshuisstijl.css')
+		expect(sheet).toMatch(/--thematiq-launchpad-column-fixed:\s*1;/)
+		expect(sheet).toMatch(/--thematiq-launchpad-column-pad:\s*22px;/)
+		expect(sheet).toMatch(/--thematiq-launchpad-item-margin:\s*10px;/)
 		const cards = rules.filter(
 			(rule) =>
 				rule.selector.includes('.cn-widget-wrapper')

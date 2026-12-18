@@ -1294,3 +1294,22 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 		letter-spacing: var(--thematiq-nav-caption-tracking, 0.02em) !important;
 	}
 }
+
+/* `--thematiq-launchpad-column-fixed: 1`: the dashboard page as a centred
+ * column, from `--thematiq-launchpad-column-pad` and `-item-margin`. */
+@container style(--thematiq-launchpad-column-fixed: 1) {
+	#launchpad-app .launchpad-container {
+		box-sizing: border-box;
+		width: 100%;
+		max-width: 1280px;
+		margin-inline: auto;
+		padding-inline: var(--thematiq-launchpad-column-pad, 22px);
+	}
+
+	#launchpad-app .launchpad-container .grid-stack {
+		--gs-item-margin-top: var(--thematiq-launchpad-item-margin, 10px) !important;
+		--gs-item-margin-right: var(--thematiq-launchpad-item-margin, 10px) !important;
+		--gs-item-margin-bottom: var(--thematiq-launchpad-item-margin, 10px) !important;
+		--gs-item-margin-left: var(--thematiq-launchpad-item-margin, 10px) !important;
+	}
+}

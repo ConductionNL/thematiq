@@ -63,6 +63,9 @@
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
 	--thematiq-nav-link-fixed: 1;
+	--thematiq-launchpad-column-fixed: 1;
+	--thematiq-launchpad-column-pad: 22px;
+	--thematiq-launchpad-item-margin: 10px;
 	--thematiq-nav-entry-fixed: 1;
 	--thematiq-nav-entry-square: 1;
 	--thematiq-nav-entry-height: 54px;
@@ -1348,21 +1351,6 @@ html {
    lintblauw at 1.25, the header padded 20px 22px 8px, the body 22px in from
    the sides. The greeting is a 40px lintblauw heading with a 20px regular
    line under it. Tokens only. */
-#launchpad-app .launchpad-container {
-	box-sizing: border-box;
-	width: 100%;
-	max-width: 1280px;
-	margin-inline: auto;
-	padding-inline: 22px;
-}
-
-#launchpad-app .launchpad-container .grid-stack {
-	--gs-item-margin-top: 10px !important;
-	--gs-item-margin-right: 10px !important;
-	--gs-item-margin-bottom: 10px !important;
-	--gs-item-margin-left: 10px !important;
-}
-
 :root
 	:is(#content, #content-vue)
 	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless):not(

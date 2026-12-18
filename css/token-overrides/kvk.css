@@ -484,6 +484,9 @@
 	--thematiq-nav-caption-fixed: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-nav-column-fixed: 1;
+	--thematiq-launchpad-column-fixed: 1;
+	--thematiq-launchpad-column-pad: 22px;
+	--thematiq-launchpad-item-margin: 10px;
 	--thematiq-nav-toggle-hidden: 1;
 	--thematiq-nav-entry-fixed: 1;
 	--thematiq-nav-entry-square: 1;
@@ -1885,14 +1888,6 @@ body#body-login:not(#x):not(#y):not(#z)
    margins. GridStack writes its item margins inline on the grid, so the set
    redeclares them with !important; the cell height stays launchpad's. The
    column is 22px padding plus the 10px item margin. */
-#launchpad-app .launchpad-container {
-	box-sizing: border-box;
-	width: 100%;
-	max-width: 1280px;
-	margin-inline: auto;
-	padding-inline: 22px;
-}
-
 /* THE LOOK'S GROUND TO THE WINDOW'S SIDES (board kvk/Dashboard, the KCC page
    on #efefef from edge to edge): launchpad draws a dashboard's look
    background on its region, which the column above narrows to 1280px, and
@@ -1970,13 +1965,6 @@ body[data-themes*='dark']
 		.launchpad-container[style*='--launchpad-look-background']::after {
 		display: none;
 	}
-}
-
-#launchpad-app .launchpad-container .grid-stack {
-	--gs-item-margin-top: 10px !important;
-	--gs-item-margin-right: 10px !important;
-	--gs-item-margin-bottom: 10px !important;
-	--gs-item-margin-left: 10px !important;
 }
 
 /* The greeting: the heading face in petrol at 40px, its line 17px 300. The

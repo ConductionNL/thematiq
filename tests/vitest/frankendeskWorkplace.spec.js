@@ -731,12 +731,13 @@ describe('the La Frankendesk today column and tiles', () => {
 	}
 
 	it('centres launchpad in a 1280px column, 24px plus the 8px item margin from its sides', () => {
-		const column = decls('#launchpad-app .launchpad-container')
-		expect(column['max-width']).toBe('1280px')
-		expect(column['padding-inline']).toBe('24px')
-		expect(
-			decls('.launchpad-container .grid-stack')['--gs-item-margin-left'],
-		).toBe('8px')
+		const sheet = fs.readFileSync(
+			path.join(ROOT, 'css/token-overrides/frankendesk.css'),
+			'utf8',
+		)
+		expect(sheet).toMatch(/--thematiq-launchpad-column-fixed: 1;/)
+		expect(sheet).toMatch(/--thematiq-launchpad-column-pad: 24px;/)
+		expect(sheet).toMatch(/--thematiq-launchpad-item-margin: 8px;/)
 	})
 
 	it('draws the greeting band without a card inside it', () => {

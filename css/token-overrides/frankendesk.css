@@ -143,6 +143,9 @@
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
 	--thematiq-nav-link-fixed: 1;
+	--thematiq-launchpad-column-fixed: 1;
+	--thematiq-launchpad-column-pad: 24px;
+	--thematiq-launchpad-item-margin: 8px;
 	--thematiq-nav-entry-fixed: 1;
 	--thematiq-nav-entry-height: 40px;
 	--thematiq-nav-inset: 12px;
@@ -1507,14 +1510,6 @@ html {
  * 16px between two cards. Launchpad's grid ran the full width. GridStack
  * writes its item margins inline on the grid, so the set redeclares them with
  * !important; the column is 24px padding plus the 8px item margin. */
-#launchpad-app .launchpad-container {
-	box-sizing: border-box;
-	width: 100%;
-	max-width: 1280px;
-	margin-inline: auto;
-	padding-inline: 24px;
-}
-
 /* Launchpad's workspace sheet pads the container 20px from
  * `#content.app-launchpad .launchpad-container`, which outranks the rule
  * above, so the cards sat 4px wider on each side than the board (x 108, 1224
@@ -1524,13 +1519,6 @@ html {
 	#content.app-launchpad #launchpad-app .launchpad-container {
 		padding-inline: 24px;
 	}
-}
-
-#launchpad-app .launchpad-container .grid-stack {
-	--gs-item-margin-top: 8px !important;
-	--gs-item-margin-right: 8px !important;
-	--gs-item-margin-bottom: 8px !important;
-	--gs-item-margin-left: 8px !important;
 }
 
 /* The greeting band is the item's box (above), not a card: the widget
