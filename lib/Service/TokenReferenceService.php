@@ -332,24 +332,36 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 				continue;
 			}
 
-			$css = (string)file_get_contents($appPath . '/' . $bridge);
-			preg_match_all('/(--[A-Za-z0-9_-]+)\s*:\s*([^;{}]*)/', $css, $matches, PREG_SET_ORDER);
-			foreach ($matches as $match) {
-				preg_match_all('/var\(\s*(--nldesign-[A-Za-z0-9_-]+)/', $match[2], $reads);
-				foreach ($reads[1] as $token) {
-					$map[$token][] = (string)($labels[$match[1]]['label'] ?? '`' . $match[1] . '`');
-				}
+			$map = array_merge_recursive($map, $this->bridgeReads(css: (string)file_get_contents($appPath . '/' . $bridge), labels: $labels));
+		}
+
+		return array_map(static function (array $list): array {
+			$list = array_values(array_unique($list));
+			sort($list);
+			return $list;
+		}, $map);
+	}//end consumers()
+
+	/**
+	 * Which properties of one bridge stylesheet read each `--nldesign-*` token.
+	 *
+	 * @param string $css The bridge stylesheet.
+	 * @param array<string, mixed> $labels The token registry, for the property labels.
+	 *
+	 * @return array<string, array<int, string>> Token => consumer descriptions, unsorted.
+	 */
+	private function bridgeReads(string $css, array $labels): array {
+		$map = [];
+		preg_match_all('/(--[A-Za-z0-9_-]+)\s*:\s*([^;{}]*)/', $css, $matches, PREG_SET_ORDER);
+		foreach ($matches as $match) {
+			preg_match_all('/var\(\s*(--nldesign-[A-Za-z0-9_-]+)/', $match[2], $reads);
+			foreach ($reads[1] as $token) {
+				$map[$token][] = (string)($labels[$match[1]]['label'] ?? '`' . $match[1] . '`');
 			}
 		}
 
-		foreach ($map as $token => $list) {
-			$list = array_values(array_unique($list));
-			sort($list);
-			$map[$token] = $list;
-		}
-
 		return $map;
-	}//end consumers()
+	}//end bridgeReads()
 
 	/**
 	 * The group heading of a token.

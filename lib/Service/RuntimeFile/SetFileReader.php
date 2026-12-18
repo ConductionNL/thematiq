@@ -162,17 +162,7 @@ class SetFileReader {
 	 */
 	public function fileNames(string $appPath, string $directory, ?RuntimeFileStore $store): array {
 		$directory = trim($directory, '/');
-		$names = [];
-		$paths = glob(rtrim($appPath, '/') . '/' . $directory . '/*');
-		if ($paths === false) {
-			$paths = [];
-		}
-
-		foreach ($paths as $path) {
-			if (is_file($path) === true) {
-				$names[] = basename($path);
-			}
-		}
+		$names = $this->shippedNames(directory: rtrim($appPath, '/') . '/' . $directory);
 
 		if ($store !== null) {
 			foreach ($store->listDirectory(directory: $directory) as $name) {
@@ -185,6 +175,22 @@ class SetFileReader {
 
 		return $names;
 	}//end fileNames()
+
+	/**
+	 * The base names of the files in one release directory.
+	 *
+	 * @param string $directory The absolute directory.
+	 *
+	 * @return array<int, string> Base names, in glob order.
+	 */
+	private function shippedNames(string $directory): array {
+		$paths = glob($directory . '/*');
+		if ($paths === false) {
+			return [];
+		}
+
+		return array_values(array_map(basename(...), array_filter($paths, is_file(...))));
+	}//end shippedNames()
 
 	/**
 	 * What a set's dark variant declares, or nothing when it ships none.

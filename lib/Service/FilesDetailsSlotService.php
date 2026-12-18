@@ -118,16 +118,7 @@ class FilesDetailsSlotService {
 
 		$components = [];
 		foreach ($rows as $row) {
-			if (is_array($row) === false) {
-				continue;
-			}
-
-			$component = match ($row['type'] ?? null) {
-				'note' => self::note(row: $row, language: $language),
-				'chip' => self::chip(row: $row, language: $language),
-				'footer' => self::footer(row: $row, language: $language),
-				default => null,
-			};
+			$component = self::component(row: $row, language: $language);
 			if ($component !== null) {
 				$components[] = $component;
 			}
@@ -135,6 +126,27 @@ class FilesDetailsSlotService {
 
 		return array_slice($components, 0, self::MAX_COMPONENTS);
 	}//end resolveComponents()
+
+	/**
+	 * One component as written, resolved by its type; null for an unknown type or a malformed row.
+	 *
+	 * @param mixed $row The component as written.
+	 * @param string $language The request's language code.
+	 *
+	 * @return array<string, mixed>|null The component.
+	 */
+	private static function component($row, string $language): ?array {
+		if (is_array($row) === false) {
+			return null;
+		}
+
+		return match ($row['type'] ?? null) {
+			'note' => self::note(row: $row, language: $language),
+			'chip' => self::chip(row: $row, language: $language),
+			'footer' => self::footer(row: $row, language: $language),
+			default => null,
+		};
+	}//end component()
 
 	/**
 	 * A note, or null when it has no title or text or names no tab.

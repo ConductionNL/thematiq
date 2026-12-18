@@ -72,8 +72,17 @@ final class AppMenuPolicyBundle {
 			return ['errors' => ['"appMenu" must be an object with personalPolicy.'], 'value' => null];
 		}
 
-		// An export handed over without a JSON round trip carries the policy as an object.
-		$policy = $section[AppMenuPolicy::FIELD];
+		return self::strictPolicy(policy: $section[AppMenuPolicy::FIELD]);
+	}//end validateBundle()
+
+	/**
+	 * The bundle's personal policy, checked; an export handed over without a JSON round trip carries it as an object.
+	 *
+	 * @param mixed $policy The policy as the bundle carries it.
+	 *
+	 * @return array{errors: array<int, string>, value: array<string, string>|null} The policy to store, or the error.
+	 */
+	private static function strictPolicy(mixed $policy): array {
 		if (is_object($policy) === true) {
 			$policy = get_object_vars($policy);
 		}
@@ -86,7 +95,7 @@ final class AppMenuPolicyBundle {
 				'value' => null,
 			];
 		}
-	}//end validateBundle()
+	}//end strictPolicy()
 
 	/**
 	 * Store a checked policy.
