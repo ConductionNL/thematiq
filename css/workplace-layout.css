@@ -6,9 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * Loaded only while the workplace layout resolves to `light`. The top bar
- * becomes the main background with the main text colour and a hairline, by
- * redeclaring the variables it is painted from; no colour is written here.
- * A header token a set or administrator has set still wins.
+ * takes the main background and text colour; no colour is written here.
  */
 :where(body:not(#body-login)) #header,
 :where(body:not(#body-login)) header#header {
@@ -174,10 +172,8 @@ body:not(#body-login) {
 }
 
 /* The content panel's ground, one rule for every app: the scheme's main
- * background, read from the body so an app that redeclares
- * `--color-main-background` does not move it. Dashboard canvases (core
- * Dashboard, `.cn-app-root--page-ground`) and `.app-settings` keep the page
- * ground.
+ * background, read from the body so an app's own `--color-main-background`
+ * does not move it. Dashboard canvases and `.app-settings` keep the page ground.
  * @spec openspec/specs/workplace-layout/spec.md#requirement-every-app-s-content-panel-has-one-ground */
 :where(body:not(#body-login))
 	:is(#content, #content-vue):not(.app-dashboard):not(.app-settings)
@@ -188,10 +184,9 @@ body:not(#body-login) {
 	) !important;
 }
 
-/* The sidebar, one width and one inner padding for every app (REVIEW-THEMATIQ 10, same shell on
- * every page): 400px with a hairline at its start, the header text 16px in from the edge with room
- * for its actions at the end, the subtitle 13px muted, a tab's content 16px in. The ids outrank the
- * board look's index sidebar in nextcloud-vue, so a Conduction index page gets the same panel.
+/* The sidebar, one width and one inner padding for every app (REVIEW-THEMATIQ 10): 400px with a
+ * hairline at its start, the header text 16px in, the subtitle 13px muted, a tab's content 16px in.
+ * The ids outrank nextcloud-vue's index sidebar, so a Conduction index page gets the same panel.
  * @spec openspec/specs/workplace-layout/spec.md#requirement-every-app-s-sidebar-has-one-width */
 :where(body:not(#body-login)) :is(#content, #content-vue) #app-sidebar-vue {
 	--app-sidebar-width: var(--thematiq-sidebar-width, 400px);
@@ -661,7 +656,7 @@ body:not(#body-login) {
 	}
 }
 
-/* `--thematiq-nav-gap-fixed: 1`: the gap also beats an app's own (Deck). */
+/* `--thematiq-nav-gap-fixed: 1`: the gap beats Deck's. */
 @container style(--thematiq-nav-gap-fixed: 1) {
 	:where(body:not(#body-login))
 		:is(#content, #content-vue)
@@ -671,7 +666,27 @@ body:not(#body-login) {
 	}
 }
 
-/* `--thematiq-nav-column-fixed: 1`: column inset and gap, entry name/utils/count, captions. */
+/* `--thematiq-nav-entry-fixed: 1`: entry height; `-square: 1`: no corner. */
+@container style(--thematiq-nav-entry-fixed: 1) {
+	:where(body:not(#body-login))
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		:is(.app-navigation-entry, .app-navigation-entry-link) {
+		height: var(--thematiq-nav-entry-height) !important;
+		min-height: var(--thematiq-nav-entry-height) !important;
+	}
+}
+
+@container style(--thematiq-nav-entry-square: 1) {
+	:where(body:not(#body-login))
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		:is(.app-navigation-entry, .app-navigation-entry-link) {
+		border-radius: 0 !important;
+	}
+}
+
+/* `--thematiq-nav-column-fixed: 1`: column inset, gap, entry parts. */
 @container style(--thematiq-nav-column-fixed: 1) {
 	:where(body:not(#body-login)) :is(#content, #content-vue) #app-navigation-vue {
 		--app-navigation-padding: 0px;

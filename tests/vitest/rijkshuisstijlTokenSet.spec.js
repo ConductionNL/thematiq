@@ -510,13 +510,10 @@ describe('the Rijkshuisstijl override layer', () => {
 			),
 		)
 		expect(panel.body).toContain('width: 264px !important')
-		const rows = nav.find((rule) =>
-			rule.selector.endsWith(
-				'#app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link)',
-			),
-		)
-		expect(rows.body).toContain('height: 54px !important')
-		expect(rows.body).toContain('border-radius: 0 !important')
+		// Row height and the square corner are the shared entry rules, by token.
+		expect(overrides).toContain('--thematiq-nav-entry-fixed: 1')
+		expect(overrides).toContain('--thematiq-nav-entry-square: 1')
+		expect(overrides).toContain('--thematiq-nav-entry-height: 54px')
 		const idle = nav.find((rule) =>
 			rule.selector.includes('.app-navigation-entry:not(.active)'),
 		)

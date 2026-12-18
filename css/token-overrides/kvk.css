@@ -483,6 +483,9 @@
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-nav-column-fixed: 1;
+	--thematiq-nav-entry-fixed: 1;
+	--thematiq-nav-entry-square: 1;
+	--thematiq-nav-entry-height: 42px;
 	--thematiq-nav-column-gap: 22px;
 	--thematiq-nav-inset: 10px;
 	--thematiq-nav-font-size: 15px;
@@ -1109,16 +1112,8 @@ body .cn-files-browser .cn-files-browser__bar {
 	margin-top: 0;
 }
 
-/* An entry: 42px and square, 10px in, a 20px icon and a 15px regular
+/* An entry: 42px and square (tokens), 10px in, a 20px icon and a 15px regular
    label 42px into the row (kvk/Sidebar: icon glyph at 27, label at 57). */
-:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation-entry, .app-navigation-entry-link) {
-	min-height: 42px !important;
-	height: 42px !important;
-	border-radius: 0 !important;
-}
-
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
 	font-weight: 400;
 }

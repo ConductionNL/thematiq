@@ -351,15 +351,13 @@ describe('the La Frankendesk navigation rows', () => {
 	it('draws an entry 40px, 12px in, 15px regular, icon 12px from the label', () => {
 		// The values carry !important to beat the workplace layout's 34px/14px.
 		const link = decls('#app-navigation-vue .app-navigation-entry-link')
-		const row = decls(
-			'#app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link)',
-		)
-		expect(row.height).toBe('40px')
-		expect(row['min-height']).toBe('40px')
 		expect(link['font-weight']).toBe('400')
 		// Gap, inset and size are the shared nav-link rule, driven by tokens.
 		const root = decls(':root')
 		expect(root['--thematiq-nav-link-fixed']).toBe('1')
+		// The row height is the shared entry rule, driven by tokens.
+		expect(root['--thematiq-nav-entry-fixed']).toBe('1')
+		expect(root['--thematiq-nav-entry-height']).toBe('40px')
 		expect(root['--thematiq-nav-inset']).toBe('12px')
 		expect(root['--thematiq-nav-gap']).toBe('12px')
 		expect(root['--thematiq-nav-font-size']).toBe('15px')

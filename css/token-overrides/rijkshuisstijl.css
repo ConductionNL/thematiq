@@ -61,6 +61,9 @@
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-link-fixed: 1;
+	--thematiq-nav-entry-fixed: 1;
+	--thematiq-nav-entry-square: 1;
+	--thematiq-nav-entry-height: 54px;
 	--thematiq-nav-inset: 10px;
 	--thematiq-nav-font-size: 20px;
 	--thematiq-nav-gap: 8px;
@@ -1137,15 +1140,6 @@ html {
 	.app-navigation-entry-wrapper
 	+ .app-navigation-entry-wrapper {
 	margin-top: 2px;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation-entry, .app-navigation-entry-link) {
-	height: 54px !important;
-	min-height: 54px !important;
-	border-radius: 0 !important;
 }
 
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-wrapper {
