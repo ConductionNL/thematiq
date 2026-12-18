@@ -2840,8 +2840,7 @@ class TokenSetConverterService {
 	 * Pick a grey out of a non-empty ramp by the rule's criterion.
 	 *
 	 * @param array<string, mixed> $spec The ramp spec.
-	 * @param array{ramp: array<string, array{0: int, 1: int, 2: int}>, semantic: array<string, string>} $input
-	 *     The ramp (hex => channels) and the semantic layer so far.
+	 * @param array{ramp: array<string, array{0: int, 1: int, 2: int}>, semantic: array<string, string>} $input The ramp and semantic layer so far.
 	 *
 	 * @return string|null The picked colour, or null when no grey in the ramp qualifies.
 	 *

@@ -193,7 +193,7 @@ class CustomTokenSetController extends Controller {
 	 * A multi-brand upload: without `brands` the brands are listed and nothing is stored;
 	 * with `brands` the chosen ones are stored together, or none.
 	 *
-	 * @param array{name: string, read: array{content: string, sourceName: string|null}} $input The source's display
+	 * @param array{name: string, slug: string, read: array{content: string, sourceName: string|null}} $input The source's display
 	 *     name and the payload from readInput().
 	 * @param array<int, array<string, mixed>> $brands The brands the source holds.
 	 *
