@@ -239,11 +239,9 @@ class CustomTokenSetValidator {
 	 * @return string[] The block selectors.
 	 */
 	private function blockSelectors(string $css): array {
-		if (preg_match_all('/([^{}]+)\{/', $css, $matches) > 0) {
-			return $matches[1];
-		}
+		preg_match_all('/([^{}]+)\{/', $css, $matches);
 
-		return [];
+		return $matches[1];
 	}//end blockSelectors()
 
 	/**

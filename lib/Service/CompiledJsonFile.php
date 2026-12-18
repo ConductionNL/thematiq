@@ -98,11 +98,10 @@ final class CompiledJsonFile {
 
 		$data = $compiled['data'] ?? null;
 
-		if (is_array($data) === true) {
-			return $data;
-		}
-
-		return null;
+		return match (is_array($data)) {
+			true => $data,
+			default => null,
+		};
 	}//end currentData()
 
 	/**

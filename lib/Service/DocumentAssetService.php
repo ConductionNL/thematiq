@@ -277,11 +277,10 @@ class DocumentAssetService implements DocumentAssetServiceInterface {
 	 * @return string|null The line.
 	 */
 	private function footerLineOf(mixed $section): string|null {
-		if (is_array($section) === true && is_string($section['footerLine'] ?? null) === true) {
-			return trim($section['footerLine']);
-		}
-
-		return null;
+		return match (true) {
+			is_array($section) === true && is_string($section['footerLine'] ?? null) === true => trim($section['footerLine']),
+			default => null,
+		};
 	}//end footerLineOf()
 
 	/**
