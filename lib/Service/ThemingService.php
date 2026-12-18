@@ -369,75 +369,21 @@ class ThemingService {
 	 */
 	public function applyImages(array $params): array {
 		$updated = [];
+		$applier = new ThemeImageApplier(
+			files: $this->files,
+			favicons: $this->favicons,
+			imageManager: $this->imageManager,
+			themingDefaults: $this->themingDefaults,
+		);
 
 		foreach (['logo', 'logoheader', 'favicon', 'background'] as $imageKey) {
-			if ($this->applyOneImage(params: $params, imageKey: $imageKey) === true) {
+			if ($applier->apply(params: $params, imageKey: $imageKey) === true) {
 				$updated[] = $imageKey;
 			}
 		}
 
 		return $updated;
 	}//end applyImages()
-
-	/**
-	 * Hand one requested image slot to core.
-	 *
-	 * @param array  $params   The request parameters.
-	 * @param string $imageKey The image slot.
-	 *
-	 * @return bool True when the slot was updated.
-	 */
-	private function applyOneImage(array $params, string $imageKey): bool {
-		if (isset($params[$imageKey]) === false || $params[$imageKey] === '') {
-			return false;
-		}
-
-		$fullPath = $this->corePath(imageKey: $imageKey, name: (string)$params[$imageKey]);
-		if ($fullPath === null) {
-			return false;
-		}
-
-		return $this->storeImage(imageKey: $imageKey, tmpFile: $fullPath);
-	}//end applyOneImage()
-
-	/**
-	 * The path core reads an image from. A shipped image has one; a captured or uploaded one lives
-	 * in app data and is handed over as a temporary copy. An SVG favicon is rendered to a PNG.
-	 *
-	 * @param string $imageKey The image slot.
-	 * @param string $name     The image name.
-	 *
-	 * @return string|null The path, or null when there is none.
-	 */
-	private function corePath(string $imageKey, string $name): string|null {
-		$fullPath = $this->files->localPath(name: $name);
-		if ($fullPath !== null && $imageKey === 'favicon') {
-			$fullPath = $this->favicons->rasterPath(path: $fullPath);
-		}
-
-		return $fullPath;
-	}//end corePath()
-
-	/**
-	 * Give core an image. Core refuses one it cannot take (an SVG favicon when Imagick has no SVG
-	 * support): that slot keeps what it has, and the other slots and the set go on.
-	 *
-	 * @param string $imageKey The image slot.
-	 * @param string $tmpFile  The image file.
-	 *
-	 * @return bool True when core took the image.
-	 */
-	private function storeImage(string $imageKey, string $tmpFile): bool {
-		try {
-			$mime = $this->imageManager->updateImage(key: $imageKey, tmpFile: $tmpFile);
-		} catch (\Exception $e) {
-			return false;
-		}
-
-		$this->themingDefaults->set(setting: $imageKey . 'Mime', value: $mime);
-
-		return true;
-	}//end storeImage()
 
 	/**
 	 * The settings a reset to stock Nextcloud undoes, in the order core's own

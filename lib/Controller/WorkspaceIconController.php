@@ -22,6 +22,7 @@ use OCA\Thematiq\Service\Exception\AppBrandException;
 use OCA\Thematiq\Service\WorkspaceIconService;
 use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;

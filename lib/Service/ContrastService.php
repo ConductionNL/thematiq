@@ -170,7 +170,7 @@ class ContrastService implements ContrastServiceInterface {
 		$verdict = new ContrastCandidateVerdict(contrast: $this);
 		$results = [];
 		foreach ($candidates as $candidate) {
-			$results[] = $verdict->of(candidate: $candidate, background: $background);
+			$results[] = $verdict->verdictOf(candidate: $candidate, background: $background);
 		}
 
 		return $results;

@@ -95,6 +95,8 @@ final class LoginAside {
 	 * @param string $language The request's language.
 	 *
 	 * @return array<string, string>|null The figure's value, and its label and caption when given.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the login copy rules.
 	 */
 	private static function figure(mixed $figure, string $language): ?array {
 		if (is_array($figure) === false) {
@@ -118,6 +120,8 @@ final class LoginAside {
 	 * @return array<string, string>|null The feature's title, and its eyebrow and text when given.
 	 *
 	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the login copy rules.
 	 */
 	public static function feature(mixed $feature, string $language): ?array {
 		if (is_array($feature) === false) {

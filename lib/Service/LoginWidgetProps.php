@@ -182,6 +182,8 @@ final class LoginWidgetProps {
 	 * @param string $language The request's language.
 	 *
 	 * @return array<string, mixed>|null The props.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the login copy rules.
 	 */
 	private static function links(array $props, string $language): array|null {
 		$links = [];
@@ -230,6 +232,8 @@ final class LoginWidgetProps {
 	 * @param string $language The request's language.
 	 *
 	 * @return array<string, mixed>|null The props.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the login copy rules.
 	 */
 	private static function contact(array $props, string $language): ?array {
 		$picked = self::withoutBadContact(
@@ -273,6 +277,8 @@ final class LoginWidgetProps {
 	 * @param string               $language The language to pick the copy in.
 	 *
 	 * @return array<int, array<string, string>>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the login copy rules.
 	 */
 	private static function openingHours(array $props, string $language): array {
 		$hours = [];
@@ -308,6 +314,8 @@ final class LoginWidgetProps {
 	 * @param string $language The request's language.
 	 *
 	 * @return string|null The markdown.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the login copy rules.
 	 */
 	private static function markdown(mixed $value, string $language): string|null {
 		$value = CopyValues::text(value: $value, language: $language);

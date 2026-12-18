@@ -67,6 +67,8 @@ final class AppMenuValueRules {
 	 * @param array<mixed> $value The list as sent.
 	 *
 	 * @return array<mixed>|null The clean list, or null when it is not allowed.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - AppMenuExternalApp and AppMenuOrder hold the pure value rules.
 	 */
 	private function listValue(string $key, array $value): array|null {
 		if ($key === 'externalApps') {
@@ -150,6 +152,8 @@ final class AppMenuValueRules {
 	 * @param array<mixed> $value The list as sent.
 	 *
 	 * @return array<int, string> The entry keys.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - AppMenuExternalApp and AppMenuOrder hold the pure value rules.
 	 */
 	private function knownKeys(array $value): array {
 		return array_values(

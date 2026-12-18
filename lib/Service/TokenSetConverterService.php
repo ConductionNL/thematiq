@@ -2816,6 +2816,8 @@ class TokenSetConverterService {
 	 * @param array<string, string> $declarations The resolved input.
 	 *
 	 * @return array<string, array{0: int, 1: int, 2: int}> Hex => channels.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - ColourBlend holds the pure colour maths.
 	 */
 	private function neutralRamp(array $declarations): array {
 		$ramp = [];

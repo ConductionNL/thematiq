@@ -242,6 +242,8 @@ class BrandFormService {
 	 * @return string The colour.
 	 *
 	 * @throws InvalidArgumentException When it is not `#rgb` or `#rrggbb`.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - ColourBlend holds the pure colour maths.
 	 */
 	private function hex(string $value): string {
 		$value = strtolower(trim($value));

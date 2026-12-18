@@ -49,7 +49,7 @@ final class ContrastCandidateVerdict {
 	 *
 	 * @spec openspec/specs/app-token-set-selection/spec.md
 	 */
-	public function of(array $candidate, string $background): array {
+	public function verdictOf(array $candidate, string $background): array {
 		$threshold = $this->threshold(role: $candidate['role']);
 		$measured = $this->contrast->measure(foreground: (string)$candidate['value'], background: $background);
 		if ($measured === null) {
@@ -65,7 +65,7 @@ final class ContrastCandidateVerdict {
 			'level' => 'AA',
 			'pass' => ($ratio >= $threshold),
 		];
-	}//end of()
+	}//end verdictOf()
 
 	/**
 	 * The ratio a candidate of a role has to reach: text 4.5, anything else 3.
