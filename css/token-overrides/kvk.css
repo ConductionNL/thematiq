@@ -482,6 +482,8 @@
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-link-fixed: 1;
+	--thematiq-nav-column-fixed: 1;
+	--thematiq-nav-column-gap: 22px;
 	--thematiq-nav-inset: 10px;
 	--thematiq-nav-font-size: 15px;
 	/* Nextcloud's cards and panels (the Files list, settings sections, the
@@ -1065,33 +1067,7 @@ body .cn-files-browser .cn-files-browser__bar {
 	background-color: var(--nldesign-color-action-hover) !important;
 }
 
-/* The column (kvk/Sidebar): 20px from the top, 14px from the sides, 22px
-   between the button and the groups, entries 2px apart, a 1px rule on its
-   end (drawn by the box around it). The lists inside lose their own inset,
-   so the column says it once. */
-:is(#content, #content-vue) #app-navigation-vue {
-	--app-navigation-padding: 0px;
-
-	box-sizing: border-box;
-	gap: 22px;
-	padding: 20px 14px;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation__search,
-:is(#content, #content-vue) #app-navigation-vue .app-navigation__body,
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-list {
-	padding: 0 !important;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-list {
-	gap: 2px;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation__search:empty,
-:is(#content, #content-vue) #app-navigation-vue .app-navigation__body:empty {
-	display: none;
-}
-
+/* The column's inset and gaps are --thematiq-nav-column-* (kvk/Sidebar: 22px between the button and the groups). */
 :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__primary-action {
 	padding: 0;
 }

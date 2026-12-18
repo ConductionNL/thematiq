@@ -5,12 +5,10 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * Loaded only while the workplace layout resolves to `light` (an administrator
- * or the set's `layout` block chooses it). The top bar becomes the main
- * background with the main text colour and a hairline. It redeclares the
- * variables the header is already painted from, so no colour is written here
- * and the dark scheme needs no second block. A header token a set or
- * administrator has set still wins. The login page is left alone.
+ * Loaded only while the workplace layout resolves to `light`. The top bar
+ * becomes the main background with the main text colour and a hairline, by
+ * redeclaring the variables it is painted from; no colour is written here.
+ * A header token a set or administrator has set still wins.
  */
 :where(body:not(#body-login)) #header,
 :where(body:not(#body-login)) header#header {
@@ -181,15 +179,11 @@ body:not(#body-login) {
 	color: var(--color-background-plain-text, var(--color-main-text)) !important;
 }
 
-/* The content panel's ground, one rule for every app (REVIEW-THEMATIQ 15,
- * same shell on every page): the panel is the scheme's main background,
- * read from the body so an app that redeclares `--color-main-background`
- * locally does not move it. Dashboard canvases stay on the page ground: core
- * Dashboard (the design system's transparent panel) and a Conduction app that
- * asks nextcloud-vue for the page ground (`.cn-app-root--page-ground`). The
- * settings pages are card canvases too: every admin and personal settings
- * board (TqTheming and the other Tq boards) draws its cards on the page
- * ground, so `.app-settings` keeps it. No app sheet sets the ground any more.
+/* The content panel's ground, one rule for every app: the scheme's main
+ * background, read from the body so an app that redeclares
+ * `--color-main-background` does not move it. Dashboard canvases (core
+ * Dashboard, `.cn-app-root--page-ground`) and `.app-settings` keep the page
+ * ground.
  * @spec openspec/specs/workplace-layout/spec.md#requirement-every-app-s-content-panel-has-one-ground */
 :where(body:not(#body-login))
 	:is(#content, #content-vue):not(.app-dashboard):not(.app-settings)
@@ -681,6 +675,29 @@ body:not(#body-login) {
 	}
 }
 
+/* `--thematiq-nav-column-fixed: 1`: the column's inset and gap; its groups lose theirs. */
+@container style(--thematiq-nav-column-fixed: 1) {
+	:where(body:not(#body-login)) :is(#content, #content-vue) #app-navigation-vue {
+		--app-navigation-padding: 0px;
+
+		box-sizing: border-box;
+		gap: var(--thematiq-nav-column-gap, 20px);
+		padding: 20px 14px;
+
+		& :is(.app-navigation__search, .app-navigation__body, .app-navigation-list) {
+			padding: 0 !important;
+		}
+
+		& .app-navigation-list {
+			gap: 2px;
+		}
+
+		& :is(.app-navigation__search, .app-navigation__body):empty {
+			display: none;
+		}
+	}
+}
+
 /*
  * The navigation rail (REQ-TQSS-004). Folding is the app's declared choice,
  * never a list of names: `--thematiq-nav-fold: sidebar` folds while its
@@ -855,15 +872,10 @@ body:not(#body-login) {
 /* The keyboard ring of the light workplace
  * (openspec/specs/zuiddrecht-token-set/spec.md).
  *
- * A set that names its ring colour in --nldesign-color-focus-ring (Zuiddrecht:
- * the action blue, as DqTokens draws it) gets a 2px solid ring in it on every
- * control with keyboard focus. Any other set keeps the ring it draws today:
- * the opaque focus colour the design system derives on the focused element
- * (--nldesign-focus-ring-color, css/systems/nldesign/theme.css), and else
- * Nextcloud's own ring in the main text colour. Only the outline's colour and
- * width are set here, so the offset and halo of the system stay as they are.
- * The selectors match theme.css, NcButton's included, so this later sheet wins
- * at the same specificity. No colour is written here. */
+ * A set that names --nldesign-color-focus-ring gets a 2px solid ring in it on
+ * every focused control; any other set keeps its ring
+ * (--nldesign-focus-ring-color, else Nextcloud's). Only the outline's colour
+ * and width are set. The selectors match theme.css, so this later sheet wins. */
 :where(body:not(#body-login)) *:focus-visible,
 body .button-vue.button-vue:focus-visible {
 	outline: 2px solid

@@ -65,6 +65,7 @@
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-link-fixed: 1;
+	--thematiq-nav-column-fixed: 1;
 	--thematiq-nav-inset: 10px;
 	--thematiq-nav-font-size: 15px;
 	/* Headings: the NL Design sheet sizes every h2 and h3 from these tokens
@@ -339,32 +340,10 @@ body:not(#body-login) {
  * between the brand, the button, the groups, the card and the footer. The
  * lists inside lose their own inset, so the column says it once. */
 :is(#content, #content-vue) #app-navigation-vue {
-	--app-navigation-padding: 0px;
 	--cn-nav-card-background: var(
 		--nldesign-component-content-surface-background-color
 	);
 	--cn-nav-card-radius: 0px;
-
-	box-sizing: border-box;
-	gap: 20px;
-	padding: 20px 14px;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation__search,
-:is(#content, #content-vue) #app-navigation-vue .app-navigation__body,
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-list {
-	padding: 0 !important;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-list {
-	gap: 2px;
-}
-
-/* A navigation without a brand block or a primary button keeps no empty
- * room for them. */
-:is(#content, #content-vue) #app-navigation-vue .app-navigation__search:empty,
-:is(#content, #content-vue) #app-navigation-vue .app-navigation__body:empty {
-	display: none;
 }
 
 /* The brand block: the emblem 34px high, 10px to the name; the name 19px

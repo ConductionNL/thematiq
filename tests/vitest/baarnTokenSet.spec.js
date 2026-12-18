@@ -558,7 +558,7 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 	}
 
 	it('draws the column 14px in with a rule on its end, so entries are 235px', () => {
-		expect(rule('#app-navigation-vue {')).toMatch(/padding:\s*20px 14px;/)
+		expect(OVERRIDES).toMatch(/--thematiq-nav-column-fixed:\s*1;/)
 		expect(rule('#app-navigation-vue.app-navigation {')).toMatch(
 			/border-inline-end:\s*1px solid var\(--color-border\)/,
 		)
