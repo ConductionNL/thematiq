@@ -336,4 +336,6 @@
 	/* No hex clip on the file icon: the product square is rounded and the
 	   badge sits past its corner. */
 	--thematiq-files-icon-clip: none;
+	--thematiq-files-crumb-radius: 8px;
+	--thematiq-files-crumb-current-weight: 600;
 }

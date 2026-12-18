@@ -183,7 +183,7 @@
 	font-size: 15px !important;
 	font-weight: 500 !important;
 	color: var(--tq-files-ink-soft) !important;
-	border-radius: 6px !important;
+	border-radius: var(--thematiq-files-crumb-radius, 6px) !important;
 }
 
 :is(#content, #content-vue).app-files
@@ -191,7 +191,7 @@
 	.vue-crumb:last-child
 	button {
 	color: var(--tq-files-ink) !important;
-	font-weight: 700 !important;
+	font-weight: var(--thematiq-files-crumb-current-weight, 700) !important;
 }
 
 :is(#content, #content-vue).app-files .breadcrumb__crumbs .vue-crumb::after {
