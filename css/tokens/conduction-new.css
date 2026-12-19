@@ -576,6 +576,10 @@
 	--nldesign-website-table-title-color: var(--conduction-color-text-strong);
 	--nldesign-website-table-title-padding-inline: 0;
 	--nldesign-website-table-title-min-block-size: auto;
+	/* The inverse note's icon tile (board PtTickets "Storing? Bel direct."):
+	 * a 40 by 46 hexagon in the accent, as the boards' .cn-hex. */
+	--nldesign-website-note-inverse-icon-height: 46px;
+	--nldesign-website-note-inverse-icon-shape: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 
 	/* The column headings: mono, uppercase, tracked out. */
 	--conduction-new-footer-heading-font: var(--conduction-typography-font-family-code);
