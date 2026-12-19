@@ -357,6 +357,12 @@
 	--thematiq-files-favorite-ring: 0 0 0 2px #FFFFFF;
 	--thematiq-files-favorite-ink: #020434;
 	--thematiq-files-favorite-glyph: 10px;
+	/* FilesEmpty: the bare blue glyph and a 600 navy title. */
+	--thematiq-files-empty-icon-edge: transparent;
+	--thematiq-files-empty-icon-ground: transparent;
+	--thematiq-files-empty-icon-ink: #1570EF;
+	--thematiq-files-empty-name-weight: 600;
+	--thematiq-files-empty-name-ink: #020434;
 	--thematiq-files-favorite-halo: 0;
 	--thematiq-files-favorite-grid-inset: 6px;
 	--thematiq-files-favorite-grid-size: 24px;

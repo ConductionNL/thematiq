@@ -36,7 +36,8 @@
 
    6. HEADINGS ARE WHITE. The generator gives the heading colour #cbcdfd;
       the dark boards draw headings and the current crumb in white
-      (FilesEmptyDark, FilesListDark).
+      (FilesEmptyDark, FilesListDark), the empty folder's title too, and
+      its glyph in the light blue #1570ef.
 
    This lives outside `css/tokens/` because a shipped token file is one flat
    `:root { }` block with no at-rule (TokenCssShapeTest). The selectors start
@@ -108,6 +109,8 @@
 		--officeeu-product-plain: #535862;
 		--officeeu-product-glyph: #ffffff;
 		--nldesign-component-heading-color: #ffffff;
+		--thematiq-files-empty-icon-ink: #1570ef;
+		--thematiq-files-empty-name-ink: #ffffff;
 	}
 }
 
@@ -173,6 +176,8 @@
 	--officeeu-product-plain: #535862;
 	--officeeu-product-glyph: #ffffff;
 	--nldesign-component-heading-color: #ffffff;
+	--thematiq-files-empty-icon-ink: #1570ef;
+	--thematiq-files-empty-name-ink: #ffffff;
 }
 
 /* The same text, muted and line tokens on the root: Nextcloud's colours and
@@ -348,10 +353,9 @@
 
 :is(#content, #content-vue).app-files #app-content-vue > .empty-content,
 :is(#content, #content-vue).app-files .files-list__empty .empty-content {
+	/* FilesEmpty: no dashed drop frame (Files.buildmap.md 'Dropped'). */
 	margin: 24px;
 	padding: 48px 24px;
-	border: 2px dashed var(--nldesign-color-border-dark);
-	border-radius: var(--nldesign-border-radius-large);
 }
 
 :is(#content, #content-vue).app-files mark {

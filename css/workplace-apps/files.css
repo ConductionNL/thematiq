@@ -5,14 +5,10 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * Loaded only on Files' pages while the workplace layout is light
- * (LayoutStylesheets::forApp()), after css/workplace-layout.css. Every rule
- * starts at `.app-files` under the content element, except the file picker's,
- * and the action menus' popper, which are mounted at the end of the body. Every colour is one of Nextcloud's
- * own variables, so each set draws the same board in its own colours and the
- * dark twin follows from the token flip. A set may size the New button, the
- * rows, their texts, the heads and the card through --thematiq-files-*
- * (Office EU does).
+ * Loaded on Files' pages under the light workplace layout, after
+ * workplace-layout.css. Rules start at `.app-files`, except the picker's and
+ * the popper's (body end). Colours are Nextcloud's variables; a set sizes
+ * and tints through --thematiq-files-*.
  *
  * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-draws-mail-calendar-and-deck-as-the-boards
  */
@@ -472,7 +468,25 @@
 	color: var(--thematiq-files-action-ink, var(--tq-files-ink-soft)) !important;
 }
 
-/* NC's 7px after the inline action (share) widens its gap to the menu. */
+/* The empty folder's circle and title, per set. */
+:is(#content, #content-vue).app-files .files-list__empty .empty-content__icon {
+	border-color: var(
+		--thematiq-files-empty-icon-edge,
+		var(--color-border)
+	) !important;
+	background-color: var(
+		--thematiq-files-empty-icon-ground,
+		var(--color-main-background)
+	) !important;
+	color: var(--thematiq-files-empty-icon-ink, inherit) !important;
+}
+
+:is(#content, #content-vue).app-files .files-list__empty .empty-content__name {
+	font-weight: var(--thematiq-files-empty-name-weight, 700) !important;
+	color: var(--thematiq-files-empty-name-ink, inherit) !important;
+}
+
+/* NC's 7px after the inline share action. */
 :is(#content, #content-vue).app-files
 	#app-content-vue
 	.files-list__row-action--inline {
@@ -682,7 +696,7 @@
 }
 
 /* The file picker is mounted at the end of the body: a 200px navigation, mono heads, 48px rows. */
-/* The picker title is a sibling of .dialog.file-picker (no :has() allowed in this sheet), so these two rules reach every large dialog on a Files page. */
+/* The picker title is a sibling of the dialog (no :has() here): these reach every large dialog. */
 .modal-mask .modal-wrapper--large .modal-container {
 	/* 720px (the board) is under the picker's own 736px breakpoint, which folds the navigation into a select: keep 900. */
 	width: 900px !important;
@@ -715,7 +729,7 @@
 	color: var(--tq-files-ink-soft) !important;
 }
 
-/* The active view is an NcButton primary: light ground with the rail. Its label and icon set their own colour, so they are named too. */
+/* The active view (NcButton primary): light ground, the rail; label and icon named too. */
 .file-picker ul.file-picker__side button.button-vue--vue-primary,
 .file-picker ul.file-picker__side button.button-vue--primary {
 	background: var(--tq-files-ground-selected) !important;
@@ -754,7 +768,7 @@
 	color: var(--tq-files-ink) !important;
 }
 
-/* The name and its extension sit together; only the preview is 12px from them. The preview is a 28 x 32 hex on the light ground. */
+/* Name and extension together; the preview, a 28 x 32 hex, 12px from them. */
 .file-picker .file-picker__name-container > :first-child {
 	flex: 0 0 28px !important;
 	width: 28px !important;

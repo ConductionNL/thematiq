@@ -2,7 +2,7 @@
 
 # Office EU
 
-Token set `officeeu`: 235 declared by this set, 129 from the defaults layer.
+Token set `officeeu`: 240 declared by this set, 129 from the defaults layer.
 
 Contrast: primary text on primary 4.57:1, primary on background 4.34:1 (pass).
 
@@ -393,6 +393,11 @@ Contrast: primary text on primary 4.57:1, primary on background 4.34:1 (pass).
 | `--thematiq-files-close-size` | `44px` | | this set | |
 | `--thematiq-files-crumb-current-weight` | `600` | | this set | |
 | `--thematiq-files-crumb-radius` | `8px` | | this set | |
+| `--thematiq-files-empty-icon-edge` | `transparent` | | this set | |
+| `--thematiq-files-empty-icon-ground` | `transparent` | | this set | |
+| `--thematiq-files-empty-icon-ink` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231570EF%22%2F%3E%3C%2Fsvg%3E) `#1570EF` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%231b6de0%22%2F%3E%3C%2Fsvg%3E) `#1b6de0` | this set | |
+| `--thematiq-files-empty-name-ink` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23020434%22%2F%3E%3C%2Fsvg%3E) `#020434` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23b0b3f8%22%2F%3E%3C%2Fsvg%3E) `#b0b3f8` | this set | |
+| `--thematiq-files-empty-name-weight` | `600` | | this set | |
 | `--thematiq-files-favorite-background` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FFE600%22%2F%3E%3C%2Fsvg%3E) `#FFE600` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23f2dc0d%22%2F%3E%3C%2Fsvg%3E) `#f2dc0d` | this set | |
 | `--thematiq-files-favorite-end` | `-6px` | | this set | |
 | `--thematiq-files-favorite-glyph` | `10px` | | this set | |
