@@ -289,6 +289,7 @@ The element-overrides layer MUST apply NL Design styling to specific HTML elemen
 - AND the avatar (`.avatardiv`, `[class*='avatar' i]`) and the user-status icon MUST be excluded from the forced glyph fill and MUST carry `filter: none`, so the avatar keeps its generated colour or photo and the status badge its own status colour
 
 #### Scenario: App navigation styled as card
+@e2e exclude covered by tests/vitest/appNavigationPanel.spec.js::'paints the three navigation panels in the main background, through the unset row token' and 'sets no margin and no corner on them in any NL Design sheet' (vitest)
 - GIVEN the app navigation sidebar renders inside `#content`, which is `display: flex`, clips its children to `--body-container-radius` and has no background of its own
 - WHEN Layer 7 styles are applied
 - THEN `#app-navigation`, `.app-navigation` and `#app-navigation-vue` MUST use `var(--color-main-background)` as background
