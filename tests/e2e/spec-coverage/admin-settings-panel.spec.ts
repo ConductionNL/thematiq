@@ -189,4 +189,46 @@ test.describe('admin settings panel', () => {
 			await withdrawTokenSetOffer(page, token, offer)
 		}
 	})
+
+	// @e2e admin-settings::a-choice-waits-in-the-preview
+	test('switching the Create row off waits in the preview until Save', async ({
+		page,
+	}) => {
+		const writes: string[] = []
+		page.on('request', (request) => {
+			if (
+				request.method() !== 'GET'
+				&& /\/apps\/thematiq\//.test(request.url())
+			) {
+				writes.push(request.method() + ' ' + request.url())
+			}
+		})
+		await page.goto(THEMING_URL + '#layout')
+		const row = page.locator('#thematiq-showCreateRow')
+		await expect(row).toBeVisible({ timeout: 30_000 })
+		await expect(row, 'the Create row starts switched on').toBeChecked()
+		const panel = page.locator('[data-thematiq-panel="layout"]')
+		const save = page.locator(
+			'#thematiq-tab-actions .thematiq-layout-panel__save',
+		)
+		await expect(panel.locator('.thematiq-layout-panel__summary')).toHaveText(
+			'No choices waiting to be saved.',
+		)
+		await expect(save).toBeDisabled()
+
+		await row.uncheck()
+		await expect(panel.locator('.thematiq-layout-panel__summary')).toHaveText(
+			'1 choice, only in the preview until you save.',
+		)
+		await expect(save).toBeEnabled()
+		await page.waitForTimeout(1_500)
+		expect(writes).toEqual([])
+
+		// Leaving without Save keeps the stored value.
+		await page.reload()
+		await expect(page.locator('#thematiq-showCreateRow')).toBeChecked({
+			timeout: 30_000,
+		})
+		expect(writes).toEqual([])
+	})
 })
