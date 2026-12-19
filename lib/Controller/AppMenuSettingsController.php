@@ -118,10 +118,10 @@ class AppMenuSettingsController extends Controller {
 			'effective' => $this->settings->effective(userId: $user->getUID()),
 			'overrides' => $this->settings->overrides(userId: $user->getUID()),
 			'policy' => $this->settings->policy()->all(),
-			'adminValues' => AppMenuPolicy::adminValues(admin: array_merge(AppMenuSettings::DEFAULTS, $this->settings->defaults())),
+			'adminValues' => AppMenuPolicy::adminValues(admin: array_merge($this->settings->base(), $this->settings->defaults())),
 		];
 		if ($admin === true) {
-			$data['defaults'] = array_merge(AppMenuSettings::DEFAULTS, $this->settings->defaults());
+			$data['defaults'] = array_merge($this->settings->base(), $this->settings->defaults());
 			$data['manageUrl'] = $this->urls->linkToRoute('settings.AppSettings.viewApps');
 		}
 
@@ -189,7 +189,7 @@ class AppMenuSettingsController extends Controller {
 		}
 
 		return new JSONResponse(
-			['defaults' => array_merge(AppMenuSettings::DEFAULTS, $this->settings->defaults()), 'policy' => $this->settings->policy()->all()]
+			['defaults' => array_merge($this->settings->base(), $this->settings->defaults()), 'policy' => $this->settings->policy()->all()]
 		);
 	}//end saveDefaults()
 
@@ -244,7 +244,7 @@ class AppMenuSettingsController extends Controller {
 			$this->audit?->log(action: 'toggle_changed', context: ['key' => AppMenuPolicy::KEY, 'old' => self::policyJson(policy: $before), 'new' => '{}']);
 		}
 
-		return new JSONResponse(['defaults' => AppMenuSettings::DEFAULTS, 'policy' => $this->settings->policy()->all()]);
+		return new JSONResponse(['defaults' => $this->settings->base(), 'policy' => $this->settings->policy()->all()]);
 	}//end resetDefaults()
 
 	/**
