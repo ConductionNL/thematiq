@@ -142,6 +142,21 @@ describe('the apps menu drawn from the settings', () => {
 		expect(grid.hasAttribute('data-thematiq-tiles')).toBe(false)
 	})
 
+	it('puts round on the page root when the shape is not an allowed one', async () => {
+		const grid = openMenu()
+		installState(
+			menu({ shape: 'hexagon', iconSize: 'huge', iconColour: 'pink' }),
+		)
+		await loadScript()
+
+		expect(document.documentElement.getAttribute('data-thematiq-shape')).toBe(
+			'round',
+		)
+		expect(grid.getAttribute('data-thematiq-shape')).toBe('round')
+		expect(grid.getAttribute('data-thematiq-icon-size')).toBe('large')
+		expect(grid.getAttribute('data-thematiq-icon-colour')).toBe('brand')
+	})
+
 	it('folds after columns times rows, and takes the shape, the tiles and the icon size', async () => {
 		const grid = openMenu()
 		installState(
