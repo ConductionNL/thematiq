@@ -413,6 +413,12 @@ describe('commonground: the palette', () => {
 				LIGHT['--nldesign-color-accent'],
 			),
 		).toBeGreaterThan(6.4)
+		expect(
+			ratio(
+				LIGHT['--nldesign-website-footer-heading-color'],
+				LIGHT['--nldesign-color-footer-background'],
+			),
+		).toBeGreaterThan(6.4)
 		for (const token of Object.keys(LIGHT).filter((name) =>
 			/button|link|primary|focus/.test(name),
 		)) {
@@ -420,10 +426,13 @@ describe('commonground: the palette', () => {
 				expect(LIGHT[token].toUpperCase(), token).not.toContain(fill)
 			}
 		}
-		// Nor is either one ever a text colour.
+		// Nor is either one ever a text colour, except the footer's column
+		// titles: board commonground/PtFooter draws them yellow on the navy
+		// band (.g-foot h2, --sc-highlight), 6.42:1, never on white.
 		for (const token of Object.keys(LIGHT).filter(
 			(name) =>
-				/-(text|color)$/.test(name) && !/stripe|border|accent$/.test(name),
+				/-(text|color)$/.test(name)
+				&& !/stripe|border|accent$|footer-heading-color$/.test(name),
 		)) {
 			for (const fill of FILLS) {
 				expect(LIGHT[token].toUpperCase(), token).not.toBe(fill)
