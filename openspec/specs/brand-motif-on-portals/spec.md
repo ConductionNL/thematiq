@@ -13,6 +13,7 @@ values. A set that declares a role itself MUST keep its own value, because it lo
 bridge.
 
 #### Scenario: A school set paints the whole site
+@e2e exclude covered by tests/vitest/publicBridgeRoleLayer.spec.js::declares each of them, so a set with only --nldesign-* paints the whole site (vitest)
 - GIVEN a portal on `wilgenboom`, `vaartveld`, `esdoornveen`, `warmtepompacademie` or `zuiddrecht`
 - WHEN the bridge and the set are resolved
 - THEN every role in `tests/vitest/fixtures/portal-site-roles.json` MUST be declared
@@ -20,6 +21,7 @@ bridge.
 - AND the header logo MUST be the set's own logo, 50px high
 
 #### Scenario: A set with a role layer keeps it
+@e2e exclude covered by tests/vitest/publicBridgeRoleLayer.spec.js::example-basisschool still paints its primary button with its own value (vitest)
 - GIVEN a portal on `example-basisschool`
 - WHEN the bridge and the set are resolved
 - THEN the primary button MUST keep the set's own value
@@ -32,18 +34,21 @@ so a set that declares no stripe draws none. `css/brand-stripe.css` MUST hand th
 to the component library on Nextcloud's pages, also without a fallback.
 
 #### Scenario: Zuiddrecht keeps its three bands
+@e2e exclude covered by tests/vitest/publicBridgeRoleLayer.spec.js::keeps zuiddrecht at three bands: red, blue, red, 6 : 3 : 1, 5px, no image (vitest)
 - GIVEN a portal on `zuiddrecht`
 - WHEN the stripe tokens are resolved
 - THEN the colours MUST be #CC0000, #3669A5 and #CC0000 in the ratio 6 : 3 : 1, 5px high
 - AND no stripe image MUST resolve
 
 #### Scenario: A school motif and its inverse
+@e2e exclude covered by tests/vitest/publicBridgeRoleLayer.spec.js::draws the motif image on the portal, and its inverse on a dark band (vitest)
 - GIVEN a portal on `wilgenboom`
 - WHEN the stripe tokens are resolved
 - THEN `--cn-brand-stripe-image` MUST be the twigs as an SVG data URI
 - AND `--cn-brand-stripe-image-inverse` MUST be the light green twigs
 
 #### Scenario: A set without a stripe draws none
+@e2e exclude covered by tests/vitest/publicBridgeRoleLayer.spec.js::draws nothing for a set that declares no stripe (vitest)
 - GIVEN a portal on `vng`
 - WHEN the stripe tokens are resolved
 - THEN `--cn-brand-stripe-height` and `--cn-brand-stripe-image` MUST be the guaranteed-invalid value
@@ -57,12 +62,14 @@ primary's matching step, and the set's navigation badge tokens into
 colour of a button or a link.
 
 #### Scenario: The school accents
+@e2e exclude covered by tests/vitest/publicBridgeRoleLayer.spec.js::declares the palette entries as the vocabulary values and tests/vitest/publicBridgeRoleLayer.spec.js::reads its accent through the three vocabulary tokens (vitest)
 - GIVEN a school set
 - WHEN its accent tokens are read
 - THEN they MUST equal the set's palette entries `--<set>-color-accent`, `-accent-light` and `-accent-text`
 - AND `--thematiq-accent-color` MUST resolve to the accent, not the primary
 
 #### Scenario: A set without an accent
+@e2e exclude covered by tests/vitest/publicBridgeRoleLayer.spec.js::a set without an accent still marks the current item, in its primary (vitest)
 - GIVEN a portal on `vng`
 - WHEN `--thematiq-accent-color` is resolved
 - THEN it MUST be the set's primary colour
@@ -85,11 +92,13 @@ The public bridge MUST carry `--nldesign-website-alert-info-border-width` into
 the width every melding has.
 
 #### Scenario: A school set
+@e2e exclude covered by tests/vitest/publicBridgeRoleLayer.spec.js::the four schools draw the info melding without a line, the other kinds keep theirs and tests/vitest/publicBridgeRoleLayer.spec.js::drops the line when the set names the vocabulary token (vitest)
 - GIVEN the wilgenboom set, which names `--nldesign-website-alert-info-border-width: 0`
 - WHEN a portal renders an info melding
 - THEN it has no line, and a warning melding keeps its line
 
 #### Scenario: A set names nothing
+@e2e exclude covered by tests/vitest/publicBridgeRoleLayer.spec.js::keeps the width every melding has when the set names nothing (vitest)
 - GIVEN the zuiddrecht set
 - WHEN a portal renders an info melding
 - THEN its line is 1px, as every melding on that set
@@ -113,11 +122,13 @@ content text and 21px as the lead. The warmtepompacademie set MUST name capitals
 date tile; the bridge MUST pass it on without a fallback.
 
 #### Scenario: De Wilgenboom's content page
+@e2e exclude covered by tests/vitest/publicBridgeRoleLayer.spec.js::each school draws its page title, 17px text and a 21px lead (school-sets-type-scale) (vitest)
 - GIVEN the wilgenboom set on a public portal
 - WHEN "Uw kind afwezig melden" renders
 - THEN its title is 44px and its paragraphs 17px
 
 #### Scenario: The academy's course days
+@e2e exclude covered by tests/vitest/publicBridgeRoleLayer.spec.js::only the academy writes the month of a date tile in capitals (vitest)
 - GIVEN the warmtepompacademie set
 - WHEN the bridge resolves `--thematiq-date-month-text-transform`
 - THEN it is `uppercase`, and nothing for every other set
@@ -225,6 +236,7 @@ A set MAY name `--nldesign-website-color-text`, the site's ink; the document, pa
 heading roles MUST read it with `--nldesign-color-text` as the fallback.
 
 #### Scenario: Zuiddrecht draws the Storing strip as its Home board does
+@e2e exclude covered by tests/vitest/publicBridgeRoleLayer.spec.js::zuiddrecht draws the Storing strip as the Home board does, in the site ink (vitest)
 - GIVEN a portal on `zuiddrecht`
 - WHEN the error melding roles and the document colour are resolved
 - THEN the ground MUST be #FDECEC and the line #E3A1A1
@@ -232,12 +244,14 @@ heading roles MUST read it with `--nldesign-color-text` as the fallback.
 - AND the warning ground MUST be the set's badge wash #FFF4DE
 
 #### Scenario: A set with a badge wash takes it
+@e2e exclude covered by tests/vitest/publicBridgeRoleLayer.spec.js::zuidwaard, which names no melding colours, takes its status badge wash (vitest)
 - GIVEN a portal on `zuidwaard`, which names no melding colours
 - WHEN the error, warning and ok grounds are resolved
 - THEN they MUST be #FCEDEC, #FFF4DE and #E7F3EA
 - AND the document colour MUST stay the set's #1B1C1D
 
 #### Scenario: A set with neither mixes a wash from its status colour
+@e2e exclude covered by tests/vitest/publicBridgeRoleLayer.spec.js::a set with neither mixes a wash and a line from its status colour on its ground (vitest)
 - GIVEN a portal on `amsterdam`
 - WHEN the error ground and line are resolved
 - THEN each MUST be a `color-mix()` of the set's error colour on white, 12% and 40%
