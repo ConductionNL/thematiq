@@ -42,6 +42,7 @@ Nextcloud core SHALL own the background image slot and its upload. thematiq SHAL
 Nextcloud core SHALL own the favicon slot, its upload and the icons it serves from it. thematiq SHALL write a favicon into that slot only through core's image manager, during a theming sync the administrator confirms in the dialog drawn by TqUpdateTheming. thematiq SHALL NOT serve a favicon of its own.
 
 #### Scenario: The sync dialog names the favicon
+@e2e exclude covered by tests/vitest/themingPlan.spec.js::offers every image slot the set fills and core does not already hold (vitest)
 - GIVEN the active token set ships a favicon
 - WHEN the administrator opens the theming sync dialog
 - THEN the favicon is listed among the images handed to core
