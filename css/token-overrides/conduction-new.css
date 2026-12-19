@@ -129,6 +129,8 @@
 	--thematiq-nav-font-weight: 500;
 	--thematiq-nav-active-weight: 700;
 	--thematiq-nav-icon-color: var(--c-cobalt-400);
+	--thematiq-nav-locked: 1;
+	--thematiq-nav-list-inset: 12px;
 	--thematiq-nav-new-sized: 1;
 	--thematiq-nav-new-height: 44px;
 	--thematiq-nav-new-radius: 6px;
@@ -664,24 +666,11 @@
 
 /* Navigation entries (boards conduction/Shell and Sidebar): 40px rows with a
    6px corner, 12px in from the column edge, 15px labels at 500, the selected
-   row round on its far side only. Row height, label line, radius, size and
-   weight are shared rules in css/workplace-layout.css, driven by the tokens in
-   :root. */
-:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation__list, .app-navigation-list) {
-	padding-inline: 12px !important;
-}
-
-/* The row height and the square corner also win over nldesign's !important
-   entry radius and Talk's own rows, which the shared layer leaves alone so
-   other sets keep theirs (kvk draws 42px rows). */
-:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation-entry, .app-navigation-entry-link) {
-	height: var(--thematiq-nav-row) !important;
-	border-radius: var(--thematiq-nav-radius) !important;
-}
+   row round on its far side only. Every part is a shared rule driven by the
+   tokens in :root: css/workplace-layout.css draws the rows, and
+   --thematiq-nav-locked (css/systems/nldesign/element-overrides.css) adds the
+   list inset and keeps row height and corner over nldesign's !important entry
+   radius and Talk's own rows. */
 
 /* Dialogs (NcModal, NcDialog). Brand: the backdrop is a layer, never an
    rgba fill: cobalt-900 at 0.6 opacity (the mask is cleared by a token). */
