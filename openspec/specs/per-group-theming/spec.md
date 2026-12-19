@@ -134,6 +134,7 @@ stack is injected for any user, mapped or not. For non-excluded apps, both featu
 exclusion decides WHETHER injection happens, group mapping decides WHICH set is injected.
 
 #### Scenario: Excluded app is unthemed for a group-mapped user
+@e2e exclude covered by tests/Unit/Listener/ThemeInjectionListenerTest.php::testExcludedResponseAppSkipsInjection (phpunit) and tests/Unit/Listener/ThemeInjectionListenerTest.php::testNonExcludedResponseAppInjectsNormally (phpunit)
 
 - GIVEN app `files` is in `disabled_apps` and user `anna` is group-mapped to `amsterdam`
 - WHEN `anna` opens a `files` page and then a non-excluded app's page

@@ -31,6 +31,7 @@ bar `data-thematiq-brand` while the block is in it.
 - AND the bar MUST carry `data-thematiq-brand`
 
 #### Scenario: No name to show
+@e2e exclude covered by tests/vitest/headerBrand.spec.js::shows the emblem and the organisation alone, no name element, with %s (vitest, the 'no open app' case)
 - GIVEN a page with neither an open app nor an active settings section
 - WHEN the script runs
 - THEN the block MUST show the emblem and the organisation and no name element
@@ -123,6 +124,7 @@ The option MUST travel in the configuration bundle as `config.layoutOptions.work
 - THEN `workplaceBarLogo` MUST be `emblem` and no `header-bar-logo-*` sheet MUST load
 
 #### Scenario: Without the workplace header the option loads nothing
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testTheBarLogoNeedsTheWorkplaceHeader (phpunit)
 - GIVEN `workplace_bar_logo: "wordmark"` and the default header style
 - WHEN the stylesheets are resolved
 - THEN no `header-bar-logo-*` sheet MUST load
