@@ -373,3 +373,21 @@ describe('conduction-new launchpad board hairline', () => {
 		).toBe('var(--conduction-new-board-hairline)')
 	})
 })
+
+describe('conduction-new launchpad card title mark', () => {
+	const title =
+		':root body .cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__title'
+	it('draws a 12 by 14 KNVB-orange hex 10px before a board card title', () => {
+		const flatSel = (s) => s.replace(/\s+/g, ' ')
+		const row = declsFor((s) => flatSel(s) === title)
+		expect(row.display).toBe('flex')
+		expect(row.gap).toBe('10px')
+		const mark = declsFor((s) => flatSel(s) === `${title}::before`)
+		expect([mark.width, mark.height]).toEqual(['12px', '14px'])
+		expect(mark.background).toBe('var(--c-orange-knvb)')
+		expect(mark.content).toBe("''")
+		expect(mark['clip-path']).toBe(
+			'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)',
+		)
+	})
+})

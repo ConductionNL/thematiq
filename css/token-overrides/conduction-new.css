@@ -1605,3 +1605,33 @@
 		animation: none;
 	}
 }
+
+/* THE CARD TITLE MARK (boards conduction/LpToday, LpCommercial and the other
+   Lp boards, light and dark: .cn-wh h2 .cn-hex). A launchpad card in the
+   board look carries a 12 by 14 KNVB-orange hex 10px before its title. The
+   mark is decoration: a pseudo-element, so screen readers keep the title
+   alone. */
+:root
+	body
+	.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+:root
+	body
+	.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__title::before {
+	content: '';
+	flex: none;
+	width: 12px;
+	height: 14px;
+	background: var(--c-orange-knvb);
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
