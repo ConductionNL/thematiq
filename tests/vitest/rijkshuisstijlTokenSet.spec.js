@@ -532,6 +532,33 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(create.body).toContain('height: 48px !important')
 	})
 
+	it('draws a navigation count as a 24px pill on the primary, the attention count donkergeel 500 with ink figures', () => {
+		const find = (end) =>
+			rules.find(
+				(rule) =>
+					rule.selector
+					=== `:root :is(#content, #content-vue) #app-navigation-vue ${end}`,
+			)
+		for (const pill of [
+			find('.cn-app-nav__count'),
+			find('.counter-bubble__counter'),
+		]) {
+			expect(pill.body).toMatch(/min-width: 24px/)
+			expect(pill.body).toMatch(/height: 24px/)
+			expect(pill.body).toMatch(/border-radius: 999px/)
+			expect(pill.body).toMatch(
+				/background(-color)?: var\(--nldesign-color-primary\)/,
+			)
+			expect(pill.body).toMatch(/color: var\(--nldesign-color-primary-text\)/)
+		}
+		const attention = find('.cn-app-nav__count--attention')
+		expect(attention.body).toContain(
+			'background: var(--rijkshuisstijl-color-donkergeel-500)',
+		)
+		expect(attention.body).toContain('color: var(--color-main-text)')
+		expect(ramp.get('--rijkshuisstijl-color-donkergeel-500')).toBe('#ffb612')
+	})
+
 	it('draws the start pages: a 1280px column, square hairline cards with 24px lintblauw titles, no colour of its own', () => {
 		const column = rules.find(
 			(rule) => rule.selector === '#launchpad-app .launchpad-container',

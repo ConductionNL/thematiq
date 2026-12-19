@@ -247,6 +247,7 @@ settings foldout as a 54px entry with link-blue words. Other sets MUST NOT chang
 - AND the Advanced row MUST be 54px with 20px link-blue words
 
 #### Scenario: Counts
+@e2e exclude covered by tests/vitest/rijkshuisstijlTokenSet.spec.js::'draws a navigation count as a 24px pill on the primary, the attention count donkergeel 500 with ink figures' (vitest)
 - GIVEN a navigation entry with a count
 - THEN the count MUST be a 24px pill on the primary
 - AND a count that asks for attention MUST be donkergeel 500 with ink figures
