@@ -36,7 +36,14 @@
 
    6. HEADINGS ARE WHITE. The generator gives the heading colour #cbcdfd;
       the dark boards draw headings and the current crumb in white
-      (FilesEmptyDark, FilesListDark).
+      (FilesEmptyDark, FilesListDark), the empty folder's title too, and
+      its glyph in the light blue #1570ef.
+
+   7. THE FILES SIDEBAR AND THE FILTER CHIP. The generator makes the
+      Sharing heads #b0b3f8 and the search chip #3371de on #031e34 (3.6:1,
+      axe fails it); the heads are white, the chip the dark primary #8cb9f7
+      on the tint #1b1d49 (7.7:1), the EU note #1b1d49 with the #5cc8cd
+      shield (Files.buildmap.md, dark).
 
    This lives outside `css/tokens/` because a shipped token file is one flat
    `:root { }` block with no at-rule (TokenCssShapeTest). The selectors start
@@ -62,6 +69,12 @@
 		--thematiq-bar-muted: #b8b9cc;
 		--thematiq-bar-field: #1b1d49;
 		--thematiq-bar-field-border: #2e2e39;
+		--officeeu-files-note: #1b1d49;
+		--officeeu-files-shield: #5cc8cd;
+		--officeeu-files-note-title: #ffffff;
+		--thematiq-files-share-head-ink: #ffffff;
+		--thematiq-files-chip-background: #1b1d49;
+		--thematiq-files-chip-ink: #8cb9f7;
 		--thematiq-bell-ring: #0a0b2e;
 		--thematiq-files-favorite-background: #ffe600;
 		--thematiq-files-favorite-ink: #020434;
@@ -108,6 +121,8 @@
 		--officeeu-product-plain: #535862;
 		--officeeu-product-glyph: #ffffff;
 		--nldesign-component-heading-color: #ffffff;
+		--thematiq-files-empty-icon-ink: #1570ef;
+		--thematiq-files-empty-name-ink: #ffffff;
 	}
 }
 
@@ -128,6 +143,12 @@
 	--thematiq-bar-muted: #b8b9cc;
 	--thematiq-bar-field: #1b1d49;
 	--thematiq-bar-field-border: #2e2e39;
+	--officeeu-files-note: #1b1d49;
+	--officeeu-files-shield: #5cc8cd;
+	--officeeu-files-note-title: #ffffff;
+	--thematiq-files-share-head-ink: #ffffff;
+	--thematiq-files-chip-background: #1b1d49;
+	--thematiq-files-chip-ink: #8cb9f7;
 	--thematiq-bell-ring: #0a0b2e;
 	--thematiq-files-favorite-background: #ffe600;
 	--thematiq-files-favorite-ink: #020434;
@@ -173,6 +194,8 @@
 	--officeeu-product-plain: #535862;
 	--officeeu-product-glyph: #ffffff;
 	--nldesign-component-heading-color: #ffffff;
+	--thematiq-files-empty-icon-ink: #1570ef;
+	--thematiq-files-empty-name-ink: #ffffff;
 }
 
 /* The same text, muted and line tokens on the root: Nextcloud's colours and
@@ -339,10 +362,9 @@
 
 :is(#content, #content-vue).app-files #app-content-vue > .empty-content,
 :is(#content, #content-vue).app-files .files-list__empty .empty-content {
+	/* FilesEmpty: no dashed drop frame (Files.buildmap.md 'Dropped'). */
 	margin: 24px;
 	padding: 48px 24px;
-	border: 2px dashed var(--nldesign-color-border-dark);
-	border-radius: var(--nldesign-border-radius-large);
 }
 
 :is(#content, #content-vue).app-files mark {
@@ -675,6 +697,9 @@
 	tr.files-list__row
 	.files-list__row-icon:has(.folder-icon) {
 	height: 32px !important;
+	/* The tag is for file tiles; the board's folder glyph has no notch. */
+	-webkit-mask-image: none !important;
+	mask-image: none !important;
 	background: transparent !important;
 	color: var(--officeeu-files-folder-ink, var(--officeeu-color-blue)) !important;
 }
@@ -683,6 +708,7 @@
 	.files-list:not(.files-list--grid)
 	tr.files-list__row
 	.files-list__row-icon:has(.folder-icon)
+	.folder-icon
 	svg {
 	width: 32px !important;
 	height: 32px !important;
@@ -812,6 +838,16 @@ body#body-login .input-field__input:focus-visible,
 	color: var(--officeeu-color-text);
 }
 
+/* Under Delen the note is the board's 13px card: 42px for the 18px shield,
+ * the soft ground (dark #1b1d49 with the light teal). The id outranks the
+ * generic slot sheet, which loads after this file. */
+#tab-sharing .thematiq-files-slot-note {
+	margin-top: 8px;
+	padding: 12px 14px 12px 42px;
+	background: var(--officeeu-files-note, var(--officeeu-color-soft));
+	color: var(--officeeu-color-text);
+}
+
 .thematiq-files-slot-note::before {
 	content: '';
 	position: absolute;
@@ -819,7 +855,7 @@ body#body-login .input-field__input:focus-visible,
 	inset-inline-start: 16px;
 	width: 24px;
 	height: 24px;
-	background-color: var(--officeeu-color-teal-text);
+	background-color: var(--officeeu-files-shield, var(--officeeu-color-teal-text));
 	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z'/%3E%3C/svg%3E")
 		center / contain no-repeat;
 	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z'/%3E%3C/svg%3E")
@@ -828,6 +864,83 @@ body#body-login .input-field__input:focus-visible,
 
 .thematiq-files-slot-note__title {
 	color: var(--officeeu-color-ink);
+}
+
+#tab-sharing .thematiq-files-slot-note::before {
+	inset-block-start: 15px;
+	inset-inline-start: 14px;
+	width: 18px;
+	height: 18px;
+}
+
+#tab-sharing .thematiq-files-slot-note__title {
+	color: var(--officeeu-files-note-title, var(--officeeu-color-ink));
+}
+
+/* The Sharing tab's hints muted at 32px, and the inherited and internal-link
+ * avatars on the soft ground with a muted glyph (FilesSharing). */
+#tab-sharing .hint-icon {
+	width: 32px;
+	min-width: 32px;
+	height: 32px;
+	min-height: 32px;
+	color: var(--officeeu-color-muted);
+}
+
+/* The share searches carry the 18px magnify glyph at 12px (FilesSharing). */
+#tab-sharing .sharing-search {
+	position: relative;
+}
+
+#tab-sharing .sharing-search::before {
+	content: '';
+	position: absolute;
+	z-index: 1;
+	inset-block-start: 11px;
+	inset-inline-start: 12px;
+	width: 18px;
+	height: 18px;
+	background-color: var(--officeeu-color-muted);
+	pointer-events: none;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
+/* The theme's textbox size is important, so this must be too. */
+#tab-sharing .sharing-search .vs__search {
+	padding-inline-start: 30px;
+	font-size: 14px !important;
+}
+
+/* A person's permission as a 32px ghost, the row's details button 40px.
+ * Nextcloud's own .share-select rule sets these four as important. */
+#tab-sharing .share-select .action-item__menutoggle {
+	height: 32px !important;
+	min-height: 32px !important;
+	padding: 0 6px 0 10px;
+	border: 1px solid var(--color-border-maxcontrast);
+	border-radius: 8px;
+	background: var(--color-main-background);
+	color: var(--officeeu-color-text) !important;
+	font-size: 12px !important;
+	font-weight: 600;
+}
+
+#tab-sharing .sharing-entry__action {
+	width: 40px;
+	min-width: 40px;
+	height: 40px;
+	min-height: 40px;
+	border-radius: 8px;
+	color: var(--officeeu-color-muted);
+}
+
+#tab-sharing .avatar-shared,
+#tab-sharing .avatar-external {
+	background-color: var(--officeeu-files-note, var(--officeeu-color-soft));
+	color: var(--officeeu-color-muted);
 }
 
 .thematiq-files-slot-note__link {
@@ -1552,6 +1665,10 @@ body#body-login .input-field__input:focus-visible,
 	border-radius: var(--thematiq-item-shape-radius) !important;
 	-webkit-mask-image: var(--thematiq-item-shape-mask);
 	mask-image: var(--thematiq-item-shape-mask);
+	/* The favourite badge sits outside the square (-6/-6): no-clip keeps the
+	   notch and lets the badge show whole. */
+	-webkit-mask-clip: no-clip;
+	mask-clip: no-clip;
 	height: 32px !important;
 	width: 32px !important;
 }
