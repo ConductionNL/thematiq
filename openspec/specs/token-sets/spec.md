@@ -1093,6 +1093,7 @@ the open app MUST show the primary's light tint and a petrol border; an external
 cards MUST stay hidden. The rules MUST live in the set's override file, so other sets keep their menu.
 
 #### Scenario: Cards from set tokens
+@e2e exclude covered by tests/vitest/kvkAppMenu.spec.js::draws an app as a bordered card, icon over name over purpose (vitest) and tests/vitest/kvkAppMenu.spec.js::keeps folded cards folded (vitest) and tests/vitest/kvkAppMenu.spec.js::leaves the shared menu sheet alone (vitest)
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN it is read
 - THEN the entry rule MUST set a column layout, a 1px `--kvk-basis-color-default-border-subtle` border and 8px corners
@@ -1246,6 +1247,7 @@ With `workplace_bar_logo` set to `wordmark`, the brand block MUST draw the themi
 over the app's name, then the block's own divider. The logo MUST NOT draw a divider of its own.
 
 #### Scenario: One divider, after the label
+@e2e exclude covered by tests/vitest/kvkHeader.spec.js::draws the logo without a divider of its own: the block draws it after the label (vitest)
 - GIVEN `css/header-bar-logo-wordmark.css`
 - WHEN the logo rule is read
 - THEN its background MUST be the header logo only, with no `linear-gradient` layer
