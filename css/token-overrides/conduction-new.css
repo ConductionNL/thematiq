@@ -183,8 +183,10 @@
 	--nldesign-header-icon-filter: none;
 	--background-image-invert-if-bright: no;
 
+	--thematiq-bar-inset-start: 20px;
+
 	box-sizing: border-box;
-	padding-inline: 20px 16px !important;
+	padding-inline: var(--thematiq-bar-inset-start) 16px !important;
 	background-color: var(--conduction-new-bar-background) !important;
 	border-bottom: 0 !important;
 	color: var(--conduction-new-bar-ink);
@@ -285,6 +287,9 @@
 
 /* The pinned apps: their names in white, 15px, 40px high, 6px corners. */
 :root body:not(#body-login) #header:not(#x) .thematiq-app-pins {
+	--thematiq-pin-icon-display: none;
+	--thematiq-pin-name-display: inline;
+
 	gap: 2px;
 }
 
@@ -303,21 +308,6 @@
 	font-size: 15px;
 	font-weight: 500;
 	white-space: nowrap;
-}
-
-:root
-	body:not(#body-login)
-	#header:not(#x)
-	.thematiq-app-pins__pin[data-thematiq-pin]
-	> .thematiq-app-pins__icon {
-	display: none;
-}
-
-:root
-	body:not(#body-login)
-	#header:not(#x)
-	.thematiq-app-pins__pin[data-thematiq-pin]:not([data-thematiq-titled])::after {
-	content: attr(data-thematiq-name);
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-app-pins__name {

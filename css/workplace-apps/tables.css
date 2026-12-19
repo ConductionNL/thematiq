@@ -108,7 +108,7 @@
 @media (min-width: 1025px) {
 	:is(#content, #content-vue).app-tables
 		#app-navigation-vue.app-navigation__content {
-		width: 264px;
+		width: var(--thematiq-app-navigation-width, 264px);
 	}
 }
 
@@ -1202,7 +1202,7 @@
 @media (max-width: 1024px) {
 	/* NcAppNavigation hides the closed column by a fixed 300px; it is 264px here, so its toggle sat off screen. */
 	:is(#content, #content-vue).app-tables .app-navigation--closed {
-		margin-inline-start: -264px;
+		margin-inline-start: calc(-1 * var(--thematiq-app-navigation-width, 264px));
 	}
 
 	/* The map's toggle sits 6px from the edge. */

@@ -45,7 +45,9 @@ describe('tasks.css', () => {
 	})
 
 	it('draws the navigation at 264px', () => {
-		expect(declarations('#app-navigation-vue')).toMatchObject({ width: '264px' })
+		expect(declarations('#app-navigation-vue')).toMatchObject({
+			width: 'var(--thematiq-app-navigation-width, 264px)',
+		})
 	})
 
 	it('draws the counters as the quiet pill, not the app colour', () => {
@@ -140,7 +142,8 @@ describe('tasks.css', () => {
 	it('centres the header controls and keeps the phone toggle on screen (TaPhone)', () => {
 		expect(declarations('.header')).toMatchObject({ 'align-items': 'center' })
 		expect(declarations('.app-navigation')).toMatchObject({
-			'--app-navigation-max-width': '264px',
+			'--app-navigation-max-width':
+				'var(--thematiq-app-navigation-width, 264px)',
 		})
 		expect(declarations('.app-navigation-toggle')).toMatchObject({
 			'--button-size': '44px',

@@ -39,8 +39,8 @@ describe('kvk app menu rhythm', () => {
 	})
 
 	it('puts 4px above the footer rule', () => {
-		expect(body('.app-menu__popover-base .thematiq-app-menu__footer')).toMatch(
-			/margin-block-start:\s*4px/,
+		expect(body(':root body:not(#body-login)')).toMatch(
+			/--thematiq-app-menu-footer-gap:\s*4px/,
 		)
 	})
 
