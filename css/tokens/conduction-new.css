@@ -888,6 +888,11 @@
 	--nldesign-website-nav-current-color: var(--c-blue-cobalt);
 	--nldesign-website-tab-current-color: var(--c-blue-cobalt);
 	--nldesign-website-tab-line-color: var(--c-cobalt-100);
+	/* A portal page's title (boards conduction/PtTickets, PtEnvironment,
+	 * PtMessages, PtTeam, PtDocuments): 48px on 1.2 lines, heading 1's size.
+	 * The portal draws the title as an h1 at heading 2's size without it. */
+	--nldesign-website-page-title-size: var(--fs-5xl);
+	--nldesign-website-page-title-line-height: var(--lh-tight);
 	--nldesign-website-step-done-color: var(--c-blue-cobalt);
 	--nldesign-website-step-done-mark-color: var(--c-white);
 	--nldesign-website-step-current-color: var(--c-blue-cobalt);
