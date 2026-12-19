@@ -751,13 +751,22 @@ describe('officeeu: Files as the boards draw it', () => {
 		}
 	})
 
-	it('draws the empty folder as a dashed drop zone in the field edge, 16px corners', () => {
-		expect(declared('.empty-content', 'border')).toEqual([
-			'2px dashed var(--nldesign-color-border-dark)',
-		])
-		expect(declared('.empty-content', 'border-radius')).toEqual([
-			'var(--nldesign-border-radius-large)',
-		])
+	// FilesEmpty: Files.buildmap.md drops the dashed drop frame; the glyph is
+	// bare blue and the title 600 navy (white in dark).
+	it('draws the empty folder without a dashed frame', () => {
+		expect(declared('.empty-content', 'border')).toEqual([])
+		expect(declared('.empty-content', 'border-radius')).toEqual([])
+	})
+
+	it('draws the empty folder glyph bare in blue over a 600 title', () => {
+		const tokens = read('css/tokens/officeeu.css')
+		expect(tokens).toContain('--thematiq-files-empty-icon-ground: transparent;')
+		expect(tokens).toContain('--thematiq-files-empty-icon-ink: #1570EF;')
+		expect(tokens).toContain('--thematiq-files-empty-name-weight: 600;')
+		const override = read('css/token-overrides/officeeu.css')
+		expect(
+			override.match(/--thematiq-files-empty-name-ink: #ffffff;/g),
+		).toHaveLength(2)
 	})
 })
 
