@@ -109,6 +109,34 @@ class TokenRegistryTest extends TestCase {
 	}//end testTheComponentLayerNamesTheGlobalItReplaces()
 
 	/**
+	 * A component token is grouped under the id of the component that owns it
+	 * in the mapping table, so the editor can file it with its component.
+	 *
+	 * @spec openspec/specs/component-tokens/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAComponentTokenIsGroupedUnderItsComponentId(): void {
+		$table = json_decode(
+			json: (string) file_get_contents(__DIR__.'/../../../scripts/mapping/component-tokens.json'),
+			associative: true
+		);
+		$tokens = TokenRegistry::getTokens();
+
+		$checked = 0;
+		foreach ($table['components'] as $componentId => $component) {
+			foreach (array_keys($component['tokens'] ?? []) as $name) {
+				$this->assertArrayHasKey(key: $name, array: $tokens);
+				$this->assertSame(expected: (string) $componentId, actual: $tokens[$name]['group'], message: "Token {$name} is not grouped under its component");
+				$checked++;
+			}
+		}
+
+		$this->assertGreaterThan(expected: 0, actual: $checked);
+		$this->assertSame(expected: 'brand', actual: $tokens['--color-primary-element']['group']);
+	}//end testAComponentTokenIsGroupedUnderItsComponentId()
+
+	/**
 	 * getTokens() is both layers, and neither shadows the other.
 	 *
 	 * @spec openspec/specs/component-tokens/spec.md
