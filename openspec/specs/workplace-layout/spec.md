@@ -1416,6 +1416,7 @@ the set's value.
 In the light workplace, the footer line of the login page and of every guest page (403, 404, 500, maintenance, the password reset, a missing public share) MUST join the organisation's name and the slogan with " · " where Nextcloud writes a dash. The slogan, the name's link and Nextcloud's legal links MUST stay as they are, and a dash inside the slogan MUST stay.
 
 #### Scenario: The 403 page in conduction-new
+@e2e exclude covered by tests/vitest/guestFooter.spec.js::'swaps the dash between the name and the slogan for a middle dot' (vitest); conduction-new wears the light workplace (token-sets.json layout.workplace_layout light)
 - GIVEN the conduction-new set, the name "Conduction" and the slogan "Demo-omgeving, alle gegevens zijn verzonnen"
 - WHEN a user opens a page they may not see
 - THEN the footer MUST read "Conduction · Demo-omgeving, alle gegevens zijn verzonnen"
@@ -1424,6 +1425,7 @@ In the light workplace, the footer line of the login page and of every guest pag
 In the light workplace a guest page's big icon (`.icon-big`) MUST NOT show, so no empty box sits above the title. Outside the light workplace the NL Design sheet MUST NOT paint that icon as a card, so it shows Nextcloud's icon or nothing, never a white block.
 
 #### Scenario: The 403 page
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::"hides every guest page's big icon, so no empty white box sits above the title" (vitest)
 - GIVEN the conduction-new set
 - WHEN the 403 page is open
 - THEN the card MUST start with its title "Toegang verboden", with no box above it
