@@ -133,6 +133,8 @@ restricted, or does not exist, answers 404; a request without the statement answ
 
 #### Scenario: The confirmation is stored and logged
 
+@e2e exclude covered by tests/Unit/Service/TokenSetLicenceServiceTest.php::testAConfirmationIsStoredWithWhoAndWhenAndLogged (phpunit)
+
 - GIVEN `owned` is restricted
 - WHEN administrator `ruben` posts `confirmed: true` for `owned`
 - THEN the confirmation of `owned` records `ruben` and the time
@@ -145,6 +147,8 @@ restricted, or does not exist, answers 404; a request without the statement answ
 - THEN the response status is 400 and nothing is stored
 
 #### Scenario: A confirmation counts for its own set
+
+@e2e exclude covered by tests/Unit/Service/RestrictedSetGateTest.php::testAConfirmationCountsForItsOwnSetOnly (phpunit)
 
 - GIVEN `owned` is confirmed and `owned-two` is not
 - WHEN an administrator applies `owned-two`
@@ -161,6 +165,8 @@ refused with HTTP 409 and the list of those places. Withdrawing never un-applies
 @e2e exclude withdrawal — needs a restricted shipped set, which this change does not add; proven by tests/Unit/Service/TokenSetLicenceServiceTest.php.
 
 #### Scenario: A withdrawal while the set is active is refused
+
+@e2e exclude covered by tests/Unit/Service/TokenSetLicenceServiceTest.php::testAWithdrawalIsRefusedWhileTheSetIsApplied (phpunit)
 
 - GIVEN `owned` is confirmed and is the active token set
 - WHEN an administrator withdraws the confirmation
@@ -207,6 +213,8 @@ active set again, or importing a bundle that names the set active here, is not a
 - THEN the import is refused and names `owned`
 
 #### Scenario: A group that keeps its set is saved again
+
+@e2e exclude covered by tests/Unit/Service/RestrictedSetWiringTest.php::testAGroupThatKeepsItsSetIsSavedAgainButAnotherGroupIsNot (phpunit)
 
 - GIVEN group `ruimte` holds `owned`, which is restricted and unconfirmed
 - WHEN an administrator saves the mapping with `ruimte` still on `owned` and a new group on `open`

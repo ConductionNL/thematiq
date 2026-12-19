@@ -110,6 +110,8 @@ filled from the mapping table's fallbacks.
 
 #### Scenario: A hand-authored upload is backfilled
 
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAHandAuthoredUploadIsStoredBackfilledButNeverOverwritten (phpunit)
+
 - GIVEN a CSS upload declaring only `--nldesign-color-primary` and `--nldesign-color-primary-text`
 - WHEN the admin uploads it
 - THEN the stored file MUST carry those two values unchanged
@@ -331,6 +333,9 @@ The admin panel MUST list uploaded sets with their contrast status and provide d
 - AND the set MUST disappear from the dropdown and the custom-set list
 
 #### Scenario: Deleting the active set falls back to nextcloud
+
+@e2e exclude covered by tests/Unit/Service/CustomTokenSetServiceTest.php::testDeleteActiveSetFallsBackToNextcloud (phpunit)
+
 - GIVEN `custom-gemeente-voorbeeld` is the active token set
 - WHEN the admin deletes it
 - THEN the active token set MUST be reset to `nextcloud`
