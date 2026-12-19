@@ -110,6 +110,7 @@ border from their boards, and every school set a 1px notice line. The esdoornvee
 MUST name a semibold hero search label, and the esdoornveen set the hero photo's clip path.
 
 #### Scenario: Wilgenboom's "Let op"
+@e2e exclude covered by tests/vitest/publicBridgeRoleLayer.spec.js::'three schools tint their notice strip; the academy draws none' (vitest)
 - GIVEN the wilgenboom set
 - WHEN the home page renders its notice strip
 - THEN it is `#FDF3D7` with a 1px `#ECD391` line under it
@@ -172,12 +173,14 @@ attention strip ("Let op"), apart from the plain notice `--nldesign-website-noti
 `--thematiq-attention-border-color` and `--thematiq-attention-color`, without a fallback.
 
 #### Scenario: Zuiddrecht draws a yellow strip next to its blue notice
+@e2e exclude covered by tests/vitest/publicBridgeRoleLayer.spec.js::'zuiddrecht draws a yellow attention strip next to its blue notice, and a set that names none draws no strip colours' (vitest)
 - GIVEN a portal on `zuiddrecht`
 - WHEN the bridge and the set are resolved
 - THEN the attention roles MUST be #FFF4DE, #E8C77D and #1A1A1A
 - AND the plain notice ground MUST stay #EAF0F7
 
 #### Scenario: A set that names none draws no strip colours
+@e2e exclude covered by tests/vitest/publicBridgeRoleLayer.spec.js::'zuiddrecht draws a yellow attention strip next to its blue notice, and a set that names none draws no strip colours' (vitest)
 - GIVEN a portal on a school set or on `vng`
 - WHEN the attention roles are resolved
 - THEN each MUST resolve to nothing
