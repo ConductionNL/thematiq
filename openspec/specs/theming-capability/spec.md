@@ -64,6 +64,7 @@ never admin configuration such as the per-app exclusion list, custom override CS
 filesystem paths outside web asset paths.
 
 #### Scenario: Payload for an active shipped set
+@e2e exclude covered by tests/Unit/CapabilitiesTest.php::testFullPayloadShapeForShippedSet (phpunit)
 - GIVEN the active token set is `rijkshuisstijl` with a manifest entry declaring name
   "Rijkshuisstijl" and `theming.logo: img/logos/rijkshuisstijl.svg`
 - AND `hide_slogan` is `'1'` and `menu.topBarTitles` is false

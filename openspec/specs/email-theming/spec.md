@@ -107,6 +107,7 @@ explanation. Footer app-config writes MUST be applied independently of the toggl
 succeed even when the system config cannot be written.
 
 #### Scenario: Admin enables the branded template
+@e2e exclude covered by tests/Unit/Service/EmailThemingServiceTest.php::testEnableWritesSystemValue (phpunit) and tests/Unit/Service/EmailThemingServiceTest.php::testTheToggleState (phpunit)
 
 - GIVEN an authenticated admin with a writable config.php and no `mail_template_class` set
 - WHEN they enable the toggle and save
@@ -115,6 +116,7 @@ succeed even when the system config cannot be written.
 - AND the GET endpoint MUST subsequently report state `enabled`
 
 #### Scenario: Foreign template class is never clobbered
+@e2e exclude covered by tests/Unit/Service/EmailThemingServiceTest.php::testEnableThrowsOnForeignClass (phpunit) and tests/Unit/Service/EmailThemingServiceTest.php::testTheToggleState (phpunit) and tests/Unit/Service/EmailThemingSettingsTest.php::testEverySaveGolden (phpunit)
 
 - GIVEN `mail_template_class` is set to some other class (e.g. an enterprise template)
 - WHEN the admin opens the panel or attempts to enable
