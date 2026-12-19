@@ -354,12 +354,14 @@ render disabled.
 - BECAUSE the component defaults already resolve to it
 
 #### Scenario: On overrules a stored per-component value
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testPrimaryLockEmittedLastWhenTheSettingIsOn (phpunit)
 - GIVEN a per-component colour is stored in `custom-overrides.css`
 - WHEN the setting is on
 - THEN `css/primary-lock.css` MUST be emitted after `custom-overrides.css`
 - AND the component MUST render in the brand primary
 
 #### Scenario: On does not destroy what it overrules
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerEndpointsTest.php::testATogglePersistsEchoesAndAuditsThePreviousValue (phpunit: the switch stores only its flag, the overrides file is untouched) and tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsAbsentWhenDisabled (phpunit: off emits no primary-lock, so the stored values apply again)
 - GIVEN the setting is turned on and then off again
 - WHEN the page is rendered
 - THEN the previously stored per-component values MUST take effect again
