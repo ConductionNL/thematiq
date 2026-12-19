@@ -192,6 +192,8 @@
 		"--nldesign-website-note-inverse-icon-height",
 		"--nldesign-website-note-inverse-icon-shape",
 		"--nldesign-website-page-gutter",
+		"--nldesign-website-page-lede-font-size",
+		"--nldesign-website-page-lede-gap",
 		"--nldesign-website-page-max-width",
 		"--nldesign-website-page-title-line-height",
 		"--nldesign-website-page-title-size",

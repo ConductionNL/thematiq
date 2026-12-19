@@ -938,5 +938,18 @@
 	--nldesign-website-attention-border-color: var(--c-coral-600);
 	--nldesign-website-attention-color: var(--c-cobalt-900);
 	--nldesign-website-placeholder-background-color: var(--c-cobalt-100);
-	--nldesign-website-button-font-weight: 500;
+	/* The portal's buttons (boards conduction/PtTickets, PtHome, PtDocuments
+	 * and ten more: .cn-btn, .cn-btn-2, .cn-btn-o): 44px high, 0 18px
+	 * padding, 600 15px (9.75px above and below a 22.5px line and a 1px
+	 * edge). The sign-in card's button keeps its own 48px rule. */
+	--nldesign-website-button-font-weight: 600;
+	--nldesign-website-button-font-size: 15px;
+	--nldesign-website-button-min-block-size: 44px;
+	--nldesign-website-button-padding-block: 9.75px;
+	--nldesign-website-button-padding-inline: 18px;
+	/* .cn-btn-2: a cobalt label inside a cobalt-300 edge on white. */
+	--nldesign-website-button-secondary-border-color: var(--c-cobalt-300);
+	/* The lede under a portal page's title: 15px, 8px under it (PtTickets). */
+	--nldesign-website-page-lede-font-size: 15px;
+	--nldesign-website-page-lede-gap: 8px;
 }
