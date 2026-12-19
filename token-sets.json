@@ -1362,6 +1362,19 @@
 				"origin_y_narrow": 52,
 				"emblem": "img/logos/conduction-new-emblem-white.svg"
 			}
+		},
+		"menu": {
+			"pinned": [
+				"launchpad",
+				"files",
+				"dossiq",
+				"pipelinq",
+				"calendar"
+			],
+			"hidden": [
+				"dashboard"
+			],
+			"topBarTitles": true
 		}
 	},
 	{
@@ -3535,6 +3548,22 @@
 				"nl": "Office EU · 100% Europees · gehost in de EU · open source",
 				"en": "Office EU · 100% European · hosted in the EU · open source"
 			}
+		},
+		"menu": {
+			"pinned": [
+				"launchpad",
+				"files",
+				"office",
+				"calendar",
+				"mail"
+			],
+			"hidden": [
+				"dashboard",
+				"photos",
+				"activity",
+				"openregister"
+			],
+			"topBarTitles": true
 		},
 		"files_details": {
 			"components": [
