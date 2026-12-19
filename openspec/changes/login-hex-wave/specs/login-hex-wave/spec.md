@@ -18,6 +18,7 @@ A token set's `login` block MAY carry a `hex_wave` block (`origin_x`, `origin_y`
 - THEN `hexWave` is left out of the copy and no script is loaded
 
 #### Scenario: The administrator switches it off
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testAdministratorSwitchesTheHexWaveOff (phpunit)
 - GIVEN the administrator's login override carries `hex_wave: {enabled: false}`
 - THEN the page draws no hex wave, whatever the set says
 

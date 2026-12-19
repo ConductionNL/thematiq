@@ -11,6 +11,7 @@ admin-authored freeform CSS. The file's stylesheet MUST only be emitted when the
 appconfig value is `'1'`. The default value MUST be `'0'`.
 
 #### Scenario: Feature disabled by default on fresh install
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testCustomCssNotEmittedWhenDisabled and tests/Unit/Service/CustomCssServiceTest.php::testEnabledFlagLivesInAppConfig (phpunit)
 
 
 - GIVEN the nldesign app is freshly installed
@@ -49,6 +50,7 @@ Load order (final, feature enabled):
 ```
 
 #### Scenario: Freeform CSS wins over the token editor
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testCustomCssEmittedLastWhenEnabledAndPresent (phpunit)
 
 
 - GIVEN `custom-overrides.css` sets `--color-primary: #0000FF`
@@ -190,6 +192,7 @@ toggle) MUST be recorded via the existing theming audit trail before the respons
 - THEN Nextcloud's authorization middleware MUST reject it before any validation or file write occurs
 
 #### Scenario: Delegated admin can reach the endpoint
+@e2e exclude covered by tests/Unit/Controller/CustomCssControllerAuditTest.php::testEveryEndpointIsAdminOnly (phpunit)
 
 
 - GIVEN a user has been granted delegated access to the nldesign admin settings section (not full
@@ -200,6 +203,7 @@ toggle) MUST be recorded via the existing theming audit trail before the respons
 - AND the resulting audit entry MUST record that user's uid
 
 #### Scenario: Successful save is audit logged
+@e2e exclude covered by tests/Unit/Controller/CustomCssControllerAuditTest.php::testTheAuditContextsAndResponses (phpunit)
 
 - GIVEN an admin submits CSS that passes validation
 - WHEN the write succeeds
@@ -208,6 +212,7 @@ toggle) MUST be recorded via the existing theming audit trail before the respons
   returns a success response
 
 #### Scenario: Enabling or disabling the feature is audit logged
+@e2e exclude covered by tests/Unit/Controller/CustomCssControllerAuditTest.php::testTheAuditContextsAndResponses (phpunit)
 
 
 - GIVEN an admin changes `custom_css_enabled` from `'0'` to `'1'` or back
@@ -229,6 +234,7 @@ the admin settings JavaScript MUST NOT be used.
   `custom_css_enabled` state as JSON
 
 #### Scenario: Write new custom CSS
+@e2e exclude covered by tests/Unit/Service/CustomCssServiceTest.php::testSavedCssReadsBackExactlyAsWritten and tests/Unit/Controller/CustomCssControllerAuditTest.php::testTheAuditContextsAndResponses (phpunit)
 
 
 - GIVEN an admin submits new CSS text that passes `CustomCssValidator`
@@ -250,6 +256,7 @@ the admin settings JavaScript MUST NOT be used.
 - AND the existing `custom-css.css` MUST remain unchanged
 
 #### Scenario: Validation failure returns a structured error, nothing is written
+@e2e exclude covered by tests/Unit/Service/CustomCssServiceTest.php::testValidationFailureWritesNothing and tests/Unit/Controller/CustomCssControllerAuditTest.php::testTheAuditContextsAndResponses (phpunit)
 
 
 - GIVEN an admin submits CSS that fails one or more `CustomCssValidator` rules
@@ -263,6 +270,7 @@ table. The CSS file is the sole content-persistence mechanism; the flag is store
 `IConfig` appconfig store, consistent with every other nldesign toggle.
 
 #### Scenario: Enabled flag stored via appconfig, not a database table
+@e2e exclude covered by tests/Unit/Service/CustomCssServiceTest.php::testEnabledFlagLivesInAppConfig (phpunit)
 
 - GIVEN an admin enables the feature
 - WHEN the setting is persisted

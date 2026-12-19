@@ -162,6 +162,7 @@ always win over the set.
 - THEN the layout MUST be `default` and the stripe MUST be off
 
 #### Scenario: The administrator switches it off
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testAStoredChoiceWinsOverTheSet (phpunit)
 - GIVEN the stored choice `default` and the active set `zuiddrecht`
 - WHEN the layout is resolved
 - THEN it MUST be `default`
@@ -279,6 +280,7 @@ the stripe in both places, the watermark drawn. A stored choice MUST always win 
 - THEN the navigation width MUST be 264, the entry style `soft`, the placement `header-and-login` and the watermark on
 
 #### Scenario: Every other shipped set stays as it was (token Set May Carry The Newer Layout Defaults)
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testEveryOtherShippedSetKeepsTheNewerDefaults (phpunit)
 - GIVEN no stored choice
 - WHEN the four options are resolved for every shipped set except `zuiddrecht` and `frankendesk`
 - THEN the width MUST be Nextcloud's, the entry style `default`, the placement `header-and-login` and the watermark on
@@ -297,6 +299,7 @@ and MUST write no colour literal. The admin page MUST add and drop each of them,
 inline width, when a choice or the set changes.
 
 #### Scenario: A set carrying every newer default loads each stylesheet and the inline width
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testTheNewerLayoutDefaultsEmitTheirStylesheetsAndTheInlineWidth (phpunit)
 - GIVEN a set whose `layout` block names the light layout, the stripe, a 264px width, the soft entry, the `login` placement and the watermark off
 - WHEN a page is rendered
 - THEN the links MUST be `workplace-layout`, `login-watermark-off`, `brand-stripe`, `brand-stripe-login-only`, `navigation-width`, `navigation-active-soft`, then the inline width `264px`
@@ -747,6 +750,7 @@ person uses a pointer and clear it on a key press, and it MUST offer the words m
 word set as a quoted CSS variable on the root. It MUST write text only.
 
 #### Scenario: Files gets the input mode
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::marks pointer use and clears the mark on a key press (vitest) and tests/vitest/workplaceApps.spec.js::marks pointer use on a Files page and asks nothing of Deck there (vitest)
 - GIVEN the light layout and a Files page
 - WHEN the person clicks and then presses a key
 - THEN the root MUST carry `data-thematiq-pointer` after the click and not after the key
@@ -871,11 +875,13 @@ for MUST leave Nextcloud's own words; English MUST always get the English words.
 `password_label`, `remember_label` and `device_label` MUST win over these.
 
 #### Scenario: A Dutch browser on Zuiddrecht
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testTheCardWordsFollowTheLanguage (phpunit)
 - GIVEN the set `zuiddrecht` and a browser asking for Dutch
 - WHEN the login page renders
 - THEN the password label MUST read "Wachtwoord", the switch "Onthoud mij" and the device login "Inloggen met een apparaat"
 
 #### Scenario: A language without a translation
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testTheCardWordsFollowTheLanguage (phpunit)
 - GIVEN a request in a language this app has not translated those words in
 - WHEN the copy is provided
 - THEN it MUST carry no `passwordLabel`, `rememberLabel` or `deviceLabel`

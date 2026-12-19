@@ -9,6 +9,7 @@ Every theming configuration change keeps the configuration it produced, and an a
 After every theming configuration change that writes an audit entry, the app MUST store the complete configuration bundle, as `ConfigBundleService::export()` produces it, as a version in the app's app data. The app MUST keep at most 50 versions and at most 20 MB of versions, removing the oldest first. A failure to store a version MUST be logged as a warning and MUST NOT fail or alter the change.
 
 #### Scenario: Switching the token set leaves a version
+@e2e exclude covered by tests/Unit/Service/ThemeVersionServiceTest.php::testCaptureStoresTheBundleAndListsIt and tests/Unit/Service/ThemingAuditServiceTest.php::testAnEntryNamesTheVersionItProduced (phpunit)
 
 
 - GIVEN an administrator on Settings > Administration > Theming with token set `rijkshuisstijl` active
@@ -30,6 +31,7 @@ After every theming configuration change that writes an audit entry, the app MUS
 The theming audit log panel MUST offer a restore action on every entry that has a version. Choosing it MUST first show what the restore will change, from a dry run of the bundle import, and apply nothing until the administrator confirms. The restore MUST go through `ConfigBundleService::import()`, so every validator that guards an upload guards a restore.
 
 #### Scenario: An administrator restores the version from before a bad change
+@e2e exclude covered by tests/vitest/admin-version-restore.spec.js::previews, lists the changes and restores on confirm (vitest) and tests/Unit/Service/ThemeVersionRestoreServiceTest.php::testARestoreImportsAndIsAudited (phpunit)
 
 
 - GIVEN an administrator who uploaded a custom token set that turned every button unreadable
@@ -39,6 +41,7 @@ The theming audit log panel MUST offer a restore action on every entry that has 
 - AND the audit log MUST show a new entry with action `version_restored`
 
 #### Scenario: Cancelling the dialog changes nothing
+@e2e exclude covered by tests/vitest/admin-version-restore.spec.js::changes nothing on cancel and returns focus to the button (vitest)
 
 
 - GIVEN the restore dialog is open
@@ -47,6 +50,7 @@ The theming audit log panel MUST offer a restore action on every entry that has 
 - AND no audit entry MUST be written
 
 #### Scenario: A version that no longer validates is refused whole
+@e2e exclude covered by tests/Unit/Service/ThemeVersionRestoreServiceTest.php::testAnInvalidVersionWritesNothing and tests/Unit/Controller/AuditControllerTest.php::testRestoreAnswersByOutcome (phpunit)
 
 
 - GIVEN a version holding a custom token set that fails today's CSS validation whitelist
@@ -59,6 +63,7 @@ The theming audit log panel MUST offer a restore action on every entry that has 
 A restore MUST store a new version like any other change, so the configuration from before the restore stays in the list.
 
 #### Scenario: Undoing a restore
+@e2e exclude covered by tests/Unit/Service/ThemeVersionRestoreServiceTest.php::testARestoreImportsAndIsAudited (phpunit)
 
 
 - GIVEN an administrator restored an older version
@@ -96,6 +101,7 @@ A restore MUST store a new version like any other change, so the configuration f
 A version names custom fonts by metadata only. When a version names a font that is no longer uploaded, the dry run MUST list it as no longer uploaded, and the restore MUST leave that font role on the default font.
 
 #### Scenario: Restoring a version whose heading font was deleted
+@e2e exclude covered by tests/Unit/Service/ThemeVersionRestoreServiceTest.php::testThePreviewListsTheChangesAndWritesNothing (phpunit) and tests/vitest/admin-version-restore.spec.js::names the version, warns about a missing font and closes on Escape with focus back (vitest)
 
 
 - GIVEN a version whose heading font was deleted after the version was kept

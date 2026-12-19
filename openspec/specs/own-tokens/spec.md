@@ -15,6 +15,7 @@ appconfig `own_tokens` and MUST refuse with 400 a name that breaks the rule, a n
 exists, or a value that fails its type. The endpoint MUST be admin-only.
 
 #### Scenario: An administrator adds a brand accent colour
+@e2e exclude covered by tests/vitest/ownTokens.spec.js::adds a brand accent colour through the dialog and returns focus to the button (vitest) and tests/Unit/Service/OwnTokenServiceTest.php::testBrandAccentIsStored (phpunit) and tests/Unit/Service/CustomOverridesServiceOwnTokensTest.php::testOwnTokenDarkValue (phpunit)
 - GIVEN an administrator on Settings > Administration > Theming, in the token editor
 - WHEN the administrator adds a token named `brand-accent`, label "Brand accent", type colour,
   value `#e17000` and dark value `#ff9a3c`
@@ -22,12 +23,14 @@ exists, or a value that fails its type. The endpoint MUST be admin-only.
 - AND a page of any app MUST resolve `var(--nldesign-org-brand-accent)` to `#e17000` in the light theme
 
 #### Scenario: A name outside the rule is refused
+@e2e exclude covered by tests/Unit/Service/OwnTokenServiceTest.php::testNameRule (phpunit) and tests/Unit/Controller/OwnTokenControllerTest.php::testRefusedCreateIs400WithoutAudit (phpunit)
 - GIVEN an administrator
 - WHEN they post an own token named `Brand_Accent`
 - THEN the response MUST be 400 naming the name rule
 - AND nothing MUST be stored
 
 #### Scenario: A duplicate name is refused
+@e2e exclude covered by tests/Unit/Service/OwnTokenServiceTest.php::testDuplicateRefused (phpunit)
 - GIVEN the own token `--nldesign-org-brand-accent` exists
 - WHEN an administrator adds `brand-accent` again
 - THEN the response MUST be 400 stating the token exists
@@ -45,6 +48,7 @@ values in `:root` and dark values in the dark scopes the file carries. They MUST
 `!important`. A colour without a dark value MUST use its light value in both themes.
 
 #### Scenario: A user in the dark theme gets the dark value
+@e2e exclude covered by tests/Unit/Service/CustomOverridesServiceOwnTokensTest.php::testOwnTokenDarkValue (phpunit)
 - GIVEN the own token `--nldesign-org-brand-accent` with light `#e17000` and dark `#ff9a3c`
 - WHEN a user who chose the dark theme loads Files
 - THEN `var(--nldesign-org-brand-accent)` MUST resolve to `#ff9a3c`

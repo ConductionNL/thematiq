@@ -238,6 +238,7 @@ square. No other set MAY change.
 - THEN its title MUST be weight 300 in `--nldesign-color-primary`, at least 4.5:1 on the card
 
 #### Scenario: The page title and section headings
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::sets the page title and the section headings light in the blue (vitest)
 - GIVEN the `baarn` set
 - WHEN a launchpad page loads
 - THEN its title and section headings MUST be weight 300 in `--nldesign-color-primary`
@@ -249,6 +250,7 @@ With the `baarn` set the eight launchpad tile colours (`--sc-primary`, `--sc-pri
 muted grey and field grey. No other set MAY change.
 
 #### Scenario: A tile in the accent colour
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::names the eight tile colours in the Baarn palette (vitest)
 - GIVEN the `baarn` set
 - WHEN a launchpad tile stores the colour `accent`
 - THEN it MUST draw in `--baarn-color-gold`, not the unthemed red

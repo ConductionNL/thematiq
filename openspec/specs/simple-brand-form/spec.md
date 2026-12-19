@@ -10,6 +10,7 @@ An administrator creates a complete house style from a name, a primary colour, a
 The Custom token sets block on Settings > Administration > Theming MUST offer a form with a name, a primary colour, a background colour and an optional logo. Saving it MUST store a custom token set through the same store path as an upload, so it appears in the Design token set dropdown and can be edited, exported, previewed and mapped to groups like any other custom set.
 
 #### Scenario: An administrator creates a house style from a red and a white
+@e2e exclude covered by tests/Unit/Controller/BrandFormControllerTest.php::testCreatesACompleteSetWithThemingAndLogo (phpunit) and tests/Unit/Service/BrandFormServiceTest.php::testRedAndWhiteGiveACompleteSetWithReadableText (phpunit)
 
 - GIVEN an administrator on Settings > Administration > Theming
 - WHEN they enter the name "Gemeente Voorbeeld", primary `#c8102e`, background `#ffffff`, a logo, and save

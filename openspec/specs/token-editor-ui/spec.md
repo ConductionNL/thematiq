@@ -193,6 +193,7 @@ and the Dark field its dark value whatever theme the administrator uses, and res
 the saved light value.
 
 #### Scenario: An administrator gives the primary colour its own dark value
+@e2e exclude covered by tests/Unit/TokenValueTypesTest.php::testOwnDarkValueIsWrittenAndReadBack (phpunit)
 - GIVEN an administrator in the token editor
 - WHEN the administrator sets "Primary color" to `#154273` and its dark value to `#8fb8e6`, and saves
 - THEN a user who chose the dark theme MUST see `#8fb8e6` as the primary colour
@@ -232,6 +233,7 @@ it, and MUST state the real durations and the easing. Under `prefers-reduced-mot
 blocks MUST stay still and the values MUST still be stated.
 
 #### Scenario: An administrator slows down quick animations
+@e2e exclude covered by tests/Unit/TokenValueTypesTest.php::testMotionOverrideWritesBothNames (phpunit)
 - GIVEN an administrator in the token editor, content area tab
 - WHEN the administrator sets "Animation fast" to 150 ms and saves
 - THEN `custom-overrides.css` MUST declare `--nldesign-animation-quick: 150ms !important`
@@ -389,6 +391,7 @@ Each design system SHALL define the typography tokens a token set may override: 
 - AND a set that declares no heading size, such as Rijkshuisstijl, renders it at the design system default of 2.5rem
 
 #### Scenario: A token set brings its own weights
+@e2e exclude covered by tests/Unit/TokenCssShapeTest.php::testTheHouseStyleSetsFamilyAndWeightsButNotTheBodySize (phpunit)
 - GIVEN a token set declares `--nldesign-font-weight-heading: 600`
 - WHEN the set is active
 - THEN Nextcloud's `--font-weight-heading` resolves to 600 on every page
@@ -408,6 +411,7 @@ Each design system SHALL define the typography tokens a token set may override: 
 The token editor SHALL accept, as the value of any token row, a reference to another `--nldesign-*` token. The saved overrides SHALL keep the reference as `var(--nldesign-...)`, so a later edit of the target reaches every token that refers to it. The row SHALL show the reference and the value it resolves to. The editor SHALL refuse a reference to a token that does not exist and a reference that would form a cycle, and SHALL save nothing in that case. A DTCG import SHALL keep an alias whose target maps onto a `--nldesign-*` token as such a reference instead of writing the resolved value.
 
 #### Scenario: An edit flows through a reference
+@e2e exclude covered by tests/Unit/Service/TokenReferencesTest.php::testAReferenceIsWrittenUnresolved (phpunit) and tests/vitest/admin-token-value-types.spec.js::shows the value a reference resolves to beside the row, and nothing for a plain value (vitest)
 - GIVEN `--nldesign-color-link` refers to `--nldesign-color-primary`
 - WHEN the administrator changes `--nldesign-color-primary` to `#a00078` and saves
 - THEN links on every page MUST use `#a00078`

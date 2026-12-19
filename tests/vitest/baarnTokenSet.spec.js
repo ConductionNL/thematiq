@@ -714,6 +714,12 @@ describe('baarn: the light blue headings of the launchpad boards', () => {
 		]) {
 			expect(section).toContain(part)
 		}
+		const rule = section.slice(
+			section.indexOf('.lp-section-heading .lp-section-heading__title'),
+		)
+		expect(rule).toMatch(
+			/^[^{]*\)\s*\{\s*color:\s*var\(--nldesign-color-primary\) !important;\s*font-weight:\s*300 !important;\s*\}/,
+		)
 	})
 
 	it('squares the launchpad cards', () => {

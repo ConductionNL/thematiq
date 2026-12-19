@@ -675,6 +675,7 @@ menu and the others specified in `workplace-layout` and `environment-marker`) ar
 requirement.
 
 #### Scenario: An ordinary page under a theme
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testAnOrdinaryPageGetsStylesheetsAndHeadersOnly (phpunit)
 - GIVEN the `rijkshuisstijl` set is active and no opt-in page feature is on
 - WHEN a user opens Files
 - THEN the theme MUST have added stylesheets and style headers only

@@ -370,6 +370,7 @@ Boards: AppMenuConfiguration, AppMenu.
 - AND the apps menu script MUST still not load
 
 #### Scenario: A person switches it in Menu settings
+@e2e exclude covered by tests/vitest/menuSettingsDialog.spec.js::the contacts menu switch is editable in Only for me and saved as a personal key (vitest)
 - GIVEN a person in Menu settings, Only for me, tab Configuration
 - WHEN they switch "Contacts button in the top bar" off and press Save
 - THEN `POST /apps/thematiq/app-menu/settings` MUST carry `showContactsMenu: false`

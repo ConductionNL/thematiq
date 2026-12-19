@@ -20,5 +20,6 @@ set. Searching MUST NOT change the selection.
 - AND the selected set MUST be the same as before
 
 #### Scenario: Accents and case
+@e2e exclude covered by tests/vitest/admin-token-set-search.spec.js::ignores case and accents, and matches the id too (vitest)
 - WHEN the administrator types `FRYSLAN`
 - THEN `Provinsje Fryslân` MUST match

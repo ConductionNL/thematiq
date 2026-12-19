@@ -36,6 +36,7 @@ bar `data-thematiq-brand` while the block is in it.
 - THEN the block MUST show the emblem and the organisation and no name element
 
 #### Scenario: Another header style loads nothing
+@e2e exclude covered by tests/Unit/Service/HeaderUserServiceTest.php::testWithoutTheWorkplaceBarNothingLoads (phpunit)
 - GIVEN the default header style
 - WHEN a page renders
 - THEN `js/header-brand.js` MUST NOT be loaded

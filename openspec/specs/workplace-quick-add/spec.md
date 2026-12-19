@@ -121,6 +121,7 @@ target is missing on the page (no own create button, no creator of the kind, `ap
 navigation). Without it the menu MUST list the Files creators and Nextcloud's actions as before.
 
 #### Scenario: The KVK menu on a Dossiq page
+@e2e exclude covered by tests/vitest/headerCreateItems.spec.js::lists the written entries in order, leaving out what is missing here (vitest) and tests/vitest/headerCreateItems.spec.js::runs the open app's own create button (vitest)
 - GIVEN the kvk set with its five entries and a Dossiq page whose own create button reads "Nieuwe zaak"
 - WHEN the "+" in the top bar is pressed
 - THEN the menu MUST list Nieuwe zaak, Nieuwe e-mail, Nieuw document, Nieuwe afspraak and Nieuw contact
@@ -201,11 +202,13 @@ itself; it MUST NOT separate the two.
 - THEN the button MUST move to right after it
 
 #### Scenario: The field leaves the absolute centre
+@e2e exclude covered by tests/vitest/headerWorkplace.spec.js::puts the create button directly right of the search, the pair in the flow of the bar (vitest)
 - GIVEN a search followed by the create button
 - WHEN css/header-workplace.css applies
 - THEN the field MUST be in the flow of the bar, 8px before the button, the pair centred between the bar's start and the bell
 
 #### Scenario: The pair is centred on Nextcloud 35 too
+@e2e exclude covered by tests/vitest/headerWorkplace.spec.js::gives the Nextcloud 35 centre column the room between the start and the bell when it holds the pair (vitest)
 - GIVEN Nextcloud 35, the search and the create button in `.header-center`
 - WHEN css/header-workplace.css applies
 - THEN `.header-center` MUST take the room between the bar's start and the end column, so the pair stands where it stands on Nextcloud 34

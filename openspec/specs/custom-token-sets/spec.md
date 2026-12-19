@@ -475,6 +475,7 @@ After a successful delete the admin panel MUST remove the set's option and catal
 - AND the page MUST NOT reload
 
 #### Scenario: Deleting the active set that has the workplace top bar
+@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::reloads with the result carried over (vitest) and tests/vitest/admin-apply-top-bar-reload.spec.js::with unsaved work, asks before deleting; Cancel deletes nothing (vitest)
 - GIVEN `custom-x` is the active set, is on the page and has the workplace top bar
 - WHEN the admin confirms its deletion and the server answers `{status: "ok"}`
 - THEN the page MUST reload
@@ -584,6 +585,7 @@ Rows: `aut-save-as-new-theme` (thematiq matrix).
 - **AND** it appears in the active token set list without a reload
 
 #### Scenario: A new theme with another top bar reloads once it is saved
+@e2e exclude covered by tests/vitest/admin-token-editor.spec.js::saves the values the theme cannot hold before it reloads, and says so after (vitest)
 - **GIVEN** the new theme changes the top bar's scripts and one edited value fits no token set
 - **WHEN** the admin saves the edits as a new theme
 - **THEN** the page reloads without asking about unsaved work
@@ -591,12 +593,14 @@ Rows: `aut-save-as-new-theme` (thematiq matrix).
 - **AND** after the reload the page shows the theme was created and applied, which values were kept as overrides, and that the page reloaded to show the new top bar
 
 #### Scenario: A new theme with another top bar does not reload over other unsaved work
+@e2e exclude covered by tests/vitest/admin-token-editor.spec.js::does not reload over other unsaved work, and says to reload (vitest)
 - **GIVEN** the new theme changes the top bar's scripts and the Layout panel holds choices waiting for Save
 - **WHEN** the admin saves the edits as a new theme
 - **THEN** the page does not reload
 - **AND** the admin sees 'Theme "{name}" created and set as the active theme. Reload the page to see it.'
 
 #### Scenario: Values that fit no token set stay as overrides
+@e2e exclude covered by tests/vitest/admin-token-editor.spec.js::saves the values the theme cannot hold before it reloads, and says so after (vitest) and tests/vitest/admin-token-editor.spec.js::says which leftovers were not kept when their save fails (vitest)
 - **GIVEN** an edit that a token set cannot hold
 - **WHEN** the admin saves the edits as a new theme
 - **THEN** that value stays saved as an override and the admin sees it listed

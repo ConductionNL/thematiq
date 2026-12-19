@@ -28,6 +28,7 @@ The system MUST maintain a `custom-overrides.css` file in the nldesign app's CSS
 - AND they MUST take effect without a page reload (only on next load)
 
 #### Scenario: An administrator adapts a shipped set
+@e2e exclude covered by tests/Unit/Service/CustomOverridesServicePerSetTest.php::testAnOverrideOnUtrechtWinsAndLeavesTheSetAlone (phpunit)
 - GIVEN `utrecht` is the active token set and no token is overridden
 - WHEN the administrator sets "Primary color" to `#a00078` in the token editor and saves
 - THEN every page MUST use `#a00078` as the primary colour

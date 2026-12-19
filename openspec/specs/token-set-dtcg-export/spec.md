@@ -15,6 +15,7 @@ settings panel MUST offer "Download as design tokens" next to the token set drop
 selected set, and in each custom set row.
 
 #### Scenario: An administrator downloads a shipped set
+@e2e exclude covered by tests/Unit/Controller/DtcgExportControllerTest.php::testExportDtcgShippedSet (phpunit)
 - GIVEN an administrator on Settings > Administration > Theming
 - AND "Gemeente Amsterdam" is selected in the token set dropdown
 - WHEN the administrator clicks "Download as design tokens"

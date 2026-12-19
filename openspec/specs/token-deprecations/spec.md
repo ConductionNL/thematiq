@@ -29,6 +29,7 @@ MUST be admin-only and MUST write a `token_deprecation_changed` audit entry.
 - THEN the response MUST be 400 naming the replacement
 
 #### Scenario: A shipped token is deprecated as a notice
+@e2e exclude covered by tests/vitest/ownTokens.spec.js::labels a shipped token as notice only and offers no remove for it (vitest)
 - GIVEN the active set declares `--nldesign-color-primary-light`
 - WHEN the administrator deprecates it with severity info
 - THEN the deprecations list MUST label it "Notice only: the value comes from the token set"

@@ -151,6 +151,7 @@ The dialog MUST provide Cancel and Update actions. Confirming MUST refresh the p
 - AND the page MUST NOT reload
 
 #### Scenario: User confirms update for a set with another top bar
+@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::waits for the theming offer: reloads with its result when confirmed (vitest)
 - GIVEN the dialog is displayed after applying a set that changes the top bar's scripts
 - WHEN the admin clicks "Update theming"
 - THEN `POST /settings/theming` SHALL be called with all differing theming values

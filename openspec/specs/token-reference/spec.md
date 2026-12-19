@@ -56,6 +56,7 @@ The Markdown the app serves MUST NOT embed swatch images: it is a file read as t
 data URL, so its colour rows carry the value as text alone. The docs-site pages keep their swatches.
 
 #### Scenario: The downloaded Markdown reads as text
+@e2e exclude covered by tests/Unit/Controller/TokenReferenceControllerTest.php::testTheMarkdownDownloadCarriesNoSwatchImages (phpunit) and tests/Unit/Service/TokenReferenceServiceTest.php::testWithoutSwatchesAColourRowIsTheValueAsText (phpunit)
 
 - GIVEN an administrator downloads the Markdown reference of a set
 - WHEN they open the file as text
@@ -75,11 +76,13 @@ without the file MUST get the page it had before. The notes are hand-written and
 regeneration of the page.
 
 #### Scenario: A set with notes
+@e2e exclude covered by tests/Unit/Service/TokenReferenceServiceTest.php::testTheSetsNotesFollowTheSummary (phpunit)
 - GIVEN a set `voorbeeld` and `docs/reference/token-set-notes/voorbeeld.md`
 - WHEN its Markdown reference is rendered
 - THEN the notes MUST appear between the contrast line and the first `## ` table heading
 
 #### Scenario: A set without notes
+@e2e exclude covered by tests/Unit/Service/TokenReferenceServiceTest.php::testTheSetsNotesFollowTheSummary (phpunit)
 - GIVEN a set without a notes file
 - WHEN its Markdown reference is rendered
 - THEN the page MUST be the summary followed by the tables, as before
