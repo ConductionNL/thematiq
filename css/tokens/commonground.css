@@ -277,6 +277,10 @@
 	--nldesign-website-button-min-block-size: 44px;
 	--nldesign-website-button-padding-block: 10.5px;
 	--nldesign-website-button-padding-inline: 18px;
+	/* The lede under a portal page's title (PtTickets: 15px, 4.4px between
+	 * the texts, measured with a 6px margin). */
+	--nldesign-website-page-lede-font-size: 15px;
+	--nldesign-website-page-lede-gap: 6px;
 	/* The workplace ground; the muted text is 5.65:1 on it. */
 	--nldesign-color-surface: #F5F7FA;
 }

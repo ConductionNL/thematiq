@@ -638,9 +638,11 @@
 		--nldesign-color-text-muted,
 		#75758a
 	);
+	/* A board may edge its secondary button lighter than its primary colour
+	 * (conduction: cobalt-300 around a cobalt label); unset, the primary. */
 	--utrecht-button-secondary-action-border-color: var(
-		--nldesign-color-primary,
-		#1b1b23
+		--nldesign-website-button-secondary-border-color,
+		var(--nldesign-color-primary, #1b1b23)
 	);
 	--utrecht-button-secondary-action-hover-background-color: var(
 		--nldesign-color-primary-light,
@@ -1258,6 +1260,8 @@
  *   --nldesign-website-button-padding-block            a button's padding above
 	 *                                                      and below its label
 	 *   --nldesign-website-button-padding-inline           and beside it
+	 *   --nldesign-website-button-secondary-border-color   a secondary button's edge
+	 *                                                      (else the primary colour)
 	 *   --nldesign-website-badge-border-radius             a data badge (a status tag)
 	 *   --nldesign-website-badge-font-size                 its text size
 	 *   --nldesign-website-badge-line-height               its line (sets its height)
@@ -1398,6 +1402,12 @@
 	 */
 	--thematiq-website-page-max-width: var(--nldesign-website-page-max-width);
 	--thematiq-website-page-gutter: var(--nldesign-website-page-gutter);
+	/* The own area's lede under the page title: its size and its distance
+	 * under the title (portaliq .pq-account__lede). */
+	--thematiq-website-page-lede-font-size: var(
+		--nldesign-website-page-lede-font-size
+	);
+	--thematiq-website-page-lede-gap: var(--nldesign-website-page-lede-gap);
 	--thematiq-website-band-max-width: var(--nldesign-website-band-max-width);
 	--thematiq-website-header-max-width: var(--nldesign-website-header-max-width);
 	--thematiq-website-header-gutter: var(--nldesign-website-header-gutter);
