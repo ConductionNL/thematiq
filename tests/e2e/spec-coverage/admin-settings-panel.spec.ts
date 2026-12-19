@@ -13,6 +13,7 @@ import { expect, test, type Page, type Route } from '@playwright/test'
 import {
 	getTokenSet,
 	offerTokenSets,
+	openTokenTab,
 	requestToken,
 	setTokenSet,
 	withdrawTokenSetOffer,
@@ -230,5 +231,72 @@ test.describe('admin settings panel', () => {
 			timeout: 30_000,
 		})
 		expect(writes).toEqual([])
+	})
+
+	// @e2e admin-settings::token-editor-saves-changes-via-api
+	// @e2e admin-settings::the-token-editor-still-saves
+	test('a token edit is saved through the overrides endpoint, and only an ok answer clears it', async ({
+		page,
+	}) => {
+		const field =
+			'.nldesign-tab-panel[data-panel="content"] .nldesign-color-text:not([disabled])'
+		const bodies: any[] = []
+		let answer: object = { status: 'error', error: 'refused by the test' }
+		await page.route(OVERRIDES_ENDPOINT, async (route: Route) => {
+			if (route.request().method() !== 'POST') {
+				await route.continue()
+				return
+			}
+			bodies.push(route.request().postDataJSON())
+			await route.fulfill({ json: answer })
+		})
+		await page.goto(THEMING_URL + '#components')
+		await page.waitForSelector('#nldesign-token-editor', { timeout: 30_000 })
+		await openTokenTab(page, 'content')
+		const input = page.locator(field).first()
+		await expect(input).toBeVisible()
+		const name = (await input.getAttribute('data-token')) as string
+		await input.fill('#a1b2c3')
+		await input.dispatchEvent('input')
+		const status = page.locator('#nldesign-save-status')
+		await expect(status).toHaveText(/unsaved/i)
+
+		const saveAndAnswer = async () => {
+			const count = bodies.length
+			await page.locator('#nldesign-save-btn').click()
+			// The save question (stock set or theme) offers writing the overrides.
+			const overrides = page
+				.getByRole('dialog')
+				.getByRole('button', {
+					name: /^(Change the Nextcloud theme|Save changes|Save overrides|Save)$/,
+				})
+				.first()
+			await expect
+				.poll(
+					async () => {
+						if (bodies.length > count) return true
+						if (await overrides.isVisible().catch(() => false)) {
+							await overrides.click()
+						}
+						return false
+					},
+					{ timeout: 15_000 },
+				)
+				.toBe(true)
+			return bodies[bodies.length - 1]
+		}
+
+		// Refused: the edit is still unsaved.
+		const refused = await saveAndAnswer()
+		expect(refused.overrides[name]).toBe('#a1b2c3')
+		await page.waitForTimeout(1_000)
+		await expect(status).toHaveText(/unsaved/i)
+
+		// Accepted: the edit is saved.
+		answer = { status: 'ok' }
+		const sent = await saveAndAnswer()
+		expect(sent.overrides[name]).toBe('#a1b2c3')
+		await expect(status).not.toHaveText(/unsaved/i)
+		await page.unrouteAll({ behavior: 'ignoreErrors' })
 	})
 })
