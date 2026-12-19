@@ -905,6 +905,7 @@ write every label as text.
 - AND the SSO button MUST read "Inloggen met je account" with "Via Keycloak, het inlogsysteem van je organisatie" under it
 
 #### Scenario: An icon that is not a path
+@e2e exclude covered by tests/Unit/Service/LoginPartsTest.php::testOnlyAPathAndALabelInTheLanguagePass (phpunit)
 - GIVEN a part whose icon holds markup
 - WHEN the parts are resolved
 - THEN that part MUST be left out
@@ -1038,6 +1039,7 @@ glyph and place in the groups. An app Nextcloud draws a tile for MUST NOT get a 
 MUST add nothing.
 
 #### Scenario: KvK shows Thema
+@e2e exclude covered by tests/vitest/appMenuAppIcons.spec.js::'draws a tile of its own for a grouped app with an href that Nextcloud draws none for' and 'the kvk set gives thematiq a Thema link tile with its glyph (KvK shows Thema)' (vitest)
 - GIVEN the kvk set, whose groups give thematiq the href `/index.php/settings/user/theming` and the title Thema
 - AND thematiq has no navigation entry
 - WHEN the apps menu opens
