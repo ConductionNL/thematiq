@@ -121,6 +121,11 @@
 	--nldesign-color-button-primary-text: #ffffff;
 	--nldesign-color-button-primary-border: #143462;
 	--nldesign-color-button-primary-hover: #1B4D97;
+	/* A button that reports or undoes something (board commonground/PtTickets
+	 * "Storing melden"): outlined in the error red itself, not its darker
+	 * hover step. The dark variant reads its own error colour. */
+	--utrecht-button-secondary-action-danger-color: var(--nldesign-color-error);
+	--utrecht-button-secondary-action-danger-border-color: var(--nldesign-color-error);
 	/* Typography: Nunito Sans in 400, 600, 700 and 800, bundled by
 	 * thematiq. commonground.nl serves Rijksoverheid Sans, which is licensed
 	 * to the Rijksoverheid and not redistributed. */
