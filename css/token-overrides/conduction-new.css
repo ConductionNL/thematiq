@@ -671,6 +671,15 @@
    list inset and keeps row height and corner over nldesign's !important entry
    radius and Talk's own rows. */
 
+/* The page title of a list or detail page in the board look (boards
+   conduction/Shell "Mijn zaken" and PqCustomer "Gemeente Zuiddrecht"): 30px
+   with -0.02em tracking. The library draws it 28px with none. */
+:is(#content, #content-vue) .cn-look-board .cn-page-header .cn-page-header__title,
+:is(#content, #content-vue) .cn-look-board .cn-detail-page__title {
+	font-size: 30px;
+	letter-spacing: -0.02em;
+}
+
 /* Dialogs (NcModal, NcDialog). Brand: the backdrop is a layer, never an
    rgba fill: cobalt-900 at 0.6 opacity (the mask is cleared by a token). */
 .modal-mask::before {
