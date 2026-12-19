@@ -1270,11 +1270,13 @@ set MUST draw it on a launchpad dashboard region with a look background, over th
   their white background over it
 
 #### Scenario: page watermark off
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testAnAdministratorSwitchesTheKvkPageWatermarkOff (phpunit) and tests/vitest/kvkWatermarkOverLookGround.spec.js::'is switched on by the page watermark sheet only' (vitest)
 - GIVEN the kvk set with page_watermark switched off by an administrator
 - WHEN the KCC dashboard is drawn
 - THEN no watermark is drawn
 
 #### Scenario: another set (page watermark is not hidden by a ground inside)
+@e2e exclude covered by tests/vitest/kvkWatermarkOverLookGround.spec.js::'is read by the kvk sheet only, so another set such as zuiddrecht draws nothing new' (vitest)
 - GIVEN the zuiddrecht set
 - WHEN any page is drawn
 - THEN nothing changes: the variable is not read by its sheets
@@ -1340,6 +1342,7 @@ field after the pins, 16px on and at most 420px wide, followed by the bell and t
 - AND the bell MUST show "2" in an 18px violet badge
 
 #### Scenario: Another set (hairline Bar Lays Its Start And Search Out As)
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testZuiddrechtWearsTheNewerDefaults and tests/Unit/Service/LayoutOptionsServiceTest.php::testKvkWearsTheTopBand (phpunit): the exact sheet lists hold no header-hairline
 - GIVEN the zuiddrecht or kvk set
 - WHEN any page is drawn
 - THEN css/header-hairline.css MUST NOT be loaded and their bar MUST be unchanged

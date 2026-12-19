@@ -544,6 +544,23 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testAStoredNewerChoiceWinsOverTheSet()
 
 	/**
+	 * Scenario: page watermark off. The kvk set switches the page watermark on;
+	 * an administrator's stored `0` drops its sheet, so nothing sets
+	 * `--thematiq-page-watermark-display` and kvk's look-ground mark stays at
+	 * its `none` fallback.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-page-watermark-is-not-hidden-by-a-ground-inside-the-content-panel
+	 *
+	 * @return void
+	 */
+	public function testAnAdministratorSwitchesTheKvkPageWatermarkOff(): void {
+		$this->assertContains(needle: 'page-watermark', haystack: $this->service->stylesheets(tokenSet: 'kvk'));
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'page_watermark', value: '0'));
+		$this->assertFalse(condition: $this->service->resolved(tokenSet: 'kvk')['pageWatermark']);
+		$this->assertNotContains(needle: 'page-watermark', haystack: $this->service->stylesheets(tokenSet: 'kvk'));
+	}//end testAnAdministratorSwitchesTheKvkPageWatermarkOff()
+
+	/**
 	 * A value an option does not accept is refused and nothing is stored: a
 	 * width outside 200 to 480 or not a whole number, an unknown style, an
 	 * unknown placement, a watermark that is not 1 or 0, an unknown layout
