@@ -364,6 +364,22 @@ describe('conduction-new launchpad board hairline', () => {
 	})
 })
 
+describe('conduction-new launchpad Today light card label', () => {
+	it('sets the label in the mono face, cobalt-400, cobalt-300 in both dark selectors (board conduction/LpToday)', () => {
+		expect(tokens['--today-first-mono']).toBe(
+			'var(--conduction-typography-font-family-code)',
+		)
+		expect(tokens['--today-first-label']).toBe('var(--c-cobalt-400)')
+		const dark = []
+		root.walkDecls('--today-first-label', (d) => {
+			if (d.parent.selector !== ':root') {
+				dark.push(d.value)
+			}
+		})
+		expect(dark).toEqual(['var(--c-cobalt-300)', 'var(--c-cobalt-300)'])
+	})
+})
+
 describe('conduction-new launchpad card title mark', () => {
 	const title =
 		':root body .cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__title'
