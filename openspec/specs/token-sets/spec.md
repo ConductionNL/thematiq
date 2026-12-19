@@ -949,6 +949,7 @@ MUST be read as content, not as a comment. The role layer `css/tokens/vng.css` M
 `--nldesign-*` semantic layer to the scanner, which its document-surface comment used to swallow.
 
 #### Scenario: A comment with an apostrophe and a token name swallows nothing
+@e2e exclude covered by tests/vitest/brandSetDeclarationComments.spec.js::does not read a token named inside a comment as a declaration (vitest)
 - GIVEN a stylesheet whose comment reads "VNG's own surface, declared as `--utrecht-document-background-color: ...`"
 - AND the declarations `--nldesign-color-background` and `--nldesign-logo-url` follow it
 - WHEN the scanner reads the sheet
