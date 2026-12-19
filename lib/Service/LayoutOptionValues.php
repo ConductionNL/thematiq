@@ -332,7 +332,7 @@ final class LayoutOptionValues {
 	 *
 	 * @return string|null The accepted string form, or null.
 	 */
-	private static function acceptedChoice(string $key, mixed $value): ?string {
+	private static function acceptedChoice(string $key, mixed $value): string|null {
 		$choices = (self::VALUES[$key] ?? []);
 		if (is_bool($value) === true && in_array('1', $choices, true) === true) {
 			return self::flag(value: $value);

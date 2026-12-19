@@ -202,9 +202,15 @@ test.describe('theme-converter-paste', () => {
 			await page.fill('#nldesign-upload-content', '   ')
 			await page.click('#nldesign-convert-btn')
 
-			await expect(page.locator('.toastify').first()).toBeVisible({
-				timeout: 5000,
-			})
+			// Nextcloud 32-34 render toasts as `.toastify`; 35 uses CSS-module
+			// classes (`_toast_…`), as in token-set-dropdown.spec.ts. The toast is
+			// found by either class and the message that names what is missing.
+			await expect(
+				page
+					.locator('.toastify, [class*="_toast_"]')
+					.filter({ hasText: 'Paste the contents of a theme file first.' })
+					.first(),
+			).toBeVisible({ timeout: 5000 })
 			expect(uploads).toBe(0)
 		},
 	)

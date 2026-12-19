@@ -22,6 +22,8 @@ namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\AppInfo\Application;
 use OCP\AppFramework\Services\IInitialState;
+use OCP\IAvatarManager;
+use OCP\IURLGenerator;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -41,6 +43,10 @@ use Throwable;
  * The profile holds one role in one language; the user setting
  * {@see self::ROLE_TRANSLATIONS_KEY}, a map of language code to role, names it
  * in other languages, and the page's language picks from it.
+ *
+ * The label's avatar shows the person's own picture when they uploaded one
+ * ({@see self::AVATAR_SIZE}); a generated avatar (Nextcloud's letter image)
+ * gives no URL, and the label keeps its initials.
  *
  * Presentation, never a dependency: with nobody signed in it does nothing,
  * and a failure is logged and leaves the page with Nextcloud's own avatar.
@@ -62,6 +68,13 @@ class HeaderUserService {
 	 * @var string
 	 */
 	public const ROLE_TRANSLATIONS_KEY = 'role_translations';
+
+	/**
+	 * The pixel size of the picture the label asks for: the 38px avatar at up to three device pixels per CSS pixel.
+	 *
+	 * @var int
+	 */
+	public const AVATAR_SIZE = 128;
 
 	/**
 	 * The script under `js/`, without the extension.
@@ -115,21 +128,26 @@ class HeaderUserService {
 	 * @param HeaderUserRole $role The role under the person's name.
 	 * @param IInitialState $initialState The initial state channel.
 	 * @param LoggerInterface $logger Records a swallowed failure.
+	 * @param IAvatarManager|null $avatarManager Tells an uploaded picture from a generated one; null keeps the initials.
+	 * @param IURLGenerator|null $urlGenerator Builds the picture's URL; null keeps the initials.
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
 		private readonly HeaderUserRole $role,
 		private readonly IInitialState $initialState,
 		private readonly LoggerInterface $logger,
+		private readonly ?IAvatarManager $avatarManager = null,
+		private readonly ?IURLGenerator $urlGenerator = null,
 	) {
 	}//end __construct()
 
 	/**
 	 * The signed-in person's name and role, or null with nobody signed in.
 	 *
-	 * @return array{name: string, role: string}|null The person; the role is empty when the profile names none.
-	 *                                                The role is the one for the page's language when the
-	 *                                                person's role translations name one.
+	 * @return array{name: string, role: string, avatar: string}|null The person; the role is empty when the profile
+	 *                                                                 names none, and is the one for the page's language
+	 *                                                                 when the person's role translations name one. The
+	 *                                                                 avatar is the URL of the uploaded picture, or empty.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-shows-the-name-and-the-role
 	 */
@@ -140,10 +158,44 @@ class HeaderUserService {
 		}
 
 		return [
-			'name' => trim($user->getDisplayName()),
-			'role' => $this->role->forUser(user: $user),
+			'name'   => trim($user->getDisplayName()),
+			'role'   => $this->role->forUser(user: $user),
+			'avatar' => $this->avatarUrl(userId: $user->getUID()),
 		];
 	}//end person()
+
+	/**
+	 * The URL of the person's uploaded picture, or an empty string for a generated avatar. Nextcloud serves both
+	 * from the same route, so the label asks the avatar manager which one it is. A failure keeps the initials.
+	 *
+	 * @param string $userId The person.
+	 *
+	 * @return string The picture's URL, or ''.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-shows-the-name-and-the-role
+	 */
+	private function avatarUrl(string $userId): string {
+		if ($this->avatarManager === null || $this->urlGenerator === null) {
+			return '';
+		}
+
+		try {
+			if ($this->avatarManager->getAvatar($userId)->isCustomAvatar() === false) {
+				return '';
+			}
+
+			return $this->urlGenerator->linkToRoute(
+				'core.avatar.getAvatar',
+				['userId' => $userId, 'size' => self::AVATAR_SIZE]
+			);
+		} catch (Throwable $e) {
+			$this->logger->debug(
+				'thematiq: the uploaded avatar could not be read; the top bar keeps the initials.',
+				['app' => Application::APP_ID, 'exception' => $e]
+			);
+			return '';
+		}
+	}//end avatarUrl()
 
 	/**
 	 * Load the light layout's script on every page with the light layout,
@@ -167,17 +219,9 @@ class HeaderUserService {
 				$this->emitLightLayoutScript();
 			}
 
-			if (in_array(LayoutOptionsService::HEADER_WORKPLACE_STYLESHEET, $sheets, true) === false) {
-				return;
+			if (in_array(LayoutOptionsService::HEADER_WORKPLACE_STYLESHEET, $sheets, true) === true) {
+				$this->providePerson();
 			}
-
-			$person = $this->person();
-			if ($person === null || $person['name'] === '') {
-				return;
-			}
-
-			$this->initialState->provideInitialState(self::STATE_KEY, $person);
-			$this->emitScript();
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: the name and role in the top bar failed for this render; the bar keeps the avatar.',
@@ -185,6 +229,22 @@ class HeaderUserService {
 			);
 		}
 	}//end inject()
+
+	/**
+	 * Hand the signed-in person's name and role to the page and load the script that shows
+	 * them, when there is a person with a name.
+	 *
+	 * @return void
+	 */
+	private function providePerson(): void {
+		$person = $this->person();
+		if ($person === null || $person['name'] === '') {
+			return;
+		}
+
+		$this->initialState->provideInitialState(self::STATE_KEY, $person);
+		$this->emitScript();
+	}//end providePerson()
 
 	/**
 	 * Load js/header-user.js, js/header-brand.js, js/header-create.js and js/header-bell.js. A seam, so unit tests need no

@@ -380,8 +380,9 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testCommonGroundWearsTheSeamAndTheRail()
 
 	/**
-	 * Office EU wears the light workplace with the dark workplace bar on its
-	 * navy (brand block, light search field, name and role), the tag line
+	 * Office EU wears the light workplace with the workplace header on its
+	 * navy (Ruben, 17 Dec 2026: brand block, pins, raised search, name and
+	 * role, design-system screens-src/officeeu/Shell.buildmap.md), the tag line
 	 * along its top edge, the 264px navigation and the rail selected entry;
 	 * everything else is the default.
 	 *
@@ -399,7 +400,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'navigationActiveStyle' => 'rail',
 				'brandStripePlacement' => 'header-and-login',
 				'loginWatermark' => true,
-				'headerStyle' => 'dark',
+				'headerStyle' => 'workplace',
 				'brandStripeEdge' => 'top',
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
@@ -410,7 +411,6 @@ class LayoutOptionsServiceTest extends TestCase {
 			expected: [
 				'workplace-layout',
 				'header-workplace',
-				'header-dark',
 				'brand-stripe',
 				'brand-stripe-top',
 				'navigation-width',
@@ -832,7 +832,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testMailCalendarAndDeckGetTheirOwnStylesheet(): void {
-		foreach (['mail', 'calendar', 'deck', 'files', 'tables'] as $app) {
+		foreach (['mail', 'calendar', 'deck', 'files', 'tables', 'settings'] as $app) {
 			$this->assertSame(
 				expected: ['workplace-apps/' . $app],
 				actual: $this->appSheets(tokenSet: 'zuiddrecht', appId: $app)

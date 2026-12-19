@@ -206,4 +206,15 @@ class LoginGridTest extends TestCase {
 		$this->assertFalse(condition: LoginGrid::isPlaced(widget: ['gridHeight' => LoginGrid::MAX_ROW + 1]));
 		$this->assertTrue(condition: LoginGrid::isPlaced(widget: ['gridY' => LoginGrid::MAX_ROW, 'gridHeight' => LoginGrid::MAX_ROW]));
 	}//end testMalformedAndOffGridWidgetsAreDropped()
+
+	/**
+	 * A widgets entry that is not a list (a map, a string) gives no grid.
+	 *
+	 * @return void
+	 */
+	public function testAWidgetsEntryThatIsNotAListGivesNoGrid(): void {
+		$map = ['grid' => ['widgets' => ['one' => ['widgetKey' => 'contact']]]];
+		$this->assertNull(actual: LoginGrid::fromSource(source: $map, language: 'nl'));
+		$this->assertNull(actual: LoginGrid::fromSource(source: ['grid' => ['widgets' => 'contact']], language: 'nl'));
+	}//end testAWidgetsEntryThatIsNotAListGivesNoGrid()
 }//end class

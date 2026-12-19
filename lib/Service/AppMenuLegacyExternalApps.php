@@ -74,22 +74,11 @@ class AppMenuLegacyExternalApps {
 			return 0;
 		}
 
-		$moved = $this->moved(l: $l);
 		$current = ($this->settings->defaults()['externalApps'] ?? []);
-		$taken = array_column($current, 'id');
-		$added = 0;
-		foreach ($moved as $app) {
-			if (in_array($app['id'], $taken, true) === true) {
-				continue;
-			}
-
-			$app['order'] = count($current);
-			$current[] = $app;
-			$added++;
-		}
-
+		$merged = $this->withMoved(current: $current, moved: $this->moved(l: $l));
+		$added = (count($merged) - count($current));
 		if ($added > 0) {
-			$this->settings->saveDefaults(values: ['externalApps' => $current], known: []);
+			$this->settings->saveDefaults(values: ['externalApps' => $merged], known: []);
 		}
 
 		foreach ([ExternalApps::CONFIG_KEY, OpenProjectModules::URL_KEY, OpenProjectModules::MODULES_KEY] as $key) {
@@ -100,6 +89,28 @@ class AppMenuLegacyExternalApps {
 
 		return $added;
 	}//end migrateOnce()
+
+	/**
+	 * The external apps with the moved ones added at the end; one whose id is already there is skipped.
+	 *
+	 * @param array<int, array<string, mixed>> $current The external apps the menu settings hold.
+	 * @param array<int, array<string, mixed>> $moved The apps of the admin page, as external apps.
+	 *
+	 * @return array<int, array<string, mixed>> The external apps, the new ones last, each with its order.
+	 */
+	private function withMoved(array $current, array $moved): array {
+		$taken = array_column($current, 'id');
+		foreach ($moved as $app) {
+			if (in_array($app['id'], $taken, true) === true) {
+				continue;
+			}
+
+			$app['order'] = count($current);
+			$current[] = $app;
+		}
+
+		return $current;
+	}//end withMoved()
 
 	/**
 	 * The admin page's apps as external apps of the menu settings; one whose address the menu

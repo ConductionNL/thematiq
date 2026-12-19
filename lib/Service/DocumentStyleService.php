@@ -177,7 +177,7 @@ class DocumentStyleService {
 	 *
 	 * @spec openspec/specs/document-house-style/spec.md
 	 */
-	private function resolveValue(?string $value, array $tokens): ?string {
+	private function resolveValue(string|null $value, array $tokens): string|null {
 		for ($hop = 0; $hop < 10 && $value !== null; $hop++) {
 			if (preg_match('/^var\(\s*(--[\w-]+)\s*(?:,\s*(.+))?\)$/s', trim($value), $match) !== 1) {
 				return trim((string)preg_replace('/\s+/', ' ', $value));

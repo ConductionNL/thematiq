@@ -154,26 +154,48 @@ final class AppMenuExternalApp {
 			return null;
 		}
 
-		$clean = [];
-		$ids = [];
-		foreach ($apps as $index => $app) {
-			if (is_array($app) === false) {
-				return null;
-			}
-
-			$one = self::clean(app: $app, index: $index);
-			if ($one === null || isset($ids[$one['id']]) === true) {
-				return null;
-			}
-
-			$ids[$one['id']] = true;
-			$clean[] = $one;
+		$clean = array_map(static fn (mixed $app, int $index) => self::cleanOne(app: $app, index: $index), $apps, array_keys($apps));
+		if (self::distinct(clean: $clean) === false) {
+			return null;
 		}
 
 		usort($clean, static fn (array $a, array $b): int => ($a['order'] <=> $b['order']));
 
 		return $clean;
 	}//end cleanList()
+
+	/**
+	 * One external app of a list, checked; null when it is not an app row or not allowed.
+	 *
+	 * @param mixed $app The app as sent.
+	 * @param int $index Its position in the list.
+	 *
+	 * @return array<string, mixed>|null The clean app.
+	 */
+	private static function cleanOne(mixed $app, int $index): ?array {
+		if (is_array($app) === false) {
+			return null;
+		}
+
+		return self::clean(app: $app, index: $index);
+	}//end cleanOne()
+
+	/**
+	 * Whether every app of a checked list passed and no two share an id.
+	 *
+	 * @param array<int, array<string, mixed>|null> $clean The checked apps.
+	 *
+	 * @return bool True when all are clean and distinct.
+	 *
+	 * @psalm-assert-if-true list<array<string, mixed>> $clean
+	 */
+	private static function distinct(array $clean): bool {
+		if (in_array(null, $clean, true) === true) {
+			return false;
+		}
+
+		return count(array_unique(array_column($clean, 'id'))) === count($clean);
+	}//end distinct()
 
 	/**
 	 * One external app checked: an id is made when none is given.
@@ -183,32 +205,74 @@ final class AppMenuExternalApp {
 	 *
 	 * @return array<string, mixed>|null The clean app, or null when it is not allowed.
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) - one condition per field of the app.
 	 * @SuppressWarnings(PHPMD.StaticAccess) - AppMenuExternalAppFields holds the fields' pure value rules.
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
 	 */
 	public static function clean(array $app, int $index): ?array {
-		$id = ($app['id'] ?? '');
-		if ($id === '') {
-			$id = bin2hex(random_bytes(6));
-		}
-
-		$title = AppMenuExternalAppFields::words(value: ($app['title'] ?? null), max: 60);
-		$payoff = AppMenuExternalAppFields::words(value: ($app['payoff'] ?? ''), max: 80);
-		$url = AppMenuExternalAppFields::address(value: ($app['url'] ?? null));
-		$icon = self::icon(value: ($app['icon'] ?? null));
-		$visible = ($app['visible'] ?? true);
-		$order = filter_var(($app['order'] ?? $index), FILTER_VALIDATE_INT);
-		if (is_string($id) === false || preg_match('/^[a-z0-9_-]{1,40}$/', $id) !== 1
-			|| $title === null || $title === '' || $payoff === null || $url === null || $icon === null
-			|| is_bool($visible) === false || is_int($order) === false
-		) {
+		$clean = [
+			'id'      => self::appId(id: ($app['id'] ?? '')),
+			'title'   => AppMenuExternalAppFields::words(value: ($app['title'] ?? null), max: 60),
+			'payoff'  => AppMenuExternalAppFields::words(value: ($app['payoff'] ?? ''), max: 80),
+			'url'     => AppMenuExternalAppFields::address(value: ($app['url'] ?? null)),
+			'icon'    => self::icon(value: ($app['icon'] ?? null)),
+			'visible' => ($app['visible'] ?? true),
+			'order'   => filter_var(($app['order'] ?? $index), FILTER_VALIDATE_INT),
+		];
+		if (self::allowed(app: $clean) === false) {
 			return null;
 		}
 
-		return ['id' => $id, 'title' => $title, 'payoff' => $payoff, 'url' => $url, 'icon' => $icon, 'visible' => $visible, 'order' => $order];
+		return $clean;
 	}//end clean()
+
+
+	/**
+	 * The id as sent, or a new one when none is given.
+	 *
+	 * @param mixed $id The id as sent.
+	 *
+	 * @return mixed The id to check.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
+	 */
+	private static function appId(mixed $id): mixed {
+		if ($id === '') {
+			return bin2hex(random_bytes(6));
+		}
+
+		return $id;
+	}//end appId()
+
+
+	/**
+	 * Whether every field of a checked app holds an allowed value.
+	 *
+	 * @param array<string, mixed> $app The app with its fields checked.
+	 *
+	 * @return bool True when the app is allowed.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
+	 */
+	private static function allowed(array $app): bool {
+		return in_array(null, $app, true) === false && $app['title'] !== ''
+			&& self::validId(id: $app['id']) === true
+			&& is_bool($app['visible']) === true && is_int($app['order']) === true;
+	}//end allowed()
+
+
+	/**
+	 * Whether an id is 1 to 40 lowercase letters, digits, dashes or underscores.
+	 *
+	 * @param mixed $id The id.
+	 *
+	 * @return bool True when it is.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
+	 */
+	private static function validId(mixed $id): bool {
+		return is_string($id) === true && preg_match('/^[a-z0-9_-]{1,40}$/', $id) === 1;
+	}//end validId()
 
 
 	/**
@@ -234,6 +298,17 @@ final class AppMenuExternalApp {
 			}
 		}
 
+		return self::firstText(value: $value);
+	}//end inLanguage()
+
+	/**
+	 * The first non-empty text of a language map, else an empty string.
+	 *
+	 * @param array<string, string> $value The map.
+	 *
+	 * @return string The text.
+	 */
+	private static function firstText(array $value): string {
 		foreach ($value as $text) {
 			if ($text !== '') {
 				return $text;
@@ -241,7 +316,7 @@ final class AppMenuExternalApp {
 		}
 
 		return '';
-	}//end inLanguage()
+	}//end firstText()
 
 
 	/**
@@ -286,19 +361,41 @@ final class AppMenuExternalApp {
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
 	 */
-	private static function icon(mixed $value): ?array {
+	private static function icon(mixed $value): array|null {
 		if (is_array($value) === false || count($value) !== 1) {
 			return null;
 		}
 
+		return (self::libraryIcon(value: $value) ?? self::uploadIcon(value: $value));
+	}//end icon()
+
+	/**
+	 * `{library: <name>}` when the value names an icon of the library.
+	 *
+	 * @param array<array-key, mixed> $value The icon.
+	 *
+	 * @return array<string, string>|null The icon.
+	 */
+	private static function libraryIcon(array $value): array|null {
 		if (is_string($value['library'] ?? null) === true && isset(self::icons()[$value['library']]) === true) {
 			return ['library' => $value['library']];
 		}
 
+		return null;
+	}//end libraryIcon()
+
+	/**
+	 * `{upload: <id>}` when the value carries a well formed uploaded icon id.
+	 *
+	 * @param array<array-key, mixed> $value The icon.
+	 *
+	 * @return array<string, string>|null The icon.
+	 */
+	private static function uploadIcon(array $value): array|null {
 		if (is_string($value['upload'] ?? null) === true && preg_match(AppMenuIcons::ID_PATTERN, $value['upload']) === 1) {
 			return ['upload' => $value['upload']];
 		}
 
 		return null;
-	}//end icon()
+	}//end uploadIcon()
 }//end class

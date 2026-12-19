@@ -75,6 +75,10 @@ use RuntimeException;
  * @uses   \OCA\Thematiq\Service\TokensStudioSets
  * @uses   \OCA\Thematiq\Service\AdaptedToken
  * @uses   \OCA\Thematiq\Service\ColourRgba
+ * @uses   \OCA\Thematiq\Service\ColourBlend
+ * @uses   \OCA\Thematiq\Service\ContrastActionCheck
+ * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
+ * @uses   \OCA\Thematiq\Service\CssVarResolver
  */
 class TokenSetConverterSeededGoldenTest extends TestCase {
 

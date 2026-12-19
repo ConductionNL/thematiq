@@ -214,7 +214,7 @@ class AppBrandService {
 	 *
 	 * @spec openspec/specs/per-app-theming/spec.md
 	 */
-	public function brandFor(?string $appId): ?array {
+	public function brandFor(string|null $appId): array|null {
 		if ($appId === null || $appId === '') {
 			return null;
 		}

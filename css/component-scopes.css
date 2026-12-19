@@ -1163,14 +1163,21 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 	pointer-events: none;
 }
 
-/* The bell's panel shares the create menu's radius, hairline and shadow. */
+/* The bell's panel shares the create menu's radius, hairline and shadow.
+ * nldesign sets read the radius tokens in nldesign/element-overrides.css. */
 :where(body:not(#body-login)) #header #notifications .header-menu__wrapper {
+	box-sizing: border-box;
+	width: var(--thematiq-notification-panel-width, auto);
+	max-width: calc(100vw - 16px);
 	border: 1px solid var(--color-border);
 	border-radius: var(
-		--thematiq-menu-radius,
-		var(--border-radius-container-large, 12px)
+		--thematiq-notification-panel-radius,
+		var(--thematiq-menu-radius, var(--border-radius-container-large, 12px))
 	);
-	box-shadow: var(--thematiq-menu-shadow, 0 8px 24px rgba(27, 28, 29, 0.12));
+	box-shadow: var(
+		--thematiq-notification-panel-shadow,
+		var(--thematiq-menu-shadow, 0 8px 24px rgba(27, 28, 29, 0.12))
+	);
 }
 
 /* The notifications app gives its content a fixed 350px, so a set that sizes
@@ -1179,6 +1186,33 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
  * width; a panel sized by its content keeps its 350px. */
 :where(body:not(#body-login)) #header #notifications .header-menu__content {
 	min-width: 100%;
+}
+
+/* A notification's action is a primary NcButton inside #header, and nldesign/element-overrides.css paints
+ * everything under #header with the bar's text colour (!important), so the button and its label took the
+ * bar's white: white on a set's white action ground in the light, and a pale label on it in the dark
+ * (1.29:1). A set's own bar rule for the bell's buttons reaches them too (conduction-new: specificity
+ * 4,2,1), hence the :not(#x):not(#y) pins. The button takes the set's action ink, hovered or focused its
+ * hover ink, both falling back to Nextcloud's primary text; the label follows the button. */
+:where(body:not(#body-login)) #header:not(#x):not(#y) #notifications .notification-actions .button-vue.button-vue {
+	color: var(--thematiq-notification-action-ink, var(--color-primary-element-text)) !important;
+}
+
+:where(body:not(#body-login))
+	#header:not(#x):not(#y)
+	#notifications
+	.notification-actions
+	.button-vue.button-vue:is(:hover, :focus-visible) {
+	color: var(--thematiq-notification-action-hover-ink, var(--color-primary-element-text)) !important;
+}
+
+:where(body:not(#body-login))
+	#header
+	#notifications
+	.notification-actions
+	.button-vue
+	:is(.button-vue__wrapper, .button-vue__text) {
+	color: inherit !important;
 }
 
 /* Nextcloud pins the bell's wrapper to the viewport's right edge, so on a
@@ -1223,5 +1257,19 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 		width: auto;
 		min-width: 0;
 		max-width: calc(100vw - 16px);
+	}
+}
+
+/* The bell's sheet on a phone keeps the panel's corners unless a set gives
+ * it its own (conduction-new: square top, flush under the bar). */
+@media (max-width: 719px) {
+	:where(body:not(#body-login)) #header #notifications .header-menu__wrapper {
+		border-radius: var(
+			--thematiq-notification-sheet-radius,
+			var(
+				--thematiq-notification-panel-radius,
+				var(--thematiq-menu-radius, var(--border-radius-container-large, 12px))
+			)
+		);
 	}
 }

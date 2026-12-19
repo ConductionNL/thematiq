@@ -42,14 +42,14 @@ function declsOf(sheet, selector) {
 }
 
 describe('same-shell-every-page 6.3: the app pages as the boards draw them', () => {
-	it("Mail's New message is 34px, like the shared new-item button (MlInbox)", () => {
+	it("Mail's New message is the outlined 48px button of the board (MlInbox)", () => {
 		const decls = declsOf(
 			'css/workplace-apps/mail.css',
-			':is(#content, #content-vue).app-mail .mail-navigation__new-message-button .button-vue--vue-secondary',
+			':is(#content, #content-vue).app-mail .mail-navigation__new-message-button .button-vue',
 		)
 		expect(decls).toMatchObject({
-			'min-height': '34px !important',
-			height: '34px !important',
+			'min-height': '48px !important',
+			height: '48px !important',
 		})
 	})
 
@@ -130,7 +130,10 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 				'css/header-workplace.css',
 				'body:not(#body-login) #header[data-thematiq-pins-titled] .unified-search-menu',
 			),
-		).toEqual({ 'flex-basis': '352px', 'max-width': '352px' })
+		).toEqual({
+			'flex-basis': 'var(--thematiq-bar-search-titled-width, 352px)',
+			'max-width': 'var(--thematiq-bar-search-titled-width, 352px)',
+		})
 	})
 
 	it('only the search field gives way, so the bar stays inside the window (REVIEW-THEMATIQ 16)', () => {

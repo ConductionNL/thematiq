@@ -123,23 +123,32 @@ final class LoginGrid {
 			return self::fromAside(source: $source, language: $language);
 		}
 
-		$widgets = [];
-		$listed = ($grid['widgets'] ?? null);
-		if (is_array($listed) === true && array_is_list($listed) === true) {
-			foreach ($listed as $index => $widget) {
-				$one = self::widget(widget: $widget, index: $index, language: $language, now: ($now ?? new DateTimeImmutable()));
-				if ($one !== null && count($widgets) < self::MAX_WIDGETS) {
-					$widgets[] = $one;
-				}
-			}
-		}
-
+		$widgets = self::widgets(listed: ($grid['widgets'] ?? null), context: [$language, ($now ?? new DateTimeImmutable())]);
 		if ($widgets === []) {
 			return null;
 		}
 
 		return ['formSide' => self::formSide(side: ($grid['formSide'] ?? null)), 'widgets' => $widgets];
 	}//end fromSource()
+
+	/**
+	 * The valid widgets of a listed grid, at most {@see self::MAX_WIDGETS}.
+	 *
+	 * @param mixed                              $listed  The widgets list of the source.
+	 * @param array{0: string, 1: DateTimeImmutable} $context The language to pick the copy in and the current time.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function widgets(mixed $listed, array $context): array {
+		$valid = [];
+		if (is_array($listed) === true && array_is_list($listed) === true) {
+			foreach ($listed as $index => $widget) {
+				$valid[] = self::widget(entry: ['widget' => $widget, 'index' => $index], context: $context);
+			}
+		}
+
+		return array_slice(array_values(array_filter($valid)), 0, self::MAX_WIDGETS);
+	}//end widgets()
 
 	/**
 	 * The grid of an aside: the figures across the panel, the feature under them.
@@ -200,14 +209,40 @@ final class LoginGrid {
 	 * One widget, or null when its type is not a public login widget, it
 	 * lies off the grid, or it has nothing to show in the page's language.
 	 *
-	 * @param mixed $widget One entry of `widgets`.
-	 * @param int|string $index Its position, for a default id.
-	 * @param string $language The request's language.
-	 * @param DateTimeImmutable $now The moment the page is drawn.
+	 * @param array{widget: mixed, index: int|string} $entry One entry of `widgets` and its position, for a default id.
+	 * @param array{0: string, 1: DateTimeImmutable} $context The request's language and the moment the page is drawn.
 	 *
 	 * @return array<string, mixed>|null The widget.
 	 */
-	private static function widget(mixed $widget, int|string $index, string $language, DateTimeImmutable $now): ?array {
+	private static function widget(array $entry, array $context): array|null {
+		$widget = $entry['widget'];
+		$index = $entry['index'];
+		$parts = self::keyAndProps(widget: $widget);
+		if ($parts === null) {
+			return null;
+		}
+
+		[$key, $given] = $parts;
+
+		$props = self::props(key: $key, props: $given, context: $context);
+		$place = self::place(widget: $widget);
+		if ($props === null || $place === null) {
+			return null;
+		}
+
+		$id = self::widgetId(id: ($widget['id'] ?? null), fallback: $key . '-' . $index);
+
+		return ['id' => $id, 'widgetKey' => $key] + $place + ['props' => $props];
+	}//end widget()
+
+	/**
+	 * The widget key and its props, when the entry has both in the right shape.
+	 *
+	 * @param mixed $widget One entry of `widgets`.
+	 *
+	 * @return array{0: string, 1: array<string, mixed>}|null The key and props.
+	 */
+	private static function keyAndProps(mixed $widget): array|null {
 		if (is_array($widget) === false) {
 			return null;
 		}
@@ -218,19 +253,24 @@ final class LoginGrid {
 			return null;
 		}
 
-		$props = self::props(key: $key, props: $given, language: $language, now: $now);
-		$place = self::place(widget: $widget);
-		if ($props === null || $place === null) {
-			return null;
+		return [$key, $given];
+	}//end keyAndProps()
+
+	/**
+	 * The widget id when it is a valid slug, else the fallback.
+	 *
+	 * @param mixed  $id       The id of the source.
+	 * @param string $fallback The id to use when the given one is not a valid slug.
+	 *
+	 * @return string
+	 */
+	private static function widgetId(mixed $id, string $fallback): string {
+		if (is_string($id) === true && preg_match('/^[a-z0-9][a-z0-9-]{0,39}$/', $id) === 1) {
+			return $id;
 		}
 
-		$id = ($widget['id'] ?? null);
-		if (is_string($id) === false || preg_match('/^[a-z0-9][a-z0-9-]{0,39}$/', $id) !== 1) {
-			$id = $key . '-' . $index;
-		}
-
-		return ['id' => $id, 'widgetKey' => $key] + $place + ['props' => $props];
-	}//end widget()
+		return $fallback;
+	}//end widgetId()
 
 	/**
 	 * Whether a widget lies on the grid.
@@ -259,19 +299,7 @@ final class LoginGrid {
 			'gridWidth' => ($widget['gridWidth'] ?? self::COLUMNS),
 			'gridHeight' => ($widget['gridHeight'] ?? 1),
 		];
-		foreach ($place as $value) {
-			if (is_int($value) === false) {
-				return null;
-			}
-		}
-
-		$column = $place['gridX'];
-		$width = $place['gridWidth'];
-		if ($column < 0 || $width < 1 || $column + $width > self::COLUMNS) {
-			return null;
-		}
-
-		if ($place['gridY'] < 0 || $place['gridY'] > self::MAX_ROW || $place['gridHeight'] < 1 || $place['gridHeight'] > self::MAX_ROW) {
+		if (self::wholeNumbers(place: $place) === false || self::fits(place: $place) === false) {
 			return null;
 		}
 
@@ -279,18 +307,55 @@ final class LoginGrid {
 	}//end place()
 
 	/**
+	 * Whether every coordinate of a place is a whole number.
+	 *
+	 * @param array<string, mixed> $place The place.
+	 *
+	 * @return bool True when they all are.
+	 */
+	private static function wholeNumbers(array $place): bool {
+		return array_filter($place, static fn (mixed $value): bool => is_int($value) === false) === [];
+	}//end wholeNumbers()
+
+	/**
+	 * Whether a place lies inside the grid's columns and rows.
+	 *
+	 * @param array{gridX: int, gridY: int, gridWidth: int, gridHeight: int} $place The place.
+	 *
+	 * @return bool True when it does.
+	 */
+	private static function fits(array $place): bool {
+		$column = $place['gridX'];
+		$width = $place['gridWidth'];
+		return $column >= 0 && $width >= 1 && $column + $width <= self::COLUMNS
+			&& self::inRows(row: $place['gridY'], height: $place['gridHeight']) === true;
+	}//end fits()
+
+	/**
+	 * Whether a row and a height lie inside the grid's rows.
+	 *
+	 * @param int $row The first row.
+	 * @param int $height The number of rows.
+	 *
+	 * @return bool True when they do.
+	 */
+	private static function inRows(int $row, int $height): bool {
+		return $row >= 0 && $row <= self::MAX_ROW && $height >= 1 && $height <= self::MAX_ROW;
+	}//end inRows()
+
+	/**
 	 * A widget's props in the page's language, by type.
 	 *
 	 * @param string $key The widget type.
 	 * @param array<array-key, mixed> $props The configured props.
-	 * @param string $language The request's language.
-	 * @param DateTimeImmutable $now The moment the page is drawn.
+	 * @param array{0: string, 1: DateTimeImmutable} $context The request's language and the moment the page is drawn.
 	 *
 	 * @return array<string, mixed>|null The props, or null for an unknown type or nothing to show.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginAside and LoginWidgetProps hold the widgets' pure value rules.
 	 */
-	private static function props(string $key, array $props, string $language, DateTimeImmutable $now): ?array {
+	private static function props(string $key, array $props, array $context): ?array {
+		[$language, $now] = $context;
 		if ($key === self::FIGURES) {
 			$figures = LoginAside::figures(listed: ($props['figures'] ?? null), language: $language);
 			if ($figures === []) {

@@ -182,7 +182,7 @@ class AppThemingService {
 	 *
 	 * @spec openspec/specs/per-app-theming/spec.md
 	 */
-	public function resolveAppIdFromPath(?string $pathInfo): ?string {
+	public function resolveAppIdFromPath(string|null $pathInfo): string|null {
 		if ($pathInfo === null || $pathInfo === '') {
 			return null;
 		}

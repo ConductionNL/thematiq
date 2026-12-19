@@ -168,7 +168,7 @@ class LoginGridController extends Controller {
 	 *
 	 * @return array<array-key, mixed>|null The grid.
 	 */
-	private function defaultGrid(array $login): ?array {
+	private function defaultGrid(array $login): array|null {
 		if (is_array($login['grid'] ?? null) === true) {
 			return $login['grid'];
 		}
@@ -178,6 +178,17 @@ class LoginGridController extends Controller {
 			return null;
 		}
 
+		return ['formSide' => 'start', 'widgets' => $this->asideWidgets(aside: $aside)];
+	}//end defaultGrid()
+
+	/**
+	 * The full-width widgets an aside stands for: its figures, then its feature.
+	 *
+	 * @param array<array-key, mixed> $aside The set's `aside` block.
+	 *
+	 * @return array<int, mixed> The widgets.
+	 */
+	private function asideWidgets(array $aside): array {
 		$widgets = [];
 		if (is_array($aside['figures'] ?? null) === true) {
 			$widgets[] = $this->fullWidth(id: 'figures', key: LoginGrid::FIGURES, row: 0, props: ['figures' => $aside['figures']]);
@@ -187,8 +198,8 @@ class LoginGridController extends Controller {
 			$widgets[] = $this->fullWidth(id: 'feature', key: LoginGrid::FEATURE, row: count($widgets), props: $aside['feature']);
 		}
 
-		return ['formSide' => 'start', 'widgets' => $widgets];
-	}//end defaultGrid()
+		return $widgets;
+	}//end asideWidgets()
 
 	/**
 	 * A widget across the panel on one row, its props as written.

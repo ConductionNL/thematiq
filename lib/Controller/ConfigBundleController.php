@@ -246,7 +246,7 @@ class ConfigBundleController extends Controller {
 	 *
 	 * @spec openspec/specs/config-portability/spec.md
 	 */
-	private function validateUploadedFile(): ?JSONResponse {
+	private function validateUploadedFile(): JSONResponse|null {
 		$file = $this->request->getUploadedFile(key: 'file');
 		if (empty($file) === true || isset($file['tmp_name']) === false) {
 			return new JSONResponse(['error' => 'No file uploaded'], 400);

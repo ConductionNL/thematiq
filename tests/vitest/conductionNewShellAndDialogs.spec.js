@@ -74,20 +74,26 @@ describe('conduction-new shell, navigation button and dialogs', () => {
 		const b = declsFor((s) =>
 			s.endsWith('.cn-app-nav__primary-action) .button-vue'),
 		)
-		expect(b['height']).toMatch(/^44px/)
+		expect(b['height']).toMatch(/^var\(--thematiq-nav-new-height\)/)
+		expect(declsFor((s) => s === ':root')['--thematiq-nav-new-height']).toBe(
+			'44px',
+		)
 		expect(b['border-radius']).toMatch(/^6px/)
 	})
 
-	it('draws navigation entries 34px high, square, 8px in', () => {
-		const e = declsFor((s) =>
-			s.endsWith('.app-navigation-entry, .app-navigation-entry-link)'),
+	it('draws navigation entries with a 6px corner and 12px in, through the shared row rule', () => {
+		const root = declsFor((s) => s === ':root')
+		expect(root['--thematiq-nav-radius']).toBe('6px')
+		expect(root['--thematiq-nav-active-radius']).toBe('0 6px 6px 0')
+		const list = declsFor((s) =>
+			s.endsWith('.app-navigation__list, .app-navigation-list)'),
 		)
-		expect(e['height']).toMatch(/^var\(--tq-row\)/)
-		expect(e['border-radius']).toMatch(/^0/)
+		expect(list['padding-inline']).toMatch(/^12px/)
 	})
 
 	it('draws the backdrop as a cobalt-900 layer at 0.6 opacity, not an rgba fill', () => {
-		expect(declsFor((s) => s === '.modal-mask')['background-color']).toBe(
+		// The mask is cleared through the shared dialog token (theme.css).
+		expect(declsFor((s) => s === ':root')['--thematiq-dialog-backdrop']).toBe(
 			'transparent',
 		)
 		const d = declsFor((s) => s === '.modal-mask::before')

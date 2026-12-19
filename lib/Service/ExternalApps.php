@@ -163,28 +163,7 @@ class ExternalApps {
 	 * @spec openspec/specs/external-apps-in-the-app-menu/spec.md#requirement-the-apps-menu-lists-the-external-apps-from-menu-settings
 	 */
 	public function save(array $urls): array {
-		$refused = [];
-		$clean = [];
-		foreach ($urls as $key => $url) {
-			$key = (string)$key;
-			if ($key !== self::OPENPROJECT && isset(self::APPS[$key]) === false) {
-				continue;
-			}
-
-			if (is_string($url) === false) {
-				$url = '';
-			}
-
-			$url = trim($url);
-			$normalized = $this->openProject->normalize(value: $url);
-			if ($url !== '' && $normalized === null) {
-				$refused[] = $key;
-				continue;
-			}
-
-			$clean[$key] = ($normalized ?? '');
-		}
-
+		[$clean, $refused] = $this->normalizeAll(urls: $urls);
 		if ($refused !== []) {
 			return $refused;
 		}
@@ -204,6 +183,51 @@ class ExternalApps {
 
 		return [];
 	}//end save()
+
+	/**
+	 * Normalize every address of a save, by key, and collect the keys that were refused.
+	 *
+	 * @param array<mixed> $urls The addresses by key.
+	 *
+	 * @return array{0: array<string, string>, 1: array<int, string>} The clean addresses and the refused keys.
+	 */
+	private function normalizeAll(array $urls): array {
+		$refused = [];
+		$clean   = [];
+		foreach ($this->knownAddresses(urls: $urls) as $key => $url) {
+			$normalized = $this->openProject->normalize(value: $url);
+			if ($url !== '' && $normalized === null) {
+				$refused[] = $key;
+				continue;
+			}
+
+			$clean[$key] = ($normalized ?? '');
+		}
+
+		return [$clean, $refused];
+	}//end normalizeAll()
+
+	/**
+	 * The trimmed string addresses of the known apps; other keys are left out, other values read as empty.
+	 *
+	 * @param array<mixed> $urls The addresses by key.
+	 *
+	 * @return array<string, string>
+	 */
+	private function knownAddresses(array $urls): array {
+		$known = [];
+		foreach ($urls as $key => $url) {
+			$key = (string)$key;
+			if ($key === self::OPENPROJECT || isset(self::APPS[$key]) === true) {
+				$known[$key] = '';
+				if (is_string($url) === true) {
+					$known[$key] = trim($url);
+				}
+			}
+		}
+
+		return $known;
+	}//end knownAddresses()
 
 	/**
 	 * The stored addresses of the known apps that are http or https, in the order of APPS.

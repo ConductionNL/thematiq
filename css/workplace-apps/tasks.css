@@ -42,7 +42,9 @@
 }
 
 @media (prefers-color-scheme: dark) {
-	:is(#content, #content-vue).app-tasks:not(:is([data-theme-light] *, [data-theme-light-highcontrast] *)) {
+	:is(#content, #content-vue).app-tasks:not(
+			:is([data-theme-light] *, [data-theme-light-highcontrast] *)
+		) {
 		--ta-panel: var(--c-cobalt-800, var(--color-main-background));
 		--ta-header: var(--c-cobalt-700, var(--color-primary-element-light));
 		--ta-hover: var(--c-cobalt-700, var(--color-background-hover));
@@ -60,7 +62,10 @@
 	}
 }
 
-:is(#content, #content-vue).app-tasks:is([data-theme-dark] *, [data-theme-dark-highcontrast] *) {
+:is(#content, #content-vue).app-tasks:is(
+		[data-theme-dark] *,
+		[data-theme-dark-highcontrast] *
+	) {
 	--ta-panel: var(--c-cobalt-800, var(--color-main-background));
 	--ta-header: var(--c-cobalt-700, var(--color-primary-element-light));
 	--ta-hover: var(--c-cobalt-700, var(--color-background-hover));
@@ -78,7 +83,8 @@
 }
 
 /* Focus: one orange ring on every interactive element of the app. */
-:is(#content, #content-vue).app-tasks :is(button, a, input, [tabindex], [role='checkbox']):focus-visible {
+:is(#content, #content-vue).app-tasks
+	:is(button, a, input, [tabindex], [role='checkbox']):focus-visible {
 	outline: 2px solid var(--c-orange-knvb, var(--color-primary-element));
 	outline-offset: 2px;
 }
@@ -117,7 +123,9 @@
 	gap: 1px;
 }
 
-:is(#content, #content-vue).app-tasks #app-navigation-vue .app-navigation-entry__icon-bullet {
+:is(#content, #content-vue).app-tasks
+	#app-navigation-vue
+	.app-navigation-entry__icon-bullet {
 	width: 14px;
 	height: 16px;
 	padding: 0;
@@ -126,21 +134,27 @@
 }
 
 /* The app paints a list's colour as a round child inside the bullet; the boards fill the hex. */
-:is(#content, #content-vue).app-tasks :is(.app-navigation-entry__icon-bullet, .heading__icon-bullet) > div {
+:is(#content, #content-vue).app-tasks
+	:is(.app-navigation-entry__icon-bullet, .heading__icon-bullet)
+	> div {
 	width: 100%;
 	height: 100%;
 	border-radius: 0;
 }
 
 /* Navigation icons sit in a 44px cell, cobalt-500; labels 15px cobalt-700 (TaList, TaWeek). */
-:is(#content, #content-vue).app-tasks #app-navigation-vue .app-navigation-entry-icon {
+:is(#content, #content-vue).app-tasks
+	#app-navigation-vue
+	.app-navigation-entry-icon {
 	width: 44px;
 	min-width: 44px;
 	height: 44px;
 	color: var(--ta-accent);
 }
 
-:is(#content, #content-vue).app-tasks #app-navigation-vue .app-navigation-entry__name {
+:is(#content, #content-vue).app-tasks
+	#app-navigation-vue
+	.app-navigation-entry__name {
 	font-size: 15px;
 	color: var(--ta-ink);
 }
@@ -156,7 +170,10 @@
 	font-size: 12px;
 }
 
-:is(#content, #content-vue).app-tasks #app-navigation-vue .active .counter-bubble__counter {
+:is(#content, #content-vue).app-tasks
+	#app-navigation-vue
+	.active
+	.counter-bubble__counter {
 	background: var(--ta-accent);
 	color: var(--ta-on-accent);
 }
@@ -194,18 +211,26 @@
 	color: var(--ta-muted);
 }
 
-:is(#content, #content-vue).app-tasks .header__input .input-field__icon--leading svg {
+:is(#content, #content-vue).app-tasks
+	.header__input
+	.input-field__icon--leading
+	svg {
 	fill: var(--ta-accent);
 }
 
-:is(#content, #content-vue).app-tasks .header :is(.filter, .sortorder) .action-item__menutoggle {
+:is(#content, #content-vue).app-tasks
+	.header
+	:is(.filter, .sortorder)
+	.action-item__menutoggle {
 	--button-size: 44px;
 	width: 44px;
 	height: 44px;
 	color: var(--ta-accent);
 }
 
-:is(#content, #content-vue).app-tasks .header__input .input-field__input::placeholder {
+:is(#content, #content-vue).app-tasks
+	.header__input
+	.input-field__input::placeholder {
 	color: var(--ta-accent);
 	opacity: 1;
 }
@@ -369,7 +394,9 @@
 	color: var(--ta-muted);
 }
 
-:is(#content, #content-vue).app-tasks .task-body__icons :is(.action-item__menutoggle, .button-vue) {
+:is(#content, #content-vue).app-tasks
+	.task-body__icons
+	:is(.action-item__menutoggle, .button-vue) {
 	--button-size: 44px;
 	width: 44px;
 	height: 44px;
@@ -400,14 +427,17 @@
 	padding: 12px 58px 8px 8px !important;
 }
 
-:is(#content, #content-vue).app-tasks :is(.app-sidebar-header__tertiary-actions, .app-sidebar-header .task-checkbox) {
+:is(#content, #content-vue).app-tasks
+	:is(.app-sidebar-header__tertiary-actions, .app-sidebar-header .task-checkbox) {
 	width: 44px;
 	height: 44px;
 	min-width: 44px;
 	margin: 0;
 }
 
-:is(#content, #content-vue).app-tasks .app-sidebar-header__menu :is(.v-popper, button) {
+:is(#content, #content-vue).app-tasks
+	.app-sidebar-header__menu
+	:is(.v-popper, button) {
 	width: 44px;
 	height: 44px;
 }
@@ -453,7 +483,10 @@
 	border-bottom: 1px solid var(--ta-rule);
 }
 
-:is(#content, #content-vue).app-tasks #app-sidebar-vue .app-sidebar-tabs__nav > .app-sidebar-tabs__tab {
+:is(#content, #content-vue).app-tasks
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> .app-sidebar-tabs__tab {
 	flex-direction: column;
 	gap: 4px;
 	min-height: 56px !important;
@@ -507,7 +540,10 @@
 	--vs-border-color: var(--ta-field-edge);
 }
 
-:is(#content, #content-vue).app-tasks #app-sidebar-vue .property__item .v-select.select {
+:is(#content, #content-vue).app-tasks
+	#app-sidebar-vue
+	.property__item
+	.v-select.select {
 	grid-column: 1 / -1;
 	width: 100%;
 }

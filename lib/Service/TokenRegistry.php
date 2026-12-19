@@ -326,18 +326,29 @@ class TokenRegistry implements TokenRegistryInterface {
 	 *
 	 * @spec openspec/specs/nextcloud-variable-mapping/spec.md
 	 */
-	public static function mappedToken(string $tokenName): ?string {
+	public static function mappedToken(string $tokenName): string|null {
 		if (self::$mappedTokens === null) {
-			self::$mappedTokens = [];
-			foreach ((self::readJsonFile(path: self::STATUS_PATH)['variables'] ?? []) as $name => $entry) {
-				if (($entry['status'] ?? '') === 'mapped' && is_string($entry['token'] ?? null) === true) {
-					self::$mappedTokens[(string)$name] = $entry['token'];
-				}
-			}
+			self::$mappedTokens = self::loadMappedTokens();
 		}
 
 		return (self::$mappedTokens[$tokenName] ?? null);
 	}//end mappedToken()
+
+	/**
+	 * Read the mapped Nextcloud variables and their design-system tokens from the status table.
+	 *
+	 * @return array<string, string> The token per mapped variable name.
+	 */
+	private static function loadMappedTokens(): array {
+		$mapped = [];
+		foreach ((self::readJsonFile(path: self::STATUS_PATH)['variables'] ?? []) as $name => $entry) {
+			if (($entry['status'] ?? '') === 'mapped' && is_string($entry['token'] ?? null) === true) {
+				$mapped[(string)$name] = $entry['token'];
+			}
+		}
+
+		return $mapped;
+	}//end loadMappedTokens()
 
 	/**
 	 * Returns the component layer, read from the shared mapping table.

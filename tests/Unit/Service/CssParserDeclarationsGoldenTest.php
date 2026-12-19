@@ -37,6 +37,7 @@ use RecursiveIteratorIterator;
  *
  * @covers \OCA\Thematiq\Service\CssParserService
  * @covers \OCA\Thematiq\Service\CssDeclarationScanner
+ * @uses   \OCA\Thematiq\Service\CssVarResolver
  */
 class CssParserDeclarationsGoldenTest extends TestCase {
 

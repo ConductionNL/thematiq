@@ -594,9 +594,13 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 		'.calendar-edit-full',
 		// The file picker Files mounts at the end of the body.
 		'.file-picker',
+		// The action menus (the New menu among them) Files mounts at the end of the body.
+		'.action-item__popper',
 		// The mask Calendar mounts with the quick popover; calendar.css only clears its dimming
 		// while the root says that popover is open (ClEventPopover).
 		'.modal-mask',
+		// Mail's settings dialog, a large modal at the end of the body (MlSettings).
+		'.modal-wrapper--large',
 	]
 	const CONTENT = ':is(#content, #content-vue)'
 
@@ -670,6 +674,7 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 			'files.css',
 			'mail.css',
 			'notes.css',
+			'settings.css',
 			'spreed.css',
 			'tables.css',
 			'tasks.css',
@@ -967,25 +972,8 @@ describe('the app sheets hold no shared rule', () => {
 		})
 	})
 
-	it('Mail only switches the shared rail on, on its content element', () => {
-		for (const [sheet, app] of [['mail.css', 'mail']]) {
-			const sets = []
-			postcss
-				.parse(read('css/workplace-apps/' + sheet))
-				.walkDecls('--thematiq-rail', (decl) => {
-					sets.push([
-						decl.parent.selector.replace(/\s+/g, ' '),
-						decl.value,
-					])
-				})
-			expect(sets).toHaveLength(1)
-			expect(sets[0][0]).toMatch(
-				new RegExp(
-					'^:is\\(#content, #content-vue\\)\\.app-' + app + ':has\\(',
-				),
-			)
-			expect(sets[0][1]).toBe('1')
-		}
+	it('Mail draws its navigation as a 264px column and never switches the rail on', () => {
+		expect(read('css/workplace-apps/mail.css')).not.toContain('--thematiq-rail')
 		expect(read('css/workplace-apps/calendar.css')).not.toContain(
 			'--thematiq-rail',
 		)

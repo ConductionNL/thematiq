@@ -129,6 +129,17 @@ final class AppMenuPolicy {
 			return [];
 		}
 
+		return self::permitted(stored: $stored);
+	}//end stored()
+
+	/**
+	 * Of the stored entries, those still passing their rule that are not free.
+	 *
+	 * @param array<array-key, mixed> $stored The decoded stored policy.
+	 *
+	 * @return array<string, string> By personal key.
+	 */
+	private static function permitted(array $stored): array {
 		$kept = [];
 		foreach ($stored as $key => $policy) {
 			if (is_string($key) === true && self::allows(key: $key, policy: $policy) === true && $policy !== self::FREE) {
@@ -137,7 +148,7 @@ final class AppMenuPolicy {
 		}
 
 		return $kept;
-	}//end stored()
+	}//end permitted()
 
 	/**
 	 * Store a policy as sent: null makes every key free again.
@@ -193,21 +204,29 @@ final class AppMenuPolicy {
 			throw new InvalidArgumentException(self::FIELD);
 		}
 
-		$clean = [];
-		foreach ($value as $key => $policy) {
-			if (is_string($key) === false || self::allows(key: $key, policy: $policy) === false) {
-				throw new InvalidArgumentException(self::FIELD);
-			}
-
-			if ($policy !== self::FREE) {
-				$clean[$key] = $policy;
-			}
-		}
-
+		self::assertAllowed(entries: $value);
+		$clean = array_diff($value, [self::FREE]);
 		ksort($clean);
 
 		return $clean;
 	}//end strict()
+
+	/**
+	 * Refuse a policy that has a key that is not a personal key, or a policy the key does not allow.
+	 *
+	 * @param array<array-key, mixed> $entries The policy as sent, by personal key.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException Naming `personalPolicy`.
+	 */
+	private static function assertAllowed(array $entries): void {
+		foreach ($entries as $key => $policy) {
+			if (is_string($key) === false || self::allows(key: $key, policy: $policy) === false) {
+				throw new InvalidArgumentException(self::FIELD);
+			}
+		}
+	}//end assertAllowed()
 
 	/**
 	 * The policies a personal key may have.
@@ -251,17 +270,28 @@ final class AppMenuPolicy {
 			}
 
 			if ($rule === self::ADDITIVE && in_array($key, ['pinned', 'hidden'], true) === true) {
-				$merged = array_values(array_unique(array_merge($admin[$key], $own[$key])));
-				if ($key === 'pinned') {
-					$merged = array_slice($merged, 0, AppMenuSettings::MAX_PINNED);
-				}
-
-				$own[$key] = $merged;
+				$own[$key] = self::cutPinned(list: array_values(array_unique(array_merge($admin[$key], $own[$key]))), key: $key);
 			}
 		}
 
 		return $own;
 	}//end apply()
+
+	/**
+	 * The pinned list cut to the most pins; any other list as it is.
+	 *
+	 * @param array<int, mixed> $list The merged list.
+	 * @param string $key The personal key of the list.
+	 *
+	 * @return array<int, mixed> The list.
+	 */
+	private static function cutPinned(array $list, string $key): array {
+		if ($key === 'pinned') {
+			return array_slice($list, 0, AppMenuSettings::MAX_PINNED);
+		}
+
+		return $list;
+	}//end cutPinned()
 
 	/**
 	 * Of each additive list in a save, the person's own entries only: the administrator's are
@@ -276,11 +306,7 @@ final class AppMenuPolicy {
 	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-an-additive-list-keeps-the-administrators-entries-req-tqpp-003
 	 */
 	public static function ownEntries(array $clean, array $admin, array $policy): array {
-		foreach (self::LISTS as $key) {
-			if (isset($clean[$key]) === false || ($policy[$key] ?? self::FREE) !== self::ADDITIVE) {
-				continue;
-			}
-
+		foreach (self::additiveKeys(clean: $clean, policy: $policy) as $key) {
 			$own = self::withoutAdmins(own: $clean[$key], admin: $admin[$key], key: $key);
 
 			if ($key === 'pinned') {
@@ -295,6 +321,21 @@ final class AppMenuPolicy {
 
 		return $clean;
 	}//end ownEntries()
+
+	/**
+	 * The list keys that were sent and whose policy is additive.
+	 *
+	 * @param array<string, mixed> $clean The checked values.
+	 * @param array<string, string> $policy The policy, by personal key.
+	 *
+	 * @return array<int, string> The keys.
+	 */
+	private static function additiveKeys(array $clean, array $policy): array {
+		return array_filter(
+			self::LISTS,
+			static fn (string $key): bool => isset($clean[$key]) && ($policy[$key] ?? self::FREE) === self::ADDITIVE
+		);
+	}//end additiveKeys()
 
 	/**
 	 * The administrator's values of the personal keys.

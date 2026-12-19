@@ -191,7 +191,7 @@ class ThemeVersionService {
 	 *
 	 * @return array<string, mixed>|null The record, or null when absent or unreadable.
 	 */
-	private function read(ISimpleFolder $folder, string $name): ?array {
+	private function read(ISimpleFolder $folder, string $name): array|null {
 		if ($folder->fileExists($name) === false) {
 			return null;
 		}

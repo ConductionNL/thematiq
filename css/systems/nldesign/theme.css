@@ -1360,6 +1360,29 @@ button:not(.action-button):not(.cn-look-board *),
 	) !important;
 }
 
+/* The dialog backdrop, its outline and the gap and side padding of its
+ * action row, as tokens a set can change. The library sets these in scoped (0,2,0) rules
+ * that load after this sheet, so ':root body' gives (0,2,1) to win. Each
+ * default is the library's own value: a set without the token looks the
+ * same as before. */
+:root body .modal-mask {
+	--thematiq-dialog-backdrop-library: rgba(var(--backdrop-color), 0.5);
+
+	background-color: var(
+		--thematiq-dialog-backdrop,
+		var(--thematiq-dialog-backdrop-library)
+	);
+}
+
+:root body .modal-container {
+	border: var(--thematiq-dialog-border, 0 none);
+}
+
+:root body .dialog__actions {
+	gap: var(--thematiq-dialog-actions-gap, 6px);
+	padding-inline: var(--thematiq-dialog-actions-padding-inline, 0 12px);
+}
+
 .app-navigation-entry {
 	border-radius: var(
 		--nldesign-component-navigation-border-radius,

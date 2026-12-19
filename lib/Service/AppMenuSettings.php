@@ -140,10 +140,12 @@ class AppMenuSettings {
 	/**
 	 * Constructor.
 	 *
-	 * @param IConfig $config Reads and writes the values.
+	 * @param IConfig                 $config      Reads and writes the values.
+	 * @param AppMenuSetDefaults|null $setDefaults The active token set's menu values, read between the shipped values and the administrator's.
 	 */
 	public function __construct(
 		private readonly IConfig $config,
+		private readonly ?AppMenuSetDefaults $setDefaults = null,
 	) {
 	}//end __construct()
 
@@ -163,7 +165,7 @@ class AppMenuSettings {
 	 */
 	public function effective(?string $userId): array {
 		$admin = $this->defaults();
-		$settings = array_merge(self::DEFAULTS, $admin);
+		$settings = array_merge($this->base(), $admin);
 		$external = array_map(static fn (array $app): array => $app + ['own' => false], ($admin['externalApps'] ?? []));
 		if ($userId !== null) {
 			$own = AppMenuPolicy::apply(admin: $settings, own: $this->overrides(userId: $userId), policy: $this->policy()->all());
@@ -179,6 +181,22 @@ class AppMenuSettings {
 
 		return $settings;
 	}//end effective()
+
+	/**
+	 * The values an administrator starts from: the shipped values, then the active token set's
+	 * `menu` block.
+	 *
+	 * @return array<string, mixed> Every key of DEFAULTS.
+	 *
+	 * @spec openspec/changes/token-set-menu-defaults/specs/apps-menu-settings/spec.md#requirement-a-token-set-may-carry-apps-menu-defaults-req-tqsm-001
+	 */
+	public function base(): array {
+		if ($this->setDefaults === null) {
+			return self::DEFAULTS;
+		}
+
+		return array_merge(self::DEFAULTS, $this->setDefaults->values());
+	}//end base()
 
 	/**
 	 * The keys the administrator set, checked.
@@ -244,14 +262,9 @@ class AppMenuSettings {
 	 */
 	public function saveOverrides(string $userId, array $values, array $known): array {
 		$policy = $this->policy()->all();
-		foreach (array_keys($values) as $key) {
-			if (in_array($key, self::PERSONAL, true) === false || $policy[$key] === AppMenuPolicy::FIXED) {
-				throw new InvalidArgumentException((string)$key);
-			}
-		}
-
+		self::assertPersonal(values: $values, policy: $policy);
 		$clean = self::strict(values: $values, known: $known);
-		$clean = AppMenuPolicy::ownEntries(clean: $clean, admin: array_merge(self::DEFAULTS, $this->defaults()), policy: $policy);
+		$clean = AppMenuPolicy::ownEntries(clean: $clean, admin: array_merge($this->base(), $this->defaults()), policy: $policy);
 		foreach (array_keys($values) as $key) {
 			if (array_key_exists($key, $clean) === true) {
 				$this->config->setUserValue($userId, Application::APP_ID, self::PREFIX . $key, (string)json_encode($clean[$key]));
@@ -263,6 +276,24 @@ class AppMenuSettings {
 
 		return $clean;
 	}//end saveOverrides()
+
+	/**
+	 * Refuse a key that is not personal or that the administrator fixed.
+	 *
+	 * @param array<mixed> $values The values as sent.
+	 * @param array<array-key, mixed> $policy The personal policy per key.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException Naming the first key that is not allowed.
+	 */
+	private static function assertPersonal(array $values, array $policy): void {
+		foreach (array_keys($values) as $key) {
+			if (in_array($key, self::PERSONAL, true) === false || $policy[$key] === AppMenuPolicy::FIXED) {
+				throw new InvalidArgumentException((string)$key);
+			}
+		}
+	}//end assertPersonal()
 
 	/**
 	 * Store the administrator's values for everyone. A key sent as null goes back to the shipped
@@ -382,18 +413,15 @@ class AppMenuSettings {
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-checked-before-they-are-stored
 	 */
-	public static function strict(array $values, ?array $known): array {
+	public static function strict(array $values, array|null $known): array {
 		$clean = [];
 		foreach ($values as $key => $value) {
-			if (is_string($key) === false || array_key_exists($key, self::DEFAULTS) === false) {
-				throw new InvalidArgumentException((string)$key);
-			}
-
+			$key = self::settingKey(key: $key);
 			if ($value === null) {
 				continue;
 			}
 
-			$checked = self::check(key: $key, value: $value, known: $known);
+			$checked = (new AppMenuValueRules(known: $known))->check(key: $key, value: $value);
 			if ($checked === null) {
 				throw new InvalidArgumentException($key);
 			}
@@ -403,6 +431,23 @@ class AppMenuSettings {
 
 		return $clean;
 	}//end strict()
+
+	/**
+	 * A key of the values as sent, when it names a setting.
+	 *
+	 * @param int|string $key The key.
+	 *
+	 * @return string The key.
+	 *
+	 * @throws InvalidArgumentException When the key names no setting.
+	 */
+	private static function settingKey(int|string $key): string {
+		if (is_string($key) === false || array_key_exists($key, self::DEFAULTS) === false) {
+			throw new InvalidArgumentException((string)$key);
+		}
+
+		return $key;
+	}//end settingKey()
 
 	/**
 	 * The personal policy the administrator set.
@@ -431,83 +476,9 @@ class AppMenuSettings {
 			return;
 		}
 
-		$checked = self::check(key: $key, value: json_decode($stored, true), known: null);
+		$checked = (new AppMenuValueRules(known: null))->check(key: $key, value: json_decode($stored, true));
 		if ($checked !== null) {
 			$values[$key] = $checked;
 		}
 	}//end keep()
-
-	/**
-	 * One value checked against its key's rule.
-	 *
-	 * @param string $key The setting.
-	 * @param mixed $value The value.
-	 * @param array<int, string>|null $known The entry keys a list may name, or null for any well-formed key.
-	 *
-	 * @return mixed The clean value, or null when it is not allowed.
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) - one branch per kind of setting.
-	 *
-	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-checked-before-they-are-stored
-	 */
-	private static function check(string $key, mixed $value, ?array $known): mixed {
-		if (isset(self::CHOICES[$key]) === true) {
-			if (is_string($value) === true && in_array($value, self::CHOICES[$key], true) === true) {
-				return $value;
-			}
-
-			return null;
-		}
-
-		if (isset(self::RANGES[$key]) === true) {
-			return self::number(value: $value, range: self::RANGES[$key]);
-		}
-
-		if (in_array($key, self::SWITCHES, true) === true) {
-			return match ($value) {
-				true, 'true', '1', 1 => true,
-				false, 'false', '0', 0 => false,
-				default => null,
-			};
-		}
-
-		if (is_array($value) === false) {
-			return null;
-		}
-
-		if ($key === 'externalApps') {
-			return AppMenuExternalApp::cleanList(apps: $value);
-		}
-
-		$keys = array_values(
-			array_filter(
-				AppMenuOrder::clean(keys: $value),
-				static fn (string $entry): bool => $known === null || in_array($entry, $known, true) === true
-			)
-		);
-		if ($key === 'pinned') {
-			return array_slice($keys, 0, self::MAX_PINNED);
-		}
-
-		return $keys;
-	}//end check()
-
-	/**
-	 * A whole number inside a range, or null.
-	 *
-	 * @param mixed $value The value.
-	 * @param array{0: int, 1: int} $range The lowest and highest allowed.
-	 *
-	 * @return int|null The number.
-	 *
-	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-checked-before-they-are-stored
-	 */
-	private static function number(mixed $value, array $range): ?int {
-		$number = filter_var($value, FILTER_VALIDATE_INT);
-		if (is_int($number) === true && $number >= $range[0] && $number <= $range[1]) {
-			return $number;
-		}
-
-		return null;
-	}//end number()
 }//end class

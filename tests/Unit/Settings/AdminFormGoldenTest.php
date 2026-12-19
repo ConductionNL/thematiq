@@ -52,6 +52,7 @@ use Random\Randomizer;
  * @uses   \OCA\Thematiq\Settings\AdminPageState
  * @uses   \OCA\Thematiq\Service\TokenSetSelectionPolicy
  * @uses   \OCA\Thematiq\Service\AppMenuTopBarTitles
+ * @uses   \OCA\Thematiq\Settings\AdminStoredParams
  */
 class AdminFormGoldenTest extends TestCase {
 

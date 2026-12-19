@@ -57,7 +57,7 @@ class SetFileReader {
 	 *
 	 * @spec openspec/specs/runtime-file-storage/spec.md
 	 */
-	public function read(string $appPath, string $name, ?RuntimeFileStore $store): ?string {
+	public function read(string $appPath, string $name, RuntimeFileStore|null $store): string|null {
 		if ($store !== null && preg_match(self::UPLOADED, $name) === 1) {
 			return $store->read(name: $name);
 		}
@@ -99,6 +99,17 @@ class SetFileReader {
 			return 'missing';
 		}
 
+		return $this->fileFingerprint(path: $path);
+	}//end fingerprint()
+
+	/**
+	 * The fingerprint of a file on disk.
+	 *
+	 * @param string $path The file's path.
+	 *
+	 * @return string `missing` for a missing file, the content hash for a file changed within the last seconds, else its size, time and inode.
+	 */
+	private function fileFingerprint(string $path): string {
 		clearstatcache(true, $path);
 		if (is_file($path) === false) {
 			return 'missing';
@@ -117,7 +128,7 @@ class SetFileReader {
 		}
 
 		return 'file:' . $stat['size'] . ':' . $stat['mtime'] . ':' . $stat['ino'];
-	}//end fingerprint()
+	}//end fileFingerprint()
 
 	/**
 	 * Whether a set file exists.
@@ -151,17 +162,7 @@ class SetFileReader {
 	 */
 	public function fileNames(string $appPath, string $directory, ?RuntimeFileStore $store): array {
 		$directory = trim($directory, '/');
-		$names = [];
-		$paths = glob(rtrim($appPath, '/') . '/' . $directory . '/*');
-		if ($paths === false) {
-			$paths = [];
-		}
-
-		foreach ($paths as $path) {
-			if (is_file($path) === true) {
-				$names[] = basename($path);
-			}
-		}
+		$names = $this->shippedNames(directory: rtrim($appPath, '/') . '/' . $directory);
 
 		if ($store !== null) {
 			foreach ($store->listDirectory(directory: $directory) as $name) {
@@ -174,6 +175,22 @@ class SetFileReader {
 
 		return $names;
 	}//end fileNames()
+
+	/**
+	 * The base names of the files in one release directory.
+	 *
+	 * @param string $directory The absolute directory.
+	 *
+	 * @return array<int, string> Base names, in glob order.
+	 */
+	private function shippedNames(string $directory): array {
+		$paths = glob($directory . '/*');
+		if ($paths === false) {
+			return [];
+		}
+
+		return array_values(array_map(basename(...), array_filter($paths, is_file(...))));
+	}//end shippedNames()
 
 	/**
 	 * What a set's dark variant declares, or nothing when it ships none.
@@ -194,7 +211,7 @@ class SetFileReader {
 	 *
 	 * @spec openspec/specs/runtime-file-storage/spec.md
 	 */
-	public function darkDeclarations(string $appPath, string $id, ?RuntimeFileStore $store): array {
+	public function darkDeclarations(string $appPath, string $id, RuntimeFileStore|null $store): array {
 		$css = (string)$this->read(appPath: $appPath, name: 'css/tokens/dark/' . $id . '.css', store: $store);
 		$start = strpos($css, 'body[data-theme-dark]');
 		if ($start === false) {

@@ -222,32 +222,9 @@ class LoginCopyService {
 		$copy = [];
 		foreach ([$fromSet, $fromAdmin] as $source) {
 			if (is_array($source) === true) {
-				$copy = array_replace($copy, $this->sourceCopy(source: $source, language: $language));
-				$parts = LoginParts::fromSource(source: $source, language: $language);
-				if ($parts !== null) {
-					$copy['parts'] = $parts;
-				}
-
-				$aside = LoginAside::fromSource(source: $source, language: $language);
-				if ($aside !== null) {
-					$copy['aside'] = $aside;
-				}
-
-				$grid = LoginGrid::fromSource(source: $source, language: $language);
-				if ($grid !== null) {
-					$copy['grid'] = $grid;
-				}
-
-				// The administrator's `hex_wave: {enabled: false}` switches off the set's.
-				if (isset($source['hex_wave']) === true) {
-					unset($copy['hexWave']);
-					$wave = LoginHexWave::fromSource(source: $source);
-					if ($wave !== null) {
-						$copy['hexWave'] = $wave;
-					}
-				}
-			}//end if
-		}//end foreach
+				$copy = $this->applySource(copy: $copy, scope: ['source' => $source, 'language' => $language]);
+			}
+		}
 
 		// The administrator's grid for this set replaces the set's as a whole; an empty one removes it.
 		$ownGrid = json_decode($this->sources->config->getAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX . $tokenSet, ''), true);
@@ -261,6 +238,57 @@ class LoginCopyService {
 
 		return $copy;
 	}//end resolveCopy()
+
+	/**
+	 * Lay one source's text values and structured blocks over the copy so far.
+	 *
+	 * @param array<string, mixed> $copy The copy so far.
+	 * @param array{source: array<array-key, mixed>, language: string} $scope The set's `login` block or the
+	 *     administrator's override, and the request's language.
+	 *
+	 * @return array<string, mixed> The copy with the source laid over it.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - the Login* classes hold the pure rules of each block.
+	 */
+	private function applySource(array $copy, array $scope): array {
+		$copy = array_replace($copy, $this->sourceCopy(source: $scope['source'], language: $scope['language']));
+		$blocks = [
+			'parts' => LoginParts::fromSource(source: $scope['source'], language: $scope['language']),
+			'aside' => LoginAside::fromSource(source: $scope['source'], language: $scope['language']),
+			'grid' => LoginGrid::fromSource(source: $scope['source'], language: $scope['language']),
+		];
+		foreach ($blocks as $key => $block) {
+			if ($block !== null) {
+				$copy[$key] = $block;
+			}
+		}
+
+		$copy = $this->withHexWave(copy: $copy, source: $scope['source']);
+
+		return $copy;
+	}//end applySource()
+
+	/**
+	 * Apply the administrator's `hex_wave: {enabled: false}`, which switches off the set's wave.
+	 *
+	 * @param array<string, mixed> $copy The copy so far.
+	 * @param array<array-key, mixed> $source The set's `login` block or the administrator's override.
+	 *
+	 * @return array<string, mixed> The copy with the wave replaced or removed.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginHexWave holds the pure rules of the block.
+	 */
+	private function withHexWave(array $copy, array $source): array {
+		if (isset($source['hex_wave']) === true) {
+			unset($copy['hexWave']);
+			$wave = LoginHexWave::fromSource(source: $source);
+			if ($wave !== null) {
+				$copy['hexWave'] = $wave;
+			}
+		}
+
+		return $copy;
+	}//end withHexWave()
 
 	/**
 	 * The values one source gives that may be shown, in key order, under their camel-case names.
@@ -296,17 +324,14 @@ class LoginCopyService {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the pure value rules shared with the not-found page.
 	 */
-	private function isShown(string $key, ?string $value): bool {
+	private function isShown(string $key, string|null $value): bool {
 		if ($value === null) {
 			return false;
 		}
 
-		if ($key === 'remember_default') {
-			return in_array($value, ['on', 'off'], true);
-		}
-
-		if ($key === 'reset_place') {
-			return in_array($value, ['below', 'beside_password'], true);
+		$choices = ['remember_default' => ['on', 'off'], 'reset_place' => ['below', 'beside_password']];
+		if (isset($choices[$key]) === true) {
+			return in_array($value, $choices[$key], true);
 		}
 
 		if ($key === 'sso_icon') {
@@ -352,24 +377,12 @@ class LoginCopyService {
 	 * @return void
 	 */
 	private function provideCopy(string $tokenSet): void {
-		$l10n = $this->sources->l10nFactory->get(Application::APP_ID);
-		$copy = $this->resolveCopy(tokenSet: $tokenSet, language: $l10n->getLanguageCode());
-		$copy['divider'] = ($copy['divider'] ?? $l10n->t('or'));
-		$copy += $this->cardDefaults(l10n: $l10n);
+		$copy = $this->copyWithDefaults(tokenSet: $tokenSet);
 
 		// With the grid's bundle the grid draws the panel and the aside is one of its widgets;
 		// without it js/login-copy.js keeps drawing the aside.
 		$gridShown = (isset($copy['grid']) === true && $this->hasGridBundle() === true);
-		$dropped = 'grid';
-		if ($gridShown === true) {
-			$dropped = 'aside';
-		}
-
-		unset($copy[$dropped]);
-
-		if (isset($copy['hexWave']) === true && $this->hasHexWaveBundle() === false) {
-			unset($copy['hexWave']);
-		}
+		$copy = $this->withoutUnshown(copy: $copy, gridShown: $gridShown);
 
 		$this->sources->initialState->provideInitialState(self::STATE_KEY, $copy);
 		$this->emitScript();
@@ -381,6 +394,40 @@ class LoginCopyService {
 			$this->emitHexWaveScript();
 		}
 	}//end provideCopy()
+
+	/**
+	 * The set's login copy with the divider and the card's own words filled in.
+	 *
+	 * @param string $tokenSet The active token set.
+	 *
+	 * @return array<string, mixed> The copy.
+	 */
+	private function copyWithDefaults(string $tokenSet): array {
+		$l10n = $this->sources->l10nFactory->get(Application::APP_ID);
+		$copy = $this->resolveCopy(tokenSet: $tokenSet, language: $l10n->getLanguageCode());
+		$copy['divider'] = ($copy['divider'] ?? $l10n->t('or'));
+		$copy += $this->cardDefaults(l10n: $l10n);
+
+		return $copy;
+	}//end copyWithDefaults()
+
+	/**
+	 * The copy without the panel that is not drawn: the aside when the grid draws, the grid when not, and the hex wave without its bundle.
+	 *
+	 * @param array<string, mixed> $copy The copy.
+	 * @param bool $gridShown Whether the grid bundle draws the panel.
+	 *
+	 * @return array<string, mixed> The copy to hand to the page.
+	 */
+	private function withoutUnshown(array $copy, bool $gridShown): array {
+		// The grid when its bundle is missing (false, index 0), the aside when the grid draws (true, index 1).
+		unset($copy[['grid', 'aside'][(int)$gridShown]]);
+		if ($this->hasHexWaveBundle() === false) {
+			unset($copy['hexWave']);
+		}
+
+		return $copy;
+	}//end withoutUnshown()
 
 	/**
 	 * The card's own words that Nextcloud draws, in this app's translation:

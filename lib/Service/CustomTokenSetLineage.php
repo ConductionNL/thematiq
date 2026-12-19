@@ -86,12 +86,28 @@ final class CustomTokenSetLineage {
 	 *
 	 * @spec openspec/specs/config-portability/spec.md
 	 */
-	public function provenance(array $set): ?array {
+	public function provenance(array $set): array|null {
 		$raw = ($set['provenance'] ?? null);
 		if (is_array($raw) === false) {
 			return null;
 		}
 
+		$provenance = $this->wellFormedFields(raw: $raw);
+		if (isset($provenance['galleryId']) === false) {
+			return null;
+		}
+
+		return $provenance;
+	}//end provenance()
+
+	/**
+	 * The provenance fields of a raw entry that match their pattern.
+	 *
+	 * @param array<mixed> $raw The raw provenance entry.
+	 *
+	 * @return array<string, string> The well formed fields.
+	 */
+	private function wellFormedFields(array $raw): array {
 		$provenance = [];
 		foreach (self::PROVENANCE_FIELDS as $field => $pattern) {
 			$value = ($raw[$field] ?? null);
@@ -100,12 +116,8 @@ final class CustomTokenSetLineage {
 			}
 		}
 
-		if (isset($provenance['galleryId']) === false) {
-			return null;
-		}
-
 		return $provenance;
-	}//end provenance()
+	}//end wellFormedFields()
 
 	/**
 	 * The multi-brand source and brand a set was imported from, when this server has that source.
@@ -118,7 +130,7 @@ final class CustomTokenSetLineage {
 	 *
 	 * @spec openspec/specs/config-portability/spec.md
 	 */
-	public function source(array $set): ?array {
+	public function source(array $set): array|null {
 		$raw = ($set['source'] ?? null);
 		if (is_array($raw) === false) {
 			return null;
@@ -126,15 +138,35 @@ final class CustomTokenSetLineage {
 
 		$id = ($raw['id'] ?? null);
 		$brand = ($raw['brand'] ?? null);
-		$idKnown = (is_string($id) === true && is_array($this->sourceRecords()[$id] ?? null) === true);
-		// A brand key is the source's own theme id or class name: any text without control characters.
-		$brandValid = (is_string($brand) === true && $brand !== '' && preg_match('/[\x00-\x1F\x7F]/', $brand) === 0);
-		if ($idKnown === false || $brandValid === false) {
+		if ($this->isKnownSource(id: $id) === false || $this->isValidBrand(brand: $brand) === false) {
 			return null;
 		}
 
 		return ['id' => $id, 'brand' => $brand];
 	}//end source()
+
+	/**
+	 * Whether the id names a source record this server has.
+	 *
+	 * @param mixed $id The raw source id.
+	 *
+	 * @return bool True when known.
+	 */
+	private function isKnownSource(mixed $id): bool {
+		return (is_string($id) === true && is_array($this->sourceRecords()[$id] ?? null) === true);
+	}//end isKnownSource()
+
+	/**
+	 * Whether the brand key is any non-empty text without control characters.
+	 * A brand key is the source's own theme id or class name.
+	 *
+	 * @param mixed $brand The raw brand key.
+	 *
+	 * @return bool True when valid.
+	 */
+	private function isValidBrand(mixed $brand): bool {
+		return (is_string($brand) === true && $brand !== '' && preg_match('/[\x00-\x1F\x7F]/', $brand) === 0);
+	}//end isValidBrand()
 
 	/**
 	 * This server's multi-brand source records, as {@see MultiBrandImportService::records()} stores them.

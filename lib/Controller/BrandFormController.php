@@ -238,8 +238,8 @@ class BrandFormController extends Controller {
 	 * @return array{path: string, contents: string}|JSONResponse|null The asset, an error, or null when none was sent.
 	 */
 	private function readLogo(): array|JSONResponse|null {
-		$file = $this->request->getUploadedFile(key: 'logo');
-		if (is_array($file) === false || isset($file['tmp_name']) === false || (string)$file['tmp_name'] === '') {
+		$file = $this->uploadedLogo();
+		if ($file === null) {
 			return null;
 		}
 
@@ -256,6 +256,20 @@ class BrandFormController extends Controller {
 
 		return ['path' => 'logo.' . $extension, 'contents' => $contents];
 	}//end readLogo()
+
+	/**
+	 * The logo upload of the request, when one with a temporary file was sent.
+	 *
+	 * @return array<string, mixed>|null The upload, or null when none was sent.
+	 */
+	private function uploadedLogo(): array|null {
+		$file = $this->request->getUploadedFile(key: 'logo');
+		if (is_array($file) === false || isset($file['tmp_name']) === false || (string)$file['tmp_name'] === '') {
+			return null;
+		}
+
+		return $file;
+	}//end uploadedLogo()
 
 	/**
 	 * Whether the bytes are an image of the claimed type.

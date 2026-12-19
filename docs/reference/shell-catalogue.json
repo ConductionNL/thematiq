@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated_from": "sets:8f5ac8df34c8540d",
+    "generated_from": "sets:ad6975bb77da0b5b",
     "sets": [
         {
             "id": "amsterdam",
@@ -1470,6 +1470,7 @@
                 "component-navigation-active-color": "#0A172F",
                 "component-navigation-badge-background-color": "#C64E0B",
                 "component-navigation-badge-color": "#FFFFFF",
+                "component-navigation-color": "#152D5C",
                 "component-status-badge-error-background-color": "#FCE8EA",
                 "component-status-badge-error-color": "#8D1720",
                 "component-status-badge-info-background-color": "#EEF2F8",
@@ -1617,6 +1618,7 @@
                     "component-navigation-active-color": "#FFFFFF",
                     "component-navigation-badge-background-color": "#F36C21",
                     "component-navigation-badge-color": "#0A172F",
+                    "component-navigation-color": "#DCE3F0",
                     "component-ordered-list-color": "#DCE3F0",
                     "component-paragraph-color": "#DCE3F0",
                     "component-separator-border-color": "#152D5C",
@@ -7800,6 +7802,9 @@
                 "color-warning-rgb": "181, 71, 8",
                 "component-content-card-shadow-color": "rgba(2, 4, 52, 0.05)",
                 "component-content-surface-background-color": "#F9F9F9",
+                "component-header-background-color": "#020434",
+                "component-header-color": "#FFFFFF",
+                "component-header-hover-background-color": "#1B1D49",
                 "component-heading-color": "#020434",
                 "component-navigation-active-background-color": "#1570EF",
                 "component-navigation-active-color": "#1849A9",
@@ -7912,6 +7917,9 @@
                     "component-form-fieldset-border-color": "#242628",
                     "component-form-select-border-color": "#7f838c",
                     "component-form-select-focus-border-color": "#3371de",
+                    "component-header-background-color": "#b0b3f8",
+                    "component-header-color": "#9e9e9e",
+                    "component-header-hover-background-color": "#a7a9da",
                     "component-heading-1-color": "#cbcdfd",
                     "component-heading-2-color": "#cbcdfd",
                     "component-heading-3-color": "#cbcdfd",
