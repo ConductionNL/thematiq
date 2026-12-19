@@ -9,6 +9,7 @@ A server declares which OTAP environment it is in config.php, and every page tha
 The app MUST read the environment from the system value `thematiq.environment` in `config.php`, with the allowed values `development`, `test`, `acceptance` and `production`. The app MUST NOT store the environment in app config or in any database table, so that a database copied from one environment to another never carries the source environment's label.
 
 #### Scenario: A restored production database does not label test as production
+@e2e exclude covered by tests/Unit/Service/EnvironmentMarkerServiceTest.php::testNonProductionValuesResolveToALabel (reads config.php via getSystemValueString, phpunit)
 
 
 - GIVEN a test server with `thematiq.environment` set to `test` in its `config.php`
@@ -17,6 +18,7 @@ The app MUST read the environment from the system value `thematiq.environment` i
 - THEN the page MUST show the "Test environment" label
 
 #### Scenario: An unset value shows nothing
+@e2e exclude covered by tests/Unit/Service/EnvironmentMarkerServiceTest.php::testProductionAndUnsetResolveToNothing (phpunit) and tests/vitest/environment-marker.spec.js::renders nothing without state, as on production (vitest)
 
 - GIVEN a server with no `thematiq.environment` in `config.php`
 - WHEN a user opens any page
@@ -27,6 +29,7 @@ The app MUST read the environment from the system value `thematiq.environment` i
 When the environment is `development`, `test` or `acceptance`, every page Nextcloud renders MUST show a stripe above the header with a text label naming the environment, and the page title MUST start with the short label. This MUST hold on the login page, on public share pages, on pages of apps excluded from theming, and when the design system is `none`. When the environment is `production` the app MUST NOT render a marker.
 
 #### Scenario: A user on acceptance sees the label on the login page
+@e2e exclude covered by tests/Unit/Listener/ThemeInjectionListenerTest.php::testLoginPageGetsTheEnvironmentMarker and tests/Unit/Service/EnvironmentMarkerServiceTest.php::testNonProductionValuesResolveToALabel (phpunit) and tests/vitest/environment-marker.spec.js::keeps the prefix when an app changes the title (vitest)
 
 
 - GIVEN a server with `thematiq.environment` set to `acceptance`
@@ -35,6 +38,7 @@ When the environment is `development`, `test` or `acceptance`, every page Nextcl
 - AND the browser tab title MUST start with "[Acceptance]"
 
 #### Scenario: An app excluded from theming still shows the marker
+@e2e exclude covered by tests/Unit/Listener/ThemeInjectionListenerTest.php::testExcludedAppStillGetsTheEnvironmentMarker (phpunit)
 
 
 - GIVEN a server with `thematiq.environment` set to `test`
@@ -44,6 +48,7 @@ When the environment is `development`, `test` or `acceptance`, every page Nextcl
 - AND the Calendar page MUST otherwise render unthemed as before
 
 #### Scenario: Production shows nothing
+@e2e exclude covered by tests/Unit/Service/EnvironmentMarkerServiceTest.php::testInjectDoesNothingOnProduction (phpunit) and tests/vitest/environment-marker.spec.js::renders nothing without state, as on production (vitest)
 
 
 - GIVEN a server with `thematiq.environment` set to `production`
@@ -56,6 +61,7 @@ When the environment is `development`, `test` or `acceptance`, every page Nextcl
 A value outside the allowed list MUST render the label "Unknown environment" with the non-production styling, and the app MUST log a warning naming the value. A typo MUST NOT make a server look like production.
 
 #### Scenario: A typo in config.php stays visible
+@e2e exclude covered by tests/Unit/Service/EnvironmentMarkerServiceTest.php::testAnUnknownValueIsShownAndLogged (phpunit)
 
 
 - GIVEN a server with `thematiq.environment` set to `tset`
@@ -68,6 +74,7 @@ A value outside the allowed list MUST render the label "Unknown environment" wit
 The label MUST be text inside an element with `role="note"`, placed before the header in the page order. Each environment MUST use one fixed stripe colour that does not come from the active token set, and the label text MUST reach a contrast of 4.5:1 against the stripe in light and in dark mode.
 
 #### Scenario: A screen reader user hears the environment first
+@e2e exclude covered by tests/vitest/environment-marker.spec.js::puts the label first in the page as a note and prefixes the title (vitest)
 
 
 - GIVEN a server with `thematiq.environment` set to `test`
@@ -75,6 +82,7 @@ The label MUST be text inside an element with `role="note"`, placed before the h
 - THEN the first note in the page order MUST read "Test environment"
 
 #### Scenario: A brand colour cannot hide the stripe
+@e2e exclude covered by tests/Unit/Service/EnvironmentMarkerServiceTest.php::testStripeColoursReachAaAndMatchTheStylesheet (phpunit)
 
 
 - GIVEN the active token set's primary colour is the same colour as the test stripe
@@ -87,6 +95,7 @@ The label MUST be text inside an element with `role="note"`, placed before the h
 Settings > Administration > Theming MUST show the environment the server declares, or state that none is set together with the `occ config:system:set thematiq.environment --value=<environment>` command. The page MUST NOT offer a control that writes the value.
 
 #### Scenario: An administrator sees which environment the server is
+@e2e exclude covered by tests/Unit/Templates/AdminEnvironmentLineTest.php::testTheEnvironmentLineIsReadOnly (phpunit)
 
 
 - GIVEN a server with `thematiq.environment` set to `acceptance`
@@ -94,6 +103,7 @@ Settings > Administration > Theming MUST show the environment the server declare
 - THEN the theming section MUST show "Environment: acceptance"
 
 #### Scenario: An administrator learns how to set it
+@e2e exclude covered by tests/Unit/Templates/AdminEnvironmentPanelTest.php::testTheNoEnvironmentTextOnlyShowsWithoutAnEnvironment (phpunit)
 
 - GIVEN a server with no `thematiq.environment` value
 - WHEN an administrator opens Settings > Administration > Theming
