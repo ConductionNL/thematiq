@@ -1107,6 +1107,7 @@ With the kvk set the top bar's contacts button MUST draw a card with a solid per
 the workplace header's own contacts glyph MUST stay unchanged for every other set.
 
 #### Scenario: KVK top bar
+@e2e exclude covered by tests/vitest/kvkHeader.spec.js::'draws the contacts button as the board card with a solid person' (vitest)
 - GIVEN the kvk set
 - WHEN any page is drawn
 - THEN the contacts icon MUST be the outlined card with a solid head and shoulders, without bars above and below
@@ -1310,6 +1311,7 @@ own container surfaces SHALL have radius 0. Buttons, fields and selects SHALL ke
 dialogs SHALL keep 8px. No other set SHALL change.
 
 #### Scenario: The case page
+@e2e exclude covered by tests/vitest/kvkCorners.spec.js::'squares the cards the library rounds with a fixed corner', 'squares the case tabs and overview cards, Termijn actions as 4px buttons' and 'keeps the controls at the set token, 4px' (vitest)
 
 - **GIVEN** the kvk token set is active
 - **WHEN** Sanne opens a case in Dossiq
@@ -1326,12 +1328,14 @@ dialogs SHALL keep 8px. No other set SHALL change.
 - **AND** the tab count badges and the "Bestaat" pill stay round, as the boards draw them
 
 #### Scenario: A dialog keeps its corners
+@e2e exclude covered by tests/vitest/kvkCorners.spec.js::'squares Nextcloud cards and keeps dialogs at 8px' (vitest)
 
 - **GIVEN** the kvk token set is active
 - **WHEN** a dialog opens from the case page
 - **THEN** its frame has 8px corners
 
 #### Scenario: Zuiddrecht keeps its corners
+@e2e exclude covered by tests/vitest/kvkCorners.spec.js::'keep their corners: no shared sheet names the corners KVK sets' (vitest)
 
 - **GIVEN** the zuiddrecht token set is active
 - **WHEN** a case page renders
