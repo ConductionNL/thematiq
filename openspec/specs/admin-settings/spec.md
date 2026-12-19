@@ -915,6 +915,7 @@ reload. The card's intro MUST NOT name a count its facts do not match.
   there is nothing to apply
 
 #### Scenario: Saving a link
+@e2e exclude covered by tests/vitest/admin-core-theming-cards.spec.js::"saves the Legal notice link as Nextcloud's imprintUrl (Saving a link)" and "shows Nextcloud's own message as an error on the field it refuses (#2518)" and tests/vitest/admin-core-theming-cards-css.spec.js::'draws a refused value as an error after an alert icon, the field marked in the error colour' (vitest)
 - GIVEN an administrator on `/settings/admin/theming#nextcloud`
 - WHEN they fill in Legal notice link and press Save
 - THEN Nextcloud's `imprintUrl` MUST hold the address
