@@ -19,6 +19,7 @@ The admin settings page MUST include a token editor panel below the existing NL 
 - AND the panel MUST show tabbed navigation for functional token groups
 
 #### Scenario: Non-admin user visits settings
+@e2e exclude covered by tests/Unit/Controller/OverridesControllerPerSetReadTest.php::testEveryEditEndpointIsAdminOnly (phpunit) and tests/e2e/spec-coverage/admin-settings-panel.spec.ts 'someone who is not an administrator does not get the section' (the panel holding the editor is absent)
 - GIVEN a user without admin privileges visits the theming settings
 - WHEN the page renders
 - THEN the token editor panel MUST NOT be shown

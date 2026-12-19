@@ -185,4 +185,23 @@ class OverridesControllerPerSetReadTest extends TestCase {
 		$this->assertSame(expected: 'text/css', actual: $headers['Content-Type']);
 		$this->assertStringContainsString(needle: 'custom-overrides.css', haystack: $headers['Content-Disposition']);
 	}//end testExportsTheNamedSetsFile()
+
+	/**
+	 * Scenario: Non-admin user visits settings. Every overrides endpoint the
+	 * token editor reads or writes is for administrators only: no
+	 * NoAdminRequired, no PublicPage.
+	 *
+	 * @spec openspec/specs/token-editor-ui/spec.md
+	 *
+	 * @return void
+	 */
+	public function testEveryEditEndpointIsAdminOnly(): void {
+		foreach (['getOverrides', 'setOverrides', 'exportOverrides', 'importOverrides'] as $method) {
+			$attributes = array_map(
+				static fn ($attribute) => $attribute->getName(),
+				(new \ReflectionMethod(OverridesController::class, $method))->getAttributes()
+			);
+			$this->assertSame(expected: [\OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting::class], actual: $attributes, message: $method);
+		}
+	}//end testEveryEditEndpointIsAdminOnly()
 }//end class
