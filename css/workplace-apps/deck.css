@@ -257,7 +257,7 @@
 	white-space: nowrap !important;
 }
 
-/* The Deck build map: colours via --dk-*, flipped once for dark. */
+/* ---- The Deck build map (DeckApp.buildmap.md in design-system): colours via --dk-*, flipped once for dark. ---- */
 
 :root {
 	--thematiq-app-layer: deck;
@@ -329,7 +329,7 @@
 	--dk-tab-active: var(--c-cobalt-200, #b6c2dd);
 }
 
-/* Navigation: 44px rows, the open row with an accent bar. */
+/* Navigation: 264px, 44px rows, the open row with an accent bar. */
 :is(#content, #content-vue).app-deck #app-navigation-vue.app-navigation__content {
 	background: var(--dk-panel) !important;
 	border-right: 1px solid var(--dk-edge);
@@ -338,7 +338,7 @@
 @media (min-width: 1025px) {
 	:is(#content, #content-vue).app-deck
 		#app-navigation-vue.app-navigation__content {
-		width: var(--thematiq-app-navigation-width, 264px);
+		width: 264px;
 	}
 }
 
@@ -622,7 +622,7 @@
 	color: var(--dk-muted);
 }
 
-/* A label chip: the app's colour moves to the hex. */
+/* A label is a chip on cobalt-100: the app's inline colour moves to the hex before the name. */
 
 :is(#content, #content-vue).app-deck .card .card-labels .labels li::before {
 	content: '';
@@ -632,7 +632,7 @@
 	background: var(--label-color, var(--dk-accent));
 }
 
-/* The same hex in the label select. */
+/* The same hex before a label in the card's label select, in the label's own colour. */
 :is(#content, #content-vue).app-deck .vs__selected .tag::before,
 :root[data-thematiq-deck-card='open'] .modal-mask .vs__selected .tag::before {
 	content: '';
@@ -891,7 +891,7 @@
 
 	/* Hidden by its own width, so the toggle stays on screen. */
 	:is(#content, #content-vue).app-deck .app-navigation--closed {
-		margin-inline-start: calc(-1 * var(--thematiq-app-navigation-width, 264px));
+		margin-inline-start: -264px;
 	}
 
 	:is(#content, #content-vue).app-deck

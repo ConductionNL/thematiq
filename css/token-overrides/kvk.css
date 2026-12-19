@@ -475,29 +475,6 @@
    end is the only other entry. Zuiddrecht and the other sets load their own
    override file, so their corners do not move. */
 :root {
-	--thematiq-search-fixed: 1;
-	--thematiq-search-height: 40px;
-	--thematiq-search-border: 1px solid var(--kvk-basis-color-disabled-border-active);
-	--thematiq-search-radius: 4px;
-	--thematiq-nav-icon-size: 20px;
-	--thematiq-nav-icon-fixed: 1;
-	--thematiq-nav-caption-fixed: 1;
-	--thematiq-nav-link-fixed: 1;
-	--thematiq-nav-column-fixed: 1;
-	--thematiq-launchpad-column-fixed: 1;
-	--thematiq-login-lost-link-fixed: 1;
-	--thematiq-login-lost-link-chevron: var(
-		--kvk-basis-color-action-1-color-default
-	);
-	--thematiq-launchpad-column-pad: 22px;
-	--thematiq-launchpad-item-margin: 10px;
-	--thematiq-nav-toggle-hidden: 1;
-	--thematiq-nav-entry-fixed: 1;
-	--thematiq-nav-entry-square: 1;
-	--thematiq-nav-entry-height: 42px;
-	--thematiq-nav-column-gap: 22px;
-	--thematiq-nav-inset: 10px;
-	--thematiq-nav-font-size: 15px;
 	/* Nextcloud's cards and panels (the Files list, settings sections, the
 	   dashboard panels, the Dossiq case page's cards) read the container
 	   radii: square, as every card in the set (Ruben, 5 Dec 2026: "everything
@@ -931,6 +908,17 @@ body .cn-files-browser .cn-files-browser__bar {
 	margin-top: -10px;
 }
 
+/* The button that folds the navigation away sat over the start of the
+   breadcrumb ('lle zaken', 'ndernemingen'). The kvk boards draw no such
+   button: on a wide screen the navigation stays. Below 1024px, where
+   Nextcloud slides the navigation in and out, the button stays. */
+@media (min-width: 1024px) {
+	:is(#content, #content-vue) .app-navigation-toggle-wrapper,
+	:is(#content, #content-vue) .app-navigation .app-navigation-toggle {
+		display: none !important;
+	}
+}
+
 /* The company's tab strip as the header card's last row (kvk/DqCompany:
    Overzicht, Vestigingen 1, Functionarissen 2, ...; nextcloud-vue
    `tabsInHeader`): the card keeps no padding under it, the strip reaches the
@@ -958,13 +946,6 @@ body .cn-files-browser .cn-files-browser__bar {
    outrank the shared pin sheets (css/app-menu.css, css/header-hairline.css),
    whichever loads last. Every colour is a token of the set. */
 :root body:not(#body-login) #header .thematiq-app-pins {
-	--thematiq-pin-icon-display: none;
-	--thematiq-pin-name-display: inline;
-	--thematiq-pin-tab-fixed: 1;
-	--thematiq-pin-tab-height: 40px;
-	--thematiq-pin-tab-pad: 12px;
-	--thematiq-pin-tab-size: 15px;
-
 	/* A page that names itself is not the app's start page (board
 	   kvk/Dashboard: no current link on a dashboard, while LpStart marks
 	   Intranet). js/app-menu.js reads this; every other set keeps the open
@@ -975,7 +956,39 @@ body .cn-files-browser .cn-files-browser__bar {
 }
 
 :root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] {
+	justify-content: center;
+	width: auto;
+	max-width: none;
+	height: 40px;
+	padding: 0 12px;
+	border-radius: 0;
+	background: transparent;
 	color: var(--color-main-text);
+	font-size: 15px;
+	font-weight: 400;
+	white-space: nowrap;
+}
+
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-app-pins__pin[data-thematiq-pin]
+	> .thematiq-app-pins__icon {
+	display: none;
+}
+
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-app-pins__pin:not([data-thematiq-titled])::after {
+	content: attr(data-thematiq-name);
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__name {
+	display: inline;
+	overflow: visible;
+	font-size: inherit;
+	font-weight: inherit;
 }
 
 :root body:not(#body-login) #header .thematiq-app-pins__pin:hover {
@@ -1043,6 +1056,37 @@ body .cn-files-browser .cn-files-browser__bar {
 	background-color: var(--nldesign-color-action-hover) !important;
 }
 
+/* The column (kvk/Sidebar): 20px from the top, 14px from the sides, 22px
+   between the button and the groups, entries 2px apart, a 1px rule on its
+   end (drawn by the box around it). The lists inside lose their own inset,
+   so the column says it once. */
+:is(#content, #content-vue) #app-navigation-vue {
+	--app-navigation-padding: 0px;
+
+	box-sizing: border-box;
+	gap: 22px;
+	padding: 20px 14px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__search,
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__body,
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-list {
+	padding: 0 !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-list {
+	gap: 2px;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__search:empty,
+:is(#content, #content-vue) #app-navigation-vue .app-navigation__body:empty {
+	display: none;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__primary-action {
+	padding: 0;
+}
+
 /* The column scrolls as one (kvk/Sidebar). The main list takes its own
    height, so the My views entries stay in view and help and Advanced follow
    them 14px lower, as the board draws them. Nextcloud gives the list
@@ -1078,6 +1122,16 @@ body .cn-files-browser .cn-files-browser__bar {
 	);
 }
 
+/* A group caption: 6px above its first entry and 22px under the group
+   before it (the list's 2px gap counts in both). */
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
+	display: block !important;
+	flex-shrink: 0;
+	height: auto !important;
+	margin-top: 20px;
+	padding: 0 10px 4px;
+}
+
 :is(#content, #content-vue)
 	#app-navigation-vue
 	:is(.app-navigation__body, .app-navigation-list)
@@ -1085,15 +1139,43 @@ body .cn-files-browser .cn-files-browser__bar {
 	margin-top: 0;
 }
 
-/* An entry: 42px and square (tokens), 10px in, a 20px icon and a 15px regular
+/* An entry: 42px and square, 10px in, a 20px icon and a 15px regular
    label 42px into the row (kvk/Sidebar: icon glyph at 27, label at 57). */
+:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation-entry, .app-navigation-entry-link) {
+	min-height: 42px !important;
+	height: 42px !important;
+	border-radius: 0 !important;
+}
+
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
+	gap: 14px;
+	padding-inline: 10px 0 !important;
 	font-weight: 400;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon {
+	flex: 0 0 20px;
+	width: 20px !important;
+	min-width: 20px !important;
+	height: auto;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
 	font-size: 15px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
+	padding: 0;
 	line-height: 42px !important;
+}
+
+:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__utils {
+	margin: 0 !important;
+	padding: 0 10px 0 0 !important;
 }
 
 /* The rule on the column's end sits on the navigation box itself, once:
@@ -1165,6 +1247,13 @@ body .cn-files-browser .cn-files-browser__bar {
 
 :is(#content, #content-vue)
 	#app-navigation-vue
+	.app-navigation-entry__counter-wrapper {
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
 	.app-navigation-entry:not(.app-navigation-entry--legacy).active {
 	background-color: var(--nldesign-color-primary-light) !important;
 	box-shadow: inset 3px 0 0 var(--nldesign-color-primary) !important;
@@ -1210,12 +1299,11 @@ body .cn-files-browser .cn-files-browser__bar {
 	.app-navigation-caption__name {
 	/* A caption is an h2, so the heading face would reach it; the board
 	   draws section labels in the body face. */
-	--thematiq-nav-caption-color: var(--kvk-basis-color-default-color-subtle);
-	--thematiq-nav-caption-weight: 500;
-	--thematiq-nav-caption-tracking: 0.06em;
-
 	font-family: var(--nldesign-font-family) !important;
+	font-weight: 500 !important;
+	letter-spacing: 0.06em;
 	text-transform: uppercase;
+	color: var(--kvk-basis-color-default-color-subtle) !important;
 }
 
 /* "Mijn weergaven" is a plain caption on the board (kvk/Sidebar), without
@@ -1253,7 +1341,6 @@ body .cn-files-browser .cn-files-browser__bar {
 html {
 	--thematiq-quick-add-own-only: 1;
 	--thematiq-bell-count: 1;
-	--thematiq-bell-badge-fixed: 1;
 }
 
 /* The brand names the open app as the apps menu does (boards kvk/LpStart and
@@ -1265,15 +1352,6 @@ html {
 }
 
 :root body:not(#body-login) {
-	/* The menu footer and its settings link: shared rules in app-menu.css. */
-	--thematiq-app-menu-footer-fixed: 1;
-	--thematiq-app-menu-footer-gap: 4px;
-	--thematiq-app-menu-footer-pad: 12px;
-	--thematiq-app-menu-footer-rule: var(--kvk-basis-color-default-border-subtle);
-	--thematiq-app-menu-footer-size: 14px;
-	--thematiq-app-menu-settings-link: 1;
-	--thematiq-app-menu-settings-underline: underline;
-	--thematiq-app-menu-settings-chevron: var(--kvk-basis-color-action-1-bg-default);
 	--header-height: 75px;
 	/* Board kvk/AppMenu opens the menu with its left edge 124px left of the
 	   apps button (panel at 150 under a button at 274.5); Nextcloud places
@@ -1287,6 +1365,7 @@ html {
 	/* The bell and contacts are 4px squares, as the board's icon buttons. */
 	--thematiq-icon-radius: 4px;
 
+	box-sizing: border-box;
 	padding-block-start: 6px;
 	/* The wordmark 24px in (the brand block adds 6px to the bar's inset). */
 	padding-inline-start: 18px !important;
@@ -1406,6 +1485,17 @@ html {
 
 /* Nextcloud draws the collapsed search as `.unified-search-input__button`
    (a grey pill); the board draws a white field with a grey edge. */
+:root
+	body:not(#body-login)
+	#header
+	:is(.unified-search-input__button, .unified-search-input__field) {
+	box-sizing: border-box;
+	height: 40px !important;
+	min-height: 40px !important;
+	border: 1px solid var(--kvk-basis-color-disabled-border-active) !important;
+	border-radius: 4px !important;
+	background-color: var(--color-main-background) !important;
+}
 
 /* The field as the board's: in the flow of the bar's end (not centred
    over it, where the written create button ran under it), up to 420px,
@@ -1458,6 +1548,39 @@ html {
 :root body:not(#body-login) #header .thematiq-brand__name {
 	font-family: var(--kvk-basis-heading-font-family);
 	color: var(--kvk-basis-heading-color) !important;
+}
+
+:root
+	body:not(#body-login)
+	#header
+	#notifications
+	.header-menu__trigger:has(.notification__dot)::after {
+	top: 6px;
+	right: 6px;
+	width: 18px;
+	height: 18px;
+	box-sizing: border-box;
+	border: 0;
+	border-radius: 9px;
+	background-color: var(--thematiq-bell-unread);
+}
+
+:root
+	body:not(#body-login)
+	#header
+	#notifications
+	.header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
+	content: attr(data-thematiq-bell-count);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: auto;
+	min-width: 18px;
+	padding: 0 5px;
+	color: var(--thematiq-bell-unread-text);
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 18px;
 }
 
 #header .thematiq-user-chip .thematiq-user-chip__avatar {
@@ -1768,6 +1891,45 @@ html {
 	margin: 0 !important;
 }
 
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__footer {
+	margin-block-start: 4px;
+	padding-block-start: 12px;
+	border-top: 1px solid var(--kvk-basis-color-default-border-subtle);
+	font-size: 14px;
+}
+
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings {
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--nldesign-color-link, var(--color-primary-element));
+	font-weight: 500;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.thematiq-app-menu__settings
+	> svg {
+	display: none;
+}
+
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.thematiq-app-menu__settings::after {
+	content: '';
+	flex: none;
+	width: 16px;
+	height: 16px;
+	background-color: var(--kvk-basis-color-action-1-bg-default);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
 /* THE HEADINGS (every kvk board): the heading face, Ciutadella, in petrol.
  * Ciutadella is a licensed face that thematiq does not ship: the set's stack
  * names it first and falls back to Roboto, so a workplace whose admin uploads
@@ -1892,6 +2054,14 @@ body#body-login:not(#x):not(#y):not(#z)
    margins. GridStack writes its item margins inline on the grid, so the set
    redeclares them with !important; the cell height stays launchpad's. The
    column is 22px padding plus the 10px item margin. */
+#launchpad-app .launchpad-container {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 1280px;
+	margin-inline: auto;
+	padding-inline: 22px;
+}
+
 /* THE LOOK'S GROUND TO THE WINDOW'S SIDES (board kvk/Dashboard, the KCC page
    on #efefef from edge to edge): launchpad draws a dashboard's look
    background on its region, which the column above narrows to 1280px, and
@@ -1969,6 +2139,13 @@ body[data-themes*='dark']
 		.launchpad-container[style*='--launchpad-look-background']::after {
 		display: none;
 	}
+}
+
+#launchpad-app .launchpad-container .grid-stack {
+	--gs-item-margin-top: 10px !important;
+	--gs-item-margin-right: 10px !important;
+	--gs-item-margin-bottom: 10px !important;
+	--gs-item-margin-left: 10px !important;
 }
 
 /* The greeting: the heading face in petrol at 40px, its line 17px 300. The
@@ -2100,6 +2277,56 @@ body#body-login
 	.thematiq-login-aside
 	:is(.thematiq-login-aside__figure, .thematiq-login-aside__feature) {
 	text-align: start;
+}
+
+/* "Wachtwoord vergeten?" is a wide tertiary button in Nextcloud, its label
+   centred. The board draws a 15px link at the start of the column with a
+   16px chevron in the action colour after it. */
+body#body-login:not(#x):not(#y)
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	#lost-password {
+	align-self: flex-start !important;
+	height: 18px !important;
+	min-height: 18px !important;
+	margin-block: 0 !important;
+	padding-block: 0 !important;
+	border: 0 !important;
+	width: auto !important;
+	min-width: 0 !important;
+	margin-inline: 0 auto !important;
+	padding-inline: 0 !important;
+}
+
+body#body-login:not(#x):not(#y)
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	#lost-password
+	.button-vue__wrapper {
+	justify-content: flex-start !important;
+	gap: 6px !important;
+}
+
+body#body-login:not(#x):not(#y)
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	#lost-password
+	.button-vue__text {
+	padding: 0 !important;
+	margin: 0 !important;
+	font-size: 15px !important;
+	line-height: 18px !important;
+	font-weight: 400 !important;
+}
+
+body#body-login:not(#x):not(#y)
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	#lost-password
+	.button-vue__wrapper::after {
+	content: '';
+	flex: 0 0 16px;
+	width: 16px;
+	height: 16px;
+	background-color: var(--kvk-basis-color-action-1-color-default);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
 }
 
 /* THE SIGN-IN FORM'S RHYTHM (board kvk/SignIn, measured on a local stack

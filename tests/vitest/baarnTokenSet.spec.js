@@ -558,7 +558,7 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 	}
 
 	it('draws the column 14px in with a rule on its end, so entries are 235px', () => {
-		expect(OVERRIDES).toMatch(/--thematiq-nav-column-fixed:\s*1;/)
+		expect(rule('#app-navigation-vue {')).toMatch(/padding:\s*20px 14px;/)
 		expect(rule('#app-navigation-vue.app-navigation {')).toMatch(
 			/border-inline-end:\s*1px solid var\(--color-border\)/,
 		)
@@ -608,7 +608,7 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 
 	it("captions in the board's grey, AA on white, and in the muted text in the dark", () => {
 		expect(rule('.app-navigation-caption__name {')).toMatch(
-			/--thematiq-nav-caption-color:\s*var\(--baarn-navigation-caption-color\);/,
+			/color:\s*var\(--baarn-navigation-caption-color\) !important;/,
 		)
 		const grey = section.match(
 			/--baarn-navigation-caption-color:\s*(#[0-9a-f]{6});/i,
