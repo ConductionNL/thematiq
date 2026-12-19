@@ -1209,6 +1209,7 @@ literals, so that no other set's navigation changes.
 - AND Nextcloud's own leading bar MUST be hidden
 
 #### Scenario: Counts are the set's badge
+@e2e exclude covered by tests/vitest/kvkSidebar.spec.js::draws counts in the set badge colours, 22px round (vitest)
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN the rule for the navigation's `.counter-bubble__counter` is read
 - THEN its background MUST be `var(--nldesign-component-badge-background-color)`
@@ -1220,6 +1221,7 @@ text and a 3px magenta line along its foot. The rules MUST live in the set's own
 tokens, so other sets keep their icon pins.
 
 #### Scenario: A pin is a text tab
+@e2e exclude covered by tests/vitest/kvkHeader.spec.js::draws a pin as a text tab without the icon tile, with writes the name when the bar has no titles and marks the open app in light petrol, petrol text and a magenta foot line (vitest)
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN it is read
 - THEN the pin rule MUST set `width: auto`, `height: 40px` and `padding: 0 12px`, and hide `.thematiq-app-pins__icon`
@@ -1227,6 +1229,7 @@ tokens, so other sets keep their icon pins.
 - AND the `aria-current='page'` pin MUST use `--kvk-basis-color-accent-1-bg-subtle`, `--kvk-basis-color-accent-1-color-default` and an inset 3px `--kvk-basis-color-action-1-bg-default` line
 
 #### Scenario: Other sets keep their icon pins
+@e2e exclude covered by tests/vitest/kvkHeader.spec.js::leaves the shared pin sheets alone: other sets keep their icon pins (vitest)
 - GIVEN `css/app-menu.css`
 - WHEN it is read
 - THEN a pin MUST still be 40px wide and no shared rule writes the pin's name from the attribute
