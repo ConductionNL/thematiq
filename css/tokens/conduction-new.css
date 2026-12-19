@@ -880,6 +880,7 @@
 	--nldesign-color-footer-background: var(--c-cobalt-900);
 	--nldesign-color-footer-text: var(--c-white);
 	--nldesign-hero-background-color: var(--c-blue-cobalt);
+	--nldesign-website-heading-1-font-size: var(--fs-5xl);
 	--nldesign-website-border-radius: var(--radius-md);
 	--nldesign-website-border-radius-large: var(--radius-lg);
 	--nldesign-website-color-text-muted: var(--c-cobalt-400);
