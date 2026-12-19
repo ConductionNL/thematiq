@@ -110,6 +110,27 @@ class TokenSetSelectionPolicy {
 	 * @spec openspec/specs/token-sets/spec.md#requirement-only-fully-functional-brands-are-selectable
 	 */
 	private function namedIds(string $appPath): array {
+		$ids = [];
+		foreach ($this->manifestEntries(appPath: $appPath) as $entry) {
+			$id = $this->entryId(entry: $entry);
+			if ($id !== null) {
+				$ids[] = $id;
+			}
+		}
+
+		return $ids;
+	}
+
+	/**
+	 * The entries of `token-sets.json`, none when it is missing or malformed.
+	 *
+	 * @param string $appPath The app root.
+	 *
+	 * @return array<mixed> The manifest entries.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md#requirement-only-fully-functional-brands-are-selectable
+	 */
+	private function manifestEntries(string $appPath): array {
 		$path = $appPath . '/token-sets.json';
 		if (is_readable($path) === false) {
 			return [];
@@ -120,14 +141,22 @@ class TokenSetSelectionPolicy {
 			return [];
 		}
 
-		$ids = [];
-		foreach ($manifest as $entry) {
-			if (is_array($entry) === true && is_string($entry['id'] ?? null) === true) {
-				$ids[] = $entry['id'];
-			}
+		return $manifest;
+	}
+
+	/**
+	 * The set id of one manifest entry, or null when it names none.
+	 *
+	 * @param mixed $entry One manifest entry.
+	 *
+	 * @return string|null The set id.
+	 */
+	private function entryId(mixed $entry): string|null {
+		if (is_array($entry) === true && is_string($entry['id'] ?? null) === true) {
+			return $entry['id'];
 		}
 
-		return $ids;
+		return null;
 	}
 
 	/**

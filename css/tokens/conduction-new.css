@@ -822,6 +822,7 @@
 	   on cobalt-100 with a straight 3px cobalt rail (the rail itself is
 	   css/navigation-active-rail.css, sized in the set's overrides); counters
 	   in the text-safe orange. */
+	--nldesign-component-navigation-color: var(--c-cobalt-700);
 	--nldesign-component-navigation-active-background-color: var(--c-cobalt-100);
 	--nldesign-component-navigation-active-color: var(--c-cobalt-900);
 	--nldesign-component-navigation-badge-background-color: var(--c-coral-600);

@@ -219,17 +219,9 @@ class HeaderUserService {
 				$this->emitLightLayoutScript();
 			}
 
-			if (in_array(LayoutOptionsService::HEADER_WORKPLACE_STYLESHEET, $sheets, true) === false) {
-				return;
+			if (in_array(LayoutOptionsService::HEADER_WORKPLACE_STYLESHEET, $sheets, true) === true) {
+				$this->providePerson();
 			}
-
-			$person = $this->person();
-			if ($person === null || $person['name'] === '') {
-				return;
-			}
-
-			$this->initialState->provideInitialState(self::STATE_KEY, $person);
-			$this->emitScript();
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: the name and role in the top bar failed for this render; the bar keeps the avatar.',
@@ -237,6 +229,22 @@ class HeaderUserService {
 			);
 		}
 	}//end inject()
+
+	/**
+	 * Hand the signed-in person's name and role to the page and load the script that shows
+	 * them, when there is a person with a name.
+	 *
+	 * @return void
+	 */
+	private function providePerson(): void {
+		$person = $this->person();
+		if ($person === null || $person['name'] === '') {
+			return;
+		}
+
+		$this->initialState->provideInitialState(self::STATE_KEY, $person);
+		$this->emitScript();
+	}//end providePerson()
 
 	/**
 	 * Load js/header-user.js, js/header-brand.js, js/header-create.js and js/header-bell.js. A seam, so unit tests need no

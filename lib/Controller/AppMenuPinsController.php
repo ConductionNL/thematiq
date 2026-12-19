@@ -80,19 +80,42 @@ class AppMenuPinsController extends Controller {
 		$uid = $user->getUID();
 		$policy = ($this->settings?->policy()->policyOf(key: 'pinned') ?? AppMenuPolicy::FREE);
 		if ($policy === AppMenuPolicy::FIXED) {
-			return new JSONResponse(['pins' => $this->settings?->effective(userId: $uid)['pinned'], 'error' => 'fixed'], Http::STATUS_FORBIDDEN);
+			return $this->fixedResponse(uid: $uid);
 		}
 
 		if ($this->settings !== null && $policy === AppMenuPolicy::ADDITIVE) {
-			try {
-				$this->settings->saveOverrides(userId: $uid, values: ['pinned' => $pins], known: $this->keys->known(userId: $uid));
-			} catch (InvalidArgumentException) {
-				return new JSONResponse(['pins' => [], 'error' => 'invalid'], Http::STATUS_BAD_REQUEST);
-			}
-
-			return new JSONResponse(['pins' => $this->settings->effective(userId: $uid)['pinned']]);
+			return $this->saveAdditive(uid: $uid, pins: $pins);
 		}
 
 		return new JSONResponse(['pins' => $this->pins->save(userId: $uid, keys: $pins, known: $this->keys->known(userId: $uid))]);
 	}//end save()
+
+	/**
+	 * The refusal for pins the administrator fixed.
+	 *
+	 * @param string $uid The signed-in user's id.
+	 *
+	 * @return JSONResponse The effective pins and 403.
+	 */
+	private function fixedResponse(string $uid): JSONResponse {
+		return new JSONResponse(['pins' => $this->settings?->effective(userId: $uid)['pinned'], 'error' => 'fixed'], Http::STATUS_FORBIDDEN);
+	}//end fixedResponse()
+
+	/**
+	 * Store the person's own pins on top of the administrator's.
+	 *
+	 * @param string $uid The signed-in user's id.
+	 * @param array<mixed> $pins The entry keys, first to last.
+	 *
+	 * @return JSONResponse The effective pins, or 400 when they are invalid.
+	 */
+	private function saveAdditive(string $uid, array $pins): JSONResponse {
+		try {
+			$this->settings?->saveOverrides(userId: $uid, values: ['pinned' => $pins], known: $this->keys->known(userId: $uid));
+		} catch (InvalidArgumentException) {
+			return new JSONResponse(['pins' => [], 'error' => 'invalid'], Http::STATUS_BAD_REQUEST);
+		}
+
+		return new JSONResponse(['pins' => $this->settings?->effective(userId: $uid)['pinned']]);
+	}//end saveAdditive()
 }//end class

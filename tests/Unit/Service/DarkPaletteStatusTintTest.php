@@ -28,6 +28,9 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore
  * @uses   \OCA\Thematiq\Service\RuntimeFile\RuntimeFileNames
  * @uses   \OCA\Thematiq\Service\RuntimeFile\LocalFile
+ * @uses   \OCA\Thematiq\Service\ContrastActionCheck
+ * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
+ * @uses   \OCA\Thematiq\Service\CssVarResolver
  *
  * @spec openspec/specs/dark-mode/spec.md
  */

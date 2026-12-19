@@ -33,6 +33,16 @@ namespace OCA\Thematiq\Service;
 class ThematiqExportLayers {
 
 	/**
+	 * How a declaration is reported: kept as exported (0), or re-prefixed into the new palette (1).
+	 *
+	 * @var array<int, array{action: string, reason: string}>
+	 */
+	private const OUTCOME = [
+		['action' => 'kept', 'reason' => 'thematiq-export'],
+		['action' => 'adapted', 'reason' => 'palette-reprefixed'],
+	];
+
+	/**
 	 * Split, rename the palette, and report each declaration.
 	 *
 	 * @param array<string, string> $declarations Name => value, as the export carried them.
@@ -44,29 +54,37 @@ class ThematiqExportLayers {
 	 * @spec openspec/specs/token-set-dtcg-export/spec.md#requirement-a-thematiq-round-trip-is-exact
 	 */
 	public function split(array $declarations, string $slug, array &$report): array {
-		$renames = [];
-		foreach (array_keys($declarations) as $name) {
-			if ($this->layerOf(name: $name) === 'palette' && str_starts_with($name, '--' . $slug . '-') === false) {
-				$renames[$name] = '--' . $slug . '-' . (string)(explode('-', ltrim($name, '-'), 2)[1] ?? '');
-			}
-		}
+		$renames = $this->paletteRenames(names: array_keys($declarations), slug: $slug);
 
 		$layers = ['palette' => [], 'component' => [], 'semantic' => []];
 		foreach ($declarations as $name => $value) {
 			$target = ($renames[$name] ?? $name);
 			$value = $this->followRenames(value: $value, renames: $renames);
 			$layers[$this->layerOf(name: $name)][$target] = $value;
-			$entry = ['source' => $name, 'target' => $target, 'action' => 'kept', 'reason' => 'thematiq-export', 'value' => $value];
-			if ($target !== $name) {
-				$entry['action'] = 'adapted';
-				$entry['reason'] = 'palette-reprefixed';
-			}
-
-			$report[] = $entry;
+			$report[] = ['source' => $name, 'target' => $target] + self::OUTCOME[(int)($target !== $name)] + ['value' => $value];
 		}
 
 		return $layers;
 	}//end split()
+
+	/**
+	 * The palette names that do not carry the new set's slug yet, and the name each gets.
+	 *
+	 * @param array<int, string> $names The declared names.
+	 * @param string $slug The new set's slug.
+	 *
+	 * @return array<string, string> Old name => new name.
+	 */
+	private function paletteRenames(array $names, string $slug): array {
+		$renames = [];
+		foreach ($names as $name) {
+			if ($this->layerOf(name: $name) === 'palette' && str_starts_with($name, '--' . $slug . '-') === false) {
+				$renames[$name] = '--' . $slug . '-' . (string)(explode('-', ltrim($name, '-'), 2)[1] ?? '');
+			}
+		}
+
+		return $renames;
+	}//end paletteRenames()
 
 	/**
 	 * Which layer a name belongs to.

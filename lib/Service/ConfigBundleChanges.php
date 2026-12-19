@@ -429,13 +429,30 @@ final class ConfigBundleChanges {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) - Own sets are the one section an import never removes from.
 	 */
-	private function counted(string $section, array $before, array $after, bool $removes = true): ?array {
+	private function counted(string $section, array $before, array $after, bool $removes = true): array|null {
 		$added = count(array_diff_key($after, $before));
 		$removed = 0;
 		if ($removes === true) {
 			$removed = count(array_diff_key($before, $after));
 		}
 
+		$changed = $this->changedCount(before: $before, after: $after);
+		if (($added + $changed + $removed) === 0) {
+			return null;
+		}
+
+		return ['section' => $section, 'added' => $added, 'changed' => $changed, 'removed' => $removed];
+	}//end counted()
+
+	/**
+	 * Count the keys present on both sides whose value differs.
+	 *
+	 * @param array<array-key, mixed> $before The values as they are.
+	 * @param array<array-key, mixed> $after The values the bundle writes.
+	 *
+	 * @return int The number of changed keys.
+	 */
+	private function changedCount(array $before, array $after): int {
 		$changed = 0;
 		foreach (array_intersect_key($after, $before) as $key => $value) {
 			if ($this->canonical(value: $value) !== $this->canonical(value: $before[$key])) {
@@ -443,12 +460,8 @@ final class ConfigBundleChanges {
 			}
 		}
 
-		if (($added + $changed + $removed) === 0) {
-			return null;
-		}
-
-		return ['section' => $section, 'added' => $added, 'changed' => $changed, 'removed' => $removed];
-	}//end counted()
+		return $changed;
+	}//end changedCount()
 
 	/**
 	 * A value as a string that does not depend on key order.

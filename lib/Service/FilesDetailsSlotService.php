@@ -118,16 +118,7 @@ class FilesDetailsSlotService {
 
 		$components = [];
 		foreach ($rows as $row) {
-			if (is_array($row) === false) {
-				continue;
-			}
-
-			$component = match ($row['type'] ?? null) {
-				'note' => self::note(row: $row, language: $language),
-				'chip' => self::chip(row: $row, language: $language),
-				'footer' => self::footer(row: $row, language: $language),
-				default => null,
-			};
+			$component = self::component(row: $row, language: $language);
 			if ($component !== null) {
 				$components[] = $component;
 			}
@@ -137,6 +128,27 @@ class FilesDetailsSlotService {
 	}//end resolveComponents()
 
 	/**
+	 * One component as written, resolved by its type; null for an unknown type or a malformed row.
+	 *
+	 * @param mixed $row The component as written.
+	 * @param string $language The request's language code.
+	 *
+	 * @return array<string, mixed>|null The component.
+	 */
+	private static function component($row, string $language): ?array {
+		if (is_array($row) === false) {
+			return null;
+		}
+
+		return match ($row['type'] ?? null) {
+			'note' => self::note(row: $row, language: $language),
+			'chip' => self::chip(row: $row, language: $language),
+			'footer' => self::footer(row: $row, language: $language),
+			default => null,
+		};
+	}//end component()
+
+	/**
 	 * A note, or null when it has no title or text or names no tab.
 	 *
 	 * @param array<mixed> $row The component as written.
@@ -144,7 +156,7 @@ class FilesDetailsSlotService {
 	 *
 	 * @return array<string, string>|null The note.
 	 */
-	private static function note(array $row, string $language): ?array {
+	private static function note(array $row, string $language): array|null {
 		$copy = CopyValues::picked(
 			values: CopyValues::only(source: $row, keys: ['title', 'text', 'link_label', 'link_url']),
 			language: $language
@@ -154,13 +166,23 @@ class FilesDetailsSlotService {
 			return null;
 		}
 
-		$hasLink = (isset($copy['linkLabel'], $copy['linkUrl']) === true && CopyValues::isAddress(value: $copy['linkUrl']) === true);
-		if ($hasLink === false) {
+		if (self::hasLink(copy: $copy) === false) {
 			unset($copy['linkLabel'], $copy['linkUrl']);
 		}
 
 		return ['type' => 'note', 'tab' => $tab] + $copy;
 	}//end note()
+
+	/**
+	 * Whether a note's copy has a link label and a valid link address.
+	 *
+	 * @param array<string, string> $copy The picked copy.
+	 *
+	 * @return bool True when the link is complete.
+	 */
+	private static function hasLink(array $copy): bool {
+		return (isset($copy['linkLabel'], $copy['linkUrl']) === true && CopyValues::isAddress(value: $copy['linkUrl']) === true);
+	}//end hasLink()
 
 	/**
 	 * A chip, or null when it has no label or no extension.

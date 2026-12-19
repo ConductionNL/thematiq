@@ -112,23 +112,50 @@ class AppMenuCreateItems {
 			return null;
 		}
 
-		$label = CopyValues::pick(value: ($row['label'] ?? null), language: $language);
-		// Only the app's own action can name itself.
-		if ($label === null && isset($item['own']) === false) {
+		$item = self::labelled(item: $item, label: CopyValues::pick(value: ($row['label'] ?? null), language: $language));
+		if ($item === null) {
 			return null;
 		}
 
+		return self::withIcon(item: $item, row: $row);
+	}//end item()
+
+	/**
+	 * An entry with its label; without one only the app's own action stays, since it can name itself.
+	 *
+	 * @param array<string, mixed> $item The entry's target.
+	 * @param string|null $label The label in the request's language, or null.
+	 *
+	 * @return array<string, mixed>|null The entry, or null when it needs a label and has none.
+	 */
+	private static function labelled(array $item, ?string $label): ?array {
 		if ($label !== null) {
-			$item['label'] = $label;
+			return $item + ['label' => $label];
 		}
 
+		if (isset($item['own']) === true) {
+			return $item;
+		}
+
+		return null;
+	}//end labelled()
+
+	/**
+	 * An entry with its optional icon looks.
+	 *
+	 * @param array<string, mixed> $item The entry.
+	 * @param array<mixed> $row The entry as written.
+	 *
+	 * @return array<string, mixed> The entry.
+	 */
+	private static function withIcon(array $item, array $row): array {
 		$icon = AppMenuAppIcons::clean(value: ['item' => ($row + ['path' => null])]);
 		if (isset($icon['item']) === true) {
 			$item += $icon['item'];
 		}
 
 		return $item;
-	}//end item()
+	}//end withIcon()
 
 	/**
 	 * What an entry does: the app's own action, a Files kind, or a local page.
@@ -147,6 +174,17 @@ class AppMenuCreateItems {
 			return ['kind' => $kind];
 		}
 
+		return self::localPage(row: $row);
+	}//end target()
+
+	/**
+	 * A local page target, with the app it belongs to when the entry names a valid one.
+	 *
+	 * @param array<mixed> $row The entry as written.
+	 *
+	 * @return array{href: string, app?: string}|null The target, or null when the href is not a local path.
+	 */
+	private static function localPage(array $row): ?array {
 		$href = ($row['href'] ?? null);
 		if (self::isLocalPath(path: $href) === false) {
 			return null;
@@ -160,7 +198,7 @@ class AppMenuCreateItems {
 		}
 
 		return $item;
-	}//end target()
+	}//end localPage()
 
 	/**
 	 * Whether a value is a path on this server: a leading slash, then letters,

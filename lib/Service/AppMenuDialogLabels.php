@@ -37,13 +37,61 @@ final class AppMenuDialogLabels {
 	 *
 	 * @return array<string, string> The texts.
 	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength) - a list of texts, one per line.
-	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-menu-settings-dialog
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-create-button-and-the-create-row-switch-on-and-off-independently-req-tqqt-001
 	 */
 	public static function labels(IL10N $l): array {
-		return self::createLabels(l: $l) + self::titleLabels(l: $l) + self::policyLabels(l: $l) + [
+		return self::createLabels(l: $l) + self::titleLabels(l: $l) + self::policyLabels(l: $l)
+			+ self::menuLabels(l: $l) + self::formLabels(l: $l);
+	}//end labels()
+
+	/**
+	 * The texts of the menu parts of the dialog.
+	 *
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<string, string> The texts, by key.
+	 */
+	private static function menuLabels(IL10N $l): array {
+		return array_merge(
+			self::frameLabels(l: $l),
+			self::appLabels(l: $l),
+			self::externalLabels(l: $l),
+			self::menuStyleLabels(l: $l),
+			self::rowLabels(l: $l),
+			self::sectionLabels(l: $l),
+			self::shapeLabels(l: $l),
+		);
+	}//end menuLabels()
+
+	/**
+	 * The texts of the display, the external app form and the preview.
+	 *
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<string, string> The texts, by key.
+	 */
+	private static function formLabels(IL10N $l): array {
+		return array_merge(
+			self::displayLabels(l: $l),
+			self::saveLabels(l: $l),
+			self::externalFormLabels(l: $l),
+			self::iconUploadLabels(l: $l),
+			self::iconNameLabels(l: $l),
+			self::iconMoreNameLabels(l: $l),
+			self::previewLabels(l: $l),
+		);
+	}//end formLabels()
+
+	/**
+	 * The texts of the frame of the dialog: title, scope and tabs.
+	 *
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<string, string> The texts, by key.
+	 */
+	private static function frameLabels(IL10N $l): array {
+		return [
 			'title' => $l->t('Menu settings'),
 			'close' => $l->t('Close'),
 			'scope' => $l->t('Set for'),
@@ -55,6 +103,18 @@ final class AppMenuDialogLabels {
 			'tabItems' => $l->t('Menu items'),
 			'tabConfiguration' => $l->t('Configuration'),
 			'tabTheming' => $l->t('Theming'),
+		];
+	}//end frameLabels()
+
+	/**
+	 * The texts of the apps list and its row actions.
+	 *
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<string, string> The texts, by key.
+	 */
+	private static function appLabels(IL10N $l): array {
+		return [
 			'apps' => $l->t('Apps'),
 			'appsHelp' => $l->t('Drag or use Alt with an arrow key to reorder. Pinned to the top bar: {count} of {max}.'),
 			'moveUp' => $l->t('Move {app} up'),
@@ -63,10 +123,34 @@ final class AppMenuDialogLabels {
 			'show' => $l->t('Show {app}'),
 			'edit' => $l->t('Edit {app}'),
 			'delete' => $l->t('Delete {app}'),
+		];
+	}//end appLabels()
+
+	/**
+	 * The texts of the external apps section.
+	 *
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<string, string> The texts, by key.
+	 */
+	private static function externalLabels(IL10N $l): array {
+		return [
 			'external' => $l->t('External apps'),
 			'externalHelp' => $l->t('Links to other systems. They always open in a new tab.'),
 			'addExternal' => $l->t('Add external app'),
 			'noExternal' => $l->t('No external apps yet.'),
+		];
+	}//end externalLabels()
+
+	/**
+	 * The texts of the menu style and the grid size controls.
+	 *
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<string, string> The texts, by key.
+	 */
+	private static function menuStyleLabels(IL10N $l): array {
+		return [
 			'menuStyle' => $l->t('Menu style'),
 			'workplace' => $l->t('Workplace menu'),
 			'workplaceHelp' => $l->t('A grid of apps under the All apps button, with sections and create actions.'),
@@ -78,6 +162,18 @@ final class AppMenuDialogLabels {
 			'columnsHelp' => $l->t('2 to 5 side by side'),
 			'fewerColumns' => $l->t('Fewer columns'),
 			'moreColumns' => $l->t('More columns'),
+		];
+	}//end menuStyleLabels()
+
+	/**
+	 * The texts of the rows and the rows above More.
+	 *
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<string, string> The texts, by key.
+	 */
+	private static function rowLabels(IL10N $l): array {
+		return [
 			'rows' => $l->t('Rows'),
 			'rowsHelp' => $l->t('The total, after that the menu scrolls'),
 			'fewerRows' => $l->t('Fewer rows'),
@@ -87,6 +183,18 @@ final class AppMenuDialogLabels {
 			'fewerRowsAboveFold' => $l->t('Fewer rows above More'),
 			'moreRowsAboveFold' => $l->t('More rows above More'),
 			'moreApps' => $l->t('More'),
+		];
+	}//end rowLabels()
+
+	/**
+	 * The texts of the grid preview and the sections.
+	 *
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<string, string> The texts, by key.
+	 */
+	private static function sectionLabels(IL10N $l): array {
+		return [
 			'gridPreview' => $l->t('Preview: {columns} columns, {fold} rows above More, {rows} rows in total. More scrolls.'),
 			'sections' => $l->t('Sections'),
 			'showExternalApps' => $l->t('Show external apps'),
@@ -96,12 +204,36 @@ final class AppMenuDialogLabels {
 			'adminsOnly' => $l->t('Admins only'),
 			'manageHelp' => $l->t('Installing or disabling apps happens in the Nextcloud admin settings.'),
 			'setByAdmin' => $l->t('Your administrator sets the configuration.'),
+		];
+	}//end sectionLabels()
+
+	/**
+	 * The texts of the shape and tiles of the items.
+	 *
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<string, string> The texts, by key.
+	 */
+	private static function shapeLabels(IL10N $l): array {
+		return [
 			'shape' => $l->t('Shape of the items'),
 			'round' => $l->t('Round'),
 			'square' => $l->t('Square'),
 			'look' => $l->t('Display'),
 			'tiles' => $l->t('Show items as tiles'),
 			'tilesHelp' => $l->t('Each item gets a card with a border and background.'),
+		];
+	}//end shapeLabels()
+
+	/**
+	 * The texts of the payoff, icon size and icon colour.
+	 *
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<string, string> The texts, by key.
+	 */
+	private static function displayLabels(IL10N $l): array {
+		return [
 			'payoff' => $l->t('Show payoff'),
 			'payoffHelp' => $l->t('The line under the name, for example Cases and Woo.'),
 			'iconSize' => $l->t('Icon size'),
@@ -111,6 +243,18 @@ final class AppMenuDialogLabels {
 			'brand' => $l->t('Brand colour'),
 			'neutral' => $l->t('Neutral'),
 			'preview' => $l->t('Preview'),
+		];
+	}//end displayLabels()
+
+	/**
+	 * The texts of reset, cancel, save and their failures.
+	 *
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<string, string> The texts, by key.
+	 */
+	private static function saveLabels(IL10N $l): array {
+		return [
 			'reset' => $l->t('Reset to default'),
 			'resetEveryone' => $l->t('Reset the menu for everyone to the shipped default?'),
 			'resetOnlyMe' => $l->t('Reset your menu items to the organisation\'s default?'),
@@ -118,6 +262,18 @@ final class AppMenuDialogLabels {
 			'save' => $l->t('Save'),
 			'saveFailed' => $l->t('The settings could not be saved.'),
 			'loadFailed' => $l->t('The settings could not be loaded.'),
+		];
+	}//end saveLabels()
+
+	/**
+	 * The texts of the title, payoff and URL of the external app form.
+	 *
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<string, string> The texts, by key.
+	 */
+	private static function externalFormLabels(IL10N $l): array {
+		return [
 			'editExternal' => $l->t('Edit external app'),
 			'fieldTitle' => $l->t('Title'),
 			'fieldTitleHelp' => $l->t('The name in the menu.'),
@@ -125,6 +281,18 @@ final class AppMenuDialogLabels {
 			'fieldPayoffHelp' => $l->t('The line under the name. May stay empty.'),
 			'fieldUrl' => $l->t('URL'),
 			'fieldUrlHelp' => $l->t('Starts with https://.'),
+		];
+	}//end externalFormLabels()
+
+	/**
+	 * The texts of the icon choice and the form validation.
+	 *
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<string, string> The texts, by key.
+	 */
+	private static function iconUploadLabels(IL10N $l): array {
+		return [
 			'icon' => $l->t('Icon'),
 			'iconLibrary' => $l->t('Icon from the library'),
 			'upload' => $l->t('Upload your own icon'),
@@ -136,6 +304,18 @@ final class AppMenuDialogLabels {
 			'add' => $l->t('Add'),
 			'titleRequired' => $l->t('Enter a title.'),
 			'urlRequired' => $l->t('Enter an address that starts with https://.'),
+		];
+	}//end iconUploadLabels()
+
+	/**
+	 * The texts of the names of the first library icons.
+	 *
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<string, string> The texts, by key.
+	 */
+	private static function iconNameLabels(IL10N $l): array {
+		return [
 			'iconLink' => $l->t('Link'),
 			'iconGlobe' => $l->t('Globe'),
 			'iconBuilding' => $l->t('Building'),
@@ -143,6 +323,18 @@ final class AppMenuDialogLabels {
 			'iconBook' => $l->t('Book'),
 			'iconChart' => $l->t('Chart'),
 			'iconMap' => $l->t('Map'),
+		];
+	}//end iconNameLabels()
+
+	/**
+	 * The texts of the names of the remaining library icons.
+	 *
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<string, string> The texts, by key.
+	 */
+	private static function iconMoreNameLabels(IL10N $l): array {
+		return [
 			'iconPeople' => $l->t('People'),
 			'iconSupport' => $l->t('Support'),
 			'iconEuro' => $l->t('Euro'),
@@ -152,6 +344,18 @@ final class AppMenuDialogLabels {
 			'iconShield' => $l->t('Shield'),
 			'iconTree' => $l->t('Tree'),
 			'iconStar' => $l->t('Star'),
+		];
+	}//end iconMoreNameLabels()
+
+	/**
+	 * The texts of the preview sentence and its parts.
+	 *
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<string, string> The texts, by key.
+	 */
+	private static function previewLabels(IL10N $l): array {
+		return [
 			'previewSentence' => $l->t('{shape}, {size} icons in {colour}, {payoff} and {tiles}.'),
 			'sizeLarge' => $l->t('large'),
 			'sizeSmall' => $l->t('small'),
@@ -162,7 +366,7 @@ final class AppMenuDialogLabels {
 			'withTiles' => $l->t('with tiles'),
 			'withoutTiles' => $l->t('without tiles'),
 		];
-	}//end labels()
+	}//end previewLabels()
 
 	/**
 	 * The labels and notes of the two create switches and the contacts menu switch in

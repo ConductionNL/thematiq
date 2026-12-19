@@ -32,6 +32,7 @@ use OCA\Thematiq\Service\CustomSetSources;
 use OCA\Thematiq\Service\CustomSetUploadPipeline;
 use OCA\Thematiq\Service\CustomTokenSetService;
 use OCA\Thematiq\Service\CustomTokenSetValidator;
+use OCA\Thematiq\Service\MultiBrandImportService;
 use OCA\Thematiq\Service\NewCustomTokenSet;
 use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
@@ -118,6 +119,26 @@ class CustomTokenSetController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(Admin::class)]
 	public function upload(): JSONResponse {
+		$input = $this->namedInput();
+		if ($input instanceof JSONResponse) {
+			return $input;
+		}
+
+		// One source, several brands: listed first, stored on the admin's choice.
+		$brands = ($this->sources->multiBrand?->brands(content: $input['read']['content']) ?? []);
+		if ($brands !== []) {
+			return $this->uploadBrands(input: $input, brands: $brands);
+		}
+
+		return $this->storeUploaded(input: $input);
+	}//end upload()
+
+	/**
+	 * The set's name, its slug and the uploaded content, or the refusal of a missing name, a name without a letter or digit, or no usable input.
+	 *
+	 * @return array{name: string, slug: string, read: array{content: string, sourceName: string|null}}|JSONResponse The input, or the error.
+	 */
+	private function namedInput(): array|JSONResponse {
 		$name = trim((string)($this->request->getParam('name', '')));
 		if ($name === '') {
 			return new JSONResponse(['error' => $this->records->l->t('A token set name is required.')], 400);
@@ -133,12 +154,17 @@ class CustomTokenSetController extends Controller {
 			return $read;
 		}
 
-		// One source, several brands: listed first, stored on the admin's choice.
-		$brands = ($this->sources->multiBrand?->brands(content: $read['content']) ?? []);
-		if ($brands !== []) {
-			return $this->uploadBrands(name: $name, read: $read, brands: $brands);
-		}
+		return ['name' => $name, 'slug' => $slug, 'read' => $read];
+	}//end namedInput()
 
+	/**
+	 * Store a single-brand upload: a token set as it is, or an unknown document through the converter.
+	 *
+	 * @param array{name: string, slug: string, read: array{content: string, sourceName: string|null}} $input The input from namedInput().
+	 *
+	 * @return JSONResponse The stored set, or the error.
+	 */
+	private function storeUploaded(array $input): JSONResponse {
 		// ALREADY A TOKEN SET — store it without converting it.
 		//
 		// The token editor's "save as a new theme" serialises the active set and
@@ -156,47 +182,63 @@ class CustomTokenSetController extends Controller {
 		// file is a token set already: converting it filled every token the set
 		// left out with nldesign fallbacks, so an exported theme came back as a
 		// different one.
-		$exported = $this->exportedDesignSystem(content: $read['content']);
+		$exported = $this->exportedDesignSystem(content: $input['read']['content']);
 		if ($this->request->getParam('raw', false) === true || $exported !== null) {
-			return $this->storeRaw(name: $name, slug: $slug, content: $read['content'], designSystem: $exported);
+			return $this->storeRaw(input: $input, designSystem: $exported);
 		}
 
-		return $this->storeConverted(name: $name, slug: $slug, read: $read);
-	}//end upload()
+		return $this->storeConverted(input: $input);
+	}//end storeUploaded()
 
 	/**
 	 * A multi-brand upload: without `brands` the brands are listed and nothing is stored;
 	 * with `brands` the chosen ones are stored together, or none.
 	 *
-	 * @param string $name The source's display name.
-	 * @param array{content: string, sourceName: string|null} $read The payload from readInput().
+	 * @param array{name: string, slug: string, read: array{content: string, sourceName: string|null}} $input The source's display
+	 *     name and the payload from readInput().
 	 * @param array<int, array<string, mixed>> $brands The brands the source holds.
 	 *
 	 * @return JSONResponse `{multiBrand, stored, brands}` or `{multiBrand, stored, sourceId, sets}`, or an error naming the brand.
 	 *
 	 * @spec openspec/specs/multi-brand-token-sources/spec.md#requirement-a-brand-is-a-custom-token-set-linked-to-its-source
 	 */
-	private function uploadBrands(string $name, array $read, array $brands): JSONResponse {
+	private function uploadBrands(array $input, array $brands): JSONResponse {
 		$chosen = $this->request->getParam('brands', null);
-		if ($chosen === null || $this->sources->multiBrand === null) {
+		$importer = $this->sources->multiBrand;
+		if ($chosen === null || $importer === null) {
 			return new JSONResponse(['multiBrand' => true, 'stored' => false, 'brands' => $brands]);
 		}
 
-		$selection = new BrandSelection(document: new BrandDocument(content: $read['content'], fileName: $read['sourceName']), keys: (array)$chosen);
+		$document = new BrandDocument(content: $input['read']['content'], fileName: $input['read']['sourceName']);
+		$selection = new BrandSelection(document: $document, keys: (array)$chosen);
+
+		return $this->importBrands(importer: $importer, request: ['name' => $input['name'], 'selection' => $selection]);
+	}//end uploadBrands()
+
+	/**
+	 * Import the chosen brands of a multi-brand source.
+	 *
+	 * @param MultiBrandImportService $importer Lists and imports the brands of a multi-brand source.
+	 * @param array{name: string, selection: BrandSelection} $request The source's display name and the brands chosen.
+	 *
+	 * @return JSONResponse The stored sets, or an error naming the brand.
+	 *
+	 * @spec openspec/specs/multi-brand-token-sources/spec.md#requirement-a-brand-is-a-custom-token-set-linked-to-its-source
+	 */
+	private function importBrands(MultiBrandImportService $importer, array $request): JSONResponse {
 		try {
-			$result = $this->sources->multiBrand->import(sourceName: $name, selection: $selection);
+			$result = $importer->import(sourceName: $request['name'], selection: $request['selection']);
 		} catch (RuntimeException $e) {
-			$code = match ($e->getCode()) {
-				404 => 404,
-				409 => 409,
-				default => 422,
-			};
+			$code = 422;
+			if (in_array($e->getCode(), [404, 409], true) === true) {
+				$code = $e->getCode();
+			}
 
 			return new JSONResponse(['error' => $e->getMessage()], $code);
 		}
 
 		return new JSONResponse(['multiBrand' => true, 'stored' => true] + $result);
-	}//end uploadBrands()
+	}//end importBrands()
 
 	/**
 	 * The design system a file exported by Thematiq says it was taken from.
@@ -222,16 +264,18 @@ class CustomTokenSetController extends Controller {
 	/**
 	 * Store a token set that arrived already in the `css/tokens/*.css` shape.
 	 *
-	 * @param string $name The set's display name.
-	 * @param string $slug The slug derived from the name.
-	 * @param string $content The token set CSS, as sent; only its validated declarations are stored.
+	 * @param array{name: string, slug: string, read: array{content: string, sourceName: string|null}} $input The input from namedInput(), as sent;
+	 *     only its validated declarations are stored.
 	 * @param string|null $designSystem The design system the file itself names, which outranks the request's claim.
 	 *
 	 * @return JSONResponse The persisted set, or the validator's error.
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
-	private function storeRaw(string $name, string $slug, string $content, ?string $designSystem = null): JSONResponse {
+	private function storeRaw(array $input, ?string $designSystem = null): JSONResponse {
+		$name = $input['name'];
+		$slug = $input['slug'];
+		$content = $input['read']['content'];
 		$parsed = $this->mapFromCss(content: $content, slug: $slug);
 		if ($parsed instanceof JSONResponse) {
 			return $parsed;
@@ -244,48 +288,76 @@ class CustomTokenSetController extends Controller {
 		// one, so a crafted file could hide a whole rule between two :root
 		// declarations and still validate.
 
-		// Which design system the editor was looking at when it serialised
-		// this. Allow-listed against the shipped manifest rather than taken
-		// on trust: it decides which stylesheet layers every page load emits.
-		$claimed = ($designSystem ?? trim((string)$this->request->getParam('designSystem', '')));
-		if ($claimed !== '' && isset($this->sources->designSystems->getDesignSystems()[$claimed]) === true) {
+		$claimed = $this->claimedDesignSystem(designSystem: $designSystem);
+		if ($claimed !== null) {
 			$parsed['designSystem'] = $claimed;
 		}
 
-		$response = $this->persist(name: $name, parsed: $parsed);
+		return $this->withCapturedTheming(response: $this->persist(name: $name, parsed: $parsed));
+	}//end storeRaw()
 
-		// A theme saved from the editor keeps the Nextcloud branding that
-		// was on when it was saved — colours, background, logos, favicon —
-		// so applying it later brings that back too. Only once the set is
-		// safely stored: a refused save must not leave copied images behind.
-		if ($this->request->getParam('captureTheming', false) === true
-			&& $this->sources->brandingCapture !== null
-			&& $response->getStatus() === 200
+	/**
+	 * The design system the editor was looking at when it serialised the set, when it is a shipped one.
+	 *
+	 * Allow-listed against the shipped manifest rather than taken on trust: it decides which
+	 * stylesheet layers every page load emits.
+	 *
+	 * @param string|null $designSystem The design system the file itself names, which outranks the request's claim.
+	 *
+	 * @return string|null The design system, or null to store none.
+	 */
+	private function claimedDesignSystem(?string $designSystem): ?string {
+		$claimed = ($designSystem ?? trim((string)$this->request->getParam('designSystem', '')));
+		if ($claimed !== '' && isset($this->sources->designSystems->getDesignSystems()[$claimed]) === true) {
+			return $claimed;
+		}
+
+		return null;
+	}//end claimedDesignSystem()
+
+	/**
+	 * The response of a stored set, with the Nextcloud branding that was on when it was saved.
+	 *
+	 * A theme saved from the editor keeps the branding (colours, background, logos, favicon) so
+	 * applying it later brings that back too. Only once the set is safely stored: a refused save
+	 * must not leave copied images behind.
+	 *
+	 * @param JSONResponse $response The response of persist().
+	 *
+	 * @return JSONResponse The response, with `theming` where it was captured.
+	 */
+	private function withCapturedTheming(JSONResponse $response): JSONResponse {
+		if ($this->request->getParam('captureTheming', false) !== true
+			|| $this->sources->brandingCapture === null
+			|| $response->getStatus() !== 200
 		) {
-			// The persist() response is always an array; getData() is typed
-			// array|object, so say which before indexing it.
-			$data = $response->getData();
-			if (is_array($data) === true) {
-				$data['theming'] = $this->sources->brandingCapture->capture(setId: (string)$data['id']);
-				$response->setData($data);
-			}
+			return $response;
+		}
+
+		// The persist() response is always an array; getData() is typed
+		// array|object, so say which before indexing it.
+		$data = $response->getData();
+		if (is_array($data) === true) {
+			$data['theming'] = $this->sources->brandingCapture->capture(setId: (string)$data['id']);
+			$response->setData($data);
 		}
 
 		return $response;
-	}//end storeRaw()
+	}//end withCapturedTheming()
 
 	/**
 	 * Convert an uploaded design-system document and store the result.
 	 *
-	 * @param string $name The set's display name.
-	 * @param string $slug The slug derived from the name.
-	 * @param array{content: string, sourceName: string|null} $read The payload from readInput().
+	 * @param array{name: string, slug: string, read: array{content: string, sourceName: string|null}} $input The input from namedInput().
 	 *
 	 * @return JSONResponse `{ id, imported, skipped, warnings, report, counts, inputKind }` or an error.
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
-	private function storeConverted(string $name, string $slug, array $read): JSONResponse {
+	private function storeConverted(array $input): JSONResponse {
+		$name = $input['name'];
+		$slug = $input['slug'];
+		$read = $input['read'];
 		$converted = $this->convertUpload(upload: $read + ['name' => $name, 'slug' => $slug]);
 		if ($converted instanceof JSONResponse) {
 			return $converted;
@@ -544,12 +616,9 @@ class CustomTokenSetController extends Controller {
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
 	private function readUpload(?array $file) {
-		if (empty($file) === true || isset($file['tmp_name']) === false) {
-			return new JSONResponse(['error' => $this->records->l->t('No file uploaded.')], 400);
-		}
-
-		if (($file['size'] ?? 0) > CustomTokenSetValidator::MAX_SIZE) {
-			return new JSONResponse(['error' => $this->records->l->t('File exceeds the 512 KB size limit.')], 413);
+		$refusal = $this->uploadRefusal(file: $file);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$content = file_get_contents($file['tmp_name']);
@@ -562,11 +631,27 @@ class CustomTokenSetController extends Controller {
 			$fileName = null;
 		}
 
-		return [
-			'content' => $content,
-			'sourceName' => $fileName,
-		];
+		return ['content' => $content, 'sourceName' => $fileName];
 	}//end readUpload()
+
+	/**
+	 * The error response for an upload that is missing or too large, or null when it may be read.
+	 *
+	 * @param array<string, mixed>|null $file The uploaded file array from the request.
+	 *
+	 * @return JSONResponse|null The refusal.
+	 */
+	private function uploadRefusal(array|null $file): JSONResponse|null {
+		if (empty($file) === true || isset($file['tmp_name']) === false) {
+			return new JSONResponse(['error' => $this->records->l->t('No file uploaded.')], 400);
+		}
+
+		if (($file['size'] ?? 0) > CustomTokenSetValidator::MAX_SIZE) {
+			return new JSONResponse(['error' => $this->records->l->t('File exceeds the 512 KB size limit.')], 413);
+		}
+
+		return null;
+	}//end uploadRefusal()
 
 	/**
 	 * The tokens the conversion could not use, in the `{path, reason}` shape the

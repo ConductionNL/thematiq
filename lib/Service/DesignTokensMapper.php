@@ -418,25 +418,50 @@ class DesignTokensMapper {
 	 *
 	 * @spec openspec/specs/token-editor-ui/spec.md#scenario-an-imported-alias-stays-a-reference
 	 */
-	private function referenceTarget(string $path, LeafMappingRun $run): ?string {
-		$value = $run->leaves[$path]['value'];
-		if (is_string($value) === false || preg_match('/^\{(.+)\}$/', trim($value), $matches) !== 1) {
-			return null;
-		}
-
-		$targetPath = trim($matches[1]);
-		if (isset($run->leaves[$targetPath]) === false || isset($run->referenceOnly[$targetPath]) === true) {
+	private function referenceTarget(string $path, LeafMappingRun $run): string|null {
+		$targetPath = $this->aliasPath(value: $run->leaves[$path]['value']);
+		if ($targetPath === null || isset($run->leaves[$targetPath]) === false || isset($run->referenceOnly[$targetPath]) === true) {
 			return null;
 		}
 
 		$target = $run->leaves[$targetPath]['cssVariable'] ?? $this->resolveTarget(path: $targetPath);
-		$own = ($this->extensionTarget ?? $this->resolveTarget(path: $path));
-		if ($target === null || $target === $own || str_starts_with($target, '--nldesign-') === false) {
+		if ($this->isForeignNldesign(target: $target, path: $path) === false) {
 			return null;
 		}
 
 		return $target;
 	}//end referenceTarget()
+
+	/**
+	 * The dotted path an alias value points at, such as `color.primary` for `{color.primary}`.
+	 *
+	 * @param mixed $value The leaf's resolved value.
+	 *
+	 * @return string|null The path, or null when the value is not an alias.
+	 */
+	private function aliasPath(mixed $value): string|null {
+		if (is_string($value) === false || preg_match('/^\{(.+)\}$/', trim($value), $matches) !== 1) {
+			return null;
+		}
+
+		return trim($matches[1]);
+	}//end aliasPath()
+
+	/**
+	 * Whether a target is a `--nldesign-*` token other than the leaf's own.
+	 *
+	 * @param string|null $target The referred token.
+	 * @param string      $path   The leaf's dotted path.
+	 *
+	 * @return bool True when the leaf may keep referring to it.
+	 *
+	 * @spec openspec/specs/token-editor-ui/spec.md#scenario-an-imported-alias-stays-a-reference
+	 */
+	private function isForeignNldesign(?string $target, string $path): bool {
+		$own = ($this->extensionTarget ?? $this->resolveTarget(path: $path));
+
+		return $target !== null && $target !== $own && str_starts_with($target, '--nldesign-') === true;
+	}//end isForeignNldesign()
 
 	/**
 	 * Declare an alias as a reference to its target, once its resolved value

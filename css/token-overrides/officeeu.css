@@ -4,7 +4,7 @@
    Office EU overrides: what the dark generator derives below AA or away
    from the brand, set by hand in the two dark scopes.
 
-   1. THE BAR STAYS NAVY. The generator treats the navy header as a surface
+   1. THE BAR STAYS NAVY (also the workplace bar's tokens, section below). The generator treats the navy header as a surface
       to lighten and turned it into a lilac #b0b3f8 with a grey #9e9e9e
       label (1.35:1), under the white wordmark. In the dark the bar is the
       dark navy #0a0b2e of office.eu's dark scheme, with white on it
@@ -21,6 +21,29 @@
       hue text #8058e4 is 4.16:1 on its tint; it takes #9b8afb, 6.98:1. The
       hero button keeps its blue #1b6de0, and its label, generated grey
       #9e9e9e (1.81:1), turns white, 4.87:1.
+
+   4. THE PRIMARY BUTTON STAYS THE BRAND BLUE. The generator gives the
+      primary action (Files' Nieuw, every NcButton primary) #1b6de0; the
+      FilesListDark and FilesGridDark boards draw #1570ef, hovered #175cd3,
+      with a white label: 4.57:1 and 5.99:1 (coordinator, 18 Dec 2026).
+
+   5. THE PRODUCT SQUARES KEEP THE PRODUCT COLOURS. The generator lightens
+      the Docs, Spreadsheet, Presentation and image colours (#a174db,
+      #d3a57b, #5aeff6, #f651a7) and gives the glyph #111111; the
+      FilesListDark and FilesGridDark boards draw the light colours
+      (#491c84, #7d4e24, #00979e, #aa0059, the rest #535862) with a white
+      glyph, the same squares as in light.
+
+   6. HEADINGS ARE WHITE. The generator gives the heading colour #cbcdfd;
+      the dark boards draw headings and the current crumb in white
+      (FilesEmptyDark, FilesListDark), the empty folder's title too, and
+      its glyph in the light blue #1570ef.
+
+   7. THE FILES SIDEBAR AND THE FILTER CHIP. The generator makes the
+      Sharing heads #b0b3f8 and the search chip #3371de on #031e34 (3.6:1,
+      axe fails it); the heads are white, the chip the dark primary #8cb9f7
+      on the tint #1b1d49 (7.7:1), the EU note #1b1d49 with the #5cc8cd
+      shield (Files.buildmap.md, dark).
 
    This lives outside `css/tokens/` because a shipped token file is one flat
    `:root { }` block with no at-rule (TokenCssShapeTest). The selectors start
@@ -39,6 +62,67 @@
 		--nldesign-color-info-rgb: 46, 144, 250;
 		--nl-color-purple-text: #9b8afb;
 		--nldesign-hero-action-color: #ffffff;
+		--nldesign-component-header-background-color: #0a0b2e;
+		--nldesign-component-header-color: #ffffff;
+		--nldesign-component-header-hover-background-color: #1b1d49;
+		--thematiq-bar-raised: #1b1d49;
+		--thematiq-bar-muted: #b8b9cc;
+		--thematiq-bar-field: #1b1d49;
+		--thematiq-bar-field-border: #2e2e39;
+		--officeeu-files-note: #1b1d49;
+		--officeeu-files-shield: #5cc8cd;
+		--officeeu-files-note-title: #ffffff;
+		--thematiq-files-share-head-ink: #ffffff;
+		--thematiq-files-chip-background: #1b1d49;
+		--thematiq-files-chip-ink: #8cb9f7;
+		--thematiq-bell-ring: #0a0b2e;
+		--thematiq-files-favorite-background: #ffe600;
+		--thematiq-files-favorite-ink: #020434;
+		--thematiq-files-favorite-ring: 0 0 0 2px var(--color-main-background);
+		--thematiq-files-sidebar-name-ink: #e4e4ef;
+		--thematiq-files-filter-edge: #b8b9cc;
+		--thematiq-files-filter-ink: #e4e4ef;
+		--officeeu-files-folder-ground: #1b1d49;
+		--officeeu-files-folder-ink: #1570ef;
+		--officeeu-files-link: #2e90fa;
+		--officeeu-files-toggle-ink: #e4e4ef;
+		--officeeu-files-wash: #1b1d49;
+		--nldesign-nc-color-main-background: #0a0b2e;
+		--nldesign-color-nav-background: #0a0b2e;
+		--nldesign-color-background-dark: #06060f;
+		--nldesign-color-background-hover: #1b1d49;
+		--nldesign-color-border: #2e2e39;
+		--nldesign-color-text: #e4e4ef;
+		--nldesign-color-text-muted: #b8b9cc;
+		--thematiq-files-head-background: #06060f;
+		--thematiq-files-foot-background: #06060f;
+		--officeeu-bar: #0a0b2e;
+		--officeeu-bar-ink: #ffffff;
+		--officeeu-bar-soft-ink: #e4e4ef;
+		--officeeu-bar-line: #2e2e39;
+		--officeeu-bar-tag: #ffe600;
+		--officeeu-bar-tag-ink: #020434;
+		--officeeu-bar-create: #1570ef;
+		--officeeu-bar-create-hover: #175cd3;
+		--officeeu-color-error: #ff8f96;
+		--nldesign-color-button-primary-background: #1570ef;
+		--nldesign-color-button-primary-border: #1570ef;
+		--nldesign-color-button-primary-hover: #175cd3;
+		--nldesign-color-button-primary-text: #ffffff;
+		--nldesign-component-button-primary-action-background-color: #1570ef;
+		--nldesign-component-button-primary-action-border-color: #1570ef;
+		--nldesign-component-button-primary-action-color: #ffffff;
+		--nldesign-component-button-primary-action-hover-background-color: #175cd3;
+		--nldesign-component-button-primary-action-hover-color: #ffffff;
+		--officeeu-product-docs: #491c84;
+		--officeeu-product-sheet: #7d4e24;
+		--officeeu-product-slides: #00979e;
+		--officeeu-product-image: #aa0059;
+		--officeeu-product-plain: #535862;
+		--officeeu-product-glyph: #ffffff;
+		--nldesign-component-heading-color: #ffffff;
+		--thematiq-files-empty-icon-ink: #1570ef;
+		--thematiq-files-empty-name-ink: #ffffff;
 	}
 }
 
@@ -52,6 +136,87 @@
 	--nldesign-color-info-rgb: 46, 144, 250;
 	--nl-color-purple-text: #9b8afb;
 	--nldesign-hero-action-color: #ffffff;
+	--nldesign-component-header-background-color: #0a0b2e;
+	--nldesign-component-header-color: #ffffff;
+	--nldesign-component-header-hover-background-color: #1b1d49;
+	--thematiq-bar-raised: #1b1d49;
+	--thematiq-bar-muted: #b8b9cc;
+	--thematiq-bar-field: #1b1d49;
+	--thematiq-bar-field-border: #2e2e39;
+	--officeeu-files-note: #1b1d49;
+	--officeeu-files-shield: #5cc8cd;
+	--officeeu-files-note-title: #ffffff;
+	--thematiq-files-share-head-ink: #ffffff;
+	--thematiq-files-chip-background: #1b1d49;
+	--thematiq-files-chip-ink: #8cb9f7;
+	--thematiq-bell-ring: #0a0b2e;
+	--thematiq-files-favorite-background: #ffe600;
+	--thematiq-files-favorite-ink: #020434;
+	--thematiq-files-favorite-ring: 0 0 0 2px var(--color-main-background);
+	--thematiq-files-sidebar-name-ink: #e4e4ef;
+	--thematiq-files-filter-edge: #b8b9cc;
+	--thematiq-files-filter-ink: #e4e4ef;
+	--officeeu-files-folder-ground: #1b1d49;
+	--officeeu-files-folder-ink: #1570ef;
+	--officeeu-files-link: #2e90fa;
+	--officeeu-files-toggle-ink: #e4e4ef;
+	--officeeu-files-wash: #1b1d49;
+	--nldesign-nc-color-main-background: #0a0b2e;
+	--nldesign-color-nav-background: #0a0b2e;
+	--nldesign-color-background-dark: #06060f;
+	--nldesign-color-background-hover: #1b1d49;
+	--nldesign-color-border: #2e2e39;
+	--nldesign-color-text: #e4e4ef;
+	--nldesign-color-text-muted: #b8b9cc;
+	--thematiq-files-head-background: #06060f;
+	--thematiq-files-foot-background: #06060f;
+	--officeeu-bar: #0a0b2e;
+	--officeeu-bar-ink: #ffffff;
+	--officeeu-bar-soft-ink: #e4e4ef;
+	--officeeu-bar-line: #2e2e39;
+	--officeeu-bar-tag: #ffe600;
+	--officeeu-bar-tag-ink: #020434;
+	--officeeu-bar-create: #1570ef;
+	--officeeu-bar-create-hover: #175cd3;
+	--nldesign-color-button-primary-background: #1570ef;
+	--nldesign-color-button-primary-border: #1570ef;
+	--nldesign-color-button-primary-hover: #175cd3;
+	--nldesign-color-button-primary-text: #ffffff;
+	--nldesign-component-button-primary-action-background-color: #1570ef;
+	--nldesign-component-button-primary-action-border-color: #1570ef;
+	--nldesign-component-button-primary-action-color: #ffffff;
+	--nldesign-component-button-primary-action-hover-background-color: #175cd3;
+	--nldesign-component-button-primary-action-hover-color: #ffffff;
+	--officeeu-product-docs: #491c84;
+	--officeeu-product-sheet: #7d4e24;
+	--officeeu-product-slides: #00979e;
+	--officeeu-product-image: #aa0059;
+	--officeeu-product-plain: #535862;
+	--officeeu-product-glyph: #ffffff;
+	--nldesign-component-heading-color: #ffffff;
+	--thematiq-files-empty-icon-ink: #1570ef;
+	--thematiq-files-empty-name-ink: #ffffff;
+}
+
+/* The same text, muted and line tokens on the root: Nextcloud's colours and
+ * the sheets that alias them on :root (css/workplace-apps/files.css) resolve
+ * there, where the generated dark would otherwise stand. */
+@media (prefers-color-scheme: dark) {
+	:root:has(
+		> body:not([data-theme-light]):not([data-theme-dark]):not(
+				[data-theme-light-highcontrast]
+			):not([data-theme-dark-highcontrast])
+	) {
+		--nldesign-color-text: #e4e4ef;
+		--nldesign-color-text-muted: #b8b9cc;
+		--nldesign-color-border: #2e2e39;
+	}
+}
+
+:root:not(#x):has(> body[data-theme-dark], > body[data-themes*='dark']) {
+	--nldesign-color-text: #e4e4ef;
+	--nldesign-color-text-muted: #b8b9cc;
+	--nldesign-color-border: #2e2e39;
 }
 
 /* FILES (boards officeeu/FilesList, FilesGrid, FilesEmpty and FilesSearch,
@@ -62,33 +227,45 @@
  * the open and the checked row, the list header's small uppercase labels,
  * the selection bar on the blue tint, the current crumb in navy, the empty
  * folder as a dashed drop zone and the search hit on the yellow tag. Every
- * rule starts at `#content.app-files`, so no other app is touched, and its
+ * rule starts at `:is(#content, #content-vue).app-files`, so no other app is touched, and its
  * id outranks the scoped Files rules. */
-#content.app-files .files-list {
+:is(#content, #content-vue).app-files .files-list {
 	--row-height: 54px;
 }
 
-#content.app-files .files-list__row-name-text {
+/* The content ground behind the white list card: the set's background-dark,
+ * #fafafa, and #06060f in the dark (Files.buildmap row 13, boards FilesList
+ * and FilesListDark). Only
+ * Office EU's Files: the shared rule in css/workplace-layout.css keeps one
+ * ground for every other app and set, and this rule outranks it by the
+ * `:not(#x)`. */
+:is(#content, #content-vue).app-files
+	#app-content-vue:not(.cn-app-root--page-ground *):not(#x) {
+	background-color: var(--nldesign-color-background-dark) !important;
+}
+
+:is(#content, #content-vue).app-files .files-list__row-name-text {
 	font-weight: 600;
 }
 
-#content.app-files .files-list__row-name-ext {
+:is(#content, #content-vue).app-files .files-list__row-name-ext {
 	color: var(--color-text-maxcontrast);
 	font-weight: 400;
 }
 
-#content.app-files .files-list__row--active,
-#content.app-files .files-list__row:has(.files-list__row-checkbox input:checked) {
+:is(#content, #content-vue).app-files .files-list__row--active,
+:is(#content, #content-vue).app-files
+	.files-list__row:has(.files-list__row-checkbox input:checked) {
 	background-color: var(--color-primary-element-light) !important;
 	box-shadow: inset 4px 0 0 var(--color-primary-element);
 }
 
-#content.app-files .files-list__thead {
+:is(#content, #content-vue).app-files .files-list__thead {
 	background-color: var(--nldesign-color-background-dark) !important;
 }
 
-#content.app-files .files-list__thead th,
-#content.app-files .files-list__thead th .button-vue__text {
+:is(#content, #content-vue).app-files .files-list__thead th,
+:is(#content, #content-vue).app-files .files-list__thead th .button-vue__text {
 	font-size: 12px;
 	font-weight: 600;
 	letter-spacing: 0.04em;
@@ -96,18 +273,22 @@
 	color: var(--color-text-maxcontrast);
 }
 
-#content.app-files .files-list__thead:has(.files-list__row-head--selected) {
+:is(#content, #content-vue).app-files
+	.files-list__thead:has(.files-list__row-head--selected) {
 	background-color: var(--color-primary-element-light) !important;
 	box-shadow: inset 0 -1px 0 var(--nldesign-color-primary-light-hover);
 }
 
-#content.app-files .files-list__breadcrumbs .vue-crumb {
+:is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb {
 	font-size: 15px;
 	font-weight: 500;
 }
 
-#content.app-files .files-list__breadcrumbs .vue-crumb:last-child,
-#content.app-files .files-list__breadcrumbs .vue-crumb:last-child .button-vue__text {
+:is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb:last-child,
+:is(#content, #content-vue).app-files
+	.files-list__breadcrumbs
+	.vue-crumb:last-child
+	.button-vue__text {
 	color: var(--nldesign-component-heading-color);
 	font-weight: 600;
 }
@@ -118,8 +299,9 @@
  * filter with a choice made, and the toggle, take the blue tint as the
  * board's pressed state. Nextcloud 34 draws no sort button in the bar: the
  * sort stays on the list header, whose labels are styled above. */
-#content.app-files [data-test-id='files-list-filters'] .button-vue,
-#content.app-files .files-list__header-grid-button {
+:is(#content, #content-vue).app-files
+	[data-test-id='files-list-filters']
+	.button-vue {
 	min-height: 36px;
 	height: 36px;
 	padding-inline: 12px 10px;
@@ -131,21 +313,55 @@
 	font-weight: 500;
 }
 
-#content.app-files .files-list__header-grid-button {
-	width: 40px;
-	padding: 0;
-}
-
-#content.app-files [data-test-id='files-list-filters'] .button-vue:hover,
-#content.app-files .files-list__header-grid-button:hover {
+:is(#content, #content-vue).app-files
+	[data-test-id='files-list-filters']
+	.button-vue:hover {
 	border-color: var(--officeeu-color-navy);
 	background-color: var(--color-main-background);
 }
 
-#content.app-files
+/* The view toggle (board officeeu/FilesTable, .oe-ib): a 44px icon button
+ * without an edge, 8px corners, the text colour; the soft wash on hover. */
+:is(#content, #content-vue).app-files .files-list__header-grid-button {
+	border-color: transparent;
+	border-radius: 8px;
+	background-color: transparent;
+	color: var(--officeeu-files-toggle-ink, var(--officeeu-color-text));
+}
+
+:is(#content, #content-vue).app-files .files-list__header-grid-button:hover {
+	background-color: var(--officeeu-files-wash, var(--officeeu-color-soft));
+}
+
+/* The selection head's actions (board officeeu/FilesTable, .oe-btn-3):
+ * 34px blue text buttons on the head's tint, 13px semibold, no edge; white
+ * under the pointer. */
+:is(#content, #content-vue).app-files
+	.files-list__row-actions-batch
+	.button-vue--vue-secondary {
+	min-height: 34px;
+	height: 34px;
+	padding-inline: 12px;
+	/* !important: the NL Design secondary button and the workplace list's
+	   14px rule both carry it. */
+	border-color: transparent !important;
+	border-radius: 8px;
+	background-color: transparent !important;
+	color: var(--officeeu-files-link, var(--officeeu-color-blue-hover)) !important;
+	font-size: 13px !important;
+	font-weight: 600;
+}
+
+:is(#content, #content-vue).app-files
+	.files-list__row-actions-batch
+	.button-vue--vue-secondary:hover {
+	background-color: var(--color-main-background) !important;
+}
+
+:is(#content, #content-vue).app-files
 	[data-test-id='files-list-filters']
 	.button-vue[aria-pressed='true'],
-#content.app-files
+:is(#content, #content-vue).app-files
 	[data-test-id='files-list-filters']
 	.button-vue[aria-expanded='true'] {
 	border-color: var(--officeeu-color-blue);
@@ -153,15 +369,14 @@
 	color: var(--officeeu-color-blue-hover);
 }
 
-#content.app-files #app-content-vue > .empty-content,
-#content.app-files .files-list__empty .empty-content {
+:is(#content, #content-vue).app-files #app-content-vue > .empty-content,
+:is(#content, #content-vue).app-files .files-list__empty .empty-content {
+	/* FilesEmpty: no dashed drop frame (Files.buildmap.md 'Dropped'). */
 	margin: 24px;
 	padding: 48px 24px;
-	border: 2px dashed var(--nldesign-color-border-dark);
-	border-radius: var(--nldesign-border-radius-large);
 }
 
-#content.app-files mark {
+:is(#content, #content-vue).app-files mark {
 	padding: 0 2px;
 	border-radius: 4px;
 	background-color: var(--officeeu-color-yellow);
@@ -200,18 +415,18 @@
  * viewer on the navy frame. The product squares by file type (EU Docs
  * purple, EU Spreadsheet brown, EU Presentation teal, image magenta) are on
  * the row icon's MIME class and on the grid tile's preview. */
-#content.app-files .files-list--grid .files-list__row {
+:is(#content, #content-vue).app-files .files-list--grid .files-list__row {
 	border: 1px solid var(--officeeu-color-line);
 	border-radius: 16px;
 	overflow: hidden;
 }
 
-#content.app-files .files-list--grid .files-list__row:hover {
+:is(#content, #content-vue).app-files .files-list--grid .files-list__row:hover {
 	border-color: var(--officeeu-color-blue);
 }
 
-#content.app-files .files-list--grid .files-list__row--active,
-#content.app-files
+:is(#content, #content-vue).app-files .files-list--grid .files-list__row--active,
+:is(#content, #content-vue).app-files
 	.files-list--grid
 	.files-list__row:has(.files-list__row-checkbox input:checked) {
 	border-color: var(--officeeu-color-blue);
@@ -220,152 +435,179 @@
 	outline-offset: -2px;
 }
 
-#content.app-files .files-list__row-icon-preview-container {
+:is(#content, #content-vue).app-files .files-list__row-icon-preview-container {
 	border-radius: 7px;
 }
 
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime*='wordprocessingml']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime*='opendocument.text']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.docx' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.doc' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.odt' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.rtf' i]
 	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-docs);
 	--officeeu-product-ground: var(--officeeu-product-docs-ground);
 	--officeeu-office: var(--officeeu-product-docs);
 	--officeeu-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5'/%3E%3C/svg%3E");
-	--officeeu-glyph-ink: var(--nldesign-color-primary-text);
+	--officeeu-glyph-ink: var(
+		--officeeu-product-glyph,
+		var(--nldesign-color-primary-text)
+	);
 	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime*='spreadsheetml']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime*='opendocument.spreadsheet']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.xlsx' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.xls' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.ods' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.csv' i]
 	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-sheet);
 	--officeeu-product-ground: var(--officeeu-product-sheet-ground);
 	--officeeu-office: var(--officeeu-product-sheet);
 	--officeeu-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v14H4zM4 10h16M4 15h16M10 5v14'/%3E%3C/svg%3E");
-	--officeeu-glyph-ink: var(--nldesign-color-primary-text);
+	--officeeu-glyph-ink: var(
+		--officeeu-product-glyph,
+		var(--nldesign-color-primary-text)
+	);
 	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime*='presentationml']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime*='opendocument.presentation']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.pptx' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.ppt' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.odp' i]
 	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-slides);
 	--officeeu-product-ground: var(--officeeu-product-slides-ground);
 	--officeeu-office: var(--officeeu-product-slides);
 	--officeeu-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h18v12H3zM12 16v4M8 20h8M8 12l3-3 2 2 3-4'/%3E%3C/svg%3E");
-	--officeeu-glyph-ink: var(--nldesign-color-primary-text);
+	--officeeu-glyph-ink: var(
+		--officeeu-product-glyph,
+		var(--nldesign-color-primary-text)
+	);
 	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime='application/pdf']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.pdf' i]
 	.files-list__row-icon {
-	--officeeu-product: var(--officeeu-color-muted);
+	--officeeu-product: var(--officeeu-product-plain, var(--officeeu-color-muted));
 	--officeeu-product-ground: var(--officeeu-color-soft);
-	--officeeu-office: var(--officeeu-color-muted);
+	--officeeu-office: var(--officeeu-product-plain, var(--officeeu-color-muted));
 	--officeeu-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 15h8M8 11h2'/%3E%3C/svg%3E");
-	--officeeu-glyph-ink: var(--nldesign-color-primary-text);
+	--officeeu-glyph-ink: var(
+		--officeeu-product-glyph,
+		var(--nldesign-color-primary-text)
+	);
 	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime^='text/plain']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime='text/markdown']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.md' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.txt' i]
 	.files-list__row-icon {
-	--officeeu-product: var(--officeeu-color-muted);
+	--officeeu-product: var(--officeeu-product-plain, var(--officeeu-color-muted));
 	--officeeu-product-ground: var(--officeeu-color-soft);
-	--officeeu-office: var(--officeeu-color-muted);
+	--officeeu-office: var(--officeeu-product-plain, var(--officeeu-color-muted));
 	--officeeu-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h10'/%3E%3C/svg%3E");
-	--officeeu-glyph-ink: var(--nldesign-color-primary-text);
+	--officeeu-glyph-ink: var(
+		--officeeu-product-glyph,
+		var(--nldesign-color-primary-text)
+	);
 	--officeeu-preview-opacity: 0;
 }
 
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-mime^='image/']
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.png' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.jpg' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.jpeg' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.gif' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.webp' i]
 	.files-list__row-icon,
-#content.app-files
+:is(#content, #content-vue).app-files
 	.files-list__row[data-cy-files-list-row-name$='.svg' i]
 	.files-list__row-icon {
 	--officeeu-product: var(--officeeu-product-image);
 	--officeeu-product-ground: var(--officeeu-product-image-ground);
 }
 
-#content.app-files .files-list__row .files-list__row-icon {
+:is(#content, #content-vue).app-files .files-list__row .files-list__row-icon {
 	position: relative;
-	border-radius: 7px;
+	border-radius: 8px;
 	background-color: var(
 		--officeeu-office,
 		var(--officeeu-product-ground, transparent)
 	);
 	color: var(--officeeu-product, inherit);
+}
+
+/* The shared Files layer sets the icon box's ground and height with
+ * !important (the hex of the other sets), so the product square of a
+ * recognised kind states both again: 32px, in the product colour. Folders
+ * keep the layer's accent, a kind the set does not name its ground. */
+:is(#content, #content-vue).app-files
+	:where(.files-list:not(.files-list--grid))
+	.files-list__row
+	.files-list__row-icon:not(:has(.folder-icon)) {
+	height: 32px !important;
+	background: var(--officeeu-office, var(--color-background-dark)) !important;
 }
 
 /* Nextcloud 34 loads a preview for docx, xlsx, pptx, pdf and md rows: a
@@ -375,11 +617,11 @@
  * KIND): the product colour with its white glyph. Image rows keep their
  * preview on the pale ground. The kind rules above set the variables; a row
  * of any other kind leaves them unset and draws as before. */
-#content.app-files .files-list__row .files-list__row-icon > * {
+:is(#content, #content-vue).app-files .files-list__row .files-list__row-icon > * {
 	opacity: var(--officeeu-preview-opacity, 1);
 }
 
-#content.app-files .files-list__row .files-list__row-icon::after {
+:is(#content, #content-vue).app-files .files-list__row .files-list__row-icon::after {
 	content: '';
 	position: absolute;
 	inset: 0;
@@ -389,28 +631,120 @@
 	mask: var(--officeeu-glyph, none) center / 16px 16px no-repeat;
 }
 
-/* The grid tile (board officeeu/FilesGrid): the pale product ground with a
- * 6px bar in the product colour and the 28px product square at its top left. */
-#content.app-files .files-list--grid .files-list__row .files-list__row-icon {
-	background-color: var(--officeeu-product-ground, transparent);
-	box-shadow: inset 0 6px 0 var(--officeeu-office, transparent);
+/* The grid tile (board officeeu/FilesGrid, light and dark): the solid
+ * product colour with the 32px product square at its top left and a page in
+ * the main background from 52px in and 18px down, carrying a 10px title bar in
+ * the product colour and five 6px lines in the border colour (coordinator, 18
+ * Dec 2026: the board is right, Files.buildmap row 47's tint is out of step).
+ * The page needs the product colour, so an image (which keeps its preview) and
+ * a folder draw none: the declaration is invalid without it. */
+:is(#content, #content-vue).app-files
+	.files-list--grid
+	.files-list__row
+	.files-list__row-icon {
+	--officeeu-tile-page: var(--color-main-background);
+	--officeeu-tile-line: var(--nldesign-color-border);
+	background-color: var(
+		--officeeu-office,
+		var(--officeeu-product-ground, transparent)
+	);
+	background-image:
+		linear-gradient(var(--officeeu-office), var(--officeeu-office)),
+		linear-gradient(var(--officeeu-tile-line), var(--officeeu-tile-line)),
+		linear-gradient(var(--officeeu-tile-line), var(--officeeu-tile-line)),
+		linear-gradient(var(--officeeu-tile-line), var(--officeeu-tile-line)),
+		linear-gradient(var(--officeeu-tile-line), var(--officeeu-tile-line)),
+		linear-gradient(var(--officeeu-tile-line), var(--officeeu-tile-line)),
+		linear-gradient(var(--officeeu-tile-page), var(--officeeu-tile-page));
+	background-position:
+		64px 32px,
+		64px 49px,
+		64px 62px,
+		64px 75px,
+		64px 88px,
+		64px 101px,
+		52px 18px;
+	background-size:
+		calc((100% - 88px) * 0.7) 10px,
+		calc(100% - 88px) 6px,
+		calc(100% - 88px) 6px,
+		calc(100% - 88px) 6px,
+		calc((100% - 88px) * 0.6) 6px,
+		calc(100% - 88px) 6px,
+		calc(100% - 64px) calc(100% - 18px);
+	background-repeat: no-repeat;
 }
 
-#content.app-files .files-list--grid .files-list__row .files-list__row-icon::before {
+:is(#content, #content-vue).app-files
+	.files-list--grid
+	.files-list__row
+	.files-list__row-icon::before {
 	content: '';
 	position: absolute;
 	inset: 18px auto auto 12px;
-	inline-size: 28px;
-	block-size: 28px;
-	border-radius: 7px;
+	inline-size: 32px;
+	block-size: 32px;
+	border-radius: 8px;
 	pointer-events: none;
 	background-color: var(--officeeu-office, transparent);
 }
 
-#content.app-files .files-list--grid .files-list__row .files-list__row-icon::after {
+:is(#content, #content-vue).app-files
+	.files-list--grid
+	.files-list__row
+	.files-list__row-icon::after {
 	inset: 18px auto auto 12px;
-	inline-size: 28px;
-	block-size: 28px;
+	inline-size: 32px;
+	block-size: 32px;
+}
+
+/* A folder row in the list (board officeeu/FilesList): Nextcloud's folder
+ * glyph, 32px, in the set's blue on no square. The shared layer draws the
+ * accent square with a white glyph for the other sets. */
+:is(#content, #content-vue)
+	.files-list:not(.files-list--grid)
+	tr.files-list__row
+	.files-list__row-icon:has(.folder-icon) {
+	height: 32px !important;
+	/* The tag is for file tiles; the board's folder glyph has no notch. */
+	-webkit-mask-image: none !important;
+	mask-image: none !important;
+	background: transparent !important;
+	color: var(--officeeu-files-folder-ink, var(--officeeu-color-blue)) !important;
+}
+
+:is(#content, #content-vue)
+	.files-list:not(.files-list--grid)
+	tr.files-list__row
+	.files-list__row-icon:has(.folder-icon)
+	.folder-icon
+	svg {
+	width: 32px !important;
+	height: 32px !important;
+	fill: currentcolor !important;
+}
+
+/* A folder tile in the grid (board officeeu/FilesGrid): the soft ground with
+ * Nextcloud's folder glyph in the set's blue, 120px, and no product bar. The
+ * rules above draw it from these two variables; the list keeps the shared
+ * layer's accent square. */
+.files-list--grid .files-list__row .files-list__row-icon:has(.folder-icon) {
+	--officeeu-product: var(--officeeu-files-folder-ink, var(--officeeu-color-blue));
+	--officeeu-product-ground: var(
+		--officeeu-files-folder-ground,
+		var(--officeeu-color-soft)
+	);
+}
+
+:is(#content, #content-vue)
+	.files-list--grid
+	.files-list__tbody
+	tr.files-list__row
+	.files-list__row-icon
+	.folder-icon
+	svg {
+	width: 120px;
+	height: 120px;
 }
 
 /* Sign-in fields: one even border, and a focus ring that follows the field.
@@ -435,7 +769,9 @@ body#body-login .input-field__input:hover:not(:focus) {
 }
 
 body#body-login .input-field__input:focus,
-body#body-login .input-field__input:focus-visible {
+body#body-login .input-field__input:focus-visible,
+:root body#body-login .login-form .input-field__input:focus,
+:root body#body-login .login-form .input-field__input:focus-visible {
 	border-color: var(--officeeu-color-blue) !important;
 	/* One ring drawn outside the unchanged 1px edge: no shadow, so it cannot
 	   stack on Nextcloud's own focus shadow (tests/vitest/textFieldFocusRing.spec.js). */
@@ -457,8 +793,8 @@ body#body-login .input-field__input:focus-visible {
  * (Markering) and folder tree (Mapboom) are not on the board, so the set
  * leaves them out. Each entry carries its view id in
  * data-cy-files-navigation-item; a view the set does not name stays. */
-#content.app-files [data-cy-files-navigation-item='tags'],
-#content.app-files [data-cy-files-navigation-item='folders'] {
+:is(#content, #content-vue).app-files [data-cy-files-navigation-item='tags'],
+:is(#content, #content-vue).app-files [data-cy-files-navigation-item='folders'] {
 	display: none;
 }
 
@@ -466,23 +802,25 @@ body#body-login .input-field__input:focus-visible {
  * strip above the rows. The recommendations app registers it as a Files list
  * header with id 'recommendations', which Nextcloud renders in
  * .files-list__header-recommendations; no other list header is touched. */
-#content.app-files .files-list__header-recommendations {
+:is(#content, #content-vue).app-files .files-list__header-recommendations {
 	display: none;
 }
 
 /* Quota card on the navigation's foot. */
-#content.app-files .app-navigation .app-navigation-entry__settings-quota,
-#content.app-files .app-navigation-entry--quota {
+:is(#content, #content-vue).app-files
+	.app-navigation
+	.app-navigation-entry__settings-quota,
+:is(#content, #content-vue).app-files .app-navigation-entry--quota {
 	border: 1px solid var(--officeeu-color-line);
 	border-radius: 12px;
 	background-color: var(--officeeu-color-ground);
 }
 
-#content.app-files progress.progress-bar::-webkit-progress-value {
+:is(#content, #content-vue).app-files progress.progress-bar::-webkit-progress-value {
 	background-color: var(--officeeu-color-blue);
 }
 
-#content.app-files progress.progress-bar::-moz-progress-bar {
+:is(#content, #content-vue).app-files progress.progress-bar::-moz-progress-bar {
 	background-color: var(--officeeu-color-blue);
 }
 
@@ -509,6 +847,16 @@ body#body-login .input-field__input:focus-visible {
 	color: var(--officeeu-color-text);
 }
 
+/* Under Delen the note is the board's 13px card: 42px for the 18px shield,
+ * the soft ground (dark #1b1d49 with the light teal). The id outranks the
+ * generic slot sheet, which loads after this file. */
+#tab-sharing .thematiq-files-slot-note {
+	margin-top: 8px;
+	padding: 12px 14px 12px 42px;
+	background: var(--officeeu-files-note, var(--officeeu-color-soft));
+	color: var(--officeeu-color-text);
+}
+
 .thematiq-files-slot-note::before {
 	content: '';
 	position: absolute;
@@ -516,7 +864,7 @@ body#body-login .input-field__input:focus-visible {
 	inset-inline-start: 16px;
 	width: 24px;
 	height: 24px;
-	background-color: var(--officeeu-color-teal-text);
+	background-color: var(--officeeu-files-shield, var(--officeeu-color-teal-text));
 	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z'/%3E%3C/svg%3E")
 		center / contain no-repeat;
 	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z'/%3E%3C/svg%3E")
@@ -525,6 +873,83 @@ body#body-login .input-field__input:focus-visible {
 
 .thematiq-files-slot-note__title {
 	color: var(--officeeu-color-ink);
+}
+
+#tab-sharing .thematiq-files-slot-note::before {
+	inset-block-start: 15px;
+	inset-inline-start: 14px;
+	width: 18px;
+	height: 18px;
+}
+
+#tab-sharing .thematiq-files-slot-note__title {
+	color: var(--officeeu-files-note-title, var(--officeeu-color-ink));
+}
+
+/* The Sharing tab's hints muted at 32px, and the inherited and internal-link
+ * avatars on the soft ground with a muted glyph (FilesSharing). */
+#tab-sharing .hint-icon {
+	width: 32px;
+	min-width: 32px;
+	height: 32px;
+	min-height: 32px;
+	color: var(--officeeu-color-muted);
+}
+
+/* The share searches carry the 18px magnify glyph at 12px (FilesSharing). */
+#tab-sharing .sharing-search {
+	position: relative;
+}
+
+#tab-sharing .sharing-search::before {
+	content: '';
+	position: absolute;
+	z-index: 1;
+	inset-block-start: 11px;
+	inset-inline-start: 12px;
+	width: 18px;
+	height: 18px;
+	background-color: var(--officeeu-color-muted);
+	pointer-events: none;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
+/* The theme's textbox size is important, so this must be too. */
+#tab-sharing .sharing-search .vs__search {
+	padding-inline-start: 30px;
+	font-size: 14px !important;
+}
+
+/* A person's permission as a 32px ghost, the row's details button 40px.
+ * Nextcloud's own .share-select rule sets these four as important. */
+#tab-sharing .share-select .action-item__menutoggle {
+	height: 32px !important;
+	min-height: 32px !important;
+	padding: 0 6px 0 10px;
+	border: 1px solid var(--color-border-maxcontrast);
+	border-radius: 8px;
+	background: var(--color-main-background);
+	color: var(--officeeu-color-text) !important;
+	font-size: 12px !important;
+	font-weight: 600;
+}
+
+#tab-sharing .sharing-entry__action {
+	width: 40px;
+	min-width: 40px;
+	height: 40px;
+	min-height: 40px;
+	border-radius: 8px;
+	color: var(--officeeu-color-muted);
+}
+
+#tab-sharing .avatar-shared,
+#tab-sharing .avatar-external {
+	background-color: var(--officeeu-files-note, var(--officeeu-color-soft));
+	color: var(--officeeu-color-muted);
 }
 
 .thematiq-files-slot-note__link {
@@ -577,4 +1002,759 @@ body#body-login .input-field__input:focus-visible {
 	overflow: hidden;
 	clip-path: inset(50%);
 	white-space: nowrap;
+}
+
+/* THE WORKPLACE BAR (design-system screens-src/officeeu/Shell.buildmap.md,
+ * boards Header and HeaderDark; Ruben, 17 Dec 2026: Office EU uses the
+ * workplace header). css/header-workplace.css draws the bar for a white
+ * sheet and reads the --thematiq-bar-* tokens for its controls; Office EU
+ * keeps the bar navy with white on it, the controls raised on #1b1d49, the
+ * yellow EU tag for the open app's line, the person's initials and the focus
+ * ring. The light values are tokens in css/tokens/officeeu.css; the dark
+ * scopes at the top pin them (the bar itself moves to #0a0b2e). Office EU's own
+ * blocks (brand, pins, create, the person) are styled below; the selectors
+ * carry `:not(#x)` to outrank css/header-hairline.css, which loads after
+ * this sheet. */
+:root body:not(#body-login) #header:not(#x) {
+	--color-background-plain-text: var(--officeeu-bar-ink);
+	--nldesign-header-icon-filter: none;
+	--background-image-invert-if-bright: no;
+
+	background-color: var(--officeeu-bar) !important;
+	border-bottom: 0 !important;
+	color: var(--officeeu-bar-ink);
+}
+
+/* The menus Nextcloud nests in the bar are page sheets: they take the
+ * page's text back from the bar's white (allowlisted: the bar's ink is
+ * inherited, and only a set that turns it white must hand it back). */
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	:is(.header-menu__wrapper, .thematiq-quick-add__menu) {
+	--nldesign-component-header-color: var(--color-main-text);
+	--color-background-plain-text: var(--color-main-text);
+
+	color: var(--color-main-text);
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	> *
+	:is(a, button, input, [tabindex]):focus-visible {
+	outline: 2px solid var(--officeeu-bar-tag) !important;
+	outline-offset: 2px;
+}
+
+/* The brand block: the emblem, "Office EU" muted, the app's name in white. */
+:root body:not(#body-login) #header:not(#x) .thematiq-brand {
+	color: var(--officeeu-bar-ink);
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-brand:hover {
+	background-color: var(--thematiq-bar-raised);
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-brand__caption {
+	color: var(--thematiq-bar-muted) !important;
+	font-size: 12px;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-brand__name {
+	color: var(--officeeu-bar-ink) !important;
+	font-size: 17px;
+	font-weight: 700;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-brand__divider,
+:root body:not(#body-login) #header:not(#x) .header-end > :has(+ #user-menu)::after {
+	background: var(--officeeu-bar-line);
+}
+
+/* The pins with their names; the open app raised with the yellow tag line. */
+:root body:not(#body-login) #header:not(#x) .thematiq-app-pins {
+	gap: 8px;
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-app-pins__pin[data-thematiq-pin] {
+	height: 40px;
+	border-radius: 8px;
+	background: transparent;
+	/* The nldesign rule `#header a` paints every header link with this token, !important. */
+	--nldesign-component-header-color: var(--officeeu-bar-soft-ink);
+	color: var(--officeeu-bar-soft-ink);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-app-pins__pin[data-thematiq-pin]
+	> .thematiq-app-pins__icon {
+	--nldesign-component-header-color: var(--officeeu-bar-ink);
+	color: var(--officeeu-bar-ink);
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__name {
+	color: inherit !important;
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-app-pins__pin[data-thematiq-pin]:hover {
+	background: var(--thematiq-bar-raised);
+	--nldesign-component-header-color: var(--officeeu-bar-ink);
+	color: var(--officeeu-bar-ink);
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-app-pins__pin[aria-current='page'] {
+	border-radius: 8px 8px 0 0;
+	background: var(--thematiq-bar-raised);
+	box-shadow: inset 0 -3px 0 var(--officeeu-bar-tag);
+	--nldesign-component-header-color: var(--officeeu-bar-ink);
+	color: var(--officeeu-bar-ink);
+}
+
+/* Create: the one blue round button. */
+:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__button {
+	border-radius: 22px;
+	background: var(--officeeu-bar-create);
+	color: var(--officeeu-bar-ink) !important;
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-quick-add__button:is(:hover, :active, [aria-expanded='true']) {
+	background: var(--officeeu-bar-create-hover);
+}
+
+/* The person: yellow initials, the name in white, the role muted. */
+:root body:not(#body-login) #header:not(#x) .thematiq-user-chip__avatar {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask) !important;
+	mask-image: var(--thematiq-item-shape-mask) !important;
+	background: var(--officeeu-bar-tag) !important;
+	color: var(--officeeu-bar-tag-ink) !important;
+	font-size: 14px;
+	font-weight: 700;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-user-chip__name {
+	color: var(--officeeu-bar-ink) !important;
+	font-size: 14px;
+	font-weight: 700;
+}
+
+:root body:not(#body-login) #header:not(#x) .thematiq-user-chip__role {
+	color: var(--thematiq-bar-muted) !important;
+	font-size: 12px;
+}
+
+/* The search on Nextcloud 35: a raised navy field with the bar's hairline
+ * and white input text (allowlisted: Nextcloud scopes --resting-background
+ * on the field itself, so a shared token rule has no neutral fallback). */
+:root body:not(#body-login) #header:not(#x) .unified-search-input__field {
+	--resting-background: var(--thematiq-bar-field);
+	--resting-background-hover: var(--thematiq-bar-raised);
+
+	box-sizing: border-box;
+	height: var(--thematiq-bar-field-height);
+	border: 1px solid var(--thematiq-bar-field-border);
+	border-radius: var(--thematiq-bar-field-radius);
+}
+
+:root body:not(#body-login) #header:not(#x) .unified-search-input__input {
+	background: transparent !important;
+	color: var(--officeeu-bar-ink) !important;
+	font-size: var(--thematiq-bar-search-size);
+}
+
+/* THE SIGNATURE SIGN-IN (SignInSignature.buildmap.md, boards SignInSignature,
+ * -Dark, -Phone, -PhoneDark): the page is the world of the concept. The
+ * navy band with its large tags, the seven product tabs on the edge and the
+ * desk with the pale and the solid tags are one animated SVG on
+ * body#body-login::before; the yellow EU tag at the end of the line is
+ * ::after. Nothing on the page itself animates: the motion lives inside the
+ * background image, and the one animation on the page is the stamp of the
+ * EU tag. The tokens name the motion in the engine's own vocabulary; the url
+ * resolves against this sheet, which also reads it. */
+:root {
+	--brand-motion: on;
+	--brand-motion-kind: label;
+	--brand-motion-loop: 16s;
+	--brand-motion-easing: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--brand-motion-surface: body;
+	--brand-motion-image: url('../../img/brand-motion/officeeu/label-line.svg');
+	--brand-motion-image-still: url('../../img/brand-motion/officeeu/label-line-still.svg');
+	--officeeu-eu-tag-shape: radial-gradient(
+		circle 4.8px at 0 68%,
+		transparent 99%,
+		black 100%
+	);
+	--thematiq-item-shape: label;
+	--thematiq-item-shape-radius: 12.5%;
+	--thematiq-item-shape-mask: radial-gradient(
+		ellipse 12% 12% at 0 68%,
+		transparent 98.5%,
+		black 100%
+	);
+
+	/* No login watermark: the signature sign-in draws the whole page and a
+	 * half-cut emblem in the corner would read as a leftover. */
+	--nldesign-login-watermark-image: none;
+}
+
+:root body#body-login {
+	position: relative;
+	justify-content: flex-start !important;
+	background-image: none !important;
+}
+
+:root body#body-login::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	inset-inline-end: 0;
+	bottom: 0;
+	width: auto;
+	height: auto;
+	min-height: 1020px;
+	background: transparent var(--brand-motion-image) center top / 1440px 1020px
+		no-repeat;
+	opacity: 1;
+	pointer-events: none;
+	z-index: 0;
+}
+
+:root body#body-login > .wrapper,
+:root body#body-login > footer.guest-box {
+	position: relative;
+	z-index: 1;
+}
+
+/* The EU tag: the item shape with the word on it. Its right edge sits where
+ * the line ends in the image (x 1392 of 1440, centred), so it follows the
+ * image on a wide window too. */
+:root body#body-login::after {
+	content: 'EU';
+	position: absolute;
+	top: 280px;
+	inset-inline-end: calc(50% - 672px);
+	width: 96px;
+	height: 40px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--officeeu-bar-tag);
+	color: var(--officeeu-bar-tag-ink);
+	font:
+		700 18px/1 Montserrat,
+		system-ui,
+		sans-serif;
+	letter-spacing: 0.04em;
+	border-radius: 5px;
+	-webkit-mask-image: var(--officeeu-eu-tag-shape);
+	mask-image: var(--officeeu-eu-tag-shape);
+	transform-origin: 50% 50%;
+	animation: thematiq-brand-motion-press 16s cubic-bezier(0.2, 0.8, 0.2, 1)
+		infinite both;
+	pointer-events: none;
+	z-index: 2;
+}
+
+/* The stamp at 11.2 s of the 16 s cycle; the ring that grows out of it lives
+ * in the image on the same clock. */
+@keyframes thematiq-brand-motion-press {
+	0%,
+	70% {
+		transform: scale(1);
+	}
+
+	71.5% {
+		transform: scale(1.16);
+	}
+
+	75%,
+	100% {
+		transform: scale(1);
+	}
+}
+
+@media (max-width: 759px) {
+	:root {
+		--brand-motion-image: url('../../img/brand-motion/officeeu/label-line-phone.svg');
+		--brand-motion-image-still: url('../../img/brand-motion/officeeu/label-line-phone-still.svg');
+	}
+
+	:root body#body-login::before {
+		min-height: 940px;
+		background-size: 390px 940px;
+	}
+
+	:root body#body-login::after {
+		top: 128px;
+		inset-inline-end: calc(50% - 187px);
+		width: 52px;
+		height: 26px;
+		font-size: 13px;
+		border-radius: 3.25px;
+		-webkit-mask-image: radial-gradient(
+			circle 3.12px at 0 68%,
+			transparent 99%,
+			black 100%
+		);
+		mask-image: radial-gradient(
+			circle 3.12px at 0 68%,
+			transparent 99%,
+			black 100%
+		);
+	}
+
+	/* The strip of tabs sits above the card on a phone (the card at y 176):
+	 * the page starts at the top, the wordmark small above the tabs. */
+	:root body#body-login {
+		justify-content: flex-start !important;
+	}
+
+	:root body#body-login .wrapper {
+		padding-top: 40px !important;
+	}
+
+	:root body#body-login #header.header-guest .logo {
+		height: 41px !important;
+		margin-bottom: 95px !important;
+	}
+}
+
+/* The page starts at the top, as the board does: Nextcloud centres the
+ * guest page, which drops the wordmark and the card over the band's tags.
+ * The wrapper takes the free height so the footer line sits on the ground. */
+:root body#body-login .wrapper {
+	flex: 1 0 auto;
+	justify-content: flex-start !important;
+	min-height: 0 !important;
+}
+
+/* The footer line sits 24px above the page's foot on a desktop, 38px on a
+ * phone (the boards' y 986 and y 892). */
+:root body#body-login > footer.guest-box {
+	margin-bottom: 38px !important;
+}
+
+@media (min-width: 760px) {
+	:root body#body-login > footer.guest-box {
+		margin-bottom: 24px !important;
+	}
+
+	:root body#body-login .wrapper {
+		padding-top: 88px !important;
+	}
+
+	:root body#body-login #header.header-guest .logo {
+		margin-bottom: 26px !important;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root body#body-login::before {
+		background-image: var(--brand-motion-image-still);
+	}
+
+	:root body#body-login::after {
+		animation: none;
+	}
+}
+
+/* The footer line sits on the ground, without a sheet behind it. */
+:root body#body-login footer.guest-box {
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+/* The dark login: the ground #06060f, the card raised navy without a
+ * visible edge (its inner sheets take the card's colour), the fields on the
+ * dark bar navy with a #b8b9cc edge. */
+@media (prefers-color-scheme: dark) {
+	:root {
+		--brand-motion-image: url('../../img/brand-motion/officeeu/label-line-dark.svg');
+		--brand-motion-image-still: url('../../img/brand-motion/officeeu/label-line-still-dark.svg');
+	}
+
+	@media (max-width: 759px) {
+		:root {
+			--brand-motion-image: url('../../img/brand-motion/officeeu/label-line-phone-dark.svg');
+			--brand-motion-image-still: url('../../img/brand-motion/officeeu/label-line-phone-still-dark.svg');
+		}
+	}
+
+	:root body#body-login {
+		background-color: #06060f !important;
+	}
+
+	:root body#body-login .guest-box.login-box {
+		--color-main-background: #1b1d49;
+
+		border-color: transparent !important;
+		background-color: #1b1d49 !important;
+	}
+
+	:root body#body-login .login-form .input-field__input {
+		border-color: #b8b9cc !important;
+		background-color: #0a0b2e !important;
+	}
+
+	:root body#body-login .login-form .input-field__input:focus,
+	:root body#body-login .login-form .input-field__input:focus-visible {
+		border-color: #2e90fa !important;
+		outline-color: #2e90fa !important;
+	}
+}
+
+/* THE LOGIN CARD (SignIn.buildmap.md): the 16px card with its hairline and
+ * soft shadow, the intro in the house weights, quiet 40px text links under
+ * the form instead of the shared layer's ruled strip, the error colours and
+ * the footer line. Light first, the dark values below. */
+:root body#body-login .guest-box.login-box {
+	border: 1px solid var(--officeeu-color-line) !important;
+	border-radius: 16px !important;
+	box-shadow: var(--officeeu-card-shadow) !important;
+	overflow: hidden;
+}
+
+:root body#body-login .guest-box .thematiq-login-intro__title {
+	color: var(--officeeu-color-navy) !important;
+	font-size: 24px !important;
+	font-weight: 600 !important;
+	line-height: 32px !important;
+}
+
+:root body#body-login .thematiq-login-intro__subtitle {
+	--nldesign-color-on-surface: var(--officeeu-color-muted);
+
+	color: var(--officeeu-color-muted) !important;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 24px !important;
+}
+
+:root body#body-login .login-form .input-field__label {
+	color: var(--officeeu-color-ink) !important;
+}
+
+:root body#body-login .login-form .input-field__input {
+	border-radius: 8px !important;
+	color: var(--officeeu-color-ink);
+	font-size: 15px;
+}
+
+:root body#body-login .login-form .input-field__trailing-button {
+	border-radius: 6px !important;
+	color: var(--officeeu-color-muted) !important;
+}
+
+:root body#body-login .login-form .input-field__trailing-button:hover {
+	background: var(--officeeu-color-soft) !important;
+	color: var(--officeeu-color-navy) !important;
+}
+
+:root body#body-login .login-form button[type='submit'] {
+	border-radius: 8px !important;
+	font-size: 16px !important;
+	font-weight: 600 !important;
+}
+
+:root body#body-login .login-box__wrapper > #lost-password {
+	border: 0 !important;
+	border-radius: 8px !important;
+	color: var(--officeeu-color-blue-hover) !important;
+	font-size: 14px !important;
+	font-weight: 500 !important;
+}
+
+:root body#body-login .login-box__wrapper > #lost-password:hover {
+	background: var(--officeeu-color-soft) !important;
+	color: var(--officeeu-color-navy) !important;
+}
+
+:root body#body-login .input-field--error .input-field__input {
+	border-color: var(--officeeu-color-error) !important;
+	box-shadow: 0 0 0 1px var(--officeeu-color-error) !important;
+}
+
+:root body#body-login .input-field__helper-text-message--error {
+	color: var(--officeeu-color-error) !important;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+:root body#body-login footer.guest-box p.info {
+	color: var(--officeeu-color-muted) !important;
+	font-size: 13px !important;
+	line-height: 20px !important;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root body#body-login .guest-box .thematiq-login-intro__title {
+		color: #cbcdfd !important;
+	}
+
+	:root body#body-login .thematiq-login-intro__subtitle,
+	:root body#body-login footer.guest-box p.info {
+		--nldesign-color-on-surface: #a8a8a8;
+
+		color: #a8a8a8 !important;
+	}
+
+	:root body#body-login .login-form .input-field__label,
+	:root body#body-login .login-form .input-field__input {
+		color: #ffffff !important;
+	}
+
+	:root body#body-login .login-box__wrapper > #lost-password {
+		color: #b2ddff !important;
+	}
+}
+
+/* THE ITEM SHAPE (ItemShape.buildmap.md, boards ItemShape and
+ * ItemShapeDark): the label, a rounded square with a notch, in place of the
+ * hexagon that the per-app workplace sheets draw for every set. Avatars, the
+ * calendar's today marker, file tiles, list markers and the icon grounds all
+ * take it; the element keeps its own background, its img child fills it, and
+ * a status dot is a 12px label with the same two declarations. The three
+ * tokens name the shape; a set without them keeps the hexagon. The mask is
+ * the notch: 0.12 of the side, at 0.68 of the height. The :not(#x) ties the
+ * rule above the app sheet's own. A guard spec
+ * (tests/vitest/officeeuItemShape.spec.js) fails when a workplace-apps rule
+ * draws a hexagon that this section does not take back. */
+/* 8px square */
+:is(#content, #content-vue).app-deck .card .card-labels .labels li:not(#x)::before {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 8px !important;
+}
+
+/* 10px square */
+:is(#content, #content-vue).app-deck .vs__selected .tag:not(#x)::before,
+:root[data-thematiq-deck-card='open'] .modal-mask .vs__selected .tag:not(#x)::before,
+:is(#content, #content-vue).app-notes
+	.tiptap.ProseMirror
+	ul:not(.contains-task-list, [data-type])
+	> li:not(#x)::before,
+:is(#content, #content-vue).app-spreed
+	.rich-text--wrapper-markdown
+	ul
+	> li:not(#x)::before,
+:is(#content, #content-vue).app-tasks
+	.task-body__icons
+	.calendar__indicator:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 10px !important;
+}
+
+/* 12px square */
+:is(#content, #content-vue).app-notes
+	:is(.save-status.saved, .save-status.error, .save-status.saving)
+	button:not(#x)::before,
+:is(#content, #content-vue).app-spreed .avatardiv__user-status:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 12px !important;
+}
+
+/* 14px square */
+:is(#content, #content-vue).app-deck
+	#app-navigation-vue
+	.app-navigation-entry__icon-bullet
+	> div:not(#x),
+:is(#content, #content-vue).app-tasks
+	#app-navigation-vue
+	.app-navigation-entry__icon-bullet:not(#x),
+:is(#content, #content-vue).app-tasks .heading__icon-bullet:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 14px !important;
+}
+
+/* 16px square */
+:is(#content, #content-vue).app-deck .board-wrapper .controls .board-bullet:not(#x),
+:is(#content, #content-vue).app-deck .board-list-bullet:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 16px !important;
+}
+
+/* 22px square */
+:is(#content, #content-vue).app-spreed
+	.rich-text--wrapper-markdown
+	ol
+	> li:not(#x)::before {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 22px !important;
+}
+
+/* 24px square */
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	:is(li[data-cy='navigationTableItem'], li[data-cy='navigationContextItem'])
+	> .app-navigation-entry
+	.app-navigation-entry-icon:not(:has(svg)):not(#x)::before,
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	.app-navigation-entry__utils
+	.avatardiv:not(#x),
+:is(#content, #content-vue).app-tables
+	.custom-table
+	.cell-usergroup
+	.avatardiv:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 24px !important;
+}
+
+/* 28px square */
+.file-picker .file-picker__name-container > :first-child:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 28px !important;
+}
+
+/* 32px square */
+:is(#content, #content-vue).app-calendar
+	#app-navigation-vue
+	.thematiq-calendar-month
+	button[data-thematiq-today]:not(#x),
+:is(#content, #content-vue).app-calendar
+	.fc-day-today
+	.fc-col-header-cell-cushion
+	.thematiq-day-number:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 32px !important;
+	width: 32px !important;
+}
+
+/* 32px square (Files) */
+:is(#content, #content-vue).app-files
+	:where(.files-list:not(.files-list--grid))
+	tr.files-list__row
+	.files-list__row-icon:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	/* The favourite badge sits outside the square (-6/-6): no-clip keeps the
+	   notch and lets the badge show whole. */
+	-webkit-mask-clip: no-clip;
+	mask-clip: no-clip;
+	height: 32px !important;
+	width: 32px !important;
+}
+
+/* 40px square */
+:is(#content, #content-vue).app-contacts
+	.contacts-list__item-icon
+	.avatardiv:not(#x),
+:is(#content, #content-vue).app-mail
+	:is(.envelope-list, #mail-message)
+	.avatardiv:not(#x),
+:is(#content, #content-vue).app-tables
+	#app-sidebar-vue
+	.share-internal-link__icon:not(#x),
+:is(#content, #content-vue).app-tables
+	#app-sidebar-vue
+	ul.sharedWithList
+	.avatardiv:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 40px !important;
+}
+
+/* 48px square */
+:is(#content, #content-vue).app-files .app-sidebar-header__figure:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 48px !important;
+}
+
+/* 64px square */
+:is(#content, #content-vue).app-contacts
+	.related-resources
+	.empty-content__icon:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 64px !important;
+}
+
+/* 75px square */
+:is(#content, #content-vue).app-contacts .contact-header-avatar__photo:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 75px !important;
+}
+
+/* 106px square */
+:is(#content, #content-vue).app-settings .preview-card__avatar:not(#x),
+:is(#content, #content-vue).app-settings .preview-card__avatar img:not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
+	height: 106px !important;
+}
+
+/* as drawn, square */
+:is(#content, #content-vue).app-contacts
+	.contacts-list__item-icon
+	.avatardiv
+	img:not(#x),
+:is(#content, #content-vue).app-contacts .contact-header-avatar__photo img:not(#x),
+:is(#content, #content-vue).app-deck .card .badge-right .avatardiv:not(#x),
+:is(#content, #content-vue).app-spreed
+	:is(.avatar, .avatardiv, .conversation-icon img, .avatar-wrapper):not(
+		.avatardiv__user-status
+	):not(#x) {
+	clip-path: none !important;
+	border-radius: var(--thematiq-item-shape-radius) !important;
+	-webkit-mask-image: var(--thematiq-item-shape-mask);
+	mask-image: var(--thematiq-item-shape-mask);
 }

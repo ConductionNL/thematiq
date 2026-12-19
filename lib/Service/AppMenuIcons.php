@@ -81,11 +81,9 @@ class AppMenuIcons {
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-external-apps-are-checked-on-the-server
 	 */
-	public function store(string $bytes): ?string {
+	public function store(string $bytes): string|null {
 		$mime = $this->sniffer->type(bytes: $bytes);
-		if (strlen($bytes) > self::MAX_BYTES || $mime === null || isset(self::TYPES[$mime]) === false
-			|| ($mime === 'image/svg+xml' && $this->sniffer->isSafeSvg(svg: $bytes) === false)
-		) {
+		if ($this->isStorable(bytes: $bytes, mime: $mime) === false) {
 			return null;
 		}
 
@@ -98,6 +96,22 @@ class AppMenuIcons {
 
 		return $id;
 	}//end store()
+
+	/**
+	 * Whether the file is a PNG or a safe SVG within the size limit.
+	 *
+	 * @param string $bytes The file.
+	 * @param string|null $mime The sniffed type, or null when it is none of the allowed ones.
+	 *
+	 * @return bool True when it may be kept.
+	 */
+	private function isStorable(string $bytes, string|null $mime): bool {
+		if (strlen($bytes) > self::MAX_BYTES || $mime === null || isset(self::TYPES[$mime]) === false) {
+			return false;
+		}
+
+		return ($mime !== 'image/svg+xml' || $this->sniffer->isSafeSvg(svg: $bytes) === true);
+	}//end isStorable()
 
 	/**
 	 * Read an icon.

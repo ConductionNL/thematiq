@@ -2,7 +2,7 @@
 
 # Conduction 2026
 
-Token set `conduction-new`: 526 declared by this set, 116 from the defaults layer.
+Token set `conduction-new`: 527 declared by this set, 116 from the defaults layer.
 
 Contrast: primary text on primary 9.08:1, primary on background 9.08:1 (pass).
 
@@ -600,6 +600,7 @@ Contrast: primary text on primary 9.08:1, primary on background 9.08:1 (pass).
 | `--nldesign-component-navigation-active-color` | `var(--c-cobalt-900)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E) `#FFFFFF` | this set | |
 | `--nldesign-component-navigation-badge-background-color` | `var(--c-coral-600)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23F36C21%22%2F%3E%3C%2Fsvg%3E) `#F36C21` | this set | |
 | `--nldesign-component-navigation-badge-color` | `var(--c-white)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%230A172F%22%2F%3E%3C%2Fsvg%3E) `#0A172F` | this set | |
+| `--nldesign-component-navigation-color` | `var(--c-cobalt-700)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23DCE3F0%22%2F%3E%3C%2Fsvg%3E) `#DCE3F0` | this set | |
 | `--nldesign-component-status-badge-error-background-color` | `var(--conduction-color-status-error-tint)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23421115%22%2F%3E%3C%2Fsvg%3E) `#421115` | this set | |
 | `--nldesign-component-status-badge-error-color` | `var(--conduction-color-status-error-ink)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23EF8A92%22%2F%3E%3C%2Fsvg%3E) `#EF8A92` | this set | |
 | `--nldesign-component-status-badge-info-background-color` | `var(--conduction-color-status-info-tint)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23152D5C%22%2F%3E%3C%2Fsvg%3E) `#152D5C` | this set | |

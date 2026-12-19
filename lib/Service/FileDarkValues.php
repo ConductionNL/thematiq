@@ -115,15 +115,27 @@ class FileDarkValues {
 	 *
 	 * @return string|null The CSS value, or null when it is a reference, a sum or no value.
 	 */
-	private function darkValue(mixed $value): ?string {
-		if (is_array($value) === true && is_string($value['hex'] ?? null) === true) {
-			$value = $value['hex'];
-		}
-
+	private function darkValue(mixed $value): string|null {
+		$value = $this->hexOf(value: $value);
 		if (is_string($value) === false || trim($value) === '' || preg_match('/[{}]/', $value) === 1) {
 			return null;
 		}
 
 		return trim($value);
 	}//end darkValue()
+
+	/**
+	 * A colour object's hex, or the value itself.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return mixed The hex when the value is a colour object with one, else the value.
+	 */
+	private function hexOf(mixed $value): mixed {
+		if (is_array($value) === true && is_string($value['hex'] ?? null) === true) {
+			return $value['hex'];
+		}
+
+		return $value;
+	}//end hexOf()
 }//end class

@@ -76,7 +76,7 @@ class DesignTokensAliasResolver {
 			$targetPath = trim($matches[1]);
 
 			$walk = new AliasWalk(chain: $walk->chain, hops: ($walk->hops + 1));
-			$failure = $this->hopFailure(targetPath: $targetPath, walk: $walk, leaves: $leaves);
+			$failure = $this->hopFailure(walk: $walk, hop: ['targetPath' => $targetPath, 'leaves' => $leaves]);
 			if ($failure !== null) {
 				return $failure;
 			}
@@ -95,13 +95,15 @@ class DesignTokensAliasResolver {
 	/**
 	 * Why the next hop of an alias chain fails: too deep, a cycle, or a missing target.
 	 *
-	 * @param string $targetPath The path the current alias points at.
 	 * @param AliasWalk $walk The chain so far, this hop counted.
-	 * @param array<string, array<string, mixed>> $leaves The full leaf table.
+	 * @param array{targetPath: string, leaves: array<string, array<string, mixed>>} $hop The path the hop
+	 *     would take and the full leaf table.
 	 *
 	 * @return array{ok: bool, reason: string, detail: string}|null The failure, or null when the hop may be taken.
 	 */
-	private function hopFailure(string $targetPath, AliasWalk $walk, array $leaves): ?array {
+	private function hopFailure(AliasWalk $walk, array $hop): ?array {
+		$targetPath = $hop['targetPath'];
+		$leaves = $hop['leaves'];
 		if ($walk->hops > self::MAX_ALIAS_DEPTH) {
 			return ['ok' => false, 'reason' => 'alias-depth-exceeded', 'detail' => $walk->describe()];
 		}

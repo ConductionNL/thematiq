@@ -179,6 +179,18 @@ final class LayoutStylesheets {
 			$files[] = 'login-watermark-off';
 		}
 
+		return array_merge($files, $this->headerStylesheets(resolved: $resolved), $this->barLogoStylesheets(resolved: $resolved));
+	}//end workplaceStylesheets()
+
+	/**
+	 * The stylesheets of the workplace header style.
+	 *
+	 * @param array<string, mixed> $resolved The resolved options.
+	 *
+	 * @return array<int, string> The stylesheets.
+	 */
+	private function headerStylesheets(array $resolved): array {
+		$files = [];
 		if (in_array($resolved['headerStyle'], LayoutOptionValues::WORKPLACE_HEADER_STYLES, true) === true) {
 			$files[] = LayoutOptionsService::HEADER_WORKPLACE_STYLESHEET;
 		}
@@ -191,8 +203,8 @@ final class LayoutStylesheets {
 			$files[] = self::HEADER_DARK_STYLESHEET;
 		}
 
-		return array_merge($files, $this->barLogoStylesheets(resolved: $resolved));
-	}//end workplaceStylesheets()
+		return $files;
+	}//end headerStylesheets()
 
 	/**
 	 * The stylesheet of the logo the workplace brand block draws, only while a workplace header is on.

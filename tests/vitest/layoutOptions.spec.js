@@ -475,7 +475,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					brand_stripe_edge: 'top',
 					navigation_width: 264,
 					navigation_active_style: 'rail',
-					header_style: 'dark',
+					header_style: 'workplace',
 				},
 			],
 			[

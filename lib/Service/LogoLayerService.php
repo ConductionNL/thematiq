@@ -373,13 +373,24 @@ class LogoLayerService {
 			return null;
 		}
 
-		$href = $this->files->url(name: $light);
+		return $this->urlOf(name: $light);
+	}//end lightLogoForDark()
+
+	/**
+	 * The url of a logo file, or null when it has none.
+	 *
+	 * @param string $name The logo file name.
+	 *
+	 * @return string|null The url.
+	 */
+	private function urlOf(string $name): string|null {
+		$href = $this->files->url(name: $name);
 		if ($href === null || $href === '') {
 			return null;
 		}
 
 		return $href;
-	}//end lightLogoForDark()
+	}//end urlOf()
 
 	/**
 	 * The url of a set's dark logo, when it ships a light and a dark logo.
@@ -398,12 +409,7 @@ class LogoLayerService {
 			return null;
 		}
 
-		$href = $this->files->url(name: $dark);
-		if ($href === null || $href === '') {
-			return null;
-		}
-
-		return $href;
+		return $this->urlOf(name: $dark);
 	}//end darkLogoUrl()
 
 	/**
