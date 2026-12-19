@@ -267,6 +267,8 @@
 	 * default is 48px and 16px. */
 	--nldesign-website-control-min-block-size: 44px;
 	--nldesign-website-control-font-size: 15px;
+	/* Their edge is the board's field grey (#6F787D), not the muted text. */
+	--nldesign-website-control-border-color: var(--commonground-color-field);
 	/* The portal's buttons (boards commonground/PtTickets, PtStart, PtUsers,
 	 * PtOrder: g-btn and g-btn-2): 44px high, 0 18px padding, 700 14px
 	 * (10.5px above and below a 21px line and a 1px edge),

@@ -50,6 +50,13 @@
 		folded: [],
 	}
 	var RANGES = { columns: [2, 5], rows: [1, 12], rowsAboveFold: [1, 12] }
+	// The allowed words of the choice settings (AppMenuSettings::CHOICES).
+	var CHOICES = {
+		style: ['workplace', 'classic'],
+		shape: ['round', 'square'],
+		iconSize: ['small', 'large'],
+		iconColour: ['brand', 'neutral'],
+	}
 	var FOOTER = 99999
 	var DRAG_START = 6
 	var HOVER_OPEN = 150
@@ -272,6 +279,11 @@
 				typeof given[key] === typeof DEFAULTS[key]
 					? given[key]
 					: DEFAULTS[key]
+		})
+		Object.keys(CHOICES).forEach(function (key) {
+			if (CHOICES[key].indexOf(out[key]) === -1) {
+				out[key] = DEFAULTS[key]
+			}
 		})
 		out.hidden = Array.isArray(given.hidden) ? given.hidden : []
 		out.folded = Array.isArray(given.folded) ? given.folded : []

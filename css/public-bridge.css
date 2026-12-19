@@ -1901,6 +1901,37 @@
 		--nldesign-website-footer-brand-column-width
 	);
 	--thematiq-website-footer-column-gap: var(--nldesign-website-footer-column-gap);
+	--thematiq-website-table-head-font-family: var(
+		--nldesign-website-table-head-font-family
+	);
+	--thematiq-website-table-head-letter-spacing: var(
+		--nldesign-website-table-head-letter-spacing
+	);
+	--thematiq-website-table-head-line-height: var(
+		--nldesign-website-table-head-line-height
+	);
+	--thematiq-website-table-cell-padding-inline: var(
+		--nldesign-website-table-cell-padding-inline
+	);
+	--thematiq-website-note-inverse-icon-height: var(
+		--nldesign-website-note-inverse-icon-height
+	);
+	--thematiq-website-note-inverse-icon-shape: var(
+		--nldesign-website-note-inverse-icon-shape
+	);
+	--thematiq-website-table-title-color: var(--nldesign-website-table-title-color);
+	--thematiq-website-table-title-font-size: var(
+		--nldesign-website-table-title-font-size
+	);
+	--thematiq-website-table-title-font-weight: var(
+		--nldesign-website-table-title-font-weight
+	);
+	--thematiq-website-table-title-min-block-size: var(
+		--nldesign-website-table-title-min-block-size
+	);
+	--thematiq-website-table-title-padding-inline: var(
+		--nldesign-website-table-title-padding-inline
+	);
 	--thematiq-website-footer-contact-font-size: var(
 		--nldesign-website-footer-contact-font-size
 	);

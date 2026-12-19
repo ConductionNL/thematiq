@@ -160,6 +160,28 @@ describe('conduction-new notifications panel', () => {
 		).toBe('1')
 	})
 
+	it('enters through the shared motion token, the set only names the motion', () => {
+		// The shared rule reads the token and defaults to no motion, so a set
+		// without the token keeps the panel as Nextcloud opens it.
+		expect(
+			declsFor(ends('.header-menu__wrapper'), null, [shared]).animation,
+		).toBe('var(--thematiq-notification-panel-enter, none)')
+		const keyframes = []
+		shared.walkAtRules('keyframes', (a) => keyframes.push(a.params))
+		expect(keyframes).toContain('thematiq-menu-enter')
+		const tokens = {}
+		root.walkDecls('--thematiq-notification-panel-enter', (d) => {
+			tokens[d.prop] = d.value.replace(/\s+/g, ' ')
+		})
+		expect(tokens['--thematiq-notification-panel-enter']).toBe(
+			'thematiq-menu-enter var(--conduction-motion-enter) var(--conduction-motion-easing) both',
+		)
+		// The set itself animates nothing on the panel any more.
+		expect(declsFor(ends('.header-menu__wrapper'), null, [root]).animation).toBe(
+			undefined,
+		)
+	})
+
 	it('has no motion under prefers-reduced-motion', () => {
 		expect(
 			declsFor(

@@ -92,6 +92,8 @@
 	--thematiq-notification-panel-radius: 10px;
 	--thematiq-notification-panel-shadow: none;
 	--thematiq-notification-sheet-radius: 0 0 12px 12px;
+	--thematiq-notification-panel-enter: thematiq-menu-enter
+		var(--conduction-motion-enter) var(--conduction-motion-easing) both;
 	--conduction-motion-fast: 160ms;
 	--conduction-motion-enter: 320ms;
 	--conduction-motion-stagger: 50ms;
@@ -1344,7 +1346,11 @@
    filter chips, day separators, grouping, the unread/read state (so no
    unread marker), the "5 ongelezen" count line, short relative times. The
    bell's pressed state and white hex counter are in the bar section above.
-   Motion is the set's tokens and is zero under reduced motion. */
+   The panel's entry motion is the shared rule in
+   css/systems/nldesign/element-overrides.css reading
+   --thematiq-notification-panel-enter (:root above); none under reduced
+   motion. A focused link or button in the panel takes the bar's ring (the
+   focus rule in the bar section reaches every control under #header). */
 :root
 	body:not(#body-login)
 	#header:not(#x)
@@ -1355,8 +1361,6 @@
 
 :root body:not(#body-login) #notifications .header-menu__wrapper {
 	background-color: var(--c-white);
-	animation: thematiq-conduction-panel-enter var(--conduction-motion-enter)
-		var(--conduction-motion-easing) both;
 }
 
 /* The hex pointer under the bell: 15px plus half its 14px width is the
@@ -1371,18 +1375,6 @@
 	background-color: var(--c-white);
 	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 	pointer-events: none;
-}
-
-@keyframes thematiq-conduction-panel-enter {
-	from {
-		opacity: 0;
-		transform: translateY(-8px);
-	}
-
-	to {
-		opacity: 1;
-		transform: none;
-	}
 }
 
 /* The row layout (grid, whole-row link, time and dismiss, empty state) is the
@@ -1435,16 +1427,6 @@
 	background: var(--conduction-new-notification-action-ground);
 }
 
-/* One ring everywhere: the kit's, drawn inset so the panel does not clip it. */
-:root
-	body:not(#body-login)
-	#notifications
-	:is(a, button, .notification):focus-visible {
-	outline: 2px solid var(--conduction-color-focus-ring);
-	outline-offset: -2px;
-	box-shadow: inset 0 0 0 4px var(--conduction-color-text-strong);
-}
-
 :root body:not(#body-login) #notifications .empty-content {
 	color: var(--c-cobalt-700);
 }
@@ -1464,12 +1446,6 @@
 	margin: 0 auto 10px;
 	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 72'%3E%3Cpolygon points='30,8 48,18.4 48,39.2 30,49.6 12,39.2 12,18.4' fill='none' stroke='%23b6c2dd' stroke-width='2'/%3E%3Cpolygon points='82,8 100,18.4 100,39.2 82,49.6 64,39.2 64,18.4' fill='none' stroke='%23b6c2dd' stroke-width='2'/%3E%3Cpolygon points='56,22 74,32.4 74,53.2 56,63.6 38,53.2 38,32.4' fill='%2321468b'/%3E%3Cpath d='M50 43.5l4 4 8-8' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
 		center / contain no-repeat;
-}
-
-@media (prefers-reduced-motion: reduce) {
-	:root body:not(#body-login) #notifications .header-menu__wrapper {
-		animation: none;
-	}
 }
 
 /* THE CARD TITLE MARK (boards conduction/LpToday, LpCommercial and the other
