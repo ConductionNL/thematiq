@@ -2,7 +2,7 @@
 
 # Common Ground
 
-Token set `commonground`: 147 declared by this set, 129 from the defaults layer.
+Token set `commonground`: 148 declared by this set, 129 from the defaults layer.
 
 Contrast: primary text on primary 12.37:1, primary on background 11.53:1 (pass).
 
@@ -349,6 +349,7 @@ Contrast: primary text on primary 12.37:1, primary on background 11.53:1 (pass).
 | `--nldesign-website-button-min-block-size` | `44px` | | this set | |
 | `--nldesign-website-button-padding-block` | `10.5px` | | this set | |
 | `--nldesign-website-button-padding-inline` | `18px` | | this set | |
+| `--nldesign-website-control-border-color` | `var(--commonground-color-field)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2381898e%22%2F%3E%3C%2Fsvg%3E) `#81898e` | this set | |
 | `--nldesign-website-control-font-size` | `15px` | | this set | |
 | `--nldesign-website-control-min-block-size` | `44px` | | this set | |
 | `--nldesign-website-footer-brand-column-width` | `1.4fr` | | this set | |
