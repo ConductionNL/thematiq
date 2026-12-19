@@ -383,6 +383,7 @@ Nextcloud's login page.
 - AND Log in with a device MUST carry a phone icon in a strip of its own, under a hairline, at the foot of the card
 
 #### Scenario: Only the login page asks for the copy
+@e2e exclude covered by tests/Unit/Listener/ThemeInjectionListenerTest.php::testTheLoginCopyRunsOnAThemedLoginPageOnly (phpunit)
 - GIVEN the light workplace
 - WHEN a user page or a guest page renders
 - THEN the login copy MUST NOT be asked

@@ -15,6 +15,7 @@ block with an `aside` and no `grid` MUST resolve to a grid of a `login-figures` 
 `login-feature` widget. A set with neither MUST NOT load the grid bundle.
 
 #### Scenario: An aside keeps working as a grid
+@e2e exclude covered by tests/Unit/Service/LoginGridTest.php::testAnAsideKeepsWorkingAsAGrid (phpunit)
 - GIVEN a `login` block with an aside of two figures and a feature, and no grid
 - WHEN the copy is resolved
 - THEN `grid.widgets` MUST hold a `login-figures` widget with the two figures and a `login-feature` widget under it
