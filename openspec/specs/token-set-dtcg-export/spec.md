@@ -23,6 +23,7 @@ selected set, and in each custom set row.
 - AND the file MUST parse as JSON with at least one token carrying `$type` and `$value`
 
 #### Scenario: An administrator downloads a custom set from its row
+@e2e exclude covered by tests/Unit/Controller/DtcgExportControllerTest.php::testExportsACustomSetFromTheStore (phpunit)
 - GIVEN the custom set "Gemeente Voorbeeld" exists
 - WHEN the administrator clicks "Download as design tokens" in its row
 - THEN the browser MUST download `custom-gemeente-voorbeeld.tokens.json`
