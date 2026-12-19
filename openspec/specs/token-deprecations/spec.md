@@ -89,3 +89,5 @@ as message. Nothing MUST be recorded without that choice.
 - GIVEN an administrator uploads a DTCG file in which `color.primary` carries `"$deprecated": "Use color.brand.primary instead"`
 - WHEN the administrator clicks "Record as deprecations" in the result
 - THEN the deprecations list MUST hold `--nldesign-color-primary` with severity warning and that message
+
+@e2e exclude covered by tests/Unit/Controller/OwnTokenControllerTest.php::testAdoptRecordsNotices (phpunit)

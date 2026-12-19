@@ -335,6 +335,8 @@ final class OwnTokenControllerTest extends TestCase {
 
 		$this->assertSame(expected: ['--nldesign-color-primary'], actual: $response->getData()['recorded']);
 		$this->assertSame(expected: 'import', actual: $this->deprecations->list()['--nldesign-color-primary']['source']);
+		$this->assertSame(expected: 'warning', actual: $this->deprecations->list()['--nldesign-color-primary']['severity']);
+		$this->assertSame(expected: 'Use color.brand.primary instead', actual: $this->deprecations->list()['--nldesign-color-primary']['message']);
 		$this->assertTrue(
 			condition: $this->deprecationController()->list()->getData()['deprecations'][0]['own'] === false,
 			message: 'a shipped name is notice only'
