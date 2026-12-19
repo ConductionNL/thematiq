@@ -1014,11 +1014,20 @@
 		var(--utrecht-alert-border-width)
 	);
 	--utrecht-button-border-width: var(--nldesign-website-control-border-width, 1px);
-	--utrecht-button-font-size: var(--nldesign-website-control-font-size, 16px);
+	/* A board may draw its buttons smaller than its text boxes (commonground:
+	 * 14px buttons, 44px high, beside 15px fields); unset, a button follows
+	 * the control size and keeps the 48px pointer target. */
+	--utrecht-button-font-size: var(
+		--nldesign-website-button-font-size,
+		var(--nldesign-website-control-font-size, 16px)
+	);
 	--utrecht-button-font-weight: var(--nldesign-website-button-font-weight, 700);
 	--utrecht-button-icon-size: 24px;
 	--utrecht-button-line-height: 150%;
-	--utrecht-button-min-block-size: 48px;
+	--utrecht-button-min-block-size: var(
+		--nldesign-website-button-min-block-size,
+		48px
+	);
 	--utrecht-button-min-inline-size: 48px;
 	--utrecht-button-padding-block-end: var(
 		--nldesign-website-button-padding-block,
@@ -1243,7 +1252,10 @@
 	 *   --nldesign-website-control-font-size               the text in buttons, text
 	 *                                                      boxes and selects
 	 *   --nldesign-website-control-min-block-size          a text box's height
-	 *   --nldesign-website-button-padding-block            a button's padding above
+	 *   --nldesign-website-button-font-size                a button's text (else the
+ *                                                      control font size)
+ *   --nldesign-website-button-min-block-size           a button's least height
+ *   --nldesign-website-button-padding-block            a button's padding above
 	 *                                                      and below its label
 	 *   --nldesign-website-button-padding-inline           and beside it
 	 *   --nldesign-website-badge-border-radius             a data badge (a status tag)

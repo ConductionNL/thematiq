@@ -262,6 +262,14 @@
 	 * "Contact" starts at x 501.5. */
 	--nldesign-website-footer-brand-column-width: 1.4fr;
 	--nldesign-website-footer-column-gap: 40px;
+	/* The portal's buttons (boards commonground/PtTickets, PtStart, PtUsers,
+	 * PtOrder: g-btn and g-btn-2): 44px high, 0 18px padding, 700 14px
+	 * (10.5px above and below a 21px line and a 1px edge),
+	 * where the fields beside them keep 15px. */
+	--nldesign-website-button-font-size: 14px;
+	--nldesign-website-button-min-block-size: 44px;
+	--nldesign-website-button-padding-block: 10.5px;
+	--nldesign-website-button-padding-inline: 18px;
 	/* The workplace ground; the muted text is 5.65:1 on it. */
 	--nldesign-color-surface: #F5F7FA;
 }
