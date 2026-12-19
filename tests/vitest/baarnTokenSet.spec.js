@@ -475,6 +475,9 @@ describe('baarn: the apps menu of the AppMenu board', () => {
 			'opencatalogi',
 			'thematiq',
 		])
+		for (const app of work.apps.slice(0, 8)) {
+			expect(app.description, app.id).toBeTruthy()
+		}
 		expect(nextcloud.title.en).toBe('Nextcloud')
 		expect(nextcloud.apps.map((a) => a.id)).toContain('files')
 	})
@@ -661,6 +664,14 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 				':is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {',
 			),
 		).toMatch(/--nldesign-component-navigation-badge-background-color/)
+		const count = rule(
+			':is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {',
+		)
+		expect(count).toMatch(/min-width: 22px;/)
+		expect(count).toMatch(/[^-]height: 22px;/)
+		expect(count).toMatch(
+			/color: var\(--nldesign-component-navigation-badge-color\) !important;/,
+		)
 		expect(
 			ratio(
 				LIGHT['--nldesign-component-navigation-badge-color'],
@@ -751,6 +762,9 @@ describe('baarn: the Today page of the LpToday board', () => {
 			/:root #launchpad-app \{\s*--lp-weather-icon-color:\s*#e0a030;\s*\}/,
 		)
 		expect(OVERRIDES).not.toMatch(/--color-warning:/)
+		expect(read('css/tokens/baarn.css')).toMatch(
+			/--nldesign-color-warning: #7A4F00;/,
+		)
 	})
 
 	it('sets the launchpad people rows on the set 1.5 line', () => {
