@@ -137,6 +137,7 @@ any listed brand fails validation, no brand set MUST be replaced. The endpoint M
 - AND a member of a group mapped to `zuid` MUST see the new primary colour on the next page load
 
 #### Scenario: A brand that disappeared is kept and reported
+@e2e exclude covered by tests/Unit/Service/MultiBrandImportServiceTest.php::testMissingBrandIsKept (phpunit)
 - GIVEN the new version of the source no longer holds `noord`
 - WHEN the source is updated
 - THEN the response MUST list `noord` as `missing`

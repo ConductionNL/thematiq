@@ -462,6 +462,7 @@ final class MultiBrandImportServiceTest extends TestCase {
 		$this->assertSame(expected: ['zuid'], actual: $report['missing']);
 		$this->assertSame(expected: ['west'], actual: $report['new']);
 		$this->assertNotNull(actual: $this->sets->getRawContent(id: 'custom-voorbeeld-zuid'));
+		$this->assertArrayHasKey(key: 'custom-voorbeeld-zuid', array: $this->sets->getManifest());
 		$this->assertArrayNotHasKey(key: 'custom-voorbeeld-west', array: $this->sets->getManifest());
 	}//end testMissingBrandIsKept()
 
