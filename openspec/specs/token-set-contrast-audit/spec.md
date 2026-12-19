@@ -138,6 +138,7 @@ link on the page background. A pair that cannot be resolved to literals MUST be 
 - **THEN** the step marker current pair MUST be `fail` with the set id, the property names and the ratio
 
 #### Scenario: The report carries the new pairs
+@e2e exclude covered by tests/Unit/TokenSetContrastAuditTest.php::testReportIsDeterministicAndComplete (phpunit) and tests/Unit/Service/DenhaagContrastPairsTest.php::testTheReportListsTheDenhaagPairs (phpunit)
 - **GIVEN** unchanged token files and an unchanged mapping
 - **WHEN** `docs/reference/contrast-report.md` is generated twice
 - **THEN** both outputs MUST be byte-identical and MUST hold the Den Haag pairs for every audited set
