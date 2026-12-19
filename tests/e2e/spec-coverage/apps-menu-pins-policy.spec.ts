@@ -5,7 +5,8 @@
  * What the personal policy does to a person's pins (apps-menu-settings): with
  * no policy every key is free and a person's pins win, a fixed pin list
  * refuses the drag with 403 and leaves the stored pins alone, and an additive
- * list keeps the administrator's pins and stores only the person's own.
+ * list keeps the administrator's pins and stores only the person's own, and a
+ * changed policy is written to the audit trail.
  *
  * Anna is the non-admin fixture user. The administrator's defaults and policy
  * are put back in afterAll, Anna's own settings after each test.
@@ -13,6 +14,7 @@
  *   @e2e apps-menu-settings::no-policy-leaves-everything-free
  *   @e2e apps-menu-settings::drag-to-pin-is-refused-when-pins-are-fixed
  *   @e2e apps-menu-settings::the-administrators-pins-stay
+ *   @e2e apps-menu-settings::a-changed-policy-is-audited
  *
  * @spec openspec/specs/apps-menu-settings/spec.md
  */
@@ -35,6 +37,7 @@ import {
 const SETTINGS = '/index.php/apps/thematiq/app-menu/settings'
 const DEFAULTS = '/index.php/apps/thematiq/app-menu/defaults'
 const PINS = '/index.php/apps/thematiq/app-menu/pins'
+const AUDIT = '/index.php/apps/thematiq/settings/audit?limit=50'
 const FILES = '/index.php/apps/files/'
 
 const pinsOf = (page: Page): Promise<string[]> =>
@@ -150,5 +153,35 @@ test.describe("the personal policy and a person's pins", () => {
 		await expect
 			.poll(async () => (await pinsOf(anna)).join(','), { timeout: 30_000 })
 			.toBe('files,dashboard,activity')
+	})
+
+	test('a changed policy is written to the audit trail', async () => {
+		// GIVEN pinned is free,
+		await adminSets({})
+		expect(
+			(await api(admin, 'POST', DEFAULTS, { settings: { personalPolicy: null } }))
+				.status,
+		).toBe(200)
+
+		// WHEN the administrator makes it additive,
+		expect(
+			(
+				await api(admin, 'POST', DEFAULTS, {
+					settings: { personalPolicy: { pinned: 'additive' } },
+				})
+			).status,
+		).toBe(200)
+
+		// THEN the newest audit entries hold the change with its old and new value.
+		const log = await api(admin, 'GET', AUDIT)
+		expect(log.status).toBe(200)
+		const hit = (log.json.entries as any[]).find(
+			(entry) =>
+				entry.action === 'toggle_changed'
+				&& entry.key === 'menu.personalPolicy',
+		)
+		expect(hit, JSON.stringify(log.json.entries.slice(0, 3))).toBeTruthy()
+		expect(hit.old).toBe('{}')
+		expect(hit.new).toBe('{"pinned":"additive"}')
 	})
 })
