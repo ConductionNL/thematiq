@@ -73,6 +73,18 @@ final class AppMenuOrderTest extends TestCase {
 	}//end testWhatMayNotBeStoredIsDropped()
 
 	/**
+	 * Scenario: One person's order is not another's.
+	 *
+	 * @return void
+	 */
+	public function testOnePersonsOrderIsNotAnothers(): void {
+		$this->order()->save(userId: 'anna', keys: ['files', 'deck']);
+
+		$this->assertSame(expected: ['files', 'deck'], actual: $this->order()->get(userId: 'anna'));
+		$this->assertSame(expected: [], actual: $this->order()->get(userId: 'ben'));
+	}//end testOnePersonsOrderIsNotAnothers()
+
+	/**
 	 * At most MAX keys are kept.
 	 *
 	 * @return void
