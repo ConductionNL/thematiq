@@ -470,6 +470,13 @@
 	color: var(--thematiq-files-action-ink, var(--tq-files-ink-soft)) !important;
 }
 
+/* NC's 7px after the inline action (share) widens its gap to the menu. */
+:is(#content, #content-vue).app-files
+	#app-content-vue
+	.files-list__row-action--inline {
+	margin-inline-end: var(--thematiq-files-action-inline-end, 7px) !important;
+}
+
 :is(#content, #content-vue).app-files #app-content-vue .files-list__row-size {
 	font: 500 13px
 		var(
