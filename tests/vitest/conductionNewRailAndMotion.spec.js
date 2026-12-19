@@ -354,3 +354,22 @@ describe('conduction-new account end (Header board, 390px)', () => {
 		).toBe('none !important')
 	})
 })
+
+describe('conduction-new launchpad board hairline', () => {
+	it('frames a launchpad card in cobalt-200, cobalt-600 in both dark selectors (boards conduction/Lp*)', () => {
+		expect(tokens['--conduction-new-board-hairline']).toBe('var(--c-cobalt-200)')
+		const dark = []
+		root.walkDecls('--conduction-new-board-hairline', (d) => {
+			if (d.parent.selector !== ':root') {
+				dark.push(d.value)
+			}
+		})
+		expect(dark).toEqual(['var(--c-cobalt-600)', 'var(--c-cobalt-600)'])
+		// nextcloud-vue sets the token on .cn-look-board, so the set hands it over there.
+		expect(
+			declsFor((s) => s === ':root body .cn-look-board')[
+				'--cn-board-hairline'
+			],
+		).toBe('var(--conduction-new-board-hairline)')
+	})
+})

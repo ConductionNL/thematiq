@@ -63,6 +63,14 @@
 	--conduction-new-notification-action-ground: var(--c-white);
 	--thematiq-notification-action-ink: var(--c-blue-cobalt);
 	--thematiq-notification-action-hover-ink: var(--c-white);
+	/* The hairline of a launchpad card in the board look (launchpad
+	   workspace.css --cn-board-hairline: the card frame, a list head's rule,
+	   a table row's line): cobalt-200, as every conduction Lp board draws
+	   .cn-card (#b6c2dd); cobalt-600 in the dark (LpTodayDark #1b3a75). Unset,
+	   it fell back to --color-border, cobalt-100, a shade too light.
+	   nextcloud-vue sets the token on .cn-look-board itself, so the rule
+	   after the dark blocks hands this value to that element. */
+	--conduction-new-board-hairline: var(--c-cobalt-200);
 	--thematiq-notification-text-inset: 48px;
 	--thematiq-notification-panel-width: 408px;
 	--thematiq-notification-panel-radius: 10px;
@@ -136,6 +144,7 @@
 		--conduction-new-notification-hover-ink: var(--c-cobalt-200);
 		--conduction-new-notification-action-ground: var(--c-cobalt-800);
 		--thematiq-notification-action-ink: var(--c-cobalt-100);
+		--conduction-new-board-hairline: var(--c-cobalt-600);
 	}
 }
 
@@ -145,6 +154,11 @@
 	--conduction-new-notification-hover-ink: var(--c-cobalt-200);
 	--conduction-new-notification-action-ground: var(--c-cobalt-800);
 	--thematiq-notification-action-ink: var(--c-cobalt-100);
+	--conduction-new-board-hairline: var(--c-cobalt-600);
+}
+
+:root body .cn-look-board {
+	--cn-board-hairline: var(--conduction-new-board-hairline);
 }
 
 @media (prefers-reduced-motion: reduce) {
