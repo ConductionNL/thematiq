@@ -947,4 +947,6 @@
 	--nldesign-website-button-min-block-size: 44px;
 	--nldesign-website-button-padding-block: 9.75px;
 	--nldesign-website-button-padding-inline: 18px;
+	/* .cn-btn-2: a cobalt label inside a cobalt-300 edge on white. */
+	--nldesign-website-button-secondary-border-color: var(--c-cobalt-300);
 }

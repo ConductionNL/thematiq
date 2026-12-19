@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated_from": "sets:1ead4695d61103d8",
+    "generated_from": "sets:0c76b00b912debc0",
     "sets": [
         {
             "id": "amsterdam",
@@ -1530,6 +1530,7 @@
                 "website-button-min-block-size": "44px",
                 "website-button-padding-block": "9.75px",
                 "website-button-padding-inline": "18px",
+                "website-button-secondary-border-color": "#8095BD",
                 "website-card-border-color": "#DCE3F0",
                 "website-color-text-muted": "#4D69A4",
                 "website-control-border-color": "#4D69A4",
