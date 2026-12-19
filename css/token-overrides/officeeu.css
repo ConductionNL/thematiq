@@ -684,6 +684,9 @@
 	tr.files-list__row
 	.files-list__row-icon:has(.folder-icon) {
 	height: 32px !important;
+	/* The tag is for file tiles; the board's folder glyph has no notch. */
+	-webkit-mask-image: none !important;
+	mask-image: none !important;
 	background: transparent !important;
 	color: var(--officeeu-files-folder-ink, var(--officeeu-color-blue)) !important;
 }
