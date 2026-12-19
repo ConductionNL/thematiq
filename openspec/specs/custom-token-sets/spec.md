@@ -21,6 +21,7 @@ The admin settings panel MUST provide an upload control that accepts a CSS file 
 - AND the token set dropdown MUST list "Gemeente Voorbeeld" after a panel reload without any other configuration
 
 #### Scenario: Upload endpoint is admin-only and CSRF-protected
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetControllerEdgesTest.php::testTheUploadEndpointIsAdminOnlyAndKeepsCsrf (phpunit)
 - GIVEN a non-admin authenticated user
 - WHEN they POST a file to `/settings/tokensets/upload`
 - THEN Nextcloud's SecurityMiddleware MUST reject the request (no `NoAdminRequired` on the method)
