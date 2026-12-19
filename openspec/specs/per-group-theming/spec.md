@@ -308,6 +308,7 @@ On a page of an app that has a brand mapping, the effective token set MUST be th
 - AND when they open Files, it MUST render in `gemeente-a-huisstijl`
 
 #### Scenario: A preview still wins
+@e2e exclude covered by tests/Unit/Service/AppBrandServiceTest.php::testPreviewStillWins (phpunit)
 
 
 - GIVEN an administrator with an active theme preview of `amsterdam`

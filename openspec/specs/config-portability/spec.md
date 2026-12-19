@@ -92,6 +92,7 @@ applying the same bundle twice MUST yield identical configuration state, files i
 - AND the result MUST list the failing section and the specific validator error
 
 #### Scenario: Unknown override tokens are skipped, not fatal
+@e2e exclude covered by tests/Unit/Service/ConfigBundleServiceTest.php::testUnknownOverrideTokensSkippedNotFatal (phpunit)
 
 - GIVEN the bundle's `customOverridesCss` contains one editable token and one unknown variable
 - WHEN the bundle is imported
@@ -99,6 +100,7 @@ applying the same bundle twice MUST yield identical configuration state, files i
 - AND the per-section result MUST report the unknown variable as skipped
 
 #### Scenario: Token set resolvable from within the bundle
+@e2e exclude covered by tests/Unit/Service/ConfigBundleServiceTest.php::testTokenSetResolvableFromWithinBundle (phpunit)
 
 - GIVEN a bundle with `config.tokenSet = "custom-gemeente-x"` and a `customTokenSets` entry with
   that id
@@ -107,12 +109,14 @@ applying the same bundle twice MUST yield identical configuration state, files i
 - AND after apply, the custom set MUST exist and be the active token set
 
 #### Scenario: Nonexistent token set is a hard error
+@e2e exclude covered by tests/Unit/Service/ConfigBundleServiceTest.php::testNonexistentTokenSetIsHardError (phpunit)
 
 - GIVEN a bundle with `config.tokenSet = "atlantis"` that is neither shipped nor in the bundle
 - WHEN the bundle is imported
 - THEN the whole import MUST be refused with an error naming the unresolvable token set
 
 #### Scenario: Import is idempotent
+@e2e exclude covered by tests/Unit/Service/ConfigBundleServiceTest.php::testImportIsIdempotent (phpunit)
 
 - GIVEN a valid bundle applied once
 - WHEN the identical bundle is applied again
