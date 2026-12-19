@@ -134,6 +134,8 @@
 		"--nldesign-website-border-radius-large",
 		"--nldesign-website-card-border-color",
 		"--nldesign-website-content-font-size",
+		"--nldesign-website-footer-brand-column-width",
+		"--nldesign-website-footer-column-gap",
 		"--nldesign-website-footer-contact-font-size",
 		"--nldesign-website-footer-contact-font-weight",
 		"--nldesign-website-footer-cta-font-weight",
