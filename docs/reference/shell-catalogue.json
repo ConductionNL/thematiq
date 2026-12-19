@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated_from": "sets:9ca0fde6197fcc4e",
+    "generated_from": "sets:6d8cbd37c5ddf897",
     "sets": [
         {
             "id": "amsterdam",
@@ -1545,7 +1545,12 @@
                 "website-table-cell-padding-inline": "16px",
                 "website-table-head-font-family": "'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
                 "website-table-head-letter-spacing": "0.08em",
-                "website-table-head-line-height": "13.2px"
+                "website-table-head-line-height": "13.2px",
+                "website-table-title-color": "#0A172F",
+                "website-table-title-font-size": "15px",
+                "website-table-title-font-weight": "600",
+                "website-table-title-min-block-size": "auto",
+                "website-table-title-padding-inline": "0"
             },
             "dark": {
                 "tokens": {

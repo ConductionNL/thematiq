@@ -2,7 +2,7 @@
 
 # Conduction 2026
 
-Token set `conduction-new`: 540 declared by this set, 116 from the defaults layer.
+Token set `conduction-new`: 545 declared by this set, 116 from the defaults layer.
 
 Contrast: primary text on primary 9.08:1, primary on background 9.08:1 (pass).
 
@@ -650,6 +650,11 @@ Contrast: primary text on primary 9.08:1, primary on background 9.08:1 (pass).
 | `--nldesign-website-table-head-font-family` | `var(--conduction-typography-font-family-code)` | | this set | |
 | `--nldesign-website-table-head-letter-spacing` | `0.08em` | | this set | |
 | `--nldesign-website-table-head-line-height` | `13.2px` | | this set | |
+| `--nldesign-website-table-title-color` | `var(--conduction-color-text-strong)` | | this set | |
+| `--nldesign-website-table-title-font-size` | `15px` | | this set | |
+| `--nldesign-website-table-title-font-weight` | `600` | | this set | |
+| `--nldesign-website-table-title-min-block-size` | `auto` | | this set | |
+| `--nldesign-website-table-title-padding-inline` | `0` | | this set | |
 | `--radius-lg` | `10px` | | this set | |
 | `--radius-md` | `6px` | | this set | |
 | `--radius-pill` | `999px` | | this set | |
