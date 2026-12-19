@@ -729,6 +729,7 @@ app that declares nothing MUST keep its full navigation.
 - THEN the navigation MUST be 64 px wide with an icon and a label per folder
 
 #### Scenario: Deck declares the fold
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::Deck declares the fold while its sidebar is open and sets no rail itself and tests/vitest/workplaceLayout.spec.js::carries the rail once: one registered property, folded rules under its style query, switched on only for an app that declares the fold (vitest)
 - GIVEN Deck in a 1440 px window
 - WHEN a card is opened in the sidebar
 - THEN the navigation MUST be 64 px wide through the shared declared-fold rule
@@ -1049,6 +1050,7 @@ settings label. `count` MUST be shown at the footer's end with `{apps}` and `{sy
 external apps, and MUST follow a change of the shown entries.
 
 #### Scenario: The KVK set ships the board's menu
+@e2e exclude covered by tests/Unit/Service/AppMenuServiceTest.php::testKvkShipsTheBoardsMenuOptions (phpunit)
 - GIVEN the token set `kvk` and a Dutch request
 - WHEN the menu is resolved
 - THEN `externalTitle` MUST be "KVK-systemen", `externalOpen` true, `hintPlace` "title", `settingsLabel` "Appmenu
@@ -1062,6 +1064,7 @@ external apps, and MUST follow a change of the shown entries.
 - THEN `externalOpen` MUST NOT be returned
 
 #### Scenario: The external apps stay open with a count
+@e2e exclude covered by tests/vitest/appMenuBoardOptions.spec.js::keeps the external apps open under the set heading and counts the entries (vitest)
 - GIVEN the open menu with eleven apps, four external apps, `externalOpen`, `externalTitle` "KVK-systemen" and `count`
   "{apps} apps, {systems} systemen"
 - WHEN it is arranged
@@ -1334,6 +1337,7 @@ The pin row MUST be at least as wide as the drawn widths of its pins and the gap
 included, so that a pin is folded only when the bar has no room for it.
 
 #### Scenario: Pins with fractional widths
+@e2e exclude covered by tests/vitest/appMenuPins.spec.js::gives the row its pins' drawn widths, fractions included, so the last pin does not fold (vitest)
 - GIVEN the workplace header style, a 1440px window and four pinned apps whose names draw fractional widths, the current one bold
 - WHEN the bar renders and has room for all four
 - THEN every pin MUST be shown, none MUST be hidden or inert
