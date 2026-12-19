@@ -331,6 +331,7 @@ The Advanced group MUST be collapsed by default and MUST show a warning, in text
 Each row MUST show the value Nextcloud gives the variable under the admin's current theme, and the token's description when one exists. The description is the `description` of its `variable-status.json` entry: plain text for an administrator, saying what the token changes and when changing it is risky, translated into the administrator's language. The entry's `note` is a developer note and MUST NOT be shown in the editor.
 
 #### Scenario: Stock value of a hardcoded colour
+@e2e exclude covered by tests/vitest/admin-token-editor-scale.spec.js::"lists the date picker token in its own group, by its Nextcloud name, with Nextcloud's value" (vitest)
 - GIVEN the admin uses the default light theme
 - WHEN the "Date picker" group is opened
 - THEN the row for `--dp-hover-color` MUST show Nextcloud's own light value next to the field
@@ -345,11 +346,13 @@ Each row MUST show the value Nextcloud gives the variable under the admin's curr
 Rows for the 45 settable theme tokens and for internal colour tokens MUST offer an optional dark value that, left empty, keeps Nextcloud's own dark value. Brand rows MUST keep the optional dark value from `authoring-token-value-types` (#809), which, left empty, is derived.
 
 #### Scenario: Admin gives a dark value
+@e2e exclude covered by tests/Unit/Service/CustomOverridesServiceSettableTest.php::testASettableDarkValueIsStoredAsItsTokenInTheDarkScopes (phpunit)
 - GIVEN the admin sets `--color-mark` to `#ffe08a` and its dark value to `#5c4a00`
 - WHEN the admin saves and switches to Nextcloud's dark theme
 - THEN a search highlight MUST show `#5c4a00`
 
 #### Scenario: No dark value given
+@e2e exclude covered by tests/Unit/Service/CustomOverridesServiceSettableTest.php::testASettableValueIsStoredAsItsTokenInTheLightScopeOnly (phpunit: a settable value gets no dark value, so Nextcloud's own dark value stays)
 - GIVEN the admin sets `--color-mark` to `#ffe08a` and leaves the dark value empty
 - WHEN the admin switches to Nextcloud's dark theme
 - THEN a search highlight MUST show Nextcloud's own dark value
