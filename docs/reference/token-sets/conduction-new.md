@@ -2,7 +2,7 @@
 
 # Conduction 2026
 
-Token set `conduction-new`: 539 declared by this set, 116 from the defaults layer.
+Token set `conduction-new`: 540 declared by this set, 116 from the defaults layer.
 
 Contrast: primary text on primary 9.08:1, primary on background 9.08:1 (pass).
 
@@ -646,6 +646,7 @@ Contrast: primary text on primary 9.08:1, primary on background 9.08:1 (pass).
 | `--nldesign-website-step-done-mark-color` | `var(--c-white)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%230A172F%22%2F%3E%3C%2Fsvg%3E) `#0A172F` | this set | |
 | `--nldesign-website-tab-current-color` | `var(--c-blue-cobalt)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23B6C2DD%22%2F%3E%3C%2Fsvg%3E) `#B6C2DD` | this set | |
 | `--nldesign-website-tab-line-color` | `var(--c-cobalt-100)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23152D5C%22%2F%3E%3C%2Fsvg%3E) `#152D5C` | this set | |
+| `--nldesign-website-table-cell-padding-inline` | `16px` | | this set | |
 | `--nldesign-website-table-head-font-family` | `var(--conduction-typography-font-family-code)` | | this set | |
 | `--nldesign-website-table-head-letter-spacing` | `0.08em` | | this set | |
 | `--nldesign-website-table-head-line-height` | `13.2px` | | this set | |

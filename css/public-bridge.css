@@ -1910,6 +1910,9 @@
 	--thematiq-website-table-head-line-height: var(
 		--nldesign-website-table-head-line-height
 	);
+	--thematiq-website-table-cell-padding-inline: var(
+		--nldesign-website-table-cell-padding-inline
+	);
 	--thematiq-website-footer-contact-font-size: var(
 		--nldesign-website-footer-contact-font-size
 	);
