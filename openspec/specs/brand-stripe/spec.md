@@ -42,6 +42,7 @@ The NL Design and La Suite stylesheets disable the top bar's pseudo-elements wit
 and `display` with `!important` at a specificity that is not lower, so the stripe is drawn.
 
 #### Scenario: The stripe outranks the reset
+@e2e exclude covered by tests/vitest/brandStripeSheets.spec.js::outranks every design-system reset of the bar pseudo-element (vitest)
 - GIVEN every rule under `css/systems/` that sets `content: none` on `#header::after`
 - WHEN the stripe rule is read
 - THEN it MUST declare `content: ''` and `display: block`, both `!important`
@@ -52,6 +53,7 @@ While the stripe is on, the login page MUST draw it along the top edge of the lo
 the same tokens.
 
 #### Scenario: One set of tokens, two places
+@e2e exclude covered by tests/vitest/brandStripeSheets.spec.js::draws the bar and the login card stripe from one rule of colours, stops and height (vitest)
 - GIVEN `css/brand-stripe.css`
 - WHEN its rules are read
 - THEN the header stripe and the login card stripe MUST share one rule for the colours, the stops and the height
@@ -78,16 +80,19 @@ that takes the other copy off, on the exact selector the shared rule uses, with 
 and `display: none` both `!important`.
 
 #### Scenario: The top bar only
+@e2e exclude covered by tests/vitest/brandStripeSheets.spec.js::hides only the login card copy in the top-bar-only sheet (vitest)
 - GIVEN `css/brand-stripe-header-only.css`
 - WHEN it is read
 - THEN it MUST hold one rule on the login card's pseudo-element with `content: none !important`
 
 #### Scenario: The login card only
+@e2e exclude covered by tests/vitest/brandStripeSheets.spec.js::hides only the top bar copy in the login-card-only sheet (vitest)
 - GIVEN `css/brand-stripe-login-only.css`
 - WHEN it is read
 - THEN it MUST hold one rule on the top bar's pseudo-element with `content: none !important`
 
 #### Scenario: A stored placement wins over the set
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testAStoredNewerChoiceWinsOverTheSet (phpunit)
 - GIVEN the stored placement `login` and the active set `zuiddrecht`
 - WHEN the stylesheets are resolved
 - THEN they MUST include `brand-stripe` followed by `brand-stripe-login-only`
@@ -102,17 +107,20 @@ leave the login card's copy alone. The option MUST travel in the configuration b
 `config.layoutOptions.brandStripeEdge`.
 
 #### Scenario: A set names the top edge
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testKvkWearsTheTopBand (phpunit)
 - GIVEN a set whose layout block names `brand_stripe: true` and `brand_stripe_edge: "top"`
 - AND no stored choice
 - WHEN the stylesheets are resolved
 - THEN they MUST include `brand-stripe` followed, after any placement sheet, by `brand-stripe-top`
 
 #### Scenario: A set that names nothing keeps the bottom edge
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testZuiddrechtWearsTheNewerDefaults (phpunit)
 - GIVEN a set without `brand_stripe_edge`
 - WHEN the options are resolved
 - THEN `brandStripeEdge` MUST be `bottom` and `brand-stripe-top` MUST NOT load
 
 #### Scenario: The top edge sheet moves only the bar's copy
+@e2e exclude covered by tests/vitest/brandStripeSheets.spec.js::moves only the bar's copy to the top edge in the top-edge sheet (vitest)
 - GIVEN `css/brand-stripe-top.css`
 - WHEN it is read
 - THEN it MUST hold one rule on the top bar's pseudo-element with `top: 0` and `bottom: auto`
