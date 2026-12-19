@@ -262,6 +262,11 @@
 	 * "Contact" starts at x 501.5. */
 	--nldesign-website-footer-brand-column-width: 1.4fr;
 	--nldesign-website-footer-column-gap: 40px;
+	/* The portal's text boxes and selects (board .g-field on PtSignIn,
+	 * PtTickets, PtOrder): 44px high with 15px text, where the bridge's
+	 * default is 48px and 16px. */
+	--nldesign-website-control-min-block-size: 44px;
+	--nldesign-website-control-font-size: 15px;
 	/* The portal's buttons (boards commonground/PtTickets, PtStart, PtUsers,
 	 * PtOrder: g-btn and g-btn-2): 44px high, 0 18px padding, 700 14px
 	 * (10.5px above and below a 21px line and a 1px edge),

@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated_from": "sets:68f1cb9488eb6ab3",
+    "generated_from": "sets:6959c7669cbdbb9b",
     "sets": [
         {
             "id": "amsterdam",
@@ -1081,6 +1081,8 @@
                 "website-button-min-block-size": "44px",
                 "website-button-padding-block": "10.5px",
                 "website-button-padding-inline": "18px",
+                "website-control-font-size": "15px",
+                "website-control-min-block-size": "44px",
                 "website-footer-brand-column-width": "1.4fr",
                 "website-footer-column-gap": "40px",
                 "website-footer-heading-color": "#F6AD00",
