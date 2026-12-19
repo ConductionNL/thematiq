@@ -642,8 +642,11 @@ describe('officeeu: Files as the boards draw it', () => {
 		}
 	})
 
-	it('draws 54px rows and the blue rail on the open and the checked row', () => {
+	it('draws 54px rows, the name in 600, and the blue rail on the open and the checked row', () => {
 		expect(declared('.files-list', '--row-height')).toEqual(['54px'])
+		expect(declared('.files-list__row-name-text', 'font-weight')).toEqual([
+			'600',
+		])
 		expect(declared('.files-list__row--active', 'box-shadow')).toEqual([
 			'inset 4px 0 0 var(--color-primary-element)',
 		])

@@ -264,7 +264,7 @@
 @media (min-width: 1025px) {
 	:is(#content, #content-vue).app-mail
 		#app-navigation-vue.app-navigation__content {
-		width: var(--thematiq-app-navigation-width, 264px);
+		width: 264px;
 	}
 }
 
@@ -758,7 +758,7 @@
 	/* NcAppNavigation hides the closed column by a fixed 300px; it is 264px here, so its toggle sat off screen. */
 	:is(#content, #content-vue).app-mail
 		.app-navigation:is(.app-navigation--close, .app-navigation--closed) {
-		margin-inline-start: calc(-1 * var(--thematiq-app-navigation-width, 264px));
+		margin-inline-start: -264px;
 	}
 
 	:is(#content, #content-vue).app-mail

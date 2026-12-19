@@ -391,8 +391,6 @@ describe('the Rijkshuisstijl override layer', () => {
 		const flags = rules.find((rule) => rule.selector === 'html')
 		expect(flags.body).toContain('--thematiq-quick-add-labelled: 1')
 		expect(flags.body).toContain('--thematiq-bell-count: 1')
-		expect(flags.body).toContain('--thematiq-bell-badge-fixed: 1')
-		expect(flags.body).toContain('--thematiq-bell-size: 24px')
 		const bar = rules.find(
 			(rule) => rule.selector === ':root body:not(#body-login) #header',
 		)
@@ -441,11 +439,7 @@ describe('the Rijkshuisstijl override layer', () => {
 				rule.selector
 				=== ':root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field)',
 		)
-		expect(box.body).toContain('font-size: 17px !important')
-		// The box itself is the shared rule's, from the set's tokens.
-		const tokens = rules.find((rule) => rule.selector === ':root')
-		expect(tokens.body).toContain('--thematiq-search-height: 44px')
-		expect(tokens.body).toContain('--thematiq-search-radius: 0')
+		expect(box.body).toContain('border-radius: 0 !important')
 		const field = rules.find(
 			(rule) =>
 				rule.selector
@@ -459,8 +453,12 @@ describe('the Rijkshuisstijl override layer', () => {
 				=== ':root body:not(#body-login) #header .unified-search-input__icon',
 		)
 		expect(icon.body).toContain('width: 20px !important')
-		// The label's size is the shared rule's, from the token.
-		expect(tokens.body).toContain('--thematiq-bar-search-size: 17px')
+		const label = rules.find(
+			(rule) =>
+				rule.selector
+				=== ':root body:not(#body-login) #header .unified-search-input__label',
+		)
+		expect(label.body).toContain('font-size: 17px !important')
 		// The map beside the organisation: the set ships it as its emblem, which the brand block draws.
 		const emblem = read('img/logos/rijkshuisstijl-emblem.svg')
 		expect(emblem).toContain('viewBox="0 0 48 57"')
@@ -508,10 +506,13 @@ describe('the Rijkshuisstijl override layer', () => {
 			),
 		)
 		expect(panel.body).toContain('width: 264px !important')
-		// Row height and the square corner are the shared entry rules, by token.
-		expect(overrides).toContain('--thematiq-nav-entry-fixed: 1')
-		expect(overrides).toContain('--thematiq-nav-entry-square: 1')
-		expect(overrides).toContain('--thematiq-nav-entry-height: 54px')
+		const rows = nav.find((rule) =>
+			rule.selector.endsWith(
+				'#app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link)',
+			),
+		)
+		expect(rows.body).toContain('height: 54px !important')
+		expect(rows.body).toContain('border-radius: 0 !important')
 		const idle = nav.find((rule) =>
 			rule.selector.includes('.app-navigation-entry:not(.active)'),
 		)
@@ -532,10 +533,10 @@ describe('the Rijkshuisstijl override layer', () => {
 	})
 
 	it('draws the start pages: a 1280px column, square hairline cards with 24px lintblauw titles, no colour of its own', () => {
-		const sheet = read('css/token-overrides/rijkshuisstijl.css')
-		expect(sheet).toMatch(/--thematiq-launchpad-column-fixed:\s*1;/)
-		expect(sheet).toMatch(/--thematiq-launchpad-column-pad:\s*22px;/)
-		expect(sheet).toMatch(/--thematiq-launchpad-item-margin:\s*10px;/)
+		const column = rules.find(
+			(rule) => rule.selector === '#launchpad-app .launchpad-container',
+		)
+		expect(column.body).toContain('max-width: 1280px')
 		const cards = rules.filter(
 			(rule) =>
 				rule.selector.includes('.cn-widget-wrapper')

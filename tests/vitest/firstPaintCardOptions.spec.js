@@ -42,8 +42,9 @@ describe('launchpad loading card options', () => {
 			const css = read(`css/token-overrides/${set}.css`)
 			expect(css, set).toContain('--lp-first-paint-column-width: 1280px;')
 			expect(css, set).toContain('--lp-first-paint-item-margin: 10px;')
-			expect(css, set).toContain('--thematiq-launchpad-column-fixed: 1;')
-			expect(css, set).toContain('--thematiq-launchpad-item-margin: 10px;')
+			expect(css, set).toMatch(
+				/#launchpad-app \.launchpad-container \{[^}]*max-width: 1280px;/,
+			)
 		}
 	})
 

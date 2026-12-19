@@ -615,77 +615,6 @@ body:not(#body-login)
 	outline-offset: 2px;
 }
 
-/* `--thematiq-app-menu-footer-fixed: 1`: the footer's rule and spacing from
- * `--thematiq-app-menu-footer-gap`, `-pad`, `-rule`, `-size`.
- * `--thematiq-app-menu-settings-link: 1`: "Menu settings" as a plain link with a
- * chevron, from `--thematiq-app-menu-settings-ink`, `-hover`, `-weight`, `-size`,
- * `-gap`, `-radius`, `-underline`, `-chevron`. */
-@container style(--thematiq-app-menu-footer-fixed: 1) {
-	:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__footer {
-		margin-block-start: var(--thematiq-app-menu-footer-gap, 6px);
-		padding-block-start: var(--thematiq-app-menu-footer-pad, 12px);
-		border-top: 1px solid
-			var(--thematiq-app-menu-footer-rule, var(--color-border));
-		font-size: var(--thematiq-app-menu-footer-size, 14px);
-	}
-}
-
-@container style(--thematiq-app-menu-settings-link: 1) {
-	:root body:not(#x):not(#y) .app-menu__popover-base .thematiq-app-menu__settings {
-		gap: var(--thematiq-app-menu-settings-gap, 6px);
-		min-height: 0;
-		padding: 0;
-		border: 0;
-		border-radius: var(
-			--thematiq-app-menu-settings-radius,
-			var(--border-radius-element, 8px)
-		);
-		background: transparent;
-		color: var(
-			--thematiq-app-menu-settings-ink,
-			var(--nldesign-color-link, var(--color-primary-element))
-		);
-		font-size: var(--thematiq-app-menu-settings-size, inherit);
-		font-weight: var(--thematiq-app-menu-settings-weight, 500);
-		text-decoration: var(--thematiq-app-menu-settings-underline, none);
-		text-underline-offset: 2px;
-	}
-
-	:root
-		body:not(#x):not(#y)
-		.app-menu__popover-base
-		.thematiq-app-menu__settings:hover {
-		color: var(
-			--thematiq-app-menu-settings-hover,
-			var(
-				--thematiq-app-menu-settings-ink,
-				var(--nldesign-color-link, var(--color-primary-element))
-			)
-		);
-	}
-
-	:root
-		body:not(#x):not(#y)
-		.app-menu__popover-base
-		.thematiq-app-menu__settings
-		> svg {
-		display: none;
-	}
-
-	:root
-		body:not(#x):not(#y)
-		.app-menu__popover-base
-		.thematiq-app-menu__settings::after {
-		content: '';
-		flex: none;
-		width: 16px;
-		height: 16px;
-		background-color: var(--thematiq-app-menu-settings-chevron, currentcolor);
-		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
-			center / contain no-repeat;
-	}
-}
-
 /* Asked for less motion: the menu opens and closes without a transition. */
 @media (prefers-reduced-motion: reduce) {
 	body:not(#body-login) .app-menu__popover-base,
@@ -945,50 +874,6 @@ body:not(#body-login) #header .thematiq-app-pins__name {
 	line-height: 1.2;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-}
-
-/* The pins as text tabs: a set that sets `--thematiq-pin-icon-display: none`
- * and `--thematiq-pin-name-display: inline` on `.thematiq-app-pins` draws the
- * name (`data-thematiq-name`, written by js/app-menu.js) instead of the icon.
- * The defaults keep the icon tile. */
-:root
-	body:not(#body-login)
-	#header
-	.thematiq-app-pins__pin[data-thematiq-pin]
-	> .thematiq-app-pins__icon {
-	display: var(--thematiq-pin-icon-display, flex);
-}
-
-:root
-	body:not(#body-login)
-	#header
-	.thematiq-app-pins__pin[data-thematiq-pin]:not([data-thematiq-titled])::after {
-	content: attr(data-thematiq-name);
-	display: var(--thematiq-pin-name-display, none);
-}
-
-/* `--thematiq-pin-tab-fixed: 1` on `.thematiq-app-pins`: a pin drawn as a text
- * tab from `--thematiq-pin-tab-height`, `-pad`, `-radius`, `-size`. */
-@container style(--thematiq-pin-tab-fixed: 1) {
-	:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] {
-		justify-content: center;
-		width: auto;
-		max-width: none;
-		height: var(--thematiq-pin-tab-height, 40px);
-		padding: 0 var(--thematiq-pin-tab-pad, 12px);
-		border-radius: var(--thematiq-pin-tab-radius, 0);
-		background: transparent;
-		font-size: var(--thematiq-pin-tab-size, 15px);
-		font-weight: 400;
-		white-space: nowrap;
-	}
-
-	:root body:not(#body-login) #header .thematiq-app-pins__name {
-		display: inline;
-		overflow: visible;
-		font-size: inherit;
-		font-weight: inherit;
-	}
 }
 
 /* Below 1240px the brand block, four named pins, the search field and the

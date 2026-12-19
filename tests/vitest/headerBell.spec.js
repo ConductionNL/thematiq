@@ -113,37 +113,51 @@ describe('the number on the bell', () => {
 })
 
 describe('the KVK bell', () => {
-	const shared = read('css/error-contrast.css')
+	const kvk = read('css/token-overrides/kvk.css')
 
-	it('draws the number in one shared 18px red badge with white figures', () => {
+	it('asks for the number and draws it in the 18px red badge with white figures', () => {
+		expect(kvk).toMatch(/--thematiq-bell-count: 1;/)
 		const selector =
-			'.header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {'
-		const at = shared.indexOf(selector)
+			':root body:not(#body-login) #header #notifications .header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {'
+		const at = kvk.indexOf(selector)
 		expect(at).toBeGreaterThan(-1)
-		expect(shared).toMatch(/@container style\(--thematiq-bell-badge-fixed: 1\)/)
-		const rule = shared.slice(at, shared.indexOf('}', at))
+		const rule = kvk.slice(at, kvk.indexOf('}', at))
 		expect(rule).toMatch(/content: attr\(data-thematiq-bell-count\);/)
-		expect(rule).toMatch(/min-width: var\(--thematiq-bell-size, 18px\);/)
+		expect(rule).toMatch(/min-width: 18px;/)
 		expect(rule).toMatch(/color: var\(--thematiq-bell-unread-text\);/)
-		expect(rule).toMatch(/font-size: var\(--thematiq-bell-font-size, 11px\);/)
+		expect(rule).toMatch(/font-size: 11px;/)
 		expect(rule).toMatch(/font-weight: 700;/)
 	})
 
-	it.each(['kvk', 'zuidwaard', 'frankendesk', 'rijkshuisstijl'])(
-		'lets %s ask for the number and the shared badge',
-		(name) => {
-			const sheet = read('css/token-overrides/' + name + '.css')
-			expect(sheet).toMatch(/--thematiq-bell-count: 1;/)
-			expect(sheet).toMatch(/--thematiq-bell-badge-fixed: 1;/)
-			expect(sheet).not.toMatch(/data-thematiq-bell-count\]:has/)
-		},
-	)
-
 	it('lets frankendesk draw the number white on its rouge badge (board frankendesk/Header)', () => {
 		const sheet = read('css/token-overrides/frankendesk.css')
+		expect(sheet).toMatch(/--thematiq-bell-count: 1;/)
+		const selector =
+			':root body:not(#body-login) #header #notifications .header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {'
+		const at = sheet.indexOf(selector)
+		expect(at).toBeGreaterThan(-1)
+		const rule = sheet.slice(at, sheet.indexOf('}', at))
+		expect(rule).toMatch(/content: attr\(data-thematiq-bell-count\);/)
+		expect(rule).toMatch(/color: var\(--thematiq-bell-unread-text\);/)
 		expect(sheet).toMatch(
 			/--thematiq-bell-unread: var\(--frankendesk-workplace-count\);/,
 		)
+		expect(rule).toMatch(/font-weight: 700;/)
+	})
+
+	it('lets zuidwaard draw the number white in the 18px red badge (board zuidwaard/Header)', () => {
+		const sheet = read('css/token-overrides/zuidwaard.css')
+		expect(sheet).toMatch(/--thematiq-bell-count: 1;/)
+		const selector =
+			':root body:not(#body-login) #header #notifications .header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {'
+		const at = sheet.indexOf(selector)
+		expect(at).toBeGreaterThan(-1)
+		const rule = sheet.slice(at, sheet.indexOf('}', at))
+		expect(rule).toMatch(/content: attr\(data-thematiq-bell-count\);/)
+		expect(rule).toMatch(/min-width: 18px;/)
+		expect(rule).toMatch(/color: var\(--thematiq-bell-unread-text\);/)
+		expect(rule).toMatch(/font-size: 11px;/)
+		expect(rule).toMatch(/font-weight: 700;/)
 	})
 
 	it('leaves every other set on the plain dot', () => {
@@ -195,7 +209,12 @@ describe('the unread mark is red in every house style', () => {
 	})
 
 	it('draws the workplace dot and every count badge with the token, never the accent or the badge colour', () => {
-		const sheets = ['css/header-workplace.css', 'css/error-contrast.css']
+		const sheets = [
+			'css/header-workplace.css',
+			'css/token-overrides/kvk.css',
+			'css/token-overrides/zuidwaard.css',
+			'css/token-overrides/frankendesk.css',
+		]
 		for (const file of sheets) {
 			const sheet = read(file)
 			const at = sheet.indexOf(DOT)
