@@ -503,4 +503,75 @@ describe('pinned apps in the top bar', () => {
 		expect(parseFloat(bar().style.width)).toBeGreaterThanOrEqual(72.3 * 2)
 		delete global.ResizeObserver
 	})
+
+	it('re-folds after a web font narrows the pins: the row asks for less and the last pin unfolds; a settled bar changes nothing', async () => {
+		let callback = null
+		global.ResizeObserver = class {
+			constructor(cb) {
+				callback = cb
+			}
+
+			observe() {}
+
+			disconnect() {}
+		}
+		page()
+		installState({
+			labels: LABELS,
+			order: [],
+			pins: ['files', 'dossiq', 'calendar', 'pipelinq', 'mail'],
+		})
+		await loadScript()
+
+		// The bar leaves the row at most 400px; each pin is `width` wide.
+		let width = 100
+		const row = bar()
+		row.getBoundingClientRect = () => {
+			const asked = parseFloat(row.style.width) || 0
+			const right = Math.min(asked, 400)
+			return { width: right, height: 40, top: 0, bottom: 40, left: 0, right }
+		}
+		const pins = Array.from(row.querySelectorAll('a[data-thematiq-pin]'))
+		expect(pins).toHaveLength(5)
+		pins.forEach((a, i) => {
+			Object.defineProperty(a, 'offsetWidth', {
+				get: () => width,
+				configurable: true,
+			})
+			a.getBoundingClientRect = () => ({
+				width,
+				height: 40,
+				top: 0,
+				bottom: 40,
+				left: i * width,
+				right: (i + 1) * width,
+			})
+		})
+		const folded = () => pins.map((a) => a.hasAttribute('data-thematiq-folded'))
+
+		// The fallback font: five 100px pins in a 400px row, the last folded.
+		callback([{ target: row }])
+		expect(row.style.width).toBe('500px')
+		expect(folded()).toEqual([false, false, false, false, true])
+		expect(pins[4].inert).toBe(true)
+
+		// The web font loads: only the pins change size, the fold runs again,
+		// writes the row's new width and unfolds the last pin.
+		width = 80
+		callback([{ target: pins[4] }])
+		expect(row.style.width).toBe('400px')
+		expect(folded()).toEqual([false, false, false, false, false])
+		expect(pins[4].inert).toBe(false)
+
+		// A settled bar: the fold runs, but writes no width and toggles no pin.
+		const writes = vi.spyOn(Element.prototype, 'toggleAttribute')
+		const style = vi.spyOn(row.style, 'width', 'set')
+		callback([{ target: row }])
+		expect(row.style.width).toBe('400px')
+		expect(folded()).toEqual([false, false, false, false, false])
+		expect(writes).not.toHaveBeenCalled()
+		expect(style).not.toHaveBeenCalled()
+		writes.mockRestore()
+		delete global.ResizeObserver
+	})
 })

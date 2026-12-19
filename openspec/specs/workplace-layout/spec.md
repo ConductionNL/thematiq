@@ -1321,12 +1321,14 @@ The fold of the pinned apps in the workplace header MUST run again whenever the 
 changes size, so a pin that fits after a late change (a web font, a title) MUST NOT stay folded.
 
 #### Scenario: The web font loads after the first fold
+@e2e exclude covered by tests/vitest/appMenuPins.spec.js::'re-folds after a web font narrows the pins: the row asks for less and the last pin unfolds; a settled bar changes nothing' and 're-folds when a pin changes size, not only when the row does' (vitest); the field takes the room through the smaller row width the fold writes
 - GIVEN five pinned apps drawn in the fallback font, the last one folded because the row was too narrow
 - WHEN the web font loads and every pin narrows so all five fit
 - THEN the fold MUST run again, write the row's new width and unfold the last pin
 - AND the search field MUST take the room the row gave back
 
 #### Scenario: A settled bar
+@e2e exclude covered by tests/vitest/appMenuPins.spec.js::'re-folds after a web font narrows the pins: the row asks for less and the last pin unfolds; a settled bar changes nothing' (vitest)
 - GIVEN a bar whose pins do not change size
 - WHEN nothing changes
 - THEN the fold MUST NOT change the row's width or any pin's folded state
