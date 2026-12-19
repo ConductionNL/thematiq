@@ -1913,6 +1913,12 @@
 	--thematiq-website-table-cell-padding-inline: var(
 		--nldesign-website-table-cell-padding-inline
 	);
+	--thematiq-website-note-inverse-icon-height: var(
+		--nldesign-website-note-inverse-icon-height
+	);
+	--thematiq-website-note-inverse-icon-shape: var(
+		--nldesign-website-note-inverse-icon-shape
+	);
 	--thematiq-website-table-title-color: var(--nldesign-website-table-title-color);
 	--thematiq-website-table-title-font-size: var(
 		--nldesign-website-table-title-font-size

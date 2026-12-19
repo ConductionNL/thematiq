@@ -189,6 +189,8 @@
 		"--nldesign-website-nav-line-height",
 		"--nldesign-website-nav-padding-block",
 		"--nldesign-website-nav-padding-inline",
+		"--nldesign-website-note-inverse-icon-height",
+		"--nldesign-website-note-inverse-icon-shape",
 		"--nldesign-website-page-gutter",
 		"--nldesign-website-page-max-width",
 		"--nldesign-website-page-title-line-height",
