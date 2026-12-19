@@ -230,6 +230,7 @@ and the counts on the primary. Other sets MUST NOT change.
 - AND the rows MUST be 54px with square corners and the create button 48px and square
 
 #### Scenario: The ministry's navigation
+@e2e exclude covered by tests/vitest/rijkshuisstijlTokenSet.spec.js::"draws the ministry's navigation: a 264px box with a 1px rule at its end, 20px link-blue rows, the open row bold without a fill, Advanced a 54px row in 20px link blue" (vitest)
 - GIVEN the ministry demo with the rijkshuisstijl set
 - WHEN Dossiq renders
 - THEN the navigation MUST be 264px wide, its rows 20px link-blue words, the open row bold without a fill
@@ -241,6 +242,7 @@ The `rijkshuisstijl` override layer MUST give the `.app-navigation` box that hol
 settings foldout as a 54px entry with link-blue words. Other sets MUST NOT change.
 
 #### Scenario: The ministry's navigation box
+@e2e exclude covered by tests/vitest/rijkshuisstijlTokenSet.spec.js::"draws the ministry's navigation: a 264px box with a 1px rule at its end, 20px link-blue rows, the open row bold without a fill, Advanced a 54px row in 20px link blue" (vitest)
 - GIVEN the ministry demo with the rijkshuisstijl set
 - WHEN Dossiq renders
 - THEN the navigation box MUST be 264px wide with a 1px rule at its end

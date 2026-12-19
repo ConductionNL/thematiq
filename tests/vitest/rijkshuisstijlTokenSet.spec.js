@@ -582,6 +582,43 @@ describe('the Rijkshuisstijl override layer', () => {
 		)
 	})
 
+	it("draws the ministry's navigation: a 264px box with a 1px rule at its end, 20px link-blue rows, the open row bold without a fill, Advanced a 54px row in 20px link blue", () => {
+		const NAV = ':root :is(#content, #content-vue)'
+		const find = (selector) => rules.find((rule) => rule.selector === selector)
+		const box = find(`${NAV} .app-navigation:has(#app-navigation-vue)`)
+		expect(box.body).toContain('width: 264px !important')
+		expect(box.body).toContain(
+			'border-inline-end: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important',
+		)
+		const name = find(`${NAV} #app-navigation-vue .app-navigation-entry__name`)
+		expect(name.body).toContain('font-size: 20px !important')
+		const idle = rules.find((rule) =>
+			rule.selector.startsWith(
+				`${NAV} #app-navigation-vue .app-navigation-entry:not(.active) :is(`,
+			),
+		)
+		expect(idle.body).toContain(
+			'color: var(--rijkshuisstijl-color-foreground-link) !important',
+		)
+		expect(
+			find(`${NAV} #app-navigation-vue .app-navigation-entry.active`).body,
+		).toContain('background-color: transparent !important')
+		const open = rules.find((rule) =>
+			rule.selector.startsWith(
+				`${NAV} #app-navigation-vue .app-navigation-entry.active :is(`,
+			),
+		)
+		expect(open.body).toContain('font-weight: 700 !important')
+		const advanced = find(
+			`${NAV} #app-navigation-vue [data-testid='cn-nav-settings'] > div:first-child > .button-vue`,
+		)
+		expect(advanced.body).toContain('height: 54px !important')
+		expect(advanced.body).toContain('font-size: 20px !important')
+		expect(advanced.body).toContain(
+			'color: var(--rijkshuisstijl-color-foreground-link) !important',
+		)
+	})
+
 	it('draws the start pages: a 1280px column, square hairline cards with 24px lintblauw titles, no colour of its own', () => {
 		const column = rules.find(
 			(rule) => rule.selector === '#launchpad-app .launchpad-container',
