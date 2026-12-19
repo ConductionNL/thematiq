@@ -78,11 +78,11 @@ final class IllustrationCreditTest extends TestCase {
 	 * @return void
 	 */
 	public function testReuseStatesEuplForEveryIllustration(): void {
-		$licences    = new ReuseLicences();
+		$licences = new ReuseLicences();
 		$annotations = $licences->annotations(appPath: $this->root());
-		$files       = $this->illustrations();
+		$files = $this->illustrations();
 
-		$this->assertNotEmpty($files);
+		$this->assertNotEmpty(actual: $files);
 		foreach ($files as $file) {
 			$this->assertSame(
 				expected: ['licence' => 'EUPL-1.2', 'stated' => true],
@@ -98,16 +98,16 @@ final class IllustrationCreditTest extends TestCase {
 	 * @return void
 	 */
 	public function testReuseNamesTheHolder(): void {
-		$toml   = (string)file_get_contents($this->root() . '/REUSE.toml');
+		$toml = (string)file_get_contents($this->root() . '/REUSE.toml');
 		$blocks = preg_split(pattern: '/^\[\[annotations\]\]$/m', subject: $toml);
-		$found  = null;
+		$found = null;
 		foreach ((array)$blocks as $block) {
 			if (str_contains((string)$block, 'img/illustrations/') === true) {
 				$found = (string)$block;
 			}
 		}
 
-		$this->assertNotNull($found);
+		$this->assertNotNull(actual: $found);
 		$this->assertStringContainsString(needle: '"' . self::HOLDER . '"', haystack: $found);
 		$this->assertMatchesRegularExpression(pattern: '/^SPDX-License-Identifier = "EUPL-1\.2"$/m', string: $found);
 		foreach ($this->illustrations() as $file) {
