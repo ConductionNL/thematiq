@@ -1168,7 +1168,8 @@ body#body-login .input-field__input:focus-visible,
 :root body:not(#body-login) #header:not(#x) .unified-search-input__input {
 	background: transparent !important;
 	color: var(--officeeu-bar-ink) !important;
-	font-size: var(--thematiq-bar-search-size);
+	/* The NL Design textbox rule sets its size with !important. */
+	font-size: var(--thematiq-bar-search-size) !important;
 }
 
 /* THE SIGNATURE SIGN-IN (SignInSignature.buildmap.md, boards SignInSignature,

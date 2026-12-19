@@ -191,6 +191,11 @@ body:not(#body-login) #header[data-thematiq-pinned] {
 body:not(#body-login) #header[data-thematiq-pins-titled] .unified-search-menu {
 	flex-basis: var(--thematiq-bar-search-titled-width, 352px);
 	max-width: var(--thematiq-bar-search-titled-width, 352px);
+	min-width: var(--thematiq-bar-search-titled-min, 160px);
+
+	@media (max-width: 800px) {
+		min-width: 120px;
+	}
 }
 
 /* The create button directly right of the search (js/header-create.js),
@@ -532,9 +537,12 @@ body:not(#body-login) #header a.thematiq-brand {
 	align-items: center;
 	gap: 10px;
 	box-sizing: border-box;
-	width: calc(
-		var(--thematiq-app-navigation-width, 264px) -
-			var(--thematiq-bar-inset-start, 14px) - 13px
+	width: var(
+		--thematiq-brand-width,
+		calc(
+			var(--thematiq-app-navigation-width, 264px) -
+				var(--thematiq-bar-inset-start, 14px) - 13px
+		)
 	);
 	min-width: 0;
 	min-height: 48px;
@@ -836,6 +844,11 @@ body:not(#body-login)
 
 	body:not(#body-login) #header .header-end > #user-menu {
 		flex: none;
+	}
+
+	/* The pins fold, not the search and create buttons. */
+	body:not(#body-login) #header .header-center {
+		min-width: min-content;
 	}
 
 	/* The global search folds to its icon: the 240px field was clipped by
