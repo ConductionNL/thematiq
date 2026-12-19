@@ -949,4 +949,7 @@
 	--nldesign-website-button-padding-inline: 18px;
 	/* .cn-btn-2: a cobalt label inside a cobalt-300 edge on white. */
 	--nldesign-website-button-secondary-border-color: var(--c-cobalt-300);
+	/* The lede under a portal page's title: 15px, 8px under it (PtTickets). */
+	--nldesign-website-page-lede-font-size: 15px;
+	--nldesign-website-page-lede-gap: 8px;
 }

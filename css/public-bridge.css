@@ -1402,6 +1402,12 @@
 	 */
 	--thematiq-website-page-max-width: var(--nldesign-website-page-max-width);
 	--thematiq-website-page-gutter: var(--nldesign-website-page-gutter);
+	/* The own area's lede under the page title: its size and its distance
+	 * under the title (portaliq .pq-account__lede). */
+	--thematiq-website-page-lede-font-size: var(
+		--nldesign-website-page-lede-font-size
+	);
+	--thematiq-website-page-lede-gap: var(--nldesign-website-page-lede-gap);
 	--thematiq-website-band-max-width: var(--nldesign-website-band-max-width);
 	--thematiq-website-header-max-width: var(--nldesign-website-header-max-width);
 	--thematiq-website-header-gutter: var(--nldesign-website-header-gutter);

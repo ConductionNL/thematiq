@@ -2,7 +2,7 @@
 
 # Conduction 2026
 
-Token set `conduction-new`: 552 declared by this set, 116 from the defaults layer.
+Token set `conduction-new`: 554 declared by this set, 116 from the defaults layer.
 
 Contrast: primary text on primary 9.08:1, primary on background 9.08:1 (pass).
 
@@ -645,6 +645,8 @@ Contrast: primary text on primary 9.08:1, primary on background 9.08:1 (pass).
 | `--nldesign-website-notice-border-color` | `var(--c-cobalt-200)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%238095BD%22%2F%3E%3C%2Fsvg%3E) `#8095BD` | this set | |
 | `--nldesign-website-notice-color` | `var(--c-cobalt-900)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23DCE3F0%22%2F%3E%3C%2Fsvg%3E) `#DCE3F0` | this set | |
 | `--nldesign-website-page-gutter` | `32px` | | this set | |
+| `--nldesign-website-page-lede-font-size` | `15px` | | this set | |
+| `--nldesign-website-page-lede-gap` | `8px` | | this set | |
 | `--nldesign-website-page-max-width` | `1280px` | | this set | |
 | `--nldesign-website-placeholder-background-color` | `var(--c-cobalt-100)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23152D5C%22%2F%3E%3C%2Fsvg%3E) `#152D5C` | this set | |
 | `--nldesign-website-step-current-background-color` | `var(--c-white)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%230A172F%22%2F%3E%3C%2Fsvg%3E) `#0A172F` | this set | |
