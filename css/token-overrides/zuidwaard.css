@@ -81,57 +81,6 @@ body#body-login {
 	}
 }
 
-/* "Wachtwoord vergeten?" is a wide tertiary button in Nextcloud, its label
- * centred. The board draws a 15px link at the start of the column with a
- * 16px chevron in navy after it (the same link kvk draws in its action
- * colour; four ids outrank the shared sheet and the NL Design button rules). */
-body#body-login:not(#x):not(#y)
-	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
-	#lost-password {
-	align-self: flex-start !important;
-	height: 18px !important;
-	min-height: 18px !important;
-	margin-block: 0 !important;
-	padding-block: 0 !important;
-	border: 0 !important;
-	width: auto !important;
-	min-width: 0 !important;
-	margin-inline: 0 auto !important;
-	padding-inline: 0 !important;
-}
-
-body#body-login:not(#x):not(#y)
-	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
-	#lost-password
-	.button-vue__wrapper {
-	justify-content: flex-start !important;
-	gap: 6px !important;
-}
-
-body#body-login:not(#x):not(#y)
-	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
-	#lost-password
-	.button-vue__text {
-	padding: 0 !important;
-	margin: 0 !important;
-	font-size: 15px !important;
-	line-height: 18px !important;
-	font-weight: 400 !important;
-}
-
-body#body-login:not(#x):not(#y)
-	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
-	#lost-password
-	.button-vue__wrapper::after {
-	content: '';
-	flex: 0 0 16px;
-	width: 16px;
-	height: 16px;
-	background-color: var(--nldesign-color-primary);
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
-		center / contain no-repeat;
-}
-
 /* THE TOP BAR (board zuidwaard/Header, checked live on Nextcloud 34, 3 Dec
  * 2026): a 75px bar, the 6px sun line over its first pixels and a 68px row
  * centred under it. The brand block names the company in 12px and the open
@@ -151,6 +100,7 @@ html {
 	--thematiq-quick-add-labelled: 1;
 	--thematiq-quick-add-own-only: 1;
 	--thematiq-bell-count: 1;
+	--thematiq-bell-badge-fixed: 1;
 }
 
 :root body:not(#body-login) {
@@ -162,7 +112,6 @@ html {
 }
 
 :root body:not(#body-login) #header {
-	box-sizing: border-box;
 	padding-block-start: 6px;
 }
 
@@ -179,42 +128,15 @@ html {
 }
 
 :root body:not(#body-login) #header .thematiq-app-pins {
+	--thematiq-pin-icon-display: none;
+	--thematiq-pin-name-display: inline;
+	--thematiq-pin-tab-fixed: 1;
+	--thematiq-pin-tab-height: 40px;
+	--thematiq-pin-tab-pad: 10px;
+	--thematiq-pin-tab-radius: 6px 6px 0 0;
+	--thematiq-pin-tab-size: 15px;
+
 	gap: 6px;
-}
-
-:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] {
-	justify-content: center;
-	width: auto;
-	max-width: none;
-	height: 40px;
-	padding: 0 10px;
-	border-radius: 6px 6px 0 0;
-	background: transparent;
-	font-size: 15px;
-	font-weight: 400;
-	white-space: nowrap;
-}
-
-:root
-	body:not(#body-login)
-	#header
-	.thematiq-app-pins__pin[data-thematiq-pin]
-	> .thematiq-app-pins__icon {
-	display: none;
-}
-
-:root
-	body:not(#body-login)
-	#header
-	.thematiq-app-pins__pin:not([data-thematiq-titled])::after {
-	content: attr(data-thematiq-name);
-}
-
-:root body:not(#body-login) #header .thematiq-app-pins__name {
-	display: inline;
-	overflow: visible;
-	font-size: inherit;
-	font-weight: inherit;
 }
 
 :root body:not(#body-login) #header .thematiq-app-pins__pin:hover {
@@ -352,52 +274,13 @@ html {
 	background: var(--nldesign-color-primary-hover);
 }
 
-/* The count on the bell: 18px round, the set's error red (#B30000, through
- * --thematiq-bell-unread) with 11px bold white figures (7.2:1), as board
- * zuidwaard/Header draws it since design-system#1349. */
-:root
-	body:not(#body-login)
-	#header
-	#notifications
-	.header-menu__trigger:has(.notification__dot)::after {
-	top: 6px;
-	right: 6px;
-	width: 18px;
-	height: 18px;
-	box-sizing: border-box;
-	border: 0;
-	border-radius: 9px;
-	background-color: var(--thematiq-bell-unread);
-}
-
-:root
-	body:not(#body-login)
-	#header
-	#notifications
-	.header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
-	content: attr(data-thematiq-bell-count);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: auto;
-	min-width: 18px;
-	padding: 0 5px;
-	color: var(--thematiq-bell-unread-text);
-	font-size: 11px;
-	font-weight: 700;
-	line-height: 18px;
-}
-
 /* The search field as the board's: white, 40px, a 1px edge in the field
  * grey and 6px corners. Nextcloud draws the collapsed search as a grey pill. */
-:root
-	body:not(#body-login)
-	#header
-	:is(.unified-search-input__button, .unified-search-input__field) {
-	box-sizing: border-box;
-	height: 40px !important;
-	min-height: 40px !important;
-	border: 1px solid var(--nldesign-color-border-dark) !important;
-	border-radius: 6px !important;
-	background-color: var(--color-main-background) !important;
+:root {
+	--thematiq-login-lost-link-fixed: 1;
+	--thematiq-login-lost-link-chevron: var(--nldesign-color-primary);
+	--thematiq-search-fixed: 1;
+	--thematiq-search-height: 40px;
+	--thematiq-search-border: 1px solid var(--nldesign-color-border-dark);
+	--thematiq-search-radius: 6px;
 }
