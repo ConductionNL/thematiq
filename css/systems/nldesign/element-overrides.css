@@ -1120,6 +1120,22 @@ body {
 	color: var(--color-main-text) !important;
 }
 
+/* The sheets hand the bar's ink back. `#header *` (theme.css) paints every
+ * descendant of the bar with --nldesign-component-header-color, so text and
+ * glyphs inside a menu took the bar's ink: white on the white sheet in a set
+ * with a dark bar. The menus re-point that token at the page's text, so
+ * everything inside reads as page content. Was a copy in conduction-new and
+ * officeeu; every set on this system gets it. A set that also re-points
+ * --color-background-plain-text on the bar hands that one back itself. */
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	:is(.header-menu__wrapper, .thematiq-quick-add__menu) {
+	--nldesign-component-header-color: var(--color-main-text);
+
+	color: var(--color-main-text);
+}
+
 #header .unified-search__button svg {
 	fill: currentColor !important;
 	filter: none !important;
