@@ -2,7 +2,7 @@
 
 # Conduction 2026
 
-Token set `conduction-new`: 547 declared by this set, 116 from the defaults layer.
+Token set `conduction-new`: 551 declared by this set, 116 from the defaults layer.
 
 Contrast: primary text on primary 9.08:1, primary on background 9.08:1 (pass).
 
@@ -629,7 +629,11 @@ Contrast: primary text on primary 9.08:1, primary on background 9.08:1 (pass).
 | `--nldesign-website-attention-color` | `var(--c-cobalt-900)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23DCE3F0%22%2F%3E%3C%2Fsvg%3E) `#DCE3F0` | this set | |
 | `--nldesign-website-border-radius` | `var(--radius-md)` | | this set | |
 | `--nldesign-website-border-radius-large` | `var(--radius-lg)` | | this set | |
-| `--nldesign-website-button-font-weight` | `500` | | this set | |
+| `--nldesign-website-button-font-size` | `15px` | | this set | |
+| `--nldesign-website-button-font-weight` | `600` | | this set | |
+| `--nldesign-website-button-min-block-size` | `44px` | | this set | |
+| `--nldesign-website-button-padding-block` | `9.75px` | | this set | |
+| `--nldesign-website-button-padding-inline` | `18px` | | this set | |
 | `--nldesign-website-card-border-color` | `var(--c-cobalt-100)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23152D5C%22%2F%3E%3C%2Fsvg%3E) `#152D5C` | this set | |
 | `--nldesign-website-color-text-muted` | `var(--c-cobalt-400)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23B6C2DD%22%2F%3E%3C%2Fsvg%3E) `#B6C2DD` | this set | |
 | `--nldesign-website-control-border-color` | `var(--c-cobalt-400)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%238095BD%22%2F%3E%3C%2Fsvg%3E) `#8095BD` | this set | |
