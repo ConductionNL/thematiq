@@ -1308,6 +1308,28 @@ body:not(#body-login) #notifications .empty-content {
 	}
 }
 
+/* NAVIGATION CREATE BUTTON: `--thematiq-nav-new-sized: 1` (19 Dec 2026, from
+ * conduction-new and baarn). The primary button at the top of the app
+ * navigation comes in two markups: NcAppNavigationNew (`.app-navigation-new`)
+ * and the shared app shell's CnAppNav (`.cn-app-nav__primary-action`). The
+ * shell canon sizes only the first (workplace-layout.css, 34px), and the
+ * library's `.button-vue` sets its own height and radius, so a set that draws
+ * the button its own size had to repeat one rule for both markups. With the
+ * flag both take --thematiq-nav-new-height and --thematiq-nav-new-radius; a set
+ * that sets the flag sets both tokens. `:root` lifts the rule above the shell
+ * canon, which loads later. tests/vitest/navNewSized.spec.js holds it. */
+@container style(--thematiq-nav-new-sized: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		:is(.app-navigation-new, .cn-app-nav__primary-action)
+		.button-vue {
+		height: var(--thematiq-nav-new-height) !important;
+		min-height: var(--thematiq-nav-new-height) !important;
+		border-radius: var(--thematiq-nav-new-radius) !important;
+	}
+}
+
 /* FIELD FOCUS: `--thematiq-field-focus-outside: 1` (Ruben, 13 Dec 2026, from
  * conduction-new). The theme lays the 2px ring over a field's own 1px edge
  * (theme.css, "Text fields take one ring") while its `:focus` rules turn that

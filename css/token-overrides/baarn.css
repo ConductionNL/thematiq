@@ -141,6 +141,9 @@
 	--thematiq-nav-toggle-hidden: 1;
 	--thematiq-nav-inset: 10px;
 	--thematiq-nav-font-size: 15px;
+	--thematiq-nav-new-sized: 1;
+	--thematiq-nav-new-height: 42px;
+	--thematiq-nav-new-radius: 0;
 	--baarn-navigation-active-color: var(--baarn-color-gold-ink);
 
 	/* The board's caption grey (#6F6F6F, 5.0:1 on white): a step lighter
@@ -233,15 +236,13 @@ body:not(#body-login) {
 	--cn-nav-card-radius: 0px;
 }
 
-/* The create button: 42px, square, 15px regular. */
+/* The create button: 42px, square (the shared --thematiq-nav-new-sized rule,
+   tokens in :root above), 15px regular. */
 
 :is(#content, #content-vue)
 	#app-navigation-vue
 	:is(.cn-app-nav__primary-action, .app-navigation-new)
 	.button-vue {
-	height: 42px !important;
-	min-height: 42px !important;
-	border-radius: 0 !important;
 	font-size: 15px;
 	font-weight: 400 !important;
 }
