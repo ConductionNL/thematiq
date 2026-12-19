@@ -98,8 +98,11 @@ describe("the website tokens are Zuiddrecht's alone (the control)", () => {
 	// portal tokens from baarn.nl itself (openspec change baarn-token-set).
 	// KVK draws its Mijn KVK portal on boards of its own (kvk/PtHeader,
 	// PtStart, PtSignIn; openspec change kvk-portal-website-tokens).
+	// commonground.nu draws Mijn commonground.nu on its own boards
+	// (commonground/PtHeader, PtStart, PtTickets): its content column.
 	const PORTAL_SETS = [
 		'kvk.css',
+		'commonground.css',
 		'conduction-new.css',
 		'zuiddrecht.css',
 		'baarn.css',
