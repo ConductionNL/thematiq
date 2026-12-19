@@ -593,6 +593,7 @@ style has nothing else to be found by. The logo layer MUST accept `img/logos/<se
 served the same way as a shipped SVG.
 
 #### Scenario: The logo style is found by its id, and a raster logo is served like an SVG
+@e2e exclude covered by tests/Unit/Service/LogoLayerServiceTest.php::testASetsOwnLogoWithItsWatermarkAndEmblem (phpunit)
 - GIVEN a set whose logo is `img/logos/<set>.png`
 - WHEN the stylesheet manifest for that set is built
 - THEN the inline layer that declares `--nldesign-logo-url` MUST carry `id="nldesign-logo-url"`
@@ -613,6 +614,7 @@ inline on `<html>`.
 - AND when both are present the new run MUST be later in the document, so it wins
 
 #### Scenario: Leaving and returning to stock
+@e2e exclude covered by tests/vitest/layerSwap.spec.js::treats leaving stock Nextcloud as adding everything and ::treats stock Nextcloud (no layers) as removing everything and tests/vitest/layerSwapElements.spec.js::anchors a new run before the admin layers, else before core theming, else nowhere (vitest)
 - GIVEN `nextcloud` is on the page (no Thematiq set layers)
 - WHEN `amsterdam` is applied and then `nextcloud` again, without navigation
 - THEN after the first swap the design-system files and `tokens/amsterdam.css` MUST be on the page,

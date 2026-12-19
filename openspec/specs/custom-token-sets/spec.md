@@ -121,6 +121,7 @@ filled from the mapping table's fallbacks.
   stored file
 
 #### Scenario: A declared value is never overwritten by a fallback
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAHandAuthoredUploadIsStoredBackfilledButNeverOverwritten (phpunit)
 
 - GIVEN an upload that declares a target the mapping table also has a fallback for
 - WHEN the set is converted
@@ -128,6 +129,7 @@ filled from the mapping table's fallbacks.
 - AND the fallback MUST apply only to targets the document left undeclared
 
 #### Scenario: The backfill is inspectable
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAHandAuthoredUploadIsStoredBackfilledButNeverOverwritten (phpunit)
 
 - GIVEN any successful upload
 - WHEN the response is rendered

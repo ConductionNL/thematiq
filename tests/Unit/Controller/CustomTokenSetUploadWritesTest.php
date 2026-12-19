@@ -612,6 +612,27 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 			static fn (array $entry): bool => ($entry['action'] ?? '') === 'adapted'
 		);
 		$this->assertNotEmpty(actual: $derived);
+		foreach ($derived as $entry) {
+			$this->assertNotSame(expected: '', actual: (string)($entry['reason'] ?? ''), message: (string)$entry['target']);
+			$this->assertNotContains(
+				needle: $entry['target'],
+				haystack: ['--nldesign-color-primary', '--nldesign-color-primary-text'],
+				message: 'A declared target is never derived.'
+			);
+		}
+
+		// The admin's own values are reported as kept, and the counts keep
+		// kept and adapted apart.
+		$kept = array_column(
+			array_filter(
+				$response->getData()['report'],
+				static fn (array $entry): bool => ($entry['action'] ?? '') === 'kept'
+			),
+			'target'
+		);
+		$this->assertSame(expected: ['--nldesign-color-primary', '--nldesign-color-primary-text'], actual: $kept);
+		$this->assertSame(expected: 2, actual: $response->getData()['counts']['kept']);
+		$this->assertSame(expected: count($derived), actual: $response->getData()['counts']['adapted']);
 	}//end testAHandAuthoredUploadIsStoredBackfilledButNeverOverwritten()
 	/**
 	 * Submit pasted content instead of a file.
