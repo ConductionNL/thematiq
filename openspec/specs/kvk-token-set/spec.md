@@ -41,12 +41,14 @@ With the kvk set and top bar titles on, the name of a pinned app that is not the
 set's body ink (#343434), not in the header colour.
 
 #### Scenario: Dossiq open, titles on
+@e2e exclude covered by tests/vitest/kvkPinsBodyInk.spec.js::'draws every pin but the open one, and its name span, in the body ink token' and 'the body ink token is #343434', and tests/vitest/kvkHeader.spec.js::'marks the open app in light petrol, petrol text and a magenta foot line' (vitest)
 - GIVEN the kvk set with top bar titles on, on a Dossiq page with Intranet, Dossiq, Pipelinq, Agenda and Mail pinned
 - WHEN the top bar is drawn
 - THEN the names Intranet, Pipelinq, Agenda and Mail MUST be #343434
 - AND the name Dossiq MUST stay petrol
 
 #### Scenario: Another set
+@e2e exclude covered by tests/vitest/kvkPinsBodyInk.spec.js::'no shared sheet and no other set uses the kvk ink, so zuiddrecht draws its pins as before' (vitest)
 - GIVEN the zuiddrecht set
 - THEN the pin names MUST be drawn as before
 
@@ -55,6 +57,7 @@ With the kvk set, a pinned app in the top bar that is not the open app MUST be d
 ink (#343434, 400), and the bar's end MUST space its parts as board kvk/Header does.
 
 #### Scenario: Dossiq open, four other pins
+@e2e exclude covered by tests/vitest/kvkPinsBodyInk.spec.js::'draws every pin but the open one, and its name span, in the body ink token' and 'the body ink token is #343434', and tests/vitest/kvkHeader.spec.js::'marks the open app in light petrol, petrol text and a magenta foot line' (vitest)
 - GIVEN the kvk set on a Dossiq page with Intranet, Dossiq, Pipelinq, Agenda and Mail pinned
 - WHEN the top bar is drawn
 - THEN Intranet, Pipelinq, Agenda and Mail MUST be #343434
@@ -66,6 +69,7 @@ ink (#343434, 400), and the bar's end MUST space its parts as board kvk/Header d
 - AND the search field MUST end 16px before the create button
 
 #### Scenario: Another set (kvk pinned apps read in the body ink)
+@e2e exclude covered by tests/vitest/kvkPinsBodyInk.spec.js::'no shared sheet and no other set uses the kvk ink, so zuiddrecht draws its pins as before' and tests/vitest/kvkHeader.spec.js::'leaves the shared bar alone: other sets keep 68px and the round plus' (vitest)
 - GIVEN the zuiddrecht set
 - THEN the pins and the bar's end MUST be drawn as before
 
