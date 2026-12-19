@@ -181,9 +181,8 @@ body:not(#body-login) {
 	) !important;
 }
 
-/* The sidebar, one width and one inner padding for every app (REVIEW-THEMATIQ 10): 400px with a
- * hairline at its start, the header text 16px in, the subtitle 13px muted, a tab's content 16px in.
- * The ids outrank nextcloud-vue's index sidebar, so a Conduction index page gets the same panel.
+/* The sidebar, one width and padding for every app: 400px, a hairline at its
+ * start, header and tab content 16px in. The ids outrank nextcloud-vue's.
  * @spec openspec/specs/workplace-layout/spec.md#requirement-every-app-s-sidebar-has-one-width */
 :where(body:not(#body-login)) :is(#content, #content-vue) #app-sidebar-vue {
 	--app-sidebar-width: var(--thematiq-sidebar-width, 400px);
@@ -420,9 +419,7 @@ body:not(#body-login) {
 			padding: 0 !important;
 		}
 
-		/* A caption sits 18px under the list above it in every app (Calendar
-		 * wraps each in its own list); only one that opens the navigation or
-		 * follows the highlight list starts at its top. */
+		/* A caption sits 18px under the list above it, except the first. */
 		& .app-navigation-caption {
 			display: flex !important;
 			flex-wrap: nowrap;
@@ -728,13 +725,9 @@ body:not(#body-login) {
 }
 
 /*
- * The navigation rail (REQ-TQSS-004). Folding is the app's declared choice,
- * never a list of names: `--thematiq-nav-fold: sidebar` folds while its
- * sidebar is open; `--thematiq-rail: 1` on the content element folds in
- * another state (Mail: an open conversation). From 1024px the column stays
- * 64px, the list lies over the content as icons with a small label. Focus or
- * an open menu unfolds at once, the pointer after 200ms (at once with reduced
- * motion), via a registered property. No style queries: stays unfolded.
+ * The navigation rail (REQ-TQSS-004), folded by the app's own choice
+ * (`--thematiq-nav-fold: sidebar`, or `--thematiq-rail: 1`): a 64px column of
+ * icons from 1024px; focus unfolds at once, the pointer after 200ms.
  */
 @property --thematiq-rail {
 	syntax: '<integer>';
@@ -901,10 +894,8 @@ body:not(#body-login) {
 /* The keyboard ring of the light workplace
  * (openspec/specs/zuiddrecht-token-set/spec.md).
  *
- * A set that names --nldesign-color-focus-ring gets a 2px solid ring in it on
- * every focused control; any other set keeps its ring
- * (--nldesign-focus-ring-color, else Nextcloud's). Only the outline's colour
- * and width are set. The selectors match theme.css, so this later sheet wins. */
+ * A set naming --nldesign-color-focus-ring gets a 2px ring in it on every
+ * focused control; others keep theirs. Matches theme.css, so this wins. */
 :where(body:not(#body-login)) *:focus-visible,
 body .button-vue.button-vue:focus-visible {
 	outline: 2px solid

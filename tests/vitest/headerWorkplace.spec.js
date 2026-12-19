@@ -56,8 +56,10 @@ describe('the DqHeader bar', () => {
 	})
 
 	it('ends the brand divider on the navigation edge, from one width token', () => {
+		// A set may still size the brand block itself (officeeu: auto, ending
+		// at the app name); every other set ends it on the navigation edge.
 		expect(declsOf(BAR + ' a.thematiq-brand').width).toMatch(
-			/^calc\(\s*var\(--thematiq-app-navigation-width, 264px\) - var\(--thematiq-bar-inset-start, 14px\) - 13px\s*\)$/,
+			/^var\(\s*--thematiq-brand-width,\s*calc\(\s*var\(--thematiq-app-navigation-width, 264px\) - var\(--thematiq-bar-inset-start, 14px\) - 13px\s*\)\s*\)$/,
 		)
 		expect(declsOf(BAR + ' .thematiq-brand-host')).toMatchObject({ gap: '12px' })
 		expect(declsOf(BAR + ' .thematiq-brand__divider')).toMatchObject({
