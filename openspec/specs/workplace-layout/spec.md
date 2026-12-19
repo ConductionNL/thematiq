@@ -960,6 +960,7 @@ an outline at the stroke width or filled without one, in the colour the set give
 app MUST keep its own icon.
 
 #### Scenario: KvK draws the board's outline glyphs for its external systems
+@e2e exclude covered by tests/vitest/appMenuAppIcons.spec.js::'draws a configured path on an external app’s tile in place of its own icon' and 'the kvk set gives the UBO register the board outline of two people at stroke 1.6' (vitest)
 - GIVEN the token set `kvk`, whose `app_icons` give `external-ubo-register` the board's two-person outline at 1.6
 - AND an external app `ubo-register` with the library icon `key`
 - WHEN the apps menu opens

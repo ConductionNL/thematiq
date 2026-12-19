@@ -242,6 +242,22 @@ describe('an app’s configured icon', () => {
 		expect(menu.app_icons.thematiq.path).toMatch(/^M12 3a9 9 0 1 0 0 18/)
 	})
 
+	it('the kvk set gives the UBO register the board outline of two people at stroke 1.6', () => {
+		const sets = JSON.parse(
+			fs.readFileSync(
+				path.resolve(__dirname, '../../token-sets.json'),
+				'utf8',
+			),
+		)
+		const icon = sets.find((set) => set.id === 'kvk').app_menu.app_icons[
+			'external-ubo-register'
+		]
+		expect(icon.stroke).toBe(1.6)
+		// Two heads and two shoulders: four subpaths.
+		expect(icon.path.match(/M/g)).toHaveLength(4)
+		expect(icon.path).toMatch(/^M8 10a3 3 0 1 0 0-6/)
+	})
+
 	it('keeps every app’s own icon without configured ones', async () => {
 		const grid = page()
 		installState(state(null))
