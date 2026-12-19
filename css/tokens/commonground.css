@@ -216,6 +216,9 @@
 	/* The website's corners: 6px for buttons and fields, 12px for cards. */
 	--nldesign-website-border-radius: 6px;
 	--nldesign-website-border-radius-large: 12px;
+	/* A portal page's title (boards commonground/PtTickets, PtUsers,
+	 * PtInvoices, PtEnvironment): 36px. */
+	--nldesign-website-page-title-size: 36px;
 	/* The attention strip: the cream with a yellow border and navy text,
 	 * 10.89:1. */
 	--nldesign-website-attention-background-color: #FFEFCD;
