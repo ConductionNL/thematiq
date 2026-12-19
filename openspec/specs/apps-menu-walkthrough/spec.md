@@ -140,6 +140,7 @@ Board: TqMenuTourSettings.
 - THEN the answer MUST be 404 and nothing MUST be stored
 
 #### Scenario: One person's tour state is not another's
+@e2e exclude covered by tests/Unit/Controller/PreferencesControllerTest.php::testItWritesOnlyTheSignedInUser (phpunit)
 - GIVEN two people, one of whom finished the tour
 - WHEN the other opens the apps menu for the first time
 - THEN the tour MUST start for the other

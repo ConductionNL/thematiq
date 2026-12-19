@@ -70,6 +70,7 @@ needs no upgrade. The admin page MUST no longer edit external apps: its block po
 Menu settings, and its endpoints `/settings/external-apps` and `/settings/openproject` are gone.
 
 #### Scenario: The demo's OpenProject and XWiki move
+@e2e exclude covered by tests/Unit/Service/AppMenuLegacyExternalAppsTest.php::testTheAdminPageAppsMoveOnceAndKeepTheirKeys (phpunit)
 - GIVEN OpenProject at `http://localhost:8077` and XWiki at `http://localhost:8078` on the admin page
 - WHEN the menu is drawn
 - THEN Menu settings MUST list Work packages, Gantt charts, Boards, Meetings and XWiki with edit and delete
