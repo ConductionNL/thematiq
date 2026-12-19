@@ -352,6 +352,7 @@ Boards: AppMenuConfiguration, AppMenu.
 - THEN the contacts menu button MUST stand after the bell in the top bar
 
 #### Scenario: A person's switch wins over the administrator's default (contacts menu in the top bar switches off for)
+@e2e exclude covered by tests/Unit/Service/AppMenuSettingsTest.php::testAPersonsContactsMenuSwitchWinsOverTheAdministrators (phpunit)
 - GIVEN the administrator switched the contacts menu off for everyone
 - AND Anna switched it on for herself in Menu settings
 - THEN Anna's top bar MUST have the contacts menu and Bob's MUST NOT
@@ -514,6 +515,7 @@ Boards: AppMenuTheming, TqSetupAppMenu.
 - THEN the apps menu MUST show names and payoffs again
 
 #### Scenario: The setup wizard stores titles
+@e2e exclude covered by tests/Unit/Service/SetupActionsTest.php::testTheWizardStoresShowTitles (phpunit)
 - GIVEN the apps menu step of the setup wizard with the thematiq apps menu on
 - WHEN the administrator switches "Show titles" off and presses Apply
 - THEN `menu.titles` MUST be false for everyone
