@@ -233,6 +233,7 @@
 		"--nldesign-website-signin-note-padding",
 		"--nldesign-website-signin-note-rule-width",
 		"--nldesign-website-stack-gap",
+		"--nldesign-website-table-cell-padding-inline",
 		"--nldesign-website-table-head-font-family",
 		"--nldesign-website-table-head-letter-spacing",
 		"--nldesign-website-table-head-line-height",
