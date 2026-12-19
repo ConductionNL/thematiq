@@ -368,6 +368,7 @@ shown only with both a label and an accepted address. A failure MUST be logged a
 Nextcloud's login page.
 
 #### Scenario: Zuiddrecht's login page
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testZuiddrechtShipsTheBoardsCopy (phpunit)
 - GIVEN the token set `zuiddrecht` and a Dutch browser
 - WHEN the login page renders
 - THEN the card MUST show "Inloggen bij de werkplek" and "Voor medewerkers van Gemeente Zuiddrecht."
@@ -899,6 +900,7 @@ a `nav` with a list, each part a 40px tile with the icon and the label under it,
 write every label as text.
 
 #### Scenario: La Frankendesk's six parts
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testLaFrankendeskShipsTheBoardsCopy (phpunit)
 - GIVEN the set `frankendesk` and a Dutch browser
 - WHEN the login page renders
 - THEN under the card MUST be Launchpad, Bestanden, Docs, Element, OpenProject and XWiki
@@ -937,6 +939,7 @@ A value that is not one SVG path MUST be dropped. With exactly one alternative l
 icon once, 18px, `aria-hidden`, before the button's words. Without the key the button MUST be drawn as before.
 
 #### Scenario: The La Frankendesk set's shield
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testLaFrankendeskShipsTheBoardsCopy (phpunit: the shield path is the copy's ssoIcon) and tests/vitest/loginCopy.spec.js::"draws the SSO icon once before the button's words" (vitest)
 - GIVEN the `frankendesk` set with `sso_icon` set to the shield path
 - WHEN the login page loads with one alternative login
 - THEN the SSO button MUST show one icon before "Inloggen met je account"
@@ -1210,6 +1213,7 @@ column without a card, the aside filling the rest of the window. Below 1024px th
 drawn. Every value MUST be written as text.
 
 #### Scenario: The aside resolves in the page's language
+@e2e exclude covered by tests/Unit/Service/LoginAsideTest.php::testFiguresAndFeatureFollowTheLanguage (phpunit)
 - GIVEN a `login` block with two figures, one without a value, and a feature with a title
 - WHEN the copy is resolved for `en`
 - THEN `aside.figures` MUST hold only the figure with a value, in English

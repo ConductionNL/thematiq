@@ -726,7 +726,10 @@ class LoginCopyServiceTest extends TestCase {
 		$this->assertSame(expected: 'Onthoud mij op dit apparaat', actual: $dutch['rememberLabel']);
 		$this->assertSame(expected: 'Inloggen met een apparaat', actual: $dutch['deviceLabel']);
 		$this->assertCount(expectedCount: 6, haystack: $dutch['parts']);
-		$this->assertSame(expected: 'Bestanden', actual: $dutch['parts'][1]['label']);
+		$this->assertSame(
+			expected: ['Launchpad', 'Bestanden', 'Docs', 'Element', 'OpenProject', 'XWiki'],
+			actual: array_column($dutch['parts'], 'label')
+		);
 
 		$english = $this->service()->resolveCopy(tokenSet: 'frankendesk', language: 'en');
 		$this->assertSame(expected: 'Sign in with your account', actual: $english['ssoLabel']);
