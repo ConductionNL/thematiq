@@ -1469,6 +1469,18 @@
 	--thematiq-website-footer-heading-font-size: var(
 		--nldesign-website-footer-heading-font-size
 	);
+	--thematiq-website-footer-heading-font-weight: var(
+		--nldesign-website-footer-heading-font-weight
+	);
+	--thematiq-website-footer-heading-color: var(
+		--nldesign-website-footer-heading-color
+	);
+	--thematiq-website-footer-heading-letter-spacing: var(
+		--nldesign-website-footer-heading-letter-spacing
+	);
+	--thematiq-website-footer-heading-text-transform: var(
+		--nldesign-website-footer-heading-text-transform
+	);
 	--thematiq-website-footer-padding-block-start: var(
 		--nldesign-website-footer-padding-block-start
 	);
