@@ -93,16 +93,27 @@ async function chooseSet(
 	page: Page,
 	current: ThemingSnapshot,
 	tokenChanges: boolean,
-	body: (ctx: { posts: string[]; token: string }) => Promise<void>,
+	body: (ctx: {
+		posts: string[]
+		writes: string[]
+		token: string
+	}) => Promise<void>,
+	options: { withoutLayerSwap?: boolean } = {},
 ): Promise<void> {
 	await openSettings(page)
 	const token = await requestToken(page)
 	const previousSet = await getTokenSet(page, token)
 	const offer = await offerTokenSets(page, token, [SET])
 	const posts: string[] = []
+	const writes: string[] = []
 	try {
 		if (previousSet === SET) {
 			await setTokenSet(page, token, 'nextcloud')
+		}
+		if (options.withoutLayerSwap === true) {
+			await page.route(/\/js\/lib\/layerSwap\.js/, (route: Route) =>
+				route.abort(),
+			)
 		}
 		await openSettings(page)
 		await page.route(PREVIEW_ENDPOINT, (route: Route) =>
@@ -110,11 +121,14 @@ async function chooseSet(
 				json: { resolved: tokenChanges ? { [PROBE_TOKEN]: '#123123' } : {} },
 			}),
 		)
-		await page.route(OVERRIDES_ENDPOINT, (route: Route) =>
-			route.request().method() === 'GET'
-				? route.fulfill({ json: { overrides: {} } })
-				: route.fulfill({ json: { status: 'ok' } }),
-		)
+		await page.route(OVERRIDES_ENDPOINT, async (route: Route) => {
+			if (route.request().method() === 'GET') {
+				await route.fulfill({ json: { overrides: {} } })
+				return
+			}
+			writes.push(route.request().postData() ?? '')
+			await route.fulfill({ json: { status: 'ok' } })
+		})
 		await page.route(THEMING_ENDPOINT, async (route: Route) => {
 			if (route.request().method() === 'GET') {
 				await route.fulfill({ json: current })
@@ -131,7 +145,7 @@ async function chooseSet(
 			).toBe(false)
 		}
 		await page.locator('#nldesign-token-set-select').selectOption(SET)
-		await body({ posts, token })
+		await body({ posts, writes, token })
 	} finally {
 		await page.unrouteAll({ behavior: 'ignoreErrors' })
 		await setTokenSet(page, token, previousSet)
@@ -240,6 +254,105 @@ test.describe('theming-sync dialog flows', () => {
 			await expect(
 				page.locator('#nldesign-theming-dialog-overlay'),
 			).toHaveCount(0)
+			expect(posts).toEqual([])
+		})
+	})
+	// @e2e token-set-apply-dialog::admin-checks-a-row
+	// @e2e token-set-apply-dialog::admin-unchecks-a-row-live-preview-in-dialog
+	test('a checked row previews its value inline on the page, unchecking reverts it', async ({
+		page,
+	}) => {
+		await chooseSet(page, MATCHING, true, async ({ writes }) => {
+			const dialog = page.locator('#nldesign-apply-dialog-overlay')
+			await expect(dialog).toBeVisible({ timeout: 15_000 })
+			const row = dialog.locator(
+				`.nldesign-apply-check[data-token="${PROBE_TOKEN}"]`,
+			)
+			const inline = () =>
+				page.evaluate(
+					(name) =>
+						document.documentElement.style.getPropertyValue(name).trim(),
+					PROBE_TOKEN,
+				)
+			const computed = () =>
+				page.evaluate(
+					(name) =>
+						getComputedStyle(document.documentElement)
+							.getPropertyValue(name)
+							.trim(),
+					PROBE_TOKEN,
+				)
+			await expect(row).toBeChecked()
+			await expect.poll(inline).toBe('#123123')
+			expect(await computed()).toBe('#123123')
+			// The preview is inline only: nothing is written to the overrides.
+			expect(writes).toEqual([])
+
+			await row.uncheck()
+			await expect.poll(inline).toBe('')
+			expect(await computed()).toBe('')
+			await row.check()
+			await expect.poll(inline).toBe('#123123')
+			expect(writes).toEqual([])
+			await dialog.locator('.nldesign-dialog-cancel').click()
+			await expect(dialog).toHaveCount(0)
+		})
+	})
+
+	// @e2e token-set-apply-dialog::module-absent
+	test('without the layer swap module the set is saved and the page asks for a reload', async ({
+		page,
+	}) => {
+		await chooseSet(
+			page,
+			MATCHING,
+			true,
+			async ({ writes, token }) => {
+				expect(
+					await page.evaluate(() => 'NldesignLayerSwap' in window),
+				).toBe(false)
+				const dialog = page.locator('#nldesign-apply-dialog-overlay')
+				await expect(dialog).toBeVisible({ timeout: 15_000 })
+				await page.evaluate(() => {
+					const w = window as any
+					w.__toasts = []
+					const original = w.OCP.Toast.message.bind(w.OCP.Toast)
+					w.OCP.Toast.message = (text: string, ...rest: unknown[]) => {
+						w.__toasts.push(text)
+						return original(text, ...rest)
+					}
+				})
+				await dialog.locator('.nldesign-dialog-confirm').click()
+				await expect
+					.poll(() => getTokenSet(page, token), { timeout: 15_000 })
+					.toBe(SET)
+				await expect.poll(() => writes.length).toBeGreaterThan(0)
+				expect(writes.join('\n')).toContain(PROBE_TOKEN)
+				await expect
+					.poll(() => page.evaluate(() => (window as any).__toasts), {
+						timeout: 15_000,
+					})
+					.toEqual([
+						expect.stringContaining('Reload the page to see changes.'),
+					])
+			},
+			{ withoutLayerSwap: true },
+		)
+	})
+
+	// @e2e theming-sync-dialog::no-token-changes
+	test('with no token changes the standalone sync dialog is the only dialog', async ({
+		page,
+	}) => {
+		await chooseSet(page, DIFFERENT, false, async ({ posts }) => {
+			const sync = page.locator('#nldesign-theming-dialog-overlay')
+			await expect(sync).toBeVisible({ timeout: 15_000 })
+			await expect(page.locator('#nldesign-apply-dialog-overlay')).toHaveCount(
+				0,
+			)
+			await expect(sync).toContainText(SET_THEMING.primary_color)
+			await sync.locator('.nldesign-dialog-cancel').click()
+			await expect(sync).toHaveCount(0)
 			expect(posts).toEqual([])
 		})
 	})
