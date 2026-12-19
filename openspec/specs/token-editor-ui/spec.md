@@ -163,6 +163,7 @@ and `transparent`. Moving the picker MUST keep the current alpha. At full opacit
 write `#rrggbb`, below it `#rrggbbaa`. The swatch MUST show the colour over a checkerboard.
 
 #### Scenario: An administrator makes the focus colour half transparent
+@e2e exclude covered by tests/vitest/admin-token-value-types.spec.js::lets an administrator make a colour half transparent (vitest)
 - GIVEN an administrator on Settings > Administration > Theming, in the token editor
 - WHEN the administrator sets the opacity of "Primary light" to 50% and saves
 - THEN `custom-overrides.css` MUST declare `--color-primary-light` with an 8-digit hex ending in `80`
@@ -198,6 +199,7 @@ the saved light value.
 - AND a user on the light theme MUST see `#154273`
 
 #### Scenario: An empty dark value is derived and shown
+@e2e exclude covered by tests/vitest/admin-token-value-types.spec.js::shows the derived dark value and saves an own one (vitest) and tests/Unit/TokenValueTypesTest.php::testEmptyDarkValueIsDerived (phpunit)
 - GIVEN an administrator sets "Background hover" to `#f0f4f8` and leaves its dark value empty
 - WHEN the row renders
 - THEN the dark field's placeholder MUST show the value the dark palette derives for `#f0f4f8`
@@ -237,6 +239,7 @@ blocks MUST stay still and the values MUST still be stated.
 - AND the hover transition of a primary button MUST take 150 ms
 
 #### Scenario: An administrator picks a custom easing curve
+@e2e exclude covered by tests/vitest/admin-token-value-types.spec.js::builds a custom easing curve from four numbers (vitest)
 - GIVEN an administrator in the token editor
 - WHEN the administrator chooses "Custom curve" and enters 0.2, 0, 0, 1, and saves
 - THEN `--nldesign-animation-easing` MUST be `cubic-bezier(0.2, 0, 0, 1)`
@@ -355,6 +358,7 @@ Rows for the 45 settable theme tokens and for internal colour tokens MUST offer 
 - THEN its dark field MUST show the derived dark value as its placeholder
 
 #### Scenario: An internal size has no dark field
+@e2e exclude covered by tests/vitest/admin-token-editor-scale.spec.js::offers a dark value on an internal colour, not on an internal size (vitest)
 - GIVEN the "Date picker" group is open
 - WHEN the `--dp-font-size` row renders
 - THEN it MUST NOT offer a separate dark value
