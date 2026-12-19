@@ -103,42 +103,18 @@ describe('conduction-new shell, navigation button and dialogs', () => {
 		expect(d['background']).toBe('var(--conduction-color-text-strong)')
 	})
 
-	const both = (suffix) => (s) =>
-		s.includes(`.modal-container .modal-container__close${suffix},`)
-		&& s.includes(`.cn-dialog-header .cn-dialog-header__close${suffix}`)
-
-	it('draws the close button as a plain 44px X, in NcModal and the CnDialog header', () => {
-		const d = declsFor(
-			(s) =>
-				s
-				=== ':root .modal-container .modal-container__close,\n:root .cn-dialog-header .cn-dialog-header__close',
-		)
-		expect(d['width']).toBe('44px')
-		expect(d['height']).toBe('44px')
-		expect(d['background']).toBe('transparent')
-		expect(d['border']).toBe('0')
-	})
-
-	it('has no hex on the close button: no clip-path and no pseudo-element ring', () => {
+	it('leaves the close button to the shared rule and only names its colours', () => {
+		// The shape lives in css/systems/nldesign/element-overrides.css behind
+		// the flag (tests/vitest/dialogClosePlain.spec.js).
 		const rules = []
 		root.walkRules((rule) => {
-			if (/__close/.test(rule.selector)) rules.push(rule)
+			if (/__close/.test(rule.selector)) rules.push(rule.selector)
 		})
-		expect(rules.length).toBeGreaterThan(0)
-		for (const rule of rules) {
-			expect(rule.selector).not.toMatch(/::(before|after)/)
-			rule.walkDecls((decl) => {
-				expect(decl.prop).not.toBe('clip-path')
-			})
-		}
-	})
-
-	it('gives the close button one ring, on :focus-visible only', () => {
-		const ring = declsFor(both(':focus-visible'))
-		expect(ring['outline']).toBe('2px solid currentcolor')
-		expect(ring['box-shadow']).toBe('none')
-		const plain = declsFor(both(':focus'))
-		expect(plain['outline']).toBe('none')
-		expect(plain['box-shadow']).toBe('none')
+		expect(rules).toEqual([])
+		const tokens = declsFor((s) => s === ':root')
+		expect(tokens['--thematiq-dialog-close-plain']).toBe('1')
+		expect(tokens['--thematiq-dialog-close-hover-background']).toBe(
+			'var(--c-cobalt-50)',
+		)
 	})
 })

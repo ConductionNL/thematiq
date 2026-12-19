@@ -134,6 +134,15 @@
 	--thematiq-nav-new-sized: 1;
 	--thematiq-nav-new-height: 44px;
 	--thematiq-nav-new-radius: 6px;
+	--thematiq-dialog-close-plain: 1;
+	--thematiq-dialog-close-color: var(--conduction-color-text-body);
+	--thematiq-dialog-close-hover-background: var(--c-cobalt-50);
+	--thematiq-dialog-close-hover-color: var(--color-primary-element);
+	--thematiq-dialog-close-active-background: var(--c-cobalt-100);
+	--thematiq-dialog-close-disabled-color: var(
+		--c-cobalt-400,
+		var(--color-text-maxcontrast)
+	);
 	--thematiq-navigation-rail-width: 3px;
 	--thematiq-navigation-rail-radius: 0;
 	--thematiq-navigation-rail-weight: 700;
@@ -685,100 +694,9 @@
 /* The gap, side and block padding of the action row are tokens (:root above). */
 
 /* The close button: just the X (board conduction/Dialog, Components block
-   15; Ruben, 19 Dec 2026, superseding the 14 Dec hex). A 44px hit area with
-   the 20px cross, a 6px radius that shows only on hover and active, and one
-   :focus-visible ring in the cross colour. No clip-path, no pseudo-element
-   ring, no orange. The same contract covers the close button of
-   nextcloud-vue's CnDialog header (`.cn-dialog-header__close`, e.g. the
-   'Support <app>' dialog), which is an NcButton in the header's flow.
-   Weight (0,2,1) and up so NcButton's own box-shadow ring, its position and
-   the server's `button:hover` do not win. */
-:root .modal-container .modal-container__close {
-	position: absolute;
-	inset-block-start: 20px;
-	inset-inline-end: 24px;
-}
-
-:root .cn-dialog-header .cn-dialog-header__close {
-	position: relative;
-}
-
-:root .modal-container .modal-container__close,
-:root .cn-dialog-header .cn-dialog-header__close {
-	width: 44px;
-	height: 44px;
-	min-width: 44px;
-	min-height: 44px;
-	padding: 0;
-	border: 0;
-	border-radius: var(--border-radius-element, 6px);
-	background: transparent;
-	box-shadow: none;
-	color: var(--conduction-color-text-body);
-	transition:
-		background-color var(--conduction-motion-fast, 160ms)
-			cubic-bezier(0.2, 0, 0, 1),
-		color var(--conduction-motion-fast, 160ms) cubic-bezier(0.2, 0, 0, 1);
-}
-
-:root .modal-container .modal-container__close .button-vue__wrapper,
-:root .cn-dialog-header .cn-dialog-header__close .button-vue__wrapper,
-:root .modal-container .modal-container__close .button-vue__icon,
-:root .cn-dialog-header .cn-dialog-header__close .button-vue__icon {
-	background: transparent;
-}
-
-:root .modal-container .modal-container__close:hover:not(:disabled),
-:root .cn-dialog-header .cn-dialog-header__close:hover:not(:disabled) {
-	background: var(--c-cobalt-50);
-	color: var(--color-primary-element);
-}
-
-:root .modal-container .modal-container__close:active:not(:disabled),
-:root .cn-dialog-header .cn-dialog-header__close:active:not(:disabled) {
-	background: var(--c-cobalt-100);
-}
-
-/* Plain :focus draws nothing, so the focus a dialog sets on open shows no ring. */
-:root .modal-container .modal-container__close:focus,
-:root .cn-dialog-header .cn-dialog-header__close:focus {
-	outline: none;
-	box-shadow: none;
-}
-
-:root .modal-container .modal-container__close:focus-visible,
-:root .cn-dialog-header .cn-dialog-header__close:focus-visible {
-	outline: 2px solid currentcolor;
-	outline-offset: -2px;
-	box-shadow: none;
-}
-
-:root .modal-container .modal-container__close:disabled,
-:root .cn-dialog-header .cn-dialog-header__close:disabled {
-	background: transparent;
-	color: var(--c-cobalt-400, var(--color-text-maxcontrast));
-	cursor: default;
-}
-
-:root .modal-container .modal-container__close .material-design-icon svg,
-:root .cn-dialog-header .cn-dialog-header__close .material-design-icon svg {
-	width: 20px;
-	height: 20px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-	:root .modal-container .modal-container__close,
-	:root .cn-dialog-header .cn-dialog-header__close {
-		transition: none;
-	}
-}
-
-@media (forced-colors: active) {
-	:root .modal-container .modal-container__close:focus-visible,
-	:root .cn-dialog-header .cn-dialog-header__close:focus-visible {
-		outline-color: Highlight;
-	}
-}
+   15; Ruben, 19 Dec 2026). The shape is the shared rule behind
+   --thematiq-dialog-close-plain (css/systems/nldesign/element-overrides.css);
+   the set names only its colours in :root above. */
 
 @media (max-width: 719px) {
 	.modal-wrapper--normal .modal-container {
