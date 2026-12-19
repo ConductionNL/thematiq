@@ -692,6 +692,7 @@
 	.files-list:not(.files-list--grid)
 	tr.files-list__row
 	.files-list__row-icon:has(.folder-icon)
+	.folder-icon
 	svg {
 	width: 32px !important;
 	height: 32px !important;
@@ -1561,6 +1562,10 @@ body#body-login .input-field__input:focus-visible,
 	border-radius: var(--thematiq-item-shape-radius) !important;
 	-webkit-mask-image: var(--thematiq-item-shape-mask);
 	mask-image: var(--thematiq-item-shape-mask);
+	/* The favourite badge sits outside the square (-6/-6): no-clip keeps the
+	   notch and lets the badge show whole. */
+	-webkit-mask-clip: no-clip;
+	mask-clip: no-clip;
 	height: 32px !important;
 	width: 32px !important;
 }

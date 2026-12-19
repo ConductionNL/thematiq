@@ -414,6 +414,8 @@
 	svg {
 	width: var(--thematiq-files-favorite-glyph, 20px) !important;
 	height: var(--thematiq-files-favorite-glyph, 20px) !important;
+	/* The marker's ink, not the folder glyph's fill. */
+	fill: currentcolor !important;
 }
 
 :is(#content, #content-vue).app-files
