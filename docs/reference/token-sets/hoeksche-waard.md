@@ -2,7 +2,7 @@
 
 # Gemeente Hoeksche Waard
 
-Token set `hoeksche-waard`: 1704 declared by this set, 127 from the defaults layer.
+Token set `hoeksche-waard`: 1708 declared by this set, 127 from the defaults layer.
 
 Contrast: primary text on primary 5.11:1, primary on background 5.11:1 (pass).
 
@@ -1124,6 +1124,7 @@ Contrast: primary text on primary 5.11:1, primary on background 5.11:1 (pass).
 | `--tilburg-heading-font-weight` | `var(--tilburg-typography-font-weight-bold)` | | this set | |
 | `--tilburg-icon-functional-size` | `var(--tilburg-size-icon-md)` | | this set | |
 | `--tilburg-icon-toptask-size` | `var(--tilburg-size-icon-4xl)` | | this set | |
+| `--tilburg-line-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%235b6e8a%22%2F%3E%3C%2Fsvg%3E) `#5b6e8a` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%237586a0%22%2F%3E%3C%2Fsvg%3E) `#7586a0` | this set | |
 | `--tilburg-line-border-width` | `var(--tilburg-border-width-sm)` | | this set | |
 | `--tilburg-navigation-font-weight` | `700` | | this set | |
 | `--tilburg-navigation-hover-font-weight` | `700` | | this set | |
@@ -1262,6 +1263,7 @@ Contrast: primary text on primary 5.11:1, primary on background 5.11:1 (pass).
 | `--utrecht-accordion-panel-padding-inline-end` | `16px` | | this set | |
 | `--utrecht-accordion-panel-padding-inline-start` | `16px` | | this set | |
 | `--utrecht-accordion-section-border-block-end-width` | `var(--tilburg-border-width-sm)` | | this set | |
+| `--utrecht-accordion-section-border-color` | `var(--tilburg-line-border-color)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%237586a0%22%2F%3E%3C%2Fsvg%3E) `#7586a0` | this set | |
 | `--utrecht-accordion-section-border-width` | `auto` | | this set | |
 | `--utrecht-alert-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23E9F5FD%22%2F%3E%3C%2Fsvg%3E) `#E9F5FD` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23082335%22%2F%3E%3C%2Fsvg%3E) `#082335` | this set | |
 | `--utrecht-alert-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%230071B7%22%2F%3E%3C%2Fsvg%3E) `#0071B7` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%2346b2f5%22%2F%3E%3C%2Fsvg%3E) `#46b2f5` | this set | |
@@ -1518,6 +1520,7 @@ Contrast: primary text on primary 5.11:1, primary on background 5.11:1 (pass).
 | `--utrecht-data-list-item-action-row-padding-block-start` | `var( --tilburg-space-block-snail )` | | this set | |
 | `--utrecht-data-list-item-action-row-padding-inline-end` | `0px` | | this set | |
 | `--utrecht-data-list-item-action-row-padding-inline-start` | `var( --tilburg-space-inline-mouse )` | | this set | |
+| `--utrecht-data-list-item-border-color` | `var(--tilburg-line-border-color)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%237586a0%22%2F%3E%3C%2Fsvg%3E) `#7586a0` | this set | |
 | `--utrecht-data-list-item-border-width` | `var(--tilburg-border-width-sm)` | | this set | |
 | `--utrecht-data-list-item-key-font-weight` | `var( --tilburg-document-strong-font-weight )` | | this set | |
 | `--utrecht-data-list-item-key-padding-block-end` | `var(--tilburg-space-block-ant)` | | this set | |
@@ -1835,6 +1838,7 @@ Contrast: primary text on primary 5.11:1, primary on background 5.11:1 (pass).
 | `--utrecht-table-font-family` | `Fira Sans, Tahoma, Verdana, sans-serif` | | this set | |
 | `--utrecht-table-font-size` | `16px` | | this set | |
 | `--utrecht-table-footer-background-color` | `transparent` | | this set | |
+| `--utrecht-table-footer-border-block-end-color` | `var(--tilburg-line-border-color)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%237586a0%22%2F%3E%3C%2Fsvg%3E) `#7586a0` | this set | |
 | `--utrecht-table-footer-border-block-end-width` | `var(--tilburg-border-width-sm)` | | this set | |
 | `--utrecht-table-footer-cell-font-size` | `var(--tilburg-document-font-size)` | | this set | |
 | `--utrecht-table-footer-cell-font-weight` | `var( --tilburg-document-strong-font-weight )` | | this set | |
