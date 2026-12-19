@@ -169,11 +169,13 @@ write `#rrggbb`, below it `#rrggbbaa`. The swatch MUST show the colour over a ch
 - AND the page MUST show the translucent colour without a reload
 
 #### Scenario: Moving the picker keeps the alpha
+@e2e exclude covered by tests/vitest/admin-token-value-types.spec.js::keeps the alpha when the picker moves (vitest)
 - GIVEN "Primary light" holds `#15427380`
 - WHEN the administrator picks `#01689b` with the colour picker
 - THEN the text field MUST read `#01689b80`
 
 #### Scenario: A typed 8-digit hex updates both controls
+@e2e exclude covered by tests/vitest/admin-token-value-types.spec.js::updates the picker and the opacity from a typed 8-digit hex (vitest)
 - GIVEN the token editor is open
 - WHEN the administrator types `#154273cc` into the text field of "Primary color"
 - THEN the picker MUST show `#154273`
@@ -241,6 +243,7 @@ blocks MUST stay still and the values MUST still be stated.
 - AND the hover transition of a primary button MUST use that curve
 
 #### Scenario: The motion preview can be followed by eye
+@e2e exclude covered by tests/vitest/admin-token-value-types.spec.js::plays Animation fast and Animation slow slowed down and repeated, stating the real values (vitest)
 - GIVEN "Animation fast" is 400 ms, "Animation slow" 300 ms and the easing `ease-in`
 - WHEN the administrator presses Preview motion
 - THEN both blocks MUST move there and back twice, five times slower than real
@@ -407,12 +410,14 @@ The token editor SHALL accept, as the value of any token row, a reference to ano
 - AND the row of `--nldesign-color-link` MUST still show the reference and `#a00078` beside it
 
 #### Scenario: A cycle is refused
+@e2e exclude covered by tests/Unit/Service/TokenReferencesTest.php::testACycleIsRefusedNamingBothTokens (phpunit)
 - GIVEN `--nldesign-color-link` refers to `--nldesign-color-primary`
 - WHEN the administrator sets `--nldesign-color-primary` to refer to `--nldesign-color-link`
 - THEN the editor MUST refuse the value and name both tokens
 - AND nothing MUST be saved
 
 #### Scenario: An imported alias stays a reference
+@e2e exclude covered by tests/Unit/Service/TokenReferencesTest.php::testAnImportedAliasStaysAReference (phpunit)
 - GIVEN a DTCG file whose `link` token is `{color.primary}` and both tokens map onto `--nldesign-*` tokens
 - WHEN the administrator uploads it
 - THEN the stored set MUST declare the link token as `var(--nldesign-color-primary)`
