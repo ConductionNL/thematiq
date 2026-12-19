@@ -91,6 +91,9 @@ test.describe('a changed apps menu policy is audited', () => {
 		await page.goto(FILES)
 		const read = await api(page, 'GET', SETTINGS)
 		expect(read.status).toBe(200)
-		expect(read.json.policy).toMatchObject({ pinned: 'additive', hidden: 'additive' })
+		expect(read.json.policy).toMatchObject({
+			pinned: 'additive',
+			hidden: 'additive',
+		})
 	})
 })

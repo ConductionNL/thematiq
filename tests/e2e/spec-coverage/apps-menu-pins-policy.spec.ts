@@ -43,7 +43,9 @@ const FILES = '/index.php/apps/files/'
 const pinsOf = (page: Page): Promise<string[]> =>
 	page
 		.locator('#header nav.thematiq-app-pins a[data-thematiq-pin]')
-		.evaluateAll((els) => els.map((el) => el.getAttribute('data-thematiq-pin') || ''))
+		.evaluateAll((els) =>
+			els.map((el) => el.getAttribute('data-thematiq-pin') || ''),
+		)
 
 test.describe("the personal policy and a person's pins", () => {
 	test.describe.configure({ mode: 'serial', timeout: 180_000 })
@@ -51,7 +53,10 @@ test.describe("the personal policy and a person's pins", () => {
 	let snapshot: ThemeSnapshot | null = null
 	let admin: Page
 	let anna: Page
-	let before: { defaults: Record<string, unknown>; policy: Record<string, string> } | null = null
+	let before: {
+		defaults: Record<string, unknown>
+		policy: Record<string, string>
+	} | null = null
 	const closers: Array<() => Promise<void>> = []
 
 	async function adminSets(settings: Record<string, unknown>): Promise<void> {
@@ -70,7 +75,10 @@ test.describe("the personal policy and a person's pins", () => {
 		await admin.goto(FILES, { waitUntil: 'domcontentloaded' })
 		const read = await api(admin, 'GET', SETTINGS)
 		expect(read.status).toBe(200)
-		before = { defaults: read.json.defaults ?? {}, policy: read.json.policy ?? {} }
+		before = {
+			defaults: read.json.defaults ?? {},
+			policy: read.json.policy ?? {},
+		}
 		await ensureNonAdminUser(admin)
 		const a = await loginAs(browser, NONADMIN_USER, NONADMIN_PASS)
 		anna = a.page
@@ -108,28 +116,42 @@ test.describe("the personal policy and a person's pins", () => {
 			expect(value, `policy of ${key}`).toBe('free')
 		}
 		// …AND Anna's own pins win over the administrator's.
-		const saved = await api(anna, 'POST', SETTINGS, { settings: { pinned: ['activity'] } })
+		const saved = await api(anna, 'POST', SETTINGS, {
+			settings: { pinned: ['activity'] },
+		})
 		expect(saved.status).toBe(200)
 		await anna.goto(FILES, { waitUntil: 'domcontentloaded' })
-		await expect.poll(() => pinsOf(anna), { timeout: 30_000 }).toEqual(['activity'])
+		await expect
+			.poll(() => pinsOf(anna), { timeout: 30_000 })
+			.toEqual(['activity'])
 	})
 
-	test("a drag onto the pins is refused with 403 when the pins are fixed, and her stored pins do not change", async () => {
+	test('a drag onto the pins is refused with 403 when the pins are fixed, and her stored pins do not change', async () => {
 		// GIVEN Anna pinned Activity and the administrator pinned Files and made pinned fixed.
 		await adminSets({ pinned: ['files'] })
-		expect((await api(anna, 'POST', SETTINGS, { settings: { pinned: ['activity'] } })).status).toBe(200)
+		expect(
+			(
+				await api(anna, 'POST', SETTINGS, {
+					settings: { pinned: ['activity'] },
+				})
+			).status,
+		).toBe(200)
 		const stored = (await api(anna, 'GET', SETTINGS)).json.overrides?.pinned
 		expect(stored).toEqual(['activity'])
 		await adminSets({ pinned: ['files'], personalPolicy: { pinned: 'fixed' } })
 
 		// WHEN she drags Dashboard to the pins (the drop posts the new pin list).
-		const dropped = await api(anna, 'POST', PINS, { pins: ['activity', 'dashboard'] })
+		const dropped = await api(anna, 'POST', PINS, {
+			pins: ['activity', 'dashboard'],
+		})
 
 		// THEN the answer is 403 and her stored pins are as they were.
 		expect(dropped.status).toBe(403)
 		expect(dropped.json.error).toBe('fixed')
 		expect(dropped.json.pins).toEqual(['files'])
-		expect((await api(anna, 'GET', SETTINGS)).json.overrides?.pinned).toEqual(stored)
+		expect((await api(anna, 'GET', SETTINGS)).json.overrides?.pinned).toEqual(
+			stored,
+		)
 		await anna.goto(FILES, { waitUntil: 'domcontentloaded' })
 		await expect.poll(() => pinsOf(anna), { timeout: 30_000 }).toEqual(['files'])
 	})
@@ -148,7 +170,11 @@ test.describe("the personal policy and a person's pins", () => {
 		const read = await api(anna, 'GET', SETTINGS)
 		expect(read.json.overrides?.pinned).toEqual(['activity'])
 		// …AND her menu pins the administrator's two, then hers.
-		expect(read.json.effective.pinned).toEqual(['files', 'dashboard', 'activity'])
+		expect(read.json.effective.pinned).toEqual([
+			'files',
+			'dashboard',
+			'activity',
+		])
 		await anna.goto(FILES, { waitUntil: 'domcontentloaded' })
 		await expect
 			.poll(async () => (await pinsOf(anna)).join(','), { timeout: 30_000 })
@@ -159,8 +185,11 @@ test.describe("the personal policy and a person's pins", () => {
 		// GIVEN pinned is free,
 		await adminSets({})
 		expect(
-			(await api(admin, 'POST', DEFAULTS, { settings: { personalPolicy: null } }))
-				.status,
+			(
+				await api(admin, 'POST', DEFAULTS, {
+					settings: { personalPolicy: null },
+				})
+			).status,
 		).toBe(200)
 
 		// WHEN the administrator makes it additive,

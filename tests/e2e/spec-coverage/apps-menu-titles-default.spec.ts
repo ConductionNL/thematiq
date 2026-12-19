@@ -52,7 +52,9 @@ test.describe('apps menu titles follow the administrator', () => {
 		const shipped = await api(page, 'GET', SETTINGS)
 		expect(shipped.json.effective.titles).toBe(true)
 
-		const off = await api(page, 'POST', DEFAULTS, { settings: { titles: false } })
+		const off = await api(page, 'POST', DEFAULTS, {
+			settings: { titles: false },
+		})
 		expect(off.status).toBe(200)
 		const read = await api(page, 'GET', SETTINGS)
 		expect(read.json.effective.titles).toBe(false)

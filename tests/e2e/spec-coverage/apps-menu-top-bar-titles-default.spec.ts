@@ -55,7 +55,9 @@ test.describe('titles in the top bar follow the administrator', () => {
 		const payoff = shipped.json.effective.payoff
 
 		// WHEN the administrator switches them on and saves.
-		const on = await api(page, 'POST', DEFAULTS, { settings: { topBarTitles: true } })
+		const on = await api(page, 'POST', DEFAULTS, {
+			settings: { topBarTitles: true },
+		})
 		expect(on.status).toBe(200)
 		const read = await api(page, 'GET', SETTINGS)
 		// THEN they are on, and Show payoff is as it was.

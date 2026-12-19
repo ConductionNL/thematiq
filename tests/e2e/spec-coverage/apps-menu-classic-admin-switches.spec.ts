@@ -52,7 +52,9 @@ test.describe('the create and contacts switches with the classic menu', () => {
 		const res = await api(admin, 'POST', DEFAULTS, { settings: { style } })
 		expect(res.status, JSON.stringify(res.json)).toBe(200)
 		// A hash-only goto would not reload the page the template was drawn for.
-		await admin.goto('/index.php/settings/user', { waitUntil: 'domcontentloaded' })
+		await admin.goto('/index.php/settings/user', {
+			waitUntil: 'domcontentloaded',
+		})
 		await admin.goto(THEMING + '#layout', { waitUntil: 'domcontentloaded' })
 		const panel = admin.locator('[data-thematiq-panel="layout"]')
 		await expect(panel).toBeVisible({ timeout: 30_000 })
@@ -63,7 +65,10 @@ test.describe('the create and contacts switches with the classic menu', () => {
 		const panel = await layoutPanel('classic')
 
 		// THEN both create switches are disabled and say why…
-		for (const name of ['Create button in the top bar', 'Create row in the apps menu']) {
+		for (const name of [
+			'Create button in the top bar',
+			'Create row in the apps menu',
+		]) {
 			await expect(panel.getByRole('switch', { name })).toBeDisabled()
 		}
 		await expect(panel.locator('#thematiq-create-switches-classic')).toHaveText(
@@ -85,6 +90,8 @@ test.describe('the create and contacts switches with the classic menu', () => {
 		]) {
 			await expect(panel.getByRole('switch', { name })).toBeEnabled()
 		}
-		await expect(panel.locator('#thematiq-create-switches-classic')).toHaveCount(0)
+		await expect(panel.locator('#thematiq-create-switches-classic')).toHaveCount(
+			0,
+		)
 	})
 })
