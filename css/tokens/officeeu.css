@@ -320,6 +320,8 @@
 	--thematiq-files-action-size: 40px;
 	--thematiq-files-action-radius: 8px;
 	--thematiq-files-action-ink: #535862;
+	/* The share action sits 4px from the row menu (FilesList), not NC's 7 + 4.5. */
+	--thematiq-files-action-inline-end: 0;
 	--thematiq-files-sidebar-name-size: 18px;
 	--thematiq-files-sidebar-name-weight: 600;
 	--thematiq-files-sidebar-name-line: 1.3;
@@ -349,6 +351,11 @@
 	--thematiq-files-menu-item: 40px;
 	--thematiq-files-menu-item-radius: 8px;
 	--thematiq-files-menu-item-font: 500 14px var(--font-face);
+	--thematiq-files-menu-cap-track: 0.08em;
+	--thematiq-files-menu-item-ink: #2E2E39;
+	--thematiq-files-menu-sep-margin: 6px 10px;
+	--thematiq-files-menu-sep: var(--color-border);
+	--thematiq-files-menu-outer-shadow: none;
 	/* The favourite as a 16px yellow badge with a white ring, its star 10px
 	   navy, at the icon's top end (Files.buildmap.md). */
 	--thematiq-files-favorite-top: -6px;
@@ -359,6 +366,24 @@
 	--thematiq-files-favorite-ring: 0 0 0 2px #FFFFFF;
 	--thematiq-files-favorite-ink: #020434;
 	--thematiq-files-favorite-glyph: 10px;
+	/* FilesEmpty: the bare blue glyph and a 600 navy title. */
+	--thematiq-files-empty-icon-edge: transparent;
+	--thematiq-files-empty-icon-ground: transparent;
+	--thematiq-files-empty-icon-ink: #1570EF;
+	--thematiq-files-empty-name-weight: 600;
+	--thematiq-files-empty-name-ink: #020434;
+	/* FilesSharing: sections on a hairline, 600 navy heads, 8px search,
+	   52px entries with 14px names and 12px lines. */
+	--thematiq-files-share-gap: 14px;
+	--thematiq-files-share-gap-after: 14px;
+	--thematiq-files-share-line: 1px solid var(--color-border);
+	--thematiq-files-share-head-weight: 600;
+	--thematiq-files-share-head-ink: #020434;
+	--thematiq-files-share-search-radius: 8px;
+	--thematiq-files-share-entry: 52px;
+	--thematiq-files-share-entry-gap: 10px;
+	--thematiq-files-share-title-size: 14px;
+	--thematiq-files-share-desc-size: 12px;
 	--thematiq-files-favorite-halo: 0;
 	--thematiq-files-favorite-grid-inset: 6px;
 	--thematiq-files-favorite-grid-size: 24px;

@@ -5,19 +5,15 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * Loaded only on Files' pages while the workplace layout is light
- * (LayoutStylesheets::forApp()), after css/workplace-layout.css. Every rule
- * starts at `.app-files` under the content element, except the file picker's,
- * and the action menus' popper, which are mounted at the end of the body. Every colour is one of Nextcloud's
- * own variables, so each set draws the same board in its own colours and the
- * dark twin follows from the token flip. A set may size the New button, the
- * rows, their texts, the heads and the card through --thematiq-files-*
- * (Office EU does).
+ * Loaded on Files' pages under the light workplace layout, after
+ * workplace-layout.css. Rules start at `.app-files`, except the picker's and
+ * the popper's (body end). Colours are Nextcloud's variables; a set sizes
+ * and tints through --thematiq-files-*.
  *
  * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-draws-mail-calendar-and-deck-as-the-boards
  */
 
-/* js/workplace-apps.js sets Files' words only while this sheet is on the page. */
+/* js/workplace-apps.js sets Files' words. */
 :root {
 	--thematiq-app-layer: files;
 	--tq-files-ink: var(--color-main-text);
@@ -129,7 +125,7 @@
 	accent-color: var(--tq-files-accent) !important;
 }
 
-/* The header: toggle, New, crumbs, filters and the grid switch sit on the app ground. */
+/* The header sits on the app ground. */
 :is(#content, #content-vue).app-files #app-content-vue .files-list__header {
 	margin: 8px 8px 8px 56px !important;
 	min-height: 56px !important;
@@ -199,7 +195,7 @@
 	color: var(--tq-files-muted) !important;
 }
 
-/* The active filter chip above the list (search in a folder); unset tokens leave Nextcloud's own look. */
+/* The active filter chip above the list (unset: NC's look). */
 :is(#content, #content-vue).app-files .files-list__filters .nc-chip {
 	height: var(--thematiq-files-chip-height, 24px) !important;
 	border-radius: var(--thematiq-files-chip-radius, revert-layer) !important;
@@ -208,7 +204,7 @@
 	font: var(--thematiq-files-chip-font, revert-layer) !important;
 }
 
-/* The filters as pill chips; the edge is the stronger one because they sit on the app ground. */
+/* The filters as pill chips, the stronger edge on the app ground. */
 :is(#content, #content-vue).app-files
 	[class*='_fileListFilters_']
 	button:not(#file-list-filters-menu-trigger) {
@@ -256,8 +252,7 @@
 	border: 1px solid var(--tq-files-edge) !important;
 }
 
-/* The head row draws one line across the row; the cells drew their own
- * too, which read as a doubled, broken rule. */
+/* One line under the head row (the cells drew a second, broken one). */
 :is(#content, #content-vue).app-files
 	thead.files-list__thead
 	tr.files-list__row-head {
@@ -272,7 +267,7 @@
 	) !important;
 }
 
-/* The foot with the count and the total size (a set may size and tint it). */
+/* The foot with the count and total size. */
 :is(#content, #content-vue).app-files tfoot.files-list__tfoot {
 	background-color: var(
 		--thematiq-files-foot-background,
@@ -318,8 +313,7 @@
 	fill: var(--tq-files-accent) !important;
 }
 
-/* A row: 56px, a hex icon, the name with a muted extension, mono size, muted date.
- * The list only: in the grid these sizes squashed the tiles to a row's height. */
+/* A list row: 56px, hex icon, muted extension, mono size (not the grid). */
 :is(#content, #content-vue).app-files
 	:where(.files-list:not(.files-list--grid))
 	tr.files-list__row {
@@ -382,9 +376,7 @@
 	object-fit: cover !important;
 }
 
-/* The favourite marker on the icon. A set can draw it as a badge through
- * --thematiq-files-favorite-*; the fallbacks are Nextcloud 35's own (top 0,
- * 10px past the icon's end, no ground, the 20px star with its 8px halo). */
+/* The favourite marker; --thematiq-files-favorite-* (fallbacks: NC 35's). */
 :is(#content, #content-vue).app-files
 	tr.files-list__row
 	.files-list__row-icon
@@ -413,6 +405,8 @@
 	svg {
 	width: var(--thematiq-files-favorite-glyph, 20px) !important;
 	height: var(--thematiq-files-favorite-glyph, 20px) !important;
+	/* The marker's ink, not the folder glyph's fill. */
+	fill: currentcolor !important;
 }
 
 :is(#content, #content-vue).app-files
@@ -432,8 +426,7 @@
 	padding-inline-start: var(--thematiq-files-grid-text-inset, 0px);
 }
 
-/* The grid places the marker in the tile's top end; Nextcloud: top 0, end 0,
- * the clickable area square. */
+/* The grid's marker in the tile's top end. */
 :is(#content, #content-vue).app-files
 	.files-list--grid
 	tr.files-list__row
@@ -475,6 +468,31 @@
 		var(--border-radius-element, 8px)
 	) !important;
 	color: var(--thematiq-files-action-ink, var(--tq-files-ink-soft)) !important;
+}
+
+/* The empty folder's circle and title, per set. */
+:is(#content, #content-vue).app-files .files-list__empty .empty-content__icon {
+	border-color: var(
+		--thematiq-files-empty-icon-edge,
+		var(--color-border)
+	) !important;
+	background-color: var(
+		--thematiq-files-empty-icon-ground,
+		var(--color-main-background)
+	) !important;
+	color: var(--thematiq-files-empty-icon-ink, inherit) !important;
+}
+
+:is(#content, #content-vue).app-files .files-list__empty .empty-content__name {
+	font-weight: var(--thematiq-files-empty-name-weight, 700) !important;
+	color: var(--thematiq-files-empty-name-ink, inherit) !important;
+}
+
+/* NC's 7px after the inline share action. */
+:is(#content, #content-vue).app-files
+	#app-content-vue
+	.files-list__row-action--inline {
+	margin-inline-end: var(--thematiq-files-action-inline-end, 7px) !important;
 }
 
 :is(#content, #content-vue).app-files #app-content-vue .files-list__row-size {
@@ -626,7 +644,7 @@
 	font-weight: var(--thematiq-files-tab-checked-weight, 700) !important;
 }
 
-/* The sidebar close button: size and radius through tokens (fallbacks are Nextcloud's own 44px button). */
+/* The sidebar close button (fallback: NC's 44px). */
 :is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar__close {
 	width: var(--thematiq-files-close-size, 44px) !important;
 	height: var(--thematiq-files-close-size, 44px) !important;
@@ -636,53 +654,54 @@
 	) !important;
 }
 
-/* The Sharing tab: headings at 15px, searches at 40px, entries on a three column grid. */
+/* Sharing: --thematiq-files-share-*. */
 :is(#content, #content-vue).app-files #tab-sharing {
 	padding: 12px 20px 20px !important;
 }
 
 :is(#content, #content-vue).app-files .sharingTab__content section {
-	padding: 0 0 12px !important;
-	border-bottom: 0 !important;
+	padding: 0 0 var(--thematiq-files-share-gap, 12px) !important;
+	margin-bottom: var(--thematiq-files-share-gap-after, revert-layer) !important;
+	border-bottom: var(--thematiq-files-share-line, 0) !important;
 }
 
 :is(#content, #content-vue).app-files #tab-sharing .section-header h4 {
 	margin: 0 !important;
 	/* The design system's heading size is important, so this must be too. */
 	font-size: 15px !important;
-	font-weight: 700 !important;
-	color: var(--tq-files-ink) !important;
+	font-weight: var(--thematiq-files-share-head-weight, 700) !important;
+	color: var(--thematiq-files-share-head-ink, var(--tq-files-ink)) !important;
 }
 
 :is(#content, #content-vue).app-files #tab-sharing .vs__dropdown-toggle {
 	min-height: 40px !important;
 	border: 1px solid var(--tq-files-edge-strong) !important;
-	border-radius: 6px !important;
+	border-radius: var(--thematiq-files-share-search-radius, 6px) !important;
 }
 
 :is(#content, #content-vue).app-files li.sharing-entry {
 	display: grid !important;
 	grid-template-columns: 40px 1fr auto !important;
-	column-gap: 12px !important;
+	column-gap: var(--thematiq-files-share-entry-gap, 12px) !important;
 	align-items: center !important;
-	min-height: 56px !important;
+	min-height: var(--thematiq-files-share-entry, 56px) !important;
 }
 
 :is(#content, #content-vue).app-files .sharing-entry__title {
-	font-size: 15px !important;
+	font-size: var(--thematiq-files-share-title-size, 15px) !important;
 	font-weight: 600 !important;
 	color: var(--tq-files-ink) !important;
 }
 
 :is(#content, #content-vue).app-files .sharing-entry__desc p {
-	font-size: 13px !important;
+	font-size: var(--thematiq-files-share-desc-size, 13px) !important;
 	color: var(--tq-files-muted) !important;
 }
 
-/* The file picker is mounted at the end of the body: a 200px navigation, mono heads, 48px rows. */
-/* The picker title is a sibling of .dialog.file-picker (no :has() allowed in this sheet), so these two rules reach every large dialog on a Files page. */
+/* The file picker (body end): 200px navigation, mono heads, 48px rows. */
+/* No :has() here: these reach every large dialog. */
 .modal-mask .modal-wrapper--large .modal-container {
-	/* 720px (the board) is under the picker's own 736px breakpoint, which folds the navigation into a select: keep 900. */
+	/* Under 736px the picker folds its navigation: keep 900. */
 	width: 900px !important;
 	max-width: calc(100vw - 32px) !important;
 	height: 640px !important;
@@ -713,7 +732,7 @@
 	color: var(--tq-files-ink-soft) !important;
 }
 
-/* The active view is an NcButton primary: light ground with the rail. Its label and icon set their own colour, so they are named too. */
+/* The active view: light ground, the rail. */
 .file-picker ul.file-picker__side button.button-vue--vue-primary,
 .file-picker ul.file-picker__side button.button-vue--primary {
 	background: var(--tq-files-ground-selected) !important;
@@ -752,7 +771,7 @@
 	color: var(--tq-files-ink) !important;
 }
 
-/* The name and its extension sit together; only the preview is 12px from them. The preview is a 28 x 32 hex on the light ground. */
+/* Name and extension together; the preview, a 28 x 32 hex, 12px from them. */
 .file-picker .file-picker__name-container > :first-child {
 	flex: 0 0 28px !important;
 	width: 28px !important;
@@ -765,7 +784,7 @@
 	background-position: center !important;
 }
 
-/* The sort heads are buttons inside the th: they carry their own font, so the mono face is set on them. */
+/* The sort heads are buttons with their own font: mono set on them. */
 .file-picker .file-picker__files th .button-vue,
 .file-picker .file-picker__files th .button-vue__text {
 	font: 500 11px var(--font-face-mono, 'IBM Plex Mono', ui-monospace, monospace) !important;
@@ -837,7 +856,7 @@
 	border-radius: 6px !important;
 }
 
-/* The New menu and Files' other action menus sit in a popper at the end of the body. */
+/* The New menu and other action menus: a popper at the body end. */
 .action-item__popper .v-popper__inner {
 	padding: var(--thematiq-files-menu-pad, revert-layer) !important;
 	border-radius: var(--thematiq-files-menu-radius, revert-layer) !important;
@@ -849,10 +868,21 @@
 	padding: var(--thematiq-files-menu-cap-pad, revert-layer) !important;
 	font: var(--thematiq-files-menu-cap-font, revert-layer) !important;
 	text-transform: var(--thematiq-files-menu-cap-case, revert-layer) !important;
+	letter-spacing: var(--thematiq-files-menu-cap-track, revert-layer) !important;
 }
 
 .action-item__popper .action-button {
 	min-height: var(--thematiq-files-menu-item, revert-layer) !important;
 	border-radius: var(--thematiq-files-menu-item-radius, revert-layer) !important;
 	font: var(--thematiq-files-menu-item-font, revert-layer) !important;
+	color: var(--thematiq-files-menu-item-ink, revert-layer) !important;
+}
+
+.action-item__popper .action-separator {
+	margin: var(--thematiq-files-menu-sep-margin, revert-layer) !important;
+	border-color: var(--thematiq-files-menu-sep, revert-layer) !important;
+}
+
+.action-item__popper .v-popper__wrapper {
+	box-shadow: var(--thematiq-files-menu-outer-shadow, revert-layer) !important;
 }
