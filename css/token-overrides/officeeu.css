@@ -1016,17 +1016,14 @@ body#body-login .input-field__input:focus-visible,
 	color: var(--officeeu-bar-ink);
 }
 
-/* The menus Nextcloud nests in the bar are page sheets: they take the
- * page's text back from the bar's white (allowlisted: the bar's ink is
- * inherited, and only a set that turns it white must hand it back). */
+/* The bar's plain-text ink is white here, so the menus it nests (page sheets)
+ * take the page's text back; the header ink itself is handed back by the
+ * shared rule in css/systems/nldesign/element-overrides.css. */
 :root
 	body:not(#body-login)
 	#header:not(#x)
 	:is(.header-menu__wrapper, .thematiq-quick-add__menu) {
-	--nldesign-component-header-color: var(--color-main-text);
 	--color-background-plain-text: var(--color-main-text);
-
-	color: var(--color-main-text);
 }
 
 :root

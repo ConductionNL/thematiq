@@ -237,20 +237,6 @@
 	mask: var(--conduction-new-bar-mesh) right top / 520px 100% no-repeat;
 }
 
-/* The menus that open from the bar are white sheets: they take the page's
-   text back. NL Design paints everything in `#header` with the header
-   colour (`#header *`, css/systems/nldesign/theme.css), so the menus hand
-   that token the page's text colour. */
-:root
-	body:not(#body-login)
-	#header:not(#x)
-	:is(.header-menu__wrapper, .thematiq-quick-add__menu) {
-	--nldesign-component-header-color: var(--color-main-text);
-	--color-background-plain-text: var(--color-main-text);
-
-	color: var(--color-main-text);
-}
-
 /* Focus on the bar: the kit's orange ring with a cobalt-900 halo. */
 :root
 	body:not(#body-login)

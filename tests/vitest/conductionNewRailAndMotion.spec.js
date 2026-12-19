@@ -91,14 +91,25 @@ describe('conduction-new workplace bar', () => {
 		).toEqual(['#152D5C', '#152D5C'])
 	})
 
-	it('hands the menus that open from the bar the page text back', () => {
-		const menus = declsFor((s) =>
-			s.includes(':is(.header-menu__wrapper, .thematiq-quick-add__menu)'),
-		)
-		expect(menus['--nldesign-component-header-color']).toBe(
+	it('hands the menus that open from the bar the page text back through the shared rule', () => {
+		const isMenus = (s) =>
+			s.includes(':is(.header-menu__wrapper, .thematiq-quick-add__menu)')
+		const shared = {}
+		postcss
+			.parse(read('css/systems/nldesign/element-overrides.css'))
+			.walkRules((rule) => {
+				if (isMenus(rule.selector)) {
+					rule.walkDecls((d) => {
+						shared[d.prop] = d.value
+					})
+				}
+			})
+		expect(shared['--nldesign-component-header-color']).toBe(
 			'var(--color-main-text)',
 		)
-		expect(menus.color).toBe('var(--color-main-text)')
+		expect(shared.color).toBe('var(--color-main-text)')
+		// The set keeps no copy of it.
+		expect(declsFor(isMenus)).toEqual({})
 	})
 
 	it('draws the pinned apps as their names, quiet, on 6px corners', () => {
