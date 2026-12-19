@@ -1168,11 +1168,13 @@ colours MUST follow the set's dark heading colour. A list page title in the boar
 - AND `--nldesign-component-heading-color` MUST be `var(--kvk-basis-heading-color)`
 
 #### Scenario: Dark headings keep the set's dark heading colour
+@e2e exclude covered by tests/vitest/kvkHeadings.spec.js::keeps the set dark heading colour on every level in both dark scopes (vitest)
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN the rule for `:root body[data-theme-dark]` that sets heading colours is read
 - THEN every heading colour token, levels 1 to 6 included, MUST be `var(--kvk-basis-heading-color)`
 
 #### Scenario: The list title is 32px
+@e2e exclude covered by tests/vitest/kvkHeadings.spec.js::draws the board-look list title 32px in the heading face and colour (vitest)
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN the rule for `.cn-page-header__title` is read
 - THEN its size MUST be `32px` and its colour `var(--nldesign-component-heading-color)`
@@ -1180,6 +1182,7 @@ colours MUST follow the set's dark heading colour. A list page title in the boar
   heading-visibility rule paints with `!important`
 
 #### Scenario: Navigation section labels keep the body face
+@e2e exclude covered by tests/vitest/kvkHeadings.spec.js::keeps the navigation section labels in the body face (vitest)
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN the rule for `.app-navigation-caption__name` (an h2) is read
 - THEN its font family MUST be `var(--nldesign-font-family)` with `!important`
