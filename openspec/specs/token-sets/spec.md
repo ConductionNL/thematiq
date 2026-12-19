@@ -1262,16 +1262,19 @@ set whose loaded cards carry a top line SHALL set `--lp-first-paint-card-accent`
 looks like the loaded page. A set that sets neither keeps launchpad's default loading card.
 
 #### Scenario: The kvk set
+@e2e exclude covered by tests/vitest/firstPaintCardOptions.spec.js::'kvk draws its loading cards square with the orange top line' (vitest)
 - **GIVEN** the kvk set is active
 - **WHEN** launchpad's start page shows its loading cards
 - **THEN** they MUST be square with the 4px orange line along the top, as the loaded widget cards
 
 #### Scenario: The baarn set
+@e2e exclude covered by tests/vitest/firstPaintCardOptions.spec.js::'baarn draws its loading cards square, as its loaded widget cards' (vitest)
 - **GIVEN** the baarn set is active (its loaded widget cards are square, no top line)
 - **WHEN** launchpad's start page shows its loading cards
 - **THEN** they MUST be square, with launchpad's default frame
 
 #### Scenario: The zuiddrecht set
+@e2e exclude covered by tests/vitest/firstPaintCardOptions.spec.js::'no other set names the options' (vitest)
 - **GIVEN** the zuiddrecht set is active
 - **WHEN** the loading cards show
 - **THEN** they MUST keep launchpad's default corner and frame
@@ -1349,11 +1352,13 @@ space between cards, so the loading page sits where the loaded page sits. A set 
 full-width loading page with 8px between cards.
 
 #### Scenario: The kvk set
+@e2e exclude covered by tests/vitest/firstPaintCardOptions.spec.js::'kvk and rijkshuisstijl hold the loading page in their 1280px start page column, 10px between cards' (vitest)
 - **GIVEN** the kvk set is active (its start page column is 1280px with 10px between cards)
 - **WHEN** launchpad's start page shows its loading page at 1440px
 - **THEN** the loading frames MUST sit where the loaded cards sit, within 1 px
 
 #### Scenario: The zuiddrecht set
+@e2e exclude covered by tests/vitest/firstPaintCardOptions.spec.js::'no other set names the column options' (vitest)
 - **GIVEN** the zuiddrecht set is active
 - **WHEN** the loading page shows
 - **THEN** it MUST run the full width with launchpad's default 8px between cards
