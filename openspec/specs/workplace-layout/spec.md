@@ -156,6 +156,7 @@ always win over the set.
 - THEN it MUST be `light`
 
 #### Scenario: Every other shipped set stays as it was
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testEveryOtherShippedSetKeepsTheDefaultLayout (phpunit)
 - GIVEN no stored choice
 - WHEN the layout and the stripe are resolved for every shipped set except `zuiddrecht`, `frankendesk` and the four school sets
 - THEN the layout MUST be `default` and the stripe MUST be off
@@ -384,6 +385,7 @@ Nextcloud's login page.
 - AND Log in with a device MUST carry a phone icon in a strip of its own, under a hairline, at the foot of the card
 
 #### Scenario: Only the login page asks for the copy
+@e2e exclude covered by tests/Unit/Listener/ThemeInjectionListenerTest.php::testTheLoginCopyRunsOnAThemedLoginPageOnly (phpunit)
 - GIVEN the light workplace
 - WHEN a user page or a guest page renders
 - THEN the login copy MUST NOT be asked
@@ -803,6 +805,7 @@ and run an app's redraw only on that app's page (`#content.app-<app>` or `#conte
 `--thematiq-app-layer` names it; the Deck API MUST be asked on a Deck page only.
 
 #### Scenario: Files asks nothing of Deck
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::marks pointer use on a Files page and asks nothing of Deck there (vitest)
 - GIVEN the light layout and a Files page
 - WHEN the script runs
 - THEN the Deck API MUST NOT be asked and no Deck or Calendar redraw MUST start
@@ -1372,12 +1375,14 @@ instead of "Apps"; when it is not set, the heading MUST stay "Apps". The overrid
 the set's value.
 
 #### Scenario: A configured title names the panel
+@e2e exclude covered by tests/vitest/appMenuBoardOptions.spec.js::names the panel with the menu title and keeps the hint beside it (vitest)
 - GIVEN `app_menu_config` with `title` `{"nl": "Apps van de werkplek"}` and `hint_place` "title"
 - WHEN a Dutch reader opens the apps menu
 - THEN the panel's heading MUST read "Apps van de werkplek"
 - AND the hint MUST sit beside it
 
 #### Scenario: Without a title the panel keeps "Apps"
+@e2e exclude covered by tests/vitest/appMenuBoardOptions.spec.js::keeps "Apps" as the title without a menu title (vitest)
 - GIVEN no `title` in the set or the override
 - THEN the panel's heading MUST read "Apps"
 
