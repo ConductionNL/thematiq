@@ -83,10 +83,14 @@ describe('conduction-new shell, navigation button and dialogs', () => {
 		const root = declsFor((s) => s === ':root')
 		expect(root['--thematiq-nav-radius']).toBe('6px')
 		expect(root['--thematiq-nav-active-radius']).toBe('0 6px 6px 0')
+		// The inset and the row lock are shared rules in workplace-layout.css
+		// (tests/vitest/navListInsetAndRowLock.spec.js); the set sets tokens.
+		expect(root['--thematiq-nav-locked']).toBe('1')
+		expect(root['--thematiq-nav-list-inset']).toBe('12px')
 		const list = declsFor((s) =>
 			s.endsWith('.app-navigation__list, .app-navigation-list)'),
 		)
-		expect(list['padding-inline']).toMatch(/^12px/)
+		expect(list['padding-inline']).toBeUndefined()
 	})
 
 	it('draws the backdrop as a cobalt-900 layer at 0.6 opacity, not an rgba fill', () => {
