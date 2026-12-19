@@ -157,11 +157,13 @@ A create menu icon drawn as a stroke (the plus, an entry with a `stroke`) MUST c
 design system's header rules paint on header icons.
 
 #### Scenario: An outlined envelope
+@e2e exclude covered by tests/vitest/headerCreate.spec.js::'draws a stroked entry icon as an outline and an entry without a stroke filled in the icon colour' and 'marks a stroked icon as a line, so the header rules leave it unfilled' (vitest: the header sheet forces fill none on .thematiq-icon-line); kvk's Nieuwe e-mail entry carries stroke 1.6 in token-sets.json
 - GIVEN the kvk set and the entry "Nieuwe e-mail" with a stroked envelope path
 - WHEN the create menu is opened on a Dossiq page
 - THEN the envelope MUST render as an outline (computed `fill: none`), not a solid block
 
 #### Scenario: A filled icon
+@e2e exclude covered by tests/vitest/headerCreate.spec.js::'draws a stroked entry icon as an outline and an entry without a stroke filled in the icon colour' (vitest)
 - GIVEN an entry without a stroke
 - WHEN the create menu is opened
 - THEN its icon MUST stay filled in the icon colour
