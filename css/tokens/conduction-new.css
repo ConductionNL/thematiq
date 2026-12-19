@@ -566,7 +566,8 @@
 	--nldesign-website-table-head-font-family: var(--conduction-typography-font-family-code);
 	--nldesign-website-table-head-letter-spacing: 0.08em;
 	--nldesign-website-table-head-line-height: 13.2px;
-	/* Heads and cells start 16px in from the table's edge (board .cn-th, .cn-td). */
+	/* Its heads and cells 16px from the side (board PtTickets .cn-th and its
+	 * td padding 16px); portaliq reads it for every cell. */
 	--nldesign-website-table-cell-padding-inline: 16px;
 
 	/* The column headings: mono, uppercase, tracked out. */
