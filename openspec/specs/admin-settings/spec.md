@@ -906,6 +906,7 @@ reload. The card's intro MUST NOT name a count its facts do not match.
 - AND turning the switch off MUST unlock them without a reload
 
 #### Scenario: Updating the Nextcloud theme once
+@e2e exclude covered by tests/Unit/Service/ActiveTokenSetServiceTest.php::testApplyingOnceLeavesFollowingAsItIs (phpunit) and tests/Unit/Controller/SettingsControllerTest.php::testApplyCoreThemingAppliesOnceWithoutFollowing (phpunit) and tests/vitest/admin-core-theming-update-now.spec.js::posts to the apply-once endpoint, never to the follow switch (vitest) and tests/vitest/admin-core-theming-update-now.spec.js::is off, with its reason, while the active set is Nextcloud and follows a change of set (vitest)
 - GIVEN "Keep the Nextcloud theme in line with the set" is off
 - WHEN the administrator presses "Update the Nextcloud theme now"
 - THEN the active set MUST be applied to Nextcloud's theme
@@ -963,11 +964,13 @@ be refused with the reason.
 - THEN the card Dark version of the logo MUST pair with its board
 
 #### Scenario: Same logo in dark mode
+@e2e exclude covered by tests/Unit/Service/LogoLayerServiceTest.php::testTheDarkLogoFollowsTheChoice (phpunit) and tests/Unit/Controller/DarkLogoControllerTest.php::testSaveStoresTheModeAndReturnsTheState (phpunit)
 - GIVEN a set that ships a dark logo
 - WHEN an administrator chooses "The same logo as in the light version" and presses Save
 - THEN the dark mode MUST show the light logo
 
 #### Scenario: Own file
+@e2e exclude covered by tests/Unit/Service/LogoLayerServiceTest.php::testTheDarkLogoFollowsTheChoice (phpunit) and tests/Unit/Controller/DarkLogoControllerTest.php::testUploadStoresTheFile (phpunit) and tests/Unit/Controller/DarkLogoControllerTest.php::testUploadMapsTheRefusals (phpunit) and tests/Unit/Controller/DarkLogoControllerTest.php::testTheAssetRouteIsPublicAndRateLimited (phpunit)
 - GIVEN an administrator on the tab
 - WHEN they choose "Your own file", pick a PNG of 40 KB and press Save
 - THEN the dark mode MUST show that file, also on the login page

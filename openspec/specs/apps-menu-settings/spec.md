@@ -553,6 +553,7 @@ Boards: AppMenuTheming, TqLayout.
 - THEN `menu.topBarTitles` MUST be true and `show_menu_labels` MUST be gone
 
 #### Scenario: The administrator switches titles in the top bar on in Menu settings
+@e2e exclude covered by tests/vitest/menuSettingsDialog.spec.js::places Show titles after the tiles and Show titles in the top bar under it, disables Show payoff without titles and keeps its value (vitest)
 - GIVEN an administrator in Menu settings, For everyone, tab Theming
 - WHEN they switch "Show titles in the top bar" on and press Save
 - THEN `POST /apps/thematiq/app-menu/defaults` MUST carry `topBarTitles: true`

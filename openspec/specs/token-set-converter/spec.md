@@ -92,6 +92,7 @@ service and the JS module) MUST load that same file. The transform set MUST be c
 - AND the report MUST name that source
 
 #### Scenario: A missing source falls back and is reported as adapted
+@e2e exclude covered by tests/vitest/tokenConverter.spec.js::derives a missing hover colour by darken and reports it adapted (vitest)
 - GIVEN an input that declares no hover colour for its primary action
 - WHEN the content is converted
 - THEN `--nldesign-color-primary-hover` MUST be derived by `darken` from the primary
@@ -151,6 +152,7 @@ NL Design System components.
 - AND the report MUST carry reason `external-url-blocked`
 
 #### Scenario: A source token with no rule is reported rather than forgotten
+@e2e exclude covered by tests/vitest/tokenConverter.spec.js::reports a token no rule knows as unmapped (vitest)
 - GIVEN a source token that matches no rule and no policy entry
 - WHEN the content is converted
 - THEN it MUST be reported with reason `unmapped`, so the mapping table can be extended
@@ -190,6 +192,7 @@ Nextcloud logo, however complete its colours are.
 - AND no `logoAsset` MUST be produced, because there are no bytes to write
 
 #### Scenario: An unusable logo is reported, never written
+@e2e exclude covered by tests/Unit/Service/TokenSetConverterLogoTest.php::testUnsupportedImageTypeIsRefusedAndReported (phpunit) and tests/Unit/Service/TokenSetConverterLogoTest.php::testOversizedLogoIsRefusedAndNotEchoedIntoTheReport (phpunit) and tests/Unit/Service/TokenSetConverterLogoTest.php::testALocalTargetOutsideTheLogoDirectoryIsRefused (phpunit)
 - GIVEN a logo token whose value is an image type Nextcloud does not accept, a payload over
   256 KB, or a path outside `img/logos/`
 - WHEN the content is converted
