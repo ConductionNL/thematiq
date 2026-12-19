@@ -110,6 +110,7 @@ saved, whichever path saved it: the apply dialog's confirm (token diffs present)
 - AND only fields that differ between current and proposed SHALL be displayed
 
 #### Scenario: Dialog not shown for token set without theming metadata
+@e2e exclude covered by tests/vitest/themingPlan.spec.js::offers nothing for a design-system set that declares no theming (vitest; js/admin.js opens no dialog for an empty plan)
 - GIVEN the admin selects a token set without a `theming` object
 - WHEN the token set is saved successfully
 - THEN no dialog SHALL appear
@@ -195,6 +196,7 @@ set has no logo, and "unchanged" is wrong for stock.
   shows Nextcloud's logo and `#00679e` without a reload
 
 #### Scenario: Nothing to reset
+@e2e exclude covered by tests/vitest/themingPlan.spec.js::offers nothing when core is already stock (vitest; js/admin.js opens no dialog for an empty plan)
 - GIVEN core theming has no colours and no custom images
 - WHEN the admin selects `nextcloud`
 - THEN no dialog SHALL open
@@ -248,6 +250,7 @@ nothing differs, no dialog and no section MUST appear.
 - AND no request MUST be made to `POST /settings/theming`
 
 #### Scenario: A set whose logo is not the one in place
+@e2e exclude covered by tests/vitest/themingPlan.spec.js::offers the logo when the one in place is not the file the set ships (vitest)
 - GIVEN `synced_logo` is `img/logos/amsterdam.svg` and the selected set ships
   `img/logos/custom-openwoo.svg`
 - WHEN the set is applied
