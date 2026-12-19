@@ -556,6 +556,17 @@
 	--conduction-new-footer-social-border-color: rgba(255, 255, 255, 0.18);
 	--conduction-new-footer-social-margin-block: 24px 0;
 
+	/* A portal table's column heads (board PtTickets .cn-th): mono 11px/500,
+	 * uppercase, tracked 0.08em, in cobalt-400. Utrecht's table reads the
+	 * colour, size, weight and case; portaliq reads face, tracking and line. */
+	--utrecht-table-header-cell-color: var(--c-cobalt-400);
+	--utrecht-table-header-cell-font-size: 11px;
+	--utrecht-table-header-cell-font-weight: 500;
+	--utrecht-table-header-cell-text-transform: uppercase;
+	--nldesign-website-table-head-font-family: var(--conduction-typography-font-family-code);
+	--nldesign-website-table-head-letter-spacing: 0.08em;
+	--nldesign-website-table-head-line-height: 13.2px;
+
 	/* The column headings: mono, uppercase, tracked out. */
 	--conduction-new-footer-heading-font: var(--conduction-typography-font-family-code);
 	--conduction-new-footer-heading-size: 11px;

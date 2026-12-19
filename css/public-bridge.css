@@ -1901,6 +1901,15 @@
 		--nldesign-website-footer-brand-column-width
 	);
 	--thematiq-website-footer-column-gap: var(--nldesign-website-footer-column-gap);
+	--thematiq-website-table-head-font-family: var(
+		--nldesign-website-table-head-font-family
+	);
+	--thematiq-website-table-head-letter-spacing: var(
+		--nldesign-website-table-head-letter-spacing
+	);
+	--thematiq-website-table-head-line-height: var(
+		--nldesign-website-table-head-line-height
+	);
 	--thematiq-website-footer-contact-font-size: var(
 		--nldesign-website-footer-contact-font-size
 	);
