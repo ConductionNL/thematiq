@@ -97,6 +97,7 @@ const click = (element) =>
  * @param {string} [page.extraHtml] More markup in the settings section.
  * @param {object|null} [page.activePreview] The session's preview the page was rendered with.
  * @param {boolean} [page.layerSwapLoaded] Whether js/lib/layerSwap.js loaded before admin.js.
+ * @param {object} [page.setExtras] Extra manifest fields per set id (for example `warnings`).
  */
 async function load({
 	from,
@@ -107,6 +108,7 @@ async function load({
 	extraHtml = '',
 	activePreview = null,
 	layerSwapLoaded = true,
+	setExtras = {},
 }) {
 	global.t = (app, text, params) =>
 		params === undefined
@@ -130,7 +132,9 @@ async function load({
 		{ id: 'epe', name: 'Gemeente Epe' },
 		{ id: 'custom-x', name: 'Own set' },
 		{ id: 'nextcloud', name: 'Nextcloud (Base)' },
-	].map((set) => (theming[set.id] ? { ...set, theming: theming[set.id] } : set))
+	]
+		.map((set) => (theming[set.id] ? { ...set, theming: theming[set.id] } : set))
+		.map((set) => ({ ...set, ...(setExtras[set.id] || {}) }))
 	global.OCP = {
 		InitialState: {
 			loadState: (app, key, fallback) =>
@@ -250,6 +254,43 @@ describe('admin.js: confirming the token-set apply dialog', () => {
 		await choose('epe')
 		expect(applyDialog()).not.toBeNull()
 	}
+
+	it('names the licensed family, its licence position and the action when the set cannot serve its typeface', async () => {
+		await openOnEpe({
+			setExtras: {
+				epe: {
+					warnings: [
+						{
+							kind: 'font',
+							family: 'Avenir',
+							licence: 'proprietary',
+							licenceHolder: 'Linotype',
+							note: 'Avenir is licensed per domain.',
+							action: 'upload',
+						},
+					],
+				},
+			},
+		})
+
+		const banner = applyDialog().querySelector('[role="alert"]')
+		expect(banner).not.toBeNull()
+		expect(banner.querySelector('strong').textContent).toBe(
+			'Typeface needs an upload',
+		)
+		expect(banner.textContent).toContain('This theme asks for Avenir')
+		expect(banner.textContent).toContain('Licence: proprietary (Linotype).')
+		expect(banner.textContent).toContain('Avenir is licensed per domain.')
+		expect(banner.textContent).toContain(
+			'Upload the licensed webfont under Custom fonts below',
+		)
+	})
+
+	it('shows no typeface banner for a set whose family loads', async () => {
+		await openOnEpe()
+
+		expect(applyDialog().querySelector('[role="alert"]')).toBeNull()
+	})
 
 	it('writes only the ticked values, merged over the saved overrides, and closes', async () => {
 		await openOnEpe()

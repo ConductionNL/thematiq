@@ -866,6 +866,7 @@ A family the operating system supplies (Arial, the CSS generics) MUST NOT raise 
 there is nothing to self-host and nothing to ask for.
 
 #### Scenario: A licensed family is refused and declared
+@e2e exclude covered by tests/Unit/Service/TokenSetFontAuditTest.php::testAnUndistributableFamilyCarriesItsLicencePositionAndAction (phpunit) and tests/vitest/admin-apply-dialog-writes.spec.js::names the licensed family, its licence position and the action when the set cannot serve its typeface (vitest)
 - GIVEN `css/tokens/vng.css` declares `--nldesign-font-family: 'Avenir', ...`
 - AND no stylesheet the `nldesign` design system links declares an `@font-face` for Avenir
 - WHEN the typeface audit runs for `vng`
