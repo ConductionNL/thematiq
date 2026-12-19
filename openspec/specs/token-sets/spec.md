@@ -1040,6 +1040,8 @@ organisation.
 - **THEN** both runs MUST write a byte-identical `css/tokens/example-gemeente.css`
 - **AND** the file MUST hold exactly one flat `:root` block
 
+@e2e exclude covered by tests/vitest/exampleGemeenteReproducible.spec.js (vitest)
+
 ### Requirement: The example municipality palette is the palette of the approved mockups
 The set MUST carry the values the approved mockups declare in `portal.css`: primary `#12506B`,
 primary hover `#0B3648`, primary light `#E7F1F5`, accent `#8F4A00`, soft surface `#F5F7F8`,
