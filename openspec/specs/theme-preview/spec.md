@@ -209,6 +209,7 @@ On the settings page, starting a preview MUST apply the previewed set's styleshe
 - AND after the reload the page MUST show "Previewing in your session only. The page reloaded to show the new top bar."
 
 #### Scenario: Start with unsaved work and another top bar
+@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::with unsaved work, asks before starting the preview; Cancel starts nothing (vitest)
 - GIVEN the page has the workplace top bar, `nextcloud` is selected and the Layout panel holds choices waiting for Save
 - WHEN the admin clicks "Preview in my session"
 - THEN the panel MUST ask "Reload the page?" before `POST /settings/preview`
@@ -228,6 +229,7 @@ On the settings page, starting a preview MUST apply the previewed set's styleshe
 - AND after the reload the page MUST show "Preview discarded. The page reloaded to show the new top bar."
 
 #### Scenario: Discard with unsaved work and another top bar
+@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::with unsaved work, asks before discarding; Cancel keeps the preview (vitest)
 - GIVEN the previewed set has the workplace top bar, the instance-wide set does not, and the Layout panel holds choices waiting for Save
 - WHEN the admin clicks Discard
 - THEN the panel MUST ask "Reload the page?" before `DELETE /settings/preview`
