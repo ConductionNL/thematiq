@@ -528,7 +528,7 @@ While the header style resolves to `workplace`, the bar MUST be padded 14px at t
 the end with no gap between its parts. The search field MUST be 560px wide and centred in the bar's
 content box; below 1240px it MUST follow the grid button and shrink. With apps pinned in the bar, the
 field MUST instead stay in the flow of the bar's end, centred in the room between the last pin and the
-bell, at least 16px after the last pin, and only the field MUST shrink (to 160px at most, 120px at
+bell, at least 16px after the last pin, and only the field MUST shrink (to 160px at most, or to the set's `--thematiq-bar-search-titled-min` while pins are named, 120px at
 800px or narrower) so every part of the bar stays inside the window; below 1240px a named pin MUST draw
 its icon only. Once the field is at that minimum the pins MUST fold from the end: a pin that no longer
 fits MUST leave the bar's view, the tab order and the accessibility tree, and stays in the apps menu. The bell and the contacts menu

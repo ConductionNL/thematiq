@@ -272,6 +272,10 @@
 	   pins, shrinking with the bar. */
 	--thematiq-bar-search-size: 14px;
 	--thematiq-bar-search-titled-width: 420px;
+	/* The field keeps this much with named pins; the pins fold first. */
+	--thematiq-bar-search-titled-min: 287px;
+	/* The brand block ends at the app's name (Header board), not at 237px. */
+	--thematiq-brand-width: auto;
 	--officeeu-bar: #020434;
 	--officeeu-bar-ink: #FFFFFF;
 	--officeeu-bar-soft-ink: #E4E4EF;
@@ -383,6 +387,9 @@
 	--thematiq-files-favorite-halo: 0;
 	--thematiq-files-favorite-grid-inset: 6px;
 	--thematiq-files-favorite-grid-size: 24px;
+	/* The tile's name and date, 8px in from the preview and 4px under it. */
+	--thematiq-files-grid-text-inset: 8px;
+	--thematiq-files-grid-text-gap: 4px;
 	/* No hex clip on the file icon: the product square is rounded and the
 	   badge sits past its corner. */
 	--thematiq-files-icon-clip: none;
