@@ -598,16 +598,19 @@ Nextcloud's words when none is set or a failure occurs. A theme entry MAY be a m
 the person's language is shown as written, else its base language, else the map's first entry.
 
 #### Scenario: DqHeader
+@e2e exclude covered by tests/Unit/Service/SearchPlaceholderServiceTest.php::testTheAppsOwnTextThroughItsCatalogue (phpunit): the app's text is translated through the app's own catalogue, where the Dutch words live
 
 - **WHEN** dossiq declares `search_placeholder` "Search cases, documents or contacts" and a Dutch user opens a dossiq page
 - **THEN** the search field reads "Zoek zaken, documenten of contacten"
 
 #### Scenario: A theme entry per language
+@e2e exclude covered by tests/Unit/Service/SearchPlaceholderServiceTest.php::testALanguageMapEntryGivesThePersonsLanguage (phpunit)
 
 - **WHEN** `search_placeholders` holds `{"launchpad": {"nl": "Zoek op het intranet", "en": "Search the intranet"}}`
 - **THEN** an English user reads "Search the intranet" on a launchpad page and a Dutch user "Zoek op het intranet"
 
 #### Scenario: The theme overrides an app
+@e2e exclude covered by tests/Unit/Service/SearchPlaceholderServiceTest.php::testTheThemesEntryWins (phpunit)
 
 - **WHEN** `search_placeholders` holds an entry for dossiq
 - **THEN** that entry is shown instead of dossiq's own text
@@ -1227,12 +1230,14 @@ A key of `search_placeholders` that starts with `/` MUST name the start of a pag
 longest matching key first, over the app's words. Without a matching key the app's words MUST stay.
 
 #### Scenario: KVK dashboard
+@e2e exclude covered by tests/vitest/searchPlaceholder.spec.js::'KVK dashboard: the address key wins on a dashboard, also after moving there without a reload, and the app words stay on the start page' (vitest) and tests/Unit/Service/SearchPlaceholderServiceTest.php::testPageEntries (phpunit)
 - GIVEN `search_placeholders` `{"launchpad": "Zoek op het intranet", "/apps/launchpad/dashboards/": "Zoek in alle apps"}`
 - WHEN /index.php/apps/launchpad/dashboards/<id> is drawn, or LaunchPad moves there without a reload
 - THEN the search field MUST read "Zoek in alle apps"
 - AND on /apps/launchpad/start it MUST read "Zoek op het intranet"
 
 #### Scenario: A map without address keys
+@e2e exclude covered by tests/vitest/searchPlaceholder.spec.js::'a map without address keys: a dashboard address keeps the app words' (vitest) and tests/Unit/Service/SearchPlaceholderServiceTest.php::testInjectProvidesAndLoads (phpunit)
 - GIVEN a map with app ids and `*` only
 - WHEN any page is drawn
 - THEN the words MUST be the same as before this change
