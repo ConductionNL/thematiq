@@ -177,6 +177,34 @@ class CustomTokenSetServiceTest extends TestCase {
 	}//end testStoreWritesFileAndManifest()
 
 	/**
+	 * Scenario: Shipped set ids can never be shadowed. A custom set named
+	 * like the shipped `utrecht` gets the id `custom-utrecht` and writes
+	 * css/tokens/custom-utrecht.css only.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAShippedNameIsStoredUnderTheCustomPrefix(): void {
+		$result = $this->service->store(
+			set: new NewCustomTokenSet(
+				fields: [
+					'displayName' => 'Utrecht',
+					'description' => '',
+					'declarations' => ['--nldesign-color-primary' => '#cc0000'],
+				]
+			)
+		);
+
+		$this->assertSame(expected: 'custom-utrecht', actual: $result['id']);
+		$this->assertFileExists(filename: $this->appDir . '/css/tokens/custom-utrecht.css');
+		$this->assertFileDoesNotExist(filename: $this->appDir . '/css/tokens/utrecht.css');
+		$written = glob($this->appDir . '/css/tokens/*.css');
+		$this->assertSame(expected: [$this->appDir . '/css/tokens/custom-utrecht.css'], actual: $written);
+		$this->assertTrue(condition: $this->service->isCustomId(id: $result['id']));
+	}//end testAShippedNameIsStoredUnderTheCustomPrefix()
+
+	/**
 	 * A DTCG import's declared package version is persisted verbatim in the
 	 * manifest and returned by list().
 	 *

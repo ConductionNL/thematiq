@@ -34,6 +34,7 @@ The admin settings panel MUST provide an upload control that accepts a CSS file 
 - AND the existing file MUST NOT be modified
 
 #### Scenario: Shipped set ids can never be shadowed
+@e2e exclude covered by tests/Unit/Service/CustomTokenSetServiceTest.php::testAShippedNameIsStoredUnderTheCustomPrefix (phpunit)
 - GIVEN the shipped token set `utrecht`
 - WHEN any custom set is created
 - THEN its id MUST start with `custom-`
