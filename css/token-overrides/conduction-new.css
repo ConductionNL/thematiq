@@ -74,6 +74,12 @@
 	   nextcloud-vue sets the token on .cn-look-board itself, so the rule
 	   after the dark blocks hands this value to that element. */
 	--conduction-new-board-hairline: var(--c-cobalt-200);
+	/* Launchpad's Today hero, light card (board conduction/LpToday "Vandaag
+	   eerst"): the label is an IBM Plex Mono eyebrow in cobalt-400, as every
+	   .cn-eyebrow of the set; cobalt-300 in the dark, where cobalt-400 on the
+	   dark card does not reach 4.5:1. */
+	--today-first-mono: var(--conduction-typography-font-family-code);
+	--today-first-label: var(--c-cobalt-400);
 	--thematiq-notification-text-inset: 48px;
 	--thematiq-notification-panel-width: 408px;
 	--thematiq-notification-panel-radius: 10px;
@@ -148,6 +154,7 @@
 		--conduction-new-notification-action-ground: var(--c-cobalt-800);
 		--thematiq-notification-action-ink: var(--c-cobalt-100);
 		--conduction-new-board-hairline: var(--c-cobalt-600);
+		--today-first-label: var(--c-cobalt-300);
 	}
 }
 
@@ -158,6 +165,7 @@
 	--conduction-new-notification-action-ground: var(--c-cobalt-800);
 	--thematiq-notification-action-ink: var(--c-cobalt-100);
 	--conduction-new-board-hairline: var(--c-cobalt-600);
+	--today-first-label: var(--c-cobalt-300);
 }
 
 :root body .cn-look-board {
