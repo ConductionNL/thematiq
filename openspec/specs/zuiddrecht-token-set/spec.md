@@ -19,6 +19,7 @@ system with primary colour #3669A5, background colour #F5F6F8, a logo and a dark
 - THEN `zuiddrecht` MUST be complete: no missing required token, no name nothing reads, and a primary colour equal to the manifest's
 
 #### Scenario: The set is selectable
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceSelectableTest.php::testEveryNamedShippedSetTheAuditPassesIsOfferedOnTheRealCatalogue (phpunit)
 - GIVEN a fresh instance on the stock set
 - WHEN the admin panel lists the selectable token sets
 - THEN the list MUST include `zuiddrecht`
@@ -65,6 +66,7 @@ The NL Design stylesheet draws a set's logo on the login card in a 40 by 32 pixe
 MUST NOT change the box for any other set.
 
 #### Scenario: The login logo is 200 pixels wide
+@e2e exclude covered by tests/vitest/zuiddrechtTokenSet.spec.js::'follows the NL Design rule it overrides, selector for selector' and 'gives the wordmark 200 by 44 pixels, centred in the 100px above the form' (vitest): the NL Design login logo rule reads --thematiq-login-logo-box-width, which the set gives 200px
 - GIVEN the set's overrides file
 - WHEN the login logo rule is read
 - THEN it MUST use the selectors of the NL Design login logo rule and set a width of 200px
