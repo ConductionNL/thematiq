@@ -64,6 +64,10 @@
 	--thematiq-notification-action-ink: var(--c-blue-cobalt);
 	--thematiq-notification-action-hover-ink: var(--c-white);
 	--thematiq-notification-text-inset: 48px;
+	--thematiq-notification-panel-width: 408px;
+	--thematiq-notification-panel-radius: 10px;
+	--thematiq-notification-panel-shadow: none;
+	--thematiq-notification-sheet-radius: 0 0 12px 12px;
 	--conduction-motion-fast: 160ms;
 	--conduction-motion-enter: 320ms;
 	--conduction-motion-stagger: 50ms;
@@ -91,7 +95,14 @@
 	--conduction-new-bar-badge-ink: var(--c-blue-cobalt);
 	--conduction-new-bar-focus: var(--c-orange-knvb);
 	--conduction-new-bar-focus-halo: var(--c-cobalt-900);
-	--thematiq-nav-radius: 0;
+	--thematiq-nav-radius: 6px;
+	--thematiq-nav-active-radius: 0 6px 6px 0;
+	--thematiq-nav-row: 40px;
+	--thematiq-nav-gap: 12px;
+	--thematiq-nav-font-size: 15px;
+	--thematiq-nav-font-weight: 500;
+	--thematiq-nav-active-weight: 700;
+	--thematiq-nav-icon-color: var(--c-cobalt-400);
 	--thematiq-nav-new-height: 44px;
 	--thematiq-navigation-rail-width: 3px;
 	--thematiq-navigation-rail-radius: 0;
@@ -687,13 +698,15 @@
 	border-radius: 6px !important;
 }
 
-/* Navigation entries (board conduction/Shell): square, 8px in from the column
-   edge (brand: the board's inset). Row height, label line and the radius are
-   shared rules in css/workplace-layout.css, driven by the tokens in :root. */
+/* Navigation entries (boards conduction/Shell and Sidebar): 40px rows with a
+   6px corner, 12px in from the column edge, 15px labels at 500, the selected
+   row round on its far side only. Row height, label line, radius, size and
+   weight are shared rules in css/workplace-layout.css, driven by the tokens in
+   :root. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	:is(.app-navigation__list, .app-navigation-list) {
-	padding-inline: 8px !important;
+	padding-inline: 12px !important;
 }
 
 /* The row height and the square corner also win over nldesign's !important
@@ -702,7 +715,7 @@
 :is(#content, #content-vue)
 	#app-navigation-vue
 	:is(.app-navigation-entry, .app-navigation-entry-link) {
-	height: var(--tq-row) !important;
+	height: var(--thematiq-nav-row) !important;
 	border-radius: var(--thematiq-nav-radius) !important;
 }
 
@@ -1461,13 +1474,7 @@
 }
 
 :root body:not(#body-login) #notifications .header-menu__wrapper {
-	box-sizing: border-box;
-	width: 408px;
-	max-width: calc(100vw - 16px);
-	border: 1px solid var(--color-border);
-	border-radius: 10px;
 	background-color: var(--c-white);
-	box-shadow: none;
 	animation: thematiq-conduction-panel-enter var(--conduction-motion-enter)
 		var(--conduction-motion-easing) both;
 }
@@ -1582,19 +1589,5 @@
 @media (prefers-reduced-motion: reduce) {
 	:root body:not(#body-login) #notifications .header-menu__wrapper {
 		animation: none;
-	}
-}
-
-/* The phone: a sheet the full width under the bar, no pointer, the cross
-   always there. */
-@media (max-width: 719px) {
-	:root body:not(#body-login) #notifications .header-menu__wrapper {
-		width: 100%;
-		max-width: none;
-		border-radius: 0 0 12px 12px;
-	}
-
-	:root body:not(#body-login) #notifications .header-menu__wrapper::before {
-		display: none;
 	}
 }

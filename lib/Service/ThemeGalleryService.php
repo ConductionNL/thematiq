@@ -268,21 +268,68 @@ class ThemeGalleryService implements ThemeGalleryServiceInterface {
 	private function readIndex(): ?array {
 		$now = $this->cache->time->getTime();
 		$cache = $this->readCache();
-		if ($cache !== null && ($now - (int)($cache['fetchedAt'] ?? 0)) < self::CACHE_SECONDS) {
+		if ($this->isFresh(cache: $cache, now: $now) === true) {
 			return $cache['entries'];
 		}
 
-		$response = $this->fetch(etag: (string)($cache['etag'] ?? ''));
+		$response = $this->fetch(etag: $this->etagOf(cache: $cache));
 		if ($response === null) {
 			return null;
 		}
 
-		if ($response['status'] === 304 && $cache !== null) {
+		if ($this->unchanged(response: $response, cache: $cache) === true) {
 			$cache['fetchedAt'] = $now;
 			$this->writeCache(cache: $cache);
 			return $cache['entries'];
 		}
 
+		return $this->storeFetched(response: $response, now: $now);
+	}//end readIndex()
+
+	/**
+	 * Whether the cached index is still within its lifetime.
+	 *
+	 * @param array<string, mixed>|null $cache The cache, or null.
+	 * @param int                       $now   The current time.
+	 *
+	 * @return bool True when it can be used without asking the server.
+	 */
+	private function isFresh(array|null $cache, int $now): bool {
+		return $cache !== null && ($now - (int)($cache['fetchedAt'] ?? 0)) < self::CACHE_SECONDS;
+	}//end isFresh()
+
+	/**
+	 * The ETag of the cached index.
+	 *
+	 * @param array<string, mixed>|null $cache The cache, or null.
+	 *
+	 * @return string The ETag; empty without one.
+	 */
+	private function etagOf(array|null $cache): string {
+		return (string)($cache['etag'] ?? '');
+	}//end etagOf()
+
+	/**
+	 * Whether the server answered that the cached index is unchanged.
+	 *
+	 * @param array<string, mixed>      $response The fetch answer.
+	 * @param array<string, mixed>|null $cache    The cache, or null.
+	 *
+	 * @return bool True for a 304 with a cache to reuse.
+	 */
+	private function unchanged(array $response, array|null $cache): bool {
+		return $response['status'] === 304 && $cache !== null;
+	}//end unchanged()
+
+	/**
+	 * Validate a fresh index answer, cache its entries and return them.
+	 *
+	 * @param array<string, mixed> $response The fetch answer (status, body, etag).
+	 * @param int                  $now      The current time.
+	 *
+	 * @return array<int, mixed>|null The entries, or null when the answer holds no entries list.
+	 */
+	private function storeFetched(array $response, int $now): ?array {
 		$decoded = json_decode($response['body'], true);
 		if ($response['status'] !== 200 || is_array($decoded) === false || is_array($decoded['entries'] ?? null) === false) {
 			$this->fetching->logger->info('thematiq gallery: the index answered {status} without an entries list', ['status' => $response['status']]);
@@ -298,7 +345,7 @@ class ThemeGalleryService implements ThemeGalleryServiceInterface {
 		$this->writeCache(cache: $cache);
 
 		return $cache['entries'];
-	}//end readIndex()
+	}//end storeFetched()
 
 	/**
 	 * The cached index for the current URL, or null.

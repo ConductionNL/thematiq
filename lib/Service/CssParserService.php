@@ -32,7 +32,7 @@ class CssParserService {
 	/**
 	 * How many `var()` hops {@see self::resolveVarChain()} follows.
 	 */
-	public const VAR_CHAIN_MAX_DEPTH = 4;
+	public const VAR_CHAIN_MAX_DEPTH = CssVarResolver::MAX_DEPTH;
 
 	/**
 	 * Parse CSS custom property declarations from a raw CSS string.
@@ -185,38 +185,7 @@ class CssParserService {
 	 * @spec openspec/specs/token-set-contrast-audit/spec.md#requirement-automated-contrast-audit-over-all-shipped-token-sets
 	 */
 	public function resolveVarChain(string $value, array $declarations, int $depth = 0): array {
-		$trimmed = trim($value);
-
-		if (preg_match('/^var\(\s*(--[\w-]+)\s*(?:,(.*))?\)$/s', $trimmed, $matches) !== 1) {
-			// Not a var() indirection - a literal (parseable or not).
-			return ['value' => $trimmed, 'unresolved' => null];
-		}
-
-		$reference = $matches[1];
-		$fallback = trim(($matches[2] ?? ''));
-
-		if ($depth >= self::VAR_CHAIN_MAX_DEPTH) {
-			return ['value' => null, 'unresolved' => $reference];
-		}
-
-		if (array_key_exists($reference, $declarations) === true) {
-			return $this->resolveVarChain(
-				value: $declarations[$reference],
-				declarations: $declarations,
-				depth: ($depth + 1)
-			);
-		}
-
-		// The referenced token is absent, so the browser takes the fallback.
-		if ($fallback !== '') {
-			return $this->resolveVarChain(
-				value: $fallback,
-				declarations: $declarations,
-				depth: ($depth + 1)
-			);
-		}
-
-		return ['value' => null, 'unresolved' => $reference];
+		return (new CssVarResolver(declarations: $declarations))->chain(value: $value, depth: $depth);
 	}//end resolveVarChain()
 
 	/**
@@ -239,12 +208,6 @@ class CssParserService {
 	 * @spec openspec/specs/token-set-contrast-audit/spec.md#requirement-automated-contrast-audit-over-all-shipped-token-sets
 	 */
 	public function resolveAll(array $declarations): array {
-		$resolved = [];
-		foreach ($declarations as $name => $value) {
-			$chain = $this->resolveVarChain(value: $value, declarations: $declarations);
-			$resolved[$name] = ($chain['value'] ?? $value);
-		}
-
-		return $resolved;
+		return (new CssVarResolver(declarations: $declarations))->all();
 	}//end resolveAll()
 }//end class

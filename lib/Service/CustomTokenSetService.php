@@ -286,7 +286,7 @@ class CustomTokenSetService {
 			$entry['importWarnings'] = $optional['importWarnings'];
 		}
 
-		if ($optional['designSystem'] !== null && $optional['designSystem'] !== '') {
+		if ($this->isFilled(value: $optional['designSystem']) === true) {
 			$entry['design_system'] = $optional['designSystem'];
 		}
 
@@ -296,6 +296,17 @@ class CustomTokenSetService {
 
 		return $entry;
 	}//end withOptionalFields()
+
+	/**
+	 * Whether an optional field has a value.
+	 *
+	 * @param mixed $value The field.
+	 *
+	 * @return bool True when it is neither null nor an empty text.
+	 */
+	private function isFilled(mixed $value): bool {
+		return $value !== null && $value !== '';
+	}//end isFilled()
 
 	/**
 	 * Add the entry to the manifest and make the set's dark variant.

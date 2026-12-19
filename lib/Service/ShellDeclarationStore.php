@@ -77,7 +77,7 @@ final class ShellDeclarationStore {
 	 * @spec openspec/specs/shell-tokens/spec.md#requirement-another-product-reads-the-active-shell-tokens
 	 */
 	public function declarations(string $appPath, string $id, array $names, callable $resolve): array {
-		$key = $this->keyFor(appPath: $appPath, id: $id, names: $names);
+		$key = $this->keyFor(set: ['appPath' => $appPath, 'id' => $id], names: $names);
 		if ($key === null) {
 			return $resolve();
 		}
@@ -96,31 +96,42 @@ final class ShellDeclarationStore {
 	/**
 	 * The key a shipped set's declarations are kept under, or null when they must not be kept.
 	 *
-	 * @param string $appPath The app directory.
-	 * @param string $id The token set id.
+	 * @param array{appPath: string, id: string} $set The app directory and the token set id.
 	 * @param string[] $names The names kept.
 	 *
 	 * @return string|null The key.
 	 */
-	private function keyFor(string $appPath, string $id, array $names): ?string {
-		if (preg_match('/^[a-z0-9][a-z0-9-]*$/', $id) !== 1 || str_starts_with(haystack: $id, needle: 'custom-') === true) {
+	private function keyFor(array $set, array $names): string|null {
+		if (preg_match('/^[a-z0-9][a-z0-9-]*$/', $set['id']) !== 1 || str_starts_with(haystack: $set['id'], needle: 'custom-') === true) {
 			return null;
 		}
 
+		$files = $this->fileStamps(set: $set);
+		$version = $this->config->getAppValue(Application::APP_ID, 'installed_version', '');
+
+		return md5((string)json_encode([$version, $set['id'], $names, $files]));
+	}//end keyFor()
+
+	/**
+	 * The modification time and size of every file the declarations are read from.
+	 *
+	 * @param array{appPath: string, id: string} $set The app directory and the token set id.
+	 *
+	 * @return array<string, string> `time:size` per file name, or `missing`.
+	 */
+	private function fileStamps(array $set): array {
 		$files = [];
 		foreach (self::INPUTS as $input) {
-			$name = sprintf($input, $id);
-			$path = rtrim($appPath, '/') . '/' . $name;
+			$name = sprintf($input, $set['id']);
+			$path = rtrim($set['appPath'], '/') . '/' . $name;
 			$files[$name] = 'missing';
 			if (is_file($path) === true) {
 				$files[$name] = (string)filemtime($path) . ':' . (string)filesize($path);
 			}
 		}
 
-		$version = $this->config->getAppValue(Application::APP_ID, 'installed_version', '');
-
-		return md5((string)json_encode([$version, $id, $names, $files]));
-	}//end keyFor()
+		return $files;
+	}//end fileStamps()
 
 	/**
 	 * The declarations kept under this key, or null when none are.
@@ -129,9 +140,9 @@ final class ShellDeclarationStore {
 	 *
 	 * @return array<string, string>|null The declarations.
 	 */
-	private function kept(string $key): ?array {
+	private function kept(string $key): array|null {
 		$stored = json_decode($this->config->getAppValue(Application::APP_ID, self::STORE_KEY, ''), true);
-		if (is_array($stored) === false || ($stored['key'] ?? null) !== $key || is_array($stored['declarations'] ?? null) === false) {
+		if ($this->isStoredFor(stored: $stored, key: $key) === false) {
 			return null;
 		}
 
@@ -146,6 +157,20 @@ final class ShellDeclarationStore {
 
 		return $declarations;
 	}//end kept()
+
+	/**
+	 * Whether a stored value is the one kept under this key.
+	 *
+	 * @param mixed $stored The decoded stored value.
+	 * @param string $key The key.
+	 *
+	 * @return bool True when it carries this key and a declarations list.
+	 *
+	 * @psalm-assert-if-true array{declarations: array<mixed>} $stored
+	 */
+	private function isStoredFor(mixed $stored, string $key): bool {
+		return is_array($stored) === true && ($stored['key'] ?? null) === $key && is_array($stored['declarations'] ?? null) === true;
+	}//end isStoredFor()
 
 	/**
 	 * Keep freshly resolved declarations; a failed write only means the next read resolves again.

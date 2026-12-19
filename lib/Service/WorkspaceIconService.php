@@ -149,17 +149,7 @@ class WorkspaceIconService {
 	 */
 	public function store(string $kind, string $bytes, string $name = ''): array {
 		$this->known(kind: $kind);
-		if (strlen($bytes) > self::MAX_BYTES) {
-			throw new AppBrandException(reason: AppBrandException::TOO_LARGE, status: 413);
-		}
-
-		$mime = $this->sniffer->type(bytes: $bytes);
-		if ($mime === null || in_array($mime, self::KINDS[$kind], true) === false
-			|| ($mime === 'image/svg+xml' && $this->sniffer->isSafeSvg(svg: $bytes) === false)
-			|| ($kind === 'touch-icon' && $this->isSquareEnough(bytes: $bytes) === false)
-		) {
-			throw new AppBrandException(reason: AppBrandException::BAD_IMAGE);
-		}
+		$mime = $this->acceptedMime(kind: $kind, bytes: $bytes);
 
 		$this->remove(kind: $kind);
 		$this->folder()->newFile($kind . '.' . self::EXTENSIONS[$mime], $bytes);
@@ -172,6 +162,44 @@ class WorkspaceIconService {
 
 		return ['kind' => $kind, 'mime' => $mime, 'size' => strlen($bytes), 'name' => $name];
 	}//end store()
+
+	/**
+	 * The type of an image this kind accepts.
+	 *
+	 * @param string $kind `mobile-logo` or `touch-icon`.
+	 * @param string $bytes The image.
+	 *
+	 * @return string The accepted MIME type.
+	 *
+	 * @throws AppBrandException 413 when too large, 422 when not an accepted image.
+	 */
+	private function acceptedMime(string $kind, string $bytes): string {
+		if (strlen($bytes) > self::MAX_BYTES) {
+			throw new AppBrandException(reason: AppBrandException::TOO_LARGE, status: 413);
+		}
+
+		$mime = $this->sniffer->type(bytes: $bytes);
+		if ($mime === null || in_array($mime, self::KINDS[$kind], true) === false
+			|| $this->unsafeImage(kind: $kind, bytes: $bytes) === true
+		) {
+			throw new AppBrandException(reason: AppBrandException::BAD_IMAGE);
+		}
+
+		return $mime;
+	}//end acceptedMime()
+
+	/**
+	 * Whether an image of an accepted type is still refused: an SVG that is not safe, or a touch icon that is not square enough.
+	 *
+	 * @param string $kind `mobile-logo` or `touch-icon`.
+	 * @param string $bytes The image.
+	 *
+	 * @return bool True when the image is refused.
+	 */
+	private function unsafeImage(string $kind, string $bytes): bool {
+		return ($this->sniffer->type(bytes: $bytes) === 'image/svg+xml' && $this->sniffer->isSafeSvg(svg: $bytes) === false)
+			|| ($kind === 'touch-icon' && $this->isSquareEnough(bytes: $bytes) === false);
+	}//end unsafeImage()
 
 	/**
 	 * Read an image.

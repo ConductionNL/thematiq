@@ -59,9 +59,9 @@ final class LoginParts {
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-login-card-may-list-the-parts-of-the-workplace
 	 */
-	public static function fromSource(array $source, string $language): ?array {
+	public static function fromSource(array $source, string $language): array|null {
 		$parts = ($source['parts'] ?? null);
-		if (is_array($parts) === false || array_is_list($parts) === false) {
+		if (self::isList(parts: $parts) === false) {
 			return null;
 		}
 
@@ -75,6 +75,19 @@ final class LoginParts {
 
 		return $picked;
 	}//end fromSource()
+
+	/**
+	 * Whether a value is a list.
+	 *
+	 * @param mixed $parts The value.
+	 *
+	 * @return bool True for a list.
+	 *
+	 * @psalm-assert-if-true array<int, mixed> $parts
+	 */
+	private static function isList(mixed $parts): bool {
+		return is_array($parts) === true && array_is_list($parts) === true;
+	}//end isList()
 
 	/**
 	 * One part in a language, or null when it has no label there or no valid icon.

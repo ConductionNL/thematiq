@@ -40,13 +40,7 @@ final class ManifestTokenSetChain {
 	 * @spec openspec/changes/token-set-inheritance/tasks.md#task-3.1
 	 */
 	public function members(string $appPath, string $setId): array {
-		$parents = [];
-		foreach ((new TokenSetManifestFile())->entries(appPath: $appPath) as $entry) {
-			if (is_array($entry) === true && is_string($entry['id'] ?? null) === true) {
-				$parents[$entry['id']] = ($entry['extends'] ?? null);
-			}
-		}
-
+		$parents = $this->parentMap(appPath: $appPath);
 		$chain = [$setId];
 		$current = $setId;
 		for ($depth = 0; $depth < TokenSetChain::MAX_DEPTH; $depth++) {
@@ -61,4 +55,24 @@ final class ManifestTokenSetChain {
 
 		return $chain;
 	}//end members()
+
+	/**
+	 * Each manifest set id with the id it extends (or null).
+	 *
+	 * @param string $appPath The app root.
+	 *
+	 * @return array<string, mixed> The parent per set id.
+	 *
+	 * @spec openspec/changes/token-set-inheritance/tasks.md#task-3.1
+	 */
+	private function parentMap(string $appPath): array {
+		$parents = [];
+		foreach ((new TokenSetManifestFile())->entries(appPath: $appPath) as $entry) {
+			if (is_array($entry) === true && is_string($entry['id'] ?? null) === true) {
+				$parents[$entry['id']] = ($entry['extends'] ?? null);
+			}
+		}
+
+		return $parents;
+	}//end parentMap()
 }//end class

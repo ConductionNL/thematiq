@@ -70,25 +70,62 @@ final class LoginWidgetWindow {
 	 *
 	 * @return DateTimeImmutable|null The moment.
 	 */
-	private static function moment(mixed $value, bool $endOfDay): ?DateTimeImmutable {
-		if (is_string($value) === false || preg_match('/^\d{4}-\d{2}-\d{2}([T ][0-9:.]+(Z|[+-]\d{2}:?\d{2})?)?$/', $value) !== 1) {
+	private static function moment(mixed $value, bool $endOfDay): DateTimeImmutable|null {
+		if (self::wellFormed(value: $value) === false) {
 			return null;
 		}
 
-		try {
-			$moment = new DateTimeImmutable($value);
-		} catch (Exception) {
+		$moment = self::parse(value: (string)$value);
+		if ($moment === null) {
 			return null;
 		}
 
-		if (strlen($value) === 10) {
-			if ($endOfDay === true) {
-				return $moment->setTime(23, 59, 59);
-			}
-
-			return $moment->setTime(0, 0);
+		if (strlen((string)$value) === 10) {
+			return self::dayBoundary(moment: $moment, endOfDay: $endOfDay);
 		}
 
 		return $moment;
 	}//end moment()
+
+	/**
+	 * Whether a value is a string shaped like an ISO date or moment.
+	 *
+	 * @param mixed $value The configured value.
+	 *
+	 * @return bool True for a well-formed value.
+	 */
+	private static function wellFormed(mixed $value): bool {
+		return is_string($value) === true && preg_match('/^\d{4}-\d{2}-\d{2}([T ][0-9:.]+(Z|[+-]\d{2}:?\d{2})?)?$/', $value) === 1;
+	}//end wellFormed()
+
+	/**
+	 * Parse an ISO date or moment.
+	 *
+	 * @param string $value The well-formed value.
+	 *
+	 * @return DateTimeImmutable|null The moment, or null when it does not parse.
+	 */
+	private static function parse(string $value): DateTimeImmutable|null {
+		try {
+			return new DateTimeImmutable($value);
+		} catch (Exception) {
+			return null;
+		}
+	}//end parse()
+
+	/**
+	 * A bare date's last or first second.
+	 *
+	 * @param DateTimeImmutable $moment The start of the day.
+	 * @param bool $endOfDay Whether the day's last second is wanted.
+	 *
+	 * @return DateTimeImmutable The moment.
+	 */
+	private static function dayBoundary(DateTimeImmutable $moment, bool $endOfDay): DateTimeImmutable {
+		if ($endOfDay === true) {
+			return $moment->setTime(23, 59, 59);
+		}
+
+		return $moment->setTime(0, 0);
+	}//end dayBoundary()
 }//end class

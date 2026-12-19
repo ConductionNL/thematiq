@@ -169,18 +169,7 @@ class SearchPlaceholderService {
 	 */
 	public function inject(?string $appId): void {
 		try {
-			$text = $this->placeholderFor(appId: $appId);
-			$pages = $this->pagePlaceholders();
-			if ($text === null && $pages === []) {
-				return;
-			}
-
-			$this->initialState->provideInitialState(self::STATE_KEY, ($text ?? ''));
-			if ($pages !== []) {
-				$this->initialState->provideInitialState(self::PAGES_STATE_KEY, $pages);
-			}
-
-			$this->emitScript();
+			$this->provideWords(appId: $appId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: the search field words failed for this render; the field keeps Nextcloud\'s words.',
@@ -188,6 +177,28 @@ class SearchPlaceholderService {
 			);
 		}
 	}//end inject()
+
+	/**
+	 * Provide the words and the pages' words as initial state, and emit the script, when there are any.
+	 *
+	 * @param string|null $appId The app being rendered.
+	 *
+	 * @return void
+	 */
+	private function provideWords(string|null $appId): void {
+		$text = $this->placeholderFor(appId: $appId);
+		$pages = $this->pagePlaceholders();
+		if ($text === null && $pages === []) {
+			return;
+		}
+
+		$this->initialState->provideInitialState(self::STATE_KEY, ($text ?? ''));
+		if ($pages !== []) {
+			$this->initialState->provideInitialState(self::PAGES_STATE_KEY, $pages);
+		}
+
+		$this->emitScript();
+	}//end provideWords()
 
 	/**
 	 * The theme's entries for page addresses: a key that starts with `/` names
@@ -227,19 +238,29 @@ class SearchPlaceholderService {
 				continue;
 			}
 
-			if (is_string($text) === true && trim($text) !== '') {
-				$map[$key] = trim($text);
-				continue;
-			}
-
-			$languages = $this->languageMap(value: $text);
-			if ($languages !== []) {
-				$map[$key] = $languages;
+			$entry = $this->entryFor(text: $text);
+			if ($entry !== []) {
+				$map[$key] = $entry;
 			}
 		}
 
 		return $map;
 	}//end themeMap()
+
+	/**
+	 * One stored entry: its text when it is a filled string, else its filled language map.
+	 *
+	 * @param mixed $text The stored entry.
+	 *
+	 * @return string|array<string, string> The text or the map; an empty array for none.
+	 */
+	private function entryFor(mixed $text): string|array {
+		if (is_string($text) === true && trim($text) !== '') {
+			return trim($text);
+		}
+
+		return $this->languageMap(value: $text);
+	}//end entryFor()
 
 	/**
 	 * A language map's filled entries, keyed by language code.
@@ -257,13 +278,25 @@ class SearchPlaceholderService {
 
 		$languages = [];
 		foreach ($value as $language => $words) {
-			if (is_string($language) === true && is_string($words) === true && trim($words) !== '') {
+			if ($this->isFilled(language: $language, words: $words) === true) {
 				$languages[$language] = trim($words);
 			}
 		}
 
 		return $languages;
 	}//end languageMap()
+
+	/**
+	 * Whether a language map entry has a language code and words.
+	 *
+	 * @param mixed $language The key.
+	 * @param mixed $words    The value.
+	 *
+	 * @return bool True for a filled entry.
+	 */
+	private function isFilled(mixed $language, mixed $words): bool {
+		return is_string($language) === true && is_string($words) === true && trim($words) !== '';
+	}//end isFilled()
 
 	/**
 	 * The words of one entry: a source string through the app's catalogue, or

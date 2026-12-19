@@ -276,17 +276,30 @@ class Capabilities implements IPublicCapability {
 			return $cached;
 		}
 
-		$storedKey = $this->storedLevelKey(set: $set);
-		$level = $this->storedLevel(storedKey: $storedKey);
-		if ($level === null) {
-			$level = $this->auditWcagLevel(set: $set, designSystemId: (string)$designSystemId);
-			$this->storeLevel(storedKey: $storedKey, level: $level);
-		}
-
+		$level = $this->storedOrAudited(set: $set, designSystemId: (string)$designSystemId);
 		$this->cache->set(key: $cacheKey, value: $level, ttl: self::WCAG_CACHE_TTL);
 
 		return $level;
 	}//end computeWcagLevel()
+
+	/**
+	 * A set's level from appconfig, or audited now and kept there for the next miss.
+	 *
+	 * @param CapabilityTokenSet $set The active set and its manifest entry.
+	 * @param string $designSystemId The set's design system.
+	 *
+	 * @return string One of `AAA`, `AA` or `fail`.
+	 */
+	private function storedOrAudited(CapabilityTokenSet $set, string $designSystemId): string {
+		$storedKey = $this->storedLevelKey(set: $set);
+		$level = $this->storedLevel(storedKey: $storedKey);
+		if ($level === null) {
+			$level = $this->auditWcagLevel(set: $set, designSystemId: $designSystemId);
+			$this->storeLevel(storedKey: $storedKey, level: $level);
+		}
+
+		return $level;
+	}//end storedOrAudited()
 
 	/**
 	 * The key a shipped set's level is kept under in appconfig, or null for a custom set.
@@ -305,7 +318,7 @@ class Capabilities implements IPublicCapability {
 	 *
 	 * @spec openspec/specs/theming-capability/spec.md
 	 */
-	private function storedLevelKey(CapabilityTokenSet $set): ?string {
+	private function storedLevelKey(CapabilityTokenSet $set): string|null {
 		if (str_starts_with(haystack: $set->id, needle: 'custom-') === true || ($set->meta['custom'] ?? false) === true) {
 			return null;
 		}
@@ -332,7 +345,7 @@ class Capabilities implements IPublicCapability {
 	 *
 	 * @spec openspec/specs/theming-capability/spec.md
 	 */
-	private function storedLevel(?string $storedKey): ?string {
+	private function storedLevel(string|null $storedKey): string|null {
 		if ($storedKey === null) {
 			return null;
 		}

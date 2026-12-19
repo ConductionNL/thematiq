@@ -102,7 +102,7 @@ class ThemeVersionRestoreService implements ThemeVersionRestoreServiceInterface 
 	 *
 	 * @spec openspec/specs/theme-versions/spec.md
 	 */
-	public function restore(string $id, ?string $actor = null): ?array {
+	public function restore(string $id, string|null $actor = null): array|null {
 		$preview = $this->preview(id: $id);
 		if ($preview === null) {
 			return null;
@@ -120,15 +120,26 @@ class ThemeVersionRestoreService implements ThemeVersionRestoreServiceInterface 
 			return array_merge($preview, ['applied' => false, 'errors' => ($result['errors'] ?? [])]);
 		}
 
-		$context = ['old' => $before, 'new' => $id];
-		if ($actor !== null) {
-			$context['actor'] = $actor;
-		}
-
-		$this->audit->log(action: 'version_restored', context: $context);
+		$this->audit->log(action: 'version_restored', context: self::restoredContext(change: ['old' => $before, 'new' => $id], actor: $actor));
 
 		return array_merge($preview, ['applied' => true]);
 	}//end restore()
+
+	/**
+	 * The audit context of a restore: the version before and after, and the actor when one is named.
+	 *
+	 * @param array{old: string|null, new: string} $change The version ids.
+	 * @param string|null $actor The actor to record instead of the session user, or null.
+	 *
+	 * @return array<string, string|null> The context.
+	 */
+	private static function restoredContext(array $change, ?string $actor): array {
+		if ($actor !== null) {
+			$change['actor'] = $actor;
+		}
+
+		return $change;
+	}//end restoredContext()
 
 	/**
 	 * The scalar and list config fields that differ.

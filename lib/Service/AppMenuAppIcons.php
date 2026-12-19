@@ -98,7 +98,7 @@ class AppMenuAppIcons {
 	 *
 	 * @return array{path: string, stroke?: float}|null The icon, or null.
 	 */
-	private static function icon(mixed $id, mixed $row): ?array {
+	private static function icon(mixed $id, mixed $row): array|null {
 		if (is_array($row) === false) {
 			return null;
 		}
@@ -152,7 +152,7 @@ class AppMenuAppIcons {
 	 *
 	 * @return float|null The width.
 	 */
-	private static function stroke(mixed $value): ?float {
+	private static function stroke(mixed $value): float|null {
 		if ((is_int($value) === false && is_float($value) === false) || $value < self::STROKE[0] || $value > self::STROKE[1]) {
 			return null;
 		}

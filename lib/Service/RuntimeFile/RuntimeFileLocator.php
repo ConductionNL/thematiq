@@ -194,11 +194,22 @@ class RuntimeFileLocator {
 	 *
 	 * @spec openspec/specs/runtime-file-storage/spec.md
 	 */
-	public function read(string $name): ?string {
+	public function read(string $name): string|null {
 		if ($this->inStore(name: $name) === true) {
 			return $this->store->read(name: $name);
 		}
 
+		return $this->readShipped(name: $name);
+	}//end read()
+
+	/**
+	 * Read a shipped file.
+	 *
+	 * @param string $name An app-relative name.
+	 *
+	 * @return string|null The content, or null when the app does not ship it.
+	 */
+	private function readShipped(string $name): string|null {
 		$path = (new AppFilePath())->join(root: $this->appPath(), name: $name);
 		if ($path === null || $this->isShipped(name: $name) === false) {
 			return null;
@@ -210,7 +221,7 @@ class RuntimeFileLocator {
 		}
 
 		return $content;
-	}//end read()
+	}//end readShipped()
 
 	/**
 	 * The names in one directory, shipped and runtime, without duplicates.

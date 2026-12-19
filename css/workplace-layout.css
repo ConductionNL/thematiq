@@ -71,17 +71,10 @@ body#body-login::before {
  * loaded with this sheet on every render that is not a user's page. */
 
 /*
- * THE TOP BAR (the DqHeader board).
- *
- * 68px high: Nextcloud sizes the bar AND the offset of everything under it
- * from `--header-height`, so the one variable moves both. The app grid
- * button is a 40px square on the workspace colour, controls' radius.
- * The search field is a 44px pill on the workspace colour with a hairline
- * edge and a regular-weight muted label; Nextcloud draws it as a translucent
- * dark bar with a bold label, which is the look of its coloured header.
- *
- * `--button-size` is what the library's icon-only button reads for its
- * width and minimum width, so the square is said through it.
+ * THE TOP BAR (DqHeader board). 68px: Nextcloud sizes the bar and the
+ * offset under it from `--header-height`. The app grid is a 40px square
+ * (`--button-size`), the search a 44px pill with a hairline and a muted
+ * label, on the workspace colour; a coloured bar sets --thematiq-bar-*.
  */
 body:not(#body-login) {
 	--tq-row: 34px;
@@ -105,24 +98,31 @@ body:not(#body-login) {
 	margin-inline: 4px;
 	border-radius: var(--border-radius-element) !important;
 	background-color: var(
-		--nldesign-component-content-surface-background-color,
-		var(--color-background-hover)
+		--thematiq-bar-control-background,
+		var(
+			--nldesign-component-content-surface-background-color,
+			var(--color-background-hover)
+		)
 	) !important;
 }
 
 :where(body:not(#body-login)) #header .unified-search-menu .header-menu__trigger,
 :where(body:not(#body-login)) #header .unified-search-menu button,
 :where(body:not(#body-login)) #header .unified-search__button {
-	height: 44px !important;
-	min-height: 44px !important;
+	height: var(--thematiq-bar-field-height, 44px) !important;
+	min-height: var(--thematiq-bar-field-height, 44px) !important;
 	max-width: 560px !important;
-	border: 1px solid var(--color-border-maxcontrast) !important;
-	border-radius: 22px !important;
+	border: 1px solid
+		var(--thematiq-bar-field-border, var(--color-border-maxcontrast)) !important;
+	border-radius: var(--thematiq-bar-field-radius, 22px) !important;
 	background-color: var(
-		--nldesign-component-content-surface-background-color,
-		var(--color-background-hover)
+		--thematiq-bar-field,
+		var(
+			--nldesign-component-content-surface-background-color,
+			var(--color-background-hover)
+		)
 	) !important;
-	color: var(--color-text-maxcontrast) !important;
+	color: var(--thematiq-bar-muted, var(--color-text-maxcontrast)) !important;
 	font-weight: 400 !important;
 }
 
@@ -147,18 +147,11 @@ body:not(#body-login) {
  * THE STANDARD APPS: CARDS ON THE SURFACE (the DqTokens board;
  * openspec/changes/workplace-layout-standard-apps/specs/workplace-layout/spec.md).
  *
- * The workplace is a grey surface with white cards on it: the container
- * radius, a hairline, the cards' shadow colour. The NL Design sheet gives the
- * dashboard's panels the controls' radius and the page title size; here they
- * take the container radius and the card title size
- * (`--nldesign-component-heading-3-font-size`, 18px on Zuiddrecht). The Files
- * list becomes one card: the shared sheet paints its sticky header and footer
- * rows and the README block with the SURFACE colour so they do not show as
- * strips on it (thematiq#1061); inside a card they take the card's own
- * background again, from selectors that outrank the shared ones by one class.
- * The settings sections, the personal settings block and the profile section
- * are cards too. The theme picker's token set select is 44px high, the
- * height of the workplace's controls.
+ * White cards on a grey surface: container radius, a hairline, the cards'
+ * shadow colour, card title size (`--nldesign-component-heading-3-font-size`).
+ * The Files list is one card: its sticky head, foot and README rows take the
+ * card's background again (thematiq#1061). Settings sections, the personal
+ * settings block and the profile are cards too; the token set select is 44px.
  */
 :where(body:not(#body-login)) #content.app-dashboard .panel {
 	border: 1px solid var(--color-border) !important;
@@ -412,24 +405,32 @@ body:not(#body-login) {
 		}
 
 		& .app-navigation-entry-link {
-			gap: 10px;
-			font-size: 14px;
-			font-weight: 400;
+			gap: var(--thematiq-nav-gap, 10px);
+			font-size: var(--thematiq-nav-font-size, 14px);
+			font-weight: var(--thematiq-nav-font-weight, 400);
 		}
 
 		& .app-navigation-entry-icon {
 			width: 16px;
 			min-width: 16px;
+			color: var(--thematiq-nav-icon-color, inherit);
 		}
 
 		& .app-navigation-entry__name {
-			font-size: 14px;
-			font-weight: 400;
-			line-height: var(--tq-row);
+			font-size: var(--thematiq-nav-font-size, 14px);
+			font-weight: var(--thematiq-nav-font-weight, 400);
+			line-height: var(--thematiq-nav-row, var(--tq-row));
+		}
+
+		& .app-navigation-entry.active {
+			border-radius: var(
+				--thematiq-nav-active-radius,
+				var(--thematiq-nav-radius, var(--border-radius-element, 8px))
+			);
 		}
 
 		& .app-navigation-entry.active .app-navigation-entry__name {
-			font-weight: 600;
+			font-weight: var(--thematiq-nav-active-weight, 600);
 		}
 
 		& .app-navigation-entry-wrapper + .app-navigation-entry-wrapper {
@@ -653,18 +654,14 @@ body:not(#body-login) {
 }
 
 /*
- * The navigation rail, one mechanism (REQ-TQSS-004). Whether an app's
- * navigation folds is the app's own choice, declared, never a list of app
- * names here: an app that declares `--thematiq-nav-fold: sidebar` (on :root
- * from its sheet, or on the body) folds while its sidebar is open, by the
- * rule below; an app sheet may instead set `--thematiq-rail: 1` on its
- * content element in another state its board folds (Mail: a conversation is
- * open). An app that declares nothing keeps its full navigation. From 1024px the
- * navigation keeps a 64px column and its list lies over the content, folded
- * to icons with a small label under each. Focus or an open menu unfolds it at
- * once, the pointer after 200ms (at once with reduced motion): a registered
- * property the folded rules query, as a hover delay is no selector. Without
- * style queries the column stays unfolded.
+ * The navigation rail, one mechanism (REQ-TQSS-004). An app chooses to fold,
+ * never a list of names here: `--thematiq-nav-fold: sidebar` folds while its
+ * sidebar is open; `--thematiq-rail: 1` on its content folds another state
+ * (Mail: an open conversation). From 1024px the folded navigation keeps a 64px
+ * column, its list over the content as icons with a label under each. Focus
+ * or an open menu unfolds it at once, the pointer after 200ms (at once with
+ * reduced motion), through a registered property. Without style queries the
+ * column stays unfolded.
  */
 @property --thematiq-rail {
 	syntax: '<integer>';

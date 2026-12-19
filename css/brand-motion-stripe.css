@@ -23,7 +23,7 @@
  *
  * The defaults are Zuiddrecht's: 500 ms, cubic-bezier(.2, .7, .2, 1), from the
  * left. `--brand-motion-kind` names the engine's other motions (mark, frame,
- * grid, drop); a set whose kind is not `stripe` leaves this one to them.
+ * grid, label, drop); a set whose kind is not `stripe` leaves this one to them.
  */
 #body-login div[class*='login-box__wrapper']::before {
 	transform-origin: var(--brand-motion-origin-x, 0%)
@@ -50,6 +50,12 @@
 }
 
 @container style(--brand-motion-kind: grid) {
+	#body-login div[class*='login-box__wrapper']::before {
+		animation: none;
+	}
+}
+
+@container style(--brand-motion-kind: label) {
 	#body-login div[class*='login-box__wrapper']::before {
 		animation: none;
 	}

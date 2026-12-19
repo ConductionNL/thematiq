@@ -124,7 +124,7 @@ describe('the DqHeader bar', () => {
 				`${BAR} ${id}.header-menu--opened .header-menu__trigger`,
 			].forEach((selector) => {
 				expect(declsOf(selector)['background-color'], selector).toBe(
-					'var(--color-background-hover) !important',
+					'var( --thematiq-bar-raised, var(--color-background-hover) ) !important',
 				)
 			})
 			expect(
@@ -353,7 +353,7 @@ describe('the search field on Nextcloud 35', () => {
 		})
 		expect(declsOf(`${BAR} .unified-search-input__resting`)).toMatchObject({
 			transform: 'none',
-			color: 'var(--color-text-maxcontrast)',
+			color: 'var(--thematiq-bar-muted, var(--color-text-maxcontrast))',
 		})
 		expect(declsOf(`${BAR} .unified-search-input__resting svg`)).toMatchObject({
 			width: 'var(--search-icon-size)',

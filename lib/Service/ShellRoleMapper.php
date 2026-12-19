@@ -431,7 +431,7 @@ class ShellRoleMapper {
 	 *
 	 * @return string The deep colour.
 	 */
-	private function deeper(?string $candidate, string $base): string {
+	private function deeper(string|null $candidate, string $base): string {
 		$baseRgb = $this->colours->parseColor(value: $base);
 		if ($candidate !== null) {
 			$candidateRgb = $this->colours->parseColor(value: $candidate);

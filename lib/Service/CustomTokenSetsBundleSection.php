@@ -356,28 +356,51 @@ class CustomTokenSetsBundleSection {
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
-	private function originOf(array $set): ?array {
+	private function originOf(array $set): array|null {
 		$origin = ($set['origin'] ?? null);
-		$kind = null;
-		if (is_array($origin) === true) {
-			$kind = ($origin['kind'] ?? null);
-		}
+		$kind = $this->originKind(origin: $origin);
 
 		if ($kind === 'colours' || $kind === 'gallery') {
 			return ['kind' => $kind];
 		}
 
 		if ($kind === 'file') {
-			$input = ($origin['input'] ?? '');
-			if (in_array($input, ['A', 'B', 'C', 'D'], true) === false) {
-				$input = '';
-			}
-
-			return ['kind' => 'file', 'input' => $input];
+			return ['kind' => 'file', 'input' => $this->fileInput(origin: $origin)];
 		}
 
 		return null;
 	}//end originOf()
+
+	/**
+	 * The kind a raw origin names.
+	 *
+	 * @param mixed $origin The raw origin.
+	 *
+	 * @return mixed The kind as written, or null when the origin is not an object.
+	 */
+	private function originKind(mixed $origin): mixed {
+		if (is_array($origin) === false) {
+			return null;
+		}
+
+		return ($origin['kind'] ?? null);
+	}//end originKind()
+
+	/**
+	 * The input a file origin names: one of A to D, else an empty string.
+	 *
+	 * @param mixed $origin The raw origin of kind `file`.
+	 *
+	 * @return mixed The input.
+	 */
+	private function fileInput(mixed $origin): mixed {
+		$input = ($origin['input'] ?? '');
+		if (in_array($input, ['A', 'B', 'C', 'D'], true) === false) {
+			return '';
+		}
+
+		return $input;
+	}//end fileInput()
 
 	/**
 	 * Write every resolved custom set.

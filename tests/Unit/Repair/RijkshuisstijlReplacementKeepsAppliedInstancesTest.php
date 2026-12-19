@@ -15,6 +15,10 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Repair;
 
 use DateTime;
+use OCA\Thematiq\Service\CssVarResolver;
+use OCA\Thematiq\Service\TokenSetEntryBuilder;
+use OCA\Thematiq\Service\TokenSetShippedWarnings;
+use OCA\Thematiq\Service\TokenSetWarningsCache;
 use OCA\Thematiq\Repair\RecordRestrictedSetsAwaitingConfirmation;
 use OCA\Thematiq\Service\ActiveTokenSetService;
 use OCA\Thematiq\Service\CompiledJsonFile;
@@ -58,6 +62,10 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(CompiledJsonFile::class)]
 #[UsesClass(DecodedJsonFile::class)]
 #[UsesClass(\OCA\Thematiq\Service\TokenSetCatalogueLevel::class)]
+#[UsesClass(CssVarResolver::class)]
+#[UsesClass(TokenSetEntryBuilder::class)]
+#[UsesClass(TokenSetShippedWarnings::class)]
+#[UsesClass(TokenSetWarningsCache::class)]
 class RijkshuisstijlReplacementKeepsAppliedInstancesTest extends TestCase {
 
 	use RestrictedSetFixture;

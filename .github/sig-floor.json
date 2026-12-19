@@ -7,7 +7,7 @@
   "lizard": "1.24.3"
  },
  "unit_reader": 2,
- "measured_at": "aa3614dbd22dce1280ed2d315e4182fc584d6092",
+ "measured_at": "5542fb009ca1f2927c871eb09a52fe2b78203573",
  "checks": [
   "javascript duplication",
   "javascript unit_complexity >10",

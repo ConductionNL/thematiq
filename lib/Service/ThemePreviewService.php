@@ -298,7 +298,7 @@ class ThemePreviewService {
 	 *
 	 * @throws RestrictedSetNotConfirmedException When the previewed set lost its confirmation.
 	 */
-	private function adminPreview(string $uid, string $activeTokenSet): ?array {
+	private function adminPreview(string $uid, string $activeTokenSet): array|null {
 		$previewTokenSet = $this->config->getUserValue($uid, Application::APP_ID, self::USER_KEY_TOKEN_SET, '');
 		if ($previewTokenSet === '') {
 			return null;

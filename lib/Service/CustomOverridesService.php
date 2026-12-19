@@ -318,29 +318,50 @@ class CustomOverridesService {
 	 *
 	 * @return array<string, string> Token => dark value.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) - TokenRegistry uses static methods by design
-	 *
 	 * @spec openspec/specs/token-editor-ui/spec.md#requirement-each-colour-token-has-an-optional-dark-value
 	 */
-	private function setDark(?string $tokenSet): array {
+	private function setDark(string|null $tokenSet): array {
 		$setId = $this->setId(tokenSet: $tokenSet);
 		if ($setId === null) {
 			return [];
 		}
 
 		$declared = (new SetFileReader())->darkDeclarations(appPath: dirname(__DIR__, 2), id: $setId, store: $this->storage->store);
+
+		return $this->mappedDark(declared: $declared);
+	}//end setDark()
+
+	/**
+	 * The declared dark value of each editor token that takes one.
+	 *
+	 * @param array<string, string> $declared The set's dark declarations by CSS variable.
+	 *
+	 * @return array<string, string> Token => dark value.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - TokenRegistry uses static methods by design
+	 */
+	private function mappedDark(array $declared): array {
 		$dark = [];
 		foreach (TokenRegistry::getTokens() as $name => $meta) {
 			$token = TokenRegistry::mappedToken(tokenName: $name);
-			if ($token !== null && isset($declared[$token]) === true
-				&& ($meta['settable'] ?? false) !== true && $this->values->hasDarkValue(meta: $meta) === true
-			) {
+			if ($token !== null && isset($declared[$token]) === true && $this->takesDark(meta: $meta) === true) {
 				$dark[$name] = $declared[$token];
 			}
 		}
 
 		return $dark;
-	}//end setDark()
+	}//end mappedDark()
+
+	/**
+	 * Whether a token keeps a dark value of its own: not settable, and one the registry knows.
+	 *
+	 * @param array<string, mixed> $meta The token's registry entry.
+	 *
+	 * @return bool True when it takes one.
+	 */
+	private function takesDark(array $meta): bool {
+		return ($meta['settable'] ?? false) !== true && $this->values->hasDarkValue(meta: $meta) === true;
+	}//end takesDark()
 
 	/**
 	 * The set a call is about: the one named, else the instance's active set.

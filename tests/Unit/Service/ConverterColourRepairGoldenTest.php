@@ -50,6 +50,9 @@ use Random\Randomizer;
  * @uses   \OCA\Thematiq\Service\ColourRgba
  * @uses   \OCA\Thematiq\Service\ComponentRepairRun
  * @uses   \OCA\Thematiq\Service\ContrastRepairRun
+ * @uses   \OCA\Thematiq\Service\ContrastActionCheck
+ * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
+ * @uses   \OCA\Thematiq\Service\CssVarResolver
  */
 class ConverterColourRepairGoldenTest extends TestCase {
 

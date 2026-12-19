@@ -55,7 +55,7 @@ export default defineConfig({
 	//
 	// The cap is per Playwright process, so per shard, and every shard leg has
 	// its own 45-minute job. CI splits the suite over 8 legs (`e2e-shards` in
-	// code-quality.yml), and Playwright balances them by test COUNT, not
+	// .github/workflow-sync.yml), and Playwright balances them by test COUNT, not
 	// duration. Measured in run 37453545530: about 47 minutes of tests in all,
 	// the slowest leg 10.9 minutes of tests (13.2 for the whole job), well
 	// inside 38m.

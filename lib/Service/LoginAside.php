@@ -79,19 +79,13 @@ final class LoginAside {
 	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
 	 */
 	public static function figures(mixed $listed, string $language): array {
-		$figures = [];
 		if (is_array($listed) === false || array_is_list($listed) === false) {
-			return $figures;
+			return [];
 		}
 
-		foreach ($listed as $figure) {
-			$one = self::figure(figure: $figure, language: $language);
-			if ($one !== null && count($figures) < self::MAX_FIGURES) {
-				$figures[] = $one;
-			}
-		}
+		$figures = array_map(static fn (mixed $figure): array|null => self::figure(figure: $figure, language: $language), $listed);
 
-		return $figures;
+		return array_slice(array_values(array_filter($figures, static fn (array|null $one): bool => $one !== null)), 0, self::MAX_FIGURES);
 	}//end figures()
 
 	/**
@@ -101,13 +95,15 @@ final class LoginAside {
 	 * @param string $language The request's language.
 	 *
 	 * @return array<string, string>|null The figure's value, and its label and caption when given.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the login copy rules.
 	 */
 	private static function figure(mixed $figure, string $language): ?array {
 		if (is_array($figure) === false) {
 			return null;
 		}
 
-		$picked = self::picked(values: $figure, keys: ['label', 'value', 'caption'], language: $language);
+		$picked = CopyValues::pickedKeys(values: $figure, spec: ['keys' => ['label', 'value', 'caption'], 'language' => $language]);
 		if (isset($picked['value']) === false) {
 			return null;
 		}
@@ -124,40 +120,19 @@ final class LoginAside {
 	 * @return array<string, string>|null The feature's title, and its eyebrow and text when given.
 	 *
 	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the login copy rules.
 	 */
 	public static function feature(mixed $feature, string $language): ?array {
 		if (is_array($feature) === false) {
 			return null;
 		}
 
-		$picked = self::picked(values: $feature, keys: ['eyebrow', 'title', 'text'], language: $language);
+		$picked = CopyValues::pickedKeys(values: $feature, spec: ['keys' => ['eyebrow', 'title', 'text'], 'language' => $language]);
 		if (isset($picked['title']) === false) {
 			return null;
 		}
 
 		return $picked;
 	}//end feature()
-
-	/**
-	 * The given keys that have a value in the page's language.
-	 *
-	 * @param array<array-key, mixed> $values The entry.
-	 * @param list<string> $keys The keys to read, in order.
-	 * @param string $language The request's language.
-	 *
-	 * @return array<string, string> The picked values.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the pure value rules shared by the login copy.
-	 */
-	private static function picked(array $values, array $keys, string $language): array {
-		$picked = [];
-		foreach ($keys as $key) {
-			$value = CopyValues::pick(value: ($values[$key] ?? null), language: $language);
-			if ($value !== null) {
-				$picked[$key] = $value;
-			}
-		}
-
-		return $picked;
-	}//end picked()
 }//end class

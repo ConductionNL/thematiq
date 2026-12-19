@@ -75,6 +75,8 @@
 	--officeeu-color-soft: #EFF0F7;
 	--officeeu-color-chip: #F5F5F5;
 	--officeeu-color-ground: #F9F9F9;
+	--officeeu-color-error: #BF000F;
+	--officeeu-card-shadow: 0 2px 8px 0 rgb(2 4 52 / 5%);
 	/* Product colours of the file squares (boards officeeu/FilesGrid): EU Docs,
 	 * EU Spreadsheet, EU Presentation and images, each with its pale ground. */
 	--officeeu-product-docs: #491C84;
@@ -247,4 +249,148 @@
 	--nldesign-website-attention-color: #020434;
 	/* The workplace ground; the muted text is 6.78:1 on it. */
 	--nldesign-color-surface: #F9F9F9;
+	/* The workplace bar (design-system screens-src/officeeu/Shell.buildmap.md):
+	   navy with white on it, the controls raised on #1B1D49, the yellow EU tag
+	   for the open app, the person's initials and the focus ring; read by
+	   css/header-workplace.css, css/workplace-layout.css and the set's
+	   override sheet. */
+	--nldesign-component-header-background-color: #020434;
+	--nldesign-component-header-color: #FFFFFF;
+	--nldesign-component-header-hover-background-color: #1B1D49;
+	--thematiq-bar-control-background: transparent;
+	--thematiq-bar-raised: #1B1D49;
+	--thematiq-bar-muted: #B8B9CC;
+	--thematiq-bar-field: #1B1D49;
+	--thematiq-bar-field-border: #2E2E39;
+	/* The unread mark on the bell: a yellow dot ringed in the bar's navy. */
+	--thematiq-bell-unread: #FFE600;
+	--thematiq-bell-ring: #020434;
+	--thematiq-bell-radius: 50%;
+	--thematiq-bar-field-height: 40px;
+	--thematiq-bar-field-radius: 8px;
+	/* The search (Header board): 14px text, up to 420px next to the titled
+	   pins, shrinking with the bar. */
+	--thematiq-bar-search-size: 14px;
+	--thematiq-bar-search-titled-width: 420px;
+	--officeeu-bar: #020434;
+	--officeeu-bar-ink: #FFFFFF;
+	--officeeu-bar-soft-ink: #E4E4EF;
+	--officeeu-bar-line: #2E2E39;
+	--officeeu-bar-tag: #FFE600;
+	--officeeu-bar-tag-ink: #020434;
+	--officeeu-bar-create: #1570EF;
+	--officeeu-bar-create-hover: #175CD3;
+	/* The login card (design-system screens-src/officeeu/SignIn.buildmap.md):
+	   48px fields and button, the card's 16px corners. */
+	--thematiq-login-field-height: 48px;
+	--thematiq-login-button-height: 48px;
+	--thematiq-login-eye-size: 40px;
+	/* The device link is a quiet 40px link, not a ruled strip. */
+	--thematiq-login-device-rule: 0 solid transparent;
+	--thematiq-login-device-padding-top: 0;
+	--thematiq-login-device-margin-end: 0;
+	--thematiq-login-device-radius: 8px;
+	/* Files (design-system screens-src/officeeu/Files.buildmap.md): the New
+	   button 40px, rows 54px, the name 14px and the size and date 13px. */
+	--thematiq-files-new-height: 40px;
+	--thematiq-files-row-height: 54px;
+	--thematiq-files-name-size: 14px;
+	--thematiq-files-meta-size: 13px;
+	/* The list as a 16px card, the heads 12px semibold in the house font, the
+	   size in the house font too (no mono). */
+	--thematiq-files-card-radius: 16px;
+	--thematiq-files-head-font: 600 12px var(--font-face);
+	--thematiq-files-head-spacing: 0.04em;
+	--thematiq-files-size-family: var(--font-face);
+	/* The filters as 36px ghost buttons with a 1px grey edge, the active one
+	   on the blue tint; the row actions 40px with 8px corners; the sidebar's
+	   name 30px (Files.buildmap.md). */
+	--thematiq-files-filter-height: 36px;
+	--thematiq-files-filter-radius: 8px;
+	--thematiq-files-filter-edge: #717680;
+	--thematiq-files-filter-weight: 500;
+	--thematiq-files-filter-ink: #2E2E39;
+	--thematiq-files-filter-active-background: #EFF8FF;
+	--thematiq-files-filter-active-edge: #1570EF;
+	--thematiq-files-filter-active-ink: #175CD3;
+	--thematiq-files-action-size: 40px;
+	--thematiq-files-action-radius: 8px;
+	--thematiq-files-action-ink: #535862;
+	/* The share action sits 4px from the row menu (FilesList), not NC's 7 + 4.5. */
+	--thematiq-files-action-inline-end: 0;
+	--thematiq-files-sidebar-name-size: 18px;
+	--thematiq-files-sidebar-name-weight: 600;
+	--thematiq-files-sidebar-name-line: 1.3;
+	--thematiq-files-sidebar-name-ink: #020434;
+	--thematiq-files-sidebar-subname-font: 400 13px var(--font-face);
+	--thematiq-files-sidebar-menu-size: 44px;
+	--thematiq-files-tab-size: 14px;
+	--thematiq-files-tab-ink: #2E2E39;
+	--thematiq-files-tab-checked-ink: #175CD3;
+	--thematiq-files-tab-checked-weight: 600;
+	--thematiq-files-tab-line: #1570EF;
+	--thematiq-files-close-size: 44px;
+	--thematiq-files-close-radius: 8px;
+	--thematiq-files-chip-height: 26px;
+	--thematiq-files-chip-radius: 13px;
+	--thematiq-files-chip-background: #EFF8FF;
+	--thematiq-files-chip-ink: #175CD3;
+	--thematiq-files-chip-font: 500 13px var(--font-face);
+	/* The New menu (Files.buildmap.md): a 16px panel, 40px items, 11px captions. */
+	--thematiq-files-menu-pad: 6px;
+	--thematiq-files-menu-radius: 16px;
+	--thematiq-files-menu-edge: 1px solid var(--color-border);
+	--thematiq-files-menu-shadow: 0 2px 8px 0 rgba(2, 4, 52, 0.05);
+	--thematiq-files-menu-cap-pad: 10px 12px 4px;
+	--thematiq-files-menu-cap-font: 600 11px var(--font-face);
+	--thematiq-files-menu-cap-case: uppercase;
+	--thematiq-files-menu-item: 40px;
+	--thematiq-files-menu-item-radius: 8px;
+	--thematiq-files-menu-item-font: 500 14px var(--font-face);
+	--thematiq-files-menu-cap-track: 0.08em;
+	--thematiq-files-menu-item-ink: #2E2E39;
+	--thematiq-files-menu-sep-margin: 6px 10px;
+	--thematiq-files-menu-sep: var(--color-border);
+	--thematiq-files-menu-outer-shadow: none;
+	/* The favourite as a 16px yellow badge with a white ring, its star 10px
+	   navy, at the icon's top end (Files.buildmap.md). */
+	--thematiq-files-favorite-top: -6px;
+	--thematiq-files-favorite-end: -6px;
+	--thematiq-files-favorite-size: 16px;
+	--thematiq-files-favorite-radius: 50%;
+	--thematiq-files-favorite-background: #FFE600;
+	--thematiq-files-favorite-ring: 0 0 0 2px #FFFFFF;
+	--thematiq-files-favorite-ink: #020434;
+	--thematiq-files-favorite-glyph: 10px;
+	/* FilesEmpty: the bare blue glyph and a 600 navy title. */
+	--thematiq-files-empty-icon-edge: transparent;
+	--thematiq-files-empty-icon-ground: transparent;
+	--thematiq-files-empty-icon-ink: #1570EF;
+	--thematiq-files-empty-name-weight: 600;
+	--thematiq-files-empty-name-ink: #020434;
+	/* FilesSharing: sections on a hairline, 600 navy heads, 8px search,
+	   52px entries with 14px names and 12px lines. */
+	--thematiq-files-share-gap: 14px;
+	--thematiq-files-share-gap-after: 14px;
+	--thematiq-files-share-line: 1px solid var(--color-border);
+	--thematiq-files-share-head-weight: 600;
+	--thematiq-files-share-head-ink: #020434;
+	--thematiq-files-share-search-radius: 8px;
+	--thematiq-files-share-entry: 52px;
+	--thematiq-files-share-entry-gap: 10px;
+	--thematiq-files-share-title-size: 14px;
+	--thematiq-files-share-desc-size: 12px;
+	--thematiq-files-favorite-halo: 0;
+	--thematiq-files-favorite-grid-inset: 6px;
+	--thematiq-files-favorite-grid-size: 24px;
+	/* No hex clip on the file icon: the product square is rounded and the
+	   badge sits past its corner. */
+	--thematiq-files-icon-clip: none;
+	--thematiq-files-crumb-radius: 8px;
+	--thematiq-files-crumb-current-weight: 600;
+	--thematiq-files-head-height: 44px;
+	--thematiq-files-head-background: var(--nldesign-color-background-dark);
+	--thematiq-files-foot-height: 48px;
+	--thematiq-files-foot-size: 13px;
+	--thematiq-files-foot-background: var(--nldesign-color-background-dark);
 }
