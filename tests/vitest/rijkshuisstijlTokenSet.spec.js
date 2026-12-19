@@ -559,6 +559,29 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(ramp.get('--rijkshuisstijl-color-donkergeel-500')).toBe('#ffb612')
 	})
 
+	it("writes a row's next action as a bold 14px lintblauw link, with no edge and no ground", () => {
+		const button = rules.find(
+			(rule) =>
+				rule.selector
+				=== ':root body:not(#x):not(#y) .cn-cell-renderer__next-action.button-vue',
+		)
+		expect(button.body).toContain('border-color: transparent !important')
+		expect(button.body).toContain('background: transparent !important')
+		expect(button.body).toContain('font-size: 14px !important')
+		expect(button.body).toContain('font-weight: 700 !important')
+		const words = rules.find((rule) =>
+			rule.selector.startsWith(
+				':root body:not(#x):not(#y) .cn-cell-renderer__next-action.button-vue, ',
+			),
+		)
+		expect(words.selector).toContain(
+			':is(.button-vue__wrapper, .button-vue__text)',
+		)
+		expect(words.body).toContain(
+			'color: var(--nldesign-color-primary) !important',
+		)
+	})
+
 	it('draws the start pages: a 1280px column, square hairline cards with 24px lintblauw titles, no colour of its own', () => {
 		const column = rules.find(
 			(rule) => rule.selector === '#launchpad-app .launchpad-container',

@@ -295,6 +295,7 @@ the primary. Other sets MUST NOT change.
 - AND a launchpad section heading MUST be 24px bold in lintblauw
 
 #### Scenario: A row's next action reads as a link
+@e2e exclude covered by tests/vitest/rijkshuisstijlTokenSet.spec.js::"writes a row's next action as a bold 14px lintblauw link, with no edge and no ground" (vitest)
 - GIVEN a launchpad table with a next-action column (Termijnen in gevaar)
 - THEN each row's action MUST read as bold 14px lintblauw words, with no edge and no ground
 
