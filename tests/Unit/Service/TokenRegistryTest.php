@@ -118,7 +118,7 @@ class TokenRegistryTest extends TestCase {
 	 */
 	public function testAComponentTokenIsGroupedUnderItsComponentId(): void {
 		$table = json_decode(
-			json: (string) file_get_contents(__DIR__.'/../../../scripts/mapping/component-tokens.json'),
+			json: (string)file_get_contents(__DIR__ . '/../../../scripts/mapping/component-tokens.json'),
 			associative: true
 		);
 		$tokens = TokenRegistry::getTokens();
@@ -127,7 +127,7 @@ class TokenRegistryTest extends TestCase {
 		foreach ($table['components'] as $componentId => $component) {
 			foreach (array_keys($component['tokens'] ?? []) as $name) {
 				$this->assertArrayHasKey(key: $name, array: $tokens);
-				$this->assertSame(expected: (string) $componentId, actual: $tokens[$name]['group'], message: "Token {$name} is not grouped under its component");
+				$this->assertSame(expected: (string)$componentId, actual: $tokens[$name]['group'], message: "Token {$name} is not grouped under its component");
 				$checked++;
 			}
 		}
@@ -331,15 +331,15 @@ class TokenRegistryTest extends TestCase {
 
 		$method = new \ReflectionMethod(TokenRegistry::class, 'getTypographyTokens');
 		$tokens = $method->invoke(null);
-		$this->assertSame($expected, array_keys($tokens));
+		$this->assertSame(expected: $expected, actual: array_keys($tokens));
 		foreach ($tokens as $name => $token) {
-			$this->assertSame('typography', $token['tab'], $name);
+			$this->assertSame(expected: 'typography', actual: $token['tab'], message: $name);
 		}
 
 		$registered = TokenRegistry::getTokens();
 		foreach ($expected as $name) {
-			$this->assertArrayHasKey($name, $registered, $name . ' MUST be editable');
-			$this->assertSame('typography', $registered[$name]['tab'], $name);
+			$this->assertArrayHasKey(key: $name, array: $registered, message: $name . ' MUST be editable');
+			$this->assertSame(expected: 'typography', actual: $registered[$name]['tab'], message: $name);
 		}
 	}
 }
