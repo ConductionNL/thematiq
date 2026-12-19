@@ -96,6 +96,7 @@ const click = (element) =>
  * @param {object} [page.theming] The token sets' theming, by id.
  * @param {string} [page.extraHtml] More markup in the settings section.
  * @param {object|null} [page.activePreview] The session's preview the page was rendered with.
+ * @param {boolean} [page.layerSwapLoaded] Whether js/lib/layerSwap.js loaded before admin.js.
  */
 async function load({
 	from,
@@ -105,6 +106,7 @@ async function load({
 	theming = {},
 	extraHtml = '',
 	activePreview = null,
+	layerSwapLoaded = true,
 }) {
 	global.t = (app, text, params) =>
 		params === undefined
@@ -136,7 +138,9 @@ async function load({
 				?? fallback,
 		},
 	}
-	window.NldesignLayerSwap = layerSwap
+	if (layerSwapLoaded) {
+		window.NldesignLayerSwap = layerSwap
+	}
 	reload = vi.fn()
 	Object.defineProperty(window, 'location', {
 		configurable: true,
@@ -350,5 +354,125 @@ describe('admin.js: confirming the token-set apply dialog', () => {
 			document.getElementById('nldesign-active-preview').style.display,
 		).toBe('none')
 		expect(applyDialog()).toBeNull()
+	})
+})
+
+const PANEL = `
+	<div id="nldesign-active-preview" style="display: none">
+		<p role="status"></p>
+		<button type="button" id="nldesign-preview-publish-btn">Publish</button>
+		<button type="button" id="nldesign-preview-discard-btn">Discard</button>
+	</div>
+	<button type="button" id="nldesign-preview-btn">Preview in my session</button>
+`
+const PREVIEW_OK = ['/settings/preview', { status: 'ok' }]
+
+describe('admin.js: the session preview on the settings page', () => {
+	afterEach(() => {
+		Object.defineProperty(window, 'location', {
+			configurable: true,
+			value: originalLocation,
+		})
+		document.head.innerHTML = ''
+		document.body.innerHTML = ''
+		document.documentElement.removeAttribute('style')
+		delete window.NldesignLayerSwap
+		vi.restoreAllMocks()
+	})
+
+	const panel = () => document.getElementById('nldesign-active-preview')
+	const select = () => document.getElementById('nldesign-token-set-select')
+
+	it('starts in place: the previewed run is read, the panel names the set, the active set is left alone', async () => {
+		await load({
+			from: 'conduction-new',
+			scripts: WORKPLACE_SCRIPTS,
+			layouts: { 'conduction-new': WORKPLACE, epe: WORKPLACE },
+			routes: [PREVIEW_OK],
+			extraHtml: PANEL,
+		})
+		select().value = 'epe'
+		click(document.getElementById('nldesign-preview-btn'))
+		await flush(40)
+
+		expect(sent('/settings/preview')).toHaveLength(1)
+		expect(sent('/settings/preview')[0].body).toEqual({ tokenSet: 'epe' })
+		expect(
+			sent('/settings/tokenset-stylesheets/epe', 'GET').length,
+		).toBeGreaterThan(0)
+		expect(panel().style.display).toBe('')
+		expect(panel().querySelector('[role="status"]').textContent).toBe(
+			'Previewing "Gemeente Epe" in your session only.',
+		)
+		expect(sent('/apps/thematiq/settings/tokenset')).toHaveLength(0)
+		expect(reload).not.toHaveBeenCalled()
+	})
+
+	it('discards in place: back to the active set, panel hidden, dropdown on the active set', async () => {
+		await load({
+			from: 'conduction-new',
+			scripts: WORKPLACE_SCRIPTS,
+			layouts: { 'conduction-new': WORKPLACE, epe: WORKPLACE },
+			routes: [PREVIEW_OK],
+			extraHtml: PANEL,
+			activePreview: { tokenSet: 'epe', name: 'Gemeente Epe' },
+		})
+		panel().style.display = ''
+		select().value = 'epe'
+		click(document.getElementById('nldesign-preview-discard-btn'))
+		await flush(40)
+
+		expect(sent('/settings/preview', 'DELETE')).toHaveLength(1)
+		expect(
+			sent('/settings/tokenset-stylesheets/conduction-new', 'GET').length,
+		).toBeGreaterThan(0)
+		expect(panel().style.display).toBe('none')
+		expect(select().value).toBe('conduction-new')
+		expect(reload).not.toHaveBeenCalled()
+	})
+
+	it('without layerSwap.js, starting and discarding a preview reload the page', async () => {
+		await load({
+			from: 'conduction-new',
+			scripts: WORKPLACE_SCRIPTS,
+			layouts: { 'conduction-new': WORKPLACE, epe: WORKPLACE },
+			routes: [PREVIEW_OK],
+			extraHtml: PANEL,
+			layerSwapLoaded: false,
+		})
+		select().value = 'epe'
+		click(document.getElementById('nldesign-preview-btn'))
+		await flush(40)
+		expect(sent('/settings/preview')).toHaveLength(1)
+		expect(reload).toHaveBeenCalledTimes(1)
+
+		click(document.getElementById('nldesign-preview-discard-btn'))
+		await flush(40)
+		expect(sent('/settings/preview', 'DELETE')).toHaveLength(1)
+		expect(reload).toHaveBeenCalledTimes(2)
+	})
+
+	it('cancelling the apply dialog of a publish calls nothing and keeps the preview', async () => {
+		await load({
+			from: 'conduction-new',
+			scripts: WORKPLACE_SCRIPTS,
+			layouts: { 'conduction-new': WORKPLACE, epe: WORKPLACE },
+			routes: [THREE_CHANGES, SAVED],
+			extraHtml: PANEL,
+			activePreview: { tokenSet: 'epe', name: 'Gemeente Epe' },
+		})
+		panel().style.display = ''
+		click(document.getElementById('nldesign-preview-publish-btn'))
+		await flush()
+		expect(applyDialog()).not.toBeNull()
+		const before = requests.filter((r) => r.method !== 'GET').length
+
+		click(applyDialog().querySelector('.nldesign-dialog-cancel'))
+		await flush(40)
+
+		expect(applyDialog()).toBeNull()
+		expect(requests.filter((r) => r.method !== 'GET').length).toBe(before)
+		expect(panel().style.display).toBe('')
+		expect(sent('/settings/preview', 'DELETE')).toHaveLength(0)
 	})
 })

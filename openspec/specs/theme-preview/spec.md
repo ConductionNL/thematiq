@@ -169,6 +169,7 @@ the control exists and read the current preview at click time, not at page load.
   carry the published set
 
 #### Scenario: Cancelling the publish dialogs keeps the preview
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::cancelling the apply dialog of a publish calls nothing and keeps the preview (vitest)
 - GIVEN the apply dialog is open from a banner-initiated publish
 - WHEN the admin cancels
 - THEN no endpoint MUST be called, the preview user values MUST remain, and the banner MUST
@@ -195,6 +196,7 @@ previewed set's, not the instance-wide one.
 On the settings page, starting a preview MUST apply the previewed set's stylesheets to the page and show the preview panel; discarding MUST apply the instance-wide set's stylesheets and hide the panel. Neither MUST reload, except when the set that comes onto the page changes the top bar's scripts; then the page MUST reload as `token-set-apply-dialog` "The Page Reloads When The New Set Changes The Top Bar" describes, with "Previewing in your session only." or "Preview discarded." as the result. Other pages keep the server-rendered banner, which reads the session state on their next load.
 
 #### Scenario: Start
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::starts in place: the previewed run is read, the panel names the set, the active set is left alone (vitest) and tests/Unit/Service/ThemePreviewServiceTest.php::testStartPreviewWritesBothUserValuesWithExpiry (phpunit)
 - GIVEN `zwolle` is selected and `rijkshuisstijl` is active, and both have the same top bar scripts
 - WHEN the admin clicks "Preview in my session" and `POST /settings/preview` answers `ok`
 - THEN the page MUST swap to `zwolle`'s stylesheet run
@@ -216,6 +218,7 @@ On the settings page, starting a preview MUST apply the previewed set's styleshe
 - AND Cancel MUST start no preview, and give focus back to the Preview button
 
 #### Scenario: Discard
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::discards in place: back to the active set, panel hidden, dropdown on the active set (vitest) and tests/Unit/Service/ThemePreviewServiceTest.php::testClearPreviewDeletesBothValues (phpunit)
 - GIVEN a preview is active on the page, and the instance-wide set has the same top bar scripts
 - WHEN the admin clicks Discard and `DELETE /settings/preview` returns
 - THEN the page MUST swap back to the instance-wide set's run
@@ -236,6 +239,7 @@ On the settings page, starting a preview MUST apply the previewed set's styleshe
 - AND Cancel MUST keep the preview
 
 #### Scenario: Module absent
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::without layerSwap.js, starting and discarding a preview reload the page (vitest)
 - GIVEN `js/lib/layerSwap.js` did not load
 - WHEN a preview is started or discarded
 - THEN the page MUST fall back to reloading, as before
