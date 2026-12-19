@@ -497,8 +497,8 @@ body:not(#body-login) #header .cn-brand-bar__divider {
 }
 
 /* The same block for an app that draws none (js/header-brand.js): a 237px
- * link (a set's --thematiq-brand-width) with the emblem, the organisation
- * over the app's name, then the divider 12px on. */
+ * link with the emblem, the organisation over the app's name, then the
+ * divider 12px on. */
 body:not(#body-login) #header .thematiq-brand-host {
 	/* js/header-brand.js draws the block only while this reaches it. */
 	--thematiq-brand-block: 1;
@@ -820,8 +820,7 @@ body:not(#body-login)
 		flex: none;
 	}
 
-	/* The search icon and the create button keep their width, so the pins
-	 * fold away instead of sitting under them. */
+	/* The pins fold, not the search and create buttons. */
 	body:not(#body-login) #header .header-center {
 		min-width: min-content;
 	}

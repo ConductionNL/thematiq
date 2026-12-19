@@ -256,9 +256,8 @@
 	border: 1px solid var(--tq-files-edge) !important;
 }
 
-/* The head row draws one line, across the whole row. The cells drew their
- * own as well, a few pixels above the row's, which read as a doubled and
- * broken rule (the cells do not fill the row). */
+/* The head row draws one line across the row; the cells drew their own
+ * too, which read as a doubled, broken rule. */
 :is(#content, #content-vue).app-files
 	thead.files-list__thead
 	tr.files-list__row-head {
@@ -423,6 +422,14 @@
 	svg
 	path {
 	stroke-width: var(--thematiq-files-favorite-halo, 8px) !important;
+}
+
+:is(#content, #content-vue).app-files
+	.files-list--grid
+	tr.files-list__row
+	:is(.files-list__row-name-link, .files-list__row-mtime) {
+	margin-top: var(--thematiq-files-grid-text-gap, 0px);
+	padding-inline-start: var(--thematiq-files-grid-text-inset, 0px);
 }
 
 /* The grid places the marker in the tile's top end; Nextcloud: top 0, end 0,

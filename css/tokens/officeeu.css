@@ -362,6 +362,9 @@
 	--thematiq-files-favorite-halo: 0;
 	--thematiq-files-favorite-grid-inset: 6px;
 	--thematiq-files-favorite-grid-size: 24px;
+	/* The tile's name and date, 8px in from the preview and 4px under it. */
+	--thematiq-files-grid-text-inset: 8px;
+	--thematiq-files-grid-text-gap: 4px;
 	/* No hex clip on the file icon: the product square is rounded and the
 	   badge sits past its corner. */
 	--thematiq-files-icon-clip: none;
