@@ -57,6 +57,11 @@
 	--thematiq-dialog-backdrop: transparent;
 	--thematiq-dialog-border: 1px solid var(--color-border);
 	--thematiq-dialog-actions-gap: 8px;
+	--thematiq-dialog-actions-padding-block: 16px 20px;
+	--thematiq-dialog-name-padding: 24px 28px 0;
+	--thematiq-dialog-name-font-size: 24px;
+	--thematiq-dialog-name-line-height: 1.15;
+	--thematiq-dialog-name-letter-spacing: -0.02em;
 	--thematiq-dialog-actions-padding-inline: 28px;
 	--thematiq-dialog-actions-border-top: 1px solid var(--color-border);
 	--thematiq-dialog-actions-direction-narrow: column-reverse;
@@ -692,18 +697,15 @@
 }
 
 :root :is(.dialog__name, .modal-header h2) {
-	padding: 24px 28px 0;
+	padding: var(--thematiq-dialog-name-padding);
 	color: var(--conduction-color-text-strong);
 	font-weight: 700;
-	font-size: 24px;
-	line-height: 1.15;
-	letter-spacing: -0.02em;
+	font-size: var(--thematiq-dialog-name-font-size);
+	line-height: var(--thematiq-dialog-name-line-height);
+	letter-spacing: var(--thematiq-dialog-name-letter-spacing);
 }
 
-/* The gap and side padding of the action row are tokens (:root above). */
-:root .dialog__actions {
-	padding-block: 16px 20px;
-}
+/* The gap, side and block padding of the action row are tokens (:root above). */
 
 /* The close button: a pointy-top hex (board conduction/Dialog, Components
    block 15). The button is the 44px hit area; the 36px hex inside it
