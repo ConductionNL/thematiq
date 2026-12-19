@@ -13,7 +13,7 @@
  * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-draws-mail-calendar-and-deck-as-the-boards
  */
 
-/* js/workplace-apps.js sets Files' words only while this sheet is on the page. */
+/* js/workplace-apps.js sets Files' words. */
 :root {
 	--thematiq-app-layer: files;
 	--tq-files-ink: var(--color-main-text);
@@ -125,7 +125,7 @@
 	accent-color: var(--tq-files-accent) !important;
 }
 
-/* The header: toggle, New, crumbs, filters and the grid switch sit on the app ground. */
+/* The header sits on the app ground. */
 :is(#content, #content-vue).app-files #app-content-vue .files-list__header {
 	margin: 8px 8px 8px 56px !important;
 	min-height: 56px !important;
@@ -267,7 +267,7 @@
 	) !important;
 }
 
-/* The foot with the count and the total size (a set may size and tint it). */
+/* The foot with the count and total size. */
 :is(#content, #content-vue).app-files tfoot.files-list__tfoot {
 	background-color: var(
 		--thematiq-files-foot-background,
@@ -646,53 +646,54 @@
 	) !important;
 }
 
-/* Sharing: 15px heads, 40px searches, a three column grid. */
+/* Sharing: --thematiq-files-share-*. */
 :is(#content, #content-vue).app-files #tab-sharing {
 	padding: 12px 20px 20px !important;
 }
 
 :is(#content, #content-vue).app-files .sharingTab__content section {
-	padding: 0 0 12px !important;
-	border-bottom: 0 !important;
+	padding: 0 0 var(--thematiq-files-share-gap, 12px) !important;
+	margin-bottom: var(--thematiq-files-share-gap-after, revert-layer) !important;
+	border-bottom: var(--thematiq-files-share-line, 0) !important;
 }
 
 :is(#content, #content-vue).app-files #tab-sharing .section-header h4 {
 	margin: 0 !important;
 	/* The design system's heading size is important, so this must be too. */
 	font-size: 15px !important;
-	font-weight: 700 !important;
-	color: var(--tq-files-ink) !important;
+	font-weight: var(--thematiq-files-share-head-weight, 700) !important;
+	color: var(--thematiq-files-share-head-ink, var(--tq-files-ink)) !important;
 }
 
 :is(#content, #content-vue).app-files #tab-sharing .vs__dropdown-toggle {
 	min-height: 40px !important;
 	border: 1px solid var(--tq-files-edge-strong) !important;
-	border-radius: 6px !important;
+	border-radius: var(--thematiq-files-share-search-radius, 6px) !important;
 }
 
 :is(#content, #content-vue).app-files li.sharing-entry {
 	display: grid !important;
 	grid-template-columns: 40px 1fr auto !important;
-	column-gap: 12px !important;
+	column-gap: var(--thematiq-files-share-entry-gap, 12px) !important;
 	align-items: center !important;
-	min-height: 56px !important;
+	min-height: var(--thematiq-files-share-entry, 56px) !important;
 }
 
 :is(#content, #content-vue).app-files .sharing-entry__title {
-	font-size: 15px !important;
+	font-size: var(--thematiq-files-share-title-size, 15px) !important;
 	font-weight: 600 !important;
 	color: var(--tq-files-ink) !important;
 }
 
 :is(#content, #content-vue).app-files .sharing-entry__desc p {
-	font-size: 13px !important;
+	font-size: var(--thematiq-files-share-desc-size, 13px) !important;
 	color: var(--tq-files-muted) !important;
 }
 
 /* The file picker (body end): 200px navigation, mono heads, 48px rows. */
-/* The picker title is a sibling of the dialog (no :has() here): these reach every large dialog. */
+/* No :has() here: these reach every large dialog. */
 .modal-mask .modal-wrapper--large .modal-container {
-	/* 720px (the board) is under the picker's own 736px breakpoint, which folds the navigation into a select: keep 900. */
+	/* Under 736px the picker folds its navigation: keep 900. */
 	width: 900px !important;
 	max-width: calc(100vw - 32px) !important;
 	height: 640px !important;
@@ -723,7 +724,7 @@
 	color: var(--tq-files-ink-soft) !important;
 }
 
-/* The active view (NcButton primary): light ground, the rail; label and icon named too. */
+/* The active view: light ground, the rail. */
 .file-picker ul.file-picker__side button.button-vue--vue-primary,
 .file-picker ul.file-picker__side button.button-vue--primary {
 	background: var(--tq-files-ground-selected) !important;

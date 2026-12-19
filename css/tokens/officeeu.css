@@ -368,6 +368,18 @@
 	--thematiq-files-empty-icon-ink: #1570EF;
 	--thematiq-files-empty-name-weight: 600;
 	--thematiq-files-empty-name-ink: #020434;
+	/* FilesSharing: sections on a hairline, 600 navy heads, 8px search,
+	   52px entries with 14px names and 12px lines. */
+	--thematiq-files-share-gap: 14px;
+	--thematiq-files-share-gap-after: 14px;
+	--thematiq-files-share-line: 1px solid var(--color-border);
+	--thematiq-files-share-head-weight: 600;
+	--thematiq-files-share-head-ink: #020434;
+	--thematiq-files-share-search-radius: 8px;
+	--thematiq-files-share-entry: 52px;
+	--thematiq-files-share-entry-gap: 10px;
+	--thematiq-files-share-title-size: 14px;
+	--thematiq-files-share-desc-size: 12px;
 	--thematiq-files-favorite-halo: 0;
 	--thematiq-files-favorite-grid-inset: 6px;
 	--thematiq-files-favorite-grid-size: 24px;

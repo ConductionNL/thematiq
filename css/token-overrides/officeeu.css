@@ -63,6 +63,10 @@
 		--thematiq-bar-muted: #b8b9cc;
 		--thematiq-bar-field: #1b1d49;
 		--thematiq-bar-field-border: #2e2e39;
+		--officeeu-files-note: #1b1d49;
+		--officeeu-files-shield: #5cc8cd;
+		--officeeu-files-note-title: #ffffff;
+		--thematiq-files-share-head-ink: #ffffff;
 		--thematiq-bell-ring: #0a0b2e;
 		--thematiq-files-favorite-background: #ffe600;
 		--thematiq-files-favorite-ink: #020434;
@@ -131,6 +135,10 @@
 	--thematiq-bar-muted: #b8b9cc;
 	--thematiq-bar-field: #1b1d49;
 	--thematiq-bar-field-border: #2e2e39;
+	--officeeu-files-note: #1b1d49;
+	--officeeu-files-shield: #5cc8cd;
+	--officeeu-files-note-title: #ffffff;
+	--thematiq-files-share-head-ink: #ffffff;
 	--thematiq-bell-ring: #0a0b2e;
 	--thematiq-files-favorite-background: #ffe600;
 	--thematiq-files-favorite-ink: #020434;
@@ -829,6 +837,16 @@ body#body-login .input-field__input:focus-visible,
 	color: var(--officeeu-color-text);
 }
 
+/* Under Delen the note is the board's 13px card: 42px for the 18px shield,
+ * the soft ground (dark #1b1d49 with the light teal). The id outranks the
+ * generic slot sheet, which loads after this file. */
+#tab-sharing .thematiq-files-slot-note {
+	margin-top: 8px;
+	padding: 12px 14px 12px 42px;
+	background: var(--officeeu-files-note, var(--officeeu-color-soft));
+	color: var(--officeeu-color-text);
+}
+
 .thematiq-files-slot-note::before {
 	content: '';
 	position: absolute;
@@ -836,7 +854,7 @@ body#body-login .input-field__input:focus-visible,
 	inset-inline-start: 16px;
 	width: 24px;
 	height: 24px;
-	background-color: var(--officeeu-color-teal-text);
+	background-color: var(--officeeu-files-shield, var(--officeeu-color-teal-text));
 	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z'/%3E%3C/svg%3E")
 		center / contain no-repeat;
 	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z'/%3E%3C/svg%3E")
@@ -845,6 +863,33 @@ body#body-login .input-field__input:focus-visible,
 
 .thematiq-files-slot-note__title {
 	color: var(--officeeu-color-ink);
+}
+
+#tab-sharing .thematiq-files-slot-note::before {
+	inset-block-start: 15px;
+	inset-inline-start: 14px;
+	width: 18px;
+	height: 18px;
+}
+
+#tab-sharing .thematiq-files-slot-note__title {
+	color: var(--officeeu-files-note-title, var(--officeeu-color-ink));
+}
+
+/* The Sharing tab's hints muted at 32px, and the inherited and internal-link
+ * avatars on the soft ground with a muted glyph (FilesSharing). */
+#tab-sharing .hint-icon {
+	width: 32px;
+	min-width: 32px;
+	height: 32px;
+	min-height: 32px;
+	color: var(--officeeu-color-muted);
+}
+
+#tab-sharing .avatar-shared,
+#tab-sharing .avatar-external {
+	background-color: var(--officeeu-files-note, var(--officeeu-color-soft));
+	color: var(--officeeu-color-muted);
 }
 
 .thematiq-files-slot-note__link {
