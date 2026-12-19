@@ -347,6 +347,11 @@
 	--thematiq-files-menu-item: 40px;
 	--thematiq-files-menu-item-radius: 8px;
 	--thematiq-files-menu-item-font: 500 14px var(--font-face);
+	--thematiq-files-menu-cap-track: 0.08em;
+	--thematiq-files-menu-item-ink: #2E2E39;
+	--thematiq-files-menu-sep-margin: 6px 10px;
+	--thematiq-files-menu-sep: var(--color-border);
+	--thematiq-files-menu-outer-shadow: none;
 	/* The favourite as a 16px yellow badge with a white ring, its star 10px
 	   navy, at the icon's top end (Files.buildmap.md). */
 	--thematiq-files-favorite-top: -6px;

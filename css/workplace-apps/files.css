@@ -195,7 +195,7 @@
 	color: var(--tq-files-muted) !important;
 }
 
-/* The active filter chip above the list (search in a folder); unset tokens leave Nextcloud's own look. */
+/* The active filter chip above the list (unset: NC's look). */
 :is(#content, #content-vue).app-files .files-list__filters .nc-chip {
 	height: var(--thematiq-files-chip-height, 24px) !important;
 	border-radius: var(--thematiq-files-chip-radius, revert-layer) !important;
@@ -204,7 +204,7 @@
 	font: var(--thematiq-files-chip-font, revert-layer) !important;
 }
 
-/* The filters as pill chips; the edge is the stronger one because they sit on the app ground. */
+/* The filters as pill chips, the stronger edge on the app ground. */
 :is(#content, #content-vue).app-files
 	[class*='_fileListFilters_']
 	button:not(#file-list-filters-menu-trigger) {
@@ -252,9 +252,7 @@
 	border: 1px solid var(--tq-files-edge) !important;
 }
 
-/* The head row draws one line, across the whole row. The cells drew their
- * own as well, a few pixels above the row's, which read as a doubled and
- * broken rule (the cells do not fill the row). */
+/* One line under the head row (the cells drew a second, broken one). */
 :is(#content, #content-vue).app-files
 	thead.files-list__thead
 	tr.files-list__row-head {
@@ -315,8 +313,7 @@
 	fill: var(--tq-files-accent) !important;
 }
 
-/* A row: 56px, a hex icon, the name with a muted extension, mono size, muted date.
- * The list only: in the grid these sizes squashed the tiles to a row's height. */
+/* A list row: 56px, hex icon, muted extension, mono size (not the grid). */
 :is(#content, #content-vue).app-files
 	:where(.files-list:not(.files-list--grid))
 	tr.files-list__row {
@@ -379,9 +376,7 @@
 	object-fit: cover !important;
 }
 
-/* The favourite marker on the icon. A set can draw it as a badge through
- * --thematiq-files-favorite-*; the fallbacks are Nextcloud 35's own (top 0,
- * 10px past the icon's end, no ground, the 20px star with its 8px halo). */
+/* The favourite marker; --thematiq-files-favorite-* (fallbacks: NC 35's). */
 :is(#content, #content-vue).app-files
 	tr.files-list__row
 	.files-list__row-icon
@@ -423,8 +418,7 @@
 	stroke-width: var(--thematiq-files-favorite-halo, 8px) !important;
 }
 
-/* The grid places the marker in the tile's top end; Nextcloud: top 0, end 0,
- * the clickable area square. */
+/* The grid's marker in the tile's top end. */
 :is(#content, #content-vue).app-files
 	.files-list--grid
 	tr.files-list__row
@@ -642,7 +636,7 @@
 	font-weight: var(--thematiq-files-tab-checked-weight, 700) !important;
 }
 
-/* The sidebar close button: size and radius through tokens (fallbacks are Nextcloud's own 44px button). */
+/* The sidebar close button (fallback: NC's 44px). */
 :is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar__close {
 	width: var(--thematiq-files-close-size, 44px) !important;
 	height: var(--thematiq-files-close-size, 44px) !important;
@@ -652,7 +646,7 @@
 	) !important;
 }
 
-/* The Sharing tab: headings at 15px, searches at 40px, entries on a three column grid. */
+/* Sharing: 15px heads, 40px searches, a three column grid. */
 :is(#content, #content-vue).app-files #tab-sharing {
 	padding: 12px 20px 20px !important;
 }
@@ -695,7 +689,7 @@
 	color: var(--tq-files-muted) !important;
 }
 
-/* The file picker is mounted at the end of the body: a 200px navigation, mono heads, 48px rows. */
+/* The file picker (body end): 200px navigation, mono heads, 48px rows. */
 /* The picker title is a sibling of the dialog (no :has() here): these reach every large dialog. */
 .modal-mask .modal-wrapper--large .modal-container {
 	/* 720px (the board) is under the picker's own 736px breakpoint, which folds the navigation into a select: keep 900. */
@@ -781,7 +775,7 @@
 	background-position: center !important;
 }
 
-/* The sort heads are buttons inside the th: they carry their own font, so the mono face is set on them. */
+/* The sort heads are buttons with their own font: mono set on them. */
 .file-picker .file-picker__files th .button-vue,
 .file-picker .file-picker__files th .button-vue__text {
 	font: 500 11px var(--font-face-mono, 'IBM Plex Mono', ui-monospace, monospace) !important;
@@ -853,7 +847,7 @@
 	border-radius: 6px !important;
 }
 
-/* The New menu and Files' other action menus sit in a popper at the end of the body. */
+/* The New menu and other action menus: a popper at the body end. */
 .action-item__popper .v-popper__inner {
 	padding: var(--thematiq-files-menu-pad, revert-layer) !important;
 	border-radius: var(--thematiq-files-menu-radius, revert-layer) !important;
@@ -865,10 +859,21 @@
 	padding: var(--thematiq-files-menu-cap-pad, revert-layer) !important;
 	font: var(--thematiq-files-menu-cap-font, revert-layer) !important;
 	text-transform: var(--thematiq-files-menu-cap-case, revert-layer) !important;
+	letter-spacing: var(--thematiq-files-menu-cap-track, revert-layer) !important;
 }
 
 .action-item__popper .action-button {
 	min-height: var(--thematiq-files-menu-item, revert-layer) !important;
 	border-radius: var(--thematiq-files-menu-item-radius, revert-layer) !important;
 	font: var(--thematiq-files-menu-item-font, revert-layer) !important;
+	color: var(--thematiq-files-menu-item-ink, revert-layer) !important;
+}
+
+.action-item__popper .action-separator {
+	margin: var(--thematiq-files-menu-sep-margin, revert-layer) !important;
+	border-color: var(--thematiq-files-menu-sep, revert-layer) !important;
+}
+
+.action-item__popper .v-popper__wrapper {
+	box-shadow: var(--thematiq-files-menu-outer-shadow, revert-layer) !important;
 }
