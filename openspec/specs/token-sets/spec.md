@@ -260,17 +260,20 @@ logo slot MUST be unique to the set that carries it. A set without `--nldesign-l
 the slots to `none`.
 
 #### Scenario: A converted set's public site shows its own logo
+@e2e exclude covered by tests/vitest/roleLayerLogoSlots.spec.js::is the set's own file when it names one (amsterdam), with is never an inline image another set also carries (vitest)
 - GIVEN `amsterdam`, a converted set that names `--nldesign-logo-url: url('../../img/logos/amsterdam.svg')`
 - WHEN its header logo slot is resolved
 - THEN it MUST be the set's own logo file
 - AND no logo slot of any shipped set MUST carry an inline image another set also carries
 
 #### Scenario: A converted set without a logo shows none
+@e2e exclude covered by tests/vitest/roleLayerLogoSlots.spec.js::is none when the set names no logo (kvk) (vitest)
 - GIVEN `kvk`, a converted set that declares no `--nldesign-logo-url`
 - WHEN its header, navbar and footer slots are resolved
 - THEN each MUST be `none`
 
 #### Scenario: The VNG set keeps its own mark
+@e2e exclude covered by tests/vitest/roleLayerLogoSlots.spec.js::give the VNG set its own mark, and a page-named light mark on the footer (vitest)
 - GIVEN the `vng` set
 - WHEN its slots are resolved
 - THEN the header, the navbar and the footer MUST be `img/logos/vng.svg`
