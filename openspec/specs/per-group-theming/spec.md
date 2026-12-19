@@ -300,6 +300,7 @@ Turning delegation off MUST keep the entry's current token set and MUST remove t
 On a page of an app that has a brand mapping, the effective token set MUST be the app's set, unless an admin theme preview is active for the session, which MUST still win. On every other page, resolution MUST follow the existing order (preview, group, instance default). Sessionless pages MUST keep resolving to the instance default.
 
 #### Scenario: A branded app looks the same for every municipality
+@e2e exclude covered by tests/Unit/Service/AppBrandServiceTest.php::testBrandedAppLooksTheSameForEveryGroup (phpunit)
 
 
 - GIVEN group `gemeente-a` mapped to `gemeente-a-huisstijl` and the Collectives app branded with `kennisbank`

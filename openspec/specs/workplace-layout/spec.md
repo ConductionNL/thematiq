@@ -1377,6 +1377,7 @@ the set's value.
 - AND the hint MUST sit beside it
 
 #### Scenario: Without a title the panel keeps "Apps"
+@e2e exclude covered by tests/vitest/appMenuBoardOptions.spec.js::keeps "Apps" as the title without a menu title (vitest)
 - GIVEN no `title` in the set or the override
 - THEN the panel's heading MUST read "Apps"
 

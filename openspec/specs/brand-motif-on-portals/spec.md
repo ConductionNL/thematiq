@@ -225,6 +225,7 @@ A set MAY name `--nldesign-website-color-text`, the site's ink; the document, pa
 heading roles MUST read it with `--nldesign-color-text` as the fallback.
 
 #### Scenario: Zuiddrecht draws the Storing strip as its Home board does
+@e2e exclude covered by tests/vitest/publicBridgeRoleLayer.spec.js::zuiddrecht draws the Storing strip as the Home board does, in the site ink (vitest)
 - GIVEN a portal on `zuiddrecht`
 - WHEN the error melding roles and the document colour are resolved
 - THEN the ground MUST be #FDECEC and the line #E3A1A1
@@ -238,6 +239,7 @@ heading roles MUST read it with `--nldesign-color-text` as the fallback.
 - AND the document colour MUST stay the set's #1B1C1D
 
 #### Scenario: A set with neither mixes a wash from its status colour
+@e2e exclude covered by tests/vitest/publicBridgeRoleLayer.spec.js::a set with neither mixes a wash and a line from its status colour on its ground (vitest)
 - GIVEN a portal on `amsterdam`
 - WHEN the error ground and line are resolved
 - THEN each MUST be a `color-mix()` of the set's error colour on white, 12% and 40%

@@ -28,6 +28,7 @@ exists, or a value that fails its type. The endpoint MUST be admin-only.
 - AND nothing MUST be stored
 
 #### Scenario: A duplicate name is refused
+@e2e exclude covered by tests/Unit/Service/OwnTokenServiceTest.php::testDuplicateRefused (phpunit)
 - GIVEN the own token `--nldesign-org-brand-accent` exists
 - WHEN an administrator adds `brand-accent` again
 - THEN the response MUST be 400 stating the token exists
