@@ -108,6 +108,7 @@ and TbCard for Deck. The theme MUST NOT change the apps themselves; what a board
 cannot show is left out.
 
 #### Scenario: Deck loads its sheets
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testTheRenderedAppLinksItsOwnWorkplaceStylesheet (phpunit)
 - GIVEN the light layout and the workplace header
 - WHEN a Deck page renders
 - THEN `workplace-apps/deck` MUST be linked after `workplace-layout` and `header-workplace`
