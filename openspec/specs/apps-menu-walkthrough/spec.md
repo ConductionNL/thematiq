@@ -186,6 +186,7 @@ Boards: TqMenuTourReplay, TqMenuTourSettings, TqSetupAgain.
 - THEN the apps menu MUST open and the tour MUST start at the open step
 
 #### Scenario: The classic style has no tour entry
+@e2e exclude covered by tests/vitest/headerUser.spec.js::draws no entry without the tour state (the classic style) (vitest)
 - GIVEN the administrator chose the classic menu for everyone
 - WHEN a person opens the account menu
 - THEN it MUST NOT have a "Replay walkthrough" entry
@@ -206,6 +207,7 @@ Board: TqMenuTour.
 - THEN the live region MUST say "Step 2 of 7: Your apps in a row"
 
 #### Scenario: Reduced motion
+@e2e exclude covered by tests/vitest/menuWalkthrough.spec.js::passes the reduced-motion look to the engine (vitest)
 - GIVEN `prefers-reduced-motion: reduce`
 - WHEN the tour moves to the next step
 - THEN it MUST draw without a transition

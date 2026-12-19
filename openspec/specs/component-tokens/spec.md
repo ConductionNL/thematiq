@@ -330,6 +330,7 @@ design system's own defaults.
 carrying the component it belongs to and whether the brand primary used to drive it.
 
 #### Scenario: A token says which layer it is in
+@e2e exclude covered by tests/Unit/Service/TokenRegistryTest.php::testAComponentTokenIsGroupedUnderItsComponentId (phpunit)
 - GIVEN the registry is requested
 - WHEN a token is read
 - THEN a Nextcloud global MUST carry `group: "brand"`
@@ -375,12 +376,14 @@ Every token named by a component chip in `js/playground/components.json` MUST be
 token.
 
 #### Scenario: A chip reaches its own component
+@e2e exclude covered by tests/vitest/playgroundInventory.spec.js::reaches the primary button through its own component tokens only (vitest)
 - GIVEN the `Primary button` chip
 - WHEN its rows are read
 - THEN every token MUST be a `--nldesign-component-*` name
 - AND none MUST be `--color-primary-element`
 
 #### Scenario: The brand globals stay reachable, from the list rather than a chip
+@e2e exclude covered by tests/vitest/playgroundInventory.spec.js::reaches every component token the editor can write (vitest)
 - GIVEN a Nextcloud global carried by the registry
 - WHEN the inventory coverage guard runs
 - THEN the global MUST be exempt from the chip-coverage rule
@@ -395,6 +398,7 @@ library declares the variable nowhere and reads it with a fallback. The record S
 the inventory and the design system's stylesheet, never asserted.
 
 #### Scenario: The record covers the inventory
+@e2e exclude covered by tests/vitest/conductionTokenReach.spec.js::covers every Conduction token of the inventory and nothing else (vitest)
 
 - GIVEN the internal token map
 - WHEN its tokens owned by the shared library are listed
@@ -402,6 +406,7 @@ the inventory and the design system's stylesheet, never asserted.
 - AND each has one of the three reaches
 
 #### Scenario: A token that follows the set is proved to
+@e2e exclude covered by tests/vitest/conductionTokenReach.spec.js::proves a token that follows the set: its stock value reads a Nextcloud variable the design system maps from a set token (vitest)
 
 - GIVEN a token recorded as `follows`
 - WHEN its stock value and `css/systems/nldesign/theme.css` are read

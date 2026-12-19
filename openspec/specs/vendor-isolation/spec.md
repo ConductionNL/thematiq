@@ -24,6 +24,7 @@ loaded.
 - THEN the class resolves from thematiq's `lib/`
 
 #### Scenario: a runtime dependency is added unscoped
+@e2e exclude covered by tests/Unit/AppInfo/VendorIsolationTest.php::testComposerHasNoUnscopedRuntimeDependency (phpunit)
 - GIVEN `composer.json` `require` names a package
 - WHEN the unit suite runs
 - THEN `VendorIsolationTest` fails and names the package

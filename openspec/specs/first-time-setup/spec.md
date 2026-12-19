@@ -389,6 +389,7 @@ Board: TqSetupAgain.
 - THEN "Apps menu walkthrough" MUST be marked unavailable and described by the note why
 
 #### Scenario: Theme as code disables the button
+@e2e exclude covered by tests/vitest/adminVersionCard.spec.js::disables Set up again under a configuration source, with the note (vitest)
 - GIVEN `thematiq.config_source` is set
 - WHEN an administrator opens the Theming settings page
 - THEN "Set up again" MUST be disabled with the note who manages the house style
@@ -443,6 +444,7 @@ Board: TqTheming (Active token set card), not drawn yet (Ruben, 27 November 2026
 - THEN the answer MUST be 403 and `core_theming_follows_set` MUST be unchanged
 
 #### Scenario: Theme as code disables the switch
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerTest.php::testCoreThemingFollowsIsLockedUnderASource (phpunit)
 - GIVEN `thematiq.config_source` is set
 - WHEN an administrator opens the Theming settings page
 - THEN the switch MUST be disabled with the note who manages the house style

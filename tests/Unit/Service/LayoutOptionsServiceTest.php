@@ -903,6 +903,29 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testTheStripeMotionLoadsOnlyOffAUsersPage()
 
 	/**
+	 * The bar logo choice needs the workplace header: with the default header
+	 * style no `header-bar-logo-*` sheet loads, whatever the stored choice.
+	 *
+	 * @spec openspec/specs/workplace-header-brand/spec.md#scenario-without-the-workplace-header-the-option-loads-nothing
+	 *
+	 * @return void
+	 */
+	public function testTheBarLogoNeedsTheWorkplaceHeader(): void {
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'workplace_bar_logo', value: 'wordmark'));
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'header_style', value: 'default'));
+		$this->assertSame(expected: 'wordmark', actual: $this->service->resolved(tokenSet: 'zuiddrecht')['workplaceBarLogo']);
+		$barLogoSheets = array_filter(
+			$this->service->stylesheets(tokenSet: 'zuiddrecht'),
+			static fn (string $sheet): bool => str_starts_with($sheet, 'header-bar-logo-')
+		);
+		$this->assertSame(expected: [], actual: array_values($barLogoSheets));
+
+		// The control: the same choice under the workplace header loads its sheet.
+		$this->service->setOption(key: 'header_style', value: 'workplace');
+		$this->assertContains(needle: 'header-bar-logo-wordmark', haystack: $this->service->stylesheets(tokenSet: 'zuiddrecht'));
+	}//end testTheBarLogoNeedsTheWorkplaceHeader()
+
+	/**
 	 * The app stylesheets a page of this app loads with this token set, as CssInjectionService picks them.
 	 *
 	 * @param string $tokenSet The token set.

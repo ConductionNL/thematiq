@@ -210,6 +210,34 @@ class CustomCssServiceTest extends TestCase {
 	}
 
 	/**
+	 * Each validation rule that refuses a save names what it refused and
+	 * leaves the stored file exactly as it was.
+	 *
+	 * @spec openspec/specs/custom-css-freeform/spec.md
+	 *
+	 * @return void
+	 */
+	public function testEveryRejectionLeavesTheStoredFileUnchanged(): void {
+		$this->service->write(css: 'a { color: red; }');
+		$before = file_get_contents($this->file());
+
+		$cases = [
+			'limit' => str_repeat('a', (CustomCssValidator::MAX_BYTES + 1)),
+			'@import' => '@import url("https://evil.example/x.css");',
+			'@charset' => '@charset "utf-8";',
+			'Unbalanced braces' => '.x { color: red;',
+			'--color-main-background is reserved' => ':root { --color-main-background: #000000; }',
+		];
+		foreach ($cases as $named => $css) {
+			$errors = $this->service->write(css: $css);
+
+			$this->assertNotEmpty(actual: $errors, message: $named);
+			$this->assertStringContainsString(needle: $named, haystack: implode(' ', $errors), message: $named);
+			$this->assertSame(expected: $before, actual: file_get_contents($this->file()), message: $named);
+		}
+	}//end testEveryRejectionLeavesTheStoredFileUnchanged()
+
+	/**
 	 * An unwritable stored file fails loudly and keeps the old content.
 	 *
 	 * @return void

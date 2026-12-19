@@ -241,6 +241,16 @@ describe('computeThemingPlan for a set with theming', () => {
 		).toBe('(custom)')
 	})
 
+	it('offers the logo when the one in place is not the file the set ships', () => {
+		const result = plan(
+			{ theming: { logo: 'img/logos/custom-openwoo.svg' } },
+			{ has_custom_logo: true, synced_logo: 'img/logos/amsterdam.svg' },
+		)
+		expect(result.mode).toBe('match')
+		expect(result.diffs.map((d) => d.key)).toEqual(['logo'])
+		expect(result.payload).toEqual({ logo: 'img/logos/custom-openwoo.svg' })
+	})
+
 	it('offers removing the background image, and sends the mode with the payload', () => {
 		const result = plan(
 			{ theming: { background_mode: 'color' } },

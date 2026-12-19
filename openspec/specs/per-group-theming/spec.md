@@ -134,6 +134,7 @@ stack is injected for any user, mapped or not. For non-excluded apps, both featu
 exclusion decides WHETHER injection happens, group mapping decides WHICH set is injected.
 
 #### Scenario: Excluded app is unthemed for a group-mapped user
+@e2e exclude covered by tests/Unit/Listener/ThemeInjectionListenerTest.php::testExcludedResponseAppSkipsInjection (phpunit) and tests/Unit/Listener/ThemeInjectionListenerTest.php::testNonExcludedResponseAppInjectsNormally (phpunit)
 
 - GIVEN app `files` is in `disabled_apps` and user `anna` is group-mapped to `amsterdam`
 - WHEN `anna` opens a `files` page and then a non-excluded app's page
@@ -219,6 +220,7 @@ A group mapping entry MUST be able to carry `delegated` and `allowedTokenSets`. 
 - AND members of `gemeente-a` MUST still see `rijkshuisstijl` until a choice is made
 
 #### Scenario: Undelegated groups stay locked
+@e2e exclude covered by tests/Unit/Service/DelegatedGroupThemingServiceTest.php::testTheListHoldsOnlyTheSubadminsDelegatedGroups and ::testGroupHouseStyleBlockOnlyForSubadminsOfDelegatedGroups (phpunit)
 
 
 - GIVEN a mapping for group `concern` that is not delegated
@@ -230,6 +232,7 @@ A group mapping entry MUST be able to carry `delegated` and `allowedTokenSets`. 
 A subadmin of a delegated group MUST be able to choose that group's token set from its allowed list in the block "House style of my groups" in the Theming section of the administration settings. The block MUST be a delegated setting (`IDelegatedSettings`), named "House style of my groups" under Administration privileges, so an administrator can grant it to a group. It MUST appear only for users who are subadmin of at least one delegated group. The personal settings MUST NOT carry a thematiq block. The endpoints MUST require that delegated setting (`#[AuthorizedAdminSetting]`, which administrators always pass) and MUST check, on every call, that the user is subadmin of the named group and that the set is on its allowed list, answering 403 otherwise. A choice MUST bump the mapping generation so the group sees it on its next page load.
 
 #### Scenario: A subadmin picks the house style of their municipality
+@e2e exclude covered by tests/Unit/Service/DelegatedGroupThemingServiceTest.php::testSubadminOfTheGroupChoosesAnAllowedSet and tests/Unit/Service/GroupThemingServiceTest.php::testGenerationBumpInvalidatesCache (phpunit)
 
 
 - GIVEN group `gemeente-a` delegated with allowed sets `rijkshuisstijl` and `gemeente-a-huisstijl`
@@ -266,6 +269,7 @@ A subadmin of a delegated group MUST be able to choose that group's token set fr
 Every delegated choice MUST write a `token_set_changed` audit entry with the subadmin's user id as actor, the old and new set, and the group in its context.
 
 #### Scenario: The brand owner sees who changed a group's look
+@e2e exclude covered by tests/Unit/Service/DelegatedGroupThemingServiceTest.php::testSubadminOfTheGroupChoosesAnAllowedSet (phpunit; the audit entry carries actor, old, new and group)
 
 - GIVEN a subadmin of `gemeente-a` changed the group's set
 - WHEN an administrator opens the theming audit log
@@ -288,6 +292,7 @@ The aside of the House style per group page MUST carry a Last change card naming
 Turning delegation off MUST keep the entry's current token set and MUST remove the group from the subadmin's block.
 
 #### Scenario: An administrator locks a group again
+@e2e exclude covered by tests/Unit/Service/DelegatedGroupThemingServiceTest.php::testLockingBackKeepsTheSetAndHidesTheGroup (phpunit)
 
 
 - GIVEN delegated group `gemeente-a` currently on `gemeente-a-huisstijl`
@@ -300,6 +305,7 @@ Turning delegation off MUST keep the entry's current token set and MUST remove t
 On a page of an app that has a brand mapping, the effective token set MUST be the app's set, unless an admin theme preview is active for the session, which MUST still win. On every other page, resolution MUST follow the existing order (preview, group, instance default). Sessionless pages MUST keep resolving to the instance default.
 
 #### Scenario: A branded app looks the same for every municipality
+@e2e exclude covered by tests/Unit/Service/AppBrandServiceTest.php::testBrandedAppLooksTheSameForEveryGroup (phpunit)
 
 
 - GIVEN group `gemeente-a` mapped to `gemeente-a-huisstijl` and the Collectives app branded with `kennisbank`

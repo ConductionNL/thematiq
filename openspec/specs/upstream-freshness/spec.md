@@ -157,6 +157,7 @@ sync documentation).
   & apply" with a Dismiss control and no apply control
 
 #### Scenario: Dismissal is per version and re-surfaces on newer updates
+@e2e exclude covered by tests/Unit/Service/UpstreamFreshnessServiceTest.php::testDismissalHidesNoticeUntilNewerVersionDetected (phpunit) and tests/Unit/Controller/SettingsControllerUpstreamFreshnessTest.php::testDismissRoundTripsIntoFilteredStatus (phpunit)
 
 - GIVEN the admin dismissed the `utrecht` notice for version `1.3.0`
 - WHEN subsequent job runs detect no newer upstream change

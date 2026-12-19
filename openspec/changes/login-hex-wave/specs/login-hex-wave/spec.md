@@ -18,10 +18,12 @@ A token set's `login` block MAY carry a `hex_wave` block (`origin_x`, `origin_y`
 - THEN `hexWave` is left out of the copy and no script is loaded
 
 #### Scenario: The administrator switches it off
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testAdministratorSwitchesTheHexWaveOff (phpunit)
 - GIVEN the administrator's login override carries `hex_wave: {enabled: false}`
 - THEN the page draws no hex wave, whatever the set says
 
 #### Scenario: A path outside img/
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testAnEmblemOutsideImgIsLeftOut (phpunit)
 - GIVEN a `hex_wave.emblem` of `../../config/config.php`
 - THEN the emblem is left out
 
@@ -41,5 +43,6 @@ stays Nextcloud's. `conduction-new` sets `beside_password`, as board conduction/
 - AND pressing the link opens Nextcloud's reset form
 
 #### Scenario: Any other value
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testResetPlaceLeavesOutAnyOtherValue (phpunit)
 - GIVEN `reset_place: above`
 - THEN `resetPlace` is left out of the copy and the button stays below the form

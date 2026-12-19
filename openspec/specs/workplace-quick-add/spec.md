@@ -12,11 +12,13 @@ here." The arrow keys MUST move through the entries, Escape MUST close the menu 
 the button, Tab and a click outside MUST close it.
 
 #### Scenario: The same list as the apps menu
+@e2e exclude covered by tests/vitest/headerCreate.spec.js::lists the shared actions on the first open, fetched once, and runs one (vitest)
 - GIVEN the Create row offers New document and New spreadsheet
 - WHEN Quick add opens
 - THEN it MUST list New document and New spreadsheet in that order
 
 #### Scenario: Escape closes
+@e2e exclude covered by tests/vitest/headerCreate.spec.js::closes on Escape and gives the focus back to the button (vitest)
 - GIVEN Quick add is open with focus on an entry
 - WHEN Escape is pressed
 - THEN the menu MUST close and focus MUST be on the button
@@ -38,21 +40,25 @@ colour MUST read a token.
 Boards: AppMenuQuickActions, MlInbox, ClWeek, TbBoard.
 
 #### Scenario: Files has the button
+@e2e exclude covered by tests/vitest/headerCreate.spec.js::draws the same button and the same entries on every app (vitest)
 - GIVEN the workplace header, `showCreateButton` on and a Files page
 - WHEN the bar renders
 - THEN "Quick add" MUST stand before the bell
 
 #### Scenario: Settings has the button
+@e2e exclude covered by tests/vitest/headerCreate.spec.js::draws the same button and the same entries on every app (vitest)
 - GIVEN the workplace header, `showCreateButton` on and the personal settings page
 - WHEN the bar renders
 - THEN "Quick add" MUST stand before the bell
 
 #### Scenario: Calendar gets the same button as Files
+@e2e exclude covered by tests/vitest/headerCreate.spec.js::draws the same button and the same entries on every app (vitest)
 - GIVEN the workplace header and `showCreateButton` on
 - WHEN a Calendar page and a Files page render and Quick add is opened on each
 - THEN both MUST list the same Create actions in the same order
 
 #### Scenario: Drawing the button asks nothing
+@e2e exclude covered by tests/vitest/headerCreate.spec.js::draws the button without asking for the actions, and asks once on the first open and tests/vitest/headerCreate.spec.js::lists the shared actions on the first open, fetched once, and runs one (vitest)
 - GIVEN `showCreateButton` on and a Files page
 - WHEN the bar renders and nobody opens Quick add or the apps menu
 - THEN the templates API MUST NOT be asked
@@ -60,6 +66,7 @@ Boards: AppMenuQuickActions, MlInbox, ClWeek, TbBoard.
 - THEN the templates API MUST be asked once
 
 #### Scenario: The Create button switched off
+@e2e exclude covered by tests/vitest/headerCreate.spec.js::is not drawn with the Create button switched off (vitest)
 - GIVEN `showCreateButton` is off
 - WHEN a Files, Mail or Settings page renders
 - THEN no Quick add button MUST be drawn
@@ -70,16 +77,19 @@ while the open app has no create button of its own, and MUST show once the app d
 the button MUST show on every page as before.
 
 #### Scenario: The start page with the option
+@e2e exclude covered by tests/vitest/headerCreate.spec.js::hides the button on an app without its own create button when the set asks for it (vitest)
 - GIVEN a set with `--thematiq-quick-add-own-only: 1`
 - WHEN a page of an app without its own create button is open (the Launchpad start page)
 - THEN the bar MUST NOT show the create button
 - AND the search field MUST take the freed room
 
 #### Scenario: An app with its own create button
+@e2e exclude covered by tests/vitest/headerCreate.spec.js::hides the button on an app without its own create button when the set asks for it and tests/vitest/headerCreate.spec.js::writes the open app create label when the set asks for it (vitest)
 - GIVEN the same set on a Dossiq page whose navigation draws "Nieuwe zaak"
 - THEN the bar MUST show the create button labelled "Nieuwe zaak"
 
 #### Scenario: A set without the option
+@e2e exclude covered by tests/vitest/headerCreate.spec.js::keeps the button on every app without the own-only option (vitest)
 - GIVEN the zuiddrecht set
 - THEN the create button MUST show on every page as before
 
@@ -90,11 +100,13 @@ open app's own create button: a written button MUST carry its text, the own-only
 create menu's own entry MUST follow it. The app navigation's create button MUST win over a declared one.
 
 #### Scenario: The sales start page
+@e2e exclude covered by tests/vitest/headerCreate.spec.js::writes and shows the create action a page declares without app navigation and tests/vitest/headerCreateItems.spec.js::takes the create action a page declares as its own, and follows it (vitest)
 - GIVEN the zuidwaard set (written button, own-only) and Joost Hermans' Launchpad start page, which declares "Nieuwe lead"
 - THEN the bar MUST show the create button labelled "Nieuwe lead"
 - AND the create menu's first entry "Nieuwe lead" MUST open pipelinq's leads with the create dialog
 
 #### Scenario: The owner's start page declares nothing
+@e2e exclude covered by tests/vitest/headerCreate.spec.js::writes and shows the create action a page declares without app navigation (hidden until a page declares one) (vitest)
 - GIVEN the same set on Marloes Verbrugge's start page, which declares no create action
 - THEN the bar MUST NOT show the create button
 
@@ -109,12 +121,14 @@ target is missing on the page (no own create button, no creator of the kind, `ap
 navigation). Without it the menu MUST list the Files creators and Nextcloud's actions as before.
 
 #### Scenario: The KVK menu on a Dossiq page
+@e2e exclude covered by tests/vitest/headerCreateItems.spec.js::lists the written entries in order, leaving out what is missing here (vitest) and tests/vitest/headerCreateItems.spec.js::runs the open app's own create button (vitest)
 - GIVEN the kvk set with its five entries and a Dossiq page whose own create button reads "Nieuwe zaak"
 - WHEN the "+" in the top bar is pressed
 - THEN the menu MUST list Nieuwe zaak, Nieuwe e-mail, Nieuw document, Nieuwe afspraak and Nieuw contact
 - AND pressing Nieuwe zaak MUST press Dossiq's own create button
 
 #### Scenario: Another set keeps its menu
+@e2e exclude covered by tests/vitest/headerCreateItems.spec.js::keeps the Files creators without written entries (vitest)
 - GIVEN a set without `create_items`
 - WHEN the create menu opens
 - THEN it MUST list the Files creators and Nextcloud's actions, as before
@@ -126,11 +140,13 @@ menu, so the menu never lists the same name twice. On a page without an own crea
 entry MUST be listed as before.
 
 #### Scenario: Nieuwe lead on a Pipelinq page
+@e2e exclude covered by tests/vitest/headerCreateItems.spec.js::leaves out a written entry with the open app's own name, so nothing is listed twice (vitest)
 - GIVEN the zuidwaard set, whose entries list the own action and then Nieuwe lead (Pipelinq), and a Pipelinq page whose own create button reads "Nieuwe lead"
 - WHEN the create menu opens
 - THEN it MUST list Nieuwe lead once, as the app's own action, followed by the other entries
 
 #### Scenario: Nieuwe lead on a page without an own button
+@e2e exclude covered by tests/vitest/headerCreateItems.spec.js::keeps a written entry on a page whose app has no create button of its own (vitest)
 - GIVEN the same entries and a page whose app has no create button
 - WHEN the create menu opens
 - THEN it MUST list Nieuwe lead as the page entry
@@ -168,26 +184,31 @@ without a search field MUST keep the button before the bell. A set MAY space and
 itself; it MUST NOT separate the two.
 
 #### Scenario: Nextcloud 34
+@e2e exclude covered by tests/vitest/headerCreate.spec.js::stands directly right of the search when the end of the bar holds it (Nextcloud 34) (vitest)
 - GIVEN the workplace header, the create button on, and the search in the end of the bar
 - WHEN the bar renders
 - THEN the button MUST be the search's next sibling, before the bell
 
 #### Scenario: Nextcloud 35
+@e2e exclude covered by tests/vitest/headerCreate.spec.js::stands directly right of the search in the centre column (Nextcloud 35) (vitest)
 - GIVEN the search in `.header-center`
 - WHEN the bar renders
 - THEN the button MUST stand in `.header-center`, right after the search
 
 #### Scenario: The search mounts late
+@e2e exclude covered by tests/vitest/headerCreate.spec.js::follows the search again when Nextcloud mounts it after the button (vitest)
 - GIVEN the button drawn before the bell because no search was in the bar yet
 - WHEN Nextcloud mounts the search
 - THEN the button MUST move to right after it
 
 #### Scenario: The field leaves the absolute centre
+@e2e exclude covered by tests/vitest/headerWorkplace.spec.js::puts the create button directly right of the search, the pair in the flow of the bar (vitest)
 - GIVEN a search followed by the create button
 - WHEN css/header-workplace.css applies
 - THEN the field MUST be in the flow of the bar, 8px before the button, the pair centred between the bar's start and the bell
 
 #### Scenario: The pair is centred on Nextcloud 35 too
+@e2e exclude covered by tests/vitest/headerWorkplace.spec.js::gives the Nextcloud 35 centre column the room between the start and the bell when it holds the pair (vitest)
 - GIVEN Nextcloud 35, the search and the create button in `.header-center`
 - WHEN css/header-workplace.css applies
 - THEN `.header-center` MUST take the room between the bar's start and the end column, so the pair stands where it stands on Nextcloud 34
@@ -199,16 +220,19 @@ creates. Without the generic option the written button MUST keep the open app's 
 title. Without the labelled option the generic option MUST change nothing.
 
 #### Scenario: The conduction-new set on a Dossiq page
+@e2e exclude covered by tests/vitest/headerCreate.spec.js::writes the one generic word on every page when the set asks for it (vitest)
 - GIVEN the conduction-new set, which sets both options
 - WHEN a Dossiq page whose navigation draws "Nieuwe zaak" is open in Dutch
 - THEN the bar's create button MUST read "Nieuw"
 - AND the word MUST be the button's accessible name
 
 #### Scenario: A set with only the labelled option
+@e2e exclude covered by tests/vitest/headerCreate.spec.js::writes the open app create label when the set asks for it (vitest)
 - GIVEN the kvk set
 - WHEN the same Dossiq page is open
 - THEN the bar's create button MUST read "Nieuwe zaak"
 
 #### Scenario: The generic option alone
+@e2e exclude covered by tests/vitest/headerCreate.spec.js::keeps the generic word round and unlabelled without the labelled option (vitest)
 - GIVEN a set with only `--thematiq-quick-add-generic-label: 1`
 - THEN the create button MUST stay the round, unlabelled button named "Quick add"

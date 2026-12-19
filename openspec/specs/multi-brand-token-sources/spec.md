@@ -115,6 +115,7 @@ whole import with 409 and store nothing.
 - AND no set for `noord` MUST have been written
 
 #### Scenario: The set list groups brands under their source
+@e2e exclude covered by tests/vitest/admin-multi-brand.spec.js::groups brands under their source and reports an update (vitest)
 - GIVEN two brands were imported from "Gemeente Voorbeeld"
 - WHEN the administrator opens the custom token sets list
 - THEN both sets MUST be listed under the heading "Gemeente Voorbeeld"

@@ -326,6 +326,14 @@ describe('baarn: the palette', () => {
 		).toBe('#E0AD10')
 	})
 
+	it('pins the board colours the Today and department scenarios name', () => {
+		expect(LIGHT['--baarn-color-blue-deep']).toBe('#156299')
+		expect(LIGHT['--baarn-color-blue-light']).toBe('#E8F2F9')
+		expect(LIGHT['--baarn-color-ink']).toBe('#333333')
+		expect(LIGHT['--baarn-color-gold-ink']).toBe('#7A4F00')
+		expect(LIGHT['--nl-color-grey-light']).toBe('#F0F1F3')
+	})
+
 	it('writes ink on gold, never white', () => {
 		expect(LIGHT['--nldesign-component-navigation-active-color']).toBe('#333333')
 		expect(LIGHT['--nldesign-component-navigation-badge-color']).toBe('#333333')
@@ -706,6 +714,12 @@ describe('baarn: the light blue headings of the launchpad boards', () => {
 		]) {
 			expect(section).toContain(part)
 		}
+		const rule = section.slice(
+			section.indexOf('.lp-section-heading .lp-section-heading__title'),
+		)
+		expect(rule).toMatch(
+			/^[^{]*\)\s*\{\s*color:\s*var\(--nldesign-color-primary\) !important;\s*font-weight:\s*300 !important;\s*\}/,
+		)
 	})
 
 	it('squares the launchpad cards', () => {

@@ -163,17 +163,20 @@ and `transparent`. Moving the picker MUST keep the current alpha. At full opacit
 write `#rrggbb`, below it `#rrggbbaa`. The swatch MUST show the colour over a checkerboard.
 
 #### Scenario: An administrator makes the focus colour half transparent
+@e2e exclude covered by tests/vitest/admin-token-value-types.spec.js::lets an administrator make a colour half transparent (vitest)
 - GIVEN an administrator on Settings > Administration > Theming, in the token editor
 - WHEN the administrator sets the opacity of "Primary light" to 50% and saves
 - THEN `custom-overrides.css` MUST declare `--color-primary-light` with an 8-digit hex ending in `80`
 - AND the page MUST show the translucent colour without a reload
 
 #### Scenario: Moving the picker keeps the alpha
+@e2e exclude covered by tests/vitest/admin-token-value-types.spec.js::keeps the alpha when the picker moves (vitest)
 - GIVEN "Primary light" holds `#15427380`
 - WHEN the administrator picks `#01689b` with the colour picker
 - THEN the text field MUST read `#01689b80`
 
 #### Scenario: A typed 8-digit hex updates both controls
+@e2e exclude covered by tests/vitest/admin-token-value-types.spec.js::updates the picker and the opacity from a typed 8-digit hex (vitest)
 - GIVEN the token editor is open
 - WHEN the administrator types `#154273cc` into the text field of "Primary color"
 - THEN the picker MUST show `#154273`
@@ -190,12 +193,14 @@ and the Dark field its dark value whatever theme the administrator uses, and res
 the saved light value.
 
 #### Scenario: An administrator gives the primary colour its own dark value
+@e2e exclude covered by tests/Unit/TokenValueTypesTest.php::testOwnDarkValueIsWrittenAndReadBack (phpunit)
 - GIVEN an administrator in the token editor
 - WHEN the administrator sets "Primary color" to `#154273` and its dark value to `#8fb8e6`, and saves
 - THEN a user who chose the dark theme MUST see `#8fb8e6` as the primary colour
 - AND a user on the light theme MUST see `#154273`
 
 #### Scenario: An empty dark value is derived and shown
+@e2e exclude covered by tests/vitest/admin-token-value-types.spec.js::shows the derived dark value and saves an own one (vitest) and tests/Unit/TokenValueTypesTest.php::testEmptyDarkValueIsDerived (phpunit)
 - GIVEN an administrator sets "Background hover" to `#f0f4f8` and leaves its dark value empty
 - WHEN the row renders
 - THEN the dark field's placeholder MUST show the value the dark palette derives for `#f0f4f8`
@@ -228,6 +233,7 @@ it, and MUST state the real durations and the easing. Under `prefers-reduced-mot
 blocks MUST stay still and the values MUST still be stated.
 
 #### Scenario: An administrator slows down quick animations
+@e2e exclude covered by tests/Unit/TokenValueTypesTest.php::testMotionOverrideWritesBothNames (phpunit)
 - GIVEN an administrator in the token editor, content area tab
 - WHEN the administrator sets "Animation fast" to 150 ms and saves
 - THEN `custom-overrides.css` MUST declare `--nldesign-animation-quick: 150ms !important`
@@ -235,12 +241,14 @@ blocks MUST stay still and the values MUST still be stated.
 - AND the hover transition of a primary button MUST take 150 ms
 
 #### Scenario: An administrator picks a custom easing curve
+@e2e exclude covered by tests/vitest/admin-token-value-types.spec.js::builds a custom easing curve from four numbers (vitest)
 - GIVEN an administrator in the token editor
 - WHEN the administrator chooses "Custom curve" and enters 0.2, 0, 0, 1, and saves
 - THEN `--nldesign-animation-easing` MUST be `cubic-bezier(0.2, 0, 0, 1)`
 - AND the hover transition of a primary button MUST use that curve
 
 #### Scenario: The motion preview can be followed by eye
+@e2e exclude covered by tests/vitest/admin-token-value-types.spec.js::plays Animation fast and Animation slow slowed down and repeated, stating the real values (vitest)
 - GIVEN "Animation fast" is 400 ms, "Animation slow" 300 ms and the easing `ease-in`
 - WHEN the administrator presses Preview motion
 - THEN both blocks MUST move there and back twice, five times slower than real
@@ -352,6 +360,7 @@ Rows for the 45 settable theme tokens and for internal colour tokens MUST offer 
 - THEN its dark field MUST show the derived dark value as its placeholder
 
 #### Scenario: An internal size has no dark field
+@e2e exclude covered by tests/vitest/admin-token-editor-scale.spec.js::offers a dark value on an internal colour, not on an internal size (vitest)
 - GIVEN the "Date picker" group is open
 - WHEN the `--dp-font-size` row renders
 - THEN it MUST NOT offer a separate dark value
@@ -382,6 +391,7 @@ Each design system SHALL define the typography tokens a token set may override: 
 - AND a set that declares no heading size, such as Rijkshuisstijl, renders it at the design system default of 2.5rem
 
 #### Scenario: A token set brings its own weights
+@e2e exclude covered by tests/Unit/TokenCssShapeTest.php::testTheHouseStyleSetsFamilyAndWeightsButNotTheBodySize (phpunit)
 - GIVEN a token set declares `--nldesign-font-weight-heading: 600`
 - WHEN the set is active
 - THEN Nextcloud's `--font-weight-heading` resolves to 600 on every page
@@ -401,18 +411,21 @@ Each design system SHALL define the typography tokens a token set may override: 
 The token editor SHALL accept, as the value of any token row, a reference to another `--nldesign-*` token. The saved overrides SHALL keep the reference as `var(--nldesign-...)`, so a later edit of the target reaches every token that refers to it. The row SHALL show the reference and the value it resolves to. The editor SHALL refuse a reference to a token that does not exist and a reference that would form a cycle, and SHALL save nothing in that case. A DTCG import SHALL keep an alias whose target maps onto a `--nldesign-*` token as such a reference instead of writing the resolved value.
 
 #### Scenario: An edit flows through a reference
+@e2e exclude covered by tests/Unit/Service/TokenReferencesTest.php::testAReferenceIsWrittenUnresolved (phpunit) and tests/vitest/admin-token-value-types.spec.js::shows the value a reference resolves to beside the row, and nothing for a plain value (vitest)
 - GIVEN `--nldesign-color-link` refers to `--nldesign-color-primary`
 - WHEN the administrator changes `--nldesign-color-primary` to `#a00078` and saves
 - THEN links on every page MUST use `#a00078`
 - AND the row of `--nldesign-color-link` MUST still show the reference and `#a00078` beside it
 
 #### Scenario: A cycle is refused
+@e2e exclude covered by tests/Unit/Service/TokenReferencesTest.php::testACycleIsRefusedNamingBothTokens (phpunit)
 - GIVEN `--nldesign-color-link` refers to `--nldesign-color-primary`
 - WHEN the administrator sets `--nldesign-color-primary` to refer to `--nldesign-color-link`
 - THEN the editor MUST refuse the value and name both tokens
 - AND nothing MUST be saved
 
 #### Scenario: An imported alias stays a reference
+@e2e exclude covered by tests/Unit/Service/TokenReferencesTest.php::testAnImportedAliasStaysAReference (phpunit)
 - GIVEN a DTCG file whose `link` token is `{color.primary}` and both tokens map onto `--nldesign-*` tokens
 - WHEN the administrator uploads it
 - THEN the stored set MUST declare the link token as `var(--nldesign-color-primary)`

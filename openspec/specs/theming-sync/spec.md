@@ -458,6 +458,7 @@ arrows make, which deletes the value and, for an image slot, the stored image an
 can show what "default" is before applying it.
 
 #### Scenario: Reset undoes a synced logo
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testResetUndoesTheSyncAndForgetsTheSyncedImages (phpunit) and tests/Unit/Service/ThemingServiceTest.php::testResetToDefaultsUndoesEverySyncedSetting (phpunit)
 - GIVEN OpenWOO was synced: `primary_color=#23845c`, `logoMime=image/svg+xml`, a stored logo
 - WHEN `POST /settings/theming` is called with `reset=1`
 - THEN `primary_color`, `background_color`, `logoMime`, `backgroundMime` MUST be unset

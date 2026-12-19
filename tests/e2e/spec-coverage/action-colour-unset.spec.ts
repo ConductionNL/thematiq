@@ -15,6 +15,8 @@
  */
 import { expect, test } from '@playwright/test'
 
+// @e2e action-colour::a-set-with-a-green-main-button
+// @e2e action-colour::a-set-without-an-action-colour
 test('unset, the action colour changes nothing; set, it reaches the main button and nothing else', async ({
 	browser,
 }) => {

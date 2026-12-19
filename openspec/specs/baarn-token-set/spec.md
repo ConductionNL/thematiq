@@ -33,6 +33,7 @@ including the selected navigation label on Nextcloud 34's wash and on the solid 
 33. A control border MUST reach 3:1 against a card.
 
 #### Scenario: Light and dark pairs
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::baarn: every text pair reaches AA (in the light, dark (system preference) and dark (explicit theme) scheme) (vitest)
 - GIVEN the light file, and the generated dark file with the overrides on top
 - WHEN each named pair is measured
 - THEN no pair MUST fall below its minimum
@@ -51,6 +52,7 @@ login watermark. An administrator's stored choice MUST win.
   navigation, the `workplace` header and the `wordmark` bar logo
 
 #### Scenario: The bar logo is the board's arms
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::sizes the bar logo as the board's 34px arms with 10px to the organisation (vitest)
 - GIVEN the `baarn` set and an uploaded header logo
 - WHEN the workplace bar renders
 - THEN the logo MUST be drawn in a 34 by 34 box with no extra gap before the organisation
@@ -75,11 +77,13 @@ without a background image, and the attention widget heading MUST be weight 300 
 `--nldesign-color-primary`. No other set MAY change.
 
 #### Scenario: The welcome banner
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::draws the welcome banner flat in the deep blue, without the skyline and tests/vitest/baarnTokenSet.spec.js::keeps white readable on the deep blue (vitest)
 - GIVEN the `baarn` set
 - WHEN the Today page shows its welcome banner
 - THEN the banner MUST be flat in the deep blue, white text at least 4.5:1
 
 #### Scenario: The attention heading
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::sets the attention heading light in the blue like a card title (vitest)
 - GIVEN the `baarn` set
 - WHEN the attention widget shows its own heading
 - THEN the heading MUST be weight 300 in `--nldesign-color-primary`
@@ -95,6 +99,7 @@ without a background image, and the attention widget heading MUST be weight 300 
 The baarn set MUST draw a launchpad people list's birthday day chips square, today's in the light blue with the deep blue text and the others in the light grey with the ink; no other set may change them.
 
 #### Scenario: Birthdays on LpToday
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::draws the birthday day chips square, today in the light blue (vitest)
 - GIVEN the baarn set and the Birthdays card with birthdayDay
 - THEN Sanne's "Today" chip is square, light blue with deep blue text
 - AND Kees's "Tomorrow" chip is square, light grey with ink text
@@ -104,11 +109,13 @@ The baarn set MUST define `--cn-people-initials-neutral-bg` as the light grey an
 as the ink on the launchpad app, and MUST NOT override the initials colours of a people widget that does not read them.
 
 #### Scenario: An opted-in placement turns grey
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::defines the neutral initials token in the light grey with the ink and tests/vitest/baarnTokenSet.spec.js::pins the board colours the Today and department scenarios name (vitest)
 - GIVEN the baarn set and a people placement whose initials read `var(--cn-people-initials-neutral-bg, var(--color-background-dark))`
 - WHEN the list is drawn
 - THEN its initials are #F0F1F3 with the ink
 
 #### Scenario: A placement with its own colours keeps them
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::no longer overrides every people widget's initials (vitest)
 - GIVEN the baarn set and the LpDepartment "Colleagues" placement
 - WHEN the list is drawn
 - THEN its initials keep the placement's light blue with the blue
@@ -118,6 +125,7 @@ The baarn set MUST fill a non-solid `default` status badge in a launchpad status
 the ink; no other set and no other app may change.
 
 #### Scenario: A new work package on LpToday
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::draws a launchpad status list's default badge in the light grey with the ink and tests/vitest/baarnTokenSet.spec.js::pins the board colours the Today and department scenarios name (vitest)
 - GIVEN the baarn set and a work packages placement that maps "New" to `default`
 - THEN the "New" badge is filled #F0F1F3 with ink text
 
@@ -145,6 +153,7 @@ The baarn set MUST lay out a launchpad card header that starts with a title icon
 title, and no extra margin on the icon.
 
 #### Scenario: The Today page's birthdays card
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::puts a launchpad card's own title icon 8px before the title (vitest)
 - GIVEN the baarn set and a launchpad card with `content.titleIcon`
 - WHEN the card renders
 - THEN the title starts 8px after the 18px icon
@@ -155,6 +164,7 @@ The baarn set MUST draw the status tags of a launchpad record list and the atten
 20px tall, 12px 600 on an 8px side pad, with work in progress in the light blue and the deep blue text.
 
 #### Scenario: Today's My cases card
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::draws a record list's status tags square, 20px, 12px 600 on an 8px pad and tests/vitest/baarnTokenSet.spec.js::draws work in progress in the light blue with the deep blue text, AA and tests/vitest/baarnTokenSet.spec.js::draws the attention card's app tag square in the light grey and tests/vitest/baarnTokenSet.spec.js::pins the board colours the Today and department scenarios name (vitest)
 - GIVEN the baarn set and a Today dashboard with a My cases card and a Today first card
 - WHEN the dashboard renders
 - THEN every status tag in My cases has radius 0, height 20px and font size 12px
@@ -165,6 +175,7 @@ The baarn set MUST draw the status tags of a launchpad record list and the atten
 The baarn set MUST draw the launchpad More button's label at font weight 400.
 
 #### Scenario: The page header's More button
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::sets the More button's label at 400 (vitest)
 - GIVEN the baarn set and any launchpad dashboard
 - WHEN the page renders
 - THEN the More button's label has font weight 400
@@ -199,6 +210,7 @@ The baarn set MUST draw an app tile on a launchpad dashboard with square corners
 tile in the same row.
 
 #### Scenario: The department page's team tiles
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::fills its cell on a launchpad dashboard and tests/vitest/baarnTokenSet.spec.js::draws cards, panels, tabs and containers square and leaves dialogs and controls alone (vitest)
 - GIVEN the baarn set and a department dashboard with launcher tiles and app tiles in one row of 1 by 2 cells
 - WHEN the dashboard renders
 - THEN every tile in the row has the same width and height
@@ -208,6 +220,7 @@ tile in the same row.
 The baarn set MUST draw a people list's initials badge and its status dot with radius 0.
 
 #### Scenario: The department page's colleagues
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::draws a people list's initials badge and status dot with radius 0 (vitest)
 - GIVEN the baarn set and a people widget in list layout with initials and a status dot
 - WHEN the widget renders
 - THEN the initials badge has radius 0
@@ -219,11 +232,13 @@ weight 300 in the set's primary blue, card titles on a 24px line, and launchpad 
 square. No other set MAY change.
 
 #### Scenario: A card title
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::sets card titles light in the blue on the boards' 24px line and tests/vitest/baarnTokenSet.spec.js::keeps the blue readable on the white card (vitest)
 - GIVEN the `baarn` set
 - WHEN a launchpad page shows a card
 - THEN its title MUST be weight 300 in `--nldesign-color-primary`, at least 4.5:1 on the card
 
 #### Scenario: The page title and section headings
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::sets the page title and the section headings light in the blue (vitest)
 - GIVEN the `baarn` set
 - WHEN a launchpad page loads
 - THEN its title and section headings MUST be weight 300 in `--nldesign-color-primary`
@@ -235,6 +250,7 @@ With the `baarn` set the eight launchpad tile colours (`--sc-primary`, `--sc-pri
 muted grey and field grey. No other set MAY change.
 
 #### Scenario: A tile in the accent colour
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::names the eight tile colours in the Baarn palette (vitest)
 - GIVEN the `baarn` set
 - WHEN a launchpad tile stores the colour `accent`
 - THEN it MUST draw in `--baarn-color-gold`, not the unthemed red
@@ -244,6 +260,7 @@ muted grey and field grey. No other set MAY change.
 The baarn set MUST draw the names of a compact files list on a launchpad page in `--baarn-color-ink` and MUST set `--cn-files-row-padding-block: 12px` on it; no other set may set that variable.
 
 #### Scenario: Team files
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::sets the compact rows to 12px above and below and tests/vitest/baarnTokenSet.spec.js::draws the file names in the ink, with two ids against the link rule and tests/vitest/baarnTokenSet.spec.js::pins the board colours the Today and department scenarios name (vitest)
 - GIVEN the baarn set and a launchpad page with a compact files list
 - THEN each file name is rgb(51, 51, 51) and each row has 12px above and below its text
 
@@ -315,11 +332,13 @@ whatever height the component library gives a row, and group captions MUST use t
 No other set MAY change.
 
 #### Scenario: The row height wins over the library's
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::holds every row at the shell canon's 34px with :root strength (vitest)
 - GIVEN the `baarn` set and a library that draws a row 34px high
 - WHEN the navigation draws its rows
 - THEN a row MUST be 34px high, a footer row 40px, and a row's label weight 500
 
 #### Scenario: The caption grey
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::captions in the board's grey, AA on white, and in the muted text in the dark (vitest)
 - GIVEN the `baarn` set in the light scheme
 - WHEN a group caption is drawn
 - THEN it MUST be #6F6F6F, at least 4.5:1 on white, and the muted text in the dark
@@ -328,6 +347,7 @@ No other set MAY change.
 The baarn set MUST draw a launchpad stat tile's note with `noteVariant: 'error'` in the gold ink `--baarn-color-gold-ink`.
 
 #### Scenario: The Start page's dossiq tile
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::writes a launchpad stat note with the error variant in the gold ink and tests/vitest/baarnTokenSet.spec.js::pins the board colours the Today and department scenarios name (vitest)
 - GIVEN the baarn set and the My work dossiq tile with `note: '3 deadlines this week'` and `noteVariant: 'error'`
 - WHEN the tile renders
 - THEN the note is written in #7A4F00
@@ -338,6 +358,7 @@ The baarn set MUST give a launchpad people list drawn with `listAvatar: 'picture
 a 1px ring in the hairline colour, square corners and 14px initials.
 
 #### Scenario: The Today page's new colleagues
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::frames a launchpad people picture with a white border and a hairline ring, square (vitest)
 - GIVEN the baarn set and the New colleagues placement with `listAvatar: 'picture'` and a 44px badge
 - WHEN the card renders
 - THEN each row starts with a square 48px tile with a white frame and a hairline ring
@@ -364,6 +385,7 @@ The baarn set MUST draw cards, panels, containers and tab panels with radius 0, 
 buttons and fields and the radius of dialogs as they are.
 
 #### Scenario: Cards on the case page and the start page
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::draws cards, panels, tabs and containers square and leaves dialogs and controls alone (vitest)
 - GIVEN the baarn set, a Dossiq case page and the Launchpad start page
 - WHEN the pages render
 - THEN every card, widget and tab panel has square corners
@@ -376,11 +398,13 @@ except circles and pills (avatars, chips, pills, badges, counters, dots, radios,
 baarn boards' `shape: "square"`. No other set and no other app MAY change.
 
 #### Scenario: The case page is square
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::squares every corner in Dossiq's content, sidebar and dialogs (vitest)
 - GIVEN the `baarn` set
 - WHEN Dossiq shows a case page or opens a dialog
 - THEN its buttons, cards, stage bars and dialog options MUST have a 0 radius
 
 #### Scenario: The round marks stay round
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::keeps the round marks round: avatars, chips, pills, badges, radios, loaders (vitest)
 - GIVEN the `baarn` set
 - WHEN Dossiq draws an avatar, a chip or a radio
 - THEN it MUST keep its own radius

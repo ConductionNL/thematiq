@@ -70,6 +70,7 @@ though it is reported as skipped. Judging only the accepted set would leave its 
   is not a custom property and so is never a declaration the gate is asked about
 
 #### Scenario: A comment marker in a value never reaches the served file
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testACommentMarkerInAValueNeverReachesTheServedFile (phpunit)
 
 - GIVEN a CSS upload whose `:root` block contains a declaration value containing `/*` or `*/`
 - WHEN the admin uploads the file
@@ -109,6 +110,7 @@ verbatim — is normalised into a complete semantic layer, with targets the docu
 filled from the mapping table's fallbacks.
 
 #### Scenario: A hand-authored upload is backfilled
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAHandAuthoredUploadIsStoredBackfilledButNeverOverwritten (phpunit)
 
 - GIVEN a CSS upload declaring only `--nldesign-color-primary` and `--nldesign-color-primary-text`
 - WHEN the admin uploads it
@@ -119,6 +121,7 @@ filled from the mapping table's fallbacks.
   stored file
 
 #### Scenario: A declared value is never overwritten by a fallback
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAHandAuthoredUploadIsStoredBackfilledButNeverOverwritten (phpunit)
 
 - GIVEN an upload that declares a target the mapping table also has a fallback for
 - WHEN the set is converted
@@ -126,6 +129,7 @@ filled from the mapping table's fallbacks.
 - AND the fallback MUST apply only to targets the document left undeclared
 
 #### Scenario: The backfill is inspectable
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAHandAuthoredUploadIsStoredBackfilledButNeverOverwritten (phpunit)
 
 - GIVEN any successful upload
 - WHEN the response is rendered
@@ -331,6 +335,7 @@ The admin panel MUST list uploaded sets with their contrast status and provide d
 - AND the set MUST disappear from the dropdown and the custom-set list
 
 #### Scenario: Deleting the active set falls back to nextcloud
+@e2e exclude covered by tests/Unit/Service/CustomTokenSetServiceTest.php::testDeleteActiveSetFallsBackToNextcloud (phpunit)
 - GIVEN `custom-gemeente-voorbeeld` is the active token set
 - WHEN the admin deletes it
 - THEN the active token set MUST be reset to `nextcloud`
@@ -470,6 +475,7 @@ After a successful delete the admin panel MUST remove the set's option and catal
 - AND the page MUST NOT reload
 
 #### Scenario: Deleting the active set that has the workplace top bar
+@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::reloads with the result carried over (vitest) and tests/vitest/admin-apply-top-bar-reload.spec.js::with unsaved work, asks before deleting; Cancel deletes nothing (vitest)
 - GIVEN `custom-x` is the active set, is on the page and has the workplace top bar
 - WHEN the admin confirms its deletion and the server answers `{status: "ok"}`
 - THEN the page MUST reload
@@ -579,6 +585,7 @@ Rows: `aut-save-as-new-theme` (thematiq matrix).
 - **AND** it appears in the active token set list without a reload
 
 #### Scenario: A new theme with another top bar reloads once it is saved
+@e2e exclude covered by tests/vitest/admin-token-editor.spec.js::saves the values the theme cannot hold before it reloads, and says so after (vitest)
 - **GIVEN** the new theme changes the top bar's scripts and one edited value fits no token set
 - **WHEN** the admin saves the edits as a new theme
 - **THEN** the page reloads without asking about unsaved work
@@ -586,12 +593,14 @@ Rows: `aut-save-as-new-theme` (thematiq matrix).
 - **AND** after the reload the page shows the theme was created and applied, which values were kept as overrides, and that the page reloaded to show the new top bar
 
 #### Scenario: A new theme with another top bar does not reload over other unsaved work
+@e2e exclude covered by tests/vitest/admin-token-editor.spec.js::does not reload over other unsaved work, and says to reload (vitest)
 - **GIVEN** the new theme changes the top bar's scripts and the Layout panel holds choices waiting for Save
 - **WHEN** the admin saves the edits as a new theme
 - **THEN** the page does not reload
 - **AND** the admin sees 'Theme "{name}" created and set as the active theme. Reload the page to see it.'
 
 #### Scenario: Values that fit no token set stay as overrides
+@e2e exclude covered by tests/vitest/admin-token-editor.spec.js::saves the values the theme cannot hold before it reloads, and says so after (vitest) and tests/vitest/admin-token-editor.spec.js::says which leftovers were not kept when their save fails (vitest)
 - **GIVEN** an edit that a token set cannot hold
 - **WHEN** the admin saves the edits as a new theme
 - **THEN** that value stays saved as an override and the admin sees it listed

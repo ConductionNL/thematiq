@@ -284,17 +284,20 @@ larger than 256 KB (refused before it is sent), MUST show the reason under the c
 import does, without a dialog.
 
 #### Scenario: The panel shows what an upload would change
+@e2e exclude covered by tests/vitest/admin-bundle-preview.spec.js::shows what the file would change, per section, before applying anything (vitest) and tests/Unit/Controller/ConfigBundleControllerTest.php::testImportDryRunAnswersWithTheChangesAndLogsNothing (phpunit)
 - GIVEN an instance on `Nextcloud (Base)` and a bundle with `Gemeente Zuiddrecht`, four layout choices that differ and three more token overrides
 - WHEN the administrator uploads it
 - THEN a dialog MUST list "Token set: Nextcloud (Base) → Gemeente Zuiddrecht", "Layout: 4 options change" and "Token overrides: 3 added"
 - AND nothing MUST have been written or logged yet
 
 #### Scenario: Cancel applies nothing
+@e2e exclude covered by tests/vitest/admin-bundle-preview.spec.js::applies nothing on Cancel and gives focus back to the upload button (vitest)
 - GIVEN the preview dialog of an uploaded bundle
 - WHEN the administrator chooses Cancel
 - THEN the dialog MUST close and no import request MUST be sent
 
 #### Scenario: Apply imports the previewed file once
+@e2e exclude covered by tests/vitest/admin-bundle-preview.spec.js::posts the previewed contents once on Apply and reloads as before (vitest) and tests/vitest/admin-bundle-preview.spec.js::ignores Escape while Apply is in flight, then reloads as before (vitest)
 - GIVEN the preview dialog of an uploaded bundle
 - WHEN the administrator chooses Apply
 - THEN the panel MUST post the previewed contents once without `dryRun`, show the success line and reload
@@ -314,11 +317,13 @@ import does, without a dialog.
 - AND a bundle with one new override that has its own dark value MUST preview as one added token override
 
 #### Scenario: A bundle that changes nothing says so
+@e2e exclude covered by tests/vitest/admin-bundle-preview.spec.js::says so and offers only Close when nothing would change (vitest)
 - GIVEN the bundle this server exported, unchanged
 - WHEN the administrator uploads it
 - THEN the dialog MUST say that nothing would change and offer only Close
 
 #### Scenario: An invalid file is refused without a dialog
+@e2e exclude covered by tests/vitest/admin-bundle-preview.spec.js::shows why an invalid file is refused, without a dialog (vitest)
 - GIVEN a file that is not valid JSON
 - WHEN the administrator uploads it
 - THEN the card MUST show "Import failed — nothing was applied:" with the reason and no dialog MUST open

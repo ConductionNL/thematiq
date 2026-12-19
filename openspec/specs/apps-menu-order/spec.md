@@ -58,6 +58,7 @@ name MUST follow the named ones in the default order; stored keys not on the pag
 - THEN the other MUST see the default order
 
 #### Scenario: A new app joins after the stored ones
+@e2e exclude covered by tests/vitest/appMenu.spec.js::an app the order does not name follows the named ones (vitest)
 - GIVEN a stored order that does not name `deck`
 - WHEN the apps menu opens with `deck` installed
 - THEN `deck` MUST come after every app the order names

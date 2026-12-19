@@ -230,6 +230,7 @@ a set of another design system. The section heading MUST read "Thematiq", not a 
 - THEN the Documentation link's href MUST change to the lasuite documentation without a reload
 
 #### Scenario: A design system without docs of its own
+@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testTheDocumentationLinkFollowsTheDesignSystem (phpunit)
 - GIVEN a design system with no `documentation_url`, or one that is not https
 - WHEN the documentation links are resolved
 - THEN its link MUST be `https://thematiq.conduction.nl`
@@ -458,6 +459,7 @@ core branding follow the instance default set, not the group set. Rendering an e
 - AND after a panel reload the rows MUST render in the saved order
 
 #### Scenario: Server validation error is surfaced per entry
+@e2e exclude covered by tests/vitest/admin-group-theming.spec.js::surfaces a 422 validation error per entry without resetting the rows (vitest)
 
 - GIVEN the server rejects the save with HTTP 422 naming an offending entry
 - WHEN the response is handled
@@ -560,6 +562,7 @@ initial-state channel, for the set the page is WEARING — a session preview win
 instance-wide set, exactly as the render does.
 
 #### Scenario: The instrument describes the set on the page
+@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testThePlaygroundDescribesThePreviewedSet (phpunit)
 - GIVEN an active session preview of a set other than the instance-wide one
 - WHEN the admin opens the settings section
 - THEN the published token values MUST be the previewed set's
@@ -707,6 +710,7 @@ MUST be left out and named in the task of its board.
 - AND compdiff MUST pair every component with no flag
 
 #### Scenario: An accent that carries ink is measured with the ink on it
+@e2e exclude covered by tests/vitest/admin-token-set-panel.spec.js::measures an accent that carries ink with the text colour on it (board zuidwaard/TqSet) and ::keeps measuring the accent as text on white when the set uses it as text (vitest)
 - GIVEN a set whose `--nldesign-color-accent-text` differs from its `--nldesign-color-accent` (zuidwaard: sun #F28C28, orange text #9A4D00, text #1B1C1D)
 - WHEN an administrator opens that set's page, tab Colours
 - THEN the accent row MUST measure the accent against the set's `--nldesign-color-text` and read "Ink on it, 7.0 : 1" in a passing pill, as board zuidwaard/TqSet draws it
@@ -844,6 +848,7 @@ it MUST open with "Your code reads N tokens", followed by where a value from the
 changed, and show each token's value and reset button without the source column or opacity.
 
 #### Scenario: The dark line resets on its own
+@e2e exclude covered by tests/vitest/admin-token-value-types.spec.js::resets the dark line on its own, back to the derived value (vitest)
 - GIVEN an administrator on Components and tokens with an own dark value for a colour token
 - WHEN they press the reset button on that token's dark line
 - THEN the dark field MUST be empty and show the derived value
@@ -901,6 +906,7 @@ reload. The card's intro MUST NOT name a count its facts do not match.
 - AND turning the switch off MUST unlock them without a reload
 
 #### Scenario: Updating the Nextcloud theme once
+@e2e exclude covered by tests/Unit/Service/ActiveTokenSetServiceTest.php::testApplyingOnceLeavesFollowingAsItIs (phpunit) and tests/Unit/Controller/SettingsControllerTest.php::testApplyCoreThemingAppliesOnceWithoutFollowing (phpunit) and tests/vitest/admin-core-theming-update-now.spec.js::posts to the apply-once endpoint, never to the follow switch (vitest) and tests/vitest/admin-core-theming-update-now.spec.js::is off, with its reason, while the active set is Nextcloud and follows a change of set (vitest)
 - GIVEN "Keep the Nextcloud theme in line with the set" is off
 - WHEN the administrator presses "Update the Nextcloud theme now"
 - THEN the active set MUST be applied to Nextcloud's theme
@@ -937,6 +943,7 @@ Open report.
   because an uploaded font becomes the face of every page
 
 #### Scenario: AAA is counted against the stricter threshold
+@e2e exclude covered by tests/vitest/admin-typography-cards.spec.js::counts AA by verdict and AAA against the stricter threshold (vitest)
 - GIVEN a contrast report whose pair needs 4.5:1 and reaches 5.6:1
 - WHEN the Contrast report card draws its figures
 - THEN the pair MUST count for AA and not for AAA, which asks 7:1
@@ -957,11 +964,13 @@ be refused with the reason.
 - THEN the card Dark version of the logo MUST pair with its board
 
 #### Scenario: Same logo in dark mode
+@e2e exclude covered by tests/Unit/Service/LogoLayerServiceTest.php::testTheDarkLogoFollowsTheChoice (phpunit) and tests/Unit/Controller/DarkLogoControllerTest.php::testSaveStoresTheModeAndReturnsTheState (phpunit)
 - GIVEN a set that ships a dark logo
 - WHEN an administrator chooses "The same logo as in the light version" and presses Save
 - THEN the dark mode MUST show the light logo
 
 #### Scenario: Own file
+@e2e exclude covered by tests/Unit/Service/LogoLayerServiceTest.php::testTheDarkLogoFollowsTheChoice (phpunit) and tests/Unit/Controller/DarkLogoControllerTest.php::testUploadStoresTheFile (phpunit) and tests/Unit/Controller/DarkLogoControllerTest.php::testUploadMapsTheRefusals (phpunit) and tests/Unit/Controller/DarkLogoControllerTest.php::testTheAssetRouteIsPublicAndRateLimited (phpunit)
 - GIVEN an administrator on the tab
 - WHEN they choose "Your own file", pick a PNG of 40 KB and press Save
 - THEN the dark mode MUST show that file, also on the login page

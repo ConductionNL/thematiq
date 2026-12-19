@@ -790,6 +790,23 @@ class LoginCopyServiceTest extends TestCase {
 	}//end testSetHexWaveReachesTheCopy()
 
 	/**
+	 * An emblem path that is not a bundled svg under img/ is left out of the wave; the wave stays.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md#scenario-a-path-outside-img
+	 */
+	public function testAnEmblemOutsideImgIsLeftOut(): void {
+		foreach (['../../config/config.php', 'img/../config/config.php', '/etc/passwd', 'img/logos/x.png'] as $emblem) {
+			$this->configure(login: ['hex_wave' => ['origin_x' => '20%', 'emblem' => $emblem]]);
+
+			$copy = $this->service()->resolveCopy(tokenSet: 'conduction-new', language: 'nl');
+
+			$this->assertSame(expected: ['originX' => '20%'], actual: $copy['hexWave'], message: $emblem);
+		}
+	}//end testAnEmblemOutsideImgIsLeftOut()
+
+	/**
 	 * The administrator's hex_wave: {enabled: false} switches off the set's.
 	 *
 	 * @return void

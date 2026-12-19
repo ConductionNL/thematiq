@@ -157,6 +157,7 @@ clear the person's keys or restore the shipped defaults. After a save or reset t
 on a failure the dialog MUST say so in an alert. Closing MUST give focus back to the gear.
 
 #### Scenario: A person pins an app in the dialog
+@e2e exclude covered by tests/vitest/menuSettingsDialog.spec.js::orders, pins and hides apps, and a person saves only what they changed (vitest)
 - GIVEN a person opens Menu settings
 - WHEN they pin Calendar, hide Notes and press Save
 - THEN `POST /apps/thematiq/app-menu/settings` MUST carry `pinned`, `hidden` and `order` only
@@ -182,6 +183,7 @@ Boards: TqMenuTourReplay, AppMenuSettings.
 - THEN the dialog MUST close, the apps menu MUST open and the tour MUST start at the open step
 
 #### Scenario: Unsaved changes are not lost without asking
+@e2e exclude covered by tests/vitest/menuSettingsDialog.spec.js::asks before dropping unsaved changes, and stays when the answer is no (vitest)
 - GIVEN Menu settings with an app pinned and not yet saved
 - WHEN "Replay walkthrough" is pressed
 - THEN the dialog MUST ask whether to drop the changes before it closes
@@ -350,11 +352,13 @@ Boards: AppMenuConfiguration, AppMenu.
 - THEN the contacts menu button MUST stand after the bell in the top bar
 
 #### Scenario: A person's switch wins over the administrator's default (contacts menu in the top bar switches off for)
+@e2e exclude covered by tests/Unit/Service/AppMenuSettingsTest.php::testAPersonsContactsMenuSwitchWinsOverTheAdministrators (phpunit)
 - GIVEN the administrator switched the contacts menu off for everyone
 - AND Anna switched it on for herself in Menu settings
 - THEN Anna's top bar MUST have the contacts menu and Bob's MUST NOT
 
 #### Scenario: The stylesheet comes only with the switch off
+@e2e exclude covered by tests/Unit/Service/AppMenuServiceTest.php::testTheContactsMenuStylesheetLoadsOnlyWhenSwitchedOff (phpunit)
 - GIVEN the effective `showContactsMenu` is off
 - WHEN a page with the workplace top bar is drawn
 - THEN `css/top-bar-no-contacts.css` MUST be added, and with it on MUST NOT
@@ -366,6 +370,7 @@ Boards: AppMenuConfiguration, AppMenu.
 - AND the apps menu script MUST still not load
 
 #### Scenario: A person switches it in Menu settings
+@e2e exclude covered by tests/vitest/menuSettingsDialog.spec.js::the contacts menu switch is editable in Only for me and saved as a personal key (vitest)
 - GIVEN a person in Menu settings, Only for me, tab Configuration
 - WHEN they switch "Contacts button in the top bar" off and press Save
 - THEN `POST /apps/thematiq/app-menu/settings` MUST carry `showContactsMenu: false`
@@ -441,11 +446,13 @@ Boards: AppMenuWithoutTitles, AppMenuAll.
 - AND the headings "Apps" and "Create" and the More toggle MUST still show their text
 
 #### Scenario: An icon-only external app says it opens in a new tab
+@e2e exclude covered by tests/vitest/appMenuTitles.spec.js::names an external app with its new tab note, and shows only its title in the tooltip (vitest)
 - GIVEN titles off and the external app XWiki
 - WHEN the apps menu opens
 - THEN the XWiki link MUST have the accessible name "XWiki (opens in a new tab)"
 
 #### Scenario: Pinning still names the app
+@e2e exclude covered by tests/vitest/appMenuTitles.spec.js::still names the app when Alt+P pins an icon-only entry (vitest)
 - GIVEN titles off and focus on Mail in the open apps menu
 - WHEN Alt+P is pressed
 - THEN the live region MUST say "Mail pinned to the top bar."
@@ -512,6 +519,7 @@ Boards: AppMenuTheming, TqSetupAppMenu.
 - THEN the apps menu MUST show names and payoffs again
 
 #### Scenario: The setup wizard stores titles
+@e2e exclude covered by tests/Unit/Service/SetupActionsTest.php::testTheWizardStoresShowTitles (phpunit)
 - GIVEN the apps menu step of the setup wizard with the thematiq apps menu on
 - WHEN the administrator switches "Show titles" off and presses Apply
 - THEN `menu.titles` MUST be false for everyone
@@ -545,6 +553,7 @@ Boards: AppMenuTheming, TqLayout.
 - THEN `menu.topBarTitles` MUST be true and `show_menu_labels` MUST be gone
 
 #### Scenario: The administrator switches titles in the top bar on in Menu settings
+@e2e exclude covered by tests/vitest/menuSettingsDialog.spec.js::places Show titles after the tiles and Show titles in the top bar under it, disables Show payoff without titles and keeps its value (vitest)
 - GIVEN an administrator in Menu settings, For everyone, tab Theming
 - WHEN they switch "Show titles in the top bar" on and press Save
 - THEN `POST /apps/thematiq/app-menu/defaults` MUST carry `topBarTitles: true`
@@ -727,6 +736,7 @@ with one of them as a line, not filled.
 - THEN its tile's glyph is the shield outline drawn as a line
 
 #### Scenario: The filled icons stay filled
+@e2e exclude covered by tests/Unit/Service/AppMenuExternalAppLineIconsTest.php::testFilledIconsStayFilled (phpunit)
 - GIVEN an external app with `icon: {library: "shield"}`
 - WHEN the apps menu is drawn
 - THEN its glyph is filled, as before

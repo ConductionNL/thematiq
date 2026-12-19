@@ -252,12 +252,14 @@ own. A link that opens a row the search hides clears the search first. After a c
 withdrawal the list keeps its scroll position and the focus returns to the row.
 
 #### Scenario: A search filters the rows by name
+@e2e exclude covered by tests/vitest/admin-set-licence-list.spec.js::filters the rows by name, ignoring case and accents (vitest)
 
 - GIVEN 50 restricted sets, among them Gemeente Utrecht and Provincie Utrecht
 - WHEN an administrator types `utrecht` in Search house styles
 - THEN only those two rows show, the list shrinks to fit them, and "2 of 50 house styles" is announced
 
 #### Scenario: Nothing matches
+@e2e exclude covered by tests/vitest/admin-set-licence-list.spec.js::shows the empty state and hides the list when nothing matches (vitest)
 
 - GIVEN 50 restricted sets
 - WHEN an administrator types a name that none of them has
@@ -270,6 +272,7 @@ withdrawal the list keeps its scroll position and the focus returns to the row.
 - THEN at least six closed rows show, and the rest scroll inside the card
 
 #### Scenario: Six rows show beside an open row
+@e2e exclude covered by tests/vitest/admin-set-licence-list.spec.js::grows the list by the height of an open row, so six closed rows still show (vitest)
 
 - GIVEN 50 restricted sets and no search
 - WHEN an administrator opens the first row

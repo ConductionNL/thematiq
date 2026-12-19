@@ -379,6 +379,7 @@ and remaps its contextual tokens, so the La Suite dark block remaps the same con
 same ramp steps.
 
 #### Scenario: A ground-dependent token consumed by an override has a dark value
+@e2e exclude covered by tests/vitest/lasuiteDarkRamp.spec.js::read no raw gray step and no token the dark blocks leave unmapped (vitest)
 
 
 - **GIVEN** `element-overrides.css` paints the header from `--lasuite--contextuals--background--surface--primary`

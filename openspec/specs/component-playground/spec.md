@@ -44,6 +44,7 @@ scrolling.
 - AND a control MUST return the full list of the tab's tokens
 
 #### Scenario: The inventory cannot name a token that does not exist
+@e2e exclude covered by tests/vitest/playgroundInventory.spec.js::names only tokens the editor actually renders a row for and tests/vitest/playgroundInventory.spec.js::reaches every component token the editor can write (vitest)
 - GIVEN the component inventory data
 - WHEN the inventory test runs
 - THEN every listed token MUST be present in the token registry
@@ -56,6 +57,7 @@ reason code from the conversion vocabulary, so the panel and an import report ex
 fact in the same words.
 
 #### Scenario: A token-less fact is explained, not hidden
+@e2e exclude covered by tests/vitest/playgroundInventory.spec.js::gives every token-less row a reason code and tests/vitest/playgroundInventory.spec.js::uses reason codes the converter defines and tests/vitest/playgroundSelection.spec.js::puts a token-less fact under its own state and nowhere else (vitest)
 - GIVEN a component whose list includes something with no token
 - WHEN the admin opens that component
 - THEN the row MUST state the fact and its reason
@@ -94,17 +96,20 @@ overrides arrive in, and a round-trip does not disagree with itself. Every overr
 such a contest MUST be reported, naming the override that took the token.
 
 #### Scenario: Exporting with nothing overridden round-trips
+@e2e exclude covered by tests/vitest/playgroundSelection.spec.js::round-trips the active set when nothing is overridden and tests/vitest/playgroundSelection.spec.js::is rated by the vocabulary audit exactly as the set it came from (vitest)
 - GIVEN a token set active and no saved overrides
 - WHEN the admin exports
 - THEN the downloaded file MUST be rated by the vocabulary audit exactly as the active set is
 
 #### Scenario: An override the vocabulary cannot carry is reported
+@e2e exclude covered by tests/vitest/playgroundSelection.spec.js::reports an override no token in the vocabulary can carry (vitest)
 - GIVEN a saved override of a variable that maps to no `--nldesign-*` token
 - WHEN the admin exports
 - THEN the file MUST NOT claim it
 - AND the admin MUST be told which overrides were left out
 
 #### Scenario: Two overrides reading one token
+@e2e exclude covered by tests/vitest/playgroundSelection.spec.js::keeps the defining variable when two overrides read one token and tests/vitest/playgroundSelection.spec.js::reports the override the other one took the token from and tests/vitest/playgroundSelection.spec.js::does not depend on the order the overrides arrive in (vitest)
 - GIVEN saved overrides of both `--color-primary` and `--color-primary-element`, which
   `overrides.css` both point at `--nldesign-color-primary`
 - WHEN the admin exports
@@ -120,11 +125,13 @@ component this build has MUST reopen them. A hash naming a component the invento
 carry, or one filed under another tab, MUST be ignored rather than half-applied.
 
 #### Scenario: A shared link reopens a component
+@e2e exclude covered by tests/vitest/playgroundSelection.spec.js::round-trips a selection (vitest)
 - GIVEN a link carrying a tab and a component
 - WHEN an admin opens it
 - THEN that tab MUST be open and that component selected
 
 #### Scenario: A stale link degrades to the panel
+@e2e exclude covered by tests/vitest/playgroundSelection.spec.js::refuses a tab or a component this build does not have (vitest)
 - GIVEN a link naming a component this build does not carry
 - WHEN an admin opens it
 - THEN the panel MUST render normally with no component selected

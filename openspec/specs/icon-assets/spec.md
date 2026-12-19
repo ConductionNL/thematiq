@@ -170,6 +170,7 @@ MUST both state that the aliases are removed in the next minor release; that rem
 the alias map and stop emitting top-level files.
 
 #### Scenario: Aliased legacy URL serves replacement artwork
+@e2e exclude covered by tests/Unit/IconAssetsTest.php::testAllAliasesResolveAndAreByteIdenticalToReplacement (phpunit) and tests/Unit/IconAssetsTest.php::testNoAmsterdamDependency (phpunit)
 - GIVEN `scripts/icon-aliases.json` maps `Star` to a replacement pack icon
 - WHEN a consumer requests the URL for `imagePath('nldesign', 'icons/Star.svg')`
 - THEN the server MUST return HTTP 200 with SVG content byte-identical to the mapped
@@ -177,6 +178,7 @@ the alias map and stop emitting top-level files.
 - AND the served bytes MUST NOT be the removed Amsterdam artwork
 
 #### Scenario: Unmapped legacy name is gone
+@e2e exclude covered by tests/Unit/IconAssetsTest.php::testNoOrphanedTopLevelIconFiles (phpunit)
 - GIVEN a legacy Amsterdam icon name that has no entry in `scripts/icon-aliases.json`
 - WHEN its old URL `img/icons/{Name}.svg` is requested
 - THEN the server MUST return HTTP 404

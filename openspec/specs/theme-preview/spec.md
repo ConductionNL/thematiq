@@ -30,6 +30,7 @@ reject invalid ids.
 - THEN the request MUST fail (HTTP 400 at the controller) and no user values MUST be written
 
 #### Scenario: Preview auto-expires after 24 hours
+@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testResolveEffectiveTokenSetFallsBackWhenExpired (phpunit)
 
 - GIVEN a user value `preview_expires_at` in the past
 - WHEN the active preview is resolved for that user
@@ -67,6 +68,7 @@ failure (no session, CLI/occ, cron, exception) MUST fall back to the active set.
 - AND custom overrides MUST still load last, unchanged
 
 #### Scenario: Demoted user's preview value is ignored
+@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testResolveEffectiveTokenSetFallsBackWhenUserIsNotAdmin (phpunit)
 
 - GIVEN a user holds preview user values but is no longer a member of the admin group
 - WHEN their pages render
@@ -74,6 +76,7 @@ failure (no session, CLI/occ, cron, exception) MUST fall back to the active set.
   preview, open for normal theming)
 
 #### Scenario: Preview resolution never breaks boot
+@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testResolveEffectiveTokenSetFallsBackWhenUserSessionThrows (phpunit)
 
 - GIVEN preview resolution throws (e.g. no user session in occ/cron context)
 - WHEN the injection layer runs
@@ -183,6 +186,7 @@ previewed set's, not the instance-wide one.
 - AND an export MUST serialise the previewed set
 
 #### Scenario: A preview does not leak to other sessions
+@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testAnAdminsPreviewDoesNotReachAnotherUser (phpunit)
 - GIVEN an admin previewing a set
 - WHEN another user loads any page
 - THEN that user MUST see the instance-wide set, exactly as before this change
@@ -198,12 +202,14 @@ On the settings page, starting a preview MUST apply the previewed set's styleshe
 - AND `token_set` MUST still be `rijkshuisstijl`
 
 #### Scenario: Start with another top bar
+@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::reloads when the previewed set has another top bar (vitest)
 - GIVEN the page has the workplace top bar and `nextcloud` is selected
 - WHEN the admin clicks "Preview in my session" and `POST /settings/preview` answers `ok`
 - THEN the page MUST reload
 - AND after the reload the page MUST show "Previewing in your session only. The page reloaded to show the new top bar."
 
 #### Scenario: Start with unsaved work and another top bar
+@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::with unsaved work, asks before starting the preview; Cancel starts nothing (vitest)
 - GIVEN the page has the workplace top bar, `nextcloud` is selected and the Layout panel holds choices waiting for Save
 - WHEN the admin clicks "Preview in my session"
 - THEN the panel MUST ask "Reload the page?" before `POST /settings/preview`
@@ -216,12 +222,14 @@ On the settings page, starting a preview MUST apply the previewed set's styleshe
 - AND the panel MUST hide and the dropdown MUST show the instance-wide set
 
 #### Scenario: Discard with another top bar
+@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::reloads when discarding brings back another top bar (vitest)
 - GIVEN the previewed set has the workplace top bar and the instance-wide set does not
 - WHEN the admin clicks Discard and `DELETE /settings/preview` returns
 - THEN the page MUST reload
 - AND after the reload the page MUST show "Preview discarded. The page reloaded to show the new top bar."
 
 #### Scenario: Discard with unsaved work and another top bar
+@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::with unsaved work, asks before discarding; Cancel keeps the preview (vitest)
 - GIVEN the previewed set has the workplace top bar, the instance-wide set does not, and the Layout panel holds choices waiting for Save
 - WHEN the admin clicks Discard
 - THEN the panel MUST ask "Reload the page?" before `DELETE /settings/preview`

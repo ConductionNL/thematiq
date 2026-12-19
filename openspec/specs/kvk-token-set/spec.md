@@ -9,11 +9,13 @@ How the restricted KVK token set (`kvk`) draws Nextcloud pages beyond its tokens
 With the `kvk` set active, the sign-in page MUST leave 36px between the intro and the SSO button, draw field labels 15px 500 on an 18px line, the remember-me label 15px, "Wachtwoord vergeten?" as an 18px link at the column edge, and the footer links regular.
 
 #### Scenario: The form sits where the board draws it
+@e2e exclude covered by tests/vitest/kvkSignInRhythm.spec.js::leaves 36px between the intro and the SSO button and tests/vitest/kvkSignInRhythm.spec.js::draws the field labels 15px 500 on an 18px line and tests/vitest/kvkSignInRhythm.spec.js::draws "Wachtwoord vergeten?" as a bare 18px link (vitest)
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN the sign-in rules are read
 - THEN the SSO block MUST get an 18px top margin on top of the column gap, the labels 15px 500, the lost-password link no block padding
 
 #### Scenario: Other sets keep their sign-in page
+@e2e exclude covered by tests/vitest/setScopedBoardRules.spec.js::no shared stylesheet reads a --%s- token, so every other set keeps its look (vitest) and tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit)
 - GIVEN any set other than `kvk`
 - WHEN the sign-in page loads
 - THEN its form MUST look as before
@@ -24,11 +26,13 @@ a 1px border in the set's read-only control border, a 16px pencil and a 15px 500
 change launchpad's plain More button.
 
 #### Scenario: KCC page
+@e2e exclude covered by tests/vitest/kvkCustomizeWidgetsButton.spec.js::is a bordered white 40px button with 4px corners and a 15px 500 label (vitest)
 - GIVEN the kvk set and a launchpad page whose title widget sets `menuButton: customize`
 - WHEN the page renders
 - THEN the "Widgets aanpassen" button is 40px high, white, with a 1px #bebebe border and 4px corners
 
 #### Scenario: Other pages
+@e2e exclude covered by tests/vitest/kvkCustomizeWidgetsButton.spec.js::leaves the plain More button alone (vitest)
 - GIVEN a launchpad page without that option
 - THEN its "Meer" button looks as before
 

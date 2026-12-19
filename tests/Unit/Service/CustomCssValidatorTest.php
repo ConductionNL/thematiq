@@ -89,7 +89,10 @@ class CustomCssValidatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testRejectsCharset(): void {
-		$this->assertNotEmpty(actual: $this->validator->validate(css: '@charset "utf-8";'));
+		$errors = $this->validator->validate(css: '@charset "utf-8";');
+
+		$this->assertNotEmpty(actual: $errors);
+		$this->assertStringContainsString(needle: '@charset', haystack: implode(' ', $errors));
 
 	}//end testRejectsCharset()
 
@@ -220,9 +223,17 @@ class CustomCssValidatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testRejectsScriptExecutionVectors(): void {
-		$this->assertNotEmpty(actual: $this->validator->validate(css: '.x { width: expression(alert(1)); }'));
-		$this->assertNotEmpty(actual: $this->validator->validate(css: '.x { behavior: url(x.htc); }'));
-		$this->assertNotEmpty(actual: $this->validator->validate(css: '.x { -moz-binding: url(x.xml); }'));
+		$cases = [
+			'expression(' => '.x { width: expression(alert(1)); }',
+			'behavior:' => '.x { behavior: url(x.htc); }',
+			'-moz-binding:' => '.x { -moz-binding: url(x.xml); }',
+		];
+		foreach ($cases as $construct => $css) {
+			$errors = $this->validator->validate(css: $css);
+
+			$this->assertNotEmpty(actual: $errors, message: $construct);
+			$this->assertStringContainsString(needle: $construct, haystack: implode(' ', $errors), message: $construct);
+		}
 
 	}//end testRejectsScriptExecutionVectors()
 
@@ -235,6 +246,31 @@ class CustomCssValidatorTest extends TestCase {
 		$this->assertNotEmpty(actual: $this->validator->validate(css: '.x { color: red; } </style><script>alert(1)</script>'));
 
 	}//end testRejectsHtmlBreakout()
+
+	/**
+	 * A reserved variable at :root is named in the error.
+	 *
+	 * @return void
+	 */
+	public function testNamesAReservedVariableAtRoot(): void {
+		$errors = $this->validator->validate(css: ':root { --color-main-background: #000000; }');
+
+		$this->assertCount(expectedCount: 1, haystack: $errors);
+		$this->assertStringContainsString(needle: '--color-main-background is reserved', haystack: $errors[0]);
+
+	}//end testNamesAReservedVariableAtRoot()
+
+	/**
+	 * A custom property off the reserved list is accepted, at :root and in use.
+	 *
+	 * @return void
+	 */
+	public function testAcceptsANonReservedCustomProperty(): void {
+		$css = ':root { --my-brand-accent: #123456; } .x { color: var(--my-brand-accent); }';
+
+		$this->assertSame(expected: [], actual: $this->validator->validate(css: $css));
+
+	}//end testAcceptsANonReservedCustomProperty()
 
 	/**
 	 * Reserved dark-mode variables cannot be set from freeform CSS.
@@ -263,6 +299,10 @@ class CustomCssValidatorTest extends TestCase {
 			actual: $this->validator->validate(css: '.sneaky { --color-background-plain: #000; }')
 		);
 
+		$errors = $this->validator->validate(css: 'body.some-class { --background-invert-if-dark: 0; }');
+		$this->assertCount(expectedCount: 1, haystack: $errors);
+		$this->assertStringContainsString(needle: '--background-invert-if-dark is reserved', haystack: $errors[0]);
+
 	}//end testRejectsReservedVariableOutsideRoot()
 
 	/**
@@ -271,8 +311,12 @@ class CustomCssValidatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testRejectsUnbalancedBraces(): void {
-		$this->assertNotEmpty(actual: $this->validator->validate(css: '.x { color: red;'));
-		$this->assertNotEmpty(actual: $this->validator->validate(css: '.x { color: red; } }'));
+		foreach (['.x { color: red;', '.x { color: red; } }'] as $css) {
+			$errors = $this->validator->validate(css: $css);
+
+			$this->assertNotEmpty(actual: $errors, message: $css);
+			$this->assertStringContainsString(needle: 'Unbalanced braces', haystack: implode(' ', $errors), message: $css);
+		}
 
 	}//end testRejectsUnbalancedBraces()
 

@@ -108,6 +108,7 @@ and TbCard for Deck. The theme MUST NOT change the apps themselves; what a board
 cannot show is left out.
 
 #### Scenario: Deck loads its sheets
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testTheRenderedAppLinksItsOwnWorkplaceStylesheet (phpunit)
 - GIVEN the light layout and the workplace header
 - WHEN a Deck page renders
 - THEN `workplace-apps/deck` MUST be linked after `workplace-layout` and `header-workplace`
@@ -155,11 +156,13 @@ always win over the set.
 - THEN it MUST be `light`
 
 #### Scenario: Every other shipped set stays as it was
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testEveryOtherShippedSetKeepsTheDefaultLayout (phpunit)
 - GIVEN no stored choice
 - WHEN the layout and the stripe are resolved for every shipped set except `zuiddrecht`, `frankendesk` and the four school sets
 - THEN the layout MUST be `default` and the stripe MUST be off
 
 #### Scenario: The administrator switches it off
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testAStoredChoiceWinsOverTheSet (phpunit)
 - GIVEN the stored choice `default` and the active set `zuiddrecht`
 - WHEN the layout is resolved
 - THEN it MUST be `default`
@@ -277,6 +280,7 @@ the stripe in both places, the watermark drawn. A stored choice MUST always win 
 - THEN the navigation width MUST be 264, the entry style `soft`, the placement `header-and-login` and the watermark on
 
 #### Scenario: Every other shipped set stays as it was (token Set May Carry The Newer Layout Defaults)
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testEveryOtherShippedSetKeepsTheNewerDefaults (phpunit)
 - GIVEN no stored choice
 - WHEN the four options are resolved for every shipped set except `zuiddrecht` and `frankendesk`
 - THEN the width MUST be Nextcloud's, the entry style `default`, the placement `header-and-login` and the watermark on
@@ -295,6 +299,7 @@ and MUST write no colour literal. The admin page MUST add and drop each of them,
 inline width, when a choice or the set changes.
 
 #### Scenario: A set carrying every newer default loads each stylesheet and the inline width
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testTheNewerLayoutDefaultsEmitTheirStylesheetsAndTheInlineWidth (phpunit)
 - GIVEN a set whose `layout` block names the light layout, the stripe, a 264px width, the soft entry, the `login` placement and the watermark off
 - WHEN a page is rendered
 - THEN the links MUST be `workplace-layout`, `login-watermark-off`, `brand-stripe`, `brand-stripe-login-only`, `navigation-width`, `navigation-active-soft`, then the inline width `264px`
@@ -383,6 +388,7 @@ Nextcloud's login page.
 - AND Log in with a device MUST carry a phone icon in a strip of its own, under a hairline, at the foot of the card
 
 #### Scenario: Only the login page asks for the copy
+@e2e exclude covered by tests/Unit/Listener/ThemeInjectionListenerTest.php::testTheLoginCopyRunsOnAThemedLoginPageOnly (phpunit)
 - GIVEN the light workplace
 - WHEN a user page or a guest page renders
 - THEN the login copy MUST NOT be asked
@@ -726,6 +732,7 @@ app that declares nothing MUST keep its full navigation.
 - THEN the navigation MUST be 64 px wide with an icon and a label per folder
 
 #### Scenario: Deck declares the fold
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::Deck declares the fold while its sidebar is open and sets no rail itself and tests/vitest/workplaceLayout.spec.js::carries the rail once: one registered property, folded rules under its style query, switched on only for an app that declares the fold (vitest)
 - GIVEN Deck in a 1440 px window
 - WHEN a card is opened in the sidebar
 - THEN the navigation MUST be 64 px wide through the shared declared-fold rule
@@ -743,6 +750,7 @@ person uses a pointer and clear it on a key press, and it MUST offer the words m
 word set as a quoted CSS variable on the root. It MUST write text only.
 
 #### Scenario: Files gets the input mode
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::marks pointer use and clears the mark on a key press (vitest) and tests/vitest/workplaceApps.spec.js::marks pointer use on a Files page and asks nothing of Deck there (vitest)
 - GIVEN the light layout and a Files page
 - WHEN the person clicks and then presses a key
 - THEN the root MUST carry `data-thematiq-pointer` after the click and not after the key
@@ -802,6 +810,7 @@ and run an app's redraw only on that app's page (`#content.app-<app>` or `#conte
 `--thematiq-app-layer` names it; the Deck API MUST be asked on a Deck page only.
 
 #### Scenario: Files asks nothing of Deck
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::marks pointer use on a Files page and asks nothing of Deck there (vitest)
 - GIVEN the light layout and a Files page
 - WHEN the script runs
 - THEN the Deck API MUST NOT be asked and no Deck or Calendar redraw MUST start
@@ -819,6 +828,7 @@ weigh no more than Mail's did on development at commit ae4a4e0d3: 94,592 bytes, 
 gzipped at level 9. This holds for Files, Mail, Calendar, Deck and a page without an open app.
 
 #### Scenario: Deck under the cap
+@e2e exclude covered by tests/vitest/layoutBudget.spec.js::%s stays under Mail's old weight, raw and gzipped (vitest)
 - GIVEN the Zuiddrecht set
 - WHEN the stylesheets of a Deck page are summed
 - THEN they MUST weigh at most 94,592 bytes and 24,669 bytes gzipped
@@ -866,11 +876,13 @@ for MUST leave Nextcloud's own words; English MUST always get the English words.
 `password_label`, `remember_label` and `device_label` MUST win over these.
 
 #### Scenario: A Dutch browser on Zuiddrecht
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testTheCardWordsFollowTheLanguage (phpunit)
 - GIVEN the set `zuiddrecht` and a browser asking for Dutch
 - WHEN the login page renders
 - THEN the password label MUST read "Wachtwoord", the switch "Onthoud mij" and the device login "Inloggen met een apparaat"
 
 #### Scenario: A language without a translation
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testTheCardWordsFollowTheLanguage (phpunit)
 - GIVEN a request in a language this app has not translated those words in
 - WHEN the copy is provided
 - THEN it MUST carry no `passwordLabel`, `rememberLabel` or `deviceLabel`
@@ -962,6 +974,7 @@ write no colour literal.
 - AND `header_style` MUST NOT accept it
 
 #### Scenario: La Frankendesk names the rail
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testLaFrankendeskWearsTheHairlineBar (phpunit)
 - GIVEN no stored choice and the active set `frankendesk`
 - WHEN the stylesheets are resolved
 - THEN they MUST be `workplace-layout`, `header-workplace`, `header-hairline`, `navigation-width`, `navigation-active-rail` and `page-watermark`, in that order
@@ -1045,6 +1058,7 @@ settings label. `count` MUST be shown at the footer's end with `{apps}` and `{sy
 external apps, and MUST follow a change of the shown entries.
 
 #### Scenario: The KVK set ships the board's menu
+@e2e exclude covered by tests/Unit/Service/AppMenuServiceTest.php::testKvkShipsTheBoardsMenuOptions (phpunit)
 - GIVEN the token set `kvk` and a Dutch request
 - WHEN the menu is resolved
 - THEN `externalTitle` MUST be "KVK-systemen", `externalOpen` true, `hintPlace` "title", `settingsLabel` "Appmenu
@@ -1058,6 +1072,7 @@ external apps, and MUST follow a change of the shown entries.
 - THEN `externalOpen` MUST NOT be returned
 
 #### Scenario: The external apps stay open with a count
+@e2e exclude covered by tests/vitest/appMenuBoardOptions.spec.js::keeps the external apps open under the set heading and counts the entries (vitest)
 - GIVEN the open menu with eleven apps, four external apps, `externalOpen`, `externalTitle` "KVK-systemen" and `count`
   "{apps} apps, {systems} systemen"
 - WHEN it is arranged
@@ -1330,6 +1345,7 @@ The pin row MUST be at least as wide as the drawn widths of its pins and the gap
 included, so that a pin is folded only when the bar has no room for it.
 
 #### Scenario: Pins with fractional widths
+@e2e exclude covered by tests/vitest/appMenuPins.spec.js::gives the row its pins' drawn widths, fractions included, so the last pin does not fold (vitest)
 - GIVEN the workplace header style, a 1440px window and four pinned apps whose names draw fractional widths, the current one bold
 - WHEN the bar renders and has room for all four
 - THEN every pin MUST be shown, none MUST be hidden or inert
@@ -1371,12 +1387,14 @@ instead of "Apps"; when it is not set, the heading MUST stay "Apps". The overrid
 the set's value.
 
 #### Scenario: A configured title names the panel
+@e2e exclude covered by tests/vitest/appMenuBoardOptions.spec.js::names the panel with the menu title and keeps the hint beside it (vitest)
 - GIVEN `app_menu_config` with `title` `{"nl": "Apps van de werkplek"}` and `hint_place` "title"
 - WHEN a Dutch reader opens the apps menu
 - THEN the panel's heading MUST read "Apps van de werkplek"
 - AND the hint MUST sit beside it
 
 #### Scenario: Without a title the panel keeps "Apps"
+@e2e exclude covered by tests/vitest/appMenuBoardOptions.spec.js::keeps "Apps" as the title without a menu title (vitest)
 - GIVEN no `title` in the set or the override
 - THEN the panel's heading MUST read "Apps"
 

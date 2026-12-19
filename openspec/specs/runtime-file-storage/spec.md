@@ -52,6 +52,7 @@ Stylesheets and images stored in app data MUST be served by public routes that c
 - AND the browser MUST have loaded it from thematiq's runtime file route
 
 #### Scenario: A change gets a new URL
+@e2e exclude covered by tests/Unit/Service/RuntimeFile/RuntimeFileStorageTest.php::testTheDirectoryStoreRoundTripsAndRevisesOnChange (phpunit) and tests/Unit/Service/RuntimeFile/AppDataRuntimeFileStoreTest.php::testTheRevisionFollowsTheEtagTimeAndSize (phpunit)
 - GIVEN a page links the overrides stylesheet with revision 4
 - WHEN the admin saves new overrides
 - THEN the next page MUST link it with a different revision

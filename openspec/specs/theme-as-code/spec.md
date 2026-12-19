@@ -78,6 +78,7 @@ While `thematiq.config_source` is set, the configuration bundle block MUST show 
 - THEN the block MUST show that the running configuration differs from the package and will be replaced on the next apply
 
 #### Scenario: The lock refuses web changes
+@e2e exclude covered by tests/Unit/Middleware/ConfigSourceLockMiddlewareTest.php::testSettersAnswer423WhileLocked (phpunit)
 
 
 - GIVEN a managed server with `thematiq.config_source_lock` true

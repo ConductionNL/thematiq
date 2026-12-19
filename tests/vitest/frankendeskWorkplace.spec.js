@@ -384,6 +384,12 @@ describe('the La Frankendesk navigation rows', () => {
 		expect(caption['font-size']).toBe('12px')
 	})
 
+	it('sets a caption in capitals', () => {
+		expect(decls('.app-navigation-caption__name')['text-transform']).toBe(
+			'uppercase',
+		)
+	})
+
 	it('draws the current entry bold with a 2px rail in the link colour', () => {
 		const css = read('css/token-overrides/frankendesk.css')
 		expect(css).toMatch(
@@ -905,6 +911,24 @@ describe('the La Frankendesk case list head (board DqCases)', () => {
 		expect(crumb['min-height']).toBe('0')
 		expect(crumb.padding).toBe('0')
 		expect(crumb['text-decoration']).toBe('none')
+	})
+
+	it('flattens the trail crumb with important declarations, so the library button cannot win', () => {
+		const important = {}
+		CSS.walkRules((rule) => {
+			if (
+				rule.selector
+					.replace(/\s+/g, ' ')
+					.endsWith('.vue-crumb .button-vue__text)')
+			) {
+				rule.walkDecls((decl) => {
+					important[decl.prop] = decl.important
+				})
+			}
+		})
+		expect(important['min-height']).toBe(true)
+		expect(important.padding).toBe(true)
+		expect(important['text-decoration']).toBe(true)
 	})
 
 	it('lets the state tabs take their row and the toolbar sit 20px under it', () => {
