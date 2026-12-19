@@ -202,6 +202,7 @@ On the settings page, starting a preview MUST apply the previewed set's styleshe
 - AND `token_set` MUST still be `rijkshuisstijl`
 
 #### Scenario: Start with another top bar
+@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::reloads when the previewed set has another top bar (vitest)
 - GIVEN the page has the workplace top bar and `nextcloud` is selected
 - WHEN the admin clicks "Preview in my session" and `POST /settings/preview` answers `ok`
 - THEN the page MUST reload
@@ -220,6 +221,7 @@ On the settings page, starting a preview MUST apply the previewed set's styleshe
 - AND the panel MUST hide and the dropdown MUST show the instance-wide set
 
 #### Scenario: Discard with another top bar
+@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::reloads when discarding brings back another top bar (vitest)
 - GIVEN the previewed set has the workplace top bar and the instance-wide set does not
 - WHEN the admin clicks Discard and `DELETE /settings/preview` returns
 - THEN the page MUST reload

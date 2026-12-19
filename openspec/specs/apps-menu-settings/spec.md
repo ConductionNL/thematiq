@@ -358,6 +358,7 @@ Boards: AppMenuConfiguration, AppMenu.
 - THEN Anna's top bar MUST have the contacts menu and Bob's MUST NOT
 
 #### Scenario: The stylesheet comes only with the switch off
+@e2e exclude covered by tests/Unit/Service/AppMenuServiceTest.php::testTheContactsMenuStylesheetLoadsOnlyWhenSwitchedOff (phpunit)
 - GIVEN the effective `showContactsMenu` is off
 - WHEN a page with the workplace top bar is drawn
 - THEN `css/top-bar-no-contacts.css` MUST be added, and with it on MUST NOT
@@ -444,11 +445,13 @@ Boards: AppMenuWithoutTitles, AppMenuAll.
 - AND the headings "Apps" and "Create" and the More toggle MUST still show their text
 
 #### Scenario: An icon-only external app says it opens in a new tab
+@e2e exclude covered by tests/vitest/appMenuTitles.spec.js::names an external app with its new tab note, and shows only its title in the tooltip (vitest)
 - GIVEN titles off and the external app XWiki
 - WHEN the apps menu opens
 - THEN the XWiki link MUST have the accessible name "XWiki (opens in a new tab)"
 
 #### Scenario: Pinning still names the app
+@e2e exclude covered by tests/vitest/appMenuTitles.spec.js::still names the app when Alt+P pins an icon-only entry (vitest)
 - GIVEN titles off and focus on Mail in the open apps menu
 - WHEN Alt+P is pressed
 - THEN the live region MUST say "Mail pinned to the top bar."
@@ -731,6 +734,7 @@ with one of them as a line, not filled.
 - THEN its tile's glyph is the shield outline drawn as a line
 
 #### Scenario: The filled icons stay filled
+@e2e exclude covered by tests/Unit/Service/AppMenuExternalAppLineIconsTest.php::testFilledIconsStayFilled (phpunit)
 - GIVEN an external app with `icon: {library: "shield"}`
 - WHEN the apps menu is drawn
 - THEN its glyph is filled, as before
