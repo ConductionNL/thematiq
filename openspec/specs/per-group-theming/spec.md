@@ -194,6 +194,7 @@ carry the `@AuthorizedAdminSetting(settings=OCA\Thematiq\Settings\Admin)` postur
 A row added with Add connection MUST pick its group through a search field (a combobox), not a list of every group: a shared instance has hundreds of groups. The matches MUST leave out groups another row already links and MUST end with a line that counts them against all groups. The row MUST start on the default token set, label its fields, say it is not saved yet and take no place in the order until saved. Saving MUST refuse while a row has no group. The panel's counts MUST leave an unsaved row out (TqGroups).
 
 #### Scenario: An administrator searches for a group to link
+@e2e exclude covered by tests/vitest/admin-group-delegation.spec.js::"finds a new row's group by search, leaving out groups already linked" (vitest)
 
 - GIVEN groups `afdelingshoofd` and `woo-informatie`, with `woo-informatie` already linked
 - WHEN an administrator adds a connection and types `afdeli`
@@ -201,6 +202,7 @@ A row added with Add connection MUST pick its group through a search field (a co
 - AND choosing a match MUST set the row's group
 
 #### Scenario: A row without a group is not saved
+@e2e exclude covered by tests/vitest/admin-group-delegation.spec.js::'refuses to save while a new row has no group' (vitest)
 
 
 - GIVEN a new row whose group search is empty
