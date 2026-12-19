@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated_from": "sets:ad6975bb77da0b5b",
+    "generated_from": "sets:e494f6bc6e691915",
     "sets": [
         {
             "id": "amsterdam",
@@ -1070,11 +1070,16 @@
                 "hero-title-color": "#143462",
                 "login-watermark-opacity": "0.08",
                 "logo-width": "80px",
+                "website-account-title-line-height": "1.2",
+                "website-account-title-size": "32px",
                 "website-attention-background-color": "#FFEFCD",
                 "website-attention-border-color": "#F6AD00",
                 "website-attention-color": "#143462",
                 "website-border-radius": "6px",
-                "website-border-radius-large": "12px"
+                "website-border-radius-large": "12px",
+                "website-heading-color": "#143462",
+                "website-page-gutter": "24px",
+                "website-page-max-width": "1260px"
             },
             "dark": {
                 "tokens": {
@@ -1207,7 +1212,8 @@
                     "hero-title-color": "#9dbdeb",
                     "website-attention-background-color": "#4f3704",
                     "website-attention-border-color": "#f3b114",
-                    "website-attention-color": "#9dbdeb"
+                    "website-attention-color": "#9dbdeb",
+                    "website-heading-color": "#9dbdeb"
                 }
             }
         },
@@ -1494,6 +1500,9 @@
                 "logo-width": "142px",
                 "nav-link-color": "#21468B",
                 "nc-color-warning-text": "#833307",
+                "website-account-title-letter-spacing": "-0.02em",
+                "website-account-title-line-height": "1.15",
+                "website-account-title-size": "32px",
                 "website-attention-background-color": "#FFF3EA",
                 "website-attention-border-color": "#C64E0B",
                 "website-attention-color": "#0A172F",
@@ -1507,6 +1516,8 @@
                 "website-notice-background-color": "#EEF2F8",
                 "website-notice-border-color": "#B6C2DD",
                 "website-notice-color": "#0A172F",
+                "website-page-gutter": "32px",
+                "website-page-max-width": "1280px",
                 "website-placeholder-background-color": "#DCE3F0",
                 "website-step-current-background-color": "#FFFFFF",
                 "website-step-current-color": "#21468B",

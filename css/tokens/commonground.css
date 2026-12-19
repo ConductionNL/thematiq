@@ -216,6 +216,22 @@
 	/* The website's corners: 6px for buttons and fields, 12px for cards. */
 	--nldesign-website-border-radius: 6px;
 	--nldesign-website-border-radius-large: 12px;
+	/* A resident page's title (boards commonground/PtTickets, PtUsers,
+	 * PtInvoices, PtEnvironment, PtOrder): 32px on 1.2 lines, where the
+	 * portal's account title would take heading 1's 36px. */
+	--nldesign-website-account-title-size: 32px;
+	--nldesign-website-account-title-line-height: 1.2;
+	/* The portal's headings are navy, as the boards' g-h class draws every
+	 * page and card title (commonground/PtTickets, PtStart, PtUsers); the
+	 * workplace keeps the ink. 12.37:1 on white; the dark file follows the
+	 * navy's own dark value. */
+	--nldesign-website-heading-color: var(--commonground-color-navy);
+	/* The portal's content column (boards commonground/PtTickets, PtStart,
+	 * PtUsers, PtInvoices, PtEnvironment, PtOrder): 1212px of content with
+	 * 24px either side, so a page title starts at x 114 on a 1440px screen
+	 * where the default 1200px column with 16px put it at 136. */
+	--nldesign-website-page-max-width: 1260px;
+	--nldesign-website-page-gutter: 24px;
 	/* The attention strip: the cream with a yellow border and navy text,
 	 * 10.89:1. */
 	--nldesign-website-attention-background-color: #FFEFCD;
