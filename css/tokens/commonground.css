@@ -237,6 +237,21 @@
 	--nldesign-website-attention-background-color: #FFEFCD;
 	--nldesign-website-attention-border-color: #F6AD00;
 	--nldesign-website-attention-color: #143462;
+	/* The header and footer column (boards commonground/PtHeader and
+	 * PtFooter): 1212px of content with the 24px gutter outside it, so the
+	 * logo and the footer's first column start at x 114 on a 1440px screen,
+	 * in line with the page title. */
+	--nldesign-website-header-max-width: 1212px;
+	--nldesign-website-header-gutter: 0px;
+	/* The footer's column titles (Contact, Snel naar, Over deze website) are
+	 * a yellow eyebrow on the navy band, as board commonground/PtFooter and
+	 * every resident board's footer draws them: 14px, 800, uppercase, 0.08em
+	 * apart. Yellow on navy is 6.42:1. */
+	--nldesign-website-footer-heading-font-size: 14px;
+	--nldesign-website-footer-heading-font-weight: 800;
+	--nldesign-website-footer-heading-color: #F6AD00;
+	--nldesign-website-footer-heading-letter-spacing: 0.08em;
+	--nldesign-website-footer-heading-text-transform: uppercase;
 	/* The workplace ground; the muted text is 5.65:1 on it. */
 	--nldesign-color-surface: #F5F7FA;
 }
