@@ -230,6 +230,7 @@ a set of another design system. The section heading MUST read "Thematiq", not a 
 - THEN the Documentation link's href MUST change to the lasuite documentation without a reload
 
 #### Scenario: A design system without docs of its own
+@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testTheDocumentationLinkFollowsTheDesignSystem (phpunit)
 - GIVEN a design system with no `documentation_url`, or one that is not https
 - WHEN the documentation links are resolved
 - THEN its link MUST be `https://thematiq.conduction.nl`
@@ -560,6 +561,7 @@ initial-state channel, for the set the page is WEARING — a session preview win
 instance-wide set, exactly as the render does.
 
 #### Scenario: The instrument describes the set on the page
+@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testThePlaygroundDescribesThePreviewedSet (phpunit)
 - GIVEN an active session preview of a set other than the instance-wide one
 - WHEN the admin opens the settings section
 - THEN the published token values MUST be the previewed set's
@@ -937,6 +939,7 @@ Open report.
   because an uploaded font becomes the face of every page
 
 #### Scenario: AAA is counted against the stricter threshold
+@e2e exclude covered by tests/vitest/admin-typography-cards.spec.js::counts AA by verdict and AAA against the stricter threshold (vitest)
 - GIVEN a contrast report whose pair needs 4.5:1 and reaches 5.6:1
 - WHEN the Contrast report card draws its figures
 - THEN the pair MUST count for AA and not for AAA, which asks 7:1
