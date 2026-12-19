@@ -99,7 +99,7 @@
  * layout reads --tq-row), the wide New contact button as the ghost. */
 :is(#content, #content-vue).app-contacts #app-navigation-vue {
 	--tq-row: 44px;
-	width: var(--thematiq-app-navigation-width, 264px);
+	width: 264px;
 	background: var(--ct-panel);
 	border-right: 1px solid var(--ct-edge);
 }

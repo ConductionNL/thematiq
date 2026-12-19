@@ -263,32 +263,27 @@ describe("kvk detail header: the boards' rhythm", () => {
 		expect(tabs['row-gap']).toBe('18px')
 	})
 
-	it('hides the navigation fold button on a wide screen only, through the shared token rule', () => {
-		expect(kvk).toMatch(/--thematiq-nav-toggle-hidden:\s*1;/)
-		expect(kvk).not.toContain('app-navigation-toggle')
-		const shared = read('css/systems/nldesign/element-overrides.css')
+	it('hides the navigation fold button on a wide screen only', () => {
 		let inWide = false
-		let outside = false
-		postcss.parse(shared).walkAtRules('container', (at) => {
-			if (!at.params.includes('--thematiq-nav-toggle-hidden: 1')) {
-				return
+		postcss.parse(kvk).walkAtRules('media', (at) => {
+			if (
+				at.params.includes('min-width: 1024px')
+				&& at.toString().includes('.app-navigation-toggle-wrapper')
+			) {
+				inWide = true
 			}
-			at.walkRules((rule) => {
-				if (!rule.selector.includes('app-navigation-toggle')) {
-					return
-				}
-				if (
-					rule.parent.type === 'atrule'
-					&& rule.parent.params.includes('min-width: 1024px')
-				) {
-					inWide = true
-				} else {
-					outside = true
-				}
-			})
 		})
 		expect(inWide).toBe(true)
-		expect(outside).toBe(false)
+		const outside = []
+		postcss.parse(kvk).walkRules((rule) => {
+			if (
+				rule.parent.type === 'root'
+				&& rule.selector.includes('app-navigation-toggle')
+			) {
+				outside.push(rule.selector)
+			}
+		})
+		expect(outside).toEqual([])
 	})
 	it("draws the header actions as the boards' kvk buttons: 15px 500, an outline action in the action colour", () => {
 		const actions = `${HEADER} > .cn-detail-page__header-actions .button-vue`

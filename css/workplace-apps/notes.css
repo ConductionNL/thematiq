@@ -116,7 +116,7 @@
 
 /* Navigation column: the categories with counters, the caption, the two settings entries. */
 :is(#content, #content-vue).app-notes #app-navigation-vue {
-	width: var(--thematiq-app-navigation-width, 264px);
+	width: 264px;
 	background: var(--nt-panel);
 	border-right: 1px solid var(--nt-edge);
 }
@@ -886,7 +886,7 @@
 	/* NcAppNavigation hides the closed column with a fixed -300px margin; the column is 264px here,
 	   so the toggle that rides on its edge landed 36px off screen. Hide it by its own width. */
 	:is(#content, #content-vue).app-notes .app-navigation--closed {
-		margin-inline-start: calc(-1 * var(--thematiq-app-navigation-width, 264px));
+		margin-inline-start: -264px;
 	}
 
 	:is(#content, #content-vue).app-notes

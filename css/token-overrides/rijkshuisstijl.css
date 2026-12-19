@@ -55,23 +55,6 @@
    ⚠️ THIS LIVES OUTSIDE `css/tokens/` ON PURPOSE. A shipped token file is one
    flat `:root { }` block with no at-rule (TokenCssShapeTest). */
 :root {
-	--thematiq-search-fixed: 1;
-	--thematiq-search-height: 44px;
-	--thematiq-bar-search-size: 17px;
-	--thematiq-search-radius: 0;
-	--thematiq-nav-icon-size: 20px;
-	--thematiq-nav-icon-fixed: 1;
-	--thematiq-nav-caption-fixed: 1;
-	--thematiq-nav-link-fixed: 1;
-	--thematiq-launchpad-column-fixed: 1;
-	--thematiq-launchpad-column-pad: 22px;
-	--thematiq-launchpad-item-margin: 10px;
-	--thematiq-nav-entry-fixed: 1;
-	--thematiq-nav-entry-square: 1;
-	--thematiq-nav-entry-height: 54px;
-	--thematiq-nav-inset: 10px;
-	--thematiq-nav-font-size: 20px;
-	--thematiq-nav-gap: 8px;
 	/* 1. No lint in the header: --nldesign-color-logo-background,
 	   --nldesign-size-lint and --nldesign-size-lint-height keep the nldesign
 	   defaults (transparent, 0px) here; the login scope below sets them. */
@@ -429,26 +412,9 @@ html {
 	--thematiq-quick-add-labelled: 1;
 	--thematiq-quick-add-own-only: 1;
 	--thematiq-bell-count: 1;
-	--thematiq-bell-badge-fixed: 1;
-	--thematiq-bell-size: 24px;
-	--thematiq-bell-top: 2px;
-	--thematiq-bell-right: 2px;
-	--thematiq-bell-pad: 8px;
-	--thematiq-bell-font-size: 14px;
 }
 
 :root body:not(#body-login) {
-	/* The menu footer and its settings link: shared rules in app-menu.css. */
-	--thematiq-app-menu-footer-fixed: 1;
-	--thematiq-app-menu-footer-gap: 8px;
-	--thematiq-app-menu-footer-pad: 14px;
-	--thematiq-app-menu-footer-rule: var(--rijkshuisstijl-color-cool-grey-300);
-	--thematiq-app-menu-footer-size: 16px;
-	--thematiq-app-menu-settings-link: 1;
-	--thematiq-app-menu-settings-size: 16px;
-	--thematiq-app-menu-settings-weight: 400;
-	--thematiq-app-menu-settings-radius: 0;
-	--thematiq-app-menu-settings-underline: underline;
 	--header-height: 74px;
 	/* Board AppMenu: the panel at 48 under a button at 298; Nextcloud places it 82px left of the button. */
 	--thematiq-app-menu-shift-x: -168px;
@@ -462,6 +428,7 @@ html {
 :root body:not(#body-login) #header {
 	--thematiq-icon-radius: 0;
 
+	box-sizing: border-box;
 	padding-inline: 24px !important;
 	/* The board draws its 2px lintblauw 300 rule as a line under the bar, not as
 	   the bar's border: a 2px band at the foot of the background, the 72px row
@@ -537,18 +504,46 @@ html {
 /* The pins keep their width, as the board's nav (flex: none): shrunk, the
    row wrapped Agenda and Mail under the bar. The search gives way instead. */
 :root body:not(#x):not(#y) #header .thematiq-app-pins {
-	--thematiq-pin-icon-display: none;
-	--thematiq-pin-name-display: inline;
-	--thematiq-pin-tab-fixed: 1;
-	/* The board's links fill the bar (72px), the open one's line at its foot. */
-	--thematiq-pin-tab-height: 72px;
-	--thematiq-pin-tab-pad: 8px;
-	--thematiq-pin-tab-size: 16px;
-
 	flex: none;
 	align-self: stretch;
 	align-items: stretch;
 	gap: 2px;
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] {
+	justify-content: center;
+	width: auto;
+	max-width: none;
+	/* The board's links fill the bar (72px), the open one's line at its foot. */
+	height: 72px;
+	padding: 0 8px;
+	border-radius: 0;
+	background: transparent;
+	font-size: 16px;
+	font-weight: 400;
+	white-space: nowrap;
+}
+
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-app-pins__pin[data-thematiq-pin]
+	> .thematiq-app-pins__icon {
+	display: none;
+}
+
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-app-pins__pin:not([data-thematiq-titled])::after {
+	content: attr(data-thematiq-name);
+}
+
+:root body:not(#body-login) #header .thematiq-app-pins__name {
+	display: inline;
+	overflow: visible;
+	font-size: inherit;
+	font-weight: inherit;
 }
 
 :root body:not(#x):not(#y) #header .thematiq-app-pins__pin[data-thematiq-pin],
@@ -575,10 +570,12 @@ html {
 	body:not(#body-login)
 	#header
 	:is(.unified-search-input__button, .unified-search-input__field) {
-	/* The edge names the primary here, not on :root: the header's dark scope
-	 * redefines it, and a var() in a token resolves where it is declared. */
-	--thematiq-search-border: 1px solid var(--nldesign-color-primary);
-
+	box-sizing: border-box;
+	height: 44px !important;
+	min-height: 44px !important;
+	border: 1px solid var(--nldesign-color-primary) !important;
+	border-radius: 0 !important;
+	background: var(--color-main-background) !important;
 	font-size: 17px !important;
 }
 
@@ -598,6 +595,10 @@ html {
 :root body:not(#body-login) #header .unified-search-input__icon {
 	width: 20px !important;
 	height: 20px !important;
+}
+
+:root body:not(#body-login) #header .unified-search-input__label {
+	font-size: 17px !important;
 }
 
 :root body:not(#body-login) #header .thematiq-quick-add--labelled {
@@ -696,6 +697,39 @@ html {
    person (the board draws none). */
 :root body:not(#x):not(#y) #header .unified-search-menu {
 	flex: 0 1 247px;
+}
+
+:root
+	body:not(#body-login)
+	#header
+	#notifications
+	.header-menu__trigger:has(.notification__dot)::after {
+	top: 2px;
+	right: 2px;
+	width: 24px;
+	height: 24px;
+	box-sizing: border-box;
+	border: 0;
+	border-radius: 12px;
+	background-color: var(--thematiq-bell-unread);
+}
+
+:root
+	body:not(#body-login)
+	#header
+	#notifications
+	.header-menu__trigger[data-thematiq-bell-count]:has(.notification__dot)::after {
+	content: attr(data-thematiq-bell-count);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: auto;
+	min-width: 24px;
+	padding: 2px 8px;
+	color: var(--thematiq-bell-unread-text);
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 20px;
 }
 
 :root body:not(#body-login) #header .header-end > :has(+ #user-menu)::after {
@@ -968,8 +1002,50 @@ html {
 	background: var(--rijkshuisstijl-color-cool-grey-300);
 }
 
+:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__footer {
+	margin-block-start: 8px;
+	padding-block-start: 14px;
+	border-top: 1px solid var(--rijkshuisstijl-color-cool-grey-300);
+	font-size: 16px;
+}
+
 :root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__count {
 	font-size: 16px;
+}
+
+:root body:not(#x):not(#y) .app-menu__popover-base .thematiq-app-menu__settings {
+	gap: 6px;
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: var(--nldesign-color-link, var(--color-primary-element));
+	font-size: 16px;
+	font-weight: 400;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.thematiq-app-menu__settings
+	> svg {
+	display: none;
+}
+
+:root
+	body:not(#body-login)
+	.app-menu__popover-base
+	.thematiq-app-menu__settings::after {
+	content: '';
+	flex: none;
+	width: 16px;
+	height: 16px;
+	background-color: currentColor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
 }
 
 /* 7e. The top bar, measured 4 Dec 2026 08:57 (workspace-demo run 47302080112):
@@ -1057,12 +1133,40 @@ html {
 	margin-top: 2px;
 }
 
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	:is(.app-navigation-entry, .app-navigation-entry-link) {
+	height: 54px !important;
+	min-height: 54px !important;
+	border-radius: 0 !important;
+}
+
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-wrapper {
 	border-radius: 0 !important;
 }
 
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
+	gap: 8px;
+	padding-inline: 10px 0 !important;
+	font-size: 20px !important;
 	font-weight: 400;
+}
+
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon {
+	flex: 0 0 20px;
+	width: 20px !important;
+	min-width: 20px !important;
+	height: auto;
+}
+
+:root
+	:is(#content, #content-vue)
+	#app-navigation-vue
+	.app-navigation-entry-icon
+	svg {
+	width: 20px;
+	height: 20px;
 }
 
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
@@ -1287,11 +1391,12 @@ html {
 }
 
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
-	--thematiq-nav-caption-color: var(--rijkshuisstijl-color-cool-grey-700);
-	--thematiq-nav-caption-size: 14px;
-	--thematiq-nav-caption-weight: 700;
-	--thematiq-nav-caption-tracking: 0.06em;
+	--nldesign-color-on-surface: var(--rijkshuisstijl-color-cool-grey-700);
 
+	color: var(--rijkshuisstijl-color-cool-grey-700) !important;
+	font-size: 14px !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.06em !important;
 	text-transform: uppercase;
 }
 
@@ -1351,6 +1456,21 @@ html {
    lintblauw at 1.25, the header padded 20px 22px 8px, the body 22px in from
    the sides. The greeting is a 40px lintblauw heading with a 20px regular
    line under it. Tokens only. */
+#launchpad-app .launchpad-container {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 1280px;
+	margin-inline: auto;
+	padding-inline: 22px;
+}
+
+#launchpad-app .launchpad-container .grid-stack {
+	--gs-item-margin-top: 10px !important;
+	--gs-item-margin-right: 10px !important;
+	--gs-item-margin-bottom: 10px !important;
+	--gs-item-margin-left: 10px !important;
+}
+
 :root
 	:is(#content, #content-vue)
 	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless):not(

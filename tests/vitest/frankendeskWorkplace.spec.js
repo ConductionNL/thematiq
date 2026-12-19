@@ -351,18 +351,18 @@ describe('the La Frankendesk navigation rows', () => {
 	it('draws an entry 40px, 12px in, 15px regular, icon 12px from the label', () => {
 		// The values carry !important to beat the workplace layout's 34px/14px.
 		const link = decls('#app-navigation-vue .app-navigation-entry-link')
+		const row = decls(
+			'#app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link)',
+		)
+		expect(row.height).toBe('40px')
+		expect(row['min-height']).toBe('40px')
+		expect(link['padding-inline']).toBe('12px 0')
+		expect(link.gap).toBe('12px')
+		expect(link['font-size']).toBe('15px')
 		expect(link['font-weight']).toBe('400')
-		// Gap, inset and size are the shared nav-link rule, driven by tokens.
-		const root = decls(':root')
-		expect(root['--thematiq-nav-link-fixed']).toBe('1')
-		// The row height is the shared entry rule, driven by tokens.
-		expect(root['--thematiq-nav-entry-fixed']).toBe('1')
-		expect(root['--thematiq-nav-entry-height']).toBe('40px')
-		expect(root['--thematiq-nav-inset']).toBe('12px')
-		expect(root['--thematiq-nav-gap']).toBe('12px')
-		expect(root['--thematiq-nav-font-size']).toBe('15px')
-		expect(root['--thematiq-nav-icon-size']).toBe('20px')
-		expect(root['--thematiq-nav-icon-fixed']).toBe('1')
+		expect(decls('#app-navigation-vue .app-navigation-entry-icon').width).toBe(
+			'20px',
+		)
 	})
 
 	it('paints an entry that is not current in the text colour', () => {
@@ -379,11 +379,9 @@ describe('the La Frankendesk navigation rows', () => {
 
 	it('sets a caption 12px bold in the subtle grey', () => {
 		const caption = decls('.app-navigation-caption__name')
-		expect(caption['--thematiq-nav-caption-color']).toBe(
-			'var(--frankendesk-workplace-subtle)',
-		)
-		expect(caption['--thematiq-nav-caption-weight']).toBe('700')
-		expect(caption['font-size']).toBeUndefined()
+		expect(caption.color).toBe('var(--frankendesk-workplace-subtle)')
+		expect(caption['font-weight']).toBe('700')
+		expect(caption['font-size']).toBe('12px')
 	})
 
 	it('draws the current entry bold with a 2px rail in the link colour', () => {
@@ -583,11 +581,8 @@ describe('the La Frankendesk header parts', () => {
 
 	it('gives the bell square corners and the text colour', () => {
 		const bell = decls('#notifications .header-menu__trigger')
-		expect(CSS.toString()).toMatch(/--thematiq-bell-radius:\s*0;/)
-		expect(CSS.toString()).toMatch(
-			/--thematiq-bell-ink:\s*var\(--frankendesk-workplace-text\);/,
-		)
-		expect(bell.color).toBeUndefined()
+		expect(bell['border-radius']).toBe('0')
+		expect(bell.color).toBe('var(--frankendesk-workplace-text)')
 	})
 
 	it('draws the user medium and the avatar round, bleu on its soft tint', () => {
@@ -731,13 +726,12 @@ describe('the La Frankendesk today column and tiles', () => {
 	}
 
 	it('centres launchpad in a 1280px column, 24px plus the 8px item margin from its sides', () => {
-		const sheet = fs.readFileSync(
-			path.join(ROOT, 'css/token-overrides/frankendesk.css'),
-			'utf8',
-		)
-		expect(sheet).toMatch(/--thematiq-launchpad-column-fixed: 1;/)
-		expect(sheet).toMatch(/--thematiq-launchpad-column-pad: 24px;/)
-		expect(sheet).toMatch(/--thematiq-launchpad-item-margin: 8px;/)
+		const column = decls('#launchpad-app .launchpad-container')
+		expect(column['max-width']).toBe('1280px')
+		expect(column['padding-inline']).toBe('24px')
+		expect(
+			decls('.launchpad-container .grid-stack')['--gs-item-margin-left'],
+		).toBe('8px')
 	})
 
 	it('draws the greeting band without a card inside it', () => {
