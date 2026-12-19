@@ -1381,6 +1381,13 @@ button:not(.action-button):not(.cn-look-board *),
 :root body .dialog__actions {
 	gap: var(--thematiq-dialog-actions-gap, 6px);
 	padding-inline: var(--thematiq-dialog-actions-padding-inline, 0 12px);
+	border-top: var(--thematiq-dialog-actions-border-top, 0 none);
+}
+
+@media (max-width: 719px) {
+	:root body .dialog__actions {
+		flex-direction: var(--thematiq-dialog-actions-direction-narrow, row);
+	}
 }
 
 .app-navigation-entry {
