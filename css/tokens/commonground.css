@@ -252,6 +252,11 @@
 	--nldesign-website-footer-heading-color: #F6AD00;
 	--nldesign-website-footer-heading-letter-spacing: 0.08em;
 	--nldesign-website-footer-heading-text-transform: uppercase;
+	/* The footer's columns (board commonground/PtFooter): the brand column
+	 * 1.4fr beside three 1fr columns, 40px apart, so on the 1212px column
+	 * "Contact" starts at x 501.5. */
+	--nldesign-website-footer-brand-column-width: 1.4fr;
+	--nldesign-website-footer-column-gap: 40px;
 	/* The workplace ground; the muted text is 5.65:1 on it. */
 	--nldesign-color-surface: #F5F7FA;
 }
