@@ -216,6 +216,11 @@
 	/* The website's corners: 6px for buttons and fields, 12px for cards. */
 	--nldesign-website-border-radius: 6px;
 	--nldesign-website-border-radius-large: 12px;
+	/* A resident page's title (boards commonground/PtTickets, PtUsers,
+	 * PtInvoices, PtEnvironment, PtOrder): 32px on 1.2 lines, where the
+	 * portal's account title would take heading 1's 36px. */
+	--nldesign-website-account-title-size: 32px;
+	--nldesign-website-account-title-line-height: 1.2;
 	/* The attention strip: the cream with a yellow border and navy text,
 	 * 10.89:1. */
 	--nldesign-website-attention-background-color: #FFEFCD;

@@ -888,6 +888,13 @@
 	--nldesign-website-nav-current-color: var(--c-blue-cobalt);
 	--nldesign-website-tab-current-color: var(--c-blue-cobalt);
 	--nldesign-website-tab-line-color: var(--c-cobalt-100);
+	/* A resident page's title (boards conduction/PtTickets, PtEnvironment,
+	 * PtMessages, PtTeam, PtDocuments, PtRequest): 32px on 1.15 lines,
+	 * tracked -0.02em, where the portal's account title would take heading
+	 * 1's 48px. */
+	--nldesign-website-account-title-size: 32px;
+	--nldesign-website-account-title-line-height: 1.15;
+	--nldesign-website-account-title-letter-spacing: -0.02em;
 	--nldesign-website-step-done-color: var(--c-blue-cobalt);
 	--nldesign-website-step-done-mark-color: var(--c-white);
 	--nldesign-website-step-current-color: var(--c-blue-cobalt);

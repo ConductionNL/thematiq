@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated_from": "sets:ad6975bb77da0b5b",
+    "generated_from": "sets:e69754c978dff507",
     "sets": [
         {
             "id": "amsterdam",
@@ -1070,6 +1070,8 @@
                 "hero-title-color": "#143462",
                 "login-watermark-opacity": "0.08",
                 "logo-width": "80px",
+                "website-account-title-line-height": "1.2",
+                "website-account-title-size": "32px",
                 "website-attention-background-color": "#FFEFCD",
                 "website-attention-border-color": "#F6AD00",
                 "website-attention-color": "#143462",
@@ -1494,6 +1496,9 @@
                 "logo-width": "142px",
                 "nav-link-color": "#21468B",
                 "nc-color-warning-text": "#833307",
+                "website-account-title-letter-spacing": "-0.02em",
+                "website-account-title-line-height": "1.15",
+                "website-account-title-size": "32px",
                 "website-attention-background-color": "#FFF3EA",
                 "website-attention-border-color": "#C64E0B",
                 "website-attention-color": "#0A172F",

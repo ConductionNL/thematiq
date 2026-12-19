@@ -2,7 +2,7 @@
 
 # Conduction 2026
 
-Token set `conduction-new`: 527 declared by this set, 116 from the defaults layer.
+Token set `conduction-new`: 530 declared by this set, 116 from the defaults layer.
 
 Contrast: primary text on primary 9.08:1, primary on background 9.08:1 (pass).
 
@@ -621,6 +621,9 @@ Contrast: primary text on primary 9.08:1, primary on background 9.08:1 (pass).
 | `--nldesign-logo-url` | `url('../../img/logos/conduction-new.svg')` | `url('../../img/logos/conduction-new-dark.svg')` | this set | |
 | `--nldesign-nav-link-color` | `var(--c-blue-cobalt)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23DCE3F0%22%2F%3E%3C%2Fsvg%3E) `#DCE3F0` | this set | |
 | `--nldesign-nc-color-warning-text` | `var(--c-coral-700)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FAB29C%22%2F%3E%3C%2Fsvg%3E) `#FAB29C` | this set | |
+| `--nldesign-website-account-title-letter-spacing` | `-0.02em` | | this set | |
+| `--nldesign-website-account-title-line-height` | `1.15` | | this set | |
+| `--nldesign-website-account-title-size` | `32px` | | this set | |
 | `--nldesign-website-attention-background-color` | `var(--c-coral-50)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23351B0D%22%2F%3E%3C%2Fsvg%3E) `#351B0D` | this set | |
 | `--nldesign-website-attention-border-color` | `var(--c-coral-600)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FAB29C%22%2F%3E%3C%2Fsvg%3E) `#FAB29C` | this set | |
 | `--nldesign-website-attention-color` | `var(--c-cobalt-900)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23DCE3F0%22%2F%3E%3C%2Fsvg%3E) `#DCE3F0` | this set | |
