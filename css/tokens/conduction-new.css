@@ -895,6 +895,13 @@
 	--nldesign-website-account-title-size: 32px;
 	--nldesign-website-account-title-line-height: 1.15;
 	--nldesign-website-account-title-letter-spacing: -0.02em;
+	/* The portal's content column (the boards' .cn-wrap on conduction/
+	 * PtHome, PtTickets, PtEnvironment, PtMessages, PtTeam, PtDocuments):
+	 * 1280px with 32px inside it, so a page title starts at x 112 on a
+	 * 1440px screen where the default 1200px column with 16px put it at
+	 * 136. */
+	--nldesign-website-page-max-width: 1280px;
+	--nldesign-website-page-gutter: 32px;
 	--nldesign-website-step-done-color: var(--c-blue-cobalt);
 	--nldesign-website-step-done-mark-color: var(--c-white);
 	--nldesign-website-step-current-color: var(--c-blue-cobalt);

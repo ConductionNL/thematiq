@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated_from": "sets:e69754c978dff507",
+    "generated_from": "sets:e494f6bc6e691915",
     "sets": [
         {
             "id": "amsterdam",
@@ -1076,7 +1076,10 @@
                 "website-attention-border-color": "#F6AD00",
                 "website-attention-color": "#143462",
                 "website-border-radius": "6px",
-                "website-border-radius-large": "12px"
+                "website-border-radius-large": "12px",
+                "website-heading-color": "#143462",
+                "website-page-gutter": "24px",
+                "website-page-max-width": "1260px"
             },
             "dark": {
                 "tokens": {
@@ -1209,7 +1212,8 @@
                     "hero-title-color": "#9dbdeb",
                     "website-attention-background-color": "#4f3704",
                     "website-attention-border-color": "#f3b114",
-                    "website-attention-color": "#9dbdeb"
+                    "website-attention-color": "#9dbdeb",
+                    "website-heading-color": "#9dbdeb"
                 }
             }
         },
@@ -1512,6 +1516,8 @@
                 "website-notice-background-color": "#EEF2F8",
                 "website-notice-border-color": "#B6C2DD",
                 "website-notice-color": "#0A172F",
+                "website-page-gutter": "32px",
+                "website-page-max-width": "1280px",
                 "website-placeholder-background-color": "#DCE3F0",
                 "website-step-current-background-color": "#FFFFFF",
                 "website-step-current-color": "#21468B",
