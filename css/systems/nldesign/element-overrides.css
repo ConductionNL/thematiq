@@ -1307,3 +1307,65 @@ body:not(#body-login) #notifications .empty-content {
 		}
 	}
 }
+
+/* FIELD FOCUS: `--thematiq-field-focus-outside: 1` (Ruben, 13 Dec 2026, from
+ * conduction-new). The theme lays the 2px ring over a field's own 1px edge
+ * (theme.css, "Text fields take one ring") while its `:focus` rules turn that
+ * edge to the info blue. The ring's corner curve does not match the edge's,
+ * so on a rounded field it read as a thicker coloured edge that faded into
+ * the corners. The Conduction kit (5 Dec 2026) forbids a thickened side or a
+ * partial border as focus.
+ *
+ * With the flag a focused field keeps its edge width on all four sides, only
+ * the edge's colour changes, and a separate ring sits outside it and follows
+ * the radius evenly. A set names the colour, ring width and gap through
+ * --thematiq-field-focus-color, -ring-width and -ring-offset; the defaults are
+ * the set's own focus colour, 2px and 2px. `:is(#body-login, :not(#x))` lifts
+ * the rule above the theme's `#body-login input:focus` rules (1,1,1). The top
+ * bar keeps its own focus: `:not(#header *)`. NcSelect's inner search input is
+ * not a field of its own: the select's toggle carries it.
+ * tests/vitest/fieldFocusOutside.spec.js holds it. */
+@container style(--thematiq-field-focus-outside: 1) {
+	:root
+		body:is(#body-login, :not(#x))
+		.input-field__input.input-field__input:not([disabled], #header *):is(
+			:focus,
+			:active
+		),
+	:root
+		body:is(#body-login, :not(#x))
+		.textarea__input.textarea__input:not([disabled], #header *):is(
+			:focus,
+			:active
+		),
+	:root
+		body:is(#body-login, :not(#x))
+		input:is(
+			[type='text'],
+			[type='password'],
+			[type='email'],
+			[type='search'],
+			[type='url'],
+			[type='tel'],
+			[type='number']
+		):not(.vs__search, #header *):focus,
+	:root body:is(#body-login, :not(#x)) textarea:focus,
+	:root body:is(#body-login, :not(#x)) select:focus,
+	:root
+		body:is(#body-login, :not(#x))
+		.v-select:not(#header *):focus-within
+		.vs__dropdown-toggle {
+		--thematiq-field-focus-resolved: var(
+			--thematiq-field-focus-color,
+			rgb(var(--nldesign-color-focus-rgb))
+		);
+
+		border-style: solid !important;
+		border-width: var(--nldesign-component-textbox-border-width, 1px) !important;
+		border-color: var(--thematiq-field-focus-resolved) !important;
+		outline: var(--thematiq-field-focus-ring-width, 2px) solid
+			var(--thematiq-field-focus-resolved) !important;
+		outline-offset: var(--thematiq-field-focus-ring-offset, 2px) !important;
+		box-shadow: none !important;
+	}
+}
