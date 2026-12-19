@@ -337,6 +337,48 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 	}//end testAnImportInsideAValueIsDroppedBeforeItIsEverStored()
 
 	/**
+	 * A second declaration smuggled after a semicolon is dropped at parse time:
+	 * the served file keeps the token's own value and never names the host.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testASmuggledSecondDeclarationNeverReachesTheServedFile(): void {
+		$response = $this->upload(
+			css: ":root {\n  --nldesign-color-primary: red; background: url(https://evil.example/x.png);\n}\n"
+		);
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+
+		$stored = (string)$this->service->getRawContent(id: 'custom-gemeente-voorbeeld');
+		$this->assertStringNotContainsString(needle: 'evil.example', haystack: $stored);
+		$this->assertDoesNotMatchRegularExpression(pattern: '/(^|[\s;{])background\s*:/', string: $stored);
+		// The converter normalises the named colour to hex; the spec still says `red` (see the PR).
+		$this->assertSame(expected: '#ff0000', actual: (new CssParserService())->parseRootBlock(css: $stored)['--nldesign-color-primary']);
+	}//end testASmuggledSecondDeclarationNeverReachesTheServedFile()
+
+	/**
+	 * A comment inside a value is stripped before parsing, so neither the
+	 * comment nor what it hides reaches the served file.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testACommentMarkerInAValueNeverReachesTheServedFile(): void {
+		$response = $this->upload(
+			css: ":root {\n  --nldesign-color-primary: #154273 /* hidden-payload */;\n  --nldesign-color-primary-text: #ffffff;\n}\n"
+		);
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+
+		$stored = (string)$this->service->getRawContent(id: 'custom-gemeente-voorbeeld');
+		$this->assertStringNotContainsString(needle: 'hidden-payload', haystack: $stored);
+		$this->assertSame(expected: '#154273', actual: (new CssParserService())->parseRootBlock(css: $stored)['--nldesign-color-primary']);
+	}//end testACommentMarkerInAValueNeverReachesTheServedFile()
+
+	/**
 	 * The same constructs under an ACCEPTED name are refused too — the gate
 	 * did not move from one set to the other, it widened to cover both.
 	 *
