@@ -103,7 +103,7 @@ describe('conduction-new shell, navigation button and dialogs', () => {
 		s.includes(`.modal-container .modal-container__close${suffix},`)
 		&& s.includes(`.cn-dialog-header .cn-dialog-header__close${suffix}`)
 
-	it('draws the close button as a hex inside a 44px hit area, in NcModal and the CnDialog header', () => {
+	it('draws the close button as a plain 44px X, in NcModal and the CnDialog header', () => {
 		const d = declsFor(
 			(s) =>
 				s
@@ -111,30 +111,30 @@ describe('conduction-new shell, navigation button and dialogs', () => {
 		)
 		expect(d['width']).toBe('44px')
 		expect(d['height']).toBe('44px')
-		expect(d['border-radius']).toBe('0')
-		const icon = declsFor(both(' .button-vue__icon'))
-		expect(icon['clip-path']).toBe(
-			'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)',
-		)
+		expect(d['background']).toBe('transparent')
+		expect(d['border']).toBe('0')
 	})
 
-	it('gives the close button a focus ring that follows the hex, not an outline', () => {
-		const d = declsFor(both(':focus-visible'))
-		expect(d['outline']).toBe('none')
-		expect(d['box-shadow']).toBe('none')
-		const ring = declsFor(
-			(s) =>
-				s.includes('.modal-container__close::after')
-				&& s.includes('.cn-dialog-header__close::after')
-				&& !s.includes('::before'),
-		)
-		expect(ring['background']).toBe('var(--conduction-color-focus-ring)')
-		const rings = declsFor(
-			(s) =>
-				s.includes('.modal-container__close::before')
-				&& s.includes('.cn-dialog-header__close::after')
-				&& !s.includes(':focus-visible'),
-		)
-		expect(rings['clip-path']).toMatch(/^polygon\(\s*evenodd/)
+	it('has no hex on the close button: no clip-path and no pseudo-element ring', () => {
+		const rules = []
+		root.walkRules((rule) => {
+			if (/__close/.test(rule.selector)) rules.push(rule)
+		})
+		expect(rules.length).toBeGreaterThan(0)
+		for (const rule of rules) {
+			expect(rule.selector).not.toMatch(/::(before|after)/)
+			rule.walkDecls((decl) => {
+				expect(decl.prop).not.toBe('clip-path')
+			})
+		}
+	})
+
+	it('gives the close button one ring, on :focus-visible only', () => {
+		const ring = declsFor(both(':focus-visible'))
+		expect(ring['outline']).toBe('2px solid currentcolor')
+		expect(ring['box-shadow']).toBe('none')
+		const plain = declsFor(both(':focus'))
+		expect(plain['outline']).toBe('none')
+		expect(plain['box-shadow']).toBe('none')
 	})
 })
