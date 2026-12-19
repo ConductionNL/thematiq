@@ -34,6 +34,10 @@
       (#491c84, #7d4e24, #00979e, #aa0059, the rest #535862) with a white
       glyph, the same squares as in light.
 
+   6. HEADINGS ARE WHITE. The generator gives the heading colour #cbcdfd;
+      the dark boards draw headings and the current crumb in white
+      (FilesEmptyDark, FilesListDark).
+
    This lives outside `css/tokens/` because a shipped token file is one flat
    `:root { }` block with no at-rule (TokenCssShapeTest). The selectors start
    with `:root` so they outrank the generated dark file, which loads after
@@ -103,6 +107,7 @@
 		--officeeu-product-image: #aa0059;
 		--officeeu-product-plain: #535862;
 		--officeeu-product-glyph: #ffffff;
+		--nldesign-component-heading-color: #ffffff;
 	}
 }
 
@@ -167,6 +172,7 @@
 	--officeeu-product-image: #aa0059;
 	--officeeu-product-plain: #535862;
 	--officeeu-product-glyph: #ffffff;
+	--nldesign-component-heading-color: #ffffff;
 }
 
 /* The same text, muted and line tokens on the root: Nextcloud's colours and
