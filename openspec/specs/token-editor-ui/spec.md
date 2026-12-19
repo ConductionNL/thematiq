@@ -377,6 +377,7 @@ The editor MUST NOT build the rows of a collapsed group until the admin opens it
 The editor MUST show the number of editable tokens the registry reports, and the user documentation MUST state the same number.
 
 #### Scenario: The count matches the registry
+@e2e exclude covered by tests/Unit/Controller/OverridesControllerPerSetReadTest.php::testReadsTheNamedSetsOverrides (phpunit: the payload's count is TokenRegistry::countEditable()) and tests/vitest/admin-token-editor-scale.spec.js::'states the count the server reports' (vitest)
 - GIVEN `TokenRegistry::countEditable()` returns N tokens
 - WHEN the editor renders
 - THEN the editor MUST state N editable tokens

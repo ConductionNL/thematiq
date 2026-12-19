@@ -18,6 +18,7 @@ use OCA\Thematiq\Service\OverridesThemingSync;
 use OCA\Thematiq\Service\OverridesWrites;
 use OCA\Thematiq\Service\ThemingAuditService;
 use OCA\Thematiq\Service\ThemingService;
+use OCA\Thematiq\Service\TokenRegistry;
 use OCP\IConfig;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
@@ -106,6 +107,9 @@ class OverridesControllerPerSetReadTest extends TestCase {
 		$this->assertSame(expected: ['--color-primary' => '#112233'], actual: $data['overrides']);
 		$this->assertNotEmpty(actual: $data['registry']);
 		$this->assertNotEmpty(actual: $data['tabs']);
+		// The count the editor states (token-editor-ui: the count matches the registry).
+		$this->assertSame(expected: TokenRegistry::countEditable(), actual: $data['count']);
+		$this->assertGreaterThan(expected: 0, actual: $data['count']);
 	}//end testReadsTheNamedSetsOverrides()
 
 	/**
