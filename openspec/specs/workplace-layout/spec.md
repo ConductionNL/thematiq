@@ -828,6 +828,7 @@ weigh no more than Mail's did on development at commit ae4a4e0d3: 94,592 bytes, 
 gzipped at level 9. This holds for Files, Mail, Calendar, Deck and a page without an open app.
 
 #### Scenario: Deck under the cap
+@e2e exclude covered by tests/vitest/layoutBudget.spec.js::%s stays under Mail's old weight, raw and gzipped (vitest)
 - GIVEN the Zuiddrecht set
 - WHEN the stylesheets of a Deck page are summed
 - THEN they MUST weigh at most 94,592 bytes and 24,669 bytes gzipped
@@ -973,6 +974,7 @@ write no colour literal.
 - AND `header_style` MUST NOT accept it
 
 #### Scenario: La Frankendesk names the rail
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testLaFrankendeskWearsTheHairlineBar (phpunit)
 - GIVEN no stored choice and the active set `frankendesk`
 - WHEN the stylesheets are resolved
 - THEN they MUST be `workplace-layout`, `header-workplace`, `header-hairline`, `navigation-width`, `navigation-active-rail` and `page-watermark`, in that order
