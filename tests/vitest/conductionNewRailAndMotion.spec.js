@@ -106,20 +106,9 @@ describe('conduction-new workplace bar', () => {
 		expect(pin.background).toBe('transparent')
 		expect(pin['border-radius']).toBe('6px')
 		expect(pin.color).toBe('var(--conduction-new-bar-ink)')
-		expect(
-			declsFor(
-				ends(
-					'.thematiq-app-pins__pin[data-thematiq-pin] > .thematiq-app-pins__icon',
-				),
-			).display,
-		).toBe('none')
-		expect(
-			declsFor(
-				ends(
-					'.thematiq-app-pins__pin[data-thematiq-pin]:not([data-thematiq-titled])::after',
-				),
-			).content,
-		).toBe('attr(data-thematiq-name)')
+		const pins = declsFor(ends('.thematiq-app-pins'))
+		expect(pins['--thematiq-pin-icon-display']).toBe('none')
+		expect(pins['--thematiq-pin-name-display']).toBe('inline')
 	})
 
 	it('draws the open app under a straight 3px line with square ends, in the bar ink', () => {
@@ -266,8 +255,9 @@ describe('conduction-new bar details (Header board)', () => {
 
 	it('keeps the board 20px before the emblem and 16px after the account', () => {
 		expect(declsFor((s) => s === bar)['padding-inline']).toBe(
-			'20px 16px !important',
+			'var(--thematiq-bar-inset-start) 16px !important',
 		)
+		expect(declsFor((s) => s === bar)['--thematiq-bar-inset-start']).toBe('20px')
 		expect(declsFor(ends('.thematiq-user-chip')).padding).toBe('0 6px 0 4px')
 	})
 

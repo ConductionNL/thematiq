@@ -277,7 +277,9 @@
 
 /* Closed: move the 264px navigation 264px (not 300), toggle on screen. */
 :is(#content, #content-vue).app-calendar .app-navigation--closed {
-	margin-inline-start: -264px !important;
+	margin-inline-start: calc(
+		-1 * var(--thematiq-app-navigation-width, 264px)
+	) !important;
 }
 
 /* The navigation rows are the shared ones (css/workplace-layout.css). */

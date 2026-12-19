@@ -1397,3 +1397,59 @@ body#body-login
 	outline-offset: 2px;
 	border-radius: 2px;
 }
+
+/* `--thematiq-login-lost-link-fixed: 1`: "Wachtwoord vergeten?" as a 15px link
+ * at the start of the column with a 16px chevron, coloured by
+ * `--thematiq-login-lost-link-chevron`. Four ids outrank the NL Design
+ * button rules. */
+@container style(--thematiq-login-lost-link-fixed: 1) {
+	body#body-login:not(#x):not(#y)
+		.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+		#lost-password {
+		align-self: flex-start !important;
+		height: 18px !important;
+		min-height: 18px !important;
+		margin-block: 0 !important;
+		padding-block: 0 !important;
+		border: 0 !important;
+		width: auto !important;
+		min-width: 0 !important;
+		margin-inline: 0 auto !important;
+		padding-inline: 0 !important;
+	}
+
+	body#body-login:not(#x):not(#y)
+		.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+		#lost-password
+		.button-vue__wrapper {
+		justify-content: flex-start !important;
+		gap: 6px !important;
+	}
+
+	body#body-login:not(#x):not(#y)
+		.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+		#lost-password
+		.button-vue__text {
+		padding: 0 !important;
+		margin: 0 !important;
+		font-size: 15px !important;
+		line-height: 18px !important;
+		font-weight: 400 !important;
+	}
+
+	body#body-login:not(#x):not(#y)
+		.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+		#lost-password
+		.button-vue__wrapper::after {
+		content: '';
+		flex: 0 0 16px;
+		width: 16px;
+		height: 16px;
+		background-color: var(
+			--thematiq-login-lost-link-chevron,
+			var(--nldesign-color-primary)
+		);
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
+			center / contain no-repeat;
+	}
+}
