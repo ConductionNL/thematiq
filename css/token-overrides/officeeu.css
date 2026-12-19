@@ -39,6 +39,12 @@
       (FilesEmptyDark, FilesListDark), the empty folder's title too, and
       its glyph in the light blue #1570ef.
 
+   7. THE FILES SIDEBAR AND THE FILTER CHIP. The generator makes the
+      Sharing heads #b0b3f8 and the search chip #3371de on #031e34 (3.6:1,
+      axe fails it); the heads are white, the chip the dark primary #8cb9f7
+      on the tint #1b1d49 (7.7:1), the EU note #1b1d49 with the #5cc8cd
+      shield (Files.buildmap.md, dark).
+
    This lives outside `css/tokens/` because a shipped token file is one flat
    `:root { }` block with no at-rule (TokenCssShapeTest). The selectors start
    with `:root` so they outrank the generated dark file, which loads after
@@ -67,6 +73,8 @@
 		--officeeu-files-shield: #5cc8cd;
 		--officeeu-files-note-title: #ffffff;
 		--thematiq-files-share-head-ink: #ffffff;
+		--thematiq-files-chip-background: #1b1d49;
+		--thematiq-files-chip-ink: #8cb9f7;
 		--thematiq-bell-ring: #0a0b2e;
 		--thematiq-files-favorite-background: #ffe600;
 		--thematiq-files-favorite-ink: #020434;
@@ -139,6 +147,8 @@
 	--officeeu-files-shield: #5cc8cd;
 	--officeeu-files-note-title: #ffffff;
 	--thematiq-files-share-head-ink: #ffffff;
+	--thematiq-files-chip-background: #1b1d49;
+	--thematiq-files-chip-ink: #8cb9f7;
 	--thematiq-bell-ring: #0a0b2e;
 	--thematiq-files-favorite-background: #ffe600;
 	--thematiq-files-favorite-ink: #020434;
