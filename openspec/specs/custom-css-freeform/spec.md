@@ -71,6 +71,7 @@ fail-closed and all-or-nothing: if any rule fails, the entire submission MUST be
 list of the specific rules violated, and no part of it may be written to disk.
 
 #### Scenario: Oversized submission rejected
+@e2e exclude covered by tests/Unit/Service/CustomCssServiceTest.php::testEveryRejectionLeavesTheStoredFileUnchanged (phpunit)
 
 
 - GIVEN an admin submits CSS text larger than 64 KB
@@ -80,6 +81,7 @@ list of the specific rules violated, and no part of it may be written to disk.
 - AND `custom-css.css` MUST remain unchanged
 
 #### Scenario: Remote import directives rejected
+@e2e exclude covered by tests/Unit/Service/CustomCssServiceTest.php::testEveryRejectionLeavesTheStoredFileUnchanged (phpunit)
 
 
 - GIVEN the submitted CSS contains an `@import` or `@charset` rule anywhere in the text
@@ -96,6 +98,7 @@ list of the specific rules violated, and no part of it may be written to disk.
 - THEN it MUST be rejected with an error naming the disallowed URL
 
 #### Scenario: Same-origin and data URLs permitted
+@e2e exclude covered by tests/Unit/Service/CustomCssValidatorTest.php::testAcceptsMultipleDataUrisAndRelativePaths (phpunit)
 
 
 - GIVEN the submitted CSS contains `url(../img/logo.png)`, `url(/apps/nldesign/img/logo.png)`, or a
@@ -104,6 +107,7 @@ list of the specific rules violated, and no part of it may be written to disk.
 - THEN this rule MUST NOT reject the submission on that basis alone
 
 #### Scenario: Script-execution vectors rejected
+@e2e exclude covered by tests/Unit/Service/CustomCssValidatorTest.php::testRejectsScriptExecutionVectors (phpunit)
 
 
 - GIVEN the submitted CSS contains `expression(`, `behavior:`, or `-moz-binding:`
@@ -118,6 +122,7 @@ list of the specific rules violated, and no part of it may be written to disk.
 - THEN it MUST be rejected with an error naming the disallowed string
 
 #### Scenario: Unbalanced braces rejected
+@e2e exclude covered by tests/Unit/Service/CustomCssServiceTest.php::testEveryRejectionLeavesTheStoredFileUnchanged (phpunit)
 
 
 - GIVEN the submitted CSS has a `{` with no matching `}` (or vice versa), outside of comments and
@@ -127,6 +132,7 @@ list of the specific rules violated, and no part of it may be written to disk.
 - AND `custom-css.css` MUST remain unchanged
 
 #### Scenario: Well-formed submission accepted
+@e2e exclude covered by tests/Unit/Service/CustomCssServiceTest.php::testSavedCssReadsBackExactlyAsWritten (phpunit)
 
 
 - GIVEN the admin submits CSS containing only ordinary selectors, standard properties, balanced
@@ -144,6 +150,7 @@ declaration appears in. This check MUST run over the entire submitted document, 
 block.
 
 #### Scenario: Reserved variable declared at :root is rejected
+@e2e exclude covered by tests/Unit/Service/CustomCssServiceTest.php::testEveryRejectionLeavesTheStoredFileUnchanged (phpunit)
 
 
 - GIVEN the submitted CSS contains `:root { --color-main-background: #000000; }`
@@ -152,6 +159,7 @@ block.
 - AND `custom-css.css` MUST remain unchanged
 
 #### Scenario: Reserved variable declared on an arbitrary selector is also rejected
+@e2e exclude covered by tests/Unit/Service/CustomCssValidatorTest.php::testRejectsReservedVariableOutsideRoot (phpunit)
 
 
 - GIVEN the submitted CSS contains `body.some-class { --background-invert-if-dark: 0; }`
@@ -159,6 +167,7 @@ block.
 - THEN it MUST be rejected with an error naming `--background-invert-if-dark` as a reserved variable
 
 #### Scenario: Non-reserved custom properties are permitted
+@e2e exclude covered by tests/Unit/Service/CustomCssValidatorTest.php::testAcceptsANonReservedCustomProperty (phpunit)
 
 
 - GIVEN the submitted CSS declares a custom property not on the reserved list (for example
@@ -172,6 +181,7 @@ Every endpoint that reads or writes `custom-css.css` or the `custom_css_enabled`
 toggle) MUST be recorded via the existing theming audit trail before the response is returned.
 
 #### Scenario: Unauthenticated or non-admin request is rejected
+@e2e exclude covered by tests/Unit/Controller/CustomCssControllerAuditTest.php::testEveryEndpointIsAdminOnly (phpunit)
 
 
 - GIVEN a request to the custom CSS save endpoint is made without a valid admin (or delegated admin)
@@ -210,6 +220,7 @@ state, and writes a new version through the runtime file store after validation 
 the admin settings JavaScript MUST NOT be used.
 
 #### Scenario: Read current custom CSS
+@e2e exclude covered by tests/Unit/Controller/CustomCssControllerAuditTest.php::testReadReturnsTheStoredCssAndState (phpunit)
 
 
 - GIVEN `custom-css.css` exists with admin-authored rules
