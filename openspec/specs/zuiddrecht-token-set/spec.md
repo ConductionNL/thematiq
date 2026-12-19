@@ -152,6 +152,7 @@ buttons and fields and the radius of dialogs as they are.
 - AND a dialog keeps its own radius
 
 #### Scenario: A card in the board look
+@e2e exclude covered by tests/vitest/zuiddrechtBoardCardSquare.spec.js::redeclares the board card radius on the board look (vitest)
 - GIVEN the zuiddrecht set and launchpad's notice card on the start page (a dashboard card in the board look)
 - WHEN the page renders
 - THEN the card has square corners, although the board look declares its own 12px card radius

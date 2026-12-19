@@ -512,6 +512,7 @@ Boards: AppMenuTheming, TqSetupAppMenu.
 - THEN the apps menu MUST show names and payoffs again
 
 #### Scenario: The setup wizard stores titles
+@e2e exclude covered by tests/Unit/Service/SetupActionsTest.php::testTheWizardStoresShowTitles (phpunit)
 - GIVEN the apps menu step of the setup wizard with the thematiq apps menu on
 - WHEN the administrator switches "Show titles" off and presses Apply
 - THEN `menu.titles` MUST be false for everyone
@@ -727,6 +728,7 @@ with one of them as a line, not filled.
 - THEN its tile's glyph is the shield outline drawn as a line
 
 #### Scenario: The filled icons stay filled
+@e2e exclude covered by tests/Unit/Service/AppMenuExternalAppLineIconsTest.php::testFilledIconsStayFilled (phpunit)
 - GIVEN an external app with `icon: {library: "shield"}`
 - WHEN the apps menu is drawn
 - THEN its glyph is filled, as before

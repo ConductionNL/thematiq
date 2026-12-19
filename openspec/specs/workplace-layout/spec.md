@@ -383,6 +383,7 @@ Nextcloud's login page.
 - AND Log in with a device MUST carry a phone icon in a strip of its own, under a hairline, at the foot of the card
 
 #### Scenario: Only the login page asks for the copy
+@e2e exclude covered by tests/Unit/Listener/ThemeInjectionListenerTest.php::testTheLoginCopyRunsOnAThemedLoginPageOnly (phpunit)
 - GIVEN the light workplace
 - WHEN a user page or a guest page renders
 - THEN the login copy MUST NOT be asked
@@ -1377,6 +1378,7 @@ the set's value.
 - AND the hint MUST sit beside it
 
 #### Scenario: Without a title the panel keeps "Apps"
+@e2e exclude covered by tests/vitest/appMenuBoardOptions.spec.js::keeps "Apps" as the title without a menu title (vitest)
 - GIVEN no `title` in the set or the override
 - THEN the panel's heading MUST read "Apps"
 

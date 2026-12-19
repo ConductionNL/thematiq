@@ -169,11 +169,13 @@ write `#rrggbb`, below it `#rrggbbaa`. The swatch MUST show the colour over a ch
 - AND the page MUST show the translucent colour without a reload
 
 #### Scenario: Moving the picker keeps the alpha
+@e2e exclude covered by tests/vitest/admin-token-value-types.spec.js::keeps the alpha when the picker moves (vitest)
 - GIVEN "Primary light" holds `#15427380`
 - WHEN the administrator picks `#01689b` with the colour picker
 - THEN the text field MUST read `#01689b80`
 
 #### Scenario: A typed 8-digit hex updates both controls
+@e2e exclude covered by tests/vitest/admin-token-value-types.spec.js::updates the picker and the opacity from a typed 8-digit hex (vitest)
 - GIVEN the token editor is open
 - WHEN the administrator types `#154273cc` into the text field of "Primary color"
 - THEN the picker MUST show `#154273`
@@ -413,6 +415,7 @@ The token editor SHALL accept, as the value of any token row, a reference to ano
 - AND nothing MUST be saved
 
 #### Scenario: An imported alias stays a reference
+@e2e exclude covered by tests/Unit/Service/TokenReferencesTest.php::testAnImportedAliasStaysAReference (phpunit)
 - GIVEN a DTCG file whose `link` token is `{color.primary}` and both tokens map onto `--nldesign-*` tokens
 - WHEN the administrator uploads it
 - THEN the stored set MUST declare the link token as `var(--nldesign-color-primary)`

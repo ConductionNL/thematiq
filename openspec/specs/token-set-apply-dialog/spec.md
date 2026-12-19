@@ -165,6 +165,7 @@ When the admin panel puts a set on the page (Apply, Preview, Discard preview, sa
 - AND after the reload the page MUST show "Applied. The page reloaded to show the new top bar."
 
 #### Scenario: Arriving at the workplace top bar
+@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::reloads when arriving at the workplace top bar (vitest)
 - GIVEN the page was rendered with a set without the workplace top bar
 - WHEN the admin applies a set that has it
 - THEN the page MUST reload

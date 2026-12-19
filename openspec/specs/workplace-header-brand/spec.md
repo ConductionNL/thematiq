@@ -143,6 +143,7 @@ slogan. The `frankendesk` set MUST set the property.
 - THEN the caption MUST read "Joint Office for Shared Workplaces"
 
 #### Scenario: Without the property the caption is the theming name
+@e2e exclude covered by tests/vitest/headerBrand.spec.js::keeps the theming name without the property (vitest)
 - GIVEN theming name "Zuiddrecht" and any slogan
 - AND no `--thematiq-brand-caption` on the host
 - WHEN the block is drawn
