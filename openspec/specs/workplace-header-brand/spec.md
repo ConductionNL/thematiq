@@ -7,7 +7,8 @@ The brand block at the start of the workplace top bar for apps that draw none of
 
 ### Requirement: Every app gets the brand block in the workplace bar (REQ-TQWH-001)
 While the header style resolves to `workplace`, every page that draws no brand of its own MUST show the
-brand block at the start of the top bar, as the DqHeader board draws it: a 237 px link with the set's
+brand block at the start of the top bar, as the DqHeader board draws it: a 237 px link (or the set's
+`--thematiq-brand-width`, such as `auto` to end at the page's name) with the set's
 emblem (the capability `nldesign.logos.emblem`), the organisation (Nextcloud's theming name) over the
 page's name, then a thin divider in the border colour. The page's name MUST be the open app's
 (Nextcloud's own navigation entry), else the active settings section's (Nextcloud's settings navigation
