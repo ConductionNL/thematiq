@@ -298,6 +298,7 @@ With the `frankendesk` set active, a CnBrandBar in the top bar MUST hide its emb
 - THEN the emblem MUST be hidden, the wordmark 151 by 30px, the name 17px
 
 #### Scenario: Other sets keep their brand bar
+@e2e exclude covered by tests/vitest/setScopedBoardRules.spec.js::no shared stylesheet reads a --%s- token, so every other set keeps its look (vitest) and tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit)
 - GIVEN any set other than `frankendesk`
 - WHEN a board-look app loads
 - THEN its brand bar MUST look as before
@@ -314,6 +315,7 @@ With the `frankendesk` set active, the title of a widget card MUST take its weig
 - THEN its `font-weight` MUST read `--frankendesk-card-heading-weight`
 
 #### Scenario: Other sets keep their widget titles
+@e2e exclude covered by tests/vitest/setScopedBoardRules.spec.js::no shared stylesheet reads a --%s- token, so every other set keeps its look (vitest) and tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit)
 - GIVEN any set other than `frankendesk`
 - WHEN a dashboard loads
 - THEN the widget title weight MUST be the one the shared wrapper or that set declares
@@ -347,6 +349,7 @@ The rules MUST be in `css/token-overrides/frankendesk.css`.
 - THEN the head MUST be 13px, weight 500, the subtle grey, and the cells MUST be padded `12px 14px`
 
 #### Scenario: Other sets keep their tables
+@e2e exclude covered by tests/vitest/setScopedBoardRules.spec.js::no shared stylesheet reads a --%s- token, so every other set keeps its look (vitest) and tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit)
 - GIVEN any set other than `frankendesk`
 - WHEN a list page loads
 - THEN its table MUST look as before
@@ -529,6 +532,7 @@ MUST be 32px semibold, and its figure tiles MUST have 4px corners, a 26px value 
 - THEN the band MUST be the card white under a 1px line, the greeting size 32px, the tile corners 4px
 
 #### Scenario: Other sets keep their title widget
+@e2e exclude covered by tests/vitest/setScopedBoardRules.spec.js::no shared stylesheet reads a --%s- token, so every other set keeps its look (vitest) and tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit)
 - GIVEN any set other than `frankendesk`
 - WHEN a dashboard with a title widget loads
 - THEN it MUST look as before
@@ -546,6 +550,7 @@ border, corners or background; a labelled tile MUST be `--frankendesk-workplace-
 - THEN the column MUST be 1280px with 24px padding, the band wrapper borderless and the tile white with a 1px line
 
 #### Scenario: Other sets keep their launchpad layout
+@e2e exclude covered by tests/vitest/setScopedBoardRules.spec.js::no shared stylesheet reads a --%s- token, so every other set keeps its look (vitest) and tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit)
 - GIVEN any set other than `frankendesk`
 - WHEN a launchpad dashboard loads
 - THEN it MUST look as before

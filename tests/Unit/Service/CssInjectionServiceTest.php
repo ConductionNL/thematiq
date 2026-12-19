@@ -1425,6 +1425,9 @@ class CssInjectionServiceTest extends TestCase {
 
 		$this->assertContains(needle: 'tokens/amsterdam', haystack: $emitted);
 		$this->assertNotContains(needle: 'token-overrides/amsterdam', haystack: $emitted);
+		// Another set's board rules never reach this set's pages.
+		$this->assertNotContains(needle: 'token-overrides/frankendesk', haystack: $emitted);
+		$this->assertNotContains(needle: 'token-overrides/kvk', haystack: $emitted);
 	}//end testASetWithoutElementOverridesLoadsNothingExtra()
 	/**
 	 * The stylesheet manifest is the SAME list `inject()` emits for the

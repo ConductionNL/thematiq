@@ -15,6 +15,7 @@ With the `kvk` set active, the sign-in page MUST leave 36px between the intro an
 - THEN the SSO block MUST get an 18px top margin on top of the column gap, the labels 15px 500, the lost-password link no block padding
 
 #### Scenario: Other sets keep their sign-in page
+@e2e exclude covered by tests/vitest/setScopedBoardRules.spec.js::no shared stylesheet reads a --%s- token, so every other set keeps its look (vitest) and tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit)
 - GIVEN any set other than `kvk`
 - WHEN the sign-in page loads
 - THEN its form MUST look as before
