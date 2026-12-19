@@ -71,14 +71,12 @@ describe('conduction-new shell, navigation button and dialogs', () => {
 		const wrap = (s) =>
 			s.endsWith('.app-navigation-new, .cn-app-nav__primary-action)')
 		expect(declsFor(wrap)['margin']).toBe('16px 12px 24px')
-		const b = declsFor((s) =>
-			s.endsWith('.cn-app-nav__primary-action) .button-vue'),
-		)
-		expect(b['height']).toMatch(/^var\(--thematiq-nav-new-height\)/)
-		expect(declsFor((s) => s === ':root')['--thematiq-nav-new-height']).toBe(
-			'44px',
-		)
-		expect(b['border-radius']).toMatch(/^6px/)
+		// Height and radius come from the shared rule behind the flag
+		// (tests/vitest/navNewSized.spec.js); the set sets the tokens.
+		const tokens = declsFor((s) => s === ':root')
+		expect(tokens['--thematiq-nav-new-sized']).toBe('1')
+		expect(tokens['--thematiq-nav-new-height']).toBe('44px')
+		expect(tokens['--thematiq-nav-new-radius']).toBe('6px')
 	})
 
 	it('draws navigation entries with a 6px corner and 12px in, through the shared row rule', () => {
