@@ -744,6 +744,7 @@ The body-link colour and underline rules of the NL Design and high-contrast syst
 MUST keep the colours CnPeopleWidget gives it and MUST NOT be underlined in any state.
 
 #### Scenario: The kvk team strip draws plain initials
+@e2e exclude covered by tests/vitest/peopleWidgetInitialsLinks.spec.js (vitest)
 - GIVEN a page whose people widget uses `layout: 'avatars'`
 - WHEN the page is drawn under any NL Design set or high contrast
 - THEN no forced link colour rule paints the initials badge
