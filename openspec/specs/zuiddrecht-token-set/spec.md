@@ -134,6 +134,8 @@ link colour, and MUST NOT set `--cn-files-row-padding-block`.
 - GIVEN the zuiddrecht set and a launchpad page with a compact files list
 - THEN each file name is the set's ink, rgb(27, 28, 29)
 
+@e2e exclude covered by tests/vitest/zuiddrechtTeamFilesInk.spec.js (vitest)
+
 ### Requirement: Zuiddrecht navigation rows follow the shell canon
 In the zuiddrecht token set every row of the app navigation list MUST keep the shell canon's height of 34px with its
 label at 14px, the same as every other app and set (same-shell-every-page); the set MUST NOT pin its own row height.
