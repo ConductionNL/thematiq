@@ -258,6 +258,7 @@ nothing differs, no dialog and no section MUST appear.
 - THEN the logo MUST be offered
 
 #### Scenario: A reset forgets what was synced
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testResetUndoesTheSyncAndForgetsTheSyncedImages (phpunit)
 - GIVEN a logo was synced and `POST /settings/theming` with `reset=1` is called
 - THEN `synced_logo` MUST be cleared, so the next set's logo is offered again
 
