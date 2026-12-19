@@ -1296,6 +1296,33 @@ body:not(#body-login) #notifications .empty-content {
 	}
 }
 
+/* The bell's panel can enter with a motion. A set names it in
+ * --thematiq-notification-panel-enter, an animation shorthand that can use the
+ * thematiq-menu-enter keyframes below (conduction-new: 320ms, its easing).
+ * Without the token the panel opens as Nextcloud draws it; under reduced
+ * motion it never moves. */
+body:not(#body-login) #notifications .header-menu__wrapper {
+	animation: var(--thematiq-notification-panel-enter, none);
+}
+
+@keyframes thematiq-menu-enter {
+	from {
+		opacity: 0;
+		transform: translateY(-8px);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body:not(#body-login) #notifications .header-menu__wrapper {
+		animation: none;
+	}
+}
+
 /* `--thematiq-nav-toggle-hidden: 1`: a set whose boards draw no fold button
  * keeps the navigation open on a wide screen. Below 1024px, where Nextcloud
  * slides it in and out, the button stays. */
