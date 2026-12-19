@@ -18,6 +18,7 @@ the primary; otherwise the step SHALL be a deeper shade of the primary's hue.
 - **THEN** "Weergave opslaan" is #234A78 on #DCE6F2, 7.17:1
 
 #### Scenario: A set whose primary already passes
+@e2e exclude covered by tests/Unit/Service/TokenSetConverterContrastRepairTest.php::testAPassingPrimaryWritesNoLightTextStep (phpunit)
 
 - **GIVEN** a set whose primary is at least 4.5:1 on its light primary and its hover
 - **THEN** the set declares no light-text step and the text is the primary

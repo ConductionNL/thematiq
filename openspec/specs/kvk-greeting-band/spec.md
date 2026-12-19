@@ -12,11 +12,13 @@ The kvk set's greeting band SHALL rise 11px above its grid item and SHALL end `-
 before the grid item's end.
 
 #### Scenario: A title with a trim
+@e2e exclude covered by tests/vitest/kvkBandCellEndTrim.spec.js::rises 11px and ends the trim before the cell (vitest)
 - **GIVEN** the kvk set and a title with figures whose grid item carries `--lp-cell-end-trim: 19.4px` over four rows
 - **WHEN** the page renders
 - **THEN** the band is 272 + 11 - 19.4 = 263.6px high
 
 #### Scenario: Another set
+@e2e exclude covered by tests/vitest/kvkBandCellEndTrim.spec.js::leaves the other sets alone (vitest)
 - **GIVEN** the zuiddrecht or frankendesk set
 - **WHEN** the page renders
 - **THEN** nothing reads `--lp-cell-end-trim`
