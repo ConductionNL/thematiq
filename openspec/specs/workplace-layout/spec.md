@@ -1248,12 +1248,14 @@ For a set that puts `--thematiq-pin-current-on-named-page: none` on the pin row,
 the open app's pin current as before.
 
 #### Scenario: KVK dashboard (named Page May Mark No Pinned App Current)
+@e2e exclude covered by tests/vitest/appMenuPins.spec.js::'takes the current mark off the open app on a page that names itself, only when the sheets ask' and tests/vitest/namedPagePinCurrent.spec.js::'the kvk set asks for it on its pin row' (vitest)
 - GIVEN the kvk set, Intranet (launchpad) pinned, and LaunchPad showing a dashboard with `data-page-name="Dashboard"`
 - WHEN the bar is drawn or the attribute appears without a reload
 - THEN no pin MUST be current
 - AND when the attribute is removed the Intranet pin MUST be current again
 
 #### Scenario: Another set (named Page May Mark No Pinned App Current)
+@e2e exclude covered by tests/vitest/namedPagePinCurrent.spec.js::'no other sheet sets it, so zuiddrecht keeps the open app current' and tests/vitest/appMenuPins.spec.js::'takes the current mark off the open app on a page that names itself, only when the sheets ask' (vitest)
 - GIVEN the zuiddrecht set and a dashboard with `data-page-name`
 - WHEN the bar is drawn
 - THEN the open app's pin MUST stay current
