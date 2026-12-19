@@ -459,6 +459,7 @@ core branding follow the instance default set, not the group set. Rendering an e
 - AND after a panel reload the rows MUST render in the saved order
 
 #### Scenario: Server validation error is surfaced per entry
+@e2e exclude covered by tests/vitest/admin-group-theming.spec.js::surfaces a 422 validation error per entry without resetting the rows (vitest)
 
 - GIVEN the server rejects the save with HTTP 422 naming an offending entry
 - WHEN the response is handled
@@ -709,6 +710,7 @@ MUST be left out and named in the task of its board.
 - AND compdiff MUST pair every component with no flag
 
 #### Scenario: An accent that carries ink is measured with the ink on it
+@e2e exclude covered by tests/vitest/admin-token-set-panel.spec.js::measures an accent that carries ink with the text colour on it (board zuidwaard/TqSet) and ::keeps measuring the accent as text on white when the set uses it as text (vitest)
 - GIVEN a set whose `--nldesign-color-accent-text` differs from its `--nldesign-color-accent` (zuidwaard: sun #F28C28, orange text #9A4D00, text #1B1C1D)
 - WHEN an administrator opens that set's page, tab Colours
 - THEN the accent row MUST measure the accent against the set's `--nldesign-color-text` and read "Ink on it, 7.0 : 1" in a passing pill, as board zuidwaard/TqSet draws it
@@ -846,6 +848,7 @@ it MUST open with "Your code reads N tokens", followed by where a value from the
 changed, and show each token's value and reset button without the source column or opacity.
 
 #### Scenario: The dark line resets on its own
+@e2e exclude covered by tests/vitest/admin-token-value-types.spec.js::resets the dark line on its own, back to the derived value (vitest)
 - GIVEN an administrator on Components and tokens with an own dark value for a colour token
 - WHEN they press the reset button on that token's dark line
 - THEN the dark field MUST be empty and show the derived value

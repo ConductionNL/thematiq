@@ -269,16 +269,19 @@ changes with every Nextcloud build), and MUST set the text colour by the same
 perceived-brightness rule core uses, so a light colour does not leave white text on white.
 
 #### Scenario: Primary picker after a sync
+@e2e exclude covered by tests/vitest/admin-core-theming-panel.spec.js::rebinds the compiled v-bind custom property, so the picker button changes colour (vitest)
 - GIVEN core's primary picker shows `#00679e` on a blue button
 - WHEN `#23845c` is synced
 - THEN the button's computed `background-color` MUST be `rgb(35, 132, 92)`
 - AND its computed `color` MUST be white, and its label `#23845c`
 
 #### Scenario: A light colour keeps its label legible
+@e2e exclude covered by tests/vitest/admin-core-theming-panel.spec.js::puts black text on a light colour, as core would (vitest)
 - GIVEN `#ffffff` is synced to the background picker
 - THEN the button's computed `color` MUST be black
 
 #### Scenario: After a reset
+@e2e exclude covered by tests/vitest/admin-core-theming-panel.spec.js::falls back to core defaults when a reset emptied the values (vitest)
 - GIVEN the values were deleted by a reset, so the snapshot returns empty strings
 - THEN the pickers MUST show core's defaults (`default_primary_color`), not blank
 
