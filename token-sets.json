@@ -140,7 +140,7 @@
 			"primary_color": "#0066cc",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-bodegraven-reeuwijk-house-style",
@@ -158,7 +158,7 @@
 			"primary_color": "#003352",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"font": {
 			"family": "Droid Sans W01",
@@ -184,7 +184,7 @@
 			"primary_color": "#d41422",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-buren-house-style",
@@ -202,7 +202,7 @@
 			"primary_color": "#027db5",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-demodam-house-style",
@@ -239,7 +239,7 @@
 			"background_color": "#FFFFFF",
 			"logo": "img/logos/drechterland.svg"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-drechterland-house-style",
@@ -257,7 +257,7 @@
 			"primary_color": "#1d5b8f",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-duiven-house-style",
@@ -275,7 +275,7 @@
 			"primary_color": "#004fa3",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"font": {
 			"family": "RijksoverheidSans",
@@ -301,7 +301,7 @@
 			"primary_color": "#0055ad",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-enkhuizen-house-style",
@@ -321,7 +321,7 @@
 			"logo": "img/logos/epe.svg",
 			"logo_dark": "img/logos/epe-dark.svg"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-epe-house-style",
@@ -339,12 +339,12 @@
 			"primary_color": "#055fa5",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "196ad30a475f354af78bc5f0ed2b1cb2a0bd1ef8",
-		"upstreamVersion": "8.1.0",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
+		"upstreamVersion": "9.0.0",
 		"licence": {
 			"id": "LicenseRef-groningen-house-style",
 			"package": "@nl-design-system-unstable/groningen-design-tokens",
-			"version": "8.1.0",
+			"version": "9.0.0",
 			"holder": "Gemeente Groningen",
 			"restricted": true
 		}
@@ -357,7 +357,7 @@
 			"primary_color": "#1457a3",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"font": {
 			"family": "Sofia Pro",
@@ -383,7 +383,7 @@
 			"primary_color": "#068482",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"font": {
 			"family": "Calibri",
@@ -410,7 +410,7 @@
 			"background_color": "#FFFFFF",
 			"logo": "img/logos/hoorn.svg"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-hoorn-house-style",
@@ -428,7 +428,7 @@
 			"primary_color": "#125ea4",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"font": {
 			"family": "DIN",
@@ -455,7 +455,7 @@
 			"background_color": "#FFFFFF",
 			"logo": "img/logos/leiden.svg"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "4.0.0",
 		"licence": {
 			"id": "LicenseRef-leiden-house-style",
@@ -473,7 +473,7 @@
 			"primary_color": "#1e1b54",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-leidschendam-voorburg-house-style",
@@ -493,7 +493,7 @@
 			"logo": "img/logos/nijmegen.svg",
 			"logo_dark": "img/logos/nijmegen-dark.svg"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-nijmegen-house-style",
@@ -538,7 +538,7 @@
 			"primary_color": "#348603",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-noordoostpolder-house-style",
@@ -578,7 +578,7 @@
 			"logo": "img/logos/provincie-zuid-holland.svg",
 			"logo_dark": "img/logos/provincie-zuid-holland-dark.svg"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"font": {
 			"family": "Karbon",
@@ -604,7 +604,7 @@
 			"primary_color": "#154273",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c4ff471ac18354f40b07c5fb0922eac026b2bebb",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"licence": {
 			"id": "LicenseRef-riddeliemers-house-style",
 			"package": "proprietary/riddeliemers-design-tokens (no package.json)",
@@ -641,7 +641,7 @@
 			"primary_color": "#035935",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-stedebroec-house-style",
@@ -696,7 +696,7 @@
 			"primary_color": "#2a8113",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"font": {
 			"family": "DIN",
@@ -722,7 +722,7 @@
 			"primary_color": "#0080a3",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"font": {
 			"family": "DIN",
@@ -774,7 +774,7 @@
 			"primary_color": "#003c6b",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-westervoort-house-style",
@@ -908,7 +908,7 @@
 			"logo": "img/logos/xxllnc.svg",
 			"logo_dark": "img/logos/xxllnc-dark.svg"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"font": {
 			"family": "neue-haas-grotesk-text",
@@ -934,7 +934,7 @@
 			"primary_color": "#596e28",
 			"background_color": "#FFFFFF"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-zevenaar-house-style",
@@ -1435,7 +1435,7 @@
 		"theming": {
 			"primary_color": "#2b7e1f"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-hoeksche-waard-house-style",
@@ -1453,7 +1453,7 @@
 		"theming": {
 			"primary_color": "#00856A"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-purmerend-house-style",
@@ -1471,7 +1471,7 @@
 		"theming": {
 			"primary_color": "#e20d18"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-enschede-house-style",
@@ -1489,7 +1489,7 @@
 		"theming": {
 			"primary_color": "#2065A4"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-losser-house-style",
@@ -1507,7 +1507,7 @@
 		"theming": {
 			"primary_color": "#00596f"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "3.0.0",
 		"licence": {
 			"id": "LicenseRef-zaanstad-house-style",
@@ -1525,7 +1525,7 @@
 		"theming": {
 			"primary_color": "#431560"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-nora-house-style",
@@ -1972,7 +1972,7 @@
 		"theming": {
 			"primary_color": "#1B59A4"
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-voorne-aan-zee-house-style",
@@ -1990,12 +1990,12 @@
 		"theming": {
 			"primary_color": "#2275a5"
 		},
-		"upstreamRef": "8d49f2990e2f390bfceada50a187d385c4691b39",
-		"upstreamVersion": "1.0.2",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
+		"upstreamVersion": "2.1.0",
 		"licence": {
 			"id": "LicenseRef-sittard-geleen-house-style",
 			"package": "@nl-design-system-community/sittard-geleen-design-tokens",
-			"version": "1.0.2",
+			"version": "2.1.0",
 			"holder": "Gemeente Sittard-Geleen",
 			"restricted": true
 		},
@@ -2016,12 +2016,12 @@
 		"theming": {
 			"primary_color": "#00577e"
 		},
-		"upstreamRef": "8d49f2990e2f390bfceada50a187d385c4691b39",
-		"upstreamVersion": "1.0.0",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
+		"upstreamVersion": "2.0.0",
 		"licence": {
 			"id": "LicenseRef-vidar-house-style",
 			"package": "@nl-design-system-community/vidar-design-tokens",
-			"version": "1.0.0",
+			"version": "2.0.0",
 			"holder": "Vidar",
 			"restricted": true
 		},
@@ -2431,7 +2431,7 @@
 				]
 			}
 		},
-		"upstreamRef": "c7a6be45e6524117735649d045e2e301702e05ce",
+		"upstreamRef": "36ab0e2d67c561f048524e08980575b43a2a0ffb",
 		"upstreamVersion": "2.0.0",
 		"note": "Converted from @nl-design-system-community/kvk-design-tokens 1.0.0. Upstream ships only the NL Design System basis tokens and names no header, navigation or primary token, so the set maps KVK's own basis values onto Nextcloud's roles in its local overrides, as kvk.nl and the kvk boards draw them: a white top bar (default bg-document) with petrol text and icons (accent-1), petrol as the primary element (accent-1), magenta for the main button (action-1), blue links (action-2) and a magenta-to-orange band along the top of the bar (action-1 to highlight). The reasoning is on the set's reference page. The body font is Roboto, which Thematiq self-hosts; KVK's heading face Ciutadella is a retail typeface and is not shipped.",
 		"licence": {
