@@ -1885,6 +1885,10 @@
 	--thematiq-website-block-button-outlined-height: var(
 		--nldesign-website-block-button-outlined-height
 	);
+	--thematiq-website-footer-brand-column-width: var(
+		--nldesign-website-footer-brand-column-width
+	);
+	--thematiq-website-footer-column-gap: var(--nldesign-website-footer-column-gap);
 	--thematiq-website-footer-contact-font-size: var(
 		--nldesign-website-footer-contact-font-size
 	);
