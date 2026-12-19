@@ -570,6 +570,7 @@ describe('the Rijkshuisstijl override layer', () => {
 			rule.selector.endsWith('.case-overview-sections__head h3'),
 		)
 		expect(title.body).toContain('font-size: 24px !important')
+		expect(title.body).toContain('font-weight: 700 !important')
 		expect(title.body).toContain(
 			'color: var(--nldesign-color-primary) !important',
 		)
@@ -604,6 +605,7 @@ describe('the Rijkshuisstijl override layer', () => {
 		)
 		expect(head.body).toContain('font-size: 16px !important')
 		expect(head.body).toContain('font-weight: 700 !important')
+		expect(head.body).toContain('background: transparent !important')
 		expect(head.body).toContain(
 			'border-bottom: 2px solid var(--rijkshuisstijl-color-cool-grey-300) !important',
 		)
@@ -611,6 +613,7 @@ describe('the Rijkshuisstijl override layer', () => {
 			rule.selector.endsWith('.cn-data-table tbody td'),
 		)
 		expect(cell.body).toContain('padding: 12px !important')
+		expect(cell.body).toContain('font-size: 16px !important')
 		expect(cell.body).toContain(
 			'border-bottom: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important',
 		)
@@ -649,6 +652,7 @@ describe('the Rijkshuisstijl override layer', () => {
 			rule.selector.endsWith('.cn-page-header .cn-page-header__title'),
 		)
 		expect(title.body).toContain('font-size: 30px !important')
+		expect(title.body).toContain('font-weight: 700 !important')
 		expect(title.body).toContain(
 			'color: var(--nldesign-color-primary) !important',
 		)
