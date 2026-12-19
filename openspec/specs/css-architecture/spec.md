@@ -346,6 +346,7 @@ All color token combinations used for text-on-background MUST meet WCAG 2.1 AA m
 - THEN the contrast ratio MUST be at least 4.5:1 for normal text
 
 #### Scenario: Focus indicator visible
+@e2e exclude covered by tests/vitest/focusRingContrast.spec.js::the nldesign (rijkshuisstijl) focus ring reaches 3:1 (vitest)
 - GIVEN `--nldesign-color-focus` is translucent on purpose (ADR-CSS-003), and on its own the default rgba(0, 123, 199, 0.5) composites to about 2.0:1 on white
 - WHEN a focus outline appears on any background
 - THEN the 2px outline MUST be the focus colour made opaque, with the translucent token as the halo around it
