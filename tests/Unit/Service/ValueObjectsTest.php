@@ -59,9 +59,9 @@ class ValueObjectsTest extends TestCase {
 	 * @return void
 	 */
 	public function testMailButtonPairKeepsBothButtons(): void {
-		$left  = new MailButton(text: 'Open', url: 'https://example.test/a');
+		$left = new MailButton(text: 'Open', url: 'https://example.test/a');
 		$right = new MailButton(text: 'Close', url: 'https://example.test/b');
-		$pair  = new MailButtonPair(left: $left, right: $right);
+		$pair = new MailButtonPair(left: $left, right: $right);
 		self::assertSame($left, $pair->left);
 		self::assertSame('Close', $pair->right->text);
 		self::assertSame('https://example.test/b', $pair->right->url);
@@ -105,7 +105,7 @@ class ValueObjectsTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunsStartEmptyAndAreMutable(): void {
-		$document  = new BrandDocument(content: '{}', fileName: 'brand.json');
+		$document = new BrandDocument(content: '{}', fileName: 'brand.json');
 		$selection = new BrandSelection(document: $document, keys: ['colour']);
 
 		$import = new BrandImportRun(sourceName: 'brand.json', selection: $selection);

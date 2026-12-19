@@ -44,7 +44,7 @@ class RequestObjectsTest extends TestCase {
 	 */
 	public function testDarkVariantOutcomeWriteFailed(): void {
 		$failed = new DarkVariantOutcome(setId: 'a', result: ['reason' => 'write-failed']);
-		$other  = new DarkVariantOutcome(setId: 'b', result: ['reason' => 'ok']);
+		$other = new DarkVariantOutcome(setId: 'b', result: ['reason' => 'ok']);
 		self::assertTrue($failed->writeFailed());
 		self::assertFalse($other->writeFailed());
 		self::assertSame('a', $failed->setId);

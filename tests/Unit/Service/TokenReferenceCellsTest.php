@@ -103,7 +103,7 @@ class TokenReferenceCellsTest extends TestCase {
 	 */
 	public function testMarkdownRow(): void {
 		$cells = new TokenReferenceCells();
-		$row   = ['name' => '--a', 'value' => '1rem', 'dark' => '', 'source' => 'nldesign', 'paints' => ['x']];
+		$row = ['name' => '--a', 'value' => '1rem', 'dark' => '', 'source' => 'nldesign', 'paints' => ['x']];
 		self::assertSame('| `--a` | `1rem` | | nldesign | x |', $cells->markdownRow($row, 'mdPlainValue'));
 	}//end testMarkdownRow()
 
@@ -114,7 +114,7 @@ class TokenReferenceCellsTest extends TestCase {
 	 */
 	public function testHtmlTable(): void {
 		$cells = new TokenReferenceCells();
-		$html  = $cells->htmlTable([['name' => '--a<b', 'value' => '#fff', 'dark' => '', 'source' => 'own', 'paints' => ['`p`']]]);
+		$html = $cells->htmlTable([['name' => '--a<b', 'value' => '#fff', 'dark' => '', 'source' => 'own', 'paints' => ['`p`']]]);
 		self::assertStringStartsWith('<table>', $html);
 		self::assertStringContainsString('<th scope="col">Token</th>', $html);
 		self::assertStringContainsString('<code>--a&lt;b</code>', $html);

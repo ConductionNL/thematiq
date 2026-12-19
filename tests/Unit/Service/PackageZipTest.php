@@ -50,7 +50,7 @@ class PackageZipTest extends TestCase {
 	 */
 	private function zip(array $entries): string {
 		$path = sys_get_temp_dir() . '/thematiq-pkg-' . bin2hex(random_bytes(4)) . '.zip';
-		$zip  = new ZipArchive();
+		$zip = new ZipArchive();
 		$zip->open($path, ZipArchive::CREATE);
 		foreach ($entries as $name => $content) {
 			$zip->addFromString($name, $content);

@@ -55,7 +55,7 @@ class AppMenuDialogLabelsTest extends TestCase {
 	 * @return void
 	 */
 	public function testLabelKeysAreStable(): void {
-		$first  = AppMenuDialogLabels::labels($this->translator());
+		$first = AppMenuDialogLabels::labels($this->translator());
 		$second = AppMenuDialogLabels::labels($this->translator());
 		self::assertSame(array_keys($first), array_keys($second));
 		self::assertSame(count($first), count(array_unique(array_keys($first))));

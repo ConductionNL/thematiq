@@ -44,7 +44,7 @@ class MenuAndSetHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testMetaReaderReturnsTheEntryAndCachesTheManifest(): void {
-		$id     = CustomTokenSetService::ID_PREFIX . 'mine';
+		$id = CustomTokenSetService::ID_PREFIX . 'mine';
 		$config = $this->createMock(IConfig::class);
 		$config->expects(self::once())->method('getAppValue')
 			->with(Application::APP_ID, CustomTokenSetService::MANIFEST_KEY, '{}')
@@ -61,7 +61,7 @@ class MenuAndSetHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testMetaReaderToleratesBadData(): void {
-		$id     = CustomTokenSetService::ID_PREFIX . 'x';
+		$id = CustomTokenSetService::ID_PREFIX . 'x';
 		$config = $this->createMock(IConfig::class);
 		$config->method('getAppValue')->willReturnOnConsecutiveCalls(json_encode([$id => 'text']), 'not json');
 		self::assertSame([], (new CustomSetMetaReader($config))->entry($id));
@@ -88,8 +88,8 @@ class MenuAndSetHelpersTest extends TestCase {
 	 */
 	public function testFormerSwitchFillsEmptyNewSwitchesAndDeletesTheOldKey(): void {
 		$former = AppMenuSettings::PREFIX . AppMenuSettings::FORMER_CREATE_SWITCH;
-		$set    = AppMenuSettings::PREFIX . AppMenuSettings::CREATE_SWITCHES[0];
-		$kept   = AppMenuSettings::PREFIX . AppMenuSettings::CREATE_SWITCHES[1];
+		$set = AppMenuSettings::PREFIX . AppMenuSettings::CREATE_SWITCHES[0];
+		$kept = AppMenuSettings::PREFIX . AppMenuSettings::CREATE_SWITCHES[1];
 		$config = $this->createMock(IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static fn (string $app, string $key, string $default) => match ($key) {

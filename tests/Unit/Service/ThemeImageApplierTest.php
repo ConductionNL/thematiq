@@ -11,13 +11,13 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
-use OCA\Theming\ImageManager;
-use OCA\Theming\ThemingDefaults;
 use OCA\Thematiq\Service\FaviconRasteriser;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileLocator;
 use OCA\Thematiq\Service\ThemeImageApplier;
 use OCA\Thematiq\Service\ThemeImageCore;
 use OCA\Thematiq\Service\ThemeImagePath;
+use OCA\Theming\ImageManager;
+use OCA\Theming\ThemingDefaults;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -98,17 +98,17 @@ class ThemeImageApplierTest extends TestCase {
 	/**
 	 * Build an applier over real path and core objects with mocked leaf collaborators.
 	 *
-	 * @param ?string                                                       $located  What the locator finds.
-	 * @param \PHPUnit\Framework\MockObject\MockObject|null              $images   Image manager double.
-	 * @param \PHPUnit\Framework\MockObject\MockObject|null              $defaults Theming defaults double.
+	 * @param ?string $located What the locator finds.
+	 * @param \PHPUnit\Framework\MockObject\MockObject|null $images Image manager double.
+	 * @param \PHPUnit\Framework\MockObject\MockObject|null $defaults Theming defaults double.
 	 *
 	 * @return ThemeImageApplier
 	 */
-	private function applier(?string $located, $images=null, $defaults=null): ThemeImageApplier {
+	private function applier(?string $located, $images = null, $defaults = null): ThemeImageApplier {
 		$files = $this->createMock(RuntimeFileLocator::class);
 		$files->method('localPath')->willReturn($located);
 		$paths = new ThemeImagePath($files, $this->createMock(FaviconRasteriser::class));
-		$core  = new ThemeImageCore(
+		$core = new ThemeImageCore(
 			$images ?? $this->createMock(ImageManager::class),
 			$defaults ?? $this->createMock(ThemingDefaults::class)
 		);

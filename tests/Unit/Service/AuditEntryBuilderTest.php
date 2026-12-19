@@ -65,7 +65,7 @@ class AuditEntryBuilderTest extends TestCase {
 	 * @return void
 	 */
 	public function testValueSummaries(): void {
-		$css   = 'a{color:red}';
+		$css = 'a{color:red}';
 		$entry = $this->builder()->build([], ['old' => $css, 'oldIsCss' => true, 'new' => ['x', 'y'], 'extra' => 'kept']);
 		self::assertSame(['hash' => 'sha256:' . substr(hash('sha256', $css), 0, 12), 'bytes' => strlen($css)], $entry['old']);
 		self::assertSame(['count' => 2], $entry['new']);

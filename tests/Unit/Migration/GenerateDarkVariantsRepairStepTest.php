@@ -35,12 +35,12 @@ class GenerateDarkVariantsRepairStepTest extends TestCase {
 	/**
 	 * Build a step whose palette service returns the given results.
 	 *
-	 * @param array                $results The per-set results.
-	 * @param LoggerInterface|null $logger  Logger double.
+	 * @param array $results The per-set results.
+	 * @param LoggerInterface|null $logger Logger double.
 	 *
 	 * @return GenerateDarkVariantsRepairStep
 	 */
-	private function step(array $results, ?LoggerInterface $logger=null): GenerateDarkVariantsRepairStep {
+	private function step(array $results, ?LoggerInterface $logger = null): GenerateDarkVariantsRepairStep {
 		$palette = $this->createMock(DarkPaletteServiceInterface::class);
 		$palette->expects(self::once())->method('generateAll')->with(force: false)->willReturn($results);
 		return new GenerateDarkVariantsRepairStep($palette, $logger ?? $this->createMock(LoggerInterface::class));

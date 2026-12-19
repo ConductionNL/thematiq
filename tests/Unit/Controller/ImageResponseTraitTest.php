@@ -24,20 +24,20 @@ class ImageResponseTraitTest extends TestCase {
 	/**
 	 * Call the private trait method through a throwaway host class.
 	 *
-	 * @param array|null $image        The image row or null.
-	 * @param string     $cacheControl The Cache-Control value.
+	 * @param array|null $image The image row or null.
+	 * @param string $cacheControl The Cache-Control value.
 	 *
 	 * @return \OCP\AppFramework\Http\Response
 	 */
 	private function respond(?array $image, string $cacheControl): \OCP\AppFramework\Http\Response {
-		$host = new class () {
+		$host = new class() {
 			use ImageResponseTrait;
 
 			/**
 			 * Expose the private method.
 			 *
-			 * @param array|null $image        Image row.
-			 * @param string     $cacheControl Cache header.
+			 * @param array|null $image Image row.
+			 * @param string $cacheControl Cache header.
 			 *
 			 * @return \OCP\AppFramework\Http\Response
 			 */
