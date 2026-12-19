@@ -22,6 +22,7 @@ exists, or a value that fails its type. The endpoint MUST be admin-only.
 - AND a page of any app MUST resolve `var(--nldesign-org-brand-accent)` to `#e17000` in the light theme
 
 #### Scenario: A name outside the rule is refused
+@e2e exclude covered by tests/Unit/Service/OwnTokenServiceTest.php::testNameRule (phpunit)
 - GIVEN an administrator
 - WHEN they post an own token named `Brand_Accent`
 - THEN the response MUST be 400 naming the name rule
