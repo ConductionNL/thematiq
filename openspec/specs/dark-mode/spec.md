@@ -32,6 +32,7 @@ light layer. Values `ContrastService::parseColor()` cannot parse MUST be skipped
 - AND the text-class token MUST resolve to a light value (lightness between 0.62 and 0.92)
 
 #### Scenario: Non-color tokens pass through untouched
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testNonColorTokensPassThroughUntouched (phpunit)
 
 - GIVEN a token set that defines `--nldesign-size-lint: 48px` and `--nldesign-font-family`
 - WHEN the dark palette is derived
@@ -39,6 +40,7 @@ light layer. Values `ContrastService::parseColor()` cannot parse MUST be skipped
 - AND both MUST keep their light-layer values at render time via normal inheritance
 
 #### Scenario: Unparseable values are skipped
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testUnparseableValuesAreSkipped (phpunit)
 
 - GIVEN a token whose value is a gradient or a `var()` chain that `parseColor()` returns null for
 - WHEN the dark palette is derived
