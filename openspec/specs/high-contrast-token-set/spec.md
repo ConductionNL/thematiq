@@ -31,6 +31,7 @@ The high-contrast design system stylesheet MUST honor `@media (prefers-contrast:
 - AND the stylesheet MUST NOT suppress the OS-provided high-contrast colors
 
 #### Scenario: prefers-contrast:more strengthens the theme
+@e2e exclude covered by tests/vitest/highContrastPrefersMore.spec.js (vitest: resolves the prefers-contrast:more branch against the hoog-contrast values)
 - GIVEN a user whose environment reports `prefers-contrast: more`
 - WHEN a themed page is rendered with the `hoog-contrast` set
 - THEN the applied contrast MUST be at least as strong as the default `hoog-contrast` values
