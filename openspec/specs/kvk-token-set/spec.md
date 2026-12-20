@@ -77,6 +77,7 @@ ink (#343434, 400), and the bar's end MUST space its parts as board kvk/Header d
 The kvk token set MUST give case tiles the values of board kvk-PtHome.
 
 #### Scenario: Fenna's case tiles
+@e2e exclude covered by tests/vitest/kvkMyKvkAccountTokens.spec.js::stands Fenna's case tiles 20px apart, at least 196px high with padding 20, a done step in #1e6b34 and her turn in #aa418c (vitest)
 - GIVEN the kvk set and a cases block with `display` "tile"
 - WHEN Fenna opens /mijn
 - THEN the tiles stand 20px apart, each at least 196px high with padding 20
@@ -99,6 +100,7 @@ The kvk set MUST draw the portal footer's logo at 116x32 without the portal's na
 The kvk token set MUST give the own area's task rows, badges and buttons the values of board kvk-PtHome.
 
 #### Scenario: Fenna's first task
+@e2e exclude covered by tests/vitest/kvkMyKvkAccountTokens.spec.js::draws Fenna's first task with a 24px 'Wacht op jou' badge at 13px 500 in #8a4b00 on #fff3e0, and a 44px plain button with a 2px edge (vitest)
 - GIVEN the kvk set and portaliq with task-rows-measures
 - WHEN Fenna opens /mijn
 - THEN the badge "Wacht op jou" is 24px high, 13px weight 500, #8a4b00 on #fff3e0
