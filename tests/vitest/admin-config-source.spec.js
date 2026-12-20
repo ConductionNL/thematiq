@@ -73,6 +73,9 @@ describe('configuration source block', () => {
 		expect(block.querySelector('.nldesign-config-source-drift')).toBeNull()
 	})
 
+	/**
+	 * @spec openspec/specs/theme-as-code/spec.md#a-web-change-shows-as-drift
+	 */
 	it('lists the last error and shows drift', async () => {
 		answer = {
 			managed: true,
@@ -92,7 +95,11 @@ describe('configuration source block', () => {
 		expect(
 			block.querySelector('.nldesign-config-source-errors li').textContent,
 		).toBe('[customTokenSets] Token not allowed.')
-		expect(block.querySelector('.nldesign-config-source-drift')).not.toBeNull()
+		expect(
+			block.querySelector('.nldesign-config-source-drift').textContent,
+		).toBe(
+			'The running configuration differs from the package. The changes made here stay until the package changes or an operator runs occ thematiq:config:apply --force.',
+		)
 	})
 
 	it('disables the controls while locked, also ones rendered later', async () => {

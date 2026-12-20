@@ -83,9 +83,12 @@ The login card MUST draw the logo 196 by 56 pixels, 22px from the top, with the 
 and importance as the NL Design rule it overrides. The grey emblem MUST be the login watermark.
 
 #### Scenario: The logo box
-- GIVEN the override rule for `#body-login .guest-box.login-box::after`
-- WHEN its selectors and declarations are read
-- THEN the selectors MUST equal the base rule's and the box MUST be 196 by 56 at 22px, which holds the 281 by 80 artwork
+@e2e exclude read from the stylesheets, not the page; tests/vitest/zuidwaardTokenSet.spec.js (vitest, 'the logo on the login card') reads the NL Design rule for `#body-login .guest-box.login-box::after` with postcss and the set's tokens, and asserts the box and its fit to the artwork's viewBox.
+- GIVEN the NL Design rule for `#body-login .guest-box.login-box::after`, which sizes the box from
+  the `--thematiq-login-logo-*` tokens (the set no longer repeats the rule, so its selectors and
+  importance are the base rule's by construction)
+- WHEN the set's tokens are read
+- THEN the box MUST be 196 by 56 at 22px, which holds the 281 by 80 artwork
 
 ### Requirement: Source Sans 3 Is Served
 The set MUST name Source Sans 3 first, and `css/fonts.css` MUST serve it in 400, 600 and 700

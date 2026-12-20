@@ -536,6 +536,9 @@ describe('zuidwaard: the dark workspace', () => {
 	})
 })
 
+/**
+ * @spec openspec/specs/zuidwaard-token-set/spec.md#the-logo-box
+ */
 describe('zuidwaard: the logo on the login card', () => {
 	/**
 	 * The rule that sizes the login logo in a stylesheet: the one whose

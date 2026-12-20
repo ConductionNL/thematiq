@@ -319,11 +319,16 @@ The scope rules MUST fall back to a `--thematiq-global-*` copy of the global dec
 design system's own defaults.
 
 #### Scenario: The layer is safe under a design system that knows nothing about it
-- GIVEN the active design system is `none`, `summer-breeze`, `high-contrast`, `lasuite` or
-  `cunningham`
+@e2e exclude a static property of the shipped stylesheets, the same on every page and instance; tests/vitest/componentScopesUnknownDesignSystem.spec.js (vitest) reads css/component-scopes.css, scripts/mapping/component-tokens.json and each design system's stylesheets from design-systems.json, and asserts no component token is declared under the three systems, every scope rule reads a component token with a fallback to the captured global (or the token's own body capture), and the one fallback-less paint (login card edge) computes to core's border-less stock.
+- GIVEN the active design system is `none`, `summer-breeze` or `high-contrast`
 - WHEN a page is rendered with the component scopes loaded
-- THEN every component token MUST be undefined
+- THEN every component token MUST be undefined, or, inside a scope that maps one component's
+  token onto another (the login button, the dialog confirm), resolve through that token to the
+  same captured value
 - AND every component MUST render exactly as it would without the layer
+- NOTE `lasuite` and `cunningham` take part: css/systems/lasuite/bridge.css declares eight
+  button and text-box component tokens, which is this requirement's "the design system's own
+  defaults"
 
 ### Requirement: The Registry Carries Both Layers
 `TokenRegistry::getTokens()` MUST return Nextcloud's globals AND the component tokens, each
