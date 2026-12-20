@@ -170,12 +170,7 @@ class DesignSystemService {
 		$systems = $this->getDesignSystems();
 
 		if (isset($systems[$id]) === true) {
-			$system = $systems[$id] + ['stylesheets' => [], 'versioned_stylesheets' => []];
-			$major = explode('.', $this->config->getSystemValueString('version', ''))[0];
-			$versioned = (array)$system['versioned_stylesheets'] + [$major => []];
-			$scoped = array_values(array_filter((array)$versioned[$major], 'is_string'));
-			$system['stylesheets'] = array_merge((array)$system['stylesheets'], $scoped);
-			return $system;
+			return $this->withVersionedStylesheets(system: $systems[$id]);
 		}
 
 		// Unknown design system — fall back to no stylesheets for safety.
@@ -186,6 +181,23 @@ class DesignSystemService {
 			'stylesheets' => [],
 		];
 	}//end getDesignSystem()
+
+	/**
+	 * The system with the stylesheets of this Nextcloud major version added to its own.
+	 *
+	 * @param array<string, mixed> $system The design system entry.
+	 *
+	 * @return array<string, mixed> The entry, `stylesheets` complete.
+	 */
+	private function withVersionedStylesheets(array $system): array {
+		$system += ['stylesheets' => [], 'versioned_stylesheets' => []];
+		$major = explode('.', $this->config->getSystemValueString('version', ''))[0];
+		$versioned = (array)$system['versioned_stylesheets'] + [$major => []];
+		$scoped = array_values(array_filter((array)$versioned[$major], 'is_string'));
+		$system['stylesheets'] = array_merge((array)$system['stylesheets'], $scoped);
+
+		return $system;
+	}//end withVersionedStylesheets()
 
 	/**
 	 * Get metadata for a token set (including its design_system field).
