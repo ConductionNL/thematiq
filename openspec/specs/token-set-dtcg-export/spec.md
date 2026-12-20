@@ -130,6 +130,7 @@ the original the same value, compared after lowercasing hex and expanding 3-digi
 names MAY be renamed by the converter's naming rules.
 
 #### Scenario: An administrator carries a set out and back in
+@e2e exclude covered by tests/Unit/Service/DesignTokensRoundTripTest.php::testShippedSetSurvivesTheRoundTrip (amsterdam row: every --nldesign-* declaration comes back equal through the DTCG writer and the upload converter) and ::testNoThematiqTokenIsSkipped (phpunit)
 - GIVEN an administrator downloads "Gemeente Amsterdam" as design tokens
 - WHEN the administrator uploads that file as a new custom set named "Amsterdam kopie"
 - THEN every `--nldesign-*` declaration of `css/tokens/custom-amsterdam-kopie.css` MUST equal the one in `css/tokens/amsterdam.css`
