@@ -125,30 +125,29 @@ class InternalScopesService {
 			return $cached;
 		}
 
-		$css = $this->buildFrom(light: $light, overrides: $overrides, dark: $dark);
+		$css = $this->build(
+			lightNames: $this->lightNames(light: $light, overrides: $overrides),
+			anyNames: $this->declaredNames(css: $light . "\n" . $overrides . "\n" . $dark)
+		);
 		$this->cache?->set($key, $css, self::CACHE_TTL);
 
 		return $css;
 	}//end forSet()
 
 	/**
-	 * Build the rules from the three stylesheets of a set.
+	 * The names the light stylesheets declare at :root, the set's own and its overrides.
 	 *
 	 * @param string $light The set's token stylesheet.
 	 * @param string $overrides The set's custom overrides.
-	 * @param string $dark The set's dark stylesheet.
 	 *
-	 * @return string The CSS.
+	 * @return list<string> The names.
 	 */
-	private function buildFrom(string $light, string $overrides, string $dark): string {
-		return $this->build(
-			lightNames: array_merge(
-				array_keys($this->parser->parseRootBlock(css: $light)),
-				array_keys($this->parser->parseRootBlock(css: $overrides))
-			),
-			anyNames: $this->declaredNames(css: $light . "\n" . $overrides . "\n" . $dark)
+	private function lightNames(string $light, string $overrides): array {
+		return array_merge(
+			array_keys($this->parser->parseRootBlock(css: $light)),
+			array_keys($this->parser->parseRootBlock(css: $overrides))
 		);
-	}//end buildFrom()
+	}//end lightNames()
 
 	/**
 	 * The set's dark variant, when it is injected.
