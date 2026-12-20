@@ -92,6 +92,7 @@ Checked rows MUST update the live page preview immediately as the admin checks a
 Clicking **Apply** MUST write only the checked token values to `custom-overrides.css` and close the dialog.
 
 #### Scenario: Admin applies selected changes
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::admin.js: confirming the token-set apply dialog writes only the ticked values, merged over the saved overrides, and closes and tests/vitest/admin-apply-dialog-writes.spec.js::admin.js: confirming the token-set apply dialog leaves the new set on the page: its run read, the overrides link fetched again, no inline values (vitest)
 - GIVEN 8 tokens are shown and 6 are checked
 - WHEN the admin clicks Apply
 - THEN a POST to `/api/overrides` MUST be made with the 6 checked token/value pairs merged with any existing `custom-overrides.css` entries
@@ -147,6 +148,7 @@ Clicking **Apply** MUST write the checked token values to `custom-overrides.css`
 - THEN the theming-sync dialog MUST open (theming-sync-dialog spec)
 
 #### Scenario: Publish mode
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::admin.js: confirming the token-set apply dialog in publish mode promotes the preview instead of setting the set, and ends the preview on the page (vitest)
 - GIVEN the dialog was opened from Publish for an active preview
 - WHEN it is confirmed
 - THEN `POST /settings/preview/publish` MUST be called instead of `POST /settings/tokenset`
