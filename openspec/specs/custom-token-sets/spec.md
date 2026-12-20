@@ -265,6 +265,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 - AND the skipped token path MUST be listed in the response with reason `unmapped-path`
 
 #### Scenario: Deprecated token imports with a surfaced warning
+@e2e exclude covered by tests/Unit/Service/DesignTokensMapperTest.php::testDeprecatedTokenImportsWithWarning (phpunit) and tests/vitest/admin-dtcg-diagnostics.spec.js::admin.js DTCG import diagnostics renders diagnostics grouped by reason and the deprecation warning after a DTCG upload (vitest)
 
 - GIVEN a mapped token carrying `"$deprecated": "Use color.brand.primary instead"`
 - WHEN the document is imported
