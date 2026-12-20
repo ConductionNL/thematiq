@@ -281,6 +281,7 @@ that component's own subtree, so that setting a component token repaints that co
 other.
 
 #### Scenario: Two components sharing one global move independently
+@e2e exclude covered by tests/vitest/componentScopeLayer.spec.js (vitest)
 - GIVEN `--nldesign-component-login-button-background-color` is set
 - AND `--nldesign-component-button-primary-action-background-color` is not
 - WHEN the login page and an app page are rendered
@@ -288,6 +289,7 @@ other.
 - AND every other primary button MUST keep the brand colour
 
 #### Scenario: An unset component token is indistinguishable from stock
+@e2e exclude covered by tests/vitest/componentScopeLayer.spec.js (vitest)
 - GIVEN no component token is declared or stored
 - WHEN any page is rendered
 - THEN every component MUST resolve to the same value it had before this layer existed
@@ -304,10 +306,11 @@ The scope rules MUST fall back to a `--thematiq-global-*` copy of the global dec
 `:root`, and MUST NOT reference the global they are redeclaring.
 
 #### Scenario: The capture avoids the cycle
+@e2e exclude covered by tests/vitest/componentScopeLayer.spec.js (vitest)
 - GIVEN a scope rule needs the brand value as its fallback
 - WHEN `css/component-scopes.css` is generated
 - THEN the fallback MUST be `var(--thematiq-global-<name>)`
-- AND `:root` MUST declare that name as `var(--<name>)`
+- AND `body` MUST declare that name as `var(--<name>)` (not `:root`: core declares its own globals there, see the file header)
 
 #### Scenario: The capture loses to an admin override
 - GIVEN an admin sets a brand global in the token editor
