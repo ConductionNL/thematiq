@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The core-apps check: the default page set (Files, Talk, Notes, Tables,
+ * The core-apps check: the default page set (Files, Talk, Notes, Tables, Tasks,
  * Calendar, Deck, Contacts, Mail, personal settings, the app and user menus)
  * under each token set, asserted for WCAG 2.1 AA (axe), accessible names, no
  * clipped or covered controls and no loose hex masks, with a screenshot per
@@ -32,6 +32,7 @@ import {
 	axeFindings,
 	buttonSizeFindings,
 	controlFindings,
+	fieldLabelFindings,
 	hexMaskFindings,
 	talkFindings,
 	type Finding,
@@ -139,6 +140,7 @@ for (const set of SETS) {
 					...(await hexMaskFindings(page)),
 					...(await buttonSizeFindings(page)),
 					...(await talkFindings(page)),
+					...(await fieldLabelFindings(page)),
 				]
 				fs.writeFileSync(
 					path.join(OUT, set, `${p.id}.findings.json`),

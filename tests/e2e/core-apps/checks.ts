@@ -451,6 +451,68 @@ export async function talkFindings(page: Page): Promise<Finding[]> {
 }
 
 /**
+ * A text field with its label inside (NcTextField, NcTextArea) draws one text
+ * at a time: at rest the label, with the placeholder hidden; on focus or with
+ * text the label floats onto the top edge, clear of the placeholder and the
+ * typed text. A set that forces the placeholder visible at rest, or holds the
+ * label on the centre line once it should float, draws two texts in one spot
+ * (Tasks' add field, 20 Dec 2026). Returns nothing on a page without one.
+ */
+export async function fieldLabelFindings(page: Page): Promise<Finding[]> {
+	return page.evaluate(() => {
+		const out: { check: string; target: string; detail: string }[] = []
+		const fields = Array.from(
+			document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+				'.input-field:not(.input-field--label-outside) .input-field__input, .textarea__input:not(.textarea__input--label-outside)',
+			),
+		)
+		for (const input of fields) {
+			const label = input.parentElement?.querySelector<HTMLElement>(
+				'.input-field__label, .textarea__label',
+			)
+			if (!label) continue
+			const ir = input.getBoundingClientRect()
+			const lr = label.getBoundingClientRect()
+			const ls = getComputedStyle(label)
+			if (
+				ir.width === 0
+				|| ir.height === 0
+				|| lr.width === 0
+				|| lr.height === 0
+				|| ls.visibility === 'hidden'
+				|| ls.display === 'none'
+				|| Number(ls.opacity) === 0
+			)
+				continue
+			const target = `${input.tagName.toLowerCase()}[placeholder="${(input.getAttribute('placeholder') ?? '').slice(0, 40)}"]`
+			const atRest = input.value === '' && document.activeElement !== input
+			if (atRest) {
+				const ph = getComputedStyle(input, '::placeholder')
+				if (
+					(input.getAttribute('placeholder') ?? '').trim() !== ''
+					&& Number(ph.opacity) > 0
+					&& ph.visibility !== 'hidden'
+				) {
+					out.push({
+						check: 'field-label-twice',
+						target,
+						detail: `label and placeholder both drawn at rest (placeholder opacity ${ph.opacity})`,
+					})
+				}
+			} else if (lr.bottom > ir.top + ir.height / 2) {
+				// a floated label sits on the top edge; below the centre line it covers the text
+				out.push({
+					check: 'field-label-twice',
+					target,
+					detail: `label not floated with ${input.value ? 'text' : 'focus'}: its bottom ${Math.round(lr.bottom - ir.top)}px into a ${Math.round(ir.height)}px field`,
+				})
+			}
+		}
+		return out
+	})
+}
+
+/**
  * A guest page that is not the sign-in form (an error page, an expired share
  * link) is a centred card on the set's ground: the sign-in hero (a panel
  * drawn on the body's pseudo-elements and its brand copy) is not drawn, the
