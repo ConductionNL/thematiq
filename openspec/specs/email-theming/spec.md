@@ -125,6 +125,7 @@ succeed even when the system config cannot be written.
   without modifying the system value
 
 #### Scenario: Read-only config.php fails gracefully with occ instructions
+@e2e exclude covered by tests/Unit/Service/EmailThemingServiceTest.php::testTheReadOnlyRefusalCarriesTheExactOccCommands, tests/Unit/Controller/SettingsControllerTest.php::testSetEmailThemingReturns409WithOccCommandsOnReadOnly and ::testFooterSaveSucceedsWhenToggleFailsReadOnly (phpunit), tests/vitest/admin-email-theming.spec.js::shows the occ commands when config.php is read-only (vitest)
 
 - GIVEN the instance has `config_is_read_only => true` (or config.php is
   filesystem-read-only)
