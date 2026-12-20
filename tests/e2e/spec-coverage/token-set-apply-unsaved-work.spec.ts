@@ -11,7 +11,7 @@
  */
 import { test, expect, type Page } from '@playwright/test'
 
-import { api } from './_fixtures'
+import { api, removeE2eCustomSets } from './_fixtures'
 
 const THEMING = '/settings/admin/theming'
 const TOKEN_SET = '/apps/thematiq/settings/tokenset'
@@ -235,6 +235,68 @@ test.describe('token-set-apply-dialog: unsaved work', () => {
 			await expect(page.locator(SELECT)).toHaveValue(OTHER_TOP_BAR, {
 				timeout: 30_000,
 			})
+		},
+	)
+
+	test(
+		// @e2e openspec/specs/token-set-apply-dialog/spec.md#the-upload-tab-counts-until-its-set-is-stored
+		'The Upload tab counts as unsaved work until Convert stored its set',
+		async ({ browser, page }) => {
+			// No apply dialog (the preview answers with no values), so only the
+			// panel's own question can stand between the pick and the reload.
+			await page.route(/\/settings\/tokenset-preview\//, (route) =>
+				route.fulfill({ json: {} }),
+			)
+			try {
+				await page.goto(THEMING + '#own-sets', {
+					waitUntil: 'domcontentloaded',
+				})
+				await page.fill(
+					'#nldesign-upload-name',
+					'E2E Upload Draft ' + Date.now(),
+				)
+				await page.fill(
+					'#nldesign-upload-content',
+					':root { --nldesign-color-primary: #154273; }',
+				)
+				await backToGeneral(page)
+
+				// Typed but not stored: the panel asks.
+				await page.locator(SELECT).selectOption(OTHER_TOP_BAR)
+				const ask = page.locator(RELOAD_DIALOG)
+				await expect(ask).toBeVisible({ timeout: 15_000 })
+				await ask.locator('.nldesign-dialog-cancel').click()
+				await expect(page.locator(SELECT)).toHaveValue('nextcloud')
+
+				// Convert stores the set; the same apply then reloads without asking.
+				await page.evaluate(() => {
+					window.location.hash = '#own-sets'
+				})
+				const stored = page.waitForResponse(
+					(r) =>
+						r.request().method() === 'POST'
+						&& r.url().includes('/settings/tokensets/upload'),
+					{ timeout: 30_000 },
+				)
+				await page.click('#nldesign-convert-btn')
+				expect((await stored).ok()).toBe(true)
+				await backToGeneral(page)
+				const posted = page.waitForResponse(
+					(r) =>
+						r.request().method() === 'POST'
+						&& r.url().endsWith('/settings/tokenset'),
+					{ timeout: 30_000 },
+				)
+				await page.locator(SELECT).selectOption(OTHER_TOP_BAR)
+				expect((await posted).status()).toBe(200)
+				await expect(page.locator(RELOAD_DIALOG)).toHaveCount(0)
+				await page.waitForLoadState('domcontentloaded')
+				await expect(page.locator(SELECT)).toHaveValue(OTHER_TOP_BAR, {
+					timeout: 30_000,
+				})
+			} finally {
+				await removeE2eCustomSets(browser)
+			}
 		},
 	)
 })
