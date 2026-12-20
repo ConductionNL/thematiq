@@ -17,6 +17,7 @@ the button, Tab and a click outside MUST close it.
 - THEN it MUST list New document and New spreadsheet in that order
 
 #### Scenario: Escape closes
+@e2e exclude covered by tests/vitest/headerCreate.spec.js (vitest)
 - GIVEN Quick add is open with focus on an entry
 - WHEN Escape is pressed
 - THEN the menu MUST close and focus MUST be on the button
@@ -53,6 +54,7 @@ Boards: AppMenuQuickActions, MlInbox, ClWeek, TbBoard.
 - THEN both MUST list the same Create actions in the same order
 
 #### Scenario: Drawing the button asks nothing
+@e2e exclude covered by tests/vitest/headerCreate.spec.js (vitest)
 - GIVEN `showCreateButton` on and a Files page
 - WHEN the bar renders and nobody opens Quick add or the apps menu
 - THEN the templates API MUST NOT be asked
@@ -60,6 +62,7 @@ Boards: AppMenuQuickActions, MlInbox, ClWeek, TbBoard.
 - THEN the templates API MUST be asked once
 
 #### Scenario: The Create button switched off
+@e2e exclude covered by tests/vitest/headerCreate.spec.js (vitest)
 - GIVEN `showCreateButton` is off
 - WHEN a Files, Mail or Settings page renders
 - THEN no Quick add button MUST be drawn
@@ -115,6 +118,7 @@ navigation). Without it the menu MUST list the Files creators and Nextcloud's ac
 - AND pressing Nieuwe zaak MUST press Dossiq's own create button
 
 #### Scenario: Another set keeps its menu
+@e2e exclude covered by tests/vitest/headerCreateItems.spec.js (vitest)
 - GIVEN a set without `create_items`
 - WHEN the create menu opens
 - THEN it MUST list the Files creators and Nextcloud's actions, as before
@@ -126,11 +130,13 @@ menu, so the menu never lists the same name twice. On a page without an own crea
 entry MUST be listed as before.
 
 #### Scenario: Nieuwe lead on a Pipelinq page
+@e2e exclude covered by tests/vitest/headerCreateItems.spec.js (vitest)
 - GIVEN the zuidwaard set, whose entries list the own action and then Nieuwe lead (Pipelinq), and a Pipelinq page whose own create button reads "Nieuwe lead"
 - WHEN the create menu opens
 - THEN it MUST list Nieuwe lead once, as the app's own action, followed by the other entries
 
 #### Scenario: Nieuwe lead on a page without an own button
+@e2e exclude covered by tests/vitest/headerCreateItems.spec.js (vitest)
 - GIVEN the same entries and a page whose app has no create button
 - WHEN the create menu opens
 - THEN it MUST list Nieuwe lead as the page entry
@@ -168,16 +174,19 @@ without a search field MUST keep the button before the bell. A set MAY space and
 itself; it MUST NOT separate the two.
 
 #### Scenario: Nextcloud 34
+@e2e exclude covered by tests/vitest/headerCreate.spec.js (vitest)
 - GIVEN the workplace header, the create button on, and the search in the end of the bar
 - WHEN the bar renders
 - THEN the button MUST be the search's next sibling, before the bell
 
 #### Scenario: Nextcloud 35
+@e2e exclude covered by tests/vitest/headerCreate.spec.js (vitest)
 - GIVEN the search in `.header-center`
 - WHEN the bar renders
 - THEN the button MUST stand in `.header-center`, right after the search
 
 #### Scenario: The search mounts late
+@e2e exclude covered by tests/vitest/headerCreate.spec.js (vitest)
 - GIVEN the button drawn before the bell because no search was in the bar yet
 - WHEN Nextcloud mounts the search
 - THEN the button MUST move to right after it
