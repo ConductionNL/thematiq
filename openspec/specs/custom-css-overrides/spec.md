@@ -122,12 +122,14 @@ implementation of "what an edit is" and it cannot disagree with itself.
 - AND the existing `custom-overrides.css` MUST remain unchanged
 
 #### Scenario: The playground saves through the editor, not beside it
+@e2e exclude covered by tests/vitest/playgroundComponentEdit.spec.js::an edit under a component is saved by the token editor with the request it sends for the same edit, and no write of its own (vitest; boots admin.js and the playground on the settings page)
 - GIVEN an edit made under a component in the playground
 - WHEN the admin saves
 - THEN the request MUST be the one the token editor would have sent for the same edit
 - AND the playground MUST NOT issue a write of its own
 
 #### Scenario: An edit under a component is an edit in the editor
+@e2e exclude covered by tests/vitest/playgroundComponentEdit.spec.js::an edit under a component is counted as an unsaved change in the panel and badged on the row (vitest; boots admin.js and the playground on the settings page)
 - GIVEN a component open in the playground
 - WHEN one of its tokens is edited
 - THEN the token editor MUST report an unsaved change, exactly as if the value had been typed

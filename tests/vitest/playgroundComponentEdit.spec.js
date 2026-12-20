@@ -205,6 +205,67 @@ describe('an edit under a component', { timeout: 20000 }, () => {
 		expect(original.querySelector('.nldesign-token-custom-badge')).not.toBeNull()
 	})
 
+	/**
+	 * Every write the page sends once the editor is mounted: method, URL and body.
+	 *
+	 * @return {Array<{url: string, method: string, body: string}>} The writes so far.
+	 */
+	function recordWrites() {
+		const writes = []
+		const answer = global.fetch
+		global.fetch = vi.fn((url, options = {}) => {
+			const method = (options.method || 'GET').toUpperCase()
+			if (method !== 'GET') {
+				writes.push({ url, method, body: options.body })
+			}
+			return answer(url, options)
+		})
+		return writes
+	}
+
+	/** Edit the radius, then press the editor's save, recording the writes. */
+	async function editAndSave(input) {
+		const writes = recordWrites()
+		type(input, '9px')
+		await flush()
+		document.getElementById('nldesign-save-btn').click()
+		await flush()
+		return writes
+	}
+
+	it('is saved by the token editor with the request it sends for the same edit, and no write of its own', async () => {
+		// The save question is answered once and for all, so the save writes.
+		const noQuestion = { state: { confirmSaveTheme: false } }
+		await boot(35, noQuestion)
+		openTab('content')
+		openComponent('Sidebar')
+		const underComponent = await editAndSave(
+			document.querySelector(
+				'.nldesign-pg-panel .nldesign-pg-row input[data-token="'
+					+ RADIUS
+					+ '"]',
+			),
+		)
+
+		document.body.innerHTML = ''
+		delete window.ThematiqPlayground
+		await boot(35, noQuestion)
+		const inFullList = await editAndSave(
+			document.querySelector(
+				'[data-token-row="'
+					+ RADIUS
+					+ '"] input[data-token="'
+					+ RADIUS
+					+ '"]',
+			),
+		)
+
+		expect(inFullList.length).toBe(1)
+		expect(inFullList[0].url).toBe('/apps/thematiq/settings/overrides')
+		expect(JSON.parse(inFullList[0].body).overrides[RADIUS]).toBe('9px')
+		expect(underComponent).toEqual(inFullList)
+	})
+
 	it('repaints the specimen at once and leaves the settings page alone', async () => {
 		await boot(35)
 		openTab('content')
