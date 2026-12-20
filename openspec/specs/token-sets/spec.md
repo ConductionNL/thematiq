@@ -1308,6 +1308,7 @@ dialogs SHALL keep 8px. No other set SHALL change.
 - **AND** the buttons on the page keep 4px corners
 
 #### Scenario: The case page, second pass (6 Dec 2026)
+@e2e exclude read from the set's own file; tests/vitest/kvkCorners.spec.js (vitest, 'squares the case tabs and overview cards, Termijn actions as 4px buttons' and 'squares the case tabs only: their count badges and the status pill stay round') asserts each rule and that no rule squares a badge, counter or pill.
 
 - **GIVEN** the kvk token set is active
 - **WHEN** Sanne opens case HR-2026-0412 on its Overzicht tab

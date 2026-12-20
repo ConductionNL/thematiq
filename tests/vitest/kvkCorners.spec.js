@@ -71,6 +71,32 @@ describe('the KVK corners', () => {
 		)
 	})
 
+	/**
+	 * @spec openspec/specs/token-sets/spec.md#the-case-page-second-pass-6-dec-2026
+	 */
+	it('squares the case tabs only: their count badges and the status pill stay round', () => {
+		// The square rules name the tab, the card and the action themselves,
+		// never a badge, a counter or a pill inside them.
+		const squares = [
+			'body .cn-tabs .cn-tabs__nav .cn-tabs__nav-item',
+			'body .case-overview-sections .case-overview-sections__card',
+		]
+		for (const selector of squares) {
+			expect(block(selector)).toMatch(/border-radius: 0 !important;/)
+		}
+		const rules = sheet.replace(/\/\*[\s\S]*?\*\//g, '').split('}')
+		const squaredBadges = rules.filter(
+			(rule) =>
+				/(badge|counter|pill|cn-tabs__count)[^{]*\{/i.test(rule)
+				&& /border-radius:\s*0(px)?\s*(!important)?;/.test(rule),
+		)
+		expect(squaredBadges).toEqual([])
+		// The pill radius every badge reads is left alone.
+		expect(sheet).not.toMatch(/--border-radius-pill\s*:/)
+		// The control: a count the set does style is drawn round.
+		expect(sheet).toMatch(/\.cn-app-nav__count[^{]*\{[^}]*border-radius: 11px;/)
+	})
+
 	it('lays the files tab out as one toolbar row, chips below, square table', () => {
 		expect(block('.cn-files-browser')).toMatch(/border-radius: 0;/)
 		expect(block('body .cn-files-browser .cn-files-browser__bar')).toMatch(
