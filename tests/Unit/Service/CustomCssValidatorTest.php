@@ -295,6 +295,20 @@ class CustomCssValidatorTest extends TestCase {
 	}//end testAcceptsANonReservedCustomProperty()
 
 	/**
+	 * Freeform CSS may use an own token as soon as it exists: a var() of an
+	 * --nldesign-org-* token passes the validator unchanged.
+	 *
+	 * @spec openspec/specs/own-tokens/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAcceptsAnOwnTokenInUse(): void {
+		$css = '.header-menu { border-color: var(--nldesign-org-brand-accent); }';
+
+		$this->assertSame(expected: [], actual: $this->validator->validate(css: $css));
+	}//end testAcceptsAnOwnTokenInUse()
+
+	/**
 	 * Reserved dark-mode variables cannot be set from freeform CSS.
 	 *
 	 * @return void

@@ -54,6 +54,7 @@ values in `:root` and dark values in the dark scopes the file carries. They MUST
 - THEN `var(--nldesign-org-brand-accent)` MUST resolve to `#ff9a3c`
 
 #### Scenario: Custom CSS can use an own token at once
+@e2e exclude covered by tests/Unit/Service/CustomCssValidatorTest.php::testAcceptsAnOwnTokenInUse, tests/Unit/Controller/OwnTokenControllerTest.php::testCreateWritesFileAndAuditsOnce (the token is declared in the overrides file on create) and tests/Unit/Service/CssInjectionServiceTest.php::testCustomCssEmittedLastWhenEnabledAndPresent (custom-css.css loads after the overrides) (phpunit)
 - GIVEN the own token `--nldesign-org-brand-accent`
 - WHEN the administrator adds `.header-menu { border-color: var(--nldesign-org-brand-accent); }` to the freeform custom CSS and saves
 - THEN the header menu border MUST render in `#e17000`
