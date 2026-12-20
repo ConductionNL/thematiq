@@ -255,7 +255,9 @@
 	   Dienstverlening" over "Mijn zaken"; nextcloud-vue CnPageHeader
 	   eyebrow): an 11px IBM Plex Mono eyebrow at 500, 0.08em apart, in
 	   capitals, as the set's .cn-eyebrow. */
-	--cn-page-header-eyebrow-font-family: var(--conduction-typography-font-family-code);
+	--cn-page-header-eyebrow-font-family: var(
+		--conduction-typography-font-family-code
+	);
 	--cn-page-header-eyebrow-font-size: 11px;
 	--cn-page-header-eyebrow-font-weight: 500;
 	--cn-page-header-eyebrow-letter-spacing: 0.08em;
