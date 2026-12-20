@@ -120,29 +120,25 @@ saved, whichever path saved it: the apply dialog's confirm (token diffs present)
 - WHEN the token set is saved successfully
 - THEN no dialog SHALL appear
 
-### Requirement: Dialog Preview Boxes
-The confirmation dialog MUST display Nextcloud-style theming preview boxes showing the visual effect of the proposed changes.
+### Requirement: Dialog Comparison Table
+The confirmation dialog MUST list every Nextcloud theming setting that differs in a table with the columns Setting, Current and Proposed, one row per differing setting. Settings that do not differ MUST NOT be listed.
 
-#### Scenario: Current preview reflects active theming
-- GIVEN the dialog is displayed
-- WHEN the "Current" preview box is rendered
-- THEN it SHALL show Nextcloud's current background color as the box background
-- AND if a custom background image exists, it SHALL be shown
-- AND the current logo SHALL be overlaid in the center
+#### Scenario: Current and proposed values side by side
 
-#### Scenario: Proposed preview reflects token set theming
+@e2e exclude dialog markup, rendered without a server; covered by tests/vitest/themingUpdateDialogTable.spec.js 'lists every differing setting with its current and proposed value' (vitest)
+
 - GIVEN the dialog is displayed for a token set with theming metadata
-- WHEN the "Proposed" preview box is rendered
-- THEN it SHALL show the token set's `background_color` as the box background
-- AND if the token set has a `background` image, it SHALL be shown
-- AND if the token set has a `logo`, it SHALL be overlaid in the center
+- WHEN the table is rendered
+- THEN its header SHALL read Setting, Current, Proposed
+- AND each differing setting SHALL be one row with its label, Nextcloud's current value and the token set's proposed value
+- AND the title SHALL read "Update the Nextcloud theme to <set name>?"
 
 ### Requirement: Dialog User Actions
 The dialog MUST provide Cancel and Update actions. Confirming MUST refresh the page's styles in place rather than reloading. When the dialog was offered for a set that changes the top bar's scripts, the page MUST reload once the dialog closes, whichever action closed it, and carry the theming result with the apply result (`token-set-apply-dialog` "The Page Reloads When The New Set Changes The Top Bar").
 
 #### Scenario: User confirms update
 - GIVEN the dialog is displayed for a set whose top bar scripts are the page's
-- WHEN the admin clicks "Update theming"
+- WHEN the admin clicks "Update theme"
 - THEN `POST /settings/theming` SHALL be called with all differing theming values
 - AND the page SHALL re-request core theming's `/apps/theming/theme/*.css` stylesheets (a new `v=`) so the synced primary, background and logo take effect on the current page
 - AND the core Theming panel's fields on the same page SHALL show the synced values (via core's `data-admin-theming-setting-primary-color`, `-background-color`, `-preview-logo` hooks)
@@ -151,7 +147,7 @@ The dialog MUST provide Cancel and Update actions. Confirming MUST refresh the p
 
 #### Scenario: User confirms update for a set with another top bar
 - GIVEN the dialog is displayed after applying a set that changes the top bar's scripts
-- WHEN the admin clicks "Update theming"
+- WHEN the admin clicks "Update theme"
 - THEN `POST /settings/theming` SHALL be called with all differing theming values
 - AND the page MUST then reload, and after the reload show the apply result and the theming result
 
