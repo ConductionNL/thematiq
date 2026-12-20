@@ -101,6 +101,7 @@ whole import with 409 and store nothing.
 - AND its contrast warnings, dark variant and export MUST work as for any custom set
 
 #### Scenario: A group is switched to another brand
+@e2e exclude covered by tests/Unit/Service/GroupThemingServiceTest.php::testAGroupMappedToABrandSetSeesThatBrandAndOthersSeeTheDefault (phpunit)
 - GIVEN the brand sets for `noord` and `zuid` exist
 - AND the group `stadsdeel-zuid` exists
 - WHEN the administrator maps `stadsdeel-zuid` to "Gemeente Voorbeeld: Zuid" in group theming
