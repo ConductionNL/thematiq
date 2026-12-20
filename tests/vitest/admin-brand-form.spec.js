@@ -135,6 +135,9 @@ describe('admin.js simple brand form', () => {
 		vi.restoreAllMocks()
 	})
 
+	/**
+	 * @spec openspec/specs/simple-brand-form/spec.md#the-preview-shows-what-will-be-stored
+	 */
 	it('repaints the preview with the hover shade the server stores', async () => {
 		await load()
 		setPrimary('#c8102e')
