@@ -70,6 +70,14 @@
 	--thematiq-dialog-actions-border-top: 1px solid var(--color-border);
 	--thematiq-dialog-actions-direction-narrow: column-reverse;
 	--thematiq-quick-add-labelled: 1;
+	/* Create: the bar's one orange surface (shared rule in
+	   css/systems/nldesign/element-overrides.css); brand: the orange, its ink,
+	   the 6px corner. */
+	--thematiq-quick-add-board: 1;
+	--thematiq-quick-add-size: 40px;
+	--thematiq-quick-add-radius: 6px;
+	--thematiq-quick-add-fill: var(--conduction-new-bar-create);
+	--thematiq-quick-add-ink: var(--conduction-new-bar-create-ink);
 	--thematiq-quick-add-generic-label: 1;
 	--thematiq-bell-count: 1;
 	--thematiq-notification-row-hover: var(--c-cobalt-100);
@@ -608,24 +616,6 @@
 	.unified-search-menu
 	.header-menu__trigger.button-vue--icon-only:hover {
 	background-color: var(--conduction-new-bar-hover) !important;
-}
-
-/* Create: the bar's one orange surface. */
-:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__button {
-	width: 40px;
-	height: 40px;
-	min-height: 40px;
-	border-radius: 6px;
-	background: var(--conduction-new-bar-create);
-	color: var(--conduction-new-bar-create-ink) !important;
-}
-
-:root
-	body:not(#body-login)
-	#header:not(#x)
-	.thematiq-quick-add__button:is(:hover, :active, [aria-expanded='true']) {
-	background: var(--conduction-new-bar-create);
-	filter: brightness(0.92);
 }
 
 /* "Nieuw": the plus and the word, 40px high, 12px in before the plus and
