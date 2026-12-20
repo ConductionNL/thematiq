@@ -98,6 +98,24 @@ class SetupActions {
 			'apps-menu' => fn () => $this->appsMenu(menu: $choices['menu'], tokenSet: $choices['tokenSet']),
 		];
 
+		['applied' => $applied, 'failed' => $failed] = $this->runParts(parts: $parts);
+		if ($failed === []) {
+			$this->store(key: SetupStatusService::COMPLETED_KEY, uid: $uid);
+			$this->records->audit->log(action: 'setup_completed', context: ['new' => $choices['tokenSet']]);
+		}
+
+		return ['applied' => $applied, 'failed' => $failed, 'completed' => ($failed === []), 'nextcloudTheme' => $this->theme];
+	}//end apply()
+
+	/**
+	 * Run every part of the setup; a part that throws is failed, the others still run.
+	 *
+	 * @param array<string, callable(): bool> $parts The writes keyed by part name.
+	 *
+	 * @return array{applied: list<string>, failed: list<string>} The parts that changed something and the
+	 *     parts that failed.
+	 */
+	private function runParts(array $parts): array {
 		$applied = [];
 		$failed = [];
 		foreach ($parts as $part => $write) {
@@ -110,13 +128,8 @@ class SetupActions {
 			}
 		}
 
-		if ($failed === []) {
-			$this->store(key: SetupStatusService::COMPLETED_KEY, uid: $uid);
-			$this->records->audit->log(action: 'setup_completed', context: ['new' => $choices['tokenSet']]);
-		}
-
-		return ['applied' => $applied, 'failed' => $failed, 'completed' => ($failed === []), 'nextcloudTheme' => $this->theme];
-	}//end apply()
+		return ['applied' => $applied, 'failed' => $failed];
+	}//end runParts()
 
 	/**
 	 * Check a whole `apply` request; nothing is written.

@@ -311,32 +311,56 @@ class FontService {
 		$this->validator->validateCap(currentCount: count($manifest));
 
 		$id = self::ID_PREFIX . $slug;
-		$filename = $id . '.woff2';
-		$folder = $this->getFolder();
+		$this->writeNewFile(id: $id, font: ['name' => $displayName, 'bytes' => $bytes, 'taken' => isset($manifest[$id])]);
 
-		if (isset($manifest[$id]) === true || $folder->fileExists($filename) === true) {
-			throw new RuntimeException('A font named "' . $displayName . '" already exists. Delete it first.', 409);
-		}
-
-		try {
-			$folder->newFile($filename, $bytes);
-		} catch (NotPermittedException $e) {
-			throw new RuntimeException('Could not write the font file to app data storage.', 500);
-		}
-
-		$rev = $this->bumpRevision();
-
-		$manifest[$id] = [
-			'name' => $displayName,
-			'role' => $role,
-			'size' => strlen($bytes),
-			'uploadedAt' => time(),
-			'rev' => $rev,
-		];
+		$manifest[$id] = $this->manifestEntry(font: ['name' => $displayName, 'role' => $role, 'size' => strlen($bytes)]);
 		$this->saveManifest(manifest: $manifest);
 
 		return ['id' => $id];
 	}//end store()
+
+	/**
+	 * Write a new font file, refusing an id that is already in the manifest or on disk.
+	 *
+	 * @param string $id The font id.
+	 * @param array{name: string, bytes: string, taken: bool} $font The display name, the WOFF2 bytes and
+	 *     whether the manifest already holds the id.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException Code 409 on a collision, 500 when the file cannot be written.
+	 */
+	private function writeNewFile(string $id, array $font): void {
+		$filename = $id . '.woff2';
+		$folder = $this->getFolder();
+
+		if ($font['taken'] === true || $folder->fileExists($filename) === true) {
+			throw new RuntimeException('A font named "' . $font['name'] . '" already exists. Delete it first.', 409);
+		}
+
+		try {
+			$folder->newFile($filename, $font['bytes']);
+		} catch (NotPermittedException $e) {
+			throw new RuntimeException('Could not write the font file to app data storage.', 500);
+		}
+	}//end writeNewFile()
+
+	/**
+	 * The manifest entry of a font stored just now, with a fresh revision.
+	 *
+	 * @param array{name: string, role: string, size: int} $font The display name, role and file size.
+	 *
+	 * @return array{name: string, role: string, size: int, uploadedAt: int, rev: int} The entry.
+	 */
+	private function manifestEntry(array $font): array {
+		return [
+			'name' => $font['name'],
+			'role' => $font['role'],
+			'size' => $font['size'],
+			'uploadedAt' => time(),
+			'rev' => $this->bumpRevision(),
+		];
+	}//end manifestEntry()
 
 	/**
 	 * List stored fonts with their metadata.

@@ -136,6 +136,17 @@ class BrandingPackageService {
 			return $this->invalid(errors: [['section' => 'package', 'message' => $e->getMessage()]], dryRun: $dryRun);
 		}
 
+		return $this->outcome(prepared: $this->prepare(package: $package), dryRun: $dryRun);
+	}//end import()
+
+	/**
+	 * Convert a read package into its bundle and fonts and dry-run the bundle import.
+	 *
+	 * @param array<string, mixed> $package The package as the reader returns it.
+	 *
+	 * @return array{package: array<string, mixed>, bundle: array<string, mixed>, fonts: array<string, array<string, string>>, check: array<string, mixed>, errors: array<int, array<string, mixed>>}
+	 */
+	private function prepare(array $package): array {
 		$errors = [];
 		$bundle = $this->tokenSources->intoBundle(package: $package, errors: $errors);
 		$fonts = $this->validateFonts(source: ['bundle' => $bundle, 'files' => $package['fonts']], errors: $errors);
@@ -145,32 +156,60 @@ class BrandingPackageService {
 			$errors = array_merge($errors, $check['errors']);
 		}
 
-		if ($errors !== []) {
-			return $this->invalid(errors: $errors, dryRun: $dryRun, package: $package);
+		return ['package' => $package, 'bundle' => $bundle, 'fonts' => $fonts, 'check' => $check, 'errors' => $errors];
+	}//end prepare()
+
+	/**
+	 * Refuse a prepared package with errors, or apply it (unless `$dryRun`) and describe the result.
+	 *
+	 * @param array<string, mixed> $prepared The output of prepare().
+	 * @param bool $dryRun When true, apply nothing.
+	 *
+	 * @return array<string, mixed> The import result.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) - carries import()'s occ --dry-run switch.
+	 */
+	private function outcome(array $prepared, bool $dryRun): array {
+		if ($prepared['errors'] !== []) {
+			return $this->invalid(errors: $prepared['errors'], dryRun: $dryRun, package: $prepared['package']);
 		}
 
-		$sections = ($check['sections'] ?? []);
+		if ($dryRun === false) {
+			$this->bundleService->import(bundle: $prepared['bundle'], dryRun: false);
+			$this->applyFonts(fonts: $prepared['fonts']);
+		}
+
+		return $this->applied(prepared: $prepared, dryRun: $dryRun);
+	}//end outcome()
+
+	/**
+	 * The result of a valid import: the bundle's sections plus the custom fonts.
+	 *
+	 * @param array<string, mixed> $prepared The output of prepare().
+	 * @param bool $dryRun Whether the import was a dry run.
+	 *
+	 * @return array<string, mixed> `{valid, dryRun, applied, sections, revision, hash}`.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) - carries import()'s occ --dry-run switch.
+	 */
+	private function applied(array $prepared, bool $dryRun): array {
+		$sections = ($prepared['check']['sections'] ?? []);
 		$sections['customFonts'] = [
 			'applied' => ($dryRun === false),
 			'binariesIncluded' => true,
-			'count' => count($fonts),
-			'ids' => array_keys($fonts),
+			'count' => count($prepared['fonts']),
+			'ids' => array_keys($prepared['fonts']),
 		];
-
-		if ($dryRun === false) {
-			$this->bundleService->import(bundle: $bundle, dryRun: false);
-			$this->applyFonts(fonts: $fonts);
-		}
 
 		return [
 			'valid' => true,
 			'dryRun' => $dryRun,
 			'applied' => ($dryRun === false),
 			'sections' => $sections,
-			'revision' => $package['revision'],
-			'hash' => $package['hash'],
+			'revision' => $prepared['package']['revision'],
+			'hash' => $prepared['package']['hash'],
 		];
-	}//end import()
+	}//end applied()
 
 	/**
 	 * The bundle of a package as it would be applied, with its DTCG sources converted.

@@ -74,21 +74,11 @@ class ShellTokenService {
 	 * @spec openspec/specs/shell-tokens/spec.md#requirement-another-product-reads-the-active-shell-tokens
 	 */
 	public function document(): array {
-		$id = $this->setSources->activeSet->getActive();
-		if ($this->setSources->tokenSets->isValidTokenSet(tokenSetId: $id) === false) {
-			$id = ActiveTokenSetService::DEFAULT_SET;
-		}
-
-		$meta = $this->setSources->designSystems->getTokenSetMeta(tokenSetId: $id);
-		$name = ($meta['name'] ?? null);
-		if (is_string($name) === false || $name === '') {
-			$name = ucwords(str_replace('-', ' ', $id));
-		}
-
+		$id = $this->activeId();
 		$document = [
 			'version' => self::VERSION,
 			'id' => $id,
-			'name' => $name,
+			'name' => $this->nameOf(id: $id),
 			'tokens' => $this->valueSources->mapper->map(tokens: $this->declarationsOf(id: $id), overrides: $this->setSources->overrides->read(tokenSet: $id)),
 			'logo' => $this->logoOf(id: $id),
 		];
@@ -106,6 +96,36 @@ class ShellTokenService {
 			'logo' => $document['logo'],
 		];
 	}//end document()
+
+	/**
+	 * The active token set, or the default set when the stored one is not a valid set.
+	 *
+	 * @return string The set id.
+	 */
+	private function activeId(): string {
+		$id = $this->setSources->activeSet->getActive();
+		if ($this->setSources->tokenSets->isValidTokenSet(tokenSetId: $id) === false) {
+			return ActiveTokenSetService::DEFAULT_SET;
+		}
+
+		return $id;
+	}//end activeId()
+
+	/**
+	 * The display name of a set: its metadata name, or the id in words.
+	 *
+	 * @param string $id The set id.
+	 *
+	 * @return string The name.
+	 */
+	private function nameOf(string $id): string {
+		$name = ($this->setSources->designSystems->getTokenSetMeta(tokenSetId: $id)['name'] ?? null);
+		if (is_string($name) === false || $name === '') {
+			return ucwords(str_replace('-', ' ', $id));
+		}
+
+		return $name;
+	}//end nameOf()
 
 	/**
 	 * The declarations a set paints with.
