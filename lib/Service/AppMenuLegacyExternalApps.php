@@ -81,14 +81,23 @@ class AppMenuLegacyExternalApps {
 			$this->settings->saveDefaults(values: ['externalApps' => $merged], known: []);
 		}
 
+		$this->retireLegacyKeys();
+
+		return $added;
+	}//end migrateOnce()
+
+	/**
+	 * Delete the former external app keys and mark the move as done.
+	 *
+	 * @return void
+	 */
+	private function retireLegacyKeys(): void {
 		foreach ([ExternalApps::CONFIG_KEY, OpenProjectModules::URL_KEY, OpenProjectModules::MODULES_KEY] as $key) {
 			$this->config->deleteAppValue(Application::APP_ID, $key);
 		}
 
 		$this->config->setAppValue(Application::APP_ID, self::MARKER, '1');
-
-		return $added;
-	}//end migrateOnce()
+	}//end retireLegacyKeys()
 
 	/**
 	 * The external apps with the moved ones added at the end; one whose id is already there is skipped.
