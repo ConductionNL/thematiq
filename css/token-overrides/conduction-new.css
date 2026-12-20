@@ -87,6 +87,13 @@
 	   cobalt-900, not Nextcloud's muted 15px / 600 label; cobalt-100 in the
 	   dark. */
 	--conduction-new-board-side-heading-ink: var(--c-cobalt-900);
+	/* A person's initials in a record list (nextcloud-vue CnRecordListWidget
+	   .cn-record-list__avatar): board conduction/PqCustomer draws every person
+	   (Contactpersonen, a ticket owner, Ons team) as a pointy-top hex in
+	   cobalt-100 with cobalt-600 ink, not a circle; cobalt-700 with cobalt-100
+	   ink in the dark. */
+	--conduction-new-board-initials-ground: var(--c-cobalt-100);
+	--conduction-new-board-initials-ink: var(--c-cobalt-600);
 	/* Launchpad's Today hero, light card (board conduction/LpToday "Vandaag
 	   eerst"): the label is an IBM Plex Mono eyebrow in cobalt-400, as every
 	   .cn-eyebrow of the set; cobalt-300 in the dark, where cobalt-400 on the
@@ -187,6 +194,8 @@
 		--thematiq-notification-action-ink: var(--c-cobalt-100);
 		--conduction-new-board-hairline: var(--c-cobalt-600);
 		--conduction-new-board-side-heading-ink: var(--c-cobalt-100);
+		--conduction-new-board-initials-ground: var(--c-cobalt-700);
+		--conduction-new-board-initials-ink: var(--c-cobalt-100);
 		--today-first-label: var(--c-cobalt-300);
 	}
 }
@@ -199,6 +208,8 @@
 	--thematiq-notification-action-ink: var(--c-cobalt-100);
 	--conduction-new-board-hairline: var(--c-cobalt-600);
 	--conduction-new-board-side-heading-ink: var(--c-cobalt-100);
+	--conduction-new-board-initials-ground: var(--c-cobalt-700);
+	--conduction-new-board-initials-ink: var(--c-cobalt-100);
 	--today-first-label: var(--c-cobalt-300);
 }
 
@@ -207,6 +218,52 @@
 	--cn-board-side-heading-size: 16px;
 	--cn-board-side-heading-weight: 700;
 	--cn-board-side-heading-color: var(--conduction-new-board-side-heading-ink);
+}
+
+/* A PERSON'S INITIALS (board conduction/PqCustomer: Contactpersonen 36 by 41,
+ * a ticket owner, Ons team). The board clips every person's initials
+ * to the set's pointy-top hex, as the header avatar already is
+ * (.thematiq-user-chip__avatar), 12px / 700. nextcloud-vue draws a circle;
+ * in the board look the circle becomes the hex, keeping its tone when the
+ * list gives one (cn-status-badge--*). The 40px person chip is the same 36
+ * by 41 hex on the board; the small 32px circle becomes its 28 by 32 hex (a
+ * ticket owner). The primary person is cobalt-500 with white ink. The
+ * library's own side-column chip rules (look-board-detail.css) carry six
+ * classes; `:not(#x)` outranks them, as the ground rule below does. */
+:root body .cn-look-board .cn-record-list__avatar:not(#x) {
+	width: 36px;
+	height: 41px;
+	border-radius: 0;
+	font-size: 12px;
+	font-weight: 700;
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+:root
+	body
+	.cn-look-board
+	.cn-record-list__list--avatar-small
+	.cn-record-list__avatar:not(#x) {
+	width: 28px;
+	height: 32px;
+	font-size: 11px;
+}
+
+:root
+	body
+	.cn-look-board
+	.cn-record-list__avatar:not([class*='cn-status-badge--']):not(#x) {
+	background: var(--conduction-new-board-initials-ground);
+	color: var(--conduction-new-board-initials-ink);
+}
+
+:root
+	body
+	.cn-look-board
+	.cn-record-list__list--avatar-primary
+	.cn-record-list__avatar:not([class*='cn-status-badge--']):not(#x) {
+	background: var(--c-cobalt-500);
+	color: var(--c-white);
 }
 
 /* A board-look app's content ground: the conduction staff boards lay their
