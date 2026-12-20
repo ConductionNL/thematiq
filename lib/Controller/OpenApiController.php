@@ -127,7 +127,7 @@ class OpenApiController extends Controller {
 		}
 
 		$version = $this->appManager->getAppVersion(appId: Application::APP_ID);
-		$key = hash(algo: 'xxh128', data: $version . '|' . (int)filemtime($path) . '|' . (int)filesize($path) . '|' . $path);
+		$key = self::cacheKey(path: $path, version: $version);
 		$cached = $this->cache->get(key: $key);
 		if (is_string($cached) === true) {
 			return $cached;
@@ -140,6 +140,18 @@ class OpenApiController extends Controller {
 
 		return $body;
 	}//end encodedDocument()
+
+	/**
+	 * The cache key: the app version and the file's time, size and path, so any change reads it again.
+	 *
+	 * @param string $path The openapi.json path.
+	 * @param string $version The installed app version.
+	 *
+	 * @return string The key.
+	 */
+	private static function cacheKey(string $path, string $version): string {
+		return hash(algo: 'xxh128', data: $version . '|' . (int)filemtime($path) . '|' . (int)filesize($path) . '|' . $path);
+	}//end cacheKey()
 
 	/**
 	 * Read and encode the document, stamped with the installed app version.

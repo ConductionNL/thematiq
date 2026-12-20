@@ -46,6 +46,19 @@ class DenhaagContrastPairs {
 	public const PAGE = '--nldesign-color-background';
 
 	/**
+	 * The report section's explanation, under its heading.
+	 *
+	 * @var list<string>
+	 */
+	private const REPORT_INTRO = [
+		'The text the Den Haag mijn-omgeving components draw, and the site header title and',
+		'footer text, measured as a portal sees it:',
+		'`css/systems/nldesign/defaults.css`, then `css/public-bridge.css`, then the set.',
+		'Threshold 4.5:1 for every pair. These pairs are reported; they are not part of',
+		'the verdict above.',
+	];
+
+	/**
 	 * The pairs: name => [foreground property, background property].
 	 *
 	 * Design D3 of the change, in its order.
@@ -198,11 +211,7 @@ class DenhaagContrastPairs {
 		return [
 			'## Den Haag component pairs',
 			'',
-			'The text the Den Haag mijn-omgeving components draw, and the site header title and',
-			'footer text, measured as a portal sees it:',
-			'`css/systems/nldesign/defaults.css`, then `css/public-bridge.css`, then the set.',
-			'Threshold 4.5:1 for every pair. These pairs are reported; they are not part of',
-			'the verdict above.',
+			...self::REPORT_INTRO,
 			'',
 			'Pairs: ' . implode(', ', array_keys(self::PAIRS)) . '.',
 			'',
