@@ -18,6 +18,7 @@ its muted second line.
 - **THEN** the title reads at 500 and the number keeps the muted second-line weight
 
 #### Scenario: A list card is untouched
+@e2e exclude covered by tests/vitest/kvkWidgetTable.spec.js::leaves a head hidden for a screen reader (hideHeader) unstyled (vitest)
 
 - **GIVEN** a widget table whose head is hidden (`hideHeader`)
 - **WHEN** it renders
@@ -30,6 +31,7 @@ background in 13px 500 text in the set's subtle text colour with a 1px subtle bo
 15px with a 1px rule in the set's subtle background colour. No other set SHALL change.
 
 #### Scenario: The team lead's deadlines table
+@e2e exclude covered by tests/vitest/kvkWidgetTable.spec.js::draws a white head in 13px 500 muted text and tests/vitest/kvkWidgetTable.spec.js::draws body cells at 15px with a ground-coloured rule (vitest)
 
 - **GIVEN** the kvk token set is active
 - **WHEN** "Termijnen in gevaar" renders on "Mijn team"
@@ -37,6 +39,7 @@ background in 13px 500 text in the set's subtle text colour with a 1px subtle bo
 - **AND** its body cells are 15px
 
 #### Scenario: Zuiddrecht keeps its tables
+@e2e exclude covered by tests/vitest/kvkWidgetTable.spec.js::leaves the zuiddrecht overrides alone (vitest)
 
 - **GIVEN** the zuiddrecht token set is active
 - **WHEN** a widget table renders

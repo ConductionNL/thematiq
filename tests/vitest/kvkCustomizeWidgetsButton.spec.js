@@ -36,6 +36,9 @@ describe('the KVK Widgets aanpassen button', () => {
 		)
 		expect(rule.body).toMatch(/font-size:\s*15px/)
 		expect(rule.body).toMatch(/font-weight:\s*500/)
+		expect(
+			fs.readFileSync(path.join(ROOT, 'css/tokens/kvk.css'), 'utf8'),
+		).toMatch(/--kvk-basis-form-control-read-only-border-color: #bebebe;/)
 	})
 
 	it('leaves the plain More button alone', () => {

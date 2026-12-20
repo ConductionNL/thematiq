@@ -423,22 +423,18 @@ test.describe('token-set-apply-dialog', () => {
 	// -----------------------------------------------------------------------
 
 	// Scenario: Admin applies selected changes
-	// @e2e exclude openspec/specs/token-set-apply-dialog/spec.md#admin-applies-selected-changes
-	// Clicking Apply POSTs to /api/overrides and changes IConfig token_set — mutates shared env.
+	// Covered by token-set-apply-confirm.spec.ts (applies, then restores the token set and overrides).
 
 	// Scenario: Applied values appear in editor forms
-	// @e2e exclude openspec/specs/token-set-apply-dialog/spec.md#applied-values-appear-in-editor-forms
-	// Depends on Apply being clicked — see above.
+	// Covered by token-set-apply-confirm.spec.ts (each applied row: value and custom badge).
 
 	// Scenario: Apply merges with existing custom overrides
-	// @e2e exclude openspec/specs/token-set-apply-dialog/spec.md#apply-merges-with-existing-custom-overrides
-	// Backend file-merge assertion — not UI.
+	// Covered by token-set-apply-confirm.spec.ts (seeds --color-error on utrecht, applies, reads it back).
 
 	// -----------------------------------------------------------------------
 	// Requirement: Token Set Applied Together With Overrides
 	// -----------------------------------------------------------------------
 
 	// Scenario: Active token set in config after apply
-	// @e2e exclude openspec/specs/token-set-apply-dialog/spec.md#active-token-set-in-config-after-apply
-	// Requires Apply click and IConfig verification — mutates env.
+	// Covered by token-set-apply-confirm.spec.ts (applies, then restores the token set and overrides).
 })

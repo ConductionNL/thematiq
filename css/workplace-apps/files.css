@@ -524,9 +524,10 @@
 	color: var(--tq-files-ink-soft) !important;
 }
 
-/* The sidebar: 400px, white, a hairline at its left. */
+/* The sidebar: a hairline at its left. Its width (400px) comes from the
+ * shared #app-sidebar-vue rule in workplace-layout.css, so a set's
+ * --thematiq-sidebar-width reaches Files too. */
 :is(#content, #content-vue).app-files #app-sidebar-vue {
-	width: 400px !important;
 	border-left: 1px solid var(--tq-files-edge) !important;
 }
 
@@ -635,10 +636,18 @@
 	font-weight: var(--thematiq-files-tab-checked-weight, 700) !important;
 }
 
-/* The sidebar close button (fallback: NC's 44px). */
+/* The sidebar close button: the header is a compact bar, so NC's clickable
+   area (34px) unless the set names a size; touch keeps 44px through the
+   nldesign pointer:coarse min-size rule. */
 :is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar__close {
-	width: var(--thematiq-files-close-size, 44px) !important;
-	height: var(--thematiq-files-close-size, 44px) !important;
+	width: var(
+		--thematiq-files-close-size,
+		var(--default-clickable-area, 34px)
+	) !important;
+	height: var(
+		--thematiq-files-close-size,
+		var(--default-clickable-area, 34px)
+	) !important;
 	border-radius: var(
 		--thematiq-files-close-radius,
 		var(--border-radius-element, 8px)

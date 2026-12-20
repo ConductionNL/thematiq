@@ -666,12 +666,14 @@ no underline and take the text colour. A link in running text MUST keep its unde
 set size, border and colour only, never `display`, `overflow` or `visibility` of an app's element.
 
 #### Scenario: Contacts' list rows
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::draws list rows as one column with a hairline, the selected row in the light tint with a 3px primary edge (vitest)
 - GIVEN the Zuiddrecht set and a contact selected in Contacts
 - WHEN the list renders
 - THEN the rows MUST be separated by a hairline
 - AND the selected row MUST carry the primary's light tint and a 3 px primary edge
 
 #### Scenario: A help link in Settings keeps its underline
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::takes the underline off rows only, so a link in running text keeps it (vitest)
 - GIVEN the Zuiddrecht set
 - WHEN the personal settings page renders
 - THEN a link inside a settings section's text MUST be underlined
@@ -768,6 +770,7 @@ the page ground (`.cn-app-root--page-ground`) MUST keep the page ground. No shee
 MUST set the content panel's ground.
 
 #### Scenario: Calendar, Deck and Files share the panel ground
+@e2e exclude covered by tests/vitest/contentGround.spec.js::the shared rule paints the panel with the body's main background and tests/vitest/contentGround.spec.js::the %s sheet sets no ground of the content panel (vitest)
 - GIVEN the light layout
 - WHEN Calendar, Deck or Files renders
 - THEN its content panel MUST carry the main background from the shared rule, and neither app sheet MUST set it
@@ -786,6 +789,7 @@ sidebar is the same panel. No sheet under `css/workplace-apps/` MUST set the sid
 padding.
 
 #### Scenario: Files, Deck and a Conduction index page share the sidebar
+@e2e exclude covered by tests/vitest/sidebarWidth.spec.js::the shared rule sets one width for every app and tests/vitest/sidebarWidth.spec.js::the %s sheet sets no sidebar width or inner padding (vitest)
 - GIVEN the light layout
 - WHEN a sidebar opens in Files, in Deck (cards in the sidebar) or on a Conduction index page
 - THEN it MUST be 400 px wide with the shared padding, and no app sheet MUST set its width

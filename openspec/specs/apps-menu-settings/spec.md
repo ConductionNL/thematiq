@@ -157,6 +157,7 @@ clear the person's keys or restore the shipped defaults. After a save or reset t
 on a failure the dialog MUST say so in an alert. Closing MUST give focus back to the gear.
 
 #### Scenario: A person pins an app in the dialog
+@e2e exclude covered by tests/vitest/menuSettingsDialog.spec.js::orders, pins and hides apps, and a person saves only what they changed (vitest)
 - GIVEN a person opens Menu settings
 - WHEN they pin Calendar, hide Notes and press Save
 - THEN `POST /apps/thematiq/app-menu/settings` MUST carry `pinned`, `hidden` and `order` only
@@ -182,6 +183,7 @@ Boards: TqMenuTourReplay, AppMenuSettings.
 - THEN the dialog MUST close, the apps menu MUST open and the tour MUST start at the open step
 
 #### Scenario: Unsaved changes are not lost without asking
+@e2e exclude covered by tests/vitest/menuSettingsDialog.spec.js::asks before dropping unsaved changes, and stays when the answer is no (vitest)
 - GIVEN Menu settings with an app pinned and not yet saved
 - WHEN "Replay walkthrough" is pressed
 - THEN the dialog MUST ask whether to drop the changes before it closes
@@ -729,6 +731,9 @@ with one of them as a line, not filled.
 - THEN its tile's glyph is the shield outline drawn as a line
 
 #### Scenario: The filled icons stay filled
+
+@e2e exclude covered by tests/Unit/Service/AppMenuExternalAppLineIconsTest.php::testFilledIconsStayFilled (phpunit)
+
 - GIVEN an external app with `icon: {library: "shield"}`
 - WHEN the apps menu is drawn
 - THEN its glyph is filled, as before

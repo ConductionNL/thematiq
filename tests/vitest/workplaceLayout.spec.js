@@ -950,6 +950,61 @@ describe("workplace layout: every app's standard structures", () => {
 		})
 	})
 
+	it('draws list rows as one column with a hairline, the selected row in the light tint with a 3px primary edge', () => {
+		const row = leaf(/#content-vue\) \.list-item$/)
+		expect(row).toBeDefined()
+		const own = {}
+		row.each((node) => {
+			if (node.type === 'decl')
+				own[node.prop] = node.value + (node.important ? ' !important' : '')
+		})
+		expect(own['border-bottom']).toBe('1px solid var(--color-border)')
+		expect(own['border-radius']).toBe('0 !important')
+
+		const selected = leaf(
+			/\.list-item__wrapper--active \.list-item, \.list-item--active\)$/,
+		)
+		expect(selected).toBeDefined()
+		const marks = {}
+		selected.each((node) => {
+			if (node.type === 'decl')
+				marks[node.prop] = node.value + (node.important ? ' !important' : '')
+		})
+		expect(marks['box-shadow']).toBe(
+			'inset 3px 0 0 var(--color-primary-element)',
+		)
+		expect(marks['background-color']).toBe(
+			'var(--color-primary-element-light) !important',
+		)
+	})
+
+	it('takes the underline off rows only, so a link in running text keeps it', () => {
+		const off = []
+		for (const rule of rules) {
+			rule.each((node) => {
+				if (
+					node.type === 'decl'
+					&& /^(--nldesign-component-link-text-decoration|text-decoration(-line)?)$/.test(
+						node.prop,
+					)
+					&& /none/.test(node.value)
+				) {
+					off.push(rule.selector.replace(/\s+/g, ' '))
+				}
+			})
+		}
+		expect(off).toEqual([
+			'& :is(#app-navigation-vue .app-navigation-entry, .list-item, tr, .card)',
+		])
+		// No rule of the settings sheet takes the underline off a link in a section's text.
+		const settings = postcss.parse(read('css/workplace-apps/settings.css'))
+		const settingsOff = []
+		settings.walkDecls(/^text-decoration(-line)?$/, (decl) => {
+			if (/none/.test(decl.value)) settingsOff.push(decl.parent.selector)
+		})
+		expect(settingsOff).toEqual([])
+	})
+
 	it('drops the ring of a heading an app focuses itself under the pointer only', () => {
 		const pointer = rules.find((rule) =>
 			rule.selector.includes(':root[data-thematiq-pointer]'),

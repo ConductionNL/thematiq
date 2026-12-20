@@ -13,6 +13,7 @@ for containers. `token-sets.json` MUST name the set `Gemeente Zuiddrecht` on the
 system with primary colour #3669A5, background colour #F5F6F8, a logo and a dark logo.
 
 #### Scenario: The vocabulary audit passes
+@e2e exclude covered by tests/Unit/TokenSetVocabularyTest.php::testEveryShippedSetIsCompleteOrAllowListed and tests/Unit/TokenSetVocabularyTest.php::testAllowlistIsEmpty (phpunit)
 - GIVEN the shipped token sets
 - WHEN the vocabulary audit runs
 - THEN `zuiddrecht` MUST be complete: no missing required token, no name nothing reads, and a primary colour equal to the manifest's
@@ -53,6 +54,7 @@ Fira Sans MUST be served in the weights 400, 500, 600 and 700, normal and italic
 own files, with the SIL Open Font License beside them.
 
 #### Scenario: A weight the design uses is served
+@e2e exclude covered by tests/vitest/zuiddrechtTokenSet.spec.js::css/systems/nldesign/fonts.css serves Fira Sans in 400, 500, 600 and 700, normal and italic (vitest)
 - GIVEN `css/systems/nldesign/fonts.css`
 - WHEN its `@font-face` rules are read
 - THEN each of the four weights MUST have a rule whose file exists
@@ -74,6 +76,7 @@ draws them. It MUST NOT change Nextcloud's body text size (15 px) or its small t
 meta text MUST stay in the muted colour #5E6168.
 
 #### Scenario: The sizes of DqTokens
+@e2e exclude covered by tests/vitest/zuiddrechtWorkplaceTypeAndFocus.spec.js::sets the page title at 28px and the card title at 17px and tests/vitest/zuiddrechtWorkplaceTypeAndFocus.spec.js::leaves Nextcloud's text and small text sizes alone (vitest)
 - GIVEN the shipped `zuiddrecht` set
 - WHEN its declarations are read
 - THEN the page title MUST be 28px and the card title 17px
@@ -92,6 +95,7 @@ ring where the app already leaves it out. The colour MUST be a token of the set,
 layout sheet.
 
 #### Scenario: Tabbing to a button
+@e2e exclude covered by tests/vitest/zuiddrechtWorkplaceTypeAndFocus.spec.js::declares the ring as the opaque action blue and tests/vitest/zuiddrechtWorkplaceTypeAndFocus.spec.js::draws a 2px solid ring from the token, with the ring of the system and then Nextcloud's as fallback and tests/vitest/zuiddrechtWorkplaceTypeAndFocus.spec.js::reaches the same elements as the design system's ring, NcButton included, and not the login page (vitest)
 - GIVEN the Zuiddrecht set and the light workplace
 - WHEN a person tabs to a primary button on the dashboard
 - THEN a 2px ring in #3669A5 MUST show around it
@@ -106,6 +110,7 @@ The zuiddrecht set MUST draw an app tile on a launchpad dashboard with square co
 tile in the same row.
 
 #### Scenario: The department page's team tiles
+@e2e exclude covered by tests/vitest/zuiddrechtTokenSet.spec.js::fills its cell on a launchpad dashboard and tests/vitest/zuiddrechtTokenSet.spec.js::draws cards, panels, tabs and containers square and leaves dialogs and controls alone (vitest)
 - GIVEN the zuiddrecht set and a department dashboard with launcher tiles and app tiles in one row of 1 by 2 cells
 - WHEN the dashboard renders
 - THEN every tile in the row has the same width and height
@@ -145,6 +150,7 @@ The zuiddrecht set MUST draw cards, panels, containers and tab panels with radiu
 buttons and fields and the radius of dialogs as they are.
 
 #### Scenario: Cards on the case page and the start page
+@e2e exclude covered by tests/vitest/zuiddrechtTokenSet.spec.js::draws cards, panels, tabs and containers square and leaves dialogs and controls alone and tests/vitest/zuiddrechtTokenSet.spec.js::reaches the cards past the NL Design theme and the board look (vitest)
 - GIVEN the zuiddrecht set, a Dossiq case page and the Launchpad start page
 - WHEN the pages render
 - THEN every card, widget and tab panel has square corners
@@ -152,11 +158,13 @@ buttons and fields and the radius of dialogs as they are.
 - AND a dialog keeps its own radius
 
 #### Scenario: A card in the board look
+@e2e exclude covered by tests/vitest/zuiddrechtBoardCardSquare.spec.js::redeclares the board card radius on the board look (vitest)
 - GIVEN the zuiddrecht set and launchpad's notice card on the start page (a dashboard card in the board look)
 - WHEN the page renders
 - THEN the card has square corners, although the board look declares its own 12px card radius
 
 #### Scenario: Pills stay round
+@e2e exclude covered by tests/vitest/zuiddrechtBoardCardSquare.spec.js::keeps the announcement category a round pill (vitest)
 - GIVEN the zuiddrecht set and an announcement card with its category chip
 - WHEN the page renders
 - THEN the chip is a round pill on the square card
