@@ -84,6 +84,8 @@ class DenhaagContrastPairsTest extends TestCase {
 
 		$this->assertSame(expected: 'fail', actual: $result['step-current']['verdict']);
 		$this->assertLessThan(expected: 4.5, actual: $result['step-current']['ratio']);
+		$this->assertSame(expected: '--denhaag-step-marker-current-color', actual: $result['step-current']['foreground']);
+		$this->assertSame(expected: '--denhaag-step-marker-current-background-color', actual: $result['step-current']['background']);
 		$this->assertSame(expected: 'unevaluated', actual: $result['case-title']['verdict'], message: 'A pair with no value never passes.');
 	}
 
