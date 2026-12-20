@@ -336,4 +336,45 @@ class CustomCssValidatorTest extends TestCase {
 
 	}//end testReportsEveryViolationAtOnce()
 
+	/**
+	 * A refused reserved variable is named in the error, at :root and anywhere else.
+	 *
+	 * @return void
+	 */
+	public function testNamesTheReservedVariableItRefuses(): void {
+		$root = $this->validator->validate(css: ':root { --color-main-background: #000000; }');
+		$this->assertStringContainsString(needle: '--color-main-background', haystack: implode(' ', $root));
+
+		$other = $this->validator->validate(css: 'body.some-class { --background-invert-if-dark: 0; }');
+		$this->assertStringContainsString(needle: '--background-invert-if-dark', haystack: implode(' ', $other));
+
+	}//end testNamesTheReservedVariableItRefuses()
+
+	/**
+	 * A custom property that is not reserved passes.
+	 *
+	 * @return void
+	 */
+	public function testAcceptsANonReservedCustomProperty(): void {
+		$this->assertSame(expected: [], actual: $this->validator->validate(css: ':root { --my-team-accent: #003366; }'));
+
+	}//end testAcceptsANonReservedCustomProperty()
+
+	/**
+	 * Script vectors and markup breakouts are refused with a message that names the construct.
+	 *
+	 * @return void
+	 */
+	public function testNamesTheConstructItRefuses(): void {
+		$script = implode(' ', $this->validator->validate(css: '.x { width: expression(alert(1)); }'));
+		$this->assertStringContainsString(needle: 'expression()', haystack: $script);
+
+		$markup = implode(' ', $this->validator->validate(css: '.x { color: red; } </STYLE>'));
+		$this->assertStringContainsString(needle: 'HTML tags', haystack: $markup);
+
+		$markup = implode(' ', $this->validator->validate(css: '<Script>x'));
+		$this->assertStringContainsString(needle: 'HTML tags', haystack: $markup);
+
+	}//end testNamesTheConstructItRefuses()
+
 }//end class
