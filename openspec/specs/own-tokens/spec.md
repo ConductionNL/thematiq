@@ -66,6 +66,7 @@ deprecation, if one exists, in that question. Both MUST go through admin-only en
 an `own_token_changed` audit entry.
 
 #### Scenario: An administrator removes a token after its removal date
+@e2e exclude covered by tests/Unit/Controller/OwnTokenControllerTest.php::testRemoveKeepsDeprecationAsRemoved (phpunit)
 - GIVEN `--nldesign-org-old-accent` is deprecated with removal date 2026-10-01, and today is later
 - WHEN the administrator clicks "Remove" and confirms
 - THEN the token MUST disappear from `custom-overrides.css`
