@@ -166,19 +166,32 @@ class ThemeGalleryService implements ThemeGalleryServiceInterface {
 		$entries = $this->entries();
 		$result['reachable'] = ($entries !== null);
 		foreach (($entries ?? []) as $entry) {
-			$installed = $this->installedFor(galleryId: $entry['id']);
-			$entry['installed'] = null;
-			$entry['updateAvailable'] = false;
-			if ($installed !== null) {
-				$entry['installed'] = (string)$installed['id'];
-				$entry['updateAvailable'] = (($installed['provenance']['sha256'] ?? null) !== $entry['sha256']);
-			}
-
-			$result['entries'][] = $entry;
+			$result['entries'][] = $this->withInstalled(entry: $entry);
 		}
 
 		return $result;
 	}//end browse()
+
+	/**
+	 * A gallery entry with the installed set it matches and whether an update is offered.
+	 *
+	 * @param array<string, mixed> $entry The gallery entry.
+	 *
+	 * @return array<string, mixed> The entry with `installed` and `updateAvailable`.
+	 *
+	 * @spec openspec/specs/theme-gallery/spec.md#requirement-updates-are-offered-never-applied
+	 */
+	private function withInstalled(array $entry): array {
+		$installed = $this->installedFor(galleryId: $entry['id']);
+		$entry['installed'] = null;
+		$entry['updateAvailable'] = false;
+		if ($installed !== null) {
+			$entry['installed'] = (string)$installed['id'];
+			$entry['updateAvailable'] = (($installed['provenance']['sha256'] ?? null) !== $entry['sha256']);
+		}
+
+		return $entry;
+	}//end withInstalled()
 
 	/**
 	 * One valid index entry by id, or null when the gallery is off, unreachable or lacks it.
