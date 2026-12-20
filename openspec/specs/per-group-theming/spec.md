@@ -282,6 +282,7 @@ Every delegated choice MUST write a `token_set_changed` audit entry with the sub
 The aside of the House style per group page MUST carry a Last change card naming the most recent group theme change among the log entries the page loads: the date and time in the reader's locale, and for a delegated choice the sub-admin, the group and the old and new set; for an administrator's save of the mapping, the administrator. Without such an entry it MUST say that no group theme has changed yet. Its Open log link MUST open the log panel. The card reuses the log the page already loads and MUST NOT make a request of its own.
 
 #### Scenario: An administrator sees the latest sub-admin choice
+@e2e exclude covered by tests/vitest/admin-groups-panel.spec.js::names the latest sub-admin choice in Last change and puts Open log beside the Last change line, linking to the log panel (vitest)
 
 
 - GIVEN sub-admin `joke` changed delegated group `Team Wilgenboom` from one set to another
