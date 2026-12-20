@@ -96,7 +96,9 @@
 }
 
 /* Navigation: 264px, rows of 44px as the Ct boards draw them (the shared
- * layout reads --tq-row), the wide New contact button as the ghost. */
+ * layout reads --tq-row), the wide New contact button as the ghost. The
+ * button sits in the search bar, a compact bar, so it is 40px tall: the
+ * button-size rule wins over the board's 48px (coordinator, 20 Dec 2026). */
 :is(#content, #content-vue).app-contacts #app-navigation-vue {
 	--tq-row: 44px;
 	width: var(--thematiq-app-navigation-width, 264px);
@@ -115,7 +117,8 @@
 }
 
 :is(#content, #content-vue).app-contacts .new-contact-button-wide {
-	height: 48px;
+	height: 40px;
+	min-height: 40px;
 	width: 100%;
 	justify-content: center;
 	font-weight: 600;

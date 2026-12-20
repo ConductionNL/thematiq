@@ -729,6 +729,16 @@
 	opacity: 1;
 }
 
+/* Except where Nextcloud hides it: a field with its label inside shows the label at rest and the
+ * placeholder only on focus, so the two never draw over each other. */
+:is(#content, #content-vue).app-mail
+	:is(
+		.input-field:not(.input-field--label-outside) .input-field__input,
+		.textarea__input:not(.textarea__input--label-outside)
+	):not(:focus)::placeholder {
+	opacity: 0;
+}
+
 :is(#content, #content-vue).app-mail
 	.floating-composer
 	.message-editor

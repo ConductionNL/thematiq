@@ -227,6 +227,31 @@ export const PAGES: CorePage[] = [
 		ready: '#content-vue, #content',
 	},
 	{
+		id: 'tasks-list',
+		app: 'tasks',
+		path: '/apps/tasks/#/calendars/personal',
+		ready: '#content-vue, #content',
+	},
+	{
+		// the add field with text in it: typed, never submitted, so nothing is written
+		id: 'tasks-add-typed',
+		app: 'tasks',
+		path: '/apps/tasks/#/calendars/personal',
+		ready: '#content-vue, #content',
+		steps: async (page) => {
+			const field = page.locator('.header__input input').first()
+			if (
+				await field.waitFor({ state: 'visible', timeout: 10_000 }).then(
+					() => true,
+					() => false,
+				)
+			) {
+				await field.fill(SEED_PREFIX)
+				await page.waitForTimeout(500)
+			}
+		},
+	},
+	{
 		id: 'contacts-list',
 		app: 'contacts',
 		path: '/apps/contacts',

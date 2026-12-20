@@ -155,17 +155,30 @@ describe('conduction-new workplace bar', () => {
 	it('draws a white search field with a cobalt-600 edge and the create button in coral', () => {
 		const field = declsFor((s) =>
 			s.includes(
-				'.unified-search-menu :is(.header-menu__trigger, button, .unified-search-input__field)',
+				'.unified-search-menu :is(.header-menu__trigger, .unified-search-input__field)',
 			),
 		)
 		expect(field['background-color']).toBe(
-			'var(--conduction-new-bar-field) !important',
+			'var(--thematiq-search-fill) !important',
 		)
-		expect(field['border-radius']).toBe('6px !important')
+		expect(field['border-radius']).toBe(
+			'var(--thematiq-search-radius) !important',
+		)
+		expect(tokens['--thematiq-search-fixed']).toBe('1')
+		expect(tokens['--thematiq-search-height']).toBe('40px')
+		expect(tokens['--thematiq-search-radius']).toBe('6px')
+		expect(tokens['--thematiq-search-fill']).toBe(
+			'var(--conduction-new-bar-field)',
+		)
+		expect(tokens['--thematiq-search-border']).toBe(
+			'1px solid var(--conduction-new-bar-line)',
+		)
 		expect(tokens['--conduction-new-bar-field']).toBe('var(--c-white)')
 		expect(tokens['--conduction-new-bar-line']).toBe('var(--c-cobalt-600)')
-		const create = declsFor(ends('.thematiq-quick-add__button'))
-		expect(create.background).toBe('var(--conduction-new-bar-create)')
+		expect(tokens['--thematiq-quick-add-board']).toBe('1')
+		expect(tokens['--thematiq-quick-add-fill']).toBe(
+			'var(--conduction-new-bar-create)',
+		)
 		expect(tokens['--conduction-new-bar-create']).toBe('var(--c-coral-600)')
 	})
 
@@ -315,19 +328,22 @@ describe('conduction-new bar details (Header board)', () => {
 		expect(grid.width).toBe('22px')
 	})
 
-	it('writes Nieuw on the coral button and keeps the word as the name on a phone', () => {
-		const button = declsFor(
-			ends('.thematiq-quick-add--labelled .thematiq-quick-add__button'),
-		)
-		expect(button.padding).toBe('0 16px 0 12px')
-		expect(button['font-weight']).toBe('600')
-		expect(button.border).toBe('1px solid var(--conduction-new-bar-create)')
-		const phone = declsFor(
-			ends('.thematiq-quick-add__label'),
-			'(max-width: 512px)',
-		)
-		expect(phone['clip-path']).toBe('inset(50%)')
-		expect(phone.display).toBeUndefined()
+	it('writes Nieuw on the coral button through the shared written-button rule', () => {
+		// The plus-and-word layout and the phone fold live in
+		// css/systems/nldesign/element-overrides.css behind
+		// --thematiq-quick-add-labelled-board (quickAddLabelledBoard.spec.js);
+		// its defaults are this board's, so the set keeps only the flags.
+		expect(
+			tokenValue(
+				'css/token-overrides/conduction-new.css',
+				'--thematiq-quick-add-labelled-board',
+			),
+		).toContain('1')
+		expect(
+			declsFor(
+				ends('.thematiq-quick-add--labelled .thematiq-quick-add__button'),
+			),
+		).toEqual({})
 	})
 })
 
@@ -415,12 +431,18 @@ describe('conduction-new launchpad Today light card label', () => {
 describe('conduction-new launchpad card title mark', () => {
 	const title =
 		':root body .cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__title'
-	it('draws a 12 by 14 KNVB-orange hex 10px before a board card title', () => {
+	it('draws a 12 by 14 KNVB-orange hex 10px before the title of a card that needs action', () => {
 		const flatSel = (s) => s.replace(/\s+/g, ' ')
 		const row = declsFor((s) => flatSel(s) === title)
 		expect(row.display).toBe('flex')
 		expect(row.gap).toBe('10px')
-		const mark = declsFor((s) => flatSel(s) === `${title}::before`)
+		// Only on a card that needs the reader's action (Ruben, 20 Dec 2026).
+		expect(declsFor((s) => flatSel(s) === `${title}::before`)).toEqual({})
+		const gated = [
+			':root body .cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard.cn-widget-wrapper--needs-action .cn-widget-wrapper__title::before',
+			':root body .cn-look-board .launchpad-container .launchpad-widget--needs-action .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__title::before',
+		].join(', ')
+		const mark = declsFor((s) => flatSel(s).replace(/,\s*/g, ', ') === gated)
 		expect([mark.width, mark.height]).toEqual(['12px', '14px'])
 		expect(mark.background).toBe('var(--c-orange-knvb)')
 		expect(mark.content).toBe("''")

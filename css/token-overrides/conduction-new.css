@@ -62,11 +62,28 @@
 	--thematiq-dialog-name-font-size: 24px;
 	--thematiq-dialog-name-line-height: 1.15;
 	--thematiq-dialog-name-letter-spacing: -0.02em;
+	/* The NcDialog and NcModal titles share the board look (shared rule in
+	   css/systems/nldesign/element-overrides.css); brand: cobalt-900 ink. */
+	--thematiq-dialog-name-board: 1;
+	--thematiq-dialog-name-color: var(--conduction-color-text-strong);
 	--thematiq-dialog-actions-padding-inline: 28px;
 	--thematiq-dialog-actions-border-top: 1px solid var(--color-border);
 	--thematiq-dialog-actions-direction-narrow: column-reverse;
 	--thematiq-quick-add-labelled: 1;
+	/* Create: the bar's one orange surface (shared rule in
+	   css/systems/nldesign/element-overrides.css); brand: the orange, its ink,
+	   the 6px corner. */
+	--thematiq-quick-add-board: 1;
+	--thematiq-quick-add-size: 40px;
+	--thematiq-quick-add-radius: 6px;
+	--thematiq-quick-add-fill: var(--conduction-new-bar-create);
+	--thematiq-quick-add-ink: var(--conduction-new-bar-create-ink);
 	--thematiq-quick-add-generic-label: 1;
+	/* "Nieuw": the written variant in the board look (shared rule in
+	   css/systems/nldesign/element-overrides.css, whose defaults are this
+	   set's: 8px gap, 0 16px 0 12px, a 1px edge in the fill, 15px semibold,
+	   an 18px plus, 8px before the bell). */
+	--thematiq-quick-add-labelled-board: 1;
 	--thematiq-bell-count: 1;
 	--thematiq-notification-row-hover: var(--c-cobalt-100);
 	--conduction-new-notification-hover-ink: var(--c-cobalt-700);
@@ -100,6 +117,9 @@
 	   dark card does not reach 4.5:1. */
 	--today-first-mono: var(--conduction-typography-font-family-code);
 	--today-first-label: var(--c-cobalt-400);
+	/* The page eyebrow over a list title (board conduction/Shell), the same
+	   ink as every .cn-eyebrow of the set; cobalt-300 in the dark. */
+	--conduction-new-eyebrow-ink: var(--c-cobalt-400);
 	--thematiq-notification-text-inset: 48px;
 	--thematiq-notification-panel-width: 408px;
 	--thematiq-notification-panel-radius: 10px;
@@ -128,12 +148,18 @@
 	--conduction-new-bar-field: var(--c-white);
 	--conduction-new-bar-field-ink: var(--c-cobalt-900);
 	--conduction-new-bar-field-muted: var(--c-cobalt-400);
+	--conduction-new-bar-field-hover: var(--c-cobalt-50);
 	--conduction-new-bar-create: var(--c-coral-600);
 	--conduction-new-bar-create-ink: var(--c-white);
 	--conduction-new-bar-badge: var(--c-white);
 	--conduction-new-bar-badge-ink: var(--c-blue-cobalt);
 	--conduction-new-bar-focus: var(--c-orange-knvb);
 	--conduction-new-bar-focus-halo: var(--c-cobalt-900);
+	--thematiq-search-fixed: 1;
+	--thematiq-search-height: 40px;
+	--thematiq-search-border: 1px solid var(--conduction-new-bar-line);
+	--thematiq-search-radius: 6px;
+	--thematiq-search-fill: var(--conduction-new-bar-field);
 	--thematiq-nav-radius: 6px;
 	--thematiq-nav-active-radius: 0 6px 6px 0;
 	--thematiq-nav-row: 40px;
@@ -210,6 +236,7 @@
 		--conduction-new-board-initials-ground: var(--c-cobalt-700);
 		--conduction-new-board-initials-ink: var(--c-cobalt-100);
 		--today-first-label: var(--c-cobalt-300);
+		--conduction-new-eyebrow-ink: var(--c-cobalt-300);
 	}
 }
 
@@ -224,10 +251,23 @@
 	--conduction-new-board-initials-ground: var(--c-cobalt-700);
 	--conduction-new-board-initials-ink: var(--c-cobalt-100);
 	--today-first-label: var(--c-cobalt-300);
+	--conduction-new-eyebrow-ink: var(--c-cobalt-300);
 }
 
 :root body .cn-look-board {
 	--cn-board-hairline: var(--conduction-new-board-hairline);
+	/* The line over a list's title (board conduction/Shell "Dossiq ·
+	   Dienstverlening" over "Mijn zaken"; nextcloud-vue CnPageHeader
+	   eyebrow): an 11px IBM Plex Mono eyebrow at 500, 0.08em apart, in
+	   capitals, as the set's .cn-eyebrow. */
+	--cn-page-header-eyebrow-font-family: var(
+		--conduction-typography-font-family-code
+	);
+	--cn-page-header-eyebrow-font-size: 11px;
+	--cn-page-header-eyebrow-font-weight: 500;
+	--cn-page-header-eyebrow-letter-spacing: 0.08em;
+	--cn-page-header-eyebrow-text-transform: uppercase;
+	--cn-page-header-eyebrow-color: var(--conduction-new-eyebrow-ink);
 	--cn-board-side-heading-size: 16px;
 	--cn-board-side-heading-weight: 700;
 	--cn-board-side-heading-color: var(--conduction-new-board-side-heading-ink);
@@ -462,19 +502,22 @@
 	color: var(--conduction-new-header-current-color) !important;
 }
 
-/* The search: a white 40px field with a cobalt-600 edge and 6px corners,
-   the label and magnifier in cobalt-400. */
+/* The search: a white 40px field with a cobalt-600 edge and 6px corners.
+   Its box is the shared --thematiq-search-* rule (header-workplace.css,
+   border-box, so 40px is the whole field), the tokens sit in the :root block
+   above. The folded phone trigger takes the same tokens; the colour is the
+   brand's. The filter and clear buttons Nextcloud 35 puts INSIDE the focused
+   field are not boxes of their own: they draw only their icon (below). */
 :root
 	body:not(#body-login)
 	#header:not(#x)
 	.unified-search-menu
-	:is(.header-menu__trigger, button, .unified-search-input__field),
-:root body:not(#body-login) #header:not(#x) .unified-search__button {
-	height: 40px !important;
-	min-height: 40px !important;
-	border: 1px solid var(--conduction-new-bar-line) !important;
-	border-radius: 6px !important;
-	background-color: var(--conduction-new-bar-field) !important;
+	:is(.header-menu__trigger, .unified-search-input__field) {
+	height: var(--thematiq-search-height) !important;
+	min-height: var(--thematiq-search-height) !important;
+	border: var(--thematiq-search-border) !important;
+	border-radius: var(--thematiq-search-radius) !important;
+	background-color: var(--thematiq-search-fill) !important;
 	color: var(--conduction-new-bar-field-muted) !important;
 }
 
@@ -492,6 +535,82 @@
 
 :root body:not(#body-login) #header:not(#x) .unified-search-input__icon {
 	background-color: var(--conduction-new-bar-field-muted) !important;
+}
+
+/* The focused field's filter and clear buttons: a 32px icon on the white
+   field, no edge and no fill of their own, the icon in the field's muted ink
+   (the bar's white ink would vanish on the white field). */
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.unified-search-input__field
+	:is(.unified-search-input__filter, .unified-search-input__clear) {
+	--button-size: 32px;
+
+	width: 32px !important;
+	min-width: 32px !important;
+	height: 32px !important;
+	min-height: 32px !important;
+	border: 0 !important;
+	border-radius: 4px !important;
+	background-color: transparent !important;
+	color: var(--conduction-new-bar-field-muted) !important;
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.unified-search-input__field
+	:is(.unified-search-input__filter, .unified-search-input__clear):hover {
+	background-color: var(--conduction-new-bar-field-hover) !important;
+}
+
+/* `#header *` (the NL Design header sheet) paints every descendant in the
+   bar's white ink, so the icons in the white field (the magnifier, filter
+   and clear) take the field's muted ink on themselves as well. */
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.unified-search-input__field
+	:is(
+		.unified-search-input__resting,
+		.unified-search-input__filter,
+		.unified-search-input__clear
+	)
+	* {
+	color: var(--conduction-new-bar-field-muted) !important;
+}
+
+/* One focus ring on the search: the field draws the bar's orange ring while
+   its input has focus (click, Tab, Ctrl+K); the input inside draws none and
+   no cobalt halo, so no dark box sits around the white field. The filter and
+   clear buttons ring inside the field. */
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.unified-search-input__field
+	.unified-search-input__input:is(:focus, :focus-visible) {
+	outline: none !important;
+	box-shadow: none !important;
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.unified-search-input__field:has(.unified-search-input__input:focus) {
+	outline: 2px solid var(--conduction-new-bar-focus) !important;
+	outline-offset: 2px;
+	box-shadow: none !important;
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.unified-search-input__field
+	:is(.unified-search-input__filter, .unified-search-input__clear):focus-visible {
+	outline: 2px solid var(--conduction-new-bar-focus) !important;
+	outline-offset: -2px;
+	box-shadow: none !important;
 }
 
 :root body:not(#body-login) #header:not(#x) .unified-search-menu input {
@@ -519,84 +638,6 @@
 	.unified-search-menu
 	.header-menu__trigger.button-vue--icon-only:hover {
 	background-color: var(--conduction-new-bar-hover) !important;
-}
-
-/* Create: the bar's one orange surface. */
-:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__button {
-	width: 40px;
-	height: 40px;
-	min-height: 40px;
-	border-radius: 6px;
-	background: var(--conduction-new-bar-create);
-	color: var(--conduction-new-bar-create-ink) !important;
-}
-
-:root
-	body:not(#body-login)
-	#header:not(#x)
-	.thematiq-quick-add__button:is(:hover, :active, [aria-expanded='true']) {
-	background: var(--conduction-new-bar-create);
-	filter: brightness(0.92);
-}
-
-/* "Nieuw": the plus and the word, 40px high, 12px in before the plus and
-   16px after the word, 8px before the bell, 15px semibold. On a phone the
-   word steps back to a screen-reader label, so the button keeps its name. */
-:root body:not(#body-login) #header:not(#x) .thematiq-quick-add--labelled {
-	margin-inline-end: 8px;
-}
-
-:root
-	body:not(#body-login)
-	#header:not(#x)
-	.thematiq-quick-add--labelled
-	.thematiq-quick-add__button {
-	gap: 8px;
-	width: auto;
-	padding: 0 16px 0 12px;
-	border: 1px solid var(--conduction-new-bar-create);
-	font-size: 15px;
-	font-weight: 600;
-	white-space: nowrap;
-}
-
-:root
-	body:not(#body-login)
-	#header:not(#x)
-	.thematiq-quick-add--labelled
-	.thematiq-quick-add__button
-	> svg {
-	width: 18px;
-	height: 18px;
-	stroke-width: 2;
-}
-
-:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__label {
-	color: var(--conduction-new-bar-create-ink) !important;
-}
-
-@media (max-width: 512px) {
-	:root body:not(#body-login) #header:not(#x) .thematiq-quick-add--labelled {
-		margin-inline-end: 2px;
-	}
-
-	:root
-		body:not(#body-login)
-		#header:not(#x)
-		.thematiq-quick-add--labelled
-		.thematiq-quick-add__button {
-		width: 40px;
-		padding: 0;
-	}
-
-	:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__label {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
 }
 
 /* The bell and the contacts: white icons, cobalt-600 under the pointer. */
@@ -773,6 +814,24 @@
 	letter-spacing: -0.02em;
 }
 
+/* The page eyebrow's mark (board conduction/Shell): a 10 by 12 KNVB-orange
+   hex 8px before "Dossiq · Dienstverlening". Decoration only, so a
+   pseudo-element: a screen reader reads the line alone. */
+:is(#content, #content-vue) .cn-look-board .cn-page-header__eyebrow {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+:is(#content, #content-vue) .cn-look-board .cn-page-header__eyebrow::before {
+	content: '';
+	flex: none;
+	width: 10px;
+	height: 12px;
+	background: var(--c-orange-knvb);
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
 /* Dialogs (NcModal, NcDialog). Brand: the backdrop is a layer, never an
    rgba fill: cobalt-900 at 0.6 opacity (the mask is cleared by a token). */
 .modal-mask::before {
@@ -788,14 +847,8 @@
 	position: relative;
 }
 
-:root :is(.dialog__name, .modal-header h2) {
-	padding: var(--thematiq-dialog-name-padding);
-	color: var(--conduction-color-text-strong);
-	font-weight: 700;
-	font-size: var(--thematiq-dialog-name-font-size);
-	line-height: var(--thematiq-dialog-name-line-height);
-	letter-spacing: var(--thematiq-dialog-name-letter-spacing);
-}
+/* The title (NcDialog and NcModal header) is the shared rule behind
+   --thematiq-dialog-name-board; the set names its colour in :root above. */
 
 /* The gap, side and block padding of the action row are tokens (:root above). */
 
@@ -1449,9 +1502,13 @@
 
 /* THE CARD TITLE MARK (boards conduction/LpToday, LpCommercial and the other
    Lp boards, light and dark: .cn-wh h2 .cn-hex). A launchpad card in the
-   board look carries a 12 by 14 KNVB-orange hex 10px before its title. The
-   mark is decoration: a pseudo-element, so screen readers keep the title
-   alone. */
+   board look carries a 12 by 14 KNVB-orange hex 10px before its title, but
+   only while it holds something that needs the reader's action (a task past
+   due, a new ticket, unread mail): the card then carries
+   cn-widget-wrapper--needs-action (nextcloud-vue) or sits in a
+   launchpad-widget--needs-action (Ruben, 20 Dec 2026). The mark is
+   decoration: a pseudo-element, so screen readers keep the title alone, and
+   the card's own content says what needs doing. */
 :root
 	body
 	.cn-look-board
@@ -1467,6 +1524,13 @@
 	body
 	.cn-look-board
 	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard.cn-widget-wrapper--needs-action
+	.cn-widget-wrapper__title::before,
+:root
+	body
+	.cn-look-board
+	.launchpad-container
+	.launchpad-widget--needs-action
 	.cn-widget-wrapper--nc-dashboard
 	.cn-widget-wrapper__title::before {
 	content: '';

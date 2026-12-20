@@ -986,6 +986,29 @@
 	}
 
 	/**
+	 * Mark the popover while the Create row is drawn, so Nextcloud's own
+	 * action row (`.app-menu-actions`, drawn from `core/navigationActions`)
+	 * steps back: the Create row already offers those actions under More, and
+	 * the menu shows one create section. With the row off the mark goes and
+	 * Nextcloud's row stays, so no action is lost.
+	 *
+	 * @param {Element} grid The grid.
+	 * @param {boolean} on Whether the Create row is drawn.
+	 * @spec openspec/specs/apps-menu-create/spec.md#requirement-the-create-row-offers-what-nextcloud-offers
+	 */
+	function markCreate(grid, on) {
+		var pop = grid.closest('.app-menu__popover')
+		if (pop === null) {
+			return
+		}
+		if (on) {
+			pop.setAttribute('data-thematiq-create', '')
+		} else {
+			pop.removeAttribute('data-thematiq-create')
+		}
+	}
+
+	/**
 	 * The Create row above the footer: New document, New spreadsheet, New
 	 * presentation and New whiteboard when an installed app offers them, and
 	 * More, which unfolds every creator and every Nextcloud navigation action.
@@ -1003,6 +1026,7 @@
 			':scope > [data-thematiq-row="create-title"]',
 		)
 		if (off) {
+			markCreate(grid, false)
 			;['create-title', 'create', 'create-more'].forEach(function (key) {
 				var el = grid.querySelector(
 					':scope > [data-thematiq-row="' + key + '"]',
@@ -1014,6 +1038,7 @@
 			return
 		}
 		if (heading !== null) {
+			markCreate(grid, true)
 			fold(heading, false)
 			var drawn = grid.querySelector(':scope > [data-thematiq-row="create"]')
 			if (drawn !== null) {
@@ -1044,6 +1069,7 @@
 			var failed = function () {
 				live(text(labels, 'createFailed'))
 			}
+			markCreate(grid, true)
 			var head = row(grid, 'create-title', CREATE_ROW)
 			head.className = BLOCK + '__heading ' + BLOCK + '__create-heading'
 			var h = document.createElement('h3')

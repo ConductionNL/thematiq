@@ -203,7 +203,7 @@ async function mount({
 		...state,
 	})
 	document.head.innerHTML =
-		'<link rel="stylesheet" href="/apps/thematiq/css/custom-overrides.css?v=1">'
+		'<link rel="stylesheet" href="/apps/thematiq/runtime/css/custom-overrides.css?v=1">'
 	document.body.innerHTML = `
 		<div id="nldesign-settings" class="section">
 			<select id="nldesign-token-set-select">
@@ -1200,7 +1200,7 @@ describe('admin.js token editor', () => {
 					.querySelector('link[href*="custom-overrides"]')
 					.getAttribute('href'),
 			).toMatch(
-				/^\/apps\/thematiq\/css\/custom-overrides-custom-openwoo\.css\?v=\d+$/,
+				/^\/apps\/thematiq\/runtime\/css\/custom-overrides-custom-openwoo\.css\?v=\d+$/,
 			)
 			expect(toasts()).toContain('Theme "OpenWoo" created and applied.')
 		})
@@ -1309,12 +1309,16 @@ describe('admin.js token editor', () => {
 				document
 					.querySelector('link[href*="custom-overrides"]')
 					.getAttribute('href'),
-			).toBe('/apps/thematiq/css/custom-overrides.css?v=1')
+			).toBe('/apps/thematiq/runtime/css/custom-overrides.css?v=1')
 
 			type(row(FONT).text, 'x')
 			click(document.getElementById('nldesign-save-btn'))
 			await flush()
 			expect(window.NldesignLayerSwap.refreshStylesheets).toHaveBeenCalled()
+			// the selector it refreshes must find the link the server prints (runtime route)
+			const selector =
+				window.NldesignLayerSwap.refreshStylesheets.mock.calls.at(-1)[1]
+			expect(document.querySelectorAll(selector)).toHaveLength(1)
 		})
 
 		it("grounds the preview on the set's workspace surface, not Nextcloud's plain colour", async () => {

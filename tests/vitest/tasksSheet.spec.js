@@ -153,6 +153,37 @@ describe('tasks.css', () => {
 		)
 	})
 
+	it("draws the add field's label or its placeholder, never both in one spot", () => {
+		const placeholderShown = []
+		const labelHeld = []
+		root.walkRules((rule) => {
+			for (const sel of rule.selectors) {
+				const decls = rule.nodes.filter((n) => n.type === 'decl')
+				const opaque = decls.some(
+					(d) => d.prop === 'opacity' && Number(d.value) > 0,
+				)
+				// at rest Nextcloud hides the placeholder; only a focused field may show it
+				if (
+					sel.includes('::placeholder')
+					&& opaque
+					&& !/:focus::placeholder/.test(sel)
+				)
+					placeholderShown.push(sel)
+				// a label pinned to the centre line must stop there once Nextcloud floats it
+				if (
+					/\.input-field__label\s*$/.test(sel)
+					&& decls.some((d) => ['top', 'transform'].includes(d.prop))
+					&& !/:placeholder-shown:not\(:focus\)\s*\+\s*\.input-field__label/.test(
+						sel,
+					)
+				)
+					labelHeld.push(sel)
+			}
+		})
+		expect(placeholderShown).toEqual([])
+		expect(labelHeld).toEqual([])
+	})
+
 	it('takes every colour from a token with a Nextcloud fallback', () => {
 		const raw = []
 		root.walkDecls((decl) => {

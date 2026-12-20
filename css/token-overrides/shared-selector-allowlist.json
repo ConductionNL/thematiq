@@ -243,5 +243,40 @@
 		"selector": ":is(#content, #content-vue).cn-look-board #app-content-vue:not(.cn-app-root--page-ground *):not(#x)",
 		"set": "conduction-new",
 		"reason": "The conduction staff boards (PqCustomer, Shell and their Dark twins) lay a board-look app's white cards on the cobalt-50 workspace (#0a172f dark), where the shared rule in css/workplace-layout.css keeps one white panel for every app and set. Carried for conduction-new only, in its set file, and only for nextcloud-vue apps in the board look; launchpad's own page ground (.cn-app-root--page-ground) is left alone."
+	},
+	{
+		"selector": ":root body:not(#body-login) #header:not(#x) .unified-search-menu :is(.header-menu__trigger, .unified-search-input__field)",
+		"set": "conduction-new",
+		"reason": "conduction-new's white search box (40px, cobalt-600 edge, white fill) used to reach every button in the search menu, so Nextcloud 35's filter and clear buttons inside the focused field drew as empty white boxes. Narrowed to the field and the folded phone trigger. The shared header sheet (header-workplace.css) sits at the layout budget (tests/vitest/layoutBudget.spec.js), so the fix lives in the one set whose rules caused it (thematiq-search-focus-1220)."
+	},
+	{
+		"selector": ":root body:not(#body-login) #header:not(#x) .unified-search-input__field :is(.unified-search-input__filter, .unified-search-input__clear)",
+		"set": "conduction-new",
+		"reason": "Nextcloud 35's filter and clear buttons inside the focused search draw only their icon, in conduction-new's muted field ink: the set's bar ink is white, which vanishes on its white field. The shared header sheet (header-workplace.css) sits at the layout budget (tests/vitest/layoutBudget.spec.js), so the fix lives in the one set whose rules caused it (thematiq-search-focus-1220)."
+	},
+	{
+		"selector": ":root body:not(#body-login) #header:not(#x) .unified-search-input__field :is(.unified-search-input__filter, .unified-search-input__clear):hover",
+		"set": "conduction-new",
+		"reason": "The hover tint of the in-field filter and clear buttons on conduction-new's white search field (cobalt-50). The shared header sheet (header-workplace.css) sits at the layout budget (tests/vitest/layoutBudget.spec.js), so the fix lives in the one set whose rules caused it (thematiq-search-focus-1220)."
+	},
+	{
+		"selector": ":root body:not(#body-login) #header:not(#x) .unified-search-input__field :is( .unified-search-input__resting, .unified-search-input__filter, .unified-search-input__clear ) *",
+		"set": "conduction-new",
+		"reason": "The NL Design header sheet paints every #header descendant in the bar's ink (#header *), white on conduction-new's cobalt bar; the magnifier, filter and clear icons on the white field take the field's muted ink instead. The shared header sheet (header-workplace.css) sits at the layout budget (tests/vitest/layoutBudget.spec.js), so the fix lives in the one set whose rules caused it (thematiq-search-focus-1220)."
+	},
+	{
+		"selector": ":root body:not(#body-login) #header:not(#x) .unified-search-input__field .unified-search-input__input:is(:focus, :focus-visible)",
+		"set": "conduction-new",
+		"reason": "conduction-new's bar focus rule rings every focused input in the bar with an orange outline and a cobalt-900 halo; inside the search field that drew a dark box around the white field. The input draws no ring; the field draws the one ring. The shared header sheet (header-workplace.css) sits at the layout budget (tests/vitest/layoutBudget.spec.js), so the fix lives in the one set whose rules caused it (thematiq-search-focus-1220)."
+	},
+	{
+		"selector": ":root body:not(#body-login) #header:not(#x) .unified-search-input__field:has(.unified-search-input__input:focus)",
+		"set": "conduction-new",
+		"reason": "The one focus ring on conduction-new's search: the field draws the bar's orange ring while its input has focus (click, Tab, Ctrl+K). The shared header sheet (header-workplace.css) sits at the layout budget (tests/vitest/layoutBudget.spec.js), so the fix lives in the one set whose rules caused it (thematiq-search-focus-1220)."
+	},
+	{
+		"selector": ":root body:not(#body-login) #header:not(#x) .unified-search-input__field :is(.unified-search-input__filter, .unified-search-input__clear):focus-visible",
+		"set": "conduction-new",
+		"reason": "The in-field filter and clear buttons ring inside conduction-new's search field, without the bar's dark halo. The shared header sheet (header-workplace.css) sits at the layout budget (tests/vitest/layoutBudget.spec.js), so the fix lives in the one set whose rules caused it (thematiq-search-focus-1220)."
 	}
 ]

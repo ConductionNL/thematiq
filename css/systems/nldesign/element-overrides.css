@@ -1486,6 +1486,29 @@ body:not(#body-login) #notifications .header-menu__wrapper {
 	}
 }
 
+/* DIALOG TITLE: `--thematiq-dialog-name-board: 1` (20 Dec 2026, from
+ * conduction-new, board conduction/Dialog). The title of NcDialog
+ * (.dialog__name) and of an NcModal header (.modal-header h2) in one look:
+ * the padding, size, line height and tracking tokens theme.css already reads
+ * for .dialog__name, now also on the NcModal header, plus the colour and
+ * weight as tokens (--thematiq-dialog-name-color, defaults Nextcloud's main
+ * text, and --thematiq-dialog-name-font-weight, default 700). Same weight
+ * (0,2,1) as theme.css's rule and later in the stack, so it wins there.
+ * tests/vitest/dialogNameBoard.spec.js holds it. */
+@container style(--thematiq-dialog-name-board: 1) {
+	:root :is(.dialog__name, .modal-header h2) {
+		padding: var(--thematiq-dialog-name-padding, 0);
+		color: var(--thematiq-dialog-name-color, var(--color-main-text));
+		font-weight: var(--thematiq-dialog-name-font-weight, 700);
+		font-size: var(--thematiq-dialog-name-font-size, 21px);
+		line-height: var(
+			--thematiq-dialog-name-line-height,
+			var(--default-clickable-area)
+		);
+		letter-spacing: var(--thematiq-dialog-name-letter-spacing, normal);
+	}
+}
+
 /* NAVIGATION LIST AND ROWS: `--thematiq-nav-locked: 1` (19 Dec 2026, from
  * conduction-new). The shell canon (workplace-layout.css) draws the rows from
  * --thematiq-nav-row and --thematiq-nav-radius without !important, so
@@ -1569,5 +1592,118 @@ body:not(#body-login) #notifications .header-menu__wrapper {
 			var(--thematiq-field-focus-resolved) !important;
 		outline-offset: var(--thematiq-field-focus-ring-offset, 2px) !important;
 		box-shadow: none !important;
+	}
+}
+
+/* CREATE BUTTON: `--thematiq-quick-add-board: 1` (20 Dec 2026, from
+ * conduction-new, board conduction/DqHeader). The bar's create button
+ * (js/header-create.js) as one filled block instead of the light-tint circle
+ * of css/header-workplace.css: size, corner, fill and ink from tokens
+ * (--thematiq-quick-add-size, default 40px; -radius; -fill, default the
+ * primary; -ink; -hover-fill, default the fill; -hover-filter, default
+ * brightness(0.92) on hover, press and open). Here and not in
+ * header-workplace.css, which a Files or Deck page pays for
+ * (tests/vitest/layoutBudget.spec.js). The `:not(#x)` outranks that sheet's
+ * rule, which loads later. tests/vitest/quickAddBoard.spec.js holds it. */
+@container style(--thematiq-quick-add-board: 1) {
+	:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__button {
+		width: var(--thematiq-quick-add-size, 40px);
+		height: var(--thematiq-quick-add-size, 40px);
+		min-height: var(--thematiq-quick-add-size, 40px);
+		border-radius: var(
+			--thematiq-quick-add-radius,
+			var(--thematiq-icon-radius, 22px)
+		);
+		background: var(--thematiq-quick-add-fill, var(--color-primary-element));
+		color: var(
+			--thematiq-quick-add-ink,
+			var(--color-primary-element-text)
+		) !important;
+	}
+
+	:root
+		body:not(#body-login)
+		#header:not(#x)
+		.thematiq-quick-add__button:is(:hover, :active, [aria-expanded='true']) {
+		background: var(
+			--thematiq-quick-add-hover-fill,
+			var(--thematiq-quick-add-fill, var(--color-primary-element))
+		);
+		filter: var(--thematiq-quick-add-hover-filter, brightness(0.92));
+	}
+}
+
+/* WRITTEN CREATE BUTTON: `--thematiq-quick-add-labelled-board: 1` (20 Dec
+ * 2026, from conduction-new, board conduction/DqHeader). The plus and the
+ * word ("Nieuw", js/header-create.js under `--thematiq-quick-add-labelled`)
+ * on the filled block above: gap, padding, edge, type, plus size and the
+ * space before the bell from tokens, their defaults the board's. On a phone
+ * the word steps back to a screen-reader label, so the button keeps its name
+ * and is a square again. tests/vitest/quickAddLabelledBoard.spec.js holds it. */
+@container style(--thematiq-quick-add-labelled-board: 1) {
+	:root body:not(#body-login) #header:not(#x) .thematiq-quick-add--labelled {
+		margin-inline-end: var(--thematiq-quick-add-labelled-end-space, 8px);
+	}
+
+	:root
+		body:not(#body-login)
+		#header:not(#x)
+		.thematiq-quick-add--labelled
+		.thematiq-quick-add__button {
+		gap: var(--thematiq-quick-add-labelled-gap, 8px);
+		width: auto;
+		padding: var(--thematiq-quick-add-labelled-padding, 0 16px 0 12px);
+		border: var(
+			--thematiq-quick-add-labelled-border,
+			1px solid var(--thematiq-quick-add-fill, var(--color-primary-element))
+		);
+		font-size: var(--thematiq-quick-add-labelled-font-size, 15px);
+		font-weight: var(--thematiq-quick-add-labelled-font-weight, 600);
+		white-space: nowrap;
+	}
+
+	:root
+		body:not(#body-login)
+		#header:not(#x)
+		.thematiq-quick-add--labelled
+		.thematiq-quick-add__button
+		> svg {
+		width: var(--thematiq-quick-add-labelled-icon-size, 18px);
+		height: var(--thematiq-quick-add-labelled-icon-size, 18px);
+		stroke-width: 2;
+	}
+
+	:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__label {
+		color: var(
+			--thematiq-quick-add-ink,
+			var(--color-primary-element-text)
+		) !important;
+	}
+
+	@media (max-width: 512px) {
+		:root body:not(#body-login) #header:not(#x) .thematiq-quick-add--labelled {
+			margin-inline-end: var(
+				--thematiq-quick-add-labelled-phone-end-space,
+				2px
+			);
+		}
+
+		:root
+			body:not(#body-login)
+			#header:not(#x)
+			.thematiq-quick-add--labelled
+			.thematiq-quick-add__button {
+			width: var(--thematiq-quick-add-size, 40px);
+			padding: 0;
+		}
+
+		:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__label {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
 	}
 }
