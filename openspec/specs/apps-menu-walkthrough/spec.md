@@ -41,6 +41,7 @@ TqMenuTourPin, TqMenuTourNew, TqMenuTourSettings.
 - AND the card MUST read "Step 1 of 6" on the first step
 
 #### Scenario: The copy is in Dutch for a Dutch person
+@e2e exclude covered by tests/vitest/menuWalkthroughDutch.spec.js::titles the pin step "Zet een app vast in de bovenbalk" for a Dutch person (vitest)
 - GIVEN a person whose language is Dutch
 - WHEN the tour shows the pin step
 - THEN its title MUST read "Zet een app vast in de bovenbalk"
