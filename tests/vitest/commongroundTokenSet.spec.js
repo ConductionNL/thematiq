@@ -440,6 +440,24 @@ describe('commonground: the palette', () => {
 		}
 	})
 
+	it('fills only the footer button with the accent, with the accent text on it (board PtFooter .g-btn-y)', () => {
+		expect(LIGHT['--nldesign-website-footer-cta-background-color']).toBe(
+			'var(--nldesign-color-accent)',
+		)
+		expect(LIGHT['--nldesign-website-footer-cta-border-color']).toBe(
+			'var(--nldesign-color-accent)',
+		)
+		expect(LIGHT['--nldesign-website-footer-cta-color']).toBe(
+			'var(--nldesign-color-accent-text)',
+		)
+		expect(
+			ratio(
+				LIGHT['--nldesign-color-accent-text'],
+				LIGHT['--nldesign-color-accent'],
+			),
+		).toBeGreaterThan(6.4)
+	})
+
 	it('marks the selected entry with the navy and counts in a navy badge with white', () => {
 		expect(
 			LIGHT['--nldesign-component-navigation-active-background-color'],

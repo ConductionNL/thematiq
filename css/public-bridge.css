@@ -1506,6 +1506,9 @@
 	--thematiq-website-footer-padding-block-start: var(
 		--nldesign-website-footer-padding-block-start
 	);
+	--thematiq-website-footer-padding-block-end: var(
+		--nldesign-website-footer-padding-block-end
+	);
 	--thematiq-website-lockup-font-size: var(--nldesign-website-lockup-font-size);
 	--thematiq-website-lockup-gap: var(--nldesign-website-lockup-gap);
 	--thematiq-website-lockup-rule-color: var(--nldesign-website-lockup-rule-color);
@@ -1957,6 +1960,19 @@
 	--thematiq-website-footer-cta-padding-block: var(
 		--nldesign-website-footer-cta-padding-block
 	);
+	--thematiq-website-footer-cta-padding-inline: var(
+		--nldesign-website-footer-cta-padding-inline
+	);
+	--thematiq-website-footer-cta-border-width: var(
+		--nldesign-website-footer-cta-border-width
+	);
+	--thematiq-website-footer-cta-border-color: var(
+		--nldesign-website-footer-cta-border-color
+	);
+	--thematiq-website-footer-cta-background-color: var(
+		--nldesign-website-footer-cta-background-color
+	);
+	--thematiq-website-footer-cta-color: var(--nldesign-website-footer-cta-color);
 	--thematiq-website-footer-description-font-weight: var(
 		--nldesign-website-footer-description-font-weight
 	);

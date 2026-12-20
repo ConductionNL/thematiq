@@ -262,6 +262,23 @@
 	 * "Contact" starts at x 501.5. */
 	--nldesign-website-footer-brand-column-width: 1.4fr;
 	--nldesign-website-footer-column-gap: 40px;
+	/* The footer's space (board commonground/PtFooter): 48px above the
+	 * columns under the 4px seam, 40px below them. */
+	--nldesign-website-footer-padding-block-start: 48px;
+	--nldesign-website-footer-padding-block-end: 40px;
+	/* The footer's button (board PtFooter .g-btn-y): the accent, filled
+	 * yellow with a 1px yellow edge, 44px high, 0 20px, in 700, the one
+	 * control the boards paint yellow. Its text is the navy the
+	 * board's class names (6.4:1 on the yellow); the board's .g-foot a rule
+	 * repaints it white, which is 1.9:1 and fails WCAG 1.4.3, so the navy
+	 * stays. */
+	--nldesign-website-footer-cta-min-height: 44px;
+	--nldesign-website-footer-cta-padding-inline: 20px;
+	--nldesign-website-footer-cta-font-weight: 700;
+	--nldesign-website-footer-cta-border-width: 1px;
+	--nldesign-website-footer-cta-border-color: var(--nldesign-color-accent);
+	--nldesign-website-footer-cta-background-color: var(--nldesign-color-accent);
+	--nldesign-website-footer-cta-color: var(--nldesign-color-accent-text);
 	/* The portal's text boxes and selects (board .g-field on PtSignIn,
 	 * PtTickets, PtOrder): 44px high with 15px text, where the bridge's
 	 * default is 48px and 16px. */
