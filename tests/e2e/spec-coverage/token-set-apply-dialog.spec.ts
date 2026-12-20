@@ -426,8 +426,7 @@ test.describe('token-set-apply-dialog', () => {
 	// Covered by token-set-apply-confirm.spec.ts (applies, then restores the token set and overrides).
 
 	// Scenario: Applied values appear in editor forms
-	// @e2e exclude openspec/specs/token-set-apply-dialog/spec.md#applied-values-appear-in-editor-forms
-	// Depends on Apply being clicked — see above.
+	// Covered by token-set-apply-confirm.spec.ts (each applied row: value and custom badge).
 
 	// Scenario: Apply merges with existing custom overrides
 	// Covered by token-set-apply-confirm.spec.ts (seeds --color-error on utrecht, applies, reads it back).

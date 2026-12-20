@@ -188,4 +188,69 @@ test.describe('token-set apply dialog: Apply', () => {
 			},
 		)
 	})
+	// @e2e token-set-apply-dialog::applied-values-appear-in-editor-forms
+	test('shows every applied value in its editor row with the custom badge', async ({
+		browser,
+		page,
+	}) => {
+		await withThemeState(
+			browser,
+			{ tokenSet: 'rijkshuisstijl', overrides: {} },
+			async () => {
+				await page.goto(THEMING_URL)
+				await page.waitForSelector(SELECT, { timeout: 30_000 })
+				await dismissSyncOffer(page)
+				await page.locator(SELECT).selectOption('utrecht')
+				const dialog = page.locator(DIALOG)
+				await expect(dialog).toBeVisible({ timeout: 15_000 })
+				const post = page.waitForRequest(
+					(r) =>
+						r.method() === 'POST'
+						&& r.url().includes('/apps/thematiq/settings/overrides'),
+					{ timeout: 20_000 },
+				)
+				await dialog.locator('.nldesign-dialog-confirm').first().click()
+				const sent: Record<string, string> =
+					JSON.parse((await post).postData() ?? '{}').overrides ?? {}
+				await expect(dialog).not.toBeVisible({ timeout: 20_000 })
+
+				await page.goto(THEMING_URL + '#tokens')
+				await page.reload()
+				await page.waitForSelector(
+					'#nldesign-token-editor .nldesign-token-editor',
+					{ state: 'attached', timeout: 30_000 },
+				)
+				const rows = await page.evaluate((tokens: string[]) => {
+					return tokens
+						.map((name) => {
+							const row = document.querySelector(
+								`[data-token-row="${name}"]`,
+							)
+							if (row === null) return null
+							const input = row.querySelector<HTMLInputElement>(
+								`input[data-token="${name}"]:not([type="color"]), select[data-token="${name}"]`,
+							)
+							return {
+								name,
+								value: (input?.value ?? '').trim().toLowerCase(),
+								badge:
+									row.querySelector('.nldesign-token-custom-badge')
+									!== null,
+							}
+						})
+						.filter((r) => r !== null)
+				}, Object.keys(sent))
+				expect(
+					rows.length,
+					'applied tokens drawn in the editor',
+				).toBeGreaterThan(0)
+				for (const row of rows) {
+					expect(row!.value, row!.name).toBe(
+						sent[row!.name].trim().toLowerCase(),
+					)
+					expect(row!.badge, `${row!.name} custom badge`).toBe(true)
+				}
+			},
+		)
+	})
 })
