@@ -115,9 +115,13 @@ The settings panel MUST include a preview box that shows the visual effect of th
 - AND the update MUST happen without a full page reload
 
 #### Scenario: Preview reflects Rijkshuisstijl defaults for unknown sets
-- GIVEN the admin selects a token set that is not in the hardcoded `tokenSetColors` map
+@e2e exclude a pure function of the set's manifest entry; tests/vitest/tokenTransforms.spec.js (vitest, 'falls back to a neutral dark when there is no theming metadata') asserts the fallback, and admin.js calls the same helper (its inline copy mirrors it).
+- GIVEN the admin selects a token set whose manifest entry carries no `theming.primary_color`
+  (the hardcoded `tokenSetColors` map is gone; the preview reads each set's own theming)
 - WHEN the preview renders
-- THEN it MUST fall back to Rijkshuisstijl default colors (#154273 primary, #ffffff text)
+- THEN it MUST fall back to a neutral dark primary (`#333333`, hover 10% darker) with `#ffffff`
+  text, not to any one organisation's colour (the title keeps its old name so the scenario id
+  stays stable)
 
 #### Scenario: The preview shows the app shell navigation
 - GIVEN the settings panel is loaded with the App view of the preview
@@ -446,6 +450,7 @@ core branding follow the instance default set, not the group set. Rendering an e
 - AND each row MUST show the group display name and the token set name in its selects
 
 #### Scenario: Admin adds, reorders, and saves a mapping
+@e2e exclude saving a group mapping re-themes every member of those groups on the shared instance; tests/vitest/admin-group-theming.spec.js (vitest, 'adds a mapping, saves it, moves it up, saves the order and reloads in that order') drives the panel through admin.js end to end, including the disabled move buttons of the unsaved row and a fresh panel load.
 
 - GIVEN the admin adds a row mapping `gemeente-b` to `utrecht`
 - AND the new row's move-up and move-down buttons are disabled while it is not saved yet (a row

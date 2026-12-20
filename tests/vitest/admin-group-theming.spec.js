@@ -427,6 +427,100 @@ describe('admin.js group theming section', () => {
 		).toContain('saved')
 	})
 
+	/**
+	 * @spec openspec/specs/admin-settings/spec.md#admin-adds-reorders-and-saves-a-mapping
+	 */
+	it('adds a mapping, saves it, moves it up, saves the order and reloads in that order', async () => {
+		buildDom()
+		let stored = [{ group: 'gemeente-a', tokenSet: 'amsterdam' }]
+		const posted = []
+		global.fetch = vi.fn((url, options) => {
+			const method = (options && options.method) || 'GET'
+			if (url.indexOf('/settings/group-theming') !== -1 && method === 'POST') {
+				const body = JSON.parse(options.body)
+				posted.push(body.mapping)
+				stored = body.mapping
+				return Promise.resolve({
+					ok: true,
+					status: 200,
+					json: () => Promise.resolve({ status: 'ok', mapping: stored }),
+				})
+			}
+			if (url.indexOf('/settings/group-theming') !== -1) {
+				return Promise.resolve({
+					ok: true,
+					status: 200,
+					json: () =>
+						Promise.resolve({
+							mapping: stored,
+							groups: GROUPS,
+							tokenSets: TOKEN_SETS,
+						}),
+				})
+			}
+			return Promise.resolve({
+				ok: true,
+				status: 200,
+				json: () => Promise.resolve({}),
+			})
+		})
+		await loadAdminScript()
+
+		document.getElementById('nldesign-group-theming-add').click()
+		let rows = document.querySelectorAll('.nldesign-group-theming-row')
+		expect(rows.length).toBe(2)
+		const added = rows[1]
+		expect(added.querySelector('.nldesign-group-theming-move-up').disabled).toBe(
+			true,
+		)
+		expect(
+			added.querySelector('.nldesign-group-theming-move-down').disabled,
+		).toBe(true)
+
+		const search = added.querySelector('[data-field="group"]')
+		search.value = 'Gemeente B'
+		search.dispatchEvent(new window.Event('input', { bubbles: true }))
+		const option = Array.from(
+			added.querySelectorAll('.nldesign-group-theming-search__option'),
+		).find((li) => li.textContent === 'Gemeente B')
+		option.dispatchEvent(new window.MouseEvent('mousedown', { bubbles: true }))
+		const set = added.querySelector('[data-field="tokenSet"]')
+		set.value = 'utrecht'
+		set.dispatchEvent(new window.Event('change', { bubbles: true }))
+
+		document.getElementById('nldesign-group-theming-save').click()
+		await flush()
+		expect(posted[0]).toEqual([
+			{ group: 'gemeente-a', tokenSet: 'amsterdam' },
+			{ group: 'gemeente-b', tokenSet: 'utrecht' },
+		])
+
+		rows = document.querySelectorAll('.nldesign-group-theming-row')
+		const up = rows[1].querySelector('.nldesign-group-theming-move-up')
+		expect(up.disabled).toBe(false)
+		up.click()
+		document.getElementById('nldesign-group-theming-save').click()
+		await flush()
+
+		expect(posted[1]).toEqual([
+			{ group: 'gemeente-b', tokenSet: 'utrecht' },
+			{ group: 'gemeente-a', tokenSet: 'amsterdam' },
+		])
+		expect(
+			document.getElementById('nldesign-group-theming-feedback').textContent,
+		).toContain('saved')
+
+		// A fresh panel reads the stored order back.
+		buildDom()
+		await loadAdminScript()
+		rows = document.querySelectorAll('.nldesign-group-theming-row')
+		expect(
+			Array.from(rows).map(
+				(row) => row.querySelector('[data-field="tokenSet"]').value,
+			),
+		).toEqual(['utrecht', 'amsterdam'])
+	})
+
 	it('surfaces a 422 validation error per entry without resetting the rows', async () => {
 		buildDom()
 		installFetchRouter([
