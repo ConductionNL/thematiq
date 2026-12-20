@@ -205,6 +205,35 @@ class CustomTokenSetServiceTest extends TestCase {
 	}//end testAShippedNameIsStoredUnderTheCustomPrefix()
 
 	/**
+	 * Scenario: A smuggled second declaration never reaches the served file. The
+	 * fragment after the semicolon is not a custom property, so the parser drops
+	 * it and the stored file carries the primary as `red` and nothing else.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testASmuggledSecondDeclarationNeverReachesTheServedFile(): void {
+		$css = ':root { --nldesign-color-primary: red; background: url(https://evil.example/x.png); }';
+		$declarations = (new CssParserService())->parseRootBlock(css: $css);
+
+		$result = $this->service->store(
+			set: new NewCustomTokenSet(
+				fields: [
+					'displayName' => 'Gemeente Voorbeeld',
+					'description' => '',
+					'declarations' => $declarations,
+				]
+			)
+		);
+
+		$served = (string)file_get_contents($this->appDir . '/css/tokens/' . $result['id'] . '.css');
+		$this->assertStringContainsString(needle: '--nldesign-color-primary: red;', haystack: $served);
+		$this->assertStringNotContainsString(needle: 'background', haystack: $served);
+		$this->assertStringNotContainsString(needle: 'evil.example', haystack: $served);
+	}//end testASmuggledSecondDeclarationNeverReachesTheServedFile()
+
+	/**
 	 * A DTCG import's declared package version is persisted verbatim in the
 	 * manifest and returned by list().
 	 *

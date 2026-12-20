@@ -193,6 +193,25 @@ describe('admin.js token editor in the dark theme', () => {
 		expect(document.body.hasAttribute('data-theme-light')).toBe(false)
 	})
 
+	it("shows the set's dark value on a token nobody overrode, and says derived where the set gives none", async () => {
+		await mount()
+
+		const darkLine = (name) =>
+			document.querySelector(
+				'[data-token-row="' + name + '"] .nldesign-token-dark',
+			)
+		// The dark variant gives a value: a swatch carries it.
+		expect(
+			darkLine(HOVER).querySelector('.nldesign-color-swatch-fill').style
+				.background,
+		).toBe('rgb(41, 41, 41)')
+		// The dark variant leaves the token out: no swatch, the placeholder says derived.
+		expect(darkLine(BASE).querySelector('.nldesign-color-swatch')).toBeNull()
+		expect(darkLine(BASE).querySelector('.nldesign-dark-text').placeholder).toBe(
+			'Derived from the light value',
+		)
+	})
+
 	it("names Nextcloud's own light value under the row, as the main field holds it", async () => {
 		await mount()
 

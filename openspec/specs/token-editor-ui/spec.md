@@ -208,6 +208,7 @@ the saved light value.
 - AND saving MUST store that value as the dark override
 
 #### Scenario: A token nobody overrode shows the set's dark value
+@e2e exclude covered by tests/vitest/admin-token-editor-dark-and-lock.spec.js::admin.js token editor in the dark theme shows the set's dark value on a token nobody overrode, and says derived where the set gives none (vitest)
 - GIVEN the Zuiddrecht set is active and nobody overrode "Background hover"
 - WHEN the row renders
 - THEN its dark line MUST show a swatch and the value the set's dark variant gives the token it maps to (`--nldesign-color-background-hover`)
