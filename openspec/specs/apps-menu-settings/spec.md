@@ -587,6 +587,7 @@ Boards: AppMenuBarTitles, AppMenuPin, TqLayout.
 - AND focusing the Deck pin MUST NOT show a tooltip
 
 #### Scenario: The classic menu keeps its text labels
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testMenuLabelsLoadWithTheClassicMenuStyleUnderTheWorkplaceHeader (phpunit) and tests/vitest/menuLabelsWaffle.spec.js::keeps every grid tile label visible, matched outside #header (vitest)
 - GIVEN `topBarTitles` on and the classic menu style
 - WHEN a person opens Files
 - THEN Nextcloud's apps menu MUST show the app names

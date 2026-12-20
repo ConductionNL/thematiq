@@ -1796,6 +1796,26 @@ class CssInjectionServiceTest extends TestCase {
 	}//end testMenuLabelsLoadFromTopBarTitlesWithTheClassicHeader()
 
 	/**
+	 * On the workplace header with the classic menu style, Nextcloud's own apps menu is on the page,
+	 * so Show titles in the top bar gives it its names.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-show-titles-in-the-top-bar-is-a-theming-choice-of-the-administrator-req-tqmt-005
+	 *
+	 * @return void
+	 */
+	public function testMenuLabelsLoadWithTheClassicMenuStyleUnderTheWorkplaceHeader(): void {
+		$this->configureAppValues(overrides: ['token_set' => 'zuiddrecht', 'menu.topBarTitles' => 'true', 'menu.style' => '"classic"']);
+		$this->configureLayoutSet(meta: ['layout' => ['workplace_layout' => 'light', 'header_style' => 'workplace']]);
+
+		$styleLog = [];
+		$linkLog = [];
+		$this->buildService(styleLog: $styleLog, fontLog: $linkLog)->inject(context: 'user', appId: 'files');
+
+		$this->assertTrue(condition: $this->linksStylesheet(linkLog: $linkLog, file: 'show-menu-labels'));
+		$this->assertTrue(condition: $this->linksStylesheet(linkLog: $linkLog, file: 'header-workplace'));
+	}//end testMenuLabelsLoadWithTheClassicMenuStyleUnderTheWorkplaceHeader()
+
+	/**
 	 * A Deck page with the light layout links only Deck's own sheet, after the
 	 * workplace layout; a Files page links none of the app sheets.
 	 *
