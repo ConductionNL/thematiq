@@ -190,6 +190,21 @@ class AppMenuSettingsController extends Controller {
 			return new JSONResponse(['error' => 'invalid', 'field' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
+		$this->auditPolicyChange(before: $before);
+
+		return new JSONResponse(
+			['defaults' => array_merge($this->settings->base(), $this->settings->defaults()), 'policy' => $this->settings->policy()->all()]
+		);
+	}//end saveDefaults()
+
+	/**
+	 * Write an audit line when saving the defaults changed the stored menu policy.
+	 *
+	 * @param array<string, mixed> $before The stored policy before the save.
+	 *
+	 * @return void
+	 */
+	private function auditPolicyChange(array $before): void {
 		$after = $this->settings->policy()->stored();
 		if ($after !== $before) {
 			$this->audit?->log(
@@ -197,11 +212,7 @@ class AppMenuSettingsController extends Controller {
 				context: ['key' => AppMenuPolicy::KEY, 'old' => self::policyJson(policy: $before), 'new' => self::policyJson(policy: $after)]
 			);
 		}
-
-		return new JSONResponse(
-			['defaults' => array_merge($this->settings->base(), $this->settings->defaults()), 'policy' => $this->settings->policy()->all()]
-		);
-	}//end saveDefaults()
+	}//end auditPolicyChange()
 
 	/**
 	 * A stored policy as the audit trail shows it, `{}` when every key is free.

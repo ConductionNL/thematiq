@@ -115,10 +115,24 @@ class AppMenuListState {
 			return $state;
 		}
 
+		return array_merge($state, $this->settingsState(userId: $userId, l: $l));
+	}//end personState()
+
+	/**
+	 * The person's state from the menu settings: order, pins, configured external apps, the rest.
+	 *
+	 * @param string|null $userId The signed-in person, null when anonymous.
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<string, mixed> The state.
+	 */
+	private function settingsState(?string $userId, IL10N $l): array {
 		$settings = $this->settings->effective(userId: $userId);
-		$state['order'] = $settings['order'];
-		$state['pins'] = $settings['pinned'];
-		$state['external'] = $this->withConfigured(apps: $settings['externalApps'], l: $l);
+		$state = [
+			'order' => $settings['order'],
+			'pins' => $settings['pinned'],
+			'external' => $this->withConfigured(apps: $settings['externalApps'], l: $l),
+		];
 		if ($state['external'] === null) {
 			unset($state['external']);
 		}
@@ -127,7 +141,7 @@ class AppMenuListState {
 		$state['settings'] = $settings;
 
 		return $state;
-	}//end personState()
+	}//end settingsState()
 
 	/**
 	 * The menu's texts in the request's language.
