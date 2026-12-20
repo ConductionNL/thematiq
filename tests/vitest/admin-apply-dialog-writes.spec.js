@@ -286,6 +286,23 @@ describe('admin.js: confirming the token-set apply dialog', () => {
 		)
 	})
 
+	it("shows the value the page resolves today in the current column, beside the new set's value", async () => {
+		// What custom-overrides.css puts on the page: the resolved value, not the set file's.
+		document.documentElement.style.setProperty(
+			'--color-primary-element',
+			'#aa0000',
+		)
+		await openOnEpe()
+
+		const cells = checkbox('--color-primary-element')
+			.closest('tr')
+			.querySelectorAll('td')
+		const texts = Array.from(cells).map((cell) => cell.textContent)
+		expect(texts[2]).toContain('#aa0000')
+		expect(texts[3]).toContain('#cc0000')
+		expect(texts[2]).not.toContain('#cc0000')
+	})
+
 	it('shows no typeface banner for a set whose family loads', async () => {
 		await openOnEpe()
 

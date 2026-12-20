@@ -34,6 +34,7 @@ The dialog MUST compare the resolved current values — what the browser is actu
 - AND the 36 unchanged tokens MUST NOT appear in the dialog
 
 #### Scenario: Current value is from custom-overrides.css
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::shows the value the page resolves today in the current column, beside the new set's value (vitest)
 - GIVEN `custom-overrides.css` sets `--color-primary: #AA0000`
 - AND the new token set (utrecht) would contribute `--color-primary: #CC0000` (via the --nldesign-* mapping chain)
 - WHEN the dialog opens
