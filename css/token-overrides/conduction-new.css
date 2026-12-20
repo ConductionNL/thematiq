@@ -138,6 +138,11 @@
 	--conduction-new-bar-badge-ink: var(--c-blue-cobalt);
 	--conduction-new-bar-focus: var(--c-orange-knvb);
 	--conduction-new-bar-focus-halo: var(--c-cobalt-900);
+	--thematiq-search-fixed: 1;
+	--thematiq-search-height: 40px;
+	--thematiq-search-border: 1px solid var(--conduction-new-bar-line);
+	--thematiq-search-radius: 6px;
+	--thematiq-search-fill: var(--conduction-new-bar-field);
 	--thematiq-nav-radius: 6px;
 	--thematiq-nav-active-radius: 0 6px 6px 0;
 	--thematiq-nav-row: 40px;
@@ -466,19 +471,21 @@
 	color: var(--conduction-new-header-current-color) !important;
 }
 
-/* The search: a white 40px field with a cobalt-600 edge and 6px corners,
-   the label and magnifier in cobalt-400. */
+/* The search: a white 40px field with a cobalt-600 edge and 6px corners.
+   Its box is the shared --thematiq-search-* rule (header-workplace.css,
+   border-box, so 40px is the whole field), the tokens sit in the :root block
+   above. The buttons Nextcloud puts in and on the field (filter, clear, the
+   folded phone trigger) take the same tokens; the colour is the brand's. */
 :root
 	body:not(#body-login)
 	#header:not(#x)
 	.unified-search-menu
-	:is(.header-menu__trigger, button, .unified-search-input__field),
-:root body:not(#body-login) #header:not(#x) .unified-search__button {
-	height: 40px !important;
-	min-height: 40px !important;
-	border: 1px solid var(--conduction-new-bar-line) !important;
-	border-radius: 6px !important;
-	background-color: var(--conduction-new-bar-field) !important;
+	:is(.header-menu__trigger, button, .unified-search-input__field) {
+	height: var(--thematiq-search-height) !important;
+	min-height: var(--thematiq-search-height) !important;
+	border: var(--thematiq-search-border) !important;
+	border-radius: var(--thematiq-search-radius) !important;
+	background-color: var(--thematiq-search-fill) !important;
 	color: var(--conduction-new-bar-field-muted) !important;
 }
 

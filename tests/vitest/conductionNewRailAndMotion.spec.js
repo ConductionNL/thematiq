@@ -159,9 +159,20 @@ describe('conduction-new workplace bar', () => {
 			),
 		)
 		expect(field['background-color']).toBe(
-			'var(--conduction-new-bar-field) !important',
+			'var(--thematiq-search-fill) !important',
 		)
-		expect(field['border-radius']).toBe('6px !important')
+		expect(field['border-radius']).toBe(
+			'var(--thematiq-search-radius) !important',
+		)
+		expect(tokens['--thematiq-search-fixed']).toBe('1')
+		expect(tokens['--thematiq-search-height']).toBe('40px')
+		expect(tokens['--thematiq-search-radius']).toBe('6px')
+		expect(tokens['--thematiq-search-fill']).toBe(
+			'var(--conduction-new-bar-field)',
+		)
+		expect(tokens['--thematiq-search-border']).toBe(
+			'1px solid var(--conduction-new-bar-line)',
+		)
 		expect(tokens['--conduction-new-bar-field']).toBe('var(--c-white)')
 		expect(tokens['--conduction-new-bar-line']).toBe('var(--c-cobalt-600)')
 		const create = declsFor(ends('.thematiq-quick-add__button'))
