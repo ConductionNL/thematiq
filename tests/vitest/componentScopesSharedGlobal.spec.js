@@ -222,4 +222,30 @@ describe('component-tokens: two components sharing one global move independently
 			expect(fill(button, rootValues)).toBe(BRAND)
 		}
 	})
+
+	it('the scope does not need to outrank the brand layer: a token wins over an !important global on :root without !important of its own', () => {
+		// custom-overrides.css declares the global on :root with !important;
+		// importance only ranks declarations on the same element, and the
+		// button inherits nothing it declares itself.
+		const ADMIN = 'rgb(9, 9, 9)'
+		const TOKEN = 'rgb(0, 120, 0)'
+		const rootValues = new Map([
+			['--color-primary-element', ADMIN],
+			['--nldesign-component-button-primary-action-background-color', TOKEN],
+		])
+		const { appButtons } = pages()
+		for (const button of appButtons) {
+			expect(fill(button, rootValues)).toBe(TOKEN)
+		}
+
+		const important = []
+		ast.walkRules((rule) => {
+			rule.walkDecls('--color-primary-element', (decl) => {
+				if (decl.important) {
+					important.push(rule.selector)
+				}
+			})
+		})
+		expect(important).toEqual([])
+	})
 })

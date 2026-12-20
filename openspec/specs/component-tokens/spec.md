@@ -301,6 +301,7 @@ other.
 - THEN every component MUST resolve to the same value it had before this layer existed
 
 #### Scenario: The scope does not need to outrank the brand layer
+@e2e exclude covered by tests/vitest/componentScopesSharedGlobal.spec.js::the scope does not need to outrank the brand layer: a token wins over an !important global on :root without !important of its own (vitest)
 - GIVEN `custom-overrides.css` declares a global at `:root` with `!important`
 - AND a component scope declares the same variable on the component's root
 - WHEN the component is rendered
