@@ -371,6 +371,7 @@ render disabled.
 - THEN the previously stored per-component values MUST take effect again
 
 #### Scenario: Only the tokens the primary owns are locked
+@e2e exclude covered by tests/vitest/admin-token-editor.spec.js::locks only the primary-owned component rows; radius, weight, duration and the brand stay editable (vitest; the brand rows sit behind the separate base-token opt-in, which the test takes first)
 - GIVEN the setting is on
 - WHEN the token editor renders
 - THEN the rows for `primary`-flagged component tokens MUST be disabled

@@ -460,6 +460,60 @@ describe('admin.js token editor', () => {
 			)
 		})
 
+		it('locks only the primary-owned component rows; radius, weight, duration and the brand stay editable', async () => {
+			const RADIUS = '--nldesign-component-button-border-radius'
+			const WEIGHT = '--nldesign-component-button-font-weight'
+			const DURATION = '--nldesign-component-button-transition-duration'
+			await mount({
+				primaryDrives: true,
+				registry: {
+					...REGISTRY,
+					[RADIUS]: {
+						tab: 'content',
+						type: 'text',
+						label: 'Radius',
+						group: 'button',
+					},
+					[WEIGHT]: {
+						tab: 'content',
+						type: 'text',
+						label: 'Weight',
+						group: 'button',
+					},
+					[DURATION]: {
+						tab: 'content',
+						type: 'text',
+						label: 'Duration',
+						group: 'button',
+					},
+				},
+			})
+			// The base tokens sit behind their own opt-in; take it, so what is
+			// left locked is what the primary setting locks.
+			tick(document.getElementById('nldesign-base-unlock'), true)
+			click(
+				document
+					.getElementById('nldesign-base-unlock-overlay')
+					.querySelector('.nldesign-dialog-confirm'),
+			)
+
+			expect(row(BUTTON).picker.disabled).toBe(true)
+			expect(
+				row(BUTTON).el.classList.contains('nldesign-token-row--locked'),
+			).toBe(true)
+			for (const name of [RADIUS, WEIGHT, DURATION]) {
+				expect(row(name).text.disabled, name).toBe(false)
+				expect(
+					row(name).el.classList.contains('nldesign-token-row--locked'),
+					name,
+				).toBe(false)
+			}
+			expect(row(BASE).picker.disabled).toBe(false)
+			expect(
+				row(BASE).el.classList.contains('nldesign-token-row--locked'),
+			).toBe(false)
+		})
+
 		it('unlocks them in place when the setting is switched off', async () => {
 			answer('POST', '/settings/primary-drives-components', 200, {
 				status: 'ok',
