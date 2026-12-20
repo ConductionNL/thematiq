@@ -189,16 +189,7 @@ class OwnTokenController extends Controller {
 	 * @return JSONResponse 400 or 404.
 	 */
 	private function refused(InvalidArgumentException $exception): JSONResponse {
-		$texts = [
-			'name' => $this->answers->l->t('Use lowercase letters, digits and single dashes for the name, at most 48 characters.'),
-			'duplicate' => $this->answers->l->t('A token with this name already exists.'),
-			'label' => $this->answers->l->t('Give the token a label of at most 80 characters.'),
-			'type' => $this->answers->l->t('Choose a type: colour, text, duration or easing.'),
-			'value' => $this->answers->l->t('The value does not fit the type.'),
-			'darkValue' => $this->answers->l->t('A dark value must be a colour, and only a colour token has one.'),
-			'description' => $this->answers->l->t('Keep the description under 500 characters.'),
-			'unknown' => $this->answers->l->t('There is no own token with this name.'),
-		];
+		$texts = $this->refusalTexts();
 		$status = 400;
 		if ($exception->getCode() === 404) {
 			$status = 404;
@@ -208,4 +199,22 @@ class OwnTokenController extends Controller {
 
 		return new JSONResponse(['error' => $error, 'field' => $exception->getMessage()], $status);
 	}//end refused()
+
+	/**
+	 * The text that explains each refused field.
+	 *
+	 * @return array<string, string> The text by field.
+	 */
+	private function refusalTexts(): array {
+		return [
+			'name' => $this->answers->l->t('Use lowercase letters, digits and single dashes for the name, at most 48 characters.'),
+			'duplicate' => $this->answers->l->t('A token with this name already exists.'),
+			'label' => $this->answers->l->t('Give the token a label of at most 80 characters.'),
+			'type' => $this->answers->l->t('Choose a type: colour, text, duration or easing.'),
+			'value' => $this->answers->l->t('The value does not fit the type.'),
+			'darkValue' => $this->answers->l->t('A dark value must be a colour, and only a colour token has one.'),
+			'description' => $this->answers->l->t('Keep the description under 500 characters.'),
+			'unknown' => $this->answers->l->t('There is no own token with this name.'),
+		];
+	}//end refusalTexts()
 }//end class

@@ -94,8 +94,7 @@ class ConfigSourceLockMiddleware extends Middleware {
 			return;
 		}
 
-		$short = substr($class, (strrpos($class, '\\') + 1));
-		if (in_array($short . '::' . $methodName, self::SESSION_ONLY, true) === true) {
+		if ($this->isSessionOnly(class: $class, methodName: $methodName) === true) {
 			return;
 		}
 
@@ -106,6 +105,20 @@ class ConfigSourceLockMiddleware extends Middleware {
 			)
 		);
 	}//end beforeController()
+
+	/**
+	 * Whether the action only changes the admin's own session, which the lock leaves open.
+	 *
+	 * @param string $class The controller class.
+	 * @param string $methodName The action.
+	 *
+	 * @return bool True when the action is session-only.
+	 */
+	private function isSessionOnly(string $class, string $methodName): bool {
+		$short = substr($class, (strrpos($class, '\\') + 1));
+
+		return in_array($short . '::' . $methodName, self::SESSION_ONLY, true);
+	}//end isSessionOnly()
 
 	/**
 	 * The thematiq controller class of a controller (itself or a parent), or null for another app's.
