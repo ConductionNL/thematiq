@@ -30,6 +30,7 @@ reject invalid ids.
 - THEN the request MUST fail (HTTP 400 at the controller) and no user values MUST be written
 
 #### Scenario: Preview auto-expires after 24 hours
+@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testGetActivePreviewReturnsNullWhenExpiredAndClearsState (phpunit)
 
 - GIVEN a user value `preview_expires_at` in the past
 - WHEN the active preview is resolved for that user
@@ -67,6 +68,7 @@ failure (no session, CLI/occ, cron, exception) MUST fall back to the active set.
 - AND custom overrides MUST still load last, unchanged
 
 #### Scenario: Demoted user's preview value is ignored
+@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testResolveEffectiveTokenSetFallsBackWhenUserIsNotAdmin (phpunit)
 
 - GIVEN a user holds preview user values but is no longer a member of the admin group
 - WHEN their pages render
@@ -74,6 +76,7 @@ failure (no session, CLI/occ, cron, exception) MUST fall back to the active set.
   preview, open for normal theming)
 
 #### Scenario: Preview resolution never breaks boot
+@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testResolveEffectiveTokenSetFallsBackWhenUserSessionThrows (phpunit)
 
 - GIVEN preview resolution throws (e.g. no user session in occ/cron context)
 - WHEN the injection layer runs
@@ -183,6 +186,7 @@ previewed set's, not the instance-wide one.
 - AND an export MUST serialise the previewed set
 
 #### Scenario: A preview does not leak to other sessions
+@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testResolveEffectiveTokenSetSkipsAdminCheckWhenNoPreviewValue (phpunit)
 - GIVEN an admin previewing a set
 - WHEN another user loads any page
 - THEN that user MUST see the instance-wide set, exactly as before this change
