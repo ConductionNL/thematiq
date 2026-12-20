@@ -62,6 +62,7 @@ The app MUST expose `POST /api/contrast/evaluate`, authenticated non-admin (`#[N
   that threshold
 
 #### Scenario: Non-literal candidate value is reported unevaluated, never passing
+@e2e exclude covered by tests/Unit/ContrastServiceEvaluateTest.php::testNonLiteralCandidateValueIsUnevaluatedNeverPassing (phpunit)
 
 - GIVEN a candidate whose `value` is `var(--some-token)`
 - WHEN the endpoint evaluates it

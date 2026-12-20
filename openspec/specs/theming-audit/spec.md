@@ -89,6 +89,7 @@ kept, bounding total storage at ~2 MB. Read APIs `getRecent(int $limit)` (newest
   order
 
 #### Scenario: Rotation at the size cap keeps one generation
+@e2e exclude covered by tests/Unit/Service/ThemingAuditServiceTest.php::testRotationAtSizeCapKeepsOneGeneration (phpunit)
 
 - GIVEN `audit.jsonl` exceeds 1 MB after an append
 - WHEN the rotation runs
