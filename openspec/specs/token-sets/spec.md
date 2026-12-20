@@ -260,17 +260,20 @@ logo slot MUST be unique to the set that carries it. A set without `--nldesign-l
 the slots to `none`.
 
 #### Scenario: A converted set's public site shows its own logo
+@e2e exclude covered by tests/vitest/roleLayerLogoSlots.spec.js::is the set's own file when it names one (amsterdam), and ::is never an inline image another set also carries (vitest)
 - GIVEN `amsterdam`, a converted set that names `--nldesign-logo-url: url('../../img/logos/amsterdam.svg')`
 - WHEN its header logo slot is resolved
 - THEN it MUST be the set's own logo file
 - AND no logo slot of any shipped set MUST carry an inline image another set also carries
 
 #### Scenario: A converted set without a logo shows none
+@e2e exclude covered by tests/vitest/roleLayerLogoSlots.spec.js::is none when the set names no logo (kvk) (vitest)
 - GIVEN `kvk`, a converted set that declares no `--nldesign-logo-url`
 - WHEN its header, navbar and footer slots are resolved
 - THEN each MUST be `none`
 
 #### Scenario: The VNG set keeps its own mark
+@e2e exclude covered by tests/vitest/roleLayerLogoSlots.spec.js::give the VNG set its own mark, and a page-named light mark on the footer (vitest)
 - GIVEN the `vng` set
 - WHEN its slots are resolved
 - THEN the header, the navbar and the footer MUST be `img/logos/vng.svg`
@@ -949,6 +952,7 @@ MUST be read as content, not as a comment. The role layer `css/tokens/vng.css` M
 `--nldesign-*` semantic layer to the scanner, which its document-surface comment used to swallow.
 
 #### Scenario: A comment with an apostrophe and a token name swallows nothing
+@e2e exclude covered by tests/vitest/brandSetDeclarationComments.spec.js (vitest)
 - GIVEN a stylesheet whose comment reads "VNG's own surface, declared as `--utrecht-document-background-color: ...`"
 - AND the declarations `--nldesign-color-background` and `--nldesign-logo-url` follow it
 - WHEN the scanner reads the sheet
@@ -1089,6 +1093,7 @@ the open app MUST show the primary's light tint and a petrol border; an external
 cards MUST stay hidden. The rules MUST live in the set's override file, so other sets keep their menu.
 
 #### Scenario: Cards from set tokens
+@e2e exclude covered by tests/vitest/kvkAppMenu.spec.js (vitest)
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN it is read
 - THEN the entry rule MUST set a column layout, a 1px `--kvk-basis-color-default-border-subtle` border and 8px corners
@@ -1100,6 +1105,7 @@ With the kvk set the top bar's contacts button MUST draw a card with a solid per
 the workplace header's own contacts glyph MUST stay unchanged for every other set.
 
 #### Scenario: KVK top bar
+@e2e exclude covered by tests/vitest/kvkHeader.spec.js::draws the contacts button as the board card with a solid person (vitest)
 - GIVEN the kvk set
 - WHEN any page is drawn
 - THEN the contacts icon MUST be the outlined card with a solid head and shoulders, without bars above and below
@@ -1167,11 +1173,13 @@ colours MUST follow the set's dark heading colour. A list page title in the boar
 - AND `--nldesign-component-heading-color` MUST be `var(--kvk-basis-heading-color)`
 
 #### Scenario: Dark headings keep the set's dark heading colour
+@e2e exclude covered by tests/vitest/kvkHeadings.spec.js::keeps the set dark heading colour on every level in both dark scopes (vitest)
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN the rule for `:root body[data-theme-dark]` that sets heading colours is read
 - THEN every heading colour token, levels 1 to 6 included, MUST be `var(--kvk-basis-heading-color)`
 
 #### Scenario: The list title is 32px
+@e2e exclude covered by tests/vitest/kvkHeadings.spec.js::draws the board-look list title 32px in the heading face and colour (vitest)
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN the rule for `.cn-page-header__title` is read
 - THEN its size MUST be `32px` and its colour `var(--nldesign-component-heading-color)`
@@ -1179,6 +1187,7 @@ colours MUST follow the set's dark heading colour. A list page title in the boar
   heading-visibility rule paints with `!important`
 
 #### Scenario: Navigation section labels keep the body face
+@e2e exclude covered by tests/vitest/kvkHeadings.spec.js::keeps the navigation section labels in the body face (vitest)
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN the rule for `.app-navigation-caption__name` (an h2) is read
 - THEN its font family MUST be `var(--nldesign-font-family)` with `!important`
@@ -1220,6 +1229,7 @@ text and a 3px magenta line along its foot. The rules MUST live in the set's own
 tokens, so other sets keep their icon pins.
 
 #### Scenario: A pin is a text tab
+@e2e exclude covered by tests/vitest/kvkHeader.spec.js::draws a pin as a text tab without the icon tile (vitest)
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN it is read
 - THEN the pin rule MUST set `width: auto`, `height: 40px` and `padding: 0 12px`, and hide `.thematiq-app-pins__icon`
@@ -1227,6 +1237,7 @@ tokens, so other sets keep their icon pins.
 - AND the `aria-current='page'` pin MUST use `--kvk-basis-color-accent-1-bg-subtle`, `--kvk-basis-color-accent-1-color-default` and an inset 3px `--kvk-basis-color-action-1-bg-default` line
 
 #### Scenario: Other sets keep their icon pins
+@e2e exclude covered by tests/vitest/kvkHeader.spec.js::leaves the shared pin sheets alone: other sets keep their icon pins (vitest)
 - GIVEN `css/app-menu.css`
 - WHEN it is read
 - THEN a pin MUST still be 40px wide and no shared rule writes the pin's name from the attribute
@@ -1236,6 +1247,7 @@ With `workplace_bar_logo` set to `wordmark`, the brand block MUST draw the themi
 over the app's name, then the block's own divider. The logo MUST NOT draw a divider of its own.
 
 #### Scenario: One divider, after the label
+@e2e exclude covered by tests/vitest/kvkHeader.spec.js::draws the logo without a divider of its own: the block draws it after the label (vitest)
 - GIVEN `css/header-bar-logo-wordmark.css`
 - WHEN the logo rule is read
 - THEN its background MUST be the header logo only, with no `linear-gradient` layer
@@ -1296,6 +1308,7 @@ own container surfaces SHALL have radius 0. Buttons, fields and selects SHALL ke
 dialogs SHALL keep 8px. No other set SHALL change.
 
 #### Scenario: The case page
+@e2e exclude covered by tests/vitest/kvkCorners.spec.js::squares the case tabs and overview cards, Termijn actions as 4px buttons (vitest)
 
 - **GIVEN** the kvk token set is active
 - **WHEN** Sanne opens a case in Dossiq
@@ -1312,12 +1325,14 @@ dialogs SHALL keep 8px. No other set SHALL change.
 - **AND** the tab count badges and the "Bestaat" pill stay round, as the boards draw them
 
 #### Scenario: A dialog keeps its corners
+@e2e exclude covered by tests/vitest/kvkCorners.spec.js::squares Nextcloud cards and keeps dialogs at 8px (vitest)
 
 - **GIVEN** the kvk token set is active
 - **WHEN** a dialog opens from the case page
 - **THEN** its frame has 8px corners
 
 #### Scenario: Zuiddrecht keeps its corners
+@e2e exclude covered by tests/vitest/kvkCorners.spec.js::keep their corners: no shared sheet names the corners KVK sets (vitest)
 
 - **GIVEN** the zuiddrecht token set is active
 - **WHEN** a case page renders
