@@ -74,6 +74,7 @@ When a deprecated own token's removal date has passed, the token editor and the 
 MUST mark it "Due for removal". Thematiq MUST NOT remove or change the token by itself.
 
 #### Scenario: A due token keeps working
+@e2e exclude covered by tests/vitest/ownTokens.spec.js (row badge 'Due for removal') and tests/Unit/Service/CustomOverridesServiceOwnTokensTest.php::testADueTokenStillRendersItsValue (value still rendered) (vitest, phpunit)
 - GIVEN `--nldesign-org-old-accent` has removal date 2026-10-01 and today is later
 - WHEN the administrator opens the token editor
 - THEN the row MUST show "Due for removal"
