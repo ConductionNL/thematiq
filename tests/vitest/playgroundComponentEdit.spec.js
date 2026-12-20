@@ -222,4 +222,17 @@ describe('an edit under a component', { timeout: 20000 }, () => {
 		expect(document.documentElement.style.cssText).toBe(before)
 		expect(document.body.style.getPropertyValue(RADIUS)).toBe('')
 	})
+
+	it('leaves the token editor unchanged when the component inventory cannot be read', async () => {
+		await boot(35, {
+			state: { playgroundInventory: { tabs: [], components: [] } },
+		})
+
+		const editor = document.querySelector('.nldesign-token-editor')
+		expect(editor).not.toBeNull()
+		expect(document.querySelector('.nldesign-pg-chip')).toBeNull()
+		expect(document.querySelector('.nldesign-pg-stage')).toBeNull()
+		expect(document.querySelector('.nldesign-pg-selector')).toBeNull()
+		expect(editor.classList.contains('nldesign-pg-in-component')).toBe(false)
+	})
 })

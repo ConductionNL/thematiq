@@ -568,6 +568,7 @@ instance-wide set, exactly as the render does.
 - THEN the published token values MUST be the previewed set's
 
 #### Scenario: A missing key is not a crash
+@e2e exclude covered by tests/vitest/playgroundComponentEdit.spec.js::an edit under a component leaves the token editor unchanged when the component inventory cannot be read (vitest)
 - GIVEN the component inventory cannot be read
 - WHEN the settings section renders
 - THEN it MUST render its token editor unchanged
