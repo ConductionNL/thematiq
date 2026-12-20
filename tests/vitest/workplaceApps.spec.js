@@ -967,6 +967,24 @@ describe('the app sheets hold no shared rule', () => {
 		},
 	)
 
+	it('Mail names the caption only inside the account fold, and sets nothing there but order or display', () => {
+		const named = []
+		postcss.parse(read('css/workplace-apps/mail.css')).walkRules((rule) => {
+			if (!rule.selector.includes('.app-navigation-caption')) {
+				return
+			}
+			named.push(rule.selector)
+			expect(
+				rule.selector,
+				'a caption rule outside the account fold',
+			).toContain('.app-navigation-list')
+			rule.walkDecls((decl) => {
+				expect(['order', 'display'], decl.prop).toContain(decl.prop)
+			})
+		})
+		expect(named.length).toBeGreaterThan(0)
+	})
+
 	it("Deck's card panel title has no size of its own", () => {
 		postcss
 			.parse(read('css/workplace-apps/deck.css'))

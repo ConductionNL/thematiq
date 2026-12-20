@@ -820,6 +820,7 @@ and run an app's redraw only on that app's page (`#content.app-<app>` or `#conte
 - THEN the Deck API MUST NOT be asked and no Deck or Calendar redraw MUST start
 
 #### Scenario: Mail's sheet holds no shared rule
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::the app sheets hold no shared rule mail.css styles no navigation row, caption, panel title or tab on its own and tests/vitest/workplaceApps.spec.js::the app sheets hold no shared rule Mail names the caption only inside the account fold, and sets nothing there but order or display (vitest)
 - GIVEN `css/workplace-apps/mail.css`
 - WHEN its selectors are read
 - THEN none MUST style `.app-navigation-entry`, `.app-navigation-caption` or `.app-sidebar-tabs__tab` on its own
