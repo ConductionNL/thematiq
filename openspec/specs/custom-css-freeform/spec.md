@@ -88,6 +88,7 @@ list of the specific rules violated, and no part of it may be written to disk.
 - AND `custom-css.css` MUST remain unchanged
 
 #### Scenario: External url() rejected
+@e2e exclude covered by tests/Unit/Service/CustomCssValidatorTest.php::testTheRefusalNamesTheDisallowedUrl (phpunit)
 
 
 - GIVEN the submitted CSS contains `url(https://example.invalid/track.png)`, `url(//example.invalid/x)`,

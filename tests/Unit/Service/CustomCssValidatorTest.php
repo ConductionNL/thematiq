@@ -117,6 +117,28 @@ class CustomCssValidatorTest extends TestCase {
 	}//end testRejectsProtocolRelativeUrl()
 
 	/**
+	 * The refusal names the disallowed URL itself, for an absolute scheme and a
+	 * protocol-relative reference alike, also behind an allowed data: URI.
+	 *
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-external-url-rejected
+	 *
+	 * @return void
+	 */
+	public function testTheRefusalNamesTheDisallowedUrl(): void {
+		$cases = [
+			'.x { background: url(https://example.invalid/track.png); }' => 'https://example.invalid/track.png',
+			".x { background: url('//example.invalid/x'); }"              => '//example.invalid/x',
+			'.a { background: url(data:image/png;base64,AA==); } .b { cursor: url("ftp://example.invalid/c.cur"), auto; }' => 'ftp://example.invalid/c.cur',
+		];
+		foreach ($cases as $css => $url) {
+			$errors = $this->validator->validate(css: $css);
+			$this->assertCount(expectedCount: 1, haystack: $errors, message: $css);
+			$this->assertStringContainsString(needle: '"' . $url . '"', haystack: $errors[0], message: $css);
+		}
+
+	}//end testTheRefusalNamesTheDisallowedUrl()
+
+	/**
 	 * Relative same-origin references stay usable for legitimate theming.
 	 *
 	 * @return void
