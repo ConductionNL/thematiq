@@ -27,6 +27,7 @@ Nextcloud core's Theming page SHALL remain the place where an administrator uplo
 Nextcloud core SHALL own the background image slot and its upload. thematiq SHALL write a background into that slot only through core's image manager, and only when an administrator applies a set through the theming sync. A reset to stock Nextcloud SHALL undo the background through core's own undo.
 
 #### Scenario: A set with a background is synced
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testABackgroundImageWritesItsOwnMimeAfterTheColourLeftItAlone (phpunit)
 - GIVEN the active token set ships a background image
 - WHEN the administrator confirms the theming sync
 - THEN core's background slot holds that image and core's Theming page shows it
