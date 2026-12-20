@@ -214,6 +214,7 @@ A row added with Add connection MUST pick its group through a search field (a co
 A group mapping entry MUST be able to carry `delegated` and `allowedTokenSets`. An administrator MUST be able to mark an entry as delegated on Settings > Administration > Theming and choose its allowed token sets. The allowed list MUST NOT be empty, MUST contain the entry's current set and MUST name only available sets. Entries stored before this change MUST read as not delegated. Delegation MUST NOT change the resolution order.
 
 #### Scenario: An administrator delegates a group
+@e2e exclude covered by tests/Unit/Service/DelegatedGroupThemingServiceTest.php::testDelegatingARowKeepsItsSetForMembersUntilAChoice (phpunit) and tests/vitest/admin-group-delegation.spec.js::delegates a row starting from its current set, and saves the fields (vitest)
 
 
 - GIVEN an administrator on Settings > Administration > Theming with a mapping for group `gemeente-a` to `rijkshuisstijl`
