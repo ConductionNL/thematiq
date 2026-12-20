@@ -97,6 +97,7 @@ MUST be checked for a collision before the first file is written. One collision 
 whole import with 409 and store nothing.
 
 #### Scenario: A brand set works like any custom set
+@e2e exclude covered by tests/Unit/Service/MultiBrandImportServiceTest.php::testStoredBrandKeepsTheConvertedCssAndTheming, ::testEachBrandCarriesItsOwnContrastWarnings, ::testDarkVariantWrittenPerBrand and tests/Unit/Controller/DtcgExportControllerTest.php::testExportsACustomSetFromTheStore (phpunit: colours, contrast warnings, dark variant and export go through the custom-set path)
 - GIVEN the brand set "Gemeente Voorbeeld: Noord" was imported
 - WHEN the administrator selects it in the token set dropdown
 - THEN the instance MUST render with the `noord` colours
