@@ -62,6 +62,7 @@ whitelist accepts only `[a-z0-9-]+` — so a name such as `--utrecht-colorPrimar
 though it is reported as skipped. Judging only the accepted set would leave its value unchecked.
 
 #### Scenario: A smuggled second declaration never reaches the served file
+@e2e exclude covered by tests/Unit/Service/CustomTokenSetServiceTest.php::testASmuggledSecondDeclarationNeverReachesTheServedFile (phpunit)
 
 - GIVEN a CSS upload whose `:root` block contains
   `--nldesign-color-primary: red; background: url(https://evil.example/x.png);`
