@@ -365,6 +365,7 @@ shown only with both a label and an accepted address. A failure MUST be logged a
 Nextcloud's login page.
 
 #### Scenario: Zuiddrecht's login page
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testZuiddrechtShipsTheBoardsCopy (phpunit)
 - GIVEN the token set `zuiddrecht` and a Dutch browser
 - WHEN the login page renders
 - THEN the card MUST show "Inloggen bij de werkplek" and "Voor medewerkers van Gemeente Zuiddrecht."
@@ -827,6 +828,7 @@ weigh no more than Mail's did on development at commit ae4a4e0d3: 94,592 bytes, 
 gzipped at level 9. This holds for Files, Mail, Calendar, Deck and a page without an open app.
 
 #### Scenario: Deck under the cap
+@e2e exclude covered by tests/vitest/layoutBudget.spec.js::Deck stays under Mail's old weight, raw and gzipped (vitest)
 - GIVEN the Zuiddrecht set
 - WHEN the stylesheets of a Deck page are summed
 - THEN they MUST weigh at most 94,592 bytes and 24,669 bytes gzipped
@@ -899,6 +901,7 @@ write every label as text.
 - AND the SSO button MUST read "Inloggen met je account" with "Via Keycloak, het inlogsysteem van je organisatie" under it
 
 #### Scenario: An icon that is not a path
+@e2e exclude covered by tests/Unit/Service/LoginPartsTest.php::testOnlyAPathAndALabelInTheLanguagePass (phpunit)
 - GIVEN a part whose icon holds markup
 - WHEN the parts are resolved
 - THEN that part MUST be left out
@@ -950,6 +953,7 @@ an outline at the stroke width or filled without one, in the colour the set give
 app MUST keep its own icon.
 
 #### Scenario: KvK draws the board's outline glyphs for its external systems
+@e2e exclude covered by tests/vitest/appMenuAppIcons.spec.js::draws a configured path on an external app’s tile in place of its own icon (vitest)
 - GIVEN the token set `kvk`, whose `app_icons` give `external-ubo-register` the board's two-person outline at 1.6
 - AND an external app `ubo-register` with the library icon `key`
 - WHEN the apps menu opens
@@ -971,6 +975,7 @@ write no colour literal.
 - AND `header_style` MUST NOT accept it
 
 #### Scenario: La Frankendesk names the rail
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testLaFrankendeskWearsTheHairlineBar (phpunit)
 - GIVEN no stored choice and the active set `frankendesk`
 - WHEN the stylesheets are resolved
 - THEN they MUST be `workplace-layout`, `header-workplace`, `header-hairline`, `navigation-width`, `navigation-active-rail` and `page-watermark`, in that order
@@ -1031,6 +1036,7 @@ glyph and place in the groups. An app Nextcloud draws a tile for MUST NOT get a 
 MUST add nothing.
 
 #### Scenario: KvK shows Thema
+@e2e exclude covered by tests/vitest/appMenuAppIcons.spec.js::draws a tile of its own for a grouped app with an href that Nextcloud draws none for (vitest)
 - GIVEN the kvk set, whose groups give thematiq the href `/index.php/settings/user/theming` and the title Thema
 - AND thematiq has no navigation entry
 - WHEN the apps menu opens
@@ -1068,6 +1074,7 @@ external apps, and MUST follow a change of the shown entries.
 - THEN `externalOpen` MUST NOT be returned
 
 #### Scenario: The external apps stay open with a count
+@e2e exclude covered by tests/vitest/appMenuBoardOptions.spec.js::keeps the external apps open under the set heading and counts the entries (vitest)
 - GIVEN the open menu with eleven apps, four external apps, `externalOpen`, `externalTitle` "KVK-systemen" and `count`
   "{apps} apps, {systems} systemen"
 - WHEN it is arranged
@@ -1384,12 +1391,14 @@ instead of "Apps"; when it is not set, the heading MUST stay "Apps". The overrid
 the set's value.
 
 #### Scenario: A configured title names the panel
+@e2e exclude covered by tests/vitest/appMenuBoardOptions.spec.js::names the panel with the menu title and keeps the hint beside it (vitest)
 - GIVEN `app_menu_config` with `title` `{"nl": "Apps van de werkplek"}` and `hint_place` "title"
 - WHEN a Dutch reader opens the apps menu
 - THEN the panel's heading MUST read "Apps van de werkplek"
 - AND the hint MUST sit beside it
 
 #### Scenario: Without a title the panel keeps "Apps"
+@e2e exclude covered by tests/vitest/appMenuBoardOptions.spec.js::keeps "Apps" as the title without a menu title (vitest)
 - GIVEN no `title` in the set or the override
 - THEN the panel's heading MUST read "Apps"
 
