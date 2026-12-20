@@ -92,21 +92,27 @@ class TokenDeprecationController extends Controller {
 		$token = trim((string)$this->request->getParam('token', ''));
 		$old = ($this->sources->deprecations->list()[$token] ?? null);
 		try {
-			$record = $this->sources->deprecations->deprecate(
-				token: $token,
-				input: [
-					'severity' => $this->request->getParam('severity', ''),
-					'replacement' => $this->request->getParam('replacement', ''),
-					'removalDate' => $this->request->getParam('removalDate', ''),
-					'message' => $this->request->getParam('message', ''),
-				]
-			);
+			$record = $this->sources->deprecations->deprecate(token: $token, input: $this->deprecationInput());
 		} catch (InvalidArgumentException $e) {
 			return $this->refused(exception: $e);
 		}
 
 		return $this->changed(token: $token, old: $old, new: $record);
 	}//end save()
+
+	/**
+	 * The deprecation fields of the request.
+	 *
+	 * @return array<string, mixed> Severity, replacement, removal date and message.
+	 */
+	private function deprecationInput(): array {
+		return [
+			'severity' => $this->request->getParam('severity', ''),
+			'replacement' => $this->request->getParam('replacement', ''),
+			'removalDate' => $this->request->getParam('removalDate', ''),
+			'message' => $this->request->getParam('message', ''),
+		];
+	}//end deprecationInput()
 
 	/**
 	 * Withdraw a deprecation.
@@ -195,14 +201,7 @@ class TokenDeprecationController extends Controller {
 	 * @return JSONResponse 400 or 404.
 	 */
 	private function refused(InvalidArgumentException $exception): JSONResponse {
-		$texts = [
-			'token' => $this->answers->l->t('Only a thematiq token, starting with --nldesign-, can be deprecated.'),
-			'severity' => $this->answers->l->t('Choose a severity: info, warning or critical.'),
-			'replacement' => $this->answers->l->t('The replacement must be an existing token, other than the deprecated one.'),
-			'removalDate' => $this->answers->l->t('The removal date must be a date, today or later.'),
-			'message' => $this->answers->l->t('Keep the message under 500 characters, without braces or semicolons.'),
-			'unknown' => $this->answers->l->t('This token has no deprecation.'),
-		];
+		$texts = $this->refusalTexts();
 		$status = 400;
 		if ($exception->getCode() === 404) {
 			$status = 404;
@@ -212,4 +211,20 @@ class TokenDeprecationController extends Controller {
 
 		return new JSONResponse(['error' => $error, 'field' => $exception->getMessage()], $status);
 	}//end refused()
+
+	/**
+	 * The text that explains each refused field.
+	 *
+	 * @return array<string, string> The text by field.
+	 */
+	private function refusalTexts(): array {
+		return [
+			'token' => $this->answers->l->t('Only a thematiq token, starting with --nldesign-, can be deprecated.'),
+			'severity' => $this->answers->l->t('Choose a severity: info, warning or critical.'),
+			'replacement' => $this->answers->l->t('The replacement must be an existing token, other than the deprecated one.'),
+			'removalDate' => $this->answers->l->t('The removal date must be a date, today or later.'),
+			'message' => $this->answers->l->t('Keep the message under 500 characters, without braces or semicolons.'),
+			'unknown' => $this->answers->l->t('This token has no deprecation.'),
+		];
+	}//end refusalTexts()
 }//end class

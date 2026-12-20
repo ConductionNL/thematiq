@@ -46,6 +46,19 @@ class DenhaagContrastPairs {
 	public const PAGE = '--nldesign-color-background';
 
 	/**
+	 * The report section's explanation, under its heading.
+	 *
+	 * @var list<string>
+	 */
+	private const REPORT_INTRO = [
+		'The text the Den Haag mijn-omgeving components draw, and the site header title and',
+		'footer text, measured as a portal sees it:',
+		'`css/systems/nldesign/defaults.css`, then `css/public-bridge.css`, then the set.',
+		'Threshold 4.5:1 for every pair. These pairs are reported; they are not part of',
+		'the verdict above.',
+	];
+
+	/**
 	 * The pairs: name => [foreground property, background property].
 	 *
 	 * Design D3 of the change, in its order.
@@ -179,20 +192,7 @@ class DenhaagContrastPairs {
 	 * @spec openspec/specs/token-set-contrast-audit/spec.md
 	 */
 	public function reportLines(array $rows): array {
-		$lines = [];
-		$lines[] = '## Den Haag component pairs';
-		$lines[] = '';
-		$lines[] = 'The text the Den Haag mijn-omgeving components draw, and the site header title and';
-		$lines[] = 'footer text, measured as a portal sees it:';
-		$lines[] = '`css/systems/nldesign/defaults.css`, then `css/public-bridge.css`, then the set.';
-		$lines[] = 'Threshold 4.5:1 for every pair. These pairs are reported; they are not part of';
-		$lines[] = 'the verdict above.';
-		$lines[] = '';
-		$lines[] = 'Pairs: ' . implode(', ', array_keys(self::PAIRS)) . '.';
-		$lines[] = '';
-		$lines[] = '| Token set | pass | fail | unevaluated | Below 4.5:1 or unevaluated |';
-		$lines[] = '|-----------|-----:|-----:|------------:|----------------------------|';
-
+		$lines = self::reportHead();
 		foreach ($rows as $row) {
 			$lines[] = $this->rowLine(row: $row);
 		}
@@ -201,6 +201,24 @@ class DenhaagContrastPairs {
 
 		return $lines;
 	}//end reportLines()
+
+	/**
+	 * The section's heading, explanation and table head.
+	 *
+	 * @return list<string> The lines.
+	 */
+	private static function reportHead(): array {
+		return [
+			'## Den Haag component pairs',
+			'',
+			...self::REPORT_INTRO,
+			'',
+			'Pairs: ' . implode(', ', array_keys(self::PAIRS)) . '.',
+			'',
+			'| Token set | pass | fail | unevaluated | Below 4.5:1 or unevaluated |',
+			'|-----------|-----:|-----:|------------:|----------------------------|',
+		];
+	}//end reportHead()
 
 	/**
 	 * One token set's table row of the report: its counts and the pairs below the threshold.

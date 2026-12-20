@@ -491,6 +491,23 @@ class FontServiceTest extends TestCase {
 	}//end testStoreWritesFileAndManifest()
 
 	/**
+	 * The manifest records the size of the bytes written, not the size the upload reported.
+	 *
+	 * @return void
+	 */
+	public function testStoreRecordsTheWrittenSize(): void {
+		$bytes = $this->validWoff2();
+		$this->service->store(displayName: 'Rijks Sans', role: 'body', bytes: $bytes, reportedSize: (strlen($bytes) + 7));
+
+		$manifest = $this->service->getManifest();
+		$this->assertSame(expected: strlen($bytes), actual: $manifest['custom-rijks-sans']['size']);
+		$this->assertSame(
+			expected: (int)filesize($this->dataDir . '/fonts/custom-rijks-sans.woff2'),
+			actual: $manifest['custom-rijks-sans']['size']
+		);
+	}//end testStoreRecordsTheWrittenSize()
+
+	/**
 	 * A collision (same derived id twice) is rejected with 409 and the
 	 * existing file/manifest entry is left untouched.
 	 *

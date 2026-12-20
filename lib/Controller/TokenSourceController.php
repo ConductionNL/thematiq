@@ -89,22 +89,33 @@ class TokenSourceController extends Controller {
 		try {
 			$report = $this->imports->update(sourceId: $sourceId, document: new BrandDocument(content: $read['content'], fileName: $read['name']));
 		} catch (RuntimeException $e) {
-			$code = match ($e->getCode()) {
-				404 => 404,
-				409 => 409,
-				default => 422,
-			};
-
-			$error = $e->getMessage();
-			if ($code === 404) {
-				$error = $this->l->t('There is no token source with this id.');
-			}
-
-			return new JSONResponse(['error' => $error], $code);
+			return $this->updateRefused(exception: $e);
 		}
 
 		return new JSONResponse(['status' => 'ok'] + $report);
 	}//end update()
+
+	/**
+	 * The answer to a refused update: 404 for an unknown source, 409 for a conflict, otherwise 422.
+	 *
+	 * @param RuntimeException $exception Why the update was refused.
+	 *
+	 * @return JSONResponse The error.
+	 */
+	private function updateRefused(RuntimeException $exception): JSONResponse {
+		$code = match ($exception->getCode()) {
+			404 => 404,
+			409 => 409,
+			default => 422,
+		};
+
+		$error = $exception->getMessage();
+		if ($code === 404) {
+			$error = $this->l->t('There is no token source with this id.');
+		}
+
+		return new JSONResponse(['error' => $error], $code);
+	}//end updateRefused()
 
 	/**
 	 * The new content: an uploaded `file` or pasted `content`, at most 512 KB.

@@ -159,12 +159,7 @@ class FontController extends Controller {
 	 */
 	private function storeFont(FontLabel $label, FontUpload $upload): JSONResponse {
 		try {
-			$result = $this->service->store(
-				displayName: $label->name,
-				role: $label->role,
-				bytes: $upload->bytes,
-				reportedSize: $upload->reportedSize
-			);
+			$result = $this->service->store(displayName: $label->name, role: $label->role, bytes: $upload->bytes, reportedSize: $upload->reportedSize);
 		} catch (FontFormatException $e) {
 			$this->logger->info($e->getMessage(), ['app' => 'thematiq']);
 			return new JSONResponse(['error' => $this->l->t('This file is not a WOFF2 font. Convert the font to WOFF2 and try again.')], 422);

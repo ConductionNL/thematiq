@@ -191,26 +191,38 @@ class MoveRuntimeFilesToAppData implements IRepairStep {
 	 */
 	private function copyIntoStore(string $path, string $name): ?bool {
 		try {
-			if ($this->store->exists(name: $name) === true) {
-				return false;
-			}
-
-			$content = file_get_contents($path);
-			if ($content === false) {
-				$this->logger->warning('thematiq: could not read ' . $name . ' to move it into app data.', ['app' => Application::APP_ID]);
-				return null;
-			}
-
-			$this->store->write(name: $name, content: $content);
-			return true;
+			return $this->copy(path: $path, name: $name);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: could not move ' . $name . ' into app data; it stays in the app directory.',
 				['app' => Application::APP_ID, 'exception' => $e]
 			);
 			return null;
-		}//end try
+		}
 	}//end copyIntoStore()
+
+	/**
+	 * Copy one file into the store unless the store already has it.
+	 *
+	 * @param string $path The file in the app directory.
+	 * @param string $name The name in the store.
+	 *
+	 * @return bool|null True when copied, false when the store had it, null when it could not be read.
+	 */
+	private function copy(string $path, string $name): ?bool {
+		if ($this->store->exists(name: $name) === true) {
+			return false;
+		}
+
+		$content = file_get_contents($path);
+		if ($content === false) {
+			$this->logger->warning('thematiq: could not read ' . $name . ' to move it into app data.', ['app' => Application::APP_ID]);
+			return null;
+		}
+
+		$this->store->write(name: $name, content: $content);
+		return true;
+	}//end copy()
 
 	/**
 	 * Remove the app directory's copy of a file the store now holds, or say it must be removed by hand.

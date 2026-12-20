@@ -166,19 +166,32 @@ class ThemeGalleryService implements ThemeGalleryServiceInterface {
 		$entries = $this->entries();
 		$result['reachable'] = ($entries !== null);
 		foreach (($entries ?? []) as $entry) {
-			$installed = $this->installedFor(galleryId: $entry['id']);
-			$entry['installed'] = null;
-			$entry['updateAvailable'] = false;
-			if ($installed !== null) {
-				$entry['installed'] = (string)$installed['id'];
-				$entry['updateAvailable'] = (($installed['provenance']['sha256'] ?? null) !== $entry['sha256']);
-			}
-
-			$result['entries'][] = $entry;
+			$result['entries'][] = $this->withInstalled(entry: $entry);
 		}
 
 		return $result;
 	}//end browse()
+
+	/**
+	 * A gallery entry with the installed set it matches and whether an update is offered.
+	 *
+	 * @param array<string, mixed> $entry The gallery entry.
+	 *
+	 * @return array<string, mixed> The entry with `installed` and `updateAvailable`.
+	 *
+	 * @spec openspec/specs/theme-gallery/spec.md#requirement-updates-are-offered-never-applied
+	 */
+	private function withInstalled(array $entry): array {
+		$installed = $this->installedFor(galleryId: $entry['id']);
+		$entry['installed'] = null;
+		$entry['updateAvailable'] = false;
+		if ($installed !== null) {
+			$entry['installed'] = (string)$installed['id'];
+			$entry['updateAvailable'] = (($installed['provenance']['sha256'] ?? null) !== $entry['sha256']);
+		}
+
+		return $entry;
+	}//end withInstalled()
 
 	/**
 	 * One valid index entry by id, or null when the gallery is off, unreachable or lacks it.
@@ -381,15 +394,10 @@ class ThemeGalleryService implements ThemeGalleryServiceInterface {
 	 *                                                             or sent an index larger than MAX_INDEX_BYTES.
 	 */
 	private function fetch(string $etag): ?array {
-		$headers = ['Accept' => 'application/json'];
-		if ($etag !== '') {
-			$headers['If-None-Match'] = $etag;
-		}
-
 		try {
 			$response = $this->fetching->clientService->newClient()->get(
 				$this->getIndexUrl(),
-				['timeout' => self::TIMEOUT_SECONDS, 'headers' => $headers]
+				['timeout' => self::TIMEOUT_SECONDS, 'headers' => $this->requestHeaders(etag: $etag)]
 			);
 		} catch (Throwable $e) {
 			$this->fetching->logger->info('thematiq gallery: the index could not be read: {message}', ['message' => $e->getMessage()]);
@@ -408,4 +416,19 @@ class ThemeGalleryService implements ThemeGalleryServiceInterface {
 			'etag' => $response->getHeader('ETag'),
 		];
 	}//end fetch()
+
+	/**
+	 * The index request's headers: JSON, conditional on the stored ETag when there is one.
+	 *
+	 * @param string $etag The ETag of the stored index, or ''.
+	 *
+	 * @return array<string, string> The headers.
+	 */
+	private function requestHeaders(string $etag): array {
+		if ($etag === '') {
+			return ['Accept' => 'application/json'];
+		}
+
+		return ['Accept' => 'application/json', 'If-None-Match' => $etag];
+	}//end requestHeaders()
 }//end class

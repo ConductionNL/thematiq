@@ -163,27 +163,15 @@ class ComplianceReportService implements ComplianceReportServiceInterface {
 		$set = new ReportedTokenSet(id: $activeTokenSetId, meta: $this->resolveTokenSetMeta(tokenSetId: $activeTokenSetId));
 		$designSystemId = $set->designSystem();
 
-		// The runtime (Application::injectThemeCSS()) only loads the
-		// --nldesign-* design-system layers when the design system is not
-		// "none" — mirror that gate exactly so a stock-Nextcloud active set
-		// is never scored against values the browser never received.
-		$declarations = [];
-		if ($designSystemId !== 'none') {
-			$setCss = (string)$this->setCss(appPath: $appPath, name: 'css/tokens/' . $activeTokenSetId . '.css');
-			$declarations = array_merge(
-				$this->parseCssFile(path: $appPath . '/css/systems/' . $designSystemId . '/defaults.css'),
-				($this->measuring->cssParser->parseDeclarations(content: $setCss) ?? [])
-			);
-		}
-
+		$declarations = $this->declarationsOf(appPath: $appPath, set: $set);
 		$mapping = $this->parseCssFile(path: $appPath . '/css/systems/nldesign/overrides.css');
 		$customOverrides = $this->theme->overrides->read();
 
 		$layers = ['customOverrides' => $customOverrides, 'mapping' => $mapping, 'declarations' => $declarations, 'designSystemId' => $designSystemId];
-		$pairs = [];
-		foreach (self::PAIR_MATRIX as $pairDef) {
-			$pairs[] = $this->evaluatePair(pairDef: $pairDef, context: ['layers' => $layers, 'tokenSetMeta' => $set->meta]);
-		}
+		$pairs = array_map(
+			fn (array $pairDef): array => $this->evaluatePair(pairDef: $pairDef, context: ['layers' => $layers, 'tokenSetMeta' => $set->meta]),
+			self::PAIR_MATRIX
+		);
 
 		return [
 			'scope' => self::SCOPE_STATEMENT,
@@ -192,6 +180,33 @@ class ComplianceReportService implements ComplianceReportServiceInterface {
 			'summary' => $this->classifySummary(pairs: $pairs),
 		];
 	}//end generate()
+
+	/**
+	 * The design-system defaults plus the active set's own declarations.
+	 *
+	 * The runtime (Application::injectThemeCSS()) only loads the
+	 * --nldesign-* design-system layers when the design system is not
+	 * "none" — mirror that gate exactly so a stock-Nextcloud active set
+	 * is never scored against values the browser never received.
+	 *
+	 * @param string $appPath The app's path.
+	 * @param ReportedTokenSet $set The active set.
+	 *
+	 * @return array<string, string> The declarations.
+	 */
+	private function declarationsOf(string $appPath, ReportedTokenSet $set): array {
+		$designSystemId = $set->designSystem();
+		if ($designSystemId === 'none') {
+			return [];
+		}
+
+		$setCss = (string)$this->setCss(appPath: $appPath, name: 'css/tokens/' . $set->id . '.css');
+
+		return array_merge(
+			$this->parseCssFile(path: $appPath . '/css/systems/' . $designSystemId . '/defaults.css'),
+			($this->measuring->cssParser->parseDeclarations(content: $setCss) ?? [])
+		);
+	}//end declarationsOf()
 
 	/**
 	 * Render the report as pretty-printed, deterministic JSON.

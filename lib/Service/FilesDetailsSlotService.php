@@ -277,15 +277,7 @@ class FilesDetailsSlotService {
 	 */
 	public function inject(): void {
 		try {
-			$tokenSet = $this->groupTheming->resolveTokenSetForRequest(appBrandSet: null);
-			$language = $this->sources->l10nFactory->get(Application::APP_ID)->getLanguageCode();
-			$components = $this->resolveComponents(tokenSet: $tokenSet, language: $language);
-			if ($components === []) {
-				return;
-			}
-
-			$this->sources->initialState->provideInitialState(self::STATE_KEY, $components);
-			$this->emitAssets();
+			$this->provide();
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: the Files details slot failed for this render; the sidebar keeps Nextcloud\'s own content.',
@@ -293,6 +285,23 @@ class FilesDetailsSlotService {
 			);
 		}
 	}//end inject()
+
+	/**
+	 * Provide this request's slot components and their assets; nothing when the set has none.
+	 *
+	 * @return void
+	 */
+	private function provide(): void {
+		$tokenSet = $this->groupTheming->resolveTokenSetForRequest(appBrandSet: null);
+		$language = $this->sources->l10nFactory->get(Application::APP_ID)->getLanguageCode();
+		$components = $this->resolveComponents(tokenSet: $tokenSet, language: $language);
+		if ($components === []) {
+			return;
+		}
+
+		$this->sources->initialState->provideInitialState(self::STATE_KEY, $components);
+		$this->emitAssets();
+	}//end provide()
 
 	/**
 	 * Load js/files-details-slot.js and its stylesheet. A seam, so unit tests need no Nextcloud bootstrap.

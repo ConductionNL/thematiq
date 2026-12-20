@@ -135,6 +135,29 @@ class DocumentAssetService implements DocumentAssetServiceInterface {
 	 */
 	public function store(string $kind, string $bytes): array {
 		$this->assertKind(kind: $kind);
+		$mime = $this->acceptedType(bytes: $bytes);
+
+		$folder = $this->folder();
+		$this->removeFiles(folder: $folder, kind: $kind);
+		$folder->newFile($kind . '.' . self::TYPES[$mime], $bytes);
+
+		$assets = $this->getAssets();
+		$assets[$kind] = ['mime' => $mime, 'size' => strlen($bytes), 'uploadedAt' => time()];
+		$this->config->setAppValue(Application::APP_ID, self::KEY_ASSETS, (string)json_encode($assets));
+
+		return $assets[$kind];
+	}//end store()
+
+	/**
+	 * The MIME type of an upload that may be stored: at most 2 MB, a known image type, an SVG without active content.
+	 *
+	 * @param string $bytes The uploaded bytes.
+	 *
+	 * @return string The MIME type.
+	 *
+	 * @throws RuntimeException 413 when too large, 422 for another type or an unsafe SVG.
+	 */
+	private function acceptedType(string $bytes): string {
 		if (strlen($bytes) > self::MAX_BYTES) {
 			throw new RuntimeException(message: 'The file is larger than 2 MB.', code: 413);
 		}
@@ -148,16 +171,8 @@ class DocumentAssetService implements DocumentAssetServiceInterface {
 			throw new RuntimeException(message: 'The SVG contains script or other active content.', code: 422);
 		}
 
-		$folder = $this->folder();
-		$this->removeFiles(folder: $folder, kind: $kind);
-		$folder->newFile($kind . '.' . self::TYPES[$mime], $bytes);
-
-		$assets = $this->getAssets();
-		$assets[$kind] = ['mime' => $mime, 'size' => strlen($bytes), 'uploadedAt' => time()];
-		$this->config->setAppValue(Application::APP_ID, self::KEY_ASSETS, (string)json_encode($assets));
-
-		return $assets[$kind];
-	}//end store()
+		return $mime;
+	}//end acceptedType()
 
 	/**
 	 * Remove an asset.

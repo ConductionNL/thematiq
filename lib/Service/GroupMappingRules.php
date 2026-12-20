@@ -84,13 +84,7 @@ final class GroupMappingRules {
 	public function validate(mixed $entry, GroupEntryRun $run): array {
 		$run->entry = $entry;
 		$clean = $this->identityOf(entry: $entry);
-		if (isset($run->seenGroups[$clean['group']]) === true) {
-			throw new GroupThemingValidationException(
-				entry: $entry,
-				reason: sprintf('Only one mapping entry is allowed per group ("%s" appears more than once).', $clean['group'])
-			);
-		}
-
+		self::assertFirstForGroup(run: $run, clean: $clean);
 		$this->assertMayMap(run: $run, clean: $clean);
 		$run->seenGroups[$clean['group']] = true;
 
@@ -100,6 +94,25 @@ final class GroupMappingRules {
 			isAvailable: fn (string $setId): bool => $this->tokenSets->isValidTokenSet(tokenSetId: $setId)
 		);
 	}//end validate()
+
+	/**
+	 * Refuse a second entry for a group this run already saw.
+	 *
+	 * @param GroupEntryRun $run The run, its entry the one being validated.
+	 * @param array<string, mixed> $clean The entry's identity.
+	 *
+	 * @return void
+	 *
+	 * @throws GroupThemingValidationException When the group appears more than once.
+	 */
+	private static function assertFirstForGroup(GroupEntryRun $run, array $clean): void {
+		if (isset($run->seenGroups[$clean['group']]) === true) {
+			throw new GroupThemingValidationException(
+				entry: $run->entry,
+				reason: sprintf('Only one mapping entry is allowed per group ("%s" appears more than once).', $clean['group'])
+			);
+		}
+	}//end assertFirstForGroup()
 
 	/**
 	 * The refusal for an entry whose group has no stored entry to replace.
