@@ -214,6 +214,28 @@ describe('admin.js theme gallery', () => {
 		expect(current.textContent).toContain('Installed')
 	})
 
+	it('changes nothing while it shows an update, until the administrator chooses Update', async () => {
+		gallery = {
+			enabled: true,
+			host: 'h',
+			reachable: true,
+			entries: [
+				{
+					...utrecht,
+					installed: 'custom-provincie-utrecht',
+					updateAvailable: true,
+				},
+			],
+		}
+		await load()
+
+		expect(
+			document.querySelector('[data-gallery-id="provincie-utrecht"]')
+				.textContent,
+		).toContain('Update available')
+		expect(calls.filter((c) => c.method !== 'GET')).toEqual([])
+	})
+
 	it('installs through POST and refreshes the token set list', async () => {
 		gallery = { enabled: true, host: 'h', reachable: true, entries: [utrecht] }
 		await load()

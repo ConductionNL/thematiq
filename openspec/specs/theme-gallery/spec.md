@@ -83,6 +83,7 @@ Installing an entry MUST download its file, compare the SHA-256 with the index, 
 When the index lists a different checksum for an installed gallery set, the block MUST show that an update is available. The app MUST NOT download or apply it until an administrator chooses update, and an update MUST go through the same checks as an install.
 
 #### Scenario: A supplier publishes a corrected set
+@e2e exclude covered by tests/Unit/Service/ThemeGalleryServiceTest.php::testAnInstalledSetWithANewChecksumOffersAnUpdate and tests/vitest/admin-gallery.spec.js::offers an update for an installed set with a new checksum, and marks one that is current and tests/vitest/admin-gallery.spec.js::changes nothing while it shows an update, until the administrator chooses Update (vitest, phpunit)
 
 
 - GIVEN an installed gallery set and a newer entry for it in the index
