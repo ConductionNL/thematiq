@@ -642,6 +642,25 @@ describe('the Rijkshuisstijl override layer', () => {
 		)
 	})
 
+	it("runs the start page flush under the bar: no page margin, no rounded page, a 24px lintblauw section heading in launchpad's own bold", () => {
+		const page = rules.find((rule) => rule.selector === 'body:not(#body-login)')
+		expect(page.body).toMatch(/--body-container-margin:\s*0px;/)
+		expect(page.body).toMatch(/--body-container-radius:\s*0px;/)
+		const heading = rules.find(
+			(rule) =>
+				rule.selector
+				=== ':root #launchpad-app .lp-section-heading .lp-section-heading__title',
+		)
+		expect(heading.body).toContain('font-size: 24px !important')
+		expect(heading.body).toContain(
+			'color: var(--nldesign-color-primary) !important',
+		)
+		// The weight stays launchpad's own (SectionHeadingWidget.vue draws 700).
+		expect(heading.body).not.toMatch(/font-weight/)
+		expect(ramp.get('--rijkshuisstijl-color-lintblauw-500')).toBe('#154273')
+		expect(set).toMatch(/--nldesign-color-primary:\s*#154273;/i)
+	})
+
 	it('draws the case overview section cards as the start page cards: square, hairline, 24px lintblauw titles', () => {
 		const card = rules.find((rule) =>
 			rule.selector.endsWith(

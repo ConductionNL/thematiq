@@ -293,6 +293,7 @@ the primary. Other sets MUST NOT change.
 - AND the card title MUST be 24px in the primary
 
 #### Scenario: The start page runs flush under the bar
+@e2e exclude covered by tests/vitest/rijkshuisstijlTokenSet.spec.js::runs the start page flush under the bar: no page margin, no rounded page, a 24px lintblauw section heading in launchpad's own bold (vitest)
 - GIVEN the rijkshuisstijl set on a workplace page
 - THEN the content MUST NOT float as a card: no margin from the window, no rounded corner
 - AND a launchpad section heading MUST be 24px bold in lintblauw

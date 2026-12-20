@@ -103,6 +103,7 @@ layout sheet.
 - THEN a 2px ring in #3669A5 MUST show around it
 
 #### Scenario: Another set keeps its ring
+@e2e exclude covered by tests/vitest/zuiddrechtWorkplaceTypeAndFocus.spec.js::leaves another set its own ring: rijkshuisstijl names no ring token and no Zuiddrecht blue, so the shared rule falls back as before (vitest)
 - GIVEN the `rijkshuisstijl` set
 - WHEN a person tabs to a button
 - THEN the ring MUST be the one that set shows today
