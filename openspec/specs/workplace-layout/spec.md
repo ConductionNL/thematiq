@@ -108,6 +108,7 @@ and TbCard for Deck. The theme MUST NOT change the apps themselves; what a board
 cannot show is left out.
 
 #### Scenario: Deck loads its sheets
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testTheRenderedAppLinksItsOwnWorkplaceStylesheet (phpunit)
 - GIVEN the light layout and the workplace header
 - WHEN a Deck page renders
 - THEN `workplace-apps/deck` MUST be linked after `workplace-layout` and `header-workplace`
@@ -295,6 +296,7 @@ and MUST write no colour literal. The admin page MUST add and drop each of them,
 inline width, when a choice or the set changes.
 
 #### Scenario: A set carrying every newer default loads each stylesheet and the inline width
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testTheNewerLayoutDefaultsEmitTheirStylesheetsAndTheInlineWidth (phpunit)
 - GIVEN a set whose `layout` block names the light layout, the stripe, a 264px width, the soft entry, the `login` placement and the watermark off
 - WHEN a page is rendered
 - THEN the links MUST be `workplace-layout`, `login-watermark-off`, `brand-stripe`, `brand-stripe-login-only`, `navigation-width`, `navigation-active-soft`, then the inline width `264px`
@@ -746,6 +748,7 @@ person uses a pointer and clear it on a key press, and it MUST offer the words m
 word set as a quoted CSS variable on the root. It MUST write text only.
 
 #### Scenario: Files gets the input mode
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::marks pointer use on a Files page and asks nothing of Deck there (vitest)
 - GIVEN the light layout and a Files page
 - WHEN the person clicks and then presses a key
 - THEN the root MUST carry `data-thematiq-pointer` after the click and not after the key
@@ -805,11 +808,13 @@ and run an app's redraw only on that app's page (`#content.app-<app>` or `#conte
 `--thematiq-app-layer` names it; the Deck API MUST be asked on a Deck page only.
 
 #### Scenario: Files asks nothing of Deck
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::marks pointer use on a Files page and asks nothing of Deck there (vitest)
 - GIVEN the light layout and a Files page
 - WHEN the script runs
 - THEN the Deck API MUST NOT be asked and no Deck or Calendar redraw MUST start
 
 #### Scenario: Mail's sheet holds no shared rule
+@e2e exclude covered by tests/vitest/mailSheetSharedRules.spec.js (vitest)
 - GIVEN `css/workplace-apps/mail.css`
 - WHEN its selectors are read
 - THEN none MUST style `.app-navigation-entry`, `.app-navigation-caption` or `.app-sidebar-tabs__tab` on its own

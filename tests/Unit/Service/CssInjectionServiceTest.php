@@ -1778,7 +1778,9 @@ class CssInjectionServiceTest extends TestCase {
 
 		$layout = $this->indexStartingWith(log: $linkLog, prefix: '/custom_apps/thematiq/css/workplace-layout.css');
 		$deck = $this->indexStartingWith(log: $linkLog, prefix: '/custom_apps/thematiq/css/workplace-apps/deck.css');
+		$header = $this->indexStartingWith(log: $linkLog, prefix: '/custom_apps/thematiq/css/header-workplace.css');
 		$this->assertGreaterThan(expected: $layout, actual: $deck);
+		$this->assertGreaterThan(expected: $header, actual: $deck);
 		$this->assertSame(
 			expected: ['/custom_apps/thematiq/css/workplace-apps/deck.css'],
 			actual: array_values(array_map(fn (string $url) => explode('?', $url)[0], preg_grep('#/css/workplace-apps/#', $linkLog)))
