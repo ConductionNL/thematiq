@@ -406,6 +406,7 @@ Each design system SHALL define the typography tokens a token set may override: 
 - THEN Nextcloud's `--font-weight-heading` resolves to 600 on every page
 
 #### Scenario: An administrator overrides the heading weight
+@e2e exclude covered by tests/Unit/Service/CustomOverridesServicePerSetTest.php::testTheHeadingWeightIsSavedAndAResetHandsItBackToTheSet (phpunit) and tests/vitest/admin-token-editor.spec.js::stops saving a value whose field was cleared (vitest)
 - GIVEN the token editor is open on the Typography tab
 - WHEN the administrator sets "Heading font weight" to 800 and saves
 - THEN `--font-weight-heading` is 800 in `custom-overrides.css`
