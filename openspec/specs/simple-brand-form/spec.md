@@ -47,6 +47,7 @@ The generated set MUST declare every token the vocabulary audit requires (`Token
 The form MUST choose black or white text on the primary colour, whichever reaches the higher contrast, and MUST show the contrast of text on primary against 4.5:1 and of primary on background against 3:1 before saving. A result below either threshold MUST be shown as a warning and MUST NOT block saving.
 
 #### Scenario: A light brand colour gets dark text
+@e2e exclude covered by tests/Unit/Service/BrandFormServiceTest.php::testLightPrimaryGetsBlackText (phpunit)
 
 - GIVEN an administrator enters primary `#ffd200`
 - WHEN the form computes the text colour

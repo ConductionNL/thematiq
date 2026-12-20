@@ -44,6 +44,7 @@ When the environment is `development`, `test` or `acceptance`, every page Nextcl
 - AND the Calendar page MUST otherwise render unthemed as before
 
 #### Scenario: Production shows nothing
+@e2e exclude covered by tests/Unit/Service/EnvironmentMarkerServiceTest.php::testInjectDoesNothingOnProduction (phpunit)
 
 
 - GIVEN a server with `thematiq.environment` set to `production`
@@ -56,6 +57,7 @@ When the environment is `development`, `test` or `acceptance`, every page Nextcl
 A value outside the allowed list MUST render the label "Unknown environment" with the non-production styling, and the app MUST log a warning naming the value. A typo MUST NOT make a server look like production.
 
 #### Scenario: A typo in config.php stays visible
+@e2e exclude covered by tests/Unit/Service/EnvironmentMarkerServiceTest.php::testAnUnknownValueIsShownAndLogged (phpunit)
 
 
 - GIVEN a server with `thematiq.environment` set to `tset`
@@ -68,6 +70,7 @@ A value outside the allowed list MUST render the label "Unknown environment" wit
 The label MUST be text inside an element with `role="note"`, placed before the header in the page order. Each environment MUST use one fixed stripe colour that does not come from the active token set, and the label text MUST reach a contrast of 4.5:1 against the stripe in light and in dark mode.
 
 #### Scenario: A screen reader user hears the environment first
+@e2e exclude covered by tests/vitest/environment-marker.spec.js::puts the label first in the page as a note and prefixes the title (vitest)
 
 
 - GIVEN a server with `thematiq.environment` set to `test`
@@ -75,6 +78,7 @@ The label MUST be text inside an element with `role="note"`, placed before the h
 - THEN the first note in the page order MUST read "Test environment"
 
 #### Scenario: A brand colour cannot hide the stripe
+@e2e exclude covered by tests/Unit/Service/EnvironmentMarkerServiceTest.php::testStripeColoursReachAaAndMatchTheStylesheet (phpunit)
 
 
 - GIVEN the active token set's primary colour is the same colour as the test stripe
