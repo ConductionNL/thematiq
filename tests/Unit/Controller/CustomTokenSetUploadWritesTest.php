@@ -766,4 +766,26 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 		$this->assertStringContainsString(needle: '--nldesign-color-primary', haystack: $response->getData()['error']);
 		$this->assertSame(expected: [], actual: $this->writtenFiles());
 	}//end testAForbiddenDarkValueIsRefused()
+
+	/**
+	 * Content that is neither JSON nor a block of custom properties is refused
+	 * with an error that names the four accepted shapes, and the refusal writes
+	 * no token set file and adds no manifest entry.
+	 *
+	 * @spec openspec/specs/token-set-converter/spec.md#requirement-accepted-conversion-inputs
+	 *
+	 * @return void
+	 */
+	public function testUnrecognisedContentIsRefusedNamingTheFourShapesAndWritesNothing(): void {
+		$response = $this->upload(css: "Dear administrator,\nplease make our intranet blue.\n");
+
+		$this->assertSame(expected: 422, actual: $response->getStatus());
+		$error = (string)$response->getData()['error'];
+		foreach (['built theme CSS', 'W3C Design Tokens JSON', 'Style Dictionary tokens.json', 'existing :root token set'] as $shape) {
+			$this->assertStringContainsString(needle: $shape, haystack: $error);
+		}
+
+		$this->assertSame(expected: [], actual: $this->service->list());
+		$this->assertSame(expected: [], actual: $this->writtenFiles());
+	}//end testUnrecognisedContentIsRefusedNamingTheFourShapesAndWritesNothing()
 }//end class
