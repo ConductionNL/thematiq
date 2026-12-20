@@ -52,6 +52,7 @@ without a transition.
 The apps menu MUST open at Nextcloud's place unless the active set declares `--thematiq-app-menu-shift-x`; then the panel MUST move by that length, the popover's own placement unchanged.
 
 #### Scenario: Default place
+@e2e exclude covered by tests/vitest/appMenuShift.spec.js::moves the wrapper by the variable, default 0 (vitest)
 - GIVEN a set that declares no `--thematiq-app-menu-shift-x`
 - WHEN the apps menu opens
 - THEN it MUST open where Nextcloud places it
