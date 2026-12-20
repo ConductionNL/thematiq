@@ -604,6 +604,7 @@ The frankendesk set SHALL leave a quick-filter strip drawn as tabs to the librar
 colour it and the segment switch from its workplace tokens.
 
 #### Scenario: Quick filters drawn as tabs
+@e2e exclude covered by tests/vitest/frankendeskIndexControls.spec.js::draws quick filters as tabs on the hairline, the current one in #000091 over a 2px indicator, its count in a pill (vitest)
 - GIVEN an index page in the board look with `quickFilterStyle: "tabs"` under the frankendesk set
 - WHEN the page renders
 - THEN the tabs draw underlined on the hairline with their counts in pills, the current tab in #000091 with a 2px indicator
@@ -613,6 +614,7 @@ colour it and the segment switch from its workplace tokens.
 - THEN they draw as joined 36px buttons as before
 
 #### Scenario: Segment switch
+@e2e exclude covered by tests/vitest/frankendeskIndexControls.spec.js::draws the segment switch square with a 1px edge in the text colour at 14px, the pressed one filled #000091 with white words and tests/vitest/frankendeskWorkplace.spec.js::fills the pressed segment blue with white words, square (board DqCases v2 .f-seg) (vitest)
 - GIVEN an index page with `segmentFilters` under the frankendesk set
 - THEN the buttons are square with a 1px edge in the text colour, 14px, and the pressed one is filled #000091 with white words
 
@@ -916,6 +918,7 @@ icon, 12px gap), MUST draw the current entry in 700 with a 2px rail in the link 
 and MUST draw group captions in 700. Other sets MUST NOT change.
 
 #### Scenario: The current entry
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the current entry bold with a 2px rail in the link colour and tests/vitest/frankendeskWorkplace.spec.js::draws an entry 40px, 12px in, 15px regular, icon 12px from the label (vitest)
 - GIVEN the frankendesk demo with the frankendesk set
 - WHEN Dossiq renders with "Mijn zaken" current
 - THEN its words MUST be 700, 44px from the entry's start

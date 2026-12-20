@@ -1146,6 +1146,7 @@ unlabelled button with the `Quick add` label.
 - THEN the button MUST have `aria-label` "Quick add" and no `.thematiq-quick-add__label`
 
 #### Scenario: The open app's own words
+@e2e exclude covered by tests/vitest/headerCreate.spec.js::writes the open app create label when the set asks for it (vitest)
 - GIVEN `--thematiq-quick-add-labelled: 1` and an app navigation create button reading "Nieuwe zaak"
 - WHEN the bar is drawn
 - THEN the button MUST read "Nieuwe zaak" and carry no `aria-label`

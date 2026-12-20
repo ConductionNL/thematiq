@@ -119,17 +119,20 @@ A component MUST render exactly as Nextcloud or the shared library styles it whe
 When a set or the admin gives an internal token a value, the component MUST render with it, whether the component only reads the variable or declares it on its own element.
 
 #### Scenario: A read-only slot is reached
+@e2e exclude covered by tests/Unit/Service/InternalScopesServiceTest.php::testASetTokenAndAnOverrideProduceExactlyTwoRules (phpunit)
 - GIVEN a set declares `--nldesign-nc-plyr-audio-control-background-hover: #f4f1ea`
 - WHEN an audio control is hovered
 - THEN its background MUST be `#f4f1ea`
 
 #### Scenario: A variable the component declares itself is reached
+@e2e exclude covered by tests/Unit/Service/InternalScopesServiceTest.php::testASetTokenAndAnOverrideProduceExactlyTwoRules (phpunit)
 - GIVEN the date picker declares `--dp-hover-color` on its own element
 - AND the admin sets `--nldesign-nc-dp-hover-color` to `#e8eef5`
 - WHEN a date in the picker is hovered
 - THEN its hover background MUST be `#e8eef5`
 
 #### Scenario: A Conduction dashboard tile is reached
+@e2e exclude covered by tests/Unit/Service/InternalScopesServiceTest.php::testAnOverrideSaveIsReflectedOnTheNextBuild (phpunit)
 - GIVEN a set declares `--nldesign-cn-kpi-accent: #24578f`
 - WHEN a Conduction app shows a KPI tile
 - THEN the tile's accent MUST be `#24578f`
