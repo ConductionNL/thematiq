@@ -449,6 +449,9 @@ describe('zuidwaard: every text pair reaches AA', () => {
 	})
 })
 
+/**
+ * @spec openspec/specs/zuidwaard-token-set/spec.md#the-dark-page-is-dark
+ */
 describe('zuidwaard: the dark workspace', () => {
 	it('sets only the sun badge in both dark scopes, and no colour in the light', () => {
 		// Outside the dark scopes the file holds geometry only (the login

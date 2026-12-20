@@ -62,16 +62,21 @@ figures the token file header states MUST be the measured ones.
 
 ### Requirement: The Dark Workspace Sits Below The Cards And Keeps The Sun
 In the dark the page background MUST be dark, the content surface MUST NOT be lighter than the
-cards on it, and the count badge MUST stay the sun with ink on it.
-`css/token-overrides/zuidwaard.css` MUST set these for the two dark scopes, MUST outrank the
-generated dark file that loads after it, and MUST declare no colour of its own outside a dark
-scope. The generated dark file MUST name the hash of the current light file.
+cards on it, and the count badge MUST stay the sun with ink on it. The page, its text and the
+content surface come from the generated dark file (`css/tokens/dark/zuidwaard.css`), so they keep
+up with the light file on their own; `css/token-overrides/zuidwaard.css` MUST set only the sun
+badge for the two dark scopes, MUST outrank the generated dark file that loads after it, and MUST
+declare no colour of its own outside a dark scope. The generated dark file MUST name the hash of
+the current light file.
 
 #### Scenario: The dark page is dark
-- GIVEN the set's overrides file
-- WHEN its rules are read
-- THEN each dark scope MUST set the page background, its text colour, the content surface and the two badge tokens, and nothing else
-- AND the pinned surface MUST be darker than #171717 where the generated one is lighter
+@e2e exclude read from the set's files; tests/vitest/zuidwaardTokenSet.spec.js (vitest, 'the dark workspace') asserts the two badge tokens per dark scope and nothing else, no colour literal outside them, the generated workspace surface darker than #171717, and the badge rule outranking the generated file.
+- GIVEN the set's overrides file and its generated dark file
+- WHEN their rules are read
+- THEN each dark scope of the overrides file MUST set the two badge tokens, and nothing else
+- AND the generated dark file MUST give the content surface (and the plain background) a colour
+  darker than #171717, Nextcloud's dark main background the cards are drawn in, so the cards stay
+  lighter than the ground they sit on
 
 #### Scenario: The dark variant is fresh
 - GIVEN `css/tokens/dark/zuidwaard.css`
