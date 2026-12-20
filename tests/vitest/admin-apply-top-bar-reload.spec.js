@@ -703,11 +703,12 @@ describe('admin.js: applying a set with another top bar', () => {
 
 	describe('deleting the active custom set', () => {
 		/** Delete the active `custom-x` from its row; the fallback has another top bar. */
-		async function deleteActiveSet(extraHtml = '') {
+		async function deleteActiveSet(extraHtml = '', page = {}) {
 			await load({
 				from: 'custom-x',
 				scripts: WORKPLACE_SCRIPTS,
 				layouts: { 'custom-x': WORKPLACE, nextcloud: STOCK },
+				...page,
 				routes: [
 					[
 						'/settings/tokensets/custom/custom-x',
@@ -745,6 +746,30 @@ describe('admin.js: applying a set with another top bar', () => {
 
 			expect(reload).toHaveBeenCalledTimes(1)
 			expect(carried()).toBe('Custom token set deleted. ' + RELOADED)
+		})
+
+		it('without the workplace top bar, drops the set in place and shows nextcloud, with no reload', async () => {
+			await deleteActiveSet('', {
+				scripts: '',
+				layouts: { 'custom-x': STOCK, nextcloud: STOCK },
+			})
+
+			const select = document.getElementById('nldesign-token-set-select')
+			expect(reload).not.toHaveBeenCalled()
+			expect(
+				requests.some(
+					(r) =>
+						r.url.indexOf('/settings/tokensets/custom/custom-x') !== -1
+						&& r.method === 'DELETE',
+				),
+			).toBe(true)
+			expect(select.querySelector('option[value="custom-x"]')).toBeNull()
+			expect(select.value).toBe('nextcloud')
+			expect(
+				requests.some(
+					(r) => r.url.indexOf('tokenset-stylesheets/nextcloud') !== -1,
+				),
+			).toBe(true)
 		})
 
 		it('with unsaved work, asks before deleting; Cancel deletes nothing', async () => {

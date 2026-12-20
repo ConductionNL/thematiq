@@ -471,6 +471,7 @@ catalogue in line with the server's selectable list, so the new set can be chose
 After a successful delete the admin panel MUST remove the set's option and catalogue entry, and MUST mirror the server's reset to `nextcloud` on the page when the deleted set was the one on it. When `nextcloud` changes the top bar's scripts, the page MUST reload instead of swapping, as `token-set-apply-dialog` "The Page Reloads When The New Set Changes The Top Bar" describes, with "Custom token set deleted." as the result.
 
 #### Scenario: Deleting the active set
+@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::without the workplace top bar, drops the set in place and shows nextcloud, with no reload (vitest)
 - GIVEN `custom-openwoo` is the active set and is on the page, and it does not have the workplace top bar
 - WHEN the admin confirms its deletion and the server answers `{status: "ok"}`
 - THEN its `<option>` and `tokenSetsData` entry MUST be removed
