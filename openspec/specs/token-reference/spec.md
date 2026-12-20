@@ -65,6 +65,7 @@ data URL, so its colour rows carry the value as text alone. The docs-site pages 
 - AND the file MUST NOT contain a `data:` swatch image
 
 #### Scenario: A colour-blind reader reads the palette
+@e2e exclude covered by tests/Unit/Service/TokenReferenceServiceTest.php::testHtmlIsAnAccessiblePage (phpunit)
 
 - GIVEN the HTML reference of any set
 - WHEN a reader who cannot tell the swatches apart reads the colour rows
