@@ -356,6 +356,7 @@ Boards: AppMenuConfiguration, AppMenu.
 - THEN Anna's top bar MUST have the contacts menu and Bob's MUST NOT
 
 #### Scenario: The stylesheet comes only with the switch off
+@e2e exclude covered by tests/Unit/Service/AppMenuServiceTest.php (phpunit)
 - GIVEN the effective `showContactsMenu` is off
 - WHEN a page with the workplace top bar is drawn
 - THEN `css/top-bar-no-contacts.css` MUST be added, and with it on MUST NOT
