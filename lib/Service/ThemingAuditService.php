@@ -313,27 +313,28 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-jsonl-appdata-storage-with-capped-rotation
 	 */
 	public function getRecent(int $limit): array {
-		$capped = $limit;
-		if ($capped < 0) {
-			$capped = 0;
-		}
+		$capped = max(0, $limit);
+		$chronological = $this->chronological();
 
+		// Oldest-first overall, reversed for the newest-first contract.
+		return array_slice(array_reverse($chronological), 0, $capped);
+	}//end getRecent()
+
+	/**
+	 * Every entry, oldest first: the rotated generation precedes the current file.
+	 *
+	 * @return array<int, array<string, mixed>> The entries; none when the files cannot be read.
+	 */
+	private function chronological(): array {
 		try {
 			[$rotatedRaw, $currentRaw] = $this->store->read();
-			$rotated = $this->parseLines(raw: $rotatedRaw);
-			$current = $this->parseLines(raw: $currentRaw);
+
+			return array_merge($this->parseLines(raw: $rotatedRaw), $this->parseLines(raw: $currentRaw));
 		} catch (\Throwable $e) {
 			$this->logger->warning('nldesign audit: failed to read entries: {message}', ['message' => $e->getMessage()]);
 			return [];
 		}
-
-		// Oldest-first overall (rotated generation precedes the current file),
-		// then reversed for the newest-first contract.
-		$chronological = array_merge($rotated, $current);
-		$newestFirst = array_reverse($chronological);
-
-		return array_slice($newestFirst, 0, $capped);
-	}//end getRecent()
+	}//end chronological()
 
 	/**
 	 * Export the full retained log as raw JSONL, oldest first.

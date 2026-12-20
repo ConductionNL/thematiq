@@ -117,13 +117,7 @@ class OwnComponentService {
 		foreach ($this->folder()->getDirectoryListing() as $file) {
 			$data = json_decode($file->getContent(), true);
 			if (is_array($data) === true && self::isSlug(slug: (string)($data['slug'] ?? '')) === true) {
-				$out[] = [
-					'name' => (string)($data['name'] ?? ''),
-					'slug' => (string)$data['slug'],
-					'html' => (string)($data['html'] ?? ''),
-					'css' => (string)($data['css'] ?? ''),
-					'updatedAt' => (string)($data['updatedAt'] ?? ''),
-				];
+				$out[] = self::component(data: $data);
 			}
 		}
 
@@ -131,6 +125,23 @@ class OwnComponentService {
 
 		return $out;
 	}//end list()
+
+	/**
+	 * A stored component as the list gives it.
+	 *
+	 * @param array<string, mixed> $data The stored JSON, its slug valid.
+	 *
+	 * @return array{name: string, slug: string, html: string, css: string, updatedAt: string} The component.
+	 */
+	private static function component(array $data): array {
+		return [
+			'name' => (string)($data['name'] ?? ''),
+			'slug' => (string)$data['slug'],
+			'html' => (string)($data['html'] ?? ''),
+			'css' => (string)($data['css'] ?? ''),
+			'updatedAt' => (string)($data['updatedAt'] ?? ''),
+		];
+	}//end component()
 
 	/**
 	 * Save a component by name, replacing one with the same slug.

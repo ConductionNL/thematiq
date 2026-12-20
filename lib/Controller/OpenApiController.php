@@ -126,7 +126,18 @@ class OpenApiController extends Controller {
 			return null;
 		}
 
-		$version = $this->appManager->getAppVersion(appId: Application::APP_ID);
+		return $this->cachedOrFresh(path: $path, version: $this->appManager->getAppVersion(appId: Application::APP_ID));
+	}//end encodedDocument()
+
+	/**
+	 * The cached body for this file and version, or a fresh one that is then cached.
+	 *
+	 * @param string $path The openapi.json path.
+	 * @param string $version The installed app version.
+	 *
+	 * @return string|null The body, or null when the file does not parse.
+	 */
+	private function cachedOrFresh(string $path, string $version): ?string {
 		$key = self::cacheKey(path: $path, version: $version);
 		$cached = $this->cache->get(key: $key);
 		if (is_string($cached) === true) {
@@ -139,7 +150,7 @@ class OpenApiController extends Controller {
 		}
 
 		return $body;
-	}//end encodedDocument()
+	}//end cachedOrFresh()
 
 	/**
 	 * The cache key: the app version and the file's time, size and path, so any change reads it again.

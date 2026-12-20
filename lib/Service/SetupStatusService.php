@@ -142,13 +142,21 @@ class SetupStatusService {
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-setup-contract-is-for-administrators-only-req-tqfs-005
 	 */
 	public function status(): array {
-		if ($this->cached !== null) {
-			return $this->cached;
-		}
+		$this->cached ??= $this->freshStatus();
 
+		return $this->cached;
+	}//end status()
+
+	/**
+	 * Read the wizard's state from the stored settings.
+	 *
+	 * @return array<string, mixed> The status.
+	 */
+	private function freshStatus(): array {
 		$current = $this->current();
 		$completed = $this->record(key: self::COMPLETED_KEY);
-		$this->cached = $this->versions() + [
+
+		return $this->versions() + [
 			'completed' => $completed ?? false,
 			'skipped' => ($this->record(key: self::SKIPPED_KEY) ?? false),
 			'configured' => $this->isConfigured(),
@@ -156,9 +164,7 @@ class SetupStatusService {
 			'current' => $current,
 			'nextcloudTheme' => $this->nextcloudTheme(),
 		];
-
-		return $this->cached;
-	}//end status()
+	}//end freshStatus()
 
 	/**
 	 * The installed versions: the version the wizard last ran for, the app's and Nextcloud's (major.minor.patch).
