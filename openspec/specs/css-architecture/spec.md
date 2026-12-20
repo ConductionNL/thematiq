@@ -282,6 +282,7 @@ The element-overrides layer MUST apply NL Design styling to specific HTML elemen
 - AND no layer MUST set `font-family` on a universal or wildcard descendant selector (`*`, `html body *`, `#body-user *`, `#app *`, `#content *`), because that clobbers icon fonts, monospace code editors and any component that declares its own font (ADR-CSS-001)
 
 #### Scenario: Header icons visible on themed background
+@e2e exclude covered by tests/vitest/nldesignHeaderGlyphsAndBrandVariable.spec.js::colours every header glyph in the header text colour with no filter, keeping the avatar and the status badge out of the forced fill (vitest)
 - GIVEN the header has a white or light background from the token set (Rijkshuisstijl, Amsterdam and Cunningham paint it `#ffffff`), while Nextcloud ships every header glyph white
 - WHEN Layer 7 is loaded
 - THEN the header glyphs (`#header .header-end svg`, `.button-vue__icon`, `.icon-vue`, `.unified-search__button`, the same glyphs in `.header-start`, and `.app-menu__waffle`) MUST take `color: var(--nldesign-component-header-color, var(--nldesign-color-header-text))`, which their `currentColor` fill follows
@@ -665,6 +666,7 @@ properties on `:root` and Nextcloud's own variables. Another app MUST be able to
 those variables with no build step, no import and no script of this app.
 
 #### Scenario: Another app uses the brand colour
+@e2e exclude covered by tests/vitest/nldesignHeaderGlyphsAndBrandVariable.spec.js::draws var(--color-primary-element) in the rijkshuisstijl set's primary colour (vitest)
 - GIVEN the `rijkshuisstijl` set is active
 - WHEN another app's page sets `color: var(--color-primary-element)`
 - THEN that text MUST be drawn in the set's primary colour
