@@ -143,6 +143,10 @@
 	--thematiq-nav-active-weight: 700;
 	--thematiq-nav-icon-color: var(--c-cobalt-400);
 	--thematiq-nav-locked: 1;
+	/* The boards (conduction/Shell, PqCustomer) draw no fold button: on a wide
+	   screen the navigation stays open, and the button no longer sits on the
+	   page title's first letter. */
+	--thematiq-nav-toggle-hidden: 1;
 	--thematiq-nav-list-inset: 12px;
 	--thematiq-nav-new-sized: 1;
 	--thematiq-nav-new-height: 44px;
