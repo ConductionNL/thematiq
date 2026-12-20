@@ -28,6 +28,7 @@ class. Any other content MUST be handled as one brand, exactly as before this ch
 - AND the `:root` block MUST NOT be listed as a brand
 
 #### Scenario: A single-brand source behaves as before
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetSingleBrandUploadTest.php::testASingleBrandSourceIsConvertedAndStoredInTheSameRequest (phpunit)
 - GIVEN a file with one `.openwoo-theme { }` block
 - WHEN the administrator uploads it
 - THEN the set MUST be converted and stored in the same request
