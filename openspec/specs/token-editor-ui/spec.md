@@ -214,6 +214,7 @@ the saved light value.
 - AND a token the set's dark variant leaves out MUST show "Derived from the light value" without a swatch
 
 #### Scenario: The dark theme does not put dark values in the light fields
+@e2e exclude covered by tests/vitest/admin-token-editor-dark-and-lock.spec.js::admin.js token editor in the dark theme shows the light value in the main field and the dark value in the Dark field and tests/vitest/admin-token-editor-dark-and-lock.spec.js::admin.js token editor in the dark theme saves the light and the dark value each in its own place (vitest)
 - GIVEN an administrator who uses Nextcloud's dark theme
 - WHEN the token editor renders "Placeholder light"
 - THEN its main field MUST show the light value (`#e6e6e6` on Nextcloud's own theme)
