@@ -114,6 +114,7 @@ Boards: TqMenuTourMore, TqMenuTourReorder, TqMenuTourPin.
 - THEN the tour MUST close and the apps menu MUST stay open
 
 #### Scenario: Dragging still works under the tour
+@e2e exclude covered by tests/vitest/appMenuWalkthroughHooks.spec.js::still reorders by dragging while the tour runs: the dragged app lands at place 1 (vitest)
 - GIVEN the tour on the reorder step
 - WHEN an app is dragged onto the first app
 - THEN it MUST be at place 1
