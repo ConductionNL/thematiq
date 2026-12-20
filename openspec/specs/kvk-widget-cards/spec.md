@@ -35,9 +35,11 @@ set's highlight colour), its radius `--cn-widget-radius` (default 0) and its tit
 
 #### Scenario: Zuiddrecht keeps its cards
 
+@e2e exclude token-file rule, no page of its own; covered by tests/vitest/kvkWidgetCards.spec.js 'leaves the zuiddrecht overrides without a widget top line' and tests/vitest/zuiddrechtTokenSet.spec.js 'draws cards, panels, tabs and containers square' (vitest)
+
 - **GIVEN** the zuiddrecht token set is active
 - **WHEN** a widget renders, with or without `cssVars`
-- **THEN** it keeps its 12px corners and has no top line
+- **THEN** it keeps zuiddrecht's own square corners (`--cn-widget-radius: 0px`, the square-surfaces rule of 5 Dec 2026) and has no top line
 
 ### Requirement: A kvk list card rules its first row
 

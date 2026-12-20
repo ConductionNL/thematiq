@@ -57,6 +57,13 @@ class CustomTokenSetControllerTest extends TestCase {
 	private string $appDir;
 
 	/**
+	 * What the IL10N mock puts before every translation, to tell a translated message from a raw one.
+	 *
+	 * @var string
+	 */
+	private string $translated = '';
+
+	/**
 	 * In-memory appconfig store: key => value.
 	 *
 	 * @var array<string, string>
@@ -125,10 +132,10 @@ class CustomTokenSetControllerTest extends TestCase {
 		$l->method('t')->willReturnCallback(
 			function (string $text, $parameters = []) {
 				if (empty($parameters) === true) {
-					return $text;
+					return $this->translated . $text;
 				}
 
-				return vsprintf($text, $parameters);
+				return $this->translated . vsprintf($text, $parameters);
 			}
 		);
 
@@ -341,6 +348,47 @@ class CustomTokenSetControllerTest extends TestCase {
 		$errorPaths = array_column($data['errors'], 'reason', 'path');
 		$this->assertSame(expected: 'alias-cycle', actual: ($errorPaths['a.x'] ?? null));
 	}//end testUploadWithAliasCycleStillImportsValidTokenAndReportsError()
+
+	/**
+	 * A second upload whose name slugs to a taken id is refused with 409 and a
+	 * message in the admin's language, and the stored set stays as it was.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-slug-collisions-are-rejected
+	 */
+	public function testUploadOfATakenNameIsRefusedWith409InTheAdminsLanguage(): void {
+		$css = ":root {\n  --nldesign-color-primary: #007bc7;\n}\n";
+		$this->mockUpload(name: 'Gemeente Voorbeeld', filename: 'theme.css', content: $css);
+		$this->assertSame(expected: 200, actual: $this->controller->upload()->getStatus());
+		$before = [$this->service->list(), $this->storedFiles()];
+
+		$this->translated = 'NL:';
+		$response = $this->controller->upload();
+
+		$this->assertSame(expected: 409, actual: $response->getStatus());
+		$this->assertSame(
+			expected: 'NL:A custom token set named "Gemeente Voorbeeld" already exists. Delete or rename it first.',
+			actual: $response->getData()['error']
+		);
+		$this->assertSame(expected: $before, actual: [$this->service->list(), $this->storedFiles()]);
+	}//end testUploadOfATakenNameIsRefusedWith409InTheAdminsLanguage()
+
+	/**
+	 * Every file under the temp app directory with its contents.
+	 *
+	 * @return array<string, string> Path => contents.
+	 */
+	private function storedFiles(): array {
+		$files = [];
+		$iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->appDir, \FilesystemIterator::SKIP_DOTS));
+		foreach ($iterator as $file) {
+			$files[$file->getPathname()] = (string) file_get_contents($file->getPathname());
+		}
+
+		ksort($files);
+		return $files;
+	}//end storedFiles()
 
 	/**
 	 * A CSS upload's response is unaffected by the DTCG additive fields —
