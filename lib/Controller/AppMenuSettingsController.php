@@ -108,18 +108,7 @@ class AppMenuSettingsController extends Controller {
 		$this->legacy?->migrateOnce(l: $this->l);
 		$this->settings->moveFormerCreateSwitch();
 		$admin = $this->groupManager->isAdmin($user->getUID());
-		$data = [
-			'labels' => AppMenuDialogLabels::labels(l: $this->l),
-			'library' => AppMenuExternalApp::icons(),
-			'picker' => array_keys(AppMenuExternalApp::LIBRARY),
-			'stroke' => AppMenuExternalApp::strokeIcons(),
-			'iconUrl' => $this->urls->linkToRoute('thematiq.appMenuSettings.icon', ['id' => '__id__']),
-			'admin' => $admin,
-			'effective' => $this->settings->effective(userId: $user->getUID()),
-			'overrides' => $this->settings->overrides(userId: $user->getUID()),
-			'policy' => $this->settings->policy()->all(),
-			'adminValues' => AppMenuPolicy::adminValues(admin: array_merge($this->settings->base(), $this->settings->defaults())),
-		];
+		$data = $this->dialogData(userId: $user->getUID()) + ['admin' => $admin];
 		if ($admin === true) {
 			$data['defaults'] = array_merge($this->settings->base(), $this->settings->defaults());
 			$data['manageUrl'] = $this->urls->linkToRoute('settings.AppSettings.viewApps');
@@ -127,6 +116,27 @@ class AppMenuSettingsController extends Controller {
 
 		return new JSONResponse($data);
 	}//end show()
+
+	/**
+	 * What the menu settings dialog shows every user: labels, icons, and the user's own settings.
+	 *
+	 * @param string $userId The user.
+	 *
+	 * @return array<string, mixed> The dialog data.
+	 */
+	private function dialogData(string $userId): array {
+		return [
+			'labels' => AppMenuDialogLabels::labels(l: $this->l),
+			'library' => AppMenuExternalApp::icons(),
+			'picker' => array_keys(AppMenuExternalApp::LIBRARY),
+			'stroke' => AppMenuExternalApp::strokeIcons(),
+			'iconUrl' => $this->urls->linkToRoute('thematiq.appMenuSettings.icon', ['id' => '__id__']),
+			'effective' => $this->settings->effective(userId: $userId),
+			'overrides' => $this->settings->overrides(userId: $userId),
+			'policy' => $this->settings->policy()->all(),
+			'adminValues' => AppMenuPolicy::adminValues(admin: array_merge($this->settings->base(), $this->settings->defaults())),
+		];
+	}//end dialogData()
 
 	/**
 	 * Store the signed-in person's own keys: `order`, `pinned`, `hidden`, `externalApps`,

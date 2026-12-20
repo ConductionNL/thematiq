@@ -96,6 +96,22 @@ class ExternalApps {
 	 * @spec openspec/specs/external-apps-in-the-app-menu/spec.md#requirement-the-apps-menu-lists-the-external-apps-from-menu-settings
 	 */
 	public function section(IL10N $l): ?array {
+		$apps = array_merge($this->openProjectApps(l: $l), $this->addressedApps(l: $l));
+		if ($apps === []) {
+			return null;
+		}
+
+		return ['title' => $l->t('External apps'), 'note' => $l->t('opens in a new tab'), 'apps' => $apps];
+	}//end section()
+
+	/**
+	 * The enabled OpenProject modules as external apps.
+	 *
+	 * @param IL10N $l The language of the labels.
+	 *
+	 * @return array<int, array<string, mixed>> The apps.
+	 */
+	private function openProjectApps(IL10N $l): array {
 		$apps = [];
 		foreach (($this->openProject->section(l: $l)['modules'] ?? []) as $module) {
 			$apps[] = [
@@ -107,6 +123,18 @@ class ExternalApps {
 			];
 		}
 
+		return $apps;
+	}//end openProjectApps()
+
+	/**
+	 * The external apps that have an address configured.
+	 *
+	 * @param IL10N $l The language of the lines.
+	 *
+	 * @return array<int, array<string, mixed>> The apps.
+	 */
+	private function addressedApps(IL10N $l): array {
+		$apps = [];
 		$lines = $this->lines(l: $l);
 		foreach ($this->addresses() as $key => $url) {
 			$apps[] = [
@@ -118,12 +146,8 @@ class ExternalApps {
 			];
 		}
 
-		if ($apps === []) {
-			return null;
-		}
-
-		return ['title' => $l->t('External apps'), 'note' => $l->t('opens in a new tab'), 'apps' => $apps];
-	}//end section()
+		return $apps;
+	}//end addressedApps()
 
 	/**
 	 * Every app with its stored address, as the admin page shows them.

@@ -108,18 +108,7 @@ class OpenProjectModules {
 			return null;
 		}
 
-		$labels = [
-			'projects' => $l->t('Projects'),
-			'my_page' => $l->t('My page'),
-			'work_packages' => $l->t('Work packages'),
-			'gantt' => $l->t('Gantt charts'),
-			'boards' => $l->t('Boards'),
-			'team_planners' => $l->t('Team planners'),
-			'calendar_view' => $l->t('Calendars'),
-			'meetings' => $l->t('Meetings'),
-			'news' => $l->t('News'),
-		];
-
+		$labels = $this->labels(l: $l);
 		$modules = [];
 		foreach ($this->wanted(value: $this->config->getAppValue(Application::APP_ID, self::MODULES_KEY, '')) as $key) {
 			$modules[] = [
@@ -132,6 +121,27 @@ class OpenProjectModules {
 
 		return ['title' => 'OpenProject', 'url' => $base, 'modules' => $modules];
 	}//end section()
+
+	/**
+	 * The translated label of every module, keyed by module key.
+	 *
+	 * @param IL10N $l The language of the labels.
+	 *
+	 * @return array<string, string> The labels.
+	 */
+	private function labels(IL10N $l): array {
+		return [
+			'projects' => $l->t('Projects'),
+			'my_page' => $l->t('My page'),
+			'work_packages' => $l->t('Work packages'),
+			'gantt' => $l->t('Gantt charts'),
+			'boards' => $l->t('Boards'),
+			'team_planners' => $l->t('Team planners'),
+			'calendar_view' => $l->t('Calendars'),
+			'meetings' => $l->t('Meetings'),
+			'news' => $l->t('News'),
+		];
+	}//end labels()
 
 	/**
 	 * The stored address and modules, as the admin page shows them.
