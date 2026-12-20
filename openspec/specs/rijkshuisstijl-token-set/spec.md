@@ -101,9 +101,12 @@ name over the purpose, the title 24px bold in the primary, the systems' heading 
 rule. Other sets MUST NOT change.
 
 #### Scenario: The menu rules
+
+@e2e exclude stylesheet rule, no page of its own; covered by tests/vitest/rijkshuisstijlAppMenuTokensOnly.spec.js and tests/vitest/appMenuShift.spec.js 'is set by the kvk, rijkshuisstijl and baarn sets only' (vitest)
+
 - GIVEN the set's override layer
 - THEN no rule MUST write a colour literal
-- AND only the rijkshuisstijl and kvk sets MUST move the panel sideways
+- AND only the rijkshuisstijl, kvk and baarn sets MUST move the panel sideways (baarn by `baarn-token-set`, 34px)
 
 ### Requirement: The set draws the case head as the source card
 The `rijkshuisstijl` override layer MUST draw a detail page's board head as a white square card with
