@@ -428,6 +428,7 @@ Board: TqTheming (Active token set card), not drawn yet (Ruben, 27 November 2026
 - AND Nextcloud's primary colour MUST be the new set's
 
 #### Scenario: Off leaves Nextcloud's theme alone (settings page switches Nextcloud's theme in line with the)
+@e2e exclude covered by tests/vitest/admin-core-theming-follows.spec.js::turned off, stores off and asks with the theming sync dialog on the next change of set (vitest) and tests/Unit/Service/ActiveTokenSetServiceTest.php::testTurningFollowingOnAppliesTheActiveSet (phpunit)
 - GIVEN the switch is on
 - WHEN the administrator turns it off and then chooses another set with theming metadata
 - THEN `core_theming_follows_set` MUST be `0`

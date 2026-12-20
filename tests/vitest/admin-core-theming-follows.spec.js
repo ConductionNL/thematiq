@@ -214,6 +214,30 @@ describe('admin.js: keep the Nextcloud theme in line with the set', () => {
 		).not.toBeNull()
 	})
 
+	it('turned off, stores off and asks with the theming sync dialog on the next change of set', async () => {
+		const posts = []
+		await boot(
+			true,
+			{ status: 'ok', tokenSet: 'epe', nextcloudFollowed: false },
+			posts,
+		)
+		const toggle = document.getElementById('thematiq-core-theming-follows')
+		toggle.checked = false
+		toggle.dispatchEvent(new window.Event('change', { bubbles: true }))
+		await flush()
+
+		const post = posts.find(
+			(p) => p.url.indexOf('/settings/core-theming-follows') !== -1,
+		)
+		expect(post).toBeDefined()
+		expect(JSON.parse(post.body)).toEqual({ follows: false })
+
+		await chooseEpe()
+		expect(
+			document.getElementById('nldesign-theming-dialog-overlay'),
+		).not.toBeNull()
+	})
+
 	it("offers an uploaded set's primary colour in the theming sync dialog, and syncs it as for a shipped set", async () => {
 		// The theming the upload derived from --nldesign-color-primary
 		// (CustomTokenSetServiceTest::testStoreWritesFileAndManifest).
