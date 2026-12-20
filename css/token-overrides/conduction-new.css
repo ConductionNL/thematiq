@@ -29,7 +29,7 @@
       baarn.css carries; a `workplace_shell` option can follow if more sets
       want it). The navigation's primary button is as wide as the rows, 44px
       tall. Dialogs: a cobalt-900 backdrop layer at 0.6 opacity, a 10px card
-      with a hairline, a hex close button whose focus ring follows the
+      with a hairline, a plain X close button with one focus ring, not the
       hex (board conduction/Dialog).
 
    2. MOTION. The kit's tempos as custom properties, for every app that
@@ -47,6 +47,9 @@
 	   tokens/conduction-new.css, so the generated dark file stays as is. */
 	--nldesign-component-dialog-border-radius: 10px;
 	--nldesign-component-dialog-box-shadow: none;
+	/* A focused field keeps its edge and gets a separate ring outside it
+	   (css/systems/nldesign/element-overrides.css, FIELD FOCUS). */
+	--thematiq-field-focus-outside: 1;
 	/* The backdrop is the ::before layer below, so the mask itself is
 	   clear; a 1px outline on the container only (NcDialog's inner .dialog
 	   drew a second line before); the action row is 8px apart and 28px in
@@ -54,7 +57,14 @@
 	--thematiq-dialog-backdrop: transparent;
 	--thematiq-dialog-border: 1px solid var(--color-border);
 	--thematiq-dialog-actions-gap: 8px;
+	--thematiq-dialog-actions-padding-block: 16px 20px;
+	--thematiq-dialog-name-padding: 24px 28px 0;
+	--thematiq-dialog-name-font-size: 24px;
+	--thematiq-dialog-name-line-height: 1.15;
+	--thematiq-dialog-name-letter-spacing: -0.02em;
 	--thematiq-dialog-actions-padding-inline: 28px;
+	--thematiq-dialog-actions-border-top: 1px solid var(--color-border);
+	--thematiq-dialog-actions-direction-narrow: column-reverse;
 	--thematiq-quick-add-labelled: 1;
 	--thematiq-quick-add-generic-label: 1;
 	--thematiq-bell-count: 1;
@@ -63,11 +73,40 @@
 	--conduction-new-notification-action-ground: var(--c-white);
 	--thematiq-notification-action-ink: var(--c-blue-cobalt);
 	--thematiq-notification-action-hover-ink: var(--c-white);
+	/* The hairline of a launchpad card in the board look (launchpad
+	   workspace.css --cn-board-hairline: the card frame, a list head's rule,
+	   a table row's line): cobalt-200, as every conduction Lp board draws
+	   .cn-card (#b6c2dd); cobalt-600 in the dark (LpTodayDark #1b3a75). Unset,
+	   it fell back to --color-border, cobalt-100, a shade too light.
+	   nextcloud-vue sets the token on .cn-look-board itself, so the rule
+	   after the dark blocks hands this value to that element. */
+	--conduction-new-board-hairline: var(--c-cobalt-200);
+	/* A detail page's side-card heading (nextcloud-vue look-board-detail
+	   --cn-board-side-heading-*): board conduction/PqCustomer draws
+	   Contactkanalen, Contract and Volgende actie as 16px / 700 titles in
+	   cobalt-900, not Nextcloud's muted 15px / 600 label; cobalt-100 in the
+	   dark. */
+	--conduction-new-board-side-heading-ink: var(--c-cobalt-900);
+	/* A person's initials in a record list (nextcloud-vue CnRecordListWidget
+	   .cn-record-list__avatar): board conduction/PqCustomer draws every person
+	   (Contactpersonen, a ticket owner, Ons team) as a pointy-top hex in
+	   cobalt-100 with cobalt-600 ink, not a circle; cobalt-700 with cobalt-100
+	   ink in the dark. */
+	--conduction-new-board-initials-ground: var(--c-cobalt-100);
+	--conduction-new-board-initials-ink: var(--c-cobalt-600);
+	/* Launchpad's Today hero, light card (board conduction/LpToday "Vandaag
+	   eerst"): the label is an IBM Plex Mono eyebrow in cobalt-400, as every
+	   .cn-eyebrow of the set; cobalt-300 in the dark, where cobalt-400 on the
+	   dark card does not reach 4.5:1. */
+	--today-first-mono: var(--conduction-typography-font-family-code);
+	--today-first-label: var(--c-cobalt-400);
 	--thematiq-notification-text-inset: 48px;
 	--thematiq-notification-panel-width: 408px;
 	--thematiq-notification-panel-radius: 10px;
 	--thematiq-notification-panel-shadow: none;
 	--thematiq-notification-sheet-radius: 0 0 12px 12px;
+	--thematiq-notification-panel-enter: thematiq-menu-enter
+		var(--conduction-motion-enter) var(--conduction-motion-easing) both;
 	--conduction-motion-fast: 160ms;
 	--conduction-motion-enter: 320ms;
 	--conduction-motion-stagger: 50ms;
@@ -103,7 +142,37 @@
 	--thematiq-nav-font-weight: 500;
 	--thematiq-nav-active-weight: 700;
 	--thematiq-nav-icon-color: var(--c-cobalt-400);
+	--thematiq-nav-locked: 1;
+	/* The boards (conduction/Shell, PqCustomer) draw no fold button: on a wide
+	   screen the navigation stays open, and the button no longer sits on the
+	   page title's first letter. */
+	--thematiq-nav-toggle-hidden: 1;
+	--thematiq-nav-list-inset: 12px;
+	--thematiq-nav-new-sized: 1;
 	--thematiq-nav-new-height: 44px;
+	/* Group captions (board conduction/Sidebar, .cn-eyebrow): 11px mono
+	   capitals at 500, 0.08em apart, cobalt-400, 12px in from the rows
+	   (padding 0 12px 8px, IBM Plex Mono). The
+	   column's edge is the board hairline (cobalt-200, cobalt-600 dark). */
+	--thematiq-nav-caption-fixed: 1;
+	--thematiq-nav-caption-color: var(--c-cobalt-400);
+	--thematiq-nav-caption-size: 11px;
+	--thematiq-nav-caption-weight: 500;
+	--thematiq-nav-caption-tracking: 0.08em;
+	--thematiq-nav-caption-eyebrow: 1;
+	--thematiq-nav-caption-family: var(--conduction-typography-font-family-code);
+	--thematiq-nav-caption-inset: 12px;
+	--thematiq-shell-nav-border-color: var(--conduction-new-board-hairline);
+	--thematiq-nav-new-radius: 6px;
+	--thematiq-dialog-close-plain: 1;
+	--thematiq-dialog-close-color: var(--conduction-color-text-body);
+	--thematiq-dialog-close-hover-background: var(--c-cobalt-50);
+	--thematiq-dialog-close-hover-color: var(--color-primary-element);
+	--thematiq-dialog-close-active-background: var(--c-cobalt-100);
+	--thematiq-dialog-close-disabled-color: var(
+		--c-cobalt-400,
+		var(--color-text-maxcontrast)
+	);
 	--thematiq-navigation-rail-width: 3px;
 	--thematiq-navigation-rail-radius: 0;
 	--thematiq-navigation-rail-weight: 700;
@@ -136,6 +205,11 @@
 		--conduction-new-notification-hover-ink: var(--c-cobalt-200);
 		--conduction-new-notification-action-ground: var(--c-cobalt-800);
 		--thematiq-notification-action-ink: var(--c-cobalt-100);
+		--conduction-new-board-hairline: var(--c-cobalt-600);
+		--conduction-new-board-side-heading-ink: var(--c-cobalt-100);
+		--conduction-new-board-initials-ground: var(--c-cobalt-700);
+		--conduction-new-board-initials-ink: var(--c-cobalt-100);
+		--today-first-label: var(--c-cobalt-300);
 	}
 }
 
@@ -145,6 +219,76 @@
 	--conduction-new-notification-hover-ink: var(--c-cobalt-200);
 	--conduction-new-notification-action-ground: var(--c-cobalt-800);
 	--thematiq-notification-action-ink: var(--c-cobalt-100);
+	--conduction-new-board-hairline: var(--c-cobalt-600);
+	--conduction-new-board-side-heading-ink: var(--c-cobalt-100);
+	--conduction-new-board-initials-ground: var(--c-cobalt-700);
+	--conduction-new-board-initials-ink: var(--c-cobalt-100);
+	--today-first-label: var(--c-cobalt-300);
+}
+
+:root body .cn-look-board {
+	--cn-board-hairline: var(--conduction-new-board-hairline);
+	--cn-board-side-heading-size: 16px;
+	--cn-board-side-heading-weight: 700;
+	--cn-board-side-heading-color: var(--conduction-new-board-side-heading-ink);
+}
+
+/* A PERSON'S INITIALS (board conduction/PqCustomer: Contactpersonen 36 by 41,
+ * a ticket owner, Ons team). The board clips every person's initials
+ * to the set's pointy-top hex, as the header avatar already is
+ * (.thematiq-user-chip__avatar), 12px / 700. nextcloud-vue draws a circle;
+ * in the board look the circle becomes the hex, keeping its tone when the
+ * list gives one (cn-status-badge--*). The 40px person chip is the same 36
+ * by 41 hex on the board; the small 32px circle becomes its 28 by 32 hex (a
+ * ticket owner). The primary person is cobalt-500 with white ink. The
+ * library's own side-column chip rules (look-board-detail.css) carry six
+ * classes; `:not(#x)` outranks them, as the ground rule below does. */
+:root body .cn-look-board .cn-record-list__avatar:not(#x) {
+	width: 36px;
+	height: 41px;
+	border-radius: 0;
+	font-size: 12px;
+	font-weight: 700;
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+:root
+	body
+	.cn-look-board
+	.cn-record-list__list--avatar-small
+	.cn-record-list__avatar:not(#x) {
+	width: 28px;
+	height: 32px;
+	font-size: 11px;
+}
+
+:root
+	body
+	.cn-look-board
+	.cn-record-list__avatar:not([class*='cn-status-badge--']):not(#x) {
+	background: var(--conduction-new-board-initials-ground);
+	color: var(--conduction-new-board-initials-ink);
+}
+
+:root
+	body
+	.cn-look-board
+	.cn-record-list__list--avatar-primary
+	.cn-record-list__avatar:not([class*='cn-status-badge--']):not(#x) {
+	background: var(--c-cobalt-500);
+	color: var(--c-white);
+}
+
+/* A board-look app's content ground: the conduction staff boards lay their
+ * white cards on the cobalt-50 workspace (#0a172f in the dark: PqCustomer,
+ * Shell and their Dark twins), --nldesign-color-surface in both. The shared
+ * rule in css/workplace-layout.css paints every app's panel white; this one
+ * reaches only a nextcloud-vue app in the board look (.cn-look-board on
+ * #content-vue) and outranks it by the `:not(#x)`. An app root that already
+ * draws the page ground (launchpad) keeps its own rule. */
+:is(#content, #content-vue).cn-look-board
+	#app-content-vue:not(.cn-app-root--page-ground *):not(#x) {
+	background-color: var(--nldesign-color-surface) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -169,8 +313,10 @@
 	--nldesign-header-icon-filter: none;
 	--background-image-invert-if-bright: no;
 
+	--thematiq-bar-inset-start: 20px;
+
 	box-sizing: border-box;
-	padding-inline: 20px 16px !important;
+	padding-inline: var(--thematiq-bar-inset-start) 16px !important;
 	background-color: var(--conduction-new-bar-background) !important;
 	border-bottom: 0 !important;
 	color: var(--conduction-new-bar-ink);
@@ -195,20 +341,6 @@
 
 	-webkit-mask: var(--conduction-new-bar-mesh) right top / 520px 100% no-repeat;
 	mask: var(--conduction-new-bar-mesh) right top / 520px 100% no-repeat;
-}
-
-/* The menus that open from the bar are white sheets: they take the page's
-   text back. NL Design paints everything in `#header` with the header
-   colour (`#header *`, css/systems/nldesign/theme.css), so the menus hand
-   that token the page's text colour. */
-:root
-	body:not(#body-login)
-	#header:not(#x)
-	:is(.header-menu__wrapper, .thematiq-quick-add__menu) {
-	--nldesign-component-header-color: var(--color-main-text);
-	--color-background-plain-text: var(--color-main-text);
-
-	color: var(--color-main-text);
 }
 
 /* Focus on the bar: the kit's orange ring with a cobalt-900 halo. */
@@ -271,6 +403,9 @@
 
 /* The pinned apps: their names in white, 15px, 40px high, 6px corners. */
 :root body:not(#body-login) #header:not(#x) .thematiq-app-pins {
+	--thematiq-pin-icon-display: none;
+	--thematiq-pin-name-display: inline;
+
 	gap: 2px;
 }
 
@@ -289,21 +424,6 @@
 	font-size: 15px;
 	font-weight: 500;
 	white-space: nowrap;
-}
-
-:root
-	body:not(#body-login)
-	#header:not(#x)
-	.thematiq-app-pins__pin[data-thematiq-pin]
-	> .thematiq-app-pins__icon {
-	display: none;
-}
-
-:root
-	body:not(#body-login)
-	#header:not(#x)
-	.thematiq-app-pins__pin[data-thematiq-pin]:not([data-thematiq-titled])::after {
-	content: attr(data-thematiq-name);
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-app-pins__name {
@@ -612,73 +732,14 @@
 	}
 }
 
-/* FIELD FOCUS (Ruben, 13 Dec 2026, login page and every workplace field).
-   The NL Design sheet focuses a field with a 2px outline laid over its own
-   1px edge (theme.css, "Text fields take one ring") while its `:focus` rules
-   turn that edge to the info blue. The outline's corner curve does not match
-   the edge's, so a focused field read as a thicker coloured edge that bent
-   round the rounded corner and faded out into the corners, with the blue
-   showing where the two curves part. The Conduction kit (5 Dec 2026) forbids
-   it: no coloured line on a rounded element unless it is uniform and at
-   least as thick as the radius, and a focus indicator is never a thickened
-   side or a partial border.
-
-   Here a focused field keeps its edge width on all four sides and only
-   changes the edge's colour, to the focus colour, and draws a separate 2px
-   ring 2px outside it, which follows the radius evenly. Focus colour: coral
-   #C64E0B in the light scheme (4.67:1 on the white field, 4.16:1 on the
-   cobalt-50 ground), KNVB orange #F36C21 in the dark (5.93:1 on cobalt-900),
-   both over the 3:1 of WCAG 2.2 SC 1.4.11 / 2.4.13.
-   `:is(#body-login, :not(#x))` lifts the rule to an id, above the sheet's
-   `#body-login input:focus` rules (1,1,1) and its 0,4,1 field ring. The top
-   bar keeps its own focus (section 1): `:not(#header *)`. NcSelect's inner
-   search input is not a field of its own: the select's toggle carries it.
-   tests/vitest/conductionNewFieldFocus.spec.js holds it. */
-:root
-	body:is(#body-login, :not(#x))
-	.input-field__input.input-field__input:not([disabled], #header *):is(
-		:focus,
-		:active
-	),
-:root
-	body:is(#body-login, :not(#x))
-	.textarea__input.textarea__input:not([disabled], #header *):is(:focus, :active),
-:root
-	body:is(#body-login, :not(#x))
-	input:is(
-		[type='text'],
-		[type='password'],
-		[type='email'],
-		[type='search'],
-		[type='url'],
-		[type='tel'],
-		[type='number']
-	):not(.vs__search, #header *):focus,
-:root body:is(#body-login, :not(#x)) textarea:focus,
-:root body:is(#body-login, :not(#x)) select:focus,
-:root
-	body:is(#body-login, :not(#x))
-	.v-select:not(#header *):focus-within
-	.vs__dropdown-toggle {
-	border-style: solid !important;
-	border-width: var(--nldesign-component-textbox-border-width, 1px) !important;
-	border-color: rgb(var(--nldesign-color-focus-rgb)) !important;
-	outline: 2px solid rgb(var(--nldesign-color-focus-rgb)) !important;
-	outline-offset: 2px !important;
-	box-shadow: none !important;
-}
-
 /* The shell is full bleed through the shared option: token-sets.json sets
    "shell": "full-bleed" for this set, which loads css/shell-full-bleed.css. */
 
 /* The primary button at the top of the app navigation: 12px from the edge
    (the row inset), 16px under the bar, 24px of air below, 44px tall, radius
-   6. Two markups carry it: NcAppNavigationNew (`.app-navigation-new`) and the
-   shared app shell's CnAppNav (`.cn-app-nav__primary-action`, used by
-   pipelinq and the other apps on it), which the first rule missed. The
-   library's `.button-vue` sets its own height and radius and the workplace
-   layout sets 34px with !important, so the button rule carries the id, both
-   classes and !important. */
+   6. Height and radius are the shared rule behind --thematiq-nav-new-sized
+   (css/systems/nldesign/element-overrides.css), set in :root above; the
+   margins round the button are brand spacing and stay here. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	:is(.app-navigation-new, .cn-app-nav__primary-action) {
@@ -693,30 +754,23 @@
 	:is(.app-navigation-new, .cn-app-nav__primary-action)
 	.button-vue {
 	width: 100%;
-	height: var(--thematiq-nav-new-height) !important;
-	min-height: var(--thematiq-nav-new-height) !important;
-	border-radius: 6px !important;
 }
 
 /* Navigation entries (boards conduction/Shell and Sidebar): 40px rows with a
    6px corner, 12px in from the column edge, 15px labels at 500, the selected
-   row round on its far side only. Row height, label line, radius, size and
-   weight are shared rules in css/workplace-layout.css, driven by the tokens in
-   :root. */
-:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation__list, .app-navigation-list) {
-	padding-inline: 12px !important;
-}
+   row round on its far side only. Every part is a shared rule driven by the
+   tokens in :root: css/workplace-layout.css draws the rows, and
+   --thematiq-nav-locked (css/systems/nldesign/element-overrides.css) adds the
+   list inset and keeps row height and corner over nldesign's !important entry
+   radius and Talk's own rows. */
 
-/* The row height and the square corner also win over nldesign's !important
-   entry radius and Talk's own rows, which the shared layer leaves alone so
-   other sets keep theirs (kvk draws 42px rows). */
-:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation-entry, .app-navigation-entry-link) {
-	height: var(--thematiq-nav-row) !important;
-	border-radius: var(--thematiq-nav-radius) !important;
+/* The page title of a list or detail page in the board look (boards
+   conduction/Shell "Mijn zaken" and PqCustomer "Gemeente Zuiddrecht"): 30px
+   with -0.02em tracking. The library draws it 28px with none. */
+:is(#content, #content-vue) .cn-look-board .cn-page-header .cn-page-header__title,
+:is(#content, #content-vue) .cn-look-board .cn-detail-page__title {
+	font-size: 30px;
+	letter-spacing: -0.02em;
 }
 
 /* Dialogs (NcModal, NcDialog). Brand: the backdrop is a layer, never an
@@ -735,197 +789,24 @@
 }
 
 :root :is(.dialog__name, .modal-header h2) {
-	padding: 24px 28px 0;
+	padding: var(--thematiq-dialog-name-padding);
 	color: var(--conduction-color-text-strong);
 	font-weight: 700;
-	font-size: 24px;
-	line-height: 1.15;
-	letter-spacing: -0.02em;
+	font-size: var(--thematiq-dialog-name-font-size);
+	line-height: var(--thematiq-dialog-name-line-height);
+	letter-spacing: var(--thematiq-dialog-name-letter-spacing);
 }
 
-/* The gap and side padding of the action row are tokens (:root above). */
-:root .dialog__actions {
-	padding-block: 16px 20px;
-	border-top: 1px solid var(--color-border);
-}
+/* The gap, side and block padding of the action row are tokens (:root above). */
 
-/* The close button: a pointy-top hex (board conduction/Dialog, Components
-   block 15). The button is the 44px hit area; the 36px hex inside it
-   carries the hover and active fill, and the focus ring is two hex rings
-   (cobalt-900 inside, the focus orange outside) cut with an even-odd
-   clip-path, so the ring follows the hex and never bends round a circle.
-   The same contract covers the close button of nextcloud-vue's CnDialog
-   header (`.cn-dialog-header__close`, e.g. the 'Support <app>' dialog),
-   which is an NcButton in the header's flow. Weight (0,2,1) and up so
-   NcButton's own position and the server's `button:hover` do not win. */
-:root .modal-container .modal-container__close {
-	position: absolute;
-	inset-block-start: 20px;
-	inset-inline-end: 24px;
-}
-
-:root .cn-dialog-header .cn-dialog-header__close {
-	position: relative;
-}
-
-:root .modal-container .modal-container__close,
-:root .cn-dialog-header .cn-dialog-header__close {
-	--cn-x-hex: 36px;
-	--cn-x-b: 2px;
-
-	isolation: isolate;
-	width: 44px;
-	height: 44px;
-	min-width: 44px;
-	min-height: 44px;
-	padding: 0;
-	border: 0;
-	border-radius: 0;
-	background: transparent;
-	box-shadow: none;
-	color: var(--conduction-color-text-body);
-}
-
-:root .modal-container .modal-container__close .button-vue__wrapper,
-:root .cn-dialog-header .cn-dialog-header__close .button-vue__wrapper,
-:root .modal-container .modal-container__close .button-vue__icon,
-:root .cn-dialog-header .cn-dialog-header__close .button-vue__icon {
-	background: transparent;
-}
-
-:root .modal-container .modal-container__close .button-vue__icon,
-:root .cn-dialog-header .cn-dialog-header__close .button-vue__icon {
-	width: var(--cn-x-hex);
-	height: calc(var(--cn-x-hex) / 0.866);
-	min-width: 0;
-	min-height: 0;
-	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-	transition:
-		background-color var(--conduction-motion-fast, 160ms)
-			cubic-bezier(0.2, 0, 0, 1),
-		color var(--conduction-motion-fast, 160ms) cubic-bezier(0.2, 0, 0, 1);
-}
-
-:root .modal-container .modal-container__close:hover:not(:disabled),
-:root .cn-dialog-header .cn-dialog-header__close:hover:not(:disabled) {
-	background: transparent;
-	color: var(--color-primary-element);
-}
-
-:root
-	.modal-container
-	.modal-container__close:hover:not(:disabled)
-	.button-vue__icon,
-:root
-	.cn-dialog-header
-	.cn-dialog-header__close:hover:not(:disabled)
-	.button-vue__icon {
-	background: var(--c-cobalt-50);
-}
-
-:root
-	.modal-container
-	.modal-container__close:active:not(:disabled)
-	.button-vue__icon,
-:root
-	.cn-dialog-header
-	.cn-dialog-header__close:active:not(:disabled)
-	.button-vue__icon {
-	background: var(--c-cobalt-100);
-}
-
-:root .modal-container .modal-container__close::before,
-:root .cn-dialog-header .cn-dialog-header__close::before,
-:root .modal-container .modal-container__close::after,
-:root .cn-dialog-header .cn-dialog-header__close::after {
-	content: none;
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	margin: auto;
-	pointer-events: none;
-	clip-path: polygon(
-		evenodd,
-		50% 0,
-		100% 25%,
-		100% 75%,
-		50% 100%,
-		0 75%,
-		0 25%,
-		50% 0,
-		50% calc(1.155 * var(--cn-x-b)),
-		calc(100% - var(--cn-x-b)) calc(25% + 0.577 * var(--cn-x-b)),
-		calc(100% - var(--cn-x-b)) calc(75% - 0.577 * var(--cn-x-b)),
-		50% calc(100% - 1.155 * var(--cn-x-b)),
-		var(--cn-x-b) calc(75% - 0.577 * var(--cn-x-b)),
-		var(--cn-x-b) calc(25% + 0.577 * var(--cn-x-b)),
-		50% calc(1.155 * var(--cn-x-b))
-	);
-}
-
-:root .modal-container .modal-container__close::before,
-:root .cn-dialog-header .cn-dialog-header__close::before {
-	width: calc(var(--cn-x-hex) + 2 * var(--cn-x-b));
-	height: calc((var(--cn-x-hex) + 2 * var(--cn-x-b)) / 0.866);
-	background: var(--conduction-color-text-strong);
-}
-
-:root .modal-container .modal-container__close::after,
-:root .cn-dialog-header .cn-dialog-header__close::after {
-	width: calc(var(--cn-x-hex) + 4 * var(--cn-x-b));
-	height: calc((var(--cn-x-hex) + 4 * var(--cn-x-b)) / 0.866);
-	background: var(--conduction-color-focus-ring);
-}
-
-:root .modal-container .modal-container__close:focus-visible,
-:root .cn-dialog-header .cn-dialog-header__close:focus-visible {
-	outline: none;
-	box-shadow: none;
-}
-
-:root .modal-container .modal-container__close:focus-visible::before,
-:root .cn-dialog-header .cn-dialog-header__close:focus-visible::before,
-:root .modal-container .modal-container__close:focus-visible::after,
-:root .cn-dialog-header .cn-dialog-header__close:focus-visible::after {
-	content: '';
-}
-
-:root .modal-container .modal-container__close:disabled,
-:root .cn-dialog-header .cn-dialog-header__close:disabled {
-	color: var(--c-cobalt-400, var(--color-text-maxcontrast));
-	cursor: default;
-}
-
-:root .modal-container .modal-container__close .material-design-icon svg,
-:root .cn-dialog-header .cn-dialog-header__close .material-design-icon svg {
-	width: 20px;
-	height: 20px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-	:root .modal-container .modal-container__close .button-vue__icon,
-	:root .cn-dialog-header .cn-dialog-header__close .button-vue__icon {
-		transition: none;
-	}
-}
-
-@media (forced-colors: active) {
-	:root .modal-container .modal-container__close::before,
-	:root .cn-dialog-header .cn-dialog-header__close::before,
-	:root .modal-container .modal-container__close::after,
-	:root .cn-dialog-header .cn-dialog-header__close::after {
-		background: Highlight;
-		forced-color-adjust: none;
-	}
-}
+/* The close button: just the X (board conduction/Dialog, Components block
+   15; Ruben, 19 Dec 2026). The shape is the shared rule behind
+   --thematiq-dialog-close-plain (css/systems/nldesign/element-overrides.css);
+   the set names only its colours in :root above. */
 
 @media (max-width: 719px) {
 	.modal-wrapper--normal .modal-container {
 		width: calc(100% - 24px);
-	}
-
-	:root .dialog__actions {
-		flex-direction: column-reverse;
 	}
 }
 
@@ -1464,7 +1345,11 @@
    filter chips, day separators, grouping, the unread/read state (so no
    unread marker), the "5 ongelezen" count line, short relative times. The
    bell's pressed state and white hex counter are in the bar section above.
-   Motion is the set's tokens and is zero under reduced motion. */
+   The panel's entry motion is the shared rule in
+   css/systems/nldesign/element-overrides.css reading
+   --thematiq-notification-panel-enter (:root above); none under reduced
+   motion. A focused link or button in the panel takes the bar's ring (the
+   focus rule in the bar section reaches every control under #header). */
 :root
 	body:not(#body-login)
 	#header:not(#x)
@@ -1475,8 +1360,6 @@
 
 :root body:not(#body-login) #notifications .header-menu__wrapper {
 	background-color: var(--c-white);
-	animation: thematiq-conduction-panel-enter var(--conduction-motion-enter)
-		var(--conduction-motion-easing) both;
 }
 
 /* The hex pointer under the bell: 15px plus half its 14px width is the
@@ -1491,18 +1374,6 @@
 	background-color: var(--c-white);
 	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 	pointer-events: none;
-}
-
-@keyframes thematiq-conduction-panel-enter {
-	from {
-		opacity: 0;
-		transform: translateY(-8px);
-	}
-
-	to {
-		opacity: 1;
-		transform: none;
-	}
 }
 
 /* The row layout (grid, whole-row link, time and dismiss, empty state) is the
@@ -1555,16 +1426,6 @@
 	background: var(--conduction-new-notification-action-ground);
 }
 
-/* One ring everywhere: the kit's, drawn inset so the panel does not clip it. */
-:root
-	body:not(#body-login)
-	#notifications
-	:is(a, button, .notification):focus-visible {
-	outline: 2px solid var(--conduction-color-focus-ring);
-	outline-offset: -2px;
-	box-shadow: inset 0 0 0 4px var(--conduction-color-text-strong);
-}
-
 :root body:not(#body-login) #notifications .empty-content {
 	color: var(--c-cobalt-700);
 }
@@ -1586,8 +1447,32 @@
 		center / contain no-repeat;
 }
 
-@media (prefers-reduced-motion: reduce) {
-	:root body:not(#body-login) #notifications .header-menu__wrapper {
-		animation: none;
-	}
+/* THE CARD TITLE MARK (boards conduction/LpToday, LpCommercial and the other
+   Lp boards, light and dark: .cn-wh h2 .cn-hex). A launchpad card in the
+   board look carries a 12 by 14 KNVB-orange hex 10px before its title. The
+   mark is decoration: a pseudo-element, so screen readers keep the title
+   alone. */
+:root
+	body
+	.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+:root
+	body
+	.cn-look-board
+	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard
+	.cn-widget-wrapper__title::before {
+	content: '';
+	flex: none;
+	width: 12px;
+	height: 14px;
+	background: var(--c-orange-knvb);
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }

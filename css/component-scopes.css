@@ -1194,8 +1194,15 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
  * (1.29:1). A set's own bar rule for the bell's buttons reaches them too (conduction-new: specificity
  * 4,2,1), hence the :not(#x):not(#y) pins. The button takes the set's action ink, hovered or focused its
  * hover ink, both falling back to Nextcloud's primary text; the label follows the button. */
-:where(body:not(#body-login)) #header:not(#x):not(#y) #notifications .notification-actions .button-vue.button-vue {
-	color: var(--thematiq-notification-action-ink, var(--color-primary-element-text)) !important;
+:where(body:not(#body-login))
+	#header:not(#x):not(#y)
+	#notifications
+	.notification-actions
+	.button-vue.button-vue {
+	color: var(
+		--thematiq-notification-action-ink,
+		var(--color-primary-element-text)
+	) !important;
 }
 
 :where(body:not(#body-login))
@@ -1203,7 +1210,10 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 	#notifications
 	.notification-actions
 	.button-vue.button-vue:is(:hover, :focus-visible) {
-	color: var(--thematiq-notification-action-hover-ink, var(--color-primary-element-text)) !important;
+	color: var(
+		--thematiq-notification-action-hover-ink,
+		var(--color-primary-element-text)
+	) !important;
 }
 
 :where(body:not(#body-login))
@@ -1268,8 +1278,78 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 			--thematiq-notification-sheet-radius,
 			var(
 				--thematiq-notification-panel-radius,
-				var(--thematiq-menu-radius, var(--border-radius-container-large, 12px))
+				var(
+					--thematiq-menu-radius,
+					var(--border-radius-container-large, 12px)
+				)
 			)
 		);
+	}
+}
+
+/* `--thematiq-nav-caption-fixed: 1`: a navigation group caption reads the
+ * caption tokens (colour, size, weight, tracking); a set only names values.
+ * Sets without the flag keep Nextcloud's own heading. The NL Design text sheet
+ * paints spans through --nldesign-color-on-surface, so the colour feeds it too. */
+@container style(--thematiq-nav-caption-fixed: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.app-navigation-caption__name {
+		--nldesign-color-on-surface: var(
+			--thematiq-nav-caption-color,
+			var(--color-text-maxcontrast)
+		);
+
+		color: var(
+			--thematiq-nav-caption-color,
+			var(--color-text-maxcontrast)
+		) !important;
+		font-size: var(--thematiq-nav-caption-size, 12px) !important;
+		font-weight: var(--thematiq-nav-caption-weight, 600) !important;
+		letter-spacing: var(--thematiq-nav-caption-tracking, 0.02em) !important;
+	}
+}
+
+/* `--thematiq-nav-caption-eyebrow: 1`: the caption is an eyebrow with a face
+ * and an inline inset of its own (--thematiq-nav-caption-family,
+ * --thematiq-nav-caption-inset), as the conduction Sidebar board draws it.
+ * Without the flag the caption keeps the app's face and inset
+ * (workplace-apps/notes.css and tables.css set their own). */
+@container style(--thematiq-nav-caption-eyebrow: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.app-navigation-caption__name {
+		padding-inline: var(--thematiq-nav-caption-inset, 0);
+		font-family: var(--thematiq-nav-caption-family, inherit) !important;
+	}
+}
+
+/* `--thematiq-launchpad-column-fixed: 1`: the dashboard page as a centred
+ * column, from `--thematiq-launchpad-column-pad` and `-item-margin`. */
+@container style(--thematiq-launchpad-column-fixed: 1) {
+	#launchpad-app .launchpad-container {
+		box-sizing: border-box;
+		width: 100%;
+		max-width: 1280px;
+		margin-inline: auto;
+		padding-inline: var(--thematiq-launchpad-column-pad, 22px);
+	}
+
+	#launchpad-app .launchpad-container .grid-stack {
+		--gs-item-margin-top: var(--thematiq-launchpad-item-margin, 10px) !important;
+		--gs-item-margin-right: var(
+			--thematiq-launchpad-item-margin,
+			10px
+		) !important;
+		--gs-item-margin-bottom: var(
+			--thematiq-launchpad-item-margin,
+			10px
+		) !important;
+		--gs-item-margin-left: var(
+			--thematiq-launchpad-item-margin,
+			10px
+		) !important;
 	}
 }

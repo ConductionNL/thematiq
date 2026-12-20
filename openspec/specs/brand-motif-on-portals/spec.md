@@ -135,13 +135,16 @@ four without a fallback so a consumer's own fallback applies where a set names n
 stylesheet an instance page loads MUST read any of them.
 
 #### Scenario: Zuiddrecht draws its site
+@e2e exclude resolved from the shipped stylesheets: tests/vitest/publicBridgeRoleLayer.spec.js (vitest, 'zuiddrecht draws its site') resolves css/public-bridge.css with css/tokens/zuiddrecht.css.
 - GIVEN a portal on `zuiddrecht`
 - WHEN the bridge and the set are resolved
-- THEN the page title role MUST be 2.75rem on a 1.15 line, the lead 18px, the notice text
+- THEN the page title role MUST be 2.75rem on a 1.15 line, the lead 21px, the notice text
   #1A1A1A and the surface #F4F6F9
 
 #### Scenario: A set that names none keeps every value
-- GIVEN a portal on a school set or on `vng`
+@e2e exclude resolved from the shipped stylesheets: tests/vitest/publicBridgeRoleLayer.spec.js (vitest, 'vng names none of them'), with zuiddrecht as the control.
+- GIVEN a portal on `vng` (the four school sets name their own page title and lead since
+  school-sets-type-scale, so they are no longer sets that name none)
 - WHEN the same roles are resolved
 - THEN the lead MUST be 20px
 - AND the page title roles, the notice text and the surface MUST resolve to nothing
@@ -202,7 +205,8 @@ section of the mapping, never by hand.
   #EAF0F7 with a 1px #B9CBE2 border, and the tab roles #D3D8DF and #CC0000
 
 #### Scenario: A set that names none keeps every value (website type scale, controls and marks are vocabulary)
-- GIVEN a portal on a school set or on `vng`
+@e2e exclude resolved from the shipped stylesheets: tests/vitest/publicBridgeRoleLayer.spec.js (vitest, 'vng names none of them'), with zuiddrecht as the control.
+- GIVEN a portal on `vng` (the school sets name their own heading 1 and notice border width)
 - WHEN the same roles are resolved
 - THEN the heading sizes MUST be 36px, 32px and 24px, the button border 1px, the alert border 2px,
   the step marker 32px in the colours it had

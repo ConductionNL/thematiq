@@ -38,9 +38,13 @@ The generated set MUST declare every token the vocabulary audit requires (`Token
 
 #### Scenario: The preview shows what will be stored
 
+@e2e exclude the preview is painted by js/admin.js from js/lib/brandForm.js; tests/vitest/admin-brand-form.spec.js (vitest, 'repaints the preview with the hover shade the server stores') drives the form and compares against the derivation tests/vitest/brandForm.spec.js proves equal to the PHP one (tests/Unit/fixtures/brand-form-parity.json).
+
 - GIVEN an administrator filling in the form
 - WHEN they change the primary colour
-- THEN the preview MUST repaint with the hover and pressed shades the server will store
+- THEN the preview MUST repaint the primary button and its hover shade with the values the server
+  will store (the form shows no pressed sample; the pressed shade is stored with the set and
+  proven by the derivation parity)
 
 ### Requirement: Text on primary is chosen for contrast
 

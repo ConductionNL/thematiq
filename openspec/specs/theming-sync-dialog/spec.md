@@ -87,21 +87,25 @@ The system MUST provide a `POST /settings/theming` endpoint that updates Nextclo
 - AND no files SHALL be uploaded
 
 ### Requirement: Confirmation Dialog After Token Set Change
-The system MUST display the confirmation dialog after a token set with theming metadata has been
-saved, whichever path saved it: the apply dialog's confirm (token diffs present), `saveTokenSet()`
-(no token diffs), and publish mode for both. It MUST show only the fields that differ.
+The system MUST offer the theming sync after a token set with theming metadata has been saved,
+whichever path saved it: as the theming section of the apply dialog when that dialog is shown
+(token diffs present), as the standalone dialog after `saveTokenSet()` (no token diffs), and in
+publish mode for both. It MUST show only the fields that differ.
 
 #### Scenario: Dialog reached after the apply dialog
+@e2e exclude the jsdom run drives admin.js's own apply flow end to end; tests/vitest/admin-apply-top-bar-reload.spec.js (vitest, 'runs the theming sync from the apply confirm itself') asserts the order of the requests, that no second dialog opens and that the page does not reload.
 - GIVEN the admin selects a set with theming metadata whose tokens differ from the current values
-- WHEN the apply dialog opens and the admin confirms it
+- WHEN the apply dialog opens and the admin confirms it with its theming section ticked
 - THEN the overrides MUST be written, the set saved and applied to the page
-- AND the theming-sync dialog MUST then open for the same set
+- AND the theming sync MUST then run for the same set from that same confirm (see "The Sync Rides
+  On The Apply Confirm"); no second dialog opens
 - AND no page reload MUST occur between the two
 
 #### Scenario: Dialog reached from publish
+@e2e exclude proven by tests/vitest/admin-apply-top-bar-reload.spec.js (vitest, 'publishing a preview runs the theming sync'), which publishes a preview through admin.js and asserts the sync request follows the publish with no second dialog.
 - GIVEN an active preview of a set with theming metadata
-- WHEN the admin publishes and confirms the apply dialog
-- THEN the theming-sync dialog MUST open for the published set
+- WHEN the admin publishes and confirms the apply dialog with its theming section ticked
+- THEN the theming sync MUST run for the published set from that same confirm
 
 #### Scenario: Dialog shown for token set with theming metadata
 - GIVEN the admin selects a token set that has a `theming` object and no token diffs
@@ -120,29 +124,26 @@ saved, whichever path saved it: the apply dialog's confirm (token diffs present)
 - WHEN the token set is saved successfully
 - THEN no dialog SHALL appear
 
-### Requirement: Dialog Preview Boxes
-The confirmation dialog MUST display Nextcloud-style theming preview boxes showing the visual effect of the proposed changes.
+### Requirement: Dialog Comparison Table
+The confirmation dialog MUST list every Nextcloud theming setting that differs in a table with the columns Setting, Current and Proposed, one row per differing setting. Settings that do not differ MUST NOT be listed.
 
-#### Scenario: Current preview reflects active theming
-- GIVEN the dialog is displayed
-- WHEN the "Current" preview box is rendered
-- THEN it SHALL show Nextcloud's current background color as the box background
-- AND if a custom background image exists, it SHALL be shown
-- AND the current logo SHALL be overlaid in the center
+#### Scenario: Current and proposed values side by side
 
-#### Scenario: Proposed preview reflects token set theming
+@e2e exclude dialog markup, rendered without a server; covered by tests/vitest/themingUpdateDialogTable.spec.js 'lists every differing setting with its current and proposed value' (vitest)
+
 - GIVEN the dialog is displayed for a token set with theming metadata
-- WHEN the "Proposed" preview box is rendered
-- THEN it SHALL show the token set's `background_color` as the box background
-- AND if the token set has a `background` image, it SHALL be shown
-- AND if the token set has a `logo`, it SHALL be overlaid in the center
+- WHEN the table is rendered
+- THEN its header SHALL read Setting, Current, Proposed
+- AND each differing setting SHALL be one row with its label, Nextcloud's current value and the token set's proposed value
+- AND the title SHALL read "Update the Nextcloud theme to <set name>?"
 
 ### Requirement: Dialog User Actions
 The dialog MUST provide Cancel and Update actions. Confirming MUST refresh the page's styles in place rather than reloading. When the dialog was offered for a set that changes the top bar's scripts, the page MUST reload once the dialog closes, whichever action closed it, and carry the theming result with the apply result (`token-set-apply-dialog` "The Page Reloads When The New Set Changes The Top Bar").
 
 #### Scenario: User confirms update
+@e2e exclude a sync changes core theming for every other test on the shared instance; tests/vitest/admin-core-theming-follows.spec.js (vitest, 'Update theme posts the differing values') drives the standalone dialog through admin.js and asserts the request, the bumped `/apps/theming/` stylesheet, the notification and that nothing reloads; tests/vitest/admin-core-theming-panel.spec.js proves the panel fields take the synced values.
 - GIVEN the dialog is displayed for a set whose top bar scripts are the page's
-- WHEN the admin clicks "Update theming"
+- WHEN the admin clicks "Update theme"
 - THEN `POST /settings/theming` SHALL be called with all differing theming values
 - AND the page SHALL re-request core theming's `/apps/theming/theme/*.css` stylesheets (a new `v=`) so the synced primary, background and logo take effect on the current page
 - AND the core Theming panel's fields on the same page SHALL show the synced values (via core's `data-admin-theming-setting-primary-color`, `-background-color`, `-preview-logo` hooks)
@@ -151,7 +152,7 @@ The dialog MUST provide Cancel and Update actions. Confirming MUST refresh the p
 
 #### Scenario: User confirms update for a set with another top bar
 - GIVEN the dialog is displayed after applying a set that changes the top bar's scripts
-- WHEN the admin clicks "Update theming"
+- WHEN the admin clicks "Update theme"
 - THEN `POST /settings/theming` SHALL be called with all differing theming values
 - AND the page MUST then reload, and after the reload show the apply result and the theming result
 
@@ -187,8 +188,11 @@ in core theming is customised. It MUST NOT show the current logo as the proposed
 set has no logo, and "unchanged" is wrong for stock.
 
 #### Scenario: Switching from OpenWOO to stock
+@e2e exclude a reset changes core theming for every other test on the shared instance; tests/vitest/admin-apply-top-bar-reload.spec.js (vitest, 'switching to stock with no token changes opens the reset dialog') asserts the rows, the single `reset=1` request, the bumped `/apps/theming/` stylesheet and that nothing reloads.
 - GIVEN OpenWOO's colours and logo were synced and the admin selects `nextcloud`
-- WHEN the apply dialog is confirmed
+- AND the token preview has nothing to change, so no apply dialog is shown (with token changes the
+  reset rides on the apply dialog instead, see "Switching to stock with token changes")
+- WHEN the set is saved
 - THEN the reset dialog SHALL open, showing OpenWOO's wordmark under "Current" and Nextcloud's
   logo under "Proposed", with rows for primary colour, background colour and logo
 - AND confirming SHALL undo all of them and re-request core's theme stylesheets, so the header
@@ -201,8 +205,8 @@ set has no logo, and "unchanged" is wrong for stock.
 
 ### Requirement: The Sync Rides On The Apply Confirm
 When the apply dialog is shown, the theming sync MUST be a section of that dialog — a checkbox,
-checked by default, reading "Also update Nextcloud theming (login page, e-mails, mobile apps)"
-(or "Also reset Nextcloud theming to its defaults …" for the stock set) above the same
+checked by default, reading "Also update the Nextcloud theme" (or "Also reset the Nextcloud
+theme to the default" for the stock set), with a hint naming where it shows, above the same
 Setting / Current / Proposed rows the standalone dialog shows — and confirming the apply dialog
 MUST run the sync when the box is checked. A second modal MUST NOT open after the apply dialog.
 The standalone dialog MUST remain for the path where the apply dialog has no token changes to
@@ -223,9 +227,10 @@ one shared computation so they cannot disagree.
 - THEN the set SHALL be applied and core theming SHALL be left untouched
 
 #### Scenario: Switching to stock with token changes
+@e2e exclude a reset changes core theming for every other test on the shared instance; tests/vitest/admin-apply-top-bar-reload.spec.js (vitest, 'switching to stock offers the reset in the apply dialog') asserts the section, its rows and the `reset=1` request after the swap, with no second dialog.
 - GIVEN OpenWOO's colours and logo are synced and the admin selects `nextcloud`
 - WHEN the apply dialog opens
-- THEN the section SHALL read "Also reset Nextcloud theming to its defaults …" with rows for the
+- THEN the section SHALL read "Also reset the Nextcloud theme to the default" with rows for the
   customised values
 - AND confirming SHALL call `POST /settings/theming` with `reset=1` after the swap
 

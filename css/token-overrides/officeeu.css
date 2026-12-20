@@ -244,15 +244,6 @@
 	background-color: var(--nldesign-color-background-dark) !important;
 }
 
-:is(#content, #content-vue).app-files .files-list__row-name-text {
-	font-weight: 600;
-}
-
-:is(#content, #content-vue).app-files .files-list__row-name-ext {
-	color: var(--color-text-maxcontrast);
-	font-weight: 400;
-}
-
 :is(#content, #content-vue).app-files .files-list__row--active,
 :is(#content, #content-vue).app-files
 	.files-list__row:has(.files-list__row-checkbox input:checked) {
@@ -1025,17 +1016,14 @@ body#body-login .input-field__input:focus-visible,
 	color: var(--officeeu-bar-ink);
 }
 
-/* The menus Nextcloud nests in the bar are page sheets: they take the
- * page's text back from the bar's white (allowlisted: the bar's ink is
- * inherited, and only a set that turns it white must hand it back). */
+/* The bar's plain-text ink is white here, so the menus it nests (page sheets)
+ * take the page's text back; the header ink itself is handed back by the
+ * shared rule in css/systems/nldesign/element-overrides.css. */
 :root
 	body:not(#body-login)
 	#header:not(#x)
 	:is(.header-menu__wrapper, .thematiq-quick-add__menu) {
-	--nldesign-component-header-color: var(--color-main-text);
 	--color-background-plain-text: var(--color-main-text);
-
-	color: var(--color-main-text);
 }
 
 :root
@@ -1177,7 +1165,8 @@ body#body-login .input-field__input:focus-visible,
 :root body:not(#body-login) #header:not(#x) .unified-search-input__input {
 	background: transparent !important;
 	color: var(--officeeu-bar-ink) !important;
-	font-size: var(--thematiq-bar-search-size);
+	/* The NL Design textbox rule sets its size with !important. */
+	font-size: var(--thematiq-bar-search-size) !important;
 }
 
 /* THE SIGNATURE SIGN-IN (SignInSignature.buildmap.md, boards SignInSignature,
@@ -1710,6 +1699,214 @@ body#body-login .input-field__input:focus-visible,
 	-webkit-mask-image: var(--thematiq-item-shape-mask);
 	mask-image: var(--thematiq-item-shape-mask);
 	height: 48px !important;
+}
+
+/* The sidebar figure as the product tile (board officeeu/FilesDetails and
+ * FilesSharing, Files.buildmap row 60): 200px across the sidebar on the
+ * kind's tint, a 6px strip in the product colour at its top and the 40px
+ * product square with its white glyph in the middle. The sidebar carries no
+ * kind, so the rules key on the active list row (coordinator, 19 Dec 2026:
+ * set-only, allowlisted); Nextcloud 35 renders the sidebar as the sibling
+ * after #app-content-vue. The figure exists only when Nextcloud has a
+ * preview, so a document without one keeps the plain header. An image, a folder or any other kind keeps the
+ * 48px square above with its own preview. */
+:is(#content, #content-vue).app-files
+	#app-content-vue:has(
+		tr.files-list__row--active:is(
+				[data-cy-files-list-row-mime*='wordprocessingml'],
+				[data-cy-files-list-row-mime*='opendocument.text'],
+				[data-cy-files-list-row-name$='.docx' i],
+				[data-cy-files-list-row-name$='.doc' i],
+				[data-cy-files-list-row-name$='.odt' i],
+				[data-cy-files-list-row-name$='.rtf' i]
+			)
+	)
+	~ #app-sidebar-vue
+	.app-sidebar-header__figure:not(#x) {
+	--officeeu-figure-product: var(--officeeu-product-docs);
+	--officeeu-figure-ground: var(--officeeu-product-docs-ground);
+	--officeeu-figure-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5'/%3E%3C/svg%3E");
+}
+
+:is(#content, #content-vue).app-files
+	#app-content-vue:has(
+		tr.files-list__row--active:is(
+				[data-cy-files-list-row-mime*='spreadsheetml'],
+				[data-cy-files-list-row-mime*='opendocument.spreadsheet'],
+				[data-cy-files-list-row-name$='.xlsx' i],
+				[data-cy-files-list-row-name$='.xls' i],
+				[data-cy-files-list-row-name$='.ods' i],
+				[data-cy-files-list-row-name$='.csv' i]
+			)
+	)
+	~ #app-sidebar-vue
+	.app-sidebar-header__figure:not(#x) {
+	--officeeu-figure-product: var(--officeeu-product-sheet);
+	--officeeu-figure-ground: var(--officeeu-product-sheet-ground);
+	--officeeu-figure-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v14H4zM4 10h16M4 15h16M10 5v14'/%3E%3C/svg%3E");
+}
+
+:is(#content, #content-vue).app-files
+	#app-content-vue:has(
+		tr.files-list__row--active:is(
+				[data-cy-files-list-row-mime*='presentationml'],
+				[data-cy-files-list-row-mime*='opendocument.presentation'],
+				[data-cy-files-list-row-name$='.pptx' i],
+				[data-cy-files-list-row-name$='.ppt' i],
+				[data-cy-files-list-row-name$='.odp' i]
+			)
+	)
+	~ #app-sidebar-vue
+	.app-sidebar-header__figure:not(#x) {
+	--officeeu-figure-product: var(--officeeu-product-slides);
+	--officeeu-figure-ground: var(--officeeu-product-slides-ground);
+	--officeeu-figure-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h18v12H3zM12 16v4M8 20h8M8 12l3-3 2 2 3-4'/%3E%3C/svg%3E");
+}
+
+:is(#content, #content-vue).app-files
+	#app-content-vue:has(
+		tr.files-list__row--active:is(
+				[data-cy-files-list-row-mime='application/pdf'],
+				[data-cy-files-list-row-name$='.pdf' i],
+				[data-cy-files-list-row-mime^='text/plain'],
+				[data-cy-files-list-row-name$='.md' i],
+				[data-cy-files-list-row-name$='.txt' i]
+			)
+	)
+	~ #app-sidebar-vue
+	.app-sidebar-header__figure:not(#x) {
+	--officeeu-figure-product: var(
+		--officeeu-product-plain,
+		var(--officeeu-color-muted)
+	);
+	--officeeu-figure-ground: var(--officeeu-color-soft);
+	--officeeu-figure-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 15h8M8 11h2'/%3E%3C/svg%3E");
+}
+
+:is(#content, #content-vue).app-files
+	#app-content-vue:has(
+		tr.files-list__row--active:is(
+				[data-cy-files-list-row-mime*='wordprocessingml'],
+				[data-cy-files-list-row-mime*='opendocument.text'],
+				[data-cy-files-list-row-name$='.docx' i],
+				[data-cy-files-list-row-name$='.doc' i],
+				[data-cy-files-list-row-name$='.odt' i],
+				[data-cy-files-list-row-name$='.rtf' i],
+				[data-cy-files-list-row-mime*='spreadsheetml'],
+				[data-cy-files-list-row-mime*='opendocument.spreadsheet'],
+				[data-cy-files-list-row-name$='.xlsx' i],
+				[data-cy-files-list-row-name$='.xls' i],
+				[data-cy-files-list-row-name$='.ods' i],
+				[data-cy-files-list-row-name$='.csv' i],
+				[data-cy-files-list-row-mime*='presentationml'],
+				[data-cy-files-list-row-mime*='opendocument.presentation'],
+				[data-cy-files-list-row-name$='.pptx' i],
+				[data-cy-files-list-row-name$='.ppt' i],
+				[data-cy-files-list-row-name$='.odp' i],
+				[data-cy-files-list-row-mime='application/pdf'],
+				[data-cy-files-list-row-name$='.pdf' i],
+				[data-cy-files-list-row-mime^='text/plain'],
+				[data-cy-files-list-row-name$='.md' i],
+				[data-cy-files-list-row-name$='.txt' i]
+			)
+	)
+	~ #app-sidebar-vue
+	.app-sidebar-header__figure:not(#x) {
+	position: relative;
+	width: 100% !important;
+	height: 200px !important;
+	margin: 0 !important;
+	clip-path: none !important;
+	-webkit-mask-image: none !important;
+	mask-image: none !important;
+	border-radius: 0 !important;
+	border-bottom: 1px solid var(--officeeu-color-line);
+	background:
+		linear-gradient(
+				var(--officeeu-figure-product),
+				var(--officeeu-figure-product)
+			)
+			top / 100% 6px no-repeat,
+		var(--officeeu-figure-ground) !important;
+}
+
+:is(#content, #content-vue).app-files
+	#app-content-vue:has(
+		tr.files-list__row--active:is(
+				[data-cy-files-list-row-mime*='wordprocessingml'],
+				[data-cy-files-list-row-mime*='opendocument.text'],
+				[data-cy-files-list-row-name$='.docx' i],
+				[data-cy-files-list-row-name$='.doc' i],
+				[data-cy-files-list-row-name$='.odt' i],
+				[data-cy-files-list-row-name$='.rtf' i],
+				[data-cy-files-list-row-mime*='spreadsheetml'],
+				[data-cy-files-list-row-mime*='opendocument.spreadsheet'],
+				[data-cy-files-list-row-name$='.xlsx' i],
+				[data-cy-files-list-row-name$='.xls' i],
+				[data-cy-files-list-row-name$='.ods' i],
+				[data-cy-files-list-row-name$='.csv' i],
+				[data-cy-files-list-row-mime*='presentationml'],
+				[data-cy-files-list-row-mime*='opendocument.presentation'],
+				[data-cy-files-list-row-name$='.pptx' i],
+				[data-cy-files-list-row-name$='.ppt' i],
+				[data-cy-files-list-row-name$='.odp' i],
+				[data-cy-files-list-row-mime='application/pdf'],
+				[data-cy-files-list-row-name$='.pdf' i],
+				[data-cy-files-list-row-mime^='text/plain'],
+				[data-cy-files-list-row-name$='.md' i],
+				[data-cy-files-list-row-name$='.txt' i]
+			)
+	)
+	~ #app-sidebar-vue
+	.app-sidebar-header__figure:not(#x)::before {
+	content: '';
+	position: absolute;
+	inset: calc(50% - 20px) auto auto calc(50% - 20px);
+	inline-size: 40px;
+	block-size: 40px;
+	pointer-events: none;
+	border-radius: 8px;
+	background: var(--officeeu-figure-product);
+}
+
+:is(#content, #content-vue).app-files
+	#app-content-vue:has(
+		tr.files-list__row--active:is(
+				[data-cy-files-list-row-mime*='wordprocessingml'],
+				[data-cy-files-list-row-mime*='opendocument.text'],
+				[data-cy-files-list-row-name$='.docx' i],
+				[data-cy-files-list-row-name$='.doc' i],
+				[data-cy-files-list-row-name$='.odt' i],
+				[data-cy-files-list-row-name$='.rtf' i],
+				[data-cy-files-list-row-mime*='spreadsheetml'],
+				[data-cy-files-list-row-mime*='opendocument.spreadsheet'],
+				[data-cy-files-list-row-name$='.xlsx' i],
+				[data-cy-files-list-row-name$='.xls' i],
+				[data-cy-files-list-row-name$='.ods' i],
+				[data-cy-files-list-row-name$='.csv' i],
+				[data-cy-files-list-row-mime*='presentationml'],
+				[data-cy-files-list-row-mime*='opendocument.presentation'],
+				[data-cy-files-list-row-name$='.pptx' i],
+				[data-cy-files-list-row-name$='.ppt' i],
+				[data-cy-files-list-row-name$='.odp' i],
+				[data-cy-files-list-row-mime='application/pdf'],
+				[data-cy-files-list-row-name$='.pdf' i],
+				[data-cy-files-list-row-mime^='text/plain'],
+				[data-cy-files-list-row-name$='.md' i],
+				[data-cy-files-list-row-name$='.txt' i]
+			)
+	)
+	~ #app-sidebar-vue
+	.app-sidebar-header__figure:not(#x)::after {
+	content: '';
+	position: absolute;
+	inset: calc(50% - 20px) auto auto calc(50% - 20px);
+	inline-size: 40px;
+	block-size: 40px;
+	pointer-events: none;
+	background: var(--officeeu-product-glyph, var(--nldesign-color-primary-text));
+	-webkit-mask: var(--officeeu-figure-glyph) center / 20px 20px no-repeat;
+	mask: var(--officeeu-figure-glyph) center / 20px 20px no-repeat;
 }
 
 /* 64px square */

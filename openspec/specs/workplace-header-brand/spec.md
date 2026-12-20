@@ -7,7 +7,8 @@ The brand block at the start of the workplace top bar for apps that draw none of
 
 ### Requirement: Every app gets the brand block in the workplace bar (REQ-TQWH-001)
 While the header style resolves to `workplace`, every page that draws no brand of its own MUST show the
-brand block at the start of the top bar, as the DqHeader board draws it: a 237 px link with the set's
+brand block at the start of the top bar, as the DqHeader board draws it: a 237 px link (or the set's
+`--thematiq-brand-width`, such as `auto` to end at the page's name) with the set's
 emblem (the capability `nldesign.logos.emblem`), the organisation (Nextcloud's theming name) over the
 page's name, then a thin divider in the border colour. The page's name MUST be the open app's
 (Nextcloud's own navigation entry), else the active settings section's (Nextcloud's settings navigation
@@ -17,12 +18,14 @@ the emblem and the organisation alone and MUST NOT draw an empty name. The page 
 bar `data-thematiq-brand` while the block is in it.
 
 #### Scenario: Files gets the brand block
+@e2e exclude covered by tests/vitest/headerBrand.spec.js::draws the block first in the bar and marks the bar and tests/vitest/headerBrand.spec.js::links to the open app and shows the emblem, the organisation and the divider (vitest)
 - GIVEN the Zuiddrecht set with the workplace header
 - WHEN a Files page renders
 - THEN the bar MUST start with the Zuiddrecht emblem, "Gemeente Zuiddrecht" over "Files" and a divider
 - AND the bar MUST carry `data-thematiq-brand`
 
 #### Scenario: Settings names its section
+@e2e exclude covered by tests/vitest/headerBrand.spec.js::names the active settings section on a page without an open app and tests/vitest/headerBrand.spec.js::draws the block first in the bar and marks the bar (vitest)
 - GIVEN the Zuiddrecht set with the workplace header
 - WHEN the personal settings page renders
 - THEN the bar MUST start with "Gemeente Zuiddrecht" over the name of the personal settings
@@ -48,16 +51,19 @@ script MUST sync the block again only when a change touches the bar or an app's 
 change to the page.
 
 #### Scenario: An app with its brand in the navigation keeps the top bar brand
+@e2e exclude covered by tests/vitest/headerBrand.spec.js::draws the block when the app navigation carries its own brand (vitest)
 - GIVEN a page whose navigation carries `.cn-app-nav__brand`
 - WHEN the script runs
 - THEN the `thematiq-brand-host` MUST be first in the bar
 
 #### Scenario: An older nextcloud-vue draws its own
+@e2e exclude covered by tests/vitest/headerBrand.spec.js::does not draw the block when an older nextcloud-vue mounts its brand in the bar (vitest)
 - GIVEN a page whose bar holds `.cn-brand-bar-host`
 - WHEN the script runs
 - THEN no `thematiq-brand-host` MUST be in the bar
 
 #### Scenario: Unrelated changes do not resync
+@e2e exclude covered by tests/vitest/headerBrand.spec.js::does not re-check the style or rewrite the bar when the page changes elsewhere (vitest)
 - GIVEN a page with the brand block drawn
 - WHEN the app adds rows to its own content
 - THEN the block MUST NOT be built again
@@ -68,6 +74,7 @@ The script MUST draw the block only while `css/header-workplace.css` styles it (
 had instead of an unstyled emblem.
 
 #### Scenario: An old sheet in the cache
+@e2e exclude covered by tests/vitest/headerBrand.spec.js::takes the block out again when the sheet does not style it (vitest)
 - GIVEN the bar without `--thematiq-brand-block: 1`
 - WHEN the script runs
 - THEN no block MUST be drawn
@@ -103,12 +110,14 @@ followed by a divider in the border colour; it MUST use theme variables only, no
 The option MUST travel in the configuration bundle as `config.layoutOptions.workplaceBarLogo`.
 
 #### Scenario: A set names the wordmark
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testKvkWearsTheTopBand (phpunit)
 - GIVEN a set whose layout block names `workplace_layout: "light"`, `header_style: "workplace"` and `workplace_bar_logo: "wordmark"`
 - AND no stored choice
 - WHEN the stylesheets are resolved
 - THEN they MUST include `header-workplace` followed by `header-bar-logo-wordmark`
 
 #### Scenario: A set that names nothing keeps the emblem
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testZuiddrechtWearsTheNewerDefaults (phpunit)
 - GIVEN a set without `workplace_bar_logo`
 - WHEN the options are resolved
 - THEN `workplaceBarLogo` MUST be `emblem` and no `header-bar-logo-*` sheet MUST load
@@ -119,6 +128,7 @@ The option MUST travel in the configuration bundle as `config.layoutOptions.work
 - THEN no `header-bar-logo-*` sheet MUST load
 
 #### Scenario: The wordmark sheet draws the theming header logo
+@e2e exclude covered by tests/vitest/layoutOptions.spec.js::the wordmark: hides both emblems and draws the theming header logo, never cropped (vitest)
 - GIVEN `css/header-bar-logo-wordmark.css`
 - WHEN it is read
 - THEN it MUST hide `.thematiq-brand__emblem` and `.cn-brand-bar__emblem`
@@ -137,6 +147,7 @@ The brand block's caption MUST show Nextcloud theming's name, unless the active 
 slogan. The `frankendesk` set MUST set the property.
 
 #### Scenario: A set asks for the slogan
+@e2e exclude covered by tests/vitest/headerBrand.spec.js::shows the slogan when the sheets ask for it (vitest)
 - GIVEN theming name "La Frankendesk" and slogan "Joint Office for Shared Workplaces"
 - AND the host carries `--thematiq-brand-caption: slogan`
 - WHEN the block is drawn
@@ -150,6 +161,7 @@ slogan. The `frankendesk` set MUST set the property.
 - THEN the caption MUST read "Zuiddrecht"
 
 #### Scenario: Without a slogan the caption is the theming name
+@e2e exclude covered by tests/vitest/headerBrand.spec.js::keeps the theming name when theming has no slogan (vitest)
 - GIVEN the property set to `slogan` and an empty slogan
 - WHEN the block is drawn
 - THEN the caption MUST read the theming name
@@ -160,17 +172,20 @@ name the page gives itself in `data-page-name` on the root element; the title th
 app; Nextcloud's navigation name for the open app. Every other set MUST show Nextcloud's navigation name.
 
 #### Scenario: KVK start page
+@e2e exclude covered by tests/vitest/headerBrand.spec.js::shows the apps menu title when the sheets ask for it (vitest)
 - GIVEN the kvk set and an apps menu that titles launchpad "Intranet"
 - WHEN /apps/launchpad/start is drawn
 - THEN the brand block MUST read "Intranet"
 
 #### Scenario: A page that names itself
+@e2e exclude covered by tests/vitest/headerBrand.spec.js::prefers the name the page gives itself and tests/vitest/headerBrand.spec.js::follows the page name when the app moves between its pages (vitest)
 - GIVEN the kvk set and an app that sets `data-page-name="Dashboard"` on the root element
 - WHEN the page is drawn or the app moves to that page without a reload
 - THEN the brand block MUST read "Dashboard"
 - AND when the app removes the attribute the block MUST read the name it had before
 
 #### Scenario: Another set
+@e2e exclude covered by tests/vitest/headerBrand.spec.js::keeps the navigation name without the property, even when the menu renames the app and tests/vitest/headerBrand.spec.js::ignores the page name without the property (vitest)
 - GIVEN the zuiddrecht set and an apps menu that renames an app
 - WHEN that app's page is drawn, with or without a page name
 - THEN the brand block MUST keep Nextcloud's navigation name

@@ -15,7 +15,9 @@ block with an `aside` and no `grid` MUST resolve to a grid of a `login-figures` 
 `login-feature` widget. A set with neither MUST NOT load the grid bundle.
 
 #### Scenario: An aside keeps working as a grid
+
 @e2e exclude covered by tests/Unit/Service/LoginGridTest.php::testAnAsideKeepsWorkingAsAGrid (phpunit)
+
 - GIVEN a `login` block with an aside of two figures and a feature, and no grid
 - WHEN the copy is resolved
 - THEN `grid.widgets` MUST hold a `login-figures` widget with the two figures and a `login-feature` widget under it
@@ -65,6 +67,9 @@ the resolver. Resetting MUST restore the set's default grid.
 - THEN the server MUST refuse with 403 and store nothing
 
 #### Scenario: Refused fields are named
+
+@e2e exclude covered by tests/Unit/Service/LoginGridValidatorTest.php::testRefusedFieldsAreNamed (phpunit)
+
 - GIVEN an administrator saves a `login-links` widget with the address `javascript:alert(1)`
 - WHEN the server validates the grid
 - THEN it MUST refuse with 400 naming that field and store nothing

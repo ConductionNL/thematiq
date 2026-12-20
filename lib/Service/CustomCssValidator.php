@@ -176,15 +176,15 @@ class CustomCssValidator {
 	 * @return array<int, string> The error, or none.
 	 */
 	private function urlErrors(string $css): array {
-		$offendingScheme = $this->firstDisallowedUrlScheme(css: $css);
-		if ($offendingScheme === null) {
+		$offendingUrl = $this->firstDisallowedUrl(css: $css);
+		if ($offendingUrl === null) {
 			return [];
 		}
 
 		return [
 			sprintf(
 				'External url() references are not allowed (found "%s"); use a relative path or a data: URI.',
-				$offendingScheme
+				$offendingUrl
 			),
 		];
 	}//end urlErrors()
@@ -230,7 +230,7 @@ class CustomCssValidator {
 	}//end braceErrors()
 
 	/**
-	 * Return the first url() scheme in the document that is not permitted.
+	 * Return the first url() target in the document whose scheme is not permitted.
 	 *
 	 * EVERY url() occurrence is judged on its own target. The predecessor of
 	 * this method asked two DOCUMENT-GLOBAL questions instead — "does a data:
@@ -247,14 +247,15 @@ class CustomCssValidator {
 	 *
 	 * @param string $css The admin-submitted CSS.
 	 *
-	 * @return string|null The first disallowed scheme (e.g. `ftp:` or `//`),
-	 *                     or NULL when every url() target is permitted.
+	 * @return string|null The first disallowed target as written (e.g.
+	 *                     `ftp://host/x` or `//host/x`), so the error names
+	 *                     the URL, or NULL when every url() target is permitted.
 	 *
 	 * @spec openspec/specs/custom-css-freeform/spec.md
 	 */
-	private function firstDisallowedUrlScheme(string $css): string|null {
+	private function firstDisallowedUrl(string $css): string|null {
 		$found = preg_match_all(
-			'#url\(\s*[\'"]?\s*([a-z][a-z0-9+.-]*:|//)#i',
+			'#url\(\s*[\'"]?\s*(([a-z][a-z0-9+.-]*:|//)[^\'")\s]*)#i',
 			$css,
 			$matches
 		);
@@ -263,14 +264,14 @@ class CustomCssValidator {
 			return null;
 		}
 
-		foreach ($matches[1] as $scheme) {
+		foreach ($matches[2] as $index => $scheme) {
 			if (strcasecmp($scheme, 'data:') !== 0) {
-				return $scheme;
+				return $matches[1][$index];
 			}
 		}
 
 		return null;
-	}//end firstDisallowedUrlScheme()
+	}//end firstDisallowedUrl()
 
 	/**
 	 * Report whether every `{` has a matching `}`.

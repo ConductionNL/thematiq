@@ -27,6 +27,9 @@ The admin settings panel MUST provide an upload control that accepts a CSS file 
 - AND requests without a CSRF token MUST be rejected (no `NoCSRFRequired` on the method)
 
 #### Scenario: Slug collisions are rejected
+
+@e2e exclude upload endpoint answer, no page of its own; covered by CustomTokenSetControllerTest::testUploadOfATakenNameIsRefusedWith409InTheAdminsLanguage (phpunit)
+
 - GIVEN an existing custom set `custom-gemeente-voorbeeld`
 - WHEN the admin uploads another file with display name "Gemeente Voorbeeld"
 - THEN the upload MUST be rejected with HTTP 409 and a localized message offering to delete or rename
@@ -109,6 +112,8 @@ verbatim — is normalised into a complete semantic layer, with targets the docu
 filled from the mapping table's fallbacks.
 
 #### Scenario: A hand-authored upload is backfilled
+
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAHandAuthoredUploadIsStoredBackfilledButNeverOverwritten (phpunit)
 
 - GIVEN a CSS upload declaring only `--nldesign-color-primary` and `--nldesign-color-primary-text`
 - WHEN the admin uploads it
@@ -331,6 +336,9 @@ The admin panel MUST list uploaded sets with their contrast status and provide d
 - AND the set MUST disappear from the dropdown and the custom-set list
 
 #### Scenario: Deleting the active set falls back to nextcloud
+
+@e2e exclude covered by tests/Unit/Service/CustomTokenSetServiceTest.php::testDeleteActiveSetFallsBackToNextcloud (phpunit)
+
 - GIVEN `custom-gemeente-voorbeeld` is the active token set
 - WHEN the admin deletes it
 - THEN the active token set MUST be reset to `nextcloud`
@@ -601,9 +609,11 @@ Rows: `aut-save-as-new-theme` (thematiq matrix).
 - **THEN** the edits are saved as overrides and no new token set is created
 
 #### Scenario: The question only comes on Nextcloud's own theme
+@e2e exclude proven in the editor's own script by tests/vitest/admin-token-editor.spec.js (vitest, 'never offers a new theme on a token set'), which also covers the switched-off confirmation; a browser run adds nothing the jsdom run does not see.
 - **GIVEN** a token set is active
 - **WHEN** the admin saves edits
-- **THEN** the system saves them without asking
+- **THEN** the system does not ask whether to save them as a new theme
+- **AND** it saves them over the set's overrides, after the plain overwrite confirmation unless the admin switched that confirmation off
 
 #### Scenario: A name already in use is refused
 - **GIVEN** a custom token set named "Zuiddrecht tabellen" exists

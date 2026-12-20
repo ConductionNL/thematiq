@@ -1381,6 +1381,26 @@ button:not(.action-button):not(.cn-look-board *),
 :root body .dialog__actions {
 	gap: var(--thematiq-dialog-actions-gap, 6px);
 	padding-inline: var(--thematiq-dialog-actions-padding-inline, 0 12px);
+	border-top: var(--thematiq-dialog-actions-border-top, 0 none);
+	padding-block: var(--thematiq-dialog-actions-padding-block, 0);
+}
+
+/* The dialog title: padding, size, line height and tracking as tokens.
+ * Defaults are the library's own (no padding, 21px, one clickable area). */
+:root body .dialog__name {
+	padding: var(--thematiq-dialog-name-padding, 0);
+	font-size: var(--thematiq-dialog-name-font-size, 21px);
+	line-height: var(
+		--thematiq-dialog-name-line-height,
+		var(--default-clickable-area)
+	);
+	letter-spacing: var(--thematiq-dialog-name-letter-spacing, normal);
+}
+
+@media (max-width: 719px) {
+	:root body .dialog__actions {
+		flex-direction: var(--thematiq-dialog-actions-direction-narrow, row);
+	}
 }
 
 .app-navigation-entry {

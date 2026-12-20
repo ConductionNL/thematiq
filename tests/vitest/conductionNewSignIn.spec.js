@@ -109,6 +109,13 @@ describe('conduction-new sign-in', () => {
 		expect(d['background']).toBe('var(--c-red-50)')
 	})
 
+	it('draws the invalid field with a 2px red-700 edge', () => {
+		const d = declsFor((s) =>
+			s.endsWith(".login-form .input-field__input[aria-invalid='true']"),
+		)
+		expect(d['border']).toBe('2px solid var(--c-red-700)')
+	})
+
 	it('draws the board app ring in the panel only where it fits', () => {
 		const d = declsFor((s) => s === ':root body#body-login::before')
 		expect(d['background-image']).toBe(

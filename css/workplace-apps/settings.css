@@ -106,7 +106,7 @@
 @media (min-width: 1025px) {
 	:is(#content, #content-vue).app-settings
 		#app-navigation-vue.app-navigation__content {
-		width: 264px;
+		width: var(--thematiq-app-navigation-width, 264px);
 	}
 }
 
@@ -776,7 +776,7 @@
 /* Closed, the library slides the navigation out by min(300px, --app-navigation-max-width); at 264px
  * wide that left its toggle 29px off screen on a phone. Capping the width puts it on screen (StPhone). */
 :is(#content, #content-vue).app-settings .app-navigation {
-	--app-navigation-max-width: 264px;
+	--app-navigation-max-width: var(--thematiq-app-navigation-width, 264px);
 }
 
 @media (max-width: 1024px) {

@@ -178,6 +178,7 @@ are Nextcloud component metrics and information architecture, not design-system 
   `1px` with a transparent colour (no visible rule), and horizontal padding of `18px`
 
 #### Scenario: Grey canvas separates the main area from a white content card
+@e2e exclude covered by tests/vitest/lasuiteCanvas.spec.js::paints the shell with the tertiary surface, gray-025 in light mode and tests/vitest/lasuiteCanvas.spec.js::draws the app content as a white card with the La Suite radius and no shadow (vitest)
 
 - GIVEN the lasuite system is active
 - WHEN the main app area renders
@@ -261,10 +262,14 @@ tokens (plus the short aliases the bridge reads) — and MUST load immediately a
 
 #### Scenario: Provenance recorded
 
+@e2e exclude generated file header, no page; covered by tests/vitest/lasuiteOverrideProvenance.spec.js (vitest)
+
 - GIVEN `css/systems/lasuite/brand-override.css`
 - WHEN its header comment is read
-- THEN it MUST state the values were observed in the `docs.numerique.gouv.fr` La Suite Docs bundle,
-  `:root` block 5, with an observation date, and are absent from any published Cunningham package
+- THEN it MUST name the published blue base package with its version (`@openfun/cunningham-tokens@<version>`)
+- AND the deployed source the violet values come from, as the `suitenumerique/docs` repository at a
+  full commit sha, with the vendored copy `scripts/sources/lasuite-deployed-cunningham-tokens.css`
+- AND the date the file was generated
 
 ### Requirement: La Suite Shell Geometry Layer
 

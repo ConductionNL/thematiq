@@ -4,6 +4,7 @@
 A token set MAY carry a `files_details` block with a `components` list of `note` components (title, text, tab id, optional link) and `chip` components (label, file extensions, optional tone). Every text MUST follow the set copy rules. A component of another type or without its required values MUST be dropped.
 
 #### Scenario: Office EU lists the board's components
+@e2e exclude covered by tests/Unit/Service/FilesDetailsSlotServiceTest.php::testOfficeEuShipsTheBoardsComponents (phpunit)
 - GIVEN the Office EU set and a Dutch request
 - WHEN the components are resolved
 - THEN the first MUST be the note "EU-dataresidentie" under the `sharing` tab

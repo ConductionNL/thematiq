@@ -2,14 +2,17 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Conduction 2026: a focused field keeps an even edge and gets a separate ring.
+ * A focused field keeps an even edge and gets a separate ring (from
+ * conduction-new, Ruben 13 Dec 2026).
  *
  * The NL Design sheet lays a 2px outline over a field's 1px edge and turns the
  * edge info blue; on a rounded field that read as a thicker coloured edge that
- * bent round the corner and faded into it (Ruben, 13 Dec 2026). The Conduction
- * kit forbids a thickened side or partial border as focus. The set's override
- * holds: the edge width stays on all four sides, only its colour changes, and
- * the ring is an outline outside the edge (offset >= 0), never a shadow.
+ * bent round the corner and faded into it. The Conduction kit forbids a
+ * thickened side or partial border as focus. The shared nldesign rule behind
+ * `--thematiq-field-focus-outside: 1` holds: the edge width stays on all four
+ * sides, only its colour changes, and the ring is an outline outside the edge
+ * (offset >= 0), never a shadow. conduction-new opts in with the flag and no
+ * longer carries a rule of its own.
  */
 
 import fs from 'fs'
@@ -19,9 +22,12 @@ import postcss from 'postcss'
 import { describe, it, expect } from 'vitest'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const SHEET = 'css/token-overrides/conduction-new.css'
+const SHEET = 'css/systems/nldesign/element-overrides.css'
+const SET = 'css/token-overrides/conduction-new.css'
+const FLAG = '--thematiq-field-focus-outside: 1'
 
 const css = postcss.parse(fs.readFileSync(path.join(root, SHEET), 'utf8'))
+const set = postcss.parse(fs.readFileSync(path.join(root, SET), 'utf8'))
 
 /** Selectors of a rule, white space collapsed. */
 function sel(rule) {
@@ -30,10 +36,10 @@ function sel(rule) {
 	)
 }
 
-/** The rule that focuses the set's fields. */
-function focusRule() {
+/** The rule that focuses the fields, in a sheet. */
+function focusRule(sheet = css) {
 	let found = null
-	css.walkRules((rule) => {
+	sheet.walkRules((rule) => {
 		if (sel(rule).some((s) => /\.input-field__input\b.*:focus/.test(s))) {
 			found = rule
 		}
@@ -51,8 +57,26 @@ function decl(rule, prop) {
 	return value
 }
 
-describe('conduction-new field focus', () => {
+describe('field focus outside the edge', () => {
 	const rule = focusRule()
+
+	it('sits behind the flag, so only a set that opts in changes', () => {
+		expect(rule).not.toBeNull()
+		expect(rule.parent.type).toBe('atrule')
+		expect(rule.parent.name).toBe('container')
+		expect(rule.parent.params).toContain(FLAG)
+	})
+
+	it('conduction-new opts in and carries no field focus rule of its own', () => {
+		expect(focusRule(set)).toBeNull()
+		let flagged = false
+		set.walkDecls('--thematiq-field-focus-outside', (d) => {
+			if (d.parent.selector === ':root' && d.value.trim() === '1') {
+				flagged = true
+			}
+		})
+		expect(flagged).toBe(true)
+	})
 
 	it('has one rule for every kind of field', () => {
 		expect(rule).not.toBeNull()
@@ -98,18 +122,32 @@ describe('conduction-new field focus', () => {
 	})
 
 	it('draws the ring as an outline outside the edge, never as a shadow', () => {
-		expect(decl(rule, 'outline')).toMatch(/^2px solid /)
-		const offset = parseFloat(decl(rule, 'outline-offset'))
+		expect(decl(rule, 'outline')).toMatch(
+			/^var\(--thematiq-field-focus-ring-width, 2px\) solid\s/,
+		)
+		expect(decl(rule, 'outline-offset')).toBe(
+			'var(--thematiq-field-focus-ring-offset, 2px)',
+		)
+		const offset = parseFloat(
+			decl(rule, 'outline-offset').match(/,\s*(-?[\d.]+)px\)$/)[1],
+		)
 		expect(offset).toBeGreaterThanOrEqual(0)
 		expect(decl(rule, 'box-shadow')).toBe('none')
 	})
 
-	it('gives the edge and the ring the one focus colour', () => {
-		expect(decl(rule, 'border-color')).toBe(
-			'rgb(var(--nldesign-color-focus-rgb))',
+	it('gives the edge and the ring the one focus colour, by default the set focus colour', () => {
+		let resolved = null
+		rule.walkDecls('--thematiq-field-focus-resolved', (d) => {
+			resolved = d.value.replace(/\s+/g, ' ').trim()
+		})
+		expect(resolved).toBe(
+			'var( --thematiq-field-focus-color, rgb(var(--nldesign-color-focus-rgb)) )',
 		)
-		expect(decl(rule, 'outline')).toContain(
-			'rgb(var(--nldesign-color-focus-rgb))',
+		expect(decl(rule, 'border-color')).toBe(
+			'var(--thematiq-field-focus-resolved)',
+		)
+		expect(decl(rule, 'outline')).toMatch(
+			/solid\s+var\(--thematiq-field-focus-resolved\)$/,
 		)
 	})
 })
