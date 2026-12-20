@@ -22,12 +22,16 @@ appconfig value is `'1'`. The default value MUST be `'0'`.
 
 #### Scenario: Enabling the feature emits the stylesheet
 
+@e2e exclude switching the feature on and storing CSS changes every page of the shared e2e instance; proven by tests/Unit/Service/CssInjectionServiceTest.php (phpunit): testCustomCssEmittedLastWhenEnabledAndPresent (linked through the runtime-file route, after custom-overrides), testCustomCssNotEmittedWhenEmpty and testCustomCssNotEmittedWhenDisabled.
 
 - GIVEN an admin sets `custom_css_enabled` to `'1'`
+- AND the stored `custom-css.css` has content
 - WHEN the browser next loads the CSS stack
 - THEN `custom-css.css` MUST be emitted via the same stylesheet-loading mechanism as the other
-  nldesign CSS layers
-- AND the file MUST be created (with only the header comment) if it does not already exist
+  runtime CSS layers (a link to the runtime-file route, after `custom-overrides.css`)
+- AND with nothing stored, nothing MUST be emitted and no file MUST be written on render (writing
+  in the app folder on render is what gave instances a code-integrity warning; the file lives in
+  app data and is written only when the admin saves)
 
 #### Scenario: Missing file with feature enabled does not break the stack
 
@@ -93,6 +97,7 @@ list of the specific rules violated, and no part of it may be written to disk.
 - AND `custom-css.css` MUST remain unchanged
 
 #### Scenario: External url() rejected
+@e2e exclude covered by tests/Unit/Service/CustomCssValidatorTest.php::testTheRefusalNamesTheDisallowedUrl (phpunit)
 
 
 - GIVEN the submitted CSS contains `url(https://example.invalid/track.png)`, `url(//example.invalid/x)`,

@@ -152,6 +152,8 @@ validation path.
 
 #### Scenario: Validation failure exits non-zero
 
+@e2e exclude covered by tests/Unit/Command/ConfigImportTest.php::testValidationFailureExitsNonZeroWithErrorListing (phpunit)
+
 - GIVEN a bundle file with a hard validation error
 - WHEN `occ thematiq:config:import bundle.json` runs
 - THEN it MUST exit non-zero, print every section error, and apply nothing (so an OTAP pipeline

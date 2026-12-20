@@ -309,14 +309,20 @@ other.
 - BECAUSE an inherited value is only used by an element that has no declaration of its own
 
 ### Requirement: The Fallback Is Captured, Not Self-Referential
-The scope rules MUST fall back to a `--thematiq-global-*` copy of the global declared at
-`:root`, and MUST NOT reference the global they are redeclaring.
+The scope rules MUST fall back to a `--thematiq-global-*` copy of the global captured on
+`body` (and again on `#nldesign-preview`, where unsaved token-editor edits live), and MUST NOT
+reference the global they are redeclaring. The capture is on `body`, not `:root`, because every
+design system declares the Nextcloud globals on `body` while core declares its own on `:root`;
+a `:root` capture would copy core's value instead of the token set's.
 
 #### Scenario: The capture avoids the cycle
+
+@e2e exclude generated stylesheet, no page of its own; covered by tests/vitest/componentScopesGenerator.spec.js 'falls back to the captured global, or to the token it refines' (vitest)
+
 - GIVEN a scope rule needs the brand value as its fallback
 - WHEN `css/component-scopes.css` is generated
 - THEN the fallback MUST be `var(--thematiq-global-<name>)`
-- AND `:root` MUST declare that name as `var(--<name>)`
+- AND the `body, #nldesign-preview` capture block MUST declare that name as `var(--<name>)` (through its settable token where it has one)
 
 #### Scenario: The capture loses to an admin override
 @e2e exclude covered by tests/vitest/componentScopesUnsetIsStock.spec.js::the capture loses to an admin override: a component with no token of its own takes the admin value (vitest; evaluates every scope rule of css/component-scopes.css with no component token set)
@@ -329,11 +335,16 @@ The scope rules MUST fall back to a `--thematiq-global-*` copy of the global dec
 design system's own defaults.
 
 #### Scenario: The layer is safe under a design system that knows nothing about it
-- GIVEN the active design system is `none`, `summer-breeze`, `high-contrast`, `lasuite` or
-  `cunningham`
+@e2e exclude a static property of the shipped stylesheets, the same on every page and instance; tests/vitest/componentScopesUnknownDesignSystem.spec.js (vitest) reads css/component-scopes.css, scripts/mapping/component-tokens.json and each design system's stylesheets from design-systems.json, and asserts no component token is declared under the three systems, every scope rule reads a component token with a fallback to the captured global (or the token's own body capture), and the one fallback-less paint (login card edge) computes to core's border-less stock.
+- GIVEN the active design system is `none`, `summer-breeze` or `high-contrast`
 - WHEN a page is rendered with the component scopes loaded
-- THEN every component token MUST be undefined
+- THEN every component token MUST be undefined, or, inside a scope that maps one component's
+  token onto another (the login button, the dialog confirm), resolve through that token to the
+  same captured value
 - AND every component MUST render exactly as it would without the layer
+- NOTE `lasuite` and `cunningham` take part: css/systems/lasuite/bridge.css declares eight
+  button and text-box component tokens, which is this requirement's "the design system's own
+  defaults"
 
 ### Requirement: The Registry Carries Both Layers
 `TokenRegistry::getTokens()` MUST return Nextcloud's globals AND the component tokens, each

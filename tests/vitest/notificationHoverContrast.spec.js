@@ -159,7 +159,10 @@ describe('conduction-new: a hovered notification stays readable (thematiq#3544)'
 				rule.walkDecls('color', (d) =>
 					inherit.push([
 						selector,
-						d.value + (d.important ? ' !important' : ''),
+						d.value
+							.replace(/\s+/g, ' ')
+							.replace('( ', '(')
+							.replace(' )', ')') + (d.important ? ' !important' : ''),
 					]),
 				)
 			}
@@ -184,7 +187,10 @@ describe('conduction-new: a hovered notification stays readable (thematiq#3544)'
 				rule.walkDecls('color', (d) => {
 					button[/:hover/.test(selector) ? 'hover' : 'rest'] = [
 						selector,
-						d.value + (d.important ? ' !important' : ''),
+						d.value
+							.replace(/\s+/g, ' ')
+							.replace('( ', '(')
+							.replace(' )', ')') + (d.important ? ' !important' : ''),
 					]
 				})
 			}

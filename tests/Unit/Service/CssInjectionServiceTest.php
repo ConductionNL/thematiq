@@ -1121,6 +1121,15 @@ class CssInjectionServiceTest extends TestCase {
 		$service->inject('user');
 
 		$this->assertNotContains(needle: 'custom-css', haystack: $styleLog);
+		$this->assertSame(
+			expected: [],
+			actual: array_values(array_filter($fontLog, fn (string $entry): bool => str_contains($entry, 'custom-css.css'))),
+			message: 'Enabled but empty must not link the freeform layer.'
+		);
+		$this->assertFalse(
+			condition: $this->runtimeFiles->store()->exists(name: CustomCssService::FILE),
+			message: 'Rendering must not write the freeform file.'
+		);
 	}//end testCustomCssNotEmittedWhenEmpty()
 
 	/**

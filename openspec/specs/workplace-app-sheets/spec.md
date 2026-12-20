@@ -36,11 +36,13 @@ envelope in a white circle over the words "Select a conversation", centred, with
 and second New message button.
 
 #### Scenario: The empty reading pane
+@e2e exclude covered by tests/vitest/mailSheet.spec.js::shows the envelope and the translated "Select a conversation" in the empty reading pane (vitest)
 - GIVEN Mail with no conversation open and a Dutch user
 - WHEN the pane renders
 - THEN it MUST show the envelope and the translated "Select a conversation"
 
 #### Scenario: An unread row
+@e2e exclude covered by tests/vitest/mailSheet.spec.js::draws an unread conversation as an 8px primary dot standing before the avatar (vitest)
 - GIVEN an unread conversation in the list
 - WHEN the list renders
 - THEN an 8 px dot in the primary MUST stand before the avatar

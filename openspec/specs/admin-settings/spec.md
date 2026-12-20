@@ -74,8 +74,9 @@ The settings panel MUST provide a searchable dropdown for selecting the active d
 - AND the currently active token set MUST have the `selected` attribute
 
 #### Scenario: Admin selects a different token set
+@e2e exclude changing the instance-wide set re-themes every other test on the shared instance; tests/vitest/admin-core-theming-follows.spec.js (vitest, 'a different set from the dropdown is saved') drives admin.js from the dropdown and asserts the POST body, the repainted preview and the theming sync dialog; tests/Unit/Service/ActiveTokenSetServiceTest.php::testSwitchStoresAuditsAndReturnsThePreviousSet covers the stored value.
 - GIVEN the admin changes the dropdown to "Gemeente Amsterdam"
-- WHEN the selection is saved (via JavaScript calling `POST /apps/nldesign/settings/tokenset`)
+- WHEN the selection is saved (via JavaScript calling `POST /apps/thematiq/settings/tokenset`)
 - THEN the active token set MUST be updated in IConfig
 - AND the preview box MUST update to reflect the new token set's colors
 - AND if the selected token set has theming metadata, the theming sync dialog MUST be triggered
@@ -115,9 +116,13 @@ The settings panel MUST include a preview box that shows the visual effect of th
 - AND the update MUST happen without a full page reload
 
 #### Scenario: Preview reflects Rijkshuisstijl defaults for unknown sets
-- GIVEN the admin selects a token set that is not in the hardcoded `tokenSetColors` map
+@e2e exclude a pure function of the set's manifest entry; tests/vitest/tokenTransforms.spec.js (vitest, 'falls back to a neutral dark when there is no theming metadata') asserts the fallback, and admin.js calls the same helper (its inline copy mirrors it).
+- GIVEN the admin selects a token set whose manifest entry carries no `theming.primary_color`
+  (the hardcoded `tokenSetColors` map is gone; the preview reads each set's own theming)
 - WHEN the preview renders
-- THEN it MUST fall back to Rijkshuisstijl default colors (#154273 primary, #ffffff text)
+- THEN it MUST fall back to a neutral dark primary (`#333333`, hover 10% darker) with `#ffffff`
+  text, not to any one organisation's colour (the title keeps its old name so the scenario id
+  stays stable)
 
 #### Scenario: The preview shows the app shell navigation
 - GIVEN the settings panel is loaded with the App view of the preview
@@ -450,6 +455,7 @@ core branding follow the instance default set, not the group set. Rendering an e
 - AND each row MUST show the group display name and the token set name in its selects
 
 #### Scenario: Admin adds, reorders, and saves a mapping
+@e2e exclude saving a group mapping re-themes every member of those groups on the shared instance; tests/vitest/admin-group-theming.spec.js (vitest, 'adds a mapping, saves it, moves it up, saves the order and reloads in that order') drives the panel through admin.js end to end, including the disabled move buttons of the unsaved row and a fresh panel load.
 
 - GIVEN the admin adds a row mapping `gemeente-b` to `utrecht`
 - AND the new row's move-up and move-down buttons are disabled while it is not saved yet (a row
@@ -544,14 +550,16 @@ path and covers the complete configuration, unlike the overrides-only download.
 - THEN the browser MUST download `nldesign-config.json` containing the full bundle
 
 #### Scenario: Successful upload refreshes panel state
+@e2e exclude applying a bundle rewrites the whole configuration of the shared e2e instance; tests/vitest/admin-bundle-preview.spec.js (vitest, 'shows what the file would change' and 'posts the previewed contents once on Apply and reloads') asserts the old -> new token set line before anything is applied, one apply request and the reload; tests/Unit/Service/ConfigBundleServiceTest.php proves the import writes the values the reloaded panel renders.
 
 - GIVEN a valid bundle whose token set differs from the live one
 - WHEN the admin uploads it
 - THEN the dialog MUST name the old and the new token set before anything is applied
-- AND after Apply and the refresh the dropdown, toggles, exclusion list, and token editor MUST
-  show the imported values
+- AND after Apply the page MUST reload, so the dropdown, toggles, exclusion list, and token
+  editor are rendered from the imported values
 
 #### Scenario: Failed upload shows the full error listing and changes nothing
+@e2e exclude the bundle validator's 400 is produced by the server only for a crafted file; tests/vitest/admin-bundle-preview.spec.js (vitest, 'lists every section error of a refused bundle') asserts the listing, no dialog, no apply request and no reload, so every control keeps its pre-upload value; the server side is tests/Unit/Service/ConfigBundleServiceTest.php.
 
 - GIVEN a bundle with a hard validation error in one section
 - WHEN the admin uploads it
