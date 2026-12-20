@@ -30,6 +30,7 @@ The documentation site MUST carry one generated page per shipped token set, list
 `GET /api/token-sets/{id}/reference?format=md|html` MUST return the reference of any available token set, custom sets included, to any signed-in user, and MUST NOT be reachable without a session. An unknown id MUST answer 404. Settings > Administration > Theming MUST link to the reference of each set and offer it as a download.
 
 #### Scenario: A supplier's developer opens the reference of a custom set
+@e2e exclude covered by tests/Unit/Controller/TokenReferenceControllerTest.php::testTheHtmlReferenceOfACustomSet and ::testSignedInOnlyNeverPublic (phpunit: the route is NoAdminRequired, never PublicPage)
 
 - GIVEN a custom set `custom-gemeente-x` and a signed-in developer account that is not an administrator
 - WHEN the developer requests `GET /apps/thematiq/api/token-sets/custom-gemeente-x/reference?format=html`
