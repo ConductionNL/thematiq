@@ -108,6 +108,18 @@ class OpenProjectModules {
 			return null;
 		}
 
+		return ['title' => 'OpenProject', 'url' => $base, 'modules' => $this->modules(base: $base, l: $l)];
+	}//end section()
+
+	/**
+	 * The chosen modules as menu rows, each with its label, address and icon.
+	 *
+	 * @param string $base The OpenProject address.
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<int, array{key: string, label: string, url: string, icon: string}> The rows.
+	 */
+	private function modules(string $base, IL10N $l): array {
 		$labels = $this->labels(l: $l);
 		$modules = [];
 		foreach ($this->wanted(value: $this->config->getAppValue(Application::APP_ID, self::MODULES_KEY, '')) as $key) {
@@ -119,8 +131,8 @@ class OpenProjectModules {
 			];
 		}
 
-		return ['title' => 'OpenProject', 'url' => $base, 'modules' => $modules];
-	}//end section()
+		return $modules;
+	}//end modules()
 
 	/**
 	 * The translated label of every module, keyed by module key.
