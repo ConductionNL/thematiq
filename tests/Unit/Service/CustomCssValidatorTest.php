@@ -248,6 +248,28 @@ class CustomCssValidatorTest extends TestCase {
 	}//end testRejectsHtmlBreakout()
 
 	/**
+	 * Scenario: Markup breakout strings rejected. Each of `</style` and `<script`,
+	 * in any case and with spacing, is refused with the error that says HTML tags
+	 * are not allowed, and clean CSS beside them is not.
+	 *
+	 * @spec openspec/specs/custom-css-freeform/spec.md
+	 *
+	 * @return void
+	 */
+	public function testEachMarkupBreakoutStringIsRefusedWithItsReason(): void {
+		foreach (['</style>', '</STYLE>', '</ style>', '<script>', '<SCRIPT src=x>', '< script>'] as $breakout) {
+			$errors = $this->validator->validate(css: ".x { color: red; } {$breakout}");
+			$this->assertSame(
+				expected: ['HTML tags are not allowed in custom CSS.'],
+				actual: $errors,
+				message: $breakout
+			);
+		}
+
+		$this->assertSame(expected: [], actual: $this->validator->validate(css: '.x { color: red; }'));
+	}//end testEachMarkupBreakoutStringIsRefusedWithItsReason()
+
+	/**
 	 * A reserved variable at :root is named in the error.
 	 *
 	 * @return void

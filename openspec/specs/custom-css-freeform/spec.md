@@ -117,6 +117,7 @@ list of the specific rules violated, and no part of it may be written to disk.
 - THEN it MUST be rejected with an error naming the disallowed construct
 
 #### Scenario: Markup breakout strings rejected
+@e2e exclude covered by tests/Unit/Service/CustomCssValidatorTest.php::testEachMarkupBreakoutStringIsRefusedWithItsReason (phpunit)
 
 
 - GIVEN the submitted CSS contains `</style` or `<script` (case-insensitive)
