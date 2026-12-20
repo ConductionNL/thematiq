@@ -640,11 +640,13 @@ loaded for one app can set another board's height on its own scope without `!imp
 - AND no entry's text MUST be cut below its baseline
 
 #### Scenario: The same selected entry in Files and Mail
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::the app sheets hold no shared rule no app sheet redeclares the accent or the selected entry, so every app shows the administrator's entry style and tests/vitest/workplaceLayout.spec.js::workplace layout: every app's standard structures leaves the selected entry to the navigation entry style: no accent or navigation token redeclared (vitest)
 - GIVEN the light layout with the soft entry style
 - WHEN a Files page and a Mail page render
 - THEN the selected entry MUST carry the same background and text colour on both
 
 #### Scenario: Mail follows the administrator's entry style
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::the app sheets hold no shared rule no app sheet redeclares the accent or the selected entry, so every app shows the administrator's entry style (vitest)
 - GIVEN the Zuiddrecht set, whose entry style is `soft`
 - WHEN a Mail page renders
 - THEN the selected folder MUST be the accent on its tint, as in Files and dossiq
@@ -681,6 +683,7 @@ set size, border and colour only, never `display`, `overflow` or `visibility` of
 - THEN a link inside a settings section's text MUST be underlined
 
 #### Scenario: Talk keeps its unread counter
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::workplace layout: every app's standard structures gives list rows geometry and colour only: no display, overflow or visibility (vitest)
 - GIVEN a Talk conversation with unread messages
 - WHEN the conversation list renders
 - THEN its unread counter MUST stay visible
@@ -701,6 +704,7 @@ a hairline, over its title in 20 px bold. Every colour MUST read a token.
 - THEN its title MUST be 20 px bold and its tabs a strip of folder tabs
 
 #### Scenario: Deck's card title is the shared 20 px
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::workplace layout: every app's standard structures draws 34px navigation rows and the 20px sidebar title, and leaves the legacy navigation alone and tests/vitest/workplaceApps.spec.js::the app sheets hold no shared rule Deck's card panel title has no size of its own (vitest)
 - GIVEN the Zuiddrecht set and an open Deck card
 - WHEN the card panel renders
 - THEN its title MUST be 20 px bold, as in the Files sidebar

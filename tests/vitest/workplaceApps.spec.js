@@ -985,6 +985,23 @@ describe('the app sheets hold no shared rule', () => {
 		expect(named.length).toBeGreaterThan(0)
 	})
 
+	it("no app sheet redeclares the accent or the selected entry, so every app shows the administrator's entry style", () => {
+		const sheets = fs
+			.readdirSync(path.join(ROOT, 'css/workplace-apps'))
+			.filter((name) => name.endsWith('.css'))
+		expect(sheets.length).toBeGreaterThan(5)
+		const strays = []
+		for (const sheet of sheets) {
+			postcss
+				.parse(read('css/workplace-apps/' + sheet))
+				.walkDecls(
+					/^--nldesign-(color-accent|component-navigation-active)/,
+					(decl) => strays.push(sheet + ' ' + decl.prop),
+				)
+		}
+		expect(strays).toEqual([])
+	})
+
 	it("Deck's card panel title has no size of its own", () => {
 		postcss
 			.parse(read('css/workplace-apps/deck.css'))

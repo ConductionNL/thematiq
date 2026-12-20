@@ -937,6 +937,8 @@ describe("workplace layout: every app's standard structures", () => {
 		expect(row.toString()).toMatch(/min-height: var\(--tq-row\) !important;/)
 		const title = leaf(/#app-sidebar-vue \.app-sidebar-header__mainname$/)
 		expect(title.toString()).toMatch(/font-size: 20px !important;/)
+		expect(title.toString()).toMatch(/font-weight: 700 !important;/)
+		expect(title.toString()).toMatch(/line-height: 26px !important;/)
 		for (const rule of rules) {
 			expect(rule.selector).not.toMatch(/#app-navigation(?![-\w])/)
 		}
