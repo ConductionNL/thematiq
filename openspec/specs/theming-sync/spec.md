@@ -433,6 +433,7 @@ blended value, with the note "Nextcloud's own theming has no transparency. It ge
 instead." The existing color validation for the sync request MUST stay as it is.
 
 #### Scenario: A translucent primary colour is synced as its blend
+@e2e exclude covered by tests/Unit/TokenValueTypesTest.php::testTranslucentPrimaryIsBlendedForCore (phpunit) and tests/vitest/admin-token-editor.spec.js::admin.js theming sync rows says why Nextcloud gets the blend of a translucent colour (vitest)
 - GIVEN an administrator on Settings > Administration > Theming
 - AND a custom set whose `--nldesign-color-primary` is `#15427380` and background `#ffffff`
 - WHEN the administrator applies the set and confirms the theming sync
