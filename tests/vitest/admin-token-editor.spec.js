@@ -344,6 +344,18 @@ describe('admin.js token editor', () => {
 		vi.restoreAllMocks()
 	})
 
+	describe('loading', () => {
+		it('fetches the overrides on mount and draws one tab per category', async () => {
+			await mount()
+
+			expect(sent('/settings/overrides', 'GET')).toHaveLength(1)
+			const tabs = [...document.querySelectorAll('.nldesign-tab-btn')].map(
+				(b) => b.dataset.tab,
+			)
+			expect(tabs).toEqual(['content', 'status', 'typography'])
+		})
+	})
+
 	describe('locked rows', () => {
 		it('locks the base tokens until the admin confirms the warning', async () => {
 			await mount()
