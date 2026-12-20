@@ -162,6 +162,7 @@ the control exists and read the current preview at click time, not at page load.
 - AND only after confirmation MUST the publish endpoint be called
 
 #### Scenario: Publish from a preview started on the settings page
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::publishes a preview started on the page without a reload: the apply dialog for the previewed set, then the preview ends and the page carries the set (vitest)
 - GIVEN the admin started a preview on the settings page and did not reload
 - WHEN they activate the page's Publish control
 - THEN the apply dialog MUST open for the previewed set, exactly as after a navigation

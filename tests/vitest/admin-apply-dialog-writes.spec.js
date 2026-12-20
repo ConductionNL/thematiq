@@ -466,6 +466,39 @@ describe('admin.js: the session preview on the settings page', () => {
 		expect(reload).not.toHaveBeenCalled()
 	})
 
+	it('publishes a preview started on the page without a reload: the apply dialog for the previewed set, then the preview ends and the page carries the set', async () => {
+		await load({
+			from: 'conduction-new',
+			scripts: WORKPLACE_SCRIPTS + OVERRIDES_LINK,
+			layouts: { 'conduction-new': WORKPLACE, epe: WORKPLACE },
+			routes: [
+				THREE_CHANGES,
+				SAVED,
+				['/settings/preview/publish', { status: 'ok' }, 'POST'],
+				PREVIEW_OK,
+			],
+			extraHtml: PANEL,
+		})
+		select().value = 'epe'
+		click(document.getElementById('nldesign-preview-btn'))
+		await flush(40)
+		expect(panel().style.display).toBe('')
+
+		click(document.getElementById('nldesign-preview-publish-btn'))
+		await flush()
+		expect(applyDialog()).not.toBeNull()
+		expect(sent('tokenset-preview/epe', 'GET').length).toBeGreaterThan(0)
+
+		await confirmApply()
+
+		expect(sent('/settings/preview/publish')).toHaveLength(1)
+		expect(sent('/settings/overrides')[0].body.tokenSet).toBe('epe')
+		expect(panel().style.display).toBe('none')
+		expect(select().value).toBe('epe')
+		expect(applyDialog()).toBeNull()
+		expect(reload).not.toHaveBeenCalled()
+	})
+
 	it('discards in place: back to the active set, panel hidden, dropdown on the active set', async () => {
 		await load({
 			from: 'conduction-new',
