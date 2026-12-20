@@ -188,8 +188,11 @@ in core theming is customised. It MUST NOT show the current logo as the proposed
 set has no logo, and "unchanged" is wrong for stock.
 
 #### Scenario: Switching from OpenWOO to stock
+@e2e exclude a reset changes core theming for every other test on the shared instance; tests/vitest/admin-apply-top-bar-reload.spec.js (vitest, 'switching to stock with no token changes opens the reset dialog') asserts the rows, the single `reset=1` request, the bumped `/apps/theming/` stylesheet and that nothing reloads.
 - GIVEN OpenWOO's colours and logo were synced and the admin selects `nextcloud`
-- WHEN the apply dialog is confirmed
+- AND the token preview has nothing to change, so no apply dialog is shown (with token changes the
+  reset rides on the apply dialog instead, see "Switching to stock with token changes")
+- WHEN the set is saved
 - THEN the reset dialog SHALL open, showing OpenWOO's wordmark under "Current" and Nextcloud's
   logo under "Proposed", with rows for primary colour, background colour and logo
 - AND confirming SHALL undo all of them and re-request core's theme stylesheets, so the header

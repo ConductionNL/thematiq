@@ -418,6 +418,65 @@ describe('admin.js: applying a set with another top bar', () => {
 			).toBeNull()
 		})
 
+		/**
+		 * @spec openspec/specs/theming-sync-dialog/spec.md#switching-from-openwoo-to-stock
+		 */
+		it('switching to stock with no token changes opens the reset dialog, which resets in place', async () => {
+			await load({
+				from: 'epe',
+				scripts:
+					WORKPLACE_SCRIPTS
+					+ '<link rel="stylesheet" href="/apps/theming/theme/default.css?plain=1&v=old">',
+				layouts: { epe: WORKPLACE, nextcloud: WORKPLACE },
+				designSystems: { nextcloud: 'none' },
+				theming: {
+					nextcloud: {
+						primary_color: '#00679e',
+						background_color: '#FFFFFF',
+					},
+				},
+				routes: [
+					NO_VALUES,
+					[
+						'/settings/theming',
+						{
+							primary_color: '#123456',
+							background_color: '#654321',
+							has_custom_logo: true,
+						},
+						'GET',
+					],
+				],
+			})
+			await choose('nextcloud')
+			await flush(20)
+
+			expect(applyDialog()).toBeNull()
+			const overlay = document.getElementById(
+				'nldesign-theming-dialog-overlay',
+			)
+			expect(overlay, 'the reset dialog should open').not.toBeNull()
+			expect(overlay.textContent).toContain('Primary color')
+			expect(overlay.textContent).toContain('Background color')
+			expect(overlay.textContent).toContain('Logo')
+			click(overlay.querySelector('.nldesign-dialog-confirm'))
+			await flush(40)
+
+			const reset = requests.filter(
+				(r) =>
+					r.url.indexOf('/settings/theming') !== -1
+					&& r.method !== 'GET'
+					&& r.body === 'reset=1',
+			)
+			expect(reset).toHaveLength(1)
+			expect(
+				document.head
+					.querySelector('link[href*="/apps/theming/"]')
+					.getAttribute('href'),
+			).not.toContain('v=old')
+			expect(reload).not.toHaveBeenCalled()
+		})
+
 		it('applies in place between two sets with the same top bar', async () => {
 			await load({
 				from: 'conduction-new',
