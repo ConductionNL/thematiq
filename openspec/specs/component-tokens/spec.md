@@ -260,6 +260,7 @@ The component token layer MUST be defined in `scripts/mapping/component-tokens.j
 the PHP registry and the CSS generator MUST read that file rather than restate it.
 
 #### Scenario: One table, two runtimes
+@e2e exclude covered by tests/Unit/Service/ComponentTokenTableTwoRuntimesTest.php::testEveryTableTokenIsEditableAndAppliedByAScopeRule (phpunit; every token of the mapping table is an editor row and is read by a rule in css/component-scopes.css)
 - GIVEN a component token is added to the mapping table
 - WHEN the registry is built and the stylesheets are regenerated
 - THEN the token MUST be editable in the admin panel
@@ -284,6 +285,7 @@ that component's own subtree, so that setting a component token repaints that co
 other.
 
 #### Scenario: Two components sharing one global move independently
+@e2e exclude covered by tests/vitest/componentScopesSharedGlobal.spec.js::the login button takes its own token while every other primary button keeps the brand (vitest; resolves the custom-property cascade of css/component-scopes.css on a login page and an app page)
 - GIVEN `--nldesign-component-login-button-background-color` is set
 - AND `--nldesign-component-button-primary-action-background-color` is not
 - WHEN the login page and an app page are rendered
@@ -291,6 +293,7 @@ other.
 - AND every other primary button MUST keep the brand colour
 
 #### Scenario: An unset component token is indistinguishable from stock
+@e2e exclude covered by tests/vitest/componentScopesUnsetIsStock.spec.js::an unset component token is indistinguishable from stock (vitest; evaluates every scope rule of css/component-scopes.css with no component token set)
 - GIVEN no component token is declared or stored
 - WHEN any page is rendered
 - THEN every component MUST resolve to the same value it had before this layer existed
@@ -313,6 +316,7 @@ The scope rules MUST fall back to a `--thematiq-global-*` copy of the global dec
 - AND `:root` MUST declare that name as `var(--<name>)`
 
 #### Scenario: The capture loses to an admin override
+@e2e exclude covered by tests/vitest/componentScopesUnsetIsStock.spec.js::the capture loses to an admin override: a component with no token of its own takes the admin value (vitest; evaluates every scope rule of css/component-scopes.css with no component token set)
 - GIVEN an admin sets a brand global in the token editor
 - WHEN a component with no component token of its own is rendered
 - THEN it MUST take the admin's value
@@ -352,6 +356,7 @@ token flagged `primary` MUST resolve to the captured brand value, and its editor
 render disabled.
 
 #### Scenario: Off is a no-op on an instance that never themed a component
+@e2e exclude covered by tests/vitest/componentScopesUnsetIsStock.spec.js::off is a no-op on an instance that never themed a component: every primary-coloured component resolves to the brand primary (vitest; evaluates every scope rule of css/component-scopes.css with no component token set)
 - GIVEN no per-component value has ever been stored
 - WHEN the setting is off
 - THEN every component MUST render in the brand primary
