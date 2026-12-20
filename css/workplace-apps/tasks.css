@@ -92,7 +92,7 @@
 /* Navigation: 264px, rows 44px (--tq-row, read by the shared layout), the open row with the inset accent bar. */
 :is(#content, #content-vue).app-tasks #app-navigation-vue {
 	--tq-row: 44px;
-	width: 264px;
+	width: var(--thematiq-app-navigation-width, 264px);
 	background: var(--ta-panel);
 	border-right: 1px solid var(--ta-edge);
 }
@@ -100,7 +100,7 @@
 /* Closed, the library slides the navigation out by min(300px, --app-navigation-max-width); at 264px
  * wide that left its toggle 29px off screen on a phone. Capping the width puts it at the board's place. */
 :is(#content, #content-vue).app-tasks .app-navigation {
-	--app-navigation-max-width: 264px;
+	--app-navigation-max-width: var(--thematiq-app-navigation-width, 264px);
 }
 
 /* The toggle 6px right of the navigation's edge, in the header's 50px left padding (TaPhone). */

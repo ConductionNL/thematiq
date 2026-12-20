@@ -133,6 +133,7 @@ describe('same-shell-every-page 6.3: the app pages as the boards draw them', () 
 		).toEqual({
 			'flex-basis': 'var(--thematiq-bar-search-titled-width, 352px)',
 			'max-width': 'var(--thematiq-bar-search-titled-width, 352px)',
+			'min-width': 'var(--thematiq-bar-search-titled-min, 160px)',
 		})
 	})
 

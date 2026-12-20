@@ -51,7 +51,9 @@ describe('Contacts sheet', () => {
 	})
 
 	it('draws the navigation at 264px and the list at 300px', () => {
-		expect(declarations('.app-contacts #app-navigation-vue').width).toBe('264px')
+		expect(declarations('.app-contacts #app-navigation-vue').width).toBe(
+			'var(--thematiq-app-navigation-width, 264px)',
+		)
 		expect(declarations('.app-content-list.content-list').width).toBe('300px')
 	})
 
