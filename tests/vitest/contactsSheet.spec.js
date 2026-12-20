@@ -57,9 +57,10 @@ describe('Contacts sheet', () => {
 		expect(declarations('.app-content-list.content-list').width).toBe('300px')
 	})
 
-	it('draws the wide New contact button as a 48px ghost', () => {
+	it('draws the wide New contact button as a 40px ghost (compact bar)', () => {
 		const button = declarations('.new-contact-button-wide')
-		expect(button.height).toBe('48px')
+		expect(button.height).toBe('40px')
+		expect(button['min-height']).toBe('40px')
 		expect(button.background).toBe('var(--ct-panel)')
 		expect(button.border).toBe('1px solid var(--ct-field-edge)')
 	})
