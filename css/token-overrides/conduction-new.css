@@ -133,6 +133,19 @@
 	--thematiq-nav-list-inset: 12px;
 	--thematiq-nav-new-sized: 1;
 	--thematiq-nav-new-height: 44px;
+	/* Group captions (board conduction/Sidebar, .cn-eyebrow): 11px mono
+	   capitals at 500, 0.08em apart, cobalt-400, 12px in from the rows
+	   (padding 0 12px 8px, IBM Plex Mono). The
+	   column's edge is the board hairline (cobalt-200, cobalt-600 dark). */
+	--thematiq-nav-caption-fixed: 1;
+	--thematiq-nav-caption-color: var(--c-cobalt-400);
+	--thematiq-nav-caption-size: 11px;
+	--thematiq-nav-caption-weight: 500;
+	--thematiq-nav-caption-tracking: 0.08em;
+	--thematiq-nav-caption-eyebrow: 1;
+	--thematiq-nav-caption-family: var(--conduction-typography-font-family-code);
+	--thematiq-nav-caption-inset: 12px;
+	--thematiq-shell-nav-border-color: var(--conduction-new-board-hairline);
 	--thematiq-nav-new-radius: 6px;
 	--thematiq-navigation-rail-width: 3px;
 	--thematiq-navigation-rail-radius: 0;
@@ -657,6 +670,15 @@
    --thematiq-nav-locked (css/systems/nldesign/element-overrides.css) adds the
    list inset and keeps row height and corner over nldesign's !important entry
    radius and Talk's own rows. */
+
+/* The page title of a list or detail page in the board look (boards
+   conduction/Shell "Mijn zaken" and PqCustomer "Gemeente Zuiddrecht"): 30px
+   with -0.02em tracking. The library draws it 28px with none. */
+:is(#content, #content-vue) .cn-look-board .cn-page-header .cn-page-header__title,
+:is(#content, #content-vue) .cn-look-board .cn-detail-page__title {
+	font-size: 30px;
+	letter-spacing: -0.02em;
+}
 
 /* Dialogs (NcModal, NcDialog). Brand: the backdrop is a layer, never an
    rgba fill: cobalt-900 at 0.6 opacity (the mask is cleared by a token). */

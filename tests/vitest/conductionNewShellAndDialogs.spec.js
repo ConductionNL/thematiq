@@ -61,6 +61,58 @@ describe('conduction-new shell, navigation button and dialogs', () => {
 		).toBe('0')
 	})
 
+	it('draws the navigation column edge on the outer box when the id sits on the inner nav', () => {
+		// Nextcloud 33+: div.app-navigation > nav#app-navigation-vue.app-navigation__content.
+		const d = declsFor((s) =>
+			s.includes('.app-navigation:has(> #app-navigation-vue)'),
+		)
+		expect(d['border-inline-end']).toMatch(
+			/var\(--thematiq-shell-nav-border-color, var\(--color-border\)\)/,
+		)
+		expect(
+			declsFor((s) => s === ':root')['--thematiq-shell-nav-border-color'],
+		).toBe('var(--conduction-new-board-hairline)')
+	})
+
+	it('draws the navigation captions as the Sidebar board eyebrow', () => {
+		const d = declsFor((s) => s === ':root')
+		expect(d['--thematiq-nav-caption-fixed']).toBe('1')
+		expect(d['--thematiq-nav-caption-eyebrow']).toBe('1')
+		expect(d['--thematiq-nav-caption-size']).toBe('11px')
+		expect(d['--thematiq-nav-caption-weight']).toBe('500')
+		expect(d['--thematiq-nav-caption-tracking']).toBe('0.08em')
+		expect(d['--thematiq-nav-caption-color']).toBe('var(--c-cobalt-400)')
+		expect(d['--thematiq-nav-caption-inset']).toBe('12px')
+		expect(d['--thematiq-nav-caption-family']).toBe(
+			'var(--conduction-typography-font-family-code)',
+		)
+		const scopes = postcss.parse(read('css/component-scopes.css'))
+		let eyebrow = null
+		scopes.walkAtRules('container', (at) => {
+			if (at.params.includes('--thematiq-nav-caption-eyebrow: 1')) {
+				eyebrow = at.toString()
+			}
+		})
+		expect(eyebrow).toMatch(
+			/padding-inline: var\(--thematiq-nav-caption-inset, 0\)/,
+		)
+		expect(eyebrow).toMatch(
+			/font-family: var\(--thematiq-nav-caption-family, inherit\)/,
+		)
+	})
+
+	it('sets the board-look page title at 30px with -0.02em tracking', () => {
+		const d = declsFor((s) =>
+			s.includes('.cn-look-board .cn-page-header .cn-page-header__title'),
+		)
+		expect(d['font-size']).toBe('30px')
+		expect(d['letter-spacing']).toBe('-0.02em')
+		const detail = declsFor((s) =>
+			s.includes('.cn-look-board .cn-detail-page__title'),
+		)
+		expect(detail['font-size']).toBe('30px')
+	})
+
 	it('sets no max-width on the content', () => {
 		expect(
 			declsFor((s) => s.includes('#app-content-vue'))['max-width'],
