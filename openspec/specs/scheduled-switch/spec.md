@@ -17,6 +17,7 @@ Settings > Administration > Theming MUST let an administrator plan a switch to a
 - AND the active token set MUST still be `rijkshuisstijl`
 
 #### Scenario: Now active says what the next planned switch does
+<!-- @e2e exclude covered by tests/vitest/admin-scheduled-switches.spec.js::'shows the last run and warns on AJAX cron' and 'says no switch runs when none is running or planned' (vitest) -->
 
 
 - GIVEN `rijkshuisstijl` is active, no switch runs, and a switch to `koningsdag-oranje` is planned from 26 April to 28 April
