@@ -316,6 +316,7 @@ rules of the bar can read it; with the classic menu style it MUST NOT write it.
 - THEN their hover backgrounds MUST be round, as before this requirement
 
 #### Scenario: The page root carries the shape
+@e2e exclude covered by tests/vitest/appMenuSettings.spec.js::keeps out a value it cannot use (vitest)
 - GIVEN effective settings with `shape` set to a value that is not allowed
 - WHEN the apps menu script starts
 - THEN the page root MUST carry `data-thematiq-shape="round"`
