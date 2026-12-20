@@ -601,9 +601,11 @@ Rows: `aut-save-as-new-theme` (thematiq matrix).
 - **THEN** the edits are saved as overrides and no new token set is created
 
 #### Scenario: The question only comes on Nextcloud's own theme
+@e2e exclude proven in the editor's own script by tests/vitest/admin-token-editor.spec.js (vitest, 'never offers a new theme on a token set'), which also covers the switched-off confirmation; a browser run adds nothing the jsdom run does not see.
 - **GIVEN** a token set is active
 - **WHEN** the admin saves edits
-- **THEN** the system saves them without asking
+- **THEN** the system does not ask whether to save them as a new theme
+- **AND** it saves them over the set's overrides, after the plain overwrite confirmation unless the admin switched that confirmation off
 
 #### Scenario: A name already in use is refused
 - **GIVEN** a custom token set named "Zuiddrecht tabellen" exists
