@@ -148,10 +148,7 @@ class SetupStatusService {
 
 		$current = $this->current();
 		$completed = $this->record(key: self::COMPLETED_KEY);
-		$this->cached = [
-			'version' => $this->value(key: 'installed_version', default: ''),
-			'appVersion' => (string)$this->appManager?->getAppVersion(Application::APP_ID),
-			'nextcloudVersion' => implode('.', array_slice(explode('.', $this->config->getSystemValueString('version', '')), 0, 3)),
+		$this->cached = $this->versions() + [
 			'completed' => $completed ?? false,
 			'skipped' => ($this->record(key: self::SKIPPED_KEY) ?? false),
 			'configured' => $this->isConfigured(),
@@ -162,6 +159,19 @@ class SetupStatusService {
 
 		return $this->cached;
 	}//end status()
+
+	/**
+	 * The installed versions: the version the wizard last ran for, the app's and Nextcloud's (major.minor.patch).
+	 *
+	 * @return array{version: string, appVersion: string, nextcloudVersion: string} The versions.
+	 */
+	private function versions(): array {
+		return [
+			'version' => $this->value(key: 'installed_version', default: ''),
+			'appVersion' => (string)$this->appManager?->getAppVersion(Application::APP_ID),
+			'nextcloudVersion' => implode('.', array_slice(explode('.', $this->config->getSystemValueString('version', '')), 0, 3)),
+		];
+	}//end versions()
 
 	/**
 	 * Whether any configuration value is stored, or the house style is managed as code.

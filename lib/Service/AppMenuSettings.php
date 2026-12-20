@@ -325,6 +325,23 @@ class AppMenuSettings {
 			$clean[AppMenuPolicy::FIELD] = $this->policy()->save(value: $policy);
 		}
 
+		$this->storeDefaults(values: $values, clean: $clean);
+
+		// The administrator chose: the older menu labels option no longer stands in.
+		(new AppMenuTopBarTitles(config: $this->config))->forgetLegacyOnceChosen(values: $values);
+
+		return $clean;
+	}//end saveDefaults()
+
+	/**
+	 * Store each submitted key that passed, and drop the stored value of each that did not.
+	 *
+	 * @param array<string, mixed> $values The submitted values.
+	 * @param array<string, mixed> $clean The values that passed.
+	 *
+	 * @return void
+	 */
+	private function storeDefaults(array $values, array $clean): void {
 		foreach (array_keys($values) as $key) {
 			if (array_key_exists($key, $clean) === true) {
 				$this->config->setAppValue(Application::APP_ID, self::PREFIX . $key, (string)json_encode($clean[$key]));
@@ -333,12 +350,7 @@ class AppMenuSettings {
 
 			$this->config->deleteAppValue(Application::APP_ID, self::PREFIX . $key);
 		}
-
-		// The administrator chose: the older menu labels option no longer stands in.
-		(new AppMenuTopBarTitles(config: $this->config))->forgetLegacyOnceChosen(values: $values);
-
-		return $clean;
-	}//end saveDefaults()
+	}//end storeDefaults()
 
 	/**
 	 * Move the administrator's former single create switch (app value `menu.showCreateActions`)
