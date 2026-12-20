@@ -362,6 +362,7 @@ Rows for the 45 settable theme tokens and for internal colour tokens MUST offer 
 - THEN a search highlight MUST show Nextcloud's own dark value
 
 #### Scenario: A brand row's empty dark field is derived
+@e2e exclude covered by tests/vitest/admin-token-editor-dark-and-lock.spec.js::shows a brand row's derived dark value as the placeholder of its empty Dark field (vitest)
 - GIVEN the "Login page & Branding" tab is open
 - WHEN the `--color-primary` row renders
 - THEN its dark field MUST show the derived dark value as its placeholder
