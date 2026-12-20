@@ -266,6 +266,7 @@ withdrawal the list keeps its scroll position and the focus returns to the row.
 - THEN the list is hidden and the card says that no house style matches the search
 
 #### Scenario: Six rows show without a search
+@e2e exclude covered by tests/vitest/admin-set-licence-list.spec.js::House styles of other organisations: the height of the list shows at least six rows, and a part of the next one as a sign that it scrolls and tests/vitest/admin-set-licence-list.spec.js::House styles of other organisations: the card shows every house style and counts them before a search (vitest)
 
 - GIVEN 50 restricted sets and no search
 - WHEN the General tab is open
