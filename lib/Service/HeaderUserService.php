@@ -189,13 +189,24 @@ class HeaderUserService {
 				['userId' => $userId, 'size' => self::AVATAR_SIZE]
 			);
 		} catch (Throwable $e) {
-			$this->logger->debug(
-				'thematiq: the uploaded avatar could not be read; the top bar keeps the initials.',
-				['app' => Application::APP_ID, 'exception' => $e]
-			);
+			$this->logUnreadableAvatar(exception: $e);
 			return '';
 		}
 	}//end avatarUrl()
+
+	/**
+	 * Note that the uploaded avatar could not be read, so the top bar keeps the initials.
+	 *
+	 * @param Throwable $exception What went wrong.
+	 *
+	 * @return void
+	 */
+	private function logUnreadableAvatar(Throwable $exception): void {
+		$this->logger->debug(
+			'thematiq: the uploaded avatar could not be read; the top bar keeps the initials.',
+			['app' => Application::APP_ID, 'exception' => $exception]
+		);
+	}//end logUnreadableAvatar()
 
 	/**
 	 * Load the light layout's script on every page with the light layout,
