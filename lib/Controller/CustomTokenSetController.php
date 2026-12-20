@@ -743,7 +743,7 @@ class CustomTokenSetController extends Controller {
 				$this->pipeline->service->keepDarkValues(id: $result['id'], declarations: $parsed['darkPins']);
 			}
 		} catch (RuntimeException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], $this->errorStatus(exception: $e, fallback: 500));
+			return new JSONResponse(['error' => $this->persistRefusal(name: $name, exception: $e)], $this->errorStatus(exception: $e, fallback: 500));
 		}
 
 		$context = $this->auditContext(parsed: $parsed, stored: ['id' => $result['id'], 'name' => $name]);
@@ -751,6 +751,24 @@ class CustomTokenSetController extends Controller {
 
 		return new JSONResponse($this->uploadResponse(parsed: $parsed, result: $result));
 	}//end persist()
+
+	/**
+	 * The message a refused store answers with: a name collision in the admin's language, anything else as the service said it.
+	 *
+	 * @param string $name The display name.
+	 * @param RuntimeException $exception The refusal of the store.
+	 *
+	 * @return string The error message.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-slug-collisions-are-rejected
+	 */
+	private function persistRefusal(string $name, RuntimeException $exception): string {
+		if ($exception->getCode() !== 409) {
+			return $exception->getMessage();
+		}
+
+		return $this->records->l->t('A custom token set named "%s" already exists. Delete or rename it first.', [$name]);
+	}//end persistRefusal()
 
 	/**
 	 * The named arguments {@see CustomTokenSetService::store()} gets for an upload.

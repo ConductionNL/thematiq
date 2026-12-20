@@ -81,6 +81,19 @@
 	   nextcloud-vue sets the token on .cn-look-board itself, so the rule
 	   after the dark blocks hands this value to that element. */
 	--conduction-new-board-hairline: var(--c-cobalt-200);
+	/* A detail page's side-card heading (nextcloud-vue look-board-detail
+	   --cn-board-side-heading-*): board conduction/PqCustomer draws
+	   Contactkanalen, Contract and Volgende actie as 16px / 700 titles in
+	   cobalt-900, not Nextcloud's muted 15px / 600 label; cobalt-100 in the
+	   dark. */
+	--conduction-new-board-side-heading-ink: var(--c-cobalt-900);
+	/* A person's initials in a record list (nextcloud-vue CnRecordListWidget
+	   .cn-record-list__avatar): board conduction/PqCustomer draws every person
+	   (Contactpersonen, a ticket owner, Ons team) as a pointy-top hex in
+	   cobalt-100 with cobalt-600 ink, not a circle; cobalt-700 with cobalt-100
+	   ink in the dark. */
+	--conduction-new-board-initials-ground: var(--c-cobalt-100);
+	--conduction-new-board-initials-ink: var(--c-cobalt-600);
 	/* Launchpad's Today hero, light card (board conduction/LpToday "Vandaag
 	   eerst"): the label is an IBM Plex Mono eyebrow in cobalt-400, as every
 	   .cn-eyebrow of the set; cobalt-300 in the dark, where cobalt-400 on the
@@ -130,9 +143,26 @@
 	--thematiq-nav-active-weight: 700;
 	--thematiq-nav-icon-color: var(--c-cobalt-400);
 	--thematiq-nav-locked: 1;
+	/* The boards (conduction/Shell, PqCustomer) draw no fold button: on a wide
+	   screen the navigation stays open, and the button no longer sits on the
+	   page title's first letter. */
+	--thematiq-nav-toggle-hidden: 1;
 	--thematiq-nav-list-inset: 12px;
 	--thematiq-nav-new-sized: 1;
 	--thematiq-nav-new-height: 44px;
+	/* Group captions (board conduction/Sidebar, .cn-eyebrow): 11px mono
+	   capitals at 500, 0.08em apart, cobalt-400, 12px in from the rows
+	   (padding 0 12px 8px, IBM Plex Mono). The
+	   column's edge is the board hairline (cobalt-200, cobalt-600 dark). */
+	--thematiq-nav-caption-fixed: 1;
+	--thematiq-nav-caption-color: var(--c-cobalt-400);
+	--thematiq-nav-caption-size: 11px;
+	--thematiq-nav-caption-weight: 500;
+	--thematiq-nav-caption-tracking: 0.08em;
+	--thematiq-nav-caption-eyebrow: 1;
+	--thematiq-nav-caption-family: var(--conduction-typography-font-family-code);
+	--thematiq-nav-caption-inset: 12px;
+	--thematiq-shell-nav-border-color: var(--conduction-new-board-hairline);
 	--thematiq-nav-new-radius: 6px;
 	--thematiq-dialog-close-plain: 1;
 	--thematiq-dialog-close-color: var(--conduction-color-text-body);
@@ -176,6 +206,9 @@
 		--conduction-new-notification-action-ground: var(--c-cobalt-800);
 		--thematiq-notification-action-ink: var(--c-cobalt-100);
 		--conduction-new-board-hairline: var(--c-cobalt-600);
+		--conduction-new-board-side-heading-ink: var(--c-cobalt-100);
+		--conduction-new-board-initials-ground: var(--c-cobalt-700);
+		--conduction-new-board-initials-ink: var(--c-cobalt-100);
 		--today-first-label: var(--c-cobalt-300);
 	}
 }
@@ -187,11 +220,75 @@
 	--conduction-new-notification-action-ground: var(--c-cobalt-800);
 	--thematiq-notification-action-ink: var(--c-cobalt-100);
 	--conduction-new-board-hairline: var(--c-cobalt-600);
+	--conduction-new-board-side-heading-ink: var(--c-cobalt-100);
+	--conduction-new-board-initials-ground: var(--c-cobalt-700);
+	--conduction-new-board-initials-ink: var(--c-cobalt-100);
 	--today-first-label: var(--c-cobalt-300);
 }
 
 :root body .cn-look-board {
 	--cn-board-hairline: var(--conduction-new-board-hairline);
+	--cn-board-side-heading-size: 16px;
+	--cn-board-side-heading-weight: 700;
+	--cn-board-side-heading-color: var(--conduction-new-board-side-heading-ink);
+}
+
+/* A PERSON'S INITIALS (board conduction/PqCustomer: Contactpersonen 36 by 41,
+ * a ticket owner, Ons team). The board clips every person's initials
+ * to the set's pointy-top hex, as the header avatar already is
+ * (.thematiq-user-chip__avatar), 12px / 700. nextcloud-vue draws a circle;
+ * in the board look the circle becomes the hex, keeping its tone when the
+ * list gives one (cn-status-badge--*). The 40px person chip is the same 36
+ * by 41 hex on the board; the small 32px circle becomes its 28 by 32 hex (a
+ * ticket owner). The primary person is cobalt-500 with white ink. The
+ * library's own side-column chip rules (look-board-detail.css) carry six
+ * classes; `:not(#x)` outranks them, as the ground rule below does. */
+:root body .cn-look-board .cn-record-list__avatar:not(#x) {
+	width: 36px;
+	height: 41px;
+	border-radius: 0;
+	font-size: 12px;
+	font-weight: 700;
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+:root
+	body
+	.cn-look-board
+	.cn-record-list__list--avatar-small
+	.cn-record-list__avatar:not(#x) {
+	width: 28px;
+	height: 32px;
+	font-size: 11px;
+}
+
+:root
+	body
+	.cn-look-board
+	.cn-record-list__avatar:not([class*='cn-status-badge--']):not(#x) {
+	background: var(--conduction-new-board-initials-ground);
+	color: var(--conduction-new-board-initials-ink);
+}
+
+:root
+	body
+	.cn-look-board
+	.cn-record-list__list--avatar-primary
+	.cn-record-list__avatar:not([class*='cn-status-badge--']):not(#x) {
+	background: var(--c-cobalt-500);
+	color: var(--c-white);
+}
+
+/* A board-look app's content ground: the conduction staff boards lay their
+ * white cards on the cobalt-50 workspace (#0a172f in the dark: PqCustomer,
+ * Shell and their Dark twins), --nldesign-color-surface in both. The shared
+ * rule in css/workplace-layout.css paints every app's panel white; this one
+ * reaches only a nextcloud-vue app in the board look (.cn-look-board on
+ * #content-vue) and outranks it by the `:not(#x)`. An app root that already
+ * draws the page ground (launchpad) keeps its own rule. */
+:is(#content, #content-vue).cn-look-board
+	#app-content-vue:not(.cn-app-root--page-ground *):not(#x) {
+	background-color: var(--nldesign-color-surface) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -666,6 +763,15 @@
    --thematiq-nav-locked (css/systems/nldesign/element-overrides.css) adds the
    list inset and keeps row height and corner over nldesign's !important entry
    radius and Talk's own rows. */
+
+/* The page title of a list or detail page in the board look (boards
+   conduction/Shell "Mijn zaken" and PqCustomer "Gemeente Zuiddrecht"): 30px
+   with -0.02em tracking. The library draws it 28px with none. */
+:is(#content, #content-vue) .cn-look-board .cn-page-header .cn-page-header__title,
+:is(#content, #content-vue) .cn-look-board .cn-detail-page__title {
+	font-size: 30px;
+	letter-spacing: -0.02em;
+}
 
 /* Dialogs (NcModal, NcDialog). Brand: the backdrop is a layer, never an
    rgba fill: cobalt-900 at 0.6 opacity (the mask is cleared by a token). */

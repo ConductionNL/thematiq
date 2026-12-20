@@ -498,6 +498,7 @@ Narrowing a picker MUST NOT be able to change what an instance is doing, so thre
 - BECAUSE the bridge resolves 42 of its 84 declarations from `--nldesign-*` tokens the set declares, 38 from non-colour literals and 3 from a colour literal, so the set's own brand colours reach its components
 
 #### Scenario: The active set is always selectable
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceSelectableTest.php::testTheActiveSetIsAlwaysSelectable (phpunit)
 - GIVEN the instance is running a set the two conditions would otherwise drop
 - WHEN the dropdown is built
 - THEN that set MUST still be offered

@@ -1485,6 +1485,14 @@
 	/* The designed header and footer (portaliq, boards kvk/PtHeader and
 	   kvk/PtFooter): lockup, utility bar, navigation and footer measures. The
 	   portal reads them by name; no fallback. */
+	/* The portal's eyebrow (portaliq css/site-theme.css: the sign-in panel
+	   line and badges, the header label over the name): a set may give it a
+	   face, a size and a colour. The portal reads them by name; no fallback. */
+	--thematiq-website-eyebrow-font-family: var(
+		--nldesign-website-eyebrow-font-family
+	);
+	--thematiq-website-eyebrow-font-size: var(--nldesign-website-eyebrow-font-size);
+	--thematiq-website-eyebrow-color: var(--nldesign-website-eyebrow-color);
 	--thematiq-website-footer-heading-font-family: var(
 		--nldesign-website-footer-heading-font-family
 	);

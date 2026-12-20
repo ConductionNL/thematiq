@@ -1,5 +1,5 @@
 {
-	"source": "Every --nldesign-* name portaliq's css/site-theme.css reads (var() outside comments), measured on portaliq fb15658a (branch feat/zuiddrecht-portal-round3), 7 October 2026; the hero search label and photo corner added from portaliq development (css/site-theme.css:1511-1512, 1665) on 9 October 2026. A set may declare any of these; tests/vitest/portalReaders.spec.js holds that this repository reads each one, so TokenSetVocabularyTest does not call it unread. The start page block measures (band room, gaps, tiles, note blocks, sign-in card, lead) added from portaliq development (portal-start-page-blocks) on 5 December 2026. The Mijn KVK, header, footer and rhythm names the kvk set declares (kvk-portal-website-tokens, mijn-kvk pages) added from portaliq development e565900 (css/site-theme.css and src/site/components/mijn/*.vue) on 6 December 2026. The checklist names the kvk set declares (tasks-checklist-display, src/site/components/mijn/TasksBlock.vue) added from portaliq development on 7 December 2026.",
+	"source": "Every --nldesign-* name portaliq's css/site-theme.css reads (var() outside comments), measured on portaliq fb15658a (branch feat/zuiddrecht-portal-round3), 7 October 2026; the hero search label and photo corner added from portaliq development (css/site-theme.css:1511-1512, 1665) on 9 October 2026. A set may declare any of these; tests/vitest/portalReaders.spec.js holds that this repository reads each one, so TokenSetVocabularyTest does not call it unread. The start page block measures (band room, gaps, tiles, note blocks, sign-in card, lead) added from portaliq development (portal-start-page-blocks) on 5 December 2026. The Mijn KVK, header, footer and rhythm names the kvk set declares (kvk-portal-website-tokens, mijn-kvk pages) added from portaliq development e565900 (css/site-theme.css and src/site/components/mijn/*.vue) on 6 December 2026. The checklist names the kvk set declares (tasks-checklist-display, src/site/components/mijn/TasksBlock.vue) added from portaliq development on 7 December 2026. The eyebrow names (sign-in panel line, sign-in badges, header label: css/site-theme.css .pq-signin__panel-eyebrow, .pq-signin__badges, .pq-site__eyebrow) added from portaliq main on 20 December 2026.",
 	"names": [
 		"--nldesign-body-font-family",
 		"--nldesign-color-background",
@@ -134,6 +134,9 @@
 		"--nldesign-website-border-radius-large",
 		"--nldesign-website-card-border-color",
 		"--nldesign-website-content-font-size",
+		"--nldesign-website-eyebrow-color",
+		"--nldesign-website-eyebrow-font-family",
+		"--nldesign-website-eyebrow-font-size",
 		"--nldesign-website-footer-brand-column-width",
 		"--nldesign-website-footer-column-gap",
 		"--nldesign-website-footer-contact-font-size",

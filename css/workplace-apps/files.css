@@ -151,18 +151,13 @@
 	align-items: center !important;
 }
 
-/* Navigation toggle and grid switch: 44px targets. */
-:is(#content, #content-vue).app-files
-	#app-content-vue
-	button.files-list__header-grid-button,
+/* Navigation toggle: a 44px target. The grid switch sits in the list
+   header, a compact bar, and keeps its own size (44px on touch). */
 :is(#content, #content-vue).app-files button.app-navigation-toggle {
 	width: 44px !important;
 	height: 44px !important;
 	min-width: 44px !important;
 	min-height: 44px !important;
-}
-
-:is(#content, #content-vue).app-files button.app-navigation-toggle {
 	margin-left: 10px !important;
 }
 
@@ -640,10 +635,18 @@
 	font-weight: var(--thematiq-files-tab-checked-weight, 700) !important;
 }
 
-/* The sidebar close button (fallback: NC's 44px). */
+/* The sidebar close button: the header is a compact bar, so NC's clickable
+   area (34px) unless the set names a size; touch keeps 44px through the
+   nldesign pointer:coarse min-size rule. */
 :is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar__close {
-	width: var(--thematiq-files-close-size, 44px) !important;
-	height: var(--thematiq-files-close-size, 44px) !important;
+	width: var(
+		--thematiq-files-close-size,
+		var(--default-clickable-area, 34px)
+	) !important;
+	height: var(
+		--thematiq-files-close-size,
+		var(--default-clickable-area, 34px)
+	) !important;
 	border-radius: var(
 		--thematiq-files-close-radius,
 		var(--border-radius-element, 8px)

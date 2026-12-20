@@ -1295,6 +1295,18 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 	}
 }
 
+/* `--thematiq-nav-caption-eyebrow: 1`: the caption is an eyebrow with a face
+ * and an inline inset of its own (--thematiq-nav-caption-family,
+ * --thematiq-nav-caption-inset), as the conduction Sidebar board draws it.
+ * Without the flag the caption keeps the app's face and inset
+ * (workplace-apps/notes.css and tables.css set their own). */
+@container style(--thematiq-nav-caption-eyebrow: 1) {
+	:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
+		padding-inline: var(--thematiq-nav-caption-inset, 0);
+		font-family: var(--thematiq-nav-caption-family, inherit) !important;
+	}
+}
+
 /* `--thematiq-launchpad-column-fixed: 1`: the dashboard page as a centred
  * column, from `--thematiq-launchpad-column-pad` and `-item-margin`. */
 @container style(--thematiq-launchpad-column-fixed: 1) {

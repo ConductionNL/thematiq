@@ -16,6 +16,7 @@ Settings > Administration > Theming MUST offer an AI assistant block with a togg
 - THEN the block MUST preview "Approved by Gemeente Voorbeeld" with the house style logo
 
 #### Scenario: An empty name keeps the mark off
+@e2e exclude covered by tests/Unit/Service/AssistantMarkServiceTest.php::testEmptyNameKeepsTheMarkOff (phpunit)
 
 
 - GIVEN no organisation name in the email footer and none entered in the block

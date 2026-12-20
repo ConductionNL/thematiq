@@ -694,4 +694,34 @@ describe('commonground: the font', () => {
 			expect(read(sheet)).toMatch(/Nunito Sans — OFL-1\.1/)
 		},
 	)
+
+	it('sets the footer column titles in Nunito, as the boards draw them, with Nunito Sans behind it', () => {
+		expect(LIGHT['--nldesign-website-footer-heading-font-family']).toMatch(
+			/^'Nunito', 'Nunito Sans',/,
+		)
+		expect(LIGHT['--nldesign-website-footer-heading-font-weight']).toBe('800')
+	})
+
+	it('sets the portal eyebrows in the same Nunito as the footer titles', () => {
+		expect(LIGHT['--nldesign-website-eyebrow-font-family']).toBe(
+			LIGHT['--nldesign-website-footer-heading-font-family'],
+		)
+	})
+
+	it.each(['css/fonts.css', 'css/systems/nldesign/fonts.css'])(
+		'%s serves Nunito 800 from the app, under the OFL',
+		(sheet) => {
+			const faces = (read(sheet).match(FACE) || []).filter((face) =>
+				/font-family:\s*'Nunito'/.test(face),
+			)
+			expect(faces).toHaveLength(1)
+			expect(faces[0]).toMatch(/font-weight:\s*800/)
+			const file = /url\('([^']+)'\)/.exec(faces[0])[1]
+			expect(
+				fs.existsSync(path.join(ROOT, path.dirname(sheet), file)),
+				file,
+			).toBe(true)
+			expect(read(sheet)).toMatch(/Nunito — OFL-1\.1/)
+		},
+	)
 })

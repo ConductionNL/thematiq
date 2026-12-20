@@ -2638,7 +2638,8 @@ OC.L10N.register(
         "{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}": "{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}",
         "Not resolved": "Not resolved",
         "Not resolved, refers to {token}": "Not resolved, refers to {token}",
-        "Builds on": "Builds on"
+        "Builds on": "Builds on",
+        "A custom token set named \"%s\" already exists. Delete or rename it first.": "A custom token set named \"%s\" already exists. Delete or rename it first."
     },
     "nplurals=2; plural=(n != 1);"
 )

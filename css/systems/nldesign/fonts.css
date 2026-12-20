@@ -810,6 +810,23 @@
 }
 
 /*
+ * Nunito — OFL-1.1.
+ * Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito).
+ * From @fontsource/nunito 5.3.1, latin subset.
+ * The commonground boards draw their eyebrows and footer column titles in Nunito 800 (not Nunito Sans); only that face is bundled.
+ */
+
+@font-face {
+	font-family: 'Nunito';
+	src:
+		local('Nunito ExtraBold'),
+		url('fonts/nunito-latin-800-normal.woff2') format('woff2');
+	font-weight: 800;
+	font-style: normal;
+	font-display: swap;
+}
+
+/*
  * Montserrat — OFL-1.1.
  * Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat).
  * From @fontsource/montserrat 5.3.1, latin subset.
