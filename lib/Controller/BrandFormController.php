@@ -192,27 +192,36 @@ class BrandFormController extends Controller {
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
 	private function storeSet(string $name, array $input): array|JSONResponse {
-		$declarations = $input['derived']['declarations'];
 		try {
-			return $this->sources->store->store(
-				set: new NewCustomTokenSet(
-					fields: [
-						'displayName' => $name,
-						'description' => trim((string)$this->request->getParam('description', '')),
-						'declarations' => $declarations,
-						'theming' => [
-							'primary_color' => $declarations['--nldesign-color-primary'],
-							'background_color' => $declarations['--nldesign-color-nav-background'],
-						],
-						'logoAsset' => $input['logo'],
-						'origin' => ['kind' => 'colours'],
-					]
-				)
-			);
+			return $this->sources->store->store(set: new NewCustomTokenSet(fields: $this->setFields(name: $name, input: $input)));
 		} catch (RuntimeException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], $this->errorStatus(exception: $e, fallback: 500));
 		}
 	}//end storeSet()
+
+	/**
+	 * The fields of the new set: the derived declarations, its theming colours and logo.
+	 *
+	 * @param string $name The set's display name.
+	 * @param array<string, mixed> $input The validated form input.
+	 *
+	 * @return array<string, mixed> The fields.
+	 */
+	private function setFields(string $name, array $input): array {
+		$declarations = $input['derived']['declarations'];
+
+		return [
+			'displayName' => $name,
+			'description' => trim((string)$this->request->getParam('description', '')),
+			'declarations' => $declarations,
+			'theming' => [
+				'primary_color' => $declarations['--nldesign-color-primary'],
+				'background_color' => $declarations['--nldesign-color-nav-background'],
+			],
+			'logoAsset' => $input['logo'],
+			'origin' => ['kind' => 'colours'],
+		];
+	}//end setFields()
 
 	/**
 	 * The contrast figures of a derived set: the text colours on primary and action, and their ratios.
