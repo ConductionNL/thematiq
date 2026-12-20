@@ -422,6 +422,7 @@ state. A shipped token set or design system stylesheet MUST NOT declare such a t
 internal scopes write a declared value onto every one of those selectors.
 
 #### Scenario: The status colours keep their own values
+@e2e exclude covered by tests/vitest/conductionTokenReach.spec.js::the recorded reach of the Conduction component tokens keeps a token with variants out of every shipped stylesheet, where one value would replace all of them (vitest)
 
 - GIVEN `--nldesign-cn-kpi-accent` and `--nldesign-cn-forms-status`
 - WHEN every stylesheet under `css/` is searched
