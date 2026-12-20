@@ -234,5 +234,15 @@ describe('an edit under a component', { timeout: 20000 }, () => {
 		expect(document.querySelector('.nldesign-pg-stage')).toBeNull()
 		expect(document.querySelector('.nldesign-pg-selector')).toBeNull()
 		expect(editor.classList.contains('nldesign-pg-in-component')).toBe(false)
+		// Its tabs and its full token list are still there.
+		const tabs = new Set(Object.values(REGISTRY).map((entry) => entry.tab))
+		expect(editor.querySelectorAll('.nldesign-tab-btn').length).toBe(tabs.size)
+		expect(
+			Object.keys(REGISTRY).filter(
+				(name) =>
+					document.querySelector('[data-token-row="' + name + '"]')
+					=== null,
+			),
+		).toEqual([])
 	})
 })

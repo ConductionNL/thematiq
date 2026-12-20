@@ -18,6 +18,7 @@ login views. The panel MUST keep working when the playground does not build.
 - AND each tab MUST offer a chip per component filed under it, plus a full view
 
 #### Scenario: The instrument cannot break the panel it is built into
+@e2e exclude covered by tests/vitest/playgroundComponentEdit.spec.js::leaves the token editor unchanged when the component inventory cannot be read (tabs and every row still render) and tests/vitest/admin-token-editor.spec.js::writes the whole file for the set on confirm (Save writes the overrides without any inventory) (vitest)
 - GIVEN a component inventory that is missing or unreadable
 - WHEN the panel renders
 - THEN the token editor MUST still render its four tabs and its full token list
