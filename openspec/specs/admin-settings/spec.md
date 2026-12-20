@@ -148,6 +148,7 @@ The settings panel MUST include a checkbox to toggle the hide slogan feature.
 - AND this MUST satisfy WCAG AA SC 1.3.1 (Info and Relationships)
 
 #### Scenario: Checkbox change triggers API call
+@e2e exclude covered by tests/vitest/adminSloganSave.spec.js::the hide-slogan checkbox posts the choice as a boolean when it changes and tests/vitest/adminSloganSave.spec.js::the hide-slogan checkbox confirms only after the server said ok, and reports a refusal (vitest)
 - GIVEN the admin toggles the hide slogan checkbox
 - WHEN the change event fires
 - THEN JavaScript MUST call `POST /apps/nldesign/settings/slogan` with `hideSlogan` as a boolean
