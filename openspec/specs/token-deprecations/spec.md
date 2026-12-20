@@ -15,6 +15,7 @@ A deprecation MUST NOT change the token's value. `POST /apps/thematiq/settings/t
 MUST be admin-only and MUST write a `token_deprecation_changed` audit entry.
 
 #### Scenario: An administrator deprecates an own token with a replacement and a date
+@e2e exclude covered by tests/Unit/Controller/OwnTokenControllerTest.php::testADeprecatedTokenStillRendersItsOldValue (phpunit) and tests/vitest/ownTokens.spec.js::deprecates an own token with a replacement and a date, ::badges a deprecated row of the token editor (vitest)
 - GIVEN an administrator in the token editor
 - AND the own tokens `--nldesign-org-old-accent` and `--nldesign-org-brand-accent`
 - WHEN the administrator deprecates `--nldesign-org-old-accent` with severity warning, replacement
