@@ -115,6 +115,7 @@ The product name, slogan and web address SHALL be set on core's Theming page. th
 Each user SHALL choose light, dark or high contrast in core's personal Appearance settings. thematiq SHALL follow that choice: its dark values SHALL apply when the user chose a dark theme, or chose none and the operating system asks for dark. thematiq SHALL NOT add a personal theme picker of its own.
 
 #### Scenario: A user picks dark
+@e2e exclude covered by tests/vitest/darkFilesFollowTheUsersChoice.spec.js::%s applies only for a user who chose dark, or chose nothing on a dark system (vitest) and tests/Unit/Service/CustomOverridesServiceDarkScopesTest.php::testDarkScopesWritten (phpunit)
 - GIVEN the active token set has dark values
 - WHEN a user chooses the dark theme in core's Appearance settings
 - THEN that user's pages use the set's dark values
