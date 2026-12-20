@@ -1105,17 +1105,21 @@ the workplace header's own contacts glyph MUST stay unchanged for every other se
 - THEN the contacts icon MUST be the outlined card with a solid head and shoulders, without bars above and below
 
 ### Requirement: The KVK Set Draws The Corners Of Its Boards
-With the KVK set active, the corners MUST be the ones the kvk boards draw: controls 4px; Nextcloud's
-container radii, dialogs, the board look's cards 8px; dashboard widgets, KPI tiles, the detail
-header card, navigation entries and the content area square, the content area also flush to the
-window. The values MUST live in the set's own override file (`css/token-overrides/kvk.css`) and
+With the KVK set active, the corners MUST be the ones the kvk boards draw: controls 4px; dialogs
+(and the board dialog's card) and the create menu 8px; Nextcloud's container radii, the board
+look's cards, dashboard widgets, KPI tiles, the detail header card, navigation entries and the
+content area square ("everything square in KvK", Ruben, 5 Dec 2026), the content area also flush
+to the window. The values MUST live in the set's own override file (`css/token-overrides/kvk.css`) and
 MUST be radii only, no colours, so that no other set's corners change.
 
 #### Scenario: The set's override file carries the board corners
+@e2e exclude read from the set's own file; tests/vitest/kvkCorners.spec.js (vitest) asserts each declaration below, and that the file sets radii only and no shared sheet names the corners.
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN it is read
-- THEN `--nldesign-nc-border-radius-container-large` MUST be `8px`
-- AND `--cn-board-control-radius` MUST be `4px` and `--cn-board-card-radius` `8px` under `body .cn-look-board`
+- THEN `--nldesign-nc-border-radius-container-large` MUST be `0px` and
+  `--nldesign-component-dialog-border-radius` `8px`
+- AND `--cn-board-control-radius` MUST be `4px` and `--cn-board-card-radius` `0px` under
+  `body .cn-look-board`, and `8px` under `body .cn-dialog-board`
 - AND `--body-container-radius` and `--body-container-margin` MUST be `0px`
 - AND `--cn-detail-header-card-radius` and `--cn-kpi-radius` MUST be `0px`
 - AND it MUST hold no hex or rgb colour literal

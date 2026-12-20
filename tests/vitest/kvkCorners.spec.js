@@ -6,6 +6,7 @@
  * and no shared sheet moves another set's corners.
  *
  * @spec openspec/changes/kvk-corners/specs/token-sets/spec.md
+ * @spec openspec/specs/token-sets/spec.md#the-sets-override-file-carries-the-board-corners
  */
 import fs from './helpers/cssSource.js'
 import path from 'node:path'
