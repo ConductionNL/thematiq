@@ -44,6 +44,7 @@ The documentation site MUST carry one generated page per shipped token set, list
 - THEN the response MUST NOT contain the reference
 
 #### Scenario: An administrator downloads a reference for a supplier
+@e2e exclude covered by tests/vitest/admin-token-reference.spec.js::downloads a custom set's Markdown reference from its row (vitest)
 
 - GIVEN an administrator on Settings > Administration > Theming
 - WHEN they choose "download reference" next to `custom-gemeente-x`
