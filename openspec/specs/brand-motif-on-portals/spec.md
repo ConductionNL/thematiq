@@ -81,6 +81,7 @@ MUST map them onto the logo roles and `--thematiq-logo-text-font-size`, and MUST
 `--nldesign-logo-inverse-url` on the footer when the portal names it, else the set's logo.
 
 #### Scenario: The school logo carries the name
+@e2e exclude covered by tests/vitest/publicBridgeRoleLayer.spec.js::shows its own logo in the header and a light one on the footer band (vitest)
 - GIVEN a school set
 - WHEN the logo roles are resolved
 - THEN the header logo MUST be 50px high and `--thematiq-logo-text-font-size` MUST be 0
