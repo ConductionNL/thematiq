@@ -1274,6 +1274,7 @@ change.
 - **THEN** the logo, the title and the task tiles start at x 114
 
 #### Scenario: The workplace is untouched
+@e2e exclude a property of the shipped stylesheets, the same on every workplace page; tests/vitest/kvkWorkplaceUntouched.spec.js (vitest) asserts no stylesheet outside the token files and the portal bridge reads a website token kvk names, and that kvk's own file feeds them only into portal-only tokens.
 - **GIVEN** an instance on the kvk set
 - **WHEN** a member opens a workplace page
 - **THEN** no website token is read and the page renders as before
