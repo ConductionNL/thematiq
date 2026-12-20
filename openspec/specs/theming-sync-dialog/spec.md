@@ -110,12 +110,14 @@ saved, whichever path saved it: the apply dialog's confirm (token diffs present)
 - AND only fields that differ between current and proposed SHALL be displayed
 
 #### Scenario: Dialog not shown for token set without theming metadata
+@e2e exclude covered by tests/vitest/themingPlan.spec.js (vitest)
 - GIVEN the admin selects a token set without a `theming` object
 - WHEN the token set is saved successfully
 - THEN no dialog SHALL appear
 - AND the token set change SHALL complete normally
 
 #### Scenario: Dialog not shown when values already match
+@e2e exclude covered by tests/vitest/themingPlan.spec.js (vitest)
 - GIVEN the admin selects a token set whose theming values already match Nextcloud's current values
 - WHEN the token set is saved successfully
 - THEN no dialog SHALL appear
