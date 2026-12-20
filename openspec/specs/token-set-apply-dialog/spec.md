@@ -145,9 +145,11 @@ Clicking **Apply** MUST write the checked token values to `custom-overrides.css`
 - AND on confirm the inline preview MUST stay on `<html>` until the reload, so the page does not flash back to the old set
 
 #### Scenario: Theming sync follows
-- GIVEN the applied set carries a `theming` object
-- WHEN the apply dialog has completed
-- THEN the theming-sync dialog MUST open (theming-sync-dialog spec)
+@e2e exclude proven by tests/vitest/admin-apply-top-bar-reload.spec.js (vitest, 'runs the theming sync from the apply confirm itself'), which drives admin.js's apply dialog and asserts the sync request follows the set's save with no second dialog.
+- GIVEN the applied set carries a `theming` object that differs from Nextcloud's theming
+- WHEN the apply dialog is confirmed with its theming section ticked (the default)
+- THEN the theming sync MUST follow from that confirm, without a second dialog
+  (theming-sync-dialog spec, "The Sync Rides On The Apply Confirm")
 
 #### Scenario: Publish mode
 @e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::admin.js: confirming the token-set apply dialog in publish mode promotes the preview instead of setting the set, and ends the preview on the page (vitest)

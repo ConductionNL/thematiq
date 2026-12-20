@@ -50,21 +50,21 @@ naming a non-existent directory MUST degrade to an empty list and MUST NOT throw
 `GroupThemingService::resolveTokenSetForRequest()` (preview → group → instance default).
 
 #### Scenario: Active French theme resolves the DSFR pack
-@e2e exclude covered by tests/Unit/DesignSystemServiceTest.php::testResolveActiveIconPacksLasuiteDefault (phpunit)
+@e2e exclude a server-side resolution rule with no page of its own (the icons it picks are what the route scenario serves); covered by tests/Unit/DesignSystemServiceTest.php::testResolveActiveIconPacksLasuiteDefault (phpunit)
 - GIVEN the active token set has `design_system: "lasuite"`
 - AND no appconfig `icon_pack` override is set
 - WHEN `resolveActiveIconPacks()` is called for that token set
 - THEN it MUST return `["dsfr"]`
 
 #### Scenario: Active Dutch theme resolves the Dutch packs
-@e2e exclude covered by tests/Unit/DesignSystemServiceTest.php::testResolveActiveIconPacksNldesignDefault (phpunit)
+@e2e exclude a server-side resolution rule with no page of its own; covered by tests/Unit/DesignSystemServiceTest.php::testResolveActiveIconPacksNldesignDefault and ::testResolveActiveIconPacksDefaultsMissingDesignSystemToNldesign (phpunit)
 - GIVEN the active token set resolves to `design_system: "nldesign"` (e.g. `utrecht`, `denhaag`, `rijkshuisstijl`)
 - AND no appconfig `icon_pack` override is set
 - WHEN `resolveActiveIconPacks()` is called
 - THEN it MUST return `["rvo", "open-gemeenten", "den-haag"]`
 
 #### Scenario: Admin override wins over the design system default
-@e2e exclude covered by tests/Unit/DesignSystemServiceTest.php::testResolveActiveIconPacksAdminOverrideWins (phpunit) and tests/Unit/DesignSystemServiceTest.php::testResolveActiveIconPacksInvalidOverrideFallsThrough (phpunit)
+@e2e exclude a server-side precedence rule on appconfig, no page involved; covered by tests/Unit/DesignSystemServiceTest.php::testResolveActiveIconPacksAdminOverrideWins, ::testResolveActiveIconPacksInvalidOverrideFallsThrough and ::testResolveActiveIconPacksUnsafeOverrideFallsThrough (phpunit)
 - GIVEN the appconfig `icon_pack` for app `nldesign` is set to `dsfr`
 - AND `img/icons/dsfr/` exists
 - WHEN `resolveActiveIconPacks()` is called for ANY active token set
@@ -72,7 +72,7 @@ naming a non-existent directory MUST degrade to an empty list and MUST NOT throw
 - AND an override naming a non-existent directory MUST be ignored (fall through to the design-system default)
 
 #### Scenario: Unknown or pack-less theme resolves to no pack
-@e2e exclude covered by tests/Unit/DesignSystemServiceTest.php::testResolveActiveIconPacksNoneDesignSystemReturnsEmpty (phpunit) and tests/Unit/DesignSystemServiceTest.php::testResolveActiveIconPacksUnknownDesignSystemOnTokenSetReturnsEmpty (phpunit)
+@e2e exclude a server-side degrade rule, no page involved; covered by tests/Unit/DesignSystemServiceTest.php::testResolveActiveIconPacksNoneDesignSystemReturnsEmpty, ::testResolveActiveIconPacksUnknownTokenSetReturnsEmpty and ::testResolveActiveIconPacksUnknownDesignSystemOnTokenSetReturnsEmpty (phpunit)
 - GIVEN the active token set has `design_system: "none"` OR references a design system absent from `design-systems.json`
 - AND no valid appconfig `icon_pack` override is set
 - WHEN `resolveActiveIconPacks()` is called
@@ -99,7 +99,7 @@ default), redirect to `imagePath()` of the resolved path, and answer 404 when th
 `null`.
 
 #### Scenario: The route serves the active pack's icon
-@e2e exclude covered by tests/Unit/Controller/IconControllerTest.php::testTheIconFollowsTheDesignSystem + testNoIconAnswers404 (phpunit)
+@e2e exclude a public image route answered with a redirect, no page involved; covered by tests/Unit/Controller/IconControllerTest.php::testTheIconFollowsTheDesignSystem, ::testNoIconAnswers404 and ::testTheRouteIsRegistered (phpunit)
 - GIVEN the request's token set resolves to the `lasuite` design system (pack `dsfr`)
 - AND `img/icons/dsfr/home.svg` exists
 - WHEN `GET /apps/thematiq/icons/home` is requested

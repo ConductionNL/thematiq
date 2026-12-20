@@ -737,6 +737,32 @@ describe('admin.js token editor', () => {
 			expect(sent('/settings/overrides', 'POST')).toHaveLength(0)
 		})
 
+		/**
+		 * @spec openspec/specs/custom-token-sets/spec.md#the-question-only-comes-on-nextclouds-own-theme
+		 */
+		it('never offers a new theme on a token set: a plain confirmation, or none when switched off', async () => {
+			await mount()
+			type(row(FONT).text, 'Fira Sans')
+			click(document.getElementById('nldesign-save-btn'))
+
+			const dialog = saveDialog()
+			expect(dialog).not.toBeNull()
+			expect(document.getElementById('nldesign-save-newset-name')).toBeNull()
+			expect(dialog.querySelector('.nldesign-dialog-overwrite')).toBeNull()
+			click(dialog.querySelector('.nldesign-dialog-cancel'))
+
+			answer('POST', '/settings/overrides', 200, { status: 'ok' })
+			await mount({ state: { confirmSaveTheme: false } })
+			type(row(FONT).text, 'Fira Sans')
+			click(document.getElementById('nldesign-save-btn'))
+			await flush()
+
+			expect(saveDialog()).toBeNull()
+			expect(document.getElementById('nldesign-save-newset-name')).toBeNull()
+			expect(sent('/settings/overrides', 'POST')).toHaveLength(1)
+			expect(lastBody('/settings/overrides').tokenSet).not.toBe('nextcloud')
+		})
+
 		it('writes the whole file for the set on confirm, and settles the rows', async () => {
 			answer('POST', '/settings/overrides', 200, {
 				status: 'ok',

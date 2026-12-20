@@ -166,6 +166,27 @@ describe('admin.js upstream token freshness', () => {
 		)
 	})
 
+	/**
+	 * @spec openspec/specs/upstream-freshness/spec.md#notice-appears-and-reads-correctly
+	 */
+	it('reads a stored utrecht 1.3.0 notice with an Ignore control and no apply control', async () => {
+		status = {
+			enabled: true,
+			lastChecked: '1700000000',
+			notices: [{ setId: 'utrecht', upstreamVersion: '1.3.0' }],
+		}
+		await load()
+
+		expect(names()).toEqual(['Gemeente Utrecht'])
+		expect(notices()).toEqual([
+			'Source has update 1.3.0. Review the tokens and apply them yourself.',
+		])
+		const panel = $('nldesign-upstream-freshness-notices')
+		const buttons = Array.from(panel.querySelectorAll('button, a'))
+		expect(buttons.map((b) => b.textContent)).toEqual(['Ignore'])
+		expect(panel.textContent).not.toMatch(/\bApply\b/)
+	})
+
 	it.each([
 		['never checked', undefined, 'Not checked yet.'],
 		[

@@ -89,6 +89,8 @@ HTML-escaped and URLs attribute-escaped in the HTML part; stored URLs MUST be va
 
 #### Scenario: Footer values are output-encoded
 
+@e2e exclude covered by tests/Unit/Mail/NLDesignEMailTemplateTest.php::testFooterValuesAreOutputEncoded (phpunit)
+
 - GIVEN an org name containing `<script>alert(1)</script>` was stored
 - WHEN the HTML part is rendered
 - THEN the value MUST appear HTML-entity-encoded, never as markup

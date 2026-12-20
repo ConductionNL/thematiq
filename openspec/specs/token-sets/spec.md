@@ -480,6 +480,9 @@ The number of `--utrecht-*` component tokens a set declares MUST NOT affect sele
 Narrowing a picker MUST NOT be able to change what an instance is doing, so three ids survive both conditions.
 
 #### Scenario: Every named shipped set the audit passes is offered
+
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceSelectableTest.php::testEveryNamedShippedSetTheAuditPassesIsOfferedOnTheRealCatalogue (phpunit)
+
 - GIVEN an instance running the stock set
 - AND `tests/Unit/fixtures/token-set-vocabulary-allowlist.json` reports no incomplete set
 - WHEN the admin panel builds its dropdown
@@ -502,6 +505,7 @@ Narrowing a picker MUST NOT be able to change what an instance is doing, so thre
 
 #### Scenario: The active set is always selectable
 @e2e exclude covered by tests/Unit/Service/TokenSetServiceSelectableTest.php::testTheActiveSetIsAlwaysSelectable (phpunit)
+
 - GIVEN the instance is running a set the two conditions would otherwise drop
 - WHEN the dropdown is built
 - THEN that set MUST still be offered
@@ -1114,17 +1118,21 @@ the workplace header's own contacts glyph MUST stay unchanged for every other se
 - THEN the contacts icon MUST be the outlined card with a solid head and shoulders, without bars above and below
 
 ### Requirement: The KVK Set Draws The Corners Of Its Boards
-With the KVK set active, the corners MUST be the ones the kvk boards draw: controls 4px; Nextcloud's
-container radii, dialogs, the board look's cards 8px; dashboard widgets, KPI tiles, the detail
-header card, navigation entries and the content area square, the content area also flush to the
-window. The values MUST live in the set's own override file (`css/token-overrides/kvk.css`) and
+With the KVK set active, the corners MUST be the ones the kvk boards draw: controls 4px; dialogs
+(and the board dialog's card) and the create menu 8px; Nextcloud's container radii, the board
+look's cards, dashboard widgets, KPI tiles, the detail header card, navigation entries and the
+content area square ("everything square in KvK", Ruben, 5 Dec 2026), the content area also flush
+to the window. The values MUST live in the set's own override file (`css/token-overrides/kvk.css`) and
 MUST be radii only, no colours, so that no other set's corners change.
 
 #### Scenario: The set's override file carries the board corners
+@e2e exclude read from the set's own file; tests/vitest/kvkCorners.spec.js (vitest) asserts each declaration below, and that the file sets radii only and no shared sheet names the corners.
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN it is read
-- THEN `--nldesign-nc-border-radius-container-large` MUST be `8px`
-- AND `--cn-board-control-radius` MUST be `4px` and `--cn-board-card-radius` `8px` under `body .cn-look-board`
+- THEN `--nldesign-nc-border-radius-container-large` MUST be `0px` and
+  `--nldesign-component-dialog-border-radius` `8px`
+- AND `--cn-board-control-radius` MUST be `4px` and `--cn-board-card-radius` `0px` under
+  `body .cn-look-board`, and `8px` under `body .cn-dialog-board`
 - AND `--body-container-radius` and `--body-container-margin` MUST be `0px`
 - AND `--cn-detail-header-card-radius` and `--cn-kpi-radius` MUST be `0px`
 - AND it MUST hold no hex or rgb colour literal
@@ -1294,6 +1302,7 @@ change.
 - **THEN** the logo, the title and the task tiles start at x 114
 
 #### Scenario: The workplace is untouched
+@e2e exclude a property of the shipped stylesheets, the same on every workplace page; tests/vitest/kvkWorkplaceUntouched.spec.js (vitest) asserts no stylesheet outside the token files and the portal bridge reads a website token kvk names, and that kvk's own file feeds them only into portal-only tokens.
 - **GIVEN** an instance on the kvk set
 - **WHEN** a member opens a workplace page
 - **THEN** no website token is read and the page renders as before
@@ -1325,6 +1334,7 @@ dialogs SHALL keep 8px. No other set SHALL change.
 - **AND** the buttons on the page keep 4px corners
 
 #### Scenario: The case page, second pass (6 Dec 2026)
+@e2e exclude read from the set's own file; tests/vitest/kvkCorners.spec.js (vitest, 'squares the case tabs and overview cards, Termijn actions as 4px buttons' and 'squares the case tabs only: their count badges and the status pill stay round') asserts each rule and that no rule squares a badge, counter or pill.
 
 - **GIVEN** the kvk token set is active
 - **WHEN** Sanne opens case HR-2026-0412 on its Overzicht tab

@@ -162,6 +162,9 @@ describe('uploading a configuration bundle', () => {
 		vi.restoreAllMocks()
 	})
 
+	/**
+	 * @spec openspec/specs/admin-settings/spec.md#successful-upload-refreshes-panel-state
+	 */
 	it('shows what the file would change, per section, before applying anything', async () => {
 		await load()
 		await upload()
@@ -361,6 +364,9 @@ describe('uploading a configuration bundle', () => {
 		)
 	})
 
+	/**
+	 * @spec openspec/specs/admin-settings/spec.md#successful-upload-refreshes-panel-state
+	 */
 	it('posts the previewed contents once on Apply and reloads as before', async () => {
 		await load()
 		await upload()
@@ -429,6 +435,34 @@ describe('uploading a configuration bundle', () => {
 		await flush()
 		expect(dialog()).toBeNull()
 		expect(posts).toHaveLength(1)
+	})
+
+	/**
+	 * @spec openspec/specs/admin-settings/spec.md#failed-upload-shows-the-full-error-listing-and-changes-nothing
+	 */
+	it('lists every section error of a refused bundle, opens no dialog and applies nothing', async () => {
+		previewAnswer = {
+			status: 400,
+			body: {
+				errors: [
+					{ section: 'customTokenSets', message: 'Token not allowed.' },
+					{ section: 'layout', message: 'Unknown option headerStyle.' },
+				],
+			},
+		}
+		await load()
+		const reload = vi.spyOn(window, 'setTimeout')
+		await upload()
+
+		expect(dialog()).toBeNull()
+		expect(posts).toHaveLength(1)
+		expect(posts[0].dryRun).toBe(true)
+		expect(posts.filter((post) => post.dryRun === false)).toHaveLength(0)
+		expect(reload).not.toHaveBeenCalledWith(expect.any(Function), 1200)
+		const result = $('nldesign-config-bundle-result')
+		expect(result.textContent).toContain('[customTokenSets] Token not allowed.')
+		expect(result.textContent).toContain('[layout] Unknown option headerStyle.')
+		expect(result.classList.contains('nldesign-import-result--error')).toBe(true)
 	})
 
 	it('shows why an invalid file is refused, without a dialog', async () => {

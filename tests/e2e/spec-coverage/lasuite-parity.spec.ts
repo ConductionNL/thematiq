@@ -519,6 +519,7 @@ test(
 )
 
 test.describe('lasuite-parity', () => {
+	// @e2e lasuite-parity::spec-is-small-and-batchable
 	// NO `mode: 'serial'`.
 	//
 	// It used to be here, with the rationale "a flake isolates to one element,
