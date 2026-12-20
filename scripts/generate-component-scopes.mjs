@@ -424,16 +424,23 @@ function paintDeclarations(name, token) {
  */
 function paintRules(component) {
 	const rules = new Map()
+	const comments = new Map()
 	for (const [name, token] of paintsOf(component)) {
 		const selectors = (token.paint.selectors || component.selectors).join(',\n')
 		if (rules.has(selectors) === false) {
 			rules.set(selectors, [])
+		}
+		if (token.paint.comment !== undefined) {
+			comments.set(selectors, token.paint.comment)
 		}
 		rules.get(selectors).push(...paintDeclarations(name, token))
 	}
 
 	const lines = []
 	for (const [selectors, declarations] of rules) {
+		if (comments.has(selectors)) {
+			lines.push(...comments.get(selectors).map((line, index, all) => (index === 0 ? '/* ' : '   ') + line + (index === all.length - 1 ? ' */' : '')))
+		}
 		lines.push(selectors + ' {', ...declarations, '}', '')
 	}
 
@@ -579,6 +586,12 @@ for (const [id, component] of Object.entries(mapping.components)) {
 
 	scopes.push(...paintRules(component))
 }
+
+// Hand-written rules that have no mapping entry (header popover caret, bell
+// panel, navigation caption, launchpad grid margins): kept verbatim in a
+// partial so regenerating never drops them.
+const SCOPES_TAIL_PATH = join(ROOT, 'scripts/mapping/component-scopes-tail.css')
+scopes.push(...readFileSync(SCOPES_TAIL_PATH, 'utf-8').split('\n'))
 
 const scopesOutput = scopes.join('\n')
 
