@@ -262,6 +262,7 @@ blocks MUST stay still and the values MUST still be stated.
 - THEN the file MUST declare `--nldesign-animation-quick: 200ms !important` and `--animation-quick: 200ms !important`
 
 #### Scenario: Reduced motion still wins
+@e2e exclude covered by tests/vitest/reducedMotionPrimaryButton.spec.js::reduced motion in the design system theme silences the primary button and its text, in the app and on the login page (vitest)
 - GIVEN "Animation fast" is set to 400 ms
 - AND a user whose system asks for reduced motion
 - WHEN the user hovers a primary button
