@@ -70,12 +70,14 @@ they do in the full list. The playground MUST NOT keep a second copy of the pend
 MUST NOT write the overrides file itself.
 
 #### Scenario: An edit made under a component is an edit in the panel
+@e2e exclude covered by tests/vitest/playgroundComponentEdit.spec.js::an edit under a component is counted as an unsaved change in the panel and badged on the row (vitest)
 - GIVEN a component open in the instrument
 - WHEN the admin changes one of its tokens
 - THEN the panel MUST count it as an unsaved change
 - AND saving MUST write it exactly as it would from the full token list
 
 #### Scenario: The specimen repaints, the panel does not
+@e2e exclude covered by tests/vitest/playgroundComponentEdit.spec.js::an edit under a component repaints the specimen at once and leaves the settings page alone (vitest)
 - GIVEN a component open in the instrument
 - WHEN the admin changes one of its colour tokens
 - THEN the specimen on the stage MUST take the new value at once

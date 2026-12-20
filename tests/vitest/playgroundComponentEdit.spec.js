@@ -1,0 +1,225 @@
+/**
+ * @vitest-environment jsdom
+ *
+ * An edit made under a component is an edit in the panel: the unsaved counter
+ * and the custom-value badge follow it, the specimen takes the value at once,
+ * and the settings page around the instrument keeps its own variables.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @spec openspec/specs/component-playground/spec.md
+ */
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import * as fs from 'fs'
+import * as path from 'path'
+
+const ROOT = path.resolve(__dirname, '../..')
+
+const inventory = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'js/playground/components.json'), 'utf8'),
+)
+
+/** A registry entry for every token of the components exercised here. */
+function registryFor(ids) {
+	const registry = {}
+	inventory.components
+		.filter((component) => ids.includes(component.id))
+		.forEach((component) => {
+			component.tokens.forEach((spec) => {
+				registry[spec.name] = {
+					tab: component.tab,
+					label: spec.name,
+					type: spec.name.endsWith('-rgb')
+						? 'rgb'
+						: spec.name.endsWith('-radius')
+							? 'text'
+							: 'color',
+				}
+			})
+		})
+	return registry
+}
+
+const REGISTRY = registryFor(['note-cards', 'header-bar', 'sidebar', 'avatar'])
+
+/** Every URL the page fetched, in order. */
+let requests = []
+
+/** Flush pending promise chains across a few macrotask boundaries. */
+async function flush(rounds = 10) {
+	for (let i = 0; i < rounds; i++) {
+		await new Promise((resolve) => setTimeout(resolve, 0))
+	}
+}
+
+/**
+ * Render the settings page, let admin.js mount the editor, and boot the
+ * instrument onto it.
+ *
+ * @param {number} version The Nextcloud major this instance runs.
+ * @param {object} [options] Fixture options.
+ * @param {object} [options.state] Extra initial-state keys.
+ * @param {object} [options.overrides] The saved overrides the server answers with.
+ * @param {object} [options.internal] The component variables the server answers with.
+ */
+async function boot(
+	version,
+	{
+		state: extra = {},
+		overrides = {},
+		internal = {},
+		registry = REGISTRY,
+		primaryDrives = null,
+	} = {},
+) {
+	const state = {
+		tokenSets: [],
+		currentTokenSet: 'rijkshuisstijl',
+		playgroundInventory: inventory,
+		playgroundVersion: version,
+		...extra,
+	}
+	global.OCP = {
+		InitialState: {
+			loadState: (app, key, fallback) =>
+				Object.prototype.hasOwnProperty.call(state, key)
+					? state[key]
+					: fallback,
+		},
+	}
+	global.t = (app, text, params) =>
+		params === undefined
+			? text
+			: Object.keys(params).reduce(
+					(acc, key) => acc.replace('{' + key + '}', params[key]),
+					text,
+				)
+	global.n = (app, singular, plural, count) => (count === 1 ? singular : plural)
+	global.OC = {
+		generateUrl: (url) => url,
+		linkTo: (app, file) => file,
+		filePath: (app, type, file) => '/apps/' + app + '/' + type + '/' + file,
+		requestToken: 'test-token',
+		Notification: { showTemporary: vi.fn() },
+		dialogs: { confirm: vi.fn() },
+	}
+	requests = []
+	global.fetch = vi.fn((url) => {
+		requests.push(url)
+		return Promise.resolve({
+			ok: true,
+			status: 200,
+			json: () =>
+				Promise.resolve(
+					url.indexOf('/settings/overrides') !== -1
+						? { overrides, registry, tabs: {}, internal }
+						: url.indexOf('/settings/primary-drives-components') !== -1
+							? { status: 'ok' }
+							: {},
+				),
+		})
+	})
+
+	document.body.innerHTML = `
+		${primaryDrives === null ? '' : `<input type="checkbox" id="nldesign-primary-drives-components"${primaryDrives ? ' checked' : ''}>`}
+		<div class="nldesign-preview" id="nldesign-preview">
+			<div class="nldesign-preview-head"><h3>Preview</h3></div>
+			<div class="nldesign-preview-stage" data-view="app">
+				<div class="nl-mini"><a href="#elsewhere" class="nl-mini__link">Link</a></div>
+			</div>
+			<div class="nldesign-preview-stage" data-view="login" hidden></div>
+		</div>
+		<span id="nldesign-save-status"></span><div id="nldesign-token-editor"></div>
+	`
+	window.history.replaceState(null, '', '#')
+
+	vi.resetModules()
+	await import('../../js/lib/tokenTransforms.js?t=' + Math.random())
+	await import('../../js/admin.js?t=' + Math.random())
+	await flush()
+
+	const playground = (await import('../../js/playground.js?t=' + Math.random()))
+		.default
+	window.ThematiqPlayground = playground
+	playground.boot()
+}
+
+/** Click a tab of the moved tab strip. */
+function openTab(id) {
+	document
+		.querySelector(
+			'.nldesign-pg-selector .nldesign-tab-btn[data-tab="' + id + '"]',
+		)
+		.click()
+}
+
+/** Click the chip of a component. */
+function openComponent(title) {
+	;[...document.querySelectorAll('.nldesign-pg-chip')]
+		.find((chip) => chip.textContent === title)
+		.click()
+}
+
+/** Type a value into an input and fire what the browser fires. */
+function type(input, value) {
+	input.value = value
+	input.dispatchEvent(new window.Event('input', { bubbles: true }))
+}
+
+// Every test boots admin.js and playground.js afresh, which outruns the 5 s
+// default when the whole suite runs in parallel.
+describe('an edit under a component', { timeout: 20000 }, () => {
+	beforeEach(() => {
+		if (typeof global.requestAnimationFrame !== 'function') {
+			global.requestAnimationFrame = (cb) => setTimeout(cb, 0)
+		}
+	})
+
+	afterEach(() => {
+		document.body.innerHTML = ''
+		delete window.ThematiqPlayground
+		vi.restoreAllMocks()
+	})
+
+	const RADIUS = '--nldesign-component-sidebar-border-radius'
+
+	it('is counted as an unsaved change in the panel and badged on the row', async () => {
+		await boot(35)
+		openTab('content')
+		openComponent('Sidebar')
+		const input = document.querySelector(
+			'.nldesign-pg-panel .nldesign-pg-row input[data-token="' + RADIUS + '"]',
+		)
+		expect(input).not.toBeNull()
+		const status = () =>
+			document.getElementById('nldesign-save-status')?.textContent
+
+		expect(status() ?? '').toBe('')
+		type(input, '9px')
+		await flush()
+
+		expect(status()).toBe('Unsaved changes')
+		const original = document.querySelector('[data-token-row="' + RADIUS + '"]')
+		expect(original.querySelector('.nldesign-token-custom-badge')).not.toBeNull()
+	})
+
+	it('repaints the specimen at once and leaves the settings page alone', async () => {
+		await boot(35)
+		openTab('content')
+		openComponent('Sidebar')
+		const input = document.querySelector(
+			'.nldesign-pg-panel .nldesign-pg-row input[data-token="' + RADIUS + '"]',
+		)
+		const before = document.documentElement.style.cssText
+
+		type(input, '11px')
+		await flush()
+
+		const preview = document.getElementById('nldesign-preview')
+		expect(preview.style.getPropertyValue(RADIUS)).toBe('11px')
+		expect(document.documentElement.style.cssText).toBe(before)
+		expect(document.body.style.getPropertyValue(RADIUS)).toBe('')
+	})
+})
