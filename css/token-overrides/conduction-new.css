@@ -867,7 +867,7 @@
 	letter-spacing: -0.02em;
 }
 
-/* The page eyebrow's mark (board conduction/Shell): a 10 by 11 KNVB-orange
+/* The page eyebrow's mark (board conduction/Shell): a 10 by 12 KNVB-orange
    hex 8px before "Dossiq · Dienstverlening". Decoration only, so a
    pseudo-element: a screen reader reads the line alone. */
 :is(#content, #content-vue) .cn-look-board .cn-page-header__eyebrow {
@@ -880,7 +880,7 @@
 	content: '';
 	flex: none;
 	width: 10px;
-	height: 11px;
+	height: 12px;
 	background: var(--c-orange-knvb);
 	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
