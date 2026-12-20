@@ -186,4 +186,55 @@ test.describe('token-set-apply-dialog: unsaved work', () => {
 			})
 		},
 	)
+
+	test(
+		// @e2e openspec/specs/token-set-apply-dialog/spec.md#unsaved-work-is-asked-about-before-anything-is-saved
+		'An apply without a dialog asks before anything is saved; Cancel saves nothing',
+		async ({ page }) => {
+			// The set's preview answers with no values, as when the set's values
+			// match the page: no apply dialog opens, so the panel itself asks.
+			await page.route(/\/settings\/tokenset-preview\//, (route) =>
+				route.fulfill({ json: {} }),
+			)
+			const posts: string[] = []
+			page.on('request', (r) => {
+				if (r.method() === 'POST') posts.push(new URL(r.url()).pathname)
+			})
+			await typeCustomCss(page, CSS)
+			await backToGeneral(page)
+
+			await page.locator(SELECT).selectOption(OTHER_TOP_BAR)
+			const ask = page.locator(RELOAD_DIALOG)
+			await expect(ask).toBeVisible({ timeout: 15_000 })
+			await expect(ask).toContainText('Reload the page?')
+			await expect(page.locator(APPLY_OVERLAY)).toHaveCount(0)
+			expect(
+				posts.filter((p) => p.endsWith(TOKEN_SET)),
+				'nothing is saved before the answer',
+			).toEqual([])
+
+			// Cancel saves nothing and puts the dropdown back.
+			await ask.locator('.nldesign-dialog-cancel').click()
+			await expect(ask).not.toBeVisible()
+			await expect(page.locator(SELECT)).toHaveValue('nextcloud')
+			await page.waitForTimeout(1_000)
+			expect(posts.filter((p) => p.endsWith(TOKEN_SET))).toEqual([])
+
+			// Reload now applies the set and reloads.
+			await page.locator(SELECT).selectOption(OTHER_TOP_BAR)
+			await expect(ask).toBeVisible({ timeout: 15_000 })
+			const posted = page.waitForResponse(
+				(r) =>
+					r.request().method() === 'POST'
+					&& r.url().endsWith('/settings/tokenset'),
+				{ timeout: 30_000 },
+			)
+			await ask.getByRole('button', { name: 'Reload now' }).click()
+			expect((await posted).status()).toBe(200)
+			await page.waitForLoadState('domcontentloaded')
+			await expect(page.locator(SELECT)).toHaveValue(OTHER_TOP_BAR, {
+				timeout: 30_000,
+			})
+		},
+	)
 })
