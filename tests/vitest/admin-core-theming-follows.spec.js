@@ -11,6 +11,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import layerSwap from '../../js/lib/layerSwap.js'
 
 function installInitialState(state) {
 	global.OCP = Object.assign(global.OCP || {}, {
@@ -197,6 +198,58 @@ describe('admin.js: keep the Nextcloud theme in line with the set', () => {
 			document.getElementById('thematiq-core-theming-follows-status')
 				.textContent,
 		).toBe('The Nextcloud theme followed the set.')
+	})
+
+	/**
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#user-confirms-update
+	 */
+	it('Update theme posts the differing values, refreshes core theming in place and says so', async () => {
+		const postLog = []
+		const reload = vi.fn()
+		const location = window.location
+		Object.defineProperty(window, 'location', {
+			configurable: true,
+			value: { ...location, reload },
+		})
+		document.head.innerHTML =
+			'<link rel="stylesheet" href="/apps/theming/theme/default.css?plain=1&v=old">'
+		window.NldesignLayerSwap = layerSwap
+		await boot(
+			false,
+			{ status: 'ok', tokenSet: 'epe', nextcloudFollowed: false },
+			postLog,
+		)
+		await chooseEpe()
+
+		const overlay = document.getElementById('nldesign-theming-dialog-overlay')
+		expect(overlay).not.toBeNull()
+		overlay.querySelector('.nldesign-dialog-confirm').click()
+		await flush(30)
+
+		const sync = postLog.filter(
+			(entry) =>
+				entry.url.indexOf('/settings/theming') !== -1
+				&& entry.method === 'POST',
+		)
+		expect(sync).toHaveLength(1)
+		expect(new URLSearchParams(sync[0].body).get('primary_color')).toBe(
+			'#00589f',
+		)
+		expect(
+			document.head.querySelector('link').getAttribute('href'),
+		).not.toContain('v=old')
+		expect(
+			OC.Notification.showTemporary.mock.calls.map((call) => call[0]),
+		).toContain('Nextcloud theming updated.')
+		expect(reload).not.toHaveBeenCalled()
+		expect(document.getElementById('nldesign-theming-dialog-overlay')).toBeNull()
+
+		Object.defineProperty(window, 'location', {
+			configurable: true,
+			value: location,
+		})
+		delete window.NldesignLayerSwap
+		document.head.innerHTML = ''
 	})
 
 	it('still asks with the theming sync dialog while it is off', async () => {

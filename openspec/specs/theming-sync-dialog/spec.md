@@ -141,6 +141,7 @@ The confirmation dialog MUST list every Nextcloud theming setting that differs i
 The dialog MUST provide Cancel and Update actions. Confirming MUST refresh the page's styles in place rather than reloading. When the dialog was offered for a set that changes the top bar's scripts, the page MUST reload once the dialog closes, whichever action closed it, and carry the theming result with the apply result (`token-set-apply-dialog` "The Page Reloads When The New Set Changes The Top Bar").
 
 #### Scenario: User confirms update
+@e2e exclude a sync changes core theming for every other test on the shared instance; tests/vitest/admin-core-theming-follows.spec.js (vitest, 'Update theme posts the differing values') drives the standalone dialog through admin.js and asserts the request, the bumped `/apps/theming/` stylesheet, the notification and that nothing reloads; tests/vitest/admin-core-theming-panel.spec.js proves the panel fields take the synced values.
 - GIVEN the dialog is displayed for a set whose top bar scripts are the page's
 - WHEN the admin clicks "Update theme"
 - THEN `POST /settings/theming` SHALL be called with all differing theming values
