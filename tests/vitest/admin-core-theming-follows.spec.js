@@ -252,6 +252,33 @@ describe('admin.js: keep the Nextcloud theme in line with the set', () => {
 		document.head.innerHTML = ''
 	})
 
+	/**
+	 * @spec openspec/specs/admin-settings/spec.md#admin-selects-a-different-token-set
+	 */
+	it('a different set from the dropdown is saved, repaints the preview and offers the theming sync', async () => {
+		const postLog = []
+		await boot(
+			false,
+			{ status: 'ok', tokenSet: 'epe', nextcloudFollowed: false },
+			postLog,
+		)
+		const preview = document.getElementById('nldesign-preview')
+		expect(preview.style.getPropertyValue('--prev-primary')).not.toBe('#00589f')
+		await chooseEpe()
+
+		const saves = postLog.filter(
+			(entry) =>
+				entry.url.indexOf('/settings/tokenset') !== -1
+				&& entry.method === 'POST',
+		)
+		expect(saves).toHaveLength(1)
+		expect(JSON.parse(saves[0].body)).toEqual({ tokenSet: 'epe' })
+		expect(preview.style.getPropertyValue('--prev-primary')).toBe('#00589f')
+		expect(
+			document.getElementById('nldesign-theming-dialog-overlay'),
+		).not.toBeNull()
+	})
+
 	it('still asks with the theming sync dialog while it is off', async () => {
 		await boot(false, {
 			status: 'ok',

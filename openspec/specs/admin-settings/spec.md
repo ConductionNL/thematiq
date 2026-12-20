@@ -74,8 +74,9 @@ The settings panel MUST provide a searchable dropdown for selecting the active d
 - AND the currently active token set MUST have the `selected` attribute
 
 #### Scenario: Admin selects a different token set
+@e2e exclude changing the instance-wide set re-themes every other test on the shared instance; tests/vitest/admin-core-theming-follows.spec.js (vitest, 'a different set from the dropdown is saved') drives admin.js from the dropdown and asserts the POST body, the repainted preview and the theming sync dialog; tests/Unit/Service/ActiveTokenSetServiceTest.php::testSwitchStoresAuditsAndReturnsThePreviousSet covers the stored value.
 - GIVEN the admin changes the dropdown to "Gemeente Amsterdam"
-- WHEN the selection is saved (via JavaScript calling `POST /apps/nldesign/settings/tokenset`)
+- WHEN the selection is saved (via JavaScript calling `POST /apps/thematiq/settings/tokenset`)
 - THEN the active token set MUST be updated in IConfig
 - AND the preview box MUST update to reflect the new token set's colors
 - AND if the selected token set has theming metadata, the theming sync dialog MUST be triggered
