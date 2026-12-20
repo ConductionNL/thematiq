@@ -92,7 +92,7 @@ async function loadAdminScript() {
 	await flush()
 }
 
-function buildDom(follows) {
+function buildDom(follows, extraSets = []) {
 	installInitialState({
 		coreThemingFollows: follows,
 		tokenSets: [
@@ -102,6 +102,7 @@ function buildDom(follows) {
 				design_system: 'nldesign',
 				theming: { primary_color: '#00589f' },
 			},
+			...extraSets,
 		],
 		currentTokenSet: 'nextcloud',
 		activePreview: null,
@@ -112,6 +113,7 @@ function buildDom(follows) {
 			<select id="nldesign-token-set-select" name="nldesign-token-set">
 				<option value="nextcloud" data-design-system="none" selected>Nextcloud (default)</option>
 				<option value="epe" data-design-system="nldesign">Gemeente Epe</option>
+				${extraSets.map((set) => `<option value="${set.id}" data-design-system="nldesign">${set.name}</option>`).join('')}
 			</select>
 			<span id="nldesign-design-system-badge"></span>
 			<input type="checkbox" role="switch" id="thematiq-core-theming-follows">
@@ -121,9 +123,9 @@ function buildDom(follows) {
 	`
 }
 
-async function boot(follows, tokenSetAnswer, postLog) {
+async function boot(follows, tokenSetAnswer, postLog, extraSets = []) {
 	installGlobals()
-	buildDom(follows)
+	buildDom(follows, extraSets)
 	installFetchRouter(
 		[
 			// No apply-diff preview: saveTokenSet() runs directly, and the theming sync
@@ -155,9 +157,9 @@ async function boot(follows, tokenSetAnswer, postLog) {
 	await loadAdminScript()
 }
 
-async function chooseEpe() {
+async function chooseEpe(id = 'epe') {
 	const select = document.getElementById('nldesign-token-set-select')
-	select.value = 'epe'
+	select.value = id
 	select.dispatchEvent(new window.Event('change', { bubbles: true }))
 	await flush(30)
 }
@@ -210,5 +212,49 @@ describe('admin.js: keep the Nextcloud theme in line with the set', () => {
 		expect(
 			document.getElementById('nldesign-theming-dialog-overlay'),
 		).not.toBeNull()
+	})
+
+	it("offers an uploaded set's primary colour in the theming sync dialog, and syncs it as for a shipped set", async () => {
+		// The theming the upload derived from --nldesign-color-primary
+		// (CustomTokenSetServiceTest::testStoreWritesFileAndManifest).
+		const uploaded = {
+			id: 'custom-gemeente-voorbeeld',
+			name: 'Gemeente Voorbeeld',
+			design_system: 'nldesign',
+			custom: true,
+			theming: { primary_color: '#007bc7' },
+		}
+		const syncOf = async (id) => {
+			const posts = []
+			await boot(
+				false,
+				{ status: 'ok', tokenSet: id, nextcloudFollowed: false },
+				posts,
+				[uploaded],
+			)
+			await chooseEpe(id)
+			const dialog = document.getElementById('nldesign-theming-dialog-overlay')
+			expect(dialog, id).not.toBeNull()
+			const offered = dialog.textContent
+			dialog.querySelector('.nldesign-dialog-confirm').click()
+			await flush(30)
+			const sync = posts.find(
+				(p) =>
+					p.method === 'POST' && p.url.indexOf('/settings/theming') !== -1,
+			)
+			expect(sync, id).toBeDefined()
+			document.body.innerHTML = ''
+			return { offered, body: new URLSearchParams(sync.body) }
+		}
+
+		const custom = await syncOf('custom-gemeente-voorbeeld')
+		expect(custom.offered.toLowerCase()).toContain('#007bc7')
+		expect(custom.body.get('primary_color')).toBe('#007bc7')
+
+		const shipped = await syncOf('epe')
+		expect([...custom.body.keys()].sort()).toEqual(
+			[...shipped.body.keys()].sort(),
+		)
+		expect(shipped.body.get('primary_color')).toBe('#00589f')
 	})
 })

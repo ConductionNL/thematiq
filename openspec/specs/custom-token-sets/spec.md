@@ -311,6 +311,7 @@ always warn-only, consistent with the upload-time policy above.
 Custom-set metadata (display name, description, `theming.primary_color`, `theming.background_color`) MUST be stored in the `nldesign` appconfig key `custom_token_sets` as a JSON object indexed by set id. `theming.primary_color` and `theming.background_color` MUST be derived from the uploaded `--nldesign-color-primary` / `--nldesign-color-background` values when present so the theming-sync dialog works for custom sets exactly as for shipped sets.
 
 #### Scenario: Uploaded set participates in theming sync
+@e2e exclude covered by tests/vitest/admin-core-theming-follows.spec.js::offers an uploaded set's primary colour in the theming sync dialog, and syncs it as for a shipped set (vitest) and tests/Unit/Service/CustomTokenSetServiceTest.php::testStoreWritesFileAndManifest (phpunit: the upload derives theming.primary_color #007bc7)
 - GIVEN a custom set uploaded with `--nldesign-color-primary: #007bc7`
 - WHEN the admin selects the custom set and the theming sync dialog opens
 - THEN the dialog MUST offer to sync `#007bc7` as the Nextcloud primary color
