@@ -18,6 +18,8 @@ let calls
 let gallery
 let installAnswer
 let catalogue
+/** The custom sets the custom-set list endpoint answers with. */
+let customSets = []
 
 const utrecht = {
 	id: 'provincie-utrecht',
@@ -33,6 +35,7 @@ const utrecht = {
 
 function install() {
 	catalogue = []
+	customSets = []
 	calls = []
 	installAnswer = {
 		status: 200,
@@ -73,6 +76,8 @@ function install() {
 				gallery.enabled = JSON.parse(options.body).enabled
 			}
 			body = gallery
+		} else if (url.indexOf('/settings/tokensets/custom') !== -1) {
+			body = { sets: customSets }
 		} else if (url.indexOf('/settings/tokensets') !== -1) {
 			body = { tokenSets: catalogue, sets: [] }
 		}
@@ -90,9 +95,10 @@ async function flush(rounds = 10) {
 	}
 }
 
-async function load() {
+async function load(extraHtml = '') {
 	document.body.innerHTML = `
 		<div id="nldesign-settings" class="section">
+			${extraHtml}
 			<div id="nldesign-gallery">
 				<input type="checkbox" id="nldesign-gallery-toggle">
 				<label for="nldesign-gallery-toggle">Show the theme gallery</label>
@@ -287,6 +293,52 @@ describe('admin.js theme gallery', () => {
 			'custom-provincie-utrecht',
 		])
 		expect(planned.value).toBe('amsterdam')
+	})
+
+	it('offers the installed set in the token set dropdown and names its source and licence in the custom set list', async () => {
+		gallery = { enabled: true, host: 'h', reachable: true, entries: [utrecht] }
+		await load(
+			'<select id="nldesign-token-set-select"><option value="amsterdam">Amsterdam</option></select>'
+				+ '<div id="nldesign-custom-set-list"></div>',
+		)
+		catalogue = [
+			{ id: 'amsterdam', name: 'Amsterdam' },
+			{
+				id: 'custom-provincie-utrecht',
+				name: 'Provincie Utrecht',
+				custom: true,
+			},
+		]
+		customSets = [
+			{
+				id: 'custom-provincie-utrecht',
+				name: 'Provincie Utrecht',
+				provenance: {
+					sourceUrl:
+						'https://gallery.example.nl/sets/provincie-utrecht.css',
+					licence: 'EUPL-1.2',
+				},
+			},
+		]
+
+		document
+			.querySelector('[data-gallery-id="provincie-utrecht"] button')
+			.click()
+		await flush()
+
+		expect(
+			Array.from(
+				document.getElementById('nldesign-token-set-select').options,
+			).map((o) => o.value),
+		).toContain('custom-provincie-utrecht')
+		const provenance = document.querySelector(
+			'#nldesign-custom-set-list .nldesign-custom-set-provenance',
+		)
+		expect(provenance).not.toBeNull()
+		expect(provenance.textContent).toBe('From the gallery, licence EUPL-1.2')
+		expect(provenance.getAttribute('href')).toBe(
+			'https://gallery.example.nl/sets/provincie-utrecht.css',
+		)
 	})
 
 	it('shows why an install was refused', async () => {
