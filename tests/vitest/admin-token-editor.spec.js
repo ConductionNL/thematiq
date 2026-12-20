@@ -1333,6 +1333,36 @@ describe('admin.js token editor', () => {
 			expect(preview.style.getPropertyValue('--prev-surface')).toBe(scale)
 		})
 
+		it('shows each applied value in its editor row, marked as customised, once the dialog closes', async () => {
+			installLayerSwap()
+			answer('POST', COMMIT, 200, { status: 'ok' })
+			answer('POST', '/settings/overrides', 200, { status: 'ok' })
+			await mount({ current: 'nextcloud' })
+
+			await switchTo('rijkshuisstijl', { [FONT]: 'Arial' }, { overrides: {} })
+			// What the server holds for the set once the apply has written it.
+			answer('GET', '/settings/overrides?', 200, {
+				overrides: { [FONT]: 'Arial' },
+				registry: REGISTRY,
+				tabs: {},
+			})
+			click(
+				document
+					.getElementById('nldesign-apply-dialog-overlay')
+					.querySelector('.nldesign-dialog-confirm'),
+			)
+			await flush()
+
+			expect(
+				document.getElementById('nldesign-apply-dialog-overlay'),
+			).toBeNull()
+			expect(lastBody('/settings/overrides').overrides[FONT]).toBe('Arial')
+			expect(row(FONT).text.value).toBe('Arial')
+			expect(
+				row(FONT).el.querySelector('.nldesign-token-custom-badge'),
+			).not.toBeNull()
+		})
+
 		it('does without an overrides link on the page', async () => {
 			installLayerSwap()
 			answer('POST', COMMIT, 200, { status: 'ok' })

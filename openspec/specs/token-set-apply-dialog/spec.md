@@ -102,6 +102,7 @@ Clicking **Apply** MUST write only the checked token values to `custom-overrides
 - AND the token editor forms MUST reflect the newly written values
 
 #### Scenario: Applied values appear in editor forms
+@e2e exclude covered by tests/vitest/admin-token-editor.spec.js::shows each applied value in its editor row, marked as customised, once the dialog closes (vitest)
 - GIVEN the admin applied values from the utrecht token set
 - WHEN the token editor tabs are viewed after the dialog closes
 - THEN each applied token MUST show the new value in its input
