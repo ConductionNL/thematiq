@@ -14,6 +14,7 @@ pages, portals, mobile/desktop clients pre-session — can read the huisstijl, m
 or authentication surface.
 
 #### Scenario: Capability appears for authenticated clients
+@e2e exclude covered by tests/Unit/AppInfo/ApplicationTest.php::testRegisterWithoutVendorRaisesNoWarning and tests/Unit/CapabilitiesTest.php::testFullPayloadShapeForShippedSet (phpunit)
 - GIVEN the nldesign app is enabled
 - WHEN an authenticated client requests `GET /ocs/v2.php/cloud/capabilities` with the
   `OCS-APIRequest: true` header

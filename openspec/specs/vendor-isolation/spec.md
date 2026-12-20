@@ -13,12 +13,14 @@ prefix over `lib/`. A runtime composer dependency MUST be scoped under an app pr
 loaded.
 
 #### Scenario: a dev install runs next to Mail
+@e2e exclude covered by tests/Unit/AppInfo/ApplicationTest.php::testRegisterNeverLoadsVendorCode and tests/Unit/AppInfo/VendorIsolationTest.php::testNoRuntimeFileIncludesVendor (phpunit)
 - GIVEN a thematiq checkout where `composer install` put `amphp/amp` in `vendor/`
 - WHEN thematiq and Mail are both enabled
 - THEN no function or class from thematiq's `vendor/` is declared
 - AND Mail loads its own `Amp\delay()` without a redeclaration error
 
 #### Scenario: thematiq classes resolve from another app
+@e2e exclude covered by tests/Unit/AppInfo/ApplicationTest.php::testRegisterNeverLoadsVendorCode and tests/Unit/AppInfo/VendorIsolationTest.php::testLoaderMapsOnlyTheAppPrefix (phpunit)
 - GIVEN thematiq has registered
 - WHEN another app's dispatcher constructs `OCA\Thematiq\Listener\ShareableConfigTypeListener`
 - THEN the class resolves from thematiq's `lib/`
