@@ -30,6 +30,50 @@ async function dismissSyncOffer(page: Page): Promise<void> {
 	}
 }
 
+/** Read or write one set's overrides through the endpoint the dialog uses. */
+async function setOverrides(
+	page: Page,
+	tokenSet: string,
+	overrides?: Record<string, string>,
+): Promise<Record<string, string>> {
+	// Apply can reload the page (another top bar): wait until it is a Nextcloud page again
+	await page.waitForFunction(
+		() =>
+			typeof (window as unknown as { OC?: { generateUrl?: unknown } }).OC
+				?.generateUrl === 'function',
+		null,
+		{ timeout: 30_000 },
+	)
+	return page.evaluate(
+		async ({ tokenSet, overrides }) => {
+			const oc = (
+				window as unknown as {
+					OC: { generateUrl: (p: string) => string; requestToken: string }
+				}
+			).OC
+			const url = oc.generateUrl('/apps/thematiq/settings/overrides')
+			const headers = {
+				'Content-Type': 'application/json',
+				requesttoken: oc.requestToken,
+			}
+			if (overrides !== undefined) {
+				const w = await fetch(url, {
+					method: 'POST',
+					headers,
+					body: JSON.stringify({ overrides, tokenSet }),
+				})
+				if (!w.ok) throw new Error(`overrides write ${w.status}`)
+			}
+			const r = await fetch(
+				url + '?tokenSet=' + encodeURIComponent(tokenSet),
+				{ headers },
+			)
+			return ((await r.json()).overrides ?? {}) as Record<string, string>
+		},
+		{ tokenSet, overrides },
+	)
+}
+
 test.describe('token-set apply dialog: Apply', () => {
 	test.describe.configure({ mode: 'serial' })
 
@@ -92,6 +136,55 @@ test.describe('token-set apply dialog: Apply', () => {
 				await page.goto(THEMING_URL)
 				await page.waitForSelector(SELECT, { timeout: 30_000 })
 				expect(await page.locator(SELECT).inputValue()).toBe('utrecht')
+			},
+		)
+	})
+	// @e2e token-set-apply-dialog::apply-merges-with-existing-custom-overrides
+	test("keeps the target set's existing overrides beside the applied values", async ({
+		browser,
+		page,
+	}) => {
+		await withThemeState(
+			browser,
+			{ tokenSet: 'rijkshuisstijl', overrides: {} },
+			async () => {
+				await page.goto(THEMING_URL)
+				await page.waitForSelector(SELECT, { timeout: 30_000 })
+				await dismissSyncOffer(page)
+				const before = await setOverrides(page, 'utrecht')
+				// the spec's own example; its row is unticked below, so only the merge can keep it
+				const kept = { '--color-error': '#b30000' }
+				await setOverrides(page, 'utrecht', kept)
+				try {
+					await page.reload()
+					await page.waitForSelector(SELECT, { timeout: 30_000 })
+					await dismissSyncOffer(page)
+					await page.locator(SELECT).selectOption('utrecht')
+					const dialog = page.locator(DIALOG)
+					await expect(dialog).toBeVisible({ timeout: 15_000 })
+					const errorRow = dialog.locator(
+						'input[type="checkbox"][data-token="--color-error"]',
+					)
+					if (await errorRow.count()) await errorRow.uncheck()
+					const ticked = await dialog
+						.locator('input[type="checkbox"][data-token]:checked')
+						.evaluateAll((els) =>
+							els.map(
+								(e) =>
+									(e as HTMLInputElement).dataset.token as string,
+							),
+						)
+					expect(ticked.length).toBeGreaterThan(0)
+					await dialog.locator('.nldesign-dialog-confirm').first().click()
+					await expect(dialog).not.toBeVisible({ timeout: 20_000 })
+
+					const after = await setOverrides(page, 'utrecht')
+					expect(after['--color-error']).toBe('#b30000')
+					for (const token of ticked)
+						expect(Object.keys(after)).toContain(token)
+				} finally {
+					await setOverrides(page, 'utrecht', before)
+				}
 			},
 		)
 	})

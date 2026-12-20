@@ -430,8 +430,7 @@ test.describe('token-set-apply-dialog', () => {
 	// Depends on Apply being clicked — see above.
 
 	// Scenario: Apply merges with existing custom overrides
-	// @e2e exclude openspec/specs/token-set-apply-dialog/spec.md#apply-merges-with-existing-custom-overrides
-	// Backend file-merge assertion — not UI.
+	// Covered by token-set-apply-confirm.spec.ts (seeds --color-error on utrecht, applies, reads it back).
 
 	// -----------------------------------------------------------------------
 	// Requirement: Token Set Applied Together With Overrides
