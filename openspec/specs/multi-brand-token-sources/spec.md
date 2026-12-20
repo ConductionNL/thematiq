@@ -42,6 +42,7 @@ brand, ticked by default, with its name and token count. Confirming MUST repeat 
 `brands[]` set to the ticked keys. An import MUST NOT exceed 20 brands.
 
 #### Scenario: The administrator imports two of three brands
+@e2e exclude covered by tests/vitest/admin-multi-brand.spec.js::puts the two imported brand sets in the token set dropdown without a reload, and none for the unticked one and ::lists the brands, ticked, and imports the chosen ones with a second upload (vitest), tests/Unit/Service/MultiBrandImportServiceTest.php::testSourceRecordListsBrands (phpunit)
 - GIVEN the administrator uploaded a source with the brands `noord`, `zuid` and `centrum`
 - AND the panel shows three ticked checkboxes
 - WHEN the administrator unticks `centrum` and confirms

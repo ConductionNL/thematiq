@@ -166,8 +166,8 @@ final class MultiBrandImportServiceTest extends TestCase {
 			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 		$this->converter = $converter;
-		$this->dark      = $dark;
-		$this->imports   = $this->importsWith(converter: $converter, dark: $dark);
+		$this->dark = $dark;
+		$this->imports = $this->importsWith(converter: $converter, dark: $dark);
 	}//end setUp()
 
 	/**
@@ -301,6 +301,11 @@ final class MultiBrandImportServiceTest extends TestCase {
 			actual: $this->sets->getManifest()['custom-gemeente-voorbeeld-noord']['source']
 		);
 		$this->assertSame(expected: 'Gemeente Voorbeeld: Zuid', actual: $this->sets->getManifest()['custom-gemeente-voorbeeld-zuid']['name']);
+		// The unticked third brand of the source gets no set.
+		$this->assertSame(
+			expected: ['custom-gemeente-voorbeeld-noord', 'custom-gemeente-voorbeeld-zuid'],
+			actual: array_values(array_filter(array_keys($this->sets->getManifest()), static fn (string $id): bool => str_starts_with($id, 'custom-gemeente-voorbeeld')))
+		);
 	}//end testSourceRecordListsBrands()
 
 	/**
@@ -770,11 +775,11 @@ final class MultiBrandImportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testMoreThanTheMaximumBrandsIs422(): void {
-		$css  = '';
+		$css = '';
 		$keys = [];
 		for ($i = 1; $i <= (MultiBrandImportService::MAX_BRANDS + 1); $i++) {
 			$keys[] = 'merk' . $i;
-			$css   .= '.merk' . $i . '-theme { --voorbeeld-color-primary: #154273; }' . "\n";
+			$css .= '.merk' . $i . '-theme { --voorbeeld-color-primary: #154273; }' . "\n";
 		}
 
 		try {
