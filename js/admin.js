@@ -638,8 +638,11 @@
 		}
 
 		// Both overrides files: the shared one and the stock set's own.
+		// The server links them from the runtime-file route
+		// (/apps/thematiq/runtime/css/...); an older page linked them from css/.
 		var OVERRIDES_LINK_SELECTOR =
-			'link[rel="stylesheet"][href*="/thematiq/css/custom-overrides"]'
+			'link[rel="stylesheet"][href*="/thematiq/runtime/css/custom-overrides"],'
+			+ ' link[rel="stylesheet"][href*="/thematiq/css/custom-overrides"]'
 
 		/**
 		 * custom-overrides.css changed under the same URL (the apply dialog or
@@ -686,7 +689,8 @@
 					? 'custom-overrides-'
 						+ tokenSetId.toLowerCase().replace(/[^a-z0-9-]/g, '')
 					: 'custom-overrides'
-			var href = OC.filePath('thematiq', 'css', file + '.css')
+			// The route CssInjectionService links runtime files from (RuntimeFileLocator::routeUrl).
+			var href = OC.generateUrl('/apps/thematiq/runtime/css/' + file + '.css')
 			if (
 				LayerSwap.pathnameOf(link.getAttribute('href'))
 				=== LayerSwap.pathnameOf(href)
