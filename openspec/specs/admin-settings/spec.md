@@ -852,6 +852,7 @@ it MUST open with "Your code reads N tokens", followed by where a value from the
 changed, and show each token's value and reset button without the source column or opacity.
 
 #### Scenario: The dark line resets on its own
+@e2e exclude covered by tests/vitest/admin-token-value-types.spec.js::resets the dark line on its own, back to the derived value (vitest)
 - GIVEN an administrator on Components and tokens with an own dark value for a colour token
 - WHEN they press the reset button on that token's dark line
 - THEN the dark field MUST be empty and show the derived value

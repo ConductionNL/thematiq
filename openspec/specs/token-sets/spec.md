@@ -1187,6 +1187,7 @@ colours MUST follow the set's dark heading colour. A list page title in the boar
   heading-visibility rule paints with `!important`
 
 #### Scenario: Navigation section labels keep the body face
+@e2e exclude covered by tests/vitest/kvkHeadings.spec.js::keeps the navigation section labels in the body face (vitest)
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN the rule for `.app-navigation-caption__name` (an h2) is read
 - THEN its font family MUST be `var(--nldesign-font-family)` with `!important`
