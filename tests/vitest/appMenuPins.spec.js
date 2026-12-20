@@ -11,6 +11,8 @@
  * @spec openspec/specs/apps-menu-pins/spec.md
  */
 
+import * as fs from 'fs'
+import * as path from 'path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const APPS = ['files', 'dossiq', 'calendar', 'pipelinq', 'mail', 'contacts', 'deck']
@@ -205,6 +207,52 @@ describe('pinned apps in the top bar', () => {
 		document.documentElement.removeAttribute('data-page-name')
 		await tick()
 		expect(current()).toBeNull()
+	})
+
+	it("draws frankendesk's Dossiq pin on its case list like the other pins, without aria-current", async () => {
+		// The frankendesk sheet's own pin-row rule, read from the shipped file.
+		const sheet = fs.readFileSync(
+			path.resolve(__dirname, '../../css/token-overrides/frankendesk.css'),
+			'utf8',
+		)
+		const rule = sheet
+			.replace(/\/\*[\s\S]*?\*\//g, '')
+			.match(
+				/[^{}]*\.thematiq-app-pins\s*\{[^{}]*--thematiq-pin-current:\s*none;[^{}]*\}/,
+			)
+		expect(rule, 'frankendesk asks for no current pin').not.toBeNull()
+		const style = document.createElement('style')
+		style.textContent = rule[0]
+		document.head.appendChild(style)
+		CORE_APPS.forEach((app) => {
+			app.active = app.id === 'dossiq'
+		})
+		try {
+			page()
+			installState({
+				labels: LABELS,
+				order: [],
+				pins: ['files', 'dossiq', 'deck'],
+			})
+			await loadScript()
+
+			expect(pinned()).toEqual(['files', 'dossiq', 'deck'])
+			const pins = Array.from(bar().querySelectorAll('a[data-thematiq-pin]'))
+			pins.forEach((a) =>
+				expect(
+					a.hasAttribute('aria-current'),
+					a.getAttribute('data-thematiq-pin'),
+				).toBe(false),
+			)
+			const dossiq = bar().querySelector('[data-thematiq-pin="dossiq"]')
+			expect(dossiq.getAttribute('href')).toBe('/index.php/apps/dossiq/')
+			expect(dossiq.className).toBe(pins[0].className)
+		} finally {
+			style.remove()
+			CORE_APPS.forEach((app) => {
+				app.active = app.id === 'files'
+			})
+		}
 	})
 
 	it('marks the top bar while it holds pins, so the sheets need no #header:has()', async () => {

@@ -84,6 +84,7 @@ When the pin row's computed `--thematiq-pin-current` is `none`, no pin MUST carr
 open app's pin MUST keep `aria-current="page"`.
 
 #### Scenario: frankendesk on Dossiq's case list
+@e2e exclude covered by tests/vitest/appMenuPins.spec.js::draws frankendesk's Dossiq pin on its case list like the other pins, without aria-current (vitest)
 - GIVEN the frankendesk set and Dossiq pinned
 - WHEN the person opens /apps/dossiq/cases
 - THEN the Dossiq pin is drawn like the other pins, without `aria-current`
