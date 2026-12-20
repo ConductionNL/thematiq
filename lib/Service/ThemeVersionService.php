@@ -151,16 +151,27 @@ class ThemeVersionService {
 				continue;
 			}
 
-			$versions[] = [
-				'id' => (string)$record['id'],
-				'ts' => (string)($record['ts'] ?? ''),
-				'actor' => (string)($record['actor'] ?? ''),
-				'action' => (string)($record['action'] ?? ''),
-			];
+			$versions[] = $this->summary(record: $record);
 		}
 
 		return $versions;
 	}//end list()
+
+	/**
+	 * A version's list row: who kept it, when and on which action, without the bundle.
+	 *
+	 * @param array<string, mixed> $record The stored version.
+	 *
+	 * @return array{id: string, ts: string, actor: string, action: string} The row.
+	 */
+	private function summary(array $record): array {
+		return [
+			'id' => (string)$record['id'],
+			'ts' => (string)($record['ts'] ?? ''),
+			'actor' => (string)($record['actor'] ?? ''),
+			'action' => (string)($record['action'] ?? ''),
+		];
+	}//end summary()
 
 	/**
 	 * Read one version, bundle included.
