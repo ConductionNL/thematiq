@@ -319,6 +319,42 @@ describe('admin.js: applying a set with another top bar', () => {
 			expect(reload).not.toHaveBeenCalled()
 		})
 
+		/**
+		 * @spec openspec/specs/theming-sync-dialog/spec.md#dialog-reached-from-publish
+		 */
+		it('publishing a preview runs the theming sync for the published set from the same confirm', async () => {
+			await load({
+				from: 'conduction-new',
+				activePreview: { tokenSet: 'epe' },
+				scripts: WORKPLACE_SCRIPTS,
+				layouts: { 'conduction-new': WORKPLACE, epe: WORKPLACE },
+				routes: [
+					VALUES_CHANGE,
+					['/settings/preview/publish', { status: 'ok' }, 'POST'],
+				],
+				theming: { epe: { primary_color: '#123456' } },
+				extraHtml:
+					'<button id="nldesign-preview-publish-btn" type="button">Publish</button>',
+			})
+			click(document.getElementById('nldesign-preview-publish-btn'))
+			await flush()
+			const sync = applyDialog().querySelector('#nldesign-apply-theming-check')
+			expect(sync, 'the sync section should be in the dialog').not.toBeNull()
+			await confirmApply()
+
+			const order = (fragment, method) =>
+				requests.findIndex(
+					(r) => r.url.indexOf(fragment) !== -1 && r.method === method,
+				)
+			expect(order('/settings/preview/publish', 'POST')).not.toBe(-1)
+			expect(order('/settings/theming', 'POST')).toBeGreaterThan(
+				order('/settings/preview/publish', 'POST'),
+			)
+			expect(
+				document.getElementById('nldesign-theming-dialog-overlay'),
+			).toBeNull()
+		})
+
 		it('applies in place between two sets with the same top bar', async () => {
 			await load({
 				from: 'conduction-new',

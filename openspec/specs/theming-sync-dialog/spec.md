@@ -102,9 +102,10 @@ publish mode for both. It MUST show only the fields that differ.
 - AND no page reload MUST occur between the two
 
 #### Scenario: Dialog reached from publish
+@e2e exclude proven by tests/vitest/admin-apply-top-bar-reload.spec.js (vitest, 'publishing a preview runs the theming sync'), which publishes a preview through admin.js and asserts the sync request follows the publish with no second dialog.
 - GIVEN an active preview of a set with theming metadata
-- WHEN the admin publishes and confirms the apply dialog
-- THEN the theming-sync dialog MUST open for the published set
+- WHEN the admin publishes and confirms the apply dialog with its theming section ticked
+- THEN the theming sync MUST run for the published set from that same confirm
 
 #### Scenario: Dialog shown for token set with theming metadata
 - GIVEN the admin selects a token set that has a `theming` object and no token diffs
