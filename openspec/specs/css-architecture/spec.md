@@ -717,6 +717,7 @@ Fira's own middle dot under that code point (SIL OFL 1.1, as Fira). `scripts/bui
 generate these faces, and its check mode MUST report no drift.
 
 #### Scenario: Deck's card panel
+@e2e exclude covered by tests/vitest/separatorGlyphCmap.spec.js::maps the word separator dot to a drawn glyph, not the missing-glyph box, so Deck's card panel shows a dot and tests/vitest/separatorGlyph.spec.js::gives every Fira face a separator face with the same weight and style (vitest)
 - GIVEN Deck's card panel writes "Modified: 2 days ago ⸱ Created: 5 days ago"
 - WHEN it renders in Fira Sans regular or bold
 - THEN the separator MUST draw as a dot, not as an empty box
@@ -727,6 +728,7 @@ of the high-contrast system MUST leave it out wherever they leave out the other 
 link colour in any state and no underline.
 
 #### Scenario: A blue tile on LpToday
+@e2e exclude covered by tests/vitest/anchorButtonText.spec.js::is never painted by a forced link colour rule and tests/vitest/anchorButtonText.spec.js::is never underlined, in any state (vitest)
 - GIVEN a filled app tile on launchpad's today page under the Zuiddrecht set
 - WHEN it renders, at rest and on hover
 - THEN its label MUST keep the tile's own text colour and MUST NOT be underlined
@@ -737,6 +739,7 @@ and without a presentation role. The table part of the selector MUST sit in `:wh
 keeps about the specificity it had.
 
 #### Scenario: Calendar's week grid
+@e2e exclude covered by tests/vitest/tableRowHover.spec.js::is one rule, scoped to data tables (vitest)
 - GIVEN Calendar's week view, a table whose one row holds the whole week
 - WHEN the pointer rests on the grid
 - THEN no cell MUST be greyed by the row hover
