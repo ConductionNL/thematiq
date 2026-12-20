@@ -40,14 +40,61 @@ const px = (value) => {
 	return parseFloat(value)
 }
 
+// The custom properties a sheet declares on its top-level rules, by name.
+const tokensOf = (css) => {
+	const out = {}
+	postcss.parse(css).walkDecls((d) => {
+		if (d.prop.startsWith('--thematiq-launchpad-')) {
+			out[d.prop] = d.value
+		}
+	})
+	return out
+}
+
+// The declarations of a rule inside component-scopes.css's
+// `@container style(<flag>: 1)` block, with every var(--name, fallback)
+// resolved against the set's own tokens (or the fallback when unset).
+const scopedDecls = (flag, selector, tokens) => {
+	const out = {}
+	const scopes = read('css/component-scopes.css')
+	postcss.parse(scopes).walkAtRules('container', (at) => {
+		if (at.params.replace(/\s+/g, '') !== `style(${flag}:1)`) {
+			return
+		}
+		at.walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ') !== selector) {
+				return
+			}
+			rule.walkDecls((d) => {
+				out[d.prop] = d.value.replace(
+					/var\((--[\w-]+),\s*([^)]+)\)/g,
+					(_, name, fallback) => tokens[name] ?? fallback.trim(),
+				)
+			})
+		})
+	})
+	return out
+}
+
 describe('kvk start page column', () => {
 	const kvk = read('css/token-overrides/kvk.css')
 
 	it('puts the first card at x 112 and ends the last at x 1328 in a 1440px window, two cards 20px apart, under a 40px heading-coloured greeting', () => {
-		const column = declsFor(kvk, '#launchpad-app .launchpad-container')
+		const tokens = tokensOf(kvk)
+		expect(tokens['--thematiq-launchpad-column-fixed']).toBe('1')
+		const flag = '--thematiq-launchpad-column-fixed'
+		const column = scopedDecls(
+			flag,
+			'#launchpad-app .launchpad-container',
+			tokens,
+		)
 		expect(column['box-sizing']).toBe('border-box')
 		expect(column['margin-inline']).toBe('auto')
-		const grid = declsFor(kvk, '#launchpad-app .launchpad-container .grid-stack')
+		const grid = scopedDecls(
+			flag,
+			'#launchpad-app .launchpad-container .grid-stack',
+			tokens,
+		)
 		for (const side of ['top', 'right', 'bottom', 'left']) {
 			expect(grid[`--gs-item-margin-${side}`]).toBe('10px')
 		}
@@ -86,5 +133,6 @@ describe('kvk start page column', () => {
 			}
 		})
 		expect(zuiddrecht).not.toMatch(/--gs-item-margin-/)
+		expect(zuiddrecht).not.toMatch(/--thematiq-launchpad-column-fixed/)
 	})
 })
