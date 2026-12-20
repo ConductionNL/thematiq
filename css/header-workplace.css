@@ -700,6 +700,10 @@ body:not(#body-login):not(#y) #header .thematiq-icon-line * {
 	fill: none !important;
 }
 
+body:not(#body-login) #header .thematiq-quick-add__more-group {
+	padding-inline-start: 12px;
+}
+
 body:not(#body-login) #header .thematiq-quick-add__status {
 	margin: 0;
 	padding: 10px;
