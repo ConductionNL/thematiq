@@ -41,6 +41,13 @@ function declarations(selectorPart) {
 }
 
 describe('Talk sheet', () => {
+	it('draws the two navigation menus as 40px squares in the compact top bar', () => {
+		const menu = declarations('.new-conversation :is(.filters, .actions) button')
+		expect(menu.width).toBe('40px')
+		expect(menu.height).toBe('40px')
+		expect(menu['min-height']).toBe('40px')
+	})
+
 	it('gives the sidebar tabs 44px with icon and label on one line', () => {
 		const tab = declarations('.app-sidebar-tabs__nav > button')
 		expect(tab['flex-direction']).toBe('row')

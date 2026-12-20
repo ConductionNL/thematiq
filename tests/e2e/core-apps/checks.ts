@@ -580,3 +580,119 @@ export async function guestPageFindings(
 		return out
 	}, isSignIn)
 }
+
+/**
+ * The header search in its focused state (thematiq-search-focus-1220): the
+ * check runs at rest everywhere else, which is how a set shipped that drew
+ * the focused field's filter and clear buttons as empty white boxes with a
+ * dark box around the field. Focuses the unified search and asserts:
+ * - no empty button box in the header: a visible button wider than 8px with
+ *   no text and no icon, or whose icon is drawn in its own ground colour;
+ * - one visible focus indicator on the search (an outline or a box-shadow on
+ *   the field or anything in it), not none and not two;
+ * - the placeholder label is not clipped by the field.
+ * Blurs the field again before it returns. Nothing on a page without the
+ * search (a phone width folds it into a trigger button).
+ */
+export async function searchFocusFindings(page: Page): Promise<Finding[]> {
+	const input = page.locator('#header .unified-search-input__input').first()
+	if (!(await input.isVisible().catch(() => false))) return []
+	await input.focus()
+	await page.waitForTimeout(400)
+	const out = await page.evaluate(() => {
+		const found: { check: string; target: string; detail: string }[] = []
+		const path = (el: Element): string => {
+			const cls =
+				typeof el.className === 'string' && el.className
+					? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.')
+					: ''
+			return el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + cls
+		}
+		const opaque = (c: string) =>
+			c !== '' && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)
+		const ground = (el: Element | null): string => {
+			for (let e = el; e; e = e.parentElement) {
+				const bg = getComputedStyle(e).backgroundColor
+				if (opaque(bg)) return bg
+			}
+			return 'rgb(255, 255, 255)'
+		}
+		const shown = (el: Element) => {
+			const r = el.getBoundingClientRect()
+			const s = getComputedStyle(el)
+			return (
+				r.width > 0
+				&& r.height > 0
+				&& s.visibility !== 'hidden'
+				&& s.display !== 'none'
+				&& Number(s.opacity) > 0
+			)
+		}
+		for (const btn of Array.from(
+			document.querySelectorAll<HTMLElement>('#header button'),
+		)) {
+			if (!shown(btn) || btn.getBoundingClientRect().width <= 8) continue
+			if ((btn.innerText ?? '').trim() !== '') continue
+			const icons = Array.from(
+				btn.querySelectorAll<Element>('svg, img, [class*="icon"]'),
+			).filter((i) => {
+				if (!shown(i)) return false
+				const s = getComputedStyle(i)
+				// a mask icon is drawn in its background colour, an svg in its text colour
+				return (
+					i.tagName !== 'SPAN'
+					|| s.maskImage !== 'none'
+					|| !!i.querySelector('svg, img')
+				)
+			})
+			const own = ground(btn)
+			const visible = icons.some((i) => {
+				if (i.tagName === 'IMG') return true
+				const s = getComputedStyle(i)
+				const ink = s.maskImage !== 'none' ? s.backgroundColor : s.color
+				return ink !== own
+			})
+			if (!visible) {
+				found.push({
+					check: 'search-focus-empty-button',
+					target: path(btn),
+					detail: `${icons.length ? 'icon drawn in its own ground ' + own : 'no icon and no text'} (${Math.round(btn.getBoundingClientRect().width)}px wide)`,
+				})
+			}
+		}
+		const field = document.querySelector('#header .unified-search-input__field')
+		if (field) {
+			// an outline and a box-shadow ring each count: an outline with a dark
+			// halo around it is the two-ring 'dark box' this check exists for
+			const rings: string[] = []
+			for (const e of [field, ...Array.from(field.querySelectorAll('*'))]) {
+				if (!shown(e)) continue
+				const s = getComputedStyle(e)
+				if (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0)
+					rings.push(`${path(e)} outline`)
+				if (s.boxShadow !== 'none') rings.push(`${path(e)} box-shadow`)
+			}
+			if (rings.length !== 1) {
+				found.push({
+					check: 'search-focus-ring',
+					target: path(field),
+					detail: `${rings.length} focus indicators on the focused search (${rings.join(', ')}), expected one`,
+				})
+			}
+			const label = field.querySelector<HTMLElement>(
+				'.unified-search-input__label',
+			)
+			if (label && shown(label) && label.scrollWidth > label.clientWidth + 1) {
+				found.push({
+					check: 'search-focus-placeholder',
+					target: path(label),
+					detail: `placeholder clipped: ${label.scrollWidth}px of text in ${label.clientWidth}px`,
+				})
+			}
+		}
+		return found
+	})
+	await input.blur()
+	await page.waitForTimeout(200)
+	return out
+}

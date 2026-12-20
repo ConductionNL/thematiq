@@ -155,7 +155,7 @@ describe('conduction-new workplace bar', () => {
 	it('draws a white search field with a cobalt-600 edge and the create button in coral', () => {
 		const field = declsFor((s) =>
 			s.includes(
-				'.unified-search-menu :is(.header-menu__trigger, button, .unified-search-input__field)',
+				'.unified-search-menu :is(.header-menu__trigger, .unified-search-input__field)',
 			),
 		)
 		expect(field['background-color']).toBe(

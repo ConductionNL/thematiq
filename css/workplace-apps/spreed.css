@@ -154,7 +154,9 @@
 	font: 400 14px/1.4 var(--font-face, Figtree, sans-serif);
 }
 
-/* The two action menus sit in the flow, on the search field's centre line. */
+/* The two action menus sit in the flow, on the search field's centre line.
+ * .navigation-top is a compact bar, so they are 40px squares: the height of
+ * the search field next to them (button-size rule, core-apps). */
 :is(#content, #content-vue).app-spreed .new-conversation :is(.filters, .actions) {
 	position: static;
 	flex: none;
@@ -166,9 +168,10 @@
 	button {
 	position: static;
 	flex: none;
-	width: 44px;
-	height: 44px;
-	min-height: 44px;
+	width: 40px;
+	min-width: 40px;
+	height: 40px;
+	min-height: 40px;
 	padding: 0;
 }
 
