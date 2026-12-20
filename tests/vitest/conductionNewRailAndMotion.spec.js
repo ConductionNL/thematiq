@@ -375,6 +375,27 @@ describe('conduction-new launchpad board hairline', () => {
 	})
 })
 
+describe('conduction-new detail side-card heading', () => {
+	it('titles a side card 16px / 700 in cobalt-900, cobalt-100 in both dark selectors (board conduction/PqCustomer)', () => {
+		expect(tokens['--conduction-new-board-side-heading-ink']).toBe(
+			'var(--c-cobalt-900)',
+		)
+		const dark = []
+		root.walkDecls('--conduction-new-board-side-heading-ink', (d) => {
+			if (d.parent.selector !== ':root') {
+				dark.push(d.value)
+			}
+		})
+		expect(dark).toEqual(['var(--c-cobalt-100)', 'var(--c-cobalt-100)'])
+		const board = declsFor((s) => s === ':root body .cn-look-board')
+		expect(board['--cn-board-side-heading-size']).toBe('16px')
+		expect(board['--cn-board-side-heading-weight']).toBe('700')
+		expect(board['--cn-board-side-heading-color']).toBe(
+			'var(--conduction-new-board-side-heading-ink)',
+		)
+	})
+})
+
 describe('conduction-new launchpad Today light card label', () => {
 	it('sets the label in the mono face, cobalt-400, cobalt-300 in both dark selectors (board conduction/LpToday)', () => {
 		expect(tokens['--today-first-mono']).toBe(

@@ -81,6 +81,12 @@
 	   nextcloud-vue sets the token on .cn-look-board itself, so the rule
 	   after the dark blocks hands this value to that element. */
 	--conduction-new-board-hairline: var(--c-cobalt-200);
+	/* A detail page's side-card heading (nextcloud-vue look-board-detail
+	   --cn-board-side-heading-*): board conduction/PqCustomer draws
+	   Contactkanalen, Contract and Volgende actie as 16px / 700 titles in
+	   cobalt-900, not Nextcloud's muted 15px / 600 label; cobalt-100 in the
+	   dark. */
+	--conduction-new-board-side-heading-ink: var(--c-cobalt-900);
 	/* Launchpad's Today hero, light card (board conduction/LpToday "Vandaag
 	   eerst"): the label is an IBM Plex Mono eyebrow in cobalt-400, as every
 	   .cn-eyebrow of the set; cobalt-300 in the dark, where cobalt-400 on the
@@ -180,6 +186,7 @@
 		--conduction-new-notification-action-ground: var(--c-cobalt-800);
 		--thematiq-notification-action-ink: var(--c-cobalt-100);
 		--conduction-new-board-hairline: var(--c-cobalt-600);
+		--conduction-new-board-side-heading-ink: var(--c-cobalt-100);
 		--today-first-label: var(--c-cobalt-300);
 	}
 }
@@ -191,11 +198,15 @@
 	--conduction-new-notification-action-ground: var(--c-cobalt-800);
 	--thematiq-notification-action-ink: var(--c-cobalt-100);
 	--conduction-new-board-hairline: var(--c-cobalt-600);
+	--conduction-new-board-side-heading-ink: var(--c-cobalt-100);
 	--today-first-label: var(--c-cobalt-300);
 }
 
 :root body .cn-look-board {
 	--cn-board-hairline: var(--conduction-new-board-hairline);
+	--cn-board-side-heading-size: 16px;
+	--cn-board-side-heading-weight: 700;
+	--cn-board-side-heading-color: var(--conduction-new-board-side-heading-ink);
 }
 
 /* A board-look app's content ground: the conduction staff boards lay their
