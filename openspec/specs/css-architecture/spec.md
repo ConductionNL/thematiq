@@ -159,6 +159,7 @@ Token set CSS files MUST override `--nldesign-*` variables on `:root` for organi
 - AND all variables in Layers 4-7 referencing `--nldesign-color-primary` MUST use this value
 
 #### Scenario: A set that defines lint tokens
+@e2e exclude covered by tests/vitest/headerLintTokens.spec.js (vitest: resolves the #nextcloud::before ribbon over the nldesign defaults and a set's lint tokens)
 - GIVEN the active token set defines `--nldesign-color-logo-background`, `--nldesign-size-lint` and `--nldesign-size-lint-height` with a colour and non-zero sizes in its own file
 - WHEN the header renders
 - THEN a colored lint/ribbon MUST appear behind the logo in that colour and size
