@@ -592,16 +592,19 @@ Nextcloud's words when none is set or a failure occurs. A theme entry MAY be a m
 the person's language is shown as written, else its base language, else the map's first entry.
 
 #### Scenario: DqHeader
+@e2e exclude covered by tests/Unit/Service/SearchPlaceholderServiceTest.php::testTheAppsOwnTextThroughItsCatalogue (phpunit)
 
 - **WHEN** dossiq declares `search_placeholder` "Search cases, documents or contacts" and a Dutch user opens a dossiq page
 - **THEN** the search field reads "Zoek zaken, documenten of contacten"
 
 #### Scenario: A theme entry per language
+@e2e exclude covered by tests/Unit/Service/SearchPlaceholderServiceTest.php::testALanguageMapEntryGivesThePersonsLanguage (phpunit)
 
 - **WHEN** `search_placeholders` holds `{"launchpad": {"nl": "Zoek op het intranet", "en": "Search the intranet"}}`
 - **THEN** an English user reads "Search the intranet" on a launchpad page and a Dutch user "Zoek op het intranet"
 
 #### Scenario: The theme overrides an app
+@e2e exclude covered by tests/Unit/Service/SearchPlaceholderServiceTest.php::testTheThemesEntryWins (phpunit)
 
 - **WHEN** `search_placeholders` holds an entry for dossiq
 - **THEN** that entry is shown instead of dossiq's own text
@@ -871,6 +874,7 @@ for MUST leave Nextcloud's own words; English MUST always get the English words.
 - THEN the password label MUST read "Wachtwoord", the switch "Onthoud mij" and the device login "Inloggen met een apparaat"
 
 #### Scenario: A language without a translation
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testTheCardWordsFollowTheLanguage (phpunit)
 - GIVEN a request in a language this app has not translated those words in
 - WHEN the copy is provided
 - THEN it MUST carry no `passwordLabel`, `rememberLabel` or `deviceLabel`
@@ -1045,6 +1049,7 @@ settings label. `count` MUST be shown at the footer's end with `{apps}` and `{sy
 external apps, and MUST follow a change of the shown entries.
 
 #### Scenario: The KVK set ships the board's menu
+@e2e exclude covered by tests/Unit/Service/AppMenuServiceTest.php::testKvkShipsTheBoardsMenuOptions (phpunit)
 - GIVEN the token set `kvk` and a Dutch request
 - WHEN the menu is resolved
 - THEN `externalTitle` MUST be "KVK-systemen", `externalOpen` true, `hintPlace` "title", `settingsLabel` "Appmenu
@@ -1190,6 +1195,7 @@ column without a card, the aside filling the rest of the window. Below 1024px th
 drawn. Every value MUST be written as text.
 
 #### Scenario: The aside resolves in the page's language
+@e2e exclude covered by tests/Unit/Service/LoginAsideTest.php::testFiguresAndFeatureFollowTheLanguage (phpunit)
 - GIVEN a `login` block with two figures, one without a value, and a feature with a title
 - WHEN the copy is resolved for `en`
 - THEN `aside.figures` MUST hold only the figure with a value, in English
@@ -1212,12 +1218,14 @@ A key of `search_placeholders` that starts with `/` MUST name the start of a pag
 longest matching key first, over the app's words. Without a matching key the app's words MUST stay.
 
 #### Scenario: KVK dashboard
+@e2e exclude covered by tests/vitest/searchPlaceholder.spec.js::reads the dashboards entry on a dashboard, also after moving there without a reload, and the app words on the start page (vitest)
 - GIVEN `search_placeholders` `{"launchpad": "Zoek op het intranet", "/apps/launchpad/dashboards/": "Zoek in alle apps"}`
 - WHEN /index.php/apps/launchpad/dashboards/<id> is drawn, or LaunchPad moves there without a reload
 - THEN the search field MUST read "Zoek in alle apps"
 - AND on /apps/launchpad/start it MUST read "Zoek op het intranet"
 
 #### Scenario: A map without address keys
+@e2e exclude covered by tests/vitest/searchPlaceholder.spec.js::keeps the app words on every page when the map has no address keys (vitest)
 - GIVEN a map with app ids and `*` only
 - WHEN any page is drawn
 - THEN the words MUST be the same as before this change
