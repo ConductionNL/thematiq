@@ -56,6 +56,7 @@ MUST state that consumers need a fallback (or an app dependency) for instances w
 - AND the same MUST hold for logos via `imagePath('nldesign', 'logos/amsterdam.svg')`
 
 #### Scenario: Disabled app means no icon URLs
+@e2e exclude covered by tests/vitest/iconDocsFallback.spec.js (vitest: docs/reference/icons.md, Availability and fallbacks)
 - GIVEN the nldesign app is disabled
 - WHEN a consumer app resolves an nldesign icon path
 - THEN the asset MUST NOT be expected to load
