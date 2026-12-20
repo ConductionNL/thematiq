@@ -241,6 +241,49 @@ describe('admin.js keyboard accessibility', () => {
 			).toBeNull()
 			expect(document.activeElement).toBe(previouslyFocused)
 		})
+
+		it('holds focus as a modal and closes on Escape without writing any theming', async () => {
+			const proto = window.HTMLDialogElement.prototype
+			const original = proto.showModal
+			const showModal = vi.fn(function () {
+				this.setAttribute('open', '')
+			})
+			proto.showModal = showModal
+			try {
+				let opener
+				const overlay = await openThemingDialog((select) => {
+					opener = select
+					opener.focus()
+				})
+				expect(overlay).not.toBeNull()
+				// A modal <dialog> makes the rest of the page inert, so Tab cycles
+				// through the dialog's own controls only.
+				expect(showModal).toHaveBeenCalledTimes(1)
+				expect(showModal.mock.contexts[0]).toBe(overlay)
+				expect(overlay.contains(document.activeElement)).toBe(true)
+
+				overlay.dispatchEvent(
+					new window.KeyboardEvent('keydown', {
+						key: 'Escape',
+						bubbles: true,
+					}),
+				)
+
+				expect(
+					document.getElementById('nldesign-theming-dialog-overlay'),
+				).toBeNull()
+				expect(document.activeElement).toBe(opener)
+				const themingWrites = global.fetch.mock.calls.filter(
+					([url, options]) =>
+						url.indexOf('/settings/theming') !== -1
+						&& options !== undefined
+						&& options.method === 'POST',
+				)
+				expect(themingWrites).toEqual([])
+			} finally {
+				proto.showModal = original
+			}
+		})
 	})
 
 	describe('theme per app list', () => {
