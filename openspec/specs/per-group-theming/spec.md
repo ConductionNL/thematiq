@@ -211,6 +211,7 @@ A row added with Add connection MUST pick its group through a search field (a co
 A group mapping entry MUST be able to carry `delegated` and `allowedTokenSets`. An administrator MUST be able to mark an entry as delegated on Settings > Administration > Theming and choose its allowed token sets. The allowed list MUST NOT be empty, MUST contain the entry's current set and MUST name only available sets. Entries stored before this change MUST read as not delegated. Delegation MUST NOT change the resolution order.
 
 #### Scenario: An administrator delegates a group
+@e2e exclude covered by tests/Unit/Service/DelegatedGroupThemingServiceTest.php (phpunit)
 
 
 - GIVEN an administrator on Settings > Administration > Theming with a mapping for group `gemeente-a` to `rijkshuisstijl`
@@ -219,6 +220,7 @@ A group mapping entry MUST be able to carry `delegated` and `allowedTokenSets`. 
 - AND members of `gemeente-a` MUST still see `rijkshuisstijl` until a choice is made
 
 #### Scenario: Undelegated groups stay locked
+@e2e exclude covered by tests/Unit/Service/DelegatedGroupThemingServiceTest.php (phpunit)
 
 
 - GIVEN a mapping for group `concern` that is not delegated
@@ -230,6 +232,7 @@ A group mapping entry MUST be able to carry `delegated` and `allowedTokenSets`. 
 A subadmin of a delegated group MUST be able to choose that group's token set from its allowed list in the block "House style of my groups" in the Theming section of the administration settings. The block MUST be a delegated setting (`IDelegatedSettings`), named "House style of my groups" under Administration privileges, so an administrator can grant it to a group. It MUST appear only for users who are subadmin of at least one delegated group. The personal settings MUST NOT carry a thematiq block. The endpoints MUST require that delegated setting (`#[AuthorizedAdminSetting]`, which administrators always pass) and MUST check, on every call, that the user is subadmin of the named group and that the set is on its allowed list, answering 403 otherwise. A choice MUST bump the mapping generation so the group sees it on its next page load.
 
 #### Scenario: A subadmin picks the house style of their municipality
+@e2e exclude covered by tests/Unit/Service/DelegatedGroupThemingServiceTest.php (phpunit)
 
 
 - GIVEN group `gemeente-a` delegated with allowed sets `rijkshuisstijl` and `gemeente-a-huisstijl`
@@ -288,6 +291,7 @@ The aside of the House style per group page MUST carry a Last change card naming
 Turning delegation off MUST keep the entry's current token set and MUST remove the group from the subadmin's block.
 
 #### Scenario: An administrator locks a group again
+@e2e exclude covered by tests/Unit/Service/DelegatedGroupThemingServiceTest.php (phpunit)
 
 
 - GIVEN delegated group `gemeente-a` currently on `gemeente-a-huisstijl`
