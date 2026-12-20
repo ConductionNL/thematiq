@@ -1305,6 +1305,7 @@ The public bridge SHALL read `--nldesign-website-heading-color` and
 that names neither SHALL render its website headings as before.
 
 #### Scenario: The kvk portal's headings
+@e2e exclude covered by tests/vitest/kvkPortalHeadings.spec.js::sets heading level %i in Ciutadella, Roboto behind it, in #00526e (vitest)
 - **GIVEN** a portal on the kvk set
 - **WHEN** a visitor opens its start page
 - **THEN** its headings are set in Ciutadella (Roboto where it is missing) in #00526e
