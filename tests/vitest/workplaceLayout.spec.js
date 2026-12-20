@@ -992,6 +992,34 @@ describe("workplace layout: every app's standard structures", () => {
 		])
 		expect(section.toString()).not.toMatch(/\.app-(mail|deck|calendar|files)\b/)
 	})
+
+	it('unfolds the rail at once for keyboard focus, with no timer in the way', () => {
+		const rail = []
+		const inRailQuery = (node) => {
+			for (let up = node.parent; up; up = up.parent) {
+				if (
+					up.type === 'atrule'
+					&& up.params.replace(/\s+/g, ' ') === 'style(--thematiq-rail: 1)'
+				) {
+					return true
+				}
+			}
+			return false
+		}
+		section.walkRules((rule) => {
+			if (rule.selector.includes(':focus-within') && inRailQuery(rule)) {
+				rail.push(rule)
+			}
+		})
+		expect(rail.length).toBeGreaterThan(0)
+		rail.forEach((rule) => {
+			const unfold = rule.nodes.filter(
+				(node) => node.prop === '--thematiq-rail',
+			)
+			expect(unfold.map((node) => node.value.trim())).toEqual(['0'])
+			expect(rule.toString()).not.toMatch(/animation|transition/)
+		})
+	})
 })
 
 describe('workplace layout: sidebar tabs with an icon grow with their content', () => {

@@ -19,6 +19,7 @@ folders") MUST NOT show in the rail. A browser without style queries MUST keep t
 - THEN the folder column MUST be 64 px wide with an icon and a label per folder
 
 #### Scenario: The keyboard unfolds at once
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::workplace layout: every app's standard structures unfolds the rail at once for keyboard focus, with no timer in the way (vitest)
 - GIVEN the folded rail
 - WHEN a folder receives keyboard focus
 - THEN the full column MUST show without delay
