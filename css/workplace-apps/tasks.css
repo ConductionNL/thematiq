@@ -203,7 +203,13 @@
 	color: var(--ta-strong);
 }
 
-:is(#content, #content-vue).app-tasks .header__input .input-field__label {
+/* The label of the empty field sits on the field's centre line. Only at rest: once the field has
+ * focus or text, Nextcloud floats the label onto the top edge, and a label held on the centre line
+ * would then draw over the placeholder or the typed text. */
+:is(#content, #content-vue).app-tasks
+	.header__input
+	.input-field__input:placeholder-shown:not(:focus)
+	+ .input-field__label {
 	top: 50%;
 	transform: translateY(-50%);
 	font-weight: 500;
@@ -228,9 +234,11 @@
 	color: var(--ta-accent);
 }
 
+/* The placeholder repeats the label, so it shows only on focus, when the label has floated to the
+ * top edge; at rest Nextcloud hides it (opacity 0) and the label alone reads in the field. */
 :is(#content, #content-vue).app-tasks
 	.header__input
-	.input-field__input::placeholder {
+	.input-field__input:focus::placeholder {
 	color: var(--ta-accent);
 	opacity: 1;
 }

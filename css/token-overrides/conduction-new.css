@@ -62,6 +62,10 @@
 	--thematiq-dialog-name-font-size: 24px;
 	--thematiq-dialog-name-line-height: 1.15;
 	--thematiq-dialog-name-letter-spacing: -0.02em;
+	/* The NcDialog and NcModal titles share the board look (shared rule in
+	   css/systems/nldesign/element-overrides.css); brand: cobalt-900 ink. */
+	--thematiq-dialog-name-board: 1;
+	--thematiq-dialog-name-color: var(--conduction-color-text-strong);
 	--thematiq-dialog-actions-padding-inline: 28px;
 	--thematiq-dialog-actions-border-top: 1px solid var(--color-border);
 	--thematiq-dialog-actions-direction-narrow: column-reverse;
@@ -795,14 +799,8 @@
 	position: relative;
 }
 
-:root :is(.dialog__name, .modal-header h2) {
-	padding: var(--thematiq-dialog-name-padding);
-	color: var(--conduction-color-text-strong);
-	font-weight: 700;
-	font-size: var(--thematiq-dialog-name-font-size);
-	line-height: var(--thematiq-dialog-name-line-height);
-	letter-spacing: var(--thematiq-dialog-name-letter-spacing);
-}
+/* The title (NcDialog and NcModal header) is the shared rule behind
+   --thematiq-dialog-name-board; the set names its colour in :root above. */
 
 /* The gap, side and block padding of the action row are tokens (:root above). */
 
@@ -1456,9 +1454,13 @@
 
 /* THE CARD TITLE MARK (boards conduction/LpToday, LpCommercial and the other
    Lp boards, light and dark: .cn-wh h2 .cn-hex). A launchpad card in the
-   board look carries a 12 by 14 KNVB-orange hex 10px before its title. The
-   mark is decoration: a pseudo-element, so screen readers keep the title
-   alone. */
+   board look carries a 12 by 14 KNVB-orange hex 10px before its title, but
+   only while it holds something that needs the reader's action (a task past
+   due, a new ticket, unread mail): the card then carries
+   cn-widget-wrapper--needs-action (nextcloud-vue) or sits in a
+   launchpad-widget--needs-action (Ruben, 20 Dec 2026). The mark is
+   decoration: a pseudo-element, so screen readers keep the title alone, and
+   the card's own content says what needs doing. */
 :root
 	body
 	.cn-look-board
@@ -1474,6 +1476,13 @@
 	body
 	.cn-look-board
 	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard.cn-widget-wrapper--needs-action
+	.cn-widget-wrapper__title::before,
+:root
+	body
+	.cn-look-board
+	.launchpad-container
+	.launchpad-widget--needs-action
 	.cn-widget-wrapper--nc-dashboard
 	.cn-widget-wrapper__title::before {
 	content: '';
