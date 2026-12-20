@@ -1234,14 +1234,12 @@ A key of `search_placeholders` that starts with `/` MUST name the start of a pag
 longest matching key first, over the app's words. Without a matching key the app's words MUST stay.
 
 #### Scenario: KVK dashboard
-@e2e exclude covered by tests/vitest/searchPlaceholder.spec.js::reads the dashboards entry on a dashboard, also after moving there without a reload, and the app words on the start page (vitest)
 - GIVEN `search_placeholders` `{"launchpad": "Zoek op het intranet", "/apps/launchpad/dashboards/": "Zoek in alle apps"}`
 - WHEN /index.php/apps/launchpad/dashboards/<id> is drawn, or LaunchPad moves there without a reload
 - THEN the search field MUST read "Zoek in alle apps"
 - AND on /apps/launchpad/start it MUST read "Zoek op het intranet"
 
 #### Scenario: A map without address keys
-@e2e exclude covered by tests/vitest/searchPlaceholder.spec.js::keeps the app words on every page when the map has no address keys (vitest)
 - GIVEN a map with app ids and `*` only
 - WHEN any page is drawn
 - THEN the words MUST be the same as before this change

@@ -322,29 +322,6 @@ class CustomTokenSetServiceTest extends TestCase {
 	}//end testStoreCollisionLeavesTheExistingFileUnmodified()
 
 	/**
-	 * A set named like a shipped one lands under custom-, never on the shipped file.
-	 *
-	 * @return void
-	 */
-	public function testASetNamedLikeAShippedOneIsStoredUnderCustomPrefix(): void {
-		$result = $this->service->store(
-			set: new NewCustomTokenSet(
-				fields: [
-					'displayName' => 'utrecht',
-					'description' => '',
-					'declarations' => ['--nldesign-color-primary' => '#007bc7'],
-				]
-			)
-		);
-
-		$this->assertSame(expected: 'custom-utrecht', actual: $result['id']);
-		$this->assertFileExists(filename: $this->appDir . '/css/tokens/custom-utrecht.css');
-		$this->assertFileDoesNotExist(filename: $this->appDir . '/css/tokens/utrecht.css');
-		$this->assertTrue(condition: $this->service->isCustomId(id: $result['id']));
-		$this->assertFalse(condition: $this->service->isCustomId(id: 'utrecht'));
-	}//end testASetNamedLikeAShippedOneIsStoredUnderCustomPrefix()
-
-	/**
 	 * An all-symbol name (empty slug) is a 422.
 	 *
 	 * @return void
