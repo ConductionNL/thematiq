@@ -252,21 +252,35 @@ class TokenRegistry implements TokenRegistryInterface {
 				continue;
 			}
 
-			self::$settableTokens[$name] = [
-				'tab' => (string)($entry['tab'] ?? 'content'),
-				'type' => (string)($entry['type'] ?? 'text'),
-				'label' => (string)($entry['label'] ?? $name),
-				'settable' => true,
-				'token' => $entry['token'],
-				'advanced' => (($entry['advanced'] ?? false) === true),
-				'perScheme' => (($entry['perScheme'] ?? false) === true),
-				'note' => (string)($entry['description'] ?? ''),
-				'stock' => (self::$themeStock[$name] ?? ['light' => '', 'dark' => '']),
-			];
+			self::$settableTokens[$name] = self::settableRow(name: $name, entry: $entry);
 		}
 
 		return self::$settableTokens;
 	}//end getSettableTokens()
+
+	/**
+	 * One brand row of the settable tokens, from its status file entry.
+	 *
+	 * @param string $name The Nextcloud variable name.
+	 * @param array<string, mixed> $entry The status file entry.
+	 *
+	 * @return array<string, mixed> The row.
+	 *
+	 * @spec openspec/specs/nextcloud-variable-mapping/spec.md
+	 */
+	private static function settableRow(string $name, array $entry): array {
+		return [
+			'tab' => (string)($entry['tab'] ?? 'content'),
+			'type' => (string)($entry['type'] ?? 'text'),
+			'label' => (string)($entry['label'] ?? $name),
+			'settable' => true,
+			'token' => $entry['token'],
+			'advanced' => (($entry['advanced'] ?? false) === true),
+			'perScheme' => (($entry['perScheme'] ?? false) === true),
+			'note' => (string)($entry['description'] ?? ''),
+			'stock' => (self::$themeStock[$name] ?? ['light' => '', 'dark' => '']),
+		];
+	}//end settableRow()
 
 	/**
 	 * Whether a variable-status entry is a settable brand row: marked settable, naming its
@@ -627,20 +641,31 @@ class TokenRegistry implements TokenRegistryInterface {
 				continue;
 			}
 
-			self::$internalTokens[(string)$token] = [
-				'variable' => $entry['variable'],
-				'class' => (string)($entry['class'] ?? 'component'),
-				'owner' => (string)($entry['owner'] ?? ''),
-				'group' => (string)($entry['group'] ?? 'other'),
-				'type' => (string)($entry['type'] ?? 'text'),
-				'mode' => (string)($entry['mode'] ?? 'body'),
-				'selectors' => array_values(array_map('strval', (array)($entry['selectors'] ?? []))),
-				'stock' => (string)($entry['stock'] ?? ''),
-			];
+			self::$internalTokens[(string)$token] = self::internalRow(entry: $entry);
 		}
 
 		return self::$internalTokens;
 	}//end getInternalTokens()
+
+	/**
+	 * One internal token row, from its entry in the internal tokens file.
+	 *
+	 * @param array<string, mixed> $entry The file entry (its `variable` is a string).
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private static function internalRow(array $entry): array {
+		return [
+			'variable' => $entry['variable'],
+			'class' => (string)($entry['class'] ?? 'component'),
+			'owner' => (string)($entry['owner'] ?? ''),
+			'group' => (string)($entry['group'] ?? 'other'),
+			'type' => (string)($entry['type'] ?? 'text'),
+			'mode' => (string)($entry['mode'] ?? 'body'),
+			'selectors' => array_values(array_map('strval', (array)($entry['selectors'] ?? []))),
+			'stock' => (string)($entry['stock'] ?? ''),
+		];
+	}//end internalRow()
 
 	/**
 	 * The theme stock values of the internal tokens file: light and dark, by variable.
