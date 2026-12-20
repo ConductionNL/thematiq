@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated_from": "sets:a15e5e30ebd32988",
+    "generated_from": "sets:6aad11f60328ba9b",
     "sets": [
         {
             "id": "amsterdam",
@@ -1084,6 +1084,7 @@
                 "website-control-border-color": "#6F787D",
                 "website-control-font-size": "15px",
                 "website-control-min-block-size": "44px",
+                "website-eyebrow-font-family": "'Nunito', 'Nunito Sans', system-ui, sans-serif",
                 "website-footer-brand-column-width": "1.4fr",
                 "website-footer-column-gap": "40px",
                 "website-footer-heading-color": "#F6AD00",

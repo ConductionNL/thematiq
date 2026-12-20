@@ -702,6 +702,12 @@ describe('commonground: the font', () => {
 		expect(LIGHT['--nldesign-website-footer-heading-font-weight']).toBe('800')
 	})
 
+	it('sets the portal eyebrows in the same Nunito as the footer titles', () => {
+		expect(LIGHT['--nldesign-website-eyebrow-font-family']).toBe(
+			LIGHT['--nldesign-website-footer-heading-font-family'],
+		)
+	})
+
 	it.each(['css/fonts.css', 'css/systems/nldesign/fonts.css'])(
 		'%s serves Nunito 800 from the app, under the OFL',
 		(sheet) => {

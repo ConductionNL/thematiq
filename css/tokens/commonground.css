@@ -255,6 +255,10 @@
 	 * every eyebrow, in Nunito 800 rather than Nunito Sans; thematiq bundles
 	 * that one face (css/fonts.css), with Nunito Sans behind it. */
 	--nldesign-website-footer-heading-font-family: 'Nunito', 'Nunito Sans', system-ui, sans-serif;
+	/* The portal's other eyebrows (the sign-in panel line and its badges)
+	 * are the same Nunito 800 on the boards (.g-eyebrow); the portal keeps
+	 * its own size, spacing and capitals for them. */
+	--nldesign-website-eyebrow-font-family: 'Nunito', 'Nunito Sans', system-ui, sans-serif;
 	--nldesign-website-footer-heading-font-size: 14px;
 	--nldesign-website-footer-heading-font-weight: 800;
 	--nldesign-website-footer-heading-color: #F6AD00;
