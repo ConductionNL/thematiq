@@ -262,10 +262,14 @@ tokens (plus the short aliases the bridge reads) — and MUST load immediately a
 
 #### Scenario: Provenance recorded
 
+@e2e exclude generated file header, no page; covered by tests/vitest/lasuiteOverrideProvenance.spec.js (vitest)
+
 - GIVEN `css/systems/lasuite/brand-override.css`
 - WHEN its header comment is read
-- THEN it MUST state the values were observed in the `docs.numerique.gouv.fr` La Suite Docs bundle,
-  `:root` block 5, with an observation date, and are absent from any published Cunningham package
+- THEN it MUST name the published blue base package with its version (`@openfun/cunningham-tokens@<version>`)
+- AND the deployed source the violet values come from, as the `suitenumerique/docs` repository at a
+  full commit sha, with the vendored copy `scripts/sources/lasuite-deployed-cunningham-tokens.css`
+- AND the date the file was generated
 
 ### Requirement: La Suite Shell Geometry Layer
 

@@ -139,10 +139,10 @@ enable the toggle anyway MUST experience nothing worse than an info-level log li
 
 ### Requirement: Admin Notice Surface With Per-Version Dismissal
 
-The nldesign admin settings panel MUST display stored freshness notices as "Token set
-{name} has upstream update {version} — review & apply" (falling back to the short revision
-when no semver is known), together with the last-checked timestamp. Each notice MUST offer
-a Dismiss action (`POST /settings/upstream-freshness/dismiss`) recording a per-set
+The nldesign admin settings panel MUST display each stored freshness notice as the set's
+name over "Source has update {version}. Review the tokens and apply them yourself." (falling
+back to the short revision when no semver is known), together with the last-checked
+timestamp. Each notice MUST offer an Ignore (dismiss) action (`POST /settings/upstream-freshness/dismiss`) recording a per-set
 dismissal marker for that specific upstream version/revision. A dismissed notice MUST stay
 hidden for that version but MUST re-surface when a newer upstream version/revision is
 detected for the same set. The panel MUST NOT offer any one-click apply of upstream tokens
@@ -150,11 +150,12 @@ detected for the same set. The panel MUST NOT offer any one-click apply of upstr
 sync documentation).
 
 #### Scenario: Notice appears and reads correctly
+@e2e exclude The notice needs a stored upstream update, which only the background job writes after a real upstream release; tests/vitest/admin-upstream-freshness.spec.js (vitest) renders the panel from a stored `utrecht` notice and asserts the name, the version line, one Ignore control per notice and no apply control.
 
 - GIVEN a stored notice for `utrecht` with upstream version `1.3.0`
 - WHEN the admin opens the settings panel
-- THEN the block MUST show "Token set Gemeente Utrecht has upstream update 1.3.0 — review
-  & apply" with a Dismiss control and no apply control
+- THEN the block MUST show "Gemeente Utrecht" over "Source has update 1.3.0. Review the
+  tokens and apply them yourself." with an Ignore control and no apply control
 
 #### Scenario: Dismissal is per version and re-surfaces on newer updates
 

@@ -335,16 +335,20 @@ show; the index page's primary header button MUST be 40px with 4px corners and 1
 - THEN its chips MUST look as before
 
 ### Requirement: La Frankendesk list tables follow the board
-With the `frankendesk` set active, a data table's head MUST be 13px medium in
-`--frankendesk-workplace-subtle` on `--frankendesk-workplace-card` under a 1px
-`--frankendesk-workplace-line`, padded 10px 14px; its cells MUST be padded 12px 14px under a 1px
-`--frankendesk-workplace-hover` rule; the row title MUST be medium; and the page title MUST be semibold.
+With the `frankendesk` set active, a data table's head MUST follow board v2 (`.f-th`): 12px bold in
+`--frankendesk-workplace-text` with no fill of its own (transparent) under a 1px
+`--frankendesk-workplace-field-edge`, padded 10px 14px; its cells MUST be padded 12px 14px under a 1px
+`--frankendesk-workplace-hover` rule; the row title MUST be medium; and the page title MUST be bold
+(v2 tricolore, `.f-h`).
 The rules MUST be in `css/token-overrides/frankendesk.css`.
 
 #### Scenario: The table head and cells follow the board
+
+@e2e exclude stylesheet rule, no page of its own; covered by tests/vitest/frankendeskTableBoardV2.spec.js (vitest)
+
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the data table rules are read
-- THEN the head MUST be 13px, weight 500, the subtle grey, and the cells MUST be padded `12px 14px`
+- THEN the head MUST be 12px, weight 700, in the text colour with no fill, and the cells MUST be padded `12px 14px`
 
 #### Scenario: Other sets keep their tables
 - GIVEN any set other than `frankendesk`

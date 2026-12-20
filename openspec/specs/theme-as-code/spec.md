@@ -71,11 +71,11 @@ While `thematiq.config_source` is set, the configuration bundle block MUST show 
 - THEN the configuration bundle block MUST state that the house style is managed from deployment configuration, with the path and revision `3f2a9c1`
 
 #### Scenario: A web change shows as drift
-
+@e2e exclude needs `thematiq.config_source` in config.php and an applied package, which the shared e2e instance does not carry; tests/Unit/Service/ConfigSourceServiceTest.php::testStatusShowsRevisionAndDrift (phpunit) proves a token-set change after an apply turns `drift` on, and tests/vitest/admin-config-source.spec.js (vitest, 'lists the last error and shows drift') proves the block then says so.
 
 - GIVEN a managed server without the lock
 - WHEN an administrator changes the token set on the settings page
-- THEN the block MUST show that the running configuration differs from the package and will be replaced on the next apply
+- THEN the block MUST show that the running configuration differs from the package, and that the change stays until the package changes or an operator applies it with `--force` (an unchanged package is not applied again, see above)
 
 #### Scenario: The lock refuses web changes
 
