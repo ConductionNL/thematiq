@@ -65,6 +65,7 @@ logo masked in `--nldesign-color-primary-text` at its foot. The set's logo file
 - AND each dark scope MUST have a login twin setting `--nldesign-color-logo-background` to `#6492c9` and `--nldesign-logo-filter` to `brightness(0)`
 
 #### Scenario: The login page
+@e2e exclude covered by tests/vitest/rijkshuisstijlTokenSet.spec.js::hangs the lint on the login page and the guest pages only: the source's 48 by 96 in lintblauw 500, the map in wit at its foot and tests/vitest/rijkshuisstijlTokenSet.spec.js::makes the light layout's guest logo the lint, the map masked in the primary's text colour and tests/vitest/rijkshuisstijlTokenSet.spec.js::hangs the login lint in the dark in dark lintblauw 500 with the map in the dark wit, in both dark scopes (vitest)
 - GIVEN a Nextcloud with the rijkshuisstijl set active
 - WHEN the login page renders, with the NL Design sheet alone or with the light workplace layout
 - THEN a 48 by 96 px lintblauw ribbon MUST hang from the top of the form column with the map of the Netherlands in white at its foot
