@@ -316,6 +316,7 @@ The settings panel MUST include instructional text explaining the purpose of the
 - AND there MUST NOT be a separate Thematiq heading row
 
 #### Scenario: Hint text is localized
+@e2e exclude covered by tests/vitest/adminTemplateL10n.spec.js::writes the hint line through $l->t() and ships it in Dutch (vitest)
 - GIVEN the admin has their Nextcloud language set to Dutch
 - WHEN the settings panel loads
 - THEN the line MUST be displayed in Dutch via the `$l->t()` localization function
@@ -370,6 +371,7 @@ empty string and rendering as though the server had sent nothing at all.
 All user-visible text in the settings panel MUST be localizable via Nextcloud's l10n system.
 
 #### Scenario: All static text uses l10n
+@e2e exclude covered by tests/vitest/adminTemplateL10n.spec.js::leaves no prose outside $l->t() and tests/vitest/adminTemplateL10n.spec.js::carries no prose in a title, label or placeholder attribute outside PHP (vitest)
 - GIVEN the settings template renders
 - WHEN user-visible text is output
 - THEN every string MUST use `$l->t()` or `p($l->t())` for localization
@@ -997,11 +999,13 @@ softly where the browser may break a line, scroll a run it cannot break, and sho
 when it takes keyboard focus.
 
 #### Scenario: No code-block tokens in the set
+@e2e exclude covered by tests/vitest/admin-code-blocks.spec.js::reads the set tokens first and Nextcloud variables as fallback (vitest)
 - GIVEN an active set that declares no code-block token
 - WHEN an administrator opens Environment marker in the light and in the dark theme
 - THEN the occ command and the config.php line MUST have Nextcloud's `--color-background-dark` as background and `--color-main-text` as text colour
 
 #### Scenario: The set's code-block tokens show through
+@e2e exclude covered by tests/vitest/admin-code-blocks.spec.js::reads the set tokens first and Nextcloud variables as fallback (vitest)
 - GIVEN an active set that declares `--utrecht-code-block-background-color: magenta`, `--utrecht-code-block-color: white` and `--nldesign-component-code-block-border-color: cyan`
 - WHEN an administrator opens any panel with a code block
 - THEN every code block MUST have a magenta background, white text and a cyan border

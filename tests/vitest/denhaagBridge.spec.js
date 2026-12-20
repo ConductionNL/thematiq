@@ -90,6 +90,26 @@ describe('the Den Haag section of the public bridge', () => {
 		).toThrow(/--denhaag-case-card-title-color/)
 	})
 
+	it('refuses a website rule no pinned component reads', () => {
+		const stale = structuredClone(mapping)
+		stale.website['--denhaag-nothing-reads-this'] = {
+			token: '--nldesign-website-nothing',
+			from: 'a property no pinned component reads',
+		}
+		expect(() => buildSection(stale, mappingText, readSource, defaults)).toThrow(
+			/--denhaag-nothing-reads-this: under "website", but no pinned component reads it/,
+		)
+	})
+
+	it('refuses a website rule that names a token outside --nldesign-website-*', () => {
+		const wrong = structuredClone(mapping)
+		wrong.website['--denhaag-step-marker-size'].token =
+			'--nldesign-color-primary'
+		expect(() => buildSection(wrong, mappingText, readSource, defaults)).toThrow(
+			/--denhaag-step-marker-size: a "website" rule must name a --nldesign-website-\* token/,
+		)
+	})
+
 	it('vendors every pinned source it names', () => {
 		const files = new Set(readdirSync(join(root, mapping.sources.directory)))
 		for (const [name, version] of Object.entries({

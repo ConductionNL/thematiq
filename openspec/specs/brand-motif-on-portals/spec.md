@@ -225,6 +225,7 @@ section of the mapping, never by hand.
 - AND the plain alert ground and border and the two tab roles MUST resolve to nothing
 
 #### Scenario: The generator refuses a website rule nothing reads
+@e2e exclude covered by tests/vitest/denhaagBridge.spec.js::refuses a website rule no pinned component reads and tests/vitest/denhaagBridge.spec.js::refuses a website rule that names a token outside --nldesign-website-* (vitest)
 - GIVEN a `website` rule for a property no pinned component reads, or one naming a token outside `--nldesign-website-*`
 - WHEN the section is built
 - THEN the generator MUST report it as a problem
