@@ -21,6 +21,7 @@ block with an `aside` and no `grid` MUST resolve to a grid of a `login-figures` 
 - THEN `grid.widgets` MUST hold a `login-figures` widget with the two figures and a `login-feature` widget under it
 
 #### Scenario: No grid, nothing new loads
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testNoGridLoadsNoGridBundle (phpunit)
 - GIVEN the zuiddrecht set, which has neither a grid nor an aside
 - WHEN the login page loads
 - THEN `js/vendor/loginGrid.js` MUST NOT be added and the page MUST be unchanged
