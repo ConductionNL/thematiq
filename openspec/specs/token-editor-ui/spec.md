@@ -413,6 +413,9 @@ The token editor SHALL accept, as the value of any token row, a reference to ano
 - AND nothing MUST be saved
 
 #### Scenario: An imported alias stays a reference
+
+@e2e exclude covered by tests/Unit/Service/TokenReferencesTest.php::testAnImportedAliasStaysAReference (phpunit)
+
 - GIVEN a DTCG file whose `link` token is `{color.primary}` and both tokens map onto `--nldesign-*` tokens
 - WHEN the administrator uploads it
 - THEN the stored set MUST declare the link token as `var(--nldesign-color-primary)`

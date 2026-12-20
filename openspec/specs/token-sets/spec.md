@@ -477,6 +477,9 @@ The number of `--utrecht-*` component tokens a set declares MUST NOT affect sele
 Narrowing a picker MUST NOT be able to change what an instance is doing, so three ids survive both conditions.
 
 #### Scenario: Every named shipped set the audit passes is offered
+
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceSelectableTest.php::testEveryNamedShippedSetTheAuditPassesIsOfferedOnTheRealCatalogue (phpunit)
+
 - GIVEN an instance running the stock set
 - AND `tests/Unit/fixtures/token-set-vocabulary-allowlist.json` reports no incomplete set
 - WHEN the admin panel builds its dropdown
@@ -499,6 +502,7 @@ Narrowing a picker MUST NOT be able to change what an instance is doing, so thre
 
 #### Scenario: The active set is always selectable
 @e2e exclude covered by tests/Unit/Service/TokenSetServiceSelectableTest.php::testTheActiveSetIsAlwaysSelectable (phpunit)
+
 - GIVEN the instance is running a set the two conditions would otherwise drop
 - WHEN the dropdown is built
 - THEN that set MUST still be offered

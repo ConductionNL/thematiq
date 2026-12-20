@@ -728,6 +728,9 @@ with one of them as a line, not filled.
 - THEN its tile's glyph is the shield outline drawn as a line
 
 #### Scenario: The filled icons stay filled
+
+@e2e exclude covered by tests/Unit/Service/AppMenuExternalAppLineIconsTest.php::testFilledIconsStayFilled (phpunit)
+
 - GIVEN an external app with `icon: {library: "shield"}`
 - WHEN the apps menu is drawn
 - THEN its glyph is filled, as before
