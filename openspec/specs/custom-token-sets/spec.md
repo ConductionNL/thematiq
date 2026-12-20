@@ -118,8 +118,6 @@ filled from the mapping table's fallbacks.
 #### Scenario: A hand-authored upload is backfilled
 @e2e exclude covered by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAHandAuthoredUploadIsStoredBackfilledButNeverOverwritten (phpunit)
 
-@e2e exclude covered by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAHandAuthoredUploadIsStoredBackfilledButNeverOverwritten (phpunit)
-
 - GIVEN a CSS upload declaring only `--nldesign-color-primary` and `--nldesign-color-primary-text`
 - WHEN the admin uploads it
 - THEN the stored file MUST carry those two values unchanged

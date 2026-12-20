@@ -70,8 +70,6 @@ Until its end, a running switch MUST stay applied: when another token set is act
 #### Scenario: A switch to a deleted set fails visibly
 @e2e exclude covered by tests/Unit/Service/ScheduledSwitchServiceTest.php::testASwitchToADeletedSetFailsVisibly (phpunit)
 
-@e2e exclude covered by tests/Unit/Service/ScheduledSwitchServiceTest.php::testASwitchToADeletedSetFailsVisibly (phpunit)
-
 
 - GIVEN a planned switch to the custom set `custom-campagne`, which an administrator deleted afterwards
 - WHEN the switch becomes due
