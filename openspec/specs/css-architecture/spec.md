@@ -295,6 +295,7 @@ The element-overrides layer MUST apply NL Design styling to specific HTML elemen
 - AND the former 30px right margin MUST NOT return: it opened empty flex space inside `#content`, and the page background showed through it as a vertical strip between the menu and the content
 
 #### Scenario: App-specific exclusions
+@e2e exclude covered by tests/vitest/tileWidgetOptOut.spec.js (vitest)
 - GIVEN Layer 7 forces `color: var(--nldesign-color-on-surface, var(--nldesign-color-text))` with `!important` onto `body`, `#app`, `#content`, `.app-content`, `p`, `span`, `div`, `li` and `a`, and the link colour onto `a`
 - WHEN an element renders that is a `.tile-widget` or sits inside one
 - THEN its `span`, `div` and `a` elements MUST be excluded from both rules, so the tile keeps the colours its app paints
@@ -623,6 +624,7 @@ inline on `<html>`.
 The nldesign solid-background rule SHALL paint Nextcloud's panels, its dashboard widget and its reference widget cards with `var(--color-main-background)`, and SHALL NOT select an element by a substring of its class name "widget". A widget drawn by an app or by nextcloud-vue keeps the ground it draws.
 
 #### Scenario: A nextcloud-vue widget area keeps its own ground
+@e2e exclude covered by tests/vitest/widgetPartsKeepTheirColour.spec.js (vitest)
 - **GIVEN** the nldesign design system is active
 - **WHEN** a page renders `.cn-reports-page__widgets`, a borderless `.cn-widget-wrapper`, a `.cn-stages-widget` or an app's `.dq-case-widget`
 - **THEN** the solid-background rule SHALL NOT match them
@@ -708,6 +710,7 @@ Fira's own middle dot under that code point (SIL OFL 1.1, as Fira). `scripts/bui
 generate these faces, and its check mode MUST report no drift.
 
 #### Scenario: Deck's card panel
+@e2e exclude covered by tests/vitest/separatorGlyph.spec.js (vitest)
 - GIVEN Deck's card panel writes "Modified: 2 days ago ⸱ Created: 5 days ago"
 - WHEN it renders in Fira Sans regular or bold
 - THEN the separator MUST draw as a dot, not as an empty box
@@ -728,6 +731,7 @@ and without a presentation role. The table part of the selector MUST sit in `:wh
 keeps about the specificity it had.
 
 #### Scenario: Calendar's week grid
+@e2e exclude covered by tests/vitest/tableRowHover.spec.js (vitest)
 - GIVEN Calendar's week view, a table whose one row holds the whole week
 - WHEN the pointer rests on the grid
 - THEN no cell MUST be greyed by the row hover
