@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated_from": "sets:cab35d12b8743a32",
+    "generated_from": "sets:a15e5e30ebd32988",
     "sets": [
         {
             "id": "amsterdam",
@@ -1087,6 +1087,7 @@
                 "website-footer-brand-column-width": "1.4fr",
                 "website-footer-column-gap": "40px",
                 "website-footer-heading-color": "#F6AD00",
+                "website-footer-heading-font-family": "'Nunito', 'Nunito Sans', system-ui, sans-serif",
                 "website-footer-heading-font-size": "14px",
                 "website-footer-heading-font-weight": "800",
                 "website-footer-heading-letter-spacing": "0.08em",

@@ -251,7 +251,10 @@
 	/* The footer's column titles (Contact, Snel naar, Over deze website) are
 	 * a yellow eyebrow on the navy band, as board commonground/PtFooter and
 	 * every resident board's footer draws them: 14px, 800, uppercase, 0.08em
-	 * apart. Yellow on navy is 6.42:1. */
+	 * apart. Yellow on navy is 6.42:1. The boards set those titles, like
+	 * every eyebrow, in Nunito 800 rather than Nunito Sans; thematiq bundles
+	 * that one face (css/fonts.css), with Nunito Sans behind it. */
+	--nldesign-website-footer-heading-font-family: 'Nunito', 'Nunito Sans', system-ui, sans-serif;
 	--nldesign-website-footer-heading-font-size: 14px;
 	--nldesign-website-footer-heading-font-weight: 800;
 	--nldesign-website-footer-heading-color: #F6AD00;

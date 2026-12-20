@@ -675,6 +675,23 @@ const FAMILIES = [
 		],
 	},
 	{
+		family: 'Nunito',
+		spdx: 'OFL-1.1',
+		copyright:
+			'2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)',
+		upstream: '@fontsource/nunito 5.3.1',
+		note: 'The commonground boards draw their eyebrows and footer column titles in Nunito 800 (not Nunito Sans); only that face is bundled.',
+		faces: [
+			{
+				weight: 800,
+				style: 'normal',
+				local: 'Nunito ExtraBold',
+				file: 'nunito-latin-800-normal',
+				formats: ['woff2'],
+			},
+		],
+	},
+	{
 		family: 'Montserrat',
 		spdx: 'OFL-1.1',
 		copyright:
