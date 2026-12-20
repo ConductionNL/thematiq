@@ -58,6 +58,17 @@ describe('the layer DOM helpers', () => {
 		expect(findLayerElements(document, {})).toEqual([])
 	})
 
+	it('anchors a new run before the overrides link the server prints from the runtime route', () => {
+		document.head.innerHTML =
+			link('/apps/theming/theme/default.css', ' class="theme"')
+			+ link(
+				'/index.php/apps/thematiq/runtime/css/custom-overrides-nextcloud.css?v=7',
+			)
+		expect(insertBeforeAnchor(document).getAttribute('href')).toContain(
+			'/runtime/css/custom-overrides-nextcloud.css',
+		)
+	})
+
 	it('anchors a new run before the admin layers, else before core theming, else nowhere', () => {
 		document.head.innerHTML =
 			link('/apps/theming/theme/default.css', ' class="theme"')
