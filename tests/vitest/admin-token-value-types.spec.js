@@ -206,7 +206,7 @@ async function mount({
 		...state,
 	})
 	document.head.innerHTML =
-		'<link rel="stylesheet" href="/apps/thematiq/css/custom-overrides.css?v=1">'
+		'<link rel="stylesheet" href="/apps/thematiq/runtime/css/custom-overrides.css?v=1">'
 	document.body.innerHTML = `
 		<div id="nldesign-settings" class="section">
 			<select id="nldesign-token-set-select">
