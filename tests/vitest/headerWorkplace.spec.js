@@ -180,6 +180,44 @@ describe('the DqHeader bar', () => {
 		)
 	})
 
+	it('draws the logo and the bold app name before the apps grid until the brand script ran', () => {
+		// @spec openspec/specs/workplace-header-brand/spec.md
+		const FALLBACK = `${BAR}:not([data-thematiq-brand]):not(:has(> .cn-brand-bar-host))`
+		expect(declsOf(`${FALLBACK} #nextcloud`).display).toBe('flex !important')
+		const current = declsOf(`${FALLBACK} .app-menu__current-app`)
+		expect(current.display).toBe('inline-flex !important')
+		expect(current.order).toBe('-1')
+		expect(
+			declsOf(`${FALLBACK} .app-menu__current-app-name`)['font-weight'],
+		).toBe('700 !important')
+	})
+
+	it("keeps Nextcloud's logo and app name hidden when the bar holds nextcloud-vue's brand", () => {
+		// @spec openspec/specs/workplace-header-brand/spec.md
+		expect(declsOf(`${BAR} #nextcloud`).display).toBe('none !important')
+		expect(declsOf(`${BAR} .app-menu__current-app`).display).toBe(
+			'none !important',
+		)
+		// Every rule that shows them again steps back for a bar brand.
+		const css = fs.readFileSync(
+			path.join(ROOT, 'css/header-workplace.css'),
+			'utf8',
+		)
+		const reshow = []
+		postcss.parse(css).walkRules((rule) => {
+			rule.selectors.forEach((selector) => {
+				if (
+					/#nextcloud|\.app-menu__current-app\b/.test(selector)
+					&& rule.some((d) => d.prop === 'display' && d.value !== 'none')
+					&& !selector.includes(':not(:has(> .cn-brand-bar-host))')
+				) {
+					reshow.push(selector.replace(/\s+/g, ' '))
+				}
+			})
+		})
+		expect(reshow).toEqual([])
+	})
+
 	it("keeps Nextcloud's fallback brand while only the app navigation carries a brand", () => {
 		// @spec openspec/specs/workplace-header-brand/spec.md#requirement-every-page-falls-back-to-nextclouds-logo-and-name-req-tqwh-005
 		const css = fs.readFileSync(

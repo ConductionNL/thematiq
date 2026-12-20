@@ -90,11 +90,13 @@ start hidden, as before this change, and MUST NOT show two brands. The rules MUS
 literal.
 
 #### Scenario: Files before the script runs
+@e2e exclude covered by tests/vitest/headerWorkplace.spec.js::draws the logo and the bold app name before the apps grid until the brand script ran (vitest)
 - GIVEN a Files page with the workplace header before `js/header-brand.js` ran
 - WHEN the bar renders
 - THEN it MUST show the logo and "Files" in bold before the apps grid
 
 #### Scenario: dossiq keeps one brand
+@e2e exclude covered by tests/vitest/headerWorkplace.spec.js::keeps Nextcloud's logo and app name hidden when the bar holds nextcloud-vue's brand (vitest)
 - GIVEN a dossiq page whose bar holds `.cn-brand-bar-host`
 - WHEN the bar renders
 - THEN Nextcloud's logo and current-app name MUST stay hidden
