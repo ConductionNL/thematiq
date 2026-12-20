@@ -313,7 +313,13 @@ class FontService {
 		$id = self::ID_PREFIX . $slug;
 		$this->writeNewFile(id: $id, font: ['name' => $displayName, 'bytes' => $bytes, 'taken' => isset($manifest[$id])]);
 
-		$manifest[$id] = $this->manifestEntry(font: ['name' => $displayName, 'role' => $role, 'size' => strlen($bytes)]);
+		$manifest[$id] = [
+			'name' => $displayName,
+			'role' => $role,
+			'size' => strlen($bytes),
+			'uploadedAt' => time(),
+			'rev' => $this->bumpRevision(),
+		];
 		$this->saveManifest(manifest: $manifest);
 
 		return ['id' => $id];
@@ -344,23 +350,6 @@ class FontService {
 			throw new RuntimeException('Could not write the font file to app data storage.', 500);
 		}
 	}//end writeNewFile()
-
-	/**
-	 * The manifest entry of a font stored just now, with a fresh revision.
-	 *
-	 * @param array{name: string, role: string, size: int} $font The display name, role and file size.
-	 *
-	 * @return array{name: string, role: string, size: int, uploadedAt: int, rev: int} The entry.
-	 */
-	private function manifestEntry(array $font): array {
-		return [
-			'name' => $font['name'],
-			'role' => $font['role'],
-			'size' => $font['size'],
-			'uploadedAt' => time(),
-			'rev' => $this->bumpRevision(),
-		];
-	}//end manifestEntry()
 
 	/**
 	 * List stored fonts with their metadata.

@@ -144,7 +144,8 @@ class BrandingPackageService {
 	 *
 	 * @param array<string, mixed> $package The package as the reader returns it.
 	 *
-	 * @return array{package: array<string, mixed>, bundle: array<string, mixed>, fonts: array<string, array<string, string>>, check: array<string, mixed>, errors: array<int, array<string, mixed>>}
+	 * @return array<string, mixed> `{package, bundle, fonts, check, errors}`: the package, its converted bundle,
+	 *     the fonts to store, the dry-run result and every error found.
 	 */
 	private function prepare(array $package): array {
 		$errors = [];

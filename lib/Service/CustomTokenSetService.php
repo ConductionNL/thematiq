@@ -180,34 +180,22 @@ class CustomTokenSetService {
 		}
 
 		$warnings = $this->contrast->check(declarations: $set->declarations);
-		$this->register(id: $id, entry: $this->manifestEntry(set: $set, known: ['theming' => $theming, 'warnings' => $warnings]));
+		$entry = $this->withOptionalFields(
+			entry: [
+				'name' => $set->displayName,
+				'description' => $this->describe(description: $set->description, displayName: $set->displayName),
+				'theming' => array_merge($this->deriveTheming(declarations: $set->declarations), $theming),
+				'warnings' => $warnings,
+			],
+			optional: ['version' => $set->version, 'importWarnings' => $set->importWarnings, 'designSystem' => $set->designSystem, 'origin' => $set->origin]
+		);
+		$this->register(id: $id, entry: $entry);
 
 		return [
 			'id' => $id,
 			'warnings' => $warnings,
 		];
 	}//end store()
-
-	/**
-	 * The manifest entry of a new custom set.
-	 *
-	 * @param NewCustomTokenSet $set The set being stored.
-	 * @param array{theming: array<string, mixed>, warnings: array<int, mixed>} $known The set's own theming
-	 *     (with its logo asset) and its contrast warnings.
-	 *
-	 * @return array<string, mixed> The entry.
-	 */
-	private function manifestEntry(NewCustomTokenSet $set, array $known): array {
-		return $this->withOptionalFields(
-			entry: [
-				'name' => $set->displayName,
-				'description' => $this->describe(description: $set->description, displayName: $set->displayName),
-				'theming' => array_merge($this->deriveTheming(declarations: $set->declarations), $known['theming']),
-				'warnings' => $known['warnings'],
-			],
-			optional: ['version' => $set->version, 'importWarnings' => $set->importWarnings, 'designSystem' => $set->designSystem, 'origin' => $set->origin]
-		);
-	}//end manifestEntry()
 
 	/**
 	 * The id a new set of this name gets, refused when the name slugs to nothing or is taken.
