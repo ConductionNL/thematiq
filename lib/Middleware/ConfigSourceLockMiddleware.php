@@ -98,13 +98,22 @@ class ConfigSourceLockMiddleware extends Middleware {
 			return;
 		}
 
-		throw new ConfigSourceLockedException(
+		throw $this->locked();
+	}//end beforeController()
+
+	/**
+	 * The refusal for a write while the configuration comes from a deployment file.
+	 *
+	 * @return ConfigSourceLockedException The refusal, naming the file.
+	 */
+	private function locked(): ConfigSourceLockedException {
+		return new ConfigSourceLockedException(
 			message: $this->l10n->t(
 				'The house style is managed from deployment configuration (%s). Change it there.',
 				[(string)$this->source->sourcePath()]
 			)
 		);
-	}//end beforeController()
+	}//end locked()
 
 	/**
 	 * Whether the action only changes the admin's own session, which the lock leaves open.

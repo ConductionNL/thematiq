@@ -83,8 +83,20 @@ class ShellTokenService {
 			'logo' => $this->logoOf(id: $id),
 		];
 
-		// Everything a consumer can read is in the hash, so the revision moves
-		// when any of it does and stays put when none of it does.
+		return $this->withRevision(document: $document);
+	}//end document()
+
+	/**
+	 * The document with its revision, a hash over everything in it.
+	 *
+	 * Everything a consumer can read is in the hash, so the revision moves
+	 * when any of it does and stays put when none of it does.
+	 *
+	 * @param array<string, mixed> $document The document without a revision.
+	 *
+	 * @return array<string, mixed> The document, revision after the name.
+	 */
+	private function withRevision(array $document): array {
 		$revision = substr(hash('sha256', (string)json_encode($document)), 0, 16);
 
 		return [
@@ -95,7 +107,7 @@ class ShellTokenService {
 			'tokens' => $document['tokens'],
 			'logo' => $document['logo'],
 		];
-	}//end document()
+	}//end withRevision()
 
 	/**
 	 * The active token set, or the default set when the stored one is not a valid set.
