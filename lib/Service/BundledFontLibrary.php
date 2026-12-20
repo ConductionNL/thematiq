@@ -92,10 +92,17 @@ class BundledFontLibrary {
 	 * @spec openspec/specs/custom-fonts/spec.md#requirement-an-administrator-picks-a-font-from-an-approved-library
 	 */
 	public function families(): array {
-		if ($this->families !== null) {
-			return $this->families;
-		}
+		$this->families ??= $this->licensedFamilies();
 
+		return $this->families;
+	}//end families()
+
+	/**
+	 * The bundled families that carry a licence, by name, sorted case-insensitively.
+	 *
+	 * @return array<string, array<string, mixed>> The families.
+	 */
+	private function licensedFamilies(): array {
 		$annotations = $this->licences->annotations(appPath: $this->appPath);
 		$families = [];
 		foreach ($this->facesByFamily() as $name => $faces) {
@@ -108,10 +115,9 @@ class BundledFontLibrary {
 		}
 
 		ksort($families, SORT_STRING | SORT_FLAG_CASE);
-		$this->families = $families;
 
 		return $families;
-	}//end families()
+	}//end licensedFamilies()
 
 	/**
 	 * One approved family, or null when the library has none by that name.

@@ -140,13 +140,25 @@ class MigrateSchemaApplicationId implements IRepairStep {
 			return;
 		}
 
+		$output->info($this->summary(tally: $this->moveAll(candidates: $candidates, taken: $taken)));
+	}//end run()
+
+	/**
+	 * Move every candidate slug and count how each went.
+	 *
+	 * @param array<int, string> $candidates The slugs under the old application id.
+	 * @param array<int, string> $taken The lower-cased slugs under the new application id.
+	 *
+	 * @return array{moved: int, refused: int, kept: int} The tally.
+	 */
+	private function moveAll(array $candidates, array $taken): array {
 		$tally = ['moved' => 0, 'refused' => 0, 'kept' => 0];
 		foreach ($candidates as $slug) {
 			$tally[$this->moveSlug(slug: $slug, taken: $taken)]++;
 		}
 
-		$output->info($this->summary(tally: $tally));
-	}//end run()
+		return $tally;
+	}//end moveAll()
 
 	/**
 	 * Re-point one schema unless its slug is already taken under the new application id.
