@@ -264,20 +264,11 @@ class TokenSetService {
 
 		$catalogue = [];
 		foreach ($this->getAvailableTokenSets() as $entry) {
-			$theming = [
-				'primary_color' => ($entry['theming']['primary_color'] ?? null),
-				'background_color' => ($entry['theming']['background_color'] ?? null),
-			];
-			$logo = ($entry['theming']['logo'] ?? null);
-			if (is_string($logo) === true && $logo !== '') {
-				$theming['logo'] = $logo;
-			}
-
 			$catalogue[] = [
 				'id' => $entry['id'],
 				'name' => $entry['name'],
 				'design_system' => $entry['design_system'],
-				'theming' => $theming,
+				'theming' => $this->publicTheming(entry: $entry),
 				'wcagLevel' => $this->wcagLevels->level(appPath: $appPath, entry: $entry),
 			];
 		}//end foreach
@@ -287,6 +278,26 @@ class TokenSetService {
 
 		return $catalogue;
 	}//end getPublicCatalogue()
+
+	/**
+	 * The theming values a set publishes: its colours, and its logo when it has one.
+	 *
+	 * @param array<string, mixed> $entry The token set entry.
+	 *
+	 * @return array<string, mixed> The public theming values.
+	 */
+	private function publicTheming(array $entry): array {
+		$theming = [
+			'primary_color' => ($entry['theming']['primary_color'] ?? null),
+			'background_color' => ($entry['theming']['background_color'] ?? null),
+		];
+		$logo = ($entry['theming']['logo'] ?? null);
+		if (is_string($logo) === true && $logo !== '') {
+			$theming['logo'] = $logo;
+		}
+
+		return $theming;
+	}//end publicTheming()
 
 	/**
 	 * Check if a token set exists on the filesystem.
