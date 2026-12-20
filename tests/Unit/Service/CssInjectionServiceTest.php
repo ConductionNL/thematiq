@@ -1047,6 +1047,39 @@ class CssInjectionServiceTest extends TestCase {
 	}//end testCustomCssEmittedLastWhenEnabledAndPresent()
 
 	/**
+	 * With a theme preview active, the freeform stylesheet is linked before the
+	 * preview banner injects its own assets, so a freeform rule never gets the
+	 * last word over the banner's markup.
+	 *
+	 * @spec openspec/specs/custom-css-freeform/spec.md
+	 *
+	 * @return void
+	 */
+	public function testCustomCssIsLinkedBeforeThePreviewBannerAssets(): void {
+		$this->configureAppValues();
+		$this->designSystemService->method('getTokenSetMeta')->willReturn([]);
+		$this->designSystemService->method('getDesignSystem')->willReturn(['stylesheets' => []]);
+		$this->customCssService->method('isEnabled')->willReturn(true);
+		$this->customCssService->method('hasContent')->willReturn(true);
+
+		$styleLog = [];
+		$fontLog = [];
+		$this->previewBannerService->expects($this->once())->method('inject')->willReturnCallback(
+			function () use (&$fontLog): void {
+				$fontLog[] = 'preview-banner-assets';
+			}
+		);
+		$service = $this->buildService(styleLog: $styleLog, fontLog: $fontLog);
+		$service->inject('user');
+
+		$this->assertLessThan(
+			expected: $this->indexStartingWith(log: $fontLog, prefix: 'preview-banner-assets'),
+			actual: $this->indexStartingWith(log: $fontLog, prefix: 'runtime:css/custom-css.css'),
+			message: 'custom-css must be linked before the preview banner injects its assets.'
+		);
+	}//end testCustomCssIsLinkedBeforeThePreviewBannerAssets()
+
+	/**
 	 * An instance that never opted in loads nothing, even if a file exists.
 	 *
 	 * @spec openspec/specs/custom-css-freeform/spec.md

@@ -60,6 +60,7 @@ Load order (final, feature enabled):
   loaded
 
 #### Scenario: Freeform CSS does not affect the preview banner
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testCustomCssIsLinkedBeforeThePreviewBannerAssets (phpunit)
 
 
 - GIVEN a theme preview is active for the requesting admin
