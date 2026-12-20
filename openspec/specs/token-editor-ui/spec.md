@@ -411,6 +411,7 @@ Each design system SHALL define the typography tokens a token set may override: 
 - AND the token set's own value is used again after a reset of that row
 
 #### Scenario: Body text keeps Nextcloud's size
+@e2e exclude covered by tests/vitest/bodyTextNextcloudSize.spec.js (vitest: no shipped stylesheet moves --default-font-size off Nextcloud's value or sizes html/body text)
 - GIVEN any shipped token set is active
 - WHEN a user opens the Files app
 - THEN body text renders at Nextcloud's `--default-font-size` of 15px
