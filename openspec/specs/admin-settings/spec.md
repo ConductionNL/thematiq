@@ -544,14 +544,16 @@ path and covers the complete configuration, unlike the overrides-only download.
 - THEN the browser MUST download `nldesign-config.json` containing the full bundle
 
 #### Scenario: Successful upload refreshes panel state
+@e2e exclude applying a bundle rewrites the whole configuration of the shared e2e instance; tests/vitest/admin-bundle-preview.spec.js (vitest, 'shows what the file would change' and 'posts the previewed contents once on Apply and reloads') asserts the old -> new token set line before anything is applied, one apply request and the reload; tests/Unit/Service/ConfigBundleServiceTest.php proves the import writes the values the reloaded panel renders.
 
 - GIVEN a valid bundle whose token set differs from the live one
 - WHEN the admin uploads it
 - THEN the dialog MUST name the old and the new token set before anything is applied
-- AND after Apply and the refresh the dropdown, toggles, exclusion list, and token editor MUST
-  show the imported values
+- AND after Apply the page MUST reload, so the dropdown, toggles, exclusion list, and token
+  editor are rendered from the imported values
 
 #### Scenario: Failed upload shows the full error listing and changes nothing
+@e2e exclude the bundle validator's 400 is produced by the server only for a crafted file; tests/vitest/admin-bundle-preview.spec.js (vitest, 'lists every section error of a refused bundle') asserts the listing, no dialog, no apply request and no reload, so every control keeps its pre-upload value; the server side is tests/Unit/Service/ConfigBundleServiceTest.php.
 
 - GIVEN a bundle with a hard validation error in one section
 - WHEN the admin uploads it
