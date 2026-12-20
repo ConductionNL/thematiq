@@ -23,8 +23,8 @@
  *
  * MEASURED COVERAGE (a test recomputes these from token-sets.json and
  * css/tokens/, and fails when they drift):
- *   coverage: listed=74 roleLayer=55 nldesignOnly=17 denhaagComponents=27
- * Of the listed sets, 55 carry the full `--utrecht-*` role layer, 17 declare
+ *   coverage: listed=74 roleLayer=55 nldesignOnly=16 denhaagComponents=27
+ * Of the listed sets, 55 carry the full `--utrecht-*` role layer, 16 declare
  * only `--nldesign-*`, and 27 declare Den Haag component properties. Two sets
  * declare a case card property of their own, `cunningham` and `denhaag`; the
  * Den Haag section at the end of this block gives every other set one, and
@@ -638,9 +638,11 @@
 		--nldesign-color-text-muted,
 		#75758a
 	);
+	/* A board may edge its secondary button lighter than its primary colour
+	 * (conduction: cobalt-300 around a cobalt label); unset, the primary. */
 	--utrecht-button-secondary-action-border-color: var(
-		--nldesign-color-primary,
-		#1b1b23
+		--nldesign-website-button-secondary-border-color,
+		var(--nldesign-color-primary, #1b1b23)
 	);
 	--utrecht-button-secondary-action-hover-background-color: var(
 		--nldesign-color-primary-light,
@@ -1014,11 +1016,20 @@
 		var(--utrecht-alert-border-width)
 	);
 	--utrecht-button-border-width: var(--nldesign-website-control-border-width, 1px);
-	--utrecht-button-font-size: var(--nldesign-website-control-font-size, 16px);
+	/* A board may draw its buttons smaller than its text boxes (commonground:
+	 * 14px buttons, 44px high, beside 15px fields); unset, a button follows
+	 * the control size and keeps the 48px pointer target. */
+	--utrecht-button-font-size: var(
+		--nldesign-website-button-font-size,
+		var(--nldesign-website-control-font-size, 16px)
+	);
 	--utrecht-button-font-weight: var(--nldesign-website-button-font-weight, 700);
 	--utrecht-button-icon-size: 24px;
 	--utrecht-button-line-height: 150%;
-	--utrecht-button-min-block-size: 48px;
+	--utrecht-button-min-block-size: var(
+		--nldesign-website-button-min-block-size,
+		48px
+	);
 	--utrecht-button-min-inline-size: 48px;
 	--utrecht-button-padding-block-end: var(
 		--nldesign-website-button-padding-block,
@@ -1243,9 +1254,14 @@
 	 *   --nldesign-website-control-font-size               the text in buttons, text
 	 *                                                      boxes and selects
 	 *   --nldesign-website-control-min-block-size          a text box's height
-	 *   --nldesign-website-button-padding-block            a button's padding above
+	 *   --nldesign-website-button-font-size                a button's text (else the
+ *                                                      control font size)
+ *   --nldesign-website-button-min-block-size           a button's least height
+ *   --nldesign-website-button-padding-block            a button's padding above
 	 *                                                      and below its label
 	 *   --nldesign-website-button-padding-inline           and beside it
+	 *   --nldesign-website-button-secondary-border-color   a secondary button's edge
+	 *                                                      (else the primary colour)
 	 *   --nldesign-website-badge-border-radius             a data badge (a status tag)
 	 *   --nldesign-website-badge-font-size                 its text size
 	 *   --nldesign-website-badge-line-height               its line (sets its height)
@@ -1386,6 +1402,12 @@
 	 */
 	--thematiq-website-page-max-width: var(--nldesign-website-page-max-width);
 	--thematiq-website-page-gutter: var(--nldesign-website-page-gutter);
+	/* The own area's lede under the page title: its size and its distance
+	 * under the title (portaliq .pq-account__lede). */
+	--thematiq-website-page-lede-font-size: var(
+		--nldesign-website-page-lede-font-size
+	);
+	--thematiq-website-page-lede-gap: var(--nldesign-website-page-lede-gap);
 	--thematiq-website-band-max-width: var(--nldesign-website-band-max-width);
 	--thematiq-website-header-max-width: var(--nldesign-website-header-max-width);
 	--thematiq-website-header-gutter: var(--nldesign-website-header-gutter);
@@ -1463,11 +1485,31 @@
 	/* The designed header and footer (portaliq, boards kvk/PtHeader and
 	   kvk/PtFooter): lockup, utility bar, navigation and footer measures. The
 	   portal reads them by name; no fallback. */
+	/* The portal's eyebrow (portaliq css/site-theme.css: the sign-in panel
+	   line and badges, the header label over the name): a set may give it a
+	   face, a size and a colour. The portal reads them by name; no fallback. */
+	--thematiq-website-eyebrow-font-family: var(
+		--nldesign-website-eyebrow-font-family
+	);
+	--thematiq-website-eyebrow-font-size: var(--nldesign-website-eyebrow-font-size);
+	--thematiq-website-eyebrow-color: var(--nldesign-website-eyebrow-color);
 	--thematiq-website-footer-heading-font-family: var(
 		--nldesign-website-footer-heading-font-family
 	);
 	--thematiq-website-footer-heading-font-size: var(
 		--nldesign-website-footer-heading-font-size
+	);
+	--thematiq-website-footer-heading-font-weight: var(
+		--nldesign-website-footer-heading-font-weight
+	);
+	--thematiq-website-footer-heading-color: var(
+		--nldesign-website-footer-heading-color
+	);
+	--thematiq-website-footer-heading-letter-spacing: var(
+		--nldesign-website-footer-heading-letter-spacing
+	);
+	--thematiq-website-footer-heading-text-transform: var(
+		--nldesign-website-footer-heading-text-transform
 	);
 	--thematiq-website-footer-padding-block-start: var(
 		--nldesign-website-footer-padding-block-start
@@ -1857,8 +1899,14 @@
 	--thematiq-website-account-task-title-font-weight: var(
 		--nldesign-website-account-task-title-font-weight
 	);
+	--thematiq-website-account-title-letter-spacing: var(
+		--nldesign-website-account-title-letter-spacing
+	);
 	--thematiq-website-account-title-line-height: var(
 		--nldesign-website-account-title-line-height
+	);
+	--thematiq-website-account-title-size: var(
+		--nldesign-website-account-title-size
 	);
 	--thematiq-website-band-full-bleed: var(--nldesign-website-band-full-bleed);
 	--thematiq-website-block-button-height: var(
@@ -1866,6 +1914,41 @@
 	);
 	--thematiq-website-block-button-outlined-height: var(
 		--nldesign-website-block-button-outlined-height
+	);
+	--thematiq-website-footer-brand-column-width: var(
+		--nldesign-website-footer-brand-column-width
+	);
+	--thematiq-website-footer-column-gap: var(--nldesign-website-footer-column-gap);
+	--thematiq-website-table-head-font-family: var(
+		--nldesign-website-table-head-font-family
+	);
+	--thematiq-website-table-head-letter-spacing: var(
+		--nldesign-website-table-head-letter-spacing
+	);
+	--thematiq-website-table-head-line-height: var(
+		--nldesign-website-table-head-line-height
+	);
+	--thematiq-website-table-cell-padding-inline: var(
+		--nldesign-website-table-cell-padding-inline
+	);
+	--thematiq-website-note-inverse-icon-height: var(
+		--nldesign-website-note-inverse-icon-height
+	);
+	--thematiq-website-note-inverse-icon-shape: var(
+		--nldesign-website-note-inverse-icon-shape
+	);
+	--thematiq-website-table-title-color: var(--nldesign-website-table-title-color);
+	--thematiq-website-table-title-font-size: var(
+		--nldesign-website-table-title-font-size
+	);
+	--thematiq-website-table-title-font-weight: var(
+		--nldesign-website-table-title-font-weight
+	);
+	--thematiq-website-table-title-min-block-size: var(
+		--nldesign-website-table-title-min-block-size
+	);
+	--thematiq-website-table-title-padding-inline: var(
+		--nldesign-website-table-title-padding-inline
 	);
 	--thematiq-website-footer-contact-font-size: var(
 		--nldesign-website-footer-contact-font-size

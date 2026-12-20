@@ -133,6 +133,17 @@
    Every colour is a token of the set; the file loads with the baarn set
    only, so no other set changes. */
 :root {
+	--thematiq-nav-icon-size: 20px;
+	--thematiq-nav-icon-fixed: 1;
+	--thematiq-nav-caption-fixed: 1;
+	--thematiq-nav-link-fixed: 1;
+	--thematiq-nav-column-fixed: 1;
+	--thematiq-nav-toggle-hidden: 1;
+	--thematiq-nav-inset: 10px;
+	--thematiq-nav-font-size: 15px;
+	--thematiq-nav-new-sized: 1;
+	--thematiq-nav-new-height: 42px;
+	--thematiq-nav-new-radius: 0;
 	--baarn-navigation-active-color: var(--baarn-color-gold-ink);
 
 	/* The board's caption grey (#6F6F6F, 5.0:1 on white): a step lighter
@@ -219,44 +230,19 @@ body:not(#body-login) {
 }
 
 :is(#content, #content-vue) #app-navigation-vue {
-	--app-navigation-padding: 0px;
 	--cn-nav-card-background: var(
 		--nldesign-component-content-surface-background-color
 	);
 	--cn-nav-card-radius: 0px;
-
-	box-sizing: border-box;
-	gap: 20px;
-	padding: 20px 14px;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .app-navigation__search,
-:is(#content, #content-vue) #app-navigation-vue .app-navigation__body,
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-list {
-	padding: 0 !important;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-list {
-	gap: 2px;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation__search:empty,
-:is(#content, #content-vue) #app-navigation-vue .app-navigation__body:empty {
-	display: none;
-}
-
-/* The create button: 42px, square, 15px regular. */
-:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__primary-action {
-	padding: 0;
-}
+/* The create button: 42px, square (the shared --thematiq-nav-new-sized rule,
+   tokens in :root above), 15px regular. */
 
 :is(#content, #content-vue)
 	#app-navigation-vue
 	:is(.cn-app-nav__primary-action, .app-navigation-new)
 	.button-vue {
-	height: 42px !important;
-	min-height: 42px !important;
-	border-radius: 0 !important;
 	font-size: 15px;
 	font-weight: 400 !important;
 }
@@ -271,37 +257,12 @@ body:not(#body-login) {
 }
 
 /* A group caption: 6px above its first entry, 20px under the group before. */
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
-	display: block !important;
-	flex-shrink: 0;
-	height: auto !important;
-	margin-top: 18px;
-	padding: 0 10px 4px;
-}
-
-:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation__body, .app-navigation-list)
-	> .app-navigation-caption:first-child,
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-list__highlight
-	+ .app-navigation-caption {
-	margin-top: 0;
-}
 
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
-	--nldesign-color-on-surface: var(--nldesign-color-text-muted);
+	--thematiq-nav-caption-color: var(--baarn-navigation-caption-color);
+	--thematiq-nav-caption-tracking: 0.06em;
 
-	overflow: hidden;
-	color: var(--baarn-navigation-caption-color) !important;
 	font-family: var(--nldesign-font-family) !important;
-	font-size: 12px !important;
-	font-weight: 600 !important;
-	letter-spacing: 0.06em !important;
-	text-overflow: ellipsis;
-	text-transform: uppercase;
-	white-space: nowrap;
 	display: block !important;
 	height: auto !important;
 	min-height: 0 !important;
@@ -359,41 +320,13 @@ body:not(#body-login) {
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
-	gap: 12px;
-	padding-inline: 10px 0 !important;
-	font-size: 14px !important;
 	font-weight: 500;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon {
-	flex: 0 0 20px;
-	width: 20px !important;
-	min-width: 20px !important;
-	height: auto;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-icon svg {
-	width: 20px;
-	height: 20px;
-}
-
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
-	padding: 0;
 	font-size: 14px !important;
 	font-weight: inherit;
 	line-height: 34px;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__utils {
-	margin: 0 !important;
-	padding: 0 10px 0 0 !important;
-}
-
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-entry__counter-wrapper {
-	margin: 0 !important;
-	padding: 0 !important;
 }
 
 /* The entry you are on: the soft wash, its label and icon in the deep gold. */
@@ -544,15 +477,6 @@ body:not(#body-login) {
 	#app-navigation-vue
 	.cn-app-nav__footer-list--after-settings {
 	margin-top: -18px;
-}
-
-/* The boards draw no button that folds the navigation away on a wide
-   screen; below 1024px, where Nextcloud slides it in and out, it stays. */
-@media (min-width: 1024px) {
-	:is(#content, #content-vue) .app-navigation-toggle-wrapper,
-	:is(#content, #content-vue) .app-navigation .app-navigation-toggle {
-		display: none !important;
-	}
 }
 
 /* 5. THE APPS MENU (board AppMenu with ds=baarn, measured 4 Dec 2026 in

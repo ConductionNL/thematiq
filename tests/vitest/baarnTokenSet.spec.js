@@ -558,15 +558,23 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 	}
 
 	it('draws the column 14px in with a rule on its end, so entries are 235px', () => {
-		expect(rule('#app-navigation-vue {')).toMatch(/padding:\s*20px 14px;/)
+		expect(OVERRIDES).toMatch(/--thematiq-nav-column-fixed:\s*1;/)
 		expect(rule('#app-navigation-vue.app-navigation {')).toMatch(
 			/border-inline-end:\s*1px solid var\(--color-border\)/,
 		)
 	})
 
 	it('squares the create button, the entries, the settings row and the counts', () => {
-		expect(rule('.button-vue {\n\theight: 42px')).toMatch(
-			/border-radius:\s*0 !important;/,
+		// The create button through the shared --thematiq-nav-new-sized rule
+		// (tests/vitest/navNewSized.spec.js): 42px, square.
+		expect(read('css/token-overrides/baarn.css')).toMatch(
+			/--thematiq-nav-new-sized:\s*1;/,
+		)
+		expect(read('css/token-overrides/baarn.css')).toMatch(
+			/--thematiq-nav-new-height:\s*42px;/,
+		)
+		expect(read('css/token-overrides/baarn.css')).toMatch(
+			/--thematiq-nav-new-radius:\s*0;/,
 		)
 		expect(
 			rule(':is(.app-navigation-entry, .app-navigation-entry-link) {'),
@@ -582,7 +590,7 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 	it('sets entries at 34px in 14px medium and the button at regular weight', () => {
 		expect(rule('.app-navigation-entry-link {')).toMatch(/font-weight:\s*500;/)
 		expect(rule('.app-navigation-entry__name {')).toMatch(/line-height:\s*34px;/)
-		expect(rule('.button-vue {\n\theight: 42px')).toMatch(
+		expect(rule('.button-vue {\n\tfont-size: 15px')).toMatch(
 			/font-weight:\s*400 !important;/,
 		)
 	})
@@ -608,7 +616,7 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 
 	it("captions in the board's grey, AA on white, and in the muted text in the dark", () => {
 		expect(rule('.app-navigation-caption__name {')).toMatch(
-			/color:\s*var\(--baarn-navigation-caption-color\) !important;/,
+			/--thematiq-nav-caption-color:\s*var\(--baarn-navigation-caption-color\);/,
 		)
 		const grey = section.match(
 			/--baarn-navigation-caption-color:\s*(#[0-9a-f]{6});/i,

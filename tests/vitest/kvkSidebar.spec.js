@@ -75,8 +75,8 @@ describe('the KVK sidebar', () => {
 
 	it('draws section labels in 12px 500 capitals in the subtle grey', () => {
 		const caption = block('.app-navigation-caption__name')
-		expect(caption).toMatch(/font-weight: 500 !important;/)
-		expect(caption).toMatch(/letter-spacing: 0.06em;/)
+		expect(caption).toMatch(/--thematiq-nav-caption-weight: 500;/)
+		expect(caption).toMatch(/--thematiq-nav-caption-tracking: 0.06em;/)
 		expect(caption).toMatch(/text-transform: uppercase;/)
 		expect(caption).toMatch(/var\(--kvk-basis-color-default-color-subtle\)/)
 	})
@@ -98,18 +98,15 @@ describe('the KVK sidebar', () => {
 	})
 
 	it('draws the column rule once and the labels 42px into the row', () => {
-		const column = [...sheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(
-			([, sel]) =>
-				sel.trim() === ':is(#content, #content-vue) #app-navigation-vue',
-		)
-		expect(column[2]).toMatch(/padding: 20px 14px;/)
-		expect(column[2]).not.toMatch(/border-inline-end/)
+		// The column's inset is the shared nav-column rule; kvk sets the flag and its 22px gap.
+		expect(sheet).toMatch(/--thematiq-nav-column-fixed: 1;/)
+		expect(sheet).toMatch(/--thematiq-nav-column-gap: 22px;/)
 		expect(block('.app-navigation:has(#app-navigation-vue)')).toMatch(
 			/border-inline-end: 1px solid/,
 		)
-		expect(block('#app-navigation-vue .app-navigation-entry-link')).toMatch(
-			/gap: 14px;/,
-		)
+		// The entry's start inset and label size are the shared nav-link tokens.
+		expect(sheet).toMatch(/--thematiq-nav-inset: 10px;/)
+		expect(sheet).toMatch(/--thematiq-nav-font-size: 15px;/)
 		expect(
 			block(
 				"[data-testid='cn-nav-settings'] > :first-child .button-vue__wrapper",

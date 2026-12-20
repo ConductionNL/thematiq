@@ -193,7 +193,7 @@ describe('Tables sheet', () => {
 	it('keeps the phone navigation toggle on screen: the closed column hides by its own 264px', () => {
 		expect(
 			ending('.app-tables .app-navigation--closed')['margin-inline-start'],
-		).toBe('-264px')
+		).toBe('calc(-1 * var(--thematiq-app-navigation-width, 264px))')
 		expect(
 			ending('.app-navigation--closed .app-navigation-toggle-wrapper')
 				.transform,
