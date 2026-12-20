@@ -92,21 +92,27 @@ class TokenDeprecationController extends Controller {
 		$token = trim((string)$this->request->getParam('token', ''));
 		$old = ($this->sources->deprecations->list()[$token] ?? null);
 		try {
-			$record = $this->sources->deprecations->deprecate(
-				token: $token,
-				input: [
-					'severity' => $this->request->getParam('severity', ''),
-					'replacement' => $this->request->getParam('replacement', ''),
-					'removalDate' => $this->request->getParam('removalDate', ''),
-					'message' => $this->request->getParam('message', ''),
-				]
-			);
+			$record = $this->sources->deprecations->deprecate(token: $token, input: $this->deprecationInput());
 		} catch (InvalidArgumentException $e) {
 			return $this->refused(exception: $e);
 		}
 
 		return $this->changed(token: $token, old: $old, new: $record);
 	}//end save()
+
+	/**
+	 * The deprecation fields of the request.
+	 *
+	 * @return array<string, mixed> Severity, replacement, removal date and message.
+	 */
+	private function deprecationInput(): array {
+		return [
+			'severity' => $this->request->getParam('severity', ''),
+			'replacement' => $this->request->getParam('replacement', ''),
+			'removalDate' => $this->request->getParam('removalDate', ''),
+			'message' => $this->request->getParam('message', ''),
+		];
+	}//end deprecationInput()
 
 	/**
 	 * Withdraw a deprecation.

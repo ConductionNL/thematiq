@@ -133,18 +133,33 @@ class OpenApiController extends Controller {
 			return $cached;
 		}
 
+		$body = $this->freshBody(path: $path, version: $version);
+		if ($body !== null) {
+			$this->cache->set(key: $key, value: $body, ttl: 3600);
+		}
+
+		return $body;
+	}//end encodedDocument()
+
+	/**
+	 * Read and encode the document, stamped with the installed app version.
+	 *
+	 * @param string $path The openapi.json path.
+	 * @param string $version The installed app version.
+	 *
+	 * @return string|null The body, or null when the file does not parse.
+	 */
+	private function freshBody(string $path, string $version): ?string {
 		$document = $this->document(path: $path);
 		if ($document === null) {
 			return null;
 		}
 
 		$document->info->version = $version;
-		// The same flags JSONResponse renders with, so the body is byte-for-byte what it served.
-		$body = (string)json_encode($document, JSON_HEX_TAG);
-		$this->cache->set(key: $key, value: $body, ttl: 3600);
 
-		return $body;
-	}//end encodedDocument()
+		// The same flags JSONResponse renders with, so the body is byte-for-byte what it served.
+		return (string)json_encode($document, JSON_HEX_TAG);
+	}//end freshBody()
 
 	/**
 	 * The installed OpenAPI document, decoded with empty JSON objects kept as objects.
