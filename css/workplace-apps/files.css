@@ -524,9 +524,10 @@
 	color: var(--tq-files-ink-soft) !important;
 }
 
-/* The sidebar: 400px, white, a hairline at its left. */
+/* The sidebar: a hairline at its left. Its width (400px) comes from the
+ * shared #app-sidebar-vue rule in workplace-layout.css, so a set's
+ * --thematiq-sidebar-width reaches Files too. */
 :is(#content, #content-vue).app-files #app-sidebar-vue {
-	width: 400px !important;
 	border-left: 1px solid var(--tq-files-edge) !important;
 }
 

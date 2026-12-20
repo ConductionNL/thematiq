@@ -77,7 +77,7 @@ describe("every app's sidebar has one width", () => {
 		expect(idCount('.cn-look-board:has(.cn-index-page) > .app-sidebar')).toBe(0)
 	})
 
-	it.each(['mail', 'calendar', 'deck'])(
+	it.each(['mail', 'calendar', 'deck', 'files'])(
 		'the %s sheet sets no sidebar width or inner padding',
 		(app) => {
 			const own = rulesOf(`css/workplace-apps/${app}.css`).filter(
