@@ -109,6 +109,17 @@ describe.each([
 		}
 	})
 
+	it("draws every placeholder in the theme's placeholder colour", () => {
+		const colour = rules.filter(
+			(r) =>
+				r.selector === '::placeholder'
+				&& /color:\s*var\(--nldesign-color-placeholder-dark\)\s*!important/.test(
+					r.body,
+				),
+		)
+		expect(colour).toHaveLength(1)
+	})
+
 	it('needs no counter-rule that hides a placeholder with !important', () => {
 		const hidden = rules.filter(
 			(r) =>
