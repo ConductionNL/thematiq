@@ -286,6 +286,39 @@ describe('admin.js: applying a set with another top bar', () => {
 			expect(carried()).toBe('Applied. Nextcloud theming updated. ' + RELOADED)
 		})
 
+		/**
+		 * @spec openspec/specs/theming-sync-dialog/spec.md#dialog-reached-after-the-apply-dialog
+		 * @spec openspec/specs/token-set-apply-dialog/spec.md#theming-sync-follows
+		 */
+		it('runs the theming sync from the apply confirm itself, with no second dialog and no reload', async () => {
+			await load({
+				from: 'conduction-new',
+				scripts: WORKPLACE_SCRIPTS,
+				layouts: { 'conduction-new': WORKPLACE, epe: WORKPLACE },
+				routes: [VALUES_CHANGE],
+				theming: { epe: { primary_color: '#123456' } },
+			})
+			await choose('epe')
+			const sync = applyDialog().querySelector('#nldesign-apply-theming-check')
+			expect(sync, 'the sync section should be in the dialog').not.toBeNull()
+			expect(sync.checked, 'the sync is ticked by default').toBe(true)
+			await confirmApply()
+
+			const order = (fragment, method) =>
+				requests.findIndex(
+					(r) => r.url.indexOf(fragment) !== -1 && r.method === method,
+				)
+			expect(order('/settings/tokenset', 'POST')).not.toBe(-1)
+			expect(order('/settings/theming', 'POST')).toBeGreaterThan(
+				order('/settings/tokenset', 'POST'),
+			)
+			expect(applyDialog()).toBeNull()
+			expect(
+				document.getElementById('nldesign-theming-dialog-overlay'),
+			).toBeNull()
+			expect(reload).not.toHaveBeenCalled()
+		})
+
 		it('applies in place between two sets with the same top bar', async () => {
 			await load({
 				from: 'conduction-new',

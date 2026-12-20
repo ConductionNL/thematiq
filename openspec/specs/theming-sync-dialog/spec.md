@@ -87,15 +87,18 @@ The system MUST provide a `POST /settings/theming` endpoint that updates Nextclo
 - AND no files SHALL be uploaded
 
 ### Requirement: Confirmation Dialog After Token Set Change
-The system MUST display the confirmation dialog after a token set with theming metadata has been
-saved, whichever path saved it: the apply dialog's confirm (token diffs present), `saveTokenSet()`
-(no token diffs), and publish mode for both. It MUST show only the fields that differ.
+The system MUST offer the theming sync after a token set with theming metadata has been saved,
+whichever path saved it: as the theming section of the apply dialog when that dialog is shown
+(token diffs present), as the standalone dialog after `saveTokenSet()` (no token diffs), and in
+publish mode for both. It MUST show only the fields that differ.
 
 #### Scenario: Dialog reached after the apply dialog
+@e2e exclude the jsdom run drives admin.js's own apply flow end to end; tests/vitest/admin-apply-top-bar-reload.spec.js (vitest, 'runs the theming sync from the apply confirm itself') asserts the order of the requests, that no second dialog opens and that the page does not reload.
 - GIVEN the admin selects a set with theming metadata whose tokens differ from the current values
-- WHEN the apply dialog opens and the admin confirms it
+- WHEN the apply dialog opens and the admin confirms it with its theming section ticked
 - THEN the overrides MUST be written, the set saved and applied to the page
-- AND the theming-sync dialog MUST then open for the same set
+- AND the theming sync MUST then run for the same set from that same confirm (see "The Sync Rides
+  On The Apply Confirm"); no second dialog opens
 - AND no page reload MUST occur between the two
 
 #### Scenario: Dialog reached from publish
