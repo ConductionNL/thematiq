@@ -1447,9 +1447,13 @@
 
 /* THE CARD TITLE MARK (boards conduction/LpToday, LpCommercial and the other
    Lp boards, light and dark: .cn-wh h2 .cn-hex). A launchpad card in the
-   board look carries a 12 by 14 KNVB-orange hex 10px before its title. The
-   mark is decoration: a pseudo-element, so screen readers keep the title
-   alone. */
+   board look carries a 12 by 14 KNVB-orange hex 10px before its title, but
+   only while it holds something that needs the reader's action (a task past
+   due, a new ticket, unread mail): the card then carries
+   cn-widget-wrapper--needs-action (nextcloud-vue) or sits in a
+   launchpad-widget--needs-action (Ruben, 20 Dec 2026). The mark is
+   decoration: a pseudo-element, so screen readers keep the title alone, and
+   the card's own content says what needs doing. */
 :root
 	body
 	.cn-look-board
@@ -1465,6 +1469,13 @@
 	body
 	.cn-look-board
 	.launchpad-container
+	.cn-widget-wrapper--nc-dashboard.cn-widget-wrapper--needs-action
+	.cn-widget-wrapper__title::before,
+:root
+	body
+	.cn-look-board
+	.launchpad-container
+	.launchpad-widget--needs-action
 	.cn-widget-wrapper--nc-dashboard
 	.cn-widget-wrapper__title::before {
 	content: '';

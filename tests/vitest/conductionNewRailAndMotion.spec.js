@@ -415,12 +415,18 @@ describe('conduction-new launchpad Today light card label', () => {
 describe('conduction-new launchpad card title mark', () => {
 	const title =
 		':root body .cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__title'
-	it('draws a 12 by 14 KNVB-orange hex 10px before a board card title', () => {
+	it('draws a 12 by 14 KNVB-orange hex 10px before the title of a card that needs action', () => {
 		const flatSel = (s) => s.replace(/\s+/g, ' ')
 		const row = declsFor((s) => flatSel(s) === title)
 		expect(row.display).toBe('flex')
 		expect(row.gap).toBe('10px')
-		const mark = declsFor((s) => flatSel(s) === `${title}::before`)
+		// Only on a card that needs the reader's action (Ruben, 20 Dec 2026).
+		expect(declsFor((s) => flatSel(s) === `${title}::before`)).toEqual({})
+		const gated = [
+			':root body .cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard.cn-widget-wrapper--needs-action .cn-widget-wrapper__title::before',
+			':root body .cn-look-board .launchpad-container .launchpad-widget--needs-action .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__title::before',
+		].join(', ')
+		const mark = declsFor((s) => flatSel(s).replace(/,\s*/g, ', ') === gated)
 		expect([mark.width, mark.height]).toEqual(['12px', '14px'])
 		expect(mark.background).toBe('var(--c-orange-knvb)')
 		expect(mark.content).toBe("''")
