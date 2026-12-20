@@ -132,6 +132,7 @@
 	--conduction-new-bar-field: var(--c-white);
 	--conduction-new-bar-field-ink: var(--c-cobalt-900);
 	--conduction-new-bar-field-muted: var(--c-cobalt-400);
+	--conduction-new-bar-field-hover: var(--c-cobalt-50);
 	--conduction-new-bar-create: var(--c-coral-600);
 	--conduction-new-bar-create-ink: var(--c-white);
 	--conduction-new-bar-badge: var(--c-white);
@@ -474,13 +475,14 @@
 /* The search: a white 40px field with a cobalt-600 edge and 6px corners.
    Its box is the shared --thematiq-search-* rule (header-workplace.css,
    border-box, so 40px is the whole field), the tokens sit in the :root block
-   above. The buttons Nextcloud puts in and on the field (filter, clear, the
-   folded phone trigger) take the same tokens; the colour is the brand's. */
+   above. The folded phone trigger takes the same tokens; the colour is the
+   brand's. The filter and clear buttons Nextcloud 35 puts INSIDE the focused
+   field are not boxes of their own: they draw only their icon (below). */
 :root
 	body:not(#body-login)
 	#header:not(#x)
 	.unified-search-menu
-	:is(.header-menu__trigger, button, .unified-search-input__field) {
+	:is(.header-menu__trigger, .unified-search-input__field) {
 	height: var(--thematiq-search-height) !important;
 	min-height: var(--thematiq-search-height) !important;
 	border: var(--thematiq-search-border) !important;
@@ -503,6 +505,82 @@
 
 :root body:not(#body-login) #header:not(#x) .unified-search-input__icon {
 	background-color: var(--conduction-new-bar-field-muted) !important;
+}
+
+/* The focused field's filter and clear buttons: a 32px icon on the white
+   field, no edge and no fill of their own, the icon in the field's muted ink
+   (the bar's white ink would vanish on the white field). */
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.unified-search-input__field
+	:is(.unified-search-input__filter, .unified-search-input__clear) {
+	--button-size: 32px;
+
+	width: 32px !important;
+	min-width: 32px !important;
+	height: 32px !important;
+	min-height: 32px !important;
+	border: 0 !important;
+	border-radius: 4px !important;
+	background-color: transparent !important;
+	color: var(--conduction-new-bar-field-muted) !important;
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.unified-search-input__field
+	:is(.unified-search-input__filter, .unified-search-input__clear):hover {
+	background-color: var(--conduction-new-bar-field-hover) !important;
+}
+
+/* `#header *` (the NL Design header sheet) paints every descendant in the
+   bar's white ink, so the icons in the white field (the magnifier, filter
+   and clear) take the field's muted ink on themselves as well. */
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.unified-search-input__field
+	:is(
+		.unified-search-input__resting,
+		.unified-search-input__filter,
+		.unified-search-input__clear
+	)
+	* {
+	color: var(--conduction-new-bar-field-muted) !important;
+}
+
+/* One focus ring on the search: the field draws the bar's orange ring while
+   its input has focus (click, Tab, Ctrl+K); the input inside draws none and
+   no cobalt halo, so no dark box sits around the white field. The filter and
+   clear buttons ring inside the field. */
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.unified-search-input__field
+	.unified-search-input__input:is(:focus, :focus-visible) {
+	outline: none !important;
+	box-shadow: none !important;
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.unified-search-input__field:has(.unified-search-input__input:focus) {
+	outline: 2px solid var(--conduction-new-bar-focus) !important;
+	outline-offset: 2px;
+	box-shadow: none !important;
+}
+
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.unified-search-input__field
+	:is(.unified-search-input__filter, .unified-search-input__clear):focus-visible {
+	outline: 2px solid var(--conduction-new-bar-focus) !important;
+	outline-offset: -2px;
+	box-shadow: none !important;
 }
 
 :root body:not(#body-login) #header:not(#x) .unified-search-menu input {
