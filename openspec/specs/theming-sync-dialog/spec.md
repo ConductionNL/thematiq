@@ -202,8 +202,8 @@ set has no logo, and "unchanged" is wrong for stock.
 
 ### Requirement: The Sync Rides On The Apply Confirm
 When the apply dialog is shown, the theming sync MUST be a section of that dialog — a checkbox,
-checked by default, reading "Also update Nextcloud theming (login page, e-mails, mobile apps)"
-(or "Also reset Nextcloud theming to its defaults …" for the stock set) above the same
+checked by default, reading "Also update the Nextcloud theme" (or "Also reset the Nextcloud
+theme to the default" for the stock set), with a hint naming where it shows, above the same
 Setting / Current / Proposed rows the standalone dialog shows — and confirming the apply dialog
 MUST run the sync when the box is checked. A second modal MUST NOT open after the apply dialog.
 The standalone dialog MUST remain for the path where the apply dialog has no token changes to
@@ -224,9 +224,10 @@ one shared computation so they cannot disagree.
 - THEN the set SHALL be applied and core theming SHALL be left untouched
 
 #### Scenario: Switching to stock with token changes
+@e2e exclude a reset changes core theming for every other test on the shared instance; tests/vitest/admin-apply-top-bar-reload.spec.js (vitest, 'switching to stock offers the reset in the apply dialog') asserts the section, its rows and the `reset=1` request after the swap, with no second dialog.
 - GIVEN OpenWOO's colours and logo are synced and the admin selects `nextcloud`
 - WHEN the apply dialog opens
-- THEN the section SHALL read "Also reset Nextcloud theming to its defaults …" with rows for the
+- THEN the section SHALL read "Also reset the Nextcloud theme to the default" with rows for the
   customised values
 - AND confirming SHALL call `POST /settings/theming` with `reset=1` after the swap
 

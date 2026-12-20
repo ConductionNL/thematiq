@@ -68,7 +68,7 @@ function installFetchRouter(routes) {
 	requests = []
 	global.fetch = vi.fn((url, options) => {
 		const method = (options && options.method) || 'GET'
-		requests.push({ url, method })
+		requests.push({ url, method, body: options && options.body })
 		const route = routes.find(
 			(candidate) =>
 				url.indexOf(candidate[0]) !== -1
@@ -104,6 +104,7 @@ const click = (element) =>
  * @param {object} [page.theming] The token sets' theming, by id.
  * @param {string} [page.extraHtml] More markup in the settings section.
  * @param {object|null} [page.activePreview] The session's preview the page was rendered with.
+ * @param {object} [page.designSystems] The token sets' design system, by id.
  */
 async function load({
 	from,
@@ -113,6 +114,7 @@ async function load({
 	theming = {},
 	extraHtml = '',
 	activePreview = null,
+	designSystems = {},
 }) {
 	global.t = (app, text, params) =>
 		params === undefined
@@ -136,7 +138,13 @@ async function load({
 		{ id: 'epe', name: 'Gemeente Epe' },
 		{ id: 'custom-x', name: 'Own set' },
 		{ id: 'nextcloud', name: 'Nextcloud (Base)' },
-	].map((set) => (theming[set.id] ? { ...set, theming: theming[set.id] } : set))
+	]
+		.map((set) => (theming[set.id] ? { ...set, theming: theming[set.id] } : set))
+		.map((set) =>
+			designSystems[set.id]
+				? { ...set, design_system: designSystems[set.id] }
+				: set,
+		)
 	global.OCP = {
 		InitialState: {
 			loadState: (app, key, fallback) =>
@@ -350,6 +358,61 @@ describe('admin.js: applying a set with another top bar', () => {
 			expect(order('/settings/theming', 'POST')).toBeGreaterThan(
 				order('/settings/preview/publish', 'POST'),
 			)
+			expect(
+				document.getElementById('nldesign-theming-dialog-overlay'),
+			).toBeNull()
+		})
+
+		/**
+		 * @spec openspec/specs/theming-sync-dialog/spec.md#switching-to-stock-with-token-changes
+		 */
+		it('switching to stock offers the reset in the apply dialog and resets after the swap', async () => {
+			await load({
+				from: 'epe',
+				scripts: WORKPLACE_SCRIPTS,
+				layouts: { epe: WORKPLACE, nextcloud: WORKPLACE },
+				designSystems: { nextcloud: 'none' },
+				routes: [
+					VALUES_CHANGE,
+					[
+						'/settings/theming',
+						{
+							primary_color: '#123456',
+							background_color: '#654321',
+							has_custom_logo: true,
+						},
+						'GET',
+					],
+				],
+			})
+			await choose('nextcloud')
+			const section = applyDialog().querySelector('#nldesign-apply-theming')
+			expect(
+				section,
+				'the reset section should be in the dialog',
+			).not.toBeNull()
+			expect(section.textContent).toContain(
+				'Also reset the Nextcloud theme to the default',
+			)
+			const rows = applyDialog().textContent
+			expect(rows).toContain('Primary color')
+			expect(rows).toContain('Background color')
+			expect(rows).toContain('Logo')
+			await confirmApply()
+
+			const order = (fragment, method) =>
+				requests.findIndex(
+					(r) => r.url.indexOf(fragment) !== -1 && r.method === method,
+				)
+			const resetAt = requests.findIndex(
+				(r, index) =>
+					r.url.indexOf('/settings/theming') !== -1
+					&& r.method === 'POST'
+					&& index > order('/settings/tokenset', 'POST'),
+			)
+			expect(order('/settings/tokenset', 'POST')).not.toBe(-1)
+			expect(resetAt).not.toBe(-1)
+			expect(requests[resetAt].body).toBe('reset=1')
 			expect(
 				document.getElementById('nldesign-theming-dialog-overlay'),
 			).toBeNull()
