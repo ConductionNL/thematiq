@@ -2,8 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @e2e openspec/specs/component-playground/spec.md
- *
  * The component playground on the Components and tokens panel: the token
  * editor's tabs are the selector above the preview, each tab offers a chip per
  * component filed under it plus a full view, and a chip narrows the editor to
