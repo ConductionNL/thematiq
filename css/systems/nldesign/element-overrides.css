@@ -1632,3 +1632,78 @@ body:not(#body-login) #notifications .header-menu__wrapper {
 		filter: var(--thematiq-quick-add-hover-filter, brightness(0.92));
 	}
 }
+
+/* WRITTEN CREATE BUTTON: `--thematiq-quick-add-labelled-board: 1` (20 Dec
+ * 2026, from conduction-new, board conduction/DqHeader). The plus and the
+ * word ("Nieuw", js/header-create.js under `--thematiq-quick-add-labelled`)
+ * on the filled block above: gap, padding, edge, type, plus size and the
+ * space before the bell from tokens, their defaults the board's. On a phone
+ * the word steps back to a screen-reader label, so the button keeps its name
+ * and is a square again. tests/vitest/quickAddLabelledBoard.spec.js holds it. */
+@container style(--thematiq-quick-add-labelled-board: 1) {
+	:root body:not(#body-login) #header:not(#x) .thematiq-quick-add--labelled {
+		margin-inline-end: var(--thematiq-quick-add-labelled-end-space, 8px);
+	}
+
+	:root
+		body:not(#body-login)
+		#header:not(#x)
+		.thematiq-quick-add--labelled
+		.thematiq-quick-add__button {
+		gap: var(--thematiq-quick-add-labelled-gap, 8px);
+		width: auto;
+		padding: var(--thematiq-quick-add-labelled-padding, 0 16px 0 12px);
+		border: var(
+			--thematiq-quick-add-labelled-border,
+			1px solid var(--thematiq-quick-add-fill, var(--color-primary-element))
+		);
+		font-size: var(--thematiq-quick-add-labelled-font-size, 15px);
+		font-weight: var(--thematiq-quick-add-labelled-font-weight, 600);
+		white-space: nowrap;
+	}
+
+	:root
+		body:not(#body-login)
+		#header:not(#x)
+		.thematiq-quick-add--labelled
+		.thematiq-quick-add__button
+		> svg {
+		width: var(--thematiq-quick-add-labelled-icon-size, 18px);
+		height: var(--thematiq-quick-add-labelled-icon-size, 18px);
+		stroke-width: 2;
+	}
+
+	:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__label {
+		color: var(
+			--thematiq-quick-add-ink,
+			var(--color-primary-element-text)
+		) !important;
+	}
+
+	@media (max-width: 512px) {
+		:root body:not(#body-login) #header:not(#x) .thematiq-quick-add--labelled {
+			margin-inline-end: var(
+				--thematiq-quick-add-labelled-phone-end-space,
+				2px
+			);
+		}
+
+		:root
+			body:not(#body-login)
+			#header:not(#x)
+			.thematiq-quick-add--labelled
+			.thematiq-quick-add__button {
+			width: var(--thematiq-quick-add-size, 40px);
+			padding: 0;
+		}
+
+		:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__label {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+	}
+}
