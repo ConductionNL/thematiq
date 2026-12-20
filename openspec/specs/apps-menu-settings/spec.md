@@ -516,6 +516,7 @@ Boards: AppMenuTheming, TqSetupAppMenu.
 - AND after Save the app value `menu.titles` MUST be false and `menu.payoff` MUST keep its value
 
 #### Scenario: Switching titles back on brings the payoff back
+@e2e exclude covered by tests/vitest/menuSettingsDialog.spec.js::brings the payoff back when Show titles is switched on again, and saves both on (vitest)
 - GIVEN titles off and payoff on for everyone
 - WHEN the administrator switches "Show titles" on and saves
 - THEN the apps menu MUST show names and payoffs again
