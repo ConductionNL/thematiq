@@ -436,6 +436,7 @@ give way to them; without links it MUST stay. A failure MUST be logged and MUST 
 - AND no empty block MUST stand above the title
 
 #### Scenario: Only Nextcloud's own 404 page asks for the copy
+@e2e exclude covered by tests/Unit/Listener/ThemeInjectionListenerTest.php::testTheNotFoundCopyRunsOnTheCore404Only (phpunit)
 - GIVEN the light workplace
 - WHEN another core guest page, an app template named `404`, or an unthemed 404 page renders
 - THEN the not-found copy MUST NOT be asked
