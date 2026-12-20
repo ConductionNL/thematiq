@@ -776,6 +776,7 @@ at `15px` weight `500`.
 The frankendesk set MUST give the label span of a board-look state tab a line-height of 18px.
 
 #### Scenario: DqCases state tabs
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws them 42px high with the words (the label span too) on an 18px line, as board DqCases (vitest)
 - GIVEN the frankendesk set and the case list's state tabs
 - WHEN the tabs render
 - THEN each tab label's line box is 18px tall
@@ -802,6 +803,7 @@ The frankendesk set MUST draw an announcement card inside a launchpad widget wit
 rule on an 11px vertical pad, with a 15px 500 title, a 14px text on a 1.5 line and a 13px muted meta.
 
 #### Scenario: News on the Today page
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws one-column announcement cards as the board rows (vitest)
 - GIVEN the frankendesk set and a one-column announcements card without a picture band
 - WHEN the card renders
 - THEN each message is a row under a 1px rule with no card border
@@ -892,6 +894,7 @@ The frankendesk set MUST draw the board-look detail page's title in the set's in
 under it in weight 400.
 
 #### Scenario: The name of a case
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the name in the ink on a 36px line and the line under it regular (vitest)
 - GIVEN the frankendesk set and a Dossiq case page
 - WHEN the page renders
 - THEN the case name is drawn in #161616 with a 36px line height
@@ -902,6 +905,7 @@ The frankendesk set MUST draw the board-look detail header's type pill in the se
 text (#3a3a3a), 12px weight 500, 22px high.
 
 #### Scenario: The case type above a case
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the type pill as the grey chip, 12px 500 on 22px (vitest)
 - GIVEN the frankendesk set and a Dossiq case page in the board look
 - WHEN the header renders the case type pill
 - THEN it is a 22px grey chip with 12px weight 500 text in #3a3a3a
@@ -911,6 +915,7 @@ The frankendesk set MUST draw the next-step ("Wat nu?") card with radius 0 in ev
 straight.
 
 #### Scenario: The next step on a case page
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the card square, so its accent edge does not bend round a corner (vitest)
 - GIVEN the frankendesk set and a Dossiq case page in the board look
 - WHEN the "Wat nu?" card renders
 - THEN its corners are square

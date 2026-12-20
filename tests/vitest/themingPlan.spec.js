@@ -103,6 +103,20 @@ describe('computeThemingPlan for a stock-based set', () => {
 		)
 	})
 
+	it('offers nothing when every value of the set already matches core', () => {
+		expect(
+			plan(
+				{
+					theming: {
+						primary_color: '#AABBCC',
+						background_color: '#FFFFFF',
+					},
+				},
+				{ primary_color: '#aabbcc', background_color: '#ffffff' },
+			),
+		).toEqual(NONE)
+	})
+
 	it('matches a stock-based set that captured its branding, like any other theme', () => {
 		const result = plan(
 			{
