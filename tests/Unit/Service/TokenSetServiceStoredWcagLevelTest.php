@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Controller\CatalogController;
 use OCA\Thematiq\Service\AuditWarningsStore;
 use OCA\Thematiq\Service\ShippedTokenSetAuditService;
 use OCA\Thematiq\Service\TokenSetAudits;
@@ -22,9 +23,11 @@ use OCA\Thematiq\Service\TokenSetRuntime;
 use OCA\Thematiq\Service\TokenSetService;
 use OCA\Thematiq\Service\TokenSetVocabularyAuditService;
 use OCP\App\IAppManager;
+use OCP\AppFramework\Http;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -221,6 +224,32 @@ class TokenSetServiceStoredWcagLevelTest extends TestCase {
 		$this->assertNull(actual: $catalogue[0]['wcagLevel']);
 		$this->assertSame(expected: [], actual: array_filter($this->held, fn (string $key): bool => str_starts_with($key, 'wcag-'), ARRAY_FILTER_USE_KEY));
 	}//end testNoLevelIsNotStored()
+
+	/**
+	 * A sub-AA entry stays in the public catalogue with its level and nothing that forbids selecting it,
+	 * and the endpoint a leaf app reads hands it on as it is.
+	 *
+	 * @return void
+	 */
+	public function testASubAaEntryIsStillListedAndSelectable(): void {
+		$this->level = 'fail';
+
+		$catalogue = $this->service()->getPublicCatalogue();
+
+		$this->assertCount(expectedCount: 1, haystack: $catalogue);
+		$this->assertSame(expected: 'utrecht', actual: $catalogue[0]['id']);
+		$this->assertSame(expected: 'fail', actual: $catalogue[0]['wcagLevel']);
+		$this->assertSame(expected: ['id', 'name', 'design_system', 'theming', 'wcagLevel'], actual: array_keys($catalogue[0]));
+
+		$controller = new CatalogController(
+			appName: 'thematiq',
+			request: $this->createMock(originalClassName: IRequest::class),
+			tokenSetService: $this->service()
+		);
+		$response = $controller->tokenSets();
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: ['tokenSets' => $catalogue], actual: $response->getData());
+	}//end testASubAaEntryIsStillListedAndSelectable()
 
 	/**
 	 * Without the app data store the level comes from the cache path alone, as before.

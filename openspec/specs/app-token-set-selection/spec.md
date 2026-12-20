@@ -121,6 +121,7 @@ nldesign MUST publish (in a docs reference page cross-linked from this spec) a s
 Evaluating contrast for a leaf app's SELECTION of an existing catalogue entry (any set listed by `GET /api/token-sets` — shipped or already-uploaded custom) MUST always be treated as a warning, never a hard block, consistent with nldesign's own upload-time policy (`custom-token-sets` "WCAG AA Contrast Warnings on Upload": non-blocking). Neither `GET /api/token-sets` (via `wcagLevel`) nor `POST /api/contrast/evaluate` (via its response shape) exposes a mechanism for a caller to condition a hard block on nldesign's own contrast data for a selection flow. This policy governs SELECTION only; it does not constrain or dictate a leaf app's own local policy for its OWN free-hand custom-color authoring (a distinct concern, e.g. a leaf app's raw color-picker feature), which remains that app's decision.
 
 #### Scenario: A sub-AA catalogue entry is still selectable
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceStoredWcagLevelTest.php::testASubAaEntryIsStillListedAndSelectable (phpunit)
 
 - GIVEN a catalogue entry whose `wcagLevel` is `fail`
 - WHEN a leaf app's picker reads it via `GET /api/token-sets`
