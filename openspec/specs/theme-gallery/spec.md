@@ -62,6 +62,7 @@ With the gallery on, the Gallery block MUST list every valid index entry with it
 Installing an entry MUST download its file, compare the SHA-256 with the index, and on a match store it through the same conversion, CSS validation whitelist and `CustomTokenSetService::store()` as an upload. A mismatch or a whitelist refusal MUST store nothing and say why. The installed set MUST carry provenance (gallery id, source URL, licence, checksum, install date), shown in the custom token sets list.
 
 #### Scenario: An administrator installs a house style from the gallery
+@e2e exclude covered by tests/vitest/admin-gallery.spec.js::offers the installed set in the token set dropdown and names its source and licence in the custom set list (vitest) and tests/Unit/Service/GalleryInstallServiceTest.php::testAMatchingFileIsInstalledWithProvenance (phpunit)
 
 
 - GIVEN the gallery lists `provincie-utrecht` with a correct checksum
@@ -83,6 +84,7 @@ Installing an entry MUST download its file, compare the SHA-256 with the index, 
 When the index lists a different checksum for an installed gallery set, the block MUST show that an update is available. The app MUST NOT download or apply it until an administrator chooses update, and an update MUST go through the same checks as an install.
 
 #### Scenario: A supplier publishes a corrected set
+@e2e exclude covered by tests/Unit/Service/ThemeGalleryServiceTest.php::testAnInstalledSetWithANewChecksumOffersAnUpdate and tests/vitest/admin-gallery.spec.js::offers an update for an installed set with a new checksum, and marks one that is current and tests/vitest/admin-gallery.spec.js::changes nothing while it shows an update, until the administrator chooses Update (vitest, phpunit)
 
 
 - GIVEN an installed gallery set and a newer entry for it in the index

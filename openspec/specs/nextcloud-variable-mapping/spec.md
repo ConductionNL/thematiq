@@ -227,6 +227,7 @@ no stock theme at all is a blank page.
 - THEN no `--nldesign-*` token MUST be emitted for it, rather than one carrying a reference
 
 #### Scenario: The theming app is absent or fails
+@e2e exclude The GIVEN cannot be produced on a shared e2e instance without disabling the theming app for every other test; tests/Unit/Service/StockTokensFallbackTest.php (phpunit) proves both halves: the `nextcloud` set's token layer is the shipped file `tokens/nextcloud` when the theme class cannot be resolved and when reading the theme throws, and the failure reaches the logger with its exception.
 - GIVEN an instance where the theming app is disabled, or where reading the theme throws
 - WHEN the `nextcloud` token set is applied
 - THEN `css/tokens/nextcloud.css` MUST be loaded instead

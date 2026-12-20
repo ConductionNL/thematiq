@@ -201,4 +201,48 @@ describe('the search placeholder', () => {
 		expect(placeholder()).toBe('Zoek op het intranet')
 		window.history.pushState({}, '', '/')
 	})
+
+	it('KVK dashboard: the address key wins on a dashboard, also after moving there without a reload, and the app words stay on the start page', async () => {
+		const pages = { '/apps/launchpad/dashboards/': 'Zoek in alle apps' }
+		global.OCP = {
+			InitialState: {
+				loadState: (app, key, fallback) => {
+					if (key === 'search-placeholder') {
+						return 'Zoek op het intranet'
+					}
+					return key === 'search-placeholder-pages' ? pages : fallback
+				},
+			},
+		}
+		window.history.pushState({}, '', '/index.php/apps/launchpad/start')
+		await loadScript()
+		expect(placeholder()).toBe('Zoek op het intranet')
+
+		window.history.pushState({}, '', '/index.php/apps/launchpad/dashboards/7')
+		document.body.appendChild(document.createElement('span'))
+		await flush()
+		expect(placeholder()).toBe('Zoek in alle apps')
+		expect(label()).toBe('Zoek in alle apps')
+
+		window.history.pushState({}, '', '/index.php/apps/launchpad/start')
+		document.body.appendChild(document.createElement('span'))
+		await flush()
+		expect(placeholder()).toBe('Zoek op het intranet')
+		window.history.pushState({}, '', '/')
+	})
+
+	it('a map without address keys: a dashboard address keeps the app words', async () => {
+		installState('Zoek op het intranet')
+		for (const address of [
+			'/index.php/apps/launchpad/dashboards/7',
+			'/index.php/apps/launchpad/start',
+			'/apps/files/',
+		]) {
+			window.history.pushState({}, '', address)
+			await loadScript()
+			expect(placeholder(), address).toBe('Zoek op het intranet')
+			expect(label(), address).toBe('Zoek op het intranet')
+		}
+		window.history.pushState({}, '', '/')
+	})
 })

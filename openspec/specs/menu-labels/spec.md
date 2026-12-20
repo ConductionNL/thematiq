@@ -84,6 +84,7 @@ names itself (apps-menu-settings REQ-TQMT-006).
 - AND both MUST load after the custom-overrides layer
 
 #### Scenario: The workplace menu does not load it
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testMenuLabelsLoadOnlyWithoutTheWorkplaceMenu (phpunit)
 - GIVEN `topBarTitles` is on and the page draws the workplace apps menu
 - WHEN the theme CSS is injected
 - THEN `show-menu-labels` CSS MUST NOT be loaded

@@ -119,6 +119,27 @@ class CustomOverridesServiceSettableTest extends TestCase {
 	}//end testASettableValueIsStoredAsItsTokenInTheLightScopeOnly()
 
 	/**
+	 * Scenario: Admin gives a dark value. A settable token's own dark value is
+	 * written as its token in the dark scopes, and the light value stays in
+	 * the light scope.
+	 *
+	 * @spec openspec/specs/token-editor-ui/spec.md#requirement-settable-rows-take-a-separate-dark-value
+	 *
+	 * @return void
+	 */
+	public function testASettableDarkValueIsStoredAsItsTokenInTheDarkScopes(): void {
+		$this->service->write(tokens: ['--color-mark' => '#ffe08a'], darkTokens: ['--color-mark' => '#5c4a00']);
+
+		$css = $this->file();
+		$root = substr($css, 0, (int)strpos($css, '}'));
+		$dark = substr($css, (int)strpos($css, '}'));
+		$this->assertStringContainsString(needle: '--nldesign-nc-color-mark: #ffe08a !important;', haystack: $root);
+		$this->assertStringContainsString(needle: '--nldesign-nc-color-mark: #5c4a00 !important;', haystack: $dark);
+		$this->assertStringNotContainsString(needle: '#ffe08a', haystack: $dark, message: 'the light value stays out of the dark scopes');
+		$this->assertSame(expected: ['--color-mark' => '#5c4a00'], actual: $this->service->readDark());
+	}//end testASettableDarkValueIsStoredAsItsTokenInTheDarkScopes()
+
+	/**
 	 * The editor reads the nextcloud name.
 	 *
 	 * @return void

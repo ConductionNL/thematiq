@@ -12,6 +12,7 @@ it is unfolded. The chevron MUST be hidden from assistive technology; the button
 `aria-expanded`.
 
 #### Scenario: The chevron turns with the toggle
+@e2e exclude covered by tests/vitest/appMenuCreate.spec.js::titles the panel and draws a chevron that turns with the toggle (vitest)
 - GIVEN the open apps menu with more than nine entries
 - WHEN All apps is pressed
 - THEN the button MUST read "Hide apps" and its chevron MUST point up
@@ -31,16 +32,19 @@ menu MUST share the Create actions (`window.thematiqCreateActions`) whenever `sh
 MUST NOT ask the templates API.
 
 #### Scenario: A kind no installed app offers is left out
+@e2e exclude covered by tests/vitest/appMenuCreate.spec.js::shows a chip per kind an installed app offers, and no whiteboard without one (vitest)
 - GIVEN ONLYOFFICE and Text are installed and Whiteboard is not
 - WHEN the apps menu opens
 - THEN the row MUST show New document, New spreadsheet, New presentation and More, and no New whiteboard
 
 #### Scenario: More unfolds the full list
+@e2e exclude covered by tests/vitest/appMenuCreate.spec.js::unfolds every creator and Nextcloud action under More (vitest)
 - GIVEN the open apps menu
 - WHEN More is pressed
 - THEN every creator and every Nextcloud navigation action MUST show, and `aria-expanded` MUST be true
 
 #### Scenario: The Create row switched off leaves Quick add working
+@e2e exclude covered by tests/vitest/appMenuCreate.spec.js::shares the Create actions with the row switched off (vitest)
 - GIVEN `showCreateRow` is off and `showCreateButton` is on
 - WHEN the apps menu script runs on a Files page
 - THEN the Create row MUST NOT be drawn
@@ -53,6 +57,7 @@ MUST try again with a number, "New document (2).docx", up to 20 tries. On succes
 at `/f/<fileid>`. On failure the menu's polite live region MUST say "The file could not be created."
 
 #### Scenario: A taken name gets a number
+@e2e exclude covered by tests/vitest/appMenuCreate.spec.js::creates the file in the home folder, numbers a taken name, and opens it (vitest)
 - GIVEN "New document.docx" exists in the home folder
 - WHEN New document is pressed
 - THEN "New document (2).docx" MUST be created and opened

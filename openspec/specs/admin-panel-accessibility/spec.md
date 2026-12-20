@@ -32,6 +32,7 @@ MUST trap `Tab`/`Shift+Tab` within the dialog's focusable elements while open, M
 by any path (cancel, overlay click, confirm, or Escape).
 
 #### Scenario: Theming-sync dialog traps focus and closes on Escape
+@e2e exclude covered by tests/vitest/admin-a11y.spec.js::holds focus as a modal and closes on Escape without writing any theming and ::closes on Escape and restores focus to the element that opened it (vitest; the trap is the native modal <dialog>, which jsdom cannot tab through)
 
 
 - GIVEN the theming-sync dialog is open (triggered by selecting a token set that changes Nextcloud

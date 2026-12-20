@@ -11,6 +11,8 @@
  * @spec openspec/specs/apps-menu-pins/spec.md
  */
 
+import * as fs from 'fs'
+import * as path from 'path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const APPS = ['files', 'dossiq', 'calendar', 'pipelinq', 'mail', 'contacts', 'deck']
@@ -205,6 +207,52 @@ describe('pinned apps in the top bar', () => {
 		document.documentElement.removeAttribute('data-page-name')
 		await tick()
 		expect(current()).toBeNull()
+	})
+
+	it("draws frankendesk's Dossiq pin on its case list like the other pins, without aria-current", async () => {
+		// The frankendesk sheet's own pin-row rule, read from the shipped file.
+		const sheet = fs.readFileSync(
+			path.resolve(__dirname, '../../css/token-overrides/frankendesk.css'),
+			'utf8',
+		)
+		const rule = sheet
+			.replace(/\/\*[\s\S]*?\*\//g, '')
+			.match(
+				/[^{}]*\.thematiq-app-pins\s*\{[^{}]*--thematiq-pin-current:\s*none;[^{}]*\}/,
+			)
+		expect(rule, 'frankendesk asks for no current pin').not.toBeNull()
+		const style = document.createElement('style')
+		style.textContent = rule[0]
+		document.head.appendChild(style)
+		CORE_APPS.forEach((app) => {
+			app.active = app.id === 'dossiq'
+		})
+		try {
+			page()
+			installState({
+				labels: LABELS,
+				order: [],
+				pins: ['files', 'dossiq', 'deck'],
+			})
+			await loadScript()
+
+			expect(pinned()).toEqual(['files', 'dossiq', 'deck'])
+			const pins = Array.from(bar().querySelectorAll('a[data-thematiq-pin]'))
+			pins.forEach((a) =>
+				expect(
+					a.hasAttribute('aria-current'),
+					a.getAttribute('data-thematiq-pin'),
+				).toBe(false),
+			)
+			const dossiq = bar().querySelector('[data-thematiq-pin="dossiq"]')
+			expect(dossiq.getAttribute('href')).toBe('/index.php/apps/dossiq/')
+			expect(dossiq.className).toBe(pins[0].className)
+		} finally {
+			style.remove()
+			CORE_APPS.forEach((app) => {
+				app.active = app.id === 'files'
+			})
+		}
 	})
 
 	it('marks the top bar while it holds pins, so the sheets need no #header:has()', async () => {
@@ -501,6 +549,77 @@ describe('pinned apps in the top bar', () => {
 		})
 		callback([{ target: pins[1] }])
 		expect(parseFloat(bar().style.width)).toBeGreaterThanOrEqual(72.3 * 2)
+		delete global.ResizeObserver
+	})
+
+	it('re-folds after a web font narrows the pins: the row asks for less and the last pin unfolds; a settled bar changes nothing', async () => {
+		let callback = null
+		global.ResizeObserver = class {
+			constructor(cb) {
+				callback = cb
+			}
+
+			observe() {}
+
+			disconnect() {}
+		}
+		page()
+		installState({
+			labels: LABELS,
+			order: [],
+			pins: ['files', 'dossiq', 'calendar', 'pipelinq', 'mail'],
+		})
+		await loadScript()
+
+		// The bar leaves the row at most 400px; each pin is `width` wide.
+		let width = 100
+		const row = bar()
+		row.getBoundingClientRect = () => {
+			const asked = parseFloat(row.style.width) || 0
+			const right = Math.min(asked, 400)
+			return { width: right, height: 40, top: 0, bottom: 40, left: 0, right }
+		}
+		const pins = Array.from(row.querySelectorAll('a[data-thematiq-pin]'))
+		expect(pins).toHaveLength(5)
+		pins.forEach((a, i) => {
+			Object.defineProperty(a, 'offsetWidth', {
+				get: () => width,
+				configurable: true,
+			})
+			a.getBoundingClientRect = () => ({
+				width,
+				height: 40,
+				top: 0,
+				bottom: 40,
+				left: i * width,
+				right: (i + 1) * width,
+			})
+		})
+		const folded = () => pins.map((a) => a.hasAttribute('data-thematiq-folded'))
+
+		// The fallback font: five 100px pins in a 400px row, the last folded.
+		callback([{ target: row }])
+		expect(row.style.width).toBe('500px')
+		expect(folded()).toEqual([false, false, false, false, true])
+		expect(pins[4].inert).toBe(true)
+
+		// The web font loads: only the pins change size, the fold runs again,
+		// writes the row's new width and unfolds the last pin.
+		width = 80
+		callback([{ target: pins[4] }])
+		expect(row.style.width).toBe('400px')
+		expect(folded()).toEqual([false, false, false, false, false])
+		expect(pins[4].inert).toBe(false)
+
+		// A settled bar: the fold runs, but writes no width and toggles no pin.
+		const writes = vi.spyOn(Element.prototype, 'toggleAttribute')
+		const style = vi.spyOn(row.style, 'width', 'set')
+		callback([{ target: row }])
+		expect(row.style.width).toBe('400px')
+		expect(folded()).toEqual([false, false, false, false, false])
+		expect(writes).not.toHaveBeenCalled()
+		expect(style).not.toHaveBeenCalled()
+		writes.mockRestore()
 		delete global.ResizeObserver
 	})
 })

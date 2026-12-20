@@ -248,6 +248,8 @@ class OverridesControllerValidationTest extends TestCase {
 		$this->assertSame(expected: 500, actual: $response->getStatus());
 		$this->assertStringNotContainsString(needle: '/var/www', haystack: json_encode($response->getData()));
 		$this->assertStringNotContainsString(needle: 'custom-overrides.css', haystack: json_encode($response->getData()));
+		$this->assertStringContainsString(needle: 'could not be saved', haystack: $response->getData()['error']);
+		$this->assertStringContainsString(needle: 'write to the app\'s css/ directory', haystack: $response->getData()['error']);
 	}//end testWriteFailureHidesPath()
 	/**
 	 * Every refusal of an upload, with its status and message, and what passes on to the parser.

@@ -15,6 +15,7 @@ A deprecation MUST NOT change the token's value. `POST /apps/thematiq/settings/t
 MUST be admin-only and MUST write a `token_deprecation_changed` audit entry.
 
 #### Scenario: An administrator deprecates an own token with a replacement and a date
+@e2e exclude covered by tests/Unit/Controller/OwnTokenControllerTest.php::testADeprecatedTokenStillRendersItsOldValue (phpunit) and tests/vitest/ownTokens.spec.js::deprecates an own token with a replacement and a date, ::badges a deprecated row of the token editor (vitest)
 - GIVEN an administrator in the token editor
 - AND the own tokens `--nldesign-org-old-accent` and `--nldesign-org-brand-accent`
 - WHEN the administrator deprecates `--nldesign-org-old-accent` with severity warning, replacement
@@ -29,6 +30,7 @@ MUST be admin-only and MUST write a `token_deprecation_changed` audit entry.
 - THEN the response MUST be 400 naming the replacement
 
 #### Scenario: A shipped token is deprecated as a notice
+@e2e exclude covered by tests/vitest/ownTokens.spec.js::labels a shipped token as notice only and offers no remove for it (vitest)
 - GIVEN the active set declares `--nldesign-color-primary-light`
 - WHEN the administrator deprecates it with severity info
 - THEN the deprecations list MUST label it "Notice only: the value comes from the token set"
@@ -73,6 +75,7 @@ When a deprecated own token's removal date has passed, the token editor and the 
 MUST mark it "Due for removal". Thematiq MUST NOT remove or change the token by itself.
 
 #### Scenario: A due token keeps working
+@e2e exclude covered by tests/vitest/ownTokens.spec.js (row badge 'Due for removal') and tests/Unit/Service/CustomOverridesServiceOwnTokensTest.php::testADueTokenStillRendersItsValue (value still rendered) (vitest, phpunit)
 - GIVEN `--nldesign-org-old-accent` has removal date 2026-10-01 and today is later
 - WHEN the administrator opens the token editor
 - THEN the row MUST show "Due for removal"
@@ -88,3 +91,5 @@ as message. Nothing MUST be recorded without that choice.
 - GIVEN an administrator uploads a DTCG file in which `color.primary` carries `"$deprecated": "Use color.brand.primary instead"`
 - WHEN the administrator clicks "Record as deprecations" in the result
 - THEN the deprecations list MUST hold `--nldesign-color-primary` with severity warning and that message
+
+@e2e exclude covered by tests/Unit/Controller/OwnTokenControllerTest.php::testAdoptRecordsNotices (phpunit)

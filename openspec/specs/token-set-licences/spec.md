@@ -133,6 +133,8 @@ restricted, or does not exist, answers 404; a request without the statement answ
 
 #### Scenario: The confirmation is stored and logged
 
+@e2e exclude covered by tests/Unit/Service/TokenSetLicenceServiceTest.php::testAConfirmationIsStoredWithWhoAndWhenAndLogged (phpunit)
+
 - GIVEN `owned` is restricted
 - WHEN administrator `ruben` posts `confirmed: true` for `owned`
 - THEN the confirmation of `owned` records `ruben` and the time
@@ -145,6 +147,8 @@ restricted, or does not exist, answers 404; a request without the statement answ
 - THEN the response status is 400 and nothing is stored
 
 #### Scenario: A confirmation counts for its own set
+
+@e2e exclude covered by tests/Unit/Service/RestrictedSetGateTest.php::testAConfirmationCountsForItsOwnSetOnly (phpunit)
 
 - GIVEN `owned` is confirmed and `owned-two` is not
 - WHEN an administrator applies `owned-two`
@@ -161,6 +165,8 @@ refused with HTTP 409 and the list of those places. Withdrawing never un-applies
 @e2e exclude withdrawal — needs a restricted shipped set, which this change does not add; proven by tests/Unit/Service/TokenSetLicenceServiceTest.php.
 
 #### Scenario: A withdrawal while the set is active is refused
+
+@e2e exclude covered by tests/Unit/Service/TokenSetLicenceServiceTest.php::testAWithdrawalIsRefusedWhileTheSetIsApplied (phpunit)
 
 - GIVEN `owned` is confirmed and is the active token set
 - WHEN an administrator withdraws the confirmation
@@ -208,6 +214,8 @@ active set again, or importing a bundle that names the set active here, is not a
 
 #### Scenario: A group that keeps its set is saved again
 
+@e2e exclude covered by tests/Unit/Service/RestrictedSetWiringTest.php::testAGroupThatKeepsItsSetIsSavedAgainButAnotherGroupIsNot (phpunit)
+
 - GIVEN group `ruimte` holds `owned`, which is restricted and unconfirmed
 - WHEN an administrator saves the mapping with `ruimte` still on `owned` and a new group on `open`
 - THEN the mapping is stored
@@ -252,24 +260,28 @@ own. A link that opens a row the search hides clears the search first. After a c
 withdrawal the list keeps its scroll position and the focus returns to the row.
 
 #### Scenario: A search filters the rows by name
+@e2e exclude covered by tests/vitest/admin-set-licence-list.spec.js::filters the rows by name, ignoring case and accents (vitest)
 
 - GIVEN 50 restricted sets, among them Gemeente Utrecht and Provincie Utrecht
 - WHEN an administrator types `utrecht` in Search house styles
 - THEN only those two rows show, the list shrinks to fit them, and "2 of 50 house styles" is announced
 
 #### Scenario: Nothing matches
+@e2e exclude covered by tests/vitest/admin-set-licence-list.spec.js::shows the empty state and hides the list when nothing matches (vitest)
 
 - GIVEN 50 restricted sets
 - WHEN an administrator types a name that none of them has
 - THEN the list is hidden and the card says that no house style matches the search
 
 #### Scenario: Six rows show without a search
+@e2e exclude covered by tests/vitest/admin-set-licence-list.spec.js::House styles of other organisations: the height of the list shows at least six rows, and a part of the next one as a sign that it scrolls and tests/vitest/admin-set-licence-list.spec.js::House styles of other organisations: the card shows every house style and counts them before a search (vitest)
 
 - GIVEN 50 restricted sets and no search
 - WHEN the General tab is open
 - THEN at least six closed rows show, and the rest scroll inside the card
 
 #### Scenario: Six rows show beside an open row
+@e2e exclude covered by tests/vitest/admin-set-licence-list.spec.js::grows the list by the height of an open row, so six closed rows still show (vitest)
 
 - GIVEN 50 restricted sets and no search
 - WHEN an administrator opens the first row
