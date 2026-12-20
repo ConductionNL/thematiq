@@ -198,6 +198,18 @@
 	--cn-board-hairline: var(--conduction-new-board-hairline);
 }
 
+/* A board-look app's content ground: the conduction staff boards lay their
+ * white cards on the cobalt-50 workspace (#0a172f in the dark: PqCustomer,
+ * Shell and their Dark twins), --nldesign-color-surface in both. The shared
+ * rule in css/workplace-layout.css paints every app's panel white; this one
+ * reaches only a nextcloud-vue app in the board look (.cn-look-board on
+ * #content-vue) and outranks it by the `:not(#x)`. An app root that already
+ * draws the page ground (launchpad) keeps its own rule. */
+:is(#content, #content-vue).cn-look-board
+	#app-content-vue:not(.cn-app-root--page-ground *):not(#x) {
+	background-color: var(--nldesign-color-surface) !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	:root {
 		--conduction-motion-fast: 0ms;
