@@ -27,12 +27,14 @@ The admin settings panel MUST provide an upload control that accepts a CSS file 
 - AND requests without a CSRF token MUST be rejected (no `NoCSRFRequired` on the method)
 
 #### Scenario: Slug collisions are rejected
+@e2e exclude covered by tests/Unit/Service/CustomTokenSetServiceTest.php (phpunit)
 - GIVEN an existing custom set `custom-gemeente-voorbeeld`
 - WHEN the admin uploads another file with display name "Gemeente Voorbeeld"
 - THEN the upload MUST be rejected with HTTP 409 and a localized message offering to delete or rename
 - AND the existing file MUST NOT be modified
 
 #### Scenario: Shipped set ids can never be shadowed
+@e2e exclude covered by tests/Unit/Service/CustomTokenSetServiceTest.php (phpunit)
 - GIVEN the shipped token set `utrecht`
 - WHEN any custom set is created
 - THEN its id MUST start with `custom-`
@@ -331,6 +333,7 @@ The admin panel MUST list uploaded sets with their contrast status and provide d
 - AND the set MUST disappear from the dropdown and the custom-set list
 
 #### Scenario: Deleting the active set falls back to nextcloud
+@e2e exclude covered by tests/Unit/Service/CustomTokenSetServiceTest.php (phpunit)
 - GIVEN `custom-gemeente-voorbeeld` is the active token set
 - WHEN the admin deletes it
 - THEN the active token set MUST be reset to `nextcloud`

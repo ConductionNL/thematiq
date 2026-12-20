@@ -286,6 +286,65 @@ class CustomTokenSetServiceTest extends TestCase {
 	}//end testStoreCollisionThrows409()
 
 	/**
+	 * A colliding upload is refused and the stored set is not touched.
+	 *
+	 * @return void
+	 */
+	public function testStoreCollisionLeavesTheExistingFileUnmodified(): void {
+		$this->service->store(
+			set: new NewCustomTokenSet(
+				fields: [
+					'displayName' => 'Gemeente Voorbeeld',
+					'description' => '',
+					'declarations' => ['--nldesign-color-primary' => '#007bc7'],
+				]
+			)
+		);
+		$path = $this->appDir . '/css/tokens/custom-gemeente-voorbeeld.css';
+		$before = file_get_contents($path);
+
+		try {
+			$this->service->store(
+				set: new NewCustomTokenSet(
+					fields: [
+						'displayName' => 'Gemeente Voorbeeld',
+						'description' => '',
+						'declarations' => ['--nldesign-color-primary' => '#000000'],
+					]
+				)
+			);
+			$this->fail(message: 'The colliding store must be refused.');
+		} catch (RuntimeException $e) {
+			$this->assertSame(expected: 409, actual: $e->getCode());
+		}
+
+		$this->assertSame(expected: $before, actual: file_get_contents($path));
+	}//end testStoreCollisionLeavesTheExistingFileUnmodified()
+
+	/**
+	 * A set named like a shipped one lands under custom-, never on the shipped file.
+	 *
+	 * @return void
+	 */
+	public function testASetNamedLikeAShippedOneIsStoredUnderCustomPrefix(): void {
+		$result = $this->service->store(
+			set: new NewCustomTokenSet(
+				fields: [
+					'displayName' => 'utrecht',
+					'description' => '',
+					'declarations' => ['--nldesign-color-primary' => '#007bc7'],
+				]
+			)
+		);
+
+		$this->assertSame(expected: 'custom-utrecht', actual: $result['id']);
+		$this->assertFileExists(filename: $this->appDir . '/css/tokens/custom-utrecht.css');
+		$this->assertFileDoesNotExist(filename: $this->appDir . '/css/tokens/utrecht.css');
+		$this->assertTrue(condition: $this->service->isCustomId(id: $result['id']));
+		$this->assertFalse(condition: $this->service->isCustomId(id: 'utrecht'));
+	}//end testASetNamedLikeAShippedOneIsStoredUnderCustomPrefix()
+
+	/**
 	 * An all-symbol name (empty slug) is a 422.
 	 *
 	 * @return void
