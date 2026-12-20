@@ -340,6 +340,7 @@ carrying the component it belongs to and whether the brand primary used to drive
 - AND a component token MUST carry the component's id as its `group`
 
 #### Scenario: A missing table is not a broken panel
+@e2e exclude covered by tests/Unit/Service/TokenRegistryMissingTableTest.php::testABrokenTableLeavesBrandTokensEditableAndTheComponentLayerEmpty (phpunit)
 - GIVEN `scripts/mapping/component-tokens.json` is absent or malformed
 - WHEN the token editor loads
 - THEN the brand tokens MUST still be editable
