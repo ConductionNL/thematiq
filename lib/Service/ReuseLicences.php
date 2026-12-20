@@ -112,20 +112,35 @@ class ReuseLicences {
 
 		$annotations = [];
 		foreach (array_slice(explode('[[annotations]]', $toml), 1) as $block) {
-			if (preg_match('/^SPDX-License-Identifier\s*=\s*"([^"]+)"/m', $block, $licence) !== 1
-				|| preg_match('/^path\s*=\s*(\[[^\]]*\]|"[^"]*")/m', $block, $paths) !== 1
-			) {
-				continue;
+			$annotation = self::annotation(block: $block);
+			if ($annotation !== null) {
+				$annotations[] = $annotation;
 			}
-
-			preg_match_all('/"([^"]+)"/', $paths[1], $names);
-			$annotations[] = [
-				'paths' => $names[1],
-				'licence' => $licence[1],
-				'override' => (preg_match('/^precedence\s*=\s*"override"/m', $block) === 1),
-			];
 		}
 
 		return $annotations;
 	}//end reuseAnnotations()
+
+	/**
+	 * One `[[annotations]]` block: its paths, licence and whether it overrides; null without a licence or paths.
+	 *
+	 * @param string $block The block's text.
+	 *
+	 * @return array{paths: list<string>, licence: string, override: bool}|null The annotation.
+	 */
+	private static function annotation(string $block): ?array {
+		if (preg_match('/^SPDX-License-Identifier\s*=\s*"([^"]+)"/m', $block, $licence) !== 1
+			|| preg_match('/^path\s*=\s*(\[[^\]]*\]|"[^"]*")/m', $block, $paths) !== 1
+		) {
+			return null;
+		}
+
+		preg_match_all('/"([^"]+)"/', $paths[1], $names);
+
+		return [
+			'paths' => $names[1],
+			'licence' => $licence[1],
+			'override' => (preg_match('/^precedence\s*=\s*"override"/m', $block) === 1),
+		];
+	}//end annotation()
 }//end class

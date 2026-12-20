@@ -204,12 +204,21 @@ class MigrateAppConfigKeys implements IRepairStep {
 			$tally[$this->migrateKey(key: $key)]++;
 		}
 
-		$output->info(
-			'MigrateAppConfigKeys: ' . $tally['migrated'] . ' key(s) migrated, ' . $tally['present']
-			. ' already present, ' . $tally['empty'] . ' had no value to migrate, '
-			. $tally['reserved'] . ' skipped as Nextcloud-reserved, ' . $tally['failed'] . ' failed.'
-		);
+		$output->info(self::tallyLine(tally: $tally));
 	}//end run()
+
+	/**
+	 * The repair's closing line: how many keys went which way.
+	 *
+	 * @param array<string, int> $tally The count per outcome.
+	 *
+	 * @return string The line.
+	 */
+	private static function tallyLine(array $tally): string {
+		return 'MigrateAppConfigKeys: ' . $tally['migrated'] . ' key(s) migrated, ' . $tally['present']
+			. ' already present, ' . $tally['empty'] . ' had no value to migrate, '
+			. $tally['reserved'] . ' skipped as Nextcloud-reserved, ' . $tally['failed'] . ' failed.';
+	}//end tallyLine()
 
 	/**
 	 * Migrate one key, and say what became of it.

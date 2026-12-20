@@ -193,16 +193,7 @@ class TokenSetService {
 	 */
 	public function getAvailableTokenSets(): array {
 		$appPath = $this->getAppPath();
-		// Shipped metadata (token-sets.json), uploaded metadata (appconfig), and
-		// the Nextcloud branding each set captured when it was saved (see
-		// BrandingCaptureService): what the admin had on when they saved this
-		// theme, which is what applying the theme is meant to bring back.
-		$sources = [
-			'appPath' => $appPath,
-			'shipped' => $this->readManifest(manifestPath: $appPath . '/token-sets.json'),
-			'custom' => $this->readCustomManifest(),
-			'captured' => $this->readCapturedTheming(),
-		];
+		$sources = $this->entrySources(appPath: $appPath);
 
 		// Scan the release for shipped sets and the store for uploaded ones.
 		$tokenSets = [];
@@ -220,6 +211,27 @@ class TokenSetService {
 
 		return $tokenSets;
 	}//end getAvailableTokenSets()
+
+	/**
+	 * What an entry is built from.
+	 *
+	 * Shipped metadata (token-sets.json), uploaded metadata (appconfig), and
+	 * the Nextcloud branding each set captured when it was saved (see
+	 * BrandingCaptureService): what the admin had on when they saved this
+	 * theme, which is what applying the theme is meant to bring back.
+	 *
+	 * @param string $appPath The app's path.
+	 *
+	 * @return array<string, mixed> The sources.
+	 */
+	private function entrySources(string $appPath): array {
+		return [
+			'appPath' => $appPath,
+			'shipped' => $this->readManifest(manifestPath: $appPath . '/token-sets.json'),
+			'custom' => $this->readCustomManifest(),
+			'captured' => $this->readCapturedTheming(),
+		];
+	}//end entrySources()
 
 	/**
 	 * The Nextcloud branding each set captured when it was saved, by set id.

@@ -232,20 +232,33 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 			return $entry;
 		}
 
+		$versionId = $this->keptVersion(action: $action, actor: (string)$entry['actor']);
+		if ($versionId !== null) {
+			$entry['versionId'] = $versionId;
+		}
+
+		return $entry;
+	}//end withVersion()
+
+	/**
+	 * Keep a version for the action; a failure is logged and leaves the entry without one.
+	 *
+	 * @param string $action The audited action.
+	 * @param string $actor Who did it.
+	 *
+	 * @return string|null The version id, or null when none was kept.
+	 */
+	private function keptVersion(string $action, string $actor): ?string {
 		try {
-			$versionId = $this->versionService->capture(auditAction: $action, actor: (string)$entry['actor']);
-			if ($versionId !== null) {
-				$entry['versionId'] = $versionId;
-			}
+			return $this->versionService->capture(auditAction: $action, actor: $actor);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'nldesign audit: no version was kept for action "{action}": {message}',
 				['action' => $action, 'message' => $e->getMessage()]
 			);
+			return null;
 		}
-
-		return $entry;
-	}//end withVersion()
+	}//end keptVersion()
 
 	/**
 	 * Append the entry as one JSON line and count it; a failure is logged, never thrown.
