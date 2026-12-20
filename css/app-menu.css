@@ -51,6 +51,17 @@ body:not(#body-login) .app-menu__popover-base .v-popper__inner {
 	border-radius: var(--border-radius-container-large, 12px) !important;
 }
 
+/* One create section: while Thematiq's Create row is drawn (it lists
+ * Nextcloud's navigation actions under More), Nextcloud's own action row
+ * under the grid steps back. js/app-menu.js sets the mark; without the row
+ * Nextcloud's row stays. */
+body:not(#body-login)
+	.app-menu__popover-base
+	.app-menu__popover[data-thematiq-create]
+	> .app-menu-actions {
+	display: none;
+}
+
 body:not(#body-login) .app-menu__popover-base .app-menu__grid {
 	grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
 	gap: 8px;
