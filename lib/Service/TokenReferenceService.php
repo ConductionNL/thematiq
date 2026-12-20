@@ -431,6 +431,25 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 			$cell = 'mdPlainValue';
 		}
 
+		$lines = $this->markdownHead(model: $model);
+		foreach ($model['groups'] as $heading => $rows) {
+			array_push($lines, '', '## ' . $heading, '', '| Token | Value | Dark mode | Source | Paints |', '|---|---|---|---|---|');
+			foreach ($rows as $row) {
+				$lines[] = $this->cells->markdownRow(row: $row, cell: $cell);
+			}
+		}
+
+		return implode("\n", $lines) . "\n";
+	}//end markdown()
+
+	/**
+	 * The Markdown page's head: notice, title, counts, contrast and notes.
+	 *
+	 * @param array<string, mixed> $model The resolved rows.
+	 *
+	 * @return list<string> The head lines.
+	 */
+	private function markdownHead(array $model): array {
 		$lines = [
 			self::GENERATED_NOTICE,
 			'',
@@ -444,15 +463,8 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 			array_push($lines, '', $model['notes']);
 		}
 
-		foreach ($model['groups'] as $heading => $rows) {
-			array_push($lines, '', '## ' . $heading, '', '| Token | Value | Dark mode | Source | Paints |', '|---|---|---|---|---|');
-			foreach ($rows as $row) {
-				$lines[] = $this->cells->markdownRow(row: $row, cell: $cell);
-			}
-		}
-
-		return implode("\n", $lines) . "\n";
-	}//end markdown()
+		return $lines;
+	}//end markdownHead()
 
 	/**
 	 * The HTML page.
