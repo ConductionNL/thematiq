@@ -68,6 +68,7 @@ from its `--nldesign-brand-stripe-*` token with the fallback the top bar stripe 
 library's stripe component draws the same bands.
 
 #### Scenario: A portal header matches the top bar
+@e2e exclude covered by tests/vitest/brandStripeAndTextboxEdge.spec.js::declares the seven --cn-brand-stripe-* properties, each reading its --nldesign-brand-stripe-* token (vitest)
 - GIVEN `css/brand-stripe.css`
 - WHEN its `:root` rule is read
 - THEN it MUST declare the seven `--cn-brand-stripe-*` properties

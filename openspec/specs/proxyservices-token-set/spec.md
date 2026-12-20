@@ -144,12 +144,14 @@ light and both dark scopes, and MUST turn #ffffff with #000000 text under the po
 outside the login page MUST keep the set's primary colour, Proxy black #1e1e1e.
 
 #### Scenario: The login page
+@e2e exclude covered by tests/vitest/proxyservicesTokenSet.spec.js::is the orange with black on it in the light scheme and tests/vitest/proxyservicesTokenSet.spec.js::is the orange with black on it in the dark (system preference) scheme and tests/vitest/proxyservicesTokenSet.spec.js::is the orange with black on it in the dark (explicit theme) scheme (vitest)
 - GIVEN the proxyservices set
 - WHEN the Nextcloud login page is open
 - THEN the sign-in button MUST be #fa3200 with black text
 - AND under the pointer it MUST be white with black text
 
 #### Scenario: A primary button in an app
+@e2e exclude covered by tests/vitest/proxyservicesTokenSet.spec.js::leaves Nextcloud primary elsewhere Proxy black (vitest)
 - GIVEN the proxyservices set
 - WHEN an app page with a primary button is open
 - THEN that button MUST keep the set's primary colour #1e1e1e

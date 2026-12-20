@@ -46,6 +46,7 @@ by hand for the two dark scopes.
 - THEN text, muted text, link, status text, the primary button label, the header text, the selected entry's label on its wash and on its solid fill, the badge number and each status pill MUST reach 4.5:1
 
 #### Scenario: The dark workspace sits below the cards
+@e2e exclude covered by tests/vitest/schoolTokenSets.spec.js::gets the dark page and surface from the generator, not by hand (vitest)
 - GIVEN a school set's overrides file
 - WHEN its dark scopes are read
 - THEN the page background and the content surface MUST be #121315, darker than Nextcloud's dark cards
@@ -98,6 +99,7 @@ there: the twigs of `wilgenboom`, the canal of `vaartveld`, the slanted cut of `
 the temperature line of `warmtepompacademie`, at the motif's height.
 
 #### Scenario: The image replaces the bands
+@e2e exclude covered by tests/vitest/brandStripeAndTextboxEdge.spec.js::draws a set's stripe image, with the three-band gradient as the fallback (vitest)
 - GIVEN the stripe rule
 - WHEN its background is read
 - THEN it MUST be the set's image with the three-band gradient as the fallback
