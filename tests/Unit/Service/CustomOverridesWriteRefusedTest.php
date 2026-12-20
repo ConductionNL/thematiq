@@ -76,13 +76,15 @@ class CustomOverridesWriteRefusedTest extends TestCase {
 		);
 
 		$parser = new CssParserService();
-		$store  = new class(inner: new DirectoryRuntimeFileStore(root: $this->appDir)) implements RuntimeFileStore {
+		$store = new class(inner: new DirectoryRuntimeFileStore(root: $this->appDir)) implements RuntimeFileStore {
 			/**
 			 * Wrap the real store.
 			 *
 			 * @param DirectoryRuntimeFileStore $inner The real store.
 			 */
-			public function __construct(private DirectoryRuntimeFileStore $inner) {
+			public function __construct(
+				private DirectoryRuntimeFileStore $inner,
+			) {
 			}
 
 			public function read(string $name): ?string {
