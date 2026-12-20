@@ -24,12 +24,14 @@ The app MUST ship a `high-contrast` design system in `design-systems.json` — a
 The high-contrast design system stylesheet MUST honor `@media (prefers-contrast: more)` and `@media (forced-colors: active)`. Under `forced-colors: active` (e.g. Windows High Contrast Mode), the theme MUST use CSS `system-color` keywords and MUST preserve visible text, borders, and focus indicators rather than hardcoding colors the operating system overrides. This satisfies the EN 301 549 expectation referenced by Digitoegankelijk.
 
 #### Scenario: Forced-colors mode keeps the UI operable
+@e2e exclude covered by tests/vitest/highContrastForcedColors.spec.js::keeps text, field borders and the focus ring visible in system colours, and never suppresses the OS colours (vitest)
 - GIVEN the `hoog-contrast` set is active
 - WHEN the page is rendered with `forced-colors: active`
 - THEN text, input borders, and focus indicators MUST remain visible
 - AND the stylesheet MUST NOT suppress the OS-provided high-contrast colors
 
 #### Scenario: prefers-contrast:more strengthens the theme
+@e2e exclude covered by tests/vitest/highContrastPrefersMore.spec.js (vitest: resolves the prefers-contrast:more branch against the hoog-contrast values)
 - GIVEN a user whose environment reports `prefers-contrast: more`
 - WHEN a themed page is rendered with the `hoog-contrast` set
 - THEN the applied contrast MUST be at least as strong as the default `hoog-contrast` values

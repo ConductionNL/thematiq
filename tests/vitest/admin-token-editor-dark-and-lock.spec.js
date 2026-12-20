@@ -46,6 +46,9 @@ const THEME_CSS = `
 
 let requests = []
 
+/** Rows and derived dark values one test adds to what the editor loads. */
+let extra = { registry: {}, darkDerived: {} }
+
 /** Stand in for Nextcloud's globals and the overrides endpoint. */
 function installGlobals() {
 	global.OCP = {
@@ -85,8 +88,9 @@ function installGlobals() {
 						darkDerived: {
 							[HOVER]: '#292929',
 							[PLACEHOLDER]: '#313131',
+							...extra.darkDerived,
 						},
-						registry: REGISTRY,
+						registry: { ...REGISTRY, ...extra.registry },
 						tabs: { content: 'Content' },
 					}
 				: { status: 'ok' }
@@ -167,6 +171,7 @@ describe('admin.js token editor in the dark theme', () => {
 	})
 
 	afterEach(() => {
+		extra = { registry: {}, darkDerived: {} }
 		document.body.innerHTML = ''
 		document.body.removeAttribute('data-themes')
 		document.body.removeAttribute('data-theme-dark')
@@ -191,6 +196,49 @@ describe('admin.js token editor in the dark theme', () => {
 		expect(document.body.getAttribute('data-themes')).toBe('dark')
 		expect(document.body.hasAttribute('data-theme-dark')).toBe(true)
 		expect(document.body.hasAttribute('data-theme-light')).toBe(false)
+	})
+
+	it("shows the set's dark value on a token nobody overrode, and says derived where the set gives none", async () => {
+		await mount()
+
+		const darkLine = (name) =>
+			document.querySelector(
+				'[data-token-row="' + name + '"] .nldesign-token-dark',
+			)
+		// The dark variant gives a value: a swatch carries it.
+		expect(
+			darkLine(HOVER).querySelector('.nldesign-color-swatch-fill').style
+				.background,
+		).toBe('rgb(41, 41, 41)')
+		// The dark variant leaves the token out: no swatch, the placeholder says derived.
+		expect(darkLine(BASE).querySelector('.nldesign-color-swatch')).toBeNull()
+		expect(darkLine(BASE).querySelector('.nldesign-dark-text').placeholder).toBe(
+			'Derived from the light value',
+		)
+	})
+
+	it("shows a brand row's derived dark value as the placeholder of its empty Dark field", async () => {
+		const PRIMARY = '--color-primary'
+		extra = {
+			registry: {
+				[PRIMARY]: {
+					tab: 'login',
+					type: 'color',
+					label: 'Primary colour',
+					group: 'brand',
+				},
+			},
+			darkDerived: { [PRIMARY]: '#5c9ad6' },
+		}
+		await mount()
+
+		const field = document.querySelector(
+			'[data-token-row="'
+				+ PRIMARY
+				+ '"] .nldesign-token-dark .nldesign-dark-text',
+		)
+		expect(field.value).toBe('')
+		expect(field.placeholder).toBe('#5c9ad6')
 	})
 
 	it("names Nextcloud's own light value under the row, as the main field holds it", async () => {

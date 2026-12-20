@@ -6,6 +6,7 @@
 The token editor SHALL accept, as the value of any token row, a reference to another `--nldesign-*` token. The saved overrides SHALL keep the reference as `var(--nldesign-...)`, so a later edit of the target reaches every token that refers to it. The row SHALL show the reference and the value it resolves to. The editor SHALL refuse a reference to a token that does not exist and a reference that would form a cycle, and SHALL save nothing in that case. A DTCG import SHALL keep an alias whose target maps onto a `--nldesign-*` token as such a reference instead of writing the resolved value.
 
 #### Scenario: An edit flows through a reference
+@e2e exclude covered by tests/Unit/Service/TokenReferencesTest.php::testAReferenceIsWrittenUnresolved (phpunit) and tests/vitest/admin-token-value-types.spec.js::shows the value a reference resolves to beside the row, and nothing for a plain value (vitest)
 - GIVEN `--nldesign-color-link` refers to `--nldesign-color-primary`
 - WHEN the administrator changes `--nldesign-color-primary` to `#a00078` and saves
 - THEN links on every page MUST use `#a00078`

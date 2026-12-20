@@ -278,4 +278,24 @@ class CustomTokenSetControllerEdgesTest extends TestCase {
 		$this->assertSame(expected: 'text/css', actual: $headers['Content-Type']);
 		$this->assertStringContainsString(needle: 'custom-acme.css', haystack: $headers['Content-Disposition']);
 	}//end testExportingASetDownloadsItsCss()
+
+	/**
+	 * Scenario: Upload endpoint is admin-only and CSRF-protected. The upload
+	 * route carries only AuthorizedAdminSetting: no NoAdminRequired, so the
+	 * SecurityMiddleware refuses a non-admin, and no NoCSRFRequired, so a
+	 * request without the token is refused.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheUploadEndpointIsAdminOnlyAndKeepsCsrf(): void {
+		$method = new \ReflectionMethod(CustomTokenSetController::class, 'upload');
+		$attributes = array_map(static fn ($attribute) => $attribute->getName(), $method->getAttributes());
+		$this->assertSame(expected: [\OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting::class], actual: $attributes);
+		$doc = (string)$method->getDocComment();
+		$this->assertStringNotContainsString(needle: '@NoAdminRequired', haystack: $doc);
+		$this->assertStringNotContainsString(needle: '@NoCSRFRequired', haystack: $doc);
+		$this->assertStringNotContainsString(needle: '@PublicPage', haystack: $doc);
+	}//end testTheUploadEndpointIsAdminOnlyAndKeepsCsrf()
 }//end class

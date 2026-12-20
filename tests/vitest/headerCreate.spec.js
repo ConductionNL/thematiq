@@ -229,6 +229,37 @@ describe('the Quick add button', () => {
 		expect(window.thematiqCreateActions.list).toHaveBeenCalledTimes(1)
 	})
 
+	it('draws a stroked entry icon as an outline and an entry without a stroke filled in the icon colour', async () => {
+		window.thematiqCreateActions.list = vi.fn(() =>
+			Promise.resolve([
+				{
+					name: 'Nieuwe e-mail',
+					icon: 'M3 5h18v14H3zM3 5l9 7 9-7',
+					stroke: 1.6,
+					run: () => ran.push('mail'),
+				},
+				{ name: 'New document', icon: 'M0 0', run: () => ran.push('doc') },
+			]),
+		)
+		installState('dossiq')
+		await loadScript()
+		document.querySelector('.thematiq-quick-add__button').click()
+		await flush()
+
+		const [envelope, filled] = Array.from(
+			document.querySelectorAll(
+				'.thematiq-quick-add__menu .thematiq-quick-add__mark svg',
+			),
+		)
+		expect(envelope.getAttribute('fill')).toBe('none')
+		expect(envelope.getAttribute('class')).toBe('thematiq-icon-line')
+		expect(envelope.getAttribute('stroke')).toBe('currentColor')
+		expect(envelope.getAttribute('stroke-width')).toBe('1.6')
+		expect(filled.getAttribute('fill')).toBe('currentColor')
+		expect(filled.hasAttribute('class')).toBe(false)
+		expect(filled.hasAttribute('stroke')).toBe(false)
+	})
+
 	it('closes on Escape and gives the focus back to the button', async () => {
 		installState('mail')
 		await loadScript()

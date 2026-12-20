@@ -34,6 +34,7 @@ The dialog MUST compare the resolved current values — what the browser is actu
 - AND the 36 unchanged tokens MUST NOT appear in the dialog
 
 #### Scenario: Current value is from custom-overrides.css
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::shows the value the page resolves today in the current column, beside the new set's value (vitest)
 - GIVEN `custom-overrides.css` sets `--color-primary: #AA0000`
 - AND the new token set (utrecht) would contribute `--color-primary: #CC0000` (via the --nldesign-* mapping chain)
 - WHEN the dialog opens
@@ -92,6 +93,7 @@ Checked rows MUST update the live page preview immediately as the admin checks a
 Clicking **Apply** MUST write only the checked token values to `custom-overrides.css` and close the dialog.
 
 #### Scenario: Admin applies selected changes
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::admin.js: confirming the token-set apply dialog writes only the ticked values, merged over the saved overrides, and closes and tests/vitest/admin-apply-dialog-writes.spec.js::admin.js: confirming the token-set apply dialog leaves the new set on the page: its run read, the overrides link fetched again, no inline values (vitest)
 - GIVEN 8 tokens are shown and 6 are checked
 - WHEN the admin clicks Apply
 - THEN a POST to `/api/overrides` MUST be made with the 6 checked token/value pairs merged with any existing `custom-overrides.css` entries
@@ -100,12 +102,14 @@ Clicking **Apply** MUST write only the checked token values to `custom-overrides
 - AND the token editor forms MUST reflect the newly written values
 
 #### Scenario: Applied values appear in editor forms
+@e2e exclude covered by tests/vitest/admin-token-editor.spec.js::shows each applied value in its editor row, marked as customised, once the dialog closes (vitest)
 - GIVEN the admin applied values from the utrecht token set
 - WHEN the token editor tabs are viewed after the dialog closes
 - THEN each applied token MUST show the new value in its input
 - AND each applied token MUST show the "customized" indicator
 
 #### Scenario: Apply merges with existing custom overrides
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::keeps every saved override when it adds the ticked ones and tests/vitest/admin-apply-dialog-writes.spec.js::writes only the ticked values, merged over the saved overrides, and closes (vitest) and tests/Unit/Controller/OverridesControllerAuditTest.php::testSetOverridesWritesTheRequestedSetsFile (phpunit)
 - GIVEN `custom-overrides.css` already contains `--color-error: #b30000`
 - AND the apply dialog writes `--color-primary: #CC0000`
 - WHEN the backend writes the new `custom-overrides.css`
@@ -116,6 +120,7 @@ Clicking **Apply** MUST write only the checked token values to `custom-overrides
 Clicking **Apply** MUST write the checked token values to `custom-overrides.css`, save the selected token set as the new active base layer, apply that set to the current page, and then offer the theming sync. It MUST NOT ask the admin to reload, except when the new set changes the top bar's scripts; then the dialog's lead MUST end "This house style has a different top bar, so the page reloads to show it." and the page MUST reload as "The Page Reloads When The New Set Changes The Top Bar" describes.
 
 #### Scenario: Active token set in config after apply
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::makes the chosen set the active one after the overrides are written and tests/vitest/admin-apply-dialog-writes.spec.js::writes only the ticked values, merged over the saved overrides, and closes (vitest) and tests/Unit/Service/ActiveTokenSetServiceTest.php::testSwitchStoresAuditsAndReturnsThePreviousSet (phpunit)
 - GIVEN the admin was on rijkshuisstijl and applied values from utrecht
 - WHEN the apply dialog completes
 - THEN the app config `token_set` value MUST be updated to "utrecht"
@@ -123,6 +128,7 @@ Clicking **Apply** MUST write the checked token values to `custom-overrides.css`
 - AND the token-set dropdown MUST reflect "utrecht" as the active selection
 
 #### Scenario: The set is on the page when the dialog closes
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::leaves the new set on the page: its run read, the overrides link fetched again, no inline values and tests/vitest/layerSwapDom.spec.js::replaces the run once the new sheet has loaded (vitest)
 - GIVEN the apply dialog is confirmed for `utrecht`, whose top bar scripts are the page's
 - WHEN the dialog closes
 - THEN the page MUST carry `utrecht`'s stylesheet run (its token file, logo style, element overrides, dark variant, and the design-system files when coming from stock), obtained from `GET /settings/tokenset-stylesheets/utrecht`
@@ -146,6 +152,7 @@ Clicking **Apply** MUST write the checked token values to `custom-overrides.css`
   (theming-sync-dialog spec, "The Sync Rides On The Apply Confirm")
 
 #### Scenario: Publish mode
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::admin.js: confirming the token-set apply dialog in publish mode promotes the preview instead of setting the set, and ends the preview on the page (vitest)
 - GIVEN the dialog was opened from Publish for an active preview
 - WHEN it is confirmed
 - THEN `POST /settings/preview/publish` MUST be called instead of `POST /settings/tokenset`

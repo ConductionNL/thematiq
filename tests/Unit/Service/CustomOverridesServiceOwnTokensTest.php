@@ -202,6 +202,25 @@ final class CustomOverridesServiceOwnTokensTest extends TestCase {
 	}//end testDeprecationCommentWritten()
 
 	/**
+	 * Scenario: a due token keeps working; its removal date has passed and the declaration is still written.
+	 *
+	 * @return void
+	 */
+	public function testADueTokenStillRendersItsValue(): void {
+		$this->ownTokens->create(input: ['slug' => 'old-accent', 'label' => 'Old', 'type' => 'color', 'value' => '#aa0000']);
+		$this->ownTokens->create(input: ['slug' => 'brand-accent', 'label' => 'Brand', 'type' => 'color', 'value' => '#e17000']);
+		$this->deprecations->deprecate(
+			token: '--nldesign-org-old-accent',
+			input: ['severity' => 'warning', 'replacement' => '--nldesign-org-brand-accent', 'removalDate' => '2026-10-01'],
+			today: '2026-09-01'
+		);
+		$this->overrides->write(tokens: []);
+
+		$this->assertStringContainsString(needle: 'removal 2026-10-01 */', haystack: $this->overrides->getRawContent());
+		$this->assertStringContainsString(needle: '--nldesign-org-old-accent: #aa0000;', haystack: $this->overrides->getRawContent());
+	}//end testADueTokenStillRendersItsValue()
+
+	/**
 	 * Own tokens do not depend on the set: rewriteAll() puts them in every set's file.
 	 *
 	 * @return void

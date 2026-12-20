@@ -364,8 +364,8 @@ describe('zuidwaard: the palette', () => {
 		expect(LIGHT['--zuidwaard-color-sun']).toBe('#F28C28')
 		expect(LIGHT['--nldesign-color-accent']).toBe('#F28C28')
 		// The accent paints no interactive token.
-		for (const token of Object.keys(LIGHT).filter(
-			(name) => /button|link|primary|focus/.test(name) && !/light/.test(name),
+		for (const token of Object.keys(LIGHT).filter((name) =>
+			/button|link|primary|focus/.test(name),
 		)) {
 			expect(LIGHT[token].toUpperCase(), token).not.toContain('#F28C28')
 		}

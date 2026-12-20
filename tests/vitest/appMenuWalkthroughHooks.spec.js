@@ -359,6 +359,68 @@ describe('the apps menu walkthrough in the menu script', () => {
 		expect(seen).toEqual(['Escape'])
 	})
 
+	it('still reorders by dragging while the tour runs: the dragged app lands at place 1', async () => {
+		const posted = []
+		global.fetch = vi.fn((url, options) => {
+			posted.push(JSON.parse(options.body))
+			return Promise.resolve({ ok: true, json: () => Promise.resolve({}) })
+		})
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+		const tour = fakeTour()
+		installState(menu({ ...DUE }))
+		const waffle = header(false)
+		await loadScript()
+		waffle.click()
+		await tick()
+		expect(tour.start).toHaveBeenCalledTimes(1)
+		expect(tour.isRunning()).toBe(true)
+
+		const grid = document.querySelector('.app-menu__grid')
+		const placed = () =>
+			Array.from(grid.querySelectorAll(':scope > a.app-item'))
+				.sort((a, b) => Number(a.style.order) - Number(b.style.order))
+				.map((a) => /\/apps\/([a-z0-9_]+)/.exec(a.getAttribute('href'))[1])
+		expect(placed()[0]).toBe('files')
+		const calendar = grid.querySelector('a[href*="/apps/calendar/"]')
+		const files = grid.querySelector('a[href*="/apps/files/"]')
+		files.getBoundingClientRect = () => ({
+			left: 0,
+			width: 100,
+			top: 0,
+			height: 60,
+		})
+		document.elementsFromPoint = () => [
+			files.querySelector('.app-item__label'),
+			files,
+		]
+
+		calendar.dispatchEvent(
+			new MouseEvent('pointerdown', {
+				bubbles: true,
+				button: 0,
+				clientX: 300,
+				clientY: 10,
+			}),
+		)
+		document.dispatchEvent(
+			new MouseEvent('pointermove', {
+				bubbles: true,
+				clientX: 10,
+				clientY: 10,
+			}),
+		)
+		document.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }))
+
+		expect(placed()[0]).toBe('calendar')
+		expect(tour.isRunning()).toBe(true)
+		expect(tour.close).not.toHaveBeenCalled()
+		expect(waffle.getAttribute('aria-expanded')).toBe('true')
+		vi.advanceTimersByTime(500)
+		expect(posted[posted.length - 1].order[0]).toBe('calendar')
+		delete document.elementsFromPoint
+		delete global.fetch
+	})
+
 	it('replays from step 1: opens the menu and starts in replay mode', async () => {
 		vi.useFakeTimers()
 		const tour = fakeTour()

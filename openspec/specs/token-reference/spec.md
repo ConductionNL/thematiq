@@ -30,6 +30,7 @@ The documentation site MUST carry one generated page per shipped token set, list
 `GET /api/token-sets/{id}/reference?format=md|html` MUST return the reference of any available token set, custom sets included, to any signed-in user, and MUST NOT be reachable without a session. An unknown id MUST answer 404. Settings > Administration > Theming MUST link to the reference of each set and offer it as a download.
 
 #### Scenario: A supplier's developer opens the reference of a custom set
+@e2e exclude covered by tests/Unit/Controller/TokenReferenceControllerTest.php::testTheHtmlReferenceOfACustomSet and ::testSignedInOnlyNeverPublic (phpunit: the route is NoAdminRequired, never PublicPage)
 
 - GIVEN a custom set `custom-gemeente-x` and a signed-in developer account that is not an administrator
 - WHEN the developer requests `GET /apps/thematiq/api/token-sets/custom-gemeente-x/reference?format=html`
@@ -44,6 +45,7 @@ The documentation site MUST carry one generated page per shipped token set, list
 - THEN the response MUST NOT contain the reference
 
 #### Scenario: An administrator downloads a reference for a supplier
+@e2e exclude covered by tests/vitest/admin-token-reference.spec.js::downloads a custom set's Markdown reference from its row (vitest)
 
 - GIVEN an administrator on Settings > Administration > Theming
 - WHEN they choose "download reference" next to `custom-gemeente-x`
@@ -56,6 +58,7 @@ The Markdown the app serves MUST NOT embed swatch images: it is a file read as t
 data URL, so its colour rows carry the value as text alone. The docs-site pages keep their swatches.
 
 #### Scenario: The downloaded Markdown reads as text
+@e2e exclude covered by tests/Unit/Controller/TokenReferenceControllerTest.php::testTheMarkdownDownloadCarriesNoSwatchImages (phpunit) and tests/Unit/Service/TokenReferenceServiceTest.php::testWithoutSwatchesAColourRowIsTheValueAsText (phpunit)
 
 - GIVEN an administrator downloads the Markdown reference of a set
 - WHEN they open the file as text
@@ -63,6 +66,7 @@ data URL, so its colour rows carry the value as text alone. The docs-site pages 
 - AND the file MUST NOT contain a `data:` swatch image
 
 #### Scenario: A colour-blind reader reads the palette
+@e2e exclude covered by tests/Unit/Service/TokenReferenceServiceTest.php::testHtmlIsAnAccessiblePage (phpunit)
 
 - GIVEN the HTML reference of any set
 - WHEN a reader who cannot tell the swatches apart reads the colour rows
@@ -75,11 +79,13 @@ without the file MUST get the page it had before. The notes are hand-written and
 regeneration of the page.
 
 #### Scenario: A set with notes
+@e2e exclude covered by tests/Unit/Service/TokenReferenceServiceTest.php::testTheSetsNotesFollowTheSummary (phpunit)
 - GIVEN a set `voorbeeld` and `docs/reference/token-set-notes/voorbeeld.md`
 - WHEN its Markdown reference is rendered
 - THEN the notes MUST appear between the contrast line and the first `## ` table heading
 
 #### Scenario: A set without notes
+@e2e exclude covered by tests/Unit/Service/TokenReferenceServiceTest.php::testTheSetsNotesFollowTheSummary (phpunit)
 - GIVEN a set without a notes file
 - WHEN its Markdown reference is rendered
 - THEN the page MUST be the summary followed by the tables, as before

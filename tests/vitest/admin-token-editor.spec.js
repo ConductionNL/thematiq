@@ -460,6 +460,60 @@ describe('admin.js token editor', () => {
 			)
 		})
 
+		it('locks only the primary-owned component rows; radius, weight, duration and the brand stay editable', async () => {
+			const RADIUS = '--nldesign-component-button-border-radius'
+			const WEIGHT = '--nldesign-component-button-font-weight'
+			const DURATION = '--nldesign-component-button-transition-duration'
+			await mount({
+				primaryDrives: true,
+				registry: {
+					...REGISTRY,
+					[RADIUS]: {
+						tab: 'content',
+						type: 'text',
+						label: 'Radius',
+						group: 'button',
+					},
+					[WEIGHT]: {
+						tab: 'content',
+						type: 'text',
+						label: 'Weight',
+						group: 'button',
+					},
+					[DURATION]: {
+						tab: 'content',
+						type: 'text',
+						label: 'Duration',
+						group: 'button',
+					},
+				},
+			})
+			// The base tokens sit behind their own opt-in; take it, so what is
+			// left locked is what the primary setting locks.
+			tick(document.getElementById('nldesign-base-unlock'), true)
+			click(
+				document
+					.getElementById('nldesign-base-unlock-overlay')
+					.querySelector('.nldesign-dialog-confirm'),
+			)
+
+			expect(row(BUTTON).picker.disabled).toBe(true)
+			expect(
+				row(BUTTON).el.classList.contains('nldesign-token-row--locked'),
+			).toBe(true)
+			for (const name of [RADIUS, WEIGHT, DURATION]) {
+				expect(row(name).text.disabled, name).toBe(false)
+				expect(
+					row(name).el.classList.contains('nldesign-token-row--locked'),
+					name,
+				).toBe(false)
+			}
+			expect(row(BASE).picker.disabled).toBe(false)
+			expect(
+				row(BASE).el.classList.contains('nldesign-token-row--locked'),
+			).toBe(false)
+		})
+
 		it('unlocks them in place when the setting is switched off', async () => {
 			answer('POST', '/settings/primary-drives-components', 200, {
 				status: 'ok',
@@ -1303,6 +1357,36 @@ describe('admin.js token editor', () => {
 			expect(settings.style.getPropertyValue(BASE)).toBe('')
 			// The preview's own scale model is not an edit and stays.
 			expect(preview.style.getPropertyValue('--prev-surface')).toBe(scale)
+		})
+
+		it('shows each applied value in its editor row, marked as customised, once the dialog closes', async () => {
+			installLayerSwap()
+			answer('POST', COMMIT, 200, { status: 'ok' })
+			answer('POST', '/settings/overrides', 200, { status: 'ok' })
+			await mount({ current: 'nextcloud' })
+
+			await switchTo('rijkshuisstijl', { [FONT]: 'Arial' }, { overrides: {} })
+			// What the server holds for the set once the apply has written it.
+			answer('GET', '/settings/overrides?', 200, {
+				overrides: { [FONT]: 'Arial' },
+				registry: REGISTRY,
+				tabs: {},
+			})
+			click(
+				document
+					.getElementById('nldesign-apply-dialog-overlay')
+					.querySelector('.nldesign-dialog-confirm'),
+			)
+			await flush()
+
+			expect(
+				document.getElementById('nldesign-apply-dialog-overlay'),
+			).toBeNull()
+			expect(lastBody('/settings/overrides').overrides[FONT]).toBe('Arial')
+			expect(row(FONT).text.value).toBe('Arial')
+			expect(
+				row(FONT).el.querySelector('.nldesign-token-custom-badge'),
+			).not.toBeNull()
 		})
 
 		it('does without an overrides link on the page', async () => {

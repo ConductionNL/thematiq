@@ -64,6 +64,7 @@ A package that fails validation MUST change nothing. The app MUST keep the runni
 While `thematiq.config_source` is set, the configuration bundle block MUST show the source path, the last applied revision and time, the last error if any, and whether the running configuration differs from the package. When `thematiq.config_source_lock` is true, every configuration setter MUST answer 423 naming the source, and the settings page MUST disable its configuration controls.
 
 #### Scenario: An administrator sees the house style is managed from Git
+@e2e exclude covered by tests/vitest/admin-config-source.spec.js::names the path and the revision of a managed server (vitest)
 
 
 - GIVEN a server with `thematiq.config_source` set and an applied package with revision `3f2a9c1`
@@ -78,6 +79,7 @@ While `thematiq.config_source` is set, the configuration bundle block MUST show 
 - THEN the block MUST show that the running configuration differs from the package, and that the change stays until the package changes or an operator applies it with `--force` (an unchanged package is not applied again, see above)
 
 #### Scenario: The lock refuses web changes
+@e2e exclude covered by tests/Unit/Middleware/ConfigSourceLockMiddlewareTest.php::testSettersAnswer423WhileLocked (phpunit)
 
 
 - GIVEN a managed server with `thematiq.config_source_lock` true

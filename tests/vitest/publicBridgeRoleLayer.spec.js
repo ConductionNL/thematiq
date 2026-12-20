@@ -612,9 +612,34 @@ describe('an info melding may be a tinted card without a line', () => {
 })
 
 describe('the school sets follow their boards (school-sets-follow-their-boards)', () => {
+	it('zuiddrecht draws a yellow attention strip next to its blue notice, and a set that names none draws no strip colours', () => {
+		expect(token('zuiddrecht', '--thematiq-attention-background-color')).toBe(
+			'#FFF4DE',
+		)
+		expect(token('zuiddrecht', '--thematiq-attention-border-color')).toBe(
+			'#E8C77D',
+		)
+		expect(token('zuiddrecht', '--thematiq-attention-color')).toBe('#1A1A1A')
+		expect(
+			pageTokens('zuiddrecht')['--nldesign-website-notice-background-color'],
+		).toBe('#EAF0F7')
+		for (const set of ['vng', 'example-basisschool']) {
+			for (const role of [
+				'--thematiq-attention-background-color',
+				'--thematiq-attention-border-color',
+				'--thematiq-attention-color',
+			]) {
+				expect(token(set, role), set + ' ' + role).toBeNull()
+			}
+		}
+	})
+
 	it('three schools tint their notice strip; the academy draws none', () => {
 		expect(token('wilgenboom', '--thematiq-attention-background-color')).toBe(
 			'#FDF3D7',
+		)
+		expect(token('wilgenboom', '--thematiq-attention-border-color')).toBe(
+			'#ECD391',
 		)
 		expect(token('vaartveld', '--thematiq-attention-background-color')).toBe(
 			'#FFF4DE',

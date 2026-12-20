@@ -19,6 +19,7 @@ folders") MUST NOT show in the rail. A browser without style queries MUST keep t
 - THEN the folder column MUST be 64 px wide with an icon and a label per folder
 
 #### Scenario: The keyboard unfolds at once
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::workplace layout: every app's standard structures unfolds the rail at once for keyboard focus, with no timer in the way (vitest)
 - GIVEN the folded rail
 - WHEN a folder receives keyboard focus
 - THEN the full column MUST show without delay
@@ -58,11 +59,13 @@ event". The event popover MUST have a 1 px border, a 10 px radius and no focus r
 box.
 
 #### Scenario: A week day heading
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::names a week day "Mon 23" from the column's own date, also after a re-render (vitest)
 - GIVEN the week view with a column dated 2026-11-23
 - WHEN the heading renders
 - THEN it MUST read the weekday the app wrote and "23"
 
 #### Scenario: The month view keeps its weekday heads
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::leaves the month view's weekday heads alone (vitest)
 - GIVEN the month view
 - WHEN the script runs
 - THEN the weekday heads MUST stay as the app wrote them
@@ -92,16 +95,19 @@ mark `data-thematiq-pointer` is no longer an app part: workplace-layout REQ-TQSS
 page with the light layout. The script MUST write text only.
 
 #### Scenario: Without the sheet
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::the workplace app layer script leaves the week day headings as the app wrote them without Calendar's sheet (vitest)
 - GIVEN a Calendar page whose root does not name `calendar` in `--thematiq-app-layer`
 - WHEN the script runs
 - THEN the week day headings MUST stay as the app wrote them
 
 #### Scenario: Another app's sheet does not wake Mail's words
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::does not wake Mail's words on a Deck page, nor without Mail's sheet (vitest)
 - GIVEN a Deck page with the Deck sheet
 - WHEN the script runs
 - THEN `--thematiq-mail-empty-title` MUST NOT be set
 
 #### Scenario: The keyboard brings the focus ring back
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::marks pointer use and clears the mark on a key press (vitest)
 - GIVEN the root is marked `data-thematiq-pointer`
 - WHEN a key is pressed
 - THEN the mark MUST be cleared
@@ -113,6 +119,7 @@ drawn faded in the week and the month view, as ClWeek draws it, while its title 
 element.
 
 #### Scenario: Yesterday's meeting
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::fades a past entry in the week and the month view, from tokens and the content element (vitest)
 - GIVEN the week view on a Wednesday with a meeting on Monday
 - WHEN the week renders
 - THEN Monday's meeting MUST be faded and today's MUST NOT
@@ -130,6 +137,7 @@ Thursday's rollout review. When Calendar marks neither state on the entry's elem
 applies to the tentative state alone and the builder MUST note that in the task.
 
 #### Scenario: A tentative meeting
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::draws an entry not answered yet, or tentative, with a dashed frame and a dashed 3px edge on white (vitest)
 - GIVEN a meeting the person accepted tentatively
 - WHEN the week renders
 - THEN the entry MUST have a dashed frame and edge
@@ -144,11 +152,13 @@ no element marks the place, and drawing one would take a change to Deck's own co
 "Not in this change").
 
 #### Scenario: A card between two columns
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::lifts the dragged card from Deck's content element, the tilt only without reduced motion (vitest)
 - GIVEN a Deck board
 - WHEN a card is dragged towards another column
 - THEN the card MUST be lifted
 
 #### Scenario: Reduced motion
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::lifts the dragged card from Deck's content element, the tilt only without reduced motion (vitest)
 - GIVEN the person asks for reduced motion
 - WHEN a card is dragged
 - THEN the card MUST NOT tilt

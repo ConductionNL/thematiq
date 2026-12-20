@@ -264,6 +264,7 @@ generated file exists. A missing file MUST simply not load (no error).
 - AND before `custom-overrides`
 
 #### Scenario: Missing dark file degrades silently
+@e2e exclude covered by tests/Unit/Service/TokenSetChainTest.php::testSetWithoutParentIsUnchanged (phpunit)
 
 - GIVEN a token set without a generated dark variant
 - WHEN `injectThemeCSS()` runs
@@ -286,6 +287,7 @@ variant stylesheets from loading without deleting generated files.
 - AND the generated files MUST remain on disk
 
 #### Scenario: Default is enabled
+@e2e exclude covered by tests/Unit/Service/TokenSetChainTest.php::testLayersAreEmittedParentFirst (phpunit)
 
 - GIVEN a fresh install with no `dark_variants` config value
 - WHEN `injectThemeCSS()` runs for a set with a generated dark file
@@ -379,6 +381,7 @@ and remaps its contextual tokens, so the La Suite dark block remaps the same con
 same ramp steps.
 
 #### Scenario: A ground-dependent token consumed by an override has a dark value
+@e2e exclude covered by tests/vitest/lasuiteDarkRamp.spec.js::read no raw gray step and no token the dark blocks leave unmapped (vitest)
 
 
 - **GIVEN** `element-overrides.css` paints the header from `--lasuite--contextuals--background--surface--primary`

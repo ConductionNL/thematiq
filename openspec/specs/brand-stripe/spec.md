@@ -11,6 +11,7 @@ or empty for "follow the theme". `POST /settings/layout` MUST store it together 
 workplace layout. The stripe MUST be off for every set that does not turn it on.
 
 #### Scenario: The choice is stored
+@e2e exclude covered by tests/Unit/Controller/LayoutControllerTest.php::testAChoiceIsStoredAndAudited (phpunit)
 - GIVEN an administrator
 - WHEN `POST /settings/layout` is called with `brandStripe=1`
 - THEN `brand_stripe` MUST be stored as `1`
@@ -21,6 +22,7 @@ stylesheet MUST draw the stripe on the top bar, MUST NOT take pointer events and
 the height of the bar.
 
 #### Scenario: Off loads nothing
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testAStoredLayoutChoiceWinsOverTheSet (phpunit)
 - GIVEN the stripe resolves to off
 - WHEN a page is rendered
 - THEN `brand-stripe` MUST NOT be emitted
@@ -66,6 +68,7 @@ from its `--nldesign-brand-stripe-*` token with the fallback the top bar stripe 
 library's stripe component draws the same bands.
 
 #### Scenario: A portal header matches the top bar
+@e2e exclude covered by tests/vitest/brandStripeAndTextboxEdge.spec.js::declares the seven --cn-brand-stripe-* properties, each reading its --nldesign-brand-stripe-* token (vitest)
 - GIVEN `css/brand-stripe.css`
 - WHEN its `:root` rule is read
 - THEN it MUST declare the seven `--cn-brand-stripe-*` properties
@@ -138,12 +141,14 @@ While the stripe is on, the login card MUST draw that image at that height; with
 draw the bar's stripe exactly as before.
 
 #### Scenario: A set names a login stripe
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::lets the login card wear a stripe of its own, the bar's stripe without one (vitest)
 - GIVEN the `baarn` set with the stripe on
 - WHEN the login page renders
 - THEN the card's stripe MUST be gold, blue and gold in 6, 3 and 1, 5px high, and the top bar's
   stripe MUST stay 200px of gold and blue, 4px high
 
 #### Scenario: A set names none
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::is one shared rule for the top bar and the login card, plus where each one sits (vitest)
 - GIVEN a set without the two login tokens
 - WHEN the login page renders
 - THEN the card MUST wear the bar's stripe at the bar's height

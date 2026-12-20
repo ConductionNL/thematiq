@@ -12,6 +12,7 @@ In the kvk set, the first body cell of a widget table with a visible head SHALL 
 its muted second line.
 
 #### Scenario: Termijnen in gevaar
+@e2e exclude covered by tests/vitest/kvkWidgetTableCard.spec.js::sets the case title of a headed table's first column at 500, the muted number under it excepted (vitest)
 
 - **GIVEN** the kvk set and a widget table with a visible head whose first column is the case title over its number
 - **WHEN** it renders
@@ -52,6 +53,7 @@ the table's first column starts at its cells' 14px padding from the card edge. A
 list inset.
 
 #### Scenario: Termijnen in gevaar (table card runs its table to the card's sides)
+@e2e exclude covered by tests/vitest/kvkWidgetTableCard.spec.js::runs a headed table to the card's sides, its head and first column text 14px in (vitest)
 
 - **GIVEN** the kvk token set is active
 - **WHEN** "Termijnen in gevaar" renders

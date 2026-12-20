@@ -500,4 +500,24 @@ class SetupActionsTest extends TestCase {
 		$this->assertSame(expected: 'noor', actual: json_decode($this->store['setup.skipped'], true)['by']);
 		$this->assertSame(expected: [['setup_skipped', []]], actual: $this->audit);
 	}//end testSkipChangesNothingElse()
+
+	/**
+	 * Skip on a later step keeps a set the administrator uploaded on the house
+	 * style step: it stays among the own sets and does not become active.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 *
+	 * @return void
+	 */
+	public function testSkipKeepsAnUploadedSetWithoutActivatingIt(): void {
+		$manifest = json_encode(['custom-gemeente-voorbeeld' => ['name' => 'Gemeente Voorbeeld', 'design_system' => 'nldesign']]);
+		$this->store['custom_token_sets'] = (string)$manifest;
+		$this->store['token_set'] = 'nextcloud';
+
+		$this->make()->skip(uid: 'noor');
+
+		$this->assertSame(expected: $manifest, actual: $this->store['custom_token_sets']);
+		$this->assertSame(expected: 'nextcloud', actual: $this->store['token_set']);
+		$this->assertSame(expected: ['custom_token_sets', 'token_set', 'setup.skipped'], actual: array_keys($this->store));
+	}//end testSkipKeepsAnUploadedSetWithoutActivatingIt()
 }//end class

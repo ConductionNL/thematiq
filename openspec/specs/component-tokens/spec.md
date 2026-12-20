@@ -105,11 +105,13 @@ For every inventory entry of class `component`, `slot` or `conduction` whose sta
 A component MUST render exactly as Nextcloud or the shared library styles it when none of its internal tokens is set.
 
 #### Scenario: Code highlighting with no tokens set
+@e2e exclude covered by tests/Unit/Service/InternalScopesUnsetTokenTest.php::testCodeHighlightingWithNoTokensSetKeepsNextcloudsColours (phpunit; no --hljs-* declaration from the internal scopes or any shipped stylesheet)
 - GIVEN the active set declares no `--nldesign-nc-hljs-*` token
 - WHEN a code block renders in the Text app
 - THEN every syntax colour MUST equal Nextcloud's own
 
 #### Scenario: A slot with no token set uses the component's fallback
+@e2e exclude covered by tests/Unit/Service/InternalScopesUnsetTokenTest.php::testAMediaSlotWithNoTokenSetIsLeftToThePlayersFallback (phpunit; nothing thematiq emits or ships declares the slot, so the player's own fallback paints)
 - GIVEN the media player reads `var(--plyr-audio-control-background-hover, <fallback>)` and nothing declares it
 - AND no set declares `--nldesign-nc-plyr-audio-control-background-hover`
 - WHEN an audio control is hovered
@@ -119,17 +121,20 @@ A component MUST render exactly as Nextcloud or the shared library styles it whe
 When a set or the admin gives an internal token a value, the component MUST render with it, whether the component only reads the variable or declares it on its own element.
 
 #### Scenario: A read-only slot is reached
+@e2e exclude covered by tests/Unit/Service/InternalScopesServiceTest.php::testASetTokenAndAnOverrideProduceExactlyTwoRules (phpunit)
 - GIVEN a set declares `--nldesign-nc-plyr-audio-control-background-hover: #f4f1ea`
 - WHEN an audio control is hovered
 - THEN its background MUST be `#f4f1ea`
 
 #### Scenario: A variable the component declares itself is reached
+@e2e exclude covered by tests/Unit/Service/InternalScopesServiceTest.php::testASetTokenAndAnOverrideProduceExactlyTwoRules (phpunit)
 - GIVEN the date picker declares `--dp-hover-color` on its own element
 - AND the admin sets `--nldesign-nc-dp-hover-color` to `#e8eef5`
 - WHEN a date in the picker is hovered
 - THEN its hover background MUST be `#e8eef5`
 
 #### Scenario: A Conduction dashboard tile is reached
+@e2e exclude covered by tests/Unit/Service/InternalScopesServiceTest.php::testAnOverrideSaveIsReflectedOnTheNextBuild (phpunit)
 - GIVEN a set declares `--nldesign-cn-kpi-accent: #24578f`
 - WHEN a Conduction app shows a KPI tile
 - THEN the tile's accent MUST be `#24578f`
@@ -257,6 +262,7 @@ The component token layer MUST be defined in `scripts/mapping/component-tokens.j
 the PHP registry and the CSS generator MUST read that file rather than restate it.
 
 #### Scenario: One table, two runtimes
+@e2e exclude covered by tests/Unit/Service/ComponentTokenTableTwoRuntimesTest.php::testEveryTableTokenIsEditableAndAppliedByAScopeRule (phpunit; every token of the mapping table is an editor row and is read by a rule in css/component-scopes.css)
 - GIVEN a component token is added to the mapping table
 - WHEN the registry is built and the stylesheets are regenerated
 - THEN the token MUST be editable in the admin panel
@@ -281,6 +287,7 @@ that component's own subtree, so that setting a component token repaints that co
 other.
 
 #### Scenario: Two components sharing one global move independently
+@e2e exclude covered by tests/vitest/componentScopesSharedGlobal.spec.js::the login button takes its own token while every other primary button keeps the brand (vitest; resolves the custom-property cascade of css/component-scopes.css on a login page and an app page)
 - GIVEN `--nldesign-component-login-button-background-color` is set
 - AND `--nldesign-component-button-primary-action-background-color` is not
 - WHEN the login page and an app page are rendered
@@ -288,11 +295,13 @@ other.
 - AND every other primary button MUST keep the brand colour
 
 #### Scenario: An unset component token is indistinguishable from stock
+@e2e exclude covered by tests/vitest/componentScopesUnsetIsStock.spec.js::an unset component token is indistinguishable from stock (vitest; evaluates every scope rule of css/component-scopes.css with no component token set)
 - GIVEN no component token is declared or stored
 - WHEN any page is rendered
 - THEN every component MUST resolve to the same value it had before this layer existed
 
 #### Scenario: The scope does not need to outrank the brand layer
+@e2e exclude covered by tests/vitest/componentScopesSharedGlobal.spec.js::the scope does not need to outrank the brand layer: a token wins over an !important global on :root without !important of its own (vitest)
 - GIVEN `custom-overrides.css` declares a global at `:root` with `!important`
 - AND a component scope declares the same variable on the component's root
 - WHEN the component is rendered
@@ -316,6 +325,7 @@ a `:root` capture would copy core's value instead of the token set's.
 - AND the `body, #nldesign-preview` capture block MUST declare that name as `var(--<name>)` (through its settable token where it has one)
 
 #### Scenario: The capture loses to an admin override
+@e2e exclude covered by tests/vitest/componentScopesUnsetIsStock.spec.js::the capture loses to an admin override: a component with no token of its own takes the admin value (vitest; evaluates every scope rule of css/component-scopes.css with no component token set)
 - GIVEN an admin sets a brand global in the token editor
 - WHEN a component with no component token of its own is rendered
 - THEN it MUST take the admin's value
@@ -341,12 +351,14 @@ design system's own defaults.
 carrying the component it belongs to and whether the brand primary used to drive it.
 
 #### Scenario: A token says which layer it is in
+@e2e exclude covered by tests/Unit/Service/TokenRegistryTest.php::testAComponentTokenIsGroupedUnderItsComponentId (phpunit)
 - GIVEN the registry is requested
 - WHEN a token is read
 - THEN a Nextcloud global MUST carry `group: "brand"`
 - AND a component token MUST carry the component's id as its `group`
 
 #### Scenario: A missing table is not a broken panel
+@e2e exclude covered by tests/Unit/Service/TokenRegistryMissingTableTest.php::testABrokenTableLeavesBrandTokensEditableAndTheComponentLayerEmpty (phpunit)
 - GIVEN `scripts/mapping/component-tokens.json` is absent or malformed
 - WHEN the token editor loads
 - THEN the brand tokens MUST still be editable
@@ -358,23 +370,27 @@ token flagged `primary` MUST resolve to the captured brand value, and its editor
 render disabled.
 
 #### Scenario: Off is a no-op on an instance that never themed a component
+@e2e exclude covered by tests/vitest/componentScopesUnsetIsStock.spec.js::off is a no-op on an instance that never themed a component: every primary-coloured component resolves to the brand primary (vitest; evaluates every scope rule of css/component-scopes.css with no component token set)
 - GIVEN no per-component value has ever been stored
 - WHEN the setting is off
 - THEN every component MUST render in the brand primary
 - BECAUSE the component defaults already resolve to it
 
 #### Scenario: On overrules a stored per-component value
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testPrimaryLockEmittedLastWhenTheSettingIsOn (phpunit)
 - GIVEN a per-component colour is stored in `custom-overrides.css`
 - WHEN the setting is on
 - THEN `css/primary-lock.css` MUST be emitted after `custom-overrides.css`
 - AND the component MUST render in the brand primary
 
 #### Scenario: On does not destroy what it overrules
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerEndpointsTest.php::testATogglePersistsEchoesAndAuditsThePreviousValue (phpunit: the switch stores only its flag, the overrides file is untouched) and tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsAbsentWhenDisabled (phpunit: off emits no primary-lock, so the stored values apply again)
 - GIVEN the setting is turned on and then off again
 - WHEN the page is rendered
 - THEN the previously stored per-component values MUST take effect again
 
 #### Scenario: Only the tokens the primary owns are locked
+@e2e exclude covered by tests/vitest/admin-token-editor.spec.js::locks only the primary-owned component rows; radius, weight, duration and the brand stay editable (vitest; the brand rows sit behind the separate base-token opt-in, which the test takes first)
 - GIVEN the setting is on
 - WHEN the token editor renders
 - THEN the rows for `primary`-flagged component tokens MUST be disabled
@@ -386,12 +402,14 @@ Every token named by a component chip in `js/playground/components.json` MUST be
 token.
 
 #### Scenario: A chip reaches its own component
+@e2e exclude covered by tests/vitest/playgroundInventory.spec.js::reaches the primary button through its own component tokens only (vitest)
 - GIVEN the `Primary button` chip
 - WHEN its rows are read
 - THEN every token MUST be a `--nldesign-component-*` name
 - AND none MUST be `--color-primary-element`
 
 #### Scenario: The brand globals stay reachable, from the list rather than a chip
+@e2e exclude covered by tests/vitest/playgroundInventory.spec.js::reaches every component token the editor can write (vitest)
 - GIVEN a Nextcloud global carried by the registry
 - WHEN the inventory coverage guard runs
 - THEN the global MUST be exempt from the chip-coverage rule
@@ -406,6 +424,7 @@ library declares the variable nowhere and reads it with a fallback. The record S
 the inventory and the design system's stylesheet, never asserted.
 
 #### Scenario: The record covers the inventory
+@e2e exclude covered by tests/vitest/conductionTokenReach.spec.js::covers every Conduction token of the inventory and nothing else (vitest)
 
 - GIVEN the internal token map
 - WHEN its tokens owned by the shared library are listed
@@ -413,6 +432,7 @@ the inventory and the design system's stylesheet, never asserted.
 - AND each has one of the three reaches
 
 #### Scenario: A token that follows the set is proved to
+@e2e exclude covered by tests/vitest/conductionTokenReach.spec.js::proves a token that follows the set: its stock value reads a Nextcloud variable the design system maps from a set token (vitest)
 
 - GIVEN a token recorded as `follows`
 - WHEN its stock value and `css/systems/nldesign/theme.css` are read
@@ -426,6 +446,7 @@ state. A shipped token set or design system stylesheet MUST NOT declare such a t
 internal scopes write a declared value onto every one of those selectors.
 
 #### Scenario: The status colours keep their own values
+@e2e exclude covered by tests/vitest/conductionTokenReach.spec.js::the recorded reach of the Conduction component tokens keeps a token with variants out of every shipped stylesheet, where one value would replace all of them (vitest)
 
 - GIVEN `--nldesign-cn-kpi-accent` and `--nldesign-cn-forms-status`
 - WHEN every stylesheet under `css/` is searched

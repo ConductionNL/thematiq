@@ -32,11 +32,13 @@ bar `data-thematiq-brand` while the block is in it.
 - AND the bar MUST carry `data-thematiq-brand`
 
 #### Scenario: No name to show
+@e2e exclude covered by tests/vitest/headerBrand.spec.js::shows the emblem and the organisation alone, no name element, with %s (vitest, the 'no open app' case)
 - GIVEN a page with neither an open app nor an active settings section
 - WHEN the script runs
 - THEN the block MUST show the emblem and the organisation and no name element
 
 #### Scenario: Another header style loads nothing
+@e2e exclude covered by tests/Unit/Service/HeaderUserServiceTest.php::testWithoutTheWorkplaceBarNothingLoads (phpunit)
 - GIVEN the default header style
 - WHEN a page renders
 - THEN `js/header-brand.js` MUST NOT be loaded
@@ -89,11 +91,13 @@ start hidden, as before this change, and MUST NOT show two brands. The rules MUS
 literal.
 
 #### Scenario: Files before the script runs
+@e2e exclude covered by tests/vitest/headerWorkplace.spec.js::draws the logo and the bold app name before the apps grid until the brand script ran (vitest)
 - GIVEN a Files page with the workplace header before `js/header-brand.js` ran
 - WHEN the bar renders
 - THEN it MUST show the logo and "Files" in bold before the apps grid
 
 #### Scenario: dossiq keeps one brand
+@e2e exclude covered by tests/vitest/headerWorkplace.spec.js::keeps Nextcloud's logo and app name hidden when the bar holds nextcloud-vue's brand (vitest)
 - GIVEN a dossiq page whose bar holds `.cn-brand-bar-host`
 - WHEN the bar renders
 - THEN Nextcloud's logo and current-app name MUST stay hidden
@@ -123,6 +127,7 @@ The option MUST travel in the configuration bundle as `config.layoutOptions.work
 - THEN `workplaceBarLogo` MUST be `emblem` and no `header-bar-logo-*` sheet MUST load
 
 #### Scenario: Without the workplace header the option loads nothing
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testTheBarLogoNeedsTheWorkplaceHeader (phpunit)
 - GIVEN `workplace_bar_logo: "wordmark"` and the default header style
 - WHEN the stylesheets are resolved
 - THEN no `header-bar-logo-*` sheet MUST load

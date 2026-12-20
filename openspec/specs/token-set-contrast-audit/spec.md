@@ -133,11 +133,13 @@ link on the page background. A pair that cannot be resolved to literals MUST be 
 `unevaluated` and MUST NOT pass. The report MUST list each pair per set.
 
 #### Scenario: A set whose current step is unreadable fails
+@e2e exclude covered by tests/Unit/Service/DenhaagContrastPairsTest.php::testAnUnreadableCurrentStepFails (phpunit)
 - **GIVEN** a set whose primary text colour on its primary colour is below 4.5:1
 - **WHEN** the audit runs
 - **THEN** the step marker current pair MUST be `fail` with the set id, the property names and the ratio
 
 #### Scenario: The report carries the new pairs
+@e2e exclude covered by tests/Unit/TokenSetContrastAuditTest.php::testReportIsDeterministicAndComplete (phpunit) and tests/Unit/Service/DenhaagContrastPairsTest.php::testTheReportListsTheDenhaagPairs (phpunit)
 - **GIVEN** unchanged token files and an unchanged mapping
 - **WHEN** `docs/reference/contrast-report.md` is generated twice
 - **THEN** both outputs MUST be byte-identical and MUST hold the Den Haag pairs for every audited set

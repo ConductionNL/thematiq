@@ -63,4 +63,28 @@ describe('the page watermark over a look ground', () => {
 			/@media print \{\s*#launchpad-app \.launchpad-container\[style\*='--launchpad-look-background'\]::after \{\s*display: none;/,
 		)
 	})
+
+	it('is read by the kvk sheet only, so another set such as zuiddrecht draws nothing new', () => {
+		const readers = []
+		const walk = (dir) => {
+			for (const entry of fs.readdirSync(path.join(ROOT, dir), {
+				withFileTypes: true,
+			})) {
+				const rel = dir + '/' + entry.name
+				if (entry.isDirectory()) {
+					walk(rel)
+				} else if (
+					entry.name.endsWith('.css')
+					&& /var\(--thematiq-page-watermark-display/.test(read(rel))
+				) {
+					readers.push(rel)
+				}
+			}
+		}
+		walk('css')
+		expect(readers).toEqual(['css/token-overrides/kvk.css'])
+		expect(
+			fs.existsSync(path.join(ROOT, 'css/token-overrides/zuiddrecht.css')),
+		).toBe(true)
+	})
 })
