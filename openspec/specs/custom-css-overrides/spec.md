@@ -114,6 +114,7 @@ implementation of "what an edit is" and it cannot disagree with itself.
 - AND it MUST return HTTP 200 with the final set of written tokens
 
 #### Scenario: Write fails due to filesystem permissions
+@e2e exclude covered by tests/Unit/Service/CustomOverridesWriteRefusedTest.php::testARefusedWriteThrowsAndLeavesTheExistingFileUnchanged and tests/Unit/Controller/OverridesControllerValidationTest.php::testWriteFailureHidesPath (phpunit)
 - GIVEN the CSS directory is not writable by the web server process
 - WHEN the save endpoint is called
 - THEN the server MUST return HTTP 500
