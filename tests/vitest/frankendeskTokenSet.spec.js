@@ -547,6 +547,24 @@ describe('the La Frankendesk dark logo (thematiq#1021)', () => {
 		}
 	})
 
+	it('draws every fill but the cut-out at 3:1 or more on #141414, #1e1e1e and #161616', () => {
+		// The spec's three dark grounds: the dark page, the dark bar and card,
+		// and the DSFR dark ground. #1e1e1e is the inner frame's cut-out, the
+		// ground showing through, so it is not an ink to measure.
+		const fills = [
+			...new Set(svgColours(read(ENTRY.theming.logo_dark), 'fill')),
+		].filter((colour) => colour !== '#1e1e1e')
+		expect(fills.length).toBeGreaterThan(0)
+		for (const ground of ['#141414', '#1e1e1e', '#161616']) {
+			for (const fill of fills) {
+				expect(
+					contrast(fill, ground),
+					`${fill} on ${ground}`,
+				).toBeGreaterThanOrEqual(3)
+			}
+		}
+	})
+
 	it('follows the <set>-dark name LogoLayerService looks for, for every set', () => {
 		for (const set of MANIFEST.filter((e) => e.theming?.logo_dark)) {
 			expect(set.theming.logo_dark).toBe(`img/logos/${set.id}-dark.svg`)
