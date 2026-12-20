@@ -179,6 +179,23 @@ describe('the workplace app layer script', () => {
 		expect(numbers()).toEqual(['23', '1'])
 	})
 
+	it("leaves the week day headings as the app wrote them without Calendar's sheet", async () => {
+		document.body.innerHTML = WEEK
+		appLayer = 'deck'
+		await loadScript()
+
+		const heads = () =>
+			Array.from(document.querySelectorAll('.fc-col-header-cell-cushion')).map(
+				(a) => a.textContent,
+			)
+		expect(heads()).toEqual(['Mon 23/11/2026', 'Sun 01/11/2026'])
+		expect(document.querySelector('.thematiq-day-number')).toBeNull()
+
+		appLayer = ''
+		await loadScript()
+		expect(heads()).toEqual(['Mon 23/11/2026', 'Sun 01/11/2026'])
+	})
+
 	it("leaves the month view's weekday heads alone", async () => {
 		document.body.innerHTML = WEEK.replace(
 			'fc-timeGridWeek-view',
