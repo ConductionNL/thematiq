@@ -182,6 +182,7 @@ the token values it exports and the values its specimens are drawn with MUST be 
 previewed set's, not the instance-wide one.
 
 #### Scenario: The instrument follows the preview
+@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testThePlaygroundDescribesThePreviewedSet and tests/Unit/Service/PlaygroundStateServiceTest.php::testItPublishesTheSetItWasAskedFor, ::testTheExportBaseIsWhatTheSetDeclares (phpunit: the specimens and the export are built for the previewed set)
 - GIVEN an active session preview of a set other than the instance-wide one
 - WHEN the admin opens the theming panel
 - THEN the specimens MUST be drawn with the previewed set's values
