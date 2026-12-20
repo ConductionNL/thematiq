@@ -12,6 +12,8 @@
  * @spec openspec/specs/apps-menu-create/spec.md
  */
 
+import fs from 'node:fs'
+import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const DOCX =
@@ -300,6 +302,43 @@ describe('the title, the chevron and the Create row', () => {
 	})
 
 	// quick-actions-toggles: the Create button and the Create row switch apart.
+	it("draws one create section: Nextcloud's own action row steps back while the row is drawn", async () => {
+		const grid = openMenu()
+		installState({ labels: LABELS, order: [] }, [
+			{ id: 'note', name: 'New note', href: '/apps/notes/new' },
+		])
+		await loadScript()
+
+		const pop = grid.closest('.app-menu__popover')
+		expect(grid.querySelector('[data-thematiq-row="create"]')).not.toBeNull()
+		expect(pop.hasAttribute('data-thematiq-create')).toBe(true)
+		const css = fs.readFileSync(
+			path.resolve(__dirname, '../../css/app-menu.css'),
+			'utf8',
+		)
+		expect(css.replace(/\s+/g, ' ')).toContain(
+			'.app-menu__popover[data-thematiq-create] > .app-menu-actions { display: none; }',
+		)
+	})
+
+	it("keeps Nextcloud's own action row when the Create row is switched off", async () => {
+		const grid = openMenu()
+		installState(
+			{
+				labels: LABELS,
+				order: [],
+				settings: { showCreateRow: false, showCreateButton: true },
+			},
+			[{ id: 'note', name: 'New note', href: '/apps/notes/new' }],
+		)
+		await loadScript()
+
+		expect(grid.querySelector('[data-thematiq-row="create"]')).toBeNull()
+		expect(
+			grid.closest('.app-menu__popover').hasAttribute('data-thematiq-create'),
+		).toBe(false)
+	})
+
 	it('shares the Create actions with the row switched off, and draws no row', async () => {
 		const grid = openMenu()
 		installState({
