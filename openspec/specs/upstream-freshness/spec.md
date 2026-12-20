@@ -170,6 +170,7 @@ sync documentation).
 The upstream token updates hint MUST NOT claim that the freshness check is the only outbound request the app makes. It MUST name its own host and cadence, and the settings page MUST name every opt-in outbound request the app can make (the freshness check and the gallery), each with its host.
 
 #### Scenario: An administrator reads which hosts the app can contact
+@e2e exclude covered by tests/vitest/outboundHostsNamed.spec.js (vitest: reads templates/settings/admin.php; the gallery block's host is named in the 'What goes outside' card beside it)
 
 - GIVEN an administrator on Settings > Administration > Theming
 - WHEN they read the Upstream token updates block and the Gallery block
