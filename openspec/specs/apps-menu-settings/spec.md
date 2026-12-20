@@ -734,6 +734,7 @@ The external apps' icon library MUST offer `shield-line` and `person-line`, and 
 with one of them as a line, not filled.
 
 #### Scenario: Keycloak with the line shield
+@e2e exclude covered by tests/Unit/Service/AppMenuListStateTest.php::testALineShieldTileCarriesTheOutlineDrawnAsALine (phpunit) and tests/vitest/appMenuSettings.spec.js::marks the first section as work apps, and draws filled or line icons for external apps (vitest)
 - GIVEN an external app with `icon: {library: "shield-line"}`
 - WHEN the apps menu is drawn
 - THEN its tile's glyph is the shield outline drawn as a line
