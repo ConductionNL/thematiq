@@ -10,12 +10,14 @@ What Nextcloud server provides around thematiq, and how thematiq composes with i
 Nextcloud core's Theming page SHALL remain the place where an administrator uploads a logo. thematiq SHALL NOT offer its own logo upload for the workspace header. When core holds an uploaded logo (`theming.logoMime` or `theming.logoheaderMime` is set), thematiq SHALL show that logo as it is and SHALL NOT replace it with the active token set's logo.
 
 #### Scenario: An administrator uploaded a logo in core
+@e2e exclude covered by tests/Unit/Service/LogoLayerServiceTest.php (phpunit)
 - GIVEN an administrator uploaded a logo on core's Theming page
 - AND the active token set ships a logo of its own
 - WHEN a user opens any page
 - THEN the header shows the uploaded logo
 
 #### Scenario: No logo was uploaded
+@e2e exclude covered by tests/Unit/Service/LogoLayerServiceTest.php (phpunit)
 - GIVEN core holds no uploaded logo
 - WHEN a user opens any page with a token set that ships a logo
 - THEN the header shows the token set's logo
@@ -30,6 +32,7 @@ Nextcloud core SHALL own the background image slot and its upload. thematiq SHAL
 - THEN core's background slot holds that image and core's Theming page shows it
 
 #### Scenario: An administrator resets to stock Nextcloud
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php (phpunit)
 - GIVEN thematiq wrote a background into core
 - WHEN the administrator resets to stock Nextcloud
 - THEN core's background returns to its default
@@ -39,6 +42,7 @@ Nextcloud core SHALL own the background image slot and its upload. thematiq SHAL
 Nextcloud core SHALL own the favicon slot, its upload and the icons it serves from it. thematiq SHALL write a favicon into that slot only through core's image manager, during a theming sync the administrator confirms in the dialog drawn by TqUpdateTheming. thematiq SHALL NOT serve a favicon of its own.
 
 #### Scenario: The sync dialog names the favicon
+@e2e exclude covered by tests/vitest/themingPlan.spec.js (vitest)
 - GIVEN the active token set ships a favicon
 - WHEN the administrator opens the theming sync dialog
 - THEN the favicon is listed among the images handed to core
@@ -120,11 +124,13 @@ Each user SHALL choose light, dark or high contrast in core's personal Appearanc
 thematiq's administration section SHALL implement Nextcloud's `IDelegatedSettings`, so an administrator can grant a group access to it through core's "Administration privileges". The delegated section SHALL write only the app config keys `Admin::getAuthorizedAppConfig()` lists, and SHALL NOT list keys that only background jobs write.
 
 #### Scenario: A brand manager edits the theme
+@e2e exclude covered by tests/Unit/Settings/AdminDelegationTest.php (phpunit)
 - GIVEN an administrator delegated thematiq's section to the group "Communicatie"
 - WHEN a member of "Communicatie" who is not an administrator picks another token set
 - THEN the choice is saved and applies to every user
 
 #### Scenario: A delegated user cannot write a job-internal key
+@e2e exclude covered by tests/Unit/Settings/AdminDelegationTest.php (phpunit)
 - GIVEN a delegated user
 - WHEN that user posts a value for an upstream freshness ETag key
 - THEN Nextcloud refuses the write
