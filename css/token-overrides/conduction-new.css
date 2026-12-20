@@ -117,6 +117,9 @@
 	   dark card does not reach 4.5:1. */
 	--today-first-mono: var(--conduction-typography-font-family-code);
 	--today-first-label: var(--c-cobalt-400);
+	/* The page eyebrow over a list title (board conduction/Shell), the same
+	   ink as every .cn-eyebrow of the set; cobalt-300 in the dark. */
+	--conduction-new-eyebrow-ink: var(--c-cobalt-400);
 	--thematiq-notification-text-inset: 48px;
 	--thematiq-notification-panel-width: 408px;
 	--thematiq-notification-panel-radius: 10px;
@@ -233,6 +236,7 @@
 		--conduction-new-board-initials-ground: var(--c-cobalt-700);
 		--conduction-new-board-initials-ink: var(--c-cobalt-100);
 		--today-first-label: var(--c-cobalt-300);
+		--conduction-new-eyebrow-ink: var(--c-cobalt-300);
 	}
 }
 
@@ -247,10 +251,23 @@
 	--conduction-new-board-initials-ground: var(--c-cobalt-700);
 	--conduction-new-board-initials-ink: var(--c-cobalt-100);
 	--today-first-label: var(--c-cobalt-300);
+	--conduction-new-eyebrow-ink: var(--c-cobalt-300);
 }
 
 :root body .cn-look-board {
 	--cn-board-hairline: var(--conduction-new-board-hairline);
+	/* The line over a list's title (board conduction/Shell "Dossiq ·
+	   Dienstverlening" over "Mijn zaken"; nextcloud-vue CnPageHeader
+	   eyebrow): an 11px IBM Plex Mono eyebrow at 500, 0.08em apart, in
+	   capitals, as the set's .cn-eyebrow. */
+	--cn-page-header-eyebrow-font-family: var(
+		--conduction-typography-font-family-code
+	);
+	--cn-page-header-eyebrow-font-size: 11px;
+	--cn-page-header-eyebrow-font-weight: 500;
+	--cn-page-header-eyebrow-letter-spacing: 0.08em;
+	--cn-page-header-eyebrow-text-transform: uppercase;
+	--cn-page-header-eyebrow-color: var(--conduction-new-eyebrow-ink);
 	--cn-board-side-heading-size: 16px;
 	--cn-board-side-heading-weight: 700;
 	--cn-board-side-heading-color: var(--conduction-new-board-side-heading-ink);
@@ -795,6 +812,24 @@
 :is(#content, #content-vue) .cn-look-board .cn-detail-page__title {
 	font-size: 30px;
 	letter-spacing: -0.02em;
+}
+
+/* The page eyebrow's mark (board conduction/Shell): a 10 by 12 KNVB-orange
+   hex 8px before "Dossiq · Dienstverlening". Decoration only, so a
+   pseudo-element: a screen reader reads the line alone. */
+:is(#content, #content-vue) .cn-look-board .cn-page-header__eyebrow {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+:is(#content, #content-vue) .cn-look-board .cn-page-header__eyebrow::before {
+	content: '';
+	flex: none;
+	width: 10px;
+	height: 12px;
+	background: var(--c-orange-knvb);
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 
 /* Dialogs (NcModal, NcDialog). Brand: the backdrop is a layer, never an
