@@ -194,12 +194,7 @@ class BrandingPackageService {
 	 */
 	private function applied(array $prepared, bool $dryRun): array {
 		$sections = ($prepared['check']['sections'] ?? []);
-		$sections['customFonts'] = [
-			'applied' => ($dryRun === false),
-			'binariesIncluded' => true,
-			'count' => count($prepared['fonts']),
-			'ids' => array_keys($prepared['fonts']),
-		];
+		$sections['customFonts'] = $this->fontsSection(fonts: $prepared['fonts'], dryRun: $dryRun);
 
 		return [
 			'valid' => true,
@@ -210,6 +205,25 @@ class BrandingPackageService {
 			'hash' => $prepared['package']['hash'],
 		];
 	}//end applied()
+
+	/**
+	 * The `customFonts` section of an import result.
+	 *
+	 * @param array<string, mixed> $fonts The package's fonts, keyed by id.
+	 * @param bool $dryRun Whether the import was a dry run.
+	 *
+	 * @return array{applied: bool, binariesIncluded: true, count: int, ids: list<string>} The section.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) - carries import()'s occ --dry-run switch.
+	 */
+	private function fontsSection(array $fonts, bool $dryRun): array {
+		return [
+			'applied' => ($dryRun === false),
+			'binariesIncluded' => true,
+			'count' => count($fonts),
+			'ids' => array_keys($fonts),
+		];
+	}//end fontsSection()
 
 	/**
 	 * The bundle of a package as it would be applied, with its DTCG sources converted.
