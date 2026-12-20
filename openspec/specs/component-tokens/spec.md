@@ -105,11 +105,13 @@ For every inventory entry of class `component`, `slot` or `conduction` whose sta
 A component MUST render exactly as Nextcloud or the shared library styles it when none of its internal tokens is set.
 
 #### Scenario: Code highlighting with no tokens set
+@e2e exclude covered by tests/Unit/Service/InternalScopesUnsetTokenTest.php::testCodeHighlightingWithNoTokensSetKeepsNextcloudsColours (phpunit; no --hljs-* declaration from the internal scopes or any shipped stylesheet)
 - GIVEN the active set declares no `--nldesign-nc-hljs-*` token
 - WHEN a code block renders in the Text app
 - THEN every syntax colour MUST equal Nextcloud's own
 
 #### Scenario: A slot with no token set uses the component's fallback
+@e2e exclude covered by tests/Unit/Service/InternalScopesUnsetTokenTest.php::testAMediaSlotWithNoTokenSetIsLeftToThePlayersFallback (phpunit; nothing thematiq emits or ships declares the slot, so the player's own fallback paints)
 - GIVEN the media player reads `var(--plyr-audio-control-background-hover, <fallback>)` and nothing declares it
 - AND no set declares `--nldesign-nc-plyr-audio-control-background-hover`
 - WHEN an audio control is hovered
