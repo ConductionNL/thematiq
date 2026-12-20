@@ -178,6 +178,7 @@ are Nextcloud component metrics and information architecture, not design-system 
   `1px` with a transparent colour (no visible rule), and horizontal padding of `18px`
 
 #### Scenario: Grey canvas separates the main area from a white content card
+@e2e exclude covered by tests/vitest/lasuiteCanvas.spec.js::paints the shell with the tertiary surface, gray-025 in light mode and tests/vitest/lasuiteCanvas.spec.js::draws the app content as a white card with the La Suite radius and no shadow (vitest)
 
 - GIVEN the lasuite system is active
 - WHEN the main app area renders
