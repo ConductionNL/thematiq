@@ -131,6 +131,7 @@ variant. It MUST report per brand whether it was `updated`, `missing` from the n
 any listed brand fails validation, no brand set MUST be replaced. The endpoint MUST be admin-only.
 
 #### Scenario: The administrator updates a source with a changed primary colour
+@e2e exclude covered by tests/Unit/Service/MultiBrandImportServiceTest.php::testUpdateReplacesEveryBrand and tests/Unit/Service/MultiBrandImportServiceTest.php::testAnUpdateServesTheChangedPrimaryOfTheBrand and tests/Unit/Service/GroupThemingServiceTest.php::testAGroupMappedToABrandSetSeesThatBrandAndOthersSeeTheDefault (phpunit)
 - GIVEN the brands `noord` and `zuid` were imported from "Gemeente Voorbeeld"
 - AND the new version changes the primary colour of `zuid`
 - WHEN the administrator uses "Update source" and picks the new file

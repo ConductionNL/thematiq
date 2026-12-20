@@ -445,6 +445,33 @@ final class MultiBrandImportServiceTest extends TestCase {
 	}//end testUpdateReplacesEveryBrand()
 
 	/**
+	 * Scenario: The administrator updates a source with a changed primary colour.
+	 * Both brand sets are replaced and the served file of the changed brand carries
+	 * the new primary, which is what a member of a group mapped to it is sent.
+	 *
+	 * @spec openspec/specs/multi-brand-token-sources/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateServesTheChangedPrimaryOfTheBrand(): void {
+		$original = $this->fixture(name: 'two-brand-classes.css');
+		$this->imports->import(
+			sourceName: 'Voorbeeld',
+			selection: new BrandSelection(document: new BrandDocument(content: $original), keys: ['noord', 'zuid'])
+		);
+		$this->assertStringContainsString(needle: '#c8102e', haystack: (string)$this->sets->getRawContent(id: 'custom-voorbeeld-zuid'));
+		$changed = str_replace('#c8102e', '#7a0019', $original);
+
+		$report = $this->imports->update(sourceId: 'voorbeeld', document: new BrandDocument(content: $changed));
+
+		$this->assertSame(expected: ['noord', 'zuid'], actual: $report['updated']);
+		$zuid = (string)$this->sets->getRawContent(id: 'custom-voorbeeld-zuid');
+		$this->assertStringContainsString(needle: '#7a0019', haystack: $zuid);
+		$this->assertStringNotContainsString(needle: '#c8102e', haystack: $zuid);
+		$this->assertStringContainsString(needle: '#154273', haystack: (string)$this->sets->getRawContent(id: 'custom-voorbeeld-noord'));
+	}//end testAnUpdateServesTheChangedPrimaryOfTheBrand()
+
+	/**
 	 * A brand gone from the source is kept and reported missing; a new one is named, not added.
 	 *
 	 * @return void
