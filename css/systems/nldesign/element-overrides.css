@@ -1594,3 +1594,41 @@ body:not(#body-login) #notifications .header-menu__wrapper {
 		box-shadow: none !important;
 	}
 }
+
+/* CREATE BUTTON: `--thematiq-quick-add-board: 1` (20 Dec 2026, from
+ * conduction-new, board conduction/DqHeader). The bar's create button
+ * (js/header-create.js) as one filled block instead of the light-tint circle
+ * of css/header-workplace.css: size, corner, fill and ink from tokens
+ * (--thematiq-quick-add-size, default 40px; -radius; -fill, default the
+ * primary; -ink; -hover-fill, default the fill; -hover-filter, default
+ * brightness(0.92) on hover, press and open). Here and not in
+ * header-workplace.css, which a Files or Deck page pays for
+ * (tests/vitest/layoutBudget.spec.js). The `:not(#x)` outranks that sheet's
+ * rule, which loads later. tests/vitest/quickAddBoard.spec.js holds it. */
+@container style(--thematiq-quick-add-board: 1) {
+	:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__button {
+		width: var(--thematiq-quick-add-size, 40px);
+		height: var(--thematiq-quick-add-size, 40px);
+		min-height: var(--thematiq-quick-add-size, 40px);
+		border-radius: var(
+			--thematiq-quick-add-radius,
+			var(--thematiq-icon-radius, 22px)
+		);
+		background: var(--thematiq-quick-add-fill, var(--color-primary-element));
+		color: var(
+			--thematiq-quick-add-ink,
+			var(--color-primary-element-text)
+		) !important;
+	}
+
+	:root
+		body:not(#body-login)
+		#header:not(#x)
+		.thematiq-quick-add__button:is(:hover, :active, [aria-expanded='true']) {
+		background: var(
+			--thematiq-quick-add-hover-fill,
+			var(--thematiq-quick-add-fill, var(--color-primary-element))
+		);
+		filter: var(--thematiq-quick-add-hover-filter, brightness(0.92));
+	}
+}

@@ -175,8 +175,10 @@ describe('conduction-new workplace bar', () => {
 		)
 		expect(tokens['--conduction-new-bar-field']).toBe('var(--c-white)')
 		expect(tokens['--conduction-new-bar-line']).toBe('var(--c-cobalt-600)')
-		const create = declsFor(ends('.thematiq-quick-add__button'))
-		expect(create.background).toBe('var(--conduction-new-bar-create)')
+		expect(tokens['--thematiq-quick-add-board']).toBe('1')
+		expect(tokens['--thematiq-quick-add-fill']).toBe(
+			'var(--conduction-new-bar-create)',
+		)
 		expect(tokens['--conduction-new-bar-create']).toBe('var(--c-coral-600)')
 	})
 
