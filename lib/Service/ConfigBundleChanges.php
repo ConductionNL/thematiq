@@ -158,14 +158,6 @@ final class ConfigBundleChanges {
 	 * @return array<int, array<string, mixed>|null> The changes, null where a section stays.
 	 */
 	private function extraChanges(array $current, array $extra): array {
-		$brands = null;
-		if (($extra['appBrands'] ?? null) !== null) {
-			$brands = [];
-			foreach ((array)($current['appBrands'] ?? []) as $appId => $brand) {
-				$brands[$appId] = ($brand['tokenSet'] ?? null);
-			}
-		}
-
 		$footerLine = null;
 		if (($extra['documentStyle'] ?? null) !== null) {
 			$footerLine = ['footerLine' => $extra['documentStyle']];
@@ -178,7 +170,7 @@ final class ConfigBundleChanges {
 				before: ['footerLine' => ($current['documentStyle']['footerLine'] ?? '')],
 				after: $footerLine
 			),
-			$this->countedIfPresent(section: 'appBrands', before: ($brands ?? []), after: ($extra['appBrands'] ?? null)),
+			$this->countedIfPresent(section: 'appBrands', before: $this->currentBrands(current: $current), after: ($extra['appBrands'] ?? null)),
 			$this->countedIfPresent(
 				section: 'appMenu',
 				before: (array)($current['appMenu'][AppMenuPolicy::FIELD] ?? []),
@@ -186,6 +178,22 @@ final class ConfigBundleChanges {
 			),
 		];
 	}//end extraChanges()
+
+	/**
+	 * The token set each app brand points at now.
+	 *
+	 * @param array<string, mixed> $current The current configuration.
+	 *
+	 * @return array<string, string|null> The token set by app id.
+	 */
+	private function currentBrands(array $current): array {
+		$brands = [];
+		foreach ((array)($current['appBrands'] ?? []) as $appId => $brand) {
+			$brands[$appId] = ($brand['tokenSet'] ?? null);
+		}
+
+		return $brands;
+	}//end currentBrands()
 
 	/**
 	 * The token set the bundle makes active, when it is another one.
