@@ -154,6 +154,7 @@ custom sets are not kept there.
 - AND a change to the set's CSS, its manifest entry or the app version MUST be measured again
 
 #### Scenario: Token set change is reflected
+@e2e exclude covered by tests/Unit/CapabilitiesStoredWcagLevelTest.php::testAnotherSetIsMeasuredAgain (phpunit)
 - GIVEN the admin switches the active token set from an AA set to the high-contrast AAA set
 - WHEN the capabilities document is requested after the change
 - THEN `wcagLevel` MUST report the new set's level (the cache key follows the active set id)

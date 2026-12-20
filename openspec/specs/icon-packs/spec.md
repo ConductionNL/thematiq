@@ -99,6 +99,7 @@ default), redirect to `imagePath()` of the resolved path, and answer 404 when th
 `null`.
 
 #### Scenario: The route serves the active pack's icon
+@e2e exclude covered by tests/Unit/Controller/IconControllerTest.php::testTheIconFollowsTheDesignSystem + testNoIconAnswers404 (phpunit)
 - GIVEN the request's token set resolves to the `lasuite` design system (pack `dsfr`)
 - AND `img/icons/dsfr/home.svg` exists
 - WHEN `GET /apps/thematiq/icons/home` is requested

@@ -197,6 +197,7 @@ request carries a `background` image (whose mime `applyImages()` writes afterwar
 - AND `"background_color"` MUST appear in the list of updated fields
 
 #### Scenario: Background color with a background image in the same request
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testABackgroundImageWritesItsOwnMimeAfterTheColourLeftItAlone (phpunit)
 - GIVEN a valid request with `background_color: "#FFFFFF"` and `background: "img/backgrounds/x.jpg"`
 - WHEN `applyColors()` is called
 - THEN `backgroundMime` MUST NOT be set to `backgroundColor` by `applyColors()`
@@ -467,6 +468,7 @@ can show what "default" is before applying it.
 - AND the response MUST be `{status: "ok", reset: ["primary_color","background_color","logo","background"]}`
 
 #### Scenario: Reset is idempotent
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testResetIsIdempotent (phpunit)
 - GIVEN nothing is configured in core theming
 - WHEN `POST /settings/theming` is called with `reset=1`
 - THEN the response MUST still be `ok` and nothing MUST fail
