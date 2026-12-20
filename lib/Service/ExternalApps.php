@@ -159,14 +159,7 @@ class ExternalApps {
 	 * @spec openspec/specs/external-apps-in-the-app-menu/spec.md#requirement-the-apps-menu-lists-the-external-apps-from-menu-settings
 	 */
 	public function stored(IL10N $l): array {
-		$rows = [
-			[
-				'key' => self::OPENPROJECT,
-				'name' => 'OpenProject',
-				'line' => $l->t('Projects and work packages'),
-				'url' => $this->openProject->stored()['url'],
-			],
-		];
+		$rows = [['key' => self::OPENPROJECT, 'name' => 'OpenProject', 'line' => $l->t('Projects and work packages'), 'url' => $this->openProject->stored()['url']]];
 		$addresses = $this->addresses();
 		$lines = $this->lines(l: $l);
 		foreach (self::APPS as $key => $app) {
@@ -197,16 +190,27 @@ class ExternalApps {
 			unset($clean[self::OPENPROJECT]);
 		}
 
-		$addresses = array_filter(array_merge($this->addresses(), $clean), static fn (string $url): bool => $url !== '');
-		if ($addresses === []) {
-			$this->config->deleteAppValue(Application::APP_ID, self::CONFIG_KEY);
-			return [];
-		}
-
-		$this->config->setAppValue(Application::APP_ID, self::CONFIG_KEY, (string)json_encode($addresses));
+		$this->storeAddresses(clean: $clean);
 
 		return [];
 	}//end save()
+
+	/**
+	 * Store the addresses with the saved ones merged in; an emptied address is dropped, and no address drops the key.
+	 *
+	 * @param array<string, string> $clean The normalized addresses to save, OpenProject left out.
+	 *
+	 * @return void
+	 */
+	private function storeAddresses(array $clean): void {
+		$addresses = array_filter(array_merge($this->addresses(), $clean), static fn (string $url): bool => $url !== '');
+		if ($addresses === []) {
+			$this->config->deleteAppValue(Application::APP_ID, self::CONFIG_KEY);
+			return;
+		}
+
+		$this->config->setAppValue(Application::APP_ID, self::CONFIG_KEY, (string)json_encode($addresses));
+	}//end storeAddresses()
 
 	/**
 	 * Normalize every address of a save, by key, and collect the keys that were refused.
@@ -268,11 +272,7 @@ class ExternalApps {
 		}
 
 		foreach (array_keys(self::APPS) as $key) {
-			$url = null;
-			if (is_string($stored[$key] ?? null) === true) {
-				$url = $this->openProject->normalize(value: $stored[$key]);
-			}
-
+			$url = $this->storedUrl(value: ($stored[$key] ?? null));
 			if ($url !== null) {
 				$addresses[$key] = $url;
 			}
@@ -280,6 +280,21 @@ class ExternalApps {
 
 		return $addresses;
 	}//end addresses()
+
+	/**
+	 * A stored address, normalized; null when it is not a string or not a valid address.
+	 *
+	 * @param mixed $value The stored value.
+	 *
+	 * @return string|null The address.
+	 */
+	private function storedUrl(mixed $value): ?string {
+		if (is_string($value) === false) {
+			return null;
+		}
+
+		return $this->openProject->normalize(value: $value);
+	}//end storedUrl()
 
 	/**
 	 * The second line of each app: what it is for.

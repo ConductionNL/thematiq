@@ -78,19 +78,28 @@ class ThemeVersionRestoreService implements ThemeVersionRestoreServiceInterface 
 			return null;
 		}
 
-		$target = $version['bundle'];
+		return ['id' => $id] + $this->comparison(target: $version['bundle']);
+	}//end preview()
+
+	/**
+	 * What restoring the bundle would do: a dry-run import and its changes against the current configuration.
+	 *
+	 * @param array<string, mixed> $target The version's bundle.
+	 *
+	 * @return array<string, mixed> Valid, errors, changes, custom token sets and missing fonts.
+	 */
+	private function comparison(array $target): array {
 		$current = $this->bundles->export();
 		$dryRun = $this->bundles->import(bundle: $target, dryRun: true);
 
 		return [
-			'id' => $id,
 			'valid' => ($dryRun['valid'] === true),
 			'errors' => ($dryRun['errors'] ?? []),
 			'changes' => $this->configChanges(current: $current, target: $target),
 			'customTokenSets' => $this->customSetChanges(current: $current, target: $target),
 			'missingFonts' => $this->missingFonts(target: $target),
 		];
-	}//end preview()
+	}//end comparison()
 
 	/**
 	 * Restore a version: dry run, then import, then audit.
