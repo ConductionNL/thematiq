@@ -12,6 +12,7 @@ Under conduction-new the notifications panel MUST be 408px wide with a 1px hairl
 Under 720px the panel MUST be a full-width sheet without the pointer and with the dismiss cross always shown. Under `prefers-reduced-motion: reduce` it MUST NOT animate.
 
 #### Scenario: Phone width
+@e2e exclude covered by tests/vitest/conductionNewNotifications.spec.js::turns the panel into a sheet on a phone with the cross always there (vitest)
 - GIVEN a viewport of 390px
 - WHEN the panel opens
 - THEN it MUST span the width with radius only on its bottom corners
