@@ -114,7 +114,7 @@ publish mode for both. It MUST show only the fields that differ.
 - AND only fields that differ between current and proposed SHALL be displayed
 
 #### Scenario: Dialog not shown for token set without theming metadata
-@e2e exclude covered by tests/vitest/themingPlan.spec.js (vitest)
+@e2e exclude covered by tests/vitest/themingPlan.spec.js::offers nothing for a design-system set that declares no theming (vitest; js/admin.js opens no dialog for an empty plan)
 - GIVEN the admin selects a token set without a `theming` object
 - WHEN the token set is saved successfully
 - THEN no dialog SHALL appear
@@ -153,6 +153,7 @@ The dialog MUST provide Cancel and Update actions. Confirming MUST refresh the p
 - AND the page MUST NOT reload
 
 #### Scenario: User confirms update for a set with another top bar
+@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::waits for the theming offer: reloads with its result when confirmed (vitest)
 - GIVEN the dialog is displayed after applying a set that changes the top bar's scripts
 - WHEN the admin clicks "Update theme"
 - THEN `POST /settings/theming` SHALL be called with all differing theming values
@@ -201,6 +202,7 @@ set has no logo, and "unchanged" is wrong for stock.
   shows Nextcloud's logo and `#00679e` without a reload
 
 #### Scenario: Nothing to reset
+@e2e exclude covered by tests/vitest/themingPlan.spec.js::offers nothing when core is already stock (vitest; js/admin.js opens no dialog for an empty plan)
 - GIVEN core theming has no colours and no custom images
 - WHEN the admin selects `nextcloud`
 - THEN no dialog SHALL open
@@ -255,12 +257,14 @@ nothing differs, no dialog and no section MUST appear.
 - AND no request MUST be made to `POST /settings/theming`
 
 #### Scenario: A set whose logo is not the one in place
+@e2e exclude covered by tests/vitest/themingPlan.spec.js::offers the logo when the one in place is not the file the set ships (vitest)
 - GIVEN `synced_logo` is `img/logos/amsterdam.svg` and the selected set ships
   `img/logos/custom-openwoo.svg`
 - WHEN the set is applied
 - THEN the logo MUST be offered
 
 #### Scenario: A reset forgets what was synced
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testResetUndoesTheSyncAndForgetsTheSyncedImages (phpunit)
 - GIVEN a logo was synced and `POST /settings/theming` with `reset=1` is called
 - THEN `synced_logo` MUST be cleared, so the next set's logo is offered again
 
@@ -273,16 +277,19 @@ changes with every Nextcloud build), and MUST set the text colour by the same
 perceived-brightness rule core uses, so a light colour does not leave white text on white.
 
 #### Scenario: Primary picker after a sync
+@e2e exclude covered by tests/vitest/admin-core-theming-panel.spec.js::rebinds the compiled v-bind custom property, so the picker button changes colour (vitest)
 - GIVEN core's primary picker shows `#00679e` on a blue button
 - WHEN `#23845c` is synced
 - THEN the button's computed `background-color` MUST be `rgb(35, 132, 92)`
 - AND its computed `color` MUST be white, and its label `#23845c`
 
 #### Scenario: A light colour keeps its label legible
+@e2e exclude covered by tests/vitest/admin-core-theming-panel.spec.js::puts black text on a light colour, as core would (vitest)
 - GIVEN `#ffffff` is synced to the background picker
 - THEN the button's computed `color` MUST be black
 
 #### Scenario: After a reset
+@e2e exclude covered by tests/vitest/admin-core-theming-panel.spec.js::falls back to core defaults when a reset emptied the values (vitest)
 - GIVEN the values were deleted by a reset, so the snapshot returns empty strings
 - THEN the pickers MUST show core's defaults (`default_primary_color`), not blank
 

@@ -65,6 +65,7 @@ logo masked in `--nldesign-color-primary-text` at its foot. The set's logo file
 - AND each dark scope MUST have a login twin setting `--nldesign-color-logo-background` to `#6492c9` and `--nldesign-logo-filter` to `brightness(0)`
 
 #### Scenario: The login page
+@e2e exclude covered by tests/vitest/rijkshuisstijlTokenSet.spec.js::hangs the lint on the login page and the guest pages only: the source's 48 by 96 in lintblauw 500, the map in wit at its foot and tests/vitest/rijkshuisstijlTokenSet.spec.js::makes the light layout's guest logo the lint, the map masked in the primary's text colour and tests/vitest/rijkshuisstijlTokenSet.spec.js::hangs the login lint in the dark in dark lintblauw 500 with the map in the dark wit, in both dark scopes (vitest)
 - GIVEN a Nextcloud with the rijkshuisstijl set active
 - WHEN the login page renders, with the NL Design sheet alone or with the light workplace layout
 - THEN a 48 by 96 px lintblauw ribbon MUST hang from the top of the form column with the map of the Netherlands in white at its foot
@@ -233,6 +234,7 @@ and the counts on the primary. Other sets MUST NOT change.
 - AND the rows MUST be 54px with square corners and the create button 48px and square
 
 #### Scenario: The ministry's navigation
+@e2e exclude covered by tests/vitest/rijkshuisstijlTokenSet.spec.js::"draws the ministry's navigation: a 264px box with a 1px rule at its end, 20px link-blue rows, the open row bold without a fill, Advanced a 54px row in 20px link blue" (vitest)
 - GIVEN the ministry demo with the rijkshuisstijl set
 - WHEN Dossiq renders
 - THEN the navigation MUST be 264px wide, its rows 20px link-blue words, the open row bold without a fill
@@ -244,12 +246,14 @@ The `rijkshuisstijl` override layer MUST give the `.app-navigation` box that hol
 settings foldout as a 54px entry with link-blue words. Other sets MUST NOT change.
 
 #### Scenario: The ministry's navigation box
+@e2e exclude covered by tests/vitest/rijkshuisstijlTokenSet.spec.js::"draws the ministry's navigation: a 264px box with a 1px rule at its end, 20px link-blue rows, the open row bold without a fill, Advanced a 54px row in 20px link blue" (vitest)
 - GIVEN the ministry demo with the rijkshuisstijl set
 - WHEN Dossiq renders
 - THEN the navigation box MUST be 264px wide with a 1px rule at its end
 - AND the Advanced row MUST be 54px with 20px link-blue words
 
 #### Scenario: Counts
+@e2e exclude covered by tests/vitest/rijkshuisstijlTokenSet.spec.js::'draws a navigation count as a 24px pill on the primary, the attention count donkergeel 500 with ink figures' (vitest)
 - GIVEN a navigation entry with a count
 - THEN the count MUST be a 24px pill on the primary
 - AND a count that asks for attention MUST be donkergeel 500 with ink figures
@@ -292,11 +296,13 @@ the primary. Other sets MUST NOT change.
 - AND the card title MUST be 24px in the primary
 
 #### Scenario: The start page runs flush under the bar
+@e2e exclude covered by tests/vitest/rijkshuisstijlTokenSet.spec.js::runs the start page flush under the bar: no page margin, no rounded page, a 24px lintblauw section heading in launchpad's own bold (vitest)
 - GIVEN the rijkshuisstijl set on a workplace page
 - THEN the content MUST NOT float as a card: no margin from the window, no rounded corner
 - AND a launchpad section heading MUST be 24px bold in lintblauw
 
 #### Scenario: A row's next action reads as a link
+@e2e exclude covered by tests/vitest/rijkshuisstijlTokenSet.spec.js::"writes a row's next action as a bold 14px lintblauw link, with no edge and no ground" (vitest)
 - GIVEN a launchpad table with a next-action column (Termijnen in gevaar)
 - THEN each row's action MUST read as bold 14px lintblauw words, with no edge and no ground
 

@@ -41,6 +41,7 @@ TqMenuTourPin, TqMenuTourNew, TqMenuTourSettings.
 - AND the card MUST read "Step 1 of 6" on the first step
 
 #### Scenario: The copy is in Dutch for a Dutch person
+@e2e exclude covered by tests/vitest/menuWalkthroughDutch.spec.js::titles the pin step "Zet een app vast in de bovenbalk" for a Dutch person (vitest)
 - GIVEN a person whose language is Dutch
 - WHEN the tour shows the pin step
 - THEN its title MUST read "Zet een app vast in de bovenbalk"
@@ -113,6 +114,7 @@ Boards: TqMenuTourMore, TqMenuTourReorder, TqMenuTourPin.
 - THEN the tour MUST close and the apps menu MUST stay open
 
 #### Scenario: Dragging still works under the tour
+@e2e exclude covered by tests/vitest/appMenuWalkthroughHooks.spec.js::still reorders by dragging while the tour runs: the dragged app lands at place 1 (vitest)
 - GIVEN the tour on the reorder step
 - WHEN an app is dragged onto the first app
 - THEN it MUST be at place 1
@@ -140,6 +142,7 @@ Board: TqMenuTourSettings.
 - THEN the answer MUST be 404 and nothing MUST be stored
 
 #### Scenario: One person's tour state is not another's
+@e2e exclude covered by tests/Unit/Controller/PreferencesControllerTest.php::testItWritesOnlyTheSignedInUser (phpunit)
 - GIVEN two people, one of whom finished the tour
 - WHEN the other opens the apps menu for the first time
 - THEN the tour MUST start for the other
@@ -186,6 +189,7 @@ Boards: TqMenuTourReplay, TqMenuTourSettings, TqSetupAgain.
 - THEN the apps menu MUST open and the tour MUST start at the open step
 
 #### Scenario: The classic style has no tour entry
+@e2e exclude covered by tests/vitest/headerUser.spec.js::draws no entry without the tour state (the classic style) (vitest)
 - GIVEN the administrator chose the classic menu for everyone
 - WHEN a person opens the account menu
 - THEN it MUST NOT have a "Replay walkthrough" entry
@@ -206,6 +210,7 @@ Board: TqMenuTour.
 - THEN the live region MUST say "Step 2 of 7: Your apps in a row"
 
 #### Scenario: Reduced motion
+@e2e exclude covered by tests/vitest/menuWalkthrough.spec.js::passes the reduced-motion look to the engine (vitest)
 - GIVEN `prefers-reduced-motion: reduce`
 - WHEN the tour moves to the next step
 - THEN it MUST draw without a transition

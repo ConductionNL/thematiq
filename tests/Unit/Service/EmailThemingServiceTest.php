@@ -345,6 +345,30 @@ class EmailThemingServiceTest extends TestCase {
 	}//end testEnableThrowsOnReadOnlyHintExceptionFromWrite()
 
 	/**
+	 * Both read-only paths hand the controller the exact occ command strings
+	 * an administrator types by hand: the flag and the filesystem refusal.
+	 *
+	 * @spec openspec/specs/email-theming/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheReadOnlyRefusalCarriesTheExactOccCommands(): void {
+		$this->config->method('getSystemValue')->willReturn('');
+		$this->config->method('getSystemValueBool')->willReturn(true);
+
+		try {
+			$this->service->enable();
+			$this->fail(message: 'A read-only config.php was written.');
+		} catch (ConfigReadOnlyException $exception) {
+			$this->assertSame(
+				expected: 'occ config:system:set mail_template_class --value "OCA\\Thematiq\\Mail\\NLDesignEMailTemplate"',
+				actual: $exception->getOccEnableCommand()
+			);
+			$this->assertSame(expected: 'occ config:system:delete mail_template_class', actual: $exception->getOccDisableCommand());
+		}
+	}//end testTheReadOnlyRefusalCarriesTheExactOccCommands()
+
+	/**
 	 * Disabling a foreign class is a no-op — thematiq never touches it.
 	 *
 	 * @return void

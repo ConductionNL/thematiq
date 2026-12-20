@@ -138,6 +138,7 @@ The NL Design settings panel MUST show a "Theming per app" section listing each 
 Settings > Administration > Theming MUST offer a Brand per app block in which an administrator maps an installed app to a token set and, optionally, a large and a small logo. The app MUST NOT be excluded from theming and MUST NOT be one of the protected ids (`thematiq`, `settings`, `theming`). The block MUST state that the app's name stays Nextcloud's. The endpoints MUST carry `#[AuthorizedAdminSetting(OCA\Thematiq\Settings\Admin::class)]`, and logo uploads MUST be checked for type and size.
 
 #### Scenario: An administrator gives the knowledge base its own brand
+@e2e exclude covered by tests/Unit/Service/AppBrandServiceTest.php::testBrandedAppLooksTheSameForEveryGroup (phpunit) and tests/Unit/Service/AppBrandServiceTest.php::testLogoLayerUsesLargeAndSmall (phpunit) and tests/Unit/Service/AppBrandServiceTest.php::testABrandNamesItsSetAndLogosAndKeepsThemWhenRebranded (phpunit)
 
 
 - GIVEN an administrator on Settings > Administration > Theming with the Collectives app installed
@@ -158,6 +159,7 @@ Settings > Administration > Theming MUST offer a Brand per app block in which an
 For a branded app with a small logo, the header MUST show the small logo below Nextcloud's narrow-screen breakpoint and the large logo above it. Without a small logo the large logo MUST be used at every width.
 
 #### Scenario: A phone shows the small logo
+@e2e exclude covered by tests/Unit/Service/AppBrandServiceTest.php::testLogoLayerUsesLargeAndSmall (phpunit)
 
 
 - GIVEN Collectives branded with a large and a small logo

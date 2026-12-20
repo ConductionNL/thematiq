@@ -17,6 +17,7 @@ A theme that sets placeholder opacity SHALL keep the placeholder of a field with
 
 
 #### Scenario: A text area with its label inside shows only its label at rest
+@e2e exclude covered by tests/vitest/floatingLabelPlaceholder.spec.js::leaves the placeholder of a field with its label inside hidden at rest and tests/vitest/floatingLabelPlaceholder.spec.js::shows that placeholder opaque once the field has focus and tests/vitest/floatingLabelPlaceholder.spec.js::makes placeholders opaque and tests/vitest/floatingLabelPlaceholder.spec.js::draws every placeholder in the theme's placeholder colour (vitest)
 - **GIVEN** the nldesign or high-contrast theme is active
 - **WHEN** an NcTextArea with label "Notitie" inside the field and a placeholder is at rest
 - **THEN** the placeholder SHALL have opacity 0

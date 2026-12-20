@@ -133,6 +133,7 @@ the ink; no other set and no other app may change.
 The baarn set MUST colour launchpad's weather condition icon #E0A030 through `--lp-weather-icon-color`; it MUST NOT change the set's warning colour, and no other set may change the icon.
 
 #### Scenario: Weather on LpToday
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::'draws the weather sun in the board amber without touching the warning colour' (vitest)
 - GIVEN the baarn set and the weather placement with `layout: row`
 - THEN the condition icon is drawn in #E0A030
 - AND baarn's `--color-warning` stays #7A4F00
@@ -238,6 +239,7 @@ square. No other set MAY change.
 - THEN its title MUST be weight 300 in `--nldesign-color-primary`, at least 4.5:1 on the card
 
 #### Scenario: The page title and section headings
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::sets the page title and the section headings light in the blue (vitest)
 - GIVEN the `baarn` set
 - WHEN a launchpad page loads
 - THEN its title and section headings MUST be weight 300 in `--nldesign-color-primary`
@@ -249,6 +251,7 @@ With the `baarn` set the eight launchpad tile colours (`--sc-primary`, `--sc-pri
 muted grey and field grey. No other set MAY change.
 
 #### Scenario: A tile in the accent colour
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::names the eight tile colours in the Baarn palette (vitest)
 - GIVEN the `baarn` set
 - WHEN a launchpad tile stores the colour `accent`
 - THEN it MUST draw in `--baarn-color-gold`, not the unthemed red
@@ -304,6 +307,7 @@ change.
 - THEN its label and icon MUST be `--baarn-color-gold-ink` on the gold wash, at least 4.5:1
 
 #### Scenario: The counts
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::'counts in the gold with ink figures, AA' and 'squares the create button, the entries, the settings row and the counts' (vitest)
 - GIVEN the `baarn` set and an entry with a count
 - WHEN the navigation draws it
 - THEN the count MUST be a 22px square of the gold with ink figures, at least 4.5:1
@@ -369,6 +373,7 @@ opencatalogi, thematiq), each with a Dutch and an English description, followed 
 group. No text in the block MAY name another municipality.
 
 #### Scenario: The menu opens in the board's order
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::"groups the organisation's own apps first, in the board's order, then Nextcloud" (vitest)
 - GIVEN the `baarn` set with the workplace header
 - WHEN the apps menu opens
 - THEN the installed apps of the first group MUST appear in the board's order with their descriptions

@@ -14,6 +14,7 @@ pages, portals, mobile/desktop clients pre-session — can read the huisstijl, m
 or authentication surface.
 
 #### Scenario: Capability appears for authenticated clients
+@e2e exclude covered by tests/Unit/AppInfo/ApplicationTest.php::testRegisterWithoutVendorRaisesNoWarning and tests/Unit/CapabilitiesTest.php::testFullPayloadShapeForShippedSet (phpunit)
 - GIVEN the nldesign app is enabled
 - WHEN an authenticated client requests `GET /ocs/v2.php/cloud/capabilities` with the
   `OCS-APIRequest: true` header
@@ -64,6 +65,7 @@ never admin configuration such as the per-app exclusion list, custom override CS
 filesystem paths outside web asset paths.
 
 #### Scenario: Payload for an active shipped set
+@e2e exclude covered by tests/Unit/CapabilitiesTest.php::testFullPayloadShapeForShippedSet (phpunit)
 - GIVEN the active token set is `rijkshuisstijl` with a manifest entry declaring name
   "Rijkshuisstijl" and `theming.logo: img/logos/rijkshuisstijl.svg`
 - AND `hide_slogan` is `'1'` and `menu.topBarTitles` is false
@@ -153,6 +155,7 @@ custom sets are not kept there.
 - AND a change to the set's CSS, its manifest entry or the app version MUST be measured again
 
 #### Scenario: Token set change is reflected
+@e2e exclude covered by tests/Unit/CapabilitiesStoredWcagLevelTest.php::testAnotherSetIsMeasuredAgain (phpunit)
 - GIVEN the admin switches the active token set from an AA set to the high-contrast AAA set
 - WHEN the capabilities document is requested after the change
 - THEN `wcagLevel` MUST report the new set's level (the cache key follows the active set id)

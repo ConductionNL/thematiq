@@ -10,6 +10,7 @@ An administrator creates a complete house style from a name, a primary colour, a
 The Custom token sets block on Settings > Administration > Theming MUST offer a form with a name, a primary colour, a background colour and an optional logo. Saving it MUST store a custom token set through the same store path as an upload, so it appears in the Design token set dropdown and can be edited, exported, previewed and mapped to groups like any other custom set.
 
 #### Scenario: An administrator creates a house style from a red and a white
+@e2e exclude covered by tests/Unit/Controller/BrandFormControllerTest.php::testCreatesACompleteSetWithThemingAndLogo (phpunit) and tests/Unit/Service/BrandFormServiceTest.php::testRedAndWhiteGiveACompleteSetWithReadableText (phpunit)
 
 - GIVEN an administrator on Settings > Administration > Theming
 - WHEN they enter the name "Gemeente Voorbeeld", primary `#c8102e`, background `#ffffff`, a logo, and save
@@ -18,6 +19,7 @@ The Custom token sets block on Settings > Administration > Theming MUST offer a 
 - AND the theming-sync dialog MUST offer the logo and `#c8102e` for Nextcloud core theming
 
 #### Scenario: The name is already taken
+@e2e exclude covered by tests/Unit/Controller/BrandFormControllerTest.php::testTakenNameStoresNothing (phpunit) and tests/vitest/admin-brand-form.spec.js::posts the name and both colours, and reports a taken name (vitest)
 
 - GIVEN a custom token set named "Gemeente Voorbeeld" exists
 - WHEN an administrator saves the form with the same name
@@ -51,7 +53,7 @@ The generated set MUST declare every token the vocabulary audit requires (`Token
 The form MUST choose black or white text on the primary colour, whichever reaches the higher contrast, and MUST show the contrast of text on primary against 4.5:1 and of primary on background against 3:1 before saving. A result below either threshold MUST be shown as a warning and MUST NOT block saving.
 
 #### Scenario: A light brand colour gets dark text
-@e2e exclude covered by tests/Unit/Service/BrandFormServiceTest.php::testLightPrimaryGetsBlackText (phpunit)
+@e2e exclude covered by tests/Unit/Service/BrandFormServiceTest.php::testLightPrimaryGetsBlackText (phpunit) and tests/vitest/admin-brand-form.spec.js::shows both ratios with their thresholds and warns without blocking (vitest)
 
 - GIVEN an administrator enters primary `#ffd200`
 - WHEN the form computes the text colour
@@ -59,6 +61,7 @@ The form MUST choose black or white text on the primary colour, whichever reache
 - AND it MUST show a contrast of at least 4.5:1
 
 #### Scenario: A mid-tone colour is warned about, not refused
+@e2e exclude covered by tests/Unit/Controller/BrandFormControllerTest.php::testLowContrastIsStoredWithTheRatios (phpunit) and tests/vitest/admin-brand-form.spec.js::shows both ratios with their thresholds and warns without blocking (vitest)
 
 - GIVEN an administrator enters a primary that reaches less than 3:1 on the background, for example `#ffd200` on white
 - WHEN they save
@@ -70,6 +73,7 @@ The form MUST choose black or white text on the primary colour, whichever reache
 `POST /settings/tokensets/from-colours` MUST carry `#[AuthorizedAdminSetting(OCA\Thematiq\Settings\Admin::class)]` and MUST refuse a colour that is not a hex colour with 400.
 
 #### Scenario: A non-admin cannot create a set
+@e2e exclude covered by tests/Unit/Controller/BrandFormControllerTest.php::testEndpointsAreAdminOnly (phpunit; AuthorizedAdminSetting answers 403 before the method runs)
 
 - GIVEN a signed-in user who is not an administrator
 - WHEN they call `POST /apps/thematiq/settings/tokensets/from-colours`
@@ -87,6 +91,7 @@ set the form made before. The browser and the server MUST derive the same values
 not a hex colour MUST be refused with 400.
 
 #### Scenario: A green main button on a blue house style
+@e2e exclude covered by tests/vitest/admin-brand-form.spec.js::gives the main button its own colour only when the box is ticked (vitest) and tests/Unit/Service/BrandFormServiceTest.php::testAnActionColourBringsItsHoverAndText (phpunit)
 - GIVEN an administrator on "Start from your colors" with primary `#1a67a3`
 - WHEN they tick "Give the main button its own color" and choose `#1f883d`
 - THEN the sample button MUST be `#1f883d`

@@ -10,14 +10,14 @@ What Nextcloud server provides around thematiq, and how thematiq composes with i
 Nextcloud core's Theming page SHALL remain the place where an administrator uploads a logo. thematiq SHALL NOT offer its own logo upload for the workspace header. When core holds an uploaded logo (`theming.logoMime` or `theming.logoheaderMime` is set), thematiq SHALL show that logo as it is and SHALL NOT replace it with the active token set's logo.
 
 #### Scenario: An administrator uploaded a logo in core
-@e2e exclude covered by tests/Unit/Service/LogoLayerServiceTest.php (phpunit)
+@e2e exclude covered by tests/Unit/Service/LogoLayerServiceTest.php::testAnUploadedCoreLogoWinsOverTheSetsOwnLogo (phpunit)
 - GIVEN an administrator uploaded a logo on core's Theming page
 - AND the active token set ships a logo of its own
 - WHEN a user opens any page
 - THEN the header shows the uploaded logo
 
 #### Scenario: No logo was uploaded
-@e2e exclude covered by tests/Unit/Service/LogoLayerServiceTest.php (phpunit)
+@e2e exclude covered by tests/Unit/Service/LogoLayerServiceTest.php::testAnUploadedCoreLogoWinsOverTheSetsOwnLogo (its no-upload case) and ::testASetsOwnLogoWithItsWatermarkAndEmblem (phpunit)
 - GIVEN core holds no uploaded logo
 - WHEN a user opens any page with a token set that ships a logo
 - THEN the header shows the token set's logo
@@ -27,12 +27,13 @@ Nextcloud core's Theming page SHALL remain the place where an administrator uplo
 Nextcloud core SHALL own the background image slot and its upload. thematiq SHALL write a background into that slot only through core's image manager, and only when an administrator applies a set through the theming sync. A reset to stock Nextcloud SHALL undo the background through core's own undo.
 
 #### Scenario: A set with a background is synced
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testABackgroundImageWritesItsOwnMimeAfterTheColourLeftItAlone (phpunit)
 - GIVEN the active token set ships a background image
 - WHEN the administrator confirms the theming sync
 - THEN core's background slot holds that image and core's Theming page shows it
 
 #### Scenario: An administrator resets to stock Nextcloud
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php (phpunit)
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testResetToDefaultsUndoesEverySyncedSetting (phpunit; background is undone)
 - GIVEN thematiq wrote a background into core
 - WHEN the administrator resets to stock Nextcloud
 - THEN core's background returns to its default
@@ -42,7 +43,7 @@ Nextcloud core SHALL own the background image slot and its upload. thematiq SHAL
 Nextcloud core SHALL own the favicon slot, its upload and the icons it serves from it. thematiq SHALL write a favicon into that slot only through core's image manager, during a theming sync the administrator confirms in the dialog drawn by TqUpdateTheming. thematiq SHALL NOT serve a favicon of its own.
 
 #### Scenario: The sync dialog names the favicon
-@e2e exclude covered by tests/vitest/themingPlan.spec.js (vitest)
+@e2e exclude covered by tests/vitest/themingPlan.spec.js::offers every image slot the set fills and core does not already hold (vitest)
 - GIVEN the active token set ships a favicon
 - WHEN the administrator opens the theming sync dialog
 - THEN the favicon is listed among the images handed to core
@@ -114,6 +115,7 @@ The product name, slogan and web address SHALL be set on core's Theming page. th
 Each user SHALL choose light, dark or high contrast in core's personal Appearance settings. thematiq SHALL follow that choice: its dark values SHALL apply when the user chose a dark theme, or chose none and the operating system asks for dark. thematiq SHALL NOT add a personal theme picker of its own.
 
 #### Scenario: A user picks dark
+@e2e exclude covered by tests/vitest/darkFilesFollowTheUsersChoice.spec.js::%s applies only for a user who chose dark, or chose nothing on a dark system (vitest) and tests/Unit/Service/CustomOverridesServiceDarkScopesTest.php::testDarkScopesWritten (phpunit)
 - GIVEN the active token set has dark values
 - WHEN a user chooses the dark theme in core's Appearance settings
 - THEN that user's pages use the set's dark values
@@ -124,13 +126,13 @@ Each user SHALL choose light, dark or high contrast in core's personal Appearanc
 thematiq's administration section SHALL implement Nextcloud's `IDelegatedSettings`, so an administrator can grant a group access to it through core's "Administration privileges". The delegated section SHALL write only the app config keys `Admin::getAuthorizedAppConfig()` lists, and SHALL NOT list keys that only background jobs write.
 
 #### Scenario: A brand manager edits the theme
-@e2e exclude covered by tests/Unit/Settings/AdminDelegationTest.php (phpunit)
+@e2e exclude covered by tests/Unit/Settings/AdminDelegationTest.php::testThePanelIsADelegatedSetting and ::testEveryKeyThePanelWritesIsAuthorized (token_set) (phpunit)
 - GIVEN an administrator delegated thematiq's section to the group "Communicatie"
 - WHEN a member of "Communicatie" who is not an administrator picks another token set
 - THEN the choice is saved and applies to every user
 
 #### Scenario: A delegated user cannot write a job-internal key
-@e2e exclude covered by tests/Unit/Settings/AdminDelegationTest.php (phpunit)
+@e2e exclude covered by tests/Unit/Settings/AdminDelegationTest.php::testJobOwnedKeysAreNotDelegable (phpunit)
 - GIVEN a delegated user
 - WHEN that user posts a value for an upstream freshness ETag key
 - THEN Nextcloud refuses the write

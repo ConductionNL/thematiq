@@ -156,11 +156,13 @@ always win over the set.
 - THEN it MUST be `light`
 
 #### Scenario: Every other shipped set stays as it was
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testEveryOtherShippedSetKeepsTheDefaultLayout (phpunit)
 - GIVEN no stored choice
 - WHEN the layout and the stripe are resolved for every shipped set except `zuiddrecht`, `frankendesk` and the four school sets
 - THEN the layout MUST be `default` and the stripe MUST be off
 
 #### Scenario: The administrator switches it off
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testAStoredChoiceWinsOverTheSet (phpunit)
 - GIVEN the stored choice `default` and the active set `zuiddrecht`
 - WHEN the layout is resolved
 - THEN it MUST be `default`
@@ -278,6 +280,7 @@ the stripe in both places, the watermark drawn. A stored choice MUST always win 
 - THEN the navigation width MUST be 264, the entry style `soft`, the placement `header-and-login` and the watermark on
 
 #### Scenario: Every other shipped set stays as it was (token Set May Carry The Newer Layout Defaults)
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testEveryOtherShippedSetKeepsTheNewerDefaults (phpunit)
 - GIVEN no stored choice
 - WHEN the four options are resolved for every shipped set except `zuiddrecht` and `frankendesk`
 - THEN the width MUST be Nextcloud's, the entry style `default`, the placement `header-and-login` and the watermark on
@@ -386,6 +389,7 @@ Nextcloud's login page.
 - AND Log in with a device MUST carry a phone icon in a strip of its own, under a hairline, at the foot of the card
 
 #### Scenario: Only the login page asks for the copy
+@e2e exclude covered by tests/Unit/Listener/ThemeInjectionListenerTest.php::testTheLoginCopyRunsOnAThemedLoginPageOnly (phpunit)
 - GIVEN the light workplace
 - WHEN a user page or a guest page renders
 - THEN the login copy MUST NOT be asked
@@ -432,6 +436,7 @@ give way to them; without links it MUST stay. A failure MUST be logged and MUST 
 - AND no empty block MUST stand above the title
 
 #### Scenario: Only Nextcloud's own 404 page asks for the copy
+@e2e exclude covered by tests/Unit/Listener/ThemeInjectionListenerTest.php::testTheNotFoundCopyRunsOnTheCore404Only (phpunit)
 - GIVEN the light workplace
 - WHEN another core guest page, an app template named `404`, or an unthemed 404 page renders
 - THEN the not-found copy MUST NOT be asked
@@ -595,7 +600,7 @@ Nextcloud's words when none is set or a failure occurs. A theme entry MAY be a m
 the person's language is shown as written, else its base language, else the map's first entry.
 
 #### Scenario: DqHeader
-@e2e exclude covered by tests/Unit/Service/SearchPlaceholderServiceTest.php::testTheAppsOwnTextThroughItsCatalogue (phpunit)
+@e2e exclude covered by tests/Unit/Service/SearchPlaceholderServiceTest.php::testTheAppsOwnTextThroughItsCatalogue (phpunit): the app's text is translated through the app's own catalogue, where the Dutch words live
 
 - **WHEN** dossiq declares `search_placeholder` "Search cases, documents or contacts" and a Dutch user opens a dossiq page
 - **THEN** the search field reads "Zoek zaken, documenten of contacten"
@@ -636,11 +641,13 @@ loaded for one app can set another board's height on its own scope without `!imp
 - AND no entry's text MUST be cut below its baseline
 
 #### Scenario: The same selected entry in Files and Mail
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::the app sheets hold no shared rule no app sheet redeclares the accent or the selected entry, so every app shows the administrator's entry style and tests/vitest/workplaceLayout.spec.js::workplace layout: every app's standard structures leaves the selected entry to the navigation entry style: no accent or navigation token redeclared (vitest)
 - GIVEN the light layout with the soft entry style
 - WHEN a Files page and a Mail page render
 - THEN the selected entry MUST carry the same background and text colour on both
 
 #### Scenario: Mail follows the administrator's entry style
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::the app sheets hold no shared rule no app sheet redeclares the accent or the selected entry, so every app shows the administrator's entry style (vitest)
 - GIVEN the Zuiddrecht set, whose entry style is `soft`
 - WHEN a Mail page renders
 - THEN the selected folder MUST be the accent on its tint, as in Files and dossiq
@@ -679,6 +686,7 @@ set size, border and colour only, never `display`, `overflow` or `visibility` of
 - THEN a link inside a settings section's text MUST be underlined
 
 #### Scenario: Talk keeps its unread counter
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::workplace layout: every app's standard structures gives list rows geometry and colour only: no display, overflow or visibility (vitest)
 - GIVEN a Talk conversation with unread messages
 - WHEN the conversation list renders
 - THEN its unread counter MUST stay visible
@@ -699,6 +707,7 @@ a hairline, over its title in 20 px bold. Every colour MUST read a token.
 - THEN its title MUST be 20 px bold and its tabs a strip of folder tabs
 
 #### Scenario: Deck's card title is the shared 20 px
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::workplace layout: every app's standard structures draws 34px navigation rows and the 20px sidebar title, and leaves the legacy navigation alone and tests/vitest/workplaceApps.spec.js::the app sheets hold no shared rule Deck's card panel title has no size of its own (vitest)
 - GIVEN the Zuiddrecht set and an open Deck card
 - WHEN the card panel renders
 - THEN its title MUST be 20 px bold, as in the Files sidebar
@@ -734,6 +743,7 @@ app that declares nothing MUST keep its full navigation.
 - THEN the navigation MUST be 64 px wide with an icon and a label per folder
 
 #### Scenario: Deck declares the fold
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::Deck declares the fold while its sidebar is open and sets no rail itself and tests/vitest/workplaceLayout.spec.js::carries the rail once: one registered property, folded rules under its style query, switched on only for an app that declares the fold (vitest)
 - GIVEN Deck in a 1440 px window
 - WHEN a card is opened in the sidebar
 - THEN the navigation MUST be 64 px wide through the shared declared-fold rule
@@ -751,7 +761,7 @@ person uses a pointer and clear it on a key press, and it MUST offer the words m
 word set as a quoted CSS variable on the root. It MUST write text only.
 
 #### Scenario: Files gets the input mode
-@e2e exclude covered by tests/vitest/workplaceApps.spec.js::marks pointer use on a Files page and asks nothing of Deck there (vitest)
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::marks pointer use and clears the mark on a key press (vitest) and tests/vitest/workplaceApps.spec.js::marks pointer use on a Files page and asks nothing of Deck there (vitest)
 - GIVEN the light layout and a Files page
 - WHEN the person clicks and then presses a key
 - THEN the root MUST carry `data-thematiq-pointer` after the click and not after the key
@@ -819,7 +829,7 @@ and run an app's redraw only on that app's page (`#content.app-<app>` or `#conte
 - THEN the Deck API MUST NOT be asked and no Deck or Calendar redraw MUST start
 
 #### Scenario: Mail's sheet holds no shared rule
-@e2e exclude covered by tests/vitest/mailSheetSharedRules.spec.js (vitest)
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::the app sheets hold no shared rule mail.css styles no navigation row, caption, panel title or tab on its own and tests/vitest/workplaceApps.spec.js::the app sheets hold no shared rule Mail names the caption only inside the account fold, and sets nothing there but order or display (vitest)
 - GIVEN `css/workplace-apps/mail.css`
 - WHEN its selectors are read
 - THEN none MUST style `.app-navigation-entry`, `.app-navigation-caption` or `.app-sidebar-tabs__tab` on its own
@@ -832,7 +842,7 @@ weigh no more than Mail's did on development at commit ae4a4e0d3: 94,592 bytes, 
 gzipped at level 9. This holds for Files, Mail, Calendar, Deck and a page without an open app.
 
 #### Scenario: Deck under the cap
-@e2e exclude covered by tests/vitest/layoutBudget.spec.js::Deck stays under Mail's old weight, raw and gzipped (vitest)
+@e2e exclude covered by tests/vitest/layoutBudget.spec.js::%s stays under Mail's old weight, raw and gzipped (vitest)
 - GIVEN the Zuiddrecht set
 - WHEN the stylesheets of a Deck page are summed
 - THEN they MUST weigh at most 94,592 bytes and 24,669 bytes gzipped
@@ -880,6 +890,7 @@ for MUST leave Nextcloud's own words; English MUST always get the English words.
 `password_label`, `remember_label` and `device_label` MUST win over these.
 
 #### Scenario: A Dutch browser on Zuiddrecht
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testTheCardWordsFollowTheLanguage (phpunit)
 - GIVEN the set `zuiddrecht` and a browser asking for Dutch
 - WHEN the login page renders
 - THEN the password label MUST read "Wachtwoord", the switch "Onthoud mij" and the device login "Inloggen met een apparaat"
@@ -899,6 +910,7 @@ a `nav` with a list, each part a 40px tile with the icon and the label under it,
 write every label as text.
 
 #### Scenario: La Frankendesk's six parts
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testLaFrankendeskShipsTheBoardsCopy (phpunit)
 - GIVEN the set `frankendesk` and a Dutch browser
 - WHEN the login page renders
 - THEN under the card MUST be Launchpad, Bestanden, Docs, Element, OpenProject and XWiki
@@ -937,6 +949,7 @@ A value that is not one SVG path MUST be dropped. With exactly one alternative l
 icon once, 18px, `aria-hidden`, before the button's words. Without the key the button MUST be drawn as before.
 
 #### Scenario: The La Frankendesk set's shield
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testLaFrankendeskShipsTheBoardsCopy (phpunit: the shield path is the copy's ssoIcon) and tests/vitest/loginCopy.spec.js::"draws the SSO icon once before the button's words" (vitest)
 - GIVEN the `frankendesk` set with `sso_icon` set to the shield path
 - WHEN the login page loads with one alternative login
 - THEN the SSO button MUST show one icon before "Inloggen met je account"
@@ -957,7 +970,7 @@ an outline at the stroke width or filled without one, in the colour the set give
 app MUST keep its own icon.
 
 #### Scenario: KvK draws the board's outline glyphs for its external systems
-@e2e exclude covered by tests/vitest/appMenuAppIcons.spec.js::draws a configured path on an external app’s tile in place of its own icon (vitest)
+@e2e exclude covered by tests/vitest/appMenuAppIcons.spec.js::'draws a configured path on an external app’s tile in place of its own icon' and 'the kvk set gives the UBO register the board outline of two people at stroke 1.6' (vitest)
 - GIVEN the token set `kvk`, whose `app_icons` give `external-ubo-register` the board's two-person outline at 1.6
 - AND an external app `ubo-register` with the library icon `key`
 - WHEN the apps menu opens
@@ -1040,7 +1053,7 @@ glyph and place in the groups. An app Nextcloud draws a tile for MUST NOT get a 
 MUST add nothing.
 
 #### Scenario: KvK shows Thema
-@e2e exclude covered by tests/vitest/appMenuAppIcons.spec.js::draws a tile of its own for a grouped app with an href that Nextcloud draws none for (vitest)
+@e2e exclude covered by tests/vitest/appMenuAppIcons.spec.js::'draws a tile of its own for a grouped app with an href that Nextcloud draws none for' and 'the kvk set gives thematiq a Thema link tile with its glyph (KvK shows Thema)' (vitest)
 - GIVEN the kvk set, whose groups give thematiq the href `/index.php/settings/user/theming` and the title Thema
 - AND thematiq has no navigation entry
 - WHEN the apps menu opens
@@ -1234,12 +1247,14 @@ A key of `search_placeholders` that starts with `/` MUST name the start of a pag
 longest matching key first, over the app's words. Without a matching key the app's words MUST stay.
 
 #### Scenario: KVK dashboard
+@e2e exclude covered by tests/vitest/searchPlaceholder.spec.js::'KVK dashboard: the address key wins on a dashboard, also after moving there without a reload, and the app words stay on the start page' (vitest) and tests/Unit/Service/SearchPlaceholderServiceTest.php::testPageEntries (phpunit)
 - GIVEN `search_placeholders` `{"launchpad": "Zoek op het intranet", "/apps/launchpad/dashboards/": "Zoek in alle apps"}`
 - WHEN /index.php/apps/launchpad/dashboards/<id> is drawn, or LaunchPad moves there without a reload
 - THEN the search field MUST read "Zoek in alle apps"
 - AND on /apps/launchpad/start it MUST read "Zoek op het intranet"
 
 #### Scenario: A map without address keys
+@e2e exclude covered by tests/vitest/searchPlaceholder.spec.js::'a map without address keys: a dashboard address keeps the app words' (vitest) and tests/Unit/Service/SearchPlaceholderServiceTest.php::testInjectProvidesAndLoads (phpunit)
 - GIVEN a map with app ids and `*` only
 - WHEN any page is drawn
 - THEN the words MUST be the same as before this change
@@ -1250,12 +1265,14 @@ For a set that puts `--thematiq-pin-current-on-named-page: none` on the pin row,
 the open app's pin current as before.
 
 #### Scenario: KVK dashboard (named Page May Mark No Pinned App Current)
+@e2e exclude covered by tests/vitest/appMenuPins.spec.js::'takes the current mark off the open app on a page that names itself, only when the sheets ask' and tests/vitest/namedPagePinCurrent.spec.js::'the kvk set asks for it on its pin row' (vitest)
 - GIVEN the kvk set, Intranet (launchpad) pinned, and LaunchPad showing a dashboard with `data-page-name="Dashboard"`
 - WHEN the bar is drawn or the attribute appears without a reload
 - THEN no pin MUST be current
 - AND when the attribute is removed the Intranet pin MUST be current again
 
 #### Scenario: Another set (named Page May Mark No Pinned App Current)
+@e2e exclude covered by tests/vitest/namedPagePinCurrent.spec.js::'no other sheet sets it, so zuiddrecht keeps the open app current' and tests/vitest/appMenuPins.spec.js::'takes the current mark off the open app on a page that names itself, only when the sheets ask' (vitest)
 - GIVEN the zuiddrecht set and a dashboard with `data-page-name`
 - WHEN the bar is drawn
 - THEN the open app's pin MUST stay current
@@ -1272,11 +1289,13 @@ set MUST draw it on a launchpad dashboard region with a look background, over th
   their white background over it
 
 #### Scenario: page watermark off
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testAnAdministratorSwitchesTheKvkPageWatermarkOff (phpunit) and tests/vitest/kvkWatermarkOverLookGround.spec.js::'is switched on by the page watermark sheet only' (vitest)
 - GIVEN the kvk set with page_watermark switched off by an administrator
 - WHEN the KCC dashboard is drawn
 - THEN no watermark is drawn
 
 #### Scenario: another set (page watermark is not hidden by a ground inside)
+@e2e exclude covered by tests/vitest/kvkWatermarkOverLookGround.spec.js::'is read by the kvk sheet only, so another set such as zuiddrecht draws nothing new' (vitest)
 - GIVEN the zuiddrecht set
 - WHEN any page is drawn
 - THEN nothing changes: the variable is not read by its sheets
@@ -1317,12 +1336,14 @@ The fold of the pinned apps in the workplace header MUST run again whenever the 
 changes size, so a pin that fits after a late change (a web font, a title) MUST NOT stay folded.
 
 #### Scenario: The web font loads after the first fold
+@e2e exclude covered by tests/vitest/appMenuPins.spec.js::'re-folds after a web font narrows the pins: the row asks for less and the last pin unfolds; a settled bar changes nothing' and 're-folds when a pin changes size, not only when the row does' (vitest); the field takes the room through the smaller row width the fold writes
 - GIVEN five pinned apps drawn in the fallback font, the last one folded because the row was too narrow
 - WHEN the web font loads and every pin narrows so all five fit
 - THEN the fold MUST run again, write the row's new width and unfold the last pin
 - AND the search field MUST take the room the row gave back
 
 #### Scenario: A settled bar
+@e2e exclude covered by tests/vitest/appMenuPins.spec.js::'re-folds after a web font narrows the pins: the row asks for less and the last pin unfolds; a settled bar changes nothing' (vitest)
 - GIVEN a bar whose pins do not change size
 - WHEN nothing changes
 - THEN the fold MUST NOT change the row's width or any pin's folded state
@@ -1342,6 +1363,7 @@ field after the pins, 16px on and at most 420px wide, followed by the bell and t
 - AND the bell MUST show "2" in an 18px violet badge
 
 #### Scenario: Another set (hairline Bar Lays Its Start And Search Out As)
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testZuiddrechtWearsTheNewerDefaults and tests/Unit/Service/LayoutOptionsServiceTest.php::testKvkWearsTheTopBand (phpunit): the exact sheet lists hold no header-hairline
 - GIVEN the zuiddrecht or kvk set
 - WHEN any page is drawn
 - THEN css/header-hairline.css MUST NOT be loaded and their bar MUST be unchanged
@@ -1352,6 +1374,7 @@ The pin row MUST be at least as wide as the drawn widths of its pins and the gap
 included, so that a pin is folded only when the bar has no room for it.
 
 #### Scenario: Pins with fractional widths
+@e2e exclude covered by tests/vitest/appMenuPins.spec.js::gives the row its pins' drawn widths, fractions included, so the last pin does not fold (vitest)
 - GIVEN the workplace header style, a 1440px window and four pinned apps whose names draw fractional widths, the current one bold
 - WHEN the bar renders and has room for all four
 - THEN every pin MUST be shown, none MUST be hidden or inert
@@ -1408,6 +1431,7 @@ the set's value.
 In the light workplace, the footer line of the login page and of every guest page (403, 404, 500, maintenance, the password reset, a missing public share) MUST join the organisation's name and the slogan with " · " where Nextcloud writes a dash. The slogan, the name's link and Nextcloud's legal links MUST stay as they are, and a dash inside the slogan MUST stay.
 
 #### Scenario: The 403 page in conduction-new
+@e2e exclude covered by tests/vitest/guestFooter.spec.js::'swaps the dash between the name and the slogan for a middle dot' (vitest); conduction-new wears the light workplace (token-sets.json layout.workplace_layout light)
 - GIVEN the conduction-new set, the name "Conduction" and the slogan "Demo-omgeving, alle gegevens zijn verzonnen"
 - WHEN a user opens a page they may not see
 - THEN the footer MUST read "Conduction · Demo-omgeving, alle gegevens zijn verzonnen"
@@ -1416,6 +1440,7 @@ In the light workplace, the footer line of the login page and of every guest pag
 In the light workplace a guest page's big icon (`.icon-big`) MUST NOT show, so no empty box sits above the title. Outside the light workplace the NL Design sheet MUST NOT paint that icon as a card, so it shows Nextcloud's icon or nothing, never a white block.
 
 #### Scenario: The 403 page
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::"hides every guest page's big icon, so no empty white box sits above the title" (vitest)
 - GIVEN the conduction-new set
 - WHEN the 403 page is open
 - THEN the card MUST start with its title "Toegang verboden", with no box above it

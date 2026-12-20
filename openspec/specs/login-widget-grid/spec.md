@@ -23,11 +23,13 @@ block with an `aside` and no `grid` MUST resolve to a grid of a `login-figures` 
 - THEN `grid.widgets` MUST hold a `login-figures` widget with the two figures and a `login-feature` widget under it
 
 #### Scenario: No grid, nothing new loads
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testNoGridLoadsNoGridBundle (phpunit)
 - GIVEN the zuiddrecht set, which has neither a grid nor an aside
 - WHEN the login page loads
 - THEN `js/vendor/loginGrid.js` MUST NOT be added and the page MUST be unchanged
 
 #### Scenario: The form cell cannot be configured away
+@e2e exclude covered by tests/Unit/Service/LoginGridTest.php::testAGridKeepsOnlyPublicWidgetsOnTheGrid (phpunit) and tests/vitest/loginGrid.spec.js::draws the panel once, with the aside markup, and marks the page (vitest)
 - GIVEN an override whose widgets include a `login-form` entry or none at all
 - WHEN the grid is resolved
 - THEN the form MUST still be drawn once, in its fixed cell, and no widget MUST take its place
@@ -41,16 +43,19 @@ rendered to DOM nodes without `innerHTML`; link addresses MUST be a web address,
 instance, `mailto:` or `tel:`, and an image source a web address or a path on the instance. An expired `login-text` and a `login-notice` outside its window MUST NOT be drawn.
 
 #### Scenario: Markup is text
+@e2e exclude covered by tests/vitest/loginWidgets.spec.js::draws markdown as elements, and HTML and script links as text (vitest)
 - GIVEN a `login-text` widget whose markdown holds `<script>alert(1)</script>` and `[x](javascript:alert(1))`
 - WHEN the login page draws it
 - THEN no script element MUST be created and the link MUST NOT be drawn as a link
 
 #### Scenario: An unknown type is inert
+@e2e exclude covered by tests/Unit/Service/LoginGridTest.php::testAGridKeepsOnlyPublicWidgetsOnTheGrid (phpunit) and tests/vitest/loginGrid.spec.js::mounts only the public login widgets, and writes markup as text (vitest)
 - GIVEN a widget with `widgetKey` `my-tasks`
 - WHEN the grid is resolved
 - THEN the server MUST drop it, and the page MUST NOT mount any component for it
 
 #### Scenario: An expired notice disappears
+@e2e exclude covered by tests/Unit/Service/LoginWidgetPropsTest.php::testTheGridResolvesTheNewTypes and ::testANoticeShowsInsideItsWindowOnly (phpunit)
 - GIVEN a `login-notice` with `until` yesterday
 - WHEN the grid is resolved
 - THEN it MUST NOT be in `grid.widgets`
@@ -62,13 +67,14 @@ that only an administrator may call, checked on the server, and MUST run the sam
 the resolver. Resetting MUST restore the set's default grid.
 
 #### Scenario: A non-administrator cannot save
+@e2e exclude covered by tests/Unit/Controller/LoginGridControllerTest.php::testEveryMethodIsAdminOnly (phpunit; AuthorizedAdminSetting answers 403 before the method runs)
 - GIVEN a logged-in user who is not an administrator
 - WHEN they call `PUT /apps/thematiq/settings/login-grid/kvk`
 - THEN the server MUST refuse with 403 and store nothing
 
 #### Scenario: Refused fields are named
 
-@e2e exclude covered by tests/Unit/Service/LoginGridValidatorTest.php::testRefusedFieldsAreNamed (phpunit)
+@e2e exclude covered by tests/Unit/Controller/LoginGridControllerTest.php::testUpdateChecksStoresAndDestroyRemoves and tests/Unit/Service/LoginGridValidatorTest.php::testRefusedFieldsAreNamed (phpunit)
 
 - GIVEN an administrator saves a `login-links` widget with the address `javascript:alert(1)`
 - WHEN the server validates the grid

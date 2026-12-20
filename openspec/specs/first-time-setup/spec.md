@@ -122,6 +122,7 @@ Boards: TqSetupWelcome, TqSetupHouseStyle.
 - AND on the next page no wizard MUST open
 
 #### Scenario: Skip on a later step keeps an uploaded set
+@e2e exclude covered by tests/Unit/Service/SetupActionsTest.php::testSkipKeepsAnUploadedSetWithoutActivatingIt (phpunit)
 - GIVEN the administrator uploaded their own set on the house style step and is on the login page step
 - WHEN they press "Skip, keep Nextcloud as it is"
 - THEN the uploaded set MUST be among the own sets and MUST NOT be the active token set
@@ -389,6 +390,7 @@ Board: TqSetupAgain.
 - THEN "Apps menu walkthrough" MUST be marked unavailable and described by the note why
 
 #### Scenario: Theme as code disables the button
+@e2e exclude covered by tests/vitest/adminVersionCard.spec.js::disables Set up again under a configuration source, with the note (vitest)
 - GIVEN `thematiq.config_source` is set
 - WHEN an administrator opens the Theming settings page
 - THEN "Set up again" MUST be disabled with the note who manages the house style
@@ -426,6 +428,7 @@ Board: TqTheming (Active token set card), not drawn yet (Ruben, 27 November 2026
 - AND Nextcloud's primary colour MUST be the new set's
 
 #### Scenario: Off leaves Nextcloud's theme alone (settings page switches Nextcloud's theme in line with the)
+@e2e exclude covered by tests/vitest/admin-core-theming-follows.spec.js::turned off, stores off and asks with the theming sync dialog on the next change of set (vitest) and tests/Unit/Service/ActiveTokenSetServiceTest.php::testTurningFollowingOnAppliesTheActiveSet (phpunit)
 - GIVEN the switch is on
 - WHEN the administrator turns it off and then chooses another set with theming metadata
 - THEN `core_theming_follows_set` MUST be `0`
@@ -443,6 +446,7 @@ Board: TqTheming (Active token set card), not drawn yet (Ruben, 27 November 2026
 - THEN the answer MUST be 403 and `core_theming_follows_set` MUST be unchanged
 
 #### Scenario: Theme as code disables the switch
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerTest.php::testCoreThemingFollowsIsLockedUnderASource (phpunit)
 - GIVEN `thematiq.config_source` is set
 - WHEN an administrator opens the Theming settings page
 - THEN the switch MUST be disabled with the note who manages the house style

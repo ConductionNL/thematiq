@@ -19,6 +19,7 @@ system with primary colour #3669A5, background colour #F5F6F8, a logo and a dark
 - THEN `zuiddrecht` MUST be complete: no missing required token, no name nothing reads, and a primary colour equal to the manifest's
 
 #### Scenario: The set is selectable
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceSelectableTest.php::testEveryNamedShippedSetTheAuditPassesIsOfferedOnTheRealCatalogue (phpunit)
 - GIVEN a fresh instance on the stock set
 - WHEN the admin panel lists the selectable token sets
 - THEN the list MUST include `zuiddrecht`
@@ -65,6 +66,7 @@ The NL Design stylesheet draws a set's logo on the login card in a 40 by 32 pixe
 MUST NOT change the box for any other set.
 
 #### Scenario: The login logo is 200 pixels wide
+@e2e exclude covered by tests/vitest/zuiddrechtTokenSet.spec.js::'follows the NL Design rule it overrides, selector for selector' and 'gives the wordmark 200 by 44 pixels, centred in the 100px above the form' (vitest): the NL Design login logo rule reads --thematiq-login-logo-box-width, which the set gives 200px
 - GIVEN the set's overrides file
 - WHEN the login logo rule is read
 - THEN it MUST use the selectors of the NL Design login logo rule and set a width of 200px
@@ -101,6 +103,7 @@ layout sheet.
 - THEN a 2px ring in #3669A5 MUST show around it
 
 #### Scenario: Another set keeps its ring
+@e2e exclude covered by tests/vitest/zuiddrechtWorkplaceTypeAndFocus.spec.js::leaves another set its own ring: rijkshuisstijl names no ring token and no Zuiddrecht blue, so the shared rule falls back as before (vitest)
 - GIVEN the `rijkshuisstijl` set
 - WHEN a person tabs to a button
 - THEN the ring MUST be the one that set shows today
@@ -133,6 +136,8 @@ link colour, and MUST NOT set `--cn-files-row-padding-block`.
 #### Scenario: Team files
 - GIVEN the zuiddrecht set and a launchpad page with a compact files list
 - THEN each file name is the set's ink, rgb(27, 28, 29)
+
+@e2e exclude covered by tests/vitest/zuiddrechtTeamFilesInk.spec.js (vitest)
 
 ### Requirement: Zuiddrecht navigation rows follow the shell canon
 In the zuiddrecht token set every row of the app navigation list MUST keep the shell canon's height of 34px with its

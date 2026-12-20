@@ -30,7 +30,7 @@ reject invalid ids.
 - THEN the request MUST fail (HTTP 400 at the controller) and no user values MUST be written
 
 #### Scenario: Preview auto-expires after 24 hours
-@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testGetActivePreviewReturnsNullWhenExpiredAndClearsState (phpunit)
+@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testResolveEffectiveTokenSetFallsBackWhenExpired (phpunit)
 
 - GIVEN a user value `preview_expires_at` in the past
 - WHEN the active preview is resolved for that user
@@ -162,6 +162,7 @@ the control exists and read the current preview at click time, not at page load.
 - AND only after confirmation MUST the publish endpoint be called
 
 #### Scenario: Publish from a preview started on the settings page
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::publishes a preview started on the page without a reload: the apply dialog for the previewed set, then the preview ends and the page carries the set (vitest)
 - GIVEN the admin started a preview on the settings page and did not reload
 - WHEN they activate the page's Publish control
 - THEN the apply dialog MUST open for the previewed set, exactly as after a navigation
@@ -169,6 +170,7 @@ the control exists and read the current preview at click time, not at page load.
   carry the published set
 
 #### Scenario: Cancelling the publish dialogs keeps the preview
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::cancelling the apply dialog of a publish calls nothing and keeps the preview (vitest)
 - GIVEN the apply dialog is open from a banner-initiated publish
 - WHEN the admin cancels
 - THEN no endpoint MUST be called, the preview user values MUST remain, and the banner MUST
@@ -180,13 +182,14 @@ the token values it exports and the values its specimens are drawn with MUST be 
 previewed set's, not the instance-wide one.
 
 #### Scenario: The instrument follows the preview
+@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testThePlaygroundDescribesThePreviewedSet and tests/Unit/Service/PlaygroundStateServiceTest.php::testItPublishesTheSetItWasAskedFor, ::testTheExportBaseIsWhatTheSetDeclares (phpunit: the specimens and the export are built for the previewed set)
 - GIVEN an active session preview of a set other than the instance-wide one
 - WHEN the admin opens the theming panel
 - THEN the specimens MUST be drawn with the previewed set's values
 - AND an export MUST serialise the previewed set
 
 #### Scenario: A preview does not leak to other sessions
-@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testResolveEffectiveTokenSetSkipsAdminCheckWhenNoPreviewValue (phpunit)
+@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testAnAdminsPreviewDoesNotReachAnotherUser (phpunit)
 - GIVEN an admin previewing a set
 - WHEN another user loads any page
 - THEN that user MUST see the instance-wide set, exactly as before this change
@@ -195,6 +198,7 @@ previewed set's, not the instance-wide one.
 On the settings page, starting a preview MUST apply the previewed set's stylesheets to the page and show the preview panel; discarding MUST apply the instance-wide set's stylesheets and hide the panel. Neither MUST reload, except when the set that comes onto the page changes the top bar's scripts; then the page MUST reload as `token-set-apply-dialog` "The Page Reloads When The New Set Changes The Top Bar" describes, with "Previewing in your session only." or "Preview discarded." as the result. Other pages keep the server-rendered banner, which reads the session state on their next load.
 
 #### Scenario: Start
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::starts in place: the previewed run is read, the panel names the set, the active set is left alone (vitest) and tests/Unit/Service/ThemePreviewServiceTest.php::testStartPreviewWritesBothUserValuesWithExpiry (phpunit)
 - GIVEN `zwolle` is selected and `rijkshuisstijl` is active, and both have the same top bar scripts
 - WHEN the admin clicks "Preview in my session" and `POST /settings/preview` answers `ok`
 - THEN the page MUST swap to `zwolle`'s stylesheet run
@@ -202,36 +206,42 @@ On the settings page, starting a preview MUST apply the previewed set's styleshe
 - AND `token_set` MUST still be `rijkshuisstijl`
 
 #### Scenario: Start with another top bar
+@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::reloads when the previewed set has another top bar (vitest)
 - GIVEN the page has the workplace top bar and `nextcloud` is selected
 - WHEN the admin clicks "Preview in my session" and `POST /settings/preview` answers `ok`
 - THEN the page MUST reload
 - AND after the reload the page MUST show "Previewing in your session only. The page reloaded to show the new top bar."
 
 #### Scenario: Start with unsaved work and another top bar
+@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::with unsaved work, asks before starting the preview; Cancel starts nothing (vitest)
 - GIVEN the page has the workplace top bar, `nextcloud` is selected and the Layout panel holds choices waiting for Save
 - WHEN the admin clicks "Preview in my session"
 - THEN the panel MUST ask "Reload the page?" before `POST /settings/preview`
 - AND Cancel MUST start no preview, and give focus back to the Preview button
 
 #### Scenario: Discard
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::discards in place: back to the active set, panel hidden, dropdown on the active set (vitest) and tests/Unit/Service/ThemePreviewServiceTest.php::testClearPreviewDeletesBothValues (phpunit)
 - GIVEN a preview is active on the page, and the instance-wide set has the same top bar scripts
 - WHEN the admin clicks Discard and `DELETE /settings/preview` returns
 - THEN the page MUST swap back to the instance-wide set's run
 - AND the panel MUST hide and the dropdown MUST show the instance-wide set
 
 #### Scenario: Discard with another top bar
+@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::reloads when discarding brings back another top bar (vitest)
 - GIVEN the previewed set has the workplace top bar and the instance-wide set does not
 - WHEN the admin clicks Discard and `DELETE /settings/preview` returns
 - THEN the page MUST reload
 - AND after the reload the page MUST show "Preview discarded. The page reloaded to show the new top bar."
 
 #### Scenario: Discard with unsaved work and another top bar
+@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::with unsaved work, asks before discarding; Cancel keeps the preview (vitest)
 - GIVEN the previewed set has the workplace top bar, the instance-wide set does not, and the Layout panel holds choices waiting for Save
 - WHEN the admin clicks Discard
 - THEN the panel MUST ask "Reload the page?" before `DELETE /settings/preview`
 - AND Cancel MUST keep the preview
 
 #### Scenario: Module absent
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::without layerSwap.js, starting and discarding a preview reload the page (vitest)
 - GIVEN `js/lib/layerSwap.js` did not load
 - WHEN a preview is started or discarded
 - THEN the page MUST fall back to reloading, as before

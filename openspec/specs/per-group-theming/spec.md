@@ -134,6 +134,7 @@ stack is injected for any user, mapped or not. For non-excluded apps, both featu
 exclusion decides WHETHER injection happens, group mapping decides WHICH set is injected.
 
 #### Scenario: Excluded app is unthemed for a group-mapped user
+@e2e exclude covered by tests/Unit/Listener/ThemeInjectionListenerTest.php::testExcludedResponseAppSkipsInjection (phpunit) and tests/Unit/Listener/ThemeInjectionListenerTest.php::testNonExcludedResponseAppInjectsNormally (phpunit)
 
 - GIVEN app `files` is in `disabled_apps` and user `anna` is group-mapped to `amsterdam`
 - WHEN `anna` opens a `files` page and then a non-excluded app's page
@@ -193,6 +194,7 @@ carry the `@AuthorizedAdminSetting(settings=OCA\Thematiq\Settings\Admin)` postur
 A row added with Add connection MUST pick its group through a search field (a combobox), not a list of every group: a shared instance has hundreds of groups. The matches MUST leave out groups another row already links and MUST end with a line that counts them against all groups. The row MUST start on the default token set, label its fields, say it is not saved yet and take no place in the order until saved. Saving MUST refuse while a row has no group. The panel's counts MUST leave an unsaved row out (TqGroups).
 
 #### Scenario: An administrator searches for a group to link
+@e2e exclude covered by tests/vitest/admin-group-delegation.spec.js::"finds a new row's group by search, leaving out groups already linked" (vitest)
 
 - GIVEN groups `afdelingshoofd` and `woo-informatie`, with `woo-informatie` already linked
 - WHEN an administrator adds a connection and types `afdeli`
@@ -200,6 +202,7 @@ A row added with Add connection MUST pick its group through a search field (a co
 - AND choosing a match MUST set the row's group
 
 #### Scenario: A row without a group is not saved
+@e2e exclude covered by tests/vitest/admin-group-delegation.spec.js::'refuses to save while a new row has no group' (vitest)
 
 
 - GIVEN a new row whose group search is empty
@@ -211,7 +214,7 @@ A row added with Add connection MUST pick its group through a search field (a co
 A group mapping entry MUST be able to carry `delegated` and `allowedTokenSets`. An administrator MUST be able to mark an entry as delegated on Settings > Administration > Theming and choose its allowed token sets. The allowed list MUST NOT be empty, MUST contain the entry's current set and MUST name only available sets. Entries stored before this change MUST read as not delegated. Delegation MUST NOT change the resolution order.
 
 #### Scenario: An administrator delegates a group
-@e2e exclude covered by tests/Unit/Service/DelegatedGroupThemingServiceTest.php (phpunit)
+@e2e exclude covered by tests/Unit/Service/DelegatedGroupThemingServiceTest.php::testDelegatingARowKeepsItsSetForMembersUntilAChoice (phpunit) and tests/vitest/admin-group-delegation.spec.js::delegates a row starting from its current set, and saves the fields (vitest)
 
 
 - GIVEN an administrator on Settings > Administration > Theming with a mapping for group `gemeente-a` to `rijkshuisstijl`
@@ -220,7 +223,7 @@ A group mapping entry MUST be able to carry `delegated` and `allowedTokenSets`. 
 - AND members of `gemeente-a` MUST still see `rijkshuisstijl` until a choice is made
 
 #### Scenario: Undelegated groups stay locked
-@e2e exclude covered by tests/Unit/Service/DelegatedGroupThemingServiceTest.php (phpunit)
+@e2e exclude covered by tests/Unit/Service/DelegatedGroupThemingServiceTest.php::testTheListHoldsOnlyTheSubadminsDelegatedGroups and ::testGroupHouseStyleBlockOnlyForSubadminsOfDelegatedGroups (phpunit)
 
 
 - GIVEN a mapping for group `concern` that is not delegated
@@ -232,7 +235,7 @@ A group mapping entry MUST be able to carry `delegated` and `allowedTokenSets`. 
 A subadmin of a delegated group MUST be able to choose that group's token set from its allowed list in the block "House style of my groups" in the Theming section of the administration settings. The block MUST be a delegated setting (`IDelegatedSettings`), named "House style of my groups" under Administration privileges, so an administrator can grant it to a group. It MUST appear only for users who are subadmin of at least one delegated group. The personal settings MUST NOT carry a thematiq block. The endpoints MUST require that delegated setting (`#[AuthorizedAdminSetting]`, which administrators always pass) and MUST check, on every call, that the user is subadmin of the named group and that the set is on its allowed list, answering 403 otherwise. A choice MUST bump the mapping generation so the group sees it on its next page load.
 
 #### Scenario: A subadmin picks the house style of their municipality
-@e2e exclude covered by tests/Unit/Service/DelegatedGroupThemingServiceTest.php (phpunit)
+@e2e exclude covered by tests/Unit/Service/DelegatedGroupThemingServiceTest.php::testSubadminOfTheGroupChoosesAnAllowedSet and tests/Unit/Service/GroupThemingServiceTest.php::testGenerationBumpInvalidatesCache (phpunit)
 
 
 - GIVEN group `gemeente-a` delegated with allowed sets `rijkshuisstijl` and `gemeente-a-huisstijl`
@@ -269,6 +272,7 @@ A subadmin of a delegated group MUST be able to choose that group's token set fr
 Every delegated choice MUST write a `token_set_changed` audit entry with the subadmin's user id as actor, the old and new set, and the group in its context.
 
 #### Scenario: The brand owner sees who changed a group's look
+@e2e exclude covered by tests/Unit/Service/DelegatedGroupThemingServiceTest.php::testSubadminOfTheGroupChoosesAnAllowedSet (phpunit; the audit entry carries actor, old, new and group)
 
 - GIVEN a subadmin of `gemeente-a` changed the group's set
 - WHEN an administrator opens the theming audit log
@@ -279,6 +283,7 @@ Every delegated choice MUST write a `token_set_changed` audit entry with the sub
 The aside of the House style per group page MUST carry a Last change card naming the most recent group theme change among the log entries the page loads: the date and time in the reader's locale, and for a delegated choice the sub-admin, the group and the old and new set; for an administrator's save of the mapping, the administrator. Without such an entry it MUST say that no group theme has changed yet. Its Open log link MUST open the log panel. The card reuses the log the page already loads and MUST NOT make a request of its own.
 
 #### Scenario: An administrator sees the latest sub-admin choice
+@e2e exclude covered by tests/vitest/admin-groups-panel.spec.js::names the latest sub-admin choice in Last change and puts Open log beside the Last change line, linking to the log panel (vitest)
 
 
 - GIVEN sub-admin `joke` changed delegated group `Team Wilgenboom` from one set to another
@@ -291,7 +296,7 @@ The aside of the House style per group page MUST carry a Last change card naming
 Turning delegation off MUST keep the entry's current token set and MUST remove the group from the subadmin's block.
 
 #### Scenario: An administrator locks a group again
-@e2e exclude covered by tests/Unit/Service/DelegatedGroupThemingServiceTest.php (phpunit)
+@e2e exclude covered by tests/Unit/Service/DelegatedGroupThemingServiceTest.php::testLockingBackKeepsTheSetAndHidesTheGroup (phpunit)
 
 
 - GIVEN delegated group `gemeente-a` currently on `gemeente-a-huisstijl`
@@ -304,6 +309,7 @@ Turning delegation off MUST keep the entry's current token set and MUST remove t
 On a page of an app that has a brand mapping, the effective token set MUST be the app's set, unless an admin theme preview is active for the session, which MUST still win. On every other page, resolution MUST follow the existing order (preview, group, instance default). Sessionless pages MUST keep resolving to the instance default.
 
 #### Scenario: A branded app looks the same for every municipality
+@e2e exclude covered by tests/Unit/Service/AppBrandServiceTest.php::testBrandedAppLooksTheSameForEveryGroup (phpunit)
 
 
 - GIVEN group `gemeente-a` mapped to `gemeente-a-huisstijl` and the Collectives app branded with `kennisbank`

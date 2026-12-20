@@ -19,6 +19,7 @@ folders") MUST NOT show in the rail. A browser without style queries MUST keep t
 - THEN the folder column MUST be 64 px wide with an icon and a label per folder
 
 #### Scenario: The keyboard unfolds at once
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::workplace layout: every app's standard structures unfolds the rail at once for keyboard focus, with no timer in the way (vitest)
 - GIVEN the folded rail
 - WHEN a folder receives keyboard focus
 - THEN the full column MUST show without delay
@@ -94,6 +95,7 @@ mark `data-thematiq-pointer` is no longer an app part: workplace-layout REQ-TQSS
 page with the light layout. The script MUST write text only.
 
 #### Scenario: Without the sheet
+@e2e exclude covered by tests/vitest/workplaceApps.spec.js::the workplace app layer script leaves the week day headings as the app wrote them without Calendar's sheet (vitest)
 - GIVEN a Calendar page whose root does not name `calendar` in `--thematiq-app-layer`
 - WHEN the script runs
 - THEN the week day headings MUST stay as the app wrote them

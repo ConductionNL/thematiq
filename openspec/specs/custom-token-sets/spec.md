@@ -21,6 +21,7 @@ The admin settings panel MUST provide an upload control that accepts a CSS file 
 - AND the token set dropdown MUST list "Gemeente Voorbeeld" after a panel reload without any other configuration
 
 #### Scenario: Upload endpoint is admin-only and CSRF-protected
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetControllerEdgesTest.php::testTheUploadEndpointIsAdminOnlyAndKeepsCsrf (phpunit)
 - GIVEN a non-admin authenticated user
 - WHEN they POST a file to `/settings/tokensets/upload`
 - THEN Nextcloud's SecurityMiddleware MUST reject the request (no `NoAdminRequired` on the method)
@@ -36,7 +37,7 @@ The admin settings panel MUST provide an upload control that accepts a CSS file 
 - AND the existing file MUST NOT be modified
 
 #### Scenario: Shipped set ids can never be shadowed
-@e2e exclude covered by tests/Unit/Service/CustomTokenSetServiceTest.php (phpunit)
+@e2e exclude covered by tests/Unit/Service/CustomTokenSetServiceTest.php::testAShippedNameIsStoredUnderTheCustomPrefix (phpunit)
 - GIVEN the shipped token set `utrecht`
 - WHEN any custom set is created
 - THEN its id MUST start with `custom-`
@@ -64,6 +65,7 @@ whitelist accepts only `[a-z0-9-]+` — so a name such as `--utrecht-colorPrimar
 though it is reported as skipped. Judging only the accepted set would leave its value unchecked.
 
 #### Scenario: A smuggled second declaration never reaches the served file
+@e2e exclude covered by tests/Unit/Service/CustomTokenSetServiceTest.php::testASmuggledSecondDeclarationNeverReachesTheServedFile (phpunit)
 
 - GIVEN a CSS upload whose `:root` block contains
   `--nldesign-color-primary: red; background: url(https://evil.example/x.png);`
@@ -74,6 +76,7 @@ though it is reported as skipped. Judging only the accepted set would leave its 
   is not a custom property and so is never a declaration the gate is asked about
 
 #### Scenario: A comment marker in a value never reaches the served file
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testACommentMarkerInAValueNeverReachesTheServedFile (phpunit)
 
 - GIVEN a CSS upload whose `:root` block contains a declaration value containing `/*` or `*/`
 - WHEN the admin uploads the file
@@ -113,6 +116,7 @@ verbatim — is normalised into a complete semantic layer, with targets the docu
 filled from the mapping table's fallbacks.
 
 #### Scenario: A hand-authored upload is backfilled
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAHandAuthoredUploadIsStoredBackfilledButNeverOverwritten (phpunit)
 
 @e2e exclude covered by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAHandAuthoredUploadIsStoredBackfilledButNeverOverwritten (phpunit)
 
@@ -125,6 +129,7 @@ filled from the mapping table's fallbacks.
   stored file
 
 #### Scenario: A declared value is never overwritten by a fallback
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAHandAuthoredUploadIsStoredBackfilledButNeverOverwritten (phpunit)
 
 - GIVEN an upload that declares a target the mapping table also has a fallback for
 - WHEN the set is converted
@@ -132,6 +137,7 @@ filled from the mapping table's fallbacks.
 - AND the fallback MUST apply only to targets the document left undeclared
 
 #### Scenario: The backfill is inspectable
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAHandAuthoredUploadIsStoredBackfilledButNeverOverwritten (phpunit)
 
 - GIVEN any successful upload
 - WHEN the response is rendered
@@ -264,6 +270,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 - AND the skipped token path MUST be listed in the response with reason `unmapped-path`
 
 #### Scenario: Deprecated token imports with a surfaced warning
+@e2e exclude covered by tests/Unit/Service/DesignTokensMapperTest.php::testDeprecatedTokenImportsWithWarning (phpunit) and tests/vitest/admin-dtcg-diagnostics.spec.js::admin.js DTCG import diagnostics renders diagnostics grouped by reason and the deprecation warning after a DTCG upload (vitest)
 
 - GIVEN a mapped token carrying `"$deprecated": "Use color.brand.primary instead"`
 - WHEN the document is imported
@@ -309,6 +316,7 @@ always warn-only, consistent with the upload-time policy above.
 Custom-set metadata (display name, description, `theming.primary_color`, `theming.background_color`) MUST be stored in the `nldesign` appconfig key `custom_token_sets` as a JSON object indexed by set id. `theming.primary_color` and `theming.background_color` MUST be derived from the uploaded `--nldesign-color-primary` / `--nldesign-color-background` values when present so the theming-sync dialog works for custom sets exactly as for shipped sets.
 
 #### Scenario: Uploaded set participates in theming sync
+@e2e exclude covered by tests/vitest/admin-core-theming-follows.spec.js::offers an uploaded set's primary colour in the theming sync dialog, and syncs it as for a shipped set (vitest) and tests/Unit/Service/CustomTokenSetServiceTest.php::testStoreWritesFileAndManifest (phpunit: the upload derives theming.primary_color #007bc7)
 - GIVEN a custom set uploaded with `--nldesign-color-primary: #007bc7`
 - WHEN the admin selects the custom set and the theming sync dialog opens
 - THEN the dialog MUST offer to sync `#007bc7` as the Nextcloud primary color
@@ -471,6 +479,7 @@ catalogue in line with the server's selectable list, so the new set can be chose
 After a successful delete the admin panel MUST remove the set's option and catalogue entry, and MUST mirror the server's reset to `nextcloud` on the page when the deleted set was the one on it. When `nextcloud` changes the top bar's scripts, the page MUST reload instead of swapping, as `token-set-apply-dialog` "The Page Reloads When The New Set Changes The Top Bar" describes, with "Custom token set deleted." as the result.
 
 #### Scenario: Deleting the active set
+@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::without the workplace top bar, drops the set in place and shows nextcloud, with no reload (vitest)
 - GIVEN `custom-openwoo` is the active set and is on the page, and it does not have the workplace top bar
 - WHEN the admin confirms its deletion and the server answers `{status: "ok"}`
 - THEN its `<option>` and `tokenSetsData` entry MUST be removed
@@ -479,6 +488,7 @@ After a successful delete the admin panel MUST remove the set's option and catal
 - AND the page MUST NOT reload
 
 #### Scenario: Deleting the active set that has the workplace top bar
+@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::reloads with the result carried over (vitest) and tests/vitest/admin-apply-top-bar-reload.spec.js::with unsaved work, asks before deleting; Cancel deletes nothing (vitest)
 - GIVEN `custom-x` is the active set, is on the page and has the workplace top bar
 - WHEN the admin confirms its deletion and the server answers `{status: "ok"}`
 - THEN the page MUST reload
@@ -588,6 +598,7 @@ Rows: `aut-save-as-new-theme` (thematiq matrix).
 - **AND** it appears in the active token set list without a reload
 
 #### Scenario: A new theme with another top bar reloads once it is saved
+@e2e exclude covered by tests/vitest/admin-token-editor.spec.js::saves the values the theme cannot hold before it reloads, and says so after (vitest)
 - **GIVEN** the new theme changes the top bar's scripts and one edited value fits no token set
 - **WHEN** the admin saves the edits as a new theme
 - **THEN** the page reloads without asking about unsaved work
@@ -595,12 +606,14 @@ Rows: `aut-save-as-new-theme` (thematiq matrix).
 - **AND** after the reload the page shows the theme was created and applied, which values were kept as overrides, and that the page reloaded to show the new top bar
 
 #### Scenario: A new theme with another top bar does not reload over other unsaved work
+@e2e exclude covered by tests/vitest/admin-token-editor.spec.js::does not reload over other unsaved work, and says to reload (vitest)
 - **GIVEN** the new theme changes the top bar's scripts and the Layout panel holds choices waiting for Save
 - **WHEN** the admin saves the edits as a new theme
 - **THEN** the page does not reload
 - **AND** the admin sees 'Theme "{name}" created and set as the active theme. Reload the page to see it.'
 
 #### Scenario: Values that fit no token set stay as overrides
+@e2e exclude covered by tests/vitest/admin-token-editor.spec.js::saves the values the theme cannot hold before it reloads, and says so after (vitest) and tests/vitest/admin-token-editor.spec.js::says which leftovers were not kept when their save fails (vitest)
 - **GIVEN** an edit that a token set cannot hold
 - **WHEN** the admin saves the edits as a new theme
 - **THEN** that value stays saved as an override and the admin sees it listed

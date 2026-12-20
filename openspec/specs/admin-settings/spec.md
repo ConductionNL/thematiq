@@ -153,6 +153,7 @@ The settings panel MUST include a checkbox to toggle the hide slogan feature.
 - AND this MUST satisfy WCAG AA SC 1.3.1 (Info and Relationships)
 
 #### Scenario: Checkbox change triggers API call
+@e2e exclude covered by tests/vitest/adminSloganSave.spec.js::the hide-slogan checkbox posts the choice as a boolean when it changes and tests/vitest/adminSloganSave.spec.js::the hide-slogan checkbox confirms only after the server said ok, and reports a refusal (vitest)
 - GIVEN the admin toggles the hide slogan checkbox
 - WHEN the change event fires
 - THEN JavaScript MUST call `POST /apps/nldesign/settings/slogan` with `hideSlogan` as a boolean
@@ -322,6 +323,7 @@ The settings panel MUST include instructional text explaining the purpose of the
 - AND there MUST NOT be a separate Thematiq heading row
 
 #### Scenario: Hint text is localized
+@e2e exclude covered by tests/vitest/adminTemplateL10n.spec.js::writes the hint line through $l->t() and ships it in Dutch (vitest)
 - GIVEN the admin has their Nextcloud language set to Dutch
 - WHEN the settings panel loads
 - THEN the line MUST be displayed in Dutch via the `$l->t()` localization function
@@ -376,6 +378,7 @@ empty string and rendering as though the server had sent nothing at all.
 All user-visible text in the settings panel MUST be localizable via Nextcloud's l10n system.
 
 #### Scenario: All static text uses l10n
+@e2e exclude covered by tests/vitest/adminTemplateL10n.spec.js::leaves no prose outside $l->t() and tests/vitest/adminTemplateL10n.spec.js::carries no prose in a title, label or placeholder attribute outside PHP (vitest)
 - GIVEN the settings template renders
 - WHEN user-visible text is output
 - THEN every string MUST use `$l->t()` or `p($l->t())` for localization
@@ -467,6 +470,7 @@ core branding follow the instance default set, not the group set. Rendering an e
 - AND after a panel reload the rows MUST render in the saved order
 
 #### Scenario: Server validation error is surfaced per entry
+@e2e exclude covered by tests/vitest/admin-group-theming.spec.js::surfaces a 422 validation error per entry without resetting the rows (vitest)
 
 - GIVEN the server rejects the save with HTTP 422 naming an offending entry
 - WHEN the response is handled
@@ -571,11 +575,13 @@ initial-state channel, for the set the page is WEARING — a session preview win
 instance-wide set, exactly as the render does.
 
 #### Scenario: The instrument describes the set on the page
+@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testThePlaygroundDescribesThePreviewedSet (phpunit)
 - GIVEN an active session preview of a set other than the instance-wide one
 - WHEN the admin opens the settings section
 - THEN the published token values MUST be the previewed set's
 
 #### Scenario: A missing key is not a crash
+@e2e exclude covered by tests/vitest/playgroundComponentEdit.spec.js::an edit under a component leaves the token editor unchanged when the component inventory cannot be read (vitest)
 - GIVEN the component inventory cannot be read
 - WHEN the settings section renders
 - THEN it MUST render its token editor unchanged
@@ -718,6 +724,7 @@ MUST be left out and named in the task of its board.
 - AND compdiff MUST pair every component with no flag
 
 #### Scenario: An accent that carries ink is measured with the ink on it
+@e2e exclude covered by tests/vitest/admin-token-set-panel.spec.js::measures an accent that carries ink with the text colour on it (board zuidwaard/TqSet) and ::keeps measuring the accent as text on white when the set uses it as text (vitest)
 - GIVEN a set whose `--nldesign-color-accent-text` differs from its `--nldesign-color-accent` (zuidwaard: sun #F28C28, orange text #9A4D00, text #1B1C1D)
 - WHEN an administrator opens that set's page, tab Colours
 - THEN the accent row MUST measure the accent against the set's `--nldesign-color-text` and read "Ink on it, 7.0 : 1" in a passing pill, as board zuidwaard/TqSet draws it
@@ -855,6 +862,7 @@ it MUST open with "Your code reads N tokens", followed by where a value from the
 changed, and show each token's value and reset button without the source column or opacity.
 
 #### Scenario: The dark line resets on its own
+@e2e exclude covered by tests/vitest/admin-token-value-types.spec.js::resets the dark line on its own, back to the derived value (vitest)
 - GIVEN an administrator on Components and tokens with an own dark value for a colour token
 - WHEN they press the reset button on that token's dark line
 - THEN the dark field MUST be empty and show the derived value
@@ -912,6 +920,7 @@ reload. The card's intro MUST NOT name a count its facts do not match.
 - AND turning the switch off MUST unlock them without a reload
 
 #### Scenario: Updating the Nextcloud theme once
+@e2e exclude covered by tests/Unit/Service/ActiveTokenSetServiceTest.php::testApplyingOnceLeavesFollowingAsItIs (phpunit) and tests/Unit/Controller/SettingsControllerTest.php::testApplyCoreThemingAppliesOnceWithoutFollowing (phpunit) and tests/vitest/admin-core-theming-update-now.spec.js::posts to the apply-once endpoint, never to the follow switch (vitest) and tests/vitest/admin-core-theming-update-now.spec.js::is off, with its reason, while the active set is Nextcloud and follows a change of set (vitest)
 - GIVEN "Keep the Nextcloud theme in line with the set" is off
 - WHEN the administrator presses "Update the Nextcloud theme now"
 - THEN the active set MUST be applied to Nextcloud's theme
@@ -920,6 +929,7 @@ reload. The card's intro MUST NOT name a count its facts do not match.
   there is nothing to apply
 
 #### Scenario: Saving a link
+@e2e exclude covered by tests/vitest/admin-core-theming-cards.spec.js::"saves the Legal notice link as Nextcloud's imprintUrl (Saving a link)" and "shows Nextcloud's own message as an error on the field it refuses (#2518)" and tests/vitest/admin-core-theming-cards-css.spec.js::'draws a refused value as an error after an alert icon, the field marked in the error colour' (vitest)
 - GIVEN an administrator on `/settings/admin/theming#nextcloud`
 - WHEN they fill in Legal notice link and press Save
 - THEN Nextcloud's `imprintUrl` MUST hold the address
@@ -969,11 +979,13 @@ be refused with the reason.
 - THEN the card Dark version of the logo MUST pair with its board
 
 #### Scenario: Same logo in dark mode
+@e2e exclude covered by tests/Unit/Service/LogoLayerServiceTest.php::testTheDarkLogoFollowsTheChoice (phpunit) and tests/Unit/Controller/DarkLogoControllerTest.php::testSaveStoresTheModeAndReturnsTheState (phpunit)
 - GIVEN a set that ships a dark logo
 - WHEN an administrator chooses "The same logo as in the light version" and presses Save
 - THEN the dark mode MUST show the light logo
 
 #### Scenario: Own file
+@e2e exclude covered by tests/Unit/Service/LogoLayerServiceTest.php::testTheDarkLogoFollowsTheChoice (phpunit) and tests/Unit/Controller/DarkLogoControllerTest.php::testUploadStoresTheFile (phpunit) and tests/Unit/Controller/DarkLogoControllerTest.php::testUploadMapsTheRefusals (phpunit) and tests/Unit/Controller/DarkLogoControllerTest.php::testTheAssetRouteIsPublicAndRateLimited (phpunit)
 - GIVEN an administrator on the tab
 - WHEN they choose "Your own file", pick a PNG of 40 KB and press Save
 - THEN the dark mode MUST show that file, also on the login page
@@ -997,11 +1009,13 @@ softly where the browser may break a line, scroll a run it cannot break, and sho
 when it takes keyboard focus.
 
 #### Scenario: No code-block tokens in the set
+@e2e exclude covered by tests/vitest/admin-code-blocks.spec.js::reads the set tokens first and Nextcloud variables as fallback (vitest)
 - GIVEN an active set that declares no code-block token
 - WHEN an administrator opens Environment marker in the light and in the dark theme
 - THEN the occ command and the config.php line MUST have Nextcloud's `--color-background-dark` as background and `--color-main-text` as text colour
 
 #### Scenario: The set's code-block tokens show through
+@e2e exclude covered by tests/vitest/admin-code-blocks.spec.js::reads the set tokens first and Nextcloud variables as fallback (vitest)
 - GIVEN an active set that declares `--utrecht-code-block-background-color: magenta`, `--utrecht-code-block-color: white` and `--nldesign-component-code-block-border-color: cyan`
 - WHEN an administrator opens any panel with a code block
 - THEN every code block MUST have a magenta background, white text and a cyan border

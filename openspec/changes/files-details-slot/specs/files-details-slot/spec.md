@@ -14,6 +14,7 @@ A token set MAY carry a `files_details` block with a `components` list of `note`
 A tab id outside `[a-z0-9_-]` or a chip without a valid extension MUST drop its component. A note link whose address is not http(s) or a path on this server MUST be left out, and a chip tone outside `neutral`, `primary`, `ok` and `warn` MUST become `neutral`.
 
 #### Scenario: A script link is left out
+@e2e exclude covered by tests/Unit/Service/FilesDetailsSlotServiceTest.php::testComponentsItMayNotDrawAreDropped (phpunit)
 - GIVEN a note whose link address is `javascript:alert(1)`
 - WHEN the components are resolved
 - THEN the note MUST be kept without its link
@@ -22,6 +23,7 @@ A tab id outside `[a-z0-9_-]` or a chip without a valid extension MUST drop its 
 The slot's script and stylesheet MUST load only on a themed Nextcloud Files page whose resolved token set lists at least one component. A failure MUST be logged and leave the sidebar as Nextcloud draws it.
 
 #### Scenario: Every other theme is untouched
+@e2e exclude covered by tests/Unit/Service/FilesDetailsSlotServiceTest.php::testASetWithoutComponentsLoadsNothing (phpunit)
 - GIVEN a token set without a `files_details` block
 - WHEN a Files page renders
 - THEN no initial state MUST be provided and no asset loaded
@@ -30,11 +32,13 @@ The slot's script and stylesheet MUST load only on a themed Nextcloud Files page
 The script MUST put the chip whose extensions include the open file's next to the file name in the sidebar header, and each note at the end of the tab it names, as text. When Nextcloud opens another file or another tab, the slot MUST follow: a chip that no longer applies MUST be removed, and a note MUST appear once when its tab appears.
 
 #### Scenario: Another file
+@e2e exclude covered by tests/vitest/filesDetailsSlot.spec.js::follows the sidebar to another file and drops a chip that no longer applies (vitest)
 - GIVEN the sidebar shows `Plan.docx` with the EU Docs chip
 - WHEN the sidebar switches to `Logo.png`
 - THEN no chip MUST be shown
 
 #### Scenario: Markup in the state stays text
+@e2e exclude covered by tests/vitest/filesDetailsSlot.spec.js::draws the note once, at the end of the named tab, as plain text (vitest)
 - GIVEN a note whose text contains an `img` element
 - WHEN the note is drawn
 - THEN the note MUST contain no `img` element and show the text as written

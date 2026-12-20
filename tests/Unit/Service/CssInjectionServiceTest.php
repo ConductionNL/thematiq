@@ -1047,6 +1047,39 @@ class CssInjectionServiceTest extends TestCase {
 	}//end testCustomCssEmittedLastWhenEnabledAndPresent()
 
 	/**
+	 * With a theme preview active, the freeform stylesheet is linked before the
+	 * preview banner injects its own assets, so a freeform rule never gets the
+	 * last word over the banner's markup.
+	 *
+	 * @spec openspec/specs/custom-css-freeform/spec.md
+	 *
+	 * @return void
+	 */
+	public function testCustomCssIsLinkedBeforeThePreviewBannerAssets(): void {
+		$this->configureAppValues();
+		$this->designSystemService->method('getTokenSetMeta')->willReturn([]);
+		$this->designSystemService->method('getDesignSystem')->willReturn(['stylesheets' => []]);
+		$this->customCssService->method('isEnabled')->willReturn(true);
+		$this->customCssService->method('hasContent')->willReturn(true);
+
+		$styleLog = [];
+		$fontLog = [];
+		$this->previewBannerService->expects($this->once())->method('inject')->willReturnCallback(
+			function () use (&$fontLog): void {
+				$fontLog[] = 'preview-banner-assets';
+			}
+		);
+		$service = $this->buildService(styleLog: $styleLog, fontLog: $fontLog);
+		$service->inject('user');
+
+		$this->assertLessThan(
+			expected: $this->indexStartingWith(log: $fontLog, prefix: 'preview-banner-assets'),
+			actual: $this->indexStartingWith(log: $fontLog, prefix: 'runtime:css/custom-css.css'),
+			message: 'custom-css must be linked before the preview banner injects its assets.'
+		);
+	}//end testCustomCssIsLinkedBeforeThePreviewBannerAssets()
+
+	/**
 	 * An instance that never opted in loads nothing, even if a file exists.
 	 *
 	 * @spec openspec/specs/custom-css-freeform/spec.md
@@ -1434,6 +1467,9 @@ class CssInjectionServiceTest extends TestCase {
 
 		$this->assertContains(needle: 'tokens/amsterdam', haystack: $emitted);
 		$this->assertNotContains(needle: 'token-overrides/amsterdam', haystack: $emitted);
+		// Another set's board rules never reach this set's pages.
+		$this->assertNotContains(needle: 'token-overrides/frankendesk', haystack: $emitted);
+		$this->assertNotContains(needle: 'token-overrides/kvk', haystack: $emitted);
 	}//end testASetWithoutElementOverridesLoadsNothingExtra()
 	/**
 	 * The stylesheet manifest is the SAME list `inject()` emits for the
@@ -1767,6 +1803,26 @@ class CssInjectionServiceTest extends TestCase {
 
 		$this->assertTrue(condition: $this->linksStylesheet(linkLog: $linkLog, file: 'show-menu-labels'));
 	}//end testMenuLabelsLoadFromTopBarTitlesWithTheClassicHeader()
+
+	/**
+	 * On the workplace header with the classic menu style, Nextcloud's own apps menu is on the page,
+	 * so Show titles in the top bar gives it its names.
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-show-titles-in-the-top-bar-is-a-theming-choice-of-the-administrator-req-tqmt-005
+	 *
+	 * @return void
+	 */
+	public function testMenuLabelsLoadWithTheClassicMenuStyleUnderTheWorkplaceHeader(): void {
+		$this->configureAppValues(overrides: ['token_set' => 'zuiddrecht', 'menu.topBarTitles' => 'true', 'menu.style' => '"classic"']);
+		$this->configureLayoutSet(meta: ['layout' => ['workplace_layout' => 'light', 'header_style' => 'workplace']]);
+
+		$styleLog = [];
+		$linkLog = [];
+		$this->buildService(styleLog: $styleLog, fontLog: $linkLog)->inject(context: 'user', appId: 'files');
+
+		$this->assertTrue(condition: $this->linksStylesheet(linkLog: $linkLog, file: 'show-menu-labels'));
+		$this->assertTrue(condition: $this->linksStylesheet(linkLog: $linkLog, file: 'header-workplace'));
+	}//end testMenuLabelsLoadWithTheClassicMenuStyleUnderTheWorkplaceHeader()
 
 	/**
 	 * A Deck page with the light layout links only Deck's own sheet, after the

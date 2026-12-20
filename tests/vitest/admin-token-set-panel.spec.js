@@ -399,6 +399,34 @@ describe('token set panel', () => {
 		expect(components.hidden).toBe(false)
 	})
 
+	// @spec openspec/changes/token-set-inheritance/specs/token-set-inheritance/spec.md#scenario-frankendesk
+	it('says which set a set builds on, and nothing for a set without a parent', async () => {
+		const frankendesk = {
+			id: 'frankendesk',
+			name: 'La Frankendesk',
+			design_system: 'lasuite',
+			extends: 'lasuite',
+		}
+		window.OCP.InitialState.loadState = (app, key) =>
+			({ tokenSets: [...SETS, frankendesk], currentTokenSet: 'zuiddrecht' })[
+				key
+			]
+		await openAt('#set/frankendesk')
+		const rows = [
+			...document.querySelectorAll('.thematiq-set-panel__facts dt'),
+		].map((dt) => [dt.textContent, dt.nextElementSibling.textContent])
+		expect(rows).toContainEqual(['Builds on', 'lasuite'])
+
+		window.history.replaceState(null, '', '#set/zuiddrecht')
+		window.dispatchEvent(new HashChangeEvent('hashchange'))
+		await flush()
+		await flush()
+		const labels = [
+			...document.querySelectorAll('.thematiq-set-panel__facts dt'),
+		].map((dt) => dt.textContent)
+		expect(labels).not.toContain('Builds on')
+	})
+
 	it('draws the sample in light and, on request, in dark', async () => {
 		await openAt('#set/zuiddrecht')
 		const frame = document.querySelector('.thematiq-set-panel__frame')

@@ -158,6 +158,7 @@ sync documentation).
   tokens and apply them yourself." with an Ignore control and no apply control
 
 #### Scenario: Dismissal is per version and re-surfaces on newer updates
+@e2e exclude covered by tests/Unit/Service/UpstreamFreshnessServiceTest.php::testDismissalHidesNoticeUntilNewerVersionDetected (phpunit) and tests/Unit/Controller/SettingsControllerUpstreamFreshnessTest.php::testDismissRoundTripsIntoFilteredStatus (phpunit)
 
 - GIVEN the admin dismissed the `utrecht` notice for version `1.3.0`
 - WHEN subsequent job runs detect no newer upstream change
@@ -170,6 +171,7 @@ sync documentation).
 The upstream token updates hint MUST NOT claim that the freshness check is the only outbound request the app makes. It MUST name its own host and cadence, and the settings page MUST name every opt-in outbound request the app can make (the freshness check and the gallery), each with its host.
 
 #### Scenario: An administrator reads which hosts the app can contact
+@e2e exclude covered by tests/vitest/outboundHostsNamed.spec.js (vitest: reads templates/settings/admin.php; the gallery block's host is named in the 'What goes outside' card beside it)
 
 - GIVEN an administrator on Settings > Administration > Theming
 - WHEN they read the Upstream token updates block and the Gallery block
