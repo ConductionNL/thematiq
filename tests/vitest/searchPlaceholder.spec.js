@@ -223,15 +223,26 @@ describe('the search placeholder', () => {
 		await flush()
 		expect(placeholder()).toBe('Zoek in alle apps')
 		expect(label()).toBe('Zoek in alle apps')
+
+		window.history.pushState({}, '', '/index.php/apps/launchpad/start')
+		document.body.appendChild(document.createElement('span'))
+		await flush()
+		expect(placeholder()).toBe('Zoek op het intranet')
 		window.history.pushState({}, '', '/')
 	})
 
 	it('a map without address keys: a dashboard address keeps the app words', async () => {
 		installState('Zoek op het intranet')
-		window.history.pushState({}, '', '/index.php/apps/launchpad/dashboards/7')
-		await loadScript()
-		expect(placeholder()).toBe('Zoek op het intranet')
-		expect(label()).toBe('Zoek op het intranet')
+		for (const address of [
+			'/index.php/apps/launchpad/dashboards/7',
+			'/index.php/apps/launchpad/start',
+			'/apps/files/',
+		]) {
+			window.history.pushState({}, '', address)
+			await loadScript()
+			expect(placeholder(), address).toBe('Zoek op het intranet')
+			expect(label(), address).toBe('Zoek op het intranet')
+		}
 		window.history.pushState({}, '', '/')
 	})
 })
