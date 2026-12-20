@@ -300,14 +300,20 @@ other.
 - BECAUSE an inherited value is only used by an element that has no declaration of its own
 
 ### Requirement: The Fallback Is Captured, Not Self-Referential
-The scope rules MUST fall back to a `--thematiq-global-*` copy of the global declared at
-`:root`, and MUST NOT reference the global they are redeclaring.
+The scope rules MUST fall back to a `--thematiq-global-*` copy of the global captured on
+`body` (and again on `#nldesign-preview`, where unsaved token-editor edits live), and MUST NOT
+reference the global they are redeclaring. The capture is on `body`, not `:root`, because every
+design system declares the Nextcloud globals on `body` while core declares its own on `:root`;
+a `:root` capture would copy core's value instead of the token set's.
 
 #### Scenario: The capture avoids the cycle
+
+@e2e exclude generated stylesheet, no page of its own; covered by tests/vitest/componentScopesGenerator.spec.js 'falls back to the captured global, or to the token it refines' (vitest)
+
 - GIVEN a scope rule needs the brand value as its fallback
 - WHEN `css/component-scopes.css` is generated
 - THEN the fallback MUST be `var(--thematiq-global-<name>)`
-- AND `:root` MUST declare that name as `var(--<name>)`
+- AND the `body, #nldesign-preview` capture block MUST declare that name as `var(--<name>)` (through its settable token where it has one)
 
 #### Scenario: The capture loses to an admin override
 - GIVEN an admin sets a brand global in the token editor

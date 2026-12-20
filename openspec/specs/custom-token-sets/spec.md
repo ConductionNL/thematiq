@@ -27,6 +27,9 @@ The admin settings panel MUST provide an upload control that accepts a CSS file 
 - AND requests without a CSRF token MUST be rejected (no `NoCSRFRequired` on the method)
 
 #### Scenario: Slug collisions are rejected
+
+@e2e exclude upload endpoint answer, no page of its own; covered by CustomTokenSetControllerTest::testUploadOfATakenNameIsRefusedWith409InTheAdminsLanguage (phpunit)
+
 - GIVEN an existing custom set `custom-gemeente-voorbeeld`
 - WHEN the admin uploads another file with display name "Gemeente Voorbeeld"
 - THEN the upload MUST be rejected with HTTP 409 and a localized message offering to delete or rename

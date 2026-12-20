@@ -1373,6 +1373,119 @@ body:not(#body-login) #notifications .header-menu__wrapper {
 	}
 }
 
+/* DIALOG CLOSE BUTTON: `--thematiq-dialog-close-plain: 1` (19 Dec 2026, from
+ * conduction-new, board conduction/Dialog Components block 15). The close
+ * button of NcModal and of nextcloud-vue's CnDialog header (an NcButton in the
+ * header's flow, e.g. the 'Support <app>' dialog) as just the X: a 44px hit
+ * area with the 20px cross, the set's element radius that shows only on hover
+ * and active, and one :focus-visible ring in the cross colour. No clip-path,
+ * no pseudo-element ring. A set that sets the flag names its colours through
+ * --thematiq-dialog-close-color, -hover-background, -hover-color,
+ * -active-background and -disabled-color; the defaults are Nextcloud's own.
+ * Weight (0,3,0) so NcButton's box-shadow ring, its position and the
+ * server's `button:hover` do not win.
+ * tests/vitest/dialogClosePlain.spec.js holds it. */
+@container style(--thematiq-dialog-close-plain: 1) {
+	:root .modal-container .modal-container__close {
+		position: absolute;
+		inset-block-start: 20px;
+		inset-inline-end: 24px;
+	}
+
+	:root .cn-dialog-header .cn-dialog-header__close {
+		position: relative;
+	}
+
+	:root .modal-container .modal-container__close,
+	:root .cn-dialog-header .cn-dialog-header__close {
+		width: 44px;
+		height: 44px;
+		min-width: 44px;
+		min-height: 44px;
+		padding: 0;
+		border: 0;
+		border-radius: var(--border-radius-element, 6px);
+		background: transparent;
+		box-shadow: none;
+		color: var(--thematiq-dialog-close-color, var(--color-main-text));
+		transition:
+			background-color var(--conduction-motion-fast, 160ms)
+				cubic-bezier(0.2, 0, 0, 1),
+			color var(--conduction-motion-fast, 160ms) cubic-bezier(0.2, 0, 0, 1);
+	}
+
+	:root .modal-container .modal-container__close .button-vue__wrapper,
+	:root .cn-dialog-header .cn-dialog-header__close .button-vue__wrapper,
+	:root .modal-container .modal-container__close .button-vue__icon,
+	:root .cn-dialog-header .cn-dialog-header__close .button-vue__icon {
+		background: transparent;
+	}
+
+	:root .modal-container .modal-container__close:hover:not(:disabled),
+	:root .cn-dialog-header .cn-dialog-header__close:hover:not(:disabled) {
+		background: var(
+			--thematiq-dialog-close-hover-background,
+			var(--color-background-hover)
+		);
+		color: var(
+			--thematiq-dialog-close-hover-color,
+			var(--color-primary-element)
+		);
+	}
+
+	:root .modal-container .modal-container__close:active:not(:disabled),
+	:root .cn-dialog-header .cn-dialog-header__close:active:not(:disabled) {
+		background: var(
+			--thematiq-dialog-close-active-background,
+			var(--color-background-dark)
+		);
+	}
+
+	/* Plain :focus draws nothing, so the focus a dialog sets on open shows no ring. */
+	:root .modal-container .modal-container__close:focus,
+	:root .cn-dialog-header .cn-dialog-header__close:focus {
+		outline: none;
+		box-shadow: none;
+	}
+
+	:root .modal-container .modal-container__close:focus-visible,
+	:root .cn-dialog-header .cn-dialog-header__close:focus-visible {
+		outline: 2px solid currentcolor;
+		outline-offset: -2px;
+		box-shadow: none;
+	}
+
+	:root .modal-container .modal-container__close:disabled,
+	:root .cn-dialog-header .cn-dialog-header__close:disabled {
+		background: transparent;
+		color: var(
+			--thematiq-dialog-close-disabled-color,
+			var(--color-text-maxcontrast)
+		);
+		cursor: default;
+	}
+
+	:root .modal-container .modal-container__close .material-design-icon svg,
+	:root .cn-dialog-header .cn-dialog-header__close .material-design-icon svg {
+		width: 20px;
+		height: 20px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:root .modal-container .modal-container__close,
+		:root .cn-dialog-header .cn-dialog-header__close {
+			transition: none;
+		}
+	}
+
+	@media (forced-colors: active) {
+		:root .modal-container .modal-container__close:focus-visible,
+		:root .cn-dialog-header .cn-dialog-header__close:focus-visible {
+			outline-color: Highlight;
+		}
+	}
+}
+
 /* NAVIGATION LIST AND ROWS: `--thematiq-nav-locked: 1` (19 Dec 2026, from
  * conduction-new). The shell canon (workplace-layout.css) draws the rows from
  * --thematiq-nav-row and --thematiq-nav-radius without !important, so
