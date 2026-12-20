@@ -38,6 +38,7 @@ stylesheet MUST hide the button below the form only while the link is drawn, so 
 stays Nextcloud's. `conduction-new` sets `beside_password`, as board conduction/SignInAnimated draws it.
 
 #### Scenario: Beside the password label
+@e2e exclude covered by tests/vitest/loginResetBeside.spec.js::the lost password link beside the password label draws a link in the password field, in the reset label, that presses the button and tests/vitest/loginResetBeside.spec.js::the lost password link beside the password label hides the button only while the link is drawn, and puts the link on the label row (vitest)
 - GIVEN the set's login block carries `reset_place: beside_password`
 - WHEN the login page renders
 - THEN "Wachtwoord vergeten?" sits at the end of the password label's row
