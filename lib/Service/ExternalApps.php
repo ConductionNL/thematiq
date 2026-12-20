@@ -159,7 +159,8 @@ class ExternalApps {
 	 * @spec openspec/specs/external-apps-in-the-app-menu/spec.md#requirement-the-apps-menu-lists-the-external-apps-from-menu-settings
 	 */
 	public function stored(IL10N $l): array {
-		$rows = [['key' => self::OPENPROJECT, 'name' => 'OpenProject', 'line' => $l->t('Projects and work packages'), 'url' => $this->openProject->stored()['url']]];
+		$openProject = $this->openProject->stored()['url'];
+		$rows = [['key' => self::OPENPROJECT, 'name' => 'OpenProject', 'line' => $l->t('Projects and work packages'), 'url' => $openProject]];
 		$addresses = $this->addresses();
 		$lines = $this->lines(l: $l);
 		foreach (self::APPS as $key => $app) {
