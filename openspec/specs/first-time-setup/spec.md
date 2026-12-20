@@ -122,6 +122,7 @@ Boards: TqSetupWelcome, TqSetupHouseStyle.
 - AND on the next page no wizard MUST open
 
 #### Scenario: Skip on a later step keeps an uploaded set
+@e2e exclude covered by tests/Unit/Service/SetupActionsTest.php::testSkipKeepsAnUploadedSetWithoutActivatingIt (phpunit)
 - GIVEN the administrator uploaded their own set on the house style step and is on the login page step
 - WHEN they press "Skip, keep Nextcloud as it is"
 - THEN the uploaded set MUST be among the own sets and MUST NOT be the active token set
