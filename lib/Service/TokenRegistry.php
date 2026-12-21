@@ -401,24 +401,17 @@ class TokenRegistry implements TokenRegistryInterface {
 	 * @spec openspec/specs/component-tokens/spec.md
 	 */
 	public static function getComponentTokens(): array {
-		if (self::$componentTokens !== null) {
-			return self::$componentTokens;
-		}
+		if (self::$componentTokens === null) {
+			$decoded    = self::readJsonFile(path: self::COMPONENT_TOKENS_PATH);
+			$components = array_filter((array)($decoded['components'] ?? []), 'is_array');
+			$withTokens = array_filter($components, static fn ($component): bool => is_array($component['tokens'] ?? null));
+			$rows       = array_map(
+				static fn ($component, $componentId): array => self::componentRows(componentId: (string)$componentId, component: $component),
+				$withTokens,
+				array_keys($withTokens)
+			);
 
-		self::$componentTokens = [];
-
-		$decoded = self::readJsonFile(path: self::COMPONENT_TOKENS_PATH);
-		if (is_array($decoded['components'] ?? null) === false) {
-			return self::$componentTokens;
-		}
-
-		foreach ($decoded['components'] as $componentId => $component) {
-			if (is_array($component['tokens'] ?? null) === true) {
-				self::$componentTokens = array_replace(
-					self::$componentTokens,
-					self::componentRows(componentId: (string)$componentId, component: $component)
-				);
-			}
+			self::$componentTokens = array_replace([], ...$rows);
 		}
 
 		return self::$componentTokens;
