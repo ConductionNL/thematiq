@@ -58,8 +58,7 @@ final class ComplianceMarkdownSections {
 	 */
 	public function metadata(array $meta): array {
 		return [
-			'## Metadata',
-			'',
+			'## Metadata', '',
 			'- Instance id: ' . $meta['instanceId'],
 			'- Instance URL: ' . $meta['instanceUrl'],
 			'- nldesign app version: ' . $meta['appVersion'],

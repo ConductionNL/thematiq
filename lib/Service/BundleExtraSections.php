@@ -93,18 +93,26 @@ class BundleExtraSections {
 			$results['appMenu'] = $this->appMenu->validateBundle(section: ($bundle['appMenu'] ?? null));
 		}
 
-		$resolved = [];
+		return ['resolved' => array_map(static fn (array $result): mixed => $result['value'], $results), 'errors' => $this->errorsOf(results: $results)];
+	}//end validate()
+
+	/**
+	 * The errors of every section's result, each naming its section.
+	 *
+	 * @param array<string, array<string, mixed>> $results The section results, each with `value` and `errors`.
+	 *
+	 * @return array<int, array<string, mixed>> `section` and `message` per error.
+	 */
+	private function errorsOf(array $results): array {
 		$errors = [];
 		foreach ($results as $section => $result) {
 			foreach ($result['errors'] as $message) {
 				$errors[] = ['section' => $section, 'message' => $message];
 			}
-
-			$resolved[$section] = $result['value'];
 		}
 
-		return ['resolved' => $resolved, 'errors' => $errors];
-	}//end validate()
+		return $errors;
+	}//end errorsOf()
 
 	/**
 	 * The per-section result summary.

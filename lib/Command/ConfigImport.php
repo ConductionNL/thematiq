@@ -86,17 +86,18 @@ class ConfigImport extends ConfigBundleCommand {
 	 * @spec openspec/specs/config-portability/spec.md
 	 */
 	private function defineInputs(): void {
-		$this->addArgument(
+		$file = new InputArgument(
 			name: 'file',
 			mode: InputArgument::REQUIRED,
 			description: 'The bundle JSON file, or a branding package directory or ZIP'
-		)
-			->addOption(
-				name: 'dry-run',
-				shortcut: null,
-				mode: InputOption::VALUE_NONE,
-				description: 'Validate only — print what would change, write nothing'
-			);
+		);
+		$dryRun = new InputOption(
+			name: 'dry-run',
+			shortcut: null,
+			mode: InputOption::VALUE_NONE,
+			description: 'Validate only — print what would change, write nothing'
+		);
+		$this->setDefinition(definition: [$file, $dryRun]);
 	}//end defineInputs()
 
 	/**
