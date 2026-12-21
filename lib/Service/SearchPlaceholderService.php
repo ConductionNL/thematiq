@@ -315,14 +315,23 @@ class SearchPlaceholderService {
 			return $this->translate(appId: $appId, text: $entry);
 		}
 
-		$language = $this->l10nFactory->findLanguage();
-		$base = strtolower(explode('_', str_replace('-', '_', $language))[0]);
-		if (isset($entry[$language]) === true) {
-			return $entry[$language];
-		}
+		return $this->wordsOfLanguage(entry: $entry, language: $this->l10nFactory->findLanguage());
+	}//end words()
 
-		if (isset($entry[$base]) === true) {
-			return $entry[$base];
+	/**
+	 * The words of a language map: the language, else its base language, else the first entry.
+	 *
+	 * @param array<string, string> $entry The language map.
+	 * @param string $language The person's language.
+	 *
+	 * @return string The words, empty for an empty map.
+	 */
+	private function wordsOfLanguage(array $entry, string $language): string {
+		$base = strtolower(explode('_', str_replace('-', '_', $language))[0]);
+		foreach ([$language, $base] as $code) {
+			if (isset($entry[$code]) === true) {
+				return $entry[$code];
+			}
 		}
 
 		foreach ($entry as $words) {
@@ -330,7 +339,7 @@ class SearchPlaceholderService {
 		}
 
 		return '';
-	}//end words()
+	}//end wordsOfLanguage()
 
 	/**
 	 * The theme's map as stored, decoded.
