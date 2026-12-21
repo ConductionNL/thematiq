@@ -238,90 +238,13 @@ class ComplianceReportService implements ComplianceReportServiceInterface {
 			self::SCOPE_STATEMENT,
 			'',
 		];
-		array_push($lines, ...$this->metadataLines(meta: $data['metadata']));
-		array_push($lines, ...$this->pairLines(pairs: $data['pairs']));
+		$sections = new ComplianceMarkdownSections();
+		array_push($lines, ...$sections->metadata(meta: $data['metadata']));
+		array_push($lines, ...$sections->pairs(pairs: $data['pairs']));
 		array_push($lines, ...$this->summaryLines(summary: $data['summary']));
 
 		return implode("\n", $lines) . "\n";
 	}//end renderMarkdown()
-
-	/**
-	 * The Markdown metadata section.
-	 *
-	 * @param array<string, mixed> $meta The report metadata.
-	 *
-	 * @return array<int, string>
-	 */
-	private function metadataLines(array $meta): array {
-		return [
-			'## Metadata',
-			'',
-			'- Instance id: ' . $meta['instanceId'],
-			'- Instance URL: ' . $meta['instanceUrl'],
-			'- nldesign app version: ' . $meta['appVersion'],
-			'- Nextcloud version: ' . $meta['nextcloudVersion'],
-			'- Active token set: ' . $meta['tokenSet']['id'] . ' ("' . $meta['tokenSet']['name'] . '", version ' . $meta['tokenSet']['version'] . ')',
-			'- Design system: ' . $meta['designSystem'],
-			'- Generated at: ' . $meta['generatedAt'],
-			'- Custom overrides SHA-256: ' . $meta['overridesHash'],
-			'- Custom overrides counted: ' . $meta['overridesCount'],
-			'',
-		];
-	}//end metadataLines()
-
-	/**
-	 * The Markdown pair matrix, followed by the notes of the pairs that carry one.
-	 *
-	 * @param array<int, array<string, mixed>> $pairs The evaluated pairs.
-	 *
-	 * @return array<int, string>
-	 */
-	private function pairLines(array $pairs): array {
-		$lines = [
-			'## Pair matrix (' . count($pairs) . ' pairs)',
-			'',
-			'| # | Foreground | Background | FG value | BG value | Ratio | Threshold | Basis | Verdict |',
-			'|---|------------|------------|----------|----------|------:|----------:|-------|:-------:|',
-		];
-		$notes = [];
-		foreach ($pairs as $index => $pair) {
-			$lines[] = $this->pairRow(number: ($index + 1), pair: $pair);
-			if ($pair['note'] !== null) {
-				$notes[] = '- Pair ' . ($index + 1) . ': ' . $pair['note'];
-			}
-		}
-
-		$lines[] = '';
-		if ($notes !== []) {
-			array_push($lines, '### Notes', '', ...$notes);
-			$lines[] = '';
-		}
-
-		return $lines;
-	}//end pairLines()
-
-	/**
-	 * One row of the Markdown pair matrix.
-	 *
-	 * @param int $number The pair's number, from 1.
-	 * @param array<string, mixed> $pair The evaluated pair.
-	 *
-	 * @return string
-	 */
-	private function pairRow(int $number, array $pair): string {
-		return sprintf(
-			'| %d | `%s` | `%s` | %s | %s | %s | %s | %s | %s |',
-			$number,
-			$pair['foreground'],
-			$pair['background'],
-			($pair['foregroundValue'] ?? '—'),
-			($pair['backgroundValue'] ?? '—'),
-			(new ContrastReportCells())->ratio(ratio: $pair['ratio']),
-			(new ContrastReportCells())->threshold(threshold: $pair['threshold']),
-			$pair['basis'],
-			$pair['verdict']
-		);
-	}//end pairRow()
 
 	/**
 	 * The Markdown summary section.
