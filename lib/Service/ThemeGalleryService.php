@@ -286,6 +286,19 @@ class ThemeGalleryService implements ThemeGalleryServiceInterface {
 			return $cache['entries'];
 		}
 
+		return $this->revalidate(cache: $cache, now: $now);
+	}//end readIndex()
+
+	/**
+	 * Fetch the index with the cached ETag: keep the cached entries when it is
+	 * unchanged, else store and return the fetched ones.
+	 *
+	 * @param array<string, mixed>|null $cache The cached index, if any.
+	 * @param int                       $now   The current time.
+	 *
+	 * @return array<int, mixed>|null The entries, or null when the index cannot be read.
+	 */
+	private function revalidate(?array $cache, int $now): ?array {
 		$response = $this->fetch(etag: $this->etagOf(cache: $cache));
 		if ($response === null) {
 			return null;
@@ -298,7 +311,7 @@ class ThemeGalleryService implements ThemeGalleryServiceInterface {
 		}
 
 		return $this->storeFetched(response: $response, now: $now);
-	}//end readIndex()
+	}//end revalidate()
 
 	/**
 	 * Whether the cached index is still within its lifetime.

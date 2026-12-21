@@ -121,18 +121,35 @@ class ThemeVersionRestoreService implements ThemeVersionRestoreServiceInterface 
 			return array_merge($preview, ['applied' => false]);
 		}
 
+		$errors = $this->importAndRecord(id: $id, actor: $actor);
+		if ($errors !== null) {
+			return array_merge($preview, ['applied' => false, 'errors' => $errors]);
+		}
+
+		return array_merge($preview, ['applied' => true]);
+	}//end restore()
+
+	/**
+	 * Import a version's bundle and, when it applied, log the restore from the
+	 * version that was the latest before it.
+	 *
+	 * @param string      $id    The version to restore.
+	 * @param string|null $actor The user who restored it, if known.
+	 *
+	 * @return array<mixed>|null The import errors, or null when the bundle applied.
+	 */
+	private function importAndRecord(string $id, ?string $actor): ?array {
 		$latest = $this->versions->list();
 		$before = ($latest[0]['id'] ?? null);
 
 		$result = $this->bundles->import(bundle: $this->versions->get(id: $id)['bundle']);
 		if (($result['applied'] ?? false) !== true) {
-			return array_merge($preview, ['applied' => false, 'errors' => ($result['errors'] ?? [])]);
+			return ($result['errors'] ?? []);
 		}
 
 		$this->audit->log(action: 'version_restored', context: self::restoredContext(change: ['old' => $before, 'new' => $id], actor: $actor));
-
-		return array_merge($preview, ['applied' => true]);
-	}//end restore()
+		return null;
+	}//end importAndRecord()
 
 	/**
 	 * The audit context of a restore: the version before and after, and the actor when one is named.
