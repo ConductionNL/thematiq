@@ -254,17 +254,14 @@ class CustomCssValidator {
 	 * @spec openspec/specs/custom-css-freeform/spec.md
 	 */
 	private function firstDisallowedUrl(string $css): string|null {
-		$found = preg_match_all(
+		preg_match_all(
 			'#url\(\s*[\'"]?\s*(([a-z][a-z0-9+.-]*:|//)[^\'")\s]*)#i',
 			$css,
 			$matches
 		);
 
-		if ($found === false || $found === 0) {
-			return null;
-		}
-
-		foreach ($matches[2] as $index => $scheme) {
+		// No match, or a regex failure, leaves the groups empty or unset.
+		foreach (($matches[2] ?? []) as $index => $scheme) {
 			if (strcasecmp($scheme, 'data:') !== 0) {
 				return $matches[1][$index];
 			}
