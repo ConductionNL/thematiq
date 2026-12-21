@@ -320,6 +320,45 @@ describe('the component instrument in the browser', { timeout: 20000 }, () => {
 		expect(editor.classList.contains('nldesign-pg-in-component')).toBe(false)
 	})
 
+	// Covers the filtering, the 'what it paints' text and the way back. The spec
+	// also says a row carries its state's number; the instrument no longer draws
+	// numbers (see the legend note in playground.js), so that clause is open.
+	it('lists only the chosen component tokens, names what each paints, and returns to the full list', async () => {
+		await boot(35)
+		const sidebar = inventory.components.find((entry) => entry.id === 'sidebar')
+		const tabPanel = () =>
+			document.querySelector(
+				'.nldesign-token-editor .nldesign-tab-panel[data-panel="content"]',
+			)
+
+		openTab('content')
+		openComponent('Sidebar')
+
+		// Only that component's tokens, not the tab's whole list.
+		const expected = sidebar.tokens.map((spec) => spec.name).sort()
+		expect(panelTokens().sort()).toEqual(expected)
+		expect(tabPanel().classList.contains('nldesign-pg-hidden')).toBe(true)
+
+		// Each row names what it paints.
+		const rows = [
+			...document.querySelectorAll('.nldesign-pg-panel .nldesign-pg-row'),
+		].filter((row) => row.hasAttribute('data-pg-token'))
+		expect(rows).toHaveLength(sidebar.tokens.length)
+		rows.forEach((row) => {
+			const spec = sidebar.tokens.find(
+				(entry) => entry.name === row.getAttribute('data-pg-token'),
+			)
+			expect(row.querySelector('.nldesign-pg-paints').textContent).toBe(
+				spec.paints,
+			)
+		})
+
+		// A control returns the tab's full list.
+		openComponent('Full view')
+		expect(document.querySelector('.nldesign-pg-panel')).toBeNull()
+		expect(tabPanel().classList.contains('nldesign-pg-hidden')).toBe(false)
+	})
+
 	it('keeps links in the app mock and on the stage from navigating', async () => {
 		await boot(35)
 
