@@ -97,7 +97,7 @@ class TokenDeprecationController extends Controller {
 			return $this->refused(exception: $e);
 		}
 
-		return $this->changed(token: $token, old: $old, new: $record);
+		return $this->changed(change: ['token' => $token, 'old' => $old, 'new' => $record]);
 	}//end save()
 
 	/**
@@ -131,7 +131,7 @@ class TokenDeprecationController extends Controller {
 			return $this->refused(exception: $e);
 		}
 
-		return $this->changed(token: $token, old: $old, new: null);
+		return $this->changed(change: ['token' => $token, 'old' => $old, 'new' => null]);
 	}//end delete()
 
 	/**
@@ -164,17 +164,16 @@ class TokenDeprecationController extends Controller {
 	/**
 	 * After a successful change: rewrite the files, audit, answer.
 	 *
-	 * @param string $token The token name.
-	 * @param array<string, mixed>|null $old The record before.
-	 * @param array<string, mixed>|null $new The record after.
+	 * @param array{token: string, old: array<string, mixed>|null, new: array<string, mixed>|null} $change The token name,
+	 *     the record before and after: also the audit context.
 	 *
 	 * @return JSONResponse
 	 */
-	private function changed(string $token, ?array $old, ?array $new): JSONResponse {
-		$this->answers->audit->log(action: 'token_deprecation_changed', context: ['token' => $token, 'old' => $old, 'new' => $new]);
+	private function changed(array $change): JSONResponse {
+		$this->answers->audit->log(action: 'token_deprecation_changed', context: $change);
 		$this->rewrite();
 
-		return new JSONResponse(['status' => 'ok', 'deprecation' => $new]);
+		return new JSONResponse(['status' => 'ok', 'deprecation' => $change['new']]);
 	}//end changed()
 
 	/**
