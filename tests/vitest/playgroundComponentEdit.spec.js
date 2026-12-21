@@ -284,6 +284,30 @@ describe('an edit under a component', { timeout: 20000 }, () => {
 		expect(document.body.style.getPropertyValue(RADIUS)).toBe('')
 	})
 
+	// Covers the preview half of 'An administrator changes the primary colour'
+	// at the login button's own colour token; nothing is saved or painted on the
+	// real page. The live login page itself is not drawn by this app's JS.
+	it('shows an unsaved login button colour in the preview and writes nothing to the instance', async () => {
+		const BUTTON = '--nldesign-component-login-button-background-color'
+		await boot(35, { registry: registryFor(['login-button']) })
+		openTab('login')
+		openComponent('Login button')
+		const input = document.querySelector(
+			'.nldesign-pg-panel .nldesign-pg-row input[data-token="' + BUTTON + '"]',
+		)
+		const before = document.documentElement.style.cssText
+		const fetched = requests.length
+
+		type(input, '#c0ffee')
+		await flush()
+
+		const preview = document.getElementById('nldesign-preview')
+		expect(preview.style.getPropertyValue(BUTTON)).toBe('#c0ffee')
+		expect(document.documentElement.style.cssText).toBe(before)
+		expect(document.body.style.getPropertyValue(BUTTON)).toBe('')
+		expect(requests.slice(fetched)).toEqual([])
+	})
+
 	it('leaves the token editor unchanged when the component inventory cannot be read', async () => {
 		await boot(35, {
 			state: { playgroundInventory: { tabs: [], components: [] } },
