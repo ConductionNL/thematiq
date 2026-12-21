@@ -101,16 +101,11 @@ describe('conduction-new shell, navigation button and dialogs', () => {
 		)
 	})
 
-	it('sets the board-look page title at 30px with -0.02em tracking', () => {
-		const d = declsFor((s) =>
-			s.includes('.cn-look-board .cn-page-header .cn-page-header__title'),
-		)
-		expect(d['font-size']).toBe('30px')
-		expect(d['letter-spacing']).toBe('-0.02em')
-		const detail = declsFor((s) =>
-			s.includes('.cn-look-board .cn-detail-page__title'),
-		)
-		expect(detail['font-size']).toBe('30px')
+	it('opts into the shared board-look page title instead of drawing it', () => {
+		expect(
+			declsFor((s) => s.trim() === ':root')['--thematiq-page-title-board'],
+		).toBe('1')
+		expect(declsFor((s) => s.includes('.cn-page-header__title'))).toEqual({})
 	})
 
 	it('sets no max-width on the content', () => {
