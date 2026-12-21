@@ -290,25 +290,48 @@ class CustomOverridesService {
 	 */
 	public function rewriteAll(): array {
 		$changed = [];
-		$names = array_filter(
-			$this->storage->store->listDirectory(directory: 'css'),
-			static fn (string $name): bool => preg_match('#^css/' . self::FILE . '(-[a-z0-9-]+)?\.css$#', $name) === 1
-		);
-		foreach ($names as $name) {
-			$css = (string)$this->storage->store->read(name: $name);
-			// The editable filter also drops the motion twins: the registry lists only the editor's names.
-			$tokens = $this->filterEditable(tokens: $this->parseDeclarations(css: $css));
-			$own = $this->ownDarkValues(css: $css);
-			if ($this->buildCss(tokens: $tokens, darkTokens: $own) === $css) {
-				continue;
+		foreach ($this->overrideFileNames() as $name) {
+			if ($this->rewriteFile(name: $name) === true) {
+				$changed[] = basename($name);
 			}
-
-			$this->writeFile(tokens: $tokens, name: $name, darkTokens: $own);
-			$changed[] = basename($name);
 		}
 
 		return $changed;
 	}//end rewriteAll()
+
+	/**
+	 * The stored overrides files: the global one and one per token set.
+	 *
+	 * @return array<string> The file names in the store.
+	 */
+	private function overrideFileNames(): array {
+		return array_filter(
+			$this->storage->store->listDirectory(directory: 'css'),
+			static fn (string $name): bool => preg_match('#^css/' . self::FILE . '(-[a-z0-9-]+)?\.css$#', $name) === 1
+		);
+	}//end overrideFileNames()
+
+	/**
+	 * Rewrite one overrides file in the current shape, if that changes it.
+	 *
+	 * @param string $name The file name in the store.
+	 *
+	 * @return bool Whether the file was rewritten.
+	 *
+	 * @throws RuntimeException When the file cannot be written.
+	 */
+	private function rewriteFile(string $name): bool {
+		$css = (string)$this->storage->store->read(name: $name);
+		// The editable filter also drops the motion twins: the registry lists only the editor's names.
+		$tokens = $this->filterEditable(tokens: $this->parseDeclarations(css: $css));
+		$own = $this->ownDarkValues(css: $css);
+		if ($this->buildCss(tokens: $tokens, darkTokens: $own) === $css) {
+			return false;
+		}
+
+		$this->writeFile(tokens: $tokens, name: $name, darkTokens: $own);
+		return true;
+	}//end rewriteFile()
 
 	/**
 	 * The dark value each colour token gets when the administrator sets none: derived from
