@@ -17,6 +17,7 @@ Token sets are organization-specific CSS files that override default Rijkshuisst
 The app MUST discover available token sets by scanning the `css/tokens/` directory for CSS files and merging metadata from `token-sets.json` for shipped sets and from the `custom_token_sets` appconfig manifest for uploaded sets (files matching `custom-*.css`).
 
 #### Scenario: Token sets discovered from filesystem
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testEveryCssFileBecomesASetWithTheFourFields (phpunit)
 - GIVEN the nldesign app is installed
 - AND the `css/tokens/` directory contains CSS files (e.g. `rijkshuisstijl.css`, `amsterdam.css`)
 - WHEN `TokenSetService::getAvailableTokenSets()` is called
@@ -25,6 +26,7 @@ The app MUST discover available token sets by scanning the `css/tokens/` directo
 - AND each entry MUST have a `name`, `description`, and `design_system` field
 
 #### Scenario: Metadata merged from manifest
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testShippedManifestSuppliesTheMetadataAndTheDesignSystemDefault (phpunit)
 - GIVEN `token-sets.json` exists and contains an entry with `id: "amsterdam"`
 - AND `css/tokens/amsterdam.css` exists on the filesystem
 - WHEN the available token sets are retrieved
@@ -91,6 +93,7 @@ The `token-sets.json` manifest MUST follow a defined schema for each entry.
   `logo_dark` (relative path to a dark-surface logo variant within `img/logos/`)
 
 #### Scenario: Dark logo metadata passed through
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testTheDarkLogoPathPassesThroughAndIsOmittedWhenAbsent (phpunit)
 
 - GIVEN a manifest entry whose `theming` object contains
   `logo_dark: "img/logos/rijkshuisstijl-dark.svg"`

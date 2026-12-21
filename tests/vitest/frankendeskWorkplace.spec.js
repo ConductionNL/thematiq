@@ -568,7 +568,13 @@ describe('the La Frankendesk header parts', () => {
 	})
 
 	it('draws the apps menu titles bold and external names in the ink', () => {
-		expect(decls('h2.thematiq-app-menu__apps-title')['font-weight']).toBe('700')
+		// The "Apps" title is bold by the shared default (css/app-menu.css).
+		expect(read('css/app-menu.css').replace(/\s+/g, ' ')).toContain(
+			'font-weight: var(--thematiq-app-menu-title-weight, 700) !important;',
+		)
+		expect(
+			decls(':root body:not(#body-login) .app-menu__popover-base'),
+		).not.toHaveProperty('--thematiq-app-menu-title-weight')
 		expect(decls(':is(h2, h3).thematiq-app-menu__title')['font-weight']).toBe(
 			'700',
 		)
@@ -1180,11 +1186,14 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 	const GRID = '.app-menu__grid[data-thematiq-app-menu]'
 
 	it('draws the panel 760px, square, with the board padding', () => {
-		const panel = decls('.app-menu__popover-base .app-menu__popover')
-		expect(panel.width).toBe('760px')
-		expect(panel.padding).toBe('20px 24px 18px')
-		expect(panel['border-radius']).toBe('0')
-		expect(panel.border).toBe('1px solid var(--frankendesk-workplace-line)')
+		// Token values only: css/app-menu.css draws the panel from them.
+		const panel = decls(':root body:not(#body-login) .app-menu__popover-base')
+		expect(panel['--thematiq-app-menu-width']).toBe('760px')
+		expect(panel['--thematiq-app-menu-padding']).toBe('20px 24px 18px')
+		expect(panel['--thematiq-app-menu-radius']).toBe('0')
+		expect(panel['--thematiq-app-menu-border-color']).toBe(
+			'var(--frankendesk-workplace-line)',
+		)
 	})
 
 	it('draws every app as a white card under a hairline, 8px apart', () => {
@@ -1241,11 +1250,13 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 	})
 
 	it('titles the menu "Apps" 18px bold', () => {
-		const title = decls(
-			'.thematiq-app-menu__title-row h2.thematiq-app-menu__apps-title',
+		// Token values; css/app-menu.css draws the title (bold by default).
+		const panel = decls(':root body:not(#body-login) .app-menu__popover-base')
+		expect(panel['--thematiq-app-menu-title-size']).toBe('18px')
+		expect(panel['--thematiq-app-menu-title-margin']).toBe('0')
+		expect(panel['--thematiq-app-menu-title-color']).toBe(
+			'var(--frankendesk-workplace-ink)',
 		)
-		expect(title['font-size']).toBe('18px')
-		expect(title['font-weight']).toBe('700')
 	})
 
 	it('gives every app of the set its board glyph as a 1.6 outline', () => {

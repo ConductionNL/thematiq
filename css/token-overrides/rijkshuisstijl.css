@@ -747,22 +747,21 @@ html {
    bold capitals with a rule to the note; the footer's settings link and
    count. The words, the purposes and the icons are menu config (the ministry
    seed sets them); this block draws them. */
-:root body:not(#body-login) .app-menu__popover-base .app-menu__popover {
-	box-sizing: border-box;
-	width: 800px;
-	padding: 20px 22px 18px;
-	border: 1px solid var(--rijkshuisstijl-color-cool-grey-300);
-	border-radius: 0;
-	box-shadow: 0 12px 32px
+:root body:not(#body-login) .app-menu__popover-base {
+	--thematiq-app-menu-width: 800px;
+	--thematiq-app-menu-padding: 20px 22px 18px;
+	--thematiq-app-menu-border-color: var(--rijkshuisstijl-color-cool-grey-300);
+	--thematiq-app-menu-radius: 0;
+	--thematiq-app-menu-title-margin: 0;
+	--thematiq-app-menu-title-color: var(--nldesign-color-primary);
+	--thematiq-app-menu-title-size: 24px;
+	--thematiq-app-menu-title-line-height: 1.25;
+	--thematiq-app-menu-shadow: 0 12px 32px
 		color-mix(
 			in srgb,
 			var(--rijkshuisstijl-color-cool-grey-900) 18%,
 			transparent
 		);
-}
-
-:root body:not(#body-login) .app-menu__popover-base .v-popper__inner {
-	border-radius: 0 !important;
 }
 
 :root
@@ -907,18 +906,6 @@ html {
 	justify-content: space-between;
 	gap: 12px;
 	margin-block-end: 8px;
-}
-
-:root
-	body:not(#x):not(#y)
-	.app-menu__popover-base
-	.thematiq-app-menu__title-row
-	h2.thematiq-app-menu__apps-title {
-	margin: 0 !important;
-	color: var(--nldesign-color-primary) !important;
-	font-size: 24px !important;
-	font-weight: 700 !important;
-	line-height: 1.25 !important;
 }
 
 :root

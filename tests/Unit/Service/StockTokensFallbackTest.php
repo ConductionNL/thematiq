@@ -20,12 +20,15 @@ use OCA\Thematiq\Service\LogoLayerService;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileLocator;
 use OCA\Thematiq\Service\StockTokensService;
 use OCA\Thematiq\Service\TokenSetLayerEntries;
+use OCA\Thematiq\Service\TokenSetChain;
 use OCA\Thematiq\Service\TokenSetLayers;
 use OCA\Thematiq\Service\TokenSetPreviewService;
+use OCA\Thematiq\Service\TokenSetWear;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -39,6 +42,8 @@ use RuntimeException;
 #[CoversClass(StockTokensService::class)]
 #[CoversClass(TokenSetLayerEntries::class)]
 #[CoversClass(TokenSetLayers::class)]
+#[UsesClass(TokenSetChain::class)]
+#[UsesClass(TokenSetWear::class)]
 final class StockTokensFallbackTest extends TestCase {
 
 	/**
