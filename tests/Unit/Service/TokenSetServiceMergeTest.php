@@ -451,4 +451,35 @@ class TokenSetServiceMergeTest extends TestCase {
 		$this->assertSame(expected: '#ec0000', actual: $byId['amsterdam']['theming']['primary_color']);
 		$this->assertSame(expected: 'none', actual: $byId['nextcloud']['design_system']);
 	}//end testShippedManifestSuppliesTheMetadataAndTheDesignSystemDefault()
+
+	/**
+	 * A manifest theming block keeps its dark logo path unchanged, and a set
+	 * without one gets no logo_dark key at all (no null placeholder).
+	 *
+	 * @spec openspec/specs/token-sets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheDarkLogoPathPassesThroughAndIsOmittedWhenAbsent(): void {
+		$this->writeTokenFile(id: 'with-dark');
+		$this->writeTokenFile(id: 'without-dark');
+		file_put_contents(
+			$this->appDir . '/token-sets.json',
+			json_encode(
+				[
+					[
+						'id' => 'with-dark',
+						'name' => 'With',
+						'theming' => ['primary_color' => '#154273', 'logo_dark' => 'img/logos/rijkshuisstijl-dark.svg'],
+					],
+					['id' => 'without-dark', 'name' => 'Without', 'theming' => ['primary_color' => '#154273']],
+				]
+			)
+		);
+
+		$byId = array_column($this->service->getAvailableTokenSets(), null, 'id');
+
+		$this->assertSame(expected: 'img/logos/rijkshuisstijl-dark.svg', actual: $byId['with-dark']['theming']['logo_dark']);
+		$this->assertArrayNotHasKey(key: 'logo_dark', array: $byId['without-dark']['theming']);
+	}//end testTheDarkLogoPathPassesThroughAndIsOmittedWhenAbsent()
 }//end class
