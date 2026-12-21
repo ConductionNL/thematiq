@@ -946,22 +946,14 @@ class CustomTokenSetController extends Controller {
 			return new JSONResponse(['error' => $this->records->l->t('Only custom token sets can be deleted.')], 400);
 		}
 
-		$activeBefore = $this->records->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud');
+		$activeReset = ($this->records->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud') === $id);
 		$contentHash = $this->servedHash(id: $id);
 
 		if ($this->pipeline->service->delete(id: $id) === false) {
 			return new JSONResponse(['error' => $this->records->l->t('Token set not found.')], 404);
 		}
 
-		// The source record of a multi-brand import goes with its last brand, and
-		// the branding it captured, and the images copied for it, go with it.
-		$this->sources->multiBrand?->forgetSet(id: $id);
-		$this->sources->brandingCapture?->forget(setId: $id);
-
-		$activeReset = ($activeBefore === $id);
-		if ($activeReset === true) {
-			$this->resetActiveTheming();
-		}
+		$this->removeTraces(id: $id, activeReset: $activeReset);
 
 		$this->records->auditService->log(
 			action: 'custom_set_deleted',
@@ -970,6 +962,27 @@ class CustomTokenSetController extends Controller {
 
 		return new JSONResponse(['status' => 'ok']);
 	}//end delete()
+
+	/**
+	 * Remove what a deleted set left behind.
+	 *
+	 * The source record of a multi-brand import goes with its last brand, and the
+	 * branding it captured, and the images copied for it, go with it; the theming
+	 * is put back when the deleted set was the active one.
+	 *
+	 * @param string $id The deleted set id.
+	 * @param bool $activeReset Whether the deleted set was the active one.
+	 *
+	 * @return void
+	 */
+	private function removeTraces(string $id, bool $activeReset): void {
+		$this->sources->multiBrand?->forgetSet(id: $id);
+		$this->sources->brandingCapture?->forget(setId: $id);
+
+		if ($activeReset === true) {
+			$this->resetActiveTheming();
+		}
+	}//end removeTraces()
 
 	/**
 	 * Put Nextcloud's own colours and logo back after the active set was deleted.
