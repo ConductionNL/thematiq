@@ -193,6 +193,7 @@ The hide slogan checkbox in the admin settings MUST reflect and control the curr
 - AND the checkbox MUST have `class="checkbox"` for Nextcloud form styling
 
 #### Scenario: Checkbox change triggers save
+@e2e exclude covered by tests/vitest/adminSloganSave.spec.js::posts the choice as a boolean when it changes (vitest)
 - GIVEN the admin unchecks the hide slogan checkbox
 - WHEN the change event fires in JavaScript
 - THEN `POST /apps/nldesign/settings/slogan` MUST be called with `hideSlogan=false`
