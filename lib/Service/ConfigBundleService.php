@@ -354,13 +354,15 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 	private function validateExtraSections(BundleValidationRun $run, array &$errors): mixed {
 		$bundledIds = array_column($run->resolved['customTokenSets'], 'id');
 
-		return $this->sections->extraSections->validate(
+		$validated = $this->sections->extraSections->validate(
 			bundle: $run->bundle,
 			setExists: fn (string $id): bool => (
 				in_array($id, $bundledIds, true) === true || $this->tokenSources->tokenSetService->isValidTokenSet(tokenSetId: $id) === true
-			),
-			errors: $errors
+			)
 		);
+		array_push($errors, ...$validated['errors']);
+
+		return $validated['resolved'];
 	}//end validateExtraSections()
 
 	/**

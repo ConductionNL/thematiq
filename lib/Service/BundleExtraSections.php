@@ -77,13 +77,13 @@ class BundleExtraSections {
 	 *
 	 * @param array<string, mixed> $bundle The decoded bundle.
 	 * @param callable(string): bool $setExists Whether a set id is installed or carried by the bundle.
-	 * @param array<int, array<string, mixed>> $errors Accumulator, appended to on failure.
 	 *
-	 * @return array<string, mixed> The values to apply per section; null means leave it alone.
+	 * @return array{resolved: array<string, mixed>, errors: array<int, array<string, mixed>>} The values to apply per
+	 *     section (null means leave it alone) and the errors found.
 	 *
 	 * @spec openspec/specs/config-portability/spec.md
 	 */
-	public function validate(array $bundle, callable $setExists, array &$errors): array {
+	public function validate(array $bundle, callable $setExists): array {
 		$results = [
 			'assistantMark' => $this->assistantMark->validateBundle(section: ($bundle['assistantMark'] ?? null)),
 			'documentStyle' => $this->documentAssets->validateBundle(section: ($bundle['documentStyle'] ?? null)),
@@ -94,6 +94,7 @@ class BundleExtraSections {
 		}
 
 		$resolved = [];
+		$errors = [];
 		foreach ($results as $section => $result) {
 			foreach ($result['errors'] as $message) {
 				$errors[] = ['section' => $section, 'message' => $message];
@@ -102,7 +103,7 @@ class BundleExtraSections {
 			$resolved[$section] = $result['value'];
 		}
 
-		return $resolved;
+		return ['resolved' => $resolved, 'errors' => $errors];
 	}//end validate()
 
 	/**
