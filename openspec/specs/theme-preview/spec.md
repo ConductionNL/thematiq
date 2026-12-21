@@ -16,6 +16,7 @@ starting a preview MUST validate the token set id via `TokenSetService::isValidT
 reject invalid ids.
 
 #### Scenario: Starting a preview writes only user values
+@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testStartPreviewWritesBothUserValuesWithExpiry and ::testStartPreviewLeavesTheInstanceWideSetAndOtherUsersAlone (phpunit)
 
 - GIVEN an admin with uid `admin` and active instance-wide token set `rijkshuisstijl`
 - WHEN the admin starts a preview of `amsterdam`
@@ -24,6 +25,7 @@ reject invalid ids.
 - AND the app value `token_set` MUST remain `rijkshuisstijl` unchanged
 
 #### Scenario: Invalid token set id is rejected
+@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testStartPreviewRejectsInvalidId and tests/Unit/Controller/PreviewControllerTest.php::testStartReturns400ForInvalidId (phpunit)
 
 - GIVEN a preview start request for id `does-not-exist`
 - WHEN `ThemePreviewService::startPreview()` validates the id
@@ -52,6 +54,7 @@ menu-labels, and the per-app exclusion guard MUST keep their active behaviour. A
 failure (no session, CLI/occ, cron, exception) MUST fall back to the active set.
 
 #### Scenario: Non-admin users are never affected
+@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testAnAdminsPreviewDoesNotReachAnotherUser and tests/Unit/Service/ThemePreviewBannerServiceTest.php::testInactivePreviewEmitsNothing (phpunit)
 
 - GIVEN an admin is actively previewing `amsterdam`
 - AND a second, non-admin user browses the instance
@@ -109,6 +112,7 @@ without an active preview.
 - AND after the reload the active instance-wide set MUST render with no banner
 
 #### Scenario: No banner payload without a preview
+@e2e exclude covered by tests/Unit/Service/ThemePreviewBannerServiceTest.php::testInactivePreviewEmitsNothing (phpunit)
 
 - GIVEN a request by any user without an active preview
 - WHEN the page renders
@@ -126,6 +130,7 @@ never from request input. Publish MUST promote the caller's previewed id to the 
 (non-expired) preview MUST return HTTP 400 and change nothing.
 
 #### Scenario: Endpoints are admin-only
+@e2e exclude covered by tests/Unit/Controller/PreviewControllerTest.php::testAllMethodsAreAdminAnnotated (phpunit)
 
 - GIVEN an unauthenticated caller or an authenticated non-admin user
 - WHEN any `/settings/preview*` endpoint is called
@@ -133,6 +138,7 @@ never from request input. Publish MUST promote the caller's previewed id to the 
   MUST change
 
 #### Scenario: Publish promotes preview to instance-wide active
+@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testPublishPreviewSetsAppValueAndClearsUserValues and tests/Unit/Controller/PreviewControllerTest.php::testPublishReturnsOkWithPublishedTokenSet (phpunit)
 
 - GIVEN admin `admin` has an active preview of `amsterdam` and the active set is
   `rijkshuisstijl`
@@ -142,6 +148,7 @@ never from request input. Publish MUST promote the caller's previewed id to the 
 - AND every user's subsequent page loads MUST render `amsterdam`
 
 #### Scenario: Publish without an active preview
+@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testPublishPreviewThrowsWhenNoActivePreview and tests/Unit/Controller/PreviewControllerTest.php::testPublishReturns400WhenNoActivePreview (phpunit)
 
 - GIVEN the caller has no preview user values (or only expired ones)
 - WHEN `POST /settings/preview/publish` is called
