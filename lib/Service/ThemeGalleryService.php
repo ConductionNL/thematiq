@@ -164,6 +164,19 @@ class ThemeGalleryService implements ThemeGalleryServiceInterface {
 			return $result;
 		}
 
+		return $this->withGallery(result: $result);
+	}//end browse()
+
+	/**
+	 * The browse result with the fetched entries and whether the index answered.
+	 *
+	 * @param array<string, mixed> $result The browse result of an enabled gallery.
+	 *
+	 * @return array<string, mixed> The result with `reachable` and `entries` filled.
+	 *
+	 * @spec openspec/specs/theme-gallery/spec.md#requirement-an-administrator-browses-the-gallery
+	 */
+	private function withGallery(array $result): array {
 		$entries = $this->entries();
 		$result['reachable'] = ($entries !== null);
 		foreach (($entries ?? []) as $entry) {
@@ -171,7 +184,7 @@ class ThemeGalleryService implements ThemeGalleryServiceInterface {
 		}
 
 		return $result;
-	}//end browse()
+	}//end withGallery()
 
 	/**
 	 * A gallery entry with the installed set it matches and whether an update is offered.

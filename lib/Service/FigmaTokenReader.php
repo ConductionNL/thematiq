@@ -95,13 +95,28 @@ class FigmaTokenReader {
 			return $darkValues->withDark(content: $content, document: $document, dark: $dark);
 		}
 
+		$document = $this->rewritten(document: $document, own: $own, skipped: $skipped);
+
+		return $darkValues->withDark(content: (string)json_encode((object)$document, JSON_UNESCAPED_SLASHES), document: $document, dark: $dark);
+	}//end normalise()
+
+	/**
+	 * The document with its values respelled and, for a file of our own, its tokens named.
+	 *
+	 * @param array<string, mixed> $document The decoded document.
+	 * @param bool $own Whether the file is one of our own exports.
+	 * @param array<int, array{path: string, reason: string}> $skipped What was left out and why, appended to.
+	 *
+	 * @return array<string, mixed> The rewritten document.
+	 */
+	private function rewritten(array $document, bool $own, array &$skipped): array {
 		$document = $this->respelled(node: $document, depth: 0);
 		if ($own === true) {
 			$document = $this->named(document: $document, skipped: $skipped);
 		}
 
-		return $darkValues->withDark(content: (string)json_encode((object)$document, JSON_UNESCAPED_SLASHES), document: $document, dark: $dark);
-	}//end normalise()
+		return $document;
+	}//end rewritten()
 
 	/**
 	 * The content as a JSON object, or null when it does not start like one or does not decode to one.

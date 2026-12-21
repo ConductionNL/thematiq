@@ -82,6 +82,29 @@ class TokenRegistry implements TokenRegistryInterface {
 	private static ?array $componentTokens = null;
 
 	/**
+	 * Status and feedback tab tokens.
+	 *
+	 * @var array<string, array{tab: string, type: string, label: string}>
+	 */
+	private const STATUS_TOKENS = [
+		'--color-error' => ['tab' => 'status', 'type' => 'color', 'label' => 'Error color'],
+		'--color-error-hover' => ['tab' => 'status', 'type' => 'color', 'label' => 'Error hover'],
+		'--color-error-rgb' => ['tab' => 'status', 'type' => 'text',  'label' => 'Error color (RGB)'],
+		'--color-element-error' => ['tab' => 'status', 'type' => 'color', 'label' => 'Element error'],
+		'--color-border-error' => ['tab' => 'status', 'type' => 'color', 'label' => 'Border error'],
+		'--color-warning' => ['tab' => 'status', 'type' => 'color', 'label' => 'Warning color'],
+		'--color-warning-rgb' => ['tab' => 'status', 'type' => 'text',  'label' => 'Warning color (RGB)'],
+		'--color-element-warning' => ['tab' => 'status', 'type' => 'color', 'label' => 'Element warning'],
+		'--color-success' => ['tab' => 'status', 'type' => 'color', 'label' => 'Success color'],
+		'--color-success-rgb' => ['tab' => 'status', 'type' => 'text',  'label' => 'Success color (RGB)'],
+		'--color-element-success' => ['tab' => 'status', 'type' => 'color', 'label' => 'Element success'],
+		'--color-border-success' => ['tab' => 'status', 'type' => 'color', 'label' => 'Border success'],
+		'--color-info' => ['tab' => 'status', 'type' => 'color', 'label' => 'Info color'],
+		'--color-element-info' => ['tab' => 'status', 'type' => 'color', 'label' => 'Element info'],
+		'--color-favorite' => ['tab' => 'status', 'type' => 'color', 'label' => 'Favorite (star) color'],
+	];
+
+	/**
 	 * The variable status table, relative to the app root.
 	 *
 	 * Its `settable` theme entries are Nextcloud variables a theme may set
@@ -506,23 +529,7 @@ class TokenRegistry implements TokenRegistryInterface {
 	 * @spec openspec/specs/token-editor-ui/spec.md
 	 */
 	private static function getStatusTokens(): array {
-		return [
-			'--color-error' => ['tab' => 'status', 'type' => 'color', 'label' => 'Error color'],
-			'--color-error-hover' => ['tab' => 'status', 'type' => 'color', 'label' => 'Error hover'],
-			'--color-error-rgb' => ['tab' => 'status', 'type' => 'text',  'label' => 'Error color (RGB)'],
-			'--color-element-error' => ['tab' => 'status', 'type' => 'color', 'label' => 'Element error'],
-			'--color-border-error' => ['tab' => 'status', 'type' => 'color', 'label' => 'Border error'],
-			'--color-warning' => ['tab' => 'status', 'type' => 'color', 'label' => 'Warning color'],
-			'--color-warning-rgb' => ['tab' => 'status', 'type' => 'text',  'label' => 'Warning color (RGB)'],
-			'--color-element-warning' => ['tab' => 'status', 'type' => 'color', 'label' => 'Element warning'],
-			'--color-success' => ['tab' => 'status', 'type' => 'color', 'label' => 'Success color'],
-			'--color-success-rgb' => ['tab' => 'status', 'type' => 'text',  'label' => 'Success color (RGB)'],
-			'--color-element-success' => ['tab' => 'status', 'type' => 'color', 'label' => 'Element success'],
-			'--color-border-success' => ['tab' => 'status', 'type' => 'color', 'label' => 'Border success'],
-			'--color-info' => ['tab' => 'status', 'type' => 'color', 'label' => 'Info color'],
-			'--color-element-info' => ['tab' => 'status', 'type' => 'color', 'label' => 'Element info'],
-			'--color-favorite' => ['tab' => 'status', 'type' => 'color', 'label' => 'Favorite (star) color'],
-		];
+		return self::STATUS_TOKENS;
 	}//end getStatusTokens()
 
 	/**

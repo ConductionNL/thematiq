@@ -82,18 +82,29 @@ final class OwnClassAutoloader {
 			return true;
 		}
 
-		spl_autoload_register(
-			static function (string $class) use ($libDir): void {
-				$file = self::classFile(libDir: $libDir, class: $class);
-				if ($file !== null && is_file($file) === true) {
-					include_once $file;
-				}
-			}
-		);
+		spl_autoload_register(self::loader(libDir: $libDir));
 		self::$registered[$libDir] = true;
 
 		return true;
 	}//end register()
+
+	/**
+	 * The autoloader that includes this app's own classes from a library directory.
+	 *
+	 * @param string $libDir The library directory.
+	 *
+	 * @return callable(string): void The loader.
+	 *
+	 * @spec openspec/specs/vendor-isolation/spec.md
+	 */
+	private static function loader(string $libDir): callable {
+		return static function (string $class) use ($libDir): void {
+			$file = self::classFile(libDir: $libDir, class: $class);
+			if ($file !== null && is_file($file) === true) {
+				include_once $file;
+			}
+		};
+	}//end loader()
 
 	/**
 	 * The file a class lives in, or null when it is not one of this app's.
