@@ -402,16 +402,10 @@ class LayoutOptionsService {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-newer-layout-defaults
 	 */
 	public function resolved(string $tokenSet): array {
-		$width = null;
-		$resolvedWidth = $this->resolve(key: LayoutOptionValues::NAVIGATION_WIDTH_KEY, tokenSet: $tokenSet);
-		if ($resolvedWidth !== self::FOLLOW_SET) {
-			$width = (int)$resolvedWidth;
-		}
-
 		return [
 			'workplaceLayout' => $this->workplaceLayout(tokenSet: $tokenSet),
 			'brandStripe' => $this->brandStripe(tokenSet: $tokenSet),
-			'navigationWidth' => $width,
+			'navigationWidth' => $this->navigationWidth(tokenSet: $tokenSet),
 			'navigationActiveStyle' => $this->resolve(key: LayoutOptionValues::NAVIGATION_ACTIVE_STYLE_KEY, tokenSet: $tokenSet),
 			'brandStripePlacement' => $this->resolve(key: LayoutOptionValues::BRAND_STRIPE_PLACEMENT_KEY, tokenSet: $tokenSet),
 			'loginWatermark' => ($this->resolve(key: LayoutOptionValues::LOGIN_WATERMARK_KEY, tokenSet: $tokenSet) === '1'),
@@ -421,6 +415,22 @@ class LayoutOptionsService {
 			'pageWatermark' => ($this->resolve(key: LayoutOptionValues::PAGE_WATERMARK_KEY, tokenSet: $tokenSet) === '1'),
 		];
 	}//end resolved()
+
+	/**
+	 * The navigation width in pixels, or null when the set's own width applies.
+	 *
+	 * @param string $tokenSet The token set.
+	 *
+	 * @return int|null The width, or null to follow the set.
+	 */
+	private function navigationWidth(string $tokenSet): ?int {
+		$resolvedWidth = $this->resolve(key: LayoutOptionValues::NAVIGATION_WIDTH_KEY, tokenSet: $tokenSet);
+		if ($resolvedWidth === self::FOLLOW_SET) {
+			return null;
+		}
+
+		return (int)$resolvedWidth;
+	}//end navigationWidth()
 
 	/**
 	 * The conditional stylesheets a page rendered with this token set loads,

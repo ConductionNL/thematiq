@@ -226,7 +226,21 @@ class LoginCopyService {
 			}
 		}
 
-		// The administrator's grid for this set replaces the set's as a whole; an empty one removes it.
+		return $this->withOwnGrid(copy: $copy, tokenSet: $tokenSet, language: $language);
+	}//end resolveCopy()
+
+	/**
+	 * Replace the copy's grid with the administrator's grid for this set, when one is stored.
+	 *
+	 * The administrator's grid replaces the set's as a whole; an empty one removes it.
+	 *
+	 * @param array<string, mixed> $copy     The copy so far.
+	 * @param string               $tokenSet The token set.
+	 * @param string               $language The language to resolve in.
+	 *
+	 * @return array<string, mixed> The copy with the administrator's grid applied.
+	 */
+	private function withOwnGrid(array $copy, string $tokenSet, string $language): array {
 		$ownGrid = json_decode($this->sources->config->getAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX . $tokenSet, ''), true);
 		if (is_array($ownGrid) === true) {
 			unset($copy['grid'], $copy['aside']);
@@ -237,7 +251,7 @@ class LoginCopyService {
 		}
 
 		return $copy;
-	}//end resolveCopy()
+	}//end withOwnGrid()
 
 	/**
 	 * Lay one source's text values and structured blocks over the copy so far.
