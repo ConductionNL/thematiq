@@ -447,10 +447,18 @@
 	height: 22px;
 }
 
-/* The pinned apps: their names in white, 15px, 40px high, 6px corners. */
+/* The pinned apps: their names in white, 15px medium, 40px high, 6px
+   corners. The tab itself is the shared --thematiq-pin-tab-* rule
+   (css/app-menu.css); the set keeps the bar's colour. */
 :root body:not(#body-login) #header:not(#x) .thematiq-app-pins {
 	--thematiq-pin-icon-display: none;
 	--thematiq-pin-name-display: inline;
+	--thematiq-pin-tab-fixed: 1;
+	--thematiq-pin-tab-height: 40px;
+	--thematiq-pin-tab-pad: 12px;
+	--thematiq-pin-tab-radius: 6px;
+	--thematiq-pin-tab-size: 15px;
+	--thematiq-pin-tab-weight: 500;
 
 	gap: 2px;
 }
@@ -459,25 +467,11 @@
 	body:not(#body-login)
 	#header:not(#x)
 	.thematiq-app-pins__pin[data-thematiq-pin] {
-	justify-content: center;
-	width: auto;
-	max-width: none;
-	height: 40px;
-	padding: 0 12px;
-	border-radius: 6px;
-	background: transparent;
 	color: var(--conduction-new-bar-ink);
-	font-size: 15px;
-	font-weight: 500;
-	white-space: nowrap;
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-app-pins__name {
-	display: inline;
-	overflow: visible;
 	color: inherit !important;
-	font-size: inherit;
-	font-weight: inherit;
 }
 
 :root
