@@ -694,9 +694,9 @@ describe('baarn: the square apps menu of the AppMenu board', () => {
 	const section = OVERRIDES.slice(OVERRIDES.indexOf('5. THE APPS MENU'))
 
 	it('squares the panel, the tiles, the app icons and the Create chips', () => {
-		expect(section).toMatch(
-			/\.app-menu__popover,\s*:root body:not\(#body-login\) \.app-menu__popover-base \.v-popper__inner \{\s*border-radius:\s*0 !important;/,
-		)
+		// The panel and its popper corner read the shared token (css/app-menu.css).
+		expect(section).toMatch(/--thematiq-app-menu-radius:\s*0;/)
+		expect(section).not.toMatch(/\.app-menu__popover-base \.app-menu__popover\b/)
 		for (const part of [
 			'> a.app-item',
 			'.app-item__circle',
