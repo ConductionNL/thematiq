@@ -77,6 +77,7 @@ The app MUST discover available token sets by scanning the `css/tokens/` directo
 The `token-sets.json` manifest MUST follow a defined schema for each entry.
 
 #### Scenario: Manifest entry with full metadata
+@e2e exclude covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testEveryManifestEntryHasItsFileAndItsFields (phpunit)
 
 - GIVEN a manifest entry for an organization
 - WHEN the entry is valid
@@ -324,6 +325,7 @@ The app MUST expose admin-only API endpoints for listing, getting, and setting t
 - THEN the response MUST be HTTP 400 with `{"error": "Invalid token set"}`
 
 #### Scenario: Non-admin access denied
+@e2e exclude covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheTokenSetEndpointsAreAdminOnly (phpunit: the delegated admin setting is the only door)
 - GIVEN a non-admin user is authenticated
 - WHEN any `/settings/tokenset` or `/settings/tokensets` endpoint is called
 - THEN the request MUST be rejected by the `@AuthorizedAdminSetting(settings=OCA\Thematiq\Settings\Admin)` annotation
@@ -335,6 +337,7 @@ sets, plus the `lasuite` set for European sovereign-workplace (MijnBureau/EDIC) 
 additionally ship the published Cunningham blue base as a `cunningham` set.
 
 #### Scenario: All required token sets present
+@e2e exclude covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheRequiredSetsAreShipped (phpunit)
 
 - GIVEN the nldesign app is installed
 - WHEN the `css/tokens/` directory is scanned
@@ -343,6 +346,7 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
 - AND the total number MUST be at least 40
 
 #### Scenario: Token set count matches manifest
+@e2e exclude covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testEveryManifestEntryHasItsFileAndItsFields (phpunit)
 
 - GIVEN the `token-sets.json` manifest lists N entries
 - WHEN the `css/tokens/` directory is scanned
@@ -351,6 +355,7 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
   manifest entries receive auto-generated names)
 
 #### Scenario: Token sets include major Dutch municipalities
+@e2e exclude covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheRequiredSetsAreShipped (phpunit)
 
 - GIVEN the available token sets
 - THEN they MUST include: amsterdam, rotterdam, denhaag, utrecht, groningen, nijmegen, leiden,
@@ -463,14 +468,17 @@ The `TokenSetService` MUST be a clean service class with `IAppManager` as its on
 Token set management endpoints MUST be registered in the route configuration.
 
 #### Scenario: List token sets route
+@e2e exclude covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheTokenSetRoutesAreMapped (phpunit)
 - GIVEN the routes configuration in `appinfo/routes.php`
 - THEN `GET /settings/tokensets` MUST be mapped to `settings#getAvailableTokenSets`
 
 #### Scenario: No separate read route for the active token set
+@e2e exclude covered by tests/Unit/AppInfo/NoTokenSetReadRouteTest.php::testOnlyThePostIsRegistered (phpunit)
 - GIVEN the routes configuration
 - THEN `GET /settings/tokenset` MUST NOT be registered: the admin page reads the active set from initial state, and scripts read it from the public capability (`nldesign.tokenSet.id`)
 
 #### Scenario: Set active token set route
+@e2e exclude covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheTokenSetRoutesAreMapped (phpunit)
 - GIVEN the routes configuration
 - THEN `POST /settings/tokenset` MUST be mapped to `settings#setTokenSet`
 
