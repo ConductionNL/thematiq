@@ -173,6 +173,27 @@ class TokenSetServiceMergeTest extends TestCase {
 	}//end testCustomFileWithoutManifestUsesIdFallback()
 
 	/**
+	 * A file nobody described gets the id-derived name, the default description
+	 * and the nldesign design system; a described one keeps its own description.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnUndescribedFileGetsTheGeneratedNameDescriptionAndDesignSystem(): void {
+		$this->writeTokenFile(id: 'custom-org');
+		$this->writeTokenFile(id: 'custom-described');
+		$this->customManifest = json_encode(['custom-described' => ['name' => 'Described', 'description' => 'Eigen huisstijl']]);
+
+		$byId = array_column($this->service->getAvailableTokenSets(), null, 'id');
+
+		$this->assertSame(expected: 'Custom Org', actual: $byId['custom-org']['name']);
+		$this->assertSame(expected: 'Design tokens for Custom Org', actual: $byId['custom-org']['description']);
+		$this->assertSame(expected: 'nldesign', actual: $byId['custom-org']['design_system']);
+		$this->assertSame(expected: 'Eigen huisstijl', actual: $byId['custom-described']['description']);
+	}//end testAnUndescribedFileGetsTheGeneratedNameDescriptionAndDesignSystem()
+
+	/**
 	 * A manifest entry without a backing file is dropped from discovery.
 	 *
 	 * @return void
@@ -371,5 +392,6 @@ class TokenSetServiceMergeTest extends TestCase {
 		$this->assertFalse(condition: $this->service->isValidTokenSet(tokenSetId: '../tokens/gemeente-test'));
 		$this->assertFalse(condition: $this->service->isValidTokenSet(tokenSetId: 'sub/gemeente-test'));
 		$this->assertFalse(condition: $this->service->isValidTokenSet(tokenSetId: '..gemeente-test'));
+		$this->assertFalse(condition: $this->service->isValidTokenSet(tokenSetId: 'nonexistent'), message: 'no file, no set');
 	}//end testAnIdThatLeavesTheTokensDirectoryIsNoSet()
 }//end class
