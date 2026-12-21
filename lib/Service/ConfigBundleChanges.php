@@ -89,27 +89,100 @@ final class ConfigBundleChanges {
 		$now = $current['config'];
 		$next = $resolved['config'];
 
-		$layout = [];
-		foreach (LayoutOptionValues::BUNDLE_KEYS as $name => $key) {
-			$layout[$key] = ($now['layoutOptions'][$name] ?? '');
-		}
-
 		return [
 			$this->tokenSetChange(current: $current, resolved: $resolved),
-			$this->counted(
-				section: 'toggles',
-				before: array_intersect_key($now, array_flip(self::TOGGLES)),
-				after: array_intersect_key($next, array_flip(self::TOGGLES))
-			),
-			$this->counted(section: 'layoutOptions', before: $layout, after: $next['layoutOptions']),
-			$this->counted(
-				section: 'disabledApps',
-				before: array_fill_keys($now['disabledApps'], true),
-				after: array_fill_keys($next['disabledApps'], true)
-			),
+			$this->togglesChange(now: $now, next: $next),
+			$this->counted(section: 'layoutOptions', before: $this->currentLayout(options: $now['layoutOptions']), after: $next['layoutOptions']),
+			$this->disabledAppsChange(now: $now, next: $next),
 			$this->counted(section: 'emailFooter', before: $current['emailFooter'], after: $resolved['emailFooter']),
 		];
 	}//end configChanges()
+
+	/**
+	 * The toggles a bundle sets.
+	 *
+	 * @param array<string, mixed> $now The configuration as it is.
+	 * @param array<string, mixed> $next The configuration the bundle brings.
+	 *
+	 * @return array<string, mixed>|null The change, null where the section stays.
+	 */
+	private function togglesChange(array $now, array $next): ?array {
+		return $this->counted(
+			section: 'toggles',
+			before: array_intersect_key($now, array_flip(self::TOGGLES)),
+			after: array_intersect_key($next, array_flip(self::TOGGLES))
+		);
+	}//end togglesChange()
+
+	/**
+	 * The apps a bundle leaves without the theme.
+	 *
+	 * @param array<string, mixed> $now The configuration as it is.
+	 * @param array<string, mixed> $next The configuration the bundle brings.
+	 *
+	 * @return array<string, mixed>|null The change, null where the section stays.
+	 */
+	private function disabledAppsChange(array $now, array $next): ?array {
+		return $this->counted(
+			section: 'disabledApps',
+			before: array_fill_keys($now['disabledApps'], true),
+			after: array_fill_keys($next['disabledApps'], true)
+		);
+	}//end disabledAppsChange()
+
+	/**
+	 * The layout options as the bundle names them.
+	 *
+	 * @param array<string, mixed> $options The layout options as they are.
+	 *
+	 * @return array<string, mixed> The values by bundle key.
+	 */
+	private function currentLayout(array $options): array {
+		$layout = [];
+		foreach (LayoutOptionValues::BUNDLE_KEYS as $name => $key) {
+			$layout[$key] = ($options[$name] ?? '');
+		}
+
+		return $layout;
+	}//end currentLayout()
+
+	/**
+	 * The custom overrides stylesheet the bundle brings.
+	 *
+	 * @param array<string, mixed> $resolved The validated bundle.
+	 *
+	 * @return array<string, mixed>|null The change, null where the section stays.
+	 */
+	private function overridesChange(array $resolved): ?array {
+		return $this->counted(
+			section: 'customOverridesCss',
+			before: $this->currentOverrides(tokenSet: $resolved['config']['tokenSet']),
+			after: $this->withDarkValues(tokens: $resolved['customOverrides']['tokens'], dark: $resolved['customOverrides']['dark'])
+		);
+	}//end overridesChange()
+
+	/**
+	 * The own tokens and the deprecations a bundle carries.
+	 *
+	 * @param array<string, mixed> $current The configuration as it is.
+	 * @param array<string, mixed>|null $lifecycle The bundle's lifecycle section.
+	 *
+	 * @return array<int, array<string, mixed>|null> The changes, null where a section stays.
+	 */
+	private function lifecycleChanges(array $current, ?array $lifecycle): array {
+		return [
+			$this->countedIfPresent(
+				section: 'ownTokens',
+				before: $this->withoutTimes(tokens: ($current['ownTokens'] ?? [])),
+				after: $this->withoutTimes(tokens: ($lifecycle['ownTokens'] ?? null))
+			),
+			$this->countedIfPresent(
+				section: 'tokenDeprecations',
+				before: $this->deprecations(records: ($current['tokenDeprecations'] ?? [])),
+				after: $this->deprecations(records: ($lifecycle['tokenDeprecations'] ?? null))
+			),
+		];
+	}//end lifecycleChanges()
 
 	/**
 	 * The overrides, the own sets, the planned switches, the own tokens and the deprecations.
@@ -123,11 +196,7 @@ final class ConfigBundleChanges {
 		$lifecycle = ($resolved['lifecycle'] ?? null);
 
 		return [
-			$this->counted(
-				section: 'customOverridesCss',
-				before: $this->currentOverrides(tokenSet: $resolved['config']['tokenSet']),
-				after: $this->withDarkValues(tokens: $resolved['customOverrides']['tokens'], dark: $resolved['customOverrides']['dark'])
-			),
+			$this->overridesChange(resolved: $resolved),
 			// An import adds and replaces own sets; it never removes one.
 			$this->counted(
 				section: 'customTokenSets',
@@ -136,16 +205,7 @@ final class ConfigBundleChanges {
 				removes: false
 			),
 			$this->switchesChange(current: $current, imported: $resolved['scheduledSwitches']),
-			$this->countedIfPresent(
-				section: 'ownTokens',
-				before: $this->withoutTimes(tokens: ($current['ownTokens'] ?? [])),
-				after: $this->withoutTimes(tokens: ($lifecycle['ownTokens'] ?? null))
-			),
-			$this->countedIfPresent(
-				section: 'tokenDeprecations',
-				before: $this->deprecations(records: ($current['tokenDeprecations'] ?? [])),
-				after: $this->deprecations(records: ($lifecycle['tokenDeprecations'] ?? null))
-			),
+			...$this->lifecycleChanges(current: $current, lifecycle: $lifecycle),
 		];
 	}//end tokenChanges()
 
@@ -158,17 +218,12 @@ final class ConfigBundleChanges {
 	 * @return array<int, array<string, mixed>|null> The changes, null where a section stays.
 	 */
 	private function extraChanges(array $current, array $extra): array {
-		$footerLine = null;
-		if (($extra['documentStyle'] ?? null) !== null) {
-			$footerLine = ['footerLine' => $extra['documentStyle']];
-		}
-
 		return [
 			$this->countedIfPresent(section: 'assistantMark', before: ($current['assistantMark'] ?? []), after: ($extra['assistantMark'] ?? null)),
 			$this->countedIfPresent(
 				section: 'documentStyle',
 				before: ['footerLine' => ($current['documentStyle']['footerLine'] ?? '')],
-				after: $footerLine
+				after: $this->footerLine(style: ($extra['documentStyle'] ?? null))
 			),
 			$this->countedIfPresent(section: 'appBrands', before: $this->currentBrands(current: $current), after: ($extra['appBrands'] ?? null)),
 			$this->countedIfPresent(
@@ -178,6 +233,21 @@ final class ConfigBundleChanges {
 			),
 		];
 	}//end extraChanges()
+
+	/**
+	 * The document footer line a bundle brings.
+	 *
+	 * @param mixed $style The imported document style.
+	 *
+	 * @return array<string, mixed>|null The footer section, null where the bundle brings none.
+	 */
+	private function footerLine(mixed $style): ?array {
+		if ($style === null) {
+			return null;
+		}
+
+		return ['footerLine' => $style];
+	}//end footerLine()
 
 	/**
 	 * The token set each app brand points at now.
