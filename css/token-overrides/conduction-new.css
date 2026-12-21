@@ -70,6 +70,8 @@
 	   css/systems/nldesign/element-overrides.css, whose defaults are this
 	   set's). */
 	--thematiq-page-title-board: 1;
+	--thematiq-eyebrow-mark: 1;
+	--thematiq-eyebrow-mark-fill: var(--c-orange-knvb);
 	--thematiq-dialog-actions-padding-inline: 28px;
 	--thematiq-dialog-actions-border-top: 1px solid var(--color-border);
 	--thematiq-dialog-actions-direction-narrow: column-reverse;
@@ -809,23 +811,9 @@
    list inset and keeps row height and corner over nldesign's !important entry
    radius and Talk's own rows. */
 
-/* The page eyebrow's mark (board conduction/Shell): a 10 by 12 KNVB-orange
-   hex 8px before "Dossiq · Dienstverlening". Decoration only, so a
-   pseudo-element: a screen reader reads the line alone. */
-:is(#content, #content-vue) .cn-look-board .cn-page-header__eyebrow {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-}
-
-:is(#content, #content-vue) .cn-look-board .cn-page-header__eyebrow::before {
-	content: '';
-	flex: none;
-	width: 10px;
-	height: 12px;
-	background: var(--c-orange-knvb);
-	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-}
+/* The page eyebrow's mark (board conduction/Shell): the shared rule behind
+   --thematiq-eyebrow-mark (css/systems/nldesign/element-overrides.css); the
+   KNVB-orange fill is brand and stays a token here. */
 
 /* Dialogs (NcModal, NcDialog). Brand: the backdrop is a layer, never an
    rgba fill: cobalt-900 at 0.6 opacity (the mask is cleared by a token). */
