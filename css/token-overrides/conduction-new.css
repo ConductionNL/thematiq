@@ -813,10 +813,8 @@
 
 /* Dialogs (NcModal, NcDialog). Brand: the backdrop is a layer, never an
    rgba fill: cobalt-900 at 0.6 opacity (the shared layer behind
-   --thematiq-dialog-backdrop-layer, theme.css; the mask is cleared by a token). */
-.modal-wrapper {
-	position: relative;
-}
+   --thematiq-dialog-backdrop-layer, theme.css, which also keeps the layer
+   under the dialog; the mask is cleared by a token). */
 
 /* The title (NcDialog and NcModal header) is the shared rule behind
    --thematiq-dialog-name-board; the set names its colour in :root above. */

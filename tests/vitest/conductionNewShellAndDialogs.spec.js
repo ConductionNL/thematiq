@@ -151,6 +151,21 @@ describe('conduction-new shell, navigation button and dialogs', () => {
 			'var(--conduction-color-text-strong)',
 		)
 		expect(declsFor((s) => s === '.modal-mask::before')).toEqual({})
+		// The shared layer sits under the dialog itself (z-index -1 in
+		// theme.css), so the set no longer lifts the wrapper.
+		expect(declsFor((s) => s === '.modal-wrapper')).toEqual({})
+		const shared = {}
+		postcss.parse(read('css/systems/nldesign/theme.css')).walkRules((rule) => {
+			if (rule.selector === '.modal-mask::before') {
+				rule.walkDecls((d) => {
+					shared[d.prop] = d.value
+				})
+			}
+		})
+		expect(shared['z-index']).toBe('-1')
+		expect(shared.background).toBe(
+			'var(--thematiq-dialog-backdrop-layer, transparent)',
+		)
 	})
 
 	it('leaves the close button to the shared rule and only names its colours', () => {
