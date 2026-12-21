@@ -187,6 +187,32 @@ class ThemePreviewServiceTest extends TestCase {
 	}//end testStartPreviewWritesBothUserValuesWithExpiry()
 
 	/**
+	 * Starting a preview touches the admin's user values only: the instance-wide
+	 * app value and every other user's values stay as they were.
+	 *
+	 * @spec openspec/specs/theme-preview/spec.md
+	 *
+	 * @return void
+	 */
+	public function testStartPreviewLeavesTheInstanceWideSetAndOtherUsersAlone(): void {
+		$config = $this->makeConfig();
+		$service = $this->makeService(config: $config);
+
+		$this->appStore['token_set'] = 'rijkshuisstijl';
+		$this->userStore['colleague']['preview_token_set'] = 'baarn';
+
+		$service->startPreview('admin', 'amsterdam');
+
+		$this->assertSame(expected: 'rijkshuisstijl', actual: $this->appStore['token_set']);
+		$this->assertSame(expected: ['token_set' => 'rijkshuisstijl'], actual: $this->appStore);
+		$this->assertSame(expected: ['preview_token_set' => 'baarn'], actual: $this->userStore['colleague']);
+		$this->assertSame(
+			expected: ['preview_token_set', 'preview_expires_at'],
+			actual: array_keys($this->userStore['admin'])
+		);
+	}//end testStartPreviewLeavesTheInstanceWideSetAndOtherUsersAlone()
+
+	/**
 	 * An invalid token set id is rejected and no user values are written.
 	 *
 	 * @return void
