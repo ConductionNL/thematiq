@@ -168,18 +168,43 @@ class BundledFontLibrary {
 			return null;
 		}
 
-		$weight = '400';
-		if (preg_match('/font-weight:\s*([0-9 ]+);/', $block, $match) === 1) {
-			$weight = trim($match[1]);
-		}
-
-		$style = 'normal';
-		if (preg_match('/font-style:\s*([a-z]+);/', $block, $match) === 1) {
-			$style = $match[1];
-		}
-
-		return ['family' => $family[1], 'file' => self::FONT_DIR . $file[1], 'weight' => $weight, 'style' => $style];
+		return [
+			'family' => $family[1],
+			'file' => self::FONT_DIR . $file[1],
+			'weight' => $this->weightIn(block: $block),
+			'style' => $this->styleIn(block: $block),
+		];
 	}//end faceIn()
+
+	/**
+	 * The weight one `@font-face` block declares.
+	 *
+	 * @param string $block The block's body.
+	 *
+	 * @return string The weight, 400 when the block names none.
+	 */
+	private function weightIn(string $block): string {
+		if (preg_match('/font-weight:\s*([0-9 ]+);/', $block, $match) === 1) {
+			return trim($match[1]);
+		}
+
+		return '400';
+	}//end weightIn()
+
+	/**
+	 * The style one `@font-face` block declares.
+	 *
+	 * @param string $block The block's body.
+	 *
+	 * @return string The style, normal when the block names none.
+	 */
+	private function styleIn(string $block): string {
+		if (preg_match('/font-style:\s*([a-z]+);/', $block, $match) === 1) {
+			return $match[1];
+		}
+
+		return 'normal';
+	}//end styleIn()
 
 	/**
 	 * The one licence `REUSE.toml` states for all of a family's files.

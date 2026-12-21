@@ -394,19 +394,19 @@ class DesignTokensMapper {
 			return;
 		}
 
-		$this->mapResolved(path: $path, run: $run, resolved: $resolved);
+		$this->mapResolved(run: $run, resolved: ['path' => $path] + $resolved);
 	}//end processLeaf()
 
 	/**
 	 * Record a leaf whose alias and type are resolved: as a reference to another token or as its own value.
 	 *
-	 * @param string $path The leaf's dotted path.
 	 * @param LeafMappingRun $run The leaf table and the outcome of the run so far.
-	 * @param array{type: string, value: mixed} $resolved The resolved type and value.
+	 * @param array{path: string, type: string, value: mixed} $resolved The leaf's dotted path and its resolved type and value.
 	 *
 	 * @return void
 	 */
-	private function mapResolved(string $path, LeafMappingRun $run, array $resolved): void {
+	private function mapResolved(LeafMappingRun $run, array $resolved): void {
+		$path = $resolved['path'];
 		$leaf = $run->leaves[$path];
 		$token = new MappedToken(ref: new DesignTokenRef(path: $path, deprecated: $leaf['deprecated']), mapping: $run->mapping);
 		$value = $this->colours->originalText(leaf: $leaf, value: $resolved['value'], type: $resolved['type']);

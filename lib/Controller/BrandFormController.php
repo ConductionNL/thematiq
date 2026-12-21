@@ -253,8 +253,7 @@ class BrandFormController extends Controller {
 		}
 
 		$extension = strtolower(pathinfo((string)($file['name'] ?? ''), PATHINFO_EXTENSION));
-		$size = (int)($file['size'] ?? 0);
-		if ($size > CustomTokenSetValidator::MAX_SIZE) {
+		if ((int)($file['size'] ?? 0) > CustomTokenSetValidator::MAX_SIZE) {
 			return new JSONResponse(['error' => $this->answers->l->t('The logo exceeds the 512 KB size limit.')], 413);
 		}
 

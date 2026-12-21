@@ -97,7 +97,7 @@ class OwnTokenController extends Controller {
 			return $this->refused(exception: $e);
 		}
 
-		return $this->changed(name: $token['name'], old: null, new: $token);
+		return $this->changed(change: ['token' => $token['name'], 'old' => null, 'new' => $token]);
 	}//end create()
 
 	/**
@@ -118,7 +118,7 @@ class OwnTokenController extends Controller {
 			return $this->refused(exception: $e);
 		}
 
-		return $this->changed(name: $name, old: $old, new: $token);
+		return $this->changed(change: ['token' => $name, 'old' => $old, 'new' => $token]);
 	}//end update()
 
 	/**
@@ -140,7 +140,7 @@ class OwnTokenController extends Controller {
 
 		$this->tokens->deprecations->markRemoved(token: $name);
 
-		return $this->changed(name: $name, old: $old, new: null);
+		return $this->changed(change: ['token' => $name, 'old' => $old, 'new' => null]);
 	}//end delete()
 
 	/**
@@ -160,13 +160,12 @@ class OwnTokenController extends Controller {
 	/**
 	 * After a successful change: rewrite the files, audit, answer.
 	 *
-	 * @param string $name The token name.
-	 * @param array<string, mixed>|null $old The token before, null when added.
-	 * @param array<string, mixed>|null $new The token after, null when removed.
+	 * @param array{token: string, old: array<string, mixed>|null, new: array<string, mixed>|null} $change The token name,
+	 *     the token before (null when added) and after (null when removed): also the audit context.
 	 *
 	 * @return JSONResponse
 	 */
-	private function changed(string $name, ?array $old, ?array $new): JSONResponse {
+	private function changed(array $change): JSONResponse {
 		try {
 			$this->tokens->overrides->ensureExists();
 			$this->tokens->overrides->rewriteAll();
@@ -176,9 +175,9 @@ class OwnTokenController extends Controller {
 			return new JSONResponse(['error' => $error], 500);
 		}
 
-		$this->answers->audit->log(action: 'own_token_changed', context: ['token' => $name, 'old' => $old, 'new' => $new]);
+		$this->answers->audit->log(action: 'own_token_changed', context: $change);
 
-		return new JSONResponse(['status' => 'ok', 'token' => $new]);
+		return new JSONResponse(['status' => 'ok', 'token' => $change['new']]);
 	}//end changed()
 
 	/**

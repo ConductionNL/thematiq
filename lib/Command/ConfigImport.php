@@ -74,19 +74,31 @@ class ConfigImport extends ConfigBundleCommand {
 			->setDescription(
 				'Import a complete NL Design configuration bundle (validate-everything-first, '
 				. 'then write — any hard validation failure applies nothing).'
-			)
-			->addArgument(
-				name: 'file',
-				mode: InputArgument::REQUIRED,
-				description: 'The bundle JSON file, or a branding package directory or ZIP'
-			)
-			->addOption(
-				name: 'dry-run',
-				shortcut: null,
-				mode: InputOption::VALUE_NONE,
-				description: 'Validate only — print what would change, write nothing'
 			);
+		$this->defineInputs();
 	}//end configure()
+
+	/**
+	 * Declare the file argument and the dry-run option.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md
+	 */
+	private function defineInputs(): void {
+		$file = new InputArgument(
+			name: 'file',
+			mode: InputArgument::REQUIRED,
+			description: 'The bundle JSON file, or a branding package directory or ZIP'
+		);
+		$dryRun = new InputOption(
+			name: 'dry-run',
+			shortcut: null,
+			mode: InputOption::VALUE_NONE,
+			description: 'Validate only — print what would change, write nothing'
+		);
+		$this->setDefinition(definition: [$file, $dryRun]);
+	}//end defineInputs()
 
 	/**
 	 * Execute the command.

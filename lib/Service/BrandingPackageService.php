@@ -172,7 +172,7 @@ class BrandingPackageService {
 	 */
 	private function outcome(array $prepared, bool $dryRun): array {
 		if ($prepared['errors'] !== []) {
-			return $this->invalid(errors: $prepared['errors'], dryRun: $dryRun, package: $prepared['package']);
+			return $this->invalidPackage(prepared: $prepared, dryRun: $dryRun);
 		}
 
 		if ($dryRun === false) {
@@ -390,20 +390,37 @@ class BrandingPackageService {
 	 *
 	 * @param array<int, array<string, mixed>> $errors The errors.
 	 * @param bool $dryRun Whether this was a dry run.
-	 * @param array<string, mixed>|null $package The read package, when it could be read.
 	 *
 	 * @return array<string, mixed> The result.
 	 *
 	 * @spec openspec/specs/theme-as-code/spec.md
 	 */
-	private function invalid(array $errors, bool $dryRun, ?array $package = null): array {
+	private function invalid(array $errors, bool $dryRun): array {
 		return [
 			'valid' => false,
 			'dryRun' => $dryRun,
 			'applied' => false,
 			'errors' => $errors,
-			'revision' => ($package['revision'] ?? null),
-			'hash' => ($package['hash'] ?? null),
+			'revision' => null,
+			'hash' => null,
 		];
 	}//end invalid()
+
+	/**
+	 * The result of a refused package that could be read: it names the package's revision and hash.
+	 *
+	 * @param array<string, mixed> $prepared The prepared package, with its errors and the read package.
+	 * @param bool $dryRun Whether this was a dry run.
+	 *
+	 * @return array<string, mixed> The result.
+	 *
+	 * @spec openspec/specs/theme-as-code/spec.md
+	 */
+	private function invalidPackage(array $prepared, bool $dryRun): array {
+		$package = $prepared['package'];
+		return array_merge(
+			$this->invalid(errors: $prepared['errors'], dryRun: $dryRun),
+			['revision' => ($package['revision'] ?? null), 'hash' => ($package['hash'] ?? null)]
+		);
+	}//end invalidPackage()
 }//end class
