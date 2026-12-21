@@ -488,6 +488,8 @@ body:not(#body-login) {
 :root body:not(#body-login) .app-menu__popover-base {
 	--thematiq-app-menu-shift-x: -34px;
 	--thematiq-app-menu-radius: 0;
+	--thematiq-app-menu-title-color: var(--nldesign-color-primary);
+	--thematiq-app-menu-title-weight: 300;
 }
 
 :root body:not(#body-login) .app-menu__popover-base .app-menu__grid > a.app-item,
@@ -495,15 +497,6 @@ body:not(#body-login) {
 :root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__create-icon,
 :root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings {
 	border-radius: 0 !important;
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.thematiq-app-menu__title-row
-	h2.thematiq-app-menu__apps-title {
-	color: var(--nldesign-color-primary) !important;
-	font-weight: 300 !important;
 }
 
 /* 6. THE LAUNCHPAD HEADINGS (boards LpToday, LpStart, LpDepartment,

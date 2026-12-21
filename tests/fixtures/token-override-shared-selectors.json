@@ -37,7 +37,6 @@
 		":root body:not(#body-login) .app-menu__popover-base .app-menu__grid > a.app-item",
 		":root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__create-icon",
 		":root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__settings",
-		":root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row h2.thematiq-app-menu__apps-title",
 		":root body:not(#x) :is(#content, #content-vue).app-dossiq :is(#app-content-vue, #app-content, #app-sidebar-vue, .app-sidebar) :not( img, input[type='radio'], [class*='avatar'], [class*='avatar'] *, [class*='chip'], [class*='pill'], [class*='badge'], [class*='bubble'], [class*='counter'], [class*='dot'], [class*='status-mark'], [class*='marker'], [class*='switch'], [class*='radio'], [class*='loading'], [class*='spinner'] )",
 		":root body:not(#x):has(.app-dossiq) :is(.modal-container, .v-popper__inner)",
 		":root body:not(#x):has(.app-dossiq) :is(.modal-container, .v-popper__inner) :not( img, input[type='radio'], [class*='avatar'], [class*='avatar'] *, [class*='chip'], [class*='pill'], [class*='badge'], [class*='bubble'], [class*='counter'], [class*='dot'], [class*='status-mark'], [class*='marker'], [class*='switch'], [class*='radio'], [class*='loading'], [class*='spinner'] )"
@@ -338,8 +337,7 @@
 		":root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__heading :is(h2, h3).thematiq-app-menu__title",
 		":root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-hint",
 		":root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row",
-		":root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row h2.thematiq-app-menu__apps-title",
-		":root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row[data-thematiq-hint-place='title'] h2.thematiq-app-menu__apps-title",
+		":root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row[data-thematiq-hint-place='title']",
 		":root body:not(#body-login) .app-menu__popover-base :is( .thematiq-app-menu__title-hint, .thematiq-app-menu__note, .thematiq-app-menu__count, .thematiq-app-menu__settings )",
 		":root body:not(#body-login) .lp-more-menu__trigger--customize.button-vue",
 		":root body:not(#body-login) .lp-more-menu__trigger--customize.button-vue .button-vue__icon",
@@ -546,7 +544,6 @@
 		":root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item:hover",
 		":root body:not(#x):not(#y) .app-menu__popover-base .app-menu__grid[data-thematiq-app-menu] > a.app-item[data-thematiq-folded]",
 		":root body:not(#x):not(#y) .app-menu__popover-base .thematiq-app-menu__heading :is(h2, h3).thematiq-app-menu__title",
-		":root body:not(#x):not(#y) .app-menu__popover-base .thematiq-app-menu__title-row h2.thematiq-app-menu__apps-title",
 		":root body:not(#x):not(#y) .cn-cell-renderer__next-action.button-vue",
 		":root body:not(#x):not(#y) .cn-cell-renderer__next-action.button-vue :is(.button-vue__wrapper, .button-vue__text)",
 		":root body:not(#x):not(#y) .cn-cell-renderer__next-action.button-vue:hover"

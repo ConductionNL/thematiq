@@ -2391,6 +2391,9 @@ html {
 	--thematiq-app-menu-padding: 20px 24px 18px;
 	--thematiq-app-menu-border-color: var(--frankendesk-workplace-line);
 	--thematiq-app-menu-radius: 0;
+	--thematiq-app-menu-title-margin: 0;
+	--thematiq-app-menu-title-color: var(--frankendesk-workplace-ink);
+	--thematiq-app-menu-title-size: 18px;
 	--thematiq-app-menu-shadow:
 		0 8px 24px
 			color-mix(in srgb, var(--frankendesk-workplace-ink) 10%, transparent),
@@ -2593,10 +2596,6 @@ html {
 	.app-menu__popover-base
 	.thematiq-app-menu__title-row
 	h2.thematiq-app-menu__apps-title {
-	margin: 0 !important;
-	color: var(--frankendesk-workplace-ink) !important;
-	font-size: 18px !important;
-	font-weight: 700 !important;
 	letter-spacing: -0.01em;
 }
 

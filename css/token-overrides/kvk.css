@@ -1510,6 +1510,8 @@ html {
 	--thematiq-app-menu-padding: 20px;
 	--thematiq-app-menu-border-color: var(--kvk-basis-color-default-border-subtle);
 	--thematiq-app-menu-radius: 8px;
+	--thematiq-app-menu-title-color: var(--kvk-basis-color-accent-1-color-default);
+	--thematiq-app-menu-title-size: 20px;
 	--thematiq-app-menu-shadow:
 		0 7px 14px
 			color-mix(
@@ -1682,15 +1684,6 @@ html {
 :root
 	body:not(#body-login)
 	.app-menu__popover-base
-	.thematiq-app-menu__title-row
-	h2.thematiq-app-menu__apps-title {
-	color: var(--kvk-basis-color-accent-1-color-default) !important;
-	font-size: 20px !important;
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
 	.thematiq-app-menu__heading
 	:is(h2, h3).thematiq-app-menu__title {
 	color: var(--kvk-basis-color-default-color-subtle) !important;
@@ -1759,9 +1752,8 @@ html {
 :root
 	body:not(#body-login)
 	.app-menu__popover-base
-	.thematiq-app-menu__title-row[data-thematiq-hint-place='title']
-	h2.thematiq-app-menu__apps-title {
-	margin: 0 !important;
+	.thematiq-app-menu__title-row[data-thematiq-hint-place='title'] {
+	--thematiq-app-menu-title-margin: 0;
 }
 
 /* THE HEADINGS (every kvk board): the heading face, Ciutadella, in petrol.

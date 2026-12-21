@@ -328,7 +328,9 @@ body:not(#body-login)
 }
 
 /* The "Apps" title at the top of the panel. The NL Design heading rule
- * sizes every h2 with id strength. */
+ * sizes every h2 with id strength. A set draws its own title with the
+ * --thematiq-app-menu-title-* tokens (margin, color, size, weight,
+ * line-height); the defaults are the board's title. */
 body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row {
 	grid-column: 1 / -1;
 }
@@ -337,11 +339,11 @@ body:not(#body-login)
 	.app-menu__popover-base
 	.thematiq-app-menu__title-row
 	h2.thematiq-app-menu__apps-title {
-	margin: 0 0 4px !important;
-	color: var(--color-main-text) !important;
-	font-size: 16px !important;
-	font-weight: 700 !important;
-	line-height: 1.2 !important;
+	margin: var(--thematiq-app-menu-title-margin, 0 0 4px) !important;
+	color: var(--thematiq-app-menu-title-color, var(--color-main-text)) !important;
+	font-size: var(--thematiq-app-menu-title-size, 16px) !important;
+	font-weight: var(--thematiq-app-menu-title-weight, 700) !important;
+	line-height: var(--thematiq-app-menu-title-line-height, 1.2) !important;
 }
 
 /* The Create row: round chips under a heading, above the footer. */

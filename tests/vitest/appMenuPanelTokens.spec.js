@@ -45,6 +45,21 @@ describe('the apps menu panel tokens', () => {
 		)
 	})
 
+	it('draws the "Apps" title from tokens with the board title as default', () => {
+		const title = decls(shared, 'h2.thematiq-app-menu__apps-title')
+		expect(title.margin).toBe('var(--thematiq-app-menu-title-margin, 0 0 4px)')
+		for (const [prop, token, fallback] of [
+			['color', 'color', 'var(--color-main-text)'],
+			['font-size', 'size', '16px'],
+			['font-weight', 'weight', '700'],
+			['line-height', 'line-height', '1.2'],
+		]) {
+			expect(title[prop]).toBe(
+				`var(--thematiq-app-menu-title-${token}, ${fallback})`,
+			)
+		}
+	})
+
 	it('rounds the popper with the same corner token', () => {
 		const inner = decls(shared, '.app-menu__popover-base .v-popper__inner')
 		expect(inner['border-radius']).toContain('--thematiq-app-menu-radius')
