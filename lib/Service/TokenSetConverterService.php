@@ -2720,11 +2720,7 @@ class TokenSetConverterService {
 		$kind = (string)($fallback['kind'] ?? '');
 
 		if ($kind === 'literal') {
-			return [
-				'value' => (string)($fallback['value'] ?? ''),
-				'source' => '(Nextcloud default)',
-				'reason' => 'nextcloud-default-used',
-			];
+			return $this->literalFallback(fallback: $fallback);
 		}
 
 		if ($kind === 'derive') {
@@ -2737,6 +2733,21 @@ class TokenSetConverterService {
 
 		return null;
 	}//end applyFallback()
+
+	/**
+	 * A `literal` fallback: the spec's value, marked as Nextcloud's own default.
+	 *
+	 * @param array<string, mixed> $fallback The fallback spec.
+	 *
+	 * @return array{value: string, source: string, reason: string} The value.
+	 */
+	private function literalFallback(array $fallback): array {
+		return [
+			'value' => (string)($fallback['value'] ?? ''),
+			'source' => '(Nextcloud default)',
+			'reason' => 'nextcloud-default-used',
+		];
+	}//end literalFallback()
 
 	/**
 	 * A `derive` fallback: the transform applied to a token already in the semantic layer.
