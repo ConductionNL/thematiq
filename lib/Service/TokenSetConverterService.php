@@ -2455,22 +2455,18 @@ class TokenSetConverterService {
 	 * @return array<string, mixed> The report entry; its value is null when no source is declared.
 	 */
 	private function declaredEntry(array $rule, ConversionRun $run): array {
+		$declared = $this->firstDeclaredSource(rule: $rule, input: $run->ruleInput);
+
 		$entry = [
-			'source' => '',
+			'source' => ($declared['source'] ?? ''),
 			'target' => (string)$rule['target'],
 			'action' => 'applied',
 			'reason' => null,
-			'value' => null,
+			'value' => ($declared['value'] ?? null),
 		];
 
 		if (isset($rule['reason']) === true) {
 			$entry['reason'] = (string)$rule['reason'];
-		}
-
-		$declared = $this->firstDeclaredSource(rule: $rule, input: $run->ruleInput);
-		if ($declared !== null) {
-			$entry['value'] = $declared['value'];
-			$entry['source'] = $declared['source'];
 		}
 
 		return $entry;

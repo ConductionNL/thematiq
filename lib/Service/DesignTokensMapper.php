@@ -694,20 +694,38 @@ class DesignTokensMapper {
 			return false;
 		}
 
+		$value = $this->typographyMemberValue(mapping: $mapping, member: $member);
+		if ($value === null) {
+			return false;
+		}
+
+		$mapping->declarations[$target] = $value;
+		return true;
+	}//end mapTypographyMember()
+
+	/**
+	 * A typography sub-property's serialized value, or null after recording why it was refused.
+	 *
+	 * @param DesignTokensMapping $mapping The outcome of the run so far.
+	 * @param TypographyMember $member The sub-property.
+	 *
+	 * @return string|null The value, or null when it was refused or its target is already set.
+	 */
+	private function typographyMemberValue(DesignTokensMapping $mapping, TypographyMember $member): ?string {
 		$result = $this->typographyMemberResult(member: $member);
 		if ($result['ok'] !== true) {
 			$mapping->errors[] = ['path' => $member->path, 'reason' => ($result['reason'] ?? 'unsupported-value-shape')];
-			return false;
+			return null;
 		}
 
+		$target = self::TYPOGRAPHY_SUBPROPERTY_TARGETS[$member->key];
 		if (isset($mapping->declarations[$target]) === true) {
 			$mapping->skipped[] = ['path' => $member->path, 'reason' => 'duplicate-target', 'detail' => $target];
-			return false;
+			return null;
 		}
 
-		$mapping->declarations[$target] = $result['value'];
-		return true;
-	}//end mapTypographyMember()
+		return $result['value'];
+	}//end typographyMemberValue()
 
 	/**
 	 * A typography sub-property serialized: only `fontFamily` has a serializer.
