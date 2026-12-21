@@ -90,13 +90,7 @@ class SetupActions {
 	public function apply(array $request, string $uid): array {
 		$choices = $this->request->check(request: $request);
 		$this->theme = ['follows' => false, 'applied' => [], 'missing' => []];
-		$parts = [
-			'licence' => fn () => $this->confirmLicence(choices: $choices, uid: $uid),
-			'house-style' => fn () => $this->switchSet(tokenSet: $choices['tokenSet']),
-			'nextcloud-theme' => fn () => $this->nextcloudTheme(tokenSet: $choices['tokenSet'], follows: $choices['nextcloudThemeFollows']),
-			'login-page' => fn () => $this->loginPage(style: $choices['loginStyle'], hideSlogan: $choices['hideSlogan']),
-			'apps-menu' => fn () => $this->appsMenu(menu: $choices['menu'], tokenSet: $choices['tokenSet']),
-		];
+		$parts = $this->partsOf(choices: $choices, uid: $uid);
 
 		['applied' => $applied, 'failed' => $failed] = $this->runParts(parts: $parts);
 		if ($failed === []) {
@@ -106,6 +100,24 @@ class SetupActions {
 
 		return ['applied' => $applied, 'failed' => $failed, 'completed' => ($failed === []), 'nextcloudTheme' => $this->theme];
 	}//end apply()
+
+	/**
+	 * The writes of the setup, keyed by part name.
+	 *
+	 * @param array<string, mixed> $choices The checked request.
+	 * @param string $uid The administrator applying it.
+	 *
+	 * @return array<string, callable(): bool> The writes keyed by part name.
+	 */
+	private function partsOf(array $choices, string $uid): array {
+		return [
+			'licence' => fn () => $this->confirmLicence(choices: $choices, uid: $uid),
+			'house-style' => fn () => $this->switchSet(tokenSet: $choices['tokenSet']),
+			'nextcloud-theme' => fn () => $this->nextcloudTheme(tokenSet: $choices['tokenSet'], follows: $choices['nextcloudThemeFollows']),
+			'login-page' => fn () => $this->loginPage(style: $choices['loginStyle'], hideSlogan: $choices['hideSlogan']),
+			'apps-menu' => fn () => $this->appsMenu(menu: $choices['menu'], tokenSet: $choices['tokenSet']),
+		];
+	}//end partsOf()
 
 	/**
 	 * Run every part of the setup; a part that throws is failed, the others still run.
