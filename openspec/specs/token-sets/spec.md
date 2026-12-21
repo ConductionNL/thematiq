@@ -181,6 +181,7 @@ The active token set MUST be stored in Nextcloud's `IConfig` and default to `nex
 The app MUST validate that a token set is valid (exists on filesystem, no path traversal) before accepting it as the active set.
 
 #### Scenario: Valid token set selected
+@e2e exclude covered by tests/Unit/Service/ActiveTokenSetServiceTest.php::testSwitchStoresAuditsAndReturnsThePreviousSet (phpunit)
 - GIVEN `css/tokens/utrecht.css` exists on the filesystem
 - WHEN `setTokenSet("utrecht")` is called
 - THEN `isValidTokenSet("utrecht")` MUST return `true`
@@ -305,12 +306,14 @@ The app MUST expose admin-only API endpoints for listing, getting, and setting t
 - AND token sets with theming metadata MUST include the `theming` object
 
 #### Scenario: Get current token set
+@e2e exclude covered by tests/Unit/CapabilitiesTest.php::testFullPayloadShapeForShippedSet and ::testDefaultConfigNoTokenSet (phpunit)
 - GIVEN the admin is authenticated
 - WHEN the public capability is read
 - THEN `nldesign.tokenSet.id` MUST be the current set id, the same id the admin dropdown shows
 - AND the default MUST be `"nextcloud"` if not configured
 
 #### Scenario: Set active token set
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerTest.php::testSetTokenSetAnswers and tests/Unit/Service/ActiveTokenSetServiceTest.php::testSwitchStoresAuditsAndReturnsThePreviousSet (phpunit)
 - GIVEN the admin is authenticated
 - AND the token set `denhaag` exists
 - WHEN `POST /apps/nldesign/settings/tokenset` is called with `tokenSet=denhaag`
@@ -421,6 +424,7 @@ Each token set MUST be associated with a design system that determines which CSS
 The app MUST provide an endpoint for previewing the resolved CSS values of a token set without applying it.
 
 #### Scenario: Valid token set preview
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerEndpointsTest.php::testAKnownPreviewEchoesTheIdWithTheResolvedMap (phpunit)
 - GIVEN the admin is authenticated
 - AND the token set "amsterdam" exists
 - WHEN `GET /apps/nldesign/settings/tokenset-preview/amsterdam` is called
@@ -428,6 +432,7 @@ The app MUST provide an endpoint for previewing the resolved CSS values of a tok
 - AND `resolved` MUST contain the CSS variable values that would result from applying this token set
 
 #### Scenario: Invalid token set preview returns 404
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerEndpointsTest.php::testAnUnknownPreviewIs404AndResolvesNothing (phpunit)
 - GIVEN the admin is authenticated
 - AND the token set "nonexistent" does NOT exist
 - WHEN `GET /apps/nldesign/settings/tokenset-preview/nonexistent` is called
