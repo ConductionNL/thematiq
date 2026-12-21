@@ -15,6 +15,7 @@ settings panel MUST offer "Download as design tokens" next to the token set drop
 selected set, and in each custom set row.
 
 #### Scenario: An administrator downloads a shipped set
+@e2e exclude covered by tests/Unit/Controller/DtcgExportControllerTest.php::testExportDtcgShippedSet (phpunit)
 - GIVEN an administrator on Settings > Administration > Theming
 - AND "Gemeente Amsterdam" is selected in the token set dropdown
 - WHEN the administrator clicks "Download as design tokens"
@@ -22,6 +23,7 @@ selected set, and in each custom set row.
 - AND the file MUST parse as JSON with at least one token carrying `$type` and `$value`
 
 #### Scenario: An administrator downloads a custom set from its row
+@e2e exclude covered by tests/Unit/Controller/DtcgExportControllerTest.php::testExportsACustomSetFromTheStore (phpunit)
 - GIVEN the custom set "Gemeente Voorbeeld" exists
 - WHEN the administrator clicks "Download as design tokens" in its row
 - THEN the browser MUST download `custom-gemeente-voorbeeld.tokens.json`
@@ -128,6 +130,7 @@ the original the same value, compared after lowercasing hex and expanding 3-digi
 names MAY be renamed by the converter's naming rules.
 
 #### Scenario: An administrator carries a set out and back in
+@e2e exclude covered by tests/Unit/Service/DesignTokensRoundTripTest.php::testShippedSetSurvivesTheRoundTrip (amsterdam row: every --nldesign-* declaration comes back equal through the DTCG writer and the upload converter) and ::testNoThematiqTokenIsSkipped (phpunit)
 - GIVEN an administrator downloads "Gemeente Amsterdam" as design tokens
 - WHEN the administrator uploads that file as a new custom set named "Amsterdam kopie"
 - THEN every `--nldesign-*` declaration of `css/tokens/custom-amsterdam-kopie.css` MUST equal the one in `css/tokens/amsterdam.css`

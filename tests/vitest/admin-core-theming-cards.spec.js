@@ -84,6 +84,35 @@ describe('Name and links', () => {
 		).toBe('Saved.')
 	})
 
+	it("saves the Legal notice link as Nextcloud's imprintUrl (Saving a link)", async () => {
+		await load(() =>
+			Promise.resolve({
+				ok: true,
+				json: () => Promise.resolve({ status: 'success' }),
+			}),
+		)
+		const imprint = document.createElement('input')
+		imprint.name = 'imprintUrl'
+		imprint.id = 'thematiq-core-imprintUrl'
+		imprint.value = 'https://www.zuiddrecht.nl/colofon'
+		imprint.setAttribute('data-saved', '')
+		document.getElementById('thematiq-core-links-form').prepend(imprint)
+		submit()
+		await settle()
+		await settle()
+
+		expect(global.fetch).toHaveBeenCalledTimes(1)
+		const [url, options] = global.fetch.mock.calls[0]
+		expect(url).toBe('/apps/theming/ajax/updateStylesheet')
+		expect(JSON.parse(options.body)).toEqual({
+			setting: 'imprintUrl',
+			value: 'https://www.zuiddrecht.nl/colofon',
+		})
+		expect(imprint.getAttribute('data-saved')).toBe(
+			'https://www.zuiddrecht.nl/colofon',
+		)
+	})
+
 	it('says nothing changed and sends nothing when no field changed', async () => {
 		await load(() => Promise.reject(new Error('no call expected')))
 		submit()

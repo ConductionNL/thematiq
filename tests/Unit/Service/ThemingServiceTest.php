@@ -505,6 +505,36 @@ class ThemingServiceTest extends TestCase {
 	}//end testApplyImagesPairsTheStoredFileWithItsMime()
 
 	/**
+	 * The background colour does not claim the mime slot when an image comes with it, and
+	 * applyImages() then writes the image's own detected mime type for the background slot.
+	 *
+	 * @spec openspec/specs/theming-sync/spec.md
+	 *
+	 * @return void
+	 */
+	public function testABackgroundImageWritesItsOwnMimeAfterTheColourLeftItAlone(): void {
+		file_put_contents($this->appDir . '/img/backgrounds/present.jpg', 'jpeg');
+		$this->imageManager->expects($this->once())
+			->method('updateImage')
+			->with('background', $this->appDir . '/img/backgrounds/present.jpg')
+			->willReturn('image/jpeg');
+
+		$written = [];
+		$this->themingDefaults->method('set')->willReturnCallback(
+			function (string $setting, string $value) use (&$written): void {
+				$written[$setting] = $value;
+			}
+		);
+
+		$params = ['background_color' => '#FFFFFF', 'background' => 'img/backgrounds/present.jpg'];
+		$this->service->applyColors(params: $params);
+		$this->assertArrayNotHasKey(key: 'backgroundMime', array: $written);
+
+		$this->service->applyImages(params: $params);
+		$this->assertSame(expected: 'image/jpeg', actual: ($written['backgroundMime'] ?? null));
+	}//end testABackgroundImageWritesItsOwnMimeAfterTheColourLeftItAlone()
+
+	/**
 	 * Core refuses an SVG favicon when Imagick cannot read SVG. That slot is left out and the other
 	 * slots are still written, so a change of set does not fail on an instance without Imagick.
 	 *
@@ -714,6 +744,31 @@ class ThemingServiceTest extends TestCase {
 		$this->assertContains(needle: 'logo', haystack: $undone);
 		$this->assertContains(needle: 'background', haystack: $undone);
 	}//end testResetToDefaultsUndoesEverySyncedSetting()
+
+	/**
+	 * A reset with nothing configured, and a second reset right after the first, both succeed:
+	 * every setting is undone each time and nothing throws.
+	 *
+	 * @spec openspec/specs/theming-sync/spec.md
+	 *
+	 * @return void
+	 */
+	public function testResetIsIdempotent(): void {
+		$calls = 0;
+		$this->themingDefaults->method('undo')->willReturnCallback(
+			function (string $setting) use (&$calls): string {
+				$calls++;
+
+				return '';
+			}
+		);
+
+		$first = $this->service->resetToDefaults();
+		$second = $this->service->resetToDefaults();
+
+		$this->assertSame(expected: $first, actual: $second);
+		$this->assertSame(expected: (2 * count(ThemingService::RESETTABLE)), actual: $calls);
+	}//end testResetIsIdempotent()
 
 	/**
 	 * The colours a reset lands on come from `BackgroundService`'s constants —

@@ -364,8 +364,8 @@ describe('zuidwaard: the palette', () => {
 		expect(LIGHT['--zuidwaard-color-sun']).toBe('#F28C28')
 		expect(LIGHT['--nldesign-color-accent']).toBe('#F28C28')
 		// The accent paints no interactive token.
-		for (const token of Object.keys(LIGHT).filter(
-			(name) => /button|link|primary|focus/.test(name) && !/light/.test(name),
+		for (const token of Object.keys(LIGHT).filter((name) =>
+			/button|link|primary|focus/.test(name),
 		)) {
 			expect(LIGHT[token].toUpperCase(), token).not.toContain('#F28C28')
 		}
@@ -449,6 +449,9 @@ describe('zuidwaard: every text pair reaches AA', () => {
 	})
 })
 
+/**
+ * @spec openspec/specs/zuidwaard-token-set/spec.md#the-dark-page-is-dark
+ */
 describe('zuidwaard: the dark workspace', () => {
 	it('sets only the sun badge in both dark scopes, and no colour in the light', () => {
 		// Outside the dark scopes the file holds geometry only (the login
@@ -536,6 +539,9 @@ describe('zuidwaard: the dark workspace', () => {
 	})
 })
 
+/**
+ * @spec openspec/specs/zuidwaard-token-set/spec.md#the-logo-box
+ */
 describe('zuidwaard: the logo on the login card', () => {
 	/**
 	 * The rule that sizes the login logo in a stylesheet: the one whose

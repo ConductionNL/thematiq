@@ -937,6 +937,8 @@ describe("workplace layout: every app's standard structures", () => {
 		expect(row.toString()).toMatch(/min-height: var\(--tq-row\) !important;/)
 		const title = leaf(/#app-sidebar-vue \.app-sidebar-header__mainname$/)
 		expect(title.toString()).toMatch(/font-size: 20px !important;/)
+		expect(title.toString()).toMatch(/font-weight: 700 !important;/)
+		expect(title.toString()).toMatch(/line-height: 26px !important;/)
 		for (const rule of rules) {
 			expect(rule.selector).not.toMatch(/#app-navigation(?![-\w])/)
 		}
@@ -948,6 +950,61 @@ describe("workplace layout: every app's standard structures", () => {
 				/^--nldesign-(color-accent|component-navigation)/,
 			)
 		})
+	})
+
+	it('draws list rows as one column with a hairline, the selected row in the light tint with a 3px primary edge', () => {
+		const row = leaf(/#content-vue\) \.list-item$/)
+		expect(row).toBeDefined()
+		const own = {}
+		row.each((node) => {
+			if (node.type === 'decl')
+				own[node.prop] = node.value + (node.important ? ' !important' : '')
+		})
+		expect(own['border-bottom']).toBe('1px solid var(--color-border)')
+		expect(own['border-radius']).toBe('0 !important')
+
+		const selected = leaf(
+			/\.list-item__wrapper--active \.list-item, \.list-item--active\)$/,
+		)
+		expect(selected).toBeDefined()
+		const marks = {}
+		selected.each((node) => {
+			if (node.type === 'decl')
+				marks[node.prop] = node.value + (node.important ? ' !important' : '')
+		})
+		expect(marks['box-shadow']).toBe(
+			'inset 3px 0 0 var(--color-primary-element)',
+		)
+		expect(marks['background-color']).toBe(
+			'var(--color-primary-element-light) !important',
+		)
+	})
+
+	it('takes the underline off rows only, so a link in running text keeps it', () => {
+		const off = []
+		for (const rule of rules) {
+			rule.each((node) => {
+				if (
+					node.type === 'decl'
+					&& /^(--nldesign-component-link-text-decoration|text-decoration(-line)?)$/.test(
+						node.prop,
+					)
+					&& /none/.test(node.value)
+				) {
+					off.push(rule.selector.replace(/\s+/g, ' '))
+				}
+			})
+		}
+		expect(off).toEqual([
+			'& :is(#app-navigation-vue .app-navigation-entry, .list-item, tr, .card)',
+		])
+		// No rule of the settings sheet takes the underline off a link in a section's text.
+		const settings = postcss.parse(read('css/workplace-apps/settings.css'))
+		const settingsOff = []
+		settings.walkDecls(/^text-decoration(-line)?$/, (decl) => {
+			if (/none/.test(decl.value)) settingsOff.push(decl.parent.selector)
+		})
+		expect(settingsOff).toEqual([])
 	})
 
 	it('drops the ring of a heading an app focuses itself under the pointer only', () => {
@@ -991,6 +1048,34 @@ describe("workplace layout: every app's standard structures", () => {
 			':where(body:not(#body-login)) :is(#content, #content-vue):has(#app-sidebar-vue)',
 		])
 		expect(section.toString()).not.toMatch(/\.app-(mail|deck|calendar|files)\b/)
+	})
+
+	it('unfolds the rail at once for keyboard focus, with no timer in the way', () => {
+		const rail = []
+		const inRailQuery = (node) => {
+			for (let up = node.parent; up; up = up.parent) {
+				if (
+					up.type === 'atrule'
+					&& up.params.replace(/\s+/g, ' ') === 'style(--thematiq-rail: 1)'
+				) {
+					return true
+				}
+			}
+			return false
+		}
+		section.walkRules((rule) => {
+			if (rule.selector.includes(':focus-within') && inRailQuery(rule)) {
+				rail.push(rule)
+			}
+		})
+		expect(rail.length).toBeGreaterThan(0)
+		rail.forEach((rule) => {
+			const unfold = rule.nodes.filter(
+				(node) => node.prop === '--thematiq-rail',
+			)
+			expect(unfold.map((node) => node.value.trim())).toEqual(['0'])
+			expect(rule.toString()).not.toMatch(/animation|transition/)
+		})
 	})
 })
 

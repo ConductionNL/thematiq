@@ -9,6 +9,7 @@ An organisation marks the fleet's AI assistant as the one it sanctioned: themati
 Settings > Administration > Theming MUST offer an AI assistant block with a toggle for the approved mark, an organisation name that defaults to the email footer organisation name, and a logo that defaults to the active house style logo. The mark MUST be off by default. The app MUST refuse to turn it on while the organisation name is empty.
 
 #### Scenario: An administrator turns on the approved mark
+@e2e exclude covered by tests/vitest/admin-assistant-mark.spec.js::turns the mark on and previews it with the logo and its alternative text (vitest) and tests/Unit/Service/AssistantMarkServiceTest.php::testOnWithDefaults (phpunit)
 
 
 - GIVEN an administrator on Settings > Administration > Theming with the email footer organisation "Gemeente Voorbeeld"

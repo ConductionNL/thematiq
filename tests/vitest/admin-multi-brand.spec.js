@@ -190,6 +190,80 @@ describe('admin.js multi-brand sources', () => {
 		)
 	})
 
+	it('puts the two imported brand sets in the token set dropdown without a reload, and none for the unticked one', async () => {
+		buildDom()
+		document
+			.getElementById('nldesign-settings')
+			.insertAdjacentHTML(
+				'beforeend',
+				'<select id="nldesign-token-set-select"><option value="nextcloud">Nextcloud (Base)</option></select>',
+			)
+		const reload = vi.fn()
+		const originalLocation = window.location
+		Object.defineProperty(window, 'location', {
+			configurable: true,
+			value: { ...originalLocation, reload },
+		})
+		const IMPORTED = [
+			{ id: 'nextcloud', name: 'Nextcloud (Base)' },
+			{
+				id: 'custom-voorbeeld-noord',
+				name: 'Gemeente Voorbeeld: Noord',
+				custom: true,
+			},
+			{
+				id: 'custom-voorbeeld-zuid',
+				name: 'Gemeente Voorbeeld: Zuid',
+				custom: true,
+			},
+		]
+		routeBy((url, method, body) => {
+			if (url.indexOf('/settings/tokensets/upload') !== -1) {
+				const brands = body.getAll('brands[]')
+				return brands.length === 0
+					? { data: { multiBrand: true, stored: false, brands: BRANDS } }
+					: {
+							data: {
+								multiBrand: true,
+								stored: true,
+								sourceId: 'voorbeeld',
+								sets: brands.map((b) => ({ brand: b })),
+							},
+						}
+			}
+			if (url.indexOf('/settings/tokensets') !== -1 && method === 'GET') {
+				return { data: { tokenSets: IMPORTED } }
+			}
+			return { data: {} }
+		})
+		try {
+			await loadAdminScript()
+			document.getElementById('nldesign-upload-name').value =
+				'Gemeente Voorbeeld'
+			await selectUploadFile('three-themes.tokens.json', '{}')
+			const picker = document.querySelector('.nldesign-brand-picker')
+			picker.querySelectorAll('input[type="checkbox"]')[2].checked = false
+			document
+				.getElementById('nldesign-brand-picker-dialog')
+				.querySelector('.nldesign-brand-import')
+				.click()
+			await flush()
+
+			const names = [
+				...document.getElementById('nldesign-token-set-select').options,
+			].map((option) => option.textContent)
+			expect(names).toContain('Gemeente Voorbeeld: Noord')
+			expect(names).toContain('Gemeente Voorbeeld: Zuid')
+			expect(names.some((name) => /centrum/i.test(name))).toBe(false)
+			expect(reload).not.toHaveBeenCalled()
+		} finally {
+			Object.defineProperty(window, 'location', {
+				configurable: true,
+				value: originalLocation,
+			})
+		}
+	})
+
 	it('imports nothing on cancel', async () => {
 		buildDom()
 		let calls = 0

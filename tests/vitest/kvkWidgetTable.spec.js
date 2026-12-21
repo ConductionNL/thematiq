@@ -106,4 +106,23 @@ describe('kvk table card', () => {
 		})
 		expect(found).toBe('0')
 	})
+
+	it('rules the first row of a card without a drawn head, so a hidden head gets the rule and a drawn head none', () => {
+		const ruled = []
+		postcss.parse(kvk).walkRules((rule) => {
+			rule.walkDecls('border-top', (decl) => {
+				if (
+					rule.selector.includes('.cn-widget-wrapper__content:not(')
+					&& rule.selector.includes(
+						'thead:not(.cn-data-table__hidden-head) th',
+					)
+				) {
+					ruled.push(decl.value.replace(/\s+/g, ' '))
+				}
+			})
+		})
+		expect(ruled).toEqual([
+			'var(--cn-widget-body-rule-width, 1px) solid var(--kvk-basis-color-default-bg-subtle)',
+		])
+	})
 })

@@ -12,6 +12,7 @@ The pure logic units of the admin page MUST have dedicated Vitest unit tests tha
 `npm run lint` MUST run ESLint over the shipped JavaScript; it MUST NOT be a message that exits 0.
 
 #### Scenario: escapeHtml neutralizes script-injection input
+@e2e exclude covered by tests/vitest/admin.spec.js::renders a script-carrying value as inert text in the theming dialog (vitest)
 
 - GIVEN the string `<script>alert(1)</script>`
 - WHEN `escapeHtml()` is called with that string
@@ -19,6 +20,7 @@ The pure logic units of the admin page MUST have dedicated Vitest unit tests tha
 - AND the returned string, when inserted into `innerHTML`, MUST render as inert text
 
 #### Scenario: Disabled-apps payload reflects unchecked checkboxes only
+@e2e exclude covered by tests/vitest/admin.spec.js::lists exactly the unchecked apps, in order, and never a checked one and tests/vitest/admin.spec.js::posts the unchecked apps as the exclusion list (vitest)
 
 - GIVEN a set of app checkbox states where some are checked (themed) and some are unchecked
   (excluded)

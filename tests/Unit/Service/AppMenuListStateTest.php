@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\AppMenuExternalApp;
 use OCA\Thematiq\Service\AppMenuListState;
 use OCA\Thematiq\Service\AppMenuOrder;
 use OCA\Thematiq\Service\AppMenuSettings;
@@ -105,6 +106,33 @@ final class AppMenuListStateTest extends TestCase {
 		);
 		$this->assertArrayNotHasKey(key: 'external', array: $hidden);
 	}//end testWithoutAUrlGeneratorAnUploadedIconHasNoAddress()
+
+	/**
+	 * Keycloak with the line shield: the tile carries the shield outline and is drawn as a line;
+	 * the filled shield stays filled.
+	 *
+	 * @return void
+	 */
+	public function testALineShieldTileCarriesTheOutlineDrawnAsALine(): void {
+		$state = $this->state(
+			apps: [
+				[
+					'id' => 'keycloak', 'visible' => true, 'title' => 'Keycloak', 'payoff' => 'Sign-in', 'url' => 'https://sso.example',
+					'icon' => ['library' => 'shield-line'],
+				],
+				['id' => 'vault', 'visible' => true, 'title' => 'Vault', 'payoff' => '', 'url' => 'https://vault.example', 'icon' => ['library' => 'shield']],
+			],
+			urls: null
+		);
+
+		[$keycloak, $vault] = $state['external']['apps'];
+		$this->assertSame(expected: 'external-keycloak', actual: $keycloak['key']);
+		$this->assertSame(expected: AppMenuExternalApp::LINE_ICONS['shield-line'], actual: $keycloak['icon']);
+		$this->assertTrue(condition: $keycloak['stroke']);
+		$this->assertSame(expected: AppMenuExternalApp::icons()['shield'], actual: $vault['icon']);
+		$this->assertNotSame(expected: $keycloak['icon'], actual: $vault['icon']);
+		$this->assertFalse(condition: $vault['stroke']);
+	}//end testALineShieldTileCarriesTheOutlineDrawnAsALine()
 
 	/**
 	 * A title and payoff written per language are listed in the request's language.

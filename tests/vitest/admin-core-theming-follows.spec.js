@@ -11,6 +11,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import layerSwap from '../../js/lib/layerSwap.js'
 
 function installInitialState(state) {
 	global.OCP = Object.assign(global.OCP || {}, {
@@ -92,7 +93,7 @@ async function loadAdminScript() {
 	await flush()
 }
 
-function buildDom(follows) {
+function buildDom(follows, extraSets = []) {
 	installInitialState({
 		coreThemingFollows: follows,
 		tokenSets: [
@@ -102,6 +103,7 @@ function buildDom(follows) {
 				design_system: 'nldesign',
 				theming: { primary_color: '#00589f' },
 			},
+			...extraSets,
 		],
 		currentTokenSet: 'nextcloud',
 		activePreview: null,
@@ -112,6 +114,7 @@ function buildDom(follows) {
 			<select id="nldesign-token-set-select" name="nldesign-token-set">
 				<option value="nextcloud" data-design-system="none" selected>Nextcloud (default)</option>
 				<option value="epe" data-design-system="nldesign">Gemeente Epe</option>
+				${extraSets.map((set) => `<option value="${set.id}" data-design-system="nldesign">${set.name}</option>`).join('')}
 			</select>
 			<span id="nldesign-design-system-badge"></span>
 			<input type="checkbox" role="switch" id="thematiq-core-theming-follows">
@@ -121,9 +124,9 @@ function buildDom(follows) {
 	`
 }
 
-async function boot(follows, tokenSetAnswer, postLog) {
+async function boot(follows, tokenSetAnswer, postLog, extraSets = []) {
 	installGlobals()
-	buildDom(follows)
+	buildDom(follows, extraSets)
 	installFetchRouter(
 		[
 			// No apply-diff preview: saveTokenSet() runs directly, and the theming sync
@@ -155,9 +158,9 @@ async function boot(follows, tokenSetAnswer, postLog) {
 	await loadAdminScript()
 }
 
-async function chooseEpe() {
+async function chooseEpe(id = 'epe') {
 	const select = document.getElementById('nldesign-token-set-select')
-	select.value = 'epe'
+	select.value = id
 	select.dispatchEvent(new window.Event('change', { bubbles: true }))
 	await flush(30)
 }
@@ -199,6 +202,85 @@ describe('admin.js: keep the Nextcloud theme in line with the set', () => {
 		).toBe('The Nextcloud theme followed the set.')
 	})
 
+	/**
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#user-confirms-update
+	 */
+	it('Update theme posts the differing values, refreshes core theming in place and says so', async () => {
+		const postLog = []
+		const reload = vi.fn()
+		const location = window.location
+		Object.defineProperty(window, 'location', {
+			configurable: true,
+			value: { ...location, reload },
+		})
+		document.head.innerHTML =
+			'<link rel="stylesheet" href="/apps/theming/theme/default.css?plain=1&v=old">'
+		window.NldesignLayerSwap = layerSwap
+		await boot(
+			false,
+			{ status: 'ok', tokenSet: 'epe', nextcloudFollowed: false },
+			postLog,
+		)
+		await chooseEpe()
+
+		const overlay = document.getElementById('nldesign-theming-dialog-overlay')
+		expect(overlay).not.toBeNull()
+		overlay.querySelector('.nldesign-dialog-confirm').click()
+		await flush(30)
+
+		const sync = postLog.filter(
+			(entry) =>
+				entry.url.indexOf('/settings/theming') !== -1
+				&& entry.method === 'POST',
+		)
+		expect(sync).toHaveLength(1)
+		expect(new URLSearchParams(sync[0].body).get('primary_color')).toBe(
+			'#00589f',
+		)
+		expect(
+			document.head.querySelector('link').getAttribute('href'),
+		).not.toContain('v=old')
+		expect(
+			OC.Notification.showTemporary.mock.calls.map((call) => call[0]),
+		).toContain('Nextcloud theming updated.')
+		expect(reload).not.toHaveBeenCalled()
+		expect(document.getElementById('nldesign-theming-dialog-overlay')).toBeNull()
+
+		Object.defineProperty(window, 'location', {
+			configurable: true,
+			value: location,
+		})
+		delete window.NldesignLayerSwap
+		document.head.innerHTML = ''
+	})
+
+	/**
+	 * @spec openspec/specs/admin-settings/spec.md#admin-selects-a-different-token-set
+	 */
+	it('a different set from the dropdown is saved, repaints the preview and offers the theming sync', async () => {
+		const postLog = []
+		await boot(
+			false,
+			{ status: 'ok', tokenSet: 'epe', nextcloudFollowed: false },
+			postLog,
+		)
+		const preview = document.getElementById('nldesign-preview')
+		expect(preview.style.getPropertyValue('--prev-primary')).not.toBe('#00589f')
+		await chooseEpe()
+
+		const saves = postLog.filter(
+			(entry) =>
+				entry.url.indexOf('/settings/tokenset') !== -1
+				&& entry.method === 'POST',
+		)
+		expect(saves).toHaveLength(1)
+		expect(JSON.parse(saves[0].body)).toEqual({ tokenSet: 'epe' })
+		expect(preview.style.getPropertyValue('--prev-primary')).toBe('#00589f')
+		expect(
+			document.getElementById('nldesign-theming-dialog-overlay'),
+		).not.toBeNull()
+	})
+
 	it('still asks with the theming sync dialog while it is off', async () => {
 		await boot(false, {
 			status: 'ok',
@@ -210,5 +292,73 @@ describe('admin.js: keep the Nextcloud theme in line with the set', () => {
 		expect(
 			document.getElementById('nldesign-theming-dialog-overlay'),
 		).not.toBeNull()
+	})
+
+	it('turned off, stores off and asks with the theming sync dialog on the next change of set', async () => {
+		const posts = []
+		await boot(
+			true,
+			{ status: 'ok', tokenSet: 'epe', nextcloudFollowed: false },
+			posts,
+		)
+		const toggle = document.getElementById('thematiq-core-theming-follows')
+		toggle.checked = false
+		toggle.dispatchEvent(new window.Event('change', { bubbles: true }))
+		await flush()
+
+		const post = posts.find(
+			(p) => p.url.indexOf('/settings/core-theming-follows') !== -1,
+		)
+		expect(post).toBeDefined()
+		expect(JSON.parse(post.body)).toEqual({ follows: false })
+
+		await chooseEpe()
+		expect(
+			document.getElementById('nldesign-theming-dialog-overlay'),
+		).not.toBeNull()
+	})
+
+	it("offers an uploaded set's primary colour in the theming sync dialog, and syncs it as for a shipped set", async () => {
+		// The theming the upload derived from --nldesign-color-primary
+		// (CustomTokenSetServiceTest::testStoreWritesFileAndManifest).
+		const uploaded = {
+			id: 'custom-gemeente-voorbeeld',
+			name: 'Gemeente Voorbeeld',
+			design_system: 'nldesign',
+			custom: true,
+			theming: { primary_color: '#007bc7' },
+		}
+		const syncOf = async (id) => {
+			const posts = []
+			await boot(
+				false,
+				{ status: 'ok', tokenSet: id, nextcloudFollowed: false },
+				posts,
+				[uploaded],
+			)
+			await chooseEpe(id)
+			const dialog = document.getElementById('nldesign-theming-dialog-overlay')
+			expect(dialog, id).not.toBeNull()
+			const offered = dialog.textContent
+			dialog.querySelector('.nldesign-dialog-confirm').click()
+			await flush(30)
+			const sync = posts.find(
+				(p) =>
+					p.method === 'POST' && p.url.indexOf('/settings/theming') !== -1,
+			)
+			expect(sync, id).toBeDefined()
+			document.body.innerHTML = ''
+			return { offered, body: new URLSearchParams(sync.body) }
+		}
+
+		const custom = await syncOf('custom-gemeente-voorbeeld')
+		expect(custom.offered.toLowerCase()).toContain('#007bc7')
+		expect(custom.body.get('primary_color')).toBe('#007bc7')
+
+		const shipped = await syncOf('epe')
+		expect([...custom.body.keys()].sort()).toEqual(
+			[...shipped.body.keys()].sort(),
+		)
+		expect(shipped.body.get('primary_color')).toBe('#00589f')
 	})
 })

@@ -16,5 +16,6 @@ the centred default, so the greeting starts where board kvk/Dashboard draws it.
 - THEN the greeting heading's text top is 139px from the top of the page
 
 #### Scenario: a band with figures
+@e2e exclude covered by tests/vitest/kvkWidgetCards.spec.js::opens the greeting heading 10px lower in its cell, not a band with figures (vitest)
 - GIVEN a title widget with figures (kvk/LpStart)
 - THEN its position is unchanged

@@ -87,21 +87,25 @@ The system MUST provide a `POST /settings/theming` endpoint that updates Nextclo
 - AND no files SHALL be uploaded
 
 ### Requirement: Confirmation Dialog After Token Set Change
-The system MUST display the confirmation dialog after a token set with theming metadata has been
-saved, whichever path saved it: the apply dialog's confirm (token diffs present), `saveTokenSet()`
-(no token diffs), and publish mode for both. It MUST show only the fields that differ.
+The system MUST offer the theming sync after a token set with theming metadata has been saved,
+whichever path saved it: as the theming section of the apply dialog when that dialog is shown
+(token diffs present), as the standalone dialog after `saveTokenSet()` (no token diffs), and in
+publish mode for both. It MUST show only the fields that differ.
 
 #### Scenario: Dialog reached after the apply dialog
+@e2e exclude the jsdom run drives admin.js's own apply flow end to end; tests/vitest/admin-apply-top-bar-reload.spec.js (vitest, 'runs the theming sync from the apply confirm itself') asserts the order of the requests, that no second dialog opens and that the page does not reload.
 - GIVEN the admin selects a set with theming metadata whose tokens differ from the current values
-- WHEN the apply dialog opens and the admin confirms it
+- WHEN the apply dialog opens and the admin confirms it with its theming section ticked
 - THEN the overrides MUST be written, the set saved and applied to the page
-- AND the theming-sync dialog MUST then open for the same set
+- AND the theming sync MUST then run for the same set from that same confirm (see "The Sync Rides
+  On The Apply Confirm"); no second dialog opens
 - AND no page reload MUST occur between the two
 
 #### Scenario: Dialog reached from publish
+@e2e exclude proven by tests/vitest/admin-apply-top-bar-reload.spec.js (vitest, 'publishing a preview runs the theming sync'), which publishes a preview through admin.js and asserts the sync request follows the publish with no second dialog.
 - GIVEN an active preview of a set with theming metadata
-- WHEN the admin publishes and confirms the apply dialog
-- THEN the theming-sync dialog MUST open for the published set
+- WHEN the admin publishes and confirms the apply dialog with its theming section ticked
+- THEN the theming sync MUST run for the published set from that same confirm
 
 #### Scenario: Dialog shown for token set with theming metadata
 - GIVEN the admin selects a token set that has a `theming` object and no token diffs
@@ -110,12 +114,14 @@ saved, whichever path saved it: the apply dialog's confirm (token diffs present)
 - AND only fields that differ between current and proposed SHALL be displayed
 
 #### Scenario: Dialog not shown for token set without theming metadata
+@e2e exclude covered by tests/vitest/themingPlan.spec.js::offers nothing for a design-system set that declares no theming (vitest; js/admin.js opens no dialog for an empty plan)
 - GIVEN the admin selects a token set without a `theming` object
 - WHEN the token set is saved successfully
 - THEN no dialog SHALL appear
 - AND the token set change SHALL complete normally
 
 #### Scenario: Dialog not shown when values already match
+@e2e exclude covered by tests/vitest/themingPlan.spec.js (vitest)
 - GIVEN the admin selects a token set whose theming values already match Nextcloud's current values
 - WHEN the token set is saved successfully
 - THEN no dialog SHALL appear
@@ -137,6 +143,7 @@ The confirmation dialog MUST list every Nextcloud theming setting that differs i
 The dialog MUST provide Cancel and Update actions. Confirming MUST refresh the page's styles in place rather than reloading. When the dialog was offered for a set that changes the top bar's scripts, the page MUST reload once the dialog closes, whichever action closed it, and carry the theming result with the apply result (`token-set-apply-dialog` "The Page Reloads When The New Set Changes The Top Bar").
 
 #### Scenario: User confirms update
+@e2e exclude a sync changes core theming for every other test on the shared instance; tests/vitest/admin-core-theming-follows.spec.js (vitest, 'Update theme posts the differing values') drives the standalone dialog through admin.js and asserts the request, the bumped `/apps/theming/` stylesheet, the notification and that nothing reloads; tests/vitest/admin-core-theming-panel.spec.js proves the panel fields take the synced values.
 - GIVEN the dialog is displayed for a set whose top bar scripts are the page's
 - WHEN the admin clicks "Update theme"
 - THEN `POST /settings/theming` SHALL be called with all differing theming values
@@ -146,6 +153,7 @@ The dialog MUST provide Cancel and Update actions. Confirming MUST refresh the p
 - AND the page MUST NOT reload
 
 #### Scenario: User confirms update for a set with another top bar
+@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::waits for the theming offer: reloads with its result when confirmed (vitest)
 - GIVEN the dialog is displayed after applying a set that changes the top bar's scripts
 - WHEN the admin clicks "Update theme"
 - THEN `POST /settings/theming` SHALL be called with all differing theming values
@@ -183,22 +191,26 @@ in core theming is customised. It MUST NOT show the current logo as the proposed
 set has no logo, and "unchanged" is wrong for stock.
 
 #### Scenario: Switching from OpenWOO to stock
+@e2e exclude a reset changes core theming for every other test on the shared instance; tests/vitest/admin-apply-top-bar-reload.spec.js (vitest, 'switching to stock with no token changes opens the reset dialog') asserts the rows, the single `reset=1` request, the bumped `/apps/theming/` stylesheet and that nothing reloads.
 - GIVEN OpenWOO's colours and logo were synced and the admin selects `nextcloud`
-- WHEN the apply dialog is confirmed
+- AND the token preview has nothing to change, so no apply dialog is shown (with token changes the
+  reset rides on the apply dialog instead, see "Switching to stock with token changes")
+- WHEN the set is saved
 - THEN the reset dialog SHALL open, showing OpenWOO's wordmark under "Current" and Nextcloud's
   logo under "Proposed", with rows for primary colour, background colour and logo
 - AND confirming SHALL undo all of them and re-request core's theme stylesheets, so the header
   shows Nextcloud's logo and `#00679e` without a reload
 
 #### Scenario: Nothing to reset
+@e2e exclude covered by tests/vitest/themingPlan.spec.js::offers nothing when core is already stock (vitest; js/admin.js opens no dialog for an empty plan)
 - GIVEN core theming has no colours and no custom images
 - WHEN the admin selects `nextcloud`
 - THEN no dialog SHALL open
 
 ### Requirement: The Sync Rides On The Apply Confirm
 When the apply dialog is shown, the theming sync MUST be a section of that dialog — a checkbox,
-checked by default, reading "Also update Nextcloud theming (login page, e-mails, mobile apps)"
-(or "Also reset Nextcloud theming to its defaults …" for the stock set) above the same
+checked by default, reading "Also update the Nextcloud theme" (or "Also reset the Nextcloud
+theme to the default" for the stock set), with a hint naming where it shows, above the same
 Setting / Current / Proposed rows the standalone dialog shows — and confirming the apply dialog
 MUST run the sync when the box is checked. A second modal MUST NOT open after the apply dialog.
 The standalone dialog MUST remain for the path where the apply dialog has no token changes to
@@ -219,9 +231,10 @@ one shared computation so they cannot disagree.
 - THEN the set SHALL be applied and core theming SHALL be left untouched
 
 #### Scenario: Switching to stock with token changes
+@e2e exclude a reset changes core theming for every other test on the shared instance; tests/vitest/admin-apply-top-bar-reload.spec.js (vitest, 'switching to stock offers the reset in the apply dialog') asserts the section, its rows and the `reset=1` request after the swap, with no second dialog.
 - GIVEN OpenWOO's colours and logo are synced and the admin selects `nextcloud`
 - WHEN the apply dialog opens
-- THEN the section SHALL read "Also reset Nextcloud theming to its defaults …" with rows for the
+- THEN the section SHALL read "Also reset the Nextcloud theme to the default" with rows for the
   customised values
 - AND confirming SHALL call `POST /settings/theming` with `reset=1` after the swap
 
@@ -244,12 +257,14 @@ nothing differs, no dialog and no section MUST appear.
 - AND no request MUST be made to `POST /settings/theming`
 
 #### Scenario: A set whose logo is not the one in place
+@e2e exclude covered by tests/vitest/themingPlan.spec.js::offers the logo when the one in place is not the file the set ships (vitest)
 - GIVEN `synced_logo` is `img/logos/amsterdam.svg` and the selected set ships
   `img/logos/custom-openwoo.svg`
 - WHEN the set is applied
 - THEN the logo MUST be offered
 
 #### Scenario: A reset forgets what was synced
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testResetUndoesTheSyncAndForgetsTheSyncedImages (phpunit)
 - GIVEN a logo was synced and `POST /settings/theming` with `reset=1` is called
 - THEN `synced_logo` MUST be cleared, so the next set's logo is offered again
 
@@ -262,16 +277,19 @@ changes with every Nextcloud build), and MUST set the text colour by the same
 perceived-brightness rule core uses, so a light colour does not leave white text on white.
 
 #### Scenario: Primary picker after a sync
+@e2e exclude covered by tests/vitest/admin-core-theming-panel.spec.js::rebinds the compiled v-bind custom property, so the picker button changes colour (vitest)
 - GIVEN core's primary picker shows `#00679e` on a blue button
 - WHEN `#23845c` is synced
 - THEN the button's computed `background-color` MUST be `rgb(35, 132, 92)`
 - AND its computed `color` MUST be white, and its label `#23845c`
 
 #### Scenario: A light colour keeps its label legible
+@e2e exclude covered by tests/vitest/admin-core-theming-panel.spec.js::puts black text on a light colour, as core would (vitest)
 - GIVEN `#ffffff` is synced to the background picker
 - THEN the button's computed `color` MUST be black
 
 #### Scenario: After a reset
+@e2e exclude covered by tests/vitest/admin-core-theming-panel.spec.js::falls back to core defaults when a reset emptied the values (vitest)
 - GIVEN the values were deleted by a reset, so the snapshot returns empty strings
 - THEN the pickers MUST show core's defaults (`default_primary_color`), not blank
 

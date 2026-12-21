@@ -123,6 +123,21 @@ describe("the light workplace draws Zuiddrecht's keyboard ring", () => {
 		expect(selector).toContain('body .button-vue.button-vue:focus-visible')
 	})
 
+	it('leaves another set its own ring: rijkshuisstijl names no ring token and no Zuiddrecht blue, so the shared rule falls back as before', () => {
+		for (const file of [
+			'css/tokens/rijkshuisstijl.css',
+			'css/token-overrides/rijkshuisstijl.css',
+		]) {
+			const css = read(file)
+			expect(css, file).not.toMatch(/--nldesign-color-focus-ring\s*:/)
+			expect(css, file).not.toMatch(/--nldesign-focus-ring-color\s*:/)
+			expect(css, file).not.toMatch(/#3669a5/i)
+		}
+		// The Zuiddrecht blue lives in the zuiddrecht set only, never in the
+		// shared layout sheet that every light workplace set loads.
+		expect(read('css/workplace-layout.css')).not.toMatch(/#3669a5/i)
+	})
+
 	it("writes no colour literal in the layout sheet's ring rule", () => {
 		expect(ringRules()[0].value).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i)
 	})
