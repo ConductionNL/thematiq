@@ -84,9 +84,9 @@ class AppMenuListState {
 		$state = $this->personState(userId: $user?->getUID(), l: $l);
 		$state['admin'] = ($user !== null && $this->groups?->isAdmin($user->getUID()) === true);
 
-		$walkthrough = $this->walkthroughState(settings: ($state['settings'] ?? []), userId: $user?->getUID(), l: $l);
+		$walkthrough = $this->walkthroughState(settings: ($state['settings'] ?? []), userId: $user?->getUID());
 		if ($walkthrough !== null) {
-			$state['walkthrough'] = $walkthrough;
+			$state['walkthrough'] = array_merge($walkthrough, self::replayLabels(l: $l));
 		}
 
 		$state['labels'] = self::labels(l: $l);
@@ -224,30 +224,39 @@ class AppMenuListState {
 	}//end pinLabels()
 
 	/**
-	 * The apps menu tour's state: only with the workplace menu, which the classic style does not draw.
+	 * The tour's stored state for the person, unless the menu is the classic one or there is no tour.
 	 *
 	 * @param array<string, mixed> $settings The effective menu settings.
 	 * @param string|null $userId The signed-in person.
-	 * @param IL10N $l The language of this request.
 	 *
-	 * @return array<string, string>|null `seen`, `progress`, `appVersion`, `replayLabel` and `replayDiscard`, or null.
+	 * @return array<string, string>|null `seen`, `progress` and `appVersion`, or null.
 	 *
 	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-the-tour-starts-on-the-first-open-of-the-apps-menu-req-tqwt-002
 	 */
-	private function walkthroughState(array $settings, ?string $userId, IL10N $l): ?array {
+	private function walkthroughState(array $settings, ?string $userId): ?array {
 		$style = ($settings['style'] ?? AppMenuSettings::DEFAULTS['style']);
 		if ($this->walkthrough === null || $style === 'classic') {
 			return null;
 		}
 
-		return array_merge(
-			$this->walkthrough->state(userId: $userId),
-			[
-				'replayLabel' => $l->t('Replay walkthrough'),
-				'replayDiscard' => $l->t('Drop your unsaved changes and start the walkthrough?'),
-			]
-		);
+		return $this->walkthrough->state(userId: $userId);
 	}//end walkthroughState()
+
+	/**
+	 * The labels of the walkthrough's replay button and its discard question.
+	 *
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<string, string> `replayLabel` and `replayDiscard`.
+	 *
+	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-the-tour-starts-on-the-first-open-of-the-apps-menu-req-tqwt-002
+	 */
+	private static function replayLabels(IL10N $l): array {
+		return [
+			'replayLabel' => $l->t('Replay walkthrough'),
+			'replayDiscard' => $l->t('Drop your unsaved changes and start the walkthrough?'),
+		];
+	}//end replayLabels()
 
 	/**
 	 * The external apps section with the visible apps an administrator or the person added.

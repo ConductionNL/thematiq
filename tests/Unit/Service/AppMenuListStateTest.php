@@ -17,6 +17,7 @@ use OCA\Thematiq\Service\AppMenuExternalApp;
 use OCA\Thematiq\Service\AppMenuListState;
 use OCA\Thematiq\Service\AppMenuOrder;
 use OCA\Thematiq\Service\AppMenuSettings;
+use OCA\Thematiq\Service\WalkthroughPreferences;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
@@ -152,4 +153,46 @@ final class AppMenuListStateTest extends TestCase {
 		$this->assertSame(expected: ['Records system', "the ministry's archive"], actual: [$english['label'], $english['line']]);
 		$this->assertSame(expected: ['Documentair systeem', 'archief van het ministerie'], actual: [$dutch['label'], $dutch['line']]);
 	}//end testWordsPerLanguageAreListedInTheRequestsLanguage()
+
+	/**
+	 * The tour's stored state travels with the labels of its replay button, but only for a menu that
+	 * is not the classic one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-the-tour-starts-on-the-first-open-of-the-apps-menu-req-tqwt-002
+	 */
+	public function testTheTourStateCarriesTheReplayLabelsExceptInTheClassicMenu(): void {
+		$tour = $this->createMock(originalClassName: WalkthroughPreferences::class);
+		$tour->method('state')->willReturn(['seen' => '1.0', 'progress' => '', 'appVersion' => '2.0']);
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$l = $this->createMock(originalClassName: IL10N::class);
+		$l->method('t')->willReturnArgument(0);
+		$l->method('getLanguageCode')->willReturn('en');
+
+		$states = [];
+		foreach (['workplace', 'classic'] as $style) {
+			$settings = $this->createMock(originalClassName: AppMenuSettings::class);
+			$settings->method('effective')->willReturn(['order' => [], 'pinned' => [], 'externalApps' => [], 'style' => $style]);
+			$states[$style] = (new AppMenuListState(
+				order: $this->createMock(originalClassName: AppMenuOrder::class),
+				userSession: $session,
+				settings: $settings,
+				walkthrough: $tour
+			))->state(l: $l);
+		}
+
+		$this->assertSame(
+			expected: [
+				'seen' => '1.0',
+				'progress' => '',
+				'appVersion' => '2.0',
+				'replayLabel' => 'Replay walkthrough',
+				'replayDiscard' => 'Drop your unsaved changes and start the walkthrough?',
+			],
+			actual: $states['workplace']['walkthrough']
+		);
+		$this->assertArrayNotHasKey(key: 'walkthrough', array: $states['classic']);
+	}//end testTheTourStateCarriesTheReplayLabelsExceptInTheClassicMenu()
 }//end class
