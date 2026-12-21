@@ -26,12 +26,13 @@ const TILE = `${MENU} .app-menu__grid[data-thematiq-app-menu] > a.app-item`
 
 describe('the KVK apps menu', () => {
 	it('is a 760px panel with 8px corners and a grey edge', () => {
-		const panel = block(kvk, `${MENU} .app-menu__popover`)
-		expect(panel).toMatch(/width: 760px;/)
-		expect(panel).toMatch(/padding: 20px;/)
-		expect(panel).toMatch(/border-radius: 8px;/)
+		// Token values only: css/app-menu.css draws the panel from them.
+		const panel = block(kvk, MENU)
+		expect(panel).toMatch(/--thematiq-app-menu-width: 760px;/)
+		expect(panel).toMatch(/--thematiq-app-menu-padding: 20px;/)
+		expect(panel).toMatch(/--thematiq-app-menu-radius: 8px;/)
 		expect(panel).toMatch(
-			/border: 1px solid var\(--kvk-basis-color-default-border-subtle\);/,
+			/--thematiq-app-menu-border-color: var\(--kvk-basis-color-default-border-subtle\);/,
 		)
 	})
 
@@ -79,7 +80,7 @@ describe('the KVK apps menu', () => {
 
 	it('leaves the shared menu sheet alone', () => {
 		const shared = read('css/app-menu.css')
-		expect(shared).toMatch(/width: 720px;/)
+		expect(shared).toMatch(/width: var\(--thematiq-app-menu-width, 720px\);/)
 		expect(shared).not.toMatch(/--kvk-/)
 	})
 })
