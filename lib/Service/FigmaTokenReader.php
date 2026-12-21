@@ -244,28 +244,59 @@ class FigmaTokenReader {
 		$cssOnly = (array)($document['$extensions'][self::EXTENSION]['cssOnly'] ?? []);
 
 		foreach ($leaves as $dotted => $leaf) {
-			$name = '--' . implode('-', $leaf['path']);
-			if (preg_match('/^--[a-z][a-z0-9]*-[a-z0-9-]+$/', $name) !== 1) {
-				continue;
-			}
-
-			[$token, $css, $reason] = $this->classify(leaf: $leaf + ['dotted' => $dotted, 'name' => $name], leaves: $leaves);
-			$this->set(tree: $document, path: $leaf['path'], token: $token);
-			if ($reason !== null) {
-				$skipped[] = ['path' => $dotted, 'reason' => $reason];
-				continue;
-			}
-
-			if ($css !== null) {
-				$cssOnly[$name] = $css;
+			$placed = $this->place(document: $document, leaf: $leaf + ['dotted' => $dotted], leaves: $leaves);
+			if (isset($placed['reason']) === true) {
+				$skipped[] = ['path' => $dotted, 'reason' => $placed['reason']];
+			} elseif (isset($placed['name']) === true) {
+				$cssOnly[$placed['name']] = $placed['css'];
 			}
 		}
 
+		return $this->withCssOnly(document: $document, cssOnly: $cssOnly);
+	}//end named()
+
+	/**
+	 * Place one leaf: keep it as a named token, or hand back its CSS value or skip reason.
+	 *
+	 * @param array<string, mixed> $document The document, changed in place.
+	 * @param array<string, mixed> $leaf The leaf, with its `dotted` path.
+	 * @param array<string, mixed> $leaves Every leaf of the document.
+	 *
+	 * @return array<string, string> Empty when the leaf has no CSS name, else `reason`, or `name` and `css`.
+	 */
+	private function place(array &$document, array $leaf, array $leaves): array {
+		$name = '--' . implode('-', $leaf['path']);
+		if (preg_match('/^--[a-z][a-z0-9]*-[a-z0-9-]+$/', $name) !== 1) {
+			return [];
+		}
+
+		[$token, $css, $reason] = $this->classify(leaf: $leaf + ['name' => $name], leaves: $leaves);
+		$this->set(tree: $document, path: $leaf['path'], token: $token);
+		if ($reason !== null) {
+			return ['reason' => $reason];
+		}
+
+		if ($css === null) {
+			return [];
+		}
+
+		return ['name' => $name, 'css' => $css];
+	}//end place()
+
+	/**
+	 * Stamp the upload id and the CSS-only values on the document.
+	 *
+	 * @param array<string, mixed> $document The document.
+	 * @param array<string, string> $cssOnly The CSS-only values by custom property name.
+	 *
+	 * @return array<string, mixed> The document.
+	 */
+	private function withCssOnly(array $document, array $cssOnly): array {
 		$document['$extensions'][self::EXTENSION]['setId'] = self::UPLOAD_ID;
 		$document['$extensions'][self::EXTENSION]['cssOnly'] = (object)$cssOnly;
 
 		return $document;
-	}//end named()
+	}//end withCssOnly()
 
 	/**
 	 * Decide what becomes of one leaf: a colour or compound value stays a token named in
