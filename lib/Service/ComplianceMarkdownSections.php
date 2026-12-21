@@ -94,6 +94,25 @@ final class ComplianceMarkdownSections {
 	 * @spec openspec/specs/compliance-evidence/spec.md
 	 */
 	public function pairs(array $pairs): array {
+		$lines = $this->matrix(pairs: $pairs);
+		$lines[] = '';
+		$notes = $this->notes(pairs: $pairs);
+		if ($notes !== []) {
+			array_push($lines, '### Notes', '', ...$notes);
+			$lines[] = '';
+		}
+
+		return $lines;
+	}//end pairs()
+
+	/**
+	 * The heading, the table header and one row per pair.
+	 *
+	 * @param array<int, array<string, mixed>> $pairs The evaluated pairs.
+	 *
+	 * @return array<int, string>
+	 */
+	private function matrix(array $pairs): array {
 		$lines = [
 			'## Pair matrix (' . count($pairs) . ' pairs)',
 			'',
@@ -104,15 +123,8 @@ final class ComplianceMarkdownSections {
 			$lines[] = $this->pairRow(number: ($index + 1), pair: $pair);
 		}
 
-		$lines[] = '';
-		$notes = $this->notes(pairs: $pairs);
-		if ($notes !== []) {
-			array_push($lines, '### Notes', '', ...$notes);
-			$lines[] = '';
-		}
-
 		return $lines;
-	}//end pairs()
+	}//end matrix()
 
 	/**
 	 * The notes of the pairs that carry one, each naming its pair's number.
