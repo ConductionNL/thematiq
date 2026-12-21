@@ -66,6 +66,10 @@
 	   css/systems/nldesign/element-overrides.css); brand: cobalt-900 ink. */
 	--thematiq-dialog-name-board: 1;
 	--thematiq-dialog-name-color: var(--conduction-color-text-strong);
+	/* The board-look page title, 30px with -0.02em tracking (shared rule in
+	   css/systems/nldesign/element-overrides.css, whose defaults are this
+	   set's). */
+	--thematiq-page-title-board: 1;
 	--thematiq-dialog-actions-padding-inline: 28px;
 	--thematiq-dialog-actions-border-top: 1px solid var(--color-border);
 	--thematiq-dialog-actions-direction-narrow: column-reverse;
@@ -804,15 +808,6 @@
    --thematiq-nav-locked (css/systems/nldesign/element-overrides.css) adds the
    list inset and keeps row height and corner over nldesign's !important entry
    radius and Talk's own rows. */
-
-/* The page title of a list or detail page in the board look (boards
-   conduction/Shell "Mijn zaken" and PqCustomer "Gemeente Zuiddrecht"): 30px
-   with -0.02em tracking. The library draws it 28px with none. */
-:is(#content, #content-vue) .cn-look-board .cn-page-header .cn-page-header__title,
-:is(#content, #content-vue) .cn-look-board .cn-detail-page__title {
-	font-size: 30px;
-	letter-spacing: -0.02em;
-}
 
 /* The page eyebrow's mark (board conduction/Shell): a 10 by 12 KNVB-orange
    hex 8px before "Dossiq · Dienstverlening". Decoration only, so a
