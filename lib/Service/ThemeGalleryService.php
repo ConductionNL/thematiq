@@ -22,6 +22,7 @@ namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\AppInfo\Application;
 use OCA\Thematiq\Kernel\Contracts\ThemeGalleryServiceInterface;
+use OCP\Http\Client\IResponse;
 use OCP\IConfig;
 use Throwable;
 
@@ -404,6 +405,17 @@ class ThemeGalleryService implements ThemeGalleryServiceInterface {
 			return null;
 		}
 
+		return $this->answer(response: $response);
+	}//end fetch()
+
+	/**
+	 * The index answer, unless the body is larger than the bound.
+	 *
+	 * @param IResponse $response The response of the index request.
+	 *
+	 * @return array{status: int, body: string, etag: string}|null The answer, or null when the index is too large.
+	 */
+	private function answer(IResponse $response): ?array {
 		$body = (string)$response->getBody();
 		if (strlen($body) > self::MAX_INDEX_BYTES) {
 			$this->fetching->logger->info('thematiq gallery: the index is larger than {max} bytes and was not read', ['max' => self::MAX_INDEX_BYTES]);
@@ -415,7 +427,7 @@ class ThemeGalleryService implements ThemeGalleryServiceInterface {
 			'body' => $body,
 			'etag' => $response->getHeader('ETag'),
 		];
-	}//end fetch()
+	}//end answer()
 
 	/**
 	 * The index request's headers: JSON, conditional on the stored ETag when there is one.

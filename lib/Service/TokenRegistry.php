@@ -201,6 +201,7 @@ class TokenRegistry implements TokenRegistryInterface {
 		$tokens = array_merge(
 			self::getLoginTokens(),
 			self::getContentTokens(),
+			self::getContentShapeTokens(),
 			self::getStatusTokens(),
 			self::getTypographyTokens(),
 			self::getSettableTokens()
@@ -472,6 +473,18 @@ class TokenRegistry implements TokenRegistryInterface {
 			'--color-border-dark' => ['tab' => 'content', 'type' => 'color', 'label' => 'Border dark'],
 			'--color-border-maxcontrast' => ['tab' => 'content', 'type' => 'color', 'label' => 'Border max contrast'],
 			'--color-scrollbar' => ['tab' => 'content', 'type' => 'color', 'label' => 'Scrollbar color'],
+		];
+	}//end getContentTokens()
+
+	/**
+	 * Returns the content area shape and motion tokens.
+	 *
+	 * @return array<string, array{tab: string, type: string, label: string}> Shape and motion tokens.
+	 *
+	 * @spec openspec/specs/token-editor-ui/spec.md
+	 */
+	private static function getContentShapeTokens(): array {
+		return [
 			'--border-radius' => ['tab' => 'content', 'type' => 'text',  'label' => 'Border radius'],
 			'--border-radius-small' => ['tab' => 'content', 'type' => 'text',  'label' => 'Border radius small'],
 			'--border-radius-element' => ['tab' => 'content', 'type' => 'text',  'label' => 'Border radius element'],
@@ -483,7 +496,7 @@ class TokenRegistry implements TokenRegistryInterface {
 			'--animation-slow' => ['tab' => 'content', 'type' => 'duration', 'label' => 'Animation slow'],
 			'--nldesign-animation-easing' => ['tab' => 'content', 'type' => 'easing', 'label' => 'Animation easing'],
 		];
-	}//end getContentTokens()
+	}//end getContentShapeTokens()
 
 	/**
 	 * Returns status and feedback tab tokens.

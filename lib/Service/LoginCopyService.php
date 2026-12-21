@@ -226,7 +226,7 @@ class LoginCopyService {
 			}
 		}
 
-		return $this->withOwnGrid(copy: $copy, tokenSet: $tokenSet, language: $language);
+		return $this->withOwnGrid(copy: $copy, scope: ['tokenSet' => $tokenSet, 'language' => $language]);
 	}//end resolveCopy()
 
 	/**
@@ -234,17 +234,16 @@ class LoginCopyService {
 	 *
 	 * The administrator's grid replaces the set's as a whole; an empty one removes it.
 	 *
-	 * @param array<string, mixed> $copy     The copy so far.
-	 * @param string               $tokenSet The token set.
-	 * @param string               $language The language to resolve in.
+	 * @param array<string, mixed> $copy The copy so far.
+	 * @param array{tokenSet: string, language: string} $scope The token set and the language to resolve in.
 	 *
 	 * @return array<string, mixed> The copy with the administrator's grid applied.
 	 */
-	private function withOwnGrid(array $copy, string $tokenSet, string $language): array {
-		$ownGrid = json_decode($this->sources->config->getAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX . $tokenSet, ''), true);
+	private function withOwnGrid(array $copy, array $scope): array {
+		$ownGrid = json_decode($this->sources->config->getAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX . $scope['tokenSet'], ''), true);
 		if (is_array($ownGrid) === true) {
 			unset($copy['grid'], $copy['aside']);
-			$grid = LoginGrid::fromSource(source: ['grid' => $ownGrid], language: $language);
+			$grid = LoginGrid::fromSource(source: ['grid' => $ownGrid], language: $scope['language']);
 			if ($grid !== null) {
 				$copy['grid'] = $grid;
 			}

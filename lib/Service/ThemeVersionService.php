@@ -106,20 +106,7 @@ class ThemeVersionService {
 	 */
 	public function capture(string $auditAction, string $actor): ?string {
 		try {
-			$time = $this->timeFactory->getTime();
-			$folder = $this->getFolder();
-			$id = $this->nextId(folder: $folder, prefix: gmdate('YmdHis', $time));
-			$record = [
-				'id' => $id,
-				'ts' => gmdate('Y-m-d\TH:i:s\Z', $time),
-				'actor' => $actor,
-				'action' => $auditAction,
-				'bundle' => $this->bundleService()->export(),
-			];
-			$folder->newFile($id . '.json', json_encode($record, (JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)));
-			$this->prune(folder: $folder);
-
-			return $id;
+			return $this->keep(auditAction: $auditAction, actor: $actor);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: no version was kept after "{action}": {message}',
@@ -129,6 +116,31 @@ class ThemeVersionService {
 			return null;
 		}//end try
 	}//end capture()
+
+	/**
+	 * Write the current configuration as a new version file.
+	 *
+	 * @param string $auditAction The audit action that produced this state.
+	 * @param string $actor The actor of that action.
+	 *
+	 * @return string The version id.
+	 */
+	private function keep(string $auditAction, string $actor): string {
+		$time = $this->timeFactory->getTime();
+		$folder = $this->getFolder();
+		$id = $this->nextId(folder: $folder, prefix: gmdate('YmdHis', $time));
+		$record = [
+			'id' => $id,
+			'ts' => gmdate('Y-m-d\TH:i:s\Z', $time),
+			'actor' => $actor,
+			'action' => $auditAction,
+			'bundle' => $this->bundleService()->export(),
+		];
+		$folder->newFile($id . '.json', json_encode($record, (JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)));
+		$this->prune(folder: $folder);
+
+		return $id;
+	}//end keep()
 
 	/**
 	 * The kept versions, newest first, without their bundles.

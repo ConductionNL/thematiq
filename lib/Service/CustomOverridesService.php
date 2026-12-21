@@ -233,16 +233,11 @@ class CustomOverridesService {
 	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
 	 */
 	public function ownDarkValues(string $css): array {
-		$start = strpos($css, 'body[data-theme-dark]');
-		if ($start === false) {
+		$block = $this->darkBlock(css: $css);
+		if ($block === null) {
 			return [];
 		}
 
-		$open = (int)strpos($css, '{', $start);
-		$close = (int)strpos($css, '}', $open);
-		// Read through parseDeclarations(), so a settable variable stored as its
-		// `--nldesign-nc-*` token comes back under the editor's name.
-		$block = $this->parseDeclarations(css: ':root {' . substr($css, ($open + 1), ($close - $open - 1)) . '}');
 		// Only the editor's names: own tokens keep their dark values in their own store.
 		$light = $this->filterEditable(tokens: $this->parseDeclarations(css: $css));
 		$derived = $this->css->darkValues(tokens: $light);
@@ -255,6 +250,28 @@ class CustomOverridesService {
 
 		return $own;
 	}//end ownDarkValues()
+
+	/**
+	 * The declarations of the `body[data-theme-dark]` block, null when the stylesheet has none.
+	 *
+	 * Read through parseDeclarations(), so a settable variable stored as its
+	 * `--nldesign-nc-*` token comes back under the editor's name.
+	 *
+	 * @param string $css The overrides stylesheet.
+	 *
+	 * @return array<string, string>|null The block's declarations.
+	 */
+	private function darkBlock(string $css): ?array {
+		$start = strpos($css, 'body[data-theme-dark]');
+		if ($start === false) {
+			return null;
+		}
+
+		$open = (int)strpos($css, '{', $start);
+		$close = (int)strpos($css, '}', $open);
+
+		return $this->parseDeclarations(css: ':root {' . substr($css, ($open + 1), ($close - $open - 1)) . '}');
+	}//end darkBlock()
 
 	/**
 	 * Write every overrides file again in today's shape, keeping its values.

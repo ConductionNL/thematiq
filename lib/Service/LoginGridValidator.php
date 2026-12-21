@@ -59,24 +59,44 @@ final class LoginGridValidator {
 			return [['path' => 'grid', 'reason' => 'shape']];
 		}
 
-		$errors = [];
+		return array_merge(self::sideErrors(grid: $grid), self::listErrors(widgets: ($grid['widgets'] ?? null)));
+	}//end errors()
+
+	/**
+	 * The error for a form side that is not one of the known sides.
+	 *
+	 * @param array<array-key, mixed> $grid The grid.
+	 *
+	 * @return array<int, array{path: string, reason: string}> The errors.
+	 */
+	private static function sideErrors(array $grid): array {
 		if (in_array(($grid['formSide'] ?? 'start'), LoginGrid::FORM_SIDES, true) === false) {
-			$errors[] = ['path' => 'formSide', 'reason' => 'value'];
+			return [['path' => 'formSide', 'reason' => 'value']];
 		}
 
-		$widgets = ($grid['widgets'] ?? null);
+		return [];
+	}//end sideErrors()
+
+	/**
+	 * The errors of the widgets list: the list as a whole, or each widget.
+	 *
+	 * @param mixed $widgets The `widgets` value.
+	 *
+	 * @return array<int, array{path: string, reason: string}> The errors.
+	 */
+	private static function listErrors(mixed $widgets): array {
 		$listReason = self::listReason(widgets: $widgets);
 		if ($listReason !== null) {
-			$errors[] = ['path' => 'widgets', 'reason' => $listReason];
-			return $errors;
+			return [['path' => 'widgets', 'reason' => $listReason]];
 		}
 
+		$errors = [];
 		foreach ($widgets as $index => $widget) {
 			$errors = array_merge($errors, self::widgetErrors(widget: $widget, path: 'widgets[' . $index . ']'));
 		}
 
 		return $errors;
-	}//end errors()
+	}//end listErrors()
 
 	/**
 	 * Why the widgets list as a whole is refused, or null.

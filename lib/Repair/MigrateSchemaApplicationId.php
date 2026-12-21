@@ -203,6 +203,29 @@ class MigrateSchemaApplicationId implements IRepairStep {
 	}//end summary()
 
 	/**
+	 * The schema rows under one application id, null (after a warning) when they cannot be read.
+	 *
+	 * @param string $appId The application id the schemas sit under.
+	 * @param string $which `old` or `new`, for the warning.
+	 *
+	 * @return array<int, array<string, mixed>>|null The rows, or null when unreadable.
+	 */
+	private function rowsUnder(string $appId, string $which): ?array {
+		try {
+			return $this->db->executeQuery(
+				'SELECT slug FROM `*PREFIX*openregister_schemas` WHERE application = ?',
+				[$appId]
+			)->fetchAll();
+		} catch (Exception $e) {
+			$this->logger->warning(
+				'MigrateSchemaApplicationId: could not read schemas on the ' . $which . ' application id; skipping.',
+				['exception' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end rowsUnder()
+
+	/**
 	 * Slugs already claimed under the NEW application id.
 	 *
 	 * Returns null on a read failure, which the caller treats as "do nothing".
@@ -212,16 +235,8 @@ class MigrateSchemaApplicationId implements IRepairStep {
 	 * @return array<int, string>|null Lower-cased slugs, or null when unreadable.
 	 */
 	private function slugsUnderNewAppId(): ?array {
-		try {
-			$rows = $this->db->executeQuery(
-				'SELECT slug FROM `*PREFIX*openregister_schemas` WHERE application = ?',
-				[self::NEW_APP_ID]
-			)->fetchAll();
-		} catch (Exception $e) {
-			$this->logger->warning(
-				'MigrateSchemaApplicationId: could not read schemas on the new application id; skipping.',
-				['exception' => $e->getMessage()]
-			);
+		$rows = $this->rowsUnder(appId: self::NEW_APP_ID, which: 'new');
+		if ($rows === null) {
 			return null;
 		}
 
@@ -237,16 +252,8 @@ class MigrateSchemaApplicationId implements IRepairStep {
 	 * @return array<int, string>
 	 */
 	private function slugsUnderOldAppId(): array {
-		try {
-			$rows = $this->db->executeQuery(
-				'SELECT slug FROM `*PREFIX*openregister_schemas` WHERE application = ?',
-				[self::OLD_APP_ID]
-			)->fetchAll();
-		} catch (Exception $e) {
-			$this->logger->warning(
-				'MigrateSchemaApplicationId: could not read schemas on the old application id; skipping.',
-				['exception' => $e->getMessage()]
-			);
+		$rows = $this->rowsUnder(appId: self::OLD_APP_ID, which: 'old');
+		if ($rows === null) {
 			return [];
 		}
 
