@@ -1378,6 +1378,18 @@ button:not(.action-button):not(.cn-look-board *),
 	border: var(--thematiq-dialog-border, 0 none);
 }
 
+/* The backdrop as a layer instead of a fill: `--thematiq-dialog-backdrop-layer`
+ * names its colour and `--thematiq-dialog-backdrop-layer-opacity` its
+ * opacity. Without the token the layer is transparent: no set changes. */
+.modal-mask::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: var(--thematiq-dialog-backdrop-layer, transparent);
+	opacity: var(--thematiq-dialog-backdrop-layer-opacity, 1);
+	pointer-events: none;
+}
+
 :root body .dialog__actions {
 	gap: var(--thematiq-dialog-actions-gap, 6px);
 	padding-inline: var(--thematiq-dialog-actions-padding-inline, 0 12px);

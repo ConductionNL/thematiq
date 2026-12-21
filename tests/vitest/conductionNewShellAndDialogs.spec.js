@@ -145,9 +145,12 @@ describe('conduction-new shell, navigation button and dialogs', () => {
 		expect(declsFor((s) => s === ':root')['--thematiq-dialog-backdrop']).toBe(
 			'transparent',
 		)
-		const d = declsFor((s) => s === '.modal-mask::before')
-		expect(d['opacity']).toBe('0.6')
-		expect(d['background']).toBe('var(--conduction-color-text-strong)')
+		const t = declsFor((s) => s === ':root')
+		expect(t['--thematiq-dialog-backdrop-layer-opacity']).toBe('0.6')
+		expect(t['--thematiq-dialog-backdrop-layer']).toBe(
+			'var(--conduction-color-text-strong)',
+		)
+		expect(declsFor((s) => s === '.modal-mask::before')).toEqual({})
 	})
 
 	it('leaves the close button to the shared rule and only names its colours', () => {
