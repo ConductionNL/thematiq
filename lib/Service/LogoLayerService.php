@@ -163,15 +163,7 @@ class LogoLayerService {
 		// (REQ-TPLAT-001): core stays the place a logo is uploaded. The set's
 		// watermark and emblem are not a logo and still apply.
 		if ($this->hasUploadedLogo() === true) {
-			$extras = '';
-			if ($relative !== null) {
-				$extras = $this->watermarkDeclaration(tokenSet: $tokenSet) . $this->emblemDeclaration(tokenSet: $tokenSet);
-			}
-
-			return $this->inlineLayer(
-				css: ':root{--nldesign-logo-url:var(--image-logoheader,var(--image-logo));'
-					. '--nldesign-logo-filter:none;' . self::HEADER_LOGO_VARIABLES . $extras . '}'
-			);
+			return $this->uploadedLogoLayer(tokenSet: $tokenSet, hasOwnLogo: $relative !== null);
 		}
 
 		if ($relative !== null) {
@@ -180,6 +172,27 @@ class LogoLayerService {
 
 		return $this->maskedCoreLogoLayer();
 	}//end layer()
+
+	/**
+	 * The layer for a logo uploaded on core's Theming page, with the set's watermark and emblem
+	 * when the set ships its own artwork.
+	 *
+	 * @param string $tokenSet The selected token set id.
+	 * @param bool $hasOwnLogo Whether the set ships its own logo.
+	 *
+	 * @return array{layer: string, kind: string, css: string, id: string} The inline layer.
+	 */
+	private function uploadedLogoLayer(string $tokenSet, bool $hasOwnLogo): array {
+		$extras = '';
+		if ($hasOwnLogo === true) {
+			$extras = $this->watermarkDeclaration(tokenSet: $tokenSet) . $this->emblemDeclaration(tokenSet: $tokenSet);
+		}
+
+		return $this->inlineLayer(
+			css: ':root{--nldesign-logo-url:var(--image-logoheader,var(--image-logo));'
+				. '--nldesign-logo-filter:none;' . self::HEADER_LOGO_VARIABLES . $extras . '}'
+		);
+	}//end uploadedLogoLayer()
 
 	/**
 	 * The layer of a set that ships its own logo, with its watermark and emblem.
