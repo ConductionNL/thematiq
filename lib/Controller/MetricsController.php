@@ -149,11 +149,7 @@ class MetricsController extends Controller {
 	 */
 	private function collectTokenSetMetrics(array &$lines): void {
 		try {
-			$tokenSetCount = $this->tokenSetService->countAvailableTokenSets();
-
-			$lines[] = '# HELP nldesign_token_sets_total Total number of available token sets';
-			$lines[] = '# TYPE nldesign_token_sets_total gauge';
-			$lines[] = 'nldesign_token_sets_total ' . $tokenSetCount;
+			$lines = array_merge($lines, $this->tokenSetTotalLines(count: $this->tokenSetService->countAvailableTokenSets()));
 
 			// Active token set.
 			$activeSet = $this->config->getAppValue(Application::APP_ID, 'token_set', 'rijkshuisstijl');
@@ -162,12 +158,25 @@ class MetricsController extends Controller {
 			$lines[] = 'nldesign_active_token_set{name="' . $activeSet . '"} 1';
 		} catch (\Exception $e) {
 			$this->logger->warning('Could not collect token set metrics', ['exception' => $e->getMessage()]);
-			$lines[] = '# HELP nldesign_token_sets_total Total number of available token sets';
-			$lines[] = '# TYPE nldesign_token_sets_total gauge';
-			$lines[] = 'nldesign_token_sets_total 0';
+			$lines = array_merge($lines, $this->tokenSetTotalLines(count: 0));
 		}
 
 	}//end collectTokenSetMetrics()
+
+	/**
+	 * The metric lines for the number of available token sets.
+	 *
+	 * @param int $count The number of available token sets.
+	 *
+	 * @return array<int, string> The HELP, TYPE and sample lines.
+	 */
+	private function tokenSetTotalLines(int $count): array {
+		return [
+			'# HELP nldesign_token_sets_total Total number of available token sets',
+			'# TYPE nldesign_token_sets_total gauge',
+			'nldesign_token_sets_total ' . $count,
+		];
+	}//end tokenSetTotalLines()
 
 	/**
 	 * Collect custom overrides metrics.

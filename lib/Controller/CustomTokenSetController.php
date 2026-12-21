@@ -595,16 +595,28 @@ class CustomTokenSetController extends Controller {
 			return new JSONResponse(['error' => $this->records->l->t('Pasted content exceeds the 512 KB size limit.')], 413);
 		}
 
-		$sourceName = trim((string)($this->request->getParam('sourceName', '')));
-		if ($sourceName === '') {
-			$sourceName = null;
-		}
-
 		return [
 			'content' => $pasted,
-			'sourceName' => $sourceName,
+			'sourceName' => $this->pastedSourceName(),
 		];
 	}//end pastedInput()
+
+	/**
+	 * The name the admin gave the pasted source, or null when none was given.
+	 *
+	 * @return string|null The trimmed name.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 */
+	private function pastedSourceName(): ?string {
+		$sourceName = trim((string)($this->request->getParam('sourceName', '')));
+
+		if ($sourceName === '') {
+			return null;
+		}
+
+		return $sourceName;
+	}//end pastedSourceName()
 
 	/**
 	 * The import payload from the file picker: the envelope validated, the content read.
@@ -704,16 +716,27 @@ class CustomTokenSetController extends Controller {
 		$declarations = $this->pipeline->cssParser->parseRootBlock(css: $content);
 		$split = $this->pipeline->validator->validateDeclarations(declarations: $declarations, slug: $slug);
 		if ($split === null) {
-			$error = $this->pipeline->validator->getLastError();
-
-			return new JSONResponse(
-				['error' => ($error['message'] ?? $this->records->l->t('The uploaded CSS could not be validated.'))],
-				($error['status'] ?? 422)
-			);
+			return $this->validationRefusal();
 		}
 
 		return $split;
 	}//end mapFromCss()
+
+	/**
+	 * The error response for the validator's last refusal.
+	 *
+	 * @return JSONResponse The error, 422 unless the validator named a status.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 */
+	private function validationRefusal(): JSONResponse {
+		$error = $this->pipeline->validator->getLastError();
+
+		return new JSONResponse(
+			['error' => ($error['message'] ?? $this->records->l->t('The uploaded CSS could not be validated.'))],
+			($error['status'] ?? 422)
+		);
+	}//end validationRefusal()
 
 	/**
 	 * Store the accepted declarations and build the upload response.
