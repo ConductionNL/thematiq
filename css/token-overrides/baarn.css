@@ -487,11 +487,7 @@ body:not(#body-login) {
    button's. */
 :root body:not(#body-login) .app-menu__popover-base {
 	--thematiq-app-menu-shift-x: -34px;
-}
-
-:root body:not(#body-login) .app-menu__popover-base .app-menu__popover,
-:root body:not(#body-login) .app-menu__popover-base .v-popper__inner {
-	border-radius: 0 !important;
+	--thematiq-app-menu-radius: 0;
 }
 
 :root body:not(#body-login) .app-menu__popover-base .app-menu__grid > a.app-item,

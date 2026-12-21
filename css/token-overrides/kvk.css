@@ -1505,12 +1505,12 @@ html {
 	padding-inline-end: 0 !important;
 }
 
-:root body:not(#body-login) .app-menu__popover-base .app-menu__popover {
-	width: 760px;
-	padding: 20px;
-	border: 1px solid var(--kvk-basis-color-default-border-subtle);
-	border-radius: 8px;
-	box-shadow:
+:root body:not(#body-login) .app-menu__popover-base {
+	--thematiq-app-menu-width: 760px;
+	--thematiq-app-menu-padding: 20px;
+	--thematiq-app-menu-border-color: var(--kvk-basis-color-default-border-subtle);
+	--thematiq-app-menu-radius: 8px;
+	--thematiq-app-menu-shadow:
 		0 7px 14px
 			color-mix(
 				in srgb,
@@ -1523,10 +1523,6 @@ html {
 				var(--kvk-basis-color-disabled-border-active) 33%,
 				transparent
 			);
-}
-
-:root body:not(#body-login) .app-menu__popover-base .v-popper__inner {
-	border-radius: 8px !important;
 }
 
 :root

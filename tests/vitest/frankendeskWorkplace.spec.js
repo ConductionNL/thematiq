@@ -1180,11 +1180,14 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 	const GRID = '.app-menu__grid[data-thematiq-app-menu]'
 
 	it('draws the panel 760px, square, with the board padding', () => {
-		const panel = decls('.app-menu__popover-base .app-menu__popover')
-		expect(panel.width).toBe('760px')
-		expect(panel.padding).toBe('20px 24px 18px')
-		expect(panel['border-radius']).toBe('0')
-		expect(panel.border).toBe('1px solid var(--frankendesk-workplace-line)')
+		// Token values only: css/app-menu.css draws the panel from them.
+		const panel = decls(':root body:not(#body-login) .app-menu__popover-base')
+		expect(panel['--thematiq-app-menu-width']).toBe('760px')
+		expect(panel['--thematiq-app-menu-padding']).toBe('20px 24px 18px')
+		expect(panel['--thematiq-app-menu-radius']).toBe('0')
+		expect(panel['--thematiq-app-menu-border-color']).toBe(
+			'var(--frankendesk-workplace-line)',
+		)
 	})
 
 	it('draws every app as a white card under a hairline, 8px apart', () => {

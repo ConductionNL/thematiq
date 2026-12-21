@@ -2386,20 +2386,16 @@ html {
    is a set token, so the dark scheme follows. Only this set loads the file:
    kvk, zuiddrecht and every other set keep their menu.
    ================================================================ */
-:root body:not(#body-login) .app-menu__popover-base .app-menu__popover {
-	width: 760px;
-	padding: 20px 24px 18px;
-	border: 1px solid var(--frankendesk-workplace-line);
-	border-radius: 0;
-	box-shadow:
+:root body:not(#body-login) .app-menu__popover-base {
+	--thematiq-app-menu-width: 760px;
+	--thematiq-app-menu-padding: 20px 24px 18px;
+	--thematiq-app-menu-border-color: var(--frankendesk-workplace-line);
+	--thematiq-app-menu-radius: 0;
+	--thematiq-app-menu-shadow:
 		0 8px 24px
 			color-mix(in srgb, var(--frankendesk-workplace-ink) 10%, transparent),
 		0 2px 6px
 			color-mix(in srgb, var(--frankendesk-workplace-ink) 6%, transparent);
-}
-
-:root body:not(#body-login) .app-menu__popover-base .v-popper__inner {
-	border-radius: 0 !important;
 }
 
 :root
