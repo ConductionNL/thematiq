@@ -11,6 +11,9 @@ thematiq MUST NOT create, change or delete any file inside its own app directory
 @e2e exclude Asserted by hashing the app directory before and after a full admin session in `tests/Unit/Service/RuntimeFile/RuntimeFileWiringTest.php` (`RuntimeFileWiringTest::testACustomHouseStyleLeavesTheAppDirectoryUnchanged`), and by `testNothingInLibWritesFilesOutsideTheKnownPlaces` in the same file; checked live on 8080 on 2026-10-02 (13,396 files, unchanged). A browser cannot observe file hashes.
 
 #### Scenario: A custom house style leaves the directory unchanged
+
+@e2e exclude covered by tests/Unit/Service/RuntimeFile/RuntimeFileWiringTest.php::testACustomHouseStyleLeavesTheAppDirectoryUnchanged (phpunit)
+
 - GIVEN the hash of every file in the app directory is recorded
 - WHEN an admin uploads a token set with a logo and a background, applies it, saves token overrides and saves custom CSS
 - THEN the hash of every file in the app directory MUST be unchanged
@@ -52,6 +55,7 @@ Stylesheets and images stored in app data MUST be served by public routes that c
 - AND the browser MUST have loaded it from thematiq's runtime file route
 
 #### Scenario: A change gets a new URL
+@e2e exclude covered by tests/Unit/Service/RuntimeFile/RuntimeFileStorageTest.php::testTheDirectoryStoreRoundTripsAndRevisesOnChange (phpunit) and tests/Unit/Service/RuntimeFile/AppDataRuntimeFileStoreTest.php::testTheRevisionFollowsTheEtagTimeAndSize (phpunit)
 - GIVEN a page links the overrides stylesheet with revision 4
 - WHEN the admin saves new overrides
 - THEN the next page MUST link it with a different revision

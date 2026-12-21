@@ -89,6 +89,9 @@ final class LogoLayerServiceTest extends TestCase {
 		$this->assertStringEndsWith(suffix: '}', string: (string)$plain['css']);
 		$this->assertStringNotContainsString(needle: 'watermark', haystack: (string)$plain['css']);
 		$this->assertSame(expected: ['layer', 'kind', 'css', 'id'], actual: array_keys((array)$plain));
+		// The inline layer is found by its id, and a raster logo is served like an SVG.
+		$this->assertSame(expected: 'nldesign-logo-url', actual: $plain['id']);
+		$this->assertSame(expected: 'inline', actual: $plain['kind']);
 		$this->assertStringEndsWith(
 			suffix: ';--nldesign-login-watermark-image:url(/u/img/logos/b-emblem-grey.svg);--nldesign-emblem-url:url(/u/img/logos/b-emblem.png)}',
 			string: (string)$full['css']

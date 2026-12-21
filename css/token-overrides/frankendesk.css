@@ -760,6 +760,7 @@ body {
 	--thematiq-nav-caption-tracking: 0.04em;
 
 	padding-inline: 10px 0 !important;
+	text-transform: uppercase;
 }
 
 /* The row's wrapper carries the square corners too, so the soft fill of the

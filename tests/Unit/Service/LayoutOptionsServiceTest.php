@@ -544,6 +544,23 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testAStoredNewerChoiceWinsOverTheSet()
 
 	/**
+	 * Scenario: page watermark off. The kvk set switches the page watermark on;
+	 * an administrator's stored `0` drops its sheet, so nothing sets
+	 * `--thematiq-page-watermark-display` and kvk's look-ground mark stays at
+	 * its `none` fallback.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-page-watermark-is-not-hidden-by-a-ground-inside-the-content-panel
+	 *
+	 * @return void
+	 */
+	public function testAnAdministratorSwitchesTheKvkPageWatermarkOff(): void {
+		$this->assertContains(needle: 'page-watermark', haystack: $this->service->stylesheets(tokenSet: 'kvk'));
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'page_watermark', value: '0'));
+		$this->assertFalse(condition: $this->service->resolved(tokenSet: 'kvk')['pageWatermark']);
+		$this->assertNotContains(needle: 'page-watermark', haystack: $this->service->stylesheets(tokenSet: 'kvk'));
+	}//end testAnAdministratorSwitchesTheKvkPageWatermarkOff()
+
+	/**
 	 * A value an option does not accept is refused and nothing is stored: a
 	 * width outside 200 to 480 or not a whole number, an unknown style, an
 	 * unknown placement, a watermark that is not 1 or 0, an unknown layout
@@ -901,6 +918,29 @@ class LayoutOptionsServiceTest extends TestCase {
 		$this->assertNotFalse($at);
 		$this->assertSame(expected: 'brand-stripe-login-only', actual: $login[((int)$at - 1)]);
 	}//end testTheStripeMotionLoadsOnlyOffAUsersPage()
+
+	/**
+	 * The bar logo choice needs the workplace header: with the default header
+	 * style no `header-bar-logo-*` sheet loads, whatever the stored choice.
+	 *
+	 * @spec openspec/specs/workplace-header-brand/spec.md#scenario-without-the-workplace-header-the-option-loads-nothing
+	 *
+	 * @return void
+	 */
+	public function testTheBarLogoNeedsTheWorkplaceHeader(): void {
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'workplace_bar_logo', value: 'wordmark'));
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'header_style', value: 'default'));
+		$this->assertSame(expected: 'wordmark', actual: $this->service->resolved(tokenSet: 'zuiddrecht')['workplaceBarLogo']);
+		$barLogoSheets = array_filter(
+			$this->service->stylesheets(tokenSet: 'zuiddrecht'),
+			static fn (string $sheet): bool => str_starts_with($sheet, 'header-bar-logo-')
+		);
+		$this->assertSame(expected: [], actual: array_values($barLogoSheets));
+
+		// The control: the same choice under the workplace header loads its sheet.
+		$this->service->setOption(key: 'header_style', value: 'workplace');
+		$this->assertContains(needle: 'header-bar-logo-wordmark', haystack: $this->service->stylesheets(tokenSet: 'zuiddrecht'));
+	}//end testTheBarLogoNeedsTheWorkplaceHeader()
 
 	/**
 	 * The app stylesheets a page of this app loads with this token set, as CssInjectionService picks them.

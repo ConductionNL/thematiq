@@ -11,6 +11,7 @@
 import { test, expect } from '@playwright/test'
 import { adminContext } from './_fixtures'
 
+// @e2e token-set-picker-search::finding-a-set-by-part-of-its-name
 test('the token set list can be searched by name', async ({ browser }) => {
 	const context = await adminContext(browser)
 	const page = await context.newPage()

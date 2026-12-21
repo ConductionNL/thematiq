@@ -39,18 +39,21 @@ MUST NOT carry `allow-scripts`, `allow-forms`, `allow-popups`, `allow-modals` or
 `default-src 'none'; style-src 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:`.
 
 #### Scenario: A pasted script does not run
+@e2e exclude covered by tests/vitest/markupSanitizer.spec.js::removes a script and an event handler, and reports both and tests/vitest/playgroundOwnStage.spec.js::renders the cleaned markup in a sandboxed frame and reports what it removed (vitest)
 - GIVEN an administrator pastes `<button onclick="alert(1)">Test</button><script>alert(2)</script>`
 - WHEN the frame renders
 - THEN no dialog MUST appear
 - AND the stage MUST report that one script and one event handler were removed
 
 #### Scenario: A pasted image cannot call home
+@e2e exclude covered by tests/vitest/markupSanitizer.spec.js::removes an external src and keeps a data image (vitest)
 - GIVEN an administrator pastes `<img src="https://example.org/pixel.gif">`
 - WHEN the frame renders
 - THEN no request to `example.org` MUST be made
 - AND the stage MUST report that one external address was removed
 
 #### Scenario: The sandbox attribute cannot drift
+@e2e exclude covered by tests/vitest/playgroundOwnStage.spec.js::renders the cleaned markup in a sandboxed frame and reports what it removed (vitest; exact equality with allow-same-origin)
 - GIVEN the code that builds the frame
 - WHEN the unit test builds it
 - THEN the `sandbox` attribute MUST equal `allow-same-origin`
@@ -64,12 +67,14 @@ other than `data:image/...`, and every `url()` other than `data:`. It MUST retur
 and the stage MUST show that list. A saved component MUST be cleaned again each time it renders.
 
 #### Scenario: A javascript link is removed
+@e2e exclude covered by tests/vitest/markupSanitizer.spec.js::removes a javascript link and names the href (vitest)
 - GIVEN the markup `<a href="javascript:alert(1)">Open</a>`
 - WHEN it is cleaned
 - THEN the result MUST be `<a>Open</a>`
 - AND the removal list MUST name the `href`
 
 #### Scenario: Allowed structure survives
+@e2e exclude covered by tests/vitest/markupSanitizer.spec.js::lets allowed structure through unchanged (vitest)
 - GIVEN the markup `<nav aria-label="Menu"><ul><li><a href="#start" class="link">Start</a></li></ul></nav>`
 - WHEN it is cleaned
 - THEN the result MUST be identical to the input
@@ -88,12 +93,14 @@ starting at the value its fallback in the code comes to. Any other name MUST sho
 the note "Read-only here: this comes from the token set".
 
 #### Scenario: An unsaved colour edit repaints the frame
+@e2e exclude covered by tests/vitest/playgroundOwnStage.spec.js::repaints the frame when a token is edited, without rebuilding it (vitest)
 - GIVEN the card from the first scenario is in the frame
 - WHEN the administrator changes the primary colour in the filtered token list to `#c00000` without saving
 - THEN the card's background in the frame MUST become `#c00000`
 - AND no other user MUST see the change
 
 #### Scenario: The token list follows the pasted code
+@e2e exclude covered by tests/vitest/playgroundOwnStage.spec.js::lists exactly the tokens the code reads, read-only where the editor cannot write (vitest)
 - GIVEN the pasted CSS reads `--nldesign-color-primary`, `--nldesign-color-text` and
   `var(--nldesign-org-brand-accent, #e17000)`, and no own token `--nldesign-org-brand-accent` exists
 - WHEN the stage renders
@@ -108,6 +115,7 @@ The light and dark switch MUST set the frame to the dark theme by applying the s
 Nextcloud's own variables keep the administrator's current theme.
 
 #### Scenario: A builder checks the card in dark mode
+@e2e exclude covered by tests/vitest/playgroundOwnStage.spec.js::switches the frame to the set dark values and says Nextcloud keeps its theme (vitest)
 - GIVEN the card in the frame and a set with a generated dark variant
 - WHEN the administrator switches the frame to dark
 - THEN the card MUST use the dark value of `--nldesign-color-primary` from `css/tokens/dark/{set}.css`
@@ -124,6 +132,7 @@ in "Your components" as well, and a slug that no longer exists MUST be ignored. 
 change what any user sees and MUST NOT write an audit entry.
 
 #### Scenario: An administrator reopens a saved card from a link
+@e2e exclude covered by tests/vitest/playgroundOwnStage.spec.js::reopens a saved card from its link, and ignores a slug that no longer exists (vitest)
 - GIVEN the administrator saved the card as "Afvalkaart"
 - WHEN the administrator opens `/settings/admin/theming#preview=own/own-afvalkaart`
 - THEN the own component stage MUST open with the saved HTML and CSS, in "Your components"

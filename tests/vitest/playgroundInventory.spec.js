@@ -154,6 +154,22 @@ describe('component inventory: the tokens', () => {
 		expect(globals).toEqual([])
 	})
 
+	it('reaches the primary button through its own component tokens only', () => {
+		// The Primary button chip used to write --color-primary-element, which
+		// every primary-coloured component shares. Every row it names now is a
+		// component token, so moving it repaints the button and nothing else.
+		const chip = inventory.components.find(
+			(component) => component.title === 'Primary button',
+		)
+		const names = chip.tokens.map((token) => token.name)
+
+		expect(names.length).toBeGreaterThan(0)
+		for (const name of names) {
+			expect(name).toMatch(/^--nldesign-component-/)
+		}
+		expect(names).not.toContain('--color-primary-element')
+	})
+
 	it('gives every chip token a scope rule that applies it', () => {
 		// A token the editor can write and no stylesheet consumes is a control
 		// that does nothing. css/component-scopes.css is generated from the same

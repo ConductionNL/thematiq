@@ -11,6 +11,9 @@
  * @spec openspec/changes/admin-pages-as-the-tq-boards/specs/admin-settings/spec.md
  */
 
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const PAGE = `
@@ -149,6 +152,23 @@ describe('House style per group panel', () => {
 			'Group theme changed by sub-admin joke: Team Wilgenboom from Other to Zuiddrecht.',
 		)
 		expect(line).toContain('2026')
+	})
+
+	it('puts Open log beside the Last change line, linking to the log panel', () => {
+		const template = readFileSync(
+			resolve(__dirname, '../../templates/settings/admin.php'),
+			'utf8',
+		)
+		const start = template.indexOf(
+			'aria-labelledby="thematiq-groups-last-change-title"',
+		)
+		expect(start).toBeGreaterThan(-1)
+		const card = template.slice(start, template.indexOf('</section>', start))
+
+		expect(card).toContain('thematiq-groups-panel__last-change')
+		expect(card).toMatch(
+			/<a href="#log"[^>]*>\s*<\?php p\(\$l->t\('Open log'\)\); \?>\s*<\/a>/,
+		)
 	})
 
 	it('names an administrator save of the mapping, and keeps the empty line without one', () => {

@@ -566,6 +566,33 @@ describe('the Menu settings dialog', () => {
 	})
 
 	// @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-and-the-setup-wizard-offer-show-titles-req-tqmt-004
+	it('brings the payoff back when Show titles is switched on again, and saves both on', async () => {
+		const dialog = await openDialog(answer(true))
+		dialog.querySelector('#thematiq-menu-settings-tab-theming').click()
+		const payoff = () =>
+			dialog.querySelector('#thematiq-menu-settings-switch-payoff')
+		const titles = () =>
+			dialog.querySelector('#thematiq-menu-settings-switch-titles')
+
+		titles().click()
+		expect(payoff().disabled).toBe(true)
+		titles().click()
+
+		expect(payoff().disabled).toBe(false)
+		expect(payoff().getAttribute('aria-checked')).toBe('true')
+		expect(dialog.querySelector('.thematiq-menu-settings__note')).toBeNull()
+		expect(
+			dialog
+				.querySelector('.thematiq-menu-settings__sample')
+				.getAttribute('data-titles'),
+		).toBe('true')
+
+		dialog.querySelector('[data-part="save"]').click()
+		await flush()
+		const saved = requests.find((r) => r.method === 'POST')
+		expect(saved.body.settings).toMatchObject({ titles: true, payoff: true })
+	})
+
 	it('places Show titles after the tiles and Show titles in the top bar under it, disables Show payoff without titles and keeps its value', async () => {
 		const dialog = await openDialog(answer(true))
 		dialog.querySelector('#thematiq-menu-settings-tab-theming').click()

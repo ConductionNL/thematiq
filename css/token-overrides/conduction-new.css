@@ -79,6 +79,11 @@
 	--thematiq-quick-add-fill: var(--conduction-new-bar-create);
 	--thematiq-quick-add-ink: var(--conduction-new-bar-create-ink);
 	--thematiq-quick-add-generic-label: 1;
+	/* "Nieuw": the written variant in the board look (shared rule in
+	   css/systems/nldesign/element-overrides.css, whose defaults are this
+	   set's: 8px gap, 0 16px 0 12px, a 1px edge in the fill, 15px semibold,
+	   an 18px plus, 8px before the bell). */
+	--thematiq-quick-add-labelled-board: 1;
 	--thematiq-bell-count: 1;
 	--thematiq-notification-row-hover: var(--c-cobalt-100);
 	--conduction-new-notification-hover-ink: var(--c-cobalt-700);
@@ -112,6 +117,9 @@
 	   dark card does not reach 4.5:1. */
 	--today-first-mono: var(--conduction-typography-font-family-code);
 	--today-first-label: var(--c-cobalt-400);
+	/* The page eyebrow over a list title (board conduction/Shell), the same
+	   ink as every .cn-eyebrow of the set; cobalt-300 in the dark. */
+	--conduction-new-eyebrow-ink: var(--c-cobalt-400);
 	--thematiq-notification-text-inset: 48px;
 	--thematiq-notification-panel-width: 408px;
 	--thematiq-notification-panel-radius: 10px;
@@ -228,6 +236,7 @@
 		--conduction-new-board-initials-ground: var(--c-cobalt-700);
 		--conduction-new-board-initials-ink: var(--c-cobalt-100);
 		--today-first-label: var(--c-cobalt-300);
+		--conduction-new-eyebrow-ink: var(--c-cobalt-300);
 	}
 }
 
@@ -242,10 +251,23 @@
 	--conduction-new-board-initials-ground: var(--c-cobalt-700);
 	--conduction-new-board-initials-ink: var(--c-cobalt-100);
 	--today-first-label: var(--c-cobalt-300);
+	--conduction-new-eyebrow-ink: var(--c-cobalt-300);
 }
 
 :root body .cn-look-board {
 	--cn-board-hairline: var(--conduction-new-board-hairline);
+	/* The line over a list's title (board conduction/Shell "Dossiq ·
+	   Dienstverlening" over "Mijn zaken"; nextcloud-vue CnPageHeader
+	   eyebrow): an 11px IBM Plex Mono eyebrow at 500, 0.08em apart, in
+	   capitals, as the set's .cn-eyebrow. */
+	--cn-page-header-eyebrow-font-family: var(
+		--conduction-typography-font-family-code
+	);
+	--cn-page-header-eyebrow-font-size: 11px;
+	--cn-page-header-eyebrow-font-weight: 500;
+	--cn-page-header-eyebrow-letter-spacing: 0.08em;
+	--cn-page-header-eyebrow-text-transform: uppercase;
+	--cn-page-header-eyebrow-color: var(--conduction-new-eyebrow-ink);
 	--cn-board-side-heading-size: 16px;
 	--cn-board-side-heading-weight: 700;
 	--cn-board-side-heading-color: var(--conduction-new-board-side-heading-ink);
@@ -618,66 +640,6 @@
 	background-color: var(--conduction-new-bar-hover) !important;
 }
 
-/* "Nieuw": the plus and the word, 40px high, 12px in before the plus and
-   16px after the word, 8px before the bell, 15px semibold. On a phone the
-   word steps back to a screen-reader label, so the button keeps its name. */
-:root body:not(#body-login) #header:not(#x) .thematiq-quick-add--labelled {
-	margin-inline-end: 8px;
-}
-
-:root
-	body:not(#body-login)
-	#header:not(#x)
-	.thematiq-quick-add--labelled
-	.thematiq-quick-add__button {
-	gap: 8px;
-	width: auto;
-	padding: 0 16px 0 12px;
-	border: 1px solid var(--conduction-new-bar-create);
-	font-size: 15px;
-	font-weight: 600;
-	white-space: nowrap;
-}
-
-:root
-	body:not(#body-login)
-	#header:not(#x)
-	.thematiq-quick-add--labelled
-	.thematiq-quick-add__button
-	> svg {
-	width: 18px;
-	height: 18px;
-	stroke-width: 2;
-}
-
-:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__label {
-	color: var(--conduction-new-bar-create-ink) !important;
-}
-
-@media (max-width: 512px) {
-	:root body:not(#body-login) #header:not(#x) .thematiq-quick-add--labelled {
-		margin-inline-end: 2px;
-	}
-
-	:root
-		body:not(#body-login)
-		#header:not(#x)
-		.thematiq-quick-add--labelled
-		.thematiq-quick-add__button {
-		width: 40px;
-		padding: 0;
-	}
-
-	:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__label {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
-}
-
 /* The bell and the contacts: white icons, cobalt-600 under the pointer. */
 :root
 	body:not(#body-login)
@@ -850,6 +812,24 @@
 :is(#content, #content-vue) .cn-look-board .cn-detail-page__title {
 	font-size: 30px;
 	letter-spacing: -0.02em;
+}
+
+/* The page eyebrow's mark (board conduction/Shell): a 10 by 12 KNVB-orange
+   hex 8px before "Dossiq · Dienstverlening". Decoration only, so a
+   pseudo-element: a screen reader reads the line alone. */
+:is(#content, #content-vue) .cn-look-board .cn-page-header__eyebrow {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+:is(#content, #content-vue) .cn-look-board .cn-page-header__eyebrow::before {
+	content: '';
+	flex: none;
+	width: 10px;
+	height: 12px;
+	background: var(--c-orange-knvb);
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 
 /* Dialogs (NcModal, NcDialog). Brand: the backdrop is a layer, never an

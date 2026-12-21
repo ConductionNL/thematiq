@@ -40,6 +40,19 @@ describe('zuiddrecht Team files names', () => {
 		expect(rules[0].selector).toContain('.cn-files-widget--compact')
 	})
 
+	it('resolves that colour to the set ink, rgb(27, 28, 29)', () => {
+		const read = (file) =>
+			fs.readFileSync(path.resolve(__dirname, '../..', file), 'utf8')
+		// The NL Design bridge points Nextcloud's main text at the set's text colour.
+		expect(read('css/systems/nldesign/theme.css')).toMatch(
+			/--color-main-text: var\(--nldesign-color-text\) !important;/,
+		)
+		// And zuiddrecht's text colour is its ink, #1B1C1D = rgb(27, 28, 29).
+		const tokens = read('css/tokens/zuiddrecht.css')
+		expect(tokens).toMatch(/--nldesign-color-text: #1B1C1D;/)
+		expect(tokens).toMatch(/--zuiddrecht-color-ink: #1B1C1D;/)
+	})
+
 	it('leaves the row height to the library', () => {
 		const padding = []
 		postcss

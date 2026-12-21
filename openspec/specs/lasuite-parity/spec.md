@@ -173,7 +173,8 @@ element) rather than heavy parallel navigation.
 
 - GIVEN the load-fragile e2e instance (issue #181)
 - WHEN the parity spec runs
-- THEN it MUST execute serially (`mode: 'serial'`) with one `test()` per element
+- THEN it MUST execute one test at a time (`workers: 1` in playwright.config.ts) with one `test()` per element
+- AND it MUST NOT use `mode: 'serial'`, because a serial group abandons every later test after one failure (run 31086399980 lost ten rows that way), so a flake isolates to its own element
 - AND it MUST NOT launch heavy parallel navigation that can overwhelm the instance
 
 ### Requirement: Generated Token Drift Guard

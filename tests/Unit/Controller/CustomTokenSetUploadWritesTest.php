@@ -337,6 +337,48 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 	}//end testAnImportInsideAValueIsDroppedBeforeItIsEverStored()
 
 	/**
+	 * A second declaration smuggled after a semicolon is dropped at parse time:
+	 * the served file keeps the token's own value and never names the host.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testASmuggledSecondDeclarationNeverReachesTheServedFile(): void {
+		$response = $this->upload(
+			css: ":root {\n  --nldesign-color-primary: red; background: url(https://evil.example/x.png);\n}\n"
+		);
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+
+		$stored = (string)$this->service->getRawContent(id: 'custom-gemeente-voorbeeld');
+		$this->assertStringNotContainsString(needle: 'evil.example', haystack: $stored);
+		$this->assertDoesNotMatchRegularExpression(pattern: '/(^|[\s;{])background\s*:/', string: $stored);
+		// The converter normalises the named colour to hex; the spec still says `red` (see the PR).
+		$this->assertSame(expected: '#ff0000', actual: (new CssParserService())->parseRootBlock(css: $stored)['--nldesign-color-primary']);
+	}//end testASmuggledSecondDeclarationNeverReachesTheServedFile()
+
+	/**
+	 * A comment inside a value is stripped before parsing, so neither the
+	 * comment nor what it hides reaches the served file.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testACommentMarkerInAValueNeverReachesTheServedFile(): void {
+		$response = $this->upload(
+			css: ":root {\n  --nldesign-color-primary: #154273 /* hidden-payload */;\n  --nldesign-color-primary-text: #ffffff;\n}\n"
+		);
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+
+		$stored = (string)$this->service->getRawContent(id: 'custom-gemeente-voorbeeld');
+		$this->assertStringNotContainsString(needle: 'hidden-payload', haystack: $stored);
+		$this->assertSame(expected: '#154273', actual: (new CssParserService())->parseRootBlock(css: $stored)['--nldesign-color-primary']);
+	}//end testACommentMarkerInAValueNeverReachesTheServedFile()
+
+	/**
 	 * The same constructs under an ACCEPTED name are refused too — the gate
 	 * did not move from one set to the other, it widened to cover both.
 	 *
@@ -570,6 +612,27 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 			static fn (array $entry): bool => ($entry['action'] ?? '') === 'adapted'
 		);
 		$this->assertNotEmpty(actual: $derived);
+		foreach ($derived as $entry) {
+			$this->assertNotSame(expected: '', actual: (string)($entry['reason'] ?? ''), message: (string)$entry['target']);
+			$this->assertNotContains(
+				needle: $entry['target'],
+				haystack: ['--nldesign-color-primary', '--nldesign-color-primary-text'],
+				message: 'A declared target is never derived.'
+			);
+		}
+
+		// The admin's own values are reported as kept, and the counts keep
+		// kept and adapted apart.
+		$kept = array_column(
+			array_filter(
+				$response->getData()['report'],
+				static fn (array $entry): bool => ($entry['action'] ?? '') === 'kept'
+			),
+			'target'
+		);
+		$this->assertSame(expected: ['--nldesign-color-primary', '--nldesign-color-primary-text'], actual: $kept);
+		$this->assertSame(expected: 2, actual: $response->getData()['counts']['kept']);
+		$this->assertSame(expected: count($derived), actual: $response->getData()['counts']['adapted']);
 	}//end testAHandAuthoredUploadIsStoredBackfilledButNeverOverwritten()
 	/**
 	 * Submit pasted content instead of a file.
@@ -703,4 +766,26 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 		$this->assertStringContainsString(needle: '--nldesign-color-primary', haystack: $response->getData()['error']);
 		$this->assertSame(expected: [], actual: $this->writtenFiles());
 	}//end testAForbiddenDarkValueIsRefused()
+
+	/**
+	 * Content that is neither JSON nor a block of custom properties is refused
+	 * with an error that names the four accepted shapes, and the refusal writes
+	 * no token set file and adds no manifest entry.
+	 *
+	 * @spec openspec/specs/token-set-converter/spec.md#requirement-accepted-conversion-inputs
+	 *
+	 * @return void
+	 */
+	public function testUnrecognisedContentIsRefusedNamingTheFourShapesAndWritesNothing(): void {
+		$response = $this->upload(css: "Dear administrator,\nplease make our intranet blue.\n");
+
+		$this->assertSame(expected: 422, actual: $response->getStatus());
+		$error = (string)$response->getData()['error'];
+		foreach (['built theme CSS', 'W3C Design Tokens JSON', 'Style Dictionary tokens.json', 'existing :root token set'] as $shape) {
+			$this->assertStringContainsString(needle: $shape, haystack: $error);
+		}
+
+		$this->assertSame(expected: [], actual: $this->service->list());
+		$this->assertSame(expected: [], actual: $this->writtenFiles());
+	}//end testUnrecognisedContentIsRefusedNamingTheFourShapesAndWritesNothing()
 }//end class

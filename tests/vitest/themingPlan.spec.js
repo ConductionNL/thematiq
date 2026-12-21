@@ -103,6 +103,20 @@ describe('computeThemingPlan for a stock-based set', () => {
 		)
 	})
 
+	it('offers nothing when every value of the set already matches core', () => {
+		expect(
+			plan(
+				{
+					theming: {
+						primary_color: '#AABBCC',
+						background_color: '#FFFFFF',
+					},
+				},
+				{ primary_color: '#aabbcc', background_color: '#ffffff' },
+			),
+		).toEqual(NONE)
+	})
+
 	it('matches a stock-based set that captured its branding, like any other theme', () => {
 		const result = plan(
 			{
@@ -239,6 +253,16 @@ describe('computeThemingPlan for a set with theming', () => {
 			plan(set, { has_custom_background: true, synced_background: 'x' })
 				.diffs[2].current,
 		).toBe('(custom)')
+	})
+
+	it('offers the logo when the one in place is not the file the set ships', () => {
+		const result = plan(
+			{ theming: { logo: 'img/logos/custom-openwoo.svg' } },
+			{ has_custom_logo: true, synced_logo: 'img/logos/amsterdam.svg' },
+		)
+		expect(result.mode).toBe('match')
+		expect(result.diffs.map((d) => d.key)).toEqual(['logo'])
+		expect(result.payload).toEqual({ logo: 'img/logos/custom-openwoo.svg' })
 	})
 
 	it('offers removing the background image, and sends the mode with the payload', () => {

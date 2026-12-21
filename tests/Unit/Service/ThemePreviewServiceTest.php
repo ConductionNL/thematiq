@@ -449,6 +449,31 @@ class ThemePreviewServiceTest extends TestCase {
 	}//end testResolveEffectiveTokenSetReturnsPreviewedSetWhenAllValid()
 
 	/**
+	 * An admin's preview lives in that admin's user values only: another user
+	 * resolving at the same time gets the instance-wide set.
+	 *
+	 * @spec openspec/specs/theme-preview/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnAdminsPreviewDoesNotReachAnotherUser(): void {
+		$config = $this->makeConfig();
+		$service = $this->makeService(config: $config);
+
+		$this->userStore['admin']['preview_token_set'] = 'amsterdam';
+		$this->userStore['admin']['preview_expires_at'] = (string)(time() + 3600);
+
+		$admin = $service->resolveEffectiveTokenSet($this->makeUserSession(uid: 'admin'), 'rijkshuisstijl');
+		$other = $service->resolveEffectiveTokenSet($this->makeUserSession(uid: 'colleague'), 'rijkshuisstijl');
+
+		$this->assertSame(expected: 'amsterdam', actual: $admin['tokenSet']);
+		$this->assertSame(
+			expected: ['tokenSet' => 'rijkshuisstijl', 'previewActive' => false, 'expiresAt' => null],
+			actual: $other
+		);
+	}//end testAnAdminsPreviewDoesNotReachAnotherUser()
+
+	/**
 	 * Any exception resolving the user session (CLI/occ/cron) falls back to
 	 * the active set and never propagates — boot must never crash.
 	 *

@@ -328,19 +328,22 @@ describe('conduction-new bar details (Header board)', () => {
 		expect(grid.width).toBe('22px')
 	})
 
-	it('writes Nieuw on the coral button and keeps the word as the name on a phone', () => {
-		const button = declsFor(
-			ends('.thematiq-quick-add--labelled .thematiq-quick-add__button'),
-		)
-		expect(button.padding).toBe('0 16px 0 12px')
-		expect(button['font-weight']).toBe('600')
-		expect(button.border).toBe('1px solid var(--conduction-new-bar-create)')
-		const phone = declsFor(
-			ends('.thematiq-quick-add__label'),
-			'(max-width: 512px)',
-		)
-		expect(phone['clip-path']).toBe('inset(50%)')
-		expect(phone.display).toBeUndefined()
+	it('writes Nieuw on the coral button through the shared written-button rule', () => {
+		// The plus-and-word layout and the phone fold live in
+		// css/systems/nldesign/element-overrides.css behind
+		// --thematiq-quick-add-labelled-board (quickAddLabelledBoard.spec.js);
+		// its defaults are this board's, so the set keeps only the flags.
+		expect(
+			tokenValue(
+				'css/token-overrides/conduction-new.css',
+				'--thematiq-quick-add-labelled-board',
+			),
+		).toContain('1')
+		expect(
+			declsFor(
+				ends('.thematiq-quick-add--labelled .thematiq-quick-add__button'),
+			),
+		).toEqual({})
 	})
 })
 

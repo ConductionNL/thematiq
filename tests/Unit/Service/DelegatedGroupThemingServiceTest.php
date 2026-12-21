@@ -296,6 +296,50 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	}//end testDelegatedEntryRoundTripsAndOldEntryReadsAsLocked()
 
 	/**
+	 * An administrator marks a locked row as delegated with two allowed sets and
+	 * saves: the row reads back delegated with both sets, and a member of the
+	 * group still gets the row's set until the sub-admin chooses.
+	 *
+	 * @spec openspec/specs/per-group-theming/spec.md
+	 *
+	 * @return void
+	 */
+	public function testDelegatingARowKeepsItsSetForMembersUntilAChoice(): void {
+		$this->app['group_token_sets'] = (string)json_encode([['group' => 'gemeente-a', 'tokenSet' => 'rijkshuisstijl']]);
+
+		$this->groupTheming()->setMapping(
+			entries: [['group' => 'gemeente-a', 'tokenSet' => 'rijkshuisstijl', 'delegated' => true, 'allowedTokenSets' => ['rijkshuisstijl', 'gemeente-a-huisstijl']]]
+		);
+
+		$entry = $this->entry(group: 'gemeente-a');
+		$this->assertTrue(condition: $entry['delegated']);
+		$this->assertSame(expected: ['rijkshuisstijl', 'gemeente-a-huisstijl'], actual: $entry['allowedTokenSets']);
+
+		$member = $this->createMock(originalClassName: IUser::class);
+		$member->method('getUID')->willReturn('member-a');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($member);
+		$groupManager = $this->groupManager();
+		$groupManager->method('getUserGroupIds')->willReturn(['gemeente-a']);
+		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$this->app['token_set'] = 'amsterdam';
+		$preview = $this->createMock(originalClassName: ThemePreviewService::class);
+		$preview->method('resolveEffectiveTokenSet')->willReturn(['tokenSet' => 'amsterdam', 'previewActive' => false]);
+
+		$resolver = new GroupThemingService(
+			config: $this->config(),
+			groupManager: $groupManager,
+			userSession: $session,
+			tokenSetService: $this->tokenSets(),
+			previewService: $preview,
+			cacheFactory: $cacheFactory
+		);
+
+		$this->assertSame(expected: 'rijkshuisstijl', actual: $resolver->resolveTokenSetForRequest());
+	}//end testDelegatingARowKeepsItsSetForMembersUntilAChoice()
+
+	/**
 	 * An allowed list without the current set is refused, and so is an empty one.
 	 *
 	 * @return void

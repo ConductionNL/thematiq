@@ -9,6 +9,7 @@ Thematiq publishes the house style values that generated documents need, for the
 The app MUST provide a document house style profile with the organisation name, a logo, an optional cover image, the primary, primary text, text, background and accent colours, the heading and body fonts with a font file URL for custom fonts, and footer lines with the accessibility and privacy links. Colours MUST come from the token set that applies to the requesting user, so a group-mapped house style yields its own profile.
 
 #### Scenario: A letter for a group-mapped municipality gets its own colours
+@e2e exclude covered by tests/Unit/Service/DocumentStyleServiceTest.php::testGroupMappedUserGetsTheGroupSet (phpunit)
 
 
 - GIVEN group `gemeente-bussum` mapped to set `bussum` and the instance default `rijkshuisstijl`
@@ -56,6 +57,7 @@ The profile MUST be available to other apps on the same server through `OCA\Them
 The Documents block on Settings > Administration > Theming MUST let an administrator upload a document logo and a cover image and add one footer line. Uploads MUST be checked for type and size, and an SVG containing script MUST be refused. Without uploads the profile MUST fall back to the active set's logo and the email footer settings. The endpoints MUST carry `#[AuthorizedAdminSetting(OCA\Thematiq\Settings\Admin::class)]`.
 
 #### Scenario: An administrator sets a print logo for documents
+@e2e exclude covered by tests/Unit/Service/DocumentStyleServiceTest.php::testDocumentLogoAndFooterLine (phpunit) and tests/Unit/Controller/DocumentStyleControllerTest.php::testUploadStoresTheBytes (phpunit)
 
 
 - GIVEN an administrator on Settings > Administration > Theming
