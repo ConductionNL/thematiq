@@ -969,22 +969,31 @@ class CustomTokenSetController extends Controller {
 			return new JSONResponse(['error' => $this->records->l->t('Only custom token sets can be deleted.')], 400);
 		}
 
-		$activeReset = ($this->records->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud') === $id);
-		$contentHash = $this->servedHash(id: $id);
+		$context = $this->deletionContext(id: $id);
 
 		if ($this->pipeline->service->delete(id: $id) === false) {
 			return new JSONResponse(['error' => $this->records->l->t('Token set not found.')], 404);
 		}
 
-		$this->removeTraces(id: $id, activeReset: $activeReset);
-
-		$this->records->auditService->log(
-			action: 'custom_set_deleted',
-			context: ['id' => $id, 'activeReset' => $activeReset, 'themingReset' => $activeReset, 'contentHash' => $contentHash]
-		);
+		$this->removeTraces(id: $id, activeReset: $context['activeReset']);
+		$this->records->auditService->log(action: 'custom_set_deleted', context: $context);
 
 		return new JSONResponse(['status' => 'ok']);
 	}//end delete()
+
+	/**
+	 * What the audit entry of a deletion records, read before the set is gone.
+	 *
+	 * @param string $id The custom set id.
+	 *
+	 * @return array{id: string, activeReset: bool, themingReset: bool, contentHash: string|null} Whether the set was the
+	 *     active one, and the hash of the content it served.
+	 */
+	private function deletionContext(string $id): array {
+		$activeReset = ($this->records->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud') === $id);
+
+		return ['id' => $id, 'activeReset' => $activeReset, 'themingReset' => $activeReset, 'contentHash' => $this->servedHash(id: $id)];
+	}//end deletionContext()
 
 	/**
 	 * Remove what a deleted set left behind.
