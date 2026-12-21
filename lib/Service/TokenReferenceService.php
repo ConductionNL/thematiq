@@ -207,12 +207,6 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 		$id = (string)$set['id'];
 		$layers = $this->layersOf(appPath: $appPath, id: $id);
 
-		$groups = array_fill_keys(array_merge(array_keys(self::GROUPS), [self::UNREAD]), []);
-		foreach ($layers->names() as $name) {
-			$row = $this->rowOf(layers: $layers, name: $name);
-			$groups[$this->rowGroup(layers: $layers, row: $row)][] = $row;
-		}
-
 		return [
 			'id' => $id,
 			'name' => (string)($set['name'] ?? $id),
@@ -220,9 +214,26 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 			'inherited' => count(array_diff_key($layers->defaults, $layers->own)),
 			'contrast' => $this->contrastLine(appPath: $appPath, id: $id, theming: (array)($set['theming'] ?? [])),
 			'notes' => $this->notes->read(appPath: $appPath, id: $id),
-			'groups' => array_filter($groups),
+			'groups' => array_filter($this->groupedRows(layers: $layers)),
 		];
 	}//end model()
+
+	/**
+	 * The token rows of one set, bucketed by their group.
+	 *
+	 * @param TokenReferenceLayers $layers The set's layers.
+	 *
+	 * @return array<string, array<int, array<string, mixed>>> The rows per group, empty groups included.
+	 */
+	private function groupedRows(TokenReferenceLayers $layers): array {
+		$groups = array_fill_keys(array_merge(array_keys(self::GROUPS), [self::UNREAD]), []);
+		foreach ($layers->names() as $name) {
+			$row = $this->rowOf(layers: $layers, name: $name);
+			$groups[$this->rowGroup(layers: $layers, row: $row)][] = $row;
+		}
+
+		return $groups;
+	}//end groupedRows()
 
 	/**
 	 * The layers of one set: the defaults, its own and dark declarations, and what paints each token.
