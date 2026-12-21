@@ -394,17 +394,32 @@ class DesignTokensMapper {
 			return;
 		}
 
+		$this->mapResolved(path: $path, run: $run, resolved: $resolved);
+	}//end processLeaf()
+
+	/**
+	 * Record a leaf whose alias and type are resolved: as a reference to another token or as its own value.
+	 *
+	 * @param string $path The leaf's dotted path.
+	 * @param LeafMappingRun $run The leaf table and the outcome of the run so far.
+	 * @param array{type: string, value: mixed} $resolved The resolved type and value.
+	 *
+	 * @return void
+	 */
+	private function mapResolved(string $path, LeafMappingRun $run, array $resolved): void {
+		$leaf = $run->leaves[$path];
 		$token = new MappedToken(ref: new DesignTokenRef(path: $path, deprecated: $leaf['deprecated']), mapping: $run->mapping);
 		$value = $this->colours->originalText(leaf: $leaf, value: $resolved['value'], type: $resolved['type']);
+		$typed = new TypedValue(type: $resolved['type'], value: $value);
 		$reference = $this->referenceTarget(path: $path, run: $run);
 		if ($reference !== null && $resolved['type'] !== 'typography') {
-			$this->assignReference(token: $token, typed: new TypedValue(type: $resolved['type'], value: $value), reference: $reference);
+			$this->assignReference(token: $token, typed: $typed, reference: $reference);
 
 			return;
 		}
 
-		$this->dispatchByType(token: $token, typed: new TypedValue(type: $resolved['type'], value: $value));
-	}//end processLeaf()
+		$this->dispatchByType(token: $token, typed: $typed);
+	}//end mapResolved()
 
 	/**
 	 * The `--nldesign-*` token an alias leaf keeps referring to: the target of

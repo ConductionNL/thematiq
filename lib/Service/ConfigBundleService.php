@@ -532,25 +532,19 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			return ['orgName' => '', 'accessibilityUrl' => '', 'privacyUrl' => ''];
 		}
 
-		$orgName = (string)($footer['orgName'] ?? '');
-		$accessibilityUrl = (string)($footer['accessibilityUrl'] ?? '');
-		$privacyUrl = (string)($footer['privacyUrl'] ?? '');
+		$values = [
+			'orgName' => (string)($footer['orgName'] ?? ''),
+			'accessibilityUrl' => (string)($footer['accessibilityUrl'] ?? ''),
+			'privacyUrl' => (string)($footer['privacyUrl'] ?? ''),
+		];
 
 		try {
-			$this->branding->emailThemingService->validateFooterConfig(
-				orgName: $orgName,
-				accessibilityUrl: $accessibilityUrl,
-				privacyUrl: $privacyUrl
-			);
+			$this->branding->emailThemingService->validateFooterConfig(...$values);
 		} catch (FooterValidationException $e) {
 			$errors[] = ['section' => 'emailFooter', 'message' => $e->getMessage()];
 		}
 
-		return [
-			'orgName' => $orgName,
-			'accessibilityUrl' => $accessibilityUrl,
-			'privacyUrl' => $privacyUrl,
-		];
+		return $values;
 	}//end validateEmailFooterSection()
 
 	/**
@@ -575,11 +569,26 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			return ['tokens' => [], 'skipped' => [], 'dark' => []];
 		}
 
-		$parsed = $this->tokenSources->cssParser->parseOverridesFile(css: $css);
-		if ($parsed === null) {
-			$parsed = [];
-		}
+		[$tokens, $skipped] = $this->splitEditable(parsed: ($this->tokenSources->cssParser->parseOverridesFile(css: $css) ?? []));
 
+		return [
+			'tokens' => $tokens,
+			'skipped' => $skipped,
+			// Without them an import put every colour's derived dark value back.
+			'dark' => $this->tokenSources->overridesService->ownDarkValues(css: $css),
+		];
+	}//end validateOverridesSection()
+
+	/**
+	 * Split parsed override declarations into editable tokens and skipped names.
+	 *
+	 * @param array<string, string> $parsed The parsed declarations.
+	 *
+	 * @return array{0: array<string, string>, 1: string[]} The editable tokens, then the skipped names.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - TokenRegistry uses static methods by design
+	 */
+	private function splitEditable(array $parsed): array {
 		$tokens = [];
 		$skipped = [];
 		foreach ($parsed as $name => $value) {
@@ -591,13 +600,8 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			$tokens[$name] = $value;
 		}
 
-		return [
-			'tokens' => $tokens,
-			'skipped' => $skipped,
-			// Without them an import put every colour's derived dark value back.
-			'dark' => $this->tokenSources->overridesService->ownDarkValues(css: $css),
-		];
-	}//end validateOverridesSection()
+		return [$tokens, $skipped];
+	}//end splitEditable()
 
 	/**
 	 * Validate the `customFonts` section shape. Never applied (see class

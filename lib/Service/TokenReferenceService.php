@@ -63,6 +63,14 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 	private const UNREAD = 'Tokens nothing reads (Tokens die niets leest)';
 
 	/**
+	 * The stylesheet of the generated HTML page.
+	 */
+	private const HTML_STYLE = '<style>body{font-family:sans-serif;color:#1a1a1a;background:#fff;margin:2em;line-height:1.5}'
+		. 'table{border-collapse:collapse;margin-bottom:2em}th,td{border:1px solid #767676;padding:4px 8px;text-align:left;vertical-align:top}'
+		. '.swatch{display:inline-block;width:1em;height:1em;border:1px solid #767676;vertical-align:middle}'
+		. 'summary{cursor:pointer;font-weight:bold}</style>';
+
+	/**
 	 * The notice every generated page starts with.
 	 *
 	 * @var string
@@ -511,10 +519,7 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 
 		return '<!DOCTYPE html>' . "\n" . '<html lang="en">' . "\n" . '<head>' . "\n" . '<meta charset="utf-8">' . "\n"
 			. '<title>' . $name . ' token reference</title>' . "\n"
-			. '<style>body{font-family:sans-serif;color:#1a1a1a;background:#fff;margin:2em;line-height:1.5}'
-			. 'table{border-collapse:collapse;margin-bottom:2em}th,td{border:1px solid #767676;padding:4px 8px;text-align:left;vertical-align:top}'
-			. '.swatch{display:inline-block;width:1em;height:1em;border:1px solid #767676;vertical-align:middle}'
-			. 'summary{cursor:pointer;font-weight:bold}</style>' . "\n" . '</head>' . "\n" . '<body>' . "\n" . '<main>' . "\n"
+			. self::HTML_STYLE . "\n" . '</head>' . "\n" . '<body>' . "\n" . '<main>' . "\n"
 			. '<h1>' . $name . '</h1>' . "\n"
 			. '<p>' . sprintf(
 				'Token set <code>%s</code>: %d declared by this set, %d from the defaults layer.',
