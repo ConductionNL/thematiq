@@ -15,6 +15,7 @@ Defines the admin settings panel for the NL Design app. The settings panel is lo
 The admin settings panel MUST be registered in the Nextcloud Theming section with a defined priority.
 
 #### Scenario: Settings panel appears in admin area
+@e2e exclude covered by tests/Unit/Settings/AdminDelegationTest.php::testThePanelSitsInTheThemingSection (phpunit): the panel is in the theming section at priority 50
 - GIVEN the nldesign app is enabled
 - WHEN the admin navigates to Settings -> Administration -> Theming
 - THEN a "Thematiq" section MUST appear
@@ -348,6 +349,7 @@ change that moves or renames the carrying element leaves the script parsing an
 empty string and rendering as though the server had sent nothing at all.
 
 #### Scenario: Token sets provided as initial state
+@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testEveryKeyTheScriptReadsIsProvided and ::testTemplateShipsNoServerDataAttributes (phpunit): tokenSets is published as initial state and the template carries no data-token-sets attribute
 - GIVEN the settings panel renders
 - WHEN `lib/Settings/Admin.php` builds the form
 - THEN it MUST call `provideInitialState('tokenSets', ...)` with the full token set array
@@ -355,6 +357,7 @@ empty string and rendering as though the server had sent nothing at all.
 - AND encoding MUST be left to the initial-state channel rather than to `p(json_encode(...))` in the template
 
 #### Scenario: Current token set provided as initial state
+@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testEveryKeyTheScriptReadsIsProvided and ::testTemplateShipsNoServerDataAttributes (phpunit): currentTokenSet is published as initial state and the template carries no data-current-token-set attribute
 - GIVEN the active token set is "amsterdam"
 - WHEN `lib/Settings/Admin.php` builds the form
 - THEN it MUST call `provideInitialState('currentTokenSet', 'amsterdam')`
