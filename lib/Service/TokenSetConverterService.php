@@ -2984,12 +2984,11 @@ class TokenSetConverterService {
 	 */
 	private function transform(string $value, array $call): string {
 		$args = $call['args'];
-		$blend = new ColourBlend(contrast: $this->contrast);
 
 		// `copy` and an unknown kind return the value unchanged.
 		return match ($call['kind']) {
-			'darken' => $blend->darken(value: $value, fraction: (float)($args['fraction'] ?? 0.1)),
-			'mix' => $blend->mix(
+			'darken' => (new ColourBlend(contrast: $this->contrast))->darken(value: $value, fraction: (float)($args['fraction'] ?? 0.1)),
+			'mix' => (new ColourBlend(contrast: $this->contrast))->mix(
 				value: $value,
 				with: ['colour' => $this->mixPartner(args: $args, semantic: $call['semantic']), 'weight' => (float)($args['weight'] ?? 0.5)]
 			),
