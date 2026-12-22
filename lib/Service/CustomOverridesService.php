@@ -366,7 +366,9 @@ class CustomOverridesService {
 			return [];
 		}
 
-		$declared = (new SetFileReader())->darkDeclarations(appPath: dirname(__DIR__, 2), id: $setId, store: $this->storage->store);
+		$reader = new SetFileReader();
+		$css = (string)$reader->read(appPath: dirname(__DIR__, 2), name: 'css/tokens/dark/' . $setId . '.css', store: $this->storage->store);
+		$declared = $reader->darkDeclarations(css: $css);
 
 		return $this->mappedDark(declared: $declared);
 	}//end setDark()

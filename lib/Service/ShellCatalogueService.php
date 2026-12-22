@@ -196,7 +196,7 @@ class ShellCatalogueService {
 		}
 
 		// Optional: only a set that ships a dark variant has dark roles.
-		$dark = $this->files->darkDeclarations(appPath: $appPath, id: $id, store: $store);
+		$dark = $this->files->darkDeclarations(css: (string)$this->files->read($appPath, 'css/tokens/dark/' . $id . '.css', $store));
 		if ($dark !== []) {
 			$set['dark'] = $this->darkEntry(light: $light, dark: $dark);
 		}
