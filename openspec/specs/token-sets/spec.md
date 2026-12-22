@@ -369,6 +369,7 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
 - AND they MUST include government organizations: rijkshuisstijl, duo, vng
 
 #### Scenario: La Suite set manifest entry
+@e2e exclude covered by tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testTheLaSuiteEntryPinsTheVioletAndHasNoLogo (phpunit)
 
 - GIVEN the `token-sets.json` manifest
 - WHEN the `lasuite` entry is read
@@ -379,6 +380,7 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
   stays empty for trademark reasons)
 
 #### Scenario: La Suite token set file is a standard Layer-3 set
+@e2e exclude covered by tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testTheLaSuiteFileDeclaresOnlyNldesignPropertiesOnRoot (phpunit)
 
 - GIVEN `css/tokens/lasuite.css`
 - WHEN it is loaded after the lasuite design system bundle
@@ -387,6 +389,7 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
 - AND undefined tokens MUST fall through to the lasuite bridge/defaults values
 
 #### Scenario: Cunningham blue-base set manifest entry (optional sibling)
+@e2e exclude covered by tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testTheCunninghamEntryPinsTheBlueBaseAndHasNoLogo and ::testTheCunninghamFileIsALayerThreeSetMatchingItsManifest (phpunit)
 
 - GIVEN the app ships the optional `cunningham` sibling set
 - WHEN the `cunningham` entry in `token-sets.json` is read
