@@ -66,6 +66,7 @@ there MUST produce warnings only.
   ratio of at least 4.5:1
 
 #### Scenario: Failing derived pair is repaired
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testPathologicalPairIsRepairedToPassing (phpunit)
 
 - GIVEN a derivation candidate where `--nldesign-color-primary-text` on
   `--nldesign-color-primary` measures below 4.5:1
@@ -76,6 +77,7 @@ there MUST produce warnings only.
 - AND a warning MUST be logged naming the pair and the snap
 
 #### Scenario: Hand-authored failure warns but stands
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testHandAuthoredFailurePreservedAndWarned (phpunit)
 
 - GIVEN a token set whose hand-authored dark block declares a pair measuring 3.2:1
 - WHEN the dark variant is generated
@@ -112,6 +114,7 @@ variant declares its own label at 7:1.
   red (white reaches 4.35:1 there and near-black `#111111` 4.34:1, so it is pure black)
 
 #### Scenario: A hand-authored error label stands
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testGenerateForSetKeepsAReadableHandAuthoredErrorLabel (phpunit)
 
 - GIVEN a set whose dark block declares `--nldesign-component-button-error-color`
 - WHEN its dark variant is generated
@@ -164,6 +167,7 @@ custom uploaded sets MUST be generated at upload time and removed when the custo
 - AND the output MUST list the set and any contrast warnings
 
 #### Scenario: Fresh files are skipped without --force
+@e2e exclude covered by tests/Unit/Command/GenerateDarkVariantsTest.php::testSecondRunWithoutForceSkipsFreshFile (phpunit)
 
 - GIVEN `css/tokens/dark/amsterdam.css` exists with a header hash matching the current
   `css/tokens/amsterdam.css`
@@ -172,6 +176,7 @@ custom uploaded sets MUST be generated at upload time and removed when the custo
 - AND with `--force` it MUST be rewritten
 
 #### Scenario: Ineligible sets are skipped
+@e2e exclude covered by tests/Unit/Command/GenerateDarkVariantsTest.php::testFullRunSkipsIneligibleSetsWithZeroExitCode (phpunit)
 
 - GIVEN the `nextcloud` set (`design_system: "none"`) and the high-contrast set
 - WHEN generation runs over all sets

@@ -28,12 +28,14 @@ Board: TqSetupWelcome.
 - THEN the welcome screen MUST open over Files
 
 #### Scenario: Other users never see it
+@e2e exclude covered by tests/Unit/Listener/SetupWizardListenerTest.php::testNothingForANonAdminOrAGuest (phpunit): no setup_status state and no wizard script are added
 - GIVEN setup is due
 - WHEN a user who is not an administrator opens the dashboard
 - THEN no wizard MUST open
 - AND the page MUST NOT carry the `setup_status` initial state or load the wizard's script
 
 #### Scenario: A delegated theming administrator does not get it
+@e2e exclude covered by tests/Unit/Listener/SetupWizardListenerTest.php::testNothingForANonAdminOrAGuest (phpunit): the listener acts on the admin group only
 - GIVEN setup is due and a user who is not in the `admin` group has delegated access to the Theming settings
 - WHEN that user opens the dashboard
 - THEN no wizard MUST open and the page MUST NOT carry the wizard's state or script
@@ -57,6 +59,7 @@ stored MUST get the wizard.
 Board: TqSetupWelcome.
 
 #### Scenario: An instance configured by an earlier version shows nothing
+@e2e exclude covered by tests/Unit/Service/SetupStatusServiceTest.php::testAnInstanceConfiguredByAnEarlierVersionIsNotDue (phpunit)
 - GIVEN an instance whose `token_set` is `zuiddrecht`, stored before this version, and no `setup.*` value
 - WHEN an administrator opens the dashboard
 - THEN no wizard MUST open
@@ -145,6 +148,7 @@ configuration source every write MUST be refused with 423, as the settings page 
 Board: TqSetupDone.
 
 #### Scenario: A user who is not an administrator is refused
+@e2e exclude covered by tests/Unit/Controller/SetupControllerTest.php::testTheRoutesAreForAdministratorsOnly (phpunit): status and action carry no NoAdminRequired or PublicPage attribute, so the admin-only default answers 403
 - GIVEN a user who is not an administrator
 - WHEN they request `GET /apps/thematiq/api/setup/status`
 - THEN the answer MUST be 403
