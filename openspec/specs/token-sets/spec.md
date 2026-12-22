@@ -494,6 +494,7 @@ Token set management endpoints MUST be registered in the route configuration.
 - THEN `POST /settings/tokenset` MUST be mapped to `settings#setTokenSet`
 
 #### Scenario: Token set preview route
+@e2e exclude covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheTokenSetRoutesAreMapped (phpunit)
 - GIVEN the routes configuration
 - THEN `GET /settings/tokenset-preview/{tokenSetId}` MUST be mapped to `settings#getTokenSetPreview`
 
@@ -539,12 +540,14 @@ Narrowing a picker MUST NOT be able to change what an instance is doing, so thre
 - BECAUSE dropping it would render the panel with no option selected, and the first save would silently re-theme the instance to whatever happened to come first
 
 #### Scenario: A set a group mapping points at is always selectable
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceSelectableTest.php::testASetUsedByAGroupMappingIsSelectable (phpunit)
 - GIVEN a per-group mapping assigns a token set to a group
 - WHEN the dropdown is built
 - THEN that set MUST still be offered
 - BECAUSE the group picker is fed from this same list, and a group's theme would disappear from the UI while still being applied
 
 #### Scenario: An imported set is always selectable
+@e2e exclude covered by tests/Unit/Service/TokenSetSelectionPolicyTest.php::testTheThreeSurvivorsOutrankBothConditions (phpunit)
 - GIVEN an admin has imported a `custom-*` set
 - WHEN the dropdown is built
 - THEN that set MUST be offered unconditionally
