@@ -225,6 +225,7 @@ initial-state key. `js/admin.js` MUST update the link's href when the token set 
 a set of another design system. The section heading MUST read "Thematiq", not a design system name.
 
 #### Scenario: The link opens the docs of the active design system
+@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testTheDocumentationLinkFollowsTheDesignSystem (phpunit)
 - GIVEN the active token set belongs to the `lasuite` design system
 - WHEN the settings panel renders
 - THEN the Documentation link MUST point at `https://github.com/suitenumerique/cunningham`
@@ -360,6 +361,7 @@ empty string and rendering as though the server had sent nothing at all.
 - AND the `#nldesign-settings` div MUST NOT carry a `data-current-token-set` attribute
 
 #### Scenario: Active preview and icon pack source provided as initial state
+@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testActivePreviewIsPublishedWithResolvedName, ::testIconPackSourceReportsAnOverride and ::testTemplateShipsNoServerDataAttributes (phpunit)
 - GIVEN a theme preview is running for the requesting admin, or an `icon_pack` override is set
 - WHEN `lib/Settings/Admin.php` builds the form
 - THEN it MUST call `provideInitialState('activePreview', ...)` and `provideInitialState('iconPackSource', ...)`

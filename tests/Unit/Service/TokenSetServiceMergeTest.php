@@ -173,6 +173,27 @@ class TokenSetServiceMergeTest extends TestCase {
 	}//end testCustomFileWithoutManifestUsesIdFallback()
 
 	/**
+	 * A file nobody described gets the id-derived name, the default description
+	 * and the nldesign design system; a described one keeps its own description.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnUndescribedFileGetsTheGeneratedNameDescriptionAndDesignSystem(): void {
+		$this->writeTokenFile(id: 'custom-org');
+		$this->writeTokenFile(id: 'custom-described');
+		$this->customManifest = json_encode(['custom-described' => ['name' => 'Described', 'description' => 'Eigen huisstijl']]);
+
+		$byId = array_column($this->service->getAvailableTokenSets(), null, 'id');
+
+		$this->assertSame(expected: 'Custom Org', actual: $byId['custom-org']['name']);
+		$this->assertSame(expected: 'Design tokens for Custom Org', actual: $byId['custom-org']['description']);
+		$this->assertSame(expected: 'nldesign', actual: $byId['custom-org']['design_system']);
+		$this->assertSame(expected: 'Eigen huisstijl', actual: $byId['custom-described']['description']);
+	}//end testAnUndescribedFileGetsTheGeneratedNameDescriptionAndDesignSystem()
+
+	/**
 	 * A manifest entry without a backing file is dropped from discovery.
 	 *
 	 * @return void
@@ -319,7 +340,7 @@ class TokenSetServiceMergeTest extends TestCase {
 		}
 
 		try {
-			// file_get_contents() warns before it returns false; the warning is
+			// The file_get_contents() warns before it returns false; the warning is
 			// the platform's, the false return is what is under test.
 			$sets = @$this->service->getAvailableTokenSets();
 		} finally {
@@ -371,5 +392,94 @@ class TokenSetServiceMergeTest extends TestCase {
 		$this->assertFalse(condition: $this->service->isValidTokenSet(tokenSetId: '../tokens/gemeente-test'));
 		$this->assertFalse(condition: $this->service->isValidTokenSet(tokenSetId: 'sub/gemeente-test'));
 		$this->assertFalse(condition: $this->service->isValidTokenSet(tokenSetId: '..gemeente-test'));
+		$this->assertFalse(condition: $this->service->isValidTokenSet(tokenSetId: 'nonexistent'), message: 'no file, no set');
 	}//end testAnIdThatLeavesTheTokensDirectoryIsNoSet()
+
+	/**
+	 * Every css file in the tokens directory is a set whose id is the file name
+	 * and which carries a name, a description and a design system.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testEveryCssFileBecomesASetWithTheFourFields(): void {
+		$this->writeTokenFile(id: 'rijkshuisstijl');
+		$this->writeTokenFile(id: 'amsterdam');
+
+		$byId = array_column($this->service->getAvailableTokenSets(), null, 'id');
+
+		$this->assertSame(expected: ['amsterdam', 'rijkshuisstijl'], actual: array_keys($byId));
+		foreach ($byId as $set) {
+			foreach (['name', 'description', 'design_system'] as $field) {
+				$this->assertNotSame(expected: '', actual: (string) ($set[$field] ?? ''), message: $field);
+			}
+		}
+	}//end testEveryCssFileBecomesASetWithTheFourFields()
+
+	/**
+	 * The shipped manifest supplies name, description, design system and theming;
+	 * an entry that names no design system gets nldesign, one that names none keeps it.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testShippedManifestSuppliesTheMetadataAndTheDesignSystemDefault(): void {
+		$this->writeTokenFile(id: 'amsterdam');
+		$this->writeTokenFile(id: 'nextcloud');
+		file_put_contents(
+			$this->appDir . '/token-sets.json',
+			json_encode(
+				[
+					[
+						'id' => 'amsterdam',
+						'name' => 'Gemeente Amsterdam',
+						'description' => 'Amsterdam huisstijl',
+						'theming' => ['primary_color' => '#ec0000'],
+					],
+					['id' => 'nextcloud', 'name' => 'Nextcloud', 'description' => 'Stock', 'design_system' => 'none'],
+				]
+			)
+		);
+
+		$byId = array_column($this->service->getAvailableTokenSets(), null, 'id');
+
+		$this->assertSame(expected: 'Gemeente Amsterdam', actual: $byId['amsterdam']['name']);
+		$this->assertSame(expected: 'Amsterdam huisstijl', actual: $byId['amsterdam']['description']);
+		$this->assertSame(expected: 'nldesign', actual: $byId['amsterdam']['design_system']);
+		$this->assertSame(expected: '#ec0000', actual: $byId['amsterdam']['theming']['primary_color']);
+		$this->assertSame(expected: 'none', actual: $byId['nextcloud']['design_system']);
+	}//end testShippedManifestSuppliesTheMetadataAndTheDesignSystemDefault()
+
+	/**
+	 * A manifest theming block keeps its dark logo path unchanged, and a set
+	 * without one gets no logo_dark key at all (no null placeholder).
+	 *
+	 * @spec openspec/specs/token-sets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheDarkLogoPathPassesThroughAndIsOmittedWhenAbsent(): void {
+		$this->writeTokenFile(id: 'with-dark');
+		$this->writeTokenFile(id: 'without-dark');
+		file_put_contents(
+			$this->appDir . '/token-sets.json',
+			json_encode(
+				[
+					[
+						'id' => 'with-dark',
+						'name' => 'With',
+						'theming' => ['primary_color' => '#154273', 'logo_dark' => 'img/logos/rijkshuisstijl-dark.svg'],
+					],
+					['id' => 'without-dark', 'name' => 'Without', 'theming' => ['primary_color' => '#154273']],
+				]
+			)
+		);
+
+		$byId = array_column($this->service->getAvailableTokenSets(), null, 'id');
+
+		$this->assertSame(expected: 'img/logos/rijkshuisstijl-dark.svg', actual: $byId['with-dark']['theming']['logo_dark']);
+		$this->assertArrayNotHasKey(key: 'logo_dark', array: $byId['without-dark']['theming']);
+	}//end testTheDarkLogoPathPassesThroughAndIsOmittedWhenAbsent()
 }//end class

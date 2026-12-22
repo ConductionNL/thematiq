@@ -1,5 +1,5 @@
 /**
- * Workplace app layer: Files as its boards (FlList, FlSidebar, FlMove,
+ * Workplace app layer: Files as boards (FlList, FlSidebar, FlMove,
  * FlPhone, dark twins), after workplace-layout.css. Rules start at
  * `.app-files` (picker, popper: body end); sets use --thematiq-files-*.
  *
