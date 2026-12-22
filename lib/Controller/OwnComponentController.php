@@ -87,11 +87,6 @@ class OwnComponentController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: Admin::class)]
 	public function save(): JSONResponse {
-		$texts = [
-			'name' => $this->l->t('Give the component a name of at most 80 characters, with at least one letter or digit.'),
-			'size' => $this->l->t('The HTML and CSS together may be at most 64 KB.'),
-			'count' => $this->l->t('You can keep at most 20 components. Remove one first.'),
-		];
 		try {
 			$component = $this->components->save(
 				name: (string)$this->request->getParam('name', ''),
@@ -99,13 +94,30 @@ class OwnComponentController extends Controller {
 				css: (string)$this->request->getParam('css', '')
 			);
 		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['error' => ($texts[$e->getMessage()] ?? $this->l->t('The component was not saved.')), 'field' => $e->getMessage()], 400);
+			return new JSONResponse(['error' => $this->invalidText(field: $e->getMessage()), 'field' => $e->getMessage()], 400);
 		} catch (Throwable) {
 			return new JSONResponse(['error' => $this->l->t('The component was not saved.')], 500);
 		}
 
 		return new JSONResponse(['status' => 'ok', 'component' => $component]);
 	}//end save()
+
+	/**
+	 * The text that explains why a field was refused.
+	 *
+	 * @param string $field The refused field: name, size or count.
+	 *
+	 * @return string The text.
+	 */
+	private function invalidText(string $field): string {
+		$texts = [
+			'name' => $this->l->t('Give the component a name of at most 80 characters, with at least one letter or digit.'),
+			'size' => $this->l->t('The HTML and CSS together may be at most 64 KB.'),
+			'count' => $this->l->t('You can keep at most 20 components. Remove one first.'),
+		];
+
+		return ($texts[$field] ?? $this->l->t('The component was not saved.'));
+	}//end invalidText()
 
 	/**
 	 * Remove a component.

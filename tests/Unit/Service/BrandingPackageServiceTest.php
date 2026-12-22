@@ -274,6 +274,29 @@ class BrandingPackageServiceTest extends TestCase {
 	}//end testMissingFontFileRefusesThePackageWhole()
 
 	/**
+	 * A refused package that could be read still names its revision and hash.
+	 *
+	 * @return void
+	 */
+	public function testRefusedPackageNamesItsRevisionAndHash(): void {
+		$package = $this->dir . '/branding';
+		$this->service()->export(dir: $package);
+		file_put_contents($package . '/REVISION', "9d8c7b6\n");
+		unlink($package . '/fonts/custom-corporate.woff2');
+
+		$result = $this->service()->import(path: $package);
+
+		$this->assertFalse(condition: $result['valid']);
+		$this->assertSame(expected: '9d8c7b6', actual: $result['revision']);
+		$this->assertIsString(actual: $result['hash']);
+		$this->assertNotSame(expected: '', actual: $result['hash']);
+
+		$unreadable = $this->service()->import(path: $this->dir . '/missing', dryRun: true);
+		$this->assertNull(actual: $unreadable['revision']);
+		$this->assertNull(actual: $unreadable['hash']);
+	}//end testRefusedPackageNamesItsRevisionAndHash()
+
+	/**
 	 * A font file that is not woff2 is refused with the validator's message.
 	 *
 	 * @return void

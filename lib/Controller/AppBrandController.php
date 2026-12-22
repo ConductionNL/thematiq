@@ -170,7 +170,21 @@ class AppBrandController extends Controller {
 	 * @spec openspec/specs/per-app-theming/spec.md
 	 */
 	private function refused(AppBrandException $exception): JSONResponse {
-		$messages = [
+		$messages = $this->refusalMessages();
+
+		return new JSONResponse(
+			['error' => ($messages[$exception->reason] ?? $exception->reason), 'reason' => $exception->reason],
+			$exception->getCode()
+		);
+	}//end refused()
+
+	/**
+	 * The message for each refusal reason.
+	 *
+	 * @return array<string, string> The message by reason.
+	 */
+	private function refusalMessages(): array {
+		return [
 			AppBrandException::PROTECTED => $this->l10n->t('The settings pages always follow the house style. This app cannot get its own brand.'),
 			AppBrandException::NOT_INSTALLED => $this->l10n->t('This app is not installed.'),
 			AppBrandException::EXCLUDED => $this->l10n->t('This app is excluded from theming. Include it under Theming per app first.'),
@@ -181,10 +195,5 @@ class AppBrandController extends Controller {
 			AppBrandException::BAD_IMAGE => $this->l10n->t('Upload a PNG, JPEG or WebP image, or an SVG without script.'),
 			AppBrandException::TOO_LARGE => $this->l10n->t('The logo is larger than 1 MB.'),
 		];
-
-		return new JSONResponse(
-			['error' => ($messages[$exception->reason] ?? $exception->reason), 'reason' => $exception->reason],
-			$exception->getCode()
-		);
-	}//end refused()
+	}//end refusalMessages()
 }//end class

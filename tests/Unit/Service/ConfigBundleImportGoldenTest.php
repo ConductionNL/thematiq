@@ -347,7 +347,7 @@ class ConfigBundleImportGoldenTest extends TestCase {
 		$extra->method('validate')->willReturnCallback(
 			static function (array $bundle, callable $setExists) use (&$calls): array {
 				$calls[] = ['extra.validate', array_map($setExists, ['custom-acme', 'nextcloud', 'unknown-set'])];
-				return ['extra' => array_keys($bundle)];
+				return ['resolved' => ['extra' => array_keys($bundle)], 'errors' => []];
 			}
 		);
 		$extra->method('summary')->willReturnCallback(static fn (array $resolved): array => ['appBrands' => $resolved]);
