@@ -17,6 +17,7 @@ every declared set with its source package, version, source and finding.
 @e2e exclude manifest audit — what the release ships is read from its files; proven by tests/Unit/ShippedSetLicencesTest.php.
 
 #### Scenario: A converted set without a declaration fails the build
+@e2e exclude covered by tests/Unit/ShippedSetLicencesTest.php::testEveryConvertedSetDeclaresALicence (phpunit)
 
 - GIVEN a manifest entry with `upstreamRef` and no `licence`
 - WHEN the unit suite runs
@@ -75,6 +76,7 @@ never restricted.
 @e2e exclude manifest reading — what a set declares is read from a file on the server; proven by tests/Unit/Service/RestrictedSetGateTest.php.
 
 #### Scenario: A restricted set carries its source and its text
+@e2e exclude covered by tests/Unit/Service/RestrictedSetGateTest.php::testASetDeclaresIdentifierPackageVersionHolderAndRestriction and ::testTheLicenceTextShipsBesideTheSet (phpunit)
 
 - GIVEN the manifest entry of `owned` declares package `@example/voorbeeld-design-tokens`, version `1.0.3`, holder `Gemeente Voorbeeld` and `restricted: true`
 - AND `css/tokens/owned.LICENSE.md` holds the licence text
@@ -82,12 +84,14 @@ never restricted.
 - THEN it names that package, version and holder, it is restricted, and the full text is returned
 
 #### Scenario: A licence block without the flag is restricted
+@e2e exclude covered by tests/Unit/Service/RestrictedSetGateTest.php::testOnlyADeclaredOpenLicenceIsUnrestricted (phpunit)
 
 - GIVEN the manifest entry of a set declares a `licence` without `restricted`
 - WHEN the set is checked
 - THEN it counts as restricted
 
 #### Scenario: An open licence and an uploaded set are not restricted
+@e2e exclude covered by tests/Unit/Service/RestrictedSetGateTest.php::testOnlyADeclaredOpenLicenceIsUnrestricted and ::testASetDeclaresIdentifierPackageVersionHolderAndRestriction (phpunit)
 
 - GIVEN `open` declares `restricted: false` and `custom-mine` is an uploaded set
 - WHEN both are checked
@@ -115,6 +119,7 @@ Hiding the set in the settings page is not the refusal: a direct request is refu
 - THEN the response status is 200 and `owned` is the active token set
 
 #### Scenario: An open-licensed set needs no confirmation
+@e2e exclude covered by tests/Unit/Service/RestrictedSetWiringTest.php::testTheInstanceWideSwitchRefusesAndThenAccepts (phpunit)
 
 - GIVEN `open` declares `restricted: false`
 - WHEN an administrator applies `open`
@@ -174,6 +179,7 @@ refused with HTTP 409 and the list of those places. Withdrawing never un-applies
 - AND the confirmation and the active set are unchanged
 
 #### Scenario: A withdrawal of an unused set is logged
+@e2e exclude covered by tests/Unit/Service/TokenSetLicenceServiceTest.php::testAWithdrawalIsLoggedWithTheConfirmationItEnds (phpunit)
 
 - GIVEN `owned` is confirmed by `ruben` and applied nowhere
 - WHEN administrator `noor` withdraws the confirmation
@@ -195,18 +201,21 @@ active set again, or importing a bundle that names the set active here, is not a
 @e2e exclude wiring — each path is asserted from its caller over the real services, and removing the gate call from any one of them turns the suite red; proven by tests/Unit/Service/RestrictedSetWiringTest.php and tests/Server/Controller/RestrictedSetRequestPathTest.php.
 
 #### Scenario: A group mapping with an unconfirmed set is refused whole
+@e2e exclude covered by tests/Unit/Service/RestrictedSetWiringTest.php::testAGroupMappingRefusesAndThenAccepts (phpunit)
 
 - GIVEN `owned` is restricted and unconfirmed
 - WHEN an administrator saves a mapping that gives group `ruimte` the set `owned`
 - THEN the response status is 403 and no entry of the mapping is stored
 
 #### Scenario: A planned switch does not start without the confirmation
+@e2e exclude covered by tests/Unit/Service/RestrictedSetWiringTest.php::testAPlannedSwitchRefusesWhenPlannedAndWhenItStarts (phpunit)
 
 - GIVEN a switch to `owned` was planned while `owned` was confirmed, and the confirmation is gone
 - WHEN the switch is due
 - THEN the active token set is unchanged and the switch is marked failed with the reason
 
 #### Scenario: A bundle that names the set is refused
+@e2e exclude covered by tests/Unit/Service/RestrictedSetWiringTest.php::testAConfigurationBundleRefusesEveryPlaceItNamesTheSet (phpunit)
 
 - GIVEN `owned` is restricted and unconfirmed on this server
 - WHEN a bundle that names `owned` as an app's brand is imported

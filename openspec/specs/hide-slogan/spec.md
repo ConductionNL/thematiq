@@ -17,12 +17,14 @@ Dutch government organizations typically need to present a clean, branded login 
 The hide slogan setting MUST be stored in Nextcloud's `IConfig` as a string value with clear on/off semantics.
 
 #### Scenario: Setting stored as enabled
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerEndpointsTest.php::testATogglePersistsTheOnValue and ::testATogglePersistsEchoesAndAuditsThePreviousValue, 'hide slogan' dataset (phpunit)
 - GIVEN the admin enables the hide slogan feature
 - WHEN `POST /apps/nldesign/settings/slogan` is called with `hideSlogan=true`
 - THEN `IConfig::setAppValue('nldesign', 'hide_slogan', '1')` MUST be called
 - AND the response MUST be JSON with `{"status": "ok", "hideSlogan": true}`
 
 #### Scenario: Setting stored as disabled
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerEndpointsTest.php::testATogglePersistsTheOnValue and ::testATogglePersistsEchoesAndAuditsThePreviousValue, 'hide slogan' dataset (phpunit)
 - GIVEN the admin disables the hide slogan feature
 - WHEN `POST /apps/nldesign/settings/slogan` is called with `hideSlogan=false`
 - THEN `IConfig::setAppValue('nldesign', 'hide_slogan', '0')` MUST be called
@@ -46,18 +48,21 @@ The hide slogan setting MUST be stored in Nextcloud's `IConfig` as a string valu
 The hide-slogan CSS file MUST only be loaded when the feature is enabled, minimizing unnecessary CSS injection.
 
 #### Scenario: Feature enabled loads CSS
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsLoadedWhenEnabled (phpunit)
 - GIVEN `IConfig` returns `'1'` for `hide_slogan`
 - WHEN `Application::injectThemeCSS()` runs during boot
 - THEN `\OCP\Util::addStyle('nldesign', 'hide-slogan')` MUST be called
 - AND the CSS file MUST be loaded after all core CSS layers and the custom-overrides layer
 
 #### Scenario: Feature disabled skips CSS
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsAbsentWhenDisabled (phpunit)
 - GIVEN `IConfig` returns `'0'` for `hide_slogan`
 - WHEN `Application::injectThemeCSS()` runs during boot
 - THEN `hide-slogan` CSS MUST NOT be loaded
 - AND no slogan-hiding styles MUST be injected into the page
 
 #### Scenario: CSS loading position in cascade
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsLoadedWhenEnabled (phpunit)
 - GIVEN the hide-slogan CSS is loaded
 - WHEN the CSS cascade is evaluated
 - THEN hide-slogan MUST load after Layer 7 (element-overrides) and custom-overrides
@@ -117,6 +122,7 @@ The hide slogan CSS MUST only affect the login page footer and MUST NOT affect o
 The controller MUST correctly convert the boolean API parameter to a string for IConfig storage, using strict type comparison.
 
 #### Scenario: True boolean converted to string '1'
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerEndpointsTest.php::testATogglePersistsTheOnValue and ::testATogglePersistsEchoesAndAuditsThePreviousValue, 'hide slogan' dataset (phpunit)
 - GIVEN the API receives `hideSlogan` as boolean `true`
 - WHEN `setSloganSetting(true)` is called
 - THEN `saveBooleanSetting('hide_slogan', true)` MUST be called
@@ -124,6 +130,7 @@ The controller MUST correctly convert the boolean API parameter to a string for 
 - AND the value stored in IConfig MUST be the string `'1'`
 
 #### Scenario: False boolean converted to string '0'
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerEndpointsTest.php::testATogglePersistsTheOnValue and ::testATogglePersistsEchoesAndAuditsThePreviousValue, 'hide slogan' dataset (phpunit)
 - GIVEN the API receives `hideSlogan` as boolean `false`
 - WHEN `setSloganSetting(false)` is called
 - THEN `saveBooleanSetting('hide_slogan', false)` MUST be called
@@ -140,24 +147,28 @@ The controller MUST correctly convert the boolean API parameter to a string for 
 The app MUST expose an admin-only API endpoint for toggling the hide slogan setting.
 
 #### Scenario: Toggle slogan hiding on
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerEndpointsTest.php::testATogglePersistsTheOnValue and ::testATogglePersistsEchoesAndAuditsThePreviousValue, 'hide slogan' dataset (phpunit)
 - GIVEN the admin is authenticated
 - WHEN `POST /apps/nldesign/settings/slogan` is called with `hideSlogan=true`
 - THEN the setting MUST be stored as `'1'` in IConfig
 - AND the response MUST confirm success with `{"status": "ok", "hideSlogan": true}`
 
 #### Scenario: Toggle slogan hiding off
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerEndpointsTest.php::testATogglePersistsTheOnValue and ::testATogglePersistsEchoesAndAuditsThePreviousValue, 'hide slogan' dataset (phpunit)
 - GIVEN the admin is authenticated
 - WHEN `POST /apps/nldesign/settings/slogan` is called with `hideSlogan=false`
 - THEN the setting MUST be stored as `'0'` in IConfig
 - AND the response MUST confirm success with `{"status": "ok", "hideSlogan": false}`
 
 #### Scenario: Non-admin access denied
+@e2e exclude covered by tests/Unit/Controller/HideSloganSettingTest.php::testTheSloganEndpointIsAdminOnly (phpunit)
 - GIVEN a non-admin user is authenticated
 - WHEN `POST /apps/nldesign/settings/slogan` is called
 - THEN the request MUST be rejected by the `@AuthorizedAdminSetting(settings=OCA\Thematiq\Settings\Admin)` annotation
 - AND the setting MUST NOT be modified
 
 #### Scenario: Route registration
+@e2e exclude covered by tests/Unit/Controller/HideSloganSettingTest.php::testTheSloganRouteIsAPostToTheSettingsController (phpunit)
 - GIVEN the app's routes configuration
 - WHEN routes are loaded from `appinfo/routes.php`
 - THEN a POST route for `/settings/slogan` MUST be mapped to `settings#setSloganSetting`
@@ -193,6 +204,7 @@ The hide slogan checkbox in the admin settings MUST reflect and control the curr
 - AND the checkbox MUST have `class="checkbox"` for Nextcloud form styling
 
 #### Scenario: Checkbox change triggers save
+@e2e exclude covered by tests/vitest/adminSloganSave.spec.js::posts the choice as a boolean when it changes (vitest)
 - GIVEN the admin unchecks the hide slogan checkbox
 - WHEN the change event fires in JavaScript
 - THEN `POST /apps/nldesign/settings/slogan` MUST be called with `hideSlogan=false`

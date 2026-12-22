@@ -34,6 +34,7 @@ for each of them.
 @e2e exclude audit-record content — what an entry records (actor, old and new value, append-only ordering) is state written behind the request; a browser sees the panel table, not whether the underlying entry is append-only; proven by tests/Unit/Service/ThemingAuditServiceTest.php.
 
 #### Scenario: Token set change is recorded with old and new values
+@e2e exclude covered by tests/Unit/Service/ThemingAuditServiceTest.php::testEntryShape and ::testActorResolvesUidWhenUserPresent (phpunit)
 
 - GIVEN the active token set is `rijkshuisstijl` and admin `ruben` changes it to `amsterdam`
 - WHEN `SettingsController::setTokenSet()` completes the write
@@ -49,18 +50,21 @@ for each of them.
   `installed_version`), so the entry pins WHICH revision of the set went live at `ts`
 
 #### Scenario: CSS payloads are hashed, not embedded
+@e2e exclude covered by tests/Unit/Service/ThemingAuditServiceTest.php::testCssPayloadIsHashedNotEmbedded (phpunit)
 
 - GIVEN an admin imports a 40 KB overrides CSS file
 - WHEN the `overrides_imported` entry is written
 - THEN the entry MUST contain a `sha256:` 12-hex-char hash and the byte size, not the CSS text
 
 #### Scenario: Unknown action is refused
+@e2e exclude covered by tests/Unit/Service/ThemingAuditServiceTest.php::testUnknownActionIsDroppedWithWarning (phpunit)
 
 - GIVEN a caller passes an action outside the vocabulary
 - WHEN `log()` runs
 - THEN no entry MUST be appended and a warning MUST be logged
 
 #### Scenario: Audit failure never breaks the audited operation
+@e2e exclude covered by tests/Unit/Service/ThemingAuditServiceTest.php::testAppdataFailureIsSwallowedAndWarned (phpunit): log() swallows the failure and warns, so the audited operation is not interrupted
 
 - GIVEN appdata is unwritable and `log()` throws internally
 - WHEN an admin changes the token set
@@ -159,12 +163,14 @@ card shows as its Space row against the 20 MB cap. The stored entries do not cha
 @e2e exclude audit endpoint responses — pagination shape and the export's Content-Disposition are network-layer facts; proven by tests/Unit/Controller/AuditControllerTest.php. The panel table and its download button are covered by the admin-settings spec.
 
 #### Scenario: Recent entries for the panel table
+@e2e exclude covered by tests/Unit/Service/ThemingAuditServiceTest.php::testGetRecentOrderAndLimit and tests/Unit/Controller/AuditControllerTest.php::testListUsesDefaultLimit (phpunit)
 
 - GIVEN 30 entries exist
 - WHEN `GET /settings/audit?limit=20` is called by an admin
 - THEN the 20 newest entries MUST be returned, newest first
 
 #### Scenario: The panel names who acted and how
+@e2e exclude covered by tests/Unit/Controller/AuditControllerTest.php::testListNamesWhoActedAndHow (phpunit)
 
 - GIVEN entries by the administrator `ruud` (display name Ruud van Dijk), by occ and by the background job
 - WHEN `GET /settings/audit` is called by an admin
@@ -172,6 +178,7 @@ card shows as its Space row against the 20 MB cap. The stored entries do not cha
   `System` / `background job`, and the response MUST carry `versionBytes`
 
 #### Scenario: Full export includes rotated entries
+@e2e exclude covered by tests/Unit/Service/ThemingAuditServiceTest.php::testExportAllIncludesRotatedGenerationFirst (phpunit)
 
 - GIVEN a rotation has occurred
 - WHEN the admin downloads the full log
@@ -179,6 +186,7 @@ card shows as its Space row against the 20 MB cap. The stored entries do not cha
   file's, every line valid JSON
 
 #### Scenario: Non-admin access is rejected
+@e2e exclude covered by tests/Unit/Controller/AuditControllerTest.php::testBothMethodsAreAdminAnnotated (phpunit): every AuditController method carries #[AuthorizedAdminSetting] for the Admin settings class
 
 - GIVEN an unauthenticated caller or a non-admin user
 - WHEN either audit endpoint is called

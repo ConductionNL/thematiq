@@ -24,6 +24,7 @@ exemption and authentication are independent properties, and this requirement na
 previous "publicly accessible without CSRF" wording, which incorrectly conflated the two.
 
 #### Scenario: Metrics endpoint rejects unauthenticated requests
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerTest.php::testIndexHasNoPublicPageAttribute and ::testIndexHasNoNoAdminRequiredAttribute (phpunit): the admin-only default applies, the SecurityMiddleware itself is not run in a unit harness
 
 - GIVEN an anonymous (non-admin-authenticated) caller requests `GET /index.php/apps/thematiq/api/metrics`
 - WHEN the request reaches `MetricsController::index()`
@@ -33,6 +34,7 @@ previous "publicly accessible without CSRF" wording, which incorrectly conflated
   other metric value
 
 #### Scenario: Metrics endpoint serves an authenticated admin without a CSRF token
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testResponseIsPrometheusTextFormat (phpunit); the CSRF exemption is asserted by tests/Unit/Controller/MetricsControllerTest.php::testIndexDeclaresNoCsrfRequired
 
 - GIVEN an authenticated admin session (or an admin app-password via HTTP Basic, as configured for
   a Prometheus scrape target)
@@ -41,6 +43,7 @@ previous "publicly accessible without CSRF" wording, which incorrectly conflated
 - AND the response MUST have content type `text/plain; version=0.0.4; charset=utf-8`
 
 #### Scenario: Metrics endpoint returns all metric families for an authenticated admin
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testEveryFamilyHasHelpTypeAndASample (phpunit)
 
 - GIVEN an authenticated admin session
 - WHEN the metrics endpoint is called
@@ -49,6 +52,7 @@ previous "publicly accessible without CSRF" wording, which incorrectly conflated
 - AND each metric family MUST have at least one sample line
 
 #### Scenario: Route registration is unchanged
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testMetricsRouteIsMappedToTheController (phpunit)
 
 - GIVEN the app's routes configuration
 - WHEN routes are loaded from `appinfo/routes.php`
@@ -59,12 +63,14 @@ previous "publicly accessible without CSRF" wording, which incorrectly conflated
 The app MUST expose an info gauge with version labels for identification.
 
 #### Scenario: Info gauge with version labels
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testInfoGaugeCarriesTheVersionLabels (phpunit)
 - GIVEN the metrics endpoint is called
 - WHEN the info metric is generated
 - THEN `nldesign_info` MUST be a gauge with value `1`
 - AND it MUST have labels: `version` (app version from IConfig `installed_version`), `php_version` (PHP_VERSION), `nextcloud_version` (from system config `version`)
 
 #### Scenario: Info gauge format
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testInfoGaugeCarriesTheVersionLabels (phpunit)
 - GIVEN the app version is "1.2.3", PHP is "8.2.0", Nextcloud is "29.0.0"
 - WHEN the info metric is output
 - THEN the line MUST be: `nldesign_info{version="1.2.3",php_version="8.2.0",nextcloud_version="29.0.0"} 1`
@@ -72,6 +78,7 @@ The app MUST expose an info gauge with version labels for identification.
 - AND `# TYPE nldesign_info gauge`
 
 #### Scenario: Versions read from correct sources
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testInfoGaugeCarriesTheVersionLabels and ::testInfoGaugeDefaultsTheAppVersion (phpunit)
 - GIVEN the metrics controller is initialized
 - WHEN version values are collected
 - THEN the app version MUST come from `IConfig::getAppValue('thematiq', 'installed_version', '0.0.0')`
@@ -82,18 +89,21 @@ The app MUST expose an info gauge with version labels for identification.
 The app MUST expose an up gauge indicating overall application health.
 
 #### Scenario: App is healthy
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testUpGaugeIsAlwaysOne (phpunit)
 - GIVEN the metrics endpoint responds successfully
 - WHEN the up metric is generated
 - THEN `nldesign_up` MUST be a gauge with value `1`
 - AND it MUST be preceded by HELP and TYPE lines
 
 #### Scenario: Up gauge always 1 when endpoint responds
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testUpGaugeIsAlwaysOne (phpunit)
 - GIVEN the metrics controller is operational
 - WHEN the endpoint is called
 - THEN `nldesign_up 1` MUST always be present
 - AND if the endpoint itself fails to respond, Prometheus will treat the target as down
 
 #### Scenario: Up gauge format
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testUpGaugeIsAlwaysOne (phpunit)
 - GIVEN the metrics are generated
 - THEN the output MUST include:
   - `# HELP nldesign_up Whether the application is up`
@@ -104,12 +114,14 @@ The app MUST expose an up gauge indicating overall application health.
 The app MUST expose the total number of available token sets as a gauge.
 
 #### Scenario: Token sets counted from filesystem
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testTokenSetTotalIsTheServiceCount (phpunit)
 - GIVEN `css/tokens/` holds N CSS files (52 shipped sets in October 2026, plus any uploaded custom set)
 - WHEN the token set metric is collected via `TokenSetService::getAvailableTokenSets()`
 - THEN `nldesign_token_sets_total` MUST be a gauge with value N
 - AND N MUST equal the number of entries in the public catalogue (`GET /api/token-sets`), which is built from the same scan
 
 #### Scenario: Token set metric with HELP and TYPE
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testTokenSetTotalIsTheServiceCount (phpunit)
 - GIVEN the metrics are generated
 - THEN the output MUST include:
   - `# HELP nldesign_token_sets_total Total number of available token sets`
@@ -128,11 +140,13 @@ The app MUST expose the total number of available token sets as a gauge.
 The app MUST expose which token set is currently active as a labeled gauge.
 
 #### Scenario: Active token set reported
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testActiveTokenSetIsReported (phpunit)
 - GIVEN the active token set is "amsterdam"
 - WHEN the active set metric is collected
 - THEN `nldesign_active_token_set{name="amsterdam"}` MUST be a gauge with value `1`
 
 #### Scenario: Active token set with HELP and TYPE
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testActiveTokenSetIsReported (phpunit)
 - GIVEN the metrics are generated
 - THEN the output MUST include:
   - `# HELP nldesign_active_token_set Currently active token set`
@@ -155,16 +169,19 @@ The app MUST expose which token set is currently active as a labeled gauge.
 The app MUST expose the number of admin-defined custom CSS overrides as a gauge.
 
 #### Scenario: Custom overrides counted
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testCustomOverridesAreCounted (phpunit)
 - GIVEN the admin has defined 5 custom CSS overrides in `custom-overrides.css`
 - WHEN the override metric is collected via `CustomOverridesService::read()`
 - THEN `nldesign_custom_overrides_total` MUST be a gauge with value `5`
 
 #### Scenario: No custom overrides
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testCustomOverridesAreCounted (phpunit)
 - GIVEN no custom overrides have been defined
 - WHEN the metric is collected
 - THEN `nldesign_custom_overrides_total` MUST be `0`
 
 #### Scenario: Custom overrides with HELP and TYPE
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testCustomOverridesAreCounted (phpunit)
 - GIVEN the metrics are generated
 - THEN the output MUST include:
   - `# HELP nldesign_custom_overrides_total Total custom CSS overrides`
@@ -182,6 +199,7 @@ The app MUST expose the number of admin-defined custom CSS overrides as a gauge.
 The app MUST expose the total number of theming sync operations as a counter.
 
 #### Scenario: Theming syncs counter reported
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testThemingSyncsCounterIsReported (phpunit)
 - GIVEN the admin has performed 3 theming sync operations
 - AND `IConfig::getAppValue('thematiq', 'theming_syncs_total', '0')` returns `'3'`
 - WHEN the sync metric is collected
@@ -194,6 +212,7 @@ The app MUST expose the total number of theming sync operations as a counter.
 - THEN `nldesign_theming_syncs_total` MUST be `0`
 
 #### Scenario: Theming syncs with HELP and TYPE
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testThemingSyncsCounterIsReported (phpunit)
 - GIVEN the metrics are generated
 - THEN the output MUST include:
   - `# HELP nldesign_theming_syncs_total Total theming sync operations`
@@ -256,6 +275,7 @@ The app MUST expose a public health check endpoint at `GET /api/health` for moni
 - THEN the response MUST be HTTP 200 with `status: "degraded"` and `checks.filesystem` starting with `failed`
 
 #### Scenario: Health endpoint is publicly accessible without CSRF
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testHealthIndexIsPublicAndCsrfExempt (phpunit)
 - GIVEN a monitoring system calls the health endpoint
 - WHEN the request is made
 - THEN the `#[PublicPage]` + `#[NoCSRFRequired]` attributes on `HealthController::index()` MUST allow access without a session or CSRF token
@@ -268,6 +288,7 @@ The app MUST expose a public health check endpoint at `GET /api/health` for moni
 - AND `/api/health` MUST answer HTTP 200 with `status: "degraded"` and `checks.openregister: "unavailable"`
 
 #### Scenario: Route registration
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testHealthRouteIsMappedToTheController (phpunit)
 - GIVEN the app's routes configuration
 - WHEN routes are loaded from `appinfo/routes.php`
 - THEN a GET route for `/api/health` MUST be mapped to `health#index`
@@ -276,12 +297,14 @@ The app MUST expose a public health check endpoint at `GET /api/health` for moni
 All metrics MUST strictly comply with the Prometheus text exposition format specification.
 
 #### Scenario: HELP line format
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testHelpAndTypeLinesFollowTheExpositionFormat (phpunit)
 - GIVEN any metric family
 - WHEN the HELP line is output
 - THEN it MUST follow the format: `# HELP <metric_name> <docstring>`
 - AND each metric MUST have exactly one HELP line
 
 #### Scenario: TYPE line format
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testHelpAndTypeLinesFollowTheExpositionFormat (phpunit)
 - GIVEN any metric family
 - WHEN the TYPE line is output
 - THEN it MUST follow the format: `# TYPE <metric_name> <type>`
@@ -289,6 +312,7 @@ All metrics MUST strictly comply with the Prometheus text exposition format spec
 - AND each metric MUST have exactly one TYPE line
 
 #### Scenario: Label values properly escaped
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testLabelValuesNeedNoEscaping and tests/Unit/Service/TokenSetServiceMergeTest.php (isValidTokenSet refuses a path-traversal id) (phpunit)
 - GIVEN the label values the endpoint emits: the active token set id and three version strings
 - WHEN they are output
 - THEN they are written unescaped, so none of them MAY contain a double quote, a backslash or a newline
@@ -311,6 +335,7 @@ The MetricsController MUST receive all required dependencies via constructor inj
 - AND it MUST NOT use `new TokenSetService()` or similar direct instantiation
 
 #### Scenario: Health controller is engine-owned
+@e2e exclude covered by tests/Unit/Controller/HealthControllerEngineResultTest.php::testCriticalEngineFailureIsServedAs503, ::testDegradedFilesystemIsServedAs200Degraded and ::testControllerNamesNoOpenRegisterClassInCode (phpunit)
 - GIVEN the health endpoint is dispatched with OpenRegister installed
 - THEN the checks MUST be executed by the AppHost `HealthCheckExecutor` from the `observability.health` block of `src/manifest.json`, so the keys of `checks` are exactly the declared check ids
 - AND the status and HTTP code MUST be the ones the engine's `statusCodePolicy` resolved
@@ -327,6 +352,7 @@ and TYPE lines and default to `0` when the app value is unset, and it inherits t
 existing admin-auth posture and error-resilience requirements unchanged.
 
 #### Scenario: Counter format
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerFamiliesTest.php::testAuditCounterFormat (phpunit)
 
 - GIVEN 12 audit entries have been written since installation
 - WHEN an authenticated admin scrapes the metrics endpoint
