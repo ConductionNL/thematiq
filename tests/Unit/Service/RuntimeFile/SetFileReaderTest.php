@@ -122,8 +122,24 @@ class SetFileReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnclosedDarkBlockDeclaresNothing(): void {
-		file_put_contents($this->appDir . '/css/tokens/dark/acme.css', 'body[data-theme-dark] { --nldesign-color-primary: #fff;');
+		$css = 'body[data-theme-dark] { --nldesign-color-primary: #fff;';
 
-		$this->assertSame(expected: [], actual: (new SetFileReader())->darkDeclarations(appPath: $this->appDir, id: 'acme', store: null));
+		$this->assertSame(expected: [], actual: (new SetFileReader())->darkDeclarations(css: $css));
 	}//end testAnUnclosedDarkBlockDeclaresNothing()
+
+	/**
+	 * The explicit dark block is read, trimmed, and a repeated token keeps its last value.
+	 *
+	 * @return void
+	 */
+	public function testTheExplicitDarkBlockIsParsedAndTheLastRepeatWins(): void {
+		$css = ':root { --a: #111; } body[data-theme-dark] { --a: #fff; --b-c : rgb(1, 2, 3) ; --a: #eee; } .x { --z: #000; }';
+
+		$this->assertSame(
+			expected: ['--a' => '#eee', '--b-c' => 'rgb(1, 2, 3)'],
+			actual: (new SetFileReader())->darkDeclarations(css: $css)
+		);
+		$this->assertSame(expected: [], actual: (new SetFileReader())->darkDeclarations(css: ':root { --a: #111; }'));
+		$this->assertSame(expected: [], actual: (new SetFileReader())->darkDeclarations(css: ''));
+	}//end testTheExplicitDarkBlockIsParsedAndTheLastRepeatWins()
 }//end class
