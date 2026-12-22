@@ -55,6 +55,8 @@
 	   drew a second line before); the action row is 8px apart and 28px in
 	   from both sides. */
 	--thematiq-dialog-backdrop: transparent;
+	--thematiq-dialog-backdrop-layer: var(--conduction-color-text-strong);
+	--thematiq-dialog-backdrop-layer-opacity: 0.6;
 	--thematiq-dialog-border: 1px solid var(--color-border);
 	--thematiq-dialog-actions-gap: 8px;
 	--thematiq-dialog-actions-padding-block: 16px 20px;
@@ -810,19 +812,9 @@
    KNVB-orange fill is brand and stays a token here. */
 
 /* Dialogs (NcModal, NcDialog). Brand: the backdrop is a layer, never an
-   rgba fill: cobalt-900 at 0.6 opacity (the mask is cleared by a token). */
-.modal-mask::before {
-	content: '';
-	position: absolute;
-	inset: 0;
-	background: var(--conduction-color-text-strong);
-	opacity: 0.6;
-	pointer-events: none;
-}
-
-.modal-wrapper {
-	position: relative;
-}
+   rgba fill: cobalt-900 at 0.6 opacity (the shared layer behind
+   --thematiq-dialog-backdrop-layer, theme.css, which also keeps the layer
+   under the dialog; the mask is cleared by a token). */
 
 /* The title (NcDialog and NcModal header) is the shared rule behind
    --thematiq-dialog-name-board; the set names its colour in :root above. */
