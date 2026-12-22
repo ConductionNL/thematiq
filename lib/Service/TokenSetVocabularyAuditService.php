@@ -204,13 +204,7 @@ class TokenSetVocabularyAuditService {
 		$auditable = in_array($set->designSystem(), $this->nldesignConsumingSystems(appPath: $appPath), true);
 		// A set that extends another declares only its deltas: judge what the page
 		// resolves, the ancestors' declarations root first, the set's own on top.
-		$declarations = [];
-		foreach ((new ManifestTokenSetChain())->members(appPath: $appPath, setId: $id) as $member) {
-			$declarations = array_merge(
-				$declarations,
-				$this->declarationsOf(appPath: $appPath, filePath: $appPath . '/css/tokens/' . $member . '.css')
-			);
-		}
+		$declarations = $this->chainDeclarations(appPath: $appPath, id: $id);
 
 		$verdict = $this->vocabularyFindings(appPath: $appPath, declarations: $declarations)
 			+ $this->primaryFindings(meta: $meta, cssValue: ($declarations['--nldesign-color-primary'] ?? null));
@@ -226,6 +220,26 @@ class TokenSetVocabularyAuditService {
 
 		return $this->verdictOf(head: ['id' => $id, 'designSystem' => $set->designSystem(), 'auditable' => $auditable], verdict: $verdict);
 	}//end auditSet()
+
+	/**
+	 * The declarations a set resolves to: its ancestors' first, its own on top.
+	 *
+	 * @param string $appPath The app directory.
+	 * @param string $id      The set id.
+	 *
+	 * @return array<string, string> Property name to value.
+	 */
+	private function chainDeclarations(string $appPath, string $id): array {
+		$declarations = [];
+		foreach ((new ManifestTokenSetChain())->members(appPath: $appPath, setId: $id) as $member) {
+			$declarations = array_merge(
+				$declarations,
+				$this->declarationsOf(appPath: $appPath, filePath: $appPath . '/css/tokens/' . $member . '.css')
+			);
+		}
+
+		return $declarations;
+	}//end chainDeclarations()
 
 	/**
 	 * A set's verdict: who it is, its findings, and whether it is complete.
