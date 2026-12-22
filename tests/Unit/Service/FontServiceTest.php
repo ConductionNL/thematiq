@@ -538,6 +538,23 @@ class FontServiceTest extends TestCase {
 	}//end testDeleteUnknownIdReturnsFalse()
 
 	/**
+	 * A manifest entry whose file is already gone is still removed, the delete
+	 * reports true and the revision moves on.
+	 *
+	 * @return void
+	 */
+	public function testDeleteDropsAManifestEntryWhoseFileIsGone(): void {
+		$this->service->store('Rijks Sans', 'body', $this->validWoff2(), strlen($this->validWoff2()));
+		unlink($this->dataDir . '/fonts/custom-rijks-sans.woff2');
+		$revBefore = $this->service->getRevision();
+
+		$this->assertTrue(condition: $this->service->delete(id: 'custom-rijks-sans'));
+
+		$this->assertArrayNotHasKey(key: 'custom-rijks-sans', array: $this->service->getManifest());
+		$this->assertGreaterThan(expected: $revBefore, actual: $this->service->getRevision());
+	}//end testDeleteDropsAManifestEntryWhoseFileIsGone()
+
+	/**
 	 * getFont() returns null for an id absent from the manifest, even when
 	 * a stray file of that name exists on disk — the manifest is the gate.
 	 *
