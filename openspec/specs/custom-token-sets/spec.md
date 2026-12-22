@@ -277,6 +277,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 - AND the admin panel MUST display the warning after upload
 
 #### Scenario: Malformed JSON is rejected
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetControllerTest.php::testUploadMalformedJsonReturns422 (phpunit)
 
 - GIVEN a `.json` upload that is not valid JSON
 - WHEN the admin uploads it
@@ -372,6 +373,7 @@ than a documented bound (at least 10 hops) MUST fail with reason `alias-depth-ex
 - AND `imported` MUST count the aliased token as one imported token
 
 #### Scenario: Alias cycle produces an actionable per-token error
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetControllerTest.php::testUploadWithAliasCycleStillImportsValidTokenAndReportsError and tests/Unit/Service/DesignTokensMapperTest.php::testAliasCycleProducesActionableError (phpunit)
 
 - GIVEN a document where `a.x.$value` is `{b.y}` and `b.y.$value` is `{a.x}` alongside an
   unrelated valid `color.primary` token
@@ -381,6 +383,7 @@ than a documented bound (at least 10 hops) MUST fail with reason `alias-depth-ex
   `a.x -> b.y -> a.x`
 
 #### Scenario: Dangling alias is reported with its missing target
+@e2e exclude covered by tests/Unit/Service/DesignTokensMapperTest.php::testDanglingAliasReportsMissingTarget (phpunit)
 
 - GIVEN a token whose `$value` is `{does.not.exist}`
 - WHEN the document is imported

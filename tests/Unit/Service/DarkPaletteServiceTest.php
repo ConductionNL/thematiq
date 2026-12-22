@@ -782,6 +782,10 @@ class DarkPaletteServiceTest extends TestCase {
 
 		$this->assertNotNull(actual: $generated);
 		$this->assertStringContainsString(needle: '--nldesign-color-primary: #4844AD;', haystack: $generated['css']);
+		// The derived value for that token is discarded.
+		$derived = $this->service->deriveDarkDeclarations(['--nldesign-color-primary' => '#154273'])['--nldesign-color-primary'];
+		$this->assertNotSame(expected: '#4844ad', actual: strtolower($derived));
+		$this->assertStringNotContainsString(needle: '--nldesign-color-primary: ' . $derived . ';', haystack: $generated['css']);
 	}//end testGenerateForSetHandAuthoredOverrideWins()
 
 	/**
