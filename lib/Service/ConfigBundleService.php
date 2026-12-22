@@ -356,9 +356,8 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 
 		$validated = $this->sections->extraSections->validate(
 			bundle: $run->bundle,
-			setExists: fn (string $id): bool => (
-				in_array($id, $bundledIds, true) === true || $this->tokenSources->tokenSetService->isValidTokenSet(tokenSetId: $id) === true
-			)
+			setExists: fn (string $id): bool => in_array($id, $bundledIds, true) === true
+				|| $this->tokenSources->tokenSetService->isValidTokenSet(tokenSetId: $id) === true
 		);
 		array_push($errors, ...$validated['errors']);
 
@@ -654,10 +653,8 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			return;
 		}
 
-		foreach (($resolved['customTokenSets'] ?? []) as $set) {
-			if (($set['id'] ?? null) === $tokenSet) {
-				return;
-			}
+		if (in_array($tokenSet, array_column(($resolved['customTokenSets'] ?? []), 'id'), true) === true) {
+			return;
 		}
 
 		$errors[] = [
@@ -687,9 +684,8 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 		$bundledIds = array_column(($run->resolved['customTokenSets'] ?? []), 'id');
 		$result = $this->tokenSources->scheduledSwitches->validateImport(
 			raw: $config['scheduledSwitches'],
-			setExists: fn (string $id): bool => (
-				in_array($id, $bundledIds, true) === true || $this->tokenSources->tokenSetService->isValidTokenSet(tokenSetId: $id) === true
-			)
+			setExists: fn (string $id): bool => in_array($id, $bundledIds, true) === true
+				|| $this->tokenSources->tokenSetService->isValidTokenSet(tokenSetId: $id) === true
 		);
 
 		foreach ($result['errors'] as $message) {
