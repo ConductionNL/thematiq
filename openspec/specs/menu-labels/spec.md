@@ -68,16 +68,19 @@ rules would put names back into an icon-only workplace menu; the workplace top b
 names itself (apps-menu-settings REQ-TQMT-006).
 
 #### Scenario: Feature enabled loads CSS
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsLoadedWhenEnabled (phpunit)
 - GIVEN `topBarTitles` is on and the menu style is classic
 - WHEN the theme CSS is injected
 - THEN `show-menu-labels` CSS MUST be loaded
 
 #### Scenario: Feature disabled skips CSS
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsAbsentWhenDisabled (phpunit)
 - GIVEN `topBarTitles` is off
 - WHEN the theme CSS is injected
 - THEN `show-menu-labels` CSS MUST NOT be loaded
 
 #### Scenario: CSS loading order relative to other conditionals
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsLoadedWhenEnabled (phpunit)
 - GIVEN hide_slogan and `topBarTitles` are on and the menu style is classic
 - WHEN the CSS files are loaded
 - THEN hide-slogan MUST be loaded before show-menu-labels
