@@ -24,11 +24,13 @@ becomes true, `'0'` false) by a repair step on upgrade, and MUST then be removed
 the labels on MUST keep them on.
 
 #### Scenario: Setting stored as enabled
+@e2e exclude covered by tests/Unit/Controller/AppMenuSettingsControllerTest.php::testTheAdministratorStoresTheTopBarTitlesSwitchOnAndOff (phpunit)
 - GIVEN an administrator
 - WHEN `POST /apps/thematiq/app-menu/defaults` is called with `{topBarTitles: true}`
 - THEN the app value `menu.topBarTitles` MUST be true
 
 #### Scenario: Setting stored as disabled
+@e2e exclude covered by tests/Unit/Controller/AppMenuSettingsControllerTest.php::testTheAdministratorStoresTheTopBarTitlesSwitchOnAndOff (phpunit)
 - GIVEN an administrator
 - WHEN `POST /apps/thematiq/app-menu/defaults` is called with `{topBarTitles: false}`
 - THEN the app value `menu.topBarTitles` MUST be false
