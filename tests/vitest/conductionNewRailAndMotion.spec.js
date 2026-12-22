@@ -114,12 +114,33 @@ describe('conduction-new workplace bar', () => {
 
 	it('draws the pinned apps as their names, quiet, on 6px corners', () => {
 		const pin = declsFor(ends('.thematiq-app-pins__pin[data-thematiq-pin]'))
-		expect(pin.background).toBe('transparent')
-		expect(pin['border-radius']).toBe('6px')
 		expect(pin.color).toBe('var(--conduction-new-bar-ink)')
 		const pins = declsFor(ends('.thematiq-app-pins'))
 		expect(pins['--thematiq-pin-icon-display']).toBe('none')
 		expect(pins['--thematiq-pin-name-display']).toBe('inline')
+		// The tab is the shared token rule in css/app-menu.css (transparent).
+		expect(pins['--thematiq-pin-tab-fixed']).toBe('1')
+		expect(pins['--thematiq-pin-tab-height']).toBe('40px')
+		expect(pins['--thematiq-pin-tab-radius']).toBe('6px')
+		expect(pins['--thematiq-pin-tab-size']).toBe('15px')
+		expect(pins['--thematiq-pin-tab-weight']).toBe('500')
+		let shared = ''
+		postcss.parse(read('css/app-menu.css')).walkAtRules('container', (at) => {
+			if (at.params.includes('--thematiq-pin-tab-fixed: 1')) {
+				at.walkRules((rule) => {
+					if (
+						ends('.thematiq-app-pins__pin[data-thematiq-pin]')(
+							rule.selector,
+						)
+					) {
+						rule.walkDecls('font-weight', (d) => {
+							shared = d.value
+						})
+					}
+				})
+			}
+		})
+		expect(shared).toBe('var(--thematiq-pin-tab-weight, 400)')
 	})
 
 	it('draws the open app under a straight 3px line with square ends, in the bar ink', () => {
