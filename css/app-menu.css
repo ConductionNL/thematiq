@@ -104,19 +104,26 @@ body:not(#body-login)
 	.app-menu__popover-base
 	.app-menu__grid[data-thematiq-app-menu]
 	> a.app-item {
-	display: grid !important;
+	/* A set stacks the icon over the name as a card with tokens, not with its
+	 * own rule: --thematiq-app-menu-tile-display (flex), -direction, -align,
+	 * -justify, -gap, -min-height, -padding, -radius and -text-align. Unset,
+	 * they give the board's row tile. The card's line and ground stay the set's. */
+	display: var(--thematiq-app-menu-tile-display, grid) !important;
+	flex-direction: var(--thematiq-app-menu-tile-direction, row);
 	grid-column: span 1;
 	grid-template-columns: 40px minmax(0, 1fr);
-	column-gap: 12px;
-	row-gap: 2px;
+	column-gap: var(--thematiq-app-menu-tile-gap, 12px);
+	row-gap: var(--thematiq-app-menu-tile-gap, 2px);
 	align-content: center;
-	align-items: center;
+	align-items: var(--thematiq-app-menu-tile-align, center);
+	justify-content: var(--thematiq-app-menu-tile-justify, normal);
 	justify-items: start;
 	/* The board's tile: 12px by 6px padding round a 44px content box, 68px in all. */
 	box-sizing: border-box;
-	min-height: 68px;
-	padding: 12px 6px !important;
-	text-align: start;
+	min-height: var(--thematiq-app-menu-tile-min-height, 68px);
+	padding: var(--thematiq-app-menu-tile-padding, 12px 6px) !important;
+	border-radius: var(--thematiq-app-menu-tile-radius, 10px);
+	text-align: var(--thematiq-app-menu-tile-text-align, start);
 }
 
 body:not(#body-login)
