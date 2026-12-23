@@ -220,6 +220,7 @@ Sans first and without Marianne.
 - AND `--header-height` MUST be 68px with the bar padded by the band's height
 
 #### Scenario: The dark scheme follows the DSFR dark
+@e2e exclude covered by tests/Unit/FrankendeskDarkSchemeTest.php::testBothDarkScopesGiveTheWorkplaceRolesTheDsfrDarkValues and tests/Unit/FrankendeskDarkSchemeTest.php::testTheDarkButtonTextReachesFourPointFiveToOne (phpunit)
 - GIVEN the system dark preference scope
 - WHEN the workplace roles are read
 - THEN the ground MUST be `#161616`, the card `#1e1e1e`, the link and button `#8585f6`
