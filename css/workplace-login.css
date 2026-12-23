@@ -619,14 +619,17 @@ body#body-login
 	.button-vue {
 	--nldesign-color-on-surface: var(--color-primary-element-text);
 
-	height: 46px !important;
-	min-height: 46px !important;
+	height: var(--thematiq-login-sso-height, 46px) !important;
+	min-height: var(--thematiq-login-sso-height, 46px) !important;
 	border: 0 !important;
-	border-radius: var(--border-radius-element, 8px) !important;
+	border-radius: var(
+		--thematiq-login-sso-radius,
+		var(--border-radius-element, 8px)
+	) !important;
 	background-color: var(--color-primary-element) !important;
 	color: var(--color-primary-element-text) !important;
-	font-size: 16px !important;
-	font-weight: 600 !important;
+	font-size: var(--thematiq-login-sso-font-size, 16px) !important;
+	font-weight: var(--thematiq-login-sso-font-weight, 600) !important;
 	text-decoration: none !important;
 }
 

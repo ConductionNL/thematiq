@@ -487,13 +487,14 @@ body {
 	> #alternative-logins
 	.button-vue {
 	--nldesign-color-on-surface: var(--frankendesk-workplace-button-text);
+	--thematiq-login-sso-radius: 0;
+	--thematiq-login-sso-font-size: 15px;
+	--thematiq-login-sso-font-weight: 500;
 
+	/* Brand: the button colours and the label flush with the icon. */
 	padding-inline: 0 !important;
-	border-radius: 0 !important;
 	background-color: var(--frankendesk-workplace-button) !important;
 	color: var(--frankendesk-workplace-button-text) !important;
-	font-size: 15px !important;
-	font-weight: 500 !important;
 }
 
 :root

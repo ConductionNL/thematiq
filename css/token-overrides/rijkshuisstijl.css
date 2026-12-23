@@ -1295,11 +1295,11 @@ html {
 	.guest-box.login-box[data-thematiq-sso]:not(#header)
 	> #alternative-logins
 	.button-vue {
-	height: 48px !important;
-	min-height: 48px !important;
-	border-radius: 0 !important;
-	font-size: 20px !important;
-	font-weight: 700 !important;
+	--thematiq-login-sso-height: 48px;
+	--thematiq-login-sso-radius: 0;
+	--thematiq-login-sso-font-size: 20px;
+	--thematiq-login-sso-font-weight: 700;
+
 	line-height: 30px !important;
 }
 
