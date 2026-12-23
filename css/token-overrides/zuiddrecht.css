@@ -70,6 +70,7 @@
 	--thematiq-nav-toggle-hidden: 1;
 	--thematiq-nav-inset: 10px;
 	--thematiq-nav-font-size: 15px;
+	--thematiq-nav-footer-sized: 1;
 	/* Headings: the NL Design sheet sizes every h2 and h3 from these tokens
 	 * with !important, so a class rule cannot. h2 stays the defaults' 2rem
 	 * (30px: DqTokens "Paginatitel 30"); h3, the card title, is 18px
@@ -451,13 +452,6 @@ body:not(#body-login) {
 	font-weight: inherit;
 }
 
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__footer-list
-	.app-navigation-entry__name {
-	line-height: 40px;
-}
-
 /* The count: a 22px light-blue circle with deep-blue 12px bold figures (it grows into
  * a pill past two figures). The NL Design element sheet paints every `div`
  * outside the header with an id-strength rule, so this carries three. */
@@ -501,29 +495,6 @@ body:not(#body-login) {
 	) !important;
 	font-size: 14px;
 	line-height: 1.4;
-}
-
-/* The footer entries (Instellingen, Hulp en uitleg): 40px, 15px in regular
- * weight, as board DqSidebar. The shell canon's 34px rows carry !important
- * and its 14px labels load later, so these rules carry :root and one class
- * more than the entry rules above. */
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__footer-list
-	:is(.app-navigation-entry, .app-navigation-entry-link) {
-	height: 40px !important;
-	min-height: 40px !important;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__footer-list
-	.app-navigation-entry-wrapper
-	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
-	font-size: 15px;
-	font-weight: 400;
 }
 
 /* The settings foldout the library puts above the footer entries

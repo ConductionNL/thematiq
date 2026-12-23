@@ -1373,6 +1373,51 @@ body:not(#body-login) #notifications .header-menu__wrapper {
 	}
 }
 
+/* NAVIGATION FOOTER ENTRIES: `--thematiq-nav-footer-sized: 1` (23 Dec 2026,
+ * from baarn and zuiddrecht). The entries under the navigation (Settings,
+ * Help) in the shared app shell's `.cn-app-nav__footer-list`: one row height
+ * (--thematiq-nav-footer-row, 40px) for the entry, its link and the label's
+ * line, and a regular-weight label in --thematiq-nav-footer-font-size (15px).
+ * The shell canon's 34px rows carry !important and its 14px labels load later,
+ * so the rules carry :root. A set without the flag keeps the canon rows. */
+@container style(--thematiq-nav-footer-sized: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__footer-list
+		:is(.app-navigation-entry, .app-navigation-entry-link) {
+		height: var(--thematiq-nav-footer-row, 40px) !important;
+		min-height: var(--thematiq-nav-footer-row, 40px) !important;
+	}
+
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__footer-list
+		.app-navigation-entry-wrapper {
+		min-height: var(--thematiq-nav-footer-row, 40px);
+		font-weight: 400;
+	}
+
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__footer-list
+		.app-navigation-entry-wrapper
+		:is(.app-navigation-entry-link, .app-navigation-entry__name) {
+		font-size: var(--thematiq-nav-footer-font-size, 15px) !important;
+		font-weight: 400;
+	}
+
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__footer-list
+		.app-navigation-entry__name {
+		line-height: var(--thematiq-nav-footer-row, 40px);
+	}
+}
+
 /* DIALOG CLOSE BUTTON: `--thematiq-dialog-close-plain: 1` (19 Dec 2026, from
  * conduction-new, board conduction/Dialog Components block 15). The close
  * button of NcModal and of nextcloud-vue's CnDialog header (an NcButton in the
