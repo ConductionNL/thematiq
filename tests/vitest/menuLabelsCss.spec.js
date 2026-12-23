@@ -1,0 +1,156 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The Nextcloud 32 half of css/show-menu-labels.css: icons hidden, labels
+ * visible and styled, entries sized, the active entry marked by weight.
+ *
+ * The stylesheet is the whole behaviour here, so the spec reads it with
+ * postcss and asserts each declaration the menu-labels spec names; it runs
+ * without a server. The waffle half is in menuLabelsWaffle.spec.js.
+ */
+
+import fs from 'fs'
+import path from 'path'
+import { fileURLToPath } from 'url'
+import postcss from 'postcss'
+import { describe, it, expect } from 'vitest'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+const css = postcss.parse(
+	fs.readFileSync(path.join(root, 'css/show-menu-labels.css'), 'utf8'),
+)
+
+/**
+ * The declarations of the one top-level rule whose selector list contains `selector`.
+ *
+ * @param {string} selector The exact selector.
+ * @return {Record<string, import('postcss').Declaration>} Declarations by property.
+ */
+function declsFor(selector) {
+	const found = []
+	css.walkRules((rule) => {
+		if (rule.selectors.map((s) => s.trim()).includes(selector)) {
+			const decls = {}
+			rule.walkDecls((d) => {
+				decls[d.prop] = d
+			})
+			found.push(decls)
+		}
+	})
+	expect(found.length, `${selector} has exactly one rule`).toBe(1)
+	return found[0]
+}
+
+/**
+ * Assert declarations exist with the given values, each `!important`.
+ *
+ * @param {string} selector The selector of the rule.
+ * @param {Record<string, string>} expected Property to value.
+ */
+function expectImportant(selector, expected) {
+	const decls = declsFor(selector)
+	for (const [prop, value] of Object.entries(expected)) {
+		expect(decls[prop], `${selector} declares ${prop}`).toBeDefined()
+		expect(decls[prop].value).toBe(value)
+		expect(decls[prop].important).toBe(true)
+	}
+}
+
+const LABEL = '#header nav.app-menu .app-menu-entry__label'
+const ENTRY = '#header nav.app-menu .app-menu-entry'
+const LINK = '#header nav.app-menu .app-menu-entry__link'
+
+describe('show menu labels on the Nextcloud 32 header', () => {
+	it('hides both icon selectors with display none and visibility hidden', () => {
+		for (const selector of [
+			'#header nav.app-menu .app-menu-icon',
+			'#header nav.app-menu .app-menu-entry__icon',
+		]) {
+			expectImportant(selector, { display: 'none', visibility: 'hidden' })
+		}
+	})
+
+	it('hides icons by class alone, never per app', () => {
+		let scoped = 0
+		css.walkRules((rule) => {
+			if (
+				/icon/.test(rule.selector)
+				&& /data-app|app-menu-entry\[|:nth-/.test(rule.selector)
+			) {
+				scoped++
+			}
+		})
+		expect(scoped).toBe(0)
+	})
+
+	it('makes labels visible', () => {
+		expectImportant(LABEL, {
+			display: 'inline-block',
+			visibility: 'visible',
+			opacity: '1',
+		})
+	})
+
+	it('types labels at 14px, weight 400, line height 1.4, nowrap, and the active label at 600', () => {
+		expectImportant(LABEL, {
+			'font-size': '14px',
+			'font-weight': '400',
+			'line-height': '1.4',
+			'white-space': 'nowrap',
+		})
+		expectImportant(
+			'#header nav.app-menu .app-menu-entry--active .app-menu-entry__label',
+			{ 'font-weight': '600' },
+		)
+	})
+
+	it('overrides the default label positioning', () => {
+		expectImportant(LABEL, {
+			position: 'static',
+			transform: 'none',
+			'max-width': 'none',
+			'text-align': 'center',
+		})
+	})
+
+	it('pads labels 0 8px and aligns them in the middle', () => {
+		expectImportant(LABEL, { padding: '0 8px', 'vertical-align': 'middle' })
+	})
+
+	it('sizes each entry to its label, never below 80px', () => {
+		expectImportant(ENTRY, {
+			height: 'var(--header-height)',
+			'min-width': '80px',
+			width: 'auto',
+			'flex-shrink': '0',
+		})
+	})
+
+	it('lays the entry link out as a centred column over the full entry height', () => {
+		expectImportant(LINK, {
+			display: 'flex',
+			'flex-direction': 'column',
+			'align-items': 'center',
+			'justify-content': 'center',
+			height: '100%',
+			padding: '0',
+		})
+	})
+
+	it('removes the default active dot', () => {
+		expectImportant('#header nav.app-menu .app-menu-entry--active::before', {
+			'background-color': 'transparent',
+			opacity: '0',
+		})
+	})
+
+	it('leaves the label colour to the header text token', () => {
+		expect(declsFor(LABEL).color).toBeUndefined()
+		expect(
+			declsFor(
+				'#header nav.app-menu .app-menu-entry--active .app-menu-entry__label',
+			).color,
+		).toBeUndefined()
+	})
+})

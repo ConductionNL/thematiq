@@ -137,17 +137,20 @@ The settings panel MUST include a preview box that shows the visual effect of th
 The settings panel MUST include a checkbox to toggle the hide slogan feature.
 
 #### Scenario: Checkbox reflects enabled state
+@e2e exclude covered by tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheHideSloganCheckboxFollowsItsSetting (phpunit)
 - GIVEN the hide slogan setting is enabled (value `'1'` in IConfig)
 - WHEN the settings panel loads
 - THEN the `#nldesign-hide-slogan` checkbox MUST be checked
 - AND the checkbox MUST have `class="checkbox"` for Nextcloud styling
 
 #### Scenario: Checkbox reflects disabled state
+@e2e exclude covered by tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheHideSloganCheckboxFollowsItsSetting (phpunit)
 - GIVEN the hide slogan setting is disabled (value `'0'` in IConfig)
 - WHEN the settings panel loads
 - THEN the `#nldesign-hide-slogan` checkbox MUST NOT be checked
 
 #### Scenario: Checkbox label text and accessibility
+@e2e exclude covered by tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheHideSloganLabelIsTranslatedAndAssociated (phpunit)
 - GIVEN the settings panel renders
 - THEN the checkbox label MUST read "Hide the Nextcloud slogan on the login page" (localized via `$l->t()`)
 - AND the label MUST have `for="nldesign-hide-slogan"` to associate with the input
@@ -169,11 +172,13 @@ MUST save at once through `POST /apps/thematiq/app-menu/defaults` with `{topBarT
 back. The change MUST be listed among the changes in this session.
 
 #### Scenario: Checkbox reflects enabled state (show Menu Labels Checkbox)
+@e2e exclude covered by tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheTopBarTitlesSwitchFollowsItsSetting (phpunit)
 - GIVEN the administrator's `menu.topBarTitles` is true
 - WHEN the settings panel loads
 - THEN "Show titles in the top bar" MUST be checked
 
 #### Scenario: Checkbox reflects disabled state (show Menu Labels Checkbox)
+@e2e exclude covered by tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheTopBarTitlesSwitchFollowsItsSetting (phpunit)
 - GIVEN no `menu.topBarTitles` is stored
 - WHEN the settings panel loads
 - THEN "Show titles in the top bar" MUST NOT be checked
