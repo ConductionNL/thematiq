@@ -405,6 +405,7 @@ With the `frankendesk` set active, muted text MUST be #666666 in the light schem
 - THEN muted and subtle MUST be #666666, the counter 22px high with an 11px radius, the head 12px/500 with a transparent fill, and the focus rule `outline: none` with the two-step ring
 
 #### Scenario: The dark scopes use the DSFR dark surfaces
+@e2e exclude covered by tests/Unit/FrankendeskNavigationSheetTest.php::testTheWorkplaceRolesAreTheBoardsInLightAndDark (phpunit)
 - GIVEN the dark scopes of `css/token-overrides/frankendesk.css`
 - WHEN the workplace variables are read
 - THEN ground MUST be #161616, card #1e1e1e, field #242424, line #3a3a3a, link #8585f6 and muted #929292
@@ -421,11 +422,13 @@ a group caption MUST be 12px bold (700) capitals tracked 0.04em, in `--frankende
 `css/token-overrides/frankendesk.css`.
 
 #### Scenario: An entry follows the board
+@e2e exclude covered by tests/Unit/FrankendeskNavigationSheetTest.php::testAnEntryFollowsTheBoard (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the navigation entry rules are read
 - THEN the link MUST be 40px high, padded 12px at its inline start, 15px, with a 12px gap and a 20px icon
 
 #### Scenario: A caption follows the board
+@e2e exclude covered by tests/Unit/FrankendeskNavigationSheetTest.php::testACaptionIsBoldTrackedCapitalsInTheSubtleGrey (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the caption rule is read
 - THEN it MUST be 12px, weight 700, uppercase with 0.04em letter spacing, in `--frankendesk-workplace-subtle`
@@ -480,11 +483,13 @@ seam above the navigation's foot MUST hang on the first block after the main lis
 button. The rules MUST be in `css/token-overrides/frankendesk.css`.
 
 #### Scenario: The seam sits above the foot
+@e2e exclude covered by tests/Unit/FrankendeskNavigationSheetTest.php::testTheFootSeamFollowsTheListAndNotTheBody (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the seam rule is read
 - THEN its selector MUST follow `.app-navigation__list` and MUST NOT follow `.app-navigation__body`
 
 #### Scenario: Button, rows and captions are inset as the board
+@e2e exclude covered by tests/Unit/FrankendeskNavigationSheetTest.php::testButtonRowsAndCaptionsAreInsetAsTheBoard (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the inset rules are read
 - THEN the create button wrapper MUST pad 20px 14px 14px, the lists 8px 14px with no gap, and a caption name 10px inline-start
@@ -501,11 +506,13 @@ tricolore band (`--frankendesk-workplace-band`, `--frankendesk-workplace-band-he
 under it and 10px in from the rows' sides. The rules MUST be in `css/token-overrides/frankendesk.css`.
 
 #### Scenario: Rows and captions are spaced as the board
+@e2e exclude covered by tests/Unit/FrankendeskNavigationSheetTest.php::testRowsAndCaptionsAreSpacedAsTheBoard (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the navigation spacing rules are read
 - THEN a row after a row MUST have a 2px top margin and a caption a 22px top margin
 
 #### Scenario: The foot seam is inset as the board
+@e2e exclude covered by tests/Unit/FrankendeskNavigationSheetTest.php::testTheFootSeamIsTheBandInsetAsTheBoard (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the seam rule is read
 - THEN it MUST have margin 12px 10px, be `--frankendesk-workplace-band-height` high and draw `--frankendesk-workplace-band`
