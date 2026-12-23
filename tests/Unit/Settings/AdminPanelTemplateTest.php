@@ -39,39 +39,39 @@ class AdminPanelTemplateTest extends TestCase {
 	 * @return Admin The system under test.
 	 */
 	private function freshAdmin(): Admin {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValueString')->willReturnArgument(1);
 		$config->method('getAppValue')->willReturnArgument(2);
 
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('getAvailableTokenSets')->willReturn(
 			[['id' => 'nextcloud', 'name' => 'Nextcloud', 'design_system' => 'none']]
 		);
 		$tokenSets->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 
-		$email = $this->createMock(originalClassName: EmailThemingService::class);
+		$email = $this->createMock(type: EmailThemingService::class);
 		$email->method('getState')->willReturn(['state' => 'disabled']);
 		$email->method('getFooterConfig')->willReturn(['orgName' => '', 'accessibilityUrl' => '', 'privacyUrl' => '']);
 
-		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystems = $this->createMock(type: DesignSystemService::class);
 		$designSystems->method('resolveActiveIconPacks')->willReturn([]);
 		$designSystems->method('getDesignSystems')->willReturn([]);
 
-		$playground = $this->createMock(originalClassName: PlaygroundStateService::class);
+		$playground = $this->createMock(type: PlaygroundStateService::class);
 		$playground->method('getInitialState')->willReturn([]);
 
 		return new Admin(
 			config: $config,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(type: IUserSession::class),
 			services: new AdminFormServices(
 				tokenSets: $tokenSets,
 				emailTheming: $email,
-				previews: $this->createMock(originalClassName: ThemePreviewService::class),
+				previews: $this->createMock(type: ThemePreviewService::class),
 				designSystems: $designSystems
 			),
 			page: new AdminPageState(
-				initialState: $this->createMock(originalClassName: IInitialState::class),
-				request: $this->createMock(originalClassName: IRequest::class),
+				initialState: $this->createMock(type: IInitialState::class),
+				request: $this->createMock(type: IRequest::class),
 				playground: $playground,
 				bootReads: null
 			)
