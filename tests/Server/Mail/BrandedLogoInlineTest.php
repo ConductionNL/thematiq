@@ -40,7 +40,7 @@ class BrandedLogoInlineTest extends TestCase {
 		);
 
 		$url = 'https://cloud.example.com/apps/thematiq/img/logos/custom-a.svg';
-		$service = $this->createMock(originalClassName: EmailThemingService::class);
+		$service = $this->createMock(type: EmailThemingService::class);
 		$theme = ['primaryColor' => '#154273', 'primaryTextColor' => '#ffffff', 'logoUrl' => $url];
 		$service->method('getActiveEmailTheme')->willReturn($theme);
 		$service->method('getActiveEmailLogoImage')->willReturn(['content' => '<svg id="own"/>', 'mimeType' => 'image/svg+xml']);

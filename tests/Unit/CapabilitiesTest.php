@@ -67,7 +67,7 @@ class CapabilitiesTest extends TestCase {
 	): Capabilities {
 		$store = [];
 
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturnCallback(
 			static function (string $key) use (&$store) {
 				return ($store[$key] ?? null);
@@ -80,7 +80,7 @@ class CapabilitiesTest extends TestCase {
 			}
 		);
 
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($cache);
 
 		return new Capabilities(
@@ -103,7 +103,7 @@ class CapabilitiesTest extends TestCase {
 	 * @return IConfig&\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private function configWith(array $values): IConfig {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static fn (string $appName, string $key, $default = '') => ($values[$key] ?? $default)
 		);
@@ -148,15 +148,15 @@ class CapabilitiesTest extends TestCase {
 			]
 		);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('3.4.0');
 		$appManager->method('getAppPath')->willReturn('/app');
 
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(type: IURLGenerator::class);
 		$urlGenerator->method('imagePath')->with(Application::APP_ID, 'logos/rijkshuisstijl.svg')
 			->willReturn('https://cloud.example/apps/thematiq/img/logos/rijkshuisstijl.svg');
 
-		$designSystemService = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystemService = $this->createMock(type: DesignSystemService::class);
 		$designSystemService->method('getTokenSetMeta')->with('rijkshuisstijl')->willReturn(
 			[
 				'id' => 'rijkshuisstijl',
@@ -169,7 +169,7 @@ class CapabilitiesTest extends TestCase {
 			['rvo', 'open-gemeenten', 'den-haag']
 		);
 
-		$auditService = $this->createMock(originalClassName: ShippedTokenSetAuditService::class);
+		$auditService = $this->createMock(type: ShippedTokenSetAuditService::class);
 		$auditService->method('auditSet')->willReturn(['verdict' => 'pass']);
 
 		$capabilities = $this->buildCapabilities(
@@ -211,16 +211,16 @@ class CapabilitiesTest extends TestCase {
 	public function testEmblemIsExposedWhenShipped(): void {
 		$config = $this->configWith(values: ['token_set' => 'zuiddrecht']);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('3.4.0');
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 2));
 
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(type: IURLGenerator::class);
 		$urlGenerator->method('imagePath')->willReturnCallback(
 			static fn (string $appName, string $file): string => 'https://cloud.example/apps/thematiq/img/' . $file
 		);
 
-		$designSystemService = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystemService = $this->createMock(type: DesignSystemService::class);
 		$designSystemService->method('getTokenSetMeta')->with('zuiddrecht')->willReturn(
 			[
 				'id' => 'zuiddrecht',
@@ -230,7 +230,7 @@ class CapabilitiesTest extends TestCase {
 		);
 		$designSystemService->method('resolveActiveIconPacks')->willReturn([]);
 
-		$auditService = $this->createMock(originalClassName: ShippedTokenSetAuditService::class);
+		$auditService = $this->createMock(type: ShippedTokenSetAuditService::class);
 		$auditService->method('auditSet')->willReturn(['verdict' => 'pass']);
 
 		$capabilities = $this->buildCapabilities(
@@ -255,13 +255,13 @@ class CapabilitiesTest extends TestCase {
 	public function testDefaultConfigNoTokenSet(): void {
 		$config = $this->configWith(values: []);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('3.4.0');
 		$appManager->method('getAppPath')->willReturn('/app');
 
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(type: IURLGenerator::class);
 
-		$designSystemService = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystemService = $this->createMock(type: DesignSystemService::class);
 		$designSystemService->method('getTokenSetMeta')->with('nextcloud')->willReturn(
 			[
 				'id' => 'nextcloud',
@@ -271,7 +271,7 @@ class CapabilitiesTest extends TestCase {
 		);
 		$designSystemService->method('resolveActiveIconPacks')->with('nextcloud')->willReturn([]);
 
-		$auditService = $this->createMock(originalClassName: ShippedTokenSetAuditService::class);
+		$auditService = $this->createMock(type: ShippedTokenSetAuditService::class);
 		$auditService->expects($this->never())->method('auditSet');
 
 		$capabilities = $this->buildCapabilities(
@@ -306,19 +306,19 @@ class CapabilitiesTest extends TestCase {
 	public function testLasuiteActiveInstanceAdvertisesDsfrPack(): void {
 		$config = $this->configWith(values: ['token_set' => 'lasuite']);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('3.4.0');
 		$appManager->method('getAppPath')->willReturn('/app');
 
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(type: IURLGenerator::class);
 
-		$designSystemService = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystemService = $this->createMock(type: DesignSystemService::class);
 		$designSystemService->method('getTokenSetMeta')->with('lasuite')->willReturn(
 			['id' => 'lasuite', 'design_system' => 'lasuite', 'theming' => []]
 		);
 		$designSystemService->method('resolveActiveIconPacks')->with('lasuite')->willReturn(['dsfr']);
 
-		$auditService = $this->createMock(originalClassName: ShippedTokenSetAuditService::class);
+		$auditService = $this->createMock(type: ShippedTokenSetAuditService::class);
 		$auditService->method('auditSet')->willReturn(['verdict' => 'pass']);
 
 		$capabilities = $this->buildCapabilities(
@@ -342,19 +342,19 @@ class CapabilitiesTest extends TestCase {
 	public function testCustomOrUnknownTokenSetDegradesButNeverLies(): void {
 		$config = $this->configWith(values: ['token_set' => 'custom-onbekend']);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('3.4.0');
 		$appManager->method('getAppPath')->willReturn('/app');
 
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(type: IURLGenerator::class);
 
-		$designSystemService = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystemService = $this->createMock(type: DesignSystemService::class);
 		// Not in token-sets.json (shipped manifest) — empty array, matching
 		// DesignSystemService::getTokenSetMeta()'s real not-found return value.
 		$designSystemService->method('getTokenSetMeta')->with('custom-onbekend')->willReturn([]);
 		$designSystemService->method('resolveActiveIconPacks')->with('custom-onbekend')->willReturn([]);
 
-		$auditService = $this->createMock(originalClassName: ShippedTokenSetAuditService::class);
+		$auditService = $this->createMock(type: ShippedTokenSetAuditService::class);
 		$auditService->expects($this->never())->method('auditSet');
 
 		$capabilities = $this->buildCapabilities(
@@ -382,13 +382,13 @@ class CapabilitiesTest extends TestCase {
 	public function testTokenSetNameAndVersionComeFromTheActiveSetsManifestEntry(): void {
 		$config = $this->configWith(values: ['token_set' => 'utrecht']);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('3.4.0');
 		$appManager->method('getAppPath')->willReturn('/app');
 
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(type: IURLGenerator::class);
 
-		$designSystemService = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystemService = $this->createMock(type: DesignSystemService::class);
 		$designSystemService->method('getTokenSetMeta')->with('utrecht')->willReturn(
 			[
 				'id' => 'utrecht',
@@ -400,7 +400,7 @@ class CapabilitiesTest extends TestCase {
 		);
 		$designSystemService->method('resolveActiveIconPacks')->willReturn([]);
 
-		$auditService = $this->createMock(originalClassName: ShippedTokenSetAuditService::class);
+		$auditService = $this->createMock(type: ShippedTokenSetAuditService::class);
 		$auditService->method('auditSet')->willReturn(['verdict' => 'pass']);
 
 		$capabilities = $this->buildCapabilities(
@@ -424,19 +424,19 @@ class CapabilitiesTest extends TestCase {
 	public function testWcagLevelIsCachedAcrossCalls(): void {
 		$config = $this->configWith(values: ['token_set' => 'rijkshuisstijl']);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('3.4.0');
 		$appManager->method('getAppPath')->willReturn('/app');
 
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(type: IURLGenerator::class);
 
-		$designSystemService = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystemService = $this->createMock(type: DesignSystemService::class);
 		$designSystemService->method('getTokenSetMeta')->willReturn(
 			['id' => 'rijkshuisstijl', 'design_system' => 'nldesign', 'theming' => []]
 		);
 		$designSystemService->method('resolveActiveIconPacks')->willReturn(['rvo', 'open-gemeenten', 'den-haag']);
 
-		$auditService = $this->createMock(originalClassName: ShippedTokenSetAuditService::class);
+		$auditService = $this->createMock(type: ShippedTokenSetAuditService::class);
 		$auditService->expects($this->once())->method('auditSet')->willReturn(['verdict' => 'pass']);
 
 		$capabilities = $this->buildCapabilities(
@@ -463,19 +463,19 @@ class CapabilitiesTest extends TestCase {
 	public function testHighContrastSetReportsAaa(): void {
 		$config = $this->configWith(values: ['token_set' => 'hoog-contrast']);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('3.4.0');
 		$appManager->method('getAppPath')->willReturn('/app');
 
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(type: IURLGenerator::class);
 
-		$designSystemService = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystemService = $this->createMock(type: DesignSystemService::class);
 		$designSystemService->method('getTokenSetMeta')->willReturn(
 			['id' => 'hoog-contrast', 'design_system' => 'high-contrast', 'contrast_level' => 'AAA', 'theming' => []]
 		);
 		$designSystemService->method('resolveActiveIconPacks')->willReturn([]);
 
-		$auditService = $this->createMock(originalClassName: ShippedTokenSetAuditService::class);
+		$auditService = $this->createMock(type: ShippedTokenSetAuditService::class);
 		$auditService->method('auditSet')->willReturn(['verdict' => 'pass']);
 
 		$capabilities = $this->buildCapabilities(
@@ -498,19 +498,19 @@ class CapabilitiesTest extends TestCase {
 	public function testFailingShippedSetReportsFail(): void {
 		$config = $this->configWith(values: ['token_set' => 'noaberkracht']);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('3.4.0');
 		$appManager->method('getAppPath')->willReturn('/app');
 
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(type: IURLGenerator::class);
 
-		$designSystemService = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystemService = $this->createMock(type: DesignSystemService::class);
 		$designSystemService->method('getTokenSetMeta')->willReturn(
 			['id' => 'noaberkracht', 'design_system' => 'nldesign', 'theming' => []]
 		);
 		$designSystemService->method('resolveActiveIconPacks')->willReturn(['rvo', 'open-gemeenten', 'den-haag']);
 
-		$auditService = $this->createMock(originalClassName: ShippedTokenSetAuditService::class);
+		$auditService = $this->createMock(type: ShippedTokenSetAuditService::class);
 		$auditService->method('auditSet')->willReturn(['verdict' => 'fail']);
 
 		$capabilities = $this->buildCapabilities(
@@ -534,15 +534,15 @@ class CapabilitiesTest extends TestCase {
 	public function testThrowingDependencyDegradesGracefully(): void {
 		$config = $this->configWith(values: ['token_set' => 'rijkshuisstijl']);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('3.4.0');
 
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(type: IURLGenerator::class);
 
-		$designSystemService = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystemService = $this->createMock(type: DesignSystemService::class);
 		$designSystemService->method('getTokenSetMeta')->willThrowException(new \RuntimeException('manifest unreadable: /secret/path'));
 
-		$auditService = $this->createMock(originalClassName: ShippedTokenSetAuditService::class);
+		$auditService = $this->createMock(type: ShippedTokenSetAuditService::class);
 		$auditService->expects($this->never())->method('auditSet');
 
 		$capabilities = $this->buildCapabilities(
@@ -587,14 +587,14 @@ class CapabilitiesTest extends TestCase {
 			[['id' => 's', 'design_system' => 'none'], [], [], null],
 		];
 		foreach ($cases as [$meta, $verdicts, $levels, $expected]) {
-			$appManager = $this->createMock(originalClassName: IAppManager::class);
+			$appManager = $this->createMock(type: IAppManager::class);
 			$appManager->method('getAppVersion')->willReturn('3.4.0');
 			$appManager->method('getAppPath')->willReturn('/app');
-			$designSystemService = $this->createMock(originalClassName: DesignSystemService::class);
+			$designSystemService = $this->createMock(type: DesignSystemService::class);
 			$designSystemService->method('getTokenSetMeta')->willReturn($meta);
 			$designSystemService->method('resolveActiveIconPacks')->willReturn([]);
 			$asked = [];
-			$auditService = $this->createMock(originalClassName: ShippedTokenSetAuditService::class);
+			$auditService = $this->createMock(type: ShippedTokenSetAuditService::class);
 			$auditService->method('auditSet')->willReturnCallback(
 				function (string $appPath, string $id, array $theming, string $level) use (&$asked, $verdicts, $meta): array {
 					$asked[] = $level;
@@ -606,7 +606,7 @@ class CapabilitiesTest extends TestCase {
 			$nldesign = $this->buildCapabilities(
 				config: $this->configWith(values: ['token_set' => 's']),
 				appManager: $appManager,
-				urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
+				urlGenerator: $this->createMock(type: IURLGenerator::class),
 				designSystemService: $designSystemService,
 				auditService: $auditService
 			)->getCapabilities()['nldesign'];
@@ -622,12 +622,12 @@ class CapabilitiesTest extends TestCase {
 	 * @return void
 	 */
 	public function testALogoPathWithoutPrefixAndAFullyDegradedPayload(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('3.4.0');
 		$appManager->method('getAppPath')->willReturn('/nowhere');
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(type: IURLGenerator::class);
 		$urlGenerator->method('imagePath')->willReturnCallback(static fn (string $app, string $file): string => '/' . $app . '/img/' . $file);
-		$designSystemService = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystemService = $this->createMock(type: DesignSystemService::class);
 		$designSystemService->method('getTokenSetMeta')->willReturn(['id' => 's', 'design_system' => 'none', 'theming' => ['logo' => 'logos/s.svg']]);
 		$designSystemService->method('resolveActiveIconPacks')->willReturn([]);
 
@@ -636,7 +636,7 @@ class CapabilitiesTest extends TestCase {
 			appManager: $appManager,
 			urlGenerator: $urlGenerator,
 			designSystemService: $designSystemService,
-			auditService: $this->createMock(originalClassName: ShippedTokenSetAuditService::class)
+			auditService: $this->createMock(type: ShippedTokenSetAuditService::class)
 		)->getCapabilities()['nldesign'];
 
 		$this->assertSame(['default' => '/thematiq/img/logos/s.svg'], $nldesign['logos']);
@@ -644,16 +644,16 @@ class CapabilitiesTest extends TestCase {
 		$this->assertTrue($nldesign['hideSlogan']);
 		$this->assertFalse($nldesign['showMenuLabels']);
 
-		$broken = $this->createMock(originalClassName: IAppManager::class);
+		$broken = $this->createMock(type: IAppManager::class);
 		$broken->method('getAppVersion')->willThrowException(new \RuntimeException('no version'));
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willThrowException(new \RuntimeException('no config'));
 		$minimal = $this->buildCapabilities(
 			config: $config,
 			appManager: $broken,
 			urlGenerator: $urlGenerator,
 			designSystemService: $designSystemService,
-			auditService: $this->createMock(originalClassName: ShippedTokenSetAuditService::class)
+			auditService: $this->createMock(type: ShippedTokenSetAuditService::class)
 		)->getCapabilities()['nldesign'];
 
 		$this->assertSame('unknown', $minimal['version']);

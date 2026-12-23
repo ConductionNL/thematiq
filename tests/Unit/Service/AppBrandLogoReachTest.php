@@ -52,7 +52,7 @@ class AppBrandLogoReachTest extends TestCase {
 	 * @return string The CSS.
 	 */
 	private function layerCss(): string {
-		$store = new AppBrandLogoStore(appData: $this->createMock(originalClassName: IAppData::class), sniffer: new ImageSniffer());
+		$store = new AppBrandLogoStore(appData: $this->createMock(type: IAppData::class), sniffer: new ImageSniffer());
 
 		return $store->logoCss(large: '/brand/collectives/large', small: '/brand/collectives/small');
 	}//end layerCss()
@@ -143,7 +143,7 @@ class AppBrandLogoReachTest extends TestCase {
 				foreach ($headerLogo as $selector) {
 					$checked++;
 					$this->assertGreaterThan(
-						expected: $this->specificity(selector: $selector),
+						minimum: $this->specificity(selector: $selector),
 						actual: $brand['specificity'],
 						message: $system . ': ' . $selector . ' outranks the brand logo'
 					);
@@ -159,7 +159,7 @@ class AppBrandLogoReachTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $checked, message: 'no header-logo rule found in the bundles; the test would pass on nothing');
+		$this->assertGreaterThan(minimum: 0, actual: $checked, message: 'no header-logo rule found in the bundles; the test would pass on nothing');
 	}//end testTheBrandLogoOutranksEveryBundleHeaderLogoRule()
 
 	/**

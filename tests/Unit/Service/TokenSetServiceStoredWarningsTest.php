@@ -79,17 +79,17 @@ class TokenSetServiceStoredWarningsTest extends TestCase {
 		);
 		$this->writeTokenFile(css: ':root { --nldesign-color-primary: #007bc7; }');
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 		$appManager->method('getAppVersion')->willReturn('1.0.0');
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => $default
 		);
 
 		$store = [];
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturnCallback(
 			static function (string $key) use (&$store) {
 				return ($store[$key] ?? null);
@@ -102,13 +102,13 @@ class TokenSetServiceStoredWarningsTest extends TestCase {
 			}
 		);
 
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
 		$cacheFactory->method('createLocal')->willReturn($cache);
 
-		$this->stored = $this->createMock(originalClassName: AuditWarningsStore::class);
+		$this->stored = $this->createMock(type: AuditWarningsStore::class);
 
-		$audit = $this->createMock(originalClassName: ShippedTokenSetAuditService::class);
+		$audit = $this->createMock(type: ShippedTokenSetAuditService::class);
 		$audit->method('warningsFor')->willReturnCallback(
 			function (): array {
 				$this->auditRuns++;
@@ -116,9 +116,9 @@ class TokenSetServiceStoredWarningsTest extends TestCase {
 			}
 		);
 
-		$vocabularyAudit = $this->createMock(originalClassName: TokenSetVocabularyAuditService::class);
+		$vocabularyAudit = $this->createMock(type: TokenSetVocabularyAuditService::class);
 		$vocabularyAudit->method('warningsFor')->willReturn([]);
-		$fontAudit = $this->createMock(originalClassName: TokenSetFontAuditService::class);
+		$fontAudit = $this->createMock(type: TokenSetFontAuditService::class);
 		$fontAudit->method('warningsFor')->willReturn([]);
 
 		$this->service = new TokenSetService(
@@ -128,7 +128,7 @@ class TokenSetServiceStoredWarningsTest extends TestCase {
 			runtime: new TokenSetRuntime(
 				config: $config,
 				cacheFactory: $cacheFactory,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			),
 			audits: new TokenSetAudits(
 				audit: $audit,

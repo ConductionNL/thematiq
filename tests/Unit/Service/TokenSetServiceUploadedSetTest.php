@@ -66,7 +66,7 @@ class TokenSetServiceUploadedSetTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUploadedSetInTheStoreIsValid(): void {
-		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store = $this->createMock(type: RuntimeFileStore::class);
 		$store->method('exists')->willReturnMap(valueMap: [['css/tokens/custom-proef.css', true]]);
 
 		$this->assertTrue(condition: $this->service(store: $store)->isValidTokenSet(tokenSetId: 'custom-proef'));
@@ -78,7 +78,7 @@ class TokenSetServiceUploadedSetTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSetListIncludesTheStoresSets(): void {
-		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store = $this->createMock(type: RuntimeFileStore::class);
 		$store->method('listDirectory')->willReturnMap(valueMap: [['css/tokens', ['css/tokens/custom-proef.css']]]);
 		$store->method('read')->willReturn(":root {\n  --nldesign-color-primary: #154273;\n}\n");
 
@@ -93,14 +93,14 @@ class TokenSetServiceUploadedSetTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCountMatchesTheSetList(): void {
-		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store = $this->createMock(type: RuntimeFileStore::class);
 		$store->method('listDirectory')->willReturnMap(valueMap: [['css/tokens', ['css/tokens/custom-proef.css', 'css/tokens/notes.txt']]]);
 		$store->method('read')->willReturn(":root {\n  --nldesign-color-primary: #154273;\n}\n");
 
 		$service = $this->service(store: $store);
 
 		$this->assertSame(expected: count($service->getAvailableTokenSets()), actual: $service->countAvailableTokenSets());
-		$this->assertGreaterThan(expected: 0, actual: $service->countAvailableTokenSets(), message: 'the uploaded set is counted');
+		$this->assertGreaterThan(minimum: 0, actual: $service->countAvailableTokenSets(), message: 'the uploaded set is counted');
 	}//end testTheCountMatchesTheSetList()
 
 	/**
@@ -111,18 +111,18 @@ class TokenSetServiceUploadedSetTest extends TestCase {
 	 * @return TokenSetService
 	 */
 	private function service(RuntimeFileStore $store): TokenSetService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnArgument(2);
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
-		$cacheFactory->method('createLocal')->willReturn($this->createMock(originalClassName: ICache::class));
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
+		$cacheFactory->method('createLocal')->willReturn($this->createMock(type: ICache::class));
 		$parser = new CssParserService();
 
 		return new TokenSetService(
 			setFiles: new TokenSetFiles(appManager: $appManager, store: $store),
-			runtime: new TokenSetRuntime(config: $config, cacheFactory: $cacheFactory, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			runtime: new TokenSetRuntime(config: $config, cacheFactory: $cacheFactory, logger: $this->createMock(type: LoggerInterface::class)),
 			audits: new TokenSetAudits(
 				audit: new ShippedTokenSetAuditService(contrast: new ContrastService(), parser: $parser),
 				vocabularyAudit: new TokenSetVocabularyAuditService(parser: $parser)

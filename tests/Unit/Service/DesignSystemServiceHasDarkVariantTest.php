@@ -51,10 +51,10 @@ class DesignSystemServiceHasDarkVariantTest extends TestCase {
 		$this->appDir = sys_get_temp_dir() . '/nldesign-dsservice-test-' . uniqid();
 		mkdir($this->appDir . '/css/tokens/dark', 0777, true);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturn('');
 
 		$this->service = new DesignSystemService(appManager: $appManager, config: $config);

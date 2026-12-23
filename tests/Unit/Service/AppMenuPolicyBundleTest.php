@@ -39,7 +39,7 @@ class AppMenuPolicyBundleTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMalformedSectionIsRefused(): void {
-		$bundle = new AppMenuPolicyBundle(config: $this->createMock(originalClassName: IConfig::class));
+		$bundle = new AppMenuPolicyBundle(config: $this->createMock(type: IConfig::class));
 		$refused = ['errors' => ['"appMenu" must be an object with personalPolicy.'], 'value' => null];
 
 		$this->assertSame(expected: ['errors' => [], 'value' => null], actual: $bundle->validateBundle(section: null));

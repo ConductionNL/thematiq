@@ -52,7 +52,7 @@ class GroupThemingServiceTest extends TestCase {
 	): array {
 		$store = [];
 
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturnCallback(
 			static function (string $key) use (&$store) {
 				return ($store[$key] ?? null);
@@ -65,7 +65,7 @@ class GroupThemingServiceTest extends TestCase {
 			}
 		);
 
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($cache);
 
 		$service = new GroupThemingService(
@@ -91,7 +91,7 @@ class GroupThemingServiceTest extends TestCase {
 	 */
 	private function fakeConfig(array $initial = []): IConfig {
 		$store = $initial;
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use (&$store) {
 				return ($store[$key] ?? $default);
@@ -114,7 +114,7 @@ class GroupThemingServiceTest extends TestCase {
 	 * @return IUser The user double.
 	 */
 	private function fakeUser(string $uid): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 
 		return $user;
@@ -128,7 +128,7 @@ class GroupThemingServiceTest extends TestCase {
 	 * @return ThemePreviewService The stub.
 	 */
 	private function inactivePreviewService(): ThemePreviewService {
-		$preview = $this->createMock(originalClassName: ThemePreviewService::class);
+		$preview = $this->createMock(type: ThemePreviewService::class);
 		$preview->method('resolveEffectiveTokenSet')->willReturnCallback(
 			static fn (IUserSession $session, string $activeTokenSet): array => [
 				'tokenSet' => $activeTokenSet,
@@ -149,7 +149,7 @@ class GroupThemingServiceTest extends TestCase {
 	 * @return TokenSetService The stub.
 	 */
 	private function fakeTokenSetService(array $available): TokenSetService {
-		$service = $this->createMock(originalClassName: TokenSetService::class);
+		$service = $this->createMock(type: TokenSetService::class);
 		$service->method('isValidTokenSet')->willReturnCallback(
 			static fn (string $tokenSetId) => in_array($tokenSetId, $available, true)
 		);
@@ -169,8 +169,8 @@ class GroupThemingServiceTest extends TestCase {
 	public function testGetMappingDefaultsToEmpty(): void {
 		[$service] = $this->buildService(
 			config: $this->fakeConfig(),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			groupManager: $this->createMock(type: IGroupManager::class),
+			userSession: $this->createMock(type: IUserSession::class),
 			tokenSetService: $this->fakeTokenSetService(available: [])
 		);
 
@@ -185,8 +185,8 @@ class GroupThemingServiceTest extends TestCase {
 	public function testGetMappingMalformedJsonIsEmpty(): void {
 		[$service] = $this->buildService(
 			config: $this->fakeConfig(initial: ['group_token_sets' => 'not-json{']),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			groupManager: $this->createMock(type: IGroupManager::class),
+			userSession: $this->createMock(type: IUserSession::class),
 			tokenSetService: $this->fakeTokenSetService(available: [])
 		);
 
@@ -201,13 +201,13 @@ class GroupThemingServiceTest extends TestCase {
 	 */
 	public function testSetMappingPersistsInOrderAndBumpsGeneration(): void {
 		$config = $this->fakeConfig();
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturn(true);
 
 		[$service] = $this->buildService(
 			config: $config,
 			groupManager: $groupManager,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(type: IUserSession::class),
 			tokenSetService: $this->fakeTokenSetService(available: ['amsterdam', 'utrecht'])
 		);
 
@@ -237,13 +237,13 @@ class GroupThemingServiceTest extends TestCase {
 	 */
 	public function testSetMappingRejectsUnknownGroupWithoutPartialWrite(): void {
 		$config = $this->fakeConfig(initial: ['group_token_sets' => '[]', 'group_token_sets_generation' => '3']);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturn(false);
 
 		[$service] = $this->buildService(
 			config: $config,
 			groupManager: $groupManager,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(type: IUserSession::class),
 			tokenSetService: $this->fakeTokenSetService(available: ['amsterdam'])
 		);
 
@@ -265,13 +265,13 @@ class GroupThemingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testSetMappingRejectsUnknownTokenSet(): void {
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturn(true);
 
 		[$service] = $this->buildService(
 			config: $this->fakeConfig(),
 			groupManager: $groupManager,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(type: IUserSession::class),
 			tokenSetService: $this->fakeTokenSetService(available: ['amsterdam'])
 		);
 
@@ -286,13 +286,13 @@ class GroupThemingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testSetMappingRejectsDuplicateGroupEntries(): void {
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturn(true);
 
 		[$service] = $this->buildService(
 			config: $this->fakeConfig(),
 			groupManager: $groupManager,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(type: IUserSession::class),
 			tokenSetService: $this->fakeTokenSetService(available: ['amsterdam', 'utrecht'])
 		);
 
@@ -322,10 +322,10 @@ class GroupThemingServiceTest extends TestCase {
 			]
 		);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn(['gemeente-a']);
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 		$userSession->method('getUser')->willReturn($this->fakeUser(uid: 'anna'));
 
 		[$service] = $this->buildService(
@@ -357,10 +357,10 @@ class GroupThemingServiceTest extends TestCase {
 			]
 		);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn(['gemeente-a', 'gemeente-b']);
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 		$userSession->method('getUser')->willReturn($this->fakeUser(uid: 'bob'));
 
 		[$service] = $this->buildService(
@@ -392,10 +392,10 @@ class GroupThemingServiceTest extends TestCase {
 			]
 		);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn(['gemeente-a', 'gemeente-a-fallbackgroup']);
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 		$userSession->method('getUser')->willReturn($this->fakeUser(uid: 'dana'));
 
 		// "custom-gone" is not in the available set — dead entry.
@@ -422,10 +422,10 @@ class GroupThemingServiceTest extends TestCase {
 			]
 		);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn(['gemeente-a']);
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 		$userSession->method('getUser')->willReturn($this->fakeUser(uid: 'erik'));
 
 		[$service] = $this->buildService(
@@ -451,10 +451,10 @@ class GroupThemingServiceTest extends TestCase {
 			]
 		);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn(['some-other-group']);
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 		$userSession->method('getUser')->willReturn($this->fakeUser(uid: 'carol'));
 
 		[$service] = $this->buildService(
@@ -484,9 +484,9 @@ class GroupThemingServiceTest extends TestCase {
 					'token_set' => 'custom-gemeente-voorbeeld-noord',
 				]
 			);
-			$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+			$groupManager = $this->createMock(type: IGroupManager::class);
 			$groupManager->method('getUserGroupIds')->willReturn($groups);
-			$userSession = $this->createMock(originalClassName: IUserSession::class);
+			$userSession = $this->createMock(type: IUserSession::class);
 			$userSession->method('getUser')->willReturn($this->fakeUser(uid: 'uid-' . implode('-', $groups)));
 			[$service] = $this->buildService(
 				config: $config,
@@ -515,10 +515,10 @@ class GroupThemingServiceTest extends TestCase {
 			]
 		);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->expects($this->never())->method('getUserGroupIds');
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 		$userSession->method('getUser')->willReturn(null);
 
 		[$service] = $this->buildService(
@@ -540,16 +540,16 @@ class GroupThemingServiceTest extends TestCase {
 	public function testResolveReturnsDefaultForEmptyMappingWithoutGroupOrCacheAccess(): void {
 		$config = $this->fakeConfig(initial: ['token_set' => 'nextcloud']);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->expects($this->never())->method('getUserGroupIds');
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 		$userSession->method('getUser')->willReturn($this->fakeUser(uid: 'frank'));
 
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->expects($this->never())->method('get');
 		$cache->expects($this->never())->method('set');
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($cache);
 
 		$service = new GroupThemingService(
@@ -578,10 +578,10 @@ class GroupThemingServiceTest extends TestCase {
 			]
 		);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willThrowException(new \RuntimeException('backend down'));
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 		$userSession->method('getUser')->willReturn($this->fakeUser(uid: 'greta'));
 
 		[$service] = $this->buildService(
@@ -612,10 +612,10 @@ class GroupThemingServiceTest extends TestCase {
 			]
 		);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->expects($this->once())->method('getUserGroupIds')->willReturn(['gemeente-a']);
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 		$userSession->method('getUser')->willReturn($this->fakeUser(uid: 'anna'));
 
 		[$service] = $this->buildService(
@@ -644,10 +644,10 @@ class GroupThemingServiceTest extends TestCase {
 			]
 		);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->expects($this->once())->method('getUserGroupIds')->willReturn(['some-other-group']);
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 		$userSession->method('getUser')->willReturn($this->fakeUser(uid: 'carol'));
 
 		[$service] = $this->buildService(
@@ -671,11 +671,11 @@ class GroupThemingServiceTest extends TestCase {
 	public function testGenerationBumpInvalidatesCache(): void {
 		$config = $this->fakeConfig(initial: ['token_set' => 'nextcloud']);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturn(true);
 		$groupManager->expects($this->exactly(count: 2))->method('getUserGroupIds')->willReturn(['gemeente-a']);
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 		$userSession->method('getUser')->willReturn($this->fakeUser(uid: 'anna'));
 
 		$tokenSetService = $this->fakeTokenSetService(available: ['amsterdam', 'utrecht']);
@@ -703,13 +703,13 @@ class GroupThemingServiceTest extends TestCase {
 			]
 		);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn(['gemeente-a']);
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 		$userSession->method('getUser')->willReturn($this->fakeUser(uid: 'anna'));
 
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturn(null);
 		$capturedTtl = null;
 		$cache->expects($this->once())->method('set')->willReturnCallback(
@@ -718,7 +718,7 @@ class GroupThemingServiceTest extends TestCase {
 				return true;
 			}
 		);
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($cache);
 
 		$service = new GroupThemingService(
@@ -733,7 +733,7 @@ class GroupThemingServiceTest extends TestCase {
 		$service->resolveTokenSetForRequest();
 
 		$this->assertSame(expected: 3600, actual: $capturedTtl);
-		$this->assertLessThanOrEqual(expected: 3600, actual: $capturedTtl);
+		$this->assertLessThanOrEqual(maximum: 3600, actual: $capturedTtl);
 	}//end testCacheWriteCarriesTtlBound()
 
 	// -------------------------------------------------------------------
@@ -747,21 +747,21 @@ class GroupThemingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetAvailableGroupsListsAndSorts(): void {
-		$groupB = $this->createMock(originalClassName: \OCP\IGroup::class);
+		$groupB = $this->createMock(type: \OCP\IGroup::class);
 		$groupB->method('getGID')->willReturn('gemeente-b');
 		$groupB->method('getDisplayName')->willReturn('Zeeburgstad');
 
-		$groupA = $this->createMock(originalClassName: \OCP\IGroup::class);
+		$groupA = $this->createMock(type: \OCP\IGroup::class);
 		$groupA->method('getGID')->willReturn('gemeente-a');
 		$groupA->method('getDisplayName')->willReturn('Amsteldam');
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('search')->willReturn([$groupB, $groupA]);
 
 		[$service] = $this->buildService(
 			config: $this->fakeConfig(),
 			groupManager: $groupManager,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(type: IUserSession::class),
 			tokenSetService: $this->fakeTokenSetService(available: [])
 		);
 
@@ -780,12 +780,12 @@ class GroupThemingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachInvalidEntryIsRefusedWithItsReason(): void {
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturnCallback(static fn (string $gid): bool => $gid === 'staff');
 		[$service] = $this->buildService(
 			config: $this->fakeConfig(initial: ['group_token_sets' => '[]']),
 			groupManager: $groupManager,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(type: IUserSession::class),
 			tokenSetService: $this->fakeTokenSetService(available: ['amsterdam'])
 		);
 
@@ -837,8 +837,8 @@ class GroupThemingServiceTest extends TestCase {
 		];
 		[$service] = $this->buildService(
 			config: $this->fakeConfig(initial: ['group_token_sets' => json_encode($stored)]),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			groupManager: $this->createMock(type: IGroupManager::class),
+			userSession: $this->createMock(type: IUserSession::class),
 			tokenSetService: $this->fakeTokenSetService(available: [])
 		);
 
@@ -857,11 +857,11 @@ class GroupThemingServiceTest extends TestCase {
 		$config = $this->fakeConfig(
 			initial: ['group_token_sets' => json_encode([['group' => 'staff', 'tokenSet' => 'amsterdam']]), 'token_set' => 'nextcloud']
 		);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->expects($this->never())->method('getUserGroupIds');
-		$withUser = $this->createMock(originalClassName: IUserSession::class);
+		$withUser = $this->createMock(type: IUserSession::class);
 		$withUser->method('getUser')->willReturn($this->fakeUser(uid: 'alice'));
-		$noUser = $this->createMock(originalClassName: IUserSession::class);
+		$noUser = $this->createMock(type: IUserSession::class);
 		$noUser->method('getUser')->willReturn(null);
 		$tokenSets = $this->fakeTokenSetService(available: ['amsterdam']);
 
@@ -871,10 +871,10 @@ class GroupThemingServiceTest extends TestCase {
 		$this->assertSame(expected: 'brand', actual: $branded->resolveTokenSetForRequest(appBrandSet: 'brand'));
 		$this->assertSame(expected: 'nextcloud', actual: $sessionless->resolveTokenSetForRequest(appBrandSet: 'brand'));
 
-		$preview = $this->createMock(originalClassName: ThemePreviewService::class);
+		$preview = $this->createMock(type: ThemePreviewService::class);
 		$preview->method('resolveEffectiveTokenSet')->willReturn(['tokenSet' => 'previewed', 'previewActive' => true, 'expiresAt' => null]);
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
 		$previewing = new GroupThemingService(
 			config: $config,
 			groupManager: $groupManager,
@@ -893,12 +893,12 @@ class GroupThemingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testReplacingAnUnmappedGroupIsRefused(): void {
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturn(true);
 		[$service] = $this->buildService(
 			config: $this->fakeConfig(initial: ['group_token_sets' => json_encode([['group' => 'staff', 'tokenSet' => 'amsterdam']])]),
 			groupManager: $groupManager,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(type: IUserSession::class),
 			tokenSetService: $this->fakeTokenSetService(available: ['amsterdam'])
 		);
 
@@ -920,15 +920,15 @@ class GroupThemingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAThrowingPreviewLookupFailsOpen(): void {
-		$preview = $this->createMock(originalClassName: ThemePreviewService::class);
+		$preview = $this->createMock(type: ThemePreviewService::class);
 		$preview->method('resolveEffectiveTokenSet')->willThrowException(new \RuntimeException('session store down'));
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
-		$noUser = $this->createMock(originalClassName: IUserSession::class);
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
+		$noUser = $this->createMock(type: IUserSession::class);
 		$noUser->method('getUser')->willReturn(null);
 		$service = new GroupThemingService(
 			config: $this->fakeConfig(initial: ['token_set' => 'nextcloud']),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			groupManager: $this->createMock(type: IGroupManager::class),
 			userSession: $noUser,
 			tokenSetService: $this->fakeTokenSetService(available: []),
 			previewService: $preview,

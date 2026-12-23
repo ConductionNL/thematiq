@@ -82,17 +82,17 @@ class FontControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->service = $this->createMock(originalClassName: FontService::class);
+		$this->service = $this->createMock(type: FontService::class);
 
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(type: IL10N::class);
 		$l->method('t')->willReturnCallback(fn (string $text, $params = []) => $text);
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->request = $this->createMock(type: IRequest::class);
 
 		$this->tmpUploadPath = sys_get_temp_dir() . '/nldesign-font-upload-' . uniqid();
 		file_put_contents($this->tmpUploadPath, "wOF2\x00\x01payload");
 
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->controller = new FontController(appName: 'nldesign', request: $this->request, service: $this->service, l: $l, logger: $this->logger);
 	}//end setUp()
@@ -464,24 +464,24 @@ class FontControllerTest extends TestCase {
 			[['tmp_name' => $this->tmpUploadPath . '-missing', 'size' => 1], [400, 'Could not read the uploaded file.']],
 		];
 		foreach ($cases as [$file, $answer]) {
-			$request = $this->createMock(originalClassName: IRequest::class);
+			$request = $this->createMock(type: IRequest::class);
 			$request->method('getParam')->willReturnMap([['name', '', ' Rijks Sans '], ['role', 'body', ' heading ']]);
 			$request->method('getUploadedFile')->willReturn($file);
-			$service = $this->createMock(originalClassName: FontService::class);
+			$service = $this->createMock(type: FontService::class);
 			$service->expects($this->never())->method('store');
-			$l = $this->createMock(originalClassName: IL10N::class);
+			$l = $this->createMock(type: IL10N::class);
 			$l->method('t')->willReturnCallback(fn (string $text) => $text);
 			$response = @(new FontController(appName: 'thematiq', request: $request, service: $service, l: $l, logger: $this->logger))->upload();
 			$this->assertSame(expected: $answer, actual: [$response->getStatus(), $response->getData()['error']], message: (string)json_encode($file));
 		}
 
 		foreach ([[['tmp_name' => $this->tmpUploadPath, 'size' => 7], 7], [['tmp_name' => $this->tmpUploadPath], 13]] as [$file, $size]) {
-			$request = $this->createMock(originalClassName: IRequest::class);
+			$request = $this->createMock(type: IRequest::class);
 			$request->method('getParam')->willReturnMap([['name', '', ' Rijks Sans '], ['role', 'body', ' heading ']]);
 			$request->method('getUploadedFile')->willReturn($file);
-			$service = $this->createMock(originalClassName: FontService::class);
+			$service = $this->createMock(type: FontService::class);
 			$service->expects($this->once())->method('store')->with('Rijks Sans', 'heading', "wOF2\x00\x01payload", $size)->willReturn(['id' => 'custom-x', 'other' => 1]);
-			$l = $this->createMock(originalClassName: IL10N::class);
+			$l = $this->createMock(type: IL10N::class);
 			$response = (new FontController(appName: 'thematiq', request: $request, service: $service, l: $l, logger: $this->logger))->upload();
 			$this->assertSame(expected: [200, ['id' => 'custom-x']], actual: [$response->getStatus(), $response->getData()]);
 		}

@@ -27,6 +27,7 @@ use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\ITempManager;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -105,12 +106,12 @@ class RuntimeFileStorageTest extends TestCase {
 	 * @return RuntimeFileLocator
 	 */
 	private function locator(): RuntimeFileLocator {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkTo')->willReturnCallback(static fn (string $app, string $file): string => '/custom_apps/' . $app . '/' . $file);
 		$urls->method('linkToRoute')->willReturnCallback(static fn (string $route, array $args): string => '/index.php/apps/thematiq/runtime/' . $args['name']);
-		$temp = $this->createMock(originalClassName: ITempManager::class);
+		$temp = $this->createMock(type: ITempManager::class);
 		$temp->method('getTemporaryFile')->willReturnCallback(fn (string $postfix): string => $this->storeDir . '/tmp' . bin2hex(random_bytes(3)) . $postfix);
 
 		return new RuntimeFileLocator(
@@ -145,13 +146,13 @@ class RuntimeFileStorageTest extends TestCase {
 	}//end names()
 
 	/**
-	 * @dataProvider names
 	 *
 	 * @param string $name The name.
 	 * @param bool $allowed Whether the name is an allowed runtime file name.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('names')]
 	public function testOnlyRuntimeNamesAreAllowed(string $name, bool $allowed): void {
 		$this->assertSame(expected: $allowed, actual: (new RuntimeFileNames())->isAllowed($name), message: $name);
 	}//end testOnlyRuntimeNamesAreAllowed()
@@ -269,12 +270,12 @@ class RuntimeFileStorageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAppDataStoreUsesOneFlatFolderPerDirectory(): void {
-		$file = $this->createMock(originalClassName: ISimpleFile::class);
+		$file = $this->createMock(type: ISimpleFile::class);
 		$file->method('getContent')->willReturn('dark css');
-		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder = $this->createMock(type: ISimpleFolder::class);
 		$folder->method('getFile')->with('example.css')->willReturn($file);
 		$folder->method('fileExists')->with('example.css')->willReturn(true);
-		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData = $this->createMock(type: IAppData::class);
 		$appData->method('getFolder')->with('css-tokens-dark')->willReturn($folder);
 
 		$store = new AppDataRuntimeFileStore(appData: $appData);
@@ -288,10 +289,10 @@ class RuntimeFileStorageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAppDataStoreCreatesItsFolderOnFirstWrite(): void {
-		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder = $this->createMock(type: ISimpleFolder::class);
 		$folder->method('fileExists')->willReturn(false);
 		$folder->expects($this->once())->method('newFile')->with('custom-css.css', 'a {}');
-		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData = $this->createMock(type: IAppData::class);
 		$appData->method('getFolder')->willThrowException(new NotFoundException());
 		$appData->expects($this->once())->method('newFolder')->with('css')->willReturn($folder);
 
@@ -304,7 +305,7 @@ class RuntimeFileStorageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingAppDataFileReadsAsAbsent(): void {
-		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData = $this->createMock(type: IAppData::class);
 		$appData->method('getFolder')->willThrowException(new NotFoundException());
 
 		$store = new AppDataRuntimeFileStore(appData: $appData);
@@ -387,10 +388,10 @@ class RuntimeFileStorageTest extends TestCase {
 	 * @return void
 	 */
 	public function testATemporaryCopyThatCannotBeMadeThrows(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 		$postfixes = [];
-		$temp = $this->createMock(originalClassName: ITempManager::class);
+		$temp = $this->createMock(type: ITempManager::class);
 		$temp->method('getTemporaryFile')->willReturnCallback(
 			function (string $postfix) use (&$postfixes) {
 				$postfixes[] = $postfix;
@@ -400,7 +401,7 @@ class RuntimeFileStorageTest extends TestCase {
 		$locator = new RuntimeFileLocator(
 			appManager: $appManager,
 			store: new DirectoryRuntimeFileStore(root: $this->storeDir),
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
+			urlGenerator: $this->createMock(type: IURLGenerator::class),
 			tempManager: $temp
 		);
 		$locator->store()->write('img/backgrounds/utrecht-captured-background.jpg', 'JPEGDATA');
@@ -430,17 +431,17 @@ class RuntimeFileStorageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStoredFileThatCannotBeReadHasNoLocalPath(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
-		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store = $this->createMock(type: RuntimeFileStore::class);
 		$store->method('exists')->willReturn(true);
 		$store->expects($this->once())->method('read')->with('img/backgrounds/utrecht-captured-background.jpg')->willReturn(null);
-		$temp = $this->createMock(originalClassName: ITempManager::class);
+		$temp = $this->createMock(type: ITempManager::class);
 		$temp->expects($this->never())->method('getTemporaryFile');
 		$locator = new RuntimeFileLocator(
 			appManager: $appManager,
 			store: $store,
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
+			urlGenerator: $this->createMock(type: IURLGenerator::class),
 			tempManager: $temp
 		);
 

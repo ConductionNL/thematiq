@@ -37,6 +37,7 @@ use OCP\App\IAppManager;
 use OCP\IConfig;
 use OCP\ITempManager;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -153,33 +154,33 @@ class CssInjectionServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->config = $this->createMock(originalClassName: IConfig::class);
-		$this->designSystemService = $this->createMock(originalClassName: DesignSystemService::class);
-		$this->customCssService = $this->createMock(originalClassName: CustomCssService::class);
-		$this->fontService = $this->createMock(originalClassName: FontService::class);
-		$this->urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
-		$this->groupThemingService = $this->createMock(originalClassName: GroupThemingService::class);
-		$this->previewBannerService = $this->createMock(originalClassName: ThemePreviewBannerService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->stockTokens = $this->createMock(originalClassName: StockTokensService::class);
+		$this->config = $this->createMock(type: IConfig::class);
+		$this->designSystemService = $this->createMock(type: DesignSystemService::class);
+		$this->customCssService = $this->createMock(type: CustomCssService::class);
+		$this->fontService = $this->createMock(type: FontService::class);
+		$this->urlGenerator = $this->createMock(type: IURLGenerator::class);
+		$this->groupThemingService = $this->createMock(type: GroupThemingService::class);
+		$this->previewBannerService = $this->createMock(type: ThemePreviewBannerService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->stockTokens = $this->createMock(type: StockTokensService::class);
 		$this->stockTokens->method('getCss')->willReturn(null);
-		$this->appBrands = $this->createMock(originalClassName: AppBrandService::class);
+		$this->appBrands = $this->createMock(type: AppBrandService::class);
 
 		$this->runtimeDir = sys_get_temp_dir() . '/thematiq-injection-' . bin2hex(random_bytes(4));
 		// The repository is the app directory, read-only, so shipped files
 		// such as img/logos/rijkshuisstijl.svg resolve as they do in a release.
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 		$this->urlGenerator->method('linkTo')->willReturnCallback(
 			fn (string $appName, string $file) => '/custom_apps/' . $appName . '/' . $file
 		);
-		$routes = $this->createMock(originalClassName: IURLGenerator::class);
+		$routes = $this->createMock(type: IURLGenerator::class);
 		$routes->method('linkToRoute')->willReturnCallback(static fn (string $route, array $args): string => 'runtime:' . $args['name']);
 		$this->runtimeFiles = new RuntimeFileLocator(
 			appManager: $appManager,
 			store: new DirectoryRuntimeFileStore(root: $this->runtimeDir . '/store'),
 			urlGenerator: $routes,
-			tempManager: $this->createMock(originalClassName: ITempManager::class)
+			tempManager: $this->createMock(type: ITempManager::class)
 		);
 
 		// Default: no group mapping configured, so the resolver returns the
@@ -546,9 +547,9 @@ class CssInjectionServiceTest extends TestCase {
 		$overrides = $this->indexStartingWith(log: $fontLog, prefix: 'runtime:css/custom-overrides-nextcloud.css');
 		$slogan = $this->indexStartingWith(log: $fontLog, prefix: '/custom_apps/thematiq/css/hide-slogan.css?v=');
 		$labels = $this->indexStartingWith(log: $fontLog, prefix: '/custom_apps/thematiq/css/show-menu-labels.css?v=');
-		$this->assertGreaterThanOrEqual(expected: 0, actual: $overrides, message: 'the saved overrides are linked');
-		$this->assertGreaterThan(expected: $overrides, actual: $slogan, message: 'hide-slogan loads after custom-overrides');
-		$this->assertGreaterThan(expected: $slogan, actual: $labels, message: 'show-menu-labels loads after hide-slogan');
+		$this->assertGreaterThanOrEqual(minimum: 0, actual: $overrides, message: 'the saved overrides are linked');
+		$this->assertGreaterThan(minimum: $overrides, actual: $slogan, message: 'hide-slogan loads after custom-overrides');
+		$this->assertGreaterThan(minimum: $slogan, actual: $labels, message: 'show-menu-labels loads after hide-slogan');
 	}//end testConditionalStylesheetsLoadedWhenEnabled()
 
 	/**
@@ -623,12 +624,12 @@ class CssInjectionServiceTest extends TestCase {
 	 *
 	 * @param string $stored The raw IConfig value.
 	 *
-	 * @dataProvider looseTruthyProvider
 	 *
 	 * @spec openspec/specs/hide-slogan/spec.md#scenario-boot-phase-reads-and-compares-correctly
 	 *
 	 * @return void
 	 */
+	#[DataProvider('looseTruthyProvider')]
 	public function testConditionalStylesheetsIgnoreLooseTruthyValues(string $stored): void {
 		$this->configureAppValues(overrides: ['hide_slogan' => $stored, 'show_menu_labels' => $stored]);
 		$this->designSystemService->method('getTokenSetMeta')->willReturn(['design_system' => 'nldesign']);
@@ -707,7 +708,7 @@ class CssInjectionServiceTest extends TestCase {
 			message: 'primary-lock is the last link emitted'
 		);
 		$this->assertGreaterThan(
-			expected: $this->indexStartingWith(log: $fontLog, prefix: 'runtime:css/custom-overrides-nextcloud.css'),
+			minimum: $this->indexStartingWith(log: $fontLog, prefix: 'runtime:css/custom-overrides-nextcloud.css'),
 			actual: $this->indexStartingWith(log: $fontLog, prefix: '/custom_apps/thematiq/css/primary-lock.css'),
 			message: 'primary-lock must come after custom-overrides, or the stored value would win'
 		);
@@ -824,7 +825,7 @@ class CssInjectionServiceTest extends TestCase {
 
 		$fontsIndex = array_search('systems/lasuite/fonts', $styleLog, true);
 		$marianneIndex = array_search('systems/lasuite/marianne', $styleLog, true);
-		$this->assertGreaterThan(expected: $fontsIndex, actual: $marianneIndex, message: 'marianne.css must load after the base fonts layer.');
+		$this->assertGreaterThan(minimum: $fontsIndex, actual: $marianneIndex, message: 'marianne.css must load after the base fonts layer.');
 	}//end testMarianneEmittedWhenLasuiteAndGateEnabled()
 
 	/**
@@ -1040,7 +1041,7 @@ class CssInjectionServiceTest extends TestCase {
 		$service->inject('user');
 
 		$this->assertGreaterThan(
-			expected: $this->indexStartingWith(log: $fontLog, prefix: 'runtime:css/custom-overrides-nextcloud.css'),
+			minimum: $this->indexStartingWith(log: $fontLog, prefix: 'runtime:css/custom-overrides-nextcloud.css'),
 			actual: $this->indexStartingWith(log: $fontLog, prefix: 'runtime:css/custom-css.css'),
 			message: 'custom-css must be emitted AFTER custom-overrides so it wins the cascade.'
 		);
@@ -1073,7 +1074,7 @@ class CssInjectionServiceTest extends TestCase {
 		$service->inject('user');
 
 		$this->assertLessThan(
-			expected: $this->indexStartingWith(log: $fontLog, prefix: 'preview-banner-assets'),
+			maximum: $this->indexStartingWith(log: $fontLog, prefix: 'preview-banner-assets'),
 			actual: $this->indexStartingWith(log: $fontLog, prefix: 'runtime:css/custom-css.css'),
 			message: 'custom-css must be linked before the preview banner injects its assets.'
 		);
@@ -1373,12 +1374,12 @@ class CssInjectionServiceTest extends TestCase {
 
 		$this->assertContains(needle: 'token-overrides/frankendesk', haystack: $emitted);
 		$this->assertGreaterThan(
-			expected: array_search('systems/nldesign/element-overrides', $emitted, true),
+			minimum: array_search('systems/nldesign/element-overrides', $emitted, true),
 			actual: array_search('token-overrides/frankendesk', $emitted, true),
 			message: 'the set override must come AFTER the shared element overrides, or it cannot win'
 		);
 		$this->assertGreaterThan(
-			expected: array_search('tokens/frankendesk', $emitted, true),
+			minimum: array_search('tokens/frankendesk', $emitted, true),
 			actual: array_search('token-overrides/frankendesk', $emitted, true),
 			message: 'and after its own tokens, whose values it reads'
 		);
@@ -1413,15 +1414,15 @@ class CssInjectionServiceTest extends TestCase {
 		$this->designSystemService->method('hasGeneratedDarkVariant')->willReturn(true);
 		// The shared locator's url generator answers routes only; this one also
 		// links shipped files, so the layer has a url to declare.
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
-		$links = $this->createMock(originalClassName: IURLGenerator::class);
+		$links = $this->createMock(type: IURLGenerator::class);
 		$links->method('linkTo')->willReturnCallback(static fn (string $appName, string $file): string => '/custom_apps/' . $appName . '/' . $file);
 		$this->runtimeFiles = new RuntimeFileLocator(
 			appManager: $appManager,
 			store: new DirectoryRuntimeFileStore(root: $this->runtimeDir . '/store'),
 			urlGenerator: $links,
-			tempManager: $this->createMock(originalClassName: ITempManager::class)
+			tempManager: $this->createMock(type: ITempManager::class)
 		);
 
 		$styleLog = [];
@@ -1443,7 +1444,7 @@ class CssInjectionServiceTest extends TestCase {
 		$this->assertNotNull(actual: $darkFile, message: 'the dark variant is in the manifest');
 		$this->assertNotNull(actual: $darkLogo, message: 'the dark logo layer is in the manifest');
 		$this->assertGreaterThan(
-			expected: $darkFile,
+			minimum: $darkFile,
 			actual: $darkLogo,
 			message: 'the dark logo layer must come after the dark variant, or its relative url wins'
 		);
@@ -1607,7 +1608,7 @@ class CssInjectionServiceTest extends TestCase {
 			]
 		);
 
-		$this->stockTokens = $this->createMock(originalClassName: StockTokensService::class);
+		$this->stockTokens = $this->createMock(type: StockTokensService::class);
 		$this->stockTokens->expects($this->atLeastOnce())->method('getCss')->willReturn($css);
 	}//end configureResolvedStockSet()
 
@@ -1763,8 +1764,8 @@ class CssInjectionServiceTest extends TestCase {
 		$labels = $this->indexStartingWith(log: $linkLog, prefix: '/custom_apps/thematiq/css/show-menu-labels.css');
 		$layout = $this->indexStartingWith(log: $linkLog, prefix: '/custom_apps/thematiq/css/workplace-layout.css');
 		$stripe = $this->indexStartingWith(log: $linkLog, prefix: '/custom_apps/thematiq/css/brand-stripe.css');
-		$this->assertGreaterThan(expected: $labels, actual: $layout);
-		$this->assertGreaterThan(expected: $layout, actual: $stripe);
+		$this->assertGreaterThan(minimum: $labels, actual: $layout);
+		$this->assertGreaterThan(minimum: $layout, actual: $stripe);
 	}//end testASetsLayoutDefaultsEmitBothStylesheets()
 
 	/**
@@ -1844,8 +1845,8 @@ class CssInjectionServiceTest extends TestCase {
 		$layout = $this->indexStartingWith(log: $linkLog, prefix: '/custom_apps/thematiq/css/workplace-layout.css');
 		$deck = $this->indexStartingWith(log: $linkLog, prefix: '/custom_apps/thematiq/css/workplace-apps/deck.css');
 		$header = $this->indexStartingWith(log: $linkLog, prefix: '/custom_apps/thematiq/css/header-workplace.css');
-		$this->assertGreaterThan(expected: $layout, actual: $deck);
-		$this->assertGreaterThan(expected: $header, actual: $deck);
+		$this->assertGreaterThan(minimum: $layout, actual: $deck);
+		$this->assertGreaterThan(minimum: $header, actual: $deck);
 		$this->assertSame(
 			expected: ['/custom_apps/thematiq/css/workplace-apps/deck.css'],
 			actual: array_values(array_map(fn (string $url) => explode('?', $url)[0], preg_grep('#/css/workplace-apps/#', $linkLog)))
@@ -1954,10 +1955,10 @@ class CssInjectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider storedLayoutChoiceProvider
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-layout-defaults
 	 */
+	#[DataProvider('storedLayoutChoiceProvider')]
 	public function testAStoredLayoutChoiceWinsOverTheSet(array $stored, array $meta, bool $expectLayout, bool $expectStripe): void {
 		$this->configureAppValues(overrides: array_merge(['token_set' => 'rijkshuisstijl'], $stored));
 		$this->configureLayoutSet(meta: $meta);
@@ -2029,10 +2030,10 @@ class CssInjectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider topBarScriptsProvider
 	 *
 	 * @spec openspec/specs/css-architecture/spec.md
 	 */
+	#[DataProvider('topBarScriptsProvider')]
 	public function testTheManifestNamesTheTopBarScriptsTheSetLoads(array $layout, bool $light, bool $header): void {
 		$this->configureAppValues(overrides: ['token_set' => 'nextcloud']);
 		$this->configureLayoutSet(meta: ['layout' => $layout]);
@@ -2177,18 +2178,18 @@ class CssInjectionServiceTest extends TestCase {
 	 * @param array<string, mixed> $layout The set's layout block.
 	 * @param bool $expected Whether the header sheet and the person are emitted.
 	 *
-	 * @dataProvider headerStyleProvider
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-header-style-is-a-layout-option
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-shows-the-name-and-the-role
 	 *
 	 * @return void
 	 */
+	#[DataProvider('headerStyleProvider')]
 	public function testTheWorkplaceHeaderStyleLoadsItsSheetAndItsPerson(array $layout, bool $expected): void {
 		$this->configureAppValues(overrides: ['token_set' => 'zuiddrecht']);
 		$this->configureLayoutSet(meta: ['layout' => $layout]);
 
-		$headerUser = $this->createMock(originalClassName: HeaderUserService::class);
+		$headerUser = $this->createMock(type: HeaderUserService::class);
 		$headerUser->expects($this->once())->method('inject')->with('zuiddrecht', $this->isInstanceOf(className: LayoutOptionsService::class));
 
 		$links = [];
@@ -2248,7 +2249,7 @@ class CssInjectionServiceTest extends TestCase {
 		$this->configureAppValues(overrides: ['token_set' => 'zuiddrecht']);
 		$this->configureLayoutSet(meta: ['layout' => ['workplace_layout' => 'light', 'header_style' => 'workplace']]);
 
-		$appMenu = $this->createMock(originalClassName: AppMenuService::class);
+		$appMenu = $this->createMock(type: AppMenuService::class);
 		$appMenu->expects($this->once())->method('inject')->with('zuiddrecht', $this->isInstanceOf(className: LayoutOptionsService::class));
 
 		$service = $this->getMockBuilder(className: CssInjectionService::class)

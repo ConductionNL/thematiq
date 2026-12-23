@@ -84,7 +84,7 @@ final class AppMenuSettingsControllerTest extends TestCase {
 	 * @return AppMenuSettingsController
 	 */
 	private function controller(?string $uid, bool $admin = false): AppMenuSettingsController {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->app[$key] ?? $default));
 		$config->method('setAppValue')->willReturnCallback(function (string $app, string $key, $value): void {
 			$this->app[$key] = (string)$value;
@@ -101,23 +101,23 @@ final class AppMenuSettingsControllerTest extends TestCase {
 		$config->method('deleteUserValue')->willReturnCallback(function (string $user, string $app, string $key): void {
 			unset($this->user[$user][$key]);
 		});
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$keys = $this->createMock(originalClassName: AppMenuKeys::class);
+		$keys = $this->createMock(type: AppMenuKeys::class);
 		$keys->method('known')->willReturn(['deck', 'files']);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($admin);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturn('/settings/apps');
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getUploadedFile')->willReturn($this->upload);
 
 		return new AppMenuSettingsController(
@@ -125,7 +125,7 @@ final class AppMenuSettingsControllerTest extends TestCase {
 			request: $request,
 			settings: new AppMenuSettings(config: $config),
 			keys: $keys,
-			icons: ($this->icons ?? $this->createMock(originalClassName: AppMenuIcons::class)),
+			icons: ($this->icons ?? $this->createMock(type: AppMenuIcons::class)),
 			userSession: $session,
 			groupManager: $groups,
 			urls: $urls,
@@ -303,7 +303,7 @@ final class AppMenuSettingsControllerTest extends TestCase {
 	public function testAnIconIsServedSafely(): void {
 		$this->assertSame(expected: 404, actual: $this->controller(uid: 'anna')->icon(id: str_repeat('a', 32))->getStatus());
 
-		$this->icons = $this->createMock(originalClassName: AppMenuIcons::class);
+		$this->icons = $this->createMock(type: AppMenuIcons::class);
 		$this->icons->method('read')->willReturn(['bytes' => '<svg/>', 'mime' => 'image/svg+xml']);
 		$served = $this->controller(uid: 'anna')->icon(id: str_repeat('a', 32));
 		$this->assertSame(expected: 200, actual: $served->getStatus());
@@ -324,7 +324,7 @@ final class AppMenuSettingsControllerTest extends TestCase {
 		$tmp = (string)tempnam(sys_get_temp_dir(), 'icon');
 		file_put_contents($tmp, 'bytes');
 		$this->upload = ['tmp_name' => $tmp, 'error' => 0];
-		$this->icons = $this->createMock(originalClassName: AppMenuIcons::class);
+		$this->icons = $this->createMock(type: AppMenuIcons::class);
 		$this->icons->method('store')->willReturnOnConsecutiveCalls(null, str_repeat('b', 32));
 		$controller = $this->controller(uid: 'anna');
 		$this->assertSame(expected: 422, actual: $controller->uploadIcon()->getStatus());

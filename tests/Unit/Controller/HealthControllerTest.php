@@ -34,14 +34,14 @@ class HealthControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testIndexDegradesWhenTheEngineIsAbsent(): void {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnMap([['thematiq', 'installed_version', '', '1.2.10']]);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('Class not found'));
 
 		$controller = new HealthController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			config: $config,
 			container: $container
 		);

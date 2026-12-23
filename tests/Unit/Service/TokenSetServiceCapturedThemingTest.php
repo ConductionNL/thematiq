@@ -70,16 +70,16 @@ class TokenSetServiceCapturedThemingTest extends TestCase {
 			json_encode([['id' => 'amsterdam', 'name' => 'Amsterdam', 'theming' => ['primary_color' => '#ec0000']]])
 		);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->values[$key] ?? $default)
 		);
 
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
 
 		$this->service = new TokenSetService(
 			setFiles: new TokenSetFiles(
@@ -88,7 +88,7 @@ class TokenSetServiceCapturedThemingTest extends TestCase {
 			runtime: new TokenSetRuntime(
 				config: $config,
 				cacheFactory: $cacheFactory,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			),
 			audits: new TokenSetAudits(
 				audit: new ShippedTokenSetAuditService(contrast: new ContrastService(), parser: new CssParserService()),

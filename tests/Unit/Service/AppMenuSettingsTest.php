@@ -53,7 +53,7 @@ final class AppMenuSettingsTest extends TestCase {
 	 * @return AppMenuSettings
 	 */
 	private function settings(): AppMenuSettings {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->app[$key] ?? $default));
 		$config->method('setAppValue')->willReturnCallback(function (string $app, string $key, $value): void {
 			$this->app[$key] = (string)$value;

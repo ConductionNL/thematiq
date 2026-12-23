@@ -102,10 +102,10 @@ class CustomTokenSetControllerCaptureTest extends TestCase {
 		$this->appDir = sys_get_temp_dir() . '/thematiq-capture-controller-' . uniqid();
 		mkdir($this->appDir . '/css/tokens', 0777, true);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->appConfig[$key] ?? $default)
 		);
@@ -124,23 +124,23 @@ class CustomTokenSetControllerCaptureTest extends TestCase {
 				contrast: new ContrastService(),
 				parser: new CssParserService(),
 				appManager: $appManager,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			)
 		);
 
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(type: IL10N::class);
 		$l->method('t')->willReturnArgument(0);
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->capture = $this->createMock(originalClassName: BrandingCaptureService::class);
-		$this->designSystems = $this->createMock(originalClassName: DesignSystemService::class);
+		$this->request = $this->createMock(type: IRequest::class);
+		$this->capture = $this->createMock(type: BrandingCaptureService::class);
+		$this->designSystems = $this->createMock(type: DesignSystemService::class);
 		$this->designSystems->method('getDesignSystems')->willReturn(
 			[
 				'none' => ['id' => 'none'],
 				'nldesign' => ['id' => 'nldesign'],
 			]
 		);
-		$this->converter = $this->createMock(originalClassName: TokenSetConverterService::class);
+		$this->converter = $this->createMock(type: TokenSetConverterService::class);
 
 		$this->controller = new CustomTokenSetController(
 			appName: 'thematiq',
@@ -153,9 +153,9 @@ class CustomTokenSetControllerCaptureTest extends TestCase {
 			),
 			records: new CustomSetRecords(
 				l: $l,
-				auditService: $this->createMock(originalClassName: ThemingAuditService::class),
+				auditService: $this->createMock(type: ThemingAuditService::class),
 				config: $config,
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				themingService: $this->createMock(type: ThemingService::class)
 			),
 			sources: new CustomSetSources(
 				designSystems: $this->designSystems,

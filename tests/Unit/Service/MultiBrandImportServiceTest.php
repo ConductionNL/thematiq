@@ -131,14 +131,14 @@ final class MultiBrandImportServiceTest extends TestCase {
 		$this->appDir = sys_get_temp_dir() . '/thematiq-multibrand-' . bin2hex(random_bytes(4));
 		mkdir($this->appDir . '/css/tokens/dark', 0777, true);
 		$this->stored = [];
-		$this->config = $this->createMock(originalClassName: IConfig::class);
+		$this->config = $this->createMock(type: IConfig::class);
 		$this->config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->stored[$key] ?? $default));
 		$this->config->method('setAppValue')->willReturnCallback(function (string $app, string $key, $value): void {
 			$this->stored[$key] = (string)$value;
 		});
-		$tempApp = $this->createMock(originalClassName: IAppManager::class);
+		$tempApp = $this->createMock(type: IAppManager::class);
 		$tempApp->method('getAppPath')->willReturn($this->appDir);
-		$repoApp = $this->createMock(originalClassName: IAppManager::class);
+		$repoApp = $this->createMock(type: IAppManager::class);
 		$repoApp->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 		$parser = new CssParserService();
 		$store = new DirectoryRuntimeFileStore(root: $this->appDir);
@@ -146,7 +146,7 @@ final class MultiBrandImportServiceTest extends TestCase {
 			contrast: new ContrastService(),
 			parser: $parser,
 			appManager: $tempApp,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			store: $store
 		);
 		$this->sets = new CustomTokenSetService(
@@ -156,14 +156,14 @@ final class MultiBrandImportServiceTest extends TestCase {
 			contrast: new ContrastService(),
 			darkPalette: $dark
 		);
-		$this->audit = $this->createMock(originalClassName: ThemingAuditService::class);
+		$this->audit = $this->createMock(type: ThemingAuditService::class);
 		$converter = new TokenSetConverterService(
 			appManager: $repoApp,
 			cssParser: $parser,
 			contrast: new ContrastService(),
 			dtcgMapper: new DesignTokensMapper(),
-			fonts: $this->createMock(originalClassName: FontService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			fonts: $this->createMock(type: FontService::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$this->converter = $converter;
 		$this->dark = $dark;
@@ -219,12 +219,12 @@ final class MultiBrandImportServiceTest extends TestCase {
 	 * @return CustomTokenSetController
 	 */
 	private function uploadController(array $params): CustomTokenSetController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => ($params[$key] ?? $default));
 		$request->method('getUploadedFile')->willReturn(null);
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(type: IL10N::class);
 		$l->method('t')->willReturnArgument(0);
-		$repoApp = $this->createMock(originalClassName: IAppManager::class);
+		$repoApp = $this->createMock(type: IAppManager::class);
 		$repoApp->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 
 		return new CustomTokenSetController(
@@ -239,18 +239,18 @@ final class MultiBrandImportServiceTest extends TestCase {
 					cssParser: new CssParserService(),
 					contrast: new ContrastService(),
 					dtcgMapper: new DesignTokensMapper(),
-					fonts: $this->createMock(originalClassName: FontService::class),
-					logger: $this->createMock(originalClassName: LoggerInterface::class)
+					fonts: $this->createMock(type: FontService::class),
+					logger: $this->createMock(type: LoggerInterface::class)
 				)
 			),
 			records: new CustomSetRecords(
 				l: $l,
 				auditService: $this->audit,
 				config: $this->config,
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				themingService: $this->createMock(type: ThemingService::class)
 			),
 			sources: new CustomSetSources(
-				designSystems: $this->createMock(originalClassName: DesignSystemService::class),
+				designSystems: $this->createMock(type: DesignSystemService::class),
 				brandingCapture: null,
 				multiBrand: $this->imports
 			)
@@ -828,7 +828,7 @@ final class MultiBrandImportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAConversionFailureNamesTheBrand(): void {
-		$converter = $this->createMock(originalClassName: TokenSetConverterService::class);
+		$converter = $this->createMock(type: TokenSetConverterService::class);
 		$converter->method('convert')->willThrowException(new RuntimeException('no colours found', 400));
 
 		try {
@@ -855,7 +855,7 @@ final class MultiBrandImportServiceTest extends TestCase {
 			sourceName: 'Voorbeeld',
 			selection: new BrandSelection(document: new BrandDocument(content: $this->fixture(name: 'two-brand-classes.css')), keys: ['noord', 'zuid'])
 		);
-		$dark = $this->createMock(originalClassName: DarkPaletteService::class);
+		$dark = $this->createMock(type: DarkPaletteService::class);
 		$dark->expects($this->exactly(2))->method('generateAndWrite')->willThrowException(new \Error('disk full'));
 		$changed = str_replace('#154273', '#0b2a4a', $this->fixture(name: 'two-brand-classes.css'));
 

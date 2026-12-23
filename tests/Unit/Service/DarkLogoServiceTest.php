@@ -55,25 +55,25 @@ class DarkLogoServiceTest extends TestCase {
 	 * @return DarkLogoService
 	 */
 	private function service(?string $setDark = null): DarkLogoService {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->app[$key] ?? $default));
 		$config->method('setAppValue')->willReturnCallback(
 			function (string $app, string $key, $value): void {
 				$this->app[$key] = (string)$value;
 			}
 		);
-		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder = $this->createMock(type: ISimpleFolder::class);
 		$folder->method('fileExists')->willReturnCallback(fn (string $name): bool => isset($this->files[$name]));
 		$folder->method('newFile')->willReturnCallback(
 			function (string $name, $content = null): ISimpleFile {
 				$this->files[$name] = (string)$content;
 
-				return $this->createMock(originalClassName: ISimpleFile::class);
+				return $this->createMock(type: ISimpleFile::class);
 			}
 		);
 		$folder->method('getFile')->willReturnCallback(
 			function (string $name): ISimpleFile {
-				$file = $this->createMock(originalClassName: ISimpleFile::class);
+				$file = $this->createMock(type: ISimpleFile::class);
 				$file->method('getContent')->willReturnCallback(fn (): string => $this->files[$name]);
 				$file->method('delete')->willReturnCallback(
 					function () use ($name): void {
@@ -84,9 +84,9 @@ class DarkLogoServiceTest extends TestCase {
 				return $file;
 			}
 		);
-		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData = $this->createMock(type: IAppData::class);
 		$appData->method('getFolder')->willReturn($folder);
-		$logos = $this->createMock(originalClassName: LogoLayerService::class);
+		$logos = $this->createMock(type: LogoLayerService::class);
 		$logos->method('shippedLogo')->willReturn($setDark);
 
 		return new DarkLogoService(appData: $appData, config: $config, logos: $logos);
@@ -193,14 +193,14 @@ class DarkLogoServiceTest extends TestCase {
 	 */
 	public function testAMissingFileReadsAsNone(): void {
 		$this->app[DarkLogoService::KEY_ASSET] = json_encode(['mime' => 'image/png', 'size' => 10, 'name' => 'wit.png']);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->app[$key] ?? $default));
-		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder = $this->createMock(type: ISimpleFolder::class);
 		$folder->expects($this->once())->method('getFile')->with('logo.png')->willThrowException(new \OCP\Files\NotFoundException('logo.png'));
-		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData = $this->createMock(type: IAppData::class);
 		$appData->method('getFolder')->willReturn($folder);
 
-		$service = new DarkLogoService(appData: $appData, config: $config, logos: $this->createMock(originalClassName: LogoLayerService::class));
+		$service = new DarkLogoService(appData: $appData, config: $config, logos: $this->createMock(type: LogoLayerService::class));
 
 		$this->assertNull(actual: $service->read());
 	}//end testAMissingFileReadsAsNone()

@@ -116,7 +116,7 @@ class ScheduledSwitchServiceTest extends TestCase {
 		$this->store = ['thematiq/token_set' => 'rijkshuisstijl'];
 		$this->now = (int)strtotime('2027-04-20T12:00:00Z');
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->store[$app . '/' . $key] ?? $default)
 		);
@@ -131,7 +131,7 @@ class ScheduledSwitchServiceTest extends TestCase {
 			}
 		);
 
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('isValidTokenSet')->willReturnCallback(
 			fn (string $id) => in_array($id, $this->sets, true)
 		);
@@ -142,25 +142,25 @@ class ScheduledSwitchServiceTest extends TestCase {
 			]
 		);
 
-		$auditService = $this->createMock(originalClassName: ThemingAuditService::class);
+		$auditService = $this->createMock(type: ThemingAuditService::class);
 		$auditService->method('log')->willReturnCallback(
 			function (string $action, array $context = []): void {
 				$this->audit[] = [$action, $context];
 			}
 		);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn () => $this->now);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			// As Nextcloud's L10NString: vsprintf, so a {placeholder} is never filled here.
 			static fn (string $text, $params = []): string => vsprintf($text, (array)$params)
 		);
 
-		$this->theming = $this->createMock(originalClassName: ThemingService::class);
+		$this->theming = $this->createMock(type: ThemingService::class);
 
-		$branding = $this->createMock(originalClassName: BrandingCaptureService::class);
+		$branding = $this->createMock(type: BrandingCaptureService::class);
 		$branding->method('capture')->willReturnCallback(
 			function (string $setId): array {
 				$this->snapshots[$setId] = $this->coreTheming;
@@ -204,7 +204,7 @@ class ScheduledSwitchServiceTest extends TestCase {
 	 * @return LoggerInterface The logger.
 	 */
 	private function warningLogger(): LoggerInterface {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->warnings[] = [$message, $context];

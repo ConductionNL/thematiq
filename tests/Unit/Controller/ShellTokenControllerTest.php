@@ -68,7 +68,7 @@ class ShellTokenControllerTest extends TestCase {
 	 * @return ShellTokenController The controller.
 	 */
 	private function controller(string $ifNoneMatch = ''): ShellTokenController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
 			static function (string $name) use ($ifNoneMatch): string {
 				if ($name === 'If-None-Match') {
@@ -79,7 +79,7 @@ class ShellTokenControllerTest extends TestCase {
 			}
 		);
 
-		$service = $this->createMock(originalClassName: ShellTokenService::class);
+		$service = $this->createMock(type: ShellTokenService::class);
 		$service->method('document')->willReturn($this->document());
 
 		return new ShellTokenController(request: $request, shellTokens: $service);

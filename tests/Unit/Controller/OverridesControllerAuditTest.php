@@ -82,11 +82,11 @@ class OverridesControllerAuditTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->overridesService = $this->createMock(originalClassName: CustomOverridesService::class);
-		$this->auditService = $this->createMock(originalClassName: ThemingAuditService::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->config = $this->createMock(originalClassName: IConfig::class);
-		$this->themingService = $this->createMock(originalClassName: ThemingService::class);
+		$this->overridesService = $this->createMock(type: CustomOverridesService::class);
+		$this->auditService = $this->createMock(type: ThemingAuditService::class);
+		$this->request = $this->createMock(type: IRequest::class);
+		$this->config = $this->createMock(type: IConfig::class);
+		$this->themingService = $this->createMock(type: ThemingService::class);
 
 		$this->controller = new OverridesController(
 			appName: 'nldesign',

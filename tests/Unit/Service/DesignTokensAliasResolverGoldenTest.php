@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\DesignTokensAliasResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -31,10 +33,9 @@ use Random\Randomizer;
  * Resolves every leaf of seeded leaf tables whose values are literals, aliases to other leaves,
  * aliases to missing paths, and chains long enough to pass the depth limit, with cycles.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\DesignTokensAliasResolver
- * @uses   \OCA\Thematiq\Service\AliasWalk
  */
+#[CoversClass(\OCA\Thematiq\Service\DesignTokensAliasResolver::class)]
+#[UsesClass(\OCA\Thematiq\Service\AliasWalk::class)]
 class DesignTokensAliasResolverGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/design-tokens-alias-resolver.golden.json';

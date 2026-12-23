@@ -59,23 +59,23 @@ class SettingsControllerTest extends TestCase {
 	): SettingsController {
 		return new SettingsController(
 			appName: 'nldesign',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			settings: new SettingsConfigServices(
-				config: $config ?? $this->createMock(originalClassName: IConfig::class),
-				auditService: $this->createMock(originalClassName: ThemingAuditService::class),
-				appThemingService: $this->createMock(originalClassName: AppThemingService::class),
-				groupThemingService: $this->createMock(originalClassName: GroupThemingService::class)
+				config: $config ?? $this->createMock(type: IConfig::class),
+				auditService: $this->createMock(type: ThemingAuditService::class),
+				appThemingService: $this->createMock(type: AppThemingService::class),
+				groupThemingService: $this->createMock(type: GroupThemingService::class)
 			),
 			tokenSets: new SettingsTokenSetServices(
-				tokenSetService: $tokenSetService ?? $this->createMock(originalClassName: TokenSetService::class),
-				previewService: $this->createMock(originalClassName: TokenSetPreviewService::class),
-				activeTokenSet: $active ?? $this->createMock(originalClassName: ActiveTokenSetService::class),
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				tokenSetService: $tokenSetService ?? $this->createMock(type: TokenSetService::class),
+				previewService: $this->createMock(type: TokenSetPreviewService::class),
+				activeTokenSet: $active ?? $this->createMock(type: ActiveTokenSetService::class),
+				themingService: $this->createMock(type: ThemingService::class)
 			),
 			reports: new SettingsReportServices(
-				complianceService: $this->createMock(originalClassName: ComplianceReportService::class),
+				complianceService: $this->createMock(type: ComplianceReportService::class),
 				emailTheming: new EmailThemingSettings(emailThemingService: $emailThemingService),
-				freshnessService: $this->createMock(originalClassName: UpstreamFreshnessService::class)
+				freshnessService: $this->createMock(type: UpstreamFreshnessService::class)
 			)
 		);
 	}//end makeController()
@@ -87,7 +87,7 @@ class SettingsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSetEmailThemingReturns409WithOccCommandsOnReadOnly(): void {
-		$emailThemingService = $this->createMock(originalClassName: EmailThemingService::class);
+		$emailThemingService = $this->createMock(type: EmailThemingService::class);
 		$emailThemingService->expects($this->once())->method('setFooterConfig')
 			->with('Org', '', '')
 			->willReturn(['orgName' => 'Org', 'accessibilityUrl' => '', 'privacyUrl' => '']);
@@ -114,7 +114,7 @@ class SettingsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testFooterSaveSucceedsWhenToggleFailsReadOnly(): void {
-		$emailThemingService = $this->createMock(originalClassName: EmailThemingService::class);
+		$emailThemingService = $this->createMock(type: EmailThemingService::class);
 		$emailThemingService->expects($this->once())->method('setFooterConfig')
 			->with('Gemeente Voorbeeld', 'https://voorbeeld.nl/a11y', 'https://voorbeeld.nl/privacy')
 			->willReturn(
@@ -156,7 +156,7 @@ class SettingsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSetEmailThemingSucceeds(): void {
-		$emailThemingService = $this->createMock(originalClassName: EmailThemingService::class);
+		$emailThemingService = $this->createMock(type: EmailThemingService::class);
 		$emailThemingService->expects($this->once())->method('setFooterConfig')
 			->willReturn(['orgName' => '', 'accessibilityUrl' => '', 'privacyUrl' => '']);
 		$emailThemingService->expects($this->once())->method('enable');
@@ -182,9 +182,9 @@ class SettingsControllerTest extends TestCase {
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-settings-page-switches-nextclouds-theme-in-line-with-the-set-req-tqfs-013
 	 */
 	public function testCoreThemingFollowsStoresAndApplies(): void {
-		$active = $this->createMock(originalClassName: ActiveTokenSetService::class);
+		$active = $this->createMock(type: ActiveTokenSetService::class);
 		$active->expects($this->once())->method('setNextcloudFollows')->with(true)->willReturn(['primary_color']);
-		$controller = $this->makeController(emailThemingService: $this->createMock(originalClassName: EmailThemingService::class), active: $active);
+		$controller = $this->makeController(emailThemingService: $this->createMock(type: EmailThemingService::class), active: $active);
 
 		$response = $controller->setCoreThemingFollows(follows: true);
 		$this->assertSame(expected: 200, actual: $response->getStatus());
@@ -231,11 +231,11 @@ class SettingsControllerTest extends TestCase {
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
 	 */
 	public function testApplyCoreThemingAppliesOnceWithoutFollowing(): void {
-		$active = $this->createMock(originalClassName: ActiveTokenSetService::class);
+		$active = $this->createMock(type: ActiveTokenSetService::class);
 		$active->expects($this->once())->method('applyToNextcloud')->willReturn(['primary_color', 'logo']);
 		$active->expects($this->never())->method('setNextcloudFollows');
 		$active->method('nextcloudFollows')->willReturn(false);
-		$controller = $this->makeController(emailThemingService: $this->createMock(originalClassName: EmailThemingService::class), active: $active);
+		$controller = $this->makeController(emailThemingService: $this->createMock(type: EmailThemingService::class), active: $active);
 
 		$response = $controller->applyCoreTheming();
 
@@ -273,7 +273,7 @@ class SettingsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSetTokenSetAnswers(): void {
-		$active = $this->createMock(originalClassName: ActiveTokenSetService::class);
+		$active = $this->createMock(type: ActiveTokenSetService::class);
 		$active->method('switchTo')->willReturnCallback(
 			function (string $tokenSet): string {
 				if ($tokenSet === 'restricted') {
@@ -288,7 +288,7 @@ class SettingsControllerTest extends TestCase {
 			}
 		);
 		$active->method('nextcloudFollows')->willReturn(true);
-		$controller = $this->makeController(emailThemingService: $this->createMock(originalClassName: EmailThemingService::class), active: $active);
+		$controller = $this->makeController(emailThemingService: $this->createMock(type: EmailThemingService::class), active: $active);
 
 		$refused = $controller->setTokenSet(tokenSet: 'restricted');
 		$this->assertSame(expected: 403, actual: $refused->getStatus());
@@ -313,7 +313,7 @@ class SettingsControllerTest extends TestCase {
 		mkdir($appPath);
 		file_put_contents($appPath . '/token-sets.json', json_encode([['id' => 'amsterdam'], ['id' => 'broken']]));
 		try {
-			$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+			$tokenSets = $this->createMock(type: TokenSetService::class);
 			$tokenSets->method('getAppPath')->willReturn($appPath);
 			$tokenSets->method('getAvailableTokenSets')->willReturn(
 				[
@@ -324,12 +324,12 @@ class SettingsControllerTest extends TestCase {
 					['id' => 'custom-school'],
 				]
 			);
-			$config = $this->createMock(originalClassName: IConfig::class);
+			$config = $this->createMock(type: IConfig::class);
 			$config->method('getAppValue')->willReturnCallback(
 				fn (string $app, string $key, $default = '') => ($key === 'token_set' ? 'running' : $default)
 			);
 			$controller = $this->makeController(
-				emailThemingService: $this->createMock(originalClassName: EmailThemingService::class),
+				emailThemingService: $this->createMock(type: EmailThemingService::class),
 				tokenSetService: $tokenSets,
 				config: $config
 			);

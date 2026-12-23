@@ -39,6 +39,8 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
@@ -54,17 +56,16 @@ use RuntimeException;
  * with and without the stored entry. Records the result or the exception and every call the
  * service made to its collaborators (only the arguments it passed, by name), case by case.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\GalleryInstallService
- * @uses   \OCA\Thematiq\Service\GalleryDownloadSources
- * @uses   \OCA\Thematiq\Service\GalleryInstallRecords
- * @uses   \OCA\Thematiq\Service\TokenSetUploadPipeline
- * @uses   \OCA\Thematiq\Service\CustomTokenSetValidator
- * @uses   \OCA\Thematiq\Service\Exception\GalleryException
- * @uses   \OCA\Thematiq\Service\NewCustomTokenSet
- * @uses   \OCA\Thematiq\Service\GalleryFile
- * @uses   \OCA\Thematiq\Service\GallerySetName
  */
+#[CoversClass(\OCA\Thematiq\Service\GalleryInstallService::class)]
+#[UsesClass(\OCA\Thematiq\Service\GalleryDownloadSources::class)]
+#[UsesClass(\OCA\Thematiq\Service\GalleryInstallRecords::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenSetUploadPipeline::class)]
+#[UsesClass(\OCA\Thematiq\Service\CustomTokenSetValidator::class)]
+#[UsesClass(\OCA\Thematiq\Service\Exception\GalleryException::class)]
+#[UsesClass(\OCA\Thematiq\Service\NewCustomTokenSet::class)]
+#[UsesClass(\OCA\Thematiq\Service\GalleryFile::class)]
+#[UsesClass(\OCA\Thematiq\Service\GallerySetName::class)]
 class GalleryInstallGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/gallery-install.golden.json';
@@ -205,7 +206,7 @@ class GalleryInstallGoldenTest extends TestCase {
 	 */
 	private function clientService(Randomizer $random, string $body): IClientService {
 		$mode = $random->getInt(0, 14);
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->method('get')->willReturnCallback(
 			function (string $url, array $options) use ($mode, $body): IResponse {
 				$this->calls[] = ['IClient::get', $url, $options];
@@ -213,7 +214,7 @@ class GalleryInstallGoldenTest extends TestCase {
 					throw new RuntimeException('network down');
 				}
 
-				$response = $this->createMock(originalClassName: IResponse::class);
+				$response = $this->createMock(type: IResponse::class);
 				$response->method('getStatusCode')->willReturn(match ($mode === 1) {
 					true => 500, default => 200
 				});
@@ -222,7 +223,7 @@ class GalleryInstallGoldenTest extends TestCase {
 			}
 		);
 
-		$service = $this->createMock(originalClassName: IClientService::class);
+		$service = $this->createMock(type: IClientService::class);
 		$service->method('newClient')->willReturn($client);
 		return $service;
 	}//end clientService()
@@ -260,7 +261,7 @@ class GalleryInstallGoldenTest extends TestCase {
 			$result['logoAsset'] = ['path' => 'logo.svg', 'contents' => '<svg/>'];
 		}
 
-		$converter = $this->createMock(originalClassName: TokenSetConverterService::class);
+		$converter = $this->createMock(type: TokenSetConverterService::class);
 		$converter->method('convert')->willReturnCallback(
 			function (...$arguments) use ($mode, $result): array {
 				$this->calls[] = ['TokenSetConverterService::convert'] + $this->named(
@@ -326,7 +327,7 @@ class GalleryInstallGoldenTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			// As Nextcloud's L10NString: vsprintf, so a {placeholder} is never filled here.
 			static fn (string $text, $parameters = []): string => vsprintf($text, (array)$parameters)
@@ -344,7 +345,7 @@ class GalleryInstallGoldenTest extends TestCase {
 	 * @return MockObject
 	 */
 	private function recorder(string $class, array $methods): MockObject {
-		$double = $this->createMock(originalClassName: $class);
+		$double = $this->createMock(type: $class);
 		foreach ($methods as $method => $value) {
 			$double->method($method)->willReturnCallback(
 				function (...$arguments) use ($class, $method, $value) {

@@ -70,12 +70,12 @@ class LayerControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->injection = $this->createMock(originalClassName: CssInjectionService::class);
-		$this->tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$this->injection = $this->createMock(type: CssInjectionService::class);
+		$this->tokenSets = $this->createMock(type: TokenSetService::class);
 
 		$this->controller = new LayerController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			injection: $this->injection,
 			tokenSets: $this->tokenSets
 		);

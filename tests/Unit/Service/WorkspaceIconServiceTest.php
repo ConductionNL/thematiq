@@ -92,13 +92,13 @@ final class WorkspaceIconServiceTest extends TestCase {
 	 * @return WorkspaceIconService
 	 */
 	private function service(?ICacheFactory $caches = null): WorkspaceIconService {
-		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder = $this->createMock(type: ISimpleFolder::class);
 		$folder->method('fileExists')->willReturnCallback(fn (string $name): bool => isset($this->files[$name]));
 		$folder->method('newFile')->willReturnCallback(
 			function (string $name, $content = null): ISimpleFile {
 				$this->files[$name] = (string)$content;
 
-				return $this->createMock(originalClassName: ISimpleFile::class);
+				return $this->createMock(type: ISimpleFile::class);
 			}
 		);
 		$folder->method('getFile')->willReturnCallback(
@@ -108,7 +108,7 @@ final class WorkspaceIconServiceTest extends TestCase {
 					throw new NotFoundException($name);
 				}
 
-				$file = $this->createMock(originalClassName: ISimpleFile::class);
+				$file = $this->createMock(type: ISimpleFile::class);
 				$file->method('getContent')->willReturnCallback(fn (): string => $this->files[$name]);
 				$file->method('delete')->willReturnCallback(
 					function () use ($name): void {
@@ -119,9 +119,9 @@ final class WorkspaceIconServiceTest extends TestCase {
 				return $file;
 			}
 		);
-		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData = $this->createMock(type: IAppData::class);
 		$appData->method('getFolder')->willReturn($folder);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(static fn (string $route, array $args): string => '/apps/thematiq/api/workspace-icons/' . $args['kind']);
 
 		return new WorkspaceIconService(appData: $appData, sniffer: new ImageSniffer(), urls: $urls, caches: $caches);
@@ -135,7 +135,7 @@ final class WorkspaceIconServiceTest extends TestCase {
 	 * @return ICacheFactory The factory.
 	 */
 	private function memoryCaches(array &$store): ICacheFactory {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturnCallback(
 			function (string $key) use (&$store): mixed {
 				return ($store[$key] ?? null);
@@ -153,7 +153,7 @@ final class WorkspaceIconServiceTest extends TestCase {
 				return true;
 			}
 		);
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(type: ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($cache);
 
 		return $factory;
@@ -347,9 +347,9 @@ final class WorkspaceIconServiceTest extends TestCase {
 	 * @return WorkspaceIconController
 	 */
 	private function controller(?array $upload = null): WorkspaceIconController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getUploadedFile')->willReturn($upload);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new WorkspaceIconController(appName: 'thematiq', request: $request, icons: $this->service(), l10n: $l10n);
@@ -438,19 +438,19 @@ final class WorkspaceIconServiceTest extends TestCase {
 	 * @return WorkspaceIconListener
 	 */
 	private function listener(WorkspaceIconService $service, array &$tags, ?LoggerInterface $logger = null, array $setMeta = [], ?RuntimeException $metaFails = null): WorkspaceIconListener {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturn('zuiddrecht');
-		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystems = $this->createMock(type: DesignSystemService::class);
 		$designSystems->method('getTokenSetMeta')->willReturn($setMeta);
 		if ($metaFails !== null) {
-			$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
+			$designSystems = $this->createMock(type: DesignSystemService::class);
 			$designSystems->method('getTokenSetMeta')->willThrowException($metaFails);
 		}
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('imagePath')->willReturnCallback(
 			fn (string $appName, string $file): string => '/custom_apps/' . $appName . '/img/' . $file
 		);
-		$logger = ($logger ?? $this->createMock(originalClassName: LoggerInterface::class));
+		$logger = ($logger ?? $this->createMock(type: LoggerInterface::class));
 
 		return new class($service, $logger, $tags, $config, $designSystems, $urls) extends WorkspaceIconListener {
 			/**
@@ -507,8 +507,8 @@ final class WorkspaceIconServiceTest extends TestCase {
 	public function testTheListenerAddsATagPerImage(): void {
 		$service = $this->service();
 		$tags = [];
-		$page = $this->createMock(originalClassName: BeforeTemplateRenderedEvent::class);
-		$login = $this->createMock(originalClassName: BeforeLoginTemplateRenderedEvent::class);
+		$page = $this->createMock(type: BeforeTemplateRenderedEvent::class);
+		$login = $this->createMock(type: BeforeLoginTemplateRenderedEvent::class);
 
 		$this->listener(service: $service, tags: $tags)->handle(event: $page);
 		$this->assertSame(expected: [], actual: $tags, message: 'nothing is set, nothing is added');
@@ -536,14 +536,14 @@ final class WorkspaceIconServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheListenerFailsOpen(): void {
-		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData = $this->createMock(type: IAppData::class);
 		$appData->method('getFolder')->willThrowException(new RuntimeException('storage down'));
 		$service = new WorkspaceIconService(
 			appData: $appData,
 			sniffer: new ImageSniffer(),
-			urls: $this->createMock(originalClassName: IURLGenerator::class)
+			urls: $this->createMock(type: IURLGenerator::class)
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 		$tags = [];
 
@@ -551,7 +551,7 @@ final class WorkspaceIconServiceTest extends TestCase {
 			service: $service,
 			tags: $tags,
 			logger: $logger
-		)->handle(event: $this->createMock(originalClassName: BeforeTemplateRenderedEvent::class));
+		)->handle(event: $this->createMock(type: BeforeTemplateRenderedEvent::class));
 
 		$this->assertSame(expected: [], actual: $tags);
 	}//end testTheListenerFailsOpen()
@@ -565,7 +565,7 @@ final class WorkspaceIconServiceTest extends TestCase {
 		$tags = [];
 		$setMeta = ['theming' => ['favicon' => 'img/logos/zuiddrecht-emblem.svg']];
 
-		$event = $this->createMock(originalClassName: BeforeLoginTemplateRenderedEvent::class);
+		$event = $this->createMock(type: BeforeLoginTemplateRenderedEvent::class);
 		$this->listener(service: $this->service(), tags: $tags, setMeta: $setMeta)->handle(event: $event);
 
 		$href = '/custom_apps/thematiq/img/logos/zuiddrecht-emblem.svg';
@@ -585,7 +585,7 @@ final class WorkspaceIconServiceTest extends TestCase {
 		$cases = array_merge([[]], array_map(fn (string $path): array => ['theming' => ['favicon' => $path]], $unusable));
 		foreach ($cases as $setMeta) {
 			$tags = [];
-			$event = $this->createMock(originalClassName: BeforeTemplateRenderedEvent::class);
+			$event = $this->createMock(type: BeforeTemplateRenderedEvent::class);
 			$this->listener(service: $this->service(), tags: $tags, setMeta: $setMeta)->handle(event: $event);
 			$this->assertSame(expected: [], actual: $tags, message: (string)json_encode($setMeta));
 		}
@@ -600,22 +600,22 @@ final class WorkspaceIconServiceTest extends TestCase {
 		$service = $this->service();
 		$service->store(kind: 'touch-icon', bytes: self::png(width: 180, height: 180));
 		$service->store(kind: 'mobile-logo', bytes: self::png(width: 300, height: 80));
-		$page = $this->createMock(originalClassName: BeforeTemplateRenderedEvent::class);
+		$page = $this->createMock(type: BeforeTemplateRenderedEvent::class);
 
 		$tags = [];
 		$this->listener(service: $service, tags: $tags, setMeta: $setMeta)->handle(event: $page);
 		$this->assertSame(expected: [['link', 'icon'], ['link', 'apple-touch-icon'], ['style', null]], actual: array_map(static fn (array $t): array => [$t['tag'], ($t['attributes']['rel'] ?? null)], $tags));
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('Thematiq: the set favicon could not be read.', $this->arrayHasKey('exception'));
 		$tags = [];
 		$this->listener(service: $service, tags: $tags, logger: $logger, metaFails: new RuntimeException('manifest down'))->handle(event: $page);
 		$this->assertSame(expected: ['link', 'style'], actual: array_column($tags, 'tag'));
 
-		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData = $this->createMock(type: IAppData::class);
 		$appData->method('getFolder')->willThrowException(new RuntimeException('storage down'));
-		$broken = new WorkspaceIconService(appData: $appData, sniffer: new ImageSniffer(), urls: $this->createMock(originalClassName: IURLGenerator::class));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$broken = new WorkspaceIconService(appData: $appData, sniffer: new ImageSniffer(), urls: $this->createMock(type: IURLGenerator::class));
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('Thematiq: the workspace icons could not be read.', $this->arrayHasKey('exception'));
 		$tags = [];
 		$this->listener(service: $broken, tags: $tags, logger: $logger, setMeta: $setMeta)->handle(event: $page);

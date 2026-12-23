@@ -21,14 +21,15 @@ use OCA\Thematiq\Service\WalkthroughPreferences;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins which configured external apps the menu lists, and how an uploaded icon is addressed.
- *
- * @covers \OCA\Thematiq\Service\AppMenuListState
- * @uses   \OCA\Thematiq\Service\AppMenuExternalApp
  */
+#[CoversClass(\OCA\Thematiq\Service\AppMenuListState::class)]
+#[UsesClass(\OCA\Thematiq\Service\AppMenuExternalApp::class)]
 final class AppMenuListStateTest extends TestCase {
 
 	/**
@@ -41,16 +42,16 @@ final class AppMenuListStateTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function state(array $apps, ?IURLGenerator $urls, string $language='en'): array {
-		$settings = $this->createMock(originalClassName: AppMenuSettings::class);
+		$settings = $this->createMock(type: AppMenuSettings::class);
 		$settings->method('effective')->willReturn(['order' => [], 'pinned' => [], 'externalApps' => $apps, 'style' => 'classic']);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn(null);
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(type: IL10N::class);
 		$l->method('t')->willReturnArgument(0);
 		$l->method('getLanguageCode')->willReturn($language);
 
 		$listState = new AppMenuListState(
-			order: $this->createMock(originalClassName: AppMenuOrder::class),
+			order: $this->createMock(type: AppMenuOrder::class),
 			userSession: $session,
 			settings: $settings,
 			urls: $urls
@@ -65,7 +66,7 @@ final class AppMenuListStateTest extends TestCase {
 	 * @return void
 	 */
 	public function testHiddenAppsAreLeftOutAndUploadedIconsAreLinked(): void {
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->expects($this->once())->method('linkToRoute')
 			->with('thematiq.appMenuSettings.icon', ['id' => 'icon-7'])
 			->willReturn('/apps/thematiq/icon/icon-7');
@@ -163,20 +164,20 @@ final class AppMenuListStateTest extends TestCase {
 	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-the-tour-starts-on-the-first-open-of-the-apps-menu-req-tqwt-002
 	 */
 	public function testTheTourStateCarriesTheReplayLabelsExceptInTheClassicMenu(): void {
-		$tour = $this->createMock(originalClassName: WalkthroughPreferences::class);
+		$tour = $this->createMock(type: WalkthroughPreferences::class);
 		$tour->method('state')->willReturn(['seen' => '1.0', 'progress' => '', 'appVersion' => '2.0']);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn(null);
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(type: IL10N::class);
 		$l->method('t')->willReturnArgument(0);
 		$l->method('getLanguageCode')->willReturn('en');
 
 		$states = [];
 		foreach (['workplace', 'classic'] as $style) {
-			$settings = $this->createMock(originalClassName: AppMenuSettings::class);
+			$settings = $this->createMock(type: AppMenuSettings::class);
 			$settings->method('effective')->willReturn(['order' => [], 'pinned' => [], 'externalApps' => [], 'style' => $style]);
 			$states[$style] = (new AppMenuListState(
-				order: $this->createMock(originalClassName: AppMenuOrder::class),
+				order: $this->createMock(type: AppMenuOrder::class),
 				userSession: $session,
 				settings: $settings,
 				walkthrough: $tour

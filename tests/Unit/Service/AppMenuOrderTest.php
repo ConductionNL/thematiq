@@ -44,7 +44,7 @@ final class AppMenuOrderTest extends TestCase {
 	 * @return AppMenuOrder
 	 */
 	private function order(): AppMenuOrder {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			fn (string $user, string $app, string $key, $default = '') => ($this->stored[$user . '/' . $app . '/' . $key] ?? $default)
 		);

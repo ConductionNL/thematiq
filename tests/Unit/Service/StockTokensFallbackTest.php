@@ -55,13 +55,13 @@ final class StockTokensFallbackTest extends TestCase {
 	 * @return StockTokensService The system under test.
 	 */
 	private function service(callable $theme, LoggerInterface $logger): StockTokensService {
-		$preview = $this->createMock(originalClassName: TokenSetPreviewService::class);
+		$preview = $this->createMock(type: TokenSetPreviewService::class);
 		$preview->method('getTokenSources')->willReturn(['--color-primary' => '--nldesign-color-primary']);
 
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
-		$factory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$factory = $this->createMock(type: ICacheFactory::class);
+		$factory->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
 
-		return new class($preview, $logger, $factory, $this->createMock(originalClassName: IConfig::class), $theme) extends StockTokensService {
+		return new class($preview, $logger, $factory, $this->createMock(type: IConfig::class), $theme) extends StockTokensService {
 			/**
 			 * The theme lookup.
 			 *
@@ -100,7 +100,7 @@ final class StockTokensFallbackTest extends TestCase {
 	 * @return LoggerInterface The logger double.
 	 */
 	private function loggerExpectingTheFallback(): LoggerInterface {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('debug')
 			->with(
@@ -120,24 +120,24 @@ final class StockTokensFallbackTest extends TestCase {
 	 */
 	private function tokenLayersOfNextcloud(StockTokensService $stock): array {
 		$entries = new TokenSetLayerEntries(
-			runtimeFiles: $this->createMock(originalClassName: RuntimeFileLocator::class),
+			runtimeFiles: $this->createMock(type: RuntimeFileLocator::class),
 			stockTokens: $stock,
-			internalScopes: $this->createMock(originalClassName: InternalScopesService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			internalScopes: $this->createMock(type: InternalScopesService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
-		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystems = $this->createMock(type: DesignSystemService::class);
 		$designSystems->method('getTokenSetMeta')->willReturn([]);
 		$designSystems->method('hasGeneratedDarkVariant')->willReturn(false);
 		$designSystems->method('getDesignSystem')->willReturn(['stylesheets' => []]);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn ($a, $k, $d) => $d);
 
 		$layers = new TokenSetLayers(
 			designSystemService: $designSystems,
 			config: $config,
-			logoLayer: $this->createMock(originalClassName: LogoLayerService::class),
+			logoLayer: $this->createMock(type: LogoLayerService::class),
 			entries: $entries,
 		);
 
@@ -233,7 +233,7 @@ final class StockTokensFallbackTest extends TestCase {
 			}
 		};
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('debug');
 
 		$stock = $this->service(theme: fn (): object => $theme, logger: $logger);

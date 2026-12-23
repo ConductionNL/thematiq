@@ -19,6 +19,7 @@ use OCA\Thematiq\Service\DarkPaletteService;
 use OCA\Thematiq\Service\DarkPins;
 use OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -90,14 +91,14 @@ class DarkPaletteServiceTest extends TestCase {
 	 * @return DarkPaletteService The constructed service.
 	 */
 	private function makeService(string $appDir): DarkPaletteService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($appDir);
 
 		return new DarkPaletteService(
 			contrast: $this->contrast,
 			parser: new CssParserService(),
 			appManager: $appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end makeService()
 
@@ -181,7 +182,7 @@ class DarkPaletteServiceTest extends TestCase {
 		$delta = abs($sourceHue - $derivedHue);
 		$delta = min($delta, (360 - $delta));
 
-		$this->assertLessThan(expected: 2.0, actual: $delta);
+		$this->assertLessThan(maximum: 2.0, actual: $delta);
 	}//end testHuePreservedForBackgroundToken()
 
 	/**
@@ -258,8 +259,8 @@ class DarkPaletteServiceTest extends TestCase {
 		$derived = $this->service->deriveDarkDeclarations(['--nldesign-color-background' => '#F5F6F7']);
 
 		$l = $this->lightnessOf(hex: $derived['--nldesign-color-background']);
-		$this->assertGreaterThanOrEqual(expected: 0.08, actual: $l);
-		$this->assertLessThanOrEqual(expected: 0.16, actual: $l);
+		$this->assertGreaterThanOrEqual(minimum: 0.08, actual: $l);
+		$this->assertLessThanOrEqual(maximum: 0.16, actual: $l);
 	}//end testLightBackgroundDerivesToDarkLightness()
 
 	/**
@@ -271,8 +272,8 @@ class DarkPaletteServiceTest extends TestCase {
 		$derived = $this->service->deriveDarkDeclarations(['--nldesign-color-text' => '#333333']);
 
 		$l = $this->lightnessOf(hex: $derived['--nldesign-color-text']);
-		$this->assertGreaterThanOrEqual(expected: 0.62, actual: $l);
-		$this->assertLessThanOrEqual(expected: 0.92, actual: $l);
+		$this->assertGreaterThanOrEqual(minimum: 0.62, actual: $l);
+		$this->assertLessThanOrEqual(maximum: 0.92, actual: $l);
 	}//end testDarkTextDerivesToLightLightness()
 
 	/**
@@ -354,7 +355,7 @@ class DarkPaletteServiceTest extends TestCase {
 		// the block sits in the cascade.
 		$this->assertStringStartsWith(prefix: '#', string: $derived['--utrecht-document-color']);
 		// And it must land light, because it is text.
-		$this->assertGreaterThanOrEqual(expected: 0.62, actual: $this->lightnessOf(hex: $derived['--utrecht-document-color']));
+		$this->assertGreaterThanOrEqual(minimum: 0.62, actual: $this->lightnessOf(hex: $derived['--utrecht-document-color']));
 	}//end testAnAliasIsResolvedToTheLiteralItPointsAt()
 
 	/**
@@ -372,7 +373,7 @@ class DarkPaletteServiceTest extends TestCase {
 		);
 
 		// White surface -> near-black.
-		$this->assertLessThanOrEqual(expected: 0.16, actual: $this->lightnessOf(hex: $derived['--utrecht-document-background-color']));
+		$this->assertLessThanOrEqual(maximum: 0.16, actual: $this->lightnessOf(hex: $derived['--utrecht-document-background-color']));
 	}//end testAnAliasChainIsFollowedToItsLiteral()
 
 	/**
@@ -406,7 +407,7 @@ class DarkPaletteServiceTest extends TestCase {
 		// Sources that happened to derive to the same place would let this pass
 		// whichever branch ran.
 		$absent = $this->service->deriveDarkDeclarations(['--utrecht-heading-1-color' => 'var(--nope, #FFFFFF)']);
-		$this->assertLessThanOrEqual(expected: 0.7, actual: $this->lightnessOf(hex: $absent['--utrecht-heading-1-color']));
+		$this->assertLessThanOrEqual(maximum: 0.7, actual: $this->lightnessOf(hex: $absent['--utrecht-heading-1-color']));
 
 		$present = $this->service->deriveDarkDeclarations(
 			[
@@ -415,7 +416,7 @@ class DarkPaletteServiceTest extends TestCase {
 			]
 		);
 		// Derived from #111111, NOT from the ignored #FFFFFF fallback.
-		$this->assertGreaterThanOrEqual(expected: 0.85, actual: $this->lightnessOf(hex: $present['--utrecht-heading-1-color']));
+		$this->assertGreaterThanOrEqual(minimum: 0.85, actual: $this->lightnessOf(hex: $present['--utrecht-heading-1-color']));
 	}//end testAnAliasFallbackIsUsedOnlyWhenTheTargetIsAbsent()
 
 	/**
@@ -463,12 +464,12 @@ class DarkPaletteServiceTest extends TestCase {
 		);
 
 		// Text takes the clamp...
-		$this->assertGreaterThanOrEqual(expected: 0.60, actual: $this->lightnessOf(hex: $derived['--utrecht-document-color']));
+		$this->assertGreaterThanOrEqual(minimum: 0.60, actual: $this->lightnessOf(hex: $derived['--utrecht-document-color']));
 		// ...its surface goes dark...
-		$this->assertLessThanOrEqual(expected: 0.16, actual: $this->lightnessOf(hex: $derived['--utrecht-document-background-color']));
+		$this->assertLessThanOrEqual(maximum: 0.16, actual: $this->lightnessOf(hex: $derived['--utrecht-document-background-color']));
 		// ...and an outline is not the glyphs, so it must NOT be pulled into
 		// the text class just because its name ends in `-color`.
-		$this->assertLessThan(expected: 0.60, actual: $this->lightnessOf(hex: $derived['--utrecht-focus-outline-color']));
+		$this->assertLessThan(maximum: 0.60, actual: $this->lightnessOf(hex: $derived['--utrecht-focus-outline-color']));
 	}//end testTheUtrechtColorConventionSplitsTextFromSurface()
 
 	/**
@@ -490,11 +491,11 @@ class DarkPaletteServiceTest extends TestCase {
 			]
 		);
 
-		$this->assertLessThanOrEqual(expected: 0.16, actual: $this->lightnessOf(hex: $derived['--nldesign-component-textbox-background-color']));
-		$this->assertLessThan(expected: 0.60, actual: $this->lightnessOf(hex: $derived['--nldesign-component-textbox-border-color']));
+		$this->assertLessThanOrEqual(maximum: 0.16, actual: $this->lightnessOf(hex: $derived['--nldesign-component-textbox-background-color']));
+		$this->assertLessThan(maximum: 0.60, actual: $this->lightnessOf(hex: $derived['--nldesign-component-textbox-border-color']));
 		// The typed text and a `-text` token stay text-class.
-		$this->assertGreaterThanOrEqual(expected: 0.60, actual: $this->lightnessOf(hex: $derived['--nldesign-component-textbox-color']));
-		$this->assertGreaterThanOrEqual(expected: 0.60, actual: $this->lightnessOf(hex: $derived['--nldesign-color-button-primary-text']));
+		$this->assertGreaterThanOrEqual(minimum: 0.60, actual: $this->lightnessOf(hex: $derived['--nldesign-component-textbox-color']));
+		$this->assertGreaterThanOrEqual(minimum: 0.60, actual: $this->lightnessOf(hex: $derived['--nldesign-color-button-primary-text']));
 	}//end testATextboxSurfaceIsNotTextClass()
 
 	/**
@@ -530,7 +531,7 @@ class DarkPaletteServiceTest extends TestCase {
 			['--nldesign-component-textbox-color', '--nldesign-component-textbox-background-color'],
 		] as [$fg, $bg]) {
 			$this->assertGreaterThanOrEqual(
-				expected: 4.5,
+				minimum: 4.5,
 				actual: $this->contrast->measure(foreground: $d[$fg], background: $d[$bg]),
 				message: $fg . ' on ' . $bg
 			);
@@ -560,7 +561,7 @@ class DarkPaletteServiceTest extends TestCase {
 		$text = $result['declarations']['--nldesign-color-text'];
 		foreach (['16%' => '#31343a', '22%' => '#3b3f47'] as $share => $wash) {
 			$this->assertGreaterThanOrEqual(
-				expected: 4.5,
+				minimum: 4.5,
 				actual: $this->contrast->measure(foreground: $text, background: $wash),
 				message: $text . ' on the ' . $share . ' wash ' . $wash
 			);
@@ -579,10 +580,10 @@ class DarkPaletteServiceTest extends TestCase {
 		$derived = $this->service->deriveDarkDeclarations(['--nldesign-color-background' => '#0277BD']);
 
 		$page = $derived['--nldesign-color-background'];
-		$this->assertLessThanOrEqual(expected: 0.125, actual: $this->lightnessOf(hex: $page));
+		$this->assertLessThanOrEqual(maximum: 0.125, actual: $this->lightnessOf(hex: $page));
 		$this->assertEqualsWithDelta(expected: $this->hueOf(hex: '#0277BD'), actual: $this->hueOf(hex: $page), delta: 2.0);
 		// Light body text still reads on it.
-		$this->assertGreaterThanOrEqual(expected: 4.5, actual: $this->contrast->measure(foreground: '#d5ddf0', background: $page));
+		$this->assertGreaterThanOrEqual(minimum: 4.5, actual: $this->contrast->measure(foreground: '#d5ddf0', background: $page));
 	}//end testAMidTonePageBackgroundDerivesDark()
 
 	/**
@@ -814,7 +815,7 @@ class DarkPaletteServiceTest extends TestCase {
 			actual: preg_match('/--nldesign-component-button-error-color: (#[0-9a-f]{6});/', $generated['css'], $label),
 			message: 'no error label in the dark variant'
 		);
-		$this->assertGreaterThanOrEqual(expected: 4.5, actual: $this->contrast->measure(foreground: $label[1], background: $fill[1]));
+		$this->assertGreaterThanOrEqual(minimum: 4.5, actual: $this->contrast->measure(foreground: $label[1], background: $fill[1]));
 	}//end testGenerateForSetGivesTheErrorLabelAReadableColour()
 
 	/**
@@ -1123,7 +1124,7 @@ class DarkPaletteServiceTest extends TestCase {
 			['--nldesign-color-link-hover', '--nldesign-color-background'],
 		] as [$fg, $bg]) {
 			$this->assertGreaterThanOrEqual(
-				expected: 4.5,
+				minimum: 4.5,
 				actual: $this->contrast->measure(foreground: $d[$fg], background: $d[$bg]),
 				message: $fg . ' on ' . $bg
 			);
@@ -1165,7 +1166,7 @@ class DarkPaletteServiceTest extends TestCase {
 			[$d['--nldesign-color-footer-text'], $d['--nldesign-color-footer-background']],
 		] as [$fg, $bg]) {
 			$this->assertGreaterThanOrEqual(
-				expected: 4.5,
+				minimum: 4.5,
 				actual: $this->contrast->measure(foreground: $fg, background: $bg),
 				message: $fg . ' on ' . $bg
 			);
@@ -1304,7 +1305,7 @@ class DarkPaletteServiceTest extends TestCase {
 		foreach ($pairs as [$fg, $bg]) {
 			$ratio = $this->contrast->measure(foreground: $dark[$fg], background: $dark[$bg]);
 			$this->assertNotNull(actual: $ratio, message: $fg);
-			$this->assertGreaterThanOrEqual(expected: 4.5, actual: $ratio, message: $fg . ' ' . $dark[$fg] . ' on ' . $bg . ' ' . $dark[$bg]);
+			$this->assertGreaterThanOrEqual(minimum: 4.5, actual: $ratio, message: $fg . ' ' . $dark[$fg] . ' on ' . $bg . ' ' . $dark[$bg]);
 		}
 	}//end testFrankendeskBandsReadInItsGeneratedDarkVariant()
 
@@ -1316,10 +1317,10 @@ class DarkPaletteServiceTest extends TestCase {
 	 *
 	 * @param string $setId The shipped token set id.
 	 *
-	 * @dataProvider shippedSetProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('shippedSetProvider')]
 	public function testRealShippedSetsPassContrastAfterGeneration(string $setId): void {
 		$realAppRoot = dirname(__DIR__, 3);
 		if (is_file($realAppRoot . '/css/tokens/' . $setId . '.css') === false) {

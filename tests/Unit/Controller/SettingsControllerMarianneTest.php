@@ -57,7 +57,7 @@ class SettingsControllerMarianneTest extends TestCase {
 	 * @return SettingsController The controller under test.
 	 */
 	private function makeController(): SettingsController {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			function (string $app, string $key, $default = '') {
 				return ($this->configStore[$key] ?? $default);
@@ -71,23 +71,23 @@ class SettingsControllerMarianneTest extends TestCase {
 
 		return new SettingsController(
 			appName: 'nldesign',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			settings: new SettingsConfigServices(
 				config: $config,
-				auditService: $this->createMock(originalClassName: ThemingAuditService::class),
-				appThemingService: $this->createMock(originalClassName: AppThemingService::class),
-				groupThemingService: $this->createMock(originalClassName: GroupThemingService::class)
+				auditService: $this->createMock(type: ThemingAuditService::class),
+				appThemingService: $this->createMock(type: AppThemingService::class),
+				groupThemingService: $this->createMock(type: GroupThemingService::class)
 			),
 			tokenSets: new SettingsTokenSetServices(
-				tokenSetService: $this->createMock(originalClassName: TokenSetService::class),
-				previewService: $this->createMock(originalClassName: TokenSetPreviewService::class),
-				activeTokenSet: $this->createMock(originalClassName: ActiveTokenSetService::class),
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				tokenSetService: $this->createMock(type: TokenSetService::class),
+				previewService: $this->createMock(type: TokenSetPreviewService::class),
+				activeTokenSet: $this->createMock(type: ActiveTokenSetService::class),
+				themingService: $this->createMock(type: ThemingService::class)
 			),
 			reports: new SettingsReportServices(
-				complianceService: $this->createMock(originalClassName: ComplianceReportService::class),
-				emailTheming: $this->createMock(originalClassName: EmailThemingSettings::class),
-				freshnessService: $this->createMock(originalClassName: UpstreamFreshnessService::class)
+				complianceService: $this->createMock(type: ComplianceReportService::class),
+				emailTheming: $this->createMock(type: EmailThemingSettings::class),
+				freshnessService: $this->createMock(type: UpstreamFreshnessService::class)
 			)
 		);
 	}//end makeController()

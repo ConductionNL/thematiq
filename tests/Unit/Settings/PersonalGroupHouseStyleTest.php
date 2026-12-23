@@ -45,20 +45,20 @@ class PersonalGroupHouseStyleTest extends TestCase {
 	 * @return PersonalGroupHouseStyle The settings.
 	 */
 	private function settings(bool $loggedIn, bool $delegated): PersonalGroupHouseStyle {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($loggedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn('anna');
 		}
 		$session->method('getUser')->willReturn($user);
-		$delegation = $this->createMock(originalClassName: DelegatedGroupThemingService::class);
+		$delegation = $this->createMock(type: DelegatedGroupThemingService::class);
 		$delegation->method('hasDelegatedGroups')->with('anna')->willReturn($delegated);
 
 		return new PersonalGroupHouseStyle(
 			delegation: $delegation,
 			userSession: $session,
-			l10n: $this->createMock(originalClassName: IL10N::class)
+			l10n: $this->createMock(type: IL10N::class)
 		);
 	}//end settings()
 
@@ -73,7 +73,7 @@ class PersonalGroupHouseStyleTest extends TestCase {
 		$settings = $this->settings(loggedIn: true, delegated: true);
 
 		$this->assertSame(expected: 'theming', actual: $settings->getSection());
-		$this->assertGreaterThan(expected: 40, actual: $settings->getPriority());
+		$this->assertGreaterThan(minimum: 40, actual: $settings->getPriority());
 	}//end testASubadminOfADelegatedGroupSeesItInAppearance()
 
 	/**

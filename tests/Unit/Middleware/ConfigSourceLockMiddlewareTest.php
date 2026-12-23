@@ -54,13 +54,13 @@ class ConfigSourceLockMiddlewareTest extends TestCase {
 	 * @return ConfigSourceLockMiddleware The middleware.
 	 */
 	private function middleware(string $method, bool $locked): ConfigSourceLockMiddleware {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getMethod')->willReturn($method);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValueString')->willReturnMap([[ConfigSourceService::SOURCE_KEY, '', '/srv/branding']]);
 		$config->method('getSystemValueBool')->willReturnMap([[ConfigSourceService::LOCK_KEY, false, $locked]]);
 		$source = new ConfigSourceSwitch(config: $config);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text, array $params = []) => vsprintf($text, $params));
 
 		return new ConfigSourceLockMiddleware(request: $request, source: $source, l10n: $l10n);
@@ -73,8 +73,8 @@ class ConfigSourceLockMiddlewareTest extends TestCase {
 	 */
 	public function testSettersAnswer423WhileLocked(): void {
 		$cases = [
-			[$this->createMock(originalClassName: SettingsController::class), 'setTokenSet'],
-			[$this->createMock(originalClassName: FontController::class), 'upload'],
+			[$this->createMock(type: SettingsController::class), 'setTokenSet'],
+			[$this->createMock(type: FontController::class), 'upload'],
 		];
 		foreach ($cases as [$controller, $method]) {
 			$middleware = $this->middleware(method: 'POST', locked: true);
@@ -95,9 +95,9 @@ class ConfigSourceLockMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadsSessionActionsAndUnlockedPass(): void {
-		$settings = $this->createMock(originalClassName: SettingsController::class);
+		$settings = $this->createMock(type: SettingsController::class);
 		$this->middleware(method: 'GET', locked: true)->beforeController($settings, 'getTokenSetPreview');
-		$this->middleware(method: 'POST', locked: true)->beforeController($this->createMock(originalClassName: PreviewController::class), 'start');
+		$this->middleware(method: 'POST', locked: true)->beforeController($this->createMock(type: PreviewController::class), 'start');
 		$this->middleware(method: 'POST', locked: false)->beforeController($settings, 'setTokenSet');
 		$this->addToAssertionCount(count: 3);
 	}//end testReadsSessionActionsAndUnlockedPass()
@@ -108,7 +108,7 @@ class ConfigSourceLockMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testOtherAppsControllerPassesWhileLocked(): void {
-		$controller = new class('files', $this->createMock(originalClassName: IRequest::class)) extends Controller {
+		$controller = new class('files', $this->createMock(type: IRequest::class)) extends Controller {
 		};
 		$this->middleware(method: 'POST', locked: true)->beforeController($controller, 'setTokenSet');
 		$this->addToAssertionCount(count: 1);
@@ -143,7 +143,7 @@ class ConfigSourceLockMiddlewareTest extends TestCase {
 			[' /srv/branding ', true, '/srv/branding', true],
 		];
 		foreach ($cases as [$path, $lock, $expectedPath, $expectedLocked]) {
-			$config = $this->createMock(originalClassName: IConfig::class);
+			$config = $this->createMock(type: IConfig::class);
 			$config->method('getSystemValueString')->willReturnMap([[ConfigSourceService::SOURCE_KEY, '', $path]]);
 			$config->method('getSystemValueBool')->willReturnMap([[ConfigSourceService::LOCK_KEY, false, $lock]]);
 			$switch = new ConfigSourceSwitch(config: $config);
@@ -161,7 +161,7 @@ class ConfigSourceLockMiddlewareTest extends TestCase {
 	public function testOtherExceptionsPassThrough(): void {
 		$this->expectException(exception: RuntimeException::class);
 		$this->middleware(method: 'POST', locked: true)->afterException(
-			$this->createMock(originalClassName: SettingsController::class),
+			$this->createMock(type: SettingsController::class),
 			'setTokenSet',
 			new RuntimeException('boom')
 		);
@@ -177,11 +177,11 @@ class ConfigSourceLockMiddlewareTest extends TestCase {
 		$this->assertCount(expectedCount: 1, haystack: $attributes);
 		$this->assertSame(expected: Admin::class, actual: $attributes[0]->getArguments()[0]);
 
-		$source = $this->createMock(originalClassName: ConfigSourceService::class);
+		$source = $this->createMock(type: ConfigSourceService::class);
 		$source->method('getStatus')->willReturn(['managed' => true, 'path' => '/srv/branding']);
 		$controller = new ConfigSourceController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			source: $source
 		);
 		$this->assertSame(expected: '/srv/branding', actual: $controller->status()->getData()['path']);
@@ -193,7 +193,7 @@ class ConfigSourceLockMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testApplyCommandFailsOnAnInvalidPackage(): void {
-		$source = $this->createMock(originalClassName: ConfigSourceService::class);
+		$source = $this->createMock(type: ConfigSourceService::class);
 		$source->method('applyIfChanged')->willReturn(
 			['status' => 'failed', 'errors' => [['section' => 'customFonts', 'message' => 'Missing font file fonts/custom-corporate.woff2.']]]
 		);
@@ -213,7 +213,7 @@ class ConfigSourceLockMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testApplyCommandSucceedsWhenApplied(): void {
-		$source = $this->createMock(originalClassName: ConfigSourceService::class);
+		$source = $this->createMock(type: ConfigSourceService::class);
 		$source->method('applyIfChanged')->willReturn(['status' => 'applied', 'revision' => '3f2a9c1', 'hash' => 'sha256:x']);
 		$command = new ConfigApply(source: $source);
 		$application = new Application();

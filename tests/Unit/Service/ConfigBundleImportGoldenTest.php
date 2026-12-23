@@ -45,6 +45,8 @@ use OCA\Thematiq\Service\TokenSetService;
 use OCA\Thematiq\Service\UpstreamFreshnessService;
 use OCP\App\IAppManager;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Random\Engine\Mt19937;
@@ -59,26 +61,25 @@ use Random\Randomizer;
  * sets that resolve or not, a restricted set, and the token lifecycle section present or not.
  * Records the export, the result and every write, case by case.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\ConfigBundleService
- * @covers \OCA\Thematiq\Service\CustomTokenSetsBundleSection
- * @uses   \OCA\Thematiq\Service\ConfigBundleAppSettings
- * @uses   \OCA\Thematiq\Service\ConfigBundleBranding
- * @uses   \OCA\Thematiq\Service\ConfigBundleSections
- * @uses   \OCA\Thematiq\Service\ConfigBundleTokenSources
- * @uses   \OCA\Thematiq\Service\Exception\FooterValidationException
- * @uses   \OCA\Thematiq\Service\LayoutOptionValues
- * @uses   \OCA\Thematiq\Service\LayoutOptionsService
- * @uses   \OCA\Thematiq\Service\RestrictedSetsInBundle
- * @uses   \OCA\Thematiq\Service\TokenRegistry
- * @uses   \OCA\Thematiq\Service\BundleValidationRun
- * @uses   \OCA\Thematiq\Service\ConfigBundleImportReport
- * @uses   \OCA\Thematiq\Service\ConfigBundleChanges
- * @uses   \OCA\Thematiq\Service\IndexedJsonManifest
- * @uses   \OCA\Thematiq\Service\AppMenuTopBarTitles
- * @uses   \OCA\Thematiq\Service\CustomTokenSetLineage
- * @uses   \OCA\Thematiq\Service\DecodedJsonFile
  */
+#[CoversClass(\OCA\Thematiq\Service\ConfigBundleService::class)]
+#[CoversClass(\OCA\Thematiq\Service\CustomTokenSetsBundleSection::class)]
+#[UsesClass(\OCA\Thematiq\Service\ConfigBundleAppSettings::class)]
+#[UsesClass(\OCA\Thematiq\Service\ConfigBundleBranding::class)]
+#[UsesClass(\OCA\Thematiq\Service\ConfigBundleSections::class)]
+#[UsesClass(\OCA\Thematiq\Service\ConfigBundleTokenSources::class)]
+#[UsesClass(\OCA\Thematiq\Service\Exception\FooterValidationException::class)]
+#[UsesClass(\OCA\Thematiq\Service\LayoutOptionValues::class)]
+#[UsesClass(\OCA\Thematiq\Service\LayoutOptionsService::class)]
+#[UsesClass(\OCA\Thematiq\Service\RestrictedSetsInBundle::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenRegistry::class)]
+#[UsesClass(\OCA\Thematiq\Service\BundleValidationRun::class)]
+#[UsesClass(\OCA\Thematiq\Service\ConfigBundleImportReport::class)]
+#[UsesClass(\OCA\Thematiq\Service\ConfigBundleChanges::class)]
+#[UsesClass(\OCA\Thematiq\Service\IndexedJsonManifest::class)]
+#[UsesClass(\OCA\Thematiq\Service\AppMenuTopBarTitles::class)]
+#[UsesClass(\OCA\Thematiq\Service\CustomTokenSetLineage::class)]
+#[UsesClass(\OCA\Thematiq\Service\DecodedJsonFile::class)]
 class ConfigBundleImportGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/config-bundle-import.golden.json';
@@ -170,7 +171,7 @@ class ConfigBundleImportGoldenTest extends TestCase {
 	 */
 	private function service(Randomizer $random, array &$calls): ConfigBundleService {
 		$app = ['token_set' => self::TOKEN_SETS[$random->getInt(0, 1)], 'hide_slogan' => (string)$random->getInt(0, 1)];
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static fn (string $appId, string $key, $default = '') => ($app[$key] ?? $default)
 		);
@@ -180,7 +181,7 @@ class ConfigBundleImportGoldenTest extends TestCase {
 			}
 		);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('9.9.9');
 		$appManager->method('getAppPath')->willReturn([$this->appDir, '/nonexistent-thematiq'][(int)($random->getInt(0, 5) === 0)]);
 		$manifests = [
@@ -195,17 +196,17 @@ class ConfigBundleImportGoldenTest extends TestCase {
 
 		file_put_contents($this->appDir . '/design-systems.json', $manifest);
 
-		$gate = $this->createMock(originalClassName: RestrictedSetGate::class);
+		$gate = $this->createMock(type: RestrictedSetGate::class);
 		$gate->method('refuses')->willReturnCallback(
 			static fn (string $tokenSetId, ?string $alreadyApplied = null): bool => $tokenSetId === 'restricted-set'
 		);
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('isValidTokenSet')->willReturnCallback(
 			static fn (string $tokenSetId): bool => in_array($tokenSetId, ['nextcloud', 'rijkshuisstijl', 'restricted-set'], true)
 		);
 		$tokenSets->method('licenceGate')->willReturn($gate);
 
-		$overrides = $this->createMock(originalClassName: CustomOverridesService::class);
+		$overrides = $this->createMock(type: CustomOverridesService::class);
 		$overrides->method('getRawContent')->willReturn(":root {\n  --nldesign-color-primary: #123456;\n}\n");
 		$overrides->method('write')->willReturnCallback(
 			static function (array $tokens) use (&$calls): void {
@@ -213,7 +214,7 @@ class ConfigBundleImportGoldenTest extends TestCase {
 			}
 		);
 
-		$customSets = $this->createMock(originalClassName: CustomTokenSetService::class);
+		$customSets = $this->createMock(type: CustomTokenSetService::class);
 		$customSets->method('isCustomId')->willReturnCallback(static fn (string $id): bool => preg_match('/^custom-[a-z0-9][a-z0-9-]*$/', $id) === 1);
 		$customSets->method('list')->willReturn(
 			[['id' => 'custom-one', 'name' => 'One'], ['id' => 'custom-gone', 'name' => 'Gone'], ['name' => 'No id']]
@@ -227,7 +228,7 @@ class ConfigBundleImportGoldenTest extends TestCase {
 			}
 		);
 
-		$validator = $this->createMock(originalClassName: CustomTokenSetValidator::class);
+		$validator = $this->createMock(type: CustomTokenSetValidator::class);
 		$validator->method('hasDisallowedSelector')->willReturnCallback(static fn (string $css): bool => str_contains($css, 'body'));
 		$validator->method('validateDeclarations')->willReturnCallback(
 			static function (array $declarations, string $slug): ?array {
@@ -247,7 +248,7 @@ class ConfigBundleImportGoldenTest extends TestCase {
 		);
 		$validator->method('serialize')->willReturnCallback(static fn (array $declarations): string => 'css:' . json_encode($declarations));
 
-		$cssParser = $this->createMock(originalClassName: CssParserService::class);
+		$cssParser = $this->createMock(type: CssParserService::class);
 		$cssParser->method('parseOverridesFile')->willReturnCallback(
 			static function (string $css): ?array {
 				if ($css === 'unparsable') {
@@ -267,7 +268,7 @@ class ConfigBundleImportGoldenTest extends TestCase {
 			}
 		);
 
-		$appTheming = $this->createMock(originalClassName: AppThemingService::class);
+		$appTheming = $this->createMock(type: AppThemingService::class);
 		$appTheming->method('getDisabledApps')->willReturn(['files']);
 		$appTheming->method('setDisabledApps')->willReturnCallback(
 			static function (array $appIds) use (&$calls): void {
@@ -275,7 +276,7 @@ class ConfigBundleImportGoldenTest extends TestCase {
 			}
 		);
 
-		$email = $this->createMock(originalClassName: EmailThemingService::class);
+		$email = $this->createMock(type: EmailThemingService::class);
 		$email->method('getFooterConfig')->willReturn(['orgName' => 'Org', 'accessibilityUrl' => '', 'privacyUrl' => '']);
 		$email->method('validateFooterConfig')->willReturnCallback(
 			static function (string $orgName, string $accessibilityUrl, string $privacyUrl): void {
@@ -291,10 +292,10 @@ class ConfigBundleImportGoldenTest extends TestCase {
 			}
 		);
 
-		$fonts = $this->createMock(originalClassName: FontService::class);
+		$fonts = $this->createMock(type: FontService::class);
 		$fonts->method('getManifest')->willReturn(['custom-font' => ['name' => 'Font']]);
 
-		$freshness = $this->createMock(originalClassName: UpstreamFreshnessService::class);
+		$freshness = $this->createMock(type: UpstreamFreshnessService::class);
 		$freshness->method('isEnabled')->willReturn(true);
 		$freshness->method('setEnabled')->willReturnCallback(
 			static function (bool $enabled) use (&$calls): void {
@@ -302,7 +303,7 @@ class ConfigBundleImportGoldenTest extends TestCase {
 			}
 		);
 
-		$switches = $this->createMock(originalClassName: ScheduledSwitchStore::class);
+		$switches = $this->createMock(type: ScheduledSwitchStore::class);
 		$switches->method('exportable')->willReturn([['tokenSet' => 'nextcloud', 'start' => '2026-01-01T00:00:00Z']]);
 		$switches->method('validateImport')->willReturnCallback(
 			static function (mixed $raw, callable $setExists): array {
@@ -333,7 +334,7 @@ class ConfigBundleImportGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		foreach (['info', 'warning'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				static function (...$arguments) use (&$calls, $level): void {
@@ -342,7 +343,7 @@ class ConfigBundleImportGoldenTest extends TestCase {
 			);
 		}
 
-		$extra = $this->createMock(originalClassName: BundleExtraSections::class);
+		$extra = $this->createMock(type: BundleExtraSections::class);
 		$extra->method('export')->willReturn(['appBrands' => []]);
 		$extra->method('validate')->willReturnCallback(
 			static function (array $bundle, callable $setExists) use (&$calls): array {
@@ -359,7 +360,7 @@ class ConfigBundleImportGoldenTest extends TestCase {
 
 		$lifecycle = null;
 		if ($random->getInt(0, 1) === 0) {
-			$lifecycle = $this->createMock(originalClassName: TokenLifecycleBundleSection::class);
+			$lifecycle = $this->createMock(type: TokenLifecycleBundleSection::class);
 			$lifecycle->method('export')->willReturn(['ownTokens' => []]);
 			$lifecycle->method('validate')->willReturn(['own' => 1]);
 			$lifecycle->method('summary')->willReturnCallback(static fn (?array $resolved): array => ['ownTokens' => $resolved]);

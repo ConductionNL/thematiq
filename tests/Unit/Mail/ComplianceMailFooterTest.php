@@ -37,7 +37,7 @@ class ComplianceMailFooterTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoConfigGivesNoBlock(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->expects($this->never())->method('t');
 		$footer = new ComplianceMailFooter();
 

@@ -96,7 +96,7 @@ class SetupActionsTest extends TestCase {
 	 * @return SetupActions The actions.
 	 */
 	private function make(array $restricted = [], array $unconfirmed = []): SetupActions {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->store[$key] ?? $default)
 		);
@@ -111,7 +111,7 @@ class SetupActionsTest extends TestCase {
 			}
 		);
 
-		$gate = $this->createMock(originalClassName: RestrictedSetGate::class);
+		$gate = $this->createMock(type: RestrictedSetGate::class);
 		$gate->method('isRestricted')->willReturnCallback(fn (string $tokenSetId) => in_array($tokenSetId, $restricted, true));
 		$gate->method('assertMayApply')->willReturnCallback(
 			function (string $tokenSetId) use ($unconfirmed): void {
@@ -120,13 +120,13 @@ class SetupActionsTest extends TestCase {
 				}
 			}
 		);
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('isValidTokenSet')->willReturnCallback(
 			fn (string $tokenSetId) => in_array($tokenSetId, ['nextcloud', 'amsterdam', 'zuiddrecht'], true)
 		);
 		$tokenSets->method('licenceGate')->willReturn($gate);
 
-		$active = $this->createMock(originalClassName: ActiveTokenSetService::class);
+		$active = $this->createMock(type: ActiveTokenSetService::class);
 		$active->method('getActive')->willReturn('nextcloud');
 		$active->method('switchTo')->willReturnCallback(
 			function (string $tokenSet): string {
@@ -136,7 +136,7 @@ class SetupActionsTest extends TestCase {
 			}
 		);
 
-		$licences = $this->createMock(originalClassName: TokenSetLicenceServiceInterface::class);
+		$licences = $this->createMock(type: TokenSetLicenceServiceInterface::class);
 		$licences->method('confirm')->willReturnCallback(
 			function (string $tokenSetId, string $uid): array {
 				$this->confirmed[] = $tokenSetId . ':' . $uid;
@@ -144,8 +144,8 @@ class SetupActionsTest extends TestCase {
 			}
 		);
 
-		$this->coreSync = $this->createMock(originalClassName: ScheduledCoreThemingSync::class);
-		$this->layout = $this->createMock(originalClassName: LayoutOptionsService::class);
+		$this->coreSync = $this->createMock(type: ScheduledCoreThemingSync::class);
+		$this->layout = $this->createMock(type: LayoutOptionsService::class);
 		$this->layout->method('resolve')->willReturnCallback(
 			fn (string $key, string $tokenSet): string => ($this->resolved[$key] ?? 'default')
 		);
@@ -156,13 +156,13 @@ class SetupActionsTest extends TestCase {
 			}
 		);
 
-		$audit = $this->createMock(originalClassName: ThemingAuditServiceInterface::class);
+		$audit = $this->createMock(type: ThemingAuditServiceInterface::class);
 		$audit->method('log')->willReturnCallback(
 			function (string $action, array $context = []): void {
 				$this->audit[] = [$action, $context];
 			}
 		);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn(1795786320);
 
 		return new SetupActions(
@@ -222,7 +222,7 @@ class SetupActionsTest extends TestCase {
 	 */
 	public function testTheWizardStoresShowTitles(): void {
 		$keys = \OCA\Thematiq\Service\SetupRequest::MENU_KEYS;
-		$this->assertLessThan(expected: array_search('payoff', $keys, true), actual: array_search('titles', $keys, true));
+		$this->assertLessThan(maximum: array_search('payoff', $keys, true), actual: array_search('titles', $keys, true));
 
 		$actions = $this->make();
 		$actions->apply(

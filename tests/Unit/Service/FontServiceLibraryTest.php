@@ -19,18 +19,19 @@ use OCA\Thematiq\Service\FontValidator;
 use OCP\Files\IAppData;
 use OCP\IConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The library half of FontService, over the fonts this app really bundles.
- *
- * @covers \OCA\Thematiq\Service\FontService
- * @uses   \OCA\Thematiq\Service\BundledFontLibrary
- * @uses   \OCA\Thematiq\Service\ReuseLicences
- * @uses   \OCA\Thematiq\Service\AppConfigManifest
- * @uses   \OCA\Thematiq\Service\FontValidator
  */
+#[CoversClass(\OCA\Thematiq\Service\FontService::class)]
+#[UsesClass(\OCA\Thematiq\Service\BundledFontLibrary::class)]
+#[UsesClass(\OCA\Thematiq\Service\ReuseLicences::class)]
+#[UsesClass(\OCA\Thematiq\Service\AppConfigManifest::class)]
+#[UsesClass(\OCA\Thematiq\Service\FontValidator::class)]
 class FontServiceLibraryTest extends TestCase {
 
 	/**
@@ -55,7 +56,7 @@ class FontServiceLibraryTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->appConfig[$key] ?? $default)
 		);
@@ -65,7 +66,7 @@ class FontServiceLibraryTest extends TestCase {
 			}
 		);
 
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(type: IURLGenerator::class);
 		$urlGenerator->method('linkToRoute')->willReturnCallback(
 			fn (string $route, array $args = []) => '/apps/thematiq/fonts/' . ($args['id'] ?? '') . '.woff2'
 		);
@@ -74,7 +75,7 @@ class FontServiceLibraryTest extends TestCase {
 		);
 
 		$this->service = new FontService(
-			appData: $this->createMock(originalClassName: IAppData::class),
+			appData: $this->createMock(type: IAppData::class),
 			config: $config,
 			urlGenerator: $urlGenerator,
 			validator: new FontValidator(),

@@ -143,19 +143,19 @@ class EMailTemplateDoubleParityTest extends TestCase {
 	 * @return array{subject: string, text: string, html: string}
 	 */
 	private function render(string $class): array {
-		$defaults = $this->createMock(originalClassName: Defaults::class);
+		$defaults = $this->createMock(type: Defaults::class);
 		$defaults->method('getDefaultColorPrimary')->willReturn('#0082c9');
 		$defaults->method('getDefaultTextColorPrimary')->willReturn('#ffffff');
 		$defaults->method('getLogo')->willReturn('/core/img/logo/logo.svg');
 		$defaults->method('getName')->willReturn('Nextcloud');
 		$defaults->method('getSlogan')->willReturn('a safe home');
 
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturnCallback(fn (string $url): string => 'https://cloud.example.com' . $url);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 
 		$template = new $class($defaults, $urls, $factory, 32, 16, 'parity', []);

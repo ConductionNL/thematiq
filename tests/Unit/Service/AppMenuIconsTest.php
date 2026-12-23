@@ -48,13 +48,13 @@ final class AppMenuIconsTest extends TestCase {
 	 * @return AppMenuIcons
 	 */
 	private function icons(): AppMenuIcons {
-		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder = $this->createMock(type: ISimpleFolder::class);
 		$folder->method('fileExists')->willReturnCallback(fn (string $name): bool => isset($this->files[$name]));
 		$folder->method('newFile')->willReturnCallback(
 			function (string $name, $content = null): ISimpleFile {
 				$this->files[$name] = (string)$content;
 
-				return $this->createMock(originalClassName: ISimpleFile::class);
+				return $this->createMock(type: ISimpleFile::class);
 			}
 		);
 		$folder->method('getFile')->willReturnCallback(
@@ -63,13 +63,13 @@ final class AppMenuIconsTest extends TestCase {
 					throw new NotFoundException($name);
 				}
 
-				$file = $this->createMock(originalClassName: ISimpleFile::class);
+				$file = $this->createMock(type: ISimpleFile::class);
 				$file->method('getContent')->willReturn($this->files[$name]);
 
 				return $file;
 			}
 		);
-		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData = $this->createMock(type: IAppData::class);
 		$appData->method('getFolder')->willReturn($folder);
 
 		return new AppMenuIcons(appData: $appData, sniffer: new ImageSniffer());

@@ -103,19 +103,19 @@ class TokenSetLicenceServiceTest extends TestCase {
 		$this->makeAppDir();
 		$config = $this->memoryConfig();
 
-		$audit = $this->createMock(originalClassName: ThemingAuditService::class);
+		$audit = $this->createMock(type: ThemingAuditService::class);
 		$audit->method('log')->willReturnCallback(
 			function (string $action, array $context = []): void {
 				$this->audit[] = [$action, $context];
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->logged[] = [$message, $context];
 			}
 		);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-10-12T20:15:00+00:00'));
 
 		$this->service = new TokenSetLicenceService(

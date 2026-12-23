@@ -129,7 +129,7 @@ class TokenReferenceServiceTest extends TestCase {
 
 		$notes = strpos($md, "\n\n## How the roles map\n\nThe top bar is white.\n\n## ");
 		$this->assertNotFalse(condition: $notes, message: 'The notes sit between the summary and the first table, trimmed.');
-		$this->assertLessThan(expected: strpos($md, '## Colours'), actual: $notes);
+		$this->assertLessThan(maximum: strpos($md, '## Colours'), actual: $notes);
 	}//end testTheSetsNotesFollowTheSummary()
 
 	/**

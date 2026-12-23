@@ -47,7 +47,7 @@ final class AppMenuPinsTest extends TestCase {
 	 * @return IConfig
 	 */
 	private function config(): IConfig {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('setUserValue')->willReturnCallback(function (string $user, string $app, string $key, $value): void {
 			$this->stored[$user] = (string)$value;
 		});
@@ -105,14 +105,14 @@ final class AppMenuPinsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheKnownKeysComeFromTheNavigationAndTheExternalApps(): void {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static fn (string $app, string $key, $default = '') => ([
 				'menu.externalApps' => '[{"id":"code","title":"Forgejo","payoff":"Code","url":"https://code.example.org",'
 					. '"icon":{"library":"link"},"visible":true,"order":0}]',
 			][$key] ?? $default)
 		);
-		$navigation = $this->createMock(originalClassName: INavigationManager::class);
+		$navigation = $this->createMock(type: INavigationManager::class);
 		$navigation->method('getAll')->with(INavigationManager::TYPE_APPS)->willReturn(
 			[
 				['id' => 'files', 'href' => '/index.php/apps/files/'],

@@ -109,21 +109,21 @@ class ConfigApplyTest extends TestCase {
 			(string)json_encode(['nldesign' => ['color' => ['$type' => 'color', 'primary' => ['$value' => $primary]]]])
 		);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 		$converter = new TokenSetConverterService(
 			appManager: $appManager,
 			cssParser: new CssParserService(),
 			contrast: new ContrastService(),
 			dtcgMapper: new DesignTokensMapper(),
-			fonts: $this->createMock(originalClassName: FontService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			fonts: $this->createMock(type: FontService::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
-		$customSets = $this->createMock(originalClassName: CustomTokenSetService::class);
+		$customSets = $this->createMock(type: CustomTokenSetService::class);
 		$customSets->method('isCustomId')->willReturnCallback(fn (string $id): bool => str_starts_with($id, 'custom-'));
-		$fonts = $this->createMock(originalClassName: FontService::class);
+		$fonts = $this->createMock(type: FontService::class);
 		$fonts->method('getManifest')->willReturn([]);
-		$bundles = $this->createMock(originalClassName: ConfigBundleService::class);
+		$bundles = $this->createMock(type: ConfigBundleService::class);
 		$bundles->method('export')->willReturn([]);
 		$bundles->method('import')->willReturnCallback(
 			function (array $bundle, bool $dryRun = false): array {
@@ -147,7 +147,7 @@ class ConfigApplyTest extends TestCase {
 		);
 
 		$app = [];
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValueString')->willReturnCallback(
 			fn (string $key, string $default = ''): string => match ($key === 'thematiq.config_source') {
 				true => $this->dir, default => $default
@@ -159,7 +159,7 @@ class ConfigApplyTest extends TestCase {
 				$app[$key] = (string)$value;
 			}
 		);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn(1790000000);
 
 		$source = new ConfigSourceService(
@@ -168,15 +168,15 @@ class ConfigApplyTest extends TestCase {
 				reader: new BrandingPackageReader(),
 				packageService: $packages,
 				bundleService: $bundles,
-				audit: $this->createMock(originalClassName: ThemingAuditService::class)
+				audit: $this->createMock(type: ThemingAuditService::class)
 			),
 			lock: new ConfigSourceLock(
-				locking: $this->createMock(originalClassName: ILockingProvider::class),
-				appConfig: $this->createMock(originalClassName: IAppConfig::class)
+				locking: $this->createMock(type: ILockingProvider::class),
+				appConfig: $this->createMock(type: IAppConfig::class)
 			),
 			clock: new ConfigSourceClock(
 				time: $time,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			)
 		);
 

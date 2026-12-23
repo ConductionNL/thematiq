@@ -34,13 +34,13 @@ class WarmTokenSetAuditsTest extends TestCase {
 	 * @return void
 	 */
 	public function testListsTheCatalogueOnce(): void {
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->expects($this->once())->method('getAvailableTokenSets')->willReturn([['id' => 'a'], ['id' => 'b']]);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('info')->with('WarmTokenSetAudits: audited 2 token sets.');
 		$output->expects($this->never())->method('warning');
 
-		$step = new WarmTokenSetAudits(tokenSets: $tokenSets, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$step = new WarmTokenSetAudits(tokenSets: $tokenSets, logger: $this->createMock(type: LoggerInterface::class));
 		$this->assertInstanceOf(expected: IRepairStep::class, actual: $step);
 		$this->assertNotSame(expected: '', actual: $step->getName());
 		$step->run($output);
@@ -52,11 +52,11 @@ class WarmTokenSetAuditsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureNeverFailsTheUpgrade(): void {
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('getAvailableTokenSets')->willThrowException(new RuntimeException('read-only app data'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with($this->anything(), ['exception' => 'read-only app data']);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('warning');
 		$output->expects($this->never())->method('info');
 

@@ -71,7 +71,7 @@ class AdminBootReadsTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function container(array $controllers): ContainerInterface {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => $controllers[$id]);
 
 		return $container;
@@ -90,7 +90,7 @@ class AdminBootReadsTest extends TestCase {
 
 		$controllers = [];
 		foreach ($actions as $class => $names) {
-			$mock = $this->createMock(originalClassName: $class);
+			$mock = $this->createMock(type: $class);
 			foreach ($names as $name) {
 				$mock->method($name)->willReturn(new JSONResponse(['from' => $class . '::' . $name]));
 			}
@@ -98,11 +98,11 @@ class AdminBootReadsTest extends TestCase {
 			$controllers[$class] = $mock;
 		}
 
-		$overrides = $this->createMock(originalClassName: OverridesController::class);
+		$overrides = $this->createMock(type: OverridesController::class);
 		$overrides->method('overridesPayload')->willReturnCallback(static fn (?string $tokenSet): array => ['overridesOf' => $tokenSet]);
 		$controllers[OverridesController::class] = $overrides;
 
-		$layer = $this->createMock(originalClassName: LayerController::class);
+		$layer = $this->createMock(type: LayerController::class);
 		$layer->method('getStylesheets')->willReturnCallback(static fn (string $tokenSetId): JSONResponse => new JSONResponse(['layersOf' => $tokenSetId]));
 		$controllers[LayerController::class] = $layer;
 
@@ -117,7 +117,7 @@ class AdminBootReadsTest extends TestCase {
 	public function testEveryBootReadIsAnsweredByItsRoutesAction(): void {
 		$reads = (new AdminBootReads(
 			container: $this->container(controllers: $this->answeringControllers()),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		))->forTokenSet(tokenSetId: 'custom-open woo');
 
 		$this->assertCount(expectedCount: 15, haystack: $reads);
@@ -137,12 +137,12 @@ class AdminBootReadsTest extends TestCase {
 	public function testAFailingReadIsLeftToThePage(): void {
 		$controllers = $this->answeringControllers();
 
-		$fonts = $this->createMock(originalClassName: FontController::class);
+		$fonts = $this->createMock(type: FontController::class);
 		$fonts->method('list')->willThrowException(new RuntimeException('disk gone'));
 		$fonts->method('library')->willReturn(new JSONResponse(['error' => 'nope'], 500));
 		$controllers[FontController::class] = $fonts;
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('debug')->with($this->stringContains(string: '/settings/fonts'));
 
 		$reads = (new AdminBootReads(container: $this->container(controllers: $controllers), logger: $logger))->forTokenSet(tokenSetId: 'nextcloud');

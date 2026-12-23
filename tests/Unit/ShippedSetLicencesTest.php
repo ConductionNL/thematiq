@@ -65,7 +65,7 @@ class ShippedSetLicencesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRestrictedSetsAreTheAuditedOnes(): void {
-		$gate = new RestrictedSetGate(config: $this->createMock(originalClassName: IConfig::class), appPath: $this->root());
+		$gate = new RestrictedSetGate(config: $this->createMock(type: IConfig::class), appPath: $this->root());
 		$restricted = $gate->restrictedIds();
 		sort($restricted);
 
@@ -97,7 +97,7 @@ class ShippedSetLicencesTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryDeclarationIsCompleteAndEveryRestrictedSetShipsItsText(): void {
-		$gate = new RestrictedSetGate(config: $this->createMock(originalClassName: IConfig::class), appPath: $this->root());
+		$gate = new RestrictedSetGate(config: $this->createMock(type: IConfig::class), appPath: $this->root());
 		foreach ($this->manifest() as $entry) {
 			if (isset($entry['licence']) === false) {
 				continue;

@@ -146,7 +146,7 @@ class ConfigSourceServiceTest extends TestCase {
 	 * @return ConfigSourceService The service.
 	 */
 	private function service(): ConfigSourceService {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValueString')->willReturnCallback(fn (string $key, string $default = '') => (string)($this->system[$key] ?? $default));
 		$config->method('getSystemValueBool')->willReturnCallback(fn (string $key, bool $default = false) => (bool)($this->system[$key] ?? $default));
 		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->app[$key] ?? $default));
@@ -161,7 +161,7 @@ class ConfigSourceServiceTest extends TestCase {
 			}
 		);
 
-		$packages = $this->createMock(originalClassName: BrandingPackageService::class);
+		$packages = $this->createMock(type: BrandingPackageService::class);
 		$packages->method('import')->willReturnCallback(
 			function (): array {
 				$this->imports++;
@@ -171,17 +171,17 @@ class ConfigSourceServiceTest extends TestCase {
 			}
 		);
 
-		$bundles = $this->createMock(originalClassName: ConfigBundleService::class);
+		$bundles = $this->createMock(type: ConfigBundleService::class);
 		$bundles->method('export')->willReturnCallback(fn (): array => $this->running + ['exportedAt' => uniqid()]);
 
-		$audit = $this->createMock(originalClassName: ThemingAuditService::class);
+		$audit = $this->createMock(type: ThemingAuditService::class);
 		$audit->method('log')->willReturnCallback(
 			function (string $action, array $context = []): void {
 				$this->audited[] = [$action, $context];
 			}
 		);
 
-		$locking = $this->createMock(originalClassName: ILockingProvider::class);
+		$locking = $this->createMock(type: ILockingProvider::class);
 		$locking->method('acquireLock')->willReturnCallback(
 			function (string $name, int $type): void {
 				$this->trail[] = 'acquire ' . $name . ' ' . $type;
@@ -200,17 +200,17 @@ class ConfigSourceServiceTest extends TestCase {
 				$this->trail[] = 'release ' . $name . ' ' . $type;
 			}
 		);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('clearCache')->willReturnCallback(
 			function (): void {
 				$this->trail[] = 'clearCache';
 			}
 		);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn(1790000000);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			function (string $message): void {
 				$this->errors[] = $message;

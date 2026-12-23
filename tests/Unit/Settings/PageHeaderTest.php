@@ -51,7 +51,7 @@ class PageHeaderTest extends TestCase {
 		$header = $this->header();
 
 		$this->assertSame(expected: 'theming', actual: $header->getSection());
-		$this->assertLessThan(expected: 5, actual: $header->getPriority());
+		$this->assertLessThan(maximum: 5, actual: $header->getPriority());
 	}//end testComesFirstInTheThemingSection()
 
 	/**

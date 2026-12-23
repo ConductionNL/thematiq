@@ -57,8 +57,8 @@ class DarkPaletteActionColourTest extends TestCase {
 		return new DarkPaletteService(
 			contrast: new ContrastService(),
 			parser: new CssParserService(),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			appManager: $this->createMock(type: IAppManager::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end generator()
 
@@ -153,7 +153,7 @@ class DarkPaletteActionColourTest extends TestCase {
 	public function testAnUnreadableActionColourIsRepaired(): void {
 		$light = (self::LIGHT + ['--nldesign-color-action' => '#7bd88f']);
 		$this->assertLessThan(
-			expected: 4.5,
+			maximum: 4.5,
 			actual: $this->ratio(foreground: '#ffffff', background: '#7bd88f'),
 			message: 'white on this green does not read in light'
 		);
@@ -162,7 +162,7 @@ class DarkPaletteActionColourTest extends TestCase {
 
 		$this->assertNotSame(expected: '#7bd88f', actual: $dark['--nldesign-color-action'], message: 'no brand exception without a readable pair');
 		$this->assertGreaterThanOrEqual(
-			expected: 4.5,
+			minimum: 4.5,
 			actual: $this->ratio(foreground: $dark['--nldesign-color-action-text'], background: $dark['--nldesign-color-action'])
 		);
 	}//end testAnUnreadableActionColourIsRepaired()

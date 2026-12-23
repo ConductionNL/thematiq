@@ -71,30 +71,30 @@ class ShellTokenServiceTest extends TestCase {
 	): ShellTokenService {
 		$appPath = dirname(__DIR__, 3);
 
-		$activeSet = $this->createMock(originalClassName: ActiveTokenSetService::class);
+		$activeSet = $this->createMock(type: ActiveTokenSetService::class);
 		$activeSet->method('getActive')->willReturn($active);
 
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('getAppPath')->willReturn($appPath);
 		$tokenSets->method('isValidTokenSet')->willReturnCallback(
 			static fn (string $tokenSetId): bool => is_file($appPath . '/css/tokens/' . $tokenSetId . '.css')
 		);
 
-		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystems = $this->createMock(type: DesignSystemService::class);
 		$designSystems->method('getTokenSetMeta')->willReturnCallback(
 			static fn (string $tokenSetId): array => array_filter(
 				['name' => ($names[$tokenSetId] ?? null), 'theming' => ['background_color' => '#0277BD']]
 			)
 		);
 
-		$overridesService = $this->createMock(originalClassName: CustomOverridesService::class);
+		$overridesService = $this->createMock(type: CustomOverridesService::class);
 		$overridesService->method('read')->willReturn($overrides);
 
-		$stockTokens = $this->createMock(originalClassName: StockTokensService::class);
+		$stockTokens = $this->createMock(type: StockTokensService::class);
 		$stockTokens->method('getTokens')->willReturn($stock);
 
 		// The logo files this app ships, found the way LogoLayerService finds them.
-		$logos = $this->createMock(originalClassName: LogoLayerService::class);
+		$logos = $this->createMock(type: LogoLayerService::class);
 		$logos->method('shippedLogo')->willReturnCallback(
 			static function (string $name) use ($appPath): ?string {
 				$candidate = 'img/logos/' . $name . '.svg';
@@ -106,15 +106,15 @@ class ShellTokenServiceTest extends TestCase {
 			}
 		);
 
-		$files = $this->createMock(originalClassName: RuntimeFileLocator::class);
+		$files = $this->createMock(type: RuntimeFileLocator::class);
 		$files->method('url')->willReturnCallback(static fn (string $name): string => '/custom_apps/thematiq/' . $name);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($theming[$key] ?? $default)
 		);
 
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(type: IURLGenerator::class);
 		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://cloud.example.org' . $url);
 		$urlGenerator->method('linkToRoute')->willReturnCallback(
 			static function (string $route, array $parameters = []) use ($theming): string {

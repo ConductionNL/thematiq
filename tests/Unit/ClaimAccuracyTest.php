@@ -187,7 +187,7 @@ class ClaimAccuracyTest extends TestCase {
 			$checked++;
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $checked, message: 'No PHP files were scanned under lib/.');
+		$this->assertGreaterThan(minimum: 0, actual: $checked, message: 'No PHP files were scanned under lib/.');
 	}
 
 	// REUSE-IgnoreEnd
@@ -541,8 +541,8 @@ class ClaimAccuracyTest extends TestCase {
 
 		$min = (int)$info->dependencies->nextcloud['min-version'];
 		$max = (int)$info->dependencies->nextcloud['max-version'];
-		$this->assertGreaterThan(expected: 0, actual: $min, message: 'appinfo/info.xml must declare <nextcloud min-version>.');
-		$this->assertGreaterThan(expected: 0, actual: $max, message: 'appinfo/info.xml must declare <nextcloud max-version>.');
+		$this->assertGreaterThan(minimum: 0, actual: $min, message: 'appinfo/info.xml must declare <nextcloud min-version>.');
+		$this->assertGreaterThan(minimum: 0, actual: $max, message: 'appinfo/info.xml must declare <nextcloud max-version>.');
 
 		$tested = $this->testedNextcloudMajors();
 		$lowest = $tested[0];
@@ -550,7 +550,7 @@ class ClaimAccuracyTest extends TestCase {
 		$list = implode(', ', $tested);
 
 		$this->assertGreaterThanOrEqual(
-			expected: $min,
+			minimum: $min,
 			actual: $lowest,
 			message: "appinfo/info.xml declares min-version={$min}, but CI provisions stable{$lowest}. "
 			. 'min-version is enforced at install time, so `occ app:enable` will REFUSE on that '
@@ -566,7 +566,7 @@ class ClaimAccuracyTest extends TestCase {
 		);
 
 		$this->assertGreaterThanOrEqual(
-			expected: $highest,
+			minimum: $highest,
 			actual: $max,
 			message: "appinfo/info.xml declares max-version={$max}, but CI tests stable{$highest}."
 		);
@@ -597,7 +597,7 @@ class ClaimAccuracyTest extends TestCase {
 		}
 
 		$this->assertGreaterThanOrEqual(
-			expected: 32,
+			minimum: 32,
 			actual: $nc,
 			message: "appinfo/info.xml declares php min-version={$php} with nextcloud min-version={$nc}. "
 			. 'Nextcloud 32 is the first release whose own PHP floor is 8.3; below it the two '

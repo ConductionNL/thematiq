@@ -34,6 +34,7 @@ use OCP\App\IAppManager;
 use OCP\IConfig;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -110,10 +111,10 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 		$this->appDir = sys_get_temp_dir() . '/thematiq-upload-writes-' . uniqid();
 		mkdir($this->appDir . '/css/tokens', 0777, true);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->appConfig[$key] ?? $default)
 		);
@@ -132,21 +133,21 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 				contrast: new ContrastService(),
 				parser: new CssParserService(),
 				appManager: $appManager,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			)
 		);
 
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(type: IL10N::class);
 		$l->method('t')->willReturnCallback(fn (string $text, $p = []) => match (empty($p)) {
 			true => $text, default => vsprintf($text, $p)
 		});
 
 		// The converter reads its mapping table and vocabulary stylesheets from
 		// the REPO; everything it writes still goes through the service above.
-		$repoAppManager = $this->createMock(originalClassName: IAppManager::class);
+		$repoAppManager = $this->createMock(type: IAppManager::class);
 		$repoAppManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->request = $this->createMock(type: IRequest::class);
 		$this->controller = new CustomTokenSetController(
 			appName: 'thematiq',
 			request: $this->request,
@@ -159,18 +160,18 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 					cssParser: new CssParserService(),
 					contrast: new ContrastService(),
 					dtcgMapper: new DesignTokensMapper(),
-					fonts: $this->createMock(originalClassName: FontService::class),
-					logger: $this->createMock(originalClassName: LoggerInterface::class)
+					fonts: $this->createMock(type: FontService::class),
+					logger: $this->createMock(type: LoggerInterface::class)
 				)
 			),
 			records: new CustomSetRecords(
 				l: $l,
-				auditService: $this->createMock(originalClassName: ThemingAuditService::class),
+				auditService: $this->createMock(type: ThemingAuditService::class),
 				config: $config,
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				themingService: $this->createMock(type: ThemingService::class)
 			),
 			sources: new CustomSetSources(
-				designSystems: $this->createMock(originalClassName: DesignSystemService::class)
+				designSystems: $this->createMock(type: DesignSystemService::class)
 			)
 		);
 	}//end setUp()
@@ -277,12 +278,12 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 	 * @param string $name The declaration name the converter keeps verbatim.
 	 * @param string $value The forbidden value.
 	 *
-	 * @dataProvider smuggledValueProvider
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 *
 	 * @return void
 	 */
+	#[DataProvider('smuggledValueProvider')]
 	public function testAForbiddenValueUnderANameTheValidatorSkipsIsRefused(string $name, string $value): void {
 		$css = ":root {\n  --nldesign-color-primary: #154273;\n  " . $name . ': ' . $value . ";\n}\n";
 
@@ -426,12 +427,12 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 	 *
 	 * @param string $payload The injected provenance value.
 	 *
-	 * @dataProvider provenancePayloadProvider
 	 *
 	 * @spec openspec/specs/token-set-converter/spec.md
 	 *
 	 * @return void
 	 */
+	#[DataProvider('provenancePayloadProvider')]
 	public function testAFilenameCannotCloseTheProvenanceComment(string $payload): void {
 		$response = $this->upload(
 			css: ":root {\n  --nldesign-color-primary: #154273;\n}\n",
@@ -456,12 +457,12 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 	 *
 	 * @param string $payload The injected provenance value.
 	 *
-	 * @dataProvider provenancePayloadProvider
 	 *
 	 * @spec openspec/specs/token-set-converter/spec.md
 	 *
 	 * @return void
 	 */
+	#[DataProvider('provenancePayloadProvider')]
 	public function testADocumentVersionCannotCloseTheProvenanceComment(string $payload): void {
 		$document = json_encode(
 			[
@@ -601,7 +602,7 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 
 		// And the file carries far more than was uploaded, filled from the
 		// mapping table's fallbacks rather than left to the cascade.
-		$this->assertGreaterThan(expected: 2, actual: count($declarations));
+		$this->assertGreaterThan(minimum: 2, actual: count($declarations));
 		$this->assertArrayHasKey(key: '--nldesign-color-link', array: $declarations);
 		$this->assertArrayHasKey(key: '--nldesign-border-radius', array: $declarations);
 
@@ -740,7 +741,7 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 		$response = $this->upload(css: $file, name: 'Kopie', fileName: 'thematiq-cunningham.json');
 
 		$this->assertSame(expected: 200, actual: $response->getStatus(), message: json_encode($response->getData()));
-		$this->assertGreaterThan(expected: 15, actual: $response->getData()['darkValues']);
+		$this->assertGreaterThan(minimum: 15, actual: $response->getData()['darkValues']);
 		$pins = (string)file_get_contents($this->appDir . '/css/tokens/dark-pins/custom-kopie.css');
 		$this->assertStringContainsString(needle: '--nldesign-color-primary: ' . $darkPrimary . ';', haystack: $pins);
 		$dark = (string)file_get_contents($this->appDir . '/css/tokens/dark/custom-kopie.css');

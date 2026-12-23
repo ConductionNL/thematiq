@@ -60,14 +60,14 @@ class InternalScopesServiceTest extends TestCase {
 		parent::setUp();
 		$this->dir = sys_get_temp_dir() . '/thematiq-internal-' . bin2hex(random_bytes(4));
 		mkdir($this->dir . '/app', 0777, true);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->dir . '/app');
 		$this->store = new DirectoryRuntimeFileStore(root: $this->dir . '/store');
 		$locator = new RuntimeFileLocator(
 			appManager: $appManager,
 			store: $this->store,
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-			tempManager: $this->createMock(originalClassName: ITempManager::class)
+			urlGenerator: $this->createMock(type: IURLGenerator::class),
+			tempManager: $this->createMock(type: ITempManager::class)
 		);
 		$this->service = new InternalScopesService(files: $locator);
 	}
@@ -263,15 +263,15 @@ class InternalScopesServiceTest extends TestCase {
 	 */
 	private function cachedService(CssParserService $parser = new CssParserService()): InternalScopesService {
 		$cache = new ArrayCache();
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(type: ICacheFactory::class);
 		$factory->expects($this->once())->method('createLocal')->with(InternalScopesService::CACHE_PREFIX)->willReturn(value: $cache);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->dir . '/app');
 		$locator = new RuntimeFileLocator(
 			appManager: $appManager,
 			store: $this->store,
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-			tempManager: $this->createMock(originalClassName: ITempManager::class)
+			urlGenerator: $this->createMock(type: IURLGenerator::class),
+			tempManager: $this->createMock(type: ITempManager::class)
 		);
 		return new InternalScopesService(files: $locator, parser: $parser, cacheFactory: $factory);
 	}
@@ -334,20 +334,20 @@ class InternalScopesServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testACachedBuildIsAnsweredWithoutParsing(): void {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->expects($this->once())->method('get')->willReturn('/* the cached rules */');
 		$cache->expects($this->never())->method('set');
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(type: ICacheFactory::class);
 		$factory->method('createLocal')->willReturn($cache);
 		$parser = $this->getMockBuilder(className: CssParserService::class)->onlyMethods(methods: ['parseRootBlock'])->getMock();
 		$parser->expects($this->never())->method('parseRootBlock');
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->dir . '/app');
 		$locator = new RuntimeFileLocator(
 			appManager: $appManager,
 			store: $this->store,
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-			tempManager: $this->createMock(originalClassName: ITempManager::class)
+			urlGenerator: $this->createMock(type: IURLGenerator::class),
+			tempManager: $this->createMock(type: ITempManager::class)
 		);
 		$service = new InternalScopesService(files: $locator, parser: $parser, cacheFactory: $factory);
 

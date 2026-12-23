@@ -42,6 +42,8 @@ use OCA\Thematiq\Service\TokenSetService;
 use OCA\Thematiq\Service\UpstreamFreshnessService;
 use OCP\IConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -52,16 +54,15 @@ use Random\Randomizer;
  * class on either toggle. Records the status, the body and every call to the email theming
  * service (only the arguments passed), case by case.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Controller\SettingsController
- * @uses   \OCA\Thematiq\Service\SettingsConfigServices
- * @uses   \OCA\Thematiq\Service\SettingsReportServices
- * @uses   \OCA\Thematiq\Service\SettingsTokenSetServices
- * @covers \OCA\Thematiq\Service\EmailThemingSettings
- * @uses   \OCA\Thematiq\Service\Exception\ConfigReadOnlyException
- * @uses   \OCA\Thematiq\Service\Exception\FooterValidationException
- * @uses   \OCA\Thematiq\Service\Exception\ForeignMailTemplateClassException
  */
+#[CoversClass(\OCA\Thematiq\Controller\SettingsController::class)]
+#[UsesClass(\OCA\Thematiq\Service\SettingsConfigServices::class)]
+#[UsesClass(\OCA\Thematiq\Service\SettingsReportServices::class)]
+#[UsesClass(\OCA\Thematiq\Service\SettingsTokenSetServices::class)]
+#[CoversClass(\OCA\Thematiq\Service\EmailThemingSettings::class)]
+#[UsesClass(\OCA\Thematiq\Service\Exception\ConfigReadOnlyException::class)]
+#[UsesClass(\OCA\Thematiq\Service\Exception\FooterValidationException::class)]
+#[UsesClass(\OCA\Thematiq\Service\Exception\ForeignMailTemplateClassException::class)]
 class EmailThemingSettingsGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/email-theming-settings.golden.json';
@@ -101,7 +102,7 @@ class EmailThemingSettingsGoldenTest extends TestCase {
 		$toggleFault = $random->getInt(0, 4);
 		$footer = ['orgName' => 'Org ' . $random->getInt(1, 9), 'accessibilityUrl' => 'https://a.example', 'privacyUrl' => ''];
 
-		$email = $this->createMock(originalClassName: EmailThemingService::class);
+		$email = $this->createMock(type: EmailThemingService::class);
 		$email->method('getState')->willReturnCallback(
 			static function () use (&$calls, $random): array {
 				$calls[] = ['getState'];
@@ -169,23 +170,23 @@ class EmailThemingSettingsGoldenTest extends TestCase {
 	private function controller(EmailThemingService $email): SettingsController {
 		return new SettingsController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			settings: new SettingsConfigServices(
-				config: $this->createMock(originalClassName: IConfig::class),
-				auditService: $this->createMock(originalClassName: ThemingAuditService::class),
-				appThemingService: $this->createMock(originalClassName: AppThemingService::class),
-				groupThemingService: $this->createMock(originalClassName: GroupThemingService::class)
+				config: $this->createMock(type: IConfig::class),
+				auditService: $this->createMock(type: ThemingAuditService::class),
+				appThemingService: $this->createMock(type: AppThemingService::class),
+				groupThemingService: $this->createMock(type: GroupThemingService::class)
 			),
 			tokenSets: new SettingsTokenSetServices(
-				tokenSetService: $this->createMock(originalClassName: TokenSetService::class),
-				previewService: $this->createMock(originalClassName: TokenSetPreviewService::class),
-				activeTokenSet: $this->createMock(originalClassName: ActiveTokenSetService::class),
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				tokenSetService: $this->createMock(type: TokenSetService::class),
+				previewService: $this->createMock(type: TokenSetPreviewService::class),
+				activeTokenSet: $this->createMock(type: ActiveTokenSetService::class),
+				themingService: $this->createMock(type: ThemingService::class)
 			),
 			reports: new SettingsReportServices(
-				complianceService: $this->createMock(originalClassName: ComplianceReportService::class),
+				complianceService: $this->createMock(type: ComplianceReportService::class),
 				emailTheming: new EmailThemingSettings(emailThemingService: $email),
-				freshnessService: $this->createMock(originalClassName: UpstreamFreshnessService::class)
+				freshnessService: $this->createMock(type: UpstreamFreshnessService::class)
 			)
 		);
 	}//end controller()

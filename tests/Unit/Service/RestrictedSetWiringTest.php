@@ -204,7 +204,7 @@ class RestrictedSetWiringTest extends TestCase {
 		$active = new ActiveTokenSetService(
 			config: $this->config,
 			tokenSets: $this->tokenSets,
-			auditService: $this->createMock(originalClassName: ThemingAuditService::class)
+			auditService: $this->createMock(type: ThemingAuditService::class)
 		);
 
 		try {
@@ -231,7 +231,7 @@ class RestrictedSetWiringTest extends TestCase {
 		$active = new ActiveTokenSetService(
 			config: $this->config,
 			tokenSets: $this->tokenSets,
-			auditService: $this->createMock(originalClassName: ThemingAuditService::class)
+			auditService: $this->createMock(type: ThemingAuditService::class)
 		);
 
 		$this->assertSame(expected: 'owned', actual: $active->switchTo('owned'));
@@ -246,12 +246,12 @@ class RestrictedSetWiringTest extends TestCase {
 		$active = new ActiveTokenSetService(
 			config: $this->config,
 			tokenSets: $this->tokenSets,
-			auditService: $this->createMock(originalClassName: ThemingAuditService::class)
+			auditService: $this->createMock(type: ThemingAuditService::class)
 		);
 		$tester = new CommandTester(new ThemeSet(
 			active: $active,
 			tokenSets: $this->tokenSets,
-			coreSync: $this->createMock(originalClassName: ScheduledCoreThemingSync::class)
+			coreSync: $this->createMock(type: ScheduledCoreThemingSync::class)
 		));
 
 		$this->assertSame(expected: Command::FAILURE, actual: $tester->execute(['token-set' => 'owned']));
@@ -309,13 +309,13 @@ class RestrictedSetWiringTest extends TestCase {
 		$this->appValues['group_token_sets'] = (string)json_encode(
 			[['group' => 'ruimte', 'tokenSet' => 'open', 'delegated' => true, 'allowedTokenSets' => ['open', 'owned']]]
 		);
-		$user = $this->createMock(originalClassName: IUser::class);
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$user = $this->createMock(type: IUser::class);
+		$userManager = $this->createMock(type: IUserManager::class);
 		$userManager->method('get')->willReturn($user);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$groupManager->method('get')->willReturn($this->createMock(originalClassName: IGroup::class));
+		$groupManager = $this->createMock(type: IGroupManager::class);
+		$groupManager->method('get')->willReturn($this->createMock(type: IGroup::class));
 		$groupManager->method('groupExists')->willReturn(true);
-		$subAdmin = $this->createMock(originalClassName: ISubAdmin::class);
+		$subAdmin = $this->createMock(type: ISubAdmin::class);
 		$subAdmin->method('isSubAdminOfGroup')->willReturn(true);
 		$delegated = new DelegatedGroupThemingService(
 			groupTheming: $this->groupTheming(),
@@ -323,7 +323,7 @@ class RestrictedSetWiringTest extends TestCase {
 			groupManager: $groupManager,
 			userManager: $userManager,
 			subAdmin: $subAdmin,
-			audit: $this->createMock(originalClassName: ThemingAuditService::class)
+			audit: $this->createMock(type: ThemingAuditService::class)
 		);
 
 		try {
@@ -378,9 +378,9 @@ class RestrictedSetWiringTest extends TestCase {
 		$this->userValues['admin/preview_expires_at'] = (string)(time() + 600);
 		$preview = $this->preview();
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$this->assertSame(expected: 'nextcloud', actual: $preview->resolveEffectiveTokenSet($session, 'nextcloud')['tokenSet']);
@@ -507,15 +507,15 @@ class RestrictedSetWiringTest extends TestCase {
 	 * @return GroupThemingService The service.
 	 */
 	private function groupTheming(): GroupThemingService {
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturn(true);
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
 
 		return new GroupThemingService(
 			config: $this->config,
 			groupManager: $groupManager,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(type: IUserSession::class),
 			tokenSetService: $this->tokenSets,
 			previewService: $this->preview(),
 			cacheFactory: $cacheFactory
@@ -528,14 +528,14 @@ class RestrictedSetWiringTest extends TestCase {
 	 * @return ThemePreviewService The service.
 	 */
 	private function preview(): ThemePreviewService {
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn(true);
 
 		return new ThemePreviewService(
 			config: $this->config,
 			groupManager: $groupManager,
 			tokenSetService: $this->tokenSets,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end preview()
 
@@ -545,10 +545,10 @@ class RestrictedSetWiringTest extends TestCase {
 	 * @return ScheduledSwitchService The service.
 	 */
 	private function scheduledSwitches(): ScheduledSwitchService {
-		$audit = $this->createMock(originalClassName: ThemingAuditService::class);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$audit = $this->createMock(type: ThemingAuditService::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn () => $this->now);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new ScheduledSwitchService(
@@ -556,13 +556,13 @@ class RestrictedSetWiringTest extends TestCase {
 			targets: new ScheduledSwitchTargets(
 				activeTokenSet: new ActiveTokenSetService(config: $this->config, tokenSets: $this->tokenSets, auditService: $audit),
 				tokenSets: $this->tokenSets,
-				coreSync: $this->createMock(originalClassName: ScheduledCoreThemingSync::class)
+				coreSync: $this->createMock(type: ScheduledCoreThemingSync::class)
 			),
 			runtime: new ScheduledSwitchRuntime(
 				auditService: $audit,
 				config: $this->config,
 				time: $time,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			),
 			l10n: $l10n
 		);
@@ -574,16 +574,16 @@ class RestrictedSetWiringTest extends TestCase {
 	 * @return AppBrandService The service.
 	 */
 	private function appBrands(): AppBrandService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('isInstalled')->willReturn(true);
 
 		return new AppBrandService(
 			config: $this->config,
 			appManager: $appManager,
-			appTheming: $this->createMock(originalClassName: AppThemingService::class),
+			appTheming: $this->createMock(type: AppThemingService::class),
 			tokenSets: $this->tokenSets,
-			logos: $this->createMock(originalClassName: AppBrandLogoStore::class),
-			urls: $this->createMock(originalClassName: IURLGenerator::class)
+			logos: $this->createMock(type: AppBrandLogoStore::class),
+			urls: $this->createMock(type: IURLGenerator::class)
 		);
 	}//end appBrands()
 
@@ -596,32 +596,32 @@ class RestrictedSetWiringTest extends TestCase {
 		return new ConfigBundleService(
 			appSettings: new ConfigBundleAppSettings(
 				config: $this->config,
-				appManager: $this->createMock(originalClassName: IAppManager::class),
-				appThemingService: $this->createMock(originalClassName: AppThemingService::class),
-				freshnessService: $this->createMock(originalClassName: UpstreamFreshnessService::class)
+				appManager: $this->createMock(type: IAppManager::class),
+				appThemingService: $this->createMock(type: AppThemingService::class),
+				freshnessService: $this->createMock(type: UpstreamFreshnessService::class)
 			),
 			tokenSources: new ConfigBundleTokenSources(
 				tokenSetService: $this->tokenSets,
-				overridesService: $this->createMock(originalClassName: CustomOverridesService::class),
+				overridesService: $this->createMock(type: CustomOverridesService::class),
 				scheduledSwitches: new ScheduledSwitchStore(config: $this->config),
-				cssParser: $this->createMock(originalClassName: CssParserService::class)
+				cssParser: $this->createMock(type: CssParserService::class)
 			),
 			sections: new ConfigBundleSections(
 				customTokenSets: new CustomTokenSetsBundleSection(
-					customSets: $this->createMock(originalClassName: CustomTokenSetService::class),
-					validator: $this->createMock(originalClassName: CustomTokenSetValidator::class),
-					cssParser: $this->createMock(originalClassName: CssParserService::class),
+					customSets: $this->createMock(type: CustomTokenSetService::class),
+					validator: $this->createMock(type: CustomTokenSetValidator::class),
+					cssParser: $this->createMock(type: CssParserService::class),
 					lineage: new CustomTokenSetLineage(
-						appManager: $this->createMock(originalClassName: IAppManager::class),
-						config: $this->createMock(originalClassName: IConfig::class)
+						appManager: $this->createMock(type: IAppManager::class),
+						config: $this->createMock(type: IConfig::class)
 					)
 				),
 				extraSections: $this->extraSections()
 			),
 			branding: new ConfigBundleBranding(
-				emailThemingService: $this->createMock(originalClassName: EmailThemingService::class),
-				fontService: $this->createMock(originalClassName: FontService::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				emailThemingService: $this->createMock(type: EmailThemingService::class),
+				fontService: $this->createMock(type: FontService::class),
+				logger: $this->createMock(type: LoggerInterface::class)
 			)
 		);
 	}//end bundles()
@@ -632,7 +632,7 @@ class RestrictedSetWiringTest extends TestCase {
 	 * @return BundleExtraSections
 	 */
 	private function extraSections(): BundleExtraSections {
-		$extra = $this->createMock(originalClassName: BundleExtraSections::class);
+		$extra = $this->createMock(type: BundleExtraSections::class);
 		$extra->method('validate')->willReturn(['resolved' => [], 'errors' => []]);
 
 		return $extra;

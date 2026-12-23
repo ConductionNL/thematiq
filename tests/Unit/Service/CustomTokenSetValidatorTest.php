@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\CustomTokenSetValidator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -205,12 +206,12 @@ class CustomTokenSetValidatorTest extends TestCase {
 	 *
 	 * @param string $name The name the validator refuses.
 	 *
-	 * @dataProvider skippedNameProvider
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
+	#[DataProvider('skippedNameProvider')]
 	public function testForbiddenValueUnderASkippedNameIsAHardFailure(string $name): void {
 		$split = $this->validator->validateDeclarations(
 			declarations: [

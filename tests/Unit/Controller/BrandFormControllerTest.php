@@ -101,9 +101,9 @@ class BrandFormControllerTest extends TestCase {
 	protected function setUp(): void {
 		$this->appDir = sys_get_temp_dir() . '/thematiq-brand-form-controller-' . uniqid();
 		mkdir($this->appDir . '/css/tokens', 0777, true);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->appConfig[$key] ?? $default));
 		$config->method('setAppValue')->willReturnCallback(
 			function (string $app, string $key, $value): void {
@@ -119,10 +119,10 @@ class BrandFormControllerTest extends TestCase {
 				contrast: new ContrastService(),
 				parser: new CssParserService(),
 				appManager: $appManager,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			)
 		);
-		$this->audit = $this->createMock(originalClassName: ThemingAuditService::class);
+		$this->audit = $this->createMock(type: ThemingAuditService::class);
 	}//end setUp()
 
 	/**
@@ -140,12 +140,12 @@ class BrandFormControllerTest extends TestCase {
 	 * @return BrandFormController The controller.
 	 */
 	private function controller(): BrandFormController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => ($this->params[$key] ?? $default));
 		$request->method('getUploadedFile')->willReturnCallback(fn (string $key) => $this->logo);
-		$repo = $this->createMock(originalClassName: IAppManager::class);
+		$repo = $this->createMock(type: IAppManager::class);
 		$repo->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(type: IL10N::class);
 		$l->method('t')->willReturnCallback(fn (string $text, $parameters = []) => vsprintf($text, (array)$parameters));
 
 		return new BrandFormController(
@@ -251,7 +251,7 @@ class BrandFormControllerTest extends TestCase {
 		$response = $this->controller()->create();
 
 		$this->assertSame(expected: 200, actual: $response->getStatus());
-		$this->assertLessThan(expected: 3.0, actual: $response->getData()['uiRatio']);
+		$this->assertLessThan(maximum: 3.0, actual: $response->getData()['uiRatio']);
 	}//end testLowContrastIsStoredWithTheRatios()
 
 	/**

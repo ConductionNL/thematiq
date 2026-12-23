@@ -63,9 +63,9 @@ class CustomCssControllerAuditTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->customCssService = $this->createMock(originalClassName: CustomCssService::class);
-		$this->auditService = $this->createMock(originalClassName: ThemingAuditService::class);
+		$this->request = $this->createMock(type: IRequest::class);
+		$this->customCssService = $this->createMock(type: CustomCssService::class);
+		$this->auditService = $this->createMock(type: ThemingAuditService::class);
 
 	}//end setUp()
 

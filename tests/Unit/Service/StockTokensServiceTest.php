@@ -47,8 +47,8 @@ class StockTokensServiceTest extends TestCase {
 	 * @return ICacheFactory The factory.
 	 */
 	private function cacheFactory(): ICacheFactory {
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
-		$factory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$factory = $this->createMock(type: ICacheFactory::class);
+		$factory->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
 
 		return $factory;
 	}//end cacheFactory()
@@ -66,16 +66,16 @@ class StockTokensServiceTest extends TestCase {
 	 * @return StockTokensService The system under test.
 	 */
 	private function build(array $stock, array $sources): StockTokensService {
-		$preview = $this->createMock(originalClassName: TokenSetPreviewService::class);
+		$preview = $this->createMock(type: TokenSetPreviewService::class);
 		$preview->method('getTokenSources')->willReturn($sources);
 
 		$service = $this->getMockBuilder(className: StockTokensService::class)
 			->setConstructorArgs(
 				[
 					$preview,
-					$this->createMock(originalClassName: LoggerInterface::class),
+					$this->createMock(type: LoggerInterface::class),
 					$this->cacheFactory(),
-					$this->createMock(originalClassName: IConfig::class),
+					$this->createMock(type: IConfig::class),
 				]
 			)
 			->onlyMethods(['stockVariables'])
@@ -277,16 +277,16 @@ class StockTokensServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAsksTheInstanceOnlyOnce(): void {
-		$preview = $this->createMock(originalClassName: TokenSetPreviewService::class);
+		$preview = $this->createMock(type: TokenSetPreviewService::class);
 		$preview->method('getTokenSources')->willReturn(['--color-primary' => '--nldesign-color-primary']);
 
 		$service = $this->getMockBuilder(className: StockTokensService::class)
 			->setConstructorArgs(
 				[
 					$preview,
-					$this->createMock(originalClassName: LoggerInterface::class),
+					$this->createMock(type: LoggerInterface::class),
 					$this->cacheFactory(),
-					$this->createMock(originalClassName: IConfig::class),
+					$this->createMock(type: IConfig::class),
 				]
 			)
 			->onlyMethods(['stockVariables'])
@@ -306,16 +306,16 @@ class StockTokensServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testDoesNotRetryAFailedResolve(): void {
-		$preview = $this->createMock(originalClassName: TokenSetPreviewService::class);
+		$preview = $this->createMock(type: TokenSetPreviewService::class);
 		$preview->method('getTokenSources')->willReturn(['--color-primary' => '--nldesign-color-primary']);
 
 		$service = $this->getMockBuilder(className: StockTokensService::class)
 			->setConstructorArgs(
 				[
 					$preview,
-					$this->createMock(originalClassName: LoggerInterface::class),
+					$this->createMock(type: LoggerInterface::class),
 					$this->cacheFactory(),
-					$this->createMock(originalClassName: IConfig::class),
+					$this->createMock(type: IConfig::class),
 				]
 			)
 			->onlyMethods(['stockVariables'])
@@ -350,15 +350,15 @@ class StockTokensServiceTest extends TestCase {
 		array $stock,
 		string $appVersion = '1.2.10',
 	): StockTokensService {
-		$preview = $this->createMock(originalClassName: TokenSetPreviewService::class);
+		$preview = $this->createMock(type: TokenSetPreviewService::class);
 		$preview->method('getTokenSources')->willReturn(
 			['--color-primary' => '--nldesign-color-primary']
 		);
 
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(type: ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($cache);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValueString')->willReturn($version);
 		$config->method('getAppValue')->willReturnCallback(
 			static function (string $app, string $key, string $default) use ($cachebuster, $appVersion): string {
@@ -375,7 +375,7 @@ class StockTokensServiceTest extends TestCase {
 		);
 
 		$service = $this->getMockBuilder(className: StockTokensService::class)
-			->setConstructorArgs([$preview, $this->createMock(originalClassName: LoggerInterface::class), $factory, $config])
+			->setConstructorArgs([$preview, $this->createMock(type: LoggerInterface::class), $factory, $config])
 			->onlyMethods(['stockVariables'])
 			->getMock();
 
@@ -395,7 +395,7 @@ class StockTokensServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAServedBlockComesFromTheCache(): void {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturn(':root{--nldesign-color-primary:#cached;}');
 		$cache->expects($this->never())->method('set');
 
@@ -412,7 +412,7 @@ class StockTokensServiceTest extends TestCase {
 	 */
 	public function testAResolvedBlockIsCachedUnderVersionAndCachebuster(): void {
 		$written = [];
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturn(null);
 		$cache->method('set')->willReturnCallback(
 			static function (string $key, $value) use (&$written): bool {
@@ -442,7 +442,7 @@ class StockTokensServiceTest extends TestCase {
 	 */
 	public function testTheKeyMovesWhenAnyInputMoves(): void {
 		$keys = [];
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturnCallback(
 			static function (string $key) use (&$keys) {
 				$keys[] = $key;
@@ -505,12 +505,12 @@ class StockTokensServiceTest extends TestCase {
 			}
 		};
 
-		$preview = $this->createMock(originalClassName: TokenSetPreviewService::class);
+		$preview = $this->createMock(type: TokenSetPreviewService::class);
 		$preview->method('getTokenSources')->willReturn(
 			['--color-primary' => '--nldesign-color-primary']
 		);
 
-		$service = new class($preview, $this->createMock(originalClassName: LoggerInterface::class), $this->cacheFactory(), $this->createMock(originalClassName: IConfig::class), $theme) extends StockTokensService {
+		$service = new class($preview, $this->createMock(type: LoggerInterface::class), $this->cacheFactory(), $this->createMock(type: IConfig::class), $theme) extends StockTokensService {
 			/**
 			 * Constructor.
 			 *
@@ -571,12 +571,12 @@ class StockTokensServiceTest extends TestCase {
 			}
 		};
 
-		$preview = $this->createMock(originalClassName: TokenSetPreviewService::class);
+		$preview = $this->createMock(type: TokenSetPreviewService::class);
 		$preview->method('getTokenSources')->willReturn(
 			['--color-primary' => '--nldesign-color-primary']
 		);
 
-		$service = new class($preview, $this->createMock(originalClassName: LoggerInterface::class), $this->cacheFactory(), $this->createMock(originalClassName: IConfig::class), $theme) extends StockTokensService {
+		$service = new class($preview, $this->createMock(type: LoggerInterface::class), $this->cacheFactory(), $this->createMock(type: IConfig::class), $theme) extends StockTokensService {
 			/**
 			 * Constructor.
 			 *
@@ -617,7 +617,7 @@ class StockTokensServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedResolveIsNotCached(): void {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturn(null);
 		$cache->expects($this->never())->method('set');
 

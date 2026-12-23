@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\DesignTokensMapper;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -533,7 +534,7 @@ class DesignTokensMapperTest extends TestCase {
 		$result = $this->mapper->map(document: $document);
 
 		$this->assertSame(expected: '#154273', actual: $result['declarations']['--nldesign-color-primary']);
-		$this->assertGreaterThanOrEqual(expected: 1, actual: $result['imported']);
+		$this->assertGreaterThanOrEqual(minimum: 1, actual: $result['imported']);
 	}//end testTransitiveAliasChainResolvesToConcreteValue()
 
 	/**
@@ -732,7 +733,7 @@ class DesignTokensMapperTest extends TestCase {
 		$result = $this->mapper->map(document: $document);
 
 		$this->assertSame(expected: 'hsl(211 60% 35%)', actual: $result['declarations']['--nldesign-color-primary']);
-		$this->assertGreaterThanOrEqual(expected: 1, actual: $result['imported']);
+		$this->assertGreaterThanOrEqual(minimum: 1, actual: $result['imported']);
 		$this->assertSame(expected: [], actual: $result['errors']);
 		$this->assertAccountingInvariant(document: $document, result: $result, message: 'real utrecht excerpt');
 	}//end testRealUtrechtExcerptAccountsForEveryLeaf()
@@ -772,10 +773,10 @@ class DesignTokensMapperTest extends TestCase {
 	 *
 	 * @param string $fixture The fixture filename.
 	 *
-	 * @dataProvider corpusFixtureProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('corpusFixtureProvider')]
 	public function testAccountingInvariantHoldsAcrossFullCorpus(string $fixture): void {
 		$document = $this->loadFixture(name: $fixture);
 		$result = $this->mapper->map(document: $document);

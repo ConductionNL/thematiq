@@ -20,6 +20,7 @@ use OCA\Thematiq\Service\DesignTokensMapper;
 use OCA\Thematiq\Service\FontService;
 use OCA\Thematiq\Service\TokenSetConverterService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -74,7 +75,7 @@ class TokenSetConverterProvenanceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 
 		$this->converter = new TokenSetConverterService(
@@ -82,8 +83,8 @@ class TokenSetConverterProvenanceTest extends TestCase {
 			cssParser: new CssParserService(),
 			contrast: new ContrastService(),
 			dtcgMapper: new DesignTokensMapper(),
-			fonts: $this->createMock(originalClassName: FontService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			fonts: $this->createMock(type: FontService::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$this->commentSafe = new ReflectionMethod(TokenSetConverterService::class, 'commentSafe');
@@ -152,12 +153,12 @@ class TokenSetConverterProvenanceTest extends TestCase {
 	 *
 	 * @param string $payload The terminator spelling.
 	 *
-	 * @dataProvider reconstructionProvider
 	 *
 	 * @spec openspec/specs/token-set-converter/spec.md
 	 *
 	 * @return void
 	 */
+	#[DataProvider('reconstructionProvider')]
 	public function testTheSpellingsThatDefeatedTheFirstGuard(string $payload): void {
 		$this->assertStringNotContainsString(needle: '*/', haystack: $this->guard(value: $payload));
 	}//end testTheSpellingsThatDefeatedTheFirstGuard()

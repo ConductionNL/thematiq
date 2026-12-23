@@ -17,6 +17,7 @@ use OCA\Thematiq\Service\ContrastService;
 use OCA\Thematiq\Service\CssParserService;
 use OCA\Thematiq\Service\DarkPaletteService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -92,10 +93,10 @@ class ShippedDarkLogoTest extends TestCase {
 	 *
 	 * @param string $setId The token set id.
 	 *
-	 * @dataProvider setsWithDarkInkLogos
 	 *
 	 * @return void
 	 */
+	#[DataProvider('setsWithDarkInkLogos')]
 	public function testDarkInkLogoSetShipsADarkLogo(string $setId): void {
 		$this->assertSame(expected: "img/logos/{$setId}-dark.svg", actual: ($this->shippedDarkLogos()[$setId] ?? null));
 	}//end testDarkInkLogoSetShipsADarkLogo()
@@ -110,13 +111,13 @@ class ShippedDarkLogoTest extends TestCase {
 		$logos = $this->shippedDarkLogos();
 		$this->assertNotEmpty(actual: $logos, message: 'At least one shipped token set must declare theming.logo_dark.');
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->root());
 		$service = new DarkPaletteService(
 			contrast: new ContrastService(),
 			parser: new CssParserService(),
 			appManager: $appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		foreach ($logos as $setId => $path) {
@@ -161,7 +162,7 @@ class ShippedDarkLogoTest extends TestCase {
 				$ratio = $contrast->measure(foreground: $fill, background: self::DARK_BACKGROUND);
 				$this->assertNotNull(actual: $ratio);
 				$this->assertGreaterThanOrEqual(
-					expected: 3.0,
+					minimum: 3.0,
 					actual: $ratio,
 					message: "$setId: fill $fill is below 3:1 on " . self::DARK_BACKGROUND . '.'
 				);

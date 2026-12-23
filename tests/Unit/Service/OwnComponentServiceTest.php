@@ -120,7 +120,7 @@ final class OwnComponentServiceTest extends TestCase {
 				return $this->folder;
 			}
 		};
-		$factory = $this->createMock(originalClassName: IAppDataFactory::class);
+		$factory = $this->createMock(type: IAppDataFactory::class);
 		$factory->method('get')->willReturn($root);
 		$this->service = new OwnComponentService(appDataFactory: $factory);
 	}//end setUp()
@@ -197,12 +197,12 @@ final class OwnComponentServiceTest extends TestCase {
 			$this->assertSame(expected: [], actual: $reflection->getAttributes(NoAdminRequired::class));
 		}
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => ['name' => 'Groot', 'html' => str_repeat(
 			'a',
 			70000
 		), 'css' => ''][$key] ?? $default);
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(type: IL10N::class);
 		$l->method('t')->willReturnArgument(0);
 		$controller = new OwnComponentController(appName: 'thematiq', request: $request, components: $this->service, l: $l);
 

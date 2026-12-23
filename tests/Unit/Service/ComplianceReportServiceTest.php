@@ -241,11 +241,11 @@ class ComplianceReportServiceTest extends TestCase {
 	 * @return ComplianceReportService The service under test.
 	 */
 	private function buildService(): ComplianceReportService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 		$appManager->method('getAppVersion')->willReturn('0.1.3');
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => (match ($key === 'token_set') {
 				true => $this->activeTokenSetId, default => $default
@@ -257,19 +257,19 @@ class ComplianceReportServiceTest extends TestCase {
 			})
 		);
 
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(type: IURLGenerator::class);
 		$urlGenerator->method('getBaseUrl')->willReturn('https://cloud.example.test');
 
-		$timeFactory = $this->createMock(originalClassName: ITimeFactory::class);
+		$timeFactory = $this->createMock(type: ITimeFactory::class);
 		$timeFactory->method('getTime')->willReturnCallback(fn () => $this->frozenTime);
 
-		$overridesService = $this->createMock(originalClassName: CustomOverridesService::class);
+		$overridesService = $this->createMock(type: CustomOverridesService::class);
 		$overridesService->method('read')->willReturnCallback(fn () => $this->customOverrides);
 
-		$designSystemService = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystemService = $this->createMock(type: DesignSystemService::class);
 		$designSystemService->method('getTokenSetMeta')->willReturnCallback(fn () => $this->tokenSetMeta);
 
-		$customTokenSetService = $this->createMock(originalClassName: CustomTokenSetService::class);
+		$customTokenSetService = $this->createMock(type: CustomTokenSetService::class);
 		$customTokenSetService->method('getManifest')->willReturnCallback(fn () => $this->customManifest);
 		$customTokenSetService->method('getRawContent')->willReturnMap(valueMap: [['custom-foo', ":root {\n  --nldesign-color-text: #222222;\n}\n"]]);
 

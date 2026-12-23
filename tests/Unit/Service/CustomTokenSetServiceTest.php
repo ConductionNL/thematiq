@@ -67,10 +67,10 @@ class CustomTokenSetServiceTest extends TestCase {
 		$this->appDir = sys_get_temp_dir() . '/nldesign-test-' . uniqid();
 		mkdir($this->appDir . '/css/tokens', 0777, true);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->appConfig[$key] ?? $default)
 		);
@@ -89,7 +89,7 @@ class CustomTokenSetServiceTest extends TestCase {
 				contrast: new ContrastService(),
 				parser: new CssParserService(),
 				appManager: $appManager,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			)
 		);
 	}//end setUp()
@@ -141,7 +141,7 @@ class CustomTokenSetServiceTest extends TestCase {
 		$this->assertSame(expected: 'gemeente-voorbeeld', actual: $this->service->slugify(name: 'Gemeente Voorbeeld'));
 		$this->assertSame(expected: 'gemeente-amsterdam', actual: $this->service->slugify(name: '  Gemeente   Amsterdam!!  '));
 		$this->assertSame(expected: '', actual: $this->service->slugify(name: '!!!'));
-		$this->assertLessThanOrEqual(expected: 64, actual: strlen($this->service->slugify(name: str_repeat('a', 200))));
+		$this->assertLessThanOrEqual(maximum: 64, actual: strlen($this->service->slugify(name: str_repeat('a', 200))));
 	}//end testSlugify()
 
 	/**
@@ -541,13 +541,13 @@ class CustomTokenSetServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testKeepDarkValuesSurvivesADarkVariantFailure(): void {
-		$darkPalette = $this->createMock(originalClassName: DarkPaletteService::class);
+		$darkPalette = $this->createMock(type: DarkPaletteService::class);
 		$darkPalette->expects($this->once())->method('generateAndWrite')
 			->with('custom-acme', true)
 			->willThrowException(new RuntimeException('no dark variant'));
 		$service = new CustomTokenSetService(
 			store: new DirectoryRuntimeFileStore(root: $this->appDir),
-			config: $this->createMock(originalClassName: IConfig::class),
+			config: $this->createMock(type: IConfig::class),
 			validator: new CustomTokenSetValidator(),
 			contrast: new ContrastService(),
 			darkPalette: $darkPalette

@@ -38,25 +38,25 @@ class MetricsControllerFamiliesTest extends TestCase {
 	 * @return MetricsController
 	 */
 	private function controller(array $appValues=[], int $setCount=52, array $overrides=[]): MetricsController {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static fn (string $app, string $key, $default='') => ($appValues[$key] ?? $default)
 		);
 		$config->method('getSystemValueString')->willReturn('29.0.0');
 
-		$sets = $this->createMock(originalClassName: TokenSetService::class);
+		$sets = $this->createMock(type: TokenSetService::class);
 		$sets->method('countAvailableTokenSets')->willReturn($setCount);
 
-		$overrideService = $this->createMock(originalClassName: CustomOverridesService::class);
+		$overrideService = $this->createMock(type: CustomOverridesService::class);
 		$overrideService->method('read')->willReturn($overrides);
 
 		return new MetricsController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			config: $config,
 			tokenSetService: $sets,
 			overridesSvc: $overrideService,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end controller()
 

@@ -85,7 +85,7 @@ class ThemePreviewServiceTest extends TestCase {
 	 * @return IConfig
 	 */
 	private function makeConfig(): IConfig {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 
 		$config->method('getAppValue')->willReturnCallback(
 			function (string $app, string $key, $default = '') {
@@ -126,19 +126,19 @@ class ThemePreviewServiceTest extends TestCase {
 	 * @return ThemePreviewService
 	 */
 	private function makeService(IConfig $config, bool $validTokenSet = true): ThemePreviewService {
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$this->groupManager = $this->createMock(type: IGroupManager::class);
 		$this->groupManager->method('isAdmin')->willReturnCallback(
 			fn (string $uid): bool => ($this->adminByUid[$uid] ?? true)
 		);
 
-		$this->tokenSetService = $this->createMock(originalClassName: TokenSetService::class);
+		$this->tokenSetService = $this->createMock(type: TokenSetService::class);
 		$this->tokenSetService->method('isValidTokenSet')->willReturn($validTokenSet);
 
 		return new ThemePreviewService(
 			config: $config,
 			groupManager: $this->groupManager,
 			tokenSetService: $this->tokenSetService,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end makeService()
 
@@ -151,7 +151,7 @@ class ThemePreviewServiceTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function makeUserSession(?string $uid): IUserSession {
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 
 		if ($uid === null) {
 			$userSession->method('getUser')->willReturn(null);
@@ -159,7 +159,7 @@ class ThemePreviewServiceTest extends TestCase {
 			return $userSession;
 		}
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$userSession->method('getUser')->willReturn($user);
 
@@ -182,8 +182,8 @@ class ThemePreviewServiceTest extends TestCase {
 		$this->assertSame(expected: 'amsterdam', actual: $state['tokenSet']);
 		$this->assertSame(expected: 'amsterdam', actual: $this->userStore['admin']['preview_token_set']);
 		$this->assertSame(expected: (string)$state['expiresAt'], actual: $this->userStore['admin']['preview_expires_at']);
-		$this->assertGreaterThanOrEqual(expected: $before + 86400, actual: $state['expiresAt']);
-		$this->assertLessThanOrEqual(expected: $after + 86400, actual: $state['expiresAt']);
+		$this->assertGreaterThanOrEqual(minimum: $before + 86400, actual: $state['expiresAt']);
+		$this->assertLessThanOrEqual(maximum: $after + 86400, actual: $state['expiresAt']);
 	}//end testStartPreviewWritesBothUserValuesWithExpiry()
 
 	/**
@@ -508,7 +508,7 @@ class ThemePreviewServiceTest extends TestCase {
 	public function testResolveEffectiveTokenSetFallsBackWhenUserSessionThrows(): void {
 		$config = $this->makeConfig();
 		$service = $this->makeService(config: $config);
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 		$userSession->method('getUser')->willThrowException(new \RuntimeException('no session'));
 
 		$result = $service->resolveEffectiveTokenSet($userSession, 'rijkshuisstijl');

@@ -30,6 +30,7 @@ use OCA\Thematiq\Service\TokenSetService;
 use OCA\Thematiq\Service\UpstreamFreshnessService;
 use OCP\IConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -102,7 +103,7 @@ class SettingsControllerEndpointsTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->appConfig[$app . '|' . $key] ?? $default)
 		);
@@ -112,36 +113,36 @@ class SettingsControllerEndpointsTest extends TestCase {
 			}
 		);
 
-		$auditService = $this->createMock(originalClassName: ThemingAuditService::class);
+		$auditService = $this->createMock(type: ThemingAuditService::class);
 		$auditService->method('log')->willReturnCallback(
 			function (string $action, array $context = []): void {
 				$this->audited[] = [$action, $context];
 			}
 		);
 
-		$this->tokenSetService = $this->createMock(originalClassName: TokenSetService::class);
-		$this->previewService = $this->createMock(originalClassName: TokenSetPreviewService::class);
-		$this->appThemingService = $this->createMock(originalClassName: AppThemingService::class);
+		$this->tokenSetService = $this->createMock(type: TokenSetService::class);
+		$this->previewService = $this->createMock(type: TokenSetPreviewService::class);
+		$this->appThemingService = $this->createMock(type: AppThemingService::class);
 
 		$this->controller = new SettingsController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			settings: new SettingsConfigServices(
 				config: $config,
 				auditService: $auditService,
 				appThemingService: $this->appThemingService,
-				groupThemingService: $this->createMock(originalClassName: GroupThemingService::class)
+				groupThemingService: $this->createMock(type: GroupThemingService::class)
 			),
 			tokenSets: new SettingsTokenSetServices(
 				tokenSetService: $this->tokenSetService,
 				previewService: $this->previewService,
-				activeTokenSet: $this->createMock(originalClassName: ActiveTokenSetService::class),
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				activeTokenSet: $this->createMock(type: ActiveTokenSetService::class),
+				themingService: $this->createMock(type: ThemingService::class)
 			),
 			reports: new SettingsReportServices(
-				complianceService: $this->createMock(originalClassName: ComplianceReportService::class),
-				emailTheming: $this->createMock(originalClassName: EmailThemingSettings::class),
-				freshnessService: $this->createMock(originalClassName: UpstreamFreshnessService::class)
+				complianceService: $this->createMock(type: ComplianceReportService::class),
+				emailTheming: $this->createMock(type: EmailThemingSettings::class),
+				freshnessService: $this->createMock(type: UpstreamFreshnessService::class)
 			)
 		);
 	}//end setUp()
@@ -195,12 +196,12 @@ class SettingsControllerEndpointsTest extends TestCase {
 	 * @param string $key The app config key.
 	 * @param string $property The response property echoing the new value.
 	 *
-	 * @dataProvider toggleProvider
 	 *
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-complete-call-site-coverage
 	 *
 	 * @return void
 	 */
+	#[DataProvider('toggleProvider')]
 	public function testATogglePersistsEchoesAndAuditsThePreviousValue(
 		string $method,
 		string $key,
@@ -229,12 +230,12 @@ class SettingsControllerEndpointsTest extends TestCase {
 	 * @param string $key The app config key.
 	 * @param string $property The response property echoing the new value.
 	 *
-	 * @dataProvider toggleProvider
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 *
 	 * @return void
 	 */
+	#[DataProvider('toggleProvider')]
 	public function testATogglePersistsTheOnValue(string $method, string $key, string $property): void {
 		$response = $this->controller->{$method}(true);
 

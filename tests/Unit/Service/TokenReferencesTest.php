@@ -27,37 +27,38 @@ use OCA\Thematiq\Service\OverridesCssBuilder;
 use OCA\Thematiq\Service\TokenReference;
 use OCA\Thematiq\Service\TokenValueValidator;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A token refers to another token and stays a reference.
- *
- * @covers \OCA\Thematiq\Service\TokenReference
- * @covers \OCA\Thematiq\Service\TokenValueValidator
- * @covers \OCA\Thematiq\Service\OverridesCssBuilder
- * @covers \OCA\Thematiq\Service\DesignTokensMapper
- * @uses   \OCA\Thematiq\Service\DarkPaletteService
- * @uses   \OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore
- * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
- * @uses   \OCA\Thematiq\Service\TokenRegistry
- * @uses   \OCA\Thematiq\Service\AliasWalk
- * @uses   \OCA\Thematiq\Service\DesignTokenRef
- * @uses   \OCA\Thematiq\Service\DesignTokensAliasResolver
- * @uses   \OCA\Thematiq\Service\DtcgColourSerializer
- * @uses   \OCA\Thematiq\Service\DtcgValueSerializer
- * @uses   \OCA\Thematiq\Service\LeafMappingRun
- * @uses   \OCA\Thematiq\Service\LeafScope
- * @uses   \OCA\Thematiq\Service\MappedToken
- * @uses   \OCA\Thematiq\Service\TypedValue
- * @uses   \OCA\Thematiq\Service\ColorSpaceConverter
- * @uses   \OCA\Thematiq\Service\ColourRgba
- * @uses   \OCA\Thematiq\Service\ContrastService
- * @uses   \OCA\Thematiq\Service\OwnTokenCss
- * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
- * @uses   \OCA\Thematiq\Service\ContrastActionCheck
- * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
  */
+#[CoversClass(\OCA\Thematiq\Service\TokenReference::class)]
+#[CoversClass(\OCA\Thematiq\Service\TokenValueValidator::class)]
+#[CoversClass(\OCA\Thematiq\Service\OverridesCssBuilder::class)]
+#[CoversClass(\OCA\Thematiq\Service\DesignTokensMapper::class)]
+#[UsesClass(\OCA\Thematiq\Service\DarkPaletteService::class)]
+#[UsesClass(\OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore::class)]
+#[UsesClass(\OCA\Thematiq\Service\RuntimeFile\AppFilePath::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenRegistry::class)]
+#[UsesClass(\OCA\Thematiq\Service\AliasWalk::class)]
+#[UsesClass(\OCA\Thematiq\Service\DesignTokenRef::class)]
+#[UsesClass(\OCA\Thematiq\Service\DesignTokensAliasResolver::class)]
+#[UsesClass(\OCA\Thematiq\Service\DtcgColourSerializer::class)]
+#[UsesClass(\OCA\Thematiq\Service\DtcgValueSerializer::class)]
+#[UsesClass(\OCA\Thematiq\Service\LeafMappingRun::class)]
+#[UsesClass(\OCA\Thematiq\Service\LeafScope::class)]
+#[UsesClass(\OCA\Thematiq\Service\MappedToken::class)]
+#[UsesClass(\OCA\Thematiq\Service\TypedValue::class)]
+#[UsesClass(\OCA\Thematiq\Service\ColorSpaceConverter::class)]
+#[UsesClass(\OCA\Thematiq\Service\ColourRgba::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastService::class)]
+#[UsesClass(\OCA\Thematiq\Service\OwnTokenCss::class)]
+#[UsesClass(\OCA\Thematiq\Service\ManifestTokenSetChain::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastActionCheck::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastCandidateVerdict::class)]
 class TokenReferencesTest extends TestCase {
 
 	/**
@@ -74,13 +75,13 @@ class TokenReferencesTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(sys_get_temp_dir());
 		$darkPalette = new DarkPaletteService(
 			contrast: new ContrastService(),
 			parser: new CssParserService(),
 			appManager: $appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$this->builder = new OverridesCssBuilder(darkPalette: $darkPalette, values: new TokenValueValidator());
 	}//end setUp()

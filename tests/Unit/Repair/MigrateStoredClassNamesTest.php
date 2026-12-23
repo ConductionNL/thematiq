@@ -133,7 +133,7 @@ final class MigrateStoredClassNamesTest extends TestCase {
 	 * @return IConfig
 	 */
 	private function config(): IConfig {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 
 		$config->method('getSystemValue')
 			->willReturnCallback(
@@ -185,7 +185,7 @@ final class MigrateStoredClassNamesTest extends TestCase {
 	private function step(?LoggerInterface $logger = null): MigrateStoredClassNames {
 		return new MigrateStoredClassNames(
 			config: $this->config(),
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 		);
 
 	}//end step()
@@ -201,7 +201,7 @@ final class MigrateStoredClassNamesTest extends TestCase {
 	public function testRewritesTheStaleMailTemplateClass(): void {
 		$this->system = [self::KEY => self::OLD_CLASS];
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(type: IOutput::class));
 
 		$this->assertSame(expected: self::NEW_CLASS, actual: $this->system[self::KEY]);
 
@@ -220,7 +220,7 @@ final class MigrateStoredClassNamesTest extends TestCase {
 	public function testTheRewrittenValueIsTheOneTheServiceCallsEnabled(): void {
 		$this->system = [self::KEY => self::OLD_CLASS];
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(type: IOutput::class));
 
 		$configured = $this->system[self::KEY];
 		$state = 'disabled';
@@ -245,7 +245,7 @@ final class MigrateStoredClassNamesTest extends TestCase {
 	public function testLeavesAForeignMailTemplateUntouched(): void {
 		$this->system = [self::KEY => 'OCA\\SomeVendor\\Mail\\CorporateTemplate'];
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(type: IOutput::class));
 
 		$this->assertSame(expected: 'OCA\\SomeVendor\\Mail\\CorporateTemplate', actual: $this->system[self::KEY]);
 
@@ -263,7 +263,7 @@ final class MigrateStoredClassNamesTest extends TestCase {
 	public function testDoesNotEnableEmailThemingWhereItWasNeverConfigured(): void {
 		$this->system = [];
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(type: IOutput::class));
 
 		$this->assertArrayNotHasKey(key: self::KEY, array: $this->system);
 
@@ -277,7 +277,7 @@ final class MigrateStoredClassNamesTest extends TestCase {
 	public function testLeavesAnAlreadyMigratedValueAlone(): void {
 		$this->system = [self::KEY => self::NEW_CLASS];
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(type: IOutput::class));
 
 		$this->assertSame(expected: self::NEW_CLASS, actual: $this->system[self::KEY]);
 
@@ -292,8 +292,8 @@ final class MigrateStoredClassNamesTest extends TestCase {
 		$this->system = [self::KEY => self::OLD_CLASS];
 
 		$step = $this->step();
-		$step->run($this->createMock(originalClassName: IOutput::class));
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(type: IOutput::class));
+		$step->run($this->createMock(type: IOutput::class));
 
 		$this->assertSame(expected: self::NEW_CLASS, actual: $this->system[self::KEY]);
 
@@ -311,7 +311,7 @@ final class MigrateStoredClassNamesTest extends TestCase {
 		$this->system = [self::KEY => self::OLD_CLASS];
 		$this->readOnly = true;
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())
 			->method('warning')
 			->with($this->stringContains(string: 'read-only'));
@@ -339,7 +339,7 @@ final class MigrateStoredClassNamesTest extends TestCase {
 		$this->system = [self::KEY => self::OLD_CLASS];
 		$this->readOnly = true;
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())
 			->method('warning')
 			->with($this->stringContains(string: self::NEW_CLASS));
@@ -363,7 +363,7 @@ final class MigrateStoredClassNamesTest extends TestCase {
 		$this->system = [self::KEY => self::OLD_CLASS];
 		$this->writeThrows = true;
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(
@@ -371,7 +371,7 @@ final class MigrateStoredClassNamesTest extends TestCase {
 				$this->arrayHasKey(key: 'exception')
 			);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('warning');
 
 		$this->step(logger: $logger)->run($output);
@@ -388,12 +388,12 @@ final class MigrateStoredClassNamesTest extends TestCase {
 	public function testAnUnreadableConfigIsLoggedAndSkipped(): void {
 		$this->readThrows = true;
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with($this->stringContains(string: 'could not read mail_template_class'));
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('warning');
 
 		$this->step(logger: $logger)->run($output);
@@ -424,7 +424,7 @@ final class MigrateStoredClassNamesTest extends TestCase {
 		$this->system = [self::KEY => self::OLD_CLASS];
 		$this->readOnlyThrows = true;
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->never())->method('warning');
 
 		$this->step()->run($output);

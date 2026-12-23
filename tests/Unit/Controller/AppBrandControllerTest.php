@@ -73,8 +73,8 @@ final class AppBrandControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->brands = $this->createMock(originalClassName: AppBrandService::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->brands = $this->createMock(type: AppBrandService::class);
+		$this->request = $this->createMock(type: IRequest::class);
 	}//end setUp()
 
 	/**
@@ -94,7 +94,7 @@ final class AppBrandControllerTest extends TestCase {
 	 * @return AppBrandController
 	 */
 	private function controller(): AppBrandController {
-		$appTheming = $this->createMock(originalClassName: AppThemingService::class);
+		$appTheming = $this->createMock(type: AppThemingService::class);
 		$appTheming->method('getThemableApps')->willReturn(
 			[
 				['id' => 'files', 'themed' => true],
@@ -102,9 +102,9 @@ final class AppBrandControllerTest extends TestCase {
 				['id' => 'deck', 'themed' => true],
 			]
 		);
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('getPublicCatalogue')->willReturn([['id' => 'zuiddrecht']]);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text): string => 'T:' . $text);
 
 		return new AppBrandController(
@@ -251,7 +251,7 @@ final class AppBrandControllerTest extends TestCase {
 		$this->assertSame(expected: 413, actual: $response->getStatus());
 		$this->assertSame(expected: ['error' => 'T:The logo is larger than 1 MB.', 'reason' => 'too-large'], actual: $response->getData());
 
-		$this->brands = $this->createMock(originalClassName: AppBrandService::class);
+		$this->brands = $this->createMock(type: AppBrandService::class);
 		$this->brands->method('storeLogo')->willThrowException(new AppBrandException(reason: AppBrandException::BAD_IMAGE));
 		$response = $this->controller()->uploadLogo(appId: 'deck', size: 'large');
 		$this->assertSame(expected: 'T:Upload a PNG, JPEG or WebP image, or an SVG without script.', actual: $response->getData()['error']);

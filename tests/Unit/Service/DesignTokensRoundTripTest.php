@@ -70,7 +70,7 @@ final class DesignTokensRoundTripTest extends TestCase {
 		$document = (new DesignTokensWriter())->write(declarations: $declarations, setId: 'x', setName: 'X', appVersion: 'test');
 		$json = (string)json_encode($document);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 		$parser = new CssParserService();
 		$converter = new TokenSetConverterService(
@@ -78,8 +78,8 @@ final class DesignTokensRoundTripTest extends TestCase {
 			cssParser: $parser,
 			contrast: new ContrastService(),
 			dtcgMapper: new DesignTokensMapper(),
-			fonts: $this->createMock(originalClassName: FontService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			fonts: $this->createMock(type: FontService::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$result = $converter->convert(content: $json, slug: 'kopie', displayName: 'Kopie');
 

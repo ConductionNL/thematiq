@@ -23,12 +23,11 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\DesignTokenRef;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use TypeError;
 
-/**
- * @covers \OCA\Thematiq\Service\DesignTokenRef
- */
+#[CoversClass(\OCA\Thematiq\Service\DesignTokenRef::class)]
 class DesignTokenRefTest extends TestCase {
 
 	/**

@@ -33,6 +33,8 @@ use OCA\Thematiq\Service\ThemingAuditService;
 use OCP\App\IAppManager;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -44,14 +46,13 @@ use RuntimeException;
  * refuses (409, 500, another code). Records the response and every call to the service, the
  * store and the audit log (only the arguments passed, by name), case by case.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Controller\BrandFormController
- * @uses   \OCA\Thematiq\Service\AuditAndTranslation
- * @uses   \OCA\Thematiq\Service\BrandFormSources
- * @uses   \OCA\Thematiq\Service\NewCustomTokenSet
- * @uses   \OCA\Thematiq\Service\BrandColours
- * @uses   \OCA\Thematiq\Service\BrandPalette
  */
+#[CoversClass(\OCA\Thematiq\Controller\BrandFormController::class)]
+#[UsesClass(\OCA\Thematiq\Service\AuditAndTranslation::class)]
+#[UsesClass(\OCA\Thematiq\Service\BrandFormSources::class)]
+#[UsesClass(\OCA\Thematiq\Service\NewCustomTokenSet::class)]
+#[UsesClass(\OCA\Thematiq\Service\BrandColours::class)]
+#[UsesClass(\OCA\Thematiq\Service\BrandPalette::class)]
 class BrandFormCreateGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/brand-form-create.golden.json';
@@ -121,7 +122,7 @@ class BrandFormCreateGoldenTest extends TestCase {
 		}
 
 		$file = $this->uploadedFile(random: $random);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, $default = null) use (&$calls, $params) {
 				$calls[] = ['getParam', $key, $default];
@@ -131,7 +132,7 @@ class BrandFormCreateGoldenTest extends TestCase {
 		$request->method('getUploadedFile')->willReturn($file);
 
 		$throws = ($params['primary'] === 'red');
-		$brandForm = $this->createMock(originalClassName: BrandFormService::class);
+		$brandForm = $this->createMock(type: BrandFormService::class);
 		$brandForm->method('derive')->willReturnCallback(
 			static function (string $appPath, BrandPalette $palette) use (&$calls, $throws): array {
 				// Recorded as the values the form posted, in the order the golden holds them.
@@ -152,7 +153,7 @@ class BrandFormCreateGoldenTest extends TestCase {
 		);
 
 		$storeMode = $random->getInt(0, 7);
-		$store = $this->createMock(originalClassName: CustomTokenSetService::class);
+		$store = $this->createMock(type: CustomTokenSetService::class);
 		$store->method('store')->willReturnCallback(
 			static function (...$arguments) use (&$calls, $storeMode): array {
 				$calls[] = ['store', array_values(get_object_vars($arguments[0]))];
@@ -164,15 +165,15 @@ class BrandFormCreateGoldenTest extends TestCase {
 			}
 		);
 
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getAppPath')->willReturn('/srv/thematiq');
-		$audit = $this->createMock(originalClassName: ThemingAuditService::class);
+		$audit = $this->createMock(type: ThemingAuditService::class);
 		$audit->method('log')->willReturnCallback(
 			static function (...$arguments) use (&$calls): void {
 				$calls[] = ['log', $arguments];
 			}
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
 		$controller = new BrandFormController(

@@ -23,17 +23,18 @@ use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
 /**
  * Pins the `API-Version` header, the deprecation of unversioned paths and the
  * problem details shape of API errors.
- *
- * @covers \OCA\Thematiq\Middleware\ApiContractMiddleware
- * @uses   \OCA\Thematiq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Thematiq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Thematiq\Middleware\ApiContractMiddleware::class)]
+#[UsesClass(\OCA\Thematiq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Thematiq\Middleware\Support\StandardProtocolPaths::class)]
 class ApiContractMiddlewareTest extends TestCase {
 
 	/**
@@ -45,10 +46,10 @@ class ApiContractMiddlewareTest extends TestCase {
 	 * @return Response The decorated response.
 	 */
 	private function decorate(string|false $path, Response $response): Response {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getPathInfo')->willReturn($path);
 		$request->method('getRequestUri')->willReturn('/index.php' . (string)$path . '?q=1');
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('1.2.3');
 
 		return (new ApiContractMiddleware(request: $request, appManager: $appManager))
@@ -186,9 +187,9 @@ class ApiContractMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnsplittablePathIsNoApiRequest(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getPathInfo')->willThrowException(new \Exception('no path'));
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->expects($this->never())->method('getAppVersion');
 
 		$response = (new ApiContractMiddleware(request: $request, appManager: $appManager))
@@ -204,10 +205,10 @@ class ApiContractMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testASuccessorWithoutAPrefixInTheUri(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getPathInfo')->willReturn('/apps/thematiq/api/things/7/parts');
 		$request->method('getRequestUri')->willReturn('/rewritten');
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('1.2.3');
 
 		$response = (new ApiContractMiddleware(request: $request, appManager: $appManager))

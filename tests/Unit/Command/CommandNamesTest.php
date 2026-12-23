@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Command;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
@@ -61,7 +62,7 @@ class CommandNamesTest extends TestCase {
 	 * @return void
 	 */
 	public function testInfoXmlRegistersCommands(): void {
-		$this->assertGreaterThanOrEqual(expected: 9, actual: count(self::commandClasses()));
+		$this->assertGreaterThanOrEqual(minimum: 9, actual: count(self::commandClasses()));
 	}//end testInfoXmlRegistersCommands()
 
 	/**
@@ -69,10 +70,10 @@ class CommandNamesTest extends TestCase {
 	 *
 	 * @param class-string<Command> $class The command class.
 	 *
-	 * @dataProvider commandClasses
 	 *
 	 * @return void
 	 */
+	#[DataProvider('commandClasses')]
 	public function testCommandIsNamedUnderThematiq(string $class): void {
 		$command = $this->instantiate(class: $class);
 
@@ -102,7 +103,7 @@ class CommandNamesTest extends TestCase {
 
 			$this->assertInstanceOf(expected: ReflectionNamedType::class, actual: $type);
 			$this->assertFalse(condition: $type->isBuiltin(), message: $class . ' needs a scalar ' . $parameter->getName());
-			$args[] = $this->createMock(originalClassName: $type->getName());
+			$args[] = $this->createMock(type: $type->getName());
 		}
 
 		$command = $reflection->newInstanceArgs($args);

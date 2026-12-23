@@ -113,12 +113,12 @@ final class OwnTokenControllerTest extends TestCase {
 		mkdir($this->appDir . '/css/systems/nldesign', 0777, true);
 		copy(\dirname(__DIR__, 3) . '/css/systems/nldesign/defaults.css', $this->appDir . '/css/systems/nldesign/defaults.css');
 		$this->stored = [];
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->stored[$key] ?? $default));
 		$config->method('setAppValue')->willReturnCallback(function (string $app, string $key, $value): void {
 			$this->stored[$key] = (string)$value;
 		});
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 		$parser = new CssParserService();
 		$records = new DeprecationRecords(config: $config);
@@ -133,7 +133,7 @@ final class OwnTokenControllerTest extends TestCase {
 			contrast: new ContrastService(),
 			parser: $parser,
 			appManager: $appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$this->overrides = new CustomOverridesService(
 			storage: new OverridesStorage(
@@ -143,7 +143,7 @@ final class OwnTokenControllerTest extends TestCase {
 			),
 			setContext: new OverridesSetContext(ownTokens: $this->ownTokens)
 		);
-		$this->audit = $this->createMock(originalClassName: ThemingAuditService::class);
+		$this->audit = $this->createMock(type: ThemingAuditService::class);
 	}//end setUp()
 
 	/**
@@ -163,7 +163,7 @@ final class OwnTokenControllerTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(array $params): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => ($params[$key] ?? $default));
 		return $request;
 	}//end request()
@@ -174,7 +174,7 @@ final class OwnTokenControllerTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function l10n(): IL10N {
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(type: IL10N::class);
 		$l->method('t')->willReturnArgument(0);
 		return $l;
 	}//end l10n()
@@ -398,8 +398,8 @@ final class OwnTokenControllerTest extends TestCase {
 
 		$catalog = new CatalogController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
-			tokenSetService: $this->createMock(originalClassName: TokenSetService::class),
+			request: $this->createMock(type: IRequest::class),
+			tokenSetService: $this->createMock(type: TokenSetService::class),
 			deprecations: $this->deprecations
 		);
 		$rows = $catalog->deprecations()->getData()['deprecations'];
@@ -501,7 +501,7 @@ final class OwnTokenControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStylesheetThatCannotBeWrittenIsA500(): void {
-		$overrides = $this->createMock(originalClassName: CustomOverridesService::class);
+		$overrides = $this->createMock(type: CustomOverridesService::class);
 		$overrides->method('rewriteAll')->willThrowException(new \RuntimeException('read-only'));
 		$this->audit->expects($this->never())->method('log');
 		$controller = new OwnTokenController(
