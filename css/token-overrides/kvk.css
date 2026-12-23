@@ -1451,12 +1451,14 @@ html {
 /* The brand block's two lines (board kvk/Header): the organisation 12px,
    the app's name 18px in the heading face and colour. */
 :root body:not(#body-login) #header .thematiq-brand__caption {
-	font-size: 12px;
+	--thematiq-brand-caption-size: 12px;
 }
 
 :root body:not(#body-login) #header .thematiq-brand__name {
+	--thematiq-brand-name-color: var(--kvk-basis-heading-color);
+
+	/* Brand: the app's name in the heading face. */
 	font-family: var(--kvk-basis-heading-font-family);
-	color: var(--kvk-basis-heading-color) !important;
 }
 
 #header .thematiq-user-chip .thematiq-user-chip__avatar {
