@@ -22,8 +22,6 @@ use OCA\Thematiq\Service\TokenSetService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 /**
  * A set written without a switch reaches Nextcloud's theme once, only while the theme follows the set.
@@ -128,22 +126,15 @@ class CoreThemingCatchUpTest extends TestCase {
 	}//end testBackToTheDefaultAfterASyncIsApplied()
 
 	/**
-	 * The job runs the catch-up, and a failure is logged rather than thrown into cron.
+	 * The job runs the catch-up.
 	 *
 	 * @return void
 	 */
-	public function testTheJobRunsTheCatchUpAndLogsAFailure(): void {
+	public function testTheJobRunsTheCatchUp(): void {
 		$service = $this->createMock(originalClassName: ActiveTokenSetService::class);
-		$service->expects($this->exactly(2))->method('catchUpNextcloud')->willReturnOnConsecutiveCalls(
-			[],
-			$this->throwException(new RuntimeException('theming locked'))
-		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$logger->expects($this->once())->method('warning');
-		$job = new CoreThemingCatchUpJob(time: $this->createMock(originalClassName: ITimeFactory::class), activeSet: $service, logger: $logger);
+		$service->expects($this->once())->method('catchUpNextcloud')->willReturn([]);
+		$job = new CoreThemingCatchUpJob(time: $this->createMock(originalClassName: ITimeFactory::class), activeSet: $service);
 
-		$run = new \ReflectionMethod($job, 'run');
-		$run->invoke($job, null);
-		$run->invoke($job, null);
-	}//end testTheJobRunsTheCatchUpAndLogsAFailure()
+		(new \ReflectionMethod($job, 'run'))->invoke($job, null);
+	}//end testTheJobRunsTheCatchUp()
 }//end class

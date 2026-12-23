@@ -23,7 +23,6 @@ namespace OCA\Thematiq\BackgroundJob;
 use OCA\Thematiq\Service\ActiveTokenSetService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
-use Psr\Log\LoggerInterface;
 
 /**
  * Every five minutes: when Nextcloud's theme follows the set and the active set was written without a switch (an
@@ -45,34 +44,29 @@ class CoreThemingCatchUpJob extends TimedJob {
 	 *
 	 * @param ITimeFactory $time The time factory required by the parent Job class.
 	 * @param ActiveTokenSetService $activeSet The active set and Nextcloud's theme following it.
-	 * @param LoggerInterface $logger The logger.
+	 *
+	 * @spec openspec/changes/core-theming-catch-up/specs/first-time-setup/spec.md#requirement-a-set-written-into-app-config-reaches-nextclouds-theme
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		private readonly ActiveTokenSetService $activeSet,
-		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: self::INTERVAL_SECONDS);
 	}//end __construct()
 
 	/**
-	 * Run the job; a failure is logged and never escapes into cron.
+	 * Run the job. A failure reaches Nextcloud's job runner, which logs it and runs the job again next interval.
 	 *
 	 * @param mixed $argument Unused; TimedJob does not pass an argument here.
 	 *
 	 * @return void
 	 *
+	 * @spec openspec/changes/core-theming-catch-up/specs/first-time-setup/spec.md#requirement-a-set-written-into-app-config-reaches-nextclouds-theme
+	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) - required by the abstract Job::run() signature
 	 */
 	protected function run($argument): void {
-		try {
-			$this->activeSet->catchUpNextcloud();
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'thematiq CoreThemingCatchUpJob failed: ' . $e->getMessage(),
-				['exception' => $e]
-			);
-		}
+		$this->activeSet->catchUpNextcloud();
 	}//end run()
 }//end class
