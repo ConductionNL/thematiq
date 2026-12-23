@@ -444,9 +444,11 @@ body {
 }
 
 :root body#body-login .guest-box .thematiq-login-intro__title {
+	--thematiq-login-title-font-weight: 600;
+	--thematiq-login-title-letter-spacing: -0.01em;
+
+	/* Brand: the title in the workplace ink. */
 	color: var(--frankendesk-workplace-ink) !important;
-	font-weight: 600 !important;
-	letter-spacing: -0.01em;
 }
 
 :root body#body-login .thematiq-login-intro__subtitle,

@@ -1427,10 +1427,12 @@ body#body-login .input-field__input:focus-visible,
 }
 
 :root body#body-login .guest-box .thematiq-login-intro__title {
+	--thematiq-login-title-font-size: 24px;
+	--thematiq-login-title-font-weight: 600;
+	--thematiq-login-title-line-height: 32px;
+
+	/* Brand: the title in navy. */
 	color: var(--officeeu-color-navy) !important;
-	font-size: 24px !important;
-	font-weight: 600 !important;
-	line-height: 32px !important;
 }
 
 :root body#body-login .thematiq-login-intro__subtitle {
