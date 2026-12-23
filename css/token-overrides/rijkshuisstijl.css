@@ -794,25 +794,20 @@ html {
 	.app-menu__popover-base
 	.app-menu__grid[data-thematiq-app-menu]
 	> a.app-item {
-	display: flex !important;
-	flex-direction: column;
-	align-items: center;
-	justify-content: flex-start;
-	gap: 6px;
-	min-height: 0;
-	padding: 16px 10px 14px !important;
-	border: 1px solid var(--rijkshuisstijl-color-cool-grey-300);
-	border-radius: 0;
-	background: var(--color-main-background);
-	text-align: center;
-}
+	/* Shape: the shared stacked tile in css/app-menu.css reads these. */
+	--thematiq-app-menu-tile-display: flex;
+	--thematiq-app-menu-tile-direction: column;
+	--thematiq-app-menu-tile-align: center;
+	--thematiq-app-menu-tile-justify: flex-start;
+	--thematiq-app-menu-tile-gap: 6px;
+	--thematiq-app-menu-tile-min-height: 0;
+	--thematiq-app-menu-tile-padding: 16px 10px 14px;
+	--thematiq-app-menu-tile-radius: 0;
+	--thematiq-app-menu-tile-text-align: center;
 
-:root
-	body:not(#x):not(#y)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item[data-thematiq-folded] {
-	display: none !important;
+	/* Brand: the card's line and ground. */
+	border: 1px solid var(--rijkshuisstijl-color-cool-grey-300);
+	background: var(--color-main-background);
 }
 
 :root
