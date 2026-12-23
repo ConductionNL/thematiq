@@ -119,6 +119,7 @@ Boards: TqSetupWelcome, TqSetupHouseStyle.
 - THEN the welcome screen MUST open again
 
 #### Scenario: Skip keeps Nextcloud as it is
+@e2e exclude covered by tests/Unit/Service/SetupActionsTest.php::testSkipChangesNothingElse and tests/Unit/Service/SetupStatusServiceTest.php::testCompletedAndSkippedAreTheStoredRecords (phpunit): skip stores only setup.skipped, and a skipped instance is no longer due
 - GIVEN the welcome screen is open on an instance with no thematiq configuration
 - WHEN the administrator presses "Skip, keep Nextcloud as it is"
 - THEN the wizard MUST close and no token set, login or menu value MUST be stored
@@ -239,6 +240,7 @@ Board: TqSetupTheming.
 - THEN Nextcloud's primary colour, logo and favicon MUST be the set's
 
 #### Scenario: Off leaves Nextcloud's theme alone
+@e2e exclude covered by tests/Unit/Service/SetupActionsTest.php::testTheSwitchOffSaysNextcloudKeepsItsTheme (phpunit): the switch off never calls the core sync and stores core_theming_follows_set 0
 - GIVEN the Nextcloud theme step is open
 - WHEN the administrator turns the switch off and presses Apply
 - THEN Nextcloud's theming values MUST be unchanged
@@ -252,6 +254,7 @@ Board: TqSetupTheming.
 - THEN the total MUST stay 6
 
 #### Scenario: A later change of set follows
+@e2e exclude covered by tests/Unit/Command/ThemeCommandsTest.php::testAPlainSwitchFollowsInNextcloudWhenItFollows (phpunit): with core_theming_follows_set 1 the switch syncs the set into Nextcloud once
 - GIVEN `core_theming_follows_set` is `1`
 - WHEN an operator runs `occ thematiq:theme:set rijkshuisstijl`
 - THEN Nextcloud's primary colour MUST be the Rijkshuisstijl's
@@ -317,6 +320,7 @@ Board: TqSetupAppMenu, without its Style row (Ruben, 27 November 2026).
 - AND a user who is not an administrator MUST see the workplace top bar with the workplace apps menu
 
 #### Scenario: The menu off keeps Nextcloud's own menu
+@e2e exclude covered by tests/Unit/Service/SetupActionsTest.php::testTheMenuOffStoresClassicAlone (phpunit): menu.style classic, no columns, header_style untouched
 - GIVEN the apps menu step is open and the active `header_style` is `nextcloud`
 - WHEN the administrator turns "Use the Thematiq apps menu" off and presses Apply
 - THEN the administrator's `menu.style` default MUST be classic

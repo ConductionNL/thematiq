@@ -13,12 +13,14 @@ Provides a complete, audited mapping between all Nextcloud CSS custom properties
 The system MUST account for every CSS custom property in the generated Nextcloud variable inventory, covering the theming app's vocabulary, the properties Nextcloud's shipped code reads, and the Conduction `--cn-*` layer.
 
 #### Scenario: All Nextcloud variables are accounted for
+@e2e exclude covered by tests/vitest/nextcloudVariableInventory.spec.js::gives every inventory entry a status and tests/vitest/nextcloudVariableInventory.spec.js::uses only the three statuses and tests/vitest/nextcloudVariableInventory.spec.js::gives every excluded entry a reason (vitest)
 - GIVEN the inventory lists every custom property of the supported Nextcloud release
 - WHEN `npm run test:inventory` runs
 - THEN every entry MUST have a status of `mapped`, `settable` or `excluded`
 - AND every `excluded` entry MUST carry a reason
 
 #### Scenario: New Nextcloud variable is added upstream
+@e2e exclude covered by tests/vitest/nextcloudVariableInventory.spec.js::gives every inventory entry a status and tests/vitest/nextcloudVariableInventory.spec.js::holds no status for a name the inventory does not know (vitest)
 - GIVEN Nextcloud adds a new CSS custom property in a future release
 - WHEN the inventory is regenerated from that release
 - THEN `npm run test:inventory` MUST fail until the new property has a status

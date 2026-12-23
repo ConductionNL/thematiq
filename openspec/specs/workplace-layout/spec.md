@@ -16,11 +16,13 @@ bundle MUST carry it as `config.layoutOptions.headerStyle`. The style `hairline`
 `css/header-workplace.css`, with `css/header-hairline.css` right after it, under the same condition.
 
 #### Scenario: Zuiddrecht wears the workplace bar
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testZuiddrechtWearsTheWorkplaceBarWithNothingStored (phpunit)
 - GIVEN no stored choice and the active set `zuiddrecht`
 - WHEN the stylesheets are resolved
 - THEN `header-workplace` MUST be among them, after `workplace-layout`
 
 #### Scenario: The workplace bar needs the light layout
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testTheWorkplaceHeaderNeedsTheLightLayout (phpunit)
 - GIVEN the header style `workplace`
 - WHEN the workplace layout resolves to `default`
 - THEN `header-workplace` MUST NOT be emitted
