@@ -219,6 +219,23 @@ final class AppMenuSettingsControllerTest extends TestCase {
 	}//end testAPersonsTitlesAreRefused()
 
 	/**
+	 * The administrator's Show titles in the top bar is stored as the app value, on and off.
+	 *
+	 * @spec openspec/specs/menu-labels/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheAdministratorStoresTheTopBarTitlesSwitchOnAndOff(): void {
+		$on = $this->controller(uid: 'root', admin: true)->saveDefaults(settings: ['topBarTitles' => true]);
+		$this->assertSame(expected: 200, actual: $on->getStatus());
+		$this->assertSame(expected: 'true', actual: $this->app['menu.topBarTitles']);
+
+		$off = $this->controller(uid: 'root', admin: true)->saveDefaults(settings: ['topBarTitles' => false]);
+		$this->assertSame(expected: 200, actual: $off->getStatus());
+		$this->assertSame(expected: 'false', actual: $this->app['menu.topBarTitles']);
+	}//end testTheAdministratorStoresTheTopBarTitlesSwitchOnAndOff()
+
+	/**
 	 * A person saves both create switches as their own keys; the former key is refused with 400.
 	 * Opening Menu settings moves an administrator's former create switch into both new ones.
 	 *

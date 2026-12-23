@@ -1191,15 +1191,14 @@ body {
  * sheet set them larger, the hairline bar semibold in the text grey. */
 :root body:not(#body-login) #header .thematiq-brand__caption {
 	--nldesign-color-on-surface: var(--frankendesk-workplace-subtle);
-
-	color: var(--frankendesk-workplace-subtle) !important;
-	font-size: 12px !important;
+	--thematiq-brand-caption-color: var(--frankendesk-workplace-subtle);
+	--thematiq-brand-caption-size: 12px;
 }
 
 :root body:not(#body-login) #header .thematiq-brand__name {
-	color: var(--frankendesk-workplace-ink) !important;
-	font-size: 17px !important;
-	font-weight: 700 !important;
+	--thematiq-brand-name-color: var(--frankendesk-workplace-ink);
+	--thematiq-brand-name-size: 17px;
+	--thematiq-brand-name-weight: 700;
 }
 
 /* The bar's start as board Header pads it: the logo 24px from the window's

@@ -583,6 +583,7 @@ The required semantic tokens are exactly:
 ```
 
 #### Scenario: A set that declares the full required vocabulary is complete
+@e2e exclude covered by tests/Unit/Service/TokenSetVocabularyAuditServiceTest.php::testTheShippedAmsterdamSetIsComplete (phpunit)
 - GIVEN `css/tokens/amsterdam.css` declares all 26 required semantic tokens
 - AND every `--nldesign-*` name it declares is declared or read by some CSS layer under `css/`
 - AND its `--nldesign-color-primary` normalises to the same hex as `token-sets.json`'s
@@ -651,6 +652,7 @@ The required semantic tokens are exactly:
 - AND a manifest entry with no `theming.primary_color` MUST NOT produce a mismatch either
 
 #### Scenario: A set whose design system reads no `--nldesign-*` name is not auditable
+@e2e exclude covered by tests/Unit/Service/TokenSetVocabularyAuditServiceTest.php::testASetOnTheStockDesignSystemIsNotAuditableAndNeverFails and ::testOwnVocabularySystemIsAuditedAgainstItsOwnNames (phpunit)
 - GIVEN a set whose `design_system` is `none` (stock Nextcloud, no stylesheet)
 - WHEN the set is audited
 - THEN `auditable` MUST be false
