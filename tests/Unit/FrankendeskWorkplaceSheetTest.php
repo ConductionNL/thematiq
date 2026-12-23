@@ -104,7 +104,8 @@ class FrankendeskWorkplaceSheetTest extends TestCase {
 			expected: 2,
 			actual: substr_count(haystack: $sheet, needle: "--frankendesk-workplace-emblem: url('../../img/logos/frankendesk-emblem-white.svg');")
 		);
-		foreach (['--frankendesk-workplace-ground: #161616;', '--frankendesk-workplace-card: #1e1e1e;', '--frankendesk-workplace-link: #8585f6;'] as $role) {
+		$roles = ['--frankendesk-workplace-ground: #161616;', '--frankendesk-workplace-card: #1e1e1e;', '--frankendesk-workplace-link: #8585f6;'];
+		foreach ($roles as $role) {
 			$this->assertSame(expected: 2, actual: substr_count(haystack: $sheet, needle: $role), message: $role);
 		}
 	}//end testBothDarkScopesWearTheWhiteEmblemAndTheDsfrDarkRoles()
