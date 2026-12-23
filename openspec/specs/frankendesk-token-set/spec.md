@@ -274,6 +274,7 @@ light violet under a violet edge with a white icon ground. The external systems 
 The rules MUST be in `css/token-overrides/frankendesk.css` and the glyphs in the set's `app_menu.app_icons`.
 
 #### Scenario: Apps are cards
+@e2e exclude covered by tests/Unit/FrankendeskHeaderSheetTest.php::testAnAppTileIsAHairlineSquareColumn and tests/Unit/FrankendeskHeaderSheetTest.php::testTheIconGroundIsFortyFourSquareInASquarePanel (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the app tile rules are read
 - THEN a tile MUST be a column with 14px 10px 12px padding, a 1px line, square corners and a 44px icon ground
@@ -657,6 +658,7 @@ it `18px !important`), and the pinned-app rules MUST carry `#header:not(#x)` so 
 `css/header-hairline.css`, which loads later with the same selectors.
 
 #### Scenario: The bar's start and the pins
+@e2e exclude covered by tests/Unit/FrankendeskHeaderSheetTest.php::testTheBarStartsTwentyFourPixelsInOnWideScreens and tests/Unit/FrankendeskHeaderSheetTest.php::testEveryPinRuleOutranksTheHairlineSheet (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the bar's media rule and the pin rules are read
 - THEN `padding-inline-start` MUST be `24px` and important, and the pin rules MUST end in
@@ -769,6 +771,7 @@ border but a 2px underline in `--frankendesk-workplace-field-edge`, square corne
 that outranks `css/header-hairline.css`'s field rule, and the search menu MUST be at most 394px wide.
 
 #### Scenario: The search field
+@e2e exclude covered by tests/Unit/FrankendeskHeaderSheetTest.php::testTheSearchFieldIsTheBoardField and tests/Unit/FrankendeskHeaderSheetTest.php::testTheSearchMenuIsAtMostBoardWidth (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the header search rules are read
 - THEN the field rule's selector MUST contain `#header:not(#x)` and set `background-color`
