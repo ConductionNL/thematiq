@@ -193,11 +193,8 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 	 * @return bool True when the set has a token file.
 	 */
 	private function hasTokenFile(string $appPath, mixed $set): bool {
-		if (is_array($set) === false || is_string($set['id'] ?? null) === false) {
-			return false;
-		}
-
-		return is_file($appPath . '/css/tokens/' . $set['id'] . '.css') === true;
+		// A manifest entry that is not an array has no 'id' to read, so the one check covers both.
+		return is_string($set['id'] ?? null) === true && is_file($appPath . '/css/tokens/' . $set['id'] . '.css') === true;
 	}//end hasTokenFile()
 
 	/**
@@ -269,10 +266,8 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 	 * @return array{name: string, value: string, dark: string, source: string, paints: array<int, string>} The row.
 	 */
 	private function rowOf(TokenReferenceLayers $layers, string $name): array {
-		$source = 'defaults';
-		if (array_key_exists($name, $layers->own) === true) {
-			$source = 'this set';
-		}
+		// Declared by the set itself (true, index 1) or left to the defaults (false, index 0).
+		$source = ['defaults', 'this set'][(int)array_key_exists($name, $layers->own)];
 
 		return [
 			'name' => $name,
