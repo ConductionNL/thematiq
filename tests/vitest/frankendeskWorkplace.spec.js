@@ -1207,11 +1207,12 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 	it('draws every app as a white card under a hairline, 8px apart', () => {
 		expect(decls(`.app-menu__popover-base ${GRID}`).gap).toBe('8px')
 		const tile = decls(`${GRID} > a.app-item`)
-		expect(tile['flex-direction']).toBe('column')
-		expect(tile.padding).toBe('14px 10px 12px')
-		expect(tile.gap).toBe('6px')
+		// Shape as tokens: css/app-menu.css draws the stacked tile from them.
+		expect(tile['--thematiq-app-menu-tile-direction']).toBe('column')
+		expect(tile['--thematiq-app-menu-tile-padding']).toBe('14px 10px 12px')
+		expect(tile['--thematiq-app-menu-tile-gap']).toBe('6px')
 		expect(tile.border).toBe('1px solid var(--frankendesk-workplace-line)')
-		expect(tile['border-radius']).toBe('0')
+		expect(tile['--thematiq-app-menu-tile-radius']).toBe('0')
 		expect(tile.background).toBe('var(--frankendesk-workplace-card)')
 	})
 
