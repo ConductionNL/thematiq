@@ -214,6 +214,7 @@ The settings panel MUST include external links to relevant documentation with pr
 - AND the link text MUST read "Learn more about NL Design System" (localized) with an arrow indicator
 
 #### Scenario: Links open in new tab without security risk
+@e2e exclude covered by tests/Unit/Settings/AdminPanelTemplateTest.php::testEveryNewTabLinkIsNoopener (phpunit)
 - GIVEN the admin clicks any external link in the settings panel
 - WHEN the link opens
 - THEN `rel="noopener noreferrer"` MUST prevent the opened page from accessing `window.opener`
@@ -253,6 +254,7 @@ The admin settings MUST be implemented using vanilla PHP templates and vanilla J
 @e2e exclude no browser-observable behaviour: which template type and build tooling the page uses is an architecture rule read from the code.
 
 #### Scenario: Template is plain PHP
+@e2e exclude covered by tests/Unit/Settings/AdminPanelTemplateTest.php::testTheTemplateIsPlainPhpWithNoVueMountPoint (phpunit)
 - GIVEN the settings template at `templates/settings/admin.php`
 - WHEN the template is loaded
 - THEN it MUST use `script('nldesign', 'admin')` to load vanilla JS
@@ -261,6 +263,7 @@ The admin settings MUST be implemented using vanilla PHP templates and vanilla J
 - AND it MUST NOT use `<div id="app">` or Vue mounting points
 
 #### Scenario: XSS prevention via output escaping
+@e2e exclude covered by tests/Unit/Settings/AdminPanelTemplateTest.php::testTheTemplatePrintsNothingUnescaped and tests/Unit/Settings/AdminInitialStateTest.php::testTemplateShipsNoServerDataAttributes (phpunit)
 - GIVEN dynamic values are rendered in the template
 - WHEN server values are output into the template
 - THEN `p()` MUST be used for every individual value output (escapes HTML)
