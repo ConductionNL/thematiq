@@ -59,7 +59,9 @@ describe('shared login card rules read tokens', () => {
 	})
 
 	it('the submit button', () => {
-		const d = shared(".login-form button[type='submit']")
+		const d = shared(
+			".login-form :is(button[type='submit'], [data-login-form-submit])",
+		)
 		expect(d['border-radius']).toMatch(
 			/^var\(\s*--thematiq-login-button-radius,/,
 		)

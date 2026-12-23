@@ -760,6 +760,19 @@ html {
 	--thematiq-app-menu-title-color: var(--nldesign-color-primary);
 	--thematiq-app-menu-title-size: 24px;
 	--thematiq-app-menu-title-line-height: 1.25;
+	--thematiq-app-menu-title-row-end: 8px;
+	--thematiq-app-menu-section-fixed: 1;
+	--thematiq-app-menu-section-align: center;
+	--thematiq-app-menu-section-margin-start: 8px;
+	--thematiq-app-menu-section-margin-end: 0;
+	--thematiq-app-menu-section-ink: var(--rijkshuisstijl-color-cool-grey-700);
+	--thematiq-app-menu-section-size: 14px;
+	--thematiq-app-menu-section-line: 1;
+	--thematiq-app-menu-section-line-ink: var(--rijkshuisstijl-color-cool-grey-300);
+	--thematiq-app-menu-note-ink: var(--rijkshuisstijl-color-cool-grey-700);
+	--thematiq-app-menu-note-size: 14px;
+	--thematiq-app-menu-note-leading: normal;
+	--thematiq-app-menu-count-size: 16px;
 	--thematiq-app-menu-shadow: 0 12px 32px
 		color-mix(
 			in srgb,
@@ -909,58 +922,6 @@ html {
 	align-items: center;
 	justify-content: space-between;
 	gap: 12px;
-	margin-block-end: 8px;
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	:is(
-		.thematiq-app-menu__title-hint,
-		.thematiq-app-menu__note,
-		.thematiq-app-menu__count
-	) {
-	color: var(--rijkshuisstijl-color-cool-grey-700);
-	font-size: 14px;
-	line-height: normal;
-}
-
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__heading {
-	align-items: center;
-	margin-block: 8px 0;
-}
-
-:root
-	body:not(#x):not(#y)
-	.app-menu__popover-base
-	.thematiq-app-menu__heading
-	:is(h2, h3).thematiq-app-menu__title {
-	display: flex;
-	flex: 1;
-	align-items: center;
-	gap: 12px;
-	margin: 0 !important;
-	color: var(--rijkshuisstijl-color-cool-grey-700) !important;
-	font-size: 14px !important;
-	font-weight: 700 !important;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-	white-space: nowrap;
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.thematiq-app-menu__heading
-	:is(h2, h3).thematiq-app-menu__title::after {
-	content: '';
-	flex: 1;
-	height: 1px;
-	background: var(--rijkshuisstijl-color-cool-grey-300);
-}
-
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__count {
-	font-size: 16px;
 }
 
 /* 7e. The top bar, measured 4 Dec 2026 08:57 (workspace-demo run 47302080112):
