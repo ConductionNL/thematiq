@@ -498,6 +498,7 @@
 	--thematiq-nav-column-gap: 22px;
 	--thematiq-nav-inset: 10px;
 	--thematiq-nav-font-size: 15px;
+	--thematiq-nav-name-row: 42px;
 	/* Nextcloud's cards and panels (the Files list, settings sections, the
 	   dashboard panels, the Dossiq case page's cards) read the container
 	   radii: square, as every card in the set (Ruben, 5 Dec 2026: "everything
@@ -1088,11 +1089,6 @@ body .cn-files-browser .cn-files-browser__bar {
    label 42px into the row (kvk/Sidebar: icon glyph at 27, label at 57). */
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
 	font-weight: 400;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
-	font-size: 15px !important;
-	line-height: 42px !important;
 }
 
 /* The rule on the column's end sits on the navigation box itself, once:

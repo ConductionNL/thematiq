@@ -448,9 +448,7 @@ body:not(#body-login) {
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
-	font-size: 14px;
 	font-weight: inherit;
-	line-height: 34px;
 }
 
 :is(#content, #content-vue)
