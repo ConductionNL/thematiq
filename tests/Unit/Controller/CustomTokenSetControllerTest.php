@@ -324,6 +324,7 @@ class CustomTokenSetControllerTest extends TestCase {
 		$this->assertSame(expected: 422, actual: $response->getStatus());
 		$this->assertArrayHasKey(key: 'error', array: $response->getData());
 		$this->assertSame(expected: [], actual: $this->service->list());
+		$this->assertSame(expected: [], actual: $this->storedFiles());
 	}//end testUploadMalformedJsonReturns422()
 
 	/**
