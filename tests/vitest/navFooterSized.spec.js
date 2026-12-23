@@ -26,8 +26,15 @@ describe('navigation footer entries', () => {
 		it(`${set} opts in and keeps no footer-list rule of its own`, () => {
 			const css = read(`css/token-overrides/${set}.css`)
 			expect(css).toContain('--thematiq-nav-footer-sized: 1')
-			const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]*\.cn-app-nav__footer-list[^{}]*\{[^}]*\}/g) || []
-			const own = rules.filter((r) => /(^|\s)(height|min-height|line-height|font-size)\s*:/.test(r.split('{')[1]))
+			const rules =
+				css
+					.replace(/\/\*[\s\S]*?\*\//g, '')
+					.match(/[^{}]*\.cn-app-nav__footer-list[^{}]*\{[^}]*\}/g) || []
+			const own = rules.filter((r) =>
+				/(^|\s)(height|min-height|line-height|font-size)\s*:/.test(
+					r.split('{')[1],
+				),
+			)
 			expect(own).toEqual([])
 		})
 	}
