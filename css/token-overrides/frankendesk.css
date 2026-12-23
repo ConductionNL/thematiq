@@ -444,9 +444,11 @@ body {
 }
 
 :root body#body-login .guest-box .thematiq-login-intro__title {
+	--thematiq-login-title-font-weight: 600;
+	--thematiq-login-title-letter-spacing: -0.01em;
+
+	/* Brand: the title in the workplace ink. */
 	color: var(--frankendesk-workplace-ink) !important;
-	font-weight: 600 !important;
-	letter-spacing: -0.01em;
 }
 
 :root body#body-login .thematiq-login-intro__subtitle,
@@ -485,13 +487,14 @@ body {
 	> #alternative-logins
 	.button-vue {
 	--nldesign-color-on-surface: var(--frankendesk-workplace-button-text);
+	--thematiq-login-sso-radius: 0;
+	--thematiq-login-sso-font-size: 15px;
+	--thematiq-login-sso-font-weight: 500;
 
+	/* Brand: the button colours and the label flush with the icon. */
 	padding-inline: 0 !important;
-	border-radius: 0 !important;
 	background-color: var(--frankendesk-workplace-button) !important;
 	color: var(--frankendesk-workplace-button-text) !important;
-	font-size: 15px !important;
-	font-weight: 500 !important;
 }
 
 :root
@@ -536,12 +539,13 @@ body {
 	.login-form
 	button[type='submit'] {
 	--nldesign-color-on-surface: var(--frankendesk-workplace-link);
+	--thematiq-login-button-radius: 0;
+	--thematiq-login-button-font-weight: 500;
 
+	/* Brand: the outlined button in the link colour. */
 	border: 1px solid var(--frankendesk-workplace-link) !important;
-	border-radius: 0 !important;
 	background-color: var(--frankendesk-workplace-card) !important;
 	color: var(--frankendesk-workplace-link) !important;
-	font-weight: 500 !important;
 }
 
 :root
@@ -565,11 +569,13 @@ body {
 /* The fields (v2): the grey fill, no box, a 2px dark underline, square,
  * 48px on the sign-in card; labels 14px medium. */
 :root body#body-login .login-form .input-field__input {
-	height: 48px !important;
+	--thematiq-login-field-height: 48px;
+	--thematiq-login-field-radius: 0;
+
+	/* Brand: the underlined field. */
 	border-width: 0 0 2px !important;
 	border-style: solid !important;
 	border-color: var(--frankendesk-workplace-field-edge) !important;
-	border-radius: 0 !important;
 	background-color: var(--frankendesk-workplace-field) !important;
 	color: var(--frankendesk-workplace-ink) !important;
 }
@@ -1185,15 +1191,14 @@ body {
  * sheet set them larger, the hairline bar semibold in the text grey. */
 :root body:not(#body-login) #header .thematiq-brand__caption {
 	--nldesign-color-on-surface: var(--frankendesk-workplace-subtle);
-
-	color: var(--frankendesk-workplace-subtle) !important;
-	font-size: 12px !important;
+	--thematiq-brand-caption-color: var(--frankendesk-workplace-subtle);
+	--thematiq-brand-caption-size: 12px;
 }
 
 :root body:not(#body-login) #header .thematiq-brand__name {
-	color: var(--frankendesk-workplace-ink) !important;
-	font-size: 17px !important;
-	font-weight: 700 !important;
+	--thematiq-brand-name-color: var(--frankendesk-workplace-ink);
+	--thematiq-brand-name-size: 17px;
+	--thematiq-brand-name-weight: 700;
 }
 
 /* The bar's start as board Header pads it: the logo 24px from the window's

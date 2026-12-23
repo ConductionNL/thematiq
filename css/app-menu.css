@@ -1014,6 +1014,34 @@ body:not(#body-login) #header .thematiq-app-pins__name {
 	}
 }
 
+/* `--thematiq-pin-current-rail: 1` on `.thematiq-app-pins`: the open app's
+ * pin carries a rail along its foot, from `--thematiq-pin-current-rail-width`
+ * and `-rail-color`, with `-radius`, `-weight`, `-fill` and `-ink`. A hovered
+ * pin keeps the set's hover fill and ink, as before the rule was shared.
+ * `:not(#x)` outranks css/header-hairline.css's current pin. */
+@container style(--thematiq-pin-current-rail: 1) {
+	:root
+		body:not(#body-login)
+		#header:not(#x)
+		.thematiq-app-pins__pin[data-thematiq-pin][aria-current='page'] {
+		border-radius: var(
+			--thematiq-pin-current-radius,
+			var(--thematiq-pin-tab-radius, 0)
+		);
+		font-weight: var(--thematiq-pin-current-weight, 700);
+		box-shadow: inset 0 calc(-1 * var(--thematiq-pin-current-rail-width, 3px)) 0
+			var(--thematiq-pin-current-rail-color, var(--color-primary-element));
+	}
+
+	:root
+		body:not(#body-login)
+		#header:not(#x)
+		.thematiq-app-pins__pin[data-thematiq-pin][aria-current='page']:not(:hover) {
+		background: var(--thematiq-pin-current-fill, transparent);
+		color: var(--thematiq-pin-current-ink, var(--color-primary-element));
+	}
+}
+
 /* Below 1240px the brand block, four named pins, the search field and the
  * bar's end no longer fit in one row (REVIEW-THEMATIQ 16: the avatar ran off
  * the window at 1280px and under): a named pin draws its icon only, named by

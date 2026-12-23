@@ -167,12 +167,7 @@ final class CachedRuntimeFileStore implements RuntimeFileStore {
 		}
 
 		$exists = $this->store->exists(name: $name);
-		$answer = 0;
-		if ($exists === true) {
-			$answer = 1;
-		}
-
-		$cache->set($key, $answer, self::TTL);
+		$cache->set($key, (int)$exists, self::TTL);
 
 		return $exists;
 	}//end exists()

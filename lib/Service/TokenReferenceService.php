@@ -63,6 +63,14 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 	private const UNREAD = 'Tokens nothing reads (Tokens die niets leest)';
 
 	/**
+	 * The stylesheet of the generated HTML page.
+	 */
+	private const HTML_STYLE = '<style>body{font-family:sans-serif;color:#1a1a1a;background:#fff;margin:2em;line-height:1.5}'
+		. 'table{border-collapse:collapse;margin-bottom:2em}th,td{border:1px solid #767676;padding:4px 8px;text-align:left;vertical-align:top}'
+		. '.swatch{display:inline-block;width:1em;height:1em;border:1px solid #767676;vertical-align:middle}'
+		. 'summary{cursor:pointer;font-weight:bold}</style>';
+
+	/**
 	 * The notice every generated page starts with.
 	 *
 	 * @var string
@@ -185,11 +193,8 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 	 * @return bool True when the set has a token file.
 	 */
 	private function hasTokenFile(string $appPath, mixed $set): bool {
-		if (is_array($set) === false || is_string($set['id'] ?? null) === false) {
-			return false;
-		}
-
-		return is_file($appPath . '/css/tokens/' . $set['id'] . '.css') === true;
+		// A manifest entry that is not an array has no 'id' to read, so the one check covers both.
+		return is_string($set['id'] ?? null) === true && is_file($appPath . '/css/tokens/' . $set['id'] . '.css') === true;
 	}//end hasTokenFile()
 
 	/**
@@ -207,12 +212,6 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 		$id = (string)$set['id'];
 		$layers = $this->layersOf(appPath: $appPath, id: $id);
 
-		$groups = array_fill_keys(array_merge(array_keys(self::GROUPS), [self::UNREAD]), []);
-		foreach ($layers->names() as $name) {
-			$row = $this->rowOf(layers: $layers, name: $name);
-			$groups[$this->rowGroup(layers: $layers, row: $row)][] = $row;
-		}
-
 		return [
 			'id' => $id,
 			'name' => (string)($set['name'] ?? $id),
@@ -220,9 +219,26 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 			'inherited' => count(array_diff_key($layers->defaults, $layers->own)),
 			'contrast' => $this->contrastLine(appPath: $appPath, id: $id, theming: (array)($set['theming'] ?? [])),
 			'notes' => $this->notes->read(appPath: $appPath, id: $id),
-			'groups' => array_filter($groups),
+			'groups' => array_filter($this->groupedRows(layers: $layers)),
 		];
 	}//end model()
+
+	/**
+	 * The token rows of one set, bucketed by their group.
+	 *
+	 * @param TokenReferenceLayers $layers The set's layers.
+	 *
+	 * @return array<string, array<int, array<string, mixed>>> The rows per group, empty groups included.
+	 */
+	private function groupedRows(TokenReferenceLayers $layers): array {
+		$groups = array_fill_keys(array_merge(array_keys(self::GROUPS), [self::UNREAD]), []);
+		foreach ($layers->names() as $name) {
+			$row = $this->rowOf(layers: $layers, name: $name);
+			$groups[$this->rowGroup(layers: $layers, row: $row)][] = $row;
+		}
+
+		return $groups;
+	}//end groupedRows()
 
 	/**
 	 * The layers of one set: the defaults, its own and dark declarations, and what paints each token.
@@ -250,10 +266,8 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 	 * @return array{name: string, value: string, dark: string, source: string, paints: array<int, string>} The row.
 	 */
 	private function rowOf(TokenReferenceLayers $layers, string $name): array {
-		$source = 'defaults';
-		if (array_key_exists($name, $layers->own) === true) {
-			$source = 'this set';
-		}
+		// Declared by the set itself (true, index 1) or left to the defaults (false, index 0).
+		$source = ['defaults', 'this set'][(int)array_key_exists($name, $layers->own)];
 
 		return [
 			'name' => $name,
@@ -431,6 +445,25 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 			$cell = 'mdPlainValue';
 		}
 
+		$lines = $this->markdownHead(model: $model);
+		foreach ($model['groups'] as $heading => $rows) {
+			array_push($lines, '', '## ' . $heading, '', '| Token | Value | Dark mode | Source | Paints |', '|---|---|---|---|---|');
+			foreach ($rows as $row) {
+				$lines[] = $this->cells->markdownRow(row: $row, cell: $cell);
+			}
+		}
+
+		return implode("\n", $lines) . "\n";
+	}//end markdown()
+
+	/**
+	 * The Markdown page's head: notice, title, counts, contrast and notes.
+	 *
+	 * @param array<string, mixed> $model The resolved rows.
+	 *
+	 * @return list<string> The head lines.
+	 */
+	private function markdownHead(array $model): array {
 		$lines = [
 			self::GENERATED_NOTICE,
 			'',
@@ -444,15 +477,8 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 			array_push($lines, '', $model['notes']);
 		}
 
-		foreach ($model['groups'] as $heading => $rows) {
-			array_push($lines, '', '## ' . $heading, '', '| Token | Value | Dark mode | Source | Paints |', '|---|---|---|---|---|');
-			foreach ($rows as $row) {
-				$lines[] = $this->cells->markdownRow(row: $row, cell: $cell);
-			}
-		}
-
-		return implode("\n", $lines) . "\n";
-	}//end markdown()
+		return $lines;
+	}//end markdownHead()
 
 	/**
 	 * The HTML page.
@@ -488,10 +514,7 @@ class TokenReferenceService implements TokenReferenceServiceInterface {
 
 		return '<!DOCTYPE html>' . "\n" . '<html lang="en">' . "\n" . '<head>' . "\n" . '<meta charset="utf-8">' . "\n"
 			. '<title>' . $name . ' token reference</title>' . "\n"
-			. '<style>body{font-family:sans-serif;color:#1a1a1a;background:#fff;margin:2em;line-height:1.5}'
-			. 'table{border-collapse:collapse;margin-bottom:2em}th,td{border:1px solid #767676;padding:4px 8px;text-align:left;vertical-align:top}'
-			. '.swatch{display:inline-block;width:1em;height:1em;border:1px solid #767676;vertical-align:middle}'
-			. 'summary{cursor:pointer;font-weight:bold}</style>' . "\n" . '</head>' . "\n" . '<body>' . "\n" . '<main>' . "\n"
+			. self::HTML_STYLE . "\n" . '</head>' . "\n" . '<body>' . "\n" . '<main>' . "\n"
 			. '<h1>' . $name . '</h1>' . "\n"
 			. '<p>' . sprintf(
 				'Token set <code>%s</code>: %d declared by this set, %d from the defaults layer.',

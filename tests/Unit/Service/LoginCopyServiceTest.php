@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use Throwable;
 
 /**
  * The service resolves a set's `login` block and the administrator's
@@ -875,5 +876,58 @@ class LoginCopyServiceTest extends TestCase {
 
 		$this->assertArrayNotHasKey(key: 'hexWave', array: $copy);
 	}//end testAdministratorSwitchesTheHexWaveOff()
+
+	/**
+	 * The guest footer's script, with the emit seam counted: the layout answers, or the resolution throws.
+	 *
+	 * @param string|Throwable $layout The layout the set resolves to, or the failure to raise.
+	 *
+	 * @return int How many times the script was emitted.
+	 */
+	private function guestFooterEmits(string|Throwable $layout): int {
+		$emitted = 0;
+		$theming = $this->createMock(originalClassName: GroupThemingService::class);
+		$options = $this->createMock(originalClassName: LayoutOptionsService::class);
+		if ($layout instanceof Throwable) {
+			$theming->method('resolveTokenSetForRequest')->willThrowException($layout);
+		} else {
+			$theming->method('resolveTokenSetForRequest')->willReturn('some-set');
+			$options->method('workplaceLayout')->willReturn($layout);
+		}
+
+		$service = $this->getMockBuilder(className: LoginCopyService::class)
+			->setConstructorArgs([$this->sources(), $this->logger, $theming, $options])
+			->onlyMethods(['emitGuestFooterScript'])
+			->getMock();
+		$service->method('emitGuestFooterScript')->willReturnCallback(
+			function () use (&$emitted): void {
+				$emitted++;
+			}
+		);
+		$service->injectGuestFooter();
+
+		return $emitted;
+	}//end guestFooterEmits()
+
+	/**
+	 * The guest footer's script loads with the light layout and only then.
+	 *
+	 * @return void
+	 */
+	public function testTheGuestFooterScriptLoadsOnlyWithTheLightLayout(): void {
+		$this->assertSame(expected: 1, actual: $this->guestFooterEmits(layout: LayoutOptionsService::LAYOUT_LIGHT));
+		$this->assertSame(expected: 0, actual: $this->guestFooterEmits(layout: 'not-light'));
+	}//end testTheGuestFooterScriptLoadsOnlyWithTheLightLayout()
+
+	/**
+	 * A token set that cannot be resolved leaves the footer alone and logs a warning.
+	 *
+	 * @return void
+	 */
+	public function testTheGuestFooterFailsOpenWhenTheSetCannotBeResolved(): void {
+		$this->logger->expects($this->once())->method('warning');
+
+		$this->assertSame(expected: 0, actual: $this->guestFooterEmits(layout: new RuntimeException('no set')));
+	}//end testTheGuestFooterFailsOpenWhenTheSetCannotBeResolved()
 }//end class
 

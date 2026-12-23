@@ -116,15 +116,15 @@ html {
 }
 
 :root body:not(#body-login) #header .thematiq-brand__caption {
-	font-size: 12px;
+	--thematiq-brand-caption-size: 12px;
 }
 
 :root body:not(#body-login) #header .thematiq-brand__name {
-	font-size: 18px;
-	color: var(
+	--thematiq-brand-name-size: 18px;
+	--thematiq-brand-name-color: var(
 		--nldesign-component-heading-color,
 		var(--zuidwaard-color-navy)
-	) !important;
+	);
 }
 
 :root body:not(#body-login) #header .thematiq-app-pins {

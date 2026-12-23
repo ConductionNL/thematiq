@@ -270,13 +270,27 @@ class ApiContractMiddleware extends Middleware {
 			return null;
 		}
 
+		return array_merge($this->withDetail(problem: $problem, data: $data), $data);
+	}//end problemFor()
+
+	/**
+	 * The problem members with the error body's detail added when it has one.
+	 *
+	 * @param array<array-key,mixed> $problem The problem members so far.
+	 * @param array<array-key,mixed> $data The error body.
+	 *
+	 * @return array<array-key,mixed> The problem members.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md
+	 */
+	private function withDetail(array $problem, array $data): array {
 		$detail = $this->detailOf(data: $data);
 		if ($detail !== null) {
 			$problem['detail'] = $detail;
 		}
 
-		return array_merge($problem, $data);
-	}//end problemFor()
+		return $problem;
+	}//end withDetail()
 
 	/**
 	 * The HTTP reason phrase of an error status.

@@ -970,6 +970,12 @@ body .cn-files-browser .cn-files-browser__bar {
 	   Intranet). js/app-menu.js reads this; every other set keeps the open
 	   app's pin current. */
 	--thematiq-pin-current-on-named-page: none;
+	--thematiq-pin-current-rail: 1;
+	--thematiq-pin-current-fill: var(--kvk-basis-color-accent-1-bg-subtle);
+	--thematiq-pin-current-ink: var(--kvk-basis-color-accent-1-color-default);
+	--thematiq-pin-current-weight: 500;
+	--thematiq-pin-current-rail-width: 3px;
+	--thematiq-pin-current-rail-color: var(--kvk-basis-color-action-1-bg-default);
 
 	gap: 6px;
 }
@@ -980,13 +986,6 @@ body .cn-files-browser .cn-files-browser__bar {
 
 :root body:not(#body-login) #header .thematiq-app-pins__pin:hover {
 	background: var(--color-background-hover);
-}
-
-:root body:not(#body-login) #header .thematiq-app-pins__pin[aria-current='page'] {
-	background: var(--kvk-basis-color-accent-1-bg-subtle);
-	color: var(--kvk-basis-color-accent-1-color-default);
-	font-weight: 500;
-	box-shadow: inset 0 -3px 0 var(--kvk-basis-color-action-1-bg-default);
 }
 
 /* The other pins in the body ink (#343434), as the board draws them. The
@@ -1452,12 +1451,14 @@ html {
 /* The brand block's two lines (board kvk/Header): the organisation 12px,
    the app's name 18px in the heading face and colour. */
 :root body:not(#body-login) #header .thematiq-brand__caption {
-	font-size: 12px;
+	--thematiq-brand-caption-size: 12px;
 }
 
 :root body:not(#body-login) #header .thematiq-brand__name {
+	--thematiq-brand-name-color: var(--kvk-basis-heading-color);
+
+	/* Brand: the app's name in the heading face. */
 	font-family: var(--kvk-basis-heading-font-family);
-	color: var(--kvk-basis-heading-color) !important;
 }
 
 #header .thematiq-user-chip .thematiq-user-chip__avatar {
