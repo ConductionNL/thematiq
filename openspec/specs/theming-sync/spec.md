@@ -182,6 +182,7 @@ All image paths submitted to the theming sync API MUST be validated against path
 - THEN validation MUST fail with error `"Image file not found: img/logos/nonexistent.svg"`
 
 #### Scenario: Both image fields validated
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testValidateImagePathsRefusesTraversal and ::testValidateImagePathsRefusesDirectoriesOutsideTheAllowedTwo (phpunit)
 - GIVEN any request to `POST /apps/nldesign/settings/theming`
 - WHEN images are validated
 - THEN the system MUST check both `logo` and `background` parameters
@@ -194,12 +195,14 @@ applied a `background_color` MUST also set `backgroundMime` to `backgroundColor`
 request carries a `background` image (whose mime `applyImages()` writes afterwards).
 
 #### Scenario: Primary color applied
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testApplyColorsWritesOnlyWhatWasGiven (phpunit)
 - GIVEN a valid request with `primary_color: "#004699"`
 - WHEN `applyColors()` is called
 - THEN `ThemingDefaults::set('primary_color', '#004699')` MUST be called
 - AND `"primary_color"` MUST appear in the list of updated fields
 
 #### Scenario: Background color applied
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testApplyColorsRemovesTheDefaultBackgroundImage (phpunit)
 - GIVEN a valid request with `background_color: "#FFFFFF"` and no `background`
 - WHEN `applyColors()` is called
 - THEN `ThemingDefaults::set('background_color', '#FFFFFF')` MUST be called
@@ -214,12 +217,14 @@ request carries a `background` image (whose mime `applyImages()` writes afterwar
 - AND `applyImages()` MUST set it to the image's detected mime type
 
 #### Scenario: Multiple colors applied simultaneously
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testBothColoursInOneRequestAreWrittenAndReported (phpunit)
 - GIVEN a valid request with both `primary_color: "#004699"` and `background_color: "#FFFFFF"`
 - WHEN `applyColors()` is called
 - THEN both colors MUST be applied via `ThemingDefaults::set()`
 - AND both keys MUST appear in the updated list
 
 #### Scenario: Empty color ignored
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testAnEmptyColourIsNotWrittenOrReported (phpunit)
 - GIVEN a request where `primary_color` is empty or not set
 - WHEN `applyColors()` is called
 - THEN `ThemingDefaults::set()` MUST NOT be called for `primary_color`
@@ -275,6 +280,7 @@ Nextcloud reads the image through the `{key}Mime` app value rather than through 
 The app MUST provide an admin-only API endpoint that validates and applies theming changes in a defined order.
 
 #### Scenario: Successful theming update
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testASuccessfulApplyRecordsTheSyncedImageAndCountsIt (phpunit)
 - GIVEN the admin is authenticated
 - AND a valid request with `primary_color: "#154273"` and `logo: "img/logos/rijkshuisstijl.svg"`
 - WHEN `POST /apps/nldesign/settings/theming` is called
@@ -350,6 +356,7 @@ The theming sync endpoint MUST validate all inputs before applying any changes, 
 - AND only if both return `null` MUST `applyColors()` and `applyImages()` be called
 
 #### Scenario: Failed validation prevents all changes
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testAnInvalidColourIsRefusedBeforeAnythingIsApplied and ::testAnInvalidImagePathIsRefusedBeforeAnythingIsApplied (phpunit)
 - GIVEN color validation fails
 - WHEN the error response is returned
 - THEN no IConfig values MUST be modified

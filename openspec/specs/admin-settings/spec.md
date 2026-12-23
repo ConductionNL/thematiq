@@ -15,6 +15,7 @@ Defines the admin settings panel for the NL Design app. The settings panel is lo
 The admin settings panel MUST be registered in the Nextcloud Theming section with a defined priority.
 
 #### Scenario: Settings panel appears in admin area
+@e2e exclude covered by tests/Unit/Settings/AdminDelegationTest.php::testThePanelSitsInTheThemingSection (phpunit): the panel is in the theming section at priority 50
 - GIVEN the nldesign app is enabled
 - WHEN the admin navigates to Settings -> Administration -> Theming
 - THEN a "Thematiq" section MUST appear
@@ -136,17 +137,20 @@ The settings panel MUST include a preview box that shows the visual effect of th
 The settings panel MUST include a checkbox to toggle the hide slogan feature.
 
 #### Scenario: Checkbox reflects enabled state
+@e2e exclude covered by tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheHideSloganCheckboxFollowsItsSetting (phpunit)
 - GIVEN the hide slogan setting is enabled (value `'1'` in IConfig)
 - WHEN the settings panel loads
 - THEN the `#nldesign-hide-slogan` checkbox MUST be checked
 - AND the checkbox MUST have `class="checkbox"` for Nextcloud styling
 
 #### Scenario: Checkbox reflects disabled state
+@e2e exclude covered by tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheHideSloganCheckboxFollowsItsSetting (phpunit)
 - GIVEN the hide slogan setting is disabled (value `'0'` in IConfig)
 - WHEN the settings panel loads
 - THEN the `#nldesign-hide-slogan` checkbox MUST NOT be checked
 
 #### Scenario: Checkbox label text and accessibility
+@e2e exclude covered by tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheHideSloganLabelIsTranslatedAndAssociated (phpunit)
 - GIVEN the settings panel renders
 - THEN the checkbox label MUST read "Hide the Nextcloud slogan on the login page" (localized via `$l->t()`)
 - AND the label MUST have `for="nldesign-hide-slogan"` to associate with the input
@@ -168,11 +172,13 @@ MUST save at once through `POST /apps/thematiq/app-menu/defaults` with `{topBarT
 back. The change MUST be listed among the changes in this session.
 
 #### Scenario: Checkbox reflects enabled state (show Menu Labels Checkbox)
+@e2e exclude covered by tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheTopBarTitlesSwitchFollowsItsSetting (phpunit)
 - GIVEN the administrator's `menu.topBarTitles` is true
 - WHEN the settings panel loads
 - THEN "Show titles in the top bar" MUST be checked
 
 #### Scenario: Checkbox reflects disabled state (show Menu Labels Checkbox)
+@e2e exclude covered by tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheTopBarTitlesSwitchFollowsItsSetting (phpunit)
 - GIVEN no `menu.topBarTitles` is stored
 - WHEN the settings panel loads
 - THEN "Show titles in the top bar" MUST NOT be checked
@@ -208,6 +214,7 @@ The settings panel MUST include external links to relevant documentation with pr
 - AND the link text MUST read "Learn more about NL Design System" (localized) with an arrow indicator
 
 #### Scenario: Links open in new tab without security risk
+@e2e exclude covered by tests/Unit/Settings/AdminPanelTemplateTest.php::testEveryNewTabLinkIsNoopener (phpunit)
 - GIVEN the admin clicks any external link in the settings panel
 - WHEN the link opens
 - THEN `rel="noopener noreferrer"` MUST prevent the opened page from accessing `window.opener`
@@ -247,6 +254,7 @@ The admin settings MUST be implemented using vanilla PHP templates and vanilla J
 @e2e exclude no browser-observable behaviour: which template type and build tooling the page uses is an architecture rule read from the code.
 
 #### Scenario: Template is plain PHP
+@e2e exclude covered by tests/Unit/Settings/AdminPanelTemplateTest.php::testTheTemplateIsPlainPhpWithNoVueMountPoint (phpunit)
 - GIVEN the settings template at `templates/settings/admin.php`
 - WHEN the template is loaded
 - THEN it MUST use `script('nldesign', 'admin')` to load vanilla JS
@@ -255,6 +263,7 @@ The admin settings MUST be implemented using vanilla PHP templates and vanilla J
 - AND it MUST NOT use `<div id="app">` or Vue mounting points
 
 #### Scenario: XSS prevention via output escaping
+@e2e exclude covered by tests/Unit/Settings/AdminPanelTemplateTest.php::testTheTemplatePrintsNothingUnescaped and tests/Unit/Settings/AdminInitialStateTest.php::testTemplateShipsNoServerDataAttributes (phpunit)
 - GIVEN dynamic values are rendered in the template
 - WHEN server values are output into the template
 - THEN `p()` MUST be used for every individual value output (escapes HTML)
@@ -348,6 +357,7 @@ change that moves or renames the carrying element leaves the script parsing an
 empty string and rendering as though the server had sent nothing at all.
 
 #### Scenario: Token sets provided as initial state
+@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testEveryKeyTheScriptReadsIsProvided and ::testTemplateShipsNoServerDataAttributes (phpunit): tokenSets is published as initial state and the template carries no data-token-sets attribute
 - GIVEN the settings panel renders
 - WHEN `lib/Settings/Admin.php` builds the form
 - THEN it MUST call `provideInitialState('tokenSets', ...)` with the full token set array
@@ -355,6 +365,7 @@ empty string and rendering as though the server had sent nothing at all.
 - AND encoding MUST be left to the initial-state channel rather than to `p(json_encode(...))` in the template
 
 #### Scenario: Current token set provided as initial state
+@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testEveryKeyTheScriptReadsIsProvided and ::testTemplateShipsNoServerDataAttributes (phpunit): currentTokenSet is published as initial state and the template carries no data-current-token-set attribute
 - GIVEN the active token set is "amsterdam"
 - WHEN `lib/Settings/Admin.php` builds the form
 - THEN it MUST call `provideInitialState('currentTokenSet', 'amsterdam')`
