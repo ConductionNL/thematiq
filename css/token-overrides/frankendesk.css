@@ -2399,6 +2399,17 @@ html {
 	--thematiq-app-menu-title-margin: 0;
 	--thematiq-app-menu-title-color: var(--frankendesk-workplace-ink);
 	--thematiq-app-menu-title-size: 18px;
+	--thematiq-app-menu-title-row-end: 6px;
+	--thematiq-app-menu-section-fixed: 1;
+	--thematiq-app-menu-section-margin-start: 6px;
+	--thematiq-app-menu-section-pad: 18px;
+	--thematiq-app-menu-section-band: var(--frankendesk-workplace-band) top / 100%
+		var(--frankendesk-workplace-band-height) no-repeat;
+	--thematiq-app-menu-section-ink: var(--frankendesk-workplace-muted);
+	--thematiq-app-menu-section-size: 12px;
+	--thematiq-app-menu-section-tracking: 0.04em;
+	--thematiq-app-menu-note-ink: var(--frankendesk-workplace-muted);
+	--thematiq-app-menu-count-size: 14px;
 	--thematiq-app-menu-shadow:
 		0 8px 24px
 			color-mix(in srgb, var(--frankendesk-workplace-ink) 10%, transparent),
@@ -2602,45 +2613,6 @@ html {
 	.thematiq-app-menu__title-row
 	h2.thematiq-app-menu__apps-title {
 	letter-spacing: -0.01em;
-}
-
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row {
-	margin-block-end: 6px;
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.thematiq-app-menu__heading
-	:is(h2, h3).thematiq-app-menu__title {
-	color: var(--frankendesk-workplace-muted) !important;
-	font-size: 12px !important;
-	font-weight: 700 !important;
-	letter-spacing: 0.04em !important;
-	text-transform: uppercase;
-}
-
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__heading {
-	margin-block-start: 6px;
-	padding-block-start: 18px;
-	background: var(--frankendesk-workplace-band) top / 100%
-		var(--frankendesk-workplace-band-height) no-repeat;
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	:is(
-		.thematiq-app-menu__title-hint,
-		.thematiq-app-menu__note,
-		.thematiq-app-menu__count
-	) {
-	color: var(--frankendesk-workplace-muted);
-	font-size: 13px;
-}
-
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__count {
-	font-size: 14px;
 }
 
 /* The bell's glyph is a mask painted in its own `color`; the notifications

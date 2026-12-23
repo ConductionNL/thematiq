@@ -579,9 +579,13 @@ describe('the La Frankendesk header parts', () => {
 		expect(
 			decls(':root body:not(#body-login) .app-menu__popover-base'),
 		).not.toHaveProperty('--thematiq-app-menu-title-weight')
-		expect(decls(':is(h2, h3).thematiq-app-menu__title')['font-weight']).toBe(
-			'700',
+		// The systems heading is bold by the shared section default.
+		expect(read('css/app-menu.css').replace(/\s+/g, ' ')).toContain(
+			'font-weight: var(--thematiq-app-menu-section-weight, 700) !important;',
 		)
+		expect(
+			decls(':root body:not(#body-login) .app-menu__popover-base'),
+		).not.toHaveProperty('--thematiq-app-menu-section-weight')
 		expect(decls('> a.thematiq-app-menu__external .app-item__label').color).toBe(
 			'var(--frankendesk-workplace-ink)',
 		)
@@ -1241,16 +1245,25 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 	})
 
 	it('opens the systems under the tricolore band with a 12px capital heading', () => {
-		const heading = decls('.app-menu__popover-base .thematiq-app-menu__heading')
-		expect(heading.background).toBe(
+		// Token values; css/app-menu.css draws the heading (bold capitals).
+		const panel = decls(':root body:not(#body-login) .app-menu__popover-base')
+		expect(panel['--thematiq-app-menu-section-fixed']).toBe('1')
+		expect(panel['--thematiq-app-menu-section-band'].replace(/\s+/g, ' ')).toBe(
 			'var(--frankendesk-workplace-band) top / 100% var(--frankendesk-workplace-band-height) no-repeat',
 		)
-		const title = decls(
-			'.thematiq-app-menu__heading :is(h2, h3).thematiq-app-menu__title',
+		expect(panel['--thematiq-app-menu-section-pad']).toBe('18px')
+		expect(panel['--thematiq-app-menu-section-size']).toBe('12px')
+		expect(panel['--thematiq-app-menu-section-tracking']).toBe('0.04em')
+		expect(panel['--thematiq-app-menu-section-ink']).toBe(
+			'var(--frankendesk-workplace-muted)',
 		)
-		expect(title['font-size']).toBe('12px')
-		expect(title['font-weight']).toBe('700')
-		expect(title['text-transform']).toBe('uppercase')
+		const shared = read('css/app-menu.css').replace(/\s+/g, ' ')
+		expect(shared).toContain(
+			'@container style(--thematiq-app-menu-section-fixed: 1)',
+		)
+		expect(shared).toMatch(
+			/h3\.thematiq-app-menu__title \{[^}]*text-transform: uppercase/,
+		)
 	})
 
 	it('titles the menu "Apps" 18px bold', () => {
