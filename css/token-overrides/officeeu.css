@@ -1045,14 +1045,14 @@ body#body-login .input-field__input:focus-visible,
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-brand__caption {
-	color: var(--thematiq-bar-muted) !important;
-	font-size: 12px;
+	--thematiq-brand-caption-color: var(--thematiq-bar-muted);
+	--thematiq-brand-caption-size: 12px;
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-brand__name {
-	color: var(--officeeu-bar-ink) !important;
-	font-size: 17px;
-	font-weight: 700;
+	--thematiq-brand-name-color: var(--officeeu-bar-ink);
+	--thematiq-brand-name-size: 17px;
+	--thematiq-brand-name-weight: 700;
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-brand__divider,

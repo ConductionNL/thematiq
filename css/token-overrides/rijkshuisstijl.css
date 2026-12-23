@@ -492,18 +492,22 @@ html {
 
 :root body:not(#x):not(#y) #header .thematiq-brand__caption,
 :root body:not(#x):not(#y) #header .thematiq-brand__name {
-	color: var(--nldesign-color-primary) !important;
-	font-size: 14.4px;
+	--thematiq-brand-caption-color: var(--nldesign-color-primary);
+	--thematiq-brand-caption-size: 14.4px;
+	--thematiq-brand-name-color: var(--nldesign-color-primary);
+	--thematiq-brand-name-size: 14.4px;
+
 	line-height: 1.18;
 }
 
+/* Brand: the organisation first and semibold, as the Rijkshuisstijl lockup. */
 :root body:not(#body-login) #header .thematiq-brand__caption {
 	order: -1;
 	font-weight: 600;
 }
 
 :root body:not(#body-login) #header .thematiq-brand__name {
-	font-weight: 400;
+	--thematiq-brand-name-weight: 400;
 }
 
 :root body:not(#body-login) #header .thematiq-brand__divider {
