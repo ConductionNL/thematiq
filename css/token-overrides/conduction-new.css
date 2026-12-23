@@ -409,16 +409,18 @@
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-brand__caption {
-	color: var(--conduction-new-bar-muted) !important;
+	--thematiq-brand-caption-color: var(--conduction-new-bar-muted);
+	--thematiq-brand-caption-size: 11px;
+
+	/* Brand: the organisation in mono capitals. */
 	font-family: var(--conduction-typography-font-family-code);
-	font-size: 11px;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-brand__name {
-	color: var(--conduction-new-bar-ink) !important;
-	font-size: 17px;
+	--thematiq-brand-name-color: var(--conduction-new-bar-ink);
+	--thematiq-brand-name-size: 17px;
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-brand__divider,

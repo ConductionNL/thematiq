@@ -520,12 +520,16 @@ describe('the La Frankendesk header parts', () => {
 
 	it('sets the app name 17px bold in the ink and the organisation 12px subtle', () => {
 		const name = decls('#header .thematiq-brand__name')
-		expect(name['font-size']).toBe('17px')
-		expect(name['font-weight']).toBe('700')
-		expect(name.color).toBe('var(--frankendesk-workplace-ink)')
-		expect(decls('#header .thematiq-brand__caption').color).toBe(
+		expect(name['--thematiq-brand-name-size']).toBe('17px')
+		expect(name['--thematiq-brand-name-weight']).toBe('700')
+		expect(name['--thematiq-brand-name-color']).toBe(
+			'var(--frankendesk-workplace-ink)',
+		)
+		const caption = decls('#header .thematiq-brand__caption')
+		expect(caption['--thematiq-brand-caption-color']).toBe(
 			'var(--frankendesk-workplace-subtle)',
 		)
+		expect(caption['--thematiq-brand-caption-size']).toBe('12px')
 	})
 
 	it('draws the pinned apps 40px, the open one bold over a 2px blue line', () => {
