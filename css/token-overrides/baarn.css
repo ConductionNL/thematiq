@@ -141,6 +141,7 @@
 	--thematiq-nav-toggle-hidden: 1;
 	--thematiq-nav-inset: 10px;
 	--thematiq-nav-font-size: 15px;
+	--thematiq-nav-name-font-size: 14px;
 	--thematiq-nav-new-sized: 1;
 	--thematiq-nav-new-height: 42px;
 	--thematiq-nav-new-radius: 0;
@@ -324,9 +325,7 @@ body:not(#body-login) {
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
-	font-size: 14px !important;
 	font-weight: inherit;
-	line-height: 34px;
 }
 
 /* The entry you are on: the soft wash, its label and icon in the deep gold. */
