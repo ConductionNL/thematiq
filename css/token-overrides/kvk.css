@@ -1827,14 +1827,16 @@ body#body-login:not(#x):not(#y):not(#z)
 	) !important;
 	--nldesign-color-on-surface: var(--kvk-basis-color-action-1-color-default);
 
-	height: 50px !important;
-	min-height: 50px !important;
+	/* Shape: the shared sign-in button rule in workplace-login.css reads these. */
+	--thematiq-login-button-height: 50px;
+	--thematiq-login-button-radius: 4px;
+	--thematiq-login-button-font-size: 18px;
+	--thematiq-login-button-font-weight: 500;
+
+	/* Brand: the magenta outlined button. */
 	border: 1px solid var(--kvk-basis-color-action-1-border-default) !important;
-	border-radius: 4px !important;
 	background-color: var(--kvk-basis-color-action-1-inverse-bg-default) !important;
 	color: var(--kvk-basis-color-action-1-color-default) !important;
-	font-size: 18px !important;
-	font-weight: 500 !important;
 }
 
 body#body-login:not(#x):not(#y):not(#z)
