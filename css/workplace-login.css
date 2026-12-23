@@ -215,7 +215,10 @@ body#body-login .login-form .input-field__input {
 	padding: 0 12px !important;
 	border: 1px solid
 		var(--nldesign-color-border-dark, var(--color-border-maxcontrast)) !important;
-	border-radius: var(--border-radius-element, 8px) !important;
+	border-radius: var(
+		--thematiq-login-field-radius,
+		var(--border-radius-element, 8px)
+	) !important;
 	box-shadow: none !important;
 	font-size: 15px !important;
 }
@@ -246,9 +249,12 @@ body#body-login .login-form__fieldset {
 body#body-login .login-form button[type='submit'] {
 	height: var(--thematiq-login-button-height, 46px) !important;
 	min-height: var(--thematiq-login-button-height, 46px) !important;
-	border-radius: var(--border-radius-element, 8px) !important;
-	font-size: 15px !important;
-	font-weight: 600 !important;
+	border-radius: var(
+		--thematiq-login-button-radius,
+		var(--border-radius-element, 8px)
+	) !important;
+	font-size: var(--thematiq-login-button-font-size, 15px) !important;
+	font-weight: var(--thematiq-login-button-font-weight, 600) !important;
 }
 
 /* Their colour: the link colour, blue on Zuiddrecht (#3669A5, 5.64:1 on the

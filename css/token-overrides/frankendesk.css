@@ -538,12 +538,13 @@ body {
 	.login-form
 	button[type='submit'] {
 	--nldesign-color-on-surface: var(--frankendesk-workplace-link);
+	--thematiq-login-button-radius: 0;
+	--thematiq-login-button-font-weight: 500;
 
+	/* Brand: the outlined button in the link colour. */
 	border: 1px solid var(--frankendesk-workplace-link) !important;
-	border-radius: 0 !important;
 	background-color: var(--frankendesk-workplace-card) !important;
 	color: var(--frankendesk-workplace-link) !important;
-	font-weight: 500 !important;
 }
 
 :root
@@ -567,11 +568,13 @@ body {
 /* The fields (v2): the grey fill, no box, a 2px dark underline, square,
  * 48px on the sign-in card; labels 14px medium. */
 :root body#body-login .login-form .input-field__input {
-	height: 48px !important;
+	--thematiq-login-field-height: 48px;
+	--thematiq-login-field-radius: 0;
+
+	/* Brand: the underlined field. */
 	border-width: 0 0 2px !important;
 	border-style: solid !important;
 	border-color: var(--frankendesk-workplace-field-edge) !important;
-	border-radius: 0 !important;
 	background-color: var(--frankendesk-workplace-field) !important;
 	color: var(--frankendesk-workplace-ink) !important;
 }

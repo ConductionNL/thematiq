@@ -1449,7 +1449,8 @@ body#body-login .input-field__input:focus-visible,
 }
 
 :root body#body-login .login-form .input-field__input {
-	border-radius: 8px !important;
+	--thematiq-login-field-radius: 8px;
+
 	color: var(--officeeu-color-ink);
 	font-size: 15px;
 }
@@ -1465,9 +1466,9 @@ body#body-login .input-field__input:focus-visible,
 }
 
 :root body#body-login .login-form button[type='submit'] {
-	border-radius: 8px !important;
-	font-size: 16px !important;
-	font-weight: 600 !important;
+	--thematiq-login-button-radius: 8px;
+	--thematiq-login-button-font-size: 16px;
+	--thematiq-login-button-font-weight: 600;
 }
 
 :root body#body-login .login-box__wrapper > #lost-password {

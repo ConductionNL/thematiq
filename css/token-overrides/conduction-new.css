@@ -1063,10 +1063,12 @@
 
 :root body#body-login .login-form .input-field__input {
 	min-height: 48px;
+	/* The radius holds in every state (the shared rule is !important), so
+	   the focus ring drawn 2px outside the field follows the same 6px curve
+	   at every corner. */
+	--thematiq-login-field-radius: 6px;
+
 	border: 1px solid var(--c-cobalt-300);
-	/* !important: the radius holds in every state, so the focus ring drawn
-	   2px outside the field follows the same 6px curve at every corner. */
-	border-radius: 6px !important;
 }
 
 :root body#body-login .login-form button[type='submit'] {
