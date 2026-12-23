@@ -138,4 +138,29 @@ class FrankendeskWorkplaceSheetTest extends TestCase {
 			string: $this->sheet()
 		);
 	}//end testTheSheetNeverSetsTheCaptionToTheSlogan()
+
+	/**
+	 * The header parts: the app name 17px bold, the organisation 12px subtle, the bell square and
+	 * in the text colour, the user's name weight 500 and the avatar's initials on the active tint.
+	 *
+	 * @return void
+	 */
+	public function testTheHeaderPartsDeclareTheBoardValues(): void {
+		$name = $this->block(selectorPattern: '#header \.cn-brand-bar__name');
+		$this->assertStringContainsString(needle: 'font-size: 17px', haystack: $name);
+		$this->assertStringContainsString(needle: 'font-weight: 700', haystack: $name);
+
+		$caption = $this->block(selectorPattern: '#header \.cn-brand-bar__caption');
+		$this->assertStringContainsString(needle: 'font-size: 12px', haystack: $caption);
+		$this->assertStringContainsString(needle: 'color: var(--frankendesk-workplace-subtle)', haystack: $caption);
+
+		$sheet = $this->sheet();
+		$this->assertStringContainsString(needle: '--thematiq-bell-radius: 0;', haystack: $sheet);
+		$this->assertStringContainsString(needle: '--thematiq-bell-ink: var(--frankendesk-workplace-text);', haystack: $sheet);
+
+		$this->assertStringContainsString(needle: 'font-weight: 500', haystack: $this->block(selectorPattern: '#header \.thematiq-user-chip__name'));
+		$avatar = $this->block(selectorPattern: '#header \.thematiq-user-chip__avatar');
+		$this->assertStringContainsString(needle: 'background-color: var(--frankendesk-workplace-soft)', haystack: $avatar);
+		$this->assertStringContainsString(needle: 'color: var(--frankendesk-workplace-link)', haystack: $avatar);
+	}//end testTheHeaderPartsDeclareTheBoardValues()
 }//end class

@@ -285,6 +285,7 @@ The rules MUST be in `css/token-overrides/frankendesk.css` and the glyphs in the
 - THEN every app id MUST have an `app_icons` entry with stroke 1.6
 
 #### Scenario: The bell glyph is in the text colour
+@e2e exclude covered by tests/Unit/FrankendeskWorkplaceSheetTest.php::testTheHeaderPartsDeclareTheBoardValues (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the bell icon rule is read
 - THEN its colour MUST be the set's text token
@@ -370,6 +371,7 @@ name MUST be weight 500 with the avatar's initials in `--frankendesk-workplace-l
 `--frankendesk-workplace-active`. The rules MUST be in `css/token-overrides/frankendesk.css`.
 
 #### Scenario: The header parts follow the board
+@e2e exclude covered by tests/Unit/FrankendeskWorkplaceSheetTest.php::testTheHeaderPartsDeclareTheBoardValues (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the header rules are read
 - THEN they MUST declare the values above
