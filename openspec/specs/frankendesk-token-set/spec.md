@@ -183,6 +183,7 @@ in both dark scopes, 34 by 30px. The shipped dark logo and dark emblem MUST draw
 page, other than the stitch drawn on the frames.
 
 #### Scenario: The dark bar draws the white emblem
+@e2e exclude covered by tests/Unit/FrankendeskWorkplaceSheetTest.php::testBothDarkScopesWearTheWhiteEmblemAndTheDsfrDarkRoles and tests/Unit/FrankendeskWorkplaceSheetTest.php::testBothBrandRulesDrawTheWorkplaceEmblemFirstAtTheBoardSize (phpunit)
 - GIVEN the system dark preference scope of `css/token-overrides/frankendesk.css`
 - WHEN `--frankendesk-workplace-emblem` is read
 - THEN it MUST name `frankendesk-emblem-white.svg`
@@ -199,6 +200,7 @@ With the `frankendesk` set active, every focused link, button and field MUST sho
 `--nldesign-focus-ring-color` (`#0a76f6` in light and dark) outside a 2px gap in the card colour.
 
 #### Scenario: The ring
+@e2e exclude covered by tests/Unit/FrankendeskWorkplaceSheetTest.php::testTheFocusRingIsTwoPixelsWithACardColouredGap (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the `:focus-visible` rule is read
 - THEN its box-shadow MUST be `0 0 0 2px var(--frankendesk-workplace-card), 0 0 0 4px var(--nldesign-focus-ring-color, #0a76f6)`
@@ -211,6 +213,7 @@ divider, MUST draw the bar 68px with the row under the band, and MUST restate `-
 Sans first and without Marianne.
 
 #### Scenario: The bar opens with the band
+@e2e exclude covered by tests/Unit/FrankendeskWorkplaceSheetTest.php::testTheBarOpensWithTheBand (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the `#header::after` rule is read
 - THEN it MUST draw `--frankendesk-workplace-band` from the bar's top edge, `--frankendesk-workplace-band-height` high
@@ -233,11 +236,13 @@ brand bar) MUST draw the set's emblem without the wordmark, 36px high as board H
 be the theming name. The rules MUST be in `css/token-overrides/frankendesk.css`.
 
 #### Scenario: The logo is the emblem alone
+@e2e exclude covered by tests/Unit/FrankendeskWorkplaceSheetTest.php::testBothBrandRulesDrawTheWorkplaceEmblemFirstAtTheBoardSize (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the brand block logo rules are read
 - THEN both `::before` rules MUST draw the set's emblem (`--nldesign-emblem-url`) 41px wide and 36px high
 
 #### Scenario: The caption is the theming name
+@e2e exclude covered by tests/Unit/FrankendeskWorkplaceSheetTest.php::testTheSheetNeverSetsTheCaptionToTheSlogan (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the sheet is read
 - THEN it MUST NOT set `--thematiq-brand-caption: slogan`
@@ -280,6 +285,7 @@ The rules MUST be in `css/token-overrides/frankendesk.css` and the glyphs in the
 - THEN every app id MUST have an `app_icons` entry with stroke 1.6
 
 #### Scenario: The bell glyph is in the text colour
+@e2e exclude covered by tests/Unit/FrankendeskWorkplaceSheetTest.php::testTheHeaderPartsDeclareTheBoardValues (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the bell icon rule is read
 - THEN its colour MUST be the set's text token
@@ -365,6 +371,7 @@ name MUST be weight 500 with the avatar's initials in `--frankendesk-workplace-l
 `--frankendesk-workplace-active`. The rules MUST be in `css/token-overrides/frankendesk.css`.
 
 #### Scenario: The header parts follow the board
+@e2e exclude covered by tests/Unit/FrankendeskWorkplaceSheetTest.php::testTheHeaderPartsDeclareTheBoardValues (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the header rules are read
 - THEN they MUST declare the values above
@@ -379,6 +386,7 @@ With the `frankendesk` set active on a screen wider than 512px, the header's log
 window's start edge, as board Header pads it. A phone MUST keep the workplace header's own start padding.
 
 #### Scenario: The bar pads 24px at its start
+@e2e exclude covered by tests/Unit/FrankendeskWorkplaceSheetTest.php::testTheBarPadsTwentyFourPixelsAtItsStartFrom513Pixels (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the header rule is read
 - THEN `#header` MUST have `padding-inline-start: 24px` inside `@media (min-width: 513px)`
