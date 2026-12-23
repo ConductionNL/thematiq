@@ -183,7 +183,6 @@ in both dark scopes, 34 by 30px. The shipped dark logo and dark emblem MUST draw
 page, other than the stitch drawn on the frames.
 
 #### Scenario: The dark bar draws the white emblem
-@e2e exclude covered by tests/Unit/FrankendeskWorkplaceSheetTest.php::testBothDarkScopesWearTheWhiteEmblemAndTheDsfrDarkRoles and tests/Unit/FrankendeskWorkplaceSheetTest.php::testBothBrandRulesDrawTheWorkplaceEmblemFirstAtTheBoardSize (phpunit)
 - GIVEN the system dark preference scope of `css/token-overrides/frankendesk.css`
 - WHEN `--frankendesk-workplace-emblem` is read
 - THEN it MUST name `frankendesk-emblem-white.svg`
@@ -200,7 +199,6 @@ With the `frankendesk` set active, every focused link, button and field MUST sho
 `--nldesign-focus-ring-color` (`#0a76f6` in light and dark) outside a 2px gap in the card colour.
 
 #### Scenario: The ring
-@e2e exclude covered by tests/Unit/FrankendeskWorkplaceSheetTest.php::testTheFocusRingIsTwoPixelsWithACardColouredGap (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the `:focus-visible` rule is read
 - THEN its box-shadow MUST be `0 0 0 2px var(--frankendesk-workplace-card), 0 0 0 4px var(--nldesign-focus-ring-color, #0a76f6)`
@@ -213,14 +211,12 @@ divider, MUST draw the bar 68px with the row under the band, and MUST restate `-
 Sans first and without Marianne.
 
 #### Scenario: The bar opens with the band
-@e2e exclude covered by tests/Unit/FrankendeskWorkplaceSheetTest.php::testTheBarOpensWithTheBand (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the `#header::after` rule is read
 - THEN it MUST draw `--frankendesk-workplace-band` from the bar's top edge, `--frankendesk-workplace-band-height` high
 - AND `--header-height` MUST be 68px with the bar padded by the band's height
 
 #### Scenario: The dark scheme follows the DSFR dark
-@e2e exclude covered by tests/Unit/FrankendeskDarkSchemeTest.php::testBothDarkScopesGiveTheWorkplaceRolesTheDsfrDarkValues and tests/Unit/FrankendeskDarkSchemeTest.php::testTheDarkButtonTextReachesFourPointFiveToOne (phpunit)
 - GIVEN the system dark preference scope
 - WHEN the workplace roles are read
 - THEN the ground MUST be `#161616`, the card `#1e1e1e`, the link and button `#8585f6`
@@ -237,13 +233,11 @@ brand bar) MUST draw the set's emblem without the wordmark, 36px high as board H
 be the theming name. The rules MUST be in `css/token-overrides/frankendesk.css`.
 
 #### Scenario: The logo is the emblem alone
-@e2e exclude covered by tests/Unit/FrankendeskWorkplaceSheetTest.php::testBothBrandRulesDrawTheWorkplaceEmblemFirstAtTheBoardSize (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the brand block logo rules are read
 - THEN both `::before` rules MUST draw the set's emblem (`--nldesign-emblem-url`) 41px wide and 36px high
 
 #### Scenario: The caption is the theming name
-@e2e exclude covered by tests/Unit/FrankendeskWorkplaceSheetTest.php::testTheSheetNeverSetsTheCaptionToTheSlogan (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the sheet is read
 - THEN it MUST NOT set `--thematiq-brand-caption: slogan`
@@ -275,7 +269,6 @@ light violet under a violet edge with a white icon ground. The external systems 
 The rules MUST be in `css/token-overrides/frankendesk.css` and the glyphs in the set's `app_menu.app_icons`.
 
 #### Scenario: Apps are cards
-@e2e exclude covered by tests/Unit/FrankendeskHeaderSheetTest.php::testAnAppTileIsAHairlineSquareColumn and tests/Unit/FrankendeskHeaderSheetTest.php::testTheIconGroundIsFortyFourSquareInASquarePanel (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the app tile rules are read
 - THEN a tile MUST be a column with 14px 10px 12px padding, a 1px line, square corners and a 44px icon ground
@@ -287,7 +280,6 @@ The rules MUST be in `css/token-overrides/frankendesk.css` and the glyphs in the
 - THEN every app id MUST have an `app_icons` entry with stroke 1.6
 
 #### Scenario: The bell glyph is in the text colour
-@e2e exclude covered by tests/Unit/FrankendeskWorkplaceSheetTest.php::testTheHeaderPartsDeclareTheBoardValues (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the bell icon rule is read
 - THEN its colour MUST be the set's text token
@@ -388,7 +380,6 @@ With the `frankendesk` set active on a screen wider than 512px, the header's log
 window's start edge, as board Header pads it. A phone MUST keep the workplace header's own start padding.
 
 #### Scenario: The bar pads 24px at its start
-@e2e exclude covered by tests/Unit/FrankendeskWorkplaceSheetTest.php::testTheBarPadsTwentyFourPixelsAtItsStartFrom513Pixels (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the header rule is read
 - THEN `#header` MUST have `padding-inline-start: 24px` inside `@media (min-width: 513px)`
@@ -407,7 +398,6 @@ With the `frankendesk` set active, muted text MUST be #666666 in the light schem
 - THEN muted and subtle MUST be #666666, the counter 22px high with an 11px radius, the head 12px/500 with a transparent fill, and the focus rule `outline: none` with the two-step ring
 
 #### Scenario: The dark scopes use the DSFR dark surfaces
-@e2e exclude covered by tests/Unit/FrankendeskNavigationSheetTest.php::testTheWorkplaceRolesAreTheBoardsInLightAndDark (phpunit)
 - GIVEN the dark scopes of `css/token-overrides/frankendesk.css`
 - WHEN the workplace variables are read
 - THEN ground MUST be #161616, card #1e1e1e, field #242424, line #3a3a3a, link #8585f6 and muted #929292
@@ -424,13 +414,11 @@ a group caption MUST be 12px bold (700) capitals tracked 0.04em, in `--frankende
 `css/token-overrides/frankendesk.css`.
 
 #### Scenario: An entry follows the board
-@e2e exclude covered by tests/Unit/FrankendeskNavigationSheetTest.php::testAnEntryFollowsTheBoard (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the navigation entry rules are read
 - THEN the link MUST be 40px high, padded 12px at its inline start, 15px, with a 12px gap and a 20px icon
 
 #### Scenario: A caption follows the board
-@e2e exclude covered by tests/Unit/FrankendeskNavigationSheetTest.php::testACaptionIsBoldTrackedCapitalsInTheSubtleGrey (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the caption rule is read
 - THEN it MUST be 12px, weight 700, uppercase with 0.04em letter spacing, in `--frankendesk-workplace-subtle`
@@ -485,13 +473,11 @@ seam above the navigation's foot MUST hang on the first block after the main lis
 button. The rules MUST be in `css/token-overrides/frankendesk.css`.
 
 #### Scenario: The seam sits above the foot
-@e2e exclude covered by tests/Unit/FrankendeskNavigationSheetTest.php::testTheFootSeamFollowsTheListAndNotTheBody (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the seam rule is read
 - THEN its selector MUST follow `.app-navigation__list` and MUST NOT follow `.app-navigation__body`
 
 #### Scenario: Button, rows and captions are inset as the board
-@e2e exclude covered by tests/Unit/FrankendeskNavigationSheetTest.php::testButtonRowsAndCaptionsAreInsetAsTheBoard (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the inset rules are read
 - THEN the create button wrapper MUST pad 20px 14px 14px, the lists 8px 14px with no gap, and a caption name 10px inline-start
@@ -508,13 +494,11 @@ tricolore band (`--frankendesk-workplace-band`, `--frankendesk-workplace-band-he
 under it and 10px in from the rows' sides. The rules MUST be in `css/token-overrides/frankendesk.css`.
 
 #### Scenario: Rows and captions are spaced as the board
-@e2e exclude covered by tests/Unit/FrankendeskNavigationSheetTest.php::testRowsAndCaptionsAreSpacedAsTheBoard (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the navigation spacing rules are read
 - THEN a row after a row MUST have a 2px top margin and a caption a 22px top margin
 
 #### Scenario: The foot seam is inset as the board
-@e2e exclude covered by tests/Unit/FrankendeskNavigationSheetTest.php::testTheFootSeamIsTheBandInsetAsTheBoard (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the seam rule is read
 - THEN it MUST have margin 12px 10px, be `--frankendesk-workplace-band-height` high and draw `--frankendesk-workplace-band`
@@ -659,7 +643,6 @@ it `18px !important`), and the pinned-app rules MUST carry `#header:not(#x)` so 
 `css/header-hairline.css`, which loads later with the same selectors.
 
 #### Scenario: The bar's start and the pins
-@e2e exclude covered by tests/Unit/FrankendeskHeaderSheetTest.php::testTheBarStartsTwentyFourPixelsInOnWideScreens and tests/Unit/FrankendeskHeaderSheetTest.php::testEveryPinRuleOutranksTheHairlineSheet (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the bar's media rule and the pin rules are read
 - THEN `padding-inline-start` MUST be `24px` and important, and the pin rules MUST end in
@@ -772,7 +755,6 @@ border but a 2px underline in `--frankendesk-workplace-field-edge`, square corne
 that outranks `css/header-hairline.css`'s field rule, and the search menu MUST be at most 394px wide.
 
 #### Scenario: The search field
-@e2e exclude covered by tests/Unit/FrankendeskHeaderSheetTest.php::testTheSearchFieldIsTheBoardField and tests/Unit/FrankendeskHeaderSheetTest.php::testTheSearchMenuIsAtMostBoardWidth (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the header search rules are read
 - THEN the field rule's selector MUST contain `#header:not(#x)` and set `background-color`
