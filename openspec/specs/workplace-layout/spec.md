@@ -16,13 +16,11 @@ bundle MUST carry it as `config.layoutOptions.headerStyle`. The style `hairline`
 `css/header-workplace.css`, with `css/header-hairline.css` right after it, under the same condition.
 
 #### Scenario: Zuiddrecht wears the workplace bar
-@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testZuiddrechtWearsTheWorkplaceBarWithNothingStored (phpunit)
 - GIVEN no stored choice and the active set `zuiddrecht`
 - WHEN the stylesheets are resolved
 - THEN `header-workplace` MUST be among them, after `workplace-layout`
 
 #### Scenario: The workplace bar needs the light layout
-@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testTheWorkplaceHeaderNeedsTheLightLayout (phpunit)
 - GIVEN the header style `workplace`
 - WHEN the workplace layout resolves to `default`
 - THEN `header-workplace` MUST NOT be emitted
@@ -152,7 +150,6 @@ with. A set without the block MUST resolve to `default` and to no stripe. A stor
 always win over the set.
 
 #### Scenario: Zuiddrecht wears the light layout
-@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testZuiddrechtWearsTheLightLayoutAndTheStripe (phpunit)
 - GIVEN no stored choice and the active set `zuiddrecht`
 - WHEN the layout is resolved
 - THEN it MUST be `light`
@@ -164,7 +161,6 @@ always win over the set.
 - THEN the layout MUST be `default` and the stripe MUST be off
 
 #### Scenario: The administrator switches it off
-@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testAStoredChoiceWinsOverTheSet (phpunit)
 - GIVEN the stored choice `default` and the active set `zuiddrecht`
 - WHEN the layout is resolved
 - THEN it MUST be `default`
@@ -177,7 +173,6 @@ and its top bar rule MUST leave the login page alone. The stylesheet MUST write 
 every colour MUST come from a Nextcloud scheme variable or a token.
 
 #### Scenario: The default layout loads nothing
-@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testTheDefaultLayoutLoadsNothing (phpunit)
 - GIVEN the resolved layout `default`
 - WHEN a page is rendered
 - THEN `workplace-layout` MUST NOT be emitted
@@ -256,7 +251,6 @@ value an option does not accept with HTTP 400 and store nothing, and MUST write 
 option that changed. The admin page MUST show each with the pattern the two older options use.
 
 #### Scenario: The newer choices are stored and audited
-@e2e exclude covered by tests/Unit/Controller/LayoutControllerTest.php::testTheNewerChoicesAreStoredAndAudited (phpunit)
 - GIVEN an administrator
 - WHEN `POST /settings/layout` is called with `navigationWidth=300`, `navigationActiveStyle=soft`, `brandStripePlacement=login` and `loginWatermark=0`
 - THEN each MUST be stored under its key

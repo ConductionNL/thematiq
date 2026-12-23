@@ -40,13 +40,11 @@ colour MUST read a token.
 Boards: AppMenuQuickActions, MlInbox, ClWeek, TbBoard.
 
 #### Scenario: Files has the button
-@e2e exclude covered by tests/vitest/headerCreate.spec.js::draws the same button and the same entries on every app (vitest)
 - GIVEN the workplace header, `showCreateButton` on and a Files page
 - WHEN the bar renders
 - THEN "Quick add" MUST stand before the bell
 
 #### Scenario: Settings has the button
-@e2e exclude covered by tests/vitest/headerCreate.spec.js::draws the same button and the same entries on every app (vitest)
 - GIVEN the workplace header, `showCreateButton` on and the personal settings page
 - WHEN the bar renders
 - THEN "Quick add" MUST stand before the bell

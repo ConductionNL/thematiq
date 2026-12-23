@@ -24,13 +24,11 @@ becomes true, `'0'` false) by a repair step on upgrade, and MUST then be removed
 the labels on MUST keep them on.
 
 #### Scenario: Setting stored as enabled
-@e2e exclude covered by tests/Unit/Controller/AppMenuSettingsControllerTest.php::testTheAdministratorStoresTheTopBarTitlesSwitchOnAndOff (phpunit)
 - GIVEN an administrator
 - WHEN `POST /apps/thematiq/app-menu/defaults` is called with `{topBarTitles: true}`
 - THEN the app value `menu.topBarTitles` MUST be true
 
 #### Scenario: Setting stored as disabled
-@e2e exclude covered by tests/Unit/Controller/AppMenuSettingsControllerTest.php::testTheAdministratorStoresTheTopBarTitlesSwitchOnAndOff (phpunit)
 - GIVEN an administrator
 - WHEN `POST /apps/thematiq/app-menu/defaults` is called with `{topBarTitles: false}`
 - THEN the app value `menu.topBarTitles` MUST be false
@@ -70,19 +68,16 @@ rules would put names back into an icon-only workplace menu; the workplace top b
 names itself (apps-menu-settings REQ-TQMT-006).
 
 #### Scenario: Feature enabled loads CSS
-@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsLoadedWhenEnabled (phpunit)
 - GIVEN `topBarTitles` is on and the menu style is classic
 - WHEN the theme CSS is injected
 - THEN `show-menu-labels` CSS MUST be loaded
 
 #### Scenario: Feature disabled skips CSS
-@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsAbsentWhenDisabled (phpunit)
 - GIVEN `topBarTitles` is off
 - WHEN the theme CSS is injected
 - THEN `show-menu-labels` CSS MUST NOT be loaded
 
 #### Scenario: CSS loading order relative to other conditionals
-@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsLoadedWhenEnabled (phpunit)
 - GIVEN hide_slogan and `topBarTitles` are on and the menu style is classic
 - WHEN the CSS files are loaded
 - THEN hide-slogan MUST be loaded before show-menu-labels
@@ -98,7 +93,6 @@ names itself (apps-menu-settings REQ-TQMT-006).
 When the feature is enabled, app menu icons MUST be hidden from both visual display and layout.
 
 #### Scenario: App menu icons hidden
-@e2e exclude covered by tests/vitest/menuLabelsCss.spec.js::hides both icon selectors with display none and visibility hidden (vitest)
 - GIVEN the show-menu-labels CSS is loaded
 - WHEN the header navigation renders
 - THEN `#header nav.app-menu .app-menu-icon` MUST have `display: none !important`
@@ -106,7 +100,6 @@ When the feature is enabled, app menu icons MUST be hidden from both visual disp
 - AND both selectors MUST also have `visibility: hidden !important`
 
 #### Scenario: Icons hidden for all apps
-@e2e exclude covered by tests/vitest/menuLabelsCss.spec.js::hides icons by class alone, never per app (vitest)
 - GIVEN the show-menu-labels CSS is loaded
 - AND there are 10 apps in the menu
 - WHEN the header renders
@@ -124,7 +117,6 @@ When the feature is enabled, app menu icons MUST be hidden from both visual disp
 When the feature is enabled, app menu labels MUST be visible and properly styled for readability.
 
 #### Scenario: Labels made visible
-@e2e exclude covered by tests/vitest/menuLabelsCss.spec.js::makes labels visible (vitest)
 - GIVEN the show-menu-labels CSS is loaded
 - WHEN the header navigation renders
 - THEN `#header nav.app-menu .app-menu-entry__label` MUST have `display: inline-block !important`
@@ -132,7 +124,6 @@ When the feature is enabled, app menu labels MUST be visible and properly styled
 - AND `opacity: 1 !important`
 
 #### Scenario: Label typography
-@e2e exclude covered by tests/vitest/menuLabelsCss.spec.js::types labels at 14px, weight 400, line height 1.4, nowrap, and the active label at 600 (vitest)
 - GIVEN labels are visible
 - WHEN the styling is applied
 - THEN font-size MUST be `14px`
@@ -142,7 +133,6 @@ When the feature is enabled, app menu labels MUST be visible and properly styled
 - AND line-height MUST be `1.4` for readability
 
 #### Scenario: Label positioning overrides Nextcloud defaults
-@e2e exclude covered by tests/vitest/menuLabelsCss.spec.js::overrides the default label positioning (vitest)
 - GIVEN labels are visible
 - WHEN the styling is applied
 - THEN `position` MUST be `static` (overriding any absolute positioning from Nextcloud)
@@ -151,7 +141,6 @@ When the feature is enabled, app menu labels MUST be visible and properly styled
 - AND `text-align` MUST be `center`
 
 #### Scenario: Label padding for spacing
-@e2e exclude covered by tests/vitest/menuLabelsCss.spec.js::pads labels 0 8px and aligns them in the middle (vitest)
 - GIVEN labels are visible
 - WHEN the styling is applied
 - THEN each label MUST have `padding: 0 8px` for horizontal spacing between labels
@@ -167,7 +156,6 @@ When the feature is enabled, app menu labels MUST be visible and properly styled
 When labels are shown, menu entries MUST be properly sized and laid out to accommodate text.
 
 #### Scenario: Menu entry dimensions
-@e2e exclude covered by tests/vitest/menuLabelsCss.spec.js::sizes each entry to its label, never below 80px (vitest)
 - GIVEN the show-menu-labels CSS is loaded
 - WHEN menu entries render
 - THEN `.app-menu-entry` MUST have `height: var(--header-height)` for full header height
@@ -176,7 +164,6 @@ When labels are shown, menu entries MUST be properly sized and laid out to accom
 - AND `flex-shrink: 0` to prevent compression when header space is limited
 
 #### Scenario: Menu entry link layout
-@e2e exclude covered by tests/vitest/menuLabelsCss.spec.js::lays the entry link out as a centred column over the full entry height (vitest)
 - GIVEN labels are visible
 - WHEN `.app-menu-entry__link` renders
 - THEN it MUST have `display: flex`, `flex-direction: column`, `align-items: center`, `justify-content: center`
@@ -193,7 +180,6 @@ When labels are shown, menu entries MUST be properly sized and laid out to accom
 When labels are shown, the active item MUST be indicated by bold text weight rather than the default Nextcloud indicator.
 
 #### Scenario: Default active indicator removed
-@e2e exclude covered by tests/vitest/menuLabelsCss.spec.js::removes the default active dot (vitest)
 - GIVEN the show-menu-labels CSS is loaded
 - AND an app menu entry has the `app-menu-entry--active` class
 - WHEN the `::before` pseudo-element renders
@@ -202,7 +188,6 @@ When labels are shown, the active item MUST be indicated by bold text weight rat
 - AND the default Nextcloud black dot indicator MUST be invisible
 
 #### Scenario: Active item distinguished by font weight
-@e2e exclude covered by tests/vitest/menuLabelsCss.spec.js::types labels at 14px, weight 400, line height 1.4, nowrap, and the active label at 600 (vitest)
 - GIVEN the active app has the `app-menu-entry--active` class
 - WHEN the label renders
 - THEN the label MUST have `font-weight: 600` (semi-bold)
@@ -280,7 +265,6 @@ The menu labels feature MUST handle varying header widths without breaking the l
 - AND the Nextcloud overflow menu MUST accommodate apps that do not fit
 
 #### Scenario: Labels with nowrap prevent wrapping
-@e2e exclude covered by tests/vitest/menuLabelsCss.spec.js::types labels at 14px, weight 400, line height 1.4, nowrap, and the active label at 600 (vitest)
 - GIVEN a label text is "Zaakafhandelcomponent" (20+ characters)
 - WHEN the entry renders
 - THEN `white-space: nowrap` MUST prevent the text from wrapping to a second line
@@ -306,7 +290,6 @@ The menu labels and hide slogan features MUST be independently configurable and 
 From Nextcloud 33 the header has no `app-menu-entry` elements: core `AppMenu.vue` renders a waffle button (`.app-menu__waffle`), a button with the current app's icon and name (`.app-menu__current-app`, `.app-menu__current-app-name`), and a popover grid of `.app-item` tiles, each with an `.app-item__label` (`AppMenuItem.vue`). The show-menu-labels stylesheet MUST keep the app names visible on that menu, and MUST keep its Nextcloud 32 rules, because the app supports both. Each half matches nothing on the other server.
 
 #### Scenario: Current app name shown next to the waffle at every width
-@e2e exclude covered by tests/vitest/menuLabelsWaffle.spec.js::keeps the current-app button shown at every width, over core's narrow-screen hide (vitest)
 - GIVEN the show-menu-labels CSS is loaded on Nextcloud 33 or newer
 - AND the viewport is 1024px wide or narrower, where core hides the current-app button with `display: none !important`
 - WHEN the header renders
@@ -316,7 +299,6 @@ From Nextcloud 33 the header has no `app-menu-entry` elements: core `AppMenu.vue
 - AND the waffle MUST stay, because it is the only way to open the app grid
 
 #### Scenario: Grid tiles keep their labels
-@e2e exclude covered by tests/vitest/menuLabelsWaffle.spec.js::keeps every grid tile label visible, matched outside #header (vitest)
 - GIVEN the show-menu-labels CSS is loaded on Nextcloud 33 or newer
 - WHEN the user opens the waffle menu
 - THEN every `.app-menu__popover .app-item__label` MUST have `display: block`, `visibility: visible` and `opacity: 1`, each `!important`
