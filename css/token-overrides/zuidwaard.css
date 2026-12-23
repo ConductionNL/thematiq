@@ -112,7 +112,7 @@ html {
 }
 
 :root body:not(#body-login) #header {
-	padding-block-start: 6px;
+	--thematiq-bar-inset-top: 6px;
 }
 
 :root body:not(#body-login) #header .thematiq-brand__caption {
