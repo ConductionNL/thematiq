@@ -1107,7 +1107,15 @@ describe('baarn login card (section 17)', () => {
 			/:root body#body-login \{\s*--nldesign-component-login-box-border-radius:\s*12px;\s*\}/,
 		)
 		expect(css).toMatch(
-			/:root body#body-login \.guest-box \.thematiq-login-intro__title \{\s*font-weight:\s*var\(--nldesign-component-heading-1-font-weight, 300\) !important;\s*line-height:\s*36px !important;\s*\}/,
+			/:root body#body-login \.guest-box \.thematiq-login-intro__title \{\s*--thematiq-login-title-font-weight:\s*var\(\s*--nldesign-component-heading-1-font-weight,\s*300\s*\);\s*--thematiq-login-title-line-height:\s*36px;\s*\}/,
+		)
+		// The shared title rule reads the tokens.
+		const login = read('css/workplace-login.css')
+		expect(login).toMatch(
+			/font-weight:\s*var\(--thematiq-login-title-font-weight, 700\) !important;/,
+		)
+		expect(login).toMatch(
+			/line-height:\s*var\(--thematiq-login-title-line-height, normal\) !important;/,
 		)
 	})
 })
