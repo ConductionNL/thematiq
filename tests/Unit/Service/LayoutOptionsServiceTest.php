@@ -792,8 +792,8 @@ class LayoutOptionsServiceTest extends TestCase {
 		$sheets = $this->service->stylesheets(tokenSet: 'zuiddrecht');
 		$layout = array_search('workplace-layout', $sheets, true);
 		$header = array_search('header-workplace', $sheets, true);
-		$this->assertIsInt($layout);
-		$this->assertIsInt($header);
+		$this->assertIsInt(actual: $layout);
+		$this->assertIsInt(actual: $header);
 		$this->assertGreaterThan(expected: $layout, actual: $header);
 	}//end testZuiddrechtWearsTheWorkplaceBarWithNothingStored()
 
