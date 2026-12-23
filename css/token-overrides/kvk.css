@@ -965,6 +965,7 @@ body .cn-files-browser .cn-files-browser__bar {
 	--thematiq-pin-tab-height: 40px;
 	--thematiq-pin-tab-pad: 12px;
 	--thematiq-pin-tab-size: 15px;
+	--thematiq-pin-tab-hover-fill: var(--color-background-hover);
 
 	/* A page that names itself is not the app's start page (board
 	   kvk/Dashboard: no current link on a dashboard, while LpStart marks
@@ -983,10 +984,6 @@ body .cn-files-browser .cn-files-browser__bar {
 
 :root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] {
 	color: var(--color-main-text);
-}
-
-:root body:not(#body-login) #header .thematiq-app-pins__pin:hover {
-	background: var(--color-background-hover);
 }
 
 /* The other pins in the body ink (#343434), as the board draws them. The
