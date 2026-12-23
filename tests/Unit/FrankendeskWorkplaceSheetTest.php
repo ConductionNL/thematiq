@@ -74,7 +74,7 @@ class FrankendeskWorkplaceSheetTest extends TestCase {
 		$this->assertStringContainsString(needle: 'background: var(--frankendesk-workplace-band)', haystack: $after);
 
 		$bar = $this->block(selectorPattern: ':root body:not\(#body-login\) #header');
-		$this->assertStringContainsString(needle: 'padding-block-start: var(--frankendesk-workplace-band-height, 4px)', haystack: $bar);
+		$this->assertStringContainsString(needle: '--thematiq-bar-inset-top: var(--frankendesk-workplace-band-height, 4px)', haystack: $bar);
 		$this->assertStringContainsString(needle: '--header-height: 68px', haystack: $this->sheet());
 	}//end testTheBarOpensWithTheBand()
 
