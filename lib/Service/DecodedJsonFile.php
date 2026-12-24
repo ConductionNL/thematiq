@@ -55,11 +55,7 @@ final class DecodedJsonFile {
 	 * @spec openspec/specs/token-sets/spec.md
 	 */
 	public function read(string $path): ?array {
-		$content = false;
-		if (is_file($path) === true) {
-			$content = file_get_contents($path);
-		}
-
+		$content = self::contentOf(path: $path);
 		if ($content === false) {
 			return null;
 		}
@@ -75,6 +71,23 @@ final class DecodedJsonFile {
 
 		return $data;
 	}//end read()
+
+	/**
+	 * The file's bytes, or false when it is missing or unreadable.
+	 *
+	 * @param string $path The file path.
+	 *
+	 * @return string|false The content.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md
+	 */
+	private static function contentOf(string $path): string|false {
+		if (is_file($path) === false) {
+			return false;
+		}
+
+		return file_get_contents($path);
+	}//end contentOf()
 
 	/**
 	 * Decode a file's content: from its compiled copy when one matches the hash, else as JSON.
