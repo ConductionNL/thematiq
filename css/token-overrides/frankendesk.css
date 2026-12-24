@@ -139,6 +139,7 @@
    css/ depth, not to this file (LogoLayerService explains the rule), so it
    is ../img/, not ../../img/. */
 :root {
+	--thematiq-search-square: 1;
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
@@ -2327,7 +2328,6 @@ html {
 	min-height: 40px !important;
 	border: 0 !important;
 	border-bottom: 2px solid var(--frankendesk-workplace-field-edge) !important;
-	border-radius: 0 !important;
 	background-color: var(--frankendesk-workplace-field) !important;
 }
 
