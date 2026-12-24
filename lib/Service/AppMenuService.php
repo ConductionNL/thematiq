@@ -223,7 +223,7 @@ class AppMenuService {
 	 *
 	 * @return array<string, mixed> The menu, with `appTitles` where there are any.
 	 *
-	 * @spec openspec/changes/menu-app-titles/specs/workplace-layout/spec.md#requirement-a-token-set-may-rename-an-app-without-grouping-the-menu
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-rename-an-app-without-grouping-the-menu
 	 */
 	private static function withAppTitles(array $menu, array $titles): array {
 		$titles = ($titles + ($menu['appTitles'] ?? []));
