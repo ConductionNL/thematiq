@@ -165,6 +165,7 @@ class AppMenuService {
 
 			$menu = array_merge($menu, self::layerOf(source: $source, language: $language));
 			$menu = self::withAppIcons(menu: $menu, source: $source);
+			$menu = self::withAppTitles(menu: $menu, source: $source, language: $language);
 		}
 
 		return $menu;
@@ -213,6 +214,26 @@ class AppMenuService {
 
 		return $menu;
 	}//end withAppIcons()
+
+	/**
+	 * The menu with the block's app titles added, app by app like the icons.
+	 *
+	 * @param array<string, mixed> $menu The menu so far.
+	 * @param array<array-key, mixed> $source The block.
+	 * @param string $language The request's language.
+	 *
+	 * @return array<string, mixed> The menu, with `appTitles` where there are any.
+	 *
+	 * @spec openspec/changes/menu-app-titles/specs/workplace-layout/spec.md#requirement-a-token-set-may-rename-an-app-without-grouping-the-menu
+	 */
+	private static function withAppTitles(array $menu, array $source, string $language): array {
+		$titles = (AppMenuAppTitles::clean(value: ($source[AppMenuAppTitles::KEY] ?? null), language: $language) + ($menu['appTitles'] ?? []));
+		if ($titles !== []) {
+			$menu['appTitles'] = $titles;
+		}
+
+		return $menu;
+	}//end withAppTitles()
 
 	/**
 	 * The heading of the external apps section: the configured `external_title` when there is one,

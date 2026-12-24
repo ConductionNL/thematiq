@@ -1375,6 +1375,14 @@
 				"dashboard"
 			],
 			"topBarTitles": true
+		},
+		"app_menu": {
+			"app_titles": {
+				"launchpad": {
+					"nl": "Vandaag",
+					"en": "Today"
+				}
+			}
 		}
 	},
 	{
