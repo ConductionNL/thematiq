@@ -1353,3 +1353,13 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 		) !important;
 	}
 }
+
+/* `--thematiq-search-square: 1`: the top bar's search field has square corners. */
+@container style(--thematiq-search-square: 1) {
+	:root
+		body:not(#body-login)
+		#header:not(#x)
+		:is(.unified-search-input__button, .unified-search-input__field) {
+		border-radius: 0 !important;
+	}
+}
