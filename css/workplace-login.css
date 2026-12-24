@@ -246,7 +246,7 @@ body#body-login .login-form__fieldset {
 	gap: 18px !important;
 }
 
-body#body-login .login-form button[type='submit'] {
+body#body-login .login-form :is(button[type='submit'], [data-login-form-submit]) {
 	height: var(--thematiq-login-button-height, 46px) !important;
 	min-height: var(--thematiq-login-button-height, 46px) !important;
 	border-radius: var(

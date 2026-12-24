@@ -141,6 +141,8 @@
 	--thematiq-nav-toggle-hidden: 1;
 	--thematiq-nav-inset: 10px;
 	--thematiq-nav-font-size: 15px;
+	--thematiq-nav-name-font-size: 14px;
+	--thematiq-nav-footer-sized: 1;
 	--thematiq-nav-new-sized: 1;
 	--thematiq-nav-new-height: 42px;
 	--thematiq-nav-new-radius: 0;
@@ -324,9 +326,7 @@ body:not(#body-login) {
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
-	font-size: 14px !important;
 	font-weight: inherit;
-	line-height: 34px;
 }
 
 /* The entry you are on: the soft wash, its label and icon in the deep gold. */
@@ -365,55 +365,6 @@ body:not(#body-login) {
 :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__card {
 	margin: auto 0 0;
 	padding: 16px;
-}
-
-/* The footer entries (Advanced, Help and guidance): 40px, regular weight. */
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__footer-list
-	:is(.app-navigation-entry, .app-navigation-entry-link) {
-	min-height: 40px;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__footer-list
-	:is(.app-navigation-entry, .app-navigation-entry-link) {
-	height: 40px !important;
-	min-height: 40px !important;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__footer-list
-	.app-navigation-entry-wrapper {
-	min-height: 40px;
-	font-weight: 400;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__footer-list
-	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
-	font-size: 15px !important;
-	font-weight: 400;
-}
-
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__footer-list
-	.app-navigation-entry-link {
-	font-weight: 400;
-}
-
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__footer-list
-	.app-navigation-entry__name {
-	line-height: 40px;
 }
 
 /* The settings foldout above the footer entries, drawn as one of them:
