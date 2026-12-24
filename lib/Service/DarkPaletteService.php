@@ -2614,11 +2614,8 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 
 		$pq = $this->hslIntermediates(saturation: $saturation, lightness: $lightness);
 
-		// Use fmod(), not `%` — see the rgbToHsl() note above.
-		$hNorm = (fmod($hue, 360) / 360);
-		if ($hNorm < 0) {
-			$hNorm += 1;
-		}
+		// Use fmod(), not `%` — see the rgbToHsl() note above; the second fmod wraps a negative hue.
+		$hNorm = (fmod((fmod($hue, 360) + 360), 360) / 360);
 
 		return array_map(
 			fn (float $t): int => $this->toByte(unit: $this->hueToRgbChannel(pq: $pq, t: $t)),
