@@ -64,16 +64,29 @@ class AppMenuAppTitles {
 
 		$titles = [];
 		foreach ($value as $id => $title) {
-			if (count($titles) >= self::MAX) {
-				break;
-			}
-
-			$text = CopyValues::pick(value: $title, language: $language);
-			if (is_string($id) === true && preg_match('/^[a-z0-9_-]{1,64}$/', $id) === 1 && $text !== null) {
-				$titles[$id] = $text;
+			$text = self::title(id: $id, title: $title, language: $language);
+			if ($text !== null && count($titles) < self::MAX) {
+				$titles[(string)$id] = $text;
 			}
 		}
 
 		return $titles;
 	}//end clean()
+
+	/**
+	 * One entry's title in the request's language, or null for an invalid id or no text.
+	 *
+	 * @param mixed  $id       The app id as written.
+	 * @param mixed  $title    The title as written.
+	 * @param string $language The request's language code.
+	 *
+	 * @return string|null The title, or null.
+	 */
+	private static function title(mixed $id, mixed $title, string $language): string|null {
+		if (is_string($id) === false || preg_match('/^[a-z0-9_-]{1,64}$/', $id) !== 1) {
+			return null;
+		}
+
+		return CopyValues::pick(value: $title, language: $language);
+	}//end title()
 }//end class
