@@ -21,13 +21,16 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\AppMenuAppTitles;
+use OCA\Thematiq\Service\CopyValues;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A set names an app without grouping the menu: "Vandaag" for launchpad.
  */
 #[CoversClass(AppMenuAppTitles::class)]
+#[UsesClass(CopyValues::class)]
 final class AppMenuAppTitlesTest extends TestCase {
 
 	/**
