@@ -463,6 +463,7 @@
 	--thematiq-pin-tab-radius: 6px;
 	--thematiq-pin-tab-size: 15px;
 	--thematiq-pin-tab-weight: 500;
+	--thematiq-pin-tab-hover-fill: var(--conduction-new-bar-hover);
 	--thematiq-pin-current-rail: 1;
 	--thematiq-pin-current-radius: 6px 6px 0 0;
 	--thematiq-pin-current-fill: transparent;
@@ -485,14 +486,6 @@
 
 :root body:not(#body-login) #header:not(#x) .thematiq-app-pins__name {
 	color: inherit !important;
-}
-
-:root
-	body:not(#body-login)
-	#header:not(#x)
-	.thematiq-app-pins__pin[data-thematiq-pin]:hover {
-	background: var(--conduction-new-bar-hover);
-	color: var(--conduction-new-bar-ink);
 }
 
 :root

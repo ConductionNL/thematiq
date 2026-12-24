@@ -999,7 +999,8 @@ body:not(#body-login) #header .thematiq-app-pins__name {
 }
 
 /* `--thematiq-pin-tab-fixed: 1` on `.thematiq-app-pins`: a pin drawn as a text
- * tab from `--thematiq-pin-tab-height`, `-pad`, `-radius`, `-size`, `-weight`. */
+ * tab from `--thematiq-pin-tab-height`, `-pad`, `-radius`, `-size`, `-weight`,
+ * and filled with `--thematiq-pin-tab-hover-fill` under the pointer. */
 @container style(--thematiq-pin-tab-fixed: 1) {
 	:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] {
 		justify-content: center;
@@ -1012,6 +1013,13 @@ body:not(#body-login) #header .thematiq-app-pins__name {
 		font-size: var(--thematiq-pin-tab-size, 15px);
 		font-weight: var(--thematiq-pin-tab-weight, 400);
 		white-space: nowrap;
+	}
+
+	:root
+		body:not(#body-login)
+		#header
+		.thematiq-app-pins__pin[data-thematiq-pin]:hover {
+		background: var(--thematiq-pin-tab-hover-fill, transparent);
 	}
 
 	:root body:not(#body-login) #header .thematiq-app-pins__name {
