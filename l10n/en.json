@@ -2663,7 +2663,18 @@
         "{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}": "{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}",
         "Not resolved": "Not resolved",
         "Not resolved, refers to {token}": "Not resolved, refers to {token}",
-        "A custom token set named \"%s\" already exists. Delete or rename it first.": "A custom token set named \"%s\" already exists. Delete or rename it first."
+        "A custom token set named \"%s\" already exists. Delete or rename it first.": "A custom token set named \"%s\" already exists. Delete or rename it first.",
+        "Talk bot avatars": "Talk bot avatars",
+        "Talk draws every bot with the same icon. Give a bot its own avatar so people see at a glance which bot wrote a message. PNG, JPEG, WebP or SVG without script, at most 1 MB.": "Talk draws every bot with the same icon. Give a bot its own avatar so people see at a glance which bot wrote a message. PNG, JPEG, WebP or SVG without script, at most 1 MB.",
+        "The avatars show in Talk in the browser. The Talk desktop and mobile apps keep their own icon. Two bots with the same name keep the icon too.": "The avatars show in Talk in the browser. The Talk desktop and mobile apps keep their own icon. Two bots with the same name keep the icon too.",
+        "Actor id: {id}": "Actor id: {id}",
+        "Not set: Talk's own icon is used.": "Not set: Talk's own icon is used.",
+        "Avatar saved.": "Avatar saved.",
+        "Avatar removed.": "Avatar removed.",
+        "Nextcloud Talk is not installed.": "Nextcloud Talk is not installed.",
+        "No bots are installed in Talk.": "No bots are installed in Talk.",
+        "This bot is not installed in Talk.": "This bot is not installed in Talk.",
+        "The Talk bots could not be loaded. Reload the page in a while; a new Nextcloud route can take up to an hour to be known.": "The Talk bots could not be loaded. Reload the page in a while; a new Nextcloud route can take up to an hour to be known."
     },
     "plurals": {}
 }

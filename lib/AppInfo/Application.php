@@ -24,6 +24,7 @@ namespace OCA\Thematiq\AppInfo;
 
 use OCA\Thematiq\Capabilities;
 use OCA\Thematiq\Listener\SetupWizardListener;
+use OCA\Thematiq\Listener\TalkBotAvatarListener;
 use OCA\Thematiq\Listener\ThemeInjectionListener;
 use OCA\Thematiq\Listener\WorkspaceIconListener;
 use OCA\Thematiq\Middleware\ApiContractMiddleware;
@@ -186,6 +187,9 @@ class Application extends App implements IBootstrap {
 		// The workspace's mobile logo and touch icon (openspec/changes/mobile-logo-and-touch-icon).
 		$context->registerEventListener(BeforeTemplateRenderedEvent::class, WorkspaceIconListener::class);
 		$context->registerEventListener(BeforeLoginTemplateRenderedEvent::class, WorkspaceIconListener::class);
+
+		// An avatar per Talk bot on Talk pages (openspec/changes/talk-bot-avatars).
+		$context->registerEventListener(BeforeTemplateRenderedEvent::class, TalkBotAvatarListener::class);
 
 		// Federated configuration sharing (openregister): contribute the NL Design
 		// theme as a shareable config type so a theme can be published to and

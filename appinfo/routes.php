@@ -43,6 +43,8 @@ return \OCA\Thematiq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		['name' => 'appBrand#logo', 'url' => '/api/app-brands/{appId}/logo/{size}', 'verb' => 'GET'],
 		// The workspace's mobile logo and touch icon, public: a phone fetches the touch icon without a session.
 		['name' => 'workspaceIcon#show', 'url' => '/api/workspace-icons/{kind}', 'verb' => 'GET'],
+		// A Talk bot's avatar, public: guests in a public conversation see the bots too (openspec/changes/talk-bot-avatars).
+		['name' => 'talkBotAvatar#show', 'url' => '/api/talk-bot-avatars/{urlHash}', 'verb' => 'GET'],
 		// Token reference of one set, for signed-in users (openspec/specs/token-reference/spec.md).
 		['name' => 'tokenReference#show', 'url' => '/api/token-sets/{id}/reference', 'verb' => 'GET'],
 		['name' => 'contrast#evaluate', 'url' => '/api/contrast/evaluate', 'verb' => 'POST'],
@@ -104,6 +106,9 @@ return \OCA\Thematiq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		['name' => 'workspaceIcon#index', 'url' => '/settings/workspace-icons', 'verb' => 'GET'],
 		['name' => 'workspaceIcon#upload', 'url' => '/settings/workspace-icons/{kind}', 'verb' => 'POST'],
 		['name' => 'workspaceIcon#remove', 'url' => '/settings/workspace-icons/{kind}', 'verb' => 'DELETE'],
+		['name' => 'talkBotAvatar#index', 'url' => '/settings/talk-bot-avatars', 'verb' => 'GET'],
+		['name' => 'talkBotAvatar#upload', 'url' => '/settings/talk-bot-avatars/{urlHash}', 'verb' => 'POST'],
+		['name' => 'talkBotAvatar#remove', 'url' => '/settings/talk-bot-avatars/{urlHash}', 'verb' => 'DELETE'],
 		// Upstream token freshness (opt-in daily background job status + dismissal).
 		['name' => 'settings#getUpstreamFreshness', 'url' => '/settings/upstream-freshness', 'verb' => 'GET'],
 		['name' => 'settings#setUpstreamFreshness', 'url' => '/settings/upstream-freshness', 'verb' => 'POST'],

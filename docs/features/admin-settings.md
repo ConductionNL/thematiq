@@ -70,6 +70,16 @@ Under **Mobile logo and home screen icon** you set two images for the whole work
 
 Without them Nextcloud uses its logo and its favicon. The favicon in the browser tab does not change. An Android home screen keeps Nextcloud's icon: Nextcloud writes that from its favicon, and thematiq cannot change it.
 
+## Talk bot avatars
+
+Nextcloud Talk draws every bot with the same `>_` icon. Under **Talk bot avatars** in the Brands panel you see the bots installed in Talk, each with its description and its actor id (`bot-` followed by a 40-character hash). Click **Choose image** next to a bot to give it its own avatar: PNG, JPEG, WebP or SVG without script, up to 1 MB. **Remove** brings Talk's icon back.
+
+The avatar shows next to the bot's messages in Talk in the browser, also for guests in a public conversation. Keep in mind:
+
+- The Talk desktop, iOS and Android apps draw bots themselves and keep `>_`.
+- A bot is recognised by its name. Two bots with the same name both keep `>_`; reinstall one of them under another name.
+- The avatar belongs to the bot's URL: reinstall a bot with the same URL and its avatar comes back.
+
 ## OpenProject in the apps menu
 
 Run OpenProject next to Nextcloud? Under **OpenProject in the apps menu**, enter OpenProject's address, such as `https://openproject.example.org`, and click **Save address**. The apps menu of the workplace top bar then lists OpenProject's modules in a section of their own, after Nextcloud's apps: Work packages, Gantt charts, Boards and Meetings. Leave the field empty to remove the section.
