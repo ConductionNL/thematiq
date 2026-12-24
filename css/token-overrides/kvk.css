@@ -1280,7 +1280,7 @@ html {
 	/* The bell and contacts are 4px squares, as the board's icon buttons. */
 	--thematiq-icon-radius: 4px;
 
-	padding-block-start: 6px;
+	--thematiq-bar-inset-top: 6px;
 	/* The wordmark 24px in (the brand block adds 6px to the bar's inset). */
 	padding-inline-start: 18px !important;
 }

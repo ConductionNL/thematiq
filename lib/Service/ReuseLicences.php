@@ -79,8 +79,7 @@ class ReuseLicences {
 		$default = null;
 		foreach ($annotations as $annotation) {
 			foreach ($annotation['paths'] as $path) {
-				$pattern = '#^' . str_replace(['\*\*', '\*'], ['.*', '[^/]*'], preg_quote($path, '#')) . '$#';
-				if (preg_match($pattern, $file) !== 1) {
+				if (self::matches(path: $path, file: $file) === false) {
 					continue;
 				}
 
@@ -94,6 +93,21 @@ class ReuseLicences {
 
 		return ['licence' => $default, 'stated' => false];
 	}//end licenceOf()
+
+	/**
+	 * Whether a REUSE path pattern (`*` within a directory, `**` across) names the file.
+	 *
+	 * @param string $path The annotation's path pattern.
+	 * @param string $file The repository-relative path.
+	 *
+	 * @return bool True when the pattern matches the whole path.
+	 *
+	 * @spec openspec/specs/shell-catalogue/spec.md#requirement-a-logo-is-redistributable-only-when-the-repository-says-so
+	 */
+	private static function matches(string $path, string $file): bool {
+		$pattern = '#^' . str_replace(['\*\*', '\*'], ['.*', '[^/]*'], preg_quote($path, '#')) . '$#';
+		return preg_match($pattern, $file) === 1;
+	}//end matches()
 
 	/**
 	 * The annotations of `REUSE.toml`: their paths, licence and precedence.

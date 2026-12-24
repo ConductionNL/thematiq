@@ -109,16 +109,28 @@ class FaviconRasteriser {
 				return null;
 			}
 
-			$image->setBackgroundColor(new ImagickPixel('transparent'));
-			// Read at a high density so a small viewBox is drawn sharp, not scaled up.
-			$image->setResolution(288, 288);
-			$image->readImageBlob($svg);
-			$image->setImageFormat('png32');
-			$image->thumbnailImage(self::SIZE, self::SIZE, true, true);
-
-			return $image->getImageBlob();
+			return $this->pngOf(image: $image, svg: $svg);
 		} catch (\Exception $e) {
 			return null;
 		}
 	}//end render()
+
+	/**
+	 * Draw the SVG onto the image and return its PNG bytes.
+	 *
+	 * @param Imagick $image The empty Imagick instance.
+	 * @param string  $svg   The SVG source.
+	 *
+	 * @return string The PNG bytes.
+	 */
+	private function pngOf(Imagick $image, string $svg): string {
+		$image->setBackgroundColor(new ImagickPixel('transparent'));
+		// Read at a high density so a small viewBox is drawn sharp, not scaled up.
+		$image->setResolution(288, 288);
+		$image->readImageBlob($svg);
+		$image->setImageFormat('png32');
+		$image->thumbnailImage(self::SIZE, self::SIZE, true, true);
+
+		return $image->getImageBlob();
+	}//end pngOf()
 }//end class
