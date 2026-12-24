@@ -467,6 +467,32 @@ class CustomTokenSetServiceTest extends TestCase {
 	}//end testDeleteActiveSetFallsBackToNextcloud()
 
 	/**
+	 * A manifest entry whose CSS file is already gone is still dropped and the
+	 * delete reports true; a file without a manifest entry is removed too.
+	 *
+	 * @return void
+	 */
+	public function testDeleteRemovesWhicheverHalfIsLeft(): void {
+		$fields = [
+			'displayName' => 'Gemeente Voorbeeld',
+			'description' => '',
+			'declarations' => ['--nldesign-color-primary' => '#007bc7'],
+		];
+		$this->service->store(set: new NewCustomTokenSet(fields: $fields));
+		$path = $this->appDir . '/css/tokens/custom-gemeente-voorbeeld.css';
+
+		unlink($path);
+		$this->assertTrue(condition: $this->service->delete(id: 'custom-gemeente-voorbeeld'));
+		$this->assertArrayNotHasKey(key: 'custom-gemeente-voorbeeld', array: $this->service->getManifest());
+
+		$this->service->store(set: new NewCustomTokenSet(fields: $fields));
+		file_put_contents($this->appDir . '/css/tokens/custom-stray.css', ':root{}');
+		$this->assertTrue(condition: $this->service->delete(id: 'custom-stray'));
+		$this->assertFileDoesNotExist(filename: $this->appDir . '/css/tokens/custom-stray.css');
+		$this->assertArrayHasKey(key: 'custom-gemeente-voorbeeld', array: $this->service->getManifest());
+	}//end testDeleteRemovesWhicheverHalfIsLeft()
+
+	/**
 	 * A non-custom id is never deletable (path-traversal guard).
 	 *
 	 * @return void

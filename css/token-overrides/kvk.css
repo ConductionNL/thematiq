@@ -498,6 +498,7 @@
 	--thematiq-nav-column-gap: 22px;
 	--thematiq-nav-inset: 10px;
 	--thematiq-nav-font-size: 15px;
+	--thematiq-nav-name-row: 42px;
 	/* Nextcloud's cards and panels (the Files list, settings sections, the
 	   dashboard panels, the Dossiq case page's cards) read the container
 	   radii: square, as every card in the set (Ruben, 5 Dec 2026: "everything
@@ -970,6 +971,12 @@ body .cn-files-browser .cn-files-browser__bar {
 	   Intranet). js/app-menu.js reads this; every other set keeps the open
 	   app's pin current. */
 	--thematiq-pin-current-on-named-page: none;
+	--thematiq-pin-current-rail: 1;
+	--thematiq-pin-current-fill: var(--kvk-basis-color-accent-1-bg-subtle);
+	--thematiq-pin-current-ink: var(--kvk-basis-color-accent-1-color-default);
+	--thematiq-pin-current-weight: 500;
+	--thematiq-pin-current-rail-width: 3px;
+	--thematiq-pin-current-rail-color: var(--kvk-basis-color-action-1-bg-default);
 
 	gap: 6px;
 }
@@ -980,13 +987,6 @@ body .cn-files-browser .cn-files-browser__bar {
 
 :root body:not(#body-login) #header .thematiq-app-pins__pin:hover {
 	background: var(--color-background-hover);
-}
-
-:root body:not(#body-login) #header .thematiq-app-pins__pin[aria-current='page'] {
-	background: var(--kvk-basis-color-accent-1-bg-subtle);
-	color: var(--kvk-basis-color-accent-1-color-default);
-	font-weight: 500;
-	box-shadow: inset 0 -3px 0 var(--kvk-basis-color-action-1-bg-default);
 }
 
 /* The other pins in the body ink (#343434), as the board draws them. The
@@ -1089,11 +1089,6 @@ body .cn-files-browser .cn-files-browser__bar {
    label 42px into the row (kvk/Sidebar: icon glyph at 27, label at 57). */
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
 	font-weight: 400;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
-	font-size: 15px !important;
-	line-height: 42px !important;
 }
 
 /* The rule on the column's end sits on the navigation box itself, once:
@@ -1273,6 +1268,7 @@ html {
 	--thematiq-app-menu-footer-size: 14px;
 	--thematiq-app-menu-settings-link: 1;
 	--thematiq-app-menu-settings-underline: underline;
+	--thematiq-app-menu-settings-leading: normal;
 	--thematiq-app-menu-settings-chevron: var(--kvk-basis-color-action-1-bg-default);
 	--header-height: 75px;
 	/* Board kvk/AppMenu opens the menu with its left edge 124px left of the
@@ -1452,12 +1448,14 @@ html {
 /* The brand block's two lines (board kvk/Header): the organisation 12px,
    the app's name 18px in the heading face and colour. */
 :root body:not(#body-login) #header .thematiq-brand__caption {
-	font-size: 12px;
+	--thematiq-brand-caption-size: 12px;
 }
 
 :root body:not(#body-login) #header .thematiq-brand__name {
+	--thematiq-brand-name-color: var(--kvk-basis-heading-color);
+
+	/* Brand: the app's name in the heading face. */
 	font-family: var(--kvk-basis-heading-font-family);
-	color: var(--kvk-basis-heading-color) !important;
 }
 
 #header .thematiq-user-chip .thematiq-user-chip__avatar {
@@ -1512,6 +1510,20 @@ html {
 	--thematiq-app-menu-radius: 8px;
 	--thematiq-app-menu-title-color: var(--kvk-basis-color-accent-1-color-default);
 	--thematiq-app-menu-title-size: 20px;
+	/* The board keeps 14px between its blocks; the grid gap is 10px, so the
+	   title row and the section heading add the difference. */
+	--thematiq-app-menu-title-row-end: 4px;
+	--thematiq-app-menu-section-fixed: 1;
+	--thematiq-app-menu-section-margin-start: 10px;
+	--thematiq-app-menu-section-margin-end: 4px;
+	--thematiq-app-menu-section-pad: 14px;
+	--thematiq-app-menu-section-rule: 1px solid
+		var(--kvk-basis-color-default-border-subtle);
+	--thematiq-app-menu-section-ink: var(--kvk-basis-color-default-color-subtle);
+	--thematiq-app-menu-section-size: 12px;
+	--thematiq-app-menu-section-weight: 500;
+	--thematiq-app-menu-note-leading: normal;
+	--thematiq-app-menu-hint-ink: var(--kvk-basis-color-default-color-subtle);
 	--thematiq-app-menu-shadow:
 		0 7px 14px
 			color-mix(
@@ -1539,25 +1551,20 @@ html {
 	.app-menu__popover-base
 	.app-menu__grid[data-thematiq-app-menu]
 	> a.app-item {
-	display: flex !important;
-	flex-direction: column;
-	align-items: center;
-	justify-content: flex-start;
-	gap: 4px;
-	min-height: 112px;
-	padding: 14px 10px 12px !important;
-	border: 1px solid var(--kvk-basis-color-default-border-subtle);
-	border-radius: 8px;
-	background: var(--color-main-background);
-	text-align: center;
-}
+	/* Shape: the shared stacked tile in css/app-menu.css reads these. */
+	--thematiq-app-menu-tile-display: flex;
+	--thematiq-app-menu-tile-direction: column;
+	--thematiq-app-menu-tile-align: center;
+	--thematiq-app-menu-tile-justify: flex-start;
+	--thematiq-app-menu-tile-gap: 4px;
+	--thematiq-app-menu-tile-min-height: 112px;
+	--thematiq-app-menu-tile-padding: 14px 10px 12px;
+	--thematiq-app-menu-tile-radius: 8px;
+	--thematiq-app-menu-tile-text-align: center;
 
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item[data-thematiq-folded] {
-	display: none !important;
+	/* Brand: the card's line and ground. */
+	border: 1px solid var(--kvk-basis-color-default-border-subtle);
+	background: var(--color-main-background);
 }
 
 :root
@@ -1686,37 +1693,8 @@ html {
 	.app-menu__popover-base
 	.thematiq-app-menu__heading
 	:is(h2, h3).thematiq-app-menu__title {
-	color: var(--kvk-basis-color-default-color-subtle) !important;
+	/* Brand: the section heading in the set's body face, not the heading face. */
 	font-family: var(--nldesign-font-family) !important;
-	font-size: 12px !important;
-	font-weight: 500 !important;
-}
-
-/* The board's panel is a column with 14px between its blocks (title row,
-   apps, systems heading, systems, footer); here they share one grid with a
-   10px row gap, so each block adds the 4px difference itself. The section
-   heading keeps the board's 6px above its rule: 10px here. Its notes are
-   set at the line height the board draws them (normal, not 1.5). */
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row {
-	margin-block-end: 4px;
-}
-
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__heading {
-	margin-block: 10px 4px;
-	padding-block-start: 14px;
-	border-top: 1px solid var(--kvk-basis-color-default-border-subtle);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	:is(
-		.thematiq-app-menu__title-hint,
-		.thematiq-app-menu__note,
-		.thematiq-app-menu__count,
-		.thematiq-app-menu__settings
-	) {
-	line-height: normal;
 }
 
 :root
@@ -1744,11 +1722,6 @@ html {
    instellen" as a link closed by a chevron in the action colour, the count
    on the other end, over a 1px grey rule (the set's app_menu block turns
    both on). */
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-hint,
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__count {
-	color: var(--kvk-basis-color-default-color-subtle);
-}
-
 :root
 	body:not(#body-login)
 	.app-menu__popover-base
@@ -1845,14 +1818,16 @@ body#body-login:not(#x):not(#y):not(#z)
 	) !important;
 	--nldesign-color-on-surface: var(--kvk-basis-color-action-1-color-default);
 
-	height: 50px !important;
-	min-height: 50px !important;
+	/* Shape: the shared sign-in button rule in workplace-login.css reads these. */
+	--thematiq-login-button-height: 50px;
+	--thematiq-login-button-radius: 4px;
+	--thematiq-login-button-font-size: 18px;
+	--thematiq-login-button-font-weight: 500;
+
+	/* Brand: the magenta outlined button. */
 	border: 1px solid var(--kvk-basis-color-action-1-border-default) !important;
-	border-radius: 4px !important;
 	background-color: var(--kvk-basis-color-action-1-inverse-bg-default) !important;
 	color: var(--kvk-basis-color-action-1-color-default) !important;
-	font-size: 18px !important;
-	font-weight: 500 !important;
 }
 
 body#body-login:not(#x):not(#y):not(#z)

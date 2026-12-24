@@ -18,6 +18,7 @@ light layer. Values `ContrastService::parseColor()` cannot parse MUST be skipped
 @e2e exclude colour-derivation arithmetic — hue preservation, per-class lightness inversion, non-colour pass-through and unparseable-value skipping are assertions about computed values, not about anything a page renders; proven by tests/Unit/Service/DarkPaletteServiceTest.php (testHuePreservedForBackgroundToken, testLightBackgroundDerivesToDarkLightness, testDarkTextDerivesToLightLightness, testNonColorTokensPassThroughUntouched, testUnparseableValuesAreSkipped, testRgbCompanionsMatchDerivedBase).
 
 #### Scenario: Hue is preserved
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testHuePreservedForBackgroundToken (phpunit)
 
 - GIVEN the `rijkshuisstijl` set with `--nldesign-color-primary: #154273`
 - WHEN `DarkPaletteService` derives the dark palette
@@ -25,6 +26,7 @@ light layer. Values `ContrastService::parseColor()` cannot parse MUST be skipped
 - AND `--nldesign-color-primary` MUST remain recognisably the organisation's blue
 
 #### Scenario: Lightness scale is inverted per token class
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testLightBackgroundDerivesToDarkLightness and ::testDarkTextDerivesToLightLightness (phpunit)
 
 - GIVEN a light background token with HSL lightness ≥ 0.9 and a text token with lightness ≤ 0.3
 - WHEN the dark palette is derived
@@ -66,6 +68,7 @@ there MUST produce warnings only.
   ratio of at least 4.5:1
 
 #### Scenario: Failing derived pair is repaired
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testPathologicalPairIsRepairedToPassing (phpunit)
 
 - GIVEN a derivation candidate where `--nldesign-color-primary-text` on
   `--nldesign-color-primary` measures below 4.5:1
@@ -76,6 +79,7 @@ there MUST produce warnings only.
 - AND a warning MUST be logged naming the pair and the snap
 
 #### Scenario: Hand-authored failure warns but stands
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testHandAuthoredFailurePreservedAndWarned (phpunit)
 
 - GIVEN a token set whose hand-authored dark block declares a pair measuring 3.2:1
 - WHEN the dark variant is generated
@@ -112,6 +116,7 @@ variant declares its own label at 7:1.
   red (white reaches 4.35:1 there and near-black `#111111` 4.34:1, so it is pure black)
 
 #### Scenario: A hand-authored error label stands
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testGenerateForSetKeepsAReadableHandAuthoredErrorLabel (phpunit)
 
 - GIVEN a set whose dark block declares `--nldesign-component-button-error-color`
 - WHEN its dark variant is generated
@@ -128,6 +133,7 @@ override set (never error) for sets without such a block or with malformed CSS.
 @e2e exclude generation-time precedence — whether a hand-authored override wins over a derived value is decided before any CSS is served, and a malformed override block degrading to "no overrides" is indistinguishable in the browser from having none; proven by tests/Unit/Service/DarkPaletteServiceTest.php (testGenerateForSetHandAuthoredOverrideWins, testHandAuthoredFailurePreservedAndWarned).
 
 #### Scenario: Override replaces derived value
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testGenerateForSetHandAuthoredOverrideWins (phpunit)
 
 - GIVEN `css/tokens/example.css` contains a dark block declaring `--nldesign-color-primary: #4844AD`
 - WHEN the dark variant for `example` is generated
@@ -164,6 +170,7 @@ custom uploaded sets MUST be generated at upload time and removed when the custo
 - AND the output MUST list the set and any contrast warnings
 
 #### Scenario: Fresh files are skipped without --force
+@e2e exclude covered by tests/Unit/Command/GenerateDarkVariantsTest.php::testSecondRunWithoutForceSkipsFreshFile (phpunit)
 
 - GIVEN `css/tokens/dark/amsterdam.css` exists with a header hash matching the current
   `css/tokens/amsterdam.css`
@@ -172,6 +179,7 @@ custom uploaded sets MUST be generated at upload time and removed when the custo
 - AND with `--force` it MUST be rewritten
 
 #### Scenario: Ineligible sets are skipped
+@e2e exclude covered by tests/Unit/Command/GenerateDarkVariantsTest.php::testFullRunSkipsIneligibleSetsWithZeroExitCode (phpunit)
 
 - GIVEN the `nextcloud` set (`design_system: "none"`) and the high-contrast set
 - WHEN generation runs over all sets
@@ -213,12 +221,16 @@ Declarations MUST NOT use `!important` and MUST NOT restyle a page whose body ca
 
 #### Scenario: Auto theme follows a dark OS
 
+@e2e exclude covered by tests/vitest/darkScopeSelectors.spec.js::applies the media block to the System default theme on a dark OS (vitest)
+
 - GIVEN a user on the "System default" theme (body has `data-theme-default`, no explicit choice)
 - AND the OS reports `prefers-color-scheme: dark`
 - WHEN the page renders with a generated dark variant loaded
 - THEN the media-scoped block MUST apply and nldesign surfaces MUST render dark
 
 #### Scenario: Explicit light choice on a dark OS stays light
+
+@e2e exclude covered by tests/vitest/darkScopeSelectors.spec.js::applies neither block to an explicit light choice (vitest)
 
 - GIVEN a user who explicitly enabled the Light theme (body carries `data-theme-light`)
 - AND the OS reports `prefers-color-scheme: dark`
@@ -228,6 +240,8 @@ Declarations MUST NOT use `!important` and MUST NOT restyle a page whose body ca
 
 #### Scenario: Explicit dark choice on a light OS renders dark
 
+@e2e exclude covered by tests/vitest/darkScopeSelectors.spec.js::applies the explicit block to an explicit dark choice and keeps the media block off it (vitest)
+
 - GIVEN a user who explicitly enabled the Dark theme (body carries `data-theme-dark` and
   `data-themes` containing `dark`)
 - AND the OS reports `prefers-color-scheme: light`
@@ -235,6 +249,8 @@ Declarations MUST NOT use `!important` and MUST NOT restyle a page whose body ca
 - THEN the `body[data-theme-dark]` block MUST apply and nldesign surfaces MUST render dark
 
 #### Scenario: Anonymous login page follows the OS
+
+@e2e exclude covered by tests/vitest/darkScopeSelectors.spec.js::applies the media block to an anonymous page with no theme attributes (vitest)
 
 - GIVEN an anonymous user on the login page (body has no `data-theme-*` attributes and an empty
   `data-themes`)

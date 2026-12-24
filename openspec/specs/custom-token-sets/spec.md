@@ -277,6 +277,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 - AND the admin panel MUST display the warning after upload
 
 #### Scenario: Malformed JSON is rejected
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetControllerTest.php::testUploadMalformedJsonReturns422 (phpunit)
 
 - GIVEN a `.json` upload that is not valid JSON
 - WHEN the admin uploads it
@@ -372,6 +373,7 @@ than a documented bound (at least 10 hops) MUST fail with reason `alias-depth-ex
 - AND `imported` MUST count the aliased token as one imported token
 
 #### Scenario: Alias cycle produces an actionable per-token error
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetControllerTest.php::testUploadWithAliasCycleStillImportsValidTokenAndReportsError and tests/Unit/Service/DesignTokensMapperTest.php::testAliasCycleProducesActionableError (phpunit)
 
 - GIVEN a document where `a.x.$value` is `{b.y}` and `b.y.$value` is `{a.x}` alongside an
   unrelated valid `color.primary` token
@@ -381,6 +383,7 @@ than a documented bound (at least 10 hops) MUST fail with reason `alias-depth-ex
   `a.x -> b.y -> a.x`
 
 #### Scenario: Dangling alias is reported with its missing target
+@e2e exclude covered by tests/Unit/Service/DesignTokensMapperTest.php::testDanglingAliasReportsMissingTarget (phpunit)
 
 - GIVEN a token whose `$value` is `{does.not.exist}`
 - WHEN the document is imported
@@ -411,6 +414,7 @@ imported declarations.
 - AND the upload MUST succeed because at least one declaration was imported
 
 #### Scenario: Zero-yield import fails actionably
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetControllerTest.php::testUploadZeroYieldDtcgReturns422WithDiagnostics (phpunit)
 
 - GIVEN a syntactically valid DTCG document none of whose tokens map to an `--nldesign-*` target
 - WHEN the admin uploads it
@@ -432,6 +436,7 @@ and for compliance-report metadata (change `compliance-evidence-report`); this r
 covers recording and display.
 
 #### Scenario: Declared package version is recorded and listed
+@e2e exclude covered by tests/Unit/Service/CustomTokenSetServiceTest.php::testStorePersistsDeclaredVersion (phpunit): the manifest entry and the list both carry 2.3.1; the panel display is not asserted there
 
 - GIVEN a DTCG upload whose document carries `"$version": "2.3.1"`
 - WHEN the import succeeds as set `custom-eigen-huisstijl`
@@ -512,6 +517,7 @@ to a token set before validation and storage. It MUST NOT require the admin to p
 - AND the response MUST confirm the set was added and is selectable
 
 #### Scenario: A file whose content contradicts its extension is handled by content
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAFileIsReadByItsContentNotItsExtension (phpunit)
 - GIVEN a file named `tokens.json` whose content is CSS
 - WHEN the upload is submitted
 - THEN the input MUST be detected as CSS from the content
@@ -524,6 +530,7 @@ with an optional `sourceName` for the provenance block. Everything after reading
 identical for both paths.
 
 #### Scenario: Pasting the contents of a theme file creates the same set as uploading it
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAPasteStoresWhatTheSameFileStores (phpunit)
 - GIVEN an admin pastes the full text of a `design-tokens.css` into the textarea
 - AND enters a token set name
 - WHEN Convert is submitted
@@ -531,12 +538,14 @@ identical for both paths.
 - AND the validator MUST have run on the emitted CSS
 
 #### Scenario: An empty paste and an empty file picker are the same error
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAnEmptyPasteIsRefusedAndStoresNothing (phpunit)
 - GIVEN neither a file nor pasted content is supplied
 - WHEN the form is submitted
 - THEN the response MUST be a 400 naming that a file or pasted content is required
 - AND no set MUST be created
 
 #### Scenario: Pasted content over the size limit is refused
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAnOversizedPasteIsRefused (phpunit)
 - GIVEN pasted content larger than `CustomTokenSetValidator::MAX_SIZE`
 - WHEN Convert is submitted
 - THEN the response MUST refuse it with the same 512 KB limit the file path enforces

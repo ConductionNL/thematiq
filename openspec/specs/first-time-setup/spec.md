@@ -28,12 +28,14 @@ Board: TqSetupWelcome.
 - THEN the welcome screen MUST open over Files
 
 #### Scenario: Other users never see it
+@e2e exclude covered by tests/Unit/Listener/SetupWizardListenerTest.php::testNothingForANonAdminOrAGuest (phpunit): no setup_status state and no wizard script are added
 - GIVEN setup is due
 - WHEN a user who is not an administrator opens the dashboard
 - THEN no wizard MUST open
 - AND the page MUST NOT carry the `setup_status` initial state or load the wizard's script
 
 #### Scenario: A delegated theming administrator does not get it
+@e2e exclude covered by tests/Unit/Listener/SetupWizardListenerTest.php::testNothingForANonAdminOrAGuest (phpunit): the listener acts on the admin group only
 - GIVEN setup is due and a user who is not in the `admin` group has delegated access to the Theming settings
 - WHEN that user opens the dashboard
 - THEN no wizard MUST open and the page MUST NOT carry the wizard's state or script
@@ -57,6 +59,7 @@ stored MUST get the wizard.
 Board: TqSetupWelcome.
 
 #### Scenario: An instance configured by an earlier version shows nothing
+@e2e exclude covered by tests/Unit/Service/SetupStatusServiceTest.php::testAnInstanceConfiguredByAnEarlierVersionIsNotDue (phpunit)
 - GIVEN an instance whose `token_set` is `zuiddrecht`, stored before this version, and no `setup.*` value
 - WHEN an administrator opens the dashboard
 - THEN no wizard MUST open
@@ -116,6 +119,7 @@ Boards: TqSetupWelcome, TqSetupHouseStyle.
 - THEN the welcome screen MUST open again
 
 #### Scenario: Skip keeps Nextcloud as it is
+@e2e exclude covered by tests/Unit/Service/SetupActionsTest.php::testSkipChangesNothingElse and tests/Unit/Service/SetupStatusServiceTest.php::testCompletedAndSkippedAreTheStoredRecords (phpunit): skip stores only setup.skipped, and a skipped instance is no longer due
 - GIVEN the welcome screen is open on an instance with no thematiq configuration
 - WHEN the administrator presses "Skip, keep Nextcloud as it is"
 - THEN the wizard MUST close and no token set, login or menu value MUST be stored
@@ -145,6 +149,7 @@ configuration source every write MUST be refused with 423, as the settings page 
 Board: TqSetupDone.
 
 #### Scenario: A user who is not an administrator is refused
+@e2e exclude covered by tests/Unit/Controller/SetupControllerTest.php::testTheRoutesAreForAdministratorsOnly (phpunit): status and action carry no NoAdminRequired or PublicPage attribute, so the admin-only default answers 403
 - GIVEN a user who is not an administrator
 - WHEN they request `GET /apps/thematiq/api/setup/status`
 - THEN the answer MUST be 403
@@ -235,6 +240,7 @@ Board: TqSetupTheming.
 - THEN Nextcloud's primary colour, logo and favicon MUST be the set's
 
 #### Scenario: Off leaves Nextcloud's theme alone
+@e2e exclude covered by tests/Unit/Service/SetupActionsTest.php::testTheSwitchOffSaysNextcloudKeepsItsTheme (phpunit): the switch off never calls the core sync and stores core_theming_follows_set 0
 - GIVEN the Nextcloud theme step is open
 - WHEN the administrator turns the switch off and presses Apply
 - THEN Nextcloud's theming values MUST be unchanged
@@ -248,6 +254,7 @@ Board: TqSetupTheming.
 - THEN the total MUST stay 6
 
 #### Scenario: A later change of set follows
+@e2e exclude covered by tests/Unit/Command/ThemeCommandsTest.php::testAPlainSwitchFollowsInNextcloudWhenItFollows (phpunit): with core_theming_follows_set 1 the switch syncs the set into Nextcloud once
 - GIVEN `core_theming_follows_set` is `1`
 - WHEN an operator runs `occ thematiq:theme:set rijkshuisstijl`
 - THEN Nextcloud's primary colour MUST be the Rijkshuisstijl's
@@ -313,6 +320,7 @@ Board: TqSetupAppMenu, without its Style row (Ruben, 27 November 2026).
 - AND a user who is not an administrator MUST see the workplace top bar with the workplace apps menu
 
 #### Scenario: The menu off keeps Nextcloud's own menu
+@e2e exclude covered by tests/Unit/Service/SetupActionsTest.php::testTheMenuOffStoresClassicAlone (phpunit): menu.style classic, no columns, header_style untouched
 - GIVEN the apps menu step is open and the active `header_style` is `nextcloud`
 - WHEN the administrator turns "Use the Thematiq apps menu" off and presses Apply
 - THEN the administrator's `menu.style` default MUST be classic

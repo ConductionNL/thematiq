@@ -41,6 +41,14 @@ class CoreThemingFollow {
 	public const KEY = 'core_theming_follows_set';
 
 	/**
+	 * The app value: the set last applied to Nextcloud's theme, so a set written straight into app config (an
+	 * example-set install, `occ config:app:set`) still reaches Nextcloud's theme (catchUp()).
+	 *
+	 * @var string
+	 */
+	public const SYNCED_KEY = 'core_theming_synced_set';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IConfig $config The app value.
@@ -118,6 +126,7 @@ class CoreThemingFollow {
 	 */
 	public function apply(string $tokenSet, array $auditContext): array {
 		$applied = $this->coreSync->sync(tokenSetId: $tokenSet);
+		$this->config->setAppValue(Application::APP_ID, self::SYNCED_KEY, $tokenSet);
 		if ($applied !== []) {
 			$this->auditService->log(
 				action: 'theming_sync_applied',
@@ -127,4 +136,28 @@ class CoreThemingFollow {
 
 		return $applied;
 	}//end apply()
+
+	/**
+	 * Apply the active set to Nextcloud's theme when it follows and the set changed without passing through
+	 * switchTo(), such as a token set written by an example-set install. Nothing happens on an instance that never
+	 * synced and still shows Nextcloud's default, so a fresh instance keeps its own theme.
+	 *
+	 * @param string $activeSet The active set.
+	 *
+	 * @return array<int, string> The values applied; none when nothing was due.
+	 *
+	 * @spec openspec/changes/core-theming-catch-up/specs/first-time-setup/spec.md#requirement-a-set-written-into-app-config-reaches-nextclouds-theme
+	 */
+	public function catchUp(string $activeSet): array {
+		if ($this->follows() === false) {
+			return [];
+		}
+
+		$synced = $this->config->getAppValue(Application::APP_ID, self::SYNCED_KEY, '');
+		if ($synced === $activeSet || ($synced === '' && $activeSet === ActiveTokenSetService::DEFAULT_SET)) {
+			return [];
+		}
+
+		return $this->apply(tokenSet: $activeSet, auditContext: ['source' => 'catch-up']);
+	}//end catchUp()
 }//end class

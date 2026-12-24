@@ -444,9 +444,11 @@ body {
 }
 
 :root body#body-login .guest-box .thematiq-login-intro__title {
+	--thematiq-login-title-font-weight: 600;
+	--thematiq-login-title-letter-spacing: -0.01em;
+
+	/* Brand: the title in the workplace ink. */
 	color: var(--frankendesk-workplace-ink) !important;
-	font-weight: 600 !important;
-	letter-spacing: -0.01em;
 }
 
 :root body#body-login .thematiq-login-intro__subtitle,
@@ -485,13 +487,14 @@ body {
 	> #alternative-logins
 	.button-vue {
 	--nldesign-color-on-surface: var(--frankendesk-workplace-button-text);
+	--thematiq-login-sso-radius: 0;
+	--thematiq-login-sso-font-size: 15px;
+	--thematiq-login-sso-font-weight: 500;
 
+	/* Brand: the button colours and the label flush with the icon. */
 	padding-inline: 0 !important;
-	border-radius: 0 !important;
 	background-color: var(--frankendesk-workplace-button) !important;
 	color: var(--frankendesk-workplace-button-text) !important;
-	font-size: 15px !important;
-	font-weight: 500 !important;
 }
 
 :root
@@ -536,12 +539,13 @@ body {
 	.login-form
 	button[type='submit'] {
 	--nldesign-color-on-surface: var(--frankendesk-workplace-link);
+	--thematiq-login-button-radius: 0;
+	--thematiq-login-button-font-weight: 500;
 
+	/* Brand: the outlined button in the link colour. */
 	border: 1px solid var(--frankendesk-workplace-link) !important;
-	border-radius: 0 !important;
 	background-color: var(--frankendesk-workplace-card) !important;
 	color: var(--frankendesk-workplace-link) !important;
-	font-weight: 500 !important;
 }
 
 :root
@@ -565,11 +569,13 @@ body {
 /* The fields (v2): the grey fill, no box, a 2px dark underline, square,
  * 48px on the sign-in card; labels 14px medium. */
 :root body#body-login .login-form .input-field__input {
-	height: 48px !important;
+	--thematiq-login-field-height: 48px;
+	--thematiq-login-field-radius: 0;
+
+	/* Brand: the underlined field. */
 	border-width: 0 0 2px !important;
 	border-style: solid !important;
 	border-color: var(--frankendesk-workplace-field-edge) !important;
-	border-radius: 0 !important;
 	background-color: var(--frankendesk-workplace-field) !important;
 	color: var(--frankendesk-workplace-ink) !important;
 }
@@ -1185,15 +1191,14 @@ body {
  * sheet set them larger, the hairline bar semibold in the text grey. */
 :root body:not(#body-login) #header .thematiq-brand__caption {
 	--nldesign-color-on-surface: var(--frankendesk-workplace-subtle);
-
-	color: var(--frankendesk-workplace-subtle) !important;
-	font-size: 12px !important;
+	--thematiq-brand-caption-color: var(--frankendesk-workplace-subtle);
+	--thematiq-brand-caption-size: 12px;
 }
 
 :root body:not(#body-login) #header .thematiq-brand__name {
-	color: var(--frankendesk-workplace-ink) !important;
-	font-size: 17px !important;
-	font-weight: 700 !important;
+	--thematiq-brand-name-color: var(--frankendesk-workplace-ink);
+	--thematiq-brand-name-size: 17px;
+	--thematiq-brand-name-weight: 700;
 }
 
 /* The bar's start as board Header pads it: the logo 24px from the window's
@@ -2394,6 +2399,17 @@ html {
 	--thematiq-app-menu-title-margin: 0;
 	--thematiq-app-menu-title-color: var(--frankendesk-workplace-ink);
 	--thematiq-app-menu-title-size: 18px;
+	--thematiq-app-menu-title-row-end: 6px;
+	--thematiq-app-menu-section-fixed: 1;
+	--thematiq-app-menu-section-margin-start: 6px;
+	--thematiq-app-menu-section-pad: 18px;
+	--thematiq-app-menu-section-band: var(--frankendesk-workplace-band) top / 100%
+		var(--frankendesk-workplace-band-height) no-repeat;
+	--thematiq-app-menu-section-ink: var(--frankendesk-workplace-muted);
+	--thematiq-app-menu-section-size: 12px;
+	--thematiq-app-menu-section-tracking: 0.04em;
+	--thematiq-app-menu-note-ink: var(--frankendesk-workplace-muted);
+	--thematiq-app-menu-count-size: 14px;
 	--thematiq-app-menu-shadow:
 		0 8px 24px
 			color-mix(in srgb, var(--frankendesk-workplace-ink) 10%, transparent),
@@ -2413,25 +2429,20 @@ html {
 	.app-menu__popover-base
 	.app-menu__grid[data-thematiq-app-menu]
 	> a.app-item {
-	display: flex !important;
-	flex-direction: column;
-	align-items: center;
-	justify-content: flex-start;
-	gap: 6px;
-	min-height: 0;
-	padding: 14px 10px 12px !important;
-	border: 1px solid var(--frankendesk-workplace-line);
-	border-radius: 0;
-	background: var(--frankendesk-workplace-card);
-	text-align: center;
-}
+	/* Shape: the shared stacked tile in css/app-menu.css reads these. */
+	--thematiq-app-menu-tile-display: flex;
+	--thematiq-app-menu-tile-direction: column;
+	--thematiq-app-menu-tile-align: center;
+	--thematiq-app-menu-tile-justify: flex-start;
+	--thematiq-app-menu-tile-gap: 6px;
+	--thematiq-app-menu-tile-min-height: 0;
+	--thematiq-app-menu-tile-padding: 14px 10px 12px;
+	--thematiq-app-menu-tile-radius: 0;
+	--thematiq-app-menu-tile-text-align: center;
 
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item[data-thematiq-folded] {
-	display: none !important;
+	/* Brand: the card's line and ground. */
+	border: 1px solid var(--frankendesk-workplace-line);
+	background: var(--frankendesk-workplace-card);
 }
 
 :root
@@ -2597,45 +2608,6 @@ html {
 	.thematiq-app-menu__title-row
 	h2.thematiq-app-menu__apps-title {
 	letter-spacing: -0.01em;
-}
-
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row {
-	margin-block-end: 6px;
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.thematiq-app-menu__heading
-	:is(h2, h3).thematiq-app-menu__title {
-	color: var(--frankendesk-workplace-muted) !important;
-	font-size: 12px !important;
-	font-weight: 700 !important;
-	letter-spacing: 0.04em !important;
-	text-transform: uppercase;
-}
-
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__heading {
-	margin-block-start: 6px;
-	padding-block-start: 18px;
-	background: var(--frankendesk-workplace-band) top / 100%
-		var(--frankendesk-workplace-band-height) no-repeat;
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	:is(
-		.thematiq-app-menu__title-hint,
-		.thematiq-app-menu__note,
-		.thematiq-app-menu__count
-	) {
-	color: var(--frankendesk-workplace-muted);
-	font-size: 13px;
-}
-
-:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__count {
-	font-size: 14px;
 }
 
 /* The bell's glyph is a mask painted in its own `color`; the notifications

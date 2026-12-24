@@ -144,19 +144,28 @@ describe('conduction-new workplace bar', () => {
 	})
 
 	it('draws the open app under a straight 3px line with square ends, in the bar ink', () => {
-		const current = declsFor(
-			ends(".thematiq-app-pins__pin[aria-current='page']"),
+		const pins = declsFor(ends('#header:not(#x) .thematiq-app-pins'))
+		expect(pins['--thematiq-pin-current-rail']).toBe('1')
+		expect(pins['--thematiq-pin-current-radius']).toBe('6px 6px 0 0')
+		expect(pins['--thematiq-pin-current-rail-width']).toBe(
+			'var(--conduction-new-header-current-rail-width)',
 		)
-		expect(current['border-radius']).toBe('6px 6px 0 0')
-		expect(flat(current['box-shadow'])).toBe(
-			'inset 0 calc(-1 * var(--conduction-new-header-current-rail-width)) 0 var(--conduction-new-header-current-color)',
+		expect(pins['--thematiq-pin-current-rail-color']).toBe(
+			'var(--conduction-new-header-current-color)',
 		)
+		expect(pins['--thematiq-pin-current-ink']).toBe(
+			'var(--conduction-new-header-current-color)',
+		)
+		expect(pins['--thematiq-pin-current-fill']).toBe('transparent')
+		expect(pins['--thematiq-pin-current-weight']).toBe('700')
 		expect(tokens['--conduction-new-header-current-rail-width']).toBe('3px')
 		expect(tokens['--conduction-new-header-current-color']).toBe(
 			'var(--conduction-new-bar-ink)',
 		)
-		expect(current.background).toBe('transparent')
-		expect(current['font-weight']).toBe('700')
+		// The shared rule draws the rail as an inset shadow, never a border.
+		expect(flat(read('css/app-menu.css'))).toContain(
+			'box-shadow: inset 0 calc(-1 * var(--thematiq-pin-current-rail-width, 3px)) 0 var(--thematiq-pin-current-rail-color, var(--color-primary-element));',
+		)
 	})
 
 	it('never draws a pin line with a pseudo-element or a border', () => {

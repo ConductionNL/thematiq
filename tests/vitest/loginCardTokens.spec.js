@@ -1,0 +1,131 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The login card's shape is one shared rule per part in css/workplace-login.css,
+ * read from --thematiq-login-* tokens. A set changes the title, the field, the
+ * submit button and the SSO button with token values, not with its own
+ * declarations, so a fix to the shared rule reaches every set.
+ */
+
+import fs from './helpers/cssSource.js'
+import path from 'node:path'
+import postcss from 'postcss'
+import { describe, expect, it } from 'vitest'
+
+const read = (f) => fs.readFileSync(path.resolve(__dirname, '../../', f), 'utf8')
+
+/** The declarations of every rule (outside an at-rule) whose selector passes. */
+const declsFor = (file, test) => {
+	const out = {}
+	postcss.parse(read(file)).walkRules((rule) => {
+		if (rule.parent.type === 'atrule' || !test(rule.selector)) {
+			return
+		}
+		rule.walkDecls((d) => {
+			out[d.prop] = d.value + (d.important ? ' !important' : '')
+		})
+	})
+	return out
+}
+
+const shared = (selectorEnd) =>
+	declsFor(
+		'css/workplace-login.css',
+		(s) => s.startsWith('body#body-login') && s.endsWith(selectorEnd),
+	)
+
+describe('shared login card rules read tokens', () => {
+	it('the title', () => {
+		const d = shared('.guest-box .thematiq-login-intro__title')
+		expect(d['font-size']).toBe(
+			'var(--thematiq-login-title-font-size, 24px) !important',
+		)
+		expect(d['font-weight']).toBe(
+			'var(--thematiq-login-title-font-weight, 700) !important',
+		)
+		expect(d['line-height']).toBe(
+			'var(--thematiq-login-title-line-height, normal) !important',
+		)
+		expect(d['letter-spacing']).toBe(
+			'var(--thematiq-login-title-letter-spacing, normal)',
+		)
+	})
+
+	it('the field', () => {
+		expect(shared('.login-form .input-field__input')['border-radius']).toMatch(
+			/^var\(\s*--thematiq-login-field-radius,\s*var\(--border-radius-element, 8px\)\s*\) !important$/,
+		)
+	})
+
+	it('the submit button', () => {
+		const d = shared(
+			".login-form :is(button[type='submit'], [data-login-form-submit])",
+		)
+		expect(d['border-radius']).toMatch(
+			/^var\(\s*--thematiq-login-button-radius,/,
+		)
+		expect(d['font-size']).toBe(
+			'var(--thematiq-login-button-font-size, 15px) !important',
+		)
+		expect(d['font-weight']).toBe(
+			'var(--thematiq-login-button-font-weight, 600) !important',
+		)
+	})
+
+	it('the SSO button', () => {
+		const d = shared('> #alternative-logins .button-vue')
+		expect(d.height).toBe('var(--thematiq-login-sso-height, 46px) !important')
+		expect(d['border-radius']).toMatch(/^var\(\s*--thematiq-login-sso-radius,/)
+		expect(d['font-size']).toBe(
+			'var(--thematiq-login-sso-font-size, 16px) !important',
+		)
+		expect(d['font-weight']).toBe(
+			'var(--thematiq-login-sso-font-weight, 600) !important',
+		)
+	})
+})
+
+describe('sets keep token values, not their own shape declarations', () => {
+	const cases = [
+		[
+			'officeeu',
+			'.guest-box .thematiq-login-intro__title',
+			{ '--thematiq-login-title-line-height': '32px' },
+			['font-size', 'font-weight', 'line-height'],
+		],
+		[
+			'frankendesk',
+			'.login-form .input-field__input',
+			{ '--thematiq-login-field-radius': '0' },
+			['border-radius', 'height'],
+		],
+		[
+			'rijkshuisstijl',
+			".login-form button[type='submit']",
+			{ '--thematiq-login-button-font-size': '20px' },
+			['border-radius', 'font-size', 'font-weight', 'height'],
+		],
+		[
+			'rijkshuisstijl',
+			'> #alternative-logins .button-vue',
+			{ '--thematiq-login-sso-height': '48px' },
+			['border-radius', 'font-size', 'font-weight', 'height'],
+		],
+	]
+	it.each(cases)('%s %s', (set, end, tokens, gone) => {
+		const d = declsFor(
+			`css/token-overrides/${set}.css`,
+			(s) =>
+				s.startsWith(':root')
+				&& s.includes('body#body-login')
+				&& s.endsWith(end),
+		)
+		for (const [k, v] of Object.entries(tokens)) {
+			expect(d[k]).toBe(v)
+		}
+		for (const p of gone) {
+			expect(d[p]).toBeUndefined()
+		}
+	})
+})
