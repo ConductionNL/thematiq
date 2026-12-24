@@ -26,6 +26,8 @@ namespace OCA\Thematiq\Service;
  * `title` it does not need `groups`, so the grid keeps Nextcloud's own list.
  * js/app-menu.js uses it when no section names the app.
  *
+ * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the pure value rules shared with the login and not-found copy.
+ *
  * @spec openspec/changes/menu-app-titles/specs/workplace-layout/spec.md#requirement-a-token-set-may-rename-an-app-without-grouping-the-menu
  */
 class AppMenuAppTitles {
