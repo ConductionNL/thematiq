@@ -518,8 +518,8 @@ describe('baarn: the square top bar of the DqHeader board', () => {
 			/--thematiq-icon-radius:\s*0;/,
 		)
 		const square = rule('#header .thematiq-user-chip__avatar {')
-		expect(OVERRIDES).toMatch(
-			/#header :is\(\.unified-search-input__button, \.unified-search-input__field\),\s*:root body:not\(#x\):not\(#y\) #header \.thematiq-user-chip__avatar \{/,
+		expect(rule(':root body:not(#body-login) #header {')).toMatch(
+			/--thematiq-search-square:\s*1;/,
 		)
 		expect(square).toMatch(/border-radius:\s*0 !important;/)
 	})
