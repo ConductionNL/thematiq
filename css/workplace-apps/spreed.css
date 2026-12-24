@@ -852,8 +852,10 @@
 	.app-sidebar-tabs__nav
 	[class*='_sidebarTabsButton__icon_'] {
 	width: 18px;
-	height: 18px;
 	position: static;
+	overflow: visible;
+	height: auto;
+	min-height: 18px;
 }
 
 :is(#content, #content-vue).app-spreed
