@@ -32,3 +32,10 @@ Entries MUST be ordered files first, then the appointment, then the rest, and ea
 - GIVEN a document creator and a calendar event action
 - WHEN the create list is built
 - THEN "Nieuw document" MUST come before "Nieuwe afspraak"
+
+#### Scenario: A line between groups
+@e2e exclude covered by tests/vitest/headerCreate.spec.js::draws a line between groups, never at the top or inside one group (REQ-TQQA-022) (vitest)
+- GIVEN Quick add lists two file entries, an appointment and two other entries
+- WHEN the menu opens
+- THEN a separator MUST stand between the files and the appointment and between the appointment and the rest
+- AND no separator MUST stand at the top or between two entries of one group

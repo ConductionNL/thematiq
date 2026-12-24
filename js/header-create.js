@@ -175,6 +175,19 @@
 	}
 
 	/**
+	 * The line between two groups of the menu (files, schedule, other).
+	 *
+	 * @return {HTMLElement} A separator the arrow keys pass over.
+	 * @spec openspec/changes/create-menu-one-entry-per-kind/specs/workplace-quick-add/spec.md
+	 */
+	function divider() {
+		var line = document.createElement('div')
+		line.className = BLOCK + '__divider'
+		line.setAttribute('role', 'separator')
+		return line
+	}
+
+	/**
 	 * Whether the active set asks for a written button.
 	 *
 	 * @return {boolean} True when the set's sheet sets the custom property to 1.
@@ -316,10 +329,12 @@
 			}
 			var ordered = mostUsedFirst(entries)
 			var target = panel
+			var lastGroup = ''
 			moreButton = null
 			moreGroup = null
 			ordered.forEach(function (entry, index) {
 				if (index === VISIBLE) {
+					lastGroup = ''
 					moreButton = document.createElement('button')
 					moreButton.type = 'button'
 					moreButton.className = BLOCK + '__item ' + BLOCK + '__more'
@@ -348,6 +363,13 @@
 					panel.appendChild(moreButton)
 					panel.appendChild(moreGroup)
 					target = moreGroup
+				}
+				var group = typeof entry.group === 'string' ? entry.group : ''
+				if (lastGroup !== '' && group !== '' && group !== lastGroup) {
+					target.appendChild(divider())
+				}
+				if (group !== '') {
+					lastGroup = group
 				}
 				var item = document.createElement('button')
 				item.type = 'button'
