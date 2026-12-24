@@ -33,9 +33,13 @@ Entries MUST be ordered files first, then the appointment, then the rest, and ea
 - WHEN the create list is built
 - THEN "Nieuw document" MUST come before "Nieuwe afspraak"
 
-#### Scenario: A line between groups
-@e2e exclude covered by tests/vitest/headerCreate.spec.js::draws a line between groups, never at the top or inside one group (REQ-TQQA-022) (vitest)
-- GIVEN Quick add lists two file entries, an appointment and two other entries
-- WHEN the menu opens
-- THEN a separator MUST stand between the files and the appointment and between the appointment and the rest
-- AND no separator MUST stand at the top or between two entries of one group
+### Requirement: The New menu draws a line between groups (REQ-TQQA-023)
+Quick add MUST draw a divider (`role="separator"`) between two neighbouring entries of different groups in the same list, so files, the appointment and the rest read as groups. The first entry of a list, the first entry under More and an entry without a group MUST get no divider above it. A divider MUST NOT be a menu item, so the arrow keys skip it.
+
+#### Scenario: A line between the files and the appointment
+@e2e exclude covered by tests/vitest/headerCreateGroups.spec.js::draws a line where the group changes, and none at the top of a list (vitest)
+- GIVEN the create list New document, New spreadsheet (files), New appointment (schedule), New lead (other)
+- WHEN the New menu opens
+- THEN one divider MUST stand between New spreadsheet and New appointment
+- AND one between New appointment and New lead
+- AND none above New document

@@ -705,12 +705,6 @@ body:not(#body-login) #header .thematiq-quick-add__more-group {
 	padding-inline-start: 12px;
 }
 
-body:not(#body-login) #header .thematiq-quick-add__divider {
-	height: 1px;
-	margin: 4px 10px;
-	background: var(--color-border);
-}
-
 body:not(#body-login) #header .thematiq-quick-add__status {
 	margin: 0;
 	padding: 10px;

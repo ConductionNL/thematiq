@@ -175,16 +175,38 @@
 	}
 
 	/**
-	 * The line between two groups of the menu (files, schedule, other).
+	 * Draw a divider before an entry whose group differs from the entry above
+	 * it in the same list (create-menu-one-entry-per-kind 2.1): files, then
+	 * the appointment, then the rest. Entries without a group, the first entry
+	 * of a list and the first one under More get none.
 	 *
-	 * @return {HTMLElement} A separator the arrow keys pass over.
-	 * @spec openspec/changes/create-menu-one-entry-per-kind/specs/workplace-quick-add/spec.md
+	 * @param {HTMLElement} target The list the entry is added to.
+	 * @param {string|undefined} group The entry's group.
+	 * @spec openspec/changes/create-menu-one-entry-per-kind/specs/workplace-quick-add/spec.md#requirement-the-new-menu-draws-a-line-between-groups-req-tqqa-023
 	 */
-	function divider() {
-		var line = document.createElement('div')
-		line.className = BLOCK + '__divider'
-		line.setAttribute('role', 'separator')
-		return line
+	function divideGroups(target, group) {
+		var above = target.lastElementChild
+		var before =
+			above && above.getAttribute('role') === 'menuitem'
+				? above.getAttribute('data-group')
+				: null
+		if (
+			typeof group !== 'string'
+			|| group === ''
+			|| before === null
+			|| before === ''
+			|| before === group
+		) {
+			return
+		}
+		var divider = document.createElement('div')
+		divider.className = BLOCK + '__divider'
+		divider.setAttribute('role', 'separator')
+		// Styled here, not in header-workplace.css: the layout sheets a page
+		// pays for sit at their byte budget (tests/vitest/layoutBudget.spec.js).
+		divider.style.cssText =
+			'height:0;margin:4px 8px;border-top:1px solid var(--color-border)'
+		target.appendChild(divider)
 	}
 
 	/**
@@ -329,12 +351,10 @@
 			}
 			var ordered = mostUsedFirst(entries)
 			var target = panel
-			var lastGroup = ''
 			moreButton = null
 			moreGroup = null
 			ordered.forEach(function (entry, index) {
 				if (index === VISIBLE) {
-					lastGroup = ''
 					moreButton = document.createElement('button')
 					moreButton.type = 'button'
 					moreButton.className = BLOCK + '__item ' + BLOCK + '__more'
@@ -364,13 +384,6 @@
 					panel.appendChild(moreGroup)
 					target = moreGroup
 				}
-				var group = typeof entry.group === 'string' ? entry.group : ''
-				if (lastGroup !== '' && group !== '' && group !== lastGroup) {
-					target.appendChild(divider())
-				}
-				if (group !== '') {
-					lastGroup = group
-				}
 				var item = document.createElement('button')
 				item.type = 'button'
 				item.className = BLOCK + '__item'
@@ -394,6 +407,10 @@
 						button.setAttribute('aria-expanded', 'true')
 					})
 				})
+				divideGroups(target, entry.group)
+				if (typeof entry.group === 'string' && entry.group !== '') {
+					item.setAttribute('data-group', entry.group)
+				}
 				target.appendChild(item)
 			})
 		}

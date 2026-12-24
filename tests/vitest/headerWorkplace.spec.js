@@ -447,24 +447,23 @@ describe('the search field on Nextcloud 35', () => {
 	})
 
 	it.each(['baarn', 'frankendesk'])(
-		"%s boxes Nextcloud 35's field as it boxes 34's button",
+		"%s squares Nextcloud 35's field through the shared square-corner token",
 		(set) => {
 			// frankendesk outranks css/header-hairline.css's field rule with
 			// `#header:not(#x)` (openspec/changes/frankendesk-header-search).
-			const bar = set === 'frankendesk' ? `${BAR}:not(#x)` : BAR
-			const decls = declsOf(
-				`:root ${bar} :is(.unified-search-input__button, .unified-search-input__field)`,
+			const tokens = declsOf(
+				set === 'baarn' ? `:root ${BAR}` : ':root',
 				'',
 				`css/token-overrides/${set}.css`,
 			)
-			expect(decls['border-radius']).toBeDefined()
-			expect(
-				declsOf(
-					`:root ${bar} .unified-search-input__button`,
-					'',
-					`css/token-overrides/${set}.css`,
-				),
-			).not.toHaveProperty('border')
+			expect(tokens['--thematiq-search-square']).toBe('1')
+			const shared = fs.readFileSync(
+				path.join(ROOT, 'css/component-scopes.css'),
+				'utf8',
+			)
+			expect(shared).toMatch(
+				/@container style\(--thematiq-search-square: 1\)[^}]*border-radius:\s*0 !important/,
+			)
 		},
 	)
 
