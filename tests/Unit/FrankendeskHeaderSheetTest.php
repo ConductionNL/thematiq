@@ -75,7 +75,7 @@ class FrankendeskHeaderSheetTest extends TestCase {
 	}//end testEveryPinRuleOutranksTheHairlineSheet()
 
 	/**
-	 * The search field is the board's grey field: filled, no box, a 2px underline, square, 40px.
+	 * The search field is the board's grey field: filled, no box, a 2px underline, 40px; the square corners come from --thematiq-search-square.
 	 *
 	 * @return void
 	 */
@@ -85,7 +85,6 @@ class FrankendeskHeaderSheetTest extends TestCase {
 		$this->assertStringContainsString(needle: 'background-color: var(--frankendesk-workplace-field) !important;', haystack: $block);
 		$this->assertStringContainsString(needle: 'border-bottom: 2px solid var(--frankendesk-workplace-field-edge) !important;', haystack: $block);
 		$this->assertStringContainsString(needle: 'border: 0 !important;', haystack: $block);
-		$this->assertStringContainsString(needle: 'border-radius: 0 !important;', haystack: $block);
 		$this->assertStringContainsString(needle: 'height: 40px !important;', haystack: $block);
 	}//end testTheSearchFieldIsTheBoardField()
 

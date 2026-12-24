@@ -63,13 +63,10 @@
    the bell's unread mark is a square of the arms' gold. */
 :root body:not(#body-login) #header {
 	--thematiq-icon-radius: 0;
+	--thematiq-search-square: 1;
 	--thematiq-bell-unread: var(--baarn-color-gold);
 }
 
-:root
-	body:not(#body-login)
-	#header
-	:is(.unified-search-input__button, .unified-search-input__field),
 :root body:not(#x):not(#y) #header .thematiq-user-chip__avatar {
 	border-radius: 0 !important;
 }
