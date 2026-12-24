@@ -63,30 +63,25 @@ class AppMenuAppTitles {
 		}
 
 		$titles = [];
-		foreach ($value as $id => $title) {
-			$text = self::title(id: $id, title: $title, language: $language);
-			if ($text !== null && count($titles) < self::MAX) {
-				$titles[(string)$id] = $text;
+		$entries = array_filter($value, fn (mixed $id): bool => self::isAppId(id: $id), ARRAY_FILTER_USE_KEY);
+		foreach ($entries as $id => $title) {
+			$text = CopyValues::pick(value: $title, language: $language);
+			if ($text !== null) {
+				$titles[$id] = $text;
 			}
 		}
 
-		return $titles;
+		return array_slice($titles, 0, self::MAX, true);
 	}//end clean()
 
 	/**
-	 * One entry's title in the request's language, or null for an invalid id or no text.
+	 * Whether a key is an app id: lower case, digits, underscores and hyphens.
 	 *
-	 * @param mixed  $id       The app id as written.
-	 * @param mixed  $title    The title as written.
-	 * @param string $language The request's language code.
+	 * @param mixed $id The key as written.
 	 *
-	 * @return string|null The title, or null.
+	 * @return bool True for an app id.
 	 */
-	private static function title(mixed $id, mixed $title, string $language): string|null {
-		if (is_string($id) === false || preg_match('/^[a-z0-9_-]{1,64}$/', $id) !== 1) {
-			return null;
-		}
-
-		return CopyValues::pick(value: $title, language: $language);
-	}//end title()
+	private static function isAppId(mixed $id): bool {
+		return is_string($id) === true && preg_match('/^[a-z0-9_-]{1,64}$/', $id) === 1;
+	}//end isAppId()
 }//end class
