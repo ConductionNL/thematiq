@@ -123,4 +123,21 @@ final class ConfigBundleFieldChecks {
 
 		return [$tokens, $skipped];
 	}//end splitEditable()
+
+	/**
+	 * The bundle's footer fields as strings, empty when absent.
+	 *
+	 * @param array<string, mixed> $footer The `emailFooter` section.
+	 *
+	 * @return array{orgName: string, accessibilityUrl: string, privacyUrl: string} The footer config.
+	 *
+	 * @spec openspec/specs/config-portability/spec.md
+	 */
+	public function footerValues(array $footer): array {
+		return [
+			'orgName' => (string)($footer['orgName'] ?? ''),
+			'accessibilityUrl' => (string)($footer['accessibilityUrl'] ?? ''),
+			'privacyUrl' => (string)($footer['privacyUrl'] ?? ''),
+		];
+	}//end footerValues()
 }//end class

@@ -484,7 +484,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			return ['orgName' => '', 'accessibilityUrl' => '', 'privacyUrl' => ''];
 		}
 
-		$values = $this->footerValues(footer: $footer);
+		$values = (new ConfigBundleFieldChecks())->footerValues(footer: $footer);
 
 		try {
 			$this->branding->emailThemingService->validateFooterConfig(...$values);
@@ -494,21 +494,6 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 
 		return $values;
 	}//end validateEmailFooterSection()
-
-	/**
-	 * The bundle's footer fields as strings, empty when absent.
-	 *
-	 * @param array<string, mixed> $footer The `emailFooter` section.
-	 *
-	 * @return array{orgName: string, accessibilityUrl: string, privacyUrl: string} The footer config.
-	 */
-	private function footerValues(array $footer): array {
-		return [
-			'orgName' => (string)($footer['orgName'] ?? ''),
-			'accessibilityUrl' => (string)($footer['accessibilityUrl'] ?? ''),
-			'privacyUrl' => (string)($footer['privacyUrl'] ?? ''),
-		];
-	}//end footerValues()
 
 	/**
 	 * Validate the `customOverridesCss` section: it must be a string; parsed
@@ -587,7 +572,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			return;
 		}
 
-		if ($this->tokenSetResolves(tokenSet: $tokenSet, resolved: $resolved) === true) {
+		if (($this->tokenSources->bundledOrInstalled(resolved: $resolved))($tokenSet) === true) {
 			return;
 		}
 
@@ -596,24 +581,6 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			'message' => 'Unresolvable token set "' . $tokenSet . '": neither shipped/installed nor present in this bundle.',
 		];
 	}//end validateTokenSetResolution()
-
-	/**
-	 * Whether a token set is shipped or installed, or carried by this bundle's own custom sets.
-	 *
-	 * @param string               $tokenSet The token set id.
-	 * @param array<string, mixed> $resolved The per-section resolved data so far.
-	 *
-	 * @return bool True when the set resolves.
-	 *
-	 * @spec openspec/specs/config-portability/spec.md
-	 */
-	private function tokenSetResolves(string $tokenSet, array $resolved): bool {
-		if ($this->tokenSources->tokenSetService->isValidTokenSet(tokenSetId: $tokenSet) === true) {
-			return true;
-		}
-
-		return in_array($tokenSet, array_column(($resolved['customTokenSets'] ?? []), 'id'), true) === true;
-	}//end tokenSetResolves()
 
 	/**
 	 * Validate `config.scheduledSwitches`: times parse, windows do not
@@ -635,7 +602,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 
 		$result = $this->tokenSources->scheduledSwitches->validateImport(
 			raw: $config['scheduledSwitches'],
-			setExists: $this->bundledOrInstalledSet(resolved: $run->resolved)
+			setExists: $this->tokenSources->bundledOrInstalled(resolved: $run->resolved)
 		);
 
 		foreach ($result['errors'] as $message) {
@@ -644,22 +611,6 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 
 		return $result['entries'];
 	}//end validateScheduledSwitches()
-
-	/**
-	 * A check whether a token set id is carried by this bundle or installed.
-	 *
-	 * @param array<string, mixed> $resolved The per-section resolved data so far.
-	 *
-	 * @return \Closure(string): bool The check.
-	 *
-	 * @spec openspec/specs/config-portability/spec.md
-	 */
-	private function bundledOrInstalledSet(array $resolved): \Closure {
-		$bundledIds = array_column(($resolved['customTokenSets'] ?? []), 'id');
-
-		return fn (string $id): bool => in_array($id, $bundledIds, true) === true
-			|| $this->tokenSources->tokenSetService->isValidTokenSet(tokenSetId: $id) === true;
-	}//end bundledOrInstalledSet()
 
 	/**
 	 * Write the validated `config` section: the token set, the toggles, the
