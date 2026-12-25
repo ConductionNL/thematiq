@@ -94,18 +94,40 @@ class ConfigSourceLockMiddleware extends Middleware {
 			return;
 		}
 
-		$short = substr($class, (strrpos($class, '\\') + 1));
-		if (in_array($short . '::' . $methodName, self::SESSION_ONLY, true) === true) {
+		if ($this->isSessionOnly(class: $class, methodName: $methodName) === true) {
 			return;
 		}
 
-		throw new ConfigSourceLockedException(
+		throw $this->locked();
+	}//end beforeController()
+
+	/**
+	 * The refusal for a write while the configuration comes from a deployment file.
+	 *
+	 * @return ConfigSourceLockedException The refusal, naming the file.
+	 */
+	private function locked(): ConfigSourceLockedException {
+		return new ConfigSourceLockedException(
 			message: $this->l10n->t(
 				'The house style is managed from deployment configuration (%s). Change it there.',
 				[(string)$this->source->sourcePath()]
 			)
 		);
-	}//end beforeController()
+	}//end locked()
+
+	/**
+	 * Whether the action only changes the admin's own session, which the lock leaves open.
+	 *
+	 * @param string $class The controller class.
+	 * @param string $methodName The action.
+	 *
+	 * @return bool True when the action is session-only.
+	 */
+	private function isSessionOnly(string $class, string $methodName): bool {
+		$short = substr($class, (strrpos($class, '\\') + 1));
+
+		return in_array($short . '::' . $methodName, self::SESSION_ONLY, true);
+	}//end isSessionOnly()
 
 	/**
 	 * The thematiq controller class of a controller (itself or a parent), or null for another app's.

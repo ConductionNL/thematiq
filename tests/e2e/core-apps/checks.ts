@@ -119,6 +119,19 @@ export async function controlFindings(page: Page): Promise<Finding[]> {
 			}
 			return null
 		}
+		// the nearest scroll container (overflow auto or scroll) below any hiding ancestor: content partly
+		// scrolled out of it is reached by scrolling, like a control off screen, so it is not clipped
+		const scroller = (el: Element): Element | null => {
+			let p = el.parentElement
+			while (p && p !== document.body) {
+				const o = getComputedStyle(p)
+				const v = [o.overflow, o.overflowX, o.overflowY]
+				if (v.some((x) => x === 'hidden' || x === 'clip')) return null
+				if (v.some((x) => x === 'auto' || x === 'scroll')) return p
+				p = p.parentElement
+			}
+			return null
+		}
 		const sel = [
 			'#header button',
 			'#header a[href]',
@@ -158,7 +171,15 @@ export async function controlFindings(page: Page): Promise<Finding[]> {
 					target: path(el),
 					detail: 'no accessible name',
 				})
-			const c = clipper(el)
+			const sc = scroller(el)
+			const sr = sc?.getBoundingClientRect()
+			const scrolled =
+				!!sr
+				&& (r.top < sr.top - 1.5
+					|| r.bottom > sr.bottom + 1.5
+					|| r.left < sr.left - 1.5
+					|| r.right > sr.right + 1.5)
+			const c = scrolled ? null : clipper(el)
 			if (c) {
 				const cr = c.getBoundingClientRect()
 				const t = 1.5

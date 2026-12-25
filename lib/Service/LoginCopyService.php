@@ -226,18 +226,32 @@ class LoginCopyService {
 			}
 		}
 
-		// The administrator's grid for this set replaces the set's as a whole; an empty one removes it.
-		$ownGrid = json_decode($this->sources->config->getAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX . $tokenSet, ''), true);
+		return $this->withOwnGrid(copy: $copy, scope: ['tokenSet' => $tokenSet, 'language' => $language]);
+	}//end resolveCopy()
+
+	/**
+	 * Replace the copy's grid with the administrator's grid for this set, when one is stored.
+	 *
+	 * The administrator's grid replaces the set's as a whole; an empty one removes it.
+	 *
+	 * @param array<string, mixed> $copy The copy so far.
+	 * @param array{tokenSet: string, language: string} $scope The token set and the language to resolve in.
+	 *
+	 * @return array<string, mixed> The copy with the administrator's grid applied.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginGrid holds the pure rules of the block.
+	 */
+	private function withOwnGrid(array $copy, array $scope): array {
+		$ownGrid = json_decode($this->sources->config->getAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX . $scope['tokenSet'], ''), true);
 		if (is_array($ownGrid) === true) {
-			unset($copy['grid'], $copy['aside']);
-			$grid = LoginGrid::fromSource(source: ['grid' => $ownGrid], language: $language);
-			if ($grid !== null) {
-				$copy['grid'] = $grid;
-			}
+			$grid = LoginGrid::fromSource(source: ['grid' => $ownGrid], language: $scope['language']);
+
+			// The administrator's grid (when it holds a valid one) replaces the set's grid and aside as a whole.
+			return array_diff_key($copy, ['grid' => true, 'aside' => true]) + array_filter(['grid' => $grid], 'is_array');
 		}
 
 		return $copy;
-	}//end resolveCopy()
+	}//end withOwnGrid()
 
 	/**
 	 * Lay one source's text values and structured blocks over the copy so far.
@@ -280,11 +294,9 @@ class LoginCopyService {
 	 */
 	private function withHexWave(array $copy, array $source): array {
 		if (isset($source['hex_wave']) === true) {
-			unset($copy['hexWave']);
 			$wave = LoginHexWave::fromSource(source: $source);
-			if ($wave !== null) {
-				$copy['hexWave'] = $wave;
-			}
+
+			return array_diff_key($copy, ['hexWave' => true]) + array_filter(['hexWave' => $wave], 'is_array');
 		}
 
 		return $copy;

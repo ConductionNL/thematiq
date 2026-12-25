@@ -60,17 +60,28 @@ final class AppMenuFormerCreateSwitch {
 
 		$value = json_decode($stored, true);
 		if (is_bool($value) === true) {
-			foreach (AppMenuSettings::CREATE_SWITCHES as $key) {
-				if ((string)$this->config->getAppValue(Application::APP_ID, AppMenuSettings::PREFIX . $key, '') === '') {
-					$this->config->setAppValue(Application::APP_ID, AppMenuSettings::PREFIX . $key, (string)json_encode($value));
-				}
-			}
+			$this->fillUnset(value: $value);
 		}
 
 		$this->config->deleteAppValue(Application::APP_ID, $former);
 
 		return true;
 	}//end move()
+
+	/**
+	 * Give every create switch that has no stored value of its own the former switch's value.
+	 *
+	 * @param bool $value The former switch's value.
+	 *
+	 * @return void
+	 */
+	private function fillUnset(bool $value): void {
+		foreach (AppMenuSettings::CREATE_SWITCHES as $key) {
+			if ((string)$this->config->getAppValue(Application::APP_ID, AppMenuSettings::PREFIX . $key, '') === '') {
+				$this->config->setAppValue(Application::APP_ID, AppMenuSettings::PREFIX . $key, (string)json_encode($value));
+			}
+		}
+	}//end fillUnset()
 
 	/**
 	 * Values as sent with the former key read as each create switch that is not sent itself.

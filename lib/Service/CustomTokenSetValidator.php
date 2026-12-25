@@ -101,27 +101,44 @@ class CustomTokenSetValidator {
 		// converter's output rather than the admin's upload.
 		$forbidden = $this->firstForbiddenName(declarations: $declarations);
 		if ($forbidden !== null) {
-			$this->lastError = [
-				'status' => 422,
-				'message' => 'Property ' . $forbidden . ' contains a forbidden value (external resource, @import, expression, or markup).',
-				'property' => $forbidden,
-			];
-
-			return null;
+			return $this->refused(error: $this->forbiddenError(property: $forbidden));
 		}
 
 		$split = $this->splitByName(declarations: $declarations, namePattern: $this->namePattern(slug: $slug));
 		if (empty($split['accepted']) === true) {
-			$this->lastError = [
-				'status' => 422,
-				'message' => 'No --nldesign-* declarations found in the uploaded token set.',
-			];
-
-			return null;
+			return $this->refused(error: ['status' => 422, 'message' => 'No --nldesign-* declarations found in the uploaded token set.']);
 		}
 
 		return $split;
 	}//end validateDeclarations()
+
+	/**
+	 * Keep why the declarations were refused, for getLastError().
+	 *
+	 * @param array<string, mixed> $error The status, message and, for a forbidden value, the property.
+	 *
+	 * @return null Always: the declarations were refused.
+	 */
+	private function refused(array $error): null {
+		$this->lastError = $error;
+
+		return null;
+	}//end refused()
+
+	/**
+	 * The refusal for a declaration whose value is forbidden.
+	 *
+	 * @param string $property The declaration's name.
+	 *
+	 * @return array<string, mixed> The error.
+	 */
+	private function forbiddenError(string $property): array {
+		return [
+			'status' => 422,
+			'message' => 'Property ' . $property . ' contains a forbidden value (external resource, @import, expression, or markup).',
+			'property' => $property,
+		];
+	}//end forbiddenError()
 
 	/**
 	 * The first declaration whose value holds a forbidden construct, in order.

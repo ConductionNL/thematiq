@@ -81,14 +81,23 @@ class AppMenuLegacyExternalApps {
 			$this->settings->saveDefaults(values: ['externalApps' => $merged], known: []);
 		}
 
+		$this->retireLegacyKeys();
+
+		return $added;
+	}//end migrateOnce()
+
+	/**
+	 * Delete the former external app keys and mark the move as done.
+	 *
+	 * @return void
+	 */
+	private function retireLegacyKeys(): void {
 		foreach ([ExternalApps::CONFIG_KEY, OpenProjectModules::URL_KEY, OpenProjectModules::MODULES_KEY] as $key) {
 			$this->config->deleteAppValue(Application::APP_ID, $key);
 		}
 
 		$this->config->setAppValue(Application::APP_ID, self::MARKER, '1');
-
-		return $added;
-	}//end migrateOnce()
+	}//end retireLegacyKeys()
 
 	/**
 	 * The external apps with the moved ones added at the end; one whose id is already there is skipped.
@@ -126,28 +135,7 @@ class AppMenuLegacyExternalApps {
 		$apps = [];
 		$icons = AppMenuExternalApp::icons();
 		foreach (($this->externalApps->section(l: $l)['apps'] ?? []) as $index => $old) {
-			$id = substr((string)$old['key'], strlen('external-'));
-			$name = 'app-' . $id;
-			if (str_starts_with($id, 'openproject-') === true) {
-				$name = str_replace('_', '-', $id);
-			}
-
-			if (isset($icons[$name]) === false) {
-				$name = 'link';
-			}
-
-			$app = AppMenuExternalApp::clean(
-				app: [
-					'id' => $id,
-					'title' => (string)$old['label'],
-					'payoff' => (string)$old['line'],
-					'url' => (string)$old['url'],
-					'icon' => ['library' => $name],
-					'visible' => true,
-					'order' => $index,
-				],
-				index: $index
-			);
+			$app = AppMenuExternalApp::clean(app: $this->movedApp(old: $old, icons: $icons) + ['order' => $index], index: $index);
 			if ($app !== null) {
 				$apps[] = $app;
 			}
@@ -155,4 +143,46 @@ class AppMenuLegacyExternalApps {
 
 		return $apps;
 	}//end moved()
+
+	/**
+	 * One admin-page app in the shape of a menu-settings external app, without its order.
+	 *
+	 * @param array<string, mixed> $old The admin page's app (key, label, line, url).
+	 * @param array<string, mixed> $icons The library icons, keyed by name.
+	 *
+	 * @return array<string, mixed> The app.
+	 */
+	private function movedApp(array $old, array $icons): array {
+		$id = substr((string)$old['key'], strlen('external-'));
+
+		return [
+			'id' => $id,
+			'title' => (string)$old['label'],
+			'payoff' => (string)$old['line'],
+			'url' => (string)$old['url'],
+			'icon' => ['library' => $this->iconName(id: $id, icons: $icons)],
+			'visible' => true,
+		];
+	}//end movedApp()
+
+	/**
+	 * The library icon of a moved app: its own app icon, the OpenProject module icon, or the link icon.
+	 *
+	 * @param string $id The app id.
+	 * @param array<string, mixed> $icons The library icons, keyed by name.
+	 *
+	 * @return string The icon name.
+	 */
+	private function iconName(string $id, array $icons): string {
+		$name = 'app-' . $id;
+		if (str_starts_with($id, 'openproject-') === true) {
+			$name = str_replace('_', '-', $id);
+		}
+
+		if (isset($icons[$name]) === false) {
+			return 'link';
+		}
+
+		return $name;
+	}//end iconName()
 }//end class

@@ -105,12 +105,21 @@ class MyGroupsController extends Controller {
 		} catch (GroupThemingValidationException $e) {
 			// The reason is written for the administrator who keeps the
 			// mapping, not for a subadmin, so the subadmin gets a plain answer.
-			return new JSONResponse(
-				['error' => $this->l10n->t('The house style could not be saved. Ask an administrator to check the house style of this group.')],
-				Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+			return $this->notSaved();
 		}
 
 		return new JSONResponse($entry);
 	}//end update()
+
+	/**
+	 * The plain answer for a choice the group mapping refused.
+	 *
+	 * @return JSONResponse A 422.
+	 */
+	private function notSaved(): JSONResponse {
+		return new JSONResponse(
+			['error' => $this->l10n->t('The house style could not be saved. Ask an administrator to check the house style of this group.')],
+			Http::STATUS_UNPROCESSABLE_ENTITY
+		);
+	}//end notSaved()
 }//end class

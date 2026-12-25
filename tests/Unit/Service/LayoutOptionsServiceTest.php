@@ -777,6 +777,27 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testTheWorkplaceHeaderNeedsTheLightLayout()
 
 	/**
+	 * Zuiddrecht wears the workplace bar with nothing stored: the sheet is
+	 * emitted after the workplace layout sheet, and without a stored choice
+	 * the setting reads empty so the set's own value applies.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-header-style-is-a-layout-option
+	 *
+	 * @return void
+	 */
+	public function testZuiddrechtWearsTheWorkplaceBarWithNothingStored(): void {
+		$this->assertSame(expected: [], actual: $this->stored);
+		$this->assertSame(expected: 'workplace', actual: $this->service->resolved(tokenSet: 'zuiddrecht')['headerStyle']);
+
+		$sheets = $this->service->stylesheets(tokenSet: 'zuiddrecht');
+		$layout = array_search('workplace-layout', $sheets, true);
+		$header = array_search('header-workplace', $sheets, true);
+		$this->assertIsInt(actual: $layout);
+		$this->assertIsInt(actual: $header);
+		$this->assertGreaterThan(expected: $layout, actual: $header);
+	}//end testZuiddrechtWearsTheWorkplaceBarWithNothingStored()
+
+	/**
 	 * La Frankendesk wears the light layout with the hairline bar, the 264px
 	 * navigation and the rail entry, and no stripe: the hairline bar loads the
 	 * workplace bar first and its own differences right after it. The page

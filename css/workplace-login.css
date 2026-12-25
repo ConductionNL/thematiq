@@ -215,7 +215,10 @@ body#body-login .login-form .input-field__input {
 	padding: 0 12px !important;
 	border: 1px solid
 		var(--nldesign-color-border-dark, var(--color-border-maxcontrast)) !important;
-	border-radius: var(--border-radius-element, 8px) !important;
+	border-radius: var(
+		--thematiq-login-field-radius,
+		var(--border-radius-element, 8px)
+	) !important;
 	box-shadow: none !important;
 	font-size: 15px !important;
 }
@@ -243,12 +246,15 @@ body#body-login .login-form__fieldset {
 	gap: 18px !important;
 }
 
-body#body-login .login-form button[type='submit'] {
+body#body-login .login-form :is(button[type='submit'], [data-login-form-submit]) {
 	height: var(--thematiq-login-button-height, 46px) !important;
 	min-height: var(--thematiq-login-button-height, 46px) !important;
-	border-radius: var(--border-radius-element, 8px) !important;
-	font-size: 15px !important;
-	font-weight: 600 !important;
+	border-radius: var(
+		--thematiq-login-button-radius,
+		var(--border-radius-element, 8px)
+	) !important;
+	font-size: var(--thematiq-login-button-font-size, 15px) !important;
+	font-weight: var(--thematiq-login-button-font-weight, 600) !important;
 }
 
 /* Their colour: the link colour, blue on Zuiddrecht (#3669A5, 5.64:1 on the
@@ -577,11 +583,15 @@ body#body-login .thematiq-login-intro {
 	text-align: start;
 }
 
+/* A set changes the title's type with tokens, not with its own rule:
+ * --thematiq-login-title-font-size, -font-weight, -line-height and
+ * -letter-spacing. Unset, they give the shared look. */
 body#body-login .guest-box .thematiq-login-intro__title {
 	margin: 0 !important;
-	font-size: 24px !important;
-	font-weight: 700 !important;
-	line-height: normal !important;
+	font-size: var(--thematiq-login-title-font-size, 24px) !important;
+	font-weight: var(--thematiq-login-title-font-weight, 700) !important;
+	line-height: var(--thematiq-login-title-line-height, normal) !important;
+	letter-spacing: var(--thematiq-login-title-letter-spacing, normal);
 	text-align: start !important;
 }
 
@@ -609,14 +619,17 @@ body#body-login
 	.button-vue {
 	--nldesign-color-on-surface: var(--color-primary-element-text);
 
-	height: 46px !important;
-	min-height: 46px !important;
+	height: var(--thematiq-login-sso-height, 46px) !important;
+	min-height: var(--thematiq-login-sso-height, 46px) !important;
 	border: 0 !important;
-	border-radius: var(--border-radius-element, 8px) !important;
+	border-radius: var(
+		--thematiq-login-sso-radius,
+		var(--border-radius-element, 8px)
+	) !important;
 	background-color: var(--color-primary-element) !important;
 	color: var(--color-primary-element-text) !important;
-	font-size: 16px !important;
-	font-weight: 600 !important;
+	font-size: var(--thematiq-login-sso-font-size, 16px) !important;
+	font-weight: var(--thematiq-login-sso-font-weight, 600) !important;
 	text-decoration: none !important;
 }
 
@@ -998,8 +1011,8 @@ body#body-login footer.guest-box > .thematiq-login-device {
 	}
 
 	body#body-login[data-thematiq-login-aside] .thematiq-login-intro__title {
-		font-size: 40px !important;
-		line-height: 1.2 !important;
+		font-size: var(--thematiq-login-title-font-size, 40px) !important;
+		line-height: var(--thematiq-login-title-line-height, 1.2) !important;
 	}
 
 	body#body-login[data-thematiq-login-aside] .thematiq-login-intro__subtitle {
