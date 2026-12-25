@@ -1,0 +1,6 @@
+{
+  "change": "menu-app-titles",
+  "tracking_issue": 3743,
+  "feature_branch": "feature/3743/pin-title-vandaag",
+  "base": "main"
+}

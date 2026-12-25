@@ -117,6 +117,30 @@ class VendorIsolationTest extends TestCase {
 	}//end testRegisteringIsOncePerLibDirectory()
 
 	/**
+	 * A registered loader includes a class of the app from the library directory, and ignores other prefixes.
+	 *
+	 * @return void
+	 */
+	public function testARegisteredLoaderIncludesTheAppsOwnClass(): void {
+		$libDir = sys_get_temp_dir() . '/thematiq-lib-' . uniqid();
+		mkdir($libDir . '/Probe', 0777, true);
+		file_put_contents(
+			$libDir . '/Probe/LoadedByTheOwnLoader.php',
+			"<?php\nnamespace OCA\\Thematiq\\Probe;\nclass LoadedByTheOwnLoader {}\n"
+		);
+		try {
+			$this->assertTrue(condition: (new OwnClassAutoloader(libDir: $libDir))->register());
+
+			$this->assertTrue(condition: class_exists('OCA\\Thematiq\\Probe\\LoadedByTheOwnLoader'));
+			$this->assertFalse(condition: class_exists('Other\\Vendor\\NotOurs'));
+		} finally {
+			unlink($libDir . '/Probe/LoadedByTheOwnLoader.php');
+			rmdir($libDir . '/Probe');
+			rmdir($libDir);
+		}
+	}//end testARegisteredLoaderIncludesTheAppsOwnClass()
+
+	/**
 	 * The PHP source with every comment token removed.
 	 *
 	 * @param string $source PHP source code.

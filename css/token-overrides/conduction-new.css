@@ -409,16 +409,18 @@
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-brand__caption {
-	color: var(--conduction-new-bar-muted) !important;
+	--thematiq-brand-caption-color: var(--conduction-new-bar-muted);
+	--thematiq-brand-caption-size: 11px;
+
+	/* Brand: the organisation in mono capitals. */
 	font-family: var(--conduction-typography-font-family-code);
-	font-size: 11px;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-brand__name {
-	color: var(--conduction-new-bar-ink) !important;
-	font-size: 17px;
+	--thematiq-brand-name-color: var(--conduction-new-bar-ink);
+	--thematiq-brand-name-size: 17px;
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-brand__divider,
@@ -461,6 +463,16 @@
 	--thematiq-pin-tab-radius: 6px;
 	--thematiq-pin-tab-size: 15px;
 	--thematiq-pin-tab-weight: 500;
+	--thematiq-pin-tab-hover-fill: var(--conduction-new-bar-hover);
+	--thematiq-pin-current-rail: 1;
+	--thematiq-pin-current-radius: 6px 6px 0 0;
+	--thematiq-pin-current-fill: transparent;
+	--thematiq-pin-current-ink: var(--conduction-new-header-current-color);
+	--thematiq-pin-current-weight: 700;
+	--thematiq-pin-current-rail-width: var(
+		--conduction-new-header-current-rail-width
+	);
+	--thematiq-pin-current-rail-color: var(--conduction-new-header-current-color);
 
 	gap: 2px;
 }
@@ -474,26 +486,6 @@
 
 :root body:not(#body-login) #header:not(#x) .thematiq-app-pins__name {
 	color: inherit !important;
-}
-
-:root
-	body:not(#body-login)
-	#header:not(#x)
-	.thematiq-app-pins__pin[data-thematiq-pin]:hover {
-	background: var(--conduction-new-bar-hover);
-	color: var(--conduction-new-bar-ink);
-}
-
-:root
-	body:not(#body-login)
-	#header:not(#x)
-	.thematiq-app-pins__pin[aria-current='page'] {
-	border-radius: 6px 6px 0 0;
-	background: transparent;
-	box-shadow: inset 0 calc(-1 * var(--conduction-new-header-current-rail-width)) 0
-		var(--conduction-new-header-current-color);
-	color: var(--conduction-new-header-current-color);
-	font-weight: 700;
 }
 
 :root
@@ -1066,10 +1058,12 @@
 
 :root body#body-login .login-form .input-field__input {
 	min-height: 48px;
+	/* The radius holds in every state (the shared rule is !important), so
+	   the focus ring drawn 2px outside the field follows the same 6px curve
+	   at every corner. */
+	--thematiq-login-field-radius: 6px;
+
 	border: 1px solid var(--c-cobalt-300);
-	/* !important: the radius holds in every state, so the focus ring drawn
-	   2px outside the field follows the same 6px curve at every corner. */
-	border-radius: 6px !important;
 }
 
 :root body#body-login .login-form button[type='submit'] {

@@ -1786,7 +1786,6 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	private function repairForeground(string $fgValue, array $against): string {
-		$threshold = $against['threshold'];
 		$fgRgb = $this->contrast->parseColor(value: $fgValue);
 		$bgRgb = $this->contrast->parseColor(value: $against['background']);
 		if ($fgRgb === null || $bgRgb === null) {
@@ -1794,23 +1793,15 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			return $fgValue;
 		}
 
-		[$hue, $saturation, $lightness] = $this->rgbToHsl(rgb: $fgRgb);
-		[, , $bgLightness] = $this->rgbToHsl(rgb: $bgRgb);
-
-		$direction = -1.0;
-		if ($lightness >= $bgLightness) {
-			$direction = 1.0;
+		$hsl = $this->rgbToHsl(rgb: $fgRgb);
+		// The direction steps away from the background: up when the foreground is already the lighter.
+		$direction = (1.0 - (2.0 * (float)($hsl[2] < $this->rgbToHsl(rgb: $bgRgb)[2])));
+		$candidateL = $this->passingLightness(hsl: $hsl, goal: ['background' => $bgRgb, 'threshold' => $against['threshold'], 'direction' => $direction]);
+		if ($candidateL === null) {
+			return $this->snapForeground(bgRgb: $bgRgb, failing: ['threshold' => $against['threshold'], 'original' => $fgValue]);
 		}
 
-		$candidateL = $this->passingLightness(
-			hsl: [$hue, $saturation, $lightness],
-			goal: ['background' => $bgRgb, 'threshold' => $threshold, 'direction' => $direction]
-		);
-		if ($candidateL !== null) {
-			return $this->rgbToHex(rgb: $this->hslToRgb(hsl: [$hue, $saturation, $candidateL]));
-		}
-
-		return $this->snapForeground(bgRgb: $bgRgb, failing: ['threshold' => $threshold, 'original' => $fgValue]);
+		return $this->rgbToHex(rgb: $this->hslToRgb(hsl: [$hsl[0], $hsl[1], $candidateL]));
 	}//end repairForeground()
 
 	/**
@@ -1868,11 +1859,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		$this->logger->warning(
 			'NL Design dark-variant contrast repair could not reach {threshold}:1 within the bounded '
 			. 'search; snapped {original} to {chosen}.',
-			[
-				'threshold' => $failing['threshold'],
-				'original' => $failing['original'],
-				'chosen' => $chosen,
-			]
+			($failing + ['chosen' => $chosen])
 		);
 
 		return $chosen;
@@ -2078,23 +2065,18 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		$transparentFills = $this->transparentFills(light: $run['light'], dark: $merged);
 		$merged = array_merge($merged, array_fill_keys($transparentFills, 'transparent'));
 
-		$repaired = $this->verifyAndRepair(declarations: $merged, protectedTokens: array_keys($run['overrides']));
+		$protected = array_keys($run['overrides']);
+		$system = $run['meta']['design_system'];
+		$repaired = $this->verifyAndRepair(declarations: $merged, protectedTokens: $protected);
 		// The repair may move the error fill itself (summer-breeze repairs
 		// --summer-color-error as text on its surface), so the label is
 		// checked again against the fill that ships.
-		$repaired['declarations'] = $this->withErrorLabel(
-			declarations: $repaired['declarations'],
-			designSystemId: $run['meta']['design_system'],
-			protectedTokens: array_keys($run['overrides'])
-		);
+		$repaired['declarations'] = $this->withErrorLabel(declarations: $repaired['declarations'], designSystemId: $system, protectedTokens: $protected);
 		foreach ($transparentFills as $fill) {
 			unset($repaired['declarations'][$fill]);
 		}
 
-		$repaired['declarations'] = $this->withStatusTints(
-			declarations: $repaired['declarations'],
-			protectedTokens: array_keys($run['overrides'])
-		);
+		$repaired['declarations'] = $this->withStatusTints(declarations: $repaired['declarations'], protectedTokens: $protected);
 		ksort($repaired['declarations']);
 
 		return $repaired;
@@ -2605,13 +2587,8 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			return ((($r - $g) / $delta) + 4);
 		}
 
-		// $max === $r.
-		$gLessThanB = 0;
-		if ($g < $b) {
-			$gLessThanB = 6;
-		}
-
-		return ((($g - $b) / $delta) + $gLessThanB);
+		// $max === $r: the sector wraps by 6 when green is below blue.
+		return ((($g - $b) / $delta) + (6 * (int)($g < $b)));
 	}//end hueSector()
 
 	/**
@@ -2637,11 +2614,8 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 
 		$pq = $this->hslIntermediates(saturation: $saturation, lightness: $lightness);
 
-		// Use fmod(), not `%` — see the rgbToHsl() note above.
-		$hNorm = (fmod($hue, 360) / 360);
-		if ($hNorm < 0) {
-			$hNorm += 1;
-		}
+		// Use fmod(), not `%` — see the rgbToHsl() note above; the second fmod wraps a negative hue.
+		$hNorm = (fmod((fmod($hue, 360) + 360), 360) / 360);
 
 		return array_map(
 			fn (float $t): int => $this->toByte(unit: $this->hueToRgbChannel(pq: $pq, t: $t)),

@@ -48,6 +48,7 @@ class OpenProjectSetFileDarkBlockTest extends TestCase {
 		);
 
 		$extension = $document['$extensions']['nl.conduction.thematiq'];
+		$this->assertSame(expected: 'openproject-set-file', actual: $extension['setId'], message: 'The document says it came from the plugin\'s set file.');
 		$this->assertSame(expected: ['--nldesign-color-primary' => '#123456'], actual: (array)$extension['cssOnly']);
 		$this->assertSame(
 			expected: ['--nldesign-color-primary' => '#abcdef', '--nldesign-color-focus' => '#00ff00'],

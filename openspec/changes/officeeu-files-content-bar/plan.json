@@ -1,0 +1,26 @@
+{
+  "change": "officeeu-files-content-bar",
+  "project": "thematiq",
+  "repo": "ConductionNL/thematiq",
+  "base_branch": "main",
+  "tracking_issue": 3751,
+  "feature_branch": "feature/3751/officeeu-files-content-bar",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Style the Files filter buttons and the view toggle in css/token-overrides/officeeu.css",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "vitest: officeeuTokenSet asserts 36px height, the outlined edge, 8px corners and the pressed tint",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Render check on the officeeu demo (coordinator, laptop)",
+      "status": "pending"
+    }
+  ]
+}

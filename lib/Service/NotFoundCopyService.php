@@ -180,14 +180,7 @@ class NotFoundCopyService {
 	 */
 	public function inject(): void {
 		try {
-			$tokenSet = $this->groupTheming->resolveTokenSetForRequest(appBrandSet: null);
-			if ($this->layoutOptions->workplaceLayout(tokenSet: $tokenSet) !== LayoutOptionsService::LAYOUT_LIGHT) {
-				return;
-			}
-
-			$language = $this->sources->l10nFactory->get(Application::APP_ID)->getLanguageCode();
-			$this->sources->initialState->provideInitialState(self::STATE_KEY, $this->resolveCopy(tokenSet: $tokenSet, language: $language));
-			$this->emitScript();
+			$this->provide();
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: the not-found copy failed for this render; the page keeps Nextcloud\'s words.',
@@ -195,6 +188,22 @@ class NotFoundCopyService {
 			);
 		}
 	}//end inject()
+
+	/**
+	 * Provide the not-found copy and its script, only under the light workplace layout.
+	 *
+	 * @return void
+	 */
+	private function provide(): void {
+		$tokenSet = $this->groupTheming->resolveTokenSetForRequest(appBrandSet: null);
+		if ($this->layoutOptions->workplaceLayout(tokenSet: $tokenSet) !== LayoutOptionsService::LAYOUT_LIGHT) {
+			return;
+		}
+
+		$language = $this->sources->l10nFactory->get(Application::APP_ID)->getLanguageCode();
+		$this->sources->initialState->provideInitialState(self::STATE_KEY, $this->resolveCopy(tokenSet: $tokenSet, language: $language));
+		$this->emitScript();
+	}//end provide()
 
 	/**
 	 * Load js/not-found.js. A seam, so unit tests need no Nextcloud bootstrap.

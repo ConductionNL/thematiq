@@ -77,18 +77,7 @@ class MigrateMenuLabelsToTopBarTitles implements IRepairStep {
 	 */
 	public function run(IOutput $output): void {
 		try {
-			$titles = new AppMenuTopBarTitles(config: $this->config);
-			$legacy = $titles->legacy();
-			if ($legacy === null) {
-				return;
-			}
-
-			if ($titles->stored() === null) {
-				$titles->set(on: $legacy);
-				$output->info('Moved show_menu_labels into menu.topBarTitles.');
-			}
-
-			$this->config->deleteAppValue(Application::APP_ID, AppMenuTopBarTitles::LEGACY_KEY);
+			$this->move(output: $output);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: the menu labels option could not be moved; it keeps being read as it is.',
@@ -96,4 +85,26 @@ class MigrateMenuLabelsToTopBarTitles implements IRepairStep {
 			);
 		}//end try
 	}//end run()
+
+	/**
+	 * Move the legacy option into the top bar titles setting, unless one is already stored, and drop it.
+	 *
+	 * @param IOutput $output The repair output.
+	 *
+	 * @return void
+	 */
+	private function move(IOutput $output): void {
+		$titles = new AppMenuTopBarTitles(config: $this->config);
+		$legacy = $titles->legacy();
+		if ($legacy === null) {
+			return;
+		}
+
+		if ($titles->stored() === null) {
+			$titles->set(on: $legacy);
+			$output->info('Moved show_menu_labels into menu.topBarTitles.');
+		}
+
+		$this->config->deleteAppValue(Application::APP_ID, AppMenuTopBarTitles::LEGACY_KEY);
+	}//end move()
 }//end class

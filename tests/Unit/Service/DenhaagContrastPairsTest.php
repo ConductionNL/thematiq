@@ -194,6 +194,28 @@ class DenhaagContrastPairsTest extends TestCase {
 	}
 
 	/**
+	 * The report section says what it measured, against which threshold, and that it stays out of the verdict.
+	 *
+	 * @return void
+	 */
+	public function testTheReportSectionExplainsItsMeasurementBeforeTheTable(): void {
+		$lines = (new DenhaagContrastPairs())->reportLines(rows: []);
+		$text = implode("\n", $lines);
+
+		$this->assertSame(expected: '## Den Haag component pairs', actual: $lines[0]);
+		$this->assertStringContainsString(needle: '`css/systems/nldesign/defaults.css`, then `css/public-bridge.css`, then the set.', haystack: $text);
+		$this->assertStringContainsString(needle: 'Threshold 4.5:1 for every pair.', haystack: $text);
+		$this->assertStringContainsString(needle: 'the verdict above.', haystack: $text);
+		$this->assertStringContainsString(needle: 'Pairs: ' . implode(', ', array_keys(DenhaagContrastPairs::PAIRS)) . '.', haystack: $text);
+		$this->assertMatchesRegularExpression(
+			pattern: '/Threshold 4\.5:1.*\n.*\n\n.*\n\n\| Token set \| pass \| fail \| unevaluated \|/s',
+			string: $text,
+			message: 'The explanation and the pair names come before the table head.'
+		);
+		$this->assertSame(expected: '', actual: $lines[(count($lines) - 1)], message: 'The section ends with a blank line.');
+	}
+
+	/**
 	 * A page without a declared background is white, as the bridge paints it.
 	 *
 	 * @return void

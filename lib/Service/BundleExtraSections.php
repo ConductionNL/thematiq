@@ -77,13 +77,13 @@ class BundleExtraSections {
 	 *
 	 * @param array<string, mixed> $bundle The decoded bundle.
 	 * @param callable(string): bool $setExists Whether a set id is installed or carried by the bundle.
-	 * @param array<int, array<string, mixed>> $errors Accumulator, appended to on failure.
 	 *
-	 * @return array<string, mixed> The values to apply per section; null means leave it alone.
+	 * @return array{resolved: array<string, mixed>, errors: array<int, array<string, mixed>>} The values to apply per
+	 *     section (null means leave it alone) and the errors found.
 	 *
 	 * @spec openspec/specs/config-portability/spec.md
 	 */
-	public function validate(array $bundle, callable $setExists, array &$errors): array {
+	public function validate(array $bundle, callable $setExists): array {
 		$results = [
 			'assistantMark' => $this->assistantMark->validateBundle(section: ($bundle['assistantMark'] ?? null)),
 			'documentStyle' => $this->documentAssets->validateBundle(section: ($bundle['documentStyle'] ?? null)),
@@ -93,17 +93,26 @@ class BundleExtraSections {
 			$results['appMenu'] = $this->appMenu->validateBundle(section: ($bundle['appMenu'] ?? null));
 		}
 
-		$resolved = [];
+		return ['resolved' => array_map(static fn (array $result): mixed => $result['value'], $results), 'errors' => $this->errorsOf(results: $results)];
+	}//end validate()
+
+	/**
+	 * The errors of every section's result, each naming its section.
+	 *
+	 * @param array<string, array<string, mixed>> $results The section results, each with `value` and `errors`.
+	 *
+	 * @return array<int, array<string, mixed>> `section` and `message` per error.
+	 */
+	private function errorsOf(array $results): array {
+		$errors = [];
 		foreach ($results as $section => $result) {
 			foreach ($result['errors'] as $message) {
 				$errors[] = ['section' => $section, 'message' => $message];
 			}
-
-			$resolved[$section] = $result['value'];
 		}
 
-		return $resolved;
-	}//end validate()
+		return $errors;
+	}//end errorsOf()
 
 	/**
 	 * The per-section result summary.

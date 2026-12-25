@@ -284,7 +284,24 @@ class CustomTokenSetsBundleSection {
 			'name' => $shape['name'],
 			'description' => (string)($set['description'] ?? ''),
 			'theming' => $this->themingOf(set: $set),
-		] + $this->optionalFields(set: $set);
+		] + $this->optionalFields(set: $set) + $this->lineageFields(set: $set);
+
+		return [
+			'id' => $shape['id'],
+			'entry' => $entry,
+			'css' => $this->validator->serialize(declarations: $accepted),
+		];
+	}//end buildResolvedEntry()
+
+	/**
+	 * The fields that say where a set came from: its design system, how it was made, its source.
+	 *
+	 * @param array<string, mixed> $set The raw entry.
+	 *
+	 * @return array<string, mixed> The lineage fields the set carries.
+	 */
+	private function lineageFields(array $set): array {
+		$entry = [];
 
 		// The design system the set was created on. Dropped here, a theme saved
 		// off stock Nextcloud came back from a version restore or a bundle as an
@@ -306,12 +323,8 @@ class CustomTokenSetsBundleSection {
 		// re-import lost the set's link to it.
 		$entry += array_filter(['provenance' => $this->lineage->provenance(set: $set), 'source' => $this->lineage->source(set: $set)]);
 
-		return [
-			'id' => $shape['id'],
-			'entry' => $entry,
-			'css' => $this->validator->serialize(declarations: $accepted),
-		];
-	}//end buildResolvedEntry()
+		return $entry;
+	}//end lineageFields()
 
 	/**
 	 * The set's theming block, [] when it has none.

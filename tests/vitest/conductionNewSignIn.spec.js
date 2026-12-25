@@ -58,8 +58,12 @@ describe('conduction-new sign-in', () => {
 		expect(
 			declsFor(
 				(s) => s === ':root body#body-login .login-form .input-field__input',
-			)['border-radius'],
+			)['--thematiq-login-field-radius'],
 		).toBe('6px')
+		// The shared field rule reads the token with !important, so it holds.
+		expect(read('css/workplace-login.css')).toMatch(
+			/border-radius: var\(\s*--thematiq-login-field-radius,\s*var\(--border-radius-element, 8px\)\s*\) !important;/,
+		)
 	})
 
 	it('stays light', () => {

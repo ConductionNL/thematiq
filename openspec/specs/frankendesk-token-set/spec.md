@@ -365,6 +365,7 @@ name MUST be weight 500 with the avatar's initials in `--frankendesk-workplace-l
 `--frankendesk-workplace-active`. The rules MUST be in `css/token-overrides/frankendesk.css`.
 
 #### Scenario: The header parts follow the board
+@e2e exclude covered by tests/Unit/FrankendeskWorkplaceSheetTest.php::testTheHeaderPartsDeclareTheBoardValues (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the header rules are read
 - THEN they MUST declare the values above

@@ -515,6 +515,44 @@ class Admin implements IDelegatedSettings {
 	}//end getName()
 
 	/**
+	 * The app config keys admin-delegated users may modify through this panel.
+	 *
+	 * @var string[]
+	 */
+	private const AUTHORIZED_CONFIG_KEYS = [
+		'/token_set/',
+		'/hide_slogan/',
+		'/show_menu_labels/',
+		'/workplace_layout/',
+		'/brand_stripe/',
+		'/navigation_width/',
+		'/navigation_active_style/',
+		'/brand_stripe_placement/',
+		'/brand_stripe_edge/',
+		'/workplace_bar_logo/',
+		'/login_watermark/',
+		'/header_style/',
+		'/dark_variants/',
+		'/marianne_enabled/',
+		'/disabled_apps/',
+		'/theming_syncs_total/',
+		// Per-group theming mapping (openspec/specs/per-group-theming/spec.md):
+		// the ordered group->token-set mapping and its cache-invalidation
+		// generation counter.
+		'/group_token_sets/',
+		'/group_token_sets_generation/',
+		// Upstream token freshness — only the two admin-initiated
+		// config keys (the opt-in toggle and dismissal state); the
+		// job-internal ETag/head-SHA/checked-at/notices keys are never
+		// written through this delegated-admin surface.
+		'/upstream_freshness_enabled/',
+		'/upstream_freshness_dismissed/',
+		'/email_footer_org_name/',
+		'/email_footer_accessibility_url/',
+		'/email_footer_privacy_url/',
+	];
+
+	/**
 	 * Get the list of authorized app config keys this setting may modify.
 	 *
 	 * Returns the nldesign app config keys that admin-delegated users
@@ -529,40 +567,7 @@ class Admin implements IDelegatedSettings {
 	 * @spec openspec/specs/platform-properties/spec.md#requirement-theming-can-be-delegated-through-cores-admin-delegation-req-tplat-008
 	 */
 	public function getAuthorizedAppConfig(): array {
-		return [
-			Application::APP_ID => [
-				'/token_set/',
-				'/hide_slogan/',
-				'/show_menu_labels/',
-				'/workplace_layout/',
-				'/brand_stripe/',
-				'/navigation_width/',
-				'/navigation_active_style/',
-				'/brand_stripe_placement/',
-				'/brand_stripe_edge/',
-				'/workplace_bar_logo/',
-				'/login_watermark/',
-				'/header_style/',
-				'/dark_variants/',
-				'/marianne_enabled/',
-				'/disabled_apps/',
-				'/theming_syncs_total/',
-				// Per-group theming mapping (openspec/specs/per-group-theming/spec.md):
-				// the ordered group->token-set mapping and its cache-invalidation
-				// generation counter.
-				'/group_token_sets/',
-				'/group_token_sets_generation/',
-				// Upstream token freshness — only the two admin-initiated
-				// config keys (the opt-in toggle and dismissal state); the
-				// job-internal ETag/head-SHA/checked-at/notices keys are never
-				// written through this delegated-admin surface.
-				'/upstream_freshness_enabled/',
-				'/upstream_freshness_dismissed/',
-				'/email_footer_org_name/',
-				'/email_footer_accessibility_url/',
-				'/email_footer_privacy_url/',
-			],
-		];
+		return [Application::APP_ID => self::AUTHORIZED_CONFIG_KEYS];
 	}//end getAuthorizedAppConfig()
 	/**
 	 * The sets the picker offers: every named shipped set the vocabulary audit

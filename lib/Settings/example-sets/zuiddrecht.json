@@ -1,0 +1,38 @@
+{
+	"set": "zuiddrecht",
+	"$comment": "thematiq's part of the Zuiddrecht example set: the zuiddrecht token set, the top bar pins, the login page copy and pieter's seen apps menu walkthrough. Replaces the 'House style' steps of workspace-demo's zuiddrecht setup.sh (occ thematiq:theme:set, config:app:set menu.* and login_copy), so the demo needs no shell (OpenRegister change example-sets-from-config). login_copy quotes the run password through {{set:password}}: OpenRegister refuses the install when no run password is given, and records only a fingerprint of the written value. Removing the set puts every old value back.",
+	"appConfig": [
+		{
+			"key": "token_set",
+			"value": "zuiddrecht"
+		},
+		{
+			"key": "core_theming_follows_set",
+			"value": "1"
+		},
+		{
+			"key": "menu.showCreateRow",
+			"value": "false"
+		},
+		{
+			"key": "menu.pinned",
+			"value": "[\"dossiq\", \"pipelinq\"]"
+		},
+		{
+			"key": "menu.hidden",
+			"value": "[\"dashboard\"]"
+		},
+		{
+			"key": "login_copy",
+			"value": "{\"subtitle\": {\"en\": \"A public demo of a municipal workplace. Everything in it is made up.\", \"nl\": \"Een openbare demo van een gemeentelijke werkplek. Alles erin is verzonnen.\"}, \"footer_hint\": {\"en\": \"Log in as pieter, marieke, sanne, hanneke, communicatie, beheer, nieuw with password {{set:password}}\", \"nl\": \"Log in als pieter, marieke, sanne, hanneke, communicatie, beheer, nieuw met wachtwoord {{set:password}}\"}}"
+		}
+	],
+	"userPreferences": [
+		{
+			"$comment": "pieter has already seen the apps menu walkthrough of the thematiq version the instance runs, so the demo opens on his start page instead of the tour. Replaces setup.sh's occ user:setting pieter thematiq apps_menu_walkthrough_seen_version.",
+			"user": "{{cast:pieter.uid}}",
+			"key": "apps_menu_walkthrough_seen_version",
+			"value": "{{app:thematiq.version}}"
+		}
+	]
+}
