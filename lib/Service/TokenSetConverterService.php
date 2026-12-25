@@ -299,14 +299,7 @@ class TokenSetConverterService {
 		string $displayName,
 		array $options = [],
 	): array {
-		$options = array_replace(self::CONVERT_OPTIONS, $options);
-		$this->referenceOnlyPaths = $options['referenceOnlyPaths'];
-		$this->importWarnings = [];
-		$this->mapperErrors = [];
-		$run = new ConversionRun(slug: $slug, displayName: $displayName);
-		$run->sourceName = $options['sourceName'];
-		$run->assetName = ($options['assetName'] ?? $slug);
-		$run->repairContrast = $options['repairContrast'];
+		$run = $this->startRun(slug: $slug, displayName: $displayName, options: array_replace(self::CONVERT_OPTIONS, $options));
 
 		// Detect, parse, then the two outcomes that end early; after that the app's own layers are built.
 		$declarations = $this->readDeclarations(content: $content, run: $run);
@@ -315,16 +308,49 @@ class TokenSetConverterService {
 			return $early;
 		}
 
-		$declarations = $this->prepareDeclarations(declarations: $declarations, run: $run);
-
-		// How many declarations the admin's document actually yielded. This is
-		// what 'imported' means to an admin — what THEY supplied that could be
-		// used — and it is counted here, where the input parse ends, because
-		// everything after this point is the app's own emitted layer.
-		$run->imported = count($declarations);
+		$declarations = $this->countedDeclarations(declarations: $declarations, run: $run);
 
 		return $this->conversionResult(layers: $this->emittedLayers(declarations: $declarations, run: $run), run: $run);
 	}//end convert()
+
+	/**
+	 * Reset the per-conversion state and open the run for one conversion.
+	 *
+	 * @param string $slug The set's slug.
+	 * @param string $displayName The set's display name.
+	 * @param array<string, mixed> $options The conversion options with the defaults applied.
+	 *
+	 * @return ConversionRun The fresh run.
+	 */
+	private function startRun(string $slug, string $displayName, array $options): ConversionRun {
+		$this->referenceOnlyPaths = $options['referenceOnlyPaths'];
+		$this->importWarnings = [];
+		$this->mapperErrors = [];
+		$run = new ConversionRun(slug: $slug, displayName: $displayName);
+		$run->sourceName = $options['sourceName'];
+		$run->assetName = ($options['assetName'] ?? $slug);
+		$run->repairContrast = $options['repairContrast'];
+
+		return $run;
+	}//end startRun()
+
+	/**
+	 * Prepare the declarations and record how many the admin's document yielded.
+	 *
+	 * That count is what 'imported' means to an admin: what THEY supplied that could be used.
+	 * It is taken where the input parse ends, because everything after is the app's own emitted layer.
+	 *
+	 * @param array<string, string> $declarations The parsed declarations.
+	 * @param ConversionRun $run The conversion; gets its imported count.
+	 *
+	 * @return array<string, string> The prepared declarations.
+	 */
+	private function countedDeclarations(array $declarations, ConversionRun $run): array {
+		$declarations = $this->prepareDeclarations(declarations: $declarations, run: $run);
+		$run->imported = count($declarations);
+
+		return $declarations;
+	}//end countedDeclarations()
 
 	/**
 	 * Read the document into custom property declarations: normalise a plugin or Figma file,
@@ -513,12 +539,7 @@ class TokenSetConverterService {
 	 */
 	private function contrastRepaired(array $layers, ConversionRun $run): array {
 		$colourRepair = new ConverterColourRepair(contrast: $this->contrast);
-		$layers['semantic'] = $colourRepair->repairContrast(
-			semantic: $layers['semantic'],
-			table: $this->table(),
-			manifest: $run->manifest,
-			report: $run->report
-		);
+		$layers['semantic'] = $this->repairedSemantic(colourRepair: $colourRepair, semantic: $layers['semantic'], run: $run);
 		$layers['component'] = $colourRepair->repairComponents(
 			component: $layers['component'],
 			semantic: $layers['semantic'],
@@ -528,6 +549,24 @@ class TokenSetConverterService {
 
 		return $layers;
 	}//end contrastRepaired()
+
+	/**
+	 * The semantic layer with its pairs brought to their contrast thresholds.
+	 *
+	 * @param ConverterColourRepair $colourRepair The repairer.
+	 * @param array<string, string> $semantic The semantic layer.
+	 * @param ConversionRun $run The conversion; its manifest values and report are updated.
+	 *
+	 * @return array<string, string> The repaired semantic layer.
+	 */
+	private function repairedSemantic(ConverterColourRepair $colourRepair, array $semantic, ConversionRun $run): array {
+		return $colourRepair->repairContrast(
+			semantic: $semantic,
+			table: $this->table(),
+			manifest: $run->manifest,
+			report: $run->report
+		);
+	}//end repairedSemantic()
 
 	/**
 	 * The converted set: the stylesheet, its manifest entry, the report and the logo file.
@@ -3005,10 +3044,7 @@ class TokenSetConverterService {
 		// `copy` and an unknown kind return the value unchanged.
 		return match ($call['kind']) {
 			'darken' => (new ColourBlend(contrast: $this->contrast))->darken(value: $value, fraction: (float)($args['fraction'] ?? 0.1)),
-			'mix' => (new ColourBlend(contrast: $this->contrast))->mix(
-				value: $value,
-				with: ['colour' => $this->mixPartner(args: $args, semantic: $call['semantic']), 'weight' => (float)($args['weight'] ?? 0.5)]
-			),
+			'mix' => $this->mixed(value: $value, args: $args, semantic: $call['semantic']),
 			'rgbTriplet' => $this->rgbTriplet(value: $value),
 			'alpha' => $this->alpha(value: $value, fraction: (float)($args['fraction'] ?? 0.5)),
 			'radiusScale' => $this->radiusScale(value: $value, factor: (float)($args['factor'] ?? 2), clampPx: (float)($args['clampPx'] ?? 16)),
@@ -3017,6 +3053,22 @@ class TokenSetConverterService {
 			default => $value,
 		};
 	}//end transform()
+
+	/**
+	 * The value mixed with its partner colour at the transform's weight.
+	 *
+	 * @param string $value The input value.
+	 * @param array<string, mixed> $args Transform arguments.
+	 * @param array<string, string> $semantic The semantic layer so far.
+	 *
+	 * @return string The mixed value.
+	 */
+	private function mixed(string $value, array $args, array $semantic): string {
+		return (new ColourBlend(contrast: $this->contrast))->mix(
+			value: $value,
+			with: ['colour' => $this->mixPartner(args: $args, semantic: $semantic), 'weight' => (float)($args['weight'] ?? 0.5)]
+		);
+	}//end mixed()
 
 	/**
 	 * The colour a `mix` transform mixes with: a literal, or a token from the semantic layer.

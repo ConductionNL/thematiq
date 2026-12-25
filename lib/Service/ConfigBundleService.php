@@ -144,10 +144,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			'format' => self::FORMAT,
 			'bundleVersion' => self::BUNDLE_VERSION,
 			'exportedAt' => gmdate('c'),
-			'app' => [
-				'id' => Application::APP_ID,
-				'version' => $this->appSettings->appManager->getAppVersion(Application::APP_ID),
-			],
+			'app' => $this->exportedApp(),
 			'config' => $this->exportedConfig(),
 			'emailFooter' => $this->branding->emailThemingService->getFooterConfig(),
 			'customOverridesCss' => $this->tokenSources->overridesService->getRawContent(),
@@ -155,6 +152,20 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			'customFonts' => $this->exportedFonts(),
 		] + $this->sections->extraSections->export() + ($this->sections->lifecycle?->export() ?? []);
 	}//end export()
+
+	/**
+	 * The bundle's `app` section: the app id and its installed version.
+	 *
+	 * @return array{id: string, version: string} The section.
+	 *
+	 * @spec openspec/specs/config-portability/spec.md
+	 */
+	private function exportedApp(): array {
+		return [
+			'id' => Application::APP_ID,
+			'version' => $this->appSettings->appManager->getAppVersion(Application::APP_ID),
+		];
+	}//end exportedApp()
 
 	/**
 	 * The bundle's `config` section: the active set, the toggles, the exclusions and the schedule.
@@ -576,11 +587,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			return;
 		}
 
-		if ($this->tokenSources->tokenSetService->isValidTokenSet(tokenSetId: $tokenSet) === true) {
-			return;
-		}
-
-		if (in_array($tokenSet, array_column(($resolved['customTokenSets'] ?? []), 'id'), true) === true) {
+		if ($this->tokenSetResolves(tokenSet: $tokenSet, resolved: $resolved) === true) {
 			return;
 		}
 
@@ -589,6 +596,24 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			'message' => 'Unresolvable token set "' . $tokenSet . '": neither shipped/installed nor present in this bundle.',
 		];
 	}//end validateTokenSetResolution()
+
+	/**
+	 * Whether a token set is shipped or installed, or carried by this bundle's own custom sets.
+	 *
+	 * @param string               $tokenSet The token set id.
+	 * @param array<string, mixed> $resolved The per-section resolved data so far.
+	 *
+	 * @return bool True when the set resolves.
+	 *
+	 * @spec openspec/specs/config-portability/spec.md
+	 */
+	private function tokenSetResolves(string $tokenSet, array $resolved): bool {
+		if ($this->tokenSources->tokenSetService->isValidTokenSet(tokenSetId: $tokenSet) === true) {
+			return true;
+		}
+
+		return in_array($tokenSet, array_column(($resolved['customTokenSets'] ?? []), 'id'), true) === true;
+	}//end tokenSetResolves()
 
 	/**
 	 * Validate `config.scheduledSwitches`: times parse, windows do not
@@ -608,11 +633,9 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			return null;
 		}
 
-		$bundledIds = array_column(($run->resolved['customTokenSets'] ?? []), 'id');
 		$result = $this->tokenSources->scheduledSwitches->validateImport(
 			raw: $config['scheduledSwitches'],
-			setExists: fn (string $id): bool => in_array($id, $bundledIds, true) === true
-				|| $this->tokenSources->tokenSetService->isValidTokenSet(tokenSetId: $id) === true
+			setExists: $this->bundledOrInstalledSet(resolved: $run->resolved)
 		);
 
 		foreach ($result['errors'] as $message) {
@@ -621,6 +644,22 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 
 		return $result['entries'];
 	}//end validateScheduledSwitches()
+
+	/**
+	 * A check whether a token set id is carried by this bundle or installed.
+	 *
+	 * @param array<string, mixed> $resolved The per-section resolved data so far.
+	 *
+	 * @return \Closure(string): bool The check.
+	 *
+	 * @spec openspec/specs/config-portability/spec.md
+	 */
+	private function bundledOrInstalledSet(array $resolved): \Closure {
+		$bundledIds = array_column(($resolved['customTokenSets'] ?? []), 'id');
+
+		return fn (string $id): bool => in_array($id, $bundledIds, true) === true
+			|| $this->tokenSources->tokenSetService->isValidTokenSet(tokenSetId: $id) === true;
+	}//end bundledOrInstalledSet()
 
 	/**
 	 * Write the validated `config` section: the token set, the toggles, the
