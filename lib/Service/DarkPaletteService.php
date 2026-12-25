@@ -1136,23 +1136,41 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			return $value;
 		}
 
-		$matches = [];
-		if (preg_match(self::ALIAS_PATTERN, trim($value), $matches) !== 1) {
+		$next = $this->aliasHop(value: $value, declarations: $declarations);
+		if ($next === null) {
 			return $value;
 		}
 
-		$target = $matches[1];
-		if (isset($declarations[$target]) === true) {
-			return $this->resolveAlias(value: $declarations[$target], declarations: $declarations, depth: ($depth + 1));
+		return $this->resolveAlias(value: $next, declarations: $declarations, depth: ($depth + 1));
+	}//end resolveAlias()
+
+	/**
+	 * The value one `var()` hop points at: the target's declaration, else the fallback.
+	 *
+	 * @param string $value The declaration's raw value.
+	 * @param array<string, string> $declarations The full light declaration map.
+	 *
+	 * @return string|null The next value to resolve, or null when the value is not an alias that resolves.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function aliasHop(string $value, array $declarations): ?string {
+		$matches = [];
+		if (preg_match(self::ALIAS_PATTERN, trim($value), $matches) !== 1) {
+			return null;
+		}
+
+		if (isset($declarations[$matches[1]]) === true) {
+			return $declarations[$matches[1]];
 		}
 
 		$fallback = ($matches[2] ?? '');
 		if ($fallback === '') {
-			return $value;
+			return null;
 		}
 
-		return $this->resolveAlias(value: $fallback, declarations: $declarations, depth: ($depth + 1));
-	}//end resolveAlias()
+		return $fallback;
+	}//end aliasHop()
 
 	/**
 	 * Derive one color token's dark value.
