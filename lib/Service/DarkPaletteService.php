@@ -1561,23 +1561,39 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 */
 	private function repairPair(array $declarations, array $warning): ?array {
 		[$fgName, $bgName] = $this->splitPairLabel(label: $warning['pair']);
-		$bgValue = (string)$this->pairBackground(declarations: $declarations, token: $bgName);
-		$ratio = $this->contrast->measure(
-			foreground: $declarations[$fgName],
-			background: $bgValue,
-			page: ($declarations['--nldesign-color-background'] ?? null)
-		);
-		if ($ratio !== null && $ratio >= $warning['threshold']) {
+		$against = [
+			'background' => (string)$this->pairBackground(declarations: $declarations, token: $bgName),
+			'threshold' => $warning['threshold'],
+		];
+		if ($this->pairPasses(declarations: $declarations, fgName: $fgName, against: $against) === true) {
 			return null;
 		}
 
-		$declarations[$fgName] = $this->repairForeground(
-			fgValue: $declarations[$fgName],
-			against: ['background' => $bgValue, 'threshold' => $warning['threshold']]
-		);
+		$declarations[$fgName] = $this->repairForeground(fgValue: $declarations[$fgName], against: $against);
 
 		return $declarations;
 	}//end repairPair()
+
+	/**
+	 * Whether a pair's foreground meets its threshold against the background, measured now.
+	 *
+	 * @param array<string, string> $declarations The candidate dark declarations.
+	 * @param string $fgName The foreground token name.
+	 * @param array{background: string, threshold: float} $against The background value and the threshold.
+	 *
+	 * @return bool True when the measured ratio meets the threshold.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function pairPasses(array $declarations, string $fgName, array $against): bool {
+		$ratio = $this->contrast->measure(
+			foreground: $declarations[$fgName],
+			background: $against['background'],
+			page: ($declarations['--nldesign-color-background'] ?? null)
+		);
+
+		return $ratio !== null && $ratio >= $against['threshold'];
+	}//end pairPasses()
 
 	/**
 	 * The failing pairs of a dark declaration map: {@see ContrastService::check()}'s
