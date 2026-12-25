@@ -135,6 +135,20 @@ class FontService {
 	private BundledFontLibrary $library;
 
 	/**
+	 * The font manifest in app config.
+	 *
+	 * @var AppConfigManifest
+	 */
+	private AppConfigManifest $manifestStore;
+
+	/**
+	 * The bundled-font role assignments in app config.
+	 *
+	 * @var AppConfigManifest
+	 */
+	private AppConfigManifest $libraryRolesStore;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppData $appData The app's IAppData storage.
@@ -155,6 +169,8 @@ class FontService {
 		$this->urlGenerator = $urlGenerator;
 		$this->validator = $validator;
 		$this->library = ($library ?? new BundledFontLibrary());
+		$this->manifestStore = new AppConfigManifest(config: $config, key: self::MANIFEST_KEY);
+		$this->libraryRolesStore = new AppConfigManifest(config: $config, key: self::LIBRARY_ROLES_KEY);
 	}//end __construct()
 
 	/**
@@ -202,7 +218,7 @@ class FontService {
 
 		$roles = $this->libraryRoles();
 		$roles[$role] = $name;
-		$this->libraryRolesStore()->save(manifest: $roles);
+		$this->libraryRolesStore->save(manifest: $roles);
 		$this->bumpRevision();
 	}//end assignLibraryFont()
 
@@ -226,7 +242,7 @@ class FontService {
 		}
 
 		unset($roles[$role]);
-		$this->libraryRolesStore()->save(manifest: $roles);
+		$this->libraryRolesStore->save(manifest: $roles);
 		$this->bumpRevision();
 
 		return true;
@@ -242,7 +258,7 @@ class FontService {
 	 */
 	private function libraryRoles(): array {
 		$roles = [];
-		foreach ($this->libraryRolesStore()->read() as $role => $name) {
+		foreach ($this->libraryRolesStore->read() as $role => $name) {
 			if (in_array($role, ['body', 'heading'], true) === true
 				&& is_string($name) === true
 				&& $this->library->family(name: $name) !== null
@@ -253,15 +269,6 @@ class FontService {
 
 		return $roles;
 	}//end libraryRoles()
-
-	/**
-	 * The store of the bundled-font role assignments.
-	 *
-	 * @return AppConfigManifest
-	 */
-	private function libraryRolesStore(): AppConfigManifest {
-		return new AppConfigManifest(config: $this->config, key: self::LIBRARY_ROLES_KEY);
-	}//end libraryRolesStore()
 
 	/**
 	 * Derive a slug from an admin-supplied display name.
@@ -277,7 +284,7 @@ class FontService {
 	 * @spec openspec/specs/custom-fonts/spec.md
 	 */
 	public function slugify(string $name): string {
-		return $this->manifestStore()->slugify(name: $name);
+		return $this->manifestStore->slugify(name: $name);
 	}//end slugify()
 
 	/**
@@ -377,10 +384,10 @@ class FontService {
 	public function list(): array {
 		$result = [];
 		foreach ($this->getManifest() as $id => $meta) {
-			$result[] = $this->manifestStore()->listed(id: $id, meta: $meta);
+			$result[] = $this->manifestStore->listed(id: $id, meta: $meta);
 		}
 
-		return $this->manifestStore()->byName(entries: $result);
+		return $this->manifestStore->byName(entries: $result);
 	}//end list()
 
 	/**
@@ -734,7 +741,7 @@ class FontService {
 	 * @spec openspec/specs/custom-fonts/spec.md
 	 */
 	public function getManifest(): array {
-		return $this->manifestStore()->read();
+		return $this->manifestStore->read();
 	}//end getManifest()
 
 	/**
@@ -789,17 +796,8 @@ class FontService {
 	 * @spec openspec/specs/custom-fonts/spec.md
 	 */
 	private function saveManifest(array $manifest): void {
-		$this->manifestStore()->save(manifest: $manifest);
+		$this->manifestStore->save(manifest: $manifest);
 	}//end saveManifest()
-
-	/**
-	 * The manifest's app config key.
-	 *
-	 * @return AppConfigManifest The manifest store.
-	 */
-	private function manifestStore(): AppConfigManifest {
-		return new AppConfigManifest(config: $this->config, key: self::MANIFEST_KEY);
-	}//end manifestStore()
 
 	/**
 	 * Resolve (creating if necessary) the `fonts/` IAppData folder.
