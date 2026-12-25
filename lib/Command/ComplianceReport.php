@@ -70,21 +70,32 @@ class ComplianceReport extends Command {
 			->setDescription(
 				'Generate the NL Design active-configuration WCAG contrast compliance evidence '
 				. 'report (color-contrast of theme tokens only — NOT a WCAG-EM audit).'
-			)
-			->addOption(
-				name: 'format',
-				shortcut: null,
-				mode: InputOption::VALUE_REQUIRED,
-				description: 'Output format: json or markdown',
-				default: 'json'
-			)
+			);
+		$this->defineOptions();
+	}//end configure()
+
+	/**
+	 * Declare the format and output options.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/compliance-evidence/spec.md
+	 */
+	private function defineOptions(): void {
+		$this->addOption(
+			name: 'format',
+			shortcut: null,
+			mode: InputOption::VALUE_REQUIRED,
+			description: 'Output format: json or markdown',
+			default: 'json'
+		)
 			->addOption(
 				name: 'output',
 				shortcut: null,
 				mode: InputOption::VALUE_REQUIRED,
 				description: 'Write the report to this file path instead of stdout'
 			);
-	}//end configure()
+	}//end defineOptions()
 
 	/**
 	 * Execute the command.

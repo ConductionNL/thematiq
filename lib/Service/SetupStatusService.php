@@ -142,16 +142,21 @@ class SetupStatusService {
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-setup-contract-is-for-administrators-only-req-tqfs-005
 	 */
 	public function status(): array {
-		if ($this->cached !== null) {
-			return $this->cached;
-		}
+		$this->cached ??= $this->freshStatus();
 
+		return $this->cached;
+	}//end status()
+
+	/**
+	 * Read the wizard's state from the stored settings.
+	 *
+	 * @return array<string, mixed> The status.
+	 */
+	private function freshStatus(): array {
 		$current = $this->current();
 		$completed = $this->record(key: self::COMPLETED_KEY);
-		$this->cached = [
-			'version' => $this->value(key: 'installed_version', default: ''),
-			'appVersion' => (string)$this->appManager?->getAppVersion(Application::APP_ID),
-			'nextcloudVersion' => implode('.', array_slice(explode('.', $this->config->getSystemValueString('version', '')), 0, 3)),
+
+		return $this->versions() + [
 			'completed' => $completed ?? false,
 			'skipped' => ($this->record(key: self::SKIPPED_KEY) ?? false),
 			'configured' => $this->isConfigured(),
@@ -159,9 +164,20 @@ class SetupStatusService {
 			'current' => $current,
 			'nextcloudTheme' => $this->nextcloudTheme(),
 		];
+	}//end freshStatus()
 
-		return $this->cached;
-	}//end status()
+	/**
+	 * The installed versions: the version the wizard last ran for, the app's and Nextcloud's (major.minor.patch).
+	 *
+	 * @return array{version: string, appVersion: string, nextcloudVersion: string} The versions.
+	 */
+	private function versions(): array {
+		return [
+			'version' => $this->value(key: 'installed_version', default: ''),
+			'appVersion' => (string)$this->appManager?->getAppVersion(Application::APP_ID),
+			'nextcloudVersion' => implode('.', array_slice(explode('.', $this->config->getSystemValueString('version', '')), 0, 3)),
+		];
+	}//end versions()
 
 	/**
 	 * Whether any configuration value is stored, or the house style is managed as code.
@@ -307,23 +323,8 @@ class SetupStatusService {
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-setup-contract-is-for-administrators-only-req-tqfs-005
 	 */
 	private function steps(array $current, bool $completed): array {
-		$stored = $this->config->getAppKeys(Application::APP_ID);
-		$details = [
-			'welcome' => '',
-			'house-style' => (string)$current['tokenSet'],
-			'nextcloud-theme' => ['unchanged', 'follows'][(int)$current['nextcloudThemeFollows']],
-			'login-page' => (string)$current['loginStyle'],
-			'apps-menu' => ['classic', 'workplace'][(int)$current['menu']['enabled']],
-			'done' => '',
-		];
-		$done = [
-			'welcome' => $completed,
-			'house-style' => in_array(ActiveTokenSetService::CONFIG_KEY, $stored, true),
-			'nextcloud-theme' => in_array(self::FOLLOWS_KEY, $stored, true),
-			'login-page' => (in_array('themed_contexts', $stored, true) || in_array('hide_slogan', $stored, true)),
-			'apps-menu' => in_array(AppMenuSettings::PREFIX . 'style', $stored, true),
-			'done' => $completed,
-		];
+		$details = $this->stepDetails(current: $current);
+		$done = $this->stepsDone(completed: $completed);
 
 		$steps = [];
 		foreach (self::STEPS as $step) {
@@ -332,6 +333,44 @@ class SetupStatusService {
 
 		return $steps;
 	}//end steps()
+
+	/**
+	 * The current choice each step shows.
+	 *
+	 * @param array<string, mixed> $current The current settings.
+	 *
+	 * @return array<string, string> The detail by step.
+	 */
+	private function stepDetails(array $current): array {
+		return [
+			'welcome' => '',
+			'house-style' => (string)$current['tokenSet'],
+			'nextcloud-theme' => ['unchanged', 'follows'][(int)$current['nextcloudThemeFollows']],
+			'login-page' => (string)$current['loginStyle'],
+			'apps-menu' => ['classic', 'workplace'][(int)$current['menu']['enabled']],
+			'done' => '',
+		];
+	}//end stepDetails()
+
+	/**
+	 * Whether each step was taken: a step counts once its setting was stored.
+	 *
+	 * @param bool $completed Whether the wizard was finished.
+	 *
+	 * @return array<string, bool> Done by step.
+	 */
+	private function stepsDone(bool $completed): array {
+		$stored = $this->config->getAppKeys(Application::APP_ID);
+
+		return [
+			'welcome' => $completed,
+			'house-style' => in_array(ActiveTokenSetService::CONFIG_KEY, $stored, true),
+			'nextcloud-theme' => in_array(self::FOLLOWS_KEY, $stored, true),
+			'login-page' => (in_array('themed_contexts', $stored, true) || in_array('hide_slogan', $stored, true)),
+			'apps-menu' => in_array(AppMenuSettings::PREFIX . 'style', $stored, true),
+			'done' => $completed,
+		];
+	}//end stepsDone()
 
 	/**
 	 * A stored `{by, at}` record, or null when none is stored.

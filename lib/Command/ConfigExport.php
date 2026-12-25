@@ -54,19 +54,30 @@ class ConfigExport extends ConfigBundleCommand {
 				'Export the complete NL Design configuration (token set, toggles, per-app '
 				. 'exclusions, overrides, custom token sets, email footer, custom-font metadata, '
 				. 'upstream-freshness toggle) as a single JSON bundle, for OTAP promotion.'
-			)
-			->addArgument(
-				name: 'file',
-				mode: InputArgument::OPTIONAL,
-				description: 'Write the bundle to this file path instead of stdout'
-			)
+			);
+		$this->defineInputs();
+	}//end configure()
+
+	/**
+	 * Declare the file argument and the package option.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md
+	 */
+	private function defineInputs(): void {
+		$this->addArgument(
+			name: 'file',
+			mode: InputArgument::OPTIONAL,
+			description: 'Write the bundle to this file path instead of stdout'
+		)
 			->addOption(
 				name: 'package',
 				shortcut: null,
 				mode: InputOption::VALUE_REQUIRED,
 				description: 'Write a branding package (bundle.json plus the font files) to this directory'
 			);
-	}//end configure()
+	}//end defineInputs()
 
 	/**
 	 * Execute the command.

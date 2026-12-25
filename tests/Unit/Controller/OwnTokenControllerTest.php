@@ -262,6 +262,7 @@ final class OwnTokenControllerTest extends TestCase {
 		$response = $this->own(params: ['slug' => 'brand-accent', 'label' => 'Brand accent', 'type' => 'color', 'value' => '#e17000'])->create();
 
 		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: '#e17000', actual: $response->getData()['token']['value']);
 		$this->assertStringContainsString(needle: '--nldesign-org-brand-accent: #e17000;', haystack: $this->overrides->getRawContent());
 	}//end testCreateWritesFileAndAuditsOnce()
 
@@ -321,6 +322,7 @@ final class OwnTokenControllerTest extends TestCase {
 
 		$saved = $this->deprecationController(params: ['token' => '--nldesign-org-old-accent', 'severity' => 'warning'])->save();
 		$this->assertSame(expected: 200, actual: $saved->getStatus());
+		$this->assertSame(expected: 'warning', actual: $saved->getData()['deprecation']['severity']);
 		$this->assertStringContainsString(needle: '/* deprecated (warning) */', haystack: $this->overrides->getRawContent());
 	}//end testDeprecationAuditedAndRefusalNot()
 

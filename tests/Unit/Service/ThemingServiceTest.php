@@ -345,7 +345,51 @@ class ThemingServiceTest extends TestCase {
 
 		$this->assertSame(expected: ['background_color'], actual: $updated);
 		$this->assertSame(expected: 'backgroundColor', actual: ($written['backgroundMime'] ?? null));
+		$this->assertSame(expected: '#ffffff', actual: ($written['background_color'] ?? null));
 	}//end testApplyColorsRemovesTheDefaultBackgroundImage()
+
+	/**
+	 * Both colours in one request are both written and both reported.
+	 *
+	 * @spec openspec/specs/theming-sync/spec.md
+	 *
+	 * @return void
+	 */
+	public function testBothColoursInOneRequestAreWrittenAndReported(): void {
+		$written = [];
+		$this->themingDefaults->method('set')->willReturnCallback(
+			function (string $setting, string $value) use (&$written): void {
+				$written[$setting] = $value;
+			}
+		);
+
+		$updated = $this->service->applyColors(params: ['primary_color' => '#004699', 'background_color' => '#FFFFFF']);
+
+		$this->assertSame(expected: ['primary_color', 'background_color'], actual: $updated);
+		$this->assertSame(expected: '#004699', actual: ($written['primary_color'] ?? null));
+		$this->assertSame(expected: '#FFFFFF', actual: ($written['background_color'] ?? null));
+	}//end testBothColoursInOneRequestAreWrittenAndReported()
+
+	/**
+	 * An empty colour writes nothing and is not reported.
+	 *
+	 * @spec openspec/specs/theming-sync/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyColourIsNotWrittenOrReported(): void {
+		$written = [];
+		$this->themingDefaults->method('set')->willReturnCallback(
+			function (string $setting, string $value) use (&$written): void {
+				$written[$setting] = $value;
+			}
+		);
+
+		$updated = $this->service->applyColors(params: ['primary_color' => '', 'background_color' => '#ffffff']);
+
+		$this->assertSame(expected: ['background_color'], actual: $updated);
+		$this->assertArrayNotHasKey(key: 'primary_color', array: $written);
+	}//end testAnEmptyColourIsNotWrittenOrReported()
 
 	/**
 	 * When the same request also carries a background IMAGE, the colour must

@@ -186,7 +186,6 @@ card shows as its Space row against the 20 MB cap. The stored entries do not cha
   file's, every line valid JSON
 
 #### Scenario: Non-admin access is rejected
-@e2e exclude covered by tests/Unit/Controller/AuditControllerTest.php::testBothMethodsAreAdminAnnotated (phpunit): every AuditController method carries #[AuthorizedAdminSetting] for the Admin settings class
 
 - GIVEN an unauthenticated caller or a non-admin user
 - WHEN either audit endpoint is called

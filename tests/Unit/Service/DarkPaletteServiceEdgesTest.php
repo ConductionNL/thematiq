@@ -116,6 +116,49 @@ class DarkPaletteServiceEdgesTest extends TestCase {
 	}//end testAnUnevaluatedPairIsNotRepaired()
 
 	/**
+	 * The hue sector of a red-dominant colour wraps by 6 only when green is below blue.
+	 *
+	 * @return void
+	 */
+	public function testTheHueSectorWrapsOnlyWhenGreenIsBelowBlue(): void {
+		$sectors = [
+			[5.5, [1.0, 0.0, 0.5]],
+			[0.5, [1.0, 0.5, 0.0]],
+			[2.5, [0.0, 1.0, 0.5]],
+		];
+		foreach ($sectors as [$expected, $channels]) {
+			$this->assertEqualsWithDelta(expected: $expected, actual: $this->step(method: 'hueSector', args: [$channels, 1.0]), delta: 0.0001);
+		}
+	}//end testTheHueSectorWrapsOnlyWhenGreenIsBelowBlue()
+
+	/**
+	 * A foreground that cannot be repaired is snapped, and the log names the threshold, the original and the colour chosen.
+	 *
+	 * @return void
+	 */
+	public function testASnappedForegroundIsLoggedWithItsThresholdOriginalAndChoice(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->callback(callback: static fn (string $message): bool => str_contains($message, 'snapped')),
+			['threshold' => 4.5, 'original' => '#808080', 'chosen' => '#111111']
+		);
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
+		$service = new DarkPaletteService(
+			contrast: new ContrastService(),
+			parser: new CssParserService(),
+			appManager: $appManager,
+			logger: $logger,
+			store: $this->store
+		);
+
+		$snap = new ReflectionMethod(DarkPaletteService::class, 'snapForeground');
+		$chosen = $snap->invokeArgs($service, [[240, 240, 240], ['threshold' => 4.5, 'original' => '#808080']]);
+
+		$this->assertSame(expected: '#111111', actual: $chosen);
+	}//end testASnappedForegroundIsLoggedWithItsThresholdOriginalAndChoice()
+
+	/**
 	 * When the source vanishes between the check and the write, nothing is written.
 	 *
 	 * @return void

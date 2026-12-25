@@ -88,12 +88,7 @@ class SetupRequest {
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-setup-contract-is-for-administrators-only-req-tqfs-005
 	 */
 	public function check(array $request): array {
-		foreach (array_keys($request) as $key) {
-			if (in_array($key, self::APPLY_KEYS, true) === false) {
-				throw new InvalidArgumentException((string)$key);
-			}
-		}
-
+		self::assertKnownKeys(request: $request);
 		$checked = [
 			'tokenSet' => $this->checkTokenSet(value: ($request['tokenSet'] ?? null)),
 			'confirmRestricted' => self::checkBool(key: 'confirmRestricted', value: ($request['confirmRestricted'] ?? false)),
@@ -106,6 +101,23 @@ class SetupRequest {
 
 		return $checked;
 	}//end check()
+
+	/**
+	 * Refuse a request that carries a key the wizard does not apply.
+	 *
+	 * @param array<string, mixed> $request The request.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException Named after the unknown key.
+	 */
+	private static function assertKnownKeys(array $request): void {
+		foreach (array_keys($request) as $key) {
+			if (in_array($key, self::APPLY_KEYS, true) === false) {
+				throw new InvalidArgumentException((string)$key);
+			}
+		}
+	}//end assertKnownKeys()
 
 	/**
 	 * The licence gate of the settings page: an unconfirmed restricted set needs the confirmation, and

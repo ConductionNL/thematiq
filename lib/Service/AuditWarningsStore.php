@@ -174,6 +174,17 @@ class AuditWarningsStore {
 			return;
 		}
 
+		$this->persist(content: $content);
+	}//end write()
+
+	/**
+	 * Write the file and mark what it holds as stored; a failure is logged and leaves the store dirty.
+	 *
+	 * @param string $content The JSON to write.
+	 *
+	 * @return void
+	 */
+	private function persist(string $content): void {
 		try {
 			$this->writeFile(content: $content);
 			$this->stored = $this->touched;
@@ -181,7 +192,7 @@ class AuditWarningsStore {
 		} catch (Throwable $e) {
 			$this->logger->debug('thematiq: the token set audit warnings were not stored: {message}', ['message' => $e->getMessage()]);
 		}
-	}//end write()
+	}//end persist()
 
 	/**
 	 * Replace the app data file with the given content, creating its folder and the file when absent.

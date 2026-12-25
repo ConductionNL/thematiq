@@ -1378,8 +1378,10 @@
 				tile.removeAttribute('data-thematiq-work')
 			}
 			var label = tile.querySelector('.app-item__label')
-			// app-menu-app-title: the configured name replaces the app's own.
-			var title = spot ? text(spot.app, 'title') : ''
+			// app-menu-app-title: the configured name replaces the app's own;
+			// menu-app-titles: else the block's `appTitles`.
+			var title =
+				(spot ? text(spot.app, 'title') : '') || configuredTitle(menu, id)
 			if (
 				title !== ''
 				&& label !== null
@@ -2442,7 +2444,8 @@
 
 	/**
 	 * The name a set or an administrator gave an app in `app_menu` groups
-	 * (`title`), shown instead of the app's own in the menu and the top bar.
+	 * (`title`), else in `app_titles`, shown instead of the app's own in the
+	 * menu and the top bar.
 	 *
 	 * @param {object} menu The menu.
 	 * @param {string} key The app id.
@@ -2459,7 +2462,10 @@
 				}
 			}
 		}
-		return ''
+		// `appTitles` (menu-app-titles): a name without grouping the menu.
+		return menu && menu.appTitles && typeof menu.appTitles === 'object'
+			? text(menu.appTitles, key)
+			: ''
 	}
 
 	/**

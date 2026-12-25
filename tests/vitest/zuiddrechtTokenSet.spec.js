@@ -741,13 +741,9 @@ describe('zuiddrecht: the app navigation reaches past the shell canon (board DqS
 		expect(r.decls['min-height']).toBe('42px !important')
 	})
 
-	it('draws the footer entries 40px in 15px regular', () => {
-		expect(
-			find('.cn-app-nav__footer-list', '.app-navigation-entry-link)').decls
-				.height,
-		).toBe('40px !important')
-		const label = find('.cn-app-nav__footer-list', '.app-navigation-entry__name')
-		expect(label.decls).toEqual({ 'font-size': '15px', 'font-weight': '400' })
+	it('draws the footer entries 40px in 15px regular through the shared flag', () => {
+		const css = read('css/token-overrides/zuiddrecht.css')
+		expect(css).toMatch(/--thematiq-nav-footer-sized:\s*1;/)
 	})
 
 	it('paints the captions in the set muted grey', () => {

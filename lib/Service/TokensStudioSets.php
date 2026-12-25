@@ -214,13 +214,7 @@ class TokensStudioSets {
 		$selected = $this->selection(document: $document);
 
 		$merged = [];
-		$dark = ($this->darkSets(document: $document) ?? []);
-		foreach ($this->names(document: $document) as $name) {
-			// The dark sets are read apart, as the set's dark values ({@see self::darkTree()}).
-			if (in_array($name, $dark, true) === true) {
-				continue;
-			}
-
+		foreach ($this->lightNames(document: $document) as $name) {
 			$status = $this->setStatus(selected: $selected, name: $name);
 			if ($status !== 'enabled' && $status !== 'source') {
 				$skipped[] = ['path' => $name, 'reason' => 'token-set-disabled'];
@@ -232,6 +226,19 @@ class TokensStudioSets {
 
 		return $merged;
 	}//end merged()
+
+	/**
+	 * The set names without the dark sets, which are read apart as the set's dark values
+	 * ({@see self::darkTree()}).
+	 *
+	 * @param array<string, mixed> $document The file.
+	 *
+	 * @return list<string> The names.
+	 */
+	private function lightNames(array $document): array {
+		$dark = ($this->darkSets(document: $document) ?? []);
+		return array_values(array_filter($this->names(document: $document), fn ($name) => in_array($name, $dark, true) === false));
+	}//end lightNames()
 
 	/**
 	 * A set's status in the file's only theme; every set is enabled in a file without one.
