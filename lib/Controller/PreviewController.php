@@ -102,13 +102,7 @@ class PreviewController extends Controller {
 			return new JSONResponse(['error' => 'Invalid token set'], 400);
 		}
 
-		return new JSONResponse(
-			[
-				'status' => 'ok',
-				'tokenSet' => $state['tokenSet'],
-				'expiresAt' => $state['expiresAt'],
-			]
-		);
+		return new JSONResponse(['status' => 'ok', 'tokenSet' => $state['tokenSet'], 'expiresAt' => $state['expiresAt']]);
 	}//end start()
 
 	/**
@@ -153,12 +147,7 @@ class PreviewController extends Controller {
 			return new JSONResponse(['error' => 'No active preview to publish'], 400);
 		}
 
-		return new JSONResponse(
-			[
-				'status' => 'ok',
-				'tokenSet' => $tokenSet,
-			]
-		);
+		return new JSONResponse(['status' => 'ok', 'tokenSet' => $tokenSet]);
 	}//end publish()
 
 	/**

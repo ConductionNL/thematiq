@@ -166,22 +166,29 @@ final class LoginGrid {
 			return null;
 		}
 
+		return ['formSide' => 'start', 'widgets' => self::asideWidgets(aside: $aside)];
+	}//end fromAside()
+
+	/**
+	 * The widgets of an aside: the figures on the first row, the feature under them.
+	 *
+	 * @param array<array-key, mixed> $aside The aside, as LoginAside reads it.
+	 *
+	 * @return list<array<string, mixed>> The widgets.
+	 */
+	private static function asideWidgets(array $aside): array {
 		$widgets = [];
 		if ($aside['figures'] !== []) {
-			$widgets[] = self::placed(
-				id: 'figures',
-				key: self::FIGURES,
-				row: 0,
-				props: ['figures' => $aside['figures']]
-			);
+			$figures = ['figures' => $aside['figures']];
+			$widgets[] = self::placed(id: 'figures', key: self::FIGURES, row: 0, props: $figures);
 		}
 
 		if ($aside['feature'] !== null) {
 			$widgets[] = self::placed(id: 'feature', key: self::FEATURE, row: count($widgets), props: $aside['feature']);
 		}
 
-		return ['formSide' => 'start', 'widgets' => $widgets];
-	}//end fromAside()
+		return $widgets;
+	}//end asideWidgets()
 
 	/**
 	 * A full-width widget on one row.

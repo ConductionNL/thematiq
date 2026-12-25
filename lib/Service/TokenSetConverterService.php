@@ -2455,22 +2455,18 @@ class TokenSetConverterService {
 	 * @return array<string, mixed> The report entry; its value is null when no source is declared.
 	 */
 	private function declaredEntry(array $rule, ConversionRun $run): array {
+		$declared = $this->firstDeclaredSource(rule: $rule, input: $run->ruleInput);
+
 		$entry = [
-			'source' => '',
+			'source' => ($declared['source'] ?? ''),
 			'target' => (string)$rule['target'],
 			'action' => 'applied',
 			'reason' => null,
-			'value' => null,
+			'value' => ($declared['value'] ?? null),
 		];
 
 		if (isset($rule['reason']) === true) {
 			$entry['reason'] = (string)$rule['reason'];
-		}
-
-		$declared = $this->firstDeclaredSource(rule: $rule, input: $run->ruleInput);
-		if ($declared !== null) {
-			$entry['value'] = $declared['value'];
-			$entry['source'] = $declared['source'];
 		}
 
 		return $entry;
@@ -2720,11 +2716,7 @@ class TokenSetConverterService {
 		$kind = (string)($fallback['kind'] ?? '');
 
 		if ($kind === 'literal') {
-			return [
-				'value' => (string)($fallback['value'] ?? ''),
-				'source' => '(Nextcloud default)',
-				'reason' => 'nextcloud-default-used',
-			];
+			return $this->literalFallback(fallback: $fallback);
 		}
 
 		if ($kind === 'derive') {
@@ -2737,6 +2729,21 @@ class TokenSetConverterService {
 
 		return null;
 	}//end applyFallback()
+
+	/**
+	 * A `literal` fallback: the spec's value, marked as Nextcloud's own default.
+	 *
+	 * @param array<string, mixed> $fallback The fallback spec.
+	 *
+	 * @return array{value: string, source: string, reason: string} The value.
+	 */
+	private function literalFallback(array $fallback): array {
+		return [
+			'value' => (string)($fallback['value'] ?? ''),
+			'source' => '(Nextcloud default)',
+			'reason' => 'nextcloud-default-used',
+		];
+	}//end literalFallback()
 
 	/**
 	 * A `derive` fallback: the transform applied to a token already in the semantic layer.
@@ -2977,12 +2984,11 @@ class TokenSetConverterService {
 	 */
 	private function transform(string $value, array $call): string {
 		$args = $call['args'];
-		$blend = new ColourBlend(contrast: $this->contrast);
 
 		// `copy` and an unknown kind return the value unchanged.
 		return match ($call['kind']) {
-			'darken' => $blend->darken(value: $value, fraction: (float)($args['fraction'] ?? 0.1)),
-			'mix' => $blend->mix(
+			'darken' => (new ColourBlend(contrast: $this->contrast))->darken(value: $value, fraction: (float)($args['fraction'] ?? 0.1)),
+			'mix' => (new ColourBlend(contrast: $this->contrast))->mix(
 				value: $value,
 				with: ['colour' => $this->mixPartner(args: $args, semantic: $call['semantic']), 'weight' => (float)($args['weight'] ?? 0.5)]
 			),

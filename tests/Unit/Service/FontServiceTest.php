@@ -491,6 +491,23 @@ class FontServiceTest extends TestCase {
 	}//end testStoreWritesFileAndManifest()
 
 	/**
+	 * The manifest records the size of the bytes written, not the size the upload reported.
+	 *
+	 * @return void
+	 */
+	public function testStoreRecordsTheWrittenSize(): void {
+		$bytes = $this->validWoff2();
+		$this->service->store(displayName: 'Rijks Sans', role: 'body', bytes: $bytes, reportedSize: (strlen($bytes) + 7));
+
+		$manifest = $this->service->getManifest();
+		$this->assertSame(expected: strlen($bytes), actual: $manifest['custom-rijks-sans']['size']);
+		$this->assertSame(
+			expected: (int)filesize($this->dataDir . '/fonts/custom-rijks-sans.woff2'),
+			actual: $manifest['custom-rijks-sans']['size']
+		);
+	}//end testStoreRecordsTheWrittenSize()
+
+	/**
 	 * A collision (same derived id twice) is rejected with 409 and the
 	 * existing file/manifest entry is left untouched.
 	 *
@@ -536,6 +553,23 @@ class FontServiceTest extends TestCase {
 	public function testDeleteUnknownIdReturnsFalse(): void {
 		$this->assertFalse(condition: $this->service->delete(id: 'custom-ghost'));
 	}//end testDeleteUnknownIdReturnsFalse()
+
+	/**
+	 * A manifest entry whose file is already gone is still removed, the delete
+	 * reports true and the revision moves on.
+	 *
+	 * @return void
+	 */
+	public function testDeleteDropsAManifestEntryWhoseFileIsGone(): void {
+		$this->service->store('Rijks Sans', 'body', $this->validWoff2(), strlen($this->validWoff2()));
+		unlink($this->dataDir . '/fonts/custom-rijks-sans.woff2');
+		$revBefore = $this->service->getRevision();
+
+		$this->assertTrue(condition: $this->service->delete(id: 'custom-rijks-sans'));
+
+		$this->assertArrayNotHasKey(key: 'custom-rijks-sans', array: $this->service->getManifest());
+		$this->assertGreaterThan(expected: $revBefore, actual: $this->service->getRevision());
+	}//end testDeleteDropsAManifestEntryWhoseFileIsGone()
 
 	/**
 	 * getFont() returns null for an id absent from the manifest, even when

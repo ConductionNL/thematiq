@@ -126,25 +126,63 @@ class OpenApiController extends Controller {
 			return null;
 		}
 
-		$version = $this->appManager->getAppVersion(appId: Application::APP_ID);
-		$key = hash(algo: 'xxh128', data: $version . '|' . (int)filemtime($path) . '|' . (int)filesize($path) . '|' . $path);
+		return $this->cachedOrFresh(path: $path, version: $this->appManager->getAppVersion(appId: Application::APP_ID));
+	}//end encodedDocument()
+
+	/**
+	 * The cached body for this file and version, or a fresh one that is then cached.
+	 *
+	 * @param string $path The openapi.json path.
+	 * @param string $version The installed app version.
+	 *
+	 * @return string|null The body, or null when the file does not parse.
+	 */
+	private function cachedOrFresh(string $path, string $version): ?string {
+		$key = self::cacheKey(path: $path, version: $version);
 		$cached = $this->cache->get(key: $key);
 		if (is_string($cached) === true) {
 			return $cached;
 		}
 
+		$body = $this->freshBody(path: $path, version: $version);
+		if ($body !== null) {
+			$this->cache->set(key: $key, value: $body, ttl: 3600);
+		}
+
+		return $body;
+	}//end cachedOrFresh()
+
+	/**
+	 * The cache key: the app version and the file's time, size and path, so any change reads it again.
+	 *
+	 * @param string $path The openapi.json path.
+	 * @param string $version The installed app version.
+	 *
+	 * @return string The key.
+	 */
+	private static function cacheKey(string $path, string $version): string {
+		return hash(algo: 'xxh128', data: $version . '|' . (int)filemtime($path) . '|' . (int)filesize($path) . '|' . $path);
+	}//end cacheKey()
+
+	/**
+	 * Read and encode the document, stamped with the installed app version.
+	 *
+	 * @param string $path The openapi.json path.
+	 * @param string $version The installed app version.
+	 *
+	 * @return string|null The body, or null when the file does not parse.
+	 */
+	private function freshBody(string $path, string $version): ?string {
 		$document = $this->document(path: $path);
 		if ($document === null) {
 			return null;
 		}
 
 		$document->info->version = $version;
-		// The same flags JSONResponse renders with, so the body is byte-for-byte what it served.
-		$body = (string)json_encode($document, JSON_HEX_TAG);
-		$this->cache->set(key: $key, value: $body, ttl: 3600);
 
-		return $body;
-	}//end encodedDocument()
+		// The same flags JSONResponse renders with, so the body is byte-for-byte what it served.
+		return (string)json_encode($document, JSON_HEX_TAG);
+	}//end freshBody()
 
 	/**
 	 * The installed OpenAPI document, decoded with empty JSON objects kept as objects.

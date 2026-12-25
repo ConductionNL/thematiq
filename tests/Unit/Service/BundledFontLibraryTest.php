@@ -158,6 +158,29 @@ TOML);
 	}//end testFacesKeepTheirFileWeightAndStyle()
 
 	/**
+	 * A face that states neither weight nor style is regular: weight 400, style normal.
+	 *
+	 * @return void
+	 */
+	public function testAFaceWithoutWeightOrStyleIsRegular(): void {
+		file_put_contents(
+			$this->appPath . '/' . BundledFontLibrary::STYLESHEET,
+			"@font-face {\n\tfont-family: 'Plain Three';\n\tsrc: url('fonts/plain-three.woff2') format('woff2');\n}\n"
+		);
+		file_put_contents(
+			$this->appPath . '/REUSE.toml',
+			"[[annotations]]\npath = \"**\"\nprecedence = \"override\"\nSPDX-License-Identifier = \"OFL-1.1\"\n"
+		);
+
+		$family = (new BundledFontLibrary(appPath: $this->appPath))->family(name: 'Plain Three');
+
+		$this->assertSame(
+			expected: [['file' => 'css/systems/nldesign/fonts/plain-three.woff2', 'weight' => '400', 'style' => 'normal']],
+			actual: $family['faces']
+		);
+	}//end testAFaceWithoutWeightOrStyleIsRegular()
+
+	/**
 	 * A name the library does not hold, or a left-out family, is null.
 	 *
 	 * @return void

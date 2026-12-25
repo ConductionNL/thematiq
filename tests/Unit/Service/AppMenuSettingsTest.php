@@ -119,6 +119,30 @@ final class AppMenuSettingsTest extends TestCase {
 	}//end testThePersonsOwnKeysWinAndTheirAppsFollowTheAdministrators()
 
 	/**
+	 * Scenario: a stored value that no longer passes its rule is left out, for the administrator's
+	 * keys and for a person's, and a valid one beside it stays.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-admin-defaults-with-per-user-overrides
+	 */
+	public function testAStoredValueThatFailsItsRuleIsLeftOut(): void {
+		$settings = $this->settings();
+		$this->app['menu.columns'] = '9';
+		$this->app['menu.shape'] = '"square"';
+		$this->user['anna']['menu.columns'] = '9';
+		$this->user['anna']['menu.pinned'] = '["deck"]';
+
+		$defaults = $settings->defaults();
+		$this->assertArrayNotHasKey(key: 'columns', array: $defaults);
+		$this->assertSame(expected: 'square', actual: $defaults['shape']);
+
+		$overrides = $settings->overrides(userId: 'anna');
+		$this->assertArrayNotHasKey(key: 'columns', array: $overrides);
+		$this->assertSame(expected: ['deck'], actual: $overrides['pinned']);
+	}//end testAStoredValueThatFailsItsRuleIsLeftOut()
+
+	/**
 	 * Scenario: a person may not set a theming or configuration key, nor a value outside its rule.
 	 *
 	 * @return void

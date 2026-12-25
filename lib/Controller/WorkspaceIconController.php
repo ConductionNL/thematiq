@@ -90,13 +90,8 @@ class WorkspaceIconController extends Controller {
 		}
 
 		try {
-			return new JSONResponse(
-				$this->icons->store(
-					kind: $kind,
-					bytes: (string)file_get_contents($file['tmp_name']),
-					name: (string)($file['name'] ?? ''),
-				)
-			);
+			$bytes = (string)file_get_contents($file['tmp_name']);
+			return new JSONResponse($this->icons->store(kind: $kind, bytes: $bytes, name: (string)($file['name'] ?? '')));
 		} catch (AppBrandException $e) {
 			return $this->refused(exception: $e, kind: $kind);
 		}

@@ -79,8 +79,7 @@ class ReuseLicences {
 		$default = null;
 		foreach ($annotations as $annotation) {
 			foreach ($annotation['paths'] as $path) {
-				$pattern = '#^' . str_replace(['\*\*', '\*'], ['.*', '[^/]*'], preg_quote($path, '#')) . '$#';
-				if (preg_match($pattern, $file) !== 1) {
+				if (self::matches(path: $path, file: $file) === false) {
 					continue;
 				}
 
@@ -94,6 +93,21 @@ class ReuseLicences {
 
 		return ['licence' => $default, 'stated' => false];
 	}//end licenceOf()
+
+	/**
+	 * Whether a REUSE path pattern (`*` within a directory, `**` across) names the file.
+	 *
+	 * @param string $path The annotation's path pattern.
+	 * @param string $file The repository-relative path.
+	 *
+	 * @return bool True when the pattern matches the whole path.
+	 *
+	 * @spec openspec/specs/shell-catalogue/spec.md#requirement-a-logo-is-redistributable-only-when-the-repository-says-so
+	 */
+	private static function matches(string $path, string $file): bool {
+		$pattern = '#^' . str_replace(['\*\*', '\*'], ['.*', '[^/]*'], preg_quote($path, '#')) . '$#';
+		return preg_match($pattern, $file) === 1;
+	}//end matches()
 
 	/**
 	 * The annotations of `REUSE.toml`: their paths, licence and precedence.
@@ -112,20 +126,35 @@ class ReuseLicences {
 
 		$annotations = [];
 		foreach (array_slice(explode('[[annotations]]', $toml), 1) as $block) {
-			if (preg_match('/^SPDX-License-Identifier\s*=\s*"([^"]+)"/m', $block, $licence) !== 1
-				|| preg_match('/^path\s*=\s*(\[[^\]]*\]|"[^"]*")/m', $block, $paths) !== 1
-			) {
-				continue;
+			$annotation = self::annotation(block: $block);
+			if ($annotation !== null) {
+				$annotations[] = $annotation;
 			}
-
-			preg_match_all('/"([^"]+)"/', $paths[1], $names);
-			$annotations[] = [
-				'paths' => $names[1],
-				'licence' => $licence[1],
-				'override' => (preg_match('/^precedence\s*=\s*"override"/m', $block) === 1),
-			];
 		}
 
 		return $annotations;
 	}//end reuseAnnotations()
+
+	/**
+	 * One `[[annotations]]` block: its paths, licence and whether it overrides; null without a licence or paths.
+	 *
+	 * @param string $block The block's text.
+	 *
+	 * @return array{paths: list<string>, licence: string, override: bool}|null The annotation.
+	 */
+	private static function annotation(string $block): ?array {
+		if (preg_match('/^SPDX-License-Identifier\s*=\s*"([^"]+)"/m', $block, $licence) !== 1
+			|| preg_match('/^path\s*=\s*(\[[^\]]*\]|"[^"]*")/m', $block, $paths) !== 1
+		) {
+			return null;
+		}
+
+		preg_match_all('/"([^"]+)"/', $paths[1], $names);
+
+		return [
+			'paths' => $names[1],
+			'licence' => $licence[1],
+			'override' => (preg_match('/^precedence\s*=\s*"override"/m', $block) === 1),
+		];
+	}//end annotation()
 }//end class

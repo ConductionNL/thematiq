@@ -369,8 +369,9 @@ describe('admin.js: confirming the token-set apply dialog', () => {
 		expect(
 			sent('/settings/tokenset-stylesheets/epe', 'GET').length,
 		).toBeGreaterThan(0)
+		// The apply swaps the link onto the runtime-file route, so look for both.
 		const link = document.querySelector(
-			'link[href*="/thematiq/css/custom-overrides"]',
+			'link[href*="/thematiq/runtime/css/custom-overrides"], link[href*="/thematiq/css/custom-overrides"]',
 		)
 		expect(link.getAttribute('href')).not.toBe(
 			'/thematiq/css/custom-overrides.css?v=1',

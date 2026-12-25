@@ -17,6 +17,7 @@ body:not(#body-login) #header {
 	flex-wrap: nowrap;
 	gap: 0;
 	padding-inline: var(--thematiq-bar-inset-start, 14px) 20px;
+	padding-block-start: var(--thematiq-bar-inset-top, 0);
 }
 
 /* No wordmark and no current-app name: the app navigation carries the brand. */
@@ -32,8 +33,7 @@ body:not(#body-login) #header .header-start {
 /* Until the brand block is drawn: Nextcloud's logo, the app's name in bold,
  * a hairline, then the apps grid. The rules step back once js/header-brand.js
  * put the block in the bar (`data-thematiq-brand`) or the bar holds
- * nextcloud-vue's own brand (`.cn-brand-bar-host`). Without `:has()` the start
- * stays hidden, so never two brands. No colour is written. */
+ * nextcloud-vue's own brand (`.cn-brand-bar-host`). No `:has()`: start hidden. */
 body:not(#body-login)
 	#header:not([data-thematiq-brand]):not(:has(> .cn-brand-bar-host))
 	#nextcloud {
@@ -504,9 +504,7 @@ body:not(#body-login) #header .header-end > :has(+ #user-menu)::after {
 	background-color: var(--color-border);
 }
 
-/* The app's brand block in the bar (drawn by @conduction/nextcloud-vue):
- * the organisation in the muted text colour, the divider in the border
- * colour of the light bar. */
+/* nextcloud-vue's brand block: the organisation muted. */
 body:not(#body-login) #header .cn-brand-bar__caption {
 	color: var(--color-text-maxcontrast) !important;
 	opacity: 1;
@@ -572,15 +570,18 @@ body:not(#body-login) #header .thematiq-brand__text {
 }
 
 body:not(#body-login) #header .thematiq-brand__caption {
-	color: var(--color-text-maxcontrast) !important;
-	font-size: 13px;
+	color: var(
+		--thematiq-brand-caption-color,
+		var(--color-text-maxcontrast)
+	) !important;
+	font-size: var(--thematiq-brand-caption-size, 13px);
 	white-space: nowrap;
 }
 
 body:not(#body-login) #header .thematiq-brand__name {
-	color: var(--color-main-text) !important;
-	font-size: 18px;
-	font-weight: 700;
+	color: var(--thematiq-brand-name-color, var(--color-main-text)) !important;
+	font-size: var(--thematiq-brand-name-size, 18px);
+	font-weight: var(--thematiq-brand-name-weight, 700);
 	white-space: nowrap;
 }
 

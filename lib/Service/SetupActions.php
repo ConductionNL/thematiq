@@ -90,14 +90,44 @@ class SetupActions {
 	public function apply(array $request, string $uid): array {
 		$choices = $this->request->check(request: $request);
 		$this->theme = ['follows' => false, 'applied' => [], 'missing' => []];
-		$parts = [
+		$parts = $this->partsOf(choices: $choices, uid: $uid);
+
+		['applied' => $applied, 'failed' => $failed] = $this->runParts(parts: $parts);
+		if ($failed === []) {
+			$this->store(key: SetupStatusService::COMPLETED_KEY, uid: $uid);
+			$this->records->audit->log(action: 'setup_completed', context: ['new' => $choices['tokenSet']]);
+		}
+
+		return ['applied' => $applied, 'failed' => $failed, 'completed' => ($failed === []), 'nextcloudTheme' => $this->theme];
+	}//end apply()
+
+	/**
+	 * The writes of the setup, keyed by part name.
+	 *
+	 * @param array<string, mixed> $choices The checked request.
+	 * @param string $uid The administrator applying it.
+	 *
+	 * @return array<string, callable(): bool> The writes keyed by part name.
+	 */
+	private function partsOf(array $choices, string $uid): array {
+		return [
 			'licence' => fn () => $this->confirmLicence(choices: $choices, uid: $uid),
 			'house-style' => fn () => $this->switchSet(tokenSet: $choices['tokenSet']),
 			'nextcloud-theme' => fn () => $this->nextcloudTheme(tokenSet: $choices['tokenSet'], follows: $choices['nextcloudThemeFollows']),
 			'login-page' => fn () => $this->loginPage(style: $choices['loginStyle'], hideSlogan: $choices['hideSlogan']),
 			'apps-menu' => fn () => $this->appsMenu(menu: $choices['menu'], tokenSet: $choices['tokenSet']),
 		];
+	}//end partsOf()
 
+	/**
+	 * Run every part of the setup; a part that throws is failed, the others still run.
+	 *
+	 * @param array<string, callable(): bool> $parts The writes keyed by part name.
+	 *
+	 * @return array{applied: list<string>, failed: list<string>} The parts that changed something and the
+	 *     parts that failed.
+	 */
+	private function runParts(array $parts): array {
 		$applied = [];
 		$failed = [];
 		foreach ($parts as $part => $write) {
@@ -110,13 +140,8 @@ class SetupActions {
 			}
 		}
 
-		if ($failed === []) {
-			$this->store(key: SetupStatusService::COMPLETED_KEY, uid: $uid);
-			$this->records->audit->log(action: 'setup_completed', context: ['new' => $choices['tokenSet']]);
-		}
-
-		return ['applied' => $applied, 'failed' => $failed, 'completed' => ($failed === []), 'nextcloudTheme' => $this->theme];
-	}//end apply()
+		return ['applied' => $applied, 'failed' => $failed];
+	}//end runParts()
 
 	/**
 	 * Check a whole `apply` request; nothing is written.

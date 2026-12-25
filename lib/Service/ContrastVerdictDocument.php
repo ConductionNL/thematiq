@@ -59,16 +59,7 @@ class ContrastVerdictDocument {
 	 * @spec openspec/specs/token-set-contrast-audit/spec.md#requirement-reproducible-contrast-report
 	 */
 	public function render(array $rows): string {
-		$sets = [];
-		foreach ($rows as $row) {
-			$sets[(string)$row['id']] = [
-				'verdict' => $row['verdict'],
-				'textRatio' => $row['textRatio'],
-				'uiRatio' => $row['uiRatio'],
-				'textThreshold' => $row['textThreshold'],
-				'uiThreshold' => $row['uiThreshold'],
-			];
-		}
+		$sets = $this->sets(rows: $rows);
 
 		return json_encode(
 			// `pairs` names what each ratio compared, read straight off the
@@ -96,4 +87,26 @@ class ContrastVerdictDocument {
 			(JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION)
 		) . "\n";
 	}//end render()
+
+	/**
+	 * The verdict and ratios of each set, keyed by set id.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The audit rows.
+	 *
+	 * @return array<string, array<string, mixed>> The sets.
+	 */
+	private function sets(array $rows): array {
+		$sets = [];
+		foreach ($rows as $row) {
+			$sets[(string)$row['id']] = [
+				'verdict' => $row['verdict'],
+				'textRatio' => $row['textRatio'],
+				'uiRatio' => $row['uiRatio'],
+				'textThreshold' => $row['textThreshold'],
+				'uiThreshold' => $row['uiThreshold'],
+			];
+		}
+
+		return $sets;
+	}//end sets()
 }//end class
