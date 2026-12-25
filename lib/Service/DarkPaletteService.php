@@ -991,12 +991,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		$keptBands = $this->darkBands(lightDeclarations: $lightDeclarations);
 
 		foreach ($lightDeclarations as $token => $value) {
-			if (str_ends_with($token, '-rgb') === true) {
-				// Regenerated after the main pass, from the derived base token.
-				continue;
-			}
-
-			$darkValue = $this->deriveDarkEntry(token: $token, value: $value, lightDeclarations: $lightDeclarations, keptBands: $keptBands);
+			$darkValue = $this->deriveTokenDark(token: $token, value: $value, lightDeclarations: $lightDeclarations, keptBands: $keptBands);
 			if ($darkValue !== null) {
 				$dark[$token] = $darkValue;
 			}
@@ -1006,18 +1001,23 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	}//end deriveDarkDeclarations()
 
 	/**
-	 * Derive one token's dark value, or null when the token keeps its light value.
+	 * The dark value of one light token, or null when the token keeps its light value.
 	 *
-	 * @param string $token The token name.
-	 * @param string $value The token's light value.
+	 * @param string                $token             The token name.
+	 * @param string                $value             The token's light value.
 	 * @param array<string, string> $lightDeclarations The effective light declarations.
-	 * @param array<int, string> $keptBands The already-dark band words that keep light values.
+	 * @param array<int, string>    $keptBands         The already-dark bands that keep their light values.
 	 *
-	 * @return string|null The dark value, or null to skip the token.
+	 * @return string|null The derived dark value, null for a skipped token.
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	private function deriveDarkEntry(string $token, string $value, array $lightDeclarations, array $keptBands): ?string {
+	private function deriveTokenDark(string $token, string $value, array $lightDeclarations, array $keptBands): ?string {
+		if (str_ends_with($token, '-rgb') === true) {
+			// Regenerated after the main pass, from the derived base token.
+			return null;
+		}
+
 		if ($this->isInBand(token: $token, bands: $keptBands) === true) {
 			// An already-dark band keeps its light values (DARK_BANDS).
 			return null;
@@ -1040,9 +1040,10 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		// dark mode that only ever half-applies.
 		$literal = $this->resolveAlias(value: $value, declarations: $lightDeclarations);
 
-		// Null when unparseable (gradient, keyword, size, font stack, url(), an alias chain with no literal at the end).
+		// Unparseable (gradient, keyword, size, font stack, url(), an alias
+		// chain with no literal at the end) yields null: skipped.
 		return $this->deriveDarkValue(token: $token, lightValue: $literal, context: $lightDeclarations);
-	}//end deriveDarkEntry()
+	}//end deriveTokenDark()
 
 	/**
 	 * The bands of {@see self::DARK_BANDS} whose surface is already dark in
@@ -1929,7 +1930,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * Log that a contrast repair snapped a foreground instead of reaching the threshold.
 	 *
 	 * @param array{threshold: float, original: string} $failing The AA threshold and the original foreground value.
-	 * @param string $chosen The snapped hex value.
+	 * @param string                                    $chosen  The snapped hex value.
 	 *
 	 * @return void
 	 *
@@ -2541,29 +2542,31 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 *                                                                                                         The outcome.
 	 */
 	private function writeGenerated(string $setId): array {
+		$darkName = 'css/tokens/dark/' . $setId . '.css';
 		$generated = $this->generateForSet(setId: $setId);
 		if ($generated === null) {
-			return $this->outcome(written: false, reason: 'ineligible', warnings: []);
+			return ['written' => false, 'skipped' => true, 'reason' => 'ineligible', 'warnings' => []];
 		}
 
-		if ($this->storeDark(setId: $setId, css: $generated['css']) === false) {
-			return $this->outcome(written: false, reason: 'not-writable', warnings: $generated['warnings']);
+		if ($this->storeDark(name: $darkName, css: $generated['css'], setId: $setId) === false) {
+			return ['written' => false, 'skipped' => true, 'reason' => 'not-writable', 'warnings' => $generated['warnings']];
 		}
 
-		return $this->outcome(written: true, reason: '', warnings: $generated['warnings']);
+		return ['written' => true, 'skipped' => false, 'reason' => '', 'warnings' => $generated['warnings']];
 	}//end writeGenerated()
 
 	/**
-	 * Store a set's generated dark CSS; a failure is logged and the set stays light-only.
+	 * Store one generated dark variant; a failed write is logged, not thrown.
 	 *
-	 * @param string $setId The token set id.
-	 * @param string $css   The rendered dark CSS.
+	 * @param string $name  The store path of the dark file.
+	 * @param string $css   The generated CSS.
+	 * @param string $setId The token set id, for the log line.
 	 *
-	 * @return bool True when the file was stored.
+	 * @return bool Whether the file was written.
 	 */
-	private function storeDark(string $setId, string $css): bool {
+	private function storeDark(string $name, string $css, string $setId): bool {
 		try {
-			$this->store->write(name: 'css/tokens/dark/' . $setId . '.css', content: $css);
+			$this->store->write(name: $name, content: $css);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'NL Design dark variant for "{set}" could not be stored; the set stays light-only.',
@@ -2574,19 +2577,6 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 
 		return true;
 	}//end storeDark()
-
-	/**
-	 * Build one set's write outcome; a set that was not written counts as skipped.
-	 *
-	 * @param bool                            $written  Whether the dark file was written.
-	 * @param string                          $reason   Why it was not written, or an empty string.
-	 * @param array<int, array<string, mixed>> $warnings The contrast-repair warnings.
-	 *
-	 * @return array{written: bool, skipped: bool, reason: string, warnings: array<int, array<string, mixed>>}
-	 */
-	private function outcome(bool $written, string $reason, array $warnings): array {
-		return ['written' => $written, 'skipped' => ($written === false), 'reason' => $reason, 'warnings' => $warnings];
-	}//end outcome()
 
 	/**
 	 * Generate (or skip) every discovered token set's dark variant.

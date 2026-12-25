@@ -179,12 +179,9 @@ class AuditController extends Controller {
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-admin-audit-endpoints
 	 */
 	private function describeActor(string $actor): array {
-		if ($actor === 'cli') {
-			return ['actorName' => $this->l10n->t('Administrator'), 'actorRole' => $this->l10n->t('through occ')];
-		}
-
-		if ($actor === 'system') {
-			return ['actorName' => $this->l10n->t('System'), 'actorRole' => $this->l10n->t('background job')];
+		$named = $this->namedActor(actor: $actor);
+		if ($named !== null) {
+			return $named;
 		}
 
 		$user = null;
@@ -198,6 +195,23 @@ class AuditController extends Controller {
 
 		return ['actorName' => $user->getDisplayName(), 'actorRole' => $this->roleOf(actor: $actor)];
 	}//end describeActor()
+
+	/**
+	 * The Who cell of an actor that is not a user: occ (`cli`) or a background job (`system`).
+	 *
+	 * @param string $actor The entry's actor.
+	 *
+	 * @return array{actorName: string, actorRole: string}|null The two lines, or null for a user id.
+	 *
+	 * @spec openspec/specs/theming-audit/spec.md#requirement-admin-audit-endpoints
+	 */
+	private function namedActor(string $actor): array|null {
+		return match ($actor) {
+			'cli' => ['actorName' => $this->l10n->t('Administrator'), 'actorRole' => $this->l10n->t('through occ')],
+			'system' => ['actorName' => $this->l10n->t('System'), 'actorRole' => $this->l10n->t('background job')],
+			default => null,
+		};
+	}//end namedActor()
 
 	/**
 	 * How a user acts: administrator, sub-admin (with their first group), or nothing.

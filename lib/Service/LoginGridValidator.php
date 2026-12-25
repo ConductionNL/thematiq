@@ -135,14 +135,13 @@ final class LoginGridValidator {
 			return $refused;
 		}
 
-		$props = ($widget['props'] ?? []);
 		$errors = [];
 		if (LoginGrid::isPlaced(widget: $widget) === false) {
 			$errors[] = ['path' => $path, 'reason' => 'place'];
 		}
 
-		$errors = array_merge($errors, self::valueErrors(values: $props, path: $path . '.props', key: ''));
-		if ($errors === [] && self::shows(key: $widget['widgetKey'], props: $props) === false) {
+		$errors = array_merge($errors, self::valueErrors(values: ($widget['props'] ?? []), path: $path . '.props', key: ''));
+		if ($errors === [] && self::shows(key: $widget['widgetKey'], props: ($widget['props'] ?? [])) === false) {
 			$errors[] = ['path' => $path . '.props', 'reason' => 'empty'];
 		}
 
