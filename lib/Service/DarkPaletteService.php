@@ -991,44 +991,59 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		$keptBands = $this->darkBands(lightDeclarations: $lightDeclarations);
 
 		foreach ($lightDeclarations as $token => $value) {
-			if (str_ends_with($token, '-rgb') === true) {
-				// Regenerated after the main pass, from the derived base token.
-				continue;
+			$darkValue = $this->deriveTokenDark(token: $token, value: $value, lightDeclarations: $lightDeclarations, keptBands: $keptBands);
+			if ($darkValue !== null) {
+				$dark[$token] = $darkValue;
 			}
-
-			if ($this->isInBand(token: $token, bands: $keptBands) === true) {
-				// An already-dark band keeps its light values (DARK_BANDS).
-				continue;
-			}
-
-			// An ALIAS must be resolved here, not left to the cascade.
-			//
-			// `--utrecht-document-color: var(--tilburg-color-black-txt)` is
-			// declared on `:root`, so the substitution happens AT `:root`, with
-			// `:root`'s light value. This file's dark block sits on `body` — a
-			// descendant — so darkening the target token there cannot reach an
-			// alias already resolved one level up: body simply inherits the
-			// light literal. Measured on a live portal: 51% of pixels changed
-			// in dark mode while every text token stayed light-mode dark,
-			// leaving a heading at contrast 1.06 against its own band.
-			//
-			// So aliases are flattened to literals at generation time. The cost
-			// is that a runtime override of the TARGET token no longer
-			// propagates through this alias in dark mode; the alternative is a
-			// dark mode that only ever half-applies.
-			$literal = $this->resolveAlias(value: $value, declarations: $lightDeclarations);
-			$darkValue = $this->deriveDarkValue(token: $token, lightValue: $literal, context: $lightDeclarations);
-			if ($darkValue === null) {
-				// Unparseable (gradient, keyword, size, font stack, url(), an
-				// alias chain with no literal at the end) — skip.
-				continue;
-			}
-
-			$dark[$token] = $darkValue;
 		}
 
 		return $this->regenerateRgbCompanions(lightDeclarations: $lightDeclarations, darkDeclarations: $dark);
 	}//end deriveDarkDeclarations()
+
+	/**
+	 * The dark value of one light token, or null when the token keeps its light value.
+	 *
+	 * @param string                $token             The token name.
+	 * @param string                $value             The token's light value.
+	 * @param array<string, string> $lightDeclarations The effective light declarations.
+	 * @param array<int, string>    $keptBands         The already-dark bands that keep their light values.
+	 *
+	 * @return string|null The derived dark value, null for a skipped token.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function deriveTokenDark(string $token, string $value, array $lightDeclarations, array $keptBands): ?string {
+		if (str_ends_with($token, '-rgb') === true) {
+			// Regenerated after the main pass, from the derived base token.
+			return null;
+		}
+
+		if ($this->isInBand(token: $token, bands: $keptBands) === true) {
+			// An already-dark band keeps its light values (DARK_BANDS).
+			return null;
+		}
+
+		// An ALIAS must be resolved here, not left to the cascade.
+		//
+		// `--utrecht-document-color: var(--tilburg-color-black-txt)` is
+		// declared on `:root`, so the substitution happens AT `:root`, with
+		// `:root`'s light value. This file's dark block sits on `body` — a
+		// descendant — so darkening the target token there cannot reach an
+		// alias already resolved one level up: body simply inherits the
+		// light literal. Measured on a live portal: 51% of pixels changed
+		// in dark mode while every text token stayed light-mode dark,
+		// leaving a heading at contrast 1.06 against its own band.
+		//
+		// So aliases are flattened to literals at generation time. The cost
+		// is that a runtime override of the TARGET token no longer
+		// propagates through this alias in dark mode; the alternative is a
+		// dark mode that only ever half-applies.
+		$literal = $this->resolveAlias(value: $value, declarations: $lightDeclarations);
+
+		// Unparseable (gradient, keyword, size, font stack, url(), an alias
+		// chain with no literal at the end) yields null: skipped.
+		return $this->deriveDarkValue(token: $token, lightValue: $literal, context: $lightDeclarations);
+	}//end deriveTokenDark()
 
 	/**
 	 * The bands of {@see self::DARK_BANDS} whose surface is already dark in
@@ -2479,18 +2494,35 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			return ['written' => false, 'skipped' => true, 'reason' => 'ineligible', 'warnings' => []];
 		}
 
-		try {
-			$this->store->write(name: $darkName, content: $generated['css']);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'NL Design dark variant for "{set}" could not be stored; the set stays light-only.',
-				['set' => $setId, 'exception' => $e]
-			);
+		if ($this->storeDark(name: $darkName, css: $generated['css'], setId: $setId) === false) {
 			return ['written' => false, 'skipped' => true, 'reason' => 'not-writable', 'warnings' => $generated['warnings']];
 		}
 
 		return ['written' => true, 'skipped' => false, 'reason' => '', 'warnings' => $generated['warnings']];
 	}//end writeGenerated()
+
+	/**
+	 * Store one generated dark variant; a failed write is logged, not thrown.
+	 *
+	 * @param string $name  The store path of the dark file.
+	 * @param string $css   The generated CSS.
+	 * @param string $setId The token set id, for the log line.
+	 *
+	 * @return bool Whether the file was written.
+	 */
+	private function storeDark(string $name, string $css, string $setId): bool {
+		try {
+			$this->store->write(name: $name, content: $css);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'NL Design dark variant for "{set}" could not be stored; the set stays light-only.',
+				['set' => $setId, 'exception' => $e]
+			);
+			return false;
+		}
+
+		return true;
+	}//end storeDark()
 
 	/**
 	 * Generate (or skip) every discovered token set's dark variant.
