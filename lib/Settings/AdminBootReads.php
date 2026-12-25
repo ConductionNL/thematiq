@@ -109,6 +109,22 @@ final class AdminBootReads {
 			$this->add(reads: $reads, path: $path, read: fn (): JSONResponse => $this->container->get($class)->$action());
 		}
 
+		$this->addSetReads(reads: $reads, tokenSetId: $tokenSetId);
+
+		return $reads;
+	}//end forTokenSet()
+
+	/**
+	 * Add the reads that depend on the set the page opens on.
+	 *
+	 * @param array<string, mixed> $reads The answers so far.
+	 * @param string $tokenSetId The set the page opens on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	private function addSetReads(array &$reads, string $tokenSetId): void {
 		$this->add(
 			reads: $reads,
 			path: '/settings/overrides?tokenSet=' . rawurlencode($tokenSetId),
@@ -119,9 +135,7 @@ final class AdminBootReads {
 			path: '/settings/tokenset-stylesheets/' . rawurlencode($tokenSetId),
 			read: fn (): JSONResponse => $this->container->get(LayerController::class)->getStylesheets(tokenSetId: $tokenSetId)
 		);
-
-		return $reads;
-	}//end forTokenSet()
+	}//end addSetReads()
 
 	/**
 	 * Run one read and keep its body when it answered 200.

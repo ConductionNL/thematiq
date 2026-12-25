@@ -50,18 +50,29 @@ final class ColourRgba {
 		}
 
 		if (preg_match('/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*([\d.]+)(%?)\s*)?\)$/', $value, $match) === 1) {
-			$alpha = $this->functionAlpha(match: $match);
-
-			return [
-				min(255, (int)$match[1]),
-				min(255, (int)$match[2]),
-				min(255, (int)$match[3]),
-				round(max(0.0, min(1.0, $alpha)), 3),
-			];
+			return $this->fromFunction(match: $match);
 		}
 
 		return null;
 	}//end parse()
+
+	/**
+	 * The channels of an `rgb()` / `rgba()` match, clamped, alpha rounded to three decimals.
+	 *
+	 * @param array<int, string> $match The regex match.
+	 *
+	 * @return array{0: int, 1: int, 2: int, 3: float} Red, green, blue and alpha.
+	 */
+	private function fromFunction(array $match): array {
+		$alpha = $this->functionAlpha(match: $match);
+
+		return [
+			min(255, (int)$match[1]),
+			min(255, (int)$match[2]),
+			min(255, (int)$match[3]),
+			round(max(0.0, min(1.0, $alpha)), 3),
+		];
+	}//end fromFunction()
 
 	/**
 	 * The alpha of a matched rgb()/rgba(): 1.0 when absent, a percentage divided by 100.

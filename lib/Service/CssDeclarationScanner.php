@@ -106,15 +106,11 @@ final class CssDeclarationScanner {
 			$run = $this->plainRun();
 			if ($run > 0) {
 				$this->buffer .= substr($this->content, $this->index, $run);
-				$this->index += $run;
-				continue;
-			}
-
-			if ($this->step(char: $this->content[$this->index]) === false) {
+			} elseif ($this->step(char: $this->content[$this->index]) === false) {
 				break;
 			}
 
-			$this->index++;
+			$this->index += max(1, $run);
 		}
 
 		// Whatever is left after the last terminator (a final declaration with neither `;` nor `}`).

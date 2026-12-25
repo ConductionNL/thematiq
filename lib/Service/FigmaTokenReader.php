@@ -95,13 +95,28 @@ class FigmaTokenReader {
 			return $darkValues->withDark(content: $content, document: $document, dark: $dark);
 		}
 
+		$document = $this->rewritten(document: $document, own: $own, skipped: $skipped);
+
+		return $darkValues->withDark(content: (string)json_encode((object)$document, JSON_UNESCAPED_SLASHES), document: $document, dark: $dark);
+	}//end normalise()
+
+	/**
+	 * The document with its values respelled and, for a file of our own, its tokens named.
+	 *
+	 * @param array<string, mixed> $document The decoded document.
+	 * @param bool $own Whether the file is one of our own exports.
+	 * @param array<int, array{path: string, reason: string}> $skipped What was left out and why, appended to.
+	 *
+	 * @return array<string, mixed> The rewritten document.
+	 */
+	private function rewritten(array $document, bool $own, array &$skipped): array {
 		$document = $this->respelled(node: $document, depth: 0);
 		if ($own === true) {
 			$document = $this->named(document: $document, skipped: $skipped);
 		}
 
-		return $darkValues->withDark(content: (string)json_encode((object)$document, JSON_UNESCAPED_SLASHES), document: $document, dark: $dark);
-	}//end normalise()
+		return $document;
+	}//end rewritten()
 
 	/**
 	 * The content as a JSON object, or null when it does not start like one or does not decode to one.
@@ -229,28 +244,59 @@ class FigmaTokenReader {
 		$cssOnly = (array)($document['$extensions'][self::EXTENSION]['cssOnly'] ?? []);
 
 		foreach ($leaves as $dotted => $leaf) {
-			$name = '--' . implode('-', $leaf['path']);
-			if (preg_match('/^--[a-z][a-z0-9]*-[a-z0-9-]+$/', $name) !== 1) {
-				continue;
-			}
-
-			[$token, $css, $reason] = $this->classify(leaf: $leaf + ['dotted' => $dotted, 'name' => $name], leaves: $leaves);
-			$this->set(tree: $document, path: $leaf['path'], token: $token);
-			if ($reason !== null) {
-				$skipped[] = ['path' => $dotted, 'reason' => $reason];
-				continue;
-			}
-
-			if ($css !== null) {
-				$cssOnly[$name] = $css;
+			$placed = $this->place(document: $document, leaf: $leaf + ['dotted' => $dotted], leaves: $leaves);
+			if (isset($placed['reason']) === true) {
+				$skipped[] = ['path' => $dotted, 'reason' => $placed['reason']];
+			} elseif (isset($placed['name']) === true) {
+				$cssOnly[$placed['name']] = $placed['css'];
 			}
 		}
 
+		return $this->withCssOnly(document: $document, cssOnly: $cssOnly);
+	}//end named()
+
+	/**
+	 * Place one leaf: keep it as a named token, or hand back its CSS value or skip reason.
+	 *
+	 * @param array<string, mixed> $document The document, changed in place.
+	 * @param array<string, mixed> $leaf The leaf, with its `dotted` path.
+	 * @param array<string, mixed> $leaves Every leaf of the document.
+	 *
+	 * @return array<string, string> Empty when the leaf has no CSS name, else `reason`, or `name` and `css`.
+	 */
+	private function place(array &$document, array $leaf, array $leaves): array {
+		$name = '--' . implode('-', $leaf['path']);
+		if (preg_match('/^--[a-z][a-z0-9]*-[a-z0-9-]+$/', $name) !== 1) {
+			return [];
+		}
+
+		[$token, $css, $reason] = $this->classify(leaf: $leaf + ['name' => $name], leaves: $leaves);
+		$this->set(tree: $document, path: $leaf['path'], token: $token);
+		if ($reason !== null) {
+			return ['reason' => $reason];
+		}
+
+		if ($css === null) {
+			return [];
+		}
+
+		return ['name' => $name, 'css' => $css];
+	}//end place()
+
+	/**
+	 * Stamp the upload id and the CSS-only values on the document.
+	 *
+	 * @param array<string, mixed> $document The document.
+	 * @param array<string, string> $cssOnly The CSS-only values by custom property name.
+	 *
+	 * @return array<string, mixed> The document.
+	 */
+	private function withCssOnly(array $document, array $cssOnly): array {
 		$document['$extensions'][self::EXTENSION]['setId'] = self::UPLOAD_ID;
 		$document['$extensions'][self::EXTENSION]['cssOnly'] = (object)$cssOnly;
 
 		return $document;
-	}//end named()
+	}//end withCssOnly()
 
 	/**
 	 * Decide what becomes of one leaf: a colour or compound value stays a token named in

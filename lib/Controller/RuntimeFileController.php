@@ -92,6 +92,18 @@ class RuntimeFileController extends Controller {
 			return new Response(Http::STATUS_NOT_FOUND);
 		}
 
+		return $this->immutable(name: $name, content: $content);
+	}//end serve()
+
+	/**
+	 * The file as an immutable, revision-tagged response that may only carry inline styles.
+	 *
+	 * @param string $name The file name.
+	 * @param string $content The file content.
+	 *
+	 * @return DataDisplayResponse The response.
+	 */
+	private function immutable(string $name, string $content): DataDisplayResponse {
 		$response = new DataDisplayResponse($content, Http::STATUS_OK, ['Content-Type' => $this->files->contentType(name: $name)]);
 		$response->addHeader('Cache-Control', 'public, max-age=31536000, immutable');
 		$response->addHeader('X-Content-Type-Options', 'nosniff');
@@ -102,5 +114,5 @@ class RuntimeFileController extends Controller {
 		$response->setContentSecurityPolicy($policy);
 
 		return $response;
-	}//end serve()
+	}//end immutable()
 }//end class

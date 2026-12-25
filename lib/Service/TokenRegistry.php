@@ -82,6 +82,29 @@ class TokenRegistry implements TokenRegistryInterface {
 	private static ?array $componentTokens = null;
 
 	/**
+	 * Status and feedback tab tokens.
+	 *
+	 * @var array<string, array{tab: string, type: string, label: string}>
+	 */
+	private const STATUS_TOKENS = [
+		'--color-error' => ['tab' => 'status', 'type' => 'color', 'label' => 'Error color'],
+		'--color-error-hover' => ['tab' => 'status', 'type' => 'color', 'label' => 'Error hover'],
+		'--color-error-rgb' => ['tab' => 'status', 'type' => 'text',  'label' => 'Error color (RGB)'],
+		'--color-element-error' => ['tab' => 'status', 'type' => 'color', 'label' => 'Element error'],
+		'--color-border-error' => ['tab' => 'status', 'type' => 'color', 'label' => 'Border error'],
+		'--color-warning' => ['tab' => 'status', 'type' => 'color', 'label' => 'Warning color'],
+		'--color-warning-rgb' => ['tab' => 'status', 'type' => 'text',  'label' => 'Warning color (RGB)'],
+		'--color-element-warning' => ['tab' => 'status', 'type' => 'color', 'label' => 'Element warning'],
+		'--color-success' => ['tab' => 'status', 'type' => 'color', 'label' => 'Success color'],
+		'--color-success-rgb' => ['tab' => 'status', 'type' => 'text',  'label' => 'Success color (RGB)'],
+		'--color-element-success' => ['tab' => 'status', 'type' => 'color', 'label' => 'Element success'],
+		'--color-border-success' => ['tab' => 'status', 'type' => 'color', 'label' => 'Border success'],
+		'--color-info' => ['tab' => 'status', 'type' => 'color', 'label' => 'Info color'],
+		'--color-element-info' => ['tab' => 'status', 'type' => 'color', 'label' => 'Element info'],
+		'--color-favorite' => ['tab' => 'status', 'type' => 'color', 'label' => 'Favorite (star) color'],
+	];
+
+	/**
 	 * The variable status table, relative to the app root.
 	 *
 	 * Its `settable` theme entries are Nextcloud variables a theme may set
@@ -201,6 +224,7 @@ class TokenRegistry implements TokenRegistryInterface {
 		$tokens = array_merge(
 			self::getLoginTokens(),
 			self::getContentTokens(),
+			self::getContentShapeTokens(),
 			self::getStatusTokens(),
 			self::getTypographyTokens(),
 			self::getSettableTokens()
@@ -252,21 +276,35 @@ class TokenRegistry implements TokenRegistryInterface {
 				continue;
 			}
 
-			self::$settableTokens[$name] = [
-				'tab' => (string)($entry['tab'] ?? 'content'),
-				'type' => (string)($entry['type'] ?? 'text'),
-				'label' => (string)($entry['label'] ?? $name),
-				'settable' => true,
-				'token' => $entry['token'],
-				'advanced' => (($entry['advanced'] ?? false) === true),
-				'perScheme' => (($entry['perScheme'] ?? false) === true),
-				'note' => (string)($entry['description'] ?? ''),
-				'stock' => (self::$themeStock[$name] ?? ['light' => '', 'dark' => '']),
-			];
+			self::$settableTokens[$name] = self::settableRow(name: $name, entry: $entry);
 		}
 
 		return self::$settableTokens;
 	}//end getSettableTokens()
+
+	/**
+	 * One brand row of the settable tokens, from its status file entry.
+	 *
+	 * @param string $name The Nextcloud variable name.
+	 * @param array<string, mixed> $entry The status file entry.
+	 *
+	 * @return array<string, mixed> The row.
+	 *
+	 * @spec openspec/specs/nextcloud-variable-mapping/spec.md
+	 */
+	private static function settableRow(string $name, array $entry): array {
+		return [
+			'tab' => (string)($entry['tab'] ?? 'content'),
+			'type' => (string)($entry['type'] ?? 'text'),
+			'label' => (string)($entry['label'] ?? $name),
+			'settable' => true,
+			'token' => $entry['token'],
+			'advanced' => (($entry['advanced'] ?? false) === true),
+			'perScheme' => (($entry['perScheme'] ?? false) === true),
+			'note' => (string)($entry['description'] ?? ''),
+			'stock' => (self::$themeStock[$name] ?? ['light' => '', 'dark' => '']),
+		];
+	}//end settableRow()
 
 	/**
 	 * Whether a variable-status entry is a settable brand row: marked settable, naming its
@@ -363,24 +401,17 @@ class TokenRegistry implements TokenRegistryInterface {
 	 * @spec openspec/specs/component-tokens/spec.md
 	 */
 	public static function getComponentTokens(): array {
-		if (self::$componentTokens !== null) {
-			return self::$componentTokens;
-		}
+		if (self::$componentTokens === null) {
+			$decoded    = self::readJsonFile(path: self::COMPONENT_TOKENS_PATH);
+			$components = array_filter((array)($decoded['components'] ?? []), 'is_array');
+			$withTokens = array_filter($components, static fn ($component): bool => is_array($component['tokens'] ?? null));
+			$rows       = array_map(
+				static fn ($component, $componentId): array => self::componentRows(componentId: (string)$componentId, component: $component),
+				$withTokens,
+				array_keys($withTokens)
+			);
 
-		self::$componentTokens = [];
-
-		$decoded = self::readJsonFile(path: self::COMPONENT_TOKENS_PATH);
-		if (is_array($decoded['components'] ?? null) === false) {
-			return self::$componentTokens;
-		}
-
-		foreach ($decoded['components'] as $componentId => $component) {
-			if (is_array($component['tokens'] ?? null) === true) {
-				self::$componentTokens = array_replace(
-					self::$componentTokens,
-					self::componentRows(componentId: (string)$componentId, component: $component)
-				);
-			}
+			self::$componentTokens = array_replace([], ...$rows);
 		}
 
 		return self::$componentTokens;
@@ -458,6 +489,18 @@ class TokenRegistry implements TokenRegistryInterface {
 			'--color-border-dark' => ['tab' => 'content', 'type' => 'color', 'label' => 'Border dark'],
 			'--color-border-maxcontrast' => ['tab' => 'content', 'type' => 'color', 'label' => 'Border max contrast'],
 			'--color-scrollbar' => ['tab' => 'content', 'type' => 'color', 'label' => 'Scrollbar color'],
+		];
+	}//end getContentTokens()
+
+	/**
+	 * Returns the content area shape and motion tokens.
+	 *
+	 * @return array<string, array{tab: string, type: string, label: string}> Shape and motion tokens.
+	 *
+	 * @spec openspec/specs/token-editor-ui/spec.md
+	 */
+	private static function getContentShapeTokens(): array {
+		return [
 			'--border-radius' => ['tab' => 'content', 'type' => 'text',  'label' => 'Border radius'],
 			'--border-radius-small' => ['tab' => 'content', 'type' => 'text',  'label' => 'Border radius small'],
 			'--border-radius-element' => ['tab' => 'content', 'type' => 'text',  'label' => 'Border radius element'],
@@ -469,7 +512,7 @@ class TokenRegistry implements TokenRegistryInterface {
 			'--animation-slow' => ['tab' => 'content', 'type' => 'duration', 'label' => 'Animation slow'],
 			'--nldesign-animation-easing' => ['tab' => 'content', 'type' => 'easing', 'label' => 'Animation easing'],
 		];
-	}//end getContentTokens()
+	}//end getContentShapeTokens()
 
 	/**
 	 * Returns status and feedback tab tokens.
@@ -479,23 +522,7 @@ class TokenRegistry implements TokenRegistryInterface {
 	 * @spec openspec/specs/token-editor-ui/spec.md
 	 */
 	private static function getStatusTokens(): array {
-		return [
-			'--color-error' => ['tab' => 'status', 'type' => 'color', 'label' => 'Error color'],
-			'--color-error-hover' => ['tab' => 'status', 'type' => 'color', 'label' => 'Error hover'],
-			'--color-error-rgb' => ['tab' => 'status', 'type' => 'text',  'label' => 'Error color (RGB)'],
-			'--color-element-error' => ['tab' => 'status', 'type' => 'color', 'label' => 'Element error'],
-			'--color-border-error' => ['tab' => 'status', 'type' => 'color', 'label' => 'Border error'],
-			'--color-warning' => ['tab' => 'status', 'type' => 'color', 'label' => 'Warning color'],
-			'--color-warning-rgb' => ['tab' => 'status', 'type' => 'text',  'label' => 'Warning color (RGB)'],
-			'--color-element-warning' => ['tab' => 'status', 'type' => 'color', 'label' => 'Element warning'],
-			'--color-success' => ['tab' => 'status', 'type' => 'color', 'label' => 'Success color'],
-			'--color-success-rgb' => ['tab' => 'status', 'type' => 'text',  'label' => 'Success color (RGB)'],
-			'--color-element-success' => ['tab' => 'status', 'type' => 'color', 'label' => 'Element success'],
-			'--color-border-success' => ['tab' => 'status', 'type' => 'color', 'label' => 'Border success'],
-			'--color-info' => ['tab' => 'status', 'type' => 'color', 'label' => 'Info color'],
-			'--color-element-info' => ['tab' => 'status', 'type' => 'color', 'label' => 'Element info'],
-			'--color-favorite' => ['tab' => 'status', 'type' => 'color', 'label' => 'Favorite (star) color'],
-		];
+		return self::STATUS_TOKENS;
 	}//end getStatusTokens()
 
 	/**
@@ -627,20 +654,31 @@ class TokenRegistry implements TokenRegistryInterface {
 				continue;
 			}
 
-			self::$internalTokens[(string)$token] = [
-				'variable' => $entry['variable'],
-				'class' => (string)($entry['class'] ?? 'component'),
-				'owner' => (string)($entry['owner'] ?? ''),
-				'group' => (string)($entry['group'] ?? 'other'),
-				'type' => (string)($entry['type'] ?? 'text'),
-				'mode' => (string)($entry['mode'] ?? 'body'),
-				'selectors' => array_values(array_map('strval', (array)($entry['selectors'] ?? []))),
-				'stock' => (string)($entry['stock'] ?? ''),
-			];
+			self::$internalTokens[(string)$token] = self::internalRow(entry: $entry);
 		}
 
 		return self::$internalTokens;
 	}//end getInternalTokens()
+
+	/**
+	 * One internal token row, from its entry in the internal tokens file.
+	 *
+	 * @param array<string, mixed> $entry The file entry (its `variable` is a string).
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private static function internalRow(array $entry): array {
+		return [
+			'variable' => $entry['variable'],
+			'class' => (string)($entry['class'] ?? 'component'),
+			'owner' => (string)($entry['owner'] ?? ''),
+			'group' => (string)($entry['group'] ?? 'other'),
+			'type' => (string)($entry['type'] ?? 'text'),
+			'mode' => (string)($entry['mode'] ?? 'body'),
+			'selectors' => array_values(array_map('strval', (array)($entry['selectors'] ?? []))),
+			'stock' => (string)($entry['stock'] ?? ''),
+		];
+	}//end internalRow()
 
 	/**
 	 * The theme stock values of the internal tokens file: light and dark, by variable.

@@ -210,7 +210,10 @@ class AppMenuSettings {
 		$values = [];
 		foreach (array_keys(self::DEFAULTS) as $key) {
 			$stored = (string)$this->config->getAppValue(Application::APP_ID, self::PREFIX . $key, '');
-			$this->keep(values: $values, key: $key, stored: $stored);
+			$checked = $this->checked(key: $key, stored: $stored);
+			if ($checked !== null) {
+				$values[$key] = $checked;
+			}
 		}
 
 		// Until the repair step moved it, the older menu labels option stands in.
@@ -236,7 +239,10 @@ class AppMenuSettings {
 				$stored = (string)$this->config->getUserValue($userId, Application::APP_ID, AppMenuOrder::LEGACY_KEY, '');
 			}
 
-			$this->keep(values: $values, key: $key, stored: $stored);
+			$checked = $this->checked(key: $key, stored: $stored);
+			if ($checked !== null) {
+				$values[$key] = $checked;
+			}
 		}
 
 		return $values;
@@ -325,6 +331,23 @@ class AppMenuSettings {
 			$clean[AppMenuPolicy::FIELD] = $this->policy()->save(value: $policy);
 		}
 
+		$this->storeDefaults(values: $values, clean: $clean);
+
+		// The administrator chose: the older menu labels option no longer stands in.
+		(new AppMenuTopBarTitles(config: $this->config))->forgetLegacyOnceChosen(values: $values);
+
+		return $clean;
+	}//end saveDefaults()
+
+	/**
+	 * Store each submitted key that passed, and drop the stored value of each that did not.
+	 *
+	 * @param array<string, mixed> $values The submitted values.
+	 * @param array<string, mixed> $clean The values that passed.
+	 *
+	 * @return void
+	 */
+	private function storeDefaults(array $values, array $clean): void {
 		foreach (array_keys($values) as $key) {
 			if (array_key_exists($key, $clean) === true) {
 				$this->config->setAppValue(Application::APP_ID, self::PREFIX . $key, (string)json_encode($clean[$key]));
@@ -333,12 +356,7 @@ class AppMenuSettings {
 
 			$this->config->deleteAppValue(Application::APP_ID, self::PREFIX . $key);
 		}
-
-		// The administrator chose: the older menu labels option no longer stands in.
-		(new AppMenuTopBarTitles(config: $this->config))->forgetLegacyOnceChosen(values: $values);
-
-		return $clean;
-	}//end saveDefaults()
+	}//end storeDefaults()
 
 	/**
 	 * Move the administrator's former single create switch (app value `menu.showCreateActions`)
@@ -461,24 +479,20 @@ class AppMenuSettings {
 	}//end policy()
 
 	/**
-	 * Add a stored JSON value to a list when it still passes its rule.
+	 * A stored JSON value, when it still passes its rule.
 	 *
-	 * @param array<string, mixed> $values The values so far.
 	 * @param string $key The setting.
 	 * @param string $stored The JSON, or empty.
 	 *
-	 * @return void
+	 * @return mixed The checked value, or null when nothing is stored or the rule refuses it.
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-admin-defaults-with-per-user-overrides
 	 */
-	private function keep(array &$values, string $key, string $stored): void {
+	private function checked(string $key, string $stored): mixed {
 		if ($stored === '') {
-			return;
+			return null;
 		}
 
-		$checked = (new AppMenuValueRules(known: null))->check(key: $key, value: json_decode($stored, true));
-		if ($checked !== null) {
-			$values[$key] = $checked;
-		}
-	}//end keep()
+		return (new AppMenuValueRules(known: null))->check(key: $key, value: json_decode($stored, true));
+	}//end checked()
 }//end class

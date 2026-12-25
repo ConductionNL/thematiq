@@ -193,16 +193,7 @@ class TokenSetService {
 	 */
 	public function getAvailableTokenSets(): array {
 		$appPath = $this->getAppPath();
-		// Shipped metadata (token-sets.json), uploaded metadata (appconfig), and
-		// the Nextcloud branding each set captured when it was saved (see
-		// BrandingCaptureService): what the admin had on when they saved this
-		// theme, which is what applying the theme is meant to bring back.
-		$sources = [
-			'appPath' => $appPath,
-			'shipped' => $this->readManifest(manifestPath: $appPath . '/token-sets.json'),
-			'custom' => $this->readCustomManifest(),
-			'captured' => $this->readCapturedTheming(),
-		];
+		$sources = $this->entrySources(appPath: $appPath);
 
 		// Scan the release for shipped sets and the store for uploaded ones.
 		$tokenSets = [];
@@ -220,6 +211,27 @@ class TokenSetService {
 
 		return $tokenSets;
 	}//end getAvailableTokenSets()
+
+	/**
+	 * What an entry is built from.
+	 *
+	 * Shipped metadata (token-sets.json), uploaded metadata (appconfig), and
+	 * the Nextcloud branding each set captured when it was saved (see
+	 * BrandingCaptureService): what the admin had on when they saved this
+	 * theme, which is what applying the theme is meant to bring back.
+	 *
+	 * @param string $appPath The app's path.
+	 *
+	 * @return array<string, mixed> The sources.
+	 */
+	private function entrySources(string $appPath): array {
+		return [
+			'appPath' => $appPath,
+			'shipped' => $this->readManifest(manifestPath: $appPath . '/token-sets.json'),
+			'custom' => $this->readCustomManifest(),
+			'captured' => $this->readCapturedTheming(),
+		];
+	}//end entrySources()
 
 	/**
 	 * The Nextcloud branding each set captured when it was saved, by set id.
@@ -264,20 +276,11 @@ class TokenSetService {
 
 		$catalogue = [];
 		foreach ($this->getAvailableTokenSets() as $entry) {
-			$theming = [
-				'primary_color' => ($entry['theming']['primary_color'] ?? null),
-				'background_color' => ($entry['theming']['background_color'] ?? null),
-			];
-			$logo = ($entry['theming']['logo'] ?? null);
-			if (is_string($logo) === true && $logo !== '') {
-				$theming['logo'] = $logo;
-			}
-
 			$catalogue[] = [
 				'id' => $entry['id'],
 				'name' => $entry['name'],
 				'design_system' => $entry['design_system'],
-				'theming' => $theming,
+				'theming' => $this->publicTheming(entry: $entry),
 				'wcagLevel' => $this->wcagLevels->level(appPath: $appPath, entry: $entry),
 			];
 		}//end foreach
@@ -287,6 +290,26 @@ class TokenSetService {
 
 		return $catalogue;
 	}//end getPublicCatalogue()
+
+	/**
+	 * The theming values a set publishes: its colours, and its logo when it has one.
+	 *
+	 * @param array<string, mixed> $entry The token set entry.
+	 *
+	 * @return array<string, mixed> The public theming values.
+	 */
+	private function publicTheming(array $entry): array {
+		$theming = [
+			'primary_color' => ($entry['theming']['primary_color'] ?? null),
+			'background_color' => ($entry['theming']['background_color'] ?? null),
+		];
+		$logo = ($entry['theming']['logo'] ?? null);
+		if (is_string($logo) === true && $logo !== '') {
+			$theming['logo'] = $logo;
+		}
+
+		return $theming;
+	}//end publicTheming()
 
 	/**
 	 * Check if a token set exists on the filesystem.

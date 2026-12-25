@@ -62,8 +62,6 @@ identical for all users.
 
 #### Scenario: Custom overrides always loaded last
 
-@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testCustomOverridesAlwaysLoadedLast (phpunit)
-
 - GIVEN all design system stylesheets and token set CSS are loaded
 - WHEN `injectThemeCSS()` continues
 - THEN `custom-overrides` MUST be loaded after all design system and token layers

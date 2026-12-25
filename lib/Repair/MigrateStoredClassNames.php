@@ -208,16 +208,28 @@ class MigrateStoredClassNames implements IRepairStep {
 		} catch (Throwable $e) {
 			// A read that throws must not escape run() — see the class
 			// docblock: this step is registered under <install>.
-			$this->logger->warning(
-				'Thematiq: could not read mail_template_class; the stored class name was not migrated',
-				['exception' => $e->getMessage()]
-			);
-			$output->warning(
-				'MigrateStoredClassNames: mail_template_class is unreadable; stored class name left as-is.'
-			);
+			$this->reportUnreadable(output: $output, error: $e);
 			return null;
 		}//end try
 	}//end configuredClass()
+
+	/**
+	 * Log and report a read of the stored class name that threw.
+	 *
+	 * @param IOutput $output The output interface for progress reporting.
+	 * @param Throwable $error What the read threw.
+	 *
+	 * @return void
+	 */
+	private function reportUnreadable(IOutput $output, Throwable $error): void {
+		$this->logger->warning(
+			'Thematiq: could not read mail_template_class; the stored class name was not migrated',
+			['exception' => $error->getMessage()]
+		);
+		$output->warning(
+			'MigrateStoredClassNames: mail_template_class is unreadable; stored class name left as-is.'
+		);
+	}//end reportUnreadable()
 
 	/**
 	 * Why the stored class needs no rewrite, or null when it names the old class.
@@ -259,15 +271,9 @@ class MigrateStoredClassNames implements IRepairStep {
 			return;
 		}
 
-		try {
-			$this->config->setSystemValue(
-				EmailThemingService::MAIL_TEMPLATE_CLASS_KEY,
-				NLDesignEMailTemplate::class
-			);
-		} catch (Throwable $e) {
-			$this->reportFailedWrite(output: $output, error: $e);
+		if ($this->writeNewClass(output: $output) === false) {
 			return;
-		}//end try
+		}
 
 		$output->info(
 			'MigrateStoredClassNames: mail_template_class rewritten from '
@@ -275,6 +281,27 @@ class MigrateStoredClassNames implements IRepairStep {
 		);
 
 	}//end rewriteMailTemplateClass()
+
+	/**
+	 * Store the new mail template class, reporting a write that threw.
+	 *
+	 * @param IOutput $output The output interface for progress reporting.
+	 *
+	 * @return bool True when the value was written.
+	 */
+	private function writeNewClass(IOutput $output): bool {
+		try {
+			$this->config->setSystemValue(
+				EmailThemingService::MAIL_TEMPLATE_CLASS_KEY,
+				NLDesignEMailTemplate::class
+			);
+		} catch (Throwable $e) {
+			$this->reportFailedWrite(output: $output, error: $e);
+			return false;
+		}//end try
+
+		return true;
+	}//end writeNewClass()
 
 	/**
 	 * Log and report a write of the new class name that threw.

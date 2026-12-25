@@ -88,14 +88,8 @@ class MigrateOverrideValueTypes implements IRepairStep {
 	 * @spec openspec/specs/token-editor-ui/spec.md#requirement-motion-tokens-are-typed-and-reach-every-transition
 	 */
 	public function run(IOutput $output): void {
-		try {
-			$changed = $this->overrides->rewriteAll();
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Thematiq: token overrides were not brought to the typed-values shape',
-				['exception' => $e->getMessage()]
-			);
-			$output->warning('MigrateOverrideValueTypes: an overrides file could not be written; the next save in the token editor writes it.');
+		$changed = $this->rewritten(output: $output);
+		if ($changed === null) {
 			return;
 		}
 
@@ -106,4 +100,24 @@ class MigrateOverrideValueTypes implements IRepairStep {
 
 		$output->info('MigrateOverrideValueTypes: rewrote ' . implode(', ', $changed) . '.');
 	}//end run()
+
+	/**
+	 * Rewrite every overrides file; a failure is logged and reported, and gives null.
+	 *
+	 * @param IOutput $output The repair output.
+	 *
+	 * @return array<int, string>|null The rewritten files, or null when one could not be written.
+	 */
+	private function rewritten(IOutput $output): ?array {
+		try {
+			return $this->overrides->rewriteAll();
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Thematiq: token overrides were not brought to the typed-values shape',
+				['exception' => $e->getMessage()]
+			);
+			$output->warning('MigrateOverrideValueTypes: an overrides file could not be written; the next save in the token editor writes it.');
+			return null;
+		}
+	}//end rewritten()
 }//end class

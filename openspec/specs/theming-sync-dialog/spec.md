@@ -121,7 +121,6 @@ publish mode for both. It MUST show only the fields that differ.
 - AND the token set change SHALL complete normally
 
 #### Scenario: Dialog not shown when values already match
-@e2e exclude covered by tests/vitest/themingPlan.spec.js (vitest)
 - GIVEN the admin selects a token set whose theming values already match Nextcloud's current values
 - WHEN the token set is saved successfully
 - THEN no dialog SHALL appear

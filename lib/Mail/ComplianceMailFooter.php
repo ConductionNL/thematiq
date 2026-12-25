@@ -45,13 +45,7 @@ class ComplianceMailFooter {
 			return '';
 		}
 
-		$paragraphs = '';
-		foreach ($lines as $line) {
-			$paragraphs .= '<p class="text-center float-center" align="center" style="Margin:0;Margin-bottom:4px;'
-				. 'color:#C8C8C8;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Oxygen-Sans,Ubuntu,'
-				. 'Cantarell,\'Helvetica Neue\',Arial,sans-serif;font-size:12px;font-weight:400;line-height:16px;'
-				. 'margin:0;margin-bottom:4px;padding:0;text-align:center">' . $line . '</p>';
-		}
+		$paragraphs = $this->htmlParagraphs(lines: $lines);
 
 		return '<table align="center" class="wrapper footer float-center nldesign-compliance-footer" '
 			. 'style="Margin:0 auto;border-collapse:collapse;border-spacing:0;float:none;margin:0 auto;padding:0;'
@@ -61,6 +55,25 @@ class ComplianceMailFooter {
 			. '<center data-parsed="" style="min-width:580px;width:100%">' . $paragraphs . '</center>'
 			. '</td></tr></table>';
 	}//end html()
+
+	/**
+	 * The footer lines as centred grey paragraphs.
+	 *
+	 * @param array<int, string> $lines The footer lines (HTML).
+	 *
+	 * @return string The paragraphs.
+	 */
+	private function htmlParagraphs(array $lines): string {
+		$paragraphs = '';
+		foreach ($lines as $line) {
+			$paragraphs .= '<p class="text-center float-center" align="center" style="Margin:0;Margin-bottom:4px;'
+				. 'color:#C8C8C8;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Oxygen-Sans,Ubuntu,'
+				. 'Cantarell,\'Helvetica Neue\',Arial,sans-serif;font-size:12px;font-weight:400;line-height:16px;'
+				. 'margin:0;margin-bottom:4px;padding:0;text-align:center">' . $line . '</p>';
+		}
+
+		return $paragraphs;
+	}//end htmlParagraphs()
 
 	/**
 	 * Render the compliance footer block as plain text lines.

@@ -180,6 +180,7 @@ Doe een [featureverzoek](https://github.com/ConductionNL/thematiq/issues/new/cho
 		<job>OCA\Thematiq\BackgroundJob\UpstreamFreshnessJob</job>
 		<job>OCA\Thematiq\BackgroundJob\ScheduledSwitchJob</job>
 		<job>OCA\Thematiq\BackgroundJob\ConfigSourceJob</job>
+		<job>OCA\Thematiq\BackgroundJob\CoreThemingCatchUpJob</job>
 	</background-jobs>
 
 	<!--
