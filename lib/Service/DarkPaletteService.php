@@ -991,15 +991,37 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		$keptBands = $this->darkBands(lightDeclarations: $lightDeclarations);
 
 		foreach ($lightDeclarations as $token => $value) {
-			if (str_ends_with($token, '-rgb') === true) {
-				// Regenerated after the main pass, from the derived base token.
-				continue;
+			$darkValue = $this->darkValueFor(token: $token, value: $value, keptBands: $keptBands, lightDeclarations: $lightDeclarations);
+			if ($darkValue !== null) {
+				$dark[$token] = $darkValue;
 			}
+		}
 
-			if ($this->isInBand(token: $token, bands: $keptBands) === true) {
-				// An already-dark band keeps its light values (DARK_BANDS).
-				continue;
-			}
+		return $this->regenerateRgbCompanions(lightDeclarations: $lightDeclarations, darkDeclarations: $dark);
+	}//end deriveDarkDeclarations()
+
+	/**
+	 * The dark value for one light declaration, or null when it is skipped.
+	 *
+	 * @param string                $token             The token name.
+	 * @param string                $value             The token's light value.
+	 * @param array<int, string>    $keptBands         The bands that keep their light values.
+	 * @param array<string, string> $lightDeclarations The effective light declarations.
+	 *
+	 * @return string|null The dark value.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function darkValueFor(string $token, string $value, array $keptBands, array $lightDeclarations): ?string {
+		if (str_ends_with($token, '-rgb') === true) {
+			// Regenerated after the main pass, from the derived base token.
+			return null;
+		}
+
+		if ($this->isInBand(token: $token, bands: $keptBands) === true) {
+			// An already-dark band keeps its light values (DARK_BANDS).
+			return null;
+		}
 
 			// An ALIAS must be resolved here, not left to the cascade.
 			//
@@ -1016,19 +1038,11 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			// is that a runtime override of the TARGET token no longer
 			// propagates through this alias in dark mode; the alternative is a
 			// dark mode that only ever half-applies.
-			$literal = $this->resolveAlias(value: $value, declarations: $lightDeclarations);
-			$darkValue = $this->deriveDarkValue(token: $token, lightValue: $literal, context: $lightDeclarations);
-			if ($darkValue === null) {
-				// Unparseable (gradient, keyword, size, font stack, url(), an
-				// alias chain with no literal at the end) — skip.
-				continue;
-			}
+		$literal = $this->resolveAlias(value: $value, declarations: $lightDeclarations);
 
-			$dark[$token] = $darkValue;
-		}
-
-		return $this->regenerateRgbCompanions(lightDeclarations: $lightDeclarations, darkDeclarations: $dark);
-	}//end deriveDarkDeclarations()
+		// Unparseable (gradient, keyword, size, font stack, url(), an alias chain with no literal at the end) gives null.
+		return $this->deriveDarkValue(token: $token, lightValue: $literal, context: $lightDeclarations);
+	}//end darkValueFor()
 
 	/**
 	 * The bands of {@see self::DARK_BANDS} whose surface is already dark in
@@ -2479,18 +2493,35 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			return ['written' => false, 'skipped' => true, 'reason' => 'ineligible', 'warnings' => []];
 		}
 
-		try {
-			$this->store->write(name: $darkName, content: $generated['css']);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'NL Design dark variant for "{set}" could not be stored; the set stays light-only.',
-				['set' => $setId, 'exception' => $e]
-			);
+		if ($this->storeDark(setId: $setId, name: $darkName, content: $generated['css']) === false) {
 			return ['written' => false, 'skipped' => true, 'reason' => 'not-writable', 'warnings' => $generated['warnings']];
 		}
 
 		return ['written' => true, 'skipped' => false, 'reason' => '', 'warnings' => $generated['warnings']];
 	}//end writeGenerated()
+
+	/**
+	 * Store a generated dark file; a set whose file cannot be written stays light-only.
+	 *
+	 * @param string $setId   The token set id.
+	 * @param string $name    The store name of the file.
+	 * @param string $content The dark CSS.
+	 *
+	 * @return bool Whether the file was written.
+	 */
+	private function storeDark(string $setId, string $name, string $content): bool {
+		try {
+			$this->store->write(name: $name, content: $content);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'NL Design dark variant for "{set}" could not be stored; the set stays light-only.',
+				['set' => $setId, 'exception' => $e]
+			);
+			return false;
+		}
+
+		return true;
+	}//end storeDark()
 
 	/**
 	 * Generate (or skip) every discovered token set's dark variant.
