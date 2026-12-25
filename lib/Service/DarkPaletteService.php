@@ -1473,11 +1473,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		$protected = array_flip($protectedTokens);
 
 		for ($round = 0; $round < self::MAX_REPAIR_ROUNDS; $round++) {
-			$warnings = $this->failingPairs(declarations: $declarations, pairs: $pairs);
-			$repaired = $this->repairRound(
-				declarations: $declarations,
-				warnings: $this->repairableWarnings(warnings: $warnings, protected: $protected)
-			);
+			$repaired = $this->repairFailing(declarations: $declarations, protected: $protected, pairs: $pairs);
 			if ($repaired === null) {
 				break;
 			}
@@ -1490,6 +1486,26 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			'warnings' => $this->failingPairs(declarations: $declarations, pairs: $pairs),
 		];
 	}//end verifyAndRepair()
+
+	/**
+	 * One repair round over the pairs that fail now and name no protected token.
+	 *
+	 * @param array<string, string> $declarations The candidate dark declarations.
+	 * @param array<string, int> $protected Protected token names as keys.
+	 * @param array<int, array{fg: string, bg: string, threshold: float}>|null $pairs The pairs to verify, or null for the default set.
+	 *
+	 * @return array<string, string>|null The repaired declarations, or null when no pair still failed.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function repairFailing(array $declarations, array $protected, ?array $pairs): ?array {
+		$warnings = $this->failingPairs(declarations: $declarations, pairs: $pairs);
+
+		return $this->repairRound(
+			declarations: $declarations,
+			warnings: $this->repairableWarnings(warnings: $warnings, protected: $protected)
+		);
+	}//end repairFailing()
 
 	/**
 	 * The failing pairs the repair may rewrite: evaluated, and naming no protected token.
