@@ -395,7 +395,8 @@ class LayoutOptionsService {
 	 *     headerStyle: string,
 	 *     brandStripeEdge: string,
 	 *     workplaceBarLogo: string,
-	 *     pageWatermark: bool
+	 *     pageWatermark: bool,
+	 *     navigationEntryStyle: string
 	 * } The resolved options.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-layout-defaults
@@ -413,6 +414,7 @@ class LayoutOptionsService {
 			'brandStripeEdge' => $this->resolve(key: LayoutOptionValues::BRAND_STRIPE_EDGE_KEY, tokenSet: $tokenSet),
 			'workplaceBarLogo' => $this->resolve(key: LayoutOptionValues::WORKPLACE_BAR_LOGO_KEY, tokenSet: $tokenSet),
 			'pageWatermark' => ($this->resolve(key: LayoutOptionValues::PAGE_WATERMARK_KEY, tokenSet: $tokenSet) === '1'),
+			'navigationEntryStyle' => $this->resolve(key: LayoutOptionValues::NAVIGATION_ENTRY_STYLE_KEY, tokenSet: $tokenSet),
 		];
 	}//end resolved()
 

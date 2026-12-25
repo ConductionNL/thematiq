@@ -273,7 +273,7 @@ final class LayoutStylesheets {
 	}//end pageWatermarkStylesheets()
 
 	/**
-	 * The stylesheets of the navigation width and the soft active style.
+	 * The stylesheets of the navigation width, the active style and the flat entry style.
 	 *
 	 * @param array<string, mixed> $resolved The resolved options.
 	 *
@@ -291,6 +291,10 @@ final class LayoutStylesheets {
 
 		if ($resolved['navigationActiveStyle'] === LayoutOptionValues::ACTIVE_STYLE_RAIL) {
 			$files[] = 'navigation-active-rail';
+		}
+
+		if (($resolved['navigationEntryStyle'] ?? null) === LayoutOptionValues::ENTRY_STYLE_FLAT) {
+			$files[] = 'navigation-entry-flat';
 		}
 
 		return $files;

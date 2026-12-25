@@ -1131,15 +1131,6 @@ html {
 	:is(#content, #content-vue)
 	#app-navigation-vue
 	[data-testid='cn-nav-settings']
-	> div:first-child {
-	margin: 0 !important;
-	padding: 0 !important;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
 	> div:first-child
 	> .button-vue {
 	width: 100% !important;
@@ -1152,17 +1143,6 @@ html {
 	color: var(--rijkshuisstijl-color-foreground-link) !important;
 	font-size: 20px !important;
 	font-weight: 400 !important;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div:first-child
-	> .button-vue
-	.button-vue__wrapper {
-	gap: 8px;
-	justify-content: flex-start;
 }
 
 :root
@@ -1189,20 +1169,6 @@ html {
 	> div:first-child
 	> .button-vue
 	.button-vue__icon {
-	width: 20px !important;
-	min-width: 20px !important;
-	height: 20px !important;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div:first-child
-	> .button-vue
-	.button-vue__icon
-	svg {
-	width: 20px !important;
 	height: 20px !important;
 }
 

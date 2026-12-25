@@ -366,11 +366,7 @@ body:not(#body-login) {
 
 /* The settings foldout above the footer entries, drawn as one of them:
    40px, square, its 20px icon 10px in, the label 42px into the row. */
-:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'],
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div:first-child {
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] {
 	margin: 0 !important;
 	padding: 0 !important;
 }
@@ -393,19 +389,7 @@ body:not(#body-login) {
 	[data-testid='cn-nav-settings']
 	> div
 	> .button-vue
-	.button-vue__wrapper {
-	gap: 12px;
-	justify-content: flex-start;
-}
-
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div
-	> .button-vue
-	:is(.button-vue__icon, .button-vue__icon svg) {
-	width: 20px !important;
-	min-width: 20px !important;
+	.button-vue__icon {
 	height: 20px !important;
 }
 

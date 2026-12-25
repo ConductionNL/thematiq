@@ -46,6 +46,14 @@ final class LayoutOptionValues {
 	public const NAVIGATION_ACTIVE_STYLE_KEY = 'navigation_active_style';
 
 	/**
+	 * The app config key holding how the navigation's entries are drawn. A set declares it; there is no
+	 * administrator control for it.
+	 *
+	 * @var string
+	 */
+	public const NAVIGATION_ENTRY_STYLE_KEY = 'navigation_entry_style';
+
+	/**
 	 * The app config key holding where the brand stripe is drawn.
 	 *
 	 * @var string
@@ -124,6 +132,21 @@ final class LayoutOptionValues {
 	 * @var string
 	 */
 	public const ACTIVE_STYLE_RAIL = 'rail';
+
+	/**
+	 * The navigation's entries as Nextcloud draws them, its settings foldout a full-width button.
+	 *
+	 * @var string
+	 */
+	public const ENTRY_STYLE_DEFAULT = 'default';
+
+	/**
+	 * The navigation's entries flat: the settings foldout above the footer drawn as one of the entries,
+	 * an entry's name in the entry's own weight. The shared rules are in `css/navigation-entry-flat.css`.
+	 *
+	 * @var string
+	 */
+	public const ENTRY_STYLE_FLAT = 'flat';
 
 	/**
 	 * The stripe on the top bar and along the top of the login card: how it
@@ -254,6 +277,7 @@ final class LayoutOptionValues {
 		LayoutOptionsService::WORKPLACE_LAYOUT_KEY => LayoutOptionsService::LAYOUTS,
 		LayoutOptionsService::BRAND_STRIPE_KEY => ['1', '0'],
 		self::NAVIGATION_ACTIVE_STYLE_KEY => [self::ACTIVE_STYLE_DEFAULT, self::ACTIVE_STYLE_SOFT, self::ACTIVE_STYLE_RAIL],
+		self::NAVIGATION_ENTRY_STYLE_KEY => [self::ENTRY_STYLE_DEFAULT, self::ENTRY_STYLE_FLAT],
 		self::BRAND_STRIPE_PLACEMENT_KEY => [self::PLACEMENT_HEADER_AND_LOGIN, self::PLACEMENT_HEADER, self::PLACEMENT_LOGIN],
 		self::BRAND_STRIPE_EDGE_KEY => [self::EDGE_BOTTOM, self::EDGE_TOP],
 		self::LOGIN_WATERMARK_KEY => ['1', '0'],
@@ -278,6 +302,7 @@ final class LayoutOptionValues {
 		self::BRAND_STRIPE_EDGE_KEY => self::EDGE_BOTTOM,
 		self::WORKPLACE_BAR_LOGO_KEY => self::BAR_LOGO_EMBLEM,
 		self::PAGE_WATERMARK_KEY => '0',
+		self::NAVIGATION_ENTRY_STYLE_KEY => self::ENTRY_STYLE_DEFAULT,
 	];
 
 	/**
