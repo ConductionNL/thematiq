@@ -533,11 +533,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			return ['orgName' => '', 'accessibilityUrl' => '', 'privacyUrl' => ''];
 		}
 
-		$values = [
-			'orgName' => (string)($footer['orgName'] ?? ''),
-			'accessibilityUrl' => (string)($footer['accessibilityUrl'] ?? ''),
-			'privacyUrl' => (string)($footer['privacyUrl'] ?? ''),
-		];
+		$values = $this->footerValues(footer: $footer);
 
 		try {
 			$this->branding->emailThemingService->validateFooterConfig(...$values);
@@ -547,6 +543,21 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 
 		return $values;
 	}//end validateEmailFooterSection()
+
+	/**
+	 * The bundle's footer fields as strings, empty when absent.
+	 *
+	 * @param array<string, mixed> $footer The `emailFooter` section.
+	 *
+	 * @return array{orgName: string, accessibilityUrl: string, privacyUrl: string} The footer config.
+	 */
+	private function footerValues(array $footer): array {
+		return [
+			'orgName' => (string)($footer['orgName'] ?? ''),
+			'accessibilityUrl' => (string)($footer['accessibilityUrl'] ?? ''),
+			'privacyUrl' => (string)($footer['privacyUrl'] ?? ''),
+		];
+	}//end footerValues()
 
 	/**
 	 * Validate the `customOverridesCss` section: it must be a string; parsed
