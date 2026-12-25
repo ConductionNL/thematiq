@@ -297,15 +297,7 @@ class FontService {
 	 * @spec openspec/specs/custom-fonts/spec.md
 	 */
 	public function store(string $displayName, string $role, string $bytes, int $reportedSize): array {
-		$this->validator->validateDisplayName(name: $displayName);
-		$this->validator->validateSize(size: $reportedSize);
-		$this->validator->validateRole(role: $role);
-
-		$slug = $this->slugify(name: $displayName);
-		$this->validator->validateSlug(slug: $slug);
-
-		$this->validator->validateMagicBytes(bytes: $bytes);
-		$this->validator->validateSize(size: strlen($bytes));
+		$slug = $this->validateUpload(upload: ['name' => $displayName, 'role' => $role, 'bytes' => $bytes, 'size' => $reportedSize]);
 
 		$manifest = $this->getManifest();
 		$this->validator->validateCap(currentCount: count($manifest));
@@ -324,6 +316,30 @@ class FontService {
 
 		return ['id' => $id];
 	}//end store()
+
+	/**
+	 * Validate an uploaded font's name, size, role, slug and content.
+	 *
+	 * @param array{name: string, role: string, bytes: string, size: int} $upload The upload's display
+	 *     name, role, raw bytes and reported size.
+	 *
+	 * @return string The slug derived from the display name.
+	 *
+	 * @throws RuntimeException Code 422 (bad name/role/content) or 413 (oversize).
+	 */
+	private function validateUpload(array $upload): string {
+		$this->validator->validateDisplayName(name: $upload['name']);
+		$this->validator->validateSize(size: $upload['size']);
+		$this->validator->validateRole(role: $upload['role']);
+
+		$slug = $this->slugify(name: $upload['name']);
+		$this->validator->validateSlug(slug: $slug);
+
+		$this->validator->validateMagicBytes(bytes: $upload['bytes']);
+		$this->validator->validateSize(size: strlen($upload['bytes']));
+
+		return $slug;
+	}//end validateUpload()
 
 	/**
 	 * Write a new font file, refusing an id that is already in the manifest or on disk.
