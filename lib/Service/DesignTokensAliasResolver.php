@@ -72,8 +72,7 @@ class DesignTokensAliasResolver {
 		$current = $leaves[$startPath];
 
 		while (is_string($current['value']) === true && $this->isAlias(value: $current['value']) === true) {
-			preg_match('/^\{(.+)\}$/', trim($current['value']), $matches);
-			$targetPath = trim($matches[1]);
+			$targetPath = $this->aliasTarget(value: $current['value']);
 
 			$walk = new AliasWalk(chain: $walk->chain, hops: ($walk->hops + 1));
 			$failure = $this->hopFailure(walk: $walk, hop: ['targetPath' => $targetPath, 'leaves' => $leaves]);
@@ -85,12 +84,32 @@ class DesignTokensAliasResolver {
 			$current = $leaves[$targetPath];
 		}//end while
 
-		return [
-			'ok' => true,
-			'value' => $current['value'],
-			'type' => $current['type'],
-		];
+		return $this->resolved(leaf: $current);
 	}//end resolve()
+
+	/**
+	 * The dotted path an alias value points at.
+	 *
+	 * @param string $value The alias, like `{color.brand.primary}`.
+	 *
+	 * @return string The target path.
+	 */
+	private function aliasTarget(string $value): string {
+		preg_match('/^\{(.+)\}$/', trim($value), $matches);
+
+		return trim($matches[1]);
+	}//end aliasTarget()
+
+	/**
+	 * The successful outcome for the leaf the chain ended on.
+	 *
+	 * @param array<string, mixed> $leaf The final, non-alias leaf.
+	 *
+	 * @return array{ok: bool, value: mixed, type: string|null} The outcome.
+	 */
+	private function resolved(array $leaf): array {
+		return ['ok' => true, 'value' => $leaf['value'], 'type' => $leaf['type']];
+	}//end resolved()
 
 	/**
 	 * Why the next hop of an alias chain fails: too deep, a cycle, or a missing target.

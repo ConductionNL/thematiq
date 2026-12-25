@@ -63,12 +63,7 @@ final class TokenSetCatalogueLevel {
 	 * @spec openspec/specs/token-sets/spec.md
 	 */
 	public function level(string $appPath, array $entry): ?string {
-		$measure = fn () => $this->audits->audit()->computeCachedWcagLevel(
-			cache: $this->wcagCache,
-			appPath: $appPath,
-			tokenSetId: $entry['id'],
-			tokenSetMeta: $entry
-		);
+		$measure = fn () => $this->measured(appPath: $appPath, entry: $entry);
 		$store = $this->audits->stored();
 		if ($store === null || $this->isUploaded(entry: $entry) === true) {
 			return $measure();
@@ -82,6 +77,23 @@ final class TokenSetCatalogueLevel {
 
 		return $this->remember(store: $store, slot: ['key' => $key, 'level' => $measure()]);
 	}//end level()
+
+	/**
+	 * Measure a set's level, through the in-request cache.
+	 *
+	 * @param string $appPath The app root.
+	 * @param array<string, mixed> $entry The catalogue entry.
+	 *
+	 * @return string|null The level.
+	 */
+	private function measured(string $appPath, array $entry): ?string {
+		return $this->audits->audit()->computeCachedWcagLevel(
+			cache: $this->wcagCache,
+			appPath: $appPath,
+			tokenSetId: $entry['id'],
+			tokenSetMeta: $entry
+		);
+	}//end measured()
 
 	/**
 	 * Keep a freshly measured level in app data, so the next miss reads it back.

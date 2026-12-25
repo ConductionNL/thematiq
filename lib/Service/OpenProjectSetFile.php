@@ -124,18 +124,30 @@ class OpenProjectSetFile {
 		$dark = $this->darkDeclarations(run: $run, document: $document);
 		$skipped = $run->skipped;
 
-		$extension = ['setId' => 'openproject-set-file', 'cssOnly' => (object)$cssOnly];
-		if ($dark !== []) {
-			$extension['dark'] = (object)$dark;
-		}
-
-		$out = ['$extensions' => [self::EXTENSION => $extension]];
+		$out = ['$extensions' => [self::EXTENSION => self::extension(cssOnly: $cssOnly, dark: $dark)]];
 		if (is_string($document['name'] ?? null) === true) {
 			$out['$description'] = $document['name'];
 		}
 
 		return $out;
 	}//end toDocument()
+
+	/**
+	 * The document's extension block: the light declarations, and the dark ones when there are any.
+	 *
+	 * @param array<string, string> $cssOnly The light declarations.
+	 * @param array<string, string> $dark The dark declarations.
+	 *
+	 * @return array<string, mixed> The extension.
+	 */
+	private static function extension(array $cssOnly, array $dark): array {
+		$extension = ['setId' => 'openproject-set-file', 'cssOnly' => (object)$cssOnly];
+		if ($dark !== []) {
+			$extension['dark'] = (object)$dark;
+		}
+
+		return $extension;
+	}//end extension()
 
 	/**
 	 * The dark block's declarations, or none when the file has no dark block.

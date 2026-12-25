@@ -188,6 +188,11 @@ class TokenReferenceServiceTest extends TestCase {
 			string: $html
 		);
 		$this->assertStringContainsString(needle: '<details>', haystack: $html);
+		$this->assertStringContainsString(
+			needle: '.swatch{display:inline-block;width:1em;height:1em;border:1px solid #767676;vertical-align:middle}',
+			haystack: $html
+		);
+		$this->assertStringContainsString(needle: 'summary{cursor:pointer;font-weight:bold}</style>', haystack: $html);
 	}//end testHtmlIsAnAccessiblePage()
 
 	/**

@@ -1,0 +1,41 @@
+{
+  "change": "files-list-footer-line",
+  "project": "thematiq",
+  "repo": "ConductionNL/thematiq",
+  "base_branch": "main",
+  "tracking_issue": 3748,
+  "feature_branch": "feature/3748/files-list-footer-line",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 `footer` components resolved per language, one without text dropped (FilesDetailsSlotService)",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 js/files-details-slot.js draws the line after the file list and redraws it with the list",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "1.3 Styles in css/files-details-slot.css",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "1.4 Office EU lists the line in Dutch and English",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "1.5 PHPUnit and Vitest",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "2.1 Render check on the Office EU demo (:8820): the line under the file list (coordinator, laptop)",
+      "status": "pending"
+    }
+  ]
+}

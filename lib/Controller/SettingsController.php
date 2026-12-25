@@ -632,24 +632,20 @@ class SettingsController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(Admin::class)]
 	public function complianceReport(string $format = 'json'): Response {
-		if ($format !== 'json' && $format !== 'markdown') {
+		$formats = ['json' => ['json', 'application/json'], 'markdown' => ['md', 'text/markdown']];
+		if (isset($formats[$format]) === false) {
 			return new JSONResponse(['error' => 'Unknown format. Use "json" or "markdown".'], 400);
+		}
+
+		[$extension, $contentType] = $formats[$format];
+		$content = $this->reports->complianceService->renderJson();
+		if ($format === 'markdown') {
+			$content = $this->reports->complianceService->renderMarkdown();
 		}
 
 		$tokenSetId = $this->settings->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud');
 		$instanceId = $this->settings->config->getSystemValue('instanceid', 'unknown');
-		$date = gmdate('Ymd');
-
-		$extension = 'json';
-		$contentType = 'application/json';
-		$content = $this->reports->complianceService->renderJson();
-		if ($format === 'markdown') {
-			$extension = 'md';
-			$contentType = 'text/markdown';
-			$content = $this->reports->complianceService->renderMarkdown();
-		}
-
-		$filename = sprintf('nldesign-compliance-%s-%s-%s.%s', $instanceId, $tokenSetId, $date, $extension);
+		$filename = sprintf('nldesign-compliance-%s-%s-%s.%s', $instanceId, $tokenSetId, gmdate('Ymd'), $extension);
 
 		return new DataDownloadResponse(data: $content, filename: $filename, contentType: $contentType);
 	}//end complianceReport()
@@ -841,24 +837,11 @@ class SettingsController extends Controller {
 	 * @spec openspec/specs/per-group-theming/spec.md
 	 */
 	private function mappingRefusal(GroupThemingValidationException $e): JSONResponse {
-		if ($e->getRestrictedSet() !== null) {
-			return new JSONResponse(
-				[
-					'error' => RestrictedSetNotConfirmedException::ERROR,
-					'tokenSet' => $e->getRestrictedSet(),
-					'entry' => $e->getEntry(),
-				],
-				403
-			);
+		$set = $e->getRestrictedSet();
+		if ($set !== null) {
+			return new JSONResponse(['error' => RestrictedSetNotConfirmedException::ERROR, 'tokenSet' => $set, 'entry' => $e->getEntry()], 403);
 		}
 
-		return new JSONResponse(
-			[
-				'error' => 'invalid_mapping',
-				'entry' => $e->getEntry(),
-				'reason' => $e->getReason(),
-			],
-			422
-		);
+		return new JSONResponse(['error' => 'invalid_mapping', 'entry' => $e->getEntry(), 'reason' => $e->getReason()], 422);
 	}//end mappingRefusal()
 }//end class

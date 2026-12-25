@@ -23,8 +23,6 @@ const block = (sheet, selector) => {
 	return sheet.slice(at, sheet.indexOf('}', at))
 }
 
-const PIN = ':root body:not(#body-login) #header .thematiq-app-pins__pin'
-
 describe('the KVK top bar', () => {
 	it('draws the logo without a divider of its own: the block draws it after the label', () => {
 		const logo = block(
@@ -65,15 +63,20 @@ describe('the KVK top bar', () => {
 	})
 
 	it('marks the open app in light petrol, petrol text and a magenta foot line', () => {
-		const open = block(kvk, `${PIN}[aria-current='page']`)
-		expect(open).toMatch(
-			/background: var\(--kvk-basis-color-accent-1-bg-subtle\);/,
+		const pins = block(
+			kvk,
+			':root body:not(#body-login) #header .thematiq-app-pins',
 		)
-		expect(open).toMatch(
-			/color: var\(--kvk-basis-color-accent-1-color-default\);/,
+		expect(pins).toMatch(/--thematiq-pin-current-rail: 1;/)
+		expect(pins).toMatch(
+			/--thematiq-pin-current-fill: var\(--kvk-basis-color-accent-1-bg-subtle\);/,
 		)
-		expect(open).toMatch(
-			/box-shadow: inset 0 -3px 0 var\(--kvk-basis-color-action-1-bg-default\);/,
+		expect(pins).toMatch(
+			/--thematiq-pin-current-ink: var\(--kvk-basis-color-accent-1-color-default\);/,
+		)
+		expect(pins).toMatch(/--thematiq-pin-current-rail-width: 3px;/)
+		expect(pins).toMatch(
+			/--thematiq-pin-current-rail-color: var\(--kvk-basis-color-action-1-bg-default\);/,
 		)
 	})
 
@@ -100,7 +103,7 @@ describe('the KVK top bar, its end', () => {
 			/--header-height: 75px;/,
 		)
 		expect(block(kvk, ':root body:not(#body-login) #header')).toMatch(
-			/padding-block-start: 6px;/,
+			/--thematiq-bar-inset-top: 6px;/,
 		)
 	})
 

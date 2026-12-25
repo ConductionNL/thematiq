@@ -265,6 +265,18 @@ class BrandingCaptureService {
 		}
 
 		$name = $this->directoryFor(imageKey: $imageKey) . '/' . $this->fileName(setId: $setId, imageKey: $imageKey) . '.' . $extension;
+		return $this->written(name: $name, contents: $contents);
+	}//end copyImage()
+
+	/**
+	 * Write a captured image into the app's store.
+	 *
+	 * @param string $name The app-relative path.
+	 * @param string $contents The image bytes.
+	 *
+	 * @return string|null The path written, or null when the store refuses the write.
+	 */
+	private function written(string $name, string $contents): ?string {
 		try {
 			$this->store->write(name: $name, content: $contents);
 		} catch (\Throwable $e) {
@@ -272,7 +284,7 @@ class BrandingCaptureService {
 		}
 
 		return $name;
-	}//end copyImage()
+	}//end written()
 
 	/**
 	 * The file extension of an image slot the admin filled, by its stored MIME type.

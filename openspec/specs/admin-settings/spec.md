@@ -225,7 +225,6 @@ initial-state key. `js/admin.js` MUST update the link's href when the token set 
 a set of another design system. The section heading MUST read "Thematiq", not a design system name.
 
 #### Scenario: The link opens the docs of the active design system
-@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testTheDocumentationLinkFollowsTheDesignSystem (phpunit)
 - GIVEN the active token set belongs to the `lasuite` design system
 - WHEN the settings panel renders
 - THEN the Documentation link MUST point at `https://github.com/suitenumerique/cunningham`
@@ -247,6 +246,7 @@ The admin settings MUST be implemented using vanilla PHP templates and vanilla J
 @e2e exclude no browser-observable behaviour: which template type and build tooling the page uses is an architecture rule read from the code.
 
 #### Scenario: Template is plain PHP
+@e2e exclude covered by tests/Unit/Settings/AdminPanelTemplateTest.php::testTheTemplateIsPlainPhpWithNoVueMountPoint (phpunit)
 - GIVEN the settings template at `templates/settings/admin.php`
 - WHEN the template is loaded
 - THEN it MUST use `script('nldesign', 'admin')` to load vanilla JS
@@ -255,6 +255,7 @@ The admin settings MUST be implemented using vanilla PHP templates and vanilla J
 - AND it MUST NOT use `<div id="app">` or Vue mounting points
 
 #### Scenario: XSS prevention via output escaping
+@e2e exclude covered by tests/Unit/Settings/AdminPanelTemplateTest.php::testTheTemplatePrintsNothingUnescaped and tests/Unit/Settings/AdminInitialStateTest.php::testTemplateShipsNoServerDataAttributes (phpunit)
 - GIVEN dynamic values are rendered in the template
 - WHEN server values are output into the template
 - THEN `p()` MUST be used for every individual value output (escapes HTML)
@@ -298,14 +299,12 @@ The settings panel MUST include a mount point for the token editor that allows c
 - AND the JavaScript MUST populate this element with the token editor UI on page load
 
 #### Scenario: Token editor loads override data from API
-@e2e exclude covered by tests/vitest/admin-token-editor.spec.js (vitest)
 - GIVEN the settings panel loads and JavaScript initializes
 - WHEN the token editor mounts
 - THEN it MUST call `GET /apps/nldesign/settings/overrides` to fetch the registry, tabs, and current overrides
 - AND it MUST render a tabbed interface for browsing tokens by category
 
 #### Scenario: Token editor saves changes via API
-@e2e exclude covered by tests/vitest/admin-token-editor.spec.js (vitest)
 - GIVEN the admin modifies a token value in the editor
 - WHEN the save action is triggered
 - THEN it MUST call `POST /apps/nldesign/settings/overrides` with the updated overrides map
@@ -361,7 +360,6 @@ empty string and rendering as though the server had sent nothing at all.
 - AND the `#nldesign-settings` div MUST NOT carry a `data-current-token-set` attribute
 
 #### Scenario: Active preview and icon pack source provided as initial state
-@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testActivePreviewIsPublishedWithResolvedName, ::testIconPackSourceReportsAnOverride and ::testTemplateShipsNoServerDataAttributes (phpunit)
 - GIVEN a theme preview is running for the requesting admin, or an `icon_pack` override is set
 - WHEN `lib/Settings/Admin.php` builds the form
 - THEN it MUST call `provideInitialState('activePreview', ...)` and `provideInitialState('iconPackSource', ...)`
