@@ -15,7 +15,6 @@ Defines the admin settings panel for the NL Design app. The settings panel is lo
 The admin settings panel MUST be registered in the Nextcloud Theming section with a defined priority.
 
 #### Scenario: Settings panel appears in admin area
-@e2e exclude covered by tests/Unit/Settings/AdminDelegationTest.php::testThePanelSitsInTheThemingSection (phpunit): the panel is in the theming section at priority 50
 - GIVEN the nldesign app is enabled
 - WHEN the admin navigates to Settings -> Administration -> Theming
 - THEN a "Thematiq" section MUST appear
@@ -137,20 +136,17 @@ The settings panel MUST include a preview box that shows the visual effect of th
 The settings panel MUST include a checkbox to toggle the hide slogan feature.
 
 #### Scenario: Checkbox reflects enabled state
-@e2e exclude covered by tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheHideSloganCheckboxFollowsItsSetting (phpunit)
 - GIVEN the hide slogan setting is enabled (value `'1'` in IConfig)
 - WHEN the settings panel loads
 - THEN the `#nldesign-hide-slogan` checkbox MUST be checked
 - AND the checkbox MUST have `class="checkbox"` for Nextcloud styling
 
 #### Scenario: Checkbox reflects disabled state
-@e2e exclude covered by tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheHideSloganCheckboxFollowsItsSetting (phpunit)
 - GIVEN the hide slogan setting is disabled (value `'0'` in IConfig)
 - WHEN the settings panel loads
 - THEN the `#nldesign-hide-slogan` checkbox MUST NOT be checked
 
 #### Scenario: Checkbox label text and accessibility
-@e2e exclude covered by tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheHideSloganLabelIsTranslatedAndAssociated (phpunit)
 - GIVEN the settings panel renders
 - THEN the checkbox label MUST read "Hide the Nextcloud slogan on the login page" (localized via `$l->t()`)
 - AND the label MUST have `for="nldesign-hide-slogan"` to associate with the input
@@ -172,13 +168,11 @@ MUST save at once through `POST /apps/thematiq/app-menu/defaults` with `{topBarT
 back. The change MUST be listed among the changes in this session.
 
 #### Scenario: Checkbox reflects enabled state (show Menu Labels Checkbox)
-@e2e exclude covered by tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheTopBarTitlesSwitchFollowsItsSetting (phpunit)
 - GIVEN the administrator's `menu.topBarTitles` is true
 - WHEN the settings panel loads
 - THEN "Show titles in the top bar" MUST be checked
 
 #### Scenario: Checkbox reflects disabled state (show Menu Labels Checkbox)
-@e2e exclude covered by tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheTopBarTitlesSwitchFollowsItsSetting (phpunit)
 - GIVEN no `menu.topBarTitles` is stored
 - WHEN the settings panel loads
 - THEN "Show titles in the top bar" MUST NOT be checked
@@ -214,7 +208,6 @@ The settings panel MUST include external links to relevant documentation with pr
 - AND the link text MUST read "Learn more about NL Design System" (localized) with an arrow indicator
 
 #### Scenario: Links open in new tab without security risk
-@e2e exclude covered by tests/Unit/Settings/AdminPanelTemplateTest.php::testEveryNewTabLinkIsNoopener (phpunit)
 - GIVEN the admin clicks any external link in the settings panel
 - WHEN the link opens
 - THEN `rel="noopener noreferrer"` MUST prevent the opened page from accessing `window.opener`
@@ -232,7 +225,6 @@ initial-state key. `js/admin.js` MUST update the link's href when the token set 
 a set of another design system. The section heading MUST read "Thematiq", not a design system name.
 
 #### Scenario: The link opens the docs of the active design system
-@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testTheDocumentationLinkFollowsTheDesignSystem (phpunit)
 - GIVEN the active token set belongs to the `lasuite` design system
 - WHEN the settings panel renders
 - THEN the Documentation link MUST point at `https://github.com/suitenumerique/cunningham`
@@ -307,14 +299,12 @@ The settings panel MUST include a mount point for the token editor that allows c
 - AND the JavaScript MUST populate this element with the token editor UI on page load
 
 #### Scenario: Token editor loads override data from API
-@e2e exclude covered by tests/vitest/admin-token-editor.spec.js (vitest)
 - GIVEN the settings panel loads and JavaScript initializes
 - WHEN the token editor mounts
 - THEN it MUST call `GET /apps/nldesign/settings/overrides` to fetch the registry, tabs, and current overrides
 - AND it MUST render a tabbed interface for browsing tokens by category
 
 #### Scenario: Token editor saves changes via API
-@e2e exclude covered by tests/vitest/admin-token-editor.spec.js (vitest)
 - GIVEN the admin modifies a token value in the editor
 - WHEN the save action is triggered
 - THEN it MUST call `POST /apps/nldesign/settings/overrides` with the updated overrides map
@@ -357,7 +347,6 @@ change that moves or renames the carrying element leaves the script parsing an
 empty string and rendering as though the server had sent nothing at all.
 
 #### Scenario: Token sets provided as initial state
-@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testEveryKeyTheScriptReadsIsProvided and ::testTemplateShipsNoServerDataAttributes (phpunit): tokenSets is published as initial state and the template carries no data-token-sets attribute
 - GIVEN the settings panel renders
 - WHEN `lib/Settings/Admin.php` builds the form
 - THEN it MUST call `provideInitialState('tokenSets', ...)` with the full token set array
@@ -365,14 +354,12 @@ empty string and rendering as though the server had sent nothing at all.
 - AND encoding MUST be left to the initial-state channel rather than to `p(json_encode(...))` in the template
 
 #### Scenario: Current token set provided as initial state
-@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testEveryKeyTheScriptReadsIsProvided and ::testTemplateShipsNoServerDataAttributes (phpunit): currentTokenSet is published as initial state and the template carries no data-current-token-set attribute
 - GIVEN the active token set is "amsterdam"
 - WHEN `lib/Settings/Admin.php` builds the form
 - THEN it MUST call `provideInitialState('currentTokenSet', 'amsterdam')`
 - AND the `#nldesign-settings` div MUST NOT carry a `data-current-token-set` attribute
 
 #### Scenario: Active preview and icon pack source provided as initial state
-@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testActivePreviewIsPublishedWithResolvedName, ::testIconPackSourceReportsAnOverride and ::testTemplateShipsNoServerDataAttributes (phpunit)
 - GIVEN a theme preview is running for the requesting admin, or an `icon_pack` override is set
 - WHEN `lib/Settings/Admin.php` builds the form
 - THEN it MUST call `provideInitialState('activePreview', ...)` and `provideInitialState('iconPackSource', ...)`

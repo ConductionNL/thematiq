@@ -84,4 +84,22 @@ final class ReuseLicencesTest extends TestCase {
 			actual: (new ReuseLicences())->annotations(appPath: $this->dir)
 		);
 	}//end testAnIncompleteAnnotationIsSkipped()
+	/**
+	 * An override that names the file wins; a plain annotation is the default;
+	 * `*` stays within a directory while `**` crosses directories.
+	 *
+	 * @return void
+	 */
+	public function testLicenceOfMatchesPathPatterns(): void {
+		$annotations = [
+			['paths' => ['img/*.svg'], 'licence' => 'MIT', 'override' => false],
+			['paths' => ['img/brand/**'], 'licence' => 'CC0-1.0', 'override' => true],
+		];
+		$licences = new ReuseLicences();
+
+		$this->assertSame(expected: ['licence' => 'MIT', 'stated' => false], actual: $licences->licenceOf(file: 'img/a.svg', annotations: $annotations));
+		$brand = $licences->licenceOf(file: 'img/brand/x/logo.svg', annotations: $annotations);
+		$this->assertSame(expected: ['licence' => 'CC0-1.0', 'stated' => true], actual: $brand);
+		$this->assertSame(expected: ['licence' => null, 'stated' => false], actual: $licences->licenceOf(file: 'img/sub/a.svg', annotations: $annotations));
+	}//end testLicenceOfMatchesPathPatterns()
 }//end class

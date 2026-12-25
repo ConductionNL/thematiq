@@ -17,6 +17,7 @@ body:not(#body-login) #header {
 	flex-wrap: nowrap;
 	gap: 0;
 	padding-inline: var(--thematiq-bar-inset-start, 14px) 20px;
+	padding-block-start: var(--thematiq-bar-inset-top, 0);
 }
 
 /* No wordmark and no current-app name: the app navigation carries the brand. */
@@ -32,8 +33,7 @@ body:not(#body-login) #header .header-start {
 /* Until the brand block is drawn: Nextcloud's logo, the app's name in bold,
  * a hairline, then the apps grid. The rules step back once js/header-brand.js
  * put the block in the bar (`data-thematiq-brand`) or the bar holds
- * nextcloud-vue's own brand (`.cn-brand-bar-host`). Without `:has()` the start
- * stays hidden, so never two brands. No colour is written. */
+ * nextcloud-vue's own brand (`.cn-brand-bar-host`). No `:has()`: start hidden. */
 body:not(#body-login)
 	#header:not([data-thematiq-brand]):not(:has(> .cn-brand-bar-host))
 	#nextcloud {

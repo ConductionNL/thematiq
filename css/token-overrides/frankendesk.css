@@ -60,7 +60,7 @@
    page ground below), as board Header draws it. `content` and `display` are !important for the reason brand-stripe.css
    gives: the La Suite sheets switch the header's pseudo-elements off. */
 :root body:not(#body-login) #header {
-	padding-block-start: var(--frankendesk-workplace-band-height, 4px);
+	--thematiq-bar-inset-top: var(--frankendesk-workplace-band-height, 4px);
 }
 
 :root body:not(#body-login) #header::after {
