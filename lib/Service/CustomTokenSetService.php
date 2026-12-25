@@ -170,29 +170,37 @@ class CustomTokenSetService {
 			contents: ($set->css ?? $this->validator->serialize(declarations: $set->declarations))
 		);
 
-		$theming = $this->themingFor(set: $set, id: $id);
-		$warnings = $this->contrast->check(declarations: $set->declarations);
-		$entry = $this->withOptionalFields(
-			entry: [
-				'name' => $set->displayName,
-				'description' => $this->describe(description: $set->description, displayName: $set->displayName),
-				'theming' => $theming,
-				'warnings' => $warnings,
-			],
-			optional: [
-				'version' => $set->version,
-				'importWarnings' => $set->importWarnings,
-				'designSystem' => $set->designSystem,
-				'origin' => $set->origin,
-			]
-		);
+		$entry = $this->catalogueEntry(set: $set, id: $id);
 		$this->register(id: $id, entry: $entry);
 
 		return [
 			'id' => $id,
-			'warnings' => $warnings,
+			'warnings' => $entry['warnings'],
 		];
 	}//end store()
+
+	/**
+	 * The manifest entry of a new set: its name, description, theming and
+	 * contrast warnings, plus the optional fields the set carries.
+	 *
+	 * @param NewCustomTokenSet $set The new set's fields.
+	 * @param string            $id  The reserved set id.
+	 *
+	 * @return array<string, mixed> The entry, with its contrast warnings under `warnings`.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 */
+	private function catalogueEntry(NewCustomTokenSet $set, string $id): array {
+		return $this->withOptionalFields(
+			entry: [
+				'name' => $set->displayName,
+				'description' => $this->describe(description: $set->description, displayName: $set->displayName),
+				'theming' => $this->themingFor(set: $set, id: $id),
+				'warnings' => $this->contrast->check(declarations: $set->declarations),
+			],
+			optional: ['version' => $set->version, 'importWarnings' => $set->importWarnings, 'designSystem' => $set->designSystem, 'origin' => $set->origin]
+		);
+	}//end catalogueEntry()
 
 	/**
 	 * The theming block a new set is stored with: its derived theming overlaid by the supplied one.
