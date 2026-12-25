@@ -170,24 +170,21 @@ class CustomTokenSetService {
 			contents: ($set->css ?? $this->validator->serialize(declarations: $set->declarations))
 		);
 
-		// Written before the manifest entry that points at it: `theming.logo`
-		// is validated by ThemingService against the file EXISTING, so a
-		// manifest entry naming a file that was never written would fail the
-		// sync with "Image file not found" instead of updating the logo.
-		$theming = $set->theming;
-		if ($set->logoAsset !== null) {
-			$theming = $this->withLogoAsset(theming: $theming, logo: ['id' => $id, 'asset' => $set->logoAsset]);
-		}
-
+		$theming = $this->themingFor(set: $set, id: $id);
 		$warnings = $this->contrast->check(declarations: $set->declarations);
 		$entry = $this->withOptionalFields(
 			entry: [
 				'name' => $set->displayName,
 				'description' => $this->describe(description: $set->description, displayName: $set->displayName),
-				'theming' => array_merge($this->deriveTheming(declarations: $set->declarations), $theming),
+				'theming' => $theming,
 				'warnings' => $warnings,
 			],
-			optional: ['version' => $set->version, 'importWarnings' => $set->importWarnings, 'designSystem' => $set->designSystem, 'origin' => $set->origin]
+			optional: [
+				'version' => $set->version,
+				'importWarnings' => $set->importWarnings,
+				'designSystem' => $set->designSystem,
+				'origin' => $set->origin,
+			]
 		);
 		$this->register(id: $id, entry: $entry);
 
@@ -196,6 +193,30 @@ class CustomTokenSetService {
 			'warnings' => $warnings,
 		];
 	}//end store()
+
+	/**
+	 * The theming block a new set is stored with: its derived theming overlaid by the supplied one.
+	 *
+	 * The logo asset is written here, before the manifest entry that points at it:
+	 * `theming.logo` is validated by ThemingService against the file EXISTING, so a
+	 * manifest entry naming a file that was never written would fail the sync with
+	 * "Image file not found" instead of updating the logo.
+	 *
+	 * @param NewCustomTokenSet $set The new set.
+	 * @param string $id The set id.
+	 *
+	 * @return array<string, mixed> The theming block.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 */
+	private function themingFor(NewCustomTokenSet $set, string $id): array {
+		$theming = $set->theming;
+		if ($set->logoAsset !== null) {
+			$theming = $this->withLogoAsset(theming: $theming, logo: ['id' => $id, 'asset' => $set->logoAsset]);
+		}
+
+		return array_merge($this->deriveTheming(declarations: $set->declarations), $theming);
+	}//end themingFor()
 
 	/**
 	 * The id a new set of this name gets, refused when the name slugs to nothing or is taken.
@@ -407,6 +428,29 @@ class CustomTokenSetService {
 			return false;
 		}
 
+		$removed = $this->removeStoredSet(id: $id);
+
+		$this->darkPalette->deleteDarkVariant(setId: $id);
+		$this->deleteLogoAsset(id: $id);
+
+		$active = $this->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud');
+		if ($active === $id) {
+			$this->config->setAppValue(Application::APP_ID, 'token_set', 'nextcloud');
+		}
+
+		return $removed;
+	}//end delete()
+
+	/**
+	 * Remove a set's CSS file and manifest entry.
+	 *
+	 * @param string $id The custom set id.
+	 *
+	 * @return bool True when either was present.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 */
+	private function removeStoredSet(string $id): bool {
 		$name = $this->getCssPath(id: $id);
 		$removed = false;
 
@@ -422,16 +466,8 @@ class CustomTokenSetService {
 			$removed = true;
 		}
 
-		$this->darkPalette->deleteDarkVariant(setId: $id);
-		$this->deleteLogoAsset(id: $id);
-
-		$active = $this->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud');
-		if ($active === $id) {
-			$this->config->setAppValue(Application::APP_ID, 'token_set', 'nextcloud');
-		}
-
 		return $removed;
-	}//end delete()
+	}//end removeStoredSet()
 
 	/**
 	 * List stored custom sets that still have a backing CSS file.

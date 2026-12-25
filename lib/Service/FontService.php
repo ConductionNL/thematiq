@@ -388,20 +388,11 @@ class FontService {
 		}
 
 		$manifest = $this->getManifest();
-		$removed = false;
+		$removed = isset($manifest[$id]);
+		unset($manifest[$id]);
 
-		if (isset($manifest[$id]) === true) {
-			unset($manifest[$id]);
-			$removed = true;
-		}
-
-		try {
-			$this->getFolder()->getFile($id . '.woff2')->delete();
-			$removed = true;
-		} catch (NotFoundException|NotPermittedException $e) {
-			// Nothing to remove on disk — the manifest entry (if any) is
-			// still removed above; the manifest is the gate, not the file.
-		}
+		// The manifest is the gate, not the file: a missing file still lets the entry go.
+		$removed = ($this->deleteFile(id: $id) === true || $removed === true);
 
 		if ($removed === true) {
 			$this->saveManifest(manifest: $manifest);
@@ -410,6 +401,23 @@ class FontService {
 
 		return $removed;
 	}//end delete()
+
+	/**
+	 * Delete a font's appdata file.
+	 *
+	 * @param string $id The (shape-validated) font id.
+	 *
+	 * @return bool True when a file was removed, false when there was none or it could not be removed.
+	 */
+	private function deleteFile(string $id): bool {
+		try {
+			$this->getFolder()->getFile($id . '.woff2')->delete();
+		} catch (NotFoundException|NotPermittedException $e) {
+			return false;
+		}
+
+		return true;
+	}//end deleteFile()
 
 	/**
 	 * Resolve the stored font file for an id, gated purely by the manifest.

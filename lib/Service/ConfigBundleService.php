@@ -736,12 +736,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 	private function apply(array $resolved): void {
 		$this->applyConfig(config: $resolved['config']);
 
-		$footer = $resolved['emailFooter'];
-		$this->branding->emailThemingService->setFooterConfig(
-			orgName: $footer['orgName'],
-			accessibilityUrl: $footer['accessibilityUrl'],
-			privacyUrl: $footer['privacyUrl']
-		);
+		$this->applyEmailFooter(footer: $resolved['emailFooter']);
 
 		// Own tokens first: the overrides file written next renders them.
 		$this->sections->lifecycle?->apply(resolved: ($resolved['lifecycle'] ?? null));
@@ -751,14 +746,45 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 		);
 		$this->sections->customTokenSets->apply(resolved: $resolved['customTokenSets']);
 
-		if ($resolved['scheduledSwitches'] !== null) {
-			$this->tokenSources->scheduledSwitches->save(
-				entries: $this->tokenSources->scheduledSwitches->mergeImported(imported: $resolved['scheduledSwitches'], now: time())
-			);
-		}
+		$this->applyScheduledSwitches(imported: $resolved['scheduledSwitches']);
 
 		$this->sections->extraSections->apply(resolved: $resolved['extra']);
 
 		// CustomFonts is deliberately never applied — see class docblock.
 	}//end apply()
+
+	/**
+	 * Write the email footer section.
+	 *
+	 * @param array<string, mixed> $footer The validated footer section.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md
+	 */
+	private function applyEmailFooter(array $footer): void {
+		$this->branding->emailThemingService->setFooterConfig(
+			orgName: $footer['orgName'],
+			accessibilityUrl: $footer['accessibilityUrl'],
+			privacyUrl: $footer['privacyUrl']
+		);
+	}//end applyEmailFooter()
+
+	/**
+	 * Merge the imported scheduled switches into the stored ones; a bundle without the section changes nothing.
+	 *
+	 * @param array<int, array<string, mixed>>|null $imported The validated section, or null.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md
+	 */
+	private function applyScheduledSwitches(?array $imported): void {
+		if ($imported === null) {
+			return;
+		}
+
+		$switches = $this->tokenSources->scheduledSwitches;
+		$switches->save(entries: $switches->mergeImported(imported: $imported, now: time()));
+	}//end applyScheduledSwitches()
 }//end class
