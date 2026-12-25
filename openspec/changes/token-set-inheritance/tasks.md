@@ -12,6 +12,13 @@
 - [x] 3.1b Contrast audit (report, portal cascade) resolves the chain through ManifestTokenSetChain, shared with the dark generator
 - [x] 3.1a2 Vocabulary audit (`TokenSetVocabularyAuditService`) and frankendesk's spec judge the resolved chain; frankendesk's file drops the 3 tokens that repeated lasuite's value (header and nav fills stay: the converter repair reads the set's own file)
 - [ ] 3.1 Browser/axe proof for frankendesk (needs a Nextcloud stack)
+  - 2026-12-24 run (NC 35.0.4, sqlite, php -S, thematiq main 09dfca5; Files, Talk, Notes, Tables, Calendar, Deck, Tasks, Contacts; no Mail), `npm run test:core-apps -- --sets frankendesk`, baseline nextcloud: axe adds nothing on any page. Not ticked, frankendesk still adds:
+    - Talk conversation and its sidebar/dialog/call-menu pages: the conversation top-bar buttons are clipped by and covered by the header (`.app-menu__trigger`, `.header-center`); two sidebar tab labels clipped (109px of 122px).
+    - Notes list/edit: the note's actions trigger is covered by `.save-status`.
+    - Deck board: two icon-only triggers 40x34, not square.
+    - Guest 404, invalid-share and call-link pages, dark only (light passes).
+    - Calendar week/event time out under both sets (environment, not the set).
+  - Before this run the first-run wizard held the focus on every page and every page reported a missing search focus ring; `seed:core-apps` now marks the wizard seen.
 - [ ] 3.2 Dark palette generator derives workspace surface and status tints (second PR)
   - [x] 3.2a Workspace and page: a set whose theming background equals its literal workspace colour, and whose derived dark workspace is not below Nextcloud's dark cards, gets #121315 for the workspace and `--color-background-plain` (main text on it); the hand patches in 7 override files go
   - [x] 3.2b Status tints: `DarkPaletteService::withStatusTints()` darkens each `--nl-color-<hue>-light` (lightness only) until the badge text, the hue mixed 65% into the dark ink and the set's own pill text, reads at AA; a tint in the set's own dark block is kept; the purple, teal (and warmtepompacademie's blue) patches in 6 override files go
