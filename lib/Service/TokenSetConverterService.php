@@ -632,20 +632,37 @@ class TokenSetConverterService {
 		$layers = (new ThematiqExportLayers())->split(declarations: $declarations, slug: $run->slug, report: $report);
 		$source = $run->source();
 		$counts = $this->countActions(report: $report);
-		$theming = $this->colourTheming(semantic: [], manifest: $this->exportManifest(layers: $layers));
 
 		return [
 			'css' => $this->buildCss(layers: $layers, source: $source, inputKind: 'B', counts: $counts),
 			'imported' => count($declarations),
-			'manifestEntry' => $this->buildManifestEntry(source: $source, theming: $theming),
-			'report' => $report,
+		] + $this->thematiqExportTail(layers: $layers, outcome: ['source' => $source, 'report' => $report, 'counts' => $counts]);
+	}//end thematiqExportResult()
+
+	/**
+	 * The rest of a thematiq export's result, after its CSS and import count: the manifest
+	 * entry, the report and counts, and the warnings and errors of the run.
+	 *
+	 * @param array<string, mixed>                                                                         $layers  The split layers.
+	 * @param array{source: array<string, mixed>, report: array<int, ReportEntry>, counts: array<string, int>} $outcome Source, report, counts.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/token-set-dtcg-export/spec.md#requirement-a-thematiq-round-trip-is-exact
+	 */
+	private function thematiqExportTail(array $layers, array $outcome): array {
+		$theming = $this->colourTheming(semantic: [], manifest: $this->exportManifest(layers: $layers));
+
+		return [
+			'manifestEntry' => $this->buildManifestEntry(source: $outcome['source'], theming: $theming),
+			'report' => $outcome['report'],
 			'inputKind' => 'B',
-			'counts' => $counts,
+			'counts' => $outcome['counts'],
 			'logoAsset' => null,
 			'importWarnings' => $this->importWarnings,
 			'errors' => $this->mapperErrors,
 		];
-	}//end thematiqExportResult()
+	}//end thematiqExportTail()
 
 	/**
 	 * The declarations with the OpenProject plugin's menu colour as the navigation colour.
