@@ -133,6 +133,24 @@ class ConfigImportTest extends TestCase {
 	}//end testDryRunCallsServiceWithDryRunTrueAndExitsZero()
 
 	/**
+	 * The command takes the bundle file as a required argument and `--dry-run` as a switch without a value.
+	 *
+	 * @return void
+	 */
+	public function testTheFileIsRequiredAndDryRunIsASwitch(): void {
+		$command = new ConfigImport(
+			service: $this->service,
+			packages: $this->createMock(originalClassName: BrandingPackageService::class),
+			audit: $this->audit
+		);
+
+		$definition = $command->getDefinition();
+
+		$this->assertTrue(condition: $definition->getArgument(name: 'file')->isRequired());
+		$this->assertFalse(condition: $definition->getOption(name: 'dry-run')->acceptValue());
+	}//end testTheFileIsRequiredAndDryRunIsASwitch()
+
+	/**
 	 * A validation failure prints the full error listing and exits non-zero.
 	 *
 	 * @return void

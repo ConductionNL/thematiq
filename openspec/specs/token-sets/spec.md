@@ -17,7 +17,6 @@ Token sets are organization-specific CSS files that override default Rijkshuisst
 The app MUST discover available token sets by scanning the `css/tokens/` directory for CSS files and merging metadata from `token-sets.json` for shipped sets and from the `custom_token_sets` appconfig manifest for uploaded sets (files matching `custom-*.css`).
 
 #### Scenario: Token sets discovered from filesystem
-@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testEveryCssFileBecomesASetWithTheFourFields (phpunit)
 - GIVEN the nldesign app is installed
 - AND the `css/tokens/` directory contains CSS files (e.g. `rijkshuisstijl.css`, `amsterdam.css`)
 - WHEN `TokenSetService::getAvailableTokenSets()` is called
@@ -26,7 +25,6 @@ The app MUST discover available token sets by scanning the `css/tokens/` directo
 - AND each entry MUST have a `name`, `description`, and `design_system` field
 
 #### Scenario: Metadata merged from manifest
-@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testShippedManifestSuppliesTheMetadataAndTheDesignSystemDefault (phpunit)
 - GIVEN `token-sets.json` exists and contains an entry with `id: "amsterdam"`
 - AND `css/tokens/amsterdam.css` exists on the filesystem
 - WHEN the available token sets are retrieved
@@ -36,7 +34,6 @@ The app MUST discover available token sets by scanning the `css/tokens/` directo
 - AND if the manifest entry has a `theming` object, it MUST be included in the response
 
 #### Scenario: Custom set metadata merged from appconfig manifest
-@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testCustomFileWithManifestCarriesMetadata and ::testAnUndescribedFileGetsTheGeneratedNameDescriptionAndDesignSystem (phpunit)
 - GIVEN `css/tokens/custom-gemeente-voorbeeld.css` exists
 - AND the `custom_token_sets` appconfig manifest contains an entry for `custom-gemeente-voorbeeld` with name "Gemeente Voorbeeld" and a `theming` object
 - WHEN the available token sets are retrieved
@@ -44,7 +41,6 @@ The app MUST discover available token sets by scanning the `css/tokens/` directo
 - AND the entry MUST be marked as custom (`custom: true`) so the dropdown can label it
 
 #### Scenario: CSS file exists without manifest entry
-@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testAnUndescribedFileGetsTheGeneratedNameDescriptionAndDesignSystem (phpunit)
 - GIVEN a file `css/tokens/custom-org.css` exists
 - AND neither `token-sets.json` nor the `custom_token_sets` appconfig manifest contains an entry with `id: "custom-org"`
 - WHEN the available token sets are retrieved
@@ -69,7 +65,6 @@ The app MUST discover available token sets by scanning the `css/tokens/` directo
 - AND the collision MUST be logged at warning level
 
 #### Scenario: Token sets sorted alphabetically
-@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testAlphabeticalSortSpansBothGroups (phpunit)
 - GIVEN multiple token sets are discovered, shipped and custom
 - WHEN the list is returned
 - THEN the token sets MUST be sorted alphabetically by `name` (case-insensitive via `strcasecmp`) across both groups
@@ -79,7 +74,6 @@ The app MUST discover available token sets by scanning the `css/tokens/` directo
 The `token-sets.json` manifest MUST follow a defined schema for each entry.
 
 #### Scenario: Manifest entry with full metadata
-@e2e exclude covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testEveryManifestEntryHasItsFileAndItsFields (phpunit)
 
 - GIVEN a manifest entry for an organization
 - WHEN the entry is valid
@@ -93,7 +87,6 @@ The `token-sets.json` manifest MUST follow a defined schema for each entry.
   `logo_dark` (relative path to a dark-surface logo variant within `img/logos/`)
 
 #### Scenario: Dark logo metadata passed through
-@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testTheDarkLogoPathPassesThroughAndIsOmittedWhenAbsent (phpunit)
 
 - GIVEN a manifest entry whose `theming` object contains
   `logo_dark: "img/logos/rijkshuisstijl-dark.svg"`
@@ -184,14 +177,12 @@ The active token set MUST be stored in Nextcloud's `IConfig` and default to `nex
 The app MUST validate that a token set is valid (exists on filesystem, no path traversal) before accepting it as the active set.
 
 #### Scenario: Valid token set selected
-@e2e exclude covered by tests/Unit/Service/ActiveTokenSetServiceTest.php::testSwitchStoresAuditsAndReturnsThePreviousSet (phpunit)
 - GIVEN `css/tokens/utrecht.css` exists on the filesystem
 - WHEN `setTokenSet("utrecht")` is called
 - THEN `isValidTokenSet("utrecht")` MUST return `true`
 - AND the token set MUST be stored in IConfig
 
 #### Scenario: Invalid token set rejected
-@e2e exclude covered by tests/Unit/Controller/SettingsControllerTest.php::testSetTokenSetAnswers and tests/Unit/Service/ActiveTokenSetServiceTest.php::testInvalidSetWritesNothing (phpunit)
 - GIVEN `css/tokens/nonexistent.css` does NOT exist
 - WHEN `setTokenSet("nonexistent")` is called
 - THEN `isValidTokenSet("nonexistent")` MUST return `false`
@@ -199,21 +190,18 @@ The app MUST validate that a token set is valid (exists on filesystem, no path t
 - AND IConfig MUST NOT be updated
 
 #### Scenario: Path traversal with forward slash prevented
-@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testAnIdThatLeavesTheTokensDirectoryIsNoSet (phpunit)
 - GIVEN a malicious token set id containing `/` (e.g., "../../etc/passwd")
 - WHEN `isValidTokenSet()` is called
 - THEN `str_contains($tokenSetId, '/')` MUST return `true`
 - AND the method MUST return `false` immediately without filesystem access
 
 #### Scenario: Path traversal with dot-dot prevented
-@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testAnIdThatLeavesTheTokensDirectoryIsNoSet (phpunit)
 - GIVEN a malicious token set id containing `..` (e.g., "..%2F..%2Fetc%2Fpasswd")
 - WHEN `isValidTokenSet()` is called
 - THEN `str_contains($tokenSetId, '..')` MUST return `true`
 - AND the method MUST return `false` immediately
 
 #### Scenario: Validation checks actual file existence
-@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testAnIdThatLeavesTheTokensDirectoryIsNoSet (phpunit)
 - GIVEN the id passes path traversal checks
 - WHEN `isValidTokenSet()` continues
 - THEN it MUST construct the path `{appPath}/css/tokens/{tokenSetId}.css`
@@ -309,14 +297,12 @@ The app MUST expose admin-only API endpoints for listing, getting, and setting t
 - AND token sets with theming metadata MUST include the `theming` object
 
 #### Scenario: Get current token set
-@e2e exclude covered by tests/Unit/CapabilitiesTest.php::testFullPayloadShapeForShippedSet and ::testDefaultConfigNoTokenSet (phpunit)
 - GIVEN the admin is authenticated
 - WHEN the public capability is read
 - THEN `nldesign.tokenSet.id` MUST be the current set id, the same id the admin dropdown shows
 - AND the default MUST be `"nextcloud"` if not configured
 
 #### Scenario: Set active token set
-@e2e exclude covered by tests/Unit/Controller/SettingsControllerTest.php::testSetTokenSetAnswers and tests/Unit/Service/ActiveTokenSetServiceTest.php::testSwitchStoresAuditsAndReturnsThePreviousSet (phpunit)
 - GIVEN the admin is authenticated
 - AND the token set `denhaag` exists
 - WHEN `POST /apps/nldesign/settings/tokenset` is called with `tokenSet=denhaag`
@@ -324,14 +310,12 @@ The app MUST expose admin-only API endpoints for listing, getting, and setting t
 - AND the active token set MUST be updated in IConfig
 
 #### Scenario: Set invalid token set returns error
-@e2e exclude covered by tests/Unit/Controller/SettingsControllerTest.php::testSetTokenSetAnswers (phpunit)
 - GIVEN the admin is authenticated
 - AND the token set `nonexistent` does NOT exist
 - WHEN `POST /apps/nldesign/settings/tokenset` is called with `tokenSet=nonexistent`
 - THEN the response MUST be HTTP 400 with `{"error": "Invalid token set"}`
 
 #### Scenario: Non-admin access denied
-@e2e exclude covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheTokenSetEndpointsAreAdminOnly (phpunit: the delegated admin setting is the only door)
 - GIVEN a non-admin user is authenticated
 - WHEN any `/settings/tokenset` or `/settings/tokensets` endpoint is called
 - THEN the request MUST be rejected by the `@AuthorizedAdminSetting(settings=OCA\Thematiq\Settings\Admin)` annotation
@@ -343,7 +327,6 @@ sets, plus the `lasuite` set for European sovereign-workplace (MijnBureau/EDIC) 
 additionally ship the published Cunningham blue base as a `cunningham` set.
 
 #### Scenario: All required token sets present
-@e2e exclude covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheRequiredSetsAreShipped (phpunit)
 
 - GIVEN the nldesign app is installed
 - WHEN the `css/tokens/` directory is scanned
@@ -352,7 +335,6 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
 - AND the total number MUST be at least 40
 
 #### Scenario: Token set count matches manifest
-@e2e exclude covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testEveryManifestEntryHasItsFileAndItsFields (phpunit)
 
 - GIVEN the `token-sets.json` manifest lists N entries
 - WHEN the `css/tokens/` directory is scanned
@@ -361,7 +343,6 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
   manifest entries receive auto-generated names)
 
 #### Scenario: Token sets include major Dutch municipalities
-@e2e exclude covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheRequiredSetsAreShipped (phpunit)
 
 - GIVEN the available token sets
 - THEN they MUST include: amsterdam, rotterdam, denhaag, utrecht, groningen, nijmegen, leiden,
@@ -369,7 +350,6 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
 - AND they MUST include government organizations: rijkshuisstijl, duo, vng
 
 #### Scenario: La Suite set manifest entry
-@e2e exclude covered by tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testTheLaSuiteEntryPinsTheVioletAndHasNoLogo (phpunit)
 
 - GIVEN the `token-sets.json` manifest
 - WHEN the `lasuite` entry is read
@@ -380,7 +360,6 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
   stays empty for trademark reasons)
 
 #### Scenario: La Suite token set file is a standard Layer-3 set
-@e2e exclude covered by tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testTheLaSuiteFileDeclaresOnlyNldesignPropertiesOnRoot (phpunit)
 
 - GIVEN `css/tokens/lasuite.css`
 - WHEN it is loaded after the lasuite design system bundle
@@ -389,7 +368,6 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
 - AND undefined tokens MUST fall through to the lasuite bridge/defaults values
 
 #### Scenario: Cunningham blue-base set manifest entry (optional sibling)
-@e2e exclude covered by tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testTheCunninghamEntryPinsTheBlueBaseAndHasNoLogo and ::testTheCunninghamFileIsALayerThreeSetMatchingItsManifest (phpunit)
 
 - GIVEN the app ships the optional `cunningham` sibling set
 - WHEN the `cunningham` entry in `token-sets.json` is read
@@ -430,7 +408,6 @@ Each token set MUST be associated with a design system that determines which CSS
 The app MUST provide an endpoint for previewing the resolved CSS values of a token set without applying it.
 
 #### Scenario: Valid token set preview
-@e2e exclude covered by tests/Unit/Controller/SettingsControllerEndpointsTest.php::testAKnownPreviewEchoesTheIdWithTheResolvedMap (phpunit)
 - GIVEN the admin is authenticated
 - AND the token set "amsterdam" exists
 - WHEN `GET /apps/nldesign/settings/tokenset-preview/amsterdam` is called
@@ -438,7 +415,6 @@ The app MUST provide an endpoint for previewing the resolved CSS values of a tok
 - AND `resolved` MUST contain the CSS variable values that would result from applying this token set
 
 #### Scenario: Invalid token set preview returns 404
-@e2e exclude covered by tests/Unit/Controller/SettingsControllerEndpointsTest.php::testAnUnknownPreviewIs404AndResolvesNothing (phpunit)
 - GIVEN the admin is authenticated
 - AND the token set "nonexistent" does NOT exist
 - WHEN `GET /apps/nldesign/settings/tokenset-preview/nonexistent` is called
@@ -479,22 +455,18 @@ The `TokenSetService` MUST be a clean service class with `IAppManager` as its on
 Token set management endpoints MUST be registered in the route configuration.
 
 #### Scenario: List token sets route
-@e2e exclude covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheTokenSetRoutesAreMapped (phpunit)
 - GIVEN the routes configuration in `appinfo/routes.php`
 - THEN `GET /settings/tokensets` MUST be mapped to `settings#getAvailableTokenSets`
 
 #### Scenario: No separate read route for the active token set
-@e2e exclude covered by tests/Unit/AppInfo/NoTokenSetReadRouteTest.php::testOnlyThePostIsRegistered (phpunit)
 - GIVEN the routes configuration
 - THEN `GET /settings/tokenset` MUST NOT be registered: the admin page reads the active set from initial state, and scripts read it from the public capability (`nldesign.tokenSet.id`)
 
 #### Scenario: Set active token set route
-@e2e exclude covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheTokenSetRoutesAreMapped (phpunit)
 - GIVEN the routes configuration
 - THEN `POST /settings/tokenset` MUST be mapped to `settings#setTokenSet`
 
 #### Scenario: Token set preview route
-@e2e exclude covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheTokenSetRoutesAreMapped (phpunit)
 - GIVEN the routes configuration
 - THEN `GET /settings/tokenset-preview/{tokenSetId}` MUST be mapped to `settings#getTokenSetPreview`
 
@@ -508,8 +480,6 @@ The number of `--utrecht-*` component tokens a set declares MUST NOT affect sele
 Narrowing a picker MUST NOT be able to change what an instance is doing, so three ids survive both conditions.
 
 #### Scenario: Every named shipped set the audit passes is offered
-
-@e2e exclude covered by tests/Unit/Service/TokenSetServiceSelectableTest.php::testEveryNamedShippedSetTheAuditPassesIsOfferedOnTheRealCatalogue (phpunit)
 
 - GIVEN an instance running the stock set
 - AND `tests/Unit/fixtures/token-set-vocabulary-allowlist.json` reports no incomplete set
@@ -532,7 +502,6 @@ Narrowing a picker MUST NOT be able to change what an instance is doing, so thre
 - BECAUSE the bridge resolves 42 of its 84 declarations from `--nldesign-*` tokens the set declares, 38 from non-colour literals and 3 from a colour literal, so the set's own brand colours reach its components
 
 #### Scenario: The active set is always selectable
-@e2e exclude covered by tests/Unit/Service/TokenSetServiceSelectableTest.php::testTheActiveSetIsAlwaysSelectable (phpunit)
 
 - GIVEN the instance is running a set the two conditions would otherwise drop
 - WHEN the dropdown is built
@@ -540,14 +509,12 @@ Narrowing a picker MUST NOT be able to change what an instance is doing, so thre
 - BECAUSE dropping it would render the panel with no option selected, and the first save would silently re-theme the instance to whatever happened to come first
 
 #### Scenario: A set a group mapping points at is always selectable
-@e2e exclude covered by tests/Unit/Service/TokenSetServiceSelectableTest.php::testASetUsedByAGroupMappingIsSelectable (phpunit)
 - GIVEN a per-group mapping assigns a token set to a group
 - WHEN the dropdown is built
 - THEN that set MUST still be offered
 - BECAUSE the group picker is fed from this same list, and a group's theme would disappear from the UI while still being applied
 
 #### Scenario: An imported set is always selectable
-@e2e exclude covered by tests/Unit/Service/TokenSetSelectionPolicyTest.php::testTheThreeSurvivorsOutrankBothConditions (phpunit)
 - GIVEN an admin has imported a `custom-*` set
 - WHEN the dropdown is built
 - THEN that set MUST be offered unconditionally

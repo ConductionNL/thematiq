@@ -352,20 +352,30 @@ class GroupThemingService implements GroupThemingServiceInterface {
 		// is read on every request: it changes without bumping the mapping
 		// generation, and a cached default kept a user in no mapped group on
 		// the previous set until the TTL ran out.
-		$generation = $this->getGeneration();
-		$cacheKey = sprintf('resolve:%s:%d', $user->getUID(), $generation);
+		return $this->matchOrDefault(matched: $this->cachedMatch(user: $user, mapping: $mapping));
+	}//end resolveForUser()
 
+	/**
+	 * The mapped token set of the user's first matching group, '' for none, cached per mapping generation.
+	 *
+	 * @param IUser $user The requesting user.
+	 * @param array<int, array<string, mixed>> $mapping The group mapping, not empty.
+	 *
+	 * @return string The matched token set, or ''.
+	 */
+	private function cachedMatch($user, array $mapping): string {
+		$cacheKey = sprintf('resolve:%s:%d', $user->getUID(), $this->getGeneration());
 		$cached = $this->cache->get(key: $cacheKey);
 		if (is_string($cached) === true) {
-			return $this->matchOrDefault(matched: $cached);
+			return $cached;
 		}
 
 		$userGroupIds = $this->groupManager->getUserGroupIds(user: $user);
 		$matched = ($this->matchFirstEntry(mapping: $mapping, userGroupIds: $userGroupIds) ?? '');
 		$this->cache->set(key: $cacheKey, value: $matched, ttl: self::CACHE_TTL);
 
-		return $this->matchOrDefault(matched: $matched);
-	}//end resolveForUser()
+		return $matched;
+	}//end cachedMatch()
 
 	/**
 	 * A group match, or the instance default when there is none ('').

@@ -563,12 +563,7 @@ class CssInjectionService {
 		// which is also where the admin page appends them on a toggle.
 		$this->emitLayerWhen(setting: 'hide_slogan', file: 'hide-slogan');
 
-		// Nextcloud's own menu labels, with Show titles in the top bar on and no workplace apps
-		// menu on the page: its .app-item__label rules would reach the workplace menu too.
-		$topBarTitles = new AppMenuTopBarTitles(config: $this->context->config);
-		if ($topBarTitles->isOn() === true && $topBarTitles->workplaceMenu(sheets: $this->layoutOptions->stylesheets(tokenSet: $tokenSet)) === false) {
-			$this->emitStylesheetLink(url: $this->staticLayerUrl(file: 'show-menu-labels'));
-		}
+		$this->emitMenuLabelsWhenOn(tokenSet: $tokenSet);
 
 		$resolved = $this->layoutOptions->resolved(tokenSet: $tokenSet);
 		$sheets = new LayoutStylesheets();
@@ -586,6 +581,25 @@ class CssInjectionService {
 		// or a stored value would beat the lock.
 		$this->emitLayerWhen(setting: 'primary_drives_components', file: 'primary-lock');
 	}//end injectConditionalStyles()
+
+	/**
+	 * Link Nextcloud's own menu labels when Show titles in the top bar is on.
+	 *
+	 * Skipped when the page carries a workplace apps menu: the `.app-item__label`
+	 * rules would reach that menu too.
+	 *
+	 * @param string $tokenSet The token set this page renders with.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/menu-labels/spec.md
+	 */
+	private function emitMenuLabelsWhenOn(string $tokenSet): void {
+		$topBarTitles = new AppMenuTopBarTitles(config: $this->context->config);
+		if ($topBarTitles->isOn() === true && $topBarTitles->workplaceMenu(sheets: $this->layoutOptions->stylesheets(tokenSet: $tokenSet)) === false) {
+			$this->emitStylesheetLink(url: $this->staticLayerUrl(file: 'show-menu-labels'));
+		}
+	}//end emitMenuLabelsWhenOn()
 
 	/**
 	 * Link a static layer stylesheet, when its setting is on.

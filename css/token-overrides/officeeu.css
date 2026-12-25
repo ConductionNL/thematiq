@@ -1045,14 +1045,14 @@ body#body-login .input-field__input:focus-visible,
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-brand__caption {
-	color: var(--thematiq-bar-muted) !important;
-	font-size: 12px;
+	--thematiq-brand-caption-color: var(--thematiq-bar-muted);
+	--thematiq-brand-caption-size: 12px;
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-brand__name {
-	color: var(--officeeu-bar-ink) !important;
-	font-size: 17px;
-	font-weight: 700;
+	--thematiq-brand-name-color: var(--officeeu-bar-ink);
+	--thematiq-brand-name-size: 17px;
+	--thematiq-brand-name-weight: 700;
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-brand__divider,
@@ -1062,6 +1062,14 @@ body#body-login .input-field__input:focus-visible,
 
 /* The pins with their names; the open app raised with the yellow tag line. */
 :root body:not(#body-login) #header:not(#x) .thematiq-app-pins {
+	--thematiq-pin-current-rail: 1;
+	--thematiq-pin-current-radius: 8px 8px 0 0;
+	--thematiq-pin-current-fill: var(--thematiq-bar-raised);
+	--thematiq-pin-current-ink: var(--officeeu-bar-ink);
+	--thematiq-pin-current-weight: 600;
+	--thematiq-pin-current-rail-width: 3px;
+	--thematiq-pin-current-rail-color: var(--officeeu-bar-tag);
+
 	gap: 8px;
 }
 
@@ -1105,11 +1113,8 @@ body#body-login .input-field__input:focus-visible,
 	body:not(#body-login)
 	#header:not(#x)
 	.thematiq-app-pins__pin[aria-current='page'] {
-	border-radius: 8px 8px 0 0;
-	background: var(--thematiq-bar-raised);
-	box-shadow: inset 0 -3px 0 var(--officeeu-bar-tag);
+	/* The nldesign rule `#header a` paints every header link with this token, !important. */
 	--nldesign-component-header-color: var(--officeeu-bar-ink);
-	color: var(--officeeu-bar-ink);
 }
 
 /* Create: the one blue round button. */
@@ -1422,10 +1427,12 @@ body#body-login .input-field__input:focus-visible,
 }
 
 :root body#body-login .guest-box .thematiq-login-intro__title {
+	--thematiq-login-title-font-size: 24px;
+	--thematiq-login-title-font-weight: 600;
+	--thematiq-login-title-line-height: 32px;
+
+	/* Brand: the title in navy. */
 	color: var(--officeeu-color-navy) !important;
-	font-size: 24px !important;
-	font-weight: 600 !important;
-	line-height: 32px !important;
 }
 
 :root body#body-login .thematiq-login-intro__subtitle {
@@ -1442,7 +1449,8 @@ body#body-login .input-field__input:focus-visible,
 }
 
 :root body#body-login .login-form .input-field__input {
-	border-radius: 8px !important;
+	--thematiq-login-field-radius: 8px;
+
 	color: var(--officeeu-color-ink);
 	font-size: 15px;
 }
@@ -1458,9 +1466,9 @@ body#body-login .input-field__input:focus-visible,
 }
 
 :root body#body-login .login-form button[type='submit'] {
-	border-radius: 8px !important;
-	font-size: 16px !important;
-	font-weight: 600 !important;
+	--thematiq-login-button-radius: 8px;
+	--thematiq-login-button-font-size: 16px;
+	--thematiq-login-button-font-weight: 600;
 }
 
 :root body#body-login .login-box__wrapper > #lost-password {

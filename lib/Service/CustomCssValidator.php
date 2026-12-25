@@ -315,25 +315,39 @@ class CustomCssValidator {
 		$length = strlen($css);
 
 		for ($i = 0; $i < $length; $i++) {
-			$char = $css[$i];
-
-			if ($this->opensCommentAt(css: $css, index: $i) === true) {
-				$i = $this->skipComment(css: $css, start: $i);
+			$skipped = $this->skipOpaque(css: $css, index: $i);
+			if ($skipped !== null) {
+				$i = $skipped;
 				continue;
 			}
 
-			if ($this->isQuote(char: $char) === true) {
-				$i = $this->skipQuoted(css: $css, start: $i);
-				continue;
+			if ($this->isBrace(char: $css[$i]) === true) {
+				$braces[] = $css[$i];
 			}
-
-			if ($this->isBrace(char: $char) === true) {
-				$braces[] = $char;
-			}
-		}//end for
+		}
 
 		return $braces;
 	}//end structuralBraces()
+
+	/**
+	 * Step over a comment or quoted string that starts at an index.
+	 *
+	 * @param string $css   The CSS being scanned.
+	 * @param int    $index The index to look at.
+	 *
+	 * @return int|null The index of its last character, or null when neither starts there.
+	 */
+	private function skipOpaque(string $css, int $index): ?int {
+		if ($this->opensCommentAt(css: $css, index: $index) === true) {
+			return $this->skipComment(css: $css, start: $index);
+		}
+
+		if ($this->isQuote(char: $css[$index]) === true) {
+			return $this->skipQuoted(css: $css, start: $index);
+		}
+
+		return null;
+	}//end skipOpaque()
 
 	/**
 	 * Report whether a character opens a quoted string.

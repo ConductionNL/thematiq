@@ -18,6 +18,7 @@ light layer. Values `ContrastService::parseColor()` cannot parse MUST be skipped
 @e2e exclude colour-derivation arithmetic — hue preservation, per-class lightness inversion, non-colour pass-through and unparseable-value skipping are assertions about computed values, not about anything a page renders; proven by tests/Unit/Service/DarkPaletteServiceTest.php (testHuePreservedForBackgroundToken, testLightBackgroundDerivesToDarkLightness, testDarkTextDerivesToLightLightness, testNonColorTokensPassThroughUntouched, testUnparseableValuesAreSkipped, testRgbCompanionsMatchDerivedBase).
 
 #### Scenario: Hue is preserved
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testHuePreservedForBackgroundToken (phpunit)
 
 - GIVEN the `rijkshuisstijl` set with `--nldesign-color-primary: #154273`
 - WHEN `DarkPaletteService` derives the dark palette
@@ -25,6 +26,7 @@ light layer. Values `ContrastService::parseColor()` cannot parse MUST be skipped
 - AND `--nldesign-color-primary` MUST remain recognisably the organisation's blue
 
 #### Scenario: Lightness scale is inverted per token class
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testLightBackgroundDerivesToDarkLightness and ::testDarkTextDerivesToLightLightness (phpunit)
 
 - GIVEN a light background token with HSL lightness ≥ 0.9 and a text token with lightness ≤ 0.3
 - WHEN the dark palette is derived
@@ -131,6 +133,7 @@ override set (never error) for sets without such a block or with malformed CSS.
 @e2e exclude generation-time precedence — whether a hand-authored override wins over a derived value is decided before any CSS is served, and a malformed override block degrading to "no overrides" is indistinguishable in the browser from having none; proven by tests/Unit/Service/DarkPaletteServiceTest.php (testGenerateForSetHandAuthoredOverrideWins, testHandAuthoredFailurePreservedAndWarned).
 
 #### Scenario: Override replaces derived value
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testGenerateForSetHandAuthoredOverrideWins (phpunit)
 
 - GIVEN `css/tokens/example.css` contains a dark block declaring `--nldesign-color-primary: #4844AD`
 - WHEN the dark variant for `example` is generated

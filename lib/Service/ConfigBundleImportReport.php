@@ -56,6 +56,21 @@ final class ConfigBundleImportReport {
 				'applied' => ($resolved['scheduledSwitches'] !== null),
 			],
 			'emailFooter' => ['applied' => true],
+		] + self::customSummary(resolved: $resolved)
+			+ ['customFonts' => $this->fontsSummary(fonts: $resolved['customFonts'])]
+			+ $this->sections->extraSections->summary(resolved: $resolved['extra'])
+			+ ($this->sections->lifecycle?->summary(resolved: ($resolved['lifecycle'] ?? null)) ?? []);
+	}//end summary()
+
+	/**
+	 * The counts of the custom overrides and custom token sets an import brings.
+	 *
+	 * @param array<string, mixed> $resolved The resolved bundle.
+	 *
+	 * @return array<string, array<string, mixed>> The two sections' summaries.
+	 */
+	private static function customSummary(array $resolved): array {
+		return [
 			'customOverridesCss' => [
 				'written' => count($resolved['customOverrides']['tokens']),
 				'skipped' => count($resolved['customOverrides']['skipped']),
@@ -64,10 +79,8 @@ final class ConfigBundleImportReport {
 				'count' => count($resolved['customTokenSets']),
 				'ids' => array_column($resolved['customTokenSets'], 'id'),
 			],
-			'customFonts' => $this->fontsSummary(fonts: $resolved['customFonts']),
-		] + $this->sections->extraSections->summary(resolved: $resolved['extra'])
-			+ ($this->sections->lifecycle?->summary(resolved: ($resolved['lifecycle'] ?? null)) ?? []);
-	}//end summary()
+		];
+	}//end customSummary()
 
 	/**
 	 * The summary of the `config` section.

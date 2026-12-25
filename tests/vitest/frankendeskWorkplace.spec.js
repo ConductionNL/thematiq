@@ -513,19 +513,23 @@ describe('the La Frankendesk header parts', () => {
 		expect(band.height).toBe('var(--frankendesk-workplace-band-height, 4px)')
 		expect(band.background).toBe('var(--frankendesk-workplace-band)')
 		expect(decls(':root body:not(#body-login)')['--header-height']).toBe('68px')
-		expect(decls('body:not(#body-login) #header')['padding-block-start']).toBe(
-			'var(--frankendesk-workplace-band-height, 4px)',
-		)
+		expect(
+			decls(':root body:not(#body-login) #header')['--thematiq-bar-inset-top'],
+		).toBe('var(--frankendesk-workplace-band-height, 4px)')
 	})
 
 	it('sets the app name 17px bold in the ink and the organisation 12px subtle', () => {
 		const name = decls('#header .thematiq-brand__name')
-		expect(name['font-size']).toBe('17px')
-		expect(name['font-weight']).toBe('700')
-		expect(name.color).toBe('var(--frankendesk-workplace-ink)')
-		expect(decls('#header .thematiq-brand__caption').color).toBe(
+		expect(name['--thematiq-brand-name-size']).toBe('17px')
+		expect(name['--thematiq-brand-name-weight']).toBe('700')
+		expect(name['--thematiq-brand-name-color']).toBe(
+			'var(--frankendesk-workplace-ink)',
+		)
+		const caption = decls('#header .thematiq-brand__caption')
+		expect(caption['--thematiq-brand-caption-color']).toBe(
 			'var(--frankendesk-workplace-subtle)',
 		)
+		expect(caption['--thematiq-brand-caption-size']).toBe('12px')
 	})
 
 	it('draws the pinned apps 40px, the open one bold over a 2px blue line', () => {
@@ -575,9 +579,13 @@ describe('the La Frankendesk header parts', () => {
 		expect(
 			decls(':root body:not(#body-login) .app-menu__popover-base'),
 		).not.toHaveProperty('--thematiq-app-menu-title-weight')
-		expect(decls(':is(h2, h3).thematiq-app-menu__title')['font-weight']).toBe(
-			'700',
+		// The systems heading is bold by the shared section default.
+		expect(read('css/app-menu.css').replace(/\s+/g, ' ')).toContain(
+			'font-weight: var(--thematiq-app-menu-section-weight, 700) !important;',
 		)
+		expect(
+			decls(':root body:not(#body-login) .app-menu__popover-base'),
+		).not.toHaveProperty('--thematiq-app-menu-section-weight')
 		expect(decls('> a.thematiq-app-menu__external .app-item__label').color).toBe(
 			'var(--frankendesk-workplace-ink)',
 		)
@@ -1199,11 +1207,12 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 	it('draws every app as a white card under a hairline, 8px apart', () => {
 		expect(decls(`.app-menu__popover-base ${GRID}`).gap).toBe('8px')
 		const tile = decls(`${GRID} > a.app-item`)
-		expect(tile['flex-direction']).toBe('column')
-		expect(tile.padding).toBe('14px 10px 12px')
-		expect(tile.gap).toBe('6px')
+		// Shape as tokens: css/app-menu.css draws the stacked tile from them.
+		expect(tile['--thematiq-app-menu-tile-direction']).toBe('column')
+		expect(tile['--thematiq-app-menu-tile-padding']).toBe('14px 10px 12px')
+		expect(tile['--thematiq-app-menu-tile-gap']).toBe('6px')
 		expect(tile.border).toBe('1px solid var(--frankendesk-workplace-line)')
-		expect(tile['border-radius']).toBe('0')
+		expect(tile['--thematiq-app-menu-tile-radius']).toBe('0')
 		expect(tile.background).toBe('var(--frankendesk-workplace-card)')
 	})
 
@@ -1237,16 +1246,25 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 	})
 
 	it('opens the systems under the tricolore band with a 12px capital heading', () => {
-		const heading = decls('.app-menu__popover-base .thematiq-app-menu__heading')
-		expect(heading.background).toBe(
+		// Token values; css/app-menu.css draws the heading (bold capitals).
+		const panel = decls(':root body:not(#body-login) .app-menu__popover-base')
+		expect(panel['--thematiq-app-menu-section-fixed']).toBe('1')
+		expect(panel['--thematiq-app-menu-section-band'].replace(/\s+/g, ' ')).toBe(
 			'var(--frankendesk-workplace-band) top / 100% var(--frankendesk-workplace-band-height) no-repeat',
 		)
-		const title = decls(
-			'.thematiq-app-menu__heading :is(h2, h3).thematiq-app-menu__title',
+		expect(panel['--thematiq-app-menu-section-pad']).toBe('18px')
+		expect(panel['--thematiq-app-menu-section-size']).toBe('12px')
+		expect(panel['--thematiq-app-menu-section-tracking']).toBe('0.04em')
+		expect(panel['--thematiq-app-menu-section-ink']).toBe(
+			'var(--frankendesk-workplace-muted)',
 		)
-		expect(title['font-size']).toBe('12px')
-		expect(title['font-weight']).toBe('700')
-		expect(title['text-transform']).toBe('uppercase')
+		const shared = read('css/app-menu.css').replace(/\s+/g, ' ')
+		expect(shared).toContain(
+			'@container style(--thematiq-app-menu-section-fixed: 1)',
+		)
+		expect(shared).toMatch(
+			/h3\.thematiq-app-menu__title \{[^}]*text-transform: uppercase/,
+		)
 	})
 
 	it('titles the menu "Apps" 18px bold', () => {

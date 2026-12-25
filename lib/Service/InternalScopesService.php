@@ -105,37 +105,68 @@ class InternalScopesService {
 	 *
 	 * @return string The CSS, or the empty string when no internal token is set.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) - CustomOverridesService::fileFor() is a pure lookup
+	 * @SuppressWarnings(PHPMD.StaticAccess) - TokenRegistry::internalTokensStamp() is a pure lookup
 	 *
 	 * @spec openspec/specs/component-tokens/spec.md
 	 */
 	public function forSet(string $tokenSet, TokenSetWear $wear): string {
-		$light = (string)$this->files->read(name: 'css/tokens/' . $tokenSet . '.css');
-		$overrides = (string)$this->files->read(
-			name: 'css/' . CustomOverridesService::fileFor(tokenSet: $tokenSet, designSystemId: $wear->designSystemId) . '.css'
-		);
-		$dark = $this->darkCss(tokenSet: $tokenSet, withDark: $wear->withDark);
+		$sheets = $this->sheetsOf(tokenSet: $tokenSet, wear: $wear);
+		[$light, $overrides, $dark] = $sheets;
 
 		// The rules are a pure function of the three stylesheets and the shipped
 		// internal-token registry: keyed on exactly those, a cached build is the
 		// build. Parsing them and reading the registry took ~2 ms of every page.
-		$key = sha1($light . "\0" . $overrides . "\0" . $dark . "\0" . TokenRegistry::internalTokensStamp());
+		$key = sha1(implode("\0", $sheets) . "\0" . TokenRegistry::internalTokensStamp());
 		$cached = $this->cache?->get($key);
 		if (is_string($cached) === true) {
 			return $cached;
 		}
 
 		$css = $this->build(
-			lightNames: array_merge(
-				array_keys($this->parser->parseRootBlock(css: $light)),
-				array_keys($this->parser->parseRootBlock(css: $overrides))
-			),
+			lightNames: $this->lightNames(light: $light, overrides: $overrides),
 			anyNames: $this->declaredNames(css: $light . "\n" . $overrides . "\n" . $dark)
 		);
 		$this->cache?->set($key, $css, self::CACHE_TTL);
 
 		return $css;
 	}//end forSet()
+
+	/**
+	 * The light, override and dark stylesheets of one set, in that order.
+	 *
+	 * @param string $tokenSet The token set id.
+	 * @param TokenSetWear $wear The design system and dark choice the set is worn with.
+	 *
+	 * @return list<string> The three stylesheets.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - CustomOverridesService::fileFor() is a pure lookup
+	 *
+	 * @spec openspec/specs/component-tokens/spec.md
+	 */
+	private function sheetsOf(string $tokenSet, TokenSetWear $wear): array {
+		$overridesFile = CustomOverridesService::fileFor(tokenSet: $tokenSet, designSystemId: $wear->designSystemId);
+
+		return [
+			(string)$this->files->read(name: 'css/tokens/' . $tokenSet . '.css'),
+			(string)$this->files->read(name: 'css/' . $overridesFile . '.css'),
+			$this->darkCss(tokenSet: $tokenSet, withDark: $wear->withDark),
+		];
+	}//end sheetsOf()
+
+	/**
+	 * The names the light stylesheets declare at :root, the set's own and its overrides.
+	 *
+	 * @param string $light The set's token stylesheet.
+	 * @param string $overrides The set's custom overrides.
+	 *
+	 * @return list<string> The names.
+	 */
+	private function lightNames(string $light, string $overrides): array {
+		return array_merge(
+			array_keys($this->parser->parseRootBlock(css: $light)),
+			array_keys($this->parser->parseRootBlock(css: $overrides))
+		);
+	}//end lightNames()
 
 	/**
 	 * The set's dark variant, when it is injected.

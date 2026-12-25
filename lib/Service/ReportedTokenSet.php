@@ -49,4 +49,19 @@ final class ReportedTokenSet {
 	public function designSystem(): string {
 		return ($this->meta['design_system'] ?? 'nldesign');
 	}//end designSystem()
+
+	/**
+	 * The set as the report's metadata names it: id, name and version, the id and `unversioned` standing in for a missing name or version.
+	 *
+	 * @return array{id: string, name: mixed, version: mixed} The set's identity.
+	 *
+	 * @spec openspec/specs/compliance-evidence/spec.md
+	 */
+	public function identity(): array {
+		return [
+			'id' => $this->id,
+			'name' => ($this->meta['name'] ?? $this->id),
+			'version' => ($this->meta['version'] ?? 'unversioned'),
+		];
+	}//end identity()
 }//end class

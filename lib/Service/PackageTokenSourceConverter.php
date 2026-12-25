@@ -144,12 +144,7 @@ class PackageTokenSourceConverter {
 	 */
 	private function convertSource(array $source): array|string {
 		try {
-			$result = $this->converter->convert(
-				content: $source['content'],
-				slug: $this->slug(id: $source['id']),
-				displayName: $source['name'],
-				options: ['sourceName' => $source['id'] . '.json', 'assetName' => $source['id']]
-			);
+			$result = $this->converted(source: $source);
 		} catch (Throwable $e) {
 			return $e->getMessage();
 		}
@@ -160,6 +155,22 @@ class PackageTokenSourceConverter {
 
 		return $result;
 	}//end convertSource()
+
+	/**
+	 * Run the converter on one source document, named after its id.
+	 *
+	 * @param array<string, mixed> $source The source: id, name and content.
+	 *
+	 * @return array<string, mixed> The converter's result.
+	 */
+	private function converted(array $source): array {
+		return $this->converter->convert(
+			content: $source['content'],
+			slug: $this->slug(id: $source['id']),
+			displayName: $source['name'],
+			options: ['sourceName' => $source['id'] . '.json', 'assetName' => $source['id']]
+		);
+	}//end converted()
 
 	/**
 	 * The bundle entry for a converted source, on top of the entry of the same id.
