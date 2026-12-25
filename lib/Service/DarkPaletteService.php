@@ -1014,30 +1014,30 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 */
 	private function darkValueFor(string $token, string $value, array $keptBands, array $lightDeclarations): ?string {
 		if (str_ends_with($token, '-rgb') === true) {
-			// Regenerated after the main pass, from the derived base token.
+		// Regenerated after the main pass, from the derived base token.
 			return null;
 		}
 
 		if ($this->isInBand(token: $token, bands: $keptBands) === true) {
-			// An already-dark band keeps its light values (DARK_BANDS).
+		// An already-dark band keeps its light values (DARK_BANDS).
 			return null;
 		}
 
-			// An ALIAS must be resolved here, not left to the cascade.
-			//
-			// `--utrecht-document-color: var(--tilburg-color-black-txt)` is
-			// declared on `:root`, so the substitution happens AT `:root`, with
-			// `:root`'s light value. This file's dark block sits on `body` — a
-			// descendant — so darkening the target token there cannot reach an
-			// alias already resolved one level up: body simply inherits the
-			// light literal. Measured on a live portal: 51% of pixels changed
-			// in dark mode while every text token stayed light-mode dark,
-			// leaving a heading at contrast 1.06 against its own band.
-			//
-			// So aliases are flattened to literals at generation time. The cost
-			// is that a runtime override of the TARGET token no longer
-			// propagates through this alias in dark mode; the alternative is a
-			// dark mode that only ever half-applies.
+		// An ALIAS must be resolved here, not left to the cascade.
+		//
+		// `--utrecht-document-color: var(--tilburg-color-black-txt)` is
+		// declared on `:root`, so the substitution happens AT `:root`, with
+		// `:root`'s light value. This file's dark block sits on `body` — a
+		// descendant — so darkening the target token there cannot reach an
+		// alias already resolved one level up: body simply inherits the
+		// light literal. Measured on a live portal: 51% of pixels changed
+		// in dark mode while every text token stayed light-mode dark,
+		// leaving a heading at contrast 1.06 against its own band.
+		//
+		// So aliases are flattened to literals at generation time. The cost
+		// is that a runtime override of the TARGET token no longer
+		// propagates through this alias in dark mode; the alternative is a
+		// dark mode that only ever half-applies.
 		$literal = $this->resolveAlias(value: $value, declarations: $lightDeclarations);
 
 		// Unparseable (gradient, keyword, size, font stack, url(), an alias chain with no literal at the end) gives null.
