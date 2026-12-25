@@ -1136,23 +1136,41 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			return $value;
 		}
 
-		$matches = [];
-		if (preg_match(self::ALIAS_PATTERN, trim($value), $matches) !== 1) {
+		$next = $this->aliasHop(value: $value, declarations: $declarations);
+		if ($next === null) {
 			return $value;
 		}
 
-		$target = $matches[1];
-		if (isset($declarations[$target]) === true) {
-			return $this->resolveAlias(value: $declarations[$target], declarations: $declarations, depth: ($depth + 1));
+		return $this->resolveAlias(value: $next, declarations: $declarations, depth: ($depth + 1));
+	}//end resolveAlias()
+
+	/**
+	 * The value one `var()` hop points at: the target's declaration, else the fallback.
+	 *
+	 * @param string $value The declaration's raw value.
+	 * @param array<string, string> $declarations The full light declaration map.
+	 *
+	 * @return string|null The next value to resolve, or null when the value is not an alias that resolves.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function aliasHop(string $value, array $declarations): ?string {
+		$matches = [];
+		if (preg_match(self::ALIAS_PATTERN, trim($value), $matches) !== 1) {
+			return null;
+		}
+
+		if (isset($declarations[$matches[1]]) === true) {
+			return $declarations[$matches[1]];
 		}
 
 		$fallback = ($matches[2] ?? '');
 		if ($fallback === '') {
-			return $value;
+			return null;
 		}
 
-		return $this->resolveAlias(value: $fallback, declarations: $declarations, depth: ($depth + 1));
-	}//end resolveAlias()
+		return $fallback;
+	}//end aliasHop()
 
 	/**
 	 * Derive one color token's dark value.
@@ -1455,11 +1473,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		$protected = array_flip($protectedTokens);
 
 		for ($round = 0; $round < self::MAX_REPAIR_ROUNDS; $round++) {
-			$warnings = $this->failingPairs(declarations: $declarations, pairs: $pairs);
-			$repaired = $this->repairRound(
-				declarations: $declarations,
-				warnings: $this->repairableWarnings(warnings: $warnings, protected: $protected)
-			);
+			$repaired = $this->repairFailing(declarations: $declarations, protected: $protected, pairs: $pairs);
 			if ($repaired === null) {
 				break;
 			}
@@ -1472,6 +1486,26 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			'warnings' => $this->failingPairs(declarations: $declarations, pairs: $pairs),
 		];
 	}//end verifyAndRepair()
+
+	/**
+	 * One repair round over the pairs that fail now and name no protected token.
+	 *
+	 * @param array<string, string> $declarations The candidate dark declarations.
+	 * @param array<string, int> $protected Protected token names as keys.
+	 * @param array<int, array{fg: string, bg: string, threshold: float}>|null $pairs The pairs to verify, or null for the default set.
+	 *
+	 * @return array<string, string>|null The repaired declarations, or null when no pair still failed.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function repairFailing(array $declarations, array $protected, ?array $pairs): ?array {
+		$warnings = $this->failingPairs(declarations: $declarations, pairs: $pairs);
+
+		return $this->repairRound(
+			declarations: $declarations,
+			warnings: $this->repairableWarnings(warnings: $warnings, protected: $protected)
+		);
+	}//end repairFailing()
 
 	/**
 	 * The failing pairs the repair may rewrite: evaluated, and naming no protected token.
@@ -1543,23 +1577,39 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 */
 	private function repairPair(array $declarations, array $warning): ?array {
 		[$fgName, $bgName] = $this->splitPairLabel(label: $warning['pair']);
-		$bgValue = (string)$this->pairBackground(declarations: $declarations, token: $bgName);
-		$ratio = $this->contrast->measure(
-			foreground: $declarations[$fgName],
-			background: $bgValue,
-			page: ($declarations['--nldesign-color-background'] ?? null)
-		);
-		if ($ratio !== null && $ratio >= $warning['threshold']) {
+		$against = [
+			'background' => (string)$this->pairBackground(declarations: $declarations, token: $bgName),
+			'threshold' => $warning['threshold'],
+		];
+		if ($this->pairPasses(declarations: $declarations, fgName: $fgName, against: $against) === true) {
 			return null;
 		}
 
-		$declarations[$fgName] = $this->repairForeground(
-			fgValue: $declarations[$fgName],
-			against: ['background' => $bgValue, 'threshold' => $warning['threshold']]
-		);
+		$declarations[$fgName] = $this->repairForeground(fgValue: $declarations[$fgName], against: $against);
 
 		return $declarations;
 	}//end repairPair()
+
+	/**
+	 * Whether a pair's foreground meets its threshold against the background, measured now.
+	 *
+	 * @param array<string, string> $declarations The candidate dark declarations.
+	 * @param string $fgName The foreground token name.
+	 * @param array{background: string, threshold: float} $against The background value and the threshold.
+	 *
+	 * @return bool True when the measured ratio meets the threshold.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function pairPasses(array $declarations, string $fgName, array $against): bool {
+		$ratio = $this->contrast->measure(
+			foreground: $declarations[$fgName],
+			background: $against['background'],
+			page: ($declarations['--nldesign-color-background'] ?? null)
+		);
+
+		return $ratio !== null && $ratio >= $against['threshold'];
+	}//end pairPasses()
 
 	/**
 	 * The failing pairs of a dark declaration map: {@see ContrastService::check()}'s
