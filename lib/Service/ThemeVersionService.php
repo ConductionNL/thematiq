@@ -156,18 +156,29 @@ class ThemeVersionService {
 			return [];
 		}
 
+		return $this->summaries(folder: $folder);
+	}//end list()
+
+	/**
+	 * The summaries of the readable versions in a folder, newest first.
+	 *
+	 * @param ISimpleFolder $folder The versions folder.
+	 *
+	 * @return array<int, array{id: string, ts: string, actor: string, action: string}> The versions.
+	 *
+	 * @spec openspec/specs/theme-versions/spec.md
+	 */
+	private function summaries(ISimpleFolder $folder): array {
 		$versions = [];
 		foreach (array_reverse($this->sortedNames(folder: $folder)) as $name) {
 			$record = $this->read(folder: $folder, name: $name);
-			if ($record === null) {
-				continue;
+			if ($record !== null) {
+				$versions[] = $this->summary(record: $record);
 			}
-
-			$versions[] = $this->summary(record: $record);
 		}
 
 		return $versions;
-	}//end list()
+	}//end summaries()
 
 	/**
 	 * A version's list row: who kept it, when and on which action, without the bundle.

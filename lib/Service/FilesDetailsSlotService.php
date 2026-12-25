@@ -249,17 +249,10 @@ class FilesDetailsSlotService {
 	 * @return array<int, string> The extensions.
 	 */
 	private static function extensions(mixed $value): array {
-		if (is_array($value) === false) {
-			return [];
-		}
-
+		$rows = (is_array($value) === true) ? $value : [];
 		$extensions = [];
-		foreach ($value as $extension) {
-			if (is_string($extension) === false) {
-				continue;
-			}
-
-			$extension = strtolower(ltrim(trim($extension), '.'));
+		foreach ($rows as $extension) {
+			$extension = (is_string($extension) === true) ? strtolower(ltrim(trim($extension), '.')) : '';
 			if (preg_match('/^[a-z0-9]{1,10}$/', $extension) === 1) {
 				$extensions[] = $extension;
 			}
