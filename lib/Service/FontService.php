@@ -312,17 +312,30 @@ class FontService {
 		$id = self::ID_PREFIX . $slug;
 		$this->writeNewFile(id: $id, font: ['name' => $displayName, 'bytes' => $bytes, 'taken' => isset($manifest[$id])]);
 
-		$manifest[$id] = [
-			'name' => $displayName,
-			'role' => $role,
-			'size' => strlen($bytes),
-			'uploadedAt' => time(),
-			'rev' => $this->bumpRevision(),
-		];
+		$manifest[$id] = $this->manifestEntry(font: ['name' => $displayName, 'role' => $role, 'bytes' => $bytes]);
 		$this->saveManifest(manifest: $manifest);
 
 		return ['id' => $id];
 	}//end store()
+
+	/**
+	 * The manifest entry of a font just stored, with a fresh revision.
+	 *
+	 * @param array{name: string, role: string, bytes: string} $font The stored font.
+	 *
+	 * @return array{name: string, role: string, size: int, uploadedAt: int, rev: int} The entry.
+	 *
+	 * @spec openspec/specs/custom-fonts/spec.md
+	 */
+	private function manifestEntry(array $font): array {
+		return [
+			'name' => $font['name'],
+			'role' => $font['role'],
+			'size' => strlen($font['bytes']),
+			'uploadedAt' => time(),
+			'rev' => $this->bumpRevision(),
+		];
+	}//end manifestEntry()
 
 	/**
 	 * Validate an uploaded font's name, size, role, slug and content.
