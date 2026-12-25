@@ -384,16 +384,23 @@ class NLDesignEMailTemplate extends EMailTemplate {
 		string $plainTextLeft = '',
 		string $plainTextRight = '',
 	): void {
+		$this->addBrandedButtonGroup(given: func_get_args());
+	}//end addBodyButtonGroup()
+
+	/**
+	 * Adds the button group branded with the token set, or stock when no set applies.
+	 *
+	 * @param array<int, string> $given The arguments addBodyButtonGroup() was called with, in order.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/email-theming/spec.md
+	 */
+	private function addBrandedButtonGroup(array $given): void {
+		[$textLeft, $urlLeft, $textRight, $urlRight, $plainTextLeft, $plainTextRight] = array_pad($given, 6, '');
 		$theme = $this->resolveTheme();
 		if ($theme === null) {
-			parent::addBodyButtonGroup(
-				textLeft: $textLeft,
-				urlLeft: $urlLeft,
-				textRight: $textRight,
-				urlRight: $urlRight,
-				plainTextLeft: $plainTextLeft,
-				plainTextRight: $plainTextRight
-			);
+			parent::addBodyButtonGroup(...$given);
 			return;
 		}
 
@@ -401,13 +408,31 @@ class NLDesignEMailTemplate extends EMailTemplate {
 			return;
 		}
 
-		$buttons = new BrandedMailButtons(theme: $theme);
-		[$htmlLeft, $plainLeft] = $buttons->parts(button: new MailButton(text: $textLeft, url: $urlLeft), plainText: $plainTextLeft);
-		[$htmlRight, $plainRight] = $buttons->parts(button: new MailButton(text: $textRight, url: $urlRight), plainText: $plainTextRight);
+		$this->appendBrandedButtonGroup(
+			buttons: new BrandedMailButtons(theme: $theme),
+			left: [new MailButton(text: $textLeft, url: $urlLeft), $plainTextLeft],
+			right: [new MailButton(text: $textRight, url: $urlRight), $plainTextRight]
+		);
+	}//end addBrandedButtonGroup()
+
+	/**
+	 * Renders a branded button group and appends it to the HTML and plain-text body.
+	 *
+	 * @param BrandedMailButtons $buttons The branded renderer.
+	 * @param array{0: MailButton, 1: string} $left The left button and its plain-text override.
+	 * @param array{0: MailButton, 1: string} $right The right button and its plain-text override.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/email-theming/spec.md
+	 */
+	private function appendBrandedButtonGroup(BrandedMailButtons $buttons, array $left, array $right): void {
+		[$htmlLeft, $plainLeft] = $buttons->parts(button: $left[0], plainText: $left[1]);
+		[$htmlRight, $plainRight] = $buttons->parts(button: $right[0], plainText: $right[1]);
 		$this->openBodyForButtons();
 		$this->htmlBody .= $buttons->group(template: $this->buttonGroup, buttons: new MailButtonPair(left: $htmlLeft, right: $htmlRight));
 		$this->plainBody .= $buttons->groupPlain(buttons: new MailButtonPair(left: $plainLeft, right: $plainRight));
-	}//end addBodyButtonGroup()
+	}//end appendBrandedButtonGroup()
 
 	/**
 	 * Adds a logo and text to the footer, then appends the configured
