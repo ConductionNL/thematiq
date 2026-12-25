@@ -411,13 +411,13 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 		}
 
 		$resolved = ['tokenSet' => $this->validateConfigTokenSet(config: $config, errors: $errors)];
-		$flags = $this->flagValues(config: $config, flags: array_merge(array_keys(self::CONFIG_FLAG_KEYS), ['showMenuLabels']));
-		$resolved += $this->validateConfigFlags(values: $flags, errors: $errors);
+		$flags = (new ConfigBundleFieldChecks())->flagValues(config: $config, flags: array_merge(array_keys(self::CONFIG_FLAG_KEYS), ['showMenuLabels']));
+		$resolved += (new ConfigBundleFieldChecks())->validateConfigFlags(values: $flags, errors: $errors);
 		$resolved['layoutOptions'] = LayoutOptionValues::fromBundle(options: ($config['layoutOptions'] ?? null), errors: $errors);
-		$resolved['disabledApps'] = $this->validateDisabledApps(config: $config, errors: $errors);
-		$flags = $this->flagValues(config: $config, flags: ['upstreamFreshnessEnabled']);
+		$resolved['disabledApps'] = (new ConfigBundleFieldChecks())->validateDisabledApps(config: $config, errors: $errors);
+		$flags = (new ConfigBundleFieldChecks())->flagValues(config: $config, flags: ['upstreamFreshnessEnabled']);
 
-		return $resolved + $this->validateConfigFlags(values: $flags, errors: $errors);
+		return $resolved + (new ConfigBundleFieldChecks())->validateConfigFlags(values: $flags, errors: $errors);
 	}//end validateConfigSection()
 
 	/**
@@ -440,77 +440,6 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 
 		return $tokenSet;
 	}//end validateConfigTokenSet()
-
-	/**
-	 * The values of some `config` toggles, false where absent.
-	 *
-	 * @param array<string, mixed> $config The decoded `config` object.
-	 * @param array<int, string> $flags The toggle names, in validation order.
-	 *
-	 * @return array<string, mixed> Toggle name to its raw value.
-	 *
-	 * @spec openspec/specs/config-portability/spec.md
-	 */
-	private function flagValues(array $config, array $flags): array {
-		$values = [];
-		foreach ($flags as $flag) {
-			$values[$flag] = ($config[$flag] ?? false);
-		}
-
-		return $values;
-	}//end flagValues()
-
-	/**
-	 * Validate `config` toggles: each must be a boolean.
-	 *
-	 * @param array<string, mixed> $values Toggle name to its raw value.
-	 * @param array<int, array<string, mixed>> $errors Accumulator, appended to on failure.
-	 *
-	 * @return array<string, bool> Toggle name to its value; a toggle that is not a boolean is off.
-	 *
-	 * @spec openspec/specs/config-portability/spec.md
-	 */
-	private function validateConfigFlags(array $values, array &$errors): array {
-		$resolved = [];
-		foreach ($values as $flag => $value) {
-			if (is_bool($value) === false) {
-				$errors[] = ['section' => 'config', 'message' => '"config.' . $flag . '" must be a boolean.'];
-			}
-
-			$resolved[$flag] = ($value === true);
-		}
-
-		return $resolved;
-	}//end validateConfigFlags()
-
-	/**
-	 * Validate the `config.disabledApps` shape: a list of strings.
-	 *
-	 * @param array<string, mixed> $config The decoded `config` object.
-	 * @param array<int, array<string, mixed>> $errors Accumulator, appended to on failure.
-	 *
-	 * @return string[] The validated exclusion list (empty on failure).
-	 *
-	 * @spec openspec/specs/config-portability/spec.md
-	 */
-	private function validateDisabledApps(array $config, array &$errors): array {
-		$disabledApps = ($config['disabledApps'] ?? []);
-		if (is_array($disabledApps) === false) {
-			$errors[] = ['section' => 'config', 'message' => '"config.disabledApps" must be a list of strings.'];
-
-			return [];
-		}
-
-		foreach ($disabledApps as $appId) {
-			if (is_string($appId) === false) {
-				$errors[] = ['section' => 'config', 'message' => '"config.disabledApps" must be a list of strings.'];
-
-				return [];
-			}
-		}
-
-		return array_values($disabledApps);
-	}//end validateDisabledApps()
 
 	/**
 	 * Validate the `emailFooter` section via
@@ -570,7 +499,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			return ['tokens' => [], 'skipped' => [], 'dark' => []];
 		}
 
-		[$tokens, $skipped] = $this->splitEditable(parsed: ($this->tokenSources->cssParser->parseOverridesFile(css: $css) ?? []));
+		[$tokens, $skipped] = (new ConfigBundleFieldChecks())->splitEditable(parsed: ($this->tokenSources->cssParser->parseOverridesFile(css: $css) ?? []));
 
 		return [
 			'tokens' => $tokens,
@@ -579,30 +508,6 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			'dark' => $this->tokenSources->overridesService->ownDarkValues(css: $css),
 		];
 	}//end validateOverridesSection()
-
-	/**
-	 * Split parsed override declarations into editable tokens and skipped names.
-	 *
-	 * @param array<string, string> $parsed The parsed declarations.
-	 *
-	 * @return array{0: array<string, string>, 1: string[]} The editable tokens, then the skipped names.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) - TokenRegistry uses static methods by design
-	 */
-	private function splitEditable(array $parsed): array {
-		$tokens = [];
-		$skipped = [];
-		foreach ($parsed as $name => $value) {
-			if (TokenRegistry::isEditable(tokenName: $name) === false) {
-				$skipped[] = $name;
-				continue;
-			}
-
-			$tokens[$name] = $value;
-		}
-
-		return [$tokens, $skipped];
-	}//end splitEditable()
 
 	/**
 	 * Validate the `customFonts` section shape. Never applied (see class
