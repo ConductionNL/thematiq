@@ -155,4 +155,15 @@ class ActiveTokenSetService {
 
 		return $this->follow->apply(tokenSet: $active, auditContext: []);
 	}//end applyToNextcloud()
+
+	/**
+	 * Bring Nextcloud's theme in line with the active set when it follows and the set was written without a switch.
+	 *
+	 * @return array<int, string> The Nextcloud theming values applied; none when nothing was due.
+	 *
+	 * @spec openspec/changes/core-theming-catch-up/specs/first-time-setup/spec.md#requirement-a-set-written-into-app-config-reaches-nextclouds-theme
+	 */
+	public function catchUpNextcloud(): array {
+		return ($this->follow?->catchUp(activeSet: $this->getActive()) ?? []);
+	}//end catchUpNextcloud()
 }//end class

@@ -103,7 +103,7 @@ describe('the KVK top bar, its end', () => {
 			/--header-height: 75px;/,
 		)
 		expect(block(kvk, ':root body:not(#body-login) #header')).toMatch(
-			/padding-block-start: 6px;/,
+			/--thematiq-bar-inset-top: 6px;/,
 		)
 	})
 

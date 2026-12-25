@@ -75,7 +75,7 @@ class FrankendeskHeaderSheetTest extends TestCase {
 	}//end testEveryPinRuleOutranksTheHairlineSheet()
 
 	/**
-	 * The search field is the board's grey field: filled, no box, a 2px underline, square, 40px.
+	 * The search field is the board's grey field: filled, no box, a 2px underline, 40px; the square corners come from --thematiq-search-square.
 	 *
 	 * @return void
 	 */
@@ -85,7 +85,6 @@ class FrankendeskHeaderSheetTest extends TestCase {
 		$this->assertStringContainsString(needle: 'background-color: var(--frankendesk-workplace-field) !important;', haystack: $block);
 		$this->assertStringContainsString(needle: 'border-bottom: 2px solid var(--frankendesk-workplace-field-edge) !important;', haystack: $block);
 		$this->assertStringContainsString(needle: 'border: 0 !important;', haystack: $block);
-		$this->assertStringContainsString(needle: 'border-radius: 0 !important;', haystack: $block);
 		$this->assertStringContainsString(needle: 'height: 40px !important;', haystack: $block);
 	}//end testTheSearchFieldIsTheBoardField()
 
@@ -108,10 +107,11 @@ class FrankendeskHeaderSheetTest extends TestCase {
 	public function testAnAppTileIsAHairlineSquareColumn(): void {
 		$block = $this->block(selectorTail: '.app-menu__grid[data-thematiq-app-menu] > a.app-item');
 
-		$this->assertStringContainsString(needle: 'flex-direction: column;', haystack: $block);
-		$this->assertStringContainsString(needle: 'padding: 14px 10px 12px !important;', haystack: $block);
+		// The shape is token values: css/app-menu.css draws the stacked tile from them.
+		$this->assertStringContainsString(needle: '--thematiq-app-menu-tile-direction: column;', haystack: $block);
+		$this->assertStringContainsString(needle: '--thematiq-app-menu-tile-padding: 14px 10px 12px;', haystack: $block);
 		$this->assertStringContainsString(needle: 'border: 1px solid var(--frankendesk-workplace-line);', haystack: $block);
-		$this->assertStringContainsString(needle: 'border-radius: 0;', haystack: $block);
+		$this->assertStringContainsString(needle: '--thematiq-app-menu-tile-radius: 0;', haystack: $block);
 	}//end testAnAppTileIsAHairlineSquareColumn()
 
 	/**
