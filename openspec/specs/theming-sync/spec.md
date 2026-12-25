@@ -46,7 +46,6 @@ suitable for synchronization with Nextcloud's built-in theming system.
   REQ-SYNC-004 defines for `logo`
 
 #### Scenario: Dark logo is not synced to Nextcloud core theming
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testApplyImagesIgnoresTheDarkLogo (phpunit)
 
 - GIVEN a token set with `theming.logo_dark`
 - WHEN theming sync is applied
@@ -112,26 +111,22 @@ The app MUST provide an API endpoint to retrieve current Nextcloud theming value
 All color values submitted to the theming sync API MUST be validated as valid hex color strings before being applied.
 
 #### Scenario: Valid 6-digit hex color accepted
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testIsValidHexColor ('six digits') and ::testValidateColorsAcceptsAbsentAndEmptyValues (phpunit)
 - GIVEN a request with `primary_color: "#154273"`
 - WHEN `validateColors()` processes the parameter
 - THEN validation MUST pass (return `null`)
 
 #### Scenario: Valid 3-digit hex color accepted
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testIsValidHexColor ('three digits') (phpunit)
 - GIVEN a request with `primary_color: "#abc"`
 - WHEN `validateColors()` processes the parameter
 - THEN validation MUST pass (return `null`)
 
 #### Scenario: Invalid color rejected with descriptive error
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testTheExactRefusals ('Invalid hex color for primary_color: #12') and ::testValidateColorsNamesTheOffendingKey (phpunit)
 - GIVEN a request with `primary_color: "not-a-color"`
 - WHEN `validateColors()` processes the parameter
 - THEN validation MUST fail
 - AND the return value MUST be the string `"Invalid hex color for primary_color: not-a-color"`
 
 #### Scenario: Empty color field skipped
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testValidateColorsAcceptsAbsentAndEmptyValues (phpunit)
 - GIVEN a request with `primary_color: ""`
 - WHEN `validateColors()` processes the parameter
 - THEN the empty field MUST be skipped (not validated, not applied)
@@ -148,34 +143,29 @@ All color values submitted to the theming sync API MUST be validated as valid he
 All image paths submitted to the theming sync API MUST be validated against path traversal attacks, allowed directories, and file existence.
 
 #### Scenario: Valid logo path accepted
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testValidateImagePathsAcceptsAnExistingFile (phpunit)
 - GIVEN a request with `logo: "img/logos/amsterdam.svg"`
 - AND the file exists at `{appPath}/img/logos/amsterdam.svg`
 - WHEN `validateImagePaths()` processes the parameter
 - THEN validation MUST pass (return `null`)
 
 #### Scenario: Path traversal via dot-dot prevented
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testValidateImagePathsRefusesTraversal ('logo climbs out') (phpunit)
 - GIVEN a request with `logo: "../../etc/passwd"`
 - WHEN `validateSinglePath()` processes the parameter
 - THEN validation MUST fail with error `"Invalid image path for logo: path traversal not allowed"`
 - AND the check MUST use `str_contains($imagePath, '..')`
 
 #### Scenario: Absolute path rejected
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testValidateImagePathsRefusesTraversal ('background is absolute') (phpunit)
 - GIVEN a request with `logo: "/etc/passwd"`
 - WHEN `validateSinglePath()` processes the parameter
 - THEN validation MUST fail with error `"Invalid image path for logo: path traversal not allowed"`
 - AND the check MUST use `str_starts_with($imagePath, '/')`
 
 #### Scenario: Path outside allowed directories rejected
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testValidateImagePathsRefusesDirectoriesOutsideTheAllowedTwo (phpunit)
 - GIVEN a request with `logo: "lib/Controller/SettingsController.php"`
 - WHEN `validateSinglePath()` processes the parameter
 - THEN validation MUST fail with error `"Invalid image path for logo: must be in img/logos/ or img/backgrounds/"`
 
 #### Scenario: Non-existent image rejected
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testValidateImagePathsRefusesAMissingFile (phpunit)
 - GIVEN a request with `logo: "img/logos/nonexistent.svg"`
 - AND the file does not exist on the filesystem
 - WHEN `validateSinglePath()` processes the parameter
@@ -231,7 +221,6 @@ filesystem paths, and MUST persist the mime type `ImageManager::updateImage()` r
 Nextcloud reads the image through the `{key}Mime` app value rather than through the file's presence.
 
 #### Scenario: Logo image applied
-@e2e exclude Service call contract: PHPUnit ThemingServiceTest
 - GIVEN a valid request with `logo: "img/logos/amsterdam.svg"`
 - AND the file exists at `{appPath}/img/logos/amsterdam.svg`
 - WHEN `applyImages()` is called
@@ -241,7 +230,6 @@ Nextcloud reads the image through the `{key}Mime` app value rather than through 
 - AND `"logo"` MUST appear in the list of updated fields
 
 #### Scenario: Background image applied
-@e2e exclude Service call contract: PHPUnit ThemingServiceTest
 - GIVEN a valid request with `background: "img/backgrounds/default.jpg"`
 - AND the file exists
 - WHEN `applyImages()` is called
@@ -258,14 +246,12 @@ Nextcloud reads the image through the `{key}Mime` app value rather than through 
   `core/img/logo/logo.png`
 
 #### Scenario: Empty image path ignored
-@e2e exclude Service call contract: PHPUnit ThemingServiceTest
 - GIVEN a request where `logo` is empty or not set
 - WHEN `applyImages()` is called
 - THEN `ImageManager::updateImage()` MUST NOT be called for `logo`
 - AND no `{key}Mime` app value MUST be written
 
 #### Scenario: App path resolved via IAppManager
-@e2e exclude Service call contract: PHPUnit ThemingServiceTest
 - GIVEN images need to be applied
 - WHEN the full path is constructed
 - THEN `IAppManager::getAppPath('thematiq')` MUST be used to resolve the base directory
@@ -285,7 +271,6 @@ The app MUST provide an admin-only API endpoint that validates and applies themi
 - AND the response MUST be JSON with `{"status": "ok", "updated": ["primary_color", "logo"]}`
 
 #### Scenario: Color validation failure stops all processing
-@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testAnInvalidColourIsRefusedBeforeAnythingIsApplied (phpunit)
 - GIVEN a request with `primary_color: "invalid"` and `logo: "img/logos/valid.svg"`
 - WHEN `POST /apps/nldesign/settings/theming` is called
 - THEN color validation MUST fail first
@@ -293,7 +278,6 @@ The app MUST provide an admin-only API endpoint that validates and applies themi
 - AND no colors or images MUST be applied
 
 #### Scenario: Image validation failure stops image processing
-@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testAnInvalidImagePathIsRefusedBeforeAnythingIsApplied (phpunit)
 - GIVEN a request with `primary_color: "#154273"` and `logo: "../../etc/passwd"`
 - WHEN validation runs
 - THEN color validation MUST pass

@@ -518,8 +518,8 @@ describe('baarn: the square top bar of the DqHeader board', () => {
 			/--thematiq-icon-radius:\s*0;/,
 		)
 		const square = rule('#header .thematiq-user-chip__avatar {')
-		expect(OVERRIDES).toMatch(
-			/#header :is\(\.unified-search-input__button, \.unified-search-input__field\),\s*:root body:not\(#x\):not\(#y\) #header \.thematiq-user-chip__avatar \{/,
+		expect(rule(':root body:not(#body-login) #header {')).toMatch(
+			/--thematiq-search-square:\s*1;/,
 		)
 		expect(square).toMatch(/border-radius:\s*0 !important;/)
 	})
@@ -600,7 +600,8 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 
 	it('sets entries at 34px in 14px medium and the button at regular weight', () => {
 		expect(rule('.app-navigation-entry-link {')).toMatch(/font-weight:\s*500;/)
-		expect(rule('.app-navigation-entry__name {')).toMatch(/line-height:\s*34px;/)
+		expect(OVERRIDES).toMatch(/--thematiq-nav-name-font-size:\s*14px;/)
+		expect(OVERRIDES).not.toMatch(/--thematiq-nav-name-row/)
 		expect(rule('.button-vue {\n\tfont-size: 15px')).toMatch(
 			/font-weight:\s*400 !important;/,
 		)
@@ -612,14 +613,8 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 		)
 		expect(rows).toMatch(/height:\s*34px !important;/)
 		expect(rows).toMatch(/min-height:\s*34px !important;/)
-		const footer = section.slice(
-			section.lastIndexOf(
-				'.cn-app-nav__footer-list :is(.app-navigation-entry, .app-navigation-entry-link) {',
-			),
-		)
-		expect(footer.slice(0, footer.indexOf('}'))).toMatch(
-			/height:\s*40px !important;/,
-		)
+		// the 40px footer rows are the shared rule behind the flag
+		expect(OVERRIDES).toMatch(/--thematiq-nav-footer-sized:\s*1;/)
 		expect(rule('.app-navigation-entry-wrapper {\n\tmin-height: 34px;')).toMatch(
 			/font-weight:\s*500;/,
 		)
@@ -1107,7 +1102,15 @@ describe('baarn login card (section 17)', () => {
 			/:root body#body-login \{\s*--nldesign-component-login-box-border-radius:\s*12px;\s*\}/,
 		)
 		expect(css).toMatch(
-			/:root body#body-login \.guest-box \.thematiq-login-intro__title \{\s*font-weight:\s*var\(--nldesign-component-heading-1-font-weight, 300\) !important;\s*line-height:\s*36px !important;\s*\}/,
+			/:root body#body-login \.guest-box \.thematiq-login-intro__title \{\s*--thematiq-login-title-font-weight:\s*var\(\s*--nldesign-component-heading-1-font-weight,\s*300\s*\);\s*--thematiq-login-title-line-height:\s*36px;\s*\}/,
+		)
+		// The shared title rule reads the tokens.
+		const login = read('css/workplace-login.css')
+		expect(login).toMatch(
+			/font-weight:\s*var\(--thematiq-login-title-font-weight, 700\) !important;/,
+		)
+		expect(login).toMatch(
+			/line-height:\s*var\(--thematiq-login-title-line-height, normal\) !important;/,
 		)
 	})
 })

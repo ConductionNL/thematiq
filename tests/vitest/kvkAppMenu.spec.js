@@ -37,13 +37,15 @@ describe('the KVK apps menu', () => {
 	})
 
 	it('draws an app as a bordered card, icon over name over purpose', () => {
+		// Shape as tokens: css/app-menu.css draws the stacked tile from them.
 		const tile = block(kvk, TILE)
-		expect(tile).toMatch(/flex-direction: column;/)
-		expect(tile).toMatch(/align-items: center;/)
+		expect(tile).toMatch(/--thematiq-app-menu-tile-display: flex;/)
+		expect(tile).toMatch(/--thematiq-app-menu-tile-direction: column;/)
+		expect(tile).toMatch(/--thematiq-app-menu-tile-align: center;/)
 		expect(tile).toMatch(
 			/border: 1px solid var\(--kvk-basis-color-default-border-subtle\);/,
 		)
-		expect(tile).toMatch(/border-radius: 8px;/)
+		expect(tile).toMatch(/--thematiq-app-menu-tile-radius: 8px;/)
 		expect(block(kvk, `${TILE} .app-item__circle`)).toMatch(
 			/color: var\(--kvk-basis-color-highlight-bg-default\);/,
 		)
@@ -54,8 +56,10 @@ describe('the KVK apps menu', () => {
 	})
 
 	it('keeps folded cards folded', () => {
-		expect(block(kvk, `${TILE}[data-thematiq-folded]`)).toMatch(
-			/display: none !important;/,
+		// The set no longer names the display, so the shared folded rule wins.
+		expect(block(kvk, TILE)).not.toMatch(/(^|\s)display:/)
+		expect(read('css/app-menu.css')).toMatch(
+			/> a\.app-item\[data-thematiq-folded\] \{\n\tdisplay: none !important;/,
 		)
 	})
 

@@ -311,12 +311,7 @@ class TokenSetLayers {
 	 */
 	private function darkLayers(string $tokenSet): array {
 		$chain = $this->chain->members(tokenSet: $tokenSet);
-		$layers = [];
-		foreach ($chain as $member) {
-			if ($this->designSystemService->hasGeneratedDarkVariant(tokenSetId: $member) === true) {
-				$layers[] = $this->entries->file(layer: 'dark-variant', file: 'tokens/dark/' . $member);
-			}
-		}
+		$layers = $this->darkVariantLayers(chain: $chain);
 
 		// The dark logo of the nearest set in the chain that ships a pair.
 		$brandLogo = ($this->brandLogo !== null);
@@ -329,6 +324,26 @@ class TokenSetLayers {
 
 		return $layers;
 	}//end darkLayers()
+
+	/**
+	 * The generated dark variant file of every set in the chain that has one.
+	 *
+	 * @param array<int, string> $chain The token set ids, base first.
+	 *
+	 * @return array<int, array{layer: string, kind: string, file?: string, name?: string, css?: string, id?: string}>
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function darkVariantLayers(array $chain): array {
+		$layers = [];
+		foreach ($chain as $member) {
+			if ($this->designSystemService->hasGeneratedDarkVariant(tokenSetId: $member) === true) {
+				$layers[] = $this->entries->file(layer: 'dark-variant', file: 'tokens/dark/' . $member);
+			}
+		}
+
+		return $layers;
+	}//end darkVariantLayers()
 
 	/**
 	 * The set layers of a token set on the `none` design system.

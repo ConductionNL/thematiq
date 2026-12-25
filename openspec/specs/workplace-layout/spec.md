@@ -150,7 +150,6 @@ with. A set without the block MUST resolve to `default` and to no stripe. A stor
 always win over the set.
 
 #### Scenario: Zuiddrecht wears the light layout
-@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testZuiddrechtWearsTheLightLayoutAndTheStripe (phpunit)
 - GIVEN no stored choice and the active set `zuiddrecht`
 - WHEN the layout is resolved
 - THEN it MUST be `light`
@@ -162,7 +161,6 @@ always win over the set.
 - THEN the layout MUST be `default` and the stripe MUST be off
 
 #### Scenario: The administrator switches it off
-@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testAStoredChoiceWinsOverTheSet (phpunit)
 - GIVEN the stored choice `default` and the active set `zuiddrecht`
 - WHEN the layout is resolved
 - THEN it MUST be `default`
@@ -175,7 +173,6 @@ and its top bar rule MUST leave the login page alone. The stylesheet MUST write 
 every colour MUST come from a Nextcloud scheme variable or a token.
 
 #### Scenario: The default layout loads nothing
-@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testTheDefaultLayoutLoadsNothing (phpunit)
 - GIVEN the resolved layout `default`
 - WHEN a page is rendered
 - THEN `workplace-layout` MUST NOT be emitted
@@ -254,7 +251,6 @@ value an option does not accept with HTTP 400 and store nothing, and MUST write 
 option that changed. The admin page MUST show each with the pattern the two older options use.
 
 #### Scenario: The newer choices are stored and audited
-@e2e exclude covered by tests/Unit/Controller/LayoutControllerTest.php::testTheNewerChoicesAreStoredAndAudited (phpunit)
 - GIVEN an administrator
 - WHEN `POST /settings/layout` is called with `navigationWidth=300`, `navigationActiveStyle=soft`, `brandStripePlacement=login` and `loginWatermark=0`
 - THEN each MUST be stored under its key
@@ -1444,3 +1440,24 @@ In the light workplace a guest page's big icon (`.icon-big`) MUST NOT show, so n
 - GIVEN the conduction-new set
 - WHEN the 403 page is open
 - THEN the card MUST start with its title "Toegang verboden", with no box above it
+
+### Requirement: A token set may rename an app without grouping the menu
+
+An `app_menu` block SHALL accept `app_titles`, a map of app id to a name (text, or a map of language code to text).
+thematiq SHALL hand the names in the request's language to the apps menu as `appTitles`, the administrator's entry
+winning over the set's for the same app, and SHALL leave out an entry with an invalid id or no text. The apps menu SHALL
+show that name on the app's pin in the top bar and on its tile, unless a section app's `title` names the app, and SHALL
+keep the grid's list of apps.
+
+#### Scenario: Pin title per set
+
+- GIVEN the conduction token set pins launchpad in the header and names it "Vandaag" in `app_titles`
+- WHEN the header renders
+- THEN the pin reads "Vandaag" instead of "Launchpad"
+- AND the apps menu still lists every app
+
+#### Scenario: A section title wins
+
+- GIVEN an `app_menu` whose groups title launchpad "Intranet" and whose `app_titles` name it "Vandaag"
+- WHEN the header renders
+- THEN the pin and the tile read "Intranet"

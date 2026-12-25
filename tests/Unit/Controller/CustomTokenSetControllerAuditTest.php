@@ -208,6 +208,7 @@ class CustomTokenSetControllerAuditTest extends TestCase {
 				$this->callback(callback: function (array $context): bool {
 					return ($context['id'] === 'custom-gemeente-voorbeeld')
 						&& ($context['activeReset'] === true)
+						&& ($context['themingReset'] === true)
 						&& str_starts_with($context['contentHash'], 'sha256:');
 				})
 			);

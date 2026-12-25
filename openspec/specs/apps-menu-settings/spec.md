@@ -605,6 +605,7 @@ MUST refuse the whole save with 400 naming `personalPolicy`, and nothing MUST be
 read as `free` for the key it names.
 
 #### Scenario: No policy leaves everything free
+@e2e exclude covered by tests/Unit/Service/AppMenuPolicyTest.php::testNoPolicyLeavesEverythingFree (phpunit)
 - GIVEN an install where nobody set a personal policy
 - THEN every personal key MUST read as `free`
 - AND a person's pins MUST still win over the administrator's
@@ -629,6 +630,7 @@ naming a fixed key, with a value or with null, MUST refuse the whole save with 4
 MUST answer 403 when `order` is fixed; nothing MUST be stored.
 
 #### Scenario: A fixed order wins over the person's
+@e2e exclude covered by tests/Unit/Service/AppMenuPolicyTest.php::testAFixedOrderWinsAndFreeRestoresThePersons (phpunit)
 - GIVEN an administrator set the order Files, Mail and made `order` fixed
 - AND Anna had saved the order Mail, Files
 - THEN Anna's menu MUST have the order Files, Mail
@@ -696,6 +698,7 @@ policy as `appMenu.personalPolicy` and import it with the same check (a value th
 nothing is imported). An install MAY seed it with `occ config:app:set thematiq menu.personalPolicy`.
 
 #### Scenario: A changed policy is audited
+@e2e exclude covered by tests/Unit/Controller/AppMenuPolicyControllersTest.php::testAChangedPolicyIsAudited (phpunit)
 - GIVEN `pinned` is free
 - WHEN an administrator makes it additive
 - THEN the audit trail MUST hold `toggle_changed` for `menu.personalPolicy` with old `{}` and new `{"pinned":"additive"}`

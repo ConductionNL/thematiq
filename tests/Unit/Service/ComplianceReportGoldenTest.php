@@ -57,6 +57,7 @@ use ReflectionClassConstant;
  * @uses   \OCA\Thematiq\Service\CssColorParser
  * @uses   \OCA\Thematiq\Service\ColourRgba
  * @uses   \OCA\Thematiq\Service\ContrastReportCells
+ * @uses   \OCA\Thematiq\Service\ComplianceMarkdownSections
  * @uses   \OCA\Thematiq\Service\ReportedTokenSet
  * @uses   \OCA\Thematiq\Service\CssVarResolver
  * @uses   \OCA\Thematiq\Service\ContrastActionCheck

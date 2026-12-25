@@ -209,6 +209,57 @@ class TokenSetVocabularyAuditServiceTest extends TestCase {
 	}//end testMalformedDesignSystemsAreSkipped()
 
 	/**
+	 * A set on the stock Nextcloud design system reads no vocabulary: it is not
+	 * audited, reports nothing missing and never counts as failing.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md#requirement-shipped-token-set-vocabulary-completeness
+	 *
+	 * @return void
+	 */
+	public function testASetOnTheStockDesignSystemIsNotAuditableAndNeverFails(): void {
+		file_put_contents($this->appDir . '/css/tokens/example.css', ":root {\n\t--nldesign-color-primary: red;\n}\n");
+
+		$result = (new TokenSetVocabularyAuditService(parser: new CssParserService()))->auditSet(
+			appPath: $this->appDir,
+			id: 'example',
+			meta: ['design_system' => 'none']
+		);
+
+		$this->assertFalse(condition: $result['auditable']);
+		$this->assertSame(expected: [], actual: $result['missingRequired']);
+		$this->assertSame(expected: [], actual: $result['foreignNldesignNames']);
+		$this->assertTrue(condition: $result['complete']);
+	}//end testASetOnTheStockDesignSystemIsNotAuditableAndNeverFails()
+
+	/**
+	 * The shipped amsterdam set declares the whole required vocabulary, names
+	 * nothing no layer reads, and matches the manifest primary.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md#requirement-shipped-token-set-vocabulary-completeness
+	 *
+	 * @return void
+	 */
+	public function testTheShippedAmsterdamSetIsComplete(): void {
+		$appPath = dirname(__DIR__, 3);
+		$manifest = json_decode((string)file_get_contents($appPath . '/token-sets.json'), true);
+		$entry = null;
+		foreach ($manifest as $candidate) {
+			if (is_array($candidate) === true && ($candidate['id'] ?? null) === 'amsterdam') {
+				$entry = $candidate;
+			}
+		}
+
+		$this->assertIsArray(actual: $entry);
+		$result = (new TokenSetVocabularyAuditService(parser: new CssParserService()))->auditSet(appPath: $appPath, id: 'amsterdam', meta: $entry);
+
+		$this->assertTrue(condition: $result['auditable']);
+		$this->assertSame(expected: [], actual: $result['missingRequired']);
+		$this->assertSame(expected: [], actual: $result['foreignNldesignNames']);
+		$this->assertFalse(condition: $result['primaryMismatch']);
+		$this->assertTrue(condition: $result['complete']);
+	}//end testTheShippedAmsterdamSetIsComplete()
+
+	/**
 	 * The manifest only lends metadata: an unusable manifest or entry is ignored and every set file is still audited.
 	 *
 	 * @return void

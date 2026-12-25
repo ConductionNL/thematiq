@@ -181,28 +181,43 @@ class ShellCatalogueService {
 	 */
 	public function entry(string $appPath, string $id, string $name, ?RuntimeFileStore $store): array {
 		$light = $this->declarations->resolveDeclarations(appPath: $appPath, id: $id, theming: []);
-		$tokens = $this->mapper->map(tokens: $light);
 		$set = [
 			'id' => $id,
 			'name' => $name,
-			'tokens' => $tokens,
+			'tokens' => $this->mapper->map(tokens: $light),
 		];
 
-		// Optional: the set's own tokens beyond the roles, so another product can carry them.
+		return $set + $this->optionalBlocks(appPath: $appPath, id: $id, store: $store, light: $light);
+	}//end entry()
+
+	/**
+	 * The optional blocks of a catalogue entry: the set's own vocabulary and its dark variant.
+	 *
+	 * @param string $appPath The app's directory.
+	 * @param string $id The token set id.
+	 * @param RuntimeFileStore|null $store The runtime file store, when the set may live there.
+	 * @param array<string, string> $light The light declarations of the set.
+	 *
+	 * @return array<string, mixed> `vocabulary` and `dark`, each only when the set has it.
+	 */
+	private function optionalBlocks(string $appPath, string $id, ?RuntimeFileStore $store, array $light): array {
+		$blocks = [];
+
+		// The set's own tokens beyond the roles, so another product can carry them.
 		$css = (string)$this->files->read(appPath: $appPath, name: 'css/tokens/' . $id . '.css', store: $store);
 		$vocabulary = $this->vocabulary->ofSet(css: $css, resolved: $light);
 		if ($vocabulary !== []) {
-			$set['vocabulary'] = $vocabulary;
+			$blocks['vocabulary'] = $vocabulary;
 		}
 
-		// Optional: only a set that ships a dark variant has dark roles.
-		$dark = $this->files->darkDeclarations(appPath: $appPath, id: $id, store: $store);
+		// Only a set that ships a dark variant has dark roles.
+		$dark = $this->files->darkDeclarations(css: (string)$this->files->read($appPath, 'css/tokens/dark/' . $id . '.css', $store));
 		if ($dark !== []) {
-			$set['dark'] = $this->darkEntry(light: $light, dark: $dark);
+			$blocks['dark'] = $this->darkEntry(light: $light, dark: $dark);
 		}
 
-		return $set;
-	}//end entry()
+		return $blocks;
+	}//end optionalBlocks()
 
 	/**
 	 * The dark variant of a catalogue entry: its role tokens and, where it has any, its own vocabulary.

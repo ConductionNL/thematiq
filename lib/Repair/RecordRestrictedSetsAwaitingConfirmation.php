@@ -80,14 +80,7 @@ class RecordRestrictedSetsAwaitingConfirmation implements IRepairStep {
 			return;
 		}
 
-		foreach ($recorded as $tokenSetId) {
-			$this->logger->warning(
-				'Thematiq: token set {set} is applied, and its licence limits use to its owner. '
-				. 'It stays applied. An administrator confirms it in the Thematiq admin settings.',
-				['set' => $tokenSetId]
-			);
-		}
-
+		$this->logRecorded(recorded: $recorded);
 		if ($recorded === []) {
 			$output->info('RecordRestrictedSetsAwaitingConfirmation: no restricted set is applied without a confirmation.');
 			return;
@@ -95,4 +88,21 @@ class RecordRestrictedSetsAwaitingConfirmation implements IRepairStep {
 
 		$output->warning('RecordRestrictedSetsAwaitingConfirmation: applied without a confirmation, kept applied: ' . implode(', ', $recorded) . '.');
 	}//end run()
+
+	/**
+	 * Log each restricted set that stays applied until an administrator confirms it.
+	 *
+	 * @param array<int, string> $recorded The recorded token set ids.
+	 *
+	 * @return void
+	 */
+	private function logRecorded(array $recorded): void {
+		foreach ($recorded as $tokenSetId) {
+			$this->logger->warning(
+				'Thematiq: token set {set} is applied, and its licence limits use to its owner. '
+				. 'It stays applied. An administrator confirms it in the Thematiq admin settings.',
+				['set' => $tokenSetId]
+			);
+		}
+	}//end logRecorded()
 }//end class
