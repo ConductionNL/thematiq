@@ -1,0 +1,26 @@
+{
+  "change": "officeeu-files-sidebar",
+  "project": "thematiq",
+  "repo": "ConductionNL/thematiq",
+  "base_branch": "main",
+  "tracking_issue": 3753,
+  "feature_branch": "feature/3753/officeeu-files-sidebar",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Hide the `tags` and `folders` Files views in css/token-overrides/officeeu.css",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "vitest: officeeuTokenSet asserts exactly those two views are hidden",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Render check on the officeeu demo (coordinator, laptop)",
+      "status": "pending"
+    }
+  ]
+}

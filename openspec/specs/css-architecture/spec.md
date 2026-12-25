@@ -62,8 +62,6 @@ identical for all users.
 
 #### Scenario: Custom overrides always loaded last
 
-@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testCustomOverridesAlwaysLoadedLast (phpunit)
-
 - GIVEN all design system stylesheets and token set CSS are loaded
 - WHEN `injectThemeCSS()` continues
 - THEN `custom-overrides` MUST be loaded after all design system and token layers
@@ -416,8 +414,6 @@ minus the brand override); no separate `css/systems/cunningham/` directory is re
 
 #### Scenario: NL Design system files in correct directory
 
-@e2e exclude covered by tests/vitest/designSystemDirectories.spec.js::keeps every nldesign stylesheet in css/systems/nldesign and the token sets in css/tokens (vitest)
-
 - GIVEN the nldesign design system is active
 - WHEN stylesheets are loaded
 - THEN all CSS files MUST be located in `css/systems/nldesign/` (fonts.css, defaults.css,
@@ -425,8 +421,6 @@ minus the brand override); no separate `css/systems/cunningham/` directory is re
 - AND token set files MUST remain in `css/tokens/` regardless of design system
 
 #### Scenario: La Suite system files in correct directory
-
-@e2e exclude covered by tests/vitest/designSystemDirectories.spec.js::keeps every lasuite stylesheet and font binary in css/systems/lasuite, and the --lasuite namespaces out of the other systems (vitest)
 
 - GIVEN the lasuite design system is active
 - WHEN stylesheets are loaded
@@ -437,8 +431,6 @@ minus the brand override); no separate `css/systems/cunningham/` directory is re
   `--lasuite--*` namespaces are exclusive to this directory)
 
 #### Scenario: Cunningham reuses the lasuite directory
-
-@e2e exclude covered by tests/vitest/designSystemDirectories.spec.js::resolves cunningham to the lasuite files and leaves brand-override out (vitest)
 
 - GIVEN the cunningham design system is active
 - WHEN stylesheets are loaded

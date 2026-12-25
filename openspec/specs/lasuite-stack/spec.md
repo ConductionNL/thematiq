@@ -309,8 +309,6 @@ Nextcloud header height.
 
 #### Scenario: The Cunningham sibling keeps the stock header height
 
-@e2e exclude covered by tests/Unit/Service/LasuiteShellGeometryTest.php::testOnlyTheLasuiteSetLoadsTheShellLayer (phpunit)
-
 - **GIVEN** the `cunningham` token set is active
 - **WHEN** an admin opens any page
 - **THEN** no shell geometry stylesheet is linked
@@ -326,8 +324,6 @@ not listed SHALL load none of them, so a new Nextcloud release falls back to sto
 instead of overrides written for different markup.
 
 #### Scenario: The shell layer loads exactly on the Nextcloud majors it lists
-
-@e2e exclude covered by tests/Unit/Service/LasuiteShellGeometryTest.php::testLasuiteOnNextcloud35LoadsTheShellLayerAfterTheDesignSystem and tests/Unit/Service/LasuiteShellGeometryTest.php::testAnUnknownNextcloudMajorGetsNoShellLayer (phpunit)
 
 - **GIVEN** the `lasuite` token set is active
 - **WHEN** an admin opens any page

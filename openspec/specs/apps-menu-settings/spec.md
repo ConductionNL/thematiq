@@ -96,7 +96,6 @@ people with `Content-Security-Policy: default-src 'none'` and `X-Content-Type-Op
 - THEN the answer MUST be 400 naming `externalApps`
 
 #### Scenario: An SVG with script is refused
-@e2e exclude covered by tests/Unit/Service/AppMenuIconsTest.php::testWhatMayNotRunOrIsTooLargeIsRefused (phpunit)
 - GIVEN an SVG icon with a script element
 - WHEN it is uploaded
 - THEN it MUST NOT be stored
