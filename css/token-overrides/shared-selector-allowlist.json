@@ -1,1 +1,282 @@
-[]
+[
+	{
+		"selector": ":root body:not(#body-login) #header:not(#x) :is(.header-menu__wrapper, .thematiq-quick-add__menu)",
+		"set": "officeeu",
+		"reason": "The bar's ink token is inherited by the menus Nextcloud nests inside #header. Office EU turns that ink white for its navy workplace bar, so it must hand the page's text back to those menus; a shared rule cannot restore each other set's own header ink (conduction-new carries the same rule in the baseline)."
+	},
+	{
+		"selector": ":root body:not(#body-login) #header:not(#x) .unified-search-input__field",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 declares --resting-background on the search field itself and the NL Design input rule paints the input white, so a shared token rule has no neutral fallback for sets without a coloured bar. Office EU's navy workplace bar needs the raised navy field of its Header board."
+	},
+	{
+		"selector": ":root body:not(#body-login) #header:not(#x) .unified-search-input__input",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 declares --resting-background on the search field itself and the NL Design input rule paints the input white, so a shared token rule has no neutral fallback for sets without a coloured bar. Office EU's navy workplace bar needs the raised navy field of its Header board."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__row-actions-batch .button-vue--vue-secondary",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the selection head's batch actions as its secondary buttons (34px, 16px padding, edge, grey ink); a shared token rule has no neutral fallback that reproduces that look for the other sets, which have no board for the selection head. Office EU's FilesTable board draws them as 34px blue text buttons on the head's tint (Files.buildmap.md, selection head row)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__row-actions-batch .button-vue--vue-secondary:hover",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the selection head's batch actions as its secondary buttons (34px, 16px padding, edge, grey ink); a shared token rule has no neutral fallback that reproduces that look for the other sets, which have no board for the selection head. Office EU's FilesTable board draws them as 34px blue text buttons on the head's tint (Files.buildmap.md, selection head row)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-calendar #app-navigation-vue .thematiq-calendar-month button[data-thematiq-today]:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-calendar .fc-day-today .fc-col-header-cell-cushion .thematiq-day-number:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-contacts .contacts-list__item-icon .avatardiv:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-contacts .contacts-list__item-icon .avatardiv img:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-contacts .contact-header-avatar__photo:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-contacts .contact-header-avatar__photo img:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-contacts .related-resources .empty-content__icon:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-deck #app-navigation-vue .app-navigation-entry__icon-bullet > div:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-deck .board-wrapper .controls .board-bullet:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-deck .board-list-bullet:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-deck .card .card-labels .labels li:not(#x)::before",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-deck .vs__selected .tag:not(#x)::before",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":root[data-thematiq-deck-card='open'] .modal-mask .vs__selected .tag:not(#x)::before",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-deck .card .badge-right .avatardiv:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files :where(.files-list:not(.files-list--grid)) tr.files-list__row .files-list__row-icon:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .app-sidebar-header__figure:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ".file-picker .file-picker__name-container > :first-child:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-mail :is(.envelope-list, #mail-message) .avatardiv:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-notes :is(.save-status.saved, .save-status.error, .save-status.saving) button:not(#x)::before",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-notes .tiptap.ProseMirror ul:not(.contains-task-list, [data-type]) > li:not(#x)::before",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-settings .preview-card__avatar:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-settings .preview-card__avatar img:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-spreed .rich-text--wrapper-markdown ul > li:not(#x)::before",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-spreed .rich-text--wrapper-markdown ol > li:not(#x)::before",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-spreed .avatardiv__user-status:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-spreed :is(.avatar, .avatardiv, .conversation-icon img, .avatar-wrapper):not(.avatardiv__user-status):not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-tables #app-navigation-vue :is(li[data-cy='navigationTableItem'], li[data-cy='navigationContextItem']) > .app-navigation-entry .app-navigation-entry-icon:not(:has(svg)):not(#x)::before",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-tables #app-navigation-vue .app-navigation-entry__utils .avatardiv:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-tables .custom-table .cell-usergroup .avatardiv:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-tables #app-sidebar-vue .share-internal-link__icon:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-tables #app-sidebar-vue ul.sharedWithList .avatardiv:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-tasks #app-navigation-vue .app-navigation-entry__icon-bullet:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-tasks .heading__icon-bullet:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-tasks .task-body__icons .calendar__indicator:not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-spreed :is(.avatar, .avatardiv, .conversation-icon img, .avatar-wrapper):not( .avatardiv__user-status ):not(#x)",
+		"set": "officeeu",
+		"reason": "The label shape is Office EU's brand: it replaces the hexagon that the shared per-app sheets draw for every set (ItemShape.buildmap.md). Reading the shape from tokens in the shared sheets would add a mask and a radius to about thirty rules in ten app sheets, which every set's pages would pay for; the layout budget (layoutBudget.spec.js) has about 90 bytes of room. officeeuItemShape.spec.js fails when a shared hexagon rule has no counterpart here."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-content-vue:not(.cn-app-root--page-ground *):not(#x)",
+		"set": "officeeu",
+		"reason": "The Office EU Files boards lay the white list card on #fafafa (#06060f dark) while every other app and set keeps the one content ground of css/workplace-layout.css. Coordinator decision 18 Dec 2026: carry it for the officeeu set only, in its set file, not in the shared workplace rule."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-content-vue:has( tr.files-list__row--active:is( [data-cy-files-list-row-mime*='wordprocessingml'], [data-cy-files-list-row-mime*='opendocument.text'], [data-cy-files-list-row-name$='.docx' i], [data-cy-files-list-row-name$='.doc' i], [data-cy-files-list-row-name$='.odt' i], [data-cy-files-list-row-name$='.rtf' i] ) ) ~ #app-sidebar-vue .app-sidebar-header__figure:not(#x)",
+		"set": "officeeu",
+		"reason": "Product kind keyed on the active row, officeeu brand: the sidebar figure becomes the 200px product tile of the FilesDetails/FilesSharing boards (Files.buildmap row 60). The sidebar carries no kind, so the rule keys on tr.files-list__row--active through #app-content-vue:has() and the sibling sidebar; files.css forbids :has() and no other set has a product tile (coordinator DECIDED 19 Dec 2026 04:08Z, option 1; move to a token-driven shared tile when a second set wants it)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-content-vue:has( tr.files-list__row--active:is( [data-cy-files-list-row-mime*='spreadsheetml'], [data-cy-files-list-row-mime*='opendocument.spreadsheet'], [data-cy-files-list-row-name$='.xlsx' i], [data-cy-files-list-row-name$='.xls' i], [data-cy-files-list-row-name$='.ods' i], [data-cy-files-list-row-name$='.csv' i] ) ) ~ #app-sidebar-vue .app-sidebar-header__figure:not(#x)",
+		"set": "officeeu",
+		"reason": "Product kind keyed on the active row, officeeu brand: the sidebar figure becomes the 200px product tile of the FilesDetails/FilesSharing boards (Files.buildmap row 60). The sidebar carries no kind, so the rule keys on tr.files-list__row--active through #app-content-vue:has() and the sibling sidebar; files.css forbids :has() and no other set has a product tile (coordinator DECIDED 19 Dec 2026 04:08Z, option 1; move to a token-driven shared tile when a second set wants it)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-content-vue:has( tr.files-list__row--active:is( [data-cy-files-list-row-mime*='presentationml'], [data-cy-files-list-row-mime*='opendocument.presentation'], [data-cy-files-list-row-name$='.pptx' i], [data-cy-files-list-row-name$='.ppt' i], [data-cy-files-list-row-name$='.odp' i] ) ) ~ #app-sidebar-vue .app-sidebar-header__figure:not(#x)",
+		"set": "officeeu",
+		"reason": "Product kind keyed on the active row, officeeu brand: the sidebar figure becomes the 200px product tile of the FilesDetails/FilesSharing boards (Files.buildmap row 60). The sidebar carries no kind, so the rule keys on tr.files-list__row--active through #app-content-vue:has() and the sibling sidebar; files.css forbids :has() and no other set has a product tile (coordinator DECIDED 19 Dec 2026 04:08Z, option 1; move to a token-driven shared tile when a second set wants it)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-content-vue:has( tr.files-list__row--active:is( [data-cy-files-list-row-mime='application/pdf'], [data-cy-files-list-row-name$='.pdf' i], [data-cy-files-list-row-mime^='text/plain'], [data-cy-files-list-row-name$='.md' i], [data-cy-files-list-row-name$='.txt' i] ) ) ~ #app-sidebar-vue .app-sidebar-header__figure:not(#x)",
+		"set": "officeeu",
+		"reason": "Product kind keyed on the active row, officeeu brand: the sidebar figure becomes the 200px product tile of the FilesDetails/FilesSharing boards (Files.buildmap row 60). The sidebar carries no kind, so the rule keys on tr.files-list__row--active through #app-content-vue:has() and the sibling sidebar; files.css forbids :has() and no other set has a product tile (coordinator DECIDED 19 Dec 2026 04:08Z, option 1; move to a token-driven shared tile when a second set wants it)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-content-vue:has( tr.files-list__row--active:is( [data-cy-files-list-row-mime*='wordprocessingml'], [data-cy-files-list-row-mime*='opendocument.text'], [data-cy-files-list-row-name$='.docx' i], [data-cy-files-list-row-name$='.doc' i], [data-cy-files-list-row-name$='.odt' i], [data-cy-files-list-row-name$='.rtf' i], [data-cy-files-list-row-mime*='spreadsheetml'], [data-cy-files-list-row-mime*='opendocument.spreadsheet'], [data-cy-files-list-row-name$='.xlsx' i], [data-cy-files-list-row-name$='.xls' i], [data-cy-files-list-row-name$='.ods' i], [data-cy-files-list-row-name$='.csv' i], [data-cy-files-list-row-mime*='presentationml'], [data-cy-files-list-row-mime*='opendocument.presentation'], [data-cy-files-list-row-name$='.pptx' i], [data-cy-files-list-row-name$='.ppt' i], [data-cy-files-list-row-name$='.odp' i], [data-cy-files-list-row-mime='application/pdf'], [data-cy-files-list-row-name$='.pdf' i], [data-cy-files-list-row-mime^='text/plain'], [data-cy-files-list-row-name$='.md' i], [data-cy-files-list-row-name$='.txt' i] ) ) ~ #app-sidebar-vue .app-sidebar-header__figure:not(#x)",
+		"set": "officeeu",
+		"reason": "Product kind keyed on the active row, officeeu brand: the sidebar figure becomes the 200px product tile of the FilesDetails/FilesSharing boards (Files.buildmap row 60). The sidebar carries no kind, so the rule keys on tr.files-list__row--active through #app-content-vue:has() and the sibling sidebar; files.css forbids :has() and no other set has a product tile (coordinator DECIDED 19 Dec 2026 04:08Z, option 1; move to a token-driven shared tile when a second set wants it)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-content-vue:has( tr.files-list__row--active:is( [data-cy-files-list-row-mime*='wordprocessingml'], [data-cy-files-list-row-mime*='opendocument.text'], [data-cy-files-list-row-name$='.docx' i], [data-cy-files-list-row-name$='.doc' i], [data-cy-files-list-row-name$='.odt' i], [data-cy-files-list-row-name$='.rtf' i], [data-cy-files-list-row-mime*='spreadsheetml'], [data-cy-files-list-row-mime*='opendocument.spreadsheet'], [data-cy-files-list-row-name$='.xlsx' i], [data-cy-files-list-row-name$='.xls' i], [data-cy-files-list-row-name$='.ods' i], [data-cy-files-list-row-name$='.csv' i], [data-cy-files-list-row-mime*='presentationml'], [data-cy-files-list-row-mime*='opendocument.presentation'], [data-cy-files-list-row-name$='.pptx' i], [data-cy-files-list-row-name$='.ppt' i], [data-cy-files-list-row-name$='.odp' i], [data-cy-files-list-row-mime='application/pdf'], [data-cy-files-list-row-name$='.pdf' i], [data-cy-files-list-row-mime^='text/plain'], [data-cy-files-list-row-name$='.md' i], [data-cy-files-list-row-name$='.txt' i] ) ) ~ #app-sidebar-vue .app-sidebar-header__figure:not(#x)::before",
+		"set": "officeeu",
+		"reason": "Product kind keyed on the active row, officeeu brand: the sidebar figure becomes the 200px product tile of the FilesDetails/FilesSharing boards (Files.buildmap row 60). The sidebar carries no kind, so the rule keys on tr.files-list__row--active through #app-content-vue:has() and the sibling sidebar; files.css forbids :has() and no other set has a product tile (coordinator DECIDED 19 Dec 2026 04:08Z, option 1; move to a token-driven shared tile when a second set wants it)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-content-vue:has( tr.files-list__row--active:is( [data-cy-files-list-row-mime*='wordprocessingml'], [data-cy-files-list-row-mime*='opendocument.text'], [data-cy-files-list-row-name$='.docx' i], [data-cy-files-list-row-name$='.doc' i], [data-cy-files-list-row-name$='.odt' i], [data-cy-files-list-row-name$='.rtf' i], [data-cy-files-list-row-mime*='spreadsheetml'], [data-cy-files-list-row-mime*='opendocument.spreadsheet'], [data-cy-files-list-row-name$='.xlsx' i], [data-cy-files-list-row-name$='.xls' i], [data-cy-files-list-row-name$='.ods' i], [data-cy-files-list-row-name$='.csv' i], [data-cy-files-list-row-mime*='presentationml'], [data-cy-files-list-row-mime*='opendocument.presentation'], [data-cy-files-list-row-name$='.pptx' i], [data-cy-files-list-row-name$='.ppt' i], [data-cy-files-list-row-name$='.odp' i], [data-cy-files-list-row-mime='application/pdf'], [data-cy-files-list-row-name$='.pdf' i], [data-cy-files-list-row-mime^='text/plain'], [data-cy-files-list-row-name$='.md' i], [data-cy-files-list-row-name$='.txt' i] ) ) ~ #app-sidebar-vue .app-sidebar-header__figure:not(#x)::after",
+		"set": "officeeu",
+		"reason": "Product kind keyed on the active row, officeeu brand: the sidebar figure becomes the 200px product tile of the FilesDetails/FilesSharing boards (Files.buildmap row 60). The sidebar carries no kind, so the rule keys on tr.files-list__row--active through #app-content-vue:has() and the sibling sidebar; files.css forbids :has() and no other set has a product tile (coordinator DECIDED 19 Dec 2026 04:08Z, option 1; move to a token-driven shared tile when a second set wants it)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).cn-look-board #app-content-vue:not(.cn-app-root--page-ground *):not(#x)",
+		"set": "conduction-new",
+		"reason": "The conduction staff boards (PqCustomer, Shell and their Dark twins) lay a board-look app's white cards on the cobalt-50 workspace (#0a172f dark), where the shared rule in css/workplace-layout.css keeps one white panel for every app and set. Carried for conduction-new only, in its set file, and only for nextcloud-vue apps in the board look; launchpad's own page ground (.cn-app-root--page-ground) is left alone."
+	},
+	{
+		"selector": ":root body:not(#body-login) #header:not(#x) .unified-search-menu :is(.header-menu__trigger, .unified-search-input__field)",
+		"set": "conduction-new",
+		"reason": "conduction-new's white search box (40px, cobalt-600 edge, white fill) used to reach every button in the search menu, so Nextcloud 35's filter and clear buttons inside the focused field drew as empty white boxes. Narrowed to the field and the folded phone trigger. The shared header sheet (header-workplace.css) sits at the layout budget (tests/vitest/layoutBudget.spec.js), so the fix lives in the one set whose rules caused it (thematiq-search-focus-1220)."
+	},
+	{
+		"selector": ":root body:not(#body-login) #header:not(#x) .unified-search-input__field :is(.unified-search-input__filter, .unified-search-input__clear)",
+		"set": "conduction-new",
+		"reason": "Nextcloud 35's filter and clear buttons inside the focused search draw only their icon, in conduction-new's muted field ink: the set's bar ink is white, which vanishes on its white field. The shared header sheet (header-workplace.css) sits at the layout budget (tests/vitest/layoutBudget.spec.js), so the fix lives in the one set whose rules caused it (thematiq-search-focus-1220)."
+	},
+	{
+		"selector": ":root body:not(#body-login) #header:not(#x) .unified-search-input__field :is(.unified-search-input__filter, .unified-search-input__clear):hover",
+		"set": "conduction-new",
+		"reason": "The hover tint of the in-field filter and clear buttons on conduction-new's white search field (cobalt-50). The shared header sheet (header-workplace.css) sits at the layout budget (tests/vitest/layoutBudget.spec.js), so the fix lives in the one set whose rules caused it (thematiq-search-focus-1220)."
+	},
+	{
+		"selector": ":root body:not(#body-login) #header:not(#x) .unified-search-input__field :is( .unified-search-input__resting, .unified-search-input__filter, .unified-search-input__clear ) *",
+		"set": "conduction-new",
+		"reason": "The NL Design header sheet paints every #header descendant in the bar's ink (#header *), white on conduction-new's cobalt bar; the magnifier, filter and clear icons on the white field take the field's muted ink instead. The shared header sheet (header-workplace.css) sits at the layout budget (tests/vitest/layoutBudget.spec.js), so the fix lives in the one set whose rules caused it (thematiq-search-focus-1220)."
+	},
+	{
+		"selector": ":root body:not(#body-login) #header:not(#x) .unified-search-input__field .unified-search-input__input:is(:focus, :focus-visible)",
+		"set": "conduction-new",
+		"reason": "conduction-new's bar focus rule rings every focused input in the bar with an orange outline and a cobalt-900 halo; inside the search field that drew a dark box around the white field. The input draws no ring; the field draws the one ring. The shared header sheet (header-workplace.css) sits at the layout budget (tests/vitest/layoutBudget.spec.js), so the fix lives in the one set whose rules caused it (thematiq-search-focus-1220)."
+	},
+	{
+		"selector": ":root body:not(#body-login) #header:not(#x) .unified-search-input__field:has(.unified-search-input__input:focus)",
+		"set": "conduction-new",
+		"reason": "The one focus ring on conduction-new's search: the field draws the bar's orange ring while its input has focus (click, Tab, Ctrl+K). The shared header sheet (header-workplace.css) sits at the layout budget (tests/vitest/layoutBudget.spec.js), so the fix lives in the one set whose rules caused it (thematiq-search-focus-1220)."
+	},
+	{
+		"selector": ":root body:not(#body-login) #header:not(#x) .unified-search-input__field :is(.unified-search-input__filter, .unified-search-input__clear):focus-visible",
+		"set": "conduction-new",
+		"reason": "The in-field filter and clear buttons ring inside conduction-new's search field, without the bar's dark halo. The shared header sheet (header-workplace.css) sits at the layout budget (tests/vitest/layoutBudget.spec.js), so the fix lives in the one set whose rules caused it (thematiq-search-focus-1220)."
+	}
+]

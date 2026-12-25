@@ -15,16 +15,19 @@ MUST NOT be the primary colour. `token-sets.json` MUST list each set on the `nld
 system with its primary colour, background colour #F5F6F8, a logo and a dark logo.
 
 #### Scenario: The vocabulary audit passes
+@e2e exclude covered by tests/Unit/TokenSetVocabularyTest.php::testEveryShippedSetIsCompleteOrAllowListed and ::testAllowlistIsEmpty (phpunit) and tests/vitest/schoolTokenSets.spec.js::is an nldesign set with the primary, the workspace colour and both logos (vitest)
 - GIVEN the shipped token sets
 - WHEN the vocabulary audit runs
 - THEN each school set MUST be complete: no missing required token, no name nothing reads, and a primary colour equal to the manifest's
 
 #### Scenario: The palette is the design's
+@e2e exclude covered by tests/vitest/schoolTokenSets.spec.js::uses the main colour for actions and keeps the accent for marks (vitest)
 - GIVEN a school set's token file
 - WHEN its colours are read
 - THEN the primary, its hover, the primary-light tint, the link, the primary button and the accent tokens MUST equal the design's values
 
 #### Scenario: The example sets stay
+@e2e exclude covered by tests/vitest/schoolTokenSets.spec.js::keeps the four example education sets listed under their own ids (vitest)
 - GIVEN installed instances that reference `example-basisschool`, `example-voortgezet`, `example-college` or `example-opleider`
 - WHEN the school sets are added
 - THEN those four sets MUST still be listed under their own ids with their own token files
@@ -43,6 +46,7 @@ by hand for the two dark scopes.
 - THEN text, muted text, link, status text, the primary button label, the header text, the selected entry's label on its wash and on its solid fill, the badge number and each status pill MUST reach 4.5:1
 
 #### Scenario: The dark workspace sits below the cards
+@e2e exclude covered by tests/vitest/schoolTokenSets.spec.js::gets the dark page and surface from the generator, not by hand (vitest)
 - GIVEN a school set's overrides file
 - WHEN its dark scopes are read
 - THEN the page background and the content surface MUST be #121315, darker than Nextcloud's dark cards
@@ -58,6 +62,7 @@ turns the stripe on gets them. The workplace MUST keep
 Nextcloud's radius scale: 8px controls, 12px containers.
 
 #### Scenario: The layout follows the set
+@e2e exclude covered by tests/vitest/schoolTokenSets.spec.js::wears the light layout, and the stripe where the motif fits inside the top bar (vitest; stripe true for esdoornveen only)
 - GIVEN an instance with no stored layout choice
 - WHEN a school set is active
 - THEN the workplace layout MUST be `light`, and the brand stripe MUST be on for `esdoornveen` only
@@ -69,6 +74,7 @@ the grey emblem as the login watermark, and the overrides file MUST give the wor
 pixels on the login card.
 
 #### Scenario: The logos are there
+@e2e exclude covered by tests/vitest/schoolTokenSets.spec.js::ships its four logos, each a self-contained SVG (vitest)
 - GIVEN the logo directory
 - WHEN a school set's four files are read
 - THEN each MUST start with `<svg` and carry no `<style>` and no `href`
@@ -81,6 +87,7 @@ Barlow Semi Condensed 600 and 700. A set with a heading face MUST name it in
 `--nldesign-component-heading-font-family`.
 
 #### Scenario: A weight the design uses is served
+@e2e exclude covered by tests/vitest/schoolTokenSets.spec.js::css/fonts.css serves every weight the design uses, from files that exist and the css/systems/nldesign/fonts.css case (vitest)
 - GIVEN `css/fonts.css` and `css/systems/nldesign/fonts.css`
 - WHEN their `@font-face` rules are read
 - THEN each weight of each face MUST have a rule whose file exists
@@ -92,6 +99,7 @@ there: the twigs of `wilgenboom`, the canal of `vaartveld`, the slanted cut of `
 the temperature line of `warmtepompacademie`, at the motif's height.
 
 #### Scenario: The image replaces the bands
+@e2e exclude covered by tests/vitest/brandStripeAndTextboxEdge.spec.js::draws a set's stripe image, with the three-band gradient as the fallback (vitest)
 - GIVEN the stripe rule
 - WHEN its background is read
 - THEN it MUST be the set's image with the three-band gradient as the fallback
@@ -104,6 +112,7 @@ loads MUST read either token. The heading roles MUST read
 `--nldesign-component-heading-font-family` before the text face.
 
 #### Scenario: The workplace does not see the website corners
+@e2e exclude covered by tests/vitest/schoolTokenSets.spec.js::reads the website radii nowhere an instance page loads (vitest)
 - GIVEN the stylesheets under `css/`
 - WHEN each is searched for a reader of the website radius tokens
 - THEN only `css/public-bridge.css` MUST read them
@@ -113,6 +122,7 @@ loads MUST read either token. The heading roles MUST read
 The esdoornveen set MUST name `--nldesign-hero-image-clip-path` with the polygon of its home board. The wilgenboom, vaartveld and warmtepompacademie sets MUST NOT name it.
 
 #### Scenario: The Esdoornveen home
+@e2e exclude covered by tests/vitest/schoolTokenSets.spec.js::cuts the board's slanted lower right corner, and only Esdoornveen does (vitest)
 - GIVEN the esdoornveen set and a hero with a photo beside its text
 - WHEN the portal renders the home page
 - THEN the photo's lower right corner is cut off, 75px wide and 120px high

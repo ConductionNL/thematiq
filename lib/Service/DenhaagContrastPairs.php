@@ -46,6 +46,19 @@ class DenhaagContrastPairs {
 	public const PAGE = '--nldesign-color-background';
 
 	/**
+	 * The report section's explanation, under its heading.
+	 *
+	 * @var list<string>
+	 */
+	private const REPORT_INTRO = [
+		'The text the Den Haag mijn-omgeving components draw, and the site header title and',
+		'footer text, measured as a portal sees it:',
+		'`css/systems/nldesign/defaults.css`, then `css/public-bridge.css`, then the set.',
+		'Threshold 4.5:1 for every pair. These pairs are reported; they are not part of',
+		'the verdict above.',
+	];
+
+	/**
 	 * The pairs: name => [foreground property, background property].
 	 *
 	 * Design D3 of the change, in its order.
@@ -72,6 +85,13 @@ class DenhaagContrastPairs {
 	 * How deep a var() chain may go before it counts as unresolvable.
 	 */
 	private const MAX_DEPTH = 40;
+
+	/**
+	 * How each parenthesis moves the nesting level while a call is scanned.
+	 *
+	 * @var array<string, int>
+	 */
+	private const PAREN_STEP = ['(' => 1, ')' => -1];
 
 	/**
 	 * Constructor.
@@ -106,9 +126,7 @@ class DenhaagContrastPairs {
 		foreach (self::PAIRS as $pair => [$foreground, $background]) {
 			$results[$pair] = $this->pairResult(
 				declarations: $declarations,
-				foreground: $foreground,
-				background: $background,
-				page: $page
+				pair: ['foreground' => $foreground, 'background' => $background, 'page' => $page]
 			);
 		}
 
@@ -119,15 +137,17 @@ class DenhaagContrastPairs {
 	 * The measured result of one pair.
 	 *
 	 * @param array<string, string> $declarations The cascade.
-	 * @param string $foreground The foreground property.
-	 * @param string $background The background property.
-	 * @param string $page The page colour the pair is measured on.
+	 * @param array{foreground: string, background: string, page: string} $pair The foreground property, the
+	 *     background property and the page colour the pair is measured on.
 	 *
 	 * @return array{foreground: string, background: string, ratio: float|null, verdict: string} The result.
 	 *
 	 * @spec openspec/specs/token-set-contrast-audit/spec.md
 	 */
-	private function pairResult(array $declarations, string $foreground, string $background, string $page): array {
+	private function pairResult(array $declarations, array $pair): array {
+		$foreground = $pair['foreground'];
+		$background = $pair['background'];
+		$page = $pair['page'];
 		$fgValue = $this->resolve(declarations: $declarations, name: $foreground);
 		$bgValue = $page;
 		if ($background !== self::PAGE) {
@@ -139,22 +159,28 @@ class DenhaagContrastPairs {
 			$ratio = $this->contrast->measure(foreground: $fgValue, background: $bgValue, page: $page);
 		}
 
-		$verdict = 'unevaluated';
-		if ($ratio !== null) {
-			$ratio = round($ratio, 2);
-			$verdict = 'fail';
-			if ($ratio >= self::AA_TEXT) {
-				$verdict = 'pass';
-			}
+		return ['foreground' => $foreground, 'background' => $background] + $this->verdict(ratio: $ratio);
+	}//end pairResult()
+
+	/**
+	 * The rounded ratio and its verdict against AA text contrast.
+	 *
+	 * @param float|null $ratio The measured ratio, null when a colour did not resolve.
+	 *
+	 * @return array{ratio: float|null, verdict: string} The ratio and `pass`, `fail` or `unevaluated`.
+	 */
+	private function verdict(?float $ratio): array {
+		if ($ratio === null) {
+			return ['ratio' => null, 'verdict' => 'unevaluated'];
 		}
 
-		return [
-			'foreground' => $foreground,
-			'background' => $background,
-			'ratio' => $ratio,
-			'verdict' => $verdict,
-		];
-	}//end pairResult()
+		$ratio = round($ratio, 2);
+		if ($ratio >= self::AA_TEXT) {
+			return ['ratio' => $ratio, 'verdict' => 'pass'];
+		}
+
+		return ['ratio' => $ratio, 'verdict' => 'fail'];
+	}//end verdict()
 
 	/**
 	 * The Den Haag component pairs section of the contrast report.
@@ -166,20 +192,7 @@ class DenhaagContrastPairs {
 	 * @spec openspec/specs/token-set-contrast-audit/spec.md
 	 */
 	public function reportLines(array $rows): array {
-		$lines = [];
-		$lines[] = '## Den Haag component pairs';
-		$lines[] = '';
-		$lines[] = 'The text the Den Haag mijn-omgeving components draw, and the site header title and';
-		$lines[] = 'footer text, measured as a portal sees it:';
-		$lines[] = '`css/systems/nldesign/defaults.css`, then `css/public-bridge.css`, then the set.';
-		$lines[] = 'Threshold 4.5:1 for every pair. These pairs are reported; they are not part of';
-		$lines[] = 'the verdict above.';
-		$lines[] = '';
-		$lines[] = 'Pairs: ' . implode(', ', array_keys(self::PAIRS)) . '.';
-		$lines[] = '';
-		$lines[] = '| Token set | pass | fail | unevaluated | Below 4.5:1 or unevaluated |';
-		$lines[] = '|-----------|-----:|-----:|------------:|----------------------------|';
-
+		$lines = self::reportHead();
 		foreach ($rows as $row) {
 			$lines[] = $this->rowLine(row: $row);
 		}
@@ -188,6 +201,24 @@ class DenhaagContrastPairs {
 
 		return $lines;
 	}//end reportLines()
+
+	/**
+	 * The section's heading, explanation and table head.
+	 *
+	 * @return list<string> The lines.
+	 */
+	private static function reportHead(): array {
+		return [
+			'## Den Haag component pairs',
+			'',
+			...self::REPORT_INTRO,
+			'',
+			'Pairs: ' . implode(', ', array_keys(self::PAIRS)) . '.',
+			'',
+			'| Token set | pass | fail | unevaluated | Below 4.5:1 or unevaluated |',
+			'|-----------|-----:|-----:|------------:|----------------------------|',
+		];
+	}//end reportHead()
 
 	/**
 	 * One token set's table row of the report: its counts and the pairs below the threshold.
@@ -199,14 +230,7 @@ class DenhaagContrastPairs {
 	 * @spec openspec/specs/token-set-contrast-audit/spec.md
 	 */
 	private function rowLine(array $row): string {
-		$counts = ['pass' => 0, 'fail' => 0, 'unevaluated' => 0];
-		$named = [];
-		foreach (($row['denhaag'] ?? []) as $pair => $result) {
-			$counts[$result['verdict']]++;
-			if ($result['verdict'] !== 'pass') {
-				$named[] = $pair . ' ' . (new ContrastReportCells())->ratio(ratio: $result['ratio']);
-			}
-		}
+		[$counts, $named] = $this->tally(pairs: ($row['denhaag'] ?? []));
 
 		return sprintf(
 			'| %s | %d | %d | %d | %s |',
@@ -217,6 +241,26 @@ class DenhaagContrastPairs {
 			implode(', ', $named)
 		);
 	}//end rowLine()
+
+	/**
+	 * Count a set's pair verdicts and name the pairs that did not pass, with their ratio.
+	 *
+	 * @param array<string, array{verdict: string, ratio: float|null}> $pairs The set's pair results.
+	 *
+	 * @return array{0: array<string, int>, 1: list<string>} The counts per verdict and the named pairs.
+	 */
+	private function tally(array $pairs): array {
+		$counts = ['pass' => 0, 'fail' => 0, 'unevaluated' => 0];
+		$named = [];
+		foreach ($pairs as $pair => $result) {
+			$counts[$result['verdict']]++;
+			if ($result['verdict'] !== 'pass') {
+				$named[] = $pair . ' ' . (new ContrastReportCells())->ratio(ratio: $result['ratio']);
+			}
+		}
+
+		return [$counts, $named];
+	}//end tally()
 
 	/**
 	 * Resolve one property to a literal through its var() chain.
@@ -233,7 +277,7 @@ class DenhaagContrastPairs {
 			return null;
 		}
 
-		$literal = $this->resolveValue(declarations: $declarations, value: $declarations[$name], depth: 0);
+		$literal = $this->resolveValue(declarations: $declarations, step: ['value' => $declarations[$name], 'depth' => 0]);
 		if ($literal === null) {
 			return null;
 		}
@@ -248,35 +292,93 @@ class DenhaagContrastPairs {
 	 * call is cut out by counting parentheses rather than by a pattern.
 	 *
 	 * @param array<string, string> $declarations The cascade.
-	 * @param string $value The raw value.
-	 * @param int $depth How many substitutions deep this is.
+	 * @param array{value: string, depth: int} $step The raw value and how many substitutions deep this is.
 	 *
 	 * @return string|null The literal value, or null when a reference cannot be resolved.
 	 */
-	private function resolveValue(array $declarations, string $value, int $depth): ?string {
-		$start = strpos($value, 'var(');
-		if ($start === false) {
-			return trim($value);
+	private function resolveValue(array $declarations, array $step): ?string {
+		if (strpos($step['value'], 'var(') === false) {
+			return trim($step['value']);
 		}
 
-		$call = $this->cutCall(value: $value, start: $start);
-		if ($depth > self::MAX_DEPTH || $call === null) {
+		$next = $this->substituteFirst(declarations: $declarations, step: $step);
+		if ($next === null) {
 			return null;
 		}
 
-		[$end, $reference, $fallback] = $call;
+		return $this->resolveValue(declarations: $declarations, step: ['value' => $next, 'depth' => ($step['depth'] + 1)]);
+	}//end resolveValue()
+
+	/**
+	 * Replace the first var() call in a value with its resolved value.
+	 *
+	 * @param array<string, string> $declarations The cascade.
+	 * @param array{value: string, depth: int} $step The raw value and how many substitutions deep this is.
+	 *
+	 * @return string|null The value with that call replaced, or null when it cannot be resolved.
+	 */
+	private function substituteFirst(array $declarations, array $step): ?string {
+		$start = (int) strpos($step['value'], 'var(');
+		$call = $this->callAt(step: $step, start: $start);
+		if ($call === null) {
+			return null;
+		}
+
 		$replacement = $this->firstResolved(
-			candidates: [($declarations[$reference] ?? null), $fallback],
-			resolve: fn (string $candidate): ?string => $this->resolveValue(declarations: $declarations, value: $candidate, depth: ($depth + 1))
+			candidates: $this->candidateValues(declarations: $declarations, call: $call),
+			resolve: $this->resolver(declarations: $declarations, depth: $step['depth'])
 		);
 		if ($replacement === null) {
 			return null;
 		}
 
-		$next = substr($value, 0, $start) . $replacement . substr($value, ($end + 1));
+		return substr($step['value'], 0, $start) . $replacement . substr($step['value'], ($call[0] + 1));
+	}//end substituteFirst()
 
-		return $this->resolveValue(declarations: $declarations, value: $next, depth: $depth + 1);
-	}//end resolveValue()
+	/**
+	 * The closure that resolves one candidate one substitution deeper.
+	 *
+	 * @param array<string, string> $declarations The cascade.
+	 * @param int $depth How many substitutions deep the caller is.
+	 *
+	 * @return Closure Resolves a candidate to a literal, or null.
+	 */
+	private function resolver(array $declarations, int $depth): Closure {
+		$deeper = ($depth + 1);
+
+		return fn (string $candidate): string|null => $this->resolveValue(
+			declarations: $declarations,
+			step: ['value' => $candidate, 'depth' => $deeper]
+		);
+	}//end resolver()
+
+	/**
+	 * The var() call at an offset, unless the substitutions are too deep.
+	 *
+	 * @param array{value: string, depth: int} $step The value and how many substitutions deep this is.
+	 * @param int $start Where `var(` starts.
+	 *
+	 * @return array{0: int, 1: string, 2: string|null}|null The cut call, or null when too deep or malformed.
+	 */
+	private function callAt(array $step, int $start): array|null {
+		if ($step['depth'] > self::MAX_DEPTH) {
+			return null;
+		}
+
+		return $this->cutCall(value: $step['value'], start: $start);
+	}//end callAt()
+
+	/**
+	 * The values to try for a var() call: the reference's value, then the fallback.
+	 *
+	 * @param array<string, string> $declarations The cascade.
+	 * @param array{0: int, 1: string, 2: string|null} $call The cut call.
+	 *
+	 * @return array<int, string|null> The values in order.
+	 */
+	private function candidateValues(array $declarations, array $call): array {
+		return [($declarations[$call[1]] ?? null), $call[2]];
+	}//end candidateValues()
 
 	/**
 	 * The first candidate value that resolves to a literal.
@@ -311,25 +413,40 @@ class DenhaagContrastPairs {
 	 */
 	private function cutCall(string $value, int $start): ?array {
 		$open = ($start + 3);
+		$scan = $this->scan(value: $value, open: $open);
+		if ($scan['close'] === null) {
+			return null;
+		}
+
+		return $this->callParts(value: $value, span: [$open, $scan['comma'], $scan['close']]);
+	}//end cutCall()
+
+	/**
+	 * Walk a parenthesised call from its opening parenthesis: where it closes, and
+	 * the first comma at its own level (the start of a var() fallback).
+	 *
+	 * @param string $value The value.
+	 * @param int $open The offset of the opening parenthesis.
+	 *
+	 * @return array{close: int|null, comma: int|null} The closing parenthesis offset and the comma offset, each null when absent.
+	 */
+	private function scan(string $value, int $open): array {
 		$level = 0;
 		$comma = null;
 		$length = strlen($value);
 		for ($i = $open; $i < $length; $i++) {
-			$char = $value[$i];
-			if ($char === '(') {
-				$level++;
-			} elseif ($char === ')') {
-				$level--;
-				if ($level === 0) {
-					return $this->callParts(value: $value, span: [$open, $comma, $i]);
-				}
-			} elseif ($char === ',' && $level === 1 && $comma === null) {
-				$comma = $i;
+			$level += (self::PAREN_STEP[$value[$i]] ?? 0);
+			if ($level === 0) {
+				return ['close' => $i, 'comma' => $comma];
 			}
-		}//end for
 
-		return null;
-	}//end cutCall()
+			if ($level === 1 && $value[$i] === ',') {
+				$comma ??= $i;
+			}
+		}
+
+		return ['close' => null, 'comma' => null];
+	}//end scan()
 
 	/**
 	 * The reference and the fallback of a var() call whose parentheses were found.

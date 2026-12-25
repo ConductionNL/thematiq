@@ -1049,7 +1049,7 @@ class TokenSetConverterService {
 			return $this->dtcgDeclarations(decoded: $decoded, run: $run);
 		}
 
-		$declarations = $this->collectStyleDictionaryLeaves(node: $decoded, path: [], slug: $run->slug);
+		$declarations = $this->collectStyleDictionaryLeaves(node: $decoded, trail: ['path' => [], 'slug' => $run->slug, 'depth' => 0]);
 
 		return ['declarations' => $this->resolveStyleDictionaryAliases(declarations: $declarations, slug: $run->slug), 'version' => null];
 	}//end declarationsFromJson()
@@ -1200,19 +1200,18 @@ class TokenSetConverterService {
 	 * step must never end up under the app's own `--nldesign-` vocabulary.
 	 *
 	 * @param mixed $node The current node.
-	 * @param array<int, string> $path The path walked so far.
-	 * @param string $slug The brand prefix.
-	 * @param int $depth Current recursion depth.
+	 * @param array{path: array<int, string>, slug: string, depth: int} $trail The path walked so far, the
+	 *     brand prefix and the current recursion depth.
 	 *
 	 * @return array<string, string> The declarations under this node, in document order.
 	 */
-	private function collectStyleDictionaryLeaves(mixed $node, array $path, string $slug, int $depth = 0): array {
-		if ($this->isWalkable(node: $node, depth: $depth) === false) {
+	private function collectStyleDictionaryLeaves(mixed $node, array $trail): array {
+		if ($this->isWalkable(node: $node, depth: $trail['depth']) === false) {
 			return [];
 		}
 
 		if ($this->isStyleDictionaryLeaf(node: $node) === true) {
-			$prefixed = $this->styleDictionaryLeafName(path: $path, slug: $slug);
+			$prefixed = $this->styleDictionaryLeafName(path: $trail['path'], slug: $trail['slug']);
 			if ($prefixed === null) {
 				return [];
 			}
@@ -1220,18 +1219,28 @@ class TokenSetConverterService {
 			return [$prefixed => trim((string)$node['value'])];
 		}
 
-		// A later leaf that gets the same name replaces the value and keeps the first one's place.
-		$declarations = [];
+		return $this->collectStyleDictionaryBranch(node: $node, trail: $trail);
+	}//end collectStyleDictionaryLeaves()
 
+	/**
+	 * Flatten the children of a Style Dictionary branch; a later leaf that gets the same name
+	 * replaces the value and keeps the first one's place.
+	 *
+	 * @param array<mixed> $node The branch.
+	 * @param array{path: array<int, string>, slug: string, depth: int} $trail The path walked so far, the
+	 *     brand prefix and the current recursion depth.
+	 *
+	 * @return array<string, string> The declarations under this branch, in document order.
+	 */
+	private function collectStyleDictionaryBranch(array $node, array $trail): array {
+		$declarations = [];
 		foreach ($this->styleDictionaryChildren(node: $node) as [$key, $child]) {
-			$declarations = array_replace(
-				$declarations,
-				$this->collectStyleDictionaryLeaves(node: $child, path: array_merge($path, [$key]), slug: $slug, depth: ($depth + 1))
-			);
+			$childTrail = ['path' => array_merge($trail['path'], [$key]), 'slug' => $trail['slug'], 'depth' => ($trail['depth'] + 1)];
+			$declarations = array_replace($declarations, $this->collectStyleDictionaryLeaves(node: $child, trail: $childTrail));
 		}
 
 		return $declarations;
-	}//end collectStyleDictionaryLeaves()
+	}//end collectStyleDictionaryBranch()
 
 	/**
 	 * Whether a Style Dictionary node is a tree the walk descends into.
@@ -2429,10 +2438,8 @@ class TokenSetConverterService {
 
 		if (isset($rule['transform']) === true && $entry['source'] !== '') {
 			$entry['value'] = $this->transform(
-				kind: (string)$rule['transform'],
 				value: $entry['value'],
-				args: ($rule['args'] ?? []),
-				semantic: $run->semantic
+				call: ['kind' => (string)$rule['transform'], 'args' => ($rule['args'] ?? []), 'semantic' => $run->semantic]
 			);
 		}
 
@@ -2448,22 +2455,18 @@ class TokenSetConverterService {
 	 * @return array<string, mixed> The report entry; its value is null when no source is declared.
 	 */
 	private function declaredEntry(array $rule, ConversionRun $run): array {
+		$declared = $this->firstDeclaredSource(rule: $rule, input: $run->ruleInput);
+
 		$entry = [
-			'source' => '',
+			'source' => ($declared['source'] ?? ''),
 			'target' => (string)$rule['target'],
 			'action' => 'applied',
 			'reason' => null,
-			'value' => null,
+			'value' => ($declared['value'] ?? null),
 		];
 
 		if (isset($rule['reason']) === true) {
 			$entry['reason'] = (string)$rule['reason'];
-		}
-
-		$declared = $this->firstDeclaredSource(rule: $rule, input: $run->ruleInput);
-		if ($declared !== null) {
-			$entry['value'] = $declared['value'];
-			$entry['source'] = $declared['source'];
 		}
 
 		return $entry;
@@ -2479,7 +2482,7 @@ class TokenSetConverterService {
 	 */
 	private function fallbackEntry(array $step, ConversionRun $run): ?array {
 		$fallback = ($step['rule']['fallback'] ?? []);
-		$derived = $this->applyFallback(fallback: $fallback, semantic: $run->semantic, declarations: $run->ruleInput['declarations']);
+		$derived = $this->applyFallback(fallback: $fallback, run: $run);
 		if ($derived === null) {
 			return null;
 		}
@@ -2704,33 +2707,43 @@ class TokenSetConverterService {
 	 * Run a rule's fallback.
 	 *
 	 * @param array<string, mixed> $fallback The fallback spec, empty when the rule has none.
-	 * @param array<string, string> $semantic The semantic layer so far.
-	 * @param array<string, string> $declarations The resolved input.
+	 * @param ConversionRun $run The conversion so far: the semantic layer and the resolved input.
 	 *
 	 * @return array{value: string, source: string, reason: string}|null The derived value, or null when it cannot be derived.
 	 */
-	private function applyFallback(array $fallback, array $semantic, array $declarations): ?array {
+	private function applyFallback(array $fallback, ConversionRun $run): ?array {
 		// No fallback, a `manifest` fallback and an unknown kind all give no value.
 		$kind = (string)($fallback['kind'] ?? '');
 
 		if ($kind === 'literal') {
-			return [
-				'value' => (string)($fallback['value'] ?? ''),
-				'source' => '(Nextcloud default)',
-				'reason' => 'nextcloud-default-used',
-			];
+			return $this->literalFallback(fallback: $fallback);
 		}
 
 		if ($kind === 'derive') {
-			return $this->derivedFallback(spec: $fallback, semantic: $semantic);
+			return $this->derivedFallback(spec: $fallback, semantic: $run->semantic);
 		}
 
 		if ($kind === 'ramp') {
-			return $this->pickFromRamp(spec: $fallback, declarations: $declarations, semantic: $semantic);
+			return $this->pickFromRamp(spec: $fallback, run: $run);
 		}
 
 		return null;
 	}//end applyFallback()
+
+	/**
+	 * A `literal` fallback: the spec's value, marked as Nextcloud's own default.
+	 *
+	 * @param array<string, mixed> $fallback The fallback spec.
+	 *
+	 * @return array{value: string, source: string, reason: string} The value.
+	 */
+	private function literalFallback(array $fallback): array {
+		return [
+			'value' => (string)($fallback['value'] ?? ''),
+			'source' => '(Nextcloud default)',
+			'reason' => 'nextcloud-default-used',
+		];
+	}//end literalFallback()
 
 	/**
 	 * A `derive` fallback: the transform applied to a token already in the semantic layer.
@@ -2749,10 +2762,8 @@ class TokenSetConverterService {
 
 		return [
 			'value' => $this->transform(
-				kind: (string)($spec['transform'] ?? 'copy'),
 				value: $base,
-				args: ($spec['args'] ?? []),
-				semantic: $semantic
+				call: ['kind' => (string)($spec['transform'] ?? 'copy'), 'args' => ($spec['args'] ?? []), 'semantic' => $semantic]
 			),
 			'source' => $from,
 			'reason' => 'derived-from-brand',
@@ -2768,8 +2779,7 @@ class TokenSetConverterService {
 	 * Rijkshuisstijl, which is the whole defect this converter exists to fix.
 	 *
 	 * @param array<string, mixed> $spec The ramp spec.
-	 * @param array<string, string> $declarations The resolved input.
-	 * @param array<string, string> $semantic The semantic layer so far.
+	 * @param ConversionRun $run The conversion so far: the resolved input and the semantic layer.
 	 *
 	 * A theme that declares greys but none that stands apart from the page
 	 * background (its only grey is white, #933) gets the role's default from
@@ -2778,8 +2788,8 @@ class TokenSetConverterService {
 	 *
 	 * @return array{value: string, source: string, reason: string}|null The derived value, or null when the theme has no ramp.
 	 */
-	private function pickFromRamp(array $spec, array $declarations, array $semantic): ?array {
-		$ramp = $this->neutralRamp(declarations: $declarations);
+	private function pickFromRamp(array $spec, ConversionRun $run): ?array {
+		$ramp = $this->neutralRamp(declarations: $run->ruleInput['declarations']);
 		$default = ($spec['default'] ?? null);
 		if ($ramp === []) {
 			// A theme with no neutral greys still needs a body text and a border
@@ -2787,7 +2797,7 @@ class TokenSetConverterService {
 			return $this->rampDefault(default: $default);
 		}
 
-		$picked = $this->pickByCriterion(spec: $spec, ramp: $ramp, semantic: $semantic);
+		$picked = $this->pickByCriterion(spec: $spec, input: ['ramp' => $ramp, 'semantic' => $run->semantic]);
 		if ($picked !== null) {
 			return ['value' => $picked, 'source' => '(brand ramp)', 'reason' => 'derived-from-brand'];
 		}
@@ -2816,6 +2826,8 @@ class TokenSetConverterService {
 	 * @param array<string, string> $declarations The resolved input.
 	 *
 	 * @return array<string, array{0: int, 1: int, 2: int}> Hex => channels.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - ColourBlend holds the pure colour maths.
 	 */
 	private function neutralRamp(array $declarations): array {
 		$ramp = [];
@@ -2829,7 +2841,7 @@ class TokenSetConverterService {
 				continue;
 			}
 
-			$ramp[$this->toHex(rgb: $rgb)] = $rgb;
+			$ramp[ColourBlend::toHex(rgb: $rgb)] = $rgb;
 		}
 
 		return $ramp;
@@ -2839,13 +2851,14 @@ class TokenSetConverterService {
 	 * Pick a grey out of a non-empty ramp by the rule's criterion.
 	 *
 	 * @param array<string, mixed> $spec The ramp spec.
-	 * @param array<string, array{0: int, 1: int, 2: int}> $ramp Hex => channels.
-	 * @param array<string, string> $semantic The semantic layer so far.
+	 * @param array{ramp: array<string, array{0: int, 1: int, 2: int}>, semantic: array<string, string>} $input The ramp and semantic layer so far.
 	 *
 	 * @return string|null The picked colour, or null when no grey in the ramp qualifies.
 	 *
 	 */
-	private function pickByCriterion(array $spec, array $ramp, array $semantic): ?string {
+	private function pickByCriterion(array $spec, array $input): ?string {
+		$ramp = $input['ramp'];
+		$semantic = $input['semantic'];
 		// The page background the picked grey has to stand apart from. A ramp
 		// of one grey still has a "darkest" and a "nearest" member, and when
 		// that grey is the background itself every role came out white on
@@ -2963,42 +2976,29 @@ class TokenSetConverterService {
 	/**
 	 * Apply one of the closed transform set.
 	 *
-	 * @param string $kind The transform name.
 	 * @param string $value The input value.
-	 * @param array<string, mixed> $args Transform arguments.
-	 * @param array<string, string> $semantic The semantic layer so far (for `mix` against another token).
+	 * @param array{kind: string, args: array<string, mixed>, semantic: array<string, string>} $call The transform
+	 *     name, its arguments and the semantic layer so far (for `mix` against another token).
 	 *
 	 * @return string The transformed value.
 	 */
-	private function transform(string $kind, string $value, array $args, array $semantic): string {
-		$transforms = [
-			'darken' => fn (): string => $this->darken(value: $value, fraction: (float)($args['fraction'] ?? 0.1)),
-			'mix' => fn (): string => $this->mix(
-				value: $value,
-				with: $this->mixPartner(args: $args, semantic: $semantic),
-				weight: (float)($args['weight'] ?? 0.5)
-			),
-			'rgbTriplet' => fn (): string => $this->rgbTriplet(value: $value),
-			'alpha' => fn (): string => $this->alpha(value: $value, fraction: (float)($args['fraction'] ?? 0.5)),
-			'radiusScale' => fn (): string => $this->radiusScale(
-				value: $value,
-				factor: (float)($args['factor'] ?? 2),
-				clampPx: (float)($args['clampPx'] ?? 16)
-			),
-			'onColor' => fn (): string => $this->onColor(
-				background: $value,
-				light: (string)($args['light'] ?? '#ffffff'),
-				dark: (string)($args['dark'] ?? '#000000')
-			),
-			'literal' => fn (): string => str_replace('{value}', $value, (string)($args['template'] ?? '{value}')),
-		];
+	private function transform(string $value, array $call): string {
+		$args = $call['args'];
 
 		// `copy` and an unknown kind return the value unchanged.
-		if (isset($transforms[$kind]) === false) {
-			return $value;
-		}
-
-		return $transforms[$kind]();
+		return match ($call['kind']) {
+			'darken' => (new ColourBlend(contrast: $this->contrast))->darken(value: $value, fraction: (float)($args['fraction'] ?? 0.1)),
+			'mix' => (new ColourBlend(contrast: $this->contrast))->mix(
+				value: $value,
+				with: ['colour' => $this->mixPartner(args: $args, semantic: $call['semantic']), 'weight' => (float)($args['weight'] ?? 0.5)]
+			),
+			'rgbTriplet' => $this->rgbTriplet(value: $value),
+			'alpha' => $this->alpha(value: $value, fraction: (float)($args['fraction'] ?? 0.5)),
+			'radiusScale' => $this->radiusScale(value: $value, factor: (float)($args['factor'] ?? 2), clampPx: (float)($args['clampPx'] ?? 16)),
+			'onColor' => $this->onColor(background: $value, light: (string)($args['light'] ?? '#ffffff'), dark: (string)($args['dark'] ?? '#000000')),
+			'literal' => str_replace('{value}', $value, (string)($args['template'] ?? '{value}')),
+			default => $value,
+		};
 	}//end transform()
 
 	/**
@@ -3098,7 +3098,7 @@ class TokenSetConverterService {
 	private function darkenToClear(string $value, array $target): string {
 		$candidate = $value;
 		for ($step = 0; $step < self::MAX_CONTRAST_STEPS; $step++) {
-			$candidate = $this->darken(value: $candidate, fraction: 0.1);
+			$candidate = (new ColourBlend(contrast: $this->contrast))->darken(value: $candidate, fraction: 0.1);
 			$candidateRgb = $this->contrast->parseColor(value: $candidate);
 			if ($candidateRgb === null || $this->contrast->ratio(first: $candidateRgb, second: $target['against']) >= $target['min']) {
 				return $candidate;
@@ -3159,63 +3159,6 @@ class TokenSetConverterService {
 
 		return false;
 	}//end isUploadedFont()
-
-	/**
-	 * Darken a hex colour by a fraction. Mirrors `darkenHex()` in
-	 * `js/lib/tokenTransforms.js` so both runtimes agree to the byte.
-	 *
-	 * @param string $value The colour.
-	 * @param float $fraction The fraction to darken by (0 unchanged, 1 black).
-	 *
-	 * @return string The darkened colour, or the input when it is not a colour.
-	 */
-	private function darken(string $value, float $fraction): string {
-		$rgb = $this->contrast->parseColor(value: $value);
-		if ($rgb === null) {
-			return $value;
-		}
-
-		$factor = (1 - min(1, max(0, $fraction)));
-
-		return $this->toHex(
-			rgb: [
-				max(0, (int)round($rgb[0] * $factor)),
-				max(0, (int)round($rgb[1] * $factor)),
-				max(0, (int)round($rgb[2] * $factor)),
-			]
-		);
-	}//end darken()
-
-	/**
-	 * Mix a colour with another by weight.
-	 *
-	 * `weight` is the share of the ORIGINAL retained, matching how
-	 * `CommonThemeTrait` mixes an element colour with the main background, so a
-	 * derived tint matches what Nextcloud would have computed itself.
-	 *
-	 * @param string $value The base colour.
-	 * @param string $with The colour to mix in.
-	 * @param float $weight The share of the base retained (0-1).
-	 *
-	 * @return string The mixed colour, or the input when either side is not a colour.
-	 */
-	private function mix(string $value, string $with, float $weight): string {
-		$base = $this->contrast->parseColor(value: $value);
-		$other = $this->contrast->parseColor(value: $with);
-		if ($base === null || $other === null) {
-			return $value;
-		}
-
-		$share = min(1, max(0, $weight));
-
-		return $this->toHex(
-			rgb: [
-				(int)round(($base[0] * $share) + ($other[0] * (1 - $share))),
-				(int)round(($base[1] * $share) + ($other[1] * (1 - $share))),
-				(int)round(($base[2] * $share) + ($other[2] * (1 - $share))),
-			]
-		);
-	}//end mix()
 
 	/**
 	 * Render a colour as the bare `r, g, b` triplet Nextcloud's `-rgb` tokens want.
@@ -3298,17 +3241,6 @@ class TokenSetConverterService {
 
 		return $dark;
 	}//end onColor()
-
-	/**
-	 * Render an RGB triple as a lower-case `#rrggbb` string.
-	 *
-	 * @param array{0: int, 1: int, 2: int} $rgb The colour.
-	 *
-	 * @return string The hex string.
-	 */
-	private function toHex(array $rgb): string {
-		return sprintf('#%02x%02x%02x', max(0, min(255, $rgb[0])), max(0, min(255, $rgb[1])), max(0, min(255, $rgb[2])));
-	}//end toHex()
 
 	/**
 	 * Tally the report by action, for the provenance block and the UI summary.

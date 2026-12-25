@@ -282,6 +282,9 @@ describe('the website type scale, controls and marks are vocabulary', () => {
 	/**
 	 * The public site's own pages (openspec/changes/zuiddrecht-site-page-title-notice-surface).
 	 */
+	/**
+	 * @spec openspec/specs/brand-motif-on-portals/spec.md#zuiddrecht-draws-its-site
+	 */
 	it('zuiddrecht draws its site: a 44px content title on a 1.15 line, a 21px lead, ink on a notice, a cool grey surface', () => {
 		expect(token('zuiddrecht', '--thematiq-page-title-font-size')).toBe(
 			'2.75rem',
@@ -314,6 +317,32 @@ describe('the website type scale, controls and marks are vocabulary', () => {
 		expect(token('zuiddrecht', '--utrecht-alert-background-color')).toBe(
 			'#EAF0F7',
 		)
+	})
+
+	/**
+	 * @spec openspec/specs/brand-motif-on-portals/spec.md#a-set-that-names-none-keeps-every-value
+	 * @spec openspec/specs/brand-motif-on-portals/spec.md#a-set-that-names-none-keeps-every-value-website-type-scale-controls-and-marks-are-vocabulary
+	 */
+	it('vng names none of them: the 20px lead, the old type scale and marks, and nothing for the rest', () => {
+		// The site roles.
+		expect(token('vng', '--utrecht-paragraph-lead-font-size')).toBe('20px')
+		expect(token('vng', '--thematiq-page-title-font-size')).toBeNull()
+		expect(token('vng', '--thematiq-page-title-line-height')).toBeNull()
+		expect(token('vng', '--utrecht-alert-color')).toBeNull()
+		expect(token('vng', '--thematiq-surface-color')).toBeNull()
+		// The type scale, controls and marks.
+		expect(token('vng', '--utrecht-heading-1-font-size')).toBe('36px')
+		expect(token('vng', '--utrecht-heading-2-font-size')).toBe('32px')
+		expect(token('vng', '--utrecht-heading-3-font-size')).toBe('24px')
+		expect(token('vng', '--utrecht-button-border-width')).toBe('1px')
+		expect(token('vng', '--utrecht-alert-border-width')).toBe('2px')
+		expect(token('vng', '--denhaag-step-marker-size')).toBe('32px')
+		expect(token('vng', '--utrecht-alert-border-color')).toBeNull()
+		expect(token('vng', '--thematiq-tab-line-color')).toBeNull()
+		expect(token('vng', '--thematiq-tab-current-color')).toBeNull()
+		// The control: zuiddrecht names them, so the same reads are not vacuous.
+		expect(token('zuiddrecht', '--utrecht-heading-1-font-size')).not.toBe('36px')
+		expect(token('zuiddrecht', '--thematiq-tab-current-color')).not.toBeNull()
 	})
 
 	it('heads a boxed table with the surface, and leaves a set without one transparent', () => {
@@ -583,9 +612,34 @@ describe('an info melding may be a tinted card without a line', () => {
 })
 
 describe('the school sets follow their boards (school-sets-follow-their-boards)', () => {
+	it('zuiddrecht draws a yellow attention strip next to its blue notice, and a set that names none draws no strip colours', () => {
+		expect(token('zuiddrecht', '--thematiq-attention-background-color')).toBe(
+			'#FFF4DE',
+		)
+		expect(token('zuiddrecht', '--thematiq-attention-border-color')).toBe(
+			'#E8C77D',
+		)
+		expect(token('zuiddrecht', '--thematiq-attention-color')).toBe('#1A1A1A')
+		expect(
+			pageTokens('zuiddrecht')['--nldesign-website-notice-background-color'],
+		).toBe('#EAF0F7')
+		for (const set of ['vng', 'example-basisschool']) {
+			for (const role of [
+				'--thematiq-attention-background-color',
+				'--thematiq-attention-border-color',
+				'--thematiq-attention-color',
+			]) {
+				expect(token(set, role), set + ' ' + role).toBeNull()
+			}
+		}
+	})
+
 	it('three schools tint their notice strip; the academy draws none', () => {
 		expect(token('wilgenboom', '--thematiq-attention-background-color')).toBe(
 			'#FDF3D7',
+		)
+		expect(token('wilgenboom', '--thematiq-attention-border-color')).toBe(
+			'#ECD391',
 		)
 		expect(token('vaartveld', '--thematiq-attention-background-color')).toBe(
 			'#FFF4DE',

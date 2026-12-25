@@ -226,20 +226,38 @@ class ThemingService {
 	 * @return string|null The problem, or null.
 	 */
 	private function pathShapeProblem(string $imagePath): ?string {
-		$hasDotDot = str_contains($imagePath, '..');
-		$startsSlash = str_starts_with($imagePath, '/');
-		if ($hasDotDot === true || $startsSlash === true) {
+		if ($this->isTraversal(imagePath: $imagePath) === true) {
 			return 'path traversal not allowed';
 		}
 
-		$inLogos = str_starts_with($imagePath, 'img/logos/');
-		$inBgs = str_starts_with($imagePath, 'img/backgrounds/');
-		if ($inLogos === false && $inBgs === false) {
+		if ($this->inImageDirectory(imagePath: $imagePath) === false) {
 			return 'must be in img/logos/ or img/backgrounds/';
 		}
 
 		return null;
 	}//end pathShapeProblem()
+
+	/**
+	 * Whether an image path climbs out of its directory or is absolute.
+	 *
+	 * @param string $imagePath The app-relative path.
+	 *
+	 * @return bool True for a traversal.
+	 */
+	private function isTraversal(string $imagePath): bool {
+		return str_contains($imagePath, '..') || str_starts_with($imagePath, '/');
+	}//end isTraversal()
+
+	/**
+	 * Whether an image path is in one of the image directories.
+	 *
+	 * @param string $imagePath The app-relative path.
+	 *
+	 * @return bool True for a path in img/logos/ or img/backgrounds/.
+	 */
+	private function inImageDirectory(string $imagePath): bool {
+		return str_starts_with($imagePath, 'img/logos/') || str_starts_with($imagePath, 'img/backgrounds/');
+	}//end inImageDirectory()
 
 	/**
 	 * Apply color changes to the theming defaults.
@@ -351,30 +369,13 @@ class ThemingService {
 	 */
 	public function applyImages(array $params): array {
 		$updated = [];
+		$applier = new ThemeImageApplier(
+			paths: new ThemeImagePath(files: $this->files, favicons: $this->favicons),
+			core: new ThemeImageCore(imageManager: $this->imageManager, themingDefaults: $this->themingDefaults),
+		);
 
 		foreach (['logo', 'logoheader', 'favicon', 'background'] as $imageKey) {
-			if (isset($params[$imageKey]) === true && $params[$imageKey] !== '') {
-				// Core reads the image from a path. A shipped image has one; a
-				// captured or uploaded one lives in app data and is handed over
-				// as a temporary copy.
-				$fullPath = $this->files->localPath(name: (string)$params[$imageKey]);
-				if ($fullPath !== null && $imageKey === 'favicon') {
-					$fullPath = $this->favicons->rasterPath(path: $fullPath);
-				}
-
-				if ($fullPath === null) {
-					continue;
-				}
-
-				// Core refuses an image it cannot take, e.g. an SVG favicon when Imagick has no
-				// SVG support: that slot keeps what it has, the other slots and the set go on.
-				try {
-					$mime = $this->imageManager->updateImage(key: $imageKey, tmpFile: $fullPath);
-				} catch (\Exception $e) {
-					continue;
-				}
-
-				$this->themingDefaults->set(setting: $imageKey . 'Mime', value: $mime);
+			if ($applier->apply(params: $params, imageKey: $imageKey) === true) {
 				$updated[] = $imageKey;
 			}
 		}

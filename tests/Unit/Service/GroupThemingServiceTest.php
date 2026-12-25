@@ -468,6 +468,40 @@ class GroupThemingServiceTest extends TestCase {
 	}//end testResolveReturnsDefaultForUnmappedUser()
 
 	/**
+	 * Scenario: A group is switched to another brand. A member of the mapped
+	 * group gets that brand's set; a user outside it gets the instance default.
+	 *
+	 * @spec openspec/specs/multi-brand-token-sources/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAGroupMappedToABrandSetSeesThatBrandAndOthersSeeTheDefault(): void {
+		$brands = ['custom-gemeente-voorbeeld-noord', 'custom-gemeente-voorbeeld-zuid'];
+		$resolve = function (array $groups) use ($brands): string {
+			$config = $this->fakeConfig(
+				initial: [
+					'group_token_sets' => json_encode([['group' => 'stadsdeel-zuid', 'tokenSet' => 'custom-gemeente-voorbeeld-zuid']]),
+					'token_set' => 'custom-gemeente-voorbeeld-noord',
+				]
+			);
+			$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+			$groupManager->method('getUserGroupIds')->willReturn($groups);
+			$userSession = $this->createMock(originalClassName: IUserSession::class);
+			$userSession->method('getUser')->willReturn($this->fakeUser(uid: 'uid-' . implode('-', $groups)));
+			[$service] = $this->buildService(
+				config: $config,
+				groupManager: $groupManager,
+				userSession: $userSession,
+				tokenSetService: $this->fakeTokenSetService(available: $brands)
+			);
+			return $service->resolveTokenSetForRequest();
+		};
+
+		$this->assertSame(expected: 'custom-gemeente-voorbeeld-zuid', actual: $resolve(['stadsdeel-zuid']));
+		$this->assertSame(expected: 'custom-gemeente-voorbeeld-noord', actual: $resolve(['stadsdeel-noord']));
+	}//end testAGroupMappedToABrandSetSeesThatBrandAndOthersSeeTheDefault()
+
+	/**
 	 * No session (login/public/error pages) resolves to the instance
 	 * default WITHOUT any group-manager call.
 	 *

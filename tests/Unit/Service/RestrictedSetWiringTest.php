@@ -13,6 +13,9 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\TokenSetEntryBuilder;
+use OCA\Thematiq\Service\TokenSetShippedWarnings;
+use OCA\Thematiq\Service\TokenSetWarningsCache;
 use OCA\Thematiq\Command\ThemeSet;
 use OCA\Thematiq\Service\ActiveTokenSetService;
 use OCA\Thematiq\Service\AppBrandLogoStore;
@@ -141,6 +144,9 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[UsesClass(CustomTokenSetLineage::class)]
 #[UsesClass(DecodedJsonFile::class)]
 #[UsesClass(\OCA\Thematiq\Service\TokenSetCatalogueLevel::class)]
+#[UsesClass(TokenSetEntryBuilder::class)]
+#[UsesClass(TokenSetShippedWarnings::class)]
+#[UsesClass(TokenSetWarningsCache::class)]
 class RestrictedSetWiringTest extends TestCase {
 
 	use RestrictedSetFixture;
@@ -610,7 +616,7 @@ class RestrictedSetWiringTest extends TestCase {
 						config: $this->createMock(originalClassName: IConfig::class)
 					)
 				),
-				extraSections: $this->createMock(originalClassName: BundleExtraSections::class)
+				extraSections: $this->extraSections()
 			),
 			branding: new ConfigBundleBranding(
 				emailThemingService: $this->createMock(originalClassName: EmailThemingService::class),
@@ -619,4 +625,16 @@ class RestrictedSetWiringTest extends TestCase {
 			)
 		);
 	}//end bundles()
+
+	/**
+	 * The extra sections: they validate to nothing and report no errors.
+	 *
+	 * @return BundleExtraSections
+	 */
+	private function extraSections(): BundleExtraSections {
+		$extra = $this->createMock(originalClassName: BundleExtraSections::class);
+		$extra->method('validate')->willReturn(['resolved' => [], 'errors' => []]);
+
+		return $extra;
+	}//end extraSections()
 }//end class

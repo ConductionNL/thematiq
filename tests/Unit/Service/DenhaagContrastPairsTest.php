@@ -84,6 +84,8 @@ class DenhaagContrastPairsTest extends TestCase {
 
 		$this->assertSame(expected: 'fail', actual: $result['step-current']['verdict']);
 		$this->assertLessThan(expected: 4.5, actual: $result['step-current']['ratio']);
+		$this->assertSame(expected: '--denhaag-step-marker-current-color', actual: $result['step-current']['foreground']);
+		$this->assertSame(expected: '--denhaag-step-marker-current-background-color', actual: $result['step-current']['background']);
 		$this->assertSame(expected: 'unevaluated', actual: $result['case-title']['verdict'], message: 'A pair with no value never passes.');
 	}
 
@@ -189,6 +191,28 @@ class DenhaagContrastPairsTest extends TestCase {
 		$this->assertStringStartsWith(prefix: '| fixture | 0 | 1 | 14 |', string: $row);
 		$this->assertStringContainsString(needle: 'step-current 1.', haystack: $row);
 		$this->assertStringContainsString(needle: 'case-title —', haystack: $row);
+	}
+
+	/**
+	 * The report section says what it measured, against which threshold, and that it stays out of the verdict.
+	 *
+	 * @return void
+	 */
+	public function testTheReportSectionExplainsItsMeasurementBeforeTheTable(): void {
+		$lines = (new DenhaagContrastPairs())->reportLines(rows: []);
+		$text = implode("\n", $lines);
+
+		$this->assertSame(expected: '## Den Haag component pairs', actual: $lines[0]);
+		$this->assertStringContainsString(needle: '`css/systems/nldesign/defaults.css`, then `css/public-bridge.css`, then the set.', haystack: $text);
+		$this->assertStringContainsString(needle: 'Threshold 4.5:1 for every pair.', haystack: $text);
+		$this->assertStringContainsString(needle: 'the verdict above.', haystack: $text);
+		$this->assertStringContainsString(needle: 'Pairs: ' . implode(', ', array_keys(DenhaagContrastPairs::PAIRS)) . '.', haystack: $text);
+		$this->assertMatchesRegularExpression(
+			pattern: '/Threshold 4\.5:1.*\n.*\n\n.*\n\n\| Token set \| pass \| fail \| unevaluated \|/s',
+			string: $text,
+			message: 'The explanation and the pair names come before the table head.'
+		);
+		$this->assertSame(expected: '', actual: $lines[(count($lines) - 1)], message: 'The section ends with a blank line.');
 	}
 
 	/**

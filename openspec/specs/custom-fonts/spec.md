@@ -89,6 +89,7 @@ the organization is licensed to self-host may be uploaded and that licensing res
 rests with the uploader. The notice MUST be a translatable string with an ENGLISH source key.
 
 #### Scenario: License notice is visible before upload
+@e2e exclude covered by tests/Unit/Templates/AdminFontNoticeTest.php::testLicenseNoticePrecedesUploadControl (phpunit)
 live visual placement check deferred to tasks.md#task-6.3
 
 - GIVEN an admin opens the Custom fonts section

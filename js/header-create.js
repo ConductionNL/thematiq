@@ -41,6 +41,15 @@
  * a Files kind, or a page, each with a label and a glyph. The apps menu
  * shares them in place of the Files creators; without them nothing changes.
  *
+ * MOST USED FIRST, THE REST UNDER MORE. The menu shows the entries this
+ * person picked most often first (counted in this browser, by name; ties
+ * keep the shared order) and the first VISIBLE of them; the rest sit in a
+ * "More" fold-out at the end of the menu. More opens with Enter, Space,
+ * a click or Arrow Right and closes with Escape or Arrow Left, focus going
+ * back to More. Apps add their own create actions as Nextcloud 35 app-menu
+ * actions (navigation entries of type `action`), which the shared list
+ * already carries, so this script names no app.
+ *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
@@ -64,6 +73,11 @@
 	// Nextcloud's search: the mounted menu, or the placeholder it replaces.
 	// In the end of the bar up to Nextcloud 34, in `.header-center` from 35.
 	var SEARCH = ':is(.unified-search-menu, #unified-search)'
+	// Entries shown before the More fold-out.
+	var VISIBLE = 6
+	// This browser's pick counts, by entry name.
+	var USES = 'thematiq-quick-add-uses'
+	var MORE = 'M6 12h.01M12 12h.01M18 12h.01'
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', thematiqHeaderCreateMain)
@@ -102,6 +116,97 @@
 		path.setAttribute('d', d)
 		svg.appendChild(path)
 		return svg
+	}
+
+	/**
+	 * This browser's pick counts by entry name; empty when storage is off.
+	 *
+	 * @return {object} Name to count.
+	 * @spec openspec/specs/workplace-quick-add/spec.md
+	 */
+	function uses() {
+		try {
+			var stored = JSON.parse(window.localStorage.getItem(USES) || '{}')
+			return stored && typeof stored === 'object' ? stored : {}
+		} catch (e) {
+			return {}
+		}
+	}
+
+	/**
+	 * Count one pick of an entry.
+	 *
+	 * @param {string} name The entry's name.
+	 * @spec openspec/specs/workplace-quick-add/spec.md
+	 */
+	function countUse(name) {
+		try {
+			var counts = uses()
+			counts[name] = (Number(counts[name]) || 0) + 1
+			window.localStorage.setItem(USES, JSON.stringify(counts))
+		} catch (e) {
+			// Storage off: the order stays the shared one.
+		}
+	}
+
+	/**
+	 * The entries, most picked first; ties keep the shared order.
+	 *
+	 * @param {Array<object>} entries The shared entries.
+	 * @return {Array<object>} The same entries, reordered.
+	 * @spec openspec/specs/workplace-quick-add/spec.md
+	 */
+	function mostUsedFirst(entries) {
+		var counts = uses()
+		return entries
+			.map(function (entry, index) {
+				return {
+					entry: entry,
+					index: index,
+					count: Number(counts[entry.name]) || 0,
+				}
+			})
+			.sort(function (a, b) {
+				return b.count - a.count || a.index - b.index
+			})
+			.map(function (item) {
+				return item.entry
+			})
+	}
+
+	/**
+	 * Draw a divider before an entry whose group differs from the entry above
+	 * it in the same list (create-menu-one-entry-per-kind 2.1): files, then
+	 * the appointment, then the rest. Entries without a group, the first entry
+	 * of a list and the first one under More get none.
+	 *
+	 * @param {HTMLElement} target The list the entry is added to.
+	 * @param {string|undefined} group The entry's group.
+	 * @spec openspec/changes/create-menu-one-entry-per-kind/specs/workplace-quick-add/spec.md#requirement-the-new-menu-draws-a-line-between-groups-req-tqqa-023
+	 */
+	function divideGroups(target, group) {
+		var above = target.lastElementChild
+		var before =
+			above && above.getAttribute('role') === 'menuitem'
+				? above.getAttribute('data-group')
+				: null
+		if (
+			typeof group !== 'string'
+			|| group === ''
+			|| before === null
+			|| before === ''
+			|| before === group
+		) {
+			return
+		}
+		var divider = document.createElement('div')
+		divider.className = BLOCK + '__divider'
+		divider.setAttribute('role', 'separator')
+		// Styled here, not in header-workplace.css: the layout sheets a page
+		// pays for sit at their byte budget (tests/vitest/layoutBudget.spec.js).
+		divider.style.cssText =
+			'height:0;margin:4px 8px;border-top:1px solid var(--color-border)'
+		target.appendChild(divider)
 	}
 
 	/**
@@ -205,12 +310,32 @@
 		status.setAttribute('role', 'status')
 
 		var loaded = null
+		var moreButton = null
+		var moreGroup = null
 		var items = function () {
-			return Array.prototype.slice.call(
-				panel.querySelectorAll('[role="menuitem"]'),
-			)
+			return Array.prototype.slice
+				.call(panel.querySelectorAll('[role="menuitem"]'))
+				.filter(function (item) {
+					return (
+						moreGroup === null
+						|| !moreGroup.contains(item)
+						|| !moreGroup.hidden
+					)
+				})
+		}
+		var foldMore = function (open, focus) {
+			if (moreButton === null) {
+				return
+			}
+			moreGroup.hidden = !open
+			moreButton.setAttribute('aria-expanded', open ? 'true' : 'false')
+			if (focus) {
+				var first = moreGroup.querySelector('[role="menuitem"]')
+				;(open && first ? first : moreButton).focus()
+			}
 		}
 		var close = function (refocus) {
+			foldMore(false, false)
 			panel.hidden = true
 			button.setAttribute('aria-expanded', 'false')
 			if (refocus) {
@@ -224,7 +349,41 @@
 				panel.appendChild(status)
 				return
 			}
-			entries.forEach(function (entry) {
+			var ordered = mostUsedFirst(entries)
+			var target = panel
+			moreButton = null
+			moreGroup = null
+			ordered.forEach(function (entry, index) {
+				if (index === VISIBLE) {
+					moreButton = document.createElement('button')
+					moreButton.type = 'button'
+					moreButton.className = BLOCK + '__item ' + BLOCK + '__more'
+					moreButton.setAttribute('role', 'menuitem')
+					moreButton.setAttribute('aria-haspopup', 'true')
+					moreButton.setAttribute('aria-expanded', 'false')
+					moreButton.tabIndex = -1
+					var moreMark = document.createElement('span')
+					moreMark.className = BLOCK + '__mark'
+					moreMark.appendChild(icon(MORE, true, 18, 2.5))
+					var moreName = document.createElement('span')
+					moreName.textContent = t('thematiq', 'More')
+					moreButton.appendChild(moreMark)
+					moreButton.appendChild(moreName)
+					moreGroup = document.createElement('div')
+					moreGroup.className = BLOCK + '__more-group'
+					moreGroup.id = BLOCK + '-more'
+					moreGroup.setAttribute('role', 'group')
+					moreGroup.setAttribute('aria-label', t('thematiq', 'More'))
+					moreGroup.hidden = true
+					moreButton.setAttribute('aria-controls', moreGroup.id)
+					moreButton.addEventListener('click', function (event) {
+						event.stopPropagation()
+						foldMore(moreGroup.hidden, true)
+					})
+					panel.appendChild(moreButton)
+					panel.appendChild(moreGroup)
+					target = moreGroup
+				}
 				var item = document.createElement('button')
 				item.type = 'button'
 				item.className = BLOCK + '__item'
@@ -239,6 +398,7 @@
 				item.appendChild(mark)
 				item.appendChild(name)
 				item.addEventListener('click', function () {
+					countUse(entry.name)
 					close(false)
 					entry.run(function () {
 						status.textContent = source.failed
@@ -247,7 +407,11 @@
 						button.setAttribute('aria-expanded', 'true')
 					})
 				})
-				panel.appendChild(item)
+				divideGroups(target, entry.group)
+				if (typeof entry.group === 'string' && entry.group !== '') {
+					item.setAttribute('data-group', entry.group)
+				}
+				target.appendChild(item)
 			})
 		}
 		var open = function () {
@@ -276,9 +440,23 @@
 		panel.addEventListener('keydown', function (event) {
 			var list = items()
 			var at = list.indexOf(document.activeElement)
-			if (event.key === 'Escape') {
+			var inMore =
+				moreGroup !== null && moreGroup.contains(document.activeElement)
+			if (event.key === 'Escape' && inMore) {
+				event.preventDefault()
+				foldMore(false, true)
+			} else if (event.key === 'Escape') {
 				event.preventDefault()
 				close(true)
+			} else if (
+				event.key === 'ArrowRight'
+				&& document.activeElement === moreButton
+			) {
+				event.preventDefault()
+				foldMore(true, true)
+			} else if (event.key === 'ArrowLeft' && inMore) {
+				event.preventDefault()
+				foldMore(false, true)
 			} else if (event.key === 'ArrowDown' && list.length > 0) {
 				event.preventDefault()
 				list[(at + 1) % list.length].focus()

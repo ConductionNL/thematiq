@@ -180,7 +180,8 @@ body#body-login input:not([type='checkbox']) {
  * the controls' radius. Nextcloud floats its label inside the field's edge;
  * the NL Design sheet draws the edge around the field's wrapper, so the edge
  * moves to the field itself and the wrapper keeps room for the label above.
- * The login button is 46px, as the board's. */
+ * The login button is 46px, as the board's. A set may size both through
+ * --thematiq-login-field-height and --thematiq-login-button-height. */
 body#body-login .login-form .input-field {
 	margin-block: 0 !important;
 	border: 0 !important;
@@ -209,12 +210,15 @@ body#body-login .login-form .input-field__label {
 
 body#body-login .login-form .input-field__input {
 	width: 100% !important;
-	height: 44px !important;
+	height: var(--thematiq-login-field-height, 44px) !important;
 	margin: 0 !important;
 	padding: 0 12px !important;
 	border: 1px solid
 		var(--nldesign-color-border-dark, var(--color-border-maxcontrast)) !important;
-	border-radius: var(--border-radius-element, 8px) !important;
+	border-radius: var(
+		--thematiq-login-field-radius,
+		var(--border-radius-element, 8px)
+	) !important;
 	box-shadow: none !important;
 	font-size: 15px !important;
 }
@@ -223,22 +227,34 @@ body#body-login .login-form .input-field--trailing-icon .input-field__input {
 	padding-inline-end: 44px !important;
 }
 
+/* The eye fills the field's height unless a set names a smaller
+ * --thematiq-login-eye-size; it then sits centred in the field. */
 body#body-login .login-form .input-field__trailing-button {
-	top: 26px !important;
-	height: 44px !important;
-	min-height: 44px !important;
+	--tq-eye: var(
+		--thematiq-login-eye-size,
+		var(--thematiq-login-field-height, 44px)
+	);
+
+	top: calc(
+		26px + (var(--thematiq-login-field-height, 44px) - var(--tq-eye)) / 2
+	) !important;
+	height: var(--tq-eye) !important;
+	min-height: var(--tq-eye) !important;
 }
 
 body#body-login .login-form__fieldset {
 	gap: 18px !important;
 }
 
-body#body-login .login-form button[type='submit'] {
-	height: 46px !important;
-	min-height: 46px !important;
-	border-radius: var(--border-radius-element, 8px) !important;
-	font-size: 15px !important;
-	font-weight: 600 !important;
+body#body-login .login-form :is(button[type='submit'], [data-login-form-submit]) {
+	height: var(--thematiq-login-button-height, 46px) !important;
+	min-height: var(--thematiq-login-button-height, 46px) !important;
+	border-radius: var(
+		--thematiq-login-button-radius,
+		var(--border-radius-element, 8px)
+	) !important;
+	font-size: var(--thematiq-login-button-font-size, 15px) !important;
+	font-weight: var(--thematiq-login-button-font-weight, 600) !important;
 }
 
 /* Their colour: the link colour, blue on Zuiddrecht (#3669A5, 5.64:1 on the
@@ -485,11 +501,14 @@ body#body-login
 	box-sizing: border-box !important;
 	height: 40px !important;
 	min-height: 40px !important;
-	margin-block: 0 -7px !important;
-	padding-top: 15px !important;
+	margin-block: 0 var(--thematiq-login-device-margin-end, -7px) !important;
+	padding-top: var(--thematiq-login-device-padding-top, 15px) !important;
 	border: 0 !important;
-	border-top: 1px solid var(--color-border) !important;
-	border-radius: 0 !important;
+	border-top: var(
+		--thematiq-login-device-rule,
+		1px solid var(--color-border)
+	) !important;
+	border-radius: var(--thematiq-login-device-radius, 0) !important;
 }
 
 body#body-login
@@ -534,7 +553,9 @@ body#body-login
 	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
 	.login-form
 	.input-field__trailing-button {
-	top: 23px !important;
+	top: calc(
+		23px + (var(--thematiq-login-field-height, 44px) - var(--tq-eye)) / 2
+	) !important;
 }
 
 /* The intro carries the title now; Nextcloud's headline would repeat it. */
@@ -562,11 +583,15 @@ body#body-login .thematiq-login-intro {
 	text-align: start;
 }
 
+/* A set changes the title's type with tokens, not with its own rule:
+ * --thematiq-login-title-font-size, -font-weight, -line-height and
+ * -letter-spacing. Unset, they give the shared look. */
 body#body-login .guest-box .thematiq-login-intro__title {
 	margin: 0 !important;
-	font-size: 24px !important;
-	font-weight: 700 !important;
-	line-height: normal !important;
+	font-size: var(--thematiq-login-title-font-size, 24px) !important;
+	font-weight: var(--thematiq-login-title-font-weight, 700) !important;
+	line-height: var(--thematiq-login-title-line-height, normal) !important;
+	letter-spacing: var(--thematiq-login-title-letter-spacing, normal);
 	text-align: start !important;
 }
 
@@ -594,14 +619,17 @@ body#body-login
 	.button-vue {
 	--nldesign-color-on-surface: var(--color-primary-element-text);
 
-	height: 46px !important;
-	min-height: 46px !important;
+	height: var(--thematiq-login-sso-height, 46px) !important;
+	min-height: var(--thematiq-login-sso-height, 46px) !important;
 	border: 0 !important;
-	border-radius: var(--border-radius-element, 8px) !important;
+	border-radius: var(
+		--thematiq-login-sso-radius,
+		var(--border-radius-element, 8px)
+	) !important;
 	background-color: var(--color-primary-element) !important;
 	color: var(--color-primary-element-text) !important;
-	font-size: 16px !important;
-	font-weight: 600 !important;
+	font-size: var(--thematiq-login-sso-font-size, 16px) !important;
+	font-weight: var(--thematiq-login-sso-font-weight, 600) !important;
 	text-decoration: none !important;
 }
 
@@ -983,8 +1011,8 @@ body#body-login footer.guest-box > .thematiq-login-device {
 	}
 
 	body#body-login[data-thematiq-login-aside] .thematiq-login-intro__title {
-		font-size: 40px !important;
-		line-height: 1.2 !important;
+		font-size: var(--thematiq-login-title-font-size, 40px) !important;
+		line-height: var(--thematiq-login-title-line-height, 1.2) !important;
 	}
 
 	body#body-login[data-thematiq-login-aside] .thematiq-login-intro__subtitle {
@@ -1381,4 +1409,60 @@ body#body-login
 	outline: 2px solid var(--color-primary-element);
 	outline-offset: 2px;
 	border-radius: 2px;
+}
+
+/* `--thematiq-login-lost-link-fixed: 1`: "Wachtwoord vergeten?" as a 15px link
+ * at the start of the column with a 16px chevron, coloured by
+ * `--thematiq-login-lost-link-chevron`. Four ids outrank the NL Design
+ * button rules. */
+@container style(--thematiq-login-lost-link-fixed: 1) {
+	body#body-login:not(#x):not(#y)
+		.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+		#lost-password {
+		align-self: flex-start !important;
+		height: 18px !important;
+		min-height: 18px !important;
+		margin-block: 0 !important;
+		padding-block: 0 !important;
+		border: 0 !important;
+		width: auto !important;
+		min-width: 0 !important;
+		margin-inline: 0 auto !important;
+		padding-inline: 0 !important;
+	}
+
+	body#body-login:not(#x):not(#y)
+		.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+		#lost-password
+		.button-vue__wrapper {
+		justify-content: flex-start !important;
+		gap: 6px !important;
+	}
+
+	body#body-login:not(#x):not(#y)
+		.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+		#lost-password
+		.button-vue__text {
+		padding: 0 !important;
+		margin: 0 !important;
+		font-size: 15px !important;
+		line-height: 18px !important;
+		font-weight: 400 !important;
+	}
+
+	body#body-login:not(#x):not(#y)
+		.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+		#lost-password
+		.button-vue__wrapper::after {
+		content: '';
+		flex: 0 0 16px;
+		width: 16px;
+		height: 16px;
+		background-color: var(
+			--thematiq-login-lost-link-chevron,
+			var(--nldesign-color-primary)
+		);
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
+			center / contain no-repeat;
+	}
 }

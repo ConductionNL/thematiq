@@ -159,6 +159,7 @@ Token set CSS files MUST override `--nldesign-*` variables on `:root` for organi
 - AND all variables in Layers 4-7 referencing `--nldesign-color-primary` MUST use this value
 
 #### Scenario: A set that defines lint tokens
+@e2e exclude covered by tests/vitest/headerLintTokens.spec.js (vitest: resolves the #nextcloud::before ribbon over the nldesign defaults and a set's lint tokens)
 - GIVEN the active token set defines `--nldesign-color-logo-background`, `--nldesign-size-lint` and `--nldesign-size-lint-height` with a colour and non-zero sizes in its own file
 - WHEN the header renders
 - THEN a colored lint/ribbon MUST appear behind the logo in that colour and size
@@ -274,6 +275,7 @@ The overrides layer MUST map Nextcloud `--color-*` CSS variables to `--nldesign-
 The element-overrides layer MUST apply NL Design styling to specific HTML elements and Nextcloud components.
 
 #### Scenario: Font family forced on all elements
+@e2e exclude covered by tests/vitest/nldesignFontFamilyReach.spec.js::sets the font on the body and the app containers in Layer 5 and tests/vitest/nldesignFontFamilyReach.spec.js::sets the font on exactly the five form control types in Layer 7, without !important and tests/vitest/nldesignFontFamilyReach.spec.js::sets no font on a universal or wildcard descendant selector in any layer (vitest)
 - GIVEN Layer 5 (`css/systems/nldesign/theme.css`) sets `font-family: var(--nldesign-font-family)` on `body`, `#body-user`, `#body-login`, `#body-public`, `#app`, `#content` and `.app-content`, and every other element inherits it
 - AND Layer 7 (`css/systems/nldesign/element-overrides.css`) is loaded
 - WHEN the browser resolves the font of a `button`, `input`, `textarea`, `select` or `label`
@@ -281,6 +283,7 @@ The element-overrides layer MUST apply NL Design styling to specific HTML elemen
 - AND no layer MUST set `font-family` on a universal or wildcard descendant selector (`*`, `html body *`, `#body-user *`, `#app *`, `#content *`), because that clobbers icon fonts, monospace code editors and any component that declares its own font (ADR-CSS-001)
 
 #### Scenario: Header icons visible on themed background
+@e2e exclude covered by tests/vitest/nldesignHeaderGlyphsAndBrandVariable.spec.js::colours every header glyph in the header text colour with no filter, keeping the avatar and the status badge out of the forced fill (vitest)
 - GIVEN the header has a white or light background from the token set (Rijkshuisstijl, Amsterdam and Cunningham paint it `#ffffff`), while Nextcloud ships every header glyph white
 - WHEN Layer 7 is loaded
 - THEN the header glyphs (`#header .header-end svg`, `.button-vue__icon`, `.icon-vue`, `.unified-search__button`, the same glyphs in `.header-start`, and `.app-menu__waffle`) MUST take `color: var(--nldesign-component-header-color, var(--nldesign-color-header-text))`, which their `currentColor` fill follows
@@ -288,6 +291,7 @@ The element-overrides layer MUST apply NL Design styling to specific HTML elemen
 - AND the avatar (`.avatardiv`, `[class*='avatar' i]`) and the user-status icon MUST be excluded from the forced glyph fill and MUST carry `filter: none`, so the avatar keeps its generated colour or photo and the status badge its own status colour
 
 #### Scenario: App navigation styled as card
+@e2e exclude covered by tests/vitest/appNavigationPanel.spec.js::'paints the three navigation panels in the main background, through the unset row token' and 'sets no margin and no corner on them in any NL Design sheet' (vitest)
 - GIVEN the app navigation sidebar renders inside `#content`, which is `display: flex`, clips its children to `--body-container-radius` and has no background of its own
 - WHEN Layer 7 styles are applied
 - THEN `#app-navigation`, `.app-navigation` and `#app-navigation-vue` MUST use `var(--color-main-background)` as background
@@ -295,6 +299,7 @@ The element-overrides layer MUST apply NL Design styling to specific HTML elemen
 - AND the former 30px right margin MUST NOT return: it opened empty flex space inside `#content`, and the page background showed through it as a vertical strip between the menu and the content
 
 #### Scenario: App-specific exclusions
+@e2e exclude covered by tests/vitest/tileWidgetOptOut.spec.js (vitest)
 - GIVEN Layer 7 forces `color: var(--nldesign-color-on-surface, var(--nldesign-color-text))` with `!important` onto `body`, `#app`, `#content`, `.app-content`, `p`, `span`, `div`, `li` and `a`, and the link colour onto `a`
 - WHEN an element renders that is a `.tile-widget` or sits inside one
 - THEN its `span`, `div` and `a` elements MUST be excluded from both rules, so the tile keeps the colours its app paints
@@ -345,6 +350,7 @@ All color token combinations used for text-on-background MUST meet WCAG 2.1 AA m
 - THEN the contrast ratio MUST be at least 4.5:1 for normal text
 
 #### Scenario: Focus indicator visible
+@e2e exclude covered by tests/vitest/focusRingContrast.spec.js::the nldesign (rijkshuisstijl) focus ring reaches 3:1 (vitest)
 - GIVEN `--nldesign-color-focus` is translucent on purpose (ADR-CSS-003), and on its own the default rgba(0, 123, 199, 0.5) composites to about 2.0:1 on white
 - WHEN a focus outline appears on any background
 - THEN the 2px outline MUST be the focus colour made opaque, with the translucent token as the halo around it
@@ -592,6 +598,7 @@ style has nothing else to be found by. The logo layer MUST accept `img/logos/<se
 served the same way as a shipped SVG.
 
 #### Scenario: The logo style is found by its id, and a raster logo is served like an SVG
+@e2e exclude covered by tests/Unit/Service/LogoLayerServiceTest.php::testASetsOwnLogoWithItsWatermarkAndEmblem (phpunit)
 - GIVEN a set whose logo is `img/logos/<set>.png`
 - WHEN the stylesheet manifest for that set is built
 - THEN the inline layer that declares `--nldesign-logo-url` MUST carry `id="nldesign-logo-url"`
@@ -612,6 +619,7 @@ inline on `<html>`.
 - AND when both are present the new run MUST be later in the document, so it wins
 
 #### Scenario: Leaving and returning to stock
+@e2e exclude covered by tests/vitest/layerSwap.spec.js::treats leaving stock Nextcloud as adding everything and ::treats stock Nextcloud (no layers) as removing everything and tests/vitest/layerSwapElements.spec.js::anchors a new run before the admin layers, else before core theming, else nowhere (vitest)
 - GIVEN `nextcloud` is on the page (no Thematiq set layers)
 - WHEN `amsterdam` is applied and then `nextcloud` again, without navigation
 - THEN after the first swap the design-system files and `tokens/amsterdam.css` MUST be on the page,
@@ -623,6 +631,7 @@ inline on `<html>`.
 The nldesign solid-background rule SHALL paint Nextcloud's panels, its dashboard widget and its reference widget cards with `var(--color-main-background)`, and SHALL NOT select an element by a substring of its class name "widget". A widget drawn by an app or by nextcloud-vue keeps the ground it draws.
 
 #### Scenario: A nextcloud-vue widget area keeps its own ground
+@e2e exclude covered by tests/vitest/widgetPartsKeepTheirColour.spec.js::paints Nextcloud's own panels and widgets and tests/vitest/widgetPartsKeepTheirColour.spec.js::leaves the header alone and tests/vitest/widgetPartsKeepTheirColour.spec.js::leaves every app and nextcloud-vue widget, and the parts inside one, the ground it draws (vitest)
 - **GIVEN** the nldesign design system is active
 - **WHEN** a page renders `.cn-reports-page__widgets`, a borderless `.cn-widget-wrapper`, a `.cn-stages-widget` or an app's `.dq-case-widget`
 - **THEN** the solid-background rule SHALL NOT match them
@@ -659,6 +668,7 @@ properties on `:root` and Nextcloud's own variables. Another app MUST be able to
 those variables with no build step, no import and no script of this app.
 
 #### Scenario: Another app uses the brand colour
+@e2e exclude covered by tests/vitest/nldesignHeaderGlyphsAndBrandVariable.spec.js::draws var(--color-primary-element) in the rijkshuisstijl set's primary colour (vitest)
 - GIVEN the `rijkshuisstijl` set is active
 - WHEN another app's page sets `color: var(--color-primary-element)`
 - THEN that text MUST be drawn in the set's primary colour
@@ -671,6 +681,7 @@ menu and the others specified in `workplace-layout` and `environment-marker`) ar
 requirement.
 
 #### Scenario: An ordinary page under a theme
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testAnOrdinaryPageGetsStylesheetsAndHeadersOnly (phpunit)
 - GIVEN the `rijkshuisstijl` set is active and no opt-in page feature is on
 - WHEN a user opens Files
 - THEN the theme MUST have added stylesheets and style headers only
@@ -708,6 +719,7 @@ Fira's own middle dot under that code point (SIL OFL 1.1, as Fira). `scripts/bui
 generate these faces, and its check mode MUST report no drift.
 
 #### Scenario: Deck's card panel
+@e2e exclude covered by tests/vitest/separatorGlyphCmap.spec.js::maps the word separator dot to a drawn glyph, not the missing-glyph box, so Deck's card panel shows a dot and tests/vitest/separatorGlyph.spec.js::gives every Fira face a separator face with the same weight and style (vitest)
 - GIVEN Deck's card panel writes "Modified: 2 days ago ⸱ Created: 5 days ago"
 - WHEN it renders in Fira Sans regular or bold
 - THEN the separator MUST draw as a dot, not as an empty box
@@ -718,6 +730,7 @@ of the high-contrast system MUST leave it out wherever they leave out the other 
 link colour in any state and no underline.
 
 #### Scenario: A blue tile on LpToday
+@e2e exclude covered by tests/vitest/anchorButtonText.spec.js::is never painted by a forced link colour rule and tests/vitest/anchorButtonText.spec.js::is never underlined, in any state (vitest)
 - GIVEN a filled app tile on launchpad's today page under the Zuiddrecht set
 - WHEN it renders, at rest and on hover
 - THEN its label MUST keep the tile's own text colour and MUST NOT be underlined
@@ -728,6 +741,7 @@ and without a presentation role. The table part of the selector MUST sit in `:wh
 keeps about the specificity it had.
 
 #### Scenario: Calendar's week grid
+@e2e exclude covered by tests/vitest/tableRowHover.spec.js::is one rule, scoped to data tables (vitest)
 - GIVEN Calendar's week view, a table whose one row holds the whole week
 - WHEN the pointer rests on the grid
 - THEN no cell MUST be greyed by the row hover
@@ -739,6 +753,7 @@ The body-link colour and underline rules of the NL Design and high-contrast syst
 MUST keep the colours CnPeopleWidget gives it and MUST NOT be underlined in any state.
 
 #### Scenario: The kvk team strip draws plain initials
+@e2e exclude covered by tests/vitest/peopleWidgetInitialsLinks.spec.js (vitest)
 - GIVEN a page whose people widget uses `layout: 'avatars'`
 - WHEN the page is drawn under any NL Design set or high contrast
 - THEN no forced link colour rule paints the initials badge

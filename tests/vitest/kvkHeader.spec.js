@@ -23,8 +23,6 @@ const block = (sheet, selector) => {
 	return sheet.slice(at, sheet.indexOf('}', at))
 }
 
-const PIN = ':root body:not(#body-login) #header .thematiq-app-pins__pin'
-
 describe('the KVK top bar', () => {
 	it('draws the logo without a divider of its own: the block draws it after the label', () => {
 		const logo = block(
@@ -39,33 +37,46 @@ describe('the KVK top bar', () => {
 	})
 
 	it('draws a pin as a text tab without the icon tile', () => {
-		const pin = block(kvk, `${PIN}[data-thematiq-pin]`)
-		expect(pin).toMatch(/width: auto;/)
-		expect(pin).toMatch(/height: 40px;/)
-		expect(pin).toMatch(/padding: 0 12px;/)
-		expect(pin).toMatch(/background: transparent;/)
-		expect(pin).toMatch(/font-size: 15px;/)
-		expect(
-			block(kvk, `${PIN}[data-thematiq-pin] > .thematiq-app-pins__icon`),
-		).toMatch(/display: none;/)
+		const pins = block(
+			kvk,
+			':root body:not(#body-login) #header .thematiq-app-pins',
+		)
+		expect(pins).toMatch(/--thematiq-pin-tab-fixed: 1;/)
+		expect(pins).toMatch(/--thematiq-pin-tab-height: 40px;/)
+		expect(pins).toMatch(/--thematiq-pin-tab-pad: 12px;/)
+		expect(pins).toMatch(/--thematiq-pin-tab-size: 15px;/)
+		expect(read('css/app-menu.css')).toMatch(
+			/@container style\(--thematiq-pin-tab-fixed: 1\)[\s\S]*?width: auto;[\s\S]*?background: transparent;/,
+		)
+		expect(pins).toMatch(/--thematiq-pin-icon-display: none;/)
 	})
 
-	it('writes the name when the bar has no titles', () => {
-		expect(block(kvk, `${PIN}:not([data-thematiq-titled])::after`)).toMatch(
-			/content: attr\(data-thematiq-name\);/,
+	it('writes the name when the bar has no titles, through the shared pin rule', () => {
+		const pins = block(
+			kvk,
+			':root body:not(#body-login) #header .thematiq-app-pins',
+		)
+		expect(pins).toMatch(/--thematiq-pin-name-display: inline;/)
+		expect(read('css/app-menu.css')).toMatch(
+			/:not\(\[data-thematiq-titled\]\)::after \{\s*content: attr\(data-thematiq-name\);\s*display: var\(--thematiq-pin-name-display, none\);/,
 		)
 	})
 
 	it('marks the open app in light petrol, petrol text and a magenta foot line', () => {
-		const open = block(kvk, `${PIN}[aria-current='page']`)
-		expect(open).toMatch(
-			/background: var\(--kvk-basis-color-accent-1-bg-subtle\);/,
+		const pins = block(
+			kvk,
+			':root body:not(#body-login) #header .thematiq-app-pins',
 		)
-		expect(open).toMatch(
-			/color: var\(--kvk-basis-color-accent-1-color-default\);/,
+		expect(pins).toMatch(/--thematiq-pin-current-rail: 1;/)
+		expect(pins).toMatch(
+			/--thematiq-pin-current-fill: var\(--kvk-basis-color-accent-1-bg-subtle\);/,
 		)
-		expect(open).toMatch(
-			/box-shadow: inset 0 -3px 0 var\(--kvk-basis-color-action-1-bg-default\);/,
+		expect(pins).toMatch(
+			/--thematiq-pin-current-ink: var\(--kvk-basis-color-accent-1-color-default\);/,
+		)
+		expect(pins).toMatch(/--thematiq-pin-current-rail-width: 3px;/)
+		expect(pins).toMatch(
+			/--thematiq-pin-current-rail-color: var\(--kvk-basis-color-action-1-bg-default\);/,
 		)
 	})
 
@@ -80,8 +91,8 @@ describe('the KVK top bar', () => {
 		expect(read('css/app-menu.css')).toMatch(
 			/#header \.thematiq-app-pins__pin,\nbody:not\(#body-login\) #header \.thematiq-app-pins__drop \{[\s\S]*?width: 40px;/,
 		)
-		expect(read('css/app-menu.css')).not.toMatch(
-			/content: attr\(data-thematiq-name\)/,
+		expect(read('css/app-menu.css')).toMatch(
+			/display: var\(--thematiq-pin-icon-display, flex\);/,
 		)
 	})
 })
@@ -92,7 +103,7 @@ describe('the KVK top bar, its end', () => {
 			/--header-height: 75px;/,
 		)
 		expect(block(kvk, ':root body:not(#body-login) #header')).toMatch(
-			/padding-block-start: 6px;/,
+			/--thematiq-bar-inset-top: 6px;/,
 		)
 	})
 
@@ -143,15 +154,11 @@ describe('the KVK top bar, its end', () => {
 
 	it('draws the search field white and square-cornered, at most 420px', () => {
 		// Nextcloud 34's button and Nextcloud 35's field take the same box.
-		const field = block(
-			kvk,
-			':root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field)',
-		)
-		expect(field).toMatch(/height: 40px !important;/)
-		expect(field).toMatch(/border-radius: 4px !important;/)
-		expect(field).toMatch(
-			/background-color: var\(--color-main-background\) !important;/,
-		)
+		// The shared rule in css/header-workplace.css reads the set's tokens.
+		const tokens = block(kvk, ':root')
+		expect(tokens).toMatch(/--thematiq-search-fixed: 1;/)
+		expect(tokens).toMatch(/--thematiq-search-height: 40px;/)
+		expect(tokens).toMatch(/--thematiq-search-radius: 4px;/)
 		const menu = block(
 			kvk,
 			':root body:not(#body-login) #header:has(.thematiq-quick-add) .unified-search-menu',
@@ -171,12 +178,10 @@ describe('the KVK top bar, its end', () => {
 	})
 
 	it('marks new notifications red and draws a petrol avatar', () => {
-		expect(
-			block(
-				kvk,
-				':root body:not(#body-login) #header #notifications .header-menu__trigger:has(.notification__dot)::after',
-			),
-		).toMatch(/background-color: var\(--thematiq-bell-unread\);/)
+		expect(kvk).toMatch(/--thematiq-bell-badge-fixed: 1;/)
+		expect(read('css/error-contrast.css')).toMatch(
+			/\.header-menu__trigger:has\(\.notification__dot\)::after \{[^}]*background-color: var\(--thematiq-bell-unread\);/,
+		)
 		const avatar = block(
 			kvk,
 			'#header .thematiq-user-chip .thematiq-user-chip__avatar',

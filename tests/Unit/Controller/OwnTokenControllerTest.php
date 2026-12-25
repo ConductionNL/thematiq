@@ -262,6 +262,7 @@ final class OwnTokenControllerTest extends TestCase {
 		$response = $this->own(params: ['slug' => 'brand-accent', 'label' => 'Brand accent', 'type' => 'color', 'value' => '#e17000'])->create();
 
 		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: '#e17000', actual: $response->getData()['token']['value']);
 		$this->assertStringContainsString(needle: '--nldesign-org-brand-accent: #e17000;', haystack: $this->overrides->getRawContent());
 	}//end testCreateWritesFileAndAuditsOnce()
 
@@ -321,8 +322,46 @@ final class OwnTokenControllerTest extends TestCase {
 
 		$saved = $this->deprecationController(params: ['token' => '--nldesign-org-old-accent', 'severity' => 'warning'])->save();
 		$this->assertSame(expected: 200, actual: $saved->getStatus());
+		$this->assertSame(expected: 'warning', actual: $saved->getData()['deprecation']['severity']);
 		$this->assertStringContainsString(needle: '/* deprecated (warning) */', haystack: $this->overrides->getRawContent());
 	}//end testDeprecationAuditedAndRefusalNot()
+
+	/**
+	 * Scenario: deprecating an own token with a replacement, a date and a message
+	 * keeps the token rendering its old value, marked deprecated with the severity.
+	 *
+	 * @spec openspec/specs/token-deprecations/spec.md#requirement-an-administrator-deprecates-a-token
+	 *
+	 * @return void
+	 */
+	public function testADeprecatedTokenStillRendersItsOldValue(): void {
+		$this->ownTokens->create(input: ['slug' => 'old-accent', 'label' => 'Old', 'type' => 'color', 'value' => '#aa0000']);
+		$this->ownTokens->create(input: ['slug' => 'brand-accent', 'label' => 'Brand', 'type' => 'color', 'value' => '#e17000']);
+
+		$saved = $this->deprecationController(
+			params: [
+				'token' => '--nldesign-org-old-accent',
+				'severity' => 'warning',
+				'replacement' => '--nldesign-org-brand-accent',
+				'removalDate' => '2027-03-01',
+				'message' => 'Use the new brand accent',
+			]
+		)->save();
+
+		$this->assertSame(expected: 200, actual: $saved->getStatus());
+		$record = $this->deprecations->list()['--nldesign-org-old-accent'];
+		$this->assertSame(expected: 'warning', actual: $record['severity']);
+		$this->assertSame(expected: '--nldesign-org-brand-accent', actual: $record['replacement']);
+		$this->assertSame(expected: '2027-03-01', actual: $record['removalDate']);
+		$this->assertMatchesRegularExpression(
+			pattern: '/--nldesign-org-old-accent:\s*#aa0000;/',
+			string: $this->overrides->getRawContent()
+		);
+		$this->assertStringContainsString(
+			needle: '/* deprecated (warning): use --nldesign-org-brand-accent, removal 2027-03-01 */',
+			haystack: $this->overrides->getRawContent()
+		);
+	}//end testADeprecatedTokenStillRendersItsOldValue()
 
 	/**
 	 * Scenario: an administrator keeps the notices from an upload; only on that request.
@@ -335,6 +374,8 @@ final class OwnTokenControllerTest extends TestCase {
 
 		$this->assertSame(expected: ['--nldesign-color-primary'], actual: $response->getData()['recorded']);
 		$this->assertSame(expected: 'import', actual: $this->deprecations->list()['--nldesign-color-primary']['source']);
+		$this->assertSame(expected: 'warning', actual: $this->deprecations->list()['--nldesign-color-primary']['severity']);
+		$this->assertSame(expected: 'Use color.brand.primary instead', actual: $this->deprecations->list()['--nldesign-color-primary']['message']);
 		$this->assertTrue(
 			condition: $this->deprecationController()->list()->getData()['deprecations'][0]['own'] === false,
 			message: 'a shipped name is notice only'

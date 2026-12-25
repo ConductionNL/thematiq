@@ -15,18 +15,21 @@ set's highlight colour), its radius `--cn-widget-radius` (default 0) and its tit
 (default 20px). No other set SHALL change.
 
 #### Scenario: A widget without its own properties
+@e2e exclude covered by tests/vitest/kvkWidgetCards.spec.js::draws a square flat card with a 4px highlight line on top and tests/vitest/kvkWidgetCards.spec.js::sets the title in the heading face and colour (vitest)
 
 - **GIVEN** the kvk token set is active
 - **WHEN** the start page renders its "Vandaag eerst" widget with no `cssVars`
 - **THEN** the widget's top border is 4px in the highlight colour, its corners are square and its title is 20px
 
 #### Scenario: One placement draws a red line
+@e2e exclude covered by tests/vitest/kvkWidgetCards.spec.js::draws a square flat card with a 4px highlight line on top (vitest)
 
 - **GIVEN** the kvk token set is active
 - **WHEN** the "Termijnen in gevaar" placement sets `--cn-widget-accent-color` to the set's negative border colour
 - **THEN** that widget's top line is red and every other widget keeps the orange line
 
 #### Scenario: A registratiemedewerker's start page
+@e2e exclude covered by tests/vitest/kvkWidgetCards.spec.js::draws a square flat card with a 4px highlight line on top and tests/vitest/kvkWidgetCards.spec.js::sets the title in the heading face and colour (vitest)
 
 - **GIVEN** the kvk token set is active
 - **WHEN** the start page renders its "Vandaag eerst" widget
@@ -35,9 +38,11 @@ set's highlight colour), its radius `--cn-widget-radius` (default 0) and its tit
 
 #### Scenario: Zuiddrecht keeps its cards
 
+@e2e exclude token-file rule, no page of its own; covered by tests/vitest/kvkWidgetCards.spec.js 'leaves the zuiddrecht overrides without a widget top line' and tests/vitest/zuiddrechtTokenSet.spec.js 'draws cards, panels, tabs and containers square' (vitest)
+
 - **GIVEN** the zuiddrecht token set is active
 - **WHEN** a widget renders, with or without `cssVars`
-- **THEN** it keeps its 12px corners and has no top line
+- **THEN** it keeps zuiddrecht's own square corners (`--cn-widget-radius: 0px`, the square-surfaces rule of 5 Dec 2026) and has no top line
 
 ### Requirement: A kvk list card rules its first row
 
@@ -45,12 +50,14 @@ While the kvk token set is active, the body of a widget card that is a list (not
 SHALL carry a 1px top rule in the set's subtle background colour, inset 20px like its rows, as the boards rule every row.
 
 #### Scenario: The KCC questions card
+@e2e exclude covered by tests/vitest/kvkWidgetCards.spec.js::rules the first row of a list card in the ground colour, not a chart or a headed table (vitest)
 
 - **GIVEN** the kvk token set is active
 - **WHEN** the "Vragen van het KCC" card renders its rows
 - **THEN** a 1px rule in the ground colour lies between the title and the first row
 
 #### Scenario: A chart card
+@e2e exclude covered by tests/vitest/kvkWidgetCards.spec.js::rules the first row of a list card in the ground colour, not a chart or a headed table (vitest)
 
 - **GIVEN** the kvk token set is active
 - **WHEN** "Werkvoorraad per medewerker" renders a chart
@@ -61,12 +68,14 @@ SHALL carry a 1px top rule in the set's subtle background colour, inset 20px lik
 The kvk set SHALL pad a widget header's bottom by `--cn-widget-header-gap`, falling back to 8px when unset.
 
 #### Scenario: Unset keeps today's gap
+@e2e exclude covered by tests/vitest/kvkWidgetCards.spec.js::closes the header 8px above the body unless a placement sets --cn-widget-header-gap (vitest)
 
 - **GIVEN** a kvk widget card without `--cn-widget-header-gap`
 - **WHEN** it renders
 - **THEN** its header closes 8px above the body
 
 #### Scenario: A placement sets a larger gap
+@e2e exclude covered by tests/vitest/kvkWidgetCards.spec.js::closes the header 8px above the body unless a placement sets --cn-widget-header-gap (vitest)
 
 - **GIVEN** a placement with `styleConfig.cssVars` `--cn-widget-header-gap: 19px`
 - **WHEN** it renders
@@ -78,12 +87,14 @@ In the kvk set, a widget card SHALL read its header top padding from `--cn-widge
 the width of the rule over its first list row from `--cn-widget-body-rule-width` (default 1px).
 
 #### Scenario: A one-row strip card
+@e2e exclude covered by tests/vitest/kvkWidgetCards.spec.js::closes the header 8px above the body unless a placement sets --cn-widget-header-gap and tests/vitest/kvkWidgetCards.spec.js::rules the first row of a list card in the ground colour, not a chart or a headed table (vitest)
 
 - **GIVEN** the kvk set and a placement with `--cn-widget-header-pad-top: 17px` and `--cn-widget-body-rule-width: 0`
 - **WHEN** it renders
 - **THEN** its header pads 17px at the top and no rule runs over its body
 
 #### Scenario: An unset card is unchanged
+@e2e exclude covered by tests/vitest/kvkWidgetCards.spec.js::closes the header 8px above the body unless a placement sets --cn-widget-header-gap and tests/vitest/kvkWidgetCards.spec.js::rules the first row of a list card in the ground colour, not a chart or a headed table (vitest)
 
 - **GIVEN** a placement that sets neither property
 - **WHEN** it renders

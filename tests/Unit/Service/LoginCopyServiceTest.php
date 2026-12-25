@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use Throwable;
 
 /**
  * The service resolves a set's `login` block and the administrator's
@@ -92,6 +93,20 @@ class LoginCopyServiceTest extends TestCase {
 	private bool $gridBuilt = false;
 
 	/**
+	 * How many times the hex wave's bundle was loaded.
+	 *
+	 * @var int
+	 */
+	private int $hexWaveScripts = 0;
+
+	/**
+	 * Whether the hex wave's bundle counts as built.
+	 *
+	 * @var bool
+	 */
+	private bool $hexWaveBuilt = true;
+
+	/**
 	 * Set up the mocks.
 	 *
 	 * @return void
@@ -116,7 +131,7 @@ class LoginCopyServiceTest extends TestCase {
 	private function service(): LoginCopyService {
 		$service = $this->getMockBuilder(className: LoginCopyService::class)
 			->setConstructorArgs([$this->sources(), $this->logger])
-			->onlyMethods(['emitScript', 'emitGridScript', 'hasGridBundle'])
+			->onlyMethods(['emitScript', 'emitGridScript', 'hasGridBundle', 'emitHexWaveScript', 'hasHexWaveBundle'])
 			->getMock();
 		$service->method('emitScript')->willReturnCallback(
 			function (): void {
@@ -129,6 +144,12 @@ class LoginCopyServiceTest extends TestCase {
 			}
 		);
 		$service->method('hasGridBundle')->willReturnCallback(fn (): bool => $this->gridBuilt);
+		$service->method('emitHexWaveScript')->willReturnCallback(
+			function (): void {
+				$this->hexWaveScripts++;
+			}
+		);
+		$service->method('hasHexWaveBundle')->willReturnCallback(fn (): bool => $this->hexWaveBuilt);
 
 		return $service;
 	}//end service()
@@ -726,7 +747,10 @@ class LoginCopyServiceTest extends TestCase {
 		$this->assertSame(expected: 'Onthoud mij op dit apparaat', actual: $dutch['rememberLabel']);
 		$this->assertSame(expected: 'Inloggen met een apparaat', actual: $dutch['deviceLabel']);
 		$this->assertCount(expectedCount: 6, haystack: $dutch['parts']);
-		$this->assertSame(expected: 'Bestanden', actual: $dutch['parts'][1]['label']);
+		$this->assertSame(
+			expected: ['Launchpad', 'Bestanden', 'Docs', 'Element', 'OpenProject', 'XWiki'],
+			actual: array_column($dutch['parts'], 'label')
+		);
 
 		$english = $this->service()->resolveCopy(tokenSet: 'frankendesk', language: 'en');
 		$this->assertSame(expected: 'Sign in with your account', actual: $english['ssoLabel']);
@@ -790,6 +814,52 @@ class LoginCopyServiceTest extends TestCase {
 	}//end testSetHexWaveReachesTheCopy()
 
 	/**
+	 * Scenario: No bundle. A set with a hex_wave block but no built bundle
+	 * leaves hexWave out of the copy and loads no script; with the bundle both follow.
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAHexWaveWithoutItsBundleIsLeftOutAndLoadsNoScript(): void {
+		$this->configure(login: ['title' => 'Inloggen', 'hex_wave' => ['origin_x' => '20%']]);
+		$this->language(language: 'nl');
+		$states = [];
+		$this->initialState->method('provideInitialState')->willReturnCallback(
+			function (string $key, array $state) use (&$states): void {
+				$states[] = $state;
+			}
+		);
+
+		$this->hexWaveBuilt = false;
+		$this->service()->inject(tokenSet: 'x', layoutOptions: $this->layout(layout: 'light'));
+		$this->assertArrayNotHasKey(key: 'hexWave', array: $states[0]);
+		$this->assertSame(expected: 0, actual: $this->hexWaveScripts);
+
+		$this->hexWaveBuilt = true;
+		$this->service()->inject(tokenSet: 'x', layoutOptions: $this->layout(layout: 'light'));
+		$this->assertSame(expected: ['originX' => '20%'], actual: $states[1]['hexWave']);
+		$this->assertSame(expected: 1, actual: $this->hexWaveScripts);
+	}//end testAHexWaveWithoutItsBundleIsLeftOutAndLoadsNoScript()
+
+	/**
+	 * An emblem path that is not a bundled svg under img/ is left out of the wave; the wave stays.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md#scenario-a-path-outside-img
+	 */
+	public function testAnEmblemOutsideImgIsLeftOut(): void {
+		foreach (['../../config/config.php', 'img/../config/config.php', '/etc/passwd', 'img/logos/x.png'] as $emblem) {
+			$this->configure(login: ['hex_wave' => ['origin_x' => '20%', 'emblem' => $emblem]]);
+
+			$copy = $this->service()->resolveCopy(tokenSet: 'conduction-new', language: 'nl');
+
+			$this->assertSame(expected: ['originX' => '20%'], actual: $copy['hexWave'], message: $emblem);
+		}
+	}//end testAnEmblemOutsideImgIsLeftOut()
+
+	/**
 	 * The administrator's hex_wave: {enabled: false} switches off the set's.
 	 *
 	 * @return void
@@ -806,5 +876,58 @@ class LoginCopyServiceTest extends TestCase {
 
 		$this->assertArrayNotHasKey(key: 'hexWave', array: $copy);
 	}//end testAdministratorSwitchesTheHexWaveOff()
+
+	/**
+	 * The guest footer's script, with the emit seam counted: the layout answers, or the resolution throws.
+	 *
+	 * @param string|Throwable $layout The layout the set resolves to, or the failure to raise.
+	 *
+	 * @return int How many times the script was emitted.
+	 */
+	private function guestFooterEmits(string|Throwable $layout): int {
+		$emitted = 0;
+		$theming = $this->createMock(originalClassName: GroupThemingService::class);
+		$options = $this->createMock(originalClassName: LayoutOptionsService::class);
+		if ($layout instanceof Throwable) {
+			$theming->method('resolveTokenSetForRequest')->willThrowException($layout);
+		} else {
+			$theming->method('resolveTokenSetForRequest')->willReturn('some-set');
+			$options->method('workplaceLayout')->willReturn($layout);
+		}
+
+		$service = $this->getMockBuilder(className: LoginCopyService::class)
+			->setConstructorArgs([$this->sources(), $this->logger, $theming, $options])
+			->onlyMethods(['emitGuestFooterScript'])
+			->getMock();
+		$service->method('emitGuestFooterScript')->willReturnCallback(
+			function () use (&$emitted): void {
+				$emitted++;
+			}
+		);
+		$service->injectGuestFooter();
+
+		return $emitted;
+	}//end guestFooterEmits()
+
+	/**
+	 * The guest footer's script loads with the light layout and only then.
+	 *
+	 * @return void
+	 */
+	public function testTheGuestFooterScriptLoadsOnlyWithTheLightLayout(): void {
+		$this->assertSame(expected: 1, actual: $this->guestFooterEmits(layout: LayoutOptionsService::LAYOUT_LIGHT));
+		$this->assertSame(expected: 0, actual: $this->guestFooterEmits(layout: 'not-light'));
+	}//end testTheGuestFooterScriptLoadsOnlyWithTheLightLayout()
+
+	/**
+	 * A token set that cannot be resolved leaves the footer alone and logs a warning.
+	 *
+	 * @return void
+	 */
+	public function testTheGuestFooterFailsOpenWhenTheSetCannotBeResolved(): void {
+		$this->logger->expects($this->once())->method('warning');
+
+		$this->assertSame(expected: 0, actual: $this->guestFooterEmits(layout: new RuntimeException('no set')));
+	}//end testTheGuestFooterFailsOpenWhenTheSetCannotBeResolved()
 }//end class
 

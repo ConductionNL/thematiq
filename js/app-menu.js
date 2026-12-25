@@ -50,6 +50,13 @@
 		folded: [],
 	}
 	var RANGES = { columns: [2, 5], rows: [1, 12], rowsAboveFold: [1, 12] }
+	// The allowed words of the choice settings (AppMenuSettings::CHOICES).
+	var CHOICES = {
+		style: ['workplace', 'classic'],
+		shape: ['round', 'square'],
+		iconSize: ['small', 'large'],
+		iconColour: ['brand', 'neutral'],
+	}
 	var FOOTER = 99999
 	var DRAG_START = 6
 	var HOVER_OPEN = 150
@@ -272,6 +279,11 @@
 				typeof given[key] === typeof DEFAULTS[key]
 					? given[key]
 					: DEFAULTS[key]
+		})
+		Object.keys(CHOICES).forEach(function (key) {
+			if (CHOICES[key].indexOf(out[key]) === -1) {
+				out[key] = DEFAULTS[key]
+			}
 		})
 		out.hidden = Array.isArray(given.hidden) ? given.hidden : []
 		out.folded = Array.isArray(given.folded) ? given.folded : []
@@ -974,6 +986,29 @@
 	}
 
 	/**
+	 * Mark the popover while the Create row is drawn, so Nextcloud's own
+	 * action row (`.app-menu-actions`, drawn from `core/navigationActions`)
+	 * steps back: the Create row already offers those actions under More, and
+	 * the menu shows one create section. With the row off the mark goes and
+	 * Nextcloud's row stays, so no action is lost.
+	 *
+	 * @param {Element} grid The grid.
+	 * @param {boolean} on Whether the Create row is drawn.
+	 * @spec openspec/specs/apps-menu-create/spec.md#requirement-the-create-row-offers-what-nextcloud-offers
+	 */
+	function markCreate(grid, on) {
+		var pop = grid.closest('.app-menu__popover')
+		if (pop === null) {
+			return
+		}
+		if (on) {
+			pop.setAttribute('data-thematiq-create', '')
+		} else {
+			pop.removeAttribute('data-thematiq-create')
+		}
+	}
+
+	/**
 	 * The Create row above the footer: New document, New spreadsheet, New
 	 * presentation and New whiteboard when an installed app offers them, and
 	 * More, which unfolds every creator and every Nextcloud navigation action.
@@ -991,6 +1026,7 @@
 			':scope > [data-thematiq-row="create-title"]',
 		)
 		if (off) {
+			markCreate(grid, false)
 			;['create-title', 'create', 'create-more'].forEach(function (key) {
 				var el = grid.querySelector(
 					':scope > [data-thematiq-row="' + key + '"]',
@@ -1002,6 +1038,7 @@
 			return
 		}
 		if (heading !== null) {
+			markCreate(grid, true)
 			fold(heading, false)
 			var drawn = grid.querySelector(':scope > [data-thematiq-row="create"]')
 			if (drawn !== null) {
@@ -1032,6 +1069,7 @@
 			var failed = function () {
 				live(text(labels, 'createFailed'))
 			}
+			markCreate(grid, true)
 			var head = row(grid, 'create-title', CREATE_ROW)
 			head.className = BLOCK + '__heading ' + BLOCK + '__create-heading'
 			var h = document.createElement('h3')
@@ -1340,8 +1378,10 @@
 				tile.removeAttribute('data-thematiq-work')
 			}
 			var label = tile.querySelector('.app-item__label')
-			// app-menu-app-title: the configured name replaces the app's own.
-			var title = spot ? text(spot.app, 'title') : ''
+			// app-menu-app-title: the configured name replaces the app's own;
+			// menu-app-titles: else the block's `appTitles`.
+			var title =
+				(spot ? text(spot.app, 'title') : '') || configuredTitle(menu, id)
 			if (
 				title !== ''
 				&& label !== null
@@ -2404,7 +2444,8 @@
 
 	/**
 	 * The name a set or an administrator gave an app in `app_menu` groups
-	 * (`title`), shown instead of the app's own in the menu and the top bar.
+	 * (`title`), else in `app_titles`, shown instead of the app's own in the
+	 * menu and the top bar.
 	 *
 	 * @param {object} menu The menu.
 	 * @param {string} key The app id.
@@ -2421,7 +2462,10 @@
 				}
 			}
 		}
-		return ''
+		// `appTitles` (menu-app-titles): a name without grouping the menu.
+		return menu && menu.appTitles && typeof menu.appTitles === 'object'
+			? text(menu.appTitles, key)
+			: ''
 	}
 
 	/**

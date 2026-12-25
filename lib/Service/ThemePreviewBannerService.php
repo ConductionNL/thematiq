@@ -91,11 +91,7 @@ class ThemePreviewBannerService {
 	 */
 	public function inject(string $tokenSet, array $tokenSetMeta): void {
 		try {
-			$effective = $this->previewService->resolveEffectiveTokenSet(
-				userSession: $this->userSession,
-				activeTokenSet: $tokenSet
-			);
-
+			$effective = $this->effective(tokenSet: $tokenSet);
 			if ($effective['previewActive'] !== true) {
 				return;
 			}
@@ -103,16 +99,38 @@ class ThemePreviewBannerService {
 			$this->emitPreviewAssets();
 			$this->initialState->provideInitialState(
 				'preview',
-				[
-					'tokenSet' => $tokenSet,
-					'name' => ($tokenSetMeta['name'] ?? $tokenSet),
-					'expiresAt' => ($effective['expiresAt'] ?? null),
-				]
+				$this->bannerState(tokenSet: $tokenSet, tokenSetMeta: $tokenSetMeta) + ['expiresAt' => ($effective['expiresAt'] ?? null)]
 			);
 		} catch (\Throwable $e) {
 			return;
 		}//end try
 	}//end inject()
+
+	/**
+	 * What the preview service says about the previewed token set for this user.
+	 *
+	 * @param string $tokenSet The previewed token set id.
+	 *
+	 * @return array<string, mixed> The effective token set and whether a preview is active.
+	 */
+	private function effective(string $tokenSet): array {
+		return $this->previewService->resolveEffectiveTokenSet(
+			userSession: $this->userSession,
+			activeTokenSet: $tokenSet
+		);
+	}//end effective()
+
+	/**
+	 * The banner's initial state: the previewed set and its display name.
+	 *
+	 * @param string $tokenSet The previewed token set id.
+	 * @param array<string, mixed> $tokenSetMeta The token set metadata (for its display name).
+	 *
+	 * @return array<string, mixed> The state, without the expiry.
+	 */
+	private function bannerState(string $tokenSet, array $tokenSetMeta): array {
+		return ['tokenSet' => $tokenSet, 'name' => ($tokenSetMeta['name'] ?? $tokenSet)];
+	}//end bannerState()
 
 	/**
 	 * Emit the preview banner's script and stylesheet.

@@ -2,11 +2,11 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The core-apps check: the default page set (Files, Talk, Notes, Tables,
+ * The core-apps check: the default page set (Files, Talk, Notes, Tables, Tasks,
  * Calendar, Deck, Contacts, Mail, personal settings, the app and user menus)
  * under each token set, asserted for WCAG 2.1 AA (axe), accessible names, no
- * clipped or covered controls and no loose hex masks, with a screenshot per
- * page and set.
+ * clipped or covered controls, no loose hex masks and a clean focused header
+ * search, with a screenshot per page and set.
  *
  * Run: npm run test:core-apps -- --base-url http://localhost:8810 --set conduction-new
  * Reads the instance, never writes it. Seed content first with
@@ -32,7 +32,9 @@ import {
 	axeFindings,
 	buttonSizeFindings,
 	controlFindings,
+	fieldLabelFindings,
 	hexMaskFindings,
+	searchFocusFindings,
 	talkFindings,
 	type Finding,
 } from './checks'
@@ -139,6 +141,8 @@ for (const set of SETS) {
 					...(await hexMaskFindings(page)),
 					...(await buttonSizeFindings(page)),
 					...(await talkFindings(page)),
+					...(await fieldLabelFindings(page)),
+					...(await searchFocusFindings(page)),
 				]
 				fs.writeFileSync(
 					path.join(OUT, set, `${p.id}.findings.json`),

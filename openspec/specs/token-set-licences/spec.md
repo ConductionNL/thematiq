@@ -17,6 +17,7 @@ every declared set with its source package, version, source and finding.
 @e2e exclude manifest audit — what the release ships is read from its files; proven by tests/Unit/ShippedSetLicencesTest.php.
 
 #### Scenario: A converted set without a declaration fails the build
+@e2e exclude covered by tests/Unit/ShippedSetLicencesTest.php::testEveryConvertedSetDeclaresALicence (phpunit)
 
 - GIVEN a manifest entry with `upstreamRef` and no `licence`
 - WHEN the unit suite runs
@@ -75,6 +76,7 @@ never restricted.
 @e2e exclude manifest reading — what a set declares is read from a file on the server; proven by tests/Unit/Service/RestrictedSetGateTest.php.
 
 #### Scenario: A restricted set carries its source and its text
+@e2e exclude covered by tests/Unit/Service/RestrictedSetGateTest.php::testASetDeclaresIdentifierPackageVersionHolderAndRestriction and ::testTheLicenceTextShipsBesideTheSet (phpunit)
 
 - GIVEN the manifest entry of `owned` declares package `@example/voorbeeld-design-tokens`, version `1.0.3`, holder `Gemeente Voorbeeld` and `restricted: true`
 - AND `css/tokens/owned.LICENSE.md` holds the licence text
@@ -82,12 +84,14 @@ never restricted.
 - THEN it names that package, version and holder, it is restricted, and the full text is returned
 
 #### Scenario: A licence block without the flag is restricted
+@e2e exclude covered by tests/Unit/Service/RestrictedSetGateTest.php::testOnlyADeclaredOpenLicenceIsUnrestricted (phpunit)
 
 - GIVEN the manifest entry of a set declares a `licence` without `restricted`
 - WHEN the set is checked
 - THEN it counts as restricted
 
 #### Scenario: An open licence and an uploaded set are not restricted
+@e2e exclude covered by tests/Unit/Service/RestrictedSetGateTest.php::testOnlyADeclaredOpenLicenceIsUnrestricted and ::testASetDeclaresIdentifierPackageVersionHolderAndRestriction (phpunit)
 
 - GIVEN `open` declares `restricted: false` and `custom-mine` is an uploaded set
 - WHEN both are checked
@@ -115,6 +119,7 @@ Hiding the set in the settings page is not the refusal: a direct request is refu
 - THEN the response status is 200 and `owned` is the active token set
 
 #### Scenario: An open-licensed set needs no confirmation
+@e2e exclude covered by tests/Unit/Service/RestrictedSetWiringTest.php::testTheInstanceWideSwitchRefusesAndThenAccepts (phpunit)
 
 - GIVEN `open` declares `restricted: false`
 - WHEN an administrator applies `open`
@@ -133,6 +138,8 @@ restricted, or does not exist, answers 404; a request without the statement answ
 
 #### Scenario: The confirmation is stored and logged
 
+@e2e exclude covered by tests/Unit/Service/TokenSetLicenceServiceTest.php::testAConfirmationIsStoredWithWhoAndWhenAndLogged (phpunit)
+
 - GIVEN `owned` is restricted
 - WHEN administrator `ruben` posts `confirmed: true` for `owned`
 - THEN the confirmation of `owned` records `ruben` and the time
@@ -145,6 +152,8 @@ restricted, or does not exist, answers 404; a request without the statement answ
 - THEN the response status is 400 and nothing is stored
 
 #### Scenario: A confirmation counts for its own set
+
+@e2e exclude covered by tests/Unit/Service/RestrictedSetGateTest.php::testAConfirmationCountsForItsOwnSetOnly (phpunit)
 
 - GIVEN `owned` is confirmed and `owned-two` is not
 - WHEN an administrator applies `owned-two`
@@ -162,12 +171,15 @@ refused with HTTP 409 and the list of those places. Withdrawing never un-applies
 
 #### Scenario: A withdrawal while the set is active is refused
 
+@e2e exclude covered by tests/Unit/Service/TokenSetLicenceServiceTest.php::testAWithdrawalIsRefusedWhileTheSetIsApplied (phpunit)
+
 - GIVEN `owned` is confirmed and is the active token set
 - WHEN an administrator withdraws the confirmation
 - THEN the response status is 409 and names the instance
 - AND the confirmation and the active set are unchanged
 
 #### Scenario: A withdrawal of an unused set is logged
+@e2e exclude covered by tests/Unit/Service/TokenSetLicenceServiceTest.php::testAWithdrawalIsLoggedWithTheConfirmationItEnds (phpunit)
 
 - GIVEN `owned` is confirmed by `ruben` and applied nowhere
 - WHEN administrator `noor` withdraws the confirmation
@@ -189,24 +201,29 @@ active set again, or importing a bundle that names the set active here, is not a
 @e2e exclude wiring — each path is asserted from its caller over the real services, and removing the gate call from any one of them turns the suite red; proven by tests/Unit/Service/RestrictedSetWiringTest.php and tests/Server/Controller/RestrictedSetRequestPathTest.php.
 
 #### Scenario: A group mapping with an unconfirmed set is refused whole
+@e2e exclude covered by tests/Unit/Service/RestrictedSetWiringTest.php::testAGroupMappingRefusesAndThenAccepts (phpunit)
 
 - GIVEN `owned` is restricted and unconfirmed
 - WHEN an administrator saves a mapping that gives group `ruimte` the set `owned`
 - THEN the response status is 403 and no entry of the mapping is stored
 
 #### Scenario: A planned switch does not start without the confirmation
+@e2e exclude covered by tests/Unit/Service/RestrictedSetWiringTest.php::testAPlannedSwitchRefusesWhenPlannedAndWhenItStarts (phpunit)
 
 - GIVEN a switch to `owned` was planned while `owned` was confirmed, and the confirmation is gone
 - WHEN the switch is due
 - THEN the active token set is unchanged and the switch is marked failed with the reason
 
 #### Scenario: A bundle that names the set is refused
+@e2e exclude covered by tests/Unit/Service/RestrictedSetWiringTest.php::testAConfigurationBundleRefusesEveryPlaceItNamesTheSet (phpunit)
 
 - GIVEN `owned` is restricted and unconfirmed on this server
 - WHEN a bundle that names `owned` as an app's brand is imported
 - THEN the import is refused and names `owned`
 
 #### Scenario: A group that keeps its set is saved again
+
+@e2e exclude covered by tests/Unit/Service/RestrictedSetWiringTest.php::testAGroupThatKeepsItsSetIsSavedAgainButAnotherGroupIsNot (phpunit)
 
 - GIVEN group `ruimte` holds `owned`, which is restricted and unconfirmed
 - WHEN an administrator saves the mapping with `ruimte` still on `owned` and a new group on `open`
@@ -252,24 +269,28 @@ own. A link that opens a row the search hides clears the search first. After a c
 withdrawal the list keeps its scroll position and the focus returns to the row.
 
 #### Scenario: A search filters the rows by name
+@e2e exclude covered by tests/vitest/admin-set-licence-list.spec.js::filters the rows by name, ignoring case and accents (vitest)
 
 - GIVEN 50 restricted sets, among them Gemeente Utrecht and Provincie Utrecht
 - WHEN an administrator types `utrecht` in Search house styles
 - THEN only those two rows show, the list shrinks to fit them, and "2 of 50 house styles" is announced
 
 #### Scenario: Nothing matches
+@e2e exclude covered by tests/vitest/admin-set-licence-list.spec.js::shows the empty state and hides the list when nothing matches (vitest)
 
 - GIVEN 50 restricted sets
 - WHEN an administrator types a name that none of them has
 - THEN the list is hidden and the card says that no house style matches the search
 
 #### Scenario: Six rows show without a search
+@e2e exclude covered by tests/vitest/admin-set-licence-list.spec.js::House styles of other organisations: the height of the list shows at least six rows, and a part of the next one as a sign that it scrolls and tests/vitest/admin-set-licence-list.spec.js::House styles of other organisations: the card shows every house style and counts them before a search (vitest)
 
 - GIVEN 50 restricted sets and no search
 - WHEN the General tab is open
 - THEN at least six closed rows show, and the rest scroll inside the card
 
 #### Scenario: Six rows show beside an open row
+@e2e exclude covered by tests/vitest/admin-set-licence-list.spec.js::grows the list by the height of an open row, so six closed rows still show (vitest)
 
 - GIVEN 50 restricted sets and no search
 - WHEN an administrator opens the first row

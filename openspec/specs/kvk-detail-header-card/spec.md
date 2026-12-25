@@ -14,6 +14,7 @@ pills and step line above the name, and the name in the set's heading face and h
 SHALL change.
 
 #### Scenario: A counter registration
+@e2e exclude covered by tests/vitest/kvkDetailHeaderCard.spec.js::draws a square card with a 4px highlight line on top and tests/vitest/kvkDetailHeaderCard.spec.js::puts the pills and the step line above the name (vitest)
 
 - **GIVEN** the kvk token set is active
 - **WHEN** Sanne opens case HR-2026-0412
@@ -21,6 +22,7 @@ SHALL change.
 - **AND** the case type pill, the status pill and "stap 4 van 5" stand above the name
 
 #### Scenario: Zuiddrecht keeps its header on the ground
+@e2e exclude covered by tests/vitest/kvkDetailHeaderCard.spec.js::leaves the zuiddrecht overrides without a header card (vitest)
 
 - **GIVEN** the zuiddrecht token set is active
 - **WHEN** a case page renders
@@ -34,6 +36,7 @@ and its line, then the actions on a row of their own starting at the left, above
 actions stay on the pills row at the right.
 
 #### Scenario: A late annual accounts filing
+@e2e exclude covered by tests/vitest/kvkDetailHeaderCard.spec.js::puts the actions on a row of their own under the name when the header asks and tests/vitest/kvkDetailHeaderCard.spec.js::puts the pills and the actions on the first row, the name under them (vitest)
 
 - **GIVEN** the kvk token set is active and the deponering case type puts its actions below
 - **WHEN** Lotte opens case HR-2026-0349
@@ -45,6 +48,7 @@ actions stay on the pills row at the right.
 When a record page draws its tab strip in the header (nextcloud-vue `tabsInHeader`), the kvk set SHALL end the header card with it: no padding under the strip, the strip across the card's full width under a hairline in the subtle border token, the open tab in the accent text token with a 3px line in the action token along its foot, as kvk/DqCompany draws it.
 
 #### Scenario: A company's header card
+@e2e exclude covered by tests/vitest/kvkDetailHeaderCard.spec.js::ends the company card with its tab strip across the card (vitest)
 - **GIVEN** the kvk set and dossiq's company page with `tabsInHeader`
 - **WHEN** Groenwerk Van Dijk B.V. opens
 - **THEN** the header card SHALL end with Overzicht, Vestigingen 1, Functionarissen 2, ... with Overzicht marked by the magenta line, flush with the card's sides and foot

@@ -78,8 +78,8 @@ class AppMenuSections {
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
 	 */
-	private static function group(mixed $row, string $language): ?array {
-		if (is_array($row) === false || is_array($row['apps'] ?? null) === false) {
+	private static function group(mixed $row, string $language): array|null {
+		if (self::hasApps(row: $row) === false) {
 			return null;
 		}
 
@@ -91,12 +91,24 @@ class AppMenuSections {
 
 		$group = ['title' => $title, 'apps' => $apps];
 		$link = self::link(row: ($row['link'] ?? null), language: $language);
-		if ($link !== null) {
-			$group['link'] = $link;
+
+		if ($link === null) {
+			return $group;
 		}
 
-		return $group;
+		return ($group + ['link' => $link]);
 	}//end group()
+
+	/**
+	 * Whether a section row has an `apps` list.
+	 *
+	 * @param mixed $row The section as written.
+	 *
+	 * @return bool True for an array with an `apps` array.
+	 */
+	private static function hasApps(mixed $row): bool {
+		return is_array($row) === true && is_array($row['apps'] ?? null) === true;
+	}//end hasApps()
 
 	/**
 	 * The apps of a section: an app id (lower case, digits, underscores), an
@@ -144,21 +156,34 @@ class AppMenuSections {
 			return null;
 		}
 
-		$app = ['id' => $id];
+		return ['id' => $id] + self::appCopy(row: $row, language: $language);
+	}//end app()
+
+	/**
+	 * The title and description of a section app, each in the request's language when
+	 * written, and its href when that is a local path.
+	 *
+	 * @param array<mixed> $row The app as written.
+	 * @param string $language The request's language code.
+	 *
+	 * @return array{title?: string, description?: string, href?: string} The fields.
+	 */
+	private static function appCopy(array $row, string $language): array {
+		$copy = [];
 		foreach (['title', 'description'] as $key) {
 			$value = CopyValues::pick(value: ($row[$key] ?? null), language: $language);
 			if ($value !== null) {
-				$app[$key] = $value;
+				$copy[$key] = $value;
 			}
 		}
 
 		$href = ($row['href'] ?? null);
 		if (self::isLocalPath(path: $href) === true) {
-			$app['href'] = $href;
+			$copy['href'] = $href;
 		}
 
-		return $app;
-	}//end app()
+		return $copy;
+	}//end appCopy()
 
 	/**
 	 * Whether a value is a path on this server: a leading slash, then letters,
@@ -190,18 +215,12 @@ class AppMenuSections {
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
 	 */
-	private static function link(mixed $row, string $language): ?array {
+	private static function link(mixed $row, string $language): array|null {
 		if (is_array($row) === false) {
 			return null;
 		}
 
-		$label = CopyValues::pick(value: ($row['label'] ?? null), language: $language);
-		$url = CopyValues::pick(value: ($row['url'] ?? null), language: $language);
-		if ($label === null || $url === null || CopyValues::isAddress(value: $url) === false) {
-			return null;
-		}
-
-		return ['label' => $label, 'url' => $url];
+		return CopyValues::link(row: $row, language: $language);
 	}//end link()
 
 }//end class

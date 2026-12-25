@@ -326,6 +326,14 @@ describe('baarn: the palette', () => {
 		).toBe('#E0AD10')
 	})
 
+	it('pins the board colours the Today and department scenarios name', () => {
+		expect(LIGHT['--baarn-color-blue-deep']).toBe('#156299')
+		expect(LIGHT['--baarn-color-blue-light']).toBe('#E8F2F9')
+		expect(LIGHT['--baarn-color-ink']).toBe('#333333')
+		expect(LIGHT['--baarn-color-gold-ink']).toBe('#7A4F00')
+		expect(LIGHT['--nl-color-grey-light']).toBe('#F0F1F3')
+	})
+
 	it('writes ink on gold, never white', () => {
 		expect(LIGHT['--nldesign-component-navigation-active-color']).toBe('#333333')
 		expect(LIGHT['--nldesign-component-navigation-badge-color']).toBe('#333333')
@@ -467,6 +475,9 @@ describe('baarn: the apps menu of the AppMenu board', () => {
 			'opencatalogi',
 			'thematiq',
 		])
+		for (const app of work.apps.slice(0, 8)) {
+			expect(app.description, app.id).toBeTruthy()
+		}
 		expect(nextcloud.title.en).toBe('Nextcloud')
 		expect(nextcloud.apps.map((a) => a.id)).toContain('files')
 	})
@@ -507,8 +518,8 @@ describe('baarn: the square top bar of the DqHeader board', () => {
 			/--thematiq-icon-radius:\s*0;/,
 		)
 		const square = rule('#header .thematiq-user-chip__avatar {')
-		expect(OVERRIDES).toMatch(
-			/#header :is\(\.unified-search-input__button, \.unified-search-input__field\),\s*:root body:not\(#x\):not\(#y\) #header \.thematiq-user-chip__avatar \{/,
+		expect(rule(':root body:not(#body-login) #header {')).toMatch(
+			/--thematiq-search-square:\s*1;/,
 		)
 		expect(square).toMatch(/border-radius:\s*0 !important;/)
 	})
@@ -558,15 +569,23 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 	}
 
 	it('draws the column 14px in with a rule on its end, so entries are 235px', () => {
-		expect(rule('#app-navigation-vue {')).toMatch(/padding:\s*20px 14px;/)
+		expect(OVERRIDES).toMatch(/--thematiq-nav-column-fixed:\s*1;/)
 		expect(rule('#app-navigation-vue.app-navigation {')).toMatch(
 			/border-inline-end:\s*1px solid var\(--color-border\)/,
 		)
 	})
 
 	it('squares the create button, the entries, the settings row and the counts', () => {
-		expect(rule('.button-vue {\n\theight: 42px')).toMatch(
-			/border-radius:\s*0 !important;/,
+		// The create button through the shared --thematiq-nav-new-sized rule
+		// (tests/vitest/navNewSized.spec.js): 42px, square.
+		expect(read('css/token-overrides/baarn.css')).toMatch(
+			/--thematiq-nav-new-sized:\s*1;/,
+		)
+		expect(read('css/token-overrides/baarn.css')).toMatch(
+			/--thematiq-nav-new-height:\s*42px;/,
+		)
+		expect(read('css/token-overrides/baarn.css')).toMatch(
+			/--thematiq-nav-new-radius:\s*0;/,
 		)
 		expect(
 			rule(':is(.app-navigation-entry, .app-navigation-entry-link) {'),
@@ -581,8 +600,9 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 
 	it('sets entries at 34px in 14px medium and the button at regular weight', () => {
 		expect(rule('.app-navigation-entry-link {')).toMatch(/font-weight:\s*500;/)
-		expect(rule('.app-navigation-entry__name {')).toMatch(/line-height:\s*34px;/)
-		expect(rule('.button-vue {\n\theight: 42px')).toMatch(
+		expect(OVERRIDES).toMatch(/--thematiq-nav-name-font-size:\s*14px;/)
+		expect(OVERRIDES).not.toMatch(/--thematiq-nav-name-row/)
+		expect(rule('.button-vue {\n\tfont-size: 15px')).toMatch(
 			/font-weight:\s*400 !important;/,
 		)
 	})
@@ -593,14 +613,8 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 		)
 		expect(rows).toMatch(/height:\s*34px !important;/)
 		expect(rows).toMatch(/min-height:\s*34px !important;/)
-		const footer = section.slice(
-			section.lastIndexOf(
-				'.cn-app-nav__footer-list :is(.app-navigation-entry, .app-navigation-entry-link) {',
-			),
-		)
-		expect(footer.slice(0, footer.indexOf('}'))).toMatch(
-			/height:\s*40px !important;/,
-		)
+		// the 40px footer rows are the shared rule behind the flag
+		expect(OVERRIDES).toMatch(/--thematiq-nav-footer-sized:\s*1;/)
 		expect(rule('.app-navigation-entry-wrapper {\n\tmin-height: 34px;')).toMatch(
 			/font-weight:\s*500;/,
 		)
@@ -608,7 +622,7 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 
 	it("captions in the board's grey, AA on white, and in the muted text in the dark", () => {
 		expect(rule('.app-navigation-caption__name {')).toMatch(
-			/color:\s*var\(--baarn-navigation-caption-color\) !important;/,
+			/--thematiq-nav-caption-color:\s*var\(--baarn-navigation-caption-color\);/,
 		)
 		const grey = section.match(
 			/--baarn-navigation-caption-color:\s*(#[0-9a-f]{6});/i,
@@ -653,6 +667,14 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 				':is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {',
 			),
 		).toMatch(/--nldesign-component-navigation-badge-background-color/)
+		const count = rule(
+			':is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {',
+		)
+		expect(count).toMatch(/min-width: 22px;/)
+		expect(count).toMatch(/[^-]height: 22px;/)
+		expect(count).toMatch(
+			/color: var\(--nldesign-component-navigation-badge-color\) !important;/,
+		)
 		expect(
 			ratio(
 				LIGHT['--nldesign-component-navigation-badge-color'],
@@ -667,9 +689,9 @@ describe('baarn: the square apps menu of the AppMenu board', () => {
 	const section = OVERRIDES.slice(OVERRIDES.indexOf('5. THE APPS MENU'))
 
 	it('squares the panel, the tiles, the app icons and the Create chips', () => {
-		expect(section).toMatch(
-			/\.app-menu__popover,\s*:root body:not\(#body-login\) \.app-menu__popover-base \.v-popper__inner \{\s*border-radius:\s*0 !important;/,
-		)
+		// The panel and its popper corner read the shared token (css/app-menu.css).
+		expect(section).toMatch(/--thematiq-app-menu-radius:\s*0;/)
+		expect(section).not.toMatch(/\.app-menu__popover-base \.app-menu__popover\b/)
 		for (const part of [
 			'> a.app-item',
 			'.app-item__circle',
@@ -706,6 +728,12 @@ describe('baarn: the light blue headings of the launchpad boards', () => {
 		]) {
 			expect(section).toContain(part)
 		}
+		const rule = section.slice(
+			section.indexOf('.lp-section-heading .lp-section-heading__title'),
+		)
+		expect(rule).toMatch(
+			/^[^{]*\)\s*\{\s*color:\s*var\(--nldesign-color-primary\) !important;\s*font-weight:\s*300 !important;\s*\}/,
+		)
 	})
 
 	it('squares the launchpad cards', () => {
@@ -737,6 +765,9 @@ describe('baarn: the Today page of the LpToday board', () => {
 			/:root #launchpad-app \{\s*--lp-weather-icon-color:\s*#e0a030;\s*\}/,
 		)
 		expect(OVERRIDES).not.toMatch(/--color-warning:/)
+		expect(read('css/tokens/baarn.css')).toMatch(
+			/--nldesign-color-warning: #7A4F00;/,
+		)
 	})
 
 	it('sets the launchpad people rows on the set 1.5 line', () => {
@@ -1071,7 +1102,15 @@ describe('baarn login card (section 17)', () => {
 			/:root body#body-login \{\s*--nldesign-component-login-box-border-radius:\s*12px;\s*\}/,
 		)
 		expect(css).toMatch(
-			/:root body#body-login \.guest-box \.thematiq-login-intro__title \{\s*font-weight:\s*var\(--nldesign-component-heading-1-font-weight, 300\) !important;\s*line-height:\s*36px !important;\s*\}/,
+			/:root body#body-login \.guest-box \.thematiq-login-intro__title \{\s*--thematiq-login-title-font-weight:\s*var\(\s*--nldesign-component-heading-1-font-weight,\s*300\s*\);\s*--thematiq-login-title-line-height:\s*36px;\s*\}/,
+		)
+		// The shared title rule reads the tokens.
+		const login = read('css/workplace-login.css')
+		expect(login).toMatch(
+			/font-weight:\s*var\(--thematiq-login-title-font-weight, 700\) !important;/,
+		)
+		expect(login).toMatch(
+			/line-height:\s*var\(--thematiq-login-title-line-height, normal\) !important;/,
 		)
 	})
 })

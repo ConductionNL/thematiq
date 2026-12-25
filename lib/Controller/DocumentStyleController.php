@@ -28,7 +28,6 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
-use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IL10N;
@@ -47,6 +46,8 @@ use RuntimeException;
  * @spec openspec/specs/document-house-style/spec.md
  */
 class DocumentStyleController extends Controller {
+
+	use ImageResponseTrait;
 
 	/**
 	 * Constructor.
@@ -95,17 +96,7 @@ class DocumentStyleController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function asset(string $kind): Response {
-		$file = $this->assets->read(kind: $kind);
-		if ($file === null) {
-			return new Response(Http::STATUS_NOT_FOUND);
-		}
-
-		$response = new DataDisplayResponse($file['bytes'], Http::STATUS_OK, ['Content-Type' => $file['mime']]);
-		$response->addHeader('X-Content-Type-Options', 'nosniff');
-		$response->addHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src data:");
-		$response->addHeader('Cache-Control', 'private, max-age=3600');
-
-		return $response;
+		return $this->imageResponse(image: $this->assets->read(kind: $kind), cacheControl: 'private, max-age=3600');
 	}//end asset()
 
 	/**
@@ -158,23 +149,46 @@ class DocumentStyleController extends Controller {
 	#[AuthorizedAdminSetting(Admin::class)]
 	public function upload(string $kind): JSONResponse {
 		$file = $this->request->getUploadedFile('file');
-		if (empty($file) === true || isset($file['tmp_name']) === false || ($file['error'] ?? 0) !== 0) {
+		if ($this->isUsableUpload(file: $file) === false) {
 			return new JSONResponse(['error' => $this->l10n->t('No file uploaded.')], Http::STATUS_BAD_REQUEST);
 		}
 
 		try {
 			$this->assets->store(kind: $kind, bytes: (string)file_get_contents($file['tmp_name']));
 		} catch (RuntimeException $e) {
-			$status = Http::STATUS_UNPROCESSABLE_ENTITY;
-			if (in_array($e->getCode(), [Http::STATUS_NOT_FOUND, Http::STATUS_REQUEST_ENTITY_TOO_LARGE], true) === true) {
-				$status = $e->getCode();
-			}
+			$status = $this->uploadStatus(code: $e->getCode());
 
 			return new JSONResponse(['error' => $this->uploadError(code: $status)], $status);
 		}
 
 		return $this->settings();
 	}//end upload()
+
+	/**
+	 * Whether an uploaded file arrived whole.
+	 *
+	 * @param mixed $file The uploaded file entry.
+	 *
+	 * @return bool True when it has a temporary file and no error.
+	 */
+	private function isUsableUpload(mixed $file): bool {
+		return empty($file) === false && isset($file['tmp_name']) === true && ($file['error'] ?? 0) === 0;
+	}//end isUsableUpload()
+
+	/**
+	 * The response status for a refused upload.
+	 *
+	 * @param int $code The exception code.
+	 *
+	 * @return int The status.
+	 */
+	private function uploadStatus(int $code): int {
+		if (in_array($code, [Http::STATUS_NOT_FOUND, Http::STATUS_REQUEST_ENTITY_TOO_LARGE], true) === true) {
+			return $code;
+		}
+
+		return Http::STATUS_UNPROCESSABLE_ENTITY;
+	}//end uploadStatus()
 
 	/**
 	 * Remove the document logo or the cover image.

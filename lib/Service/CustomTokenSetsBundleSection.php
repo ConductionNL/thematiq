@@ -284,7 +284,24 @@ class CustomTokenSetsBundleSection {
 			'name' => $shape['name'],
 			'description' => (string)($set['description'] ?? ''),
 			'theming' => $this->themingOf(set: $set),
-		] + $this->optionalFields(set: $set);
+		] + $this->optionalFields(set: $set) + $this->lineageFields(set: $set);
+
+		return [
+			'id' => $shape['id'],
+			'entry' => $entry,
+			'css' => $this->validator->serialize(declarations: $accepted),
+		];
+	}//end buildResolvedEntry()
+
+	/**
+	 * The fields that say where a set came from: its design system, how it was made, its source.
+	 *
+	 * @param array<string, mixed> $set The raw entry.
+	 *
+	 * @return array<string, mixed> The lineage fields the set carries.
+	 */
+	private function lineageFields(array $set): array {
+		$entry = [];
 
 		// The design system the set was created on. Dropped here, a theme saved
 		// off stock Nextcloud came back from a version restore or a bundle as an
@@ -306,12 +323,8 @@ class CustomTokenSetsBundleSection {
 		// re-import lost the set's link to it.
 		$entry += array_filter(['provenance' => $this->lineage->provenance(set: $set), 'source' => $this->lineage->source(set: $set)]);
 
-		return [
-			'id' => $shape['id'],
-			'entry' => $entry,
-			'css' => $this->validator->serialize(declarations: $accepted),
-		];
-	}//end buildResolvedEntry()
+		return $entry;
+	}//end lineageFields()
 
 	/**
 	 * The set's theming block, [] when it has none.
@@ -356,28 +369,51 @@ class CustomTokenSetsBundleSection {
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
-	private function originOf(array $set): ?array {
+	private function originOf(array $set): array|null {
 		$origin = ($set['origin'] ?? null);
-		$kind = null;
-		if (is_array($origin) === true) {
-			$kind = ($origin['kind'] ?? null);
-		}
+		$kind = $this->originKind(origin: $origin);
 
 		if ($kind === 'colours' || $kind === 'gallery') {
 			return ['kind' => $kind];
 		}
 
 		if ($kind === 'file') {
-			$input = ($origin['input'] ?? '');
-			if (in_array($input, ['A', 'B', 'C', 'D'], true) === false) {
-				$input = '';
-			}
-
-			return ['kind' => 'file', 'input' => $input];
+			return ['kind' => 'file', 'input' => $this->fileInput(origin: $origin)];
 		}
 
 		return null;
 	}//end originOf()
+
+	/**
+	 * The kind a raw origin names.
+	 *
+	 * @param mixed $origin The raw origin.
+	 *
+	 * @return mixed The kind as written, or null when the origin is not an object.
+	 */
+	private function originKind(mixed $origin): mixed {
+		if (is_array($origin) === false) {
+			return null;
+		}
+
+		return ($origin['kind'] ?? null);
+	}//end originKind()
+
+	/**
+	 * The input a file origin names: one of A to D, else an empty string.
+	 *
+	 * @param mixed $origin The raw origin of kind `file`.
+	 *
+	 * @return mixed The input.
+	 */
+	private function fileInput(mixed $origin): mixed {
+		$input = ($origin['input'] ?? '');
+		if (in_array($input, ['A', 'B', 'C', 'D'], true) === false) {
+			return '';
+		}
+
+		return $input;
+	}//end fileInput()
 
 	/**
 	 * Write every resolved custom set.

@@ -192,27 +192,36 @@ class BrandFormController extends Controller {
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
 	private function storeSet(string $name, array $input): array|JSONResponse {
-		$declarations = $input['derived']['declarations'];
 		try {
-			return $this->sources->store->store(
-				set: new NewCustomTokenSet(
-					fields: [
-						'displayName' => $name,
-						'description' => trim((string)$this->request->getParam('description', '')),
-						'declarations' => $declarations,
-						'theming' => [
-							'primary_color' => $declarations['--nldesign-color-primary'],
-							'background_color' => $declarations['--nldesign-color-nav-background'],
-						],
-						'logoAsset' => $input['logo'],
-						'origin' => ['kind' => 'colours'],
-					]
-				)
-			);
+			return $this->sources->store->store(set: new NewCustomTokenSet(fields: $this->setFields(name: $name, input: $input)));
 		} catch (RuntimeException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], $this->errorStatus(exception: $e, fallback: 500));
 		}
 	}//end storeSet()
+
+	/**
+	 * The fields of the new set: the derived declarations, its theming colours and logo.
+	 *
+	 * @param string $name The set's display name.
+	 * @param array<string, mixed> $input The validated form input.
+	 *
+	 * @return array<string, mixed> The fields.
+	 */
+	private function setFields(string $name, array $input): array {
+		$declarations = $input['derived']['declarations'];
+
+		return [
+			'displayName' => $name,
+			'description' => trim((string)$this->request->getParam('description', '')),
+			'declarations' => $declarations,
+			'theming' => [
+				'primary_color' => $declarations['--nldesign-color-primary'],
+				'background_color' => $declarations['--nldesign-color-nav-background'],
+			],
+			'logoAsset' => $input['logo'],
+			'origin' => ['kind' => 'colours'],
+		];
+	}//end setFields()
 
 	/**
 	 * The contrast figures of a derived set: the text colours on primary and action, and their ratios.
@@ -238,14 +247,13 @@ class BrandFormController extends Controller {
 	 * @return array{path: string, contents: string}|JSONResponse|null The asset, an error, or null when none was sent.
 	 */
 	private function readLogo(): array|JSONResponse|null {
-		$file = $this->request->getUploadedFile(key: 'logo');
-		if (is_array($file) === false || isset($file['tmp_name']) === false || (string)$file['tmp_name'] === '') {
+		$file = $this->uploadedLogo();
+		if ($file === null) {
 			return null;
 		}
 
 		$extension = strtolower(pathinfo((string)($file['name'] ?? ''), PATHINFO_EXTENSION));
-		$size = (int)($file['size'] ?? 0);
-		if ($size > CustomTokenSetValidator::MAX_SIZE) {
+		if ((int)($file['size'] ?? 0) > CustomTokenSetValidator::MAX_SIZE) {
 			return new JSONResponse(['error' => $this->answers->l->t('The logo exceeds the 512 KB size limit.')], 413);
 		}
 
@@ -256,6 +264,20 @@ class BrandFormController extends Controller {
 
 		return ['path' => 'logo.' . $extension, 'contents' => $contents];
 	}//end readLogo()
+
+	/**
+	 * The logo upload of the request, when one with a temporary file was sent.
+	 *
+	 * @return array<string, mixed>|null The upload, or null when none was sent.
+	 */
+	private function uploadedLogo(): array|null {
+		$file = $this->request->getUploadedFile(key: 'logo');
+		if (is_array($file) === false || isset($file['tmp_name']) === false || (string)$file['tmp_name'] === '') {
+			return null;
+		}
+
+		return $file;
+	}//end uploadedLogo()
 
 	/**
 	 * Whether the bytes are an image of the claimed type.

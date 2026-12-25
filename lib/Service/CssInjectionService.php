@@ -561,16 +561,9 @@ class CssInjectionService {
 		// addStyle() entries the toggles landed before custom-overrides. The
 		// spec puts them after it (css-architecture, hide-slogan, menu-labels),
 		// which is also where the admin page appends them on a toggle.
-		if ($this->context->config->getAppValue(Application::APP_ID, 'hide_slogan', '0') === '1') {
-			$this->emitStylesheetLink(url: $this->staticLayerUrl(file: 'hide-slogan'));
-		}
+		$this->emitLayerWhen(setting: 'hide_slogan', file: 'hide-slogan');
 
-		// Nextcloud's own menu labels, with Show titles in the top bar on and no workplace apps
-		// menu on the page: its .app-item__label rules would reach the workplace menu too.
-		$topBarTitles = new AppMenuTopBarTitles(config: $this->context->config);
-		if ($topBarTitles->isOn() === true && $topBarTitles->workplaceMenu(sheets: $this->layoutOptions->stylesheets(tokenSet: $tokenSet)) === false) {
-			$this->emitStylesheetLink(url: $this->staticLayerUrl(file: 'show-menu-labels'));
-		}
+		$this->emitMenuLabelsWhenOn(tokenSet: $tokenSet);
 
 		$resolved = $this->layoutOptions->resolved(tokenSet: $tokenSet);
 		$sheets = new LayoutStylesheets();
@@ -584,12 +577,43 @@ class CssInjectionService {
 
 		array_map(fn (array $row) => $this->emitInlineStyle(css: $row['css'], id: $row['id']), $this->layoutOptions->inlineStyles(tokenSet: $tokenSet));
 
-		// A header, so it follows the overrides and custom CSS links: it must
-		// come last, or a stored value would beat the lock.
-		if ($this->context->config->getAppValue(Application::APP_ID, 'primary_drives_components', '0') === '1') {
-			$this->emitStylesheetLink(url: $this->staticLayerUrl(file: 'primary-lock'));
-		}
+		// A header, so it follows the overrides and custom CSS links: it must come last,
+		// or a stored value would beat the lock.
+		$this->emitLayerWhen(setting: 'primary_drives_components', file: 'primary-lock');
 	}//end injectConditionalStyles()
+
+	/**
+	 * Link Nextcloud's own menu labels when Show titles in the top bar is on.
+	 *
+	 * Skipped when the page carries a workplace apps menu: the `.app-item__label`
+	 * rules would reach that menu too.
+	 *
+	 * @param string $tokenSet The token set this page renders with.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/menu-labels/spec.md
+	 */
+	private function emitMenuLabelsWhenOn(string $tokenSet): void {
+		$topBarTitles = new AppMenuTopBarTitles(config: $this->context->config);
+		if ($topBarTitles->isOn() === true && $topBarTitles->workplaceMenu(sheets: $this->layoutOptions->stylesheets(tokenSet: $tokenSet)) === false) {
+			$this->emitStylesheetLink(url: $this->staticLayerUrl(file: 'show-menu-labels'));
+		}
+	}//end emitMenuLabelsWhenOn()
+
+	/**
+	 * Link a static layer stylesheet, when its setting is on.
+	 *
+	 * @param string $setting The app config key, '1' when on.
+	 * @param string $file    The static layer file name.
+	 *
+	 * @return void
+	 */
+	private function emitLayerWhen(string $setting, string $file): void {
+		if ($this->context->config->getAppValue(Application::APP_ID, $setting, '0') === '1') {
+			$this->emitStylesheetLink(url: $this->staticLayerUrl(file: $file));
+		}
+	}//end emitLayerWhen()
 
 	/**
 	 * The `id` the logo `<style>` carries on the page.

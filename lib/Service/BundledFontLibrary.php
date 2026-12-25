@@ -92,10 +92,17 @@ class BundledFontLibrary {
 	 * @spec openspec/specs/custom-fonts/spec.md#requirement-an-administrator-picks-a-font-from-an-approved-library
 	 */
 	public function families(): array {
-		if ($this->families !== null) {
-			return $this->families;
-		}
+		$this->families ??= $this->licensedFamilies();
 
+		return $this->families;
+	}//end families()
+
+	/**
+	 * The bundled families that carry a licence, by name, sorted case-insensitively.
+	 *
+	 * @return array<string, array<string, mixed>> The families.
+	 */
+	private function licensedFamilies(): array {
 		$annotations = $this->licences->annotations(appPath: $this->appPath);
 		$families = [];
 		foreach ($this->facesByFamily() as $name => $faces) {
@@ -108,10 +115,9 @@ class BundledFontLibrary {
 		}
 
 		ksort($families, SORT_STRING | SORT_FLAG_CASE);
-		$this->families = $families;
 
 		return $families;
-	}//end families()
+	}//end licensedFamilies()
 
 	/**
 	 * One approved family, or null when the library has none by that name.
@@ -155,25 +161,50 @@ class BundledFontLibrary {
 	 *
 	 * @return array{family: string, file: string, weight: string, style: string}|null Null without a family or a WOFF2 file.
 	 */
-	private function faceIn(string $block): ?array {
+	private function faceIn(string $block): array|null {
 		if (preg_match('/font-family:\s*[\'"]([^\'"]+)[\'"]/', $block, $family) !== 1
 			|| preg_match('/url\([\'"]?([^\'")]+\.woff2)[\'"]?\)/', $block, $file) !== 1
 		) {
 			return null;
 		}
 
-		$weight = '400';
-		if (preg_match('/font-weight:\s*([0-9 ]+);/', $block, $match) === 1) {
-			$weight = trim($match[1]);
-		}
-
-		$style = 'normal';
-		if (preg_match('/font-style:\s*([a-z]+);/', $block, $match) === 1) {
-			$style = $match[1];
-		}
-
-		return ['family' => $family[1], 'file' => self::FONT_DIR . $file[1], 'weight' => $weight, 'style' => $style];
+		return [
+			'family' => $family[1],
+			'file' => self::FONT_DIR . $file[1],
+			'weight' => $this->weightIn(block: $block),
+			'style' => $this->styleIn(block: $block),
+		];
 	}//end faceIn()
+
+	/**
+	 * The weight one `@font-face` block declares.
+	 *
+	 * @param string $block The block's body.
+	 *
+	 * @return string The weight, 400 when the block names none.
+	 */
+	private function weightIn(string $block): string {
+		if (preg_match('/font-weight:\s*([0-9 ]+);/', $block, $match) === 1) {
+			return trim($match[1]);
+		}
+
+		return '400';
+	}//end weightIn()
+
+	/**
+	 * The style one `@font-face` block declares.
+	 *
+	 * @param string $block The block's body.
+	 *
+	 * @return string The style, normal when the block names none.
+	 */
+	private function styleIn(string $block): string {
+		if (preg_match('/font-style:\s*([a-z]+);/', $block, $match) === 1) {
+			return $match[1];
+		}
+
+		return 'normal';
+	}//end styleIn()
 
 	/**
 	 * The one licence `REUSE.toml` states for all of a family's files.
@@ -183,7 +214,7 @@ class BundledFontLibrary {
 	 *
 	 * @return string|null Null when a file has no stated licence or the files disagree.
 	 */
-	private function licenceOf(array $faces, array $annotations): ?string {
+	private function licenceOf(array $faces, array $annotations): string|null {
 		$licence = null;
 		foreach ($faces as $face) {
 			$found = $this->licences->licenceOf(file: $face['file'], annotations: $annotations);

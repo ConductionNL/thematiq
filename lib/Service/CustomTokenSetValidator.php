@@ -101,27 +101,44 @@ class CustomTokenSetValidator {
 		// converter's output rather than the admin's upload.
 		$forbidden = $this->firstForbiddenName(declarations: $declarations);
 		if ($forbidden !== null) {
-			$this->lastError = [
-				'status' => 422,
-				'message' => 'Property ' . $forbidden . ' contains a forbidden value (external resource, @import, expression, or markup).',
-				'property' => $forbidden,
-			];
-
-			return null;
+			return $this->refused(error: $this->forbiddenError(property: $forbidden));
 		}
 
 		$split = $this->splitByName(declarations: $declarations, namePattern: $this->namePattern(slug: $slug));
 		if (empty($split['accepted']) === true) {
-			$this->lastError = [
-				'status' => 422,
-				'message' => 'No --nldesign-* declarations found in the uploaded token set.',
-			];
-
-			return null;
+			return $this->refused(error: ['status' => 422, 'message' => 'No --nldesign-* declarations found in the uploaded token set.']);
 		}
 
 		return $split;
 	}//end validateDeclarations()
+
+	/**
+	 * Keep why the declarations were refused, for getLastError().
+	 *
+	 * @param array<string, mixed> $error The status, message and, for a forbidden value, the property.
+	 *
+	 * @return null Always: the declarations were refused.
+	 */
+	private function refused(array $error): null {
+		$this->lastError = $error;
+
+		return null;
+	}//end refused()
+
+	/**
+	 * The refusal for a declaration whose value is forbidden.
+	 *
+	 * @param string $property The declaration's name.
+	 *
+	 * @return array<string, mixed> The error.
+	 */
+	private function forbiddenError(string $property): array {
+		return [
+			'status' => 422,
+			'message' => 'Property ' . $property . ' contains a forbidden value (external resource, @import, expression, or markup).',
+			'property' => $property,
+		];
+	}//end forbiddenError()
 
 	/**
 	 * The first declaration whose value holds a forbidden construct, in order.
@@ -221,17 +238,28 @@ class CustomTokenSetValidator {
 
 		// Find every block selector (text preceding a `{`). The only one allowed
 		// is `:root` (optionally `html` is NOT allowed — strictly :root).
-		if (preg_match_all('/([^{}]+)\{/', $stripped, $matches) > 0) {
-			foreach ($matches[1] as $selector) {
-				$selector = trim($selector);
-				if ($selector !== '' && strcasecmp($selector, ':root') !== 0) {
-					return true;
-				}
+		foreach ($this->blockSelectors(css: $stripped) as $selector) {
+			$selector = trim($selector);
+			if ($selector !== '' && strcasecmp($selector, ':root') !== 0) {
+				return true;
 			}
 		}
 
 		return false;
 	}//end hasDisallowedSelector()
+
+	/**
+	 * The text preceding every `{` of a CSS string.
+	 *
+	 * @param string $css The CSS without comments.
+	 *
+	 * @return string[] The block selectors.
+	 */
+	private function blockSelectors(string $css): array {
+		preg_match_all('/([^{}]+)\{/', $css, $matches);
+
+		return $matches[1];
+	}//end blockSelectors()
 
 	/**
 	 * Determine whether a single declaration value is forbidden.

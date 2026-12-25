@@ -18,6 +18,7 @@ light layer. Values `ContrastService::parseColor()` cannot parse MUST be skipped
 @e2e exclude colour-derivation arithmetic — hue preservation, per-class lightness inversion, non-colour pass-through and unparseable-value skipping are assertions about computed values, not about anything a page renders; proven by tests/Unit/Service/DarkPaletteServiceTest.php (testHuePreservedForBackgroundToken, testLightBackgroundDerivesToDarkLightness, testDarkTextDerivesToLightLightness, testNonColorTokensPassThroughUntouched, testUnparseableValuesAreSkipped, testRgbCompanionsMatchDerivedBase).
 
 #### Scenario: Hue is preserved
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testHuePreservedForBackgroundToken (phpunit)
 
 - GIVEN the `rijkshuisstijl` set with `--nldesign-color-primary: #154273`
 - WHEN `DarkPaletteService` derives the dark palette
@@ -25,6 +26,7 @@ light layer. Values `ContrastService::parseColor()` cannot parse MUST be skipped
 - AND `--nldesign-color-primary` MUST remain recognisably the organisation's blue
 
 #### Scenario: Lightness scale is inverted per token class
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testLightBackgroundDerivesToDarkLightness and ::testDarkTextDerivesToLightLightness (phpunit)
 
 - GIVEN a light background token with HSL lightness ≥ 0.9 and a text token with lightness ≤ 0.3
 - WHEN the dark palette is derived
@@ -32,6 +34,7 @@ light layer. Values `ContrastService::parseColor()` cannot parse MUST be skipped
 - AND the text-class token MUST resolve to a light value (lightness between 0.62 and 0.92)
 
 #### Scenario: Non-color tokens pass through untouched
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testNonColorTokensPassThroughUntouched (phpunit)
 
 - GIVEN a token set that defines `--nldesign-size-lint: 48px` and `--nldesign-font-family`
 - WHEN the dark palette is derived
@@ -39,6 +42,7 @@ light layer. Values `ContrastService::parseColor()` cannot parse MUST be skipped
 - AND both MUST keep their light-layer values at render time via normal inheritance
 
 #### Scenario: Unparseable values are skipped
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testUnparseableValuesAreSkipped (phpunit)
 
 - GIVEN a token whose value is a gradient or a `var()` chain that `parseColor()` returns null for
 - WHEN the dark palette is derived
@@ -64,6 +68,7 @@ there MUST produce warnings only.
   ratio of at least 4.5:1
 
 #### Scenario: Failing derived pair is repaired
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testPathologicalPairIsRepairedToPassing (phpunit)
 
 - GIVEN a derivation candidate where `--nldesign-color-primary-text` on
   `--nldesign-color-primary` measures below 4.5:1
@@ -74,6 +79,7 @@ there MUST produce warnings only.
 - AND a warning MUST be logged naming the pair and the snap
 
 #### Scenario: Hand-authored failure warns but stands
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testHandAuthoredFailurePreservedAndWarned (phpunit)
 
 - GIVEN a token set whose hand-authored dark block declares a pair measuring 3.2:1
 - WHEN the dark variant is generated
@@ -110,6 +116,7 @@ variant declares its own label at 7:1.
   red (white reaches 4.35:1 there and near-black `#111111` 4.34:1, so it is pure black)
 
 #### Scenario: A hand-authored error label stands
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testGenerateForSetKeepsAReadableHandAuthoredErrorLabel (phpunit)
 
 - GIVEN a set whose dark block declares `--nldesign-component-button-error-color`
 - WHEN its dark variant is generated
@@ -126,6 +133,7 @@ override set (never error) for sets without such a block or with malformed CSS.
 @e2e exclude generation-time precedence — whether a hand-authored override wins over a derived value is decided before any CSS is served, and a malformed override block degrading to "no overrides" is indistinguishable in the browser from having none; proven by tests/Unit/Service/DarkPaletteServiceTest.php (testGenerateForSetHandAuthoredOverrideWins, testHandAuthoredFailurePreservedAndWarned).
 
 #### Scenario: Override replaces derived value
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testGenerateForSetHandAuthoredOverrideWins (phpunit)
 
 - GIVEN `css/tokens/example.css` contains a dark block declaring `--nldesign-color-primary: #4844AD`
 - WHEN the dark variant for `example` is generated
@@ -162,6 +170,7 @@ custom uploaded sets MUST be generated at upload time and removed when the custo
 - AND the output MUST list the set and any contrast warnings
 
 #### Scenario: Fresh files are skipped without --force
+@e2e exclude covered by tests/Unit/Command/GenerateDarkVariantsTest.php::testSecondRunWithoutForceSkipsFreshFile (phpunit)
 
 - GIVEN `css/tokens/dark/amsterdam.css` exists with a header hash matching the current
   `css/tokens/amsterdam.css`
@@ -170,6 +179,7 @@ custom uploaded sets MUST be generated at upload time and removed when the custo
 - AND with `--force` it MUST be rewritten
 
 #### Scenario: Ineligible sets are skipped
+@e2e exclude covered by tests/Unit/Command/GenerateDarkVariantsTest.php::testFullRunSkipsIneligibleSetsWithZeroExitCode (phpunit)
 
 - GIVEN the `nextcloud` set (`design_system: "none"`) and the high-contrast set
 - WHEN generation runs over all sets
@@ -262,6 +272,7 @@ generated file exists. A missing file MUST simply not load (no error).
 - AND before `custom-overrides`
 
 #### Scenario: Missing dark file degrades silently
+@e2e exclude covered by tests/Unit/Service/TokenSetChainTest.php::testSetWithoutParentIsUnchanged (phpunit)
 
 - GIVEN a token set without a generated dark variant
 - WHEN `injectThemeCSS()` runs
@@ -284,6 +295,7 @@ variant stylesheets from loading without deleting generated files.
 - AND the generated files MUST remain on disk
 
 #### Scenario: Default is enabled
+@e2e exclude covered by tests/Unit/Service/TokenSetChainTest.php::testLayersAreEmittedParentFirst (phpunit)
 
 - GIVEN a fresh install with no `dark_variants` config value
 - WHEN `injectThemeCSS()` runs for a set with a generated dark file
@@ -377,6 +389,7 @@ and remaps its contextual tokens, so the La Suite dark block remaps the same con
 same ramp steps.
 
 #### Scenario: A ground-dependent token consumed by an override has a dark value
+@e2e exclude covered by tests/vitest/lasuiteDarkRamp.spec.js::read no raw gray step and no token the dark blocks leave unmapped (vitest)
 
 
 - **GIVEN** `element-overrides.css` paints the header from `--lasuite--contextuals--background--surface--primary`

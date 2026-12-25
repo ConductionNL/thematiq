@@ -51,6 +51,18 @@ final class AppMenuExternalAppFields {
 			return self::text(value: $value, max: $max);
 		}
 
+		return self::wordsMap(value: $value, max: $max);
+	}//end words()
+
+	/**
+	 * Check a map of texts per language and clean it.
+	 *
+	 * @param array<mixed> $value The map.
+	 * @param int          $max   The most characters per text.
+	 *
+	 * @return string|array<string, string>|null The map, an empty text when all texts are empty, or null.
+	 */
+	private static function wordsMap(array $value, int $max): string|array|null {
 		if ($value === [] || count($value) > 20) {
 			return null;
 		}
@@ -65,7 +77,7 @@ final class AppMenuExternalAppFields {
 		}
 
 		return $map;
-	}//end words()
+	}//end wordsMap()
 
 	/**
 	 * Check every language key and text of a map.
@@ -143,17 +155,29 @@ final class AppMenuExternalAppFields {
 		}
 
 		$value = trim($value);
-		$parts = parse_url($value);
-		if (self::usableParts(parts: $parts, value: $value) === false) {
-			return null;
-		}
 
-		if (self::allowedScheme(scheme: ($parts['scheme'] ?? ''), host: $parts['host']) === false) {
+		if (self::usableAddress(value: $value) === false) {
 			return null;
 		}
 
 		return $value;
 	}//end address()
+
+	/**
+	 * Whether a trimmed address parses, has a host, no credentials and an allowed scheme.
+	 *
+	 * @param string $value The address.
+	 *
+	 * @return bool True when the address is usable.
+	 */
+	private static function usableAddress(string $value): bool {
+		$parts = parse_url($value);
+		if (self::usableParts(parts: $parts, value: $value) === false) {
+			return false;
+		}
+
+		return self::allowedScheme(scheme: ($parts['scheme'] ?? ''), host: $parts['host']);
+	}//end usableAddress()
 
 	/**
 	 * Whether a parsed address has a host, no credentials and no whitespace.

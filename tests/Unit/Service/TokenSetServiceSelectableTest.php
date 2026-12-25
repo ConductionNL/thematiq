@@ -522,6 +522,9 @@ class TokenSetServiceSelectableTest extends TestCase {
 			. 'Offered but should not be: ' . implode(', ', array_diff($selectable, $expected))
 		);
 
+		// zuiddrecht-token-set 'The set is selectable': a fresh stock instance offers it.
+		$this->assertContains(needle: 'zuiddrecht', haystack: $selectable);
+
 		// The guarantee is not vacuous: the catalogue is strictly larger,
 		// and what it holds beyond the picker is a file with no manifest entry.
 		$unnamed = array_values(array_diff($this->ids(sets: $all), $named));

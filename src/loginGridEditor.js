@@ -799,6 +799,44 @@ export function editorComponent(state) {
 }
 
 /**
+ * The set the editor opens on. It comes over the initial-state channel (ADR-004),
+ * published by the admin page as `currentTokenSet`.
+ *
+ * @return {string} The token set id, or '' when none is published.
+ */
+function currentTokenSet() {
+	const initialState = window.OCP?.InitialState
+	return initialState
+		? initialState.loadState('thematiq', 'currentTokenSet', '')
+		: ''
+}
+
+/**
+ * Wait until the Layout panel that holds the editor opens; its reads wait for that.
+ *
+ * @param {HTMLElement} el The editor element.
+ * @return {Promise<void>} Resolves once shown, or at once without the hook.
+ */
+async function whenShown(el) {
+	if (typeof window.ThematiqWhenShown === 'function') {
+		await new Promise((resolve) => window.ThematiqWhenShown(el, resolve))
+	}
+}
+
+/**
+ * The token sets the editor can pick from.
+ *
+ * @return {Promise<Array<{id: string, name: string}>>} The sets, empty on failure.
+ */
+async function fetchSets() {
+	const { status, data } = await request('GET', '/api/token-sets')
+	if (status !== 200 || !Array.isArray(data.tokenSets)) {
+		return []
+	}
+	return data.tokenSets.map((s) => ({ id: s.id, name: s.name }))
+}
+
+/**
  * Mount the editor on its element, when the page has one.
  *
  * @return {object|null} The app.
@@ -808,25 +846,11 @@ export async function mountEditor() {
 	if (el === null) {
 		return null
 	}
-	// The set the editor opens on comes over the initial-state channel (ADR-004),
-	// published by the admin page as `currentTokenSet`.
-	const initialState = window.OCP?.InitialState
-	const state = createEditor(
-		initialState
-			? initialState.loadState('thematiq', 'currentTokenSet', '')
-			: '',
-	)
+	const state = createEditor(currentTokenSet())
 	const app = createApp(editorComponent(state))
 	app.mount(el)
-	// The editor sits in the Layout panel: its reads wait until that opens.
-	if (typeof window.ThematiqWhenShown === 'function') {
-		await new Promise((resolve) => window.ThematiqWhenShown(el, resolve))
-	}
-	const { status, data } = await request('GET', '/api/token-sets')
-	state.sets =
-		status === 200 && Array.isArray(data.tokenSets)
-			? data.tokenSets.map((s) => ({ id: s.id, name: s.name }))
-			: []
+	await whenShown(el)
+	state.sets = await fetchSets()
 	if (state.tokenSet === '' && state.sets.length > 0) {
 		state.tokenSet = state.sets[0].id
 	}

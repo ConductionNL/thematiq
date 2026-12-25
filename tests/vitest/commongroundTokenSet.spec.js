@@ -413,6 +413,12 @@ describe('commonground: the palette', () => {
 				LIGHT['--nldesign-color-accent'],
 			),
 		).toBeGreaterThan(6.4)
+		expect(
+			ratio(
+				LIGHT['--nldesign-website-footer-heading-color'],
+				LIGHT['--nldesign-color-footer-background'],
+			),
+		).toBeGreaterThan(6.4)
 		for (const token of Object.keys(LIGHT).filter((name) =>
 			/button|link|primary|focus/.test(name),
 		)) {
@@ -420,10 +426,13 @@ describe('commonground: the palette', () => {
 				expect(LIGHT[token].toUpperCase(), token).not.toContain(fill)
 			}
 		}
-		// Nor is either one ever a text colour.
+		// Nor is either one ever a text colour, except the footer's column
+		// titles: board commonground/PtFooter draws them yellow on the navy
+		// band (.g-foot h2, --sc-highlight), 6.42:1, never on white.
 		for (const token of Object.keys(LIGHT).filter(
 			(name) =>
-				/-(text|color)$/.test(name) && !/stripe|border|accent$/.test(name),
+				/-(text|color)$/.test(name)
+				&& !/stripe|border|accent$|footer-heading-color$/.test(name),
 		)) {
 			for (const fill of FILLS) {
 				expect(LIGHT[token].toUpperCase(), token).not.toBe(fill)
@@ -683,6 +692,36 @@ describe('commonground: the font', () => {
 				).toBe(true)
 			}
 			expect(read(sheet)).toMatch(/Nunito Sans — OFL-1\.1/)
+		},
+	)
+
+	it('sets the footer column titles in Nunito, as the boards draw them, with Nunito Sans behind it', () => {
+		expect(LIGHT['--nldesign-website-footer-heading-font-family']).toMatch(
+			/^'Nunito', 'Nunito Sans',/,
+		)
+		expect(LIGHT['--nldesign-website-footer-heading-font-weight']).toBe('800')
+	})
+
+	it('sets the portal eyebrows in the same Nunito as the footer titles', () => {
+		expect(LIGHT['--nldesign-website-eyebrow-font-family']).toBe(
+			LIGHT['--nldesign-website-footer-heading-font-family'],
+		)
+	})
+
+	it.each(['css/fonts.css', 'css/systems/nldesign/fonts.css'])(
+		'%s serves Nunito 800 from the app, under the OFL',
+		(sheet) => {
+			const faces = (read(sheet).match(FACE) || []).filter((face) =>
+				/font-family:\s*'Nunito'/.test(face),
+			)
+			expect(faces).toHaveLength(1)
+			expect(faces[0]).toMatch(/font-weight:\s*800/)
+			const file = /url\('([^']+)'\)/.exec(faces[0])[1]
+			expect(
+				fs.existsSync(path.join(ROOT, path.dirname(sheet), file)),
+				file,
+			).toBe(true)
+			expect(read(sheet)).toMatch(/Nunito — OFL-1\.1/)
 		},
 	)
 })

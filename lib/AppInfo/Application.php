@@ -163,6 +163,19 @@ class Application extends App implements IBootstrap {
 		// the controller runs; out of range is a 400, not a bare 500 page.
 		$context->registerMiddleware(ParameterRangeMiddleware::class);
 
+		$this->registerListeners(context: $context);
+	}//end register()
+
+	/**
+	 * Register the page listeners and the federated configuration type.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/theming-capability/spec.md
+	 */
+	private function registerListeners(IRegistrationContext $context): void {
 		// Event-driven CSS injection — see lib/Listener/ThemeInjectionListener.php.
 		$context->registerEventListener(BeforeTemplateRenderedEvent::class, ThemeInjectionListener::class);
 		$context->registerEventListener(BeforeLoginTemplateRenderedEvent::class, ThemeInjectionListener::class);
@@ -213,7 +226,7 @@ class Application extends App implements IBootstrap {
 				\OCA\Thematiq\Listener\ShareableConfigTypeListener::class
 			);
 		}
-	}//end register()
+	}//end registerListeners()
 
 	/**
 	 * The directory holding this app's `OCA\Thematiq\` classes.

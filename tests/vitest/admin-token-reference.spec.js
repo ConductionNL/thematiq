@@ -256,6 +256,29 @@ describe('admin.js token reference links', () => {
 			)
 		})
 
+		it("downloads a custom set's Markdown reference from its row", async () => {
+			await load()
+			const saved = vi.fn()
+			vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
+				function () {
+					saved(this.download)
+				},
+			)
+
+			const download = Array.from(
+				document.querySelectorAll(
+					'#nldesign-custom-set-list .nldesign-token-reference-link',
+				),
+			).find((link) => link.textContent === 'Download reference')
+			click(download)
+			await flush()
+
+			expect(referenceCalls()[0].url).toBe(
+				'/apps/thematiq/api/token-sets/custom-gemeente-x/reference?format=md&download=1',
+			)
+			expect(saved).toHaveBeenCalledWith('amsterdam-tokens.md')
+		})
+
 		it("keeps a custom set's actions in the row's menu, which Escape closes", async () => {
 			await load()
 			const toggle = document.querySelector(

@@ -59,7 +59,7 @@ class FaviconRasteriser {
 	 *
 	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-favicon-is-a-core-image-slot-the-theming-sync-may-fill-req-tplat-003
 	 */
-	public function rasterPath(string $path): ?string {
+	public function rasterPath(string $path): string|null {
 		$mime = mime_content_type($path);
 		if ($mime === false || str_starts_with($mime, 'image/svg') === false) {
 			return $path;
@@ -70,13 +70,24 @@ class FaviconRasteriser {
 			return null;
 		}
 
+		return $this->writePng(png: $png);
+	}//end rasterPath()
+
+	/**
+	 * Write PNG bytes to a temporary file.
+	 *
+	 * @param string $png The PNG bytes.
+	 *
+	 * @return string|null The temporary file's path, or null when it cannot be written.
+	 */
+	private function writePng(string $png): string|null {
 		$target = $this->tempManager->getTemporaryFile('.png');
 		if ($target === false || file_put_contents($target, $png) === false) {
 			return null;
 		}
 
 		return $target;
-	}//end rasterPath()
+	}//end writePng()
 
 	/**
 	 * Render an SVG to a square PNG, centred on a transparent ground.
@@ -98,16 +109,28 @@ class FaviconRasteriser {
 				return null;
 			}
 
-			$image->setBackgroundColor(new ImagickPixel('transparent'));
-			// Read at a high density so a small viewBox is drawn sharp, not scaled up.
-			$image->setResolution(288, 288);
-			$image->readImageBlob($svg);
-			$image->setImageFormat('png32');
-			$image->thumbnailImage(self::SIZE, self::SIZE, true, true);
-
-			return $image->getImageBlob();
+			return $this->pngOf(image: $image, svg: $svg);
 		} catch (\Exception $e) {
 			return null;
 		}
 	}//end render()
+
+	/**
+	 * Draw the SVG onto the image and return its PNG bytes.
+	 *
+	 * @param Imagick $image The empty Imagick instance.
+	 * @param string  $svg   The SVG source.
+	 *
+	 * @return string The PNG bytes.
+	 */
+	private function pngOf(Imagick $image, string $svg): string {
+		$image->setBackgroundColor(new ImagickPixel('transparent'));
+		// Read at a high density so a small viewBox is drawn sharp, not scaled up.
+		$image->setResolution(288, 288);
+		$image->readImageBlob($svg);
+		$image->setImageFormat('png32');
+		$image->thumbnailImage(self::SIZE, self::SIZE, true, true);
+
+		return $image->getImageBlob();
+	}//end pngOf()
 }//end class

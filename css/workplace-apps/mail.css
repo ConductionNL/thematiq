@@ -264,7 +264,7 @@
 @media (min-width: 1025px) {
 	:is(#content, #content-vue).app-mail
 		#app-navigation-vue.app-navigation__content {
-		width: 264px;
+		width: var(--thematiq-app-navigation-width, 264px);
 	}
 }
 
@@ -729,6 +729,16 @@
 	opacity: 1;
 }
 
+/* Except where Nextcloud hides it: a field with its label inside shows the label at rest and the
+ * placeholder only on focus, so the two never draw over each other. */
+:is(#content, #content-vue).app-mail
+	:is(
+		.input-field:not(.input-field--label-outside) .input-field__input,
+		.textarea__input:not(.textarea__input--label-outside)
+	):not(:focus)::placeholder {
+	opacity: 0;
+}
+
 :is(#content, #content-vue).app-mail
 	.floating-composer
 	.message-editor
@@ -758,7 +768,7 @@
 	/* NcAppNavigation hides the closed column by a fixed 300px; it is 264px here, so its toggle sat off screen. */
 	:is(#content, #content-vue).app-mail
 		.app-navigation:is(.app-navigation--close, .app-navigation--closed) {
-		margin-inline-start: -264px;
+		margin-inline-start: calc(-1 * var(--thematiq-app-navigation-width, 264px));
 	}
 
 	:is(#content, #content-vue).app-mail

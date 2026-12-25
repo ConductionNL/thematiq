@@ -246,15 +246,7 @@ class TokenSetLayers {
 	 */
 	private function tokenLayers(string $tokenSet): array {
 		$chain = $this->chain->members(tokenSet: $tokenSet);
-		$layers = [];
-		foreach ($chain as $member) {
-			$tokenLayer = $this->entries->file(layer: 'tokens', file: 'tokens/' . $member);
-			if ($member === self::STOCK_TOKEN_SET) {
-				$tokenLayer = ($this->entries->stockTokens() ?? $tokenLayer);
-			}
-
-			$layers[] = $tokenLayer;
-		}
+		$layers = array_map(fn (string $member): array => $this->memberTokens(member: $member), $chain);
 
 		$logo = ($this->brandLogo ?? $this->logoLayer->layer(tokenSet: $this->logoOwner(chain: $chain)));
 		if ($logo !== null) {
@@ -270,6 +262,34 @@ class TokenSetLayers {
 			$layers[] = $this->entries->file(layer: 'shell', file: 'shell-full-bleed');
 		}
 
+		return array_merge($layers, $this->elementOverrides(chain: $chain));
+	}//end tokenLayers()
+
+	/**
+	 * One chain member's token file; the stock set reads the stock tokens when they are available.
+	 *
+	 * @param string $member The token set id.
+	 *
+	 * @return array{layer: string, kind: string, file?: string, name?: string, css?: string, id?: string} The layer.
+	 */
+	private function memberTokens(string $member): array {
+		$tokenLayer = $this->entries->file(layer: 'tokens', file: 'tokens/' . $member);
+		if ($member === self::STOCK_TOKEN_SET) {
+			$tokenLayer = ($this->entries->stockTokens() ?? $tokenLayer);
+		}
+
+		return $tokenLayer;
+	}//end memberTokens()
+
+	/**
+	 * The element-override file of every chain member that ships one.
+	 *
+	 * @param array<int, string> $chain The token set chain.
+	 *
+	 * @return array<int, array{layer: string, kind: string, file: string}> The layers.
+	 */
+	private function elementOverrides(array $chain): array {
+		$layers = [];
 		foreach ($chain as $member) {
 			if (is_file($this->appPath() . '/css/token-overrides/' . $member . '.css') === true) {
 				$layers[] = ['layer' => 'token-overrides', 'kind' => 'file', 'file' => 'token-overrides/' . $member];
@@ -277,7 +297,7 @@ class TokenSetLayers {
 		}
 
 		return $layers;
-	}//end tokenLayers()
+	}//end elementOverrides()
 
 	/**
 	 * The generated dark variant, then the dark logo as an absolute url after
@@ -291,12 +311,7 @@ class TokenSetLayers {
 	 */
 	private function darkLayers(string $tokenSet): array {
 		$chain = $this->chain->members(tokenSet: $tokenSet);
-		$layers = [];
-		foreach ($chain as $member) {
-			if ($this->designSystemService->hasGeneratedDarkVariant(tokenSetId: $member) === true) {
-				$layers[] = $this->entries->file(layer: 'dark-variant', file: 'tokens/dark/' . $member);
-			}
-		}
+		$layers = $this->darkVariantLayers(chain: $chain);
 
 		// The dark logo of the nearest set in the chain that ships a pair.
 		$brandLogo = ($this->brandLogo !== null);
@@ -309,6 +324,26 @@ class TokenSetLayers {
 
 		return $layers;
 	}//end darkLayers()
+
+	/**
+	 * The generated dark variant file of every set in the chain that has one.
+	 *
+	 * @param array<int, string> $chain The token set ids, base first.
+	 *
+	 * @return array<int, array{layer: string, kind: string, file?: string, name?: string, css?: string, id?: string}>
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function darkVariantLayers(array $chain): array {
+		$layers = [];
+		foreach ($chain as $member) {
+			if ($this->designSystemService->hasGeneratedDarkVariant(tokenSetId: $member) === true) {
+				$layers[] = $this->entries->file(layer: 'dark-variant', file: 'tokens/dark/' . $member);
+			}
+		}
+
+		return $layers;
+	}//end darkVariantLayers()
 
 	/**
 	 * The set layers of a token set on the `none` design system.

@@ -58,8 +58,12 @@ describe('conduction-new sign-in', () => {
 		expect(
 			declsFor(
 				(s) => s === ':root body#body-login .login-form .input-field__input',
-			)['border-radius'],
+			)['--thematiq-login-field-radius'],
 		).toBe('6px')
+		// The shared field rule reads the token with !important, so it holds.
+		expect(read('css/workplace-login.css')).toMatch(
+			/border-radius: var\(\s*--thematiq-login-field-radius,\s*var\(--border-radius-element, 8px\)\s*\) !important;/,
+		)
 	})
 
 	it('stays light', () => {
@@ -107,6 +111,13 @@ describe('conduction-new sign-in', () => {
 		const d = declsFor((s) => s.endsWith('.login-form .warning'))
 		expect(d['border-inline-start']).toBe('3px solid var(--c-red-700)')
 		expect(d['background']).toBe('var(--c-red-50)')
+	})
+
+	it('draws the invalid field with a 2px red-700 edge', () => {
+		const d = declsFor((s) =>
+			s.endsWith(".login-form .input-field__input[aria-invalid='true']"),
+		)
+		expect(d['border']).toBe('2px solid var(--c-red-700)')
 	})
 
 	it('draws the board app ring in the panel only where it fits', () => {

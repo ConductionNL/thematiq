@@ -5,19 +5,19 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * Loaded only while the header style resolves to `workplace` (chosen by an
- * administrator or named in the active set's `layout`). It places the
- * DqHeader bar on one row: brand block, app grid, the search with the create
- * button right of it, bell, contacts, divider and the person; heights and
- * colours come from css/workplace-layout.css. js/header-user.js marks the bar
- * `data-thematiq-user-chip` once it adds the name and role; only then is the
- * avatar hidden and the menu button stretched over the label.
+ * Loaded while the header style resolves to `workplace` (administrator or the
+ * set's `layout`). One row: brand block, app grid, the search with the create
+ * button, bell, contacts, divider, the person; heights and colours come from
+ * css/workplace-layout.css. js/header-user.js marks the bar
+ * `data-thematiq-user-chip` once it adds the name and role.
  */
 
 body:not(#body-login) #header {
+	box-sizing: border-box;
 	flex-wrap: nowrap;
 	gap: 0;
-	padding-inline: 14px 20px;
+	padding-inline: var(--thematiq-bar-inset-start, 14px) 20px;
+	padding-block-start: var(--thematiq-bar-inset-top, 0);
 }
 
 /* No wordmark and no current-app name: the app navigation carries the brand. */
@@ -30,16 +30,10 @@ body:not(#body-login) #header .header-start {
 	flex: 0 0 auto;
 }
 
-/* Until the brand block is drawn, on every page: Nextcloud's logo and the
- * app's name in bold, a hairline, then the apps grid, as MlHeader, ClWeek,
- * TbBoard and DqHeader draw the bar's start. The name is Nextcloud's own, so it
- * is translated and read out as before. The rules step back once
- * js/header-brand.js put the block in the bar (`data-thematiq-brand`), and
- * while the bar holds an older nextcloud-vue's own brand
- * (`.cn-brand-bar-host`). A brand in the app's navigation does not count: the
- * top bar keeps its brand on every page. A browser
- * without `:has()` drops these rules and keeps the start hidden, so it never
- * shows two brands. No colour is written. */
+/* Until the brand block is drawn: Nextcloud's logo, the app's name in bold,
+ * a hairline, then the apps grid. The rules step back once js/header-brand.js
+ * put the block in the bar (`data-thematiq-brand`) or the bar holds
+ * nextcloud-vue's own brand (`.cn-brand-bar-host`). No `:has()`: start hidden. */
 body:not(#body-login)
 	#header:not([data-thematiq-brand]):not(:has(> .cn-brand-bar-host))
 	#nextcloud {
@@ -118,11 +112,10 @@ body:not(#body-login) #header .unified-search-menu {
 }
 
 /* With apps pinned in the bar, an absolute centre cannot count the brand
- * block, the menu button and the pins before it: named pins ran under the
- * field (REVIEW-THEMATIQ 16), and so did the third and fourth icon pin at
- * 1440px. Here the field stays in the flow of the bar's end: its auto margins
- * centre it in the room between the last pin and the bell, 16px away from the
- * pins at least, and it shrinks to 160px before the pins fold (below).
+ * block, menu button and pins before it: pins ran under the field
+ * (REVIEW-THEMATIQ 16). The field stays in the flow of the bar's end: auto
+ * margins centre it between the last pin and the bell, 16px from the pins at
+ * least, shrinking to 160px before the pins fold (below).
  * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqkop */
 body:not(#body-login) #header[data-thematiq-pinned] .header-end {
 	flex-shrink: 1000;
@@ -141,10 +134,8 @@ body:not(#body-login) #header .unified-search-menu:has(+ .thematiq-quick-add) {
 	contain: inline-size;
 }
 
-/* Only the field gives way: the quick-add button, the bell, the contacts and
- * the avatar keep their size, and the field's own button and placeholder
- * shrink with it (core draws the button `min-width: max-content`) instead of
- * running under the quick-add button. */
+/* Only the field gives way; its button and placeholder shrink with it
+ * (core: `min-width: max-content`) instead of running under quick-add. */
 body:not(#body-login)
 	#header[data-thematiq-pinned]
 	.header-end
@@ -195,11 +186,16 @@ body:not(#body-login) #header[data-thematiq-pinned] {
 	}
 }
 
-/* With the names next to the pinned apps (menu.topBarTitles), the field is
- * 352px at most, as DqHeader draws it with titles in the bar. */
+/* With pin names (menu.topBarTitles) the field is 352px at most (DqHeader);
+ * a set may name its own width. */
 body:not(#body-login) #header[data-thematiq-pins-titled] .unified-search-menu {
-	flex-basis: 352px;
-	max-width: 352px;
+	flex-basis: var(--thematiq-bar-search-titled-width, 352px);
+	max-width: var(--thematiq-bar-search-titled-width, 352px);
+	min-width: var(--thematiq-bar-search-titled-min, 160px);
+
+	@media (max-width: 800px) {
+		min-width: 120px;
+	}
 }
 
 /* The create button directly right of the search (js/header-create.js),
@@ -241,11 +237,9 @@ body:not(#body-login) #header .unified-search-input {
 }
 
 /* An app with its own search (Deck, Files): Nextcloud opens a local search
- * bar over the global field, with a 'Search everywhere' button inside it.
- * Side by side in the bar's flow, the squeezed local bar's button covered
- * its input and the global label (REVIEW-THEMATIQ 18).
- * While the local bar is open it takes the field's place and width; the
- * global field comes back when it closes, and 'Search everywhere' opens it.
+ * bar over the global field (REVIEW-THEMATIQ 18). While it is open it takes
+ * the field's place and width; the global field comes back when it closes,
+ * and 'Search everywhere' opens it.
  * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-lays-the-bar-out-as-dqkop */
 body:not(#body-login)
 	#header
@@ -275,7 +269,10 @@ body:not(#body-login) #header .unified-search-input__button {
 body:not(#body-login) #header .unified-search-input__icon {
 	width: 18px !important;
 	height: 18px !important;
-	background-color: var(--color-text-maxcontrast) !important;
+	background-color: var(
+		--thematiq-bar-muted,
+		var(--color-text-maxcontrast)
+	) !important;
 	--tq-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z'/%3E%3C/svg%3E");
 
 	-webkit-mask: var(--tq-icon) center / contain no-repeat !important;
@@ -312,9 +309,28 @@ body:not(#body-login) #header .unified-search-input__field {
 	box-shadow: none;
 }
 
+/* `--thematiq-search-fixed: 1`: height, edge, corner and fill from tokens. */
+@container style(--thematiq-search-fixed: 1) {
+	:root body:not(#body-login) #header .unified-search-input__button,
+	:root body:not(#body-login) #header .unified-search-input__field {
+		box-sizing: border-box;
+		height: var(--thematiq-search-height, 40px) !important;
+		min-height: var(--thematiq-search-height, 40px) !important;
+		border: var(
+			--thematiq-search-border,
+			1px solid var(--color-border-maxcontrast)
+		) !important;
+		border-radius: var(--thematiq-search-radius, 0) !important;
+		background-color: var(
+			--thematiq-search-fill,
+			var(--color-main-background)
+		) !important;
+	}
+}
+
 body:not(#body-login) #header .unified-search-input__resting {
 	transform: none;
-	color: var(--color-text-maxcontrast);
+	color: var(--thematiq-bar-muted, var(--color-text-maxcontrast));
 }
 
 body:not(#body-login) #header .unified-search-input__resting svg {
@@ -327,15 +343,12 @@ body:not(#body-login) #header .unified-search-input__shortcut {
 }
 
 body:not(#body-login) #header .unified-search-input__label {
-	font-size: 15px !important;
+	font-size: var(--thematiq-bar-search-size, 15px) !important;
 	font-weight: 400 !important;
-	color: var(--color-text-maxcontrast) !important;
+	color: var(--thematiq-bar-muted, var(--color-text-maxcontrast)) !important;
 }
 
-/* The bell and the contacts menu: 44px round buttons with a 22px icon, the
- * bell's unread dot red (--thematiq-bell-unread, css/error-contrast.css). The bar's icon buttons read
- * --thematiq-icon-radius, which css/app-menu.css sets for the square menu
- * shape; without it they keep their round radius. */
+/* The bell and the contacts menu: 44px round buttons, 22px icon. */
 body:not(#body-login) #header .header-end > #notifications {
 	display: flex;
 	align-items: center;
@@ -366,9 +379,21 @@ body:not(#body-login) #header #contactsmenu .header-menu__trigger {
 	border-radius: var(--thematiq-icon-radius, 22px) !important;
 }
 
-/* Nextcloud draws its header menu triggers without a background of their
- * own; the bar gives them the hover, focus and open background of its other
- * icon buttons, and the outline Nextcloud removes. */
+body:not(#body-login) #header #notifications .header-menu__trigger {
+	border-radius: var(
+		--thematiq-bell-radius,
+		var(--thematiq-icon-radius, 22px)
+	) !important;
+}
+
+/* `--thematiq-bell-ink-fixed`: bell icon colour. */
+@container style(--thematiq-bell-ink-fixed: 1) {
+	body:not(#body-login) #header #notifications .header-menu__trigger {
+		color: var(--thematiq-bell-ink, currentcolor) !important;
+	}
+}
+
+/* Hover, focus and open background and focus outline of the triggers. */
 body:not(#body-login) #header #notifications .header-menu__trigger:hover,
 body:not(#body-login) #header #notifications .header-menu__trigger:focus-visible,
 body:not(#body-login) #header #notifications .header-menu__trigger:active,
@@ -393,7 +418,10 @@ body:not(#body-login)
 	#header
 	#contactsmenu.header-menu--opened
 	.header-menu__trigger {
-	background-color: var(--color-background-hover) !important;
+	background-color: var(
+		--thematiq-bar-raised,
+		var(--color-background-hover)
+	) !important;
 }
 
 body:not(#body-login) #header #notifications .header-menu__trigger:focus-visible,
@@ -431,10 +459,10 @@ body:not(#body-login) #header .notifications-button__icon svg {
 	height: 22px !important;
 }
 
-/* The unread dot: Nextcloud draws its bell with a dot only while there is
- * something new; then the board's dot sits on the bell's shoulder, red
- * (--thematiq-bell-unread, the set's error red, css/error-contrast.css) with a
- * ring of the bar's own colour, a 13px square rounded 5px. */
+/* The unread dot (only while something is new): on the bell's shoulder, red
+ * (--thematiq-bell-unread) with a ring of the bar's colour, 13px square
+ * rounded 5px. A set changes the ring (--thematiq-bell-ring) and the
+ * rounding (--thematiq-bell-radius). */
 body:not(#body-login)
 	#header
 	#notifications
@@ -445,8 +473,8 @@ body:not(#body-login)
 	right: 10px;
 	width: 9px;
 	height: 9px;
-	border: 2px solid var(--color-main-background);
-	border-radius: 5px;
+	border: 2px solid var(--thematiq-bell-ring, var(--color-main-background));
+	border-radius: var(--thematiq-bell-radius, 5px);
 	background-color: var(
 		--thematiq-bell-unread,
 		var(--nldesign-color-error, var(--color-error))
@@ -476,9 +504,7 @@ body:not(#body-login) #header .header-end > :has(+ #user-menu)::after {
 	background-color: var(--color-border);
 }
 
-/* The app's brand block in the bar (drawn by @conduction/nextcloud-vue):
- * the organisation in the muted text colour, the divider in the border
- * colour of the light bar. */
+/* nextcloud-vue's brand block: the organisation muted. */
 body:not(#body-login) #header .cn-brand-bar__caption {
 	color: var(--color-text-maxcontrast) !important;
 	opacity: 1;
@@ -489,9 +515,8 @@ body:not(#body-login) #header .cn-brand-bar__divider {
 	opacity: 1;
 }
 
-/* The same block for an app that draws none (js/header-brand.js): a 237px
- * link with the emblem, the organisation over the app's name, then the
- * divider 12px on. */
+/* The block for an app that draws none (js/header-brand.js); the divider
+ * ends on the navigation edge, open or closed. */
 body:not(#body-login) #header .thematiq-brand-host {
 	/* js/header-brand.js draws the block only while this reaches it. */
 	--thematiq-brand-block: 1;
@@ -510,7 +535,13 @@ body:not(#body-login) #header a.thematiq-brand {
 	align-items: center;
 	gap: 10px;
 	box-sizing: border-box;
-	width: 237px;
+	width: var(
+		--thematiq-brand-width,
+		calc(
+			var(--thematiq-app-navigation-width, 264px) -
+				var(--thematiq-bar-inset-start, 14px) - 13px
+		)
+	);
 	min-width: 0;
 	min-height: 48px;
 	padding: 0 6px;
@@ -539,15 +570,18 @@ body:not(#body-login) #header .thematiq-brand__text {
 }
 
 body:not(#body-login) #header .thematiq-brand__caption {
-	color: var(--color-text-maxcontrast) !important;
-	font-size: 13px;
+	color: var(
+		--thematiq-brand-caption-color,
+		var(--color-text-maxcontrast)
+	) !important;
+	font-size: var(--thematiq-brand-caption-size, 13px);
 	white-space: nowrap;
 }
 
 body:not(#body-login) #header .thematiq-brand__name {
-	color: var(--color-main-text) !important;
-	font-size: 18px;
-	font-weight: 700;
+	color: var(--thematiq-brand-name-color, var(--color-main-text)) !important;
+	font-size: var(--thematiq-brand-name-size, 18px);
+	font-weight: var(--thematiq-brand-name-weight, 700);
 	white-space: nowrap;
 }
 
@@ -665,6 +699,10 @@ body:not(#body-login) #header .thematiq-quick-add__mark {
 body:not(#body-login):not(#y) #header .thematiq-icon-line,
 body:not(#body-login):not(#y) #header .thematiq-icon-line * {
 	fill: none !important;
+}
+
+body:not(#body-login) #header .thematiq-quick-add__more-group {
+	padding-inline-start: 12px;
 }
 
 body:not(#body-login) #header .thematiq-quick-add__status {
@@ -811,6 +849,11 @@ body:not(#body-login)
 
 	body:not(#body-login) #header .header-end > #user-menu {
 		flex: none;
+	}
+
+	/* The pins fold, not the search and create buttons. */
+	body:not(#body-login) #header .header-center {
+		min-width: min-content;
 	}
 
 	/* The global search folds to its icon: the 240px field was clipped by

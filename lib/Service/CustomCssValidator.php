@@ -176,15 +176,15 @@ class CustomCssValidator {
 	 * @return array<int, string> The error, or none.
 	 */
 	private function urlErrors(string $css): array {
-		$offendingScheme = $this->firstDisallowedUrlScheme(css: $css);
-		if ($offendingScheme === null) {
+		$offendingUrl = $this->firstDisallowedUrl(css: $css);
+		if ($offendingUrl === null) {
 			return [];
 		}
 
 		return [
 			sprintf(
 				'External url() references are not allowed (found "%s"); use a relative path or a data: URI.',
-				$offendingScheme
+				$offendingUrl
 			),
 		];
 	}//end urlErrors()
@@ -230,7 +230,7 @@ class CustomCssValidator {
 	}//end braceErrors()
 
 	/**
-	 * Return the first url() scheme in the document that is not permitted.
+	 * Return the first url() target in the document whose scheme is not permitted.
 	 *
 	 * EVERY url() occurrence is judged on its own target. The predecessor of
 	 * this method asked two DOCUMENT-GLOBAL questions instead — "does a data:
@@ -247,30 +247,28 @@ class CustomCssValidator {
 	 *
 	 * @param string $css The admin-submitted CSS.
 	 *
-	 * @return string|null The first disallowed scheme (e.g. `ftp:` or `//`),
-	 *                     or NULL when every url() target is permitted.
+	 * @return string|null The first disallowed target as written (e.g.
+	 *                     `ftp://host/x` or `//host/x`), so the error names
+	 *                     the URL, or NULL when every url() target is permitted.
 	 *
 	 * @spec openspec/specs/custom-css-freeform/spec.md
 	 */
-	private function firstDisallowedUrlScheme(string $css): ?string {
-		$found = preg_match_all(
-			'#url\(\s*[\'"]?\s*([a-z][a-z0-9+.-]*:|//)#i',
+	private function firstDisallowedUrl(string $css): string|null {
+		preg_match_all(
+			'#url\(\s*[\'"]?\s*(([a-z][a-z0-9+.-]*:|//)[^\'")\s]*)#i',
 			$css,
 			$matches
 		);
 
-		if ($found === false || $found === 0) {
-			return null;
-		}
-
-		foreach ($matches[1] as $scheme) {
+		// No match, or a regex failure, leaves the groups empty or unset.
+		foreach (($matches[2] ?? []) as $index => $scheme) {
 			if (strcasecmp($scheme, 'data:') !== 0) {
-				return $scheme;
+				return $matches[1][$index];
 			}
 		}
 
 		return null;
-	}//end firstDisallowedUrlScheme()
+	}//end firstDisallowedUrl()
 
 	/**
 	 * Report whether every `{` has a matching `}`.
@@ -317,37 +315,72 @@ class CustomCssValidator {
 		$length = strlen($css);
 
 		for ($i = 0; $i < $length; $i++) {
-			$char = $css[$i];
-
-			if ($this->opensCommentAt(css: $css, index: $i, length: $length) === true) {
-				$i = $this->skipComment(css: $css, start: $i, length: $length);
+			$skipped = $this->skipOpaque(css: $css, index: $i);
+			if ($skipped !== null) {
+				$i = $skipped;
 				continue;
 			}
 
-			if ($char === '"' || $char === "'") {
-				$i = $this->skipQuoted(css: $css, start: $i, length: $length, quote: $char);
-				continue;
+			if ($this->isBrace(char: $css[$i]) === true) {
+				$braces[] = $css[$i];
 			}
-
-			if ($char === '{' || $char === '}') {
-				$braces[] = $char;
-			}
-		}//end for
+		}
 
 		return $braces;
 	}//end structuralBraces()
+
+	/**
+	 * Step over a comment or quoted string that starts at an index.
+	 *
+	 * @param string $css   The CSS being scanned.
+	 * @param int    $index The index to look at.
+	 *
+	 * @return int|null The index of its last character, or null when neither starts there.
+	 */
+	private function skipOpaque(string $css, int $index): ?int {
+		if ($this->opensCommentAt(css: $css, index: $index) === true) {
+			return $this->skipComment(css: $css, start: $index);
+		}
+
+		if ($this->isQuote(char: $css[$index]) === true) {
+			return $this->skipQuoted(css: $css, start: $index);
+		}
+
+		return null;
+	}//end skipOpaque()
+
+	/**
+	 * Report whether a character opens a quoted string.
+	 *
+	 * @param string $char The character.
+	 *
+	 * @return boolean True for a double or single quote.
+	 */
+	private function isQuote(string $char): bool {
+		return in_array($char, ['"', "'"], true);
+	}//end isQuote()
+
+	/**
+	 * Report whether a character is a curly brace.
+	 *
+	 * @param string $char The character.
+	 *
+	 * @return boolean True for `{` or `}`.
+	 */
+	private function isBrace(string $char): bool {
+		return in_array($char, ['{', '}'], true);
+	}//end isBrace()
 
 	/**
 	 * Report whether a `/*` comment opener starts at the given index.
 	 *
 	 * @param string $css The CSS being scanned.
 	 * @param integer $index The index to test.
-	 * @param integer $length The total length of $css.
 	 *
 	 * @return boolean True when a comment opens at $index.
 	 */
-	private function opensCommentAt(string $css, int $index, int $length): bool {
-		return ($css[$index] === '/' && ($index + 1) < $length && $css[($index + 1)] === '*');
+	private function opensCommentAt(string $css, int $index): bool {
+		return ($css[$index] === '/' && ($index + 1) < strlen($css) && $css[($index + 1)] === '*');
 	}//end opensCommentAt()
 
 	/**
@@ -359,11 +392,11 @@ class CustomCssValidator {
 	 *
 	 * @param string $css The CSS being scanned.
 	 * @param integer $start The index of the comment's opening slash.
-	 * @param integer $length The total length of $css.
 	 *
-	 * @return integer The index of the closing slash, or $length when unterminated.
+	 * @return integer The index of the closing slash, or the length of $css when unterminated.
 	 */
-	private function skipComment(string $css, int $start, int $length): int {
+	private function skipComment(string $css, int $start): int {
+		$length = strlen($css);
 		for ($i = ($start + 2); $i < $length; $i++) {
 			if ($css[$i] === '*' && ($i + 1) < $length && $css[($i + 1)] === '/') {
 				return ($i + 1);
@@ -382,12 +415,12 @@ class CustomCssValidator {
 	 *
 	 * @param string $css The CSS being scanned.
 	 * @param integer $start The index of the opening quote.
-	 * @param integer $length The total length of $css.
-	 * @param string $quote The quote character that opened the string.
 	 *
-	 * @return integer The index of the closing quote, or $length when unterminated.
+	 * @return integer The index of the closing quote, or the length of $css when unterminated.
 	 */
-	private function skipQuoted(string $css, int $start, int $length, string $quote): int {
+	private function skipQuoted(string $css, int $start): int {
+		$length = strlen($css);
+		$quote = $css[$start];
 		for ($i = ($start + 1); $i < $length; $i++) {
 			if ($css[$i] === '\\') {
 				$i++;

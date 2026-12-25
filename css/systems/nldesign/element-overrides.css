@@ -1120,6 +1120,22 @@ body {
 	color: var(--color-main-text) !important;
 }
 
+/* The sheets hand the bar's ink back. `#header *` (theme.css) paints every
+ * descendant of the bar with --nldesign-component-header-color, so text and
+ * glyphs inside a menu took the bar's ink: white on the white sheet in a set
+ * with a dark bar. The menus re-point that token at the page's text, so
+ * everything inside reads as page content. Was a copy in conduction-new and
+ * officeeu; every set on this system gets it. A set that also re-points
+ * --color-background-plain-text on the bar hands that one back itself. */
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	:is(.header-menu__wrapper, .thematiq-quick-add__menu) {
+	--nldesign-component-header-color: var(--color-main-text);
+
+	color: var(--color-main-text);
+}
+
 #header .unified-search__button svg {
 	fill: currentColor !important;
 	filter: none !important;
@@ -1293,5 +1309,486 @@ body:not(#body-login) #notifications .empty-content {
 @media (max-width: 719px) {
 	body:not(#body-login) #notifications .notification-dismiss-button {
 		opacity: 1;
+	}
+}
+
+/* The bell's panel can enter with a motion. A set names it in
+ * --thematiq-notification-panel-enter, an animation shorthand that can use the
+ * thematiq-menu-enter keyframes below (conduction-new: 320ms, its easing).
+ * Without the token the panel opens as Nextcloud draws it; under reduced
+ * motion it never moves. */
+body:not(#body-login) #notifications .header-menu__wrapper {
+	animation: var(--thematiq-notification-panel-enter, none);
+}
+
+@keyframes thematiq-menu-enter {
+	from {
+		opacity: 0;
+		transform: translateY(-8px);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body:not(#body-login) #notifications .header-menu__wrapper {
+		animation: none;
+	}
+}
+
+/* `--thematiq-nav-toggle-hidden: 1`: a set whose boards draw no fold button
+ * keeps the navigation open on a wide screen. Below 1024px, where Nextcloud
+ * slides it in and out, the button stays. */
+@container style(--thematiq-nav-toggle-hidden: 1) {
+	@media (min-width: 1024px) {
+		:is(#content, #content-vue) .app-navigation-toggle-wrapper,
+		:is(#content, #content-vue) .app-navigation .app-navigation-toggle {
+			display: none !important;
+		}
+	}
+}
+
+/* NAVIGATION CREATE BUTTON: `--thematiq-nav-new-sized: 1` (19 Dec 2026, from
+ * conduction-new and baarn). The primary button at the top of the app
+ * navigation comes in two markups: NcAppNavigationNew (`.app-navigation-new`)
+ * and the shared app shell's CnAppNav (`.cn-app-nav__primary-action`). The
+ * shell canon sizes only the first (workplace-layout.css, 34px), and the
+ * library's `.button-vue` sets its own height and radius, so a set that draws
+ * the button its own size had to repeat one rule for both markups. With the
+ * flag both take --thematiq-nav-new-height and --thematiq-nav-new-radius; a set
+ * that sets the flag sets both tokens. `:root` lifts the rule above the shell
+ * canon, which loads later. tests/vitest/navNewSized.spec.js holds it. */
+@container style(--thematiq-nav-new-sized: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		:is(.app-navigation-new, .cn-app-nav__primary-action)
+		.button-vue {
+		height: var(--thematiq-nav-new-height) !important;
+		min-height: var(--thematiq-nav-new-height) !important;
+		border-radius: var(--thematiq-nav-new-radius) !important;
+	}
+}
+
+/* NAVIGATION FOOTER ENTRIES: `--thematiq-nav-footer-sized: 1` (23 Dec 2026,
+ * from baarn and zuiddrecht). The entries under the navigation (Settings,
+ * Help) in the shared app shell's `.cn-app-nav__footer-list`: one row height
+ * (--thematiq-nav-footer-row, 40px) for the entry, its link and the label's
+ * line, and a regular-weight label in --thematiq-nav-footer-font-size (15px).
+ * The shell canon's 34px rows carry !important and its 14px labels load later,
+ * so the rules carry :root. A set without the flag keeps the canon rows. */
+@container style(--thematiq-nav-footer-sized: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__footer-list
+		:is(.app-navigation-entry, .app-navigation-entry-link) {
+		height: var(--thematiq-nav-footer-row, 40px) !important;
+		min-height: var(--thematiq-nav-footer-row, 40px) !important;
+	}
+
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__footer-list
+		.app-navigation-entry-wrapper {
+		min-height: var(--thematiq-nav-footer-row, 40px);
+		font-weight: 400;
+	}
+
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__footer-list
+		.app-navigation-entry-wrapper
+		:is(.app-navigation-entry-link, .app-navigation-entry__name) {
+		font-size: var(--thematiq-nav-footer-font-size, 15px) !important;
+		font-weight: 400;
+	}
+
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__footer-list
+		.app-navigation-entry__name {
+		line-height: var(--thematiq-nav-footer-row, 40px);
+	}
+}
+
+/* DIALOG CLOSE BUTTON: `--thematiq-dialog-close-plain: 1` (19 Dec 2026, from
+ * conduction-new, board conduction/Dialog Components block 15). The close
+ * button of NcModal and of nextcloud-vue's CnDialog header (an NcButton in the
+ * header's flow, e.g. the 'Support <app>' dialog) as just the X: a 44px hit
+ * area with the 20px cross, the set's element radius that shows only on hover
+ * and active, and one :focus-visible ring in the cross colour. No clip-path,
+ * no pseudo-element ring. A set that sets the flag names its colours through
+ * --thematiq-dialog-close-color, -hover-background, -hover-color,
+ * -active-background and -disabled-color; the defaults are Nextcloud's own.
+ * Weight (0,3,0) so NcButton's box-shadow ring, its position and the
+ * server's `button:hover` do not win.
+ * tests/vitest/dialogClosePlain.spec.js holds it. */
+@container style(--thematiq-dialog-close-plain: 1) {
+	:root .modal-container .modal-container__close {
+		position: absolute;
+		inset-block-start: 20px;
+		inset-inline-end: 24px;
+	}
+
+	:root .cn-dialog-header .cn-dialog-header__close {
+		position: relative;
+	}
+
+	:root .modal-container .modal-container__close,
+	:root .cn-dialog-header .cn-dialog-header__close {
+		width: 44px;
+		height: 44px;
+		min-width: 44px;
+		min-height: 44px;
+		padding: 0;
+		border: 0;
+		border-radius: var(--border-radius-element, 6px);
+		background: transparent;
+		box-shadow: none;
+		color: var(--thematiq-dialog-close-color, var(--color-main-text));
+		transition:
+			background-color var(--conduction-motion-fast, 160ms)
+				cubic-bezier(0.2, 0, 0, 1),
+			color var(--conduction-motion-fast, 160ms) cubic-bezier(0.2, 0, 0, 1);
+	}
+
+	:root .modal-container .modal-container__close .button-vue__wrapper,
+	:root .cn-dialog-header .cn-dialog-header__close .button-vue__wrapper,
+	:root .modal-container .modal-container__close .button-vue__icon,
+	:root .cn-dialog-header .cn-dialog-header__close .button-vue__icon {
+		background: transparent;
+	}
+
+	:root .modal-container .modal-container__close:hover:not(:disabled),
+	:root .cn-dialog-header .cn-dialog-header__close:hover:not(:disabled) {
+		background: var(
+			--thematiq-dialog-close-hover-background,
+			var(--color-background-hover)
+		);
+		color: var(
+			--thematiq-dialog-close-hover-color,
+			var(--color-primary-element)
+		);
+	}
+
+	:root .modal-container .modal-container__close:active:not(:disabled),
+	:root .cn-dialog-header .cn-dialog-header__close:active:not(:disabled) {
+		background: var(
+			--thematiq-dialog-close-active-background,
+			var(--color-background-dark)
+		);
+	}
+
+	/* Plain :focus draws nothing, so the focus a dialog sets on open shows no ring. */
+	:root .modal-container .modal-container__close:focus,
+	:root .cn-dialog-header .cn-dialog-header__close:focus {
+		outline: none;
+		box-shadow: none;
+	}
+
+	:root .modal-container .modal-container__close:focus-visible,
+	:root .cn-dialog-header .cn-dialog-header__close:focus-visible {
+		outline: 2px solid currentcolor;
+		outline-offset: -2px;
+		box-shadow: none;
+	}
+
+	:root .modal-container .modal-container__close:disabled,
+	:root .cn-dialog-header .cn-dialog-header__close:disabled {
+		background: transparent;
+		color: var(
+			--thematiq-dialog-close-disabled-color,
+			var(--color-text-maxcontrast)
+		);
+		cursor: default;
+	}
+
+	:root .modal-container .modal-container__close .material-design-icon svg,
+	:root .cn-dialog-header .cn-dialog-header__close .material-design-icon svg {
+		width: 20px;
+		height: 20px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:root .modal-container .modal-container__close,
+		:root .cn-dialog-header .cn-dialog-header__close {
+			transition: none;
+		}
+	}
+
+	@media (forced-colors: active) {
+		:root .modal-container .modal-container__close:focus-visible,
+		:root .cn-dialog-header .cn-dialog-header__close:focus-visible {
+			outline-color: Highlight;
+		}
+	}
+}
+
+/* DIALOG TITLE: `--thematiq-dialog-name-board: 1` (20 Dec 2026, from
+ * conduction-new, board conduction/Dialog). The title of NcDialog
+ * (.dialog__name) and of an NcModal header (.modal-header h2) in one look:
+ * the padding, size, line height and tracking tokens theme.css already reads
+ * for .dialog__name, now also on the NcModal header, plus the colour and
+ * weight as tokens (--thematiq-dialog-name-color, defaults Nextcloud's main
+ * text, and --thematiq-dialog-name-font-weight, default 700). Same weight
+ * (0,2,1) as theme.css's rule and later in the stack, so it wins there.
+ * tests/vitest/dialogNameBoard.spec.js holds it. */
+@container style(--thematiq-dialog-name-board: 1) {
+	:root :is(.dialog__name, .modal-header h2) {
+		padding: var(--thematiq-dialog-name-padding, 0);
+		color: var(--thematiq-dialog-name-color, var(--color-main-text));
+		font-weight: var(--thematiq-dialog-name-font-weight, 700);
+		font-size: var(--thematiq-dialog-name-font-size, 21px);
+		line-height: var(
+			--thematiq-dialog-name-line-height,
+			var(--default-clickable-area)
+		);
+		letter-spacing: var(--thematiq-dialog-name-letter-spacing, normal);
+	}
+}
+
+/* PAGE TITLE: `--thematiq-page-title-board: 1` (21 Dec 2026, from
+ * conduction-new, boards conduction/Shell and PqCustomer). The title of a
+ * nextcloud-vue list or detail page drawn in the board look (.cn-look-board):
+ * size and tracking from tokens (--thematiq-page-title-font-size, default
+ * 30px, and --thematiq-page-title-letter-spacing, default -0.02em). The
+ * library draws it 28px with no tracking, which a set without the flag keeps.
+ * tests/vitest/pageTitleBoard.spec.js holds it. */
+@container style(--thematiq-page-title-board: 1) {
+	:is(#content, #content-vue)
+		.cn-look-board
+		.cn-page-header
+		.cn-page-header__title,
+	:is(#content, #content-vue) .cn-look-board .cn-detail-page__title {
+		font-size: var(--thematiq-page-title-font-size, 30px);
+		letter-spacing: var(--thematiq-page-title-letter-spacing, -0.02em);
+	}
+}
+
+/* PAGE EYEBROW MARK: `--thematiq-eyebrow-mark: 1` (21 Dec 2026, from
+ * conduction-new, board conduction/Shell). A hex 8px before the eyebrow line
+ * of a board-look page header; decoration only, so a pseudo-element. Tokens
+ * --thematiq-eyebrow-mark-fill (default currentcolor), -width (10px),
+ * -height (12px) and -gap (8px). tests/vitest/eyebrowMark.spec.js holds it. */
+@container style(--thematiq-eyebrow-mark: 1) {
+	:is(#content, #content-vue) .cn-look-board .cn-page-header__eyebrow {
+		display: flex;
+		align-items: center;
+		gap: var(--thematiq-eyebrow-mark-gap, 8px);
+	}
+
+	:is(#content, #content-vue) .cn-look-board .cn-page-header__eyebrow::before {
+		content: '';
+		flex: none;
+		width: var(--thematiq-eyebrow-mark-width, 10px);
+		height: var(--thematiq-eyebrow-mark-height, 12px);
+		background: var(--thematiq-eyebrow-mark-fill, currentcolor);
+		clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	}
+}
+
+/* NAVIGATION LIST AND ROWS: `--thematiq-nav-locked: 1` (19 Dec 2026, from
+ * conduction-new). The shell canon (workplace-layout.css) draws the rows from
+ * --thematiq-nav-row and --thematiq-nav-radius without !important, so
+ * nldesign's !important entry radius and Talk's own rows win over them. With
+ * the flag the list takes --thematiq-nav-list-inset as its inline inset and
+ * the rows keep the row and radius tokens over those; a set that sets the flag
+ * sets all three tokens. No `:root` lift: the shell canon's folded rail, which
+ * loads later at the same weight, keeps its own rows.
+ * tests/vitest/navListInsetAndRowLock.spec.js holds it. */
+@container style(--thematiq-nav-locked: 1) {
+	:is(#content, #content-vue)
+		#app-navigation-vue
+		:is(.app-navigation__list, .app-navigation-list) {
+		padding-inline: var(--thematiq-nav-list-inset) !important;
+	}
+
+	:is(#content, #content-vue)
+		#app-navigation-vue
+		:is(.app-navigation-entry, .app-navigation-entry-link) {
+		height: var(--thematiq-nav-row) !important;
+		border-radius: var(--thematiq-nav-radius) !important;
+	}
+}
+
+/* FIELD FOCUS: `--thematiq-field-focus-outside: 1` (Ruben, 13 Dec 2026, from
+ * conduction-new). The theme lays the 2px ring over a field's own 1px edge
+ * (theme.css, "Text fields take one ring") while its `:focus` rules turn that
+ * edge to the info blue. The ring's corner curve does not match the edge's,
+ * so on a rounded field it read as a thicker coloured edge that faded into
+ * the corners. The Conduction kit (5 Dec 2026) forbids a thickened side or a
+ * partial border as focus.
+ *
+ * With the flag a focused field keeps its edge width on all four sides, only
+ * the edge's colour changes, and a separate ring sits outside it and follows
+ * the radius evenly. A set names the colour, ring width and gap through
+ * --thematiq-field-focus-color, -ring-width and -ring-offset; the defaults are
+ * the set's own focus colour, 2px and 2px. `:is(#body-login, :not(#x))` lifts
+ * the rule above the theme's `#body-login input:focus` rules (1,1,1). The top
+ * bar keeps its own focus: `:not(#header *)`. NcSelect's inner search input is
+ * not a field of its own: the select's toggle carries it.
+ * tests/vitest/fieldFocusOutside.spec.js holds it. */
+@container style(--thematiq-field-focus-outside: 1) {
+	:root
+		body:is(#body-login, :not(#x))
+		.input-field__input.input-field__input:not([disabled], #header *):is(
+			:focus,
+			:active
+		),
+	:root
+		body:is(#body-login, :not(#x))
+		.textarea__input.textarea__input:not([disabled], #header *):is(
+			:focus,
+			:active
+		),
+	:root
+		body:is(#body-login, :not(#x))
+		input:is(
+			[type='text'],
+			[type='password'],
+			[type='email'],
+			[type='search'],
+			[type='url'],
+			[type='tel'],
+			[type='number']
+		):not(.vs__search, #header *):focus,
+	:root body:is(#body-login, :not(#x)) textarea:focus,
+	:root body:is(#body-login, :not(#x)) select:focus,
+	:root
+		body:is(#body-login, :not(#x))
+		.v-select:not(#header *):focus-within
+		.vs__dropdown-toggle {
+		--thematiq-field-focus-resolved: var(
+			--thematiq-field-focus-color,
+			rgb(var(--nldesign-color-focus-rgb))
+		);
+
+		border-style: solid !important;
+		border-width: var(--nldesign-component-textbox-border-width, 1px) !important;
+		border-color: var(--thematiq-field-focus-resolved) !important;
+		outline: var(--thematiq-field-focus-ring-width, 2px) solid
+			var(--thematiq-field-focus-resolved) !important;
+		outline-offset: var(--thematiq-field-focus-ring-offset, 2px) !important;
+		box-shadow: none !important;
+	}
+}
+
+/* CREATE BUTTON: `--thematiq-quick-add-board: 1` (20 Dec 2026, from
+ * conduction-new, board conduction/DqHeader). The bar's create button
+ * (js/header-create.js) as one filled block instead of the light-tint circle
+ * of css/header-workplace.css: size, corner, fill and ink from tokens
+ * (--thematiq-quick-add-size, default 40px; -radius; -fill, default the
+ * primary; -ink; -hover-fill, default the fill; -hover-filter, default
+ * brightness(0.92) on hover, press and open). Here and not in
+ * header-workplace.css, which a Files or Deck page pays for
+ * (tests/vitest/layoutBudget.spec.js). The `:not(#x)` outranks that sheet's
+ * rule, which loads later. tests/vitest/quickAddBoard.spec.js holds it. */
+@container style(--thematiq-quick-add-board: 1) {
+	:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__button {
+		width: var(--thematiq-quick-add-size, 40px);
+		height: var(--thematiq-quick-add-size, 40px);
+		min-height: var(--thematiq-quick-add-size, 40px);
+		border-radius: var(
+			--thematiq-quick-add-radius,
+			var(--thematiq-icon-radius, 22px)
+		);
+		background: var(--thematiq-quick-add-fill, var(--color-primary-element));
+		color: var(
+			--thematiq-quick-add-ink,
+			var(--color-primary-element-text)
+		) !important;
+	}
+
+	:root
+		body:not(#body-login)
+		#header:not(#x)
+		.thematiq-quick-add__button:is(:hover, :active, [aria-expanded='true']) {
+		background: var(
+			--thematiq-quick-add-hover-fill,
+			var(--thematiq-quick-add-fill, var(--color-primary-element))
+		);
+		filter: var(--thematiq-quick-add-hover-filter, brightness(0.92));
+	}
+}
+
+/* WRITTEN CREATE BUTTON: `--thematiq-quick-add-labelled-board: 1` (20 Dec
+ * 2026, from conduction-new, board conduction/DqHeader). The plus and the
+ * word ("Nieuw", js/header-create.js under `--thematiq-quick-add-labelled`)
+ * on the filled block above: gap, padding, edge, type, plus size and the
+ * space before the bell from tokens, their defaults the board's. On a phone
+ * the word steps back to a screen-reader label, so the button keeps its name
+ * and is a square again. tests/vitest/quickAddLabelledBoard.spec.js holds it. */
+@container style(--thematiq-quick-add-labelled-board: 1) {
+	:root body:not(#body-login) #header:not(#x) .thematiq-quick-add--labelled {
+		margin-inline-end: var(--thematiq-quick-add-labelled-end-space, 8px);
+	}
+
+	:root
+		body:not(#body-login)
+		#header:not(#x)
+		.thematiq-quick-add--labelled
+		.thematiq-quick-add__button {
+		gap: var(--thematiq-quick-add-labelled-gap, 8px);
+		width: auto;
+		padding: var(--thematiq-quick-add-labelled-padding, 0 16px 0 12px);
+		border: var(
+			--thematiq-quick-add-labelled-border,
+			1px solid var(--thematiq-quick-add-fill, var(--color-primary-element))
+		);
+		font-size: var(--thematiq-quick-add-labelled-font-size, 15px);
+		font-weight: var(--thematiq-quick-add-labelled-font-weight, 600);
+		white-space: nowrap;
+	}
+
+	:root
+		body:not(#body-login)
+		#header:not(#x)
+		.thematiq-quick-add--labelled
+		.thematiq-quick-add__button
+		> svg {
+		width: var(--thematiq-quick-add-labelled-icon-size, 18px);
+		height: var(--thematiq-quick-add-labelled-icon-size, 18px);
+		stroke-width: 2;
+	}
+
+	:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__label {
+		color: var(
+			--thematiq-quick-add-ink,
+			var(--color-primary-element-text)
+		) !important;
+	}
+
+	@media (max-width: 512px) {
+		:root body:not(#body-login) #header:not(#x) .thematiq-quick-add--labelled {
+			margin-inline-end: var(
+				--thematiq-quick-add-labelled-phone-end-space,
+				2px
+			);
+		}
+
+		:root
+			body:not(#body-login)
+			#header:not(#x)
+			.thematiq-quick-add--labelled
+			.thematiq-quick-add__button {
+			width: var(--thematiq-quick-add-size, 40px);
+			padding: 0;
+		}
+
+		:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__label {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
 	}
 }

@@ -233,16 +233,11 @@ class CustomOverridesService {
 	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
 	 */
 	public function ownDarkValues(string $css): array {
-		$start = strpos($css, 'body[data-theme-dark]');
-		if ($start === false) {
+		$block = $this->darkBlock(css: $css);
+		if ($block === null) {
 			return [];
 		}
 
-		$open = (int)strpos($css, '{', $start);
-		$close = (int)strpos($css, '}', $open);
-		// Read through parseDeclarations(), so a settable variable stored as its
-		// `--nldesign-nc-*` token comes back under the editor's name.
-		$block = $this->parseDeclarations(css: ':root {' . substr($css, ($open + 1), ($close - $open - 1)) . '}');
 		// Only the editor's names: own tokens keep their dark values in their own store.
 		$light = $this->filterEditable(tokens: $this->parseDeclarations(css: $css));
 		$derived = $this->css->darkValues(tokens: $light);
@@ -255,6 +250,28 @@ class CustomOverridesService {
 
 		return $own;
 	}//end ownDarkValues()
+
+	/**
+	 * The declarations of the `body[data-theme-dark]` block, null when the stylesheet has none.
+	 *
+	 * Read through parseDeclarations(), so a settable variable stored as its
+	 * `--nldesign-nc-*` token comes back under the editor's name.
+	 *
+	 * @param string $css The overrides stylesheet.
+	 *
+	 * @return array<string, string>|null The block's declarations.
+	 */
+	private function darkBlock(string $css): ?array {
+		$start = strpos($css, 'body[data-theme-dark]');
+		if ($start === false) {
+			return null;
+		}
+
+		$open = (int)strpos($css, '{', $start);
+		$close = (int)strpos($css, '}', $open);
+
+		return $this->parseDeclarations(css: ':root {' . substr($css, ($open + 1), ($close - $open - 1)) . '}');
+	}//end darkBlock()
 
 	/**
 	 * Write every overrides file again in today's shape, keeping its values.
@@ -273,25 +290,48 @@ class CustomOverridesService {
 	 */
 	public function rewriteAll(): array {
 		$changed = [];
-		$names = array_filter(
-			$this->storage->store->listDirectory(directory: 'css'),
-			static fn (string $name): bool => preg_match('#^css/' . self::FILE . '(-[a-z0-9-]+)?\.css$#', $name) === 1
-		);
-		foreach ($names as $name) {
-			$css = (string)$this->storage->store->read(name: $name);
-			// The editable filter also drops the motion twins: the registry lists only the editor's names.
-			$tokens = $this->filterEditable(tokens: $this->parseDeclarations(css: $css));
-			$own = $this->ownDarkValues(css: $css);
-			if ($this->buildCss(tokens: $tokens, darkTokens: $own) === $css) {
-				continue;
+		foreach ($this->overrideFileNames() as $name) {
+			if ($this->rewriteFile(name: $name) === true) {
+				$changed[] = basename($name);
 			}
-
-			$this->writeFile(tokens: $tokens, name: $name, darkTokens: $own);
-			$changed[] = basename($name);
 		}
 
 		return $changed;
 	}//end rewriteAll()
+
+	/**
+	 * The stored overrides files: the global one and one per token set.
+	 *
+	 * @return array<string> The file names in the store.
+	 */
+	private function overrideFileNames(): array {
+		return array_filter(
+			$this->storage->store->listDirectory(directory: 'css'),
+			static fn (string $name): bool => preg_match('#^css/' . self::FILE . '(-[a-z0-9-]+)?\.css$#', $name) === 1
+		);
+	}//end overrideFileNames()
+
+	/**
+	 * Rewrite one overrides file in the current shape, if that changes it.
+	 *
+	 * @param string $name The file name in the store.
+	 *
+	 * @return bool Whether the file was rewritten.
+	 *
+	 * @throws RuntimeException When the file cannot be written.
+	 */
+	private function rewriteFile(string $name): bool {
+		$css = (string)$this->storage->store->read(name: $name);
+		// The editable filter also drops the motion twins: the registry lists only the editor's names.
+		$tokens = $this->filterEditable(tokens: $this->parseDeclarations(css: $css));
+		$own = $this->ownDarkValues(css: $css);
+		if ($this->buildCss(tokens: $tokens, darkTokens: $own) === $css) {
+			return false;
+		}
+
+		$this->writeFile(tokens: $tokens, name: $name, darkTokens: $own);
+		return true;
+	}//end rewriteFile()
 
 	/**
 	 * The dark value each colour token gets when the administrator sets none: derived from
@@ -318,29 +358,52 @@ class CustomOverridesService {
 	 *
 	 * @return array<string, string> Token => dark value.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) - TokenRegistry uses static methods by design
-	 *
 	 * @spec openspec/specs/token-editor-ui/spec.md#requirement-each-colour-token-has-an-optional-dark-value
 	 */
-	private function setDark(?string $tokenSet): array {
+	private function setDark(string|null $tokenSet): array {
 		$setId = $this->setId(tokenSet: $tokenSet);
 		if ($setId === null) {
 			return [];
 		}
 
-		$declared = (new SetFileReader())->darkDeclarations(appPath: dirname(__DIR__, 2), id: $setId, store: $this->storage->store);
+		$reader = new SetFileReader();
+		$css = (string)$reader->read(appPath: dirname(__DIR__, 2), name: 'css/tokens/dark/' . $setId . '.css', store: $this->storage->store);
+		$declared = $reader->darkDeclarations(css: $css);
+
+		return $this->mappedDark(declared: $declared);
+	}//end setDark()
+
+	/**
+	 * The declared dark value of each editor token that takes one.
+	 *
+	 * @param array<string, string> $declared The set's dark declarations by CSS variable.
+	 *
+	 * @return array<string, string> Token => dark value.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - TokenRegistry uses static methods by design
+	 */
+	private function mappedDark(array $declared): array {
 		$dark = [];
 		foreach (TokenRegistry::getTokens() as $name => $meta) {
 			$token = TokenRegistry::mappedToken(tokenName: $name);
-			if ($token !== null && isset($declared[$token]) === true
-				&& ($meta['settable'] ?? false) !== true && $this->values->hasDarkValue(meta: $meta) === true
-			) {
+			if ($token !== null && isset($declared[$token]) === true && $this->takesDark(meta: $meta) === true) {
 				$dark[$name] = $declared[$token];
 			}
 		}
 
 		return $dark;
-	}//end setDark()
+	}//end mappedDark()
+
+	/**
+	 * Whether a token keeps a dark value of its own: not settable, and one the registry knows.
+	 *
+	 * @param array<string, mixed> $meta The token's registry entry.
+	 *
+	 * @return bool True when it takes one.
+	 */
+	private function takesDark(array $meta): bool {
+		return ($meta['settable'] ?? false) !== true && $this->values->hasDarkValue(meta: $meta) === true;
+	}//end takesDark()
 
 	/**
 	 * The set a call is about: the one named, else the instance's active set.

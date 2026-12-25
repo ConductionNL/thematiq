@@ -28,7 +28,6 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
-use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IL10N;
@@ -42,6 +41,8 @@ use OCP\IRequest;
  * @spec openspec/specs/per-app-theming/spec.md
  */
 class AppBrandController extends Controller {
+
+	use ImageResponseTrait;
 
 	/**
 	 * Constructor.
@@ -156,17 +157,7 @@ class AppBrandController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function logo(string $appId, string $size): Response {
-		$logo = $this->sources->brands->readLogo(appId: $appId, size: $size);
-		if ($logo === null) {
-			return new Response(Http::STATUS_NOT_FOUND);
-		}
-
-		$response = new DataDisplayResponse($logo['bytes'], Http::STATUS_OK, ['Content-Type' => $logo['mime']]);
-		$response->addHeader('X-Content-Type-Options', 'nosniff');
-		$response->addHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src data:");
-		$response->addHeader('Cache-Control', 'private, max-age=86400');
-
-		return $response;
+		return $this->imageResponse(image: $this->sources->brands->readLogo(appId: $appId, size: $size), cacheControl: 'private, max-age=86400');
 	}//end logo()
 
 	/**
@@ -179,7 +170,21 @@ class AppBrandController extends Controller {
 	 * @spec openspec/specs/per-app-theming/spec.md
 	 */
 	private function refused(AppBrandException $exception): JSONResponse {
-		$messages = [
+		$messages = $this->refusalMessages();
+
+		return new JSONResponse(
+			['error' => ($messages[$exception->reason] ?? $exception->reason), 'reason' => $exception->reason],
+			$exception->getCode()
+		);
+	}//end refused()
+
+	/**
+	 * The message for each refusal reason.
+	 *
+	 * @return array<string, string> The message by reason.
+	 */
+	private function refusalMessages(): array {
+		return [
 			AppBrandException::PROTECTED => $this->l10n->t('The settings pages always follow the house style. This app cannot get its own brand.'),
 			AppBrandException::NOT_INSTALLED => $this->l10n->t('This app is not installed.'),
 			AppBrandException::EXCLUDED => $this->l10n->t('This app is excluded from theming. Include it under Theming per app first.'),
@@ -190,10 +195,5 @@ class AppBrandController extends Controller {
 			AppBrandException::BAD_IMAGE => $this->l10n->t('Upload a PNG, JPEG or WebP image, or an SVG without script.'),
 			AppBrandException::TOO_LARGE => $this->l10n->t('The logo is larger than 1 MB.'),
 		];
-
-		return new JSONResponse(
-			['error' => ($messages[$exception->reason] ?? $exception->reason), 'reason' => $exception->reason],
-			$exception->getCode()
-		);
-	}//end refused()
+	}//end refusalMessages()
 }//end class

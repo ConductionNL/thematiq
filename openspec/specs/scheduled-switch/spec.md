@@ -17,6 +17,7 @@ Settings > Administration > Theming MUST let an administrator plan a switch to a
 - AND the active token set MUST still be `rijkshuisstijl`
 
 #### Scenario: Now active says what the next planned switch does
+<!-- @e2e exclude covered by tests/vitest/admin-scheduled-switches.spec.js::'shows the last run and warns on AJAX cron' and 'says no switch runs when none is running or planned' (vitest) -->
 
 
 - GIVEN `rijkshuisstijl` is active, no switch runs, and a switch to `koningsdag-oranje` is planned from 26 April to 28 April
@@ -67,6 +68,7 @@ Until its end, a running switch MUST stay applied: when another token set is act
 - AND when the job runs at 28 April 08:02, the dashboard MUST show `rijkshuisstijl` again
 
 #### Scenario: A switch to a deleted set fails visibly
+@e2e exclude covered by tests/Unit/Service/ScheduledSwitchServiceTest.php::testASwitchToADeletedSetFailsVisibly (phpunit)
 
 
 - GIVEN a planned switch to the custom set `custom-campagne`, which an administrator deleted afterwards
@@ -125,6 +127,7 @@ An administrator MUST be able to cancel a planned switch that has not started, a
 The "Planned switches" block MUST show when the scheduling job last ran, and MUST warn when Nextcloud's background job mode is AJAX, because planned switches then only run while someone uses the site.
 
 #### Scenario: An administrator on AJAX cron is warned
+@e2e exclude covered by tests/Unit/Service/ScheduledSwitchServiceTest.php::testStatusNamesTheLastRunTheCronModeAndTheActiveWindow (phpunit) and tests/vitest/admin-scheduled-switches.spec.js::shows the last run and warns on AJAX cron (vitest)
 
 
 - GIVEN a server whose background jobs run in AJAX mode

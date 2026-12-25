@@ -197,6 +197,7 @@ request carries a `background` image (whose mime `applyImages()` writes afterwar
 - AND `"background_color"` MUST appear in the list of updated fields
 
 #### Scenario: Background color with a background image in the same request
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testABackgroundImageWritesItsOwnMimeAfterTheColourLeftItAlone (phpunit)
 - GIVEN a valid request with `background_color: "#FFFFFF"` and `background: "img/backgrounds/x.jpg"`
 - WHEN `applyColors()` is called
 - THEN `backgroundMime` MUST NOT be set to `backgroundColor` by `applyColors()`
@@ -220,7 +221,6 @@ filesystem paths, and MUST persist the mime type `ImageManager::updateImage()` r
 Nextcloud reads the image through the `{key}Mime` app value rather than through the file's presence.
 
 #### Scenario: Logo image applied
-@e2e exclude Service call contract: PHPUnit ThemingServiceTest
 - GIVEN a valid request with `logo: "img/logos/amsterdam.svg"`
 - AND the file exists at `{appPath}/img/logos/amsterdam.svg`
 - WHEN `applyImages()` is called
@@ -230,7 +230,6 @@ Nextcloud reads the image through the `{key}Mime` app value rather than through 
 - AND `"logo"` MUST appear in the list of updated fields
 
 #### Scenario: Background image applied
-@e2e exclude Service call contract: PHPUnit ThemingServiceTest
 - GIVEN a valid request with `background: "img/backgrounds/default.jpg"`
 - AND the file exists
 - WHEN `applyImages()` is called
@@ -247,14 +246,12 @@ Nextcloud reads the image through the `{key}Mime` app value rather than through 
   `core/img/logo/logo.png`
 
 #### Scenario: Empty image path ignored
-@e2e exclude Service call contract: PHPUnit ThemingServiceTest
 - GIVEN a request where `logo` is empty or not set
 - WHEN `applyImages()` is called
 - THEN `ImageManager::updateImage()` MUST NOT be called for `logo`
 - AND no `{key}Mime` app value MUST be written
 
 #### Scenario: App path resolved via IAppManager
-@e2e exclude Service call contract: PHPUnit ThemingServiceTest
 - GIVEN images need to be applied
 - WHEN the full path is constructed
 - THEN `IAppManager::getAppPath('thematiq')` MUST be used to resolve the base directory
@@ -432,6 +429,7 @@ blended value, with the note "Nextcloud's own theming has no transparency. It ge
 instead." The existing color validation for the sync request MUST stay as it is.
 
 #### Scenario: A translucent primary colour is synced as its blend
+@e2e exclude covered by tests/Unit/TokenValueTypesTest.php::testTranslucentPrimaryIsBlendedForCore (phpunit) and tests/vitest/admin-token-editor.spec.js::admin.js theming sync rows says why Nextcloud gets the blend of a translucent colour (vitest)
 - GIVEN an administrator on Settings > Administration > Theming
 - AND a custom set whose `--nldesign-color-primary` is `#15427380` and background `#ffffff`
 - WHEN the administrator applies the set and confirms the theming sync
@@ -458,6 +456,7 @@ arrows make, which deletes the value and, for an image slot, the stored image an
 can show what "default" is before applying it.
 
 #### Scenario: Reset undoes a synced logo
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testResetUndoesTheSyncAndForgetsTheSyncedImages (phpunit) and tests/Unit/Service/ThemingServiceTest.php::testResetToDefaultsUndoesEverySyncedSetting (phpunit)
 - GIVEN OpenWOO was synced: `primary_color=#23845c`, `logoMime=image/svg+xml`, a stored logo
 - WHEN `POST /settings/theming` is called with `reset=1`
 - THEN `primary_color`, `background_color`, `logoMime`, `backgroundMime` MUST be unset
@@ -466,6 +465,7 @@ can show what "default" is before applying it.
 - AND the response MUST be `{status: "ok", reset: ["primary_color","background_color","logo","background"]}`
 
 #### Scenario: Reset is idempotent
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testResetIsIdempotent (phpunit)
 - GIVEN nothing is configured in core theming
 - WHEN `POST /settings/theming` is called with `reset=1`
 - THEN the response MUST still be `ok` and nothing MUST fail

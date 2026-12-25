@@ -28,6 +28,7 @@ class. Any other content MUST be handled as one brand, exactly as before this ch
 - AND the `:root` block MUST NOT be listed as a brand
 
 #### Scenario: A single-brand source behaves as before
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetSingleBrandUploadTest.php::testASingleBrandSourceIsConvertedAndStoredInTheSameRequest (phpunit)
 - GIVEN a file with one `.openwoo-theme { }` block
 - WHEN the administrator uploads it
 - THEN the set MUST be converted and stored in the same request
@@ -41,6 +42,7 @@ brand, ticked by default, with its name and token count. Confirming MUST repeat 
 `brands[]` set to the ticked keys. An import MUST NOT exceed 20 brands.
 
 #### Scenario: The administrator imports two of three brands
+@e2e exclude covered by tests/vitest/admin-multi-brand.spec.js::puts the two imported brand sets in the token set dropdown without a reload, and none for the unticked one and ::lists the brands, ticked, and imports the chosen ones with a second upload (vitest), tests/Unit/Service/MultiBrandImportServiceTest.php::testSourceRecordListsBrands (phpunit)
 - GIVEN the administrator uploaded a source with the brands `noord`, `zuid` and `centrum`
 - AND the panel shows three ticked checkboxes
 - WHEN the administrator unticks `centrum` and confirms
@@ -95,12 +97,14 @@ MUST be checked for a collision before the first file is written. One collision 
 whole import with 409 and store nothing.
 
 #### Scenario: A brand set works like any custom set
+@e2e exclude covered by tests/Unit/Service/MultiBrandImportServiceTest.php::testStoredBrandKeepsTheConvertedCssAndTheming, ::testEachBrandCarriesItsOwnContrastWarnings, ::testDarkVariantWrittenPerBrand and tests/Unit/Controller/DtcgExportControllerTest.php::testExportsACustomSetFromTheStore (phpunit: colours, contrast warnings, dark variant and export go through the custom-set path)
 - GIVEN the brand set "Gemeente Voorbeeld: Noord" was imported
 - WHEN the administrator selects it in the token set dropdown
 - THEN the instance MUST render with the `noord` colours
 - AND its contrast warnings, dark variant and export MUST work as for any custom set
 
 #### Scenario: A group is switched to another brand
+@e2e exclude covered by tests/Unit/Service/GroupThemingServiceTest.php::testAGroupMappedToABrandSetSeesThatBrandAndOthersSeeTheDefault (phpunit)
 - GIVEN the brand sets for `noord` and `zuid` exist
 - AND the group `stadsdeel-zuid` exists
 - WHEN the administrator maps `stadsdeel-zuid` to "Gemeente Voorbeeld: Zuid" in group theming
@@ -115,6 +119,7 @@ whole import with 409 and store nothing.
 - AND no set for `noord` MUST have been written
 
 #### Scenario: The set list groups brands under their source
+@e2e exclude covered by tests/vitest/admin-multi-brand.spec.js::groups brands under their source and reports an update (vitest)
 - GIVEN two brands were imported from "Gemeente Voorbeeld"
 - WHEN the administrator opens the custom token sets list
 - THEN both sets MUST be listed under the heading "Gemeente Voorbeeld"
@@ -129,6 +134,7 @@ variant. It MUST report per brand whether it was `updated`, `missing` from the n
 any listed brand fails validation, no brand set MUST be replaced. The endpoint MUST be admin-only.
 
 #### Scenario: The administrator updates a source with a changed primary colour
+@e2e exclude covered by tests/Unit/Service/MultiBrandImportServiceTest.php::testUpdateReplacesEveryBrand and tests/Unit/Service/MultiBrandImportServiceTest.php::testAnUpdateServesTheChangedPrimaryOfTheBrand and tests/Unit/Service/GroupThemingServiceTest.php::testAGroupMappedToABrandSetSeesThatBrandAndOthersSeeTheDefault (phpunit)
 - GIVEN the brands `noord` and `zuid` were imported from "Gemeente Voorbeeld"
 - AND the new version changes the primary colour of `zuid`
 - WHEN the administrator uses "Update source" and picks the new file
@@ -136,6 +142,7 @@ any listed brand fails validation, no brand set MUST be replaced. The endpoint M
 - AND a member of a group mapped to `zuid` MUST see the new primary colour on the next page load
 
 #### Scenario: A brand that disappeared is kept and reported
+@e2e exclude covered by tests/Unit/Service/MultiBrandImportServiceTest.php::testMissingBrandIsKept (phpunit)
 - GIVEN the new version of the source no longer holds `noord`
 - WHEN the source is updated
 - THEN the response MUST list `noord` as `missing`

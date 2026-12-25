@@ -25,16 +25,23 @@
  * footer take the full row. Every colour reads a token, with Nextcloud's own
  * variable behind it.
  */
+/* The panel's width, padding, edge, corners and shadow are tokens, so a set
+ * draws its own panel without a rule of its own (baarn, frankendesk, kvk and
+ * rijkshuisstijl set them in their token-overrides file). The defaults are
+ * the board's panel. */
 body:not(#body-login) .app-menu__popover-base .app-menu__popover {
 	box-sizing: border-box;
-	width: 720px;
+	width: var(--thematiq-app-menu-width, 720px);
 	max-width: calc(100vw - 32px);
 	max-height: calc(100vh - var(--header-height, 68px) - 24px);
 	overflow-y: auto;
-	padding: 16px 20px;
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius-container-large, 12px);
-	box-shadow: 0 8px 24px rgba(27, 28, 29, 0.12);
+	padding: var(--thematiq-app-menu-padding, 16px 20px);
+	border: 1px solid var(--thematiq-app-menu-border-color, var(--color-border));
+	border-radius: var(
+		--thematiq-app-menu-radius,
+		var(--border-radius-container-large, 12px)
+	);
+	box-shadow: var(--thematiq-app-menu-shadow, 0 8px 24px rgba(27, 28, 29, 0.12));
 }
 
 /* 2px under the bar, where Nextcloud places it 4px higher. The menu keeps
@@ -48,7 +55,21 @@ body:not(#body-login) .app-menu__popover-base .v-popper__wrapper {
 }
 
 body:not(#body-login) .app-menu__popover-base .v-popper__inner {
-	border-radius: var(--border-radius-container-large, 12px) !important;
+	border-radius: var(
+		--thematiq-app-menu-radius,
+		var(--border-radius-container-large, 12px)
+	) !important;
+}
+
+/* One create section: while Thematiq's Create row is drawn (it lists
+ * Nextcloud's navigation actions under More), Nextcloud's own action row
+ * under the grid steps back. js/app-menu.js sets the mark; without the row
+ * Nextcloud's row stays. */
+body:not(#body-login)
+	.app-menu__popover-base
+	.app-menu__popover[data-thematiq-create]
+	> .app-menu-actions {
+	display: none;
 }
 
 body:not(#body-login) .app-menu__popover-base .app-menu__grid {
@@ -83,19 +104,26 @@ body:not(#body-login)
 	.app-menu__popover-base
 	.app-menu__grid[data-thematiq-app-menu]
 	> a.app-item {
-	display: grid !important;
+	/* A set stacks the icon over the name as a card with tokens, not with its
+	 * own rule: --thematiq-app-menu-tile-display (flex), -direction, -align,
+	 * -justify, -gap, -min-height, -padding, -radius and -text-align. Unset,
+	 * they give the board's row tile. The card's line and ground stay the set's. */
+	display: var(--thematiq-app-menu-tile-display, grid) !important;
+	flex-direction: var(--thematiq-app-menu-tile-direction, row);
 	grid-column: span 1;
 	grid-template-columns: 40px minmax(0, 1fr);
-	column-gap: 12px;
-	row-gap: 2px;
+	column-gap: var(--thematiq-app-menu-tile-gap, 12px);
+	row-gap: var(--thematiq-app-menu-tile-gap, 2px);
 	align-content: center;
-	align-items: center;
+	align-items: var(--thematiq-app-menu-tile-align, center);
+	justify-content: var(--thematiq-app-menu-tile-justify, normal);
 	justify-items: start;
 	/* The board's tile: 12px by 6px padding round a 44px content box, 68px in all. */
 	box-sizing: border-box;
-	min-height: 68px;
-	padding: 12px 6px !important;
-	text-align: start;
+	min-height: var(--thematiq-app-menu-tile-min-height, 68px);
+	padding: var(--thematiq-app-menu-tile-padding, 12px 6px) !important;
+	border-radius: var(--thematiq-app-menu-tile-radius, 10px);
+	text-align: var(--thematiq-app-menu-tile-text-align, start);
 }
 
 body:not(#body-login)
@@ -307,7 +335,9 @@ body:not(#body-login)
 }
 
 /* The "Apps" title at the top of the panel. The NL Design heading rule
- * sizes every h2 with id strength. */
+ * sizes every h2 with id strength. A set draws its own title with the
+ * --thematiq-app-menu-title-* tokens (margin, color, size, weight,
+ * line-height); the defaults are the board's title. */
 body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-row {
 	grid-column: 1 / -1;
 }
@@ -316,11 +346,11 @@ body:not(#body-login)
 	.app-menu__popover-base
 	.thematiq-app-menu__title-row
 	h2.thematiq-app-menu__apps-title {
-	margin: 0 0 4px !important;
-	color: var(--color-main-text) !important;
-	font-size: 16px !important;
-	font-weight: 700 !important;
-	line-height: 1.2 !important;
+	margin: var(--thematiq-app-menu-title-margin, 0 0 4px) !important;
+	color: var(--thematiq-app-menu-title-color, var(--color-main-text)) !important;
+	font-size: var(--thematiq-app-menu-title-size, 16px) !important;
+	font-weight: var(--thematiq-app-menu-title-weight, 700) !important;
+	line-height: var(--thematiq-app-menu-title-line-height, 1.2) !important;
 }
 
 /* The Create row: round chips under a heading, above the footer. */
@@ -615,6 +645,78 @@ body:not(#body-login)
 	outline-offset: 2px;
 }
 
+/* `--thematiq-app-menu-footer-fixed: 1`: the footer's rule and spacing from
+ * `--thematiq-app-menu-footer-gap`, `-pad`, `-rule`, `-size`.
+ * `--thematiq-app-menu-settings-link: 1`: "Menu settings" as a plain link with a
+ * chevron, from `--thematiq-app-menu-settings-ink`, `-hover`, `-weight`, `-size`,
+ * `-gap`, `-radius`, `-underline`, `-chevron`, `-leading`. */
+@container style(--thematiq-app-menu-footer-fixed: 1) {
+	:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__footer {
+		margin-block-start: var(--thematiq-app-menu-footer-gap, 6px);
+		padding-block-start: var(--thematiq-app-menu-footer-pad, 12px);
+		border-top: 1px solid
+			var(--thematiq-app-menu-footer-rule, var(--color-border));
+		font-size: var(--thematiq-app-menu-footer-size, 14px);
+	}
+}
+
+@container style(--thematiq-app-menu-settings-link: 1) {
+	:root body:not(#x):not(#y) .app-menu__popover-base .thematiq-app-menu__settings {
+		gap: var(--thematiq-app-menu-settings-gap, 6px);
+		min-height: 0;
+		padding: 0;
+		border: 0;
+		border-radius: var(
+			--thematiq-app-menu-settings-radius,
+			var(--border-radius-element, 8px)
+		);
+		background: transparent;
+		color: var(
+			--thematiq-app-menu-settings-ink,
+			var(--nldesign-color-link, var(--color-primary-element))
+		);
+		font-size: var(--thematiq-app-menu-settings-size, inherit);
+		font-weight: var(--thematiq-app-menu-settings-weight, 500);
+		line-height: var(--thematiq-app-menu-settings-leading, inherit);
+		text-decoration: var(--thematiq-app-menu-settings-underline, none);
+		text-underline-offset: 2px;
+	}
+
+	:root
+		body:not(#x):not(#y)
+		.app-menu__popover-base
+		.thematiq-app-menu__settings:hover {
+		color: var(
+			--thematiq-app-menu-settings-hover,
+			var(
+				--thematiq-app-menu-settings-ink,
+				var(--nldesign-color-link, var(--color-primary-element))
+			)
+		);
+	}
+
+	:root
+		body:not(#x):not(#y)
+		.app-menu__popover-base
+		.thematiq-app-menu__settings
+		> svg {
+		display: none;
+	}
+
+	:root
+		body:not(#x):not(#y)
+		.app-menu__popover-base
+		.thematiq-app-menu__settings::after {
+		content: '';
+		flex: none;
+		width: 16px;
+		height: 16px;
+		background-color: var(--thematiq-app-menu-settings-chevron, currentcolor);
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E")
+			center / contain no-repeat;
+	}
+}
+
 /* Asked for less motion: the menu opens and closes without a transition. */
 @media (prefers-reduced-motion: reduce) {
 	body:not(#body-login) .app-menu__popover-base,
@@ -876,6 +978,86 @@ body:not(#body-login) #header .thematiq-app-pins__name {
 	white-space: nowrap;
 }
 
+/* The pins as text tabs: a set that sets `--thematiq-pin-icon-display: none`
+ * and `--thematiq-pin-name-display: inline` on `.thematiq-app-pins` draws the
+ * name (`data-thematiq-name`, written by js/app-menu.js) instead of the icon.
+ * The defaults keep the icon tile. */
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-app-pins__pin[data-thematiq-pin]
+	> .thematiq-app-pins__icon {
+	display: var(--thematiq-pin-icon-display, flex);
+}
+
+:root
+	body:not(#body-login)
+	#header
+	.thematiq-app-pins__pin[data-thematiq-pin]:not([data-thematiq-titled])::after {
+	content: attr(data-thematiq-name);
+	display: var(--thematiq-pin-name-display, none);
+}
+
+/* `--thematiq-pin-tab-fixed: 1` on `.thematiq-app-pins`: a pin drawn as a text
+ * tab from `--thematiq-pin-tab-height`, `-pad`, `-radius`, `-size`, `-weight`,
+ * and filled with `--thematiq-pin-tab-hover-fill` under the pointer. */
+@container style(--thematiq-pin-tab-fixed: 1) {
+	:root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] {
+		justify-content: center;
+		width: auto;
+		max-width: none;
+		height: var(--thematiq-pin-tab-height, 40px);
+		padding: 0 var(--thematiq-pin-tab-pad, 12px);
+		border-radius: var(--thematiq-pin-tab-radius, 0);
+		background: transparent;
+		font-size: var(--thematiq-pin-tab-size, 15px);
+		font-weight: var(--thematiq-pin-tab-weight, 400);
+		white-space: nowrap;
+	}
+
+	:root
+		body:not(#body-login)
+		#header
+		.thematiq-app-pins__pin[data-thematiq-pin]:hover {
+		background: var(--thematiq-pin-tab-hover-fill, transparent);
+	}
+
+	:root body:not(#body-login) #header .thematiq-app-pins__name {
+		display: inline;
+		overflow: visible;
+		font-size: inherit;
+		font-weight: inherit;
+	}
+}
+
+/* `--thematiq-pin-current-rail: 1` on `.thematiq-app-pins`: the open app's
+ * pin carries a rail along its foot, from `--thematiq-pin-current-rail-width`
+ * and `-rail-color`, with `-radius`, `-weight`, `-fill` and `-ink`. A hovered
+ * pin keeps the set's hover fill and ink, as before the rule was shared.
+ * `:not(#x)` outranks css/header-hairline.css's current pin. */
+@container style(--thematiq-pin-current-rail: 1) {
+	:root
+		body:not(#body-login)
+		#header:not(#x)
+		.thematiq-app-pins__pin[data-thematiq-pin][aria-current='page'] {
+		border-radius: var(
+			--thematiq-pin-current-radius,
+			var(--thematiq-pin-tab-radius, 0)
+		);
+		font-weight: var(--thematiq-pin-current-weight, 700);
+		box-shadow: inset 0 calc(-1 * var(--thematiq-pin-current-rail-width, 3px)) 0
+			var(--thematiq-pin-current-rail-color, var(--color-primary-element));
+	}
+
+	:root
+		body:not(#body-login)
+		#header:not(#x)
+		.thematiq-app-pins__pin[data-thematiq-pin][aria-current='page']:not(:hover) {
+		background: var(--thematiq-pin-current-fill, transparent);
+		color: var(--thematiq-pin-current-ink, var(--color-primary-element));
+	}
+}
+
 /* Below 1240px the brand block, four named pins, the search field and the
  * bar's end no longer fit in one row (REVIEW-THEMATIQ 16: the avatar ran off
  * the window at 1280px and under): a named pin draws its icon only, named by
@@ -911,4 +1093,120 @@ body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__count {
 
 body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-hint {
 	font-size: 13px;
+}
+
+/* The section headings ("Systems" and "Create") as a set draws them, behind
+ * `--thematiq-app-menu-section-fixed: 1`. The rows read
+ * `--thematiq-app-menu-section-align`, `-margin-start`, `-margin-end`, `-pad`,
+ * `-rule` (a border shorthand) and `-band` (a background shorthand); their
+ * titles `-ink`, `-size`, `-weight` and `-tracking`. The words beside them
+ * read `--thematiq-app-menu-note-ink`, `-note-size` and `-note-leading`; the
+ * title hint and the count `--thematiq-app-menu-hint-ink` and
+ * `--thematiq-app-menu-count-size`; the title row's end space
+ * `--thematiq-app-menu-title-row-end`. Every default is the shared look (the
+ * Create heading keeps its own rule and space), so a set sets only what it
+ * draws differently (frankendesk, kvk, rijkshuisstijl).
+ * `--thematiq-app-menu-section-line: 1` adds a hairline after the title, in
+ * `--thematiq-app-menu-section-line-ink`. */
+@container style(--thematiq-app-menu-section-fixed: 1) {
+	:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__heading {
+		align-items: var(--thematiq-app-menu-section-align, baseline);
+		margin-block: var(--thematiq-app-menu-section-margin-start, 0)
+			var(--thematiq-app-menu-section-margin-end, 6px);
+		padding-block-start: var(--thematiq-app-menu-section-pad, 0);
+		border-top: var(--thematiq-app-menu-section-rule, 0 none);
+		background: var(--thematiq-app-menu-section-band, none);
+	}
+
+	:root
+		body:not(#body-login)
+		.app-menu__popover-base
+		.thematiq-app-menu__heading.thematiq-app-menu__create-heading {
+		margin-block: var(--thematiq-app-menu-section-margin-start, 6px)
+			var(--thematiq-app-menu-section-margin-end, 0);
+		padding-block-start: var(--thematiq-app-menu-section-pad, 10px);
+		border-top: var(
+			--thematiq-app-menu-section-rule,
+			1px solid var(--color-border)
+		);
+	}
+
+	:root
+		body:not(#x):not(#y)
+		.app-menu__popover-base
+		.thematiq-app-menu__heading
+		:is(h2, h3).thematiq-app-menu__title {
+		color: var(
+			--thematiq-app-menu-section-ink,
+			var(--color-text-maxcontrast)
+		) !important;
+		font-size: var(--thematiq-app-menu-section-size, 13px) !important;
+		font-weight: var(--thematiq-app-menu-section-weight, 700) !important;
+		letter-spacing: var(--thematiq-app-menu-section-tracking, 0.06em) !important;
+	}
+
+	:root
+		body:not(#body-login)
+		.app-menu__popover-base
+		:is(
+			.thematiq-app-menu__title-hint,
+			.thematiq-app-menu__note,
+			.thematiq-app-menu__count
+		) {
+		color: var(--thematiq-app-menu-note-ink, var(--color-text-maxcontrast));
+		line-height: var(--thematiq-app-menu-note-leading, inherit);
+	}
+
+	:root
+		body:not(#body-login)
+		.app-menu__popover-base
+		:is(.thematiq-app-menu__title-hint, .thematiq-app-menu__count) {
+		color: var(
+			--thematiq-app-menu-hint-ink,
+			var(--thematiq-app-menu-note-ink, var(--color-text-maxcontrast))
+		);
+	}
+
+	:root
+		body:not(#body-login)
+		.app-menu__popover-base
+		:is(.thematiq-app-menu__title-hint, .thematiq-app-menu__note) {
+		font-size: var(--thematiq-app-menu-note-size, 13px);
+	}
+
+	:root body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__count {
+		font-size: var(--thematiq-app-menu-count-size, inherit);
+	}
+
+	:root
+		body:not(#body-login)
+		.app-menu__popover-base
+		.thematiq-app-menu__title-row {
+		margin-block-end: var(--thematiq-app-menu-title-row-end, 0);
+	}
+}
+
+@container style(--thematiq-app-menu-section-line: 1) {
+	:root
+		body:not(#x):not(#y)
+		.app-menu__popover-base
+		.thematiq-app-menu__heading
+		:is(h2, h3).thematiq-app-menu__title {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		gap: 12px;
+		white-space: nowrap;
+	}
+
+	:root
+		body:not(#body-login)
+		.app-menu__popover-base
+		.thematiq-app-menu__heading
+		:is(h2, h3).thematiq-app-menu__title::after {
+		content: '';
+		flex: 1;
+		height: 1px;
+		background: var(--thematiq-app-menu-section-line-ink, var(--color-border));
+	}
 }

@@ -13,6 +13,8 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import fs from 'node:fs'
+import path from 'node:path'
 
 const APPS = ['launchpad', 'dossiq', 'files']
 
@@ -221,6 +223,39 @@ describe('an app’s configured icon', () => {
 		expect(
 			grid.querySelectorAll('a.app-item[href="/index.php/apps/files/"]'),
 		).toHaveLength(1)
+	})
+
+	it('the kvk set gives thematiq a Thema link tile with its glyph (KvK shows Thema)', () => {
+		const sets = JSON.parse(
+			fs.readFileSync(
+				path.resolve(__dirname, '../../token-sets.json'),
+				'utf8',
+			),
+		)
+		const menu = sets.find((set) => set.id === 'kvk').app_menu
+		const thematiq = menu.groups
+			.flatMap((group) => group.apps)
+			.filter((app) => app.id === 'thematiq')
+		expect(thematiq).toHaveLength(1)
+		expect(thematiq[0].href).toBe('/index.php/settings/user/theming')
+		expect(thematiq[0].title.nl).toBe('Thema')
+		expect(menu.app_icons.thematiq.path).toMatch(/^M12 3a9 9 0 1 0 0 18/)
+	})
+
+	it('the kvk set gives the UBO register the board outline of two people at stroke 1.6', () => {
+		const sets = JSON.parse(
+			fs.readFileSync(
+				path.resolve(__dirname, '../../token-sets.json'),
+				'utf8',
+			),
+		)
+		const icon = sets.find((set) => set.id === 'kvk').app_menu.app_icons[
+			'external-ubo-register'
+		]
+		expect(icon.stroke).toBe(1.6)
+		// Two heads and two shoulders: four subpaths.
+		expect(icon.path.match(/M/g)).toHaveLength(4)
+		expect(icon.path).toMatch(/^M8 10a3 3 0 1 0 0-6/)
 	})
 
 	it('keeps every app’s own icon without configured ones', async () => {

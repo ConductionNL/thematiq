@@ -391,6 +391,8 @@ describe('the Rijkshuisstijl override layer', () => {
 		const flags = rules.find((rule) => rule.selector === 'html')
 		expect(flags.body).toContain('--thematiq-quick-add-labelled: 1')
 		expect(flags.body).toContain('--thematiq-bell-count: 1')
+		expect(flags.body).toContain('--thematiq-bell-badge-fixed: 1')
+		expect(flags.body).toContain('--thematiq-bell-size: 24px')
 		const bar = rules.find(
 			(rule) => rule.selector === ':root body:not(#body-login) #header',
 		)
@@ -439,7 +441,11 @@ describe('the Rijkshuisstijl override layer', () => {
 				rule.selector
 				=== ':root body:not(#body-login) #header :is(.unified-search-input__button, .unified-search-input__field)',
 		)
-		expect(box.body).toContain('border-radius: 0 !important')
+		expect(box.body).toContain('font-size: 17px !important')
+		// The box itself is the shared rule's, from the set's tokens.
+		const tokens = rules.find((rule) => rule.selector === ':root')
+		expect(tokens.body).toContain('--thematiq-search-height: 44px')
+		expect(tokens.body).toContain('--thematiq-search-radius: 0')
 		const field = rules.find(
 			(rule) =>
 				rule.selector
@@ -453,12 +459,8 @@ describe('the Rijkshuisstijl override layer', () => {
 				=== ':root body:not(#body-login) #header .unified-search-input__icon',
 		)
 		expect(icon.body).toContain('width: 20px !important')
-		const label = rules.find(
-			(rule) =>
-				rule.selector
-				=== ':root body:not(#body-login) #header .unified-search-input__label',
-		)
-		expect(label.body).toContain('font-size: 17px !important')
+		// The label's size is the shared rule's, from the token.
+		expect(tokens.body).toContain('--thematiq-bar-search-size: 17px')
 		// The map beside the organisation: the set ships it as its emblem, which the brand block draws.
 		const emblem = read('img/logos/rijkshuisstijl-emblem.svg')
 		expect(emblem).toContain('viewBox="0 0 48 57"')
@@ -506,13 +508,10 @@ describe('the Rijkshuisstijl override layer', () => {
 			),
 		)
 		expect(panel.body).toContain('width: 264px !important')
-		const rows = nav.find((rule) =>
-			rule.selector.endsWith(
-				'#app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link)',
-			),
-		)
-		expect(rows.body).toContain('height: 54px !important')
-		expect(rows.body).toContain('border-radius: 0 !important')
+		// Row height and the square corner are the shared entry rules, by token.
+		expect(overrides).toContain('--thematiq-nav-entry-fixed: 1')
+		expect(overrides).toContain('--thematiq-nav-entry-square: 1')
+		expect(overrides).toContain('--thematiq-nav-entry-height: 54px')
 		const idle = nav.find((rule) =>
 			rule.selector.includes('.app-navigation-entry:not(.active)'),
 		)
@@ -532,11 +531,98 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(create.body).toContain('height: 48px !important')
 	})
 
-	it('draws the start pages: a 1280px column, square hairline cards with 24px lintblauw titles, no colour of its own', () => {
-		const column = rules.find(
-			(rule) => rule.selector === '#launchpad-app .launchpad-container',
+	it('draws a navigation count as a 24px pill on the primary, the attention count donkergeel 500 with ink figures', () => {
+		const find = (end) =>
+			rules.find(
+				(rule) =>
+					rule.selector
+					=== `:root :is(#content, #content-vue) #app-navigation-vue ${end}`,
+			)
+		for (const pill of [
+			find('.cn-app-nav__count'),
+			find('.counter-bubble__counter'),
+		]) {
+			expect(pill.body).toMatch(/min-width: 24px/)
+			expect(pill.body).toMatch(/height: 24px/)
+			expect(pill.body).toMatch(/border-radius: 999px/)
+			expect(pill.body).toMatch(
+				/background(-color)?: var\(--nldesign-color-primary\)/,
+			)
+			expect(pill.body).toMatch(/color: var\(--nldesign-color-primary-text\)/)
+		}
+		const attention = find('.cn-app-nav__count--attention')
+		expect(attention.body).toContain(
+			'background: var(--rijkshuisstijl-color-donkergeel-500)',
 		)
-		expect(column.body).toContain('max-width: 1280px')
+		expect(attention.body).toContain('color: var(--color-main-text)')
+		expect(ramp.get('--rijkshuisstijl-color-donkergeel-500')).toBe('#ffb612')
+	})
+
+	it("writes a row's next action as a bold 14px lintblauw link, with no edge and no ground", () => {
+		const button = rules.find(
+			(rule) =>
+				rule.selector
+				=== ':root body:not(#x):not(#y) .cn-cell-renderer__next-action.button-vue',
+		)
+		expect(button.body).toContain('border-color: transparent !important')
+		expect(button.body).toContain('background: transparent !important')
+		expect(button.body).toContain('font-size: 14px !important')
+		expect(button.body).toContain('font-weight: 700 !important')
+		const words = rules.find((rule) =>
+			rule.selector.startsWith(
+				':root body:not(#x):not(#y) .cn-cell-renderer__next-action.button-vue, ',
+			),
+		)
+		expect(words.selector).toContain(
+			':is(.button-vue__wrapper, .button-vue__text)',
+		)
+		expect(words.body).toContain(
+			'color: var(--nldesign-color-primary) !important',
+		)
+	})
+
+	it("draws the ministry's navigation: a 264px box with a 1px rule at its end, 20px link-blue rows, the open row bold without a fill, Advanced a 54px row in 20px link blue", () => {
+		const NAV = ':root :is(#content, #content-vue)'
+		const find = (selector) => rules.find((rule) => rule.selector === selector)
+		const box = find(`${NAV} .app-navigation:has(#app-navigation-vue)`)
+		expect(box.body).toContain('width: 264px !important')
+		expect(box.body).toContain(
+			'border-inline-end: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important',
+		)
+		const name = find(`${NAV} #app-navigation-vue .app-navigation-entry__name`)
+		expect(name.body).toContain('font-size: 20px !important')
+		const idle = rules.find((rule) =>
+			rule.selector.startsWith(
+				`${NAV} #app-navigation-vue .app-navigation-entry:not(.active) :is(`,
+			),
+		)
+		expect(idle.body).toContain(
+			'color: var(--rijkshuisstijl-color-foreground-link) !important',
+		)
+		expect(
+			find(`${NAV} #app-navigation-vue .app-navigation-entry.active`).body,
+		).toContain('background-color: transparent !important')
+		const open = rules.find((rule) =>
+			rule.selector.startsWith(
+				`${NAV} #app-navigation-vue .app-navigation-entry.active :is(`,
+			),
+		)
+		expect(open.body).toContain('font-weight: 700 !important')
+		const advanced = find(
+			`${NAV} #app-navigation-vue [data-testid='cn-nav-settings'] > div:first-child > .button-vue`,
+		)
+		expect(advanced.body).toContain('height: 54px !important')
+		expect(advanced.body).toContain('font-size: 20px !important')
+		expect(advanced.body).toContain(
+			'color: var(--rijkshuisstijl-color-foreground-link) !important',
+		)
+	})
+
+	it('draws the start pages: a 1280px column, square hairline cards with 24px lintblauw titles, no colour of its own', () => {
+		const sheet = read('css/token-overrides/rijkshuisstijl.css')
+		expect(sheet).toMatch(/--thematiq-launchpad-column-fixed:\s*1;/)
+		expect(sheet).toMatch(/--thematiq-launchpad-column-pad:\s*22px;/)
+		expect(sheet).toMatch(/--thematiq-launchpad-item-margin:\s*10px;/)
 		const cards = rules.filter(
 			(rule) =>
 				rule.selector.includes('.cn-widget-wrapper')
@@ -556,6 +642,25 @@ describe('the Rijkshuisstijl override layer', () => {
 		)
 	})
 
+	it("runs the start page flush under the bar: no page margin, no rounded page, a 24px lintblauw section heading in launchpad's own bold", () => {
+		const page = rules.find((rule) => rule.selector === 'body:not(#body-login)')
+		expect(page.body).toMatch(/--body-container-margin:\s*0px;/)
+		expect(page.body).toMatch(/--body-container-radius:\s*0px;/)
+		const heading = rules.find(
+			(rule) =>
+				rule.selector
+				=== ':root #launchpad-app .lp-section-heading .lp-section-heading__title',
+		)
+		expect(heading.body).toContain('font-size: 24px !important')
+		expect(heading.body).toContain(
+			'color: var(--nldesign-color-primary) !important',
+		)
+		// The weight stays launchpad's own (SectionHeadingWidget.vue draws 700).
+		expect(heading.body).not.toMatch(/font-weight/)
+		expect(ramp.get('--rijkshuisstijl-color-lintblauw-500')).toBe('#154273')
+		expect(set).toMatch(/--nldesign-color-primary:\s*#154273;/i)
+	})
+
 	it('draws the case overview section cards as the start page cards: square, hairline, 24px lintblauw titles', () => {
 		const card = rules.find((rule) =>
 			rule.selector.endsWith(
@@ -570,6 +675,7 @@ describe('the Rijkshuisstijl override layer', () => {
 			rule.selector.endsWith('.case-overview-sections__head h3'),
 		)
 		expect(title.body).toContain('font-size: 24px !important')
+		expect(title.body).toContain('font-weight: 700 !important')
 		expect(title.body).toContain(
 			'color: var(--nldesign-color-primary) !important',
 		)
@@ -604,6 +710,7 @@ describe('the Rijkshuisstijl override layer', () => {
 		)
 		expect(head.body).toContain('font-size: 16px !important')
 		expect(head.body).toContain('font-weight: 700 !important')
+		expect(head.body).toContain('background: transparent !important')
 		expect(head.body).toContain(
 			'border-bottom: 2px solid var(--rijkshuisstijl-color-cool-grey-300) !important',
 		)
@@ -611,6 +718,7 @@ describe('the Rijkshuisstijl override layer', () => {
 			rule.selector.endsWith('.cn-data-table tbody td'),
 		)
 		expect(cell.body).toContain('padding: 12px !important')
+		expect(cell.body).toContain('font-size: 16px !important')
 		expect(cell.body).toContain(
 			'border-bottom: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important',
 		)
@@ -649,6 +757,7 @@ describe('the Rijkshuisstijl override layer', () => {
 			rule.selector.endsWith('.cn-page-header .cn-page-header__title'),
 		)
 		expect(title.body).toContain('font-size: 30px !important')
+		expect(title.body).toContain('font-weight: 700 !important')
 		expect(title.body).toContain(
 			'color: var(--nldesign-color-primary) !important',
 		)

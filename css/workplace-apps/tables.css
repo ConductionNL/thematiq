@@ -108,7 +108,7 @@
 @media (min-width: 1025px) {
 	:is(#content, #content-vue).app-tables
 		#app-navigation-vue.app-navigation__content {
-		width: 264px;
+		width: var(--thematiq-app-navigation-width, 264px);
 	}
 }
 
@@ -332,14 +332,22 @@
 	color: var(--tl-on-accent) !important;
 }
 
+/* An entry's actions menu is a 40px square. NC 35 draws the trigger in
+ * .app-navigation-entry__utils; the shared layout's 34px !important height
+ * would leave it 40x34, not a square (button-size rule, core-apps). */
 :is(#content, #content-vue).app-tables
 	#app-navigation-vue
 	.app-navigation-entry__actions
-	.action-item__menutoggle {
-	width: 40px;
-	min-width: 40px;
-	height: 40px;
-	min-height: 40px;
+	.action-item__menutoggle,
+:is(#content, #content-vue).app-tables
+	#app-navigation-vue
+	.app-navigation-entry__utils
+	.action-item
+	.button-vue {
+	width: 40px !important;
+	min-width: 40px !important;
+	height: 40px !important;
+	min-height: 40px !important;
 }
 
 :is(#content, #content-vue).app-tables
@@ -1202,7 +1210,7 @@
 @media (max-width: 1024px) {
 	/* NcAppNavigation hides the closed column by a fixed 300px; it is 264px here, so its toggle sat off screen. */
 	:is(#content, #content-vue).app-tables .app-navigation--closed {
-		margin-inline-start: -264px;
+		margin-inline-start: calc(-1 * var(--thematiq-app-navigation-width, 264px));
 	}
 
 	/* The map's toggle sits 6px from the edge. */

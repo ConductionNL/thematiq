@@ -33,7 +33,6 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
-use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IGroupManager;
@@ -54,6 +53,8 @@ use OCP\IUserSession;
  * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-checked-before-they-are-stored
  */
 class AppMenuSettingsController extends Controller {
+
+	use ImageResponseTrait;
 
 	/**
 	 * Constructor.
@@ -107,25 +108,35 @@ class AppMenuSettingsController extends Controller {
 		$this->legacy?->migrateOnce(l: $this->l);
 		$this->settings->moveFormerCreateSwitch();
 		$admin = $this->groupManager->isAdmin($user->getUID());
-		$data = [
-			'labels' => AppMenuDialogLabels::labels(l: $this->l),
-			'library' => AppMenuExternalApp::icons(),
-			'picker' => array_keys(AppMenuExternalApp::LIBRARY),
-			'stroke' => AppMenuExternalApp::strokeIcons(),
-			'iconUrl' => $this->urls->linkToRoute('thematiq.appMenuSettings.icon', ['id' => '__id__']),
-			'admin' => $admin,
-			'effective' => $this->settings->effective(userId: $user->getUID()),
-			'overrides' => $this->settings->overrides(userId: $user->getUID()),
-			'policy' => $this->settings->policy()->all(),
-			'adminValues' => AppMenuPolicy::adminValues(admin: array_merge(AppMenuSettings::DEFAULTS, $this->settings->defaults())),
-		];
+		$data = $this->dialogData(userId: $user->getUID()) + ['admin' => $admin];
 		if ($admin === true) {
-			$data['defaults'] = array_merge(AppMenuSettings::DEFAULTS, $this->settings->defaults());
+			$data['defaults'] = array_merge($this->settings->base(), $this->settings->defaults());
 			$data['manageUrl'] = $this->urls->linkToRoute('settings.AppSettings.viewApps');
 		}
 
 		return new JSONResponse($data);
 	}//end show()
+
+	/**
+	 * What the menu settings dialog shows every user: labels, icons, and the user's own settings.
+	 *
+	 * @param string $userId The user.
+	 *
+	 * @return array<string, mixed> The dialog data.
+	 */
+	private function dialogData(string $userId): array {
+		return [
+			'labels' => AppMenuDialogLabels::labels(l: $this->l),
+			'library' => AppMenuExternalApp::icons(),
+			'picker' => array_keys(AppMenuExternalApp::LIBRARY),
+			'stroke' => AppMenuExternalApp::strokeIcons(),
+			'iconUrl' => $this->urls->linkToRoute('thematiq.appMenuSettings.icon', ['id' => '__id__']),
+			'effective' => $this->settings->effective(userId: $userId),
+			'overrides' => $this->settings->overrides(userId: $userId),
+			'policy' => $this->settings->policy()->all(),
+			'adminValues' => AppMenuPolicy::adminValues(admin: array_merge($this->settings->base(), $this->settings->defaults())),
+		];
+	}//end dialogData()
 
 	/**
 	 * Store the signed-in person's own keys: `order`, `pinned`, `hidden`, `externalApps`,
@@ -179,6 +190,21 @@ class AppMenuSettingsController extends Controller {
 			return new JSONResponse(['error' => 'invalid', 'field' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
+		$this->auditPolicyChange(before: $before);
+
+		return new JSONResponse(
+			['defaults' => array_merge($this->settings->base(), $this->settings->defaults()), 'policy' => $this->settings->policy()->all()]
+		);
+	}//end saveDefaults()
+
+	/**
+	 * Write an audit line when saving the defaults changed the stored menu policy.
+	 *
+	 * @param array<string, mixed> $before The stored policy before the save.
+	 *
+	 * @return void
+	 */
+	private function auditPolicyChange(array $before): void {
 		$after = $this->settings->policy()->stored();
 		if ($after !== $before) {
 			$this->audit?->log(
@@ -186,11 +212,7 @@ class AppMenuSettingsController extends Controller {
 				context: ['key' => AppMenuPolicy::KEY, 'old' => self::policyJson(policy: $before), 'new' => self::policyJson(policy: $after)]
 			);
 		}
-
-		return new JSONResponse(
-			['defaults' => array_merge(AppMenuSettings::DEFAULTS, $this->settings->defaults()), 'policy' => $this->settings->policy()->all()]
-		);
-	}//end saveDefaults()
+	}//end auditPolicyChange()
 
 	/**
 	 * A stored policy as the audit trail shows it, `{}` when every key is free.
@@ -243,7 +265,7 @@ class AppMenuSettingsController extends Controller {
 			$this->audit?->log(action: 'toggle_changed', context: ['key' => AppMenuPolicy::KEY, 'old' => self::policyJson(policy: $before), 'new' => '{}']);
 		}
 
-		return new JSONResponse(['defaults' => AppMenuSettings::DEFAULTS, 'policy' => $this->settings->policy()->all()]);
+		return new JSONResponse(['defaults' => $this->settings->base(), 'policy' => $this->settings->policy()->all()]);
 	}//end resetDefaults()
 
 	/**
@@ -284,17 +306,7 @@ class AppMenuSettingsController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function icon(string $id): Response {
-		$image = $this->icons->read(id: $id);
-		if ($image === null) {
-			return new Response(Http::STATUS_NOT_FOUND);
-		}
-
-		$response = new DataDisplayResponse($image['bytes'], Http::STATUS_OK, ['Content-Type' => $image['mime']]);
-		$response->addHeader('X-Content-Type-Options', 'nosniff');
-		$response->addHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src data:");
-		$response->addHeader('Cache-Control', 'private, max-age=31536000, immutable');
-
-		return $response;
+		return $this->imageResponse(image: $this->icons->read(id: $id), cacheControl: 'private, max-age=31536000, immutable');
 	}//end icon()
 
 	/**

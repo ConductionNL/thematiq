@@ -337,7 +337,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			(new RestrictedSetsInBundle())->errors(bundle: $run->bundle, tokenSets: $this->tokenSources->tokenSetService, config: $this->appSettings->config)
 		);
 
-		$run->resolved['scheduledSwitches'] = $this->validateScheduledSwitches(bundle: $run->bundle, resolved: $run->resolved, errors: $errors);
+		$run->resolved['scheduledSwitches'] = $this->validateScheduledSwitches(run: $run, errors: $errors);
 		$run->resolved['lifecycle'] = $this->sections->lifecycle?->validate(bundle: $run->bundle, errors: $errors);
 		$run->resolved['extra'] = $this->validateExtraSections(run: $run, errors: $errors);
 		$run->errors = $errors;
@@ -354,13 +354,14 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 	private function validateExtraSections(BundleValidationRun $run, array &$errors): mixed {
 		$bundledIds = array_column($run->resolved['customTokenSets'], 'id');
 
-		return $this->sections->extraSections->validate(
+		$validated = $this->sections->extraSections->validate(
 			bundle: $run->bundle,
-			setExists: fn (string $id): bool => (
-				in_array($id, $bundledIds, true) === true || $this->tokenSources->tokenSetService->isValidTokenSet(tokenSetId: $id) === true
-			),
-			errors: $errors
+			setExists: fn (string $id): bool => in_array($id, $bundledIds, true) === true
+				|| $this->tokenSources->tokenSetService->isValidTokenSet(tokenSetId: $id) === true
 		);
+		array_push($errors, ...$validated['errors']);
+
+		return $validated['resolved'];
 	}//end validateExtraSections()
 
 	/**
@@ -532,25 +533,19 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			return ['orgName' => '', 'accessibilityUrl' => '', 'privacyUrl' => ''];
 		}
 
-		$orgName = (string)($footer['orgName'] ?? '');
-		$accessibilityUrl = (string)($footer['accessibilityUrl'] ?? '');
-		$privacyUrl = (string)($footer['privacyUrl'] ?? '');
+		$values = [
+			'orgName' => (string)($footer['orgName'] ?? ''),
+			'accessibilityUrl' => (string)($footer['accessibilityUrl'] ?? ''),
+			'privacyUrl' => (string)($footer['privacyUrl'] ?? ''),
+		];
 
 		try {
-			$this->branding->emailThemingService->validateFooterConfig(
-				orgName: $orgName,
-				accessibilityUrl: $accessibilityUrl,
-				privacyUrl: $privacyUrl
-			);
+			$this->branding->emailThemingService->validateFooterConfig(...$values);
 		} catch (FooterValidationException $e) {
 			$errors[] = ['section' => 'emailFooter', 'message' => $e->getMessage()];
 		}
 
-		return [
-			'orgName' => $orgName,
-			'accessibilityUrl' => $accessibilityUrl,
-			'privacyUrl' => $privacyUrl,
-		];
+		return $values;
 	}//end validateEmailFooterSection()
 
 	/**
@@ -575,11 +570,26 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			return ['tokens' => [], 'skipped' => [], 'dark' => []];
 		}
 
-		$parsed = $this->tokenSources->cssParser->parseOverridesFile(css: $css);
-		if ($parsed === null) {
-			$parsed = [];
-		}
+		[$tokens, $skipped] = $this->splitEditable(parsed: ($this->tokenSources->cssParser->parseOverridesFile(css: $css) ?? []));
 
+		return [
+			'tokens' => $tokens,
+			'skipped' => $skipped,
+			// Without them an import put every colour's derived dark value back.
+			'dark' => $this->tokenSources->overridesService->ownDarkValues(css: $css),
+		];
+	}//end validateOverridesSection()
+
+	/**
+	 * Split parsed override declarations into editable tokens and skipped names.
+	 *
+	 * @param array<string, string> $parsed The parsed declarations.
+	 *
+	 * @return array{0: array<string, string>, 1: string[]} The editable tokens, then the skipped names.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - TokenRegistry uses static methods by design
+	 */
+	private function splitEditable(array $parsed): array {
 		$tokens = [];
 		$skipped = [];
 		foreach ($parsed as $name => $value) {
@@ -591,13 +601,8 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			$tokens[$name] = $value;
 		}
 
-		return [
-			'tokens' => $tokens,
-			'skipped' => $skipped,
-			// Without them an import put every colour's derived dark value back.
-			'dark' => $this->tokenSources->overridesService->ownDarkValues(css: $css),
-		];
-	}//end validateOverridesSection()
+		return [$tokens, $skipped];
+	}//end splitEditable()
 
 	/**
 	 * Validate the `customFonts` section shape. Never applied (see class
@@ -648,10 +653,8 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			return;
 		}
 
-		foreach (($resolved['customTokenSets'] ?? []) as $set) {
-			if (($set['id'] ?? null) === $tokenSet) {
-				return;
-			}
+		if (in_array($tokenSet, array_column(($resolved['customTokenSets'] ?? []), 'id'), true) === true) {
+			return;
 		}
 
 		$errors[] = [
@@ -665,26 +668,24 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 	 * overlap, and each set is installed or carried by this bundle. Absent
 	 * (a version 1 bundle) means the planned switches are left alone.
 	 *
-	 * @param array<string, mixed> $bundle The decoded bundle.
-	 * @param array<string, mixed> $resolved The per-section resolved data so far.
+	 * @param BundleValidationRun $run The validation: the decoded bundle and the per-section resolved data so far.
 	 * @param array<int, array<string, mixed>> $errors Accumulator, appended to on failure.
 	 *
 	 * @return array<int, array<string, mixed>>|null The entries to store, or null to leave them alone.
 	 *
 	 * @spec openspec/specs/config-portability/spec.md
 	 */
-	private function validateScheduledSwitches(array $bundle, array $resolved, array &$errors): ?array {
-		$config = ($bundle['config'] ?? []);
+	private function validateScheduledSwitches(BundleValidationRun $run, array &$errors): array|null {
+		$config = ($run->bundle['config'] ?? []);
 		if (is_array($config) === false || array_key_exists('scheduledSwitches', $config) === false) {
 			return null;
 		}
 
-		$bundledIds = array_column(($resolved['customTokenSets'] ?? []), 'id');
+		$bundledIds = array_column(($run->resolved['customTokenSets'] ?? []), 'id');
 		$result = $this->tokenSources->scheduledSwitches->validateImport(
 			raw: $config['scheduledSwitches'],
-			setExists: fn (string $id): bool => (
-				in_array($id, $bundledIds, true) === true || $this->tokenSources->tokenSetService->isValidTokenSet(tokenSetId: $id) === true
-			)
+			setExists: fn (string $id): bool => in_array($id, $bundledIds, true) === true
+				|| $this->tokenSources->tokenSetService->isValidTokenSet(tokenSetId: $id) === true
 		);
 
 		foreach ($result['errors'] as $message) {

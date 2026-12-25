@@ -22,6 +22,7 @@ namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\AppInfo\Application;
 use OCA\Thematiq\Kernel\Contracts\ThemeGalleryServiceInterface;
+use OCP\Http\Client\IResponse;
 use OCP\IConfig;
 use Throwable;
 
@@ -163,22 +164,48 @@ class ThemeGalleryService implements ThemeGalleryServiceInterface {
 			return $result;
 		}
 
+		return $this->withGallery(result: $result);
+	}//end browse()
+
+	/**
+	 * The browse result with the fetched entries and whether the index answered.
+	 *
+	 * @param array<string, mixed> $result The browse result of an enabled gallery.
+	 *
+	 * @return array<string, mixed> The result with `reachable` and `entries` filled.
+	 *
+	 * @spec openspec/specs/theme-gallery/spec.md#requirement-an-administrator-browses-the-gallery
+	 */
+	private function withGallery(array $result): array {
 		$entries = $this->entries();
 		$result['reachable'] = ($entries !== null);
 		foreach (($entries ?? []) as $entry) {
-			$installed = $this->installedFor(galleryId: $entry['id']);
-			$entry['installed'] = null;
-			$entry['updateAvailable'] = false;
-			if ($installed !== null) {
-				$entry['installed'] = (string)$installed['id'];
-				$entry['updateAvailable'] = (($installed['provenance']['sha256'] ?? null) !== $entry['sha256']);
-			}
-
-			$result['entries'][] = $entry;
+			$result['entries'][] = $this->withInstalled(entry: $entry);
 		}
 
 		return $result;
-	}//end browse()
+	}//end withGallery()
+
+	/**
+	 * A gallery entry with the installed set it matches and whether an update is offered.
+	 *
+	 * @param array<string, mixed> $entry The gallery entry.
+	 *
+	 * @return array<string, mixed> The entry with `installed` and `updateAvailable`.
+	 *
+	 * @spec openspec/specs/theme-gallery/spec.md#requirement-updates-are-offered-never-applied
+	 */
+	private function withInstalled(array $entry): array {
+		$installed = $this->installedFor(galleryId: $entry['id']);
+		$entry['installed'] = null;
+		$entry['updateAvailable'] = false;
+		if ($installed !== null) {
+			$entry['installed'] = (string)$installed['id'];
+			$entry['updateAvailable'] = (($installed['provenance']['sha256'] ?? null) !== $entry['sha256']);
+		}
+
+		return $entry;
+	}//end withInstalled()
 
 	/**
 	 * One valid index entry by id, or null when the gallery is off, unreachable or lacks it.
@@ -268,23 +295,71 @@ class ThemeGalleryService implements ThemeGalleryServiceInterface {
 	private function readIndex(): ?array {
 		$now = $this->cache->time->getTime();
 		$cache = $this->readCache();
-		if ($cache !== null && ($now - (int)($cache['fetchedAt'] ?? 0)) < self::CACHE_SECONDS) {
+		if ($this->isFresh(cache: $cache, now: $now) === true) {
 			return $cache['entries'];
 		}
 
-		$response = $this->fetch(etag: (string)($cache['etag'] ?? ''));
+		return $this->revalidate(cache: $cache, now: $now);
+	}//end readIndex()
+
+	/**
+	 * Fetch the index with the cached ETag: keep the cached entries when it is
+	 * unchanged, else store and return the fetched ones.
+	 *
+	 * @param array<string, mixed>|null $cache The cached index, if any.
+	 * @param int                       $now   The current time.
+	 *
+	 * @return array<int, mixed>|null The entries, or null when the index cannot be read.
+	 */
+	private function revalidate(?array $cache, int $now): ?array {
+		$response = $this->fetch(etag: $this->etagOf(cache: $cache));
 		if ($response === null) {
 			return null;
 		}
 
-		if ($response['status'] === 304 && $cache !== null) {
+		if ($this->unchanged(response: $response, cache: $cache) === true) {
 			$cache['fetchedAt'] = $now;
 			$this->writeCache(cache: $cache);
 			return $cache['entries'];
 		}
 
 		return $this->storeFetched(response: $response, now: $now);
-	}//end readIndex()
+	}//end revalidate()
+
+	/**
+	 * Whether the cached index is still within its lifetime.
+	 *
+	 * @param array<string, mixed>|null $cache The cache, or null.
+	 * @param int                       $now   The current time.
+	 *
+	 * @return bool True when it can be used without asking the server.
+	 */
+	private function isFresh(array|null $cache, int $now): bool {
+		return $cache !== null && ($now - (int)($cache['fetchedAt'] ?? 0)) < self::CACHE_SECONDS;
+	}//end isFresh()
+
+	/**
+	 * The ETag of the cached index.
+	 *
+	 * @param array<string, mixed>|null $cache The cache, or null.
+	 *
+	 * @return string The ETag; empty without one.
+	 */
+	private function etagOf(array|null $cache): string {
+		return (string)($cache['etag'] ?? '');
+	}//end etagOf()
+
+	/**
+	 * Whether the server answered that the cached index is unchanged.
+	 *
+	 * @param array<string, mixed>      $response The fetch answer.
+	 * @param array<string, mixed>|null $cache    The cache, or null.
+	 *
+	 * @return bool True for a 304 with a cache to reuse.
+	 */
+	private function unchanged(array $response, array|null $cache): bool {
+		return $response['status'] === 304 && $cache !== null;
+	}//end unchanged()
 
 	/**
 	 * Validate a fresh index answer, cache its entries and return them.
@@ -346,21 +421,27 @@ class ThemeGalleryService implements ThemeGalleryServiceInterface {
 	 *                                                             or sent an index larger than MAX_INDEX_BYTES.
 	 */
 	private function fetch(string $etag): ?array {
-		$headers = ['Accept' => 'application/json'];
-		if ($etag !== '') {
-			$headers['If-None-Match'] = $etag;
-		}
-
 		try {
 			$response = $this->fetching->clientService->newClient()->get(
 				$this->getIndexUrl(),
-				['timeout' => self::TIMEOUT_SECONDS, 'headers' => $headers]
+				['timeout' => self::TIMEOUT_SECONDS, 'headers' => $this->requestHeaders(etag: $etag)]
 			);
 		} catch (Throwable $e) {
 			$this->fetching->logger->info('thematiq gallery: the index could not be read: {message}', ['message' => $e->getMessage()]);
 			return null;
 		}
 
+		return $this->answer(response: $response);
+	}//end fetch()
+
+	/**
+	 * The index answer, unless the body is larger than the bound.
+	 *
+	 * @param IResponse $response The response of the index request.
+	 *
+	 * @return array{status: int, body: string, etag: string}|null The answer, or null when the index is too large.
+	 */
+	private function answer(IResponse $response): ?array {
 		$body = (string)$response->getBody();
 		if (strlen($body) > self::MAX_INDEX_BYTES) {
 			$this->fetching->logger->info('thematiq gallery: the index is larger than {max} bytes and was not read', ['max' => self::MAX_INDEX_BYTES]);
@@ -372,5 +453,20 @@ class ThemeGalleryService implements ThemeGalleryServiceInterface {
 			'body' => $body,
 			'etag' => $response->getHeader('ETag'),
 		];
-	}//end fetch()
+	}//end answer()
+
+	/**
+	 * The index request's headers: JSON, conditional on the stored ETag when there is one.
+	 *
+	 * @param string $etag The ETag of the stored index, or ''.
+	 *
+	 * @return array<string, string> The headers.
+	 */
+	private function requestHeaders(string $etag): array {
+		if ($etag === '') {
+			return ['Accept' => 'application/json'];
+		}
+
+		return ['Accept' => 'application/json', 'If-None-Match' => $etag];
+	}//end requestHeaders()
 }//end class

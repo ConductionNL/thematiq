@@ -179,6 +179,23 @@ describe('the workplace app layer script', () => {
 		expect(numbers()).toEqual(['23', '1'])
 	})
 
+	it("leaves the week day headings as the app wrote them without Calendar's sheet", async () => {
+		document.body.innerHTML = WEEK
+		appLayer = 'deck'
+		await loadScript()
+
+		const heads = () =>
+			Array.from(document.querySelectorAll('.fc-col-header-cell-cushion')).map(
+				(a) => a.textContent,
+			)
+		expect(heads()).toEqual(['Mon 23/11/2026', 'Sun 01/11/2026'])
+		expect(document.querySelector('.thematiq-day-number')).toBeNull()
+
+		appLayer = ''
+		await loadScript()
+		expect(heads()).toEqual(['Mon 23/11/2026', 'Sun 01/11/2026'])
+	})
+
 	it("leaves the month view's weekday heads alone", async () => {
 		document.body.innerHTML = WEEK.replace(
 			'fc-timeGridWeek-view',
@@ -594,6 +611,8 @@ describe('every rule of the app sheets starts at an allowed root', () => {
 		'.calendar-edit-full',
 		// The file picker Files mounts at the end of the body.
 		'.file-picker',
+		// The action menus (the New menu among them) Files mounts at the end of the body.
+		'.action-item__popper',
 		// The mask Calendar mounts with the quick popover; calendar.css only clears its dimming
 		// while the root says that popover is open (ClEventPopover).
 		'.modal-mask',
@@ -947,6 +966,41 @@ describe('the app sheets hold no shared rule', () => {
 			expect(strays).toEqual([])
 		},
 	)
+
+	it('Mail names the caption only inside the account fold, and sets nothing there but order or display', () => {
+		const named = []
+		postcss.parse(read('css/workplace-apps/mail.css')).walkRules((rule) => {
+			if (!rule.selector.includes('.app-navigation-caption')) {
+				return
+			}
+			named.push(rule.selector)
+			expect(
+				rule.selector,
+				'a caption rule outside the account fold',
+			).toContain('.app-navigation-list')
+			rule.walkDecls((decl) => {
+				expect(['order', 'display'], decl.prop).toContain(decl.prop)
+			})
+		})
+		expect(named.length).toBeGreaterThan(0)
+	})
+
+	it("no app sheet redeclares the accent or the selected entry, so every app shows the administrator's entry style", () => {
+		const sheets = fs
+			.readdirSync(path.join(ROOT, 'css/workplace-apps'))
+			.filter((name) => name.endsWith('.css'))
+		expect(sheets.length).toBeGreaterThan(5)
+		const strays = []
+		for (const sheet of sheets) {
+			postcss
+				.parse(read('css/workplace-apps/' + sheet))
+				.walkDecls(
+					/^--nldesign-(color-accent|component-navigation-active)/,
+					(decl) => strays.push(sheet + ' ' + decl.prop),
+				)
+		}
+		expect(strays).toEqual([])
+	})
 
 	it("Deck's card panel title has no size of its own", () => {
 		postcss

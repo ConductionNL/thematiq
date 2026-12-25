@@ -380,8 +380,9 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testCommonGroundWearsTheSeamAndTheRail()
 
 	/**
-	 * Office EU wears the light workplace with the dark workplace bar on its
-	 * navy (brand block, light search field, name and role), the tag line
+	 * Office EU wears the light workplace with the workplace header on its
+	 * navy (Ruben, 17 Dec 2026: brand block, pins, raised search, name and
+	 * role, design-system screens-src/officeeu/Shell.buildmap.md), the tag line
 	 * along its top edge, the 264px navigation and the rail selected entry;
 	 * everything else is the default.
 	 *
@@ -399,7 +400,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'navigationActiveStyle' => 'rail',
 				'brandStripePlacement' => 'header-and-login',
 				'loginWatermark' => true,
-				'headerStyle' => 'dark',
+				'headerStyle' => 'workplace',
 				'brandStripeEdge' => 'top',
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
@@ -410,7 +411,6 @@ class LayoutOptionsServiceTest extends TestCase {
 			expected: [
 				'workplace-layout',
 				'header-workplace',
-				'header-dark',
 				'brand-stripe',
 				'brand-stripe-top',
 				'navigation-width',
@@ -542,6 +542,23 @@ class LayoutOptionsServiceTest extends TestCase {
 			actual: $this->service->stylesheets(tokenSet: 'zuiddrecht')
 		);
 	}//end testAStoredNewerChoiceWinsOverTheSet()
+
+	/**
+	 * Scenario: page watermark off. The kvk set switches the page watermark on;
+	 * an administrator's stored `0` drops its sheet, so nothing sets
+	 * `--thematiq-page-watermark-display` and kvk's look-ground mark stays at
+	 * its `none` fallback.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-page-watermark-is-not-hidden-by-a-ground-inside-the-content-panel
+	 *
+	 * @return void
+	 */
+	public function testAnAdministratorSwitchesTheKvkPageWatermarkOff(): void {
+		$this->assertContains(needle: 'page-watermark', haystack: $this->service->stylesheets(tokenSet: 'kvk'));
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'page_watermark', value: '0'));
+		$this->assertFalse(condition: $this->service->resolved(tokenSet: 'kvk')['pageWatermark']);
+		$this->assertNotContains(needle: 'page-watermark', haystack: $this->service->stylesheets(tokenSet: 'kvk'));
+	}//end testAnAdministratorSwitchesTheKvkPageWatermarkOff()
 
 	/**
 	 * A value an option does not accept is refused and nothing is stored: a
@@ -760,6 +777,27 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testTheWorkplaceHeaderNeedsTheLightLayout()
 
 	/**
+	 * Zuiddrecht wears the workplace bar with nothing stored: the sheet is
+	 * emitted after the workplace layout sheet, and without a stored choice
+	 * the setting reads empty so the set's own value applies.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-header-style-is-a-layout-option
+	 *
+	 * @return void
+	 */
+	public function testZuiddrechtWearsTheWorkplaceBarWithNothingStored(): void {
+		$this->assertSame(expected: [], actual: $this->stored);
+		$this->assertSame(expected: 'workplace', actual: $this->service->resolved(tokenSet: 'zuiddrecht')['headerStyle']);
+
+		$sheets = $this->service->stylesheets(tokenSet: 'zuiddrecht');
+		$layout = array_search('workplace-layout', $sheets, true);
+		$header = array_search('header-workplace', $sheets, true);
+		$this->assertIsInt(actual: $layout);
+		$this->assertIsInt(actual: $header);
+		$this->assertGreaterThan(expected: $layout, actual: $header);
+	}//end testZuiddrechtWearsTheWorkplaceBarWithNothingStored()
+
+	/**
 	 * La Frankendesk wears the light layout with the hairline bar, the 264px
 	 * navigation and the rail entry, and no stripe: the hairline bar loads the
 	 * workplace bar first and its own differences right after it. The page
@@ -901,6 +939,29 @@ class LayoutOptionsServiceTest extends TestCase {
 		$this->assertNotFalse($at);
 		$this->assertSame(expected: 'brand-stripe-login-only', actual: $login[((int)$at - 1)]);
 	}//end testTheStripeMotionLoadsOnlyOffAUsersPage()
+
+	/**
+	 * The bar logo choice needs the workplace header: with the default header
+	 * style no `header-bar-logo-*` sheet loads, whatever the stored choice.
+	 *
+	 * @spec openspec/specs/workplace-header-brand/spec.md#scenario-without-the-workplace-header-the-option-loads-nothing
+	 *
+	 * @return void
+	 */
+	public function testTheBarLogoNeedsTheWorkplaceHeader(): void {
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'workplace_bar_logo', value: 'wordmark'));
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'header_style', value: 'default'));
+		$this->assertSame(expected: 'wordmark', actual: $this->service->resolved(tokenSet: 'zuiddrecht')['workplaceBarLogo']);
+		$barLogoSheets = array_filter(
+			$this->service->stylesheets(tokenSet: 'zuiddrecht'),
+			static fn (string $sheet): bool => str_starts_with($sheet, 'header-bar-logo-')
+		);
+		$this->assertSame(expected: [], actual: array_values($barLogoSheets));
+
+		// The control: the same choice under the workplace header loads its sheet.
+		$this->service->setOption(key: 'header_style', value: 'workplace');
+		$this->assertContains(needle: 'header-bar-logo-wordmark', haystack: $this->service->stylesheets(tokenSet: 'zuiddrecht'));
+	}//end testTheBarLogoNeedsTheWorkplaceHeader()
 
 	/**
 	 * The app stylesheets a page of this app loads with this token set, as CssInjectionService picks them.

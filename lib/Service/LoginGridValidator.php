@@ -59,24 +59,44 @@ final class LoginGridValidator {
 			return [['path' => 'grid', 'reason' => 'shape']];
 		}
 
-		$errors = [];
+		return array_merge(self::sideErrors(grid: $grid), self::listErrors(widgets: ($grid['widgets'] ?? null)));
+	}//end errors()
+
+	/**
+	 * The error for a form side that is not one of the known sides.
+	 *
+	 * @param array<array-key, mixed> $grid The grid.
+	 *
+	 * @return array<int, array{path: string, reason: string}> The errors.
+	 */
+	private static function sideErrors(array $grid): array {
 		if (in_array(($grid['formSide'] ?? 'start'), LoginGrid::FORM_SIDES, true) === false) {
-			$errors[] = ['path' => 'formSide', 'reason' => 'value'];
+			return [['path' => 'formSide', 'reason' => 'value']];
 		}
 
-		$widgets = ($grid['widgets'] ?? null);
+		return [];
+	}//end sideErrors()
+
+	/**
+	 * The errors of the widgets list: the list as a whole, or each widget.
+	 *
+	 * @param mixed $widgets The `widgets` value.
+	 *
+	 * @return array<int, array{path: string, reason: string}> The errors.
+	 */
+	private static function listErrors(mixed $widgets): array {
 		$listReason = self::listReason(widgets: $widgets);
 		if ($listReason !== null) {
-			$errors[] = ['path' => 'widgets', 'reason' => $listReason];
-			return $errors;
+			return [['path' => 'widgets', 'reason' => $listReason]];
 		}
 
+		$errors = [];
 		foreach ($widgets as $index => $widget) {
 			$errors = array_merge($errors, self::widgetErrors(widget: $widget, path: 'widgets[' . $index . ']'));
 		}
 
 		return $errors;
-	}//end errors()
+	}//end listErrors()
 
 	/**
 	 * Why the widgets list as a whole is refused, or null.
@@ -115,7 +135,6 @@ final class LoginGridValidator {
 			return $refused;
 		}
 
-		$key = $widget['widgetKey'];
 		$props = ($widget['props'] ?? []);
 		$errors = [];
 		if (LoginGrid::isPlaced(widget: $widget) === false) {
@@ -123,7 +142,7 @@ final class LoginGridValidator {
 		}
 
 		$errors = array_merge($errors, self::valueErrors(values: $props, path: $path . '.props', key: ''));
-		if ($errors === [] && self::shows(key: $key, props: $props) === false) {
+		if ($errors === [] && self::shows(key: $widget['widgetKey'], props: $props) === false) {
 			$errors[] = ['path' => $path . '.props', 'reason' => 'empty'];
 		}
 
@@ -302,18 +321,13 @@ final class LoginGridValidator {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues and LoginWidgetProps hold the value rules.
 	 */
-	private static function leafError(mixed $value, string $rule): ?string {
+	private static function leafError(mixed $value, string $rule): string|null {
 		if (is_string($value) === false) {
 			return 'type';
 		}
 
 		$value = trim($value);
-		$limit = LoginWidgetProps::MAX_MARKDOWN;
-		if ($rule !== 'markdown') {
-			$limit = CopyValues::MAX_LENGTH;
-		}
-
-		if (mb_strlen($value) > $limit) {
+		if (mb_strlen($value) > self::limitFor(rule: $rule)) {
 			return 'too_long';
 		}
 
@@ -323,6 +337,21 @@ final class LoginGridValidator {
 
 		return null;
 	}//end leafError()
+
+	/**
+	 * The most characters a value of this prop may have.
+	 *
+	 * @param string $rule The prop it belongs to.
+	 *
+	 * @return int The limit.
+	 */
+	private static function limitFor(string $rule): int {
+		if ($rule === 'markdown') {
+			return LoginWidgetProps::MAX_MARKDOWN;
+		}
+
+		return CopyValues::MAX_LENGTH;
+	}//end limitFor()
 
 	/**
 	 * Whether a non-empty value is refused as an address for the prop it belongs to.

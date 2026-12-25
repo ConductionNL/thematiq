@@ -203,7 +203,7 @@ async function mount({
 		...state,
 	})
 	document.head.innerHTML =
-		'<link rel="stylesheet" href="/apps/thematiq/css/custom-overrides.css?v=1">'
+		'<link rel="stylesheet" href="/apps/thematiq/runtime/css/custom-overrides.css?v=1">'
 	document.body.innerHTML = `
 		<div id="nldesign-settings" class="section">
 			<select id="nldesign-token-set-select">
@@ -344,6 +344,18 @@ describe('admin.js token editor', () => {
 		vi.restoreAllMocks()
 	})
 
+	describe('loading', () => {
+		it('fetches the overrides on mount and draws one tab per category', async () => {
+			await mount()
+
+			expect(sent('/settings/overrides', 'GET')).toHaveLength(1)
+			const tabs = [...document.querySelectorAll('.nldesign-tab-btn')].map(
+				(b) => b.dataset.tab,
+			)
+			expect(tabs).toEqual(['content', 'status', 'typography'])
+		})
+	})
+
 	describe('locked rows', () => {
 		it('locks the base tokens until the admin confirms the warning', async () => {
 			await mount()
@@ -458,6 +470,60 @@ describe('admin.js token editor', () => {
 			expect(button.picker.getAttribute('title')).toContain(
 				'The primary colour drives this component',
 			)
+		})
+
+		it('locks only the primary-owned component rows; radius, weight, duration and the brand stay editable', async () => {
+			const RADIUS = '--nldesign-component-button-border-radius'
+			const WEIGHT = '--nldesign-component-button-font-weight'
+			const DURATION = '--nldesign-component-button-transition-duration'
+			await mount({
+				primaryDrives: true,
+				registry: {
+					...REGISTRY,
+					[RADIUS]: {
+						tab: 'content',
+						type: 'text',
+						label: 'Radius',
+						group: 'button',
+					},
+					[WEIGHT]: {
+						tab: 'content',
+						type: 'text',
+						label: 'Weight',
+						group: 'button',
+					},
+					[DURATION]: {
+						tab: 'content',
+						type: 'text',
+						label: 'Duration',
+						group: 'button',
+					},
+				},
+			})
+			// The base tokens sit behind their own opt-in; take it, so what is
+			// left locked is what the primary setting locks.
+			tick(document.getElementById('nldesign-base-unlock'), true)
+			click(
+				document
+					.getElementById('nldesign-base-unlock-overlay')
+					.querySelector('.nldesign-dialog-confirm'),
+			)
+
+			expect(row(BUTTON).picker.disabled).toBe(true)
+			expect(
+				row(BUTTON).el.classList.contains('nldesign-token-row--locked'),
+			).toBe(true)
+			for (const name of [RADIUS, WEIGHT, DURATION]) {
+				expect(row(name).text.disabled, name).toBe(false)
+				expect(
+					row(name).el.classList.contains('nldesign-token-row--locked'),
+					name,
+				).toBe(false)
+			}
+			expect(row(BASE).picker.disabled).toBe(false)
+			expect(
+				row(BASE).el.classList.contains('nldesign-token-row--locked'),
+			).toBe(false)
 		})
 
 		it('unlocks them in place when the setting is switched off', async () => {
@@ -681,6 +747,32 @@ describe('admin.js token editor', () => {
 			click(dialog.querySelector('.nldesign-dialog-cancel'))
 			expect(saveDialog()).toBeNull()
 			expect(sent('/settings/overrides', 'POST')).toHaveLength(0)
+		})
+
+		/**
+		 * @spec openspec/specs/custom-token-sets/spec.md#the-question-only-comes-on-nextclouds-own-theme
+		 */
+		it('never offers a new theme on a token set: a plain confirmation, or none when switched off', async () => {
+			await mount()
+			type(row(FONT).text, 'Fira Sans')
+			click(document.getElementById('nldesign-save-btn'))
+
+			const dialog = saveDialog()
+			expect(dialog).not.toBeNull()
+			expect(document.getElementById('nldesign-save-newset-name')).toBeNull()
+			expect(dialog.querySelector('.nldesign-dialog-overwrite')).toBeNull()
+			click(dialog.querySelector('.nldesign-dialog-cancel'))
+
+			answer('POST', '/settings/overrides', 200, { status: 'ok' })
+			await mount({ state: { confirmSaveTheme: false } })
+			type(row(FONT).text, 'Fira Sans')
+			click(document.getElementById('nldesign-save-btn'))
+			await flush()
+
+			expect(saveDialog()).toBeNull()
+			expect(document.getElementById('nldesign-save-newset-name')).toBeNull()
+			expect(sent('/settings/overrides', 'POST')).toHaveLength(1)
+			expect(lastBody('/settings/overrides').tokenSet).not.toBe('nextcloud')
 		})
 
 		it('writes the whole file for the set on confirm, and settles the rows', async () => {
@@ -1108,7 +1200,7 @@ describe('admin.js token editor', () => {
 					.querySelector('link[href*="custom-overrides"]')
 					.getAttribute('href'),
 			).toMatch(
-				/^\/apps\/thematiq\/css\/custom-overrides-custom-openwoo\.css\?v=\d+$/,
+				/^\/apps\/thematiq\/runtime\/css\/custom-overrides-custom-openwoo\.css\?v=\d+$/,
 			)
 			expect(toasts()).toContain('Theme "OpenWoo" created and applied.')
 		})
@@ -1217,12 +1309,16 @@ describe('admin.js token editor', () => {
 				document
 					.querySelector('link[href*="custom-overrides"]')
 					.getAttribute('href'),
-			).toBe('/apps/thematiq/css/custom-overrides.css?v=1')
+			).toBe('/apps/thematiq/runtime/css/custom-overrides.css?v=1')
 
 			type(row(FONT).text, 'x')
 			click(document.getElementById('nldesign-save-btn'))
 			await flush()
 			expect(window.NldesignLayerSwap.refreshStylesheets).toHaveBeenCalled()
+			// the selector it refreshes must find the link the server prints (runtime route)
+			const selector =
+				window.NldesignLayerSwap.refreshStylesheets.mock.calls.at(-1)[1]
+			expect(document.querySelectorAll(selector)).toHaveLength(1)
 		})
 
 		it("grounds the preview on the set's workspace surface, not Nextcloud's plain colour", async () => {
@@ -1277,6 +1373,36 @@ describe('admin.js token editor', () => {
 			expect(settings.style.getPropertyValue(BASE)).toBe('')
 			// The preview's own scale model is not an edit and stays.
 			expect(preview.style.getPropertyValue('--prev-surface')).toBe(scale)
+		})
+
+		it('shows each applied value in its editor row, marked as customised, once the dialog closes', async () => {
+			installLayerSwap()
+			answer('POST', COMMIT, 200, { status: 'ok' })
+			answer('POST', '/settings/overrides', 200, { status: 'ok' })
+			await mount({ current: 'nextcloud' })
+
+			await switchTo('rijkshuisstijl', { [FONT]: 'Arial' }, { overrides: {} })
+			// What the server holds for the set once the apply has written it.
+			answer('GET', '/settings/overrides?', 200, {
+				overrides: { [FONT]: 'Arial' },
+				registry: REGISTRY,
+				tabs: {},
+			})
+			click(
+				document
+					.getElementById('nldesign-apply-dialog-overlay')
+					.querySelector('.nldesign-dialog-confirm'),
+			)
+			await flush()
+
+			expect(
+				document.getElementById('nldesign-apply-dialog-overlay'),
+			).toBeNull()
+			expect(lastBody('/settings/overrides').overrides[FONT]).toBe('Arial')
+			expect(row(FONT).text.value).toBe('Arial')
+			expect(
+				row(FONT).el.querySelector('.nldesign-token-custom-badge'),
+			).not.toBeNull()
 		})
 
 		it('does without an overrides link on the page', async () => {

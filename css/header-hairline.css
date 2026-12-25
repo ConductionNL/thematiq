@@ -54,20 +54,15 @@ body:not(#body-login) #header .thematiq-brand__emblem {
 	display: none !important;
 }
 
-/* No line between the logo and the label: the block's own divider
- * (`.thematiq-brand__divider`) stands right of the label. */
+/* No line before the label, the block's divider stands right of it; the
+ * organisation 12px, the app's name 17px semibold. */
 body:not(#body-login) #header .thematiq-brand__text {
+	--thematiq-brand-caption-size: 12px;
+	--thematiq-brand-name-size: 17px;
+	--thematiq-brand-name-weight: 600;
+
 	padding-inline-start: 0;
 	border-inline-start: 0;
-}
-
-body:not(#body-login) #header .thematiq-brand__caption {
-	font-size: 12px;
-}
-
-body:not(#body-login) #header .thematiq-brand__name {
-	font-size: 17px;
-	font-weight: 600;
 }
 
 /* The pinned apps: their names, quiet, 36px high and 4px apart; the open
@@ -75,6 +70,9 @@ body:not(#body-login) #header .thematiq-brand__name {
  * without top bar titles has no name span, so it writes the name itself.
  * The selectors start with `:root` to outrank css/app-menu.css. */
 :root body:not(#body-login) #header .thematiq-app-pins {
+	--thematiq-pin-icon-display: none;
+	--thematiq-pin-name-display: inline;
+
 	gap: 4px;
 }
 
@@ -90,21 +88,6 @@ body:not(#body-login) #header .thematiq-brand__name {
 	font-size: 15px;
 	font-weight: 400;
 	white-space: nowrap;
-}
-
-:root
-	body:not(#body-login)
-	#header
-	.thematiq-app-pins__pin[data-thematiq-pin]
-	> .thematiq-app-pins__icon {
-	display: none;
-}
-
-:root
-	body:not(#body-login)
-	#header
-	.thematiq-app-pins__pin[data-thematiq-pin]:not([data-thematiq-titled])::after {
-	content: attr(data-thematiq-name);
 }
 
 :root body:not(#body-login) #header .thematiq-app-pins__name {

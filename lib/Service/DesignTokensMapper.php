@@ -394,17 +394,32 @@ class DesignTokensMapper {
 			return;
 		}
 
+		$this->mapResolved(run: $run, resolved: ['path' => $path] + $resolved);
+	}//end processLeaf()
+
+	/**
+	 * Record a leaf whose alias and type are resolved: as a reference to another token or as its own value.
+	 *
+	 * @param LeafMappingRun $run The leaf table and the outcome of the run so far.
+	 * @param array{path: string, type: string, value: mixed} $resolved The leaf's dotted path and its resolved type and value.
+	 *
+	 * @return void
+	 */
+	private function mapResolved(LeafMappingRun $run, array $resolved): void {
+		$path = $resolved['path'];
+		$leaf = $run->leaves[$path];
 		$token = new MappedToken(ref: new DesignTokenRef(path: $path, deprecated: $leaf['deprecated']), mapping: $run->mapping);
 		$value = $this->colours->originalText(leaf: $leaf, value: $resolved['value'], type: $resolved['type']);
+		$typed = new TypedValue(type: $resolved['type'], value: $value);
 		$reference = $this->referenceTarget(path: $path, run: $run);
 		if ($reference !== null && $resolved['type'] !== 'typography') {
-			$this->assignReference(token: $token, typed: new TypedValue(type: $resolved['type'], value: $value), reference: $reference);
+			$this->assignReference(token: $token, typed: $typed, reference: $reference);
 
 			return;
 		}
 
-		$this->dispatchByType(token: $token, typed: new TypedValue(type: $resolved['type'], value: $value));
-	}//end processLeaf()
+		$this->dispatchByType(token: $token, typed: $typed);
+	}//end mapResolved()
 
 	/**
 	 * The `--nldesign-*` token an alias leaf keeps referring to: the target of
@@ -418,14 +433,9 @@ class DesignTokensMapper {
 	 *
 	 * @spec openspec/specs/token-editor-ui/spec.md#scenario-an-imported-alias-stays-a-reference
 	 */
-	private function referenceTarget(string $path, LeafMappingRun $run): ?string {
-		$value = $run->leaves[$path]['value'];
-		if (is_string($value) === false || preg_match('/^\{(.+)\}$/', trim($value), $matches) !== 1) {
-			return null;
-		}
-
-		$targetPath = trim($matches[1]);
-		if (isset($run->leaves[$targetPath]) === false || isset($run->referenceOnly[$targetPath]) === true) {
+	private function referenceTarget(string $path, LeafMappingRun $run): string|null {
+		$targetPath = $this->aliasPath(value: $run->leaves[$path]['value']);
+		if ($targetPath === null || isset($run->leaves[$targetPath]) === false || isset($run->referenceOnly[$targetPath]) === true) {
 			return null;
 		}
 
@@ -436,6 +446,21 @@ class DesignTokensMapper {
 
 		return $target;
 	}//end referenceTarget()
+
+	/**
+	 * The dotted path an alias value points at, such as `color.primary` for `{color.primary}`.
+	 *
+	 * @param mixed $value The leaf's resolved value.
+	 *
+	 * @return string|null The path, or null when the value is not an alias.
+	 */
+	private function aliasPath(mixed $value): string|null {
+		if (is_string($value) === false || preg_match('/^\{(.+)\}$/', trim($value), $matches) !== 1) {
+			return null;
+		}
+
+		return trim($matches[1]);
+	}//end aliasPath()
 
 	/**
 	 * Whether a target is a `--nldesign-*` token other than the leaf's own.
@@ -669,20 +694,38 @@ class DesignTokensMapper {
 			return false;
 		}
 
+		$value = $this->typographyMemberValue(mapping: $mapping, member: $member);
+		if ($value === null) {
+			return false;
+		}
+
+		$mapping->declarations[$target] = $value;
+		return true;
+	}//end mapTypographyMember()
+
+	/**
+	 * A typography sub-property's serialized value, or null after recording why it was refused.
+	 *
+	 * @param DesignTokensMapping $mapping The outcome of the run so far.
+	 * @param TypographyMember $member The sub-property.
+	 *
+	 * @return string|null The value, or null when it was refused or its target is already set.
+	 */
+	private function typographyMemberValue(DesignTokensMapping $mapping, TypographyMember $member): ?string {
 		$result = $this->typographyMemberResult(member: $member);
 		if ($result['ok'] !== true) {
 			$mapping->errors[] = ['path' => $member->path, 'reason' => ($result['reason'] ?? 'unsupported-value-shape')];
-			return false;
+			return null;
 		}
 
+		$target = self::TYPOGRAPHY_SUBPROPERTY_TARGETS[$member->key];
 		if (isset($mapping->declarations[$target]) === true) {
 			$mapping->skipped[] = ['path' => $member->path, 'reason' => 'duplicate-target', 'detail' => $target];
-			return false;
+			return null;
 		}
 
-		$mapping->declarations[$target] = $result['value'];
-		return true;
-	}//end mapTypographyMember()
+		return $result['value'];
+	}//end typographyMemberValue()
 
 	/**
 	 * A typography sub-property serialized: only `fontFamily` has a serializer.

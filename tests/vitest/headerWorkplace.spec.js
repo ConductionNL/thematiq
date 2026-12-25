@@ -51,7 +51,19 @@ describe('the DqHeader bar', () => {
 	it('pads the bar 14px at the start and 20px at the end, without gaps between its parts', () => {
 		expect(declsOf(BAR)).toMatchObject({
 			gap: '0',
-			'padding-inline': '14px 20px',
+			'padding-inline': 'var(--thematiq-bar-inset-start, 14px) 20px',
+		})
+	})
+
+	it('ends the brand divider on the navigation edge, from one width token', () => {
+		// A set may still size the brand block itself (officeeu: auto, ending
+		// at the app name); every other set ends it on the navigation edge.
+		expect(declsOf(BAR + ' a.thematiq-brand').width).toMatch(
+			/^var\(\s*--thematiq-brand-width,\s*calc\(\s*var\(--thematiq-app-navigation-width, 264px\) - var\(--thematiq-bar-inset-start, 14px\) - 13px\s*\)\s*\)$/,
+		)
+		expect(declsOf(BAR + ' .thematiq-brand-host')).toMatchObject({ gap: '12px' })
+		expect(declsOf(BAR + ' .thematiq-brand__divider')).toMatchObject({
+			width: '1px',
 		})
 	})
 
@@ -108,9 +120,15 @@ describe('the DqHeader bar', () => {
 			height: '44px !important',
 			'border-radius': 'var(--thematiq-icon-radius, 22px) !important',
 		})
-		expect(declsOf(`${BAR} #notifications .header-menu__trigger`)).toEqual(
-			button,
+		const bell = declsOf(`${BAR} #notifications .header-menu__trigger`)
+		bell['border-radius'] = bell['border-radius'].replace(/\( | \)/g, (m) =>
+			m.trim(),
 		)
+		expect(bell).toEqual({
+			...button,
+			'border-radius':
+				'var(--thematiq-bell-radius, var(--thematiq-icon-radius, 22px)) !important',
+		})
 	})
 
 	// @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-shape-applies-to-every-icon-of-the-apps-menu-and-the-top-bar-req-tqms-001
@@ -124,7 +142,7 @@ describe('the DqHeader bar', () => {
 				`${BAR} ${id}.header-menu--opened .header-menu__trigger`,
 			].forEach((selector) => {
 				expect(declsOf(selector)['background-color'], selector).toBe(
-					'var(--color-background-hover) !important',
+					'var( --thematiq-bar-raised, var(--color-background-hover) ) !important',
 				)
 			})
 			expect(
@@ -178,6 +196,44 @@ describe('the DqHeader bar', () => {
 		expect(declsOf(`${BAR} .cn-brand-bar__divider`).background).toBe(
 			'var(--color-border)',
 		)
+	})
+
+	it('draws the logo and the bold app name before the apps grid until the brand script ran', () => {
+		// @spec openspec/specs/workplace-header-brand/spec.md
+		const FALLBACK = `${BAR}:not([data-thematiq-brand]):not(:has(> .cn-brand-bar-host))`
+		expect(declsOf(`${FALLBACK} #nextcloud`).display).toBe('flex !important')
+		const current = declsOf(`${FALLBACK} .app-menu__current-app`)
+		expect(current.display).toBe('inline-flex !important')
+		expect(current.order).toBe('-1')
+		expect(
+			declsOf(`${FALLBACK} .app-menu__current-app-name`)['font-weight'],
+		).toBe('700 !important')
+	})
+
+	it("keeps Nextcloud's logo and app name hidden when the bar holds nextcloud-vue's brand", () => {
+		// @spec openspec/specs/workplace-header-brand/spec.md
+		expect(declsOf(`${BAR} #nextcloud`).display).toBe('none !important')
+		expect(declsOf(`${BAR} .app-menu__current-app`).display).toBe(
+			'none !important',
+		)
+		// Every rule that shows them again steps back for a bar brand.
+		const css = fs.readFileSync(
+			path.join(ROOT, 'css/header-workplace.css'),
+			'utf8',
+		)
+		const reshow = []
+		postcss.parse(css).walkRules((rule) => {
+			rule.selectors.forEach((selector) => {
+				if (
+					/#nextcloud|\.app-menu__current-app\b/.test(selector)
+					&& rule.some((d) => d.prop === 'display' && d.value !== 'none')
+					&& !selector.includes(':not(:has(> .cn-brand-bar-host))')
+				) {
+					reshow.push(selector.replace(/\s+/g, ' '))
+				}
+			})
+		})
+		expect(reshow).toEqual([])
 	})
 
 	it("keeps Nextcloud's fallback brand while only the app navigation carries a brand", () => {
@@ -312,8 +368,15 @@ describe('the menu shape on every icon of the bar and the menu', () => {
 		round.forEach(([sheet, selector, radius]) => {
 			const value = radius.replace(' !important', '')
 			const important = radius.endsWith('!important') ? ' !important' : ''
-			expect(declsOf(selector, '', sheet)['border-radius'], selector).toBe(
-				`var(--thematiq-icon-radius, ${value})${important}`,
+			const own = `var(--thematiq-icon-radius, ${value})`
+			expect(
+				declsOf(selector, '', sheet)['border-radius'].replace(
+					/\( | \)/g,
+					(m) => m.trim(),
+				),
+				selector,
+			).toBe(
+				`${selector.endsWith('#notifications .header-menu__trigger') ? `var(--thematiq-bell-radius, ${own})` : own}${important}`,
 			)
 		})
 	})
@@ -353,7 +416,7 @@ describe('the search field on Nextcloud 35', () => {
 		})
 		expect(declsOf(`${BAR} .unified-search-input__resting`)).toMatchObject({
 			transform: 'none',
-			color: 'var(--color-text-maxcontrast)',
+			color: 'var(--thematiq-bar-muted, var(--color-text-maxcontrast))',
 		})
 		expect(declsOf(`${BAR} .unified-search-input__resting svg`)).toMatchObject({
 			width: 'var(--search-icon-size)',
@@ -383,25 +446,39 @@ describe('the search field on Nextcloud 35', () => {
 		expect(declsOf(`${BAR} .unified-search-menu button`, '', sheet)).toEqual({})
 	})
 
-	it.each(['baarn', 'frankendesk', 'kvk', 'rijkshuisstijl', 'zuidwaard'])(
-		"%s boxes Nextcloud 35's field as it boxes 34's button",
+	it.each(['baarn', 'frankendesk'])(
+		"%s squares Nextcloud 35's field through the shared square-corner token",
 		(set) => {
 			// frankendesk outranks css/header-hairline.css's field rule with
 			// `#header:not(#x)` (openspec/changes/frankendesk-header-search).
-			const bar = set === 'frankendesk' ? `${BAR}:not(#x)` : BAR
-			const decls = declsOf(
-				`:root ${bar} :is(.unified-search-input__button, .unified-search-input__field)`,
+			const tokens = declsOf(
+				set === 'baarn' ? `:root ${BAR}` : ':root',
 				'',
 				`css/token-overrides/${set}.css`,
 			)
-			expect(decls['border-radius']).toBeDefined()
-			expect(
-				declsOf(
-					`:root ${bar} .unified-search-input__button`,
-					'',
-					`css/token-overrides/${set}.css`,
-				),
-			).not.toHaveProperty('border')
+			expect(tokens['--thematiq-search-square']).toBe('1')
+			const shared = fs.readFileSync(
+				path.join(ROOT, 'css/component-scopes.css'),
+				'utf8',
+			)
+			expect(shared).toMatch(
+				/@container style\(--thematiq-search-square: 1\)[^}]*border-radius:\s*0 !important/,
+			)
+		},
+	)
+
+	it.each(['kvk', 'rijkshuisstijl', 'zuidwaard'])(
+		'%s boxes the search through the shared token rule',
+		(set) => {
+			const tokens = declsOf(':root', '', `css/token-overrides/${set}.css`)
+			expect(tokens['--thematiq-search-fixed']).toBe('1')
+			expect(tokens['--thematiq-search-radius']).toBeDefined()
+			const shared = declsOf(
+				`:root ${BAR} .unified-search-input__field`,
+				'style(--thematiq-search-fixed: 1)',
+				'css/header-workplace.css',
+			)
+			expect(shared['border-radius']).toContain('--thematiq-search-radius')
 		},
 	)
 

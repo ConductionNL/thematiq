@@ -556,6 +556,31 @@
 	--conduction-new-footer-social-border-color: rgba(255, 255, 255, 0.18);
 	--conduction-new-footer-social-margin-block: 24px 0;
 
+	/* A portal table's column heads (board PtTickets .cn-th): mono 11px/500,
+	 * uppercase, tracked 0.08em, in cobalt-400. Utrecht's table reads the
+	 * colour, size, weight and case; portaliq reads face, tracking and line. */
+	--utrecht-table-header-cell-color: var(--c-cobalt-400);
+	--utrecht-table-header-cell-font-size: 11px;
+	--utrecht-table-header-cell-font-weight: 500;
+	--utrecht-table-header-cell-text-transform: uppercase;
+	--nldesign-website-table-head-font-family: var(--conduction-typography-font-family-code);
+	--nldesign-website-table-head-letter-spacing: 0.08em;
+	--nldesign-website-table-head-line-height: 13.2px;
+	/* Its heads and cells 16px from the side (board PtTickets .cn-th and its
+	 * td padding 16px); portaliq reads it for every cell. */
+	--nldesign-website-table-cell-padding-inline: 16px;
+	/* A selectable row's title cell (board PtTickets .cn-td-title): 15px/600
+	 * in the strong ink, flush with the cell's inset, no button height. */
+	--nldesign-website-table-title-font-size: 15px;
+	--nldesign-website-table-title-font-weight: 600;
+	--nldesign-website-table-title-color: var(--conduction-color-text-strong);
+	--nldesign-website-table-title-padding-inline: 0;
+	--nldesign-website-table-title-min-block-size: auto;
+	/* The inverse note's icon tile (board PtTickets "Storing? Bel direct."):
+	 * a 40 by 46 hexagon in the accent, as the boards' .cn-hex. */
+	--nldesign-website-note-inverse-icon-height: 46px;
+	--nldesign-website-note-inverse-icon-shape: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+
 	/* The column headings: mono, uppercase, tracked out. */
 	--conduction-new-footer-heading-font: var(--conduction-typography-font-family-code);
 	--conduction-new-footer-heading-size: 11px;
@@ -822,6 +847,7 @@
 	   on cobalt-100 with a straight 3px cobalt rail (the rail itself is
 	   css/navigation-active-rail.css, sized in the set's overrides); counters
 	   in the text-safe orange. */
+	--nldesign-component-navigation-color: var(--c-cobalt-700);
 	--nldesign-component-navigation-active-background-color: var(--c-cobalt-100);
 	--nldesign-component-navigation-active-color: var(--c-cobalt-900);
 	--nldesign-component-navigation-badge-background-color: var(--c-coral-600);
@@ -887,6 +913,20 @@
 	--nldesign-website-nav-current-color: var(--c-blue-cobalt);
 	--nldesign-website-tab-current-color: var(--c-blue-cobalt);
 	--nldesign-website-tab-line-color: var(--c-cobalt-100);
+	/* A resident page's title (boards conduction/PtTickets, PtEnvironment,
+	 * PtMessages, PtTeam, PtDocuments, PtRequest): 32px on 1.15 lines,
+	 * tracked -0.02em, where the portal's account title would take heading
+	 * 1's 48px. */
+	--nldesign-website-account-title-size: 32px;
+	--nldesign-website-account-title-line-height: 1.15;
+	--nldesign-website-account-title-letter-spacing: -0.02em;
+	/* The portal's content column (the boards' .cn-wrap on conduction/
+	 * PtHome, PtTickets, PtEnvironment, PtMessages, PtTeam, PtDocuments):
+	 * 1280px with 32px inside it, so a page title starts at x 112 on a
+	 * 1440px screen where the default 1200px column with 16px put it at
+	 * 136. */
+	--nldesign-website-page-max-width: 1280px;
+	--nldesign-website-page-gutter: 32px;
 	--nldesign-website-step-done-color: var(--c-blue-cobalt);
 	--nldesign-website-step-done-mark-color: var(--c-white);
 	--nldesign-website-step-current-color: var(--c-blue-cobalt);
@@ -898,5 +938,18 @@
 	--nldesign-website-attention-border-color: var(--c-coral-600);
 	--nldesign-website-attention-color: var(--c-cobalt-900);
 	--nldesign-website-placeholder-background-color: var(--c-cobalt-100);
-	--nldesign-website-button-font-weight: 500;
+	/* The portal's buttons (boards conduction/PtTickets, PtHome, PtDocuments
+	 * and ten more: .cn-btn, .cn-btn-2, .cn-btn-o): 44px high, 0 18px
+	 * padding, 600 15px (9.75px above and below a 22.5px line and a 1px
+	 * edge). The sign-in card's button keeps its own 48px rule. */
+	--nldesign-website-button-font-weight: 600;
+	--nldesign-website-button-font-size: 15px;
+	--nldesign-website-button-min-block-size: 44px;
+	--nldesign-website-button-padding-block: 9.75px;
+	--nldesign-website-button-padding-inline: 18px;
+	/* .cn-btn-2: a cobalt label inside a cobalt-300 edge on white. */
+	--nldesign-website-button-secondary-border-color: var(--c-cobalt-300);
+	/* The lede under a portal page's title: 15px, 8px under it (PtTickets). */
+	--nldesign-website-page-lede-font-size: 15px;
+	--nldesign-website-page-lede-gap: 8px;
 }

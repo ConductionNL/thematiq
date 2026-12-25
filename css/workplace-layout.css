@@ -5,14 +5,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * Loaded only while the workplace layout resolves to `light` (chosen by an
- * administrator or named in the active set's `layout` block). The top bar
- * becomes a sheet of the main background with the main text colour and a
- * hairline under it. It redeclares the variables Nextcloud and the NL Design
- * sheets already paint the header from, so no colour is written here and the
- * dark scheme needs no second block. A header token a set or administrator
- * has set still wins. The login page is left alone. It cannot redraw a logo
- * made for a coloured bar.
+ * Loaded only while the workplace layout resolves to `light`. The top bar
+ * takes the main background and text colour; no colour is written here.
  */
 :where(body:not(#body-login)) #header,
 :where(body:not(#body-login)) header#header {
@@ -36,19 +30,16 @@
 /*
  * The login watermark.
  *
- * A set may name an image in `--nldesign-login-watermark-image`: its emblem,
- * drawn large and faint in the bottom corner of the login page, behind the
- * login card. A set that names none gets `none`, so nothing is drawn. The
- * opacity is a token too, 0.07 unless the set says otherwise.
- *
- * `::before`, not `::after`: both are fixed and take no space, but the one
- * that comes first in the document is painted under the login card.
+ * A set names an image in `--nldesign-login-watermark-image`: its emblem,
+ * large and faint in the bottom corner, behind the login card (none = nothing
+ * drawn; opacity is a token, 0.07). `::before`, not `::after`: it comes first
+ * in the document, so it is painted under the card.
  */
 body#body-login::before {
 	content: '';
 	position: fixed;
-	/* NcLogin: 720px high, 90px past the right edge, 120px past the bottom,
-	 * on a 1440 by 900 window; a smaller window scales it by its short side. */
+	/* NcLogin: 720px high, 90px right, 120px down on 1440 by 900; smaller
+	 * windows scale it by the short side. */
 	--thematiq-watermark-height: var(
 		--nldesign-login-watermark-height,
 		min(720px, 80vmin)
@@ -71,23 +62,15 @@ body#body-login::before {
  * loaded with this sheet on every render that is not a user's page. */
 
 /*
- * THE TOP BAR (the DqHeader board).
- *
- * 68px high: Nextcloud sizes the bar AND the offset of everything under it
- * from `--header-height`, so the one variable moves both. The app grid
- * button is a 40px square on the workspace colour, controls' radius.
- * The search field is a 44px pill on the workspace colour with a hairline
- * edge and a regular-weight muted label; Nextcloud draws it as a translucent
- * dark bar with a bold label, which is the look of its coloured header.
- *
- * `--button-size` is what the library's icon-only button reads for its
- * width and minimum width, so the square is said through it.
+ * THE TOP BAR (DqHeader board). 68px: Nextcloud sizes the bar and the
+ * offset under it from `--header-height`. The app grid is a 40px square
+ * (`--button-size`), the search a 44px pill with a hairline and a muted
+ * label, on the workspace colour; a coloured bar sets --thematiq-bar-*.
  */
 body:not(#body-login) {
 	--tq-row: 34px;
 	--header-height: 68px;
-	/* Nextcloud works out the page height once, at the root, from its own
-	 * 50px bar; with the taller bar the page would run 18px past the window. */
+	/* Nextcloud sizes the page from its own 50px bar; the taller bar needs this. */
 	--body-height: calc(
 		100% - env(safe-area-inset-bottom) - var(--header-height) -
 			var(--body-container-margin)
@@ -105,24 +88,31 @@ body:not(#body-login) {
 	margin-inline: 4px;
 	border-radius: var(--border-radius-element) !important;
 	background-color: var(
-		--nldesign-component-content-surface-background-color,
-		var(--color-background-hover)
+		--thematiq-bar-control-background,
+		var(
+			--nldesign-component-content-surface-background-color,
+			var(--color-background-hover)
+		)
 	) !important;
 }
 
 :where(body:not(#body-login)) #header .unified-search-menu .header-menu__trigger,
 :where(body:not(#body-login)) #header .unified-search-menu button,
 :where(body:not(#body-login)) #header .unified-search__button {
-	height: 44px !important;
-	min-height: 44px !important;
+	height: var(--thematiq-bar-field-height, 44px) !important;
+	min-height: var(--thematiq-bar-field-height, 44px) !important;
 	max-width: 560px !important;
-	border: 1px solid var(--color-border-maxcontrast) !important;
-	border-radius: 22px !important;
+	border: 1px solid
+		var(--thematiq-bar-field-border, var(--color-border-maxcontrast)) !important;
+	border-radius: var(--thematiq-bar-field-radius, 22px) !important;
 	background-color: var(
-		--nldesign-component-content-surface-background-color,
-		var(--color-background-hover)
+		--thematiq-bar-field,
+		var(
+			--nldesign-component-content-surface-background-color,
+			var(--color-background-hover)
+		)
 	) !important;
-	color: var(--color-text-maxcontrast) !important;
+	color: var(--thematiq-bar-muted, var(--color-text-maxcontrast)) !important;
 	font-weight: 400 !important;
 }
 
@@ -146,19 +136,8 @@ body:not(#body-login) {
 /*
  * THE STANDARD APPS: CARDS ON THE SURFACE (the DqTokens board;
  * openspec/changes/workplace-layout-standard-apps/specs/workplace-layout/spec.md).
- *
- * The workplace is a grey surface with white cards on it: the container
- * radius, a hairline, the cards' shadow colour. The NL Design sheet gives the
- * dashboard's panels the controls' radius and the page title size; here they
- * take the container radius and the card title size
- * (`--nldesign-component-heading-3-font-size`, 18px on Zuiddrecht). The Files
- * list becomes one card: the shared sheet paints its sticky header and footer
- * rows and the README block with the SURFACE colour so they do not show as
- * strips on it (thematiq#1061); inside a card they take the card's own
- * background again, from selectors that outrank the shared ones by one class.
- * The settings sections, the personal settings block and the profile section
- * are cards too. The theme picker's token set select is 44px high, the
- * height of the workplace's controls.
+ * A grey surface with white cards; the Files list is one card, its sticky rows
+ * and README block take the card's background again (thematiq#1061).
  */
 :where(body:not(#body-login)) #content.app-dashboard .panel {
 	border: 1px solid var(--color-border) !important;
@@ -181,25 +160,16 @@ body:not(#body-login) {
 	color: var(--color-main-text) !important;
 }
 
-/* The greeting stands on Nextcloud's page ground, not on a card, so it reads
- * Nextcloud's own pairing for that ground: black on a light background, white
- * on a dark one. Main text here measured 2.92:1 on an install whose background
- * is still Nextcloud's default blue (rendered-surface-contrast, rijkshuisstijl;
- * decision in COORDINATOR-QUEUE 4 Dec). The panel titles keep main text: they
- * sit on the white cards. */
+/* The greeting stands on the page ground, so it reads Nextcloud's pairing for
+ * that ground (black on light, white on dark): main text measured 2.92:1 on the
+ * default blue. Panel titles keep main text, on the white cards. */
 :where(body:not(#body-login)) #content.app-dashboard #app-dashboard > h2 {
 	color: var(--color-background-plain-text, var(--color-main-text)) !important;
 }
 
-/* The content panel's ground, one rule for every app (REVIEW-THEMATIQ 15,
- * same shell on every page): the panel is the scheme's main background,
- * read from the body so an app that redeclares `--color-main-background`
- * locally does not move it. Dashboard canvases stay on the page ground: core
- * Dashboard (the design system's transparent panel) and a Conduction app that
- * asks nextcloud-vue for the page ground (`.cn-app-root--page-ground`). The
- * settings pages are card canvases too: every admin and personal settings
- * board (TqTheming and the other Tq boards) draws its cards on the page
- * ground, so `.app-settings` keeps it. No app sheet sets the ground any more.
+/* The content panel's ground, one rule for every app: the scheme's main
+ * background, read from the body so an app's own `--color-main-background`
+ * does not move it. Dashboard canvases and `.app-settings` keep the page ground.
  * @spec openspec/specs/workplace-layout/spec.md#requirement-every-app-s-content-panel-has-one-ground */
 :where(body:not(#body-login))
 	:is(#content, #content-vue):not(.app-dashboard):not(.app-settings)
@@ -210,10 +180,8 @@ body:not(#body-login) {
 	) !important;
 }
 
-/* The sidebar, one width and one inner padding for every app (REVIEW-THEMATIQ 10, same shell on
- * every page): 400px with a hairline at its start, the header text 16px in from the edge with room
- * for its actions at the end, the subtitle 13px muted, a tab's content 16px in. The ids outrank the
- * board look's index sidebar in nextcloud-vue, so a Conduction index page gets the same panel.
+/* The sidebar, one width and padding for every app: 400px, a hairline at its
+ * start, header and tab content 16px in. The ids outrank nextcloud-vue's.
  * @spec openspec/specs/workplace-layout/spec.md#requirement-every-app-s-sidebar-has-one-width */
 :where(body:not(#body-login)) :is(#content, #content-vue) #app-sidebar-vue {
 	--app-sidebar-width: var(--thematiq-sidebar-width, 400px);
@@ -378,26 +346,19 @@ body:not(#body-login) {
 
 /*
  * EVERY APP'S STANDARD STRUCTURES (openspec/changes/archive/2026-11-29-same-shell-every-page).
- *
- * No thematiq page differs from another: what the boards draw on Nextcloud's
- * standard structures (MlNav, ClNav, TbNav, MlThreadList, TbCard, MlInbox)
- * holds in every app, Conduction's own included. Every rule starts at the
- * content element and names only structural ids and @nextcloud/vue classes,
- * never an app; the legacy `#app-navigation` is left alone. What one app alone
- * has stays in its sheet under css/workplace-apps/. No colour is written. The
- * selected navigation entry follows the administrator's entry style
- * (navigation-active-soft.css).
+ * No thematiq page differs from another: every rule starts at the content
+ * element and names only structural ids and @nextcloud/vue classes, never an
+ * app (one app's own rules stay in css/workplace-apps/). No colour is written.
  */
 
-/* js/workplace-apps.js acts only while this sheet is on the page. */
+/* js/workplace-apps.js needs this. */
 :root {
 	--thematiq-light-layout: 1;
 }
 
 :where(body:not(#body-login)) :is(#content, #content-vue) {
-	/* The navigation (REQ-TQSS-001): rows of --tq-row (34px) in 14px, the
-	 * active label 600, a 16px icon, 10px gap, 1px between rows; a caption on
-	 * one line in 12px semibold muted capitals, its actions at the end. */
+	/* The navigation (REQ-TQSS-001): --tq-row rows in 14px, active label 600,
+	 * 16px icon, 10px gap; caption 12px semibold muted. */
 	& #app-navigation-vue {
 		& :is(.app-navigation-entry, .app-navigation-entry-link) {
 			min-height: var(--tq-row) !important;
@@ -412,24 +373,38 @@ body:not(#body-login) {
 		}
 
 		& .app-navigation-entry-link {
-			gap: 10px;
-			font-size: 14px;
-			font-weight: 400;
+			gap: var(--thematiq-nav-gap, 10px);
+			font-size: var(--thematiq-nav-font-size, 14px);
+			font-weight: var(--thematiq-nav-font-weight, 400);
 		}
 
 		& .app-navigation-entry-icon {
 			width: 16px;
 			min-width: 16px;
+			color: var(--thematiq-nav-icon-color, inherit);
 		}
 
 		& .app-navigation-entry__name {
-			font-size: 14px;
-			font-weight: 400;
-			line-height: var(--tq-row);
+			font-size: var(
+				--thematiq-nav-name-font-size,
+				var(--thematiq-nav-font-size, 14px)
+			);
+			font-weight: var(--thematiq-nav-font-weight, 400);
+			line-height: var(
+				--thematiq-nav-name-row,
+				var(--thematiq-nav-row, var(--tq-row))
+			);
+		}
+
+		& .app-navigation-entry.active {
+			border-radius: var(
+				--thematiq-nav-active-radius,
+				var(--thematiq-nav-radius, var(--border-radius-element, 8px))
+			);
 		}
 
 		& .app-navigation-entry.active .app-navigation-entry__name {
-			font-weight: 600;
+			font-weight: var(--thematiq-nav-active-weight, 600);
 		}
 
 		& .app-navigation-entry-wrapper + .app-navigation-entry-wrapper {
@@ -449,10 +424,7 @@ body:not(#body-login) {
 			padding: 0 !important;
 		}
 
-		/* A caption sits 18px under the list above it, in every app (Calendar
-		 * wraps each caption in its own list, so Nextcloud's
-		 * `:not(:first-child)` spacing never reaches it); only a caption that
-		 * opens the navigation starts at its top. */
+		/* A caption sits 18px under the list above it, except the first. */
 		& .app-navigation-caption {
 			display: flex !important;
 			flex-wrap: nowrap;
@@ -463,7 +435,8 @@ body:not(#body-login) {
 
 		&
 			:is(.app-navigation__body, .app-navigation-list)
-			> .app-navigation-caption:first-child {
+			> .app-navigation-caption:first-child,
+		& .app-navigation-list__highlight + .app-navigation-caption {
 			margin-top: 0;
 		}
 
@@ -652,19 +625,114 @@ body:not(#body-login) {
 	}
 }
 
+/* `--thematiq-nav-icon-fixed: 1`: a square icon of the size token. */
+@container style(--thematiq-nav-icon-fixed: 1) {
+	:where(body:not(#body-login))
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.app-navigation-entry-icon {
+		flex: 0 0 var(--thematiq-nav-icon-size);
+		width: var(--thematiq-nav-icon-size) !important;
+		min-width: var(--thematiq-nav-icon-size) !important;
+		height: auto;
+
+		& svg {
+			width: var(--thematiq-nav-icon-size);
+			height: var(--thematiq-nav-icon-size);
+		}
+	}
+}
+
+/* `--thematiq-nav-link-fixed: 1`: entry gap, inset and size from tokens. */
+@container style(--thematiq-nav-link-fixed: 1) {
+	:where(body:not(#body-login))
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.app-navigation-entry-link {
+		gap: var(--thematiq-nav-gap, 10px);
+		padding-inline: var(--thematiq-nav-inset, 0) 0 !important;
+		font-size: var(--thematiq-nav-font-size, 14px) !important;
+	}
+}
+
+/* `--thematiq-nav-gap-fixed: 1`: the gap beats Deck's. */
+@container style(--thematiq-nav-gap-fixed: 1) {
+	:where(body:not(#body-login))
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.app-navigation-entry-link {
+		gap: var(--thematiq-nav-gap, 10px) !important;
+	}
+}
+
+/* `--thematiq-nav-entry-fixed: 1`: entry height; `-square: 1`: no corner. */
+@container style(--thematiq-nav-entry-fixed: 1) {
+	:where(body:not(#body-login))
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		:is(.app-navigation-entry, .app-navigation-entry-link) {
+		height: var(--thematiq-nav-entry-height) !important;
+		min-height: var(--thematiq-nav-entry-height) !important;
+	}
+}
+
+@container style(--thematiq-nav-entry-square: 1) {
+	:where(body:not(#body-login))
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		:is(.app-navigation-entry, .app-navigation-entry-link) {
+		border-radius: 0 !important;
+	}
+}
+
+/* `--thematiq-nav-column-fixed: 1`: column inset, gap, entry parts. */
+@container style(--thematiq-nav-column-fixed: 1) {
+	:where(body:not(#body-login)) :is(#content, #content-vue) #app-navigation-vue {
+		--app-navigation-padding: 0px;
+
+		box-sizing: border-box;
+		gap: var(--thematiq-nav-column-gap, 20px);
+		padding: 20px 14px;
+
+		& :is(.app-navigation__search, .app-navigation__body, .app-navigation-list) {
+			padding: 0 !important;
+		}
+
+		& .app-navigation-list {
+			gap: 2px;
+		}
+
+		& :is(.app-navigation__search, .app-navigation__body):empty {
+			display: none;
+		}
+
+		& .cn-app-nav__primary-action,
+		& .app-navigation-entry__name {
+			padding: 0;
+		}
+
+		& .app-navigation-caption {
+			flex-shrink: 0;
+			height: auto !important;
+			padding: 0 10px 4px;
+		}
+
+		& .app-navigation-entry__utils {
+			margin: 0 !important;
+			padding: 0 10px 0 0 !important;
+		}
+
+		& .app-navigation-entry__counter-wrapper {
+			margin: 0 !important;
+			padding: 0 !important;
+		}
+	}
+}
+
 /*
- * The navigation rail, one mechanism (REQ-TQSS-004). Whether an app's
- * navigation folds is the app's own choice, declared, never a list of app
- * names here: an app that declares `--thematiq-nav-fold: sidebar` (on :root
- * from its sheet, or on the body) folds while its sidebar is open, by the
- * rule below; an app sheet may instead set `--thematiq-rail: 1` on its
- * content element in another state its board folds (Mail: a conversation is
- * open). An app that declares nothing keeps its full navigation. From 1024px the
- * navigation keeps a 64px column and its list lies over the content, folded
- * to icons with a small label under each. Focus or an open menu unfolds it at
- * once, the pointer after 200ms (at once with reduced motion): a registered
- * property the folded rules query, as a hover delay is no selector. Without
- * style queries the column stays unfolded.
+ * The navigation rail (REQ-TQSS-004), folded by the app's own choice
+ * (`--thematiq-nav-fold: sidebar`, or `--thematiq-rail: 1`): a 64px column of
+ * icons from 1024px; focus unfolds at once, the pointer after 200ms.
  */
 @property --thematiq-rail {
 	syntax: '<integer>';
@@ -728,7 +796,7 @@ body:not(#body-login) {
 			position: absolute;
 			inset-block: 0;
 			inset-inline-start: 0;
-			width: 264px;
+			width: var(--thematiq-app-navigation-width, 264px);
 			border-inline-end: 1px solid var(--color-border);
 			background-color: var(--color-main-background);
 			box-shadow: 0 4px 16px var(--color-box-shadow);
@@ -831,15 +899,8 @@ body:not(#body-login) {
 /* The keyboard ring of the light workplace
  * (openspec/specs/zuiddrecht-token-set/spec.md).
  *
- * A set that names its ring colour in --nldesign-color-focus-ring (Zuiddrecht:
- * the action blue, as DqTokens draws it) gets a 2px solid ring in it on every
- * control with keyboard focus. Any other set keeps the ring it draws today:
- * the opaque focus colour the design system derives on the focused element
- * (--nldesign-focus-ring-color, css/systems/nldesign/theme.css), and else
- * Nextcloud's own ring in the main text colour. Only the outline's colour and
- * width are set here, so the offset and halo of the system stay as they are.
- * The selectors match theme.css, NcButton's included, so this later sheet wins
- * at the same specificity. No colour is written here. */
+ * A set naming --nldesign-color-focus-ring gets a 2px ring in it on every
+ * focused control; others keep theirs. Matches theme.css, so this wins. */
 :where(body:not(#body-login)) *:focus-visible,
 body .button-vue.button-vue:focus-visible {
 	outline: 2px solid

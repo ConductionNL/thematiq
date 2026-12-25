@@ -62,6 +62,15 @@ function ending(selectorEnd) {
 }
 
 describe('Tables sheet', () => {
+	it('draws a navigation entry actions trigger as a 40px square over the shared 34px', () => {
+		const trigger = declarations(
+			'.app-navigation-entry__utils .action-item .button-vue',
+		)
+		expect(trigger.width).toBe('40px !important')
+		expect(trigger.height).toBe('40px !important')
+		expect(trigger['min-height']).toBe('40px !important')
+	})
+
 	it('draws the table entries at 44px over the shared 34px', () => {
 		const entry = ending(
 			"li[data-cy='navigationContextItem']) > .app-navigation-entry",
@@ -193,7 +202,7 @@ describe('Tables sheet', () => {
 	it('keeps the phone navigation toggle on screen: the closed column hides by its own 264px', () => {
 		expect(
 			ending('.app-tables .app-navigation--closed')['margin-inline-start'],
-		).toBe('-264px')
+		).toBe('calc(-1 * var(--thematiq-app-navigation-width, 264px))')
 		expect(
 			ending('.app-navigation--closed .app-navigation-toggle-wrapper')
 				.transform,

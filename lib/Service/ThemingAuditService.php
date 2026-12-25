@@ -25,7 +25,6 @@ use OCA\Thematiq\AppInfo\Application;
 use OCA\Thematiq\Kernel\Contracts\ThemingAuditServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\AppData\IAppDataFactory;
-use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IConfig;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -61,34 +60,6 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/theming-audit/spec.md#requirement-jsonl-appdata-storage-with-capped-rotation
  */
 class ThemingAuditService implements ThemingAuditServiceInterface {
-
-	/**
-	 * The appdata folder name holding the audit trail.
-	 *
-	 * @var string
-	 */
-	private const FOLDER_NAME = 'audit';
-
-	/**
-	 * The current audit log file name.
-	 *
-	 * @var string
-	 */
-	private const FILE_NAME = 'audit.jsonl';
-
-	/**
-	 * The single rotated generation file name.
-	 *
-	 * @var string
-	 */
-	private const ROTATED_NAME = 'audit.jsonl.1';
-
-	/**
-	 * Rotation threshold in bytes (1 MB).
-	 *
-	 * @var int
-	 */
-	private const MAX_BYTES = 1048576;
 
 	/**
 	 * The IConfig app value key for the monotonic entry counter.
@@ -158,19 +129,18 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 	private const NO_VERSION = ['custom_css_rejected'];
 
 	/**
-	 * Context keys that are never copied verbatim into the persisted entry —
-	 * they are either consumed to build 'old'/'new' or feed tokenSetVersion.
+	 * Builds the entry of one log() call.
 	 *
-	 * @var array<int, string>
+	 * @var AuditEntryBuilder
 	 */
-	private const RESERVED_CONTEXT_KEYS = [
-		'old',
-		'new',
-		'oldIsCss',
-		'newIsCss',
-		'contentHash',
-		'tokenSetVersion',
-	];
+	private AuditEntryBuilder $entries;
+
+	/**
+	 * The audit file pair in appdata.
+	 *
+	 * @var AuditLogStore
+	 */
+	private AuditLogStore $store;
 
 	/**
 	 * Constructor.
@@ -183,13 +153,15 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 	 * @param ThemeVersionService $versionService Keeps the configuration after each change (theme-versions spec).
 	 */
 	public function __construct(
-		private readonly IAppDataFactory $appDataFactory,
+		IAppDataFactory $appDataFactory,
 		private readonly IConfig $config,
 		private readonly IUserSession $userSession,
-		private readonly ITimeFactory $timeFactory,
+		ITimeFactory $timeFactory,
 		private readonly LoggerInterface $logger,
 		private readonly ThemeVersionService $versionService,
 	) {
+		$this->entries = new AuditEntryBuilder(timeFactory: $timeFactory, config: $config);
+		$this->store = new AuditLogStore(appDataFactory: $appDataFactory);
 	}//end __construct()
 
 	/**
@@ -237,7 +209,8 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 			return;
 		}
 
-		$entry = $this->withVersion(entry: $this->buildEntry(action: $action, context: $context), action: $action);
+		$head  = ['actor' => $this->resolveActor(), 'action' => $action];
+		$entry = $this->withVersion(entry: $this->entries->build(head: $head, context: $context), action: $action);
 		$this->persist(entry: $entry, action: $action);
 	}//end log()
 
@@ -259,20 +232,33 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 			return $entry;
 		}
 
+		$versionId = $this->keptVersion(action: $action, actor: (string)$entry['actor']);
+		if ($versionId !== null) {
+			$entry['versionId'] = $versionId;
+		}
+
+		return $entry;
+	}//end withVersion()
+
+	/**
+	 * Keep a version for the action; a failure is logged and leaves the entry without one.
+	 *
+	 * @param string $action The audited action.
+	 * @param string $actor Who did it.
+	 *
+	 * @return string|null The version id, or null when none was kept.
+	 */
+	private function keptVersion(string $action, string $actor): ?string {
 		try {
-			$versionId = $this->versionService->capture(auditAction: $action, actor: (string)$entry['actor']);
-			if ($versionId !== null) {
-				$entry['versionId'] = $versionId;
-			}
+			return $this->versionService->capture(auditAction: $action, actor: $actor);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'nldesign audit: no version was kept for action "{action}": {message}',
 				['action' => $action, 'message' => $e->getMessage()]
 			);
+			return null;
 		}
-
-		return $entry;
-	}//end withVersion()
+	}//end keptVersion()
 
 	/**
 	 * Append the entry as one JSON line and count it; a failure is logged, never thrown.
@@ -307,7 +293,7 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 	 * @return void
 	 */
 	private function appendAndCount(string $line): void {
-		$this->appendLine(line: $line);
+		$this->store->append(line: $line);
 
 		$total = ((int)$this->config->getAppValue(Application::APP_ID, self::COUNTER_KEY, '0') + 1);
 		$this->config->setAppValue(Application::APP_ID, self::COUNTER_KEY, (string)$total);
@@ -327,27 +313,28 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-jsonl-appdata-storage-with-capped-rotation
 	 */
 	public function getRecent(int $limit): array {
-		$capped = $limit;
-		if ($capped < 0) {
-			$capped = 0;
-		}
+		$capped = max(0, $limit);
+		$chronological = $this->chronological();
 
+		// Oldest-first overall, reversed for the newest-first contract.
+		return array_slice(array_reverse($chronological), 0, $capped);
+	}//end getRecent()
+
+	/**
+	 * Every entry, oldest first: the rotated generation precedes the current file.
+	 *
+	 * @return array<int, array<string, mixed>> The entries; none when the files cannot be read.
+	 */
+	private function chronological(): array {
 		try {
-			$folder = $this->getAuditFolder();
-			$rotated = $this->parseLines(raw: $this->readRaw(folder: $folder, name: self::ROTATED_NAME));
-			$current = $this->parseLines(raw: $this->readRaw(folder: $folder, name: self::FILE_NAME));
+			[$rotatedRaw, $currentRaw] = $this->store->read();
+
+			return array_merge($this->parseLines(raw: $rotatedRaw), $this->parseLines(raw: $currentRaw));
 		} catch (\Throwable $e) {
 			$this->logger->warning('nldesign audit: failed to read entries: {message}', ['message' => $e->getMessage()]);
 			return [];
 		}
-
-		// Oldest-first overall (rotated generation precedes the current file),
-		// then reversed for the newest-first contract.
-		$chronological = array_merge($rotated, $current);
-		$newestFirst = array_reverse($chronological);
-
-		return array_slice($newestFirst, 0, $capped);
-	}//end getRecent()
+	}//end chronological()
 
 	/**
 	 * Export the full retained log as raw JSONL, oldest first.
@@ -362,71 +349,12 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 	 */
 	public function exportAll(): string {
 		try {
-			$folder = $this->getAuditFolder();
-
-			return $this->readRaw(folder: $folder, name: self::ROTATED_NAME) . $this->readRaw(folder: $folder, name: self::FILE_NAME);
+			return implode('', $this->store->read());
 		} catch (\Throwable $e) {
 			$this->logger->warning('nldesign audit: failed to export entries: {message}', ['message' => $e->getMessage()]);
 			return '';
 		}
 	}//end exportAll()
-
-	/**
-	 * Build the entry array for one log() call (before JSON encoding).
-	 *
-	 * @param string $action The validated action.
-	 * @param array<string, mixed> $context The caller-supplied context.
-	 *
-	 * @return array<string, mixed> The entry.
-	 */
-	private function buildEntry(string $action, array $context): array {
-		$entry = [
-			'ts' => gmdate('Y-m-d\TH:i:s\Z', $this->timeFactory->getTime()),
-			'actor' => $this->resolveActor(),
-			'action' => $action,
-		];
-
-		$entry = array_merge($entry, $this->valueSummaries(context: $context), $this->copiedContext(context: $context));
-
-		$entry['tokenSetVersion'] = $this->resolveTokenSetVersion(context: $context);
-
-		return $entry;
-	}//end buildEntry()
-
-	/**
-	 * The summaries of the old and new value, and the changed identities when both are plain arrays.
-	 *
-	 * @param array<string, mixed> $context The caller-supplied context.
-	 *
-	 * @return array<string, mixed> The `old`, `new` and, where owed, `changed` keys.
-	 */
-	private function valueSummaries(array $context): array {
-		$oldRaw = ($context['old'] ?? null);
-		$newRaw = ($context['new'] ?? null);
-		$oldIsCss = (($context['oldIsCss'] ?? false) === true);
-		$newIsCss = (($context['newIsCss'] ?? false) === true);
-
-		$summaries = [
-			'old' => $this->summarizeValue(value: $oldRaw, isCss: $oldIsCss),
-			'new' => $this->summarizeValue(value: $newRaw, isCss: $newIsCss),
-		];
-		if (is_array($oldRaw) === true && is_array($newRaw) === true && $oldIsCss === false && $newIsCss === false) {
-			$summaries['changed'] = (new AuditArrayDiff())->changed(old: $oldRaw, new: $newRaw);
-		}
-
-		return $summaries;
-	}//end valueSummaries()
-
-	/**
-	 * The context keys that are copied into the entry as given.
-	 *
-	 * @param array<string, mixed> $context The caller-supplied context.
-	 *
-	 * @return array<string, mixed> The context without the reserved keys.
-	 */
-	private function copiedContext(array $context): array {
-		return array_diff_key($context, array_flip(self::RESERVED_CONTEXT_KEYS));
-	}//end copiedContext()
 
 	/**
 	 * Resolve the acting identity: session uid, else `cli` for occ/CLI
@@ -461,51 +389,6 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 	}//end isRunningInCli()
 
 	/**
-	 * Resolve `tokenSetVersion`: an explicit context override, else the app's
-	 * `installed_version`, with a `contentHash` (custom-* sets) appended.
-	 *
-	 * @param array<string, mixed> $context The log() context.
-	 *
-	 * @return string The resolved version string.
-	 */
-	private function resolveTokenSetVersion(array $context): string {
-		$version = $context['tokenSetVersion'] ?? null;
-		if (is_string($version) === false || $version === '') {
-			$version = (string)$this->config->getAppValue(Application::APP_ID, 'installed_version', '0.0.0');
-		}
-
-		$contentHash = ($context['contentHash'] ?? null);
-		if (is_string($contentHash) === true && $contentHash !== '') {
-			$version .= '+' . $contentHash;
-		}
-
-		return $version;
-	}//end resolveTokenSetVersion()
-
-	/**
-	 * Summarize a value per the entry's value-summary rules.
-	 *
-	 * @param mixed $value The raw value.
-	 * @param bool $isCss Whether the value is a raw CSS payload to be hashed.
-	 *
-	 * @return mixed The verbatim scalar, a CSS hash+size map, or an array count map.
-	 */
-	private function summarizeValue(mixed $value, bool $isCss): mixed {
-		if ($isCss === true && is_string($value) === true) {
-			return [
-				'hash' => 'sha256:' . substr(hash(algo: 'sha256', data: $value), 0, 12),
-				'bytes' => strlen($value),
-			];
-		}
-
-		if (is_array($value) === true) {
-			return ['count' => count($value)];
-		}
-
-		return $value;
-	}//end summarizeValue()
-
-	/**
 	 * Parse a raw JSONL blob into an ordered list of entry arrays, skipping
 	 * any malformed line rather than failing the whole read.
 	 *
@@ -528,77 +411,4 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 
 		return $entries;
 	}//end parseLines()
-
-	/**
-	 * Append one JSON line to `audit.jsonl`, rotating when the result exceeds
-	 * the size cap.
-	 *
-	 * @param string $line The JSON-encoded entry (without trailing newline).
-	 *
-	 * @return void
-	 *
-	 * @throws \Throwable Any appdata failure — caught by the caller (log()).
-	 *
-	 * @spec openspec/specs/theming-audit/spec.md#requirement-an-audit-entry-cannot-be-edited-or-deleted
-	 */
-	private function appendLine(string $line): void {
-		$folder = $this->getAuditFolder();
-		$current = $this->readRaw(folder: $folder, name: self::FILE_NAME);
-		$updated = $current . $line . "\n";
-
-		if (strlen($updated) > self::MAX_BYTES) {
-			// The full (overflowing) content becomes the single rotated
-			// generation; the current file starts fresh and empty.
-			$this->writeRaw(folder: $folder, name: self::ROTATED_NAME, content: $updated);
-			$this->writeRaw(folder: $folder, name: self::FILE_NAME, content: '');
-			return;
-		}
-
-		$this->writeRaw(folder: $folder, name: self::FILE_NAME, content: $updated);
-	}//end appendLine()
-
-	/**
-	 * Get (creating if needed) the `audit` appdata folder.
-	 *
-	 * @return ISimpleFolder The audit folder.
-	 *
-	 * @throws \Throwable Any appdata failure.
-	 */
-	private function getAuditFolder(): ISimpleFolder {
-		return (new AppDataFolder())->open(appData: $this->appDataFactory->get(Application::APP_ID), name: self::FOLDER_NAME);
-	}//end getAuditFolder()
-
-	/**
-	 * Read a file's content, or an empty string when it does not exist.
-	 *
-	 * @param ISimpleFolder $folder The audit folder.
-	 * @param string $name The file name.
-	 *
-	 * @return string The file content (empty when absent).
-	 */
-	private function readRaw(ISimpleFolder $folder, string $name): string {
-		if ($folder->fileExists($name) === false) {
-			return '';
-		}
-
-		return $folder->getFile($name)->getContent();
-	}//end readRaw()
-
-	/**
-	 * Write (creating or overwriting) a file's full content.
-	 *
-	 * @param ISimpleFolder $folder The audit folder.
-	 * @param string $name The file name.
-	 * @param string $content The full content to persist.
-	 *
-	 * @return void
-	 */
-	private function writeRaw(ISimpleFolder $folder, string $name, string $content): void {
-		if ($folder->fileExists($name) === true) {
-			$folder->getFile($name)->putContent($content);
-			return;
-		}
-
-		$folder->newFile($name, $content);
-	}//end writeRaw()
 }//end class

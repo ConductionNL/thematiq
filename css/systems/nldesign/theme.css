@@ -1378,9 +1378,45 @@ button:not(.action-button):not(.cn-look-board *),
 	border: var(--thematiq-dialog-border, 0 none);
 }
 
+/* The backdrop as a layer instead of a fill: `--thematiq-dialog-backdrop-layer`
+ * names its colour and `--thematiq-dialog-backdrop-layer-opacity` its
+ * opacity. Without the token the layer is transparent: no set changes.
+ * z-index -1 keeps the layer on the mask's own ground (the mask is a
+ * stacking context, z-index 9998), under the dialog and the viewer's
+ * header bar, so no set needs to lift the wrapper above it. */
+.modal-mask::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: var(--thematiq-dialog-backdrop-layer, transparent);
+	opacity: var(--thematiq-dialog-backdrop-layer-opacity, 1);
+	pointer-events: none;
+}
+
 :root body .dialog__actions {
 	gap: var(--thematiq-dialog-actions-gap, 6px);
 	padding-inline: var(--thematiq-dialog-actions-padding-inline, 0 12px);
+	border-top: var(--thematiq-dialog-actions-border-top, 0 none);
+	padding-block: var(--thematiq-dialog-actions-padding-block, 0);
+}
+
+/* The dialog title: padding, size, line height and tracking as tokens.
+ * Defaults are the library's own (no padding, 21px, one clickable area). */
+:root body .dialog__name {
+	padding: var(--thematiq-dialog-name-padding, 0);
+	font-size: var(--thematiq-dialog-name-font-size, 21px);
+	line-height: var(
+		--thematiq-dialog-name-line-height,
+		var(--default-clickable-area)
+	);
+	letter-spacing: var(--thematiq-dialog-name-letter-spacing, normal);
+}
+
+@media (max-width: 719px) {
+	:root body .dialog__actions {
+		flex-direction: var(--thematiq-dialog-actions-direction-narrow, row);
+	}
 }
 
 .app-navigation-entry {

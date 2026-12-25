@@ -27,7 +27,6 @@ use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
-use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IL10N;
@@ -39,6 +38,8 @@ use OCP\IRequest;
  * @spec openspec/specs/mobile-logo-and-touch-icon/spec.md#requirement-an-administrator-sets-a-mobile-logo-and-a-touch-icon
  */
 class WorkspaceIconController extends Controller {
+
+	use ImageResponseTrait;
 
 	/**
 	 * Constructor.
@@ -89,13 +90,8 @@ class WorkspaceIconController extends Controller {
 		}
 
 		try {
-			return new JSONResponse(
-				$this->icons->store(
-					kind: $kind,
-					bytes: (string)file_get_contents($file['tmp_name']),
-					name: (string)($file['name'] ?? ''),
-				)
-			);
+			$bytes = (string)file_get_contents($file['tmp_name']);
+			return new JSONResponse($this->icons->store(kind: $kind, bytes: $bytes, name: (string)($file['name'] ?? '')));
 		} catch (AppBrandException $e) {
 			return $this->refused(exception: $e, kind: $kind);
 		}
@@ -137,17 +133,7 @@ class WorkspaceIconController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 480, period: 60)]
 	public function show(string $kind): Response {
-		$image = $this->icons->read(kind: $kind);
-		if ($image === null) {
-			return new Response(Http::STATUS_NOT_FOUND);
-		}
-
-		$response = new DataDisplayResponse($image['bytes'], Http::STATUS_OK, ['Content-Type' => $image['mime']]);
-		$response->addHeader('X-Content-Type-Options', 'nosniff');
-		$response->addHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src data:");
-		$response->addHeader('Cache-Control', 'public, max-age=86400');
-
-		return $response;
+		return $this->imageResponse(image: $this->icons->read(kind: $kind), cacheControl: 'public, max-age=86400');
 	}//end show()
 
 	/**

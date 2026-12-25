@@ -144,21 +144,9 @@ class EnvironmentMarkerService {
 			return null;
 		}
 
-		$labels = [
-			'development' => [$this->l10n->t('Development environment'), $this->l10n->t('[Development]')],
-			'test' => [$this->l10n->t('Test environment'), $this->l10n->t('[Test]')],
-			'acceptance' => [$this->l10n->t('Acceptance environment'), $this->l10n->t('[Acceptance]')],
-		];
-
+		$labels = $this->knownLabels();
 		if (isset($labels[$environment]) === false) {
-			$this->logUnknownOnce(environment: $environment);
-
-			return [
-				'environment' => $environment,
-				'style' => 'test',
-				'label' => $this->l10n->t('Unknown environment'),
-				'short' => $this->l10n->t('[Unknown]'),
-			];
+			return $this->unknownMarker(environment: $environment);
 		}
 
 		return [
@@ -168,6 +156,41 @@ class EnvironmentMarkerService {
 			'short' => $labels[$environment][1],
 		];
 	}//end resolve()
+
+	/**
+	 * The long and short label of each allowed environment.
+	 *
+	 * @return array<string, array{0: string, 1: string}> Label and short label by environment.
+	 *
+	 * @spec openspec/specs/environment-marker/spec.md
+	 */
+	private function knownLabels(): array {
+		return [
+			'development' => [$this->l10n->t('Development environment'), $this->l10n->t('[Development]')],
+			'test' => [$this->l10n->t('Test environment'), $this->l10n->t('[Test]')],
+			'acceptance' => [$this->l10n->t('Acceptance environment'), $this->l10n->t('[Acceptance]')],
+		];
+	}//end knownLabels()
+
+	/**
+	 * The marker for a value outside the allowed list: test styling, logged once.
+	 *
+	 * @param string $environment The declared value.
+	 *
+	 * @return array{environment: string, style: string, label: string, short: string} The marker.
+	 *
+	 * @spec openspec/specs/environment-marker/spec.md
+	 */
+	private function unknownMarker(string $environment): array {
+		$this->logUnknownOnce(environment: $environment);
+
+		return [
+			'environment' => $environment,
+			'style' => 'test',
+			'label' => $this->l10n->t('Unknown environment'),
+			'short' => $this->l10n->t('[Unknown]'),
+		];
+	}//end unknownMarker()
 
 	/**
 	 * Log an unknown environment value once, not on every render.

@@ -27,28 +27,32 @@ const body = (selectorPart) => {
 
 describe('kvk app menu rhythm', () => {
 	it('adds 4px under the title row', () => {
-		expect(
-			body('.app-menu__popover-base .thematiq-app-menu__title-row'),
-		).toMatch(/margin-block-end:\s*4px/)
+		expect(body(':root body:not(#body-login) .app-menu__popover-base')).toMatch(
+			/--thematiq-app-menu-title-row-end:\s*4px/,
+		)
 	})
 
 	it('puts 10px above the systems heading rule and 4px under it', () => {
-		const heading = body('.app-menu__popover-base .thematiq-app-menu__heading')
-		expect(heading).toMatch(/margin-block:\s*10px 4px/)
-		expect(heading).toMatch(/padding-block-start:\s*14px/)
+		const panel = body(':root body:not(#body-login) .app-menu__popover-base')
+		expect(panel).toMatch(/--thematiq-app-menu-section-fixed:\s*1/)
+		expect(panel).toMatch(/--thematiq-app-menu-section-margin-start:\s*10px/)
+		expect(panel).toMatch(/--thematiq-app-menu-section-margin-end:\s*4px/)
+		expect(panel).toMatch(/--thematiq-app-menu-section-pad:\s*14px/)
+		expect(panel).toMatch(/--thematiq-app-menu-section-rule:\s*1px solid/)
 	})
 
 	it('puts 4px above the footer rule', () => {
-		expect(body('.app-menu__popover-base .thematiq-app-menu__footer')).toMatch(
-			/margin-block-start:\s*4px/,
+		expect(body(':root body:not(#body-login)')).toMatch(
+			/--thematiq-app-menu-footer-gap:\s*4px/,
 		)
 	})
 
 	it('sets the notes, the count and the settings link at the normal line height', () => {
-		const rule = body(
-			':is(.thematiq-app-menu__title-hint, .thematiq-app-menu__note, .thematiq-app-menu__count, .thematiq-app-menu__settings)',
+		const panel = body(':root body:not(#body-login) .app-menu__popover-base')
+		expect(panel).toMatch(/--thematiq-app-menu-note-leading:\s*normal/)
+		expect(body(':root body:not(#body-login)')).toMatch(
+			/--thematiq-app-menu-settings-leading:\s*normal/,
 		)
-		expect(rule).toMatch(/line-height:\s*normal/)
 	})
 })
 

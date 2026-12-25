@@ -45,7 +45,9 @@ describe('tasks.css', () => {
 	})
 
 	it('draws the navigation at 264px', () => {
-		expect(declarations('#app-navigation-vue')).toMatchObject({ width: '264px' })
+		expect(declarations('#app-navigation-vue')).toMatchObject({
+			width: 'var(--thematiq-app-navigation-width, 264px)',
+		})
 	})
 
 	it('draws the counters as the quiet pill, not the app colour', () => {
@@ -140,7 +142,8 @@ describe('tasks.css', () => {
 	it('centres the header controls and keeps the phone toggle on screen (TaPhone)', () => {
 		expect(declarations('.header')).toMatchObject({ 'align-items': 'center' })
 		expect(declarations('.app-navigation')).toMatchObject({
-			'--app-navigation-max-width': '264px',
+			'--app-navigation-max-width':
+				'var(--thematiq-app-navigation-width, 264px)',
 		})
 		expect(declarations('.app-navigation-toggle')).toMatchObject({
 			'--button-size': '44px',
@@ -148,6 +151,37 @@ describe('tasks.css', () => {
 		expect(SOURCE).toMatch(
 			/@media \(max-width: 1023px\)[\s\S]*\.task-body__icons \.date \{\s*display: none;/,
 		)
+	})
+
+	it("draws the add field's label or its placeholder, never both in one spot", () => {
+		const placeholderShown = []
+		const labelHeld = []
+		root.walkRules((rule) => {
+			for (const sel of rule.selectors) {
+				const decls = rule.nodes.filter((n) => n.type === 'decl')
+				const opaque = decls.some(
+					(d) => d.prop === 'opacity' && Number(d.value) > 0,
+				)
+				// at rest Nextcloud hides the placeholder; only a focused field may show it
+				if (
+					sel.includes('::placeholder')
+					&& opaque
+					&& !/:focus::placeholder/.test(sel)
+				)
+					placeholderShown.push(sel)
+				// a label pinned to the centre line must stop there once Nextcloud floats it
+				if (
+					/\.input-field__label\s*$/.test(sel)
+					&& decls.some((d) => ['top', 'transform'].includes(d.prop))
+					&& !/:placeholder-shown:not\(:focus\)\s*\+\s*\.input-field__label/.test(
+						sel,
+					)
+				)
+					labelHeld.push(sel)
+			}
+		})
+		expect(placeholderShown).toEqual([])
+		expect(labelHeld).toEqual([])
 	})
 
 	it('takes every colour from a token with a Nextcloud fallback', () => {

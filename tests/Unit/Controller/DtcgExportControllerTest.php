@@ -298,10 +298,13 @@ final class DtcgExportControllerTest extends TestCase {
 			)
 		);
 
-		$document = json_decode((string)json_encode($controller->export(id: 'custom-gemeente-voorbeeld')->getData()), true);
+		$response = $controller->export(id: 'custom-gemeente-voorbeeld');
+		$headers = (new \ReflectionProperty(\OCP\AppFramework\Http\Response::class, 'headers'))->getValue($response);
+		$document = json_decode((string)json_encode($response->getData()), true);
 		exec('rm -rf ' . escapeshellarg($dir));
 
 		$this->assertSame(expected: '#c8102e', actual: $document['nldesign']['color']['primary']['$value']['hex']);
 		$this->assertSame(expected: 'Gemeente Voorbeeld', actual: $document['$description']);
+		$this->assertSame(expected: 'attachment; filename="custom-gemeente-voorbeeld.tokens.json"', actual: $headers['Content-Disposition']);
 	}//end testExportsACustomSetFromTheStore()
 }//end class

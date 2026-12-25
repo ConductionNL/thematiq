@@ -55,11 +55,7 @@ final class DecodedJsonFile {
 	 * @spec openspec/specs/token-sets/spec.md
 	 */
 	public function read(string $path): ?array {
-		$content = false;
-		if (is_file($path) === true) {
-			$content = file_get_contents($path);
-		}
-
+		$content = self::contentOf(path: $path);
 		if ($content === false) {
 			return null;
 		}
@@ -69,17 +65,48 @@ final class DecodedJsonFile {
 			return self::$decoded[$path]['data'];
 		}
 
-		$data = (new CompiledJsonFile())->read(jsonPath: $path, hash: $hash);
-		if ($data === null) {
-			$data = json_decode($content, true);
-		}
-
-		if (is_array($data) === false) {
-			$data = null;
-		}
+		$data = $this->decode(path: $path, file: ['hash' => $hash, 'content' => $content]);
 
 		self::$decoded[$path] = ['hash' => $hash, 'data' => $data];
 
 		return $data;
 	}//end read()
+
+	/**
+	 * The file's bytes, or false when it is missing or unreadable.
+	 *
+	 * @param string $path The file path.
+	 *
+	 * @return string|false The content.
+	 *
+	 * @spec openspec/specs/token-sets/spec.md
+	 */
+	private static function contentOf(string $path): string|false {
+		if (is_file($path) === false) {
+			return false;
+		}
+
+		return file_get_contents($path);
+	}//end contentOf()
+
+	/**
+	 * Decode a file's content: from its compiled copy when one matches the hash, else as JSON.
+	 *
+	 * @param string $path The file path.
+	 * @param array{hash: string, content: string} $file The content and its hash.
+	 *
+	 * @return array<mixed>|null The decoded value, or null when it is not a JSON array or object.
+	 */
+	private function decode(string $path, array $file): ?array {
+		$data = (new CompiledJsonFile())->read(jsonPath: $path, hash: $file['hash']);
+		if ($data === null) {
+			$data = json_decode($file['content'], true);
+		}
+
+		if (is_array($data) === false) {
+			return null;
+		}
+
+		return $data;
+	}//end decode()
 }//end class

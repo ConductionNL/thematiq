@@ -311,32 +311,45 @@ class FontService {
 		$this->validator->validateCap(currentCount: count($manifest));
 
 		$id = self::ID_PREFIX . $slug;
-		$filename = $id . '.woff2';
-		$folder = $this->getFolder();
-
-		if (isset($manifest[$id]) === true || $folder->fileExists($filename) === true) {
-			throw new RuntimeException('A font named "' . $displayName . '" already exists. Delete it first.', 409);
-		}
-
-		try {
-			$folder->newFile($filename, $bytes);
-		} catch (NotPermittedException $e) {
-			throw new RuntimeException('Could not write the font file to app data storage.', 500);
-		}
-
-		$rev = $this->bumpRevision();
+		$this->writeNewFile(id: $id, font: ['name' => $displayName, 'bytes' => $bytes, 'taken' => isset($manifest[$id])]);
 
 		$manifest[$id] = [
 			'name' => $displayName,
 			'role' => $role,
 			'size' => strlen($bytes),
 			'uploadedAt' => time(),
-			'rev' => $rev,
+			'rev' => $this->bumpRevision(),
 		];
 		$this->saveManifest(manifest: $manifest);
 
 		return ['id' => $id];
 	}//end store()
+
+	/**
+	 * Write a new font file, refusing an id that is already in the manifest or on disk.
+	 *
+	 * @param string $id The font id.
+	 * @param array{name: string, bytes: string, taken: bool} $font The display name, the WOFF2 bytes and
+	 *     whether the manifest already holds the id.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException Code 409 on a collision, 500 when the file cannot be written.
+	 */
+	private function writeNewFile(string $id, array $font): void {
+		$filename = $id . '.woff2';
+		$folder = $this->getFolder();
+
+		if ($font['taken'] === true || $folder->fileExists($filename) === true) {
+			throw new RuntimeException('A font named "' . $font['name'] . '" already exists. Delete it first.', 409);
+		}
+
+		try {
+			$folder->newFile($filename, $font['bytes']);
+		} catch (NotPermittedException $e) {
+			throw new RuntimeException('Could not write the font file to app data storage.', 500);
+		}
+	}//end writeNewFile()
 
 	/**
 	 * List stored fonts with their metadata.

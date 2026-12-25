@@ -198,14 +198,11 @@ describe('a focused text field draws one ring (NL Design)', () => {
 /**
  * Sets whose brand rule forbids the over-edge outline, and whose override draws
  * the field ring itself: an unchanged edge width plus an outline OUTSIDE the
- * edge, no shadow. Each is held by its own spec.
- *  - conduction-new: the Conduction kit (5 Dec 2026) forbids a thickened or
- *    bending edge as focus (Ruben, 13 Dec 2026); tests/vitest/conductionNewFieldFocus.spec.js.
+ * edge, no shadow. Each is held by its own spec. conduction-new used to be one;
+ * it now opts into the shared rule behind `--thematiq-field-focus-outside: 1`
+ * in css/systems/nldesign/element-overrides.css (tests/vitest/fieldFocusOutside.spec.js).
  */
-const OWN_FIELD_RING = new Set([
-	'css/token-overrides/conduction-new.css',
-	'css/token-overrides/officeeu.css',
-])
+const OWN_FIELD_RING = new Set(['css/token-overrides/officeeu.css'])
 
 describe('no set draws a field ring of its own on top', () => {
 	const files = [

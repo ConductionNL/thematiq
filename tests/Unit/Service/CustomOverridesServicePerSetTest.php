@@ -154,6 +154,31 @@ class CustomOverridesServicePerSetTest extends TestCase {
 	}//end testTheStockSetWritesItsOwnFile()
 
 	/**
+	 * The Typography tab's "Heading font weight" saves as --font-weight-heading in
+	 * the overrides file, and a reset of that row (a save without it) takes it out
+	 * again, so the set's own value applies once more.
+	 *
+	 * @spec openspec/specs/token-editor-ui/spec.md#requirement-font-family-size-and-weight-come-from-the-house-style
+	 *
+	 * @return void
+	 */
+	public function testTheHeadingWeightIsSavedAndAResetHandsItBackToTheSet(): void {
+		$this->service->write(tokens: ['--font-weight-heading' => '800', '--color-primary' => '#445566'], tokenSet: 'amsterdam');
+
+		$file = (string)file_get_contents($this->appDir . '/css/custom-overrides.css');
+		$this->assertMatchesRegularExpression(pattern: '/--font-weight-heading:\s*800\b/', string: $file);
+		$this->assertSame(expected: '800', actual: $this->service->read(tokenSet: 'amsterdam')['--font-weight-heading']);
+
+		$this->service->write(tokens: ['--color-primary' => '#445566'], tokenSet: 'amsterdam');
+
+		$this->assertStringNotContainsString(
+			needle: '--font-weight-heading',
+			haystack: (string)file_get_contents($this->appDir . '/css/custom-overrides.css')
+		);
+		$this->assertSame(expected: ['--color-primary' => '#445566'], actual: $this->service->read(tokenSet: 'amsterdam'));
+	}//end testTheHeadingWeightIsSavedAndAResetHandsItBackToTheSet()
+
+	/**
 	 * A set on a design system shares the one file, and the stock set does
 	 * not see what it pinned.
 	 *

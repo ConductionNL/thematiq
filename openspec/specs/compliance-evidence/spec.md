@@ -197,6 +197,7 @@ date (e.g. `nldesign-compliance-{instanceid}-{tokenSet}-{YYYYMMDD}.json`/`.md`).
 `format` value MUST return HTTP 400; the default format is `json`.
 
 #### Scenario: Admin downloads the JSON report
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerComplianceReportTest.php::testDefaultFormatReturnsJsonDownload (phpunit) and tests/Unit/Service/ComplianceReportGoldenTest.php::testPairsMatchTheGoldenRecording (phpunit)
 
 - GIVEN an authenticated admin on the settings panel
 - WHEN they request `/apps/nldesign/settings/compliance-report?format=json`

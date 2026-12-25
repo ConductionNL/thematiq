@@ -45,12 +45,14 @@ over the field's own edge, with no box shadow. The rule MUST outrank Nextcloud's
 No shipped set's sheet MAY draw a field outline or shadow of its own on top.
 
 #### Scenario: The login field
+@e2e exclude covered by tests/vitest/textFieldFocusRing.spec.js::a focused text field draws one ring (NL Design) reaches NcInputField above the ring it replaces and tests/vitest/textFieldFocusRing.spec.js::a focused text field draws one ring (NL Design) draws a 2px solid outline in the opaque focus colour and tests/vitest/textFieldFocusRing.spec.js::a focused text field draws one ring (NL Design) lays the outline over the field edge, not outside it and tests/vitest/textFieldFocusRing.spec.js::a focused text field draws one ring (NL Design) drops every shadow, so no second ring and no halo (vitest)
 - GIVEN the KVK set and the login page
 - WHEN the user name field has focus
 - THEN the field MUST show one 2px ring in the focus colour following its radius
 - AND no second ring or gap MUST show around it
 
 #### Scenario: A plain input
+@e2e exclude covered by tests/vitest/textFieldFocusRing.spec.js::a focused text field draws one ring (NL Design) reaches a plain text input above the ring it replaces and tests/vitest/textFieldFocusRing.spec.js::a focused text field draws one ring (NL Design) draws a 2px solid outline in the opaque focus colour and tests/vitest/textFieldFocusRing.spec.js::a focused text field draws one ring (NL Design) drops every shadow, so no second ring and no halo (vitest)
 - GIVEN a plain `input type="text"` in a settings page
 - WHEN it has focus
 - THEN it MUST show the same single ring and no shadow

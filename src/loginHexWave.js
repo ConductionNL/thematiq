@@ -92,12 +92,43 @@ export function drawHexWave(block, doc = document) {
 	if (!block || doc.getElementById(GROUND)) {
 		return null
 	}
-	if (!doc.getElementById(`${GROUND}-style`)) {
-		const style = doc.createElement('style')
-		style.id = `${GROUND}-style`
-		style.textContent = HEX_WAVE_CSS
-		doc.head.appendChild(style)
+	addWaveStyle(doc)
+	const ground = addGround(doc)
+	const view = doc.defaultView
+	const narrow = narrowQuery(view)
+	const options = () => originFor(block, narrow !== null && narrow.matches)
+	const wave = mountHexWave(ground, {
+		cell: block.cell,
+		emblem: emblemUrl(block.emblem, view && view.OC),
+		...options(),
+	})
+	followNarrow(narrow, () => wave.update(options()))
+	return wave
+}
+
+/**
+ * Add the wave's stylesheet to the head once.
+ *
+ * @param {Document} doc The document.
+ * @return {void}
+ */
+function addWaveStyle(doc) {
+	if (doc.getElementById(`${GROUND}-style`)) {
+		return
 	}
+	const style = doc.createElement('style')
+	style.id = `${GROUND}-style`
+	style.textContent = HEX_WAVE_CSS
+	doc.head.appendChild(style)
+}
+
+/**
+ * Put the fixed, hidden ground layer at the start of the body.
+ *
+ * @param {Document} doc The document.
+ * @return {HTMLElement} The ground element.
+ */
+function addGround(doc) {
 	const ground = doc.createElement('div')
 	ground.id = GROUND
 	ground.className = GROUND
@@ -106,21 +137,33 @@ export function drawHexWave(block, doc = document) {
 		'position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden'
 	doc.body.prepend(ground)
 	isolate(doc.body)
-	const view = doc.defaultView
-	const narrow =
-		view && typeof view.matchMedia === 'function'
-			? view.matchMedia(NARROW)
-			: null
-	const options = () => originFor(block, narrow !== null && narrow.matches)
-	const wave = mountHexWave(ground, {
-		cell: block.cell,
-		emblem: emblemUrl(block.emblem, view && view.OC),
-		...options(),
-	})
-	if (narrow !== null && typeof narrow.addEventListener === 'function') {
-		narrow.addEventListener('change', () => wave.update(options()))
+	return ground
+}
+
+/**
+ * The narrow-screen media query of the window, when it has one.
+ *
+ * @param {Window|null} view The window.
+ * @return {MediaQueryList|null} The query, or null.
+ */
+function narrowQuery(view) {
+	if (!view || typeof view.matchMedia !== 'function') {
+		return null
 	}
-	return wave
+	return view.matchMedia(NARROW)
+}
+
+/**
+ * Call back when the narrow query flips.
+ *
+ * @param {MediaQueryList|null} narrow The query.
+ * @param {Function} onChange The callback.
+ * @return {void}
+ */
+function followNarrow(narrow, onChange) {
+	if (narrow !== null && typeof narrow.addEventListener === 'function') {
+		narrow.addEventListener('change', onChange)
+	}
 }
 
 /**

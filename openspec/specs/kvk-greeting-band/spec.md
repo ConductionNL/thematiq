@@ -12,11 +12,13 @@ The kvk set's greeting band SHALL rise 11px above its grid item and SHALL end `-
 before the grid item's end.
 
 #### Scenario: A title with a trim
+@e2e exclude covered by tests/vitest/kvkBandCellEndTrim.spec.js::rises 11px and ends the trim before the cell (vitest)
 - **GIVEN** the kvk set and a title with figures whose grid item carries `--lp-cell-end-trim: 19.4px` over four rows
 - **WHEN** the page renders
 - **THEN** the band is 272 + 11 - 19.4 = 263.6px high
 
 #### Scenario: Another set
+@e2e exclude covered by tests/vitest/kvkBandCellEndTrim.spec.js::leaves the other sets alone (vitest)
 - **GIVEN** the zuiddrecht or frankendesk set
 - **WHEN** the page renders
 - **THEN** nothing reads `--lp-cell-end-trim`
@@ -28,6 +30,7 @@ the set's subtle accent background spanning the window, closed by a 1px line in 
 header's date line SHALL be 15px in the heading colour. No other set SHALL change.
 
 #### Scenario: A registratiemedewerker's start page at 1440px
+@e2e exclude covered by tests/vitest/kvkGreetingAndGround.spec.js::paints the band from window side to window side in the subtle accent, closed by a 1px subtle border line, with a 15px heading-coloured date (vitest)
 
 - **GIVEN** the kvk token set is active and the window is 1440px wide
 - **WHEN** the registratie start page renders
@@ -35,6 +38,7 @@ header's date line SHALL be 15px in the heading colour. No other set SHALL chang
 - **AND** the date line is 15px in the heading colour
 
 #### Scenario: Zuiddrecht keeps its start page
+@e2e exclude covered by tests/vitest/kvkGreetingAndGround.spec.js::leaves the zuiddrecht start page its greeting card: no band, and no other set reads the kvk band (vitest)
 
 - **GIVEN** the zuiddrecht token set is active
 - **WHEN** a launchpad start page with a greeting and figures renders

@@ -61,6 +61,53 @@ describe('conduction-new shell, navigation button and dialogs', () => {
 		).toBe('0')
 	})
 
+	it('draws the navigation column edge on the outer box when the id sits on the inner nav', () => {
+		// Nextcloud 33+: div.app-navigation > nav#app-navigation-vue.app-navigation__content.
+		const d = declsFor((s) =>
+			s.includes('.app-navigation:has(> #app-navigation-vue)'),
+		)
+		expect(d['border-inline-end']).toMatch(
+			/var\(--thematiq-shell-nav-border-color, var\(--color-border\)\)/,
+		)
+		expect(
+			declsFor((s) => s === ':root')['--thematiq-shell-nav-border-color'],
+		).toBe('var(--conduction-new-board-hairline)')
+	})
+
+	it('draws the navigation captions as the Sidebar board eyebrow', () => {
+		const d = declsFor((s) => s === ':root')
+		expect(d['--thematiq-nav-caption-fixed']).toBe('1')
+		expect(d['--thematiq-nav-caption-eyebrow']).toBe('1')
+		expect(d['--thematiq-nav-caption-size']).toBe('11px')
+		expect(d['--thematiq-nav-caption-weight']).toBe('500')
+		expect(d['--thematiq-nav-caption-tracking']).toBe('0.08em')
+		expect(d['--thematiq-nav-caption-color']).toBe('var(--c-cobalt-400)')
+		expect(d['--thematiq-nav-caption-inset']).toBe('12px')
+		expect(d['--thematiq-nav-caption-family']).toBe(
+			'var(--conduction-typography-font-family-code)',
+		)
+		const scopes = postcss.parse(read('css/component-scopes.css'))
+		let eyebrow = null
+		scopes.walkAtRules('container', (at) => {
+			if (at.params.includes('--thematiq-nav-caption-eyebrow: 1')) {
+				eyebrow = at.toString()
+			}
+		})
+		expect(eyebrow).toMatch(
+			/padding-inline: var\(--thematiq-nav-caption-inset, 0\)/,
+		)
+		expect(eyebrow).toMatch(
+			/font-family: var\(--thematiq-nav-caption-family, inherit\)/,
+		)
+	})
+
+	it('opts into the shared board-look page title instead of drawing it', () => {
+		expect(
+			declsFor((s) => s.trim() === ':root')['--thematiq-page-title-board'],
+		).toBe('1')
+		expect(declsFor((s) => s.includes('.cn-page-header__title'))).toEqual({})
+	})
+
 	it('sets no max-width on the content', () => {
 		expect(
 			declsFor((s) => s.includes('#app-content-vue'))['max-width'],
@@ -71,23 +118,26 @@ describe('conduction-new shell, navigation button and dialogs', () => {
 		const wrap = (s) =>
 			s.endsWith('.app-navigation-new, .cn-app-nav__primary-action)')
 		expect(declsFor(wrap)['margin']).toBe('16px 12px 24px')
-		const b = declsFor((s) =>
-			s.endsWith('.cn-app-nav__primary-action) .button-vue'),
-		)
-		expect(b['height']).toMatch(/^var\(--thematiq-nav-new-height\)/)
-		expect(declsFor((s) => s === ':root')['--thematiq-nav-new-height']).toBe(
-			'44px',
-		)
-		expect(b['border-radius']).toMatch(/^6px/)
+		// Height and radius come from the shared rule behind the flag
+		// (tests/vitest/navNewSized.spec.js); the set sets the tokens.
+		const tokens = declsFor((s) => s === ':root')
+		expect(tokens['--thematiq-nav-new-sized']).toBe('1')
+		expect(tokens['--thematiq-nav-new-height']).toBe('44px')
+		expect(tokens['--thematiq-nav-new-radius']).toBe('6px')
 	})
 
-	it('draws navigation entries square and 8px in, through the shared row rule', () => {
+	it('draws navigation entries with a 6px corner and 12px in, through the shared row rule', () => {
 		const root = declsFor((s) => s === ':root')
-		expect(root['--thematiq-nav-radius']).toBe('0')
+		expect(root['--thematiq-nav-radius']).toBe('6px')
+		expect(root['--thematiq-nav-active-radius']).toBe('0 6px 6px 0')
+		// The inset and the row lock are shared rules in workplace-layout.css
+		// (tests/vitest/navListInsetAndRowLock.spec.js); the set sets tokens.
+		expect(root['--thematiq-nav-locked']).toBe('1')
+		expect(root['--thematiq-nav-list-inset']).toBe('12px')
 		const list = declsFor((s) =>
 			s.endsWith('.app-navigation__list, .app-navigation-list)'),
 		)
-		expect(list['padding-inline']).toMatch(/^8px/)
+		expect(list['padding-inline']).toBeUndefined()
 	})
 
 	it('draws the backdrop as a cobalt-900 layer at 0.6 opacity, not an rgba fill', () => {
@@ -95,47 +145,41 @@ describe('conduction-new shell, navigation button and dialogs', () => {
 		expect(declsFor((s) => s === ':root')['--thematiq-dialog-backdrop']).toBe(
 			'transparent',
 		)
-		const d = declsFor((s) => s === '.modal-mask::before')
-		expect(d['opacity']).toBe('0.6')
-		expect(d['background']).toBe('var(--conduction-color-text-strong)')
+		const t = declsFor((s) => s === ':root')
+		expect(t['--thematiq-dialog-backdrop-layer-opacity']).toBe('0.6')
+		expect(t['--thematiq-dialog-backdrop-layer']).toBe(
+			'var(--conduction-color-text-strong)',
+		)
+		expect(declsFor((s) => s === '.modal-mask::before')).toEqual({})
+		// The shared layer sits under the dialog itself (z-index -1 in
+		// theme.css), so the set no longer lifts the wrapper.
+		expect(declsFor((s) => s === '.modal-wrapper')).toEqual({})
+		const shared = {}
+		postcss.parse(read('css/systems/nldesign/theme.css')).walkRules((rule) => {
+			if (rule.selector === '.modal-mask::before') {
+				rule.walkDecls((d) => {
+					shared[d.prop] = d.value
+				})
+			}
+		})
+		expect(shared['z-index']).toBe('-1')
+		expect(shared.background).toBe(
+			'var(--thematiq-dialog-backdrop-layer, transparent)',
+		)
 	})
 
-	const both = (suffix) => (s) =>
-		s.includes(`.modal-container .modal-container__close${suffix},`)
-		&& s.includes(`.cn-dialog-header .cn-dialog-header__close${suffix}`)
-
-	it('draws the close button as a hex inside a 44px hit area, in NcModal and the CnDialog header', () => {
-		const d = declsFor(
-			(s) =>
-				s
-				=== ':root .modal-container .modal-container__close,\n:root .cn-dialog-header .cn-dialog-header__close',
+	it('leaves the close button to the shared rule and only names its colours', () => {
+		// The shape lives in css/systems/nldesign/element-overrides.css behind
+		// the flag (tests/vitest/dialogClosePlain.spec.js).
+		const rules = []
+		root.walkRules((rule) => {
+			if (/__close/.test(rule.selector)) rules.push(rule.selector)
+		})
+		expect(rules).toEqual([])
+		const tokens = declsFor((s) => s === ':root')
+		expect(tokens['--thematiq-dialog-close-plain']).toBe('1')
+		expect(tokens['--thematiq-dialog-close-hover-background']).toBe(
+			'var(--c-cobalt-50)',
 		)
-		expect(d['width']).toBe('44px')
-		expect(d['height']).toBe('44px')
-		expect(d['border-radius']).toBe('0')
-		const icon = declsFor(both(' .button-vue__icon'))
-		expect(icon['clip-path']).toBe(
-			'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)',
-		)
-	})
-
-	it('gives the close button a focus ring that follows the hex, not an outline', () => {
-		const d = declsFor(both(':focus-visible'))
-		expect(d['outline']).toBe('none')
-		expect(d['box-shadow']).toBe('none')
-		const ring = declsFor(
-			(s) =>
-				s.includes('.modal-container__close::after')
-				&& s.includes('.cn-dialog-header__close::after')
-				&& !s.includes('::before'),
-		)
-		expect(ring['background']).toBe('var(--conduction-color-focus-ring)')
-		const rings = declsFor(
-			(s) =>
-				s.includes('.modal-container__close::before')
-				&& s.includes('.cn-dialog-header__close::after')
-				&& !s.includes(':focus-visible'),
-		)
-		expect(rings['clip-path']).toMatch(/^polygon\(\s*evenodd/)
 	})
 })

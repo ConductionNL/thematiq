@@ -124,18 +124,30 @@ class OpenProjectSetFile {
 		$dark = $this->darkDeclarations(run: $run, document: $document);
 		$skipped = $run->skipped;
 
-		$extension = ['setId' => 'openproject-set-file', 'cssOnly' => (object)$cssOnly];
-		if ($dark !== []) {
-			$extension['dark'] = (object)$dark;
-		}
-
-		$out = ['$extensions' => [self::EXTENSION => $extension]];
+		$out = ['$extensions' => [self::EXTENSION => self::extension(cssOnly: $cssOnly, dark: $dark)]];
 		if (is_string($document['name'] ?? null) === true) {
 			$out['$description'] = $document['name'];
 		}
 
 		return $out;
 	}//end toDocument()
+
+	/**
+	 * The document's extension block: the light declarations, and the dark ones when there are any.
+	 *
+	 * @param array<string, string> $cssOnly The light declarations.
+	 * @param array<string, string> $dark The dark declarations.
+	 *
+	 * @return array<string, mixed> The extension.
+	 */
+	private static function extension(array $cssOnly, array $dark): array {
+		$extension = ['setId' => 'openproject-set-file', 'cssOnly' => (object)$cssOnly];
+		if ($dark !== []) {
+			$extension['dark'] = (object)$dark;
+		}
+
+		return $extension;
+	}//end extension()
 
 	/**
 	 * The dark block's declarations, or none when the file has no dark block.
@@ -240,7 +252,7 @@ class OpenProjectSetFile {
 			$text = trim($entry->value);
 		}
 
-		if ($text === '' || str_contains($text, '{') === true || str_contains($text, '}') === true) {
+		if ($this->notCssValue(text: $text) === true) {
 			$run->skipped[] = ['path' => $entry->path, 'reason' => 'value-not-a-css-value'];
 
 			return;
@@ -248,4 +260,15 @@ class OpenProjectSetFile {
 
 		$run->declarations[$entry->name] = $text;
 	}//end take()
+
+	/**
+	 * Whether a trimmed text cannot be a CSS value: it is empty or holds a brace.
+	 *
+	 * @param string $text The trimmed text.
+	 *
+	 * @return bool True when it is not a CSS value.
+	 */
+	private function notCssValue(string $text): bool {
+		return $text === '' || str_contains($text, '{') === true || str_contains($text, '}') === true;
+	}//end notCssValue()
 }//end class

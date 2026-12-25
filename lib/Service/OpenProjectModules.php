@@ -108,18 +108,19 @@ class OpenProjectModules {
 			return null;
 		}
 
-		$labels = [
-			'projects' => $l->t('Projects'),
-			'my_page' => $l->t('My page'),
-			'work_packages' => $l->t('Work packages'),
-			'gantt' => $l->t('Gantt charts'),
-			'boards' => $l->t('Boards'),
-			'team_planners' => $l->t('Team planners'),
-			'calendar_view' => $l->t('Calendars'),
-			'meetings' => $l->t('Meetings'),
-			'news' => $l->t('News'),
-		];
+		return ['title' => 'OpenProject', 'url' => $base, 'modules' => $this->modules(base: $base, l: $l)];
+	}//end section()
 
+	/**
+	 * The chosen modules as menu rows, each with its label, address and icon.
+	 *
+	 * @param string $base The OpenProject address.
+	 * @param IL10N $l The language of this request.
+	 *
+	 * @return array<int, array{key: string, label: string, url: string, icon: string}> The rows.
+	 */
+	private function modules(string $base, IL10N $l): array {
+		$labels = $this->labels(l: $l);
 		$modules = [];
 		foreach ($this->wanted(value: $this->config->getAppValue(Application::APP_ID, self::MODULES_KEY, '')) as $key) {
 			$modules[] = [
@@ -130,8 +131,29 @@ class OpenProjectModules {
 			];
 		}
 
-		return ['title' => 'OpenProject', 'url' => $base, 'modules' => $modules];
-	}//end section()
+		return $modules;
+	}//end modules()
+
+	/**
+	 * The translated label of every module, keyed by module key.
+	 *
+	 * @param IL10N $l The language of the labels.
+	 *
+	 * @return array<string, string> The labels.
+	 */
+	private function labels(IL10N $l): array {
+		return [
+			'projects' => $l->t('Projects'),
+			'my_page' => $l->t('My page'),
+			'work_packages' => $l->t('Work packages'),
+			'gantt' => $l->t('Gantt charts'),
+			'boards' => $l->t('Boards'),
+			'team_planners' => $l->t('Team planners'),
+			'calendar_view' => $l->t('Calendars'),
+			'meetings' => $l->t('Meetings'),
+			'news' => $l->t('News'),
+		];
+	}//end labels()
 
 	/**
 	 * The stored address and modules, as the admin page shows them.
@@ -158,7 +180,7 @@ class OpenProjectModules {
 	 *
 	 * @spec openspec/specs/external-apps-in-the-app-menu/spec.md#requirement-the-apps-menu-lists-the-external-apps-from-menu-settings
 	 */
-	public function save(string $url, ?string $modules): bool {
+	public function save(string $url, string|null $modules): bool {
 		$normalized = $this->normalize(value: $url);
 		if (trim($url) !== '' && $normalized === null) {
 			return false;

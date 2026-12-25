@@ -189,6 +189,7 @@ page, other than the stitch drawn on the frames.
 - AND both brand rules MUST draw it before `--nldesign-emblem-url`
 
 #### Scenario: The dark logo reads on dark
+@e2e exclude covered by tests/vitest/frankendeskTokenSet.spec.js::draws every fill but the cut-out at 3:1 or more on #141414, #1e1e1e and #161616 (vitest)
 - GIVEN `img/logos/frankendesk-dark.svg`
 - WHEN its fills are measured on `#141414`, `#1e1e1e` and `#161616`
 - THEN each MUST reach 3:1
@@ -250,6 +251,7 @@ be the theming name. The rules MUST be in `css/token-overrides/frankendesk.css`.
 With the `frankendesk` set active, the apps menu MUST show one section headed "Apps" with the installed apps in the board's order, each with the board's name and one-line purpose, the drag hint beside the heading, the external systems under "Systemen van het bureau" always open, and "Appmenu instellen" with the count of apps and systems in the footer.
 
 #### Scenario: The set's block resolves to the board's texts
+@e2e exclude covered by tests/Unit/Service/AppMenuServiceTest.php::testFrankendeskShipsTheBoardsMenu (phpunit)
 - GIVEN the `frankendesk` set and the language nl
 - WHEN the menu is resolved
 - THEN the first group MUST be titled "Apps" and start with launchpad as "Vandaag", `hintPlace` MUST be "title", `externalTitle` "Systemen van het bureau", `externalOpen` true and `settingsLabel` "Appmenu instellen"
@@ -272,6 +274,7 @@ The rules MUST be in `css/token-overrides/frankendesk.css` and the glyphs in the
 - THEN a tile MUST be a column with 14px 10px 12px padding, a 1px line, square corners and a 44px icon ground
 
 #### Scenario: Every app has its board glyph
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::gives every app of the set its board glyph as a 1.6 outline (vitest)
 - GIVEN the frankendesk set's `app_menu`
 - WHEN its groups are read
 - THEN every app id MUST have an `app_icons` entry with stroke 1.6
@@ -295,6 +298,7 @@ With the `frankendesk` set active, a CnBrandBar in the top bar MUST hide its emb
 - THEN the emblem MUST be hidden, the wordmark 151 by 30px, the name 17px
 
 #### Scenario: Other sets keep their brand bar
+@e2e exclude covered by tests/vitest/setScopedBoardRules.spec.js::no shared stylesheet reads a --%s- token, so every other set keeps its look (vitest) and tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit)
 - GIVEN any set other than `frankendesk`
 - WHEN a board-look app loads
 - THEN its brand bar MUST look as before
@@ -305,11 +309,13 @@ With the `frankendesk` set active, the title of a widget card MUST take its weig
 `css/token-overrides/frankendesk.css`, so no other set's widget titles change.
 
 #### Scenario: The widget title reads the card heading weight
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::takes its weight from the card heading token (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the rule for `.cn-widget-wrapper__title` is read
 - THEN its `font-weight` MUST read `--frankendesk-card-heading-weight`
 
 #### Scenario: Other sets keep their widget titles
+@e2e exclude covered by tests/vitest/setScopedBoardRules.spec.js::no shared stylesheet reads a --%s- token, so every other set keeps its look (vitest) and tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit)
 - GIVEN any set other than `frankendesk`
 - WHEN a dashboard loads
 - THEN the widget title weight MUST be the one the shared wrapper or that set declares
@@ -331,18 +337,23 @@ show; the index page's primary header button MUST be 40px with 4px corners and 1
 - THEN its chips MUST look as before
 
 ### Requirement: La Frankendesk list tables follow the board
-With the `frankendesk` set active, a data table's head MUST be 13px medium in
-`--frankendesk-workplace-subtle` on `--frankendesk-workplace-card` under a 1px
-`--frankendesk-workplace-line`, padded 10px 14px; its cells MUST be padded 12px 14px under a 1px
-`--frankendesk-workplace-hover` rule; the row title MUST be medium; and the page title MUST be semibold.
+With the `frankendesk` set active, a data table's head MUST follow board v2 (`.f-th`): 12px bold in
+`--frankendesk-workplace-text` with no fill of its own (transparent) under a 1px
+`--frankendesk-workplace-field-edge`, padded 10px 14px; its cells MUST be padded 12px 14px under a 1px
+`--frankendesk-workplace-hover` rule; the row title MUST be medium; and the page title MUST be bold
+(v2 tricolore, `.f-h`).
 The rules MUST be in `css/token-overrides/frankendesk.css`.
 
 #### Scenario: The table head and cells follow the board
+
+@e2e exclude stylesheet rule, no page of its own; covered by tests/vitest/frankendeskTableBoardV2.spec.js (vitest)
+
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the data table rules are read
-- THEN the head MUST be 13px, weight 500, the subtle grey, and the cells MUST be padded `12px 14px`
+- THEN the head MUST be 12px, weight 700, in the text colour with no fill, and the cells MUST be padded `12px 14px`
 
 #### Scenario: Other sets keep their tables
+@e2e exclude covered by tests/vitest/setScopedBoardRules.spec.js::no shared stylesheet reads a --%s- token, so every other set keeps its look (vitest) and tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit)
 - GIVEN any set other than `frankendesk`
 - WHEN a list page loads
 - THEN its table MUST look as before
@@ -354,6 +365,7 @@ name MUST be weight 500 with the avatar's initials in `--frankendesk-workplace-l
 `--frankendesk-workplace-active`. The rules MUST be in `css/token-overrides/frankendesk.css`.
 
 #### Scenario: The header parts follow the board
+@e2e exclude covered by tests/Unit/FrankendeskWorkplaceSheetTest.php::testTheHeaderPartsDeclareTheBoardValues (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the header rules are read
 - THEN they MUST declare the values above
@@ -436,6 +448,7 @@ and the docs MUST credit it as "Illustration: MijnBureau (Ministerie van BZK), E
 - THEN `css/page-watermark.css` MUST NOT load and nothing MUST be drawn behind the content
 
 #### Scenario: The credit travels with the picture
+@e2e exclude covered by tests/Unit/IllustrationCreditTest.php (phpunit)
 - GIVEN `img/illustrations/SOURCE.md` and `REUSE.toml`
 - WHEN the illustration files are looked up
 - THEN both MUST name MijnBureau (Ministerie van BZK) and EUPL-1.2 as their holder and licence
@@ -524,6 +537,7 @@ MUST be 32px semibold, and its figure tiles MUST have 4px corners, a 26px value 
 - THEN the band MUST be the card white under a 1px line, the greeting size 32px, the tile corners 4px
 
 #### Scenario: Other sets keep their title widget
+@e2e exclude covered by tests/vitest/setScopedBoardRules.spec.js::no shared stylesheet reads a --%s- token, so every other set keeps its look (vitest) and tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit)
 - GIVEN any set other than `frankendesk`
 - WHEN a dashboard with a title widget loads
 - THEN it MUST look as before
@@ -535,11 +549,13 @@ border, corners or background; a labelled tile MUST be `--frankendesk-workplace-
 `--frankendesk-workplace-line` with 4px corners. The rules MUST be in `css/token-overrides/frankendesk.css`.
 
 #### Scenario: Column, band and tiles follow the board
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::centres launchpad in a 1280px column, 24px plus the 8px item margin from its sides and tests/vitest/frankendeskWorkplace.spec.js::draws the greeting band without a card inside it and tests/vitest/frankendeskWorkplace.spec.js::draws the app tiles white under a 1px line, square (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the launchpad rules are read
 - THEN the column MUST be 1280px with 24px padding, the band wrapper borderless and the tile white with a 1px line
 
 #### Scenario: Other sets keep their launchpad layout
+@e2e exclude covered by tests/vitest/setScopedBoardRules.spec.js::no shared stylesheet reads a --%s- token, so every other set keeps its look (vitest) and tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit)
 - GIVEN any set other than `frankendesk`
 - WHEN a launchpad dashboard loads
 - THEN it MUST look as before
@@ -550,11 +566,13 @@ be `--frankendesk-card-title-size` (17px), and a list card's body MUST be inset 
 1px rule in `--frankendesk-workplace-hover`. The rules MUST be in `css/token-overrides/frankendesk.css`.
 
 #### Scenario: The header and title follow the board
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::pads the header 18px on top, 20px inline, 8px under and tests/vitest/frankendeskWorkplace.spec.js::sets the title at the card title size (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the widget header and title rules are read
 - THEN the header padding MUST be `18px 20px 8px` and the title size MUST read `--frankendesk-card-title-size`
 
 #### Scenario: A list body is ruled under the title
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::insets a list body 20px by margin under a hover-grey rule (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the widget body rule is read
 - THEN it MUST set `margin-inline: 20px`, `padding-inline: 0` and a 1px top rule in the hover grey
@@ -581,6 +599,7 @@ With the `frankendesk` set active, the icon ground of every app tile that is not
 included, MUST be `--frankendesk-workplace-soft` (`#e3e3fd`).
 
 #### Scenario: An organisation app
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::puts a 26px blue glyph on a 44px soft blue ground, white on the open app (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the rule for `a.app-item[data-thematiq-work]:not(.app-item--active) .app-item__circle` is read
 - THEN its background MUST be `var(--frankendesk-workplace-soft)`
@@ -590,6 +609,7 @@ The frankendesk set SHALL leave a quick-filter strip drawn as tabs to the librar
 colour it and the segment switch from its workplace tokens.
 
 #### Scenario: Quick filters drawn as tabs
+@e2e exclude covered by tests/vitest/frankendeskIndexControls.spec.js::draws quick filters as tabs on the hairline, the current one in #000091 over a 2px indicator, its count in a pill (vitest)
 - GIVEN an index page in the board look with `quickFilterStyle: "tabs"` under the frankendesk set
 - WHEN the page renders
 - THEN the tabs draw underlined on the hairline with their counts in pills, the current tab in #000091 with a 2px indicator
@@ -599,6 +619,7 @@ colour it and the segment switch from its workplace tokens.
 - THEN they draw as joined 36px buttons as before
 
 #### Scenario: Segment switch
+@e2e exclude covered by tests/vitest/frankendeskIndexControls.spec.js::draws the segment switch square with a 1px edge in the text colour at 14px, the pressed one filled #000091 with white words and tests/vitest/frankendeskWorkplace.spec.js::fills the pressed segment blue with white words, square (board DqCases v2 .f-seg) (vitest)
 - GIVEN an index page with `segmentFilters` under the frankendesk set
 - THEN the buttons are square with a 1px edge in the text colour, 14px, and the pressed one is filled #000091 with white words
 
@@ -607,6 +628,7 @@ Under the frankendesk set, the buttons with words in a record page's header SHAL
 15px medium, without an icon, the primary filled #000091 and a secondary white with a #000091 edge and words.
 
 #### Scenario: Case page header
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the record header buttons square, 15px, blue, without icons (board DqCase) (vitest)
 - GIVEN a case page in the board look under the frankendesk set
 - WHEN it renders "Aanvulling vragen" (secondary) and "Intake afronden" (primary)
 - THEN both are square 40px buttons with 15px words and no icon, outlined and filled in #000091
@@ -643,6 +665,7 @@ toolbar's search input MUST have the `--frankendesk-workplace-field` fill, no bo
 `--frankendesk-workplace-field-edge`, and a list person chip's initials MUST be 700 on `--frankendesk-workplace-soft`.
 
 #### Scenario: The card, the title, the search and the chip
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::squares the list card and tests/vitest/frankendeskWorkplace.spec.js::writes the row title in the ink without an underline and tests/vitest/frankendeskWorkplace.spec.js::draws the search as the grey field with a 2px underline and tests/vitest/frankendeskWorkplace.spec.js::sets the initials 11px bold in blue on the soft blue (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the list rules are read
 - THEN `--cn-board-card-radius` MUST be `0` and the index card's `border-radius` `0`, the title cell's `color` the ink
@@ -664,6 +687,7 @@ ancestor of `#app-content-vue` (nextcloud-vue's CnAppRoot) as well as when it si
 selector in the set MAY reach a board look only through `#app-content-vue .cn-look-board`.
 
 #### Scenario: A list page under a board-look app
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::reaches the index page under the app root's board look (CnAppRoot puts .cn-look-board on #content-vue, above #app-content-vue) (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN every rule's selector is read with `:is(.cn-look-board #app-content-vue, #app-content-vue .cn-look-board)` removed
 - THEN no selector MUST still contain `#app-content-vue .cn-look-board`
@@ -675,6 +699,7 @@ radius and no fill, the navigation toggle MUST be hidden from 1024px, a board-lo
 the current crumb, the title the second row on a `36px` line, and the header buttons rows 1 to 3 aligned to the end.
 
 #### Scenario: The list head
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::lays the list on the grey ground with no floating card, title at x 296 and tests/vitest/frankendeskWorkplace.spec.js::puts the trail above the title, the title on a 36px line, the buttons at the foot (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the list page rules are read
 - THEN the content area's `margin` MUST be `0` and its `background` `transparent`, the index page's `padding`
@@ -686,6 +711,7 @@ With the `frankendesk` set active, on a board-look page the selection column of 
 `padding-inline: 14px 0`, and a column head's sort chevron (`.cn-table-header__chevron`) MUST NOT be displayed.
 
 #### Scenario: The table head of My cases
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the selection column 44px with the checkbox 14px in and tests/vitest/frankendeskWorkplace.spec.js::draws the column heads without a sort chevron (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the table rules are read
 - THEN the selection column's `width` and `min-width` MUST be `44px` and its `padding-inline` `14px 0`
@@ -698,6 +724,7 @@ row the row's bottom margin and the toolbar search row's top margin MUST be `0`;
 its content; and a tertiary header button in an NcActions trigger MUST be `16px` in at both sides.
 
 #### Scenario: The head and toolbar of My cases
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the trail as one flat line of words and tests/vitest/frankendeskWorkplace.spec.js::flattens the trail crumb with important declarations, so the library button cannot win and tests/vitest/frankendeskWorkplace.spec.js::lets the state tabs take their row and the toolbar sit 20px under it and tests/vitest/frankendeskWorkplace.spec.js::sizes a filter select to its words (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the case list rules are read
 - THEN the trail crumb rule MUST set `min-height: 0`, `padding: 0` and `text-decoration: none` (each `!important`)
@@ -740,6 +767,7 @@ With the `frankendesk` set active, a tertiary header button of a board-look inde
 at `15px` weight `500`.
 
 #### Scenario: Kolommen and Exporteren on My cases
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the text buttons beside the title 40px, square, edgeless on the ground, in blue 15px words (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the rule for `.cn-index-page__header-buttons .button-vue--tertiary` is read
 - THEN its `height` MUST be `40px`, `padding` `0 16px`, `border` `0`, `border-radius` `0`, `background`
@@ -749,6 +777,7 @@ at `15px` weight `500`.
 The frankendesk set MUST give the label span of a board-look state tab a line-height of 18px.
 
 #### Scenario: DqCases state tabs
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws them 42px high with the words (the label span too) on an 18px line, as board DqCases (vitest)
 - GIVEN the frankendesk set and the case list's state tabs
 - WHEN the tabs render
 - THEN each tab label's line box is 18px tall
@@ -775,6 +804,7 @@ The frankendesk set MUST draw an announcement card inside a launchpad widget wit
 rule on an 11px vertical pad, with a 15px 500 title, a 14px text on a 1.5 line and a 13px muted meta.
 
 #### Scenario: News on the Today page
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws one-column announcement cards as the board rows (vitest)
 - GIVEN the frankendesk set and a one-column announcements card without a picture band
 - WHEN the card renders
 - THEN each message is a row under a 1px rule with no card border
@@ -865,6 +895,7 @@ The frankendesk set MUST draw the board-look detail page's title in the set's in
 under it in weight 400.
 
 #### Scenario: The name of a case
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the name in the ink on a 36px line and the line under it regular (vitest)
 - GIVEN the frankendesk set and a Dossiq case page
 - WHEN the page renders
 - THEN the case name is drawn in #161616 with a 36px line height
@@ -875,6 +906,7 @@ The frankendesk set MUST draw the board-look detail header's type pill in the se
 text (#3a3a3a), 12px weight 500, 22px high.
 
 #### Scenario: The case type above a case
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the type pill as the grey chip, 12px 500 on 22px (vitest)
 - GIVEN the frankendesk set and a Dossiq case page in the board look
 - WHEN the header renders the case type pill
 - THEN it is a 22px grey chip with 12px weight 500 text in #3a3a3a
@@ -884,6 +916,7 @@ The frankendesk set MUST draw the next-step ("Wat nu?") card with radius 0 in ev
 straight.
 
 #### Scenario: The next step on a case page
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the card square, so its accent edge does not bend round a corner (vitest)
 - GIVEN the frankendesk set and a Dossiq case page in the board look
 - WHEN the "Wat nu?" card renders
 - THEN its corners are square
@@ -895,12 +928,14 @@ icon, 12px gap), MUST draw the current entry in 700 with a 2px rail in the link 
 and MUST draw group captions in 700. Other sets MUST NOT change.
 
 #### Scenario: The current entry
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the current entry bold with a 2px rail in the link colour and tests/vitest/frankendeskWorkplace.spec.js::draws an entry 40px, 12px in, 15px regular, icon 12px from the label (vitest)
 - GIVEN the frankendesk demo with the frankendesk set
 - WHEN Dossiq renders with "Mijn zaken" current
 - THEN its words MUST be 700, 44px from the entry's start
 - AND a 2px rail in the link colour MUST run along its start
 
 #### Scenario: A group caption
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::sets a caption 12px bold in the subtle grey and tests/vitest/frankendeskWorkplace.spec.js::sets a caption in capitals (vitest)
 - GIVEN a navigation caption such as "Relaties"
 - THEN it MUST be 12px uppercase in 700
 
@@ -912,6 +947,7 @@ the panel's sides, 40px, a 20px filled cog 12px in, words 44px in, 15px regular 
 colour. Other sets MUST NOT change.
 
 #### Scenario: A count
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws a navigation counter as a 22px pill, 12px medium on the chip grey (vitest)
 - GIVEN the frankendesk demo with the frankendesk set
 - WHEN "Mijn zaken" shows a count
 - THEN the count MUST be 22px high on #e5e5e5, 12px in 500

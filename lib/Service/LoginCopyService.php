@@ -222,40 +222,54 @@ class LoginCopyService {
 		$copy = [];
 		foreach ([$fromSet, $fromAdmin] as $source) {
 			if (is_array($source) === true) {
-				$copy = $this->applySource(copy: $copy, source: $source, language: $language);
+				$copy = $this->applySource(copy: $copy, scope: ['source' => $source, 'language' => $language]);
 			}
 		}
 
-		// The administrator's grid for this set replaces the set's as a whole; an empty one removes it.
-		$ownGrid = json_decode($this->sources->config->getAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX . $tokenSet, ''), true);
+		return $this->withOwnGrid(copy: $copy, scope: ['tokenSet' => $tokenSet, 'language' => $language]);
+	}//end resolveCopy()
+
+	/**
+	 * Replace the copy's grid with the administrator's grid for this set, when one is stored.
+	 *
+	 * The administrator's grid replaces the set's as a whole; an empty one removes it.
+	 *
+	 * @param array<string, mixed> $copy The copy so far.
+	 * @param array{tokenSet: string, language: string} $scope The token set and the language to resolve in.
+	 *
+	 * @return array<string, mixed> The copy with the administrator's grid applied.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginGrid holds the pure rules of the block.
+	 */
+	private function withOwnGrid(array $copy, array $scope): array {
+		$ownGrid = json_decode($this->sources->config->getAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX . $scope['tokenSet'], ''), true);
 		if (is_array($ownGrid) === true) {
-			unset($copy['grid'], $copy['aside']);
-			$grid = LoginGrid::fromSource(source: ['grid' => $ownGrid], language: $language);
-			if ($grid !== null) {
-				$copy['grid'] = $grid;
-			}
+			$grid = LoginGrid::fromSource(source: ['grid' => $ownGrid], language: $scope['language']);
+
+			// The administrator's grid (when it holds a valid one) replaces the set's grid and aside as a whole.
+			return array_diff_key($copy, ['grid' => true, 'aside' => true]) + array_filter(['grid' => $grid], 'is_array');
 		}
 
 		return $copy;
-	}//end resolveCopy()
+	}//end withOwnGrid()
 
 	/**
 	 * Lay one source's text values and structured blocks over the copy so far.
 	 *
 	 * @param array<string, mixed> $copy The copy so far.
-	 * @param array<array-key, mixed> $source The set's `login` block or the administrator's override.
-	 * @param string $language The request's language.
+	 * @param array{source: array<array-key, mixed>, language: string} $scope The set's `login` block or the
+	 *     administrator's override, and the request's language.
 	 *
 	 * @return array<string, mixed> The copy with the source laid over it.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - the Login* classes hold the pure rules of each block.
 	 */
-	private function applySource(array $copy, array $source, string $language): array {
-		$copy = array_replace($copy, $this->sourceCopy(source: $source, language: $language));
+	private function applySource(array $copy, array $scope): array {
+		$copy = array_replace($copy, $this->sourceCopy(source: $scope['source'], language: $scope['language']));
 		$blocks = [
-			'parts' => LoginParts::fromSource(source: $source, language: $language),
-			'aside' => LoginAside::fromSource(source: $source, language: $language),
-			'grid' => LoginGrid::fromSource(source: $source, language: $language),
+			'parts' => LoginParts::fromSource(source: $scope['source'], language: $scope['language']),
+			'aside' => LoginAside::fromSource(source: $scope['source'], language: $scope['language']),
+			'grid' => LoginGrid::fromSource(source: $scope['source'], language: $scope['language']),
 		];
 		foreach ($blocks as $key => $block) {
 			if ($block !== null) {
@@ -263,17 +277,30 @@ class LoginCopyService {
 			}
 		}
 
-		// The administrator's `hex_wave: {enabled: false}` switches off the set's.
-		if (isset($source['hex_wave']) === true) {
-			unset($copy['hexWave']);
-			$wave = LoginHexWave::fromSource(source: $source);
-			if ($wave !== null) {
-				$copy['hexWave'] = $wave;
-			}
-		}
+		$copy = $this->withHexWave(copy: $copy, source: $scope['source']);
 
 		return $copy;
 	}//end applySource()
+
+	/**
+	 * Apply the administrator's `hex_wave: {enabled: false}`, which switches off the set's wave.
+	 *
+	 * @param array<string, mixed> $copy The copy so far.
+	 * @param array<array-key, mixed> $source The set's `login` block or the administrator's override.
+	 *
+	 * @return array<string, mixed> The copy with the wave replaced or removed.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginHexWave holds the pure rules of the block.
+	 */
+	private function withHexWave(array $copy, array $source): array {
+		if (isset($source['hex_wave']) === true) {
+			$wave = LoginHexWave::fromSource(source: $source);
+
+			return array_diff_key($copy, ['hexWave' => true]) + array_filter(['hexWave' => $wave], 'is_array');
+		}
+
+		return $copy;
+	}//end withHexWave()
 
 	/**
 	 * The values one source gives that may be shown, in key order, under their camel-case names.
@@ -309,7 +336,7 @@ class LoginCopyService {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the pure value rules shared with the not-found page.
 	 */
-	private function isShown(string $key, ?string $value): bool {
+	private function isShown(string $key, string|null $value): bool {
 		if ($value === null) {
 			return false;
 		}
