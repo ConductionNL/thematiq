@@ -1933,6 +1933,26 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			return null;
 		}
 
+		$run = $this->buildDarkRun(appPath: $appPath, setId: $setId, meta: $meta);
+
+		$repaired = $this->repairedDarkPalette(run: $run, merged: $this->mergedDarkPalette(run: $run));
+
+		$sourceHash = $this->sourceHash(appPath: $appPath, setId: $setId, tokenCss: $tokenCss);
+		$css = $this->renderDarkCss(setId: $setId, declarations: $repaired['declarations'], sourceHash: $sourceHash);
+
+		return ['css' => $css, 'warnings' => $repaired['warnings']];
+	}//end generateForSet()
+
+	/**
+	 * Gather the light, derived and override declarations one dark generation run works on.
+	 *
+	 * @param string               $appPath The app's install path.
+	 * @param string               $setId   The token set id.
+	 * @param array<string, mixed> $meta    The set's metadata from loadSetMeta().
+	 *
+	 * @return array<string, mixed> The run: meta, light, derived and overrides.
+	 */
+	private function buildDarkRun(string $appPath, string $setId, array $meta): array {
 		$light = $this->resolveLightDeclarations(appPath: $appPath, setId: $setId, theming: $meta['theming']);
 		$derived = $this->withDarkWorkspace(
 			light: $light,
@@ -1945,13 +1965,8 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		$pins = (new DarkPins(store: $this->store, parser: $this->parser))->read(setId: $setId);
 		$run['overrides'] = array_merge($pins, $this->chainDarkBlocks(appPath: $appPath, setId: $setId));
 
-		$repaired = $this->repairedDarkPalette(run: $run, merged: $this->mergedDarkPalette(run: $run));
-
-		$sourceHash = $this->sourceHash(appPath: $appPath, setId: $setId, tokenCss: $tokenCss);
-		$css = $this->renderDarkCss(setId: $setId, declarations: $repaired['declarations'], sourceHash: $sourceHash);
-
-		return ['css' => $css, 'warnings' => $repaired['warnings']];
-	}//end generateForSet()
+		return $run;
+	}//end buildDarkRun()
 
 	/**
 	 * Pull the dark workspace below Nextcloud's dark cards for a set whose
