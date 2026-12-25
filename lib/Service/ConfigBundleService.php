@@ -238,10 +238,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 		$sections = $report->summary(resolved: $validation['resolved']);
 
 		if ($dryRun === true) {
-			$changes = (new ConfigBundleChanges(tokenSources: $this->tokenSources))->list(
-				current: $this->export(),
-				resolved: $validation['resolved']
-			);
+			$changes = $this->changesFor(resolved: $validation['resolved']);
 
 			return $report->accepted(dryRun: true, sections: $sections) + ['changes' => $changes];
 		}
@@ -252,6 +249,20 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 
 		return $report->accepted(dryRun: false, sections: $sections);
 	}//end import()
+
+	/**
+	 * What a dry-run import would change against the current configuration.
+	 *
+	 * @param array<string, mixed> $resolved The per-section resolved data.
+	 *
+	 * @return array<int, array<string, mixed>> The changes ({@see ConfigBundleChanges}); empty when nothing would change.
+	 */
+	private function changesFor(array $resolved): array {
+		return (new ConfigBundleChanges(tokenSources: $this->tokenSources))->list(
+			current: $this->export(),
+			resolved: $resolved
+		);
+	}//end changesFor()
 
 	/**
 	 * The result of an import refused in phase 1, which is logged.
@@ -462,11 +473,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			return ['orgName' => '', 'accessibilityUrl' => '', 'privacyUrl' => ''];
 		}
 
-		$values = [
-			'orgName' => (string)($footer['orgName'] ?? ''),
-			'accessibilityUrl' => (string)($footer['accessibilityUrl'] ?? ''),
-			'privacyUrl' => (string)($footer['privacyUrl'] ?? ''),
-		];
+		$values = $this->footerValues(footer: $footer);
 
 		try {
 			$this->branding->emailThemingService->validateFooterConfig(...$values);
@@ -476,6 +483,21 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 
 		return $values;
 	}//end validateEmailFooterSection()
+
+	/**
+	 * The bundle's footer fields as strings, empty when absent.
+	 *
+	 * @param array<string, mixed> $footer The `emailFooter` section.
+	 *
+	 * @return array{orgName: string, accessibilityUrl: string, privacyUrl: string} The footer config.
+	 */
+	private function footerValues(array $footer): array {
+		return [
+			'orgName' => (string)($footer['orgName'] ?? ''),
+			'accessibilityUrl' => (string)($footer['accessibilityUrl'] ?? ''),
+			'privacyUrl' => (string)($footer['privacyUrl'] ?? ''),
+		];
+	}//end footerValues()
 
 	/**
 	 * Validate the `customOverridesCss` section: it must be a string; parsed
