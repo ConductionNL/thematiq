@@ -21,6 +21,10 @@
  * the fetches already required to reach the dialog, so they are safe to
  * assert against in an offline jsdom environment.
  *
+ * @spec openspec/specs/admin-panel-accessibility/spec.md#scenario-theming-sync-dialog-traps-focus-and-closes-on-escape
+ * @spec openspec/specs/admin-panel-accessibility/spec.md#scenario-apply-token-set-dialog-traps-focus-and-closes-on-escape
+ * @spec openspec/specs/admin-panel-accessibility/spec.md#scenario-the-preview-switch-is-operated-with-the-arrow-keys
+ *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
