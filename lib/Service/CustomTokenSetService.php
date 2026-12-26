@@ -170,32 +170,63 @@ class CustomTokenSetService {
 			contents: ($set->css ?? $this->validator->serialize(declarations: $set->declarations))
 		);
 
-		// Written before the manifest entry that points at it: `theming.logo`
-		// is validated by ThemingService against the file EXISTING, so a
-		// manifest entry naming a file that was never written would fail the
-		// sync with "Image file not found" instead of updating the logo.
+		$entry = $this->catalogueEntry(set: $set, id: $id);
+		$this->register(id: $id, entry: $entry);
+
+		return [
+			'id' => $id,
+			'warnings' => $entry['warnings'],
+		];
+	}//end store()
+
+	/**
+	 * The manifest entry of a new set: its name, description, theming and
+	 * contrast warnings, plus the optional fields the set carries.
+	 *
+	 * @param NewCustomTokenSet $set The new set's fields.
+	 * @param string            $id  The reserved set id.
+	 *
+	 * @return array<string, mixed> The entry, with its contrast warnings under `warnings`.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 */
+	private function catalogueEntry(NewCustomTokenSet $set, string $id): array {
+		$fields = new CustomTokenSetEntryFields();
+
+		return $fields->withOptionalFields(
+			entry: [
+				'name' => $set->displayName,
+				'description' => $fields->describe(description: $set->description, displayName: $set->displayName),
+				'theming' => $this->themingFor(set: $set, id: $id),
+				'warnings' => $this->contrast->check(declarations: $set->declarations),
+			],
+			optional: ['version' => $set->version, 'importWarnings' => $set->importWarnings, 'designSystem' => $set->designSystem, 'origin' => $set->origin]
+		);
+	}//end catalogueEntry()
+
+	/**
+	 * The theming block a new set is stored with: its derived theming overlaid by the supplied one.
+	 *
+	 * The logo asset is written here, before the manifest entry that points at it:
+	 * `theming.logo` is validated by ThemingService against the file EXISTING, so a
+	 * manifest entry naming a file that was never written would fail the sync with
+	 * "Image file not found" instead of updating the logo.
+	 *
+	 * @param NewCustomTokenSet $set The new set.
+	 * @param string $id The set id.
+	 *
+	 * @return array<string, mixed> The theming block.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 */
+	private function themingFor(NewCustomTokenSet $set, string $id): array {
 		$theming = $set->theming;
 		if ($set->logoAsset !== null) {
 			$theming = $this->withLogoAsset(theming: $theming, logo: ['id' => $id, 'asset' => $set->logoAsset]);
 		}
 
-		$warnings = $this->contrast->check(declarations: $set->declarations);
-		$entry = $this->withOptionalFields(
-			entry: [
-				'name' => $set->displayName,
-				'description' => $this->describe(description: $set->description, displayName: $set->displayName),
-				'theming' => array_merge($this->deriveTheming(declarations: $set->declarations), $theming),
-				'warnings' => $warnings,
-			],
-			optional: ['version' => $set->version, 'importWarnings' => $set->importWarnings, 'designSystem' => $set->designSystem, 'origin' => $set->origin]
-		);
-		$this->register(id: $id, entry: $entry);
-
-		return [
-			'id' => $id,
-			'warnings' => $warnings,
-		];
-	}//end store()
+		return array_merge($this->deriveTheming(declarations: $set->declarations), $theming);
+	}//end themingFor()
 
 	/**
 	 * The id a new set of this name gets, refused when the name slugs to nothing or is taken.
@@ -243,70 +274,6 @@ class CustomTokenSetService {
 
 		return $theming;
 	}//end withLogoAsset()
-
-	/**
-	 * The description a set is listed with: the given one, or one naming the set.
-	 *
-	 * @param string $description The given description, possibly empty.
-	 * @param string $displayName The admin display name.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/custom-token-sets/spec.md
-	 */
-	private function describe(string $description, string $displayName): string {
-		if ($description === '') {
-			return 'Custom token set: ' . $displayName;
-		}
-
-		return $description;
-	}//end describe()
-
-	/**
-	 * Add the fields a caller may leave out to a manifest entry.
-	 *
-	 * The design system is the one the set was MADE from, when the caller knows it. Without it
-	 * every custom set resolved to `nldesign`, so a theme saved from the stock Nextcloud set came
-	 * back with the whole NL Design System layer on top of it. Left unset when the caller has no
-	 * opinion (an upload of an unknown document), which still resolves to `nldesign` downstream.
-	 *
-	 * @param array<string, mixed> $entry The manifest entry.
-	 * @param array<string, mixed> $optional The optional fields: version, importWarnings, designSystem and origin.
-	 *
-	 * @return array<string, mixed> The entry with the given optional fields.
-	 *
-	 * @spec openspec/specs/custom-token-sets/spec.md
-	 */
-	private function withOptionalFields(array $entry, array $optional): array {
-		if ($optional['version'] !== null) {
-			$entry['version'] = $optional['version'];
-		}
-
-		if ($optional['importWarnings'] !== []) {
-			$entry['importWarnings'] = $optional['importWarnings'];
-		}
-
-		if ($this->isFilled(value: $optional['designSystem']) === true) {
-			$entry['design_system'] = $optional['designSystem'];
-		}
-
-		if ($optional['origin'] !== null) {
-			$entry['origin'] = $optional['origin'];
-		}
-
-		return $entry;
-	}//end withOptionalFields()
-
-	/**
-	 * Whether an optional field has a value.
-	 *
-	 * @param mixed $value The field.
-	 *
-	 * @return bool True when it is neither null nor an empty text.
-	 */
-	private function isFilled(mixed $value): bool {
-		return $value !== null && $value !== '';
-	}//end isFilled()
 
 	/**
 	 * Add the entry to the manifest and make the set's dark variant.
@@ -407,6 +374,29 @@ class CustomTokenSetService {
 			return false;
 		}
 
+		$removed = $this->removeStoredSet(id: $id);
+
+		$this->darkPalette->deleteDarkVariant(setId: $id);
+		$this->deleteLogoAsset(id: $id);
+
+		$active = $this->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud');
+		if ($active === $id) {
+			$this->config->setAppValue(Application::APP_ID, 'token_set', 'nextcloud');
+		}
+
+		return $removed;
+	}//end delete()
+
+	/**
+	 * Remove a set's CSS file and manifest entry.
+	 *
+	 * @param string $id The custom set id.
+	 *
+	 * @return bool True when either was present.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 */
+	private function removeStoredSet(string $id): bool {
 		$name = $this->getCssPath(id: $id);
 		$removed = false;
 
@@ -422,16 +412,8 @@ class CustomTokenSetService {
 			$removed = true;
 		}
 
-		$this->darkPalette->deleteDarkVariant(setId: $id);
-		$this->deleteLogoAsset(id: $id);
-
-		$active = $this->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud');
-		if ($active === $id) {
-			$this->config->setAppValue(Application::APP_ID, 'token_set', 'nextcloud');
-		}
-
 		return $removed;
-	}//end delete()
+	}//end removeStoredSet()
 
 	/**
 	 * List stored custom sets that still have a backing CSS file.

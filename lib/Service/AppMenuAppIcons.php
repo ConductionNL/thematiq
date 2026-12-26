@@ -70,12 +70,13 @@ class AppMenuAppIcons {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-give-an-app-its-own-icon-in-the-apps-menu
 	 */
 	public static function clean(mixed $value): array {
-		if (is_array($value) === false) {
-			return [];
+		$rows = [];
+		if (is_array($value) === true) {
+			$rows = $value;
 		}
 
 		$icons = [];
-		foreach ($value as $id => $row) {
+		foreach ($rows as $id => $row) {
 			if (count($icons) >= self::MAX) {
 				break;
 			}

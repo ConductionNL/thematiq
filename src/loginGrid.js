@@ -21,6 +21,7 @@ import {
 	registerDashboardWidget,
 } from '@conduction/nextcloud-vue/dist/esm/components/CnWidgetGrid/dashboardWidgetRegistry.js'
 import { LOGIN_WIDGETS } from './loginGrid/widgets.js'
+import { objectOrNull, readLoginCopy } from './loginCopyState.js'
 
 export const ASIDE = 'thematiq-login-aside'
 
@@ -52,19 +53,19 @@ export function registerLoginWidgets() {
  * @return {{formSide: string, widgets: Array<object>}|null} The grid.
  */
 export function readGrid(win = window) {
-	const state = win.OCP && win.OCP.InitialState
-	if (!state || typeof state.loadState !== 'function') {
-		return null
-	}
-	try {
-		const copy = state.loadState('thematiq', 'login-copy', null)
-		const grid = copy && typeof copy === 'object' ? copy.grid : null
-		return grid && Array.isArray(grid.widgets) && grid.widgets.length > 0
-			? grid
-			: null
-	} catch (e) {
-		return null
-	}
+	const copy = readLoginCopy(win)
+	const grid = objectOrNull(copy && copy.grid)
+	return grid && hasWidgets(grid) ? grid : null
+}
+
+/**
+ * Whether the grid names at least one widget.
+ *
+ * @param {object} grid The grid
+ * @return {boolean} True when it has widgets
+ */
+function hasWidgets(grid) {
+	return Array.isArray(grid.widgets) && grid.widgets.length > 0
 }
 
 /**

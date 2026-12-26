@@ -135,6 +135,20 @@ class FontService {
 	private BundledFontLibrary $library;
 
 	/**
+	 * The font manifest in app config.
+	 *
+	 * @var AppConfigManifest
+	 */
+	private AppConfigManifest $manifestStore;
+
+	/**
+	 * The bundled-font role assignments in app config.
+	 *
+	 * @var AppConfigManifest
+	 */
+	private AppConfigManifest $libraryRolesStore;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppData $appData The app's IAppData storage.
@@ -155,6 +169,8 @@ class FontService {
 		$this->urlGenerator = $urlGenerator;
 		$this->validator = $validator;
 		$this->library = ($library ?? new BundledFontLibrary());
+		$this->manifestStore = new AppConfigManifest(config: $config, key: self::MANIFEST_KEY);
+		$this->libraryRolesStore = new AppConfigManifest(config: $config, key: self::LIBRARY_ROLES_KEY);
 	}//end __construct()
 
 	/**
@@ -202,7 +218,7 @@ class FontService {
 
 		$roles = $this->libraryRoles();
 		$roles[$role] = $name;
-		$this->libraryRolesStore()->save(manifest: $roles);
+		$this->libraryRolesStore->save(manifest: $roles);
 		$this->bumpRevision();
 	}//end assignLibraryFont()
 
@@ -226,7 +242,7 @@ class FontService {
 		}
 
 		unset($roles[$role]);
-		$this->libraryRolesStore()->save(manifest: $roles);
+		$this->libraryRolesStore->save(manifest: $roles);
 		$this->bumpRevision();
 
 		return true;
@@ -242,7 +258,7 @@ class FontService {
 	 */
 	private function libraryRoles(): array {
 		$roles = [];
-		foreach ($this->libraryRolesStore()->read() as $role => $name) {
+		foreach ($this->libraryRolesStore->read() as $role => $name) {
 			if (in_array($role, ['body', 'heading'], true) === true
 				&& is_string($name) === true
 				&& $this->library->family(name: $name) !== null
@@ -253,15 +269,6 @@ class FontService {
 
 		return $roles;
 	}//end libraryRoles()
-
-	/**
-	 * The store of the bundled-font role assignments.
-	 *
-	 * @return AppConfigManifest
-	 */
-	private function libraryRolesStore(): AppConfigManifest {
-		return new AppConfigManifest(config: $this->config, key: self::LIBRARY_ROLES_KEY);
-	}//end libraryRolesStore()
 
 	/**
 	 * Derive a slug from an admin-supplied display name.
@@ -277,7 +284,7 @@ class FontService {
 	 * @spec openspec/specs/custom-fonts/spec.md
 	 */
 	public function slugify(string $name): string {
-		return $this->manifestStore()->slugify(name: $name);
+		return $this->manifestStore->slugify(name: $name);
 	}//end slugify()
 
 	/**
@@ -297,15 +304,7 @@ class FontService {
 	 * @spec openspec/specs/custom-fonts/spec.md
 	 */
 	public function store(string $displayName, string $role, string $bytes, int $reportedSize): array {
-		$this->validator->validateDisplayName(name: $displayName);
-		$this->validator->validateSize(size: $reportedSize);
-		$this->validator->validateRole(role: $role);
-
-		$slug = $this->slugify(name: $displayName);
-		$this->validator->validateSlug(slug: $slug);
-
-		$this->validator->validateMagicBytes(bytes: $bytes);
-		$this->validator->validateSize(size: strlen($bytes));
+		$slug = $this->validateUpload(upload: ['name' => $displayName, 'role' => $role, 'bytes' => $bytes, 'size' => $reportedSize]);
 
 		$manifest = $this->getManifest();
 		$this->validator->validateCap(currentCount: count($manifest));
@@ -324,6 +323,30 @@ class FontService {
 
 		return ['id' => $id];
 	}//end store()
+
+	/**
+	 * Validate an uploaded font's name, size, role, slug and content.
+	 *
+	 * @param array{name: string, role: string, bytes: string, size: int} $upload The upload's display
+	 *     name, role, raw bytes and reported size.
+	 *
+	 * @return string The slug derived from the display name.
+	 *
+	 * @throws RuntimeException Code 422 (bad name/role/content) or 413 (oversize).
+	 */
+	private function validateUpload(array $upload): string {
+		$this->validator->validateDisplayName(name: $upload['name']);
+		$this->validator->validateSize(size: $upload['size']);
+		$this->validator->validateRole(role: $upload['role']);
+
+		$slug = $this->slugify(name: $upload['name']);
+		$this->validator->validateSlug(slug: $slug);
+
+		$this->validator->validateMagicBytes(bytes: $upload['bytes']);
+		$this->validator->validateSize(size: strlen($upload['bytes']));
+
+		return $slug;
+	}//end validateUpload()
 
 	/**
 	 * Write a new font file, refusing an id that is already in the manifest or on disk.
@@ -361,10 +384,10 @@ class FontService {
 	public function list(): array {
 		$result = [];
 		foreach ($this->getManifest() as $id => $meta) {
-			$result[] = $this->manifestStore()->listed(id: $id, meta: $meta);
+			$result[] = $this->manifestStore->listed(id: $id, meta: $meta);
 		}
 
-		return $this->manifestStore()->byName(entries: $result);
+		return $this->manifestStore->byName(entries: $result);
 	}//end list()
 
 	/**
@@ -388,20 +411,11 @@ class FontService {
 		}
 
 		$manifest = $this->getManifest();
-		$removed = false;
+		$removed = isset($manifest[$id]);
+		unset($manifest[$id]);
 
-		if (isset($manifest[$id]) === true) {
-			unset($manifest[$id]);
-			$removed = true;
-		}
-
-		try {
-			$this->getFolder()->getFile($id . '.woff2')->delete();
-			$removed = true;
-		} catch (NotFoundException|NotPermittedException $e) {
-			// Nothing to remove on disk — the manifest entry (if any) is
-			// still removed above; the manifest is the gate, not the file.
-		}
+		// The manifest is the gate, not the file: a missing file still lets the entry go.
+		$removed = ($this->deleteFile(id: $id) === true || $removed === true);
 
 		if ($removed === true) {
 			$this->saveManifest(manifest: $manifest);
@@ -410,6 +424,23 @@ class FontService {
 
 		return $removed;
 	}//end delete()
+
+	/**
+	 * Delete a font's appdata file.
+	 *
+	 * @param string $id The (shape-validated) font id.
+	 *
+	 * @return bool True when a file was removed, false when there was none or it could not be removed.
+	 */
+	private function deleteFile(string $id): bool {
+		try {
+			$this->getFolder()->getFile($id . '.woff2')->delete();
+		} catch (NotFoundException|NotPermittedException $e) {
+			return false;
+		}
+
+		return true;
+	}//end deleteFile()
 
 	/**
 	 * Resolve the stored font file for an id, gated purely by the manifest.
@@ -710,7 +741,7 @@ class FontService {
 	 * @spec openspec/specs/custom-fonts/spec.md
 	 */
 	public function getManifest(): array {
-		return $this->manifestStore()->read();
+		return $this->manifestStore->read();
 	}//end getManifest()
 
 	/**
@@ -765,17 +796,8 @@ class FontService {
 	 * @spec openspec/specs/custom-fonts/spec.md
 	 */
 	private function saveManifest(array $manifest): void {
-		$this->manifestStore()->save(manifest: $manifest);
+		$this->manifestStore->save(manifest: $manifest);
 	}//end saveManifest()
-
-	/**
-	 * The manifest's app config key.
-	 *
-	 * @return AppConfigManifest The manifest store.
-	 */
-	private function manifestStore(): AppConfigManifest {
-		return new AppConfigManifest(config: $this->config, key: self::MANIFEST_KEY);
-	}//end manifestStore()
 
 	/**
 	 * Resolve (creating if necessary) the `fonts/` IAppData folder.
