@@ -19,11 +19,25 @@ import {
 	mountHexWave,
 } from '@conduction/nextcloud-vue/src/utils/hexWave.js'
 import HEX_WAVE_CSS from '@conduction/nextcloud-vue/src/css/hex-wave.css'
+import { objectOrNull, readLoginCopy } from './loginCopyState.js'
 
 export const GROUND = 'thematiq-login-hexwave'
 
 /** The width under which the narrow origin applies, as the sign-in's one-column layout. */
 export const NARROW = '(max-width: 719px)'
+
+/**
+ * One origin value: the narrow one in a narrow window when the block has it.
+ *
+ * @param {object} block The hex wave block
+ * @param {boolean} isNarrow Whether the window is narrow
+ * @param {string} key The wide key, `originX` or `originY`
+ * @return {(number|string|undefined)} The value
+ */
+function originValue(block, isNarrow, key) {
+	const narrow = block[key + 'Narrow']
+	return isNarrow && narrow !== undefined ? narrow : block[key]
+}
 
 /**
  * The origin for the window: the narrow pair under 720px when the block has one.
@@ -33,14 +47,8 @@ export const NARROW = '(max-width: 719px)'
  * @return {{originX: (number|string), originY: (number|string)}} The origin
  */
 export function originFor(block, isNarrow) {
-	const x =
-		isNarrow && block.originXNarrow !== undefined
-			? block.originXNarrow
-			: block.originX
-	const y =
-		isNarrow && block.originYNarrow !== undefined
-			? block.originYNarrow
-			: block.originY
+	const x = originValue(block, isNarrow, 'originX')
+	const y = originValue(block, isNarrow, 'originY')
 	return { originX: x ?? '20%', originY: y ?? '18%' }
 }
 
@@ -51,17 +59,28 @@ export function originFor(block, isNarrow) {
  * @return {object|null} The block
  */
 export function readBlock(win = window) {
-	const state = win.OCP && win.OCP.InitialState
-	if (!state || typeof state.loadState !== 'function') {
-		return null
-	}
-	try {
-		const copy = state.loadState('thematiq', 'login-copy', null)
-		const wave = copy && typeof copy === 'object' ? copy.hexWave : null
-		return wave && typeof wave === 'object' ? wave : null
-	} catch (e) {
-		return null
-	}
+	const copy = readLoginCopy(win)
+	return objectOrNull(copy && copy.hexWave)
+}
+
+/**
+ * The web root this app is served under, from the apps' web roots or the server's.
+ *
+ * @param {object} oc The Nextcloud global
+ * @return {string} The root
+ */
+function webRoot(oc) {
+	return appRoot(oc) || `${(oc && oc.webroot) || ''}/apps/thematiq`
+}
+
+/**
+ * The web root the server names for this app, or null.
+ *
+ * @param {object} oc The Nextcloud global
+ * @return {string|null} The root
+ */
+function appRoot(oc) {
+	return (oc && oc.appswebroots && oc.appswebroots.thematiq) || null
 }
 
 /**
@@ -75,10 +94,7 @@ export function emblemUrl(path, oc = window.OC) {
 	if (typeof path !== 'string' || path === '') {
 		return ''
 	}
-	const root =
-		(oc && oc.appswebroots && oc.appswebroots.thematiq)
-		|| `${(oc && oc.webroot) || ''}/apps/thematiq`
-	return `${root}/${path}`
+	return `${webRoot(oc)}/${path}`
 }
 
 /**
