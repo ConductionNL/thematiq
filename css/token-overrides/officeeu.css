@@ -798,6 +798,57 @@ body#body-login .input-field__input:focus-visible,
 	box-shadow: none !important;
 }
 
+/* Remember me as the SignIn board draws it: a 24px checkbox on the fields'
+ * left edge, in the set's blue, the words 10px beside it. The shared login
+ * sheet draws NcLogin's 18px icon pulled 3px left of the fields; Office EU
+ * shows the real checkbox instead, so the box and the control are one
+ * element and nothing sits outside the card's padding. */
+:root
+	body#body-login
+	.guest-box.login-box:not(#header):not(#x)
+	.login-form
+	.checkbox-radio-switch:has(> .checkbox-radio-switch__input) {
+	display: flex !important;
+	align-items: center !important;
+	gap: 10px !important;
+	min-height: 24px !important;
+}
+
+:root
+	body#body-login
+	.guest-box.login-box:not(#header):not(#x)
+	.login-form
+	.checkbox-radio-switch__input {
+	position: static !important;
+	z-index: auto !important;
+	opacity: 1 !important;
+	flex: 0 0 24px;
+	width: 24px !important;
+	height: 24px !important;
+	min-height: 24px !important;
+	margin: 0 !important;
+	accent-color: var(--officeeu-color-blue);
+	cursor: pointer;
+}
+
+:root
+	body#body-login
+	.guest-box.login-box:not(#header):not(#x)
+	.login-form
+	.checkbox-radio-switch
+	.checkbox-content {
+	margin: 0 !important;
+}
+
+:root
+	body#body-login
+	.guest-box.login-box:not(#header):not(#x)
+	.login-form
+	.checkbox-radio-switch:has(> .checkbox-radio-switch__input)
+	.checkbox-content__icon {
+	display: none !important;
+}
+
 /* Sidebar tabs: navy underline on the active tab. */
 #app-sidebar-vue .app-sidebar-tabs__tab[aria-selected='true'],
 #app-sidebar-vue .app-sidebar-tabs__tab--active {
