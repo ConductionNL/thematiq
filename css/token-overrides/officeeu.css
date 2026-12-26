@@ -455,7 +455,7 @@
 		--officeeu-product-glyph,
 		var(--nldesign-color-primary-text)
 	);
-	--officeeu-preview-opacity: 0;
+	--officeeu-preview-visibility: hidden;
 }
 
 :is(#content, #content-vue).app-files
@@ -484,7 +484,7 @@
 		--officeeu-product-glyph,
 		var(--nldesign-color-primary-text)
 	);
-	--officeeu-preview-opacity: 0;
+	--officeeu-preview-visibility: hidden;
 }
 
 :is(#content, #content-vue).app-files
@@ -510,7 +510,7 @@
 		--officeeu-product-glyph,
 		var(--nldesign-color-primary-text)
 	);
-	--officeeu-preview-opacity: 0;
+	--officeeu-preview-visibility: hidden;
 }
 
 :is(#content, #content-vue).app-files
@@ -527,7 +527,7 @@
 		--officeeu-product-glyph,
 		var(--nldesign-color-primary-text)
 	);
-	--officeeu-preview-opacity: 0;
+	--officeeu-preview-visibility: hidden;
 }
 
 :is(#content, #content-vue).app-files
@@ -550,7 +550,7 @@
 		--officeeu-product-glyph,
 		var(--nldesign-color-primary-text)
 	);
-	--officeeu-preview-opacity: 0;
+	--officeeu-preview-visibility: hidden;
 }
 
 :is(#content, #content-vue).app-files
@@ -606,9 +606,12 @@
  * goes and the icon draws the board's product square (officeeu/FilesGrid
  * KIND): the product colour with its white glyph. Image rows keep their
  * preview on the pale ground. The kind rules above set the variables; a row
- * of any other kind leaves them unset and draws as before. */
+ * of any other kind leaves them unset and draws as before. The preview is
+ * hidden with visibility, not opacity: visibility is inherited, so the img
+ * inside the preview is hidden too and no longer reads as tile content at the
+ * tile's top left (hydra#946, the grid tiles' content inset). */
 :is(#content, #content-vue).app-files .files-list__row .files-list__row-icon > * {
-	opacity: var(--officeeu-preview-opacity, 1);
+	visibility: var(--officeeu-preview-visibility, visible);
 }
 
 :is(#content, #content-vue).app-files .files-list__row .files-list__row-icon::after {

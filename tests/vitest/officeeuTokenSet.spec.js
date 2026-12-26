@@ -788,7 +788,9 @@ describe('officeeu: product squares and sign-in fields', () => {
 		const office = []
 		postcss.parse(css).walkRules((rule) => {
 			if (
-				rule.nodes.some((node) => node.prop === '--officeeu-preview-opacity')
+				rule.nodes.some(
+					(node) => node.prop === '--officeeu-preview-visibility',
+				)
 			) {
 				office.push(rule.selector)
 			}
@@ -796,7 +798,10 @@ describe('officeeu: product squares and sign-in fields', () => {
 		// docs, sheet, slides, pdf, text: the preview goes; images keep theirs.
 		expect(office).toHaveLength(5)
 		expect(office.join('\n')).not.toContain(".png' i]")
-		expect(css).toContain('opacity: var(--officeeu-preview-opacity, 1)')
+		expect(css).toContain(
+			'visibility: var(--officeeu-preview-visibility, visible)',
+		)
+		expect(css).not.toContain('--officeeu-preview-opacity')
 		expect(css).toContain('mask: var(--officeeu-glyph, none)')
 		expect(css).toContain(
 			'.files-list--grid .files-list__row .files-list__row-icon::before',
