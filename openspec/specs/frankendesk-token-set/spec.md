@@ -476,6 +476,7 @@ and the docs MUST credit it as "Illustration: MijnBureau (Ministerie van BZK), E
 - THEN `page_watermark` MUST be `"1"` and the light and dark scopes MUST name the two tone variants
 
 #### Scenario: Other sets draw no mark
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testNoOtherSetLoadsThePageWatermark (phpunit)
 - GIVEN any set other than `frankendesk` and `kvk`
 - WHEN a signed-in page loads
 - THEN `css/page-watermark.css` MUST NOT load and nothing MUST be drawn behind the content
