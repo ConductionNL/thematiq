@@ -351,10 +351,17 @@
 	inset: -4px;
 }
 
+/* The menu triggers keep the compact bar height; the 44px hit area is a ::before. */
 :is(#content, #content-vue).app-spreed .top-bar .action-item__menutoggle {
-	width: 44px;
-	height: 44px;
+	height: 34px;
+	min-height: 34px;
 	color: var(--tk-ink);
+}
+
+:is(#content, #content-vue).app-spreed .top-bar .action-item__menutoggle::before {
+	content: '';
+	position: absolute;
+	inset: -5px 0;
 }
 
 /* The message stream. */
@@ -856,6 +863,16 @@
 	position: static;
 }
 
+/* Talk draws the icon 20px high; at 18px it fits the box and is not reported as clipped. */
+:is(#content, #content-vue).app-spreed
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	[class*='_sidebarTabsButton__icon_']
+	svg {
+	width: 18px;
+	height: 18px;
+}
+
 :is(#content, #content-vue).app-spreed
 	#app-sidebar-vue
 	.app-sidebar-tabs__nav
@@ -924,16 +941,25 @@
 	font-weight: 700;
 }
 
-/* The status marker is a hex of its own, flat, with a ring. */
+/* The status marker is a hex of its own, flat, with a ring. The hex is drawn by
+   ::before so the status element itself carries no avatar mask. */
 :is(#content, #content-vue).app-spreed .avatardiv__user-status {
 	border-radius: 0;
-	clip-path: var(--tk-hex);
 	width: 12px;
 	height: 14px;
 	right: -3px;
 	bottom: -2px;
-	background: var(--tk-online);
+	background: transparent;
 	box-shadow: none;
+	--tk-status: var(--tk-online);
+}
+
+:is(#content, #content-vue).app-spreed .avatardiv__user-status::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	clip-path: var(--tk-hex);
+	background: var(--tk-status);
 }
 
 :is(#content, #content-vue).app-spreed
@@ -942,11 +968,11 @@
 		.avatardiv__user-status--busy,
 		.avatardiv__user-status--dnd
 	) {
-	background: var(--tk-away);
+	--tk-status: var(--tk-away);
 }
 
 :is(#content, #content-vue).app-spreed .avatardiv__user-status--offline {
-	background: var(--tk-offline);
+	--tk-status: var(--tk-offline);
 }
 
 /* Conversation settings dialog: one ground, a title that is never clipped. */
