@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/thematiq
  *
- * @spec openspec/changes/files-details-slot/specs/files-details-slot/spec.md
+ * @spec openspec/specs/files-details-slot/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) - CopyValues holds the pure value rules every piece of set copy follows.
  *
- * @spec openspec/changes/files-details-slot/specs/files-details-slot/spec.md
+ * @spec openspec/specs/files-details-slot/spec.md
  */
 class FilesDetailsSlotService {
 
@@ -107,7 +107,7 @@ class FilesDetailsSlotService {
 	 *
 	 * @return array<int, array<string, mixed>> The components, in the set's order, keyed in camel case.
 	 *
-	 * @spec openspec/changes/files-details-slot/specs/files-details-slot/spec.md
+	 * @spec openspec/specs/files-details-slot/spec.md
 	 */
 	public function resolveComponents(string $tokenSet, string $language): array {
 		$meta = $this->sources->designSystemService->getTokenSetMeta(tokenSetId: $tokenSet);
@@ -215,7 +215,7 @@ class FilesDetailsSlotService {
 	 *
 	 * @return array<string, string>|null The footer line.
 	 *
-	 * @spec openspec/changes/files-list-footer-line/specs/files-details-slot/spec.md#requirement-a-set-may-put-one-line-under-the-file-list
+	 * @spec openspec/specs/files-details-slot/spec.md#requirement-a-set-may-put-one-line-under-the-file-list
 	 */
 	private static function footer(array $row, string $language): ?array {
 		$text = CopyValues::pick(value: ($row['text'] ?? null), language: $language);
@@ -273,7 +273,7 @@ class FilesDetailsSlotService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/files-details-slot/specs/files-details-slot/spec.md
+	 * @spec openspec/specs/files-details-slot/spec.md
 	 */
 	public function inject(): void {
 		try {
@@ -310,7 +310,7 @@ class FilesDetailsSlotService {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - \OCP\Util is the Nextcloud API for page assets.
 	 *
-	 * @spec openspec/changes/files-details-slot/specs/files-details-slot/spec.md
+	 * @spec openspec/specs/files-details-slot/spec.md
 	 */
 	protected function emitAssets(): void {
 		\OCP\Util::addScript(application: Application::APP_ID, file: self::ASSET);
