@@ -203,6 +203,7 @@ The Utrecht bridge MUST map `--utrecht-*` component tokens to `--nldesign-compon
 - AND fallback values MUST reference either a concrete value or a variable defined in Layer 2
 
 #### Scenario: Component categories bridged
+@e2e exclude a property of the shipped bridge stylesheet, not of a rendered page; vitest tests/vitest/utrechtBridgeCategories.spec.js asserts the bridge reads a `--utrecht-*` token for every category the scenario names (seen failing with the breadcrumb tokens renamed)
 - GIVEN the bridge CSS is loaded
 - THEN it MUST map `--utrecht-*` tokens for: button (base, hover, active, disabled, focus, primary-action, secondary-action), textbox, form field/select, headings (h1-h6), paragraph, link, table, badge, separator, lists, breadcrumb, and code
 
