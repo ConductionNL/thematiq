@@ -151,6 +151,7 @@ The defaults layer MUST define ALL `--nldesign-*` tokens on `:root` with Rijkshu
 - THEN it MUST define `--nldesign-component-*` tokens for: button (base, hover, active, disabled, focus, primary-action, secondary-action), textbox (base, states), form field/select/fieldset, headings (h1-h6 with font-size, font-weight, line-height, color), paragraph, link, table, badge, separator, and ordered/unordered lists
 
 #### Scenario: Defaults serve as fallback for incomplete token sets
+@e2e exclude the cascade is plain CSS that a browser-free test resolves exactly as the page does; covered by tests/vitest/defaultsFallback.spec.js (vitest)
 - GIVEN an incomplete token set is loaded in Layer 3
 - AND that token set does NOT define `--nldesign-color-error`
 - WHEN the error color is used in Layers 5-7
