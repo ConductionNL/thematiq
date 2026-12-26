@@ -513,9 +513,9 @@ describe('the La Frankendesk header parts', () => {
 		expect(band.height).toBe('var(--frankendesk-workplace-band-height, 4px)')
 		expect(band.background).toBe('var(--frankendesk-workplace-band)')
 		expect(decls(':root body:not(#body-login)')['--header-height']).toBe('68px')
-		expect(decls('body:not(#body-login) #header')['padding-block-start']).toBe(
-			'var(--frankendesk-workplace-band-height, 4px)',
-		)
+		expect(
+			decls(':root body:not(#body-login) #header')['--thematiq-bar-inset-top'],
+		).toBe('var(--frankendesk-workplace-band-height, 4px)')
 	})
 
 	it('sets the app name 17px bold in the ink and the organisation 12px subtle', () => {

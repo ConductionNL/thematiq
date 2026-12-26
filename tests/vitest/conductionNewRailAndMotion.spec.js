@@ -221,6 +221,22 @@ describe('conduction-new workplace bar', () => {
 		expect(tokens['--conduction-new-bar-badge-ink']).toBe('var(--c-blue-cobalt)')
 	})
 
+	it('centres the person hexagon on a whole pixel inside the chip', () => {
+		let chipHeight = NaN
+		postcss.parse(read('css/header-workplace.css')).walkRules((rule) => {
+			if (rule.selector.endsWith('#header .thematiq-user-chip')) {
+				rule.walkDecls('height', (d) => {
+					chipHeight = parseInt(d.value, 10)
+				})
+			}
+		})
+		const avatarHeight = parseInt(
+			declsFor(ends('.thematiq-user-chip__avatar')).height,
+			10,
+		)
+		expect((chipHeight - avatarHeight) % 2).toBe(0)
+	})
+
 	it('rings focus on the bar in orange with a cobalt-900 halo', () => {
 		const focus = declsFor(
 			(s) => s.endsWith(':focus-visible') && s.includes('#header'),
