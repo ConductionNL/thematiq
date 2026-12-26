@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/thematiq
  *
- * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+ * @spec openspec/specs/login-hex-wave/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Thematiq\Service;
  * for a set that ships it). Colours, speed and rhythm are the set's
  * `--cn-hex-wave-*` tokens in its CSS, not values here.
  *
- * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md#requirement-a-token-set-may-draw-the-hex-wave-behind-its-login-page
+ * @spec openspec/specs/login-hex-wave/spec.md#requirement-a-token-set-may-draw-the-hex-wave-behind-its-login-page
  */
 final class LoginHexWave {
 	/**
@@ -50,7 +50,7 @@ final class LoginHexWave {
 	 *
 	 * @return array<string, int|string>|null The block, camel case, only the valid values.
 	 *
-	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md#requirement-a-token-set-may-draw-the-hex-wave-behind-its-login-page
+	 * @spec openspec/specs/login-hex-wave/spec.md#requirement-a-token-set-may-draw-the-hex-wave-behind-its-login-page
 	 */
 	public static function fromSource(array $source): ?array {
 		$wave = ($source['hex_wave'] ?? null);
@@ -128,7 +128,7 @@ final class LoginHexWave {
 	 *
 	 * @return bool True when it is.
 	 *
-	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md#requirement-a-token-set-may-draw-the-hex-wave-behind-its-login-page
+	 * @spec openspec/specs/login-hex-wave/spec.md#requirement-a-token-set-may-draw-the-hex-wave-behind-its-login-page
 	 */
 	public static function isOrigin(mixed $value): bool {
 		return (self::isPxOrigin(value: $value) === true || self::isPercentOrigin(value: $value) === true);
