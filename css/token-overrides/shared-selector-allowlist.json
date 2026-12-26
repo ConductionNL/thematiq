@@ -278,5 +278,10 @@
 		"selector": ":root body:not(#body-login) #header:not(#x) .unified-search-input__field :is(.unified-search-input__filter, .unified-search-input__clear):focus-visible",
 		"set": "conduction-new",
 		"reason": "The in-field filter and clear buttons ring inside conduction-new's search field, without the bar's dark halo. The shared header sheet (header-workplace.css) sits at the layout budget (tests/vitest/layoutBudget.spec.js), so the fix lives in the one set whose rules caused it (thematiq-search-focus-1220)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__row .files-list__row-icon:has(.folder-icon) > .files-list__row-icon-overlay.account-plus-icon",
+		"set": "officeeu",
+		"reason": "The Office EU FilesGrid and FilesList boards draw a folder shared with a person or a group as the plain folder. Other sets keep Nextcloud's person overlay, so a shared rule would change them (hydra#946)."
 	}
 ]

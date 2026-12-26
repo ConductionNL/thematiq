@@ -803,6 +803,25 @@ describe('officeeu: product squares and sign-in fields', () => {
 		)
 	})
 
+	it('draws a folder shared with a person as the plain folder, keeping the other overlays', () => {
+		const hidden = []
+		postcss.parse(css).walkRules((rule) => {
+			if (
+				rule.selector.includes('.files-list__row-icon-overlay')
+				&& rule.nodes.some(
+					(node) => node.prop === 'display' && node.value === 'none',
+				)
+			) {
+				hidden.push(rule.selector)
+			}
+		})
+		expect(hidden).toHaveLength(1)
+		expect(hidden[0]).toContain(
+			'> .files-list__row-icon-overlay.account-plus-icon',
+		)
+		expect(hidden[0]).toContain(':has(.folder-icon)')
+	})
+
 	it('keeps the product ground on rows that load a preview image', () => {
 		expect(css).not.toContain('.files-list__row-icon:not(:has(img))')
 	})
