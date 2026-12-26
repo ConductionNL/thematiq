@@ -349,9 +349,8 @@
 	background-color: var(--color-main-background) !important;
 }
 
-:is(#content, #content-vue).app-files
-	[data-test-id='files-list-filters']
-	.button-vue[aria-pressed='true'],
+/* An open filter takes the tint. A filter with a choice made carries no
+ * attribute in Nextcloud 35, which shows the choice as a chip under the bar. */
 :is(#content, #content-vue).app-files
 	[data-test-id='files-list-filters']
 	.button-vue[aria-expanded='true'] {
