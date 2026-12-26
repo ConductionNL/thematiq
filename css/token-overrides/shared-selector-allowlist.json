@@ -278,5 +278,30 @@
 		"selector": ":root body:not(#body-login) #header:not(#x) .unified-search-input__field :is(.unified-search-input__filter, .unified-search-input__clear):focus-visible",
 		"set": "conduction-new",
 		"reason": "The in-field filter and clear buttons ring inside conduction-new's search field, without the bar's dark halo. The shared header sheet (header-workplace.css) sits at the layout budget (tests/vitest/layoutBudget.spec.js), so the fix lives in the one set whose rules caused it (thematiq-search-focus-1220)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb:first-child:not(:last-child) > .button-vue",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the root crumb of Files as its folder icon and the view's name; the Office EU FilesList and FilesGrid boards draw a home icon only. Which glyph and whether the name shows is a choice of this set's boards, not a token, so no shared rule can carry it. The name stays the link's aria-label."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb:first-child:not(:last-child) > .button-vue .button-vue__icon",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the root crumb of Files as its folder icon and the view's name; the Office EU FilesList and FilesGrid boards draw a home icon only. Which glyph and whether the name shows is a choice of this set's boards, not a token, so no shared rule can carry it. The name stays the link's aria-label."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb:first-child:not(:last-child) > .button-vue .button-vue__icon svg",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the root crumb of Files as its folder icon and the view's name; the Office EU FilesList and FilesGrid boards draw a home icon only. Which glyph and whether the name shows is a choice of this set's boards, not a token, so no shared rule can carry it. The name stays the link's aria-label."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb:first-child:not(:last-child) > .button-vue .button-vue__icon::before",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the root crumb of Files as its folder icon and the view's name; the Office EU FilesList and FilesGrid boards draw a home icon only. Which glyph and whether the name shows is a choice of this set's boards, not a token, so no shared rule can carry it. The name stays the link's aria-label."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb:first-child:not(:last-child) > .button-vue .button-vue__text",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the root crumb of Files as its folder icon and the view's name; the Office EU FilesList and FilesGrid boards draw a home icon only. Which glyph and whether the name shows is a choice of this set's boards, not a token, so no shared rule can carry it. The name stays the link's aria-label."
 	}
 ]

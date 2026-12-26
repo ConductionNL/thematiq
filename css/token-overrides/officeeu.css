@@ -275,6 +275,64 @@
 	font-weight: 500;
 }
 
+/* The root crumb (boards officeeu/FilesList and FilesGrid): a 36px home icon
+ * with 10px either side, where Nextcloud draws its folder icon and the view's
+ * name. The name stays the link's aria-label, so the crumb keeps its name for
+ * assistive tech; only the visible text goes. */
+:is(#content, #content-vue).app-files
+	.files-list__breadcrumbs
+	.vue-crumb:first-child:not(:last-child)
+	> .button-vue {
+	min-height: 36px;
+	height: 36px;
+	min-width: 0;
+	padding-inline: 10px;
+}
+
+:is(#content, #content-vue).app-files
+	.files-list__breadcrumbs
+	.vue-crumb:first-child:not(:last-child)
+	> .button-vue
+	.button-vue__text {
+	display: none;
+}
+
+:is(#content, #content-vue).app-files
+	.files-list__breadcrumbs
+	.vue-crumb:first-child:not(:last-child)
+	> .button-vue
+	.button-vue__icon {
+	position: relative;
+	width: 20px;
+	min-width: 20px;
+	height: 20px;
+}
+
+:is(#content, #content-vue).app-files
+	.files-list__breadcrumbs
+	.vue-crumb:first-child:not(:last-child)
+	> .button-vue
+	.button-vue__icon
+	svg {
+	visibility: hidden;
+}
+
+:is(#content, #content-vue).app-files
+	.files-list__breadcrumbs
+	.vue-crumb:first-child:not(:last-child)
+	> .button-vue
+	.button-vue__icon::before {
+	content: '';
+	position: absolute;
+	width: 20px;
+	height: 20px;
+	background-color: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z'/%3E%3C/svg%3E")
+		center / 20px 20px no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z'/%3E%3C/svg%3E")
+		center / 20px 20px no-repeat;
+}
+
 :is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb:last-child,
 :is(#content, #content-vue).app-files
 	.files-list__breadcrumbs
