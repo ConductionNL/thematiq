@@ -18,6 +18,7 @@ use OCA\Thematiq\Service\EnvironmentMarkerService;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -64,15 +65,15 @@ class EnvironmentMarkerServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->config = $this->createMock(originalClassName: IConfig::class);
+		$this->config = $this->createMock(type: IConfig::class);
 		$this->config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->app[$key] ?? $default));
 		$this->config->method('setAppValue')->willReturnCallback(
 			function (string $app, string $key, $value): void {
 				$this->app[$key] = (string)$value;
 			}
 		);
-		$this->initialState = $this->createMock(originalClassName: IInitialState::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->initialState = $this->createMock(type: IInitialState::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -83,10 +84,14 @@ class EnvironmentMarkerServiceTest extends TestCase {
 	 * @return EnvironmentMarkerService&MockObject The service, with emitAssets() stubbed.
 	 */
 	private function service(string $value): EnvironmentMarkerService {
-		$this->config->method('getSystemValueString')
-			->with('thematiq.environment', '')
-			->willReturn($value);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$this->config->method('getSystemValueString')->willReturnCallback(
+			static function (string $key, string $default = '') use ($value): string {
+				self::assertSame('thematiq.environment', $key);
+				self::assertSame('', $default);
+				return $value;
+			}
+		);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text) => $text);
 
 		return $this->getMockBuilder(className: EnvironmentMarkerService::class)
@@ -117,10 +122,10 @@ class EnvironmentMarkerServiceTest extends TestCase {
 	 * @param string $short The expected title prefix.
 	 * @param string $style The expected style key.
 	 *
-	 * @dataProvider environmentProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('environmentProvider')]
 	public function testNonProductionValuesResolveToALabel(string $value, string $label, string $short, string $style): void {
 		$marker = $this->service(value: $value)->resolve();
 
@@ -214,7 +219,7 @@ class EnvironmentMarkerServiceTest extends TestCase {
 	 */
 	public function testInjectFailsOpen(): void {
 		$this->config->method('getSystemValueString')->willThrowException(new RuntimeException('boom'));
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$service = new EnvironmentMarkerService(config: $this->config, initialState: $this->initialState, l10n: $l10n, logger: $this->logger);
 		$this->logger->expects($this->once())->method('warning');
 		$this->initialState->expects($this->never())->method('provideInitialState');
@@ -236,7 +241,7 @@ class EnvironmentMarkerServiceTest extends TestCase {
 		foreach (EnvironmentMarkerService::STYLES as $style => $pair) {
 			$ratio = $contrast->measure(foreground: $pair['text'], background: $pair['background']);
 			$this->assertNotNull(actual: $ratio);
-			$this->assertGreaterThanOrEqual(expected: 4.5, actual: $ratio, message: "$style: label on stripe is below 4.5:1.");
+			$this->assertGreaterThanOrEqual(minimum: 4.5, actual: $ratio, message: "$style: label on stripe is below 4.5:1.");
 
 			$this->assertMatchesRegularExpression(
 				pattern: '/\.thematiq-env-marker--' . $style . '\s*\{[^}]*background-color:\s*' . preg_quote(

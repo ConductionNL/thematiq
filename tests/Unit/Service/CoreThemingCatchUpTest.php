@@ -43,7 +43,7 @@ class CoreThemingCatchUpTest extends TestCase {
 	 * @return ActiveTokenSetService
 	 */
 	private function make(ScheduledCoreThemingSync $coreSync): ActiveTokenSetService {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->store[$key] ?? $default)
 		);
@@ -52,9 +52,9 @@ class CoreThemingCatchUpTest extends TestCase {
 				$this->store[$key] = $value;
 			}
 		);
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('isValidTokenSet')->willReturn(true);
-		$audit = $this->createMock(originalClassName: ThemingAuditService::class);
+		$audit = $this->createMock(type: ThemingAuditService::class);
 
 		return new ActiveTokenSetService(
 			config: $config,
@@ -71,7 +71,7 @@ class CoreThemingCatchUpTest extends TestCase {
 	 */
 	public function testASetWrittenIntoAppConfigIsAppliedOnce(): void {
 		$this->store = ['token_set' => 'zuiddrecht', 'core_theming_follows_set' => '1'];
-		$coreSync = $this->createMock(originalClassName: ScheduledCoreThemingSync::class);
+		$coreSync = $this->createMock(type: ScheduledCoreThemingSync::class);
 		$coreSync->expects($this->once())->method('sync')->with('zuiddrecht')->willReturn(['primary_color']);
 		$service = $this->make(coreSync: $coreSync);
 
@@ -87,7 +87,7 @@ class CoreThemingCatchUpTest extends TestCase {
 	 */
 	public function testASwitchLeavesNothingToCatchUp(): void {
 		$this->store = ['token_set' => 'nextcloud', 'core_theming_follows_set' => '1'];
-		$coreSync = $this->createMock(originalClassName: ScheduledCoreThemingSync::class);
+		$coreSync = $this->createMock(type: ScheduledCoreThemingSync::class);
 		$coreSync->expects($this->once())->method('sync')->with('amsterdam')->willReturn([]);
 		$service = $this->make(coreSync: $coreSync);
 
@@ -102,7 +102,7 @@ class CoreThemingCatchUpTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingIsAppliedUnlessFollowingAndChanged(): void {
-		$coreSync = $this->createMock(originalClassName: ScheduledCoreThemingSync::class);
+		$coreSync = $this->createMock(type: ScheduledCoreThemingSync::class);
 		$coreSync->expects($this->never())->method('sync');
 
 		$this->store = ['token_set' => 'zuiddrecht'];
@@ -119,7 +119,7 @@ class CoreThemingCatchUpTest extends TestCase {
 	 */
 	public function testBackToTheDefaultAfterASyncIsApplied(): void {
 		$this->store = ['token_set' => 'nextcloud', 'core_theming_follows_set' => '1', CoreThemingFollow::SYNCED_KEY => 'zuiddrecht'];
-		$coreSync = $this->createMock(originalClassName: ScheduledCoreThemingSync::class);
+		$coreSync = $this->createMock(type: ScheduledCoreThemingSync::class);
 		$coreSync->expects($this->once())->method('sync')->with('nextcloud')->willReturn(['primary_color']);
 
 		$this->assertSame(expected: ['primary_color'], actual: $this->make(coreSync: $coreSync)->catchUpNextcloud());
@@ -131,9 +131,9 @@ class CoreThemingCatchUpTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheJobRunsTheCatchUp(): void {
-		$service = $this->createMock(originalClassName: ActiveTokenSetService::class);
+		$service = $this->createMock(type: ActiveTokenSetService::class);
 		$service->expects($this->once())->method('catchUpNextcloud')->willReturn([]);
-		$job = new CoreThemingCatchUpJob(time: $this->createMock(originalClassName: ITimeFactory::class), activeSet: $service);
+		$job = new CoreThemingCatchUpJob(time: $this->createMock(type: ITimeFactory::class), activeSet: $service);
 
 		(new \ReflectionMethod($job, 'run'))->invoke($job, null);
 	}//end testTheJobRunsTheCatchUp()

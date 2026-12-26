@@ -20,6 +20,7 @@ use OCA\Thematiq\Service\DesignTokensMapper;
 use OCA\Thematiq\Service\FontService;
 use OCA\Thematiq\Service\TokenSetConverterService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -66,7 +67,7 @@ class TokenSetConverterLogoTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 
 		$this->converter = new TokenSetConverterService(
@@ -74,8 +75,8 @@ class TokenSetConverterLogoTest extends TestCase {
 			cssParser: new CssParserService(),
 			contrast: new ContrastService(),
 			dtcgMapper: new DesignTokensMapper(),
-			fonts: $this->createMock(originalClassName: FontService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			fonts: $this->createMock(type: FontService::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end setUp()
 
@@ -256,7 +257,7 @@ class TokenSetConverterLogoTest extends TestCase {
 		$entries = $this->logoEntries(result: $result);
 		$this->assertCount(expectedCount: 1, haystack: $entries);
 		$this->assertSame(expected: 'logo-format-unsupported', actual: $entries[0]['reason']);
-		$this->assertLessThanOrEqual(expected: 120, actual: strlen((string)$entries[0]['value']));
+		$this->assertLessThanOrEqual(maximum: 120, actual: strlen((string)$entries[0]['value']));
 		$this->assertStringEndsWith(suffix: '…', string: (string)$entries[0]['value']);
 	}//end testOversizedLogoIsRefusedAndNotEchoedIntoTheReport()
 
@@ -294,12 +295,12 @@ class TokenSetConverterLogoTest extends TestCase {
 	 *
 	 * @param string $target The `url()` target.
 	 *
-	 * @dataProvider rejectedLocalTargetProvider
 	 *
 	 * @spec openspec/specs/token-set-converter/spec.md
 	 *
 	 * @return void
 	 */
+	#[DataProvider('rejectedLocalTargetProvider')]
 	public function testALocalTargetOutsideTheLogoDirectoryIsRefused(string $target): void {
 		$result = $this->convert(
 			declarations: [
@@ -337,12 +338,12 @@ class TokenSetConverterLogoTest extends TestCase {
 	 *
 	 * @param string $target The `url()` target.
 	 *
-	 * @dataProvider remoteTargetProvider
 	 *
 	 * @spec openspec/specs/token-set-converter/spec.md
 	 *
 	 * @return void
 	 */
+	#[DataProvider('remoteTargetProvider')]
 	public function testARemoteLogoIsBlockedBeforeTheLogoStep(string $target): void {
 		$result = $this->convert(
 			declarations: [

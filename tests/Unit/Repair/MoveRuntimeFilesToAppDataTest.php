@@ -80,7 +80,7 @@ class MoveRuntimeFilesToAppDataTest extends TestCase {
 	 * @return IAppManager The app manager.
 	 */
 	private function appManager(): IAppManager {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir . '/');
 
 		return $appManager;
@@ -94,14 +94,14 @@ class MoveRuntimeFilesToAppDataTest extends TestCase {
 	public function testOnlyACopiedFileCountsAsMoved(): void {
 		$store = new DirectoryRuntimeFileStore(root: $this->storeDir);
 		$store->write('css/tokens/custom-old.css', ':root { --a: 3; }');
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('info')
 			->with('thematiq: moved 1 runtime file(s) from the app directory into app data.');
 
 		(new MoveRuntimeFilesToAppData(
 			appManager: $this->appManager(),
 			store: $store,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		))->run($output);
 
 		$this->assertSame(expected: ':root { --a: 1; }', actual: $store->read('css/tokens/custom-new.css'));
@@ -116,13 +116,13 @@ class MoveRuntimeFilesToAppDataTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingStoreKeepsTheFileAndLogsIt(): void {
-		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store = $this->createMock(type: RuntimeFileStore::class);
 		$store->method('exists')->willReturn(false);
 		$store->method('write')->willThrowException(new RuntimeException('disk full'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->exactly(2))->method('warning')
 			->with($this->stringContains(string: 'into app data; it stays in the app directory.'));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('info')
 			->with('thematiq: moved 0 runtime file(s) from the app directory into app data.');
 
@@ -138,17 +138,17 @@ class MoveRuntimeFilesToAppDataTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAppPathGlobRefusesMovesNothing(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn('/' . str_repeat('a', 5000) . '/');
-		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store = $this->createMock(type: RuntimeFileStore::class);
 		$store->expects($this->never())->method('write');
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('info')
 			->with('thematiq: moved 0 runtime file(s) from the app directory into app data.');
 
 		set_error_handler(static fn (): bool => true);
 		try {
-			(new MoveRuntimeFilesToAppData(appManager: $appManager, store: $store, logger: $this->createMock(originalClassName: LoggerInterface::class)))->run($output);
+			(new MoveRuntimeFilesToAppData(appManager: $appManager, store: $store, logger: $this->createMock(type: LoggerInterface::class)))->run($output);
 		} finally {
 			restore_error_handler();
 		}
@@ -161,8 +161,8 @@ class MoveRuntimeFilesToAppDataTest extends TestCase {
 	public function testName(): void {
 		$step = new MoveRuntimeFilesToAppData(
 			appManager: $this->appManager(),
-			store: $this->createMock(originalClassName: RuntimeFileStore::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			store: $this->createMock(type: RuntimeFileStore::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$this->assertSame(expected: 'Move thematiq runtime files out of the app directory into app data', actual: $step->getName());
@@ -200,7 +200,7 @@ class MoveRuntimeFilesToAppDataTest extends TestCase {
 	 */
 	public function testAnUnreadableFileIsLoggedAndSkipped(): void {
 		$appDir = $this->appDir;
-		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store = $this->createMock(type: RuntimeFileStore::class);
 		$store->method('exists')->willReturnCallback(
 			function (string $name) use ($appDir): bool {
 				unlink($appDir . '/' . $name);
@@ -208,14 +208,14 @@ class MoveRuntimeFilesToAppDataTest extends TestCase {
 			}
 		);
 		$store->expects($this->never())->method('write');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logged = [];
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context) use (&$logged): void {
 				$logged[] = [$message, $context];
 			}
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('info')
 			->with('thematiq: moved 0 runtime file(s) from the app directory into app data.');
 
@@ -242,7 +242,7 @@ class MoveRuntimeFilesToAppDataTest extends TestCase {
 	public function testAnUnremovableOriginalIsLogged(): void {
 		$appDir = $this->appDir;
 		$stored = [];
-		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store = $this->createMock(type: RuntimeFileStore::class);
 		$store->method('exists')->willReturn(false);
 		$store->method('write')->willReturnCallback(
 			function (string $name, string $content) use ($appDir, &$stored): void {
@@ -252,14 +252,14 @@ class MoveRuntimeFilesToAppDataTest extends TestCase {
 				mkdir($appDir . '/' . $name . '/keep', 0777, true);
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logged = [];
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context) use (&$logged): void {
 				$logged[] = [$message, $context];
 			}
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('info')
 			->with('thematiq: moved 2 runtime file(s) from the app directory into app data.');
 

@@ -101,10 +101,10 @@ class HeaderUserServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->accountManager = $this->createMock(originalClassName: IAccountManager::class);
-		$this->initialState = $this->createMock(originalClassName: IInitialState::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->userSession = $this->createMock(type: IUserSession::class);
+		$this->accountManager = $this->createMock(type: IAccountManager::class);
+		$this->initialState = $this->createMock(type: IInitialState::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->scripts = 0;
 		$this->lightScripts = 0;
 		$this->roleTranslations = '';
@@ -120,11 +120,11 @@ class HeaderUserServiceTest extends TestCase {
 	 * @return HeaderUserService
 	 */
 	private function service(?IAvatarManager $avatars = null, ?IURLGenerator $urls = null): HeaderUserService {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getUserValue')
 			->with('pieter', 'thematiq', 'role_translations', '')
 			->willReturnCallback(fn (): string => $this->roleTranslations);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('findLanguage')->willReturnCallback(fn (): string => $this->language);
 
 		$role = new HeaderUserRole(accountManager: $this->accountManager, config: $config, l10nFactory: $factory);
@@ -156,14 +156,14 @@ class HeaderUserServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $name, string $role): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getDisplayName')->willReturn($name);
 		$user->method('getUID')->willReturn('pieter');
 		$this->userSession->method('getUser')->willReturn($user);
 
-		$property = $this->createMock(originalClassName: IAccountProperty::class);
+		$property = $this->createMock(type: IAccountProperty::class);
 		$property->method('getValue')->willReturn($role);
-		$account = $this->createMock(originalClassName: IAccount::class);
+		$account = $this->createMock(type: IAccount::class);
 		$account->method('getProperty')->with(IAccountManager::PROPERTY_ROLE)->willReturn($property);
 		$this->accountManager->method('getAccount')->with($user)->willReturn($account);
 	}//end signIn()
@@ -176,7 +176,7 @@ class HeaderUserServiceTest extends TestCase {
 	 * @return LayoutOptionsService
 	 */
 	private function layout(array $sheets = ['workplace-layout', 'header-workplace']): LayoutOptionsService {
-		$layout = $this->createMock(originalClassName: LayoutOptionsService::class);
+		$layout = $this->createMock(type: LayoutOptionsService::class);
 		$layout->method('stylesheets')->willReturn($sheets);
 
 		return $layout;
@@ -279,7 +279,7 @@ class HeaderUserServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsLoggedAndLeavesTheAvatar(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getDisplayName')->willReturn('Pieter Jansen');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->accountManager->method('getAccount')->willThrowException(new RuntimeException('accounts table gone'));
@@ -343,13 +343,13 @@ class HeaderUserServiceTest extends TestCase {
 	 * @return IAvatarManager
 	 */
 	private function avatars(?bool $custom): IAvatarManager {
-		$manager = $this->createMock(originalClassName: IAvatarManager::class);
+		$manager = $this->createMock(type: IAvatarManager::class);
 		if ($custom === null) {
 			$manager->method('getAvatar')->willThrowException(new RuntimeException('no avatar folder'));
 			return $manager;
 		}
 
-		$avatar = $this->createMock(originalClassName: IAvatar::class);
+		$avatar = $this->createMock(type: IAvatar::class);
 		$avatar->method('isCustomAvatar')->willReturn($custom);
 		$manager->method('getAvatar')->with('pieter')->willReturn($avatar);
 
@@ -362,7 +362,7 @@ class HeaderUserServiceTest extends TestCase {
 	 * @return IURLGenerator
 	 */
 	private function urls(): IURLGenerator {
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkToRoute')
 			->with('core.avatar.getAvatar')
 			->willReturnCallback(

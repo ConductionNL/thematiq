@@ -21,6 +21,7 @@ use OCA\Thematiq\Service\ThemingService;
 use OCA\Thematiq\Service\TokenRegistry;
 use OCP\IConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -60,8 +61,8 @@ class OverridesControllerPerSetReadTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->overrides = $this->createMock(originalClassName: CustomOverridesService::class);
+		$this->request = $this->createMock(type: IRequest::class);
+		$this->overrides = $this->createMock(type: CustomOverridesService::class);
 
 		$this->controller = new OverridesController(
 			appName: 'thematiq',
@@ -69,11 +70,11 @@ class OverridesControllerPerSetReadTest extends TestCase {
 			writes: new OverridesWrites(
 				overridesService: $this->overrides,
 				cssParser: new CssParserService(),
-				auditService: $this->createMock(originalClassName: ThemingAuditService::class)
+				auditService: $this->createMock(type: ThemingAuditService::class)
 			),
 			themingSync: new OverridesThemingSync(
-				config: $this->createMock(originalClassName: IConfig::class),
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				config: $this->createMock(type: IConfig::class),
+				themingService: $this->createMock(type: ThemingService::class)
 			)
 		);
 	}//end setUp()
@@ -109,7 +110,7 @@ class OverridesControllerPerSetReadTest extends TestCase {
 		$this->assertNotEmpty(actual: $data['tabs']);
 		// The count the editor states (token-editor-ui: the count matches the registry).
 		$this->assertSame(expected: TokenRegistry::countEditable(), actual: $data['count']);
-		$this->assertGreaterThan(expected: 0, actual: $data['count']);
+		$this->assertGreaterThan(minimum: 0, actual: $data['count']);
 	}//end testReadsTheNamedSetsOverrides()
 
 	/**
@@ -142,10 +143,10 @@ class OverridesControllerPerSetReadTest extends TestCase {
 	 *
 	 * @param mixed $tokenSet The parameter's value.
 	 *
-	 * @dataProvider noSetProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('noSetProvider')]
 	public function testNoSetNamedLeavesTheChoiceToTheService($tokenSet): void {
 		$this->asking(tokenSet: $tokenSet);
 		$this->overrides->expects($this->once())->method('read')->with(null)->willReturn([]);

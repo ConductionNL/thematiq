@@ -116,7 +116,7 @@ class ThemeGalleryServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->method('get')->willReturnCallback(
 			function (string $url, array $options) {
 				$this->requests[] = [$url, $options];
@@ -124,7 +124,7 @@ class ThemeGalleryServiceTest extends TestCase {
 					throw $this->answer;
 				}
 
-				$response = $this->createMock(originalClassName: IResponse::class);
+				$response = $this->createMock(type: IResponse::class);
 				$response->method('getStatusCode')->willReturn($this->answer[0]);
 				$response->method('getBody')->willReturn($this->answer[1]);
 				$response->method('getHeader')->willReturnCallback(fn (string $key) => (match ($key === 'ETag') {
@@ -133,7 +133,7 @@ class ThemeGalleryServiceTest extends TestCase {
 				return $response;
 			}
 		);
-		$this->clientService = $this->createMock(originalClassName: IClientService::class);
+		$this->clientService = $this->createMock(type: IClientService::class);
 		$this->clientService->method('newClient')->willReturn($client);
 	}//end setUp()
 
@@ -143,7 +143,7 @@ class ThemeGalleryServiceTest extends TestCase {
 	 * @return ThemeGalleryService The service.
 	 */
 	private function service(): ThemeGalleryService {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->appConfig[$key] ?? $default)
 		);
@@ -153,13 +153,13 @@ class ThemeGalleryServiceTest extends TestCase {
 			}
 		);
 
-		$customSets = $this->createMock(originalClassName: CustomTokenSetService::class);
+		$customSets = $this->createMock(type: CustomTokenSetService::class);
 		$customSets->method('list')->willReturnCallback(fn () => $this->installed);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn () => $this->now);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = '', bool $lazy = false): string {
 				$this->assertTrue(condition: $lazy, message: 'The cached index is a lazy value.');
@@ -179,7 +179,7 @@ class ThemeGalleryServiceTest extends TestCase {
 			fetching: new GalleryIndexFetch(
 				clientService: $this->clientService,
 				entries: new GalleryEntryValidator(),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			),
 			customSets: $customSets,
 			cache: new GalleryIndexCache(

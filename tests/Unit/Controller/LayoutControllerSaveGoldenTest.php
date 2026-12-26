@@ -20,6 +20,8 @@ use OCA\Thematiq\Service\LayoutOptionsService;
 use OCA\Thematiq\Service\ThemingAuditService;
 use OCP\IConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -28,11 +30,10 @@ use Random\Randomizer;
  * Seeded saves of the layout options: each case sends a random subset of the seven fields, from valid, empty and
  * unknown values, and records the status, the answer, what was stored and what was audited.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Controller\LayoutController
- * @uses   \OCA\Thematiq\Service\LayoutOptionsService
- * @uses   \OCA\Thematiq\Service\LayoutOptionValues
  */
+#[CoversClass(\OCA\Thematiq\Controller\LayoutController::class)]
+#[UsesClass(\OCA\Thematiq\Service\LayoutOptionsService::class)]
+#[UsesClass(\OCA\Thematiq\Service\LayoutOptionValues::class)]
 class LayoutControllerSaveGoldenTest extends TestCase {
 	/**
 	 * The recording.
@@ -130,7 +131,7 @@ class LayoutControllerSaveGoldenTest extends TestCase {
 	 * @return \OCP\AppFramework\Http\JSONResponse
 	 */
 	private function save(array $params, array &$stored, array &$audit): \OCP\AppFramework\Http\JSONResponse {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($stored[$key] ?? $default)
 		);
@@ -139,17 +140,17 @@ class LayoutControllerSaveGoldenTest extends TestCase {
 				$stored[$key] = $value;
 			}
 		);
-		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystems = $this->createMock(type: DesignSystemService::class);
 		$designSystems->method('getTokenSetMeta')->willReturn(['layout' => ['workplace_layout' => 'light', 'brand_stripe' => true]]);
-		$active = $this->createMock(originalClassName: ActiveTokenSetService::class);
+		$active = $this->createMock(type: ActiveTokenSetService::class);
 		$active->method('getActive')->willReturn('zuiddrecht');
-		$auditService = $this->createMock(originalClassName: ThemingAuditService::class);
+		$auditService = $this->createMock(type: ThemingAuditService::class);
 		$auditService->method('log')->willReturnCallback(
 			static function (string $action, array $context = []) use (&$audit): void {
 				$audit[] = ['action' => $action, 'context' => $context];
 			}
 		);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => match (array_key_exists($key, $params)) {
 				true => $params[$key], default => $default

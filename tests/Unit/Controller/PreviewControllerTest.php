@@ -59,16 +59,16 @@ class PreviewControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->previewService = $this->createMock(originalClassName: ThemePreviewService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->previewService = $this->createMock(type: ThemePreviewService::class);
+		$this->userSession = $this->createMock(type: IUserSession::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
 		$this->userSession->method('getUser')->willReturn($user);
 
 		$this->controller = new PreviewController(
 			appName: 'nldesign',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			previewService: $this->previewService,
 			userSession: $this->userSession
 		);
@@ -179,12 +179,12 @@ class PreviewControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoUserSessionReturns400OnEveryEndpoint(): void {
-		$anonymousSession = $this->createMock(originalClassName: IUserSession::class);
+		$anonymousSession = $this->createMock(type: IUserSession::class);
 		$anonymousSession->method('getUser')->willReturn(null);
 
 		$controller = new PreviewController(
 			appName: 'nldesign',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			previewService: $this->previewService,
 			userSession: $anonymousSession
 		);

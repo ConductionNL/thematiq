@@ -60,14 +60,14 @@ class CustomOverridesServiceEveryTokenTest extends TestCase {
 		$this->dir = sys_get_temp_dir() . '/thematiq-every-' . bin2hex(random_bytes(4));
 		mkdir($this->dir, 0777, true);
 		$this->store = new DirectoryRuntimeFileStore(root: $this->dir);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 		$parser = new CssParserService();
 		$dark = new DarkPaletteService(
 			contrast: new ContrastService(),
 			parser: $parser,
 			appManager: $appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			store: $this->store
 		);
 		$this->service = new CustomOverridesService(storage: new OverridesStorage(store: $this->store, cssParser: $parser, darkPalette: $dark));

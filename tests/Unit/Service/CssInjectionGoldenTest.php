@@ -370,13 +370,13 @@ class CssInjectionGoldenTest extends TestCase {
 	private function service(array $case): CssInjectionService {
 		$random = $this->random;
 		$failing = $case['failing'];
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->app[$key] ?? $default));
 		$config->method('getSystemValueString')->willReturnCallback(fn (string $key, string $default = '') => ($this->app[$key] ?? $default));
 
-		$repo = $this->createMock(originalClassName: IAppManager::class);
+		$repo = $this->createMock(type: IAppManager::class);
 		$repo->method('getAppPath')->willReturn(dirname(__DIR__, 3));
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkTo')->willReturnCallback(fn (string $app, string $file): string => '/apps/' . $app . '/' . $file);
 		$urls->method('linkToRoute')->willReturnCallback(
 			function (string $route, array $args = []): string {
@@ -393,21 +393,21 @@ class CssInjectionGoldenTest extends TestCase {
 			appManager: $repo,
 			store: $case['store'],
 			urlGenerator: $urls,
-			tempManager: $this->createMock(originalClassName: ITempManager::class)
+			tempManager: $this->createMock(type: ITempManager::class)
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->log[] = 'warning:' . $message . '|' . ($context['layer'] ?? '') . '|' . $this->describe(error: ($context['exception'] ?? null));
 			}
 		);
 
-		$customCss = $this->createMock(originalClassName: CustomCssService::class);
+		$customCss = $this->createMock(type: CustomCssService::class);
 		$customCss->method('isEnabled')->willReturnCallback(
 			fn (): bool => $this->failOr(failing: ($failing === 'custom-css'), message: 'custom css', value: true)
 		);
 		$customCss->method('hasContent')->willReturn(($this->plain === false && $random->getInt(0, 1) === 1));
-		$fonts = $this->createMock(originalClassName: FontService::class);
+		$fonts = $this->createMock(type: FontService::class);
 		$hasFonts = ($this->plain === false && $random->getInt(0, 1) === 1);
 		$fonts->method('hasFonts')->willReturnCallback(fn (): bool => $this->failOr(
 			failing: ($failing === 'fonts'),
@@ -415,7 +415,7 @@ class CssInjectionGoldenTest extends TestCase {
 			value: $hasFonts
 		));
 		$fonts->method('getRevision')->willReturn($random->getInt(1, 9));
-		$stock = $this->createMock(originalClassName: StockTokensService::class);
+		$stock = $this->createMock(type: StockTokensService::class);
 		$stockCss = null;
 		if ($random->getInt(0, 1) === 1) {
 			$stockCss = ":root {\n  --nldesign-color-primary: #0082c9;\n}\n";
@@ -427,7 +427,7 @@ class CssInjectionGoldenTest extends TestCase {
 			value: $stockCss
 		));
 
-		$banner = $this->createMock(originalClassName: ThemePreviewBannerService::class);
+		$banner = $this->createMock(type: ThemePreviewBannerService::class);
 		$banner->method('inject')->willReturnCallback(
 			function (string $tokenSet, array $tokenSetMeta) use ($failing): void {
 				if ($failing === 'banner') {
@@ -440,7 +440,7 @@ class CssInjectionGoldenTest extends TestCase {
 
 		$scopes = null;
 		if ($failing === 'scopes') {
-			$scopes = $this->createMock(originalClassName: InternalScopesService::class);
+			$scopes = $this->createMock(type: InternalScopesService::class);
 			$scopes->method('forSet')->willThrowException(new RuntimeException(message: 'scopes'));
 		}
 
@@ -527,15 +527,15 @@ class CssInjectionGoldenTest extends TestCase {
 	 * @return GroupThemingService The service.
 	 */
 	private function groupTheming(IConfig $config, array $case): GroupThemingService {
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$session = $this->createMock(type: IUserSession::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('piet');
 		$session->method('getUser')->willReturnCallback(fn (): ?IUser => $this->userIf(signedIn: $case['signedIn'], user: $user));
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('getUserGroupIds')->willReturn(['staff', 'gemeente-a']);
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('isValidTokenSet')->willReturnCallback(fn (string $id): bool => ($id !== 'gone-set'));
-		$preview = $this->createMock(originalClassName: ThemePreviewService::class);
+		$preview = $this->createMock(type: ThemePreviewService::class);
 		$previewSet = $case['preview'];
 		$preview->method('resolveEffectiveTokenSet')->willReturnCallback(
 			fn (IUserSession $s, string $active): array => [
@@ -544,8 +544,8 @@ class CssInjectionGoldenTest extends TestCase {
 				'expiresAt' => null,
 			]
 		);
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
 
 		return new GroupThemingService(
 			config: $config,
@@ -565,7 +565,7 @@ class CssInjectionGoldenTest extends TestCase {
 	 * @return AppBrandService The double.
 	 */
 	private function brands(array $case): AppBrandService {
-		$brands = $this->createMock(originalClassName: AppBrandService::class);
+		$brands = $this->createMock(type: AppBrandService::class);
 		$brandSet = $case['brand'];
 		$failing = $case['failing'];
 		$brands->method('brandFor')->willReturnCallback(
@@ -610,7 +610,7 @@ class CssInjectionGoldenTest extends TestCase {
 		}
 
 		$failing = $case['failing'];
-		$header = $this->createMock(originalClassName: HeaderUserService::class);
+		$header = $this->createMock(type: HeaderUserService::class);
 		$header->method('inject')->willReturnCallback(
 			function (string $tokenSet, LayoutOptionsService $layoutOptions) use ($failing): void {
 				if ($failing === 'header') {
@@ -620,7 +620,7 @@ class CssInjectionGoldenTest extends TestCase {
 				$this->log[] = 'header:' . $tokenSet . '|' . json_encode($layoutOptions->resolved(tokenSet: $tokenSet));
 			}
 		);
-		$menu = $this->createMock(originalClassName: AppMenuService::class);
+		$menu = $this->createMock(type: AppMenuService::class);
 		$menu->method('inject')->willReturnCallback(
 			function (string $tokenSet, LayoutOptionsService $layoutOptions) use ($failing): void {
 				if ($failing === 'menu') {
@@ -630,7 +630,7 @@ class CssInjectionGoldenTest extends TestCase {
 				$this->log[] = 'menu:' . $tokenSet . '|' . $layoutOptions->workplaceLayout(tokenSet: $tokenSet);
 			}
 		);
-		$search = $this->createMock(originalClassName: SearchPlaceholderService::class);
+		$search = $this->createMock(type: SearchPlaceholderService::class);
 		$search->method('inject')->willReturnCallback(
 			function (?string $appId) use ($failing): void {
 				if ($failing === 'search') {

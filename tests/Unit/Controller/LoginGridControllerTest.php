@@ -64,7 +64,7 @@ class LoginGridControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->stored = [];
-		$this->config = $this->createMock(originalClassName: IConfig::class);
+		$this->config = $this->createMock(type: IConfig::class);
 		$this->config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, string $default) => ($this->stored[$key] ?? $default));
 		$this->config->method('setAppValue')->willReturnCallback(
 			function (string $app, string $key, string $value): void {
@@ -76,7 +76,7 @@ class LoginGridControllerTest extends TestCase {
 				unset($this->stored[$key]);
 			}
 		);
-		$sets = $this->createMock(originalClassName: DesignSystemService::class);
+		$sets = $this->createMock(type: DesignSystemService::class);
 		$sets->method('getTokenSetMeta')->willReturnCallback(
 			fn (string $id) => match ($id) {
 				'kvk' => ['id' => 'kvk', 'login' => ['aside' => ['feature' => ['title' => 'Werkplek']]]],
@@ -89,7 +89,7 @@ class LoginGridControllerTest extends TestCase {
 		);
 		$this->controller = new LoginGridController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			config: $this->config,
 			designSystems: $sets
 		);

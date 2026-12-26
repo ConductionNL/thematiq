@@ -46,7 +46,7 @@ final class ExternalAppsTest extends TestCase {
 	 * @return ExternalApps
 	 */
 	private function apps(): ExternalApps {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->stored[$key] ?? $default));
 		$config->method('setAppValue')->willReturnCallback(function (string $app, string $key, $value): void {
 			$this->stored[$key] = (string)$value;
@@ -64,7 +64,7 @@ final class ExternalAppsTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function l(): IL10N {
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(type: IL10N::class);
 		$l->method('t')->willReturnArgument(0);
 
 		return $l;

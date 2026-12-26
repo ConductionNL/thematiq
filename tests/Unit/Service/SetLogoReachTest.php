@@ -48,22 +48,22 @@ class SetLogoReachTest extends TestCase {
 	 * @return string The layer CSS.
 	 */
 	private function layerCss(bool $shipped, bool $uploaded): string {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($uploaded === true && $key === 'logoMime') {
 				true => 'image/png', default => $default
 			}
 		);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('imagePath')->willReturn('/core/img/logo/logo.svg');
-		$files = $this->createMock(originalClassName: RuntimeFileLocator::class);
+		$files = $this->createMock(type: RuntimeFileLocator::class);
 		$files->method('exists')->willReturnCallback(static fn (string $name): bool => $shipped === true && $name === 'img/logos/cunningham.svg');
 		$files->method('url')->willReturn('/apps/thematiq/img/logos/cunningham.svg');
 
 		$layer = (new LogoLayerService(
 			config: $config,
 			urlGenerator: $urls,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			files: $files
 		))->layer(tokenSet: 'cunningham');
 		$this->assertNotNull(actual: $layer);
@@ -292,9 +292,9 @@ class SetLogoReachTest extends TestCase {
 	 * @return array{layer: string, kind: string, css: string, id: string}|null The layer.
 	 */
 	private function darkLayer(bool $darkShipped): ?array {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
-		$files = $this->createMock(originalClassName: RuntimeFileLocator::class);
+		$files = $this->createMock(type: RuntimeFileLocator::class);
 		$files->method('exists')->willReturnCallback(
 			static fn (string $name): bool => $name === 'img/logos/frankendesk.svg' || ($darkShipped === true && $name === 'img/logos/frankendesk-dark.svg')
 		);
@@ -302,8 +302,8 @@ class SetLogoReachTest extends TestCase {
 
 		return (new LogoLayerService(
 			config: $config,
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			urlGenerator: $this->createMock(type: IURLGenerator::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			files: $files
 		))->darkLayer(tokenSet: 'frankendesk');
 	}//end darkLayer()
@@ -386,9 +386,9 @@ class SetLogoReachTest extends TestCase {
 	 * @return string The layer CSS.
 	 */
 	private function layerWithEmblem(bool $emblemShipped, bool $colourEmblemShipped = false): string {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
-		$files = $this->createMock(originalClassName: RuntimeFileLocator::class);
+		$files = $this->createMock(type: RuntimeFileLocator::class);
 		$files->method('exists')->willReturnCallback(
 			static fn (string $name): bool => $name === 'img/logos/zuiddrecht.svg'
 				|| ($emblemShipped === true && $name === 'img/logos/zuiddrecht-emblem-grey.svg')
@@ -398,8 +398,8 @@ class SetLogoReachTest extends TestCase {
 
 		$layer = (new LogoLayerService(
 			config: $config,
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			urlGenerator: $this->createMock(type: IURLGenerator::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			files: $files
 		))->layer(tokenSet: 'zuiddrecht');
 		$this->assertNotNull(actual: $layer);

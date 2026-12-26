@@ -33,7 +33,7 @@ class SettableContrastPairsTest extends TestCase {
 
 		$this->assertCount(expectedCount: 1, haystack: $pairs);
 		$this->assertSame(expected: 'selection', actual: $pairs[0]['pair']);
-		$this->assertGreaterThan(expected: 4.5, actual: (float)$pairs[0]['ratio'], message: 'dark text on a 20% navy wash passes');
+		$this->assertGreaterThan(minimum: 4.5, actual: (float)$pairs[0]['ratio'], message: 'dark text on a 20% navy wash passes');
 		$this->assertTrue(condition: $pairs[0]['passes']);
 	}
 
@@ -49,7 +49,7 @@ class SettableContrastPairsTest extends TestCase {
 		]);
 
 		$this->assertCount(expectedCount: 1, haystack: $pairs);
-		$this->assertLessThan(expected: 4.5, actual: (float)$pairs[0]['ratio']);
+		$this->assertLessThan(maximum: 4.5, actual: (float)$pairs[0]['ratio']);
 		$this->assertFalse(condition: $pairs[0]['passes']);
 		$this->assertSame(expected: '--nldesign-color-text', actual: $pairs[0]['foreground']);
 		$this->assertSame(expected: '--nldesign-nc-color-mark', actual: $pairs[0]['background']);
@@ -86,7 +86,7 @@ class SettableContrastPairsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadablePrimaryIsMeasuredAsGiven(): void {
-		$contrast = $this->createMock(originalClassName: ContrastService::class);
+		$contrast = $this->createMock(type: ContrastService::class);
 		$contrast->method('parseColor')->with('var(--brand)')->willReturn(null);
 		$contrast->expects($this->once())->method('measure')
 			->with('#1a1a1a', 'var(--brand)', '#ffffff')

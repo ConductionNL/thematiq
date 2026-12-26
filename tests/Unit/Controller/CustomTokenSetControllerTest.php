@@ -102,10 +102,10 @@ class CustomTokenSetControllerTest extends TestCase {
 		$this->appDir = sys_get_temp_dir() . '/nldesign-controller-test-' . uniqid();
 		mkdir($this->appDir . '/css/tokens', 0777, true);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->appConfig[$key] ?? $default)
 		);
@@ -124,11 +124,11 @@ class CustomTokenSetControllerTest extends TestCase {
 				contrast: new ContrastService(),
 				parser: new CssParserService(),
 				appManager: $appManager,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			)
 		);
 
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(type: IL10N::class);
 		$l->method('t')->willReturnCallback(
 			function (string $text, $parameters = []) {
 				if (empty($parameters) === true) {
@@ -144,7 +144,7 @@ class CustomTokenSetControllerTest extends TestCase {
 		// not the temp dir the service writes into — hence a second app-manager
 		// mock. Everything the converter writes still goes through $this->service
 		// and lands in the temp dir.
-		$repoAppManager = $this->createMock(originalClassName: IAppManager::class);
+		$repoAppManager = $this->createMock(type: IAppManager::class);
 		$repoAppManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 
 		$converter = new TokenSetConverterService(
@@ -152,11 +152,11 @@ class CustomTokenSetControllerTest extends TestCase {
 			cssParser: new CssParserService(),
 			contrast: new ContrastService(),
 			dtcgMapper: new DesignTokensMapper(),
-			fonts: $this->createMock(originalClassName: FontService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			fonts: $this->createMock(type: FontService::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->request = $this->createMock(type: IRequest::class);
 		$this->controller = new CustomTokenSetController(
 			appName: 'nldesign',
 			request: $this->request,
@@ -168,12 +168,12 @@ class CustomTokenSetControllerTest extends TestCase {
 			),
 			records: new CustomSetRecords(
 				l: $l,
-				auditService: $this->createMock(originalClassName: ThemingAuditService::class),
+				auditService: $this->createMock(type: ThemingAuditService::class),
 				config: $config,
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				themingService: $this->createMock(type: ThemingService::class)
 			),
 			sources: new CustomSetSources(
-				designSystems: $this->createMock(originalClassName: DesignSystemService::class)
+				designSystems: $this->createMock(type: DesignSystemService::class)
 			)
 		);
 	}//end setUp()

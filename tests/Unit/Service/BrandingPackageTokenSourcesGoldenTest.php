@@ -31,6 +31,8 @@ use OCA\Thematiq\Service\FontService;
 use OCA\Thematiq\Service\FontValidator;
 use OCA\Thematiq\Service\PackageTokenSourceConverter;
 use OCA\Thematiq\Service\TokenSetConverterService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -43,11 +45,10 @@ use RuntimeException;
  * custom sets are absent, not a list, keyed loosely or already name the source. Records the
  * result, the bundle handed to the bundle dry run and every converter call, case by case.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\BrandingPackageService
- * @covers \OCA\Thematiq\Service\PackageTokenSourceConverter
- * @uses \OCA\Thematiq\Service\NewCustomTokenSet
  */
+#[CoversClass(\OCA\Thematiq\Service\BrandingPackageService::class)]
+#[CoversClass(\OCA\Thematiq\Service\PackageTokenSourceConverter::class)]
+#[UsesClass(\OCA\Thematiq\Service\NewCustomTokenSet::class)]
 class BrandingPackageTokenSourcesGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/branding-package-token-sources.golden.json';
@@ -93,10 +94,10 @@ class BrandingPackageTokenSourcesGoldenTest extends TestCase {
 			'hash' => 'sha256:' . $random->getInt(100, 999),
 		];
 
-		$reader = $this->createMock(originalClassName: BrandingPackageReader::class);
+		$reader = $this->createMock(type: BrandingPackageReader::class);
 		$reader->method('read')->willReturn($package);
 
-		$bundles = $this->createMock(originalClassName: ConfigBundleService::class);
+		$bundles = $this->createMock(type: ConfigBundleService::class);
 		$bundles->method('import')->willReturnCallback(
 			static function (array $bundle, bool $dryRun = false) use (&$calls): array {
 				$calls[] = ['bundle', $bundle, $dryRun];
@@ -104,10 +105,10 @@ class BrandingPackageTokenSourcesGoldenTest extends TestCase {
 			}
 		);
 
-		$fonts = $this->createMock(originalClassName: FontService::class);
+		$fonts = $this->createMock(type: FontService::class);
 		$fonts->method('getManifest')->willReturn([]);
 
-		$converter = $this->createMock(originalClassName: TokenSetConverterService::class);
+		$converter = $this->createMock(type: TokenSetConverterService::class);
 		$converter->method('convert')->willReturnCallback(
 			static function (
 				string $content,
@@ -145,12 +146,12 @@ class BrandingPackageTokenSourcesGoldenTest extends TestCase {
 			}
 		);
 
-		$customSets = $this->createMock(originalClassName: CustomTokenSetService::class);
+		$customSets = $this->createMock(type: CustomTokenSetService::class);
 		$customSets->method('isCustomId')->willReturnCallback(
 			static fn (string $id): bool => preg_match('/^custom-[a-z0-9][a-z0-9-]*$/', $id) === 1
 		);
 
-		$values = $this->createMock(originalClassName: DtcgValueChecker::class);
+		$values = $this->createMock(type: DtcgValueChecker::class);
 		$values->method('findInvalidColours')->willReturnCallback(
 			static fn (array $document): array => array_map('strval', (array)($document['bad'] ?? []))
 		);

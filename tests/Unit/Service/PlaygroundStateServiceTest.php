@@ -52,17 +52,17 @@ class PlaygroundStateServiceTest extends TestCase {
 		?StockTokensService $stockTokens = null,
 		?IL10N $l10n = null,
 	): PlaygroundStateService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn((string)realpath(__DIR__ . '/../../..'));
 
 		if ($previewValues === null) {
-			$previewValues = $this->createMock(originalClassName: TokenSetPreviewService::class);
+			$previewValues = $this->createMock(type: TokenSetPreviewService::class);
 			$previewValues->method('getResolvedTokens')->willReturn(['--nldesign-color-primary' => '#154273']);
 			$previewValues->method('getTokenSources')->willReturn(['--color-primary' => '--nldesign-color-primary']);
 		}
 
 		if ($converter === null) {
-			$converter = $this->createMock(originalClassName: TokenSetConverterService::class);
+			$converter = $this->createMock(type: TokenSetConverterService::class);
 			$converter->method('getReasons')->willReturn(['derived-by-nextcloud' => 'Calculated by Nextcloud.']);
 		}
 
@@ -71,7 +71,7 @@ class PlaygroundStateServiceTest extends TestCase {
 				appManager: $appManager,
 				previewValues: $previewValues,
 				converter: $converter,
-				stockTokens: ($stockTokens ?? $this->createMock(originalClassName: StockTokensService::class))
+				stockTokens: ($stockTokens ?? $this->createMock(type: StockTokensService::class))
 			),
 			l10n: ($l10n ?? $this->identityL10n())
 		);
@@ -87,7 +87,7 @@ class PlaygroundStateServiceTest extends TestCase {
 	 * @return IL10N The stub.
 	 */
 	private function identityL10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text): string => vsprintf($text, []));
 
 		return $l10n;
@@ -101,7 +101,7 @@ class PlaygroundStateServiceTest extends TestCase {
 	 * @return IL10N The stub.
 	 */
 	private function markingL10n(array &$asked): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			function (string $text) use (&$asked): string {
 				$asked[] = $text;
@@ -161,7 +161,7 @@ class PlaygroundStateServiceTest extends TestCase {
 	public function testEveryChromeStringIsInTheCatalogueWithADutchTranslation(): void {
 		$root = __DIR__ . '/../../..';
 		$mapping = json_decode((string)file_get_contents($root . '/scripts/mapping/nlds-to-nextcloud.json'), true);
-		$converter = $this->createMock(originalClassName: TokenSetConverterService::class);
+		$converter = $this->createMock(type: TokenSetConverterService::class);
 		$converter->method('getReasons')->willReturn($mapping['reasons']);
 
 		$asked = [];
@@ -171,7 +171,7 @@ class PlaygroundStateServiceTest extends TestCase {
 		$english = json_decode((string)file_get_contents($root . '/l10n/en.json'), true)['translations'];
 		$dutch = json_decode((string)file_get_contents($root . '/l10n/nl.json'), true)['translations'];
 
-		$this->assertGreaterThan(expected: 200, actual: count($asked));
+		$this->assertGreaterThan(minimum: 200, actual: count($asked));
 		$missing = [];
 		foreach ($asked as $text) {
 			if (isset($english[$text]) === false || is_string($dutch[$text] ?? null) === false || trim($dutch[$text]) === '') {
@@ -245,7 +245,7 @@ class PlaygroundStateServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheExportBaseIsWhatTheSetDeclares(): void {
-		$previewValues = $this->createMock(originalClassName: TokenSetPreviewService::class);
+		$previewValues = $this->createMock(type: TokenSetPreviewService::class);
 		$previewValues->method('getResolvedTokens')->willReturn(
 			[
 				'--nldesign-color-primary' => '#154273',
@@ -273,14 +273,14 @@ class PlaygroundStateServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStockSetExportsWhatTheInstanceIsWearing(): void {
-		$previewValues = $this->createMock(originalClassName: TokenSetPreviewService::class);
+		$previewValues = $this->createMock(type: TokenSetPreviewService::class);
 		$previewValues->method('getResolvedTokens')->willReturn([]);
 		$previewValues->method('getDeclaredTokens')->willReturn(
 			['--nldesign-color-primary' => '#stale-snapshot']
 		);
 		$previewValues->method('getTokenSources')->willReturn([]);
 
-		$stockTokens = $this->createMock(originalClassName: StockTokensService::class);
+		$stockTokens = $this->createMock(type: StockTokensService::class);
 		$stockTokens->method('getTokens')->willReturn(['--nldesign-color-primary' => '#00679e']);
 
 		$state = $this->build(previewValues: $previewValues, converter: null, stockTokens: $stockTokens)
@@ -296,14 +296,14 @@ class PlaygroundStateServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStockSetFallsBackToTheShippedSnapshot(): void {
-		$previewValues = $this->createMock(originalClassName: TokenSetPreviewService::class);
+		$previewValues = $this->createMock(type: TokenSetPreviewService::class);
 		$previewValues->method('getResolvedTokens')->willReturn([]);
 		$previewValues->method('getDeclaredTokens')->willReturn(
 			['--nldesign-color-primary' => '#0082c9']
 		);
 		$previewValues->method('getTokenSources')->willReturn([]);
 
-		$stockTokens = $this->createMock(originalClassName: StockTokensService::class);
+		$stockTokens = $this->createMock(type: StockTokensService::class);
 		$stockTokens->method('getTokens')->willReturn([]);
 
 		$state = $this->build(previewValues: $previewValues, converter: null, stockTokens: $stockTokens)
@@ -351,7 +351,7 @@ class PlaygroundStateServiceTest extends TestCase {
 	public function testItSurvivesHavingNoServerToAsk(): void {
 		$state = $this->build()->getInitialState(tokenSetId: 'nextcloud');
 
-		$this->assertGreaterThanOrEqual(expected: 0, actual: $state['playgroundVersion']);
+		$this->assertGreaterThanOrEqual(minimum: 0, actual: $state['playgroundVersion']);
 	}//end testItSurvivesHavingNoServerToAsk()
 
 	/**
@@ -424,7 +424,7 @@ class PlaygroundStateServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingMappingTableCostsOnlyTheSentences(): void {
-		$converter = $this->createMock(originalClassName: TokenSetConverterService::class);
+		$converter = $this->createMock(type: TokenSetConverterService::class);
 		$converter->method('getReasons')->willThrowException(new RuntimeException('missing'));
 
 		$state = $this->build(converter: $converter)->getInitialState(tokenSetId: 'nextcloud');
@@ -439,7 +439,7 @@ class PlaygroundStateServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUploadedSetsDarkValuesComeFromTheStore(): void {
-		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store = $this->createMock(type: RuntimeFileStore::class);
 		$dark = "body[data-theme-dark] {\n  --nldesign-color-primary: #0b2a4a !important;\n}\n";
 		$store->method('read')->willReturnMap(valueMap: [['css/tokens/dark/custom-proef.css', $dark]]);
 
@@ -456,15 +456,15 @@ class PlaygroundStateServiceTest extends TestCase {
 	 * @return PlaygroundStateService
 	 */
 	private function service(PlaygroundSetFiles $setFiles): PlaygroundStateService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn((string)realpath(__DIR__ . '/../../..'));
 
 		return new PlaygroundStateService(
 			sources: new PlaygroundTokenSources(
 				appManager: $appManager,
-				previewValues: $this->createMock(originalClassName: TokenSetPreviewService::class),
-				converter: $this->createMock(originalClassName: TokenSetConverterService::class),
-				stockTokens: $this->createMock(originalClassName: StockTokensService::class)
+				previewValues: $this->createMock(type: TokenSetPreviewService::class),
+				converter: $this->createMock(type: TokenSetConverterService::class),
+				stockTokens: $this->createMock(type: StockTokensService::class)
 			),
 			l10n: $this->identityL10n(),
 			setFiles: $setFiles
@@ -479,15 +479,15 @@ class PlaygroundStateServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableInventoryYieldsAnEmptyOne(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(sys_get_temp_dir() . '/thematiq-does-not-exist');
 
 		$service = new PlaygroundStateService(
 			sources: new PlaygroundTokenSources(
 				appManager: $appManager,
-				previewValues: $this->createMock(originalClassName: TokenSetPreviewService::class),
-				converter: $this->createMock(originalClassName: TokenSetConverterService::class),
-				stockTokens: $this->createMock(originalClassName: StockTokensService::class)
+				previewValues: $this->createMock(type: TokenSetPreviewService::class),
+				converter: $this->createMock(type: TokenSetConverterService::class),
+				stockTokens: $this->createMock(type: StockTokensService::class)
 			),
 			l10n: $this->identityL10n()
 		);
@@ -502,7 +502,7 @@ class PlaygroundStateServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testItResolvesTheSetItWasAskedFor(): void {
-		$previewValues = $this->createMock(originalClassName: TokenSetPreviewService::class);
+		$previewValues = $this->createMock(type: TokenSetPreviewService::class);
 		$previewValues->expects($this->once())
 			->method('getResolvedTokens')
 			->with('custom-openwoo')
@@ -527,7 +527,7 @@ class PlaygroundStateServiceTest extends TestCase {
 			'' => [],
 		];
 		foreach ($cases as $css => $expected) {
-			$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+			$store = $this->createMock(type: RuntimeFileStore::class);
 			$store->method('read')->willReturnMap(valueMap: [['css/tokens/dark/custom-proef.css', $css]]);
 			$state = $this->service(setFiles: new PlaygroundSetFiles(store: $store))->getInitialState(tokenSetId: 'custom-proef');
 			$this->assertSame(expected: $expected, actual: $state['playgroundDarkTokens'], message: $css);
@@ -586,14 +586,14 @@ class PlaygroundStateServiceTest extends TestCase {
 	public function testAMalformedInventoryFile(): void {
 		$dir = sys_get_temp_dir() . '/thematiq-playground-' . uniqid();
 		mkdir($dir . '/js/playground', 0777, true);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($dir);
 		$service = new PlaygroundStateService(
 			sources: new PlaygroundTokenSources(
 				appManager: $appManager,
-				previewValues: $this->createMock(originalClassName: TokenSetPreviewService::class),
-				converter: $this->createMock(originalClassName: TokenSetConverterService::class),
-				stockTokens: $this->createMock(originalClassName: StockTokensService::class)
+				previewValues: $this->createMock(type: TokenSetPreviewService::class),
+				converter: $this->createMock(type: TokenSetConverterService::class),
+				stockTokens: $this->createMock(type: StockTokensService::class)
 			),
 			l10n: $this->identityL10n()
 		);

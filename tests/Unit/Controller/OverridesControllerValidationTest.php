@@ -81,7 +81,7 @@ class OverridesControllerValidationTest extends TestCase {
 		$this->appDir = sys_get_temp_dir() . '/thematiq-694-' . bin2hex(random_bytes(4));
 		mkdir($this->appDir . '/css', 0777, true);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 
 		$parser = new CssParserService();
@@ -89,7 +89,7 @@ class OverridesControllerValidationTest extends TestCase {
 			contrast: new ContrastService(),
 			parser: $parser,
 			appManager: $appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$this->overridesService = new CustomOverridesService(
 			storage: new OverridesStorage(
@@ -100,8 +100,8 @@ class OverridesControllerValidationTest extends TestCase {
 		);
 		$this->overridesService->write(tokens: ['--color-primary' => '#000000']);
 
-		$this->auditService = $this->createMock(originalClassName: ThemingAuditService::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->auditService = $this->createMock(type: ThemingAuditService::class);
+		$this->request = $this->createMock(type: IRequest::class);
 	}//end setUp()
 
 	/**
@@ -136,8 +136,8 @@ class OverridesControllerValidationTest extends TestCase {
 				auditService: $this->auditService
 			),
 			themingSync: new OverridesThemingSync(
-				config: $this->createMock(originalClassName: IConfig::class),
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				config: $this->createMock(type: IConfig::class),
+				themingService: $this->createMock(type: ThemingService::class)
 			)
 		);
 	}//end controller()
@@ -275,7 +275,7 @@ class OverridesControllerValidationTest extends TestCase {
 		];
 		$answers = [];
 		foreach ($cases as $name => [$file, $status, $error]) {
-			$request = $this->createMock(originalClassName: IRequest::class);
+			$request = $this->createMock(type: IRequest::class);
 			$request->method('getUploadedFile')->willReturn($file);
 			$this->request = $request;
 			$response = $this->controller(service: $this->overridesService)->importOverrides();
@@ -283,7 +283,7 @@ class OverridesControllerValidationTest extends TestCase {
 			$this->assertSame(expected: [$status, $error], actual: $answers[$name], message: $name);
 		}
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getUploadedFile')->willReturn(['tmp_name' => $css, 'name' => 'a.Css', 'size' => 10]);
 		$this->request = $request;
 		$this->assertSame(expected: 200, actual: $this->controller(service: $this->overridesService)->importOverrides()->getStatus());
@@ -303,7 +303,7 @@ class OverridesControllerValidationTest extends TestCase {
 		file_put_contents($css, ":root {\n  --nldesign-color-primary: #154273;\n}\n");
 		$missing = $css . '-gone';
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->expects($this->exactly(2))->method('getUploadedFile')->willReturnOnConsecutiveCalls(
 			['tmp_name' => $css, 'name' => 'a.css', 'size' => 10],
 			['tmp_name' => $missing, 'name' => 'a.css', 'size' => 10]

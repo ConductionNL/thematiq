@@ -434,7 +434,7 @@ class CustomCssValidatorTest extends TestCase {
 
 		$errors = $this->validator->validate(css: $css);
 
-		$this->assertGreaterThanOrEqual(expected: 2, actual: count($errors), message: 'Both the @import and the external url() must be reported.');
+		$this->assertGreaterThanOrEqual(minimum: 2, actual: count($errors), message: 'Both the @import and the external url() must be reported.');
 
 	}//end testReportsEveryViolationAtOnce()
 

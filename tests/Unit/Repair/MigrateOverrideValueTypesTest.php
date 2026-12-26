@@ -62,14 +62,14 @@ final class MigrateOverrideValueTypesTest extends TestCase {
 	protected function setUp(): void {
 		$this->appDir = sys_get_temp_dir() . '/thematiq-repair-types-' . bin2hex(random_bytes(4));
 		mkdir($this->appDir . '/css', 0777, true);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 		$parser = new CssParserService();
 		$dark = new DarkPaletteService(
 			contrast: new ContrastService(),
 			parser: $parser,
 			appManager: $appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$this->overrides = new CustomOverridesService(
 			storage: new OverridesStorage(
@@ -102,8 +102,8 @@ final class MigrateOverrideValueTypesTest extends TestCase {
 	 * @return void
 	 */
 	private function runStep(): void {
-		(new MigrateOverrideValueTypes(overrides: $this->overrides, logger: $this->createMock(originalClassName: LoggerInterface::class)))
-			->run($this->createMock(originalClassName: IOutput::class));
+		(new MigrateOverrideValueTypes(overrides: $this->overrides, logger: $this->createMock(type: LoggerInterface::class)))
+			->run($this->createMock(type: IOutput::class));
 	}//end runStep()
 
 	/**
@@ -169,7 +169,7 @@ final class MigrateOverrideValueTypesTest extends TestCase {
 	public function testUnwritableDirectoryDoesNotThrow(): void {
 		// The store writes the file in place, so the file itself is what cannot be written.
 		chmod($this->appDir . '/css/custom-overrides.css', 0444);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('warning');
 
 		// The write's own PHP warning is expected; the step must turn the failure into output.
@@ -177,7 +177,7 @@ final class MigrateOverrideValueTypesTest extends TestCase {
 		try {
 			(new MigrateOverrideValueTypes(
 				overrides: $this->overrides,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			))->run($output);
 		} finally {
 			restore_error_handler();
@@ -192,14 +192,14 @@ final class MigrateOverrideValueTypesTest extends TestCase {
 	 * @return void
 	 */
 	public function testThrowingRewriteIsLoggedAndReported(): void {
-		$overrides = $this->createMock(originalClassName: CustomOverridesService::class);
+		$overrides = $this->createMock(type: CustomOverridesService::class);
 		$overrides->expects($this->once())->method('rewriteAll')->willThrowException(new \RuntimeException('disk full'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Thematiq: token overrides were not brought to the typed-values shape',
 			['exception' => 'disk full']
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->never())->method('info');
 		$output->expects($this->once())->method('warning')->with(
 			'MigrateOverrideValueTypes: an overrides file could not be written; the next save in the token editor writes it.'
@@ -213,7 +213,7 @@ final class MigrateOverrideValueTypesTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetNameSaysWhatTheStepDoes(): void {
-		$step = new MigrateOverrideValueTypes(overrides: $this->overrides, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$step = new MigrateOverrideValueTypes(overrides: $this->overrides, logger: $this->createMock(type: LoggerInterface::class));
 		$this->assertSame(expected: 'Add motion twins and dark values to thematiq token overrides', actual: $step->getName());
 	}//end testGetNameSaysWhatTheStepDoes()
 }//end class

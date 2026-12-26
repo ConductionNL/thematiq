@@ -115,7 +115,7 @@ class AppBrandServiceTest extends TestCase {
 	 * @return IConfig The config.
 	 */
 	private function config(): IConfig {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->app[$key] ?? $default));
 		$config->method('setAppValue')->willReturnCallback(
 			function (string $app, string $key, $value): void {
@@ -132,7 +132,7 @@ class AppBrandServiceTest extends TestCase {
 	 * @return TokenSetService The double.
 	 */
 	private function tokenSets(): TokenSetService {
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('isValidTokenSet')->willReturnCallback(
 			fn (string $id): bool => in_array($id, ['rijkshuisstijl', 'gemeente-a-huisstijl', 'kennisbank', 'amsterdam'], true)
 		);
@@ -147,24 +147,24 @@ class AppBrandServiceTest extends TestCase {
 	 * @return AppBrandService The service.
 	 */
 	private function brands(): AppBrandService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(fn (string $id): bool => in_array(
 			$id,
 			['collectives', 'files', 'spreed', 'settings'],
 			true
 		));
-		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder = $this->createMock(type: ISimpleFolder::class);
 		$folder->method('fileExists')->willReturnCallback(fn (string $name): bool => isset($this->files[$name]));
 		$folder->method('newFile')->willReturnCallback(
 			function (string $name, $content = null): ISimpleFile {
 				$this->files[$name] = (string)$content;
 
-				return $this->createMock(originalClassName: ISimpleFile::class);
+				return $this->createMock(type: ISimpleFile::class);
 			}
 		);
 		$folder->method('getFile')->willReturnCallback(
 			function (string $name): ISimpleFile {
-				$file = $this->createMock(originalClassName: ISimpleFile::class);
+				$file = $this->createMock(type: ISimpleFile::class);
 				$file->method('getContent')->willReturnCallback(fn (): string => $this->files[$name]);
 				$file->method('delete')->willReturnCallback(
 					function () use ($name): void {
@@ -175,9 +175,9 @@ class AppBrandServiceTest extends TestCase {
 				return $file;
 			}
 		);
-		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData = $this->createMock(type: IAppData::class);
 		$appData->method('getFolder')->willReturn($folder);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(
 			function (string $route, array $params): string {
 				$this->routes[] = [$route, $params];
@@ -204,20 +204,20 @@ class AppBrandServiceTest extends TestCase {
 	 * @return CssInjectionService The service.
 	 */
 	private function injection(array &$styles, array &$inline): CssInjectionService {
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$session = $this->createMock(type: IUserSession::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('piet');
 		$session->method('getUser')->willReturnCallback(fn (): ?IUser => (match ($this->signedIn === true) {
 			true => $user, default => null
 		}));
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn(['gemeente-a']);
-		$preview = $this->createMock(originalClassName: ThemePreviewService::class);
+		$preview = $this->createMock(type: ThemePreviewService::class);
 		$preview->method('resolveEffectiveTokenSet')->willReturnCallback(
 			fn (IUserSession $s, string $active): array => ['tokenSet' => ($this->preview ?? $active), 'previewActive' => ($this->preview !== null), 'expiresAt' => null]
 		);
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
 		$this->app['group_token_sets'] = '[{"group":"gemeente-a","tokenSet":"gemeente-a-huisstijl"}]';
 		$groupTheming = new GroupThemingService(
 			config: $this->config(),
@@ -228,33 +228,33 @@ class AppBrandServiceTest extends TestCase {
 			cacheFactory: $cacheFactory
 		);
 
-		$designSystem = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystem = $this->createMock(type: DesignSystemService::class);
 		$designSystem->method('getTokenSetMeta')->willReturn(['design_system' => 'nldesign']);
 		$designSystem->method('getDesignSystem')->willReturn(['id' => 'nldesign', 'name' => 'NL', 'description' => '', 'stylesheets' => ['systems/nldesign/theme']]);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkTo')->willReturnCallback(fn (string $app, string $file): string => '/apps/' . $app . '/' . $file);
 		$urls->method('imagePath')->willReturn('/core/img/logo/logo.svg');
-		$stock = $this->createMock(originalClassName: StockTokensService::class);
+		$stock = $this->createMock(type: StockTokensService::class);
 		$stock->method('getCss')->willReturn(null);
 
-		$repo = $this->createMock(originalClassName: IAppManager::class);
+		$repo = $this->createMock(type: IAppManager::class);
 		$repo->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 		$runtimeFiles = new RuntimeFileLocator(
 			appManager: $repo,
 			store: new DirectoryRuntimeFileStore(root: sys_get_temp_dir() . '/thematiq-brand-' . bin2hex(random_bytes(4))),
 			urlGenerator: $urls,
-			tempManager: $this->createMock(originalClassName: ITempManager::class)
+			tempManager: $this->createMock(type: ITempManager::class)
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$service = $this->getMockBuilder(className: CssInjectionService::class)
 			->setConstructorArgs(
 				[
 					new CssInjectionContext(config: $this->config(), designSystemService: $designSystem, urlGenerator: $urls, logger: $logger),
 					new CssInjectionLayers(
-						customCssService: $this->createMock(originalClassName: CustomCssService::class),
-						fontService: $this->createMock(originalClassName: FontService::class),
-						previewBannerService: $this->createMock(originalClassName: ThemePreviewBannerService::class),
+						customCssService: $this->createMock(type: CustomCssService::class),
+						fontService: $this->createMock(type: FontService::class),
+						previewBannerService: $this->createMock(type: ThemePreviewBannerService::class),
 						brands: new CssInjectionBrands(groupThemingService: $groupTheming, appBrands: $this->brands())
 					),
 					new CssInjectionTokenFiles(
@@ -455,12 +455,12 @@ class AppBrandServiceTest extends TestCase {
 			haystack: (new ReflectionMethod(AppBrandController::class, 'logo'))->getAttributes(NoAdminRequired::class)
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$appTheming = $this->createMock(originalClassName: AppThemingService::class);
+		$appTheming = $this->createMock(type: AppThemingService::class);
 		$controller = new AppBrandController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			sources: new AppBrandSources(
 				brands: $this->brands(),
 				appTheming: $appTheming,
@@ -481,18 +481,18 @@ class AppBrandServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testIndexAnswersBrandsAppsAndSets(): void {
-		$appTheming = $this->createMock(originalClassName: AppThemingService::class);
+		$appTheming = $this->createMock(type: AppThemingService::class);
 		$appTheming->method('getThemableApps')->willReturn([['id' => 'files', 'themed' => true], ['id' => 'spreed', 'themed' => false]]);
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('getPublicCatalogue')->willReturn([['id' => 'kennisbank']]);
 		$brands = $this->brands();
 		$brands->setBrand(appId: 'collectives', tokenSet: 'kennisbank');
 
 		$controller = new AppBrandController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			sources: new AppBrandSources(brands: $brands, appTheming: $appTheming, tokenSets: $tokenSets),
-			l10n: $this->createMock(originalClassName: IL10N::class)
+			l10n: $this->createMock(type: IL10N::class)
 		);
 		$data = $controller->index()->getData();
 

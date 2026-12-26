@@ -111,21 +111,21 @@ class TokenSetServiceStoredWcagLevelTest extends TestCase {
 	 * @return TokenSetService The service.
 	 */
 	private function service(bool $withStore = true): TokenSetService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 		$appManager->method('getAppVersion')->willReturn('1.0.0');
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => $default
 		);
 
 		// No memcache configured: both caches are NullCache-like.
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
-		$cacheFactory->method('createLocal')->willReturn($this->createMock(originalClassName: ICache::class));
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
+		$cacheFactory->method('createLocal')->willReturn($this->createMock(type: ICache::class));
 
-		$stored = $this->createMock(originalClassName: AuditWarningsStore::class);
+		$stored = $this->createMock(type: AuditWarningsStore::class);
 		$stored->method('get')->willReturnCallback(fn (string $appPath, string $key): ?array => ($this->held[$key] ?? null));
 		$stored->method('put')->willReturnCallback(
 			function (string $key, array $warnings): void {
@@ -138,7 +138,7 @@ class TokenSetServiceStoredWcagLevelTest extends TestCase {
 			}
 		);
 
-		$audit = $this->createMock(originalClassName: ShippedTokenSetAuditService::class);
+		$audit = $this->createMock(type: ShippedTokenSetAuditService::class);
 		$audit->method('warningsFor')->willReturn([]);
 		$audit->method('computeCachedWcagLevel')->willReturnCallback(
 			function (): ?string {
@@ -147,9 +147,9 @@ class TokenSetServiceStoredWcagLevelTest extends TestCase {
 			}
 		);
 
-		$vocabularyAudit = $this->createMock(originalClassName: TokenSetVocabularyAuditService::class);
+		$vocabularyAudit = $this->createMock(type: TokenSetVocabularyAuditService::class);
 		$vocabularyAudit->method('warningsFor')->willReturn([]);
-		$fontAudit = $this->createMock(originalClassName: TokenSetFontAuditService::class);
+		$fontAudit = $this->createMock(type: TokenSetFontAuditService::class);
 		$fontAudit->method('warningsFor')->willReturn([]);
 
 		$kept = null;
@@ -162,7 +162,7 @@ class TokenSetServiceStoredWcagLevelTest extends TestCase {
 			runtime: new TokenSetRuntime(
 				config: $config,
 				cacheFactory: $cacheFactory,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			),
 			audits: new TokenSetAudits(
 				audit: $audit,
@@ -185,7 +185,7 @@ class TokenSetServiceStoredWcagLevelTest extends TestCase {
 		$this->assertSame(expected: 1, actual: $this->measured);
 		$this->assertSame(expected: 'AA', actual: $first[0]['wcagLevel']);
 		$this->assertSame(expected: $first, actual: $second);
-		$this->assertGreaterThan(expected: 0, actual: $this->writes);
+		$this->assertGreaterThan(minimum: 0, actual: $this->writes);
 		$levels = array_filter($this->held, fn (string $key): bool => str_starts_with($key, 'wcag-utrecht-'), ARRAY_FILTER_USE_KEY);
 		$this->assertSame(expected: [['AA']], actual: array_values($levels));
 	}//end testLevelIsMeasuredOnceAndThenReadFromAppData()
@@ -243,7 +243,7 @@ class TokenSetServiceStoredWcagLevelTest extends TestCase {
 
 		$controller = new CatalogController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			tokenSetService: $this->service()
 		);
 		$response = $controller->tokenSets();

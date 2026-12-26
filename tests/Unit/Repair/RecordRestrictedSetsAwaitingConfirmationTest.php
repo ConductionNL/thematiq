@@ -97,15 +97,15 @@ class RecordRestrictedSetsAwaitingConfirmationTest extends TestCase {
 		parent::setUp();
 		$this->makeAppDir();
 		$config = $this->memoryConfig();
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturnCallback(fn () => new DateTime($this->now));
 		$this->licences = new TokenSetLicenceService(
 			tokenSets: $this->fixtureTokenSets(config: $config),
 			config: $config,
 			switches: new ScheduledSwitchStore(config: $config),
-			audit: $this->createMock(originalClassName: ThemingAuditService::class),
+			audit: $this->createMock(type: ThemingAuditService::class),
 			time: $time,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end setUp()
 
@@ -136,7 +136,7 @@ class RecordRestrictedSetsAwaitingConfirmationTest extends TestCase {
 		// After ApplyConfigSource, which may apply a set. Only WarmTokenSetAudits,
 		// which changes no configuration, may follow it.
 		$this->assertGreaterThan(
-			expected: array_search(\OCA\Thematiq\Repair\ApplyConfigSource::class, $steps, true),
+			minimum: array_search(\OCA\Thematiq\Repair\ApplyConfigSource::class, $steps, true),
 			actual: array_search(RecordRestrictedSetsAwaitingConfirmation::class, $steps, true),
 			message: 'it runs after ApplyConfigSource, which may apply a set'
 		);
@@ -147,7 +147,7 @@ class RecordRestrictedSetsAwaitingConfirmationTest extends TestCase {
 		);
 
 		$class = RecordRestrictedSetsAwaitingConfirmation::class;
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->warnings[] = [$message, $context];
@@ -165,7 +165,7 @@ class RecordRestrictedSetsAwaitingConfirmationTest extends TestCase {
 	public function testAnAppliedRestrictedSetStaysAndIsRecorded(): void {
 		$this->appValues['token_set'] = 'owned';
 		$this->appValues['group_token_sets'] = '[{"group":"ruimte","tokenSet":"owned-two"}]';
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('warning')->with($this->stringContains(string: 'owned, owned-two'));
 
 		$this->registeredStep()->run($output);
@@ -189,11 +189,11 @@ class RecordRestrictedSetsAwaitingConfirmationTest extends TestCase {
 	 */
 	public function testASecondUpgradeKeepsTheFirstDateAndWarnsNoMore(): void {
 		$this->appValues['token_set'] = 'owned';
-		$this->registeredStep()->run($this->createMock(originalClassName: IOutput::class));
+		$this->registeredStep()->run($this->createMock(type: IOutput::class));
 		$this->now = '2026-11-01T09:00:00+00:00';
 		$this->warnings = [];
 
-		$this->registeredStep()->run($this->createMock(originalClassName: IOutput::class));
+		$this->registeredStep()->run($this->createMock(type: IOutput::class));
 
 		$this->assertSame(
 			expected: ['owned' => '2026-10-14T09:00:00+00:00'],
@@ -209,7 +209,7 @@ class RecordRestrictedSetsAwaitingConfirmationTest extends TestCase {
 	 */
 	public function testAConfirmationEndsTheRecord(): void {
 		$this->appValues['token_set'] = 'owned';
-		$this->registeredStep()->run($this->createMock(originalClassName: IOutput::class));
+		$this->registeredStep()->run($this->createMock(type: IOutput::class));
 
 		$this->licences->confirm('owned', 'ruben');
 
@@ -224,7 +224,7 @@ class RecordRestrictedSetsAwaitingConfirmationTest extends TestCase {
 	 */
 	public function testNothingAppliedNothingRecorded(): void {
 		$this->appValues['token_set'] = 'open';
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->never())->method('warning');
 		$output->expects($this->once())->method('info');
 
@@ -239,21 +239,21 @@ class RecordRestrictedSetsAwaitingConfirmationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureNeverFailsTheUpgrade(): void {
-		$licences = $this->createMock(originalClassName: TokenSetLicenceService::class);
+		$licences = $this->createMock(type: TokenSetLicenceService::class);
 		$licences->method('recordAwaitingConfirmation')->willThrowException(new \RuntimeException('disk'));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('warning');
 
 		(new RecordRestrictedSetsAwaitingConfirmation(
 			licences: $licences,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		))->run($output);
 
 		$this->assertNotSame(
 			expected: '',
 			actual: (new RecordRestrictedSetsAwaitingConfirmation(
 				licences: $licences,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			))->getName()
 		);
 	}//end testAFailureNeverFailsTheUpgrade()

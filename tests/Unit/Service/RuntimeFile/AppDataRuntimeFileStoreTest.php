@@ -44,7 +44,7 @@ final class AppDataRuntimeFileStoreTest extends TestCase {
 	 * @return AppDataRuntimeFileStore
 	 */
 	private function store(ISimpleFolder $folder): AppDataRuntimeFileStore {
-		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData = $this->createMock(type: IAppData::class);
 		$appData->method('getFolder')->with('css')->willReturn($folder);
 
 		return new AppDataRuntimeFileStore(appData: $appData);
@@ -56,9 +56,9 @@ final class AppDataRuntimeFileStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWriteReplacesAnExistingFileInPlace(): void {
-		$file = $this->createMock(originalClassName: ISimpleFile::class);
+		$file = $this->createMock(type: ISimpleFile::class);
 		$file->expects($this->once())->method('putContent')->with('b {}');
-		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder = $this->createMock(type: ISimpleFolder::class);
 		$folder->method('fileExists')->with('custom-css.css')->willReturn(true);
 		$folder->method('getFile')->with('custom-css.css')->willReturn($file);
 		$folder->expects($this->never())->method('newFile');
@@ -73,7 +73,7 @@ final class AppDataRuntimeFileStoreTest extends TestCase {
 	 */
 	public function testAFailedWriteNamesTheFileAndKeepsTheCause(): void {
 		$cause = new NotPermittedException('read-only');
-		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder = $this->createMock(type: ISimpleFolder::class);
 		$folder->method('fileExists')->willReturn(false);
 		$folder->method('newFile')->willThrowException($cause);
 
@@ -92,9 +92,9 @@ final class AppDataRuntimeFileStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testADeleteRemovesTheFileAndAMissingOneIsNoError(): void {
-		$file = $this->createMock(originalClassName: ISimpleFile::class);
+		$file = $this->createMock(type: ISimpleFile::class);
 		$file->expects($this->once())->method('delete');
-		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder = $this->createMock(type: ISimpleFolder::class);
 		$folder->method('getFile')->willReturnCallback(
 			function (string $name) use ($file): ISimpleFile {
 				if ($name !== 'custom-css.css') {
@@ -117,11 +117,11 @@ final class AppDataRuntimeFileStoreTest extends TestCase {
 	 */
 	public function testTheRevisionFollowsTheEtagTimeAndSize(): void {
 		$revision = function (string $etag, int $mtime, int $size): string {
-			$file = $this->createMock(originalClassName: ISimpleFile::class);
+			$file = $this->createMock(type: ISimpleFile::class);
 			$file->method('getETag')->willReturn($etag);
 			$file->method('getMTime')->willReturn($mtime);
 			$file->method('getSize')->willReturn($size);
-			$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+			$folder = $this->createMock(type: ISimpleFolder::class);
 			$folder->method('getFile')->willReturn($file);
 
 			return $this->store(folder: $folder)->revision('css/custom-css.css');

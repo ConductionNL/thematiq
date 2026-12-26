@@ -27,6 +27,7 @@ use OCA\Thematiq\Service\DesignSystemService;
 use OCA\Thematiq\Service\LayoutOptionsService;
 use OCA\Thematiq\Service\LayoutStylesheets;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -112,7 +113,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->stored = [];
-		$this->config = $this->createMock(originalClassName: IConfig::class);
+		$this->config = $this->createMock(type: IConfig::class);
 		$this->config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->stored[$key] ?? $default)
 		);
@@ -123,7 +124,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		);
 
 		$manifest = $this->shippedManifest();
-		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystems = $this->createMock(type: DesignSystemService::class);
 		$designSystems->method('getTokenSetMeta')->willReturnCallback(
 			static fn (string $tokenSetId): array => ($manifest[$tokenSetId] ?? [])
 		);
@@ -208,7 +209,7 @@ class LayoutOptionsServiceTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 50, actual: $walked, message: 'The walk must cover the shipped sets, not an empty list.');
+		$this->assertGreaterThan(minimum: 50, actual: $walked, message: 'The walk must cover the shipped sets, not an empty list.');
 		$this->assertSame(expected: [], actual: $changed);
 	}//end testEveryOtherShippedSetKeepsTheDefaultLayout()
 
@@ -500,7 +501,7 @@ class LayoutOptionsServiceTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 60, actual: $walked, message: 'The walk must cover the shipped sets, not an empty list.');
+		$this->assertGreaterThan(minimum: 60, actual: $walked, message: 'The walk must cover the shipped sets, not an empty list.');
 		$this->assertSame(expected: [], actual: $changed);
 	}//end testEveryOtherShippedSetKeepsTheNewerDefaults()
 
@@ -571,10 +572,10 @@ class LayoutOptionsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider refusedNewerValueProvider
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-navigation-width-is-an-admin-option
 	 */
+	#[DataProvider('refusedNewerValueProvider')]
 	public function testAValueAnOptionDoesNotAcceptIsRefused(string $key, string $value): void {
 		$this->assertFalse(condition: $this->service->accepts(key: $key, value: $value));
 		try {
@@ -619,7 +620,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		$this->assertSame(expected: '', actual: $this->service->setting(key: 'navigation_active_style'));
 		$this->assertSame(expected: 264, actual: $this->service->resolved(tokenSet: 'zuiddrecht')['navigationWidth']);
 
-		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystems = $this->createMock(type: DesignSystemService::class);
 		$designSystems->method('getTokenSetMeta')->willReturn(
 			['layout' => ['navigation_width' => 900, 'navigation_active_style' => 7, 'brand_stripe_placement' => 'roof', 'login_watermark' => 'no', 'header_style' => 'navy', 'brand_stripe_edge' => 'left', 'workplace_bar_logo' => 'banner', 'page_watermark' => 'always']]
 		);
@@ -640,7 +641,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testASetMayDeclareEveryNewerDefault(): void {
-		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystems = $this->createMock(type: DesignSystemService::class);
 		$designSystems->method('getTokenSetMeta')->willReturn(
 			[
 				'layout' => [
@@ -794,7 +795,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		$header = array_search('header-workplace', $sheets, true);
 		$this->assertIsInt(actual: $layout);
 		$this->assertIsInt(actual: $header);
-		$this->assertGreaterThan(expected: $layout, actual: $header);
+		$this->assertGreaterThan(minimum: $layout, actual: $header);
 	}//end testZuiddrechtWearsTheWorkplaceBarWithNothingStored()
 
 	/**

@@ -89,19 +89,19 @@ class AuditControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->auditService = $this->createMock(originalClassName: ThemingAuditService::class);
-		$this->versions = $this->createMock(originalClassName: ThemeVersionService::class);
-		$this->restorer = $this->createMock(originalClassName: ThemeVersionRestoreService::class);
-		$this->users = $this->createMock(originalClassName: IUserManager::class);
-		$this->groups = $this->createMock(originalClassName: IGroupManager::class);
-		$this->subAdmins = $this->createMock(originalClassName: ISubAdmin::class);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$this->auditService = $this->createMock(type: ThemingAuditService::class);
+		$this->versions = $this->createMock(type: ThemeVersionService::class);
+		$this->restorer = $this->createMock(type: ThemeVersionRestoreService::class);
+		$this->users = $this->createMock(type: IUserManager::class);
+		$this->groups = $this->createMock(type: IGroupManager::class);
+		$this->subAdmins = $this->createMock(type: ISubAdmin::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);
 		$this->controller = new AuditController(
 			appName: 'nldesign',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			auditService: $this->auditService,
 			versionService: $this->versions,
 			restoreService: $this->restorer,
@@ -119,11 +119,11 @@ class AuditControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testListNamesWhoActedAndHow(): void {
-		$admin = $this->createMock(originalClassName: IUser::class);
+		$admin = $this->createMock(type: IUser::class);
 		$admin->method('getDisplayName')->willReturn('Ruud van Dijk');
-		$sub = $this->createMock(originalClassName: IUser::class);
+		$sub = $this->createMock(type: IUser::class);
 		$sub->method('getDisplayName')->willReturn('Joke de Wit');
-		$team = $this->createMock(originalClassName: IGroup::class);
+		$team = $this->createMock(type: IGroup::class);
 		$team->method('getDisplayName')->willReturn('Team Wilgenboom');
 		$this->users->method('get')->willReturnMap([['ruud', $admin], ['joke', $sub], ['gone', null]]);
 		$this->groups->method('isAdmin')->willReturnMap([['ruud', true], ['joke', false]]);
@@ -160,9 +160,9 @@ class AuditControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testListNamesAGrouplessSubAdminAndAnOrdinaryUser(): void {
-		$sub = $this->createMock(originalClassName: IUser::class);
+		$sub = $this->createMock(type: IUser::class);
 		$sub->method('getDisplayName')->willReturn('Joke de Wit');
-		$plain = $this->createMock(originalClassName: IUser::class);
+		$plain = $this->createMock(type: IUser::class);
 		$plain->method('getDisplayName')->willReturn('Piet Jansen');
 		$this->users->method('get')->willReturnMap([['joke', $sub], ['piet', $plain]]);
 		$this->groups->method('isAdmin')->willReturn(false);

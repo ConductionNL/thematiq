@@ -464,23 +464,23 @@ class RestrictedSetRequestPathTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPlannedSwitchIsDeliveredAs403(): void {
-		$audit = $this->createMock(originalClassName: ThemingAuditService::class);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$audit = $this->createMock(type: ThemingAuditService::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn(strtotime('2026-10-12T12:00:00+00:00'));
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$service = new ScheduledSwitchService(
 			store: new ScheduledSwitchStore(config: $this->config),
 			targets: new ScheduledSwitchTargets(
 				activeTokenSet: new ActiveTokenSetService(config: $this->config, tokenSets: $this->tokenSets, auditService: $audit),
 				tokenSets: $this->tokenSets,
-				coreSync: $this->createMock(originalClassName: ScheduledCoreThemingSync::class)
+				coreSync: $this->createMock(type: ScheduledCoreThemingSync::class)
 			),
 			runtime: new ScheduledSwitchRuntime(
 				auditService: $audit,
 				config: $this->config,
 				time: $time,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			),
 			l10n: $l10n
 		);
@@ -506,22 +506,22 @@ class RestrictedSetRequestPathTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAppBrandIsDeliveredAs403(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('isInstalled')->willReturn(true);
-		$appTheming = $this->createMock(originalClassName: AppThemingService::class);
+		$appTheming = $this->createMock(type: AppThemingService::class);
 		$brands = new AppBrandService(
 			config: $this->config,
 			appManager: $appManager,
 			appTheming: $appTheming,
 			tokenSets: $this->tokenSets,
-			logos: $this->createMock(originalClassName: AppBrandLogoStore::class),
-			urls: $this->createMock(originalClassName: IURLGenerator::class)
+			logos: $this->createMock(type: AppBrandLogoStore::class),
+			urls: $this->createMock(type: IURLGenerator::class)
 		);
 		$controller = new AppBrandController(
 			appName: 'thematiq',
 			request: $this->request,
 			sources: new AppBrandSources(brands: $brands, appTheming: $appTheming, tokenSets: $this->tokenSets),
-			l10n: $this->createMock(originalClassName: IL10N::class)
+			l10n: $this->createMock(type: IL10N::class)
 		);
 
 		$sent = $this->send(controller: $controller, method: 'save', params: ['appId' => 'collectives', 'tokenSet' => 'owned']);
@@ -541,14 +541,14 @@ class RestrictedSetRequestPathTest extends TestCase {
 	 * @return ThemePreviewService The service.
 	 */
 	private function previewService(): ThemePreviewService {
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn(true);
 
 		return new ThemePreviewService(
 			config: $this->config,
 			groupManager: $groupManager,
 			tokenSetService: $this->tokenSets,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end previewService()
 
@@ -558,7 +558,7 @@ class RestrictedSetRequestPathTest extends TestCase {
 	 * @return TokenSetLicenceController The controller.
 	 */
 	private function licenceController(): TokenSetLicenceController {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new \DateTime('2026-10-12T20:15:00+00:00'));
 
 		return new TokenSetLicenceController(
@@ -568,9 +568,9 @@ class RestrictedSetRequestPathTest extends TestCase {
 				tokenSets: $this->tokenSets,
 				config: $this->config,
 				switches: new ScheduledSwitchStore(config: $this->config),
-				audit: $this->createMock(originalClassName: ThemingAuditService::class),
+				audit: $this->createMock(type: ThemingAuditService::class),
 				time: $time,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			),
 			userSession: Server::get(IUserSession::class)
 		);
@@ -582,11 +582,11 @@ class RestrictedSetRequestPathTest extends TestCase {
 	 * @return SettingsController The controller.
 	 */
 	private function settingsController(): SettingsController {
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturn(true);
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
-		$audit = $this->createMock(originalClassName: ThemingAuditService::class);
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
+		$audit = $this->createMock(type: ThemingAuditService::class);
 
 		return new SettingsController(
 			appName: 'thematiq',
@@ -594,11 +594,11 @@ class RestrictedSetRequestPathTest extends TestCase {
 			settings: new SettingsConfigServices(
 				config: $this->config,
 				auditService: $audit,
-				appThemingService: $this->createMock(originalClassName: AppThemingService::class),
+				appThemingService: $this->createMock(type: AppThemingService::class),
 				groupThemingService: new GroupThemingService(
 					config: $this->config,
 					groupManager: $groupManager,
-					userSession: $this->createMock(originalClassName: IUserSession::class),
+					userSession: $this->createMock(type: IUserSession::class),
 					tokenSetService: $this->tokenSets,
 					previewService: $this->previewService(),
 					cacheFactory: $cacheFactory
@@ -606,14 +606,14 @@ class RestrictedSetRequestPathTest extends TestCase {
 			),
 			tokenSets: new SettingsTokenSetServices(
 				tokenSetService: $this->tokenSets,
-				previewService: $this->createMock(originalClassName: TokenSetPreviewService::class),
+				previewService: $this->createMock(type: TokenSetPreviewService::class),
 				activeTokenSet: new ActiveTokenSetService(config: $this->config, tokenSets: $this->tokenSets, auditService: $audit),
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				themingService: $this->createMock(type: ThemingService::class)
 			),
 			reports: new SettingsReportServices(
-				complianceService: $this->createMock(originalClassName: ComplianceReportService::class),
-				emailTheming: $this->createMock(originalClassName: EmailThemingSettings::class),
-				freshnessService: $this->createMock(originalClassName: UpstreamFreshnessService::class)
+				complianceService: $this->createMock(type: ComplianceReportService::class),
+				emailTheming: $this->createMock(type: EmailThemingSettings::class),
+				freshnessService: $this->createMock(type: UpstreamFreshnessService::class)
 			)
 		);
 	}//end settingsController()

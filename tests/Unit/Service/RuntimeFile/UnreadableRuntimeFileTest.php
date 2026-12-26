@@ -115,16 +115,16 @@ class UnreadableRuntimeFileTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLocatorReadsAnUnreadableShippedFileAsNull(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir . '/');
-		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store = $this->createMock(type: RuntimeFileStore::class);
 		$store->method('exists')->willReturn(false);
 		$store->expects($this->never())->method('read');
 		$locator = new RuntimeFileLocator(
 			appManager: $appManager,
 			store: $store,
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-			tempManager: $this->createMock(originalClassName: ITempManager::class)
+			urlGenerator: $this->createMock(type: IURLGenerator::class),
+			tempManager: $this->createMock(type: ITempManager::class)
 		);
 
 		$this->assertTrue(condition: $locator->isShipped(name: 'css/tokens/rijkshuisstijl.css'));

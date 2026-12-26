@@ -31,6 +31,8 @@ use OCA\Thematiq\Service\NewCustomTokenSet;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
 use OCP\App\IAppManager;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Random\Engine\Mt19937;
@@ -45,24 +47,23 @@ use RuntimeException;
  * refuses the set file or the logo, and a dark palette that throws. Records the result or the
  * exception, every file the store holds and the app config afterwards, case by case.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\CustomTokenSetService
- * @uses   \OCA\Thematiq\Service\ContrastService
- * @uses   \OCA\Thematiq\Service\CssParserService
- * @uses   \OCA\Thematiq\Service\CssDeclarationScanner
- * @uses   \OCA\Thematiq\Service\CustomTokenSetValidator
- * @uses   \OCA\Thematiq\Service\DarkPaletteService
- * @uses   \OCA\Thematiq\Service\DarkPins
- * @uses   \OCA\Thematiq\Service\NewCustomTokenSet
- * @uses   \OCA\Thematiq\Service\AppConfigManifest
- * @uses   \OCA\Thematiq\Service\ColourRgba
- * @uses   \OCA\Thematiq\Service\TokenSetManifestFile
- * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
- * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
- * @uses   \OCA\Thematiq\Service\ContrastActionCheck
- * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
- * @uses   \OCA\Thematiq\Service\CssVarResolver
  */
+#[CoversClass(\OCA\Thematiq\Service\CustomTokenSetService::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastService::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssParserService::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssDeclarationScanner::class)]
+#[UsesClass(\OCA\Thematiq\Service\CustomTokenSetValidator::class)]
+#[UsesClass(\OCA\Thematiq\Service\DarkPaletteService::class)]
+#[UsesClass(\OCA\Thematiq\Service\DarkPins::class)]
+#[UsesClass(\OCA\Thematiq\Service\NewCustomTokenSet::class)]
+#[UsesClass(\OCA\Thematiq\Service\AppConfigManifest::class)]
+#[UsesClass(\OCA\Thematiq\Service\ColourRgba::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenSetManifestFile::class)]
+#[UsesClass(\OCA\Thematiq\Service\RuntimeFile\AppFilePath::class)]
+#[UsesClass(\OCA\Thematiq\Service\ManifestTokenSetChain::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastActionCheck::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastCandidateVerdict::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssVarResolver::class)]
 class CustomTokenSetStoreGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/custom-token-set-store.golden.json';
@@ -111,7 +112,7 @@ class CustomTokenSetStoreGoldenTest extends TestCase {
 	 */
 	private function runCase(Randomizer $random, array $sources): string {
 		$appConfig = [];
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static function (string $app, string $key, $default = '') use (&$appConfig) {
 				return ($appConfig[$key] ?? $default);
@@ -215,19 +216,19 @@ class CustomTokenSetStoreGoldenTest extends TestCase {
 	 */
 	private function darkPalette(bool $throws, RuntimeFileStore $store): DarkPaletteService {
 		if ($throws === true) {
-			$dark = $this->createMock(originalClassName: DarkPaletteService::class);
+			$dark = $this->createMock(type: DarkPaletteService::class);
 			$dark->method('generateAndWrite')->willThrowException(new RuntimeException('dark generation failed'));
 			return $dark;
 		}
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		return new DarkPaletteService(
 			contrast: new ContrastService(),
 			parser: new CssParserService(),
 			appManager: $appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			store: $store
 		);
 	}//end darkPalette()

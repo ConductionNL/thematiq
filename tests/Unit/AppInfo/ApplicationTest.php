@@ -69,7 +69,7 @@ class ApplicationTest extends TestCase {
 	 * @return IRegistrationContext The mock.
 	 */
 	private function context(array &$listeners): IRegistrationContext {
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->expects($this->once())->method('registerCapability')->with(Capabilities::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$listeners): void {
@@ -175,7 +175,7 @@ class ApplicationTest extends TestCase {
 	 * @return void
 	 */
 	public function testBootLeavesTheBootContextAlone(): void {
-		$context = $this->createMock(originalClassName: IBootContext::class);
+		$context = $this->createMock(type: IBootContext::class);
 		$context->expects($this->never())->method($this->anything());
 
 		$this->application(libDir: sys_get_temp_dir() . '/thematiq-no-lib-' . uniqid() . '/lib')->boot($context);

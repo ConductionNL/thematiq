@@ -17,6 +17,7 @@ namespace OCA\Thematiq\Tests\Unit\Service;
 use OCA\Thematiq\Service\ContrastService;
 use OCA\Thematiq\Service\CssParserService;
 use OCA\Thematiq\Service\ShippedTokenSetAuditService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -85,12 +86,12 @@ class SummerBreezeContrastTest extends TestCase {
 	 *
 	 * @param string $mode The mode: light, media or explicit.
 	 *
-	 * @dataProvider modeProvider
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md#requirement-summer-breeze-is-legible-in-light-and-in-both-dark-scopes
 	 *
 	 * @return void
 	 */
+	#[DataProvider('modeProvider')]
 	public function testEveryPaintedPairReachesAa(string $mode): void {
 		$contrast = new ContrastService();
 		$values = $this->values(mode: $mode);
@@ -122,12 +123,12 @@ class SummerBreezeContrastTest extends TestCase {
 	 *
 	 * @param string $mode The mode: light, media or explicit.
 	 *
-	 * @dataProvider modeProvider
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md#requirement-summer-breeze-is-legible-in-light-and-in-both-dark-scopes
 	 *
 	 * @return void
 	 */
+	#[DataProvider('modeProvider')]
 	public function testSurfacesFollowTheMode(string $mode): void {
 		$contrast = new ContrastService();
 		$values = $this->values(mode: $mode);
@@ -137,11 +138,11 @@ class SummerBreezeContrastTest extends TestCase {
 			$this->assertNotNull(actual: $rgb, message: $mode . ': cannot parse ' . $token);
 			$luminance = (($contrast->ratio(first: $rgb, second: [0, 0, 0]) * 0.05) - 0.05);
 			if ($mode === 'light') {
-				$this->assertGreaterThanOrEqual(expected: 0.8, actual: $luminance, message: sprintf('%s %s = %s', $mode, $token, $values[$token]));
+				$this->assertGreaterThanOrEqual(minimum: 0.8, actual: $luminance, message: sprintf('%s %s = %s', $mode, $token, $values[$token]));
 				continue;
 			}
 
-			$this->assertLessThanOrEqual(expected: 0.05, actual: $luminance, message: sprintf('%s %s = %s', $mode, $token, $values[$token]));
+			$this->assertLessThanOrEqual(maximum: 0.05, actual: $luminance, message: sprintf('%s %s = %s', $mode, $token, $values[$token]));
 		}
 	}//end testSurfacesFollowTheMode()
 

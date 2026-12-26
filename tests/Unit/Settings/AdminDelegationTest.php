@@ -28,6 +28,7 @@ use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUserSession;
 use OCP\Settings\IDelegatedSettings;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -65,18 +66,18 @@ class AdminDelegationTest extends TestCase {
 	 */
 	private function admin(): Admin {
 		return new Admin(
-			config: $this->createMock(originalClassName: IConfig::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			config: $this->createMock(type: IConfig::class),
+			userSession: $this->createMock(type: IUserSession::class),
 			services: new AdminFormServices(
-				tokenSets: $this->createMock(originalClassName: TokenSetService::class),
-				emailTheming: $this->createMock(originalClassName: EmailThemingService::class),
-				previews: $this->createMock(originalClassName: ThemePreviewService::class),
-				designSystems: $this->createMock(originalClassName: DesignSystemService::class)
+				tokenSets: $this->createMock(type: TokenSetService::class),
+				emailTheming: $this->createMock(type: EmailThemingService::class),
+				previews: $this->createMock(type: ThemePreviewService::class),
+				designSystems: $this->createMock(type: DesignSystemService::class)
 			),
 			page: new AdminPageState(
-				initialState: $this->createMock(originalClassName: IInitialState::class),
-				request: $this->createMock(originalClassName: IRequest::class),
-				playground: $this->createMock(originalClassName: PlaygroundStateService::class)
+				initialState: $this->createMock(type: IInitialState::class),
+				request: $this->createMock(type: IRequest::class),
+				playground: $this->createMock(type: PlaygroundStateService::class)
 			)
 		);
 	}//end admin()
@@ -134,13 +135,13 @@ class AdminDelegationTest extends TestCase {
 	 *
 	 * @param string $key The app config key the panel writes.
 	 *
-	 * @dataProvider writableKeyProvider
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 * @spec openspec/specs/platform-properties/spec.md#requirement-theming-can-be-delegated-through-cores-admin-delegation-req-tplat-008
 	 *
 	 * @return void
 	 */
+	#[DataProvider('writableKeyProvider')]
 	public function testEveryKeyThePanelWritesIsAuthorized(string $key): void {
 		$this->assertContains(
 			needle: '/' . $key . '/',
@@ -179,13 +180,13 @@ class AdminDelegationTest extends TestCase {
 	 *
 	 * @param string $key The job-internal app config key.
 	 *
-	 * @dataProvider jobOwnedKeyProvider
 	 *
 	 * @spec openspec/specs/upstream-freshness/spec.md
 	 * @spec openspec/specs/platform-properties/spec.md#requirement-theming-can-be-delegated-through-cores-admin-delegation-req-tplat-008
 	 *
 	 * @return void
 	 */
+	#[DataProvider('jobOwnedKeyProvider')]
 	public function testJobOwnedKeysAreNotDelegable(string $key): void {
 		$this->assertNotContains(
 			needle: '/' . $key . '/',

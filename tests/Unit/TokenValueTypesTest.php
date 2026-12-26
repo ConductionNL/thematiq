@@ -86,14 +86,14 @@ class TokenValueTypesTest extends TestCase {
 	protected function setUp(): void {
 		$this->appDir = sys_get_temp_dir() . '/thematiq-value-types-' . bin2hex(random_bytes(4));
 		mkdir($this->appDir . '/css/tokens', 0777, true);
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
+		$this->appManager = $this->createMock(type: IAppManager::class);
 		$this->appManager->method('getAppPath')->willReturn($this->appDir);
 		$parser = new CssParserService();
 		$this->darkPalette = new DarkPaletteService(
 			contrast: new ContrastService(),
 			parser: $parser,
 			appManager: $this->appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$this->overrides = new CustomOverridesService(
 			storage: new OverridesStorage(
@@ -122,7 +122,7 @@ class TokenValueTypesTest extends TestCase {
 	 * @return array{0: int, 1: array<string, mixed>} Status and data.
 	 */
 	private function post(array $params): array {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParams')->willReturn($params);
 		$request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => ($params[$key] ?? $default));
 		$response = (new OverridesController(
@@ -131,11 +131,11 @@ class TokenValueTypesTest extends TestCase {
 			writes: new OverridesWrites(
 				overridesService: $this->overrides,
 				cssParser: new CssParserService(),
-				auditService: $this->createMock(originalClassName: ThemingAuditService::class)
+				auditService: $this->createMock(type: ThemingAuditService::class)
 			),
 			themingSync: new OverridesThemingSync(
-				config: $this->createMock(originalClassName: IConfig::class),
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				config: $this->createMock(type: IConfig::class),
+				themingService: $this->createMock(type: ThemingService::class)
 			)
 		))->setOverrides();
 
@@ -311,7 +311,7 @@ class TokenValueTypesTest extends TestCase {
 	 */
 	public function testTranslucentPrimaryIsBlendedForCore(): void {
 		$stored = [];
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			function (string $app, string $key, $default = '') use (&$stored) {
 				return ($stored[$key] ?? $default);

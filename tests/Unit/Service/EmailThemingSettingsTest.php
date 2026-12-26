@@ -48,7 +48,7 @@ class EmailThemingSettingsTest extends TestCase {
 		];
 		foreach ($cases as $name => [$enabled, $footerError, $toggleError, $answer, $expectedCalls]) {
 			$calls = [];
-			$service = $this->createMock(originalClassName: EmailThemingService::class);
+			$service = $this->createMock(type: EmailThemingService::class);
 			$service->method('setFooterConfig')->willReturnCallback(
 				static function () use (&$calls, $footerError): array {
 					$calls[] = 'setFooterConfig';

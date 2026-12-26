@@ -45,10 +45,10 @@ class AdminFormServicesCoreDefaultsTest extends TestCase {
 	 */
 	private function services(?Defaults $defaults): AdminFormServices {
 		return new AdminFormServices(
-			tokenSets: $this->createMock(originalClassName: TokenSetService::class),
-			emailTheming: $this->createMock(originalClassName: EmailThemingService::class),
-			previews: $this->createMock(originalClassName: ThemePreviewService::class),
-			designSystems: $this->createMock(originalClassName: DesignSystemService::class),
+			tokenSets: $this->createMock(type: TokenSetService::class),
+			emailTheming: $this->createMock(type: EmailThemingService::class),
+			previews: $this->createMock(type: ThemePreviewService::class),
+			designSystems: $this->createMock(type: DesignSystemService::class),
 			defaults: $defaults
 		);
 	}//end services()
@@ -59,7 +59,7 @@ class AdminFormServicesCoreDefaultsTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadsNextcloudsNameSloganAndWebLink(): void {
-		$defaults = $this->createMock(originalClassName: Defaults::class);
+		$defaults = $this->createMock(type: Defaults::class);
 		$defaults->method('getName')->willReturn('Nextcloud');
 		$defaults->method('getSlogan')->willReturn('a safe home for all your data &amp; more');
 		$defaults->method('getBaseUrl')->willReturn('https://nextcloud.com');
@@ -111,15 +111,15 @@ class AdminFormServicesCoreDefaultsTest extends TestCase {
 			actual: $this->services(defaults: null)->darkLogoParams(tokenSet: 'utrecht')
 		);
 
-		$darkLogo = $this->createMock(originalClassName: DarkLogoService::class);
+		$darkLogo = $this->createMock(type: DarkLogoService::class);
 		$darkLogo->method('getMode')->willReturn('upload');
 		$darkLogo->expects($this->once())->method('setFile')->with('utrecht')->willReturn('img/utrecht-dark.svg');
 		$darkLogo->method('getAsset')->willReturn(['mime' => 'image/png', 'size' => 10, 'uploadedAt' => 1, 'name' => 'dark.png']);
 		$services = new AdminFormServices(
-			tokenSets: $this->createMock(originalClassName: TokenSetService::class),
-			emailTheming: $this->createMock(originalClassName: EmailThemingService::class),
-			previews: $this->createMock(originalClassName: ThemePreviewService::class),
-			designSystems: $this->createMock(originalClassName: DesignSystemService::class),
+			tokenSets: $this->createMock(type: TokenSetService::class),
+			emailTheming: $this->createMock(type: EmailThemingService::class),
+			previews: $this->createMock(type: ThemePreviewService::class),
+			designSystems: $this->createMock(type: DesignSystemService::class),
 			darkLogo: $darkLogo
 		);
 

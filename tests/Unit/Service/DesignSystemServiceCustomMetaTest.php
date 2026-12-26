@@ -45,10 +45,10 @@ class DesignSystemServiceCustomMetaTest extends TestCase {
 	 * @return DesignSystemService The service under test.
 	 */
 	private function build(string $manifest): DesignSystemService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(sys_get_temp_dir() . '/thematiq-no-manifest');
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use ($manifest): string {
 				if ($key === CustomTokenSetService::MANIFEST_KEY) {

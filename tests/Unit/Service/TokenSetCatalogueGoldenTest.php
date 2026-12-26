@@ -33,6 +33,8 @@ use OCP\App\IAppManager;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Random\Engine\Mt19937;
@@ -44,26 +46,25 @@ use Random\Randomizer;
  * captured branding, provenance fields, licences, and audit warnings for shipped sets.
  * Records the list and every logged warning, case by case.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\TokenSetService
- * @uses   \OCA\Thematiq\Service\TokenSetAudits
- * @uses   \OCA\Thematiq\Service\TokenSetCatalogueLevel
- * @uses   \OCA\Thematiq\Service\TokenSetFiles
- * @uses   \OCA\Thematiq\Service\TokenSetRuntime
- * @uses   \OCA\Thematiq\Service\RestrictedSetGate
- * @uses   \OCA\Thematiq\Service\RuntimeFile\SetFileReader
- * @uses   \OCA\Thematiq\Service\IndexedJsonManifest
- * @uses   \OCA\Thematiq\Service\ListedTokenSet
- * @uses   \OCA\Thematiq\Service\RuntimeFile\LocalFile
- * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
- * @uses   \OCA\Thematiq\Service\CompiledJsonFile
- * @uses   \OCA\Thematiq\Service\DecodedJsonFile
- * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
- * @uses   \OCA\Thematiq\Service\TokenSetManifestFile
- * @uses   \OCA\Thematiq\Service\TokenSetEntryBuilder
- * @uses   \OCA\Thematiq\Service\TokenSetShippedWarnings
- * @uses   \OCA\Thematiq\Service\TokenSetWarningsCache
  */
+#[CoversClass(\OCA\Thematiq\Service\TokenSetService::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenSetAudits::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenSetCatalogueLevel::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenSetFiles::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenSetRuntime::class)]
+#[UsesClass(\OCA\Thematiq\Service\RestrictedSetGate::class)]
+#[UsesClass(\OCA\Thematiq\Service\RuntimeFile\SetFileReader::class)]
+#[UsesClass(\OCA\Thematiq\Service\IndexedJsonManifest::class)]
+#[UsesClass(\OCA\Thematiq\Service\ListedTokenSet::class)]
+#[UsesClass(\OCA\Thematiq\Service\RuntimeFile\LocalFile::class)]
+#[UsesClass(\OCA\Thematiq\Service\RuntimeFile\AppFilePath::class)]
+#[UsesClass(\OCA\Thematiq\Service\CompiledJsonFile::class)]
+#[UsesClass(\OCA\Thematiq\Service\DecodedJsonFile::class)]
+#[UsesClass(\OCA\Thematiq\Service\ManifestTokenSetChain::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenSetManifestFile::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenSetEntryBuilder::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenSetShippedWarnings::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenSetWarningsCache::class)]
 class TokenSetCatalogueGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/token-set-catalogue.golden.json';
@@ -291,27 +292,27 @@ class TokenSetCatalogueGoldenTest extends TestCase {
 	 * @return TokenSetService
 	 */
 	private function service(array $app, array &$calls): TokenSetService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 		$appManager->method('getAppVersion')->willReturn('1.0.0');
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static fn (string $appId, string $key, $default = '') => ($app[$key] ?? $default)
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			static function (...$arguments) use (&$calls): void {
 				$calls[] = ['warning', $arguments[0]];
 			}
 		);
 
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
-		$cacheFactory->method('createLocal')->willReturn($this->createMock(originalClassName: ICache::class));
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
+		$cacheFactory->method('createLocal')->willReturn($this->createMock(type: ICache::class));
 
-		$audit = $this->createMock(originalClassName: ShippedTokenSetAuditService::class);
+		$audit = $this->createMock(type: ShippedTokenSetAuditService::class);
 		$audit->method('warningsFor')->willReturnCallback(
 			static function (string $appPath, string $id, string $designSystem, array $theming): array {
 				if (strlen($id) % 3 === 0) {
@@ -321,11 +322,11 @@ class TokenSetCatalogueGoldenTest extends TestCase {
 				return [['contrast' => $id . '@' . $designSystem, 'theming' => $theming]];
 			}
 		);
-		$vocabulary = $this->createMock(originalClassName: TokenSetVocabularyAuditService::class);
+		$vocabulary = $this->createMock(type: TokenSetVocabularyAuditService::class);
 		$vocabulary->method('warningsFor')->willReturnCallback(
 			static fn (string $appPath, string $id, array $meta): array => array_fill(0, (int)isset($meta['upstreamRef']), ['vocabulary' => $id])
 		);
-		$fonts = $this->createMock(originalClassName: TokenSetFontAuditService::class);
+		$fonts = $this->createMock(type: TokenSetFontAuditService::class);
 		$fonts->method('warningsFor')->willReturnCallback(
 			static fn (string $appPath, string $id, array $meta): array => array_fill(0, (int)isset($meta['description']), ['font' => $id])
 		);

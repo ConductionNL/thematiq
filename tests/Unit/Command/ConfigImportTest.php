@@ -65,11 +65,11 @@ class ConfigImportTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->service = $this->createMock(originalClassName: ConfigBundleService::class);
+		$this->service = $this->createMock(type: ConfigBundleService::class);
 
-		$this->audit = $this->createMock(originalClassName: ThemingAuditServiceInterface::class);
+		$this->audit = $this->createMock(type: ThemingAuditServiceInterface::class);
 
-		$command = new ConfigImport(service: $this->service, packages: $this->createMock(originalClassName: BrandingPackageService::class), audit: $this->audit);
+		$command = new ConfigImport(service: $this->service, packages: $this->createMock(type: BrandingPackageService::class), audit: $this->audit);
 		$application = new Application();
 		$application->add($command);
 
@@ -140,7 +140,7 @@ class ConfigImportTest extends TestCase {
 	public function testTheFileIsRequiredAndDryRunIsASwitch(): void {
 		$command = new ConfigImport(
 			service: $this->service,
-			packages: $this->createMock(originalClassName: BrandingPackageService::class),
+			packages: $this->createMock(type: BrandingPackageService::class),
 			audit: $this->audit
 		);
 

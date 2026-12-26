@@ -62,7 +62,7 @@ class ConfigRestoreOutcomeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAppliedRestorePrintsEveryChangeKind(): void {
-		$restorer = $this->createMock(originalClassName: ThemeVersionRestoreService::class);
+		$restorer = $this->createMock(type: ThemeVersionRestoreService::class);
 		$restorer->method('restore')->willReturn($this->restoreResult(extra: ['applied' => true]));
 
 		$this->assertSame(
@@ -81,7 +81,7 @@ class ConfigRestoreOutcomeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAValidButUnappliedRestoreFails(): void {
-		$restorer = $this->createMock(originalClassName: ThemeVersionRestoreService::class);
+		$restorer = $this->createMock(type: ThemeVersionRestoreService::class);
 		$restorer->method('restore')->willReturn(
 			$this->restoreResult(
 				extra: [
@@ -108,7 +108,7 @@ class ConfigRestoreOutcomeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAValidDryRunSucceedsWithoutApplied(): void {
-		$restorer = $this->createMock(originalClassName: ThemeVersionRestoreService::class);
+		$restorer = $this->createMock(type: ThemeVersionRestoreService::class);
 		$restorer->expects($this->never())->method('restore');
 		$restorer->method('preview')->willReturn(
 			$this->restoreResult(extra: ['changes' => [], 'customTokenSets' => ['add' => [], 'remove' => []], 'missingFonts' => []])
@@ -126,7 +126,7 @@ class ConfigRestoreOutcomeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnInvalidDryRunFails(): void {
-		$restorer = $this->createMock(originalClassName: ThemeVersionRestoreService::class);
+		$restorer = $this->createMock(type: ThemeVersionRestoreService::class);
 		$restorer->method('preview')->willReturn(
 			$this->restoreResult(
 				extra: [
@@ -151,7 +151,7 @@ class ConfigRestoreOutcomeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownVersionFails(): void {
-		$restorer = $this->createMock(originalClassName: ThemeVersionRestoreService::class);
+		$restorer = $this->createMock(type: ThemeVersionRestoreService::class);
 		$restorer->method('preview')->willReturn(null);
 
 		$this->assertSame(

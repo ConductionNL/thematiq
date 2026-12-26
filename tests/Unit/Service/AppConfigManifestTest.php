@@ -37,7 +37,7 @@ class AppConfigManifestTest extends TestCase {
 	 */
 	public function testReadDecodesOrGivesEmpty(): void {
 		$stored = ['good' => '{"a":{"name":"A"}}', 'bad' => 'not json'];
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(static fn (string $app, string $key, $default = '') => ($stored[$key] ?? $default));
 
 		$this->assertSame(expected: ['a' => ['name' => 'A']], actual: (new AppConfigManifest(config: $config, key: 'good'))->read());

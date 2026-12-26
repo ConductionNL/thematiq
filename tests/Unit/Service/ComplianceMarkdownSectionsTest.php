@@ -21,14 +21,15 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\ComplianceMarkdownSections;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The metadata block and the pair matrix are written as the Markdown report shows them.
- *
- * @covers \OCA\Thematiq\Service\ComplianceMarkdownSections
- * @uses   \OCA\Thematiq\Service\ContrastReportCells
  */
+#[CoversClass(\OCA\Thematiq\Service\ComplianceMarkdownSections::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastReportCells::class)]
 final class ComplianceMarkdownSectionsTest extends TestCase {
 
 	/**

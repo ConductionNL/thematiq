@@ -88,7 +88,7 @@ class BrandFormServiceTest extends TestCase {
 		$this->assertSame(expected: '#c8102e', actual: $result['declarations']['--nldesign-color-primary']);
 		$this->assertSame(expected: '#ffffff', actual: $result['declarations']['--nldesign-color-primary-text']);
 		$this->assertSame(expected: '#ffffff', actual: $result['declarations']['--nldesign-color-nav-background']);
-		$this->assertGreaterThanOrEqual(expected: 4.5, actual: $result['textRatio']);
+		$this->assertGreaterThanOrEqual(minimum: 4.5, actual: $result['textRatio']);
 		foreach (TokenSetVocabularyAuditService::REQUIRED_TOKENS as $token) {
 			$this->assertNotSame(expected: '', actual: ($result['declarations'][$token] ?? ''), message: $token);
 		}
@@ -105,7 +105,7 @@ class BrandFormServiceTest extends TestCase {
 
 		$this->assertSame(expected: '#000000', actual: $result['textOnPrimary']);
 		$this->assertSame(expected: '#000000', actual: $result['declarations']['--nldesign-color-primary-text']);
-		$this->assertGreaterThanOrEqual(expected: 4.5, actual: $result['textRatio']);
+		$this->assertGreaterThanOrEqual(minimum: 4.5, actual: $result['textRatio']);
 		$this->assertSame(expected: $defaults['--nldesign-color-link'], actual: $result['declarations']['--nldesign-color-link']);
 	}//end testLightPrimaryGetsBlackText()
 
@@ -133,7 +133,7 @@ class BrandFormServiceTest extends TestCase {
 	public function testLowUiContrastIsReportedNotRefused(): void {
 		$result = $this->service->derive(appPath: $this->root, palette: new BrandPalette(base: new BrandColours(primary: '#ffd200', background: '#ffffff')));
 
-		$this->assertLessThan(expected: 3.0, actual: $result['uiRatio']);
+		$this->assertLessThan(maximum: 3.0, actual: $result['uiRatio']);
 	}//end testLowUiContrastIsReportedNotRefused()
 
 	/**
@@ -206,7 +206,7 @@ class BrandFormServiceTest extends TestCase {
 		);
 		$this->assertSame(expected: $green['textOnAction'], actual: $green['declarations']['--nldesign-color-action-text']);
 		$this->assertContains(needle: $green['textOnAction'], haystack: ['#ffffff', '#000000']);
-		$this->assertGreaterThanOrEqual(expected: 4.5, actual: $green['actionTextRatio']);
+		$this->assertGreaterThanOrEqual(minimum: 4.5, actual: $green['actionTextRatio']);
 
 		// Everything else is what the form made without it.
 		$rest = array_diff_key(
@@ -258,8 +258,8 @@ class BrandFormServiceTest extends TestCase {
 		$dark = (new DarkPaletteService(
 			contrast: $contrast,
 			parser: new CssParserService(),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			appManager: $this->createMock(type: IAppManager::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		))
 			->deriveDarkDeclarations(lightDeclarations: $this->service->derive(appPath: $this->root, palette: new BrandPalette(base: new BrandColours(primary: '#c8102e', background: '#ffffff')))['declarations']);
 
@@ -267,7 +267,7 @@ class BrandFormServiceTest extends TestCase {
 		$text = $contrast->parseColor(value: $dark['--nldesign-color-primary-text']);
 		$this->assertNotNull(actual: $primary);
 		$this->assertNotNull(actual: $text);
-		$this->assertGreaterThanOrEqual(expected: 4.5, actual: $contrast->ratio(first: $primary, second: $text));
+		$this->assertGreaterThanOrEqual(minimum: 4.5, actual: $contrast->ratio(first: $primary, second: $text));
 	}//end testDarkVariantKeepsTextOnPrimaryReadable()
 
 	/**

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\TokenRegistry;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
@@ -30,9 +31,8 @@ use ReflectionProperty;
  * Reads the settable, component and internal token lists, the theme stock, and everything built
  * on them, from the shipped mapping files with cold caches, in three read orders (the later two
  * recorded as a SHA-256 of the same record). Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\TokenRegistry
  */
+#[CoversClass(\OCA\Thematiq\Service\TokenRegistry::class)]
 class TokenRegistryGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/token-registry.golden.json';

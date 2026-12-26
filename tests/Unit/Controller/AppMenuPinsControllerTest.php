@@ -58,24 +58,24 @@ final class AppMenuPinsControllerTest extends TestCase {
 	 * @return AppMenuPinsController
 	 */
 	private function controller(?string $uid): AppMenuPinsController {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('setUserValue')->willReturnCallback(function (string $user, string $app, string $key, $value): void {
 			$this->stored[$user] = (string)$value;
 		});
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$keys = $this->createMock(originalClassName: AppMenuKeys::class);
+		$keys = $this->createMock(type: AppMenuKeys::class);
 		$keys->method('known')->willReturn(['files', 'deck']);
 
 		return new AppMenuPinsController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			pins: new AppMenuPins(config: $config),
 			keys: $keys,
 			userSession: $session
@@ -127,24 +127,24 @@ final class AppMenuPinsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAdditiveListTheSettingsRefuseIsABadRequest(): void {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturn('{"pinned":"additive"}');
-		$settings = $this->createMock(originalClassName: AppMenuSettings::class);
+		$settings = $this->createMock(type: AppMenuSettings::class);
 		$settings->method('policy')->willReturn(new AppMenuPolicy(config: $config));
 		$settings->expects($this->once())->method('saveOverrides')
 			->with('anna', ['pinned' => ['nope']], ['files', 'deck'])
 			->willThrowException(new InvalidArgumentException('pinned'));
 		$settings->expects($this->never())->method('effective');
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$session = $this->createMock(type: IUserSession::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('anna');
 		$session->method('getUser')->willReturn($user);
-		$keys = $this->createMock(originalClassName: AppMenuKeys::class);
+		$keys = $this->createMock(type: AppMenuKeys::class);
 		$keys->method('known')->willReturn(['files', 'deck']);
 		$controller = new AppMenuPinsController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			pins: new AppMenuPins(config: $config),
 			keys: $keys,
 			userSession: $session,

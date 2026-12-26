@@ -55,7 +55,7 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	 * @return IConfig
 	 */
 	private function makeConfig(): IConfig {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			function (string $app, string $key, $default = '') {
 				return ($this->configStore[$key] ?? $default);
@@ -85,14 +85,14 @@ class UpstreamFreshnessServiceTest extends TestCase {
 		?IClientService $clientService = null,
 		?LoggerInterface $logger = null,
 	): UpstreamFreshnessService {
-		$tokenSetService = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSetService = $this->createMock(type: TokenSetService::class);
 		$tokenSetService->method('getAvailableTokenSets')->willReturn($tokenSets);
 
 		return new UpstreamFreshnessService(
 			config: $this->makeConfig(),
-			clientService: ($clientService ?? $this->createMock(originalClassName: IClientService::class)),
+			clientService: ($clientService ?? $this->createMock(type: IClientService::class)),
 			tokenSetService: $tokenSetService,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 		);
 	}//end makeService()
 
@@ -102,7 +102,7 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testDisabledPerformsZeroHttpCalls(): void {
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(type: IClientService::class);
 		$clientService->expects($this->never())->method('newClient');
 
 		$service = $this->makeService(tokenSets: [], clientService: $clientService);
@@ -119,13 +119,13 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function test304OnlyUpdatesCheckedAtAndProducesNoNotices(): void {
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(type: IResponse::class);
 		$response->method('getStatusCode')->willReturn(304);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->expects($this->once())->method('get')->willReturn($response);
 
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(type: IClientService::class);
 		$clientService->method('newClient')->willReturn($client);
 
 		$service = $this->makeService(tokenSets: [], clientService: $clientService);
@@ -146,15 +146,15 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	public function test200WithUnchangedHeadShaProducesNoNotices(): void {
 		$sha = str_repeat('a', 40);
 
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(type: IResponse::class);
 		$response->method('getStatusCode')->willReturn(200);
 		$response->method('getBody')->willReturn($sha);
 		$response->method('getHeader')->willReturn('"etag-1"');
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->expects($this->once())->method('get')->willReturn($response);
 
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(type: IClientService::class);
 		$clientService->method('newClient')->willReturn($client);
 
 		$tokenSets = [
@@ -179,7 +179,7 @@ class UpstreamFreshnessServiceTest extends TestCase {
 		$oldSha = str_repeat('a', 40);
 		$newSha = str_repeat('b', 40);
 
-		$freshResponse = $this->createMock(originalClassName: IResponse::class);
+		$freshResponse = $this->createMock(type: IResponse::class);
 		$freshResponse->method('getStatusCode')->willReturn(200);
 		$freshResponse->method('getBody')->willReturn($newSha);
 		$freshResponse->method('getHeader')->willReturn('"etag-2"');
@@ -187,14 +187,14 @@ class UpstreamFreshnessServiceTest extends TestCase {
 		$compareBody = json_encode(
 			['files' => [['filename' => 'proprietary/utrecht-design-tokens/src/brand/utrecht/color.tokens.json']]]
 		);
-		$compareResponse = $this->createMock(originalClassName: IResponse::class);
+		$compareResponse = $this->createMock(type: IResponse::class);
 		$compareResponse->method('getStatusCode')->willReturn(200);
 		$compareResponse->method('getBody')->willReturn($compareBody);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->expects($this->exactly(count: 2))->method('get')->willReturnOnConsecutiveCalls($freshResponse, $compareResponse);
 
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(type: IClientService::class);
 		$clientService->method('newClient')->willReturn($client);
 
 		$tokenSets = [
@@ -220,12 +220,12 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	public function testCompareFailureProducesGenericNoticeWithoutException(): void {
 		$newSha = str_repeat('c', 40);
 
-		$freshResponse = $this->createMock(originalClassName: IResponse::class);
+		$freshResponse = $this->createMock(type: IResponse::class);
 		$freshResponse->method('getStatusCode')->willReturn(200);
 		$freshResponse->method('getBody')->willReturn($newSha);
 		$freshResponse->method('getHeader')->willReturn('"etag-3"');
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->expects($this->exactly(count: 2))->method('get')->willReturnCallback(
 			function () use ($freshResponse) {
 				static $call = 0;
@@ -238,7 +238,7 @@ class UpstreamFreshnessServiceTest extends TestCase {
 			}
 		);
 
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(type: IClientService::class);
 		$clientService->method('newClient')->willReturn($client);
 
 		$tokenSets = [
@@ -275,13 +275,13 @@ class UpstreamFreshnessServiceTest extends TestCase {
 			]
 		);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->method('get')->willThrowException(new \RuntimeException('DNS failure'));
 
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(type: IClientService::class);
 		$clientService->method('newClient')->willReturn($client);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->atLeastOnce())->method('info');
 
 		$service = $this->makeService(tokenSets: [], clientService: $clientService, logger: $logger);
@@ -303,15 +303,15 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testMalformedHeadShaBodyIsDiscarded(): void {
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(type: IResponse::class);
 		$response->method('getStatusCode')->willReturn(200);
 		$response->method('getBody')->willReturn('<html>not a sha</html>');
 		$response->method('getHeader')->willReturn('"should-not-be-stored"');
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->expects($this->once())->method('get')->willReturn($response);
 
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(type: IClientService::class);
 		$clientService->method('newClient')->willReturn($client);
 
 		$service = $this->makeService(tokenSets: [], clientService: $clientService);
@@ -332,15 +332,15 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	public function testSetsWithoutUpstreamRefAndCustomSetsAreExcluded(): void {
 		$newSha = str_repeat('d', 40);
 
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(type: IResponse::class);
 		$response->method('getStatusCode')->willReturn(200);
 		$response->method('getBody')->willReturn($newSha);
 		$response->method('getHeader')->willReturn('"etag-4"');
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->expects($this->once())->method('get')->willReturn($response);
 
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(type: IClientService::class);
 		$clientService->method('newClient')->willReturn($client);
 
 		$tokenSets = [
@@ -427,7 +427,7 @@ class UpstreamFreshnessServiceTest extends TestCase {
 		$oldSha = str_repeat('e', 40);
 		$newSha = str_repeat('f', 40);
 
-		$freshResponse = $this->createMock(originalClassName: IResponse::class);
+		$freshResponse = $this->createMock(type: IResponse::class);
 		$freshResponse->method('getStatusCode')->willReturn(200);
 		$freshResponse->method('getBody')->willReturn($newSha);
 		$freshResponse->method('getHeader')->willReturn('"etag-5"');
@@ -441,14 +441,14 @@ class UpstreamFreshnessServiceTest extends TestCase {
 				],
 			]
 		);
-		$compareResponse = $this->createMock(originalClassName: IResponse::class);
+		$compareResponse = $this->createMock(type: IResponse::class);
 		$compareResponse->method('getStatusCode')->willReturn(200);
 		$compareResponse->method('getBody')->willReturn($compareBody);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->expects($this->atMost(allowedInvocations: 2))->method('get')->willReturnOnConsecutiveCalls($freshResponse, $compareResponse);
 
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(type: IClientService::class);
 		$clientService->method('newClient')->willReturn($client);
 
 		$tokenSets = [
@@ -475,22 +475,22 @@ class UpstreamFreshnessServiceTest extends TestCase {
 		$oldSha = str_repeat('a', 40);
 		$newSha = str_repeat('d', 40);
 		foreach ([[200, json_encode(['files' => [['filename' => 'proprietary/other-design-tokens/x.json'], ['nope' => 1]]])], [404, '{}'], [200, '{"files":"x"}']] as [$status, $body]) {
-			$freshResponse = $this->createMock(originalClassName: IResponse::class);
+			$freshResponse = $this->createMock(type: IResponse::class);
 			$freshResponse->method('getStatusCode')->willReturn(200);
 			$freshResponse->method('getBody')->willReturn($newSha);
 			$freshResponse->method('getHeader')->willReturn('"etag"');
-			$compareResponse = $this->createMock(originalClassName: IResponse::class);
+			$compareResponse = $this->createMock(type: IResponse::class);
 			$compareResponse->method('getStatusCode')->willReturn($status);
 			$compareResponse->method('getBody')->willReturn($body);
 			$urls = [];
-			$client = $this->createMock(originalClassName: IClient::class);
+			$client = $this->createMock(type: IClient::class);
 			$client->method('get')->willReturnCallback(
 				function (string $url) use (&$urls, $freshResponse, $compareResponse) {
 					$urls[] = $url;
 					return (count($urls) === 1 ? $freshResponse : $compareResponse);
 				}
 			);
-			$clientService = $this->createMock(originalClassName: IClientService::class);
+			$clientService = $this->createMock(type: IClientService::class);
 			$clientService->method('newClient')->willReturn($client);
 			$this->configStore = [];
 

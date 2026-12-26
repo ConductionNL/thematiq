@@ -38,7 +38,7 @@ class ThemeCommandOutcomeTest extends TestCase {
 	 * @return CommandTester The tester.
 	 */
 	private function themeSet(ActiveTokenSetService $active, ScheduledCoreThemingSync $coreSync): CommandTester {
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('isValidTokenSet')->willReturnCallback(
 			fn (string $tokenSetId): bool => in_array($tokenSetId, ['rijkshuisstijl', 'amsterdam'], true)
 		);
@@ -53,9 +53,9 @@ class ThemeCommandOutcomeTest extends TestCase {
 	 * @return void
 	 */
 	public function testASwitchPrintsTheSwitchAndTheThemingHint(): void {
-		$active = $this->createMock(originalClassName: ActiveTokenSetService::class);
+		$active = $this->createMock(type: ActiveTokenSetService::class);
 		$active->expects($this->once())->method('switchTo')->with('amsterdam', 'token_set_changed', ['actor' => 'cli'])->willReturn('rijkshuisstijl');
-		$coreSync = $this->createMock(originalClassName: ScheduledCoreThemingSync::class);
+		$coreSync = $this->createMock(type: ScheduledCoreThemingSync::class);
 		$coreSync->expects($this->never())->method('sync');
 		$tester = $this->themeSet(active: $active, coreSync: $coreSync);
 
@@ -73,9 +73,9 @@ class ThemeCommandOutcomeTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheActiveSetIsANoOpThatStillSyncs(): void {
-		$active = $this->createMock(originalClassName: ActiveTokenSetService::class);
+		$active = $this->createMock(type: ActiveTokenSetService::class);
 		$active->expects($this->never())->method('switchTo');
-		$coreSync = $this->createMock(originalClassName: ScheduledCoreThemingSync::class);
+		$coreSync = $this->createMock(type: ScheduledCoreThemingSync::class);
 		$coreSync->method('sync')->with('rijkshuisstijl')->willReturn([]);
 		$coreSync->method('themingParams')->willReturn([]);
 		$tester = $this->themeSet(active: $active, coreSync: $coreSync);
@@ -94,9 +94,9 @@ class ThemeCommandOutcomeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnconfirmedRestrictedSetFails(): void {
-		$active = $this->createMock(originalClassName: ActiveTokenSetService::class);
+		$active = $this->createMock(type: ActiveTokenSetService::class);
 		$active->method('switchTo')->willThrowException(new RestrictedSetNotConfirmedException(tokenSetId: 'amsterdam'));
-		$coreSync = $this->createMock(originalClassName: ScheduledCoreThemingSync::class);
+		$coreSync = $this->createMock(type: ScheduledCoreThemingSync::class);
 		$coreSync->expects($this->never())->method('sync');
 		$tester = $this->themeSet(active: $active, coreSync: $coreSync);
 
@@ -114,9 +114,9 @@ class ThemeCommandOutcomeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownSetAndADryRunNeverSwitch(): void {
-		$active = $this->createMock(originalClassName: ActiveTokenSetService::class);
+		$active = $this->createMock(type: ActiveTokenSetService::class);
 		$active->expects($this->never())->method('switchTo');
-		$tester = $this->themeSet(active: $active, coreSync: $this->createMock(originalClassName: ScheduledCoreThemingSync::class));
+		$tester = $this->themeSet(active: $active, coreSync: $this->createMock(type: ScheduledCoreThemingSync::class));
 
 		$this->assertSame(expected: Command::FAILURE, actual: $tester->execute(['token-set' => 'nope']));
 		$this->assertSame(expected: "Unknown token set: nope. Nothing was changed.\n", actual: $tester->getDisplay());
@@ -133,7 +133,7 @@ class ThemeCommandOutcomeTest extends TestCase {
 	 * @return void
 	 */
 	public function testDarkVariantsReportEachSetAndFailOnAFailedWrite(): void {
-		$palette = $this->createMock(originalClassName: DarkPaletteService::class);
+		$palette = $this->createMock(type: DarkPaletteService::class);
 		$palette->expects($this->once())->method('discoverAllSetIds')->willReturn(['a', 'b', 'c']);
 		$palette->method('generateAndWrite')->willReturnMap(
 			[
@@ -158,7 +158,7 @@ class ThemeCommandOutcomeTest extends TestCase {
 	 * @return void
 	 */
 	public function testDarkVariantsSetOptionNarrowsTheRun(): void {
-		$palette = $this->createMock(originalClassName: DarkPaletteService::class);
+		$palette = $this->createMock(type: DarkPaletteService::class);
 		$palette->expects($this->exactly(count: 2))->method('discoverAllSetIds')->willReturn(['a', 'b']);
 		$palette->expects($this->exactly(count: 3))->method('generateAndWrite')->willReturn(['written' => true, 'reason' => null, 'warnings' => []]);
 		$tester = new CommandTester(new GenerateDarkVariants(darkPalette: $palette));

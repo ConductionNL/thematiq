@@ -18,6 +18,7 @@ use OCA\Thematiq\Service\CssParserService;
 use OCA\Thematiq\Service\DarkPaletteService;
 use OCA\Thematiq\Service\ShippedTokenSetAuditService;
 use OCA\Thematiq\Tests\Unit\Support\FileList;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -185,10 +186,10 @@ class ShippedDarkContrastTest extends TestCase {
 	 *
 	 * @param string $setId The token set id.
 	 *
-	 * @dataProvider highContrastSetProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('highContrastSetProvider')]
 	public function testHighContrastSetShipsADarkVariant(string $setId): void {
 		$this->assertFileExists(filename: dirname(__DIR__, 3) . '/css/tokens/dark/' . $setId . '.css', message: $setId . ' has no dark variant');
 	}//end testHighContrastSetShipsADarkVariant()
@@ -199,10 +200,10 @@ class ShippedDarkContrastTest extends TestCase {
 	 *
 	 * @param string $setId The token set id.
 	 *
-	 * @dataProvider highContrastSetProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('highContrastSetProvider')]
 	public function testHighContrastDarkVariantReachesAaa(string $setId): void {
 		$this->assertFileExists(filename: dirname(__DIR__, 3) . '/css/tokens/dark/' . $setId . '.css');
 
@@ -252,10 +253,10 @@ class ShippedDarkContrastTest extends TestCase {
 	 *
 	 * @param string $setId The token set id.
 	 *
-	 * @dataProvider highContrastSetProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('highContrastSetProvider')]
 	public function testHighContrastDarkVariantCoversBothScopesAlike(string $setId): void {
 		$css = (string)file_get_contents(dirname(__DIR__, 3) . '/css/tokens/dark/' . $setId . '.css');
 		$css = (string)preg_replace('#/\*.*?\*/#s', '', $css);
@@ -305,7 +306,7 @@ class ShippedDarkContrastTest extends TestCase {
 	 * @return void
 	 */
 	public function testThereAreShippedDarkVariants(): void {
-		$this->assertGreaterThan(expected: 10, actual: count(self::darkSetProvider()));
+		$this->assertGreaterThan(minimum: 10, actual: count(self::darkSetProvider()));
 	}//end testThereAreShippedDarkVariants()
 
 	/**
@@ -313,10 +314,10 @@ class ShippedDarkContrastTest extends TestCase {
 	 *
 	 * @param string $setId The token set id.
 	 *
-	 * @dataProvider darkSetProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('darkSetProvider')]
 	public function testInputsAndPrimaryButtonsReachAa(string $setId): void {
 		$contrast = new ContrastService();
 		$value = $this->darkValues(setId: $setId);
@@ -359,10 +360,10 @@ class ShippedDarkContrastTest extends TestCase {
 	 *
 	 * @param string $setId The token set id.
 	 *
-	 * @dataProvider darkSetProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('darkSetProvider')]
 	public function testTheErrorLabelReadsOnTheErrorFill(string $setId): void {
 		$contrast = new ContrastService();
 		$value = $this->darkValues(setId: $setId);
@@ -390,7 +391,7 @@ class ShippedDarkContrastTest extends TestCase {
 		$this->assertNotNull(actual: $fill, message: $setId . ' dark declares no ' . $fillToken);
 		$ratio = $contrast->measure(foreground: $label, background: $fill);
 		$this->assertGreaterThanOrEqual(
-			expected: 4.5,
+			minimum: 4.5,
 			actual: (float)$ratio,
 			message: sprintf('%s dark error label %s on %s', $setId, $label, $fill)
 		);
@@ -407,10 +408,10 @@ class ShippedDarkContrastTest extends TestCase {
 	 *
 	 * @param string $setId The token set id.
 	 *
-	 * @dataProvider darkSetProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('darkSetProvider')]
 	public function testThePageBackgroundIsDark(string $setId): void {
 		$contrast = new ContrastService();
 		$page = $this->darkValues(setId: $setId)('--nldesign-color-background');
@@ -425,7 +426,7 @@ class ShippedDarkContrastTest extends TestCase {
 		// Relative luminance from the ratio against black: (L + 0.05) / 0.05.
 		$luminance = (($contrast->ratio(first: $rgb, second: [0, 0, 0]) * 0.05) - 0.05);
 		$this->assertLessThanOrEqual(
-			expected: 0.05,
+			maximum: 0.05,
 			actual: $luminance,
 			message: sprintf('%s dark page background %s has luminance %.3f', $setId, $page, $luminance)
 		);
@@ -441,10 +442,10 @@ class ShippedDarkContrastTest extends TestCase {
 	 *
 	 * @param string $setId The token set id.
 	 *
-	 * @dataProvider darkSetProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('darkSetProvider')]
 	public function testTextAndLinksReadOnTheDarkPage(string $setId): void {
 		$contrast = new ContrastService();
 		$value = $this->darkValues(setId: $setId);

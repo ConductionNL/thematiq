@@ -74,7 +74,7 @@ class ShellDeclarationStoreTest extends TestCase {
 	 * @return IConfig The config.
 	 */
 	private function config(): IConfig {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->appConfig[$key] ?? $default)
 		);
@@ -100,30 +100,30 @@ class ShellDeclarationStoreTest extends TestCase {
 	private function service(string $active, bool $withStore, array $overrides = [], array $stock = []): ShellTokenService {
 		$appPath = dirname(__DIR__, 3);
 
-		$activeSet = $this->createMock(originalClassName: ActiveTokenSetService::class);
+		$activeSet = $this->createMock(type: ActiveTokenSetService::class);
 		$activeSet->method('getActive')->willReturn($active);
 
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('getAppPath')->willReturn($appPath);
 		$tokenSets->method('isValidTokenSet')->willReturnCallback(
 			static fn (string $tokenSetId): bool => is_file($appPath . '/css/tokens/' . $tokenSetId . '.css')
 		);
 
-		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystems = $this->createMock(type: DesignSystemService::class);
 		$designSystems->method('getTokenSetMeta')->willReturn([]);
 
-		$overridesService = $this->createMock(originalClassName: CustomOverridesService::class);
+		$overridesService = $this->createMock(type: CustomOverridesService::class);
 		$overridesService->method('read')->willReturn($overrides);
 
-		$stockTokens = $this->createMock(originalClassName: StockTokensService::class);
+		$stockTokens = $this->createMock(type: StockTokensService::class);
 		$stockTokens->method('getTokens')->willReturn($stock);
 
-		$logos = $this->createMock(originalClassName: LogoLayerService::class);
+		$logos = $this->createMock(type: LogoLayerService::class);
 		$logos->method('shippedLogo')->willReturn(null);
 
-		$files = $this->createMock(originalClassName: RuntimeFileLocator::class);
+		$files = $this->createMock(type: RuntimeFileLocator::class);
 
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(type: IURLGenerator::class);
 		$urlGenerator->method('linkToRoute')->willThrowException(new RuntimeException('no theming'));
 
 		$store = null;
@@ -165,7 +165,7 @@ class ShellDeclarationStoreTest extends TestCase {
 		}
 
 		$sets = array_map(static fn (string $path): string => basename($path, '.css'), $paths);
-		$this->assertGreaterThan(expected: 10, actual: count($sets));
+		$this->assertGreaterThan(minimum: 10, actual: count($sets));
 
 		$variants = [
 			[[], []],

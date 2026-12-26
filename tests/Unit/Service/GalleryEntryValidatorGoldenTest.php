@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\GalleryEntryValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -31,9 +32,8 @@ use Random\Randomizer;
  * Validates seeded gallery entries: a valid entry with one or more fields replaced by a value
  * that breaks its pattern, a non-string, or nothing; texts blank, swatches incomplete, an
  * unknown format, a missing description. Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\GalleryEntryValidator
  */
+#[CoversClass(\OCA\Thematiq\Service\GalleryEntryValidator::class)]
 class GalleryEntryValidatorGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/gallery-entry-validator.golden.json';

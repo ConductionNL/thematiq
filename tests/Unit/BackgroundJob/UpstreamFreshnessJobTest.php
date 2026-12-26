@@ -53,9 +53,9 @@ class UpstreamFreshnessJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeclaresDailyIntervalAndTimeInsensitive(): void {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
-		$service = $this->createMock(originalClassName: UpstreamFreshnessService::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$time = $this->createMock(type: ITimeFactory::class);
+		$service = $this->createMock(type: UpstreamFreshnessService::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$job = new UpstreamFreshnessJob(time: $time, service: $service, logger: $logger);
 
@@ -73,10 +73,10 @@ class UpstreamFreshnessJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunDelegatesToService(): void {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
-		$service = $this->createMock(originalClassName: UpstreamFreshnessService::class);
+		$time = $this->createMock(type: ITimeFactory::class);
+		$service = $this->createMock(type: UpstreamFreshnessService::class);
 		$service->expects($this->once())->method('runCheck');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$job = new UpstreamFreshnessJob(time: $time, service: $service, logger: $logger);
 
@@ -91,10 +91,10 @@ class UpstreamFreshnessJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testServiceThrowDoesNotEscapeRun(): void {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
-		$service = $this->createMock(originalClassName: UpstreamFreshnessService::class);
+		$time = $this->createMock(type: ITimeFactory::class);
+		$service = $this->createMock(type: UpstreamFreshnessService::class);
 		$service->method('runCheck')->willThrowException(new \RuntimeException('unexpected'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->atLeastOnce())->method('info');
 
 		$job = new UpstreamFreshnessJob(time: $time, service: $service, logger: $logger);

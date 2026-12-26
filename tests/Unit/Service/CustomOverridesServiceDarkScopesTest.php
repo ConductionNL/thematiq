@@ -65,14 +65,14 @@ class CustomOverridesServiceDarkScopesTest extends TestCase {
 		$this->appDir = sys_get_temp_dir() . '/thematiq-698-' . bin2hex(random_bytes(4));
 		mkdir($this->appDir . '/css', 0777, true);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 		$parser = new CssParserService();
 		$this->darkPalette = new DarkPaletteService(
 			contrast: new ContrastService(),
 			parser: $parser,
 			appManager: $appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$this->service = new CustomOverridesService(
 			storage: new OverridesStorage(
@@ -172,7 +172,7 @@ class CustomOverridesServiceDarkScopesTest extends TestCase {
 				$this->assertArrayHasKey(key: $fg, array: $dark);
 				$ratio = $contrast->measure(foreground: $dark[$fg], background: $dark[$bg]);
 				$this->assertGreaterThanOrEqual(
-					expected: 4.5,
+					minimum: 4.5,
 					actual: $ratio,
 					message: sprintf('%s %s on %s in %s', $dark[$fg], $fg, $bg, $selector)
 				);

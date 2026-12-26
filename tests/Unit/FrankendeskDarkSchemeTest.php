@@ -115,7 +115,7 @@ class FrankendeskDarkSchemeTest extends TestCase {
 		foreach ($buttons as $button) {
 			$light = max($this->luminance(hex: $button), $this->luminance(hex: '#000091'));
 			$dark  = min($this->luminance(hex: $button), $this->luminance(hex: '#000091'));
-			$this->assertGreaterThanOrEqual(expected: 4.5, actual: (($light + 0.05) / ($dark + 0.05)), message: 'button ' . $button);
+			$this->assertGreaterThanOrEqual(minimum: 4.5, actual: (($light + 0.05) / ($dark + 0.05)), message: 'button ' . $button);
 		}
 	}//end testTheDarkButtonTextReachesFourPointFiveToOne()
 }//end class

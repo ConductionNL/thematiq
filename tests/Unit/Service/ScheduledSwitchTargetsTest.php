@@ -32,14 +32,14 @@ final class ScheduledSwitchTargetsTest extends TestCase {
 	 * @return void
 	 */
 	public function testASetIsCalledByItsNameOrElseItsId(): void {
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('getAvailableTokenSets')->willReturn(
 			[['id' => 'rijkshuisstijl', 'name' => 'Rijkshuisstijl'], ['id' => 'naamloos', 'name' => '']]
 		);
 		$targets = new ScheduledSwitchTargets(
-			activeTokenSet: $this->createMock(originalClassName: ActiveTokenSetService::class),
+			activeTokenSet: $this->createMock(type: ActiveTokenSetService::class),
 			tokenSets: $tokenSets,
-			coreSync: $this->createMock(originalClassName: ScheduledCoreThemingSync::class)
+			coreSync: $this->createMock(type: ScheduledCoreThemingSync::class)
 		);
 
 		$this->assertSame(expected: 'Rijkshuisstijl', actual: $targets->tokenSetName(tokenSet: 'rijkshuisstijl'));

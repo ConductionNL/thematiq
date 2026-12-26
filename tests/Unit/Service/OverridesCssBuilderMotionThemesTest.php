@@ -60,14 +60,14 @@ class OverridesCssBuilderMotionThemesTest extends TestCase {
 		$this->appDir = sys_get_temp_dir() . '/thematiq-937-' . bin2hex(random_bytes(4));
 		mkdir($this->appDir . '/css', 0777, true);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 		$parser = new CssParserService();
 		$darkPalette = new DarkPaletteService(
 			contrast: new ContrastService(),
 			parser: $parser,
 			appManager: $appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$this->service = new CustomOverridesService(
 			storage: new OverridesStorage(

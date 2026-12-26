@@ -113,11 +113,11 @@ class LoginCopyServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->config = $this->createMock(originalClassName: IConfig::class);
-		$this->designSystemService = $this->createMock(originalClassName: DesignSystemService::class);
-		$this->initialState = $this->createMock(originalClassName: IInitialState::class);
-		$this->l10nFactory = $this->createMock(originalClassName: IFactory::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->config = $this->createMock(type: IConfig::class);
+		$this->designSystemService = $this->createMock(type: DesignSystemService::class);
+		$this->initialState = $this->createMock(type: IInitialState::class);
+		$this->l10nFactory = $this->createMock(type: IFactory::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->scripts = 0;
 		$this->gridScripts = 0;
 		$this->gridBuilt = false;
@@ -198,7 +198,7 @@ class LoginCopyServiceTest extends TestCase {
 	 * @return LayoutOptionsService&MockObject
 	 */
 	private function layout(string $layout): LayoutOptionsService {
-		$options = $this->createMock(originalClassName: LayoutOptionsService::class);
+		$options = $this->createMock(type: LayoutOptionsService::class);
 		$options->method('workplaceLayout')->willReturn($layout);
 
 		return $options;
@@ -212,7 +212,7 @@ class LoginCopyServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function language(string $language): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn($language);
 		$l10n->method('t')->willReturnCallback(fn (string $text) => (match ($language === 'nl' && $text === 'or') {
 			true => 'of', default => $text
@@ -620,7 +620,7 @@ class LoginCopyServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsLoggedAndLeavesThePage(): void {
-		$options = $this->createMock(originalClassName: LayoutOptionsService::class);
+		$options = $this->createMock(type: LayoutOptionsService::class);
 		$options->method('workplaceLayout')->willThrowException(new RuntimeException('boom'));
 		$this->logger->expects($this->once())->method('warning');
 		$this->initialState->expects($this->never())->method('provideInitialState');
@@ -641,7 +641,7 @@ class LoginCopyServiceTest extends TestCase {
 	public function testTheLoginEntryResolvesTheSetAndFailsOpen(): void {
 		$this->configure(login: ['title' => 'Inloggen']);
 		$this->language(language: 'nl');
-		$groups = $this->createMock(originalClassName: GroupThemingService::class);
+		$groups = $this->createMock(type: GroupThemingService::class);
 		$groups->method('resolveTokenSetForRequest')->with(null)->willReturn('zuiddrecht');
 		$this->initialState->expects($this->once())->method('provideInitialState')->with(
 			LoginCopyService::STATE_KEY,
@@ -654,7 +654,7 @@ class LoginCopyServiceTest extends TestCase {
 			->getMock();
 		$service->injectForLogin();
 
-		$broken = $this->createMock(originalClassName: GroupThemingService::class);
+		$broken = $this->createMock(type: GroupThemingService::class);
 		$broken->method('resolveTokenSetForRequest')->willThrowException(new RuntimeException('boom'));
 		$this->logger->expects($this->once())->method('warning');
 		$failing = new LoginCopyService(
@@ -703,17 +703,17 @@ class LoginCopyServiceTest extends TestCase {
 			'ga' => ['divider' => 'or'],
 		];
 		foreach ($cases as $language => $expected) {
-			$l10n = $this->createMock(originalClassName: IL10N::class);
+			$l10n = $this->createMock(type: IL10N::class);
 			$l10n->method('getLanguageCode')->willReturn($language);
 			$l10n->method('t')->willReturnCallback(fn (string $text) => (match ($language === 'nl') {
 				true => ($dutch[$text] ?? $text), default => $text
 			}));
-			$factory = $this->createMock(originalClassName: IFactory::class);
+			$factory = $this->createMock(type: IFactory::class);
 			$factory->method('get')->willReturn($l10n);
 			$this->l10nFactory = $factory;
 
 			$provided = null;
-			$state = $this->createMock(originalClassName: IInitialState::class);
+			$state = $this->createMock(type: IInitialState::class);
 			$state->method('provideInitialState')->willReturnCallback(
 				function (string $key, mixed $value) use (&$provided): void {
 					$provided = $value;
@@ -886,8 +886,8 @@ class LoginCopyServiceTest extends TestCase {
 	 */
 	private function guestFooterEmits(string|Throwable $layout): int {
 		$emitted = 0;
-		$theming = $this->createMock(originalClassName: GroupThemingService::class);
-		$options = $this->createMock(originalClassName: LayoutOptionsService::class);
+		$theming = $this->createMock(type: GroupThemingService::class);
+		$options = $this->createMock(type: LayoutOptionsService::class);
 		if ($layout instanceof Throwable) {
 			$theming->method('resolveTokenSetForRequest')->willThrowException($layout);
 		} else {

@@ -102,7 +102,7 @@ class DocumentStyleServiceTest extends TestCase {
 	 * @return IConfig The config.
 	 */
 	private function config(): IConfig {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->app[$key] ?? $default));
 		$config->method('setAppValue')->willReturnCallback(
 			function (string $app, string $key, $value): void {
@@ -119,18 +119,18 @@ class DocumentStyleServiceTest extends TestCase {
 	 * @return DocumentAssetService The service.
 	 */
 	private function assets(): DocumentAssetService {
-		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder = $this->createMock(type: ISimpleFolder::class);
 		$folder->method('fileExists')->willReturnCallback(fn (string $name): bool => isset($this->files[$name]));
 		$folder->method('newFile')->willReturnCallback(
 			function (string $name, $content = null): ISimpleFile {
 				$this->files[$name] = (string)$content;
 
-				return $this->createMock(originalClassName: ISimpleFile::class);
+				return $this->createMock(type: ISimpleFile::class);
 			}
 		);
 		$folder->method('getFile')->willReturnCallback(
 			function (string $name): ISimpleFile {
-				$file = $this->createMock(originalClassName: ISimpleFile::class);
+				$file = $this->createMock(type: ISimpleFile::class);
 				$file->method('getContent')->willReturnCallback(fn (): string => $this->files[$name]);
 				$file->method('delete')->willReturnCallback(
 					function () use ($name): void {
@@ -141,7 +141,7 @@ class DocumentStyleServiceTest extends TestCase {
 				return $file;
 			}
 		);
-		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData = $this->createMock(type: IAppData::class);
 		$appData->method('getFolder')->willReturn($folder);
 
 		return new DocumentAssetService(appData: $appData, config: $this->config());
@@ -155,26 +155,26 @@ class DocumentStyleServiceTest extends TestCase {
 	 * @return DocumentStyleService The service.
 	 */
 	private function service(?string $tokenDir = null): DocumentStyleService {
-		$repo = $this->createMock(originalClassName: IAppManager::class);
+		$repo = $this->createMock(type: IAppManager::class);
 		$repo->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
-		$tokenApp = $this->createMock(originalClassName: IAppManager::class);
+		$tokenApp = $this->createMock(type: IAppManager::class);
 		$tokenApp->method('getAppPath')->willReturn(($tokenDir ?? \dirname(__DIR__, 3)));
 
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('isValidTokenSet')->willReturn(true);
 		$tokenSets->method('getAvailableTokenSets')->willReturn(
 			[['id' => 'rijkshuisstijl', 'name' => 'Rijkshuisstijl'], ['id' => 'utrecht', 'name' => 'Gemeente Utrecht']]
 		);
-		$groupTheming = $this->createMock(originalClassName: GroupThemingService::class);
+		$groupTheming = $this->createMock(type: GroupThemingService::class);
 		$groupTheming->method('getMapping')->willReturn([['group' => 'gemeente-utrecht', 'tokenSet' => 'utrecht']]);
 		$groupTheming->method('resolveTokenSetForRequest')->willReturnCallback(
 			fn (): string => (match ($this->groups[(string)$this->sessionUid] === ['gemeente-utrecht']) {
 				true => 'utrecht', default => $this->app['token_set']
 			})
 		);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturnCallback(fn (string $uid): ?IUser => $this->user(uid: $uid));
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturnCallback(fn (IUser $user): array => ($this->groups[$user->getUID()] ?? []));
 
 		$resolver = new UserTokenSetResolver(
@@ -186,13 +186,13 @@ class DocumentStyleServiceTest extends TestCase {
 			config: $this->config()
 		);
 
-		$fonts = $this->createMock(originalClassName: FontService::class);
+		$fonts = $this->createMock(type: FontService::class);
 		$fonts->method('getManifest')->willReturnCallback(fn (): array => $this->fontManifest);
-		$email = $this->createMock(originalClassName: EmailThemingService::class);
+		$email = $this->createMock(type: EmailThemingService::class);
 		$email->method('getFooterConfig')->willReturn(
 			['orgName' => 'Gemeente Voorbeeld', 'accessibilityUrl' => 'https://voorbeeld.nl/toegankelijkheid', 'privacyUrl' => 'https://voorbeeld.nl/privacy']
 		);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(fn (string $route, array $params = []): string => '/' . $route . '?' . http_build_query($params));
 		$urls->method('imagePath')->willReturnCallback(fn (string $app, string $file): string => '/apps/' . $app . '/img/' . $file);
 
@@ -225,7 +225,7 @@ class DocumentStyleServiceTest extends TestCase {
 			return null;
 		}
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 
 		return $user;
@@ -237,7 +237,7 @@ class DocumentStyleServiceTest extends TestCase {
 	 * @return IUserSession The session.
 	 */
 	private function session(): IUserSession {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturnCallback(fn (): ?IUser => (match ($this->sessionUid === null) {
 			true => null, default => $this->user(uid: $this->sessionUid)
 		}));
@@ -277,11 +277,11 @@ class DocumentStyleServiceTest extends TestCase {
 		$this->sessionUid = 'bea';
 		$controller = new DocumentStyleController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			style: $this->service(),
 			assets: $this->assets(),
 			userSession: $this->session(),
-			l10n: $this->createMock(originalClassName: IL10N::class)
+			l10n: $this->createMock(type: IL10N::class)
 		);
 		$this->assertSame(
 			expected: $inProcess['colours'],
@@ -412,11 +412,11 @@ class DocumentStyleServiceTest extends TestCase {
 	public function testAssetEndpointServesTheImage(): void {
 		$controller = new DocumentStyleController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			style: $this->service(),
 			assets: $this->assets(),
 			userSession: $this->session(),
-			l10n: $this->createMock(originalClassName: IL10N::class)
+			l10n: $this->createMock(type: IL10N::class)
 		);
 		$this->assertSame(expected: 404, actual: $controller->asset(kind: 'logo')->getStatus());
 		$this->assertSame(expected: 404, actual: $controller->asset(kind: 'nope')->getStatus());

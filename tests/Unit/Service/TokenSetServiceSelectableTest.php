@@ -28,6 +28,7 @@ use OCP\App\IAppManager;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -208,16 +209,16 @@ class TokenSetServiceSelectableTest extends TestCase {
 	 * @return TokenSetService The service under test.
 	 */
 	private function service(array $appConfig, ?string $appPath = null): TokenSetService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($appPath ?? $this->appDir);
 		$appManager->method('getAppVersion')->willReturn('3.4.0');
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static fn (string $app, string $key, $default = '') => ($appConfig[$key] ?? $default)
 		);
 
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturnCallback(
 			static fn (string $key) => (self::$wcagStore[$key] ?? null)
 		);
@@ -228,7 +229,7 @@ class TokenSetServiceSelectableTest extends TestCase {
 				return true;
 			}
 		);
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($cache);
 
 		return new TokenSetService(
@@ -238,7 +239,7 @@ class TokenSetServiceSelectableTest extends TestCase {
 			runtime: new TokenSetRuntime(
 				config: $config,
 				cacheFactory: $cacheFactory,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			),
 			audits: new TokenSetAudits(
 				audit: new ShippedTokenSetAuditService(contrast: new ContrastService(), parser: new CssParserService()),
@@ -282,7 +283,7 @@ class TokenSetServiceSelectableTest extends TestCase {
 	 * @return IConfig The configured mock.
 	 */
 	private function configFor(array $appConfig): IConfig {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static fn (string $app, string $key, $default = '') => ($appConfig[$key] ?? $default)
 		);
@@ -326,7 +327,7 @@ class TokenSetServiceSelectableTest extends TestCase {
 		// The catalogue is NOT what was narrowed — only the picker is.
 		$this->assertContains(needle: self::INCOMPLETE_SET, haystack: $all);
 		$this->assertContains(needle: self::UNNAMED_SET, haystack: $all);
-		$this->assertGreaterThan(expected: count($selectable), actual: count($all));
+		$this->assertGreaterThan(minimum: count($selectable), actual: count($all));
 	}//end testStockInstanceOffersEveryNamedCompleteSet()
 
 	/**
@@ -395,12 +396,12 @@ class TokenSetServiceSelectableTest extends TestCase {
 	 *
 	 * @param string $mapping The stored group-mapping value.
 	 *
-	 * @dataProvider unusableMappingProvider
 	 *
 	 * @spec openspec/specs/token-sets/spec.md#requirement-only-fully-functional-brands-are-selectable
 	 *
 	 * @return void
 	 */
+	#[DataProvider('unusableMappingProvider')]
 	public function testAnUnusableGroupMappingIsIgnored(string $mapping): void {
 		$this->assertEqualsCanonicalizing(
 			expected: self::COMPLETE_SETS,
@@ -535,7 +536,7 @@ class TokenSetServiceSelectableTest extends TestCase {
 
 		// And it is a real widening, not a rename of the old two-set list.
 		$this->assertGreaterThan(
-			expected: 50,
+			minimum: 50,
 			actual: count($selectable),
 			message: 'All 59 shipped sets but the role layer are expected to be selectable; a count near 2 means the picker was narrowed again.'
 		);

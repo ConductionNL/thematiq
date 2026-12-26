@@ -32,7 +32,7 @@ class SetupStatusServiceTest extends TestCase {
 	 * @return SetupStatusService The service.
 	 */
 	private function make(array $stored, string $source = ''): SetupStatusService {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppKeys')->willReturn(array_keys($stored));
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($stored[$key] ?? $default)
@@ -72,13 +72,13 @@ class SetupStatusServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStatusNamesTheCodeAndNextcloudVersions(): void {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppKeys')->willReturn(['installed_version']);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => (['installed_version' => '1.8.0'][$key] ?? $default)
 		);
 		$config->method('getSystemValueString')->willReturnMap([['version', '', '34.0.6.1']]);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getAppVersion')->with('thematiq')->willReturn('1.9.0');
 
 		$status = (new SetupStatusService(config: $config, appManager: $apps))->status();
@@ -153,7 +153,7 @@ class SetupStatusServiceTest extends TestCase {
 	 */
 	public function testAnUnreadableRecordCountsAndForgetDropsTheCache(): void {
 		$stored = ['setup.completed' => 'not json'];
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppKeys')->willReturnCallback(fn (): array => array_keys($stored));
 		$config->method('getAppValue')->willReturnCallback(
 			function (string $app, string $key, $default = '') use (&$stored) {
@@ -218,7 +218,7 @@ class SetupStatusServiceTest extends TestCase {
 			'theming' => ['background_color' => '#123456', 'logoMime' => 'image/png', 'faviconMime' => 'image/png'],
 			'thematiq' => ['synced_favicon' => 'img/logos/zuiddrecht-favicon.svg', 'synced_logo' => 'img/logos/old.svg'],
 		];
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppKeys')->willReturn([]);
 		$config->method('getAppValue')->willReturnCallback(
 			function (string $app, string $key, $default = '') use (&$values) {

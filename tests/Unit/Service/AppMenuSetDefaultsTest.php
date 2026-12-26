@@ -55,7 +55,7 @@ final class AppMenuSetDefaultsTest extends TestCase {
 	 * @return AppMenuSettings
 	 */
 	private function settings(array $entry): AppMenuSettings {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->app[$key] ?? $default));
 		$config->method('setAppValue')->willReturnCallback(function (string $app, string $key, $value): void {
 			$this->app[$key] = (string)$value;
@@ -66,7 +66,7 @@ final class AppMenuSetDefaultsTest extends TestCase {
 		$config->method('setUserValue')->willReturnCallback(function (string $user, string $app, string $key, $value): void {
 			$this->user[$user][$key] = (string)$value;
 		});
-		$designSystem = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystem = $this->createMock(type: DesignSystemService::class);
 		$designSystem->method('getTokenSetMeta')->willReturnMap([['officeeu', $entry], ['nextcloud', []]]);
 
 		return new AppMenuSettings(config: $config, setDefaults: new AppMenuSetDefaults(config: $config, designSystem: $designSystem));
@@ -128,7 +128,7 @@ final class AppMenuSetDefaultsTest extends TestCase {
 
 		$this->app['token_set'] = 'nextcloud';
 		$this->assertSame(expected: AppMenuSettings::DEFAULTS, actual: $this->settings(entry: ['menu' => ['tiles' => true]])->base());
-		$plain = new AppMenuSettings(config: $this->createMock(originalClassName: IConfig::class));
+		$plain = new AppMenuSettings(config: $this->createMock(type: IConfig::class));
 		$this->assertSame(expected: AppMenuSettings::DEFAULTS, actual: $plain->base());
 	}//end testASetWithoutAMenuBlockKeepsTheShippedValues()
 
@@ -156,7 +156,7 @@ final class AppMenuSetDefaultsTest extends TestCase {
 		$this->assertSame(expected: ['launchpad', 'files', 'office', 'calendar', 'mail'], actual: $byId['officeeu']['menu']['pinned']);
 		$this->assertSame(expected: ['launchpad', 'files', 'dossiq', 'pipelinq', 'calendar'], actual: $byId['conduction-new']['menu']['pinned']);
 		foreach (['officeeu', 'conduction-new'] as $id) {
-			$this->assertLessThanOrEqual(expected: AppMenuSettings::MAX_PINNED, actual: count($byId[$id]['menu']['pinned']));
+			$this->assertLessThanOrEqual(maximum: AppMenuSettings::MAX_PINNED, actual: count($byId[$id]['menu']['pinned']));
 			$this->assertTrue(condition: $byId[$id]['menu']['topBarTitles']);
 		}
 	}//end testTheShippedSetsCarryTheirPins()

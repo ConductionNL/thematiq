@@ -403,7 +403,7 @@ class FontServiceTest extends TestCase {
 
 		$appData = new FontServiceFakeAppData($this->dataDir);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->appConfig[$key] ?? $default)
 		);
@@ -413,7 +413,7 @@ class FontServiceTest extends TestCase {
 			}
 		);
 
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(type: IURLGenerator::class);
 		$urlGenerator->method('linkToRoute')->willReturnCallback(
 			fn (string $route, array $args = []) => '/apps/thematiq/fonts/' . ($args['id'] ?? '') . '.woff2'
 		);
@@ -542,7 +542,7 @@ class FontServiceTest extends TestCase {
 
 		$this->assertFileDoesNotExist(filename: $this->dataDir . '/fonts/custom-rijks-sans.woff2');
 		$this->assertArrayNotHasKey(key: 'custom-rijks-sans', array: $this->service->getManifest());
-		$this->assertGreaterThan(expected: $revBefore, actual: $this->service->getRevision());
+		$this->assertGreaterThan(minimum: $revBefore, actual: $this->service->getRevision());
 	}//end testDeleteRemovesFileManifestAndBumpsRev()
 
 	/**
@@ -568,7 +568,7 @@ class FontServiceTest extends TestCase {
 		$this->assertTrue(condition: $this->service->delete(id: 'custom-rijks-sans'));
 
 		$this->assertArrayNotHasKey(key: 'custom-rijks-sans', array: $this->service->getManifest());
-		$this->assertGreaterThan(expected: $revBefore, actual: $this->service->getRevision());
+		$this->assertGreaterThan(minimum: $revBefore, actual: $this->service->getRevision());
 	}//end testDeleteDropsAManifestEntryWhoseFileIsGone()
 
 	/**
@@ -741,10 +741,10 @@ class FontServiceTest extends TestCase {
 	 * @return FontService
 	 */
 	private function serviceWithFolder(ISimpleFolder $folder): FontService {
-		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData = $this->createMock(type: IAppData::class);
 		$appData->method('getFolder')->willReturn($folder);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->appConfig[$key] ?? $default)
 		);
@@ -752,7 +752,7 @@ class FontServiceTest extends TestCase {
 		return new FontService(
 			appData: $appData,
 			config: $config,
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
+			urlGenerator: $this->createMock(type: IURLGenerator::class),
 			validator: new FontValidator()
 		);
 	}//end serviceWithFolder()
@@ -763,7 +763,7 @@ class FontServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testStoreWrapsNotPermittedAs500(): void {
-		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder = $this->createMock(type: ISimpleFolder::class);
 		$folder->method('fileExists')->willReturn(false);
 		$folder->expects($this->once())->method('newFile')
 			->with('custom-rijks-sans.woff2', $this->validWoff2())
@@ -826,9 +826,9 @@ class FontServiceTest extends TestCase {
 	public function testReadFontBytesReturnsNullOnReadFailure(): void {
 		$this->appConfig[FontService::MANIFEST_KEY] = json_encode(['custom-x' => ['name' => 'X', 'role' => 'body']]);
 
-		$file = $this->createMock(originalClassName: ISimpleFile::class);
+		$file = $this->createMock(type: ISimpleFile::class);
 		$file->expects($this->once())->method('getContent')->willThrowException(new GenericFileException('boom'));
-		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder = $this->createMock(type: ISimpleFolder::class);
 		$folder->expects($this->once())->method('getFile')->with('custom-x.woff2')->willReturn($file);
 
 		$this->assertNull(actual: $this->serviceWithFolder(folder: $folder)->readFontBytes(id: 'custom-x'));

@@ -35,6 +35,8 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -46,23 +48,22 @@ use ReflectionClassConstant;
  * colours, var() chains that resolve, dangle and run past the depth cap, unmapped tokens, every
  * main-background fallback. Compares the pairs and the summary of each report with the recording.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\ComplianceReportService
- * @uses   \OCA\Thematiq\Service\ContrastService
- * @uses   \OCA\Thematiq\Service\ContrastTools
- * @uses   \OCA\Thematiq\Service\InstanceReportContext
- * @uses   \OCA\Thematiq\Service\ThemeSelectionSources
- * @uses   \OCA\Thematiq\Service\CssParserService
- * @uses   \OCA\Thematiq\Service\CssDeclarationScanner
- * @uses   \OCA\Thematiq\Service\CssColorParser
- * @uses   \OCA\Thematiq\Service\ColourRgba
- * @uses   \OCA\Thematiq\Service\ContrastReportCells
- * @uses   \OCA\Thematiq\Service\ComplianceMarkdownSections
- * @uses   \OCA\Thematiq\Service\ReportedTokenSet
- * @uses   \OCA\Thematiq\Service\CssVarResolver
- * @uses   \OCA\Thematiq\Service\ContrastActionCheck
- * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
  */
+#[CoversClass(\OCA\Thematiq\Service\ComplianceReportService::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastService::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastTools::class)]
+#[UsesClass(\OCA\Thematiq\Service\InstanceReportContext::class)]
+#[UsesClass(\OCA\Thematiq\Service\ThemeSelectionSources::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssParserService::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssDeclarationScanner::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssColorParser::class)]
+#[UsesClass(\OCA\Thematiq\Service\ColourRgba::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastReportCells::class)]
+#[UsesClass(\OCA\Thematiq\Service\ComplianceMarkdownSections::class)]
+#[UsesClass(\OCA\Thematiq\Service\ReportedTokenSet::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssVarResolver::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastActionCheck::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastCandidateVerdict::class)]
 class ComplianceReportGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/compliance-report.golden.json';
@@ -219,14 +220,14 @@ class ComplianceReportGoldenTest extends TestCase {
 	 * @return ComplianceReportService
 	 */
 	private function service(array $meta, array $overrides): ComplianceReportService {
-		$overridesService = $this->createMock(originalClassName: CustomOverridesService::class);
+		$overridesService = $this->createMock(type: CustomOverridesService::class);
 		$overridesService->method('read')->willReturn($overrides);
-		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystems = $this->createMock(type: DesignSystemService::class);
 		$designSystems->method('getTokenSetMeta')->willReturn($meta);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->directory);
 		$appManager->method('getAppVersion')->willReturn('0.0.0');
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturn('golden');
 		$config->method('getSystemValue')->willReturn('');
 
@@ -235,13 +236,13 @@ class ComplianceReportGoldenTest extends TestCase {
 			theme: new ThemeSelectionSources(
 				overrides: $overridesService,
 				designSystems: $designSystems,
-				customSets: $this->createMock(originalClassName: CustomTokenSetService::class)
+				customSets: $this->createMock(type: CustomTokenSetService::class)
 			),
 			instance: new InstanceReportContext(
 				appManager: $appManager,
 				config: $config,
-				urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-				timeFactory: $this->createMock(originalClassName: ITimeFactory::class)
+				urlGenerator: $this->createMock(type: IURLGenerator::class),
+				timeFactory: $this->createMock(type: ITimeFactory::class)
 			)
 		);
 	}//end service()

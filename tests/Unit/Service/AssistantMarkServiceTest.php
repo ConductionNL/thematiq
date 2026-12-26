@@ -67,18 +67,18 @@ class AssistantMarkServiceTest extends TestCase {
 	 * @return AssistantMarkService The service.
 	 */
 	private function service(): AssistantMarkService {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->app[$key] ?? $default));
 		$config->method('setAppValue')->willReturnCallback(
 			function (string $app, string $key, $value): void {
 				$this->app[$key] = (string)$value;
 			}
 		);
-		$email = $this->createMock(originalClassName: EmailThemingService::class);
+		$email = $this->createMock(type: EmailThemingService::class);
 		$email->method('getFooterConfig')->willReturnCallback(
 			fn (): array => ['orgName' => $this->footerName, 'accessibilityUrl' => '', 'privacyUrl' => '']
 		);
-		$capabilities = $this->createMock(originalClassName: Capabilities::class);
+		$capabilities = $this->createMock(type: Capabilities::class);
 		$capabilities->method('getCapabilities')->willReturn(['nldesign' => ['logos' => ['default' => '/apps/thematiq/img/logos/voorbeeld.svg']]]);
 
 		$this->container = new ServiceMap(services: [EmailThemingService::class => $email, Capabilities::class => $capabilities]);
@@ -92,7 +92,7 @@ class AssistantMarkServiceTest extends TestCase {
 	 * @return IL10N The translator.
 	 */
 	private function dutch(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			fn (string $text, array $params = []): string => vsprintf(
 				['Approved by %s' => 'Goedgekeurd door %s', '%s logo' => 'Logo van %s'][$text] ?? $text,
@@ -220,7 +220,7 @@ class AssistantMarkServiceTest extends TestCase {
 	public function testControllerAnswers(): void {
 		$controller = new AssistantMarkController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			mark: $this->service(),
 			l10n: $this->dutch()
 		);
@@ -234,7 +234,7 @@ class AssistantMarkServiceTest extends TestCase {
 		$this->footerName = '';
 		$refused = (new AssistantMarkController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			mark: $this->service(),
 			l10n: $this->dutch()
 		))
@@ -275,7 +275,7 @@ class AssistantMarkServiceTest extends TestCase {
 		$this->service()->save(enabled: true, organisation: 'X', logo: '');
 		$service = new AssistantMarkService(
 			config: $this->createConfiguredMock(IConfig::class, []),
-			container: new ServiceMap(services: [EmailThemingService::class => $this->createMock(originalClassName: EmailThemingService::class), Capabilities::class => $this->createMock(originalClassName: Capabilities::class)])
+			container: new ServiceMap(services: [EmailThemingService::class => $this->createMock(type: EmailThemingService::class), Capabilities::class => $this->createMock(type: Capabilities::class)])
 		);
 
 		$this->assertSame(expected: ['enabled' => false], actual: $service->forUser(l10n: $this->dutch()));
@@ -290,15 +290,15 @@ class AssistantMarkServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testMalformedHouseStyleLogosGiveNoLogo(): void {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => (['assistant_mark_enabled' => '1', 'assistant_mark_organisation' => 'Utrecht'][$key] ?? $default)
 		);
-		$capabilities = $this->createMock(originalClassName: Capabilities::class);
+		$capabilities = $this->createMock(type: Capabilities::class);
 		$capabilities->method('getCapabilities')->willReturn(['nldesign' => ['logos' => 'not-a-list']]);
 		$service = new AssistantMarkService(
 			config: $config,
-			container: new ServiceMap(services: [EmailThemingService::class => $this->createMock(originalClassName: EmailThemingService::class), Capabilities::class => $capabilities])
+			container: new ServiceMap(services: [EmailThemingService::class => $this->createMock(type: EmailThemingService::class), Capabilities::class => $capabilities])
 		);
 
 		$mark = $service->forUser(l10n: $this->dutch());
@@ -309,7 +309,7 @@ class AssistantMarkServiceTest extends TestCase {
 
 		$controller = new AssistantMarkController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			mark: $service,
 			l10n: $this->dutch()
 		);

@@ -43,6 +43,7 @@ use OCP\IRequest;
 use OCP\ITempManager;
 use OCP\IURLGenerator;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -107,7 +108,7 @@ class RuntimeFileWiringTest extends TestCase {
 
 		mkdir($this->storeDir, 0777, true);
 		$this->store = new DirectoryRuntimeFileStore(root: $this->storeDir);
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
+		$this->appManager = $this->createMock(type: IAppManager::class);
 		$this->appManager->method('getAppPath')->willReturn($this->appDir);
 	}//end setUp()
 
@@ -166,7 +167,7 @@ class RuntimeFileWiringTest extends TestCase {
 	 * @return IConfig
 	 */
 	private function config(): IConfig {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = ''): string => ($this->appValues[$app . '/' . $key] ?? (string)$default)
 		);
@@ -189,7 +190,7 @@ class RuntimeFileWiringTest extends TestCase {
 			contrast: new ContrastService(),
 			parser: new CssParserService(),
 			appManager: $this->appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			store: $this->store
 		);
 	}//end darkPalette()
@@ -200,14 +201,14 @@ class RuntimeFileWiringTest extends TestCase {
 	 * @return RuntimeFileLocator
 	 */
 	private function locator(): RuntimeFileLocator {
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(static fn (string $route, array $args): string => '/runtime/' . $args['name']);
 
 		return new RuntimeFileLocator(
 			appManager: $this->appManager,
 			store: $this->store,
 			urlGenerator: $urls,
-			tempManager: $this->createMock(originalClassName: ITempManager::class)
+			tempManager: $this->createMock(type: ITempManager::class)
 		);
 	}//end locator()
 
@@ -249,7 +250,7 @@ class RuntimeFileWiringTest extends TestCase {
 		))->write(tokens: ['--color-primary' => '#24578f']);
 		$css = new CustomCssService(
 			store: $this->store,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
 			validator: new CustomCssValidator()
 		);
 		$this->assertSame(expected: [], actual: $css->write(css: '.header { color: red; }'));
@@ -280,12 +281,12 @@ class RuntimeFileWiringTest extends TestCase {
 			),
 			runtime: new TokenSetRuntime(
 				config: $this->config(),
-				cacheFactory: $this->createMock(originalClassName: \OCP\ICacheFactory::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				cacheFactory: $this->createMock(type: \OCP\ICacheFactory::class),
+				logger: $this->createMock(type: LoggerInterface::class)
 			),
 			audits: new TokenSetAudits(
-				audit: $this->createMock(originalClassName: \OCA\Thematiq\Service\ShippedTokenSetAuditService::class),
-				vocabularyAudit: $this->createMock(originalClassName: \OCA\Thematiq\Service\TokenSetVocabularyAuditService::class)
+				audit: $this->createMock(type: \OCA\Thematiq\Service\ShippedTokenSetAuditService::class),
+				vocabularyAudit: $this->createMock(type: \OCA\Thematiq\Service\TokenSetVocabularyAuditService::class)
 			)
 		);
 
@@ -335,7 +336,7 @@ class RuntimeFileWiringTest extends TestCase {
 		$this->store->write('img/logos/custom-gemeente-voorbeeld.svg', '<svg><script>alert(1)</script></svg>');
 		$controller = new RuntimeFileController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			files: $this->locator()
 		);
 
@@ -366,17 +367,17 @@ class RuntimeFileWiringTest extends TestCase {
 	}//end refusedNames()
 
 	/**
-	 * @dataProvider refusedNames
 	 *
 	 * @param string $name The name.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refusedNames')]
 	public function testTheRouteRefusesEverythingElse(string $name): void {
 		$this->store->write('css/tokens/utrecht.css', ':root { --nldesign-color-primary: red; }');
 		$controller = new RuntimeFileController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			files: $this->locator()
 		);
 
@@ -390,16 +391,16 @@ class RuntimeFileWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRouteAnswers404WhenTheFileVanishesBeforeTheRead(): void {
-		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store = $this->createMock(type: RuntimeFileStore::class);
 		$store->expects($this->once())->method('read')->with('css/custom.css')->willReturn(null);
-		$locator = $this->createMock(originalClassName: RuntimeFileLocator::class);
+		$locator = $this->createMock(type: RuntimeFileLocator::class);
 		$locator->method('inStore')->with('css/custom.css')->willReturn(true);
 		$locator->method('store')->willReturn($store);
 		$locator->expects($this->never())->method('contentType');
 
 		$controller = new RuntimeFileController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			files: $locator
 		);
 
@@ -420,8 +421,8 @@ class RuntimeFileWiringTest extends TestCase {
 		(new MoveRuntimeFilesToAppData(
 			appManager: $this->appManager,
 			store: $this->store,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
-		))->run($this->createMock(originalClassName: IOutput::class));
+			logger: $this->createMock(type: LoggerInterface::class)
+		))->run($this->createMock(type: IOutput::class));
 
 		foreach (['css/custom-overrides.css', 'css/tokens/custom-oud.css', 'img/logos/utrecht-captured-logo.png'] as $name) {
 			$this->assertTrue(condition: $this->store->exists($name), message: $name . ' was not moved into the store');
@@ -448,8 +449,8 @@ class RuntimeFileWiringTest extends TestCase {
 		(new MoveRuntimeFilesToAppData(
 			appManager: $this->appManager,
 			store: $this->store,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
-		))->run($this->createMock(originalClassName: IOutput::class));
+			logger: $this->createMock(type: LoggerInterface::class)
+		))->run($this->createMock(type: IOutput::class));
 
 		$this->assertStringContainsString(needle: '#222222', haystack: (string)$this->store->read('css/custom-overrides.css'));
 		$this->assertFileDoesNotExist(filename: $this->appDir . '/css/custom-overrides.css');

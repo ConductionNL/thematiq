@@ -15,13 +15,13 @@ namespace OCA\Thematiq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Thematiq\Service\NewCustomTokenSet;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The value object store() takes: defaults for left-out fields, refusal of unknown and missing ones.
- *
- * @covers \OCA\Thematiq\Service\NewCustomTokenSet
  */
+#[CoversClass(\OCA\Thematiq\Service\NewCustomTokenSet::class)]
 final class NewCustomTokenSetTest extends TestCase {
 	/**
 	 * Left-out optional fields take store()'s former parameter defaults.

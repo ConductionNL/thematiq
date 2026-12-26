@@ -53,7 +53,7 @@ final class OwnComponentControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->components = $this->createMock(originalClassName: OwnComponentService::class);
+		$this->components = $this->createMock(type: OwnComponentService::class);
 	}//end setUp()
 
 	/**
@@ -64,9 +64,9 @@ final class OwnComponentControllerTest extends TestCase {
 	 * @return OwnComponentController
 	 */
 	private function controller(array $params = []): OwnComponentController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => ($params[$key] ?? $default));
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text): string => 'T:' . $text);
 
 		return new OwnComponentController(appName: 'thematiq', request: $request, components: $this->components, l: $l10n);

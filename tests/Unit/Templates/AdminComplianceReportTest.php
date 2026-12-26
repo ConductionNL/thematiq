@@ -47,7 +47,7 @@ class AdminComplianceReportTest extends TestCase {
 				string: $template,
 				message: "The $id link must be an anchor with the download attribute."
 			);
-			$this->assertGreaterThan(expected: $section, actual: strpos($template, 'id="' . $id . '"'), message: "$id must sit inside the section.");
+			$this->assertGreaterThan(minimum: $section, actual: strpos($template, 'id="' . $id . '"'), message: "$id must sit inside the section.");
 		}
 	}//end testTheSectionShipsBothDownloadLinks()
 

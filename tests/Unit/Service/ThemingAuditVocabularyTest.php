@@ -56,7 +56,7 @@ class ThemingAuditVocabularyTest extends TestCase {
 		}
 
 		// A regex that stopped matching would pass on nothing at all.
-		$this->assertGreaterThan(expected: 15, actual: count($found));
+		$this->assertGreaterThan(minimum: 15, actual: count($found));
 		$this->assertSame(expected: [], actual: $unknown, message: 'Actions the audit log would drop; add them to ThemingAuditService::VOCABULARY.');
 	}//end testEveryLoggedActionIsInTheVocabulary()
 

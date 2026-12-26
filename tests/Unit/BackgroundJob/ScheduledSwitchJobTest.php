@@ -47,9 +47,9 @@ class ScheduledSwitchJobTest extends TestCase {
 	 */
 	public function testRunsEveryFiveMinutesAndIsTimeSensitive(): void {
 		$job = new ScheduledSwitchJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
-			service: $this->createMock(originalClassName: ScheduledSwitchService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			time: $this->createMock(type: ITimeFactory::class),
+			service: $this->createMock(type: ScheduledSwitchService::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$this->assertSame(expected: 300, actual: $job->getInterval());
@@ -64,13 +64,13 @@ class ScheduledSwitchJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunDelegatesToTheService(): void {
-		$service = $this->createMock(originalClassName: ScheduledSwitchService::class);
+		$service = $this->createMock(type: ScheduledSwitchService::class);
 		$service->expects($this->once())->method('runDue');
 
 		$this->invokeRun(job: new ScheduledSwitchJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(type: ITimeFactory::class),
 			service: $service,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		));
 	}//end testRunDelegatesToTheService()
 
@@ -80,13 +80,13 @@ class ScheduledSwitchJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testAThrowIsContained(): void {
-		$service = $this->createMock(originalClassName: ScheduledSwitchService::class);
+		$service = $this->createMock(type: ScheduledSwitchService::class);
 		$service->method('runDue')->willThrowException(new \RuntimeException('boom'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
 
 		$this->invokeRun(job: new ScheduledSwitchJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(type: ITimeFactory::class),
 			service: $service,
 			logger: $logger
 		));

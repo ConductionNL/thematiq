@@ -87,7 +87,7 @@ final class FigmaTokenFilesRoundTripTest extends TestCase {
 	 * @return array{declarations: array<string, string>, skipped: array<int, string>, imported: int, dark: array<string, string>}
 	 */
 	private function upload(string $json): array {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(self::appPath());
 		$parser = new CssParserService();
 		$converter = new TokenSetConverterService(
@@ -95,8 +95,8 @@ final class FigmaTokenFilesRoundTripTest extends TestCase {
 			cssParser: $parser,
 			contrast: new ContrastService(),
 			dtcgMapper: new DesignTokensMapper(),
-			fonts: $this->createMock(originalClassName: FontService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			fonts: $this->createMock(type: FontService::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$result = $converter->convert(content: $json, slug: 'kopie', displayName: 'Kopie');
 
@@ -238,7 +238,7 @@ final class FigmaTokenFilesRoundTripTest extends TestCase {
 		}
 
 		$this->assertSame(expected: [], actual: $differences, message: $id . ' as ' . $format);
-		$this->assertGreaterThan(expected: 0, actual: $compared, message: 'the set has tokens to compare');
+		$this->assertGreaterThan(minimum: 0, actual: $compared, message: 'the set has tokens to compare');
 	}//end testShippedSetSurvivesTheRoundTrip()
 
 	/**
@@ -260,7 +260,7 @@ final class FigmaTokenFilesRoundTripTest extends TestCase {
 			expected: $this->normalise(value: $this->resolved(value: $original['--nldesign-color-primary'], set: $original)),
 			actual: $this->normalise(value: $this->resolved(value: $back['declarations']['--nldesign-color-primary'], set: $back['declarations']))
 		);
-		$this->assertGreaterThan(expected: 20, actual: $back['imported']);
+		$this->assertGreaterThan(minimum: 20, actual: $back['imported']);
 		$this->assertSame(expected: [], actual: $back['skipped']);
 	}//end testColoursSurviveAToolThatDropsTheExtensions()
 

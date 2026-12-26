@@ -411,8 +411,8 @@ class ThemingAuditServiceTest extends TestCase {
 		parent::setUp();
 
 		$this->root = new FakeAuditRoot();
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->userSession = $this->createMock(type: IUserSession::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -426,7 +426,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * @return ThemingAuditService The service under test.
 	 */
 	private function makeService(int $time = 1700000000, ?ThemeVersionService $versions = null): ThemingAuditService {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->appConfig[$key] ?? $default)
 		);
@@ -436,7 +436,7 @@ class ThemingAuditServiceTest extends TestCase {
 			}
 		);
 
-		$timeFactory = $this->createMock(originalClassName: ITimeFactory::class);
+		$timeFactory = $this->createMock(type: ITimeFactory::class);
 		$timeFactory->method('getTime')->willReturn($time);
 
 		$this->userSession->method('getUser')->willReturn(null);
@@ -447,7 +447,7 @@ class ThemingAuditServiceTest extends TestCase {
 			userSession: $this->userSession,
 			timeFactory: $timeFactory,
 			logger: $this->logger,
-			versionService: ($versions ?? $this->createMock(originalClassName: ThemeVersionService::class))
+			versionService: ($versions ?? $this->createMock(type: ThemeVersionService::class))
 		);
 	}//end makeService()
 
@@ -482,9 +482,9 @@ class ThemingAuditServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testActorResolvesUidWhenUserPresent(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('ruben');
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->userSession = $this->createMock(type: IUserSession::class);
 		$this->userSession->method('getUser')->willReturn($user);
 
 		$service = $this->makeService();
@@ -511,7 +511,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testActorFallsBackToSystem(): void {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->appConfig[$key] ?? $default)
 		);
@@ -521,12 +521,12 @@ class ThemingAuditServiceTest extends TestCase {
 			}
 		);
 
-		$timeFactory = $this->createMock(originalClassName: ITimeFactory::class);
+		$timeFactory = $this->createMock(type: ITimeFactory::class);
 		$timeFactory->method('getTime')->willReturn(1700000000);
 
 		$this->userSession->method('getUser')->willReturn(null);
 
-		$service = new class(new FakeAuditAppDataFactory(appData: $this->root), $config, $this->userSession, $timeFactory, $this->logger, $this->createMock(originalClassName: ThemeVersionService::class)) extends ThemingAuditService {
+		$service = new class(new FakeAuditAppDataFactory(appData: $this->root), $config, $this->userSession, $timeFactory, $this->logger, $this->createMock(type: ThemeVersionService::class)) extends ThemingAuditService {
 			/**
 			 * ThemingAuditService::isRunningInCli(), as this test double answers it.
 			 *
@@ -788,7 +788,7 @@ class ThemingAuditServiceTest extends TestCase {
 
 		$this->assertIsInt(actual: $rotatedPos);
 		$this->assertIsInt(actual: $currentPos);
-		$this->assertLessThan(expected: $currentPos, actual: $rotatedPos);
+		$this->assertLessThan(maximum: $currentPos, actual: $rotatedPos);
 	}//end testExportAllIncludesRotatedGenerationFirst()
 
 	/**
@@ -800,7 +800,7 @@ class ThemingAuditServiceTest extends TestCase {
 	public function testAppdataFailureIsSwallowedAndWarned(): void {
 		$this->logger->expects($this->once())->method('warning');
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->appConfig[$key] ?? $default)
 		);
@@ -810,7 +810,7 @@ class ThemingAuditServiceTest extends TestCase {
 			}
 		);
 
-		$timeFactory = $this->createMock(originalClassName: ITimeFactory::class);
+		$timeFactory = $this->createMock(type: ITimeFactory::class);
 		$timeFactory->method('getTime')->willReturn(1700000000);
 		$this->userSession->method('getUser')->willReturn(null);
 
@@ -820,7 +820,7 @@ class ThemingAuditServiceTest extends TestCase {
 			userSession: $this->userSession,
 			timeFactory: $timeFactory,
 			logger: $this->logger,
-			versionService: $this->createMock(originalClassName: ThemeVersionService::class)
+			versionService: $this->createMock(type: ThemeVersionService::class)
 		);
 
 		// Must not throw.
@@ -838,7 +838,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEntryNamesTheVersionItProduced(): void {
-		$versions = $this->createMock(originalClassName: ThemeVersionService::class);
+		$versions = $this->createMock(type: ThemeVersionService::class);
 		$versions->expects($this->once())->method('capture')->with('token_set_changed', 'cli')->willReturn('20260929164000-0001');
 
 		$service = $this->makeService(versions: $versions);
@@ -855,7 +855,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEntryWithoutAVersionOmitsTheField(): void {
-		$versions = $this->createMock(originalClassName: ThemeVersionService::class);
+		$versions = $this->createMock(type: ThemeVersionService::class);
 		$versions->method('capture')->willReturn(null);
 
 		$service = $this->makeService(versions: $versions);
@@ -873,7 +873,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedWriteKeepsNoVersion(): void {
-		$versions = $this->createMock(originalClassName: ThemeVersionService::class);
+		$versions = $this->createMock(type: ThemeVersionService::class);
 		$versions->expects($this->never())->method('capture');
 
 		$service = $this->makeService(versions: $versions);
@@ -890,7 +890,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAThrowingCaptureStillWritesTheEntry(): void {
-		$versions = $this->createMock(originalClassName: ThemeVersionService::class);
+		$versions = $this->createMock(type: ThemeVersionService::class);
 		$versions->method('capture')->willThrowException(new \RuntimeException('boom'));
 
 		$service = $this->makeService(versions: $versions);
@@ -952,12 +952,12 @@ class ThemingAuditServiceTest extends TestCase {
 				$warnings[] = [$message, $context];
 			}
 		);
-		$throwing = $this->createMock(originalClassName: ThemeVersionService::class);
+		$throwing = $this->createMock(type: ThemeVersionService::class);
 		$throwing->method('capture')->willThrowException(new \RuntimeException('boom'));
 
 		$this->makeService()->log(action: 'not_an_action', context: []);
 		$this->makeService(versions: $throwing)->log(action: 'overrides_written', context: ['versionId' => 'forged']);
-		$quiet = $this->createMock(originalClassName: ThemeVersionService::class);
+		$quiet = $this->createMock(type: ThemeVersionService::class);
 		$quiet->method('capture')->willReturn(null);
 		$this->makeService(versions: $quiet)->log(action: 'overrides_written', context: ['note' => "\xB1"]);
 
@@ -1012,11 +1012,11 @@ class ThemingAuditServiceTest extends TestCase {
 	private function makeThrowingService(): ThemingAuditService {
 		return new ThemingAuditService(
 			appDataFactory: new ThrowingAuditAppDataFactory(),
-			config: $this->createMock(originalClassName: IConfig::class),
+			config: $this->createMock(type: IConfig::class),
 			userSession: $this->userSession,
-			timeFactory: $this->createMock(originalClassName: ITimeFactory::class),
+			timeFactory: $this->createMock(type: ITimeFactory::class),
 			logger: $this->logger,
-			versionService: $this->createMock(originalClassName: ThemeVersionService::class)
+			versionService: $this->createMock(type: ThemeVersionService::class)
 		);
 	}//end makeThrowingService()
 

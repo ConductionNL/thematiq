@@ -69,9 +69,9 @@ class DarkLogoControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->darkLogo = $this->createMock(originalClassName: DarkLogoService::class);
-		$this->request  = $this->createMock(originalClassName: IRequest::class);
-		$l10n           = $this->createMock(originalClassName: IL10N::class);
+		$this->darkLogo = $this->createMock(type: DarkLogoService::class);
+		$this->request  = $this->createMock(type: IRequest::class);
+		$l10n           = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$this->controller = new DarkLogoController(appName: 'thematiq', request: $this->request, darkLogo: $this->darkLogo, l10n: $l10n);
 	}//end setUp()

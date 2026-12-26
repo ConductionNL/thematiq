@@ -57,7 +57,7 @@ class AdminPreviewAppShellTest extends TestCase {
 		preg_match('/<nav class="nl-mini__menu">(.*?)<\/nav>/s', $stage, $menu);
 		preg_match_all('/<span class="(nl-mini__menuitem[^"]*)">(.*?)<\/span>/s', $menu[1], $items, PREG_SET_ORDER);
 
-		$this->assertGreaterThanOrEqual(expected: 3, actual: count($items), message: 'The menu shows several entries.');
+		$this->assertGreaterThanOrEqual(minimum: 3, actual: count($items), message: 'The menu shows several entries.');
 
 		$active = 0;
 		foreach ($items as [, $classes, $content]) {

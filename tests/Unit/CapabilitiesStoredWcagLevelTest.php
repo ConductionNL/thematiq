@@ -94,7 +94,7 @@ class CapabilitiesStoredWcagLevelTest extends TestCase {
 	 * @return Capabilities
 	 */
 	private function request(string $tokenSetId = 'rijkshuisstijl', string $verdict = 'pass'): Capabilities {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $appName, string $key, $default = '') => ($this->appConfig[$key] ?? $default)
 		);
@@ -104,17 +104,17 @@ class CapabilitiesStoredWcagLevelTest extends TestCase {
 			}
 		);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('3.4.0');
 		$appManager->method('getAppPath')->willReturn($this->appPath);
 
-		$designSystemService = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystemService = $this->createMock(type: DesignSystemService::class);
 		$designSystemService->method('getTokenSetMeta')->willReturn(
 			['id' => $tokenSetId, 'design_system' => 'nldesign', 'theming' => []]
 		);
 		$designSystemService->method('resolveActiveIconPacks')->willReturn([]);
 
-		$auditService = $this->createMock(originalClassName: ShippedTokenSetAuditService::class);
+		$auditService = $this->createMock(type: ShippedTokenSetAuditService::class);
 		$auditService->method('auditSet')->willReturnCallback(
 			function () use ($verdict): array {
 				$this->audits++;
@@ -122,15 +122,15 @@ class CapabilitiesStoredWcagLevelTest extends TestCase {
 			}
 		);
 
-		$nullCache = $this->createMock(originalClassName: ICache::class);
+		$nullCache = $this->createMock(type: ICache::class);
 		$nullCache->method('get')->willReturn(null);
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($nullCache);
 
 		return new Capabilities(
 			config: $config,
 			appManager: $appManager,
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
+			urlGenerator: $this->createMock(type: IURLGenerator::class),
 			designSystemService: $designSystemService,
 			auditService: $auditService,
 			cacheFactory: $cacheFactory

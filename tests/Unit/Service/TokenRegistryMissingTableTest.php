@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\TokenRegistry;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -66,10 +67,10 @@ class TokenRegistryMissingTableTest extends TestCase {
 	 *
 	 * @param bool $exists Whether a malformed file exists at the path.
 	 *
-	 * @dataProvider brokenTableProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('brokenTableProvider')]
 	public function testABrokenTableLeavesBrandTokensEditableAndTheComponentLayerEmpty(bool $exists): void {
 		$path = sys_get_temp_dir() . '/thematiq-component-tokens-' . bin2hex(random_bytes(4)) . '.json';
 		if ($exists === true) {

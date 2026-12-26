@@ -90,7 +90,7 @@ class ErrorForegroundContrastTest extends TestCase {
 				$audited++;
 
 				$this->assertGreaterThanOrEqual(
-					expected: self::AA_NORMAL_TEXT,
+					minimum: self::AA_NORMAL_TEXT,
 					actual: $ratio,
 					message: sprintf(
 						'Token set "%s" declares error fill %s, which only reaches %.2f:1 against the white '
@@ -105,7 +105,7 @@ class ErrorForegroundContrastTest extends TestCase {
 			}//end foreach
 		}//end foreach
 
-		$this->assertGreaterThan(expected: 0, actual: $audited, message: 'No error tokens were audited — the regex stopped matching.');
+		$this->assertGreaterThan(minimum: 0, actual: $audited, message: 'No error tokens were audited — the regex stopped matching.');
 
 	}//end testEveryErrorFillCarriesWhiteTextAtAaContrast()
 

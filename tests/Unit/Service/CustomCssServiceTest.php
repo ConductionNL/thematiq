@@ -66,7 +66,7 @@ class CustomCssServiceTest extends TestCase {
 		$this->appDir = sys_get_temp_dir() . '/thematiq-custom-css-' . bin2hex(random_bytes(6));
 		mkdir($this->appDir . '/css', 0777, true);
 
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
 		$this->service = new CustomCssService(
 			store: new DirectoryRuntimeFileStore(root: $this->appDir),
 			appConfig: $this->appConfig,

@@ -68,7 +68,7 @@ class ScriptSeamsEmitTest extends TestCase {
 			require_once __DIR__ . '/../../doubles/OC_Util.php';
 		}
 
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('findLanguage')->willReturn('nl');
 		// phpcs:ignore Squiz.PHP.Eval.Discouraged -- a global class has to be declared at run time, in this process only.
 		eval('class OC { public static $server; }');

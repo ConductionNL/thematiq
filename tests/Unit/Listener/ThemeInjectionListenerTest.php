@@ -27,6 +27,7 @@ use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\EventDispatcher\Event;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -85,11 +86,11 @@ class ThemeInjectionListenerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->cssInjectionService = $this->createMock(originalClassName: CssInjectionService::class);
-		$this->appThemingService = $this->createMock(originalClassName: AppThemingService::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->environmentMarker = $this->createMock(originalClassName: EnvironmentMarkerService::class);
+		$this->cssInjectionService = $this->createMock(type: CssInjectionService::class);
+		$this->appThemingService = $this->createMock(type: AppThemingService::class);
+		$this->request = $this->createMock(type: IRequest::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->environmentMarker = $this->createMock(type: EnvironmentMarkerService::class);
 		$this->listener = new ThemeInjectionListener(
 			styles: new ThemeInjectionStyles(
 				cssInjectionService: $this->cssInjectionService,
@@ -117,10 +118,10 @@ class ThemeInjectionListenerTest extends TestCase {
 	 * @param string $renderAs The response's renderAs value.
 	 * @param string $expectedContext The context `inject()` must receive.
 	 *
-	 * @dataProvider renderAsProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('renderAsProvider')]
 	public function testRenderAsMapsToMatchingContext(string $renderAs, string $expectedContext): void {
 		$response = new TemplateResponse('files', 'index', [], $renderAs);
 
@@ -272,7 +273,7 @@ class ThemeInjectionListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnrelatedEventIsNoOp(): void {
-		$unrelated = $this->createMock(originalClassName: Event::class);
+		$unrelated = $this->createMock(type: Event::class);
 
 		$this->cssInjectionService->expects($this->never())->method('inject');
 
@@ -381,14 +382,14 @@ class ThemeInjectionListenerTest extends TestCase {
 	 * @param bool $login Whether the event is the login page's.
 	 * @param int $expected How often the login copy runs.
 	 *
-	 * @dataProvider loginCopyProvider
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-draws-the-login-card-of-the-board
 	 *
 	 * @return void
 	 */
+	#[DataProvider('loginCopyProvider')]
 	public function testTheLoginCopyRunsOnAThemedLoginPageOnly(bool $themed, bool $login, int $expected): void {
-		$loginCopy = $this->createMock(originalClassName: LoginCopyService::class);
+		$loginCopy = $this->createMock(type: LoginCopyService::class);
 		$loginCopy->expects($this->exactly(count: $expected))->method('injectForLogin');
 		$this->cssInjectionService->method('isContextThemed')->willReturn($themed);
 		$listener = new ThemeInjectionListener(
@@ -442,14 +443,14 @@ class ThemeInjectionListenerTest extends TestCase {
 	 * @param bool $themed Whether the context is themed.
 	 * @param int $expected How often the not-found copy runs.
 	 *
-	 * @dataProvider notFoundProvider
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-draws-the-not-found-page-of-the-board
 	 *
 	 * @return void
 	 */
+	#[DataProvider('notFoundProvider')]
 	public function testTheNotFoundCopyRunsOnTheCore404Only(string $app, string $template, bool $themed, int $expected): void {
-		$notFound = $this->createMock(originalClassName: NotFoundCopyService::class);
+		$notFound = $this->createMock(type: NotFoundCopyService::class);
 		$notFound->expects($this->exactly(count: $expected))->method('inject');
 		$this->cssInjectionService->method('isContextThemed')->willReturn($themed);
 		$listener = new ThemeInjectionListener(
@@ -507,13 +508,13 @@ class ThemeInjectionListenerTest extends TestCase {
 			}
 		);
 		$this->appThemingService->method('isThemingDisabledFor')->willReturnCallback(static fn (string $appId): bool => $appId === 'excluded');
-		$login = $this->createMock(originalClassName: LoginCopyService::class);
+		$login = $this->createMock(type: LoginCopyService::class);
 		$login->method('injectForLogin')->willReturnCallback(
 			function () use (&$calls): void {
 				$calls[] = 'login copy';
 			}
 		);
-		$notFound = $this->createMock(originalClassName: NotFoundCopyService::class);
+		$notFound = $this->createMock(type: NotFoundCopyService::class);
 		$notFound->method('inject')->willReturnCallback(
 			function () use (&$calls): void {
 				$calls[] = 'not-found copy';
@@ -537,7 +538,7 @@ class ThemeInjectionListenerTest extends TestCase {
 		);
 
 		$renders = [
-			'login' => $this->createMock(originalClassName: BeforeLoginTemplateRenderedEvent::class),
+			'login' => $this->createMock(type: BeforeLoginTemplateRenderedEvent::class),
 			'core 404' => new BeforeTemplateRenderedEvent(false, new TemplateResponse('core', '404', [], TemplateResponse::RENDER_AS_GUEST)),
 			'public files' => new BeforeTemplateRenderedEvent(false, new TemplateResponse('files', 'index', [], TemplateResponse::RENDER_AS_PUBLIC)),
 			'excluded app' => new BeforeTemplateRenderedEvent(false, new TemplateResponse('excluded', 'main', [], TemplateResponse::RENDER_AS_USER)),
@@ -570,12 +571,11 @@ class ThemeInjectionListenerTest extends TestCase {
 	 * @param int $expected How often the slot is injected.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider filesDetailsProvider
 	 */
+	#[DataProvider('filesDetailsProvider')]
 	public function testTheFilesDetailsSlotLoadsOnFilesPagesOnly(string $app, string $renderAs, bool $themed, int $expected): void {
 		$this->cssInjectionService->method('isContextThemed')->willReturn($themed);
-		$slot = $this->createMock(originalClassName: FilesDetailsSlotService::class);
+		$slot = $this->createMock(type: FilesDetailsSlotService::class);
 		$slot->expects($this->exactly(count: $expected))->method('inject');
 		$listener = new ThemeInjectionListener(
 			styles: new ThemeInjectionStyles(
