@@ -98,6 +98,7 @@ script('thematiq', 'admin-documents');
 script('thematiq', 'admin-app-brands');
 script('thematiq', 'admin-set-licence');
 script('thematiq', 'admin-workspace-icons');
+script('thematiq', 'admin-talk-bot-avatars');
 style('thematiq', 'admin');
 // Your own tokens and the deprecations list (authoring-token-lifecycle).
 script('thematiq', 'ownTokens');
@@ -2248,6 +2249,16 @@ if ($_['mockUi'] === true) {
 					<div id="nldesign-workspace-icons-list" class="nldesign-workspace-icons-list"></div>
 					<span id="nldesign-workspace-icons-feedback" class="thematiq-css-panel__feedback" role="status" aria-live="polite"></span>
 					<p class="thematiq-panel__fact-hint"><?php p($l->t('Both images apply to the whole workspace, whichever token set is active. A brand per app keeps its own small logo.')); ?></p>
+				</section>
+				<?php // An avatar per Talk bot (openspec/changes/talk-bot-avatars); js/admin-talk-bot-avatars.js fills the list. ?>
+				<section class="thematiq-card thematiq-panel__card thematiq-fonts-panel__card nldesign-talk-bot-avatars" id="nldesign-talk-bot-avatars" aria-labelledby="thematiq-brands-bots-title">
+					<div class="thematiq-css-panel__head">
+						<h2 id="thematiq-brands-bots-title" class="thematiq-panel__card-title thematiq-css-panel__title"><?php p($l->t('Talk bot avatars')); ?></h2>
+						<span class="thematiq-panel__fact-hint thematiq-css-panel__lead"><?php p($l->t('Talk draws every bot with the same icon. Give a bot its own avatar so people see at a glance which bot wrote a message. PNG, JPEG, WebP or SVG without script, at most 1 MB.')); ?></span>
+					</div>
+					<div id="nldesign-talk-bot-avatars-list" class="nldesign-workspace-icons-list"></div>
+					<span id="nldesign-talk-bot-avatars-feedback" class="thematiq-css-panel__feedback" role="status" aria-live="polite"></span>
+					<p class="thematiq-panel__fact-hint"><?php p($l->t('The avatars show in Talk in the browser. The Talk desktop and mobile apps keep their own icon. Two bots with the same name keep the icon too.')); ?></p>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-fonts-panel__card nldesign-app-brands" id="nldesign-app-brands" aria-labelledby="thematiq-brands-title">
 					<div class="thematiq-css-panel__head">
