@@ -13,6 +13,7 @@ interactive colour MUST be blue #1A7ABF with hover #156299, links MUST be #176BA
 colour #1A7ABF and background colour #F4F4F4, and MUST ship no logo.
 
 #### Scenario: The manifest matches the file
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::is a restricted nldesign set with the primary and the workspace colour (vitest)
 - GIVEN the shipped `baarn` entry and `css/tokens/baarn.css`
 - WHEN the primary and the workspace colour are compared
 - THEN the manifest's primary MUST equal `--nldesign-color-primary`
@@ -23,6 +24,7 @@ Every radius token of the set MUST be `0px`, except `--nldesign-border-radius-pi
 stay `100px`. No dark scope MUST redeclare a radius.
 
 #### Scenario: Controls, cards and containers are square
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::is square like baarn.nl: 0 for controls, cards and containers, the pill stays round (vitest)
 - GIVEN `css/tokens/baarn.css`
 - WHEN the radius tokens are read
 - THEN `--nldesign-border-radius`, `-small`, `-large`, `-rounded` and the website radii MUST be `0px`
@@ -46,6 +48,7 @@ beyond the block's own, and MUST name the uploaded header logo, never a shipped 
 login watermark. An administrator's stored choice MUST win.
 
 #### Scenario: Baarn resolves its layout
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testBaarnWearsTheLightLayoutAndTheSoftEntry (phpunit) and tests/vitest/baarnTokenSet.spec.js::carries the light layout, the stripe, the soft entry and the workplace bar as its layout defaults (vitest)
 - GIVEN nothing stored
 - WHEN the layout for `baarn` is resolved
 - THEN it MUST be `light` with the stripe on the header and the login, the soft entry, a 264px
@@ -58,6 +61,7 @@ login watermark. An administrator's stored choice MUST win.
 - THEN the logo MUST be drawn in a 34 by 34 box with no extra gap before the organisation
 
 #### Scenario: No uploaded logo, no watermark
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::names no image of its own for the watermark, only the uploaded header logo (vitest)
 - GIVEN the `baarn` set and no uploaded header logo
 - WHEN the login page renders
 - THEN the watermark MUST resolve to `none`
@@ -67,6 +71,7 @@ The set MUST declare a restricted licence held by Gemeente Baarn, and MUST be re
 administrator confirms it.
 
 #### Scenario: The licence gate lists Baarn
+@e2e exclude covered by tests/Unit/ShippedSetLicencesTest.php::testTheRestrictedSetsAreTheAuditedOnes (phpunit)
 - GIVEN the shipped token sets
 - WHEN the restricted sets are listed
 - THEN the list MUST include `baarn`
