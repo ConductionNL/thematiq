@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+ * @spec openspec/specs/login-hex-wave/spec.md
  */
 
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'

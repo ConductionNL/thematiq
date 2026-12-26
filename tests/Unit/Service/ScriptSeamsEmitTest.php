@@ -186,7 +186,7 @@ class ScriptSeamsEmitTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+	 * @spec openspec/specs/login-hex-wave/spec.md
 	 */
 	public function testTheLoginLoadsItsHexWave(): void {
 		$this->call(class: LoginCopyService::class, method: 'emitHexWaveScript');

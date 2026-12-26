@@ -530,7 +530,7 @@ class LoginCopyService {
 	 *
 	 * @return bool True when js/vendor/loginHexWave.js exists.
 	 *
-	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+	 * @spec openspec/specs/login-hex-wave/spec.md
 	 */
 	protected function hasHexWaveBundle(): bool {
 		return is_file(dirname(__DIR__, 2) . '/js/' . self::HEX_WAVE_SCRIPT . '.js');
@@ -543,7 +543,7 @@ class LoginCopyService {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - \OCP\Util is the Nextcloud API for asset injection.
 	 *
-	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+	 * @spec openspec/specs/login-hex-wave/spec.md
 	 */
 	protected function emitHexWaveScript(): void {
 		\OCP\Util::addScript(application: Application::APP_ID, file: self::HEX_WAVE_SCRIPT);
