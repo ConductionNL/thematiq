@@ -175,6 +175,7 @@ Token set CSS files MUST override `--nldesign-*` variables on `:root` for organi
 - AND the logo MUST display in its natural colors without a filter
 
 #### Scenario: Token set only overrides `:root` scope
+@e2e exclude a property of the shipped token set files, not of a rendered page; vitest tests/vitest/tokenSetScope.spec.js reads every file under css/tokens and asserts each rule's selector is `:root` (seen failing with a `body` rule added to one set)
 - GIVEN a token set CSS file is loaded
 - WHEN it declares CSS custom properties
 - THEN all declarations MUST be on the `:root` selector
