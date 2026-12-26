@@ -237,6 +237,14 @@ describe('conduction-new workplace bar', () => {
 		expect((chipHeight - avatarHeight) % 2).toBe(0)
 	})
 
+	it('draws the person hexagon on whole pixels and drops its fill under a picture', () => {
+		const avatar = declsFor(ends('.thematiq-user-chip__avatar'))
+		expect(parseInt(avatar.width, 10) % 2).toBe(0)
+		expect(parseInt(avatar.height, 10) % 2).toBe(0)
+		const photo = declsFor(ends('.thematiq-user-chip__avatar--photo'))
+		expect(photo['background-color']).toBe('transparent')
+	})
+
 	it('rings focus on the bar in orange with a cobalt-900 halo', () => {
 		const focus = declsFor(
 			(s) => s.endsWith(':focus-visible') && s.includes('#header'),
