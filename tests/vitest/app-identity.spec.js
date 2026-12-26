@@ -22,7 +22,9 @@ const commandNames = fs
 	.filter((file) => file.endsWith('.php'))
 	.flatMap((file) => {
 		const source = fs.readFileSync(path.join(commandDir, file), 'utf8')
-		return [...source.matchAll(/setName\(\s*(?:name:\s*)?'([^']+)'/g)].map((m) => m[1])
+		return [...source.matchAll(/setName\(\s*(?:name:\s*)?'([^']+)'/g)].map(
+			(m) => m[1],
+		)
 	})
 
 describe('app identity', () => {
@@ -40,7 +42,9 @@ describe('app identity', () => {
 	})
 
 	it('names no occ command nldesign or nldesign:*', () => {
-		const stale = commandNames.filter((name) => name === 'nldesign' || name.startsWith('nldesign:'))
+		const stale = commandNames.filter(
+			(name) => name === 'nldesign' || name.startsWith('nldesign:'),
+		)
 		expect(stale).toEqual([])
 	})
 
