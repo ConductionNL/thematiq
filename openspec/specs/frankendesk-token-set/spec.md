@@ -241,6 +241,7 @@ Sans first and without Marianne.
 - AND the button text `#000091` MUST reach 4.5:1 on the button
 
 #### Scenario: Other sets are unchanged
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit): the rules live only in css/token-overrides/frankendesk.css, which never loads for another set
 - GIVEN any set other than `frankendesk`
 - WHEN a page loads
 - THEN none of these rules MUST apply
@@ -263,6 +264,7 @@ be the theming name. The rules MUST be in `css/token-overrides/frankendesk.css`.
 - THEN it MUST NOT set `--thematiq-brand-caption: slogan`
 
 #### Scenario: Other sets keep their brand block
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit): the rules live only in css/token-overrides/frankendesk.css, which never loads for another set
 - GIVEN any set other than `frankendesk`
 - WHEN a page with the top bar loads
 - THEN its logo and caption MUST look as before
@@ -306,6 +308,7 @@ The rules MUST be in `css/token-overrides/frankendesk.css` and the glyphs in the
 - THEN its colour MUST be the set's text token
 
 #### Scenario: Other sets keep their menu (la Frankendesk apps menu follows the AppMenu board)
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit): the rules live only in css/token-overrides/frankendesk.css, which never loads for another set
 - GIVEN any set other than `frankendesk`
 - WHEN the apps menu opens
 - THEN its panel, tiles and bell MUST look as before
@@ -353,6 +356,7 @@ show; the index page's primary header button MUST be 40px with 4px corners and 1
 - THEN the views MUST be 36px, the chosen one violet on the light violet, the create button 40px with 4px corners
 
 #### Scenario: Other sets keep the board look's chips
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit): the rules live only in css/token-overrides/frankendesk.css, which never loads for another set
 - GIVEN any set other than `frankendesk`
 - WHEN a list page loads
 - THEN its chips MUST look as before
@@ -392,6 +396,7 @@ name MUST be weight 500 with the avatar's initials in `--frankendesk-workplace-l
 - THEN they MUST declare the values above
 
 #### Scenario: Other sets keep their header
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit): the rules live only in css/token-overrides/frankendesk.css, which never loads for another set
 - GIVEN any set other than `frankendesk`
 - WHEN a page loads
 - THEN its header MUST look as before
@@ -407,6 +412,7 @@ window's start edge, as board Header pads it. A phone MUST keep the workplace he
 - THEN `#header` MUST have `padding-inline-start: 24px` inside `@media (min-width: 513px)`
 
 #### Scenario: Other sets keep their bar
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit): the rules live only in css/token-overrides/frankendesk.css, which never loads for another set
 - GIVEN any set other than `frankendesk`
 - WHEN a signed-in page loads
 - THEN the header's start padding MUST be as before
@@ -426,6 +432,7 @@ With the `frankendesk` set active, muted text MUST be #666666 in the light schem
 - THEN ground MUST be #161616, card #1e1e1e, field #242424, line #3a3a3a, link #8585f6 and muted #929292
 
 #### Scenario: Other sets keep their look
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit): the rules live only in css/token-overrides/frankendesk.css, which never loads for another set
 - GIVEN any set other than `frankendesk`
 - WHEN a page loads
 - THEN its counters, table head, focus and colours MUST look as before
@@ -449,6 +456,7 @@ a group caption MUST be 12px bold (700) capitals tracked 0.04em, in `--frankende
 - THEN it MUST be 12px, weight 700, uppercase with 0.04em letter spacing, in `--frankendesk-workplace-subtle`
 
 #### Scenario: Other sets keep their navigation
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit): the rules live only in css/token-overrides/frankendesk.css, which never loads for another set
 - GIVEN any set other than `frankendesk`
 - WHEN an app with a navigation loads
 - THEN its entries MUST look as before
@@ -487,6 +495,7 @@ With the `frankendesk` set active, the initials chip in a board-look table that 
 - THEN its initials MUST be 11px, weight 600, violet
 
 #### Scenario: Other sets keep the board look chip
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit): the rules live only in css/token-overrides/frankendesk.css, which never loads for another set
 - GIVEN any set other than `frankendesk`
 - WHEN a list with people loads
 - THEN the chip MUST look as before
@@ -510,6 +519,7 @@ button. The rules MUST be in `css/token-overrides/frankendesk.css`.
 - THEN the create button wrapper MUST pad 20px 14px 14px, the lists 8px 14px with no gap, and a caption name 10px inline-start
 
 #### Scenario: Other sets keep their navigation (la Frankendesk navigation insets follow the Sidebar board)
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit): the rules live only in css/token-overrides/frankendesk.css, which never loads for another set
 - GIVEN any set other than `frankendesk`
 - WHEN an app with a navigation loads
 - THEN its button, rows, captions and foot MUST look as before
@@ -533,6 +543,7 @@ under it and 10px in from the rows' sides. The rules MUST be in `css/token-overr
 - THEN it MUST have margin 12px 10px, be `--frankendesk-workplace-band-height` high and draw `--frankendesk-workplace-band`
 
 #### Scenario: Other sets keep their navigation (la Frankendesk navigation spacing follows the Sidebar board)
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit): the rules live only in css/token-overrides/frankendesk.css, which never loads for another set
 - GIVEN any set other than `frankendesk`
 - WHEN an app with a navigation loads
 - THEN its rows, captions and foot MUST look as before
@@ -607,6 +618,7 @@ be `--frankendesk-card-title-size` (17px), and a list card's body MUST be inset 
 - THEN it MUST set `margin-inline: 20px`, `padding-inline: 0` and a 1px top rule in the hover grey
 
 #### Scenario: Other sets keep their widget cards
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit): the rules live only in css/token-overrides/frankendesk.css, which never loads for another set
 - GIVEN any set other than `frankendesk`
 - WHEN a dashboard loads
 - THEN its widget cards MUST look as before
@@ -1001,6 +1013,7 @@ the chip's chevron in the subtle grey.
 - AND the search field is 394px wide, within compdiff's size tolerance
 
 #### Scenario: Other sets keep their bar (top bar ends as board Header draws it)
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit): the rules live only in css/token-overrides/frankendesk.css, which never loads for another set
 - GIVEN the zuiddrecht or kvk set
 - WHEN the top bar is drawn
 - THEN none of these rules apply, because they live only in css/token-overrides/frankendesk.css
