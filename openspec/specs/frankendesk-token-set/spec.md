@@ -113,6 +113,8 @@ scopes, in an inline layer emitted after the dark file. A set ships a dark logo 
 - AND its computed `mask-image` MUST be `none`
 - AND its computed `background-color` MUST be transparent
 
+@e2e exclude covered by tests/vitest/frankendeskTokenSet.spec.js::shows the logo unmasked through the shared lasuite element overrides, tests/vitest/frankendeskTokenSet.spec.js::shows the logo unmasked through its own token override, which loads after them and tests/vitest/frankendeskTokenSet.spec.js::points --nldesign-logo-url at that file, relative to css/tokens/ (vitest; reads the rules the header resolves)
+
 #### Scenario: The header shows the dark mark in dark mode
 
 - GIVEN `frankendesk` is the active token set
