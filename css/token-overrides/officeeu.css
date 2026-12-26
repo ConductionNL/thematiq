@@ -270,6 +270,34 @@
 	box-shadow: inset 0 -1px 0 var(--nldesign-color-primary-light-hover);
 }
 
+/* The selection head (boards officeeu/FilesList and FilesGrid): "3
+ * geselecteerd" and its actions read in sentence case at 14px, not in the
+ * column labels' small capitals; the count in navy. The actions keep their
+ * own 13px from the batch rule below. */
+:is(#content, #content-vue).app-files
+	.files-list__thead
+	.files-list__row-head--selected
+	th {
+	font-size: 14px;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+:is(#content, #content-vue).app-files
+	.files-list__thead
+	.files-list__row-head--selected
+	th
+	.button-vue__text {
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+:is(#content, #content-vue).app-files .files-list__thead .files-list__selected {
+	padding-inline-end: 12px;
+	color: var(--officeeu-color-navy);
+	font-weight: 600;
+}
+
 :is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb {
 	font-size: 15px;
 	font-weight: 500;
