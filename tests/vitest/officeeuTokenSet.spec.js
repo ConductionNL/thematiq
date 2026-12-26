@@ -786,17 +786,29 @@ describe('officeeu: product squares and sign-in fields', () => {
 			)
 		}
 		const office = []
+		const grid = []
 		postcss.parse(css).walkRules((rule) => {
 			if (
-				rule.nodes.some((node) => node.prop === '--officeeu-preview-opacity')
+				rule.nodes.some(
+					(node) => node.prop === '--officeeu-preview-visibility',
+				)
 			) {
-				office.push(rule.selector)
+				;(rule.selector.includes('.files-list--grid') ? grid : office).push(
+					rule.selector,
+				)
 			}
 		})
-		// docs, sheet, slides, pdf, text: the preview goes; images keep theirs.
+		// docs, sheet, slides, pdf, text: the preview goes; images keep theirs
+		// in the list, and only the grid hides an image's preview.
 		expect(office).toHaveLength(5)
 		expect(office.join('\n')).not.toContain(".png' i]")
-		expect(css).toContain('opacity: var(--officeeu-preview-opacity, 1)')
+		expect(grid).toHaveLength(1)
+		expect(grid[0]).toContain(".png' i]")
+		expect(grid[0]).toContain("[data-cy-files-list-row-mime^='image/']")
+		expect(css).toContain(
+			'visibility: var(--officeeu-preview-visibility, visible)',
+		)
+		expect(css).not.toContain('--officeeu-preview-opacity')
 		expect(css).toContain('mask: var(--officeeu-glyph, none)')
 		expect(css).toContain(
 			'.files-list--grid .files-list__row .files-list__row-icon::before',
