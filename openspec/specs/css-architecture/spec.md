@@ -90,6 +90,7 @@ identical for all users.
 The fonts layer MUST declare Fira Sans @font-face rules for all required weights and styles.
 
 #### Scenario: Fira Sans font faces registered
+@e2e exclude a browser reads these faces from a stylesheet, which is a property of the shipped file, not of a rendered page; vitest tests/vitest/firaSansFontFaces.spec.js asserts the 400 and 700 faces, upright and italic, with `font-display: swap` (seen failing with one swapped for `auto`)
 - GIVEN the `css/systems/nldesign/fonts.css` file is loaded
 - WHEN the browser processes the @font-face rules
 - THEN it MUST register `'Fira Sans'` at weight 400 normal
@@ -99,6 +100,7 @@ The fonts layer MUST declare Fira Sans @font-face rules for all required weights
 - AND each @font-face MUST use `font-display: swap` for performance
 
 #### Scenario: Font file formats supported
+@e2e exclude the `src` order is a property of the shipped stylesheet; vitest tests/vitest/firaSansFontFaces.spec.js asserts `local()` first, then woff2, then woff, from files that exist under `css/systems/nldesign/fonts/`
 - GIVEN each @font-face declaration
 - WHEN the `src` descriptor is processed
 - THEN it MUST specify `local()` first (for system-installed fonts)
