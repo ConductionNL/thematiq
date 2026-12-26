@@ -720,6 +720,15 @@
 	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 
+/* With a picture the hexagon's own fill goes: the picture covers the whole
+   clip box, and a fill under it only shows as a light rim on the edge pixels. */
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-user-chip__avatar.thematiq-user-chip__avatar--photo {
+	background-color: transparent;
+}
+
 :root body:not(#body-login) #header:not(#x) .thematiq-user-chip__name {
 	color: var(--conduction-new-bar-ink) !important;
 	font-weight: 600;
