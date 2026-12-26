@@ -327,6 +327,27 @@ describe('admin.js keyboard accessibility', () => {
 			more.click()
 			expect(more.getAttribute('aria-expanded')).toBe('true')
 		})
+
+		it('collapses the list again and says so', async () => {
+			await renderList(
+				Array.from({ length: 18 }, (_, i) => ({
+					id: 'a' + i,
+					name: 'App ' + String(i).padStart(2, '0'),
+					themed: true,
+				})),
+			)
+			const more = document.getElementById('nldesign-app-theming-more')
+			const hiddenCount = () =>
+				document.querySelectorAll('.nldesign-app-option[hidden]').length
+			expect(hiddenCount()).toBe(2)
+			more.click()
+			expect(hiddenCount()).toBe(0)
+			expect(more.textContent).toBe('Show fewer')
+			more.click()
+			expect(more.getAttribute('aria-expanded')).toBe('false')
+			expect(more.textContent).toBe('Show more')
+			expect(hiddenCount()).toBe(2)
+		})
 	})
 
 	describe('apply token set dialog', () => {
