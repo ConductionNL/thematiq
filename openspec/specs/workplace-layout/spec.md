@@ -164,6 +164,7 @@ always win over the set.
 - THEN the layout MUST be `default` and the stripe MUST be off
 
 #### Scenario: The administrator switches it off
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testAStoredChoiceWinsOverTheSet (phpunit)
 - GIVEN the stored choice `default` and the active set `zuiddrecht`
 - WHEN the layout is resolved
 - THEN it MUST be `default`
@@ -304,6 +305,7 @@ inline width, when a choice or the set changes.
 - THEN the links MUST be `workplace-layout`, `login-watermark-off`, `brand-stripe`, `brand-stripe-login-only`, `navigation-width`, `navigation-active-soft`, then the inline width `264px`
 
 #### Scenario: The width stylesheet reads the inline variable only
+@e2e exclude covered by tests/vitest/layoutOptions.spec.js::carries no width of its own: every value reads the inline variable (vitest)
 - GIVEN `css/navigation-width.css`
 - WHEN its declarations are read
 - THEN every value MUST read `--thematiq-navigation-width` and none MUST be a pixel literal
