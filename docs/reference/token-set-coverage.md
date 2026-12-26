@@ -34,21 +34,21 @@ that lowers the allow-list count with nothing fixed, so it has to be written dow
 |-----------|-------:|:-----|:----:|:--------:|
 | amsterdam | 58/87 | declared | yes | pass |
 | baarn | 0/87 | declared | no (known) | pass |
-| bodegraven-reeuwijk | 55/87 | self-hosted | no (known) | pass |
-| borne | 51/87 | declared | no (known) | pass |
-| buren | 58/87 | self-hosted | no (known) | pass |
+| bodegraven-reeuwijk | 60/87 | self-hosted | no (known) | pass |
+| borne | 55/87 | declared | no (known) | pass |
+| buren | 62/87 | self-hosted | no (known) | pass |
 | commonground | 0/87 | self-hosted | yes | pass |
 | conduction-new | 28/87 | self-hosted | yes | pass |
 | cunningham | n/a | declared | no (known) | pass |
-| demodam | 55/87 | self-hosted | no (known) | pass |
+| demodam | 60/87 | self-hosted | no (known) | pass |
 | denhaag | 81/87 | declared | yes | pass |
 | dinkelland | 78/87 | self-hosted | no (known) | pass |
-| drechterland | 56/87 | system | yes | pass |
-| duiven | 55/87 | self-hosted | no (known) | pass |
-| duo | 55/87 | declared | no (known) | pass |
-| enkhuizen | 56/87 | system | no (known) | pass |
+| drechterland | 60/87 | system | yes | pass |
+| duiven | 58/87 | self-hosted | no (known) | pass |
+| duo | 59/87 | declared | no (known) | pass |
+| enkhuizen | 60/87 | system | no (known) | pass |
 | enschede | 71/87 | self-hosted | no (known) | pass |
-| epe | 39/87 | self-hosted | yes | pass |
+| epe | 45/87 | self-hosted | yes | pass |
 | esdoornveen | 0/87 | self-hosted | yes | pass |
 | example-basisschool | 74/87 | self-hosted | yes | pass |
 | example-college | 74/87 | self-hosted | yes | pass |
@@ -56,57 +56,57 @@ that lowers the allow-list count with nothing fixed, so it has to be written dow
 | example-opleider | 74/87 | self-hosted | yes | pass |
 | example-voortgezet | 74/87 | self-hosted | yes | pass |
 | frankendesk | n/a | self-hosted | yes | pass |
-| groningen | 39/87 | self-hosted | no (known) | pass |
-| haarlem | 62/87 | declared | no (known) | pass |
-| haarlemmermeer | 55/87 | declared | no (known) | pass |
+| groningen | 45/87 | self-hosted | no (known) | pass |
+| haarlem | 70/87 | declared | no (known) | pass |
+| haarlemmermeer | 60/87 | declared | no (known) | pass |
 | hoeksche-waard | 70/87 | self-hosted | no (known) | pass |
 | hoog-contrast | n/a | self-hosted | no (known) | pass |
-| hoorn | 57/87 | self-hosted | yes | pass |
-| horstaandemaas | 52/87 | declared | no (known) | pass |
-| kvk | 39/87 | self-hosted | no (known) | pass |
+| hoorn | 60/87 | self-hosted | yes | pass |
+| horstaandemaas | 56/87 | declared | no (known) | pass |
+| kvk | 45/87 | self-hosted | no (known) | pass |
 | lasuite | n/a | declared | no (known) | pass |
 | leiden | 71/87 | self-hosted | yes | pass |
-| leidschendam-voorburg | 56/87 | self-hosted | no (known) | pass |
+| leidschendam-voorburg | 60/87 | self-hosted | no (known) | pass |
 | losser | 71/87 | self-hosted | no (known) | pass |
 | nijmegen | 76/87 | self-hosted | yes | pass |
 | noaberkracht | 80/87 | declared | no (known) | pass |
-| noordoostpolder | 54/87 | self-hosted | no (known) | pass |
+| noordoostpolder | 59/87 | self-hosted | no (known) | pass |
 | noordwijk | 79/87 | self-hosted | yes | pass |
-| nora | 50/87 | self-hosted | no (known) | pass |
+| nora | 53/87 | self-hosted | no (known) | pass |
 | officeeu | 0/87 | self-hosted | yes | pass |
 | opencatalogi | 79/87 | declared | yes | pass |
 | openwoo | 0/87 | system | no (known) | pass |
-| provincie-zuid-holland | 56/87 | declared | yes | pass |
+| provincie-zuid-holland | 59/87 | declared | yes | pass |
 | proxyservices | 0/87 | self-hosted | yes | pass |
-| purmerend | 55/87 | self-hosted | no (known) | pass |
-| riddeliemers | 40/87 | self-hosted | no (known) | pass |
+| purmerend | 56/87 | self-hosted | no (known) | pass |
+| riddeliemers | 46/87 | self-hosted | no (known) | pass |
 | ridderkerk | 56/87 | self-hosted | no (known) | pass |
 | rijkshuisstijl | 42/87 | declared | yes | pass |
 | rotterdam | 79/87 | declared | yes | pass |
-| sittard-geleen | 55/87 | declared | no (known) | pass |
-| stedebroec | 57/87 | system | no (known) | pass |
+| sittard-geleen | 71/87 | declared | no (known) | pass |
+| stedebroec | 62/87 | system | no (known) | pass |
 | tilburg | 62/87 | system | yes | pass |
 | tubbergen | 78/87 | self-hosted | no (known) | pass |
 | utrecht | 57/87 | declared | yes | pass |
 | vaartveld | 0/87 | self-hosted | yes | pass |
-| venray | 60/87 | declared | no (known) | pass |
-| vidar | 55/87 | declared | no (known) | pass |
+| venray | 64/87 | declared | no (known) | pass |
+| vidar | 71/87 | declared | no (known) | pass |
 | vng | 74/87 | declared | yes | pass |
 | voorne-aan-zee | 71/87 | self-hosted | no (known) | pass |
-| vught | 60/87 | declared | no (known) | pass |
+| vught | 64/87 | declared | no (known) | pass |
 | warmtepompacademie | 0/87 | self-hosted | yes | pass |
-| westervoort | 53/87 | self-hosted | no (known) | pass |
+| westervoort | 57/87 | self-hosted | no (known) | pass |
 | wilgenboom | 0/87 | self-hosted | yes | pass |
 | xxllnc | 79/87 | declared | yes | pass |
 | zaanstad | 71/87 | self-hosted | no (known) | pass |
 | zeeland | 0/87 | declared | yes | pass |
-| zevenaar | 52/87 | self-hosted | no (known) | pass |
+| zevenaar | 56/87 | self-hosted | no (known) | pass |
 | zuiddrecht | 0/87 | self-hosted | yes | pass |
 | zuidwaard | 0/87 | self-hosted | yes | pass |
 | zwolle | 65/87 | declared | no (known) | pass |
 
 - 72 sets measured; 33 pass every gated dimension (font, logo, contrast).
-- bridge (measured, NOT gated): 12 of 68 bridged sets declare none of the 87 --utrecht-* names; median 56.
+- bridge (measured, NOT gated): 12 of 68 bridged sets declare none of the 87 --utrecht-* names; median 60.
 - font: 24 declared, 43 self-hosted, 5 system.
 - logo: 39 of 72 point Nextcloud at no logo.
 - contrast: 0 of 72 do not pass.
