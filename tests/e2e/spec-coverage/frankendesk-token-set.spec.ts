@@ -270,8 +270,10 @@ test.describe('La Frankendesk token set', () => {
 		const layers = await thematiqLayers(page)
 		const expected = [
 			...designSystem('lasuite').stylesheets,
+			'tokens/lasuite',
 			`tokens/${SET_ID}`,
 			`token-overrides/${SET_ID}`,
+			'tokens/dark/lasuite',
 			`tokens/dark/${SET_ID}`,
 		]
 		const positions = expected.map((layer) => layers.indexOf(layer))
@@ -279,7 +281,8 @@ test.describe('La Frankendesk token set', () => {
 			expect(positions[i], `${layer} must load`).toBeGreaterThanOrEqual(0)
 		}
 		expect([...positions].sort((a, b) => a - b)).toEqual(positions)
-		expect(layers).not.toContain('tokens/lasuite')
+		// The set builds on lasuite, so the parent's tokens come first (token-set-inheritance).
+		expect(layers.filter((layer) => layer === 'tokens/lasuite')).toHaveLength(1)
 	})
 
 	// @e2e frankendesk-token-set::the-set-carries-every-lasuite-token
