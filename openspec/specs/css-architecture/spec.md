@@ -121,6 +121,7 @@ The fonts layer MUST declare Fira Sans @font-face rules for all required weights
 The defaults layer MUST define ALL `--nldesign-*` tokens on `:root` with Rijkshuisstijl-based values as the foundation for all theming.
 
 #### Scenario: Brand color tokens defined
+@e2e exclude the tokens are facts of the shipped stylesheet, not of a rendered page; vitest tests/vitest/defaultTokens.spec.js asserts the five brand values in the defaults `:root` rule
 - GIVEN the `css/systems/nldesign/defaults.css` file is loaded
 - WHEN the `:root` rule is processed
 - THEN it MUST define `--nldesign-color-primary: #154273` (Rijkshuisstijl blue)
@@ -130,6 +131,7 @@ The defaults layer MUST define ALL `--nldesign-*` tokens on `:root` with Rijkshu
 - AND `--nldesign-color-primary-light-hover: #d4e4f2`
 
 #### Scenario: Status color tokens defined
+@e2e exclude the tokens are facts of the shipped stylesheet, not of a rendered page; vitest tests/vitest/defaultTokens.spec.js asserts the four status colours, an `-rgb` variant for each, and that the variant equals the hex colour
 - GIVEN the defaults CSS is loaded
 - WHEN the `:root` rule is processed
 - THEN it MUST define error (`#d52b1e`), warning (`#e17000`), success (`#39870c`), and info (`#007bc7`) colors
@@ -193,6 +195,7 @@ The Utrecht bridge MUST map `--utrecht-*` component tokens to `--nldesign-compon
 - THEN `--nldesign-component-button-primary-action-background-color` MUST fall back to `var(--nldesign-color-primary)` from Layer 2 defaults
 
 #### Scenario: No circular references
+@e2e exclude a property of the shipped bridge stylesheet; vitest tests/vitest/defaultTokens.spec.js asserts no `var(--x, var(--x))` and that every `--nldesign-*` fallback is defined by the defaults (the `--utrecht-*` fallbacks to other Utrecht component tokens are not covered, see the story)
 - GIVEN the bridge CSS uses `var()` with fallback values
 - WHEN fallback values are specified
 - THEN fallback values MUST NOT self-reference (e.g. `var(--nldesign-foo, var(--nldesign-foo))` is forbidden)
