@@ -182,7 +182,7 @@
 	 *
 	 * @param {HTMLElement} target The list the entry is added to.
 	 * @param {string|undefined} group The entry's group.
-	 * @spec openspec/changes/create-menu-one-entry-per-kind/specs/workplace-quick-add/spec.md#requirement-the-new-menu-draws-a-line-between-groups-req-tqqa-023
+	 * @spec openspec/specs/workplace-quick-add/spec.md#requirement-the-new-menu-draws-a-line-between-groups-req-tqqa-023
 	 */
 	function divideGroups(target, group) {
 		var above = target.lastElementChild
