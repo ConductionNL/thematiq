@@ -278,5 +278,10 @@
 		"selector": ":root body:not(#body-login) #header:not(#x) .unified-search-input__field :is(.unified-search-input__filter, .unified-search-input__clear):focus-visible",
 		"set": "conduction-new",
 		"reason": "The in-field filter and clear buttons ring inside conduction-new's search field, without the bar's dark halo. The shared header sheet (header-workplace.css) sits at the layout budget (tests/vitest/layoutBudget.spec.js), so the fix lives in the one set whose rules caused it (thematiq-search-focus-1220)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-spreed .avatardiv__user-status:not(#x)::before",
+		"set": "officeeu",
+		"reason": "The Talk layer draws the status marker's hexagon on its ::before (2b2314c). Office EU takes back every hexagon of the shared layers with its label shape, as officeeuItemShape.spec.js requires; the marker itself was already taken back."
 	}
 ]

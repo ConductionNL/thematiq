@@ -1568,7 +1568,8 @@ body#body-login .input-field__input:focus-visible,
 :is(#content, #content-vue).app-notes
 	:is(.save-status.saved, .save-status.error, .save-status.saving)
 	button:not(#x)::before,
-:is(#content, #content-vue).app-spreed .avatardiv__user-status:not(#x) {
+:is(#content, #content-vue).app-spreed .avatardiv__user-status:not(#x),
+:is(#content, #content-vue).app-spreed .avatardiv__user-status:not(#x)::before {
 	clip-path: none !important;
 	border-radius: var(--thematiq-item-shape-radius) !important;
 	-webkit-mask-image: var(--thematiq-item-shape-mask);
