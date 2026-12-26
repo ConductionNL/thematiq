@@ -13,12 +13,14 @@ Automates the synchronization of NL Design System token sets from the upstream `
 The sync workflow MUST run automatically every night to check for upstream token changes.
 
 #### Scenario: Scheduled execution
+@e2e exclude covered by tests/vitest/syncTokensWorkflow.spec.js::runs nightly at 3 AM UTC and can be started by hand and tests/vitest/syncTokensWorkflow.spec.js::clones the themes repository and runs the generation script, for either trigger (vitest)
 - GIVEN the GitHub Actions workflow `sync-tokens.yml` is configured
 - WHEN the cron schedule triggers (daily at 3 AM UTC)
 - THEN the workflow MUST clone the `nl-design-system/themes` repository
 - AND it MUST run the token generation script
 
 #### Scenario: Manual trigger
+@e2e exclude covered by tests/vitest/syncTokensWorkflow.spec.js::runs nightly at 3 AM UTC and can be started by hand and tests/vitest/syncTokensWorkflow.spec.js::clones the themes repository and runs the generation script, for either trigger (vitest)
 - GIVEN a maintainer wants to sync tokens immediately
 - WHEN they trigger the workflow manually via `workflow_dispatch`
 - THEN the workflow MUST execute the same steps as the nightly run
@@ -27,12 +29,14 @@ The sync workflow MUST run automatically every night to check for upstream token
 The workflow MUST detect whether upstream token changes result in different CSS output before creating a PR.
 
 #### Scenario: No upstream changes
+@e2e exclude covered by tests/vitest/syncTokensWorkflow.spec.js::records whether the generated files differ from the committed ones and tests/vitest/syncTokensWorkflow.spec.js::opens, updates and pushes nothing when nothing changed (vitest)
 - GIVEN the upstream token files have not changed since the last sync
 - WHEN the generation script runs and produces identical CSS output
 - THEN the workflow MUST NOT create a PR
 - AND it MUST exit successfully
 
 #### Scenario: Upstream changes detected
+@e2e exclude covered by tests/vitest/syncTokensWorkflow.spec.js::records whether the generated files differ from the committed ones and tests/vitest/syncTokensWorkflow.spec.js::names the PR and its branch as the spec says (vitest)
 - GIVEN the upstream token files have changed
 - WHEN the generation script produces different CSS output
 - THEN the workflow MUST create a PR with the updated token files
@@ -48,6 +52,7 @@ The workflow MUST detect whether upstream token changes result in different CSS 
 Token updates MUST be delivered as pull requests, not direct commits, to allow review before merging.
 
 #### Scenario: PR creation
+@e2e exclude covered by tests/vitest/syncTokensWorkflow.spec.js::names the PR and its branch as the spec says (vitest)
 - GIVEN the generation script produced changed CSS output
 - WHEN the workflow creates a PR
 - THEN the PR title MUST be `chore: sync NL Design System tokens`
@@ -55,6 +60,7 @@ Token updates MUST be delivered as pull requests, not direct commits, to allow r
 - AND the PR MUST be created on a branch named `chore/sync-nldesign-tokens`
 
 #### Scenario: Existing open PR
+@e2e exclude covered by tests/vitest/syncTokensWorkflow.spec.js::updates the open sync PR instead of creating a second one (vitest)
 - GIVEN a sync PR from a previous run is still open
 - WHEN a new sync run detects additional changes
 - THEN the workflow MUST update the existing branch and PR rather than creating a duplicate
@@ -163,6 +169,7 @@ upstream, and MUST NOT open a PR unless the shipped token-set tests pass. The wo
   regenerated and committed in the same PR
 
 #### Scenario: A red tree opens no PR
+@e2e exclude covered by tests/vitest/syncTokensWorkflow.spec.js::verifies the tree before any branch is pushed and cannot be skipped by a failure (vitest)
 
 - GIVEN the shipped token-set tests fail on the tree the sync would commit
 - WHEN the workflow reaches its verification step
