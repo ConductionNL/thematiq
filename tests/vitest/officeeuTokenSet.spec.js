@@ -666,16 +666,17 @@ describe('officeeu: Files as the boards draw it', () => {
 		expect(hidden.sort()).toEqual(['folders', 'tags'])
 	})
 
-	it('draws the filters as 36px outlined controls, the pressed filter on the blue tint', () => {
+	it('draws the filters as 36px outlined controls, an open filter on the blue tint, no tint keyed on aria-pressed', () => {
 		const filters = "[data-test-id='files-list-filters'] .button-vue"
 		expect(declared(filters, 'height')).toEqual(['36px'])
 		expect(declared(filters, 'border')).toEqual([
 			'1px solid var(--officeeu-color-field)',
 		])
 		expect(declared(filters, 'border-radius')).toEqual(['8px'])
-		expect(declared("[aria-pressed='true']", 'background-color')).toEqual([
+		expect(declared("[aria-expanded='true']", 'background-color')).toEqual([
 			'var(--officeeu-color-blue-tint)',
 		])
+		expect(declared("[aria-pressed='true']", 'background-color')).toEqual([])
 	})
 
 	it('draws the view toggle as an icon button without an edge (FilesTable .oe-ib)', () => {
