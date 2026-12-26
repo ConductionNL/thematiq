@@ -710,7 +710,9 @@
 
 :root body:not(#body-login) #header:not(#x) .thematiq-user-chip__avatar {
 	width: 36px;
-	height: 41px;
+	/* Even, so the 48px chip centres it on a whole pixel: 41px sat on a
+	   half pixel and the picture drew 1px off the hexagon's edge. */
+	height: 42px;
 	border-radius: 0;
 	background-color: var(--conduction-new-bar-badge);
 	color: var(--conduction-new-bar-badge-ink) !important;
