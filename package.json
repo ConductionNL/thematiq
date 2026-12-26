@@ -87,7 +87,7 @@
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "4.14.1",
-		"@conduction/nextcloud-vue": "2.312.0-dev.149",
+		"@conduction/nextcloud-vue": "2.312.2",
 		"@cyclonedx/cyclonedx-npm": "^7.0.1",
 		"@eslint/js": "^10.0.0",
 		"@nextcloud/prettier-config": "^1.2.0",
