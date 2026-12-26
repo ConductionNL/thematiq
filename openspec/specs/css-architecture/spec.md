@@ -95,6 +95,7 @@ identical for all users.
 The fonts layer MUST declare Fira Sans @font-face rules for all required weights and styles.
 
 #### Scenario: Fira Sans font faces registered
+@e2e exclude a browser reads these faces from a stylesheet, which is a property of the shipped file, not of a rendered page; vitest tests/vitest/firaSansFontFaces.spec.js asserts the 400 and 700 faces, upright and italic, with `font-display: swap` (seen failing with one swapped for `auto`)
 - GIVEN the `css/systems/nldesign/fonts.css` file is loaded
 - WHEN the browser processes the @font-face rules
 - THEN it MUST register `'Fira Sans'` at weight 400 normal
@@ -104,6 +105,7 @@ The fonts layer MUST declare Fira Sans @font-face rules for all required weights
 - AND each @font-face MUST use `font-display: swap` for performance
 
 #### Scenario: Font file formats supported
+@e2e exclude the `src` order is a property of the shipped stylesheet; vitest tests/vitest/firaSansFontFaces.spec.js asserts `local()` first, then woff2, then woff, from files that exist under `css/systems/nldesign/fonts/`
 - GIVEN each @font-face declaration
 - WHEN the `src` descriptor is processed
 - THEN it MUST specify `local()` first (for system-installed fonts)
@@ -124,6 +126,7 @@ The fonts layer MUST declare Fira Sans @font-face rules for all required weights
 The defaults layer MUST define ALL `--nldesign-*` tokens on `:root` with Rijkshuisstijl-based values as the foundation for all theming.
 
 #### Scenario: Brand color tokens defined
+@e2e exclude the tokens are facts of the shipped stylesheet, not of a rendered page; vitest tests/vitest/defaultTokens.spec.js asserts the five brand values in the defaults `:root` rule
 - GIVEN the `css/systems/nldesign/defaults.css` file is loaded
 - WHEN the `:root` rule is processed
 - THEN it MUST define `--nldesign-color-primary: #154273` (Rijkshuisstijl blue)
@@ -133,6 +136,7 @@ The defaults layer MUST define ALL `--nldesign-*` tokens on `:root` with Rijkshu
 - AND `--nldesign-color-primary-light-hover: #d4e4f2`
 
 #### Scenario: Status color tokens defined
+@e2e exclude the tokens are facts of the shipped stylesheet, not of a rendered page; vitest tests/vitest/defaultTokens.spec.js asserts the four status colours, an `-rgb` variant for each, and that the variant equals the hex colour
 - GIVEN the defaults CSS is loaded
 - WHEN the `:root` rule is processed
 - THEN it MUST define error (`#d52b1e`), warning (`#e17000`), success (`#39870c`), and info (`#007bc7`) colors
@@ -176,6 +180,7 @@ Token set CSS files MUST override `--nldesign-*` variables on `:root` for organi
 - AND the logo MUST display in its natural colors without a filter
 
 #### Scenario: Token set only overrides `:root` scope
+@e2e exclude a property of the shipped token set files, not of a rendered page; vitest tests/vitest/tokenSetScope.spec.js reads every file under css/tokens and asserts each rule's selector is `:root` (seen failing with a `body` rule added to one set)
 - GIVEN a token set CSS file is loaded
 - WHEN it declares CSS custom properties
 - THEN all declarations MUST be on the `:root` selector
@@ -196,12 +201,14 @@ The Utrecht bridge MUST map `--utrecht-*` component tokens to `--nldesign-compon
 - THEN `--nldesign-component-button-primary-action-background-color` MUST fall back to `var(--nldesign-color-primary)` from Layer 2 defaults
 
 #### Scenario: No circular references
+@e2e exclude a property of the shipped bridge stylesheet; vitest tests/vitest/defaultTokens.spec.js asserts no `var(--x, var(--x))` and that every `--nldesign-*` fallback is defined by the defaults (the `--utrecht-*` fallbacks to other Utrecht component tokens are not covered, see the story)
 - GIVEN the bridge CSS uses `var()` with fallback values
 - WHEN fallback values are specified
 - THEN fallback values MUST NOT self-reference (e.g. `var(--nldesign-foo, var(--nldesign-foo))` is forbidden)
 - AND fallback values MUST reference either a concrete value or a variable defined in Layer 2
 
 #### Scenario: Component categories bridged
+@e2e exclude a property of the shipped bridge stylesheet, not of a rendered page; vitest tests/vitest/utrechtBridgeCategories.spec.js asserts the bridge reads a `--utrecht-*` token for every category the scenario names (seen failing with the breadcrumb tokens renamed)
 - GIVEN the bridge CSS is loaded
 - THEN it MUST map `--utrecht-*` tokens for: button (base, hover, active, disabled, focus, primary-action, secondary-action), textbox, form field/select, headings (h1-h6), paragraph, link, table, badge, separator, lists, breadcrumb, and code
 
