@@ -405,14 +405,16 @@
 	clip-path: var(--dk-hex);
 }
 
+/* A board's actions menu is a 40px square: !important, or the shared
+ * layout's 34px !important height leaves it 40x34 (button-size, core-apps). */
 :is(#content, #content-vue).app-deck
 	#app-navigation-vue
 	.app-navigation-entry__actions
 	.action-item__menutoggle {
-	width: 40px;
-	min-width: 40px;
-	height: 40px;
-	min-height: 40px;
+	width: 40px !important;
+	min-width: 40px !important;
+	height: 40px !important;
+	min-height: 40px !important;
 }
 
 :is(#content, #content-vue).app-deck

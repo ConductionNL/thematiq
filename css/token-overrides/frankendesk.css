@@ -280,6 +280,16 @@ body {
 		--frankendesk-workplace-text: #cecece;
 		--frankendesk-workplace-muted: #929292;
 		--frankendesk-workplace-subtle: #929292;
+		/* La Suite's dark text roles name its ramp's light end (gray-050,
+		 * gray-200); this set's dark file inverts that ramp, so they came out
+		 * dark on the dark card (guest 404, invalid share: axe contrast). */
+		--lasuite-content-primary: var(--frankendesk-workplace-ink);
+		--lasuite-content-muted: var(--frankendesk-workplace-muted);
+		/* The same for La Suite's bridge, which maps Nextcloud's main and
+		 * maxcontrast text to gray-050 and gray-200 in dark: #232323 on the
+		 * #1e1e1e card. !important as the bridge's own mapping is. */
+		--color-main-text: var(--frankendesk-workplace-text) !important;
+		--color-text-maxcontrast: var(--frankendesk-workplace-muted) !important;
 		--frankendesk-workplace-link: #8585f6;
 		--frankendesk-workplace-link-hover: #b1b1f9;
 		--frankendesk-workplace-hover: #242424;
@@ -353,6 +363,16 @@ body {
 	--frankendesk-workplace-text: #cecece;
 	--frankendesk-workplace-muted: #929292;
 	--frankendesk-workplace-subtle: #929292;
+	/* La Suite's dark text roles name its ramp's light end (gray-050,
+	 * gray-200); this set's dark file inverts that ramp, so they came out
+	 * dark on the dark card (guest 404, invalid share: axe contrast). */
+	--lasuite-content-primary: var(--frankendesk-workplace-ink);
+	--lasuite-content-muted: var(--frankendesk-workplace-muted);
+	/* The same for La Suite's bridge, which maps Nextcloud's main and
+	 * maxcontrast text to gray-050 and gray-200 in dark: #232323 on the
+	 * #1e1e1e card. !important as the bridge's own mapping is. */
+	--color-main-text: var(--frankendesk-workplace-text) !important;
+	--color-text-maxcontrast: var(--frankendesk-workplace-muted) !important;
 	--frankendesk-workplace-link: #8585f6;
 	--frankendesk-workplace-link-hover: #b1b1f9;
 	--frankendesk-workplace-hover: #242424;
