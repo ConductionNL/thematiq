@@ -1,7 +1,7 @@
 # files-details-slot Specification
 
 ## Purpose
-Let a token set add notes and file chips to the Files details sidebar, which Nextcloud Files offers no hook for. Created by change `files-details-slot` (archived 2026-12-26 under `openspec/changes/archive/`). Requirements: A token set may list components for the Files details sidebar; The slot draws only what is safe to draw; The slot loads only where a set lists components; The slot draws its components in the sidebar.
+Let a token set add notes and file chips to the Files details sidebar, which Nextcloud Files offers no hook for. Created by change `files-details-slot` (archived 2026-12-26 under `openspec/changes/archive/`). Requirements: A token set may list components for the Files details sidebar; The slot draws only what is safe to draw; The slot loads only where a set lists components; The slot draws its components in the sidebar; A set may put one line under the file list. Extended by `files-list-footer-line` (archived 2026-12-26).
 
 ## Requirements
 
@@ -47,3 +47,21 @@ The script MUST put the chip whose extensions include the open file's next to th
 - GIVEN a note whose text contains an `img` element
 - WHEN the note is drawn
 - THEN the note MUST contain no `img` element and show the text as written
+
+### Requirement: A set may put one line under the file list
+A token set's `files_details` block MAY list a component of type `footer` with a `text` per
+language. The service MUST resolve it in the request's language and MUST drop one without text.
+The script MUST draw the first footer as plain text in one element right after the file list, MUST
+draw it again when Files redraws the list, and MUST draw nothing on a page without a file list.
+
+#### Scenario: Office EU ends its file list with the EU line
+@e2e exclude Render check on the laptop; tests/vitest/filesDetailsSlot.spec.js and FilesDetailsSlotServiceTest cover the logic
+- GIVEN the active set `officeeu` and a Dutch user on a Files page
+- WHEN the file list is drawn
+- THEN the line "Opgeslagen in de EU, versleuteld onderweg en in rust" MUST stand right after the list, once
+
+#### Scenario: A footer without text is dropped
+@e2e exclude Unit-level resolution: FilesDetailsSlotServiceTest testAFooterLineIsItsTextInTheLanguage
+- GIVEN a `footer` component without `text`
+- WHEN the components are resolved
+- THEN it MUST NOT be among them

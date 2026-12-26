@@ -157,7 +157,7 @@ class FilesDetailsSlotServiceTest extends TestCase {
 	/**
 	 * A footer line is its text in the request's language; one without text is dropped.
 	 *
-	 * @spec openspec/changes/files-list-footer-line/specs/files-details-slot/spec.md#requirement-a-set-may-put-one-line-under-the-file-list
+	 * @spec openspec/specs/files-details-slot/spec.md#requirement-a-set-may-put-one-line-under-the-file-list
 	 *
 	 * @return void
 	 */
