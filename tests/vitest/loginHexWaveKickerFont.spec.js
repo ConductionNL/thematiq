@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/login-hex-wave/tasks.md
+ * @spec openspec/changes/archive/2026-12-26-login-hex-wave/tasks.md
  */
 
 import { describe, expect, it } from 'vitest'
