@@ -561,6 +561,7 @@ in `css/token-overrides/frankendesk.css`, so no other set's font stack changes.
 - AND it MUST NOT contain `Marianne`
 
 #### Scenario: Other sets keep their stack
+@e2e exclude covered by tests/Unit/LasuiteFontStackTest.php::testOnlyFrankendeskRestatesTheLasuiteFontFamily and tests/Unit/LasuiteFontStackTest.php::testNoSetExtendsFrankendesk (phpunit)
 - GIVEN any set other than `frankendesk`
 - WHEN its pages load
 - THEN `--lasuite-font-family` MUST resolve to the value in `css/systems/lasuite/fonts.css`
