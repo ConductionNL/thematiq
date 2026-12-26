@@ -476,7 +476,7 @@
 	 *
 	 * @param {Array<object>} list The creators.
 	 * @return {Array<object>} The same creators, reordered.
-	 * @spec openspec/changes/create-menu-one-entry-per-kind/specs/workplace-quick-add/spec.md
+	 * @spec openspec/specs/workplace-quick-add/spec.md
 	 */
 	function preferred(list) {
 		var rank = function (creator) {
@@ -501,7 +501,7 @@
 	 *
 	 * @param {object} creator The creator.
 	 * @return {object|null} The kind.
-	 * @spec openspec/changes/create-menu-one-entry-per-kind/specs/workplace-quick-add/spec.md
+	 * @spec openspec/specs/workplace-quick-add/spec.md
 	 */
 	function creatorKind(creator) {
 		// LIST_KINDS first: the row takes markdown for a document only when no office app offers one.
@@ -528,7 +528,7 @@
 	 *
 	 * @param {object} action The action.
 	 * @return {object|null} The kind.
-	 * @spec openspec/changes/create-menu-one-entry-per-kind/specs/workplace-quick-add/spec.md
+	 * @spec openspec/specs/workplace-quick-add/spec.md
 	 */
 	function actionKind(action) {
 		var name = text(action, 'name')
@@ -831,7 +831,7 @@
 	 * @param {Array<object>} list The creators.
 	 * @param {object} labels The menu's labels.
 	 * @return {Array<object>} `{name, icon, group, run}` entries.
-	 * @spec openspec/changes/create-menu-one-entry-per-kind/specs/workplace-quick-add/spec.md
+	 * @spec openspec/specs/workplace-quick-add/spec.md
 	 */
 	function defaultCreate(list, labels) {
 		var ordered = preferred(list)
