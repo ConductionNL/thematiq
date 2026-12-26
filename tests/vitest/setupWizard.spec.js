@@ -239,6 +239,9 @@ describe('the wizard', () => {
 		expect(calls).toEqual([])
 	})
 
+	/**
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-skip-keeps-nextcloud-as-it-is
+	 */
 	it('Skip runs skip and closes', async () => {
 		const vm = await wizard()
 		await vm.skip()
