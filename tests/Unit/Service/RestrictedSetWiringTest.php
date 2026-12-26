@@ -106,6 +106,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[UsesClass(ConfigBundleBranding::class)]
 #[UsesClass(ConfigBundleSections::class)]
 #[UsesClass(ConfigBundleTokenSources::class)]
+#[UsesClass(\OCA\Thematiq\Service\ConfigBundleFieldChecks::class)]
 #[CoversClass(CustomTokenSetsBundleSection::class)]
 #[CoversClass(ThemeSet::class)]
 #[CoversClass(TokenSetService::class)]

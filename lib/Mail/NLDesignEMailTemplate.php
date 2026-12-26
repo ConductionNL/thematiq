@@ -384,20 +384,20 @@ class NLDesignEMailTemplate extends EMailTemplate {
 		string $plainTextLeft = '',
 		string $plainTextRight = '',
 	): void {
-		$this->addBrandedButtonGroup(given: func_get_args());
+		$this->addBrandedButtonGroup(given: [$textLeft, $urlLeft, $textRight, $urlRight, $plainTextLeft, $plainTextRight]);
 	}//end addBodyButtonGroup()
 
 	/**
 	 * Adds the button group branded with the token set, or stock when no set applies.
 	 *
-	 * @param array<int, string> $given The arguments addBodyButtonGroup() was called with, in order.
+	 * @param array<int, string> $given The six arguments of addBodyButtonGroup(), in order.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/email-theming/spec.md
 	 */
 	private function addBrandedButtonGroup(array $given): void {
-		[$textLeft, $urlLeft, $textRight, $urlRight, $plainTextLeft, $plainTextRight] = array_pad($given, 6, '');
+		[$textLeft, $urlLeft, $textRight, $urlRight, $plainTextLeft, $plainTextRight] = $given;
 		$theme = $this->resolveTheme();
 		if ($theme === null) {
 			parent::addBodyButtonGroup(...$given);
