@@ -34,6 +34,7 @@ The system MUST provide a `GET /settings/theming` endpoint that returns the curr
 @e2e exclude API endpoint assertion (GET /settings/theming response structure, 403 for non-admin) — not testable via browser UI.
 
 #### Scenario: Retrieve current theming values
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testThemingValuesCarryCurrentDefaultAndSyncedState (phpunit)
 - GIVEN the admin is authenticated
 - WHEN `GET /settings/theming` is called
 - THEN the response SHALL include `primary_color`, `background_color`, `logo_url`, `background_url`, `has_custom_logo`, and `has_custom_background`
@@ -50,6 +51,7 @@ The system MUST provide a `POST /settings/theming` endpoint that updates Nextclo
 @e2e exclude API endpoint assertions (POST /settings/theming, 400/413 error responses, file upload validation) — backend validation, not testable via browser UI; would mutate shared NC theming.
 
 #### Scenario: Update colors only
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testBothColoursInOneRequestAreWrittenAndReported (phpunit)
 - GIVEN the admin sends `{ "primary_color": "#003865", "background_color": "#003865" }`
 - WHEN `POST /settings/theming` is called
 - THEN Nextcloud's primary color and background color SHALL be updated to the provided values
@@ -57,30 +59,35 @@ The system MUST provide a `POST /settings/theming` endpoint that updates Nextclo
 - AND the response SHALL list `["primary_color", "background_color"]` in the `updated` array
 
 #### Scenario: Update logo
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testApplyImagesPairsTheStoredFileWithItsMime (phpunit)
 - GIVEN the admin sends `{ "logo": "img/logos/vng.svg" }`
 - WHEN `POST /settings/theming` is called
 - THEN the file at the given path within nldesign's app directory SHALL be uploaded as Nextcloud's logo via ImageManager
 - AND the response SHALL include `"logo"` in the `updated` array
 
 #### Scenario: Update background image
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testABackgroundImageWritesItsOwnMimeAfterTheColourLeftItAlone (phpunit)
 - GIVEN the admin sends `{ "background": "img/backgrounds/vng.jpg" }`
 - WHEN `POST /settings/theming` is called
 - THEN the file at the given path within nldesign's app directory SHALL be uploaded as Nextcloud's background via ImageManager
 - AND the response SHALL include `"background"` in the `updated` array
 
 #### Scenario: Invalid hex color rejected
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testAnInvalidColourIsRefusedBeforeAnythingIsApplied and tests/Unit/Service/ThemingServiceTest.php::testIsValidHexColor (phpunit)
 - GIVEN the admin sends `{ "primary_color": "not-a-color" }`
 - WHEN `POST /settings/theming` is called
 - THEN the response SHALL be a 400 status with an error message
 - AND no theming values SHALL be changed
 
 #### Scenario: Path traversal rejected
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testAnInvalidImagePathIsRefusedBeforeAnythingIsApplied and tests/Unit/Service/ThemingServiceTest.php::testValidateImagePathsRefusesTraversal (phpunit)
 - GIVEN the admin sends `{ "logo": "../../etc/passwd" }`
 - WHEN `POST /settings/theming` is called
 - THEN the response SHALL be a 400 status with an error message
 - AND no files SHALL be uploaded
 
 #### Scenario: Non-existent image rejected
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testValidateImagePathsRefusesAMissingFile and tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testAnInvalidImagePathIsRefusedBeforeAnythingIsApplied (phpunit: a refused path applies nothing)
 - GIVEN the admin sends `{ "logo": "img/logos/nonexistent.svg" }`
 - WHEN `POST /settings/theming` is called
 - THEN the response SHALL be a 400 status with an error message
@@ -108,6 +115,7 @@ publish mode for both. It MUST show only the fields that differ.
 - THEN the theming sync MUST run for the published set from that same confirm
 
 #### Scenario: Dialog shown for token set with theming metadata
+@e2e exclude covered by tests/vitest/themingPlan.spec.js::offers the colours that differ, ignoring case, with a note for a translucent original and tests/vitest/themingUpdateDialogTable.spec.js::lists every differing setting with its current and proposed value (vitest)
 - GIVEN the admin selects a token set that has a `theming` object and no token diffs
 - WHEN the token set is saved successfully
 - THEN a dialog SHALL appear showing the current and proposed theming values
@@ -121,6 +129,7 @@ publish mode for both. It MUST show only the fields that differ.
 - AND the token set change SHALL complete normally
 
 #### Scenario: Dialog not shown when values already match
+@e2e exclude covered by tests/vitest/themingPlan.spec.js::offers nothing when every value of the set already matches core (vitest; js/admin.js opens no dialog for an empty plan)
 - GIVEN the admin selects a token set whose theming values already match Nextcloud's current values
 - WHEN the token set is saved successfully
 - THEN no dialog SHALL appear
@@ -250,6 +259,7 @@ exists (`{key}Mime`), never which file, so the app MUST record the path it appli
 nothing differs, no dialog and no section MUST appear.
 
 #### Scenario: Re-applying a set that is already synced
+@e2e exclude covered by tests/vitest/themingPlan.spec.js::offers nothing when every value of the set already matches core and ::skips an image slot that already holds the file Thematiq last synced (vitest; an empty plan opens no dialog and sends nothing)
 - GIVEN a set whose primary, background and logo are already in core theming
 - WHEN it is selected again
 - THEN no theming dialog and no theming section MUST appear
