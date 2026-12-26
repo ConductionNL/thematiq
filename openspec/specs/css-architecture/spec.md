@@ -26,6 +26,7 @@ layer order, the custom-overrides layer, and the conditional stylesheets are unc
 identical for all users.
 
 #### Scenario: Standard CSS load order for nldesign design system
+@e2e exclude the order of stylesheet registrations is a server-side call sequence, not a page a browser can read; covered by tests/Unit/Service/CssInjectionServiceTest.php::testStandardNldesignOrder (phpunit)
 
 - GIVEN the nldesign app boots via `Application::boot()`
 - AND the token set resolved for the request belongs to the `nldesign` design system
@@ -45,6 +46,7 @@ identical for all users.
 - AND the token file MUST stay out of the bundle's `stylesheets` array, because the bundle is shared by every token set on the design system while the token file is the set-dependent layer the admin panel swaps without a reload
 
 #### Scenario: Stock Nextcloud design system loads no stylesheets
+@e2e exclude the order of stylesheet registrations is a server-side call sequence, not a page a browser can read; covered by tests/Unit/Service/CssInjectionServiceTest.php::testNoneDesignSystemLoadsOnlyTheComponentLayer (phpunit)
 
 - GIVEN the token set resolved for the request has `design_system: "none"`
 - WHEN `injectThemeCSS()` is called
@@ -53,6 +55,7 @@ identical for all users.
 - AND Nextcloud's default theming MUST remain untouched
 
 #### Scenario: Token set CSS loaded after design system stylesheets
+@e2e exclude the order of stylesheet registrations is a server-side call sequence, not a page a browser can read; covered by tests/Unit/Service/CssInjectionServiceTest.php::testStandardNldesignOrder (phpunit)
 
 - GIVEN the design system stylesheets have been loaded
 - AND the design system is not `"none"`
@@ -61,6 +64,7 @@ identical for all users.
 - AND before the custom-overrides layer
 
 #### Scenario: Custom overrides always loaded last
+@e2e exclude the order of stylesheet registrations is a server-side call sequence, not a page a browser can read; covered by tests/Unit/Service/CssInjectionServiceTest.php::testCustomOverridesAlwaysLoadedLast (phpunit)
 
 - GIVEN all design system stylesheets and token set CSS are loaded
 - WHEN `injectThemeCSS()` continues
@@ -71,6 +75,7 @@ identical for all users.
   whichever token set was resolved for the request
 
 #### Scenario: Conditional CSS loading
+@e2e exclude the order of stylesheet registrations is a server-side call sequence, not a page a browser can read; covered by tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsLoadedWhenEnabled and tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsAbsentWhenDisabled (phpunit)
 
 - GIVEN the hide_slogan setting is enabled (value `'1'`)
 - WHEN `injectThemeCSS()` is called
