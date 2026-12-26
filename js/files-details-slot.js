@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/files-details-slot/specs/files-details-slot/spec.md
+ * @spec openspec/specs/files-details-slot/spec.md
  */
 ;(function thematiqFilesDetailsSlotInit() {
 	var STATE_KEY = 'files-details-slot'

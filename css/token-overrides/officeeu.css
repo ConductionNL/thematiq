@@ -349,9 +349,8 @@
 	background-color: var(--color-main-background) !important;
 }
 
-:is(#content, #content-vue).app-files
-	[data-test-id='files-list-filters']
-	.button-vue[aria-pressed='true'],
+/* An open filter takes the tint. A filter with a choice made carries no
+ * attribute in Nextcloud 35, which shows the choice as a chip under the bar. */
 :is(#content, #content-vue).app-files
 	[data-test-id='files-list-filters']
 	.button-vue[aria-expanded='true'] {
@@ -456,7 +455,7 @@
 		--officeeu-product-glyph,
 		var(--nldesign-color-primary-text)
 	);
-	--officeeu-preview-opacity: 0;
+	--officeeu-preview-visibility: hidden;
 }
 
 :is(#content, #content-vue).app-files
@@ -485,7 +484,7 @@
 		--officeeu-product-glyph,
 		var(--nldesign-color-primary-text)
 	);
-	--officeeu-preview-opacity: 0;
+	--officeeu-preview-visibility: hidden;
 }
 
 :is(#content, #content-vue).app-files
@@ -511,7 +510,7 @@
 		--officeeu-product-glyph,
 		var(--nldesign-color-primary-text)
 	);
-	--officeeu-preview-opacity: 0;
+	--officeeu-preview-visibility: hidden;
 }
 
 :is(#content, #content-vue).app-files
@@ -528,7 +527,7 @@
 		--officeeu-product-glyph,
 		var(--nldesign-color-primary-text)
 	);
-	--officeeu-preview-opacity: 0;
+	--officeeu-preview-visibility: hidden;
 }
 
 :is(#content, #content-vue).app-files
@@ -551,7 +550,7 @@
 		--officeeu-product-glyph,
 		var(--nldesign-color-primary-text)
 	);
-	--officeeu-preview-opacity: 0;
+	--officeeu-preview-visibility: hidden;
 }
 
 :is(#content, #content-vue).app-files
@@ -607,9 +606,12 @@
  * goes and the icon draws the board's product square (officeeu/FilesGrid
  * KIND): the product colour with its white glyph. Image rows keep their
  * preview on the pale ground. The kind rules above set the variables; a row
- * of any other kind leaves them unset and draws as before. */
+ * of any other kind leaves them unset and draws as before. The preview is
+ * hidden with visibility, not opacity: visibility is inherited, so the img
+ * inside the preview is hidden too and no longer reads as tile content at the
+ * tile's top left (hydra#946, the grid tiles' content inset). */
 :is(#content, #content-vue).app-files .files-list__row .files-list__row-icon > * {
-	opacity: var(--officeeu-preview-opacity, 1);
+	visibility: var(--officeeu-preview-visibility, visible);
 }
 
 :is(#content, #content-vue).app-files .files-list__row .files-list__row-icon::after {
@@ -627,8 +629,8 @@
  * the main background from 52px in and 18px down, carrying a 10px title bar in
  * the product colour and five 6px lines in the border colour (coordinator, 18
  * Dec 2026: the board is right, Files.buildmap row 47's tint is out of step).
- * The page needs the product colour, so an image (which keeps its preview) and
- * a folder draw none: the declaration is invalid without it. */
+ * The page needs the product colour, so a folder draws none: the declaration
+ * is invalid without it. An image gets the tile in the grid (below). */
 :is(#content, #content-vue).app-files
 	.files-list--grid
 	.files-list__row
@@ -664,6 +666,31 @@
 		calc(100% - 88px) 6px,
 		calc(100% - 64px) calc(100% - 18px);
 	background-repeat: no-repeat;
+}
+
+/* An image in the grid (board officeeu/FilesGrid, Logo Lindt.png): the board
+ * draws the same product tile as for the other kinds, in the image colour
+ * with a picture glyph, so the grid hides the image's preview. The list
+ * (board officeeu/FilesList) keeps the preview on the pale ground. */
+:is(#content, #content-vue).app-files
+	.files-list--grid
+	.files-list__row:is(
+		[data-cy-files-list-row-mime^='image/'],
+		[data-cy-files-list-row-name$='.png' i],
+		[data-cy-files-list-row-name$='.jpg' i],
+		[data-cy-files-list-row-name$='.jpeg' i],
+		[data-cy-files-list-row-name$='.gif' i],
+		[data-cy-files-list-row-name$='.webp' i],
+		[data-cy-files-list-row-name$='.svg' i]
+	)
+	.files-list__row-icon {
+	--officeeu-office: var(--officeeu-product-image);
+	--officeeu-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4'/%3E%3Ccircle cx='15.5' cy='9' r='1.5'/%3E%3C/svg%3E");
+	--officeeu-glyph-ink: var(
+		--officeeu-product-glyph,
+		var(--nldesign-color-primary-text)
+	);
+	--officeeu-preview-visibility: hidden;
 }
 
 :is(#content, #content-vue).app-files
@@ -769,6 +796,57 @@ body#body-login .input-field__input:focus-visible,
 	outline: 1px solid var(--officeeu-color-blue) !important;
 	outline-offset: 0 !important;
 	box-shadow: none !important;
+}
+
+/* Remember me as the SignIn board draws it: a 24px checkbox on the fields'
+ * left edge, in the set's blue, the words 10px beside it. The shared login
+ * sheet draws NcLogin's 18px icon pulled 3px left of the fields; Office EU
+ * shows the real checkbox instead, so the box and the control are one
+ * element and nothing sits outside the card's padding. */
+:root
+	body#body-login
+	.guest-box.login-box:not(#header):not(#x)
+	.login-form
+	.checkbox-radio-switch:has(> .checkbox-radio-switch__input) {
+	display: flex !important;
+	align-items: center !important;
+	gap: 10px !important;
+	min-height: 24px !important;
+}
+
+:root
+	body#body-login
+	.guest-box.login-box:not(#header):not(#x)
+	.login-form
+	.checkbox-radio-switch__input {
+	position: static !important;
+	z-index: auto !important;
+	opacity: 1 !important;
+	flex: 0 0 24px;
+	width: 24px !important;
+	height: 24px !important;
+	min-height: 24px !important;
+	margin: 0 !important;
+	accent-color: var(--officeeu-color-blue);
+	cursor: pointer;
+}
+
+:root
+	body#body-login
+	.guest-box.login-box:not(#header):not(#x)
+	.login-form
+	.checkbox-radio-switch
+	.checkbox-content {
+	margin: 0 !important;
+}
+
+:root
+	body#body-login
+	.guest-box.login-box:not(#header):not(#x)
+	.login-form
+	.checkbox-radio-switch:has(> .checkbox-radio-switch__input)
+	.checkbox-content__icon {
+	display: none !important;
 }
 
 /* Sidebar tabs: navy underline on the active tab. */

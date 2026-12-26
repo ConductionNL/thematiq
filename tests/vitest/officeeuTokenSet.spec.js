@@ -666,16 +666,17 @@ describe('officeeu: Files as the boards draw it', () => {
 		expect(hidden.sort()).toEqual(['folders', 'tags'])
 	})
 
-	it('draws the filters as 36px outlined controls, the pressed filter on the blue tint', () => {
+	it('draws the filters as 36px outlined controls, an open filter on the blue tint, no tint keyed on aria-pressed', () => {
 		const filters = "[data-test-id='files-list-filters'] .button-vue"
 		expect(declared(filters, 'height')).toEqual(['36px'])
 		expect(declared(filters, 'border')).toEqual([
 			'1px solid var(--officeeu-color-field)',
 		])
 		expect(declared(filters, 'border-radius')).toEqual(['8px'])
-		expect(declared("[aria-pressed='true']", 'background-color')).toEqual([
+		expect(declared("[aria-expanded='true']", 'background-color')).toEqual([
 			'var(--officeeu-color-blue-tint)',
 		])
+		expect(declared("[aria-pressed='true']", 'background-color')).toEqual([])
 	})
 
 	it('draws the view toggle as an icon button without an edge (FilesTable .oe-ib)', () => {
@@ -785,17 +786,29 @@ describe('officeeu: product squares and sign-in fields', () => {
 			)
 		}
 		const office = []
+		const grid = []
 		postcss.parse(css).walkRules((rule) => {
 			if (
-				rule.nodes.some((node) => node.prop === '--officeeu-preview-opacity')
+				rule.nodes.some(
+					(node) => node.prop === '--officeeu-preview-visibility',
+				)
 			) {
-				office.push(rule.selector)
+				;(rule.selector.includes('.files-list--grid') ? grid : office).push(
+					rule.selector,
+				)
 			}
 		})
-		// docs, sheet, slides, pdf, text: the preview goes; images keep theirs.
+		// docs, sheet, slides, pdf, text: the preview goes; images keep theirs
+		// in the list, and only the grid hides an image's preview.
 		expect(office).toHaveLength(5)
 		expect(office.join('\n')).not.toContain(".png' i]")
-		expect(css).toContain('opacity: var(--officeeu-preview-opacity, 1)')
+		expect(grid).toHaveLength(1)
+		expect(grid[0]).toContain(".png' i]")
+		expect(grid[0]).toContain("[data-cy-files-list-row-mime^='image/']")
+		expect(css).toContain(
+			'visibility: var(--officeeu-preview-visibility, visible)',
+		)
+		expect(css).not.toContain('--officeeu-preview-opacity')
 		expect(css).toContain('mask: var(--officeeu-glyph, none)')
 		expect(css).toContain(
 			'.files-list--grid .files-list__row .files-list__row-icon::before',

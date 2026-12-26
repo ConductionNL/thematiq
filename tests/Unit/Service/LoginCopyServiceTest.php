@@ -343,7 +343,7 @@ class LoginCopyServiceTest extends TestCase {
 	/**
 	 * The reset link's place takes `below` or `beside_password` only; anything else is left out.
 	 *
-	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+	 * @spec openspec/specs/login-hex-wave/spec.md
 	 *
 	 * @return void
 	 */
@@ -355,7 +355,7 @@ class LoginCopyServiceTest extends TestCase {
 	/**
 	 * A reset link place other than `below` or `beside_password` is left out.
 	 *
-	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+	 * @spec openspec/specs/login-hex-wave/spec.md
 	 *
 	 * @return void
 	 */
@@ -803,7 +803,7 @@ class LoginCopyServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md#requirement-a-token-set-may-draw-the-hex-wave-behind-its-login-page
+	 * @spec openspec/specs/login-hex-wave/spec.md#requirement-a-token-set-may-draw-the-hex-wave-behind-its-login-page
 	 */
 	public function testSetHexWaveReachesTheCopy(): void {
 		$this->configure(login: ['hex_wave' => ['origin_x' => '20%', 'emblem' => 'img/logos/conduction-new-emblem-white.svg']]);
@@ -817,7 +817,7 @@ class LoginCopyServiceTest extends TestCase {
 	 * Scenario: No bundle. A set with a hex_wave block but no built bundle
 	 * leaves hexWave out of the copy and loads no script; with the bundle both follow.
 	 *
-	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+	 * @spec openspec/specs/login-hex-wave/spec.md
 	 *
 	 * @return void
 	 */
@@ -847,7 +847,7 @@ class LoginCopyServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md#scenario-a-path-outside-img
+	 * @spec openspec/specs/login-hex-wave/spec.md#scenario-a-path-outside-img
 	 */
 	public function testAnEmblemOutsideImgIsLeftOut(): void {
 		foreach (['../../config/config.php', 'img/../config/config.php', '/etc/passwd', 'img/logos/x.png'] as $emblem) {
@@ -864,7 +864,7 @@ class LoginCopyServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md#requirement-a-token-set-may-draw-the-hex-wave-behind-its-login-page
+	 * @spec openspec/specs/login-hex-wave/spec.md#requirement-a-token-set-may-draw-the-hex-wave-behind-its-login-page
 	 */
 	public function testAdministratorSwitchesTheHexWaveOff(): void {
 		$this->configure(

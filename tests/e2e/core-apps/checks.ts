@@ -618,6 +618,9 @@ export async function guestPageFindings(
 export async function searchFocusFindings(page: Page): Promise<Finding[]> {
 	const input = page.locator('#header .unified-search-input__input').first()
 	if (!(await input.isVisible().catch(() => false))) return []
+	// A page whose steps opened a menu (chrome-app-menu) keeps focus in that
+	// menu's focus trap, so focusing the search would measure nothing: close it.
+	await page.keyboard.press('Escape')
 	await input.focus()
 	await page.waitForTimeout(400)
 	const out = await page.evaluate(() => {
