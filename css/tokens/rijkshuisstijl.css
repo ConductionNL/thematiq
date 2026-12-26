@@ -4890,4 +4890,6 @@
 	 *    kept:            2946
 	 *    skipped:         29
 	 */
+	/* The flat settings entry (navigation_entry_style = flat): 8px between its icon and label. */
+	--thematiq-nav-settings-gap: 8px;
 }

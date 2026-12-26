@@ -501,11 +501,7 @@ body:not(#body-login) {
  * (`nav.footer: ["settings", …]`): drawn as one of those entries, 40px,
  * regular weight, its icon where the entries carry theirs, 2px above the
  * next entry as in one list. */
-:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'],
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div:first-child {
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] {
 	margin: 0 !important;
 	padding: 0 !important;
 }
@@ -528,32 +524,8 @@ body:not(#body-login) {
 	[data-testid='cn-nav-settings']
 	> div
 	> .button-vue
-	.button-vue__wrapper {
-	gap: 12px;
-	justify-content: flex-start;
-}
-
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div
-	> .button-vue
 	.button-vue__icon {
-	width: 20px;
-	min-width: 20px;
 	height: 40px;
-}
-
-/* Its glyph 20px like the entries' (the board look draws a button glyph 16px). */
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div
-	> .button-vue
-	.button-vue__icon
-	svg {
-	width: 20px;
-	height: 20px;
 }
 
 :is(#content, #content-vue)
