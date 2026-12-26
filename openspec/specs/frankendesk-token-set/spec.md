@@ -303,6 +303,7 @@ The rules MUST be in `css/token-overrides/frankendesk.css` and the glyphs in the
 - THEN every app id MUST have an `app_icons` entry with stroke 1.6
 
 #### Scenario: The bell glyph is in the text colour
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::gives the bell square corners and the text colour (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the bell icon rule is read
 - THEN its colour MUST be the set's text token
@@ -555,6 +556,7 @@ form rules read directly, MUST start with `'Public Sans'` (the set's stack, see 
 in `css/token-overrides/frankendesk.css`, so no other set's font stack changes.
 
 #### Scenario: The La Suite font variable is Public Sans first
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::sets the La Suite font variable in Public Sans and never names Marianne (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN its `:root` block is read
 - THEN `--lasuite-font-family` MUST start with `'Public Sans'`
