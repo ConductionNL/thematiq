@@ -280,6 +280,11 @@
 		"reason": "The in-field filter and clear buttons ring inside conduction-new's search field, without the bar's dark halo. The shared header sheet (header-workplace.css) sits at the layout budget (tests/vitest/layoutBudget.spec.js), so the fix lives in the one set whose rules caused it (thematiq-search-focus-1220)."
 	},
 	{
+		"selector": ":is(#content, #content-vue).app-files .files-list--grid .files-list__row:is( [data-cy-files-list-row-mime^='image/'], [data-cy-files-list-row-name$='.png' i], [data-cy-files-list-row-name$='.jpg' i], [data-cy-files-list-row-name$='.jpeg' i], [data-cy-files-list-row-name$='.gif' i], [data-cy-files-list-row-name$='.webp' i], [data-cy-files-list-row-name$='.svg' i] ) .files-list__row-icon",
+		"set": "officeeu",
+		"reason": "The Office EU FilesGrid board draws an image file with the same product tile as the other kinds. Other sets keep an image's preview in the grid, so a shared rule would change them; the set only sets its own tile variables on the image row, as its kind rules above do (hydra#946)."
+	},
+	{
 		"selector": ":is(#content, #content-vue).app-files .files-list__thead .files-list__row-head--selected th",
 		"set": "officeeu",
 		"reason": "Nextcloud 35 heads the list with its column labels' type while files are selected, so the set's small-capital header labels also uppercase the selection count and its actions. The Office EU FilesList and FilesGrid boards draw that head in sentence case at 14px with the count in navy; the header labels are this set's choice, not a token, so only this set can take them back."
