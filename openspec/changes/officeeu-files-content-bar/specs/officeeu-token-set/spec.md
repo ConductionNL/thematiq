@@ -2,7 +2,7 @@
 
 ### Requirement: The officeeu set draws the Files content bar controls of its board
 
-The officeeu set MUST draw the Files filter buttons and the list/grid toggle as
+The officeeu set MUST draw the Files filter buttons as
 36px outlined controls with 8px corners, MUST draw the list/grid toggle as a
 bare icon button without an edge (as the officeeu FilesTable board draws it),
 and MUST leave the mark of a chosen filter to the chip Nextcloud draws under
