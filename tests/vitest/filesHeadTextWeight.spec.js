@@ -66,3 +66,16 @@ describe('officeeu Files sort buttons', () => {
 		expect(decls['border-radius']).toBe('0')
 	})
 })
+
+describe('officeeu Files search term chip', () => {
+	it('pads the chip 10px before its text and 2px after, as on board FilesSearch', () => {
+		const chip = declsOf(
+			(s) => s === ':is(#content, #content-vue).app-files .files-list__filters .nc-chip',
+		)
+		expect(chip['padding-inline']).toBe('10px 2px')
+		const text = declsOf(
+			(s) => s === ':is(#content, #content-vue).app-files .files-list__filters .nc-chip__text',
+		)
+		expect(text['padding-inline-start']).toBe('0')
+	})
+})
