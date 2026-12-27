@@ -251,6 +251,8 @@ class AdminInitialStateTest extends TestCase {
 	 * the script gets every design system's link to follow the dropdown (#662).
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-documentation-link-follows-the-design-system
+	 * @spec openspec/specs/admin-settings/spec.md#the-link-opens-the-docs-of-the-active-design-system
+	 * @spec openspec/specs/admin-settings/spec.md#the-link-follows-the-dropdown
 	 *
 	 * @return void
 	 */
