@@ -55,3 +55,14 @@ describe('officeeu Files view toggle size', () => {
 		expect(decls['min-height']).toBe('44px')
 	})
 })
+
+describe('officeeu Files sort buttons', () => {
+	it('draws the column sort buttons square, as on board FilesSearch', () => {
+		const decls = declsOf(
+			(s) =>
+				s
+				=== ':is(#content, #content-vue).app-files .files-list__thead .files-list__column-sort-button',
+		)
+		expect(decls['border-radius']).toBe('0')
+	})
+})

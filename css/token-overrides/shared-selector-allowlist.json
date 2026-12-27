@@ -308,5 +308,10 @@
 		"selector": ":is(#content, #content-vue).app-files .files-list__thead th .files-list__column-sort-button-text",
 		"set": "officeeu",
 		"reason": "Nextcloud sets the sort label's own span to normal weight, so the head font never reaches the text; Office EU's FilesSearch board draws the heads at 600. The shared Files sheet has no byte room left under the La Frankendesk layout budget for a rule every set would pay."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__thead .files-list__column-sort-button",
+		"set": "officeeu",
+		"reason": "Office EU's FilesSearch board draws the column sort buttons square; Nextcloud's button carries 8px corners. The shared Files sheet has no byte room left under the La Frankendesk layout budget for a rule every set would pay."
 	}
 ]

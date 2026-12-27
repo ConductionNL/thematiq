@@ -348,6 +348,13 @@
 	background-color: var(--color-main-background);
 }
 
+/* The sort buttons in the head are square on board FilesSearch. */
+:is(#content, #content-vue).app-files
+	.files-list__thead
+	.files-list__column-sort-button {
+	border-radius: 0;
+}
+
 /* The view toggle (board officeeu/FilesTable, .oe-ib): a 44px icon button
  * without an edge, 8px corners, the text colour; the soft wash on hover. */
 :is(#content, #content-vue).app-files .files-list__header-grid-button {
