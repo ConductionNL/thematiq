@@ -356,6 +356,15 @@
 	background-color: var(--officeeu-files-wash, var(--officeeu-color-soft));
 }
 
+/* The Nieuw menu's entries (board officeeu/FilesNew): rows with 8px corners,
+ * 10px in from each side, in the text colour. Nextcloud draws them square,
+ * flush with the menu's edge and in its darker body ink. */
+.v-popper__popper li[data-cy-upload-picker-menu-entry] > .action-button {
+	padding-inline: 10px;
+	border-radius: 8px;
+	color: var(--officeeu-color-text);
+}
+
 /* The selection head's actions (board officeeu/FilesTable, .oe-btn-3):
  * 34px blue text buttons on the head's tint, 13px semibold, no edge; white
  * under the pointer. */

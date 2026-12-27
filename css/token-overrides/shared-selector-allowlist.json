@@ -303,5 +303,10 @@
 		"selector": ":is(#content, #content-vue).app-files .files-list__row .files-list__row-icon:has(.folder-icon) > .files-list__row-icon-overlay.account-plus-icon",
 		"set": "officeeu",
 		"reason": "The Office EU FilesGrid and FilesList boards draw a folder shared with a person or a group as the plain folder. Other sets keep Nextcloud's person overlay, so a shared rule would change them (hydra#946)."
+	},
+	{
+		"selector": ".v-popper__popper li[data-cy-upload-picker-menu-entry] > .action-button",
+		"set": "officeeu",
+		"reason": "Office EU's FilesNew board draws the Nieuw menu's entries as rows with 8px corners, 10px in from each side, in the set's text colour. Other sets keep Nextcloud's square, edge-to-edge entries, so a shared rule would change them (hydra#947)."
 	}
 ]
