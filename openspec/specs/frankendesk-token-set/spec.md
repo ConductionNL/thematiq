@@ -419,12 +419,13 @@ window's start edge, as board Header pads it. A phone MUST keep the workplace he
 - THEN the header's start padding MUST be as before
 
 ### Requirement: La Frankendesk follows La Suite's contextual roles
-With the `frankendesk` set active, muted text MUST be #666666 in the light scheme, navigation counters MUST be 22px pills, the data grid head MUST be 12px medium in the text colour without a fill, every focused link, button and field MUST show La Suite's ring instead of an outline, and the dark scheme MUST use the DSFR dark surfaces of the workplace layer.
+With the `frankendesk` set active, muted text MUST be #666666 in the light scheme, navigation counters MUST be 22px pills, the data grid head MUST be 12px bold in the text colour without a fill, every focused link, button and field MUST show La Suite's ring instead of an outline, and the dark scheme MUST use the DSFR dark surfaces of the workplace layer.
 
 #### Scenario: The light roles follow the boards
+@e2e exclude covered by tests/vitest/frankendeskBoardRoles.spec.js (vitest, seen failing with the counter height, the focus outline and the emblem width changed)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN its light workplace variables and its counter, table head and focus rules are read
-- THEN muted and subtle MUST be #666666, the counter 22px high with an 11px radius, the head 12px/500 with a transparent fill, and the focus rule `outline: none` with the two-step ring
+- THEN muted and subtle MUST be #666666, the counter 22px high and drawn as a pill (a 9999px radius), the head 12px/700 with a transparent fill, and the focus rule `outline: none` with the two-step ring
 
 #### Scenario: The dark scopes use the DSFR dark surfaces
 @e2e exclude covered by tests/Unit/FrankendeskNavigationSheetTest.php::testTheWorkplaceRolesAreTheBoardsInLightAndDark (phpunit)
@@ -633,9 +634,10 @@ name 17px bold in the ink, and the pinned apps 40px high, the open one bold in t
 link colour without a fill.
 
 #### Scenario: The brand and the pins
+@e2e exclude covered by tests/vitest/frankendeskBoardRoles.spec.js (the emblem) and tests/vitest/frankendeskWorkplace.spec.js::sets the app name 17px bold in the ink and the organisation 12px subtle, ::draws the pinned apps 40px, the open one bold over a 2px blue line and ::starts the bar 24px in, over the La Suite sheet's important 18px (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the brand, brand bar and pin rules are read
-- THEN the emblem MUST be `41px` by `36px`, the bar's `padding-inline-start` `26px`, the name `font-weight: 700` in
+- THEN the emblem MUST be `41px` by `36px`, the bar's `padding-inline-start` `24px`, the name `font-weight: 700` in
   `var(--frankendesk-workplace-ink)`, a pin `height: 40px` and the open pin `background: transparent`,
   `box-shadow: inset 0 -2px 0 var(--frankendesk-workplace-link)` and `font-weight: 700`
 
