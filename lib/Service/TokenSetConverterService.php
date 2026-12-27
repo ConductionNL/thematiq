@@ -299,7 +299,7 @@ class TokenSetConverterService {
 		string $displayName,
 		array $options = [],
 	): array {
-		$run = $this->startRun(slug: $slug, displayName: $displayName, options: array_replace(self::CONVERT_OPTIONS, $options));
+		$run = $this->startRun(run: new ConversionRun(slug: $slug, displayName: $displayName), options: array_replace(self::CONVERT_OPTIONS, $options));
 
 		// Detect, parse, then the two outcomes that end early; after that the app's own layers are built.
 		$declarations = $this->readDeclarations(content: $content, run: $run);
@@ -316,19 +316,17 @@ class TokenSetConverterService {
 	/**
 	 * Reset the per-conversion state and open the run for one conversion.
 	 *
-	 * @param string $slug The set's slug.
-	 * @param string $displayName The set's display name.
+	 * @param ConversionRun $run The new run, for the set's slug and display name.
 	 * @param array<string, mixed> $options The conversion options with the defaults applied.
 	 *
 	 * @return ConversionRun The fresh run.
 	 */
-	private function startRun(string $slug, string $displayName, array $options): ConversionRun {
+	private function startRun(ConversionRun $run, array $options): ConversionRun {
 		$this->referenceOnlyPaths = $options['referenceOnlyPaths'];
 		$this->importWarnings = [];
 		$this->mapperErrors = [];
-		$run = new ConversionRun(slug: $slug, displayName: $displayName);
 		$run->sourceName = $options['sourceName'];
-		$run->assetName = ($options['assetName'] ?? $slug);
+		$run->assetName = ($options['assetName'] ?? $run->slug);
 		$run->repairContrast = $options['repairContrast'];
 
 		return $run;
@@ -539,7 +537,7 @@ class TokenSetConverterService {
 	 */
 	private function contrastRepaired(array $layers, ConversionRun $run): array {
 		$colourRepair = new ConverterColourRepair(contrast: $this->contrast);
-		$layers['semantic'] = $this->repairedSemantic(colourRepair: $colourRepair, semantic: $layers['semantic'], run: $run);
+		$layers['semantic'] = $this->repairedSemantic(semantic: $layers['semantic'], run: $run);
 		$layers['component'] = $colourRepair->repairComponents(
 			component: $layers['component'],
 			semantic: $layers['semantic'],
@@ -553,14 +551,13 @@ class TokenSetConverterService {
 	/**
 	 * The semantic layer with its pairs brought to their contrast thresholds.
 	 *
-	 * @param ConverterColourRepair $colourRepair The repairer.
 	 * @param array<string, string> $semantic The semantic layer.
 	 * @param ConversionRun $run The conversion; its manifest values and report are updated.
 	 *
 	 * @return array<string, string> The repaired semantic layer.
 	 */
-	private function repairedSemantic(ConverterColourRepair $colourRepair, array $semantic, ConversionRun $run): array {
-		return $colourRepair->repairContrast(
+	private function repairedSemantic(array $semantic, ConversionRun $run): array {
+		return (new ConverterColourRepair(contrast: $this->contrast))->repairContrast(
 			semantic: $semantic,
 			table: $this->table(),
 			manifest: $run->manifest,
@@ -3042,7 +3039,7 @@ class TokenSetConverterService {
 		// `copy` and an unknown kind return the value unchanged.
 		return match ($call['kind']) {
 			'darken' => (new ColourBlend(contrast: $this->contrast))->darken(value: $value, fraction: (float)($args['fraction'] ?? 0.1)),
-			'mix' => $this->mixed(value: $value, args: $args, semantic: $call['semantic']),
+			'mix' => $this->mixed(value: $value, call: $call),
 			'rgbTriplet' => $this->rgbTriplet(value: $value),
 			'alpha' => $this->alpha(value: $value, fraction: (float)($args['fraction'] ?? 0.5)),
 			'radiusScale' => $this->radiusScale(value: $value, args: $args),
@@ -3056,15 +3053,14 @@ class TokenSetConverterService {
 	 * The value mixed with its partner colour at the transform's weight.
 	 *
 	 * @param string $value The input value.
-	 * @param array<string, mixed> $args Transform arguments.
-	 * @param array<string, string> $semantic The semantic layer so far.
+	 * @param array{kind: string, args: array<string, mixed>, semantic: array<string, string>} $call The transform call.
 	 *
 	 * @return string The mixed value.
 	 */
-	private function mixed(string $value, array $args, array $semantic): string {
+	private function mixed(string $value, array $call): string {
 		return (new ColourBlend(contrast: $this->contrast))->mix(
 			value: $value,
-			with: ['colour' => $this->mixPartner(args: $args, semantic: $semantic), 'weight' => (float)($args['weight'] ?? 0.5)]
+			with: ['colour' => $this->mixPartner(args: $call['args'], semantic: $call['semantic']), 'weight' => (float)($call['args']['weight'] ?? 0.5)]
 		);
 	}//end mixed()
 
@@ -3298,11 +3294,8 @@ class TokenSetConverterService {
 			return $dark;
 		}
 
-		$lightRgb = ($this->contrast->parseColor(value: $light) ?? [255, 255, 255]);
-		$darkRgb = ($this->contrast->parseColor(value: $dark) ?? [0, 0, 0]);
-
-		$onLight = $this->contrast->ratio(first: $rgb, second: $lightRgb);
-		$onDark = $this->contrast->ratio(first: $rgb, second: $darkRgb);
+		$onLight = $this->contrast->ratio(first: $rgb, second: ($this->contrast->parseColor(value: $light) ?? [255, 255, 255]));
+		$onDark  = $this->contrast->ratio(first: $rgb, second: ($this->contrast->parseColor(value: $dark) ?? [0, 0, 0]));
 
 		if ($onLight >= $onDark) {
 			return $light;

@@ -27,16 +27,18 @@ export const GROUND = 'thematiq-login-hexwave'
 export const NARROW = '(max-width: 719px)'
 
 /**
- * One origin value: the narrow one in a narrow window when the block has it.
+ * A reader of one origin value by its wide key (`originX` or `originY`): the
+ * narrow value in a narrow window when the block has it.
  *
  * @param {object} block The hex wave block
  * @param {boolean} isNarrow Whether the window is narrow
- * @param {string} key The wide key, `originX` or `originY`
- * @return {(number|string|undefined)} The value
+ * @return {function(string): (number|string|undefined)} The reader
  */
-function originValue(block, isNarrow, key) {
-	const narrow = block[key + 'Narrow']
-	return isNarrow && narrow !== undefined ? narrow : block[key]
+function originReader(block, isNarrow) {
+	return (key) => {
+		const narrow = block[key + 'Narrow']
+		return isNarrow && narrow !== undefined ? narrow : block[key]
+	}
 }
 
 /**
@@ -47,8 +49,9 @@ function originValue(block, isNarrow, key) {
  * @return {{originX: (number|string), originY: (number|string)}} The origin
  */
 export function originFor(block, isNarrow) {
-	const x = originValue(block, isNarrow, 'originX')
-	const y = originValue(block, isNarrow, 'originY')
+	const originValue = originReader(block, isNarrow)
+	const x = originValue('originX')
+	const y = originValue('originY')
 	return { originX: x ?? '20%', originY: y ?? '18%' }
 }
 
