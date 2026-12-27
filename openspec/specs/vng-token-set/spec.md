@@ -21,6 +21,7 @@ The system MUST provide a `css/tokens/vng.css` file containing VNG design tokens
 - AND all `--nldesign-*` semantic tokens are defined with VNG-specific values
 
 #### Scenario: VNG palette tokens are preserved
+@e2e exclude covered by tests/vitest/vngTokenSet.spec.js::defines the semantic tokens and the whole VNG palette as resolved hex values (vitest)
 - GIVEN the VNG token file is loaded
 - WHEN a developer inspects the CSS custom properties
 - THEN `--vng-color-*` tokens exist for the full VNG color palette (blue, red, green, orange, pink, gray shades)
@@ -30,6 +31,7 @@ The system MUST provide a `css/tokens/vng.css` file containing VNG design tokens
 The VNG token file MUST map the VNG color palette to all `--nldesign-*` semantic color tokens.
 
 #### Scenario: Primary colors use VNG blue
+@e2e exclude covered by tests/vitest/vngTokenSet.spec.js::uses VNG blue for the primary colours (vitest)
 - GIVEN the VNG token set is active
 - WHEN the primary color tokens are evaluated
 - THEN `--nldesign-color-primary` SHALL be `#004488` (vng.nl's link and button blue)
@@ -38,6 +40,7 @@ The VNG token file MUST map the VNG color palette to all `--nldesign-*` semantic
 - AND `--nldesign-color-primary-light` SHALL be a light blue from the VNG palette (`#e1f5fe`, vng.nl's light tint)
 
 #### Scenario: Status colors use VNG palette
+@e2e exclude covered by tests/vitest/vngTokenSet.spec.js::uses the VNG palette for the status colours (vitest)
 - GIVEN the VNG token set is active
 - WHEN status color tokens are evaluated
 - THEN `--nldesign-color-error` SHALL use VNG red (#d32f2f)
@@ -46,6 +49,7 @@ The VNG token file MUST map the VNG color palette to all `--nldesign-*` semantic
 - AND `--nldesign-color-focus` SHALL be VNG orange (#ef6c00)
 
 #### Scenario: Text colors use VNG values
+@e2e exclude covered by tests/vitest/vngTokenSet.spec.js::uses the VNG ink and a palette grey for text (vitest)
 - GIVEN the VNG token set is active
 - WHEN text color tokens are evaluated
 - THEN `--nldesign-color-text` SHALL be `#1a1a1a` (vng.nl's ink, VNG black-txt)
@@ -55,12 +59,14 @@ The VNG token file MUST map the VNG color palette to all `--nldesign-*` semantic
 The VNG token file MUST define typography tokens based on VNG's Avenir font family.
 
 #### Scenario: Font family is set to Avenir
+@e2e exclude covered by tests/vitest/vngTokenSet.spec.js::sets Avenir as the first font with a sans-serif fallback (vitest)
 - GIVEN the VNG token set is active
 - WHEN typography tokens are evaluated
 - THEN `--nldesign-font-family` (the font token the nldesign design system reads) SHALL include 'Avenir' as the primary font
 - AND a sans-serif fallback SHALL be specified
 
 #### Scenario: Font sizes follow VNG scale
+@e2e exclude covered by tests/vitest/vngTokenSet.spec.js::defines the VNG type scale (vitest)
 - GIVEN the VNG token set is active
 - WHEN font size tokens are evaluated
 - THEN the VNG typography scale SHALL be defined as `--tilburg-typography-font-size-*` (sm: 14px, md: 16px, lg: 20px, xl: 24px, 2xl: 32px, 3xl: 36px, 4xl: 48px)
@@ -77,6 +83,7 @@ The VNG token file MUST define spacing and border tokens derived from the VNG de
 - AND no `--nldesign-spacing-*` token is required: the nldesign token vocabulary has none, spacing reaches components through the component tokens
 
 #### Scenario: Border radius uses VNG values
+@e2e exclude covered by tests/vitest/vngTokenSet.spec.js::uses the VNG medium border radius (vitest)
 - GIVEN the VNG token set is active
 - WHEN border tokens are evaluated
 - THEN `--nldesign-border-radius` SHALL use VNG border-radius-md (8px)
@@ -85,6 +92,7 @@ The VNG token file MUST define spacing and border tokens derived from the VNG de
 The VNG token file MUST define header and background tokens using VNG colors.
 
 #### Scenario: Header is white with VNG dark text
+@e2e exclude covered by tests/vitest/vngTokenSet.spec.js::has a white header with dark text that reaches WCAG AA (vitest)
 - GIVEN the VNG token set is active
 - WHEN header tokens are evaluated
 - THEN `--nldesign-color-header-background` SHALL be `#ffffff` (VNG white header)
@@ -95,6 +103,7 @@ The VNG token file MUST define header and background tokens using VNG colors.
 The `token-sets.json` manifest MUST include an entry for VNG.
 
 #### Scenario: VNG appears in manifest
+@e2e exclude covered by tests/vitest/vngTokenSet.spec.js::is listed in the token set manifest with its name and a description (vitest)
 - GIVEN `token-sets.json` is read by TokenSetService
 - WHEN the available token sets are listed
 - THEN an entry with `"id": "vng"`, `"name": "VNG Vereniging Nederlandse Gemeenten"`, and a description SHALL exist
