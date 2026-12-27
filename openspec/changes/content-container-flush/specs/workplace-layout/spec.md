@@ -6,17 +6,23 @@ A token set MAY name `content_container: "flush"` in its `layout` block. While t
 
 #### Scenario: A fix lands everywhere
 
+@e2e exclude covered by the per-set vitest specs that read the shared sheet (tests/vitest/kvkCorners.spec.js, rijkshuisstijlTokenSet.spec.js) and tests/Unit/Service/LayoutOptionsServiceTest.php (the sheet is in each naming set's stylesheet list) (vitest, phpunit)
+
 - GIVEN the sets that name `content_container: "flush"`
 - WHEN a shared fix is made in `css/content-container-flush.css`
 - THEN every one of those sets shows it without a per-set copy
 
 #### Scenario: A set that does not ask keeps Nextcloud's card
 
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php, the expected stylesheet lists of the sets that do not name the option (phpunit)
+
 - GIVEN a set that does not name the option
 - WHEN a page renders with it
 - THEN `content-container-flush` is not among its layout stylesheets
 
 #### Scenario: The administrator's choice wins
+
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testTheAdministratorsContainerChoiceWinsOverTheSet (phpunit)
 
 - GIVEN a set that names `flush`
 - WHEN the administrator stores `content_container` as `default`

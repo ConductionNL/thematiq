@@ -46,24 +46,24 @@ final class LayoutOptionValues {
 	public const NAVIGATION_ACTIVE_STYLE_KEY = 'navigation_active_style';
 
 	/**
-	 * The app config key holding how the navigation's entries are drawn. A set declares it; there is no
-	 * administrator control for it.
+	 * The app config key holding how the navigation's entries are drawn. A set declares it; the settings
+	 * page has no control for it, but a stored value (occ) wins over the set.
 	 *
 	 * @var string
 	 */
 	public const NAVIGATION_ENTRY_STYLE_KEY = 'navigation_entry_style';
 
 	/**
-	 * The app config key holding how the surfaces' corners are drawn. A set declares it; there is no
-	 * administrator control for it.
+	 * The app config key holding how the surfaces' corners are drawn. A set declares it; the settings
+	 * page has no control for it, but a stored value (occ) wins over the set.
 	 *
 	 * @var string
 	 */
 	public const SURFACE_CORNERS_KEY = 'surface_corners';
 
 	/**
-	 * The app config key holding how the content container sits in the window. A set declares it; there
-	 * is no administrator control for it.
+	 * The app config key holding how the content container sits in the window. A set declares it; the settings
+	 * page has no control for it, but a stored value (occ) wins over the set.
 	 *
 	 * @var string
 	 */

@@ -10,6 +10,10 @@ Three sets draw their cards, tabs, widgets and content container without roundin
 - While it resolves to `square`, `css/surface-corners-square.css` loads with the layout sheets. It holds the radius tokens the three sets set the same way.
 - baarn, zuiddrecht and frankendesk name `square` and drop their copies. baarn and zuiddrecht keep only the app tile's radius, zuiddrecht also the NL Design token that outranks a plain `body`.
 
+## Cascade
+
+The conditional layout sheets are linked after the saved custom overrides, whereas the set's own file loads before them. A custom override of the corner radius tokens on these sets therefore no longer wins unless it is `!important`. This is accepted: the radii are the set's layout, not a theming value, and the administrator's choice is the stored `surface_corners` value.
+
 ## Impact
 
 No visual change intended for the three sets. Every other set is unchanged: the option is `default` for them.
