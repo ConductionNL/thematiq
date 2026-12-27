@@ -929,15 +929,6 @@ body {
 	:is(#content, #content-vue)
 	#app-navigation-vue
 	[data-testid='cn-nav-settings']
-	> :first-child {
-	margin: 0 !important;
-	padding: 0 !important;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
 	> :first-child
 	> .button-vue {
 	--nldesign-color-on-surface: var(--frankendesk-workplace-text);
@@ -960,17 +951,6 @@ body {
 	[data-testid='cn-nav-settings']
 	> :first-child
 	> .button-vue
-	.button-vue__wrapper {
-	justify-content: flex-start;
-	gap: 12px;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> :first-child
-	> .button-vue
 	:is(.button-vue__text, .button-vue__icon) {
 	margin: 0 !important;
 	padding: 0 !important;
@@ -985,8 +965,6 @@ body {
 	[data-testid='cn-nav-settings']
 	> :first-child
 	.button-vue__icon {
-	width: 20px !important;
-	min-width: 20px !important;
 	height: 20px !important;
 }
 
@@ -997,8 +975,6 @@ body {
 	> :first-child
 	.button-vue__icon
 	svg {
-	width: 20px !important;
-	height: 20px !important;
 	fill: currentcolor;
 }
 

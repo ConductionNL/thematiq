@@ -814,6 +814,10 @@
 				'navigation-active-rail',
 				layout.navigationActiveStyle === 'rail',
 			)
+			setConditionalLayer(
+				'navigation-entry-flat',
+				layout.navigationEntryStyle === 'flat',
+			)
 		}
 
 		/**
