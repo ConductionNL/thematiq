@@ -423,10 +423,19 @@
 }
 
 /* In the grid (board officeeu/FilesGrid) the toggle stands on the primary's
- * light tint, the same tint as a selected row and the selection head, as the
- * board draws the view that is switched on. */
+ * light tint (#EFF8FF), the same tint as a selected row and the selection
+ * head, as the board draws the view that is switched on. The set's own token
+ * is pinned, not --color-primary-element-light: as the pressed tertiary
+ * NcButton the toggle measured on the hover tint (#D1E9FF), so the button's
+ * pressed state wins over the plain variable. The hover keeps the soft wash. */
 :is(#content, #content-vue).app-files .app-content:has(.files-list--grid) .files-list__header-grid-button {
-	background-color: var(--color-primary-element-light);
+	background-color: var(--officeeu-color-blue-tint) !important;
+}
+
+:is(#content, #content-vue).app-files
+	.app-content:has(.files-list--grid)
+	.files-list__header-grid-button:hover {
+	background-color: var(--officeeu-files-wash, var(--officeeu-color-soft)) !important;
 }
 
 /* The selection head's actions (board officeeu/FilesTable, .oe-btn-3):
