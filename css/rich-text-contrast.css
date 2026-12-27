@@ -147,8 +147,21 @@
  * generated colour on a 10% tint of that same colour, which fails 1.4.3 for
  * every light hue (Talk participants "JB", "SP"). The letters read the main
  * text colour; the tint keeps telling avatars apart.
+ *
+ * This file loads for every design system, and the token sets define
+ * --nldesign-color-primary-text whatever the system, so the primary-plate
+ * colour cannot live here: on summer-breeze or high-contrast the plate stays
+ * the light tint and white letters would fail again. The nldesign system,
+ * which paints the plate primary, sets the letters itself (element-overrides.css,
+ * USER AVATAR).
  */
 .avatardiv .avatardiv__initials-wrapper .avatardiv__initials {
+	color: var(--color-main-text) !important;
+}
+
+/* The Contacts details header paints its own tint behind the letters, not the
+   nldesign primary plate, so it keeps the main text there too. */
+.avatardiv.contact-header-avatar__photo .avatardiv__initials-wrapper .avatardiv__initials {
 	color: var(--color-main-text) !important;
 }
 

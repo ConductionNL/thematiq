@@ -6,4 +6,4 @@
 - [x] 1.4 The admin layout panel offers `dark` (js/admin-layout-panel.js, js/admin.js preview)
 - [x] 1.5 PHPUnit (LayoutOptionsServiceTest)
 - [x] 2.1 The officeeu set names `workplace_layout: light` and `header_style: dark`; the officeeu-token-set requirement allows exactly that
-- [ ] 2.2 Render check on the Office EU demo (:8820): readable lockup, light search field, name and role on the navy bar (coordinator, laptop)
+- [ ] 2.2 Render check on the Office EU demo (:8820): readable lockup, light search field, name and role on the navy bar (coordinator, laptop) (manual render check, left open when the change was archived)

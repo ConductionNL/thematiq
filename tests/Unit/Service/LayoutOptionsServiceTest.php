@@ -387,7 +387,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * everything else is the default.
 	 *
 	 * @spec openspec/specs/officeeu-token-set/spec.md#requirement-the-tag-line-runs-along-the-top-of-the-navy-bar
-	 * @spec openspec/changes/header-style-dark/specs/officeeu-token-set/spec.md#requirement-the-tag-line-runs-along-the-top-of-the-navy-bar
+	 * @spec openspec/specs/officeeu-token-set/spec.md#requirement-the-tag-line-runs-along-the-top-of-the-navy-bar
 	 *
 	 * @return void
 	 */
@@ -842,7 +842,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * with its own differences right after it; with the default layout
 	 * neither loads, and no shipped set names it yet.
 	 *
-	 * @spec openspec/changes/header-style-dark/specs/workplace-layout/spec.md#requirement-the-workplace-header-styles-load-the-workplace-bar
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-styles-load-the-workplace-bar
 	 *
 	 * @return void
 	 */
