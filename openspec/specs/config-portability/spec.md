@@ -178,6 +178,8 @@ With the form field `dryRun=1` it MUST run phase 1 only and answer with what app
 
 #### Scenario: Bundle download
 
+@e2e exclude covered by tests/Unit/Controller/ConfigBundleControllerTest.php::testExportReturnsAttachmentWithBundleBody (phpunit)
+
 - GIVEN an admin clicks Download in the Configuration block
 - WHEN `GET /settings/config/export` responds
 - THEN the response MUST carry Content-Disposition `attachment; filename="nldesign-config.json"`
@@ -185,12 +187,16 @@ With the form field `dryRun=1` it MUST run phase 1 only and answer with what app
 
 #### Scenario: Upload of an invalid bundle reports and refuses
 
+@e2e exclude covered by tests/Unit/Controller/ConfigBundleControllerTest.php::testImportValidationFailureReturns400WithErrorsAndLogsNothing (phpunit)
+
 - GIVEN an admin uploads a bundle with a hard validation error
 - WHEN `POST /settings/config/import` responds
 - THEN the status MUST be 400 with the per-section error listing in the JSON body
 - AND no configuration MUST have changed
 
 #### Scenario: Endpoints are admin-only
+
+@e2e exclude covered by tests/Unit/Controller/ConfigBundleControllerTest.php::testBothEndpointsAreAdminOnly (phpunit)
 
 - GIVEN an unauthenticated caller or a non-admin user
 - WHEN either `/settings/config/*` endpoint is called
