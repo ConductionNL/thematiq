@@ -305,8 +305,38 @@
 		"reason": "The Office EU FilesGrid and FilesList boards draw a folder shared with a person or a group as the plain folder. Other sets keep Nextcloud's person overlay, so a shared rule would change them (hydra#946)."
 	},
 	{
+		"selector": ":is(#content, #content-vue).app-files .app-content:has(.files-list--grid) .files-list__header-grid-button",
+		"set": "officeeu",
+		"reason": "The Office EU FilesGrid board draws the view toggle on the primary's light tint (the selected row's tint) while the grid is the view that is on; the FilesList board draws it bare. Other sets keep Nextcloud's toggle, so a shared rule would change them (hydra#946)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .app-content:has(.files-list--grid) .files-list__header-grid-button:hover",
+		"set": "officeeu",
+		"reason": "Under the pointer the grid's switched-on view toggle keeps the soft wash the FilesList board draws for every toggle hover; without this the pinned light tint of the rule above would hide the hover. Other sets keep Nextcloud's toggle (hydra#946)."
+	},
+	{
 		"selector": ".v-popper__popper li[data-cy-upload-picker-menu-entry] > .action-button",
 		"set": "officeeu",
 		"reason": "Office EU's FilesNew board draws the Nieuw menu's entries as rows with 8px corners, 10px in from each side, in the set's text colour. Other sets keep Nextcloud's square, edge-to-edge entries, so a shared rule would change them (hydra#947)."
+	},
+	{
+		"selector": ".v-popper__popper li[data-cy-upload-picker-menu-entry] > .action-button:is(:hover, :focus)",
+		"set": "officeeu",
+		"reason": "Office EU's FilesNew board draws the Nieuw menu entry that has focus when the menu opens on the set's soft wash in the darker ink. Other sets keep Nextcloud's own hover and focus, so a shared rule would change them (hydra#947)."
+	},
+	{
+		"selector": ".v-popper__popper:has(li[data-cy-upload-picker-menu-entry]) .v-popper__inner",
+		"set": "officeeu",
+		"reason": "Office EU's FilesNew board draws the Nieuw menu as a 272px card whose captions start 15px in and 19px down; Nextcloud indents the caption 24px and pads it 10px from the top. Other sets keep Nextcloud's menu, so a shared rule would change them (hydra#947)."
+	},
+	{
+		"selector": ".v-popper__popper:has(li[data-cy-upload-picker-menu-entry]) li.app-navigation-caption",
+		"set": "officeeu",
+		"reason": "Office EU's FilesNew board draws the Nieuw menu as a 272px card whose captions start 15px in and 19px down; Nextcloud indents the caption 24px and pads it 10px from the top. Other sets keep Nextcloud's menu, so a shared rule would change them (hydra#947)."
+	},
+	{
+		"selector": ".v-popper__popper:has(li[data-cy-upload-picker-menu-entry]) li.app-navigation-caption:first-child",
+		"set": "officeeu",
+		"reason": "Office EU's FilesNew board draws the Nieuw menu as a 272px card whose captions start 15px in and 19px down; Nextcloud indents the caption 24px and pads it 10px from the top. Other sets keep Nextcloud's menu, so a shared rule would change them (hydra#947)."
 	}
 ]

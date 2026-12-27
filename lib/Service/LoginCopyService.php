@@ -127,6 +127,17 @@ class LoginCopyService {
 	public const MAX_LENGTH = CopyValues::MAX_LENGTH;
 
 	/**
+	 * The login card's own words, in English, keyed by their camel-case label.
+	 *
+	 * @var array<string, string>
+	 */
+	private const CARD_LABEL_SOURCES = [
+		'passwordLabel' => 'Password',
+		'rememberLabel' => 'Remember me',
+		'deviceLabel' => 'Log in with a device',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PageCopySources $sources The config, the design systems, the initial state and the language factory.
@@ -185,8 +196,7 @@ class LoginCopyService {
 		}
 
 		try {
-			$tokenSet = $this->groupTheming->resolveTokenSetForRequest(appBrandSet: null);
-			if ($this->layoutOptions->workplaceLayout(tokenSet: $tokenSet) === LayoutOptionsService::LAYOUT_LIGHT) {
+			if ($this->isLightWorkplace(groupTheming: $this->groupTheming, layoutOptions: $this->layoutOptions) === true) {
 				$this->emitGuestFooterScript();
 			}
 		} catch (Throwable $e) {
@@ -196,6 +206,22 @@ class LoginCopyService {
 			);
 		}
 	}//end injectGuestFooter()
+
+	/**
+	 * Whether the token set this request resolves to uses the light workplace layout.
+	 *
+	 * @param GroupThemingService  $groupTheming  Resolves the request's token set.
+	 * @param LayoutOptionsService $layoutOptions Resolves that set's layout.
+	 *
+	 * @return bool True for the light workplace.
+	 *
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-joins-the-guest-footer-with-a-middle-dot
+	 */
+	private function isLightWorkplace(GroupThemingService $groupTheming, LayoutOptionsService $layoutOptions): bool {
+		$tokenSet = $groupTheming->resolveTokenSetForRequest(appBrandSet: null);
+
+		return $layoutOptions->workplaceLayout(tokenSet: $tokenSet) === LayoutOptionsService::LAYOUT_LIGHT;
+	}//end isLightWorkplace()
 
 	/**
 	 * The copy for a page rendered with this token set, in this language.
@@ -458,13 +484,8 @@ class LoginCopyService {
 	 */
 	private function cardDefaults(IL10N $l10n): array {
 		$english = str_starts_with(haystack: strtolower($l10n->getLanguageCode()), needle: 'en');
-		$sources = [
-			'passwordLabel' => 'Password',
-			'rememberLabel' => 'Remember me',
-			'deviceLabel' => 'Log in with a device',
-		];
 		$labels = [];
-		foreach ($sources as $key => $source) {
+		foreach (self::CARD_LABEL_SOURCES as $key => $source) {
 			$translated = $l10n->t($source);
 			if ($english === true || $translated !== $source) {
 				$labels[$key] = $translated;

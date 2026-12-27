@@ -373,13 +373,14 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 						|| entry.layout.header_style !== undefined
 						|| entry.layout.brand_stripe_edge !== undefined
 						|| entry.layout.workplace_bar_logo !== undefined
-						|| entry.layout.page_watermark !== undefined),
+						|| entry.layout.page_watermark !== undefined
+						|| entry.layout.navigation_entry_style !== undefined),
 			)
 			.map((entry) => [entry.id, entry.layout])
 		expect(naming).toEqual([
 			[
 				'rijkshuisstijl',
-				{ workplace_layout: 'light', header_style: 'workplace' },
+				{ workplace_layout: 'light', header_style: 'workplace', navigation_entry_style: 'flat' },
 			],
 			[
 				'frankendesk',
@@ -390,6 +391,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					navigation_active_style: 'rail',
 					header_style: 'hairline',
 					page_watermark: '1',
+					navigation_entry_style: 'flat',
 				},
 			],
 			[
@@ -410,6 +412,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					navigation_active_style: 'soft',
 					brand_stripe_placement: 'login',
 					header_style: 'workplace',
+					navigation_entry_style: 'flat',
 				},
 			],
 			[
@@ -433,6 +436,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					navigation_active_style: 'soft',
 					header_style: 'workplace',
 					workplace_bar_logo: 'wordmark',
+					navigation_entry_style: 'flat',
 				},
 			],
 			[

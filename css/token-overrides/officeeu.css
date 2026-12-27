@@ -279,6 +279,7 @@
 	.files-list__row-head--selected
 	th {
 	font-size: 14px;
+	line-height: 1.2;
 	letter-spacing: 0;
 	text-transform: none;
 }
@@ -297,6 +298,9 @@
 }
 
 :is(#content, #content-vue).app-files .files-list__thead .files-list__selected {
+	/* The boards start "3 geselecteerd" 56px into the table, 15px further
+	 * than Nextcloud's checkbox column leaves it. */
+	padding-inline-start: 15px;
 	padding-inline-end: 12px;
 	color: var(--officeeu-color-navy);
 	font-weight: 600;
@@ -350,6 +354,10 @@
 	border-radius: 8px;
 	background-color: transparent;
 	color: var(--officeeu-files-toggle-ink, var(--officeeu-color-text));
+	min-width: 44px;
+	min-height: 44px;
+	width: 44px;
+	height: 44px;
 }
 
 :is(#content, #content-vue).app-files .files-list__header-grid-button:hover {
@@ -363,6 +371,46 @@
 	padding-inline: 10px;
 	border-radius: 8px;
 	color: var(--officeeu-color-text);
+}
+
+/* The entry that has focus when the menu opens, or the pointer, sits on the
+ * soft wash in the darker ink, as the first entry does on board FilesNew. */
+.v-popper__popper li[data-cy-upload-picker-menu-entry] > .action-button:is(:hover, :focus) {
+	background-color: var(--officeeu-color-soft);
+	color: var(--officeeu-color-ink);
+}
+
+/* The Nieuw menu's card is 272px wide and its captions start 15px in and 19px
+ * down (board FilesNew); Nextcloud indents the caption 24px and pads it 10px
+ * from the top with a rule that outranks a plain one. */
+.v-popper__popper:has(li[data-cy-upload-picker-menu-entry]) .v-popper__inner {
+	box-sizing: border-box;
+	min-width: 272px;
+}
+
+.v-popper__popper:has(li[data-cy-upload-picker-menu-entry]) li.app-navigation-caption {
+	margin-inline: 0;
+	padding-inline-start: 8px !important;
+}
+
+.v-popper__popper:has(li[data-cy-upload-picker-menu-entry]) li.app-navigation-caption:first-child {
+	padding-top: 2px !important;
+}
+
+/* In the grid (board officeeu/FilesGrid) the toggle stands on the primary's
+ * light tint (#EFF8FF), the same tint as a selected row and the selection
+ * head, as the board draws the view that is switched on. The set's own token
+ * is pinned, not --color-primary-element-light: as the pressed tertiary
+ * NcButton the toggle measured on the hover tint (#D1E9FF), so the button's
+ * pressed state wins over the plain variable. The hover keeps the soft wash. */
+:is(#content, #content-vue).app-files .app-content:has(.files-list--grid) .files-list__header-grid-button {
+	background-color: var(--officeeu-color-blue-tint) !important;
+}
+
+:is(#content, #content-vue).app-files
+	.app-content:has(.files-list--grid)
+	.files-list__header-grid-button:hover {
+	background-color: var(--officeeu-files-wash, var(--officeeu-color-soft)) !important;
 }
 
 /* The selection head's actions (board officeeu/FilesTable, .oe-btn-3):
