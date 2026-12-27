@@ -831,14 +831,13 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * extends one, so a parent edit regenerates the child. A set without a parent keeps the
 	 * hash of its own file, so existing dark files stay fresh.
 	 *
-	 * @param string $appPath The app root.
 	 * @param string $setId The token set id.
 	 * @param string $tokenCss The set's own light stylesheet.
 	 *
 	 * @return string The `sha256:` hash.
 	 */
-	private function sourceHash(string $appPath, string $setId, string $tokenCss): string {
-		$chain = $this->chainOf(appPath: $appPath, setId: $setId);
+	private function sourceHash(string $setId, string $tokenCss): string {
+		$chain = $this->chainOf(appPath: $this->appManager->getAppPath('thematiq'), setId: $setId);
 		if (count($chain) === 1) {
 			return 'sha256:' . hash(algo: 'sha256', data: $tokenCss);
 		}
@@ -931,7 +930,6 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * resolution {@see ShippedTokenSetAuditService::resolveDeclarations()}
 	 * (and the preview service) already use.
 	 *
-	 * @param string $appPath The app root path.
 	 * @param string $setId The token set id.
 	 * @param array<string, mixed> $theming The set's theming metadata (for the background fallback).
 	 *
@@ -939,7 +937,8 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	private function resolveLightDeclarations(string $appPath, string $setId, array $theming = []): array {
+	private function resolveLightDeclarations(string $setId, array $theming = []): array {
+		$appPath      = $this->appManager->getAppPath('thematiq');
 		$declarations = $this->parser->parseFile(filePath: $appPath . '/css/systems/nldesign/defaults.css');
 
 		// A set that extends another builds on its ancestors' light tokens, root first,
@@ -2012,7 +2011,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 
 		$repaired = $this->repairedDarkPalette(run: $run, merged: $this->mergedDarkPalette(run: $run));
 
-		$sourceHash = $this->sourceHash(appPath: $appPath, setId: $setId, tokenCss: $tokenCss);
+		$sourceHash = $this->sourceHash(setId: $setId, tokenCss: $tokenCss);
 		$css = $this->renderDarkCss(setId: $setId, declarations: $repaired['declarations'], sourceHash: $sourceHash);
 
 		return ['css' => $css, 'warnings' => $repaired['warnings']];
@@ -2046,7 +2045,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * @return array<string, mixed> The run: meta, light, derived and overrides.
 	 */
 	private function buildDarkRun(string $appPath, string $setId, array $meta): array {
-		$light = $this->resolveLightDeclarations(appPath: $appPath, setId: $setId, theming: $meta['theming']);
+		$light = $this->resolveLightDeclarations(setId: $setId, theming: $meta['theming']);
 		$derived = $this->withDarkWorkspace(
 			light: $light,
 			derived: $this->deriveDarkDeclarations(lightDeclarations: $light),
@@ -2500,7 +2499,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			return ['written' => false, 'skipped' => true, 'reason' => 'source-missing', 'warnings' => []];
 		}
 
-		$sourceHash = $this->sourceHash(appPath: $this->appManager->getAppPath('thematiq'), setId: $setId, tokenCss: $tokenCss);
+		$sourceHash = $this->sourceHash(setId: $setId, tokenCss: $tokenCss);
 		if ($force === false && $this->isFresh(darkCss: $this->store->read(name: 'css/tokens/dark/' . $setId . '.css'), sourceHash: $sourceHash) === true) {
 			return ['written' => false, 'skipped' => true, 'reason' => 'fresh', 'warnings' => []];
 		}
