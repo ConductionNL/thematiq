@@ -313,6 +313,7 @@ describe('baarn: the manifest entry', () => {
 			workplace_bar_logo: 'wordmark',
 			navigation_entry_style: 'flat',
 			surface_corners: 'square',
+			content_container: 'flush',
 		})
 	})
 })

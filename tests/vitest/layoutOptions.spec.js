@@ -375,7 +375,8 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 						|| entry.layout.workplace_bar_logo !== undefined
 						|| entry.layout.page_watermark !== undefined
 						|| entry.layout.navigation_entry_style !== undefined
-						|| entry.layout.surface_corners !== undefined),
+						|| entry.layout.surface_corners !== undefined
+						|| entry.layout.content_container !== undefined),
 			)
 			.map((entry) => [entry.id, entry.layout])
 		expect(naming).toEqual([
@@ -385,6 +386,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					workplace_layout: 'light',
 					header_style: 'workplace',
 					navigation_entry_style: 'flat',
+					content_container: 'flush',
 				},
 			],
 			[
@@ -420,6 +422,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					header_style: 'workplace',
 					navigation_entry_style: 'flat',
 					surface_corners: 'square',
+					content_container: 'flush',
 				},
 			],
 			[
@@ -432,6 +435,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					workplace_bar_logo: 'wordmark',
 					navigation_width: 264,
 					page_watermark: '1',
+					content_container: 'flush',
 				},
 			],
 			[
@@ -445,6 +449,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					workplace_bar_logo: 'wordmark',
 					navigation_entry_style: 'flat',
 					surface_corners: 'square',
+					content_container: 'flush',
 				},
 			],
 			[

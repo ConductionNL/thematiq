@@ -388,6 +388,7 @@ describe('the Rijkshuisstijl override layer', () => {
 			workplace_layout: 'light',
 			header_style: 'workplace',
 			navigation_entry_style: 'flat',
+			content_container: 'flush',
 		})
 		const flags = rules.find((rule) => rule.selector === 'html')
 		expect(flags.body).toContain('--thematiq-quick-add-labelled: 1')
@@ -644,9 +645,12 @@ describe('the Rijkshuisstijl override layer', () => {
 	})
 
 	it("runs the start page flush under the bar: no page margin, no rounded page, a 24px lintblauw section heading in launchpad's own bold", () => {
-		const page = rules.find((rule) => rule.selector === 'body:not(#body-login)')
-		expect(page.body).toMatch(/--body-container-margin:\s*0px;/)
-		expect(page.body).toMatch(/--body-container-radius:\s*0px;/)
+		// The page margin and radius come from css/content-container-flush.css (content_container: flush).
+		expect(
+			JSON.parse(read('token-sets.json')).find(
+				(set) => set.id === 'rijkshuisstijl',
+			).layout.content_container,
+		).toBe('flush')
 		const heading = rules.find(
 			(rule) =>
 				rule.selector

@@ -62,6 +62,14 @@ final class LayoutOptionValues {
 	public const SURFACE_CORNERS_KEY = 'surface_corners';
 
 	/**
+	 * The app config key holding how the content container sits in the window. A set declares it; there
+	 * is no administrator control for it.
+	 *
+	 * @var string
+	 */
+	public const CONTENT_CONTAINER_KEY = 'content_container';
+
+	/**
 	 * The app config key holding where the brand stripe is drawn.
 	 *
 	 * @var string
@@ -170,6 +178,21 @@ final class LayoutOptionValues {
 	 * @var string
 	 */
 	public const CORNERS_SQUARE = 'square';
+
+	/**
+	 * The content container as Nextcloud draws it, a card in from the window with rounded corners.
+	 *
+	 * @var string
+	 */
+	public const CONTAINER_DEFAULT = 'default';
+
+	/**
+	 * The content container flush with the window, no margin and no rounding. The shared rules are in
+	 * `css/content-container-flush.css`.
+	 *
+	 * @var string
+	 */
+	public const CONTAINER_FLUSH = 'flush';
 
 	/**
 	 * The stripe on the top bar and along the top of the login card: how it
@@ -302,6 +325,7 @@ final class LayoutOptionValues {
 		self::NAVIGATION_ACTIVE_STYLE_KEY => [self::ACTIVE_STYLE_DEFAULT, self::ACTIVE_STYLE_SOFT, self::ACTIVE_STYLE_RAIL],
 		self::NAVIGATION_ENTRY_STYLE_KEY => [self::ENTRY_STYLE_DEFAULT, self::ENTRY_STYLE_FLAT],
 		self::SURFACE_CORNERS_KEY => [self::CORNERS_DEFAULT, self::CORNERS_SQUARE],
+		self::CONTENT_CONTAINER_KEY => [self::CONTAINER_DEFAULT, self::CONTAINER_FLUSH],
 		self::BRAND_STRIPE_PLACEMENT_KEY => [self::PLACEMENT_HEADER_AND_LOGIN, self::PLACEMENT_HEADER, self::PLACEMENT_LOGIN],
 		self::BRAND_STRIPE_EDGE_KEY => [self::EDGE_BOTTOM, self::EDGE_TOP],
 		self::LOGIN_WATERMARK_KEY => ['1', '0'],
@@ -328,6 +352,7 @@ final class LayoutOptionValues {
 		self::PAGE_WATERMARK_KEY => '0',
 		self::NAVIGATION_ENTRY_STYLE_KEY => self::ENTRY_STYLE_DEFAULT,
 		self::SURFACE_CORNERS_KEY => self::CORNERS_DEFAULT,
+		self::CONTENT_CONTAINER_KEY => self::CONTAINER_DEFAULT,
 	];
 
 	/**

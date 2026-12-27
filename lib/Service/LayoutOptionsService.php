@@ -397,7 +397,8 @@ class LayoutOptionsService {
 	 *     workplaceBarLogo: string,
 	 *     pageWatermark: bool,
 	 *     navigationEntryStyle: string,
-	 *     surfaceCorners: string
+	 *     surfaceCorners: string,
+	 *     contentContainer: string
 	 * } The resolved options.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-layout-defaults
@@ -417,6 +418,7 @@ class LayoutOptionsService {
 			'pageWatermark' => ($this->resolve(key: LayoutOptionValues::PAGE_WATERMARK_KEY, tokenSet: $tokenSet) === '1'),
 			'navigationEntryStyle' => $this->resolve(key: LayoutOptionValues::NAVIGATION_ENTRY_STYLE_KEY, tokenSet: $tokenSet),
 			'surfaceCorners' => $this->resolve(key: LayoutOptionValues::SURFACE_CORNERS_KEY, tokenSet: $tokenSet),
+			'contentContainer' => $this->resolve(key: LayoutOptionValues::CONTENT_CONTAINER_KEY, tokenSet: $tokenSet),
 		];
 	}//end resolved()
 

@@ -163,6 +163,7 @@ class LayoutControllerTest extends TestCase {
 					'pageWatermark' => false,
 					'navigationEntryStyle' => 'default',
 					'surfaceCorners' => 'default',
+					'contentContainer' => 'default',
 				],
 			],
 			actual: $response->getData()
@@ -200,6 +201,7 @@ class LayoutControllerTest extends TestCase {
 				'pageWatermark' => false,
 				'navigationEntryStyle' => 'default',
 				'surfaceCorners' => 'default',
+				'contentContainer' => 'default',
 			],
 			actual: $response->getData()['resolved']
 		);
@@ -251,6 +253,7 @@ class LayoutControllerTest extends TestCase {
 				'pageWatermark' => false,
 				'navigationEntryStyle' => 'default',
 				'surfaceCorners' => 'default',
+				'contentContainer' => 'default',
 			],
 			actual: $response->getData()['resolved']
 		);

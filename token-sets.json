@@ -31,7 +31,8 @@
 		"layout": {
 			"workplace_layout": "light",
 			"header_style": "workplace",
-			"navigation_entry_style": "flat"
+			"navigation_entry_style": "flat",
+			"content_container": "flush"
 		},
 		"login": {
 			"title": {
@@ -1566,7 +1567,8 @@
 			"brand_stripe_placement": "login",
 			"header_style": "workplace",
 			"navigation_entry_style": "flat",
-			"surface_corners": "square"
+			"surface_corners": "square",
+			"content_container": "flush"
 		},
 		"login": {
 			"title": {
@@ -2063,7 +2065,8 @@
 			"brand_stripe_edge": "top",
 			"workplace_bar_logo": "wordmark",
 			"navigation_width": 264,
-			"page_watermark": "1"
+			"page_watermark": "1",
+			"content_container": "flush"
 		},
 		"app_menu": {
 			"groups": [
@@ -2472,7 +2475,8 @@
 			"header_style": "workplace",
 			"workplace_bar_logo": "wordmark",
 			"navigation_entry_style": "flat",
-			"surface_corners": "square"
+			"surface_corners": "square",
+			"content_container": "flush"
 		},
 		"login": {
 			"title": {

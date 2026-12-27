@@ -1,0 +1,15 @@
+/* SPDX-License-Identifier: EUPL-1.2
+   SPDX-FileCopyrightText: 2026 Conduction B.V.
+
+   The content container flush with the window (`content_container` =
+   `flush`): Nextcloud draws the page as a card in from the window with
+   rounded corners; the workplace has no floating page, the navigation and
+   the workspace run flush to the window under the top bar.
+
+   Loaded only for that option (LayoutStylesheets::contentContainerStylesheets()),
+   so a set that keeps Nextcloud's card is unchanged. A set that sizes the
+   body from these tokens keeps its own --body-height. */
+body:not(#body-login) {
+	--body-container-margin: 0px;
+	--body-container-radius: 0px;
+}

@@ -159,6 +159,7 @@ final class LayoutStylesheets {
 			$this->brandStripeStylesheets(resolved: $resolved),
 			$this->navigationStylesheets(resolved: $resolved),
 			$this->surfaceCornersStylesheets(resolved: $resolved),
+			$this->contentContainerStylesheets(resolved: $resolved),
 			$this->pageWatermarkStylesheets(resolved: $resolved)
 		);
 	}//end forOptions()
@@ -287,6 +288,21 @@ final class LayoutStylesheets {
 
 		return ['surface-corners-square'];
 	}//end surfaceCornersStylesheets()
+
+	/**
+	 * The stylesheet of the flush content container, while the set declares it.
+	 *
+	 * @param array<string, mixed> $resolved The resolved options.
+	 *
+	 * @return array<int, string> `content-container-flush`, or none.
+	 */
+	private function contentContainerStylesheets(array $resolved): array {
+		if (($resolved['contentContainer'] ?? null) !== LayoutOptionValues::CONTAINER_FLUSH) {
+			return [];
+		}
+
+		return ['content-container-flush'];
+	}//end contentContainerStylesheets()
 
 	/**
 	 * The stylesheets of the navigation width, the active style and the flat entry style.

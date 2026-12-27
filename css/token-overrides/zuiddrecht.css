@@ -313,8 +313,6 @@ body .cn-walkthrough--board {
  * card 8px in from the window with rounded corners; here that margin and
  * that radius are 0. */
 body:not(#body-login) {
-	--body-container-margin: 0px;
-	--body-container-radius: 0px;
 	--body-height: calc(
 		100% - env(safe-area-inset-bottom) - var(--header-height) -
 			var(--body-container-margin)

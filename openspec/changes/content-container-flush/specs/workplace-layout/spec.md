@@ -1,0 +1,23 @@
+## ADDED Requirements
+
+### Requirement: A flush content container comes from one shared sheet
+
+A token set MAY name `content_container: "flush"` in its `layout` block. While the option resolves to `flush`, the content container's margin and radius MUST be zero through one shared stylesheet. A set keeps only values that are its own, never a copy of the shared block.
+
+#### Scenario: A fix lands everywhere
+
+- GIVEN the sets that name `content_container: "flush"`
+- WHEN a shared fix is made in `css/content-container-flush.css`
+- THEN every one of those sets shows it without a per-set copy
+
+#### Scenario: A set that does not ask keeps Nextcloud's card
+
+- GIVEN a set that does not name the option
+- WHEN a page renders with it
+- THEN `content-container-flush` is not among its layout stylesheets
+
+#### Scenario: The administrator's choice wins
+
+- GIVEN a set that names `flush`
+- WHEN the administrator stores `content_container` as `default`
+- THEN the shared sheet is not loaded for that set

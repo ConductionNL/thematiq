@@ -317,6 +317,7 @@ describe('zuiddrecht: the manifest entry', () => {
 			header_style: 'workplace',
 			navigation_entry_style: 'flat',
 			surface_corners: 'square',
+			content_container: 'flush',
 		})
 	})
 })

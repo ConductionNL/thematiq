@@ -2016,6 +2016,7 @@ class CssInjectionServiceTest extends TestCase {
 				'pageWatermark' => false,
 				'navigationEntryStyle' => 'default',
 				'surfaceCorners' => 'default',
+				'contentContainer' => 'default',
 			],
 			actual: $manifest['layout']
 		);

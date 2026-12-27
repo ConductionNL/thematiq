@@ -119,9 +119,14 @@ describe('the KVK corners', () => {
 	})
 
 	it('runs the content area flush and square', () => {
-		const page = block('body:not(#body-login)')
-		expect(page).toMatch(/--body-container-margin: 0px;/)
-		expect(page).toMatch(/--body-container-radius: 0px;/)
+		// The margin and radius come from css/content-container-flush.css, which kvk names.
+		const flush = read('css/content-container-flush.css')
+		expect(flush).toMatch(/--body-container-margin: 0px;/)
+		expect(flush).toMatch(/--body-container-radius: 0px;/)
+		expect(
+			JSON.parse(read('token-sets.json')).find((set) => set.id === 'kvk')
+				.layout.content_container,
+		).toBe('flush')
 	})
 
 	it('gives the board look 4px controls and square cards', () => {
