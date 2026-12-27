@@ -338,6 +338,26 @@ describe('zuiddrecht: the palette', () => {
 		expect(LIGHT['--nldesign-component-navigation-badge-color']).toBe('#234A78')
 	})
 
+	it("draws a neutral status pill in the boards' grey tint with grey text, readable, through the status-badge scope", () => {
+		expect(
+			LIGHT['--nldesign-component-status-badge-neutral-background-color'],
+		).toBe('#F0F1F3')
+		expect(LIGHT['--nldesign-component-status-badge-neutral-color']).toBe(
+			'#3D4047',
+		)
+		expect(ratio('#3D4047', '#F0F1F3')).toBeGreaterThanOrEqual(4.5)
+
+		// The badge scope reads exactly these two tokens for the pill's fill
+		// and text, and keeps its own fallback when a set declares neither.
+		const scope = read('css/component-scopes.css')
+		expect(scope).toMatch(
+			/--color-background-dark:\s*var\(\s*--nldesign-component-status-badge-neutral-background-color,\s*var\(--thematiq-global-color-background-dark\)/,
+		)
+		expect(scope).toMatch(
+			/--color-main-text:\s*var\(\s*--nldesign-component-status-badge-neutral-color,\s*var\(--thematiq-global-color-main-text\)/,
+		)
+	})
+
 	it("draws a site card's line in the boards' grey, and a dark one in both dark scopes", () => {
 		expect(LIGHT['--nldesign-website-card-border-color']).toBe('#D3D8DF')
 		for (const scope of [GENERATED.media, GENERATED.explicit]) {
