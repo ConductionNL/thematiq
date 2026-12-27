@@ -306,6 +306,7 @@ The app MUST provide an admin-only API endpoint that validates and applies themi
 - AND no changes MUST be applied (neither colors nor images)
 
 #### Scenario: Non-admin access denied
+@e2e exclude covered by tests/Unit/AppInfo/ThemingSyncRoutesTest.php::testBothThemingMethodsAreAdminOnly (the update method carries the admin-setting attribute, which is what makes Nextcloud refuse a non-admin) (phpunit)
 - GIVEN a non-admin user is authenticated
 - WHEN `POST /apps/nldesign/settings/theming` is called
 - THEN the request MUST be rejected by the `@AuthorizedAdminSetting(settings=OCA\Thematiq\Settings\Admin)` annotation
@@ -432,14 +433,17 @@ theming metadata, allowing the admin to review and approve theming changes.
 The theming sync endpoints MUST be registered in the app's route configuration.
 
 #### Scenario: GET theming route
+@e2e exclude covered by tests/Unit/AppInfo/ThemingSyncRoutesTest.php::testTheThemingUrlMapsGetAndPostToTheirMethods (GET /settings/theming maps to settings#getThemingValues) (phpunit)
 - GIVEN the routes configuration
 - THEN `GET /settings/theming` MUST be mapped to `settings#getThemingValues`
 
 #### Scenario: POST theming route
+@e2e exclude covered by tests/Unit/AppInfo/ThemingSyncRoutesTest.php::testTheThemingUrlMapsGetAndPostToTheirMethods (POST /settings/theming maps to settings#updateThemingValues) (phpunit)
 - GIVEN the routes configuration
 - THEN `POST /settings/theming` MUST be mapped to `settings#updateThemingValues`
 
 #### Scenario: Both routes admin-only
+@e2e exclude covered by tests/Unit/AppInfo/ThemingSyncRoutesTest.php::testBothThemingMethodsAreAdminOnly (both methods carry the AuthorizedAdminSetting attribute for the Admin section) (phpunit)
 - GIVEN both theming routes
 - THEN both corresponding controller methods MUST have `@AuthorizedAdminSetting` annotations
 
