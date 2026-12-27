@@ -376,12 +376,16 @@ theming metadata, allowing the admin to review and approve theming changes.
 
 #### Scenario: Dialog shown for token set with theming metadata
 
+@e2e exclude Covered by tests/vitest/admin-core-theming-follows.spec.js (vitest: choosing a different set from the dropdown saves it, repaints the preview and opens the theming sync dialog). The rendering is a jsdom page with the server replies faked, not a real browser.
+
 - GIVEN the admin selects a token set that has a `theming` object
 - WHEN the token set selection is saved
 - THEN the JavaScript MUST call `checkAndShowThemingDialog()`
 - AND a modal dialog MUST appear showing the proposed theming changes
 
 #### Scenario: Dialog shows color comparison
+
+@e2e exclude Covered by tests/vitest/themingUpdateDialogTable.spec.js (vitest: the dialog lists each differing setting with its current and proposed value, here primary and background colour). The visual swatches are not asserted.
 
 - GIVEN the theming dialog opens
 - WHEN the current theming values differ from the token set's proposed values
@@ -413,6 +417,8 @@ theming metadata, allowing the admin to review and approve theming changes.
 - AND the token set MUST be applied without further prompts
 
 #### Scenario: Admin confirms theming sync
+
+@e2e exclude Covered by tests/vitest/admin-core-theming-follows.spec.js (vitest: Update theme posts the differing values, refreshes core theming in place and reports it). That Nextcloud's own theming changes is the server's part and is faked there.
 
 - GIVEN the theming dialog is shown
 - WHEN the admin clicks the confirm/apply button
