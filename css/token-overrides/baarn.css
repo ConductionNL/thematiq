@@ -322,10 +322,6 @@ body:not(#body-login) {
 	font-weight: 500;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
-	font-weight: inherit;
-}
-
 /* The entry you are on: the soft wash, its label and icon in the deep gold. */
 :is(#content, #content-vue)
 	#app-navigation-vue
