@@ -443,6 +443,14 @@
 	overflow: hidden;
 }
 
+/* The board's tile is 256px high, Nextcloud's 249px: the board leaves more
+ * room under the modified date. Nextcloud sums the tile from its parts, so
+ * the date's line is the one part made taller (17px to 24px); the scroller
+ * reads the same --row-height and places the rows by it. */
+:is(#content, #content-vue).app-files .files-list--grid tbody.files-list__tbody {
+	--mtime-height: 24px;
+}
+
 :is(#content, #content-vue).app-files .files-list--grid .files-list__row:hover {
 	border-color: var(--officeeu-color-blue);
 }

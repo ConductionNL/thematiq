@@ -303,5 +303,10 @@
 		"selector": ":is(#content, #content-vue).app-files .files-list__row .files-list__row-icon:has(.folder-icon) > .files-list__row-icon-overlay.account-plus-icon",
 		"set": "officeeu",
 		"reason": "The Office EU FilesGrid and FilesList boards draw a folder shared with a person or a group as the plain folder. Other sets keep Nextcloud's person overlay, so a shared rule would change them (hydra#946)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list--grid tbody.files-list__tbody",
+		"set": "officeeu",
+		"reason": "The Office EU FilesGrid board draws the grid tile 256px high against Nextcloud's 249px, with more room under the modified date. Nextcloud sums the tile height from variables on this element, so the set raises the date's line there. Other sets keep Nextcloud's tile (hydra#946)."
 	}
 ]
