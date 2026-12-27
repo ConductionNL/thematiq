@@ -560,6 +560,22 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testAStoredNewerChoiceWinsOverTheSet()
 
 	/**
+	 * A set that names square corners loads the shared sheet until the administrator stores `default`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/surface-corners-square/specs/workplace-layout/spec.md
+	 */
+	public function testTheAdministratorsCornerChoiceWinsOverTheSet(): void {
+		$this->assertContains(needle: 'surface-corners-square', haystack: $this->service->stylesheets(tokenSet: 'baarn'));
+
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'surface_corners', value: 'default'));
+
+		$this->assertSame(expected: 'default', actual: $this->service->resolved(tokenSet: 'baarn')['surfaceCorners']);
+		$this->assertNotContains(needle: 'surface-corners-square', haystack: $this->service->stylesheets(tokenSet: 'baarn'));
+	}//end testTheAdministratorsCornerChoiceWinsOverTheSet()
+
+	/**
 	 * Scenario: page watermark off. The kvk set switches the page watermark on;
 	 * an administrator's stored `0` drops its sheet, so nothing sets
 	 * `--thematiq-page-watermark-display` and kvk's look-ground mark stays at
