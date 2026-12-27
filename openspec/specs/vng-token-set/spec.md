@@ -66,7 +66,7 @@ The VNG token file MUST define typography tokens based on VNG's Avenir font fami
 - AND a sans-serif fallback SHALL be specified
 
 #### Scenario: Font sizes follow VNG scale
-@e2e exclude covered by tests/vitest/vngTokenSet.spec.js::defines the VNG type scale (vitest)
+@e2e exclude covered by tests/vitest/vngTokenSet.spec.js::defines the VNG type scale and tests/vitest/vngTokenSet.spec.js::resolves the heading and body sizes to that scale (vitest)
 - GIVEN the VNG token set is active
 - WHEN font size tokens are evaluated
 - THEN the VNG typography scale SHALL be defined as `--tilburg-typography-font-size-*` (sm: 14px, md: 16px, lg: 20px, xl: 24px, 2xl: 32px, 3xl: 36px, 4xl: 48px)

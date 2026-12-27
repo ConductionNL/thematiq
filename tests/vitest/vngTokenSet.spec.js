@@ -133,6 +133,25 @@ describe('the VNG token set', () => {
 		}
 	})
 
+	it('resolves the heading and body sizes to that scale', () => {
+		const steps = {
+			1: '3xl',
+			2: '2xl',
+			3: 'xl',
+			4: 'lg',
+			5: 'md',
+			6: 'sm',
+		}
+		for (const [level, step] of Object.entries(steps)) {
+			expect(tokens[`--utrecht-heading-${level}-font-size`], level).toBe(
+				`var(--tilburg-typography-font-size-${step})`,
+			)
+		}
+		expect(tokens['--utrecht-document-font-size']).toBe(
+			'var(--tilburg-typography-font-size-md)',
+		)
+	})
+
 	it('defines the animal spacing scale', () => {
 		expect(tokens['--tilburg-space-row-snail']).toBe('8px')
 		expect(tokens['--tilburg-space-row-rat']).toBe('16px')
