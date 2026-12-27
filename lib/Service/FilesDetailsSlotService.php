@@ -249,13 +249,12 @@ class FilesDetailsSlotService {
 	 * @return array<int, string> The extensions.
 	 */
 	private static function extensions(mixed $value): array {
-		$rows = [];
-		if (is_array($value) === true) {
-			$rows = $value;
+		if (is_array($value) === false) {
+			return [];
 		}
 
 		$extensions = [];
-		foreach ($rows as $extension) {
+		foreach ($value as $extension) {
 			if (is_string($extension) === false) {
 				continue;
 			}
