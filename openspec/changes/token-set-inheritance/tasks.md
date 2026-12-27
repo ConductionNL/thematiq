@@ -25,3 +25,14 @@
   - [x] 3.2a Workspace and page: a set whose theming background equals its literal workspace colour, and whose derived dark workspace is not below Nextcloud's dark cards, gets #121315 for the workspace and `--color-background-plain` (main text on it); the hand patches in 7 override files go
   - [x] 3.2b Status tints: `DarkPaletteService::withStatusTints()` darkens each `--nl-color-<hue>-light` (lightness only) until the badge text, the hue mixed 65% into the dark ink and the set's own pill text, reads at AA; a tint in the set's own dark block is kept; the purple, teal (and warmtepompacademie's blue) patches in 6 override files go
   - [ ] 3.2c Browser proof (core-apps, axe, screenshots) for the ten sets whose dark file changed
+    - 2026-12-27 run (NC 35.0.4, sqlite, php -S with a router and PHP_CLI_SERVER_WORKERS=8, thematiq main, user theme dark), eleven sets with the derived #121315 workspace, against the nextcloud baseline:
+      - files-list, notes-edit and deck-board: all eleven pass apart from the header triggers clipped outside the header (commonground, esdoornveen, warmtepompacademie, vaartveld, wilgenboom), which shows in light too and is #3853.
+      - Talk shared-items tab: the tab name fails colour contrast under baarn, esdoornveen, officeeu, proxyservices, warmtepompacademie and zuidwaard. Not yet checked whether light fails too.
+      - Checked 2026-12-27 (rc-3): light passes for all six, so the dark palette caused it. The selected tab's text used `--tk-accent` (cobalt-300) on the tab's 8% tint, 4.44:1. `--tk-accent-text` (cobalt-200 in dark, same as the accent in light) now colours that text, 7.5:1; all six sets pass the page in dark apart from the header clipping of #3853.
+      - zuiddrecht: Talk's external link and the Talk settings dialog's navigation entries fail colour contrast.
+      - Fixed 2026-12-27 (rc-3): the set's `a` rule is !important and reads `--nldesign-component-link-color` and `--nldesign-color-on-surface`, derived against the page, so links read 4.37:1 on Talk's cobalt panel. In dark, spreed.css now sets both variables inside Talk's content (the link ink) and on the settings dialog (link ink, navigation entries the ink). All Talk pages pass under zuiddrecht in dark.
+      - commonground: the contact avatar initials fail colour contrast on contacts-list and contacts-contact.
+      - officeeu: the user status icon on Talk avatars is clipped by the hex mask.
+      - esdoornveen, proxyservices and warmtepompacademie: the Tables row actions trigger is covered or clipped.
+      - Calendar week and event time out under every set and the baseline (environment). The contacts listitem and nested-interactive findings appeared only after the system address book filled during the run, so they are not counted.
+      - A single-threaded php -S hangs on Talk's long poll; run it with PHP_CLI_SERVER_WORKERS.
