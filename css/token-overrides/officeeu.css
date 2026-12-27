@@ -350,8 +350,15 @@
 	border-radius: 8px;
 	background-color: transparent;
 	color: var(--officeeu-files-toggle-ink, var(--officeeu-color-text));
+	min-width: 44px;
+	min-height: 44px;
+	width: 44px;
+	height: 44px;
 }
 
+/* In the grid (board officeeu/FilesGrid) the toggle stands on the soft wash,
+ * as the board draws the view that is switched on. */
+:is(#content, #content-vue).app-files .app-content:has(.files-list--grid) .files-list__header-grid-button,
 :is(#content, #content-vue).app-files .files-list__header-grid-button:hover {
 	background-color: var(--officeeu-files-wash, var(--officeeu-color-soft));
 }

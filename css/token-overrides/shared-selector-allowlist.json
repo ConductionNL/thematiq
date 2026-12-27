@@ -298,5 +298,10 @@
 		"selector": ":is(#content, #content-vue).app-files .files-list__thead .files-list__selected",
 		"set": "officeeu",
 		"reason": "Nextcloud 35 heads the list with its column labels' type while files are selected, so the set's small-capital header labels also uppercase the selection count and its actions. The Office EU FilesList and FilesGrid boards draw that head in sentence case at 14px with the count in navy; the header labels are this set's choice, not a token, so only this set can take them back."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .app-content:has(.files-list--grid) .files-list__header-grid-button",
+		"set": "officeeu",
+		"reason": "The Office EU FilesGrid board draws the view toggle on the soft wash while the grid is the view that is on; the FilesList board draws it bare. Other sets keep Nextcloud's toggle, so a shared rule would change them (hydra#946)."
 	}
 ]
