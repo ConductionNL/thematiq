@@ -333,5 +333,10 @@
 		"selector": ":is(#content, #content-vue).app-files .files-list__filters .nc-chip__text",
 		"set": "officeeu",
 		"reason": "Office EU's FilesSearch board pads the search term chip over the file list 10px before its text and 2px after; Nextcloud pads the chip's text span 8px. Other sets keep Nextcloud's chip, so a shared rule would change them (hydra#947)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__thead .files-list__row-name > .files-list__row-icon",
+		"set": "officeeu",
+		"reason": "Office EU's Files boards start the Naam column head right after the checkbox; Nextcloud keeps an empty icon cell in the head, which pushes the label 42px right. Other sets keep the head in line with the rows' file icons (hydra#947)."
 	}
 ]

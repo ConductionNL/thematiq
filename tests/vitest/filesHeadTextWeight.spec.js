@@ -79,3 +79,14 @@ describe('officeeu Files search term chip', () => {
 		expect(text['padding-inline-start']).toBe('0')
 	})
 })
+
+describe('officeeu Files Naam head', () => {
+	it('drops the empty icon cell, so the label starts after the checkbox', () => {
+		const decls = declsOf(
+			(s) =>
+				s
+				=== ':is(#content, #content-vue).app-files .files-list__thead .files-list__row-name > .files-list__row-icon',
+		)
+		expect(decls.display).toBe('none')
+	})
+})

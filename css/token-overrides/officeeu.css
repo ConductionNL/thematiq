@@ -362,6 +362,12 @@
 	padding-inline-start: 0;
 }
 
+/* The Naam head starts after the checkbox (board FilesSearch): Nextcloud
+ * keeps an empty icon cell in the head, in line with the rows' file icons. */
+:is(#content, #content-vue).app-files .files-list__thead .files-list__row-name > .files-list__row-icon {
+	display: none;
+}
+
 /* The sort buttons in the head are square on board FilesSearch. */
 :is(#content, #content-vue).app-files
 	.files-list__thead
