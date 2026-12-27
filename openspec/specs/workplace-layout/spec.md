@@ -16,13 +16,11 @@ bundle MUST carry it as `config.layoutOptions.headerStyle`. The style `hairline`
 `css/header-workplace.css`, with `css/header-hairline.css` right after it, under the same condition.
 
 #### Scenario: Zuiddrecht wears the workplace bar
-@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testZuiddrechtWearsTheWorkplaceBarWithNothingStored (phpunit)
 - GIVEN no stored choice and the active set `zuiddrecht`
 - WHEN the stylesheets are resolved
 - THEN `header-workplace` MUST be among them, after `workplace-layout`
 
 #### Scenario: The workplace bar needs the light layout
-@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testTheWorkplaceHeaderNeedsTheLightLayout (phpunit)
 - GIVEN the header style `workplace`
 - WHEN the workplace layout resolves to `default`
 - THEN `header-workplace` MUST NOT be emitted
@@ -154,7 +152,6 @@ with. A set without the block MUST resolve to `default` and to no stripe. A stor
 always win over the set.
 
 #### Scenario: Zuiddrecht wears the light layout
-@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testZuiddrechtWearsTheLightLayoutAndTheStripe (phpunit)
 - GIVEN no stored choice and the active set `zuiddrecht`
 - WHEN the layout is resolved
 - THEN it MUST be `light`
@@ -166,7 +163,6 @@ always win over the set.
 - THEN the layout MUST be `default` and the stripe MUST be off
 
 #### Scenario: The administrator switches it off
-@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testAStoredChoiceWinsOverTheSet (phpunit)
 - GIVEN the stored choice `default` and the active set `zuiddrecht`
 - WHEN the layout is resolved
 - THEN it MUST be `default`
@@ -307,7 +303,6 @@ inline width, when a choice or the set changes.
 - THEN the links MUST be `workplace-layout`, `login-watermark-off`, `brand-stripe`, `brand-stripe-login-only`, `navigation-width`, `navigation-active-soft`, then the inline width `264px`
 
 #### Scenario: The width stylesheet reads the inline variable only
-@e2e exclude covered by tests/vitest/layoutOptions.spec.js::carries no width of its own: every value reads the inline variable (vitest)
 - GIVEN `css/navigation-width.css`
 - WHEN its declarations are read
 - THEN every value MUST read `--thematiq-navigation-width` and none MUST be a pixel literal
