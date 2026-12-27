@@ -2007,7 +2007,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			return null;
 		}
 
-		$run = $this->buildDarkRun(appPath: $appPath, setId: $setId, meta: $meta);
+		$run = $this->buildDarkRun(setId: $setId, meta: $meta);
 
 		$repaired = $this->repairedDarkPalette(run: $run, merged: $this->mergedDarkPalette(run: $run));
 
@@ -2038,13 +2038,12 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	/**
 	 * Gather the light, derived and override declarations one dark generation run works on.
 	 *
-	 * @param string               $appPath The app's install path.
-	 * @param string               $setId   The token set id.
-	 * @param array<string, mixed> $meta    The set's metadata from loadSetMeta().
+	 * @param string               $setId The token set id.
+	 * @param array<string, mixed> $meta  The set's metadata from loadSetMeta().
 	 *
 	 * @return array<string, mixed> The run: meta, light, derived and overrides.
 	 */
-	private function buildDarkRun(string $appPath, string $setId, array $meta): array {
+	private function buildDarkRun(string $setId, array $meta): array {
 		$light = $this->resolveLightDeclarations(setId: $setId, theming: $meta['theming']);
 		$derived = $this->withDarkWorkspace(
 			light: $light,
@@ -2055,7 +2054,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		// The dark values an uploaded file brought (dark-colours-from-a-file) win over the derived
 		// ones and are protected from repair, like a hand-authored dark block; the block wins over them.
 		$pins = (new DarkPins(store: $this->store, parser: $this->parser))->read(setId: $setId);
-		$run['overrides'] = array_merge($pins, $this->chainDarkBlocks(appPath: $appPath, setId: $setId));
+		$run['overrides'] = array_merge($pins, $this->chainDarkBlocks(appPath: $this->appManager->getAppPath('thematiq'), setId: $setId));
 
 		return $run;
 	}//end buildDarkRun()
