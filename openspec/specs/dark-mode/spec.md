@@ -221,7 +221,6 @@ Declarations MUST NOT use `!important` and MUST NOT restyle a page whose body ca
 `data-theme-light`.
 
 #### Scenario: Auto theme follows a dark OS
-@e2e exclude covered by tests/vitest/darkScopeSelectors.spec.js::applies the media block to the System default theme on a dark OS (vitest)
 
 - GIVEN a user on the "System default" theme (body has `data-theme-default`, no explicit choice)
 - AND the OS reports `prefers-color-scheme: dark`
@@ -229,7 +228,6 @@ Declarations MUST NOT use `!important` and MUST NOT restyle a page whose body ca
 - THEN the media-scoped block MUST apply and nldesign surfaces MUST render dark
 
 #### Scenario: Explicit light choice on a dark OS stays light
-@e2e exclude covered by tests/vitest/darkScopeSelectors.spec.js::applies neither block to an explicit light choice (vitest)
 
 - GIVEN a user who explicitly enabled the Light theme (body carries `data-theme-light`)
 - AND the OS reports `prefers-color-scheme: dark`
@@ -238,7 +236,6 @@ Declarations MUST NOT use `!important` and MUST NOT restyle a page whose body ca
 - AND all nldesign surfaces MUST render with the light palette
 
 #### Scenario: Explicit dark choice on a light OS renders dark
-@e2e exclude covered by tests/vitest/darkScopeSelectors.spec.js::applies the explicit block to an explicit dark choice and keeps the media block off it (vitest)
 
 - GIVEN a user who explicitly enabled the Dark theme (body carries `data-theme-dark` and
   `data-themes` containing `dark`)
@@ -247,7 +244,6 @@ Declarations MUST NOT use `!important` and MUST NOT restyle a page whose body ca
 - THEN the `body[data-theme-dark]` block MUST apply and nldesign surfaces MUST render dark
 
 #### Scenario: Anonymous login page follows the OS
-@e2e exclude covered by tests/vitest/darkScopeSelectors.spec.js::applies the media block to an anonymous page with no theme attributes (vitest)
 
 - GIVEN an anonymous user on the login page (body has no `data-theme-*` attributes and an empty
   `data-themes`)
@@ -327,7 +323,6 @@ already established (user choice or OS preference).
 - THEN there MUST be zero occurrences outside documentation
 
 #### Scenario: OS switch flips theme live without app involvement
-@e2e exclude covered by tests/vitest/darkScopeSelectors.spec.js::keeps the automatic block inside prefers-color-scheme: dark and the explicit block outside it (vitest: the automatic palette is a media query, so the browser switches it without a request)
 
 - GIVEN a user on the auto theme with the app's dark variant loaded
 - WHEN the OS toggles from light to dark

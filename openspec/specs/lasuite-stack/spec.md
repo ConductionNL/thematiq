@@ -92,7 +92,6 @@ MUST be committed and guarded against drift (see the lasuite-parity spec). The f
 generation, naming, aliases, and drift live in the lasuite-parity spec.
 
 #### Scenario: Brand base matches the published Cunningham blue base
-@e2e exclude covered by tests/Unit/LasuiteDesignStackTest.php::testGeneratedDefaultsDefineTheBlueBaseNotTheViolet (phpunit)
 
 - GIVEN the generated defaults layer is loaded on its own (no brand override)
 - WHEN `--lasuite--globals--colors--brand-600` is resolved
@@ -121,7 +120,6 @@ MUST NOT be overridden (REQ-CSS-007 dark-mode compatibility); no circular `var()
 (REQ-CSS-005).
 
 #### Scenario: Primary maps to La Suite brand
-@e2e exclude covered by tests/Unit/LasuiteDesignStackTest.php::testBridgeDerivesColorPrimaryFromBrand650 and ::testBrandPrimaryTextContrastMeetsAa (phpunit)
 
 - GIVEN the lasuite system is active
 - WHEN `--color-primary` is resolved on a rendered page
@@ -129,7 +127,6 @@ MUST NOT be overridden (REQ-CSS-007 dark-mode compatibility); no circular `var()
 - AND `--color-primary-text` MUST resolve to a value with ≥ 4.5:1 contrast against it
 
 #### Scenario: Dark-compatibility variables untouched
-@e2e exclude covered by tests/Unit/LasuiteDesignStackTest.php::testBridgeNeverSetsDarkModeCompatibilityVariables (phpunit)
 
 - GIVEN the bridge layer is loaded
 - WHEN a user enables Nextcloud's dark theme
@@ -257,7 +254,6 @@ tokens (plus the short aliases the bridge reads) — and MUST load immediately a
 `scripts/generate-lasuite-tokens.mjs` and MUST NOT be included in the `cunningham` (blue-base) bundle.
 
 #### Scenario: Violet override wins the cascade for lasuite
-@e2e exclude covered by tests/Unit/LasuiteDesignStackTest.php::testBrandOverrideIsGeneratedAndResolvesViolet and ::testLasuiteDesignSystemResolvesFiveStylesheetsInOrder (phpunit)
 
 - GIVEN the `lasuite` bundle is active
 - WHEN `--color-primary` and `--lasuite--globals--colors--brand-600` are resolved on a page
