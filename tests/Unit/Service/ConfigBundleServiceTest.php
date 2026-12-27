@@ -381,6 +381,8 @@ class ConfigBundleServiceTest extends TestCase {
 	 * export() carries all sections: config toggles/exclusions, overrides
 	 * CSS, and custom token sets (metadata + CSS).
 	 *
+	 * @spec openspec/specs/config-portability/spec.md#scenario-export-captures-all-six-configuration-parts
+	 *
 	 * @return void
 	 */
 	public function testExportContainsAllSections(): void {
@@ -402,6 +404,32 @@ class ConfigBundleServiceTest extends TestCase {
 		$this->assertStringContainsString(needle: '--nldesign-color-primary: #007bc7', haystack: $bundle['customTokenSets'][0]['css']);
 		$this->assertFalse(condition: $bundle['customFonts']['binariesIncluded']);
 	}//end testExportContainsAllSections()
+
+	/**
+	 * The bundle leaves out telemetry and platform-owned values: the sync counter, the installed
+	 * version, a user's preview value and the Nextcloud theming app's own colour.
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#scenario-telemetry-and-platform-owned-values-are-excluded
+	 *
+	 * @return void
+	 */
+	public function testExportLeavesOutTelemetryAndPlatformOwnedValues(): void {
+		$this->seedConfig();
+		$this->appConfig['theming_syncs_total'] = 'sentinel-sync-count';
+		$this->appConfig['installed_version'] = 'sentinel-installed-version';
+		$this->appConfig['preview_color'] = 'sentinel-preview-value';
+		$this->appConfig['primary_color'] = 'sentinel-platform-colour';
+
+		$json = (string)json_encode($this->service->export());
+
+		foreach (['sentinel-sync-count', 'sentinel-installed-version', 'sentinel-preview-value', 'sentinel-platform-colour'] as $value) {
+			$this->assertStringNotContainsString(needle: $value, haystack: $json);
+		}
+
+		foreach (['theming_syncs_total', 'installed_version', 'preview_color'] as $key) {
+			$this->assertStringNotContainsString(needle: $key, haystack: $json);
+		}
+	}//end testExportLeavesOutTelemetryAndPlatformOwnedValues()
 
 	/**
 	 * Build a minimally valid bundle envelope + config referencing an
@@ -967,6 +995,8 @@ class ConfigBundleServiceTest extends TestCase {
 	 * the one value that must differ between OTAP environments.
 	 *
 	 * @spec openspec/specs/config-portability/spec.md
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#scenario-the-declared-environment-is-not-exported
 	 *
 	 * @return void
 	 */

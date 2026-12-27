@@ -27,6 +27,8 @@ violation, not an accepted gap.
 
 #### Scenario: Export captures all six configuration parts
 
+@e2e exclude a bundle export, not a page; proven by tests/Unit/Service/ConfigBundleServiceTest.php::testExportContainsAllSections
+
 - GIVEN an instance with token set `amsterdam`, hide-slogan on, menu-labels off, two excluded
   apps, three token overrides, and one custom token set `custom-gemeente-x`
 - WHEN the bundle is exported
@@ -56,12 +58,16 @@ violation, not an accepted gap.
 
 #### Scenario: Telemetry and platform-owned values are excluded
 
+@e2e exclude a bundle export, not a page; proven by tests/Unit/Service/ConfigBundleServiceTest.php::testExportLeavesOutTelemetryAndPlatformOwnedValues
+
 - GIVEN `theming_syncs_total` is `7` and Nextcloud's `theming` app has a primary color set
 - WHEN the bundle is exported
 - THEN the bundle MUST NOT contain the sync counter, `installed_version`, any `preview_*` user
   value, or any `theming` app value
 
 #### Scenario: The declared environment is not exported
+
+@e2e exclude a bundle export, not a page; proven by tests/Unit/Service/ConfigBundleServiceTest.php::testExportNeverCarriesTheEnvironment
 
 - GIVEN a server with `thematiq.environment` set to `test`
 - WHEN an administrator exports the bundle with `occ thematiq:config:export`
