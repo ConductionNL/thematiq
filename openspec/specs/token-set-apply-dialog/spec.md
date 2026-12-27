@@ -13,6 +13,7 @@ Defines the modal dialog shown when an admin selects a new NL Design token set. 
 Selecting a different NL Design token set from the selector MUST open the apply dialog instead of immediately switching themes.
 
 #### Scenario: Admin selects a new token set
+@e2e exclude covered by tests/vitest/tokenSetApplyDialog.spec.js::still shows the active set until the admin confirms (vitest)
 - GIVEN the current token set is "rijkshuisstijl"
 - WHEN the admin selects "utrecht" from the token-set dropdown
 - THEN the apply dialog MUST open before any CSS change takes effect

@@ -1594,8 +1594,13 @@
 						this.selectedIndex === 0 ? 0 : this.selectedIndex
 					].value
 
-				// Store previous value so we can revert on Cancel.
-				this.dataset.previousValue = newTokenSet
+				// The dropdown keeps showing the active set until the admin
+				// confirms; previousValue stays on it so Cancel has nothing to undo.
+				var dropdown = this
+				setTimeout(function () {
+					// After the other change listeners have read the choice.
+					dropdown.value = prevTokenSet
+				}, 0)
 
 				// Update preview and design system badge optimistically
 				updatePreview(newTokenSet)
@@ -1942,6 +1947,9 @@
 					if (data.status !== 'ok') {
 						notify(t('thematiq', 'Failed to update theme.'))
 						return
+					}
+					if (publishMode !== true) {
+						reflectSelection(tokenSet)
 					}
 
 					// The set is saved; now put it on THIS page, then offer the
@@ -6628,6 +6636,7 @@
 								)
 							}
 							if (tokenSetSelect !== null && publishMode !== true) {
+								tokenSetSelect.value = newTokenSetId
 								tokenSetSelect.dataset.previousValue = newTokenSetId
 							}
 							if (
