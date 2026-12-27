@@ -108,6 +108,8 @@ class ConfigImportTest extends TestCase {
 	 * the would-be sections — the command itself never writes anything (all
 	 * writing happens, or doesn't, inside the mocked service call).
 	 *
+	 * @spec openspec/specs/config-portability/spec.md#scenario-dry-run-validates-without-writing
+	 *
 	 * @return void
 	 */
 	public function testDryRunCallsServiceWithDryRunTrueAndExitsZero(): void {
@@ -129,7 +131,9 @@ class ConfigImportTest extends TestCase {
 		$exitCode = $this->tester->execute(['file' => $path, '--dry-run' => true]);
 
 		$this->assertSame(expected: 0, actual: $exitCode);
-		$this->assertStringContainsString(needle: 'Dry run', haystack: $this->tester->getDisplay());
+		$display = $this->tester->getDisplay();
+		$this->assertStringContainsString(needle: 'Dry run', haystack: $display);
+		$this->assertStringContainsString(needle: '  - config: {"tokenSet":"utrecht"}', haystack: $display);
 	}//end testDryRunCallsServiceWithDryRunTrueAndExitsZero()
 
 	/**
@@ -152,6 +156,8 @@ class ConfigImportTest extends TestCase {
 
 	/**
 	 * A validation failure prints the full error listing and exits non-zero.
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#scenario-validation-failure-exits-non-zero
 	 *
 	 * @return void
 	 */

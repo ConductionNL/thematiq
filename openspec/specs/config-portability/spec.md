@@ -138,12 +138,16 @@ validation path.
 
 #### Scenario: Export to stdout for pipeline use
 
+@e2e exclude covered by tests/Unit/Command/ConfigExportTest.php::testPrintsTheBundleToStdout (phpunit)
+
 - GIVEN an operator runs `occ thematiq:config:export` with no argument
 - WHEN the command completes
 - THEN the bundle JSON MUST be written to stdout with exit code 0 (usable in OTAP pipelines via
   redirection)
 
 #### Scenario: Dry-run validates without writing
+
+@e2e exclude covered by tests/Unit/Command/ConfigImportTest.php::testDryRunCallsServiceWithDryRunTrueAndExitsZero (phpunit)
 
 - GIVEN a valid bundle file and a differing live configuration
 - WHEN `occ thematiq:config:import bundle.json --dry-run` runs
