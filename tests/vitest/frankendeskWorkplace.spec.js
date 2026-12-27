@@ -421,9 +421,9 @@ describe('the La Frankendesk navigation rows', () => {
 		expect(
 			decls('#app-navigation-vue .app-navigation-caption')['margin-top'],
 		).toBe('22px')
-		expect(decls('> .app-navigation-caption:first-child')['margin-top']).toBe(
-			'0',
-		)
+		// The first caption's 0 comes from css/workplace-layout.css, which every
+		// light workplace set loads (navigationCaptionFirstChild.spec.js).
+		expect(decls('> .app-navigation-caption:first-child')).toEqual({})
 	})
 
 	it('draws the foot seam as the tricolore band, 10px in, 12px clear', () => {
