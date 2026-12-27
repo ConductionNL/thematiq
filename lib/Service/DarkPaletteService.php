@@ -1121,8 +1121,12 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			return null;
 		}
 
-		return $this->deriveColorToken(token: $token, rgb: [$rgba[0], $rgba[1], $rgba[2]], lightDeclarations: $context)
-			. $this->alphaSuffix(alpha: $rgba[3]);
+		$rgb = [$rgba[0], $rgba[1], $rgba[2]];
+		if ($this->keepsLightValue(token: $token, lightDeclarations: $context) === true) {
+			return $this->rgbToHex(rgb: $rgb) . $this->alphaSuffix(alpha: $rgba[3]);
+		}
+
+		return $this->deriveColorToken(token: $token, rgb: $rgb) . $this->alphaSuffix(alpha: $rgba[3]);
 	}//end deriveDarkValue()
 
 	/**
@@ -1186,21 +1190,17 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	}//end aliasHop()
 
 	/**
-	 * Derive one color token's dark value.
+	 * Derive one color token's dark value. A token that keeps its light value
+	 * (the brand-primary exception) is handled by the caller, deriveDarkValue().
 	 *
 	 * @param string $token The token name.
 	 * @param array{0:int,1:int,2:int} $rgb The token's light RGB value.
-	 * @param array<string, string> $lightDeclarations The full light declaration map (for the brand-primary exception).
 	 *
 	 * @return string The derived dark hex value.
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	private function deriveColorToken(string $token, array $rgb, array $lightDeclarations): string {
-		if ($this->keepsLightValue(token: $token, lightDeclarations: $lightDeclarations) === true) {
-			return $this->rgbToHex(rgb: $rgb);
-		}
-
+	private function deriveColorToken(string $token, array $rgb): string {
 		[$hue, $darkSaturation, $darkLightness] = $this->darkHsl(token: $token, hsl: $this->rgbToHsl(rgb: $rgb));
 
 		$darkRgb = $this->hslToRgb(hsl: [$hue, $darkSaturation, $darkLightness]);
