@@ -9,6 +9,7 @@
  * playwright.core-apps.config.ts. The flags exist so a run names its target
  * explicitly; there is no default URL.
  */
+/* global process, console */
 import { spawnSync } from 'node:child_process'
 
 const args = process.argv.slice(2)
