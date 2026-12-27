@@ -130,6 +130,7 @@ upstream, and MUST NOT open a PR unless the shipped token-set tests pass. The wo
 - AND the PR body MUST list it as not touched
 
 #### Scenario: Local overrides survive a conversion
+@e2e exclude covered by tests/vitest/syncUpstreamTokens.spec.js::keeps what a person added to a raw-sync set, not what upstream wrote and ::writes the overrides inside :root and reads them back on the next run (vitest)
 
 - GIVEN an upstream-managed set declares values upstream does not produce (for example
   `--denhaag-*` colours or a footer band chosen for contrast)
@@ -145,6 +146,7 @@ upstream, and MUST NOT open a PR unless the shipped token-set tests pass. The wo
 - AND a new organisation MUST only be added when its conversion is vocabulary complete
 
 #### Scenario: The retry after a failed gate stays inside the job's time
+@e2e exclude covered by tests/vitest/syncUpstreamTokens.spec.js::finds the one failing set among 41 in far fewer runs than one per set, ::keeps the retry's own budget when the whole run has time to spare, ::stops sooner so the closing full gate still fits inside the whole run and ::puts back the sets it could not judge once the budget is spent (vitest)
 
 - GIVEN the gate fails with every converted set in, because of one or a few sets
 - WHEN the sync looks for the sets that fail
