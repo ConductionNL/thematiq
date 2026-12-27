@@ -2137,11 +2137,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	private function mergedDarkPalette(array $run): array {
-		$merged = $this->withErrorLabel(
-			declarations: array_merge($run['derived'], $run['overrides']),
-			designSystemId: $run['meta']['design_system'],
-			protectedTokens: array_keys($run['overrides'])
-		);
+		$merged = $this->withErrorLabel(declarations: array_merge($run['derived'], $run['overrides']), run: $run);
 
 		$logoDark = ($run['meta']['theming']['logo_dark'] ?? null);
 		if (is_string($logoDark) === true) {
@@ -2172,12 +2168,11 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		$merged = array_merge($merged, array_fill_keys($transparentFills, 'transparent'));
 
 		$protected = array_keys($run['overrides']);
-		$system = $run['meta']['design_system'];
 		$repaired = $this->verifyAndRepair(declarations: $merged, protectedTokens: $protected);
 		// The repair may move the error fill itself (summer-breeze repairs
 		// --summer-color-error as text on its surface), so the label is
 		// checked again against the fill that ships.
-		$repaired['declarations'] = $this->withErrorLabel(declarations: $repaired['declarations'], designSystemId: $system, protectedTokens: $protected);
+		$repaired['declarations'] = $this->withErrorLabel(declarations: $repaired['declarations'], run: $run);
 		foreach ($transparentFills as $fill) {
 			unset($repaired['declarations'][$fill]);
 		}
@@ -2322,16 +2317,16 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * authors in its own dark block is never rewritten.
 	 *
 	 * @param array<string, string> $declarations The dark declarations so far.
-	 * @param string $designSystemId The design system the set wears (decides the fill token).
-	 * @param array<int, string> $protectedTokens Tokens the set authored in its dark block.
+	 * @param array<string, mixed>  $run          The set's run: its meta decides the fill token, and
+	 *                                            its overrides are the tokens the set authored itself.
 	 *
 	 * @return array<string, string> The declarations, with a readable error label where one was owed.
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	private function withErrorLabel(array $declarations, string $designSystemId, array $protectedTokens): array {
-		$fill = ($declarations[(self::ERROR_FILL_TOKENS[$designSystemId] ?? '')] ?? null);
-		if ($fill === null || in_array(self::ERROR_LABEL, $protectedTokens, true) === true) {
+	private function withErrorLabel(array $declarations, array $run): array {
+		$fill = ($declarations[(self::ERROR_FILL_TOKENS[$run['meta']['design_system']] ?? '')] ?? null);
+		if ($fill === null || array_key_exists(self::ERROR_LABEL, $run['overrides']) === true) {
 			return $declarations;
 		}
 
