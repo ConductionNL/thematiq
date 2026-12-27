@@ -347,6 +347,7 @@ change that moves or renames the carrying element leaves the script parsing an
 empty string and rendering as though the server had sent nothing at all.
 
 #### Scenario: Token sets provided as initial state
+@e2e exclude a server-side contract with no screen of its own; proven by tests/Unit/Settings/AdminInitialStateTest.php (testEveryKeyTheScriptReadsIsProvided: tokenSets is published with the full token set array; testTemplateShipsNoServerDataAttributes: the template carries no data-token-sets attribute) (phpunit)
 - GIVEN the settings panel renders
 - WHEN `lib/Settings/Admin.php` builds the form
 - THEN it MUST call `provideInitialState('tokenSets', ...)` with the full token set array
@@ -354,12 +355,14 @@ empty string and rendering as though the server had sent nothing at all.
 - AND encoding MUST be left to the initial-state channel rather than to `p(json_encode(...))` in the template
 
 #### Scenario: Current token set provided as initial state
+@e2e exclude a server-side contract with no screen of its own; proven by tests/Unit/Settings/AdminInitialStateTest.php (testEveryKeyTheScriptReadsIsProvided: currentTokenSet is published as the active set; testTemplateShipsNoServerDataAttributes: the template carries no data-current-token-set attribute) (phpunit)
 - GIVEN the active token set is "amsterdam"
 - WHEN `lib/Settings/Admin.php` builds the form
 - THEN it MUST call `provideInitialState('currentTokenSet', 'amsterdam')`
 - AND the `#nldesign-settings` div MUST NOT carry a `data-current-token-set` attribute
 
 #### Scenario: Active preview and icon pack source provided as initial state
+@e2e exclude a server-side contract with no screen of its own; proven by tests/Unit/Settings/AdminInitialStateTest.php (testEveryKeyTheScriptReadsIsProvided: activePreview and iconPackSource are published; testIconPackSourceReportsAnOverride: the override is reported; testTemplateShipsNoServerDataAttributes: neither appears as a data-* attribute) (phpunit)
 - GIVEN a theme preview is running for the requesting admin, or an `icon_pack` override is set
 - WHEN `lib/Settings/Admin.php` builds the form
 - THEN it MUST call `provideInitialState('activePreview', ...)` and `provideInitialState('iconPackSource', ...)`
