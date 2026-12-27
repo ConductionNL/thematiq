@@ -287,6 +287,26 @@ class SettingsControllerThemingSyncTest extends TestCase {
 	}//end testASuccessfulApplyRecordsTheSyncedImageAndCountsIt()
 
 	/**
+	 * A request with no parameters passes validation and answers ok with nothing updated.
+	 *
+	 * @spec openspec/specs/theming-sync/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyRequestAppliesNothing(): void {
+		$this->withParams(params: []);
+		$this->themingService->expects($this->once())->method('validateColors')->with([])->willReturn(null);
+		$this->themingService->expects($this->once())->method('validateImagePaths')->with([])->willReturn(null);
+		$this->themingService->method('applyColors')->willReturn([]);
+		$this->themingService->method('applyImages')->willReturn([]);
+
+		$response = $this->controller->updateThemingValues();
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: ['status' => 'ok', 'updated' => []], actual: $response->getData());
+	}//end testAnEmptyRequestAppliesNothing()
+
+	/**
 	 * The audit entry's `old` and `new` are both SNAPSHOTS, so the trail can
 	 * say what a sync changed.
 	 *
