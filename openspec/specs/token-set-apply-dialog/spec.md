@@ -168,6 +168,7 @@ Clicking **Apply** MUST write the checked token values to `custom-overrides.css`
 - AND the theming-sync dialog MUST follow as above
 
 #### Scenario: Module absent
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::without layerSwap.js, still saves the values and the set and asks for a reload instead of claiming the page changed (vitest)
 - GIVEN `js/lib/layerSwap.js` did not load
 - WHEN the dialog is confirmed
 - THEN the overrides and the set MUST still be saved
