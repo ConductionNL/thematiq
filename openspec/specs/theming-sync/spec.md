@@ -19,6 +19,7 @@ The system MUST support an optional `theming` object in a token set manifest tha
 suitable for synchronization with Nextcloud's built-in theming system.
 
 #### Scenario: Token set with full theming metadata
+@e2e exclude covered by tests/Unit/AppInfo/ShippedThemingMetadataTest.php::testRijkshuisstijlCarriesFullThemingMetadata (rijkshuisstijl has primary_color #154273, a hex background_color and its logo path) (phpunit)
 
 - GIVEN the `token-sets.json` entry for `rijkshuisstijl` has a `theming` object
 - WHEN the metadata is read
@@ -29,6 +30,7 @@ suitable for synchronization with Nextcloud's built-in theming system.
   `"img/logos/rijkshuisstijl-dark.svg"`)
 
 #### Scenario: Token set with logo and background theming
+@e2e exclude covered by tests/Unit/AppInfo/ShippedThemingMetadataTest.php::testEveryShippedImagePathIsInItsDirectoryAndExists (every logo, dark logo and background of the 74 shipped sets is in img/logos/ or img/backgrounds/, free of traversal, and exists) (phpunit)
 
 - GIVEN a token set entry has `theming.logo` and `theming.background` fields
 - WHEN the metadata is read
@@ -72,6 +74,7 @@ suitable for synchronization with Nextcloud's built-in theming system.
 - AND the frontend can use this data to display the theming sync dialog
 
 #### Scenario: Partial theming metadata accepted
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testApplyColorsWritesOnlyWhatWasGiven (a request with only primary_color validates and applies only that field, with no error for the missing ones) (phpunit)
 
 - GIVEN a token set has `theming: {"primary_color": "#004699"}` with no background_color, logo,
   or logo_dark
