@@ -255,8 +255,13 @@
 	background-color: var(--nldesign-color-background-dark) !important;
 }
 
+/* Nextcloud sets the sort label's own span to normal weight. */
 :is(#content, #content-vue).app-files .files-list__thead th,
-:is(#content, #content-vue).app-files .files-list__thead th .button-vue__text {
+:is(#content, #content-vue).app-files .files-list__thead th .button-vue__text,
+:is(#content, #content-vue).app-files
+	.files-list__thead
+	th
+	.files-list__column-sort-button-text {
 	font-size: 12px;
 	font-weight: 600;
 	letter-spacing: 0.04em;

@@ -296,15 +296,6 @@
 	color: var(--tq-files-muted) !important;
 }
 
-/* Nextcloud sets the label span inside the sort button to normal weight, so
- * the head font above never reached the text (officeeu measured 400 against
- * its board's 600). The label takes the button's weight. */
-:is(#content, #content-vue).app-files
-	#app-content-vue
-	.files-list__column-sort-button-text {
-	font-weight: inherit !important;
-}
-
 :is(#content, #content-vue).app-files
 	#app-content-vue
 	.files-list__column-sort-button

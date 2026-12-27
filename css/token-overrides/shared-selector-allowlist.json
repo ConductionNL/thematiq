@@ -303,5 +303,10 @@
 		"selector": ":is(#content, #content-vue).app-files .files-list__row .files-list__row-icon:has(.folder-icon) > .files-list__row-icon-overlay.account-plus-icon",
 		"set": "officeeu",
 		"reason": "The Office EU FilesGrid and FilesList boards draw a folder shared with a person or a group as the plain folder. Other sets keep Nextcloud's person overlay, so a shared rule would change them (hydra#946)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__thead th .files-list__column-sort-button-text",
+		"set": "officeeu",
+		"reason": "Nextcloud sets the sort label's own span to normal weight, so the head font never reaches the text; Office EU's FilesSearch board draws the heads at 600. The shared Files sheet has no byte room left under the La Frankendesk layout budget for a rule every set would pay."
 	}
 ]
