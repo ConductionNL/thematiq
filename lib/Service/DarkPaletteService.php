@@ -831,14 +831,13 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * extends one, so a parent edit regenerates the child. A set without a parent keeps the
 	 * hash of its own file, so existing dark files stay fresh.
 	 *
-	 * @param string $appPath The app root.
 	 * @param string $setId The token set id.
 	 * @param string $tokenCss The set's own light stylesheet.
 	 *
 	 * @return string The `sha256:` hash.
 	 */
-	private function sourceHash(string $appPath, string $setId, string $tokenCss): string {
-		$chain = $this->chainOf(appPath: $appPath, setId: $setId);
+	private function sourceHash(string $setId, string $tokenCss): string {
+		$chain = $this->chainOf(appPath: $this->appManager->getAppPath('thematiq'), setId: $setId);
 		if (count($chain) === 1) {
 			return 'sha256:' . hash(algo: 'sha256', data: $tokenCss);
 		}
@@ -931,7 +930,6 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * resolution {@see ShippedTokenSetAuditService::resolveDeclarations()}
 	 * (and the preview service) already use.
 	 *
-	 * @param string $appPath The app root path.
 	 * @param string $setId The token set id.
 	 * @param array<string, mixed> $theming The set's theming metadata (for the background fallback).
 	 *
@@ -939,7 +937,8 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	private function resolveLightDeclarations(string $appPath, string $setId, array $theming = []): array {
+	private function resolveLightDeclarations(string $setId, array $theming = []): array {
+		$appPath      = $this->appManager->getAppPath('thematiq');
 		$declarations = $this->parser->parseFile(filePath: $appPath . '/css/systems/nldesign/defaults.css');
 
 		// A set that extends another builds on its ancestors' light tokens, root first,
@@ -1122,8 +1121,12 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			return null;
 		}
 
-		return $this->deriveColorToken(token: $token, rgb: [$rgba[0], $rgba[1], $rgba[2]], lightDeclarations: $context)
-			. $this->alphaSuffix(alpha: $rgba[3]);
+		$rgb = [$rgba[0], $rgba[1], $rgba[2]];
+		if ($this->keepsLightValue(token: $token, lightDeclarations: $context) === true) {
+			return $this->rgbToHex(rgb: $rgb) . $this->alphaSuffix(alpha: $rgba[3]);
+		}
+
+		return $this->deriveColorToken(token: $token, rgb: $rgb) . $this->alphaSuffix(alpha: $rgba[3]);
 	}//end deriveDarkValue()
 
 	/**
@@ -1140,23 +1143,22 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 *
 	 * @param string $value The declaration's raw value.
 	 * @param array<string, string> $declarations The full light declaration map.
-	 * @param int $depth The current hop count (internal).
 	 *
 	 * @return string The resolved literal, or the input when it does not resolve.
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	private function resolveAlias(string $value, array $declarations, int $depth = 0): string {
-		if ($depth >= self::MAX_ALIAS_DEPTH) {
-			return $value;
+	private function resolveAlias(string $value, array $declarations): string {
+		for ($hops = 0; $hops < self::MAX_ALIAS_DEPTH; $hops++) {
+			$next = $this->aliasHop(value: $value, declarations: $declarations);
+			if ($next === null) {
+				return $value;
+			}
+
+			$value = $next;
 		}
 
-		$next = $this->aliasHop(value: $value, declarations: $declarations);
-		if ($next === null) {
-			return $value;
-		}
-
-		return $this->resolveAlias(value: $next, declarations: $declarations, depth: ($depth + 1));
+		return $value;
 	}//end resolveAlias()
 
 	/**
@@ -1188,21 +1190,17 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	}//end aliasHop()
 
 	/**
-	 * Derive one color token's dark value.
+	 * Derive one color token's dark value. A token that keeps its light value
+	 * (the brand-primary exception) is handled by the caller, deriveDarkValue().
 	 *
 	 * @param string $token The token name.
 	 * @param array{0:int,1:int,2:int} $rgb The token's light RGB value.
-	 * @param array<string, string> $lightDeclarations The full light declaration map (for the brand-primary exception).
 	 *
 	 * @return string The derived dark hex value.
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	private function deriveColorToken(string $token, array $rgb, array $lightDeclarations): string {
-		if ($this->keepsLightValue(token: $token, lightDeclarations: $lightDeclarations) === true) {
-			return $this->rgbToHex(rgb: $rgb);
-		}
-
+	private function deriveColorToken(string $token, array $rgb): string {
 		[$hue, $darkSaturation, $darkLightness] = $this->darkHsl(token: $token, hsl: $this->rgbToHsl(rgb: $rgb));
 
 		$darkRgb = $this->hslToRgb(hsl: [$hue, $darkSaturation, $darkLightness]);
@@ -2008,11 +2006,11 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			return null;
 		}
 
-		$run = $this->buildDarkRun(appPath: $appPath, setId: $setId, meta: $meta);
+		$run = $this->buildDarkRun(setId: $setId, meta: $meta);
 
 		$repaired = $this->repairedDarkPalette(run: $run, merged: $this->mergedDarkPalette(run: $run));
 
-		$sourceHash = $this->sourceHash(appPath: $appPath, setId: $setId, tokenCss: $tokenCss);
+		$sourceHash = $this->sourceHash(setId: $setId, tokenCss: $tokenCss);
 		$css = $this->renderDarkCss(setId: $setId, declarations: $repaired['declarations'], sourceHash: $sourceHash);
 
 		return ['css' => $css, 'warnings' => $repaired['warnings']];
@@ -2039,14 +2037,13 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	/**
 	 * Gather the light, derived and override declarations one dark generation run works on.
 	 *
-	 * @param string               $appPath The app's install path.
-	 * @param string               $setId   The token set id.
-	 * @param array<string, mixed> $meta    The set's metadata from loadSetMeta().
+	 * @param string               $setId The token set id.
+	 * @param array<string, mixed> $meta  The set's metadata from loadSetMeta().
 	 *
 	 * @return array<string, mixed> The run: meta, light, derived and overrides.
 	 */
-	private function buildDarkRun(string $appPath, string $setId, array $meta): array {
-		$light = $this->resolveLightDeclarations(appPath: $appPath, setId: $setId, theming: $meta['theming']);
+	private function buildDarkRun(string $setId, array $meta): array {
+		$light = $this->resolveLightDeclarations(setId: $setId, theming: $meta['theming']);
 		$derived = $this->withDarkWorkspace(
 			light: $light,
 			derived: $this->deriveDarkDeclarations(lightDeclarations: $light),
@@ -2056,7 +2053,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		// The dark values an uploaded file brought (dark-colours-from-a-file) win over the derived
 		// ones and are protected from repair, like a hand-authored dark block; the block wins over them.
 		$pins = (new DarkPins(store: $this->store, parser: $this->parser))->read(setId: $setId);
-		$run['overrides'] = array_merge($pins, $this->chainDarkBlocks(appPath: $appPath, setId: $setId));
+		$run['overrides'] = array_merge($pins, $this->chainDarkBlocks(appPath: $this->appManager->getAppPath('thematiq'), setId: $setId));
 
 		return $run;
 	}//end buildDarkRun()
@@ -2139,11 +2136,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	private function mergedDarkPalette(array $run): array {
-		$merged = $this->withErrorLabel(
-			declarations: array_merge($run['derived'], $run['overrides']),
-			designSystemId: $run['meta']['design_system'],
-			protectedTokens: array_keys($run['overrides'])
-		);
+		$merged = $this->withErrorLabel(declarations: array_merge($run['derived'], $run['overrides']), run: $run);
 
 		$logoDark = ($run['meta']['theming']['logo_dark'] ?? null);
 		if (is_string($logoDark) === true) {
@@ -2174,12 +2167,11 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		$merged = array_merge($merged, array_fill_keys($transparentFills, 'transparent'));
 
 		$protected = array_keys($run['overrides']);
-		$system = $run['meta']['design_system'];
 		$repaired = $this->verifyAndRepair(declarations: $merged, protectedTokens: $protected);
 		// The repair may move the error fill itself (summer-breeze repairs
 		// --summer-color-error as text on its surface), so the label is
 		// checked again against the fill that ships.
-		$repaired['declarations'] = $this->withErrorLabel(declarations: $repaired['declarations'], designSystemId: $system, protectedTokens: $protected);
+		$repaired['declarations'] = $this->withErrorLabel(declarations: $repaired['declarations'], run: $run);
 		foreach ($transparentFills as $fill) {
 			unset($repaired['declarations'][$fill]);
 		}
@@ -2324,16 +2316,16 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * authors in its own dark block is never rewritten.
 	 *
 	 * @param array<string, string> $declarations The dark declarations so far.
-	 * @param string $designSystemId The design system the set wears (decides the fill token).
-	 * @param array<int, string> $protectedTokens Tokens the set authored in its dark block.
+	 * @param array<string, mixed>  $run          The set's run: its meta decides the fill token, and
+	 *                                            its overrides are the tokens the set authored itself.
 	 *
 	 * @return array<string, string> The declarations, with a readable error label where one was owed.
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	private function withErrorLabel(array $declarations, string $designSystemId, array $protectedTokens): array {
-		$fill = ($declarations[(self::ERROR_FILL_TOKENS[$designSystemId] ?? '')] ?? null);
-		if ($fill === null || in_array(self::ERROR_LABEL, $protectedTokens, true) === true) {
+	private function withErrorLabel(array $declarations, array $run): array {
+		$fill = ($declarations[(self::ERROR_FILL_TOKENS[$run['meta']['design_system']] ?? '')] ?? null);
+		if ($fill === null || array_key_exists(self::ERROR_LABEL, $run['overrides']) === true) {
 			return $declarations;
 		}
 
@@ -2500,7 +2492,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			return ['written' => false, 'skipped' => true, 'reason' => 'source-missing', 'warnings' => []];
 		}
 
-		$sourceHash = $this->sourceHash(appPath: $this->appManager->getAppPath('thematiq'), setId: $setId, tokenCss: $tokenCss);
+		$sourceHash = $this->sourceHash(setId: $setId, tokenCss: $tokenCss);
 		if ($force === false && $this->isFresh(darkCss: $this->store->read(name: 'css/tokens/dark/' . $setId . '.css'), sourceHash: $sourceHash) === true) {
 			return ['written' => false, 'skipped' => true, 'reason' => 'fresh', 'warnings' => []];
 		}
