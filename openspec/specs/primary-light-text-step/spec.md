@@ -13,6 +13,7 @@ Under the nldesign system, text on the light primary band and its hover (`--colo
 the primary; otherwise the step SHALL be a deeper shade of the primary's hue.
 
 #### Scenario: The board's save-view button under Zuiddrecht
+@e2e exclude covered in part by tests/vitest/zuiddrechtTokenSet.spec.js::draws the save-view text in the primary-light step, 7:1 on the light primary and its hover (vitest: the step's value and its contrast on both light primary grounds); the button drawn on the board has no test
 
 - **GIVEN** the Zuiddrecht set and the board look
 - **THEN** "Weergave opslaan" is #234A78 on #DCE6F2, 7.17:1
