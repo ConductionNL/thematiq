@@ -190,18 +190,21 @@ The app MUST validate that a token set is valid (exists on filesystem, no path t
 - AND IConfig MUST NOT be updated
 
 #### Scenario: Path traversal with forward slash prevented
+@e2e exclude a service rule, not a page; covered by tests/Unit/Service/TokenSetServiceValidityTest.php::testAnIdWithAForwardSlashIsRefusedWithoutLookingAtAnyFile (phpunit)
 - GIVEN a malicious token set id containing `/` (e.g., "../../etc/passwd")
 - WHEN `isValidTokenSet()` is called
 - THEN `str_contains($tokenSetId, '/')` MUST return `true`
 - AND the method MUST return `false` immediately without filesystem access
 
 #### Scenario: Path traversal with dot-dot prevented
+@e2e exclude a service rule, not a page; covered by tests/Unit/Service/TokenSetServiceValidityTest.php::testAnIdWithTwoDotsIsRefusedWithoutLookingAtAnyFile (phpunit)
 - GIVEN a malicious token set id containing `..` (e.g., "..%2F..%2Fetc%2Fpasswd")
 - WHEN `isValidTokenSet()` is called
 - THEN `str_contains($tokenSetId, '..')` MUST return `true`
 - AND the method MUST return `false` immediately
 
 #### Scenario: Validation checks actual file existence
+@e2e exclude a service rule, not a page; covered by tests/Unit/Service/TokenSetServiceValidityTest.php::testAPlainIdIsValidOnlyWhenItsStylesheetExists (phpunit)
 - GIVEN the id passes path traversal checks
 - WHEN `isValidTokenSet()` continues
 - THEN it MUST construct the path `{appPath}/css/tokens/{tokenSetId}.css`
