@@ -69,12 +69,13 @@ file MUST be self-contained, which is why the parity requirement above exists an
 ### Requirement: The public-portal layer
 
 The set MUST declare the surfaces a public portal reads and the parent does not: a dark footer
-(`--nldesign-color-footer-background` `#1b1b23` with white `--nldesign-color-footer-text`), the hero
+(`--nldesign-color-footer-background` `#161616` with white `--nldesign-color-footer-text`), the hero
 foregrounds (`--nldesign-hero-title-color`, `--nldesign-hero-body-color`) for a hero band painted
 in the primary colour, and the `--frankendesk-*` geometry and colour tokens for chrome, cards,
 rhythm and the footer's brand column, headings, links and legal bar. Card body copy MUST use
-`--frankendesk-card-body-color` (`#6b6b80`, 5.20:1 on white) and not the parent's muted grey
-`#75758a`, which measures 4.499:1 on white and fails AA by a thousandth. Spacing values MUST sit on
+`--frankendesk-card-body-color` (`#666666`, 5.74:1 on white) and not the parent's muted grey
+`#75758a`, which measures 4.499:1 on white and fails AA by a thousandth. Cards are square and flat:
+`--frankendesk-card-radius` is `0`. Spacing values MUST sit on
 Cunningham's 8px grid. These tokens are inert inside Nextcloud: nothing in the Nextcloud shell
 paints them, so they change nothing there.
 
@@ -84,8 +85,9 @@ paints them, so they change nothing there.
 - WHEN the portal-layer tokens are resolved on `:root`
 - THEN `--nldesign-color-footer-background` MUST resolve to a colour with relative luminance below
   0.05
-- AND `--frankendesk-card-radius` MUST be `8px`
-- AND `--frankendesk-card-body-color` MUST resolve to `#6b6b80`
+- AND `--nldesign-color-footer-background` MUST be `#161616`
+- AND `--frankendesk-card-radius` MUST be `0`
+- AND `--frankendesk-card-body-color` MUST resolve to `#666666`
 
 ### Requirement: The La Frankendesk logo replaces the Nextcloud mark
 
@@ -1029,7 +1031,7 @@ the chip's chevron in the subtle grey.
 These are recorded, not required, and belong to other capabilities or need a decision:
 
 - The parent's `--nldesign-color-text-muted` `#75758a` measures 4.499:1 on white (inherited from
-  `lasuite`). This set keeps it for parity and uses `#6b6b80` for card body copy.
+  `lasuite`). This set keeps it for parity and uses `#666666` for card body copy.
 - The parent's status colours no longer match the ramp's status steps (see the first requirement).
 - No public portal links the dark variant yet (portaliq `templates/site.php` explains why), so the
   dark values of the portal layer are reached only by a consumer that reads the tokens directly.
