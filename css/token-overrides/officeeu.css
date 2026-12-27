@@ -356,11 +356,15 @@
 	height: 44px;
 }
 
-/* In the grid (board officeeu/FilesGrid) the toggle stands on the soft wash,
- * as the board draws the view that is switched on. */
-:is(#content, #content-vue).app-files .app-content:has(.files-list--grid) .files-list__header-grid-button,
 :is(#content, #content-vue).app-files .files-list__header-grid-button:hover {
 	background-color: var(--officeeu-files-wash, var(--officeeu-color-soft));
+}
+
+/* In the grid (board officeeu/FilesGrid) the toggle stands on the primary's
+ * light tint, the same tint as a selected row and the selection head, as the
+ * board draws the view that is switched on. */
+:is(#content, #content-vue).app-files .app-content:has(.files-list--grid) .files-list__header-grid-button {
+	background-color: var(--color-primary-element-light);
 }
 
 /* The selection head's actions (board officeeu/FilesTable, .oe-btn-3):

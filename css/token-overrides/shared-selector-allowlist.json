@@ -302,6 +302,6 @@
 	{
 		"selector": ":is(#content, #content-vue).app-files .app-content:has(.files-list--grid) .files-list__header-grid-button",
 		"set": "officeeu",
-		"reason": "The Office EU FilesGrid board draws the view toggle on the soft wash while the grid is the view that is on; the FilesList board draws it bare. Other sets keep Nextcloud's toggle, so a shared rule would change them (hydra#946)."
+		"reason": "The Office EU FilesGrid board draws the view toggle on the primary's light tint (the selected row's tint) while the grid is the view that is on; the FilesList board draws it bare. Other sets keep Nextcloud's toggle, so a shared rule would change them (hydra#946)."
 	}
 ]
