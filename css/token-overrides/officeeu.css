@@ -279,6 +279,7 @@
 	.files-list__row-head--selected
 	th {
 	font-size: 14px;
+	line-height: 1.2;
 	letter-spacing: 0;
 	text-transform: none;
 }
@@ -297,6 +298,9 @@
 }
 
 :is(#content, #content-vue).app-files .files-list__thead .files-list__selected {
+	/* The boards start "3 geselecteerd" 56px into the table, 15px further
+	 * than Nextcloud's checkbox column leaves it. */
+	padding-inline-start: 15px;
 	padding-inline-end: 12px;
 	color: var(--officeeu-color-navy);
 	font-weight: 600;
@@ -350,10 +354,30 @@
 	border-radius: 8px;
 	background-color: transparent;
 	color: var(--officeeu-files-toggle-ink, var(--officeeu-color-text));
+	min-width: 44px;
+	min-height: 44px;
+	width: 44px;
+	height: 44px;
 }
 
 :is(#content, #content-vue).app-files .files-list__header-grid-button:hover {
 	background-color: var(--officeeu-files-wash, var(--officeeu-color-soft));
+}
+
+/* In the grid (board officeeu/FilesGrid) the toggle stands on the primary's
+ * light tint (#EFF8FF), the same tint as a selected row and the selection
+ * head, as the board draws the view that is switched on. The set's own token
+ * is pinned, not --color-primary-element-light: as the pressed tertiary
+ * NcButton the toggle measured on the hover tint (#D1E9FF), so the button's
+ * pressed state wins over the plain variable. The hover keeps the soft wash. */
+:is(#content, #content-vue).app-files .app-content:has(.files-list--grid) .files-list__header-grid-button {
+	background-color: var(--officeeu-color-blue-tint) !important;
+}
+
+:is(#content, #content-vue).app-files
+	.app-content:has(.files-list--grid)
+	.files-list__header-grid-button:hover {
+	background-color: var(--officeeu-files-wash, var(--officeeu-color-soft)) !important;
 }
 
 /* The selection head's actions (board officeeu/FilesTable, .oe-btn-3):
