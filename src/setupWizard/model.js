@@ -56,15 +56,36 @@ export const MENU_RANGES = { columns: [3, 5], rowsAboveFold: [1, 3] }
 export function initialChoices(status) {
 	const known = status || {}
 	const current = known.current || {}
-	const stored = known.completed || known.configured ? current : {}
+	const stored = storedChoices(known, current)
 	return {
 		tokenSet: current.tokenSet || NEXTCLOUD_DEFAULT,
 		confirmRestricted: false,
 		nextcloudThemeFollows: stored.nextcloudThemeFollows !== false,
-		loginStyle: current.loginStyle === 'nextcloud' ? 'nextcloud' : 'house-style',
+		loginStyle: loginStyleOf(current),
 		hideSlogan: current.hideSlogan === true,
 		menu: menuChoices(current.menu || {}),
 	}
+}
+
+/**
+ * The stored choices once setup ran, none before.
+ *
+ * @param {object} known The setup status document.
+ * @param {object} current The status' current choices.
+ * @return {object} The stored choices.
+ */
+function storedChoices(known, current) {
+	return known.completed || known.configured ? current : {}
+}
+
+/**
+ * The stored sign-in style: the Nextcloud one when chosen, else the house style.
+ *
+ * @param {object} current The status' current choices.
+ * @return {string} `nextcloud` or `house-style`.
+ */
+function loginStyleOf(current) {
+	return current.loginStyle === 'nextcloud' ? 'nextcloud' : 'house-style'
 }
 
 /**
@@ -194,15 +215,22 @@ export function relativeLuminance(colour) {
  */
 export function confirmationNeeded(tokenSet, licences) {
 	const entry = (licences || []).find((item) => item && item.id === tokenSet)
-	if (
-		!entry
-		|| !entry.licence
-		|| entry.licence.restricted !== true
-		|| entry.confirmation
-	) {
-		return null
-	}
-	return entry
+	return isUnconfirmedRestricted(entry) ? entry : null
+}
+
+/**
+ * Whether a licence entry is restricted and nobody confirmed it yet.
+ *
+ * @param {object|undefined} entry The set's licence entry.
+ * @return {boolean} True when the licence statement is still owed.
+ */
+function isUnconfirmedRestricted(entry) {
+	return Boolean(
+		entry
+		&& entry.licence
+		&& entry.licence.restricted === true
+		&& !entry.confirmation,
+	)
 }
 
 /**
