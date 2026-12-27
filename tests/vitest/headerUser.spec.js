@@ -151,6 +151,9 @@ describe('the name and the role in the top bar', () => {
 			true,
 		)
 		expect(avatar.textContent).toBe('')
+		// Pinned to the hexagon's box, not centred by the flex row.
+		expect(avatar.style.position).toBe('relative')
+		expect(img.style.position).toBe('absolute')
 		delete window.oc_userconfig
 	})
 

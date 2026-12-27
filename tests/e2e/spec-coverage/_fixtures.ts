@@ -97,8 +97,9 @@ export async function loginAs(
 	browser: Browser,
 	user: string,
 	pass: string,
+	contextOptions: Parameters<Browser['newContext']>[0] = {},
 ): Promise<{ page: Page; close: () => Promise<void> }> {
-	const context = await browser.newContext({ storageState: undefined })
+	const context = await browser.newContext({ ...contextOptions, storageState: undefined })
 	const page = await context.newPage()
 
 	await page.goto('/index.php/login', { waitUntil: 'domcontentloaded' })

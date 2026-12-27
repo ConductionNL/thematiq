@@ -412,6 +412,36 @@ body {
 	background-color: var(--frankendesk-workplace-ground) !important;
 }
 
+/* Dark guest pages: the text pair the lasuite bridge maps. In dark the
+ * bridge sets --color-main-text to --lasuite-color-gray-050, the light end of
+ * lasuite's own ramp. This set ships that ramp in its token file, so its
+ * generated dark file inverts it (gray-050 becomes #232323), and the error
+ * card of a guest page (404, invalid share, call link) showed #232323 text on
+ * its #1e1e1e ground. The signed-in pages read the workplace tokens; the guest
+ * pages read the core pair, so it is set here from the same workplace ink,
+ * with lasuite's heading colour (--lasuite-content-primary) beside it. */
+@media (prefers-color-scheme: dark) {
+	:root
+		body#body-login:not([data-theme-light]):not([data-theme-dark]):not(
+			[data-theme-light-highcontrast]
+		):not([data-theme-dark-highcontrast]) {
+		--color-main-text: var(--frankendesk-workplace-ink) !important;
+		--color-text-maxcontrast: var(--frankendesk-workplace-text) !important;
+		--color-text-light: var(--frankendesk-workplace-ink) !important;
+		--color-text-lighter: var(--frankendesk-workplace-text) !important;
+		--lasuite-content-primary: var(--frankendesk-workplace-ink);
+	}
+}
+
+:root body#body-login[data-theme-dark],
+:root body#body-login[data-themes*='dark'] {
+	--color-main-text: var(--frankendesk-workplace-ink) !important;
+	--color-text-maxcontrast: var(--frankendesk-workplace-text) !important;
+	--color-text-light: var(--frankendesk-workplace-ink) !important;
+	--color-text-lighter: var(--frankendesk-workplace-text) !important;
+	--lasuite-content-primary: var(--frankendesk-workplace-ink);
+}
+
 /* The logo above the card: 48px, 28px over it. */
 :root body#body-login #header.header-guest .logo {
 	height: 48px !important;
