@@ -203,6 +203,7 @@ request carries a `background` image (whose mime `applyImages()` writes afterwar
 - AND `"primary_color"` MUST appear in the list of updated fields
 
 #### Scenario: Background color applied
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testApplyColorsRemovesTheDefaultBackgroundImage (phpunit): a background colour alone is written, backgroundMime is set to backgroundColor and background_color is the one field reported
 - GIVEN a valid request with `background_color: "#FFFFFF"` and no `background`
 - WHEN `applyColors()` is called
 - THEN `ThemingDefaults::set('background_color', '#FFFFFF')` MUST be called

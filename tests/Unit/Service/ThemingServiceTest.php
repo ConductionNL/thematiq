@@ -330,6 +330,7 @@ class ThemingServiceTest extends TestCase {
 	 * background colour with no accompanying image must also write that.
 	 *
 	 * @spec openspec/specs/theming-sync/spec.md
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-background-color-applied
 	 *
 	 * @return void
 	 */
