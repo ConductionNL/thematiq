@@ -69,6 +69,7 @@
 	--thematiq-nav-column-fixed: 1;
 	--thematiq-nav-toggle-hidden: 1;
 	--thematiq-nav-inset: 10px;
+	--thematiq-app-tile-fills-cell: 1;
 	--thematiq-nav-font-size: 15px;
 	--thematiq-nav-footer-sized: 1;
 	/* Headings: the NL Design sheet sizes every h2 and h3 from these tokens
@@ -141,18 +142,6 @@ body .cn-walkthrough--board {
 	.launchpad-widget--banner
 	:is(.cn-widget-wrapper, .cn-header-widget) {
 	border-radius: 0 !important;
-}
-
-/* An app tile is a tile like every launcher tile beside it (board
- * LpDepartment, measured 5 Dec 2026 in workspace-demo run 47516152833): square
- * corners and the whole cell. The library's app tile keeps itself a square
- * of the cell's short side with 8px corners, so in the department page's
- * 101 by 120 cells the Case system and Files tiles stood 20px shorter and
- * round beside the square launcher tiles. */
-:root #launchpad-app .launchpad-widget .cn-app-tile-widget > .cn-app-tile {
-	width: 100%;
-	height: 100%;
-	aspect-ratio: auto;
 }
 
 /* A people list's initials badge and status dot stay round, as the library
