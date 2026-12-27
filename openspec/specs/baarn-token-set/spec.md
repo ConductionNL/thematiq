@@ -94,6 +94,7 @@ without a background image, and the attention widget heading MUST be weight 300 
 - THEN the heading MUST be weight 300 in `--nldesign-color-primary`
 
 #### Scenario: The arms beside the title and the announcement card
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::draws the uploaded header logo as its emblem beside the page title, nothing without one and tests/vitest/baarnTokenSet.spec.js::sets the More button's label at 400 and tests/vitest/baarnTokenSet.spec.js::squares the welcome banner and the brand tiles and tests/vitest/baarnTokenSet.spec.js::sets the attention heading light in the blue like a card title (vitest)
 - GIVEN the baarn set is active and the administrator uploaded the arms as the header logo
 - WHEN Pieter opens Today
 - THEN the arms stand 52px high left of "Today" (`--nldesign-emblem-url` is the uploaded header logo)
@@ -149,6 +150,7 @@ lines, and draw the greeting bold (700) at 24px on a 1.2 line in the banner's te
 line under it at 14px; no other set may change it.
 
 #### Scenario: Good morning on LpToday
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::sets the banner text as the board: centred, 18px 20px, bold 24px greeting (vitest)
 - GIVEN the baarn set and the Today page with the welcome banner
 - THEN the greeting "Good morning, Pieter" is bold white at 24px
 - AND the kicker starts 21px from the banner's left edge
@@ -191,6 +193,7 @@ The baarn set MUST draw the launchpad More button's label at font weight 400.
 The baarn set MUST leave out the header rule of a launchpad card that holds a compact files list and MUST place the first file 8px below the header, as board LpDepartment; no other set may change it.
 
 #### Scenario: Team files on LpDepartment
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::drops the header rule of a compact files card and pulls the list 4px up (vitest)
 - GIVEN the baarn set and a launchpad page with a compact files list
 - THEN no line is drawn between the card title and the first file other than that file's own top rule
 - AND the first file's text starts 21.5px below the title
@@ -200,6 +203,7 @@ The baarn set MUST leave out the header rule of a launchpad card that holds a co
 The baarn set MUST size the icon box of each row of a compact files list on a launchpad page to 18px by 18px; no other set may change it.
 
 #### Scenario: Team files on LpDepartment (baarn sizes the compact files list's icon box to)
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::sizes the compact list's icon box to its 18px icon (vitest)
 - GIVEN the baarn set and a launchpad page with a compact files list
 - THEN each row's icon starts at the card's content edge (19px from the card's outer edge)
 - AND each row is 46px high (12px, a 21px line, 12px and the 1px rule)
@@ -208,6 +212,7 @@ The baarn set MUST size the icon box of each row of a compact files list on a la
 The baarn set MUST fill a launchpad people list's initials badge in the light grey (#F0F1F3) with the ink, also when the placement sets its own initials colours; no other set may change them.
 
 #### Scenario: Find a colleague on LpToday
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::defines the neutral initials token in the light grey with the ink and tests/vitest/baarnTokenSet.spec.js::no longer overrides every people widget's initials (vitest)
 - GIVEN the baarn set and a people list placement with `--cn-people-list-initials-bg: var(--color-background-dark)`
 - THEN each initials badge is filled #F0F1F3 with ink text
 
@@ -276,11 +281,13 @@ initials and the bell's unread mark without rounded corners, and the unread mark
 of the arms. No other set MAY change.
 
 #### Scenario: The bar's controls are square
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::squares the search field, the icon buttons and the initials (vitest)
 - GIVEN the `baarn` set with the workplace header
 - WHEN a page with the top bar loads
 - THEN the search field, the bell, the contacts button, the create button and the initials MUST have a 0 radius
 
 #### Scenario: The unread mark is gold
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::marks unread notifications with a square of the arms' gold (vitest)
 - GIVEN the `baarn` set and an unread notification
 - WHEN the bar draws the bell
 - THEN its unread mark MUST be a square in `--baarn-color-gold`
@@ -290,6 +297,7 @@ With the `baarn` set the top bar's [+] MUST draw the set's light primary as its 
 set's light-primary text colour as its plus, at least 4.5:1. No other set MAY change.
 
 #### Scenario: The plus in the deep blue
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::draws the [+] as the set's light blue square with the deep blue plus, AA (vitest)
 - GIVEN the `baarn` set
 - WHEN the top bar draws its [+]
 - THEN its fill MUST be `--nldesign-color-primary-light` and its plus `--nldesign-color-primary-light-text`
@@ -302,11 +310,13 @@ The selected entry's label MUST be the deep gold of the arms in the light scheme
 change.
 
 #### Scenario: The column and its entries
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::draws the column 14px in with a rule on its end, so entries are 235px (vitest)
 - GIVEN the `baarn` set
 - WHEN an app with the library's navigation loads
 - THEN the entries MUST be 235px wide, 34px high and square
 
 #### Scenario: The selected entry
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::labels the entry you are on in the deep gold, readable on the gold wash (vitest)
 - GIVEN the `baarn` set in the light scheme
 - WHEN the navigation shows the entry you are on
 - THEN its label and icon MUST be `--baarn-color-gold-ink` on the gold wash, at least 4.5:1
@@ -323,11 +333,13 @@ rounded corners, its "Apps" title light (300) in the primary blue, and open with
 apps button. No other set MAY change.
 
 #### Scenario: The square menu
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::squares the panel, the tiles, the app icons and the Create chips (vitest)
 - GIVEN the `baarn` set
 - WHEN the apps menu opens
 - THEN the panel, the tiles, the app icons and the Create chips MUST have a 0 radius
 
 #### Scenario: The title and the place
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::opens the panel at the apps button and titles it as a light blue heading (vitest)
 - GIVEN the `baarn` set
 - WHEN the apps menu opens
 - THEN its title MUST be weight 300 in `--nldesign-color-primary` and the panel MUST be shifted 34px to the left of Nextcloud's place
@@ -384,6 +396,7 @@ group. No text in the block MAY name another municipality.
 - THEN the installed apps of the first group MUST appear in the board's order with their descriptions
 
 #### Scenario: The texts name Baarn
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::speaks of Baarn, Dutch first, plain language, never of another municipality (vitest)
 - GIVEN the `baarn` set
 - WHEN the block's texts are read
 - THEN none MUST name Zuiddrecht and each MUST have a Dutch and an English form
