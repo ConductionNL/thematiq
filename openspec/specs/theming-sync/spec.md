@@ -89,6 +89,7 @@ The app MUST provide an API endpoint to retrieve current Nextcloud theming value
 - THEN the response MUST be JSON with fields: `primary_color` (string), `background_color` (string), `logo_url` (string), `background_url` (string), `has_custom_logo` (boolean), `has_custom_background` (boolean)
 
 #### Scenario: No custom theming configured
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testNoCustomThemingReadsAsEmptyValuesAndFalseFlags (primary and background colour are empty strings and both has_custom flags are false) (phpunit)
 - GIVEN no custom theming has been applied in Nextcloud
 - WHEN `GET /apps/nldesign/settings/theming` is called
 - THEN `primary_color` MUST be an empty string (from `IConfig::getAppValue('theming', 'primary_color', '')`)
@@ -97,6 +98,7 @@ The app MUST provide an API endpoint to retrieve current Nextcloud theming value
 - AND `has_custom_background` MUST be `false`
 
 #### Scenario: Custom theming previously configured
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testPreviouslyConfiguredThemingIsReportedAsItIs (a set primary colour, the custom logo flag and the logo URL are reported as they are) (phpunit)
 - GIVEN the admin has set primary color to "#004699" via Nextcloud theming
 - AND a custom logo has been uploaded
 - WHEN `GET /apps/nldesign/settings/theming` is called
@@ -105,6 +107,7 @@ The app MUST provide an API endpoint to retrieve current Nextcloud theming value
 - AND `logo_url` MUST return the URL from `ImageManager::getImageUrl('logo')`
 
 #### Scenario: Values built from buildThemingSnapshot
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testThemingValuesCarryCurrentDefaultAndSyncedState (the snapshot reads the theming app values and the image state from the theming service) (phpunit)
 - GIVEN the `getThemingValues()` method is called
 - WHEN the snapshot is built
 - THEN `buildThemingSnapshot()` MUST read `primary_color` and `background_color` from `IConfig::getAppValue('theming', ...)`
