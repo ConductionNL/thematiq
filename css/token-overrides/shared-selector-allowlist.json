@@ -308,5 +308,20 @@
 		"selector": ":is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb:first-child:not(:last-child) > .button-vue .button-vue__text",
 		"set": "officeeu",
 		"reason": "Nextcloud 35 draws the root crumb of Files as its folder icon and the view's name; the Office EU FilesList and FilesGrid boards draw a home icon only. Which glyph and whether the name shows is a choice of this set's boards, not a token, so no shared rule can carry it. The name stays the link's aria-label."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__thead .files-list__row-head--selected th",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 heads the list with its column labels' type while files are selected, so the set's small-capital header labels also uppercase the selection count and its actions. The Office EU FilesList and FilesGrid boards draw that head in sentence case at 14px with the count in navy; the header labels are this set's choice, not a token, so only this set can take them back."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__thead .files-list__row-head--selected th .button-vue__text",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 heads the list with its column labels' type while files are selected, so the set's small-capital header labels also uppercase the selection count and its actions. The Office EU FilesList and FilesGrid boards draw that head in sentence case at 14px with the count in navy; the header labels are this set's choice, not a token, so only this set can take them back."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__thead .files-list__selected",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 heads the list with its column labels' type while files are selected, so the set's small-capital header labels also uppercase the selection count and its actions. The Office EU FilesList and FilesGrid boards draw that head in sentence case at 14px with the count in navy; the header labels are this set's choice, not a token, so only this set can take them back."
 	}
 ]
