@@ -2,63 +2,64 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The table header colour paints the header cells only. Redirecting
- * `--color-text-maxcontrast` across the whole table gave every muted line in
- * every table cell the header's colour, in every set that sets the token
- * (and the body ink where the defaults set it).
+ * The table header colour token paints a table's header cells only. No rule
+ * of the layer hands it to the muted text colour, which every body cell reads.
  *
  * @spec openspec/specs/table-header-colour-scope/spec.md
  */
-import { describe, expect, it } from 'vitest'
+
 import fs from 'node:fs'
 import path from 'node:path'
+import postcss from 'postcss'
+import { describe, expect, it } from 'vitest'
 
-const ROOT = path.resolve(__dirname, '..', '..')
-const css = fs
-	.readFileSync(path.join(ROOT, 'css/component-scopes.css'), 'utf8')
-	.replace(/\/\*[\s\S]*?\*\//g, '')
+const ROOT = path.resolve(__dirname, '../..')
+const TOKEN = '--nldesign-component-table-header-color'
+
+/** The stylesheets that apply tokens to the page (not the admin panel's own preview). */
+const LAYER_FILES = [
+	'css/component-scopes.css',
+	...fs
+		.readdirSync(path.join(ROOT, 'css/systems/nldesign'))
+		.filter((name) => name.endsWith('.css'))
+		.map((name) => 'css/systems/nldesign/' + name),
+]
 
 /**
- * The bodies of every rule whose selector list includes exactly this selector.
+ * Every declaration in the layer that reads the table header colour token.
  *
- * @param {string} selector The selector.
- * @return {string[]} The bodies.
+ * @return {Array<{file: string, prop: string, selector: string}>} The readers.
  */
-const bodiesOf = (selector) => {
-	const out = []
-	const re = /([^{}]+)\{([^{}]*)\}/g
-	let m
-	while ((m = re.exec(css))) {
-		if (
-			m[1]
-				.split(',')
-				.map((s) => s.trim())
-				.includes(selector)
-		) {
-			out.push(m[2])
-		}
+function readers() {
+	const found = []
+	for (const file of LAYER_FILES) {
+		postcss.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')).walkDecls((decl) => {
+			if (decl.value.includes(TOKEN) && decl.prop !== TOKEN) {
+				found.push({
+					file,
+					prop: decl.prop,
+					selector: decl.parent.selector.replace(/\s+/g, ' '),
+				})
+			}
+		})
 	}
-	return out
+	return found
 }
 
-describe('the table header colour scope', () => {
-	it('no longer redirects the muted text colour across the whole table', () => {
-		for (const body of bodiesOf('table')) {
-			expect(body).not.toMatch(/--color-text-maxcontrast\s*:/)
-		}
-	})
+describe('the table header colour paints header cells only', () => {
+	it('is read by rules for `th` and by nothing else', () => {
+		const all = readers()
 
-	it('paints the header cells from the token, inheriting without one', () => {
+		expect(all.length).toBeGreaterThan(0)
 		expect(
-			bodiesOf('th:where(:not(.files-list *):not(.cn-look-board *))').join(
-				'\n',
-			),
-		).toMatch(
-			/color:\s*var\(--nldesign-component-table-header-color,\s*inherit\)/,
-		)
+			all.filter((entry) => !entry.selector.split(',').every((part) => part.trim().startsWith('th'))),
+		).toEqual([])
 	})
 
-	it('leaves the Files list header cells unfilled, so its header is one piece', () => {
-		expect(bodiesOf('th')).toEqual([])
+	it('is read as a text colour and never handed to the muted colour of other cells', () => {
+		const all = readers()
+
+		expect(all.filter((entry) => entry.prop !== 'color')).toEqual([])
+		expect(all.filter((entry) => /maxcontrast|muted/.test(entry.prop))).toEqual([])
 	})
 })
