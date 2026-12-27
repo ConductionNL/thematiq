@@ -407,27 +407,22 @@ class NLDesignEMailTemplate extends EMailTemplate {
 			return;
 		}
 
-		$this->appendBrandedButtonGroup(
-			buttons: new BrandedMailButtons(theme: $theme),
-			left: [new MailButton(text: $given[0], url: $given[1]), $given[4]],
-			right: [new MailButton(text: $given[2], url: $given[3]), $given[5]]
-		);
+		$this->appendBrandedButtonGroup(buttons: new BrandedMailButtons(theme: $theme), given: $given);
 	}//end addBrandedButtonGroup()
 
 	/**
 	 * Renders a branded button group and appends it to the HTML and plain-text body.
 	 *
 	 * @param BrandedMailButtons $buttons The branded renderer.
-	 * @param array{0: MailButton, 1: string} $left The left button and its plain-text override.
-	 * @param array{0: MailButton, 1: string} $right The right button and its plain-text override.
+	 * @param array<int, string> $given The left text and url, the right text and url, and the left and right plain-text overrides.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/email-theming/spec.md
 	 */
-	private function appendBrandedButtonGroup(BrandedMailButtons $buttons, array $left, array $right): void {
-		[$htmlLeft, $plainLeft] = $buttons->parts(button: $left[0], plainText: $left[1]);
-		[$htmlRight, $plainRight] = $buttons->parts(button: $right[0], plainText: $right[1]);
+	private function appendBrandedButtonGroup(BrandedMailButtons $buttons, array $given): void {
+		[$htmlLeft, $plainLeft] = $buttons->parts(button: new MailButton(text: $given[0], url: $given[1]), plainText: $given[4]);
+		[$htmlRight, $plainRight] = $buttons->parts(button: new MailButton(text: $given[2], url: $given[3]), plainText: $given[5]);
 		$this->openBodyForButtons();
 		$this->htmlBody .= $buttons->group(template: $this->buttonGroup, buttons: new MailButtonPair(left: $htmlLeft, right: $htmlRight));
 		$this->plainBody .= $buttons->groupPlain(buttons: new MailButtonPair(left: $plainLeft, right: $plainRight));

@@ -987,10 +987,10 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	public function deriveDarkDeclarations(array $lightDeclarations): array {
 		$lightDeclarations = $this->withActionText(lightDeclarations: $lightDeclarations);
 		$dark = [];
-		$keptBands = $this->darkBands(lightDeclarations: $lightDeclarations);
+		$light = ['declarations' => $lightDeclarations, 'keptBands' => $this->darkBands(lightDeclarations: $lightDeclarations)];
 
-		foreach ($lightDeclarations as $token => $value) {
-			$darkValue = $this->deriveTokenDark(token: $token, value: $value, lightDeclarations: $lightDeclarations, keptBands: $keptBands);
+		foreach (array_keys($lightDeclarations) as $token) {
+			$darkValue = $this->deriveTokenDark(token: (string)$token, light: $light);
 			if ($darkValue !== null) {
 				$dark[$token] = $darkValue;
 			}
@@ -1002,22 +1002,20 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	/**
 	 * The dark value of one light token, or null when the token keeps its light value.
 	 *
-	 * @param string                $token             The token name.
-	 * @param string                $value             The token's light value.
-	 * @param array<string, string> $lightDeclarations The effective light declarations.
-	 * @param array<int, string>    $keptBands         The already-dark bands that keep their light values.
+	 * @param string                                                                $token The token name.
+	 * @param array{declarations: array<string, string>, keptBands: array<int, string>} $light The light declarations and kept bands.
 	 *
 	 * @return string|null The derived dark value, null for a skipped token.
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	private function deriveTokenDark(string $token, string $value, array $lightDeclarations, array $keptBands): ?string {
+	private function deriveTokenDark(string $token, array $light): ?string {
 		if (str_ends_with($token, '-rgb') === true) {
 			// Regenerated after the main pass, from the derived base token.
 			return null;
 		}
 
-		if ($this->isInBand(token: $token, bands: $keptBands) === true) {
+		if ($this->isInBand(token: $token, bands: $light['keptBands']) === true) {
 			// An already-dark band keeps its light values (DARK_BANDS).
 			return null;
 		}
@@ -1037,11 +1035,11 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		// is that a runtime override of the TARGET token no longer
 		// propagates through this alias in dark mode; the alternative is a
 		// dark mode that only ever half-applies.
-		$literal = $this->resolveAlias(value: $value, declarations: $lightDeclarations);
+		$literal = $this->resolveAlias(value: $light['declarations'][$token], declarations: $light['declarations']);
 
 		// Unparseable (gradient, keyword, size, font stack, url(), an alias
 		// chain with no literal at the end) yields null: skipped.
-		return $this->deriveDarkValue(token: $token, lightValue: $literal, context: $lightDeclarations);
+		return $this->deriveDarkValue(token: $token, lightValue: $literal, context: $light['declarations']);
 	}//end deriveTokenDark()
 
 	/**
@@ -1483,10 +1481,10 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	public function verifyAndRepair(array $declarations, array $protectedTokens = [], ?array $pairs = null): array {
-		$protected = array_flip($protectedTokens);
+		$rules = ['protected' => array_flip($protectedTokens), 'pairs' => $pairs];
 
 		for ($round = 0; $round < self::MAX_REPAIR_ROUNDS; $round++) {
-			$repaired = $this->repairFailing(declarations: $declarations, protected: $protected, pairs: $pairs);
+			$repaired = $this->repairFailing(declarations: $declarations, rules: $rules);
 			if ($repaired === null) {
 				break;
 			}
@@ -1504,19 +1502,18 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 * One repair round over the pairs that fail now and name no protected token.
 	 *
 	 * @param array<string, string> $declarations The candidate dark declarations.
-	 * @param array<string, int> $protected Protected token names as keys.
-	 * @param array<int, array{fg: string, bg: string, threshold: float}>|null $pairs The pairs to verify, or null for the default set.
+	 * @param array{protected: array<string, int>, pairs: array<int, array<string, mixed>>|null} $rules The protected names and the pairs.
 	 *
 	 * @return array<string, string>|null The repaired declarations, or null when no pair still failed.
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	private function repairFailing(array $declarations, array $protected, ?array $pairs): ?array {
-		$warnings = $this->failingPairs(declarations: $declarations, pairs: $pairs);
+	private function repairFailing(array $declarations, array $rules): ?array {
+		$warnings = $this->failingPairs(declarations: $declarations, pairs: $rules['pairs']);
 
 		return $this->repairRound(
 			declarations: $declarations,
-			warnings: $this->repairableWarnings(warnings: $warnings, protected: $protected)
+			warnings: $this->repairableWarnings(warnings: $warnings, protected: $rules['protected'])
 		);
 	}//end repairFailing()
 
@@ -1594,7 +1591,8 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 			'background' => (string)$this->pairBackground(declarations: $declarations, token: $bgName),
 			'threshold' => $warning['threshold'],
 		];
-		if ($this->pairPasses(declarations: $declarations, fgName: $fgName, against: $against) === true) {
+		$measured = $against + ['foreground' => $declarations[$fgName], 'page' => ($declarations['--nldesign-color-background'] ?? null)];
+		if ($this->pairPasses(pair: $measured) === true) {
 			return null;
 		}
 
@@ -1606,22 +1604,20 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	/**
 	 * Whether a pair's foreground meets its threshold against the background, measured now.
 	 *
-	 * @param array<string, string> $declarations The candidate dark declarations.
-	 * @param string $fgName The foreground token name.
-	 * @param array{background: string, threshold: float} $against The background value and the threshold.
+	 * @param array{background: string, threshold: float, foreground: string, page: string|null} $pair The colours and threshold.
 	 *
 	 * @return bool True when the measured ratio meets the threshold.
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	private function pairPasses(array $declarations, string $fgName, array $against): bool {
+	private function pairPasses(array $pair): bool {
 		$ratio = $this->contrast->measure(
-			foreground: $declarations[$fgName],
-			background: $against['background'],
-			page: ($declarations['--nldesign-color-background'] ?? null)
+			foreground: $pair['foreground'],
+			background: $pair['background'],
+			page: $pair['page']
 		);
 
-		return $ratio !== null && $ratio >= $against['threshold'];
+		return $ratio !== null && $ratio >= $pair['threshold'];
 	}//end pairPasses()
 
 	/**
@@ -2534,13 +2530,12 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 *                                                                                                         The outcome.
 	 */
 	private function writeGenerated(string $setId): array {
-		$darkName = 'css/tokens/dark/' . $setId . '.css';
 		$generated = $this->generateForSet(setId: $setId);
 		if ($generated === null) {
 			return ['written' => false, 'skipped' => true, 'reason' => 'ineligible', 'warnings' => []];
 		}
 
-		if ($this->storeDark(name: $darkName, css: $generated['css'], setId: $setId) === false) {
+		if ($this->storeDark(setId: $setId, css: $generated['css']) === false) {
 			return ['written' => false, 'skipped' => true, 'reason' => 'not-writable', 'warnings' => $generated['warnings']];
 		}
 
@@ -2550,15 +2545,14 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	/**
 	 * Store one generated dark variant; a failed write is logged, not thrown.
 	 *
-	 * @param string $name  The store path of the dark file.
+	 * @param string $setId The token set id, which names the dark file.
 	 * @param string $css   The generated CSS.
-	 * @param string $setId The token set id, for the log line.
 	 *
 	 * @return bool Whether the file was written.
 	 */
-	private function storeDark(string $name, string $css, string $setId): bool {
+	private function storeDark(string $setId, string $css): bool {
 		try {
-			$this->store->write(name: $name, content: $css);
+			$this->store->write(name: 'css/tokens/dark/' . $setId . '.css', content: $css);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'NL Design dark variant for "{set}" could not be stored; the set stays light-only.',
