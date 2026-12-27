@@ -18,17 +18,21 @@ const page = (left: number): string => `
 </tr></table></div></div>`
 
 test.describe('controlFindings covered check', () => {
-	test('a control straddling its scroll container under a sticky column is no finding', async ({ page: p }) => {
+	test('a control straddling its scroll container under a sticky column is no finding', async ({
+		page: p,
+	}) => {
 		// the container ends at x=400 and scrolls 40px at most; the sticky column covers 300 to 400 and the button spans 380 to 416
 		await p.setContent(page(380))
 		const found = await controlFindings(p)
 		expect(found.filter((f) => f.check === 'covered')).toEqual([])
 	})
 
-	test('a control inside the container under something that is not a sticky column is still covered', async ({ page: p }) => {
+	test('a control inside the container under something that is not a sticky column is still covered', async ({
+		page: p,
+	}) => {
 		await p.setContent(
 			page(10).replace('</td></tr>', '</td></tr>')
-			+ '<div style="position:absolute;left:0;top:0;width:200px;height:100px;background:red"></div>',
+				+ '<div style="position:absolute;left:0;top:0;width:200px;height:100px;background:red"></div>',
 		)
 		const found = await controlFindings(p)
 		expect(found.filter((f) => f.check === 'covered')).toHaveLength(1)
