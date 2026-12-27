@@ -345,7 +345,7 @@
 		"reason": "Nextcloud 35 draws the Files sidebar tabs as role=tab buttons with CSS-module classes, a 4px pill (::after) and a label span that sets its own weight; the shared Files sheet styles the older checkbox tabs and no other set has a board for the tab strip, so a shared rule would restyle every set's sidebar without a design to match. Office EU's FilesSharing and FilesDetails boards draw 10px-padded text tabs 4px apart, the active one 600 in the link blue with a 2px line (hydra#947)."
 	},
 	{
-		"selector": ":is(#content, #content-vue).app-files",
+		"selector": ":is(#content, #content-vue).app-files #app-sidebar-vue",
 		"set": "officeeu",
 		"reason": "Office EU's FilesSharing and FilesDetails boards draw the Files sidebar 389px wide; the set gives the width through --thematiq-sidebar-width, which the shared sidebar rule reads, on the Files app alone. Other sets keep the 400px default (hydra#947)."
 	},

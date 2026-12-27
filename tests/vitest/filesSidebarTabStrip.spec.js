@@ -79,7 +79,7 @@ describe('officeeu Files sidebar tab strip', () => {
 
 describe('officeeu Files sidebar width', () => {
 	it('gives the Files sidebar the 389px of boards FilesSharing and FilesDetails', () => {
-		expect(declsOf(':is(#content, #content-vue).app-files')['--thematiq-sidebar-width']).toBe('389px')
+		expect(declsOf(scope)['--thematiq-sidebar-width']).toBe('389px')
 	})
 })
 

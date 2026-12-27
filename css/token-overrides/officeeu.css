@@ -919,7 +919,7 @@ body#body-login .input-field__input:focus-visible,
 
 /* The Files sidebar is 389px wide on boards FilesSharing and FilesDetails,
  * the file list taking the 11px Nextcloud's 400px would hold. */
-:is(#content, #content-vue).app-files {
+:is(#content, #content-vue).app-files #app-sidebar-vue {
 	--thematiq-sidebar-width: 389px;
 }
 
