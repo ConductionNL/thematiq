@@ -759,6 +759,18 @@
 	block-size: 32px;
 }
 
+/* A folder shared with a person or a group (boards officeeu/FilesGrid and
+ * officeeu/FilesList, 02 Contract and 03 Migratie): the boards draw the plain
+ * folder. Nextcloud lays its person glyph over the folder; the set hides that
+ * overlay and keeps the share visible in the row's share button. The key,
+ * link and network overlays stay. */
+:is(#content, #content-vue).app-files
+	.files-list__row
+	.files-list__row-icon:has(.folder-icon)
+	> .files-list__row-icon-overlay.account-plus-icon {
+	display: none;
+}
+
 /* A folder row in the list (board officeeu/FilesList): Nextcloud's folder
  * glyph, 32px, in the set's blue on no square. The shared layer draws the
  * accent square with a white glyph for the other sets. */
