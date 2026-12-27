@@ -64,10 +64,21 @@ describe('officeeu Files sidebar tab strip', () => {
 		expect(active.background).toContain('bottom / 100% 2px no-repeat')
 	})
 
-	it('sets the active label to 600 on the label span, which sets its own weight', () => {
-		const label = declsOf(
-			tab + "[aria-selected='true'] [class*='_sidebarTabsButton__name_']",
-		)
-		expect(label['font-weight']).toBe('600')
+	const label = " :is(.app-sidebar-tabs__tab-caption, [class*='_sidebarTabsButton__name_'])"
+
+	it('lets the label span, which sets its own ink and weight, take the tab colour at 500', () => {
+		const decls = declsOf(tab + label)
+		expect(decls.color).toBe('inherit')
+		expect(decls['font-weight']).toBe('500')
+	})
+
+	it('sets the open tab label to 600', () => {
+		expect(declsOf(tab + "[aria-selected='true']" + label)['font-weight']).toBe('600')
+	})
+})
+
+describe('officeeu Files sidebar width', () => {
+	it('gives the Files sidebar the 389px of boards FilesSharing and FilesDetails', () => {
+		expect(declsOf(':is(#content, #content-vue).app-files')['--thematiq-sidebar-width']).toBe('389px')
 	})
 })

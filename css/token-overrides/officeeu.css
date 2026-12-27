@@ -917,6 +917,12 @@ body#body-login .input-field__input:focus-visible,
 	display: none !important;
 }
 
+/* The Files sidebar is 389px wide on boards FilesSharing and FilesDetails,
+ * the file list taking the 11px Nextcloud's 400px would hold. */
+:is(#content, #content-vue).app-files {
+	--thematiq-sidebar-width: 389px;
+}
+
 /* Sidebar tabs (boards officeeu/FilesSharing, FilesDetails): text tabs
  * 10px wide of their label and 4px apart on a strip 20px in from the
  * sidebar's edges, the label at 1.2 line height in the set's text ink, the
@@ -957,11 +963,22 @@ body#body-login .input-field__input:focus-visible,
 	background: linear-gradient(var(--officeeu-color-blue-hover), var(--officeeu-color-blue-hover)) bottom / 100% 2px no-repeat !important;
 }
 
+/* The label span sets its own ink and weight: it takes the tab's colour,
+ * 500 on a tab that is not open and 600 on the open one. */
+:is(#content, #content-vue).app-files
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> .app-sidebar-tabs__tab[role='tab']
+	:is(.app-sidebar-tabs__tab-caption, [class*='_sidebarTabsButton__name_']) {
+	color: inherit !important;
+	font-weight: 500 !important;
+}
+
 :is(#content, #content-vue).app-files
 	#app-sidebar-vue
 	.app-sidebar-tabs__nav
 	> .app-sidebar-tabs__tab[role='tab'][aria-selected='true']
-	[class*='_sidebarTabsButton__name_'] {
+	:is(.app-sidebar-tabs__tab-caption, [class*='_sidebarTabsButton__name_']) {
 	font-weight: 600 !important;
 }
 
