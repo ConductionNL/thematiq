@@ -1651,11 +1651,9 @@ class TokenSetConverterService {
 	 * @return array{source: string, aliases: array<int, string>, path: string, css: string, contents: string|null}
 	 */
 	private function logoResult(array $step, array $file): array {
-		$value = $step['declarations'][$step['name']];
-
 		return [
 			'source' => $step['name'],
-			'aliases' => $this->logoAliases(declarations: $step['declarations'], source: $step['name'], value: $value),
+			'aliases' => $this->logoAliases(declarations: $step['declarations'], source: $step['name']),
 			'path' => $file['path'],
 			'css' => "url('../../" . $file['path'] . "')",
 			'contents' => $file['contents'],
@@ -1717,11 +1715,11 @@ class TokenSetConverterService {
 	 *
 	 * @param array<string, string> $declarations The resolved declarations.
 	 * @param string $source The chosen source declaration.
-	 * @param string $value The chosen source's value.
 	 *
 	 * @return array<int, string> The alias declaration names.
 	 */
-	private function logoAliases(array $declarations, string $source, string $value): array {
+	private function logoAliases(array $declarations, string $source): array {
+		$value   = $declarations[$source];
 		$aliases = [];
 
 		foreach ($declarations as $name => $candidate) {
