@@ -425,7 +425,7 @@ class LayoutOptionsService {
 	 *
 	 * @param string $tokenSet The token set the page renders with.
 	 *
-	 * @return array{navigationEntryStyle: string, surfaceCorners: string} The resolved choices.
+	 * @return array{navigationEntryStyle: string, surfaceCorners: string, contentContainer: string} The resolved choices.
 	 */
 	private function resolvedStyles(string $tokenSet): array {
 		return [
