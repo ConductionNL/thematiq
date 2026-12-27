@@ -788,6 +788,16 @@ button[class*='primary']:not([data-admin-theming-setting-color-picker]):not(
 	font-weight: bold !important;
 }
 
+/* The initials themselves read the text colour made for the primary plate.
+   rich-text-contrast.css (loaded after this file, for every system) sets them
+   to the main text colour for Nextcloud's light tint, which is dark on the
+   primary plate here (Contacts list "JJ" on navy, 1.6:1); the doubled class
+   outranks it. Its Contacts header rule outranks this one again, because that
+   header paints its own tint. */
+.avatardiv.avatardiv .avatardiv__initials-wrapper .avatardiv__initials {
+	color: var(--nldesign-color-primary-text, white) !important;
+}
+
 /* ============================================
    BORDER RADIUS CONSISTENCY
    ============================================ */
