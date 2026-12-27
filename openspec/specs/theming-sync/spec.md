@@ -140,6 +140,7 @@ All color values submitted to the theming sync API MUST be validated as valid he
 - AND validation MUST return `null` (success)
 
 #### Scenario: Both color fields validated
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testBothColourFieldsAreValidatedAndTheFirstErrorWins (the primary and the background colour are both checked, 3 or 6 hex digits only, and the first error is returned) (phpunit)
 - GIVEN any request to `POST /apps/nldesign/settings/theming`
 - WHEN colors are validated
 - THEN the system MUST check both `primary_color` and `background_color` parameters
@@ -184,6 +185,7 @@ All image paths submitted to the theming sync API MUST be validated against path
 - THEN validation MUST fail with error `"Image file not found: img/logos/nonexistent.svg"`
 
 #### Scenario: Both image fields validated
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testBothImageFieldsAreValidatedAndTheFirstErrorWins (logo and background are both checked against img/logos/ and img/backgrounds/, and the first error is returned) (phpunit)
 - GIVEN any request to `POST /apps/nldesign/settings/theming`
 - WHEN images are validated
 - THEN the system MUST check both `logo` and `background` parameters
