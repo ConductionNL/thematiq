@@ -312,6 +312,7 @@ describe('baarn: the manifest entry', () => {
 			header_style: 'workplace',
 			workplace_bar_logo: 'wordmark',
 			navigation_entry_style: 'flat',
+			surface_corners: 'square',
 		})
 	})
 })
@@ -905,15 +906,21 @@ describe("baarn: Dossiq is square, as the boards' shape", () => {
 describe('baarn: square surfaces (every demo style, 5 Dec 2026)', () => {
 	it('draws cards, panels, tabs and containers square and leaves dialogs and controls alone', () => {
 		const found = {}
-		postcss.parse(read('css/token-overrides/baarn.css')).walkRules((rule) => {
-			if (rule.selector === 'body') {
-				rule.walkDecls((decl) => {
-					found[decl.prop] = decl.important
-						? `${decl.value} !important`
-						: decl.value
-				})
-			}
-		})
+		// The shared square sheet (surface_corners: square) plus the set's own tile radius.
+		for (const file of [
+			'css/surface-corners-square.css',
+			'css/token-overrides/baarn.css',
+		]) {
+			postcss.parse(read(file)).walkRules((rule) => {
+				if (rule.selector === 'body') {
+					rule.walkDecls((decl) => {
+						found[decl.prop] = decl.important
+							? `${decl.value} !important`
+							: decl.value
+					})
+				}
+			})
+		}
 		expect(found).toMatchObject({
 			'--cn-surface-radius': '0px',
 			'--cn-tab-radius': '0px',
