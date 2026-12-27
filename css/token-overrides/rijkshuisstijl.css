@@ -64,6 +64,7 @@
 	--thematiq-nav-caption-fixed: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-launchpad-column-fixed: 1;
+	--thematiq-widget-header-flat: 1;
 	--thematiq-launchpad-column-pad: 22px;
 	--thematiq-launchpad-item-margin: 10px;
 	--thematiq-nav-entry-fixed: 1;
@@ -1277,9 +1278,7 @@ html {
 }
 
 :root :is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
-	padding: 20px 22px 8px !important;
 	border-bottom: 0 !important;
-	background: transparent !important;
 }
 
 :root #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title {
