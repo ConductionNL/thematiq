@@ -68,6 +68,7 @@ class RichTextContrastCssTest extends TestCase {
 			'.scroller__content .messages-date .messages-date__text',
 			'.user-bubble__content:not(.user-bubble__content--primary) .user-bubble__name',
 			'.avatardiv .avatardiv__initials-wrapper .avatardiv__initials',
+			'.avatardiv.contact-header-avatar__photo .avatardiv__initials-wrapper .avatardiv__initials',
 			'.new-message-form .rich-contenteditable',
 		];
 		preg_match_all('/([^{}]+)\{/', $this->css(), $blocks);
@@ -182,13 +183,18 @@ class RichTextContrastCssTest extends TestCase {
 	}
 
 	/**
-	 * Avatar initials read the main text colour, not the generated hue.
+	 * Avatar initials read the text colour made for the primary plate, and keep
+	 * the main text colour where the avatar paints its own tint (Contacts header).
 	 *
 	 * @return void
 	 */
-	public function testAvatarInitialsReadTheMainTextColour(): void {
+	public function testAvatarInitialsReadTheColourThatFitsTheirPlate(): void {
 		$this->assertMatchesRegularExpression(
-			pattern: '/\.avatardiv \.avatardiv__initials-wrapper \.avatardiv__initials\s*\{\s*color: var\(--color-main-text\) !important;/',
+			pattern: '/\.avatardiv \.avatardiv__initials-wrapper \.avatardiv__initials\s*\{\s*color: var\(--nldesign-color-primary-text, var\(--color-main-text\)\) !important;/',
+			string: $this->css()
+		);
+		$this->assertMatchesRegularExpression(
+			pattern: '/\.avatardiv\.contact-header-avatar__photo \.avatardiv__initials-wrapper \.avatardiv__initials\s*\{\s*color: var\(--color-main-text\) !important;/',
 			string: $this->css()
 		);
 	}
