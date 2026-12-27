@@ -11,6 +11,7 @@ The nldesign layer SHALL set the body text colour on `body` only, with zero spec
 component's own text colour (for example `--color-text-maxcontrast`) is drawn.
 
 #### Scenario: Muted text in a card
+@e2e exclude covered in part by tests/vitest/bodyInkSpecificity.spec.js::is set once, on :where(body) and ::carries no !important (vitest: the nldesign layer sets the body colour on :where(body) only, without !important, so a component's own colour outranks it); the card's muted line drawn in a browser has no test
 
 - **GIVEN** the Zuiddrecht set
 - **WHEN** a card draws its empty line in `--color-text-maxcontrast`
