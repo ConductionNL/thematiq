@@ -1139,23 +1139,22 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 	 *
 	 * @param string $value The declaration's raw value.
 	 * @param array<string, string> $declarations The full light declaration map.
-	 * @param int $depth The current hop count (internal).
 	 *
 	 * @return string The resolved literal, or the input when it does not resolve.
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	private function resolveAlias(string $value, array $declarations, int $depth = 0): string {
-		if ($depth >= self::MAX_ALIAS_DEPTH) {
-			return $value;
+	private function resolveAlias(string $value, array $declarations): string {
+		for ($hops = 0; $hops < self::MAX_ALIAS_DEPTH; $hops++) {
+			$next = $this->aliasHop(value: $value, declarations: $declarations);
+			if ($next === null) {
+				return $value;
+			}
+
+			$value = $next;
 		}
 
-		$next = $this->aliasHop(value: $value, declarations: $declarations);
-		if ($next === null) {
-			return $value;
-		}
-
-		return $this->resolveAlias(value: $next, declarations: $declarations, depth: ($depth + 1));
+		return $value;
 	}//end resolveAlias()
 
 	/**
