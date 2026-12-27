@@ -225,7 +225,6 @@ initial-state key. `js/admin.js` MUST update the link's href when the token set 
 a set of another design system. The section heading MUST read "Thematiq", not a design system name.
 
 #### Scenario: The link opens the docs of the active design system
-@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testTheDocumentationLinkFollowsTheDesignSystem (phpunit): with the lasuite set active the published documentationUrl is https://github.com/suitenumerique/cunningham and a nldesign set maps to https://nldesignsystem.nl
 - GIVEN the active token set belongs to the `lasuite` design system
 - WHEN the settings panel renders
 - THEN the Documentation link MUST point at `https://github.com/suitenumerique/cunningham`

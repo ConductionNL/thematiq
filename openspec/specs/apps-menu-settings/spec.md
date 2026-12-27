@@ -698,7 +698,6 @@ policy as `appMenu.personalPolicy` and import it with the same check (a value th
 nothing is imported). An install MAY seed it with `occ config:app:set thematiq menu.personalPolicy`.
 
 #### Scenario: A changed policy is audited
-@e2e exclude covered by tests/Unit/Controller/AppMenuPolicyControllersTest.php::testAChangedPolicyIsAudited (phpunit)
 - GIVEN `pinned` is free
 - WHEN an administrator makes it additive
 - THEN the audit trail MUST hold `toggle_changed` for `menu.personalPolicy` with old `{}` and new `{"pinned":"additive"}`
