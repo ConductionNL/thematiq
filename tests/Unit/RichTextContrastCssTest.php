@@ -183,19 +183,31 @@ class RichTextContrastCssTest extends TestCase {
 	}
 
 	/**
-	 * Avatar initials read the text colour made for the primary plate, and keep
-	 * the main text colour where the avatar paints its own tint (Contacts header).
+	 * Avatar initials read the main text colour in this shared file, which every
+	 * design system loads; only the nldesign system, which paints the plate in
+	 * the primary colour, gives them the primary-plate text colour, with a
+	 * selector that outranks the shared rule but not the Contacts header rule.
 	 *
 	 * @return void
 	 */
 	public function testAvatarInitialsReadTheColourThatFitsTheirPlate(): void {
+		$css = $this->css();
 		$this->assertMatchesRegularExpression(
-			pattern: '/\.avatardiv \.avatardiv__initials-wrapper \.avatardiv__initials\s*\{\s*color: var\(--nldesign-color-primary-text, var\(--color-main-text\)\) !important;/',
-			string: $this->css()
+			pattern: '/(^|\})\s*\.avatardiv \.avatardiv__initials-wrapper \.avatardiv__initials\s*\{\s*color: var\(--color-main-text\) !important;/',
+			string: $css
 		);
+		$this->assertStringNotContainsString(needle: '--nldesign-color-primary-text', haystack: $css);
 		$this->assertMatchesRegularExpression(
-			pattern: '/\.avatardiv\.contact-header-avatar__photo \.avatardiv__initials-wrapper \.avatardiv__initials\s*\{\s*color: var\(--color-main-text\) !important;/',
-			string: $this->css()
+			pattern: '/\.avatardiv\.contact-header-avatar__photo \.avatardiv__initials-wrapper \.avatardiv__initials'
+				.'\s*\{\s*color: var\(--color-main-text\) !important;/',
+			string: $css
+		);
+
+		$nldesign = (string)file_get_contents(dirname(__DIR__, 2) . '/css/systems/nldesign/element-overrides.css');
+		$this->assertMatchesRegularExpression(
+			pattern: '/\.avatardiv\.avatardiv \.avatardiv__initials-wrapper \.avatardiv__initials'
+				.'\s*\{\s*color: var\(--nldesign-color-primary-text, white\) !important;/',
+			string: $nldesign
 		);
 	}
 
