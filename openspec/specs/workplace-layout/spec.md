@@ -7,13 +7,10 @@ The workplace layout is the light layout option that draws Nextcloud the way the
 
 ### Requirement: The header style is a layout option
 The app MUST store a header style in the app config under `header_style`: `default`, `workplace`,
-`hairline` or the empty value for "follow the theme". `POST /settings/layout` MUST store it with the other
-layout options, MUST refuse an unknown value with HTTP 400 and store nothing, and MUST audit a
-change. A token set's `layout` block MAY name it; with nothing stored the set's value applies, and
-a set that names none resolves to `default`. `css/header-workplace.css` MUST be emitted only while
-the workplace layout resolves to `light` and the header style to `workplace`. The configuration
-bundle MUST carry it as `config.layoutOptions.headerStyle`. The style `hairline` MUST also emit
-`css/header-workplace.css`, with `css/header-hairline.css` right after it, under the same condition.
+`hairline`, `dark` or the empty value for "follow the theme". `POST /settings/layout` MUST store it,
+MUST refuse an unknown value with HTTP 400 and store nothing, and MUST audit a change. A token
+set's `layout` block MAY name it; with nothing stored the set's value applies, and a set that names
+none resolves to `default`. The configuration bundle MUST carry it as `config.layoutOptions.headerStyle`.
 
 #### Scenario: Zuiddrecht wears the workplace bar
 - GIVEN no stored choice and the active set `zuiddrecht`
@@ -1461,3 +1458,17 @@ keep the grid's list of apps.
 - GIVEN an `app_menu` whose groups title launchpad "Intranet" and whose `app_titles` name it "Vandaag"
 - WHEN the header renders
 - THEN the pin and the tile read "Intranet"
+
+### Requirement: The workplace header styles load the workplace bar
+`css/header-workplace.css` MUST be emitted only while the workplace layout resolves to `light` and
+the header style to `workplace`, `hairline` or `dark`. The style `hairline` MUST emit
+`css/header-hairline.css` right after it, and the style `dark` MUST emit `css/header-dark.css`
+right after it. `css/header-dark.css` MUST draw the bar on the set's header colour and MUST keep the
+page's own colours in the search field and in every menu that opens from the bar.
+
+#### Scenario: The dark bar loads its differences after the workplace bar
+@e2e exclude Stylesheet resolution only: tests/Unit/Service/LayoutOptionsServiceTest testTheDarkBarNeedsTheLightLayout
+- GIVEN the stored header style `dark`
+- WHEN the stylesheets are resolved for a set with the light workplace layout
+- THEN `header-workplace` MUST be among them with `header-dark` right after it
+- AND for a set with the default workplace layout neither MUST be emitted
