@@ -52,9 +52,9 @@ describe('officeeu Files Nieuw menu entries', () => {
 describe('officeeu Files Nieuw menu card', () => {
 	const menu = '.v-popper__popper:has(li[data-cy-upload-picker-menu-entry])'
 
-	it('puts the focused or hovered entry on the soft wash in the darker ink', () => {
+	it('puts the active, focused or hovered entry on the soft wash in the darker ink', () => {
 		const decls = declsOf(
-			'.v-popper__popper li[data-cy-upload-picker-menu-entry] > .action-button:is(:hover, :focus)',
+			'.v-popper__popper li[data-cy-upload-picker-menu-entry]:is(.active, :hover, :focus-within) > .action-button',
 		)
 		expect(decls['background-color']).toBe('var(--officeeu-color-soft)')
 		expect(decls.color).toBe('var(--officeeu-color-ink)')
@@ -66,14 +66,16 @@ describe('officeeu Files Nieuw menu card', () => {
 		expect(decls['box-sizing']).toBe('border-box')
 	})
 
-	it('starts the captions 8px in, without the 12px indent', () => {
+	it('draws the captions as 30px rows starting 8px in, without the 12px indent', () => {
 		const decls = declsOf(menu + ' li.app-navigation-caption')
+		expect(decls.height).toBe('30px')
+		expect(decls['padding-block']).toBe('0')
 		expect(decls['margin-inline']).toBe('0')
 		expect(decls['padding-inline-start']).toBe('8px')
 	})
 
-	it('pulls the first caption up to 2px from the top', () => {
+	it('sets the first caption 4px under the top of the list', () => {
 		const decls = declsOf(menu + ' li.app-navigation-caption:first-child')
-		expect(decls['padding-top']).toBe('2px')
+		expect(decls['margin-top']).toBe('4px')
 	})
 })

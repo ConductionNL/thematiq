@@ -320,7 +320,7 @@
 		"reason": "Office EU's FilesNew board draws the Nieuw menu's entries as rows with 8px corners, 10px in from each side, in the set's text colour. Other sets keep Nextcloud's square, edge-to-edge entries, so a shared rule would change them (hydra#947)."
 	},
 	{
-		"selector": ".v-popper__popper li[data-cy-upload-picker-menu-entry] > .action-button:is(:hover, :focus)",
+		"selector": ".v-popper__popper li[data-cy-upload-picker-menu-entry]:is(.active, :hover, :focus-within) > .action-button",
 		"set": "officeeu",
 		"reason": "Office EU's FilesNew board draws the Nieuw menu entry that has focus when the menu opens on the set's soft wash in the darker ink. Other sets keep Nextcloud's own hover and focus, so a shared rule would change them (hydra#947)."
 	},
