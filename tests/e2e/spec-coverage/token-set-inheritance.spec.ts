@@ -53,7 +53,7 @@ test.describe('token set inheritance', () => {
 	}) => {
 		const snapshot = await applyThemeState(page, { tokenSet: 'frankendesk' })
 		try {
-			await page.goto(PROBE_URL, { waitUntil: 'networkidle' })
+			await page.goto(PROBE_URL, { waitUntil: 'domcontentloaded' })
 			const layers = await thematiqLayers(page)
 			const lasuite = layers.findIndex((l) => /lasuite/.test(l))
 			const frankendesk = layers.findIndex((l) => /frankendesk/.test(l))
@@ -66,6 +66,8 @@ test.describe('token set inheritance', () => {
 				`frankendesk layer in ${layers.join(', ')}`,
 			).toBeGreaterThan(lasuite)
 
+			// The stylesheets must have applied before axe measures contrast.
+			await page.waitForLoadState('load')
 			const results = await new AxeBuilder({ page }).withTags(TAGS).analyze()
 			const summary = results.violations.map(
 				(v) =>
