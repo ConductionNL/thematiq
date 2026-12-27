@@ -67,6 +67,7 @@ The set MUST declare a restricted licence held by Gemeente Baarn, and MUST be re
 administrator confirms it.
 
 #### Scenario: The licence gate lists Baarn
+@e2e exclude covered by tests/Unit/ShippedSetLicencesTest.php::testTheRestrictedSetsAreTheAuditedOnes (phpunit)
 - GIVEN the shipped token sets
 - WHEN the restricted sets are listed
 - THEN the list MUST include `baarn`
@@ -379,6 +380,7 @@ opencatalogi, thematiq), each with a Dutch and an English description, followed 
 group. No text in the block MAY name another municipality.
 
 #### Scenario: The menu opens in the board's order
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::"groups the organisation's own apps first, in the board's order, then Nextcloud" (vitest)
 - GIVEN the `baarn` set with the workplace header
 - WHEN the apps menu opens
 - THEN the installed apps of the first group MUST appear in the board's order with their descriptions
