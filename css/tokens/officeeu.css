@@ -158,6 +158,9 @@
 	--nldesign-border-radius-large: 16px;
 	--nldesign-border-radius-rounded: 24px;
 	--nldesign-border-radius-pill: 999px;
+	/* Dashboard and workspace cards take the 16px card corner too: the
+	 * widget chrome reads --border-radius-container-large (12px unset). */
+	--nldesign-nc-border-radius-container-large: 16px;
 	/* The selected navigation entry: the blue wash Nextcloud 34 and later
 	 * draw from it (16% on white, 6.60:1 with the deep blue label, 6.09:1
 	 * hovered), the solid blue with white on 32 and 33. */
