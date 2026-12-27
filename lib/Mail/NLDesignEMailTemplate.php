@@ -397,7 +397,6 @@ class NLDesignEMailTemplate extends EMailTemplate {
 	 * @spec openspec/specs/email-theming/spec.md
 	 */
 	private function addBrandedButtonGroup(array $given): void {
-		[$textLeft, $urlLeft, $textRight, $urlRight, $plainTextLeft, $plainTextRight] = $given;
 		$theme = $this->resolveTheme();
 		if ($theme === null) {
 			parent::addBodyButtonGroup(...$given);
@@ -410,8 +409,8 @@ class NLDesignEMailTemplate extends EMailTemplate {
 
 		$this->appendBrandedButtonGroup(
 			buttons: new BrandedMailButtons(theme: $theme),
-			left: [new MailButton(text: $textLeft, url: $urlLeft), $plainTextLeft],
-			right: [new MailButton(text: $textRight, url: $urlRight), $plainTextRight]
+			left: [new MailButton(text: $given[0], url: $given[1]), $given[4]],
+			right: [new MailButton(text: $given[2], url: $given[3]), $given[5]]
 		);
 	}//end addBrandedButtonGroup()
 
