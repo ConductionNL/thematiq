@@ -53,3 +53,29 @@ describe('Files column head label weight', () => {
 		expect(rules[0].value).toContain('--thematiq-files-head-font')
 	})
 })
+
+describe('officeeu Files view toggle size', () => {
+	const officeeu = fs.readFileSync(
+		path.resolve(__dirname, '../../css/token-overrides/officeeu.css'),
+		'utf8',
+	)
+
+	it('draws the grid toggle at the 44px of board FilesSearch, not Nextcloud 34px', () => {
+		const decls = {}
+		postcss.parse(officeeu).walkRules((rule) => {
+			if (
+				rule.selector
+				=== ':is(#content, #content-vue).app-files .files-list__header-grid-button'
+			) {
+				rule.walkDecls((d) => {
+					decls[d.prop] = d.value
+				})
+			}
+		})
+		expect(decls['--button-size']).toBe('44px')
+		expect(decls['--default-clickable-area']).toBe('44px')
+		expect(decls.width).toBe('44px')
+		expect(decls.height).toBe('44px')
+		expect(decls['min-height']).toBe('44px')
+	})
+})

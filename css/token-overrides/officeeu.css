@@ -346,6 +346,13 @@
 /* The view toggle (board officeeu/FilesTable, .oe-ib): a 44px icon button
  * without an edge, 8px corners, the text colour; the soft wash on hover. */
 :is(#content, #content-vue).app-files .files-list__header-grid-button {
+	--button-size: 44px;
+	--default-clickable-area: 44px;
+
+	width: 44px;
+	min-width: 44px;
+	height: 44px;
+	min-height: 44px;
 	border-color: transparent;
 	border-radius: 8px;
 	background-color: transparent;
