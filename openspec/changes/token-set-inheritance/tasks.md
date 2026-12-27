@@ -24,7 +24,7 @@
   - [x] 3.2a Workspace and page: a set whose theming background equals its literal workspace colour, and whose derived dark workspace is not below Nextcloud's dark cards, gets #121315 for the workspace and `--color-background-plain` (main text on it); the hand patches in 7 override files go
   - [x] 3.2b Status tints: `DarkPaletteService::withStatusTints()` darkens each `--nl-color-<hue>-light` (lightness only) until the badge text, the hue mixed 65% into the dark ink and the set's own pill text, reads at AA; a tint in the set's own dark block is kept; the purple, teal (and warmtepompacademie's blue) patches in 6 override files go
   - [ ] 3.2c Browser proof (core-apps, axe, screenshots) for the ten sets whose dark file changed
-    - 2026-12-27 run, dark (NC 35.0.4, sqlite, php -S with the front-controller router, thematiq main 239b9f79; Files, Talk, Notes, Tables, Calendar, Deck, Tasks, Contacts; no Mail), `npm run test:core-apps -- --scheme dark --sets <the ten>`, baseline nextcloud in dark. Done: baarn and commonground. Not done yet: esdoornveen, officeeu, proxyservices, vaartveld, warmtepompacademie, wilgenboom, zuiddrecht, zuidwaard (the run takes about 8 minutes a set). baarn adds:
+    - 2026-12-27 run, dark (NC 35.0.4, sqlite, php -S with the front-controller router, thematiq main 239b9f79; Files, Talk, Notes, Tables, Calendar, Deck, Tasks, Contacts; no Mail), `npm run test:core-apps -- --scheme dark --sets <the ten>`, baseline nextcloud in dark. Done: baarn, commonground, esdoornveen and officeeu. Not done yet: proxyservices, vaartveld, warmtepompacademie, wilgenboom, zuiddrecht, zuidwaard (the run takes about 8 minutes a set). baarn adds:
       - Calendar week: the day headers of the coming days (28 Dec to 1 Jan) are drawn on a light blue fill with grey text, and axe fails `color-contrast` on each day link and its `.thematiq-day-number`. Today's header (dark fill, hex badge) passes. A thematiq rule, since `.thematiq-day-number` is ours.
       - Talk sidebar: the "Shared items" tab label fails `color-contrast`.
       - Deck board: the two icon-only triggers at 40x34, as frankendesk.
@@ -33,4 +33,14 @@
       - On every signed-in page the header's contacts-menu and user-menu buttons are clipped by the header end (`div.header-end`); the user menu's entries are clipped too when it opens. Not dark-specific in kind, so check it in light before treating it as a dark defect.
       - Calendar week: today's day header fails `color-contrast` (the other days pass, the reverse of baarn).
       - Contacts list and contact: the "Core Apps Check" avatar initials fail `color-contrast`.
-    esdoornveen (partial, jc-2, 27 Dec, dark, a second sandbox; set 3 of 10): the run needs the front-controller router (`bin/nc-router.php` of the state branch) or every app page 404s and the tests skip as "not installed". Its first pass shows the same header clip as commonground on every page measured so far (contacts-menu and user-menu buttons, 68x68 outside `header#header > div.header-end`), so that clip is likely a sandbox or Nextcloud 35 header issue and not set-specific; confirm in light with the baseline before it counts. The run was cut at the time limit before every page finished; rerun esdoornveen in full, then officeeu to zuidwaard.
+    esdoornveen (full run, rn-8, 27 Dec, dark, sandbox NC 35.0.4 with the front-controller router, branch head 82c8af98; set 3 of 10) adds:
+      - On every signed-in page (57 findings) the header's contacts-menu and user-menu buttons are reported clipped: their 68x68 box lies outside `div.header-end`. The screenshots show the icons centred and whole, so it is the hit area overflowing a header the set draws lower, not visible clipping. It is not the brand stripe alone: baarn and officeeu carry a 4px stripe and show no clip. Still to check in light before it counts as a dark defect.
+      - Notes list, view and edit: the editor menubar's overflow trigger is covered by the "saved" status button (`div.save-status.saved`).
+      - Deck board: the two icon-only triggers at 40x34, as baarn and frankendesk.
+      - Talk sidebar: the "Shared items" tab label fails `color-contrast`, as baarn.
+      - Talk conversation: the link preview image without alt, the app's own markup.
+    officeeu (full run, rn-8, 27 Dec, same stack; set 4 of 10) adds no header clip and:
+      - Talk (participants, conversation, settings dialog, call menu): the user-status overlay on an avatar carries the avatar's hex mask, so the status dot is cut to the hex.
+      - Files sidebar: the actions trigger and close button are 44x44 in a compact bar where the set expects size large.
+      - App menu: the focused unified search shows no focus indicator.
+      - Deck board: the two icon-only triggers at 40x34; Talk "Shared items" tab label fails `color-contrast`; the Talk link preview image without alt.
