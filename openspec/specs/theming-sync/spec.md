@@ -312,6 +312,7 @@ The app MUST provide an admin-only API endpoint that validates and applies themi
 - THEN the request MUST be rejected by the `@AuthorizedAdminSetting(settings=OCA\Thematiq\Settings\Admin)` annotation
 
 #### Scenario: Empty request applies nothing
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testAnEmptyRequestAppliesNothing (phpunit): a request with no parameters answers 200 with {status: ok, updated: []} and does not reset
 - GIVEN a request with no parameters
 - WHEN `POST /apps/nldesign/settings/theming` is called
 - THEN validation MUST pass (no fields to validate)

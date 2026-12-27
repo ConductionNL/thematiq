@@ -426,6 +426,27 @@ class SettingsControllerThemingSyncTest extends TestCase {
 	}//end testOnlyATruthyResetParameterResets()
 
 	/**
+	 * A request with no parameters passes validation and applies nothing.
+	 *
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-empty-request-applies-nothing
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyRequestAppliesNothing(): void {
+		$this->withParams(params: []);
+		$this->themingService->method('validateColors')->willReturn(null);
+		$this->themingService->method('validateImagePaths')->willReturn(null);
+		$this->themingService->method('applyColors')->willReturn([]);
+		$this->themingService->method('applyImages')->willReturn([]);
+		$this->themingService->expects($this->never())->method('resetToDefaults');
+
+		$response = $this->controller->updateThemingValues();
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: ['status' => 'ok', 'updated' => []], actual: $response->getData());
+	}//end testAnEmptyRequestAppliesNothing()
+
+	/**
 	 * Parameter sets that must NOT be read as a reset.
 	 *
 	 * @return array<string, array{0: array<string, mixed>}>
