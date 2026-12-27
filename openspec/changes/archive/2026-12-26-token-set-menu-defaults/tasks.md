@@ -8,4 +8,4 @@
 - [x] 1.5 Unit tests: set applies, administrator wins, wrong entry falls back, no block changes nothing, person still wins, shipped pins
 
 ## 2. Follow-up
-- [ ] 2.1 workspace-demo: drop the `menu.pinned` / `menu.hidden` / `menu.topBarTitles` occ lines of the officeeu and conduction seeds after a thematiq release carries this (smoke checks stay)
+- [ ] 2.1 workspace-demo: drop the `menu.pinned` / `menu.hidden` / `menu.topBarTitles` occ lines of the officeeu and conduction seeds after a thematiq release carries this (smoke checks stay) (follow-up in another repo, left open when the change was archived)
