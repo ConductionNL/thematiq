@@ -138,6 +138,8 @@ class ConfigBundleControllerTest extends TestCase {
 	 * export() returns the exact service bundle as the download body, with
 	 * the attachment filename and JSON content type.
 	 *
+	 * @spec openspec/specs/config-portability/spec.md#scenario-bundle-download
+	 *
 	 * @return void
 	 */
 	public function testExportReturnsAttachmentWithBundleBody(): void {
@@ -272,6 +274,8 @@ class ConfigBundleControllerTest extends TestCase {
 	/**
 	 * A hard validation failure from the service is a 400 with the full
 	 * per-section error listing, and logs NOTHING to the audit trail.
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#scenario-upload-of-an-invalid-bundle-reports-and-refuses
 	 *
 	 * @return void
 	 */
@@ -459,4 +463,25 @@ class ConfigBundleControllerTest extends TestCase {
 
 		$this->assertSame(expected: 500, actual: $response->getStatus());
 	}//end testImportServiceExceptionReturns500()
+
+	/**
+	 * Both endpoints are admin-only: each is declared with the authorized-admin-setting attribute
+	 * for the app's own settings class and none of them is public or open to ordinary users.
+	 *
+	 * @spec openspec/specs/config-portability/spec.md#scenario-endpoints-are-admin-only
+	 *
+	 * @return void
+	 */
+	public function testBothEndpointsAreAdminOnly(): void {
+		foreach (['export', 'import'] as $method) {
+			$names = array_map(
+				static fn (\ReflectionAttribute $attribute): string => $attribute->getName(),
+				(new \ReflectionMethod(ConfigBundleController::class, $method))->getAttributes()
+			);
+
+			$this->assertContains(needle: 'OCP\\AppFramework\\Http\\Attribute\\AuthorizedAdminSetting', haystack: $names, message: $method);
+			$this->assertNotContains(needle: 'OCP\\AppFramework\\Http\\Attribute\\NoAdminRequired', haystack: $names, message: $method);
+			$this->assertNotContains(needle: 'OCP\\AppFramework\\Http\\Attribute\\PublicPage', haystack: $names, message: $method);
+		}
+	}//end testBothEndpointsAreAdminOnly()
 }//end class
