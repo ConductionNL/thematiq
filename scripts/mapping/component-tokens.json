@@ -1627,7 +1627,8 @@
 				".cn-week-strip__item",
 				".cn-app-tile",
 				".cn-calendar-widget__list-join",
-				".cn-people-widget__initials"
+				".cn-people-widget__initials",
+				".fc-day-today .fc-col-header-cell-cushion"
 			],
 			"tokens": {
 				"--nldesign-component-link-color": {
