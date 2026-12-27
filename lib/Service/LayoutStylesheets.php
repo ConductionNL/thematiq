@@ -293,7 +293,7 @@ final class LayoutStylesheets {
 			$files[] = 'navigation-active-rail';
 		}
 
-		return [...$files, ...$this->navigationEntryStylesheets($resolved)];
+		return [...$files, ...$this->navigationEntryStylesheets(resolved: $resolved)];
 	}//end navigationStylesheets()
 
 	/**
