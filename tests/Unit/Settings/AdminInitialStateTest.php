@@ -201,9 +201,9 @@ class AdminInitialStateTest extends TestCase {
 	 * Every key the panel's scripts read MUST be published, with the values they
 	 * expect. A missing key is not a crash — it is a silent fallback.
 	 *
-	 * @spec openspec/specs/admin-settings/spec.md#token-sets-provided-as-initial-state
-	 * @spec openspec/specs/admin-settings/spec.md#current-token-set-provided-as-initial-state
-	 * @spec openspec/specs/admin-settings/spec.md#active-preview-and-icon-pack-source-provided-as-initial-state
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-token-sets-provided-as-initial-state
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-current-token-set-provided-as-initial-state
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-active-preview-and-icon-pack-source-provided-as-initial-state
 	 *
 	 * @return void
 	 */
@@ -350,9 +350,9 @@ class AdminInitialStateTest extends TestCase {
 	 * renders correctly with BOTH mechanisms present, which is exactly the
 	 * state this change exists to leave behind.
 	 *
-	 * @spec openspec/specs/admin-settings/spec.md#token-sets-provided-as-initial-state
-	 * @spec openspec/specs/admin-settings/spec.md#current-token-set-provided-as-initial-state
-	 * @spec openspec/specs/admin-settings/spec.md#active-preview-and-icon-pack-source-provided-as-initial-state
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-token-sets-provided-as-initial-state
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-current-token-set-provided-as-initial-state
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-active-preview-and-icon-pack-source-provided-as-initial-state
 	 *
 	 * @return void
 	 */
