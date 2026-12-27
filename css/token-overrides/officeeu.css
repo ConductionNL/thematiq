@@ -279,6 +279,7 @@
 	.files-list__row-head--selected
 	th {
 	font-size: 14px;
+	line-height: 1.2;
 	letter-spacing: 0;
 	text-transform: none;
 }
@@ -297,6 +298,9 @@
 }
 
 :is(#content, #content-vue).app-files .files-list__thead .files-list__selected {
+	/* The boards start "3 geselecteerd" 56px into the table, 15px further
+	 * than Nextcloud's checkbox column leaves it. */
+	padding-inline-start: 15px;
 	padding-inline-end: 12px;
 	color: var(--officeeu-color-navy);
 	font-weight: 600;
