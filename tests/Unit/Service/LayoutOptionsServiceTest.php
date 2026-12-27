@@ -552,6 +552,27 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testAStoredNewerChoiceWinsOverTheSet()
 
 	/**
+	 * Scenario: the administrator's choice wins. Zuiddrecht names the flat
+	 * entry style; a stored `default` drops the shared sheet, and the empty
+	 * choice brings it back from the set.
+	 *
+	 * @spec openspec/changes/navigation-entry-flat/specs/workplace-layout/spec.md#requirement-the-navigation-entries-can-be-drawn-flat-from-one-shared-sheet
+	 *
+	 * @return void
+	 */
+	public function testAStoredDefaultEntryStyleDropsTheFlatSheet(): void {
+		$this->assertContains(needle: 'navigation-entry-flat', haystack: $this->service->stylesheets(tokenSet: 'zuiddrecht'));
+
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'navigation_entry_style', value: 'default'));
+		$this->assertSame(expected: 'default', actual: $this->service->resolved(tokenSet: 'zuiddrecht')['navigationEntryStyle']);
+		$this->assertNotContains(needle: 'navigation-entry-flat', haystack: $this->service->stylesheets(tokenSet: 'zuiddrecht'));
+
+		$this->assertSame(expected: 'default', actual: $this->service->setOption(key: 'navigation_entry_style', value: ''));
+		$this->assertSame(expected: 'flat', actual: $this->service->resolved(tokenSet: 'zuiddrecht')['navigationEntryStyle']);
+		$this->assertContains(needle: 'navigation-entry-flat', haystack: $this->service->stylesheets(tokenSet: 'zuiddrecht'));
+	}//end testAStoredDefaultEntryStyleDropsTheFlatSheet()
+
+	/**
 	 * Scenario: page watermark off. The kvk set switches the page watermark on;
 	 * an administrator's stored `0` drops its sheet, so nothing sets
 	 * `--thematiq-page-watermark-display` and kvk's look-ground mark stays at
