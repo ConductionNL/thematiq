@@ -736,6 +736,22 @@ class ThemingServiceTest extends TestCase {
 	}//end serviceWith()
 
 	/**
+	 * Scenario: Empty image path ignored. An empty or absent image key reaches neither core's image
+	 * manager nor the mime settings.
+	 *
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-empty-image-path-ignored
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyImagePathTouchesNeitherTheImageManagerNorTheMimeSettings(): void {
+		$this->imageManager->expects($this->never())->method('updateImage');
+		$this->themingDefaults->expects($this->never())->method('set');
+
+		$this->assertSame(expected: [], actual: $this->service->applyImages(params: ['logo' => '', 'background' => '']));
+		$this->assertSame(expected: [], actual: $this->service->applyImages(params: ['logoheader' => null]));
+	}//end testAnEmptyImagePathTouchesNeitherTheImageManagerNorTheMimeSettings()
+
+	/**
 	 * `logo_dark` is validated like a logo but never applied: core has one
 	 * logo slot, and the dark logo is delivered by this app's own generated
 	 * dark stylesheet instead.
