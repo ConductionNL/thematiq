@@ -27,6 +27,7 @@
     - 2026-12-27 run (NC 35.0.4, sqlite, php -S with a router and PHP_CLI_SERVER_WORKERS=8, thematiq main, user theme dark), eleven sets with the derived #121315 workspace, against the nextcloud baseline:
       - files-list, notes-edit and deck-board: all eleven pass apart from the header triggers clipped outside the header (commonground, esdoornveen, warmtepompacademie, vaartveld, wilgenboom), which shows in light too and is #3853.
       - Talk shared-items tab: the tab name fails colour contrast under baarn, esdoornveen, officeeu, proxyservices, warmtepompacademie and zuidwaard. Not yet checked whether light fails too.
+      - Checked 2026-12-27 (rc-3): light passes for all six, so the dark palette caused it. The selected tab's text used `--tk-accent` (cobalt-300) on the tab's 8% tint, 4.44:1. `--tk-accent-text` (cobalt-200 in dark, same as the accent in light) now colours that text, 7.5:1; all six sets pass the page in dark apart from the header clipping of #3853.
       - zuiddrecht: Talk's external link and the Talk settings dialog's navigation entries fail colour contrast.
       - commonground: the contact avatar initials fail colour contrast on contacts-list and contacts-contact.
       - officeeu: the user status icon on Talk avatars is clipped by the hex mask.
