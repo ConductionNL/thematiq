@@ -18,6 +18,8 @@
  *   CORE_APPS_USER/_PASSWORD   default noor / Conduction-demo-2026!
  *   CORE_APPS_OCC        occ prefix; when set, each set is applied with thematiq:theme:set
  *   CORE_APPS_READ_ONLY  1 = never run occ, label only the set the instance already shows
+ *   CORE_APPS_SCHEME     light (default) or dark: the colour scheme the browser asks for, so a set's
+ *                        dark file is what the pages render; dark output goes to test-results/core-apps-dark
  *   CORE_APPS_BASELINE   set whose findings are subtracted, default nextcloud (the stock set); empty = no
  *                        baseline. It is measured first and not asserted: what Nextcloud and the apps
  *                        fail on their own is not a token set's fault, so a set is held to what it adds.
@@ -78,7 +80,10 @@ const USER = process.env.CORE_APPS_USER ?? 'noor'
 const PASS = process.env.CORE_APPS_PASSWORD ?? 'Conduction-demo-2026!'
 const OCC = process.env.CORE_APPS_OCC
 const READ_ONLY = process.env.CORE_APPS_READ_ONLY === '1'
-const OUT = path.resolve('test-results/core-apps')
+const SCHEME = process.env.CORE_APPS_SCHEME === 'dark' ? 'dark' : 'light'
+const OUT = path.resolve(
+	SCHEME === 'dark' ? 'test-results/core-apps-dark' : 'test-results/core-apps',
+)
 
 for (const set of SETS) {
 	test.describe(`set ${set}`, () => {
@@ -88,6 +93,7 @@ for (const set of SETS) {
 		})
 
 		test.beforeEach(async ({ page }) => {
+			await page.emulateMedia({ colorScheme: SCHEME })
 			await page.goto('/login', { waitUntil: 'domcontentloaded' })
 			if (
 				await page
