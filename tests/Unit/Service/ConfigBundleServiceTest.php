@@ -471,11 +471,14 @@ class ConfigBundleServiceTest extends TestCase {
 	 * A hard validation error in one custom token set writes NOTHING —
 	 * config, overrides file, and custom sets are all untouched.
 	 *
+	 * @spec openspec/specs/config-portability/spec.md#scenario-one-invalid-section-blocks-every-section
+	 *
 	 * @return void
 	 */
 	public function testImportInvalidCustomSetWritesNothingAndListsError(): void {
 		$bundle = $this->baseBundle(
 			overrides: [
+				'customOverridesCss' => ":root {\n  --color-primary: #223344 !important;\n}\n",
 				'customTokenSets' => [
 					[
 						'id' => 'custom-bad',
@@ -487,6 +490,7 @@ class ConfigBundleServiceTest extends TestCase {
 		);
 
 		$before = $this->appConfig;
+		$overridesBefore = $this->overridesService->read();
 
 		$result = $this->service->import(bundle: $bundle, dryRun: false);
 
@@ -494,6 +498,8 @@ class ConfigBundleServiceTest extends TestCase {
 		$this->assertFalse(condition: $result['applied']);
 		$this->assertNotEmpty(actual: $result['errors']);
 		$this->assertSame(expected: 'customTokenSets', actual: $result['errors'][0]['section']);
+		$this->assertStringContainsString(needle: 'forbidden value', haystack: (string)json_encode($result['errors']));
+		$this->assertSame(expected: $overridesBefore, actual: $this->overridesService->read());
 
 		// Nothing was written: config untouched, no custom set file created.
 		$this->assertSame(expected: $before, actual: $this->appConfig);

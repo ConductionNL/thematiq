@@ -90,6 +90,7 @@ applying the same bundle twice MUST yield identical configuration state, files i
 @e2e exclude all-or-nothing import semantics — "one invalid section blocks every section" and idempotent re-application are assertions that NOTHING changed, which a browser cannot distinguish from an import that silently did nothing; proven by tests/Unit/Service/ConfigBundleServiceTest.php.
 
 #### Scenario: One invalid section blocks every section
+@e2e exclude covered by tests/Unit/Service/ConfigBundleServiceTest.php::testImportInvalidCustomSetWritesNothingAndListsError (phpunit)
 
 - GIVEN a bundle whose custom token set contains a forbidden declaration value
 - AND whose other sections are valid
