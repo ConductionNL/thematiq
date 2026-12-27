@@ -29,6 +29,7 @@
       - Talk shared-items tab: the tab name fails colour contrast under baarn, esdoornveen, officeeu, proxyservices, warmtepompacademie and zuidwaard. Not yet checked whether light fails too.
       - Checked 2026-12-27 (rc-3): light passes for all six, so the dark palette caused it. The selected tab's text used `--tk-accent` (cobalt-300) on the tab's 8% tint, 4.44:1. `--tk-accent-text` (cobalt-200 in dark, same as the accent in light) now colours that text, 7.5:1; all six sets pass the page in dark apart from the header clipping of #3853.
       - zuiddrecht: Talk's external link and the Talk settings dialog's navigation entries fail colour contrast.
+      - Fixed 2026-12-27 (rc-3): the set's `a` rule is !important and reads `--nldesign-component-link-color` and `--nldesign-color-on-surface`, derived against the page, so links read 4.37:1 on Talk's cobalt panel. In dark, spreed.css now sets both variables inside Talk's content (the link ink) and on the settings dialog (link ink, navigation entries the ink). All Talk pages pass under zuiddrecht in dark.
       - commonground: the contact avatar initials fail colour contrast on contacts-list and contacts-contact.
       - officeeu: the user status icon on Talk avatars is clipped by the hex mask.
       - esdoornveen, proxyservices and warmtepompacademie: the Tables row actions trigger is covered or clipped.
