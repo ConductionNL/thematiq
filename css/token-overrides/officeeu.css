@@ -457,7 +457,7 @@
 /* FILES, GRID, SIDEBAR, DETAILS AND VIEWER (boards officeeu/FilesGrid,
  * FilesDetails, FilesSharing, FilesViewer). Only what plain CSS reaches from
  * the Nextcloud markup is drawn here: the tiles on the 16px card, the
- * sidebar tabs on the navy underline, the quota meter in the primary and the
+ * sidebar tabs on the blue line, the quota meter in the primary and the
  * viewer on the navy frame. The product squares by file type (EU Docs
  * purple, EU Spreadsheet brown, EU Presentation teal, image magenta) are on
  * the row icon's MIME class and on the grid tile's preview. */
@@ -917,12 +917,52 @@ body#body-login .input-field__input:focus-visible,
 	display: none !important;
 }
 
-/* Sidebar tabs: navy underline on the active tab. */
-#app-sidebar-vue .app-sidebar-tabs__tab[aria-selected='true'],
-#app-sidebar-vue .app-sidebar-tabs__tab--active {
-	color: var(--officeeu-color-navy);
-	font-weight: 600;
-	box-shadow: inset 0 -2px 0 var(--officeeu-color-navy);
+/* Sidebar tabs (boards officeeu/FilesSharing, FilesDetails): text tabs
+ * 10px wide of their label and 4px apart on a strip 20px in from the
+ * sidebar's edges, the label at 1.2 line height in the set's text ink, the
+ * active one 600 in the link blue with a 2px blue line under the whole tab.
+ * Nextcloud 35 draws each tab as a role=tab button whose label span sets its
+ * own weight and whose 4px pill is an ::after; the pill gives way to the
+ * board's line, drawn as a background so the tab keeps no border. */
+:is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-tabs__nav[role='tablist'] {
+	margin: 0 20px !important;
+	padding: 0 !important;
+	gap: 4px !important;
+}
+
+:is(#content, #content-vue).app-files
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> .app-sidebar-tabs__tab[role='tab'] {
+	flex: 0 0 auto !important;
+	margin: 0 !important;
+	padding: 0 10px !important;
+	line-height: 1.2 !important;
+	color: var(--officeeu-color-text) !important;
+	background: transparent !important;
+}
+
+:is(#content, #content-vue).app-files
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> .app-sidebar-tabs__tab[role='tab']::after {
+	content: none !important;
+}
+
+:is(#content, #content-vue).app-files
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> .app-sidebar-tabs__tab[role='tab'][aria-selected='true'] {
+	color: var(--officeeu-color-blue-hover) !important;
+	background: linear-gradient(var(--officeeu-color-blue-hover), var(--officeeu-color-blue-hover)) bottom / 100% 2px no-repeat !important;
+}
+
+:is(#content, #content-vue).app-files
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> .app-sidebar-tabs__tab[role='tab'][aria-selected='true']
+	[class*='_sidebarTabsButton__name_'] {
+	font-weight: 600 !important;
 }
 
 /* The navigation the board draws (officeeu/FilesList, Sidebar): Alle

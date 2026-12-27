@@ -313,5 +313,30 @@
 		"selector": ":is(#content, #content-vue).app-files .app-content:has(.files-list--grid) .files-list__header-grid-button:hover",
 		"set": "officeeu",
 		"reason": "Under the pointer the grid's switched-on view toggle keeps the soft wash the FilesList board draws for every toggle hover; without this the pinned light tint of the rule above would hide the hover. Other sets keep Nextcloud's toggle (hydra#946)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-tabs__nav[role='tablist']",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the Files sidebar tabs as role=tab buttons with CSS-module classes, a 4px pill (::after) and a label span that sets its own weight; the shared Files sheet styles the older checkbox tabs and no other set has a board for the tab strip, so a shared rule would restyle every set's sidebar without a design to match. Office EU's FilesSharing and FilesDetails boards draw 10px-padded text tabs 4px apart, the active one 600 in the link blue with a 2px line (hydra#947)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-tabs__nav > .app-sidebar-tabs__tab[role='tab']",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the Files sidebar tabs as role=tab buttons with CSS-module classes, a 4px pill (::after) and a label span that sets its own weight; the shared Files sheet styles the older checkbox tabs and no other set has a board for the tab strip, so a shared rule would restyle every set's sidebar without a design to match. Office EU's FilesSharing and FilesDetails boards draw 10px-padded text tabs 4px apart, the active one 600 in the link blue with a 2px line (hydra#947)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-tabs__nav > .app-sidebar-tabs__tab[role='tab']::after",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the Files sidebar tabs as role=tab buttons with CSS-module classes, a 4px pill (::after) and a label span that sets its own weight; the shared Files sheet styles the older checkbox tabs and no other set has a board for the tab strip, so a shared rule would restyle every set's sidebar without a design to match. Office EU's FilesSharing and FilesDetails boards draw 10px-padded text tabs 4px apart, the active one 600 in the link blue with a 2px line (hydra#947)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-tabs__nav > .app-sidebar-tabs__tab[role='tab'][aria-selected='true']",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the Files sidebar tabs as role=tab buttons with CSS-module classes, a 4px pill (::after) and a label span that sets its own weight; the shared Files sheet styles the older checkbox tabs and no other set has a board for the tab strip, so a shared rule would restyle every set's sidebar without a design to match. Office EU's FilesSharing and FilesDetails boards draw 10px-padded text tabs 4px apart, the active one 600 in the link blue with a 2px line (hydra#947)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-tabs__nav > .app-sidebar-tabs__tab[role='tab'][aria-selected='true'] [class*='_sidebarTabsButton__name_']",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the Files sidebar tabs as role=tab buttons with CSS-module classes, a 4px pill (::after) and a label span that sets its own weight; the shared Files sheet styles the older checkbox tabs and no other set has a board for the tab strip, so a shared rule would restyle every set's sidebar without a design to match. Office EU's FilesSharing and FilesDetails boards draw 10px-padded text tabs 4px apart, the active one 600 in the link blue with a 2px line (hydra#947)."
 	}
 ]
