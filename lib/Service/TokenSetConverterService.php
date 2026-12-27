@@ -2560,7 +2560,7 @@ class TokenSetConverterService {
 	 */
 	private function guardedEntry(array $step, ConversionRun $run): array {
 		[$rule, $entry] = [$step['rule'], $step['entry']];
-		$against = $this->guardSemantic(guard: $rule['guard'], semantic: $run->semantic, input: $run->ruleInput);
+		$against = $this->guardSemantic(guard: $rule['guard'], run: $run);
 		$guarded = $this->applyGuard(guard: $rule['guard'], value: $entry['value'], semantic: $against);
 		if ($guarded['value'] !== $entry['value']) {
 			$entry['original'] = $entry['value'];
@@ -2655,20 +2655,20 @@ class TokenSetConverterService {
 	 * Mirrors `guardSemantic()` in js/lib/tokenConverter.js.
 	 *
 	 * @param array<string, mixed> $guard The rule's guard.
-	 * @param array<string, string> $semantic The semantic layer so far.
-	 * @param RuleInput $input The resolved input, the same input indexed by role, and the brand slug.
+	 * @param ConversionRun        $run   The conversion so far: its semantic layer and its resolved rule input.
 	 *
 	 * @return array<string, string> The semantic layer, with the partner filled in when the theme declares it.
 	 *
 	 * @spec openspec/specs/token-set-converter/spec.md#requirement-semantic-mapping-is-table-driven-and-shared
 	 */
-	private function guardSemantic(array $guard, array $semantic, array $input): array {
-		$against = (string)($guard['against'] ?? '');
+	private function guardSemantic(array $guard, ConversionRun $run): array {
+		$semantic = $run->semantic;
+		$against  = (string)($guard['against'] ?? '');
 		if (($guard['kind'] ?? '') !== 'contrast' || $against === '' || array_key_exists($against, $semantic) === true) {
 			return $semantic;
 		}
 
-		$declared = $this->declaredPartner(against: $against, input: $input);
+		$declared = $this->declaredPartner(against: $against, input: $run->ruleInput);
 		if ($declared !== null) {
 			$semantic[$against] = $declared;
 		}
