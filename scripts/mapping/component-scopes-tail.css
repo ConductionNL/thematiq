@@ -209,6 +209,16 @@
 	}
 }
 
+/* `--thematiq-search-square: 1`: the top bar's search field has square corners. */
+@container style(--thematiq-search-square: 1) {
+	:root
+		body:not(#body-login)
+		#header:not(#x)
+		:is(.unified-search-input__button, .unified-search-input__field) {
+		border-radius: 0 !important;
+	}
+}
+
 /* `--thematiq-widget-header-flat: 1`: a widget's title row sits on the card
  * without a fill of its own, inset by --thematiq-widget-header-pad-top,
  * -pad-inline and -pad-bottom (20px 22px 8px by default). A placement that

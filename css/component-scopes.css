@@ -1378,7 +1378,10 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 				var(--thematiq-widget-header-pad-top, 20px)
 			)
 			var(--thematiq-widget-header-pad-inline, 22px)
-			var(--cn-widget-header-gap, var(--thematiq-widget-header-pad-bottom, 8px)) !important;
+			var(
+				--cn-widget-header-gap,
+				var(--thematiq-widget-header-pad-bottom, 8px)
+			) !important;
 		background: transparent !important;
 	}
 }
