@@ -777,3 +777,39 @@ describe('zuiddrecht: the app navigation reaches past the shell canon (board DqS
 		)
 	})
 })
+
+describe('zuiddrecht: the ink and border steps the boards need', () => {
+	it('draws a late deadline in the deeper error ink, and keeps the red for buttons and badges', () => {
+		expect(LIGHT['--nldesign-color-error-text']).toBe('#A30000')
+		expect(LIGHT['--nldesign-color-error']).toBe('#CC0000')
+		// The ink reads as text on the page ground, which the red does not.
+		expect(ratio('#A30000', MAIN_BACKGROUND.light)).toBeGreaterThanOrEqual(4.5)
+		expect(ratio('#A30000', LIGHT['--zuiddrecht-color-surface'])).toBeGreaterThanOrEqual(4.5)
+
+		// Nextcloud's error text reads the ink first and the red second.
+		expect(read('css/systems/nldesign/overrides.css')).toMatch(
+			/--color-text-error:\s*var\(\s*--nldesign-color-error-text,\s*var\(--nldesign-color-error\)/,
+		)
+	})
+
+	it('draws the save-view text in the primary-light step, 7:1 on the light primary and its hover', () => {
+		const text = LIGHT['--nldesign-color-primary-light-text']
+		expect(text).toBe('#234A78')
+		expect(ratio(text, LIGHT['--nldesign-color-primary-light-hover'])).toBeGreaterThanOrEqual(7)
+		expect(ratio(text, LIGHT['--nldesign-color-primary-light'])).toBeGreaterThanOrEqual(7)
+	})
+
+	it('keeps the control border at 3:1 on every ground a control sits on', () => {
+		const border = LIGHT['--nldesign-color-border-dark']
+		expect(border).toBe('#828A95')
+		for (const [ground, colour] of [
+			['white', '#ffffff'],
+			['the page ground', LIGHT['--zuiddrecht-color-surface']],
+			['the bulk band', LIGHT['--nldesign-color-primary-light']],
+			['the switch ground', '#ECEEF1'],
+		]) {
+			expect(ratio(border, colour), ground).toBeGreaterThanOrEqual(3)
+		}
+		expect(ratio(border, LIGHT['--zuiddrecht-color-surface'])).toBeCloseTo(3.23, 1)
+	})
+})
