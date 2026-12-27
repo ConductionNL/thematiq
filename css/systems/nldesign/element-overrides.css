@@ -416,8 +416,8 @@ a:not(#header a):not(:where(.tile-widget)):not(.tile-widget a):not(
 	):not(:where(.cn-link-button-widget__button)):not(
 		:where(.cn-week-strip__item)
 	):not(:where(.cn-app-tile)):not(:where(.cn-calendar-widget__list-join)):not(
-		:where(.cn-people-widget__initials)
-	) {
+		:where(.fc-day-today .fc-col-header-cell-cushion)
+	):not(:where(.cn-people-widget__initials)) {
 	color: var(--nldesign-color-on-surface, var(--nldesign-color-link)) !important;
 }
 
