@@ -312,6 +312,7 @@ The app MUST expose admin-only API endpoints for listing, getting, and setting t
 - AND the default MUST be `"nextcloud"` if not configured
 
 #### Scenario: Set active token set
+@e2e exclude a service rule, not a page; covered by tests/Unit/Controller/SettingsControllerTest.php::testSetTokenSetAnswers (a good id answers 200 with status ok and the id) and tests/Unit/Service/ActiveTokenSetServiceTest.php::testSwitchStoresAuditsAndReturnsThePreviousSet (the id is stored in app config) (phpunit)
 - GIVEN the admin is authenticated
 - AND the token set `denhaag` exists
 - WHEN `POST /apps/nldesign/settings/tokenset` is called with `tokenSet=denhaag`
@@ -319,12 +320,14 @@ The app MUST expose admin-only API endpoints for listing, getting, and setting t
 - AND the active token set MUST be updated in IConfig
 
 #### Scenario: Set invalid token set returns error
+@e2e exclude a service rule, not a page; covered by tests/Unit/Controller/SettingsControllerTest.php::testSetTokenSetAnswers (an unknown set answers 400 with `Invalid token set`) (phpunit)
 - GIVEN the admin is authenticated
 - AND the token set `nonexistent` does NOT exist
 - WHEN `POST /apps/nldesign/settings/tokenset` is called with `tokenSet=nonexistent`
 - THEN the response MUST be HTTP 400 with `{"error": "Invalid token set"}`
 
 #### Scenario: Non-admin access denied
+@e2e exclude a service rule, not a page; covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheTokenSetEndpointsAreAdminOnly (list, set and preview each carry the admin-setting attribute and no public or no-admin attribute) (phpunit)
 - GIVEN a non-admin user is authenticated
 - WHEN any `/settings/tokenset` or `/settings/tokensets` endpoint is called
 - THEN the request MUST be rejected by the `@AuthorizedAdminSetting(settings=OCA\Thematiq\Settings\Admin)` annotation
@@ -336,6 +339,7 @@ sets, plus the `lasuite` set for European sovereign-workplace (MijnBureau/EDIC) 
 additionally ship the published Cunningham blue base as a `cunningham` set.
 
 #### Scenario: All required token sets present
+@e2e exclude a service rule, not a page; covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheRequiredSetsAreShipped (the named sets ship and there are at least forty) (phpunit)
 
 - GIVEN the nldesign app is installed
 - WHEN the `css/tokens/` directory is scanned
@@ -344,6 +348,7 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
 - AND the total number MUST be at least 40
 
 #### Scenario: Token set count matches manifest
+@e2e exclude a service rule, not a page; covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testEveryManifestEntryHasItsFileAndItsFields (every manifest entry has its css file, name and description) (phpunit)
 
 - GIVEN the `token-sets.json` manifest lists N entries
 - WHEN the `css/tokens/` directory is scanned
@@ -352,6 +357,7 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
   manifest entries receive auto-generated names)
 
 #### Scenario: Token sets include major Dutch municipalities
+@e2e exclude a service rule, not a page; covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheRequiredSetsAreShipped (the municipalities and rijkshuisstijl, duo and vng all ship) (phpunit)
 
 - GIVEN the available token sets
 - THEN they MUST include: amsterdam, rotterdam, denhaag, utrecht, groningen, nijmegen, leiden,
@@ -417,6 +423,7 @@ Each token set MUST be associated with a design system that determines which CSS
 The app MUST provide an endpoint for previewing the resolved CSS values of a token set without applying it.
 
 #### Scenario: Valid token set preview
+@e2e exclude a service rule, not a page; covered by tests/Unit/Controller/SettingsControllerEndpointsTest.php::testAKnownPreviewEchoesTheIdWithTheResolvedMap (the id and the resolved map are returned) (phpunit)
 - GIVEN the admin is authenticated
 - AND the token set "amsterdam" exists
 - WHEN `GET /apps/nldesign/settings/tokenset-preview/amsterdam` is called
@@ -424,6 +431,7 @@ The app MUST provide an endpoint for previewing the resolved CSS values of a tok
 - AND `resolved` MUST contain the CSS variable values that would result from applying this token set
 
 #### Scenario: Invalid token set preview returns 404
+@e2e exclude a service rule, not a page; covered by tests/Unit/Controller/SettingsControllerEndpointsTest.php::testAnUnknownPreviewIs404AndResolvesNothing (an unknown id answers 404 with the error text and resolves nothing) (phpunit)
 - GIVEN the admin is authenticated
 - AND the token set "nonexistent" does NOT exist
 - WHEN `GET /apps/nldesign/settings/tokenset-preview/nonexistent` is called
@@ -464,18 +472,22 @@ The `TokenSetService` MUST be a clean service class with `IAppManager` as its on
 Token set management endpoints MUST be registered in the route configuration.
 
 #### Scenario: List token sets route
+@e2e exclude a service rule, not a page; covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheTokenSetRoutesAreMapped (GET /settings/tokensets maps to settings#getAvailableTokenSets) (phpunit)
 - GIVEN the routes configuration in `appinfo/routes.php`
 - THEN `GET /settings/tokensets` MUST be mapped to `settings#getAvailableTokenSets`
 
 #### Scenario: No separate read route for the active token set
+@e2e exclude a service rule, not a page; covered by tests/Unit/AppInfo/NoTokenSetReadRouteTest.php::testOnlyThePostIsRegistered (only the POST is registered on that path) (phpunit)
 - GIVEN the routes configuration
 - THEN `GET /settings/tokenset` MUST NOT be registered: the admin page reads the active set from initial state, and scripts read it from the public capability (`nldesign.tokenSet.id`)
 
 #### Scenario: Set active token set route
+@e2e exclude a service rule, not a page; covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheTokenSetRoutesAreMapped (POST /settings/tokenset maps to settings#setTokenSet) (phpunit)
 - GIVEN the routes configuration
 - THEN `POST /settings/tokenset` MUST be mapped to `settings#setTokenSet`
 
 #### Scenario: Token set preview route
+@e2e exclude a service rule, not a page; covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheTokenSetRoutesAreMapped (the preview route maps to settings#getTokenSetPreview) (phpunit)
 - GIVEN the routes configuration
 - THEN `GET /settings/tokenset-preview/{tokenSetId}` MUST be mapped to `settings#getTokenSetPreview`
 
