@@ -3047,8 +3047,8 @@ class TokenSetConverterService {
 			'mix' => $this->mixed(value: $value, args: $args, semantic: $call['semantic']),
 			'rgbTriplet' => $this->rgbTriplet(value: $value),
 			'alpha' => $this->alpha(value: $value, fraction: (float)($args['fraction'] ?? 0.5)),
-			'radiusScale' => $this->radiusScale(value: $value, factor: (float)($args['factor'] ?? 2), clampPx: (float)($args['clampPx'] ?? 16)),
-			'onColor' => $this->onColor(background: $value, light: (string)($args['light'] ?? '#ffffff'), dark: (string)($args['dark'] ?? '#000000')),
+			'radiusScale' => $this->radiusScale(value: $value, args: $args),
+			'onColor' => $this->onColor(background: $value, args: $args),
 			'literal' => str_replace('{value}', $value, (string)($args['template'] ?? '{value}')),
 			default => $value,
 		};
@@ -3267,18 +3267,18 @@ class TokenSetConverterService {
 	/**
 	 * Scale a px radius by a factor and clamp it.
 	 *
-	 * @param string $value The radius (e.g. `4px`).
-	 * @param float $factor The multiplier.
-	 * @param float $clampPx The maximum in px.
+	 * @param string               $value The radius (e.g. `4px`).
+	 * @param array<string, mixed> $args  The transform's arguments: `factor` (the multiplier, default 2)
+	 *                                    and `clampPx` (the maximum in px, default 16).
 	 *
 	 * @return string The scaled radius, or the input when it is not a px length.
 	 */
-	private function radiusScale(string $value, float $factor, float $clampPx): string {
+	private function radiusScale(string $value, array $args): string {
 		if (preg_match('/^\s*([\d.]+)px\s*$/', $value, $match) !== 1) {
 			return $value;
 		}
 
-		$scaled = min($clampPx, ((float)$match[1] * $factor));
+		$scaled = min((float)($args['clampPx'] ?? 16), ((float)$match[1] * (float)($args['factor'] ?? 2)));
 
 		return rtrim(rtrim(number_format($scaled, 2, '.', ''), '0'), '.') . 'px';
 	}//end radiusScale()
@@ -3286,14 +3286,16 @@ class TokenSetConverterService {
 	/**
 	 * Pick the legible foreground for a background colour.
 	 *
-	 * @param string $background The background colour.
-	 * @param string $light The light foreground candidate.
-	 * @param string $dark The dark foreground candidate.
+	 * @param string               $background The background colour.
+	 * @param array<string, mixed> $args       The transform's arguments: the `light` (default white)
+	 *                                         and `dark` (default black) foreground candidates.
 	 *
 	 * @return string Whichever candidate contrasts better.
 	 */
-	private function onColor(string $background, string $light, string $dark): string {
-		$rgb = $this->contrast->parseColor(value: $background);
+	private function onColor(string $background, array $args): string {
+		$light = (string)($args['light'] ?? '#ffffff');
+		$dark  = (string)($args['dark'] ?? '#000000');
+		$rgb   = $this->contrast->parseColor(value: $background);
 		if ($rgb === null) {
 			return $dark;
 		}
