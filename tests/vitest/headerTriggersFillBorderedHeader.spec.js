@@ -26,13 +26,18 @@ function blockFor(selector) {
 	const rule = css
 		.split('}')
 		.map((chunk) => chunk.split('{'))
-		.find(([sel, body]) => body !== undefined && sel.includes(selector) && /height/.test(body))
+		.find(
+			([sel, body]) =>
+				body !== undefined && sel.includes(selector) && /height/.test(body),
+		)
 	return rule ? rule[1] : ''
 }
 
 describe('the contacts and account triggers in a bordered header', () => {
 	it('size their wrappers to the header end', () => {
-		expect(blockFor('#header #user-menu,')).toMatch(/height:\s*100%\s*!important/)
+		expect(blockFor('#header #user-menu,')).toMatch(
+			/height:\s*100%\s*!important/,
+		)
 	})
 
 	it('size the triggers to their wrapper and drop the 68px minimum', () => {
