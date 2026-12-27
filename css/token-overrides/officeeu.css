@@ -923,6 +923,17 @@ body#body-login .input-field__input:focus-visible,
 	--thematiq-sidebar-width: 389px;
 }
 
+/* The sidebar's file name and its details line start 20px in, on the tabs'
+ * edge, with 24px between them (boards FilesSharing, FilesDetails). The
+ * header's own padding is set with a rule that outranks a plain one. */
+:is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-header__desc {
+	padding-inline-start: 20px !important;
+}
+
+:is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-header__subname {
+	margin-top: 9px;
+}
+
 /* Sidebar tabs (boards officeeu/FilesSharing, FilesDetails): text tabs
  * 10px wide of their label and 4px apart on a strip 20px in from the
  * sidebar's edges, the label at 1.2 line height in the set's text ink, the

@@ -82,3 +82,13 @@ describe('officeeu Files sidebar width', () => {
 		expect(declsOf(':is(#content, #content-vue).app-files')['--thematiq-sidebar-width']).toBe('389px')
 	})
 })
+
+describe('officeeu Files sidebar header', () => {
+	it('starts the file name 20px in, on the edge of the tabs', () => {
+		expect(declsOf(scope + ' .app-sidebar-header__desc')['padding-inline-start']).toBe('20px')
+	})
+
+	it('sets the details line 24px under the file name', () => {
+		expect(declsOf(scope + ' .app-sidebar-header__subname')['margin-top']).toBe('9px')
+	})
+})
