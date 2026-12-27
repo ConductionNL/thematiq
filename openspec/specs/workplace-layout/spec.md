@@ -1455,6 +1455,7 @@ show that name on the app's pin in the top bar and on its tile, unless a section
 keep the grid's list of apps.
 
 #### Scenario: Pin title per set
+@e2e exclude covered by tests/vitest/appMenuAppTitles.spec.js::names the launchpad pin and tile Vandaag and keeps every app in the grid (vitest, seen failing with app_titles ignored)
 
 - GIVEN the conduction token set pins launchpad in the header and names it "Vandaag" in `app_titles`
 - WHEN the header renders
@@ -1462,6 +1463,7 @@ keep the grid's list of apps.
 - AND the apps menu still lists every app
 
 #### Scenario: A section title wins
+@e2e exclude covered by tests/vitest/appMenuAppTitles.spec.js::lets a section app’s title win over app_titles (vitest)
 
 - GIVEN an `app_menu` whose groups title launchpad "Intranet" and whose `app_titles` name it "Vandaag"
 - WHEN the header renders
