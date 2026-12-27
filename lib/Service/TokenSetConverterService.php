@@ -299,14 +299,7 @@ class TokenSetConverterService {
 		string $displayName,
 		array $options = [],
 	): array {
-		$options = array_replace(self::CONVERT_OPTIONS, $options);
-		$this->referenceOnlyPaths = $options['referenceOnlyPaths'];
-		$this->importWarnings = [];
-		$this->mapperErrors = [];
-		$run = new ConversionRun(slug: $slug, displayName: $displayName);
-		$run->sourceName = $options['sourceName'];
-		$run->assetName = ($options['assetName'] ?? $slug);
-		$run->repairContrast = $options['repairContrast'];
+		$run = $this->startRun(run: new ConversionRun(slug: $slug, displayName: $displayName), options: array_replace(self::CONVERT_OPTIONS, $options));
 
 		// Detect, parse, then the two outcomes that end early; after that the app's own layers are built.
 		$declarations = $this->readDeclarations(content: $content, run: $run);
@@ -315,16 +308,47 @@ class TokenSetConverterService {
 			return $early;
 		}
 
-		$declarations = $this->prepareDeclarations(declarations: $declarations, run: $run);
-
-		// How many declarations the admin's document actually yielded. This is
-		// what 'imported' means to an admin — what THEY supplied that could be
-		// used — and it is counted here, where the input parse ends, because
-		// everything after this point is the app's own emitted layer.
-		$run->imported = count($declarations);
+		$declarations = $this->countedDeclarations(declarations: $declarations, run: $run);
 
 		return $this->conversionResult(layers: $this->emittedLayers(declarations: $declarations, run: $run), run: $run);
 	}//end convert()
+
+	/**
+	 * Reset the per-conversion state and open the run for one conversion.
+	 *
+	 * @param ConversionRun $run The new run, for the set's slug and display name.
+	 * @param array<string, mixed> $options The conversion options with the defaults applied.
+	 *
+	 * @return ConversionRun The fresh run.
+	 */
+	private function startRun(ConversionRun $run, array $options): ConversionRun {
+		$this->referenceOnlyPaths = $options['referenceOnlyPaths'];
+		$this->importWarnings = [];
+		$this->mapperErrors = [];
+		$run->sourceName = $options['sourceName'];
+		$run->assetName = ($options['assetName'] ?? $run->slug);
+		$run->repairContrast = $options['repairContrast'];
+
+		return $run;
+	}//end startRun()
+
+	/**
+	 * Prepare the declarations and record how many the admin's document yielded.
+	 *
+	 * That count is what 'imported' means to an admin: what THEY supplied that could be used.
+	 * It is taken where the input parse ends, because everything after is the app's own emitted layer.
+	 *
+	 * @param array<string, string> $declarations The parsed declarations.
+	 * @param ConversionRun $run The conversion; gets its imported count.
+	 *
+	 * @return array<string, string> The prepared declarations.
+	 */
+	private function countedDeclarations(array $declarations, ConversionRun $run): array {
+		$declarations = $this->prepareDeclarations(declarations: $declarations, run: $run);
+		$run->imported = count($declarations);
+
+		return $declarations;
+	}//end countedDeclarations()
 
 	/**
 	 * Read the document into custom property declarations: normalise a plugin or Figma file,
@@ -513,12 +537,7 @@ class TokenSetConverterService {
 	 */
 	private function contrastRepaired(array $layers, ConversionRun $run): array {
 		$colourRepair = new ConverterColourRepair(contrast: $this->contrast);
-		$layers['semantic'] = $colourRepair->repairContrast(
-			semantic: $layers['semantic'],
-			table: $this->table(),
-			manifest: $run->manifest,
-			report: $run->report
-		);
+		$layers['semantic'] = $this->repairedSemantic(semantic: $layers['semantic'], run: $run);
 		$layers['component'] = $colourRepair->repairComponents(
 			component: $layers['component'],
 			semantic: $layers['semantic'],
@@ -528,6 +547,23 @@ class TokenSetConverterService {
 
 		return $layers;
 	}//end contrastRepaired()
+
+	/**
+	 * The semantic layer with its pairs brought to their contrast thresholds.
+	 *
+	 * @param array<string, string> $semantic The semantic layer.
+	 * @param ConversionRun $run The conversion; its manifest values and report are updated.
+	 *
+	 * @return array<string, string> The repaired semantic layer.
+	 */
+	private function repairedSemantic(array $semantic, ConversionRun $run): array {
+		return (new ConverterColourRepair(contrast: $this->contrast))->repairContrast(
+			semantic: $semantic,
+			table: $this->table(),
+			manifest: $run->manifest,
+			report: $run->report
+		);
+	}//end repairedSemantic()
 
 	/**
 	 * The converted set: the stylesheet, its manifest entry, the report and the logo file.
@@ -544,7 +580,7 @@ class TokenSetConverterService {
 		$source = $run->source();
 
 		return [
-			'css' => $this->buildCss(layers: $layers, source: $source, inputKind: $run->inputKind, counts: $counts),
+			'css' => $this->buildCss(layers: $layers, provenance: ['source' => $source, 'inputKind' => $run->inputKind, 'counts' => $counts]),
 			'imported' => $run->imported,
 			'manifestEntry' => $this->buildManifestEntry(source: $source, theming: $this->runTheming(semantic: $layers['semantic'], run: $run)),
 			'report' => $run->report,
@@ -632,20 +668,37 @@ class TokenSetConverterService {
 		$layers = (new ThematiqExportLayers())->split(declarations: $declarations, slug: $run->slug, report: $report);
 		$source = $run->source();
 		$counts = $this->countActions(report: $report);
+
+		return [
+			'css' => $this->buildCss(layers: $layers, provenance: ['source' => $source, 'inputKind' => 'B', 'counts' => $counts]),
+			'imported' => count($declarations),
+		] + $this->thematiqExportTail(layers: $layers, outcome: ['source' => $source, 'report' => $report, 'counts' => $counts]);
+	}//end thematiqExportResult()
+
+	/**
+	 * The rest of a thematiq export's result, after its CSS and import count: the manifest
+	 * entry, the report and counts, and the warnings and errors of the run.
+	 *
+	 * @param array<string, mixed>                                                                         $layers  The split layers.
+	 * @param array{source: array<string, mixed>, report: array<int, ReportEntry>, counts: array<string, int>} $outcome Source, report, counts.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/token-set-dtcg-export/spec.md#requirement-a-thematiq-round-trip-is-exact
+	 */
+	private function thematiqExportTail(array $layers, array $outcome): array {
 		$theming = $this->colourTheming(semantic: [], manifest: $this->exportManifest(layers: $layers));
 
 		return [
-			'css' => $this->buildCss(layers: $layers, source: $source, inputKind: 'B', counts: $counts),
-			'imported' => count($declarations),
-			'manifestEntry' => $this->buildManifestEntry(source: $source, theming: $theming),
-			'report' => $report,
+			'manifestEntry' => $this->buildManifestEntry(source: $outcome['source'], theming: $theming),
+			'report' => $outcome['report'],
 			'inputKind' => 'B',
-			'counts' => $counts,
+			'counts' => $outcome['counts'],
 			'logoAsset' => null,
 			'importWarnings' => $this->importWarnings,
 			'errors' => $this->mapperErrors,
 		];
-	}//end thematiqExportResult()
+	}//end thematiqExportTail()
 
 	/**
 	 * The declarations with the OpenProject plugin's menu colour as the navigation colour.
@@ -1595,11 +1648,9 @@ class TokenSetConverterService {
 	 * @return array{source: string, aliases: array<int, string>, path: string, css: string, contents: string|null}
 	 */
 	private function logoResult(array $step, array $file): array {
-		$value = $step['declarations'][$step['name']];
-
 		return [
 			'source' => $step['name'],
-			'aliases' => $this->logoAliases(declarations: $step['declarations'], source: $step['name'], value: $value),
+			'aliases' => $this->logoAliases(declarations: $step['declarations'], source: $step['name']),
 			'path' => $file['path'],
 			'css' => "url('../../" . $file['path'] . "')",
 			'contents' => $file['contents'],
@@ -1661,11 +1712,11 @@ class TokenSetConverterService {
 	 *
 	 * @param array<string, string> $declarations The resolved declarations.
 	 * @param string $source The chosen source declaration.
-	 * @param string $value The chosen source's value.
 	 *
 	 * @return array<int, string> The alias declaration names.
 	 */
-	private function logoAliases(array $declarations, string $source, string $value): array {
+	private function logoAliases(array $declarations, string $source): array {
+		$value   = $declarations[$source];
 		$aliases = [];
 
 		foreach ($declarations as $name => $candidate) {
@@ -2506,7 +2557,7 @@ class TokenSetConverterService {
 	 */
 	private function guardedEntry(array $step, ConversionRun $run): array {
 		[$rule, $entry] = [$step['rule'], $step['entry']];
-		$against = $this->guardSemantic(guard: $rule['guard'], semantic: $run->semantic, input: $run->ruleInput);
+		$against = $this->guardSemantic(guard: $rule['guard'], run: $run);
 		$guarded = $this->applyGuard(guard: $rule['guard'], value: $entry['value'], semantic: $against);
 		if ($guarded['value'] !== $entry['value']) {
 			$entry['original'] = $entry['value'];
@@ -2601,20 +2652,20 @@ class TokenSetConverterService {
 	 * Mirrors `guardSemantic()` in js/lib/tokenConverter.js.
 	 *
 	 * @param array<string, mixed> $guard The rule's guard.
-	 * @param array<string, string> $semantic The semantic layer so far.
-	 * @param RuleInput $input The resolved input, the same input indexed by role, and the brand slug.
+	 * @param ConversionRun        $run   The conversion so far: its semantic layer and its resolved rule input.
 	 *
 	 * @return array<string, string> The semantic layer, with the partner filled in when the theme declares it.
 	 *
 	 * @spec openspec/specs/token-set-converter/spec.md#requirement-semantic-mapping-is-table-driven-and-shared
 	 */
-	private function guardSemantic(array $guard, array $semantic, array $input): array {
-		$against = (string)($guard['against'] ?? '');
+	private function guardSemantic(array $guard, ConversionRun $run): array {
+		$semantic = $run->semantic;
+		$against  = (string)($guard['against'] ?? '');
 		if (($guard['kind'] ?? '') !== 'contrast' || $against === '' || array_key_exists($against, $semantic) === true) {
 			return $semantic;
 		}
 
-		$declared = $this->declaredPartner(against: $against, input: $input);
+		$declared = $this->declaredPartner(against: $against, input: $run->ruleInput);
 		if ($declared !== null) {
 			$semantic[$against] = $declared;
 		}
@@ -2988,18 +3039,30 @@ class TokenSetConverterService {
 		// `copy` and an unknown kind return the value unchanged.
 		return match ($call['kind']) {
 			'darken' => (new ColourBlend(contrast: $this->contrast))->darken(value: $value, fraction: (float)($args['fraction'] ?? 0.1)),
-			'mix' => (new ColourBlend(contrast: $this->contrast))->mix(
-				value: $value,
-				with: ['colour' => $this->mixPartner(args: $args, semantic: $call['semantic']), 'weight' => (float)($args['weight'] ?? 0.5)]
-			),
+			'mix' => $this->mixed(value: $value, call: $call),
 			'rgbTriplet' => $this->rgbTriplet(value: $value),
 			'alpha' => $this->alpha(value: $value, fraction: (float)($args['fraction'] ?? 0.5)),
-			'radiusScale' => $this->radiusScale(value: $value, factor: (float)($args['factor'] ?? 2), clampPx: (float)($args['clampPx'] ?? 16)),
-			'onColor' => $this->onColor(background: $value, light: (string)($args['light'] ?? '#ffffff'), dark: (string)($args['dark'] ?? '#000000')),
+			'radiusScale' => $this->radiusScale(value: $value, args: $args),
+			'onColor' => $this->onColor(background: $value, args: $args),
 			'literal' => str_replace('{value}', $value, (string)($args['template'] ?? '{value}')),
 			default => $value,
 		};
 	}//end transform()
+
+	/**
+	 * The value mixed with its partner colour at the transform's weight.
+	 *
+	 * @param string $value The input value.
+	 * @param array{kind: string, args: array<string, mixed>, semantic: array<string, string>} $call The transform call.
+	 *
+	 * @return string The mixed value.
+	 */
+	private function mixed(string $value, array $call): string {
+		return (new ColourBlend(contrast: $this->contrast))->mix(
+			value: $value,
+			with: ['colour' => $this->mixPartner(args: $call['args'], semantic: $call['semantic']), 'weight' => (float)($call['args']['weight'] ?? 0.5)]
+		);
+	}//end mixed()
 
 	/**
 	 * The colour a `mix` transform mixes with: a literal, or a token from the semantic layer.
@@ -3198,18 +3261,18 @@ class TokenSetConverterService {
 	/**
 	 * Scale a px radius by a factor and clamp it.
 	 *
-	 * @param string $value The radius (e.g. `4px`).
-	 * @param float $factor The multiplier.
-	 * @param float $clampPx The maximum in px.
+	 * @param string               $value The radius (e.g. `4px`).
+	 * @param array<string, mixed> $args  The transform's arguments: `factor` (the multiplier, default 2)
+	 *                                    and `clampPx` (the maximum in px, default 16).
 	 *
 	 * @return string The scaled radius, or the input when it is not a px length.
 	 */
-	private function radiusScale(string $value, float $factor, float $clampPx): string {
+	private function radiusScale(string $value, array $args): string {
 		if (preg_match('/^\s*([\d.]+)px\s*$/', $value, $match) !== 1) {
 			return $value;
 		}
 
-		$scaled = min($clampPx, ((float)$match[1] * $factor));
+		$scaled = min((float)($args['clampPx'] ?? 16), ((float)$match[1] * (float)($args['factor'] ?? 2)));
 
 		return rtrim(rtrim(number_format($scaled, 2, '.', ''), '0'), '.') . 'px';
 	}//end radiusScale()
@@ -3217,23 +3280,22 @@ class TokenSetConverterService {
 	/**
 	 * Pick the legible foreground for a background colour.
 	 *
-	 * @param string $background The background colour.
-	 * @param string $light The light foreground candidate.
-	 * @param string $dark The dark foreground candidate.
+	 * @param string               $background The background colour.
+	 * @param array<string, mixed> $args       The transform's arguments: the `light` (default white)
+	 *                                         and `dark` (default black) foreground candidates.
 	 *
 	 * @return string Whichever candidate contrasts better.
 	 */
-	private function onColor(string $background, string $light, string $dark): string {
-		$rgb = $this->contrast->parseColor(value: $background);
+	private function onColor(string $background, array $args): string {
+		$light = (string)($args['light'] ?? '#ffffff');
+		$dark  = (string)($args['dark'] ?? '#000000');
+		$rgb   = $this->contrast->parseColor(value: $background);
 		if ($rgb === null) {
 			return $dark;
 		}
 
-		$lightRgb = ($this->contrast->parseColor(value: $light) ?? [255, 255, 255]);
-		$darkRgb = ($this->contrast->parseColor(value: $dark) ?? [0, 0, 0]);
-
-		$onLight = $this->contrast->ratio(first: $rgb, second: $lightRgb);
-		$onDark = $this->contrast->ratio(first: $rgb, second: $darkRgb);
+		$onLight = $this->contrast->ratio(first: $rgb, second: ($this->contrast->parseColor(value: $light) ?? [255, 255, 255]));
+		$onDark  = $this->contrast->ratio(first: $rgb, second: ($this->contrast->parseColor(value: $dark) ?? [0, 0, 0]));
 
 		if ($onLight >= $onDark) {
 			return $light;
@@ -3271,13 +3333,12 @@ class TokenSetConverterService {
 	 * `TokenCssShapeTest` enforces for every shipped set.
 	 *
 	 * @param array<string, array<string, string>> $layers The brand palette, the component layer and the semantic layer.
-	 * @param SetSource $source The brand slug, the source label and the source package version.
-	 * @param string $inputKind The detected input kind.
-	 * @param array<string, int> $counts The action tally.
+	 * @param array{source: SetSource, inputKind: string, counts: array<string, int>} $provenance The brand slug, source label
+	 *        and package version, the detected input kind, and the action tally, for the closing comment.
 	 *
 	 * @return string The complete CSS file.
 	 */
-	private function buildCss(array $layers, array $source, string $inputKind, array $counts): string {
+	private function buildCss(array $layers, array $provenance): string {
 		$lines = [
 			'/* GENERATED by Thematiq TokenSetConverterService — do not edit by hand.',
 			' * Re-run the conversion instead; hand edits are lost on the next run. */',
@@ -3287,10 +3348,25 @@ class TokenSetConverterService {
 			$lines = [...$lines, ...$this->sectionLines(comment: $comment, declarations: $layers[$layer]), ''];
 		}
 
-		$lines = [...$lines, ...$this->provenanceLines(source: $source, inputKind: $inputKind), ...$this->tallyLines(counts: $counts), "\t */", '}', ''];
-
-		return implode("\n", $lines);
+		return implode("\n", [...$lines, ...$this->closingLines(provenance: $provenance)]);
 	}//end buildCss()
+
+	/**
+	 * The stylesheet's closing comment and brace: where the set came from and what the conversion did.
+	 *
+	 * @param array{source: SetSource, inputKind: string, counts: array<string, int>} $provenance See buildCss().
+	 *
+	 * @return array<int, string> The closing lines.
+	 */
+	private function closingLines(array $provenance): array {
+		return [
+			...$this->provenanceLines(source: $provenance['source'], inputKind: $provenance['inputKind']),
+			...$this->tallyLines(counts: $provenance['counts']),
+			"\t */",
+			'}',
+			'',
+		];
+	}//end closingLines()
 
 	/**
 	 * One section of the token set file: its comment, then its declarations sorted by name.

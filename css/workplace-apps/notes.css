@@ -356,7 +356,12 @@
 }
 
 /* The Text menu bar, the save status and the people in the note. */
+/* Text counts how many entries fit from --default-clickable-area plus its own
+ * 2px margin, so the 44px entries below need that value here; with the
+ * default 34px it put one entry too many in the bar and the last one slid
+ * under the save status. */
 :is(#content, #content-vue).app-notes .text-menubar {
+	--default-clickable-area: 44px;
 	min-height: 56px;
 	box-sizing: border-box;
 	padding: 6px 12px;
@@ -366,7 +371,7 @@
 
 :is(#content, #content-vue).app-notes .text-menubar__entries {
 	margin-left: 0;
-	gap: 2px;
+	gap: 0;
 }
 
 :is(#content, #content-vue).app-notes .text-menubar__entries .entry-action {

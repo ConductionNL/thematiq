@@ -50,11 +50,24 @@ describe('the table header colour scope', () => {
 
 	it('paints the header cells from the token, inheriting without one', () => {
 		expect(
-			bodiesOf('th:where(:not(.files-list *):not(.cn-look-board *))').join(
+			bodiesOf('th:where(:not(.files-list *):not(.cn-look-board *):not(.fc *))').join(
 				'\n',
 			),
 		).toMatch(
 			/color:\s*var\(--nldesign-component-table-header-color,\s*inherit\)/,
+		)
+	})
+
+	it("leaves Calendar's week header cells (FullCalendar) to the app's own colours", () => {
+		const themeCss = fs.readFileSync(
+			path.join(ROOT, 'css/systems/nldesign/theme.css'),
+			'utf8',
+		)
+		expect(css).toContain(
+			'th:where(:not(.files-list *):not(.cn-look-board *):not(.fc *))',
+		)
+		expect(themeCss).toContain(
+			'th:not(.cn-look-board *):not(.files-list *):not(.fc *)',
 		)
 	})
 

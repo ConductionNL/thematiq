@@ -103,7 +103,7 @@ final class TokenSetEntryBuilder {
 
 	/**
 	 * The id, name, description and design system of a catalogue entry, with
-	 * defaults where the metadata has none.
+	 * defaults where the metadata has none, and the set it extends when it names one.
 	 *
 	 * @param string $id The token set id.
 	 * @param array<string, mixed>|null $meta The resolved metadata.
@@ -115,12 +115,20 @@ final class TokenSetEntryBuilder {
 	private function baseEntry(string $id, array|null $meta): array {
 		$name = ucwords(str_replace('-', ' ', $id));
 
-		return [
+		$entry = [
 			'id' => $id,
 			'name' => $meta['name'] ?? $name,
 			'description' => $meta['description'] ?? 'Design tokens for ' . $name,
 			'design_system' => $meta['design_system'] ?? 'nldesign',
 		];
+
+		// The set it builds on, so the admin panel can say so ("Builds on").
+		$parent = ($meta['extends'] ?? null);
+		if (is_string($parent) === true && $parent !== '') {
+			$entry['extends'] = $parent;
+		}
+
+		return $entry;
 	}//end baseEntry()
 
 	/**
