@@ -362,10 +362,18 @@
 	padding-inline-start: 0;
 }
 
-/* The Naam head starts after the checkbox (board FilesSearch): Nextcloud
- * keeps an empty icon cell in the head, in line with the rows' file icons. */
+/* The Naam head starts after the checkbox, its label 60px in (board
+ * FilesSearch): Nextcloud keeps an empty icon cell in the head, in line with
+ * the rows' file icons, and starts the name column 3px further in. */
 :is(#content, #content-vue).app-files .files-list__thead .files-list__row-name > .files-list__row-icon {
 	display: none;
+}
+
+:is(#content, #content-vue).app-files
+	.files-list__thead
+	.files-list__row-name
+	> .files-list__column-sort-button {
+	margin-inline-start: -3px;
 }
 
 /* The sort buttons in the head are square on board FilesSearch. */

@@ -338,5 +338,10 @@
 		"selector": ":is(#content, #content-vue).app-files .files-list__thead .files-list__row-name > .files-list__row-icon",
 		"set": "officeeu",
 		"reason": "Office EU's Files boards start the Naam column head right after the checkbox; Nextcloud keeps an empty icon cell in the head, which pushes the label 42px right. Other sets keep the head in line with the rows' file icons (hydra#947)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__thead .files-list__row-name > .files-list__column-sort-button",
+		"set": "officeeu",
+		"reason": "Office EU's Files boards set the Naam head label 60px into the table; with the empty icon cell gone Nextcloud's name column still starts it 3px further in. Other sets keep the head in line with the rows' file icons (hydra#947)."
 	}
 ]

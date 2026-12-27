@@ -89,4 +89,13 @@ describe('officeeu Files Naam head', () => {
 		)
 		expect(decls.display).toBe('none')
 	})
+
+	it('pulls the sort button 3px back, so the label sits 60px in', () => {
+		const decls = declsOf(
+			(s) =>
+				s
+				=== ':is(#content, #content-vue).app-files .files-list__thead .files-list__row-name > .files-list__column-sort-button',
+		)
+		expect(decls['margin-inline-start']).toBe('-3px')
+	})
 })
