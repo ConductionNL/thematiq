@@ -372,7 +372,7 @@ table,
    piece (systems/nldesign/element-overrides.css). Not in a board-look table
    either, which draws its own header row. Same exclusions as theme.css;
    :where keeps the element-level specificity. */
-th:where(:not(.files-list *):not(.cn-look-board *)) {
+th:where(:not(.files-list *):not(.cn-look-board *):not(.fc *)) {
 	color: var(--nldesign-component-table-header-color, inherit);
 	background-color: var(--nldesign-component-table-header-background-color, transparent);
 	font-weight: var(--nldesign-component-table-header-font-weight, normal);

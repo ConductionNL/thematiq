@@ -1105,7 +1105,7 @@ table {
    header cells are flex items with margins, so a per-cell fill showed as
    separate blocks with white gaps (design audit 15 Dec 2026, files/01);
    upstream keeps that header transparent. */
-th:not(.cn-look-board *):not(.files-list *) {
+th:not(.cn-look-board *):not(.files-list *):not(.fc *) {
 	background-color: var(
 		--nldesign-component-table-header-background-color
 	) !important;
