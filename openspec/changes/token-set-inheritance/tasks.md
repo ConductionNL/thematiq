@@ -5,6 +5,7 @@
 
 ## 2. Admin and docs
 - [x] 2.1 Set panel shows "Builds on"
+  - 2026-12-27: on the NC 35 stack the panel did not show it: the catalogue entry the admin page publishes (`TokenSetEntryBuilder`) dropped `extends`, and the vitest fed the panel a fake set that had it. The entry now carries `extends`; `tests/e2e/spec-coverage/token-set-inheritance.spec.ts` checks the panel live, and runs axe on a signed-in page with frankendesk active (no violations).
 - [x] 2.2 docs/reference/token-set-inheritance.md
 
 ## 3. Follow-up
