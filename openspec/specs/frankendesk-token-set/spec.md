@@ -351,12 +351,13 @@ With the `frankendesk` set active, the title of a widget card MUST take its weig
 With the `frankendesk` set active and the board look on, quick-filter tabs and saved-view chips MUST be 36px buttons
 joined in one row under a 1px `--frankendesk-workplace-control-edge`, the outer corners 4px, 14px medium; the chosen
 one MUST be `--frankendesk-workplace-active` with `--frankendesk-workplace-link` words and edge; their counts MUST NOT
-show; the index page's primary header button MUST be 40px with 4px corners and 15px medium words.
+show; the index page's primary header button MUST be 40px with square corners and 15px words.
 
 #### Scenario: The views follow the board
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::joins the views into 36px buttons under the control edge, the chosen one violet and tests/vitest/frankendeskWorkplace.spec.js::draws the create button 40px, square, with 15px words (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the list page rules are read
-- THEN the views MUST be 36px, the chosen one violet on the light violet, the create button 40px with 4px corners
+- THEN the views MUST be 36px, the chosen one in the link blue on the soft active fill, the create button 40px with square corners
 
 #### Scenario: Other sets keep the board look's chips
 @e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit): the rules live only in css/token-overrides/frankendesk.css, which never loads for another set
@@ -492,12 +493,13 @@ and the docs MUST credit it as "Illustration: MijnBureau (Ministerie van BZK), E
 - THEN both MUST name MijnBureau (Ministerie van BZK) and EUPL-1.2 as their holder and licence
 
 ### Requirement: La Frankendesk draws the person chip of board DqCases
-With the `frankendesk` set active, the initials chip in a board-look table that is not neutral MUST be 11px semibold in `--frankendesk-workplace-link` on `--frankendesk-workplace-active`.
+With the `frankendesk` set active, the initials chip in a board-look table that is not neutral MUST be 11px bold (700) in `--frankendesk-workplace-link` on `--frankendesk-workplace-soft`.
 
 #### Scenario: The chip follows the board
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::sets the initials 11px bold in blue on the soft blue (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the chip rule is read
-- THEN its initials MUST be 11px, weight 600, violet
+- THEN its initials MUST be 11px, weight 700, in the link blue on the soft blue
 
 #### Scenario: Other sets keep the board look chip
 @e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit): the rules live only in css/token-overrides/frankendesk.css, which never loads for another set
@@ -794,9 +796,10 @@ The frankendesk set MUST draw the title of a launchpad title widget with figures
 and letter-spacing 0.
 
 #### Scenario: Board LpToday's greeting
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the title as the board .f-h: bold, a 1.25 line, no tracking and tests/vitest/frankendeskWorkplace.spec.js::sets the greeting 32px and the figure tiles as the board (vitest)
 - GIVEN the frankendesk set and Launchpad's start page with the greeting band
 - WHEN the page renders
-- THEN "Goedemorgen, <name>" MUST draw 32px, weight 700, a 40px line and no tracking
+- THEN "Goedemorgen, <name>" MUST draw 32px, weight 700, a 1.25 line (40px at 32px) and no tracking
 
 ### Requirement: La Frankendesk's header search follows board Header
 With the `frankendesk` set active, the header search field MUST have the `--frankendesk-workplace-field` fill, no
