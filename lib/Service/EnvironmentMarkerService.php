@@ -149,13 +149,27 @@ class EnvironmentMarkerService {
 			return $this->unknownMarker(environment: $environment);
 		}
 
+		return $this->knownMarker(environment: $environment, labels: $labels[$environment]);
+	}//end resolve()
+
+	/**
+	 * The marker of an allowed environment.
+	 *
+	 * @param string            $environment The declared environment.
+	 * @param array<int,string> $labels      Its long and short label.
+	 *
+	 * @return array{environment: string, style: string, label: string, short: string} The marker.
+	 *
+	 * @spec openspec/specs/environment-marker/spec.md
+	 */
+	private function knownMarker(string $environment, array $labels): array {
 		return [
 			'environment' => $environment,
 			'style' => $environment,
-			'label' => $labels[$environment][0],
-			'short' => $labels[$environment][1],
+			'label' => $labels[0],
+			'short' => $labels[1],
 		];
-	}//end resolve()
+	}//end knownMarker()
 
 	/**
 	 * The long and short label of each allowed environment.
