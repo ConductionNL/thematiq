@@ -21,6 +21,7 @@ use OCA\Thematiq\Service\ThemingService;
 use OCA\Thematiq\Service\TokenRegistry;
 use OCP\IConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -142,10 +143,9 @@ class OverridesControllerPerSetReadTest extends TestCase {
 	 *
 	 * @param mixed $tokenSet The parameter's value.
 	 *
-	 * @dataProvider noSetProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('noSetProvider')]
 	public function testNoSetNamedLeavesTheChoiceToTheService($tokenSet): void {
 		$this->asking(tokenSet: $tokenSet);
 		$this->overrides->expects($this->once())->method('read')->with(null)->willReturn([]);

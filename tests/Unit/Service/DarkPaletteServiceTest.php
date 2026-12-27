@@ -19,6 +19,7 @@ use OCA\Thematiq\Service\DarkPaletteService;
 use OCA\Thematiq\Service\DarkPins;
 use OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -1320,10 +1321,9 @@ class DarkPaletteServiceTest extends TestCase {
 	 *
 	 * @param string $setId The shipped token set id.
 	 *
-	 * @dataProvider shippedSetProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('shippedSetProvider')]
 	public function testRealShippedSetsPassContrastAfterGeneration(string $setId): void {
 		$realAppRoot = dirname(__DIR__, 3);
 		if (is_file($realAppRoot . '/css/tokens/' . $setId . '.css') === false) {

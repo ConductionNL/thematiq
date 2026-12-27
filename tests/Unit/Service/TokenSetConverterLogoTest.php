@@ -20,6 +20,7 @@ use OCA\Thematiq\Service\DesignTokensMapper;
 use OCA\Thematiq\Service\FontService;
 use OCA\Thematiq\Service\TokenSetConverterService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -294,12 +295,11 @@ class TokenSetConverterLogoTest extends TestCase {
 	 *
 	 * @param string $target The `url()` target.
 	 *
-	 * @dataProvider rejectedLocalTargetProvider
-	 *
 	 * @spec openspec/specs/token-set-converter/spec.md
 	 *
 	 * @return void
 	 */
+	#[DataProvider('rejectedLocalTargetProvider')]
 	public function testALocalTargetOutsideTheLogoDirectoryIsRefused(string $target): void {
 		$result = $this->convert(
 			declarations: [
@@ -337,12 +337,11 @@ class TokenSetConverterLogoTest extends TestCase {
 	 *
 	 * @param string $target The `url()` target.
 	 *
-	 * @dataProvider remoteTargetProvider
-	 *
 	 * @spec openspec/specs/token-set-converter/spec.md
 	 *
 	 * @return void
 	 */
+	#[DataProvider('remoteTargetProvider')]
 	public function testARemoteLogoIsBlockedBeforeTheLogoStep(string $target): void {
 		$result = $this->convert(
 			declarations: [

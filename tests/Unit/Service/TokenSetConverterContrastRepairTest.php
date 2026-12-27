@@ -31,6 +31,7 @@ use OCA\Thematiq\Service\DesignTokensMapper;
 use OCA\Thematiq\Service\FontService;
 use OCA\Thematiq\Service\TokenSetConverterService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -88,10 +89,9 @@ class TokenSetConverterContrastRepairTest extends TestCase {
 	 *
 	 * @param string $name The case.
 	 *
-	 * @dataProvider caseProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('caseProvider')]
 	public function testMatchesTheJavaScriptConverter(string $name): void {
 		$case = self::fixture()[$name];
 		$result = $this->converter()->convert(content: $case['input'], slug: 'demo', displayName: 'Demo', options: ['repairContrast' => true]);

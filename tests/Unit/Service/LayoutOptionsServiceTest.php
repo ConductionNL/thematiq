@@ -27,6 +27,7 @@ use OCA\Thematiq\Service\DesignSystemService;
 use OCA\Thematiq\Service\LayoutOptionsService;
 use OCA\Thematiq\Service\LayoutStylesheets;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -600,10 +601,9 @@ class LayoutOptionsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider refusedNewerValueProvider
-	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-navigation-width-is-an-admin-option
 	 */
+	#[DataProvider('refusedNewerValueProvider')]
 	public function testAValueAnOptionDoesNotAcceptIsRefused(string $key, string $value): void {
 		$this->assertFalse(condition: $this->service->accepts(key: $key, value: $value));
 		try {

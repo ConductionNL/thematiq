@@ -28,6 +28,7 @@ use OCA\Theming\ThemingDefaults;
 use OCP\App\IAppManager;
 use OCP\ITempManager;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -160,12 +161,11 @@ class ThemingServiceTest extends TestCase {
 	 * @param string $color The candidate colour.
 	 * @param bool $expected Whether it is a valid hex colour.
 	 *
-	 * @dataProvider hexColorProvider
-	 *
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
 	 */
+	#[DataProvider('hexColorProvider')]
 	public function testIsValidHexColor(string $color, bool $expected): void {
 		$this->assertSame(expected: $expected, actual: $this->service->isValidHexColor(color: $color));
 	}//end testIsValidHexColor()
@@ -229,13 +229,12 @@ class ThemingServiceTest extends TestCase {
 	 * @param string $key The image parameter name.
 	 * @param string $path The candidate path.
 	 *
-	 * @dataProvider traversalPathProvider
-	 *
 	 * @spec openspec/specs/theming-sync/spec.md
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
 	 */
+	#[DataProvider('traversalPathProvider')]
 	public function testValidateImagePathsRefusesTraversal(string $key, string $path): void {
 		$error = $this->service->validateImagePaths(params: [$key => $path]);
 
