@@ -263,12 +263,14 @@ Nextcloud reads the image through the `{key}Mime` app value rather than through 
   `core/img/logo/logo.png`
 
 #### Scenario: Empty image path ignored
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testAnEmptyImagePathTouchesNeitherTheImageManagerNorTheMimeSettings (an empty or absent logo, background or logoheader never calls updateImage and writes no mime setting) (phpunit)
 - GIVEN a request where `logo` is empty or not set
 - WHEN `applyImages()` is called
 - THEN `ImageManager::updateImage()` MUST NOT be called for `logo`
 - AND no `{key}Mime` app value MUST be written
 
 #### Scenario: App path resolved via IAppManager
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testApplyImagesPairsTheStoredFileWithItsMime (the file handed to updateImage is the base directory the app manager resolves plus the relative path) (phpunit)
 - GIVEN images need to be applied
 - WHEN the full path is constructed
 - THEN `IAppManager::getAppPath('thematiq')` MUST be used to resolve the base directory
