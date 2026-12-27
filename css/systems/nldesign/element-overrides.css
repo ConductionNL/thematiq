@@ -143,6 +143,29 @@ header#header .header-menu__trigger {
 	right: 12px !important;
 }
 
+/* The contacts and account wrappers hide overflow and are exactly as wide as
+   their trigger, so the 12px shift above pushes the trigger half out of its
+   own wrapper and the header clips it. These two sit where their wrapper is. */
+#header #contactsmenu > .header-menu__trigger,
+#header #user-menu > .header-menu__trigger,
+header#header #contactsmenu > .header-menu__trigger,
+header#header #user-menu > .header-menu__trigger {
+	right: 0 !important;
+	height: 100% !important;
+	min-height: 0 !important;
+}
+
+/* A set that draws a header border leaves `.header-end` one border shorter
+   than the 68px triggers, so their hit area spills past the header's edge.
+   The triggers take the height their wrapper has (rule above), whatever the
+   border is. */
+#header #contactsmenu,
+#header #user-menu,
+header#header #contactsmenu,
+header#header #user-menu {
+	height: 100% !important;
+}
+
 /* ============================================
    HEADER GLYPHS — coloured, not filtered
    ============================================ */
@@ -406,8 +429,8 @@ a:not(#header a):not(:where(.tile-widget)):not(.tile-widget a):not(
 	):not(:where(.cn-link-button-widget__button)):not(
 		:where(.cn-week-strip__item)
 	):not(:where(.cn-app-tile)):not(:where(.cn-calendar-widget__list-join)):not(
-		:where(.cn-people-widget__initials)
-	) {
+		:where(.fc-day-today .fc-col-header-cell-cushion)
+	):not(:where(.cn-people-widget__initials)) {
 	color: var(--nldesign-color-on-surface, var(--nldesign-color-link)) !important;
 }
 

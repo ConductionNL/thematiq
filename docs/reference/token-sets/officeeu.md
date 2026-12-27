@@ -2,7 +2,7 @@
 
 # Office EU
 
-Token set `officeeu`: 259 declared by this set, 129 from the defaults layer.
+Token set `officeeu`: 261 declared by this set, 129 from the defaults layer.
 
 Contrast: primary text on primary 4.57:1, primary on background 4.34:1 (pass).
 
@@ -428,7 +428,9 @@ Contrast: primary text on primary 4.57:1, primary on background 4.34:1 (pass).
 | `--thematiq-files-head-font` | `600 12px var(--font-face)` | | this set | |
 | `--thematiq-files-head-height` | `44px` | | this set | |
 | `--thematiq-files-head-spacing` | `0.04em` | | this set | |
+| `--thematiq-files-header-inline-end` | `16px` | | this set | |
 | `--thematiq-files-icon-clip` | `none` | | this set | |
+| `--thematiq-files-list-inline-end` | `16px` | | this set | |
 | `--thematiq-files-menu-cap-case` | `uppercase` | | this set | |
 | `--thematiq-files-menu-cap-font` | `600 11px var(--font-face)` | | this set | |
 | `--thematiq-files-menu-cap-pad` | `10px 12px 4px` | | this set | |

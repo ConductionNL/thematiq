@@ -223,7 +223,6 @@ final class LoginGrid {
 	 */
 	private static function widget(array $entry, array $context): array|null {
 		$widget = $entry['widget'];
-		$index = $entry['index'];
 		$parts = self::keyAndProps(widget: $widget);
 		if ($parts === null) {
 			return null;
@@ -237,7 +236,7 @@ final class LoginGrid {
 			return null;
 		}
 
-		$id = self::widgetId(id: ($widget['id'] ?? null), fallback: $key . '-' . $index);
+		$id = self::widgetId(id: ($widget['id'] ?? null), fallback: $key . '-' . $entry['index']);
 
 		return ['id' => $id, 'widgetKey' => $key] + $place + ['props' => $props];
 	}//end widget()

@@ -384,16 +384,22 @@ class NLDesignEMailTemplate extends EMailTemplate {
 		string $plainTextLeft = '',
 		string $plainTextRight = '',
 	): void {
+		$this->addBrandedButtonGroup(given: [$textLeft, $urlLeft, $textRight, $urlRight, $plainTextLeft, $plainTextRight]);
+	}//end addBodyButtonGroup()
+
+	/**
+	 * Adds the button group branded with the token set, or stock when no set applies.
+	 *
+	 * @param array<int, string> $given The six arguments of addBodyButtonGroup(), in order.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/email-theming/spec.md
+	 */
+	private function addBrandedButtonGroup(array $given): void {
 		$theme = $this->resolveTheme();
 		if ($theme === null) {
-			parent::addBodyButtonGroup(
-				textLeft: $textLeft,
-				urlLeft: $urlLeft,
-				textRight: $textRight,
-				urlRight: $urlRight,
-				plainTextLeft: $plainTextLeft,
-				plainTextRight: $plainTextRight
-			);
+			parent::addBodyButtonGroup(...$given);
 			return;
 		}
 
@@ -401,13 +407,26 @@ class NLDesignEMailTemplate extends EMailTemplate {
 			return;
 		}
 
-		$buttons = new BrandedMailButtons(theme: $theme);
-		[$htmlLeft, $plainLeft] = $buttons->parts(button: new MailButton(text: $textLeft, url: $urlLeft), plainText: $plainTextLeft);
-		[$htmlRight, $plainRight] = $buttons->parts(button: new MailButton(text: $textRight, url: $urlRight), plainText: $plainTextRight);
+		$this->appendBrandedButtonGroup(buttons: new BrandedMailButtons(theme: $theme), given: $given);
+	}//end addBrandedButtonGroup()
+
+	/**
+	 * Renders a branded button group and appends it to the HTML and plain-text body.
+	 *
+	 * @param BrandedMailButtons $buttons The branded renderer.
+	 * @param array<int, string> $given The left text and url, the right text and url, and the left and right plain-text overrides.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/email-theming/spec.md
+	 */
+	private function appendBrandedButtonGroup(BrandedMailButtons $buttons, array $given): void {
+		[$htmlLeft, $plainLeft] = $buttons->parts(button: new MailButton(text: $given[0], url: $given[1]), plainText: $given[4]);
+		[$htmlRight, $plainRight] = $buttons->parts(button: new MailButton(text: $given[2], url: $given[3]), plainText: $given[5]);
 		$this->openBodyForButtons();
 		$this->htmlBody .= $buttons->group(template: $this->buttonGroup, buttons: new MailButtonPair(left: $htmlLeft, right: $htmlRight));
 		$this->plainBody .= $buttons->groupPlain(buttons: new MailButtonPair(left: $plainLeft, right: $plainRight));
-	}//end addBodyButtonGroup()
+	}//end appendBrandedButtonGroup()
 
 	/**
 	 * Adds a logo and text to the footer, then appends the configured
