@@ -85,6 +85,8 @@ though it is reported as skipped. Judging only the accepted set would leave its 
 
 #### Scenario: A dangerous construct that survives normalisation is a hard 422
 
+@e2e exclude upload validation, not a page; proven by tests/Unit/Service/CustomTokenSetValidatorTest.php::testADangerousValueIsAHardFailureNamingItsProperty and ::testForbiddenValueUnderASkippedNameIsAHardFailure (phpunit)
+
 - GIVEN a CSS upload declaring `--utrecht-colorPrimary: expression(alert(1))`
 - AND that name is kept verbatim by the converter but skipped by the whitelist
 - WHEN the admin uploads the file
@@ -101,6 +103,8 @@ though it is reported as skipped. Judging only the accepted set would leave its 
   `CustomTokenSetController::upload()`; there is no separate JSON mapping entry point
 
 #### Scenario: Legitimate values with no injection characters still succeed
+
+@e2e exclude upload validation, not a page; proven by tests/Unit/Service/CustomTokenSetValidatorTest.php::testLegitimateValuesStillPassTheGate and ::testTheConvertersComponentPrefixesAreAccepted (phpunit)
 
 - GIVEN a CSS upload with `--nldesign-color-primary: #154273`
 - WHEN the admin uploads it
