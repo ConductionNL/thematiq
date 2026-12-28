@@ -79,6 +79,7 @@ The app MUST discover available token sets by scanning the `css/tokens/` directo
 The `token-sets.json` manifest MUST follow a defined schema for each entry.
 
 #### Scenario: Manifest entry with full metadata
+@e2e exclude covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testEveryManifestEntryHasItsFileAndItsFields (phpunit: every shipped entry has a kebab-case id with a CSS file, a name and a description, and no id is listed twice) and tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testEveryDeclaredDesignSystemIsDefined (every declared design_system names an id in design-systems.json)
 
 - GIVEN a manifest entry for an organization
 - WHEN the entry is valid
@@ -365,6 +366,7 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
 - AND they MUST include government organizations: rijkshuisstijl, duo, vng
 
 #### Scenario: La Suite set manifest entry
+@e2e exclude covered by tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testTheLaSuiteEntryPinsTheVioletAndHasNoLogo (phpunit: design_system lasuite, primary #4844AD, background #FFFFFF, and no logo on the entry or in its theming)
 
 - GIVEN the `token-sets.json` manifest
 - WHEN the `lasuite` entry is read
@@ -375,6 +377,7 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
   stays empty for trademark reasons)
 
 #### Scenario: La Suite token set file is a standard Layer-3 set
+@e2e exclude covered in part by tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testTheLaSuiteFileDeclaresOnlyNldesignPropertiesOnRoot (phpunit: the file has only the :root selector and only --nldesign-* properties); that undefined tokens fall through to the bridge defaults is not asserted
 
 - GIVEN `css/tokens/lasuite.css`
 - WHEN it is loaded after the lasuite design system bundle
@@ -383,6 +386,7 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
 - AND undefined tokens MUST fall through to the lasuite bridge/defaults values
 
 #### Scenario: Cunningham blue-base set manifest entry (optional sibling)
+@e2e exclude covered in part by tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testTheCunninghamEntryPinsTheBlueBaseAndHasNoLogo (phpunit: design_system cunningham, primary #1A509F, background #E1E2E5, no logo) and ::testTheCunninghamFileIsALayerThreeSetMatchingItsManifest (the file exists as a :root --nldesign-* set whose background-dark is #E1E2E5); that it reuses the shared defaults.css and that omitting it changes nothing for lasuite are not asserted
 
 - GIVEN the app ships the optional `cunningham` sibling set
 - WHEN the `cunningham` entry in `token-sets.json` is read
