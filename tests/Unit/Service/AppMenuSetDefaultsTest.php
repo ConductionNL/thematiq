@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/thematiq
  *
- * @spec openspec/changes/token-set-menu-defaults/specs/apps-menu-settings/spec.md#requirement-a-token-set-may-carry-apps-menu-defaults-req-tqsm-001
+ * @spec openspec/specs/apps-menu-settings/spec.md#requirement-a-token-set-may-carry-apps-menu-defaults-req-tqsm-001
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Over an in-memory app and user config and a stubbed manifest entry.
  *
- * @spec openspec/changes/token-set-menu-defaults/specs/apps-menu-settings/spec.md#requirement-a-token-set-may-carry-apps-menu-defaults-req-tqsm-001
+ * @spec openspec/specs/apps-menu-settings/spec.md#requirement-a-token-set-may-carry-apps-menu-defaults-req-tqsm-001
  */
 final class AppMenuSetDefaultsTest extends TestCase {
 

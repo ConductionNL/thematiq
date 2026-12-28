@@ -115,7 +115,6 @@ publish mode for both. It MUST show only the fields that differ.
 - THEN the theming sync MUST run for the published set from that same confirm
 
 #### Scenario: Dialog shown for token set with theming metadata
-@e2e exclude covered by tests/vitest/themingPlan.spec.js::offers the colours that differ, ignoring case, with a note for a translucent original and tests/vitest/themingUpdateDialogTable.spec.js::lists every differing setting with its current and proposed value (vitest)
 - GIVEN the admin selects a token set that has a `theming` object and no token diffs
 - WHEN the token set is saved successfully
 - THEN a dialog SHALL appear showing the current and proposed theming values
@@ -129,7 +128,6 @@ publish mode for both. It MUST show only the fields that differ.
 - AND the token set change SHALL complete normally
 
 #### Scenario: Dialog not shown when values already match
-@e2e exclude covered by tests/vitest/themingPlan.spec.js::offers nothing when every value of the set already matches core (vitest; js/admin.js opens no dialog for an empty plan)
 - GIVEN the admin selects a token set whose theming values already match Nextcloud's current values
 - WHEN the token set is saved successfully
 - THEN no dialog SHALL appear
@@ -259,7 +257,6 @@ exists (`{key}Mime`), never which file, so the app MUST record the path it appli
 nothing differs, no dialog and no section MUST appear.
 
 #### Scenario: Re-applying a set that is already synced
-@e2e exclude covered by tests/vitest/themingPlan.spec.js::offers nothing when every value of the set already matches core and ::skips an image slot that already holds the file Thematiq last synced (vitest; an empty plan opens no dialog and sends nothing)
 - GIVEN a set whose primary, background and logo are already in core theming
 - WHEN it is selected again
 - THEN no theming dialog and no theming section MUST appear

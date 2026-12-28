@@ -16,6 +16,12 @@ set -uo pipefail
 NAME="core-apps check"
 A=(-s -u "$NC_USER:$NC_PASS" -H 'OCS-APIRequest: true' -H 'Accept: application/json')
 
+# Nextcloud's first-run wizard opens over the first page a new user loads and
+# keeps the focus (Escape does not close it during its intro), so the search
+# focus check measured the wizard, not the set. Mark it seen for this user.
+echo "firstrunwizard: mark seen"
+curl "${A[@]}" -X DELETE "$NC_URL/apps/firstrunwizard/wizard" -o /dev/null -w '%{http_code}\n'
+
 echo "files: folder"
 curl "${A[@]}" -X MKCOL "$NC_URL/remote.php/dav/files/$NC_USER/${NAME// /%20}" -o /dev/null -w '%{http_code}\n'
 

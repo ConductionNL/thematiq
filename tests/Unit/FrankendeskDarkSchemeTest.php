@@ -103,6 +103,26 @@ class FrankendeskDarkSchemeTest extends TestCase {
 	}//end testBothDarkScopesGiveTheWorkplaceRolesTheDsfrDarkValues()
 
 	/**
+	 * Both dark scopes give the field, line and muted text the DSFR dark surface values.
+	 *
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#requirement-la-frankendesk-follows-la-suites-contextual-roles
+	 *
+	 * @return void
+	 */
+	public function testBothDarkScopesGiveTheSurfaceRolesTheDsfrDarkValues(): void {
+		$expected = [
+			'field' => '#242424',
+			'line'  => '#3a3a3a',
+			'muted' => '#929292',
+		];
+		foreach ($expected as $role => $value) {
+			$values = $this->darkValues(role: $role);
+			$this->assertCount(expectedCount: 2, haystack: $values, message: 'dark scopes declaring ' . $role);
+			$this->assertSame(expected: [$value, $value], actual: $values, message: 'dark ' . $role);
+		}
+	}//end testBothDarkScopesGiveTheSurfaceRolesTheDsfrDarkValues()
+
+	/**
 	 * The button text #000091 reaches 4.5:1 on the dark button in both scopes.
 	 *
 	 * @return void

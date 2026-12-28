@@ -320,4 +320,22 @@ describe("a component's except list", () => {
 		expect(link.except).toContain('.cn-link-button-widget__button')
 		expect(rule.selectors).not.toContain('a')
 	})
+
+	it('keeps the square search field in the sheet the generator writes (thematiq#3909)', () => {
+		const tail = read('scripts/mapping/component-scopes-tail.css')
+		expect(tail).toContain('@container style(--thematiq-search-square: 1)')
+		const rule = SCOPES.nodes.find(
+			(node) =>
+				node.type === 'atrule'
+				&& node.name === 'container'
+				&& node.params === 'style(--thematiq-search-square: 1)',
+		)
+		expect(rule).toBeDefined()
+		const decl = rule.first
+		expect(decl.selector).toContain('.unified-search-input__field')
+		expect(decl.selector).toContain('.unified-search-input__button')
+		expect(decl.first.prop).toBe('border-radius')
+		expect(decl.first.value).toBe('0')
+		expect(decl.first.important).toBe(true)
+	})
 })

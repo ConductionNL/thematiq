@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/files-details-slot/specs/files-details-slot/spec.md
+ * @spec openspec/specs/files-details-slot/spec.md
  */
 
 declare(strict_types=1);
@@ -157,7 +157,7 @@ class FilesDetailsSlotServiceTest extends TestCase {
 	/**
 	 * A footer line is its text in the request's language; one without text is dropped.
 	 *
-	 * @spec openspec/changes/files-list-footer-line/specs/files-details-slot/spec.md#requirement-a-set-may-put-one-line-under-the-file-list
+	 * @spec openspec/specs/files-details-slot/spec.md#requirement-a-set-may-put-one-line-under-the-file-list
 	 *
 	 * @return void
 	 */

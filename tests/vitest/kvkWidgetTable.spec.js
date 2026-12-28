@@ -7,6 +7,8 @@
  *
  * @spec openspec/changes/kvk-widget-table/specs/kvk-widget-table/spec.md
  * @spec openspec/changes/kvk-row-mark/specs/kvk-row-mark/spec.md
+ * @spec openspec/specs/kvk-hidden-table-head/spec.md#scenario-an-object-list-with-hideheader-in-a-kvk-card
+ * @spec openspec/specs/kvk-hidden-table-head/spec.md#scenario-a-table-with-a-drawn-head
  */
 
 import fs from './helpers/cssSource.js'

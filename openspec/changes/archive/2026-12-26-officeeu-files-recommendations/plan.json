@@ -1,0 +1,26 @@
+{
+  "change": "officeeu-files-recommendations",
+  "project": "thematiq",
+  "repo": "ConductionNL/thematiq",
+  "base_branch": "main",
+  "tracking_issue": 3752,
+  "feature_branch": "feature/3752/officeeu-files-recommendations",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Hide `.files-list__header-recommendations` in css/token-overrides/officeeu.css",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "vitest: officeeuTokenSet asserts the recommendations header is the only Files list header hidden",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Render check on the officeeu demo (coordinator, laptop)",
+      "status": "done"
+    }
+  ]
+}

@@ -599,6 +599,7 @@ a component to set it.
 - THEN it MUST be written through the overrides endpoint exactly as before this change
 
 #### Scenario: The full list is one click away
+@e2e exclude covered by tests/vitest/playgroundInstrument.spec.js::lists only the chosen component tokens, names what each paints, and returns to the full list (vitest, seen failing with the tab's panel left hidden)
 - GIVEN a component selected in the instrument
 - WHEN the admin returns to the full view
 - THEN every token of the open tab MUST be listed again, unchanged

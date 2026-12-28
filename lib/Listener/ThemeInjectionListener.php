@@ -174,7 +174,7 @@ class ThemeInjectionListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/files-details-slot/specs/files-details-slot/spec.md
+	 * @spec openspec/specs/files-details-slot/spec.md
 	 */
 	private function injectFilesDetails(TemplateResponse $response): void {
 		if ($response->getApp() !== 'files' || $this->resolveContext(response: $response) !== 'user') {

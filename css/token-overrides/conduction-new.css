@@ -710,12 +710,23 @@
 
 :root body:not(#body-login) #header:not(#x) .thematiq-user-chip__avatar {
 	width: 36px;
-	height: 41px;
+	/* Even, so the 48px chip centres it on a whole pixel: 41px sat on a
+	   half pixel and the picture drew 1px off the hexagon's edge. */
+	height: 42px;
 	border-radius: 0;
 	background-color: var(--conduction-new-bar-badge);
 	color: var(--conduction-new-bar-badge-ink) !important;
 	font-size: 13px;
 	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+/* With a picture the hexagon's own fill goes: the picture covers the whole
+   clip box, and a fill under it only shows as a light rim on the edge pixels. */
+:root
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-user-chip__avatar.thematiq-user-chip__avatar--photo {
+	background-color: transparent;
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-user-chip__name {

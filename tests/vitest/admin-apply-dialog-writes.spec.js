@@ -357,6 +357,21 @@ describe('admin.js: confirming the token-set apply dialog', () => {
 		expect(select.value).toBe('epe')
 	})
 
+	it('without layerSwap.js, still saves the values and the set and asks for a reload instead of claiming the page changed', async () => {
+		await openOnEpe({ layerSwapLoaded: false })
+
+		await confirmApply()
+
+		expect(sent('/apps/thematiq/settings/overrides')).toHaveLength(1)
+		expect(sent('/apps/thematiq/settings/tokenset')[0].body).toEqual({
+			tokenSet: 'epe',
+		})
+		const messages = OC.Notification.showTemporary.mock.calls.map(
+			(call) => call[0],
+		)
+		expect(messages).toEqual(['Applied. Reload the page to see changes.'])
+	})
+
 	it('leaves the new set on the page: its run read, the overrides link fetched again, no inline values', async () => {
 		await openOnEpe()
 		const html = document.documentElement

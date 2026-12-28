@@ -7,13 +7,10 @@ The workplace layout is the light layout option that draws Nextcloud the way the
 
 ### Requirement: The header style is a layout option
 The app MUST store a header style in the app config under `header_style`: `default`, `workplace`,
-`hairline` or the empty value for "follow the theme". `POST /settings/layout` MUST store it with the other
-layout options, MUST refuse an unknown value with HTTP 400 and store nothing, and MUST audit a
-change. A token set's `layout` block MAY name it; with nothing stored the set's value applies, and
-a set that names none resolves to `default`. `css/header-workplace.css` MUST be emitted only while
-the workplace layout resolves to `light` and the header style to `workplace`. The configuration
-bundle MUST carry it as `config.layoutOptions.headerStyle`. The style `hairline` MUST also emit
-`css/header-workplace.css`, with `css/header-hairline.css` right after it, under the same condition.
+`hairline`, `dark` or the empty value for "follow the theme". `POST /settings/layout` MUST store it,
+MUST refuse an unknown value with HTTP 400 and store nothing, and MUST audit a change. A token
+set's `layout` block MAY name it; with nothing stored the set's value applies, and a set that names
+none resolves to `default`. The configuration bundle MUST carry it as `config.layoutOptions.headerStyle`.
 
 #### Scenario: Zuiddrecht wears the workplace bar
 - GIVEN no stored choice and the active set `zuiddrecht`
@@ -28,11 +25,11 @@ bundle MUST carry it as `config.layoutOptions.headerStyle`. The style `hairline`
 #### Scenario: La Frankendesk wears the hairline bar
 - GIVEN no stored choice and the active set `frankendesk`
 - WHEN the stylesheets are resolved
-- THEN they MUST be `workplace-layout`, `header-workplace`, `header-hairline`, `navigation-width` and `navigation-active-soft`, in that order
+- THEN they MUST be `workplace-layout`, `header-workplace`, `header-hairline`, `navigation-width`, `navigation-active-rail` and `page-watermark`, in that order
 
 #### Scenario: Every other shipped set keeps Nextcloud's bar
 - GIVEN no stored choice
-- WHEN the header style is resolved for every shipped set except `zuiddrecht` and `frankendesk`
+- WHEN the header style is resolved for every shipped set except those that carry the newer layout defaults (`frankendesk`, `zuiddrecht`, `conduction-new`, `baarn`, `zeeland`, `kvk`, `zuidwaard`, `rijkshuisstijl`, `commonground`, `officeeu` and `proxyservices`)
 - THEN it MUST be `default`
 
 ### Requirement: The workplace header shows the name and the role
@@ -327,6 +324,7 @@ is empty, is longer than 300 characters, or (for `footer_link_url`) is not an ht
 path on this server MUST be dropped.
 
 #### Scenario: Zuiddrecht ships the board's copy
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testZuiddrechtShipsTheBoardsCopy (phpunit: the shipped zuiddrecht entry resolved for a Dutch request gives the title, subtitle, SSO label and footer the scenario names)
 - GIVEN the token set `zuiddrecht` and a Dutch request
 - WHEN the login copy is resolved
 - THEN the title MUST be "Inloggen bij de werkplek"
@@ -335,11 +333,13 @@ path on this server MUST be dropped.
 - AND the footer MUST be "Gemeente Zuiddrecht · werkplek op Nextcloud"
 
 #### Scenario: A language the copy does not name keeps Nextcloud's words
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testALanguageMapPicksTheRequestsLanguage (phpunit: a title given in nl and en resolves for nl_NL and en, and for de no title is returned)
 - GIVEN a title given in `nl` and `en` only
 - WHEN the copy is resolved for a German request
 - THEN no title MUST be returned
 
 #### Scenario: The administrator's override wins key by key
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testTheOverrideWinsKeyByKey (phpunit: the override's title and link replace the set's, the set's subtitle stays)
 - GIVEN a set with a title and a subtitle, and an override with a title and a footer link
 - WHEN the copy is resolved
 - THEN the title and the link MUST come from the override and the subtitle from the set
@@ -1396,6 +1396,7 @@ MUST draw nothing and set no attribute. The caption's colour MUST come from
 - THEN no caption MUST be drawn and the header MUST NOT carry `data-thematiq-login-brand`
 
 #### Scenario: The Rijkshuisstijl set carries the Rijk's words only
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testRijkshuisstijlShipsTheRijksWordsAndAnOverrideAddsTheBrand (phpunit: the shipped entry has the light workplace layout and no brand_name or aside, and an override's brand_name resolves as brandName beside the set's words)
 - GIVEN the `rijkshuisstijl` entry of token-sets.json
 - THEN its layout MUST be the light workplace and its `login` block MUST carry no `brand_name` and no `aside`
 - AND an override with `brand_name` MUST resolve as `brandName` beside the set's words
@@ -1450,6 +1451,7 @@ show that name on the app's pin in the top bar and on its tile, unless a section
 keep the grid's list of apps.
 
 #### Scenario: Pin title per set
+@e2e exclude covered by tests/vitest/appMenuAppTitles.spec.js::names the launchpad pin and tile Vandaag and keeps every app in the grid (vitest, seen failing with app_titles ignored)
 
 - GIVEN the conduction token set pins launchpad in the header and names it "Vandaag" in `app_titles`
 - WHEN the header renders
@@ -1457,7 +1459,22 @@ keep the grid's list of apps.
 - AND the apps menu still lists every app
 
 #### Scenario: A section title wins
+@e2e exclude covered by tests/vitest/appMenuAppTitles.spec.js::lets a section app’s title win over app_titles (vitest)
 
 - GIVEN an `app_menu` whose groups title launchpad "Intranet" and whose `app_titles` name it "Vandaag"
 - WHEN the header renders
 - THEN the pin and the tile read "Intranet"
+
+### Requirement: The workplace header styles load the workplace bar
+`css/header-workplace.css` MUST be emitted only while the workplace layout resolves to `light` and
+the header style to `workplace`, `hairline` or `dark`. The style `hairline` MUST emit
+`css/header-hairline.css` right after it, and the style `dark` MUST emit `css/header-dark.css`
+right after it. `css/header-dark.css` MUST draw the bar on the set's header colour and MUST keep the
+page's own colours in the search field and in every menu that opens from the bar.
+
+#### Scenario: The dark bar loads its differences after the workplace bar
+@e2e exclude Stylesheet resolution only: tests/Unit/Service/LayoutOptionsServiceTest testTheDarkBarNeedsTheLightLayout
+- GIVEN the stored header style `dark`
+- WHEN the stylesheets are resolved for a set with the light workplace layout
+- THEN `header-workplace` MUST be among them with `header-dark` right after it
+- AND for a set with the default workplace layout neither MUST be emitted

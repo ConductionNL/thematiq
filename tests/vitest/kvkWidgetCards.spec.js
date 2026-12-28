@@ -8,6 +8,8 @@
  * the Zuiddrecht overrides are untouched by it.
  *
  * @spec openspec/changes/kvk-widget-cards/specs/kvk-widget-cards/spec.md
+ * @spec openspec/specs/kvk-title-icon-gap/spec.md#scenario-a-launchpad-card-with-a-title-icon-nextcloud-dashboard-chrome
+ * @spec openspec/specs/kvk-title-icon-gap/spec.md#scenario-a-card-without-a-title-icon
  */
 
 import fs from './helpers/cssSource.js'
