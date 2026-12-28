@@ -315,6 +315,7 @@ describe('zuiddrecht: the manifest entry', () => {
 			navigation_active_style: 'soft',
 			brand_stripe_placement: 'login',
 			header_style: 'workplace',
+			navigation_entry_style: 'flat',
 		})
 	})
 })

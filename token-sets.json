@@ -30,7 +30,8 @@
 		},
 		"layout": {
 			"workplace_layout": "light",
-			"header_style": "workplace"
+			"header_style": "workplace",
+			"navigation_entry_style": "flat"
 		},
 		"login": {
 			"title": {
@@ -1024,7 +1025,8 @@
 			"navigation_width": 264,
 			"navigation_active_style": "rail",
 			"header_style": "hairline",
-			"page_watermark": "1"
+			"page_watermark": "1",
+			"navigation_entry_style": "flat"
 		},
 		"app_menu": {
 			"groups": [
@@ -1561,7 +1563,8 @@
 			"navigation_width": 264,
 			"navigation_active_style": "soft",
 			"brand_stripe_placement": "login",
-			"header_style": "workplace"
+			"header_style": "workplace",
+			"navigation_entry_style": "flat"
 		},
 		"login": {
 			"title": {
@@ -2465,7 +2468,8 @@
 			"navigation_width": 264,
 			"navigation_active_style": "soft",
 			"header_style": "workplace",
-			"workplace_bar_logo": "wordmark"
+			"workplace_bar_logo": "wordmark",
+			"navigation_entry_style": "flat"
 		},
 		"login": {
 			"title": {
