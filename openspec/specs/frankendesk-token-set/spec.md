@@ -238,6 +238,8 @@ Sans first and without Marianne.
 - THEN the ground MUST be `#161616`, the card `#1e1e1e`, the link and button `#8585f6`
 - AND the button text `#000091` MUST reach 4.5:1 on the button
 
+@e2e exclude covered by tests/Unit/FrankendeskDarkSchemeTest.php::testBothDarkScopesGiveTheWorkplaceRolesTheDsfrDarkValues and ::testTheDarkButtonTextReachesFourPointFiveToOne (phpunit, both dark scopes)
+
 #### Scenario: Other sets are unchanged
 - GIVEN any set other than `frankendesk`
 - WHEN a page loads
@@ -422,6 +424,8 @@ With the `frankendesk` set active, muted text MUST be #666666 in the light schem
 - WHEN the workplace variables are read
 - THEN ground MUST be #161616, card #1e1e1e, field #242424, line #3a3a3a, link #8585f6 and muted #929292
 
+@e2e exclude covered in part by tests/vitest/frankendeskWorkplace.spec.js::keeps the DSFR dark values of the v2 SignInDark board (vitest, all six values in the system dark preference scope) and tests/Unit/FrankendeskDarkSchemeTest.php::testBothDarkScopesGiveTheWorkplaceRolesTheDsfrDarkValues (phpunit, ground, card and link in both scopes). Field, line and muted in the explicit dark scope are not asserted yet
+
 #### Scenario: Other sets keep their look
 - GIVEN any set other than `frankendesk`
 - WHEN a page loads
@@ -541,10 +545,14 @@ in `css/token-overrides/frankendesk.css`, so no other set's font stack changes.
 - THEN `--lasuite-font-family` MUST start with `'Public Sans'`
 - AND it MUST NOT contain `Marianne`
 
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::sets the La Suite font variable in Public Sans and never names Marianne (vitest, reads the :root block of css/token-overrides/frankendesk.css)
+
 #### Scenario: Other sets keep their stack
 - GIVEN any set other than `frankendesk`
 - WHEN its pages load
 - THEN `--lasuite-font-family` MUST resolve to the value in `css/systems/lasuite/fonts.css`
+
+@e2e exclude covered by tests/Unit/LasuiteFontStackTest.php::testOnlyFrankendeskRestatesTheLasuiteFontFamily (phpunit: only lasuite's fonts.css, which names Marianne, Inter, sans-serif, and frankendesk's own two files declare the variable) and ::testNoSetExtendsFrankendesk
 
 ### Requirement: La Frankendesk draws the greeting band of board LpToday
 With the `frankendesk` set active, a launchpad title widget with figures MUST sit on a band in
