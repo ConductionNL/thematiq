@@ -311,6 +311,64 @@
 	font-weight: 500;
 }
 
+/* The root crumb (boards officeeu/FilesList and FilesGrid): a 36px home icon
+ * with 10px either side, where Nextcloud draws its folder icon and the view's
+ * name. The name stays the link's aria-label, so the crumb keeps its name for
+ * assistive tech; only the visible text goes. */
+:is(#content, #content-vue).app-files
+	.files-list__breadcrumbs
+	.vue-crumb:first-child:not(:last-child)
+	> .button-vue {
+	min-height: 36px;
+	height: 36px;
+	min-width: 0;
+	padding-inline: 10px;
+}
+
+:is(#content, #content-vue).app-files
+	.files-list__breadcrumbs
+	.vue-crumb:first-child:not(:last-child)
+	> .button-vue
+	.button-vue__text {
+	display: none;
+}
+
+:is(#content, #content-vue).app-files
+	.files-list__breadcrumbs
+	.vue-crumb:first-child:not(:last-child)
+	> .button-vue
+	.button-vue__icon {
+	position: relative;
+	width: 20px;
+	min-width: 20px;
+	height: 20px;
+}
+
+:is(#content, #content-vue).app-files
+	.files-list__breadcrumbs
+	.vue-crumb:first-child:not(:last-child)
+	> .button-vue
+	.button-vue__icon
+	svg {
+	visibility: hidden;
+}
+
+:is(#content, #content-vue).app-files
+	.files-list__breadcrumbs
+	.vue-crumb:first-child:not(:last-child)
+	> .button-vue
+	.button-vue__icon::before {
+	content: '';
+	position: absolute;
+	width: 20px;
+	height: 20px;
+	background-color: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z'/%3E%3C/svg%3E")
+		center / 20px 20px no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z'/%3E%3C/svg%3E")
+		center / 20px 20px no-repeat;
+}
+
 :is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb:last-child,
 :is(#content, #content-vue).app-files
 	.files-list__breadcrumbs
@@ -494,7 +552,7 @@
 /* FILES, GRID, SIDEBAR, DETAILS AND VIEWER (boards officeeu/FilesGrid,
  * FilesDetails, FilesSharing, FilesViewer). Only what plain CSS reaches from
  * the Nextcloud markup is drawn here: the tiles on the 16px card, the
- * sidebar tabs on the navy underline, the quota meter in the primary and the
+ * sidebar tabs on the blue line, the quota meter in the primary and the
  * viewer on the navy frame. The product squares by file type (EU Docs
  * purple, EU Spreadsheet brown, EU Presentation teal, image magenta) are on
  * the row icon's MIME class and on the grid tile's preview. */
@@ -954,12 +1012,80 @@ body#body-login .input-field__input:focus-visible,
 	display: none !important;
 }
 
-/* Sidebar tabs: navy underline on the active tab. */
-#app-sidebar-vue .app-sidebar-tabs__tab[aria-selected='true'],
-#app-sidebar-vue .app-sidebar-tabs__tab--active {
-	color: var(--officeeu-color-navy);
-	font-weight: 600;
-	box-shadow: inset 0 -2px 0 var(--officeeu-color-navy);
+/* The Files sidebar is 389px wide on boards FilesSharing and FilesDetails,
+ * the file list taking the 11px Nextcloud's 400px would hold. */
+:is(#content, #content-vue).app-files #app-sidebar-vue {
+	--thematiq-sidebar-width: 389px;
+}
+
+/* The sidebar's file name and its details line start 20px in, on the tabs'
+ * edge, with 24px between them (boards FilesSharing, FilesDetails). The
+ * header's own padding is set with a rule that outranks a plain one. */
+:is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-header__desc {
+	padding-inline-start: 20px !important;
+}
+
+:is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-header__subname {
+	margin-top: 9px;
+}
+
+/* Sidebar tabs (boards officeeu/FilesSharing, FilesDetails): text tabs
+ * 10px wide of their label and 4px apart on a strip 20px in from the
+ * sidebar's edges, the label at 1.2 line height in the set's text ink, the
+ * active one 600 in the link blue with a 2px blue line under the whole tab.
+ * Nextcloud 35 draws each tab as a role=tab button whose label span sets its
+ * own weight and whose 4px pill is an ::after; the pill gives way to the
+ * board's line, drawn as a background so the tab keeps no border. */
+:is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-tabs__nav[role='tablist'] {
+	margin: 0 20px !important;
+	padding: 0 !important;
+	gap: 4px !important;
+}
+
+:is(#content, #content-vue).app-files
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> .app-sidebar-tabs__tab[role='tab'] {
+	flex: 0 0 auto !important;
+	margin: 0 !important;
+	padding: 0 10px !important;
+	line-height: 1.2 !important;
+	color: var(--officeeu-color-text) !important;
+	background: transparent !important;
+}
+
+:is(#content, #content-vue).app-files
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> .app-sidebar-tabs__tab[role='tab']::after {
+	content: none !important;
+}
+
+:is(#content, #content-vue).app-files
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> .app-sidebar-tabs__tab[role='tab'][aria-selected='true'] {
+	color: var(--officeeu-color-blue-hover) !important;
+	background: linear-gradient(var(--officeeu-color-blue-hover), var(--officeeu-color-blue-hover)) bottom / 100% 2px no-repeat !important;
+}
+
+/* The label span sets its own ink and weight: it takes the tab's colour,
+ * 500 on a tab that is not open and 600 on the open one. */
+:is(#content, #content-vue).app-files
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> .app-sidebar-tabs__tab[role='tab']
+	:is(.app-sidebar-tabs__tab-caption, [class*='_sidebarTabsButton__name_']) {
+	color: inherit !important;
+	font-weight: 500 !important;
+}
+
+:is(#content, #content-vue).app-files
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> .app-sidebar-tabs__tab[role='tab'][aria-selected='true']
+	:is(.app-sidebar-tabs__tab-caption, [class*='_sidebarTabsButton__name_']) {
+	font-weight: 600 !important;
 }
 
 /* The navigation the board draws (officeeu/FilesList, Sidebar): Alle
