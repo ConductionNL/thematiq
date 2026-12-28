@@ -62,7 +62,10 @@ class ScheduledCoreThemingSyncTest extends TestCase {
 
 		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
 		$tokenSets->method('getAvailableTokenSets')->willReturn(
-			[['id' => 'amsterdam', 'theming' => ['primary_color' => '#004699', 'logo' => 'img/logos/amsterdam.svg']]]
+			[
+				['id' => 'amsterdam', 'theming' => ['primary_color' => '#004699', 'logo' => 'img/logos/amsterdam.svg']],
+				['id' => 'zuiddrecht', 'theming' => ['primary_color' => '#3669A5', 'logo' => 'img/logos/zuiddrecht.svg', 'name' => 'Gemeente Zuiddrecht']],
+			]
 		);
 
 		$this->theming = $this->createMock(originalClassName: ThemingService::class);
@@ -70,6 +73,7 @@ class ScheduledCoreThemingSyncTest extends TestCase {
 		$this->theming->method('validateImagePaths')->willReturn(null);
 		$this->theming->method('applyImages')->willReturn(['logo']);
 		$this->theming->method('applyColors')->willReturn(['primary_color']);
+		$this->theming->method('applyName')->willReturn(true);
 
 		return new ScheduledCoreThemingSync(
 			themingService: $this->theming,
@@ -122,4 +126,69 @@ class ScheduledCoreThemingSyncTest extends TestCase {
 		$this->assertSame(expected: ['primary_color', 'logo'], actual: $sync->sync(tokenSetId: ActiveTokenSetService::DEFAULT_SET));
 		$this->assertSame(expected: ['other' => 'kept'], actual: $this->store);
 	}//end testTheDefaultSetResetsAndForgetsSyncedSlots()
+
+	/**
+	 * A set that carries a name writes it into core theming and records that thematiq wrote it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/core-theming-name/specs/theming-sync/spec.md#requirement-a-set-may-give-nextcloud-its-name
+	 */
+	public function testTheSetsNameIsWrittenAndRecorded(): void {
+		$this->store = [];
+		$sync = $this->make();
+		$this->theming->expects($this->once())->method('applyName')->with('Gemeente Zuiddrecht');
+		$this->theming->expects($this->never())->method('undoName');
+
+		$this->assertSame(expected: ['primary_color', 'logo', 'name'], actual: $sync->sync(tokenSetId: 'zuiddrecht'));
+		$this->assertSame(expected: 'Gemeente Zuiddrecht', actual: $this->store[ScheduledCoreThemingSync::SYNCED_NAME_KEY]);
+	}//end testTheSetsNameIsWrittenAndRecorded()
+
+	/**
+	 * A set without a name gives back the name an earlier set wrote.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/core-theming-name/specs/theming-sync/spec.md#requirement-a-set-may-give-nextcloud-its-name
+	 */
+	public function testASetWithoutANameGivesBackTheNameThematiqWrote(): void {
+		$this->store = [ScheduledCoreThemingSync::SYNCED_NAME_KEY => 'Gemeente Zuiddrecht'];
+		$sync = $this->make();
+		$this->theming->expects($this->once())->method('undoName');
+
+		$this->assertSame(expected: ['primary_color', 'logo', 'name'], actual: $sync->sync(tokenSetId: 'amsterdam'));
+		$this->assertArrayNotHasKey(key: ScheduledCoreThemingSync::SYNCED_NAME_KEY, array: $this->store);
+	}//end testASetWithoutANameGivesBackTheNameThematiqWrote()
+
+	/**
+	 * A name thematiq never wrote (an administrator's own) stays.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/core-theming-name/specs/theming-sync/spec.md#requirement-a-set-may-give-nextcloud-its-name
+	 */
+	public function testANameThematiqNeverWroteStays(): void {
+		$this->store = [];
+		$sync = $this->make();
+		$this->theming->expects($this->never())->method('undoName');
+
+		$this->assertSame(expected: ['primary_color', 'logo'], actual: $sync->sync(tokenSetId: 'amsterdam'));
+	}//end testANameThematiqNeverWroteStays()
+
+	/**
+	 * Nextcloud's own set gives back the name thematiq wrote, with the rest of core theming.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/core-theming-name/specs/theming-sync/spec.md#requirement-a-set-may-give-nextcloud-its-name
+	 */
+	public function testTheDefaultSetGivesBackTheSyncedName(): void {
+		$this->store = [ScheduledCoreThemingSync::SYNCED_NAME_KEY => 'Gemeente Zuiddrecht'];
+		$sync = $this->make();
+		$this->theming->method('resetToDefaults')->willReturn(['primary_color']);
+		$this->theming->expects($this->once())->method('undoName');
+
+		$this->assertSame(expected: ['primary_color', 'name'], actual: $sync->sync(tokenSetId: ActiveTokenSetService::DEFAULT_SET));
+		$this->assertSame(expected: [], actual: $this->store);
+	}//end testTheDefaultSetGivesBackTheSyncedName()
 }//end class

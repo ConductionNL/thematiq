@@ -325,6 +325,40 @@ class ThemingServiceTest extends TestCase {
 	}//end testApplyColorsWritesOnlyWhatWasGiven()
 
 	/**
+	 * A name is written trimmed; an empty name and one longer than core accepts are not written.
+	 *
+	 * @spec openspec/changes/core-theming-name/specs/theming-sync/spec.md#requirement-a-set-may-give-nextcloud-its-name
+	 *
+	 * @return void
+	 */
+	public function testApplyNameWritesOnlyANameCoreAccepts(): void {
+		$written = [];
+		$this->themingDefaults->method('set')->willReturnCallback(
+			function (string $setting, string $value) use (&$written): void {
+				$written[] = [$setting, $value];
+			}
+		);
+
+		$this->assertTrue(condition: $this->service->applyName(name: ' Gemeente Zuiddrecht '));
+		$this->assertFalse(condition: $this->service->applyName(name: '  '));
+		$this->assertFalse(condition: $this->service->applyName(name: str_repeat('a', ThemingService::NAME_MAX_LENGTH + 1)));
+		$this->assertSame(expected: [['name', 'Gemeente Zuiddrecht']], actual: $written);
+	}//end testApplyNameWritesOnlyANameCoreAccepts()
+
+	/**
+	 * Undoing the name is core's own undo of the `name` setting.
+	 *
+	 * @spec openspec/changes/core-theming-name/specs/theming-sync/spec.md#requirement-a-set-may-give-nextcloud-its-name
+	 *
+	 * @return void
+	 */
+	public function testUndoNameUndoesCoresName(): void {
+		$this->themingDefaults->expects($this->once())->method('undo')->with('name');
+
+		$this->service->undoName();
+	}//end testUndoNameUndoesCoresName()
+
+	/**
 	 * A background COLOUR only shows once core stops painting its default
 	 * background IMAGE over it, which is the `backgroundMime` app value. So a
 	 * background colour with no accompanying image must also write that.
