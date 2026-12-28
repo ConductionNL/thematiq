@@ -55,15 +55,15 @@ class ScheduledSwitchControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(originalClassName: ScheduledSwitchService::class);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$this->service = $this->createMock(type: ScheduledSwitchService::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$this->controller = new ScheduledSwitchController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			service: $this->service,
 			userSession: $session
 		);
@@ -200,13 +200,13 @@ class ScheduledSwitchControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAUserTheCreatorIsEmpty(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn(null);
-		$service = $this->createMock(originalClassName: ScheduledSwitchService::class);
+		$service = $this->createMock(type: ScheduledSwitchService::class);
 		$service->expects($this->once())->method('create')->with($this->isInstanceOf(SwitchPlan::class), '')->willReturn(['id' => 'b2']);
 		$controller = new ScheduledSwitchController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			service: $service,
 			userSession: $session
 		);

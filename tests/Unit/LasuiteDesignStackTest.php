@@ -62,10 +62,10 @@ class LasuiteDesignStackTest extends TestCase {
 	 * @return DesignSystemService
 	 */
 	private function designSystemService(): DesignSystemService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->repoRoot());
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturn('');
 
 		return new DesignSystemService(appManager: $appManager, config: $config);
@@ -78,15 +78,15 @@ class LasuiteDesignStackTest extends TestCase {
 	 * @return TokenSetService
 	 */
 	private function tokenSetService(): TokenSetService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->repoRoot());
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturn('{}');
 
 		$audit = new ShippedTokenSetAuditService(contrast: new ContrastService(), parser: new CssParserService());
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
 
 		return new TokenSetService(
 			setFiles: new TokenSetFiles(
@@ -95,7 +95,7 @@ class LasuiteDesignStackTest extends TestCase {
 			runtime: new TokenSetRuntime(
 				config: $config,
 				cacheFactory: $cacheFactory,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			),
 			audits: new TokenSetAudits(
 				audit: $audit,
@@ -359,7 +359,7 @@ class LasuiteDesignStackTest extends TestCase {
 		$audited = array_unique(array_merge($mappedMatches[1], $commentedMatches[1]));
 
 		$this->assertGreaterThanOrEqual(
-			expected: 68,
+			minimum: 68,
 			actual: \count($audited),
 			message: 'The audited --color-* surface in overrides.css must be at least 68 variables.'
 		);
@@ -477,7 +477,7 @@ class LasuiteDesignStackTest extends TestCase {
 		$ratio = $contrast->ratio($brand, $white);
 
 		$this->assertGreaterThanOrEqual(
-			expected: 4.5,
+			minimum: 4.5,
 			actual: $ratio,
 			message: sprintf('brand-650 (#4844AD) vs white must be >= 4.5:1 for WCAG AA text; got %.2f:1.', $ratio)
 		);
@@ -528,7 +528,7 @@ class LasuiteDesignStackTest extends TestCase {
 
 				$ratio = $contrast->ratio($rgb, $white);
 				$this->assertGreaterThanOrEqual(
-					expected: 4.5,
+					minimum: 4.5,
 					actual: $ratio,
 					message: sprintf('%s %s (%s) vs white must be >= 4.5:1 for WCAG AA text; got %.2f:1.', $set, $name, $hex, $ratio)
 				);

@@ -79,7 +79,7 @@ class ShippedTokenSetsTest extends TestCase {
 		];
 
 		$this->assertSame(expected: [], actual: array_values(array_diff($required, $css)));
-		$this->assertGreaterThanOrEqual(expected: 40, actual: count($css));
+		$this->assertGreaterThanOrEqual(minimum: 40, actual: count($css));
 	}//end testTheRequiredSetsAreShipped()
 
 	/**
@@ -100,7 +100,7 @@ class ShippedTokenSetsTest extends TestCase {
 		}
 
 		$this->assertSame(expected: array_values(array_unique($ids)), actual: $ids, message: 'an id is listed twice');
-		$this->assertGreaterThan(expected: 0, actual: count($ids));
+		$this->assertGreaterThan(minimum: 0, actual: count($ids));
 	}//end testEveryManifestEntryHasItsFileAndItsFields()
 
 	/**

@@ -53,7 +53,7 @@ class ComplianceReportTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->service = $this->createMock(originalClassName: ComplianceReportService::class);
+		$this->service = $this->createMock(type: ComplianceReportService::class);
 		$this->service->method('renderJson')->willReturn("{\"scope\":\"x\"}\n");
 		$this->service->method('renderMarkdown')->willReturn("# Report\n");
 
@@ -138,7 +138,7 @@ class ComplianceReportTest extends TestCase {
 	 * @return void
 	 */
 	public function testExitCodeIsZeroRegardlessOfVerdict(): void {
-		$this->service = $this->createMock(originalClassName: ComplianceReportService::class);
+		$this->service = $this->createMock(type: ComplianceReportService::class);
 		$this->service->method('renderJson')->willReturn("{\"summary\":{\"verdict\":\"fail\"}}\n");
 
 		$command = new ComplianceReport(service: $this->service);
@@ -157,7 +157,7 @@ class ComplianceReportTest extends TestCase {
 	 * @return void
 	 */
 	public function testGenerationFailureExitsNonZero(): void {
-		$failingService = $this->createMock(originalClassName: ComplianceReportService::class);
+		$failingService = $this->createMock(type: ComplianceReportService::class);
 		$failingService->method('renderJson')->willThrowException(new \RuntimeException('boom'));
 
 		$command = new ComplianceReport(service: $failingService);

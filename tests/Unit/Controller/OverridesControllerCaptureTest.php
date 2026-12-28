@@ -66,21 +66,21 @@ class OverridesControllerCaptureTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->config = $this->createMock(originalClassName: IConfig::class);
-		$this->capture = $this->createMock(originalClassName: BrandingCaptureService::class);
+		$this->request = $this->createMock(type: IRequest::class);
+		$this->config = $this->createMock(type: IConfig::class);
+		$this->capture = $this->createMock(type: BrandingCaptureService::class);
 
 		$this->controller = new OverridesController(
 			appName: 'thematiq',
 			request: $this->request,
 			writes: new OverridesWrites(
-				overridesService: $this->createMock(originalClassName: CustomOverridesService::class),
+				overridesService: $this->createMock(type: CustomOverridesService::class),
 				cssParser: new CssParserService(),
-				auditService: $this->createMock(originalClassName: ThemingAuditService::class)
+				auditService: $this->createMock(type: ThemingAuditService::class)
 			),
 			themingSync: new OverridesThemingSync(
 				config: $this->config,
-				themingService: $this->createMock(originalClassName: ThemingService::class),
+				themingService: $this->createMock(type: ThemingService::class),
 				brandingCapture: $this->capture
 			)
 		);

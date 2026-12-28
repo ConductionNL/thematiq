@@ -50,14 +50,14 @@ class OverridesCssBuilderReadableTextTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(sys_get_temp_dir());
 		$this->contrast = new ContrastService();
 		$darkPalette = new DarkPaletteService(
 			contrast: $this->contrast,
 			parser: new CssParserService(),
 			appManager: $appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$this->builder = new OverridesCssBuilder(darkPalette: $darkPalette, values: new TokenValueValidator());
 	}//end setUp()
@@ -91,7 +91,7 @@ class OverridesCssBuilderReadableTextTest extends TestCase {
 
 		$this->assertNotNull(actual: $value);
 		$this->assertNotSame(expected: '#75758a', actual: strtolower($value));
-		$this->assertGreaterThanOrEqual(expected: 4.5, actual: $this->contrast->measure(foreground: $value, background: '#ffffff'));
+		$this->assertGreaterThanOrEqual(minimum: 4.5, actual: $this->contrast->measure(foreground: $value, background: '#ffffff'));
 	}//end testMutedTextUnderThresholdIsSteppedToFourPointFive()
 
 	/**
@@ -114,7 +114,7 @@ class OverridesCssBuilderReadableTextTest extends TestCase {
 		$css = $this->builder->build(tokens: ['--color-main-background' => '#f0f0f3', '--color-text-lighter' => '#75758a']);
 		$value = $this->rootValue(css: $css, token: '--color-text-lighter');
 
-		$this->assertGreaterThanOrEqual(expected: 4.5, actual: $this->contrast->measure(foreground: $value, background: '#f0f0f3'));
+		$this->assertGreaterThanOrEqual(minimum: 4.5, actual: $this->contrast->measure(foreground: $value, background: '#f0f0f3'));
 		// A settable variable is written as its --nldesign-nc-* token.
 		$this->assertSame(expected: '#f0f0f3', actual: $this->rootValue(css: $css, token: '--nldesign-nc-color-main-background'));
 	}//end testMeasuresAgainstTheEditorsOwnBackground()

@@ -122,15 +122,15 @@ class HealthControllerEngineResultTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnMap([
 			['OCA\\OpenRegister\\AppHost\\Observability\\ManifestLoader', $loader],
 			['OCA\\OpenRegister\\AppHost\\Observability\\HealthCheckExecutor', $executor],
 		]);
 
 		return new HealthController(
-			request: $this->createMock(originalClassName: IRequest::class),
-			config: $this->createMock(originalClassName: IConfig::class),
+			request: $this->createMock(type: IRequest::class),
+			config: $this->createMock(type: IConfig::class),
 			container: $container
 		);
 	}//end controllerWithEngineResult()
@@ -192,14 +192,14 @@ class HealthControllerEngineResultTest extends TestCase {
 	 * @return void
 	 */
 	public function testEngineAbsentDegradesTo200(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new \RuntimeException('class not found'));
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturn('1.0.0');
 
 		$response = (new HealthController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			config: $config,
 			container: $container
 		))->index();

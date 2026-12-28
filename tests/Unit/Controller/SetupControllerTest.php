@@ -46,14 +46,14 @@ class SetupControllerTest extends TestCase {
 	 * @return SetupController The controller.
 	 */
 	private function make(array $params = []): SetupController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParams')->willReturn($params);
-		$status = $this->createMock(originalClassName: SetupStatusService::class);
+		$status = $this->createMock(type: SetupStatusService::class);
 		$status->method('status')->willReturn(['completed' => false]);
-		$this->actions = $this->createMock(originalClassName: SetupActions::class);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$this->actions = $this->createMock(type: SetupActions::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new SetupController(

@@ -51,7 +51,7 @@ class TokenSetConverterParityTest extends TestCase {
 	 * @return TokenSetConverterService
 	 */
 	private function converter(): TokenSetConverterService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 
 		return new TokenSetConverterService(
@@ -59,8 +59,8 @@ class TokenSetConverterParityTest extends TestCase {
 			cssParser: new CssParserService(),
 			contrast: new ContrastService(),
 			dtcgMapper: new DesignTokensMapper(),
-			fonts: $this->createMock(originalClassName: FontService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			fonts: $this->createMock(type: FontService::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end converter()
 

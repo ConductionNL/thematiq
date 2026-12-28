@@ -102,7 +102,7 @@ final class MigrateUserPreferencesTest extends TestCase {
 	 * @return IConfig
 	 */
 	private function config(): IConfig {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 
 		$config->method('getUserKeys')
 			->willReturnCallback(
@@ -145,7 +145,7 @@ final class MigrateUserPreferencesTest extends TestCase {
 	 * @return IUserManager
 	 */
 	private function userManager(?array $userIds = null, bool $throw = false): IUserManager {
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager = $this->createMock(type: IUserManager::class);
 
 		if ($throw === true) {
 			$userManager->method('callForSeenUsers')
@@ -157,7 +157,7 @@ final class MigrateUserPreferencesTest extends TestCase {
 			->willReturnCallback(
 				function (Closure $callback) use ($userIds): void {
 					foreach (($userIds ?? array_keys($this->store)) as $userId) {
-						$user = $this->createMock(originalClassName: IUser::class);
+						$user = $this->createMock(type: IUser::class);
 						$user->method('getUID')->willReturn($userId);
 						$callback($user);
 					}
@@ -182,7 +182,7 @@ final class MigrateUserPreferencesTest extends TestCase {
 		return new MigrateUserPreferences(
 			config: $this->config(),
 			userManager: ($userManager ?? $this->userManager()),
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 		);
 
 	}//end step()
@@ -198,7 +198,7 @@ final class MigrateUserPreferencesTest extends TestCase {
 			'bob' => [self::OLD => ['preview_token_set' => 'amsterdam']],
 		];
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(type: IOutput::class));
 
 		$this->assertSame(expected: 'utrecht', actual: $this->store['alice'][self::NEW]['preview_token_set']);
 		$this->assertSame(expected: '1756000000', actual: $this->store['alice'][self::NEW]['preview_expires_at']);
@@ -226,7 +226,7 @@ final class MigrateUserPreferencesTest extends TestCase {
 			'carol' => [self::OLD => ['preview_token_set' => 'rotterdam']],
 		];
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(type: IOutput::class));
 
 		$this->assertSame(expected: 'utrecht', actual: $this->store['alice'][self::NEW]['preview_token_set']);
 		$this->assertSame(expected: 'amsterdam', actual: $this->store['bob'][self::NEW]['preview_token_set']);
@@ -249,7 +249,7 @@ final class MigrateUserPreferencesTest extends TestCase {
 			'alice' => [self::OLD => ['some_future_preference' => 'kept']],
 		];
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(type: IOutput::class));
 
 		$this->assertSame(expected: 'kept', actual: $this->store['alice'][self::NEW]['some_future_preference']);
 
@@ -263,7 +263,7 @@ final class MigrateUserPreferencesTest extends TestCase {
 	public function testLeavesTheOldPreferencesIntact(): void {
 		$this->store = ['alice' => [self::OLD => ['preview_token_set' => 'utrecht']]];
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(type: IOutput::class));
 
 		$this->assertSame(expected: 'utrecht', actual: $this->store['alice'][self::OLD]['preview_token_set']);
 
@@ -282,7 +282,7 @@ final class MigrateUserPreferencesTest extends TestCase {
 			],
 		];
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(type: IOutput::class));
 
 		$this->assertSame(expected: 'nieuw', actual: $this->store['alice'][self::NEW]['preview_token_set']);
 
@@ -297,8 +297,8 @@ final class MigrateUserPreferencesTest extends TestCase {
 		$this->store = ['alice' => [self::OLD => ['preview_token_set' => 'utrecht']]];
 
 		$step = $this->step();
-		$step->run($this->createMock(originalClassName: IOutput::class));
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(type: IOutput::class));
+		$step->run($this->createMock(type: IOutput::class));
 
 		$this->assertSame(expected: 'utrecht', actual: $this->store['alice'][self::NEW]['preview_token_set']);
 
@@ -312,7 +312,7 @@ final class MigrateUserPreferencesTest extends TestCase {
 	public function testSkipsPreferencesWithNoStoredValue(): void {
 		$this->store = ['alice' => [self::OLD => ['preview_token_set' => '']]];
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(type: IOutput::class));
 
 		$this->assertArrayNotHasKey(key: self::NEW, array: $this->store['alice']);
 
@@ -324,7 +324,7 @@ final class MigrateUserPreferencesTest extends TestCase {
 	 * @return void
 	 */
 	public function testReportsNothingToDoWhenNoUserHasStoredPreferences(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())
 			->method('info')
 			->with($this->stringContains(string: 'nothing to do'));
@@ -349,7 +349,7 @@ final class MigrateUserPreferencesTest extends TestCase {
 
 		$this->keysThrowFor = ['bob'];
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(type: IOutput::class));
 
 		$this->assertSame(expected: 'utrecht', actual: $this->store['alice'][self::NEW]['preview_token_set']);
 		$this->assertSame(expected: 'rotterdam', actual: $this->store['carol'][self::NEW]['preview_token_set']);
@@ -366,7 +366,7 @@ final class MigrateUserPreferencesTest extends TestCase {
 		$this->store = ['alice' => [self::OLD => ['preview_token_set' => 'utrecht']]];
 		$this->writeThrowsFor = ['alice'];
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(
@@ -374,7 +374,7 @@ final class MigrateUserPreferencesTest extends TestCase {
 				$this->arrayHasKey(key: 'key')
 			);
 
-		$this->step(logger: $logger)->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(logger: $logger)->run($this->createMock(type: IOutput::class));
 
 	}//end testLogsAPreferenceItCouldNotMigrate()
 
@@ -389,13 +389,13 @@ final class MigrateUserPreferencesTest extends TestCase {
 	 * @return void
 	 */
 	public function testUserEnumerationFailureWarnsInsteadOfThrowing(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())
 			->method('warning')
 			->with($this->stringContains(string: 'user enumeration failed'));
 		$output->expects($this->never())->method('info');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with($this->stringContains(string: 'could not enumerate users'));
@@ -433,7 +433,7 @@ final class MigrateUserPreferencesTest extends TestCase {
 		$this->writeThrowsFor = ['cat'];
 		$this->keysThrowFor = ['dan'];
 		$messages = [];
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		foreach (['info', 'warning'] as $level) {
 			$output->method($level)->willReturnCallback(
 				static function (string $message) use (&$messages, $level): void {
@@ -442,7 +442,7 @@ final class MigrateUserPreferencesTest extends TestCase {
 			);
 		}
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			static function (string $message, array $context) use (&$messages): void {
 				$messages[] = 'log: ' . $message . ' ' . json_encode($context);

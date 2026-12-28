@@ -25,30 +25,30 @@ namespace OCA\Thematiq\Tests\Unit\Service;
 use OCA\Thematiq\Service\ContrastService;
 use OCA\Thematiq\Service\CssParserService;
 use OCA\Thematiq\Service\ShippedTokenSetAuditService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The summary is the full audit without its pair lists, for every shipped set and both levels.
- *
- * @covers \OCA\Thematiq\Service\ShippedTokenSetAuditService
- * @uses   \OCA\Thematiq\Service\ColourFunctionEvaluator
- * @uses   \OCA\Thematiq\Service\ColourRgba
- * @uses   \OCA\Thematiq\Service\ContrastMeasurement
- * @uses   \OCA\Thematiq\Service\ContrastService
- * @uses   \OCA\Thematiq\Service\CssDeclarationScanner
- * @uses   \OCA\Thematiq\Service\CssParserService
- * @uses   \OCA\Thematiq\Service\DenhaagContrastPairs
- * @uses   \OCA\Thematiq\Service\TokenSetManifestFile
- * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
- * @uses   \OCA\Thematiq\Service\RuntimeFile\LocalFile
- * @uses   \OCA\Thematiq\Service\RuntimeFile\SetFileReader
- * @uses   \OCA\Thematiq\Service\SettableContrastPairs
- * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
- * @uses   \OCA\Thematiq\Service\TokenSetManifestFile
- * @uses   \OCA\Thematiq\Service\CssVarResolver
- * @uses   \OCA\Thematiq\Service\ContrastActionCheck
- * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
  */
+#[CoversClass(\OCA\Thematiq\Service\ShippedTokenSetAuditService::class)]
+#[UsesClass(\OCA\Thematiq\Service\ColourFunctionEvaluator::class)]
+#[UsesClass(\OCA\Thematiq\Service\ColourRgba::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastMeasurement::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastService::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssDeclarationScanner::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssParserService::class)]
+#[UsesClass(\OCA\Thematiq\Service\DenhaagContrastPairs::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenSetManifestFile::class)]
+#[UsesClass(\OCA\Thematiq\Service\RuntimeFile\AppFilePath::class)]
+#[UsesClass(\OCA\Thematiq\Service\RuntimeFile\LocalFile::class)]
+#[UsesClass(\OCA\Thematiq\Service\RuntimeFile\SetFileReader::class)]
+#[UsesClass(\OCA\Thematiq\Service\SettableContrastPairs::class)]
+#[UsesClass(\OCA\Thematiq\Service\ManifestTokenSetChain::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssVarResolver::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastActionCheck::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastCandidateVerdict::class)]
 class ShippedTokenSetAuditSummaryTest extends TestCase {
 
 	/**
@@ -78,6 +78,6 @@ class ShippedTokenSetAuditSummaryTest extends TestCase {
 			$checked++;
 		}
 
-		$this->assertGreaterThan(expected: 10, actual: $checked);
+		$this->assertGreaterThan(minimum: 10, actual: $checked);
 	}//end testTheSummaryIsTheAuditWithoutItsPairs()
 }//end class
