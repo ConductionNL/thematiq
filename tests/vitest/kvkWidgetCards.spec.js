@@ -120,9 +120,12 @@ describe('kvk widget cards', () => {
 			kvk,
 			/^:is\(#content, #content-vue\) \.cn-widget-wrapper > \.cn-widget-wrapper__header$/,
 		)
-		expect(head.padding).toBe(
-			'var(--cn-widget-header-pad-top, 20px) 22px var(--cn-widget-header-gap, 8px) !important',
-		)
+		// The shared flat header (component-scopes.css) pads it 20px 22px 8px
+		// and honours both placement variables; kvk only turns it on.
+		expect(head.padding).toBeUndefined()
+		expect(head['border-bottom']).toBe('0 !important')
+		expect(kvk).toMatch(/--thematiq-widget-header-flat:\s*1;/)
+		expect(kvk).not.toMatch(/--thematiq-widget-header-pad-(top|inline|bottom):/)
 	})
 
 	it("sets the name cell of a headed widget table at 500, not a list card's", () => {

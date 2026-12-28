@@ -192,10 +192,7 @@
    `--cn-widget-header-pad-top` and draws no rule over its body through
    `--cn-widget-body-rule-width: 0` (rule above). Unset, 20px and 1px hold. */
 :is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
-	padding: var(--cn-widget-header-pad-top, 20px) 22px
-		var(--cn-widget-header-gap, 8px) !important;
 	border-bottom: 0 !important;
-	background: transparent !important;
 }
 
 #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title {
@@ -476,6 +473,7 @@
    override file, so their corners do not move. */
 :root {
 	--thematiq-search-fixed: 1;
+	--thematiq-widget-header-flat: 1;
 	--thematiq-search-height: 40px;
 	--thematiq-search-border: 1px solid var(--kvk-basis-color-disabled-border-active);
 	--thematiq-search-radius: 4px;
@@ -1075,19 +1073,8 @@ body .cn-files-browser .cn-files-browser__bar {
 	);
 }
 
-:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation__body, .app-navigation-list)
-	> .app-navigation-caption:first-child {
-	margin-top: 0;
-}
-
 /* An entry: 42px and square (tokens), 10px in, a 20px icon and a 15px regular
    label 42px into the row (kvk/Sidebar: icon glyph at 27, label at 57). */
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
-	font-weight: 400;
-}
-
 /* The rule on the column's end sits on the navigation box itself, once:
    a second rule on the inner column made the entries 234px, not 235. */
 :is(#content, #content-vue) .app-navigation:has(#app-navigation-vue),

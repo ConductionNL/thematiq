@@ -31,6 +31,7 @@ use OCA\Thematiq\Service\UpstreamFreshnessService;
 use OCA\Theming\ImageManager;
 use OCP\IConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -403,12 +404,11 @@ class SettingsControllerThemingSyncTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $params The request parameters.
 	 *
-	 * @dataProvider notAResetProvider
-	 *
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
 	 */
+	#[DataProvider('notAResetProvider')]
 	public function testOnlyATruthyResetParameterResets(array $params): void {
 		$this->withParams(params: $params);
 		$this->themingService->method('validateColors')->willReturn(null);

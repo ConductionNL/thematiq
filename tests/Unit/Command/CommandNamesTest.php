@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Command;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
@@ -69,10 +70,9 @@ class CommandNamesTest extends TestCase {
 	 *
 	 * @param class-string<Command> $class The command class.
 	 *
-	 * @dataProvider commandClasses
-	 *
 	 * @return void
 	 */
+	#[DataProvider('commandClasses')]
 	public function testCommandIsNamedUnderThematiq(string $class): void {
 		$command = $this->instantiate(class: $class);
 
