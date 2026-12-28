@@ -59,29 +59,29 @@ final class OpenProjectSetFileControllerTest extends TestCase {
 	 * @return OpenProjectSetFileController
 	 */
 	private function controller(): OpenProjectSetFileController {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(static fn (string $app, string $key, $default = '') => $default);
-		$cache = $this->createMock(originalClassName: ICacheFactory::class);
-		$cache->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$cache = $this->createMock(type: ICacheFactory::class);
+		$cache->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
 		$parser = new CssParserService();
 		$audit = new ShippedTokenSetAuditService(contrast: new ContrastService(), parser: $parser);
 		$tokenSets = new TokenSetService(
 			setFiles: new TokenSetFiles(appManager: $appManager),
-			runtime: new TokenSetRuntime(config: $config, cacheFactory: $cache, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			runtime: new TokenSetRuntime(config: $config, cacheFactory: $cache, logger: $this->createMock(type: LoggerInterface::class)),
 			audits: new TokenSetAudits(audit: $audit, vocabularyAudit: new TokenSetVocabularyAuditService(parser: $parser))
 		);
 		$writer = new OpenProjectSetFileWriter(catalogue: new ShellCatalogueService(
 			declarations: $audit,
 			mapper: new ShellRoleMapper(colours: new ContrastService())
 		));
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(type: IL10N::class);
 		$l->method('t')->willReturnArgument(0);
 
 		return new OpenProjectSetFileController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			location: new TokenSetFileLocation(
 				tokenSets: $tokenSets,
 				appManager: $appManager

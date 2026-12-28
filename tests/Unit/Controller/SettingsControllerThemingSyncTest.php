@@ -110,7 +110,7 @@ class SettingsControllerThemingSyncTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->appConfig[$app . '|' . $key] ?? $default)
 		);
@@ -125,26 +125,26 @@ class SettingsControllerThemingSyncTest extends TestCase {
 			}
 		);
 
-		$imageManager = $this->createMock(originalClassName: ImageManager::class);
+		$imageManager = $this->createMock(type: ImageManager::class);
 		$imageManager->method('getImageUrl')->willReturnCallback(
 			static fn (string $key): string => '/index.php/apps/theming/image/' . $key
 		);
 		$imageManager->method('hasImage')->willReturn(false);
 
-		$this->themingService = $this->createMock(originalClassName: ThemingService::class);
+		$this->themingService = $this->createMock(type: ThemingService::class);
 		$this->themingService->method('getImageManager')->willReturn($imageManager);
 		$this->themingService->method('getDefaultColors')->willReturn(
 			['primary_color' => '#0082c9', 'background_color' => '#ffffff']
 		);
 
-		$this->auditService = $this->createMock(originalClassName: ThemingAuditService::class);
+		$this->auditService = $this->createMock(type: ThemingAuditService::class);
 		$this->auditService->method('log')->willReturnCallback(
 			function (string $action, array $context = []): void {
 				$this->audited[] = [$action, $context];
 			}
 		);
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->request = $this->createMock(type: IRequest::class);
 
 		$this->controller = new SettingsController(
 			appName: 'thematiq',
@@ -152,19 +152,19 @@ class SettingsControllerThemingSyncTest extends TestCase {
 			settings: new SettingsConfigServices(
 				config: $config,
 				auditService: $this->auditService,
-				appThemingService: $this->createMock(originalClassName: AppThemingService::class),
-				groupThemingService: $this->createMock(originalClassName: GroupThemingService::class)
+				appThemingService: $this->createMock(type: AppThemingService::class),
+				groupThemingService: $this->createMock(type: GroupThemingService::class)
 			),
 			tokenSets: new SettingsTokenSetServices(
-				tokenSetService: $this->createMock(originalClassName: TokenSetService::class),
-				previewService: $this->createMock(originalClassName: TokenSetPreviewService::class),
-				activeTokenSet: $this->createMock(originalClassName: ActiveTokenSetService::class),
+				tokenSetService: $this->createMock(type: TokenSetService::class),
+				previewService: $this->createMock(type: TokenSetPreviewService::class),
+				activeTokenSet: $this->createMock(type: ActiveTokenSetService::class),
 				themingService: $this->themingService
 			),
 			reports: new SettingsReportServices(
-				complianceService: $this->createMock(originalClassName: ComplianceReportService::class),
-				emailTheming: $this->createMock(originalClassName: EmailThemingSettings::class),
-				freshnessService: $this->createMock(originalClassName: UpstreamFreshnessService::class)
+				complianceService: $this->createMock(type: ComplianceReportService::class),
+				emailTheming: $this->createMock(type: EmailThemingSettings::class),
+				freshnessService: $this->createMock(type: UpstreamFreshnessService::class)
 			)
 		);
 	}//end setUp()

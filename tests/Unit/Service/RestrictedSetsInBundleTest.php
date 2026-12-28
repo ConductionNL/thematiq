@@ -32,11 +32,11 @@ final class RestrictedSetsInBundleTest extends TestCase {
 	 * @return void
 	 */
 	public function testAConfigThatIsNotAnObjectNamesNothingButTheBrandsStillCount(): void {
-		$gate = $this->createMock(originalClassName: RestrictedSetGate::class);
+		$gate = $this->createMock(type: RestrictedSetGate::class);
 		$gate->expects($this->once())->method('refuses')->with('owned', 'rijkshuisstijl')->willReturn(true);
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('licenceGate')->willReturn($gate);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturn('rijkshuisstijl');
 
 		$errors = (new RestrictedSetsInBundle())->errors(

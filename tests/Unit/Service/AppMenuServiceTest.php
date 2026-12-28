@@ -93,10 +93,10 @@ class AppMenuServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->config = $this->createMock(originalClassName: IConfig::class);
-		$this->designSystemService = $this->createMock(originalClassName: DesignSystemService::class);
-		$this->initialState = $this->createMock(originalClassName: IInitialState::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->config = $this->createMock(type: IConfig::class);
+		$this->designSystemService = $this->createMock(type: DesignSystemService::class);
+		$this->initialState = $this->createMock(type: IInitialState::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->scripts = 0;
 	}//end setUp()
 
@@ -128,9 +128,9 @@ class AppMenuServiceTest extends TestCase {
 	 * @return AppMenuService
 	 */
 	private function service(): AppMenuService {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn('nl');
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 
 		$service = $this->getMockBuilder(className: AppMenuService::class)
@@ -154,7 +154,7 @@ class AppMenuServiceTest extends TestCase {
 	 * @return LayoutOptionsService&MockObject
 	 */
 	private function layout(bool $workplace): LayoutOptionsService {
-		$options = $this->createMock(originalClassName: LayoutOptionsService::class);
+		$options = $this->createMock(type: LayoutOptionsService::class);
 		$options->method('stylesheets')->willReturn(match ($workplace === true) {
 			true => ['workplace-layout', LayoutOptionsService::HEADER_WORKPLACE_STYLESHEET], default => ['workplace-layout']
 		});
@@ -214,10 +214,10 @@ class AppMenuServiceTest extends TestCase {
 	 */
 	private function listState(IConfig $config, ?string $uid): AppMenuListState {
 		$settings = new AppMenuSettings(config: $config);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -246,7 +246,7 @@ class AppMenuServiceTest extends TestCase {
 	 */
 	private function memory(array $app, array $user = []): IConfig {
 		$this->appValues = $app;
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $a, string $key, $default = '') => ($this->appValues[$key] ?? $default));
 		$config->method('setAppValue')->willReturnCallback(function (string $a, string $key, $value): void {
 			$this->appValues[$key] = (string)$value;
@@ -275,10 +275,10 @@ class AppMenuServiceTest extends TestCase {
 			app: [ExternalApps::CONFIG_KEY => '{"code":"https://code.example.org"}'],
 			user: ['anna' . AppMenuOrder::KEY => '["files","external-code"]', 'anna' . AppMenuPins::KEY => '["deck"]']
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn('en');
 		$l10n->method('t')->willReturnArgument(0);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 		$state = null;
 		$this->initialState->method('provideInitialState')->willReturnCallback(
@@ -325,10 +325,10 @@ class AppMenuServiceTest extends TestCase {
 	public function testTheExternalAppsSectionTakesTheConfiguredTitle(): void {
 		$this->configure(block: ['external_title' => ['nl' => 'KVK-systemen', 'en' => 'KVK systems']]);
 		$config = $this->memory(app: [ExternalApps::CONFIG_KEY => '{"code":"https://code.example.org"}'], user: []);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn('en');
 		$l10n->method('t')->willReturnArgument(0);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 		$state = null;
 		$this->initialState->method('provideInitialState')->willReturnCallback(
@@ -638,7 +638,7 @@ class AppMenuServiceTest extends TestCase {
 		$service = $this->service();
 		$service->inject(tokenSet: 'zuiddrecht', layoutOptions: $this->layout(workplace: true));
 		$service->inject(tokenSet: 'zuiddrecht', layoutOptions: $this->layout(workplace: false));
-		$broken = $this->createMock(originalClassName: LayoutOptionsService::class);
+		$broken = $this->createMock(type: LayoutOptionsService::class);
 		$broken->method('stylesheets')->willThrowException(new RuntimeException('boom'));
 		$service->inject(tokenSet: 'zuiddrecht', layoutOptions: $broken);
 
@@ -655,10 +655,10 @@ class AppMenuServiceTest extends TestCase {
 	public function testOpenProjectsModulesJoinTheMenu(): void {
 		$this->configure(block: ['hint' => 'Hint']);
 		$config = $this->memory(app: ['openproject_url' => 'https://op.example.org/', 'openproject_modules' => 'boards, nope, meetings']);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn('nl');
 		$l10n->method('t')->willReturnArgument(0);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 		$state = null;
 		$this->initialState->method('provideInitialState')->willReturnCallback(
@@ -714,39 +714,39 @@ class AppMenuServiceTest extends TestCase {
 	public function testTheAddressAndTheModulesAreChecked(): void {
 		$this->assertSame(
 			expected: 'https://op.example.org/sub',
-			actual: (new OpenProjectModules(config: $this->createMock(originalClassName: IConfig::class)))->normalize(value: ' https://op.example.org/sub// ')
+			actual: (new OpenProjectModules(config: $this->createMock(type: IConfig::class)))->normalize(value: ' https://op.example.org/sub// ')
 		);
 		foreach (['', 'javascript:alert(1)', 'ftp://op.example.org', 'https://op.example.org/"><script>', '//op.example.org'] as $bad) {
 			$this->assertNull(
-				actual: (new OpenProjectModules(config: $this->createMock(originalClassName: IConfig::class)))->normalize(value: $bad),
+				actual: (new OpenProjectModules(config: $this->createMock(type: IConfig::class)))->normalize(value: $bad),
 				message: $bad
 			);
 		}
 
 		$this->assertSame(
 			expected: OpenProjectModules::DEFAULT,
-			actual: (new OpenProjectModules(config: $this->createMock(originalClassName: IConfig::class)))->wanted(value: '')
+			actual: (new OpenProjectModules(config: $this->createMock(type: IConfig::class)))->wanted(value: '')
 		);
 		$this->assertSame(
 			expected: OpenProjectModules::DEFAULT,
-			actual: (new OpenProjectModules(config: $this->createMock(originalClassName: IConfig::class)))->wanted(value: 'nope, also-nope')
+			actual: (new OpenProjectModules(config: $this->createMock(type: IConfig::class)))->wanted(value: 'nope, also-nope')
 		);
 		$this->assertSame(
 			expected: ['news', 'projects'],
-			actual: (new OpenProjectModules(config: $this->createMock(originalClassName: IConfig::class)))->wanted(value: 'News|projects news')
+			actual: (new OpenProjectModules(config: $this->createMock(type: IConfig::class)))->wanted(value: 'News|projects news')
 		);
 		$this->assertCount(
 			expectedCount: OpenProjectModules::MAX,
-			haystack: (new OpenProjectModules(config: $this->createMock(originalClassName: IConfig::class)))->wanted(value: implode(
+			haystack: (new OpenProjectModules(config: $this->createMock(type: IConfig::class)))->wanted(value: implode(
 				',',
 				array_keys(OpenProjectModules::MODULES)
 			))
 		);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturn('');
 		$this->assertNull(
-			actual: (new OpenProjectModules(config: $config))->section(l: $this->createMock(originalClassName: IL10N::class)),
+			actual: (new OpenProjectModules(config: $config))->section(l: $this->createMock(type: IL10N::class)),
 			message: 'no address, no section'
 		);
 	}//end testTheAddressAndTheModulesAreChecked()
@@ -761,28 +761,28 @@ class AppMenuServiceTest extends TestCase {
 	 */
 	public function testTheClassicStyleLeavesTheMenuAlone(): void {
 		$this->configure(block: ['hint' => 'Hint']);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static fn (string $app, string $key, $default = '') => (['menu.style' => '"classic"'][$key] ?? $default)
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn('en');
 		$l10n->method('t')->willReturnArgument(0);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 
 		foreach ([false, true] as $admin) {
-			$initialState = $this->createMock(originalClassName: IInitialState::class);
+			$initialState = $this->createMock(type: IInitialState::class);
 			$calls = $this->never();
 			if ($admin === true) {
 				$calls = $this->once();
 			}
 
 			$initialState->expects($calls)->method('provideInitialState');
-			$groups = $this->createMock(originalClassName: IGroupManager::class);
+			$groups = $this->createMock(type: IGroupManager::class);
 			$groups->method('isAdmin')->willReturn($admin);
-			$session = $this->createMock(originalClassName: IUserSession::class);
-			$user = $this->createMock(originalClassName: IUser::class);
+			$session = $this->createMock(type: IUserSession::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn('anna');
 			$session->method('getUser')->willReturn($user);
 			$listState = new AppMenuListState(
@@ -818,19 +818,19 @@ class AppMenuServiceTest extends TestCase {
 	 */
 	private function contactsService(array $values): AppMenuService {
 		$this->configure(block: ['hint' => 'Hint']);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static fn (string $app, string $key, $default = '') => ($values[$key] ?? $default)
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn('en');
 		$l10n->method('t')->willReturnArgument(0);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(false);
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$session = $this->createMock(type: IUserSession::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('anna');
 		$session->method('getUser')->willReturn($user);
 		$listState = new AppMenuListState(
@@ -891,7 +891,7 @@ class AppMenuServiceTest extends TestCase {
 	public function testTheTourStateJoinsTheWorkplaceMenu(): void {
 		$this->configure(block: ['hint' => 'Hint']);
 		foreach (['"workplace"' => true, '"classic"' => false] as $style => $workplace) {
-			$config = $this->createMock(originalClassName: IConfig::class);
+			$config = $this->createMock(type: IConfig::class);
 			$config->method('getAppValue')->willReturnCallback(
 				static fn (string $app, string $key, $default = '') => (['menu.style' => $style][$key] ?? $default)
 			);
@@ -900,21 +900,21 @@ class AppMenuServiceTest extends TestCase {
 					'annaapps_menu_walkthrough_seen_version' => '1.2.40-unstable.20261101',
 				][$uid . $key] ?? $default)
 			);
-			$apps = $this->createMock(originalClassName: IAppManager::class);
+			$apps = $this->createMock(type: IAppManager::class);
 			$apps->method('getAppVersion')->willReturn('1.2.49-unstable.20261127113354');
-			$l10n = $this->createMock(originalClassName: IL10N::class);
+			$l10n = $this->createMock(type: IL10N::class);
 			$l10n->method('getLanguageCode')->willReturn('en');
 			$l10n->method('t')->willReturnArgument(0);
-			$factory = $this->createMock(originalClassName: IFactory::class);
+			$factory = $this->createMock(type: IFactory::class);
 			$factory->method('get')->willReturn($l10n);
-			$groups = $this->createMock(originalClassName: IGroupManager::class);
+			$groups = $this->createMock(type: IGroupManager::class);
 			$groups->method('isAdmin')->willReturn(true);
-			$session = $this->createMock(originalClassName: IUserSession::class);
-			$user = $this->createMock(originalClassName: IUser::class);
+			$session = $this->createMock(type: IUserSession::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn('anna');
 			$session->method('getUser')->willReturn($user);
 			$state = null;
-			$initialState = $this->createMock(originalClassName: IInitialState::class);
+			$initialState = $this->createMock(type: IInitialState::class);
 			$initialState->method('provideInitialState')->willReturnCallback(
 				function (string $key, $value) use (&$state): void {
 					$state = $value;

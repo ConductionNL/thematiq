@@ -62,7 +62,7 @@ class CommandNamesTest extends TestCase {
 	 * @return void
 	 */
 	public function testInfoXmlRegistersCommands(): void {
-		$this->assertGreaterThanOrEqual(expected: 9, actual: count(self::commandClasses()));
+		$this->assertGreaterThanOrEqual(minimum: 9, actual: count(self::commandClasses()));
 	}//end testInfoXmlRegistersCommands()
 
 	/**
@@ -102,7 +102,7 @@ class CommandNamesTest extends TestCase {
 
 			$this->assertInstanceOf(expected: ReflectionNamedType::class, actual: $type);
 			$this->assertFalse(condition: $type->isBuiltin(), message: $class . ' needs a scalar ' . $parameter->getName());
-			$args[] = $this->createMock(originalClassName: $type->getName());
+			$args[] = $this->createMock(type: $type->getName());
 		}
 
 		$command = $reflection->newInstanceArgs($args);

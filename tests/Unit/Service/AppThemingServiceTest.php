@@ -53,7 +53,7 @@ class AppThemingServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->config = $this->createMock(originalClassName: IConfig::class);
+		$this->config = $this->createMock(type: IConfig::class);
 		// Mock the REAL OCP interface. It previously mocked a test-only
 		// sub-interface that re-declared getEnabledApps() because "the OCP 31
 		// stub no longer types" it — but the stub was right and the production
@@ -61,7 +61,7 @@ class AppThemingServiceTest extends TestCase {
 		// Nextcloud 34. The mock was manufacturing the method under test, so
 		// this suite passed on every version where the panel 500'd. Mocking
 		// only what OCP actually declares is what makes that impossible.
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
+		$this->appManager = $this->createMock(type: IAppManager::class);
 		$this->service = new AppThemingService(config: $this->config, appManager: $this->appManager);
 	}//end setUp()
 

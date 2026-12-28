@@ -69,6 +69,6 @@ class ComponentTokenTableTwoRuntimesTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 20, actual: $checked);
+		$this->assertGreaterThan(minimum: 20, actual: $checked);
 	}//end testEveryTableTokenIsEditableAndAppliedByAScopeRule()
 }//end class

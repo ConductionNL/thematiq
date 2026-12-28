@@ -31,6 +31,8 @@ use OCA\Thematiq\Service\ThemingAuditService;
 use OCA\Thematiq\Service\ThemingService;
 use OCP\IConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -42,15 +44,14 @@ use RuntimeException;
  * large, not .css, unreadable, without declarations, with editable and unknown tokens, a write
  * that fails, and a token set named or not. Records the response and every collaborator call in
  * order, case by case. Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Controller\OverridesController
- * @uses   \OCA\Thematiq\Service\OverridesThemingSync
- * @uses   \OCA\Thematiq\Service\OverridesWrites
- * @uses   \OCA\Thematiq\Service\TokenRegistry
- * @uses   \OCA\Thematiq\Service\CssUploadCheck
- * @uses   \OCA\Thematiq\Service\UploadRefusal
- * @uses   \OCA\Thematiq\Service\TokenDescriptions
  */
+#[CoversClass(\OCA\Thematiq\Controller\OverridesController::class)]
+#[UsesClass(\OCA\Thematiq\Service\OverridesThemingSync::class)]
+#[UsesClass(\OCA\Thematiq\Service\OverridesWrites::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenRegistry::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssUploadCheck::class)]
+#[UsesClass(\OCA\Thematiq\Service\UploadRefusal::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenDescriptions::class)]
 class OverridesResetImportGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/overrides-reset-import.golden.json';
@@ -110,7 +111,7 @@ class OverridesResetImportGoldenTest extends TestCase {
 		$reset = ($random->getInt(0, 1) === 0);
 		$single = ['tokenSet' => ['', 'rijkshuisstijl', 7][$random->getInt(0, 2)]];
 		$file = $this->uploadedFile(random: $random);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParams')->willReturn(['reset' => true]);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, $default = null) use (&$calls, $single) {
@@ -124,7 +125,7 @@ class OverridesResetImportGoldenTest extends TestCase {
 		$earlier = [[[], []], [['--a' => '1'], []], [[], ['--b' => '2']], [['--a' => '1'], ['--b' => '2']]][$random->getInt(0, 3)];
 		$writes = 0;
 		$reads = 0;
-		$overrides = $this->createMock(originalClassName: CustomOverridesService::class);
+		$overrides = $this->createMock(type: CustomOverridesService::class);
 		$overrides->method('read')->willReturnCallback(
 			static function (...$arguments) use (&$calls, &$reads, $earlier): array {
 				$calls[] = ['read', $arguments];
@@ -142,7 +143,7 @@ class OverridesResetImportGoldenTest extends TestCase {
 		);
 
 		$active = ['nextcloud', 'rijkshuisstijl'][$random->getInt(0, 1)];
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static function (...$arguments) use (&$calls, $active): string {
 				$calls[] = ['getAppValue', $arguments];
@@ -157,13 +158,13 @@ class OverridesResetImportGoldenTest extends TestCase {
 			);
 		}
 
-		$audit = $this->createMock(originalClassName: ThemingAuditService::class);
+		$audit = $this->createMock(type: ThemingAuditService::class);
 		$audit->method('log')->willReturnCallback(
 			static function (...$arguments) use (&$calls): void {
 				$calls[] = ['log', $arguments];
 			}
 		);
-		$theming = $this->createMock(originalClassName: ThemingService::class);
+		$theming = $this->createMock(type: ThemingService::class);
 		$theming->method('resetToDefaults')->willReturnCallback(
 			static function () use (&$calls): array {
 				$calls[] = ['resetToDefaults'];
@@ -178,7 +179,7 @@ class OverridesResetImportGoldenTest extends TestCase {
 			['--nldesign-color-primary' => '#154273', '--not-a-token' => '1px', '--nldesign-color-text' => '#111111'],
 			['--unknown' => 'x'],
 		][$random->getInt(0, 4)];
-		$parser = $this->createMock(originalClassName: CssParserService::class);
+		$parser = $this->createMock(type: CssParserService::class);
 		$parser->method('parseOverridesFile')->willReturnCallback(
 			static function (string $css) use (&$calls, $parsed): ?array {
 				$calls[] = ['parseOverridesFile', strlen($css)];

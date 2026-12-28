@@ -53,17 +53,17 @@ class TokenSetLicenceControllerTest extends TestCase {
 	 * @return TokenSetLicenceController The controller.
 	 */
 	private function controller(?string $uid = 'ruben'): TokenSetLicenceController {
-		$this->licences = $this->createMock(originalClassName: TokenSetLicenceService::class);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$this->licences = $this->createMock(type: TokenSetLicenceService::class);
+		$session = $this->createMock(type: IUserSession::class);
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$session->method('getUser')->willReturn($user);
 		}
 
 		return new TokenSetLicenceController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			licences: $this->licences,
 			userSession: $session
 		);

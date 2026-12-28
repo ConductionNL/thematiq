@@ -64,7 +64,7 @@ class LasuiteShellGeometryTest extends TestCase {
 	 * @return CssInjectionService The service under test.
 	 */
 	private function service(string $serverVersion): CssInjectionService {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValueString')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (match ($key === 'version') {
 				true => $serverVersion, default => $default
@@ -74,26 +74,26 @@ class LasuiteShellGeometryTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => $default
 		);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->root());
 
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(type: IURLGenerator::class);
 		$urlGenerator->method('linkTo')->willReturnCallback(
 			static fn (string $appName, string $file): string => '/apps/' . $appName . '/' . $file
 		);
 
-		$stockTokens = $this->createMock(originalClassName: StockTokensService::class);
+		$stockTokens = $this->createMock(type: StockTokensService::class);
 		$stockTokens->method('getCss')->willReturn(null);
 
-		$routes = $this->createMock(originalClassName: IURLGenerator::class);
+		$routes = $this->createMock(type: IURLGenerator::class);
 		$routes->method('linkToRoute')->willReturnCallback(static fn (string $route, array $args): string => 'runtime:' . $args['name']);
 		$runtimeFiles = new RuntimeFileLocator(
 			appManager: $appManager,
 			store: new DirectoryRuntimeFileStore(root: sys_get_temp_dir() . '/thematiq-shell-geometry-' . getmypid()),
 			urlGenerator: $routes,
-			tempManager: $this->createMock(originalClassName: ITempManager::class)
+			tempManager: $this->createMock(type: ITempManager::class)
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		return new CssInjectionService(
 			context: new CssInjectionContext(
@@ -103,12 +103,12 @@ class LasuiteShellGeometryTest extends TestCase {
 				logger: $logger
 			),
 			layers: new CssInjectionLayers(
-				customCssService: $this->createMock(originalClassName: CustomCssService::class),
-				fontService: $this->createMock(originalClassName: FontService::class),
-				previewBannerService: $this->createMock(originalClassName: ThemePreviewBannerService::class),
+				customCssService: $this->createMock(type: CustomCssService::class),
+				fontService: $this->createMock(type: FontService::class),
+				previewBannerService: $this->createMock(type: ThemePreviewBannerService::class),
 				brands: new CssInjectionBrands(
-					groupThemingService: $this->createMock(originalClassName: GroupThemingService::class),
-					appBrands: $this->createMock(originalClassName: AppBrandService::class)
+					groupThemingService: $this->createMock(type: GroupThemingService::class),
+					appBrands: $this->createMock(type: AppBrandService::class)
 				)
 			),
 			files: new CssInjectionTokenFiles(
@@ -151,7 +151,7 @@ class LasuiteShellGeometryTest extends TestCase {
 		$this->assertContains(needle: self::SHELL_NC35, haystack: $files);
 		$shell = array_search(self::SHELL_NC35, $files, true);
 		$this->assertSame(expected: array_search('systems/lasuite/element-overrides', $files, true) + 1, actual: $shell);
-		$this->assertGreaterThan(expected: $shell, actual: array_search('tokens/lasuite', $files, true));
+		$this->assertGreaterThan(minimum: $shell, actual: array_search('tokens/lasuite', $files, true));
 	}//end testLasuiteOnNextcloud35LoadsTheShellLayerAfterTheDesignSystem()
 
 	/**
@@ -204,7 +204,7 @@ class LasuiteShellGeometryTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $declared);
+		$this->assertGreaterThan(minimum: 0, actual: $declared);
 	}//end testEveryVersionScopedStylesheetExists()
 
 	/**

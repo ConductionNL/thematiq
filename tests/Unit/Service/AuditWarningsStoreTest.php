@@ -84,7 +84,7 @@ class AuditWarningsStoreTest extends TestCase {
 	 * @return AuditWarningsStore The store.
 	 */
 	private function newStore(): AuditWarningsStore {
-		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData = $this->createMock(type: IAppData::class);
 		$appData->method('getFolder')->willReturnCallback(
 			function (string $name): ISimpleFolder {
 				if (isset($this->files[$name]) === false) {
@@ -101,7 +101,7 @@ class AuditWarningsStoreTest extends TestCase {
 			}
 		);
 
-		return new AuditWarningsStore(appData: $appData, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new AuditWarningsStore(appData: $appData, logger: $this->createMock(type: LoggerInterface::class));
 	}//end newStore()
 
 	/**
@@ -112,13 +112,13 @@ class AuditWarningsStoreTest extends TestCase {
 	 * @return ISimpleFolder The folder.
 	 */
 	private function folder(string $name): ISimpleFolder {
-		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder = $this->createMock(type: ISimpleFolder::class);
 		$folder->method('fileExists')->willReturnCallback(fn (string $file): bool => isset($this->files[$name][$file]));
 		$folder->method('newFile')->willReturnCallback(
 			function (string $file, $content = null) use ($name): ISimpleFile {
 				$this->files[$name][$file] = (string)$content;
 				$this->writes++;
-				return $this->createMock(originalClassName: ISimpleFile::class);
+				return $this->createMock(type: ISimpleFile::class);
 			}
 		);
 		$folder->method('getFile')->willReturnCallback(
@@ -127,7 +127,7 @@ class AuditWarningsStoreTest extends TestCase {
 					throw new NotFoundException($file);
 				}
 
-				$simple = $this->createMock(originalClassName: ISimpleFile::class);
+				$simple = $this->createMock(type: ISimpleFile::class);
 				$simple->method('getContent')->willReturnCallback(fn (): string => $this->files[$name][$file]);
 				$simple->method('putContent')->willReturnCallback(
 					function ($content) use ($name, $file): void {
@@ -253,10 +253,10 @@ class AuditWarningsStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedWriteIsLogged(): void {
-		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData = $this->createMock(type: IAppData::class);
 		$appData->method('getFolder')->willThrowException(new NotFoundException('audit'));
 		$appData->method('newFolder')->willThrowException(new \RuntimeException('disk full'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('debug')->with(
 			$this->stringContains('were not stored'),
 			['message' => 'disk full']

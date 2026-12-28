@@ -136,11 +136,11 @@ class SummerBreezeContrastTest extends TestCase {
 			$this->assertNotNull(actual: $rgb, message: $mode . ': cannot parse ' . $token);
 			$luminance = (($contrast->ratio(first: $rgb, second: [0, 0, 0]) * 0.05) - 0.05);
 			if ($mode === 'light') {
-				$this->assertGreaterThanOrEqual(expected: 0.8, actual: $luminance, message: sprintf('%s %s = %s', $mode, $token, $values[$token]));
+				$this->assertGreaterThanOrEqual(minimum: 0.8, actual: $luminance, message: sprintf('%s %s = %s', $mode, $token, $values[$token]));
 				continue;
 			}
 
-			$this->assertLessThanOrEqual(expected: 0.05, actual: $luminance, message: sprintf('%s %s = %s', $mode, $token, $values[$token]));
+			$this->assertLessThanOrEqual(maximum: 0.05, actual: $luminance, message: sprintf('%s %s = %s', $mode, $token, $values[$token]));
 		}
 	}//end testSurfacesFollowTheMode()
 
