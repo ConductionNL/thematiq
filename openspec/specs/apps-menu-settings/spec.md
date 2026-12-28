@@ -658,17 +658,20 @@ for `pinned` the person's own MUST be cut so the total stays at most 5. The pins
 and answer with the effective pins.
 
 #### Scenario: The administrator's pins stay
+@e2e exclude covered by tests/Unit/Service/AppMenuPolicyTest.php::testTheAdministratorsPinsStay (phpunit)
 - GIVEN an administrator pinned Intranet, Mail and Calendar and made `pinned` additive
 - AND Anna sends the pins Deck, Mail
 - THEN Anna's stored pins MUST be Deck
 - AND her menu MUST pin Intranet, Mail, Calendar, Deck
 
 #### Scenario: Five pins in total
+@e2e exclude covered by tests/Unit/Service/AppMenuPolicyTest.php::testFivePinsInTotal (phpunit)
 - GIVEN an administrator pinned four apps and made `pinned` additive
 - WHEN Anna pins Deck and Talk
 - THEN her menu MUST pin the four and Deck only
 
 #### Scenario: An app the administrator hid stays hidden
+@e2e exclude covered by tests/Unit/Service/AppMenuPolicyTest.php::testAnAppTheAdministratorHidStaysHidden (phpunit)
 - GIVEN an administrator hid Photos and made `hidden` additive
 - WHEN Anna sends hidden apps Activity only
 - THEN her menu MUST hide Photos and Activity
@@ -698,11 +701,13 @@ policy as `appMenu.personalPolicy` and import it with the same check (a value th
 nothing is imported). An install MAY seed it with `occ config:app:set thematiq menu.personalPolicy`.
 
 #### Scenario: A changed policy is audited
+@e2e exclude covered by tests/Unit/Controller/AppMenuPolicyControllersTest.php::testAChangedPolicyIsAudited (phpunit)
 - GIVEN `pinned` is free
 - WHEN an administrator makes it additive
 - THEN the audit trail MUST hold `toggle_changed` for `menu.personalPolicy` with old `{}` and new `{"pinned":"additive"}`
 
 #### Scenario: A bundle carries the policy
+@e2e exclude covered by tests/Unit/Service/ConfigBundleServiceTest.php::testABundleCarriesTheAppMenuPolicy (phpunit)
 - GIVEN a bundle with `appMenu.personalPolicy` `{"pinned":"additive","hidden":"additive"}`
 - WHEN it is imported
 - THEN `menu.personalPolicy` MUST hold that object
