@@ -22,17 +22,33 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\CompiledJsonFile;
+use OCA\Thematiq\Service\DecodedJsonFile;
+use OCA\Thematiq\Service\IndexedJsonManifest;
+use OCA\Thematiq\Service\ListedTokenSet;
+use OCA\Thematiq\Service\ManifestTokenSetChain;
+use OCA\Thematiq\Service\RestrictedSetGate;
+use OCA\Thematiq\Service\RuntimeFile\AppFilePath;
+use OCA\Thematiq\Service\RuntimeFile\LocalFile;
+use OCA\Thematiq\Service\RuntimeFile\SetFileReader;
 use OCA\Thematiq\Service\ShippedTokenSetAuditService;
 use OCA\Thematiq\Service\TokenSetAudits;
+use OCA\Thematiq\Service\TokenSetCatalogueLevel;
+use OCA\Thematiq\Service\TokenSetEntryBuilder;
 use OCA\Thematiq\Service\TokenSetFiles;
 use OCA\Thematiq\Service\TokenSetFontAuditService;
+use OCA\Thematiq\Service\TokenSetManifestFile;
 use OCA\Thematiq\Service\TokenSetRuntime;
 use OCA\Thematiq\Service\TokenSetService;
+use OCA\Thematiq\Service\TokenSetShippedWarnings;
 use OCA\Thematiq\Service\TokenSetVocabularyAuditService;
+use OCA\Thematiq\Service\TokenSetWarningsCache;
 use OCP\App\IAppManager;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Random\Engine\Mt19937;
@@ -44,26 +60,25 @@ use Random\Randomizer;
  * captured branding, provenance fields, licences, and audit warnings for shipped sets.
  * Records the list and every logged warning, case by case.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\TokenSetService
- * @uses   \OCA\Thematiq\Service\TokenSetAudits
- * @uses   \OCA\Thematiq\Service\TokenSetCatalogueLevel
- * @uses   \OCA\Thematiq\Service\TokenSetFiles
- * @uses   \OCA\Thematiq\Service\TokenSetRuntime
- * @uses   \OCA\Thematiq\Service\RestrictedSetGate
- * @uses   \OCA\Thematiq\Service\RuntimeFile\SetFileReader
- * @uses   \OCA\Thematiq\Service\IndexedJsonManifest
- * @uses   \OCA\Thematiq\Service\ListedTokenSet
- * @uses   \OCA\Thematiq\Service\RuntimeFile\LocalFile
- * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
- * @uses   \OCA\Thematiq\Service\CompiledJsonFile
- * @uses   \OCA\Thematiq\Service\DecodedJsonFile
- * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
- * @uses   \OCA\Thematiq\Service\TokenSetManifestFile
- * @uses   \OCA\Thematiq\Service\TokenSetEntryBuilder
- * @uses   \OCA\Thematiq\Service\TokenSetShippedWarnings
- * @uses   \OCA\Thematiq\Service\TokenSetWarningsCache
  */
+#[CoversClass(TokenSetService::class)]
+#[UsesClass(TokenSetAudits::class)]
+#[UsesClass(TokenSetCatalogueLevel::class)]
+#[UsesClass(TokenSetFiles::class)]
+#[UsesClass(TokenSetRuntime::class)]
+#[UsesClass(RestrictedSetGate::class)]
+#[UsesClass(SetFileReader::class)]
+#[UsesClass(IndexedJsonManifest::class)]
+#[UsesClass(ListedTokenSet::class)]
+#[UsesClass(LocalFile::class)]
+#[UsesClass(AppFilePath::class)]
+#[UsesClass(CompiledJsonFile::class)]
+#[UsesClass(DecodedJsonFile::class)]
+#[UsesClass(ManifestTokenSetChain::class)]
+#[UsesClass(TokenSetManifestFile::class)]
+#[UsesClass(TokenSetEntryBuilder::class)]
+#[UsesClass(TokenSetShippedWarnings::class)]
+#[UsesClass(TokenSetWarningsCache::class)]
 class TokenSetCatalogueGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/token-set-catalogue.golden.json';

@@ -13,24 +13,27 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\AppConfigManifest;
 use OCA\Thematiq\Service\BundledFontLibrary;
 use OCA\Thematiq\Service\FontService;
 use OCA\Thematiq\Service\FontValidator;
+use OCA\Thematiq\Service\ReuseLicences;
 use OCP\Files\IAppData;
 use OCP\IConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The library half of FontService, over the fonts this app really bundles.
- *
- * @covers \OCA\Thematiq\Service\FontService
- * @uses   \OCA\Thematiq\Service\BundledFontLibrary
- * @uses   \OCA\Thematiq\Service\ReuseLicences
- * @uses   \OCA\Thematiq\Service\AppConfigManifest
- * @uses   \OCA\Thematiq\Service\FontValidator
  */
+#[CoversClass(FontService::class)]
+#[UsesClass(BundledFontLibrary::class)]
+#[UsesClass(ReuseLicences::class)]
+#[UsesClass(AppConfigManifest::class)]
+#[UsesClass(FontValidator::class)]
 class FontServiceLibraryTest extends TestCase {
 
 	/**

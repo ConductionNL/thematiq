@@ -22,7 +22,25 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\AliasWalk;
+use OCA\Thematiq\Service\ColorSpaceConverter;
+use OCA\Thematiq\Service\ColourComponentScale;
+use OCA\Thematiq\Service\ColourFunctionReading;
+use OCA\Thematiq\Service\CssColorParser;
+use OCA\Thematiq\Service\DesignTokenRef;
+use OCA\Thematiq\Service\DesignTokensAliasResolver;
 use OCA\Thematiq\Service\DesignTokensMapper;
+use OCA\Thematiq\Service\DesignTokensMapping;
+use OCA\Thematiq\Service\DtcgColourSerializer;
+use OCA\Thematiq\Service\DtcgValueSerializer;
+use OCA\Thematiq\Service\DtcgValueTyper;
+use OCA\Thematiq\Service\LeafMappingRun;
+use OCA\Thematiq\Service\LeafScope;
+use OCA\Thematiq\Service\MappedToken;
+use OCA\Thematiq\Service\TypedValue;
+use OCA\Thematiq\Service\TypographyMember;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -34,25 +52,24 @@ use Random\Randomizer;
  * font lists with blank and spaced names; typography composites; `$type` set and inherited;
  * `$deprecated` in every form; package versions in each place. Records each result.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\DesignTokensMapper
- * @uses   \OCA\Thematiq\Service\TypographyMember
- * @uses   \OCA\Thematiq\Service\DtcgColourSerializer
- * @uses   \OCA\Thematiq\Service\DtcgValueSerializer
- * @uses   \OCA\Thematiq\Service\DesignTokensAliasResolver
- * @uses   \OCA\Thematiq\Service\AliasWalk
- * @uses   \OCA\Thematiq\Service\ColorSpaceConverter
- * @uses   \OCA\Thematiq\Service\CssColorParser
- * @uses   \OCA\Thematiq\Service\DesignTokenRef
- * @uses   \OCA\Thematiq\Service\DesignTokensMapping
- * @uses   \OCA\Thematiq\Service\DtcgValueTyper
- * @uses \OCA\Thematiq\Service\ColourComponentScale
- * @uses \OCA\Thematiq\Service\ColourFunctionReading
- * @uses \OCA\Thematiq\Service\LeafMappingRun
- * @uses \OCA\Thematiq\Service\LeafScope
- * @uses \OCA\Thematiq\Service\MappedToken
- * @uses \OCA\Thematiq\Service\TypedValue
  */
+#[CoversClass(DesignTokensMapper::class)]
+#[UsesClass(TypographyMember::class)]
+#[UsesClass(DtcgColourSerializer::class)]
+#[UsesClass(DtcgValueSerializer::class)]
+#[UsesClass(DesignTokensAliasResolver::class)]
+#[UsesClass(AliasWalk::class)]
+#[UsesClass(ColorSpaceConverter::class)]
+#[UsesClass(CssColorParser::class)]
+#[UsesClass(DesignTokenRef::class)]
+#[UsesClass(DesignTokensMapping::class)]
+#[UsesClass(DtcgValueTyper::class)]
+#[UsesClass(ColourComponentScale::class)]
+#[UsesClass(ColourFunctionReading::class)]
+#[UsesClass(LeafMappingRun::class)]
+#[UsesClass(LeafScope::class)]
+#[UsesClass(MappedToken::class)]
+#[UsesClass(TypedValue::class)]
 class DesignTokensMapperSeededGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/design-tokens-mapper-seeded.golden.json';

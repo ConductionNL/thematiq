@@ -22,12 +22,21 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\ColourRgba;
+use OCA\Thematiq\Service\ContrastActionCheck;
+use OCA\Thematiq\Service\ContrastCandidateVerdict;
 use OCA\Thematiq\Service\ContrastService;
+use OCA\Thematiq\Service\CssDeclarationScanner;
 use OCA\Thematiq\Service\CssParserService;
+use OCA\Thematiq\Service\CssVarResolver;
 use OCA\Thematiq\Service\DarkPaletteService;
+use OCA\Thematiq\Service\ManifestTokenSetChain;
 use OCA\Thematiq\Service\OverridesCssBuilder;
+use OCA\Thematiq\Service\RuntimeFile\AppFilePath;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Random\Engine\Mt19937;
@@ -40,18 +49,17 @@ use ReflectionClassConstant;
  * tokens protected at random, and the editor's own pairs instead of the brand pairs.
  * Records the declarations that changed and the final warnings of each case.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\DarkPaletteService
- * @uses   \OCA\Thematiq\Service\ContrastService
- * @uses   \OCA\Thematiq\Service\CssParserService
- * @uses   \OCA\Thematiq\Service\CssDeclarationScanner
- * @uses \OCA\Thematiq\Service\ColourRgba
- * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
- * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
- * @uses   \OCA\Thematiq\Service\ContrastActionCheck
- * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
- * @uses   \OCA\Thematiq\Service\CssVarResolver
  */
+#[CoversClass(DarkPaletteService::class)]
+#[UsesClass(ContrastService::class)]
+#[UsesClass(CssParserService::class)]
+#[UsesClass(CssDeclarationScanner::class)]
+#[UsesClass(ColourRgba::class)]
+#[UsesClass(AppFilePath::class)]
+#[UsesClass(ManifestTokenSetChain::class)]
+#[UsesClass(ContrastActionCheck::class)]
+#[UsesClass(ContrastCandidateVerdict::class)]
+#[UsesClass(CssVarResolver::class)]
 class DarkPaletteRepairGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/dark-palette-repair.golden.json';

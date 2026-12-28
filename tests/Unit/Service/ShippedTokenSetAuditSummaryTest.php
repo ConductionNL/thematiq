@@ -22,33 +22,47 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\ColourFunctionEvaluator;
+use OCA\Thematiq\Service\ColourRgba;
+use OCA\Thematiq\Service\ContrastActionCheck;
+use OCA\Thematiq\Service\ContrastCandidateVerdict;
+use OCA\Thematiq\Service\ContrastMeasurement;
 use OCA\Thematiq\Service\ContrastService;
+use OCA\Thematiq\Service\CssDeclarationScanner;
 use OCA\Thematiq\Service\CssParserService;
+use OCA\Thematiq\Service\CssVarResolver;
+use OCA\Thematiq\Service\DenhaagContrastPairs;
+use OCA\Thematiq\Service\ManifestTokenSetChain;
+use OCA\Thematiq\Service\RuntimeFile\AppFilePath;
+use OCA\Thematiq\Service\RuntimeFile\LocalFile;
+use OCA\Thematiq\Service\RuntimeFile\SetFileReader;
+use OCA\Thematiq\Service\SettableContrastPairs;
 use OCA\Thematiq\Service\ShippedTokenSetAuditService;
+use OCA\Thematiq\Service\TokenSetManifestFile;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The summary is the full audit without its pair lists, for every shipped set and both levels.
- *
- * @covers \OCA\Thematiq\Service\ShippedTokenSetAuditService
- * @uses   \OCA\Thematiq\Service\ColourFunctionEvaluator
- * @uses   \OCA\Thematiq\Service\ColourRgba
- * @uses   \OCA\Thematiq\Service\ContrastMeasurement
- * @uses   \OCA\Thematiq\Service\ContrastService
- * @uses   \OCA\Thematiq\Service\CssDeclarationScanner
- * @uses   \OCA\Thematiq\Service\CssParserService
- * @uses   \OCA\Thematiq\Service\DenhaagContrastPairs
- * @uses   \OCA\Thematiq\Service\TokenSetManifestFile
- * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
- * @uses   \OCA\Thematiq\Service\RuntimeFile\LocalFile
- * @uses   \OCA\Thematiq\Service\RuntimeFile\SetFileReader
- * @uses   \OCA\Thematiq\Service\SettableContrastPairs
- * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
- * @uses   \OCA\Thematiq\Service\TokenSetManifestFile
- * @uses   \OCA\Thematiq\Service\CssVarResolver
- * @uses   \OCA\Thematiq\Service\ContrastActionCheck
- * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
  */
+#[CoversClass(ShippedTokenSetAuditService::class)]
+#[UsesClass(ColourFunctionEvaluator::class)]
+#[UsesClass(ColourRgba::class)]
+#[UsesClass(ContrastMeasurement::class)]
+#[UsesClass(ContrastService::class)]
+#[UsesClass(CssDeclarationScanner::class)]
+#[UsesClass(CssParserService::class)]
+#[UsesClass(DenhaagContrastPairs::class)]
+#[UsesClass(TokenSetManifestFile::class)]
+#[UsesClass(AppFilePath::class)]
+#[UsesClass(LocalFile::class)]
+#[UsesClass(SetFileReader::class)]
+#[UsesClass(SettableContrastPairs::class)]
+#[UsesClass(ManifestTokenSetChain::class)]
+#[UsesClass(CssVarResolver::class)]
+#[UsesClass(ContrastActionCheck::class)]
+#[UsesClass(ContrastCandidateVerdict::class)]
 class ShippedTokenSetAuditSummaryTest extends TestCase {
 
 	/**

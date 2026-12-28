@@ -18,22 +18,25 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Middleware;
 
 use OCA\Thematiq\Middleware\ApiContractMiddleware;
+use OCA\Thematiq\Middleware\Support\ApiPathAliases;
+use OCA\Thematiq\Middleware\Support\StandardProtocolPaths;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
 /**
  * Pins the `API-Version` header, the deprecation of unversioned paths and the
  * problem details shape of API errors.
- *
- * @covers \OCA\Thematiq\Middleware\ApiContractMiddleware
- * @uses   \OCA\Thematiq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Thematiq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(ApiContractMiddleware::class)]
+#[UsesClass(ApiPathAliases::class)]
+#[UsesClass(StandardProtocolPaths::class)]
 class ApiContractMiddlewareTest extends TestCase {
 
 	/**

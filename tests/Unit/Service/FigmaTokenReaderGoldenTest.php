@@ -22,7 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\DtcgTokenLeaves;
+use OCA\Thematiq\Service\FigmaCssValue;
 use OCA\Thematiq\Service\FigmaTokenReader;
+use OCA\Thematiq\Service\FileDarkValues;
+use OCA\Thematiq\Service\TokensStudioSets;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -33,13 +39,12 @@ use Random\Randomizer;
  * blanks, numbers and Tokens Studio type names, a set id present or not, metadata keys, and
  * content that is no JSON object. Records the rewritten document and what was skipped.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\FigmaTokenReader
- * @uses   \OCA\Thematiq\Service\FigmaCssValue
- * @uses   \OCA\Thematiq\Service\FileDarkValues
- * @uses   \OCA\Thematiq\Service\TokensStudioSets
- * @uses   \OCA\Thematiq\Service\DtcgTokenLeaves
  */
+#[CoversClass(FigmaTokenReader::class)]
+#[UsesClass(FigmaCssValue::class)]
+#[UsesClass(FileDarkValues::class)]
+#[UsesClass(TokensStudioSets::class)]
+#[UsesClass(DtcgTokenLeaves::class)]
 class FigmaTokenReaderGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/figma-token-reader.golden.json';

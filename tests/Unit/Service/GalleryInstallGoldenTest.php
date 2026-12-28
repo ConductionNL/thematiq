@@ -27,8 +27,11 @@ use OCA\Thematiq\Service\CustomTokenSetService;
 use OCA\Thematiq\Service\CustomTokenSetValidator;
 use OCA\Thematiq\Service\Exception\GalleryException;
 use OCA\Thematiq\Service\GalleryDownloadSources;
+use OCA\Thematiq\Service\GalleryFile;
 use OCA\Thematiq\Service\GalleryInstallRecords;
 use OCA\Thematiq\Service\GalleryInstallService;
+use OCA\Thematiq\Service\GallerySetName;
+use OCA\Thematiq\Service\NewCustomTokenSet;
 use OCA\Thematiq\Service\ThemeGalleryService;
 use OCA\Thematiq\Service\ThemingAuditService;
 use OCA\Thematiq\Service\TokenSetConverterService;
@@ -39,6 +42,8 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
@@ -54,17 +59,16 @@ use RuntimeException;
  * with and without the stored entry. Records the result or the exception and every call the
  * service made to its collaborators (only the arguments it passed, by name), case by case.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\GalleryInstallService
- * @uses   \OCA\Thematiq\Service\GalleryDownloadSources
- * @uses   \OCA\Thematiq\Service\GalleryInstallRecords
- * @uses   \OCA\Thematiq\Service\TokenSetUploadPipeline
- * @uses   \OCA\Thematiq\Service\CustomTokenSetValidator
- * @uses   \OCA\Thematiq\Service\Exception\GalleryException
- * @uses   \OCA\Thematiq\Service\NewCustomTokenSet
- * @uses   \OCA\Thematiq\Service\GalleryFile
- * @uses   \OCA\Thematiq\Service\GallerySetName
  */
+#[CoversClass(GalleryInstallService::class)]
+#[UsesClass(GalleryDownloadSources::class)]
+#[UsesClass(GalleryInstallRecords::class)]
+#[UsesClass(TokenSetUploadPipeline::class)]
+#[UsesClass(CustomTokenSetValidator::class)]
+#[UsesClass(GalleryException::class)]
+#[UsesClass(NewCustomTokenSet::class)]
+#[UsesClass(GalleryFile::class)]
+#[UsesClass(GallerySetName::class)]
 class GalleryInstallGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/gallery-install.golden.json';

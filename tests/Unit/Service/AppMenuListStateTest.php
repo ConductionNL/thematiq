@@ -21,14 +21,15 @@ use OCA\Thematiq\Service\WalkthroughPreferences;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins which configured external apps the menu lists, and how an uploaded icon is addressed.
- *
- * @covers \OCA\Thematiq\Service\AppMenuListState
- * @uses   \OCA\Thematiq\Service\AppMenuExternalApp
  */
+#[CoversClass(AppMenuListState::class)]
+#[UsesClass(AppMenuExternalApp::class)]
 final class AppMenuListStateTest extends TestCase {
 
 	/**

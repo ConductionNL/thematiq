@@ -17,9 +17,12 @@ use OCA\Thematiq\Controller\LayoutController;
 use OCA\Thematiq\Service\ActiveTokenSetService;
 use OCA\Thematiq\Service\DesignSystemService;
 use OCA\Thematiq\Service\LayoutOptionsService;
+use OCA\Thematiq\Service\LayoutOptionValues;
 use OCA\Thematiq\Service\ThemingAuditService;
 use OCP\IConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -28,11 +31,10 @@ use Random\Randomizer;
  * Seeded saves of the layout options: each case sends a random subset of the seven fields, from valid, empty and
  * unknown values, and records the status, the answer, what was stored and what was audited.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Controller\LayoutController
- * @uses   \OCA\Thematiq\Service\LayoutOptionsService
- * @uses   \OCA\Thematiq\Service\LayoutOptionValues
  */
+#[CoversClass(LayoutController::class)]
+#[UsesClass(LayoutOptionsService::class)]
+#[UsesClass(LayoutOptionValues::class)]
 class LayoutControllerSaveGoldenTest extends TestCase {
 	/**
 	 * The recording.

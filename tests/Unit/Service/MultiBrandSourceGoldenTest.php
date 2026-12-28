@@ -22,7 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\BrandCssCut;
+use OCA\Thematiq\Service\CssBlockReader;
 use OCA\Thematiq\Service\MultiBrandSource;
+use OCA\Thematiq\Service\SetOrder;
+use OCA\Thematiq\Service\ThemeSets;
+use OCA\Thematiq\Service\TokensStudioSets;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -34,14 +41,13 @@ use RuntimeException;
  * files whose themes switch sets on as enabled or source, with a set order that lists some
  * sets, and set trees that overlap. Every brand is cut, and one key no source has.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\MultiBrandSource
- * @uses   \OCA\Thematiq\Service\BrandCssCut
- * @uses   \OCA\Thematiq\Service\CssBlockReader
- * @uses   \OCA\Thematiq\Service\TokensStudioSets
- * @uses   \OCA\Thematiq\Service\SetOrder
- * @uses   \OCA\Thematiq\Service\ThemeSets
  */
+#[CoversClass(MultiBrandSource::class)]
+#[UsesClass(BrandCssCut::class)]
+#[UsesClass(CssBlockReader::class)]
+#[UsesClass(TokensStudioSets::class)]
+#[UsesClass(SetOrder::class)]
+#[UsesClass(ThemeSets::class)]
 class MultiBrandSourceGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/multi-brand-source.golden.json';

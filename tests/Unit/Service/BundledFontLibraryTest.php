@@ -14,15 +14,17 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\BundledFontLibrary;
+use OCA\Thematiq\Service\ReuseLicences;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which bundled families are approved, read from a stylesheet and a REUSE.toml
  * in a temp app root.
- *
- * @covers \OCA\Thematiq\Service\BundledFontLibrary
- * @uses   \OCA\Thematiq\Service\ReuseLicences
  */
+#[CoversClass(BundledFontLibrary::class)]
+#[UsesClass(ReuseLicences::class)]
 class BundledFontLibraryTest extends TestCase {
 
 	/**

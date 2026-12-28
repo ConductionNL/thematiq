@@ -9,10 +9,20 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\ColourRgba;
+use OCA\Thematiq\Service\ContrastActionCheck;
+use OCA\Thematiq\Service\ContrastCandidateVerdict;
 use OCA\Thematiq\Service\ContrastService;
 use OCA\Thematiq\Service\CssParserService;
+use OCA\Thematiq\Service\CssVarResolver;
 use OCA\Thematiq\Service\DarkPaletteService;
+use OCA\Thematiq\Service\RuntimeFile\AppFilePath;
+use OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore;
+use OCA\Thematiq\Service\RuntimeFile\LocalFile;
+use OCA\Thematiq\Service\RuntimeFile\RuntimeFileNames;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -20,20 +30,20 @@ use Psr\Log\LoggerInterface;
  * The dark workspace of a set whose light page and workspace are one grey sits
  * below Nextcloud's dark cards, and the page takes it in the dark.
  *
- * @covers \OCA\Thematiq\Service\DarkPaletteService
- * @uses   \OCA\Thematiq\Service\ContrastService
- * @uses   \OCA\Thematiq\Service\CssParserService
- * @uses   \OCA\Thematiq\Service\ColourRgba
- * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
- * @uses   \OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore
- * @uses   \OCA\Thematiq\Service\RuntimeFile\RuntimeFileNames
- * @uses   \OCA\Thematiq\Service\RuntimeFile\LocalFile
- * @uses   \OCA\Thematiq\Service\ContrastActionCheck
- * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
- * @uses   \OCA\Thematiq\Service\CssVarResolver
  *
  * @spec openspec/specs/dark-mode/spec.md
  */
+#[CoversClass(DarkPaletteService::class)]
+#[UsesClass(ContrastService::class)]
+#[UsesClass(CssParserService::class)]
+#[UsesClass(ColourRgba::class)]
+#[UsesClass(AppFilePath::class)]
+#[UsesClass(DirectoryRuntimeFileStore::class)]
+#[UsesClass(RuntimeFileNames::class)]
+#[UsesClass(LocalFile::class)]
+#[UsesClass(ContrastActionCheck::class)]
+#[UsesClass(ContrastCandidateVerdict::class)]
+#[UsesClass(CssVarResolver::class)]
 final class DarkPaletteWorkspaceTest extends TestCase {
 
 	private const SURFACE = '--nldesign-component-content-surface-background-color';

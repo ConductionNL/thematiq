@@ -25,14 +25,18 @@ namespace OCA\Thematiq\Tests\Unit\Controller;
 use InvalidArgumentException;
 use OCA\Thematiq\Controller\BrandFormController;
 use OCA\Thematiq\Service\AuditAndTranslation;
+use OCA\Thematiq\Service\BrandColours;
 use OCA\Thematiq\Service\BrandFormService;
 use OCA\Thematiq\Service\BrandFormSources;
 use OCA\Thematiq\Service\BrandPalette;
 use OCA\Thematiq\Service\CustomTokenSetService;
+use OCA\Thematiq\Service\NewCustomTokenSet;
 use OCA\Thematiq\Service\ThemingAuditService;
 use OCP\App\IAppManager;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -44,14 +48,13 @@ use RuntimeException;
  * refuses (409, 500, another code). Records the response and every call to the service, the
  * store and the audit log (only the arguments passed, by name), case by case.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Controller\BrandFormController
- * @uses   \OCA\Thematiq\Service\AuditAndTranslation
- * @uses   \OCA\Thematiq\Service\BrandFormSources
- * @uses   \OCA\Thematiq\Service\NewCustomTokenSet
- * @uses   \OCA\Thematiq\Service\BrandColours
- * @uses   \OCA\Thematiq\Service\BrandPalette
  */
+#[CoversClass(BrandFormController::class)]
+#[UsesClass(AuditAndTranslation::class)]
+#[UsesClass(BrandFormSources::class)]
+#[UsesClass(NewCustomTokenSet::class)]
+#[UsesClass(BrandColours::class)]
+#[UsesClass(BrandPalette::class)]
 class BrandFormCreateGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/brand-form-create.golden.json';

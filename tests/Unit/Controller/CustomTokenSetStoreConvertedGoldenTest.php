@@ -30,6 +30,7 @@ use OCA\Thematiq\Service\CustomSetUploadPipeline;
 use OCA\Thematiq\Service\CustomTokenSetService;
 use OCA\Thematiq\Service\CustomTokenSetValidator;
 use OCA\Thematiq\Service\DesignSystemService;
+use OCA\Thematiq\Service\NewCustomTokenSet;
 use OCA\Thematiq\Service\ThemingAuditService;
 use OCA\Thematiq\Service\ThemingService;
 use OCA\Thematiq\Service\TokenSetConverterService;
@@ -37,6 +38,8 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IConfig;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
@@ -52,14 +55,13 @@ use RuntimeException;
  * a dark-value pin that throws; served CSS present or not. Records the response and every
  * collaborator call (only the arguments passed, by name), case by case.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Controller\CustomTokenSetController
- * @uses   \OCA\Thematiq\Service\CustomSetRecords
- * @uses   \OCA\Thematiq\Service\CustomSetSources
- * @uses   \OCA\Thematiq\Service\CustomSetUploadPipeline
- * @uses   \OCA\Thematiq\Service\CustomTokenSetValidator
- * @uses   \OCA\Thematiq\Service\NewCustomTokenSet
  */
+#[CoversClass(CustomTokenSetController::class)]
+#[UsesClass(CustomSetRecords::class)]
+#[UsesClass(CustomSetSources::class)]
+#[UsesClass(CustomSetUploadPipeline::class)]
+#[UsesClass(CustomTokenSetValidator::class)]
+#[UsesClass(NewCustomTokenSet::class)]
 class CustomTokenSetStoreConvertedGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/custom-token-set-store-converted.golden.json';
