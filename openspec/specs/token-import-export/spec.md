@@ -24,7 +24,6 @@ The download MUST carry the request token: the endpoint is CSRF-protected, so a 
 refused and the browser reports the download as failed.
 
 #### Scenario: Download says what it does first
-@e2e exclude covered by tests/vitest/admin-token-editor.spec.js::says what Download holds before downloading, and Cancel downloads nothing (vitest)
 
 - GIVEN the admin is on the theming settings with the token editor loaded
 - WHEN the admin clicks Download
@@ -82,7 +81,6 @@ Before the file picker opens, the panel MUST say in a dialog that the file repla
 saved for the theme.
 
 #### Scenario: Upload says what it does first
-@e2e exclude covered by tests/vitest/admin-token-editor.spec.js::says what Upload replaces before the file picker opens, and Cancel opens none (vitest)
 
 - GIVEN the admin is on the theming settings with the token editor loaded
 - WHEN the admin clicks Upload

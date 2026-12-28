@@ -19,7 +19,6 @@ The system MUST support an optional `theming` object in a token set manifest tha
 suitable for synchronization with Nextcloud's built-in theming system.
 
 #### Scenario: Token set with full theming metadata
-@e2e exclude covered by tests/Unit/AppInfo/ShippedThemingMetadataTest.php::testRijkshuisstijlCarriesFullThemingMetadata (rijkshuisstijl has primary_color #154273, a hex background_color and its logo path) (phpunit)
 
 - GIVEN the `token-sets.json` entry for `rijkshuisstijl` has a `theming` object
 - WHEN the metadata is read
@@ -30,7 +29,6 @@ suitable for synchronization with Nextcloud's built-in theming system.
   `"img/logos/rijkshuisstijl-dark.svg"`)
 
 #### Scenario: Token set with logo and background theming
-@e2e exclude covered by tests/Unit/AppInfo/ShippedThemingMetadataTest.php::testEveryShippedImagePathIsInItsDirectoryAndExists (every logo, dark logo and background of the 74 shipped sets is in img/logos/ or img/backgrounds/, free of traversal, and exists) (phpunit)
 
 - GIVEN a token set entry has `theming.logo` and `theming.background` fields
 - WHEN the metadata is read
@@ -39,7 +37,6 @@ suitable for synchronization with Nextcloud's built-in theming system.
 - AND both paths MUST reference files that exist in the nldesign app directory
 
 #### Scenario: Dark logo path validated like the light logo
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testValidateImagePathsRefusesTraversal (phpunit, 'dark logo climbs out' data set)
 
 - GIVEN a token set entry has a `theming.logo_dark` field
 - WHEN the metadata is validated (manifest audit or sync request)
@@ -49,7 +46,6 @@ suitable for synchronization with Nextcloud's built-in theming system.
   REQ-SYNC-004 defines for `logo`
 
 #### Scenario: Dark logo is not synced to Nextcloud core theming
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testApplyImagesIgnoresTheDarkLogo (phpunit)
 
 - GIVEN a token set with `theming.logo_dark`
 - WHEN theming sync is applied
@@ -74,7 +70,6 @@ suitable for synchronization with Nextcloud's built-in theming system.
 - AND the frontend can use this data to display the theming sync dialog
 
 #### Scenario: Partial theming metadata accepted
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testApplyColorsWritesOnlyWhatWasGiven (a request with only primary_color validates and applies only that field, with no error for the missing ones) (phpunit)
 
 - GIVEN a token set has `theming: {"primary_color": "#004699"}` with no background_color, logo,
   or logo_dark
@@ -86,13 +81,11 @@ suitable for synchronization with Nextcloud's built-in theming system.
 The app MUST provide an API endpoint to retrieve current Nextcloud theming values for comparison with token set metadata.
 
 #### Scenario: Retrieve theming values
-@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testThemingValuesCarryCurrentDefaultAndSyncedState (phpunit)
 - GIVEN the admin is authenticated
 - WHEN `GET /apps/nldesign/settings/theming` is called
 - THEN the response MUST be JSON with fields: `primary_color` (string), `background_color` (string), `logo_url` (string), `background_url` (string), `has_custom_logo` (boolean), `has_custom_background` (boolean)
 
 #### Scenario: No custom theming configured
-@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testNoCustomThemingReadsAsEmptyValuesAndFalseFlags (primary and background colour are empty strings and both has_custom flags are false) (phpunit)
 - GIVEN no custom theming has been applied in Nextcloud
 - WHEN `GET /apps/nldesign/settings/theming` is called
 - THEN `primary_color` MUST be an empty string (from `IConfig::getAppValue('theming', 'primary_color', '')`)
@@ -101,7 +94,6 @@ The app MUST provide an API endpoint to retrieve current Nextcloud theming value
 - AND `has_custom_background` MUST be `false`
 
 #### Scenario: Custom theming previously configured
-@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testPreviouslyConfiguredThemingIsReportedAsItIs (a set primary colour, the custom logo flag and the logo URL are reported as they are) (phpunit)
 - GIVEN the admin has set primary color to "#004699" via Nextcloud theming
 - AND a custom logo has been uploaded
 - WHEN `GET /apps/nldesign/settings/theming` is called
@@ -110,7 +102,6 @@ The app MUST provide an API endpoint to retrieve current Nextcloud theming value
 - AND `logo_url` MUST return the URL from `ImageManager::getImageUrl('logo')`
 
 #### Scenario: Values built from buildThemingSnapshot
-@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testThemingValuesCarryCurrentDefaultAndSyncedState (the snapshot reads the theming app values and the image state from the theming service) (phpunit)
 - GIVEN the `getThemingValues()` method is called
 - WHEN the snapshot is built
 - THEN `buildThemingSnapshot()` MUST read `primary_color` and `background_color` from `IConfig::getAppValue('theming', ...)`
@@ -120,33 +111,28 @@ The app MUST provide an API endpoint to retrieve current Nextcloud theming value
 All color values submitted to the theming sync API MUST be validated as valid hex color strings before being applied.
 
 #### Scenario: Valid 6-digit hex color accepted
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testIsValidHexColor (phpunit)
 - GIVEN a request with `primary_color: "#154273"`
 - WHEN `validateColors()` processes the parameter
 - THEN validation MUST pass (return `null`)
 
 #### Scenario: Valid 3-digit hex color accepted
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testIsValidHexColor (phpunit)
 - GIVEN a request with `primary_color: "#abc"`
 - WHEN `validateColors()` processes the parameter
 - THEN validation MUST pass (return `null`)
 
 #### Scenario: Invalid color rejected with descriptive error
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testValidateColorsNamesTheOffendingKey (phpunit)
 - GIVEN a request with `primary_color: "not-a-color"`
 - WHEN `validateColors()` processes the parameter
 - THEN validation MUST fail
 - AND the return value MUST be the string `"Invalid hex color for primary_color: not-a-color"`
 
 #### Scenario: Empty color field skipped
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testValidateColorsAcceptsAbsentAndEmptyValues (phpunit)
 - GIVEN a request with `primary_color: ""`
 - WHEN `validateColors()` processes the parameter
 - THEN the empty field MUST be skipped (not validated, not applied)
 - AND validation MUST return `null` (success)
 
 #### Scenario: Both color fields validated
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testBothColourFieldsAreValidatedAndTheFirstErrorWins (the primary and the background colour are both checked, 3 or 6 hex digits only, and the first error is returned) (phpunit)
 - GIVEN any request to `POST /apps/nldesign/settings/theming`
 - WHEN colors are validated
 - THEN the system MUST check both `primary_color` and `background_color` parameters
@@ -157,41 +143,35 @@ All color values submitted to the theming sync API MUST be validated as valid he
 All image paths submitted to the theming sync API MUST be validated against path traversal attacks, allowed directories, and file existence.
 
 #### Scenario: Valid logo path accepted
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testValidateImagePathsAcceptsAnExistingFile (phpunit)
 - GIVEN a request with `logo: "img/logos/amsterdam.svg"`
 - AND the file exists at `{appPath}/img/logos/amsterdam.svg`
 - WHEN `validateImagePaths()` processes the parameter
 - THEN validation MUST pass (return `null`)
 
 #### Scenario: Path traversal via dot-dot prevented
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testValidateImagePathsRefusesTraversal (phpunit)
 - GIVEN a request with `logo: "../../etc/passwd"`
 - WHEN `validateSinglePath()` processes the parameter
 - THEN validation MUST fail with error `"Invalid image path for logo: path traversal not allowed"`
 - AND the check MUST use `str_contains($imagePath, '..')`
 
 #### Scenario: Absolute path rejected
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testValidateImagePathsRefusesTraversal (phpunit, 'background is absolute' data set)
 - GIVEN a request with `logo: "/etc/passwd"`
 - WHEN `validateSinglePath()` processes the parameter
 - THEN validation MUST fail with error `"Invalid image path for logo: path traversal not allowed"`
 - AND the check MUST use `str_starts_with($imagePath, '/')`
 
 #### Scenario: Path outside allowed directories rejected
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testValidateImagePathsRefusesDirectoriesOutsideTheAllowedTwo (phpunit)
 - GIVEN a request with `logo: "lib/Controller/SettingsController.php"`
 - WHEN `validateSinglePath()` processes the parameter
 - THEN validation MUST fail with error `"Invalid image path for logo: must be in img/logos/ or img/backgrounds/"`
 
 #### Scenario: Non-existent image rejected
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testValidateImagePathsRefusesAMissingFile (phpunit)
 - GIVEN a request with `logo: "img/logos/nonexistent.svg"`
 - AND the file does not exist on the filesystem
 - WHEN `validateSinglePath()` processes the parameter
 - THEN validation MUST fail with error `"Image file not found: img/logos/nonexistent.svg"`
 
 #### Scenario: Both image fields validated
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testBothImageFieldsAreValidatedAndTheFirstErrorWins (logo and background are both checked against img/logos/ and img/backgrounds/, and the first error is returned) (phpunit)
 - GIVEN any request to `POST /apps/nldesign/settings/theming`
 - WHEN images are validated
 - THEN the system MUST check both `logo` and `background` parameters
@@ -204,14 +184,12 @@ applied a `background_color` MUST also set `backgroundMime` to `backgroundColor`
 request carries a `background` image (whose mime `applyImages()` writes afterwards).
 
 #### Scenario: Primary color applied
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testApplyColorsWritesOnlyWhatWasGiven (phpunit)
 - GIVEN a valid request with `primary_color: "#004699"`
 - WHEN `applyColors()` is called
 - THEN `ThemingDefaults::set('primary_color', '#004699')` MUST be called
 - AND `"primary_color"` MUST appear in the list of updated fields
 
 #### Scenario: Background color applied
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testApplyColorsRemovesTheDefaultBackgroundImage (phpunit): a background colour alone is written, backgroundMime is set to backgroundColor and background_color is the one field reported
 - GIVEN a valid request with `background_color: "#FFFFFF"` and no `background`
 - WHEN `applyColors()` is called
 - THEN `ThemingDefaults::set('background_color', '#FFFFFF')` MUST be called
@@ -226,14 +204,12 @@ request carries a `background` image (whose mime `applyImages()` writes afterwar
 - AND `applyImages()` MUST set it to the image's detected mime type
 
 #### Scenario: Multiple colors applied simultaneously
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testBothColoursInOneRequestAreWrittenAndReported (phpunit)
 - GIVEN a valid request with both `primary_color: "#004699"` and `background_color: "#FFFFFF"`
 - WHEN `applyColors()` is called
 - THEN both colors MUST be applied via `ThemingDefaults::set()`
 - AND both keys MUST appear in the updated list
 
 #### Scenario: Empty color ignored
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testAnEmptyColourIsNotWrittenOrReported (phpunit)
 - GIVEN a request where `primary_color` is empty or not set
 - WHEN `applyColors()` is called
 - THEN `ThemingDefaults::set()` MUST NOT be called for `primary_color`
@@ -245,7 +221,6 @@ filesystem paths, and MUST persist the mime type `ImageManager::updateImage()` r
 Nextcloud reads the image through the `{key}Mime` app value rather than through the file's presence.
 
 #### Scenario: Logo image applied
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testApplyImagesPairsTheStoredFileWithItsMime (phpunit)
 - GIVEN a valid request with `logo: "img/logos/amsterdam.svg"`
 - AND the file exists at `{appPath}/img/logos/amsterdam.svg`
 - WHEN `applyImages()` is called
@@ -255,7 +230,6 @@ Nextcloud reads the image through the `{key}Mime` app value rather than through 
 - AND `"logo"` MUST appear in the list of updated fields
 
 #### Scenario: Background image applied
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testABackgroundImageWritesItsOwnMimeAfterTheColourLeftItAlone (phpunit)
 - GIVEN a valid request with `background: "img/backgrounds/default.jpg"`
 - AND the file exists
 - WHEN `applyImages()` is called
@@ -272,14 +246,12 @@ Nextcloud reads the image through the `{key}Mime` app value rather than through 
   `core/img/logo/logo.png`
 
 #### Scenario: Empty image path ignored
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testAnEmptyImagePathTouchesNeitherTheImageManagerNorTheMimeSettings (an empty or absent logo, background or logoheader never calls updateImage and writes no mime setting) (phpunit)
 - GIVEN a request where `logo` is empty or not set
 - WHEN `applyImages()` is called
 - THEN `ImageManager::updateImage()` MUST NOT be called for `logo`
 - AND no `{key}Mime` app value MUST be written
 
 #### Scenario: App path resolved via IAppManager
-@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testApplyImagesPairsTheStoredFileWithItsMime (the file handed to updateImage is the base directory the app manager resolves plus the relative path) (phpunit)
 - GIVEN images need to be applied
 - WHEN the full path is constructed
 - THEN `IAppManager::getAppPath('thematiq')` MUST be used to resolve the base directory
@@ -289,7 +261,6 @@ Nextcloud reads the image through the `{key}Mime` app value rather than through 
 The app MUST provide an admin-only API endpoint that validates and applies theming changes in a defined order.
 
 #### Scenario: Successful theming update
-@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testASuccessfulApplyRecordsTheSyncedImageAndCountsIt (phpunit)
 - GIVEN the admin is authenticated
 - AND a valid request with `primary_color: "#154273"` and `logo: "img/logos/rijkshuisstijl.svg"`
 - WHEN `POST /apps/nldesign/settings/theming` is called
@@ -300,7 +271,6 @@ The app MUST provide an admin-only API endpoint that validates and applies themi
 - AND the response MUST be JSON with `{"status": "ok", "updated": ["primary_color", "logo"]}`
 
 #### Scenario: Color validation failure stops all processing
-@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testAnInvalidColourIsRefusedBeforeAnythingIsApplied (phpunit)
 - GIVEN a request with `primary_color: "invalid"` and `logo: "img/logos/valid.svg"`
 - WHEN `POST /apps/nldesign/settings/theming` is called
 - THEN color validation MUST fail first
@@ -308,7 +278,6 @@ The app MUST provide an admin-only API endpoint that validates and applies themi
 - AND no colors or images MUST be applied
 
 #### Scenario: Image validation failure stops image processing
-@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testAnInvalidImagePathIsRefusedBeforeAnythingIsApplied (phpunit)
 - GIVEN a request with `primary_color: "#154273"` and `logo: "../../etc/passwd"`
 - WHEN validation runs
 - THEN color validation MUST pass
@@ -317,13 +286,11 @@ The app MUST provide an admin-only API endpoint that validates and applies themi
 - AND no changes MUST be applied (neither colors nor images)
 
 #### Scenario: Non-admin access denied
-@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingRoutesTest.php::testBothMethodsAreLimitedToAdmins (phpunit): both theming methods carry AuthorizedAdminSetting naming the Thematiq admin settings, which is what makes Nextcloud reject a non-admin; the rejection itself is Nextcloud's and is not driven here
 - GIVEN a non-admin user is authenticated
 - WHEN `POST /apps/nldesign/settings/theming` is called
 - THEN the request MUST be rejected by the `@AuthorizedAdminSetting(settings=OCA\Thematiq\Settings\Admin)` annotation
 
 #### Scenario: Empty request applies nothing
-@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testAnEmptyRequestAppliesNothing (phpunit): a request with no parameters answers 200 with {status: ok, updated: []} and does not reset
 - GIVEN a request with no parameters
 - WHEN `POST /apps/nldesign/settings/theming` is called
 - THEN validation MUST pass (no fields to validate)
@@ -361,7 +328,6 @@ The theming sync feature MUST depend on the Nextcloud `theming` app for `Theming
 The theming sync endpoint MUST validate all inputs before applying any changes, ensuring atomicity of the validation phase.
 
 #### Scenario: Colors validated before images
-@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testAnInvalidColourIsRefusedBeforeAnythingIsApplied and ::testAnInvalidImagePathIsRefusedBeforeAnythingIsApplied (phpunit)
 - GIVEN a request with both color and image parameters
 - WHEN `updateThemingValues()` processes the request
 - THEN `validateColors()` MUST be called first
@@ -369,7 +335,6 @@ The theming sync endpoint MUST validate all inputs before applying any changes, 
 - AND only if both return `null` MUST `applyColors()` and `applyImages()` be called
 
 #### Scenario: Failed validation prevents all changes
-@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testAnInvalidColourIsRefusedBeforeAnythingIsApplied and ::testAnInvalidImagePathIsRefusedBeforeAnythingIsApplied (phpunit)
 - GIVEN color validation fails
 - WHEN the error response is returned
 - THEN no IConfig values MUST be modified
@@ -389,16 +354,12 @@ theming metadata, allowing the admin to review and approve theming changes.
 
 #### Scenario: Dialog shown for token set with theming metadata
 
-@e2e exclude Covered by tests/vitest/admin-core-theming-follows.spec.js (vitest: choosing a different set from the dropdown saves it, repaints the preview and opens the theming sync dialog). The rendering is a jsdom page with the server replies faked, not a real browser.
-
 - GIVEN the admin selects a token set that has a `theming` object
 - WHEN the token set selection is saved
 - THEN the JavaScript MUST call `checkAndShowThemingDialog()`
 - AND a modal dialog MUST appear showing the proposed theming changes
 
 #### Scenario: Dialog shows color comparison
-
-@e2e exclude Covered by tests/vitest/themingUpdateDialogTable.spec.js (vitest: the dialog lists each differing setting with its current and proposed value, here primary and background colour). The visual swatches are not asserted.
 
 - GIVEN the theming dialog opens
 - WHEN the current theming values differ from the token set's proposed values
@@ -431,8 +392,6 @@ theming metadata, allowing the admin to review and approve theming changes.
 
 #### Scenario: Admin confirms theming sync
 
-@e2e exclude Covered by tests/vitest/admin-core-theming-follows.spec.js (vitest: Update theme posts the differing values, refreshes core theming in place and reports it). That Nextcloud's own theming changes is the server's part and is faked there.
-
 - GIVEN the theming dialog is shown
 - WHEN the admin clicks the confirm/apply button
 - THEN `POST /apps/nldesign/settings/theming` MUST be called with the proposed values
@@ -451,17 +410,14 @@ theming metadata, allowing the admin to review and approve theming changes.
 The theming sync endpoints MUST be registered in the app's route configuration.
 
 #### Scenario: GET theming route
-@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingRoutesTest.php::testGetIsMappedToTheReader (phpunit)
 - GIVEN the routes configuration
 - THEN `GET /settings/theming` MUST be mapped to `settings#getThemingValues`
 
 #### Scenario: POST theming route
-@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingRoutesTest.php::testPostIsMappedToTheWriter (phpunit)
 - GIVEN the routes configuration
 - THEN `POST /settings/theming` MUST be mapped to `settings#updateThemingValues`
 
 #### Scenario: Both routes admin-only
-@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingRoutesTest.php::testBothMethodsAreLimitedToAdmins (phpunit)
 - GIVEN both theming routes
 - THEN both corresponding controller methods MUST have `@AuthorizedAdminSetting` annotations
 

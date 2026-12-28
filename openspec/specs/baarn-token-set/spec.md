@@ -67,7 +67,6 @@ The set MUST declare a restricted licence held by Gemeente Baarn, and MUST be re
 administrator confirms it.
 
 #### Scenario: The licence gate lists Baarn
-@e2e exclude covered by tests/Unit/ShippedSetLicencesTest.php::testTheRestrictedSetsAreTheAuditedOnes (phpunit)
 - GIVEN the shipped token sets
 - WHEN the restricted sets are listed
 - THEN the list MUST include `baarn`
@@ -277,7 +276,6 @@ initials and the bell's unread mark without rounded corners, and the unread mark
 of the arms. No other set MAY change.
 
 #### Scenario: The bar's controls are square
-@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::squares the search field, the icon buttons and the initials (vitest)
 - GIVEN the `baarn` set with the workplace header
 - WHEN a page with the top bar loads
 - THEN the search field, the bell, the contacts button, the create button and the initials MUST have a 0 radius
