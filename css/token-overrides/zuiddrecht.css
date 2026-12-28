@@ -65,6 +65,7 @@
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
+	--thematiq-nav-caption-compact: 1;
 	--thematiq-nav-caption-capitals: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-nav-column-fixed: 1;
@@ -394,12 +395,6 @@ body:not(#body-login) {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-	display: block !important;
-	height: auto !important;
-	min-height: 0 !important;
-	margin: 0 !important;
-	padding: 0 !important;
-	line-height: 16px !important;
 }
 
 /* An entry: the shell canon's 34px row at 14px (same-shell-every-page,

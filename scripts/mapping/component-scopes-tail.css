@@ -193,6 +193,24 @@
 	}
 }
 
+/* `--thematiq-nav-caption-compact: 1`: a navigation group caption is one
+ * 16px line with no box of its own (no margin, padding or minimum height), so
+ * the set places it with the caption's own spacing. Baarn and zuiddrecht turn
+ * it on; the others keep Nextcloud's caption box. */
+@container style(--thematiq-nav-caption-compact: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.app-navigation-caption__name {
+		display: block !important;
+		height: auto !important;
+		min-height: 0 !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		line-height: 16px !important;
+	}
+}
+
 /* `--thematiq-launchpad-column-fixed: 1`: the dashboard page as a centred
  * column, from `--thematiq-launchpad-column-pad` and `-item-margin`. */
 @container style(--thematiq-launchpad-column-fixed: 1) {
