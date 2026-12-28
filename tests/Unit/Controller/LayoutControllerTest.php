@@ -81,7 +81,7 @@ class LayoutControllerTest extends TestCase {
 		$this->audit = [];
 		$this->params = [];
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->stored[$key] ?? $default)
 		);
@@ -91,7 +91,7 @@ class LayoutControllerTest extends TestCase {
 			}
 		);
 
-		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystems = $this->createMock(type: DesignSystemService::class);
 		$designSystems->method('getTokenSetMeta')->willReturnCallback(
 			static function (string $tokenSetId): array {
 				if ($tokenSetId === 'zuiddrecht') {
@@ -102,10 +102,10 @@ class LayoutControllerTest extends TestCase {
 			}
 		);
 
-		$active = $this->createMock(originalClassName: ActiveTokenSetService::class);
+		$active = $this->createMock(type: ActiveTokenSetService::class);
 		$active->method('getActive')->willReturn('zuiddrecht');
 
-		$auditService = $this->createMock(originalClassName: ThemingAuditService::class);
+		$auditService = $this->createMock(type: ThemingAuditService::class);
 		$auditService->method('log')->willReturnCallback(
 			function (string $action, array $context = []): void {
 				$this->audit[] = ['action' => $action, 'context' => $context];

@@ -92,6 +92,6 @@ class ShippedTokenSetAuditSummaryTest extends TestCase {
 			$checked++;
 		}
 
-		$this->assertGreaterThan(expected: 10, actual: $checked);
+		$this->assertGreaterThan(minimum: 10, actual: $checked);
 	}//end testTheSummaryIsTheAuditWithoutItsPairs()
 }//end class

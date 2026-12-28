@@ -40,7 +40,7 @@ final class MigrateMenuLabelsToTopBarTitlesTest extends TestCase {
 	 * @return IConfig
 	 */
 	private function config(): IConfig {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->app[$key] ?? $default));
 		$config->method('setAppValue')->willReturnCallback(function (string $app, string $key, $value): void {
 			$this->app[$key] = (string)$value;
@@ -63,9 +63,9 @@ final class MigrateMenuLabelsToTopBarTitlesTest extends TestCase {
 	private function runStep(?IConfig $config = null, ?LoggerInterface $logger = null): void {
 		$step = new MigrateMenuLabelsToTopBarTitles(
 			config: ($config ?? $this->config()),
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 		);
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(type: IOutput::class));
 	}//end runStep()
 
 	/**
@@ -105,7 +105,7 @@ final class MigrateMenuLabelsToTopBarTitlesTest extends TestCase {
 	public function testNothingToMove(): void {
 		$this->runStep();
 		$this->assertSame(expected: [], actual: $this->app);
-		$step = new MigrateMenuLabelsToTopBarTitles(config: $this->config(), logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$step = new MigrateMenuLabelsToTopBarTitles(config: $this->config(), logger: $this->createMock(type: LoggerInterface::class));
 		$this->assertSame(expected: 'Move the menu labels option into Show titles in the top bar', actual: $step->getName());
 	}//end testNothingToMove()
 
@@ -115,9 +115,9 @@ final class MigrateMenuLabelsToTopBarTitlesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsLoggedNotThrown(): void {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willThrowException(new RuntimeException('down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
 		$this->runStep(config: $config, logger: $logger);

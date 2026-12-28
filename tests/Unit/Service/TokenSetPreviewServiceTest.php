@@ -93,7 +93,7 @@ class TokenSetPreviewServiceTest extends TestCase {
 	 * @return TokenSetPreviewService The system under test.
 	 */
 	private function build(): TokenSetPreviewService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appPath);
 
 		return new TokenSetPreviewService(appManager: $appManager);
@@ -473,7 +473,7 @@ class TokenSetPreviewServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheShippedSetsResolvedColoursGolden(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn((string)realpath(__DIR__ . '/../../..'));
 		$service = new TokenSetPreviewService(appManager: $appManager);
 		$out = [];

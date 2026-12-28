@@ -157,7 +157,7 @@ class DarkPaletteWriteGoldenTest extends TestCase {
 			contrast: new ContrastService(),
 			parser: new CssParserService(),
 			appManager: $this->appManager(appPath: $appPath),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$case = [];
 		foreach (['amsterdam', 'shipped-hc', 'shipped-plain'] as $id) {
@@ -257,7 +257,7 @@ class DarkPaletteWriteGoldenTest extends TestCase {
 	 * @return DarkPaletteService
 	 */
 	private function service(string $appPath, array &$uploads, array &$writes = []): DarkPaletteService {
-		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store = $this->createMock(type: RuntimeFileStore::class);
 		$store->method('read')->willReturnCallback(
 			static function (string $name) use (&$uploads): ?string {
 				return ($uploads[$name] ?? null);
@@ -290,7 +290,7 @@ class DarkPaletteWriteGoldenTest extends TestCase {
 			contrast: new ContrastService(),
 			parser: new CssParserService(),
 			appManager: $this->appManager(appPath: $appPath),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			store: $store
 		);
 	}//end service()
@@ -303,7 +303,7 @@ class DarkPaletteWriteGoldenTest extends TestCase {
 	 * @return IAppManager
 	 */
 	private function appManager(string $appPath): IAppManager {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($appPath);
 
 		return $appManager;

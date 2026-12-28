@@ -119,7 +119,7 @@ class CustomTokenSetInputDeleteGoldenTest extends TestCase {
 			'content' => ['', '   ', ':root{--a:1}', str_repeat('x', (CustomTokenSetValidator::MAX_SIZE + 1))][$random->getInt(0, 3)],
 			'sourceName' => ['', '  ', ' theme.json '][$random->getInt(0, 2)],
 		];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, $default = null) use (&$calls, $params) {
 				$calls[] = ['getParam', $key];
@@ -129,7 +129,7 @@ class CustomTokenSetInputDeleteGoldenTest extends TestCase {
 		$request->method('getUploadedFile')->willReturn($this->uploadedFile(random: $random));
 
 		$active = ['nextcloud', 'custom-zuid'][$random->getInt(0, 1)];
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static function (...$arguments) use (&$calls, $active): string {
 				$calls[] = ['getAppValue', $arguments];
@@ -147,8 +147,8 @@ class CustomTokenSetInputDeleteGoldenTest extends TestCase {
 			request: $request,
 			pipeline: new CustomSetUploadPipeline(
 				service: $this->service(random: $random, calls: $calls),
-				validator: $this->createMock(originalClassName: CustomTokenSetValidator::class),
-				cssParser: $this->createMock(originalClassName: CssParserService::class),
+				validator: $this->createMock(type: CustomTokenSetValidator::class),
+				cssParser: $this->createMock(type: CssParserService::class),
 				converter: $this->converter(calls: $calls)
 			),
 			records: new CustomSetRecords(
@@ -158,7 +158,7 @@ class CustomTokenSetInputDeleteGoldenTest extends TestCase {
 				themingService: $this->recorder(class: ThemingService::class, method: 'resetToDefaults', calls: $calls)
 			),
 			sources: new CustomSetSources(
-				designSystems: $this->createMock(originalClassName: DesignSystemService::class),
+				designSystems: $this->createMock(type: DesignSystemService::class),
 				brandingCapture: [null, $this->recorder(class: BrandingCaptureService::class, method: 'forget', calls: $calls)][$random->getInt(0, 1)],
 				multiBrand: [null, $this->multiBrand(calls: $calls)][$random->getInt(0, 1)]
 			)
@@ -217,7 +217,7 @@ class CustomTokenSetInputDeleteGoldenTest extends TestCase {
 	 */
 	private function service(Randomizer $random, array &$calls): CustomTokenSetService {
 		$served = [null, ':root{--a:1}'][$random->getInt(0, 1)];
-		$service = $this->createMock(originalClassName: CustomTokenSetService::class);
+		$service = $this->createMock(type: CustomTokenSetService::class);
 		$service->method('slugify')->willReturn('zuid');
 		$service->method('isCustomId')->willReturnCallback(static fn (string $id): bool => str_starts_with($id, 'custom-'));
 		$service->method('getRawContent')->willReturnCallback(
@@ -244,7 +244,7 @@ class CustomTokenSetInputDeleteGoldenTest extends TestCase {
 	 * @return TokenSetConverterService
 	 */
 	private function converter(array &$calls): TokenSetConverterService {
-		$converter = $this->createMock(originalClassName: TokenSetConverterService::class);
+		$converter = $this->createMock(type: TokenSetConverterService::class);
 		$converter->method('convert')->willReturnCallback(
 			static function (...$arguments) use (&$calls): array {
 				$options = array_values(array_replace(TokenSetConverterService::CONVERT_OPTIONS, $arguments[3]));
@@ -264,7 +264,7 @@ class CustomTokenSetInputDeleteGoldenTest extends TestCase {
 	 * @return MultiBrandImportService
 	 */
 	private function multiBrand(array &$calls): MultiBrandImportService {
-		$multiBrand = $this->createMock(originalClassName: MultiBrandImportService::class);
+		$multiBrand = $this->createMock(type: MultiBrandImportService::class);
 		$multiBrand->method('brands')->willReturnCallback(
 			static function (string $content) use (&$calls): array {
 				$calls[] = ['brands', strlen($content)];
@@ -290,7 +290,7 @@ class CustomTokenSetInputDeleteGoldenTest extends TestCase {
 	 * @return mixed
 	 */
 	private function recorder(string $class, string $method, array &$calls): mixed {
-		$double = $this->createMock(originalClassName: $class);
+		$double = $this->createMock(type: $class);
 		$double->method($method)->willReturnCallback(
 			static function (...$arguments) use (&$calls, $method) {
 				$calls[] = [$method, $arguments];
@@ -307,7 +307,7 @@ class CustomTokenSetInputDeleteGoldenTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
 		return $l10n;

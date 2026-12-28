@@ -45,7 +45,7 @@ class ScheduledCoreThemingSyncTest extends TestCase {
 	 * @return ScheduledCoreThemingSync The sync.
 	 */
 	private function make(): ScheduledCoreThemingSync {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->store[$key] ?? $default)
 		);
@@ -60,12 +60,12 @@ class ScheduledCoreThemingSyncTest extends TestCase {
 			}
 		);
 
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('getAvailableTokenSets')->willReturn(
 			[['id' => 'amsterdam', 'theming' => ['primary_color' => '#004699', 'logo' => 'img/logos/amsterdam.svg']]]
 		);
 
-		$this->theming = $this->createMock(originalClassName: ThemingService::class);
+		$this->theming = $this->createMock(type: ThemingService::class);
 		$this->theming->method('validateColors')->willReturn(null);
 		$this->theming->method('validateImagePaths')->willReturn(null);
 		$this->theming->method('applyImages')->willReturn(['logo']);
@@ -75,7 +75,7 @@ class ScheduledCoreThemingSyncTest extends TestCase {
 			themingService: $this->theming,
 			tokenSets: $tokenSets,
 			config: $config,
-			branding: $this->createMock(originalClassName: BrandingCaptureService::class)
+			branding: $this->createMock(type: BrandingCaptureService::class)
 		);
 	}//end make()
 

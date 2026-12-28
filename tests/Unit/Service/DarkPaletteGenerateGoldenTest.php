@@ -178,9 +178,9 @@ class DarkPaletteGenerateGoldenTest extends TestCase {
 	 * @return DarkPaletteService
 	 */
 	private function service(string $appPath, array &$uploads): DarkPaletteService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($appPath);
-		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store = $this->createMock(type: RuntimeFileStore::class);
 		$store->method('read')->willReturnCallback(
 			static function (string $name) use (&$uploads): ?string {
 				return ($uploads[$name] ?? null);
@@ -191,7 +191,7 @@ class DarkPaletteGenerateGoldenTest extends TestCase {
 			contrast: new ContrastService(),
 			parser: new CssParserService(),
 			appManager: $appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			store: $store
 		);
 	}//end service()

@@ -47,7 +47,7 @@ class ConfigVersionCommandsTest extends TestCase {
 	 * @return void
 	 */
 	public function testVersionsListsEachVersion(): void {
-		$versions = $this->createMock(originalClassName: ThemeVersionService::class);
+		$versions = $this->createMock(type: ThemeVersionService::class);
 		$versions->method('list')->willReturn(
 			[['id' => '20260929164000-0001', 'ts' => '2026-09-29T16:40:00Z', 'actor' => 'admin', 'action' => 'token_set_changed']]
 		);
@@ -67,7 +67,7 @@ class ConfigVersionCommandsTest extends TestCase {
 	 * @return void
 	 */
 	public function testVersionsSaysSoWhenNoneAreKept(): void {
-		$versions = $this->createMock(originalClassName: ThemeVersionService::class);
+		$versions = $this->createMock(type: ThemeVersionService::class);
 		$versions->expects($this->once())->method('list')->willReturn([]);
 
 		$tester = $this->tester(command: new ConfigVersions(versions: $versions));
@@ -82,7 +82,7 @@ class ConfigVersionCommandsTest extends TestCase {
 	 * @return void
 	 */
 	public function testRestoreDryRunThenApply(): void {
-		$restorer = $this->createMock(originalClassName: ThemeVersionRestoreService::class);
+		$restorer = $this->createMock(type: ThemeVersionRestoreService::class);
 		$preview = [
 			'valid' => true,
 			'errors' => [],
@@ -109,7 +109,7 @@ class ConfigVersionCommandsTest extends TestCase {
 	 * @return void
 	 */
 	public function testRestoreFailsForUnknownAndRefused(): void {
-		$restorer = $this->createMock(originalClassName: ThemeVersionRestoreService::class);
+		$restorer = $this->createMock(type: ThemeVersionRestoreService::class);
 		$restorer->method('restore')->willReturnOnConsecutiveCalls(
 			null,
 			['valid' => false, 'applied' => false, 'errors' => [['section' => 'customTokenSets', 'message' => 'custom-x fails the whitelist']], 'changes' => [], 'customTokenSets' => ['add' => [], 'remove' => []], 'missingFonts' => []]

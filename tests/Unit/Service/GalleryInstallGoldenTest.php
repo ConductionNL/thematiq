@@ -209,7 +209,7 @@ class GalleryInstallGoldenTest extends TestCase {
 	 */
 	private function clientService(Randomizer $random, string $body): IClientService {
 		$mode = $random->getInt(0, 14);
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->method('get')->willReturnCallback(
 			function (string $url, array $options) use ($mode, $body): IResponse {
 				$this->calls[] = ['IClient::get', $url, $options];
@@ -217,7 +217,7 @@ class GalleryInstallGoldenTest extends TestCase {
 					throw new RuntimeException('network down');
 				}
 
-				$response = $this->createMock(originalClassName: IResponse::class);
+				$response = $this->createMock(type: IResponse::class);
 				$response->method('getStatusCode')->willReturn(match ($mode === 1) {
 					true => 500, default => 200
 				});
@@ -226,7 +226,7 @@ class GalleryInstallGoldenTest extends TestCase {
 			}
 		);
 
-		$service = $this->createMock(originalClassName: IClientService::class);
+		$service = $this->createMock(type: IClientService::class);
 		$service->method('newClient')->willReturn($client);
 		return $service;
 	}//end clientService()
@@ -264,7 +264,7 @@ class GalleryInstallGoldenTest extends TestCase {
 			$result['logoAsset'] = ['path' => 'logo.svg', 'contents' => '<svg/>'];
 		}
 
-		$converter = $this->createMock(originalClassName: TokenSetConverterService::class);
+		$converter = $this->createMock(type: TokenSetConverterService::class);
 		$converter->method('convert')->willReturnCallback(
 			function (...$arguments) use ($mode, $result): array {
 				$this->calls[] = ['TokenSetConverterService::convert'] + $this->named(
@@ -330,7 +330,7 @@ class GalleryInstallGoldenTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			// As Nextcloud's L10NString: vsprintf, so a {placeholder} is never filled here.
 			static fn (string $text, $parameters = []): string => vsprintf($text, (array)$parameters)
@@ -348,7 +348,7 @@ class GalleryInstallGoldenTest extends TestCase {
 	 * @return MockObject
 	 */
 	private function recorder(string $class, array $methods): MockObject {
-		$double = $this->createMock(originalClassName: $class);
+		$double = $this->createMock(type: $class);
 		foreach ($methods as $method => $value) {
 			$double->method($method)->willReturnCallback(
 				function (...$arguments) use ($class, $method, $value) {

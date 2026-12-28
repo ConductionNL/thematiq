@@ -87,8 +87,8 @@ class DarkPaletteChannelRoundingTest extends TestCase {
 		$service = new DarkPaletteService(
 			contrast: new ContrastService(),
 			parser: new CssParserService(),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			appManager: $this->createMock(type: IAppManager::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$toByte = new ReflectionMethod(DarkPaletteService::class, 'toByte');

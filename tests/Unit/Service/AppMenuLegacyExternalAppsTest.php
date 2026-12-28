@@ -48,7 +48,7 @@ final class AppMenuLegacyExternalAppsTest extends TestCase {
 	 * @return AppMenuLegacyExternalApps
 	 */
 	private function legacy(): AppMenuLegacyExternalApps {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $a, string $key, $default = '') => ($this->app[$key] ?? $default));
 		$config->method('setAppValue')->willReturnCallback(function (string $a, string $key, $value): void {
 			$this->app[$key] = (string)$value;
@@ -70,7 +70,7 @@ final class AppMenuLegacyExternalAppsTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function english(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return $l10n;
@@ -121,12 +121,12 @@ final class AppMenuLegacyExternalAppsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAppWithoutALibraryIconGetsTheLinkIcon(): void {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $a, string $key, $default = '') => ($this->app[$key] ?? $default));
 		$config->method('setAppValue')->willReturnCallback(function (string $a, string $key, $value): void {
 			$this->app[$key] = (string)$value;
 		});
-		$external = $this->createMock(originalClassName: ExternalApps::class);
+		$external = $this->createMock(type: ExternalApps::class);
 		$external->method('section')->willReturn(
 			['apps' => [['key' => 'external-legacy', 'label' => 'Legacy', 'line' => 'Old', 'url' => 'https://legacy.example.org']]]
 		);

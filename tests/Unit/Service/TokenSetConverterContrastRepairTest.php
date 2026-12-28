@@ -71,7 +71,7 @@ class TokenSetConverterContrastRepairTest extends TestCase {
 	 * @return TokenSetConverterService
 	 */
 	private function converter(): TokenSetConverterService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 
 		return new TokenSetConverterService(
@@ -79,8 +79,8 @@ class TokenSetConverterContrastRepairTest extends TestCase {
 			cssParser: new CssParserService(),
 			contrast: new ContrastService(),
 			dtcgMapper: new DesignTokensMapper(),
-			fonts: $this->createMock(originalClassName: FontService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			fonts: $this->createMock(type: FontService::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end converter()
 
@@ -150,7 +150,7 @@ class TokenSetConverterContrastRepairTest extends TestCase {
 		// so the light-text step is written as a deeper shade of it.
 		$this->assertSame(expected: ['--nldesign-color-primary', '--nldesign-color-primary-light-text'], actual: array_column($report, 'target'));
 		$this->assertGreaterThanOrEqual(
-			expected: 4.5,
+			minimum: 4.5,
 			actual: (new ContrastService())->measure(foreground: $semantic['--nldesign-color-primary-light-text'], background: '#e8f0f8')
 		);
 	}//end testRepairsOnlyWhatFails()

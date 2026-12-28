@@ -48,10 +48,10 @@ class ApiContractMiddlewareTest extends TestCase {
 	 * @return Response The decorated response.
 	 */
 	private function decorate(string|false $path, Response $response): Response {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getPathInfo')->willReturn($path);
 		$request->method('getRequestUri')->willReturn('/index.php' . (string)$path . '?q=1');
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('1.2.3');
 
 		return (new ApiContractMiddleware(request: $request, appManager: $appManager))
@@ -189,9 +189,9 @@ class ApiContractMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnsplittablePathIsNoApiRequest(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getPathInfo')->willThrowException(new \Exception('no path'));
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->expects($this->never())->method('getAppVersion');
 
 		$response = (new ApiContractMiddleware(request: $request, appManager: $appManager))
@@ -207,10 +207,10 @@ class ApiContractMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testASuccessorWithoutAPrefixInTheUri(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getPathInfo')->willReturn('/apps/thematiq/api/things/7/parts');
 		$request->method('getRequestUri')->willReturn('/rewritten');
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('1.2.3');
 
 		$response = (new ApiContractMiddleware(request: $request, appManager: $appManager))

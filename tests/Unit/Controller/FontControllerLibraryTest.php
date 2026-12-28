@@ -59,12 +59,12 @@ class FontControllerLibraryTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(originalClassName: FontService::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$this->service = $this->createMock(type: FontService::class);
+		$this->request = $this->createMock(type: IRequest::class);
+		$l = $this->createMock(type: IL10N::class);
 		$l->method('t')->willReturnCallback(fn (string $text) => $text);
 
-		$this->controller = new FontController(appName: 'thematiq', request: $this->request, service: $this->service, l: $l, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$this->controller = new FontController(appName: 'thematiq', request: $this->request, service: $this->service, l: $l, logger: $this->createMock(type: LoggerInterface::class));
 	}//end setUp()
 
 	/**

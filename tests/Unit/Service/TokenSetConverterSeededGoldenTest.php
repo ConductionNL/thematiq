@@ -210,15 +210,15 @@ class TokenSetConverterSeededGoldenTest extends TestCase {
 	 * @return string
 	 */
 	private function convertCase(string $appPath, string $content, string $slug): string {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($appPath);
 		$converter = new TokenSetConverterService(
 			appManager: $appManager,
 			cssParser: new CssParserService(),
 			contrast: new ContrastService(),
 			dtcgMapper: new DesignTokensMapper(),
-			fonts: $this->createMock(originalClassName: FontService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			fonts: $this->createMock(type: FontService::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		try {

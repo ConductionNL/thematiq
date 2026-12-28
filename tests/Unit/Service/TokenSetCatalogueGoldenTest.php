@@ -306,27 +306,27 @@ class TokenSetCatalogueGoldenTest extends TestCase {
 	 * @return TokenSetService
 	 */
 	private function service(array $app, array &$calls): TokenSetService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 		$appManager->method('getAppVersion')->willReturn('1.0.0');
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static fn (string $appId, string $key, $default = '') => ($app[$key] ?? $default)
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			static function (...$arguments) use (&$calls): void {
 				$calls[] = ['warning', $arguments[0]];
 			}
 		);
 
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
-		$cacheFactory->method('createLocal')->willReturn($this->createMock(originalClassName: ICache::class));
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
+		$cacheFactory->method('createLocal')->willReturn($this->createMock(type: ICache::class));
 
-		$audit = $this->createMock(originalClassName: ShippedTokenSetAuditService::class);
+		$audit = $this->createMock(type: ShippedTokenSetAuditService::class);
 		$audit->method('warningsFor')->willReturnCallback(
 			static function (string $appPath, string $id, string $designSystem, array $theming): array {
 				if (strlen($id) % 3 === 0) {
@@ -336,11 +336,11 @@ class TokenSetCatalogueGoldenTest extends TestCase {
 				return [['contrast' => $id . '@' . $designSystem, 'theming' => $theming]];
 			}
 		);
-		$vocabulary = $this->createMock(originalClassName: TokenSetVocabularyAuditService::class);
+		$vocabulary = $this->createMock(type: TokenSetVocabularyAuditService::class);
 		$vocabulary->method('warningsFor')->willReturnCallback(
 			static fn (string $appPath, string $id, array $meta): array => array_fill(0, (int)isset($meta['upstreamRef']), ['vocabulary' => $id])
 		);
-		$fonts = $this->createMock(originalClassName: TokenSetFontAuditService::class);
+		$fonts = $this->createMock(type: TokenSetFontAuditService::class);
 		$fonts->method('warningsFor')->willReturnCallback(
 			static fn (string $appPath, string $id, array $meta): array => array_fill(0, (int)isset($meta['description']), ['font' => $id])
 		);

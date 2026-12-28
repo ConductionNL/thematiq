@@ -58,7 +58,7 @@ class FontServiceLibraryTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->appConfig[$key] ?? $default)
 		);
@@ -68,7 +68,7 @@ class FontServiceLibraryTest extends TestCase {
 			}
 		);
 
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(type: IURLGenerator::class);
 		$urlGenerator->method('linkToRoute')->willReturnCallback(
 			fn (string $route, array $args = []) => '/apps/thematiq/fonts/' . ($args['id'] ?? '') . '.woff2'
 		);
@@ -77,7 +77,7 @@ class FontServiceLibraryTest extends TestCase {
 		);
 
 		$this->service = new FontService(
-			appData: $this->createMock(originalClassName: IAppData::class),
+			appData: $this->createMock(type: IAppData::class),
 			config: $config,
 			urlGenerator: $urlGenerator,
 			validator: new FontValidator(),

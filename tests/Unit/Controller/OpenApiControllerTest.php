@@ -52,11 +52,11 @@ class OpenApiControllerTest extends TestCase {
 	 * @return OpenApiController The controller.
 	 */
 	private function controller(string $appPath, string $version = '9.8.7'): OpenApiController {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($appPath);
 		$appManager->method('getAppVersion')->willReturn($version);
 
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturnCallback(fn (string $key): mixed => $this->cached[$key] ?? null);
 		$cache->method('set')->willReturnCallback(
 			function (string $key, mixed $value): bool {
@@ -64,11 +64,11 @@ class OpenApiControllerTest extends TestCase {
 				return true;
 			}
 		);
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
 		$cacheFactory->method('createLocal')->willReturn($cache);
 
 		return new OpenApiController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			appManager: $appManager,
 			cacheFactory: $cacheFactory
 		);

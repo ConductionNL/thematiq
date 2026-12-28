@@ -123,7 +123,7 @@ class AdminFormGoldenTest extends TestCase {
 		}
 
 		$environment = ['', ' Test ', 'production'][$random->getInt(0, 2)];
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValueString')->willReturnCallback(
 			static fn (string $key, string $default = '') => (match ($key === 'thematiq.environment') {
 				true => $environment, default => $default
@@ -133,26 +133,26 @@ class AdminFormGoldenTest extends TestCase {
 			static fn (string $app, string $key, $default = '') => ($values[$key] ?? $default)
 		);
 
-		$tokenSetService = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSetService = $this->createMock(type: TokenSetService::class);
 		$tokenSetService->method('getAvailableTokenSets')->willReturn(self::TOKEN_SETS);
 		$tokenSetService->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 
-		$email = $this->createMock(originalClassName: EmailThemingService::class);
+		$email = $this->createMock(type: EmailThemingService::class);
 		$email->method('getState')->willReturn(['state' => ['enabled', 'disabled'][$random->getInt(0, 1)]]);
 		$email->method('getFooterConfig')->willReturn(['orgName' => 'Zuid', 'accessibilityUrl' => '', 'privacyUrl' => '']);
 
 		$preview = [null, ['tokenSet' => 'lasuite'], ['tokenSet' => 'gone']][$random->getInt(0, 2)];
-		$previewService = $this->createMock(originalClassName: ThemePreviewService::class);
+		$previewService = $this->createMock(type: ThemePreviewService::class);
 		$previewService->method('getActivePreview')->willReturn($preview);
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 		if ($random->getInt(0, 4) !== 0) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn('admin');
 			$userSession->method('getUser')->willReturn($user);
 		}
 
-		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystems = $this->createMock(type: DesignSystemService::class);
 		$packs = [['remixicon'], ['lucide', 'remixicon'], []][$random->getInt(0, 2)];
 		$designSystems->method('resolveActiveIconPacks')->willReturnCallback(
 			static fn (string $tokenSetId): array => match ($tokenSetId === 'lasuite') {
@@ -168,17 +168,17 @@ class AdminFormGoldenTest extends TestCase {
 		);
 
 		$published = [];
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createMock(type: IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(
 			static function (string $key, $value) use (&$published): void {
 				$published[] = [$key, $value];
 			}
 		);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturn(['1', null, '0'][$random->getInt(0, 2)]);
 
-		$playground = $this->createMock(originalClassName: PlaygroundStateService::class);
+		$playground = $this->createMock(type: PlaygroundStateService::class);
 		$playground->method('getInitialState')->willReturnCallback(
 			static fn (string $tokenSetId): array => ['playgroundSet' => $tokenSetId, 'playgroundVersion' => 34]
 		);

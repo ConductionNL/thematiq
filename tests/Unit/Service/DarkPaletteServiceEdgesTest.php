@@ -78,15 +78,15 @@ class DarkPaletteServiceEdgesTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
-		$this->store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$this->store = $this->createMock(type: RuntimeFileStore::class);
 
 		$this->service = new DarkPaletteService(
 			contrast: new ContrastService(),
 			parser: new CssParserService(),
 			appManager: $appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			store: $this->store
 		);
 	}//end setUp()
@@ -145,12 +145,12 @@ class DarkPaletteServiceEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testASnappedForegroundIsLoggedWithItsThresholdOriginalAndChoice(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->callback(callback: static fn (string $message): bool => str_contains($message, 'snapped')),
 			['threshold' => 4.5, 'original' => '#808080', 'chosen' => '#111111']
 		);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 		$service = new DarkPaletteService(
 			contrast: new ContrastService(),
@@ -213,14 +213,14 @@ class DarkPaletteServiceEdgesTest extends TestCase {
 	 * @return DarkPaletteService
 	 */
 	private function serviceAt(string $appDir): DarkPaletteService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($appDir);
 
 		return new DarkPaletteService(
 			contrast: new ContrastService(),
 			parser: new CssParserService(),
 			appManager: $appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			store: $this->store
 		);
 	}//end serviceAt()

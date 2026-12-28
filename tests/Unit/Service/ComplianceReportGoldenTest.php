@@ -229,14 +229,14 @@ class ComplianceReportGoldenTest extends TestCase {
 	 * @return ComplianceReportService
 	 */
 	private function service(array $meta, array $overrides): ComplianceReportService {
-		$overridesService = $this->createMock(originalClassName: CustomOverridesService::class);
+		$overridesService = $this->createMock(type: CustomOverridesService::class);
 		$overridesService->method('read')->willReturn($overrides);
-		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystems = $this->createMock(type: DesignSystemService::class);
 		$designSystems->method('getTokenSetMeta')->willReturn($meta);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->directory);
 		$appManager->method('getAppVersion')->willReturn('0.0.0');
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturn('golden');
 		$config->method('getSystemValue')->willReturn('');
 
@@ -245,13 +245,13 @@ class ComplianceReportGoldenTest extends TestCase {
 			theme: new ThemeSelectionSources(
 				overrides: $overridesService,
 				designSystems: $designSystems,
-				customSets: $this->createMock(originalClassName: CustomTokenSetService::class)
+				customSets: $this->createMock(type: CustomTokenSetService::class)
 			),
 			instance: new InstanceReportContext(
 				appManager: $appManager,
 				config: $config,
-				urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-				timeFactory: $this->createMock(originalClassName: ITimeFactory::class)
+				urlGenerator: $this->createMock(type: IURLGenerator::class),
+				timeFactory: $this->createMock(type: ITimeFactory::class)
 			)
 		);
 	}//end service()

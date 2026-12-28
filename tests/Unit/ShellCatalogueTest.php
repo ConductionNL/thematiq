@@ -132,7 +132,7 @@ class ShellCatalogueTest extends TestCase {
 
 		$this->assertSame(expected: ['version', 'generated_from', 'sets', 'fonts'], actual: array_keys($catalogue));
 		$this->assertSame(expected: 1, actual: $catalogue['version']);
-		$this->assertGreaterThan(expected: 60, actual: count($shipped));
+		$this->assertGreaterThan(minimum: 60, actual: count($shipped));
 		$this->assertSame(expected: $shipped, actual: array_column($catalogue['sets'], 'id'));
 
 		foreach ($catalogue['sets'] as $set) {
@@ -218,7 +218,7 @@ class ShellCatalogueTest extends TestCase {
 			$this->assertSame(expected: $set['tokens']['font-family'], actual: $set['dark']['tokens']['font-family'], message: $id);
 		}
 
-		$this->assertGreaterThan(expected: 60, actual: $with);
+		$this->assertGreaterThan(minimum: 60, actual: $with);
 		$this->assertArrayNotHasKey(key: 'dark', array: $sets['nextcloud'], message: 'the stock set ships no dark variant: Nextcloud brings its own');
 
 		// The values are the committed dark file's own.
@@ -272,7 +272,7 @@ class ShellCatalogueTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 300, actual: $checked);
+		$this->assertGreaterThan(minimum: 300, actual: $checked);
 		$this->assertSame(expected: [], actual: $failures);
 
 		// A set without a page background of its own: Nextcloud's dark page.
@@ -334,7 +334,7 @@ class ShellCatalogueTest extends TestCase {
 			$this->assertNotSame(expected: '', actual: (string)$set['logo']['basis'], message: $id);
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $true);
+		$this->assertGreaterThan(minimum: 0, actual: $true);
 
 		// A made-up municipality, a stand-in we drew, and our own brand.
 		$this->assertTrue(condition: $sets['zuiddrecht']['logo']['redistributable']);

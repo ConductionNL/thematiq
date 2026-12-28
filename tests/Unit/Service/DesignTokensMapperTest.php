@@ -534,7 +534,7 @@ class DesignTokensMapperTest extends TestCase {
 		$result = $this->mapper->map(document: $document);
 
 		$this->assertSame(expected: '#154273', actual: $result['declarations']['--nldesign-color-primary']);
-		$this->assertGreaterThanOrEqual(expected: 1, actual: $result['imported']);
+		$this->assertGreaterThanOrEqual(minimum: 1, actual: $result['imported']);
 	}//end testTransitiveAliasChainResolvesToConcreteValue()
 
 	/**
@@ -733,7 +733,7 @@ class DesignTokensMapperTest extends TestCase {
 		$result = $this->mapper->map(document: $document);
 
 		$this->assertSame(expected: 'hsl(211 60% 35%)', actual: $result['declarations']['--nldesign-color-primary']);
-		$this->assertGreaterThanOrEqual(expected: 1, actual: $result['imported']);
+		$this->assertGreaterThanOrEqual(minimum: 1, actual: $result['imported']);
 		$this->assertSame(expected: [], actual: $result['errors']);
 		$this->assertAccountingInvariant(document: $document, result: $result, message: 'real utrecht excerpt');
 	}//end testRealUtrechtExcerptAccountsForEveryLeaf()

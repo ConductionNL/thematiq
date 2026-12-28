@@ -60,7 +60,7 @@ class ContrastServiceEvaluateTest extends TestCase {
 		$this->assertSame(expected: 'AA', actual: $results[0]['level']);
 		$this->assertTrue(condition: $results[0]['pass']);
 		$this->assertArrayNotHasKey(key: 'unevaluated', array: $results[0]);
-		$this->assertGreaterThanOrEqual(expected: 4.5, actual: $results[0]['ratio']);
+		$this->assertGreaterThanOrEqual(minimum: 4.5, actual: $results[0]['ratio']);
 	}//end testCompliantTextCandidatePasses()
 
 	/**
@@ -78,7 +78,7 @@ class ContrastServiceEvaluateTest extends TestCase {
 		);
 
 		$this->assertFalse(condition: $results[0]['pass']);
-		$this->assertLessThan(expected: 4.5, actual: $results[0]['ratio']);
+		$this->assertLessThan(maximum: 4.5, actual: $results[0]['ratio']);
 	}//end testNonCompliantTextCandidateFails()
 
 	/**

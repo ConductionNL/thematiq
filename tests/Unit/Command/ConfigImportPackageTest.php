@@ -32,15 +32,15 @@ class ConfigImportPackageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPackageIsImportedThroughThePackageService(): void {
-		$service = $this->createMock(originalClassName: ConfigBundleService::class);
+		$service = $this->createMock(type: ConfigBundleService::class);
 		$service->expects($this->never())->method('import');
-		$packages = $this->createMock(originalClassName: BrandingPackageService::class);
+		$packages = $this->createMock(type: BrandingPackageService::class);
 		$packages->method('isPackage')->with('/tmp/pkg')->willReturn(true);
 		$packages->expects($this->once())->method('import')->with('/tmp/pkg', true)->willReturn(
 			['valid' => true, 'dryRun' => true, 'sections' => ['fonts' => ['count' => 1]]]
 		);
 
-		$tester = new CommandTester(new ConfigImport(service: $service, packages: $packages, audit: $this->createMock(originalClassName: ThemingAuditServiceInterface::class)));
+		$tester = new CommandTester(new ConfigImport(service: $service, packages: $packages, audit: $this->createMock(type: ThemingAuditServiceInterface::class)));
 
 		$this->assertSame(expected: Command::SUCCESS, actual: $tester->execute(['file' => '/tmp/pkg', '--dry-run' => true]));
 		$this->assertSame(
@@ -55,12 +55,12 @@ class ConfigImportPackageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnInvalidPackageListsItsErrors(): void {
-		$packages = $this->createMock(originalClassName: BrandingPackageService::class);
+		$packages = $this->createMock(type: BrandingPackageService::class);
 		$packages->method('isPackage')->willReturn(true);
 		$packages->method('import')->with('/tmp/pkg', false)->willReturn(['valid' => false, 'errors' => [[]]]);
 
 		$tester = new CommandTester(
-			new ConfigImport(service: $this->createMock(originalClassName: ConfigBundleService::class), packages: $packages, audit: $this->createMock(originalClassName: ThemingAuditServiceInterface::class))
+			new ConfigImport(service: $this->createMock(type: ConfigBundleService::class), packages: $packages, audit: $this->createMock(type: ThemingAuditServiceInterface::class))
 		);
 
 		$this->assertSame(expected: Command::FAILURE, actual: $tester->execute(['file' => '/tmp/pkg']));

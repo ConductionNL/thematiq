@@ -94,7 +94,7 @@ class UpstreamFreshnessRunGoldenTest extends TestCase {
 			$app['upstream_manifest_url'] = ['https://mirror.example/no-marker', 'https://api.example/repos/o/t/commits/main'][$random->getInt(0, 1)];
 		}
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static fn (string $appId, string $key, $default = '') => ($app[$key] ?? $default)
 		);
@@ -112,7 +112,7 @@ class UpstreamFreshnessRunGoldenTest extends TestCase {
 		);
 		$compare = $this->compareOutcome(random: $random);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->method('get')->willReturnCallback(
 			static function (string $uri, array $options = []) use (&$calls, $manifest, $compare): IResponse {
 				$calls[] = ['get', $uri, $options];
@@ -127,7 +127,7 @@ class UpstreamFreshnessRunGoldenTest extends TestCase {
 				return $compare;
 			}
 		);
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(type: IClientService::class);
 		$clientService->method('newClient')->willReturn($client);
 
 		$sets = [];
@@ -136,10 +136,10 @@ class UpstreamFreshnessRunGoldenTest extends TestCase {
 			$sets[] = ['id' => $id, 'name' => 'Set ' . $id, 'upstreamRef' => $ref, 'upstreamVersion' => ['1.0', null][$random->getInt(0, 1)]];
 		}
 
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('getAvailableTokenSets')->willReturn($sets);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(
 			static function (...$arguments) use (&$calls): void {
 				$calls[] = ['info', $arguments[0]];
@@ -209,7 +209,7 @@ class UpstreamFreshnessRunGoldenTest extends TestCase {
 	 * @return IResponse
 	 */
 	private function response(int $status, string $body, string $etag): IResponse {
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(type: IResponse::class);
 		$response->method('getStatusCode')->willReturn($status);
 		$response->method('getBody')->willReturn($body);
 		$response->method('getHeader')->willReturnCallback(static fn (string $key): string => (['ETag' => $etag][$key] ?? ''));

@@ -109,9 +109,9 @@ class ThemingServiceTest extends TestCase {
 		mkdir($this->appDir . '/img/backgrounds', 0777, true);
 		file_put_contents($this->appDir . '/img/logos/present.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
 
-		$this->imageManager = $this->createMock(originalClassName: ImageManager::class);
-		$this->themingDefaults = $this->createMock(originalClassName: ThemingDefaults::class);
-		$this->favicons = $this->createMock(originalClassName: FaviconRasteriser::class);
+		$this->imageManager = $this->createMock(type: ImageManager::class);
+		$this->themingDefaults = $this->createMock(type: ThemingDefaults::class);
+		$this->favicons = $this->createMock(type: FaviconRasteriser::class);
 		$this->favicons->method('rasterPath')->willReturnArgument(0);
 		$this->service = $this->serviceWith(favicons: $this->favicons);
 	}//end setUp()
@@ -622,7 +622,7 @@ class ThemingServiceTest extends TestCase {
 	public function testTheFaviconReachesCoreAsTheRasterisedFile(): void {
 		$svg = $this->appDir . '/img/logos/present.svg';
 		$png = $this->appDir . '/favicon.png';
-		$favicons = $this->createMock(originalClassName: FaviconRasteriser::class);
+		$favicons = $this->createMock(type: FaviconRasteriser::class);
 		$favicons->expects($this->once())->method('rasterPath')->with($svg)->willReturn($png);
 		$handed = [];
 		$this->imageManager->method('updateImage')->willReturnCallback(
@@ -649,7 +649,7 @@ class ThemingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFaviconThatCannotBeRenderedIsLeftToCore(): void {
-		$favicons = $this->createMock(originalClassName: FaviconRasteriser::class);
+		$favicons = $this->createMock(type: FaviconRasteriser::class);
 		$favicons->method('rasterPath')->willReturn(null);
 		$keys = [];
 		$this->imageManager->method('updateImage')->willReturnCallback(
@@ -676,7 +676,7 @@ class ThemingServiceTest extends TestCase {
 	 * @return ThemingService The service.
 	 */
 	private function serviceWith(FaviconRasteriser $favicons): ThemingService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 
 		return new ThemingService(
@@ -685,8 +685,8 @@ class ThemingServiceTest extends TestCase {
 			files: new RuntimeFileLocator(
 				appManager: $appManager,
 				store: new DirectoryRuntimeFileStore(root: $this->appDir . '/.store'),
-				urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-				tempManager: $this->createMock(originalClassName: ITempManager::class)
+				urlGenerator: $this->createMock(type: IURLGenerator::class),
+				tempManager: $this->createMock(type: ITempManager::class)
 			),
 			favicons: $favicons
 		);

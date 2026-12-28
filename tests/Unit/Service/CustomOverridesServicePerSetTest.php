@@ -74,10 +74,10 @@ class CustomOverridesServicePerSetTest extends TestCase {
 			)
 		);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->values[$key] ?? $default)
 		);
@@ -87,7 +87,7 @@ class CustomOverridesServicePerSetTest extends TestCase {
 			contrast: new ContrastService(),
 			parser: $parser,
 			appManager: $appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$this->service = new CustomOverridesService(
@@ -267,9 +267,9 @@ class CustomOverridesServicePerSetTest extends TestCase {
 	 * @return void
 	 */
 	public function testOverridesLiveInTheFileAndNeverInAppConfig(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => (match ($key === 'token_set') {
 				true => 'amsterdam', default => $default
@@ -286,7 +286,7 @@ class CustomOverridesServicePerSetTest extends TestCase {
 					contrast: new ContrastService(),
 					parser: $parser,
 					appManager: $appManager,
-					logger: $this->createMock(originalClassName: LoggerInterface::class)
+					logger: $this->createMock(type: LoggerInterface::class)
 				)
 			),
 			setContext: new OverridesSetContext(
@@ -332,7 +332,7 @@ class CustomOverridesServicePerSetTest extends TestCase {
 	 */
 	public function testWithoutTheSetLookupOnlyOverridesGetADarkValue(): void {
 		$parser = new CssParserService();
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 		$service = new CustomOverridesService(
 			storage: new OverridesStorage(
@@ -342,7 +342,7 @@ class CustomOverridesServicePerSetTest extends TestCase {
 					contrast: new ContrastService(),
 					parser: $parser,
 					appManager: $appManager,
-					logger: $this->createMock(originalClassName: LoggerInterface::class)
+					logger: $this->createMock(type: LoggerInterface::class)
 				)
 			)
 		);

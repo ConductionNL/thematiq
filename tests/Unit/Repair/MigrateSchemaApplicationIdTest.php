@@ -52,12 +52,12 @@ final class MigrateSchemaApplicationIdTest extends TestCase {
 	 */
 	private function db(array $underNew, array $underOld, array &$written = []) {
 		$mk = function (array $slugs) {
-			$r = $this->createMock(originalClassName: IResult::class);
+			$r = $this->createMock(type: IResult::class);
 			$r->method('fetchAll')->willReturn(array_map(static fn (string $s): array => ['slug' => $s], $slugs));
 			return $r;
 		};
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('executeQuery')->willReturnOnConsecutiveCalls($mk($underNew), $mk($underOld));
 		$db->method('executeStatement')->willReturnCallback(
 			function (string $sql, array $params) use (&$written): int {
@@ -78,9 +78,9 @@ final class MigrateSchemaApplicationIdTest extends TestCase {
 		$written = [];
 		$db = $this->db(underNew: [], underOld: ['case', 'task'], written: $written);
 
-		$step = new MigrateSchemaApplicationId(db: $db, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$step = new MigrateSchemaApplicationId(db: $db, logger: $this->createMock(type: LoggerInterface::class));
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects(self::once())->method('info')->with(self::stringContains(string: '2 schema(s) moved'));
 
 		$step->run($output);
@@ -105,12 +105,12 @@ final class MigrateSchemaApplicationIdTest extends TestCase {
 		$written = [];
 		$db = $this->db(underNew: ['case'], underOld: ['case', 'task'], written: $written);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(self::stringContains(string: 'refusing to create a duplicate'));
 
 		$step = new MigrateSchemaApplicationId(db: $db, logger: $logger);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects(self::once())->method('info')->with(self::stringContains(string: '1 schema(s) moved to thematiq, 1 refused'));
 
 		$step->run($output);
@@ -131,8 +131,8 @@ final class MigrateSchemaApplicationIdTest extends TestCase {
 		$written = [];
 		$db = $this->db(underNew: ['Case'], underOld: ['case'], written: $written);
 
-		$step = new MigrateSchemaApplicationId(db: $db, logger: $this->createMock(originalClassName: LoggerInterface::class));
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step = new MigrateSchemaApplicationId(db: $db, logger: $this->createMock(type: LoggerInterface::class));
+		$step->run($this->createMock(type: IOutput::class));
 
 		self::assertSame(expected: [], actual: $written);
 
@@ -148,9 +148,9 @@ final class MigrateSchemaApplicationIdTest extends TestCase {
 		$db = $this->db(underNew: [], underOld: [], written: $written);
 		$db->expects(self::never())->method('executeStatement');
 
-		$step = new MigrateSchemaApplicationId(db: $db, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$step = new MigrateSchemaApplicationId(db: $db, logger: $this->createMock(type: LoggerInterface::class));
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects(self::once())->method('info')->with(self::stringContains(string: 'nothing to do'));
 
 		$step->run($output);
@@ -167,16 +167,16 @@ final class MigrateSchemaApplicationIdTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReadIsNotTreatedAsAnEmptyResult(): void {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('executeQuery')->willThrowException(new \OCP\DB\Exception('read failed'));
 		$db->expects(self::never())->method('executeStatement');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(self::stringContains(string: 'could not read schemas'));
 
 		$step = new MigrateSchemaApplicationId(db: $db, logger: $logger);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects(self::once())->method('info')->with(self::stringContains(string: 'nothing done'));
 
 		$step->run($output);
@@ -190,20 +190,20 @@ final class MigrateSchemaApplicationIdTest extends TestCase {
 	 */
 	public function testAFailingUpdateIsLoggedNotThrown(): void {
 		$mk = function (array $slugs) {
-			$r = $this->createMock(originalClassName: IResult::class);
+			$r = $this->createMock(type: IResult::class);
 			$r->method('fetchAll')->willReturn(array_map(static fn (string $s): array => ['slug' => $s], $slugs));
 			return $r;
 		};
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('executeQuery')->willReturnOnConsecutiveCalls($mk([]), $mk(['case']));
 		$db->method('executeStatement')->willThrowException(new \OCP\DB\Exception('write refused'));
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(self::stringContains(string: 'could not move schema'));
 
 		$step = new MigrateSchemaApplicationId(db: $db, logger: $logger);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects(self::once())->method('info')->with(self::stringContains(string: '0 schema(s) moved'));
 
 		$step->run($output);
@@ -223,8 +223,8 @@ final class MigrateSchemaApplicationIdTest extends TestCase {
 			condition: (new ReflectionClass(MigrateSchemaApplicationId::class))->implementsInterface(IRepairStep::class)
 		);
 		self::assertNotSame(expected: '', actual: (new MigrateSchemaApplicationId(
-			db: $this->createMock(originalClassName: IDBConnection::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			db: $this->createMock(type: IDBConnection::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		))->getName());
 
 	}//end testShippedIdsAreWellFormed()
@@ -234,10 +234,10 @@ final class MigrateSchemaApplicationIdTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReadOfTheOldAppIdMovesNothing(): void {
-		$first = $this->createMock(originalClassName: IResult::class);
+		$first = $this->createMock(type: IResult::class);
 		$first->method('fetchAll')->willReturn([['slug' => 'taken']]);
 		$calls = 0;
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->expects(self::exactly(2))->method('executeQuery')->willReturnCallback(
 			function (string $sql, array $params) use (&$calls, $first) {
 				$calls++;
@@ -250,13 +250,13 @@ final class MigrateSchemaApplicationIdTest extends TestCase {
 		);
 		$db->expects(self::never())->method('executeStatement');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(
 			'MigrateSchemaApplicationId: could not read schemas on the old application id; skipping.',
 			['exception' => 'old read failed']
 		);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects(self::once())->method('info')->with(self::stringContains(string: 'nothing to do'));
 
 		(new MigrateSchemaApplicationId(db: $db, logger: $logger))->run($output);

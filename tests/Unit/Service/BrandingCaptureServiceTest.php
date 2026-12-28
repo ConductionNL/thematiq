@@ -72,7 +72,7 @@ class BrandingCaptureServiceTest extends TestCase {
 		$this->appDir = sys_get_temp_dir() . '/thematiq-capture-test-' . uniqid();
 		mkdir($this->appDir, 0777, true);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = ''): string => ($this->values[$app . '/' . $key] ?? (string)$default)
 		);
@@ -82,7 +82,7 @@ class BrandingCaptureServiceTest extends TestCase {
 			}
 		);
 
-		$this->imageManager = $this->createMock(originalClassName: ImageManager::class);
+		$this->imageManager = $this->createMock(type: ImageManager::class);
 
 		// The store keeps names exactly as the app-relative paths they replace,
 		// so the files this test inspects sit where they always did.
@@ -147,7 +147,7 @@ class BrandingCaptureServiceTest extends TestCase {
 		);
 		$this->imageManager->method('getImage')->willReturnCallback(
 			function (string $key) use ($images): ISimpleFile {
-				$file = $this->createMock(originalClassName: ISimpleFile::class);
+				$file = $this->createMock(type: ISimpleFile::class);
 				$file->method('getContent')->willReturn($images[$key]['contents']);
 				return $file;
 			}
