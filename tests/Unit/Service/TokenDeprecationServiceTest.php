@@ -66,12 +66,12 @@ final class TokenDeprecationServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->stored = [];
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->stored[$key] ?? $default));
 		$config->method('setAppValue')->willReturnCallback(function (string $app, string $key, $value): void {
 			$this->stored[$key] = (string)$value;
 		});
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 		$records = new DeprecationRecords(config: $config);
 		$this->ownTokens = new OwnTokenService(config: $config, values: new TokenValueValidator(), records: $records);
@@ -371,9 +371,9 @@ final class TokenDeprecationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testIsKnownNameWithoutDefaultsFile(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(sys_get_temp_dir() . '/thematiq-no-such-app-' . uniqid());
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->stored[$key] ?? $default));
 		$records = new DeprecationRecords(config: $config);
 		$service = new TokenDeprecationService(

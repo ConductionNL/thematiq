@@ -47,7 +47,7 @@ final class WalkthroughPreferencesTest extends TestCase {
 	 * @return WalkthroughPreferences
 	 */
 	private function preferences(string $installed = '1.2.49'): WalkthroughPreferences {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			fn (string $uid, string $app, string $key, $default = '') => ($this->stored[$uid . '/' . $key] ?? $default)
 		);
@@ -58,7 +58,7 @@ final class WalkthroughPreferencesTest extends TestCase {
 		$config->method('deleteUserValue')->willReturnCallback(function (string $uid, string $app, string $key): void {
 			unset($this->stored[$uid . '/' . $key]);
 		});
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getAppVersion')->willReturn($installed);
 
 		return new WalkthroughPreferences(config: $config, appManager: $apps);

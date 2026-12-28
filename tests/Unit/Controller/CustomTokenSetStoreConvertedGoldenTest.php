@@ -37,6 +37,8 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IConfig;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
@@ -52,14 +54,13 @@ use RuntimeException;
  * a dark-value pin that throws; served CSS present or not. Records the response and every
  * collaborator call (only the arguments passed, by name), case by case.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Controller\CustomTokenSetController
- * @uses   \OCA\Thematiq\Service\CustomSetRecords
- * @uses   \OCA\Thematiq\Service\CustomSetSources
- * @uses   \OCA\Thematiq\Service\CustomSetUploadPipeline
- * @uses   \OCA\Thematiq\Service\CustomTokenSetValidator
- * @uses   \OCA\Thematiq\Service\NewCustomTokenSet
  */
+#[CoversClass(\OCA\Thematiq\Controller\CustomTokenSetController::class)]
+#[UsesClass(\OCA\Thematiq\Service\CustomSetRecords::class)]
+#[UsesClass(\OCA\Thematiq\Service\CustomSetSources::class)]
+#[UsesClass(\OCA\Thematiq\Service\CustomSetUploadPipeline::class)]
+#[UsesClass(\OCA\Thematiq\Service\CustomTokenSetValidator::class)]
+#[UsesClass(\OCA\Thematiq\Service\NewCustomTokenSet::class)]
 class CustomTokenSetStoreConvertedGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/custom-token-set-store-converted.golden.json';
@@ -118,7 +119,7 @@ class CustomTokenSetStoreConvertedGoldenTest extends TestCase {
 	private function runCase(Randomizer $random, ?array $parsed = null): string {
 		$this->calls = [];
 		$description = ['  Beschrijving ', '', null][$random->getInt(0, 2)];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			function (string $key, $default = null) use ($description) {
 				$this->calls[] = ['IRequest::getParam', $key, $default];
@@ -145,11 +146,11 @@ class CustomTokenSetStoreConvertedGoldenTest extends TestCase {
 			records: new CustomSetRecords(
 				l: $this->l10n(),
 				auditService: $this->recorder(class: ThemingAuditService::class, methods: ['log' => null]),
-				config: $this->createMock(originalClassName: IConfig::class),
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				config: $this->createMock(type: IConfig::class),
+				themingService: $this->createMock(type: ThemingService::class)
 			),
 			sources: new CustomSetSources(
-				designSystems: $this->createMock(originalClassName: DesignSystemService::class)
+				designSystems: $this->createMock(type: DesignSystemService::class)
 			)
 		);
 
@@ -313,7 +314,7 @@ class CustomTokenSetStoreConvertedGoldenTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, $parameters = []): string => vsprintf($text, (array)$parameters)
 		);
@@ -330,7 +331,7 @@ class CustomTokenSetStoreConvertedGoldenTest extends TestCase {
 	 * @return MockObject
 	 */
 	private function recorder(string $class, array $methods): MockObject {
-		$double = $this->createMock(originalClassName: $class);
+		$double = $this->createMock(type: $class);
 		foreach ($methods as $method => $value) {
 			$double->method($method)->willReturnCallback(
 				function (...$arguments) use ($class, $method, $value) {

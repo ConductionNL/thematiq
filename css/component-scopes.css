@@ -1354,6 +1354,17 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 	}
 }
 
+/* `--thematiq-app-tile-fills-cell: 1`: an app tile fills its launchpad cell
+ * with the launcher tiles' shape, instead of a square of the cell's short side.
+ * Board LpDepartment: in 101 by 120 cells the app tile stood 20px shorter. */
+@container style(--thematiq-app-tile-fills-cell: 1) {
+	:root #launchpad-app .launchpad-widget .cn-app-tile-widget > .cn-app-tile {
+		width: 100%;
+		height: 100%;
+		aspect-ratio: auto;
+	}
+}
+
 /* `--thematiq-search-square: 1`: the top bar's search field has square corners. */
 @container style(--thematiq-search-square: 1) {
 	:root
@@ -1361,5 +1372,27 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 		#header:not(#x)
 		:is(.unified-search-input__button, .unified-search-input__field) {
 		border-radius: 0 !important;
+	}
+}
+
+/* `--thematiq-widget-header-flat: 1`: a widget's title row sits on the card
+ * without a fill of its own, inset by --thematiq-widget-header-pad-top,
+ * -pad-inline and -pad-bottom (20px 22px 8px by default). A placement that
+ * sets --cn-widget-header-pad-top or --cn-widget-header-gap through its
+ * styleConfig.cssVars keeps that choice. Without the flag the card keeps the
+ * library's header. A set's own, more specific header rules (a borderless
+ * card, a launchpad table card) still win. */
+@container style(--thematiq-widget-header-flat: 1) {
+	:is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
+		padding: var(
+				--cn-widget-header-pad-top,
+				var(--thematiq-widget-header-pad-top, 20px)
+			)
+			var(--thematiq-widget-header-pad-inline, 22px)
+			var(
+				--cn-widget-header-gap,
+				var(--thematiq-widget-header-pad-bottom, 8px)
+			) !important;
+		background: transparent !important;
 	}
 }

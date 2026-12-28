@@ -105,6 +105,8 @@ function buildDom() {
 				<option value="epe" data-design-system="nldesign">Gemeente Epe</option>
 			</select>
 			<span id="nldesign-design-system-badge"></span>
+			<a id="nldesign-token-reference-link"></a>
+			<a id="nldesign-token-reference-download"></a>
 		</div>
 		<div class="nldesign-preview" id="nldesign-preview"></div>
 	`
@@ -171,5 +173,23 @@ describe('admin.js: the dropdown while the apply dialog is open', () => {
 
 		expect(select.value).toBe('epe')
 		expect(select.dataset.previousValue).toBe('epe')
+	})
+
+	it('points the token reference links at the confirmed set', async () => {
+		const { overlay } = await openApplyDialog()
+		const view = document.getElementById('nldesign-token-reference-link')
+		expect(view.getAttribute('href')).toContain('/token-sets/nextcloud/')
+
+		overlay
+			.querySelector('.nldesign-dialog-confirm')
+			.dispatchEvent(new window.Event('click', { bubbles: true }))
+		await flush(20)
+
+		expect(view.getAttribute('href')).toContain('/token-sets/epe/reference')
+		expect(
+			document
+				.getElementById('nldesign-token-reference-download')
+				.getAttribute('href'),
+		).toContain('/token-sets/epe/reference?format=md')
 	})
 })

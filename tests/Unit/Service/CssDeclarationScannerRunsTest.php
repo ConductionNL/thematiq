@@ -23,14 +23,14 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\CssDeclarationScanner;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The scanner copies runs of plain bytes in one go; a run must stop at every
  * byte that changes its state, inside and outside a string.
- *
- * @covers \OCA\Thematiq\Service\CssDeclarationScanner
  */
+#[CoversClass(\OCA\Thematiq\Service\CssDeclarationScanner::class)]
 class CssDeclarationScannerRunsTest extends TestCase {
 
 	/**

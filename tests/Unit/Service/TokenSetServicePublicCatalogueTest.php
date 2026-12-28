@@ -63,7 +63,7 @@ class TokenSetServicePublicCatalogueTest extends TestCase {
 	 */
 	private function sharedCache(): ICache {
 		$store = [];
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturnCallback(
 			static function (string $key) use (&$store) {
 				return ($store[$key] ?? null);
@@ -92,11 +92,11 @@ class TokenSetServicePublicCatalogueTest extends TestCase {
 	public function testWcagLevelMatchesCapabilitiesAndAuditRunsOnce(): void {
 		$appPath = $this->repoRoot();
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($appPath);
 		$appManager->method('getAppVersion')->willReturn('3.4.0');
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static fn (string $appName, string $key, $default = '') => match ($key) {
 				'token_set' => 'rijkshuisstijl',
@@ -105,7 +105,7 @@ class TokenSetServicePublicCatalogueTest extends TestCase {
 		);
 
 		$cache = $this->sharedCache();
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturnCallback(static fn (string $prefix): ICache => $cache);
 
 		// Partial mock: only `auditSet()` is stubbed (a fixed, cheap
@@ -147,7 +147,7 @@ class TokenSetServicePublicCatalogueTest extends TestCase {
 			runtime: new TokenSetRuntime(
 				config: $config,
 				cacheFactory: $cacheFactory,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			),
 			audits: new TokenSetAudits(
 				audit: $auditService,
@@ -155,7 +155,7 @@ class TokenSetServicePublicCatalogueTest extends TestCase {
 			)
 		);
 
-		$designSystemService = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystemService = $this->createMock(type: DesignSystemService::class);
 		$designSystemService->method('getTokenSetMeta')->with('rijkshuisstijl')->willReturn(
 			[
 				'id' => 'rijkshuisstijl',
@@ -164,7 +164,7 @@ class TokenSetServicePublicCatalogueTest extends TestCase {
 			]
 		);
 
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(type: IURLGenerator::class);
 		$urlGenerator->method('imagePath')->willReturn('https://cloud.example/apps/thematiq/img/logos/rijkshuisstijl.svg');
 
 		$capabilities = new Capabilities(
@@ -210,13 +210,13 @@ class TokenSetServicePublicCatalogueTest extends TestCase {
 	 * @return void
 	 */
 	public function testCatalogueEntryShapeIsClosed(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->repoRoot());
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturn('{}');
 
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->sharedCache());
 
 		$auditService = new ShippedTokenSetAuditService(contrast: new ContrastService(), parser: new CssParserService());
@@ -228,7 +228,7 @@ class TokenSetServicePublicCatalogueTest extends TestCase {
 			runtime: new TokenSetRuntime(
 				config: $config,
 				cacheFactory: $cacheFactory,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			),
 			audits: new TokenSetAudits(
 				audit: $auditService,
@@ -259,13 +259,13 @@ class TokenSetServicePublicCatalogueTest extends TestCase {
 	 * @return void
 	 */
 	public function testLogoIsOmittedNotNullWhenAbsent(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->repoRoot());
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturn('{}');
 
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->sharedCache());
 
 		$auditService = new ShippedTokenSetAuditService(contrast: new ContrastService(), parser: new CssParserService());
@@ -277,7 +277,7 @@ class TokenSetServicePublicCatalogueTest extends TestCase {
 			runtime: new TokenSetRuntime(
 				config: $config,
 				cacheFactory: $cacheFactory,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			),
 			audits: new TokenSetAudits(
 				audit: $auditService,

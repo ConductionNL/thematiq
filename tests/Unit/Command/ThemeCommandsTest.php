@@ -85,7 +85,7 @@ class ThemeCommandsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->store = ['token_set' => 'rijkshuisstijl'];
-		$this->config = $this->createMock(originalClassName: IConfig::class);
+		$this->config = $this->createMock(type: IConfig::class);
 		$this->config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, string $default = '') => ($this->store[$key] ?? $default)
 		);
@@ -94,7 +94,7 @@ class ThemeCommandsTest extends TestCase {
 				$this->store[$key] = $value;
 			}
 		);
-		$this->tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$this->tokenSets = $this->createMock(type: TokenSetService::class);
 		$this->tokenSets->method('isValidTokenSet')->willReturnCallback(
 			fn (string $tokenSetId) => in_array($tokenSetId, ['rijkshuisstijl', 'amsterdam', 'custom-gemeente-x'], true)
 		);
@@ -105,8 +105,8 @@ class ThemeCommandsTest extends TestCase {
 				['id' => 'rijkshuisstijl', 'name' => 'Rijkshuisstijl'],
 			]
 		);
-		$this->audit = $this->createMock(originalClassName: ThemingAuditService::class);
-		$this->coreSync = $this->createMock(originalClassName: ScheduledCoreThemingSync::class);
+		$this->audit = $this->createMock(type: ThemingAuditService::class);
+		$this->coreSync = $this->createMock(type: ScheduledCoreThemingSync::class);
 	}//end setUp()
 
 	/**
@@ -153,7 +153,7 @@ class ThemeCommandsTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetPrintsActiveSetAndMappingsInOrder(): void {
-		$groups = $this->createMock(originalClassName: GroupThemingService::class);
+		$groups = $this->createMock(type: GroupThemingService::class);
 		$groups->method('getMapping')->willReturn(
 			[['group' => 'noord', 'tokenSet' => 'amsterdam'], ['group' => 'admin', 'tokenSet' => 'custom-gemeente-x']]
 		);
@@ -172,7 +172,7 @@ class ThemeCommandsTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetSaysNoGroupMappingsWhenEmpty(): void {
-		$groups = $this->createMock(originalClassName: GroupThemingService::class);
+		$groups = $this->createMock(type: GroupThemingService::class);
 		$groups->method('getMapping')->willReturn([]);
 		$active = new ActiveTokenSetService(config: $this->config, tokenSets: $this->tokenSets, auditService: $this->audit);
 		$tester = $this->tester(command: new ThemeGet(active: $active, groups: $groups));

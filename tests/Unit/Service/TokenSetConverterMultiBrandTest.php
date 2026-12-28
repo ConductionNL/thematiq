@@ -59,15 +59,15 @@ final class TokenSetConverterMultiBrandTest extends TestCase {
 	 */
 	private function convertBrand(string $content, string $key): array {
 		$cut = (new MultiBrandSource())->cut(content: $content, key: $key);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 		$result = (new TokenSetConverterService(
 			appManager: $appManager,
 			cssParser: new CssParserService(),
 			contrast: new ContrastService(),
 			dtcgMapper: new DesignTokensMapper(),
-			fonts: $this->createMock(originalClassName: FontService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			fonts: $this->createMock(type: FontService::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		))
 			->convert(content: $cut['content'], slug: 'voorbeeld-' . $key, displayName: 'Voorbeeld ' . $key, options: ['referenceOnlyPaths' => $cut['referenceOnlyPaths']]);
 		$result['declarations'] = (new CssParserService())->parseRootBlock(css: (string)$result['css']);
@@ -139,7 +139,7 @@ final class TokenSetConverterMultiBrandTest extends TestCase {
 		$this->assertStringContainsString(needle: '--voorbeeld-color-primary: #c8102e', haystack: $cut['content']);
 		$this->assertStringNotContainsString(needle: '#154273', haystack: $cut['content']);
 		$this->assertStringNotContainsString(needle: '#5b9bd5', haystack: $cut['content'], message: 'the other brand\'s dark modifier stays out');
-		$this->assertLessThan(expected: strpos($cut['content'], '.zuid-theme'), actual: strpos($cut['content'], ':root'));
+		$this->assertLessThan(maximum: strpos($cut['content'], '.zuid-theme'), actual: strpos($cut['content'], ':root'));
 
 		$values = $this->convertBrand(content: $this->fixture(name: 'two-brand-classes.css'), key: 'zuid')['css'];
 		$this->assertStringContainsString(needle: '#c8102e', haystack: (string)$values);

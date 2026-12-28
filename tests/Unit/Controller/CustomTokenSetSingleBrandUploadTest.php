@@ -48,7 +48,7 @@ class CustomTokenSetSingleBrandUploadTest extends TestCase {
 		$source = ".openwoo-theme {\n\t--color-primary: #154273;\n}\n";
 		$params = ['name' => 'Gemeente Voorbeeld', 'content' => $source];
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, $default = null) use ($params) {
 				if (array_key_exists($key, $params) === true) {
@@ -60,11 +60,11 @@ class CustomTokenSetSingleBrandUploadTest extends TestCase {
 		);
 		$request->method('getUploadedFile')->willReturn(null);
 
-		$multiBrand = $this->createMock(originalClassName: MultiBrandImportService::class);
+		$multiBrand = $this->createMock(type: MultiBrandImportService::class);
 		$multiBrand->expects($this->once())->method('brands')->with($source)->willReturn([]);
 		$multiBrand->expects($this->never())->method('import');
 
-		$converter = $this->createMock(originalClassName: TokenSetConverterService::class);
+		$converter = $this->createMock(type: TokenSetConverterService::class);
 		$converter->expects($this->once())->method('convert')
 			->with($source, 'gemeente-voorbeeld', 'Gemeente Voorbeeld', $this->anything())
 			->willReturn(
@@ -78,7 +78,7 @@ class CustomTokenSetSingleBrandUploadTest extends TestCase {
 				]
 			);
 
-		$service = $this->createMock(originalClassName: CustomTokenSetService::class);
+		$service = $this->createMock(type: CustomTokenSetService::class);
 		$service->method('slugify')->willReturn('gemeente-voorbeeld');
 		$service->expects($this->once())->method('store')
 			->with(
@@ -89,7 +89,7 @@ class CustomTokenSetSingleBrandUploadTest extends TestCase {
 			)
 			->willReturn(['id' => 'custom-gemeente-voorbeeld', 'warnings' => []]);
 
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(type: IL10N::class);
 		$l->method('t')->willReturnArgument(0);
 
 		$controller = new CustomTokenSetController(
@@ -103,12 +103,12 @@ class CustomTokenSetSingleBrandUploadTest extends TestCase {
 			),
 			records: new CustomSetRecords(
 				l: $l,
-				auditService: $this->createMock(originalClassName: ThemingAuditService::class),
-				config: $this->createMock(originalClassName: IConfig::class),
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				auditService: $this->createMock(type: ThemingAuditService::class),
+				config: $this->createMock(type: IConfig::class),
+				themingService: $this->createMock(type: ThemingService::class)
 			),
 			sources: new CustomSetSources(
-				designSystems: $this->createMock(originalClassName: DesignSystemService::class),
+				designSystems: $this->createMock(type: DesignSystemService::class),
 				multiBrand: $multiBrand
 			)
 		);

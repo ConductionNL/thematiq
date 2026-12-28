@@ -95,7 +95,7 @@ class ContrastServiceTest extends TestCase {
 		$this->assertCount(expectedCount: 1, haystack: $warnings);
 		$this->assertSame(expected: 4.5, actual: $warnings[0]['threshold']);
 		$this->assertSame(expected: 'AA', actual: $warnings[0]['level']);
-		$this->assertLessThan(expected: 4.5, actual: $warnings[0]['ratio']);
+		$this->assertLessThan(maximum: 4.5, actual: $warnings[0]['ratio']);
 		$this->assertArrayNotHasKey(key: 'unevaluated', array: $warnings[0]);
 	}//end testLowContrastPairProducesWarning()
 
@@ -208,7 +208,7 @@ class ContrastServiceTest extends TestCase {
 		);
 
 		$this->assertFalse(condition: $results[0]['pass']);
-		$this->assertLessThan(expected: 2.0, actual: $results[0]['ratio']);
+		$this->assertLessThan(maximum: 2.0, actual: $results[0]['ratio']);
 	}//end testEvaluateBlendsATranslucentCandidate()
 
 	/**

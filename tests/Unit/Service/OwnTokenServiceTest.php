@@ -56,7 +56,7 @@ final class OwnTokenServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->stored = [];
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->stored[$key] ?? $default));
 		$config->method('setAppValue')->willReturnCallback(function (string $app, string $key, $value): void {
 			$this->stored[$key] = (string)$value;
@@ -221,7 +221,7 @@ final class OwnTokenServiceTest extends TestCase {
 	public function testUnreadableStoredValuesReadAsNone(): void {
 		$this->stored[OwnTokenService::CONFIG_KEY] = 'not json';
 		$this->stored[DeprecationRecords::CONFIG_KEY] = '"a string"';
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->stored[$key] ?? $default));
 
 		$this->assertSame(expected: [], actual: $this->service->list());

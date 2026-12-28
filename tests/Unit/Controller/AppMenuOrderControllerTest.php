@@ -54,14 +54,14 @@ final class AppMenuOrderControllerTest extends TestCase {
 	 * @return AppMenuOrderController
 	 */
 	private function controller(?string $uid): AppMenuOrderController {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('setUserValue')->willReturnCallback(function (string $user, string $app, string $key, $value): void {
 			$this->stored[$user] = (string)$value;
 		});
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -69,7 +69,7 @@ final class AppMenuOrderControllerTest extends TestCase {
 
 		return new AppMenuOrderController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			order: new AppMenuOrder(config: $config),
 			userSession: $session
 		);
