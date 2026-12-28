@@ -365,6 +365,8 @@ npm run test:core-apps -- --base-url https://cloud.conduction.nl --user <u> --pa
 
 Findings per page are written next to the screenshot as `<page>.findings.json`.
 
+Add `--scheme dark` to check the sets' dark files: the browser asks for the dark colour scheme, so Nextcloud's default theme follows it, and the screenshots and findings go to `test-results/core-apps-dark/<set>/`.
+
 On a `php -S` sandbox the router must set `front_controller_active=true` (`putenv`), or apps that route on pretty URLs (Calendar) render an empty page and time out. Start it with `PHP_CLI_SERVER_WORKERS=8` so pages that fire many DAV requests do not queue.
 
 A restricted set (officeeu and the other house styles of another organisation) refuses `thematiq:theme:set` until an administrator confirms it. On a test instance, confirm it first: `occ config:app:set thematiq restricted_set_confirmations --value='{"officeeu":{"uid":"admin","at":"2026-12-16T00:00:00Z"}}'`.

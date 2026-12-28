@@ -43,6 +43,7 @@ use OCP\IRequest;
 use OCP\ITempManager;
 use OCP\IURLGenerator;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -366,12 +367,11 @@ class RuntimeFileWiringTest extends TestCase {
 	}//end refusedNames()
 
 	/**
-	 * @dataProvider refusedNames
-	 *
 	 * @param string $name The name.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refusedNames')]
 	public function testTheRouteRefusesEverythingElse(string $name): void {
 		$this->store->write('css/tokens/utrecht.css', ':root { --nldesign-color-primary: red; }');
 		$controller = new RuntimeFileController(

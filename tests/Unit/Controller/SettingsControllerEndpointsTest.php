@@ -30,6 +30,7 @@ use OCA\Thematiq\Service\TokenSetService;
 use OCA\Thematiq\Service\UpstreamFreshnessService;
 use OCP\IConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -195,12 +196,11 @@ class SettingsControllerEndpointsTest extends TestCase {
 	 * @param string $key The app config key.
 	 * @param string $property The response property echoing the new value.
 	 *
-	 * @dataProvider toggleProvider
-	 *
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-complete-call-site-coverage
 	 *
 	 * @return void
 	 */
+	#[DataProvider('toggleProvider')]
 	public function testATogglePersistsEchoesAndAuditsThePreviousValue(
 		string $method,
 		string $key,
@@ -229,12 +229,11 @@ class SettingsControllerEndpointsTest extends TestCase {
 	 * @param string $key The app config key.
 	 * @param string $property The response property echoing the new value.
 	 *
-	 * @dataProvider toggleProvider
-	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 *
 	 * @return void
 	 */
+	#[DataProvider('toggleProvider')]
 	public function testATogglePersistsTheOnValue(string $method, string $key, string $property): void {
 		$response = $this->controller->{$method}(true);
 

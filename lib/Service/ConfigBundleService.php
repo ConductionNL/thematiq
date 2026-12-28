@@ -144,10 +144,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			'format' => self::FORMAT,
 			'bundleVersion' => self::BUNDLE_VERSION,
 			'exportedAt' => gmdate('c'),
-			'app' => [
-				'id' => Application::APP_ID,
-				'version' => $this->appSettings->appManager->getAppVersion(Application::APP_ID),
-			],
+			'app' => $this->exportedApp(),
 			'config' => $this->exportedConfig(),
 			'emailFooter' => $this->branding->emailThemingService->getFooterConfig(),
 			'customOverridesCss' => $this->tokenSources->overridesService->getRawContent(),
@@ -155,6 +152,20 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			'customFonts' => $this->exportedFonts(),
 		] + $this->sections->extraSections->export() + ($this->sections->lifecycle?->export() ?? []);
 	}//end export()
+
+	/**
+	 * The bundle's `app` section: the app id and its installed version.
+	 *
+	 * @return array{id: string, version: string} The section.
+	 *
+	 * @spec openspec/specs/config-portability/spec.md
+	 */
+	private function exportedApp(): array {
+		return [
+			'id' => Application::APP_ID,
+			'version' => $this->appSettings->appManager->getAppVersion(Application::APP_ID),
+		];
+	}//end exportedApp()
 
 	/**
 	 * The bundle's `config` section: the active set, the toggles, the exclusions and the schedule.
@@ -238,10 +249,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 		$sections = $report->summary(resolved: $validation['resolved']);
 
 		if ($dryRun === true) {
-			$changes = (new ConfigBundleChanges(tokenSources: $this->tokenSources))->list(
-				current: $this->export(),
-				resolved: $validation['resolved']
-			);
+			$changes = $this->changesFor(resolved: $validation['resolved']);
 
 			return $report->accepted(dryRun: true, sections: $sections) + ['changes' => $changes];
 		}
@@ -252,6 +260,20 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 
 		return $report->accepted(dryRun: false, sections: $sections);
 	}//end import()
+
+	/**
+	 * What a dry-run import would change against the current configuration.
+	 *
+	 * @param array<string, mixed> $resolved The per-section resolved data.
+	 *
+	 * @return array<int, array<string, mixed>> The changes ({@see ConfigBundleChanges}); empty when nothing would change.
+	 */
+	private function changesFor(array $resolved): array {
+		return (new ConfigBundleChanges(tokenSources: $this->tokenSources))->list(
+			current: $this->export(),
+			resolved: $resolved
+		);
+	}//end changesFor()
 
 	/**
 	 * The result of an import refused in phase 1, which is logged.
@@ -411,13 +433,13 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 		}
 
 		$resolved = ['tokenSet' => $this->validateConfigTokenSet(config: $config, errors: $errors)];
-		$flags = $this->flagValues(config: $config, flags: array_merge(array_keys(self::CONFIG_FLAG_KEYS), ['showMenuLabels']));
-		$resolved += $this->validateConfigFlags(values: $flags, errors: $errors);
+		$flags = (new ConfigBundleFieldChecks())->flagValues(config: $config, flags: array_merge(array_keys(self::CONFIG_FLAG_KEYS), ['showMenuLabels']));
+		$resolved += (new ConfigBundleFieldChecks())->validateConfigFlags(values: $flags, errors: $errors);
 		$resolved['layoutOptions'] = LayoutOptionValues::fromBundle(options: ($config['layoutOptions'] ?? null), errors: $errors);
-		$resolved['disabledApps'] = $this->validateDisabledApps(config: $config, errors: $errors);
-		$flags = $this->flagValues(config: $config, flags: ['upstreamFreshnessEnabled']);
+		$resolved['disabledApps'] = (new ConfigBundleFieldChecks())->validateDisabledApps(config: $config, errors: $errors);
+		$flags = (new ConfigBundleFieldChecks())->flagValues(config: $config, flags: ['upstreamFreshnessEnabled']);
 
-		return $resolved + $this->validateConfigFlags(values: $flags, errors: $errors);
+		return $resolved + (new ConfigBundleFieldChecks())->validateConfigFlags(values: $flags, errors: $errors);
 	}//end validateConfigSection()
 
 	/**
@@ -442,77 +464,6 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 	}//end validateConfigTokenSet()
 
 	/**
-	 * The values of some `config` toggles, false where absent.
-	 *
-	 * @param array<string, mixed> $config The decoded `config` object.
-	 * @param array<int, string> $flags The toggle names, in validation order.
-	 *
-	 * @return array<string, mixed> Toggle name to its raw value.
-	 *
-	 * @spec openspec/specs/config-portability/spec.md
-	 */
-	private function flagValues(array $config, array $flags): array {
-		$values = [];
-		foreach ($flags as $flag) {
-			$values[$flag] = ($config[$flag] ?? false);
-		}
-
-		return $values;
-	}//end flagValues()
-
-	/**
-	 * Validate `config` toggles: each must be a boolean.
-	 *
-	 * @param array<string, mixed> $values Toggle name to its raw value.
-	 * @param array<int, array<string, mixed>> $errors Accumulator, appended to on failure.
-	 *
-	 * @return array<string, bool> Toggle name to its value; a toggle that is not a boolean is off.
-	 *
-	 * @spec openspec/specs/config-portability/spec.md
-	 */
-	private function validateConfigFlags(array $values, array &$errors): array {
-		$resolved = [];
-		foreach ($values as $flag => $value) {
-			if (is_bool($value) === false) {
-				$errors[] = ['section' => 'config', 'message' => '"config.' . $flag . '" must be a boolean.'];
-			}
-
-			$resolved[$flag] = ($value === true);
-		}
-
-		return $resolved;
-	}//end validateConfigFlags()
-
-	/**
-	 * Validate the `config.disabledApps` shape: a list of strings.
-	 *
-	 * @param array<string, mixed> $config The decoded `config` object.
-	 * @param array<int, array<string, mixed>> $errors Accumulator, appended to on failure.
-	 *
-	 * @return string[] The validated exclusion list (empty on failure).
-	 *
-	 * @spec openspec/specs/config-portability/spec.md
-	 */
-	private function validateDisabledApps(array $config, array &$errors): array {
-		$disabledApps = ($config['disabledApps'] ?? []);
-		if (is_array($disabledApps) === false) {
-			$errors[] = ['section' => 'config', 'message' => '"config.disabledApps" must be a list of strings.'];
-
-			return [];
-		}
-
-		foreach ($disabledApps as $appId) {
-			if (is_string($appId) === false) {
-				$errors[] = ['section' => 'config', 'message' => '"config.disabledApps" must be a list of strings.'];
-
-				return [];
-			}
-		}
-
-		return array_values($disabledApps);
-	}//end validateDisabledApps()
-
-	/**
 	 * Validate the `emailFooter` section via
 	 * {@see EmailThemingService::validateFooterConfig()} — the SAME rule
 	 * set the settings-panel save path enforces, reused rather than
@@ -533,11 +484,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			return ['orgName' => '', 'accessibilityUrl' => '', 'privacyUrl' => ''];
 		}
 
-		$values = [
-			'orgName' => (string)($footer['orgName'] ?? ''),
-			'accessibilityUrl' => (string)($footer['accessibilityUrl'] ?? ''),
-			'privacyUrl' => (string)($footer['privacyUrl'] ?? ''),
-		];
+		$values = (new ConfigBundleFieldChecks())->footerValues(footer: $footer);
 
 		try {
 			$this->branding->emailThemingService->validateFooterConfig(...$values);
@@ -570,7 +517,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			return ['tokens' => [], 'skipped' => [], 'dark' => []];
 		}
 
-		[$tokens, $skipped] = $this->splitEditable(parsed: ($this->tokenSources->cssParser->parseOverridesFile(css: $css) ?? []));
+		[$tokens, $skipped] = (new ConfigBundleFieldChecks())->splitEditable(parsed: ($this->tokenSources->cssParser->parseOverridesFile(css: $css) ?? []));
 
 		return [
 			'tokens' => $tokens,
@@ -579,30 +526,6 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			'dark' => $this->tokenSources->overridesService->ownDarkValues(css: $css),
 		];
 	}//end validateOverridesSection()
-
-	/**
-	 * Split parsed override declarations into editable tokens and skipped names.
-	 *
-	 * @param array<string, string> $parsed The parsed declarations.
-	 *
-	 * @return array{0: array<string, string>, 1: string[]} The editable tokens, then the skipped names.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) - TokenRegistry uses static methods by design
-	 */
-	private function splitEditable(array $parsed): array {
-		$tokens = [];
-		$skipped = [];
-		foreach ($parsed as $name => $value) {
-			if (TokenRegistry::isEditable(tokenName: $name) === false) {
-				$skipped[] = $name;
-				continue;
-			}
-
-			$tokens[$name] = $value;
-		}
-
-		return [$tokens, $skipped];
-	}//end splitEditable()
 
 	/**
 	 * Validate the `customFonts` section shape. Never applied (see class
@@ -649,11 +572,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			return;
 		}
 
-		if ($this->tokenSources->tokenSetService->isValidTokenSet(tokenSetId: $tokenSet) === true) {
-			return;
-		}
-
-		if (in_array($tokenSet, array_column(($resolved['customTokenSets'] ?? []), 'id'), true) === true) {
+		if (($this->tokenSources->bundledOrInstalled(resolved: $resolved))($tokenSet) === true) {
 			return;
 		}
 
@@ -681,11 +600,9 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 			return null;
 		}
 
-		$bundledIds = array_column(($run->resolved['customTokenSets'] ?? []), 'id');
 		$result = $this->tokenSources->scheduledSwitches->validateImport(
 			raw: $config['scheduledSwitches'],
-			setExists: fn (string $id): bool => in_array($id, $bundledIds, true) === true
-				|| $this->tokenSources->tokenSetService->isValidTokenSet(tokenSetId: $id) === true
+			setExists: $this->tokenSources->bundledOrInstalled(resolved: $run->resolved)
 		);
 
 		foreach ($result['errors'] as $message) {
@@ -736,12 +653,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 	private function apply(array $resolved): void {
 		$this->applyConfig(config: $resolved['config']);
 
-		$footer = $resolved['emailFooter'];
-		$this->branding->emailThemingService->setFooterConfig(
-			orgName: $footer['orgName'],
-			accessibilityUrl: $footer['accessibilityUrl'],
-			privacyUrl: $footer['privacyUrl']
-		);
+		$this->applyEmailFooter(footer: $resolved['emailFooter']);
 
 		// Own tokens first: the overrides file written next renders them.
 		$this->sections->lifecycle?->apply(resolved: ($resolved['lifecycle'] ?? null));
@@ -751,14 +663,45 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 		);
 		$this->sections->customTokenSets->apply(resolved: $resolved['customTokenSets']);
 
-		if ($resolved['scheduledSwitches'] !== null) {
-			$this->tokenSources->scheduledSwitches->save(
-				entries: $this->tokenSources->scheduledSwitches->mergeImported(imported: $resolved['scheduledSwitches'], now: time())
-			);
-		}
+		$this->applyScheduledSwitches(imported: $resolved['scheduledSwitches']);
 
 		$this->sections->extraSections->apply(resolved: $resolved['extra']);
 
 		// CustomFonts is deliberately never applied — see class docblock.
 	}//end apply()
+
+	/**
+	 * Write the email footer section.
+	 *
+	 * @param array<string, mixed> $footer The validated footer section.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md
+	 */
+	private function applyEmailFooter(array $footer): void {
+		$this->branding->emailThemingService->setFooterConfig(
+			orgName: $footer['orgName'],
+			accessibilityUrl: $footer['accessibilityUrl'],
+			privacyUrl: $footer['privacyUrl']
+		);
+	}//end applyEmailFooter()
+
+	/**
+	 * Merge the imported scheduled switches into the stored ones; a bundle without the section changes nothing.
+	 *
+	 * @param array<int, array<string, mixed>>|null $imported The validated section, or null.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/config-portability/spec.md
+	 */
+	private function applyScheduledSwitches(?array $imported): void {
+		if ($imported === null) {
+			return;
+		}
+
+		$switches = $this->tokenSources->scheduledSwitches;
+		$switches->save(entries: $switches->mergeImported(imported: $imported, now: time()));
+	}//end applyScheduledSwitches()
 }//end class

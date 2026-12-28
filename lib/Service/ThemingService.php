@@ -408,6 +408,43 @@ class ThemingService {
 	}//end undoImage()
 
 	/**
+	 * The longest name core theming accepts, as its own theming panel enforces.
+	 *
+	 * @var int
+	 */
+	public const NAME_MAX_LENGTH = 250;
+
+	/**
+	 * Write the name Nextcloud shows (core theming `name`).
+	 *
+	 * @param string $name The name.
+	 *
+	 * @return bool Whether it was written: false for an empty name or one longer than core accepts.
+	 *
+	 * @spec openspec/changes/core-theming-name/specs/theming-sync/spec.md#requirement-a-set-may-give-nextcloud-its-name
+	 */
+	public function applyName(string $name): bool {
+		$name = trim($name);
+		if ($name === '' || mb_strlen($name) > self::NAME_MAX_LENGTH) {
+			return false;
+		}
+
+		$this->themingDefaults->set(setting: 'name', value: $name);
+		return true;
+	}//end applyName()
+
+	/**
+	 * Give the name back to Nextcloud's default.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/core-theming-name/specs/theming-sync/spec.md#requirement-a-set-may-give-nextcloud-its-name
+	 */
+	public function undoName(): void {
+		$this->themingDefaults->undo(setting: 'name');
+	}//end undoName()
+
+	/**
 	 * Undo everything Thematiq may have synced into Nextcloud theming.
 	 *
 	 * Selecting the stock `nextcloud` set means "Nextcloud's own colours and

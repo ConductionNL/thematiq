@@ -322,6 +322,9 @@
 	--thematiq-files-action-ink: #535862;
 	/* The share action sits 4px from the row menu (FilesList), not NC's 7 + 4.5. */
 	--thematiq-files-action-inline-end: 0;
+	/* The header and the list card end 16px from the window's edge (FilesList, FilesGrid). */
+	--thematiq-files-header-inline-end: 16px;
+	--thematiq-files-list-inline-end: 16px;
 	--thematiq-files-sidebar-name-size: 18px;
 	--thematiq-files-sidebar-name-weight: 600;
 	--thematiq-files-sidebar-name-line: 1.3;

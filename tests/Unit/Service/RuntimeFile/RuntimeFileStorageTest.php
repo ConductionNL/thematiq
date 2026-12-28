@@ -27,6 +27,7 @@ use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\ITempManager;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -145,13 +146,12 @@ class RuntimeFileStorageTest extends TestCase {
 	}//end names()
 
 	/**
-	 * @dataProvider names
-	 *
 	 * @param string $name The name.
 	 * @param bool $allowed Whether the name is an allowed runtime file name.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('names')]
 	public function testOnlyRuntimeNamesAreAllowed(string $name, bool $allowed): void {
 		$this->assertSame(expected: $allowed, actual: (new RuntimeFileNames())->isAllowed($name), message: $name);
 	}//end testOnlyRuntimeNamesAreAllowed()

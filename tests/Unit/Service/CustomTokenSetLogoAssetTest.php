@@ -23,6 +23,7 @@ use OCA\Thematiq\Service\NewCustomTokenSet;
 use OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore;
 use OCP\App\IAppManager;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -228,12 +229,11 @@ class CustomTokenSetLogoAssetTest extends TestCase {
 	 * @param string $path The proposed asset path.
 	 * @param string $extension The extension the file must end up with.
 	 *
-	 * @dataProvider acceptedExtensionProvider
-	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 *
 	 * @return void
 	 */
+	#[DataProvider('acceptedExtensionProvider')]
 	public function testAcceptedExtensionsAreWrittenUnderTheirOwnName(string $path, string $extension): void {
 		$result = $this->store(logoAsset: ['path' => $path, 'contents' => 'bytes']);
 
@@ -268,12 +268,11 @@ class CustomTokenSetLogoAssetTest extends TestCase {
 	 *
 	 * @param string $path The proposed asset path.
 	 *
-	 * @dataProvider rejectedExtensionProvider
-	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 *
 	 * @return void
 	 */
+	#[DataProvider('rejectedExtensionProvider')]
 	public function testARejectedExtensionLeavesNoLogoAtAll(string $path): void {
 		$result = $this->store(logoAsset: ['path' => $path, 'contents' => 'bytes']);
 

@@ -37,6 +37,7 @@ use OCP\App\IAppManager;
 use OCP\IConfig;
 use OCP\ITempManager;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -623,12 +624,11 @@ class CssInjectionServiceTest extends TestCase {
 	 *
 	 * @param string $stored The raw IConfig value.
 	 *
-	 * @dataProvider looseTruthyProvider
-	 *
 	 * @spec openspec/specs/hide-slogan/spec.md#scenario-boot-phase-reads-and-compares-correctly
 	 *
 	 * @return void
 	 */
+	#[DataProvider('looseTruthyProvider')]
 	public function testConditionalStylesheetsIgnoreLooseTruthyValues(string $stored): void {
 		$this->configureAppValues(overrides: ['hide_slogan' => $stored, 'show_menu_labels' => $stored]);
 		$this->designSystemService->method('getTokenSetMeta')->willReturn(['design_system' => 'nldesign']);
@@ -1954,10 +1954,9 @@ class CssInjectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider storedLayoutChoiceProvider
-	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-layout-defaults
 	 */
+	#[DataProvider('storedLayoutChoiceProvider')]
 	public function testAStoredLayoutChoiceWinsOverTheSet(array $stored, array $meta, bool $expectLayout, bool $expectStripe): void {
 		$this->configureAppValues(overrides: array_merge(['token_set' => 'rijkshuisstijl'], $stored));
 		$this->configureLayoutSet(meta: $meta);
@@ -2014,6 +2013,7 @@ class CssInjectionServiceTest extends TestCase {
 				'brandStripeEdge' => 'bottom',
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
+				'navigationEntryStyle' => 'default',
 			],
 			actual: $manifest['layout']
 		);
@@ -2029,10 +2029,9 @@ class CssInjectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider topBarScriptsProvider
-	 *
 	 * @spec openspec/specs/css-architecture/spec.md
 	 */
+	#[DataProvider('topBarScriptsProvider')]
 	public function testTheManifestNamesTheTopBarScriptsTheSetLoads(array $layout, bool $light, bool $header): void {
 		$this->configureAppValues(overrides: ['token_set' => 'nextcloud']);
 		$this->configureLayoutSet(meta: ['layout' => $layout]);
@@ -2177,13 +2176,12 @@ class CssInjectionServiceTest extends TestCase {
 	 * @param array<string, mixed> $layout The set's layout block.
 	 * @param bool $expected Whether the header sheet and the person are emitted.
 	 *
-	 * @dataProvider headerStyleProvider
-	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-header-style-is-a-layout-option
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-shows-the-name-and-the-role
 	 *
 	 * @return void
 	 */
+	#[DataProvider('headerStyleProvider')]
 	public function testTheWorkplaceHeaderStyleLoadsItsSheetAndItsPerson(array $layout, bool $expected): void {
 		$this->configureAppValues(overrides: ['token_set' => 'zuiddrecht']);
 		$this->configureLayoutSet(meta: ['layout' => $layout]);

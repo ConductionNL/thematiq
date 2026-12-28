@@ -45,7 +45,14 @@ class ScheduledCoreThemingSync {
 	 *
 	 * @var array<int, string>
 	 */
-	private const KEYS = ['primary_color', 'background_color', 'logo', 'logoheader', 'favicon', 'background', 'background_mode'];
+	private const KEYS = ['primary_color', 'background_color', 'logo', 'logoheader', 'favicon', 'background', 'background_mode', 'name'];
+
+	/**
+	 * The app value that holds the name thematiq wrote into core theming.
+	 *
+	 * @var string
+	 */
+	public const SYNCED_NAME_KEY = SettingsController::SYNCED_IMAGE_PREFIX . 'name';
 
 	/**
 	 * The image slots whose synced file is remembered.
@@ -110,7 +117,7 @@ class ScheduledCoreThemingSync {
 			return [];
 		}
 
-		$written = $this->themingService->resetToDefaults();
+		$written = array_merge($this->themingService->resetToDefaults(), $this->undoSyncedName());
 		foreach (self::IMAGE_KEYS as $imageKey) {
 			$this->config->deleteAppValue(Application::APP_ID, SettingsController::SYNCED_IMAGE_PREFIX . $imageKey);
 		}
@@ -132,7 +139,7 @@ class ScheduledCoreThemingSync {
 	 */
 	public function sync(string $tokenSetId): array {
 		if ($tokenSetId === ActiveTokenSetService::DEFAULT_SET) {
-			$reset = $this->themingService->resetToDefaults();
+			$reset = array_merge($this->themingService->resetToDefaults(), $this->undoSyncedName());
 			foreach (self::IMAGE_KEYS as $imageKey) {
 				$this->config->deleteAppValue(Application::APP_ID, SettingsController::SYNCED_IMAGE_PREFIX . $imageKey);
 			}
@@ -163,8 +170,52 @@ class ScheduledCoreThemingSync {
 			$this->config->setAppValue(Application::APP_ID, SettingsController::SYNCED_IMAGE_PREFIX . $imageKey, (string)$params[$imageKey]);
 		}
 
-		return array_merge($this->themingService->applyColors(params: $params), $updatedImages, $this->undoStaleImages(params: $params));
+		return array_merge(
+			$this->themingService->applyColors(params: $params),
+			$updatedImages,
+			$this->undoStaleImages(params: $params),
+			$this->syncName(params: $params)
+		);
 	}//end applyParams()
+
+	/**
+	 * Write the set's name into core theming and record it, or give back a name an earlier set wrote.
+	 *
+	 * @param array<string, string> $params The block of the set now applied.
+	 *
+	 * @return array<int, string> `name` when the name was written or given back, else nothing.
+	 *
+	 * @spec openspec/changes/core-theming-name/specs/theming-sync/spec.md#requirement-a-set-may-give-nextcloud-its-name
+	 */
+	private function syncName(array $params): array {
+		if (isset($params['name']) === false) {
+			return $this->undoSyncedName();
+		}
+
+		if ($this->themingService->applyName(name: $params['name']) === false) {
+			return [];
+		}
+
+		$this->config->setAppValue(Application::APP_ID, self::SYNCED_NAME_KEY, trim($params['name']));
+		return ['name'];
+	}//end syncName()
+
+	/**
+	 * Give back to Nextcloud's default a name thematiq wrote; a name an administrator set stays.
+	 *
+	 * @return array<int, string> `name` when one was given back, else nothing.
+	 *
+	 * @spec openspec/changes/core-theming-name/specs/theming-sync/spec.md#requirement-a-set-may-give-nextcloud-its-name
+	 */
+	private function undoSyncedName(): array {
+		if ($this->config->getAppValue(Application::APP_ID, self::SYNCED_NAME_KEY, '') === '') {
+			return [];
+		}
+
+		$this->themingService->undoName();
+		$this->config->deleteAppValue(Application::APP_ID, self::SYNCED_NAME_KEY);
+		return ['name'];
+	}//end undoSyncedName()
 
 	/**
 	 * Give back to Nextcloud an image slot an earlier set filled and this set does not: a set without

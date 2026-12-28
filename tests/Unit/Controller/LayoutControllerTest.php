@@ -31,6 +31,7 @@ use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\IConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -161,6 +162,7 @@ class LayoutControllerTest extends TestCase {
 					'brandStripeEdge' => 'bottom',
 					'workplaceBarLogo' => 'emblem',
 					'pageWatermark' => false,
+					'navigationEntryStyle' => 'default',
 				],
 			],
 			actual: $response->getData()
@@ -196,6 +198,7 @@ class LayoutControllerTest extends TestCase {
 				'brandStripeEdge' => 'bottom',
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
+				'navigationEntryStyle' => 'default',
 			],
 			actual: $response->getData()['resolved']
 		);
@@ -245,6 +248,7 @@ class LayoutControllerTest extends TestCase {
 				'brandStripeEdge' => 'top',
 				'workplaceBarLogo' => 'wordmark',
 				'pageWatermark' => false,
+				'navigationEntryStyle' => 'default',
 			],
 			actual: $response->getData()['resolved']
 		);
@@ -272,10 +276,9 @@ class LayoutControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider unknownValueProvider
-	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-layout-is-an-admin-option
 	 */
+	#[DataProvider('unknownValueProvider')]
 	public function testAnUnknownValueStoresNothing(string $layout, string $stripe, array $newer = []): void {
 		$response = $this->save(params: (['workplaceLayout' => $layout, 'brandStripe' => $stripe] + $newer));
 
@@ -312,8 +315,8 @@ class LayoutControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider notAStringProvider
 	 */
+	#[DataProvider('notAStringProvider')]
 	public function testAValueThatIsNotAStringStoresNothing(mixed $value): void {
 		$response = $this->save(params: ['workplaceLayout' => 'light', 'navigationWidth' => $value]);
 
