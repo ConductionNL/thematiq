@@ -649,6 +649,7 @@ loaded for one app can set another board's height on its own scope without `!imp
 - THEN the selected folder MUST be the accent on its tint, as in Files and dossiq
 
 #### Scenario: dossiq takes the shared rows
+@e2e exclude covered in part by tests/vitest/workplaceLayout.spec.js::draws 34px navigation rows and the 20px sidebar title, and leaves the legacy navigation alone (vitest: the shared rule gives every app-navigation entry the `--tq-row` height, 34px in the workplace sheet, and names no app). Not asserted: the rendered 34px row and 14px text on a dossiq page in the Zuiddrecht set, which need a browser.
 - GIVEN the Zuiddrecht set and a dossiq page
 - WHEN its navigation renders
 - THEN its entries MUST be 34 px high in 14 px text
