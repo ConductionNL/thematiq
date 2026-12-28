@@ -115,7 +115,6 @@ publish mode for both. It MUST show only the fields that differ.
 - THEN the theming sync MUST run for the published set from that same confirm
 
 #### Scenario: Dialog shown for token set with theming metadata
-@e2e exclude covered by tests/vitest/themingPlan.spec.js::offers the colours that differ, ignoring case, with a note for a translucent original and tests/vitest/themingUpdateDialogTable.spec.js::lists every differing setting with its current and proposed value (vitest)
 - GIVEN the admin selects a token set that has a `theming` object and no token diffs
 - WHEN the token set is saved successfully
 - THEN a dialog SHALL appear showing the current and proposed theming values

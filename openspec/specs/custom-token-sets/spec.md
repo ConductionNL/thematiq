@@ -85,8 +85,6 @@ though it is reported as skipped. Judging only the accepted set would leave its 
 
 #### Scenario: A dangerous construct that survives normalisation is a hard 422
 
-@e2e exclude upload validation, not a page; proven by tests/Unit/Service/CustomTokenSetValidatorTest.php::testADangerousValueIsAHardFailureNamingItsProperty and ::testForbiddenValueUnderASkippedNameIsAHardFailure (phpunit)
-
 - GIVEN a CSS upload declaring `--utrecht-colorPrimary: expression(alert(1))`
 - AND that name is kept verbatim by the converter but skipped by the whitelist
 - WHEN the admin uploads the file
@@ -96,8 +94,6 @@ though it is reported as skipped. Judging only the accepted set would leave its 
 
 #### Scenario: The W3C Design Tokens path is gated identically
 
-@e2e exclude upload validation, not a page; proven by tests/Unit/Controller/CustomTokenSetControllerTest.php::testJsonUploadWithSemicolonSmugglingIsRejected and ::testJsonUploadWithCommentMarkerSmugglingIsRejected (phpunit)
-
 - GIVEN a W3C Design Tokens JSON upload whose mapped value carries a dangerous construct
 - WHEN the admin uploads the file
 - THEN it MUST be subject to the same two mechanisms as the CSS path
@@ -105,8 +101,6 @@ though it is reported as skipped. Judging only the accepted set would leave its 
   `CustomTokenSetController::upload()`; there is no separate JSON mapping entry point
 
 #### Scenario: Legitimate values with no injection characters still succeed
-
-@e2e exclude upload validation, not a page; proven by tests/Unit/Service/CustomTokenSetValidatorTest.php::testLegitimateValuesStillPassTheGate and ::testTheConvertersComponentPrefixesAreAccepted (phpunit)
 
 - GIVEN a CSS upload with `--nldesign-color-primary: #154273`
 - WHEN the admin uploads it
@@ -284,8 +278,6 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: Malformed JSON is rejected
 
-@e2e exclude upload validation, not a page; proven by tests/Unit/Controller/CustomTokenSetControllerTest.php::testUploadMalformedJsonReturns422 (phpunit)
-
 - GIVEN a `.json` upload that is not valid JSON
 - WHEN the admin uploads it
 - THEN the upload MUST be rejected with HTTP 422 and a localized parse error
@@ -339,14 +331,12 @@ Custom-set metadata (display name, description, `theming.primary_color`, `themin
 The admin panel MUST list uploaded sets with their contrast status and provide download (export) and delete actions. Export MUST return the exact CSS file that is served (`text/css`, `Content-Disposition: attachment`). Deleting the currently active set MUST reset the active token set to `nextcloud` in the same operation.
 
 #### Scenario: Admin downloads an uploaded set
-@e2e exclude a file download, not a page; proven in part by tests/Unit/Controller/CustomTokenSetControllerEdgesTest.php::testExportingASetDownloadsItsCss (phpunit), which checks the body, text/css and the attachment name
 - GIVEN a stored custom set `custom-gemeente-voorbeeld`
 - WHEN the admin clicks its Download action
 - THEN the browser MUST download `custom-gemeente-voorbeeld.css`
 - AND the content MUST be byte-identical to the served `css/tokens/custom-gemeente-voorbeeld.css`
 
 #### Scenario: Admin deletes an inactive custom set
-@e2e exclude storage rule, the dropdown half needs the panel; proven in part by tests/Unit/Service/CustomTokenSetServiceTest.php::testDeleteRemovesFileAndManifest and tests/Unit/Controller/CustomTokenSetControllerAuditTest.php::testDeleteInactiveSetLeavesCoreThemingAlone (phpunit)
 - GIVEN a stored custom set that is not the active token set
 - WHEN the admin clicks Delete and confirms
 - THEN the CSS file and its manifest entry MUST be removed
@@ -382,8 +372,6 @@ than a documented bound (at least 10 hops) MUST fail with reason `alias-depth-ex
 - AND `imported` MUST count the aliased token as one imported token
 
 #### Scenario: Alias cycle produces an actionable per-token error
-
-@e2e exclude upload diagnostics, not a page; proven by tests/Unit/Controller/CustomTokenSetControllerTest.php::testUploadWithAliasCycleStillImportsValidTokenAndReportsError (phpunit)
 
 - GIVEN a document where `a.x.$value` is `{b.y}` and `b.y.$value` is `{a.x}` alongside an
   unrelated valid `color.primary` token
@@ -423,8 +411,6 @@ imported declarations.
 - AND the upload MUST succeed because at least one declaration was imported
 
 #### Scenario: Zero-yield import fails actionably
-
-@e2e exclude upload diagnostics, not a page; proven by tests/Unit/Controller/CustomTokenSetControllerTest.php::testUploadZeroYieldDtcgReturns422WithDiagnostics (phpunit)
 
 - GIVEN a syntactically valid DTCG document none of whose tokens map to an `--nldesign-*` target
 - WHEN the admin uploads it
@@ -526,7 +512,6 @@ to a token set before validation and storage. It MUST NOT require the admin to p
 - AND the response MUST confirm the set was added and is selectable
 
 #### Scenario: A file whose content contradicts its extension is handled by content
-@e2e exclude upload detection, not a page; proven by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAFileIsReadByItsContentNotItsExtension (phpunit)
 - GIVEN a file named `tokens.json` whose content is CSS
 - WHEN the upload is submitted
 - THEN the input MUST be detected as CSS from the content
@@ -539,7 +524,6 @@ with an optional `sourceName` for the provenance block. Everything after reading
 identical for both paths.
 
 #### Scenario: Pasting the contents of a theme file creates the same set as uploading it
-@e2e exclude upload conversion, not a page; proven by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAPasteStoresWhatTheSameFileStores (phpunit)
 - GIVEN an admin pastes the full text of a `design-tokens.css` into the textarea
 - AND enters a token set name
 - WHEN Convert is submitted
@@ -547,14 +531,12 @@ identical for both paths.
 - AND the validator MUST have run on the emitted CSS
 
 #### Scenario: An empty paste and an empty file picker are the same error
-@e2e exclude upload validation, not a page; proven by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAnEmptyPasteIsRefusedAndStoresNothing (phpunit)
 - GIVEN neither a file nor pasted content is supplied
 - WHEN the form is submitted
 - THEN the response MUST be a 400 naming that a file or pasted content is required
 - AND no set MUST be created
 
 #### Scenario: Pasted content over the size limit is refused
-@e2e exclude upload validation, not a page; proven by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAnOversizedPasteIsRefused (phpunit)
 - GIVEN pasted content larger than `CustomTokenSetValidator::MAX_SIZE`
 - WHEN Convert is submitted
 - THEN the response MUST refuse it with the same 512 KB limit the file path enforces

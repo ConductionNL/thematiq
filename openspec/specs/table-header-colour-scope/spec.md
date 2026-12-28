@@ -11,7 +11,6 @@ The table header colour token SHALL colour a table's header cells and SHALL NOT 
 table's other cells.
 
 #### Scenario: A muted line in a table cell
-@e2e exclude covered in part by tests/vitest/tableHeaderColourScope.spec.js::is read by rules for `th` and by nothing else and ::is read as a text colour and never handed to the muted colour of other cells (vitest: the layer's rules that read the header colour token are for `th` cells only, as a text colour, and none feeds the muted text colour); the rendered table with a muted body cell has no test
 
 - **GIVEN** a token set whose table header colour is the body ink
 - **THEN** a table's header labels are drawn in the body ink

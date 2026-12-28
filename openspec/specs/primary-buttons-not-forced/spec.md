@@ -12,7 +12,6 @@ nor any button's padding, with `!important`; the primary tokens SHALL reach the 
 it reads, and its label spans through `--nldesign-color-on-surface`.
 
 #### Scenario: An app draws its own primary button
-@e2e exclude covered in part by tests/vitest/buttonPaddingNotForced.spec.js::forces no button padding with !important, except the shell navigation toggle (vitest: the padding half of the scenario); an app rule outranking the theme in a browser has no test, and the requirement's text about the primary ground, label, border, weight and corner is not met by the stylesheet today (element-overrides.css and theme.css still force some of them with !important)
 
 - **GIVEN** an app rule more specific than the theme's that sets its primary button's padding
 - **THEN** that padding shows

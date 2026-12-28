@@ -29,7 +29,6 @@ Selecting a different NL Design token set from the selector MUST open the apply 
 The dialog MUST compare the resolved current values — what the browser is actually rendering — against the values the new token set would contribute. Only tokens where the values differ MUST be shown.
 
 #### Scenario: Dialog shows only changed tokens
-@e2e exclude covered by tests/vitest/tokenSetApplyDialog.spec.js::opens on another set and shows only the values that differ from what the page resolves (vitest)
 - GIVEN switching from rijkshuisstijl to utrecht would change 8 out of 44 tokens
 - WHEN the apply dialog opens
 - THEN exactly 8 token rows MUST be shown
@@ -54,20 +53,17 @@ The dialog MUST compare the resolved current values — what the browser is actu
 Every token row in the dialog MUST have a checkbox. All checkboxes MUST be checked by default. The admin can uncheck rows they do not want to apply.
 
 #### Scenario: All changes selected by default
-@e2e exclude covered by tests/vitest/tokenSetApplyDialog.spec.js::ticks every value at first and previews each one inline on the page (vitest)
 - GIVEN the dialog opens with 8 changed tokens
 - WHEN the dialog first renders
 - THEN all 8 checkboxes MUST be checked
 
 #### Scenario: Admin unchecks a row
-@e2e exclude covered by tests/vitest/tokenSetApplyDialog.spec.js::puts an unticked value back to what the page showed, and leaves it out of the write (vitest)
 - GIVEN the dialog is open
 - WHEN the admin unchecks the row for `--color-primary`
 - THEN `--color-primary` MUST be excluded from the values written to `custom-overrides.css`
 - AND the browser preview MUST NOT change for `--color-primary` (it keeps its current value)
 
 #### Scenario: Select all / Deselect all
-@e2e exclude covered by tests/vitest/tokenSetApplyDialog.spec.js::ticks every value again with Select all after Select none (vitest)
 - GIVEN the dialog is open with multiple rows
 - WHEN the admin clicks a "Select all" or "Deselect all" toggle
 - THEN all checkboxes MUST be set to checked or unchecked respectively
@@ -87,7 +83,6 @@ Checked rows MUST update the live page preview immediately as the admin checks a
 - THEN the live preview MUST revert `--color-primary` to its current resolved value
 
 #### Scenario: Dialog closed with Cancel
-@e2e exclude covered by tests/vitest/tokenSetApplyDialog.spec.js::on Cancel drops the preview, writes nothing and puts the dropdown back (vitest)
 - GIVEN the dialog is open with some checked rows and live preview applied
 - WHEN the admin clicks Cancel
 - THEN ALL preview style injections MUST be removed
@@ -191,14 +186,12 @@ When the admin panel puts a set on the page (Apply, Preview, Discard preview, sa
 - AND the page MUST reload once that dialog closes, carrying the theming result with the apply result
 
 #### Scenario: The apply dialog warns about unsaved work
-@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::says in the apply dialog that unsaved work is lost, and Apply reloads at once (vitest)
 - GIVEN the Layout panel holds choices waiting for Save
 - WHEN the admin picks a set with another top bar and the apply dialog opens
 - THEN the dialog MUST say "Changes on this page that are not saved yet are lost when it reloads."
 - AND Apply MUST reload without asking again
 
 #### Scenario: Unsaved work is asked about before anything is saved
-@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::asks before saving anything, and applies and reloads on Reload now and ::on Cancel saves nothing and puts the dropdown back (vitest)
 - GIVEN the Layout panel holds choices waiting for Save
 - WHEN the admin picks a set with another top bar whose values match the page, so no apply dialog opens
 - THEN the panel MUST ask "Reload the page?" before `POST /settings/tokenset`
@@ -206,20 +199,17 @@ When the admin panel puts a set on the page (Apply, Preview, Discard preview, sa
 - AND Cancel MUST save nothing and put the dropdown back on the set the page has
 
 #### Scenario: Typed Custom CSS counts until it is saved
-@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::counts typed Custom CSS until its Save is pressed (vitest)
 - GIVEN the admin typed in the Custom CSS field
 - WHEN they apply a set with another top bar
 - THEN the panel MUST ask first
 - AND once they pressed "Save custom CSS", the same apply MUST reload without asking
 
 #### Scenario: A card the page filled on load is not unsaved work
-@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::does not count the Custom CSS card that the page filled on load (vitest)
 - GIVEN the page filled the Custom CSS card from the server on load and the admin changed nothing
 - WHEN they apply a set with another top bar
 - THEN the page MUST reload without asking
 
 #### Scenario: The Upload tab counts until its set is stored
-@e2e exclude covered by tests/vitest/admin-apply-top-bar-reload.spec.js::stops counting the Upload tab once its set is stored (vitest)
 - GIVEN the admin typed a name and pasted a theme on the Upload tab
 - WHEN Convert stored the set and they apply a set with another top bar
 - THEN the page MUST reload without asking
