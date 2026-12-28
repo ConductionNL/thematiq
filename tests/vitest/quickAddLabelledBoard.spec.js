@@ -74,7 +74,7 @@ describe('written create button behind --thematiq-quick-add-labelled-board', () 
 			[`${BUTTON} > svg`]: {
 				width: 'var(--thematiq-quick-add-labelled-icon-size, 18px)',
 				height: 'var(--thematiq-quick-add-labelled-icon-size, 18px)',
-				'stroke-width': '2',
+				'stroke-width': 'var(--thematiq-quick-add-labelled-icon-stroke, 2)',
 			},
 			[LABEL]: {
 				color: 'var(--thematiq-quick-add-ink, var(--color-primary-element-text)) !important',

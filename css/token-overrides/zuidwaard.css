@@ -230,6 +230,8 @@ html {
 	--thematiq-quick-add-hover-fill: var(--nldesign-color-primary-hover);
 	--thematiq-quick-add-hover-filter: none;
 	--thematiq-quick-add-labelled-padding: 0 14px 0 12px;
+	--thematiq-quick-add-labelled-icon-size: 22px;
+	--thematiq-quick-add-labelled-icon-stroke: 1.75;
 }
 
 /* What the shared button leaves to the set: the NL Design header and text

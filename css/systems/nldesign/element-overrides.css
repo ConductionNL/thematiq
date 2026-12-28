@@ -1788,7 +1788,7 @@ body:not(#body-login) #notifications .header-menu__wrapper {
 		> svg {
 		width: var(--thematiq-quick-add-labelled-icon-size, 18px);
 		height: var(--thematiq-quick-add-labelled-icon-size, 18px);
-		stroke-width: 2;
+		stroke-width: var(--thematiq-quick-add-labelled-icon-stroke, 2);
 	}
 
 	:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__label {
