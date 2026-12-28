@@ -101,6 +101,19 @@ html {
 	--thematiq-quick-add-own-only: 1;
 	--thematiq-bell-count: 1;
 	--thematiq-bell-badge-fixed: 1;
+	/* The written create button, drawn by the shared one (see below). */
+	--thematiq-quick-add-board: 1;
+	--thematiq-quick-add-labelled-board: 1;
+	--thematiq-quick-add-size: 40px;
+	--thematiq-quick-add-radius: 6px;
+	--thematiq-quick-add-fill: var(--nldesign-color-primary);
+	--thematiq-quick-add-ink: var(--nldesign-color-primary-text);
+	--thematiq-quick-add-hover-fill: var(--nldesign-color-primary-hover);
+	--thematiq-quick-add-hover-filter: none;
+	--thematiq-quick-add-labelled-padding: 0 14px 0 12px;
+	--thematiq-quick-add-labelled-icon-size: 22px;
+	--thematiq-quick-add-labelled-icon-stroke: 1.75;
+	--thematiq-quick-add-labelled-phone-word: 1;
 }
 
 :root body:not(#body-login) {
@@ -218,23 +231,8 @@ html {
 /* The written create button: navy, 40px, 6px corners, a white label. The
  * shared written create button (`--thematiq-quick-add-board` and
  * `--thematiq-quick-add-labelled-board` in
- * css/systems/nldesign/element-overrides.css) draws it from these tokens:
+ * css/systems/nldesign/element-overrides.css) draws it from the tokens in the html block at the top:
  * its gap, end space, type and edge defaults are already this set's. */
-html {
-	--thematiq-quick-add-board: 1;
-	--thematiq-quick-add-labelled-board: 1;
-	--thematiq-quick-add-size: 40px;
-	--thematiq-quick-add-radius: 6px;
-	--thematiq-quick-add-fill: var(--nldesign-color-primary);
-	--thematiq-quick-add-ink: var(--nldesign-color-primary-text);
-	--thematiq-quick-add-hover-fill: var(--nldesign-color-primary-hover);
-	--thematiq-quick-add-hover-filter: none;
-	--thematiq-quick-add-labelled-padding: 0 14px 0 12px;
-	--thematiq-quick-add-labelled-icon-size: 22px;
-	--thematiq-quick-add-labelled-icon-stroke: 1.75;
-	--thematiq-quick-add-labelled-phone-word: 1;
-}
-
 /* What the shared button leaves to the set: the NL Design header and text
  * rules outrank its ink on the label, and the edge follows the fill on hover
  * (`:not(#x)` to outrank the shared edge). */
