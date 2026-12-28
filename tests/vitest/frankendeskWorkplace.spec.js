@@ -311,7 +311,14 @@ describe('the La Frankendesk widget card geometry', () => {
 	}
 
 	it('pads the header 18px on top, 20px inline, 8px under', () => {
-		expect(decls('> .cn-widget-wrapper__header').padding).toBe('18px 20px 8px')
+		// The shared flat header (component-scopes.css) draws the inset from
+		// the set's tokens; the set no longer pads the header itself.
+		expect(decls('> .cn-widget-wrapper__header').padding).toBeUndefined()
+		const css = read('css/token-overrides/frankendesk.css')
+		expect(css).toMatch(/--thematiq-widget-header-flat:\s*1;/)
+		expect(css).toMatch(/--thematiq-widget-header-pad-top:\s*18px;/)
+		expect(css).toMatch(/--thematiq-widget-header-pad-inline:\s*20px;/)
+		expect(css).not.toMatch(/--thematiq-widget-header-pad-bottom:/)
 	})
 
 	it('sets the title at the card title size', () => {

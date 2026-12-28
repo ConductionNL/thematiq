@@ -140,6 +140,11 @@
    is ../img/, not ../../img/. */
 :root {
 	--thematiq-search-square: 1;
+	/* The widget title row of board LpToday: 18px under the card's top line,
+	   20px in from its side, 8px above the body. */
+	--thematiq-widget-header-flat: 1;
+	--thematiq-widget-header-pad-top: 18px;
+	--thematiq-widget-header-pad-inline: 20px;
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
@@ -1009,12 +1014,8 @@ body {
 }
 
 /* The widget card as board LpToday draws it (.f-widget, .f-widget-head,
- * .f-sect, .f-item): the title 17px, 18px under the card's top line and 20px
- * in from its side, 8px above the body. The 17px is the set's card title
- * size, on the title rule above. */
-:is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
-	padding: 18px 20px 8px !important;
-}
+ * .f-sect, .f-item): the title's inset comes from the --thematiq-widget-header-*
+ * tokens at the top of this file; its 17px is the card title rule above. */
 
 /* A list card's body: 20px in from the card's sides, each row under a 1px
  * rule in the hover grey, the first one too (the board's .f-item border-top),
