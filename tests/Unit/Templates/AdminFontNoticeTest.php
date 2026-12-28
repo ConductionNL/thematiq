@@ -48,7 +48,7 @@ class AdminFontNoticeTest extends TestCase {
 		$this->assertNotFalse(condition: $uploadButtonPos, message: 'The font upload control must ship in the admin template.');
 
 		$this->assertLessThan(
-			expected: $uploadButtonPos,
+			maximum: $uploadButtonPos,
 			actual: $noticePos,
 			message: 'The license notice must appear above the upload control in document order.'
 		);

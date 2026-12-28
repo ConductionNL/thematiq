@@ -30,13 +30,13 @@ class LazyShippedTokenSetAuditTest extends TestCase {
 	 */
 	public function testTheAuditIsResolvedOnTheFirstAuditOnly(): void {
 		$result = ['id' => 'x', 'textRatio' => 5.0, 'uiRatio' => 3.5, 'textThreshold' => 4.5, 'uiThreshold' => 3.0, 'verdict' => 'pass'];
-		$audit = $this->createMock(originalClassName: ShippedTokenSetAuditService::class);
+		$audit = $this->createMock(type: ShippedTokenSetAuditService::class);
 		$audit->expects($this->exactly(count: 2))->method('auditSet')
 			->with('/app', 'x', ['primary' => '#123456'], 'AAA')
 			->willReturn($result);
 
 		$asked = 0;
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use (&$asked, $audit): object {
 				$asked++;

@@ -18,13 +18,13 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * cat-community-sets and sur-selection-colour.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class CapabilityRowsTest extends TestCase {
 
 	/**

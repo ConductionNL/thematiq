@@ -70,12 +70,12 @@ class WcagCachePrefixPairingTest extends TestCase {
 	 * @return ICacheFactory
 	 */
 	private function recordingFactory(): ICacheFactory {
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(type: ICacheFactory::class);
 		$factory->method('createDistributed')
 			->willReturnCallback(
 				function (string $prefix): ICache {
 					$this->prefixes[] = $prefix;
-					return $this->createMock(originalClassName: ICache::class);
+					return $this->createMock(type: ICache::class);
 				}
 			);
 		return $factory;
@@ -87,20 +87,20 @@ class WcagCachePrefixPairingTest extends TestCase {
 	 * @return void
 	 */
 	public function testBothClassesShareOneWcagCachePrefix(): void {
-		$audit = $this->createMock(originalClassName: ShippedTokenSetAuditService::class);
+		$audit = $this->createMock(type: ShippedTokenSetAuditService::class);
 
 		new TokenSetService(
 			setFiles: new TokenSetFiles(
-				appManager: $this->createMock(originalClassName: IAppManager::class)
+				appManager: $this->createMock(type: IAppManager::class)
 			),
 			runtime: new TokenSetRuntime(
-				config: $this->createMock(originalClassName: IConfig::class),
+				config: $this->createMock(type: IConfig::class),
 				cacheFactory: $this->recordingFactory(),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			),
 			audits: new TokenSetAudits(
 				audit: $audit,
-				vocabularyAudit: $this->createMock(originalClassName: TokenSetVocabularyAuditService::class)
+				vocabularyAudit: $this->createMock(type: TokenSetVocabularyAuditService::class)
 			)
 		);
 		$this->assertCount(expectedCount: 1, haystack: $this->prefixes, message: 'TokenSetService must create exactly one distributed cache');
@@ -108,10 +108,10 @@ class WcagCachePrefixPairingTest extends TestCase {
 
 		$this->prefixes = [];
 		new Capabilities(
-			config: $this->createMock(originalClassName: IConfig::class),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-			designSystemService: $this->createMock(originalClassName: DesignSystemService::class),
+			config: $this->createMock(type: IConfig::class),
+			appManager: $this->createMock(type: IAppManager::class),
+			urlGenerator: $this->createMock(type: IURLGenerator::class),
+			designSystemService: $this->createMock(type: DesignSystemService::class),
 			auditService: $audit,
 			cacheFactory: $this->recordingFactory()
 		);
@@ -140,16 +140,16 @@ class WcagCachePrefixPairingTest extends TestCase {
 	public function testTheSharedPrefixCarriesTheCurrentAppId(): void {
 		new TokenSetService(
 			setFiles: new TokenSetFiles(
-				appManager: $this->createMock(originalClassName: IAppManager::class)
+				appManager: $this->createMock(type: IAppManager::class)
 			),
 			runtime: new TokenSetRuntime(
-				config: $this->createMock(originalClassName: IConfig::class),
+				config: $this->createMock(type: IConfig::class),
 				cacheFactory: $this->recordingFactory(),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			),
 			audits: new TokenSetAudits(
-				audit: $this->createMock(originalClassName: ShippedTokenSetAuditService::class),
-				vocabularyAudit: $this->createMock(originalClassName: TokenSetVocabularyAuditService::class)
+				audit: $this->createMock(type: ShippedTokenSetAuditService::class),
+				vocabularyAudit: $this->createMock(type: TokenSetVocabularyAuditService::class)
 			)
 		);
 

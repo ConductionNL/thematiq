@@ -90,14 +90,14 @@ class RuntimeFileListingTest extends TestCase {
 	public function testTheAppDataStoreListsRuntimeFilesSorted(): void {
 		$files = [];
 		foreach (['custom-zeta.css', 'notes.txt', 'custom-alpha.css', 'custom-mid.css'] as $name) {
-			$file = $this->createMock(originalClassName: ISimpleFile::class);
+			$file = $this->createMock(type: ISimpleFile::class);
 			$file->method('getName')->willReturn($name);
 			$files[] = $file;
 		}
 
-		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder = $this->createMock(type: ISimpleFolder::class);
 		$folder->method('getDirectoryListing')->willReturn($files);
-		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData = $this->createMock(type: IAppData::class);
 		$appData->method('getFolder')->willReturn($folder);
 
 		$this->assertSame(

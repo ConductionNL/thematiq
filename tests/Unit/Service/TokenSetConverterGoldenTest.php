@@ -29,6 +29,8 @@ use OCA\Thematiq\Service\DesignTokensWriter;
 use OCA\Thematiq\Service\FontService;
 use OCA\Thematiq\Service\TokenSetConverterService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Random\Engine\Mt19937;
@@ -40,59 +42,58 @@ use RuntimeException;
  * own export, Figma and OpenProject files, a logo, nothing usable) under seeded combinations of
  * the optional arguments, and compares each whole result with the recording.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\TokenSetConverterService
- * @uses   \OCA\Thematiq\Service\ColorSpaceConverter
- * @uses   \OCA\Thematiq\Service\ColourContrastAdjuster
- * @uses   \OCA\Thematiq\Service\ColourLiteralParser
- * @uses   \OCA\Thematiq\Service\ColourArgument
- * @uses   \OCA\Thematiq\Service\ContrastService
- * @uses   \OCA\Thematiq\Service\ConversionRun
- * @uses   \OCA\Thematiq\Service\ConverterColourRepair
- * @uses   \OCA\Thematiq\Service\ConverterComponentRepair
- * @uses   \OCA\Thematiq\Service\ConverterPairRepair
- * @uses   \OCA\Thematiq\Service\CssColorParser
- * @uses   \OCA\Thematiq\Service\CssParserService
- * @uses   \OCA\Thematiq\Service\CssDeclarationScanner
- * @uses   \OCA\Thematiq\Service\DesignTokenRef
- * @uses   \OCA\Thematiq\Service\DesignTokensAliasResolver
- * @uses   \OCA\Thematiq\Service\AliasWalk
- * @uses   \OCA\Thematiq\Service\DesignTokensMapper
- * @uses   \OCA\Thematiq\Service\TypographyMember
- * @uses   \OCA\Thematiq\Service\DtcgColourSerializer
- * @uses   \OCA\Thematiq\Service\DtcgValueSerializer
- * @uses   \OCA\Thematiq\Service\DesignTokensMapping
- * @uses   \OCA\Thematiq\Service\DesignTokensWriter
- * @uses   \OCA\Thematiq\Service\DtcgValueTyper
- * @uses   \OCA\Thematiq\Service\FigmaTokenReader
- * @uses   \OCA\Thematiq\Service\FigmaCssValue
- * @uses   \OCA\Thematiq\Service\FileDarkValues
- * @uses   \OCA\Thematiq\Service\OpenProjectSetFile
- * @uses   \OCA\Thematiq\Service\ThematiqExportLayers
- * @uses   \OCA\Thematiq\Service\ToolTokenFileNormaliser
- * @uses   \OCA\Thematiq\Service\TokensStudioSets
- * @uses   \OCA\Thematiq\Service\AdaptedToken
- * @uses   \OCA\Thematiq\Service\ColourComponentScale
- * @uses   \OCA\Thematiq\Service\ColourFunctionReading
- * @uses   \OCA\Thematiq\Service\ColourRgba
- * @uses   \OCA\Thematiq\Service\ComponentRepairRun
- * @uses   \OCA\Thematiq\Service\ContrastRepairRun
- * @uses   \OCA\Thematiq\Service\DtcgTokenLeaves
- * @uses   \OCA\Thematiq\Service\DtcgWriteRun
- * @uses   \OCA\Thematiq\Service\LeafMappingRun
- * @uses   \OCA\Thematiq\Service\LeafScope
- * @uses   \OCA\Thematiq\Service\MappedToken
- * @uses   \OCA\Thematiq\Service\SetFileBlock
- * @uses   \OCA\Thematiq\Service\SetFileEntry
- * @uses   \OCA\Thematiq\Service\SetFileReadRun
- * @uses   \OCA\Thematiq\Service\TokenSetDownload
- * @uses   \OCA\Thematiq\Service\TypedValue
- * @uses   \OCA\Thematiq\Service\TokenReference
- * @uses   \OCA\Thematiq\Service\ColourBlend
- * @uses   \OCA\Thematiq\Service\ContrastActionCheck
- * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
- * @uses   \OCA\Thematiq\Service\CssVarResolver
  */
+#[CoversClass(\OCA\Thematiq\Service\TokenSetConverterService::class)]
+#[UsesClass(\OCA\Thematiq\Service\ColorSpaceConverter::class)]
+#[UsesClass(\OCA\Thematiq\Service\ColourContrastAdjuster::class)]
+#[UsesClass(\OCA\Thematiq\Service\ColourLiteralParser::class)]
+#[UsesClass(\OCA\Thematiq\Service\ColourArgument::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastService::class)]
+#[UsesClass(\OCA\Thematiq\Service\ConversionRun::class)]
+#[UsesClass(\OCA\Thematiq\Service\ConverterColourRepair::class)]
+#[UsesClass(\OCA\Thematiq\Service\ConverterComponentRepair::class)]
+#[UsesClass(\OCA\Thematiq\Service\ConverterPairRepair::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssColorParser::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssParserService::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssDeclarationScanner::class)]
+#[UsesClass(\OCA\Thematiq\Service\DesignTokenRef::class)]
+#[UsesClass(\OCA\Thematiq\Service\DesignTokensAliasResolver::class)]
+#[UsesClass(\OCA\Thematiq\Service\AliasWalk::class)]
+#[UsesClass(\OCA\Thematiq\Service\DesignTokensMapper::class)]
+#[UsesClass(\OCA\Thematiq\Service\TypographyMember::class)]
+#[UsesClass(\OCA\Thematiq\Service\DtcgColourSerializer::class)]
+#[UsesClass(\OCA\Thematiq\Service\DtcgValueSerializer::class)]
+#[UsesClass(\OCA\Thematiq\Service\DesignTokensMapping::class)]
+#[UsesClass(\OCA\Thematiq\Service\DesignTokensWriter::class)]
+#[UsesClass(\OCA\Thematiq\Service\DtcgValueTyper::class)]
+#[UsesClass(\OCA\Thematiq\Service\FigmaTokenReader::class)]
+#[UsesClass(\OCA\Thematiq\Service\FigmaCssValue::class)]
+#[UsesClass(\OCA\Thematiq\Service\FileDarkValues::class)]
+#[UsesClass(\OCA\Thematiq\Service\OpenProjectSetFile::class)]
+#[UsesClass(\OCA\Thematiq\Service\ThematiqExportLayers::class)]
+#[UsesClass(\OCA\Thematiq\Service\ToolTokenFileNormaliser::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokensStudioSets::class)]
+#[UsesClass(\OCA\Thematiq\Service\AdaptedToken::class)]
+#[UsesClass(\OCA\Thematiq\Service\ColourComponentScale::class)]
+#[UsesClass(\OCA\Thematiq\Service\ColourFunctionReading::class)]
+#[UsesClass(\OCA\Thematiq\Service\ColourRgba::class)]
+#[UsesClass(\OCA\Thematiq\Service\ComponentRepairRun::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastRepairRun::class)]
+#[UsesClass(\OCA\Thematiq\Service\DtcgTokenLeaves::class)]
+#[UsesClass(\OCA\Thematiq\Service\DtcgWriteRun::class)]
+#[UsesClass(\OCA\Thematiq\Service\LeafMappingRun::class)]
+#[UsesClass(\OCA\Thematiq\Service\LeafScope::class)]
+#[UsesClass(\OCA\Thematiq\Service\MappedToken::class)]
+#[UsesClass(\OCA\Thematiq\Service\SetFileBlock::class)]
+#[UsesClass(\OCA\Thematiq\Service\SetFileEntry::class)]
+#[UsesClass(\OCA\Thematiq\Service\SetFileReadRun::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenSetDownload::class)]
+#[UsesClass(\OCA\Thematiq\Service\TypedValue::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenReference::class)]
+#[UsesClass(\OCA\Thematiq\Service\ColourBlend::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastActionCheck::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastCandidateVerdict::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssVarResolver::class)]
 class TokenSetConverterGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/token-set-converter.golden.json';
@@ -177,15 +178,15 @@ class TokenSetConverterGoldenTest extends TestCase {
 		$recorded = $arguments;
 		unset($recorded['content']);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 		$converter = new TokenSetConverterService(
 			appManager: $appManager,
 			cssParser: new CssParserService(),
 			contrast: new ContrastService(),
 			dtcgMapper: new DesignTokensMapper(),
-			fonts: $this->createMock(originalClassName: FontService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			fonts: $this->createMock(type: FontService::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		try {

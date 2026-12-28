@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\ContrastService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -33,12 +35,11 @@ use ReflectionClassConstant;
  * the primary pair, opaque, translucent (alpha as a number and as a percentage) or unparseable,
  * on seeded page backgrounds. Also measures and parses every colour of the pool directly.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\ContrastService
- * @uses   \OCA\Thematiq\Service\ColourRgba
- * @uses   \OCA\Thematiq\Service\ContrastActionCheck
- * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
  */
+#[CoversClass(\OCA\Thematiq\Service\ContrastService::class)]
+#[UsesClass(\OCA\Thematiq\Service\ColourRgba::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastActionCheck::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastCandidateVerdict::class)]
 class ContrastServiceCheckGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/contrast-service-check.golden.json';

@@ -13,6 +13,8 @@ use OCA\Thematiq\Service\ContrastService;
 use OCA\Thematiq\Service\CssParserService;
 use OCA\Thematiq\Service\DarkPaletteService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -20,20 +22,20 @@ use Psr\Log\LoggerInterface;
  * A dark status tint is darkened until a badge's text reads on it at AA: the
  * hue mixed 65% into the dark ink, and the set's own pill text when it names one.
  *
- * @covers \OCA\Thematiq\Service\DarkPaletteService
- * @uses   \OCA\Thematiq\Service\ContrastService
- * @uses   \OCA\Thematiq\Service\CssParserService
- * @uses   \OCA\Thematiq\Service\ColourRgba
- * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
- * @uses   \OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore
- * @uses   \OCA\Thematiq\Service\RuntimeFile\RuntimeFileNames
- * @uses   \OCA\Thematiq\Service\RuntimeFile\LocalFile
- * @uses   \OCA\Thematiq\Service\ContrastActionCheck
- * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
- * @uses   \OCA\Thematiq\Service\CssVarResolver
  *
  * @spec openspec/specs/dark-mode/spec.md
  */
+#[CoversClass(\OCA\Thematiq\Service\DarkPaletteService::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastService::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssParserService::class)]
+#[UsesClass(\OCA\Thematiq\Service\ColourRgba::class)]
+#[UsesClass(\OCA\Thematiq\Service\RuntimeFile\AppFilePath::class)]
+#[UsesClass(\OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore::class)]
+#[UsesClass(\OCA\Thematiq\Service\RuntimeFile\RuntimeFileNames::class)]
+#[UsesClass(\OCA\Thematiq\Service\RuntimeFile\LocalFile::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastActionCheck::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastCandidateVerdict::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssVarResolver::class)]
 final class DarkPaletteStatusTintTest extends TestCase {
 
 	/** The dark ink of the school sets. */

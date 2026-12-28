@@ -199,7 +199,7 @@ class TokenSetContrastAuditTest extends TestCase {
 		$this->assertSame(expected: 'fail', actual: $result['verdict'], message: 'A probe set below both thresholds must be surfaced as fail.');
 		$this->assertNotNull(actual: $result['uiRatio'], message: 'A literal pair must be measured, not reported unevaluated.');
 		$this->assertLessThan(
-			expected: ShippedTokenSetAuditService::AA_UI,
+			maximum: ShippedTokenSetAuditService::AA_UI,
 			actual: $result['uiRatio'],
 			message: 'The probe primary/background pair must be below the AA UI threshold.'
 		);
@@ -303,7 +303,7 @@ class TokenSetContrastAuditTest extends TestCase {
 		$result = $this->service()->auditSet($this->repoRoot(), 'vng', $theming);
 
 		$this->assertSame(expected: 'pass', actual: $result['verdict']);
-		$this->assertGreaterThanOrEqual(expected: ShippedTokenSetAuditService::AA_UI, actual: $result['uiRatio']);
+		$this->assertGreaterThanOrEqual(minimum: ShippedTokenSetAuditService::AA_UI, actual: $result['uiRatio']);
 	}
 
 	/**
@@ -383,8 +383,8 @@ class TokenSetContrastAuditTest extends TestCase {
 				(string)($row['uiRatio'] ?? 'unevaluated')
 			)
 		);
-		$this->assertGreaterThanOrEqual(expected: 7.0, actual: $row['textRatio'], message: 'hoog-contrast primary/text must be >= 7:1.');
-		$this->assertGreaterThanOrEqual(expected: 4.5, actual: $row['uiRatio'], message: 'hoog-contrast primary/background must be >= 4.5:1.');
+		$this->assertGreaterThanOrEqual(minimum: 7.0, actual: $row['textRatio'], message: 'hoog-contrast primary/text must be >= 7:1.');
+		$this->assertGreaterThanOrEqual(minimum: 4.5, actual: $row['uiRatio'], message: 'hoog-contrast primary/background must be >= 4.5:1.');
 	}
 
 	/**

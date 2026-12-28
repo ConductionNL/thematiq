@@ -105,7 +105,7 @@ final class ShippedTokenSetAuditServiceTailTest extends TestCase {
 	 * @return void
 	 */
 	public function testASetThatPassesNothingMeasuresFail(): void {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturn(null);
 		$cache->expects($this->once())->method('set')->with('level-wit', 'fail', ShippedTokenSetAuditService::WCAG_CACHE_TTL);
 

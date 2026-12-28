@@ -60,8 +60,8 @@ class AppBrandLogoStoreTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->folder = $this->createMock(originalClassName: ISimpleFolder::class);
-		$appData      = $this->createMock(originalClassName: IAppData::class);
+		$this->folder = $this->createMock(type: ISimpleFolder::class);
+		$appData      = $this->createMock(type: IAppData::class);
 		$appData->method('getFolder')->with(AppBrandLogoStore::FOLDER)->willReturn($this->folder);
 		$this->store = new AppBrandLogoStore(appData: $appData, sniffer: new ImageSniffer());
 	}//end setUp()
@@ -83,7 +83,7 @@ class AppBrandLogoStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadReturnsTheStoredBytes(): void {
-		$file = $this->createMock(originalClassName: ISimpleFile::class);
+		$file = $this->createMock(type: ISimpleFile::class);
 		$file->method('getContent')->willReturn('PNGBYTES');
 		$this->folder->expects($this->once())->method('getFile')->with('files_x-large.png')->willReturn($file);
 
@@ -111,7 +111,7 @@ class AppBrandLogoStoreTest extends TestCase {
 		$deleted = [];
 		$this->folder->method('getFile')->willReturnCallback(
 			function (string $name) use (&$deleted): ISimpleFile {
-				$file = $this->createMock(originalClassName: ISimpleFile::class);
+				$file = $this->createMock(type: ISimpleFile::class);
 				$file->method('delete')->willReturnCallback(
 					function () use (&$deleted, $name): void {
 						$deleted[] = $name;

@@ -72,14 +72,14 @@ class InternalScopesUnsetTokenTest extends TestCase {
 		parent::setUp();
 		$this->dir = sys_get_temp_dir() . '/thematiq-internal-unset-' . bin2hex(random_bytes(4));
 		mkdir($this->dir . '/app', 0777, true);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->dir . '/app');
 		$this->store = new DirectoryRuntimeFileStore(root: $this->dir . '/store');
 		$locator = new RuntimeFileLocator(
 			appManager: $appManager,
 			store: $this->store,
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-			tempManager: $this->createMock(originalClassName: ITempManager::class)
+			urlGenerator: $this->createMock(type: IURLGenerator::class),
+			tempManager: $this->createMock(type: ITempManager::class)
 		);
 		$this->service = new InternalScopesService(files: $locator);
 	}//end setUp()
@@ -106,7 +106,7 @@ class InternalScopesUnsetTokenTest extends TestCase {
 			array: array_keys(TokenRegistry::getInternalTokens()),
 			callback: static fn (string $name): bool => str_starts_with($name, '--nldesign-nc-hljs-')
 		);
-		$this->assertGreaterThan(expected: 5, actual: count($hljs), message: 'the registry offers the code-highlighting tokens');
+		$this->assertGreaterThan(minimum: 5, actual: count($hljs), message: 'the registry offers the code-highlighting tokens');
 
 		$this->store->write(
 			'css/tokens/custom-test.css',

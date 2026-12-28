@@ -86,16 +86,16 @@ class RefusedGlobTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLocatorListsOnlyTheStore(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(sys_get_temp_dir());
-		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store = $this->createMock(type: RuntimeFileStore::class);
 		$store->expects($this->once())->method('listDirectory')->with($this->tooLong)
 			->willReturn([$this->tooLong . '/custom-b.css', $this->tooLong . '/custom-a.css']);
 		$locator = new RuntimeFileLocator(
 			appManager: $appManager,
 			store: $store,
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-			tempManager: $this->createMock(originalClassName: ITempManager::class)
+			urlGenerator: $this->createMock(type: IURLGenerator::class),
+			tempManager: $this->createMock(type: ITempManager::class)
 		);
 
 		$this->assertSame(
@@ -110,7 +110,7 @@ class RefusedGlobTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSetFileReaderListsOnlyTheStore(): void {
-		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store = $this->createMock(type: RuntimeFileStore::class);
 		$store->method('listDirectory')->willReturn(['css/tokens/custom-z.css', 'css/tokens/custom-y.css']);
 		$reader = new SetFileReader();
 

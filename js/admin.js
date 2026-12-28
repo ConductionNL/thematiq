@@ -1146,7 +1146,13 @@
 			}
 			tokenSetSelect.value = tokenSetId
 			tokenSetSelect.dataset.previousValue = tokenSetId
+			// Setting the value fires no change event, so the reference links
+			// next to the dropdown are pointed at the confirmed set here.
+			refreshTokenReferenceLinks()
 		}
+
+		/** Re-point the token reference links; set by initTokenReferenceLinks(). */
+		var refreshTokenReferenceLinks = function () {}
 
 		/**
 		 * Make the dropdown show a set without opening the apply dialog (the
@@ -9384,6 +9390,7 @@
 				save.href = tokenReferenceUrl(tokenSetSelect.value, 'md', true)
 			}
 			tokenSetSelect.addEventListener('change', update)
+			refreshTokenReferenceLinks = update
 			update()
 		}
 

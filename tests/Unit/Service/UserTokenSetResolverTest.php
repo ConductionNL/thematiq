@@ -42,14 +42,14 @@ class UserTokenSetResolverTest extends TestCase {
 	public function testEveryUserGolden(): void {
 		$calls = [];
 		$user = function (string $uid): IUser {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 
 			return $user;
 		};
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user('me'));
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturnCallback(
 			static function (string $uid) use (&$calls, $user): ?IUser {
 				$calls[] = 'user ' . $uid;
@@ -57,11 +57,11 @@ class UserTokenSetResolverTest extends TestCase {
 				return ($uid === 'ghost' ? null : $user($uid));
 			}
 		);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('getUserGroupIds')->willReturnCallback(
 			static fn (IUser $u): array => ['ann' => ['b', 'c'], 'bob' => ['x'], 'cat' => ['a', 'c']][$u->getUID()] ?? []
 		);
-		$theming = $this->createMock(originalClassName: GroupThemingService::class);
+		$theming = $this->createMock(type: GroupThemingService::class);
 		$theming->method('resolveTokenSetForRequest')->willReturnCallback(
 			static function () use (&$calls): string {
 				$calls[] = 'request';
@@ -70,7 +70,7 @@ class UserTokenSetResolverTest extends TestCase {
 			}
 		);
 		$theming->method('getMapping')->willReturn([['group' => 'a', 'tokenSet' => 'gone'], ['group' => 'b', 'tokenSet' => 'utrecht'], ['group' => 'c', 'tokenSet' => 'leiden']]);
-		$sets = $this->createMock(originalClassName: TokenSetService::class);
+		$sets = $this->createMock(type: TokenSetService::class);
 		$sets->method('isValidTokenSet')->willReturnCallback(
 			static function (string $tokenSetId) use (&$calls): bool {
 				$calls[] = 'valid? ' . $tokenSetId;
@@ -78,7 +78,7 @@ class UserTokenSetResolverTest extends TestCase {
 				return $tokenSetId !== 'gone';
 			}
 		);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static function (string $app, string $key, string $default) use (&$calls): string {
 				$calls[] = 'default';
