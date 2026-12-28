@@ -512,6 +512,7 @@ to a token set before validation and storage. It MUST NOT require the admin to p
 - AND the response MUST confirm the set was added and is selectable
 
 #### Scenario: A file whose content contradicts its extension is handled by content
+@e2e exclude upload detection, not a page; proven by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAFileIsReadByItsContentNotItsExtension (phpunit)
 - GIVEN a file named `tokens.json` whose content is CSS
 - WHEN the upload is submitted
 - THEN the input MUST be detected as CSS from the content
@@ -524,6 +525,7 @@ with an optional `sourceName` for the provenance block. Everything after reading
 identical for both paths.
 
 #### Scenario: Pasting the contents of a theme file creates the same set as uploading it
+@e2e exclude upload conversion, not a page; proven by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAPasteStoresWhatTheSameFileStores (phpunit)
 - GIVEN an admin pastes the full text of a `design-tokens.css` into the textarea
 - AND enters a token set name
 - WHEN Convert is submitted
@@ -531,12 +533,14 @@ identical for both paths.
 - AND the validator MUST have run on the emitted CSS
 
 #### Scenario: An empty paste and an empty file picker are the same error
+@e2e exclude upload validation, not a page; proven by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAnEmptyPasteIsRefusedAndStoresNothing (phpunit)
 - GIVEN neither a file nor pasted content is supplied
 - WHEN the form is submitted
 - THEN the response MUST be a 400 naming that a file or pasted content is required
 - AND no set MUST be created
 
 #### Scenario: Pasted content over the size limit is refused
+@e2e exclude upload validation, not a page; proven by tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAnOversizedPasteIsRefused (phpunit)
 - GIVEN pasted content larger than `CustomTokenSetValidator::MAX_SIZE`
 - WHEN Convert is submitted
 - THEN the response MUST refuse it with the same 512 KB limit the file path enforces
