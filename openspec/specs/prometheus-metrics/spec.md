@@ -256,6 +256,7 @@ The metrics endpoint MUST be resilient to individual metric collection failures 
 The app MUST expose a public health check endpoint at `GET /api/health` for monitoring and load balancers. `OCA\Thematiq\Controller\HealthController` (route `health#index`) MUST run the checks through the OpenRegister AppHost observability engine (ADR-040) by composition: it resolves the engine's `ManifestLoader` and `HealthCheckExecutor` from the container by class-name string at dispatch time, and never extends or imports an OpenRegister class. The checks MUST be declared in `src/manifest.json` using only the OpenRegister-independent primitives (`database`, `filesystem`, `appEnabled`), never `orAvailable`, because thematiq has no OpenRegister dependency. The `appEnabled` check MUST name the app's own id, `thematiq`.
 
 #### Scenario: Health check returns the canonical envelope
+@e2e exclude covered by tests/Unit/Controller/HealthControllerEngineResultTest.php::testAHealthyResultIsTheCanonicalEnvelope (phpunit: the engine result is served as the envelope; the check ids are read from src/manifest.json)
 - GIVEN the app configuration is accessible and the database and filesystem are healthy
 - WHEN `GET /index.php/apps/thematiq/api/health` is called
 - THEN the response MUST be JSON with the ADR-006 envelope `{"status", "app", "version", "checks"}`
@@ -335,6 +336,7 @@ The MetricsController MUST receive all required dependencies via constructor inj
 - AND it MUST NOT use `new TokenSetService()` or similar direct instantiation
 
 #### Scenario: Health controller is engine-owned
+@e2e exclude covered by tests/Unit/Controller/HealthControllerEngineResultTest.php::testTheServedChecksAreExactlyTheEnginesChecks and ::testControllerNamesNoOpenRegisterClassInCode (phpunit: the controller serves the engine's checks and status code untouched and hand-rolls none)
 - GIVEN the health endpoint is dispatched with OpenRegister installed
 - THEN the checks MUST be executed by the AppHost `HealthCheckExecutor` from the `observability.health` block of `src/manifest.json`, so the keys of `checks` are exactly the declared check ids
 - AND the status and HTTP code MUST be the ones the engine's `statusCodePolicy` resolved

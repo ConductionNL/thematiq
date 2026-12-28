@@ -183,6 +183,70 @@ class HealthControllerEngineResultTest extends TestCase {
 	}//end testDegradedFilesystemIsServedAs200Degraded()
 
 	/**
+	 * A healthy engine result is served as the ADR-006 envelope: exactly
+	 * `status`, `app`, `version` and `checks`, every check `ok`, and the keys
+	 * of `checks` are the ids the manifest declares.
+	 *
+	 * Proves openspec/specs/prometheus-metrics/spec.md, scenario "Health check
+	 * returns the canonical envelope".
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-health-check-returns-the-canonical-envelope
+	 *
+	 * @return void
+	 */
+	public function testAHealthyResultIsTheCanonicalEnvelope(): void {
+		$manifest = json_decode(
+			json: (string)file_get_contents(__DIR__ . '/../../../src/manifest.json'),
+			associative: true
+		);
+		$declared = array_column(array: $manifest['observability']['health']['checks'], column_key: 'id');
+
+		$response = $this->controllerWithEngineResult(
+			status: 'ok',
+			checks: array_fill_keys(keys: $declared, value: 'ok'),
+			httpCode: 200
+		)->index();
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$data = $response->getData();
+		$keys = array_keys(array: $data);
+		sort(array: $keys);
+		$this->assertSame(expected: ['app', 'checks', 'status', 'version'], actual: $keys);
+		$this->assertSame(expected: 'ok', actual: $data['status']);
+		$this->assertSame(expected: 'thematiq', actual: $data['app']);
+		$this->assertSame(expected: $declared, actual: array_keys(array: $data['checks']));
+		$this->assertSame(expected: ['database', 'filesystem', 'thematiq'], actual: $declared);
+		$this->assertSame(expected: ['ok'], actual: array_values(array: array_unique(array: $data['checks'])));
+	}//end testAHealthyResultIsTheCanonicalEnvelope()
+
+	/**
+	 * The controller does not hand-roll checks: the `checks` it serves are
+	 * exactly the engine's, with no check added or dropped.
+	 *
+	 * Proves openspec/specs/prometheus-metrics/spec.md, scenario "Health
+	 * controller is engine-owned".
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-health-controller-is-engine-owned
+	 *
+	 * @return void
+	 */
+	public function testTheServedChecksAreExactlyTheEnginesChecks(): void {
+		$response = $this->controllerWithEngineResult(
+			status: 'degraded',
+			checks: ['declared-by-the-manifest' => 'ok', 'another-one' => 'failed: reason'],
+			httpCode: 207
+		)->index();
+
+		$this->assertSame(expected: 207, actual: $response->getStatus());
+		$data = $response->getData();
+		$this->assertSame(expected: 'degraded', actual: $data['status']);
+		$this->assertSame(
+			expected: ['declared-by-the-manifest' => 'ok', 'another-one' => 'failed: reason'],
+			actual: $data['checks']
+		);
+	}//end testTheServedChecksAreExactlyTheEnginesChecks()
+
+	/**
 	 * Without OpenRegister the engine cannot be resolved, and the probe still
 	 * answers: HTTP 200, `degraded`, `checks.openregister: unavailable`.
 	 *
