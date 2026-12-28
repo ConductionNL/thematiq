@@ -45,7 +45,7 @@ jobs:
       actions: write
       issues: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/quality.yml@02c3e4b0b0244f8315624da7680e1e4146e930fc
+    uses: ConductionNL/.github/.github/workflows/quality.yml@3211f2901012f44baf16aebdd61dae64b870139c
     with:
       app-name: thematiq
       php-version: '8.4'
@@ -67,7 +67,7 @@ jobs:
       additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"}]'
       enable-newman: true
       reuse-blocking: true
-      frontend-checks: '["check:manifest", "test:l10n", "format", "test:fonts", "test:token-set-coverage"]'
+      frontend-checks: '["check:manifest", "test:l10n", "format", "test:fonts", "test:token-set-coverage", "test:component-scopes"]'
       enable-coverage-guard: true
       enable-hydra-gates: true
       hydra-gates-sig-blocking: true
@@ -82,7 +82,7 @@ jobs:
   # required check reports skipped instead of pending (ADR-144).
   branch-protection:
     if: github.event_name == 'pull_request'
-    uses: ConductionNL/.github/.github/workflows/branch-protection.yml@02c3e4b0b0244f8315624da7680e1e4146e930fc
+    uses: ConductionNL/.github/.github/workflows/branch-protection.yml@3211f2901012f44baf16aebdd61dae64b870139c
     with:
       branch-model: main
 
@@ -95,7 +95,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: ConductionNL/.github/.github/workflows/issue-keywords.yml@02c3e4b0b0244f8315624da7680e1e4146e930fc
+    uses: ConductionNL/.github/.github/workflows/issue-keywords.yml@3211f2901012f44baf16aebdd61dae64b870139c
 
   checks:
     # A draft pull request runs no CI (ADR-144).
@@ -104,6 +104,6 @@ jobs:
       contents: read
       security-events: write
       actions: read
-    uses: ConductionNL/.github/.github/workflows/ci.yml@02c3e4b0b0244f8315624da7680e1e4146e930fc
+    uses: ConductionNL/.github/.github/workflows/ci.yml@3211f2901012f44baf16aebdd61dae64b870139c
     with:
       app-name: thematiq

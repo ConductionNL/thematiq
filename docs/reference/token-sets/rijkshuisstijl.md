@@ -2,7 +2,7 @@
 
 # Rijkshuisstijl
 
-Token set `rijkshuisstijl`: 2033 declared by this set, 128 from the defaults layer.
+Token set `rijkshuisstijl`: 2034 declared by this set, 128 from the defaults layer.
 
 Contrast: primary text on primary 10.20:1, primary on background 9.43:1 (pass).
 
@@ -3285,6 +3285,7 @@ Every value in this set is a step of the Rijksoverheid palette, from `@rijkshuis
   )` | | this set | |
 | `--rijkshuisstijl-viewport-size` | `tan(atan2(100vi, 1px))` | | this set | |
 | `--rijkshuisstijl-viewport-width` | `100vw` | | this set | |
+| `--thematiq-nav-settings-gap` | `8px` | | this set | |
 | `--utrecht-accordion-button-active-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23b8c6d5%22%2F%3E%3C%2Fsvg%3E) `#b8c6d5` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23344354%22%2F%3E%3C%2Fsvg%3E) `#344354` | this set | |
 | `--utrecht-accordion-button-active-border-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22rgba%280%2C%200%2C%200%2C%200%29%22%2F%3E%3C%2Fsvg%3E) `rgba(0, 0, 0, 0)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ebebeb00%22%2F%3E%3C%2Fsvg%3E) `#ebebeb00` | this set | |
 | `--utrecht-accordion-button-active-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23162945%22%2F%3E%3C%2Fsvg%3E) `#162945` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23bacde9%22%2F%3E%3C%2Fsvg%3E) `#bacde9` | this set | |
