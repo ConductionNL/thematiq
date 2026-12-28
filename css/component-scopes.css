@@ -1354,16 +1354,6 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 	}
 }
 
-/* `--thematiq-search-square: 1`: the top bar's search field has square corners. */
-@container style(--thematiq-search-square: 1) {
-	:root
-		body:not(#body-login)
-		#header:not(#x)
-		:is(.unified-search-input__button, .unified-search-input__field) {
-		border-radius: 0 !important;
-	}
-}
-
 /* `--thematiq-app-tile-fills-cell: 1`: an app tile fills its launchpad cell
  * with the launcher tiles' shape, instead of a square of the cell's short side.
  * Board LpDepartment: in 101 by 120 cells the app tile stood 20px shorter. */
@@ -1372,5 +1362,15 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 		width: 100%;
 		height: 100%;
 		aspect-ratio: auto;
+	}
+}
+
+/* `--thematiq-search-square: 1`: the top bar's search field has square corners. */
+@container style(--thematiq-search-square: 1) {
+	:root
+		body:not(#body-login)
+		#header:not(#x)
+		:is(.unified-search-input__button, .unified-search-input__field) {
+		border-radius: 0 !important;
 	}
 }

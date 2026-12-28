@@ -387,6 +387,7 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(entry.layout).toEqual({
 			workplace_layout: 'light',
 			header_style: 'workplace',
+			navigation_entry_style: 'flat',
 		})
 		const flags = rules.find((rule) => rule.selector === 'html')
 		expect(flags.body).toContain('--thematiq-quick-add-labelled: 1')

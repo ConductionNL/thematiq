@@ -219,3 +219,13 @@
 		aspect-ratio: auto;
 	}
 }
+
+/* `--thematiq-search-square: 1`: the top bar's search field has square corners. */
+@container style(--thematiq-search-square: 1) {
+	:root
+		body:not(#body-login)
+		#header:not(#x)
+		:is(.unified-search-input__button, .unified-search-input__field) {
+		border-radius: 0 !important;
+	}
+}

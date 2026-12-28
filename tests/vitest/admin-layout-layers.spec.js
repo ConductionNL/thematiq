@@ -147,6 +147,7 @@ describe('admin.js layout layers', () => {
 				workplaceBarLogo: 'wordmark',
 				navigationWidth: 300,
 				navigationActiveStyle: 'soft',
+				navigationEntryStyle: 'flat',
 			},
 		}
 		await change('thematiq-workplace-layout', 'light')
@@ -159,6 +160,7 @@ describe('admin.js layout layers', () => {
 			'header-workplace',
 			'login-watermark-off',
 			'navigation-active-soft',
+			'navigation-entry-flat',
 			'navigation-width',
 			'workplace-layout',
 		])

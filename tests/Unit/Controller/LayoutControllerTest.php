@@ -161,6 +161,7 @@ class LayoutControllerTest extends TestCase {
 					'brandStripeEdge' => 'bottom',
 					'workplaceBarLogo' => 'emblem',
 					'pageWatermark' => false,
+					'navigationEntryStyle' => 'default',
 				],
 			],
 			actual: $response->getData()
@@ -196,6 +197,7 @@ class LayoutControllerTest extends TestCase {
 				'brandStripeEdge' => 'bottom',
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
+				'navigationEntryStyle' => 'default',
 			],
 			actual: $response->getData()['resolved']
 		);
@@ -245,6 +247,7 @@ class LayoutControllerTest extends TestCase {
 				'brandStripeEdge' => 'top',
 				'workplaceBarLogo' => 'wordmark',
 				'pageWatermark' => false,
+				'navigationEntryStyle' => 'default',
 			],
 			actual: $response->getData()['resolved']
 		);
