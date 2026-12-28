@@ -190,6 +190,7 @@ request carries a `background` image (whose mime `applyImages()` writes afterwar
 - AND `"primary_color"` MUST appear in the list of updated fields
 
 #### Scenario: Background color applied
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testApplyColorsRemovesTheDefaultBackgroundImage (background_color and backgroundMime backgroundColor are written and background_color is reported) (phpunit)
 - GIVEN a valid request with `background_color: "#FFFFFF"` and no `background`
 - WHEN `applyColors()` is called
 - THEN `ThemingDefaults::set('background_color', '#FFFFFF')` MUST be called
@@ -291,6 +292,7 @@ The app MUST provide an admin-only API endpoint that validates and applies themi
 - THEN the request MUST be rejected by the `@AuthorizedAdminSetting(settings=OCA\Thematiq\Settings\Admin)` annotation
 
 #### Scenario: Empty request applies nothing
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testAnEmptyRequestAppliesNothing (an empty request validates, answers 200 with status ok and an empty updated list) (phpunit)
 - GIVEN a request with no parameters
 - WHEN `POST /apps/nldesign/settings/theming` is called
 - THEN validation MUST pass (no fields to validate)
