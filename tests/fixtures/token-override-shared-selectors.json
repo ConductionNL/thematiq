@@ -253,7 +253,6 @@
 		"#content #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__header-link",
 		":is(#content, #content-vue) #app-navigation-vue .app-navigation-caption .app-navigation-caption__name",
 		":is(#content, #content-vue) #app-navigation-vue .app-navigation-caption[data-testid='cn-nav-caption-saved-views-caption'] .app-navigation-caption__actions",
-		":is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link",
 		":is(#content, #content-vue) #app-navigation-vue .app-navigation-entry.active :is(.app-navigation-entry-link, .app-navigation-entry__name)",
 		":is(#content, #content-vue) #app-navigation-vue .app-navigation-entry.active::before",
 		":is(#content, #content-vue) #app-navigation-vue .app-navigation-entry:not(.app-navigation-entry--legacy).active",
