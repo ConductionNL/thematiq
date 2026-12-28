@@ -112,6 +112,23 @@ class ScheduledCoreThemingSyncTest extends TestCase {
 
 		$this->assertSame(expected: ['primary_color', 'logo'], actual: $sync->sync(tokenSetId: 'amsterdam'));
 	}//end testASlotThematiqNeverFilledStays()
+
+	/**
+	 * A favicon an administrator uploaded in core stays when the sync gives another slot back.
+	 *
+	 * @return void
+	 */
+	public function testAFaviconUploadedInCoreStaysWhileAnotherSlotIsGivenBack(): void {
+		$this->store = ['synced_logoheader' => 'img/logos/zuiddrecht-header.svg'];
+		$sync = $this->make();
+		$this->theming->expects($this->once())->method('undoImage')->with('logoheader');
+
+		$written = $sync->sync(tokenSetId: 'amsterdam');
+
+		$this->assertSame(expected: ['primary_color', 'logo', 'logoheader'], actual: $written);
+		$this->assertArrayNotHasKey(key: 'synced_logoheader', array: $this->store);
+		$this->assertArrayNotHasKey(key: 'synced_favicon', array: $this->store);
+	}//end testAFaviconUploadedInCoreStaysWhileAnotherSlotIsGivenBack()
 	/**
 	 * Switching to Nextcloud's own set resets core theming and forgets every slot thematiq synced.
 	 *
