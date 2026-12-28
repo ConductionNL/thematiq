@@ -255,8 +255,13 @@
 	background-color: var(--nldesign-color-background-dark) !important;
 }
 
+/* Nextcloud sets the sort label's own span to normal weight. */
 :is(#content, #content-vue).app-files .files-list__thead th,
-:is(#content, #content-vue).app-files .files-list__thead th .button-vue__text {
+:is(#content, #content-vue).app-files .files-list__thead th .button-vue__text,
+:is(#content, #content-vue).app-files
+	.files-list__thead
+	th
+	.files-list__column-sort-button-text {
 	font-size: 12px;
 	font-weight: 600;
 	letter-spacing: 0.04em;
@@ -405,9 +410,43 @@
 	background-color: var(--color-main-background);
 }
 
+/* The search term chip over the list (board FilesSearch) is padded 10px
+ * before its text and 2px after; Nextcloud pads the text span 8px instead. */
+:is(#content, #content-vue).app-files .files-list__filters .nc-chip {
+	padding-inline: 10px 2px;
+}
+
+:is(#content, #content-vue).app-files .files-list__filters .nc-chip__text {
+	padding-inline-start: 0;
+}
+
+/* The Naam head starts after the checkbox, its label 60px in (board
+ * FilesSearch): Nextcloud keeps an empty icon cell in the head, in line with
+ * the rows' file icons, and starts the name column 3px further in. */
+:is(#content, #content-vue).app-files .files-list__thead .files-list__row-name > .files-list__row-icon {
+	display: none;
+}
+
+:is(#content, #content-vue).app-files
+	.files-list__thead
+	.files-list__row-name
+	> .files-list__column-sort-button {
+	margin-inline-start: -3px;
+}
+
+/* The sort buttons in the head are square on board FilesSearch. */
+:is(#content, #content-vue).app-files
+	.files-list__thead
+	.files-list__column-sort-button {
+	border-radius: 0;
+}
+
 /* The view toggle (board officeeu/FilesTable, .oe-ib): a 44px icon button
  * without an edge, 8px corners, the text colour; the soft wash on hover. */
 :is(#content, #content-vue).app-files .files-list__header-grid-button {
+	--button-size: 44px;
+	--default-clickable-area: 44px;
+
 	border-color: transparent;
 	border-radius: 8px;
 	background-color: transparent;
