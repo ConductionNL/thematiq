@@ -21,14 +21,14 @@ use OCA\Thematiq\Middleware\ParameterRangeMiddleware;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\ParameterOutOfRangeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * An out-of-range parameter is a 400; every other exception passes through.
- *
- * @covers \OCA\Thematiq\Middleware\ParameterRangeMiddleware
  */
+#[CoversClass(ParameterRangeMiddleware::class)]
 class ParameterRangeMiddlewareTest extends TestCase {
 
 	/**

@@ -22,8 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\ColorSpaceConverter;
+use OCA\Thematiq\Service\ColourArgument;
+use OCA\Thematiq\Service\ColourComponentScale;
+use OCA\Thematiq\Service\ColourFunctionReading;
 use OCA\Thematiq\Service\ColourLiteralParser;
 use OCA\Thematiq\Service\CssColorParser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -33,14 +39,13 @@ use Random\Randomizer;
  * rgb(), hsl(), oklch(), oklab(), lab(), lch(), hwb() and color() with comma and space syntax,
  * slash and fourth-argument alpha, percentages, units, `none`, signs, exponents and garbage
  * arguments. Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\ColourLiteralParser
- * @covers \OCA\Thematiq\Service\CssColorParser
- * @uses   \OCA\Thematiq\Service\ColourArgument
- * @uses   \OCA\Thematiq\Service\ColorSpaceConverter
- * @uses   \OCA\Thematiq\Service\ColourComponentScale
- * @uses   \OCA\Thematiq\Service\ColourFunctionReading
  */
+#[CoversClass(ColourLiteralParser::class)]
+#[CoversClass(CssColorParser::class)]
+#[UsesClass(ColourArgument::class)]
+#[UsesClass(ColorSpaceConverter::class)]
+#[UsesClass(ColourComponentScale::class)]
+#[UsesClass(ColourFunctionReading::class)]
 class ColourParsersGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/colour-parsers.golden.json';

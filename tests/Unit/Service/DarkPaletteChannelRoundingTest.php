@@ -20,11 +20,19 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\ContrastActionCheck;
+use OCA\Thematiq\Service\ContrastCandidateVerdict;
 use OCA\Thematiq\Service\ContrastService;
 use OCA\Thematiq\Service\CssParserService;
+use OCA\Thematiq\Service\CssVarResolver;
 use OCA\Thematiq\Service\DarkPaletteService;
+use OCA\Thematiq\Service\ManifestTokenSetChain;
+use OCA\Thematiq\Service\RuntimeFile\AppFilePath;
+use OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -33,17 +41,16 @@ use ReflectionMethod;
  * The inputs are normalised channel values the repair produces for the shipped sets.
  * Their products with 255 land a float step away from a half, where PHP 8.3's round()
  * and PHP 8.4's round() disagree. The expected bytes are the PHP 8.3 results.
- *
- * @covers \OCA\Thematiq\Service\DarkPaletteService
- * @uses   \OCA\Thematiq\Service\ContrastService
- * @uses   \OCA\Thematiq\Service\CssParserService
- * @uses   \OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore
- * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
- * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
- * @uses   \OCA\Thematiq\Service\ContrastActionCheck
- * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
- * @uses   \OCA\Thematiq\Service\CssVarResolver
  */
+#[CoversClass(DarkPaletteService::class)]
+#[UsesClass(ContrastService::class)]
+#[UsesClass(CssParserService::class)]
+#[UsesClass(DirectoryRuntimeFileStore::class)]
+#[UsesClass(AppFilePath::class)]
+#[UsesClass(ManifestTokenSetChain::class)]
+#[UsesClass(ContrastActionCheck::class)]
+#[UsesClass(ContrastCandidateVerdict::class)]
+#[UsesClass(CssVarResolver::class)]
 class DarkPaletteChannelRoundingTest extends TestCase {
 
 	/**

@@ -29,8 +29,11 @@ use OCA\Thematiq\Service\CustomTokenSetService;
 use OCA\Thematiq\Service\DtcgValueChecker;
 use OCA\Thematiq\Service\FontService;
 use OCA\Thematiq\Service\FontValidator;
+use OCA\Thematiq\Service\NewCustomTokenSet;
 use OCA\Thematiq\Service\PackageTokenSourceConverter;
 use OCA\Thematiq\Service\TokenSetConverterService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -43,11 +46,10 @@ use RuntimeException;
  * custom sets are absent, not a list, keyed loosely or already name the source. Records the
  * result, the bundle handed to the bundle dry run and every converter call, case by case.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\BrandingPackageService
- * @covers \OCA\Thematiq\Service\PackageTokenSourceConverter
- * @uses \OCA\Thematiq\Service\NewCustomTokenSet
  */
+#[CoversClass(BrandingPackageService::class)]
+#[CoversClass(PackageTokenSourceConverter::class)]
+#[UsesClass(NewCustomTokenSet::class)]
 class BrandingPackageTokenSourcesGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/branding-package-token-sources.golden.json';

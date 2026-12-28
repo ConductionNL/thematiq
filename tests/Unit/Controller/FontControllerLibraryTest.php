@@ -18,6 +18,7 @@ use OCA\Thematiq\Service\FontService;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -26,9 +27,8 @@ use RuntimeException;
 
 /**
  * Listing, assigning and unassigning library fonts.
- *
- * @covers \OCA\Thematiq\Controller\FontController
  */
+#[CoversClass(FontController::class)]
 class FontControllerLibraryTest extends TestCase {
 
 	/**

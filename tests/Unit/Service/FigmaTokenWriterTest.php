@@ -14,16 +14,20 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\FigmaTokenWriter;
+use OCA\Thematiq\Service\StudioToken;
+use OCA\Thematiq\Service\StudioWriteRun;
+use OCA\Thematiq\Service\TokenSetDownload;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins which tokens a Tokens Studio file leaves out.
- *
- * @covers \OCA\Thematiq\Service\FigmaTokenWriter
- * @uses   \OCA\Thematiq\Service\TokenSetDownload
- * @uses   \OCA\Thematiq\Service\StudioWriteRun
- * @uses   \OCA\Thematiq\Service\StudioToken
  */
+#[CoversClass(FigmaTokenWriter::class)]
+#[UsesClass(TokenSetDownload::class)]
+#[UsesClass(StudioWriteRun::class)]
+#[UsesClass(StudioToken::class)]
 final class FigmaTokenWriterTest extends TestCase {
 
 	/**

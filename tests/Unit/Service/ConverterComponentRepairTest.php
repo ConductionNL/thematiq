@@ -13,28 +13,33 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\AdaptedToken;
 use OCA\Thematiq\Service\ColourContrastAdjuster;
 use OCA\Thematiq\Service\ColourLiteralParser;
+use OCA\Thematiq\Service\ColourRgba;
 use OCA\Thematiq\Service\ComponentRepairRun;
+use OCA\Thematiq\Service\ContrastActionCheck;
+use OCA\Thematiq\Service\ContrastCandidateVerdict;
 use OCA\Thematiq\Service\ContrastService;
 use OCA\Thematiq\Service\ConverterComponentRepair;
 use OCA\Thematiq\Service\ConverterPairRepair;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins that a passing or unmeasurable component pair is not repaired.
- *
- * @covers \OCA\Thematiq\Service\ConverterComponentRepair
- * @uses   \OCA\Thematiq\Service\ColourContrastAdjuster
- * @uses   \OCA\Thematiq\Service\ColourLiteralParser
- * @uses   \OCA\Thematiq\Service\ComponentRepairRun
- * @uses   \OCA\Thematiq\Service\ContrastService
- * @uses   \OCA\Thematiq\Service\ConverterPairRepair
- * @uses   \OCA\Thematiq\Service\AdaptedToken
- * @uses   \OCA\Thematiq\Service\ColourRgba
- * @uses   \OCA\Thematiq\Service\ContrastActionCheck
- * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
  */
+#[CoversClass(ConverterComponentRepair::class)]
+#[UsesClass(ColourContrastAdjuster::class)]
+#[UsesClass(ColourLiteralParser::class)]
+#[UsesClass(ComponentRepairRun::class)]
+#[UsesClass(ContrastService::class)]
+#[UsesClass(ConverterPairRepair::class)]
+#[UsesClass(AdaptedToken::class)]
+#[UsesClass(ColourRgba::class)]
+#[UsesClass(ContrastActionCheck::class)]
+#[UsesClass(ContrastCandidateVerdict::class)]
 final class ConverterComponentRepairTest extends TestCase {
 
 	/**

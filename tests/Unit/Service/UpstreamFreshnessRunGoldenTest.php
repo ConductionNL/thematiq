@@ -22,12 +22,16 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\AppConfigToggle;
+use OCA\Thematiq\Service\FreshnessRun;
 use OCA\Thematiq\Service\TokenSetService;
 use OCA\Thematiq\Service\UpstreamFreshnessService;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Random\Engine\Mt19937;
@@ -40,11 +44,10 @@ use RuntimeException;
  * behind, level or without a reference, and a compare call that answers, fails, throws or names
  * changed paths per organisation. Records every config write and request, case by case, with
  * the clock readings masked. Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\UpstreamFreshnessService
- * @uses   \OCA\Thematiq\Service\AppConfigToggle
- * @uses   \OCA\Thematiq\Service\FreshnessRun
  */
+#[CoversClass(UpstreamFreshnessService::class)]
+#[UsesClass(AppConfigToggle::class)]
+#[UsesClass(FreshnessRun::class)]
 class UpstreamFreshnessRunGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/upstream-freshness-run.golden.json';

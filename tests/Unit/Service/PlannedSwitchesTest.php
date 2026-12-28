@@ -19,16 +19,17 @@ use OCA\Thematiq\Service\ScheduledSwitchStore;
 use OCA\Thematiq\Service\SwitchWindow;
 use OCP\IConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the refusals of a planned window.
- *
- * @covers \OCA\Thematiq\Service\PlannedSwitches
- * @uses   \OCA\Thematiq\Service\ScheduledSwitchStore
- * @uses   \OCA\Thematiq\Service\SwitchWindow
- * @uses   \OCA\Thematiq\Service\Exception\ScheduledSwitchException
  */
+#[CoversClass(PlannedSwitches::class)]
+#[UsesClass(ScheduledSwitchStore::class)]
+#[UsesClass(SwitchWindow::class)]
+#[UsesClass(ScheduledSwitchException::class)]
 final class PlannedSwitchesTest extends TestCase {
 
 	/**

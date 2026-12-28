@@ -24,13 +24,19 @@ namespace OCA\Thematiq\Tests\Unit\Controller;
 
 use OCA\Thematiq\Controller\OverridesController;
 use OCA\Thematiq\Service\CssParserService;
+use OCA\Thematiq\Service\CssUploadCheck;
 use OCA\Thematiq\Service\CustomOverridesService;
 use OCA\Thematiq\Service\OverridesThemingSync;
 use OCA\Thematiq\Service\OverridesWrites;
 use OCA\Thematiq\Service\ThemingAuditService;
 use OCA\Thematiq\Service\ThemingService;
+use OCA\Thematiq\Service\TokenDescriptions;
+use OCA\Thematiq\Service\TokenRegistry;
+use OCA\Thematiq\Service\UploadRefusal;
 use OCP\IConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -42,15 +48,14 @@ use RuntimeException;
  * large, not .css, unreadable, without declarations, with editable and unknown tokens, a write
  * that fails, and a token set named or not. Records the response and every collaborator call in
  * order, case by case. Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Controller\OverridesController
- * @uses   \OCA\Thematiq\Service\OverridesThemingSync
- * @uses   \OCA\Thematiq\Service\OverridesWrites
- * @uses   \OCA\Thematiq\Service\TokenRegistry
- * @uses   \OCA\Thematiq\Service\CssUploadCheck
- * @uses   \OCA\Thematiq\Service\UploadRefusal
- * @uses   \OCA\Thematiq\Service\TokenDescriptions
  */
+#[CoversClass(OverridesController::class)]
+#[UsesClass(OverridesThemingSync::class)]
+#[UsesClass(OverridesWrites::class)]
+#[UsesClass(TokenRegistry::class)]
+#[UsesClass(CssUploadCheck::class)]
+#[UsesClass(UploadRefusal::class)]
+#[UsesClass(TokenDescriptions::class)]
 class OverridesResetImportGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/overrides-reset-import.golden.json';

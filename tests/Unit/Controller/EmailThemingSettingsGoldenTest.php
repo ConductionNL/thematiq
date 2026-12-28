@@ -42,6 +42,8 @@ use OCA\Thematiq\Service\TokenSetService;
 use OCA\Thematiq\Service\UpstreamFreshnessService;
 use OCP\IConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -52,16 +54,15 @@ use Random\Randomizer;
  * class on either toggle. Records the status, the body and every call to the email theming
  * service (only the arguments passed), case by case.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Controller\SettingsController
- * @uses   \OCA\Thematiq\Service\SettingsConfigServices
- * @uses   \OCA\Thematiq\Service\SettingsReportServices
- * @uses   \OCA\Thematiq\Service\SettingsTokenSetServices
- * @covers \OCA\Thematiq\Service\EmailThemingSettings
- * @uses   \OCA\Thematiq\Service\Exception\ConfigReadOnlyException
- * @uses   \OCA\Thematiq\Service\Exception\FooterValidationException
- * @uses   \OCA\Thematiq\Service\Exception\ForeignMailTemplateClassException
  */
+#[CoversClass(SettingsController::class)]
+#[UsesClass(SettingsConfigServices::class)]
+#[UsesClass(SettingsReportServices::class)]
+#[UsesClass(SettingsTokenSetServices::class)]
+#[CoversClass(EmailThemingSettings::class)]
+#[UsesClass(ConfigReadOnlyException::class)]
+#[UsesClass(FooterValidationException::class)]
+#[UsesClass(ForeignMailTemplateClassException::class)]
 class EmailThemingSettingsGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/email-theming-settings.golden.json';

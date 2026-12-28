@@ -24,15 +24,16 @@ use OCP\AppFramework\Http\Response;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
 /**
  * Pins what GET /api/openapi.json serves.
- *
- * @covers \OCA\Thematiq\Controller\OpenApiController
- * @uses   \OCA\Thematiq\Http\EncodedJsonResponse
  */
+#[CoversClass(OpenApiController::class)]
+#[UsesClass(EncodedJsonResponse::class)]
 class OpenApiControllerTest extends TestCase {
 
 	/**

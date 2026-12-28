@@ -22,19 +22,30 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\ColourRgba;
+use OCA\Thematiq\Service\ComplianceMarkdownSections;
 use OCA\Thematiq\Service\ComplianceReportService;
+use OCA\Thematiq\Service\ContrastActionCheck;
+use OCA\Thematiq\Service\ContrastCandidateVerdict;
+use OCA\Thematiq\Service\ContrastReportCells;
 use OCA\Thematiq\Service\ContrastService;
 use OCA\Thematiq\Service\ContrastTools;
+use OCA\Thematiq\Service\CssColorParser;
+use OCA\Thematiq\Service\CssDeclarationScanner;
 use OCA\Thematiq\Service\CssParserService;
+use OCA\Thematiq\Service\CssVarResolver;
 use OCA\Thematiq\Service\CustomOverridesService;
 use OCA\Thematiq\Service\CustomTokenSetService;
 use OCA\Thematiq\Service\DesignSystemService;
 use OCA\Thematiq\Service\InstanceReportContext;
+use OCA\Thematiq\Service\ReportedTokenSet;
 use OCA\Thematiq\Service\ThemeSelectionSources;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -46,23 +57,22 @@ use ReflectionClassConstant;
  * colours, var() chains that resolve, dangle and run past the depth cap, unmapped tokens, every
  * main-background fallback. Compares the pairs and the summary of each report with the recording.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\ComplianceReportService
- * @uses   \OCA\Thematiq\Service\ContrastService
- * @uses   \OCA\Thematiq\Service\ContrastTools
- * @uses   \OCA\Thematiq\Service\InstanceReportContext
- * @uses   \OCA\Thematiq\Service\ThemeSelectionSources
- * @uses   \OCA\Thematiq\Service\CssParserService
- * @uses   \OCA\Thematiq\Service\CssDeclarationScanner
- * @uses   \OCA\Thematiq\Service\CssColorParser
- * @uses   \OCA\Thematiq\Service\ColourRgba
- * @uses   \OCA\Thematiq\Service\ContrastReportCells
- * @uses   \OCA\Thematiq\Service\ComplianceMarkdownSections
- * @uses   \OCA\Thematiq\Service\ReportedTokenSet
- * @uses   \OCA\Thematiq\Service\CssVarResolver
- * @uses   \OCA\Thematiq\Service\ContrastActionCheck
- * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
  */
+#[CoversClass(ComplianceReportService::class)]
+#[UsesClass(ContrastService::class)]
+#[UsesClass(ContrastTools::class)]
+#[UsesClass(InstanceReportContext::class)]
+#[UsesClass(ThemeSelectionSources::class)]
+#[UsesClass(CssParserService::class)]
+#[UsesClass(CssDeclarationScanner::class)]
+#[UsesClass(CssColorParser::class)]
+#[UsesClass(ColourRgba::class)]
+#[UsesClass(ContrastReportCells::class)]
+#[UsesClass(ComplianceMarkdownSections::class)]
+#[UsesClass(ReportedTokenSet::class)]
+#[UsesClass(CssVarResolver::class)]
+#[UsesClass(ContrastActionCheck::class)]
+#[UsesClass(ContrastCandidateVerdict::class)]
 class ComplianceReportGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/compliance-report.golden.json';

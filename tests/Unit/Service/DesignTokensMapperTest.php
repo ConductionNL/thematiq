@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\DesignTokensMapper;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -772,10 +773,9 @@ class DesignTokensMapperTest extends TestCase {
 	 *
 	 * @param string $fixture The fixture filename.
 	 *
-	 * @dataProvider corpusFixtureProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('corpusFixtureProvider')]
 	public function testAccountingInvariantHoldsAcrossFullCorpus(string $fixture): void {
 		$document = $this->loadFixture(name: $fixture);
 		$result = $this->mapper->map(document: $document);

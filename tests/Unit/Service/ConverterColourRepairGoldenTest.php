@@ -22,9 +22,24 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\AdaptedToken;
+use OCA\Thematiq\Service\ColourArgument;
+use OCA\Thematiq\Service\ColourContrastAdjuster;
+use OCA\Thematiq\Service\ColourLiteralParser;
+use OCA\Thematiq\Service\ColourRgba;
+use OCA\Thematiq\Service\ComponentRepairRun;
+use OCA\Thematiq\Service\ContrastActionCheck;
+use OCA\Thematiq\Service\ContrastCandidateVerdict;
+use OCA\Thematiq\Service\ContrastRepairRun;
 use OCA\Thematiq\Service\ContrastService;
 use OCA\Thematiq\Service\ConverterColourRepair;
+use OCA\Thematiq\Service\ConverterComponentRepair;
+use OCA\Thematiq\Service\ConverterPairRepair;
+use OCA\Thematiq\Service\CssDeclarationScanner;
 use OCA\Thematiq\Service\CssParserService;
+use OCA\Thematiq\Service\CssVarResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -36,24 +51,23 @@ use Random\Randomizer;
  * varied in threshold, adjustment, repaired side and fallback. Records the declarations that
  * changed, the manifest, the repaired component layer and the report of each case.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\ConverterColourRepair
- * @covers \OCA\Thematiq\Service\ConverterPairRepair
- * @uses   \OCA\Thematiq\Service\ColourContrastAdjuster
- * @uses   \OCA\Thematiq\Service\ConverterComponentRepair
- * @uses   \OCA\Thematiq\Service\ColourLiteralParser
- * @uses   \OCA\Thematiq\Service\ColourArgument
- * @uses   \OCA\Thematiq\Service\ContrastService
- * @uses   \OCA\Thematiq\Service\CssParserService
- * @uses   \OCA\Thematiq\Service\CssDeclarationScanner
- * @uses   \OCA\Thematiq\Service\AdaptedToken
- * @uses   \OCA\Thematiq\Service\ColourRgba
- * @uses   \OCA\Thematiq\Service\ComponentRepairRun
- * @uses   \OCA\Thematiq\Service\ContrastRepairRun
- * @uses   \OCA\Thematiq\Service\ContrastActionCheck
- * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
- * @uses   \OCA\Thematiq\Service\CssVarResolver
  */
+#[CoversClass(ConverterColourRepair::class)]
+#[CoversClass(ConverterPairRepair::class)]
+#[UsesClass(ColourContrastAdjuster::class)]
+#[UsesClass(ConverterComponentRepair::class)]
+#[UsesClass(ColourLiteralParser::class)]
+#[UsesClass(ColourArgument::class)]
+#[UsesClass(ContrastService::class)]
+#[UsesClass(CssParserService::class)]
+#[UsesClass(CssDeclarationScanner::class)]
+#[UsesClass(AdaptedToken::class)]
+#[UsesClass(ColourRgba::class)]
+#[UsesClass(ComponentRepairRun::class)]
+#[UsesClass(ContrastRepairRun::class)]
+#[UsesClass(ContrastActionCheck::class)]
+#[UsesClass(ContrastCandidateVerdict::class)]
+#[UsesClass(CssVarResolver::class)]
 class ConverterColourRepairGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/converter-colour-repair.golden.json';

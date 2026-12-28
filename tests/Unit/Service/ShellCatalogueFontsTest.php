@@ -23,18 +23,22 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\CatalogueEvidence;
+use OCA\Thematiq\Service\CatalogueFont;
+use OCA\Thematiq\Service\FontStylesheet;
+use OCA\Thematiq\Service\ReuseLicences;
 use OCA\Thematiq\Service\ShellCatalogueFonts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for ShellCatalogueFonts.
- *
- * @covers \OCA\Thematiq\Service\ShellCatalogueFonts
- * @uses   \OCA\Thematiq\Service\CatalogueEvidence
- * @uses   \OCA\Thematiq\Service\CatalogueFont
- * @uses   \OCA\Thematiq\Service\FontStylesheet
- * @uses   \OCA\Thematiq\Service\ReuseLicences
  */
+#[CoversClass(ShellCatalogueFonts::class)]
+#[UsesClass(CatalogueEvidence::class)]
+#[UsesClass(CatalogueFont::class)]
+#[UsesClass(FontStylesheet::class)]
+#[UsesClass(ReuseLicences::class)]
 class ShellCatalogueFontsTest extends TestCase {
 
 	/**

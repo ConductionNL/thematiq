@@ -22,15 +22,28 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\AppConfigManifest;
+use OCA\Thematiq\Service\ColourRgba;
+use OCA\Thematiq\Service\ContrastActionCheck;
+use OCA\Thematiq\Service\ContrastCandidateVerdict;
 use OCA\Thematiq\Service\ContrastService;
+use OCA\Thematiq\Service\CssDeclarationScanner;
 use OCA\Thematiq\Service\CssParserService;
+use OCA\Thematiq\Service\CssVarResolver;
+use OCA\Thematiq\Service\CustomTokenSetEntryFields;
 use OCA\Thematiq\Service\CustomTokenSetService;
 use OCA\Thematiq\Service\CustomTokenSetValidator;
 use OCA\Thematiq\Service\DarkPaletteService;
+use OCA\Thematiq\Service\DarkPins;
+use OCA\Thematiq\Service\ManifestTokenSetChain;
 use OCA\Thematiq\Service\NewCustomTokenSet;
+use OCA\Thematiq\Service\RuntimeFile\AppFilePath;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
+use OCA\Thematiq\Service\TokenSetManifestFile;
 use OCP\App\IAppManager;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Random\Engine\Mt19937;
@@ -45,25 +58,24 @@ use RuntimeException;
  * refuses the set file or the logo, and a dark palette that throws. Records the result or the
  * exception, every file the store holds and the app config afterwards, case by case.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\CustomTokenSetService
- * @uses   \OCA\Thematiq\Service\ContrastService
- * @uses   \OCA\Thematiq\Service\CssParserService
- * @uses   \OCA\Thematiq\Service\CssDeclarationScanner
- * @uses   \OCA\Thematiq\Service\CustomTokenSetValidator
- * @uses   \OCA\Thematiq\Service\DarkPaletteService
- * @uses   \OCA\Thematiq\Service\DarkPins
- * @uses   \OCA\Thematiq\Service\NewCustomTokenSet
- * @uses   \OCA\Thematiq\Service\AppConfigManifest
- * @uses   \OCA\Thematiq\Service\ColourRgba
- * @uses   \OCA\Thematiq\Service\TokenSetManifestFile
- * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
- * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
- * @uses   \OCA\Thematiq\Service\ContrastActionCheck
- * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
- * @uses   \OCA\Thematiq\Service\CssVarResolver
- * @uses   \OCA\Thematiq\Service\CustomTokenSetEntryFields
  */
+#[CoversClass(CustomTokenSetService::class)]
+#[UsesClass(ContrastService::class)]
+#[UsesClass(CssParserService::class)]
+#[UsesClass(CssDeclarationScanner::class)]
+#[UsesClass(CustomTokenSetValidator::class)]
+#[UsesClass(DarkPaletteService::class)]
+#[UsesClass(DarkPins::class)]
+#[UsesClass(NewCustomTokenSet::class)]
+#[UsesClass(AppConfigManifest::class)]
+#[UsesClass(ColourRgba::class)]
+#[UsesClass(TokenSetManifestFile::class)]
+#[UsesClass(AppFilePath::class)]
+#[UsesClass(ManifestTokenSetChain::class)]
+#[UsesClass(ContrastActionCheck::class)]
+#[UsesClass(ContrastCandidateVerdict::class)]
+#[UsesClass(CssVarResolver::class)]
+#[UsesClass(CustomTokenSetEntryFields::class)]
 class CustomTokenSetStoreGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/custom-token-set-store.golden.json';

@@ -22,19 +22,24 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Settings;
 
+use OCA\Thematiq\Service\AppMenuTopBarTitles;
 use OCA\Thematiq\Service\DesignSystemService;
 use OCA\Thematiq\Service\EmailThemingService;
 use OCA\Thematiq\Service\PlaygroundStateService;
 use OCA\Thematiq\Service\ThemePreviewService;
+use OCA\Thematiq\Service\TokenSetSelectionPolicy;
 use OCA\Thematiq\Service\TokenSetService;
 use OCA\Thematiq\Settings\Admin;
 use OCA\Thematiq\Settings\AdminFormServices;
 use OCA\Thematiq\Settings\AdminPageState;
+use OCA\Thematiq\Settings\AdminStoredParams;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -46,14 +51,13 @@ use Random\Randomizer;
  * environment marker. Records the template, its parameters, and every initial-state key in the
  * order it is published, case by case.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Settings\Admin
- * @uses   \OCA\Thematiq\Settings\AdminFormServices
- * @uses   \OCA\Thematiq\Settings\AdminPageState
- * @uses   \OCA\Thematiq\Service\TokenSetSelectionPolicy
- * @uses   \OCA\Thematiq\Service\AppMenuTopBarTitles
- * @uses   \OCA\Thematiq\Settings\AdminStoredParams
  */
+#[CoversClass(Admin::class)]
+#[UsesClass(AdminFormServices::class)]
+#[UsesClass(AdminPageState::class)]
+#[UsesClass(TokenSetSelectionPolicy::class)]
+#[UsesClass(AppMenuTopBarTitles::class)]
+#[UsesClass(AdminStoredParams::class)]
 class AdminFormGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/admin-form.golden.json';

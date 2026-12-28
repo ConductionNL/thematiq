@@ -22,10 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use OCA\Thematiq\Service\AppMenuTopBarTitles;
 use OCA\Thematiq\Service\AppThemingService;
 use OCA\Thematiq\Service\BundleExtraSections;
+use OCA\Thematiq\Service\BundleValidationRun;
 use OCA\Thematiq\Service\ConfigBundleAppSettings;
 use OCA\Thematiq\Service\ConfigBundleBranding;
+use OCA\Thematiq\Service\ConfigBundleChanges;
+use OCA\Thematiq\Service\ConfigBundleFieldChecks;
+use OCA\Thematiq\Service\ConfigBundleImportReport;
 use OCA\Thematiq\Service\ConfigBundleSections;
 use OCA\Thematiq\Service\ConfigBundleService;
 use OCA\Thematiq\Service\ConfigBundleTokenSources;
@@ -35,16 +40,24 @@ use OCA\Thematiq\Service\CustomTokenSetLineage;
 use OCA\Thematiq\Service\CustomTokenSetsBundleSection;
 use OCA\Thematiq\Service\CustomTokenSetService;
 use OCA\Thematiq\Service\CustomTokenSetValidator;
+use OCA\Thematiq\Service\DecodedJsonFile;
 use OCA\Thematiq\Service\EmailThemingService;
 use OCA\Thematiq\Service\Exception\FooterValidationException;
 use OCA\Thematiq\Service\FontService;
+use OCA\Thematiq\Service\IndexedJsonManifest;
+use OCA\Thematiq\Service\LayoutOptionsService;
+use OCA\Thematiq\Service\LayoutOptionValues;
 use OCA\Thematiq\Service\RestrictedSetGate;
+use OCA\Thematiq\Service\RestrictedSetsInBundle;
 use OCA\Thematiq\Service\ScheduledSwitchStore;
 use OCA\Thematiq\Service\TokenLifecycleBundleSection;
+use OCA\Thematiq\Service\TokenRegistry;
 use OCA\Thematiq\Service\TokenSetService;
 use OCA\Thematiq\Service\UpstreamFreshnessService;
 use OCP\App\IAppManager;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Random\Engine\Mt19937;
@@ -59,27 +72,26 @@ use Random\Randomizer;
  * sets that resolve or not, a restricted set, and the token lifecycle section present or not.
  * Records the export, the result and every write, case by case.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\ConfigBundleService
- * @covers \OCA\Thematiq\Service\CustomTokenSetsBundleSection
- * @uses   \OCA\Thematiq\Service\ConfigBundleAppSettings
- * @uses   \OCA\Thematiq\Service\ConfigBundleBranding
- * @uses   \OCA\Thematiq\Service\ConfigBundleSections
- * @uses   \OCA\Thematiq\Service\ConfigBundleTokenSources
- * @uses   \OCA\Thematiq\Service\Exception\FooterValidationException
- * @uses   \OCA\Thematiq\Service\LayoutOptionValues
- * @uses   \OCA\Thematiq\Service\LayoutOptionsService
- * @uses   \OCA\Thematiq\Service\RestrictedSetsInBundle
- * @uses   \OCA\Thematiq\Service\TokenRegistry
- * @uses   \OCA\Thematiq\Service\BundleValidationRun
- * @uses   \OCA\Thematiq\Service\ConfigBundleImportReport
- * @uses   \OCA\Thematiq\Service\ConfigBundleChanges
- * @uses   \OCA\Thematiq\Service\IndexedJsonManifest
- * @uses   \OCA\Thematiq\Service\AppMenuTopBarTitles
- * @uses   \OCA\Thematiq\Service\CustomTokenSetLineage
- * @uses   \OCA\Thematiq\Service\DecodedJsonFile
- * @uses   \OCA\Thematiq\Service\ConfigBundleFieldChecks
  */
+#[CoversClass(ConfigBundleService::class)]
+#[CoversClass(CustomTokenSetsBundleSection::class)]
+#[UsesClass(ConfigBundleAppSettings::class)]
+#[UsesClass(ConfigBundleBranding::class)]
+#[UsesClass(ConfigBundleSections::class)]
+#[UsesClass(ConfigBundleTokenSources::class)]
+#[UsesClass(FooterValidationException::class)]
+#[UsesClass(LayoutOptionValues::class)]
+#[UsesClass(LayoutOptionsService::class)]
+#[UsesClass(RestrictedSetsInBundle::class)]
+#[UsesClass(TokenRegistry::class)]
+#[UsesClass(BundleValidationRun::class)]
+#[UsesClass(ConfigBundleImportReport::class)]
+#[UsesClass(ConfigBundleChanges::class)]
+#[UsesClass(IndexedJsonManifest::class)]
+#[UsesClass(AppMenuTopBarTitles::class)]
+#[UsesClass(CustomTokenSetLineage::class)]
+#[UsesClass(DecodedJsonFile::class)]
+#[UsesClass(ConfigBundleFieldChecks::class)]
 class ConfigBundleImportGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/config-bundle-import.golden.json';
