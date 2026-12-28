@@ -132,7 +132,7 @@ class TokenRegistryTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $checked);
+		$this->assertGreaterThan(minimum: 0, actual: $checked);
 		$this->assertSame(expected: 'brand', actual: $tokens['--color-primary-element']['group']);
 	}//end testAComponentTokenIsGroupedUnderItsComponentId()
 

@@ -52,7 +52,7 @@ class FaviconRasteriserTest extends TestCase {
 			'<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 16"><rect width="32" height="16" fill="#a30000"/></svg>'
 		);
 
-		$this->tempManager = $this->createMock(originalClassName: ITempManager::class);
+		$this->tempManager = $this->createMock(type: ITempManager::class);
 		$this->tempManager->method('getTemporaryFile')->willReturnCallback(
 			fn (string $postFix = ''): string => $this->dir . '/tmp-' . uniqid() . $postFix
 		);
@@ -165,7 +165,7 @@ class FaviconRasteriserTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoTemporaryFileGivesNull(): void {
-		$tempManager = $this->createMock(originalClassName: ITempManager::class);
+		$tempManager = $this->createMock(type: ITempManager::class);
 		$tempManager->expects($this->once())->method('getTemporaryFile')->with('.png')->willReturn(false);
 		$rasteriser = new class($tempManager) extends FaviconRasteriser {
 			/**
@@ -193,7 +193,7 @@ class FaviconRasteriserTest extends TestCase {
 			$this->markTestSkipped('Imagick is loaded.');
 		}
 
-		$this->tempManager = $this->createMock(originalClassName: ITempManager::class);
+		$this->tempManager = $this->createMock(type: ITempManager::class);
 		$this->tempManager->expects($this->never())->method('getTemporaryFile');
 
 		$this->assertNull(actual: (new FaviconRasteriser(tempManager: $this->tempManager))->rasterPath(path: $this->dir . '/favicon.svg'));

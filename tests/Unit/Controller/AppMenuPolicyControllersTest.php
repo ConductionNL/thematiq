@@ -73,7 +73,7 @@ final class AppMenuPolicyControllersTest extends TestCase {
 	 * @return IConfig
 	 */
 	private function config(): IConfig {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->app[$key] ?? $default));
 		$config->method('setAppValue')->willReturnCallback(function (string $app, string $key, $value): void {
 			$this->app[$key] = (string)$value;
@@ -102,9 +102,9 @@ final class AppMenuPolicyControllersTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function session(string $uid): IUserSession {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return $session;
@@ -116,7 +116,7 @@ final class AppMenuPolicyControllersTest extends TestCase {
 	 * @return AppMenuKeys
 	 */
 	private function keys(): AppMenuKeys {
-		$keys = $this->createMock(originalClassName: AppMenuKeys::class);
+		$keys = $this->createMock(type: AppMenuKeys::class);
 		$keys->method('known')->willReturn(['intranet', 'mail', 'files', 'deck']);
 
 		return $keys;
@@ -131,23 +131,23 @@ final class AppMenuPolicyControllersTest extends TestCase {
 	 * @return AppMenuSettingsController
 	 */
 	private function settingsController(string $uid, bool $admin = false): AppMenuSettingsController {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($admin);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturn('/settings/apps');
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$audit = $this->createMock(originalClassName: ThemingAuditServiceInterface::class);
+		$audit = $this->createMock(type: ThemingAuditServiceInterface::class);
 		$audit->method('log')->willReturnCallback(function (string $action, array $context = []): void {
 			$this->audited[] = [$action, $context];
 		});
 
 		return new AppMenuSettingsController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			settings: new AppMenuSettings(config: $this->config()),
 			keys: $this->keys(),
-			icons: $this->createMock(originalClassName: AppMenuIcons::class),
+			icons: $this->createMock(type: AppMenuIcons::class),
 			userSession: $this->session(uid: $uid),
 			groupManager: $groups,
 			urls: $urls,
@@ -236,7 +236,7 @@ final class AppMenuPolicyControllersTest extends TestCase {
 
 		return new AppMenuPinsController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			pins: new AppMenuPins(config: $config),
 			keys: $this->keys(),
 			userSession: $this->session(uid: 'anna'),
@@ -281,7 +281,7 @@ final class AppMenuPolicyControllersTest extends TestCase {
 		$config = $this->config();
 		$controller = new AppMenuOrderController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			order: new AppMenuOrder(config: $config),
 			userSession: $this->session(uid: 'anna'),
 			policy: new AppMenuPolicy(config: $config)

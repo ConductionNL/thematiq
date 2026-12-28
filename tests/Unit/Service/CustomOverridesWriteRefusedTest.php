@@ -67,10 +67,10 @@ class CustomOverridesWriteRefusedTest extends TestCase {
 			json_encode([['id' => 'nextcloud', 'name' => 'Nextcloud (Base)', 'design_system' => 'none']])
 		);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static fn (string $app, string $key, $default = '') => ($key === 'token_set' ? 'nextcloud' : $default)
 		);
@@ -120,7 +120,7 @@ class CustomOverridesWriteRefusedTest extends TestCase {
 					contrast: new ContrastService(),
 					parser: $parser,
 					appManager: $appManager,
-					logger: $this->createMock(originalClassName: LoggerInterface::class)
+					logger: $this->createMock(type: LoggerInterface::class)
 				)
 			),
 			setContext: new OverridesSetContext(

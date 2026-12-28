@@ -121,12 +121,12 @@ class GalleryInstallServiceTest extends TestCase {
 		$this->body = (string)file_get_contents(\dirname(__DIR__, 3) . '/css/tokens/utrecht.css');
 		$this->entry = ThemeGalleryServiceTest::entry(['sha256' => hash('sha256', $this->body)]);
 
-		$tempApp = $this->createMock(originalClassName: IAppManager::class);
+		$tempApp = $this->createMock(type: IAppManager::class);
 		$tempApp->method('getAppPath')->willReturn($this->appDir);
-		$repoApp = $this->createMock(originalClassName: IAppManager::class);
+		$repoApp = $this->createMock(type: IAppManager::class);
 		$repoApp->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->appConfig[$key] ?? $default)
 		);
@@ -146,7 +146,7 @@ class GalleryInstallServiceTest extends TestCase {
 				contrast: new ContrastService(),
 				parser: new CssParserService(),
 				appManager: $tempApp,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			)
 		);
 	}//end setUp()
@@ -174,7 +174,7 @@ class GalleryInstallServiceTest extends TestCase {
 	 * @return GalleryInstallService The service.
 	 */
 	private function service(): GalleryInstallService {
-		$gallery = $this->createMock(originalClassName: ThemeGalleryService::class);
+		$gallery = $this->createMock(type: ThemeGalleryService::class);
 		$gallery->method('findEntry')->willReturnCallback(
 			fn (string $galleryId) => (match ($this->entry !== null && $this->entry['id'] === $galleryId) {
 				true => $this->entry, default => null
@@ -192,45 +192,45 @@ class GalleryInstallServiceTest extends TestCase {
 			}
 		);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->method('get')->willReturnCallback(
 			function (string $url, array $options) {
 				$this->downloads[] = $url;
 				$this->assertSame(expected: 10, actual: $options['timeout']);
-				$response = $this->createMock(originalClassName: IResponse::class);
+				$response = $this->createMock(type: IResponse::class);
 				$response->method('getStatusCode')->willReturn(200);
 				$response->method('getBody')->willReturn($this->body);
 				return $response;
 			}
 		);
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(type: IClientService::class);
 		$clientService->method('newClient')->willReturn($client);
 
-		$repoApp = $this->createMock(originalClassName: IAppManager::class);
+		$repoApp = $this->createMock(type: IAppManager::class);
 		$repoApp->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 		$converter = new TokenSetConverterService(
 			appManager: $repoApp,
 			cssParser: new CssParserService(),
 			contrast: new ContrastService(),
 			dtcgMapper: new DesignTokensMapper(),
-			fonts: $this->createMock(originalClassName: FontService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			fonts: $this->createMock(type: FontService::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
-		$audit = $this->createMock(originalClassName: ThemingAuditService::class);
+		$audit = $this->createMock(type: ThemingAuditService::class);
 		$audit->method('log')->willReturnCallback(
 			function (string $action, array $context = []): void {
 				$this->audited[] = [$action, $context];
 			}
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			// As Nextcloud's L10NString: vsprintf, so a {placeholder} is never filled here.
 			fn (string $text, $params = []) => vsprintf($text, (array)$params)
 		);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn(1_800_000_000);
 
 		return new GalleryInstallService(

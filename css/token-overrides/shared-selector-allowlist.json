@@ -330,6 +330,11 @@
 		"reason": "Nextcloud 35 heads the list with its column labels' type while files are selected, so the set's small-capital header labels also uppercase the selection count and its actions. The Office EU FilesList and FilesGrid boards draw that head in sentence case at 14px with the count in navy; the header labels are this set's choice, not a token, so only this set can take them back."
 	},
 	{
+		"selector": ":is(#content, #content-vue).app-spreed .avatardiv__user-status:not(#x)::before",
+		"set": "officeeu",
+		"reason": "The Talk layer draws the status marker's hexagon on its ::before (2b2314c). Office EU takes back every hexagon of the shared layers with its label shape, as officeeuItemShape.spec.js requires; the marker itself was already taken back."
+	},
+	{
 		"selector": ":is(#content, #content-vue).app-files .files-list__row .files-list__row-icon:has(.folder-icon) > .files-list__row-icon-overlay.account-plus-icon",
 		"set": "officeeu",
 		"reason": "The Office EU FilesGrid and FilesList boards draw a folder shared with a person or a group as the plain folder. Other sets keep Nextcloud's person overlay, so a shared rule would change them (hydra#946)."

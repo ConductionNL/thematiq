@@ -141,10 +141,10 @@ class DesignSystemServiceTest extends TestCase {
 	 * @return DesignSystemService
 	 */
 	private function service(?string $override = null): DesignSystemService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static function (string $appName, string $key, $default = '') use ($override) {
 				if ($key === 'icon_pack') {

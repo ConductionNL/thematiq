@@ -303,7 +303,7 @@ class ShippedDarkContrastTest extends TestCase {
 	 * @return void
 	 */
 	public function testThereAreShippedDarkVariants(): void {
-		$this->assertGreaterThan(expected: 10, actual: count(self::darkSetProvider()));
+		$this->assertGreaterThan(minimum: 10, actual: count(self::darkSetProvider()));
 	}//end testThereAreShippedDarkVariants()
 
 	/**
@@ -386,7 +386,7 @@ class ShippedDarkContrastTest extends TestCase {
 		$this->assertNotNull(actual: $fill, message: $setId . ' dark declares no ' . $fillToken);
 		$ratio = $contrast->measure(foreground: $label, background: $fill);
 		$this->assertGreaterThanOrEqual(
-			expected: 4.5,
+			minimum: 4.5,
 			actual: (float)$ratio,
 			message: sprintf('%s dark error label %s on %s', $setId, $label, $fill)
 		);
@@ -420,7 +420,7 @@ class ShippedDarkContrastTest extends TestCase {
 		// Relative luminance from the ratio against black: (L + 0.05) / 0.05.
 		$luminance = (($contrast->ratio(first: $rgb, second: [0, 0, 0]) * 0.05) - 0.05);
 		$this->assertLessThanOrEqual(
-			expected: 0.05,
+			maximum: 0.05,
 			actual: $luminance,
 			message: sprintf('%s dark page background %s has luminance %.3f', $setId, $page, $luminance)
 		);

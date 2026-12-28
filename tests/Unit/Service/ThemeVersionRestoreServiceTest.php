@@ -68,10 +68,10 @@ class ThemeVersionRestoreServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->versions = $this->createMock(originalClassName: ThemeVersionService::class);
-		$this->bundles = $this->createMock(originalClassName: ConfigBundleService::class);
-		$this->audit = $this->createMock(originalClassName: ThemingAuditService::class);
-		$this->fonts = $this->createMock(originalClassName: FontService::class);
+		$this->versions = $this->createMock(type: ThemeVersionService::class);
+		$this->bundles = $this->createMock(type: ConfigBundleService::class);
+		$this->audit = $this->createMock(type: ThemingAuditService::class);
+		$this->fonts = $this->createMock(type: FontService::class);
 
 		$this->versions->method('get')->willReturnCallback(
 			fn (string $id): ?array => match ($id === $this->version['id']) {
@@ -208,7 +208,7 @@ class ThemeVersionRestoreServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryKindOfChangeInOrder(): void {
-		$this->bundles = $this->createMock(originalClassName: ConfigBundleService::class);
+		$this->bundles = $this->createMock(type: ConfigBundleService::class);
 		$this->bundles->method('export')->willReturn(
 			[
 				'config' => ['tokenSet' => 'a', 'hideSlogan' => true, 'disabledApps' => ['files'], 'scheduledSwitches' => [['id' => 'x'], ['id' => 'y']]],

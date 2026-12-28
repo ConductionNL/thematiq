@@ -19,16 +19,17 @@ use OCA\Thematiq\Service\ScheduledSwitchStore;
 use OCA\Thematiq\Service\SwitchWindow;
 use OCP\IConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the refusals of a planned window.
- *
- * @covers \OCA\Thematiq\Service\PlannedSwitches
- * @uses   \OCA\Thematiq\Service\ScheduledSwitchStore
- * @uses   \OCA\Thematiq\Service\SwitchWindow
- * @uses   \OCA\Thematiq\Service\Exception\ScheduledSwitchException
  */
+#[CoversClass(\OCA\Thematiq\Service\PlannedSwitches::class)]
+#[UsesClass(\OCA\Thematiq\Service\ScheduledSwitchStore::class)]
+#[UsesClass(\OCA\Thematiq\Service\SwitchWindow::class)]
+#[UsesClass(\OCA\Thematiq\Service\Exception\ScheduledSwitchException::class)]
 final class PlannedSwitchesTest extends TestCase {
 
 	/**
@@ -37,7 +38,7 @@ final class PlannedSwitchesTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function l10n(): IL10N {
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(type: IL10N::class);
 		$l->method('t')->willReturnArgument(0);
 
 		return $l;
@@ -49,7 +50,7 @@ final class PlannedSwitchesTest extends TestCase {
 	 * @return PlannedSwitches
 	 */
 	private function planned(): PlannedSwitches {
-		return new PlannedSwitches(store: new ScheduledSwitchStore(config: $this->createMock(originalClassName: IConfig::class)), l10n: $this->l10n());
+		return new PlannedSwitches(store: new ScheduledSwitchStore(config: $this->createMock(type: IConfig::class)), l10n: $this->l10n());
 	}//end planned()
 
 	/**
@@ -101,7 +102,7 @@ final class PlannedSwitchesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnOverlapWithoutANameLookupNamesTheSetId(): void {
-		$store = $this->createMock(originalClassName: ScheduledSwitchStore::class);
+		$store = $this->createMock(type: ScheduledSwitchStore::class);
 		$store->method('all')->willReturn([['tokenSet' => 'utrecht']]);
 		$store->method('findOverlap')->willReturn(['tokenSet' => 'utrecht']);
 		$store->expects($this->never())->method('save');

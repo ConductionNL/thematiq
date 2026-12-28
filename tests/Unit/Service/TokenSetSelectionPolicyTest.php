@@ -245,12 +245,12 @@ class TokenSetSelectionPolicyTest extends TestCase {
 		$probe = sys_get_temp_dir() . '/thematiq-policy-' . getmypid();
 		@mkdir($probe, 0777, true);
 
-		$service = $this->createMock(originalClassName: TokenSetService::class);
+		$service = $this->createMock(type: TokenSetService::class);
 		$service->method('getAvailableTokenSets')->willReturn(
 			[$this->entry(id: 'amsterdam'), $this->entry(id: 'utrecht')]
 		);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static fn (string $app, string $key, $default = '') => (match ($key === 'token_set') {
 				true => 'utrecht', default => $default
@@ -306,11 +306,11 @@ class TokenSetSelectionPolicyTest extends TestCase {
 		@mkdir($probe, 0777, true);
 		file_put_contents($probe . '/token-sets.json', json_encode([['id' => 'amsterdam']]));
 
-		$service = $this->createMock(originalClassName: TokenSetService::class);
+		$service = $this->createMock(type: TokenSetService::class);
 		$service->method('getAvailableTokenSets')->willReturn([$this->entry(id: 'amsterdam')]);
 
 		// A bare mock answers null for every key.
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 
 		$this->assertSame(
 			expected: ['amsterdam'],

@@ -51,7 +51,7 @@ final class CachedRuntimeFileStoreTest extends TestCase {
 	 * @return ICache
 	 */
 	private function sharedCache(): ICache {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturnCallback(fn (string $key) => $this->shared[$key] ?? null);
 		$cache->method('set')->willReturnCallback(function (string $key, $value): bool {
 			$this->shared[$key] = $value;
@@ -69,7 +69,7 @@ final class CachedRuntimeFileStoreTest extends TestCase {
 	 * @return ICacheFactory
 	 */
 	private function factory(bool $available = true): ICacheFactory {
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(type: ICacheFactory::class);
 		$factory->method('isAvailable')->willReturn($available);
 		$factory->method('createDistributed')->willReturnCallback(fn (): ICache => $this->sharedCache());
 
@@ -85,7 +85,7 @@ final class CachedRuntimeFileStoreTest extends TestCase {
 	 * @return AppDataRuntimeFileStore&MockObject
 	 */
 	private function inner(array &$files, int &$asked = 0): AppDataRuntimeFileStore {
-		$store = $this->createMock(originalClassName: AppDataRuntimeFileStore::class);
+		$store = $this->createMock(type: AppDataRuntimeFileStore::class);
 		$store->method('exists')->willReturnCallback(static function (string $name) use (&$files, &$asked): bool {
 			$asked++;
 			return ($files[$name] ?? false) === true;
@@ -168,7 +168,7 @@ final class CachedRuntimeFileStoreTest extends TestCase {
 		self::assertFalse(condition: $store->exists(name: 'css/custom.css'));
 		$before = $this->shared['generation'];
 
-		$failing = $this->createMock(originalClassName: AppDataRuntimeFileStore::class);
+		$failing = $this->createMock(type: AppDataRuntimeFileStore::class);
 		$failing->method('write')->willThrowException(new RuntimeException('disk full'));
 		$writer = new CachedRuntimeFileStore(store: $failing, cacheFactory: $this->factory());
 		try {
@@ -246,7 +246,7 @@ final class CachedRuntimeFileStoreTest extends TestCase {
 		$files = ['css/custom-css.css' => true];
 		$asked = 0;
 		$inner = $this->inner(files: $files, asked: $asked);
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(type: ICacheFactory::class);
 		$factory->method('isAvailable')->willReturn(true);
 		$factory->method('createDistributed')->willThrowException(new RuntimeException('redis down'));
 
@@ -262,7 +262,7 @@ final class CachedRuntimeFileStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadsListingsAndRevisionsGoToTheStore(): void {
-		$inner = $this->createMock(originalClassName: AppDataRuntimeFileStore::class);
+		$inner = $this->createMock(type: AppDataRuntimeFileStore::class);
 		$inner->expects($this->once())->method('read')->with('css/custom.css')->willReturn(':root{}');
 		$inner->expects($this->once())->method('listDirectory')->with('css/tokens')->willReturn(['css/tokens/a.css']);
 		$inner->expects($this->once())->method('revision')->with('css/custom.css')->willReturn('12:7');
