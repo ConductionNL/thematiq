@@ -94,6 +94,8 @@ though it is reported as skipped. Judging only the accepted set would leave its 
 
 #### Scenario: The W3C Design Tokens path is gated identically
 
+@e2e exclude upload validation, not a page; proven by tests/Unit/Controller/CustomTokenSetControllerTest.php::testJsonUploadWithSemicolonSmugglingIsRejected and ::testJsonUploadWithCommentMarkerSmugglingIsRejected (phpunit)
+
 - GIVEN a W3C Design Tokens JSON upload whose mapped value carries a dangerous construct
 - WHEN the admin uploads the file
 - THEN it MUST be subject to the same two mechanisms as the CSS path
@@ -278,6 +280,8 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 
 #### Scenario: Malformed JSON is rejected
 
+@e2e exclude upload validation, not a page; proven by tests/Unit/Controller/CustomTokenSetControllerTest.php::testUploadMalformedJsonReturns422 (phpunit)
+
 - GIVEN a `.json` upload that is not valid JSON
 - WHEN the admin uploads it
 - THEN the upload MUST be rejected with HTTP 422 and a localized parse error
@@ -373,6 +377,8 @@ than a documented bound (at least 10 hops) MUST fail with reason `alias-depth-ex
 
 #### Scenario: Alias cycle produces an actionable per-token error
 
+@e2e exclude upload diagnostics, not a page; proven by tests/Unit/Controller/CustomTokenSetControllerTest.php::testUploadWithAliasCycleStillImportsValidTokenAndReportsError (phpunit)
+
 - GIVEN a document where `a.x.$value` is `{b.y}` and `b.y.$value` is `{a.x}` alongside an
   unrelated valid `color.primary` token
 - WHEN the document is imported
@@ -411,6 +417,8 @@ imported declarations.
 - AND the upload MUST succeed because at least one declaration was imported
 
 #### Scenario: Zero-yield import fails actionably
+
+@e2e exclude upload diagnostics, not a page; proven by tests/Unit/Controller/CustomTokenSetControllerTest.php::testUploadZeroYieldDtcgReturns422WithDiagnostics (phpunit)
 
 - GIVEN a syntactically valid DTCG document none of whose tokens map to an `--nldesign-*` target
 - WHEN the admin uploads it
