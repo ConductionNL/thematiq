@@ -340,6 +340,31 @@
 		"reason": "Under the pointer the grid's switched-on view toggle keeps the soft wash the FilesList board draws for every toggle hover; without this the pinned light tint of the rule above would hide the hover. Other sets keep Nextcloud's toggle (hydra#946)."
 	},
 	{
+		"selector": ".v-popper__popper li[data-cy-upload-picker-menu-entry] > .action-button",
+		"set": "officeeu",
+		"reason": "Office EU's FilesNew board draws the Nieuw menu's entries as rows with 8px corners, 10px in from each side, in the set's text colour. Other sets keep Nextcloud's square, edge-to-edge entries, so a shared rule would change them (hydra#947)."
+	},
+	{
+		"selector": ".v-popper__popper li[data-cy-upload-picker-menu-entry]:is(.active, :hover, :focus-within) > .action-button",
+		"set": "officeeu",
+		"reason": "Office EU's FilesNew board draws the Nieuw menu entry that has focus when the menu opens on the set's soft wash in the darker ink. Other sets keep Nextcloud's own hover and focus, so a shared rule would change them (hydra#947)."
+	},
+	{
+		"selector": ".v-popper__popper:has(li[data-cy-upload-picker-menu-entry]) .v-popper__inner",
+		"set": "officeeu",
+		"reason": "Office EU's FilesNew board draws the Nieuw menu as a 272px card whose captions start 15px in and 19px down; Nextcloud indents the caption 24px and pads it 10px from the top. Other sets keep Nextcloud's menu, so a shared rule would change them (hydra#947)."
+	},
+	{
+		"selector": ".v-popper__popper:has(li[data-cy-upload-picker-menu-entry]) li.app-navigation-caption",
+		"set": "officeeu",
+		"reason": "Office EU's FilesNew board draws the Nieuw menu as a 272px card whose captions start 15px in and 19px down; Nextcloud indents the caption 24px and pads it 10px from the top. Other sets keep Nextcloud's menu, so a shared rule would change them (hydra#947)."
+	},
+	{
+		"selector": ".v-popper__popper:has(li[data-cy-upload-picker-menu-entry]) li.app-navigation-caption:first-child",
+		"set": "officeeu",
+		"reason": "Office EU's FilesNew board draws the Nieuw menu as a 272px card whose captions start 15px in and 19px down; Nextcloud indents the caption 24px and pads it 10px from the top. Other sets keep Nextcloud's menu, so a shared rule would change them (hydra#947)."
+	},
+	{
 		"selector": ":is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-tabs__nav[role='tablist']",
 		"set": "officeeu",
 		"reason": "Nextcloud 35 draws the Files sidebar tabs as role=tab buttons with CSS-module classes, a 4px pill (::after) and a label span that sets its own weight; the shared Files sheet styles the older checkbox tabs and no other set has a board for the tab strip, so a shared rule would restyle every set's sidebar without a design to match. Office EU's FilesSharing and FilesDetails boards draw 10px-padded text tabs 4px apart, the active one 600 in the link blue with a 2px line (hydra#947)."

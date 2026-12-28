@@ -422,6 +422,43 @@
 	background-color: var(--officeeu-files-wash, var(--officeeu-color-soft));
 }
 
+/* The Nieuw menu's entries (board officeeu/FilesNew): rows with 8px corners,
+ * 10px in from each side, in the text colour. Nextcloud draws them square,
+ * flush with the menu's edge and in its darker body ink. */
+.v-popper__popper li[data-cy-upload-picker-menu-entry] > .action-button {
+	padding-inline: 10px;
+	border-radius: 8px;
+	color: var(--officeeu-color-text);
+}
+
+/* The entry that has focus when the menu opens, or the pointer, sits on the
+ * soft wash in the darker ink, as the first entry does on board FilesNew. */
+.v-popper__popper li[data-cy-upload-picker-menu-entry]:is(.active, :hover, :focus-within) > .action-button {
+	background-color: var(--officeeu-color-soft);
+	color: var(--officeeu-color-ink);
+}
+
+/* The Nieuw menu's card is 272px wide and its captions are 30px rows whose
+ * text starts 15px in, the first 19px down (board FilesNew); Nextcloud
+ * indents the caption 24px and pads it 10px from the top with a rule that
+ * outranks a plain one. */
+.v-popper__popper:has(li[data-cy-upload-picker-menu-entry]) .v-popper__inner {
+	box-sizing: border-box;
+	min-width: 272px;
+}
+
+.v-popper__popper:has(li[data-cy-upload-picker-menu-entry]) li.app-navigation-caption {
+	height: 30px !important;
+	min-height: 0;
+	margin-inline: 0;
+	padding-block: 0 !important;
+	padding-inline-start: 8px !important;
+}
+
+.v-popper__popper:has(li[data-cy-upload-picker-menu-entry]) li.app-navigation-caption:first-child {
+	margin-top: 4px !important;
+}
+
 /* In the grid (board officeeu/FilesGrid) the toggle stands on the primary's
  * light tint (#EFF8FF), the same tint as a selected row and the selection
  * head, as the board draws the view that is switched on. The set's own token
