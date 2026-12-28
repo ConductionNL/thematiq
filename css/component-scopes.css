@@ -1354,6 +1354,17 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 	}
 }
 
+/* `--thematiq-app-tile-fills-cell: 1`: an app tile fills its launchpad cell
+ * with the launcher tiles' shape, instead of a square of the cell's short side.
+ * Board LpDepartment: in 101 by 120 cells the app tile stood 20px shorter. */
+@container style(--thematiq-app-tile-fills-cell: 1) {
+	:root #launchpad-app .launchpad-widget .cn-app-tile-widget > .cn-app-tile {
+		width: 100%;
+		height: 100%;
+		aspect-ratio: auto;
+	}
+}
+
 /* `--thematiq-search-square: 1`: the top bar's search field has square corners. */
 @container style(--thematiq-search-square: 1) {
 	:root
