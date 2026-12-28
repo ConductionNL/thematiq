@@ -27,6 +27,7 @@ use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\EventDispatcher\Event;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -117,10 +118,9 @@ class ThemeInjectionListenerTest extends TestCase {
 	 * @param string $renderAs The response's renderAs value.
 	 * @param string $expectedContext The context `inject()` must receive.
 	 *
-	 * @dataProvider renderAsProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('renderAsProvider')]
 	public function testRenderAsMapsToMatchingContext(string $renderAs, string $expectedContext): void {
 		$response = new TemplateResponse('files', 'index', [], $renderAs);
 
@@ -381,12 +381,11 @@ class ThemeInjectionListenerTest extends TestCase {
 	 * @param bool $login Whether the event is the login page's.
 	 * @param int $expected How often the login copy runs.
 	 *
-	 * @dataProvider loginCopyProvider
-	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-draws-the-login-card-of-the-board
 	 *
 	 * @return void
 	 */
+	#[DataProvider('loginCopyProvider')]
 	public function testTheLoginCopyRunsOnAThemedLoginPageOnly(bool $themed, bool $login, int $expected): void {
 		$loginCopy = $this->createMock(originalClassName: LoginCopyService::class);
 		$loginCopy->expects($this->exactly(count: $expected))->method('injectForLogin');
@@ -442,12 +441,11 @@ class ThemeInjectionListenerTest extends TestCase {
 	 * @param bool $themed Whether the context is themed.
 	 * @param int $expected How often the not-found copy runs.
 	 *
-	 * @dataProvider notFoundProvider
-	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-draws-the-not-found-page-of-the-board
 	 *
 	 * @return void
 	 */
+	#[DataProvider('notFoundProvider')]
 	public function testTheNotFoundCopyRunsOnTheCore404Only(string $app, string $template, bool $themed, int $expected): void {
 		$notFound = $this->createMock(originalClassName: NotFoundCopyService::class);
 		$notFound->expects($this->exactly(count: $expected))->method('inject');
@@ -571,8 +569,8 @@ class ThemeInjectionListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider filesDetailsProvider
 	 */
+	#[DataProvider('filesDetailsProvider')]
 	public function testTheFilesDetailsSlotLoadsOnFilesPagesOnly(string $app, string $renderAs, bool $themed, int $expected): void {
 		$this->cssInjectionService->method('isContextThemed')->willReturn($themed);
 		$slot = $this->createMock(originalClassName: FilesDetailsSlotService::class);

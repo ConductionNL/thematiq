@@ -20,6 +20,7 @@ use OCA\Thematiq\Service\DesignTokensMapper;
 use OCA\Thematiq\Service\FontService;
 use OCA\Thematiq\Service\TokenSetConverterService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -152,12 +153,11 @@ class TokenSetConverterProvenanceTest extends TestCase {
 	 *
 	 * @param string $payload The terminator spelling.
 	 *
-	 * @dataProvider reconstructionProvider
-	 *
 	 * @spec openspec/specs/token-set-converter/spec.md
 	 *
 	 * @return void
 	 */
+	#[DataProvider('reconstructionProvider')]
 	public function testTheSpellingsThatDefeatedTheFirstGuard(string $payload): void {
 		$this->assertStringNotContainsString(needle: '*/', haystack: $this->guard(value: $payload));
 	}//end testTheSpellingsThatDefeatedTheFirstGuard()

@@ -17,6 +17,7 @@ use OCA\Thematiq\Service\ContrastService;
 use OCA\Thematiq\Service\CssParserService;
 use OCA\Thematiq\Service\DarkPaletteService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -92,10 +93,9 @@ class ShippedDarkLogoTest extends TestCase {
 	 *
 	 * @param string $setId The token set id.
 	 *
-	 * @dataProvider setsWithDarkInkLogos
-	 *
 	 * @return void
 	 */
+	#[DataProvider('setsWithDarkInkLogos')]
 	public function testDarkInkLogoSetShipsADarkLogo(string $setId): void {
 		$this->assertSame(expected: "img/logos/{$setId}-dark.svg", actual: ($this->shippedDarkLogos()[$setId] ?? null));
 	}//end testDarkInkLogoSetShipsADarkLogo()

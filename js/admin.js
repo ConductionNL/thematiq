@@ -814,6 +814,10 @@
 				'navigation-active-rail',
 				layout.navigationActiveStyle === 'rail',
 			)
+			setConditionalLayer(
+				'navigation-entry-flat',
+				layout.navigationEntryStyle === 'flat',
+			)
 		}
 
 		/**
@@ -1131,6 +1135,24 @@
 				option.remove()
 			}
 		}
+
+		/**
+		 * Move the dropdown to a set the admin confirmed, without opening the
+		 * apply dialog (the dropdown shows the active set until then).
+		 */
+		function showConfirmedSet(tokenSetId) {
+			if (tokenSetSelect === null) {
+				return
+			}
+			tokenSetSelect.value = tokenSetId
+			tokenSetSelect.dataset.previousValue = tokenSetId
+			// Setting the value fires no change event, so the reference links
+			// next to the dropdown are pointed at the confirmed set here.
+			refreshTokenReferenceLinks()
+		}
+
+		/** Re-point the token reference links; set by initTokenReferenceLinks(). */
+		var refreshTokenReferenceLinks = function () {}
 
 		/**
 		 * Make the dropdown show a set without opening the apply dialog (the
@@ -1595,12 +1617,9 @@
 					].value
 
 				// The dropdown keeps showing the active set until the admin
-				// confirms; previousValue stays on it so Cancel has nothing to undo.
-				var dropdown = this
-				setTimeout(function () {
-					// After the other change listeners have read the choice.
-					dropdown.value = prevTokenSet
-				}, 0)
+				// confirms; previousValue stays the active set for Cancel.
+				this.dataset.previousValue = prevTokenSet
+				this.value = prevTokenSet
 
 				// Update preview and design system badge optimistically
 				updatePreview(newTokenSet)
@@ -1933,6 +1952,9 @@
 		function saveTokenSet(tokenSet, publishMode) {
 			commitTokenSetChange(tokenSet, publishMode === true)
 				.then(function (data) {
+					if (data.status === 'ok' && publishMode !== true) {
+						showConfirmedSet(tokenSet)
+					}
 					if (data.error === 'restricted_set_not_confirmed') {
 						// Another organisation's house style, not confirmed
 						// (openspec/changes/archive/2026-11-22-token-set-licence-gate/specs/token-set-licences/spec.md).
@@ -1947,9 +1969,6 @@
 					if (data.status !== 'ok') {
 						notify(t('thematiq', 'Failed to update theme.'))
 						return
-					}
-					if (publishMode !== true) {
-						reflectSelection(tokenSet)
 					}
 
 					// The set is saved; now put it on THIS page, then offer the
@@ -6635,9 +6654,8 @@
 									tsData.error || 'Token set change failed',
 								)
 							}
-							if (tokenSetSelect !== null && publishMode !== true) {
-								tokenSetSelect.value = newTokenSetId
-								tokenSetSelect.dataset.previousValue = newTokenSetId
+							if (publishMode !== true) {
+								showConfirmedSet(newTokenSetId)
 							}
 							if (
 								tsData.nextcloudFollowed === true
@@ -9372,6 +9390,7 @@
 				save.href = tokenReferenceUrl(tokenSetSelect.value, 'md', true)
 			}
 			tokenSetSelect.addEventListener('change', update)
+			refreshTokenReferenceLinks = update
 			update()
 		}
 

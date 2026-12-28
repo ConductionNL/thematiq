@@ -137,6 +137,7 @@
 	--thematiq-nav-column-fixed: 1;
 	--thematiq-nav-toggle-hidden: 1;
 	--thematiq-nav-inset: 10px;
+	--thematiq-app-tile-fills-cell: 1;
 	--thematiq-nav-font-size: 15px;
 	--thematiq-nav-name-font-size: 14px;
 	--thematiq-nav-footer-sized: 1;
@@ -191,18 +192,6 @@ body .cn-dialog-board {
 
 body .cn-walkthrough--board {
 	--cn-board-card-radius: 12px;
-}
-
-/* An app tile is a tile like every launcher tile beside it (board
- * LpDepartment, measured 5 Dec 2026 in workspace-demo run 47516152833): square
- * corners and the whole cell. The library's app tile keeps itself a square
- * of the cell's short side with 8px corners, so in the department page's
- * 101 by 120 cells the Case system and Files tiles stood 20px shorter and
- * round beside the square launcher tiles. */
-:root #launchpad-app .launchpad-widget .cn-app-tile-widget > .cn-app-tile {
-	width: 100%;
-	height: 100%;
-	aspect-ratio: auto;
 }
 
 /* A people list's initials badge and status dot are square as every surface
@@ -322,10 +311,6 @@ body:not(#body-login) {
 	font-weight: 500;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
-	font-weight: inherit;
-}
-
 /* The entry you are on: the soft wash, its label and icon in the deep gold. */
 :is(#content, #content-vue)
 	#app-navigation-vue
@@ -366,11 +351,7 @@ body:not(#body-login) {
 
 /* The settings foldout above the footer entries, drawn as one of them:
    40px, square, its 20px icon 10px in, the label 42px into the row. */
-:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'],
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div:first-child {
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] {
 	margin: 0 !important;
 	padding: 0 !important;
 }
@@ -393,19 +374,7 @@ body:not(#body-login) {
 	[data-testid='cn-nav-settings']
 	> div
 	> .button-vue
-	.button-vue__wrapper {
-	gap: 12px;
-	justify-content: flex-start;
-}
-
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div
-	> .button-vue
-	:is(.button-vue__icon, .button-vue__icon svg) {
-	width: 20px !important;
-	min-width: 20px !important;
+	.button-vue__icon {
 	height: 20px !important;
 }
 

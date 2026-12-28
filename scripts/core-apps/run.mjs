@@ -3,12 +3,13 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * `npm run test:core-apps -- --base-url URL --set ID [--user U] [--password P] [--read-only] [--occ 'docker exec -u www-data NAME php occ'] [--sets a,b,c]`
+ * `npm run test:core-apps -- --base-url URL --set ID [--user U] [--password P] [--read-only] [--occ 'docker exec -u www-data NAME php occ'] [--sets a,b,c] [--scheme light|dark]`
  *
  * Turns the flags into the CORE_APPS_* variables the spec reads, then runs
  * playwright.core-apps.config.ts. The flags exist so a run names its target
  * explicitly; there is no default URL.
  */
+/* global process, console */
 import { spawnSync } from 'node:child_process'
 
 const args = process.argv.slice(2)
@@ -21,6 +22,7 @@ const map = {
 	'--user': 'CORE_APPS_USER',
 	'--password': 'CORE_APPS_PASSWORD',
 	'--occ': 'CORE_APPS_OCC',
+	'--scheme': 'CORE_APPS_SCHEME',
 }
 for (let i = 0; i < args.length; i++) {
 	const a = args[i]

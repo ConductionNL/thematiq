@@ -17,6 +17,7 @@ namespace OCA\Thematiq\Tests\Unit\Service;
 use OCA\Thematiq\Service\ContrastService;
 use OCA\Thematiq\Service\CssParserService;
 use OCA\Thematiq\Service\ShippedTokenSetAuditService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -85,12 +86,11 @@ class SummerBreezeContrastTest extends TestCase {
 	 *
 	 * @param string $mode The mode: light, media or explicit.
 	 *
-	 * @dataProvider modeProvider
-	 *
 	 * @spec openspec/specs/dark-mode/spec.md#requirement-summer-breeze-is-legible-in-light-and-in-both-dark-scopes
 	 *
 	 * @return void
 	 */
+	#[DataProvider('modeProvider')]
 	public function testEveryPaintedPairReachesAa(string $mode): void {
 		$contrast = new ContrastService();
 		$values = $this->values(mode: $mode);
@@ -122,12 +122,11 @@ class SummerBreezeContrastTest extends TestCase {
 	 *
 	 * @param string $mode The mode: light, media or explicit.
 	 *
-	 * @dataProvider modeProvider
-	 *
 	 * @spec openspec/specs/dark-mode/spec.md#requirement-summer-breeze-is-legible-in-light-and-in-both-dark-scopes
 	 *
 	 * @return void
 	 */
+	#[DataProvider('modeProvider')]
 	public function testSurfacesFollowTheMode(string $mode): void {
 		$contrast = new ContrastService();
 		$values = $this->values(mode: $mode);

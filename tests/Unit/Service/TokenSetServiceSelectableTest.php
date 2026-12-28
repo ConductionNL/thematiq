@@ -28,6 +28,7 @@ use OCP\App\IAppManager;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -395,12 +396,11 @@ class TokenSetServiceSelectableTest extends TestCase {
 	 *
 	 * @param string $mapping The stored group-mapping value.
 	 *
-	 * @dataProvider unusableMappingProvider
-	 *
 	 * @spec openspec/specs/token-sets/spec.md#requirement-only-fully-functional-brands-are-selectable
 	 *
 	 * @return void
 	 */
+	#[DataProvider('unusableMappingProvider')]
 	public function testAnUnusableGroupMappingIsIgnored(string $mapping): void {
 		$this->assertEqualsCanonicalizing(
 			expected: self::COMPLETE_SETS,

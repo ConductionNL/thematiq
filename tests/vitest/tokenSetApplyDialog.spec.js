@@ -105,12 +105,14 @@ function buildDom() {
 				<option value="epe" data-design-system="nldesign">Gemeente Epe</option>
 			</select>
 			<span id="nldesign-design-system-badge"></span>
+			<a id="nldesign-token-reference-link"></a>
+			<a id="nldesign-token-reference-download"></a>
 		</div>
 		<div class="nldesign-preview" id="nldesign-preview"></div>
 	`
 }
 
-async function openDialogForEpe() {
+async function openApplyDialog() {
 	installGlobals()
 	buildDom()
 	installFetchRouter([
@@ -120,16 +122,20 @@ async function openDialogForEpe() {
 			{ tokenSet: 'epe', designSystem: 'nldesign', layers: [] },
 		],
 		['/settings/overrides', { overrides: {}, status: 'ok' }],
-		['/settings/tokenset', { status: 'ok' }],
+		['/settings/tokenset', { status: 'ok', tokenSet: 'epe' }],
 		['/settings/theming', { status: 'ok' }, 'POST'],
 		['/settings/theming', {}],
 	])
 	await loadAdminScript()
+
 	const select = document.getElementById('nldesign-token-set-select')
 	select.value = 'epe'
 	select.dispatchEvent(new window.Event('change', { bubbles: true }))
 	await flush()
-	return select
+
+	const overlay = document.getElementById('nldesign-apply-dialog-overlay')
+	expect(overlay, 'the apply dialog should open').not.toBeNull()
+	return { select, overlay }
 }
 
 describe('admin.js: the dropdown while the apply dialog is open', () => {
@@ -139,36 +145,51 @@ describe('admin.js: the dropdown while the apply dialog is open', () => {
 		vi.restoreAllMocks()
 	})
 
-	it('still shows the active set until the admin confirms', async () => {
-		const select = await openDialogForEpe()
+	it('keeps showing the active set until the admin confirms', async () => {
+		const { select } = await openApplyDialog()
 
-		expect(
-			document.getElementById('nldesign-apply-dialog-overlay'),
-		).not.toBeNull()
 		expect(select.value).toBe('nextcloud')
 	})
 
 	it('goes back to the active set on Cancel', async () => {
-		const select = await openDialogForEpe()
+		const { select, overlay } = await openApplyDialog()
 
-		document
-			.getElementById('nldesign-apply-dialog-overlay')
+		overlay
 			.querySelector('.nldesign-dialog-cancel')
 			.dispatchEvent(new window.Event('click', { bubbles: true }))
 		await flush()
 
 		expect(select.value).toBe('nextcloud')
+		expect(select.dataset.previousValue).toBe('nextcloud')
 	})
 
-	it('shows the chosen set once the admin confirms', async () => {
-		const select = await openDialogForEpe()
+	it('shows the new set once the admin confirms', async () => {
+		const { select, overlay } = await openApplyDialog()
 
-		document
-			.getElementById('nldesign-apply-dialog-overlay')
+		overlay
 			.querySelector('.nldesign-dialog-confirm')
 			.dispatchEvent(new window.Event('click', { bubbles: true }))
 		await flush(20)
 
 		expect(select.value).toBe('epe')
+		expect(select.dataset.previousValue).toBe('epe')
+	})
+
+	it('points the token reference links at the confirmed set', async () => {
+		const { overlay } = await openApplyDialog()
+		const view = document.getElementById('nldesign-token-reference-link')
+		expect(view.getAttribute('href')).toContain('/token-sets/nextcloud/')
+
+		overlay
+			.querySelector('.nldesign-dialog-confirm')
+			.dispatchEvent(new window.Event('click', { bubbles: true }))
+		await flush(20)
+
+		expect(view.getAttribute('href')).toContain('/token-sets/epe/reference')
+		expect(
+			document
+				.getElementById('nldesign-token-reference-download')
+				.getAttribute('href'),
+		).toContain('/token-sets/epe/reference?format=md')
 	})
 })

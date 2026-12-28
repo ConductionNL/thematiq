@@ -17,6 +17,7 @@ namespace OCA\Thematiq\Tests\Unit\Service;
 use OCA\Thematiq\Service\AppThemingService;
 use OCP\App\IAppManager;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -166,10 +167,9 @@ class AppThemingServiceTest extends TestCase {
 	 * @param string|null $pathInfo The request path info.
 	 * @param string|null $expected The expected resolved app id.
 	 *
-	 * @dataProvider pathProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('pathProvider')]
 	public function testResolveAppIdFromPath(?string $pathInfo, ?string $expected): void {
 		$this->assertSame(expected: $expected, actual: $this->service->resolveAppIdFromPath($pathInfo));
 	}//end testResolveAppIdFromPath()

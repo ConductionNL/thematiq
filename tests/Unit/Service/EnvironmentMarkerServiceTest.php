@@ -18,6 +18,7 @@ use OCA\Thematiq\Service\EnvironmentMarkerService;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -117,10 +118,9 @@ class EnvironmentMarkerServiceTest extends TestCase {
 	 * @param string $short The expected title prefix.
 	 * @param string $style The expected style key.
 	 *
-	 * @dataProvider environmentProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('environmentProvider')]
 	public function testNonProductionValuesResolveToALabel(string $value, string $label, string $short, string $style): void {
 		$marker = $this->service(value: $value)->resolve();
 
