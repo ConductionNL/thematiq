@@ -14,6 +14,16 @@
    weight --thematiq-navigation-rail-weight (700 by default) and the tint
    --thematiq-navigation-rail-background (the primary's light tint by
    default). */
+:root:root {
+	--tq-files-ground-selected: var(
+		--thematiq-navigation-rail-background,
+		var(--nldesign-color-primary-light)
+	);
+	--tq-files-ink-active: var(
+		--nldesign-component-navigation-active-color,
+		var(--nldesign-color-primary)
+	);
+}
 #app-navigation .app-navigation-entry:not(.app-navigation-entry--legacy).active,
 #app-navigation-vue .app-navigation-entry:not(.app-navigation-entry--legacy).active,
 .app-navigation .app-navigation-entry:not(.app-navigation-entry--legacy).active {
