@@ -215,17 +215,26 @@ html {
 	padding-inline-start: 12px !important;
 }
 
-/* The written create button: navy, 40px, 6px corners, white label (the NL
- * Design header and text rules outrank the shared rule otherwise). */
-:root body:not(#body-login) #header .thematiq-quick-add--labelled {
-	margin-inline-end: 8px;
+/* The written create button: navy, 40px, 6px corners, a white label. The
+ * shared written create button (`--thematiq-quick-add-board` and
+ * `--thematiq-quick-add-labelled-board` in
+ * css/systems/nldesign/element-overrides.css) draws it from these tokens:
+ * its gap, end space, type and edge defaults are already this set's. */
+html {
+	--thematiq-quick-add-board: 1;
+	--thematiq-quick-add-labelled-board: 1;
+	--thematiq-quick-add-size: 40px;
+	--thematiq-quick-add-radius: 6px;
+	--thematiq-quick-add-fill: var(--nldesign-color-primary);
+	--thematiq-quick-add-ink: var(--nldesign-color-primary-text);
+	--thematiq-quick-add-hover-fill: var(--nldesign-color-primary-hover);
+	--thematiq-quick-add-hover-filter: none;
+	--thematiq-quick-add-labelled-padding: 0 14px 0 12px;
 }
 
-:root
-	body:not(#x):not(#y)
-	#header
-	.thematiq-quick-add--labelled
-	.thematiq-quick-add__button,
+/* What the shared button leaves to the set: the NL Design header and text
+ * rules outrank its ink on the label, and the edge follows the fill on hover
+ * (`:not(#x)` to outrank the shared edge). */
 :root
 	body:not(#x):not(#y)
 	#header
@@ -242,33 +251,16 @@ html {
 	.thematiq-quick-add__button {
 	--nldesign-color-on-surface: var(--nldesign-color-primary-text);
 
-	gap: 8px;
-	width: auto;
-	height: 40px;
-	min-height: 40px;
 	max-width: 420px;
 	margin-inline-start: 0;
-	padding: 0 14px 0 12px;
-	border: 1px solid var(--nldesign-color-primary);
-	border-radius: 6px;
-	background: var(--nldesign-color-primary);
-	font-size: 15px;
-	font-weight: 600;
-	white-space: nowrap;
 }
 
 :root
 	body:not(#body-login)
-	#header
+	#header:not(#x)
 	.thematiq-quick-add--labelled
-	.thematiq-quick-add__button:hover,
-:root
-	body:not(#body-login)
-	#header
-	.thematiq-quick-add--labelled
-	.thematiq-quick-add__button[aria-expanded='true'] {
+	.thematiq-quick-add__button:is(:hover, [aria-expanded='true']) {
 	border-color: var(--nldesign-color-primary-hover);
-	background: var(--nldesign-color-primary-hover);
 }
 
 /* The search field as the board's: white, 40px, a 1px edge in the field
