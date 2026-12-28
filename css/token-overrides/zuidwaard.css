@@ -232,6 +232,7 @@ html {
 	--thematiq-quick-add-labelled-padding: 0 14px 0 12px;
 	--thematiq-quick-add-labelled-icon-size: 22px;
 	--thematiq-quick-add-labelled-icon-stroke: 1.75;
+	--thematiq-quick-add-labelled-phone-word: 1;
 }
 
 /* What the shared button leaves to the set: the NL Design header and text
