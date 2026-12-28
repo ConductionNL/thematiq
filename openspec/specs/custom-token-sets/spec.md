@@ -339,12 +339,14 @@ Custom-set metadata (display name, description, `theming.primary_color`, `themin
 The admin panel MUST list uploaded sets with their contrast status and provide download (export) and delete actions. Export MUST return the exact CSS file that is served (`text/css`, `Content-Disposition: attachment`). Deleting the currently active set MUST reset the active token set to `nextcloud` in the same operation.
 
 #### Scenario: Admin downloads an uploaded set
+@e2e exclude a file download, not a page; proven in part by tests/Unit/Controller/CustomTokenSetControllerEdgesTest.php::testExportingASetDownloadsItsCss (phpunit), which checks the body, text/css and the attachment name
 - GIVEN a stored custom set `custom-gemeente-voorbeeld`
 - WHEN the admin clicks its Download action
 - THEN the browser MUST download `custom-gemeente-voorbeeld.css`
 - AND the content MUST be byte-identical to the served `css/tokens/custom-gemeente-voorbeeld.css`
 
 #### Scenario: Admin deletes an inactive custom set
+@e2e exclude storage rule, the dropdown half needs the panel; proven in part by tests/Unit/Service/CustomTokenSetServiceTest.php::testDeleteRemovesFileAndManifest and tests/Unit/Controller/CustomTokenSetControllerAuditTest.php::testDeleteInactiveSetLeavesCoreThemingAlone (phpunit)
 - GIVEN a stored custom set that is not the active token set
 - WHEN the admin clicks Delete and confirms
 - THEN the CSS file and its manifest entry MUST be removed
