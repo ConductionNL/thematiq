@@ -13,7 +13,6 @@ interactive colour MUST be blue #1A7ABF with hover #156299, links MUST be #176BA
 colour #1A7ABF and background colour #F4F4F4, and MUST ship no logo.
 
 #### Scenario: The manifest matches the file
-@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::is a restricted nldesign set with the primary and the workspace colour (vitest)
 - GIVEN the shipped `baarn` entry and `css/tokens/baarn.css`
 - WHEN the primary and the workspace colour are compared
 - THEN the manifest's primary MUST equal `--nldesign-color-primary`
@@ -24,7 +23,6 @@ Every radius token of the set MUST be `0px`, except `--nldesign-border-radius-pi
 stay `100px`. No dark scope MUST redeclare a radius.
 
 #### Scenario: Controls, cards and containers are square
-@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::is square like baarn.nl: 0 for controls, cards and containers, the pill stays round (vitest)
 - GIVEN `css/tokens/baarn.css`
 - WHEN the radius tokens are read
 - THEN `--nldesign-border-radius`, `-small`, `-large`, `-rounded` and the website radii MUST be `0px`
@@ -48,7 +46,6 @@ beyond the block's own, and MUST name the uploaded header logo, never a shipped 
 login watermark. An administrator's stored choice MUST win.
 
 #### Scenario: Baarn resolves its layout
-@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testBaarnWearsTheLightLayoutAndTheSoftEntry (phpunit) and tests/vitest/baarnTokenSet.spec.js::carries the light layout, the stripe, the soft entry and the workplace bar as its layout defaults (vitest)
 - GIVEN nothing stored
 - WHEN the layout for `baarn` is resolved
 - THEN it MUST be `light` with the stripe on the header and the login, the soft entry, a 264px
@@ -61,7 +58,6 @@ login watermark. An administrator's stored choice MUST win.
 - THEN the logo MUST be drawn in a 34 by 34 box with no extra gap before the organisation
 
 #### Scenario: No uploaded logo, no watermark
-@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::names no image of its own for the watermark, only the uploaded header logo (vitest)
 - GIVEN the `baarn` set and no uploaded header logo
 - WHEN the login page renders
 - THEN the watermark MUST resolve to `none`
@@ -71,7 +67,6 @@ The set MUST declare a restricted licence held by Gemeente Baarn, and MUST be re
 administrator confirms it.
 
 #### Scenario: The licence gate lists Baarn
-@e2e exclude covered by tests/Unit/ShippedSetLicencesTest.php::testTheRestrictedSetsAreTheAuditedOnes (phpunit)
 - GIVEN the shipped token sets
 - WHEN the restricted sets are listed
 - THEN the list MUST include `baarn`
@@ -281,13 +276,11 @@ initials and the bell's unread mark without rounded corners, and the unread mark
 of the arms. No other set MAY change.
 
 #### Scenario: The bar's controls are square
-@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::squares the search field, the icon buttons and the initials (vitest)
 - GIVEN the `baarn` set with the workplace header
 - WHEN a page with the top bar loads
 - THEN the search field, the bell, the contacts button, the create button and the initials MUST have a 0 radius
 
 #### Scenario: The unread mark is gold
-@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::marks unread notifications with a square of the arms' gold (vitest)
 - GIVEN the `baarn` set and an unread notification
 - WHEN the bar draws the bell
 - THEN its unread mark MUST be a square in `--baarn-color-gold`
@@ -297,7 +290,6 @@ With the `baarn` set the top bar's [+] MUST draw the set's light primary as its 
 set's light-primary text colour as its plus, at least 4.5:1. No other set MAY change.
 
 #### Scenario: The plus in the deep blue
-@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::draws the [+] as the set's light blue square with the deep blue plus, AA (vitest)
 - GIVEN the `baarn` set
 - WHEN the top bar draws its [+]
 - THEN its fill MUST be `--nldesign-color-primary-light` and its plus `--nldesign-color-primary-light-text`
@@ -310,13 +302,11 @@ The selected entry's label MUST be the deep gold of the arms in the light scheme
 change.
 
 #### Scenario: The column and its entries
-@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::draws the column 14px in with a rule on its end, so entries are 235px (vitest)
 - GIVEN the `baarn` set
 - WHEN an app with the library's navigation loads
 - THEN the entries MUST be 235px wide, 34px high and square
 
 #### Scenario: The selected entry
-@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::labels the entry you are on in the deep gold, readable on the gold wash (vitest)
 - GIVEN the `baarn` set in the light scheme
 - WHEN the navigation shows the entry you are on
 - THEN its label and icon MUST be `--baarn-color-gold-ink` on the gold wash, at least 4.5:1
@@ -333,13 +323,11 @@ rounded corners, its "Apps" title light (300) in the primary blue, and open with
 apps button. No other set MAY change.
 
 #### Scenario: The square menu
-@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::squares the panel, the tiles, the app icons and the Create chips (vitest)
 - GIVEN the `baarn` set
 - WHEN the apps menu opens
 - THEN the panel, the tiles, the app icons and the Create chips MUST have a 0 radius
 
 #### Scenario: The title and the place
-@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::opens the panel at the apps button and titles it as a light blue heading (vitest)
 - GIVEN the `baarn` set
 - WHEN the apps menu opens
 - THEN its title MUST be weight 300 in `--nldesign-color-primary` and the panel MUST be shifted 34px to the left of Nextcloud's place
@@ -396,7 +384,6 @@ group. No text in the block MAY name another municipality.
 - THEN the installed apps of the first group MUST appear in the board's order with their descriptions
 
 #### Scenario: The texts name Baarn
-@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::speaks of Baarn, Dutch first, plain language, never of another municipality (vitest)
 - GIVEN the `baarn` set
 - WHEN the block's texts are read
 - THEN none MUST name Zuiddrecht and each MUST have a Dutch and an English form

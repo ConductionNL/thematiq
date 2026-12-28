@@ -26,13 +26,11 @@ bundle MUST carry it as `config.layoutOptions.headerStyle`. The style `hairline`
 - THEN `header-workplace` MUST NOT be emitted
 
 #### Scenario: La Frankendesk wears the hairline bar
-@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testLaFrankendeskWearsTheHairlineBar (phpunit)
 - GIVEN no stored choice and the active set `frankendesk`
 - WHEN the stylesheets are resolved
 - THEN they MUST be `workplace-layout`, `header-workplace`, `header-hairline`, `navigation-width`, `navigation-active-rail` and `page-watermark`, in that order
 
 #### Scenario: Every other shipped set keeps Nextcloud's bar
-@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testEveryOtherShippedSetKeepsTheNewerDefaults (phpunit)
 - GIVEN no stored choice
 - WHEN the header style is resolved for every shipped set except those that carry the newer layout defaults (`frankendesk`, `zuiddrecht`, `conduction-new`, `baarn`, `zeeland`, `kvk`, `zuidwaard`, `rijkshuisstijl`, `commonground`, `officeeu` and `proxyservices`)
 - THEN it MUST be `default`

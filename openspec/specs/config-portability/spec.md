@@ -203,8 +203,6 @@ With the form field `dryRun=1` it MUST run phase 1 only and answer with what app
 
 #### Scenario: Endpoints are admin-only
 
-@e2e exclude covered by tests/Unit/Controller/ConfigBundleControllerTest.php::testBothEndpointsAreAdminOnly (phpunit)
-
 - GIVEN an unauthenticated caller or a non-admin user
 - WHEN either `/settings/config/*` endpoint is called
 - THEN the request MUST be rejected and nothing MUST be exported or applied
