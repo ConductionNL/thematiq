@@ -599,7 +599,7 @@ class DesignTokensMapper {
 	 *
 	 * @param string $path The token path.
 	 * @param string $target The `--nldesign-*` target it was assigned to.
-	 * @param array{value?: string, adapted?: array<string, mixed>} $result The serializer result.
+	 * @param array{ok: bool, value?: string, reason?: string, detail?: string, adapted?: array<string, mixed>} $result The serializer result.
 	 *
 	 * @return void
 	 */
