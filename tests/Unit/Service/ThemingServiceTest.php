@@ -969,4 +969,35 @@ class ThemingServiceTest extends TestCase {
 			$this->assertSame(expected: $expected, actual: $actual, message: json_encode($params));
 		}
 	}//end testTheExactRefusals()
+
+	/**
+	 * Applying a set and resetting to stock write and undo only colours and image slots: the name,
+	 * the web address, the slogan and the legal links are core Theming fields thematiq leaves alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/platform-properties/spec.md#requirement-name-slogan-and-web-address-are-core-theming-fields-req-tplat-006
+	 */
+	public function testApplyingASetAndResettingLeaveNameAndWebAddressAlone(): void {
+		$touched = [];
+		$record = function (string $setting) use (&$touched): void {
+			$touched[] = $setting;
+		};
+		$this->themingDefaults->method('set')->willReturnCallback($record);
+		$this->themingDefaults->method('undo')->willReturnCallback(
+			function (string $setting) use (&$touched): string {
+				$touched[] = $setting;
+				return '';
+			}
+		);
+
+		$this->service->applyColors(params: ['primary_color' => '#154273', 'background_color' => '#F4F4F4']);
+		$this->service->applyImages(params: ['logo' => 'img/logos/present.svg']);
+		$this->service->resetToDefaults();
+
+		$coreFields = ['name', 'url', 'slogan', 'imprintUrl', 'privacyUrl'];
+		$this->assertNotEmpty(actual: $touched);
+		$this->assertSame(expected: [], actual: array_values(array_intersect($coreFields, $touched)));
+		$this->assertSame(expected: [], actual: array_values(array_intersect($coreFields, ThemingService::RESETTABLE)));
+	}//end testApplyingASetAndResettingLeaveNameAndWebAddressAlone()
 }//end class
