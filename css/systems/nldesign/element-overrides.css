@@ -818,7 +818,10 @@ button[class*='primary']:not([data-admin-theming-setting-color-picker]):not(
    outranks it. Its Contacts header rule outranks this one again, because that
    header paints its own tint. */
 .avatardiv.avatardiv .avatardiv__initials-wrapper .avatardiv__initials {
-	color: var(--nldesign-color-primary-text, white) !important;
+	color: var(
+		--nldesign-component-avatar-initials-color,
+		var(--nldesign-color-primary-text, white)
+	) !important;
 }
 
 /* ============================================
