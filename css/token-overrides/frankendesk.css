@@ -148,6 +148,7 @@
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
+	--thematiq-nav-caption-capitals: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-launchpad-column-fixed: 1;
 	--thematiq-launchpad-column-pad: 24px;
@@ -801,7 +802,6 @@ body {
 	--thematiq-nav-caption-tracking: 0.04em;
 
 	padding-inline: 10px 0 !important;
-	text-transform: uppercase;
 }
 
 /* The row's wrapper carries the square corners too, so the soft fill of the

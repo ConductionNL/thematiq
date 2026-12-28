@@ -394,9 +394,12 @@ describe('the La Frankendesk navigation rows', () => {
 		expect(caption['font-size']).toBeUndefined()
 	})
 
-	it('sets a caption in capitals', () => {
-		expect(decls('.app-navigation-caption__name')['text-transform']).toBe(
-			'uppercase',
+	it('sets a caption in capitals through the shared flag', () => {
+		expect(read('css/token-overrides/frankendesk.css')).toContain(
+			'--thematiq-nav-caption-capitals: 1;',
+		)
+		expect(read('css/component-scopes.css')).toContain(
+			'@container style(--thematiq-nav-caption-capitals: 1)',
 		)
 	})
 
