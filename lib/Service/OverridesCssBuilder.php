@@ -395,7 +395,7 @@ class OverridesCssBuilder {
 				continue;
 			}
 
-			$lines[] = self::declaration(name: (string)$name, value: (string)$value, suffix: $suffix);
+			$lines[] = self::declaration(name: (string)$name, value: (string)$value) . $suffix;
 		}
 
 		return $lines;
@@ -416,19 +416,20 @@ class OverridesCssBuilder {
 	 * only ever holds tokens the admin set, so this does not blanket-!important
 	 * the registry. Own tokens do not need it: nothing else declares them.
 	 *
-	 * @param string $name   The token name.
-	 * @param string $value  The token value.
-	 * @param string $suffix The closing `;`, with ` !important` for an editor override.
+	 * The caller appends the closing `;`, with ` !important` for an editor override.
 	 *
-	 * @return string The indented declaration.
+	 * @param string $name  The token name.
+	 * @param string $value The token value.
+	 *
+	 * @return string The indented declaration, without its closing `;`.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) - TokenRegistry uses static methods by design
 	 */
-	private static function declaration(string $name, string $value, string $suffix): string {
+	private static function declaration(string $name, string $value): string {
 		$safeName  = preg_replace('/[^a-zA-Z0-9\-]/', '', (TokenRegistry::settableToken(tokenName: $name) ?? $name));
 		$safeValue = trim((string)preg_replace('/\s*!\s*important\s*$/i', '', str_replace(["\n", "\r"], '', $value)));
 
-		return '  ' . $safeName . ': ' . $safeValue . $suffix;
+		return '  ' . $safeName . ': ' . $safeValue;
 	}//end declaration()
 
 	/**
