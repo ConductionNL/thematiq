@@ -327,6 +327,7 @@ is empty, is longer than 300 characters, or (for `footer_link_url`) is not an ht
 path on this server MUST be dropped.
 
 #### Scenario: Zuiddrecht ships the board's copy
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testZuiddrechtShipsTheBoardsCopy (phpunit: the shipped zuiddrecht entry resolved for a Dutch request gives the title, subtitle, SSO label and footer the scenario names)
 - GIVEN the token set `zuiddrecht` and a Dutch request
 - WHEN the login copy is resolved
 - THEN the title MUST be "Inloggen bij de werkplek"
@@ -335,11 +336,13 @@ path on this server MUST be dropped.
 - AND the footer MUST be "Gemeente Zuiddrecht · werkplek op Nextcloud"
 
 #### Scenario: A language the copy does not name keeps Nextcloud's words
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testALanguageMapPicksTheRequestsLanguage (phpunit: a title given in nl and en resolves for nl_NL and en, and for de no title is returned)
 - GIVEN a title given in `nl` and `en` only
 - WHEN the copy is resolved for a German request
 - THEN no title MUST be returned
 
 #### Scenario: The administrator's override wins key by key
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testTheOverrideWinsKeyByKey (phpunit: the override's title and link replace the set's, the set's subtitle stays)
 - GIVEN a set with a title and a subtitle, and an override with a title and a footer link
 - WHEN the copy is resolved
 - THEN the title and the link MUST come from the override and the subtitle from the set
@@ -1396,6 +1399,7 @@ MUST draw nothing and set no attribute. The caption's colour MUST come from
 - THEN no caption MUST be drawn and the header MUST NOT carry `data-thematiq-login-brand`
 
 #### Scenario: The Rijkshuisstijl set carries the Rijk's words only
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testRijkshuisstijlShipsTheRijksWordsAndAnOverrideAddsTheBrand (phpunit: the shipped entry has the light workplace layout and no brand_name or aside, and an override's brand_name resolves as brandName beside the set's words)
 - GIVEN the `rijkshuisstijl` entry of token-sets.json
 - THEN its layout MUST be the light workplace and its `login` block MUST carry no `brand_name` and no `aside`
 - AND an override with `brand_name` MUST resolve as `brandName` beside the set's words
