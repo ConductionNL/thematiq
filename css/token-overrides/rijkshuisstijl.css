@@ -1015,7 +1015,6 @@ html {
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
 	padding: 0;
 	font-size: 20px !important;
-	font-weight: inherit;
 	line-height: 30px !important;
 }
 
