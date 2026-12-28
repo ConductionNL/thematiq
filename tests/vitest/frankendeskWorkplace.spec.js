@@ -425,9 +425,19 @@ describe('the La Frankendesk navigation rows', () => {
 				'margin-top'
 			],
 		).toBe('2px')
-		expect(
-			decls('#app-navigation-vue .app-navigation-caption')['margin-top'],
-		).toBe('22px')
+		// The caption's 22px is the shared --thematiq-nav-caption-spaced rule.
+		const tokens = {}
+		CSS.walkRules((r) => {
+			if (r.selector === ':root' && r.parent.type === 'root') {
+				r.walkDecls(/^--thematiq-nav-caption-(spaced|margin-top)$/, (d) => {
+					tokens[d.prop] = d.value.trim()
+				})
+			}
+		})
+		expect(tokens).toEqual({
+			'--thematiq-nav-caption-spaced': '1',
+			'--thematiq-nav-caption-margin-top': '22px',
+		})
 		// The first caption's 0 comes from css/workplace-layout.css, which every
 		// light workplace set loads (navigationCaptionFirstChild.spec.js).
 		expect(decls('> .app-navigation-caption:first-child')).toEqual({})

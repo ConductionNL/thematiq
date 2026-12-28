@@ -69,6 +69,8 @@
 	--thematiq-launchpad-item-margin: 10px;
 	--thematiq-nav-entry-fixed: 1;
 	--thematiq-nav-entry-square: 1;
+	--thematiq-nav-caption-spaced: 1;
+	--thematiq-nav-caption-margin-top: 22px;
 	--thematiq-nav-entry-height: 54px;
 	--thematiq-nav-inset: 10px;
 	--thematiq-nav-font-size: 20px;
@@ -1187,7 +1189,6 @@ html {
 }
 
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
-	margin-top: 22px;
 	padding: 0 10px 6px !important;
 }
 
