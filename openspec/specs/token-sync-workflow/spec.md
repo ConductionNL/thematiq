@@ -123,7 +123,7 @@ upstream, and MUST NOT open a PR unless the shipped token-set tests pass. The wo
 `scripts/sync-upstream-tokens.mjs`; the gate is `scripts/token-set-gate.sh`.
 
 #### Scenario: Hand-resolved set is never overwritten
-@e2e exclude covered by tests/vitest/syncUpstreamTokens.spec.js::leaves a hand-resolved set alone even when upstream has the organisation (vitest)
+@e2e exclude covered by tests/vitest/syncUpstreamTokens.spec.js::leaves a hand-resolved set alone even when upstream has the organisation and ::lists a hand-resolved set under "Not touched" in the PR body (vitest)
 
 - GIVEN `css/tokens/zwolle.css` was resolved by hand and carries neither the raw-sync header
   nor the converter provenance naming `nl-design-system/themes`
