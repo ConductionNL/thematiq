@@ -424,7 +424,7 @@ With the `frankendesk` set active, muted text MUST be #666666 in the light schem
 - WHEN the workplace variables are read
 - THEN ground MUST be #161616, card #1e1e1e, field #242424, line #3a3a3a, link #8585f6 and muted #929292
 
-@e2e exclude covered in part by tests/vitest/frankendeskWorkplace.spec.js::keeps the DSFR dark values of the v2 SignInDark board (vitest, all six values in the system dark preference scope) and tests/Unit/FrankendeskDarkSchemeTest.php::testBothDarkScopesGiveTheWorkplaceRolesTheDsfrDarkValues (phpunit, ground, card and link in both scopes). Field, line and muted in the explicit dark scope are not asserted yet
+@e2e exclude covered by tests/Unit/FrankendeskDarkSchemeTest.php::testBothDarkScopesGiveTheWorkplaceRolesTheDsfrDarkValues and ::testBothDarkScopesGiveTheSurfaceRolesTheDsfrDarkValues (phpunit, all six values in both dark scopes) and tests/vitest/frankendeskWorkplace.spec.js::keeps the DSFR dark values of the v2 SignInDark board (vitest)
 
 #### Scenario: Other sets keep their look
 - GIVEN any set other than `frankendesk`
