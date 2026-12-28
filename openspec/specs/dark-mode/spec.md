@@ -190,6 +190,7 @@ custom uploaded sets MUST be generated at upload time and removed when the custo
 - AND the command exit code MUST remain zero (skips are not failures)
 
 #### Scenario: Repair step degrades gracefully on read-only app dir
+@e2e exclude covered in part by tests/Unit/Migration/GenerateDarkVariantsRepairStepTest.php::testRunWarnsWhenNotWritable (phpunit: a not-writable result logs one warning and the step completes without an info line); that theming keeps working light-only for a set without a dark file is not asserted
 
 - GIVEN the app directory is not writable
 - WHEN the repair step runs during upgrade
@@ -197,6 +198,7 @@ custom uploaded sets MUST be generated at upload time and removed when the custo
 - AND theming MUST continue to work light-only for sets missing a dark file
 
 #### Scenario: Custom set upload produces a dark variant
+@e2e exclude covered in part by tests/Unit/Service/RuntimeFile/RuntimeFileWiringTest.php::testAnUploadedSetGetsItsDarkVariantInTheStore (phpunit: an uploaded custom set gets its dark file, stamped with the generator version, in the runtime store and not in the app directory); that the upload itself triggers it and that deleting the set deletes the variant are not asserted there
 
 - GIVEN an admin uploads a custom token set `custom-voorbeeld`
 - WHEN the upload is persisted
@@ -303,6 +305,7 @@ variant stylesheets from loading without deleting generated files.
 - THEN the dark variant MUST load
 
 #### Scenario: Non-admin access denied
+@e2e exclude covered in part by tests/Unit/Controller/SettingsControllerDarkVariantsTest.php::testBothEndpointsCarryAuthorizedAdminSetting (phpunit: both dark-variants endpoints carry the admin-settings attribute that Nextcloud enforces before the method runs); the rejected request itself is not exercised
 
 - GIVEN a non-admin authenticated user
 - WHEN `POST /settings/dark-variants` is called
@@ -461,6 +464,7 @@ primary-light wash at rest and on hover; links on a panel and on the page; each 
 badge fill and on a panel; all at 4.5:1. The input border on the input at 3:1 (WCAG SC 1.4.11).
 
 #### Scenario: Text, buttons, links and status colours reach AA in light mode
+@e2e exclude covered by tests/Unit/Service/SummerBreezeContrastTest.php::testEveryPaintedPairReachesAa with its light case (phpunit: body text on the page and a panel, the primary button label on its fill, links, the status colours and the input border at 3:1, all measured on the shipped file)
 
 - **GIVEN** the `summer-breeze` token set is active and the user is on the light theme
 - **WHEN** a page renders
@@ -469,6 +473,7 @@ badge fill and on a panel; all at 4.5:1. The input border on the input at 3:1 (W
 - **AND** a text input's border reaches 3:1 against the input
 
 #### Scenario: Both dark scopes remap every colour token and stay legible
+@e2e exclude covered by tests/Unit/Service/SummerBreezeContrastTest.php::testBothDarkScopesRemapEveryColourToken (phpunit: every colour literal has a value in both dark scopes and the scopes agree), ::testEveryPaintedPairReachesAa with its two dark cases (the contrast pairs and the input border) and ::testSurfacesFollowTheMode (the page and panels resolve dark)
 
 - **GIVEN** the `summer-breeze` token set is active
 - **WHEN** the page renders on the auto theme with a dark OS, or on the explicit dark theme

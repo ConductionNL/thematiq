@@ -22,7 +22,6 @@ colour. The radius scale MUST be 6px for controls and 12px for containers, the p
 colour #143462, background colour #F5F7FA (the workspace), a logo, a dark logo and a favicon.
 
 #### Scenario: The manifest matches the file
-@e2e exclude Read from token-sets.json and the token file: tests/vitest/commongroundTokenSet.spec.js ("the manifest entry") checks the primary against `--nldesign-color-primary` and the background against the content surface, and tests/vitest/restrictedTokenSetManifestLogos.spec.js checks each logo the entry names is a self-contained SVG
 - GIVEN the shipped `commonground` entry and `css/tokens/commonground.css`
 - WHEN the primary and the background colour are compared
 - THEN the manifest's primary MUST equal `--nldesign-color-primary`
