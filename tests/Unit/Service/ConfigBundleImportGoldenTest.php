@@ -80,6 +80,7 @@ use Random\Randomizer;
 #[UsesClass(\OCA\Thematiq\Service\AppMenuTopBarTitles::class)]
 #[UsesClass(\OCA\Thematiq\Service\CustomTokenSetLineage::class)]
 #[UsesClass(\OCA\Thematiq\Service\DecodedJsonFile::class)]
+#[UsesClass(\OCA\Thematiq\Service\ConfigBundleFieldChecks::class)]
 class ConfigBundleImportGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/config-bundle-import.golden.json';
