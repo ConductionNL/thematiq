@@ -188,7 +188,7 @@ class AppMenuSettings {
 	 *
 	 * @return array<string, mixed> Every key of DEFAULTS.
 	 *
-	 * @spec openspec/changes/token-set-menu-defaults/specs/apps-menu-settings/spec.md#requirement-a-token-set-may-carry-apps-menu-defaults-req-tqsm-001
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-a-token-set-may-carry-apps-menu-defaults-req-tqsm-001
 	 */
 	public function base(): array {
 		if ($this->setDefaults === null) {

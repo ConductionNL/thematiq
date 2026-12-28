@@ -187,7 +187,12 @@ export const PAGES: CorePage[] = [
 		ready: '#content-vue, #content',
 		steps: async (page) => {
 			await clickIf(page, `a:has-text("${SEED_PREFIX}")`)
-			await clickIf(page, 'button:has-text("Edit"), [aria-label*="Edit" i]')
+			// buttons only: the Text menu bar is labelled "Editor actions", and a
+			// click on its centre opened whichever entry menu happened to sit there
+			await clickIf(
+				page,
+				'button:has-text("Edit"), button[aria-label*="Edit" i]',
+			)
 		},
 	},
 	{

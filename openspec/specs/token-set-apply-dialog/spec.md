@@ -18,6 +18,8 @@ Selecting a different NL Design token set from the selector MUST open the apply 
 - THEN the apply dialog MUST open before any CSS change takes effect
 - AND the dropdown MUST NOT visually change to "utrecht" until the admin confirms or cancels
 
+@e2e exclude covered by tests/vitest/tokenSetApplyDialog.spec.js (the dropdown reads the active set while the dialog is open, returns to it on Cancel and moves to the new set on confirm) (vitest)
+
 #### Scenario: Admin selects the same token set that is already active
 @e2e exclude covered by tests/vitest/tokenSetApplyDialog.spec.js::opens no dialog when the new set changes no value the page shows (vitest; a browser fires no change event for the option already selected)
 - GIVEN the current token set is "utrecht"

@@ -255,8 +255,13 @@
 	background-color: var(--nldesign-color-background-dark) !important;
 }
 
+/* Nextcloud sets the sort label's own span to normal weight. */
 :is(#content, #content-vue).app-files .files-list__thead th,
-:is(#content, #content-vue).app-files .files-list__thead th .button-vue__text {
+:is(#content, #content-vue).app-files .files-list__thead th .button-vue__text,
+:is(#content, #content-vue).app-files
+	.files-list__thead
+	th
+	.files-list__column-sort-button-text {
 	font-size: 12px;
 	font-weight: 600;
 	letter-spacing: 0.04em;
@@ -270,9 +275,103 @@
 	box-shadow: inset 0 -1px 0 var(--nldesign-color-primary-light-hover);
 }
 
+/* The selection head (boards officeeu/FilesList and FilesGrid): "3
+ * geselecteerd" and its actions read in sentence case at 14px, not in the
+ * column labels' small capitals; the count in navy. The actions keep their
+ * own 13px from the batch rule below. */
+:is(#content, #content-vue).app-files
+	.files-list__thead
+	.files-list__row-head--selected
+	th {
+	font-size: 14px;
+	line-height: 1.2;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+:is(#content, #content-vue).app-files
+	.files-list__thead
+	.files-list__row-head--selected
+	th
+	.button-vue__text {
+	/* The text takes its button's 13px, weight and blue, not the labels'. */
+	color: inherit;
+	font-size: inherit;
+	font-weight: inherit;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+:is(#content, #content-vue).app-files .files-list__thead .files-list__selected {
+	/* The boards start "3 geselecteerd" 56px into the table, 15px further
+	 * than Nextcloud's checkbox column leaves it. */
+	padding-inline-start: 15px;
+	padding-inline-end: 12px;
+	color: var(--officeeu-color-navy);
+	font-weight: 600;
+}
+
 :is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb {
 	font-size: 15px;
 	font-weight: 500;
+}
+
+/* The root crumb (boards officeeu/FilesList and FilesGrid): a 36px home icon
+ * with 10px either side, where Nextcloud draws its folder icon and the view's
+ * name. The name stays the link's aria-label, so the crumb keeps its name for
+ * assistive tech; only the visible text goes. */
+:is(#content, #content-vue).app-files
+	.files-list__breadcrumbs
+	.vue-crumb:first-child:not(:last-child)
+	> .button-vue {
+	min-height: 36px;
+	height: 36px;
+	min-width: 0;
+	padding-inline: 10px;
+}
+
+:is(#content, #content-vue).app-files
+	.files-list__breadcrumbs
+	.vue-crumb:first-child:not(:last-child)
+	> .button-vue
+	.button-vue__text {
+	display: none;
+}
+
+:is(#content, #content-vue).app-files
+	.files-list__breadcrumbs
+	.vue-crumb:first-child:not(:last-child)
+	> .button-vue
+	.button-vue__icon {
+	position: relative;
+	width: 20px;
+	min-width: 20px;
+	height: 20px;
+}
+
+:is(#content, #content-vue).app-files
+	.files-list__breadcrumbs
+	.vue-crumb:first-child:not(:last-child)
+	> .button-vue
+	.button-vue__icon
+	svg {
+	visibility: hidden;
+}
+
+:is(#content, #content-vue).app-files
+	.files-list__breadcrumbs
+	.vue-crumb:first-child:not(:last-child)
+	> .button-vue
+	.button-vue__icon::before {
+	content: '';
+	position: absolute;
+	width: 20px;
+	height: 20px;
+	background-color: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z'/%3E%3C/svg%3E")
+		center / 20px 20px no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z'/%3E%3C/svg%3E")
+		center / 20px 20px no-repeat;
 }
 
 :is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb:last-child,
@@ -311,17 +410,108 @@
 	background-color: var(--color-main-background);
 }
 
+/* The search term chip over the list (board FilesSearch) is padded 10px
+ * before its text and 2px after; Nextcloud pads the text span 8px instead. */
+:is(#content, #content-vue).app-files .files-list__filters .nc-chip {
+	padding-inline: 10px 2px;
+}
+
+:is(#content, #content-vue).app-files .files-list__filters .nc-chip__text {
+	padding-inline-start: 0;
+}
+
+/* The Naam head starts after the checkbox, its label 60px in (board
+ * FilesSearch): Nextcloud keeps an empty icon cell in the head, in line with
+ * the rows' file icons, and starts the name column 3px further in. */
+:is(#content, #content-vue).app-files .files-list__thead .files-list__row-name > .files-list__row-icon {
+	display: none;
+}
+
+:is(#content, #content-vue).app-files
+	.files-list__thead
+	.files-list__row-name
+	> .files-list__column-sort-button {
+	margin-inline-start: -3px;
+}
+
+/* The sort buttons in the head are square on board FilesSearch. */
+:is(#content, #content-vue).app-files
+	.files-list__thead
+	.files-list__column-sort-button {
+	border-radius: 0;
+}
+
 /* The view toggle (board officeeu/FilesTable, .oe-ib): a 44px icon button
  * without an edge, 8px corners, the text colour; the soft wash on hover. */
 :is(#content, #content-vue).app-files .files-list__header-grid-button {
+	--button-size: 44px;
+	--default-clickable-area: 44px;
+
 	border-color: transparent;
 	border-radius: 8px;
 	background-color: transparent;
 	color: var(--officeeu-files-toggle-ink, var(--officeeu-color-text));
+	min-width: 44px;
+	min-height: 44px;
+	width: 44px;
+	height: 44px;
 }
 
 :is(#content, #content-vue).app-files .files-list__header-grid-button:hover {
 	background-color: var(--officeeu-files-wash, var(--officeeu-color-soft));
+}
+
+/* The Nieuw menu's entries (board officeeu/FilesNew): rows with 8px corners,
+ * 10px in from each side, in the text colour. Nextcloud draws them square,
+ * flush with the menu's edge and in its darker body ink. */
+.v-popper__popper li[data-cy-upload-picker-menu-entry] > .action-button {
+	padding-inline: 10px;
+	border-radius: 8px;
+	color: var(--officeeu-color-text);
+}
+
+/* The entry that has focus when the menu opens, or the pointer, sits on the
+ * soft wash in the darker ink, as the first entry does on board FilesNew. */
+.v-popper__popper li[data-cy-upload-picker-menu-entry]:is(.active, :hover, :focus-within) > .action-button {
+	background-color: var(--officeeu-color-soft);
+	color: var(--officeeu-color-ink);
+}
+
+/* The Nieuw menu's card is 272px wide and its captions are 30px rows whose
+ * text starts 15px in, the first 19px down (board FilesNew); Nextcloud
+ * indents the caption 24px and pads it 10px from the top with a rule that
+ * outranks a plain one. */
+.v-popper__popper:has(li[data-cy-upload-picker-menu-entry]) .v-popper__inner {
+	box-sizing: border-box;
+	min-width: 272px;
+}
+
+.v-popper__popper:has(li[data-cy-upload-picker-menu-entry]) li.app-navigation-caption {
+	height: 30px !important;
+	min-height: 0;
+	margin-inline: 0;
+	padding-block: 0 !important;
+	padding-inline-start: 8px !important;
+}
+
+.v-popper__popper:has(li[data-cy-upload-picker-menu-entry]) li.app-navigation-caption:first-child {
+	margin-top: 4px !important;
+}
+
+/* In the grid (board officeeu/FilesGrid) the toggle stands on the primary's
+ * light tint (#EFF8FF), the same tint as a selected row and the selection
+ * head, as the board draws the view that is switched on. The set's own token
+ * is pinned, not --color-primary-element-light: as the pressed tertiary
+ * NcButton the toggle measured on the hover tint (#D1E9FF), so the button's
+ * pressed state wins over the plain variable. The hover keeps the soft wash. */
+:is(#content, #content-vue).app-files .app-content:has(.files-list--grid) .files-list__header-grid-button {
+	background-color: var(--officeeu-color-blue-tint) !important;
+}
+
+:is(#content, #content-vue).app-files
+	.app-content:has(.files-list--grid)
+	.files-list__header-grid-button:hover {
+	background-color: var(--officeeu-files-wash, var(--officeeu-color-soft)) !important;
 }
 
 /* The selection head's actions (board officeeu/FilesTable, .oe-btn-3):
@@ -349,9 +539,8 @@
 	background-color: var(--color-main-background) !important;
 }
 
-:is(#content, #content-vue).app-files
-	[data-test-id='files-list-filters']
-	.button-vue[aria-pressed='true'],
+/* An open filter takes the tint. A filter with a choice made carries no
+ * attribute in Nextcloud 35, which shows the choice as a chip under the bar. */
 :is(#content, #content-vue).app-files
 	[data-test-id='files-list-filters']
 	.button-vue[aria-expanded='true'] {
@@ -402,7 +591,7 @@
 /* FILES, GRID, SIDEBAR, DETAILS AND VIEWER (boards officeeu/FilesGrid,
  * FilesDetails, FilesSharing, FilesViewer). Only what plain CSS reaches from
  * the Nextcloud markup is drawn here: the tiles on the 16px card, the
- * sidebar tabs on the navy underline, the quota meter in the primary and the
+ * sidebar tabs on the blue line, the quota meter in the primary and the
  * viewer on the navy frame. The product squares by file type (EU Docs
  * purple, EU Spreadsheet brown, EU Presentation teal, image magenta) are on
  * the row icon's MIME class and on the grid tile's preview. */
@@ -456,7 +645,7 @@
 		--officeeu-product-glyph,
 		var(--nldesign-color-primary-text)
 	);
-	--officeeu-preview-opacity: 0;
+	--officeeu-preview-visibility: hidden;
 }
 
 :is(#content, #content-vue).app-files
@@ -485,7 +674,7 @@
 		--officeeu-product-glyph,
 		var(--nldesign-color-primary-text)
 	);
-	--officeeu-preview-opacity: 0;
+	--officeeu-preview-visibility: hidden;
 }
 
 :is(#content, #content-vue).app-files
@@ -511,7 +700,7 @@
 		--officeeu-product-glyph,
 		var(--nldesign-color-primary-text)
 	);
-	--officeeu-preview-opacity: 0;
+	--officeeu-preview-visibility: hidden;
 }
 
 :is(#content, #content-vue).app-files
@@ -528,7 +717,7 @@
 		--officeeu-product-glyph,
 		var(--nldesign-color-primary-text)
 	);
-	--officeeu-preview-opacity: 0;
+	--officeeu-preview-visibility: hidden;
 }
 
 :is(#content, #content-vue).app-files
@@ -551,7 +740,7 @@
 		--officeeu-product-glyph,
 		var(--nldesign-color-primary-text)
 	);
-	--officeeu-preview-opacity: 0;
+	--officeeu-preview-visibility: hidden;
 }
 
 :is(#content, #content-vue).app-files
@@ -607,9 +796,12 @@
  * goes and the icon draws the board's product square (officeeu/FilesGrid
  * KIND): the product colour with its white glyph. Image rows keep their
  * preview on the pale ground. The kind rules above set the variables; a row
- * of any other kind leaves them unset and draws as before. */
+ * of any other kind leaves them unset and draws as before. The preview is
+ * hidden with visibility, not opacity: visibility is inherited, so the img
+ * inside the preview is hidden too and no longer reads as tile content at the
+ * tile's top left (hydra#946, the grid tiles' content inset). */
 :is(#content, #content-vue).app-files .files-list__row .files-list__row-icon > * {
-	opacity: var(--officeeu-preview-opacity, 1);
+	visibility: var(--officeeu-preview-visibility, visible);
 }
 
 :is(#content, #content-vue).app-files .files-list__row .files-list__row-icon::after {
@@ -627,8 +819,8 @@
  * the main background from 52px in and 18px down, carrying a 10px title bar in
  * the product colour and five 6px lines in the border colour (coordinator, 18
  * Dec 2026: the board is right, Files.buildmap row 47's tint is out of step).
- * The page needs the product colour, so an image (which keeps its preview) and
- * a folder draw none: the declaration is invalid without it. */
+ * The page needs the product colour, so a folder draws none: the declaration
+ * is invalid without it. An image gets the tile in the grid (below). */
 :is(#content, #content-vue).app-files
 	.files-list--grid
 	.files-list__row
@@ -666,6 +858,31 @@
 	background-repeat: no-repeat;
 }
 
+/* An image in the grid (board officeeu/FilesGrid, Logo Lindt.png): the board
+ * draws the same product tile as for the other kinds, in the image colour
+ * with a picture glyph, so the grid hides the image's preview. The list
+ * (board officeeu/FilesList) keeps the preview on the pale ground. */
+:is(#content, #content-vue).app-files
+	.files-list--grid
+	.files-list__row:is(
+		[data-cy-files-list-row-mime^='image/'],
+		[data-cy-files-list-row-name$='.png' i],
+		[data-cy-files-list-row-name$='.jpg' i],
+		[data-cy-files-list-row-name$='.jpeg' i],
+		[data-cy-files-list-row-name$='.gif' i],
+		[data-cy-files-list-row-name$='.webp' i],
+		[data-cy-files-list-row-name$='.svg' i]
+	)
+	.files-list__row-icon {
+	--officeeu-office: var(--officeeu-product-image);
+	--officeeu-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4'/%3E%3Ccircle cx='15.5' cy='9' r='1.5'/%3E%3C/svg%3E");
+	--officeeu-glyph-ink: var(
+		--officeeu-product-glyph,
+		var(--nldesign-color-primary-text)
+	);
+	--officeeu-preview-visibility: hidden;
+}
+
 :is(#content, #content-vue).app-files
 	.files-list--grid
 	.files-list__row
@@ -687,6 +904,18 @@
 	inset: 18px auto auto 12px;
 	inline-size: 32px;
 	block-size: 32px;
+}
+
+/* A folder shared with a person or a group (boards officeeu/FilesGrid and
+ * officeeu/FilesList, 02 Contract and 03 Migratie): the boards draw the plain
+ * folder. Nextcloud lays its person glyph over the folder; the set hides that
+ * overlay and keeps the share visible in the row's share button. The key,
+ * link and network overlays stay. */
+:is(#content, #content-vue).app-files
+	.files-list__row
+	.files-list__row-icon:has(.folder-icon)
+	> .files-list__row-icon-overlay.account-plus-icon {
+	display: none;
 }
 
 /* A folder row in the list (board officeeu/FilesList): Nextcloud's folder
@@ -771,12 +1000,131 @@ body#body-login .input-field__input:focus-visible,
 	box-shadow: none !important;
 }
 
-/* Sidebar tabs: navy underline on the active tab. */
-#app-sidebar-vue .app-sidebar-tabs__tab[aria-selected='true'],
-#app-sidebar-vue .app-sidebar-tabs__tab--active {
-	color: var(--officeeu-color-navy);
-	font-weight: 600;
-	box-shadow: inset 0 -2px 0 var(--officeeu-color-navy);
+/* Remember me as the SignIn board draws it: a 24px checkbox on the fields'
+ * left edge, in the set's blue, the words 10px beside it. The shared login
+ * sheet draws NcLogin's 18px icon pulled 3px left of the fields; Office EU
+ * shows the real checkbox instead, so the box and the control are one
+ * element and nothing sits outside the card's padding. */
+:root
+	body#body-login
+	.guest-box.login-box:not(#header):not(#x)
+	.login-form
+	.checkbox-radio-switch:has(> .checkbox-radio-switch__input) {
+	display: flex !important;
+	align-items: center !important;
+	gap: 10px !important;
+	min-height: 24px !important;
+}
+
+:root
+	body#body-login
+	.guest-box.login-box:not(#header):not(#x)
+	.login-form
+	.checkbox-radio-switch__input {
+	position: static !important;
+	z-index: auto !important;
+	opacity: 1 !important;
+	flex: 0 0 24px;
+	width: 24px !important;
+	height: 24px !important;
+	min-height: 24px !important;
+	margin: 0 !important;
+	accent-color: var(--officeeu-color-blue);
+	cursor: pointer;
+}
+
+:root
+	body#body-login
+	.guest-box.login-box:not(#header):not(#x)
+	.login-form
+	.checkbox-radio-switch
+	.checkbox-content {
+	margin: 0 !important;
+}
+
+:root
+	body#body-login
+	.guest-box.login-box:not(#header):not(#x)
+	.login-form
+	.checkbox-radio-switch:has(> .checkbox-radio-switch__input)
+	.checkbox-content__icon {
+	display: none !important;
+}
+
+/* The Files sidebar is 389px wide on boards FilesSharing and FilesDetails,
+ * the file list taking the 11px Nextcloud's 400px would hold. */
+:is(#content, #content-vue).app-files #app-sidebar-vue {
+	--thematiq-sidebar-width: 389px;
+}
+
+/* The sidebar's file name and its details line start 20px in, on the tabs'
+ * edge, with 24px between them (boards FilesSharing, FilesDetails). The
+ * header's own padding is set with a rule that outranks a plain one. */
+:is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-header__desc {
+	padding-inline-start: 20px !important;
+}
+
+:is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-header__subname {
+	margin-top: 9px;
+}
+
+/* Sidebar tabs (boards officeeu/FilesSharing, FilesDetails): text tabs
+ * 10px wide of their label and 4px apart on a strip 20px in from the
+ * sidebar's edges, the label at 1.2 line height in the set's text ink, the
+ * active one 600 in the link blue with a 2px blue line under the whole tab.
+ * Nextcloud 35 draws each tab as a role=tab button whose label span sets its
+ * own weight and whose 4px pill is an ::after; the pill gives way to the
+ * board's line, drawn as a background so the tab keeps no border. */
+:is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-tabs__nav[role='tablist'] {
+	margin: 0 20px !important;
+	padding: 0 !important;
+	gap: 4px !important;
+}
+
+:is(#content, #content-vue).app-files
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> .app-sidebar-tabs__tab[role='tab'] {
+	flex: 0 0 auto !important;
+	margin: 0 !important;
+	padding: 0 10px !important;
+	line-height: 1.2 !important;
+	color: var(--officeeu-color-text) !important;
+	background: transparent !important;
+}
+
+:is(#content, #content-vue).app-files
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> .app-sidebar-tabs__tab[role='tab']::after {
+	content: none !important;
+}
+
+:is(#content, #content-vue).app-files
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> .app-sidebar-tabs__tab[role='tab'][aria-selected='true'] {
+	color: var(--officeeu-color-blue-hover) !important;
+	background: linear-gradient(var(--officeeu-color-blue-hover), var(--officeeu-color-blue-hover)) bottom / 100% 2px no-repeat !important;
+}
+
+/* The label span sets its own ink and weight: it takes the tab's colour,
+ * 500 on a tab that is not open and 600 on the open one. */
+:is(#content, #content-vue).app-files
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> .app-sidebar-tabs__tab[role='tab']
+	:is(.app-sidebar-tabs__tab-caption, [class*='_sidebarTabsButton__name_']) {
+	color: inherit !important;
+	font-weight: 500 !important;
+}
+
+:is(#content, #content-vue).app-files
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	> .app-sidebar-tabs__tab[role='tab'][aria-selected='true']
+	:is(.app-sidebar-tabs__tab-caption, [class*='_sidebarTabsButton__name_']) {
+	font-weight: 600 !important;
 }
 
 /* The navigation the board draws (officeeu/FilesList, Sidebar): Alle

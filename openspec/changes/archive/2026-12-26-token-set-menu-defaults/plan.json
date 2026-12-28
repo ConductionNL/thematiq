@@ -1,0 +1,41 @@
+{
+  "change": "token-set-menu-defaults",
+  "project": "thematiq",
+  "repo": "ConductionNL/thematiq",
+  "base_branch": "main",
+  "tracking_issue": 3755,
+  "feature_branch": "feature/3755/token-set-menu-defaults",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 `AppMenuSetDefaults` reads the active set's `menu` block and checks each value with `AppMenuValueRules`",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 `AppMenuSettings::base()` = shipped values + set block; `effective()` and `saveOverrides()` build on it",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "1.3 Admin payload and Reset to default use `base()`",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "1.4 `officeeu` and `conduction-new` carry their menu blocks",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "1.5 Unit tests: set applies, administrator wins, wrong entry falls back, no block changes nothing, person still wins, shipped pins",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "2.1 workspace-demo: drop the `menu.pinned` / `menu.hidden` / `menu.topBarTitles` occ lines of the officeeu and conduction seeds after a thematiq release carries this (smoke checks stay)",
+      "status": "pending"
+    }
+  ]
+}

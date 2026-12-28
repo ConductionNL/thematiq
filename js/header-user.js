@@ -294,15 +294,20 @@
 		// Sized here, not in the sheet: the layout CSS a page pays is capped
 		// (layoutBudget). The picture fills the avatar's shape, a set's
 		// hexagon clip included.
-		img.style.cssText = 'display:block;width:100%;height:100%;object-fit:cover'
+		// Pinned to the avatar's box on all four sides, not centred by the
+		// flex row: a centred picture lands on a half pixel when the chip
+		// does, and drew 1px off the hexagon's edge.
+		img.style.cssText = 'position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover'
 		img.addEventListener('error', function () {
 			avatar.classList.remove(CHIP_CLASS + '__avatar--photo')
 			avatar.style.overflow = ''
+			avatar.style.position = ''
 			avatar.textContent = initials
 		})
 		avatar.textContent = ''
 		avatar.classList.add(CHIP_CLASS + '__avatar--photo')
 		avatar.style.overflow = 'hidden'
+		avatar.style.position = 'relative'
 		avatar.appendChild(img)
 	}
 

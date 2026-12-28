@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/thematiq
  *
- * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+ * @spec openspec/specs/login-hex-wave/spec.md
  */
 
 declare(strict_types=1);

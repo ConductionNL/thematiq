@@ -62,6 +62,7 @@ use RuntimeException;
  * @uses   \OCA\Thematiq\Service\ContrastActionCheck
  * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
  * @uses   \OCA\Thematiq\Service\CssVarResolver
+ * @uses   \OCA\Thematiq\Service\CustomTokenSetEntryFields
  */
 class CustomTokenSetStoreGoldenTest extends TestCase {
 

@@ -30,7 +30,8 @@
 		},
 		"layout": {
 			"workplace_layout": "light",
-			"header_style": "workplace"
+			"header_style": "workplace",
+			"navigation_entry_style": "flat"
 		},
 		"login": {
 			"title": {
@@ -1024,7 +1025,8 @@
 			"navigation_width": 264,
 			"navigation_active_style": "rail",
 			"header_style": "hairline",
-			"page_watermark": "1"
+			"page_watermark": "1",
+			"navigation_entry_style": "flat"
 		},
 		"app_menu": {
 			"groups": [
@@ -1549,6 +1551,7 @@
 		"description": "A demo municipality that does not exist, for demonstrations and acceptance environments. Blue #3669A5 for actions, red #CC0000 as the accent, Fira Sans. A light workplace: white top bar and navigation, grey workspace, white cards and the three-colour brand stripe.",
 		"design_system": "nldesign",
 		"theming": {
+			"name": "Gemeente Zuiddrecht",
 			"primary_color": "#3669A5",
 			"background_color": "#F5F6F8",
 			"logo": "img/logos/zuiddrecht.svg",
@@ -1561,7 +1564,8 @@
 			"navigation_width": 264,
 			"navigation_active_style": "soft",
 			"brand_stripe_placement": "login",
-			"header_style": "workplace"
+			"header_style": "workplace",
+			"navigation_entry_style": "flat"
 		},
 		"login": {
 			"title": {
@@ -2465,7 +2469,8 @@
 			"navigation_width": 264,
 			"navigation_active_style": "soft",
 			"header_style": "workplace",
-			"workplace_bar_logo": "wordmark"
+			"workplace_bar_logo": "wordmark",
+			"navigation_entry_style": "flat"
 		},
 		"login": {
 			"title": {

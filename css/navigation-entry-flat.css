@@ -1,0 +1,52 @@
+/* SPDX-License-Identifier: EUPL-1.2
+   SPDX-FileCopyrightText: 2026 Conduction B.V.
+
+   The navigation's entries FLAT (`navigation_entry_style` = `flat`): the
+   settings foldout the library puts above the footer entries
+   (`[data-testid='cn-nav-settings']`) drawn as one of those entries, its
+   button flush in its container, its label after a 20px icon.
+
+   Loaded only for that option (LayoutStylesheets::navigationStylesheets()),
+   so a set that keeps Nextcloud's full-width settings button is unchanged.
+   What every flat set draws the same way is here once; a set keeps only what
+   is its own (the entry's height, padding, colour and type) in its
+   token-overrides file. The gap between icon and label is
+   --thematiq-nav-settings-gap (12px by default). */
+:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> :first-child {
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> :first-child
+	> .button-vue
+	.button-vue__wrapper {
+	justify-content: flex-start;
+	gap: var(--thematiq-nav-settings-gap, 12px);
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> :first-child
+	> .button-vue
+	.button-vue__icon {
+	width: 20px !important;
+	min-width: 20px !important;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> :first-child
+	> .button-vue
+	.button-vue__icon
+	svg {
+	width: 20px !important;
+	height: 20px !important;
+}
