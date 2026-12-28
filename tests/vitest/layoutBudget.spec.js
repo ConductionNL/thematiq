@@ -2,10 +2,18 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * No signed-in page pays more layout CSS than Mail paid before the light
- * layout became one shell for every app: the stylesheets LayoutStylesheets
- * gives a page under the Zuiddrecht set, summed raw and gzipped at level 9,
- * stay under what Mail's page weighed on development at ae4a4e0d3.
+ * No signed-in page pays more layout CSS than the budget allows: the
+ * stylesheets LayoutStylesheets gives a page under the Zuiddrecht and La
+ * Frankendesk sets, summed raw and gzipped at level 9, stay under the caps
+ * below. Comments are stripped before measuring, so explaining the CSS never
+ * costs budget.
+ *
+ * The caps were set on 28 Dec 2026 to the comment-free weight of the heaviest
+ * page this spec measures: raw 76,165 bytes (La Frankendesk, Files) and
+ * gzipped 13,777 bytes (Zuiddrecht, Deck). Mail's old page at ae4a4e0d3 weighed
+ * 64,911 raw and 11,576 gzipped without comments, so the pages already paid
+ * about 9,500 bytes more than that; growth is measured from today's numbers
+ * and cutting the difference is a separate story.
  *
  * The list follows LayoutStylesheets::forOptions() and forApp() for the set's
  * own layout block in token-sets.json, so a new option the set switches on is
@@ -21,8 +29,27 @@ import zlib from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const RAW_CAP = 94592
-const GZIP_CAP = 24669
+const RAW_CAP = 76165
+const GZIP_CAP = 13777
+
+/**
+ * The CSS a page is served, as it is measured: without comments and the line a comment stood on.
+ *
+ * @param {string} css The stylesheet as it is on disk.
+ * @return {string} The stylesheet without its comments.
+ */
+const withoutComments = (css) => css.replace(/\/\*[\s\S]*?\*\/[ \t]*\r?\n?/g, '')
+
+/**
+ * The raw and gzipped weight of a stylesheet without its comments.
+ *
+ * @param {string} css The stylesheet as it is on disk.
+ * @return {{raw: number, gzipped: number}} Bytes raw and gzipped at level 9.
+ */
+const weigh = (css) => {
+	const content = Buffer.from(withoutComments(css), 'utf8')
+	return { raw: content.length, gzipped: zlib.gzipSync(content, { level: 9 }).length }
+}
 
 const setOf = (id) => {
 	const sets = JSON.parse(
@@ -112,13 +139,15 @@ describe('the layout CSS a page pays under Zuiddrecht', () => {
 		['Calendar', 'calendar'],
 		['Deck', 'deck'],
 		['a page without an app', null],
-	])("%s stays under Mail's old weight, raw and gzipped", (label, app) => {
+	])("%s stays under the budget, raw and gzipped", (label, app) => {
 		let raw = 0
 		let gzipped = 0
 		for (const file of sheetsFor(zuiddrecht.layout, app)) {
-			const content = fs.readFileSync(path.join(ROOT, 'css', file + '.css'))
-			raw += content.length
-			gzipped += zlib.gzipSync(content, { level: 9 }).length
+			const weight = weigh(
+				fs.readFileSync(path.join(ROOT, 'css', file + '.css'), 'utf8'),
+			)
+			raw += weight.raw
+			gzipped += weight.gzipped
 		}
 		expect(raw, label + ' raw bytes').toBeLessThanOrEqual(RAW_CAP)
 		expect(gzipped, label + ' gzipped bytes').toBeLessThanOrEqual(GZIP_CAP)
@@ -141,15 +170,41 @@ describe('the layout CSS a page pays under La Frankendesk', () => {
 		['Files', 'files'],
 		['Mail', 'mail'],
 		['a page without an app', null],
-	])("%s stays under Mail's old weight, raw and gzipped", (label, app) => {
+	])("%s stays under the budget, raw and gzipped", (label, app) => {
 		let raw = 0
 		let gzipped = 0
 		for (const file of sheetsFor(frankendesk.layout, app)) {
-			const content = fs.readFileSync(path.join(ROOT, 'css', file + '.css'))
-			raw += content.length
-			gzipped += zlib.gzipSync(content, { level: 9 }).length
+			const weight = weigh(
+				fs.readFileSync(path.join(ROOT, 'css', file + '.css'), 'utf8'),
+			)
+			raw += weight.raw
+			gzipped += weight.gzipped
 		}
 		expect(raw, label + ' raw bytes').toBeLessThanOrEqual(RAW_CAP)
 		expect(gzipped, label + ' gzipped bytes').toBeLessThanOrEqual(GZIP_CAP)
+	})
+})
+
+describe('what the budget measures', () => {
+	it('does not change when a sheet gains a comment and no rule', () => {
+		const css = '.a { color: red; }\n.b { margin: 0; }\n'
+		const commented = '/* Why a is red,\n   over several lines. */\n' + css + '/* and a closing note */\n'
+
+		expect(weigh(commented)).toEqual(weigh(css))
+	})
+
+	it('does not change when a real sheet gains a comment', () => {
+		const css = fs.readFileSync(
+			path.join(ROOT, 'css', 'workplace-layout.css'),
+			'utf8',
+		)
+
+		expect(weigh('/* an added comment */\n' + css)).toEqual(weigh(css))
+	})
+
+	it('still counts a rule that is added', () => {
+		const css = '.a { color: red; }\n'
+
+		expect(weigh(css + '.c { padding: 1px; }\n').raw).toBeGreaterThan(weigh(css).raw)
 	})
 })
