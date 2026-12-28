@@ -90,7 +90,7 @@ final class MigrateAppConfigKeysTest extends TestCase {
 	 * @return IAppConfig
 	 */
 	private function appConfig(): IAppConfig {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 
 		$appConfig->method('getKeys')
 			->willReturnCallback(
@@ -131,7 +131,7 @@ final class MigrateAppConfigKeysTest extends TestCase {
 	private function step(?LoggerInterface $logger = null): MigrateAppConfigKeys {
 		return new MigrateAppConfigKeys(
 			appConfig: $this->appConfig(),
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 		);
 
 	}//end step()
@@ -154,7 +154,7 @@ final class MigrateAppConfigKeysTest extends TestCase {
 			],
 		];
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(type: IOutput::class));
 
 		$this->assertSame(expected: 'rijkshuisstijl', actual: $this->store[self::NEW]['token_set']);
 		$this->assertSame(expected: '1', actual: $this->store[self::NEW]['hide_slogan']);
@@ -185,7 +185,7 @@ final class MigrateAppConfigKeysTest extends TestCase {
 			],
 		];
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(type: IOutput::class));
 
 		$this->assertSame(
 			expected: '[{"id":"gemeente-x","label":"Gemeente X"}]',
@@ -204,7 +204,7 @@ final class MigrateAppConfigKeysTest extends TestCase {
 	public function testLeavesTheOldNamespaceIntact(): void {
 		$this->store = [self::OLD => ['token_set' => 'rijkshuisstijl']];
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(type: IOutput::class));
 
 		$this->assertSame(expected: 'rijkshuisstijl', actual: $this->store[self::OLD]['token_set']);
 
@@ -234,7 +234,7 @@ final class MigrateAppConfigKeysTest extends TestCase {
 			],
 		];
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(type: IOutput::class));
 
 		$this->assertArrayNotHasKey(key: 'enabled', array: ($this->store[self::NEW] ?? []));
 		$this->assertArrayNotHasKey(key: 'installed_version', array: ($this->store[self::NEW] ?? []));
@@ -254,7 +254,7 @@ final class MigrateAppConfigKeysTest extends TestCase {
 			self::NEW => ['token_set' => 'nieuw'],
 		];
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(type: IOutput::class));
 
 		$this->assertSame(expected: 'nieuw', actual: $this->store[self::NEW]['token_set']);
 
@@ -269,8 +269,8 @@ final class MigrateAppConfigKeysTest extends TestCase {
 		$this->store = [self::OLD => ['token_set' => 'rijkshuisstijl']];
 
 		$step = $this->step();
-		$step->run($this->createMock(originalClassName: IOutput::class));
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(type: IOutput::class));
+		$step->run($this->createMock(type: IOutput::class));
 
 		$this->assertSame(expected: 'rijkshuisstijl', actual: $this->store[self::NEW]['token_set']);
 
@@ -284,7 +284,7 @@ final class MigrateAppConfigKeysTest extends TestCase {
 	public function testSkipsKeysWithNoStoredValue(): void {
 		$this->store = [self::OLD => ['primary_color' => '']];
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(type: IOutput::class));
 
 		$this->assertArrayNotHasKey(key: 'primary_color', array: ($this->store[self::NEW] ?? []));
 
@@ -296,7 +296,7 @@ final class MigrateAppConfigKeysTest extends TestCase {
 	 * @return void
 	 */
 	public function testReportsNothingToDoOnAFreshInstall(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())
 			->method('info')
 			->with($this->stringContains(string: 'nothing to do'));
@@ -329,7 +329,7 @@ final class MigrateAppConfigKeysTest extends TestCase {
 
 		$this->throwOn = ['custom_fonts'];
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(type: IOutput::class));
 
 		$this->assertSame(expected: 'rijkshuisstijl', actual: $this->store[self::NEW]['token_set']);
 		$this->assertSame(expected: '1', actual: $this->store[self::NEW]['hide_slogan']);
@@ -349,7 +349,7 @@ final class MigrateAppConfigKeysTest extends TestCase {
 		$this->store = [self::OLD => ['custom_fonts' => 'boom']];
 		$this->throwOn = ['custom_fonts'];
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(
@@ -357,7 +357,7 @@ final class MigrateAppConfigKeysTest extends TestCase {
 				$this->arrayHasKey(key: 'key')
 			);
 
-		$this->step(logger: $logger)->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(logger: $logger)->run($this->createMock(type: IOutput::class));
 
 	}//end testLogsAKeyItCouldNotMigrate()
 
@@ -367,18 +367,18 @@ final class MigrateAppConfigKeysTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableOldNamespaceIsLoggedAndSkipped(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getKeys')
 			->willThrowException(new RuntimeException('no database'));
 		$appConfig->expects($this->never())->method('setValueString');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with($this->stringContains(string: 'could not enumerate nldesign app config keys'));
 
 		$step = new MigrateAppConfigKeys(appConfig: $appConfig, logger: $logger);
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(type: IOutput::class));
 
 	}//end testUnreadableOldNamespaceIsLoggedAndSkipped()
 

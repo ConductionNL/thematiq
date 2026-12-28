@@ -46,10 +46,10 @@ class TokenReferenceControllerTest extends TestCase {
 	 * @return TokenReferenceController The controller.
 	 */
 	private function controller(): TokenReferenceController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => ($this->params[$key] ?? $default));
 
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('getAvailableTokenSets')->willReturn(
 			[
 				['id' => 'amsterdam', 'name' => 'Gemeente Amsterdam', 'theming' => []],
@@ -57,12 +57,12 @@ class TokenReferenceControllerTest extends TestCase {
 			]
 		);
 
-		$reference = $this->createMock(originalClassName: TokenReferenceService::class);
+		$reference = $this->createMock(type: TokenReferenceService::class);
 		$reference->method('render')->willReturnCallback(
 			fn (string $appPath, array $set, string $format) => $format . ':' . $set['id'] . ':' . $appPath
 		);
 
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getAppPath')->willReturn('/srv/apps/thematiq');
 
 		return new TokenReferenceController(appName: 'thematiq', request: $request, tokenSets: $tokenSets, reference: $reference, apps: $apps);

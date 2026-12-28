@@ -107,7 +107,7 @@ describe('admin.js token reference links', () => {
 		vi.restoreAllMocks()
 	})
 
-	it('points the links next to the dropdown at the selected set', async () => {
+	it('points the links next to the dropdown at the set it shows', async () => {
 		await load()
 		const view = document.getElementById('nldesign-token-reference-link')
 		const save = document.getElementById('nldesign-token-reference-download')
@@ -119,11 +119,14 @@ describe('admin.js token reference links', () => {
 		)
 
 		const select = document.getElementById('nldesign-token-set-select')
+		// Choosing another set opens the apply dialog; until the admin confirms,
+		// the dropdown keeps showing the active set, and so do the links.
 		select.value = 'utrecht'
 		select.dispatchEvent(new Event('change'))
 
+		expect(select.value).toBe('amsterdam')
 		expect(view.getAttribute('href')).toBe(
-			'/apps/thematiq/api/token-sets/utrecht/reference?format=html',
+			'/apps/thematiq/api/token-sets/amsterdam/reference?format=html',
 		)
 	})
 

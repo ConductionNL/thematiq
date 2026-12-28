@@ -99,32 +99,32 @@ class SettingsControllerAuditTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->tokenSetService = $this->createMock(originalClassName: TokenSetService::class);
-		$this->auditService = $this->createMock(originalClassName: ThemingAuditService::class);
+		$this->tokenSetService = $this->createMock(type: TokenSetService::class);
+		$this->auditService = $this->createMock(type: ThemingAuditService::class);
 
 		$this->controller = new SettingsController(
 			appName: 'nldesign',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			settings: new SettingsConfigServices(
 				config: $this->makeConfigMock(),
 				auditService: $this->auditService,
-				appThemingService: $this->createMock(originalClassName: AppThemingService::class),
-				groupThemingService: $this->createMock(originalClassName: GroupThemingService::class)
+				appThemingService: $this->createMock(type: AppThemingService::class),
+				groupThemingService: $this->createMock(type: GroupThemingService::class)
 			),
 			tokenSets: new SettingsTokenSetServices(
 				tokenSetService: $this->tokenSetService,
-				previewService: $this->createMock(originalClassName: TokenSetPreviewService::class),
+				previewService: $this->createMock(type: TokenSetPreviewService::class),
 				activeTokenSet: new ActiveTokenSetService(
 					config: $this->makeConfigMock(),
 					tokenSets: $this->tokenSetService,
 					auditService: $this->auditService
 				),
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				themingService: $this->createMock(type: ThemingService::class)
 			),
 			reports: new SettingsReportServices(
-				complianceService: $this->createMock(originalClassName: ComplianceReportService::class),
-				emailTheming: $this->createMock(originalClassName: EmailThemingSettings::class),
-				freshnessService: $this->createMock(originalClassName: UpstreamFreshnessService::class)
+				complianceService: $this->createMock(type: ComplianceReportService::class),
+				emailTheming: $this->createMock(type: EmailThemingSettings::class),
+				freshnessService: $this->createMock(type: UpstreamFreshnessService::class)
 			)
 		);
 	}//end setUp()
@@ -178,41 +178,41 @@ class SettingsControllerAuditTest extends TestCase {
 	public function testAuditServiceThrowingDoesNotChangeResponse(): void {
 		$this->tokenSetService->method('isValidTokenSet')->willReturn(true);
 
-		$auditConfig = $this->createMock(originalClassName: IConfig::class);
+		$auditConfig = $this->createMock(type: IConfig::class);
 		$auditConfig->method('getAppValue')->willReturn('0');
 
 		$realAuditService = new ThemingAuditService(
 			appDataFactory: new SettingsControllerAuditThrowingAppDataFactory(),
 			config: $auditConfig,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			timeFactory: $this->createMock(originalClassName: ITimeFactory::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			versionService: $this->createMock(originalClassName: \OCA\Thematiq\Service\ThemeVersionService::class)
+			userSession: $this->createMock(type: IUserSession::class),
+			timeFactory: $this->createMock(type: ITimeFactory::class),
+			logger: $this->createMock(type: LoggerInterface::class),
+			versionService: $this->createMock(type: \OCA\Thematiq\Service\ThemeVersionService::class)
 		);
 
 		$controller = new SettingsController(
 			appName: 'nldesign',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			settings: new SettingsConfigServices(
 				config: $this->makeConfigMock(),
 				auditService: $realAuditService,
-				appThemingService: $this->createMock(originalClassName: AppThemingService::class),
-				groupThemingService: $this->createMock(originalClassName: GroupThemingService::class)
+				appThemingService: $this->createMock(type: AppThemingService::class),
+				groupThemingService: $this->createMock(type: GroupThemingService::class)
 			),
 			tokenSets: new SettingsTokenSetServices(
 				tokenSetService: $this->tokenSetService,
-				previewService: $this->createMock(originalClassName: TokenSetPreviewService::class),
+				previewService: $this->createMock(type: TokenSetPreviewService::class),
 				activeTokenSet: new ActiveTokenSetService(
 					config: $this->makeConfigMock(),
 					tokenSets: $this->tokenSetService,
 					auditService: $realAuditService
 				),
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				themingService: $this->createMock(type: ThemingService::class)
 			),
 			reports: new SettingsReportServices(
-				complianceService: $this->createMock(originalClassName: ComplianceReportService::class),
-				emailTheming: $this->createMock(originalClassName: EmailThemingSettings::class),
-				freshnessService: $this->createMock(originalClassName: UpstreamFreshnessService::class)
+				complianceService: $this->createMock(type: ComplianceReportService::class),
+				emailTheming: $this->createMock(type: EmailThemingSettings::class),
+				freshnessService: $this->createMock(type: UpstreamFreshnessService::class)
 			)
 		);
 
@@ -229,7 +229,7 @@ class SettingsControllerAuditTest extends TestCase {
 	 * @return IConfig&\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private function makeConfigMock(): IConfig {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->appConfig[$key] ?? $default)
 		);

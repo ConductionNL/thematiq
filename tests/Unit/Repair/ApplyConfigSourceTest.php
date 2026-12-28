@@ -41,8 +41,8 @@ final class ApplyConfigSourceTest extends TestCase {
 	 */
 	public function testNamesTheStep(): void {
 		$step = new ApplyConfigSource(
-			source: $this->createMock(originalClassName: ConfigSourceService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			source: $this->createMock(type: ConfigSourceService::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$this->assertSame(expected: 'Apply the thematiq branding package from config.php', actual: $step->getName());
@@ -54,13 +54,13 @@ final class ApplyConfigSourceTest extends TestCase {
 	 * @return void
 	 */
 	public function testReportsTheStatusAsInfo(): void {
-		$source = $this->createMock(originalClassName: ConfigSourceService::class);
+		$source = $this->createMock(type: ConfigSourceService::class);
 		$source->expects($this->once())->method('applyIfChanged')->willReturn(['status' => 'applied']);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('info')->with('thematiq branding package: applied');
 		$output->expects($this->never())->method('warning');
 
-		(new ApplyConfigSource(source: $source, logger: $this->createMock(originalClassName: LoggerInterface::class)))->run(output: $output);
+		(new ApplyConfigSource(source: $source, logger: $this->createMock(type: LoggerInterface::class)))->run(output: $output);
 	}//end testReportsTheStatusAsInfo()
 
 	/**
@@ -69,15 +69,15 @@ final class ApplyConfigSourceTest extends TestCase {
 	 * @return void
 	 */
 	public function testWarnsWhenThePackageFailed(): void {
-		$source = $this->createMock(originalClassName: ConfigSourceService::class);
+		$source = $this->createMock(type: ConfigSourceService::class);
 		$source->method('applyIfChanged')->willReturn(['status' => 'failed']);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('warning')->with(
 			'The thematiq branding package was not applied; see Settings > Administration > Theming.'
 		);
 		$output->expects($this->never())->method('info');
 
-		(new ApplyConfigSource(source: $source, logger: $this->createMock(originalClassName: LoggerInterface::class)))->run(output: $output);
+		(new ApplyConfigSource(source: $source, logger: $this->createMock(type: LoggerInterface::class)))->run(output: $output);
 	}//end testWarnsWhenThePackageFailed()
 
 	/**
@@ -87,14 +87,14 @@ final class ApplyConfigSourceTest extends TestCase {
 	 */
 	public function testLogsAndWarnsOnAThrowWithoutRethrowing(): void {
 		$failure = new RuntimeException('disk full');
-		$source = $this->createMock(originalClassName: ConfigSourceService::class);
+		$source = $this->createMock(type: ConfigSourceService::class);
 		$source->method('applyIfChanged')->willThrowException($failure);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'thematiq: applying the branding package failed: disk full',
 			['exception' => $failure]
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('warning')->with('The thematiq branding package could not be applied: disk full');
 		$output->expects($this->never())->method('info');
 

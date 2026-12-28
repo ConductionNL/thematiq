@@ -106,23 +106,23 @@ class IconControllerTest extends TestCase {
 	 * @return IconController The controller.
 	 */
 	private function controller(string $tokenSet): IconController {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static fn (string $app, string $key, $default = '') => $default
 		);
 
-		$groupTheming = $this->createMock(originalClassName: GroupThemingService::class);
+		$groupTheming = $this->createMock(type: GroupThemingService::class);
 		$groupTheming->method('resolveTokenSetForRequest')->willReturn($tokenSet);
 
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('imagePath')->willReturnCallback(
 			static fn (string $appName, string $file) => '/apps/' . $appName . '/img/' . $file
 		);
 
 		return new IconController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			designSystemService: new DesignSystemService(appManager: $appManager, config: $config),
 			groupTheming: $groupTheming,
 			urlGenerator: $urls

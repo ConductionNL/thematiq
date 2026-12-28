@@ -28,6 +28,7 @@ use OCA\Theming\ThemingDefaults;
 use OCP\App\IAppManager;
 use OCP\ITempManager;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -108,9 +109,9 @@ class ThemingServiceTest extends TestCase {
 		mkdir($this->appDir . '/img/backgrounds', 0777, true);
 		file_put_contents($this->appDir . '/img/logos/present.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
 
-		$this->imageManager = $this->createMock(originalClassName: ImageManager::class);
-		$this->themingDefaults = $this->createMock(originalClassName: ThemingDefaults::class);
-		$this->favicons = $this->createMock(originalClassName: FaviconRasteriser::class);
+		$this->imageManager = $this->createMock(type: ImageManager::class);
+		$this->themingDefaults = $this->createMock(type: ThemingDefaults::class);
+		$this->favicons = $this->createMock(type: FaviconRasteriser::class);
 		$this->favicons->method('rasterPath')->willReturnArgument(0);
 		$this->service = $this->serviceWith(favicons: $this->favicons);
 	}//end setUp()
@@ -160,12 +161,11 @@ class ThemingServiceTest extends TestCase {
 	 * @param string $color The candidate colour.
 	 * @param bool $expected Whether it is a valid hex colour.
 	 *
-	 * @dataProvider hexColorProvider
-	 *
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
 	 */
+	#[DataProvider('hexColorProvider')]
 	public function testIsValidHexColor(string $color, bool $expected): void {
 		$this->assertSame(expected: $expected, actual: $this->service->isValidHexColor(color: $color));
 	}//end testIsValidHexColor()
@@ -229,13 +229,12 @@ class ThemingServiceTest extends TestCase {
 	 * @param string $key The image parameter name.
 	 * @param string $path The candidate path.
 	 *
-	 * @dataProvider traversalPathProvider
-	 *
 	 * @spec openspec/specs/theming-sync/spec.md
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
 	 */
+	#[DataProvider('traversalPathProvider')]
 	public function testValidateImagePathsRefusesTraversal(string $key, string $path): void {
 		$error = $this->service->validateImagePaths(params: [$key => $path]);
 
@@ -323,6 +322,40 @@ class ThemingServiceTest extends TestCase {
 		$this->assertSame(expected: ['primary_color'], actual: $updated);
 		$this->assertSame(expected: ['primary_color' => '#154273'], actual: $written);
 	}//end testApplyColorsWritesOnlyWhatWasGiven()
+
+	/**
+	 * A name is written trimmed; an empty name and one longer than core accepts are not written.
+	 *
+	 * @spec openspec/changes/core-theming-name/specs/theming-sync/spec.md#requirement-a-set-may-give-nextcloud-its-name
+	 *
+	 * @return void
+	 */
+	public function testApplyNameWritesOnlyANameCoreAccepts(): void {
+		$written = [];
+		$this->themingDefaults->method('set')->willReturnCallback(
+			function (string $setting, string $value) use (&$written): void {
+				$written[] = [$setting, $value];
+			}
+		);
+
+		$this->assertTrue(condition: $this->service->applyName(name: ' Gemeente Zuiddrecht '));
+		$this->assertFalse(condition: $this->service->applyName(name: '  '));
+		$this->assertFalse(condition: $this->service->applyName(name: str_repeat('a', ThemingService::NAME_MAX_LENGTH + 1)));
+		$this->assertSame(expected: [['name', 'Gemeente Zuiddrecht']], actual: $written);
+	}//end testApplyNameWritesOnlyANameCoreAccepts()
+
+	/**
+	 * Undoing the name is core's own undo of the `name` setting.
+	 *
+	 * @spec openspec/changes/core-theming-name/specs/theming-sync/spec.md#requirement-a-set-may-give-nextcloud-its-name
+	 *
+	 * @return void
+	 */
+	public function testUndoNameUndoesCoresName(): void {
+		$this->themingDefaults->expects($this->once())->method('undo')->with('name');
+
+		$this->service->undoName();
+	}//end testUndoNameUndoesCoresName()
 
 	/**
 	 * A background COLOUR only shows once core stops painting its default
@@ -623,7 +656,7 @@ class ThemingServiceTest extends TestCase {
 	public function testTheFaviconReachesCoreAsTheRasterisedFile(): void {
 		$svg = $this->appDir . '/img/logos/present.svg';
 		$png = $this->appDir . '/favicon.png';
-		$favicons = $this->createMock(originalClassName: FaviconRasteriser::class);
+		$favicons = $this->createMock(type: FaviconRasteriser::class);
 		$favicons->expects($this->once())->method('rasterPath')->with($svg)->willReturn($png);
 		$handed = [];
 		$this->imageManager->method('updateImage')->willReturnCallback(
@@ -650,7 +683,7 @@ class ThemingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFaviconThatCannotBeRenderedIsLeftToCore(): void {
-		$favicons = $this->createMock(originalClassName: FaviconRasteriser::class);
+		$favicons = $this->createMock(type: FaviconRasteriser::class);
 		$favicons->method('rasterPath')->willReturn(null);
 		$keys = [];
 		$this->imageManager->method('updateImage')->willReturnCallback(
@@ -677,7 +710,7 @@ class ThemingServiceTest extends TestCase {
 	 * @return ThemingService The service.
 	 */
 	private function serviceWith(FaviconRasteriser $favicons): ThemingService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 
 		return new ThemingService(
@@ -686,8 +719,8 @@ class ThemingServiceTest extends TestCase {
 			files: new RuntimeFileLocator(
 				appManager: $appManager,
 				store: new DirectoryRuntimeFileStore(root: $this->appDir . '/.store'),
-				urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-				tempManager: $this->createMock(originalClassName: ITempManager::class)
+				urlGenerator: $this->createMock(type: IURLGenerator::class),
+				tempManager: $this->createMock(type: ITempManager::class)
 			),
 			favicons: $favicons
 		);

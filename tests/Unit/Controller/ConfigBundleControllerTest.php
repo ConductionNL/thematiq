@@ -75,9 +75,9 @@ class ConfigBundleControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->service = $this->createMock(originalClassName: ConfigBundleService::class);
-		$this->auditService = $this->createMock(originalClassName: ThemingAuditService::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->service = $this->createMock(type: ConfigBundleService::class);
+		$this->auditService = $this->createMock(type: ThemingAuditService::class);
+		$this->request = $this->createMock(type: IRequest::class);
 
 		$this->controller = new ConfigBundleController(
 			appName: 'nldesign',

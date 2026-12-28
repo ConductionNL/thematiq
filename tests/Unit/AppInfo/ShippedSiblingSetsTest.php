@@ -143,7 +143,7 @@ class ShippedSiblingSetsTest extends TestCase {
 
 		$this->assertSame(expected: [':root'], actual: array_values(array_unique($parts['selectors'])));
 		$nldesign = array_filter($parts['properties'], static fn (string $property): bool => str_starts_with($property, '--nldesign-'));
-		$this->assertGreaterThan(expected: 20, actual: count($nldesign));
+		$this->assertGreaterThan(minimum: 20, actual: count($nldesign));
 
 		$this->assertMatchesRegularExpression(
 			pattern: '/--nldesign-color-background-dark\s*:\s*#E1E2E5/i',

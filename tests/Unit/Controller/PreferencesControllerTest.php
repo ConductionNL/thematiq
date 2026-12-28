@@ -55,17 +55,17 @@ final class PreferencesControllerTest extends TestCase {
 	 * @return PreferencesController
 	 */
 	private function controller(?string $uid): PreferencesController {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			fn (string $user, string $app, string $key, $default = '') => ($this->stored[$user . '/' . $key] ?? $default)
 		);
 		$config->method('setUserValue')->willReturnCallback(function (string $user, string $app, string $key, $value): void {
 			$this->stored[$user . '/' . $key] = (string)$value;
 		});
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -73,8 +73,8 @@ final class PreferencesControllerTest extends TestCase {
 
 		return new PreferencesController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
-			preferences: new WalkthroughPreferences(config: $config, appManager: $this->createMock(originalClassName: IAppManager::class)),
+			request: $this->createMock(type: IRequest::class),
+			preferences: new WalkthroughPreferences(config: $config, appManager: $this->createMock(type: IAppManager::class)),
 			userSession: $session
 		);
 	}//end controller()

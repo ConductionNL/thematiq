@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\TokensStudioSets;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -32,9 +33,8 @@ use Random\Randomizer;
  * lists some of them, no theme, one theme or two (one dark by id or name, both, neither), sets
  * switched on as enabled or source or off, and set trees that overlap with groups and tokens at
  * the same paths. Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\TokensStudioSets
  */
+#[CoversClass(\OCA\Thematiq\Service\TokensStudioSets::class)]
 class TokensStudioSetsGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/tokens-studio-sets.golden.json';

@@ -51,7 +51,7 @@ class NlDesignThemeShareableConfigTypeTest extends TestCase {
 	 */
 	private function recordingContainer(?ConfigBundleService $bundle): object {
 		$calls = new \ArrayObject();
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($calls, $bundle) {
 				$calls[] = $id;
@@ -115,7 +115,7 @@ class NlDesignThemeShareableConfigTypeTest extends TestCase {
 	public function testSerialiseWrapsTheConfigBundleAndIgnoresTheSelection(): void {
 		$exported = ['config' => ['tokenSet' => 'amsterdam'], 'bundleVersion' => 1];
 
-		$bundle = $this->createMock(originalClassName: ConfigBundleService::class);
+		$bundle = $this->createMock(type: ConfigBundleService::class);
 		$bundle->expects($this->exactly(count: 2))->method('export')->willReturn($exported);
 
 		$rec = $this->recordingContainer(bundle: $bundle);
@@ -151,7 +151,7 @@ class NlDesignThemeShareableConfigTypeTest extends TestCase {
 		$inner = ['config' => ['tokenSet' => 'rijkshuisstijl']];
 		$result = ['applied' => 4];
 
-		$bundle = $this->createMock(originalClassName: ConfigBundleService::class);
+		$bundle = $this->createMock(type: ConfigBundleService::class);
 		$bundle->expects($this->once())
 			->method('import')
 			->with($inner, false)
@@ -179,7 +179,7 @@ class NlDesignThemeShareableConfigTypeTest extends TestCase {
 		// importer as a one-element list. `->with([], false)` is what catches it:
 		// this test failed on the pre-fix code with
 		// "Parameter 0 ... does not match expected value / + 0 => 'not-an-array'".
-		$bundle = $this->createMock(originalClassName: ConfigBundleService::class);
+		$bundle = $this->createMock(type: ConfigBundleService::class);
 		$bundle->expects($this->exactly(count: 4))
 			->method('import')
 			->with([], false)
@@ -210,7 +210,7 @@ class NlDesignThemeShareableConfigTypeTest extends TestCase {
 
 		$listener = new ShareableConfigTypeListener(theme: $type);
 
-		$event = $this->createMock(originalClassName: \OCA\OpenRegister\Service\Config\RegisterShareableConfigTypesEvent::class);
+		$event = $this->createMock(type: \OCA\OpenRegister\Service\Config\RegisterShareableConfigTypesEvent::class);
 		$event->expects($this->once())->method('registerType')->with($type);
 		$listener->handle($event);
 

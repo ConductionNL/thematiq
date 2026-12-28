@@ -43,15 +43,15 @@ class OverridesControllerDescriptionsTest extends TestCase {
 	private function controller(?IL10N $l10n): OverridesController {
 		return new OverridesController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			writes: new OverridesWrites(
-				overridesService: $this->createMock(originalClassName: CustomOverridesService::class),
+				overridesService: $this->createMock(type: CustomOverridesService::class),
 				cssParser: new CssParserService(),
-				auditService: $this->createMock(originalClassName: ThemingAuditService::class)
+				auditService: $this->createMock(type: ThemingAuditService::class)
 			),
 			themingSync: new OverridesThemingSync(
-				config: $this->createMock(originalClassName: IConfig::class),
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				config: $this->createMock(type: IConfig::class),
+				themingService: $this->createMock(type: ThemingService::class)
 			),
 			descriptions: new TokenDescriptions(l10n: $l10n)
 		);
@@ -107,7 +107,7 @@ class OverridesControllerDescriptionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePayloadTranslatesTheDescriptions(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => '[nl] ' . $text);
 
 		$english = TokenRegistry::getSettableTokens()['--color-mark']['note'];

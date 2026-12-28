@@ -43,7 +43,7 @@ class ActiveTokenSetServiceTest extends TestCase {
 	 * @return ActiveTokenSetService
 	 */
 	private function make(bool $valid, ThemingAuditService $audit): ActiveTokenSetService {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->store[$key] ?? $default)
 		);
@@ -53,7 +53,7 @@ class ActiveTokenSetServiceTest extends TestCase {
 			}
 		);
 
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('isValidTokenSet')->willReturn($valid);
 
 		return new ActiveTokenSetService(config: $config, tokenSets: $tokenSets, auditService: $audit);
@@ -66,7 +66,7 @@ class ActiveTokenSetServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testSwitchStoresAuditsAndReturnsThePreviousSet(): void {
-		$audit = $this->createMock(originalClassName: ThemingAuditService::class);
+		$audit = $this->createMock(type: ThemingAuditService::class);
 		$audit->expects($this->once())->method('log')->with(
 			'scheduled_switch_applied',
 			['old' => 'rijkshuisstijl', 'new' => 'amsterdam', 'actor' => 'system']
@@ -86,7 +86,7 @@ class ActiveTokenSetServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testInvalidSetWritesNothing(): void {
-		$audit = $this->createMock(originalClassName: ThemingAuditService::class);
+		$audit = $this->createMock(type: ThemingAuditService::class);
 		$audit->expects($this->never())->method('log');
 
 		$service = $this->make(valid: false, audit: $audit);
@@ -108,7 +108,7 @@ class ActiveTokenSetServiceTest extends TestCase {
 	 * @return ActiveTokenSetService The service.
 	 */
 	private function makeFollowing(ScheduledCoreThemingSync $coreSync, ThemingAuditService $audit): ActiveTokenSetService {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->store[$key] ?? $default)
 		);
@@ -117,7 +117,7 @@ class ActiveTokenSetServiceTest extends TestCase {
 				$this->store[$key] = $value;
 			}
 		);
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('isValidTokenSet')->willReturn(true);
 
 		return new ActiveTokenSetService(
@@ -137,10 +137,10 @@ class ActiveTokenSetServiceTest extends TestCase {
 	 */
 	public function testAFollowingThemeIsSyncedOnEverySwitch(): void {
 		$this->store['core_theming_follows_set'] = '1';
-		$coreSync = $this->createMock(originalClassName: ScheduledCoreThemingSync::class);
+		$coreSync = $this->createMock(type: ScheduledCoreThemingSync::class);
 		$coreSync->expects($this->once())->method('sync')->with('amsterdam')->willReturn(['primary_color']);
 		$actions = [];
-		$audit = $this->createMock(originalClassName: ThemingAuditService::class);
+		$audit = $this->createMock(type: ThemingAuditService::class);
 		$audit->method('log')->willReturnCallback(
 			function (string $action, array $context = []) use (&$actions): void {
 				$actions[] = $action;
@@ -160,10 +160,10 @@ class ActiveTokenSetServiceTest extends TestCase {
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-nextcloud-theme-step-keeps-nextclouds-theme-in-line-with-the-set-req-tqfs-008
 	 */
 	public function testANotFollowingThemeIsLeftAlone(): void {
-		$coreSync = $this->createMock(originalClassName: ScheduledCoreThemingSync::class);
+		$coreSync = $this->createMock(type: ScheduledCoreThemingSync::class);
 		$coreSync->expects($this->never())->method('sync');
 
-		$this->makeFollowing(coreSync: $coreSync, audit: $this->createMock(originalClassName: ThemingAuditService::class))->switchTo(tokenSet: 'amsterdam');
+		$this->makeFollowing(coreSync: $coreSync, audit: $this->createMock(type: ThemingAuditService::class))->switchTo(tokenSet: 'amsterdam');
 
 		$this->assertSame(expected: 'amsterdam', actual: $this->store['token_set']);
 	}//end testANotFollowingThemeIsLeftAlone()
@@ -176,9 +176,9 @@ class ActiveTokenSetServiceTest extends TestCase {
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-settings-page-switches-nextclouds-theme-in-line-with-the-set-req-tqfs-013
 	 */
 	public function testTurningFollowingOnAppliesTheActiveSet(): void {
-		$coreSync = $this->createMock(originalClassName: ScheduledCoreThemingSync::class);
+		$coreSync = $this->createMock(type: ScheduledCoreThemingSync::class);
 		$coreSync->expects($this->once())->method('sync')->with('rijkshuisstijl')->willReturn(['primary_color', 'logo']);
-		$service = $this->makeFollowing(coreSync: $coreSync, audit: $this->createMock(originalClassName: ThemingAuditService::class));
+		$service = $this->makeFollowing(coreSync: $coreSync, audit: $this->createMock(type: ThemingAuditService::class));
 
 		$this->assertSame(expected: ['primary_color', 'logo'], actual: $service->setNextcloudFollows(follows: true));
 		$this->assertSame(expected: '1', actual: $this->store['core_theming_follows_set']);
@@ -197,9 +197,9 @@ class ActiveTokenSetServiceTest extends TestCase {
 	 */
 	public function testFollowingOnNextcloudDefaultOnlyStores(): void {
 		$this->store['token_set'] = 'nextcloud';
-		$coreSync = $this->createMock(originalClassName: ScheduledCoreThemingSync::class);
+		$coreSync = $this->createMock(type: ScheduledCoreThemingSync::class);
 		$coreSync->expects($this->never())->method('sync');
-		$service = $this->makeFollowing(coreSync: $coreSync, audit: $this->createMock(originalClassName: ThemingAuditService::class));
+		$service = $this->makeFollowing(coreSync: $coreSync, audit: $this->createMock(type: ThemingAuditService::class));
 
 		$this->assertSame(expected: [], actual: $service->setNextcloudFollows(follows: true));
 		$this->assertSame(expected: '1', actual: $this->store['core_theming_follows_set']);
@@ -214,9 +214,9 @@ class ActiveTokenSetServiceTest extends TestCase {
 	 */
 	public function testApplyingOnceLeavesFollowingAsItIs(): void {
 		$this->store['core_theming_follows_set'] = '0';
-		$coreSync = $this->createMock(originalClassName: ScheduledCoreThemingSync::class);
+		$coreSync = $this->createMock(type: ScheduledCoreThemingSync::class);
 		$coreSync->expects($this->once())->method('sync')->with('rijkshuisstijl')->willReturn(['primary_color']);
-		$audit = $this->createMock(originalClassName: ThemingAuditService::class);
+		$audit = $this->createMock(type: ThemingAuditService::class);
 		$audit->expects($this->once())->method('log')->with('theming_sync_applied', $this->anything());
 		$service = $this->makeFollowing(coreSync: $coreSync, audit: $audit);
 
@@ -234,9 +234,9 @@ class ActiveTokenSetServiceTest extends TestCase {
 	 */
 	public function testApplyingOnceOnNextcloudDefaultDoesNothing(): void {
 		$this->store['token_set'] = 'nextcloud';
-		$coreSync = $this->createMock(originalClassName: ScheduledCoreThemingSync::class);
+		$coreSync = $this->createMock(type: ScheduledCoreThemingSync::class);
 		$coreSync->expects($this->never())->method('sync');
-		$service = $this->makeFollowing(coreSync: $coreSync, audit: $this->createMock(originalClassName: ThemingAuditService::class));
+		$service = $this->makeFollowing(coreSync: $coreSync, audit: $this->createMock(type: ThemingAuditService::class));
 
 		$this->assertSame(expected: [], actual: $service->applyToNextcloud());
 		$this->assertArrayNotHasKey(key: 'core_theming_follows_set', array: $this->store);

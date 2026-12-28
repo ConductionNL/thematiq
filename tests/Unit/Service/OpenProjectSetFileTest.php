@@ -73,7 +73,7 @@ final class OpenProjectSetFileTest extends TestCase {
 	 * @return array{declarations: array<string, string>, skipped: array<int, string>, dark: array<string, string>}
 	 */
 	private function upload(string $json): array {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(self::appPath());
 		$parser = new CssParserService();
 		$converter = new TokenSetConverterService(
@@ -81,8 +81,8 @@ final class OpenProjectSetFileTest extends TestCase {
 			cssParser: $parser,
 			contrast: new ContrastService(),
 			dtcgMapper: new DesignTokensMapper(),
-			fonts: $this->createMock(originalClassName: FontService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			fonts: $this->createMock(type: FontService::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$result = $converter->convert(content: $json, slug: 'kopie', displayName: 'Kopie');
 

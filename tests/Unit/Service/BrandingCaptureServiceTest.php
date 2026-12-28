@@ -72,7 +72,7 @@ class BrandingCaptureServiceTest extends TestCase {
 		$this->appDir = sys_get_temp_dir() . '/thematiq-capture-test-' . uniqid();
 		mkdir($this->appDir, 0777, true);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = ''): string => ($this->values[$app . '/' . $key] ?? (string)$default)
 		);
@@ -82,7 +82,7 @@ class BrandingCaptureServiceTest extends TestCase {
 			}
 		);
 
-		$this->imageManager = $this->createMock(originalClassName: ImageManager::class);
+		$this->imageManager = $this->createMock(type: ImageManager::class);
 
 		// The store keeps names exactly as the app-relative paths they replace,
 		// so the files this test inspects sit where they always did.
@@ -147,7 +147,7 @@ class BrandingCaptureServiceTest extends TestCase {
 		);
 		$this->imageManager->method('getImage')->willReturnCallback(
 			function (string $key) use ($images): ISimpleFile {
-				$file = $this->createMock(originalClassName: ISimpleFile::class);
+				$file = $this->createMock(type: ISimpleFile::class);
 				$file->method('getContent')->willReturn($images[$key]['contents']);
 				return $file;
 			}
@@ -193,6 +193,22 @@ class BrandingCaptureServiceTest extends TestCase {
 
 		$this->assertSame(expected: 'default', actual: $theming['background_mode']);
 	}//end testAnUntouchedBackgroundIsCapturedAsTheDefault()
+
+	/**
+	 * The name core theming holds is captured with the colours.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/core-theming-name/specs/theming-sync/spec.md#requirement-a-set-may-give-nextcloud-its-name
+	 */
+	public function testCapturesTheName(): void {
+		$this->values['theming/name'] = 'Gemeente Zuiddrecht';
+		$this->uploads(images: []);
+
+		$theming = $this->service->capture(setId: 'custom-openwoo');
+
+		$this->assertSame(expected: 'Gemeente Zuiddrecht', actual: $theming['name']);
+	}//end testCapturesTheName()
 
 	/**
 	 * Every uploaded image is copied into the directory the sync accepts,
