@@ -1075,13 +1075,6 @@ body .cn-files-browser .cn-files-browser__bar {
 	);
 }
 
-:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation__body, .app-navigation-list)
-	> .app-navigation-caption:first-child {
-	margin-top: 0;
-}
-
 /* An entry: 42px and square (tokens), 10px in, a 20px icon and a 15px regular
    label 42px into the row (kvk/Sidebar: icon glyph at 27, label at 57). */
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {

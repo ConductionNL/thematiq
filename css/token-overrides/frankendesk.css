@@ -875,14 +875,6 @@ body {
 	margin-top: 22px;
 }
 
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation__body, .app-navigation-list)
-	> .app-navigation-caption:first-child {
-	margin-top: 0;
-}
-
 /* The navigation's insets as board Sidebar draws them: the panel pads 20px
  * 14px, so the create button and every row stand 14px in from the panel's
  * sides, the button 20px from its top and 22px above the first row; rows
