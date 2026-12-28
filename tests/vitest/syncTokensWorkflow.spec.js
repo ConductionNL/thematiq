@@ -44,6 +44,15 @@ describe('sync-tokens.yml triggers', () => {
 		expect(WORKFLOW).toMatch(/node scripts\/sync-upstream-tokens\.mjs\b/)
 		expect(WORKFLOW).not.toMatch(/github\.event_name\s*==/)
 	})
+
+	it('passes the checkout commit SHA to the generation script', () => {
+		expect(step('Clone NL Design System themes')).toMatch(
+			/sha=\$\(git -C \/tmp\/themes rev-parse HEAD\)" >> "\$GITHUB_OUTPUT"/,
+		)
+		expect(WORKFLOW).toMatch(
+			/node scripts\/sync-upstream-tokens\.mjs \/tmp\/themes \$\{\{ steps\.clone_themes\.outputs\.sha \}\}/,
+		)
+	})
 })
 
 describe('sync-tokens.yml change detection and PR', () => {
