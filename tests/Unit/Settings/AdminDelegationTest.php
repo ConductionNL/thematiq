@@ -28,6 +28,7 @@ use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUserSession;
 use OCP\Settings\IDelegatedSettings;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -134,13 +135,12 @@ class AdminDelegationTest extends TestCase {
 	 *
 	 * @param string $key The app config key the panel writes.
 	 *
-	 * @dataProvider writableKeyProvider
-	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 * @spec openspec/specs/platform-properties/spec.md#requirement-theming-can-be-delegated-through-cores-admin-delegation-req-tplat-008
 	 *
 	 * @return void
 	 */
+	#[DataProvider('writableKeyProvider')]
 	public function testEveryKeyThePanelWritesIsAuthorized(string $key): void {
 		$this->assertContains(
 			needle: '/' . $key . '/',
@@ -179,13 +179,12 @@ class AdminDelegationTest extends TestCase {
 	 *
 	 * @param string $key The job-internal app config key.
 	 *
-	 * @dataProvider jobOwnedKeyProvider
-	 *
 	 * @spec openspec/specs/upstream-freshness/spec.md
 	 * @spec openspec/specs/platform-properties/spec.md#requirement-theming-can-be-delegated-through-cores-admin-delegation-req-tplat-008
 	 *
 	 * @return void
 	 */
+	#[DataProvider('jobOwnedKeyProvider')]
 	public function testJobOwnedKeysAreNotDelegable(string $key): void {
 		$this->assertNotContains(
 			needle: '/' . $key . '/',

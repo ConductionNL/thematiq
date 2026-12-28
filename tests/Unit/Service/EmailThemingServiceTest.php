@@ -27,6 +27,7 @@ use OCP\HintException;
 use OCP\IConfig;
 use OCP\ITempManager;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -133,8 +134,8 @@ class EmailThemingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider refusedLogoPaths
 	 */
+	#[DataProvider('refusedLogoPaths')]
 	public function testAStoredPathOutsideTheImagesIsNotRead(mixed $logo): void {
 		$files = [
 			'config/img/a.svg' => 'secret',
@@ -174,8 +175,8 @@ class EmailThemingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider climbingLogoPaths
 	 */
+	#[DataProvider('climbingLogoPaths')]
 	public function testAStoredPathCannotClimbOutOfTheImages(string $logo): void {
 		$appPath = sys_get_temp_dir() . '/thematiq-mail-logo-' . bin2hex(random_bytes(4));
 		mkdir($appPath . '/img/logos', 0777, true);

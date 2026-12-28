@@ -20,6 +20,7 @@ use OCA\Thematiq\Service\DesignTokensMapper;
 use OCA\Thematiq\Service\FontService;
 use OCA\Thematiq\Service\TokenSetConverterService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -127,12 +128,11 @@ class TokenSetConverterStyleDictionaryTest extends TestCase {
 	 *
 	 * @param string $prefix The component vocabulary prefix, without dashes.
 	 *
-	 * @dataProvider componentPrefixProvider
-	 *
 	 * @spec openspec/specs/token-set-converter/spec.md
 	 *
 	 * @return void
 	 */
+	#[DataProvider('componentPrefixProvider')]
 	public function testAComponentVocabularyIsNotReprefixed(string $prefix): void {
 		$result = $this->convert(document: [$prefix => ['button' => ['border-radius' => ['value' => '4px']]]]);
 

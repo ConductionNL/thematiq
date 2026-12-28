@@ -23,6 +23,7 @@ namespace OCA\Thematiq\Tests\Unit\Service;
 use OCA\Thematiq\Service\TokenSetSelectionPolicy;
 use OCA\Thematiq\Service\TokenSetService;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -178,10 +179,9 @@ class TokenSetSelectionPolicyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider unusableMappingProvider
-	 *
 	 * @spec openspec/specs/token-sets/spec.md#requirement-only-fully-functional-brands-are-selectable
 	 */
+	#[DataProvider('unusableMappingProvider')]
 	public function testAnUnusableGroupMappingYieldsNoIds(string $mapping): void {
 		$this->assertSame(expected: [], actual: $this->policy()->mappedIds($mapping));
 	}//end testAnUnusableGroupMappingYieldsNoIds()

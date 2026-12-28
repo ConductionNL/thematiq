@@ -34,6 +34,7 @@ use OCA\Thematiq\Service\DesignTokensMapper;
 use OCA\Thematiq\Service\FontService;
 use OCA\Thematiq\Service\TokenSetConverterService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -112,10 +113,9 @@ class TokenSetConverterParityTest extends TestCase {
 	 *
 	 * @param array<string, string> $fixture The fixture entry.
 	 *
-	 * @dataProvider fixtureProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('fixtureProvider')]
 	public function testTheEmittedCssIsByteEqual(array $fixture): void {
 		$result = $this->convert(fixture: $fixture);
 		$expected = $this->expected(name: $fixture['name']);
@@ -129,10 +129,9 @@ class TokenSetConverterParityTest extends TestCase {
 	 *
 	 * @param array<string, string> $fixture The fixture entry.
 	 *
-	 * @dataProvider fixtureProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('fixtureProvider')]
 	public function testTheReportIsStructurallyEqual(array $fixture): void {
 		$result = $this->convert(fixture: $fixture);
 		$expected = $this->expected(name: $fixture['name']);
@@ -156,10 +155,9 @@ class TokenSetConverterParityTest extends TestCase {
 	 *
 	 * @param array<string, string> $fixture The fixture entry.
 	 *
-	 * @dataProvider fixtureProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('fixtureProvider')]
 	public function testTheManifestEntryAndLogoAgree(array $fixture): void {
 		$result = $this->convert(fixture: $fixture);
 		$expected = $this->expected(name: $fixture['name']);

@@ -34,6 +34,7 @@ use OCP\App\IAppManager;
 use OCP\IConfig;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -277,12 +278,11 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 	 * @param string $name The declaration name the converter keeps verbatim.
 	 * @param string $value The forbidden value.
 	 *
-	 * @dataProvider smuggledValueProvider
-	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 *
 	 * @return void
 	 */
+	#[DataProvider('smuggledValueProvider')]
 	public function testAForbiddenValueUnderANameTheValidatorSkipsIsRefused(string $name, string $value): void {
 		$css = ":root {\n  --nldesign-color-primary: #154273;\n  " . $name . ': ' . $value . ";\n}\n";
 
@@ -426,12 +426,11 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 	 *
 	 * @param string $payload The injected provenance value.
 	 *
-	 * @dataProvider provenancePayloadProvider
-	 *
 	 * @spec openspec/specs/token-set-converter/spec.md
 	 *
 	 * @return void
 	 */
+	#[DataProvider('provenancePayloadProvider')]
 	public function testAFilenameCannotCloseTheProvenanceComment(string $payload): void {
 		$response = $this->upload(
 			css: ":root {\n  --nldesign-color-primary: #154273;\n}\n",
@@ -456,12 +455,11 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 	 *
 	 * @param string $payload The injected provenance value.
 	 *
-	 * @dataProvider provenancePayloadProvider
-	 *
 	 * @spec openspec/specs/token-set-converter/spec.md
 	 *
 	 * @return void
 	 */
+	#[DataProvider('provenancePayloadProvider')]
 	public function testADocumentVersionCannotCloseTheProvenanceComment(string $payload): void {
 		$document = json_encode(
 			[
