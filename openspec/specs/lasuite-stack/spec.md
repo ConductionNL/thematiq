@@ -167,6 +167,8 @@ are Nextcloud component metrics and information architecture, not design-system 
 - WHEN a Material Design Icons glyph or code-editor monospace block renders
 - THEN its own font-family MUST be preserved (no universal `!important` font rule exists)
 
+@e2e exclude covered by tests/Unit/LasuiteDesignStackTest.php::testElementOverridesLeaveIconFontsTheirOwnFace (phpunit: no rule of element-overrides.css that sets the font has a universal selector or an !important font-family)
+
 #### Scenario: Header sits flush against content with no visible chrome
 
 - GIVEN the lasuite system is active
