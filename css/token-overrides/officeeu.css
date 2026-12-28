@@ -2311,3 +2311,42 @@ body#body-login .input-field__input:focus-visible,
 	-webkit-mask-image: var(--thematiq-item-shape-mask);
 	mask-image: var(--thematiq-item-shape-mask);
 }
+
+/* THE START PAGE (board officeeu/LpWorkspace). Launchpad draws the page and
+ * its cards in the board look and reads these tokens:
+ *
+ *   the page          a centred 1280px column, 22px in, 10px between the
+ *                     cards: two 598px columns from 112px at 1440px
+ *   the cards         16px corners, a 20px header 22px in with a rule under
+ *                     it, the title 18px in 600 in the heading colour, the
+ *                     body on the same 22px inset
+ *   the link cards    rows under a rule on the card's inset (Nieuw, Je
+ *                     bestanden), no tile, no ground of their own
+ *   the greeting      600 in the heading colour
+ *
+ * The heading colour is the set's (#020434, white in the dark). */
+:root {
+	--thematiq-launchpad-column-fixed: 1;
+	--thematiq-launchpad-column-pad: 22px;
+	--thematiq-launchpad-item-margin: 10px;
+}
+
+body .cn-look-board .launchpad-container {
+	--cn-board-card-radius: 16px;
+	--cn-board-card-head-padding: 19px 22px 15px;
+	--cn-board-card-head-rule: 1px solid
+		var(--cn-board-hairline, var(--color-border));
+	--cn-board-card-title-size: 18px;
+	--cn-board-card-title-weight: 600;
+	--cn-board-card-title-color: var(--nldesign-component-heading-color);
+	--cn-board-card-content-padding: 0 22px 8px;
+	--cn-board-recent-work-head-gap: 16px;
+	--cn-board-links-padding: 0;
+	--cn-board-link-row-gap: 0;
+	--cn-board-link-row-padding: 9px 0;
+	--cn-board-link-row-border-width: 0 0 1px;
+	--cn-board-link-row-radius: 0;
+	--cn-board-link-row-background: transparent;
+	--lp-title-greeting-weight: 600;
+	--lp-title-greeting-color: var(--nldesign-component-heading-color);
+}
