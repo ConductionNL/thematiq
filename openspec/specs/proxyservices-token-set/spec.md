@@ -20,6 +20,7 @@ Every radius MUST be 0 except the pill. `token-sets.json` MUST name the set `Pro
 logo, a dark logo and a favicon.
 
 #### Scenario: The manifest matches the file
+@e2e exclude Read from token-sets.json and the token file: tests/vitest/proxyservicesTokenSet.spec.js ("the manifest entry") checks the primary against `--nldesign-color-primary` and the background against the content surface, and tests/vitest/restrictedTokenSetManifestLogos.spec.js checks each logo the entry names is a self-contained SVG
 - GIVEN the shipped `proxyservices` entry and `css/tokens/proxyservices.css`
 - WHEN the primary and the background colour are compared
 - THEN the manifest's primary MUST equal `--nldesign-color-primary`
