@@ -139,6 +139,7 @@
 	--thematiq-nav-inset: 10px;
 	--thematiq-app-tile-fills-cell: 1;
 	--thematiq-nav-font-size: 15px;
+	--thematiq-nav-font-weight: 500;
 	--thematiq-nav-name-font-size: 14px;
 	--thematiq-nav-footer-sized: 1;
 	--thematiq-nav-new-sized: 1;
@@ -291,24 +292,12 @@ body:not(#body-login) {
 	font-weight: 500;
 }
 
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-entry-wrapper
-	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
-	font-weight: 500;
-}
-
 :is(#content, #content-vue)
 	#app-navigation-vue
 	.app-navigation-entry:not(.active):hover {
 	background-color: var(
 		--nldesign-component-content-surface-background-color
 	) !important;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
-	font-weight: 500;
 }
 
 /* The entry you are on: the soft wash, its label and icon in the deep gold. */
