@@ -89,7 +89,6 @@ class TokenSetConverterContrastRepairTest extends TestCase {
 	 *
 	 * @param string $name The case.
 	 *
-	 *
 	 * @return void
 	 */
 	#[DataProvider('caseProvider')]

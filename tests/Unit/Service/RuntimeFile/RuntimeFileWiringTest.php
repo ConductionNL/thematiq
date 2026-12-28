@@ -367,7 +367,6 @@ class RuntimeFileWiringTest extends TestCase {
 	}//end refusedNames()
 
 	/**
-	 *
 	 * @param string $name The name.
 	 *
 	 * @return void

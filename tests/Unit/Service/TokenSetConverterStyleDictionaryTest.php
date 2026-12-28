@@ -128,7 +128,6 @@ class TokenSetConverterStyleDictionaryTest extends TestCase {
 	 *
 	 * @param string $prefix The component vocabulary prefix, without dashes.
 	 *
-	 *
 	 * @spec openspec/specs/token-set-converter/spec.md
 	 *
 	 * @return void

@@ -167,7 +167,6 @@ class AppThemingServiceTest extends TestCase {
 	 * @param string|null $pathInfo The request path info.
 	 * @param string|null $expected The expected resolved app id.
 	 *
-	 *
 	 * @return void
 	 */
 	#[DataProvider('pathProvider')]

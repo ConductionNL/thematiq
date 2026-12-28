@@ -295,7 +295,6 @@ class TokenSetConverterLogoTest extends TestCase {
 	 *
 	 * @param string $target The `url()` target.
 	 *
-	 *
 	 * @spec openspec/specs/token-set-converter/spec.md
 	 *
 	 * @return void
@@ -337,7 +336,6 @@ class TokenSetConverterLogoTest extends TestCase {
 	 * the other tells them to re-export their artwork.
 	 *
 	 * @param string $target The `url()` target.
-	 *
 	 *
 	 * @spec openspec/specs/token-set-converter/spec.md
 	 *

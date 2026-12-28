@@ -161,7 +161,6 @@ class ThemingServiceTest extends TestCase {
 	 * @param string $color The candidate colour.
 	 * @param bool $expected Whether it is a valid hex colour.
 	 *
-	 *
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
@@ -229,7 +228,6 @@ class ThemingServiceTest extends TestCase {
 	 *
 	 * @param string $key The image parameter name.
 	 * @param string $path The candidate path.
-	 *
 	 *
 	 * @spec openspec/specs/theming-sync/spec.md
 	 * @spec openspec/specs/theming-sync/spec.md
@@ -324,6 +322,40 @@ class ThemingServiceTest extends TestCase {
 		$this->assertSame(expected: ['primary_color'], actual: $updated);
 		$this->assertSame(expected: ['primary_color' => '#154273'], actual: $written);
 	}//end testApplyColorsWritesOnlyWhatWasGiven()
+
+	/**
+	 * A name is written trimmed; an empty name and one longer than core accepts are not written.
+	 *
+	 * @spec openspec/changes/core-theming-name/specs/theming-sync/spec.md#requirement-a-set-may-give-nextcloud-its-name
+	 *
+	 * @return void
+	 */
+	public function testApplyNameWritesOnlyANameCoreAccepts(): void {
+		$written = [];
+		$this->themingDefaults->method('set')->willReturnCallback(
+			function (string $setting, string $value) use (&$written): void {
+				$written[] = [$setting, $value];
+			}
+		);
+
+		$this->assertTrue(condition: $this->service->applyName(name: ' Gemeente Zuiddrecht '));
+		$this->assertFalse(condition: $this->service->applyName(name: '  '));
+		$this->assertFalse(condition: $this->service->applyName(name: str_repeat('a', ThemingService::NAME_MAX_LENGTH + 1)));
+		$this->assertSame(expected: [['name', 'Gemeente Zuiddrecht']], actual: $written);
+	}//end testApplyNameWritesOnlyANameCoreAccepts()
+
+	/**
+	 * Undoing the name is core's own undo of the `name` setting.
+	 *
+	 * @spec openspec/changes/core-theming-name/specs/theming-sync/spec.md#requirement-a-set-may-give-nextcloud-its-name
+	 *
+	 * @return void
+	 */
+	public function testUndoNameUndoesCoresName(): void {
+		$this->themingDefaults->expects($this->once())->method('undo')->with('name');
+
+		$this->service->undoName();
+	}//end testUndoNameUndoesCoresName()
 
 	/**
 	 * A background COLOUR only shows once core stops painting its default

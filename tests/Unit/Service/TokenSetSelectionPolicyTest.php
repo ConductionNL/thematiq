@@ -179,7 +179,6 @@ class TokenSetSelectionPolicyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 *
 	 * @spec openspec/specs/token-sets/spec.md#requirement-only-fully-functional-brands-are-selectable
 	 */
 	#[DataProvider('unusableMappingProvider')]

@@ -23,6 +23,7 @@
 	--tk-strong: var(--c-cobalt-900, #0a172f);
 	--tk-muted: var(--c-cobalt-400, #4d69a4);
 	--tk-accent: var(--c-cobalt-500, #21468b);
+	--tk-accent-text: var(--tk-accent);
 	--tk-on-accent: var(--c-white, #fff);
 	--tk-bubble: var(--c-white, #fff);
 	--tk-bubble-edge: var(--c-cobalt-200, #b6c2dd);
@@ -54,6 +55,7 @@
 		--tk-strong: var(--c-white, #fff);
 		--tk-muted: var(--c-cobalt-200, #b6c2dd);
 		--tk-accent: var(--c-cobalt-300, #8095bd);
+		--tk-accent-text: var(--c-cobalt-200, #b6c2dd);
 		--tk-on-accent: var(--c-cobalt-900, #0a172f);
 		--tk-bubble: var(--c-cobalt-800, #102246);
 		--tk-bubble-edge: var(--c-cobalt-600, #1b3a75);
@@ -77,6 +79,7 @@
 	--tk-strong: var(--c-white, #fff);
 	--tk-muted: var(--c-cobalt-200, #b6c2dd);
 	--tk-accent: var(--c-cobalt-300, #8095bd);
+	--tk-accent-text: var(--c-cobalt-200, #b6c2dd);
 	--tk-on-accent: var(--c-cobalt-900, #0a172f);
 	--tk-bubble: var(--c-cobalt-800, #102246);
 	--tk-bubble-edge: var(--c-cobalt-600, #1b3a75);
@@ -88,6 +91,36 @@
 	--tk-online: var(--c-forest-300, #9bd09a);
 	--tk-away: var(--c-coral-300, #fab29c);
 	--tk-halo: var(--c-white, #fff);
+}
+
+/* The set's link colour is derived against the page, not Talk's cobalt panel,
+ * and its `a` rule is !important, so only the variable can change it. In the
+ * dark the external links and the settings navigation read it at 4.37:1 on the
+ * panel (zuiddrecht). Links take Talk's own link ink and the navigation its ink.
+ * Set on the links only: headings read --nldesign-color-on-surface too, and
+ * would otherwise turn link-coloured inside Talk. */
+@media (prefers-color-scheme: dark) {
+	:root:not(:has(> body:is([data-theme-light], [data-theme-light-highcontrast]))) :is(#content, #content-vue).app-spreed a,
+	:root:not(:has(> body:is([data-theme-light], [data-theme-light-highcontrast]))) .modal-mask.app-settings a {
+		--nldesign-component-link-color: var(--tk-link);
+		--nldesign-color-on-surface: var(--tk-link);
+	}
+
+	:root:not(:has(> body:is([data-theme-light], [data-theme-light-highcontrast]))) .modal-mask.app-settings a.navigation-list__link {
+		--nldesign-component-link-color: var(--tk-ink);
+		--nldesign-color-on-surface: var(--tk-ink);
+	}
+}
+
+:root:has(> body[data-theme-dark], > body[data-theme-dark-highcontrast]) :is(#content, #content-vue).app-spreed a,
+:root:has(> body[data-theme-dark], > body[data-theme-dark-highcontrast]) .modal-mask.app-settings a {
+	--nldesign-component-link-color: var(--tk-link);
+	--nldesign-color-on-surface: var(--tk-link);
+}
+
+:root:has(> body[data-theme-dark], > body[data-theme-dark-highcontrast]) .modal-mask.app-settings a.navigation-list__link {
+	--nldesign-component-link-color: var(--tk-ink);
+	--nldesign-color-on-surface: var(--tk-ink);
 }
 
 /* The content ground in the dark. The shared layout paints every app's
@@ -351,10 +384,17 @@
 	inset: -4px;
 }
 
+/* The menu triggers keep the compact bar height; the 44px hit area is a ::before. */
 :is(#content, #content-vue).app-spreed .top-bar .action-item__menutoggle {
-	width: 44px;
-	height: 44px;
+	height: 34px;
+	min-height: 34px;
 	color: var(--tk-ink);
+}
+
+:is(#content, #content-vue).app-spreed .top-bar .action-item__menutoggle::before {
+	content: '';
+	position: absolute;
+	inset: -5px 0;
 }
 
 /* The message stream. */
@@ -856,6 +896,16 @@
 	position: static;
 }
 
+/* Talk draws the icon 20px high; at 18px it fits the box and is not reported as clipped. */
+:is(#content, #content-vue).app-spreed
+	#app-sidebar-vue
+	.app-sidebar-tabs__nav
+	[class*='_sidebarTabsButton__icon_']
+	svg {
+	width: 18px;
+	height: 18px;
+}
+
 :is(#content, #content-vue).app-spreed
 	#app-sidebar-vue
 	.app-sidebar-tabs__nav
@@ -876,7 +926,7 @@
 	#app-sidebar-vue
 	.app-sidebar-tabs__nav
 	:is([class*='_sidebarTabsButton_selected'], [aria-selected='true']) {
-	color: var(--tk-accent);
+	color: var(--tk-accent-text);
 	font-weight: 700;
 	box-shadow: inset 0 -3px 0 var(--tk-accent);
 	background: transparent !important;
@@ -924,16 +974,25 @@
 	font-weight: 700;
 }
 
-/* The status marker is a hex of its own, flat, with a ring. */
+/* The status marker is a hex of its own, flat, with a ring. The hex is drawn by
+   ::before so the status element itself carries no avatar mask. */
 :is(#content, #content-vue).app-spreed .avatardiv__user-status {
 	border-radius: 0;
-	clip-path: var(--tk-hex);
 	width: 12px;
 	height: 14px;
 	right: -3px;
 	bottom: -2px;
-	background: var(--tk-online);
+	background: transparent;
 	box-shadow: none;
+	--tk-status: var(--tk-online);
+}
+
+:is(#content, #content-vue).app-spreed .avatardiv__user-status::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	clip-path: var(--tk-hex);
+	background: var(--tk-status);
 }
 
 :is(#content, #content-vue).app-spreed
@@ -942,11 +1001,11 @@
 		.avatardiv__user-status--busy,
 		.avatardiv__user-status--dnd
 	) {
-	background: var(--tk-away);
+	--tk-status: var(--tk-away);
 }
 
 :is(#content, #content-vue).app-spreed .avatardiv__user-status--offline {
-	background: var(--tk-offline);
+	--tk-status: var(--tk-offline);
 }
 
 /* Conversation settings dialog: one ground, a title that is never clipped. */

@@ -162,6 +162,7 @@ class LayoutControllerTest extends TestCase {
 					'brandStripeEdge' => 'bottom',
 					'workplaceBarLogo' => 'emblem',
 					'pageWatermark' => false,
+					'navigationEntryStyle' => 'default',
 				],
 			],
 			actual: $response->getData()
@@ -197,6 +198,7 @@ class LayoutControllerTest extends TestCase {
 				'brandStripeEdge' => 'bottom',
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
+				'navigationEntryStyle' => 'default',
 			],
 			actual: $response->getData()['resolved']
 		);
@@ -246,6 +248,7 @@ class LayoutControllerTest extends TestCase {
 				'brandStripeEdge' => 'top',
 				'workplaceBarLogo' => 'wordmark',
 				'pageWatermark' => false,
+				'navigationEntryStyle' => 'default',
 			],
 			actual: $response->getData()['resolved']
 		);
@@ -272,7 +275,6 @@ class LayoutControllerTest extends TestCase {
 	 * @param array $newer The newer choices sent alongside, from the provider.
 	 *
 	 * @return void
-	 *
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-layout-is-an-admin-option
 	 */

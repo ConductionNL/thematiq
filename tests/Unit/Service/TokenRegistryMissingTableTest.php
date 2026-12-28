@@ -67,7 +67,6 @@ class TokenRegistryMissingTableTest extends TestCase {
 	 *
 	 * @param bool $exists Whether a malformed file exists at the path.
 	 *
-	 *
 	 * @return void
 	 */
 	#[DataProvider('brokenTableProvider')]

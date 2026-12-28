@@ -1321,7 +1321,6 @@ class DarkPaletteServiceTest extends TestCase {
 	 *
 	 * @param string $setId The shipped token set id.
 	 *
-	 *
 	 * @return void
 	 */
 	#[DataProvider('shippedSetProvider')]

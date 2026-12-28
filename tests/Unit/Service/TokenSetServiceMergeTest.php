@@ -482,4 +482,34 @@ class TokenSetServiceMergeTest extends TestCase {
 		$this->assertSame(expected: 'img/logos/rijkshuisstijl-dark.svg', actual: $byId['with-dark']['theming']['logo_dark']);
 		$this->assertArrayNotHasKey(key: 'logo_dark', array: $byId['without-dark']['theming']);
 	}//end testTheDarkLogoPathPassesThroughAndIsOmittedWhenAbsent()
+
+	/**
+	 * A shipped set that extends another carries the parent's id, which the
+	 * admin panel shows as "Builds on"; a set without one carries no key.
+	 *
+	 * @spec openspec/changes/token-set-inheritance/specs/token-set-inheritance/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnExtendingSetCarriesItsParentAndOthersDoNot(): void {
+		$this->writeTokenFile(id: 'base-set');
+		$this->writeTokenFile(id: 'child-set');
+		$this->writeTokenFile(id: 'blank-parent');
+		file_put_contents(
+			$this->appDir . '/token-sets.json',
+			json_encode(
+				[
+					['id' => 'base-set', 'name' => 'Base'],
+					['id' => 'child-set', 'name' => 'Child', 'extends' => 'base-set'],
+					['id' => 'blank-parent', 'name' => 'Blank', 'extends' => ''],
+				]
+			)
+		);
+
+		$byId = array_column($this->service->getAvailableTokenSets(), null, 'id');
+
+		$this->assertSame(expected: 'base-set', actual: $byId['child-set']['extends']);
+		$this->assertArrayNotHasKey(key: 'extends', array: $byId['base-set']);
+		$this->assertArrayNotHasKey(key: 'extends', array: $byId['blank-parent']);
+	}//end testAnExtendingSetCarriesItsParentAndOthersDoNot()
 }//end class

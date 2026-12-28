@@ -229,7 +229,6 @@ class CustomTokenSetLogoAssetTest extends TestCase {
 	 * @param string $path The proposed asset path.
 	 * @param string $extension The extension the file must end up with.
 	 *
-	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 *
 	 * @return void
@@ -268,7 +267,6 @@ class CustomTokenSetLogoAssetTest extends TestCase {
 	 * file not found" — a message that names the wrong step.
 	 *
 	 * @param string $path The proposed asset path.
-	 *
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 *

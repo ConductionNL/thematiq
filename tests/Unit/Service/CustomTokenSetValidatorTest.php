@@ -206,7 +206,6 @@ class CustomTokenSetValidatorTest extends TestCase {
 	 *
 	 * @param string $name The name the validator refuses.
 	 *
-	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md

@@ -143,7 +143,6 @@ class OverridesControllerPerSetReadTest extends TestCase {
 	 *
 	 * @param mixed $tokenSet The parameter's value.
 	 *
-	 *
 	 * @return void
 	 */
 	#[DataProvider('noSetProvider')]

@@ -278,7 +278,6 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 	 * @param string $name The declaration name the converter keeps verbatim.
 	 * @param string $value The forbidden value.
 	 *
-	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 *
 	 * @return void
@@ -427,7 +426,6 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 	 *
 	 * @param string $payload The injected provenance value.
 	 *
-	 *
 	 * @spec openspec/specs/token-set-converter/spec.md
 	 *
 	 * @return void
@@ -456,7 +454,6 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 	 * uploads somebody else's theme.
 	 *
 	 * @param string $payload The injected provenance value.
-	 *
 	 *
 	 * @spec openspec/specs/token-set-converter/spec.md
 	 *

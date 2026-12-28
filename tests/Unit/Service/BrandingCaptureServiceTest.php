@@ -195,6 +195,22 @@ class BrandingCaptureServiceTest extends TestCase {
 	}//end testAnUntouchedBackgroundIsCapturedAsTheDefault()
 
 	/**
+	 * The name core theming holds is captured with the colours.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/core-theming-name/specs/theming-sync/spec.md#requirement-a-set-may-give-nextcloud-its-name
+	 */
+	public function testCapturesTheName(): void {
+		$this->values['theming/name'] = 'Gemeente Zuiddrecht';
+		$this->uploads(images: []);
+
+		$theming = $this->service->capture(setId: 'custom-openwoo');
+
+		$this->assertSame(expected: 'Gemeente Zuiddrecht', actual: $theming['name']);
+	}//end testCapturesTheName()
+
+	/**
 	 * Every uploaded image is copied into the directory the sync accepts,
 	 * under a name that cannot overwrite a shipped logo, and the slot is
 	 * recorded as already holding it.

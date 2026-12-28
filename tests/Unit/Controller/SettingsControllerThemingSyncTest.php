@@ -404,7 +404,6 @@ class SettingsControllerThemingSyncTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $params The request parameters.
 	 *
-	 *
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void

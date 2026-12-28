@@ -196,7 +196,6 @@ class SettingsControllerEndpointsTest extends TestCase {
 	 * @param string $key The app config key.
 	 * @param string $property The response property echoing the new value.
 	 *
-	 *
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-complete-call-site-coverage
 	 *
 	 * @return void
@@ -229,7 +228,6 @@ class SettingsControllerEndpointsTest extends TestCase {
 	 * @param string $method The controller method.
 	 * @param string $key The app config key.
 	 * @param string $property The response property echoing the new value.
-	 *
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 *

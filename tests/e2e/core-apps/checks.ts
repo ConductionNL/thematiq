@@ -241,6 +241,9 @@ export async function controlFindings(page: Page): Promise<Finding[]> {
 				}
 				scrollTo(wx, wy)
 			}
+			// A control straddling the edge of its scroll container, under a sticky column that moves with the
+			// scroll, is reached by scrolling the container: the stock set has the same overflow, so it is no finding.
+			if (top && scrolled && sticky(top)) top = null
 			if (top) {
 				out.push({
 					check: 'covered',
@@ -618,6 +621,9 @@ export async function guestPageFindings(
 export async function searchFocusFindings(page: Page): Promise<Finding[]> {
 	const input = page.locator('#header .unified-search-input__input').first()
 	if (!(await input.isVisible().catch(() => false))) return []
+	// A page whose steps opened a menu (chrome-app-menu) keeps focus in that
+	// menu's focus trap, so focusing the search would measure nothing: close it.
+	await page.keyboard.press('Escape')
 	await input.focus()
 	await page.waitForTimeout(400)
 	const out = await page.evaluate(() => {

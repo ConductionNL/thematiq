@@ -89,14 +89,8 @@ class AppMenuSections {
 			return null;
 		}
 
-		$group = ['title' => $title, 'apps' => $apps];
-		$link = self::link(row: ($row['link'] ?? null), language: $language);
-
-		if ($link === null) {
-			return $group;
-		}
-
-		return ($group + ['link' => $link]);
+		$group = ['title' => $title, 'apps' => $apps, 'link' => self::link(row: ($row['link'] ?? null), language: $language)];
+		return array_filter($group, static fn (mixed $value): bool => $value !== null);
 	}//end group()
 
 	/**

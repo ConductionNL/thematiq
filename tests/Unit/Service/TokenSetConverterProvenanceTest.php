@@ -153,7 +153,6 @@ class TokenSetConverterProvenanceTest extends TestCase {
 	 *
 	 * @param string $payload The terminator spelling.
 	 *
-	 *
 	 * @spec openspec/specs/token-set-converter/spec.md
 	 *
 	 * @return void

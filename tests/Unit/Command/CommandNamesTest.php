@@ -70,7 +70,6 @@ class CommandNamesTest extends TestCase {
 	 *
 	 * @param class-string<Command> $class The command class.
 	 *
-	 *
 	 * @return void
 	 */
 	#[DataProvider('commandClasses')]

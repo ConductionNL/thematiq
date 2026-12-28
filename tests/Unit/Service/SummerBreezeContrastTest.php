@@ -86,7 +86,6 @@ class SummerBreezeContrastTest extends TestCase {
 	 *
 	 * @param string $mode The mode: light, media or explicit.
 	 *
-	 *
 	 * @spec openspec/specs/dark-mode/spec.md#requirement-summer-breeze-is-legible-in-light-and-in-both-dark-scopes
 	 *
 	 * @return void
@@ -122,7 +121,6 @@ class SummerBreezeContrastTest extends TestCase {
 	 * mode (relative luminance at most 0.05, at least 0.8).
 	 *
 	 * @param string $mode The mode: light, media or explicit.
-	 *
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md#requirement-summer-breeze-is-legible-in-light-and-in-both-dark-scopes
 	 *

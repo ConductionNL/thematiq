@@ -113,7 +113,6 @@ class TokenSetConverterParityTest extends TestCase {
 	 *
 	 * @param array<string, string> $fixture The fixture entry.
 	 *
-	 *
 	 * @return void
 	 */
 	#[DataProvider('fixtureProvider')]
@@ -129,7 +128,6 @@ class TokenSetConverterParityTest extends TestCase {
 	 * The report holds the same entries in the same order, and the counts agree.
 	 *
 	 * @param array<string, string> $fixture The fixture entry.
-	 *
 	 *
 	 * @return void
 	 */
@@ -156,7 +154,6 @@ class TokenSetConverterParityTest extends TestCase {
 	 * The manifest entry and the extracted logo agree.
 	 *
 	 * @param array<string, string> $fixture The fixture entry.
-	 *
 	 *
 	 * @return void
 	 */

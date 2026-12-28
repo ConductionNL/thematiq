@@ -469,10 +469,13 @@ body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__manage {
 	font-weight: 600;
 }
 
+/* 16px under the rule: the panel's own bottom padding, so the footer has as
+ * much space above its rows as below them (thematiq#3792). A set with its own
+ * panel padding sets the footer's with --thematiq-app-menu-footer-pad. */
 body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__footer {
 	align-items: center;
 	margin-block-start: 6px;
-	padding-block-start: 12px;
+	padding-block-start: 16px;
 	border-top: 1px solid var(--color-border);
 	font-size: 14px;
 }

@@ -396,7 +396,6 @@ class TokenSetServiceSelectableTest extends TestCase {
 	 *
 	 * @param string $mapping The stored group-mapping value.
 	 *
-	 *
 	 * @spec openspec/specs/token-sets/spec.md#requirement-only-fully-functional-brands-are-selectable
 	 *
 	 * @return void

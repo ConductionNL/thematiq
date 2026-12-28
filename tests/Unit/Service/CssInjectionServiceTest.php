@@ -624,7 +624,6 @@ class CssInjectionServiceTest extends TestCase {
 	 *
 	 * @param string $stored The raw IConfig value.
 	 *
-	 *
 	 * @spec openspec/specs/hide-slogan/spec.md#scenario-boot-phase-reads-and-compares-correctly
 	 *
 	 * @return void
@@ -1955,7 +1954,6 @@ class CssInjectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-layout-defaults
 	 */
 	#[DataProvider('storedLayoutChoiceProvider')]
@@ -2015,6 +2013,7 @@ class CssInjectionServiceTest extends TestCase {
 				'brandStripeEdge' => 'bottom',
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
+				'navigationEntryStyle' => 'default',
 			],
 			actual: $manifest['layout']
 		);
@@ -2029,7 +2028,6 @@ class CssInjectionServiceTest extends TestCase {
 	 * @param bool $header Whether the workplace header's scripts load.
 	 *
 	 * @return void
-	 *
 	 *
 	 * @spec openspec/specs/css-architecture/spec.md
 	 */
@@ -2177,7 +2175,6 @@ class CssInjectionServiceTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $layout The set's layout block.
 	 * @param bool $expected Whether the header sheet and the person are emitted.
-	 *
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-header-style-is-a-layout-option
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-shows-the-name-and-the-role

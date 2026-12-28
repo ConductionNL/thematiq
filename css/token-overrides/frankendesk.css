@@ -140,6 +140,11 @@
    is ../img/, not ../../img/. */
 :root {
 	--thematiq-search-square: 1;
+	/* The widget title row of board LpToday: 18px under the card's top line,
+	   20px in from its side, 8px above the body. */
+	--thematiq-widget-header-flat: 1;
+	--thematiq-widget-header-pad-top: 18px;
+	--thematiq-widget-header-pad-inline: 20px;
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
@@ -410,6 +415,36 @@ body {
 
 :root body#body-login {
 	background-color: var(--frankendesk-workplace-ground) !important;
+}
+
+/* Dark guest pages: the text pair the lasuite bridge maps. In dark the
+ * bridge sets --color-main-text to --lasuite-color-gray-050, the light end of
+ * lasuite's own ramp. This set ships that ramp in its token file, so its
+ * generated dark file inverts it (gray-050 becomes #232323), and the error
+ * card of a guest page (404, invalid share, call link) showed #232323 text on
+ * its #1e1e1e ground. The signed-in pages read the workplace tokens; the guest
+ * pages read the core pair, so it is set here from the same workplace ink,
+ * with lasuite's heading colour (--lasuite-content-primary) beside it. */
+@media (prefers-color-scheme: dark) {
+	:root
+		body#body-login:not([data-theme-light]):not([data-theme-dark]):not(
+			[data-theme-light-highcontrast]
+		):not([data-theme-dark-highcontrast]) {
+		--color-main-text: var(--frankendesk-workplace-ink) !important;
+		--color-text-maxcontrast: var(--frankendesk-workplace-text) !important;
+		--color-text-light: var(--frankendesk-workplace-ink) !important;
+		--color-text-lighter: var(--frankendesk-workplace-text) !important;
+		--lasuite-content-primary: var(--frankendesk-workplace-ink);
+	}
+}
+
+:root body#body-login[data-theme-dark],
+:root body#body-login[data-themes*='dark'] {
+	--color-main-text: var(--frankendesk-workplace-ink) !important;
+	--color-text-maxcontrast: var(--frankendesk-workplace-text) !important;
+	--color-text-light: var(--frankendesk-workplace-ink) !important;
+	--color-text-lighter: var(--frankendesk-workplace-text) !important;
+	--lasuite-content-primary: var(--frankendesk-workplace-ink);
 }
 
 /* The logo above the card: 48px, 28px over it. */
@@ -725,7 +760,6 @@ body {
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
 	padding: 0;
 	font-size: 15px !important;
-	font-weight: inherit;
 	line-height: 40px !important;
 }
 
@@ -846,14 +880,6 @@ body {
 	margin-top: 22px;
 }
 
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation__body, .app-navigation-list)
-	> .app-navigation-caption:first-child {
-	margin-top: 0;
-}
-
 /* The navigation's insets as board Sidebar draws them: the panel pads 20px
  * 14px, so the create button and every row stand 14px in from the panel's
  * sides, the button 20px from its top and 22px above the first row; rows
@@ -899,15 +925,6 @@ body {
 	:is(#content, #content-vue)
 	#app-navigation-vue
 	[data-testid='cn-nav-settings']
-	> :first-child {
-	margin: 0 !important;
-	padding: 0 !important;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
 	> :first-child
 	> .button-vue {
 	--nldesign-color-on-surface: var(--frankendesk-workplace-text);
@@ -930,17 +947,6 @@ body {
 	[data-testid='cn-nav-settings']
 	> :first-child
 	> .button-vue
-	.button-vue__wrapper {
-	justify-content: flex-start;
-	gap: 12px;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> :first-child
-	> .button-vue
 	:is(.button-vue__text, .button-vue__icon) {
 	margin: 0 !important;
 	padding: 0 !important;
@@ -955,8 +961,6 @@ body {
 	[data-testid='cn-nav-settings']
 	> :first-child
 	.button-vue__icon {
-	width: 20px !important;
-	min-width: 20px !important;
 	height: 20px !important;
 }
 
@@ -967,8 +971,6 @@ body {
 	> :first-child
 	.button-vue__icon
 	svg {
-	width: 20px !important;
-	height: 20px !important;
 	fill: currentcolor;
 }
 
@@ -1012,12 +1014,8 @@ body {
 }
 
 /* The widget card as board LpToday draws it (.f-widget, .f-widget-head,
- * .f-sect, .f-item): the title 17px, 18px under the card's top line and 20px
- * in from its side, 8px above the body. The 17px is the set's card title
- * size, on the title rule above. */
-:is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
-	padding: 18px 20px 8px !important;
-}
+ * .f-sect, .f-item): the title's inset comes from the --thematiq-widget-header-*
+ * tokens at the top of this file; its 17px is the card title rule above. */
 
 /* A list card's body: 20px in from the card's sides, each row under a 1px
  * rule in the hover grey, the first one too (the board's .f-item border-top),

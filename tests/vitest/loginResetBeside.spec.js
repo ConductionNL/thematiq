@@ -9,7 +9,7 @@
  * and the stylesheet hides Nextcloud's button below the form; the link presses
  * that button, so the reset form stays Nextcloud's.
  *
- * @spec openspec/changes/login-hex-wave/specs/login-hex-wave/spec.md
+ * @spec openspec/specs/login-hex-wave/spec.md
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import fs from 'node:fs'

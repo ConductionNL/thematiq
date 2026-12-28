@@ -122,7 +122,6 @@ class EnvironmentMarkerServiceTest extends TestCase {
 	 * @param string $short The expected title prefix.
 	 * @param string $style The expected style key.
 	 *
-	 *
 	 * @return void
 	 */
 	#[DataProvider('environmentProvider')]

@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/thematiq
  *
- * @spec openspec/changes/token-set-menu-defaults/specs/apps-menu-settings/spec.md#requirement-a-token-set-may-carry-apps-menu-defaults-req-tqsm-001
+ * @spec openspec/specs/apps-menu-settings/spec.md#requirement-a-token-set-may-carry-apps-menu-defaults-req-tqsm-001
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCP\IConfig;
  * same rule as an administrator's value; an unknown key or a value outside its rule is left out,
  * so a wrong entry falls back to the shipped value instead of breaking the menu.
  *
- * @spec openspec/changes/token-set-menu-defaults/specs/apps-menu-settings/spec.md#requirement-a-token-set-may-carry-apps-menu-defaults-req-tqsm-001
+ * @spec openspec/specs/apps-menu-settings/spec.md#requirement-a-token-set-may-carry-apps-menu-defaults-req-tqsm-001
  */
 final class AppMenuSetDefaults {
 
@@ -49,7 +49,7 @@ final class AppMenuSetDefaults {
 	 *
 	 * @return array<string, mixed> Setting key => value, only keys of AppMenuSettings::DEFAULTS.
 	 *
-	 * @spec openspec/changes/token-set-menu-defaults/specs/apps-menu-settings/spec.md#requirement-a-token-set-may-carry-apps-menu-defaults-req-tqsm-001
+	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-a-token-set-may-carry-apps-menu-defaults-req-tqsm-001
 	 */
 	public function values(): array {
 		$tokenSet = (string)$this->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud');

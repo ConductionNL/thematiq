@@ -278,5 +278,165 @@
 		"selector": ":root body:not(#body-login) #header:not(#x) .unified-search-input__field :is(.unified-search-input__filter, .unified-search-input__clear):focus-visible",
 		"set": "conduction-new",
 		"reason": "The in-field filter and clear buttons ring inside conduction-new's search field, without the bar's dark halo. The shared header sheet (header-workplace.css) sits at the layout budget (tests/vitest/layoutBudget.spec.js), so the fix lives in the one set whose rules caused it (thematiq-search-focus-1220)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list--grid .files-list__row:is( [data-cy-files-list-row-mime^='image/'], [data-cy-files-list-row-name$='.png' i], [data-cy-files-list-row-name$='.jpg' i], [data-cy-files-list-row-name$='.jpeg' i], [data-cy-files-list-row-name$='.gif' i], [data-cy-files-list-row-name$='.webp' i], [data-cy-files-list-row-name$='.svg' i] ) .files-list__row-icon",
+		"set": "officeeu",
+		"reason": "The Office EU FilesGrid board draws an image file with the same product tile as the other kinds. Other sets keep an image's preview in the grid, so a shared rule would change them; the set only sets its own tile variables on the image row, as its kind rules above do (hydra#946)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb:first-child:not(:last-child) > .button-vue",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the root crumb of Files as its folder icon and the view's name; the Office EU FilesList and FilesGrid boards draw a home icon only. Which glyph and whether the name shows is a choice of this set's boards, not a token, so no shared rule can carry it. The name stays the link's aria-label."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb:first-child:not(:last-child) > .button-vue .button-vue__icon",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the root crumb of Files as its folder icon and the view's name; the Office EU FilesList and FilesGrid boards draw a home icon only. Which glyph and whether the name shows is a choice of this set's boards, not a token, so no shared rule can carry it. The name stays the link's aria-label."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb:first-child:not(:last-child) > .button-vue .button-vue__icon svg",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the root crumb of Files as its folder icon and the view's name; the Office EU FilesList and FilesGrid boards draw a home icon only. Which glyph and whether the name shows is a choice of this set's boards, not a token, so no shared rule can carry it. The name stays the link's aria-label."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb:first-child:not(:last-child) > .button-vue .button-vue__icon::before",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the root crumb of Files as its folder icon and the view's name; the Office EU FilesList and FilesGrid boards draw a home icon only. Which glyph and whether the name shows is a choice of this set's boards, not a token, so no shared rule can carry it. The name stays the link's aria-label."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__breadcrumbs .vue-crumb:first-child:not(:last-child) > .button-vue .button-vue__text",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the root crumb of Files as its folder icon and the view's name; the Office EU FilesList and FilesGrid boards draw a home icon only. Which glyph and whether the name shows is a choice of this set's boards, not a token, so no shared rule can carry it. The name stays the link's aria-label."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__thead .files-list__row-head--selected th",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 heads the list with its column labels' type while files are selected, so the set's small-capital header labels also uppercase the selection count and its actions. The Office EU FilesList and FilesGrid boards draw that head in sentence case at 14px with the count in navy; the header labels are this set's choice, not a token, so only this set can take them back."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__thead .files-list__row-head--selected th .button-vue__text",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 heads the list with its column labels' type while files are selected, so the set's small-capital header labels also uppercase the selection count and its actions. The Office EU FilesList and FilesGrid boards draw that head in sentence case at 14px with the count in navy; the header labels are this set's choice, not a token, so only this set can take them back."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__thead .files-list__selected",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 heads the list with its column labels' type while files are selected, so the set's small-capital header labels also uppercase the selection count and its actions. The Office EU FilesList and FilesGrid boards draw that head in sentence case at 14px with the count in navy; the header labels are this set's choice, not a token, so only this set can take them back."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__row .files-list__row-icon:has(.folder-icon) > .files-list__row-icon-overlay.account-plus-icon",
+		"set": "officeeu",
+		"reason": "The Office EU FilesGrid and FilesList boards draw a folder shared with a person or a group as the plain folder. Other sets keep Nextcloud's person overlay, so a shared rule would change them (hydra#946)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .app-content:has(.files-list--grid) .files-list__header-grid-button",
+		"set": "officeeu",
+		"reason": "The Office EU FilesGrid board draws the view toggle on the primary's light tint (the selected row's tint) while the grid is the view that is on; the FilesList board draws it bare. Other sets keep Nextcloud's toggle, so a shared rule would change them (hydra#946)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .app-content:has(.files-list--grid) .files-list__header-grid-button:hover",
+		"set": "officeeu",
+		"reason": "Under the pointer the grid's switched-on view toggle keeps the soft wash the FilesList board draws for every toggle hover; without this the pinned light tint of the rule above would hide the hover. Other sets keep Nextcloud's toggle (hydra#946)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__thead th .files-list__column-sort-button-text",
+		"set": "officeeu",
+		"reason": "Nextcloud sets the sort label's own span to normal weight, so the head font never reaches the text; Office EU's FilesSearch board draws the heads at 600. The shared Files sheet has no byte room left under the La Frankendesk layout budget for a rule every set would pay."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__thead .files-list__column-sort-button",
+		"set": "officeeu",
+		"reason": "Office EU's FilesSearch board draws the column sort buttons square; Nextcloud's button carries 8px corners. The shared Files sheet has no byte room left under the La Frankendesk layout budget for a rule every set would pay."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__filters .nc-chip",
+		"set": "officeeu",
+		"reason": "Office EU's FilesSearch board pads the search term chip over the file list 10px before its text and 2px after; Nextcloud pads the chip's text span 8px. Other sets keep Nextcloud's chip, so a shared rule would change them (hydra#947)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__filters .nc-chip__text",
+		"set": "officeeu",
+		"reason": "Office EU's FilesSearch board pads the search term chip over the file list 10px before its text and 2px after; Nextcloud pads the chip's text span 8px. Other sets keep Nextcloud's chip, so a shared rule would change them (hydra#947)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__thead .files-list__row-name > .files-list__row-icon",
+		"set": "officeeu",
+		"reason": "Office EU's Files boards start the Naam column head right after the checkbox; Nextcloud keeps an empty icon cell in the head, which pushes the label 42px right. Other sets keep the head in line with the rows' file icons (hydra#947)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files .files-list__thead .files-list__row-name > .files-list__column-sort-button",
+		"set": "officeeu",
+		"reason": "Office EU's Files boards set the Naam head label 60px into the table; with the empty icon cell gone Nextcloud's name column still starts it 3px further in. Other sets keep the head in line with the rows' file icons (hydra#947)."
+	},
+	{
+		"selector": ".v-popper__popper li[data-cy-upload-picker-menu-entry] > .action-button",
+		"set": "officeeu",
+		"reason": "Office EU's FilesNew board draws the Nieuw menu's entries as rows with 8px corners, 10px in from each side, in the set's text colour. Other sets keep Nextcloud's square, edge-to-edge entries, so a shared rule would change them (hydra#947)."
+	},
+	{
+		"selector": ".v-popper__popper li[data-cy-upload-picker-menu-entry]:is(.active, :hover, :focus-within) > .action-button",
+		"set": "officeeu",
+		"reason": "Office EU's FilesNew board draws the Nieuw menu entry that has focus when the menu opens on the set's soft wash in the darker ink. Other sets keep Nextcloud's own hover and focus, so a shared rule would change them (hydra#947)."
+	},
+	{
+		"selector": ".v-popper__popper:has(li[data-cy-upload-picker-menu-entry]) .v-popper__inner",
+		"set": "officeeu",
+		"reason": "Office EU's FilesNew board draws the Nieuw menu as a 272px card whose captions start 15px in and 19px down; Nextcloud indents the caption 24px and pads it 10px from the top. Other sets keep Nextcloud's menu, so a shared rule would change them (hydra#947)."
+	},
+	{
+		"selector": ".v-popper__popper:has(li[data-cy-upload-picker-menu-entry]) li.app-navigation-caption",
+		"set": "officeeu",
+		"reason": "Office EU's FilesNew board draws the Nieuw menu as a 272px card whose captions start 15px in and 19px down; Nextcloud indents the caption 24px and pads it 10px from the top. Other sets keep Nextcloud's menu, so a shared rule would change them (hydra#947)."
+	},
+	{
+		"selector": ".v-popper__popper:has(li[data-cy-upload-picker-menu-entry]) li.app-navigation-caption:first-child",
+		"set": "officeeu",
+		"reason": "Office EU's FilesNew board draws the Nieuw menu as a 272px card whose captions start 15px in and 19px down; Nextcloud indents the caption 24px and pads it 10px from the top. Other sets keep Nextcloud's menu, so a shared rule would change them (hydra#947)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-tabs__nav[role='tablist']",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the Files sidebar tabs as role=tab buttons with CSS-module classes, a 4px pill (::after) and a label span that sets its own weight; the shared Files sheet styles the older checkbox tabs and no other set has a board for the tab strip, so a shared rule would restyle every set's sidebar without a design to match. Office EU's FilesSharing and FilesDetails boards draw 10px-padded text tabs 4px apart, the active one 600 in the link blue with a 2px line (hydra#947)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-tabs__nav > .app-sidebar-tabs__tab[role='tab']",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the Files sidebar tabs as role=tab buttons with CSS-module classes, a 4px pill (::after) and a label span that sets its own weight; the shared Files sheet styles the older checkbox tabs and no other set has a board for the tab strip, so a shared rule would restyle every set's sidebar without a design to match. Office EU's FilesSharing and FilesDetails boards draw 10px-padded text tabs 4px apart, the active one 600 in the link blue with a 2px line (hydra#947)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-tabs__nav > .app-sidebar-tabs__tab[role='tab']::after",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the Files sidebar tabs as role=tab buttons with CSS-module classes, a 4px pill (::after) and a label span that sets its own weight; the shared Files sheet styles the older checkbox tabs and no other set has a board for the tab strip, so a shared rule would restyle every set's sidebar without a design to match. Office EU's FilesSharing and FilesDetails boards draw 10px-padded text tabs 4px apart, the active one 600 in the link blue with a 2px line (hydra#947)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-tabs__nav > .app-sidebar-tabs__tab[role='tab'][aria-selected='true']",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the Files sidebar tabs as role=tab buttons with CSS-module classes, a 4px pill (::after) and a label span that sets its own weight; the shared Files sheet styles the older checkbox tabs and no other set has a board for the tab strip, so a shared rule would restyle every set's sidebar without a design to match. Office EU's FilesSharing and FilesDetails boards draw 10px-padded text tabs 4px apart, the active one 600 in the link blue with a 2px line (hydra#947)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-tabs__nav > .app-sidebar-tabs__tab[role='tab'] :is(.app-sidebar-tabs__tab-caption, [class*='_sidebarTabsButton__name_'])",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the Files sidebar tabs as role=tab buttons with CSS-module classes, a 4px pill (::after) and a label span that sets its own weight; the shared Files sheet styles the older checkbox tabs and no other set has a board for the tab strip, so a shared rule would restyle every set's sidebar without a design to match. Office EU's FilesSharing and FilesDetails boards draw 10px-padded text tabs 4px apart, the active one 600 in the link blue with a 2px line (hydra#947)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-tabs__nav > .app-sidebar-tabs__tab[role='tab'][aria-selected='true'] :is(.app-sidebar-tabs__tab-caption, [class*='_sidebarTabsButton__name_'])",
+		"set": "officeeu",
+		"reason": "Nextcloud 35 draws the Files sidebar tabs as role=tab buttons with CSS-module classes, a 4px pill (::after) and a label span that sets its own weight; the shared Files sheet styles the older checkbox tabs and no other set has a board for the tab strip, so a shared rule would restyle every set's sidebar without a design to match. Office EU's FilesSharing and FilesDetails boards draw 10px-padded text tabs 4px apart, the active one 600 in the link blue with a 2px line (hydra#947)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-sidebar-vue",
+		"set": "officeeu",
+		"reason": "Office EU's FilesSharing and FilesDetails boards draw the Files sidebar 389px wide; the set gives the width through --thematiq-sidebar-width, which the shared sidebar rule reads, on the Files app alone. Other sets keep the 400px default (hydra#947)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-header__desc",
+		"set": "officeeu",
+		"reason": "Office EU's FilesSharing and FilesDetails boards start the sidebar's file name and details line 20px in, on the tabs' edge, 24px apart; Nextcloud pads the header 16px and sets the line 17px under the name. Other sets keep Nextcloud's header, so a shared rule would change them (hydra#947)."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-header__subname",
+		"set": "officeeu",
+		"reason": "Office EU's FilesSharing and FilesDetails boards start the sidebar's file name and details line 20px in, on the tabs' edge, 24px apart; Nextcloud pads the header 16px and sets the line 17px under the name. Other sets keep Nextcloud's header, so a shared rule would change them (hydra#947)."
 	}
 ]

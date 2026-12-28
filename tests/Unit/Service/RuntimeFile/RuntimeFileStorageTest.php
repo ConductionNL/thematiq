@@ -146,7 +146,6 @@ class RuntimeFileStorageTest extends TestCase {
 	}//end names()
 
 	/**
-	 *
 	 * @param string $name The name.
 	 * @param bool $allowed Whether the name is an allowed runtime file name.
 	 *

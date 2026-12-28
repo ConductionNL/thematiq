@@ -93,7 +93,6 @@ class ShippedDarkLogoTest extends TestCase {
 	 *
 	 * @param string $setId The token set id.
 	 *
-	 *
 	 * @return void
 	 */
 	#[DataProvider('setsWithDarkInkLogos')]

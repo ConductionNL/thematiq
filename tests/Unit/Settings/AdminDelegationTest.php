@@ -135,7 +135,6 @@ class AdminDelegationTest extends TestCase {
 	 *
 	 * @param string $key The app config key the panel writes.
 	 *
-	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 * @spec openspec/specs/platform-properties/spec.md#requirement-theming-can-be-delegated-through-cores-admin-delegation-req-tplat-008
 	 *
@@ -179,7 +178,6 @@ class AdminDelegationTest extends TestCase {
 	 * who could write them could make the freshness notice claim anything.
 	 *
 	 * @param string $key The job-internal app config key.
-	 *
 	 *
 	 * @spec openspec/specs/upstream-freshness/spec.md
 	 * @spec openspec/specs/platform-properties/spec.md#requirement-theming-can-be-delegated-through-cores-admin-delegation-req-tplat-008

@@ -118,7 +118,6 @@ class ThemeInjectionListenerTest extends TestCase {
 	 * @param string $renderAs The response's renderAs value.
 	 * @param string $expectedContext The context `inject()` must receive.
 	 *
-	 *
 	 * @return void
 	 */
 	#[DataProvider('renderAsProvider')]
@@ -382,7 +381,6 @@ class ThemeInjectionListenerTest extends TestCase {
 	 * @param bool $login Whether the event is the login page's.
 	 * @param int $expected How often the login copy runs.
 	 *
-	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-draws-the-login-card-of-the-board
 	 *
 	 * @return void
@@ -442,7 +440,6 @@ class ThemeInjectionListenerTest extends TestCase {
 	 * @param string $template The response's template.
 	 * @param bool $themed Whether the context is themed.
 	 * @param int $expected How often the not-found copy runs.
-	 *
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-draws-the-not-found-page-of-the-board
 	 *

@@ -773,7 +773,6 @@ class DesignTokensMapperTest extends TestCase {
 	 *
 	 * @param string $fixture The fixture filename.
 	 *
-	 *
 	 * @return void
 	 */
 	#[DataProvider('corpusFixtureProvider')]

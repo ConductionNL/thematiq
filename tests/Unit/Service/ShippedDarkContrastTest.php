@@ -186,7 +186,6 @@ class ShippedDarkContrastTest extends TestCase {
 	 *
 	 * @param string $setId The token set id.
 	 *
-	 *
 	 * @return void
 	 */
 	#[DataProvider('highContrastSetProvider')]
@@ -199,7 +198,6 @@ class ShippedDarkContrastTest extends TestCase {
 	 * borders, fills and the focus ring.
 	 *
 	 * @param string $setId The token set id.
-	 *
 	 *
 	 * @return void
 	 */
@@ -252,7 +250,6 @@ class ShippedDarkContrastTest extends TestCase {
 	 * path half light.
 	 *
 	 * @param string $setId The token set id.
-	 *
 	 *
 	 * @return void
 	 */
@@ -314,7 +311,6 @@ class ShippedDarkContrastTest extends TestCase {
 	 *
 	 * @param string $setId The token set id.
 	 *
-	 *
 	 * @return void
 	 */
 	#[DataProvider('darkSetProvider')]
@@ -359,7 +355,6 @@ class ShippedDarkContrastTest extends TestCase {
 	 * cascade, lasuite included.
 	 *
 	 * @param string $setId The token set id.
-	 *
 	 *
 	 * @return void
 	 */
@@ -408,7 +403,6 @@ class ShippedDarkContrastTest extends TestCase {
 	 *
 	 * @param string $setId The token set id.
 	 *
-	 *
 	 * @return void
 	 */
 	#[DataProvider('darkSetProvider')]
@@ -441,7 +435,6 @@ class ShippedDarkContrastTest extends TestCase {
 	 * shipped at 3.57:1.
 	 *
 	 * @param string $setId The token set id.
-	 *
 	 *
 	 * @return void
 	 */
