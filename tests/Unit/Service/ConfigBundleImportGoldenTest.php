@@ -66,6 +66,7 @@ use Random\Randomizer;
 #[CoversClass(\OCA\Thematiq\Service\CustomTokenSetsBundleSection::class)]
 #[UsesClass(\OCA\Thematiq\Service\ConfigBundleAppSettings::class)]
 #[UsesClass(\OCA\Thematiq\Service\ConfigBundleBranding::class)]
+#[UsesClass(\OCA\Thematiq\Service\ConfigBundleFieldChecks::class)]
 #[UsesClass(\OCA\Thematiq\Service\ConfigBundleSections::class)]
 #[UsesClass(\OCA\Thematiq\Service\ConfigBundleTokenSources::class)]
 #[UsesClass(\OCA\Thematiq\Service\Exception\FooterValidationException::class)]
