@@ -122,7 +122,7 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	 * @return IConfig The config.
 	 */
 	private function config(): IConfig {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->app[$key] ?? $default));
 		$config->method('setAppValue')->willReturnCallback(
 			function (string $app, string $key, $value): void {
@@ -139,7 +139,7 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	 * @return TokenSetService The double.
 	 */
 	private function tokenSets(): TokenSetService {
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('isValidTokenSet')->willReturnCallback(fn (string $id): bool => in_array($id, self::SETS, true));
 		$tokenSets->method('getPublicCatalogue')->willReturn(
 			array_map(
@@ -157,12 +157,12 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	 * @return IGroupManager The double.
 	 */
 	private function groupManager(): IGroupManager {
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturn(true);
 		$groupManager->method('search')->willReturn([]);
 		$groupManager->method('get')->willReturnCallback(
 			function (string $gid): IGroup {
-				$group = $this->createMock(originalClassName: IGroup::class);
+				$group = $this->createMock(type: IGroup::class);
 				$group->method('getGID')->willReturn($gid);
 				$group->method('getDisplayName')->willReturn('Group ' . $gid);
 
@@ -179,16 +179,16 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	 * @return GroupThemingService The service.
 	 */
 	private function groupTheming(): GroupThemingService {
-		$cache = $this->createMock(originalClassName: ICache::class);
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cache = $this->createMock(type: ICache::class);
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($cache);
 
 		return new GroupThemingService(
 			config: $this->config(),
 			groupManager: $this->groupManager(),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(type: IUserSession::class),
 			tokenSetService: $this->tokenSets(),
-			previewService: $this->createMock(originalClassName: ThemePreviewService::class),
+			previewService: $this->createMock(type: ThemePreviewService::class),
 			cacheFactory: $cacheFactory
 		);
 	}//end groupTheming()
@@ -199,24 +199,24 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	 * @return DelegatedGroupThemingService The service.
 	 */
 	private function service(): DelegatedGroupThemingService {
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager = $this->createMock(type: IUserManager::class);
 		$userManager->method('get')->willReturnCallback(
 			function (string $uid): ?IUser {
 				if ($uid === 'nobody') {
 					return null;
 				}
 
-				$user = $this->createMock(originalClassName: IUser::class);
+				$user = $this->createMock(type: IUser::class);
 				$user->method('getUID')->willReturn($uid);
 
 				return $user;
 			}
 		);
-		$subAdmin = $this->createMock(originalClassName: ISubAdmin::class);
+		$subAdmin = $this->createMock(type: ISubAdmin::class);
 		$subAdmin->method('isSubAdminOfGroup')->willReturnCallback(
 			fn (IUser $user, IGroup $group): bool => in_array($user->getUID() . ':' . $group->getGID(), $this->subAdmins, true)
 		);
-		$audit = $this->createMock(originalClassName: ThemingAuditService::class);
+		$audit = $this->createMock(type: ThemingAuditService::class);
 		$audit->method('log')->willReturnCallback(
 			function (string $action, array $context = []): void {
 				$this->audited[] = [$action, $context];
@@ -239,10 +239,10 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	 * @return IUserSession The session.
 	 */
 	private function session(): IUserSession {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($this->sessionUid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($this->sessionUid);
 		}
 
@@ -257,7 +257,7 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	 * @return IL10N The translator.
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return $l10n;
@@ -315,16 +315,16 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 		$this->assertTrue(condition: $entry['delegated']);
 		$this->assertSame(expected: ['rijkshuisstijl', 'gemeente-a-huisstijl'], actual: $entry['allowedTokenSets']);
 
-		$member = $this->createMock(originalClassName: IUser::class);
+		$member = $this->createMock(type: IUser::class);
 		$member->method('getUID')->willReturn('member-a');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($member);
 		$groupManager = $this->groupManager();
 		$groupManager->method('getUserGroupIds')->willReturn(['gemeente-a']);
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
 		$this->app['token_set'] = 'amsterdam';
-		$preview = $this->createMock(originalClassName: ThemePreviewService::class);
+		$preview = $this->createMock(type: ThemePreviewService::class);
 		$preview->method('resolveEffectiveTokenSet')->willReturn(['tokenSet' => 'amsterdam', 'previewActive' => false]);
 
 		$resolver = new GroupThemingService(
@@ -411,7 +411,7 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 
 		$controller = new MyGroupsController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			delegation: $this->service(),
 			userSession: $this->session(),
 			l10n: $this->l10n()
@@ -490,23 +490,23 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	public function testAdminEndpointsCarryTheDelegationFields(): void {
 		$controller = new SettingsController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			settings: new SettingsConfigServices(
 				config: $this->config(),
-				auditService: $this->createMock(originalClassName: ThemingAuditService::class),
-				appThemingService: $this->createMock(originalClassName: AppThemingService::class),
+				auditService: $this->createMock(type: ThemingAuditService::class),
+				appThemingService: $this->createMock(type: AppThemingService::class),
 				groupThemingService: $this->groupTheming()
 			),
 			tokenSets: new SettingsTokenSetServices(
 				tokenSetService: $this->tokenSets(),
-				previewService: $this->createMock(originalClassName: TokenSetPreviewService::class),
-				activeTokenSet: $this->createMock(originalClassName: ActiveTokenSetService::class),
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				previewService: $this->createMock(type: TokenSetPreviewService::class),
+				activeTokenSet: $this->createMock(type: ActiveTokenSetService::class),
+				themingService: $this->createMock(type: ThemingService::class)
 			),
 			reports: new SettingsReportServices(
-				complianceService: $this->createMock(originalClassName: ComplianceReportService::class),
-				emailTheming: $this->createMock(originalClassName: EmailThemingSettings::class),
-				freshnessService: $this->createMock(originalClassName: UpstreamFreshnessService::class)
+				complianceService: $this->createMock(type: ComplianceReportService::class),
+				emailTheming: $this->createMock(type: EmailThemingSettings::class),
+				freshnessService: $this->createMock(type: UpstreamFreshnessService::class)
 			)
 		);
 
@@ -536,7 +536,7 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 
 		$controller = new MyGroupsController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			delegation: $this->service(),
 			userSession: $this->session(),
 			l10n: $this->l10n()
@@ -550,7 +550,7 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 		$this->sessionUid = 'bob';
 		$plain = new MyGroupsController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			delegation: $this->service(),
 			userSession: $this->session(),
 			l10n: $this->l10n()

@@ -24,6 +24,8 @@ namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\CssParserService;
 use OCA\Thematiq\Service\TokenSetVocabularyAuditService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -34,17 +36,16 @@ use Random\Randomizer;
  * unknown one and a non-string), and declared primary colours that agree, disagree, use three
  * digits or capitals, or are not colours at all. Compares each verdict with the recording.
  * Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\TokenSetVocabularyAuditService
- * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
- * @uses   \OCA\Thematiq\Service\TokenSetManifestFile
- * @uses   \OCA\Thematiq\Service\CssParserService
- * @uses   \OCA\Thematiq\Service\CssDeclarationScanner
- * @uses   \OCA\Thematiq\Service\LayerCssFiles
- * @uses   \OCA\Thematiq\Service\VocabularySet
- * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
- * @uses   \OCA\Thematiq\Service\CssVarResolver
  */
+#[CoversClass(\OCA\Thematiq\Service\TokenSetVocabularyAuditService::class)]
+#[UsesClass(\OCA\Thematiq\Service\ManifestTokenSetChain::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenSetManifestFile::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssParserService::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssDeclarationScanner::class)]
+#[UsesClass(\OCA\Thematiq\Service\LayerCssFiles::class)]
+#[UsesClass(\OCA\Thematiq\Service\VocabularySet::class)]
+#[UsesClass(\OCA\Thematiq\Service\RuntimeFile\AppFilePath::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssVarResolver::class)]
 class TokenSetVocabularyAuditGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/token-set-vocabulary-audit.golden.json';

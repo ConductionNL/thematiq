@@ -88,7 +88,7 @@ class MetricsControllerTest extends TestCase {
 		?\Exception $overridesError = null,
 		?LoggerInterface $logger = null,
 	): MetricsController {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			function (string $app, string $key, $default = '') {
 				$this->defaults[$key] = $default;
@@ -97,14 +97,14 @@ class MetricsControllerTest extends TestCase {
 		);
 		$config->method('getSystemValueString')->willReturn('34.0.0');
 
-		$tokenSetService = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSetService = $this->createMock(type: TokenSetService::class);
 		if ($tokenSetError !== null) {
 			$tokenSetService->method('countAvailableTokenSets')->willThrowException($tokenSetError);
 		} else {
 			$tokenSetService->method('countAvailableTokenSets')->willReturn(0);
 		}
 
-		$overridesService = $this->createMock(originalClassName: CustomOverridesService::class);
+		$overridesService = $this->createMock(type: CustomOverridesService::class);
 		if ($overridesError !== null) {
 			$overridesService->method('read')->willThrowException($overridesError);
 		} else {
@@ -113,11 +113,11 @@ class MetricsControllerTest extends TestCase {
 
 		return new MetricsController(
 			appName: 'nldesign',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			config: $config,
 			tokenSetService: $tokenSetService,
 			overridesSvc: $overridesService,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 		);
 	}//end buildController()
 
@@ -243,7 +243,7 @@ class MetricsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTokenSetFailureFallsBackToZeroAndLogs(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Could not collect token set metrics',
 			['exception' => 'token dir unreadable']
@@ -288,7 +288,7 @@ class MetricsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOverrideFailureFallsBackToZeroAndLogs(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Could not collect override metrics',
 			['exception' => 'overrides unreadable']
@@ -318,7 +318,7 @@ class MetricsControllerTest extends TestCase {
 	 */
 	public function testBothFailuresAreHandledIndependently(): void {
 		$warnings = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->exactly(count: 2))->method('warning')->willReturnCallback(
 			function (string $message) use (&$warnings): void {
 				$warnings[] = $message;

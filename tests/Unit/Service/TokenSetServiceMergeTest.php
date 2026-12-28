@@ -69,10 +69,10 @@ class TokenSetServiceMergeTest extends TestCase {
 		$this->appDir = sys_get_temp_dir() . '/nldesign-merge-' . uniqid();
 		mkdir($this->appDir . '/css/tokens', 0777, true);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => (match ($key === 'custom_token_sets') {
 				true => $this->customManifest, default => $default
@@ -80,8 +80,8 @@ class TokenSetServiceMergeTest extends TestCase {
 		);
 
 		$audit = new ShippedTokenSetAuditService(contrast: new ContrastService(), parser: new CssParserService());
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
 
 		$this->service = new TokenSetService(
 			setFiles: new TokenSetFiles(
@@ -90,7 +90,7 @@ class TokenSetServiceMergeTest extends TestCase {
 			runtime: new TokenSetRuntime(
 				config: $config,
 				cacheFactory: $cacheFactory,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			),
 			audits: new TokenSetAudits(
 				audit: $audit,
@@ -249,18 +249,18 @@ class TokenSetServiceMergeTest extends TestCase {
 	 * @return TokenSetService
 	 */
 	private function serviceWithLogger(LoggerInterface $logger): TokenSetService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => (match ($key === 'custom_token_sets') {
 				true => $this->customManifest, default => $default
 			})
 		);
 
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
 
 		return new TokenSetService(
 			setFiles: new TokenSetFiles(
@@ -294,7 +294,7 @@ class TokenSetServiceMergeTest extends TestCase {
 		);
 		$this->customManifest = json_encode(['custom-dup' => ['name' => 'Custom Name', 'description' => 'Custom']]);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with($this->stringContains(string: 'custom-dup'));
 
 		$byId = array_column($this->serviceWithLogger(logger: $logger)->getAvailableTokenSets(), null, 'id');

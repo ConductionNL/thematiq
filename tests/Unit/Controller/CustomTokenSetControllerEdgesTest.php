@@ -80,9 +80,9 @@ class CustomTokenSetControllerEdgesTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->service = $this->createMock(originalClassName: CustomTokenSetService::class);
-		$this->multiBrand = $this->createMock(originalClassName: MultiBrandImportService::class);
+		$this->request = $this->createMock(type: IRequest::class);
+		$this->service = $this->createMock(type: CustomTokenSetService::class);
+		$this->multiBrand = $this->createMock(type: MultiBrandImportService::class);
 	}//end setUp()
 
 	/**
@@ -91,7 +91,7 @@ class CustomTokenSetControllerEdgesTest extends TestCase {
 	 * @return CustomTokenSetController The controller.
 	 */
 	private function controller(): CustomTokenSetController {
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(type: IL10N::class);
 		$l->method('t')->willReturnArgument(0);
 
 		return new CustomTokenSetController(
@@ -101,16 +101,16 @@ class CustomTokenSetControllerEdgesTest extends TestCase {
 				service: $this->service,
 				validator: new CustomTokenSetValidator(),
 				cssParser: new CssParserService(),
-				converter: $this->createMock(originalClassName: TokenSetConverterService::class)
+				converter: $this->createMock(type: TokenSetConverterService::class)
 			),
 			records: new CustomSetRecords(
 				l: $l,
-				auditService: $this->createMock(originalClassName: ThemingAuditService::class),
-				config: $this->createMock(originalClassName: IConfig::class),
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				auditService: $this->createMock(type: ThemingAuditService::class),
+				config: $this->createMock(type: IConfig::class),
+				themingService: $this->createMock(type: ThemingService::class)
 			),
 			sources: new CustomSetSources(
-				designSystems: $this->createMock(originalClassName: DesignSystemService::class),
+				designSystems: $this->createMock(type: DesignSystemService::class),
 				multiBrand: $this->multiBrand
 			)
 		);

@@ -6,7 +6,7 @@
 // GENERATED from token-sets.json by `composer compile:manifest`; do not edit.
 // Used only while its hash matches the JSON; see lib/Service/CompiledJsonFile.php.
 
-return ['hash'=>'28631d84d98f2b01','data'=>[0=>['id'=>'nextcloud',
+return ['hash'=>'cd905766498b9036','data'=>[0=>['id'=>'nextcloud',
 'name'=>'Nextcloud (Base)',
 'description'=>'Stock Nextcloud appearance — system fonts, rounded corners, Nextcloud blue (#00679e)',
 'design_system'=>'none',
@@ -986,7 +986,8 @@ return ['hash'=>'28631d84d98f2b01','data'=>[0=>['id'=>'nextcloud',
 'name'=>'Gemeente Zuiddrecht',
 'description'=>'A demo municipality that does not exist, for demonstrations and acceptance environments. Blue #3669A5 for actions, red #CC0000 as the accent, Fira Sans. A light workplace: white top bar and navigation, grey workspace, white cards and the three-colour brand stripe.',
 'design_system'=>'nldesign',
-'theming'=>['primary_color'=>'#3669A5',
+'theming'=>['name'=>'Gemeente Zuiddrecht',
+'primary_color'=>'#3669A5',
 'background_color'=>'#F5F6F8',
 'logo'=>'img/logos/zuiddrecht.svg',
 'logo_dark'=>'img/logos/zuiddrecht-dark.svg',

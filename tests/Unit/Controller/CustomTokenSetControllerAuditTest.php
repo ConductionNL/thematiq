@@ -92,15 +92,15 @@ class CustomTokenSetControllerAuditTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->service = $this->createMock(originalClassName: CustomTokenSetService::class);
-		$this->auditService = $this->createMock(originalClassName: ThemingAuditService::class);
-		$this->themingService = $this->createMock(originalClassName: ThemingService::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->service = $this->createMock(type: CustomTokenSetService::class);
+		$this->auditService = $this->createMock(type: ThemingAuditService::class);
+		$this->themingService = $this->createMock(type: ThemingService::class);
+		$this->request = $this->createMock(type: IRequest::class);
 
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(type: IL10N::class);
 		$l->method('t')->willReturnCallback(fn (string $text, array $params = []) => $text);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->appConfig[$key] ?? $default)
 		);
@@ -109,15 +109,15 @@ class CustomTokenSetControllerAuditTest extends TestCase {
 		// validator, so a bare mock returns null and the controller has no CSS
 		// to validate. Its app path is the repo root, which is where the
 		// mapping table it reads lives.
-		$repoAppManager = $this->createMock(originalClassName: IAppManager::class);
+		$repoAppManager = $this->createMock(type: IAppManager::class);
 		$repoAppManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 		$converter = new TokenSetConverterService(
 			appManager: $repoAppManager,
 			cssParser: new CssParserService(),
 			contrast: new ContrastService(),
 			dtcgMapper: new DesignTokensMapper(),
-			fonts: $this->createMock(originalClassName: FontService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			fonts: $this->createMock(type: FontService::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$this->controller = new CustomTokenSetController(
@@ -136,7 +136,7 @@ class CustomTokenSetControllerAuditTest extends TestCase {
 				themingService: $this->themingService
 			),
 			sources: new CustomSetSources(
-				designSystems: $this->createMock(originalClassName: DesignSystemService::class)
+				designSystems: $this->createMock(type: DesignSystemService::class)
 			)
 		);
 	}//end setUp()

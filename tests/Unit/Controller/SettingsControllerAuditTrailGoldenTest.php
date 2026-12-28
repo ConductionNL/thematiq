@@ -107,7 +107,7 @@ final class SettingsControllerAuditTrailGoldenTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->appConfig[$app . '|' . $key] ?? $default)
 		);
@@ -122,7 +122,7 @@ final class SettingsControllerAuditTrailGoldenTest extends TestCase {
 			}
 		);
 
-		$this->imageManager = $this->createMock(originalClassName: ImageManager::class);
+		$this->imageManager = $this->createMock(type: ImageManager::class);
 		$this->imageManager->method('getImageUrl')->willReturnCallback(
 			static fn (string $key): string => '/image/' . $key
 		);
@@ -130,22 +130,22 @@ final class SettingsControllerAuditTrailGoldenTest extends TestCase {
 			static fn (string $key): bool => in_array($key, ['logo', 'favicon'], true)
 		);
 
-		$this->themingService = $this->createMock(originalClassName: ThemingService::class);
+		$this->themingService = $this->createMock(type: ThemingService::class);
 		$this->themingService->method('getImageManager')->willReturn($this->imageManager);
 		$this->themingService->method('getDefaultColors')->willReturn(
 			['primary_color' => '#0082c9', 'background_color' => '#ffffff']
 		);
 
-		$audit = $this->createMock(originalClassName: ThemingAuditService::class);
+		$audit = $this->createMock(type: ThemingAuditService::class);
 		$audit->method('log')->willReturnCallback(
 			function (string $action, array $context = []): void {
 				$this->audited[] = [$action, $context];
 			}
 		);
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->appTheming = $this->createMock(originalClassName: AppThemingService::class);
-		$this->groupTheming = $this->createMock(originalClassName: GroupThemingService::class);
+		$this->request = $this->createMock(type: IRequest::class);
+		$this->appTheming = $this->createMock(type: AppThemingService::class);
+		$this->groupTheming = $this->createMock(type: GroupThemingService::class);
 
 		$this->controller = new SettingsController(
 			appName: 'thematiq',
@@ -157,15 +157,15 @@ final class SettingsControllerAuditTrailGoldenTest extends TestCase {
 				groupThemingService: $this->groupTheming
 			),
 			tokenSets: new SettingsTokenSetServices(
-				tokenSetService: $this->createMock(originalClassName: TokenSetService::class),
-				previewService: $this->createMock(originalClassName: TokenSetPreviewService::class),
-				activeTokenSet: $this->createMock(originalClassName: ActiveTokenSetService::class),
+				tokenSetService: $this->createMock(type: TokenSetService::class),
+				previewService: $this->createMock(type: TokenSetPreviewService::class),
+				activeTokenSet: $this->createMock(type: ActiveTokenSetService::class),
 				themingService: $this->themingService
 			),
 			reports: new SettingsReportServices(
-				complianceService: $this->createMock(originalClassName: ComplianceReportService::class),
-				emailTheming: $this->createMock(originalClassName: EmailThemingSettings::class),
-				freshnessService: $this->createMock(originalClassName: UpstreamFreshnessService::class)
+				complianceService: $this->createMock(type: ComplianceReportService::class),
+				emailTheming: $this->createMock(type: EmailThemingSettings::class),
+				freshnessService: $this->createMock(type: UpstreamFreshnessService::class)
 			)
 		);
 	}//end setUp()

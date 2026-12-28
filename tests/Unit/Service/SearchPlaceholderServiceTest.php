@@ -71,15 +71,15 @@ class SearchPlaceholderServiceTest extends TestCase {
 	 * @return SearchPlaceholderService The service.
 	 */
 	private function service(): SearchPlaceholderService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = '') => ($this->values[$app][$key] ?? $default)
 		);
 
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('findLanguage')->willReturnCallback(fn () => $this->language);
 		$factory->method('get')->willReturnCallback(function (string $app) {
-			$l10n = $this->createMock(originalClassName: IL10N::class);
+			$l10n = $this->createMock(type: IL10N::class);
 			$l10n->method('t')->willReturnCallback(fn (string $text) => ($app === 'emptycatalogue' ? '' : $app . ':' . $text));
 			return $l10n;
 		});
@@ -132,8 +132,8 @@ class SearchPlaceholderServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->initialState = $this->createMock(originalClassName: IInitialState::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->initialState = $this->createMock(type: IInitialState::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->values = [];
 		$this->scripts = 0;
 		$this->language = 'en';

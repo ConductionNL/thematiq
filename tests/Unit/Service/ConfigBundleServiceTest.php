@@ -156,7 +156,7 @@ class ConfigBundleServiceTest extends TestCase {
 		$this->appDir = sys_get_temp_dir() . '/nldesign-bundle-test-' . uniqid();
 		mkdir($this->appDir . '/css/tokens', 0777, true);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 		$appManager->method('getAppVersion')->willReturn('0.1.3-test');
 		$appManager->method('isInstalled')->willReturn(true);
@@ -168,7 +168,7 @@ class ConfigBundleServiceTest extends TestCase {
 		// exactly one IAppManager method, getAppVersion(). A double must mirror
 		// the real signature, never invent one.
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => ($this->appConfig[$key] ?? $default)
 		);
@@ -181,7 +181,7 @@ class ConfigBundleServiceTest extends TestCase {
 		$cssParser = new CssParserService();
 		$contrast = new ContrastService();
 		$customTokenSetValidator = new CustomTokenSetValidator();
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$records = new DeprecationRecords(config: $config);
 		$this->ownTokens = new OwnTokenService(config: $config, values: new TokenValueValidator(), records: $records);
@@ -211,8 +211,8 @@ class ConfigBundleServiceTest extends TestCase {
 			contrast: $contrast,
 			darkPalette: new DarkPaletteService(contrast: $contrast, parser: $cssParser, appManager: $appManager, logger: $logger)
 		);
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
 
 		$this->tokenSetService = new TokenSetService(
 			setFiles: new TokenSetFiles(
@@ -231,7 +231,7 @@ class ConfigBundleServiceTest extends TestCase {
 
 		$appThemingService = new AppThemingService(config: $config, appManager: $appManager);
 
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(type: IURLGenerator::class);
 		$previewService = new TokenSetPreviewService(appManager: $appManager);
 		$emailThemingService = new EmailThemingService(
 			config: $config,
@@ -240,7 +240,7 @@ class ConfigBundleServiceTest extends TestCase {
 			urlGenerator: $urlGenerator
 		);
 
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(type: IClientService::class);
 		$freshnessService = new UpstreamFreshnessService(
 			config: $config,
 			clientService: $clientService,
@@ -248,7 +248,7 @@ class ConfigBundleServiceTest extends TestCase {
 			logger: $logger
 		);
 
-		$this->fontService = $this->createMock(originalClassName: FontService::class);
+		$this->fontService = $this->createMock(type: FontService::class);
 		$this->fontService->method('getManifest')->willReturn([]);
 
 		$this->service = new ConfigBundleService(
@@ -274,16 +274,16 @@ class ConfigBundleServiceTest extends TestCase {
 				extraSections: new BundleExtraSections(
 					assistantMark: new AssistantMarkService(
 						config: $config,
-						container: new ServiceMap(services: [EmailThemingService::class => $emailThemingService, Capabilities::class => $this->createMock(originalClassName: Capabilities::class)])
+						container: new ServiceMap(services: [EmailThemingService::class => $emailThemingService, Capabilities::class => $this->createMock(type: Capabilities::class)])
 					),
-					documentAssets: new DocumentAssetService(appData: $this->createMock(originalClassName: IAppData::class), config: $config),
+					documentAssets: new DocumentAssetService(appData: $this->createMock(type: IAppData::class), config: $config),
 					appBrands: new AppBrandService(
 						config: $config,
 						appManager: $appManager,
 						appTheming: $appThemingService,
 						tokenSets: $this->tokenSetService,
-						logos: new AppBrandLogoStore(appData: $this->createMock(originalClassName: IAppData::class), sniffer: new ImageSniffer()),
-						urls: $this->createMock(originalClassName: IURLGenerator::class)
+						logos: new AppBrandLogoStore(appData: $this->createMock(type: IAppData::class), sniffer: new ImageSniffer()),
+						urls: $this->createMock(type: IURLGenerator::class)
 					),
 					appMenu: new AppMenuPolicyBundle(config: $config)
 				),

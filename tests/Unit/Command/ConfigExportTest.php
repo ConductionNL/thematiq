@@ -64,8 +64,8 @@ class ConfigExportTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->service = $this->createMock(originalClassName: ConfigBundleService::class);
-		$this->packages = $this->createMock(originalClassName: BrandingPackageService::class);
+		$this->service = $this->createMock(type: ConfigBundleService::class);
+		$this->packages = $this->createMock(type: BrandingPackageService::class);
 
 		$application = new Application();
 		$application->add(new ConfigExport(service: $this->service, packages: $this->packages));

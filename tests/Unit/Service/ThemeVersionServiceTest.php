@@ -360,16 +360,16 @@ class ThemeVersionServiceTest extends TestCase {
 	 * @return ThemeVersionService The service under test.
 	 */
 	private function service(?LoggerInterface $logger = null, ?IAppDataFactory $appFactory = null): ThemeVersionService {
-		$bundleService = $this->createMock(originalClassName: ConfigBundleService::class);
+		$bundleService = $this->createMock(type: ConfigBundleService::class);
 		$bundleService->method('export')->willReturnCallback(fn (): array => $this->bundle);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with(ConfigBundleService::class)->willReturn($bundleService);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn (): int => $this->time);
 
 		if ($appFactory === null) {
-			$appFactory = $this->createMock(originalClassName: IAppDataFactory::class);
+			$appFactory = $this->createMock(type: IAppDataFactory::class);
 			$appFactory->method('get')->willReturn($this->root);
 		}
 
@@ -377,7 +377,7 @@ class ThemeVersionServiceTest extends TestCase {
 			appDataFactory: $appFactory,
 			container: $container,
 			timeFactory: $time,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 		);
 	}//end service()
 
@@ -408,16 +408,16 @@ class ThemeVersionServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadsNeverResolveTheBundleService(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects($this->never())->method('get');
-		$appFactory = $this->createMock(originalClassName: IAppDataFactory::class);
+		$appFactory = $this->createMock(type: IAppDataFactory::class);
 		$appFactory->method('get')->willReturn($this->root);
 
 		$service = new ThemeVersionService(
 			appDataFactory: $appFactory,
 			container: $container,
-			timeFactory: $this->createMock(originalClassName: ITimeFactory::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			timeFactory: $this->createMock(type: ITimeFactory::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$service->list();
 		$service->get(id: '20200101000000-0001');
@@ -493,10 +493,10 @@ class ThemeVersionServiceTest extends TestCase {
 		$this->time++;
 		$service->capture(auditAction: 'toggle_changed', actor: 'admin');
 
-		$this->assertGreaterThan(expected: 0, actual: $one);
+		$this->assertGreaterThan(minimum: 0, actual: $one);
 		$this->assertSame(expected: (2 * $one), actual: $service->totalBytes());
 
-		$factory = $this->createMock(originalClassName: IAppDataFactory::class);
+		$factory = $this->createMock(type: IAppDataFactory::class);
 		$factory->method('get')->willThrowException(new RuntimeException('read-only'));
 		$this->assertSame(expected: 0, actual: $this->service(appFactory: $factory)->totalBytes());
 	}//end testTotalBytesAddsUpTheKeptVersions()
@@ -507,9 +507,9 @@ class ThemeVersionServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingAppDataFolderReturnsNullAndWarns(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with($this->stringContains(string: 'no version was kept'));
-		$factory = $this->createMock(originalClassName: IAppDataFactory::class);
+		$factory = $this->createMock(type: IAppDataFactory::class);
 		$factory->method('get')->willThrowException(new RuntimeException('read-only'));
 
 		$this->assertNull(actual: $this->service(logger: $logger, appFactory: $factory)->capture(auditAction: 'toggle_changed', actor: 'admin'));
@@ -533,7 +533,7 @@ class ThemeVersionServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingAppDataFolderListsNothing(): void {
-		$factory = $this->createMock(originalClassName: IAppDataFactory::class);
+		$factory = $this->createMock(type: IAppDataFactory::class);
 		$factory->method('get')->willThrowException(new RuntimeException('read-only'));
 		$service = $this->service(appFactory: $factory);
 

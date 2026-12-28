@@ -64,6 +64,7 @@
 	--thematiq-nav-caption-fixed: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-launchpad-column-fixed: 1;
+	--thematiq-widget-header-flat: 1;
 	--thematiq-launchpad-column-pad: 22px;
 	--thematiq-launchpad-item-margin: 10px;
 	--thematiq-nav-entry-fixed: 1;
@@ -1015,7 +1016,6 @@ html {
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
 	padding: 0;
 	font-size: 20px !important;
-	font-weight: inherit;
 	line-height: 30px !important;
 }
 
@@ -1191,14 +1191,6 @@ html {
 	padding: 0 10px 6px !important;
 }
 
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation__body, .app-navigation-list)
-	> .app-navigation-caption:first-child {
-	margin-top: 0;
-}
-
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
 	--thematiq-nav-caption-color: var(--rijkshuisstijl-color-cool-grey-700);
 	--thematiq-nav-caption-size: 14px;
@@ -1277,9 +1269,7 @@ html {
 }
 
 :root :is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
-	padding: 20px 22px 8px !important;
 	border-bottom: 0 !important;
-	background: transparent !important;
 }
 
 :root #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title {

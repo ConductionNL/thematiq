@@ -118,7 +118,7 @@ class TokenSetProvenanceTest extends TestCase {
 	public function testEveryConvertedSetCarriesACompleteProvenanceBlock(): void {
 		$converted = $this->convertedSetIds();
 		$this->assertGreaterThanOrEqual(
-			expected: 38,
+			minimum: 38,
 			actual: \count($converted),
 			message: '38 shipped sets were converter output when nlds-theme-converter was archived; fewer means a header was lost.'
 		);

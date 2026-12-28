@@ -41,10 +41,10 @@ class DesignSystemDocumentationTest extends TestCase {
 	 * @return DesignSystemService The service.
 	 */
 	private function service(string $appDir): DesignSystemService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($appDir);
 
-		return new DesignSystemService(appManager: $appManager, config: $this->createMock(originalClassName: IConfig::class));
+		return new DesignSystemService(appManager: $appManager, config: $this->createMock(type: IConfig::class));
 	}//end service()
 
 	/**

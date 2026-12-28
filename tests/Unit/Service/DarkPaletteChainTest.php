@@ -13,6 +13,8 @@ use OCA\Thematiq\Service\ContrastService;
 use OCA\Thematiq\Service\CssParserService;
 use OCA\Thematiq\Service\DarkPaletteService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -21,24 +23,24 @@ use Psr\Log\LoggerInterface;
  * ancestors' light tokens (root first), inherits their hand-authored dark blocks, and its
  * freshness hash follows a parent edit. A set without a parent keeps its old hash.
  *
- * @covers \OCA\Thematiq\Service\DarkPaletteService
- * @uses   \OCA\Thematiq\Service\ContrastService
- * @uses   \OCA\Thematiq\Service\CssParserService
- * @uses   \OCA\Thematiq\Service\CssDeclarationScanner
- * @uses   \OCA\Thematiq\Service\DarkPins
- * @uses   \OCA\Thematiq\Service\ColourRgba
- * @uses   \OCA\Thematiq\Service\TokenSetManifestFile
- * @uses   \OCA\Thematiq\Service\RuntimeFile\AppFilePath
- * @uses   \OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore
- * @uses   \OCA\Thematiq\Service\RuntimeFile\RuntimeFileNames
- * @uses   \OCA\Thematiq\Service\RuntimeFile\LocalFile
- * @uses   \OCA\Thematiq\Service\ManifestTokenSetChain
- * @uses   \OCA\Thematiq\Service\ContrastActionCheck
- * @uses   \OCA\Thematiq\Service\ContrastCandidateVerdict
- * @uses   \OCA\Thematiq\Service\CssVarResolver
  *
  * @spec openspec/changes/token-set-inheritance/tasks.md#task-3.1
  */
+#[CoversClass(\OCA\Thematiq\Service\DarkPaletteService::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastService::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssParserService::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssDeclarationScanner::class)]
+#[UsesClass(\OCA\Thematiq\Service\DarkPins::class)]
+#[UsesClass(\OCA\Thematiq\Service\ColourRgba::class)]
+#[UsesClass(\OCA\Thematiq\Service\TokenSetManifestFile::class)]
+#[UsesClass(\OCA\Thematiq\Service\RuntimeFile\AppFilePath::class)]
+#[UsesClass(\OCA\Thematiq\Service\RuntimeFile\DirectoryRuntimeFileStore::class)]
+#[UsesClass(\OCA\Thematiq\Service\RuntimeFile\RuntimeFileNames::class)]
+#[UsesClass(\OCA\Thematiq\Service\RuntimeFile\LocalFile::class)]
+#[UsesClass(\OCA\Thematiq\Service\ManifestTokenSetChain::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastActionCheck::class)]
+#[UsesClass(\OCA\Thematiq\Service\ContrastCandidateVerdict::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssVarResolver::class)]
 final class DarkPaletteChainTest extends TestCase {
 
 	private string $appPath = '';

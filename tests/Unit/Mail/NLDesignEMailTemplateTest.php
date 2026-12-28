@@ -161,22 +161,22 @@ class NLDesignEMailTemplateTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->themingDefaults = $this->createMock(originalClassName: Defaults::class);
+		$this->themingDefaults = $this->createMock(type: Defaults::class);
 		$this->themingDefaults->method('getDefaultColorPrimary')->willReturn('#0082c9');
 		$this->themingDefaults->method('getDefaultTextColorPrimary')->willReturn('#ffffff');
 		$this->themingDefaults->method('getLogo')->willReturn('/core/img/logo/logo.svg');
 		$this->themingDefaults->method('getName')->willReturn('Nextcloud');
 		$this->themingDefaults->method('getSlogan')->willReturn('');
 
-		$this->urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$this->urlGenerator = $this->createMock(type: IURLGenerator::class);
 		$this->urlGenerator->method('getAbsoluteURL')->willReturnCallback(
 			fn (string $url) => 'https://cloud.example.com' . $url
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text, $params = []) => $text);
 
-		$this->l10nFactory = $this->createMock(originalClassName: IFactory::class);
+		$this->l10nFactory = $this->createMock(type: IFactory::class);
 		$this->l10nFactory->method('get')->willReturn($l10n);
 	}//end setUp()
 
@@ -264,7 +264,7 @@ class NLDesignEMailTemplateTest extends TestCase {
 	 * @return void
 	 */
 	public function testHeaderAndButtonUseActiveTokenSetTheme(): void {
-		$service = $this->createMock(originalClassName: EmailThemingService::class);
+		$service = $this->createMock(type: EmailThemingService::class);
 		$service->method('getActiveEmailTheme')->willReturn(
 			[
 				'primaryColor' => '#154273',
@@ -298,7 +298,7 @@ class NLDesignEMailTemplateTest extends TestCase {
 	 * @return TestableNLDesignEMailTemplate The template, its header added.
 	 */
 	private function brandedTemplate(?string $logoUrl, ?array $image): TestableNLDesignEMailTemplate {
-		$service = $this->createMock(originalClassName: EmailThemingService::class);
+		$service = $this->createMock(type: EmailThemingService::class);
 		$service->method('getActiveEmailTheme')->willReturn(['primaryColor' => '#154273', 'primaryTextColor' => '#ffffff', 'logoUrl' => $logoUrl]);
 		$service->method('getActiveEmailLogoImage')->willReturn($image);
 		$service->method('getFooterConfig')->willReturn(['orgName' => '', 'accessibilityUrl' => '', 'privacyUrl' => '']);
@@ -366,7 +366,7 @@ class NLDesignEMailTemplateTest extends TestCase {
 	 */
 	public function testAHeaderEmbedsOnAServerThatAttachesWithoutAsking(): void {
 		$url = 'https://cloud.example.com/apps/thematiq/img/logos/test.svg';
-		$service = $this->createMock(originalClassName: EmailThemingService::class);
+		$service = $this->createMock(type: EmailThemingService::class);
 		$theme = ['primaryColor' => '#154273', 'primaryTextColor' => '#ffffff', 'logoUrl' => $url];
 		$service->method('getActiveEmailTheme')->willReturn($theme);
 		$service->method('getActiveEmailLogoImage')->willReturn(['content' => '<svg/>', 'mimeType' => 'image/svg+xml']);
@@ -388,7 +388,7 @@ class NLDesignEMailTemplateTest extends TestCase {
 	 */
 	public function testAHeaderKeepsTheLinkWithoutBytes(): void {
 		$url = 'https://cloud.example.com/apps/thematiq/img/logos/test.svg';
-		$service = $this->createMock(originalClassName: EmailThemingService::class);
+		$service = $this->createMock(type: EmailThemingService::class);
 		$theme = ['primaryColor' => '#154273', 'primaryTextColor' => '#ffffff', 'logoUrl' => $url];
 		$service->method('getActiveEmailTheme')->willReturn($theme);
 		$service->method('getActiveEmailLogoImage')->willReturn(null);
@@ -425,7 +425,7 @@ class NLDesignEMailTemplateTest extends TestCase {
 	 */
 	public function testAFailingLogoReadStaysLinked(): void {
 		$url = 'https://cloud.example.com/apps/thematiq/img/logos/test.svg';
-		$service = $this->createMock(originalClassName: EmailThemingService::class);
+		$service = $this->createMock(type: EmailThemingService::class);
 		$service->method('getActiveEmailTheme')->willReturn(['primaryColor' => '#154273', 'primaryTextColor' => '#ffffff', 'logoUrl' => $url]);
 		$service->method('getActiveEmailLogoImage')->willThrowException(new \RuntimeException('store down'));
 		$template = $this->makeTemplate(service: $service);
@@ -441,7 +441,7 @@ class NLDesignEMailTemplateTest extends TestCase {
 	 * @return void
 	 */
 	public function testBodyButtonUsesActiveTokenSetColours(): void {
-		$service = $this->createMock(originalClassName: EmailThemingService::class);
+		$service = $this->createMock(type: EmailThemingService::class);
 		$service->method('getActiveEmailTheme')->willReturn(['primaryColor' => '#154273', 'primaryTextColor' => '#fefefe', 'logoUrl' => null]);
 		$service->method('getFooterConfig')->willReturn(['orgName' => '', 'accessibilityUrl' => '', 'privacyUrl' => '']);
 
@@ -461,7 +461,7 @@ class NLDesignEMailTemplateTest extends TestCase {
 	 * @return void
 	 */
 	public function testFooterConfigRendersInBothParts(): void {
-		$service = $this->createMock(originalClassName: EmailThemingService::class);
+		$service = $this->createMock(type: EmailThemingService::class);
 		$service->method('getActiveEmailTheme')->willReturn(null);
 		$service->method('getFooterConfig')->willReturn(
 			[
@@ -518,7 +518,7 @@ class NLDesignEMailTemplateTest extends TestCase {
 	 * @return void
 	 */
 	public function testPlainTextPartStaysIntact(): void {
-		$service = $this->createMock(originalClassName: EmailThemingService::class);
+		$service = $this->createMock(type: EmailThemingService::class);
 		$service->method('getActiveEmailTheme')->willReturn(
 			[
 				'primaryColor' => '#154273',
@@ -549,7 +549,7 @@ class NLDesignEMailTemplateTest extends TestCase {
 	 * @return void
 	 */
 	public function testFooterValuesAreOutputEncoded(): void {
-		$service = $this->createMock(originalClassName: EmailThemingService::class);
+		$service = $this->createMock(type: EmailThemingService::class);
 		$service->method('getActiveEmailTheme')->willReturn(null);
 		$service->method('getFooterConfig')->willReturn(
 			[
@@ -579,7 +579,7 @@ class NLDesignEMailTemplateTest extends TestCase {
 	 */
 	public function testTheBrandedMailGolden(): void {
 		$compose = function (?array $theme, array $footer): string {
-			$service = $this->createMock(originalClassName: EmailThemingService::class);
+			$service = $this->createMock(type: EmailThemingService::class);
 			$service->method('getActiveEmailTheme')->willReturn($theme);
 			$service->method('getFooterConfig')->willReturn($footer);
 			$template = ($theme === null && $footer === []) ? $this->makeStockTemplate() : $this->makeTemplate(service: $service);
@@ -645,7 +645,7 @@ class NLDesignEMailTemplateTest extends TestCase {
 	 * @return void
 	 */
 	public function testThrowingServiceFallsBackToStock(): void {
-		$service = $this->createMock(originalClassName: EmailThemingService::class);
+		$service = $this->createMock(type: EmailThemingService::class);
 		$service->expects($this->once())->method('getActiveEmailTheme')->willThrowException(new \RuntimeException('theme'));
 		$service->expects($this->once())->method('getFooterConfig')->willThrowException(new \RuntimeException('footer'));
 
@@ -667,7 +667,7 @@ class NLDesignEMailTemplateTest extends TestCase {
 	 * @return void
 	 */
 	public function testBrandedHeaderWithoutLogoDimensionsHasNoSizeAttributes(): void {
-		$service = $this->createMock(originalClassName: EmailThemingService::class);
+		$service = $this->createMock(type: EmailThemingService::class);
 		$service->method('getActiveEmailTheme')->willReturn(['primaryColor' => '#154273', 'primaryTextColor' => '#ffffff', 'logoUrl' => 'https://cloud.example.com/l.svg']);
 		$template = new TestableNLDesignEMailTemplate($this->themingDefaults, $this->urlGenerator, $this->l10nFactory, null, null, 'test', []);
 		$template->setStubService($service);
@@ -687,7 +687,7 @@ class NLDesignEMailTemplateTest extends TestCase {
 	 * @return void
 	 */
 	public function testComplianceIsAppendedWhenTailMissing(): void {
-		$service = $this->createMock(originalClassName: EmailThemingService::class);
+		$service = $this->createMock(type: EmailThemingService::class);
 		$service->method('getFooterConfig')->willReturn(['orgName' => 'Gemeente Test', 'accessibilityUrl' => '', 'privacyUrl' => '']);
 		$template = new TailLosingNLDesignEMailTemplate($this->themingDefaults, $this->urlGenerator, $this->l10nFactory, 32, 32, 'test', []);
 		$template->setStubService($service);
@@ -699,7 +699,7 @@ class NLDesignEMailTemplateTest extends TestCase {
 
 		$this->assertNotFalse(condition: $trailer);
 		$this->assertNotFalse(condition: $org);
-		$this->assertGreaterThan(expected: $trailer, actual: $org);
+		$this->assertGreaterThan(minimum: $trailer, actual: $org);
 		$this->assertStringEndsNotWith(suffix: '</body></html>', string: $html);
 	}//end testComplianceIsAppendedWhenTailMissing()
 }//end class

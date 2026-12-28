@@ -69,15 +69,15 @@ class DocumentAssetServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->stored = [];
-		$config       = $this->createMock(originalClassName: IConfig::class);
+		$config       = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, string $default = '') => ($this->stored[$key] ?? $default));
 		$config->method('setAppValue')->willReturnCallback(
 			function (string $app, string $key, string $value): void {
 				$this->stored[$key] = $value;
 			}
 		);
-		$this->folder = $this->createMock(originalClassName: ISimpleFolder::class);
-		$appData      = $this->createMock(originalClassName: IAppData::class);
+		$this->folder = $this->createMock(type: ISimpleFolder::class);
+		$appData      = $this->createMock(type: IAppData::class);
 		$appData->method('getFolder')->willReturn($this->folder);
 		$this->service = new DocumentAssetService(appData: $appData, config: $config);
 	}//end setUp()
@@ -101,7 +101,7 @@ class DocumentAssetServiceTest extends TestCase {
 	public function testDeleteRemovesTheFileAndItsMetadata(): void {
 		$this->stored[DocumentAssetService::KEY_ASSETS] = json_encode(['logo' => ['mime' => 'image/png'], 'cover' => ['mime' => 'image/jpeg']]);
 		$this->folder->method('fileExists')->willReturnCallback(fn (string $name): bool => $name === 'logo.png');
-		$file = $this->createMock(originalClassName: ISimpleFile::class);
+		$file = $this->createMock(type: ISimpleFile::class);
 		$file->expects($this->once())->method('delete');
 		$this->folder->expects($this->once())->method('getFile')->with('logo.png')->willReturn($file);
 

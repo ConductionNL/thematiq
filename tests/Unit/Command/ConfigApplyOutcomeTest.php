@@ -61,7 +61,7 @@ class ConfigApplyOutcomeTest extends TestCase {
 	 */
 	#[DataProvider('outcomes')]
 	public function testEachStatusPrintsItsLine(array $result, int $code, string $display): void {
-		$source = $this->createMock(originalClassName: ConfigSourceService::class);
+		$source = $this->createMock(type: ConfigSourceService::class);
 		$source->expects($this->once())->method('applyIfChanged')->with(true)->willReturn($result);
 
 		$tester = new CommandTester(new ConfigApply(source: $source));

@@ -57,9 +57,9 @@ class ThemePreviewBannerServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->previewService = $this->createMock(originalClassName: ThemePreviewService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->initialState = $this->createMock(originalClassName: IInitialState::class);
+		$this->previewService = $this->createMock(type: ThemePreviewService::class);
+		$this->userSession = $this->createMock(type: IUserSession::class);
+		$this->initialState = $this->createMock(type: IInitialState::class);
 	}//end setUp()
 
 	/**

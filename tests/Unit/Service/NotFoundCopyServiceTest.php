@@ -75,10 +75,10 @@ class NotFoundCopyServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->config = $this->createMock(originalClassName: IConfig::class);
-		$this->designSystemService = $this->createMock(originalClassName: DesignSystemService::class);
-		$this->initialState = $this->createMock(originalClassName: IInitialState::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->config = $this->createMock(type: IConfig::class);
+		$this->designSystemService = $this->createMock(type: DesignSystemService::class);
+		$this->initialState = $this->createMock(type: IInitialState::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->scripts = 0;
 	}//end setUp()
 
@@ -113,18 +113,18 @@ class NotFoundCopyServiceTest extends TestCase {
 	 * @return NotFoundCopyService
 	 */
 	private function service(string $layout = 'light', bool $failing = false): NotFoundCopyService {
-		$groups = $this->createMock(originalClassName: GroupThemingService::class);
+		$groups = $this->createMock(type: GroupThemingService::class);
 		if ($failing === true) {
 			$groups->method('resolveTokenSetForRequest')->willThrowException(new RuntimeException('boom'));
 		} else {
 			$groups->method('resolveTokenSetForRequest')->with(null)->willReturn('zuiddrecht');
 		}
 
-		$options = $this->createMock(originalClassName: LayoutOptionsService::class);
+		$options = $this->createMock(type: LayoutOptionsService::class);
 		$options->method('workplaceLayout')->willReturn($layout);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn('nl');
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 
 		$service = $this->getMockBuilder(className: NotFoundCopyService::class)

@@ -90,7 +90,7 @@ class AdminInitialStateTest extends TestCase {
 	): Admin {
 		$captured = [];
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValueString')->willReturnCallback(
 			static fn (string $key, string $default = '') => (match ($key === 'thematiq.environment') {
 				true => $environment, default => $default
@@ -114,7 +114,7 @@ class AdminInitialStateTest extends TestCase {
 			}
 		);
 
-		$tokenSetService = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSetService = $this->createMock(type: TokenSetService::class);
 		// The form publishes the SELECTABLE list, which TokenSetSelectionPolicy
 		// now derives from this catalogue rather than from a second method on the
 		// service — so the real decision runs here instead of being stubbed out.
@@ -123,7 +123,7 @@ class AdminInitialStateTest extends TestCase {
 		$tokenSetService->method('getAvailableTokenSets')->willReturn(self::TOKEN_SETS);
 		$tokenSetService->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 
-		$emailThemingService = $this->createMock(originalClassName: EmailThemingService::class);
+		$emailThemingService = $this->createMock(type: EmailThemingService::class);
 		$emailThemingService->method('getState')->willReturn(['state' => 'disabled']);
 		$emailThemingService->method('getFooterConfig')->willReturn(
 			[
@@ -133,16 +133,16 @@ class AdminInitialStateTest extends TestCase {
 			]
 		);
 
-		$previewService = $this->createMock(originalClassName: ThemePreviewService::class);
+		$previewService = $this->createMock(type: ThemePreviewService::class);
 		// Only the session user has a preview, so a lookup for anyone else publishes none.
 		$previewService->method('getActivePreview')->willReturnMap([['admin', $activePreview]]);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
 
-		$designSystemService = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystemService = $this->createMock(type: DesignSystemService::class);
 		$designSystemService->method('resolveActiveIconPacks')->willReturn(['remixicon']);
 		$designSystemService->method('getDesignSystems')->willReturn(
 			[
@@ -153,7 +153,7 @@ class AdminInitialStateTest extends TestCase {
 			]
 		);
 
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createMock(type: IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(
 			static function (string $key, $value) use (&$captured): void {
 				$captured[$key] = $value;
@@ -163,7 +163,7 @@ class AdminInitialStateTest extends TestCase {
 		// The playground's own state is a fixed stub: this suite is about the
 		// keys the panel publishes, and PlaygroundStateServiceTest is about what
 		// goes in them.
-		$playgroundState = $this->createMock(originalClassName: PlaygroundStateService::class);
+		$playgroundState = $this->createMock(type: PlaygroundStateService::class);
 		$playgroundState->method('getInitialState')->willReturnCallback(
 			static function (string $tokenSetId) use (&$playgroundSetAsked): array {
 				$playgroundSetAsked = $tokenSetId;
@@ -190,7 +190,7 @@ class AdminInitialStateTest extends TestCase {
 			),
 			page: new AdminPageState(
 				initialState: $initialState,
-				request: $this->createMock(originalClassName: IRequest::class),
+				request: $this->createMock(type: IRequest::class),
 				playground: $playgroundState,
 				bootReads: $bootReads
 			)
@@ -393,9 +393,9 @@ class AdminInitialStateTest extends TestCase {
 	 * @return void
 	 */
 	public function testStoredMenuChoicesAndBootReadsArePublished(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new \RuntimeException('not wired'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->atLeastOnce())->method('debug');
 		$captured = [];
 		$admin    = $this->buildAdmin(

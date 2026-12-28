@@ -54,9 +54,9 @@ final class ConfigSourceJobTest extends TestCase {
 	 */
 	public function testRunsEveryFiveMinutes(): void {
 		$job = new ConfigSourceJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
-			source: $this->createMock(originalClassName: ConfigSourceService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			time: $this->createMock(type: ITimeFactory::class),
+			source: $this->createMock(type: ConfigSourceService::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$this->assertSame(expected: 300, actual: ConfigSourceJob::INTERVAL_SECONDS);
@@ -69,12 +69,12 @@ final class ConfigSourceJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunAppliesThePackageWhenItChanged(): void {
-		$source = $this->createMock(originalClassName: ConfigSourceService::class);
+		$source = $this->createMock(type: ConfigSourceService::class);
 		$source->expects($this->once())->method('applyIfChanged')->with()->willReturn(['status' => 'unchanged']);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 
-		$this->runJob(job: new ConfigSourceJob(time: $this->createMock(originalClassName: ITimeFactory::class), source: $source, logger: $logger));
+		$this->runJob(job: new ConfigSourceJob(time: $this->createMock(type: ITimeFactory::class), source: $source, logger: $logger));
 	}//end testRunAppliesThePackageWhenItChanged()
 
 	/**
@@ -84,14 +84,14 @@ final class ConfigSourceJobTest extends TestCase {
 	 */
 	public function testRunLogsAFailureInsteadOfThrowing(): void {
 		$failure = new RuntimeException('unreadable');
-		$source = $this->createMock(originalClassName: ConfigSourceService::class);
+		$source = $this->createMock(type: ConfigSourceService::class);
 		$source->method('applyIfChanged')->willThrowException($failure);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'thematiq ConfigSourceJob failed: unreadable',
 			['exception' => $failure]
 		);
 
-		$this->runJob(job: new ConfigSourceJob(time: $this->createMock(originalClassName: ITimeFactory::class), source: $source, logger: $logger));
+		$this->runJob(job: new ConfigSourceJob(time: $this->createMock(type: ITimeFactory::class), source: $source, logger: $logger));
 	}//end testRunLogsAFailureInsteadOfThrowing()
 }//end class
