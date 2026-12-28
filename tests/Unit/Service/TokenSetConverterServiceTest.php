@@ -58,7 +58,7 @@ class TokenSetConverterServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 
 		$this->converter = new TokenSetConverterService(
@@ -66,8 +66,8 @@ class TokenSetConverterServiceTest extends TestCase {
 			cssParser: new CssParserService(),
 			contrast: new ContrastService(),
 			dtcgMapper: new DesignTokensMapper(),
-			fonts: $this->createMock(originalClassName: FontService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			fonts: $this->createMock(type: FontService::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end setUp()
 
@@ -215,7 +215,7 @@ class TokenSetConverterServiceTest extends TestCase {
 			second: $contrast->parseColor(value: $result['decl']['--nldesign-color-primary-text'])
 		);
 
-		$this->assertGreaterThanOrEqual(expected: 4.5, actual: $ratio);
+		$this->assertGreaterThanOrEqual(minimum: 4.5, actual: $ratio);
 		$primary = null;
 		foreach ($result['report'] as $item) {
 			if ($item['target'] === '--nldesign-color-primary') {
@@ -433,7 +433,7 @@ class TokenSetConverterServiceTest extends TestCase {
 		file_put_contents($root . '/scripts/mapping/nlds-to-nextcloud.json', (string)json_encode($table));
 		$this->scratch[] = $root;
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($root);
 
 		return new TokenSetConverterService(
@@ -441,8 +441,8 @@ class TokenSetConverterServiceTest extends TestCase {
 			cssParser: new CssParserService(),
 			contrast: new ContrastService(),
 			dtcgMapper: new DesignTokensMapper(),
-			fonts: ($fonts ?? $this->createMock(originalClassName: FontService::class)),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			fonts: ($fonts ?? $this->createMock(type: FontService::class)),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end converterWith()
 
@@ -606,7 +606,7 @@ class TokenSetConverterServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFontIsAvailableWhenGenericBundledOrUploaded(): void {
-		$fonts = $this->createMock(originalClassName: FontService::class);
+		$fonts = $this->createMock(type: FontService::class);
 		$fonts->method('slugify')->willReturnCallback(static fn (string $name): string => strtolower(str_replace(' ', '-', $name)));
 		$fonts->method('list')->willReturn([['id' => 'acme-sans', 'name' => 'Something'], ['id' => 'other', 'name' => 'Rijks Text']]);
 		$converter = $this->converterWith(table: ['rules' => []], fonts: $fonts);

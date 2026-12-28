@@ -138,7 +138,7 @@ class BrandingCaptureService {
 	public function capture(string $setId): array {
 		$this->deleteFiles(setId: $setId);
 
-		$theming = ['captured' => true] + $this->capturedColours() + ['background_mode' => $this->backgroundMode()];
+		$theming = ['captured' => true] + $this->capturedColours() + $this->capturedName() + ['background_mode' => $this->backgroundMode()];
 		$theming = $this->withCapturedImages(setId: $setId, theming: $theming);
 
 		$captured = $this->all();
@@ -164,6 +164,22 @@ class BrandingCaptureService {
 
 		return $colours;
 	}//end capturedColours()
+
+	/**
+	 * The name core theming holds, when one is set.
+	 *
+	 * @return array<string, string> `name` => the name, or nothing.
+	 *
+	 * @spec openspec/changes/core-theming-name/specs/theming-sync/spec.md#requirement-a-set-may-give-nextcloud-its-name
+	 */
+	private function capturedName(): array {
+		$name = $this->config->getAppValue('theming', 'name', '');
+		if ($name === '') {
+			return [];
+		}
+
+		return ['name' => $name];
+	}//end capturedName()
 
 	/**
 	 * Which of the three background states core theming is in, before an

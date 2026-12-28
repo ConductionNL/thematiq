@@ -74,7 +74,7 @@ class ContrastControllerTest extends TestCase {
 			['name' => 'primary', 'ratio' => 8.99, 'threshold' => 4.5, 'level' => 'AA', 'pass' => true],
 		];
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParams')->willReturn([
 			'candidates' => [
 				['name' => 'primary', 'value' => '#154273', 'role' => 'text'],
@@ -82,7 +82,7 @@ class ContrastControllerTest extends TestCase {
 			'background' => '#F5F6F7',
 		]);
 
-		$contrastService = $this->createMock(originalClassName: ContrastService::class);
+		$contrastService = $this->createMock(type: ContrastService::class);
 		$contrastService->expects($this->once())
 			->method('evaluate')
 			->with(
@@ -104,7 +104,7 @@ class ContrastControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingBackgroundReturns400(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParams')->willReturn([
 			'candidates' => [['name' => 'primary', 'value' => '#154273', 'role' => 'text']],
 		]);
@@ -112,7 +112,7 @@ class ContrastControllerTest extends TestCase {
 		$controller = new ContrastController(
 			appName: 'nldesign',
 			request: $request,
-			contrastService: $this->createMock(originalClassName: ContrastService::class)
+			contrastService: $this->createMock(type: ContrastService::class)
 		);
 		$response = $controller->evaluate();
 
@@ -125,7 +125,7 @@ class ContrastControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNonArrayCandidatesReturns400(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParams')->willReturn([
 			'candidates' => 'not-an-array',
 			'background' => '#FFFFFF',
@@ -134,7 +134,7 @@ class ContrastControllerTest extends TestCase {
 		$controller = new ContrastController(
 			appName: 'nldesign',
 			request: $request,
-			contrastService: $this->createMock(originalClassName: ContrastService::class)
+			contrastService: $this->createMock(type: ContrastService::class)
 		);
 		$response = $controller->evaluate();
 
@@ -147,7 +147,7 @@ class ContrastControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCandidateWithInvalidRoleReturns400(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParams')->willReturn([
 			'candidates' => [['name' => 'primary', 'value' => '#154273', 'role' => 'bogus']],
 			'background' => '#FFFFFF',
@@ -156,7 +156,7 @@ class ContrastControllerTest extends TestCase {
 		$controller = new ContrastController(
 			appName: 'nldesign',
 			request: $request,
-			contrastService: $this->createMock(originalClassName: ContrastService::class)
+			contrastService: $this->createMock(type: ContrastService::class)
 		);
 		$response = $controller->evaluate();
 
@@ -171,13 +171,13 @@ class ContrastControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testResponseEnvelopeHasNoVerdictKeys(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParams')->willReturn([
 			'candidates' => [['name' => 'primary', 'value' => '#154273', 'role' => 'text']],
 			'background' => '#FFFFFF',
 		]);
 
-		$contrastService = $this->createMock(originalClassName: ContrastService::class);
+		$contrastService = $this->createMock(type: ContrastService::class);
 		$contrastService->method('evaluate')->willReturn([]);
 
 		$controller = new ContrastController(appName: 'nldesign', request: $request, contrastService: $contrastService);
@@ -208,20 +208,20 @@ class ContrastControllerTest extends TestCase {
 			[['background' => '#fff', 'candidates' => [['name' => 'a', 'value' => '#000']]], $candidateError],
 		];
 		foreach ($cases as [$params, $error]) {
-			$request = $this->createMock(originalClassName: IRequest::class);
+			$request = $this->createMock(type: IRequest::class);
 			$request->method('getParams')->willReturn($params);
-			$service = $this->createMock(originalClassName: ContrastService::class);
+			$service = $this->createMock(type: ContrastService::class);
 			$service->expects($this->never())->method('evaluate');
 			$response = (new ContrastController(appName: 'thematiq', request: $request, contrastService: $service))->evaluate();
 			$this->assertSame(expected: [400, ['error' => $error]], actual: [$response->getStatus(), $response->getData()], message: (string)json_encode($params));
 		}
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParams')->willReturn(['background' => '#fff', 'candidates' => ['k' => ['extra' => 1] + $ok, ['role' => 'text'] + $ok]]);
-		$service = $this->createMock(originalClassName: ContrastService::class);
+		$service = $this->createMock(type: ContrastService::class);
 		$service->expects($this->once())->method('evaluate')->with([$ok, ['role' => 'text'] + $ok], '#fff')->willReturn([]);
 		$response = (new ContrastController(appName: 'thematiq', request: $request, contrastService: $service))->evaluate();
 		$this->assertSame(expected: ['results' => []], actual: $response->getData());
-		$this->assertSame(expected: 200, actual: (new ContrastController(appName: 'thematiq', request: $request, contrastService: $this->createMock(originalClassName: ContrastService::class)))->evaluate()->getStatus());
+		$this->assertSame(expected: 200, actual: (new ContrastController(appName: 'thematiq', request: $request, contrastService: $this->createMock(type: ContrastService::class)))->evaluate()->getStatus());
 	}//end testEveryRefusalAndTheNormalisedCandidates()
 }//end class

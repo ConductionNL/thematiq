@@ -69,9 +69,9 @@ class GalleryControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->gallery = $this->createMock(originalClassName: ThemeGalleryService::class);
-		$this->installer = $this->createMock(originalClassName: GalleryInstallService::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->gallery = $this->createMock(type: ThemeGalleryService::class);
+		$this->installer = $this->createMock(type: GalleryInstallService::class);
+		$this->request = $this->createMock(type: IRequest::class);
 		$this->controller = new GalleryController(appName: 'thematiq', request: $this->request, gallery: $this->gallery, installer: $this->installer);
 	}//end setUp()
 

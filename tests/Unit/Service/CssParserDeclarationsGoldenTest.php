@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\CssParserService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -34,11 +36,10 @@ use RecursiveIteratorIterator;
  * built from the characters the scanner treats specially: quotes, escapes, parentheses,
  * comments, terminators and `--name:` starts (recorded in full). Compares each case with the
  * recording. Set THEMATIQ_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Thematiq\Service\CssParserService
- * @covers \OCA\Thematiq\Service\CssDeclarationScanner
- * @uses   \OCA\Thematiq\Service\CssVarResolver
  */
+#[CoversClass(\OCA\Thematiq\Service\CssParserService::class)]
+#[CoversClass(\OCA\Thematiq\Service\CssDeclarationScanner::class)]
+#[UsesClass(\OCA\Thematiq\Service\CssVarResolver::class)]
 class CssParserDeclarationsGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/css-parser-declarations.golden.json';

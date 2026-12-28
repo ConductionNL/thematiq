@@ -75,14 +75,14 @@ class GenerateDarkVariantsTest extends TestCase {
 		file_put_contents($this->appDir . '/css/tokens/nextcloud.css', ":root {\n\t--nldesign-color-primary: #0082c9;\n}\n");
 		file_put_contents($this->appDir . '/css/tokens/hoog-contrast.css', ":root {\n\t--nldesign-color-primary: #000000;\n}\n");
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 
 		$darkPalette = new DarkPaletteService(
 			contrast: new ContrastService(),
 			parser: new CssParserService(),
 			appManager: $appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$command = new GenerateDarkVariants(darkPalette: $darkPalette);

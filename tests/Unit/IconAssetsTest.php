@@ -448,7 +448,7 @@ class IconAssetsTest extends TestCase {
 		preg_match($pattern, $icons, $m);
 		$documentedCount = (int)$m[1];
 
-		$this->assertGreaterThan(expected: 0, actual: $documentedCount, message: 'The dsfr pack must not be documented as empty.');
+		$this->assertGreaterThan(minimum: 0, actual: $documentedCount, message: 'The dsfr pack must not be documented as empty.');
 		$this->assertSame(
 			expected: $documentedCount,
 			actual: \count($this->diskSetIconNames(set: 'dsfr')),

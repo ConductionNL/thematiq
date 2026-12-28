@@ -67,9 +67,9 @@ class FilesDetailsSlotServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->designSystemService = $this->createMock(originalClassName: DesignSystemService::class);
-		$this->initialState = $this->createMock(originalClassName: IInitialState::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->designSystemService = $this->createMock(type: DesignSystemService::class);
+		$this->initialState = $this->createMock(type: IInitialState::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->assets = 0;
 	}//end setUp()
 
@@ -97,23 +97,23 @@ class FilesDetailsSlotServiceTest extends TestCase {
 	 * @return FilesDetailsSlotService
 	 */
 	private function service(bool $failing = false): FilesDetailsSlotService {
-		$groups = $this->createMock(originalClassName: GroupThemingService::class);
+		$groups = $this->createMock(type: GroupThemingService::class);
 		if ($failing === true) {
 			$groups->method('resolveTokenSetForRequest')->willThrowException(new RuntimeException('boom'));
 		} else {
 			$groups->method('resolveTokenSetForRequest')->with(null)->willReturn('officeeu');
 		}
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn('nl');
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 
 		$service = $this->getMockBuilder(className: FilesDetailsSlotService::class)
 			->setConstructorArgs(
 				[
 					new PageCopySources(
-						config: $this->createMock(originalClassName: IConfig::class),
+						config: $this->createMock(type: IConfig::class),
 						designSystemService: $this->designSystemService,
 						initialState: $this->initialState,
 						l10nFactory: $factory

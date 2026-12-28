@@ -241,6 +241,9 @@ export async function controlFindings(page: Page): Promise<Finding[]> {
 				}
 				scrollTo(wx, wy)
 			}
+			// A control straddling the edge of its scroll container, under a sticky column that moves with the
+			// scroll, is reached by scrolling the container: the stock set has the same overflow, so it is no finding.
+			if (top && scrolled && sticky(top)) top = null
 			if (top) {
 				out.push({
 					check: 'covered',

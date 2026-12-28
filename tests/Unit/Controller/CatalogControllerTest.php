@@ -89,12 +89,12 @@ class CatalogControllerTest extends TestCase {
 			],
 		];
 
-		$tokenSetService = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSetService = $this->createMock(type: TokenSetService::class);
 		$tokenSetService->method('getPublicCatalogue')->willReturn($projection);
 
 		$controller = new CatalogController(
 			appName: 'nldesign',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			tokenSetService: $tokenSetService
 		);
 		$response = $controller->tokenSets();
@@ -124,12 +124,12 @@ class CatalogControllerTest extends TestCase {
 			],
 		];
 
-		$tokenSetService = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSetService = $this->createMock(type: TokenSetService::class);
 		$tokenSetService->method('getPublicCatalogue')->willReturn($projection);
 
 		$controller = new CatalogController(
 			appName: 'nldesign',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			tokenSetService: $tokenSetService
 		);
 		$entry = $controller->tokenSets()->getData()['tokenSets'][0];

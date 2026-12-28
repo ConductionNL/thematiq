@@ -70,26 +70,26 @@ final class DtcgExportControllerTest extends TestCase {
 	 * @return DtcgExportController
 	 */
 	private function controller(?string $format = null): DtcgExportController {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 		$appManager->method('getAppVersion')->willReturn('9.9.9');
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => ($this->stored[$key] ?? $default));
-		$cache = $this->createMock(originalClassName: ICacheFactory::class);
-		$cache->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$cache = $this->createMock(type: ICacheFactory::class);
+		$cache->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
 		$parser = new CssParserService();
 		$tokenSets = new TokenSetService(
 			setFiles: new TokenSetFiles(appManager: $appManager),
-			runtime: new TokenSetRuntime(config: $config, cacheFactory: $cache, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			runtime: new TokenSetRuntime(config: $config, cacheFactory: $cache, logger: $this->createMock(type: LoggerInterface::class)),
 			audits: new TokenSetAudits(
 				audit: new ShippedTokenSetAuditService(contrast: new ContrastService(), parser: $parser),
 				vocabularyAudit: new TokenSetVocabularyAuditService(parser: $parser)
 			)
 		);
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(type: IL10N::class);
 		$l->method('t')->willReturnArgument(0);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => match ($key === 'format') {
 			true => $format ?? $default, default => $default
 		});
@@ -272,19 +272,19 @@ final class DtcgExportControllerTest extends TestCase {
 		$dir = sys_get_temp_dir() . '/thematiq-dtcg-store-' . bin2hex(random_bytes(4));
 		mkdir($dir . '/css/tokens', 0777, true);
 		file_put_contents($dir . '/css/tokens/custom-gemeente-voorbeeld.css', ":root {\n  --nldesign-color-primary: #c8102e;\n}\n");
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('isValidTokenSet')->willReturn(true);
 		$tokenSets->method('getAvailableTokenSets')->willReturn([['id' => 'custom-gemeente-voorbeeld', 'name' => 'Gemeente Voorbeeld']]);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 		$appManager->method('getAppVersion')->willReturn('9.9.9');
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(type: IL10N::class);
 		$l->method('t')->willReturnArgument(0);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnArgument(2);
 		$controller = new DtcgExportController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			location: new TokenSetFileLocation(
 				tokenSets: $tokenSets,
 				appManager: $appManager,

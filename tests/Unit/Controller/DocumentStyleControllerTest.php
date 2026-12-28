@@ -81,12 +81,12 @@ final class DocumentStyleControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->style = $this->createMock(originalClassName: DocumentStyleService::class);
+		$this->style = $this->createMock(type: DocumentStyleService::class);
 		$this->style->method('forUser')->willReturnCallback(fn (?string $uid): array => ['for' => $uid]);
-		$this->assets = $this->createMock(originalClassName: DocumentAssetServiceInterface::class);
+		$this->assets = $this->createMock(type: DocumentAssetServiceInterface::class);
 		$this->assets->method('getFooterLine')->willReturn('Zuiddrecht');
 		$this->assets->method('getAssets')->willReturn(['logo' => ['mime' => 'image/png']]);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->request = $this->createMock(type: IRequest::class);
 	}//end setUp()
 
 	/**
@@ -108,15 +108,15 @@ final class DocumentStyleControllerTest extends TestCase {
 	 * @return DocumentStyleController
 	 */
 	private function controller(?string $uid = 'anna'): DocumentStyleController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text): string => 'T:' . $text);
 
 		return new DocumentStyleController(

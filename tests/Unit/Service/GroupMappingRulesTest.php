@@ -44,11 +44,11 @@ class GroupMappingRulesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnconfirmedRestrictedSetIsRefused(): void {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('groupExists')->willReturn(true);
-		$gate = $this->createMock(originalClassName: RestrictedSetGate::class);
+		$gate = $this->createMock(type: RestrictedSetGate::class);
 		$gate->expects($this->once())->method('refuses')->with('rijkshuisstijl', 'nldesign')->willReturn(true);
-		$tokenSets = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('isValidTokenSet')->willReturn(true);
 		$tokenSets->method('licenceGate')->willReturn($gate);
 		$asked = [];
@@ -80,8 +80,8 @@ class GroupMappingRulesTest extends TestCase {
 	 */
 	public function testUnmappedNamesTheEntry(): void {
 		$rules = new GroupMappingRules(
-			groups: $this->createMock(originalClassName: IGroupManager::class),
-			tokenSets: $this->createMock(originalClassName: TokenSetService::class)
+			groups: $this->createMock(type: IGroupManager::class),
+			tokenSets: $this->createMock(type: TokenSetService::class)
 		);
 		$entry = ['group' => 'ghost'];
 

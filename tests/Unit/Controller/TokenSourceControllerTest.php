@@ -61,7 +61,7 @@ final class TokenSourceControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->imports = $this->createMock(originalClassName: MultiBrandImportService::class);
+		$this->imports = $this->createMock(type: MultiBrandImportService::class);
 	}//end setUp()
 
 	/**
@@ -84,10 +84,10 @@ final class TokenSourceControllerTest extends TestCase {
 	 * @return TokenSourceController
 	 */
 	private function controller(?array $file = null, string $content = ''): TokenSourceController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getUploadedFile')->with('file')->willReturn($file);
 		$request->method('getParam')->with('content', '')->willReturn($content);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text): string => 'T:' . $text);
 
 		return new TokenSourceController(appName: 'thematiq', request: $request, imports: $this->imports, l: $l10n);
@@ -102,7 +102,7 @@ final class TokenSourceControllerTest extends TestCase {
 		$this->imports->method('records')->willReturn([]);
 		$this->assertSame(expected: '{"sources":{}}', actual: json_encode(value: $this->controller()->list()->getData()));
 
-		$imports = $this->createMock(originalClassName: MultiBrandImportService::class);
+		$imports = $this->createMock(type: MultiBrandImportService::class);
 		$imports->method('records')->willReturn(['src1' => ['brands' => ['a']]]);
 		$this->imports = $imports;
 		$data = $this->controller()->list()->getData();

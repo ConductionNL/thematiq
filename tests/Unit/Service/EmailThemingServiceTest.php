@@ -27,6 +27,7 @@ use OCP\HintException;
 use OCP\IConfig;
 use OCP\ITempManager;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -76,10 +77,10 @@ class EmailThemingServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->config = $this->createMock(originalClassName: IConfig::class);
-		$this->tokenSetService = $this->createMock(originalClassName: TokenSetService::class);
-		$this->previewService = $this->createMock(originalClassName: TokenSetPreviewService::class);
-		$this->urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$this->config = $this->createMock(type: IConfig::class);
+		$this->tokenSetService = $this->createMock(type: TokenSetService::class);
+		$this->previewService = $this->createMock(type: TokenSetPreviewService::class);
+		$this->urlGenerator = $this->createMock(type: IURLGenerator::class);
 
 		$this->service = new EmailThemingService(
 			config: $this->config,
@@ -102,7 +103,7 @@ class EmailThemingServiceTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => (['token_set' => 'custom-a'][$key] ?? $default)
 		);
 		$this->tokenSetService->method('getAvailableTokenSets')->willReturn([['id' => 'custom-a', 'theming' => ['logo' => $logo]]]);
-		$locator = $this->createMock(originalClassName: RuntimeFileLocator::class);
+		$locator = $this->createMock(type: RuntimeFileLocator::class);
 		$locator->method('read')->willReturnCallback(static fn (string $name): ?string => ($files[$name] ?? null));
 		$locator->method('contentType')->willReturn('image/svg+xml');
 
@@ -132,9 +133,8 @@ class EmailThemingServiceTest extends TestCase {
 	 * @param mixed $logo The stored path.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedLogoPaths
 	 */
+	#[DataProvider('refusedLogoPaths')]
 	public function testAStoredPathOutsideTheImagesIsNotRead(mixed $logo): void {
 		$files = [
 			'config/img/a.svg' => 'secret',
@@ -173,22 +173,21 @@ class EmailThemingServiceTest extends TestCase {
 	 * @param string $logo The stored path.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider climbingLogoPaths
 	 */
+	#[DataProvider('climbingLogoPaths')]
 	public function testAStoredPathCannotClimbOutOfTheImages(string $logo): void {
 		$appPath = sys_get_temp_dir() . '/thematiq-mail-logo-' . bin2hex(random_bytes(4));
 		mkdir($appPath . '/img/logos', 0777, true);
 		mkdir($appPath . '/config');
 		file_put_contents($appPath . '/config/config.svg', 'secret');
 		file_put_contents($appPath . '/img/logos/own.svg', '<svg/>');
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($appPath);
 		$locator = new RuntimeFileLocator(
 			appManager: $appManager,
 			store: new DirectoryRuntimeFileStore(root: $appPath . '/store'),
 			urlGenerator: $this->urlGenerator,
-			tempManager: $this->createMock(originalClassName: ITempManager::class)
+			tempManager: $this->createMock(type: ITempManager::class)
 		);
 		$this->config->method('getAppValue')->willReturn('custom-a');
 		$this->tokenSetService->method('getAvailableTokenSets')->willReturn([['id' => 'custom-a', 'theming' => ['logo' => $logo]]]);
@@ -244,7 +243,7 @@ class EmailThemingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStockThemeHasNoEmbeddedLogo(): void {
-		$locator = $this->createMock(originalClassName: RuntimeFileLocator::class);
+		$locator = $this->createMock(type: RuntimeFileLocator::class);
 		$locator->expects($this->never())->method('read');
 		$this->config->method('getAppValue')->willReturn('nextcloud');
 		$this->tokenSetService->method('getAvailableTokenSets')->willReturn([['id' => 'nextcloud', 'theming' => ['logo' => 'img/a.svg']]]);
@@ -543,7 +542,7 @@ class EmailThemingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLogoAddressPerKind(): void {
-		$files = $this->createMock(originalClassName: RuntimeFileLocator::class);
+		$files = $this->createMock(type: RuntimeFileLocator::class);
 		$files->method('isShipped')->willReturnCallback(static fn (string $name): bool => str_starts_with($name, 'img/'));
 		$files->method('url')->willReturnCallback(static fn (string $name): ?string => ($name === 'custom/logo.svg' ? '/apps/thematiq/runtime/logo.svg' : null));
 		$cases = [

@@ -95,7 +95,7 @@ class SetFileReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUploadedFileFingerprintHashesTheStoredContent(): void {
-		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store = $this->createMock(type: RuntimeFileStore::class);
 		$store->method('read')->with('css/tokens/custom-acme.css')->willReturn(':root { --a: #000; }');
 
 		$this->assertSame(

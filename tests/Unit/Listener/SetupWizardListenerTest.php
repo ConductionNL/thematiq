@@ -74,11 +74,11 @@ class SetupWizardListenerTest extends TestCase {
 	 * @return SetupAudience The audience.
 	 */
 	private function audience(bool $isAdmin, bool $loggedIn): SetupAudience {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('someone');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn([null, $user][(int)$loggedIn]);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($isAdmin);
 
 		return new SetupAudience(userSession: $session, groupManager: $groups);
@@ -95,7 +95,7 @@ class SetupWizardListenerTest extends TestCase {
 	 * @return void
 	 */
 	private function fire(string $renderAs, bool $isAdmin, bool $due, bool $loggedIn = true): void {
-		$status = $this->createMock(originalClassName: SetupStatusService::class);
+		$status = $this->createMock(type: SetupStatusService::class);
 		if ($this->dueFails !== null) {
 			$status->method('isDue')->willThrowException($this->dueFails);
 		} else {
@@ -103,14 +103,14 @@ class SetupWizardListenerTest extends TestCase {
 		}
 
 		$status->method('status')->willReturn(['completed' => false]);
-		$state = $this->createMock(originalClassName: IInitialState::class);
+		$state = $this->createMock(type: IInitialState::class);
 		$state->method('provideInitialState')->willReturnCallback(
 			function (string $key, $data): void {
 				$this->states[$key] = $data;
 			}
 		);
 
-		$listener = new class($status, $this->audience(isAdmin: $isAdmin, loggedIn: $loggedIn), $state, ($this->logger ?? $this->createMock(originalClassName: LoggerInterface::class)), $this) extends SetupWizardListener {
+		$listener = new class($status, $this->audience(isAdmin: $isAdmin, loggedIn: $loggedIn), $state, ($this->logger ?? $this->createMock(type: LoggerInterface::class)), $this) extends SetupWizardListener {
 			/**
 			 * The test, which records the loaders.
 			 *
@@ -224,7 +224,7 @@ class SetupWizardListenerTest extends TestCase {
 	 */
 	public function testAFailureIsLoggedNotThrown(): void {
 		$this->dueFails = new \RuntimeException('config gone');
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->logger->expects($this->once())->method('warning')
 			->with('thematiq: the first-time setup was not offered: {message}', ['app' => 'thematiq', 'message' => 'config gone']);
 
