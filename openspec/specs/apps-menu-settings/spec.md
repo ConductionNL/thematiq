@@ -18,6 +18,7 @@ these settings (user value `app_menu_order`) MUST still be read while `menu.orde
 effective settings MUST be in the `thematiq/app-menu` initial state as `settings`, `order` and `pins`.
 
 #### Scenario: A person's pins win, the theming is the administrator's
+@e2e exclude covered by tests/Unit/Service/AppMenuSettingsTest.php::testThePersonsOwnKeysWinAndTheirAppsFollowTheAdministrators (phpunit: with three columns, square items and Files pinned by the administrator, Anna who pinned Deck gets three columns, square items and Deck, and Bob gets Files)
 - GIVEN an administrator set 3 columns, square items and Files pinned for everyone
 - AND Anna pinned Deck for herself
 - THEN Anna's menu MUST have 3 columns, square items and Deck pinned
@@ -225,6 +226,7 @@ Boards: AppMenuQuickActions, AppMenuConfiguration, MlInbox, ClWeek, TbBoard.
 - AND the templates API MUST NOT be asked
 
 #### Scenario: A person's switch wins over the administrator's default
+@e2e exclude covered in part by tests/Unit/Service/AppMenuSettingsTest.php::testAPersonsCreateSwitchesWinOverTheAdministrators (phpunit: with the administrator's create switches off, Anna's own on wins and Bob's stays off); that the Quick add button is drawn on every page for Anna is not asserted there
 - GIVEN the administrator switched the Create button off for everyone
 - AND Anna switched it on for herself in Menu settings
 - THEN Anna MUST get the Quick add button on every page and Bob MUST NOT
@@ -658,7 +660,7 @@ for `pinned` the person's own MUST be cut so the total stays at most 5. The pins
 and answer with the effective pins.
 
 #### Scenario: The administrator's pins stay
-@e2e exclude covered by tests/Unit/Service/AppMenuPolicyTest.php::testTheAdministratorsPinsStay (phpunit)
+@e2e exclude covered by tests/Unit/Service/AppMenuPolicyTest.php::testTheAdministratorsPinsStay (phpunit: with Intranet, Mail and Calendar pinned and additive, Anna sending Deck and Mail stores only Deck, her menu pins Intranet, Mail, Calendar, Deck and Bob's keeps the administrator's three)
 - GIVEN an administrator pinned Intranet, Mail and Calendar and made `pinned` additive
 - AND Anna sends the pins Deck, Mail
 - THEN Anna's stored pins MUST be Deck
