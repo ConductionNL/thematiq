@@ -48,7 +48,10 @@ const withoutComments = (css) => css.replace(/\/\*[\s\S]*?\*\/[ \t]*\r?\n?/g, ''
  */
 const weigh = (css) => {
 	const content = Buffer.from(withoutComments(css), 'utf8')
-	return { raw: content.length, gzipped: zlib.gzipSync(content, { level: 9 }).length }
+	return {
+		raw: content.length,
+		gzipped: zlib.gzipSync(content, { level: 9 }).length,
+	}
 }
 
 const setOf = (id) => {
@@ -139,7 +142,7 @@ describe('the layout CSS a page pays under Zuiddrecht', () => {
 		['Calendar', 'calendar'],
 		['Deck', 'deck'],
 		['a page without an app', null],
-	])("%s stays under the budget, raw and gzipped", (label, app) => {
+	])('%s stays under the budget, raw and gzipped', (label, app) => {
 		let raw = 0
 		let gzipped = 0
 		for (const file of sheetsFor(zuiddrecht.layout, app)) {
@@ -170,7 +173,7 @@ describe('the layout CSS a page pays under La Frankendesk', () => {
 		['Files', 'files'],
 		['Mail', 'mail'],
 		['a page without an app', null],
-	])("%s stays under the budget, raw and gzipped", (label, app) => {
+	])('%s stays under the budget, raw and gzipped', (label, app) => {
 		let raw = 0
 		let gzipped = 0
 		for (const file of sheetsFor(frankendesk.layout, app)) {
@@ -188,7 +191,10 @@ describe('the layout CSS a page pays under La Frankendesk', () => {
 describe('what the budget measures', () => {
 	it('does not change when a sheet gains a comment and no rule', () => {
 		const css = '.a { color: red; }\n.b { margin: 0; }\n'
-		const commented = '/* Why a is red,\n   over several lines. */\n' + css + '/* and a closing note */\n'
+		const commented =
+			'/* Why a is red,\n   over several lines. */\n'
+			+ css
+			+ '/* and a closing note */\n'
 
 		expect(weigh(commented)).toEqual(weigh(css))
 	})
@@ -205,6 +211,8 @@ describe('what the budget measures', () => {
 	it('still counts a rule that is added', () => {
 		const css = '.a { color: red; }\n'
 
-		expect(weigh(css + '.c { padding: 1px; }\n').raw).toBeGreaterThan(weigh(css).raw)
+		expect(weigh(css + '.c { padding: 1px; }\n').raw).toBeGreaterThan(
+			weigh(css).raw,
+		)
 	})
 })
