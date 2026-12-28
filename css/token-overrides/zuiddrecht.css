@@ -485,23 +485,14 @@ body:not(#body-login) {
 /* The settings foldout the library puts above the footer entries
  * (`nav.footer: ["settings", …]`): drawn as one of those entries, 40px,
  * regular weight, its icon where the entries carry theirs, 2px above the
- * next entry as in one list. */
-:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] {
-	margin: 0 !important;
-	padding: 0 !important;
-}
-
+ * next entry as in one list. `--thematiq-nav-footer-sized: 1` draws the row,
+ * the label and the pull-up; this file keeps the corner and the icon. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	[data-testid='cn-nav-settings']
 	> div
 	> .button-vue {
-	height: 40px !important;
-	min-height: 40px;
-	border: 0 !important;
-	padding: 0 10px !important;
 	border-radius: var(--border-radius-element, 8px);
-	color: var(--color-main-text) !important;
 }
 
 :is(#content, #content-vue)
@@ -511,24 +502,6 @@ body:not(#body-login) {
 	> .button-vue
 	.button-vue__icon {
 	height: 40px;
-}
-
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div
-	> .button-vue
-	.button-vue__text {
-	margin: 0;
-	padding: 0;
-	font-size: 15px;
-	font-weight: 400 !important;
-}
-
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__footer-list--after-settings {
-	margin-top: -18px;
 }
 
 /* The Team files list (board LpDepartment, zuiddrecht, measured 5 Dec 2026 on

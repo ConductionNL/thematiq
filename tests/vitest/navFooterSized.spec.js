@@ -22,7 +22,38 @@ describe('navigation footer entries', () => {
 		expect(SHEET).toContain('var(--thematiq-nav-footer-row, 40px)')
 	})
 
+	it('the flag also draws the settings foldout as one of the entries', () => {
+		const block = SHEET.replace(/\/\*[\s\S]*?\*\//g, '').match(
+			/@container style\(--thematiq-nav-footer-sized: 1\) \{([\s\S]*?\n)\}/,
+		)
+		expect(block).not.toBeNull()
+		expect(block[1]).toMatch(
+			/\[data-testid='cn-nav-settings'\]\s*>\s*div\s*>\s*\.button-vue \{[^}]*height: var\(--thematiq-nav-footer-row, 40px\) !important;[^}]*padding: 0 10px !important;/,
+		)
+		expect(block[1]).toMatch(
+			/\.button-vue__text \{[^}]*font-size: var\(--thematiq-nav-footer-font-size, 15px\);[^}]*font-weight: 400 !important;/,
+		)
+		expect(block[1]).toMatch(
+			/\.cn-app-nav__footer-list--after-settings \{\s*margin-top: -18px;/,
+		)
+	})
+
 	for (const set of ['baarn', 'zuiddrecht']) {
+		it(`${set} keeps only its corner and icon on the settings foldout`, () => {
+			const css = read(`css/token-overrides/${set}.css`).replace(
+				/\/\*[\s\S]*?\*\//g,
+				'',
+			)
+			const rules = css.match(/[^{}]*cn-nav-settings[^{}]*\{[^}]*\}/g) || []
+			const moved = rules.filter((r) =>
+				/(^|\s)(min-height|border|padding|color|font-size|font-weight|margin)\s*:/.test(
+					r.split('{')[1],
+				),
+			)
+			expect(moved).toEqual([])
+			expect(css).not.toContain('.cn-app-nav__footer-list--after-settings')
+		})
+
 		it(`${set} opts in and keeps no footer-list rule of its own`, () => {
 			const css = read(`css/token-overrides/${set}.css`)
 			expect(css).toContain('--thematiq-nav-footer-sized: 1')

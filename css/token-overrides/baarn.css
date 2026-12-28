@@ -349,24 +349,15 @@ body:not(#body-login) {
 	padding: 16px;
 }
 
-/* The settings foldout above the footer entries, drawn as one of them:
-   40px, square, its 20px icon 10px in, the label 42px into the row. */
-:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] {
-	margin: 0 !important;
-	padding: 0 !important;
-}
-
+/* The settings foldout above the footer entries, drawn as one of them
+   (`--thematiq-nav-footer-sized: 1` draws the row and the label): square,
+   its 20px icon. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	[data-testid='cn-nav-settings']
 	> div
 	> .button-vue {
-	height: 40px !important;
-	min-height: 40px;
-	border: 0 !important;
-	padding: 0 10px !important;
 	border-radius: 0 !important;
-	color: var(--color-main-text) !important;
 }
 
 :is(#content, #content-vue)
@@ -376,24 +367,6 @@ body:not(#body-login) {
 	> .button-vue
 	.button-vue__icon {
 	height: 20px !important;
-}
-
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div
-	> .button-vue
-	.button-vue__text {
-	margin: 0;
-	padding: 0;
-	font-size: 15px;
-	font-weight: 400 !important;
-}
-
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__footer-list--after-settings {
-	margin-top: -18px;
 }
 
 /* 5. THE APPS MENU (board AppMenu with ds=baarn, measured 4 Dec 2026 in
