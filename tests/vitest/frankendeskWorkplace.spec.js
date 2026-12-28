@@ -127,6 +127,7 @@ describe('La Frankendesk wears its boards', () => {
 			header_style: 'hairline',
 			page_watermark: '1',
 			navigation_entry_style: 'flat',
+			surface_corners: 'square',
 		})
 	})
 
@@ -1602,7 +1603,8 @@ describe('the La Frankendesk start-page table card', () => {
 describe('the La Frankendesk square surfaces', () => {
 	it('draws cards, panels, tabs and containers square and leaves dialogs and controls alone', () => {
 		const found = {}
-		CSS.walkRules((rule) => {
+		// This set adds nothing of its own: the shared square sheet (surface_corners: square) draws it.
+		postcss.parse(read('css/surface-corners-square.css')).walkRules((rule) => {
 			if (rule.selector === 'body') {
 				rule.walkDecls((decl) => {
 					found[decl.prop] = decl.important
