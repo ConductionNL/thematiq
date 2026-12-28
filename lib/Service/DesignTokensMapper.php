@@ -590,22 +590,21 @@ class DesignTokensMapper {
 		}
 
 		$token->mapping->declarations[$target] = $result['value'];
-		$this->recordAdapted(path: $path, target: $target, result: $result);
+		$this->recordAdapted(where: ['path' => $path, 'target' => $target], result: $result);
 		$this->maybeWarnDeprecated(token: $token, target: $target);
 	}//end assignSingleTarget()
 
 	/**
 	 * Remember that the serializer adapted a value, with what it changed.
 	 *
-	 * @param string $path The token path.
-	 * @param string $target The `--nldesign-*` target it was assigned to.
+	 * @param array{path: string, target: string} $where The token path and the `--nldesign-*` target it was assigned to.
 	 * @param array{ok: bool, value?: string, reason?: string, detail?: string, adapted?: array<string, mixed>} $result The serializer result.
 	 *
 	 * @return void
 	 */
-	private function recordAdapted(string $path, string $target, array $result): void {
+	private function recordAdapted(array $where, array $result): void {
 		if (isset($result['adapted']) === true) {
-			$this->adapted[] = ['path' => $path, 'target' => $target, 'value' => $result['value']] + $result['adapted'];
+			$this->adapted[] = $where + ['value' => $result['value']] + $result['adapted'];
 		}
 	}//end recordAdapted()
 

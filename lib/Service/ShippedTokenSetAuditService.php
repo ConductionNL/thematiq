@@ -678,31 +678,16 @@ class ShippedTokenSetAuditService implements ShippedTokenSetAuditServiceInterfac
 			return null;
 		}
 
-		return $this->renderedRatio(
+		$ratio = $this->contrast->measure(
 			foreground: $fgValue,
 			background: $bgValue,
 			page: ($declarations['--nldesign-color-background'] ?? null)
 		);
-	}//end pairRatio()
-
-	/**
-	 * The contrast ratio of two colours as it renders, rounded to two decimals.
-	 *
-	 * A translucent colour is blended over the page first.
-	 *
-	 * @param string      $foreground The foreground colour.
-	 * @param string      $background The background colour.
-	 * @param string|null $page       The page colour a translucent colour is blended over.
-	 *
-	 * @return float|null The ratio, or null when it cannot be measured.
-	 */
-	private function renderedRatio(string $foreground, string $background, ?string $page): ?float {
-		$ratio = $this->contrast->measure(foreground: $foreground, background: $background, page: $page);
 		if ($ratio === null) {
 			return null;
 		}
 
 		return round($ratio, 2);
-	}//end renderedRatio()
+	}//end pairRatio()
 
 }//end class
