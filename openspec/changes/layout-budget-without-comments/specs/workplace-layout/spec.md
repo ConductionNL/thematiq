@@ -1,6 +1,6 @@
 ## MODIFIED Requirements
 
-### Requirement: No page pays more layout CSS than the budget allows (REQ-TQSS-007)
+### Requirement: No page pays more layout CSS than Mail paid (REQ-TQSS-007)
 For every page, the stylesheets `LayoutStylesheets` gives it under the Zuiddrecht and La Frankendesk sets MUST together weigh no more than 76,165 bytes, and 13,777 bytes gzipped at level 9, measured with their comments stripped. Adding a comment to a sheet MUST NOT change the measured weight. This holds for Files, Mail, Calendar, Deck and a page without an open app.
 
 #### Scenario: Deck under the cap

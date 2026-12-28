@@ -829,7 +829,7 @@ and run an app's redraw only on that app's page (`#content.app-<app>` or `#conte
 - AND a rule that names `.app-navigation-caption` MUST be part of the account fold: on a Mail page, it MUST
   use the caption only to tell one account's rows from the next and MUST set nothing but `order` or `display`
 
-### Requirement: No page pays more layout CSS than the budget allows (REQ-TQSS-007)
+### Requirement: No page pays more layout CSS than Mail paid (REQ-TQSS-007)
 For every page, the stylesheets `LayoutStylesheets` gives it under the Zuiddrecht and La Frankendesk sets MUST together
 weigh no more than 76,165 bytes, and 13,777 bytes gzipped at level 9, measured with their comments stripped. Adding a
 comment to a sheet MUST NOT change the measured weight. This holds for Files, Mail, Calendar, Deck and a page without an
