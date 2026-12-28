@@ -507,6 +507,16 @@ describe('mergeEntry', () => {
 		expect(manifest[0].licence.holder).toBe('Gemeente Epe')
 	})
 
+	it('records the commit SHA it was given as the upstream ref, and none without one', () => {
+		const withSha = [epe()]
+		mergeEntry(withSha, { theming: {} }, { slug: 'epe' }, 'abc123')
+		expect(withSha[0].upstreamRef).toBe('abc123')
+
+		const withoutSha = [epe()]
+		mergeEntry(withoutSha, { theming: {} }, { slug: 'epe' }, null)
+		expect(withoutSha[0].upstreamRef).toBeUndefined()
+	})
+
 	it('leaves the licence alone when the run knows no version', () => {
 		const manifest = [epe()]
 		mergeEntry(
