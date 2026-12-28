@@ -86,6 +86,16 @@ describe('Office EU item shape', () => {
 		})
 	})
 
+	it('keeps the Talk status element unmasked and shapes only its ::before', () => {
+		const own = override.match(
+			/\.app-spreed \.avatardiv__user-status:not\(#x\)\s*\{([^}]*)\}/,
+		)
+		expect(own).not.toBeNull()
+		expect(own[1]).toContain('mask-image: none')
+		expect(own[1]).not.toContain('var(--thematiq-item-shape-mask)')
+		expect(flat).toContain('.app-spreed .avatardiv__user-status::before')
+	})
+
 	it('names the three shape tokens', () => {
 		expect(override).toMatch(/--thematiq-item-shape:\s*label;/)
 		expect(override).toMatch(/--thematiq-item-shape-radius:\s*12\.5%;/)
