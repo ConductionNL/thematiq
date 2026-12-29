@@ -37,8 +37,8 @@ class SetOrderTest extends TestCase {
 	public function testListedIdsFollowTheOrder(): void {
 		$order = new SetOrder(order: ['b', 'a']);
 
-		$this->assertLessThan(expected: 0, actual: $order->compare(first: 'b', second: 'a'));
-		$this->assertGreaterThan(expected: 0, actual: $order->compare(first: 'a', second: 'b'));
+		$this->assertLessThan(maximum: 0, actual: $order->compare(first: 'b', second: 'a'));
+		$this->assertGreaterThan(minimum: 0, actual: $order->compare(first: 'a', second: 'b'));
 		$this->assertSame(expected: 0, actual: $order->compare(first: 'a', second: 'a'));
 	}//end testListedIdsFollowTheOrder()
 
@@ -62,8 +62,8 @@ class SetOrderTest extends TestCase {
 	public function testUnlistedIdsSortByName(): void {
 		$order = new SetOrder(order: []);
 
-		$this->assertLessThan(expected: 0, actual: $order->compare(first: 'a', second: 'b'));
-		$this->assertGreaterThan(expected: 0, actual: $order->compare(first: 'b', second: 'a'));
+		$this->assertLessThan(maximum: 0, actual: $order->compare(first: 'a', second: 'b'));
+		$this->assertGreaterThan(minimum: 0, actual: $order->compare(first: 'b', second: 'a'));
 	}//end testUnlistedIdsSortByName()
 
 	/**
