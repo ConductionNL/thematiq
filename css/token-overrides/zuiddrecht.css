@@ -62,6 +62,7 @@
  * this sheet). A literal here would only overrule an administrator who picks
  * another width or the plain entry. */
 :root {
+	--thematiq-nav-settings-entry: 1;
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
@@ -470,11 +471,6 @@ body:not(#body-login) {
  * (`nav.footer: ["settings", …]`): drawn as one of those entries, 40px,
  * regular weight, its icon where the entries carry theirs, 2px above the
  * next entry as in one list. */
-:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] {
-	margin: 0 !important;
-	padding: 0 !important;
-}
-
 :is(#content, #content-vue)
 	#app-navigation-vue
 	[data-testid='cn-nav-settings']
@@ -497,17 +493,6 @@ body:not(#body-login) {
 	height: 40px;
 }
 
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div
-	> .button-vue
-	.button-vue__text {
-	margin: 0;
-	padding: 0;
-	font-size: 15px;
-	font-weight: 400 !important;
-}
 
 :is(#content, #content-vue)
 	#app-navigation-vue

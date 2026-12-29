@@ -131,6 +131,7 @@
    only, so no other set changes. */
 :root {
 	--thematiq-nav-end-rule: 1;
+	--thematiq-nav-settings-entry: 1;
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
@@ -320,11 +321,6 @@ body:not(#body-login) {
 
 /* The settings foldout above the footer entries, drawn as one of them:
    40px, square, its 20px icon 10px in, the label 42px into the row. */
-:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] {
-	margin: 0 !important;
-	padding: 0 !important;
-}
-
 :is(#content, #content-vue)
 	#app-navigation-vue
 	[data-testid='cn-nav-settings']
@@ -347,17 +343,6 @@ body:not(#body-login) {
 	height: 20px !important;
 }
 
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div
-	> .button-vue
-	.button-vue__text {
-	margin: 0;
-	padding: 0;
-	font-size: 15px;
-	font-weight: 400 !important;
-}
 
 :is(#content, #content-vue)
 	#app-navigation-vue
