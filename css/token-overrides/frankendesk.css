@@ -158,6 +158,8 @@
 	--thematiq-nav-font-size: 15px;
 	--thematiq-nav-gap: 12px;
 	--thematiq-nav-gap-fixed: 1;
+	--thematiq-nav-primary-inset: 1;
+	--thematiq-nav-primary-pad: 20px 14px 14px;
 	--frankendesk-workplace-ground: #f6f6f6;
 	--thematiq-page-watermark-image: url('../img/illustrations/europe_opensource-tone.svg');
 	--thematiq-page-watermark-width: 440px;
@@ -868,12 +870,6 @@
  * sides, the button 20px from its top and 22px above the first row; rows
  * follow each other with only their own 2px (no list gap); a caption's words
  * start 10px into the row column, level with the rows' icons. */
-:root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__primary-action {
-	box-sizing: border-box;
-	width: 100%;
-	padding: 20px 14px 14px !important;
-}
-
 :root
 	:is(#content, #content-vue)
 	#app-navigation-vue
