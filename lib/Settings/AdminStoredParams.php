@@ -20,8 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Settings;
 
-use OCA\Thematiq\AppInfo\Application;
 use OCA\Thematiq\Kernel\Contracts\AppIdentity;
+use OCA\Thematiq\Kernel\Contracts\EnvironmentConfig;
 use OCP\IConfig;
 
 /**
@@ -178,8 +178,8 @@ final class AdminStoredParams {
 	 */
 	public function environment(): array {
 		return [
-			'environment' => strtolower(trim($this->config->getSystemValueString(Application::ENVIRONMENT_CONFIG_KEY, ''))),
-			'environmentCommand' => Application::ENVIRONMENT_OCC_COMMAND,
+			'environment' => strtolower(trim($this->config->getSystemValueString(EnvironmentConfig::CONFIG_KEY, ''))),
+			'environmentCommand' => EnvironmentConfig::OCC_SET_COMMAND,
 		];
 	}//end environment()
 }//end class
