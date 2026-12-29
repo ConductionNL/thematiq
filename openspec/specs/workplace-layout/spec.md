@@ -234,6 +234,7 @@ regular-weight muted label. The dashboard's panel row MUST stay
 transparent.
 
 #### Scenario: The bar, the grid button and the search field
+@e2e exclude covered by tests/vitest/workplaceTopBar.spec.js::'sets the bar to 68px', 'makes the grid button a 40px square through --button-size' and 'makes the search field a 44px pill with a control border and a muted regular label' (vitest): the scenario reads the stylesheet's rules, which a browser test cannot see more precisely
 - GIVEN `css/workplace-layout.css`
 - WHEN the top bar rules are read
 - THEN the body MUST set `--header-height` to 68px, the grid button MUST be 40px square and the search field MUST be a 44px pill with a control border and a muted regular label
