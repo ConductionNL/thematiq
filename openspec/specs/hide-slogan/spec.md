@@ -17,12 +17,14 @@ Dutch government organizations typically need to present a clean, branded login 
 The hide slogan setting MUST be stored in Nextcloud's `IConfig` as a string value with clear on/off semantics.
 
 #### Scenario: Setting stored as enabled
+@e2e exclude the endpoint writes an IConfig row a browser cannot read; PHPUnit tests/Unit/Controller/SettingsControllerEndpointsTest.php::testATogglePersistsTheOnValue asserts the endpoint stores '1' under hide_slogan and echoes hideSlogan true (seen failing when the stored value was inverted)
 - GIVEN the admin enables the hide slogan feature
 - WHEN `POST /apps/nldesign/settings/slogan` is called with `hideSlogan=true`
 - THEN `IConfig::setAppValue('nldesign', 'hide_slogan', '1')` MUST be called
 - AND the response MUST be JSON with `{"status": "ok", "hideSlogan": true}`
 
 #### Scenario: Setting stored as disabled
+@e2e exclude the endpoint writes an IConfig row a browser cannot read; PHPUnit tests/Unit/Controller/SettingsControllerEndpointsTest.php::testATogglePersistsEchoesAndAuditsThePreviousValue asserts the endpoint stores '0' under hide_slogan and echoes hideSlogan false (seen failing when the stored value was inverted)
 - GIVEN the admin disables the hide slogan feature
 - WHEN `POST /apps/nldesign/settings/slogan` is called with `hideSlogan=false`
 - THEN `IConfig::setAppValue('nldesign', 'hide_slogan', '0')` MUST be called
