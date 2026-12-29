@@ -1,7 +1,6 @@
 {
 	"baarn": [
 		":is(#content, #content-vue) #app-navigation-vue",
-		":is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link",
 		":is(#content, #content-vue) #app-navigation-vue .app-navigation-entry.active :is( .app-navigation-entry-link, .app-navigation-entry__name, .app-navigation-entry-icon )",
 		":is(#content, #content-vue) #app-navigation-vue .app-navigation-entry:not(.active):hover",
 		":is(#content, #content-vue) #app-navigation-vue .cn-app-nav__card",
@@ -18,7 +17,6 @@
 		":is(#content, #content-vue) .app-navigation:has(#app-navigation-vue)",
 		":root #launchpad-app .lp-more-menu__trigger .button-vue__text",
 		":root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name",
-		":root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-wrapper :is(.app-navigation-entry-link, .app-navigation-entry__name)",
 		":root :is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-list, .app-navigation__body) .app-navigation-entry-wrapper",
 		":root :is(#content, #content-vue) #app-navigation-vue :is(.app-navigation-list, .app-navigation__body) :is(.app-navigation-entry, .app-navigation-entry-link)",
 		":root body:not(#body-login) #header #notifications .header-menu__trigger:has(.notification__dot)::after",

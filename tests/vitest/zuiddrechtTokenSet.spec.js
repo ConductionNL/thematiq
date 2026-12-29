@@ -316,6 +316,7 @@ describe('zuiddrecht: the manifest entry', () => {
 			brand_stripe_placement: 'login',
 			header_style: 'workplace',
 			navigation_entry_style: 'flat',
+			surface_corners: 'square',
 		})
 	})
 })
@@ -602,9 +603,12 @@ describe('zuiddrecht: what the layout options carry, and the day-close link', ()
 describe('zuiddrecht: square surfaces (every demo style, 5 Dec 2026)', () => {
 	it('draws cards, panels, tabs and containers square and leaves dialogs and controls alone', () => {
 		const found = {}
-		postcss
-			.parse(read('css/token-overrides/zuiddrecht.css'))
-			.walkRules((rule) => {
+		// The shared square sheet (surface_corners: square) plus the set's own values.
+		for (const file of [
+			'css/surface-corners-square.css',
+			'css/token-overrides/zuiddrecht.css',
+		]) {
+			postcss.parse(read(file)).walkRules((rule) => {
 				if (rule.selector === 'body') {
 					rule.walkDecls((decl) => {
 						found[decl.prop] = decl.important
@@ -613,6 +617,7 @@ describe('zuiddrecht: square surfaces (every demo style, 5 Dec 2026)', () => {
 					})
 				}
 			})
+		}
 		expect(found).toMatchObject({
 			'--cn-surface-radius': '0px',
 			'--cn-tab-radius': '0px',

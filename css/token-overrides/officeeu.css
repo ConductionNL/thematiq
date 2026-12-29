@@ -1238,6 +1238,7 @@ body#body-login .input-field__input:focus-visible,
 /* The share searches carry the 18px magnify glyph at 12px (FilesSharing). */
 #tab-sharing .sharing-search {
 	position: relative;
+	margin-block-end: 6px;
 }
 
 #tab-sharing .sharing-search::before {
@@ -1260,6 +1261,25 @@ body#body-login .input-field__input:focus-visible,
 #tab-sharing .sharing-search .vs__search {
 	padding-inline-start: 30px;
 	font-size: 14px !important;
+}
+
+/* The share fields are plain search fields on the board (FilesSharing): a
+ * 40px box with the field edge, 8px corners and the magnify glyph, no
+ * dropdown button. Nextcloud's select adds the open and clear buttons
+ * beside the input; with them a field reads as a row of controls rather than
+ * one search field. The input still opens the result list as you type and
+ * keeps its label, so only the buttons go. */
+:is(#content, #content-vue).app-files #tab-sharing .sharing-search .vs__actions {
+	display: none !important;
+}
+
+:is(#content, #content-vue).app-files #tab-sharing .sharing-search .vs__dropdown-toggle {
+	/* Outranks the shared rule in css/workplace-apps/files.css, which sets
+	 * the edge and corner as important. */
+	height: 40px;
+	min-height: 40px !important;
+	border: 1px solid var(--officeeu-color-field) !important;
+	border-radius: 8px !important;
 }
 
 /* A person's permission as a 32px ghost, the row's details button 40px.
