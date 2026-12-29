@@ -30,7 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Kernel\Contracts\ShippedTokenSetAuditServiceInterface;
 use OCA\Thematiq\Service\AppMenuTopBarTitles;
 use OCA\Thematiq\Service\DesignSystemService;
@@ -117,13 +117,13 @@ class Capabilities implements IPublicCapability {
 	 * @spec openspec/specs/icon-packs/spec.md
 	 */
 	private function buildPayload(): array {
-		$tokenSetId = $this->config->getAppValue(appName: Application::APP_ID, key: 'token_set', default: 'nextcloud');
+		$tokenSetId = $this->config->getAppValue(appName: AppIdentity::APP_ID, key: 'token_set', default: 'nextcloud');
 		$toggles = $this->toggles();
 
 		$set = new CapabilityTokenSet(id: $tokenSetId, meta: $this->designSystemService->getTokenSetMeta(tokenSetId: $tokenSetId));
 
 		return [
-			'version' => $this->appManager->getAppVersion(appId: Application::APP_ID),
+			'version' => $this->appManager->getAppVersion(appId: AppIdentity::APP_ID),
 			'tokenSet' => $this->buildTokenSet(set: $set),
 			'designSystem' => ($set->meta['design_system'] ?? 'nldesign'),
 			'iconPacks' => $this->designSystemService->resolveActiveIconPacks(tokenSetId: $tokenSetId),
@@ -141,7 +141,7 @@ class Capabilities implements IPublicCapability {
 	 */
 	private function toggles(): array {
 		return [
-			'hideSlogan' => $this->config->getAppValue(appName: Application::APP_ID, key: 'hide_slogan', default: '0') === '1',
+			'hideSlogan' => $this->config->getAppValue(appName: AppIdentity::APP_ID, key: 'hide_slogan', default: '0') === '1',
 			// The field keeps its name and carries "Show titles in the top bar" (apps-menu-show-titles).
 			'showMenuLabels' => (new AppMenuTopBarTitles(config: $this->config))->isOn(),
 		];
@@ -207,7 +207,7 @@ class Capabilities implements IPublicCapability {
 			return new stdClass();
 		}
 
-		$logos = ['default' => $this->urlGenerator->imagePath(appName: Application::APP_ID, file: $this->imageRelative(path: $logoPath))];
+		$logos = ['default' => $this->urlGenerator->imagePath(appName: AppIdentity::APP_ID, file: $this->imageRelative(path: $logoPath))];
 
 		$emblem = $this->emblemUrl(tokenSetId: $set->id);
 		if ($emblem !== null) {
@@ -242,12 +242,12 @@ class Capabilities implements IPublicCapability {
 	 */
 	private function emblemUrl(string $tokenSetId): ?string {
 		$emblem = 'logos/' . $tokenSetId . '-emblem.svg';
-		$appPath = $this->appManager->getAppPath(appId: Application::APP_ID);
+		$appPath = $this->appManager->getAppPath(appId: AppIdentity::APP_ID);
 		if (is_file($appPath . '/img/' . $emblem) === false) {
 			return null;
 		}
 
-		return $this->urlGenerator->imagePath(appName: Application::APP_ID, file: $emblem);
+		return $this->urlGenerator->imagePath(appName: AppIdentity::APP_ID, file: $emblem);
 	}//end emblemUrl()
 
 	/**
@@ -323,7 +323,7 @@ class Capabilities implements IPublicCapability {
 			return null;
 		}
 
-		$appPath = $this->appManager->getAppPath(appId: Application::APP_ID);
+		$appPath = $this->appManager->getAppPath(appId: AppIdentity::APP_ID);
 		$files = [];
 		foreach (['css/systems/nldesign/defaults.css', 'css/public-bridge.css', 'css/tokens/' . $set->id . '.css'] as $name) {
 			$path = $appPath . '/' . $name;
@@ -333,7 +333,7 @@ class Capabilities implements IPublicCapability {
 			}
 		}
 
-		return md5((string)json_encode([$this->appManager->getAppVersion(appId: Application::APP_ID), $set->id, $set->meta, $files]));
+		return md5((string)json_encode([$this->appManager->getAppVersion(appId: AppIdentity::APP_ID), $set->id, $set->meta, $files]));
 	}//end storedLevelKey()
 
 	/**
@@ -350,7 +350,7 @@ class Capabilities implements IPublicCapability {
 			return null;
 		}
 
-		$stored = json_decode($this->config->getAppValue(appName: Application::APP_ID, key: self::WCAG_STORE_KEY, default: ''), true);
+		$stored = json_decode($this->config->getAppValue(appName: AppIdentity::APP_ID, key: self::WCAG_STORE_KEY, default: ''), true);
 		if (is_array($stored) === false || ($stored['key'] ?? null) !== $storedKey) {
 			return null;
 		}
@@ -380,7 +380,7 @@ class Capabilities implements IPublicCapability {
 
 		try {
 			$value = (string)json_encode(['key' => $storedKey, 'level' => $level]);
-			$this->config->setAppValue(appName: Application::APP_ID, key: self::WCAG_STORE_KEY, value: $value);
+			$this->config->setAppValue(appName: AppIdentity::APP_ID, key: self::WCAG_STORE_KEY, value: $value);
 		} catch (\Throwable $exception) {
 			return;
 		}
@@ -423,7 +423,7 @@ class Capabilities implements IPublicCapability {
 	 * @return array<string, bool> Whether the set passes, per level.
 	 */
 	private function auditPasses(CapabilityTokenSet $set, array $levels): array {
-		$appPath = $this->appManager->getAppPath(appId: Application::APP_ID);
+		$appPath = $this->appManager->getAppPath(appId: AppIdentity::APP_ID);
 		$theming = ($set->meta['theming'] ?? []);
 
 		$passes = [];
@@ -485,7 +485,7 @@ class Capabilities implements IPublicCapability {
 	 */
 	private function safeVersion(): string {
 		try {
-			return $this->appManager->getAppVersion(appId: Application::APP_ID);
+			return $this->appManager->getAppVersion(appId: AppIdentity::APP_ID);
 		} catch (\Throwable $exception) {
 			return 'unknown';
 		}
@@ -498,7 +498,7 @@ class Capabilities implements IPublicCapability {
 	 */
 	private function safeTokenSetId(): string {
 		try {
-			return $this->config->getAppValue(appName: Application::APP_ID, key: 'token_set', default: 'nextcloud');
+			return $this->config->getAppValue(appName: AppIdentity::APP_ID, key: 'token_set', default: 'nextcloud');
 		} catch (\Throwable $exception) {
 			return 'nextcloud';
 		}

@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -49,7 +49,7 @@ final class AppBrandRecords {
 	 * @spec openspec/specs/per-app-theming/spec.md
 	 */
 	public function all(): array {
-		$raw = json_decode((string)$this->config->getAppValue(Application::APP_ID, AppBrandService::CONFIG_KEY, '{}'), true);
+		$raw = json_decode((string)$this->config->getAppValue(AppIdentity::APP_ID, AppBrandService::CONFIG_KEY, '{}'), true);
 		if (is_array($raw) === false) {
 			return [];
 		}
@@ -94,7 +94,7 @@ final class AppBrandRecords {
 	 * @spec openspec/specs/per-app-theming/spec.md
 	 */
 	public function save(array $brands): void {
-		$this->config->setAppValue(Application::APP_ID, AppBrandService::CONFIG_KEY, (string)json_encode((object)$brands));
+		$this->config->setAppValue(AppIdentity::APP_ID, AppBrandService::CONFIG_KEY, (string)json_encode((object)$brands));
 	}//end save()
 
 	/**

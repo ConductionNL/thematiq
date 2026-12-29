@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -53,7 +53,7 @@ final class AppMenuFormerCreateSwitch {
 	 */
 	public function move(): bool {
 		$former = AppMenuSettings::PREFIX . AppMenuSettings::FORMER_CREATE_SWITCH;
-		$stored = (string)$this->config->getAppValue(Application::APP_ID, $former, '');
+		$stored = (string)$this->config->getAppValue(AppIdentity::APP_ID, $former, '');
 		if ($stored === '') {
 			return false;
 		}
@@ -63,7 +63,7 @@ final class AppMenuFormerCreateSwitch {
 			$this->fillUnset(value: $value);
 		}
 
-		$this->config->deleteAppValue(Application::APP_ID, $former);
+		$this->config->deleteAppValue(AppIdentity::APP_ID, $former);
 
 		return true;
 	}//end move()
@@ -77,8 +77,8 @@ final class AppMenuFormerCreateSwitch {
 	 */
 	private function fillUnset(bool $value): void {
 		foreach (AppMenuSettings::CREATE_SWITCHES as $key) {
-			if ((string)$this->config->getAppValue(Application::APP_ID, AppMenuSettings::PREFIX . $key, '') === '') {
-				$this->config->setAppValue(Application::APP_ID, AppMenuSettings::PREFIX . $key, (string)json_encode($value));
+			if ((string)$this->config->getAppValue(AppIdentity::APP_ID, AppMenuSettings::PREFIX . $key, '') === '') {
+				$this->config->setAppValue(AppIdentity::APP_ID, AppMenuSettings::PREFIX . $key, (string)json_encode($value));
 			}
 		}
 	}//end fillUnset()

@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\Files\AppData\IAppDataFactory;
 use OCP\Files\SimpleFS\ISimpleFolder;
 
@@ -121,7 +121,7 @@ final class AuditLogStore {
 	 * @throws \Throwable Any appdata failure.
 	 */
 	private function getAuditFolder(): ISimpleFolder {
-		return (new AppDataFolder())->open(appData: $this->appDataFactory->get(Application::APP_ID), name: self::FOLDER_NAME);
+		return (new AppDataFolder())->open(appData: $this->appDataFactory->get(AppIdentity::APP_ID), name: self::FOLDER_NAME);
 	}//end getAuditFolder()
 
 	/**

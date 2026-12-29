@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use RuntimeException;
 use Throwable;
 
@@ -295,7 +295,7 @@ class SetupActions {
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-login-page-step-sets-the-login-page-style-req-tqfs-009
 	 */
 	private function loginContexts(string $style): array {
-		$contexts = json_decode($this->records->config->getAppValue(Application::APP_ID, 'themed_contexts', '[]'), true);
+		$contexts = json_decode($this->records->config->getAppValue(AppIdentity::APP_ID, 'themed_contexts', '[]'), true);
 		if (is_array($contexts) === false) {
 			$contexts = [];
 		}
@@ -340,8 +340,8 @@ class SetupActions {
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-setup-contract-is-for-administrators-only-req-tqfs-005
 	 */
 	private function storeValue(string $key, string $value): void {
-		$old = $this->records->config->getAppValue(Application::APP_ID, $key, '');
-		$this->records->config->setAppValue(Application::APP_ID, $key, $value);
+		$old = $this->records->config->getAppValue(AppIdentity::APP_ID, $key, '');
+		$this->records->config->setAppValue(AppIdentity::APP_ID, $key, $value);
 		if ($old !== $value) {
 			$this->records->audit->log(action: 'toggle_changed', context: ['key' => $key, 'old' => $old, 'new' => $value]);
 		}
@@ -427,6 +427,6 @@ class SetupActions {
 	 */
 	private function store(string $key, string $uid): void {
 		$record = ['by' => $uid, 'at' => gmdate('Y-m-d\TH:i:s\Z', $this->records->time->getTime())];
-		$this->records->config->setAppValue(Application::APP_ID, $key, (string)json_encode($record));
+		$this->records->config->setAppValue(AppIdentity::APP_ID, $key, (string)json_encode($record));
 	}//end store()
 }//end class

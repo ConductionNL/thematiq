@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
@@ -347,7 +347,7 @@ class ConfigSourceService {
 		$this->setApp(key: self::KEY_REVISION, value: $revision);
 		$this->setApp(key: self::KEY_APPLIED_AT, value: (string)$this->clock->time->getTime());
 		$this->setApp(key: self::KEY_STATE, value: $this->stateFingerprint());
-		$this->config->deleteAppValue(Application::APP_ID, self::KEY_ERROR);
+		$this->config->deleteAppValue(AppIdentity::APP_ID, self::KEY_ERROR);
 	}//end recordApplied()
 
 	/**
@@ -430,7 +430,7 @@ class ConfigSourceService {
 	private function clearStaleError(string $hash): void {
 		$error = json_decode($this->getApp(key: self::KEY_ERROR), true);
 		if (is_array($error) === true && ($error['hash'] ?? null) !== $hash) {
-			$this->config->deleteAppValue(Application::APP_ID, self::KEY_ERROR);
+			$this->config->deleteAppValue(AppIdentity::APP_ID, self::KEY_ERROR);
 		}
 	}//end clearStaleError()
 
@@ -466,7 +466,7 @@ class ConfigSourceService {
 	 * @spec openspec/specs/theme-as-code/spec.md
 	 */
 	private function getApp(string $key): string {
-		return (string)$this->config->getAppValue(Application::APP_ID, $key, '');
+		return (string)$this->config->getAppValue(AppIdentity::APP_ID, $key, '');
 	}//end getApp()
 
 	/**
@@ -480,6 +480,6 @@ class ConfigSourceService {
 	 * @spec openspec/specs/theme-as-code/spec.md
 	 */
 	private function setApp(string $key, string $value): void {
-		$this->config->setAppValue(Application::APP_ID, $key, $value);
+		$this->config->setAppValue(AppIdentity::APP_ID, $key, $value);
 	}//end setApp()
 }//end class

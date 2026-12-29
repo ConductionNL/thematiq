@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\Exception\RestrictedSetNotConfirmedException;
 use OCP\IConfig;
 
@@ -46,7 +46,7 @@ class RestrictedSetsInBundle {
 	 * @spec openspec/specs/token-set-licences/spec.md#requirement-every-path-that-applies-a-set-asks-the-same-gate
 	 */
 	public function errors(array $bundle, TokenSetService $tokenSets, IConfig $config): array {
-		$active = (string)$config->getAppValue(Application::APP_ID, ActiveTokenSetService::CONFIG_KEY, ActiveTokenSetService::DEFAULT_SET);
+		$active = (string)$config->getAppValue(AppIdentity::APP_ID, ActiveTokenSetService::CONFIG_KEY, ActiveTokenSetService::DEFAULT_SET);
 		$gate = $tokenSets->licenceGate();
 		$errors = [];
 		foreach ($this->named(bundle: $bundle) as $id) {

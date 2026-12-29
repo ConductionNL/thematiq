@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\CssInjectionService;
 use OCA\Thematiq\Service\CssUploadCheck;
 use OCA\Thematiq\Service\OverridesThemingSync;
@@ -276,7 +276,7 @@ class OverridesController extends Controller {
 	 */
 	private function savedResponse(array $tokens): array {
 		$response = ['status' => 'ok', 'written' => count($tokens['overrides'])];
-		$setId = ($tokens['tokenSet'] ?? $this->themingSync->config->getAppValue(Application::APP_ID, 'token_set', CssInjectionService::STOCK_TOKEN_SET));
+		$setId = ($tokens['tokenSet'] ?? $this->themingSync->config->getAppValue(AppIdentity::APP_ID, 'token_set', CssInjectionService::STOCK_TOKEN_SET));
 		if ($this->request->getParam('captureTheming', false) === true
 			&& $this->themingSync->brandingCapture !== null
 			&& $setId !== CssInjectionService::STOCK_TOKEN_SET
@@ -322,19 +322,19 @@ class OverridesController extends Controller {
 	 */
 	private function resetToStock(): JSONResponse {
 		$stock = CssInjectionService::STOCK_TOKEN_SET;
-		$previous = $this->themingSync->config->getAppValue(Application::APP_ID, 'token_set', $stock);
+		$previous = $this->themingSync->config->getAppValue(AppIdentity::APP_ID, 'token_set', $stock);
 
 		$emptied = $this->emptyOverrides(tokenSets: array_unique([$previous, $stock]));
 		if ($emptied instanceof JSONResponse) {
 			return $emptied;
 		}
 
-		$this->themingSync->config->setAppValue(Application::APP_ID, 'token_set', $stock);
+		$this->themingSync->config->setAppValue(AppIdentity::APP_ID, 'token_set', $stock);
 		$this->themingSync->themingService->resetToDefaults();
 		// Nothing is synced any more, so nothing is remembered as synced: the
 		// same keys SettingsController::resetThemingValues() clears.
 		foreach (['logo', 'background'] as $imageKey) {
-			$this->themingSync->config->deleteAppValue(Application::APP_ID, SettingsController::SYNCED_IMAGE_PREFIX . $imageKey);
+			$this->themingSync->config->deleteAppValue(AppIdentity::APP_ID, SettingsController::SYNCED_IMAGE_PREFIX . $imageKey);
 		}
 
 		$this->logReset(emptied: $emptied, change: ['old' => $previous, 'new' => $stock]);

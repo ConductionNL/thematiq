@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Kernel\Contracts\UpstreamFreshnessServiceInterface;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
@@ -196,7 +196,7 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 	 * @spec openspec/specs/upstream-freshness/spec.md
 	 */
 	public function getStatus(): array {
-		$checkedAt = $this->config->getAppValue(Application::APP_ID, self::CONFIG_CHECKED_AT, '');
+		$checkedAt = $this->config->getAppValue(AppIdentity::APP_ID, self::CONFIG_CHECKED_AT, '');
 		$lastChecked = null;
 		if ($checkedAt !== '') {
 			$lastChecked = $checkedAt;
@@ -248,7 +248,7 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 			// or the admin panel. Logged at info level only.
 			$this->logger->info(
 				'nldesign upstream-freshness check failed: ' . $e->getMessage(),
-				['app' => Application::APP_ID, 'exception' => $e]
+				['app' => AppIdentity::APP_ID, 'exception' => $e]
 			);
 		}
 	}//end runCheck()
@@ -266,7 +266,7 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 		$run = new FreshnessRun(client: $this->clientService->newClient(), manifestUrl: $this->getManifestUrl());
 		$response = $run->client->get($run->manifestUrl, ['timeout' => 10, 'headers' => $this->manifestHeaders()]);
 
-		$this->config->setAppValue(Application::APP_ID, self::CONFIG_CHECKED_AT, (string)time());
+		$this->config->setAppValue(AppIdentity::APP_ID, self::CONFIG_CHECKED_AT, (string)time());
 
 		$headSha = $this->acceptedHeadSha(response: $response);
 		if ($headSha === null) {
@@ -295,7 +295,7 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 	 */
 	private function manifestHeaders(): array {
 		$headers = ['Accept' => 'application/vnd.github.sha'];
-		$etag = $this->config->getAppValue(Application::APP_ID, self::CONFIG_ETAG, '');
+		$etag = $this->config->getAppValue(AppIdentity::APP_ID, self::CONFIG_ETAG, '');
 		if ($etag !== '') {
 			$headers['If-None-Match'] = $etag;
 		}
@@ -324,7 +324,7 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 		if ($status !== 200) {
 			$this->logger->info(
 				'nldesign upstream-freshness check received unexpected status ' . $status,
-				['app' => Application::APP_ID]
+				['app' => AppIdentity::APP_ID]
 			);
 			return null;
 		}
@@ -346,7 +346,7 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 		if ($headSha === '' || preg_match('/^[0-9a-f]{7,40}$/i', $headSha) !== 1) {
 			$this->logger->info(
 				'nldesign upstream-freshness check received a malformed head revision.',
-				['app' => Application::APP_ID]
+				['app' => AppIdentity::APP_ID]
 			);
 			return null;
 		}
@@ -367,10 +367,10 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 	private function storeHead(IResponse $response, string $headSha): void {
 		$newEtag = $response->getHeader('ETag');
 		if ($newEtag !== '') {
-			$this->config->setAppValue(Application::APP_ID, self::CONFIG_ETAG, $newEtag);
+			$this->config->setAppValue(AppIdentity::APP_ID, self::CONFIG_ETAG, $newEtag);
 		}
 
-		$this->config->setAppValue(Application::APP_ID, self::CONFIG_HEAD_SHA, $headSha);
+		$this->config->setAppValue(AppIdentity::APP_ID, self::CONFIG_HEAD_SHA, $headSha);
 	}//end storeHead()
 
 	/**
@@ -463,7 +463,7 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 		} catch (\Throwable $e) {
 			$this->logger->info(
 				'nldesign upstream-freshness attribution failed; storing a generic notice: ' . $e->getMessage(),
-				['app' => Application::APP_ID]
+				['app' => AppIdentity::APP_ID]
 			);
 		}
 
@@ -686,7 +686,7 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 	 * @spec openspec/specs/upstream-freshness/spec.md
 	 */
 	private function getManifestUrl(): string {
-		return $this->config->getAppValue(Application::APP_ID, self::CONFIG_MANIFEST_URL, self::DEFAULT_MANIFEST_URL);
+		return $this->config->getAppValue(AppIdentity::APP_ID, self::CONFIG_MANIFEST_URL, self::DEFAULT_MANIFEST_URL);
 	}//end getManifestUrl()
 
 	/**
@@ -697,7 +697,7 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 	 * @spec openspec/specs/upstream-freshness/spec.md
 	 */
 	private function getUpdatesMap(): array {
-		$raw = $this->config->getAppValue(Application::APP_ID, self::CONFIG_UPDATES, '{}');
+		$raw = $this->config->getAppValue(AppIdentity::APP_ID, self::CONFIG_UPDATES, '{}');
 		$decoded = json_decode($raw, true);
 		if (is_array($decoded) === false) {
 			return [];
@@ -716,7 +716,7 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 	 * @spec openspec/specs/upstream-freshness/spec.md
 	 */
 	private function setUpdatesMap(array $map): void {
-		$this->config->setAppValue(Application::APP_ID, self::CONFIG_UPDATES, json_encode($map));
+		$this->config->setAppValue(AppIdentity::APP_ID, self::CONFIG_UPDATES, json_encode($map));
 	}//end setUpdatesMap()
 
 	/**
@@ -727,7 +727,7 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 	 * @spec openspec/specs/upstream-freshness/spec.md
 	 */
 	private function getDismissedMap(): array {
-		$raw = $this->config->getAppValue(Application::APP_ID, self::CONFIG_DISMISSED, '{}');
+		$raw = $this->config->getAppValue(AppIdentity::APP_ID, self::CONFIG_DISMISSED, '{}');
 		$decoded = json_decode($raw, true);
 		if (is_array($decoded) === false) {
 			return [];
@@ -746,6 +746,6 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 	 * @spec openspec/specs/upstream-freshness/spec.md
 	 */
 	private function setDismissedMap(array $map): void {
-		$this->config->setAppValue(Application::APP_ID, self::CONFIG_DISMISSED, json_encode($map));
+		$this->config->setAppValue(AppIdentity::APP_ID, self::CONFIG_DISMISSED, json_encode($map));
 	}//end setDismissedMap()
 }//end class

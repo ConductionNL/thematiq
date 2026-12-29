@@ -23,8 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
-use OCA\Thematiq\AppInfo\Application;
 use OCA\Thematiq\Http\EncodedJsonResponse;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -73,7 +73,7 @@ class OpenApiController extends Controller {
 		private readonly IAppManager $appManager,
 		ICacheFactory $cacheFactory,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->cache = $cacheFactory->createLocal(prefix: 'thematiq_openapi');
 	}//end __construct()
 
@@ -121,12 +121,12 @@ class OpenApiController extends Controller {
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
 	private function encodedDocument(): ?string {
-		$path = $this->appManager->getAppPath(appId: Application::APP_ID) . '/openapi.json';
+		$path = $this->appManager->getAppPath(appId: AppIdentity::APP_ID) . '/openapi.json';
 		if (is_readable($path) === false) {
 			return null;
 		}
 
-		return $this->cachedOrFresh(path: $path, version: $this->appManager->getAppVersion(appId: Application::APP_ID));
+		return $this->cachedOrFresh(path: $path, version: $this->appManager->getAppVersion(appId: AppIdentity::APP_ID));
 	}//end encodedDocument()
 
 	/**

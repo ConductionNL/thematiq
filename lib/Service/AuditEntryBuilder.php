@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IConfig;
 
@@ -125,7 +125,7 @@ final class AuditEntryBuilder {
 	private function resolveTokenSetVersion(array $context): string {
 		$version = $context['tokenSetVersion'] ?? null;
 		if (is_string($version) === false || $version === '') {
-			$version = (string)$this->config->getAppValue(Application::APP_ID, 'installed_version', '0.0.0');
+			$version = (string)$this->config->getAppValue(AppIdentity::APP_ID, 'installed_version', '0.0.0');
 		}
 
 		$contentHash = ($context['contentHash'] ?? null);

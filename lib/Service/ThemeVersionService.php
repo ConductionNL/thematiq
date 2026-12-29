@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\AppData\IAppDataFactory;
 use OCP\Files\SimpleFS\ISimpleFolder;
@@ -110,7 +110,7 @@ class ThemeVersionService {
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: no version was kept after "{action}": {message}',
-				['app' => Application::APP_ID, 'action' => $auditAction, 'message' => $e->getMessage()]
+				['app' => AppIdentity::APP_ID, 'action' => $auditAction, 'message' => $e->getMessage()]
 			);
 
 			return null;
@@ -331,6 +331,6 @@ class ThemeVersionService {
 	 * @return ISimpleFolder The folder.
 	 */
 	private function getFolder(): ISimpleFolder {
-		return (new AppDataFolder())->open(appData: $this->appDataFactory->get(Application::APP_ID), name: self::FOLDER_NAME);
+		return (new AppDataFolder())->open(appData: $this->appDataFactory->get(AppIdentity::APP_ID), name: self::FOLDER_NAME);
 	}//end getFolder()
 }//end class

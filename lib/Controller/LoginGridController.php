@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\DesignSystemService;
 use OCA\Thematiq\Service\LoginGrid;
 use OCA\Thematiq\Service\LoginGridValidator;
@@ -112,7 +112,7 @@ class LoginGridController extends Controller {
 			'formSide' => ($grid['formSide'] ?? 'start'),
 			'widgets' => array_values($grid['widgets']),
 		];
-		$this->config->setAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX . $id, (string)json_encode($stored));
+		$this->config->setAppValue(AppIdentity::APP_ID, LoginGrid::OVERRIDE_PREFIX . $id, (string)json_encode($stored));
 
 		return new JSONResponse(['status' => 'ok', 'tokenSet' => $id, 'override' => $stored]);
 	}//end update()
@@ -132,7 +132,7 @@ class LoginGridController extends Controller {
 			return new JSONResponse(['error' => 'unknown_set'], 404);
 		}
 
-		$this->config->deleteAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX . $id);
+		$this->config->deleteAppValue(AppIdentity::APP_ID, LoginGrid::OVERRIDE_PREFIX . $id);
 		return new JSONResponse(['status' => 'ok', 'tokenSet' => $id]);
 	}//end destroy()
 
@@ -231,7 +231,7 @@ class LoginGridController extends Controller {
 	 * @return array<array-key, mixed>|null The grid.
 	 */
 	private function override(string $id): ?array {
-		$stored = json_decode($this->config->getAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX . $id, ''), true);
+		$stored = json_decode($this->config->getAppValue(AppIdentity::APP_ID, LoginGrid::OVERRIDE_PREFIX . $id, ''), true);
 		if (is_array($stored) === false) {
 			return null;
 		}
