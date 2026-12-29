@@ -101,9 +101,8 @@ describe('the KVK sidebar', () => {
 		// The column's inset is the shared nav-column rule; kvk sets the flag and its 22px gap.
 		expect(sheet).toMatch(/--thematiq-nav-column-fixed: 1;/)
 		expect(sheet).toMatch(/--thematiq-nav-column-gap: 22px;/)
-		expect(block('.app-navigation:has(#app-navigation-vue)')).toMatch(
-			/border-inline-end: 1px solid/,
-		)
+		// The rule on the column's end is the shared nav-end rule; kvk sets the flag.
+		expect(sheet).toMatch(/--thematiq-nav-end-rule: 1;/)
 		// The entry's start inset and label size are the shared nav-link tokens.
 		expect(sheet).toMatch(/--thematiq-nav-inset: 10px;/)
 		expect(sheet).toMatch(/--thematiq-nav-font-size: 15px;/)
