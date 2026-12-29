@@ -1,0 +1,20 @@
+/* SPDX-License-Identifier: EUPL-1.2
+   SPDX-FileCopyrightText: 2026 Conduction B.V.
+
+   Square surface corners (`surface_corners` = `square`): cards, tabs, widgets,
+   detail headers and board cards drawn without rounding, and the content
+   container flush with the page.
+
+   Loaded only for that option (LayoutStylesheets::surfaceCornersStylesheets()),
+   so a set that keeps its own radii is unchanged. What every square set sets
+   the same way is here once; a set keeps only what is its own. */
+body {
+	--cn-surface-radius: 0px;
+	--cn-tab-radius: 0px;
+	--cn-widget-radius: 0px;
+	--cn-detail-header-card-radius: 0px;
+	--cn-board-card-radius: 0px;
+	--nldesign-nc-border-radius-container: 0px;
+	--border-radius-large: 0px !important;
+	--border-radius-container: 0px !important;
+}
