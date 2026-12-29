@@ -49,6 +49,7 @@ Nextcloud core SHALL own the favicon slot, its upload and the icons it serves fr
 - THEN the favicon is listed among the images handed to core
 
 #### Scenario: A favicon uploaded in core stays
+@e2e exclude covered in part by tests/Unit/Service/ScheduledCoreThemingSyncTest.php::testAFaviconUploadedInCoreStaysWhileAnotherSlotIsGivenBack (phpunit: a sync that gives another slot back never touches a favicon thematiq did not fill). Not asserted: the browser tab, which core serves.
 - GIVEN an administrator uploaded a favicon in core
 - AND no theming sync runs
 - WHEN a user opens any page
