@@ -19,34 +19,48 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
 
 describe('primary buttons are not forced', () => {
 	const theme = postcss.parse(read('css/systems/nldesign/theme.css'))
+	// The nldesign layer's two sheets: the theme and the element overrides.
+	const layer = ['theme.css', 'element-overrides.css'].map((file) =>
+		postcss.parse(read('css/systems/nldesign/' + file)),
+	)
 
 	it('forces no ground, label, border, weight or corner on an enabled primary button', () => {
 		const forced = []
-		theme.walkRules((rule) => {
-			// The login page is core's own page, styled by core's login sheet; its
-			// primary button stays the set's, forced there on purpose.
-			if (
-				!/primary/.test(rule.selector)
-				|| /disabled/.test(rule.selector)
-				|| /#body-login|\.login-form/.test(rule.selector)
-			) {
-				return
-			}
-			rule.walkDecls((decl) => {
+		layer.forEach((sheet) =>
+			sheet.walkRules((rule) => {
+				// Three named exceptions (spec): the disabled state; the login page, core's
+				// own page styled by core's login sheet, where the set's primary button is
+				// forced on purpose; and the navigation create button's opt-in sizing
+				// (`--thematiq-nav-new-sized`), which must outrank the shell canon's own
+				// !important rules (navNewSized.spec.js holds it).
 				if (
-					decl.important
-					&& [
-						'background-color',
-						'color',
-						'border-color',
-						'font-weight',
-						'border-radius',
-					].includes(decl.prop)
+					!/primary/.test(rule.selector)
+					|| /disabled/.test(rule.selector)
+					|| /#body-login|\.login-form/.test(rule.selector)
+					|| /app-navigation-new/.test(rule.selector)
 				) {
-					forced.push(rule.selector.replace(/\s+/g, ' ') + ' ' + decl.prop)
+					return
 				}
-			})
-		})
+				rule.walkDecls((decl) => {
+					if (
+						decl.important
+						&& [
+							'background',
+							'background-color',
+							'color',
+							'border',
+							'border-color',
+							'font-weight',
+							'border-radius',
+						].includes(decl.prop)
+					) {
+						forced.push(
+							rule.selector.replace(/\s+/g, ' ') + ' ' + decl.prop,
+						)
+					}
+				})
+			}),
+		)
 		expect(forced).toEqual([])
 	})
 

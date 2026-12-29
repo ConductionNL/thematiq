@@ -7,11 +7,19 @@ The primary button's ground, label, hover and border come from the set's tokens 
 
 ### Requirement: The primary button and the button padding are not forced
 
-The nldesign layer SHALL NOT force an enabled primary button's ground, label colour, border colour, weight or corner,
-nor any button's padding, with `!important`; the primary tokens SHALL reach the button through the Nextcloud variables
-it reads, and its label spans through `--nldesign-color-on-surface`.
+The nldesign layer (`css/systems/nldesign/theme.css` and `element-overrides.css`) SHALL NOT force an enabled primary
+button's ground, label colour, border colour, weight or corner, nor any button's padding, with `!important`; the primary
+tokens SHALL reach the button through the Nextcloud variables it reads, and its label spans through
+`--nldesign-color-on-surface`. Three exceptions are named, and the vitest case skips exactly those selectors: the
+disabled state, the login page (core's own page, styled by core's login sheet), and the navigation create button's opt-in
+sizing under `--thematiq-nav-new-sized`, which must outrank the shell canon's own `!important` rules.
 
 #### Scenario: An app draws its own primary button
 
 - **GIVEN** an app rule more specific than the theme's that sets its primary button's padding
 - **THEN** that padding shows
+
+#### Scenario: An app draws its own primary button label and border
+
+- **GIVEN** an app rule more specific than the theme's that sets its primary button's label colour or border
+- **THEN** that label colour and border show, because no theme rule forces them with `!important`

@@ -482,7 +482,17 @@ describe('the La Frankendesk navigation rows', () => {
 	})
 
 	it('insets the create button and the rows 14px, as board Sidebar', () => {
-		expect(decls('.cn-app-nav__primary-action').padding).toBe('20px 14px 14px')
+		// The create button's box is the shared --thematiq-nav-primary-inset rule.
+		const tokens = {}
+		CSS.walkRules((r) => {
+			if (r.selector === ':root' && r.parent.type === 'root') {
+				r.walkDecls(/^--thematiq-nav-primary-/, (d) => {
+					tokens[d.prop] = d.value.trim()
+				})
+			}
+		})
+		expect(tokens['--thematiq-nav-primary-inset']).toBe('1')
+		expect(tokens['--thematiq-nav-primary-pad']).toBe('20px 14px 14px')
 		const lists = decls(':is(.app-navigation__list, .cn-app-nav__footer-list)')
 		expect(lists.padding).toBe('8px 14px')
 		expect(lists.gap).toBe('0')

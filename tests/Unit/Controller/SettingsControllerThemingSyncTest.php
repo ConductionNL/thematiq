@@ -68,6 +68,13 @@ class SettingsControllerThemingSyncTest extends TestCase {
 	private array $appConfig = [];
 
 	/**
+	 * The core image slots that hold an uploaded image.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $customImages = [];
+
+	/**
 	 * The request mock, reconfigured per test.
 	 *
 	 * @var IRequest&\PHPUnit\Framework\MockObject\MockObject
@@ -129,7 +136,9 @@ class SettingsControllerThemingSyncTest extends TestCase {
 		$imageManager->method('getImageUrl')->willReturnCallback(
 			static fn (string $key): string => '/index.php/apps/theming/image/' . $key
 		);
-		$imageManager->method('hasImage')->willReturn(false);
+		$imageManager->method('hasImage')->willReturnCallback(
+			fn (string $key): bool => in_array(needle: $key, haystack: $this->customImages, strict: true)
+		);
 
 		$this->themingService = $this->createMock(type: ThemingService::class);
 		$this->themingService->method('getImageManager')->willReturn($imageManager);
@@ -215,6 +224,41 @@ class SettingsControllerThemingSyncTest extends TestCase {
 	}//end testThemingValuesCarryCurrentDefaultAndSyncedState()
 
 	/**
+	 * Scenario: No custom theming configured. Nothing set in core reads as empty strings and false flags.
+	 *
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-no-custom-theming-configured
+	 *
+	 * @return void
+	 */
+	public function testNoCustomThemingReadsAsEmptyValuesAndFalseFlags(): void {
+		$data = $this->controller->getThemingValues()->getData();
+
+		$this->assertSame(expected: '', actual: $data['primary_color']);
+		$this->assertSame(expected: '', actual: $data['background_color']);
+		$this->assertFalse(condition: $data['has_custom_logo']);
+		$this->assertFalse(condition: $data['has_custom_background']);
+	}//end testNoCustomThemingReadsAsEmptyValuesAndFalseFlags()
+
+	/**
+	 * Scenario: Custom theming previously configured. A set colour and an uploaded logo are reported as they are.
+	 *
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-custom-theming-previously-configured
+	 *
+	 * @return void
+	 */
+	public function testPreviouslyConfiguredThemingIsReportedAsItIs(): void {
+		$this->appConfig['theming|primary_color'] = '#004699';
+		$this->customImages = ['logo'];
+
+		$data = $this->controller->getThemingValues()->getData();
+
+		$this->assertSame(expected: '#004699', actual: $data['primary_color']);
+		$this->assertTrue(condition: $data['has_custom_logo']);
+		$this->assertFalse(condition: $data['has_custom_background']);
+		$this->assertSame(expected: '/index.php/apps/theming/image/logo', actual: $data['logo_url']);
+	}//end testPreviouslyConfiguredThemingIsReportedAsItIs()
+
+	/**
 	 * A malformed colour is refused with the validator's own message, and
 	 * nothing is written — not the colours, not the images, not the counter.
 	 *
@@ -286,6 +330,28 @@ class SettingsControllerThemingSyncTest extends TestCase {
 		$this->assertSame(expected: ['theming_sync_applied'], actual: $this->auditedActions());
 		$this->assertArrayHasKey(key: 'old', array: $this->audited[0][1]);
 	}//end testASuccessfulApplyRecordsTheSyncedImageAndCountsIt()
+
+	/**
+	 * A request with no parameters passes validation, applies nothing, never resets
+	 * and answers ok with nothing updated.
+	 *
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-empty-request-applies-nothing
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyRequestAppliesNothing(): void {
+		$this->withParams(params: []);
+		$this->themingService->expects($this->once())->method('validateColors')->with([])->willReturn(null);
+		$this->themingService->expects($this->once())->method('validateImagePaths')->with([])->willReturn(null);
+		$this->themingService->method('applyColors')->willReturn([]);
+		$this->themingService->method('applyImages')->willReturn([]);
+		$this->themingService->expects($this->never())->method('resetToDefaults');
+
+		$response = $this->controller->updateThemingValues();
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: ['status' => 'ok', 'updated' => []], actual: $response->getData());
+	}//end testAnEmptyRequestAppliesNothing()
 
 	/**
 	 * The audit entry's `old` and `new` are both SNAPSHOTS, so the trail can
