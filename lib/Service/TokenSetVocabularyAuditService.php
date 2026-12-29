@@ -494,17 +494,26 @@ class TokenSetVocabularyAuditService {
 			return [];
 		}
 
-		return [
-			[
-				'kind' => 'incomplete',
-				'missing' => $result['missingRequired'],
-				'foreign' => $result['foreignNldesignNames'],
-				'primaryMismatch' => $result['primaryMismatch'],
-				'declaredPrimary' => $result['declaredPrimary'],
-				'cssPrimary' => $result['cssPrimary'],
-			],
-		];
+		return [$this->incompleteWarning(result: $result)];
 	}//end warningsFor()
+
+	/**
+	 * The "incomplete set" warning entry for one audit result.
+	 *
+	 * @param array<string, mixed> $result The audit result of an incomplete set.
+	 *
+	 * @return array<string, mixed> The warning entry.
+	 */
+	private function incompleteWarning(array $result): array {
+		return [
+			'kind' => 'incomplete',
+			'missing' => $result['missingRequired'],
+			'foreign' => $result['foreignNldesignNames'],
+			'primaryMismatch' => $result['primaryMismatch'],
+			'declaredPrimary' => $result['declaredPrimary'],
+			'cssPrimary' => $result['cssPrimary'],
+		];
+	}//end incompleteWarning()
 
 	/**
 	 * The declared `--nldesign-*` vocabulary: every name any non-token-set CSS
