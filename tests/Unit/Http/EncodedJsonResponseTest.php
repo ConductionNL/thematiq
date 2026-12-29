@@ -39,11 +39,11 @@ class EncodedJsonResponseTest extends TestCase {
 	public function testRendersBodyVerbatimWithDefaults(): void {
 		$response = new EncodedJsonResponse(body: '{"a":1}');
 
-		$this->assertSame('{"a":1}', $response->render());
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		// getHeaders() needs a Nextcloud server, so read the response's own headers.
+		$this->assertSame(expected: '{"a":1}', actual: $response->render());
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		// The getHeaders() call needs a Nextcloud server, so read the response's own headers.
 		$headers = (new \ReflectionProperty(Response::class, 'headers'))->getValue($response);
-		$this->assertSame('application/json; charset=utf-8', $headers['Content-Type']);
+		$this->assertSame(expected: 'application/json; charset=utf-8', actual: $headers['Content-Type']);
 	}//end testRendersBodyVerbatimWithDefaults()
 
 	/**
@@ -54,7 +54,7 @@ class EncodedJsonResponseTest extends TestCase {
 	public function testKeepsGivenStatus(): void {
 		$response = new EncodedJsonResponse(body: '[]', statusCode: Http::STATUS_NOT_FOUND);
 
-		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
-		$this->assertSame('[]', $response->render());
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
+		$this->assertSame(expected: '[]', actual: $response->render());
 	}//end testKeepsGivenStatus()
 }//end class

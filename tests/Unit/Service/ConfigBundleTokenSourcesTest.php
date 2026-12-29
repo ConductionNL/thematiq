@@ -41,16 +41,16 @@ class ConfigBundleTokenSourcesTest extends TestCase {
 	 * @return ConfigBundleTokenSources
 	 */
 	private function sources(array $installed): ConfigBundleTokenSources {
-		$tokenSets = $this->createMock(TokenSetService::class);
+		$tokenSets = $this->createMock(type: TokenSetService::class);
 		$tokenSets->method('isValidTokenSet')->willReturnCallback(
 			fn (string $id): bool => in_array($id, $installed, true)
 		);
 
 		return new ConfigBundleTokenSources(
 			tokenSetService: $tokenSets,
-			overridesService: $this->createMock(CustomOverridesService::class),
-			scheduledSwitches: $this->createMock(ScheduledSwitchStore::class),
-			cssParser: $this->createMock(CssParserService::class),
+			overridesService: $this->createMock(type: CustomOverridesService::class),
+			scheduledSwitches: $this->createMock(type: ScheduledSwitchStore::class),
+			cssParser: $this->createMock(type: CssParserService::class),
 		);
 	}//end sources()
 
@@ -62,7 +62,7 @@ class ConfigBundleTokenSourcesTest extends TestCase {
 	public function testBundledIdIsAccepted(): void {
 		$check = $this->sources(installed: [])->bundledOrInstalled(resolved: ['customTokenSets' => [['id' => 'mine']]]);
 
-		$this->assertTrue($check('mine'));
+		$this->assertTrue(condition: $check('mine'));
 	}//end testBundledIdIsAccepted()
 
 	/**
@@ -73,8 +73,8 @@ class ConfigBundleTokenSourcesTest extends TestCase {
 	public function testInstalledPassesAndUnknownFails(): void {
 		$check = $this->sources(installed: ['baarn'])->bundledOrInstalled(resolved: ['customTokenSets' => [['id' => 'mine']]]);
 
-		$this->assertTrue($check('baarn'));
-		$this->assertFalse($check('ghost'));
+		$this->assertTrue(condition: $check('baarn'));
+		$this->assertFalse(condition: $check('ghost'));
 	}//end testInstalledPassesAndUnknownFails()
 
 	/**
@@ -85,7 +85,7 @@ class ConfigBundleTokenSourcesTest extends TestCase {
 	public function testMissingCustomSetsKey(): void {
 		$check = $this->sources(installed: ['baarn'])->bundledOrInstalled(resolved: []);
 
-		$this->assertTrue($check('baarn'));
-		$this->assertFalse($check('mine'));
+		$this->assertTrue(condition: $check('baarn'));
+		$this->assertFalse(condition: $check('mine'));
 	}//end testMissingCustomSetsKey()
 }//end class

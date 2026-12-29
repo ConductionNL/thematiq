@@ -37,12 +37,13 @@ class ThemeImagePathTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoFileGivesNull(): void {
-		$files = $this->createMock(RuntimeFileLocator::class);
+		$files = $this->createMock(type: RuntimeFileLocator::class);
 		$files->method('localPath')->with('logo.svg')->willReturn(null);
-		$favicons = $this->createMock(FaviconRasteriser::class);
+		$favicons = $this->createMock(type: FaviconRasteriser::class);
 		$favicons->expects($this->never())->method('rasterPath');
 
-		$this->assertNull((new ThemeImagePath(files: $files, favicons: $favicons))->forSlot(imageKey: 'favicon', name: 'logo.svg'));
+		$path = new ThemeImagePath(files: $files, favicons: $favicons);
+		$this->assertNull(actual: $path->forSlot(imageKey: 'favicon', name: 'logo.svg'));
 	}//end testNoFileGivesNull()
 
 	/**
@@ -51,12 +52,13 @@ class ThemeImagePathTest extends TestCase {
 	 * @return void
 	 */
 	public function testOtherSlotReturnsLocatedPath(): void {
-		$files = $this->createMock(RuntimeFileLocator::class);
+		$files = $this->createMock(type: RuntimeFileLocator::class);
 		$files->method('localPath')->with('logo.png')->willReturn('/tmp/logo.png');
-		$favicons = $this->createMock(FaviconRasteriser::class);
+		$favicons = $this->createMock(type: FaviconRasteriser::class);
 		$favicons->expects($this->never())->method('rasterPath');
 
-		$this->assertSame('/tmp/logo.png', (new ThemeImagePath(files: $files, favicons: $favicons))->forSlot(imageKey: 'logo', name: 'logo.png'));
+		$path = new ThemeImagePath(files: $files, favicons: $favicons);
+		$this->assertSame(expected: '/tmp/logo.png', actual: $path->forSlot(imageKey: 'logo', name: 'logo.png'));
 	}//end testOtherSlotReturnsLocatedPath()
 
 	/**
@@ -65,11 +67,12 @@ class ThemeImagePathTest extends TestCase {
 	 * @return void
 	 */
 	public function testFaviconIsRasterised(): void {
-		$files = $this->createMock(RuntimeFileLocator::class);
+		$files = $this->createMock(type: RuntimeFileLocator::class);
 		$files->method('localPath')->with('fav.svg')->willReturn('/tmp/fav.svg');
-		$favicons = $this->createMock(FaviconRasteriser::class);
+		$favicons = $this->createMock(type: FaviconRasteriser::class);
 		$favicons->expects($this->once())->method('rasterPath')->with('/tmp/fav.svg')->willReturn('/tmp/fav.png');
 
-		$this->assertSame('/tmp/fav.png', (new ThemeImagePath(files: $files, favicons: $favicons))->forSlot(imageKey: 'favicon', name: 'fav.svg'));
+		$path = new ThemeImagePath(files: $files, favicons: $favicons);
+		$this->assertSame(expected: '/tmp/fav.png', actual: $path->forSlot(imageKey: 'favicon', name: 'fav.svg'));
 	}//end testFaviconIsRasterised()
 }//end class
