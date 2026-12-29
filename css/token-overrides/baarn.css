@@ -333,7 +333,6 @@ body:not(#body-login) {
 	height: 20px !important;
 }
 
-
 :is(#content, #content-vue)
 	#app-navigation-vue
 	.cn-app-nav__footer-list--after-settings {
