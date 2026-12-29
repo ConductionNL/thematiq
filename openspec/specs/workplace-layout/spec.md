@@ -206,11 +206,13 @@ MUST be 24px. The controls MUST be 44px high with a 1px edge. The two text actio
 14px, regular, underlined and in the link colour (`--nldesign-color-link`). The footer line MUST be muted text without a plate.
 
 #### Scenario: The logo moves above the card
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::'shows Nextcloud's own guest logo above the card, 56px high, with the set's logo in it' and 'retires the in-card stamp and the room the NL Design sheet keeps for it' (vitest)
 - GIVEN `css/workplace-layout.css`
 - WHEN the guest logo rule and the stamp rule are read
 - THEN the guest logo MUST be shown at 56px with the set's logo and the stamp MUST be hidden
 
 #### Scenario: The card is a workplace card
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::'draws the card 420px wide with a hairline, the container radius and the card shadow colour' (vitest)
 - GIVEN `css/workplace-layout.css`
 - WHEN the login card rule is read
 - THEN it MUST be at most 420px wide with a 1px border, the container radius and the card shadow colour
@@ -221,6 +223,7 @@ While the layout is `light`, the "Back to …" action of a guest page (`a.button
 Design link rule `a:not(#header a)…` (one id and three classes at least).
 
 #### Scenario: The label reads on the button
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::'paints the guest action button label with the login button label colour' (vitest)
 - GIVEN `css/workplace-layout.css`
 - WHEN the guest action rule is read
 - THEN its colour MUST be the login button label colour and every selector MUST carry one id and three classes
@@ -234,7 +237,7 @@ regular-weight muted label. The dashboard's panel row MUST stay
 transparent.
 
 #### Scenario: The bar, the grid button and the search field
-@e2e exclude covered by tests/vitest/workplaceTopBar.spec.js::'sets the bar to 68px', 'makes the grid button a 40px square through --button-size' and 'makes the search field a 44px pill with a control border and a muted regular label' (vitest): the scenario reads the stylesheet's rules, which a browser test cannot see more precisely
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::'is 68px high through the variable Nextcloud lays the page out from', 'draws the app grid button as a 40px square on the workspace colour' and 'draws the search field as a 44px pill on the workspace colour with a control edge and a muted regular label' (vitest)
 - GIVEN `css/workplace-layout.css`
 - WHEN the top bar rules are read
 - THEN the body MUST set `--header-height` to 68px, the grid button MUST be 40px square and the search field MUST be a 44px pill with a control border and a muted regular label
