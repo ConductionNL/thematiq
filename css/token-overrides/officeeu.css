@@ -1555,6 +1555,10 @@ body#body-login .input-field__input:focus-visible,
 	/* No login watermark: the signature sign-in draws the whole page and a
 	 * half-cut emblem in the corner would read as a leftover. */
 	--nldesign-login-watermark-image: none;
+	/* The start page column (board officeeu/LpWorkspace, below). */
+	--thematiq-launchpad-column-fixed: 1;
+	--thematiq-launchpad-column-pad: 22px;
+	--thematiq-launchpad-item-margin: 10px;
 }
 
 :root body#body-login {
@@ -2325,12 +2329,6 @@ body#body-login .input-field__input:focus-visible,
  *   the greeting      600 in the heading colour
  *
  * The heading colour is the set's (#020434, white in the dark). */
-:root {
-	--thematiq-launchpad-column-fixed: 1;
-	--thematiq-launchpad-column-pad: 22px;
-	--thematiq-launchpad-item-margin: 10px;
-}
-
 body .cn-look-board .launchpad-container {
 	--cn-board-card-radius: 16px;
 	--cn-board-card-head-padding: 19px 22px 15px;
@@ -2349,4 +2347,14 @@ body .cn-look-board .launchpad-container {
 	--cn-board-link-row-background: transparent;
 	--lp-title-greeting-weight: 600;
 	--lp-title-greeting-color: var(--nldesign-component-heading-color);
+}
+
+/* The start page headings take the heading colour. The heading rule in
+ * systems/nldesign/element-overrides.css paints every h1 to h6 in
+ * --nldesign-color-on-surface (the ink, #181D27) with !important, which
+ * outranks the card titles' --cn-board-card-title-color and the greeting's
+ * --lp-title-greeting-color above. Pointing that token at the heading colour on
+ * the start page's headings keeps the rule and its dark value (white). */
+body .cn-look-board .launchpad-container :is(h1, h2, h3, h4, h5, h6) {
+	--nldesign-color-on-surface: var(--nldesign-component-heading-color);
 }

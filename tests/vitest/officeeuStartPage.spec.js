@@ -65,4 +65,20 @@ describe('Office EU start page', () => {
 			'var(--nldesign-component-heading-color)',
 		)
 	})
+
+	it('lets the start page headings take the heading colour past the !important ink rule', () => {
+		const headings = declared(
+			'body .cn-look-board .launchpad-container :is(h1, h2, h3, h4, h5, h6)',
+		)
+		expect(headings).toEqual({
+			'--nldesign-color-on-surface': 'var(--nldesign-component-heading-color)',
+		})
+		const rule = fs.readFileSync(
+			path.join(ROOT, 'css/systems/nldesign/element-overrides.css'),
+			'utf8',
+		)
+		expect(rule).toMatch(
+			/color: var\(--nldesign-color-on-surface, var\(--nldesign-color-text\)\) !important;/,
+		)
+	})
 })
