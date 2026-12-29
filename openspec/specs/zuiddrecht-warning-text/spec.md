@@ -11,6 +11,7 @@ The Zuiddrecht token set SHALL set `--nldesign-nc-color-warning-text` to its war
 variant SHALL carry a generated dark value.
 
 #### Scenario: a warning note
+@e2e exclude covered by tests/vitest/zuiddrechtWarningText.spec.js::is the set's warning ink in the light scheme (vitest); the dark scheme is asserted by the next case in the same file
 
 - **GIVEN** the Zuiddrecht set in the light theme
 - **THEN** `--color-warning-text` is `#7A4F00`, not `#664700`
