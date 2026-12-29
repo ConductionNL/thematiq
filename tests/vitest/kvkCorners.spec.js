@@ -118,10 +118,12 @@ describe('the KVK corners', () => {
 		expect(root).toMatch(/--cn-detail-header-card-radius: 0px;/)
 	})
 
-	it('runs the content area flush and square', () => {
-		const page = block('body:not(#body-login)')
-		expect(page).toMatch(/--body-container-margin: 0px;/)
-		expect(page).toMatch(/--body-container-radius: 0px;/)
+	it('runs the content area flush and square through the full-bleed shell', () => {
+		const kvk = JSON.parse(read('token-sets.json')).find((s) => s.id === 'kvk')
+		expect(kvk.shell).toBe('full-bleed')
+		const shell = read('css/shell-full-bleed.css')
+		expect(shell).toMatch(/--body-container-margin: 0px;/)
+		expect(shell).toMatch(/--body-container-radius: 0px;/)
 	})
 
 	it('gives the board look 4px controls and square cards', () => {

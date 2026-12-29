@@ -2054,6 +2054,7 @@
 		"name": "KVK",
 		"description": "The house style of the Kamer van Koophandel (KVK): a white top bar under a magenta-to-orange band, petrol for selection and focus, magenta for the main button, converted from nl-design-system/themes.",
 		"design_system": "nldesign",
+		"shell": "full-bleed",
 		"theming": {
 			"primary_color": "#00526e",
 			"background_color": "#efefef"
