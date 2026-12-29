@@ -181,6 +181,18 @@
 	}
 }
 
+/* `--thematiq-nav-caption-capitals: 1`: a navigation group caption is set in
+ * capitals. The sets whose boards draw small capitals (frankendesk, kvk,
+ * rijkshuisstijl, zuiddrecht) turn it on; the others keep the caption's case. */
+@container style(--thematiq-nav-caption-capitals: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.app-navigation-caption__name {
+		text-transform: uppercase;
+	}
+}
+
 /* `--thematiq-launchpad-column-fixed: 1`: the dashboard page as a centred
  * column, from `--thematiq-launchpad-column-pad` and `-item-margin`. */
 @container style(--thematiq-launchpad-column-fixed: 1) {

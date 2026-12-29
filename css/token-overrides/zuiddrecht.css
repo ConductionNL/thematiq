@@ -66,6 +66,7 @@
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
+	--thematiq-nav-caption-capitals: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-nav-column-fixed: 1;
 	--thematiq-nav-toggle-hidden: 1;
@@ -377,7 +378,6 @@ body:not(#body-login) {
 	 * id-strength !important rule; it reads this variable first. */
 	overflow: hidden;
 	text-overflow: ellipsis;
-	text-transform: uppercase;
 	white-space: nowrap;
 	display: block !important;
 	height: auto !important;
