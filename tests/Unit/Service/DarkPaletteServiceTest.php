@@ -816,7 +816,8 @@ class DarkPaletteServiceTest extends TestCase {
 			'--nldesign-color-text' => '#1a1a1a',
 			'--nldesign-color-primary' => '#154273',
 		]);
-		$this->assertNotSame(expected: '#ffffff', actual: strtolower($derived['--nldesign-color-background']), message: 'the light background was not derived dark');
+		$background = strtolower($derived['--nldesign-color-background']);
+		$this->assertNotSame(expected: '#ffffff', actual: $background, message: 'the light background was not derived dark');
 		foreach (['--nldesign-color-background', '--nldesign-color-text'] as $token) {
 			$this->assertStringContainsString(needle: $token . ': ' . $derived[$token] . ';', haystack: $generated['css'], message: $token);
 		}
