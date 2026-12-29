@@ -650,9 +650,7 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 		$visible = [];
 
 		foreach ($notices as $setId => $notice) {
-			$marker = ($notice['upstreamVersion'] ?? $notice['headSha']);
-			$dismissedMarker = ($dismissed[$setId] ?? null);
-			if ($dismissedMarker !== null && $dismissedMarker === $marker) {
+			if ($this->isDismissed(notice: $notice, dismissedMarker: ($dismissed[$setId] ?? null)) === true) {
 				continue;
 			}
 
@@ -663,6 +661,20 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 
 		return $visible;
 	}//end getVisibleNotices()
+
+	/**
+	 * Whether the admin already dismissed this notice: the marker they dismissed is the one it carries now.
+	 *
+	 * @param array<string, mixed> $notice          The notice.
+	 * @param mixed                $dismissedMarker The marker the admin dismissed for this set, if any.
+	 *
+	 * @return bool
+	 */
+	private function isDismissed(array $notice, mixed $dismissedMarker): bool {
+		$marker = ($notice['upstreamVersion'] ?? $notice['headSha']);
+
+		return $dismissedMarker !== null && $dismissedMarker === $marker;
+	}//end isDismissed()
 
 	/**
 	 * The pinned manifest URL, defaulting to the GitHub commits API for
