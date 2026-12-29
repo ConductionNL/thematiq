@@ -85,6 +85,7 @@ meta text MUST stay in the muted colour #5E6168.
 - AND no declaration MUST set `--default-font-size` or `--font-size-small`
 
 #### Scenario: A dashboard card title
+@e2e exclude a declared type scale, the same on every dashboard: covered by tests/vitest/zuiddrechtWorkplaceTypeAndFocus.spec.js::sets the page title at 28px and the card title at 17px (vitest: the set declares --nldesign-component-heading-3-font-size 17px, the size a panel title takes)
 - GIVEN the light workplace under Zuiddrecht
 - WHEN the dashboard renders
 - THEN a panel's title MUST be 17px
