@@ -127,6 +127,7 @@ The hide slogan CSS MUST only affect the login page footer and MUST NOT affect o
 The controller MUST correctly convert the boolean API parameter to a string for IConfig storage, using strict type comparison.
 
 #### Scenario: True boolean converted to string '1'
+@e2e exclude the endpoint writes an IConfig row a browser cannot read; PHPUnit tests/Unit/Controller/SettingsControllerEndpointsTest.php::testATogglePersistsTheOnValue asserts the endpoint stores '1' under hide_slogan and echoes hideSlogan true (seen failing when the stored value was inverted)
 - GIVEN the API receives `hideSlogan` as boolean `true`
 - WHEN `setSloganSetting(true)` is called
 - THEN `saveBooleanSetting('hide_slogan', true)` MUST be called
@@ -134,6 +135,7 @@ The controller MUST correctly convert the boolean API parameter to a string for 
 - AND the value stored in IConfig MUST be the string `'1'`
 
 #### Scenario: False boolean converted to string '0'
+@e2e exclude the endpoint writes an IConfig row a browser cannot read; PHPUnit tests/Unit/Controller/SettingsControllerEndpointsTest.php::testATogglePersistsEchoesAndAuditsThePreviousValue asserts the endpoint stores '0' under hide_slogan and echoes hideSlogan false (seen failing when the stored value was inverted)
 - GIVEN the API receives `hideSlogan` as boolean `false`
 - WHEN `setSloganSetting(false)` is called
 - THEN `saveBooleanSetting('hide_slogan', false)` MUST be called
@@ -150,12 +152,14 @@ The controller MUST correctly convert the boolean API parameter to a string for 
 The app MUST expose an admin-only API endpoint for toggling the hide slogan setting.
 
 #### Scenario: Toggle slogan hiding on
+@e2e exclude the endpoint writes an IConfig row a browser cannot read; PHPUnit tests/Unit/Controller/SettingsControllerEndpointsTest.php::testATogglePersistsTheOnValue asserts the endpoint stores '1' under hide_slogan and echoes hideSlogan true (seen failing when the stored value was inverted)
 - GIVEN the admin is authenticated
 - WHEN `POST /apps/nldesign/settings/slogan` is called with `hideSlogan=true`
 - THEN the setting MUST be stored as `'1'` in IConfig
 - AND the response MUST confirm success with `{"status": "ok", "hideSlogan": true}`
 
 #### Scenario: Toggle slogan hiding off
+@e2e exclude the endpoint writes an IConfig row a browser cannot read; PHPUnit tests/Unit/Controller/SettingsControllerEndpointsTest.php::testATogglePersistsEchoesAndAuditsThePreviousValue asserts the endpoint stores '0' under hide_slogan and echoes hideSlogan false (seen failing when the stored value was inverted)
 - GIVEN the admin is authenticated
 - WHEN `POST /apps/nldesign/settings/slogan` is called with `hideSlogan=false`
 - THEN the setting MUST be stored as `'0'` in IConfig
