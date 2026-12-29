@@ -381,6 +381,19 @@ class SettingsController extends Controller {
 			return $refusal;
 		}
 
+		return new JSONResponse(['status' => 'ok', 'updated' => $this->syncTheming(params: $params)]);
+	}//end updateThemingValues()
+
+	/**
+	 * Apply the sync to core theming and record the change in the audit log.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return array<int, string> The fields that were written, colours first.
+	 *
+	 * @spec openspec/specs/theming-sync/spec.md
+	 */
+	private function syncTheming(array $params): array {
 		$state = $this->coreThemingState();
 		$before = $state->snapshot();
 
@@ -399,8 +412,8 @@ class SettingsController extends Controller {
 
 		$this->auditChange(action: 'theming_sync_applied', change: [$before, $after]);
 
-		return new JSONResponse(['status' => 'ok', 'updated' => $updated]);
-	}//end updateThemingValues()
+		return $updated;
+	}//end syncTheming()
 
 	/**
 	 * Apply the colours and images, remember which images were synced and count the sync.
