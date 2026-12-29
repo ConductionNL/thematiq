@@ -432,6 +432,23 @@
 html {
 	--thematiq-quick-add-labelled: 1;
 	--thematiq-quick-add-own-only: 1;
+	/* The written create button, drawn by the shared one (see 7 below). */
+	--thematiq-quick-add-board: 1;
+	--thematiq-quick-add-labelled-board: 1;
+	--thematiq-quick-add-size: 44px;
+	--thematiq-quick-add-radius: 0;
+	--thematiq-quick-add-fill: var(--nldesign-color-primary);
+	--thematiq-quick-add-ink: var(--nldesign-color-primary-text);
+	--thematiq-quick-add-hover-fill: var(--nldesign-color-primary-hover);
+	--thematiq-quick-add-hover-filter: none;
+	--thematiq-quick-add-labelled-end-space: 4px;
+	--thematiq-quick-add-labelled-padding: 6px 12px 6px 10px;
+	--thematiq-quick-add-labelled-border: 1px solid transparent;
+	--thematiq-quick-add-labelled-font-size: 16px;
+	--thematiq-quick-add-labelled-font-weight: 700;
+	--thematiq-quick-add-labelled-icon-size: 22px;
+	--thematiq-quick-add-labelled-icon-stroke: 1.75;
+	--thematiq-quick-add-labelled-phone-word: 1;
 	--thematiq-bell-count: 1;
 	--thematiq-bell-badge-fixed: 1;
 	--thematiq-bell-size: 24px;
@@ -608,10 +625,12 @@ html {
 	height: 20px !important;
 }
 
-:root body:not(#body-login) #header .thematiq-quick-add--labelled {
-	margin-inline-end: 4px;
-}
-
+/* The written create button: lintblauw, 44px, square, a white bold label.
+ * The shared written create button (`--thematiq-quick-add-board` and
+ * `--thematiq-quick-add-labelled-board` in
+ * css/systems/nldesign/element-overrides.css) draws it from the tokens in
+ * the html block above. What it leaves to the set: the NL Design header and
+ * text rules outrank its ink on the label, and the 420px cap. */
 :root
 	body:not(#x):not(#y)
 	#header
@@ -633,32 +652,8 @@ html {
 	.thematiq-quick-add__button {
 	--nldesign-color-on-surface: var(--nldesign-color-primary-text);
 
-	gap: 8px;
-	width: auto;
-	height: 44px;
-	min-height: 44px;
 	max-width: 420px;
 	margin-inline-start: 0;
-	padding: 6px 12px 6px 10px;
-	border: 1px solid transparent;
-	border-radius: 0;
-	background: var(--nldesign-color-primary);
-	font-size: 16px;
-	font-weight: 700;
-	white-space: nowrap;
-}
-
-:root
-	body:not(#body-login)
-	#header
-	.thematiq-quick-add--labelled
-	.thematiq-quick-add__button:hover,
-:root
-	body:not(#body-login)
-	#header
-	.thematiq-quick-add--labelled
-	.thematiq-quick-add__button[aria-expanded='true'] {
-	background: var(--nldesign-color-primary-hover);
 }
 
 /* 7b. The top bar's remaining parts (board rijkshuisstijl/Header, measured
