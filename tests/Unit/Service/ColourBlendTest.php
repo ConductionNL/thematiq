@@ -81,8 +81,8 @@ class ColourBlendTest extends TestCase {
 	 */
 	public function testMixKeepsTheWeightOfTheFirstColour(): void {
 		$this->assertSame(expected: '#bfbfbf', actual: $this->blend()->mix(value: '#ffffff', with: ['colour' => '#000000', 'weight' => 0.75]));
-		$this->assertSame(expected: '#ffffff', actual: $this->blend()->mix(value: '#ffffff', with: ['colour' => '#000000', 'weight' => 2.0]));
-		$this->assertSame(expected: '#000000', actual: $this->blend()->mix(value: '#ffffff', with: ['colour' => '#000000', 'weight' => -1.0]));
+		$this->assertSame(expected: '#808080', actual: $this->blend()->mix(value: '#808080', with: ['colour' => '#000000', 'weight' => 2.0]));
+		$this->assertSame(expected: '#000000', actual: $this->blend()->mix(value: '#808080', with: ['colour' => '#000000', 'weight' => -1.0]));
 
 	}//end testMixKeepsTheWeightOfTheFirstColour()
 
