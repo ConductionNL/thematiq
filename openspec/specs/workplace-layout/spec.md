@@ -25,11 +25,11 @@ none resolves to `default`. The configuration bundle MUST carry it as `config.la
 #### Scenario: La Frankendesk wears the hairline bar
 - GIVEN no stored choice and the active set `frankendesk`
 - WHEN the stylesheets are resolved
-- THEN they MUST be `workplace-layout`, `header-workplace`, `header-hairline`, `navigation-width` and `navigation-active-soft`, in that order
+- THEN they MUST be `workplace-layout`, `header-workplace`, `header-hairline`, `navigation-width`, `navigation-active-rail` and `page-watermark`, in that order
 
 #### Scenario: Every other shipped set keeps Nextcloud's bar
 - GIVEN no stored choice
-- WHEN the header style is resolved for every shipped set except `zuiddrecht` and `frankendesk`
+- WHEN the header style is resolved for every shipped set except those that carry the newer layout defaults (`frankendesk`, `zuiddrecht`, `conduction-new`, `baarn`, `zeeland`, `kvk`, `zuidwaard`, `rijkshuisstijl`, `commonground`, `officeeu` and `proxyservices`)
 - THEN it MUST be `default`
 
 ### Requirement: The workplace header shows the name and the role
@@ -206,11 +206,13 @@ MUST be 24px. The controls MUST be 44px high with a 1px edge. The two text actio
 14px, regular, underlined and in the link colour (`--nldesign-color-link`). The footer line MUST be muted text without a plate.
 
 #### Scenario: The logo moves above the card
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::'shows Nextcloud's own guest logo above the card, 56px high, with the set's logo in it' and 'retires the in-card stamp and the room the NL Design sheet keeps for it' (vitest)
 - GIVEN `css/workplace-layout.css`
 - WHEN the guest logo rule and the stamp rule are read
 - THEN the guest logo MUST be shown at 56px with the set's logo and the stamp MUST be hidden
 
 #### Scenario: The card is a workplace card
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::'draws the card 420px wide with a hairline, the container radius and the card shadow colour' (vitest)
 - GIVEN `css/workplace-layout.css`
 - WHEN the login card rule is read
 - THEN it MUST be at most 420px wide with a 1px border, the container radius and the card shadow colour
@@ -221,6 +223,7 @@ While the layout is `light`, the "Back to …" action of a guest page (`a.button
 Design link rule `a:not(#header a)…` (one id and three classes at least).
 
 #### Scenario: The label reads on the button
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::'paints the guest action button label with the login button label colour' (vitest)
 - GIVEN `css/workplace-layout.css`
 - WHEN the guest action rule is read
 - THEN its colour MUST be the login button label colour and every selector MUST carry one id and three classes
@@ -234,6 +237,7 @@ regular-weight muted label. The dashboard's panel row MUST stay
 transparent.
 
 #### Scenario: The bar, the grid button and the search field
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::'is 68px high through the variable Nextcloud lays the page out from', 'draws the app grid button as a 40px square on the workspace colour' and 'draws the search field as a 44px pill on the workspace colour with a control edge and a muted regular label' (vitest)
 - GIVEN `css/workplace-layout.css`
 - WHEN the top bar rules are read
 - THEN the body MUST set `--header-height` to 68px, the grid button MUST be 40px square and the search field MUST be a 44px pill with a control border and a muted regular label
@@ -324,6 +328,7 @@ is empty, is longer than 300 characters, or (for `footer_link_url`) is not an ht
 path on this server MUST be dropped.
 
 #### Scenario: Zuiddrecht ships the board's copy
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testZuiddrechtShipsTheBoardsCopy (phpunit: the shipped zuiddrecht entry resolved for a Dutch request gives the title, subtitle, SSO label and footer the scenario names)
 - GIVEN the token set `zuiddrecht` and a Dutch request
 - WHEN the login copy is resolved
 - THEN the title MUST be "Inloggen bij de werkplek"
@@ -332,11 +337,13 @@ path on this server MUST be dropped.
 - AND the footer MUST be "Gemeente Zuiddrecht · werkplek op Nextcloud"
 
 #### Scenario: A language the copy does not name keeps Nextcloud's words
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testALanguageMapPicksTheRequestsLanguage (phpunit: a title given in nl and en resolves for nl_NL and en, and for de no title is returned)
 - GIVEN a title given in `nl` and `en` only
 - WHEN the copy is resolved for a German request
 - THEN no title MUST be returned
 
 #### Scenario: The administrator's override wins key by key
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testTheOverrideWinsKeyByKey (phpunit: the override's title and link replace the set's, the set's subtitle stays)
 - GIVEN a set with a title and a subtitle, and an override with a title and a footer link
 - WHEN the copy is resolved
 - THEN the title and the link MUST come from the override and the subtitle from the set
@@ -1393,6 +1400,7 @@ MUST draw nothing and set no attribute. The caption's colour MUST come from
 - THEN no caption MUST be drawn and the header MUST NOT carry `data-thematiq-login-brand`
 
 #### Scenario: The Rijkshuisstijl set carries the Rijk's words only
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testRijkshuisstijlShipsTheRijksWordsAndAnOverrideAddsTheBrand (phpunit: the shipped entry has the light workplace layout and no brand_name or aside, and an override's brand_name resolves as brandName beside the set's words)
 - GIVEN the `rijkshuisstijl` entry of token-sets.json
 - THEN its layout MUST be the light workplace and its `login` block MUST carry no `brand_name` and no `aside`
 - AND an override with `brand_name` MUST resolve as `brandName` beside the set's words
@@ -1447,6 +1455,7 @@ show that name on the app's pin in the top bar and on its tile, unless a section
 keep the grid's list of apps.
 
 #### Scenario: Pin title per set
+@e2e exclude covered by tests/vitest/appMenuAppTitles.spec.js::names the launchpad pin and tile Vandaag and keeps every app in the grid (vitest, seen failing with app_titles ignored)
 
 - GIVEN the conduction token set pins launchpad in the header and names it "Vandaag" in `app_titles`
 - WHEN the header renders
@@ -1454,6 +1463,7 @@ keep the grid's list of apps.
 - AND the apps menu still lists every app
 
 #### Scenario: A section title wins
+@e2e exclude covered by tests/vitest/appMenuAppTitles.spec.js::lets a section app’s title win over app_titles (vitest)
 
 - GIVEN an `app_menu` whose groups title launchpad "Intranet" and whose `app_titles` name it "Vandaag"
 - WHEN the header renders
