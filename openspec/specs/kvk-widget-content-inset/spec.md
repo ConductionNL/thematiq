@@ -13,6 +13,7 @@ and end 8px above the card's foot. Unpadded bodies (chromeless, borderless, flus
 change.
 
 #### Scenario: The agenda card
+@e2e exclude covered by tests/vitest/kvkWidgetContentInset.spec.js::pads 20px in from the sides, so list text starts 22px inside the card (vitest)
 
 - **GIVEN** the kvk token set is active
 - **WHEN** the card "Agenda" renders its items
