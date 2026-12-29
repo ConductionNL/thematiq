@@ -24,11 +24,13 @@ becomes true, `'0'` false) by a repair step on upgrade, and MUST then be removed
 the labels on MUST keep them on.
 
 #### Scenario: Setting stored as enabled
+@e2e exclude covered by tests/Unit/Controller/AppMenuSettingsControllerTest.php::testTheAdministratorStoresTheTopBarTitlesSwitchOnAndOff (phpunit: the stored app value is true)
 - GIVEN an administrator
 - WHEN `POST /apps/thematiq/app-menu/defaults` is called with `{topBarTitles: true}`
 - THEN the app value `menu.topBarTitles` MUST be true
 
 #### Scenario: Setting stored as disabled
+@e2e exclude covered by tests/Unit/Controller/AppMenuSettingsControllerTest.php::testTheAdministratorStoresTheTopBarTitlesSwitchOnAndOff (phpunit: the stored app value is false)
 - GIVEN an administrator
 - WHEN `POST /apps/thematiq/app-menu/defaults` is called with `{topBarTitles: false}`
 - THEN the app value `menu.topBarTitles` MUST be false
@@ -68,6 +70,7 @@ rules would put names back into an icon-only workplace menu; the workplace top b
 names itself (apps-menu-settings REQ-TQMT-006).
 
 #### Scenario: Feature enabled loads CSS
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testMenuLabelsLoadFromTopBarTitlesWithTheClassicHeader (phpunit)
 - GIVEN `topBarTitles` is on and the menu style is classic
 - WHEN the theme CSS is injected
 - THEN `show-menu-labels` CSS MUST be loaded
