@@ -46,21 +46,25 @@ person's user setting `thematiq/role_translations` (a JSON map of language code 
 page's language, or its base language, the bar MUST show that role instead.
 
 #### Scenario: The board's person
+@e2e tests/e2e/spec-coverage/workplace-header-user.spec.ts; also tests/vitest/headerUser.spec.js::'puts the initials, the name and the role first in the account menu, hidden from assistive technology' and tests/Unit/Service/HeaderUserServiceTest.php::testTheNameAndTheRoleAreHandedToTheScript (vitest, phpunit)
 - GIVEN Pieter Jansen, whose profile role is "Woo-coördinator"
 - WHEN a page renders with the workplace bar
 - THEN the bar MUST show "PJ", "Pieter Jansen" and "Woo-coördinator"
 
 #### Scenario: No role
+@e2e tests/e2e/spec-coverage/workplace-header-user.spec.ts; also tests/vitest/headerUser.spec.js::'shows the name alone when the profile names no role' and tests/Unit/Service/HeaderUserServiceTest.php::testWithoutARoleTheNameStandsAlone (vitest, phpunit)
 - GIVEN a person without a profile role
 - WHEN the bar renders
 - THEN it MUST show the initials and the name only
 
 #### Scenario: The role in the page's language
+@e2e tests/e2e/spec-coverage/workplace-header-user.spec.ts; also tests/Unit/Service/HeaderUserServiceTest.php::testTheRoleTranslationsNameTheRoleInThePagesLanguage (phpunit)
 - GIVEN Sanne Verhoeven, whose profile role is "Registratiemedewerker" and whose role translations are `{"en": "Registration officer"}`
 - WHEN a page renders with the workplace bar in English, and later in Dutch
 - THEN the bar MUST show "Registration officer" in English and "Registratiemedewerker" in Dutch
 
 #### Scenario: A long role
+@e2e tests/e2e/spec-coverage/workplace-header-user.spec.ts; also tests/vitest/headerUser.spec.js::"carries the full name and role as the menu button's title, for a label the sheet cuts at 150px" and tests/vitest/headerWorkplace.spec.js::'keeps the words of the person in a 150px column, the name and the role each ending in an ellipsis' (vitest)
 - GIVEN Ellen Vink, whose profile role is "Kantoor en personeelszaken", on a bar with six titled pins and the written button Nieuwe medewerker
 - WHEN the bar renders at 1440
 - THEN the label's words MUST be cut at 150px with an ellipsis, the search field MUST keep 160px and no pin MUST fold, and the menu button's title MUST read "Ellen Vink, Kantoor en personeelszaken"
