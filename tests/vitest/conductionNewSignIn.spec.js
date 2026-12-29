@@ -157,4 +157,35 @@ describe('conduction-new sign-in', () => {
 		expect(d.width).toBe('100%')
 		expect(d['margin-inline']).toBe('0')
 	})
+
+	it('draws the form column white and the brand copy flush left', () => {
+		expect(
+			declsFor((s) => s === ':root body#body-login')[
+				'--color-background-plain'
+			],
+		).toBe('var(--c-white)')
+		expect(
+			declsFor(
+				(s) =>
+					s.includes('body#body-login::after')
+					&& s.includes('.wrapper::before')
+					&& !s.includes(':lang('),
+			)['text-align'],
+		).toBe('start')
+	})
+
+	it("draws the device login as the board's 48px secondary button", () => {
+		const device = (s) =>
+			s.includes('.login-box__wrapper')
+			&& s.includes('.button-vue--vue-tertiary:not(#lost-password)')
+		const box = declsFor((s) => device(s) && !s.includes('.button-vue__text'))
+		expect(box.height).toBe('48px')
+		expect(box['min-height']).toBe('48px')
+		expect(box.border).toBe('1px solid var(--c-cobalt-300)')
+		expect(box['border-radius']).toBe('6px')
+		const text = declsFor((s) => device(s) && s.includes('.button-vue__text'))
+		expect(text['font-size']).toBe('16px')
+		expect(text['font-weight']).toBe('600')
+		expect(text['text-decoration']).toBe('none')
+	})
 })
