@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service\RuntimeFile;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\DecodedJsonFile;
 use OCP\App\IAppManager;
 use OCP\ITempManager;
@@ -306,7 +306,7 @@ class RuntimeFileLocator {
 			return null;
 		}
 
-		return $this->urlGenerator->linkTo(Application::APP_ID, ltrim($name, '/'));
+		return $this->urlGenerator->linkTo(AppIdentity::APP_ID, ltrim($name, '/'));
 	}//end url()
 
 	/**
@@ -411,6 +411,6 @@ class RuntimeFileLocator {
 	 * @return string The absolute path.
 	 */
 	private function appPath(): string {
-		return rtrim($this->appManager->getAppPath(Application::APP_ID), '/');
+		return rtrim($this->appManager->getAppPath(AppIdentity::APP_ID), '/');
 	}//end appPath()
 }//end class

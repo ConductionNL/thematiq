@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\App\IAppManager;
 use OCP\IConfig;
 
@@ -88,7 +88,7 @@ class AppThemingService {
 	 * @spec openspec/specs/per-app-theming/spec.md
 	 */
 	public function getDisabledApps(): array {
-		$raw = $this->config->getAppValue(Application::APP_ID, self::CONFIG_KEY, '[]');
+		$raw = $this->config->getAppValue(AppIdentity::APP_ID, self::CONFIG_KEY, '[]');
 
 		$decoded = json_decode($raw, true);
 		if (is_array($decoded) === false) {
@@ -131,7 +131,7 @@ class AppThemingService {
 		}
 
 		$this->config->setAppValue(
-			Application::APP_ID,
+			AppIdentity::APP_ID,
 			self::CONFIG_KEY,
 			json_encode(array_keys($clean))
 		);

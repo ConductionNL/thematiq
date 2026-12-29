@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Settings;
 
 use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -81,7 +82,7 @@ final class AdminStoredParams {
 	public function layout(): array {
 		$params = [];
 		foreach (self::LAYOUT_KEYS as $name => $key) {
-			$params[$name] = $this->config->getAppValue(Application::APP_ID, $key, '');
+			$params[$name] = $this->config->getAppValue(AppIdentity::APP_ID, $key, '');
 		}
 
 		$params['menuStyle'] = $this->menuValue(key: 'style', fallback: 'workplace');
@@ -103,7 +104,7 @@ final class AdminStoredParams {
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-administrator-sets-the-defaults-on-thematiqs-admin-page-req-tqqt-003
 	 */
 	private function menuValue(string $key, string $fallback): string {
-		$value = json_decode($this->config->getAppValue(Application::APP_ID, 'menu.' . $key, ''), true);
+		$value = json_decode($this->config->getAppValue(AppIdentity::APP_ID, 'menu.' . $key, ''), true);
 		if (is_string($value) === true && $value !== '') {
 			return $value;
 		}
@@ -123,7 +124,7 @@ final class AdminStoredParams {
 	 */
 	private function createSwitch(string $key): bool {
 		foreach (['menu.' . $key, 'menu.showCreateActions'] as $stored) {
-			$value = json_decode($this->config->getAppValue(Application::APP_ID, $stored, ''), true);
+			$value = json_decode($this->config->getAppValue(AppIdentity::APP_ID, $stored, ''), true);
 			if (is_bool($value) === true) {
 				return $value;
 			}
@@ -143,7 +144,7 @@ final class AdminStoredParams {
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-administrator-sets-the-contacts-menu-default-on-thematiqs-admin-page-req-tqcm-002
 	 */
 	private function menuSwitch(string $key): bool {
-		$value = json_decode($this->config->getAppValue(Application::APP_ID, 'menu.' . $key, ''), true);
+		$value = json_decode($this->config->getAppValue(AppIdentity::APP_ID, 'menu.' . $key, ''), true);
 		if (is_bool($value) === true) {
 			return $value;
 		}

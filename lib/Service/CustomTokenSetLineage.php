@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\App\IAppManager;
 use OCP\IConfig;
 
@@ -174,7 +174,7 @@ final class CustomTokenSetLineage {
 	 * @return array<array-key, mixed> Source id to record.
 	 */
 	private function sourceRecords(): array {
-		$decoded = json_decode($this->config->getAppValue(Application::APP_ID, MultiBrandImportService::SOURCES_KEY, '{}'), true);
+		$decoded = json_decode($this->config->getAppValue(AppIdentity::APP_ID, MultiBrandImportService::SOURCES_KEY, '{}'), true);
 
 		return (array)$decoded;
 	}//end sourceRecords()
@@ -185,7 +185,7 @@ final class CustomTokenSetLineage {
 	 * @return array<int, string> The ids; empty when the manifest is missing or unreadable.
 	 */
 	private function shippedDesignSystemIds(): array {
-		$path = $this->appManager->getAppPath(Application::APP_ID) . '/design-systems.json';
+		$path = $this->appManager->getAppPath(AppIdentity::APP_ID) . '/design-systems.json';
 		$manifest = [];
 		if (is_file($path) === true) {
 			$manifest = json_decode((string)file_get_contents($path), true);

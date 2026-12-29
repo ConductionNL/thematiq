@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\OpenProjectSetFileOutput;
 use OCA\Thematiq\Service\TokenSetFileLocation;
 use OCA\Thematiq\Settings\Admin;
@@ -69,7 +69,7 @@ class OpenProjectSetFileController extends Controller {
 		}
 
 		$name = $this->location->nameOf(id: $id);
-		$appPath = $this->location->appManager->getAppPath(Application::APP_ID);
+		$appPath = $this->location->appManager->getAppPath(AppIdentity::APP_ID);
 		$file = $this->output->writer->setFile(appPath: $appPath, id: $id, name: $name, store: $this->location->store);
 		$response = new JSONResponse($file);
 		$response->addHeader('Content-Disposition', 'attachment; filename="thematiq-' . $id . '.json"');

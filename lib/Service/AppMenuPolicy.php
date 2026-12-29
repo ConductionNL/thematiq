@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use InvalidArgumentException;
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -124,7 +124,7 @@ final class AppMenuPolicy {
 	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-the-administrator-sets-a-personal-policy-per-personal-key-req-tqpp-001
 	 */
 	public function stored(): array {
-		$stored = json_decode((string)$this->config->getAppValue(Application::APP_ID, self::KEY, ''), true);
+		$stored = json_decode((string)$this->config->getAppValue(AppIdentity::APP_ID, self::KEY, ''), true);
 		if (is_array($stored) === false) {
 			return [];
 		}
@@ -164,11 +164,11 @@ final class AppMenuPolicy {
 	public function save(mixed $value): array {
 		$clean = self::strict(value: $value);
 		if ($clean === []) {
-			$this->config->deleteAppValue(Application::APP_ID, self::KEY);
+			$this->config->deleteAppValue(AppIdentity::APP_ID, self::KEY);
 			return [];
 		}
 
-		$this->config->setAppValue(Application::APP_ID, self::KEY, (string)json_encode($clean));
+		$this->config->setAppValue(AppIdentity::APP_ID, self::KEY, (string)json_encode($clean));
 
 		return $clean;
 	}//end save()
@@ -181,7 +181,7 @@ final class AppMenuPolicy {
 	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-the-administrator-sets-a-personal-policy-per-personal-key-req-tqpp-001
 	 */
 	public function reset(): void {
-		$this->config->deleteAppValue(Application::APP_ID, self::KEY);
+		$this->config->deleteAppValue(AppIdentity::APP_ID, self::KEY);
 	}//end reset()
 
 	/**

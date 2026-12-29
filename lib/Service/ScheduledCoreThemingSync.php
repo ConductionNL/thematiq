@@ -20,8 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
 use OCA\Thematiq\Controller\SettingsController;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -119,7 +119,7 @@ class ScheduledCoreThemingSync {
 
 		$written = array_merge($this->themingService->resetToDefaults(), $this->undoSyncedName());
 		foreach (self::IMAGE_KEYS as $imageKey) {
-			$this->config->deleteAppValue(Application::APP_ID, SettingsController::SYNCED_IMAGE_PREFIX . $imageKey);
+			$this->config->deleteAppValue(AppIdentity::APP_ID, SettingsController::SYNCED_IMAGE_PREFIX . $imageKey);
 		}
 
 		$written = array_values(array_unique(array_merge($written, $this->applyParams(params: $this->paramsOf(theming: $snapshot)))));
@@ -141,7 +141,7 @@ class ScheduledCoreThemingSync {
 		if ($tokenSetId === ActiveTokenSetService::DEFAULT_SET) {
 			$reset = array_merge($this->themingService->resetToDefaults(), $this->undoSyncedName());
 			foreach (self::IMAGE_KEYS as $imageKey) {
-				$this->config->deleteAppValue(Application::APP_ID, SettingsController::SYNCED_IMAGE_PREFIX . $imageKey);
+				$this->config->deleteAppValue(AppIdentity::APP_ID, SettingsController::SYNCED_IMAGE_PREFIX . $imageKey);
 			}
 
 			return $reset;
@@ -167,7 +167,7 @@ class ScheduledCoreThemingSync {
 
 		$updatedImages = $this->themingService->applyImages(params: $params);
 		foreach ($updatedImages as $imageKey) {
-			$this->config->setAppValue(Application::APP_ID, SettingsController::SYNCED_IMAGE_PREFIX . $imageKey, (string)$params[$imageKey]);
+			$this->config->setAppValue(AppIdentity::APP_ID, SettingsController::SYNCED_IMAGE_PREFIX . $imageKey, (string)$params[$imageKey]);
 		}
 
 		return array_merge(
@@ -196,7 +196,7 @@ class ScheduledCoreThemingSync {
 			return [];
 		}
 
-		$this->config->setAppValue(Application::APP_ID, self::SYNCED_NAME_KEY, trim($params['name']));
+		$this->config->setAppValue(AppIdentity::APP_ID, self::SYNCED_NAME_KEY, trim($params['name']));
 		return ['name'];
 	}//end syncName()
 
@@ -208,12 +208,12 @@ class ScheduledCoreThemingSync {
 	 * @spec openspec/changes/core-theming-name/specs/theming-sync/spec.md#requirement-a-set-may-give-nextcloud-its-name
 	 */
 	private function undoSyncedName(): array {
-		if ($this->config->getAppValue(Application::APP_ID, self::SYNCED_NAME_KEY, '') === '') {
+		if ($this->config->getAppValue(AppIdentity::APP_ID, self::SYNCED_NAME_KEY, '') === '') {
 			return [];
 		}
 
 		$this->themingService->undoName();
-		$this->config->deleteAppValue(Application::APP_ID, self::SYNCED_NAME_KEY);
+		$this->config->deleteAppValue(AppIdentity::APP_ID, self::SYNCED_NAME_KEY);
 		return ['name'];
 	}//end undoSyncedName()
 
@@ -232,12 +232,12 @@ class ScheduledCoreThemingSync {
 		$undone = [];
 		foreach (self::IMAGE_KEYS as $imageKey) {
 			$marker = SettingsController::SYNCED_IMAGE_PREFIX . $imageKey;
-			if (isset($params[$imageKey]) === true || $this->config->getAppValue(Application::APP_ID, $marker, '') === '') {
+			if (isset($params[$imageKey]) === true || $this->config->getAppValue(AppIdentity::APP_ID, $marker, '') === '') {
 				continue;
 			}
 
 			$this->themingService->undoImage(key: $imageKey);
-			$this->config->deleteAppValue(Application::APP_ID, $marker);
+			$this->config->deleteAppValue(AppIdentity::APP_ID, $marker);
 			$undone[] = $imageKey;
 		}
 

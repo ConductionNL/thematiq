@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IConfig;
 use OCP\IL10N;
@@ -219,15 +220,15 @@ class EnvironmentMarkerService {
 	 * @spec openspec/specs/environment-marker/spec.md
 	 */
 	private function logUnknownOnce(string $environment): void {
-		if ($this->config->getAppValue(Application::APP_ID, self::WARNED_KEY, '') === $environment) {
+		if ($this->config->getAppValue(AppIdentity::APP_ID, self::WARNED_KEY, '') === $environment) {
 			return;
 		}
 
 		$this->logger->warning(
 			'thematiq: unknown environment {value} in config.php; allowed are development, test, acceptance and production.',
-			['app' => Application::APP_ID, 'value' => $environment]
+			['app' => AppIdentity::APP_ID, 'value' => $environment]
 		);
-		$this->config->setAppValue(Application::APP_ID, self::WARNED_KEY, $environment);
+		$this->config->setAppValue(AppIdentity::APP_ID, self::WARNED_KEY, $environment);
 	}//end logUnknownOnce()
 
 	/**
@@ -250,7 +251,7 @@ class EnvironmentMarkerService {
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: the environment marker failed for this render; the page was served without it.',
-				['app' => Application::APP_ID, 'exception' => $e]
+				['app' => AppIdentity::APP_ID, 'exception' => $e]
 			);
 		}
 	}//end inject()
@@ -266,7 +267,7 @@ class EnvironmentMarkerService {
 	 * @spec openspec/specs/environment-marker/spec.md
 	 */
 	protected function emitAssets(): void {
-		\OCP\Util::addScript(application: Application::APP_ID, file: 'environment-marker');
-		\OCP\Util::addStyle(application: Application::APP_ID, file: 'environment-marker');
+		\OCP\Util::addScript(application: AppIdentity::APP_ID, file: 'environment-marker');
+		\OCP\Util::addStyle(application: AppIdentity::APP_ID, file: 'environment-marker');
 	}//end emitAssets()
 }//end class

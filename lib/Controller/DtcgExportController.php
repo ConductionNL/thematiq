@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\DtcgExportTools;
 use OCA\Thematiq\Service\FigmaTokenWriter;
 use OCA\Thematiq\Service\RuntimeFile\SetFileReader;
@@ -115,7 +115,7 @@ class DtcgExportController extends Controller {
 	 * @return TokenSetDownload The download.
 	 */
 	private function download(string $id, string $format): TokenSetDownload {
-		$appPath = $this->location->appManager->getAppPath(Application::APP_ID);
+		$appPath = $this->location->appManager->getAppPath(AppIdentity::APP_ID);
 		$css = (string)(new SetFileReader())->read(appPath: $appPath, name: 'css/tokens/' . $id . '.css', store: $this->location->store);
 
 		return new TokenSetDownload(
@@ -123,7 +123,7 @@ class DtcgExportController extends Controller {
 			setName: $this->location->nameOf(id: $id),
 			declarations: $this->tools->cssParser->parseRootBlock(css: $css),
 			format: $format,
-			appVersion: $this->location->appManager->getAppVersion(Application::APP_ID),
+			appVersion: $this->location->appManager->getAppVersion(AppIdentity::APP_ID),
 			deprecations: $this->tools->deprecations->all()
 		);
 	}//end download()

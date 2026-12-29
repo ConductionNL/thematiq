@@ -32,7 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\CoreThemingState;
 use OCA\Thematiq\Service\Exception\GroupThemingValidationException;
 use OCA\Thematiq\Service\Exception\RestrictedSetNotConfirmedException;
@@ -207,7 +207,7 @@ class SettingsController extends Controller {
 			$stored = '1';
 		}
 
-		$this->settings->config->setAppValue(Application::APP_ID, $key, $stored);
+		$this->settings->config->setAppValue(AppIdentity::APP_ID, $key, $stored);
 	}//end saveBooleanSetting()
 
 	/**
@@ -264,7 +264,7 @@ class SettingsController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(Admin::class)]
 	public function setSloganSetting(bool $hideSlogan): JSONResponse {
-		$previous = ($this->settings->config->getAppValue(Application::APP_ID, 'hide_slogan', '0') === '1');
+		$previous = ($this->settings->config->getAppValue(AppIdentity::APP_ID, 'hide_slogan', '0') === '1');
 		$this->saveBooleanSetting(key: 'hide_slogan', value: $hideSlogan);
 
 		$this->auditToggle(key: 'hide_slogan', change: [$previous, $hideSlogan]);
@@ -292,7 +292,7 @@ class SettingsController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(Admin::class)]
 	public function setPrimaryDrivesComponentsSetting(bool $primaryDrivesComponents): JSONResponse {
-		$previous = ($this->settings->config->getAppValue(Application::APP_ID, 'primary_drives_components', '0') === '1');
+		$previous = ($this->settings->config->getAppValue(AppIdentity::APP_ID, 'primary_drives_components', '0') === '1');
 		$this->saveBooleanSetting(key: 'primary_drives_components', value: $primaryDrivesComponents);
 
 		$this->auditToggle(key: 'primary_drives_components', change: [$previous, $primaryDrivesComponents]);
@@ -347,7 +347,7 @@ class SettingsController extends Controller {
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-complete-call-site-coverage
 	 */
 	private function saveConfirmation(string $key, bool $value): void {
-		$previous = ($this->settings->config->getAppValue(Application::APP_ID, $key, '1') === '1');
+		$previous = ($this->settings->config->getAppValue(AppIdentity::APP_ID, $key, '1') === '1');
 		if ($previous === $value) {
 			return;
 		}
@@ -643,7 +643,7 @@ class SettingsController extends Controller {
 			$content = $this->reports->complianceService->renderMarkdown();
 		}
 
-		$tokenSetId = $this->settings->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud');
+		$tokenSetId = $this->settings->config->getAppValue(AppIdentity::APP_ID, 'token_set', 'nextcloud');
 		$instanceId = $this->settings->config->getSystemValue('instanceid', 'unknown');
 		$filename = sprintf('nldesign-compliance-%s-%s-%s.%s', $instanceId, $tokenSetId, gmdate('Ymd'), $extension);
 
@@ -703,7 +703,7 @@ class SettingsController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(Admin::class)]
 	public function getDarkVariants(): JSONResponse {
-		$enabled = ($this->settings->config->getAppValue(Application::APP_ID, 'dark_variants', '1') === '1');
+		$enabled = ($this->settings->config->getAppValue(AppIdentity::APP_ID, 'dark_variants', '1') === '1');
 
 		return new JSONResponse(['enabled' => $enabled]);
 	}//end getDarkVariants()
@@ -721,7 +721,7 @@ class SettingsController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(Admin::class)]
 	public function setDarkVariants(bool $enabled): JSONResponse {
-		$previous = ($this->settings->config->getAppValue(Application::APP_ID, 'dark_variants', '1') === '1');
+		$previous = ($this->settings->config->getAppValue(AppIdentity::APP_ID, 'dark_variants', '1') === '1');
 		$this->saveBooleanSetting(key: 'dark_variants', value: $enabled);
 
 		$this->auditToggle(key: 'dark_variants', change: [$previous, $enabled]);
@@ -738,7 +738,7 @@ class SettingsController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(Admin::class)]
 	public function getMarianneEnabled(): JSONResponse {
-		$enabled = ($this->settings->config->getAppValue(Application::APP_ID, 'marianne_enabled', '0') === '1');
+		$enabled = ($this->settings->config->getAppValue(AppIdentity::APP_ID, 'marianne_enabled', '0') === '1');
 
 		return new JSONResponse(['enabled' => $enabled]);
 	}//end getMarianneEnabled()
@@ -760,7 +760,7 @@ class SettingsController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(Admin::class)]
 	public function setMarianneEnabled(bool $enabled): JSONResponse {
-		$previous = ($this->settings->config->getAppValue(Application::APP_ID, 'marianne_enabled', '0') === '1');
+		$previous = ($this->settings->config->getAppValue(AppIdentity::APP_ID, 'marianne_enabled', '0') === '1');
 		$this->saveBooleanSetting(key: 'marianne_enabled', value: $enabled);
 
 		$this->auditToggle(key: 'marianne_enabled', change: [$previous, $enabled]);
