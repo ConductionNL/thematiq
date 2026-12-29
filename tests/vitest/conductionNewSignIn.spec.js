@@ -188,4 +188,19 @@ describe('conduction-new sign-in', () => {
 		expect(text['font-weight']).toBe('600')
 		expect(text['text-decoration']).toBe('none')
 	})
+
+	it('draws the eyebrow above the form title, in nl and en', () => {
+		expect(
+			declsFor(
+				(s) => s === ':root body#body-login .thematiq-login-intro::before',
+			).content,
+		).toBe("'Sign in'")
+		expect(
+			declsFor(
+				(s) =>
+					s
+					=== ':root:lang(nl) body#body-login .thematiq-login-intro::before',
+			).content,
+		).toBe("'Inloggen'")
+	})
 })

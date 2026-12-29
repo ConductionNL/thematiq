@@ -1338,8 +1338,8 @@
 				"en": "Sign in with your Conduction account"
 			},
 			"username_label": {
-				"nl": "Gebruikersnaam of e-mail",
-				"en": "Username or email"
+				"nl": "Gebruikersnaam of e-mailadres",
+				"en": "Username or email address"
 			},
 			"submit_label": {
 				"nl": "Inloggen",

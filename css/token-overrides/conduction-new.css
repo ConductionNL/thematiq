@@ -1145,6 +1145,24 @@
 	text-decoration: none !important;
 }
 
+/* The eyebrow above the form's title (board: "Inloggen", mono 12px,
+   uppercase, cobalt-400). Nextcloud has no slot for it, so the intro's own
+   pseudo-element draws it, in the reader's language (nl, otherwise en). */
+:root body#body-login .thematiq-login-intro::before {
+	content: 'Sign in';
+	color: var(--c-cobalt-400);
+	font-family: var(--conduction-typography-font-family-code);
+	font-size: 12px;
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	line-height: 1.2;
+	text-transform: uppercase;
+}
+
+:root:lang(nl) body#body-login .thematiq-login-intro::before {
+	content: 'Inloggen';
+}
+
 /* The "of" divider: a line each side of the word. */
 :root body#body-login .alternative-logins::before,
 :root body#body-login .alternative-logins::after {
