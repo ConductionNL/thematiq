@@ -459,18 +459,22 @@ The `TokenSetService` MUST be a clean service class with `IAppManager` as its on
 Token set management endpoints MUST be registered in the route configuration.
 
 #### Scenario: List token sets route
+@e2e exclude a routes file read; PHPUnit tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheTokenSetRoutesAreMapped asserts GET /settings/tokensets is settings#getAvailableTokenSets
 - GIVEN the routes configuration in `appinfo/routes.php`
 - THEN `GET /settings/tokensets` MUST be mapped to `settings#getAvailableTokenSets`
 
 #### Scenario: No separate read route for the active token set
+@e2e exclude a routes file read; PHPUnit tests/Unit/AppInfo/NoTokenSetReadRouteTest.php::testOnlyThePostIsRegistered asserts only the POST is registered on /settings/tokenset
 - GIVEN the routes configuration
 - THEN `GET /settings/tokenset` MUST NOT be registered: the admin page reads the active set from initial state, and scripts read it from the public capability (`nldesign.tokenSet.id`)
 
 #### Scenario: Set active token set route
+@e2e exclude a routes file read; PHPUnit tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheTokenSetRoutesAreMapped asserts POST /settings/tokenset is settings#setTokenSet
 - GIVEN the routes configuration
 - THEN `POST /settings/tokenset` MUST be mapped to `settings#setTokenSet`
 
 #### Scenario: Token set preview route
+@e2e exclude a routes file read; PHPUnit tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheTokenSetRoutesAreMapped asserts GET /settings/tokenset-preview/{tokenSetId} is settings#getTokenSetPreview
 - GIVEN the routes configuration
 - THEN `GET /settings/tokenset-preview/{tokenSetId}` MUST be mapped to `settings#getTokenSetPreview`
 
@@ -484,6 +488,7 @@ The number of `--utrecht-*` component tokens a set declares MUST NOT affect sele
 Narrowing a picker MUST NOT be able to change what an instance is doing, so three ids survive both conditions.
 
 #### Scenario: Every named shipped set the audit passes is offered
+@e2e exclude the whole catalogue is read from disk by the service; PHPUnit tests/Unit/Service/TokenSetServiceSelectableTest.php::testEveryNamedShippedSetTheAuditPassesIsOfferedOnTheRealCatalogue asserts the real catalogue offers every named set the audit passes
 
 - GIVEN an instance running the stock set
 - AND `tests/Unit/fixtures/token-set-vocabulary-allowlist.json` reports no incomplete set
@@ -506,6 +511,7 @@ Narrowing a picker MUST NOT be able to change what an instance is doing, so thre
 - BECAUSE the bridge resolves 42 of its 84 declarations from `--nldesign-*` tokens the set declares, 38 from non-colour literals and 3 from a colour literal, so the set's own brand colours reach its components
 
 #### Scenario: The active set is always selectable
+@e2e exclude the dropdown is built by a policy class; PHPUnit tests/Unit/Service/TokenSetSelectionPolicyTest.php::testTheThreeSurvivorsOutrankBothConditions asserts the active set survives both conditions
 
 - GIVEN the instance is running a set the two conditions would otherwise drop
 - WHEN the dropdown is built
@@ -513,12 +519,14 @@ Narrowing a picker MUST NOT be able to change what an instance is doing, so thre
 - BECAUSE dropping it would render the panel with no option selected, and the first save would silently re-theme the instance to whatever happened to come first
 
 #### Scenario: A set a group mapping points at is always selectable
+@e2e exclude the dropdown is built by a policy class; PHPUnit tests/Unit/Service/TokenSetSelectionPolicyTest.php::testTheThreeSurvivorsOutrankBothConditions asserts a mapped set survives both conditions
 - GIVEN a per-group mapping assigns a token set to a group
 - WHEN the dropdown is built
 - THEN that set MUST still be offered
 - BECAUSE the group picker is fed from this same list, and a group's theme would disappear from the UI while still being applied
 
 #### Scenario: An imported set is always selectable
+@e2e exclude the dropdown is built by a policy class; PHPUnit tests/Unit/Service/TokenSetSelectionPolicyTest.php::testTheThreeSurvivorsOutrankBothConditions asserts a custom-* import survives both conditions
 - GIVEN an admin has imported a `custom-*` set
 - WHEN the dropdown is built
 - THEN that set MUST be offered unconditionally
