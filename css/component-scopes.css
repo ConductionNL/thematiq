@@ -1420,3 +1420,24 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 		font-weight: 400 !important;
 	}
 }
+
+/* `--thematiq-nav-workspace-grey: 1` (29 Dec 2026, from baarn and
+ * zuiddrecht): the sidebar's card is square on the content surface colour, and
+ * an entry under the pointer takes that same workspace grey. A set without the
+ * flag keeps the library's card and hover. */
+@container style(--thematiq-nav-workspace-grey: 1) {
+	:is(#content, #content-vue) #app-navigation-vue {
+		--cn-nav-card-background: var(
+			--nldesign-component-content-surface-background-color
+		);
+		--cn-nav-card-radius: 0px;
+	}
+
+	:is(#content, #content-vue)
+		#app-navigation-vue
+		.app-navigation-entry:not(.active):hover {
+		background-color: var(
+			--nldesign-component-content-surface-background-color
+		) !important;
+	}
+}

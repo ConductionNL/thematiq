@@ -131,6 +131,7 @@
    only, so no other set changes. */
 :root {
 	--thematiq-nav-settings-entry: 1;
+	--thematiq-nav-workspace-grey: 1;
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
@@ -203,13 +204,6 @@ body:not(#body-login) {
 	border-inline-end: 1px solid var(--color-border) !important;
 }
 
-:is(#content, #content-vue) #app-navigation-vue {
-	--cn-nav-card-background: var(
-		--nldesign-component-content-surface-background-color
-	);
-	--cn-nav-card-radius: 0px;
-}
-
 /* The create button: 42px, square (the shared --thematiq-nav-new-sized rule,
    tokens in :root above), 15px regular. */
 
@@ -275,14 +269,6 @@ body:not(#body-login) {
 	min-height: 34px;
 	border-radius: 0 !important;
 	font-weight: 500;
-}
-
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-entry:not(.active):hover {
-	background-color: var(
-		--nldesign-component-content-surface-background-color
-	) !important;
 }
 
 /* The entry you are on: the soft wash, its label and icon in the deep gold. */
