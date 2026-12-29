@@ -264,19 +264,29 @@ final class LoginGridValidator {
 		foreach ($values as $name => $value) {
 			$here = self::childPath(path: $path, name: $name);
 			$rule = self::ruleFor(name: $name, key: $key);
-			if (is_array($value) === true) {
-				$errors = array_merge($errors, self::valueErrors(values: $value, path: $here, key: $rule));
-				continue;
-			}
-
-			$reason = self::leafError(value: $value, rule: $rule);
-			if ($reason !== null) {
-				$errors[] = ['path' => $here, 'reason' => $reason];
-			}
+			$found = (is_array($value) === true)
+				? self::valueErrors(values: $value, path: $here, key: $rule)
+				: self::leafErrors(value: $value, path: $here, rule: $rule);
+			$errors = array_merge($errors, $found);
 		}
 
 		return $errors;
 	}//end valueErrors()
+
+	/**
+	 * The refusal of one leaf value, as a list of zero or one entry.
+	 *
+	 * @param mixed  $value The leaf value.
+	 * @param string $path  Where it sits.
+	 * @param string $rule  The rule it is read under.
+	 *
+	 * @return list<array{path: string, reason: string}> The refusals.
+	 */
+	private static function leafErrors(mixed $value, string $path, string $rule): array {
+		$reason = self::leafError(value: $value, rule: $rule);
+
+		return ($reason === null) ? [] : [['path' => $path, 'reason' => $reason]];
+	}//end leafErrors()
 
 	/**
 	 * The path of a child: `path[0]` for a list entry, `path.name` for a key.
