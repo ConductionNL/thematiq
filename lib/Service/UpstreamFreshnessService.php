@@ -274,7 +274,18 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 		}
 
 		$this->storeHead(response: $response, headSha: $headSha);
+		$this->noticeStaleSets(run: $run, headSha: $headSha);
+	}//end doRunCheck()
 
+	/**
+	 * Attribute and store a notice for every installed set behind the head revision.
+	 *
+	 * @param FreshnessRun $run     The run, which gains the head SHA when a set is behind.
+	 * @param string       $headSha The upstream head revision.
+	 *
+	 * @return void
+	 */
+	private function noticeStaleSets(FreshnessRun $run, string $headSha): void {
 		$staleSets = $this->getStaleComparableSets(headSha: $headSha);
 		if (empty($staleSets) === true) {
 			// Nothing installed is behind this head revision.
@@ -283,7 +294,7 @@ class UpstreamFreshnessService implements UpstreamFreshnessServiceInterface {
 
 		$run->headSha = $headSha;
 		$this->attributeAndStoreNotices(staleSets: $staleSets, run: $run);
-	}//end doRunCheck()
+	}//end noticeStaleSets()
 
 	/**
 	 * The request headers of the manifest check: the head revision only, and
