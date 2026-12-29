@@ -502,6 +502,7 @@ MUST follow with the drag hint, the hint and, when Nextcloud shows a "more apps"
 `manage_label` linking to that tile's address, which then hides.
 
 #### Scenario: Zuiddrecht's apps menu
+@e2e exclude covered by tests/vitest/appMenu.spec.js::'puts the group apps first, shows nine and folds the rest', 'adds the description, hidden from assistive technology, and hands each icon to its circle' and 'turns the outlined tile into the footer link, with the hints' (vitest)
 - GIVEN the token set `zuiddrecht`, a signed-in administrator with more than nine apps and no stored order
 - WHEN the grid button opens the apps menu
 - THEN the eight apps of "Werk" MUST come first with their descriptions, then one other app
@@ -510,6 +511,7 @@ MUST follow with the drag hint, the hint and, when Nextcloud shows a "more apps"
 - AND the footer MUST end with "Apps beheren"
 
 #### Scenario: All apps unfolds the rest
+@e2e exclude covered by tests/vitest/appMenu.spec.js::'unfolds the rest under a line, and folds it again' (vitest)
 - GIVEN the open apps menu of the previous scenario
 - WHEN "All apps" is activated
 - THEN every app MUST show, the rest under a line
@@ -518,11 +520,13 @@ MUST follow with the drag hint, the hint and, when Nextcloud shows a "more apps"
 - THEN only the first nine MUST show
 
 #### Scenario: Nine apps or fewer
+@e2e exclude covered by tests/vitest/appMenu.spec.js::'draws no toggle with nine entries' (vitest)
 - GIVEN a user who sees nine apps
 - WHEN the apps menu opens
 - THEN every app MUST show and no "All apps" button MUST be drawn
 
 #### Scenario: The arrow keys follow the screen
+@e2e exclude covered by tests/vitest/appMenu.spec.js::'moves focus in screen order and skips the folded rest' (vitest)
 - GIVEN the open apps menu, focus on its first app
 - WHEN Arrow right, then End is pressed
 - THEN focus MUST move to the second app on screen, then to the last visible entry
