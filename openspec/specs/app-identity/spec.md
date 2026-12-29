@@ -25,6 +25,7 @@ to the NL Design System stay.
   names that belong to the NL Design System
 
 #### Scenario: Assets resolve under the new id
+@e2e exclude covered in part by tests/vitest/assetsResolve.spec.js::has a file on disk for every script and stylesheet it registers (vitest: every name the PHP registers under the app id has its file in js/ or css/); the built js/vendor scripts and a page that actually loads them have no test
 
 - **GIVEN** a page that loads this app's scripts and styles
 - **WHEN** it renders

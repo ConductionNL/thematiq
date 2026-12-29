@@ -9,6 +9,9 @@
  * value the NL Design System source gives it, from steps of the Rijksoverheid
  * palette (docs/reference/token-set-notes/rijkshuisstijl.md). The layer may
  * choose which step paints a role; it may not invent a colour.
+ *
+ * @spec openspec/specs/rijkshuisstijl-case-page-ground-and-card-rules/spec.md#scenario-the-ground-side-column-and-card-rule
+ * @spec openspec/specs/rijkshuisstijl-start-page-lists-and-link-cards/spec.md#scenario-lists-link-cards-and-news-cards
  */
 import fs from './helpers/cssSource.js'
 import path from 'node:path'
