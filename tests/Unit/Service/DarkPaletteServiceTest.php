@@ -809,7 +809,8 @@ class DarkPaletteServiceTest extends TestCase {
 		$generated = $this->service->generateForSet(setId: 'example');
 
 		$this->assertNotNull(actual: $generated);
-		$this->assertStringNotContainsString(needle: 'prefers-color-scheme: dark', haystack: file_get_contents($this->appDir . '/css/tokens/example.css'));
+		$source = (string)file_get_contents($this->appDir . '/css/tokens/example.css');
+		$this->assertStringNotContainsString(needle: 'prefers-color-scheme: dark', haystack: $source);
 		$derived = $this->service->deriveDarkDeclarations([
 			'--nldesign-color-background' => '#ffffff',
 			'--nldesign-color-text' => '#1a1a1a',
