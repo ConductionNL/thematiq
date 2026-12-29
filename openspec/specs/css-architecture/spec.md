@@ -26,6 +26,7 @@ layer order, the custom-overrides layer, and the conditional stylesheets are unc
 identical for all users.
 
 #### Scenario: Standard CSS load order for nldesign design system
+@e2e exclude the stylesheet order is built server-side by the injection service; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testStandardNldesignOrder asserts the layer order and the token file after the bundle
 
 - GIVEN the nldesign app boots via `Application::boot()`
 - AND the token set resolved for the request belongs to the `nldesign` design system
@@ -45,6 +46,7 @@ identical for all users.
 - AND the token file MUST stay out of the bundle's `stylesheets` array, because the bundle is shared by every token set on the design system while the token file is the set-dependent layer the admin panel swaps without a reload
 
 #### Scenario: Stock Nextcloud design system loads no stylesheets
+@e2e exclude the stylesheet order is built server-side by the injection service; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testNoneDesignSystemLoadsOnlyTheComponentLayer asserts no nldesign layer 1 to 7 stylesheet is linked
 
 - GIVEN the token set resolved for the request has `design_system: "none"`
 - WHEN `injectThemeCSS()` is called
@@ -53,6 +55,7 @@ identical for all users.
 - AND Nextcloud's default theming MUST remain untouched
 
 #### Scenario: Token set CSS loaded after design system stylesheets
+@e2e exclude the stylesheet order is built server-side by the injection service; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testStandardNldesignOrder asserts the token file follows the bundle and precedes custom-overrides
 
 - GIVEN the design system stylesheets have been loaded
 - AND the design system is not `"none"`
@@ -61,6 +64,7 @@ identical for all users.
 - AND before the custom-overrides layer
 
 #### Scenario: Custom overrides always loaded last
+@e2e exclude the stylesheet order is built server-side by the injection service; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testCustomOverridesAlwaysLoadedLast
 
 - GIVEN all design system stylesheets and token set CSS are loaded
 - WHEN `injectThemeCSS()` continues
@@ -71,6 +75,7 @@ identical for all users.
   whichever token set was resolved for the request
 
 #### Scenario: Conditional CSS loading
+@e2e exclude the stylesheet order is built server-side by the injection service; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsLoadedWhenEnabled asserts hide-slogan then show-menu-labels after custom-overrides
 
 - GIVEN the hide_slogan setting is enabled (value `'1'`)
 - WHEN `injectThemeCSS()` is called
@@ -457,6 +462,7 @@ previous boot-time injection on every surface. This change ships no admin UI for
 (occ-only); ambiguity always resolves to themed because theming is presentation, not security.
 
 #### Scenario: Default themes every context
+@e2e exclude the stylesheet order is built server-side by the injection service; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testAbsentThemedContextsThemesEveryContext
 - GIVEN the `themed_contexts` appconfig key is absent
 - WHEN a login page, a user page, a guest page, a public share page, and an app-framework error
   page are each rendered
@@ -530,6 +536,7 @@ The app MUST emit the internal scopes as an inline `<style id="thematiq-internal
 @e2e exclude Stylesheet order is a server-side injection fact; the browser-visible effect is tested in `component-tokens`.
 
 #### Scenario: Order on a workspace page (internal scopes sit after the component scopes)
+@e2e exclude the stylesheet order is built server-side by the injection service; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testASetWithAnInternalTokenCarriesTheInternalScopesAfterTheComponentScopes
 - GIVEN the active set gives `--nldesign-nc-dp-hover-color` a value
 - WHEN a workspace page is rendered
 - THEN the stylesheet manifest MUST list `component-scopes`, then `internal-scopes`, as an inline layer
