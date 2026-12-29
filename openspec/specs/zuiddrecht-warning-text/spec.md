@@ -13,5 +13,7 @@ variant SHALL carry a generated dark value.
 #### Scenario: a warning note
 @e2e exclude covered by tests/vitest/zuiddrechtWarningText.spec.js::is the set's warning ink in the light scheme (vitest); the dark scheme is asserted by the next case in the same file
 
+@e2e exclude covered by tests/vitest/zuiddrechtWarningText.spec.js::is the set's warning ink in the light scheme and tests/vitest/zuiddrechtWarningText.spec.js::has a generated dark value, so the light ink stays out of dark mode (vitest: the light set declares `--nldesign-nc-color-warning-text: #7A4F00` and the dark set a generated value; the computed `--color-warning-text` needs a rendered Nextcloud page)
+
 - **GIVEN** the Zuiddrecht set in the light theme
 - **THEN** `--color-warning-text` is `#7A4F00`, not `#664700`
