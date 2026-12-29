@@ -474,7 +474,6 @@ body:not(#body-login) {
 	height: 40px;
 }
 
-
 :is(#content, #content-vue)
 	#app-navigation-vue
 	.cn-app-nav__footer-list--after-settings {
