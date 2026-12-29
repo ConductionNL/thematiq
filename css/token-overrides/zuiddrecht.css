@@ -63,6 +63,7 @@
  * another width or the plain entry. */
 :root {
 	--thematiq-nav-settings-entry: 1;
+	--thematiq-nav-workspace-grey: 1;
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
@@ -316,16 +317,6 @@ body:not(#body-login) {
 	border-inline-end: 1px solid var(--color-border);
 }
 
-/* The column: 20px from the top and the bottom, 14px from the sides, 20px
- * between the brand, the button, the groups, the card and the footer. The
- * lists inside lose their own inset, so the column says it once. */
-:is(#content, #content-vue) #app-navigation-vue {
-	--cn-nav-card-background: var(
-		--nldesign-component-content-surface-background-color
-	);
-	--cn-nav-card-radius: 0px;
-}
-
 /* The brand block: the emblem 34px high, 10px to the name; the name 19px
  * bold, the municipality 13px in grey under it. */
 :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__brand {
@@ -394,16 +385,6 @@ body:not(#body-login) {
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry {
 	min-height: 34px;
 	border-radius: var(--border-radius-element, 8px);
-}
-
-/* An entry under the pointer: the workspace grey (DqTokens "Bij aanwijzen:
- * grijs vlak"). */
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-entry:not(.active):hover {
-	background-color: var(
-		--nldesign-component-content-surface-background-color
-	) !important;
 }
 
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
@@ -492,7 +473,6 @@ body:not(#body-login) {
 	.button-vue__icon {
 	height: 40px;
 }
-
 
 :is(#content, #content-vue)
 	#app-navigation-vue

@@ -1460,3 +1460,28 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 		background-color: var(--color-main-background);
 	}
 }
+
+/* `--thematiq-nav-workspace-grey: 1` (29 Dec 2026, from baarn and
+ * zuiddrecht): the sidebar's card is square on the content surface colour, and
+ * an entry under the pointer takes that same workspace grey. Where a design
+ * system does not define that colour, the card is the main background and the
+ * hover the stock hover colour. A set without the flag keeps the library's
+ * card and hover. */
+@container style(--thematiq-nav-workspace-grey: 1) {
+	:is(#content, #content-vue) #app-navigation-vue {
+		--cn-nav-card-background: var(
+			--nldesign-component-content-surface-background-color,
+			var(--color-main-background)
+		);
+		--cn-nav-card-radius: 0px;
+	}
+
+	:is(#content, #content-vue)
+		#app-navigation-vue
+		.app-navigation-entry:not(.active):hover {
+		background-color: var(
+			--nldesign-component-content-surface-background-color,
+			var(--color-background-hover)
+		) !important;
+	}
+}
