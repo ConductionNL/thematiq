@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 use OCP\IL10N;
 
@@ -70,7 +70,7 @@ class AppMenuLegacyExternalApps {
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-external-apps-of-the-admin-page-move-into-the-menu-settings
 	 */
 	public function migrateOnce(IL10N $l): int {
-		if ($this->config->getAppValue(Application::APP_ID, self::MARKER, '') === '1') {
+		if ($this->config->getAppValue(AppIdentity::APP_ID, self::MARKER, '') === '1') {
 			return 0;
 		}
 
@@ -93,10 +93,10 @@ class AppMenuLegacyExternalApps {
 	 */
 	private function retireLegacyKeys(): void {
 		foreach ([ExternalApps::CONFIG_KEY, OpenProjectModules::URL_KEY, OpenProjectModules::MODULES_KEY] as $key) {
-			$this->config->deleteAppValue(Application::APP_ID, $key);
+			$this->config->deleteAppValue(AppIdentity::APP_ID, $key);
 		}
 
-		$this->config->setAppValue(Application::APP_ID, self::MARKER, '1');
+		$this->config->setAppValue(AppIdentity::APP_ID, self::MARKER, '1');
 	}//end retireLegacyKeys()
 
 	/**

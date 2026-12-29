@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IUserManager;
@@ -123,6 +123,6 @@ class UserTokenSetResolver {
 	 * @spec openspec/specs/document-house-style/spec.md
 	 */
 	private function defaultSet(): string {
-		return (string)$this->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud');
+		return (string)$this->config->getAppValue(AppIdentity::APP_ID, 'token_set', 'nextcloud');
 	}//end defaultSet()
 }//end class

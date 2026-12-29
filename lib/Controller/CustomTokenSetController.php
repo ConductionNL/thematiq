@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\BrandDocument;
 use OCA\Thematiq\Service\BrandSelection;
 use OCA\Thematiq\Service\CustomSetRecords;
@@ -990,7 +990,7 @@ class CustomTokenSetController extends Controller {
 	 *     active one, and the hash of the content it served.
 	 */
 	private function deletionContext(string $id): array {
-		$activeReset = ($this->records->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud') === $id);
+		$activeReset = ($this->records->config->getAppValue(AppIdentity::APP_ID, 'token_set', 'nextcloud') === $id);
 
 		return ['id' => $id, 'activeReset' => $activeReset, 'themingReset' => $activeReset, 'contentHash' => $this->servedHash(id: $id)];
 	}//end deletionContext()
@@ -1034,7 +1034,7 @@ class CustomTokenSetController extends Controller {
 		$this->records->themingService->resetToDefaults();
 		foreach (['logo', 'logoheader', 'favicon', 'background'] as $imageKey) {
 			$this->records->config->deleteAppValue(
-				Application::APP_ID,
+				AppIdentity::APP_ID,
 				SettingsController::SYNCED_IMAGE_PREFIX . $imageKey
 			);
 		}

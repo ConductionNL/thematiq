@@ -20,8 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
 use OCA\Thematiq\Capabilities;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\Exception\AssistantMarkException;
 use OCP\IConfig;
 use OCP\IL10N;
@@ -228,9 +228,9 @@ class AssistantMarkService {
 			$enabled = '1';
 		}
 
-		$this->config->setAppValue(Application::APP_ID, self::KEY_ORGANISATION, $value['organisation']);
-		$this->config->setAppValue(Application::APP_ID, self::KEY_LOGO, $value['logo']);
-		$this->config->setAppValue(Application::APP_ID, self::KEY_ENABLED, $enabled);
+		$this->config->setAppValue(AppIdentity::APP_ID, self::KEY_ORGANISATION, $value['organisation']);
+		$this->config->setAppValue(AppIdentity::APP_ID, self::KEY_LOGO, $value['logo']);
+		$this->config->setAppValue(AppIdentity::APP_ID, self::KEY_ENABLED, $enabled);
 	}//end applyBundle()
 
 	/**
@@ -383,7 +383,7 @@ class AssistantMarkService {
 	 * @spec openspec/specs/assistant-approved-mark/spec.md
 	 */
 	private function get(string $key): string {
-		return trim((string)$this->config->getAppValue(Application::APP_ID, $key, ''));
+		return trim((string)$this->config->getAppValue(AppIdentity::APP_ID, $key, ''));
 	}//end get()
 
 	/**
