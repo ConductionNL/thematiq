@@ -278,6 +278,22 @@ test.describe('nldesign rules under the Zuiddrecht set', () => {
 	)
 
 	test(
+		// @e2e primary-buttons-not-forced::an-app-draws-its-own-primary-button-label-and-border
+		"an app's own primary button label colour and border show",
+		async ({ page }) => {
+			const button = await computedOf(
+				page,
+				'<div class="e2e-app"><button class="button-vue button-vue--vue-primary primary">Opslaan</button></div>',
+				'button',
+				['color', 'border-top-color'],
+				'#thematiq-e2e-host .e2e-app .button-vue--vue-primary { color: rgb(1, 2, 3); border: 2px solid rgb(4, 5, 6); }',
+			)
+			expect(button.color).toBe('rgb(1, 2, 3)')
+			expect(button['border-top-color']).toBe('rgb(4, 5, 6)')
+		},
+	)
+
+	test(
 		// @e2e button-tokens-not-forced::a-component-draws-its-own-button-weight
 		"a component's own button weight shows",
 		async ({ page }) => {
