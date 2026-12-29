@@ -58,17 +58,20 @@ Every token row in the dialog MUST have a checkbox. All checkboxes MUST be check
 - GIVEN the dialog opens with 8 changed tokens
 - WHEN the dialog first renders
 - THEN all 8 checkboxes MUST be checked
+@e2e exclude covered by tests/vitest/tokenSetApplyDialog.spec.js::ticks every value at first and previews each one inline on the page (vitest)
 
 #### Scenario: Admin unchecks a row
 - GIVEN the dialog is open
 - WHEN the admin unchecks the row for `--color-primary`
 - THEN `--color-primary` MUST be excluded from the values written to `custom-overrides.css`
 - AND the browser preview MUST NOT change for `--color-primary` (it keeps its current value)
+@e2e exclude covered by tests/vitest/tokenSetApplyDialog.spec.js::puts an unticked value back to what the page showed, and leaves it out of the write (vitest)
 
 #### Scenario: Select all / Deselect all
 - GIVEN the dialog is open with multiple rows
 - WHEN the admin clicks a "Select all" or "Deselect all" toggle
 - THEN all checkboxes MUST be set to checked or unchecked respectively
+@e2e exclude covered by tests/vitest/tokenSetApplyDialog.spec.js::ticks every value again with Select all after Select none (vitest)
 
 ### Requirement: Live Preview in Dialog
 Checked rows MUST update the live page preview immediately as the admin checks and unchecks them, so they can see the effect before confirming.
@@ -78,11 +81,13 @@ Checked rows MUST update the live page preview immediately as the admin checks a
 - WHEN the admin previews the effect
 - THEN the page behind the dialog MUST show `--color-primary` in the new token-set color
 - AND this preview MUST be applied via inline style injection, not by writing `custom-overrides.css`
+@e2e exclude covered by tests/vitest/tokenSetApplyDialog.spec.js::ticks every value at first and previews each one inline on the page (vitest)
 
 #### Scenario: Admin unchecks a row (live Preview in Dialog)
 - GIVEN `--color-primary` was previewing the new value
 - WHEN the admin unchecks the `--color-primary` row
 - THEN the live preview MUST revert `--color-primary` to its current resolved value
+@e2e exclude covered by tests/vitest/tokenSetApplyDialog.spec.js::puts an unticked value back to what the page showed, and leaves it out of the write (vitest)
 
 #### Scenario: Dialog closed with Cancel
 - GIVEN the dialog is open with some checked rows and live preview applied
@@ -91,6 +96,7 @@ Checked rows MUST update the live page preview immediately as the admin checks a
 - AND the page MUST return to its previous appearance
 - AND `custom-overrides.css` MUST remain unchanged
 - AND the token-set dropdown MUST remain on its previous value
+@e2e exclude covered by tests/vitest/tokenSetApplyDialog.spec.js::on Cancel drops the preview, writes nothing and puts the dropdown back (vitest)
 
 ### Requirement: Apply Action
 Clicking **Apply** MUST write only the checked token values to `custom-overrides.css` and close the dialog.
@@ -102,6 +108,7 @@ Clicking **Apply** MUST write only the checked token values to `custom-overrides
 - AND the server MUST write the merged result to `custom-overrides.css`
 - AND the dialog MUST close
 - AND the token editor forms MUST reflect the newly written values
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::writes only the ticked values, merged over the saved overrides, and closes (vitest)
 
 #### Scenario: Applied values appear in editor forms
 - GIVEN the admin applied values from the utrecht token set
@@ -115,6 +122,7 @@ Clicking **Apply** MUST write only the checked token values to `custom-overrides
 - WHEN the backend writes the new `custom-overrides.css`
 - THEN the file MUST contain BOTH `--color-error: #b30000` AND `--color-primary: #CC0000`
 - AND no pre-existing custom override MUST be lost
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::keeps every saved override when it adds the ticked ones (vitest)
 
 ### Requirement: Token Set Applied Together With Overrides
 Clicking **Apply** MUST write the checked token values to `custom-overrides.css`, save the selected token set as the new active base layer, apply that set to the current page, and then offer the theming sync. It MUST NOT ask the admin to reload, except when the new set changes the top bar's scripts; then the dialog's lead MUST end "This house style has a different top bar, so the page reloads to show it." and the page MUST reload as "The Page Reloads When The New Set Changes The Top Bar" describes.
@@ -125,6 +133,7 @@ Clicking **Apply** MUST write the checked token values to `custom-overrides.css`
 - THEN the app config `token_set` value MUST be updated to "utrecht"
 - AND the selected values from utrecht MUST be in `custom-overrides.css` as explicit overrides
 - AND the token-set dropdown MUST reflect "utrecht" as the active selection
+@e2e exclude covered by tests/vitest/admin-apply-dialog-writes.spec.js::makes the chosen set the active one after the overrides are written (vitest)
 
 #### Scenario: The set is on the page when the dialog closes
 - GIVEN the apply dialog is confirmed for `utrecht`, whose top bar scripts are the page's
