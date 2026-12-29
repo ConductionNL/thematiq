@@ -145,16 +145,19 @@ The internal scopes MUST contain a rule only for internal tokens that the active
 @e2e exclude Rule content; the visible effect is covered by "A variable the component declares itself is reached".
 
 #### Scenario: Saving an override changes the next render
+@e2e exclude covered by tests/Unit/Service/InternalScopesServiceTest.php::testAnOverrideSaveIsReflectedOnTheNextBuild (phpunit; the build after an override save holds both rules)
 - GIVEN the active set gives one internal token a value
 - WHEN the admin saves an override for `--nldesign-cn-kpi-accent`
 - THEN the next render's internal scopes MUST hold both rules
 
 #### Scenario: Nothing set means no rule
+@e2e exclude covered by tests/Unit/Service/InternalScopesServiceTest.php::testNothingSetMeansNoRules (phpunit)
 - GIVEN neither the active set nor the overrides declare an internal token
 - WHEN the internal scopes are built
 - THEN they MUST be empty
 
 #### Scenario: A token set only in the dark file leaves light alone
+@e2e exclude covered by tests/Unit/Service/InternalScopesServiceTest.php::testATokenDeclaredOnlyInDarkAppliesOnlyInTheDarkScopes (phpunit)
 - GIVEN the set's dark variant gives `--nldesign-nc-dp-hover-color` a value and its light file does not
 - WHEN the page renders in the light theme
 - THEN the date picker MUST keep its own hover colour
@@ -175,6 +178,7 @@ Code today: the checkbox in `templates/settings/admin.php` (`nldesign-primary-dr
 - AND `css/primary-lock.css` MUST NOT be on the page
 
 #### Scenario: Switching it on makes the primary win
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testPrimaryLockEmittedLastWhenTheSettingIsOn (phpunit; primary-lock.css is emitted after the overrides and custom CSS)
 - GIVEN the admin stored a background colour for the login button
 - WHEN the admin ticks "Let the primary colour drive every component"
 - THEN the setting MUST be saved as `1`
@@ -182,6 +186,7 @@ Code today: the checkbox in `templates/settings/admin.php` (`nldesign-primary-dr
 - AND the login button MUST take the brand primary element colour
 
 #### Scenario: Locked controls say why
+@e2e exclude covered by tests/vitest/admin-token-editor.spec.js::locks only the primary-owned component rows; radius, weight, duration and the brand stay editable (vitest)
 - GIVEN the switch is on
 - WHEN the admin opens the token editor
 - THEN the colour rows of tokens flagged `primary` MUST be disabled
@@ -189,6 +194,7 @@ Code today: the checkbox in `templates/settings/admin.php` (`nldesign-primary-dr
 - AND a component token not flagged `primary`, such as a border radius, MUST stay editable
 
 #### Scenario: Switching it off restores the stored values
+@e2e exclude covered by tests/vitest/admin-token-editor.spec.js::unlocks them in place when the setting is switched off (vitest; the editor side only, the stylesheet side has no test yet)
 - GIVEN the switch is on and a login button colour is stored
 - WHEN the admin unticks the switch
 - THEN `css/primary-lock.css` MUST no longer be emitted
@@ -200,6 +206,7 @@ Code today: the checkbox in `templates/settings/admin.php` (`nldesign-primary-dr
 - THEN the request MUST be refused and the setting MUST stay unchanged
 
 #### Scenario: The switch travels with the theme
+@e2e exclude covered by tests/Unit/Service/ConfigBundleServiceTest.php::testPrimaryDrivesComponentsSurvivesExportAndImport (phpunit)
 - GIVEN the switch is on
 - WHEN the admin exports the configuration bundle and imports it on another instance
 - THEN `config.primaryDrivesComponents` MUST be `true` in the bundle

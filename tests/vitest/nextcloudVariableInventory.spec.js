@@ -66,6 +66,9 @@ describe('the stylesheet reader', () => {
 })
 
 describe('the inventory', () => {
+	/**
+	 * @spec openspec/specs/nextcloud-variable-inventory/spec.md#scenario-the-inventory-names-its-source
+	 */
 	it('names the versions it was read from', () => {
 		expect(inventory.nextcloud).toMatch(/^\d+\.\d+\.\d+/)
 		expect(inventory.conductionNextcloudVue).toMatch(/^\d+\.\d+\.\d+/)
@@ -103,6 +106,9 @@ describe('the inventory', () => {
 		expect(missing).toEqual([])
 	})
 
+	/**
+	 * @spec openspec/specs/nextcloud-variable-inventory/spec.md#scenario-a-value-that-differs-per-theme-is-recorded-per-theme
+	 */
 	it('records distinct light and dark values where Nextcloud gives them', () => {
 		expect(vars['--color-main-text'].stock.default).not.toBe(
 			vars['--color-main-text'].stock.dark,
@@ -117,7 +123,48 @@ describe('the inventory', () => {
 	})
 })
 
+describe('the entries the spec names', () => {
+	/**
+	 * @spec openspec/specs/nextcloud-variable-inventory/spec.md#scenario-a-property-declared-by-the-theming-app-is-listed
+	 */
+	it('lists a property the theming app declares, as a theme entry', () => {
+		expect(vars['--color-mark']?.class).toBe('theme')
+		expect(vars['--color-mark'].sources).toContain('apps/theming')
+	})
+
+	/**
+	 * @spec openspec/specs/nextcloud-variable-inventory/spec.md#scenario-a-property-only-read-by-a-component-is-listed
+	 */
+	it('lists a property only a component reads, as a slot', () => {
+		expect(vars['--plyr-audio-control-background-hover']?.class).toBe('slot')
+	})
+
+	/**
+	 * @spec openspec/specs/nextcloud-variable-inventory/spec.md#scenario-a-kpi-tile-property-is-listed
+	 */
+	it('lists the shared library KPI accent as a conduction entry', () => {
+		expect(vars['--cn-kpi-accent']?.class).toBe('conduction')
+	})
+
+	/**
+	 * @spec openspec/specs/nextcloud-variable-inventory/spec.md#scenario-an-icon-image-is-classed-as-icon
+	 */
+	it('classes an icon image as icon', () => {
+		expect(vars['--icon-download-dark']?.class).toBe('icon')
+	})
+
+	/**
+	 * @spec openspec/specs/nextcloud-variable-inventory/spec.md#scenario-a-property-written-by-javascript-is-classed-as-runtime
+	 */
+	it('classes a property written by JavaScript as runtime', () => {
+		expect(vars['--systemtag-color']?.class).toBe('runtime')
+	})
+})
+
 describe('the status file', () => {
+	/**
+	 * @spec openspec/specs/nextcloud-variable-inventory/spec.md#scenario-an-entry-without-a-status-fails-the-guard
+	 */
 	it('gives every inventory entry a status', () => {
 		expect(Object.keys(vars).filter((n) => !st[n])).toEqual([])
 	})
@@ -134,6 +181,9 @@ describe('the status file', () => {
 		).toEqual([])
 	})
 
+	/**
+	 * @spec openspec/specs/nextcloud-variable-inventory/spec.md#scenario-an-excluded-entry-without-a-reason-fails-the-guard
+	 */
 	it('gives every excluded entry a reason', () => {
 		const silent = Object.entries(st)
 			.filter(
@@ -215,6 +265,9 @@ describe('a mapping is only claimed where the CSS makes it', () => {
 		expect(unrecorded).toEqual([])
 	})
 
+	/**
+	 * @spec openspec/specs/nextcloud-variable-inventory/spec.md#scenario-thematiq-maps-a-name-the-inventory-does-not-know
+	 */
 	it('thematiq assigns no Nextcloud-style name that Nextcloud does not have', () => {
 		const known = new Set(Object.keys(status.deadAssignments || {}))
 		const unknown = [...nextcloudFacing.keys()].filter(
@@ -402,6 +455,9 @@ describe('an internal variable is settable through its token, and only when set'
 })
 
 describe('coverage cannot move without the baseline moving with it', () => {
+	/**
+	 * @spec openspec/specs/nextcloud-variable-inventory/spec.md#scenario-a-removed-mapping-is-caught
+	 */
 	it('matches the baseline exactly, in both directions', () => {
 		const counted = {}
 		for (const [n, s] of Object.entries(st)) {

@@ -252,6 +252,22 @@
 	}
 }
 
+/* `--thematiq-nav-primary-inset: 1` (28 Dec 2026, from frankendesk and
+ * rijkshuisstijl): CnAppNav's primary action (`.cn-app-nav__primary-action`)
+ * spans the navigation column as a border box, inset by
+ * --thematiq-nav-primary-pad. The workplace layout sets its padding to 0 and
+ * loads later, hence !important. A set without the flag keeps that box. */
+@container style(--thematiq-nav-primary-inset: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__primary-action {
+		box-sizing: border-box;
+		width: 100%;
+		padding: var(--thematiq-nav-primary-pad, 0) !important;
+	}
+}
+
 /* `--thematiq-nav-end-rule: 1` (29 Dec 2026, from baarn and kvk): the rule on
  * the sidebar column's end sits on the navigation box itself, once, in the
  * border colour. A second rule on the inner column would make the entries a

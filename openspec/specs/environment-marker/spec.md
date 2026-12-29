@@ -102,6 +102,7 @@ Settings > Administration > Theming MUST show the environment the server declare
 - THEN the theming section MUST show "Environment: acceptance"
 
 #### Scenario: An administrator learns how to set it
+@e2e exclude covered by tests/Unit/Templates/AdminEnvironmentPanelTest.php::testTheNoEnvironmentTextOnlyShowsWithoutAnEnvironment (phpunit)
 
 - GIVEN a server with no `thematiq.environment` value
 - WHEN an administrator opens Settings > Administration > Theming

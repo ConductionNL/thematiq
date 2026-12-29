@@ -250,7 +250,7 @@ final class OpenProjectSetFileTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/menu-role/spec.md#requirement-the-main-menu-colour-is-a-shell-role
+	 * @spec openspec/specs/menu-role/spec.md#scenario-a-set-file-with-a-menu-colour
 	 */
 	public function testTheMenuColourBecomesTheNavigationColour(): void {
 		$file = ['id' => 'x', 'name' => 'X', 'tokens' => ['primary' => '#123456', 'menu' => '#20242a']];

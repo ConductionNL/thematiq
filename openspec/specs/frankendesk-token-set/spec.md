@@ -64,12 +64,13 @@ from `lasuite`, and the parent's tokens come first in the cascade.
 ### Requirement: The public-portal layer
 
 The set MUST declare the surfaces a public portal reads and the parent does not: a dark footer
-(`--nldesign-color-footer-background` `#1b1b23` with white `--nldesign-color-footer-text`), the hero
+(`--nldesign-color-footer-background` `#161616` with white `--nldesign-color-footer-text`), the hero
 foregrounds (`--nldesign-hero-title-color`, `--nldesign-hero-body-color`) for a hero band painted
 in the primary colour, and the `--frankendesk-*` geometry and colour tokens for chrome, cards,
 rhythm and the footer's brand column, headings, links and legal bar. Card body copy MUST use
-`--frankendesk-card-body-color` (`#6b6b80`, 5.20:1 on white) and not the parent's muted grey
-`#75758a`, which measures 4.499:1 on white and fails AA by a thousandth. Spacing values MUST sit on
+`--frankendesk-card-body-color` (`#666666`, 5.74:1 on white) and not the parent's muted grey
+`#75758a`, which measures 4.499:1 on white and fails AA by a thousandth. Cards are square and flat:
+`--frankendesk-card-radius` is `0`. Spacing values MUST sit on
 Cunningham's 8px grid. These tokens are inert inside Nextcloud: nothing in the Nextcloud shell
 paints them, so they change nothing there.
 
@@ -79,8 +80,9 @@ paints them, so they change nothing there.
 - WHEN the portal-layer tokens are resolved on `:root`
 - THEN `--nldesign-color-footer-background` MUST resolve to a colour with relative luminance below
   0.05
-- AND `--frankendesk-card-radius` MUST be `8px`
-- AND `--frankendesk-card-body-color` MUST resolve to `#6b6b80`
+- AND `--nldesign-color-footer-background` MUST be `#161616`
+- AND `--frankendesk-card-radius` MUST be `0`
+- AND `--frankendesk-card-body-color` MUST resolve to `#666666`
 
 ### Requirement: The La Frankendesk logo replaces the Nextcloud mark
 
@@ -223,6 +225,8 @@ Sans first and without Marianne.
 - THEN the ground MUST be `#161616`, the card `#1e1e1e`, the link and button `#8585f6`
 - AND the button text `#000091` MUST reach 4.5:1 on the button
 
+@e2e exclude covered by tests/Unit/FrankendeskDarkSchemeTest.php::testBothDarkScopesGiveTheWorkplaceRolesTheDsfrDarkValues and ::testTheDarkButtonTextReachesFourPointFiveToOne (phpunit, both dark scopes)
+
 #### Scenario: Other sets are unchanged
 - GIVEN any set other than `frankendesk`
 - WHEN a page loads
@@ -286,6 +290,7 @@ The rules MUST be in `css/token-overrides/frankendesk.css` and the glyphs in the
 - THEN its colour MUST be the set's text token
 
 #### Scenario: Other sets keep their menu (la Frankendesk apps menu follows the AppMenu board)
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit): the rules live only in css/token-overrides/frankendesk.css, which never loads for another set
 - GIVEN any set other than `frankendesk`
 - WHEN the apps menu opens
 - THEN its panel, tiles and bell MUST look as before
@@ -325,12 +330,13 @@ With the `frankendesk` set active, the title of a widget card MUST take its weig
 With the `frankendesk` set active and the board look on, quick-filter tabs and saved-view chips MUST be 36px buttons
 joined in one row under a 1px `--frankendesk-workplace-control-edge`, the outer corners 4px, 14px medium; the chosen
 one MUST be `--frankendesk-workplace-active` with `--frankendesk-workplace-link` words and edge; their counts MUST NOT
-show; the index page's primary header button MUST be 40px with 4px corners and 15px medium words.
+show; the index page's primary header button MUST be 40px with square corners and 15px words.
 
 #### Scenario: The views follow the board
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::joins the views into 36px buttons under the control edge, the chosen one violet and tests/vitest/frankendeskWorkplace.spec.js::draws the create button 40px, square, with 15px words (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the list page rules are read
-- THEN the views MUST be 36px, the chosen one violet on the light violet, the create button 40px with 4px corners
+- THEN the views MUST be 36px, the chosen one in the link blue on the soft active fill, the create button 40px with square corners
 
 #### Scenario: Other sets keep the board look's chips
 - GIVEN any set other than `frankendesk`
@@ -391,17 +397,20 @@ window's start edge, as board Header pads it. A phone MUST keep the workplace he
 - THEN the header's start padding MUST be as before
 
 ### Requirement: La Frankendesk follows La Suite's contextual roles
-With the `frankendesk` set active, muted text MUST be #666666 in the light scheme, navigation counters MUST be 22px pills, the data grid head MUST be 12px medium in the text colour without a fill, every focused link, button and field MUST show La Suite's ring instead of an outline, and the dark scheme MUST use the DSFR dark surfaces of the workplace layer.
+With the `frankendesk` set active, muted text MUST be #666666 in the light scheme, navigation counters MUST be 22px pills, the data grid head MUST be 12px bold in the text colour without a fill, every focused link, button and field MUST show La Suite's ring instead of an outline, and the dark scheme MUST use the DSFR dark surfaces of the workplace layer.
 
 #### Scenario: The light roles follow the boards
+@e2e exclude covered by tests/vitest/frankendeskBoardRoles.spec.js (vitest, seen failing with the counter height, the focus outline and the emblem width changed)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN its light workplace variables and its counter, table head and focus rules are read
-- THEN muted and subtle MUST be #666666, the counter 22px high with an 11px radius, the head 12px/500 with a transparent fill, and the focus rule `outline: none` with the two-step ring
+- THEN muted and subtle MUST be #666666, the counter 22px high and drawn as a pill (a 9999px radius), the head 12px/700 with a transparent fill, and the focus rule `outline: none` with the two-step ring
 
 #### Scenario: The dark scopes use the DSFR dark surfaces
 - GIVEN the dark scopes of `css/token-overrides/frankendesk.css`
 - WHEN the workplace variables are read
 - THEN ground MUST be #161616, card #1e1e1e, field #242424, line #3a3a3a, link #8585f6 and muted #929292
+
+@e2e exclude covered by tests/Unit/FrankendeskDarkSchemeTest.php::testBothDarkScopesGiveTheWorkplaceRolesTheDsfrDarkValues and ::testBothDarkScopesGiveTheSurfaceRolesTheDsfrDarkValues (phpunit, all six values in both dark scopes) and tests/vitest/frankendeskWorkplace.spec.js::keeps the DSFR dark values of the v2 SignInDark board (vitest)
 
 #### Scenario: Other sets keep their look
 - GIVEN any set other than `frankendesk`
@@ -455,12 +464,13 @@ and the docs MUST credit it as "Illustration: MijnBureau (Ministerie van BZK), E
 - THEN both MUST name MijnBureau (Ministerie van BZK) and EUPL-1.2 as their holder and licence
 
 ### Requirement: La Frankendesk draws the person chip of board DqCases
-With the `frankendesk` set active, the initials chip in a board-look table that is not neutral MUST be 11px semibold in `--frankendesk-workplace-link` on `--frankendesk-workplace-active`.
+With the `frankendesk` set active, the initials chip in a board-look table that is not neutral MUST be 11px bold (700) in `--frankendesk-workplace-link` on `--frankendesk-workplace-soft`.
 
 #### Scenario: The chip follows the board
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::sets the initials 11px bold in blue on the soft blue (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the chip rule is read
-- THEN its initials MUST be 11px, weight 600, violet
+- THEN its initials MUST be 11px, weight 700, in the link blue on the soft blue
 
 #### Scenario: Other sets keep the board look chip
 - GIVEN any set other than `frankendesk`
@@ -520,10 +530,14 @@ in `css/token-overrides/frankendesk.css`, so no other set's font stack changes.
 - THEN `--lasuite-font-family` MUST start with `'Public Sans'`
 - AND it MUST NOT contain `Marianne`
 
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::sets the La Suite font variable in Public Sans and never names Marianne (vitest, reads the :root block of css/token-overrides/frankendesk.css)
+
 #### Scenario: Other sets keep their stack
 - GIVEN any set other than `frankendesk`
 - WHEN its pages load
 - THEN `--lasuite-font-family` MUST resolve to the value in `css/systems/lasuite/fonts.css`
+
+@e2e exclude covered by tests/Unit/LasuiteFontStackTest.php::testOnlyFrankendeskRestatesTheLasuiteFontFamily (phpunit: only lasuite's fonts.css, which names Marianne, Inter, sans-serif, and frankendesk's own two files declare the variable) and ::testNoSetExtendsFrankendesk
 
 ### Requirement: La Frankendesk draws the greeting band of board LpToday
 With the `frankendesk` set active, a launchpad title widget with figures MUST sit on a band in
@@ -589,9 +603,10 @@ name 17px bold in the ink, and the pinned apps 40px high, the open one bold in t
 link colour without a fill.
 
 #### Scenario: The brand and the pins
+@e2e exclude covered by tests/vitest/frankendeskBoardRoles.spec.js (the emblem) and tests/vitest/frankendeskWorkplace.spec.js::sets the app name 17px bold in the ink and the organisation 12px subtle, ::draws the pinned apps 40px, the open one bold over a 2px blue line and ::starts the bar 24px in, over the La Suite sheet's important 18px (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the brand, brand bar and pin rules are read
-- THEN the emblem MUST be `41px` by `36px`, the bar's `padding-inline-start` `26px`, the name `font-weight: 700` in
+- THEN the emblem MUST be `41px` by `36px`, the bar's `padding-inline-start` `24px`, the name `font-weight: 700` in
   `var(--frankendesk-workplace-ink)`, a pin `height: 40px` and the open pin `background: transparent`,
   `box-shadow: inset 0 -2px 0 var(--frankendesk-workplace-link)` and `font-weight: 700`
 
@@ -746,9 +761,10 @@ The frankendesk set MUST draw the title of a launchpad title widget with figures
 and letter-spacing 0.
 
 #### Scenario: Board LpToday's greeting
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the title as the board .f-h: bold, a 1.25 line, no tracking and tests/vitest/frankendeskWorkplace.spec.js::sets the greeting 32px and the figure tiles as the board (vitest)
 - GIVEN the frankendesk set and Launchpad's start page with the greeting band
 - WHEN the page renders
-- THEN "Goedemorgen, <name>" MUST draw 32px, weight 700, a 40px line and no tracking
+- THEN "Goedemorgen, <name>" MUST draw 32px, weight 700, a 1.25 line (40px at 32px) and no tracking
 
 ### Requirement: La Frankendesk's header search follows board Header
 With the `frankendesk` set active, the header search field MUST have the `--frankendesk-workplace-field` fill, no
@@ -972,6 +988,7 @@ the chip's chevron in the subtle grey.
 - AND the search field is 394px wide, within compdiff's size tolerance
 
 #### Scenario: Other sets keep their bar (top bar ends as board Header draws it)
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testASetWithoutElementOverridesLoadsNothingExtra (phpunit): the rules live only in css/token-overrides/frankendesk.css, which never loads for another set
 - GIVEN the zuiddrecht or kvk set
 - WHEN the top bar is drawn
 - THEN none of these rules apply, because they live only in css/token-overrides/frankendesk.css
@@ -981,7 +998,7 @@ the chip's chevron in the subtle grey.
 These are recorded, not required, and belong to other capabilities or need a decision:
 
 - The parent's `--nldesign-color-text-muted` `#75758a` measures 4.499:1 on white (inherited from
-  `lasuite`). This set keeps it for parity and uses `#6b6b80` for card body copy.
+  `lasuite`). This set keeps it for parity and uses `#666666` for card body copy.
 - The parent's status colours no longer match the ramp's status steps (see the first requirement).
 - No public portal links the dark variant yet (portaliq `templates/site.php` explains why), so the
   dark values of the portal layer are reached only by a consumer that reads the tokens directly.
