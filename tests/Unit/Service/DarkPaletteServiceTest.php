@@ -790,6 +790,38 @@ class DarkPaletteServiceTest extends TestCase {
 	}//end testGenerateForSetHandAuthoredOverrideWins()
 
 	/**
+	 * A set without a dark block gets every dark colour from the derivation algorithm.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-set-without-a-dark-block-derives-everything
+	 */
+	public function testASetWithoutADarkBlockDerivesEveryDarkColour(): void {
+		file_put_contents(
+			$this->appDir . '/token-sets.json',
+			json_encode([['id' => 'example', 'design_system' => 'nldesign']])
+		);
+		file_put_contents(
+			$this->appDir . '/css/tokens/example.css',
+			":root {\n\t--nldesign-color-background: #ffffff;\n\t--nldesign-color-text: #1a1a1a;\n\t--nldesign-color-primary: #154273;\n}\n"
+		);
+
+		$generated = $this->service->generateForSet(setId: 'example');
+
+		$this->assertNotNull(actual: $generated);
+		$this->assertStringNotContainsString(needle: 'prefers-color-scheme: dark', haystack: file_get_contents($this->appDir . '/css/tokens/example.css'));
+		$derived = $this->service->deriveDarkDeclarations([
+			'--nldesign-color-background' => '#ffffff',
+			'--nldesign-color-text' => '#1a1a1a',
+			'--nldesign-color-primary' => '#154273',
+		]);
+		$this->assertNotSame(expected: '#ffffff', actual: strtolower($derived['--nldesign-color-background']), message: 'the light background was not derived dark');
+		foreach (['--nldesign-color-background', '--nldesign-color-text'] as $token) {
+			$this->assertStringContainsString(needle: $token . ': ' . $derived[$token] . ';', haystack: $generated['css'], message: $token);
+		}
+	}//end testASetWithoutADarkBlockDerivesEveryDarkColour()
+
+	/**
 	 * The dark variant gives the error label a colour that reads on the
 	 * derived error fill (thematiq#1027). error-contrast.css paints the error
 	 * chip and button label from `--nldesign-component-button-error-color`,
