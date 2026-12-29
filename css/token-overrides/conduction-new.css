@@ -1163,6 +1163,42 @@
 	content: 'Inloggen';
 }
 
+/* The password field's reveal toggle is the board's text button "Toon
+   wachtwoord", not Nextcloud's eye icon. NcPasswordField draws it as the
+   field's trailing button; the label follows the field's state (a revealed
+   password is an input of type text), in the reader's language. */
+:root body#body-login .login-form .input-field__trailing-button.button-vue {
+	width: auto !important;
+	padding-inline: 12px !important;
+}
+
+:root body#body-login .login-form .input-field__trailing-button .button-vue__icon {
+	display: none !important;
+}
+
+:root body#body-login .login-form .input-field__trailing-button .button-vue__wrapper::after {
+	content: 'Show password';
+	color: var(--c-blue-cobalt);
+	font-size: 14px;
+	font-weight: 500;
+}
+
+:root:lang(nl) body#body-login .login-form .input-field__trailing-button .button-vue__wrapper::after {
+	content: 'Toon wachtwoord';
+}
+
+:root body#body-login .login-form .input-field:has(input[type='text']) .input-field__trailing-button .button-vue__wrapper::after {
+	content: 'Hide password';
+}
+
+:root:lang(nl) body#body-login .login-form .input-field:has(input[type='text']) .input-field__trailing-button .button-vue__wrapper::after {
+	content: 'Verberg wachtwoord';
+}
+
+:root body#body-login .login-form .input-field:has(.input-field__trailing-button) .input-field__input {
+	padding-inline-end: 160px !important;
+}
+
 /* The "of" divider: a line each side of the word. */
 :root body#body-login .alternative-logins::before,
 :root body#body-login .alternative-logins::after {

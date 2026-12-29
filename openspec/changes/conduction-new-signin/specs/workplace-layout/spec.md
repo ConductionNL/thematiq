@@ -26,3 +26,12 @@ Under conduction-new the page behind the form MUST be white, not Nextcloud's def
 - GIVEN the conduction-new set and a login page with device login offered
 - WHEN the login page opens at 1440px
 - THEN the column right of the panel MUST be white and the device action MUST be a 48px secondary button
+
+### Requirement: The password toggle is a text button
+Under conduction-new the password field's reveal toggle MUST read "Toon wachtwoord" (English "Show password") instead of Nextcloud's eye icon, and "Verberg wachtwoord" ("Hide password") while the password is shown.
+
+#### Scenario: Password toggle on the staff sign-in
+@e2e exclude covered by tests/vitest/conductionNewSignIn.spec.js::draws the password toggle as the board text button, in nl and en (vitest)
+- GIVEN the conduction-new set and the login page in Dutch
+- WHEN the password field is shown
+- THEN its toggle MUST read Toon wachtwoord, and Verberg wachtwoord once the password is revealed

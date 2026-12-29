@@ -203,4 +203,24 @@ describe('conduction-new sign-in', () => {
 			).content,
 		).toBe("'Inloggen'")
 	})
+	it('draws the password toggle as the board text button, in nl and en', () => {
+		const label = (lang, revealed) =>
+			declsFor(
+				(s) =>
+					s.includes(
+						'.input-field__trailing-button .button-vue__wrapper::after',
+					)
+					&& s.includes(':lang(nl)') === lang
+					&& s.includes("input[type='text']") === revealed,
+			).content
+		expect(label(false, false)).toBe("'Show password'")
+		expect(label(true, false)).toBe("'Toon wachtwoord'")
+		expect(label(false, true)).toBe("'Hide password'")
+		expect(label(true, true)).toBe("'Verberg wachtwoord'")
+		expect(
+			declsFor((s) =>
+				s.endsWith('.input-field__trailing-button .button-vue__icon'),
+			).display,
+		).toBe('none')
+	})
 })
