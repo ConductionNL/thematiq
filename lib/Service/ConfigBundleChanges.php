@@ -220,19 +220,38 @@ final class ConfigBundleChanges {
 	private function extraChanges(array $current, array $extra): array {
 		return [
 			$this->countedIfPresent(section: 'assistantMark', before: ($current['assistantMark'] ?? []), after: ($extra['assistantMark'] ?? null)),
-			$this->countedIfPresent(
-				section: 'documentStyle',
-				before: ['footerLine' => ($current['documentStyle']['footerLine'] ?? '')],
-				after: $this->footerLine(style: ($extra['documentStyle'] ?? null))
-			),
+			$this->footerLineChange(current: $current, extra: $extra),
 			$this->countedIfPresent(section: 'appBrands', before: $this->currentBrands(current: $current), after: ($extra['appBrands'] ?? null)),
-			$this->countedIfPresent(
-				section: 'appMenu',
-				before: (array)($current['appMenu'][AppMenuPolicy::FIELD] ?? []),
-				after: ($extra['appMenu'] ?? null)
-			),
+			$this->countedIfPresent(section: 'appMenu', before: $this->currentMenuPolicy(current: $current), after: ($extra['appMenu'] ?? null)),
 		];
 	}//end extraChanges()
+
+	/**
+	 * The change to the document footer line.
+	 *
+	 * @param array<string, mixed> $current The configuration as it is.
+	 * @param array<string, mixed> $extra The validated extra sections.
+	 *
+	 * @return array<string, mixed>|null The change, null where the bundle brings no footer.
+	 */
+	private function footerLineChange(array $current, array $extra): ?array {
+		return $this->countedIfPresent(
+			section: 'documentStyle',
+			before: ['footerLine' => ($current['documentStyle']['footerLine'] ?? '')],
+			after: $this->footerLine(style: ($extra['documentStyle'] ?? null))
+		);
+	}//end footerLineChange()
+
+	/**
+	 * The app menu policy as it is.
+	 *
+	 * @param array<string, mixed> $current The configuration as it is.
+	 *
+	 * @return array<mixed> The policy.
+	 */
+	private function currentMenuPolicy(array $current): array {
+		return (array)($current['appMenu'][AppMenuPolicy::FIELD] ?? []);
+	}//end currentMenuPolicy()
 
 	/**
 	 * The document footer line a bundle brings.
