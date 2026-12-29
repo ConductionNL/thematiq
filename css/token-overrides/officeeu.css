@@ -2331,7 +2331,7 @@ body#body-login .input-field__input:focus-visible,
  * The heading colour is the set's (#020434, white in the dark). */
 body .cn-look-board .launchpad-container {
 	--cn-board-card-radius: 16px;
-	--cn-board-card-head-padding: 19px 22px 15px;
+	--cn-board-card-head-padding: 20px 22px 15px;
 	--cn-board-card-head-rule: 1px solid
 		var(--cn-board-hairline, var(--color-border));
 	--cn-board-card-title-size: 18px;

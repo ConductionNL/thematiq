@@ -50,7 +50,7 @@ describe('Office EU start page', () => {
 	it('draws the cards and the greeting from launchpad tokens', () => {
 		const page = declared('body .cn-look-board .launchpad-container')
 		expect(page['--cn-board-card-radius']).toBe('16px')
-		expect(page['--cn-board-card-head-padding']).toBe('19px 22px 15px')
+		expect(page['--cn-board-card-head-padding']).toBe('20px 22px 15px')
 		expect(page['--cn-board-card-head-rule']).toMatch(/^1px solid /)
 		expect(page['--cn-board-card-title-size']).toBe('18px')
 		expect(page['--cn-board-card-title-weight']).toBe('600')
