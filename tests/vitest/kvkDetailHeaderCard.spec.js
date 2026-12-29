@@ -38,11 +38,12 @@ describe('kvk detail header card', () => {
 	const card = declsFor(kvk, (s) => s.trim().endsWith(HEADER))
 
 	it('draws a square card with a 4px highlight line on top', () => {
-		expect(card['border-radius']).toBe('0')
+		// Square corners and the main background come from the shared
+		// --thematiq-detail-header-card rule (detailHeaderCard.spec.js).
+		expect(kvk).toMatch(/--thematiq-detail-header-card:\s*1;/)
 		expect(card['border-top']).toBe(
 			'4px solid var(--kvk-basis-color-highlight-border-default)',
 		)
-		expect(card['background-color']).toBe('var(--color-main-background)')
 		expect(card.padding).toBe('22px 24px')
 	})
 

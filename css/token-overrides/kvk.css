@@ -475,6 +475,7 @@
 	--thematiq-nav-end-rule: 1;
 	--thematiq-search-fixed: 1;
 	--thematiq-widget-header-flat: 1;
+	--thematiq-detail-header-card: 1;
 	--thematiq-search-height: 40px;
 	--thematiq-search-border: 1px solid var(--kvk-basis-color-disabled-border-active);
 	--thematiq-search-radius: 4px;
@@ -701,13 +702,10 @@ body .cn-files-browser .cn-files-browser__bar {
 }
 
 :is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board {
-	box-sizing: border-box;
 	margin-bottom: 20px;
 	padding: 22px 24px;
 	border: 1px solid var(--color-border);
 	border-top: 4px solid var(--kvk-basis-color-highlight-border-default);
-	border-radius: 0;
-	background-color: var(--color-main-background);
 	box-shadow: none;
 	row-gap: 16px;
 	/* The rows as the boards draw them: see THE HEADER'S ROWS below. */

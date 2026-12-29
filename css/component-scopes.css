@@ -1437,6 +1437,18 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 	}
 }
 
+/* `--thematiq-detail-header-card: 1` (29 Dec 2026, from kvk and
+ * rijkshuisstijl): a board record page's head is a square card on the main
+ * background. The set keeps its own border, top line and padding. A set
+ * without the flag keeps the library's head. */
+@container style(--thematiq-detail-header-card: 1) {
+	:is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board {
+		box-sizing: border-box;
+		border-radius: 0;
+		background-color: var(--color-main-background);
+	}
+}
+
 /* `--thematiq-nav-end-rule: 1` (29 Dec 2026, from baarn and kvk): the rule on
  * the sidebar column's end sits on the navigation box itself, once, in the
  * border colour. A second rule on the inner column would make the entries a
