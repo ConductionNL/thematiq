@@ -1516,6 +1516,7 @@
 	--tilburg-status-badge-border-width: var(--tilburg-border-width-sm);
 	--tilburg-status-badge-font-size: var(--tilburg-typography-font-size-sm);
 	--tilburg-line-border-width: var(--tilburg-border-width-sm);
+	--tilburg-line-border-color: #5b6e8a;
 	--tilburg-icon-toptask-size: var(--tilburg-size-icon-4xl);
 	--tilburg-icon-functional-size: var(--tilburg-size-icon-md);
 	--tilburg-pointer-target-min-size: var(--tilburg-size-md);
@@ -1556,6 +1557,7 @@
 	--utrecht-textbox-focus-border-width: var( --tilburg-form-control-focus-border-width );
 	--utrecht-table-footer-cell-font-size: var(--tilburg-document-font-size);
 	--utrecht-table-footer-cell-font-weight: var( --tilburg-document-strong-font-weight );
+	--utrecht-table-footer-border-block-end-color: var(--tilburg-line-border-color);
 	--utrecht-table-data-cell-font-size: var(--tilburg-document-font-size);
 	--utrecht-table-data-cell-font-weight: var(--tilburg-document-font-weight);
 	--utrecht-table-header-cell-font-size: var(--tilburg-document-font-size);
@@ -1579,6 +1581,7 @@
 	--utrecht-form-field-description-font-weight: var(--tilburg-document-font-weight);
 	--utrecht-data-list-line-height: var(--tilburg-document-line-height);
 	--utrecht-data-list-font-size: var(--tilburg-document-font-size);
+	--utrecht-data-list-item-border-color: var(--tilburg-line-border-color);
 	--utrecht-data-list-item-key-font-weight: var( --tilburg-document-strong-font-weight );
 	--utrecht-data-list-item-value-font-weight: var(--tilburg-document-font-weight);
 	--utrecht-checkbox-indeterminate-focus-border-width: var( --tilburg-form-control-focus-border-width );
@@ -1600,6 +1603,7 @@
 	--utrecht-accordion-button-font-weight: var(--tilburg-document-strong-font-weight);
 	--utrecht-accordion-button-line-height: var(--tilburg-document-line-height);
 	--utrecht-accordion-button-font-size: var(--tilburg-document-font-size);
+	--utrecht-accordion-section-border-color: var(--tilburg-line-border-color);
 	--utrecht-radio-button-min-inline-size: 16px;
 	--utrecht-radio-button-min-block-size: 16px;
 	--utrecht-radio-button-label-font-size: var(--tilburg-document-font-size);
