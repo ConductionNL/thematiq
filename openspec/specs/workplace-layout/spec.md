@@ -837,20 +837,27 @@ and run an app's redraw only on that app's page (`#content.app-<app>` or `#conte
   use the caption only to tell one account's rows from the next and MUST set nothing but `order` or `display`
 
 ### Requirement: No page pays more layout CSS than Mail paid (REQ-TQSS-007)
-For every page, the stylesheets `LayoutStylesheets` gives it under the Zuiddrecht set MUST together
-weigh no more than Mail's did on development at commit ae4a4e0d3: 94,592 bytes, and 24,669 bytes
-gzipped at level 9. This holds for Files, Mail, Calendar, Deck and a page without an open app.
+For every page, the stylesheets `LayoutStylesheets` gives it under the Zuiddrecht and La Frankendesk sets MUST together
+weigh no more than 76,165 bytes, and 13,777 bytes gzipped at level 9, measured with their comments stripped. Adding a
+comment to a sheet MUST NOT change the measured weight. This holds for Files, Mail, Calendar, Deck and a page without an
+open app.
 
 #### Scenario: Deck under the cap
-@e2e exclude covered by tests/vitest/layoutBudget.spec.js::%s stays under Mail's old weight, raw and gzipped (vitest)
+@e2e exclude covered by tests/vitest/layoutBudget.spec.js::%s stays under the budget, raw and gzipped (vitest)
 - GIVEN the Zuiddrecht set
-- WHEN the stylesheets of a Deck page are summed
-- THEN they MUST weigh at most 94,592 bytes and 24,669 bytes gzipped
+- WHEN the stylesheets of a Deck page are summed without their comments
+- THEN they MUST weigh at most 76,165 bytes and 13,777 bytes gzipped
 
 #### Scenario: Files under the cap
 - GIVEN the Zuiddrecht set
-- WHEN the stylesheets of a Files page are summed
-- THEN they MUST weigh at most 94,592 bytes and 24,669 bytes gzipped
+- WHEN the stylesheets of a Files page are summed without their comments
+- THEN they MUST weigh at most 76,165 bytes and 13,777 bytes gzipped
+
+#### Scenario: Comments do not count against the budget
+@e2e exclude covered by tests/vitest/layoutBudget.spec.js::what the budget measures does not change when a sheet gains a comment and no rule (vitest)
+- GIVEN a layout sheet that a page loads gains a comment and no rule
+- WHEN the budget measures that page
+- THEN the measured bytes for that page MUST NOT change
 
 ### Requirement: Apps without a layer keep their layout (REQ-TQSS-008)
 Under the light layout and the workplace header, Files, the personal and the administration settings,
