@@ -395,26 +395,42 @@ class OverridesCssBuilder {
 				continue;
 			}
 
-			// A settable Nextcloud variable is stored as its `--nldesign-nc-*`
-			// token: the theme scopes read the token, and a plain declaration
-			// of the variable on :root would lose to their body-level one.
-			$safeName = preg_replace('/[^a-zA-Z0-9\-]/', '', (TokenRegistry::settableToken(tokenName: $name) ?? $name));
-
-			// Strip any pre-existing !important the caller may have included; it is
-			// re-applied uniformly so the round-trip stays canonical.
-			$safeValue = trim((string)preg_replace('/\s*!\s*important\s*$/i', '', str_replace(["\n", "\r"], '', $value)));
-
-			// Editor overrides carry !important so they win the cascade: the
-			// nldesign design-system stylesheets re-declare every editable token
-			// with !important, and Nextcloud core theming overrides tokens like
-			// --color-primary. The file only ever holds tokens the admin set, so
-			// this does not blanket-!important the registry. Own tokens do not
-			// need it: nothing else declares them.
-			$lines[] = '  ' . $safeName . ': ' . $safeValue . $suffix;
+			$lines[] = self::declaration(name: (string)$name, value: (string)$value) . $suffix;
 		}
 
 		return $lines;
 	}//end declarationLines()
+
+	/**
+	 * One declaration line of the overrides file, its name and value made safe.
+	 *
+	 * A settable Nextcloud variable is stored as its `--nldesign-nc-*` token: the
+	 * theme scopes read the token, and a plain declaration of the variable on
+	 * :root would lose to their body-level one. A pre-existing !important is
+	 * stripped from the value and re-applied uniformly through the suffix, so the
+	 * round-trip stays canonical.
+	 *
+	 * Editor overrides carry !important so they win the cascade: the nldesign
+	 * design-system stylesheets re-declare every editable token with !important,
+	 * and Nextcloud core theming overrides tokens like --color-primary. The file
+	 * only ever holds tokens the admin set, so this does not blanket-!important
+	 * the registry. Own tokens do not need it: nothing else declares them.
+	 *
+	 * The caller appends the closing `;`, with ` !important` for an editor override.
+	 *
+	 * @param string $name  The token name.
+	 * @param string $value The token value.
+	 *
+	 * @return string The indented declaration, without its closing `;`.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - TokenRegistry uses static methods by design
+	 */
+	private static function declaration(string $name, string $value): string {
+		$safeName  = preg_replace('/[^a-zA-Z0-9\-]/', '', (TokenRegistry::settableToken(tokenName: $name) ?? $name));
+		$safeValue = trim((string)preg_replace('/\s*!\s*important\s*$/i', '', str_replace(["\n", "\r"], '', $value)));
+
+		return '  ' . $safeName . ': ' . $safeValue;
+	}//end declaration()
 
 	/**
 	 * Tell whether a value carries a character that would break out of its block.
