@@ -52,14 +52,14 @@ final class RuntimeFileNames {
 	 * @var array<int, string>
 	 */
 	private const PATTERNS = [
-		'#^css/custom-overrides(-' . self::ID . ')?\.css$#',
-		'#^css/custom-css\.css$#',
-		'#^css/tokens/' . self::ID . '\.css$#',
-		'#^css/tokens/dark/' . self::ID . '\.css$#',
+		'#^css/custom-overrides(-' . self::ID . ')?\.css$#D',
+		'#^css/custom-css\.css$#D',
+		'#^css/tokens/' . self::ID . '\.css$#D',
+		'#^css/tokens/dark/' . self::ID . '\.css$#D',
 		// An uploaded set's dark values from its file (dark-colours-from-a-file); the same values the
 		// dark variant beside it serves.
-		'#^css/tokens/dark-pins/' . self::ID . '\.css$#',
-		'#^img/(logos|backgrounds)/' . self::ID . '\.(svg|png|jpg|gif|webp|ico)$#',
+		'#^css/tokens/dark-pins/' . self::ID . '\.css$#D',
+		'#^img/(logos|backgrounds)/' . self::ID . '\.(svg|png|jpg|gif|webp|ico)$#D',
 	];
 
 	/**
