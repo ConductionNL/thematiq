@@ -49,6 +49,7 @@ Nextcloud core SHALL own the favicon slot, its upload and the icons it serves fr
 - THEN the favicon is listed among the images handed to core
 
 #### Scenario: A favicon uploaded in core stays
+@e2e exclude covered in part by tests/Unit/Service/ScheduledCoreThemingSyncTest.php::testAFaviconUploadedInCoreStaysWhileAnotherSlotIsGivenBack (phpunit: a sync that gives another slot back never touches a favicon thematiq did not fill). Not asserted: the browser tab, which core serves.
 - GIVEN an administrator uploaded a favicon in core
 - AND no theming sync runs
 - WHEN a user opens any page
@@ -105,6 +106,7 @@ The product name, slogan and web address SHALL be set on core's Theming page. th
 - AND core's Theming page still shows "Samen werken"
 
 #### Scenario: Applying a set leaves the name and web address alone
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testApplyingASetAndResettingLeaveNameAndWebAddressAlone (phpunit; no write or undo reaches name, url, slogan or the legal links) and tests/Unit/Service/ScheduledCoreThemingSyncTest.php::testANameThematiqNeverWroteStays (an administrator's own name stays)
 - GIVEN core holds the name "Werkplek Voorbeeld" and the web address `https://werkplek.example.nl`
 - WHEN the administrator applies another token set and confirms the theming sync
 - THEN every page title still shows "Werkplek Voorbeeld"

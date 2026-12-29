@@ -377,6 +377,8 @@ class GroupThemingServiceTest extends TestCase {
 	 * An entry mapping to a deleted token set is skipped and resolution
 	 * continues to the next entry.
 	 *
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-mapping-to-a-deleted-set-is-skipped-not-fatal
+	 *
 	 * @return void
 	 */
 	public function testResolveSkipsDeadSetEntryAndContinues(): void {
@@ -412,6 +414,8 @@ class GroupThemingServiceTest extends TestCase {
 	/**
 	 * A user matching ONLY a dead-set entry resolves to the instance default.
 	 *
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-mapping-to-a-deleted-set-is-skipped-not-fatal
+	 *
 	 * @return void
 	 */
 	public function testResolveDeadSetOnlyMatchFallsBackToDefault(): void {
@@ -440,6 +444,8 @@ class GroupThemingServiceTest extends TestCase {
 
 	/**
 	 * A user in no mapped group gets the instance default.
+	 *
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-unmapped-user-and-anonymous-pages-get-the-instance-default
 	 *
 	 * @return void
 	 */
@@ -505,6 +511,8 @@ class GroupThemingServiceTest extends TestCase {
 	 * No session (login/public/error pages) resolves to the instance
 	 * default WITHOUT any group-manager call.
 	 *
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-unmapped-user-and-anonymous-pages-get-the-instance-default
+	 *
 	 * @return void
 	 */
 	public function testResolveReturnsDefaultForNoSessionWithoutGroupLookup(): void {
@@ -568,6 +576,8 @@ class GroupThemingServiceTest extends TestCase {
 	 * A group-backend exception fails open to the instance default; no
 	 * exception escapes.
 	 *
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-resolution-failure-fails-open-to-the-default-set
+	 *
 	 * @return void
 	 */
 	public function testResolveFailsOpenOnGroupBackendException(): void {
@@ -601,6 +611,8 @@ class GroupThemingServiceTest extends TestCase {
 	/**
 	 * A second resolve under the same mapping generation hits the cache —
 	 * IGroupManager is queried exactly once across both calls.
+	 *
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-second-request-hits-the-cache
 	 *
 	 * @return void
 	 */
