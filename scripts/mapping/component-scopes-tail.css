@@ -251,3 +251,17 @@
 		background: transparent !important;
 	}
 }
+
+/* `--thematiq-widget-card-flat: 1` (29 Dec 2026, from kvk and rijkshuisstijl):
+ * a bordered widget card sits on the main background with no shadow, so the
+ * set's own border alone draws it. A chromeless or borderless card is left
+ * alone, as before. A set without the flag keeps the library's card. */
+@container style(--thematiq-widget-card-flat: 1) {
+	:is(#content, #content-vue)
+		.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless):not(
+			.cn-widget-wrapper--borderless
+		) {
+		background-color: var(--color-main-background) !important;
+		box-shadow: none !important;
+	}
+}
