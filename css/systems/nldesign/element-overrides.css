@@ -1792,7 +1792,7 @@ body:not(#body-login) #notifications .header-menu__wrapper {
 		> svg {
 		width: var(--thematiq-quick-add-labelled-icon-size, 18px);
 		height: var(--thematiq-quick-add-labelled-icon-size, 18px);
-		stroke-width: 2;
+		stroke-width: var(--thematiq-quick-add-labelled-icon-stroke, 2);
 	}
 
 	:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__label {
@@ -1802,30 +1802,37 @@ body:not(#body-login) #notifications .header-menu__wrapper {
 		) !important;
 	}
 
-	@media (max-width: 512px) {
-		:root body:not(#body-login) #header:not(#x) .thematiq-quick-add--labelled {
-			margin-inline-end: var(
-				--thematiq-quick-add-labelled-phone-end-space,
-				2px
-			);
-		}
+	/* A set that keeps the word on a phone says so with
+	 * `--thematiq-quick-add-labelled-phone-word: 1`. */
+	@container not style(--thematiq-quick-add-labelled-phone-word: 1) {
+		@media (max-width: 512px) {
+			:root
+				body:not(#body-login)
+				#header:not(#x)
+				.thematiq-quick-add--labelled {
+				margin-inline-end: var(
+					--thematiq-quick-add-labelled-phone-end-space,
+					2px
+				);
+			}
 
-		:root
-			body:not(#body-login)
-			#header:not(#x)
-			.thematiq-quick-add--labelled
-			.thematiq-quick-add__button {
-			width: var(--thematiq-quick-add-size, 40px);
-			padding: 0;
-		}
+			:root
+				body:not(#body-login)
+				#header:not(#x)
+				.thematiq-quick-add--labelled
+				.thematiq-quick-add__button {
+				width: var(--thematiq-quick-add-size, 40px);
+				padding: 0;
+			}
 
-		:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__label {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip-path: inset(50%);
-			white-space: nowrap;
+			:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__label {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				overflow: hidden;
+				clip-path: inset(50%);
+				white-space: nowrap;
+			}
 		}
 	}
 }

@@ -132,6 +132,7 @@
 :root {
 	--thematiq-nav-end-rule: 1;
 	--thematiq-nav-settings-entry: 1;
+	--thematiq-nav-workspace-grey: 1;
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
@@ -188,22 +189,6 @@ body .cn-walkthrough--board {
 :root body .cn-people-widget .cn-people-widget__list-initials,
 :root body .cn-people-widget .cn-people-widget__status--dot::before {
 	border-radius: 0;
-}
-
-body:not(#body-login) {
-	--body-container-margin: 0px;
-	--body-container-radius: 0px;
-	--body-height: calc(
-		100% - env(safe-area-inset-bottom) - var(--header-height) -
-			var(--body-container-margin)
-	);
-}
-
-:is(#content, #content-vue) #app-navigation-vue {
-	--cn-nav-card-background: var(
-		--nldesign-component-content-surface-background-color
-	);
-	--cn-nav-card-radius: 0px;
 }
 
 /* The create button: 42px, square (the shared --thematiq-nav-new-sized rule,
@@ -273,14 +258,6 @@ body:not(#body-login) {
 	font-weight: 500;
 }
 
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-entry:not(.active):hover {
-	background-color: var(
-		--nldesign-component-content-surface-background-color
-	) !important;
-}
-
 /* The entry you are on: the soft wash, its label and icon in the deep gold. */
 :is(#content, #content-vue)
 	#app-navigation-vue
@@ -342,7 +319,6 @@ body:not(#body-login) {
 	.button-vue__icon {
 	height: 20px !important;
 }
-
 
 :is(#content, #content-vue)
 	#app-navigation-vue

@@ -482,6 +482,7 @@
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
+	--thematiq-nav-caption-capitals: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-nav-column-fixed: 1;
 	--thematiq-launchpad-column-fixed: 1;
@@ -1186,7 +1187,6 @@ body .cn-files-browser .cn-files-browser__bar {
 	--thematiq-nav-caption-tracking: 0.06em;
 
 	font-family: var(--nldesign-font-family) !important;
-	text-transform: uppercase;
 }
 
 /* "Mijn weergaven" is a plain caption on the board (kvk/Sidebar), without

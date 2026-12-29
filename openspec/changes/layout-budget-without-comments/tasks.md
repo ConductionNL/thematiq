@@ -1,0 +1,4 @@
+- [x] Strip comments in the measurement of `tests/vitest/layoutBudget.spec.js`
+- [x] Set `RAW_CAP` and `GZIP_CAP` to the comment-free weight of the heaviest measured page and record how in the spec comment
+- [x] Tests: a sheet that gains a comment weighs the same; a sheet that gains a rule weighs more
+- [x] Adjust REQ-TQSS-007 in `openspec/specs/workplace-layout/spec.md`

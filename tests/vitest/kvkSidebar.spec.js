@@ -77,8 +77,11 @@ describe('the KVK sidebar', () => {
 		const caption = block('.app-navigation-caption__name')
 		expect(caption).toMatch(/--thematiq-nav-caption-weight: 500;/)
 		expect(caption).toMatch(/--thematiq-nav-caption-tracking: 0.06em;/)
-		expect(caption).toMatch(/text-transform: uppercase;/)
 		expect(caption).toMatch(/var\(--kvk-basis-color-default-color-subtle\)/)
+		// The capitals come from the shared caption flag.
+		expect(read('css/token-overrides/kvk.css')).toContain(
+			'--thematiq-nav-caption-capitals: 1;',
+		)
 	})
 
 	it('reads tokens the set declares', () => {

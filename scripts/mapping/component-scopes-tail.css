@@ -181,6 +181,18 @@
 	}
 }
 
+/* `--thematiq-nav-caption-capitals: 1`: a navigation group caption is set in
+ * capitals. The sets whose boards draw small capitals (frankendesk, kvk,
+ * rijkshuisstijl, zuiddrecht) turn it on; the others keep the caption's case. */
+@container style(--thematiq-nav-caption-capitals: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.app-navigation-caption__name {
+		text-transform: uppercase;
+	}
+}
+
 /* `--thematiq-launchpad-column-fixed: 1`: the dashboard page as a centred
  * column, from `--thematiq-launchpad-column-pad` and `-item-margin`. */
 @container style(--thematiq-launchpad-column-fixed: 1) {
@@ -301,6 +313,31 @@
 		box-sizing: border-box;
 		border-radius: 0;
 		background-color: var(--color-main-background);
+	}
+}
+
+/* `--thematiq-nav-workspace-grey: 1` (29 Dec 2026, from baarn and
+ * zuiddrecht): the sidebar's card is square on the content surface colour, and
+ * an entry under the pointer takes that same workspace grey. Where a design
+ * system does not define that colour, the card is the main background and the
+ * hover the stock hover colour. A set without the flag keeps the library's
+ * card and hover. */
+@container style(--thematiq-nav-workspace-grey: 1) {
+	:is(#content, #content-vue) #app-navigation-vue {
+		--cn-nav-card-background: var(
+			--nldesign-component-content-surface-background-color,
+			var(--color-main-background)
+		);
+		--cn-nav-card-radius: 0px;
+	}
+
+	:is(#content, #content-vue)
+		#app-navigation-vue
+		.app-navigation-entry:not(.active):hover {
+		background-color: var(
+			--nldesign-component-content-surface-background-color,
+			var(--color-background-hover)
+		) !important;
 	}
 }
 
