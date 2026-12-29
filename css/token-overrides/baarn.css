@@ -144,6 +144,7 @@
 	--thematiq-nav-font-weight: 500;
 	--thematiq-nav-name-font-size: 14px;
 	--thematiq-nav-footer-sized: 1;
+	--thematiq-nav-card-docked: 1;
 	--thematiq-nav-new-sized: 1;
 	--thematiq-nav-new-height: 42px;
 	--thematiq-nav-new-radius: 0;
@@ -293,11 +294,6 @@ body .cn-walkthrough--board {
 	font-size: 12px;
 	font-weight: 700;
 	line-height: 22px;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__card {
-	margin: auto 0 0;
-	padding: 16px;
 }
 
 /* The settings foldout above the footer entries, drawn as one of them:

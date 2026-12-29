@@ -1455,6 +1455,18 @@ body:not(#body-login) #notifications .header-menu__wrapper {
 	}
 }
 
+/* NAVIGATION CARD DOCKED: `--thematiq-nav-card-docked: 1` (28 Dec 2026, from
+ * baarn and zuiddrecht). The card the shared app shell's CnAppNav shows above
+ * the footer entries (`.cn-app-nav__card`) sits at the foot of the navigation,
+ * flush with its sides, with 16px inside. A set without the flag keeps the
+ * library's card, 8px in on every side. */
+@container style(--thematiq-nav-card-docked: 1) {
+	:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__card {
+		margin: auto 0 0;
+		padding: 16px;
+	}
+}
+
 /* DIALOG CLOSE BUTTON: `--thematiq-dialog-close-plain: 1` (19 Dec 2026, from
  * conduction-new, board conduction/Dialog Components block 15). The close
  * button of NcModal and of nextcloud-vue's CnDialog header (an NcButton in the

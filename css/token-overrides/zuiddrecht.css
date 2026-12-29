@@ -75,6 +75,7 @@
 	--thematiq-app-tile-fills-cell: 1;
 	--thematiq-nav-font-size: 15px;
 	--thematiq-nav-footer-sized: 1;
+	--thematiq-nav-card-docked: 1;
 	/* Headings: the NL Design sheet sizes every h2 and h3 from these tokens
 	 * with !important, so a class rule cannot. h2 stays the defaults' 2rem
 	 * (30px: DqTokens "Paginatitel 30"); h3, the card title, is 18px
@@ -415,13 +416,9 @@ body .cn-walkthrough--board {
 	line-height: 22px;
 }
 
-/* The card ("Dag afsluiten") sits at the foot of the column, on the
- * workspace grey with the cards' radius. */
-:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__card {
-	margin: auto 0 0;
-	padding: 16px;
-}
-
+/* The card ("Dag afsluiten") sits at the foot of the column
+ * (`--thematiq-nav-card-docked: 1`), on the workspace grey with the cards'
+ * radius. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	.cn-app-nav__card-title:not(#header *) {
