@@ -332,9 +332,10 @@ class SettingsControllerThemingSyncTest extends TestCase {
 	}//end testASuccessfulApplyRecordsTheSyncedImageAndCountsIt()
 
 	/**
-	 * A request with no parameters passes validation and answers ok with nothing updated.
+	 * A request with no parameters passes validation, applies nothing, never resets
+	 * and answers ok with nothing updated.
 	 *
-	 * @spec openspec/specs/theming-sync/spec.md
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-empty-request-applies-nothing
 	 *
 	 * @return void
 	 */
@@ -344,6 +345,7 @@ class SettingsControllerThemingSyncTest extends TestCase {
 		$this->themingService->expects($this->once())->method('validateImagePaths')->with([])->willReturn(null);
 		$this->themingService->method('applyColors')->willReturn([]);
 		$this->themingService->method('applyImages')->willReturn([]);
+		$this->themingService->expects($this->never())->method('resetToDefaults');
 
 		$response = $this->controller->updateThemingValues();
 
@@ -488,27 +490,6 @@ class SettingsControllerThemingSyncTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'reset', array: $response->getData());
 		$this->assertSame(expected: ['theming_sync_applied'], actual: $this->auditedActions());
 	}//end testOnlyATruthyResetParameterResets()
-
-	/**
-	 * A request with no parameters passes validation and applies nothing.
-	 *
-	 * @spec openspec/specs/theming-sync/spec.md#scenario-empty-request-applies-nothing
-	 *
-	 * @return void
-	 */
-	public function testAnEmptyRequestAppliesNothing(): void {
-		$this->withParams(params: []);
-		$this->themingService->method('validateColors')->willReturn(null);
-		$this->themingService->method('validateImagePaths')->willReturn(null);
-		$this->themingService->method('applyColors')->willReturn([]);
-		$this->themingService->method('applyImages')->willReturn([]);
-		$this->themingService->expects($this->never())->method('resetToDefaults');
-
-		$response = $this->controller->updateThemingValues();
-
-		$this->assertSame(expected: 200, actual: $response->getStatus());
-		$this->assertSame(expected: ['status' => 'ok', 'updated' => []], actual: $response->getData());
-	}//end testAnEmptyRequestAppliesNothing()
 
 	/**
 	 * Parameter sets that must NOT be read as a reset.

@@ -46,18 +46,21 @@ The hide slogan setting MUST be stored in Nextcloud's `IConfig` as a string valu
 The hide-slogan CSS file MUST only be loaded when the feature is enabled, minimizing unnecessary CSS injection.
 
 #### Scenario: Feature enabled loads CSS
+@e2e exclude the stylesheet list is built at boot from IConfig; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsLoadedWhenEnabled asserts hide-slogan is linked when the flag is on
 - GIVEN `IConfig` returns `'1'` for `hide_slogan`
 - WHEN `Application::injectThemeCSS()` runs during boot
 - THEN `\OCP\Util::addStyle('nldesign', 'hide-slogan')` MUST be called
 - AND the CSS file MUST be loaded after all core CSS layers and the custom-overrides layer
 
 #### Scenario: Feature disabled skips CSS
+@e2e exclude the stylesheet list is built at boot from IConfig; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsAbsentWhenDisabled asserts hide-slogan is not linked when the flag is off
 - GIVEN `IConfig` returns `'0'` for `hide_slogan`
 - WHEN `Application::injectThemeCSS()` runs during boot
 - THEN `hide-slogan` CSS MUST NOT be loaded
 - AND no slogan-hiding styles MUST be injected into the page
 
 #### Scenario: CSS loading position in cascade
+@e2e exclude the stylesheet order is built at boot; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsLoadedWhenEnabled asserts hide-slogan loads after custom-overrides
 - GIVEN the hide-slogan CSS is loaded
 - WHEN the CSS cascade is evaluated
 - THEN hide-slogan MUST load after Layer 7 (element-overrides) and custom-overrides
@@ -68,12 +71,14 @@ The hide-slogan CSS file MUST only be loaded when the feature is enabled, minimi
 When the feature is enabled, the login page footer containing the slogan MUST be completely hidden from both visual display and the accessibility tree.
 
 #### Scenario: Footer element hidden with display none
+@e2e exclude the rules are read from css/hide-slogan.css and a jsdom page, not a rendered login page; vitest tests/vitest/hideSloganCss.spec.js::removes the footer from the layout and hides it, both with !important, under every selector
 - GIVEN the hide-slogan CSS is loaded
 - WHEN the login page renders
 - THEN `footer.guest-box` MUST have `display: none !important`
 - AND `visibility: hidden !important`
 
 #### Scenario: Multiple selector coverage for robustness
+@e2e exclude the rules are read from css/hide-slogan.css and a jsdom page, not a rendered login page; vitest tests/vitest/hideSloganCss.spec.js::targets the footer on its own, in the login page and in the login container
 - GIVEN the hide-slogan CSS is loaded
 - WHEN the login page renders
 - THEN the CSS MUST target these selectors for maximum coverage:
@@ -93,6 +98,7 @@ When the feature is enabled, the login page footer containing the slogan MUST be
 The hide slogan CSS MUST only affect the login page footer and MUST NOT affect other footer elements or pages.
 
 #### Scenario: Non-login page footers unaffected
+@e2e exclude the rules are read from css/hide-slogan.css and a jsdom page, not a rendered login page; vitest tests/vitest/hideSloganCss.spec.js::leaves the footer of a non-login page alone
 - GIVEN the hide-slogan CSS is loaded
 - AND the user is on a non-login page (e.g. Files app)
 - WHEN the page renders
@@ -100,6 +106,7 @@ The hide slogan CSS MUST only affect the login page footer and MUST NOT affect o
 - AND the selectors MUST be specific to `.guest-box` footer elements (only present on login/guest pages)
 
 #### Scenario: Other guest-box elements unaffected
+@e2e exclude the rules are read from css/hide-slogan.css and a jsdom page, not a rendered login page; vitest tests/vitest/hideSloganCss.spec.js::hides the slogan footer on the login page and leaves the login box shown
 - GIVEN the hide-slogan CSS is loaded
 - AND the login page has a main `.guest-box` element (the login form)
 - WHEN the page renders
@@ -107,6 +114,7 @@ The hide slogan CSS MUST only affect the login page footer and MUST NOT affect o
 - AND the main `div.guest-box` or other non-footer guest-box elements MUST remain visible
 
 #### Scenario: Login page layout preserved
+@e2e exclude the rules are read from css/hide-slogan.css and a jsdom page, not a rendered login page; display none takes the footer out of the flow; vitest tests/vitest/hideSloganCss.spec.js::hides the slogan footer on the login page and leaves the login box shown
 - GIVEN the slogan footer is hidden
 - WHEN the login page layout is computed
 - THEN `display: none` MUST remove the element from the layout flow
@@ -152,12 +160,14 @@ The app MUST expose an admin-only API endpoint for toggling the hide slogan sett
 - AND the response MUST confirm success with `{"status": "ok", "hideSlogan": false}`
 
 #### Scenario: Non-admin access denied
+@e2e exclude a non-admin session needs the SecurityMiddleware; PHPUnit tests/Unit/Controller/HideSloganSettingTest.php::testTheSloganEndpointIsAdminOnly asserts the AuthorizedAdminSetting binding and no NoAdminRequired or PublicPage
 - GIVEN a non-admin user is authenticated
 - WHEN `POST /apps/nldesign/settings/slogan` is called
 - THEN the request MUST be rejected by the `@AuthorizedAdminSetting(settings=OCA\Thematiq\Settings\Admin)` annotation
 - AND the setting MUST NOT be modified
 
 #### Scenario: Route registration
+@e2e exclude a routes file read; PHPUnit tests/Unit/Controller/HideSloganSettingTest.php::testTheSloganRouteIsAPostToTheSettingsController
 - GIVEN the app's routes configuration
 - WHEN routes are loaded from `appinfo/routes.php`
 - THEN a POST route for `/settings/slogan` MUST be mapped to `settings#setSloganSetting`
@@ -166,6 +176,7 @@ The app MUST expose an admin-only API endpoint for toggling the hide slogan sett
 The hide slogan CSS MUST use both `display: none` and `visibility: hidden` to ensure complete removal across different rendering contexts.
 
 #### Scenario: Both hiding mechanisms applied
+@e2e exclude the rules are read from css/hide-slogan.css and a jsdom page, not a rendered login page; vitest tests/vitest/hideSloganCss.spec.js::removes the footer from the layout and hides it, both with !important, under every selector
 - GIVEN the hide-slogan CSS is loaded
 - WHEN the selectors are processed
 - THEN `display: none !important` MUST be set (removes from layout flow and accessibility tree)
@@ -179,6 +190,7 @@ The hide slogan CSS MUST use both `display: none` and `visibility: hidden` to en
 - AND this is acceptable because the slogan is decorative, not functional content
 
 #### Scenario: Print stylesheet compatibility
+@e2e exclude the rules are read from css/hide-slogan.css and a jsdom page, not a rendered login page; no media query scopes the rule away from print; vitest tests/vitest/hideSloganCss.spec.js::holds no media query, so the footer is hidden in print as on screen
 - GIVEN the slogan is hidden on screen
 - WHEN the login page is printed
 - THEN the slogan MUST also be hidden in print (because `display: none !important` applies to all media)
@@ -193,6 +205,7 @@ The hide slogan checkbox in the admin settings MUST reflect and control the curr
 - AND the checkbox MUST have `class="checkbox"` for Nextcloud form styling
 
 #### Scenario: Checkbox change triggers save
+@e2e exclude the admin checkbox is mounted in jsdom with a stubbed request; vitest tests/vitest/adminSloganSave.spec.js::posts the choice as a boolean when it changes asserts the POST bodies
 - GIVEN the admin unchecks the hide slogan checkbox
 - WHEN the change event fires in JavaScript
 - THEN `POST /apps/nldesign/settings/slogan` MUST be called with `hideSlogan=false`

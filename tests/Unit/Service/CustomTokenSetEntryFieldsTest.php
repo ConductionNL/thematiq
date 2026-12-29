@@ -1,16 +1,17 @@
 <?php
 
 /**
- * Unit tests for CustomTokenSetEntryFields.
+ * The descriptive and optional fields of a custom token set's manifest entry.
  *
- * @category Test
- * @package  OCA\Thematiq\Tests\Unit\Service
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @category  Test
+ * @package   OCA\Thematiq\Tests\Unit\Service
+ * @author    Conduction <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @link https://conduction.nl
+ * @link      https://github.com/ConductionNL/thematiq
  *
  * @spec openspec/specs/custom-token-sets/spec.md
  */
@@ -24,73 +25,119 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests for the optional and descriptive fields of a custom token set entry.
+ * Describe and withOptionalFields over plain arrays.
  */
 #[CoversClass(CustomTokenSetEntryFields::class)]
 class CustomTokenSetEntryFieldsTest extends TestCase {
 
 	/**
-	 * A given description is kept; an empty one names the set.
+	 * The class under test.
 	 *
-	 * @return void
+	 * @var CustomTokenSetEntryFields
 	 */
-	public function testDescribeKeepsAGivenDescriptionAndNamesTheSetOtherwise(): void {
-		$fields = new CustomTokenSetEntryFields();
-
-		self::assertSame(expected: 'Our house style', actual: $fields->describe(description: 'Our house style', displayName: 'Zuiddrecht'));
-		self::assertSame(expected: 'Custom token set: Zuiddrecht', actual: $fields->describe(description: '', displayName: 'Zuiddrecht'));
-	}//end testDescribeKeepsAGivenDescriptionAndNamesTheSetOtherwise()
+	private CustomTokenSetEntryFields $fields;
 
 	/**
-	 * Every optional field that has a value lands on the entry.
+	 * Build the class under test.
 	 *
 	 * @return void
 	 */
-	public function testEveryFilledOptionalFieldIsAddedToTheEntry(): void {
-		$fields = new CustomTokenSetEntryFields();
+	protected function setUp(): void {
+		$this->fields = new CustomTokenSetEntryFields();
+	}//end setUp()
 
-		$entry = $fields->withOptionalFields(
-			entry: ['id' => 'custom-1'],
-			optional: [
-				'version'        => '1.2.0',
-				'importWarnings' => ['unknown token --x'],
-				'designSystem'   => 'lasuite',
-				'origin'         => 'upload',
-			],
+	/**
+	 * A given description is kept as it is.
+	 *
+	 * @return void
+	 */
+	public function testDescribeKeepsAGivenDescription(): void {
+		$this->assertSame(
+			'Our house style',
+			$this->fields->describe(description: 'Our house style', displayName: 'Acme')
+		);
+	}//end testDescribeKeepsAGivenDescription()
+
+	/**
+	 * An empty description names the set.
+	 *
+	 * @return void
+	 */
+	public function testDescribeNamesTheSetWhenTheDescriptionIsEmpty(): void {
+		$this->assertSame(
+			'Custom token set: Acme',
+			$this->fields->describe(description: '', displayName: 'Acme')
+		);
+	}//end testDescribeNamesTheSetWhenTheDescriptionIsEmpty()
+
+	/**
+	 * Fields the caller left out add nothing to the entry.
+	 *
+	 * @return void
+	 */
+	public function testNoOptionalFieldsLeavesTheEntryUntouched(): void {
+		$entry  = ['id' => 'acme'];
+		$result = $this->fields->withOptionalFields(
+			entry: $entry,
+			optional: ['version' => null, 'importWarnings' => [], 'designSystem' => null, 'origin' => null]
 		);
 
-		self::assertSame(
-			expected: [
-				'id'             => 'custom-1',
+		$this->assertSame($entry, $result);
+	}//end testNoOptionalFieldsLeavesTheEntryUntouched()
+
+	/**
+	 * An empty design system text is left out too, so it still resolves to nldesign downstream.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyDesignSystemIsLeftOut(): void {
+		$result = $this->fields->withOptionalFields(
+			entry: ['id' => 'acme'],
+			optional: ['version' => null, 'importWarnings' => [], 'designSystem' => '', 'origin' => null]
+		);
+
+		$this->assertArrayNotHasKey('design_system', $result);
+	}//end testAnEmptyDesignSystemIsLeftOut()
+
+	/**
+	 * Every given optional field lands on the entry under its manifest key.
+	 *
+	 * @return void
+	 */
+	public function testEveryGivenOptionalFieldIsAdded(): void {
+		$result = $this->fields->withOptionalFields(
+			entry: ['id' => 'acme'],
+			optional: [
 				'version'        => '1.2.0',
-				'importWarnings' => ['unknown token --x'],
+				'importWarnings' => ['unknown token'],
+				'designSystem'   => 'lasuite',
+				'origin'         => 'upload',
+			]
+		);
+
+		$this->assertSame(
+			[
+				'id'             => 'acme',
+				'version'        => '1.2.0',
+				'importWarnings' => ['unknown token'],
 				'design_system'  => 'lasuite',
 				'origin'         => 'upload',
 			],
-			actual: $entry,
+			$result
 		);
-	}//end testEveryFilledOptionalFieldIsAddedToTheEntry()
+	}//end testEveryGivenOptionalFieldIsAdded()
 
 	/**
-	 * Fields left out, null or empty never reach the entry, so the design system still resolves downstream.
+	 * A given field replaces the entry's own value of the same key.
 	 *
 	 * @return void
 	 */
-	public function testEmptyOptionalFieldsLeaveTheEntryUntouched(): void {
-		$fields = new CustomTokenSetEntryFields();
+	public function testAGivenFieldReplacesTheEntrysOwnValue(): void {
+		$result = $this->fields->withOptionalFields(
+			entry: ['id' => 'acme', 'version' => '1.0.0'],
+			optional: ['version' => '2.0.0', 'importWarnings' => [], 'designSystem' => null, 'origin' => null]
+		);
 
-		foreach ([null, ''] as $designSystem) {
-			$entry = $fields->withOptionalFields(
-				entry: ['id' => 'custom-1'],
-				optional: [
-					'version'        => null,
-					'importWarnings' => [],
-					'designSystem'   => $designSystem,
-					'origin'         => null,
-				],
-			);
-
-			self::assertSame(expected: ['id' => 'custom-1'], actual: $entry);
-		}
-	}//end testEmptyOptionalFieldsLeaveTheEntryUntouched()
+		$this->assertSame('2.0.0', $result['version']);
+	}//end testAGivenFieldReplacesTheEntrysOwnValue()
 }//end class
