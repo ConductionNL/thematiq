@@ -815,7 +815,8 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(head.body).toContain(
 			'border: 1px solid var(--rijkshuisstijl-color-cool-grey-300)',
 		)
-		expect(head.body).toContain('border-radius: 0')
+		// Square corners come from the shared --thematiq-detail-header-card rule.
+		expect(overrides).toMatch(/--thematiq-detail-header-card:\s*1;/)
 		const title = rules.find((rule) =>
 			rule.selector.endsWith(
 				'.cn-detail-page__header--board .cn-detail-page__title',

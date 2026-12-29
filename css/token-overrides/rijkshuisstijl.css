@@ -65,6 +65,7 @@
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-launchpad-column-fixed: 1;
 	--thematiq-widget-header-flat: 1;
+	--thematiq-detail-header-card: 1;
 	--thematiq-launchpad-column-pad: 22px;
 	--thematiq-launchpad-item-margin: 10px;
 	--thematiq-nav-entry-fixed: 1;
@@ -1564,11 +1565,8 @@ body:not(#body-login) {
    in, and writes the title as the source's page title, 30px bold lintblauw at
    1.25, as the list pages of section 12. Only this set loads the rule. */
 :root :is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board {
-	box-sizing: border-box;
 	padding: 24px !important;
 	border: 1px solid var(--rijkshuisstijl-color-cool-grey-300);
-	border-radius: 0;
-	background: var(--color-main-background);
 }
 
 :root
