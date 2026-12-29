@@ -40,6 +40,19 @@ use RuntimeException;
 class DocumentAssetService implements DocumentAssetServiceInterface {
 
 	/**
+	 * Patterns that make an uploaded SVG unsafe to embed.
+	 */
+	private const UNSAFE_SVG_PATTERNS = [
+		'/<\s*script/i',
+		'/<\s*foreignObject/i',
+		'/\son[a-z]+\s*=/i',
+		'/javascript\s*:/i',
+		'/<!ENTITY/i',
+		'/href\s*=\s*["\']\s*data:text\/html/i',
+	];
+
+
+	/**
 	 * The asset kinds.
 	 *
 	 * @var array<int, string>
@@ -321,15 +334,7 @@ class DocumentAssetService implements DocumentAssetServiceInterface {
 	 * @spec openspec/specs/document-house-style/spec.md
 	 */
 	private function isSafeSvg(string $svg): bool {
-		$patterns = [
-			'/<\s*script/i',
-			'/<\s*foreignObject/i',
-			'/\son[a-z]+\s*=/i',
-			'/javascript\s*:/i',
-			'/<!ENTITY/i',
-			'/href\s*=\s*["\']\s*data:text\/html/i',
-		];
-		foreach ($patterns as $pattern) {
+		foreach (self::UNSAFE_SVG_PATTERNS as $pattern) {
 			if (preg_match($pattern, $svg) === 1) {
 				return false;
 			}

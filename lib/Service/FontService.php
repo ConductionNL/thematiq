@@ -312,17 +312,28 @@ class FontService {
 		$id = self::ID_PREFIX . $slug;
 		$this->writeNewFile(id: $id, font: ['name' => $displayName, 'bytes' => $bytes, 'taken' => isset($manifest[$id])]);
 
-		$manifest[$id] = [
-			'name' => $displayName,
-			'role' => $role,
-			'size' => strlen($bytes),
-			'uploadedAt' => time(),
-			'rev' => $this->bumpRevision(),
-		];
+		$manifest[$id] = $this->manifestEntry(font: ['name' => $displayName, 'role' => $role, 'bytes' => $bytes]);
 		$this->saveManifest(manifest: $manifest);
 
 		return ['id' => $id];
 	}//end store()
+
+	/**
+	 * Build the manifest row of a newly stored font and bump the revision.
+	 *
+	 * @param array{name: string, role: string, bytes: string} $font The stored font.
+	 *
+	 * @return array<string, mixed> The manifest row.
+	 */
+	private function manifestEntry(array $font): array {
+		return [
+			'name' => $font['name'],
+			'role' => $font['role'],
+			'size' => strlen($font['bytes']),
+			'uploadedAt' => time(),
+			'rev' => $this->bumpRevision(),
+		];
+	}//end manifestEntry()
 
 	/**
 	 * Validate an uploaded font's name, size, role, slug and content.

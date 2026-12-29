@@ -90,14 +90,28 @@ class ColourFunctionEvaluator {
 		$light = min(1.0, ((float)$match[3] / 100));
 		$chroma = ($sat * min($light, (1 - $light)));
 
-		$channel = static function (int $offset) use ($hue, $light, $chroma): int {
-			$step = fmod(($offset + ($hue * 12)), 12);
-			$value = ($light - ($chroma * max(-1, min(($step - 3), (9 - $step), 1))));
-			return (int)round($value * 255);
-		};
+		$wheel = ['hue' => $hue, 'light' => $light, 'chroma' => $chroma];
 
-		return [$channel(0), $channel(8), $channel(4)];
+		return [
+			self::hslChannel(offset: 0, wheel: $wheel),
+			self::hslChannel(offset: 8, wheel: $wheel),
+			self::hslChannel(offset: 4, wheel: $wheel),
+		];
 	}//end hsl()
+
+	/**
+	 * One 0 to 255 channel of an HSL colour.
+	 *
+	 * @param int                                          $offset The channel's offset on the hue wheel (0 red, 8 green, 4 blue).
+	 * @param array{hue: float, light: float, chroma: float} $wheel  The hue as a fraction of the wheel, the lightness (0 to 1) and the chroma factor.
+	 *
+	 * @return int The channel value.
+	 */
+	private static function hslChannel(int $offset, array $wheel): int {
+		$step = fmod(($offset + ($wheel['hue'] * 12)), 12);
+		$value = ($wheel['light'] - ($wheel['chroma'] * max(-1, min(($step - 3), (9 - $step), 1))));
+		return (int)round($value * 255);
+	}//end hslChannel()
 
 	/**
 	 * Evaluate `color-mix(in srgb, A p%, B)`, where B takes the rest of the share.
