@@ -6,7 +6,7 @@
 // GENERATED from token-sets.json by `composer compile:manifest`; do not edit.
 // Used only while its hash matches the JSON; see lib/Service/CompiledJsonFile.php.
 
-return ['hash'=>'c85e5a9ea9f18f47','data'=>[0=>['id'=>'nextcloud',
+return ['hash'=>'1b7d6fa74ed4adce','data'=>[0=>['id'=>'nextcloud',
 'name'=>'Nextcloud (Base)',
 'description'=>'Stock Nextcloud appearance — system fonts, rounded corners, Nextcloud blue (#00679e)',
 'design_system'=>'none',
@@ -854,8 +854,8 @@ return ['hash'=>'c85e5a9ea9f18f47','data'=>[0=>['id'=>'nextcloud',
 'en'=>'For the people of Conduction.'],
 'sso_label'=>['nl'=>'Inloggen met je Conduction-account',
 'en'=>'Sign in with your Conduction account'],
-'username_label'=>['nl'=>'Gebruikersnaam of e-mail',
-'en'=>'Username or email'],
+'username_label'=>['nl'=>'Gebruikersnaam of e-mailadres',
+'en'=>'Username or email address'],
 'submit_label'=>['nl'=>'Inloggen',
 'en'=>'Sign in'],
 'reset_label'=>['nl'=>'Wachtwoord vergeten?',
