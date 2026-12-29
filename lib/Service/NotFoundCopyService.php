@@ -122,15 +122,28 @@ class NotFoundCopyService {
 				continue;
 			}
 
-			$copy = array_merge($copy, CopyValues::picked(values: CopyValues::only(source: $source, keys: self::KEYS), language: $language));
-
-			if (is_array($source['links'] ?? null) === true) {
-				$copy['links'] = self::links(rows: $source['links'], language: $language);
-			}
+			$copy = array_merge($copy, self::copyFrom(source: $source, language: $language));
 		}
 
 		return $copy;
 	}//end resolveCopy()
+
+	/**
+	 * The copy one source (the token set or the admin) supplies: its picked texts and its links.
+	 *
+	 * @param array<string, mixed> $source   The source's not-found block.
+	 * @param string               $language The reader's language.
+	 *
+	 * @return array<string, mixed> The texts and, when the source has links, the links.
+	 */
+	private static function copyFrom(array $source, string $language): array {
+		$copy = CopyValues::picked(values: CopyValues::only(source: $source, keys: self::KEYS), language: $language);
+		if (is_array($source['links'] ?? null) === true) {
+			$copy['links'] = self::links(rows: $source['links'], language: $language);
+		}
+
+		return $copy;
+	}//end copyFrom()
 
 	/**
 	 * The links that may be shown, at most {@see self::MAX_LINKS}.
