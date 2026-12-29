@@ -647,9 +647,14 @@ describe('the Rijkshuisstijl override layer', () => {
 	})
 
 	it("runs the start page flush under the bar: no page margin, no rounded page, a 24px lintblauw section heading in launchpad's own bold", () => {
-		const page = rules.find((rule) => rule.selector === 'body:not(#body-login)')
-		expect(page.body).toMatch(/--body-container-margin:\s*0px;/)
-		expect(page.body).toMatch(/--body-container-radius:\s*0px;/)
+		const sets = JSON.parse(read('token-sets.json'))
+		expect(sets.find((s) => s.id === 'rijkshuisstijl').shell).toBe('full-bleed')
+		expect(read('css/shell-full-bleed.css')).toMatch(
+			/--body-container-margin:\s*0px;[\s\S]*--body-container-radius:\s*0px;/,
+		)
+		expect(
+			rules.find((rule) => rule.selector === 'body:not(#body-login)'),
+		).toBeUndefined()
 		const heading = rules.find(
 			(rule) =>
 				rule.selector
