@@ -251,3 +251,32 @@
 		background: transparent !important;
 	}
 }
+
+/* `--thematiq-widget-list-rule: 1` (29 Dec 2026, from frankendesk and kvk): a
+ * list card's body is inset --thematiq-widget-list-inset (20px) by margin
+ * instead of padding, under a rule in --thematiq-widget-list-rule-color, so
+ * the rule runs under the title and ends where the rows do. A placement can
+ * drop the rule with --cn-widget-body-rule-width: 0. A chart, a table with a
+ * head of its own and a card without chrome keep their body. A set without
+ * the flag keeps the library's body. */
+@container style(--thematiq-widget-list-rule: 1) {
+	:is(#content, #content-vue)
+		.cn-widget-wrapper:not(
+			.cn-widget-wrapper--chromeless,
+			.cn-widget-wrapper--borderless,
+			.cn-widget-wrapper--flush
+		)
+		> .cn-widget-wrapper__content:not(
+			:has(
+				> .cn-table-container,
+				> .cn-widget-object-table,
+				.cn-chart-widget,
+				thead:not(.cn-data-table__hidden-head) th
+			)
+		) {
+		margin-inline: var(--thematiq-widget-list-inset, 20px);
+		padding-inline: 0;
+		border-top: var(--cn-widget-body-rule-width, 1px) solid
+			var(--thematiq-widget-list-rule-color, var(--color-border));
+	}
+}

@@ -143,6 +143,8 @@
 	/* The widget title row of board LpToday: 18px under the card's top line,
 	   20px in from its side, 8px above the body. */
 	--thematiq-widget-header-flat: 1;
+	--thematiq-widget-list-rule: 1;
+	--thematiq-widget-list-rule-color: var(--frankendesk-workplace-hover);
 	--thematiq-widget-header-pad-top: 18px;
 	--thematiq-widget-header-pad-inline: 20px;
 	--thematiq-nav-icon-size: 20px;
@@ -1004,25 +1006,9 @@
  * rule in the hover grey, the first one too (the board's .f-item border-top),
  * so a rule runs under the title. The body is inset by margin, so the rule
  * ends where the rows do. A chart, a table with a head of its own, and a card
- * that draws no chrome keep their body as it is. */
-:is(#content, #content-vue)
-	.cn-widget-wrapper:not(
-		.cn-widget-wrapper--chromeless,
-		.cn-widget-wrapper--borderless,
-		.cn-widget-wrapper--flush
-	)
-	> .cn-widget-wrapper__content:not(
-		:has(
-			> .cn-table-container,
-			> .cn-widget-object-table,
-			.cn-chart-widget,
-			thead:not(.cn-data-table__hidden-head) th
-		)
-	) {
-	margin-inline: 20px;
-	padding-inline: 0;
-	border-top: 1px solid var(--frankendesk-workplace-hover);
-}
+ * that draws no chrome keep their body as it is. The shared
+ * --thematiq-widget-list-rule rule in component-scopes.css draws it; this set
+ * turns it on and names the rule colour at the top of this file. */
 
 /* A start page's table card as board LpTeamLead "Termijnen in gevaar" draws
  * it (.f-card with overflow hidden): the head 18px 20px 12px, then a table

@@ -96,15 +96,12 @@ describe('kvk widget cards', () => {
 	})
 
 	it('rules the first row of a list card in the ground colour, not a chart or a headed table', () => {
-		const rule = declsFor(
-			kvk,
-			/__content:not\(:has\(.*\.cn-chart-widget, thead:not\(\.cn-data-table__hidden-head\) th\)\)$/,
+		// The shared --thematiq-widget-list-rule rule draws it
+		// (widgetListRule.spec.js); kvk turns it on with the ground colour.
+		expect(kvk).toMatch(/--thematiq-widget-list-rule:\s*1;/)
+		expect(kvk).toMatch(
+			/--thematiq-widget-list-rule-color:\s*var\(--kvk-basis-color-default-bg-subtle\);/,
 		)
-		expect(rule['border-top']).toBe(
-			'var(--cn-widget-body-rule-width, 1px) solid var(--kvk-basis-color-default-bg-subtle)',
-		)
-		expect(rule['margin-inline']).toBe('20px')
-		expect(rule['padding-inline']).toBe('0')
 	})
 
 	it('leaves a title with figures (the kvk/LpStart band) at 20px card titles', () => {

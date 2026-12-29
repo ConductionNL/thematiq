@@ -108,8 +108,11 @@ describe('kvk table card', () => {
 	})
 
 	it('rules the first row of a card without a drawn head, so a hidden head gets the rule and a drawn head none', () => {
+		// The shared --thematiq-widget-list-rule rule draws it; kvk turns it on.
+		expect(kvk).toMatch(/--thematiq-widget-list-rule:\s*1;/)
+		const shared = read('css/component-scopes.css')
 		const ruled = []
-		postcss.parse(kvk).walkRules((rule) => {
+		postcss.parse(shared).walkRules((rule) => {
 			rule.walkDecls('border-top', (decl) => {
 				if (
 					rule.selector.includes('.cn-widget-wrapper__content:not(')
@@ -122,7 +125,7 @@ describe('kvk table card', () => {
 			})
 		})
 		expect(ruled).toEqual([
-			'var(--cn-widget-body-rule-width, 1px) solid var(--kvk-basis-color-default-bg-subtle)',
+			'var(--cn-widget-body-rule-width, 1px) solid var(--thematiq-widget-list-rule-color, var(--color-border))',
 		])
 	})
 })

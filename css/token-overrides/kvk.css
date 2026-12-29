@@ -135,26 +135,9 @@
    where the rows do and the text stays where #2443 put it. A chart, or a
    table with a head of its own (its rule lies under the head), draws none.
    A head hidden for a screen reader (`hideHeader`, cn-data-table__hidden-head)
-   is no head of its own: the card rules its first row. */
-:is(#content, #content-vue)
-	.cn-widget-wrapper:not(
-		.cn-widget-wrapper--chromeless,
-		.cn-widget-wrapper--borderless,
-		.cn-widget-wrapper--flush
-	)
-	> .cn-widget-wrapper__content:not(
-		:has(
-			> .cn-table-container,
-			> .cn-widget-object-table,
-			.cn-chart-widget,
-			thead:not(.cn-data-table__hidden-head) th
-		)
-	) {
-	margin-inline: 20px;
-	padding-inline: 0;
-	border-top: var(--cn-widget-body-rule-width, 1px) solid
-		var(--kvk-basis-color-default-bg-subtle);
-}
+   is no head of its own: the card rules its first row. The shared
+   --thematiq-widget-list-rule rule in component-scopes.css draws it; this
+   set turns it on and names the rule colour at the top of this file. */
 
 /* A STRIP CARD (board kvk/LpStart "Team registratie Utrecht"): a single-row
    card (cn-widget-wrapper--single-row) lays title, note and body out on one
@@ -474,6 +457,8 @@
 :root {
 	--thematiq-search-fixed: 1;
 	--thematiq-widget-header-flat: 1;
+	--thematiq-widget-list-rule: 1;
+	--thematiq-widget-list-rule-color: var(--kvk-basis-color-default-bg-subtle);
 	--thematiq-search-height: 40px;
 	--thematiq-search-border: 1px solid var(--kvk-basis-color-disabled-border-active);
 	--thematiq-search-radius: 4px;

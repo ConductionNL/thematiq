@@ -329,12 +329,14 @@ describe('the La Frankendesk widget card geometry', () => {
 	})
 
 	it('insets a list body 20px by margin under a hover-grey rule', () => {
-		const body = decls('> .cn-widget-wrapper__content')
-		expect(body['margin-inline']).toBe('20px')
-		expect(body['padding-inline']).toBe('0')
-		expect(body['border-top']).toBe(
-			'1px solid var(--frankendesk-workplace-hover)',
+		// The shared --thematiq-widget-list-rule rule draws it
+		// (widgetListRule.spec.js); the set turns it on with its colour.
+		const css = read('css/token-overrides/frankendesk.css')
+		expect(css).toMatch(/--thematiq-widget-list-rule:\s*1;/)
+		expect(css).toMatch(
+			/--thematiq-widget-list-rule-color:\s*var\(--frankendesk-workplace-hover\);/,
 		)
+		expect(css).not.toMatch(/--thematiq-widget-list-inset:/)
 	})
 })
 
