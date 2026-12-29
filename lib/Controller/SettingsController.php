@@ -381,6 +381,21 @@ class SettingsController extends Controller {
 			return $refusal;
 		}
 
+		$updated = $this->applyAndAuditTheming(params: $params);
+
+		return new JSONResponse(['status' => 'ok', 'updated' => $updated]);
+	}//end updateThemingValues()
+
+	/**
+	 * Apply the theming parameters and audit core theming's state before and after.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return array<int, string> The names of the fields that were written.
+	 *
+	 * @spec openspec/specs/theming-audit/spec.md#requirement-complete-call-site-coverage
+	 */
+	private function applyAndAuditTheming(array $params): array {
 		$state = $this->coreThemingState();
 		$before = $state->snapshot();
 
@@ -399,8 +414,8 @@ class SettingsController extends Controller {
 
 		$this->auditChange(action: 'theming_sync_applied', change: [$before, $after]);
 
-		return new JSONResponse(['status' => 'ok', 'updated' => $updated]);
-	}//end updateThemingValues()
+		return $updated;
+	}//end applyAndAuditTheming()
 
 	/**
 	 * Apply the colours and images, remember which images were synced and count the sync.
