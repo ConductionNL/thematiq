@@ -54,15 +54,26 @@ class RestrictedSetsInBundle {
 				continue;
 			}
 
-			$errors[] = [
-				'section' => 'config',
-				'message' => 'Token set "' . $id . '" is restricted to its owner (' . RestrictedSetNotConfirmedException::ERROR
-					. '). Confirm on this server that your organisation may use it, then import again.',
-			];
+			$errors[] = $this->refusal(id: $id);
 		}
 
 		return $errors;
 	}//end errors()
+
+	/**
+	 * The import error for one refused set.
+	 *
+	 * @param string $id The token set id.
+	 *
+	 * @return array{section: string, message: string} The error.
+	 */
+	private function refusal(string $id): array {
+		return [
+			'section' => 'config',
+			'message' => 'Token set "' . $id . '" is restricted to its owner (' . RestrictedSetNotConfirmedException::ERROR
+				. '). Confirm on this server that your organisation may use it, then import again.',
+		];
+	}//end refusal()
 
 	/**
 	 * Every set id a bundle names in a place that applies it.
