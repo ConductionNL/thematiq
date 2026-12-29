@@ -38,7 +38,7 @@ class ReportedTokenSetTest extends TestCase {
 	public function testDesignSystemIsTheOneTheEntryNames(): void {
 		$set = new ReportedTokenSet(id: 'vng', meta: ['design_system' => 'lasuite']);
 
-		$this->assertSame('lasuite', $set->designSystem());
+		$this->assertSame(expected: 'lasuite', actual: $set->designSystem());
 
 	}//end testDesignSystemIsTheOneTheEntryNames()
 
@@ -50,7 +50,7 @@ class ReportedTokenSetTest extends TestCase {
 	public function testDesignSystemFallsBackToNldesign(): void {
 		$set = new ReportedTokenSet(id: 'vng', meta: []);
 
-		$this->assertSame('nldesign', $set->designSystem());
+		$this->assertSame(expected: 'nldesign', actual: $set->designSystem());
 
 	}//end testDesignSystemFallsBackToNldesign()
 
@@ -62,7 +62,7 @@ class ReportedTokenSetTest extends TestCase {
 	public function testIdentityUsesTheEntrysNameAndVersion(): void {
 		$set = new ReportedTokenSet(id: 'vng', meta: ['name' => 'VNG', 'version' => '1.4.0']);
 
-		$this->assertSame(['id' => 'vng', 'name' => 'VNG', 'version' => '1.4.0'], $set->identity());
+		$this->assertSame(expected: ['id' => 'vng', 'name' => 'VNG', 'version' => '1.4.0'], actual: $set->identity());
 
 	}//end testIdentityUsesTheEntrysNameAndVersion()
 
@@ -74,7 +74,7 @@ class ReportedTokenSetTest extends TestCase {
 	public function testIdentityFallsBackToIdAndUnversioned(): void {
 		$set = new ReportedTokenSet(id: 'custom-1', meta: []);
 
-		$this->assertSame(['id' => 'custom-1', 'name' => 'custom-1', 'version' => 'unversioned'], $set->identity());
+		$this->assertSame(expected: ['id' => 'custom-1', 'name' => 'custom-1', 'version' => 'unversioned'], actual: $set->identity());
 
 	}//end testIdentityFallsBackToIdAndUnversioned()
 }//end class
