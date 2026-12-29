@@ -2420,6 +2420,7 @@ html {
 	--thematiq-app-menu-tile-padding: 14px 10px 12px;
 	--thematiq-app-menu-tile-radius: 0;
 	--thematiq-app-menu-tile-text-align: center;
+	--thematiq-app-menu-tile-text-self: center;
 
 	/* Brand: the card's line and ground. */
 	border: 1px solid var(--frankendesk-workplace-line);
@@ -2483,7 +2484,6 @@ html {
 	font-size: 15px;
 	font-weight: 500;
 	line-height: 1.25;
-	text-align: center;
 }
 
 :root
@@ -2496,26 +2496,7 @@ html {
 	color: var(--frankendesk-workplace-muted);
 	font-size: 12px;
 	line-height: 1.25;
-	text-align: center;
 	white-space: normal;
-}
-
-/* The shared rules place the name at the end and the purpose line at the
-   start of a two-row grid; in this column both are centred. The second
-   selector repeats the shared name rule's :has(), so it outranks it. */
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item
-	> :is(.app-item__label, .thematiq-app-menu__description),
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item:has(.thematiq-app-menu__description)
-	> .app-item__label {
-	align-self: center;
 }
 
 :root
