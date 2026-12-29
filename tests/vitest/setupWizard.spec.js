@@ -229,6 +229,10 @@ describe('the wizard', () => {
 		return vm
 	}
 
+	/**
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-walking-the-steps-writes-nothing
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-later-brings-it-back-on-the-next-page
+	 */
 	it('stores nothing while the steps change the choices, and Later stores nothing', async () => {
 		const vm = await wizard()
 		vm.state.choices.tokenSet = 'zuiddrecht'
@@ -239,6 +243,9 @@ describe('the wizard', () => {
 		expect(calls).toEqual([])
 	})
 
+	/**
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-skip-keeps-nextcloud-as-it-is
+	 */
 	it('Skip runs skip and closes', async () => {
 		const vm = await wizard()
 		await vm.skip()

@@ -100,25 +100,36 @@
  * Set on the links only: headings read --nldesign-color-on-surface too, and
  * would otherwise turn link-coloured inside Talk. */
 @media (prefers-color-scheme: dark) {
-	:root:not(:has(> body:is([data-theme-light], [data-theme-light-highcontrast]))) :is(#content, #content-vue).app-spreed a,
-	:root:not(:has(> body:is([data-theme-light], [data-theme-light-highcontrast]))) .modal-mask.app-settings a {
+	:is(#content, #content-vue).app-spreed
+		a:not(:is([data-theme-light] *, [data-theme-light-highcontrast] *)),
+	.modal-mask.app-settings
+		a:not(:is([data-theme-light] *, [data-theme-light-highcontrast] *)) {
 		--nldesign-component-link-color: var(--tk-link);
 		--nldesign-color-on-surface: var(--tk-link);
 	}
 
-	:root:not(:has(> body:is([data-theme-light], [data-theme-light-highcontrast]))) .modal-mask.app-settings a.navigation-list__link {
+	.modal-mask.app-settings
+		a.navigation-list__link:not(
+			:is([data-theme-light] *, [data-theme-light-highcontrast] *)
+		) {
 		--nldesign-component-link-color: var(--tk-ink);
 		--nldesign-color-on-surface: var(--tk-ink);
 	}
 }
 
-:root:has(> body[data-theme-dark], > body[data-theme-dark-highcontrast]) :is(#content, #content-vue).app-spreed a,
-:root:has(> body[data-theme-dark], > body[data-theme-dark-highcontrast]) .modal-mask.app-settings a {
+:is(#content, #content-vue).app-spreed
+	a:is([data-theme-dark] *, [data-theme-dark-highcontrast] *),
+.modal-mask.app-settings
+	a:is([data-theme-dark] *, [data-theme-dark-highcontrast] *) {
 	--nldesign-component-link-color: var(--tk-link);
 	--nldesign-color-on-surface: var(--tk-link);
 }
 
-:root:has(> body[data-theme-dark], > body[data-theme-dark-highcontrast]) .modal-mask.app-settings a.navigation-list__link {
+.modal-mask.app-settings
+	a.navigation-list__link:is(
+		[data-theme-dark] *,
+		[data-theme-dark-highcontrast] *
+	) {
 	--nldesign-component-link-color: var(--tk-ink);
 	--nldesign-color-on-surface: var(--tk-ink);
 }

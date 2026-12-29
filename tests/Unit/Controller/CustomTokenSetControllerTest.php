@@ -348,6 +348,9 @@ class CustomTokenSetControllerTest extends TestCase {
 		$data = $response->getData();
 		$errorPaths = array_column($data['errors'], 'reason', 'path');
 		$this->assertSame(expected: 'alias-cycle', actual: ($errorPaths['a.x'] ?? null));
+		$this->assertSame(expected: 1, actual: $data['imported']);
+		$details = array_column($data['errors'], 'detail', 'path');
+		$this->assertSame(expected: 'a.x -> b.y -> a.x', actual: ($details['a.x'] ?? null));
 	}//end testUploadWithAliasCycleStillImportsValidTokenAndReportsError()
 
 	/**

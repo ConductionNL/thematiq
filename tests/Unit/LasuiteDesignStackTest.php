@@ -850,4 +850,37 @@ class LasuiteDesignStackTest extends TestCase {
 			message: 'The app content must be the card surface, falling back to gray-000.'
 		);
 	}//end testElementOverridesInvertsCanvasAndCard()
+
+	/**
+	 * The element overrides set the La Suite font only on named elements: no rule
+	 * with a universal selector and no `!important` font-family, so icon fonts and
+	 * monospace editors keep their own face.
+	 *
+	 * @spec openspec/specs/lasuite-stack/spec.md
+	 *
+	 * @return void
+	 */
+	public function testElementOverridesLeaveIconFontsTheirOwnFace(): void {
+		$css = (string)file_get_contents($this->repoRoot() . '/css/systems/lasuite/element-overrides.css');
+		$css = (string)preg_replace('#/\*.*?\*/#s', '', $css);
+		preg_match_all('/([^{}]+)\{([^{}]*)\}/', $css, $rules, PREG_SET_ORDER);
+
+		$fontRules = 0;
+		foreach ($rules as $rule) {
+			if (preg_match('/(?<![-\w])font-family\s*:/', $rule[2]) !== 1) {
+				continue;
+			}
+
+			$fontRules++;
+			$selector = trim($rule[1]);
+			$this->assertStringNotContainsString(needle: '*', haystack: $selector, message: 'A universal selector sets the font: ' . $selector);
+			$this->assertDoesNotMatchRegularExpression(
+				pattern: '/(?<![-\w])font-family\s*:[^;]*!important/',
+				string: $rule[2],
+				message: 'An !important font-family would override icon fonts: ' . $selector
+			);
+		}
+
+		$this->assertGreaterThan(expected: 0, actual: $fontRules, message: 'The element overrides set the La Suite font somewhere.');
+	}//end testElementOverridesLeaveIconFontsTheirOwnFace()
 }//end class
