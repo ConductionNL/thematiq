@@ -678,11 +678,8 @@ class ShippedTokenSetAuditService implements ShippedTokenSetAuditServiceInterfac
 			return null;
 		}
 
-		$ratio = $this->contrast->measure(
-			foreground: $fgValue,
-			background: $bgValue,
-			page: ($declarations['--nldesign-color-background'] ?? null)
-		);
+		$ratio = $this->contrast->measure(foreground: $fgValue, background: $bgValue, page: ($declarations['--nldesign-color-background'] ?? null));
+
 		if ($ratio === null) {
 			return null;
 		}
