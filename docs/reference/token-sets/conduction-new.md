@@ -2,7 +2,7 @@
 
 # Conduction 2026
 
-Token set `conduction-new`: 554 declared by this set, 116 from the defaults layer.
+Token set `conduction-new`: 561 declared by this set, 115 from the defaults layer.
 
 Contrast: primary text on primary 9.08:1, primary on background 9.08:1 (pass).
 
@@ -134,9 +134,7 @@ Contrast: primary text on primary 9.08:1, primary on background 9.08:1 (pass).
 | `--nldesign-component-paragraph-color` | `var(--nldesign-color-text)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23DCE3F0%22%2F%3E%3C%2Fsvg%3E) `#DCE3F0` | defaults | |
 | `--nldesign-component-separator-border-color` | `var(--nldesign-color-border)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23152D5C%22%2F%3E%3C%2Fsvg%3E) `#152D5C` | defaults | |
 | `--nldesign-component-table-border-color` | `var(--nldesign-color-border)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23152D5C%22%2F%3E%3C%2Fsvg%3E) `#152D5C` | defaults | |
-| `--nldesign-component-table-header-background-color` | `var(
-		--nldesign-color-background-dark
-	)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23152D5C%22%2F%3E%3C%2Fsvg%3E) `#152D5C` | defaults | |
+| `--nldesign-component-table-header-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E) `#ffffff` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23152D5C%22%2F%3E%3C%2Fsvg%3E) `#152D5C` | this set | |
 | `--nldesign-component-table-header-color` | `var(--nldesign-color-text)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E) `#FFFFFF` | defaults | |
 | `--nldesign-component-table-row-hover-background-color` | `var(
 		--nldesign-color-background-hover
@@ -644,11 +642,14 @@ Contrast: primary text on primary 9.08:1, primary on background 9.08:1 (pass).
 | `--nldesign-website-notice-background-color` | `var(--c-cobalt-50)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23152D5C%22%2F%3E%3C%2Fsvg%3E) `#152D5C` | this set | |
 | `--nldesign-website-notice-border-color` | `var(--c-cobalt-200)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%238095BD%22%2F%3E%3C%2Fsvg%3E) `#8095BD` | this set | |
 | `--nldesign-website-notice-color` | `var(--c-cobalt-900)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23DCE3F0%22%2F%3E%3C%2Fsvg%3E) `#DCE3F0` | this set | |
+| `--nldesign-website-page-aside-width` | `340px` | | this set | |
 | `--nldesign-website-page-gutter` | `32px` | | this set | |
 | `--nldesign-website-page-lede-font-size` | `15px` | | this set | |
 | `--nldesign-website-page-lede-gap` | `8px` | | this set | |
 | `--nldesign-website-page-max-width` | `1280px` | | this set | |
 | `--nldesign-website-placeholder-background-color` | `var(--c-cobalt-100)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23152D5C%22%2F%3E%3C%2Fsvg%3E) `#152D5C` | this set | |
+| `--nldesign-website-search-icon` | `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%234d69a4'%3E%3Cpath d='M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z'/%3E%3C/svg%3E")` | | this set | |
+| `--nldesign-website-search-padding-inline-start` | `42px` | | this set | |
 | `--nldesign-website-step-current-background-color` | `var(--c-white)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%230A172F%22%2F%3E%3C%2Fsvg%3E) `#0A172F` | this set | |
 | `--nldesign-website-step-current-color` | `var(--c-blue-cobalt)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23B6C2DD%22%2F%3E%3C%2Fsvg%3E) `#B6C2DD` | this set | |
 | `--nldesign-website-step-done-color` | `var(--c-blue-cobalt)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%238095BD%22%2F%3E%3C%2Fsvg%3E) `#8095BD` | this set | |
@@ -659,6 +660,8 @@ Contrast: primary text on primary 9.08:1, primary on background 9.08:1 (pass).
 | `--nldesign-website-table-head-font-family` | `var(--conduction-typography-font-family-code)` | | this set | |
 | `--nldesign-website-table-head-letter-spacing` | `0.08em` | | this set | |
 | `--nldesign-website-table-head-line-height` | `13.2px` | | this set | |
+| `--nldesign-website-table-initials-radius` | `6px` | | this set | |
+| `--nldesign-website-table-initials-size` | `32px` | | this set | |
 | `--nldesign-website-table-title-color` | `var(--conduction-color-text-strong)` | | this set | |
 | `--nldesign-website-table-title-font-size` | `15px` | | this set | |
 | `--nldesign-website-table-title-font-weight` | `600` | | this set | |
@@ -763,6 +766,7 @@ Contrast: primary text on primary 9.08:1, primary on background 9.08:1 (pass).
 | `--utrecht-page-header-color` | `var(--nldesign-color-header-text)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23DCE3F0%22%2F%3E%3C%2Fsvg%3E) `#DCE3F0` | this set | |
 | `--utrecht-paragraph-color` | `var(--conduction-color-text-default)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23DCE3F0%22%2F%3E%3C%2Fsvg%3E) `#DCE3F0` | this set | |
 | `--utrecht-paragraph-font-family` | `var(--conduction-typography-font-family-body)` | | this set | |
+| `--utrecht-table-header-background-color` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E) `#ffffff` | | this set | |
 | `--utrecht-table-header-cell-color` | `var(--c-cobalt-400)` | ![](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%3E%3Crect%20width%3D%2214%22%20height%3D%2214%22%20fill%3D%22%23B6C2DD%22%2F%3E%3C%2Fsvg%3E) `#B6C2DD` | this set | |
 | `--utrecht-table-header-cell-font-size` | `11px` | | this set | |
 | `--utrecht-table-header-cell-font-weight` | `500` | | this set | |

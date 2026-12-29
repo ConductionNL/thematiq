@@ -1947,6 +1947,21 @@
 	--thematiq-website-table-title-min-block-size: var(
 		--nldesign-website-table-title-min-block-size
 	);
+	--thematiq-website-page-aside-width: var(
+		--nldesign-website-page-aside-width
+	);
+	--thematiq-website-search-icon: var(
+		--nldesign-website-search-icon
+	);
+	--thematiq-website-search-padding-inline-start: var(
+		--nldesign-website-search-padding-inline-start
+	);
+	--thematiq-website-table-initials-radius: var(
+		--nldesign-website-table-initials-radius
+	);
+	--thematiq-website-table-initials-size: var(
+		--nldesign-website-table-initials-size
+	);
 	--thematiq-website-table-title-padding-inline: var(
 		--nldesign-website-table-title-padding-inline
 	);
