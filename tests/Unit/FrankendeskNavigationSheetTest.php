@@ -121,6 +121,14 @@ class FrankendeskNavigationSheetTest extends TestCase {
 		$this->assertStringContainsString(needle: '--thematiq-nav-caption-weight: 700', haystack: $name);
 		$this->assertStringContainsString(needle: '--thematiq-nav-caption-tracking: 0.04em', haystack: $name);
 		$this->assertStringContainsString(needle: 'text-transform: uppercase', haystack: $name);
+
+		// The 12px size is the shared caption rule's, which the set switches on and does not override.
+		$this->assertStringContainsString(needle: '--thematiq-nav-caption-fixed: 1;', haystack: $this->sheet());
+		$this->assertStringNotContainsString(needle: '--thematiq-nav-caption-size', haystack: $this->sheet());
+		$this->assertMatchesRegularExpression(
+			pattern: '/font-size: var\(--thematiq-nav-caption-size, 12px\)/',
+			string: (string) file_get_contents(__DIR__ . '/../../css/component-scopes.css')
+		);
 	}//end testACaptionIsBoldTrackedCapitalsInTheSubtleGrey()
 
 	/**

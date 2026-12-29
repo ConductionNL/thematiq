@@ -206,7 +206,8 @@ class RichTextContrastCssTest extends TestCase {
 		$nldesign = (string)file_get_contents(dirname(__DIR__, 2) . '/css/systems/nldesign/element-overrides.css');
 		$this->assertMatchesRegularExpression(
 			pattern: '/\.avatardiv\.avatardiv \.avatardiv__initials-wrapper \.avatardiv__initials'
-				.'\s*\{\s*color: var\(--nldesign-color-primary-text, white\) !important;/',
+				.'\s*\{\s*color: var\(\s*--nldesign-component-avatar-initials-color,'
+				.'\s*var\(--nldesign-color-primary-text, white\)\s*\) !important;/',
 			string: $nldesign
 		);
 	}

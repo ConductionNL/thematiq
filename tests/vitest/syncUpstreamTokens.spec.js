@@ -10,6 +10,7 @@ import {
 	bisectCandidates,
 	buildThemeCss,
 	classifySet,
+	renderReport,
 	kebabName,
 	localOverrides,
 	withOverrides,
@@ -26,6 +27,15 @@ describe('classifySet', () => {
 		const zwolle =
 			'/**\n * Gemeente Zwolle — Token Set\n *\n * hand-authored the way css/tokens/cunningham.css is\n */\n:root {\n\t--nldesign-color-primary: #476db8;\n}\n'
 		expect(classifySet(zwolle, true)).toBe('hand')
+	})
+
+	it('lists a hand-resolved set under "Not touched" in the PR body', () => {
+		const report = renderReport(
+			{ changed: [], rejected: [], hand: ['zwolle'], same: [] },
+			{ sha: 'abc123' },
+		)
+		expect(report).toContain('### Not touched: hand authored or hand resolved (1)\n- `zwolle`')
+		expect(report).not.toContain('- `zwolle`:')
 	})
 
 	it('takes over a set the old raw sync wrote', () => {
@@ -505,6 +515,16 @@ describe('mergeEntry', () => {
 		expect(manifest[0].licence.version).toBe('1.1.0')
 		expect(manifest[0].licence.restricted).toBe(true)
 		expect(manifest[0].licence.holder).toBe('Gemeente Epe')
+	})
+
+	it('records the commit SHA it was given as the upstream ref, and none without one', () => {
+		const withSha = [epe()]
+		mergeEntry(withSha, { theming: {} }, { slug: 'epe' }, 'abc123')
+		expect(withSha[0].upstreamRef).toBe('abc123')
+
+		const withoutSha = [epe()]
+		mergeEntry(withoutSha, { theming: {} }, { slug: 'epe' }, null)
+		expect(withoutSha[0].upstreamRef).toBeUndefined()
 	})
 
 	it('leaves the licence alone when the run knows no version', () => {
