@@ -205,6 +205,7 @@ The hide slogan CSS MUST use both `display: none` and `visibility: hidden` to en
 The hide slogan checkbox in the admin settings MUST reflect and control the current state.
 
 #### Scenario: Checkbox reflects current state on load
+@e2e exclude the checked state and class are written by the PHP template from one parameter; PHPUnit tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheHideSloganCheckboxFollowsItsSetting reads the template source (seen failing when the condition was inverted)
 - GIVEN the hide slogan setting is enabled
 - WHEN the settings panel loads
 - THEN the `#nldesign-hide-slogan` checkbox MUST be checked
@@ -218,6 +219,7 @@ The hide slogan checkbox in the admin settings MUST reflect and control the curr
 - AND on success, the change takes effect on next page load (CSS is injected at boot time)
 
 #### Scenario: Checkbox label is localized
+@e2e exclude the label text and its for attribute are fixed in the PHP template; PHPUnit tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheHideSloganLabelIsTranslatedAndAssociated reads the template source (seen failing when the label text was changed)
 - GIVEN the settings panel renders
 - THEN the checkbox label MUST read "Hide the Nextcloud slogan on the login page" (via `$l->t()`)
 - AND the label MUST be linked to the checkbox via `for="nldesign-hide-slogan"`
