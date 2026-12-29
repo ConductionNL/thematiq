@@ -316,6 +316,7 @@ describe('zuiddrecht: the manifest entry', () => {
 			brand_stripe_placement: 'login',
 			header_style: 'workplace',
 			navigation_entry_style: 'flat',
+			surface_corners: 'square',
 		})
 	})
 })
@@ -337,6 +338,26 @@ describe('zuiddrecht: the palette', () => {
 			'#EAF0F7',
 		)
 		expect(LIGHT['--nldesign-component-navigation-badge-color']).toBe('#234A78')
+	})
+
+	it("draws a neutral status pill in the boards' grey tint with grey text, readable, through the status-badge scope", () => {
+		expect(
+			LIGHT['--nldesign-component-status-badge-neutral-background-color'],
+		).toBe('#F0F1F3')
+		expect(LIGHT['--nldesign-component-status-badge-neutral-color']).toBe(
+			'#3D4047',
+		)
+		expect(ratio('#3D4047', '#F0F1F3')).toBeGreaterThanOrEqual(4.5)
+
+		// The badge scope reads exactly these two tokens for the pill's fill
+		// and text, and keeps its own fallback when a set declares neither.
+		const scope = read('css/component-scopes.css')
+		expect(scope).toMatch(
+			/--color-background-dark:\s*var\(\s*--nldesign-component-status-badge-neutral-background-color,\s*var\(--thematiq-global-color-background-dark\)/,
+		)
+		expect(scope).toMatch(
+			/--color-main-text:\s*var\(\s*--nldesign-component-status-badge-neutral-color,\s*var\(--thematiq-global-color-main-text\)/,
+		)
 	})
 
 	it("draws a site card's line in the boards' grey, and a dark one in both dark scopes", () => {
@@ -602,9 +623,12 @@ describe('zuiddrecht: what the layout options carry, and the day-close link', ()
 describe('zuiddrecht: square surfaces (every demo style, 5 Dec 2026)', () => {
 	it('draws cards, panels, tabs and containers square and leaves dialogs and controls alone', () => {
 		const found = {}
-		postcss
-			.parse(read('css/token-overrides/zuiddrecht.css'))
-			.walkRules((rule) => {
+		// The shared square sheet (surface_corners: square) plus the set's own values.
+		for (const file of [
+			'css/surface-corners-square.css',
+			'css/token-overrides/zuiddrecht.css',
+		]) {
+			postcss.parse(read(file)).walkRules((rule) => {
 				if (rule.selector === 'body') {
 					rule.walkDecls((decl) => {
 						found[decl.prop] = decl.important
@@ -613,6 +637,7 @@ describe('zuiddrecht: square surfaces (every demo style, 5 Dec 2026)', () => {
 					})
 				}
 			})
+		}
 		expect(found).toMatchObject({
 			'--cn-surface-radius': '0px',
 			'--cn-tab-radius': '0px',
@@ -745,5 +770,41 @@ describe('zuiddrecht: the app navigation reaches past the shell canon (board DqS
 		expect(caption.decls['--thematiq-nav-caption-color']).toMatch(
 			/--nldesign-color-text-muted/s,
 		)
+	})
+})
+
+describe('zuiddrecht: the ink and border steps the boards need', () => {
+	it('draws a late deadline in the deeper error ink, and keeps the red for buttons and badges', () => {
+		expect(LIGHT['--nldesign-color-error-text']).toBe('#A30000')
+		expect(LIGHT['--nldesign-color-error']).toBe('#CC0000')
+		// The ink reads as text on the page ground, which the red does not.
+		expect(ratio('#A30000', MAIN_BACKGROUND.light)).toBeGreaterThanOrEqual(4.5)
+		expect(ratio('#A30000', LIGHT['--zuiddrecht-color-surface'])).toBeGreaterThanOrEqual(4.5)
+
+		// Nextcloud's error text reads the ink first and the red second.
+		expect(read('css/systems/nldesign/overrides.css')).toMatch(
+			/--color-text-error:\s*var\(\s*--nldesign-color-error-text,\s*var\(--nldesign-color-error\)/,
+		)
+	})
+
+	it('draws the save-view text in the primary-light step, 7:1 on the light primary and its hover', () => {
+		const text = LIGHT['--nldesign-color-primary-light-text']
+		expect(text).toBe('#234A78')
+		expect(ratio(text, LIGHT['--nldesign-color-primary-light-hover'])).toBeGreaterThanOrEqual(7)
+		expect(ratio(text, LIGHT['--nldesign-color-primary-light'])).toBeGreaterThanOrEqual(7)
+	})
+
+	it('keeps the control border at 3:1 on every ground a control sits on', () => {
+		const border = LIGHT['--nldesign-color-border-dark']
+		expect(border).toBe('#828A95')
+		for (const [ground, colour] of [
+			['white', '#ffffff'],
+			['the page ground', LIGHT['--zuiddrecht-color-surface']],
+			['the bulk band', LIGHT['--nldesign-color-primary-light']],
+			['the switch ground', '#ECEEF1'],
+		]) {
+			expect(ratio(border, colour), ground).toBeGreaterThanOrEqual(3)
+		}
+		expect(ratio(border, LIGHT['--zuiddrecht-color-surface'])).toBeCloseTo(3.23, 1)
 	})
 })

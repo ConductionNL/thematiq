@@ -65,10 +65,13 @@
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-launchpad-column-fixed: 1;
 	--thematiq-widget-header-flat: 1;
+	--thematiq-detail-header-card: 1;
 	--thematiq-launchpad-column-pad: 22px;
 	--thematiq-launchpad-item-margin: 10px;
 	--thematiq-nav-entry-fixed: 1;
 	--thematiq-nav-entry-square: 1;
+	--thematiq-nav-primary-inset: 1;
+	--thematiq-nav-primary-pad: 20px 14px 0;
 	--thematiq-nav-entry-height: 54px;
 	--thematiq-nav-inset: 10px;
 	--thematiq-nav-font-size: 20px;
@@ -805,6 +808,7 @@ html {
 	--thematiq-app-menu-tile-padding: 16px 10px 14px;
 	--thematiq-app-menu-tile-radius: 0;
 	--thematiq-app-menu-tile-text-align: center;
+	--thematiq-app-menu-tile-text-self: center;
 
 	/* Brand: the card's line and ground. */
 	border: 1px solid var(--rijkshuisstijl-color-cool-grey-300);
@@ -864,11 +868,9 @@ html {
 	.app-menu__grid[data-thematiq-app-menu]
 	> a.app-item:has(.thematiq-app-menu__description)
 	> .app-item__label {
-	align-self: center;
 	max-width: 100%;
 	overflow: visible;
 	line-height: 1.25;
-	text-align: center;
 	white-space: normal;
 }
 
@@ -953,12 +955,6 @@ html {
 :root :is(#content, #content-vue) #app-navigation-vue {
 	border-inline-end: 1px solid var(--rijkshuisstijl-color-cool-grey-300);
 	background: var(--color-main-background);
-}
-
-:root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__primary-action {
-	box-sizing: border-box;
-	width: 100%;
-	padding: 20px 14px 0 !important;
 }
 
 :root
@@ -1564,11 +1560,8 @@ body:not(#body-login) {
    in, and writes the title as the source's page title, 30px bold lintblauw at
    1.25, as the list pages of section 12. Only this set loads the rule. */
 :root :is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board {
-	box-sizing: border-box;
 	padding: 24px !important;
 	border: 1px solid var(--rijkshuisstijl-color-cool-grey-300);
-	border-radius: 0;
-	background: var(--color-main-background);
 }
 
 :root

@@ -222,6 +222,47 @@ class ThemingServiceTest extends TestCase {
 	}//end testValidateColorsNamesTheOffendingKey()
 
 	/**
+	 * Both colour fields are checked, the hex rule is 3 or 6 digits, and the first error found is returned.
+	 *
+	 * @spec openspec/specs/theming-sync/spec.md
+	 *
+	 * @return void
+	 */
+	public function testBothColourFieldsAreValidatedAndTheFirstErrorWins(): void {
+		$this->assertSame(
+			expected: 'Invalid hex color for background_color: #12',
+			actual: $this->service->validateColors(params: ['primary_color' => '#154273', 'background_color' => '#12'])
+		);
+		$this->assertSame(
+			expected: 'Invalid hex color for primary_color: #abcd',
+			actual: $this->service->validateColors(params: ['primary_color' => '#abcd', 'background_color' => 'red'])
+		);
+		$this->assertNull(actual: $this->service->validateColors(params: ['primary_color' => '#abc', 'background_color' => '#AABBCC']));
+	}//end testBothColourFieldsAreValidatedAndTheFirstErrorWins()
+
+	/**
+	 * Both image fields are checked against the two allowed directories, and the first error found is returned.
+	 *
+	 * @spec openspec/specs/theming-sync/spec.md
+	 *
+	 * @return void
+	 */
+	public function testBothImageFieldsAreValidatedAndTheFirstErrorWins(): void {
+		file_put_contents($this->appDir . '/img/backgrounds/present.jpg', 'x');
+
+		$this->assertNull(
+			actual: $this->service->validateImagePaths(params: ['logo' => 'img/logos/present.svg', 'background' => 'img/backgrounds/present.jpg'])
+		);
+
+		$backgroundOutside = $this->service->validateImagePaths(params: ['logo' => 'img/logos/present.svg', 'background' => 'css/tokens/utrecht.css']);
+		$this->assertIsString(actual: $backgroundOutside);
+		$this->assertStringContainsString(needle: 'Invalid image path for background', haystack: $backgroundOutside);
+
+		$both = $this->service->validateImagePaths(params: ['logo' => 'img/logos/absent.svg', 'background' => 'css/tokens/utrecht.css']);
+		$this->assertSame(expected: 'Image file not found: img/logos/absent.svg', actual: $both);
+	}//end testBothImageFieldsAreValidatedAndTheFirstErrorWins()
+
+	/**
 	 * Path traversal and absolute paths are refused before anything touches
 	 * the filesystem. `logo_dark` is validated by the same rules as `logo`
 	 * even though it is never passed to core theming.
@@ -363,6 +404,7 @@ class ThemingServiceTest extends TestCase {
 	 * background colour with no accompanying image must also write that.
 	 *
 	 * @spec openspec/specs/theming-sync/spec.md
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-background-color-applied
 	 *
 	 * @return void
 	 */
@@ -725,6 +767,22 @@ class ThemingServiceTest extends TestCase {
 			favicons: $favicons
 		);
 	}//end serviceWith()
+
+	/**
+	 * Scenario: Empty image path ignored. An empty or absent image key reaches neither core's image
+	 * manager nor the mime settings.
+	 *
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-empty-image-path-ignored
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyImagePathTouchesNeitherTheImageManagerNorTheMimeSettings(): void {
+		$this->imageManager->expects($this->never())->method('updateImage');
+		$this->themingDefaults->expects($this->never())->method('set');
+
+		$this->assertSame(expected: [], actual: $this->service->applyImages(params: ['logo' => '', 'background' => '']));
+		$this->assertSame(expected: [], actual: $this->service->applyImages(params: ['logoheader' => null]));
+	}//end testAnEmptyImagePathTouchesNeitherTheImageManagerNorTheMimeSettings()
 
 	/**
 	 * `logo_dark` is validated like a logo but never applied: core has one

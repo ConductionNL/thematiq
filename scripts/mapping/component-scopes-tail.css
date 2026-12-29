@@ -251,3 +251,55 @@
 		background: transparent !important;
 	}
 }
+
+/* `--thematiq-nav-settings-entry: 1` (29 Dec 2026, from baarn and
+ * zuiddrecht): the sidebar's settings foldout is drawn as one of the footer
+ * entries, with no margin or padding of its own and a 15px regular label. The
+ * set keeps its own height, corners and icon. A set without the flag keeps
+ * the library's foldout. */
+@container style(--thematiq-nav-settings-entry: 1) {
+	:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] {
+		margin: 0 !important;
+		padding: 0 !important;
+	}
+
+	:is(#content, #content-vue)
+		#app-navigation-vue
+		[data-testid='cn-nav-settings']
+		> div
+		> .button-vue
+		.button-vue__text {
+		margin: 0;
+		padding: 0;
+		font-size: 15px;
+		font-weight: 400 !important;
+	}
+}
+
+/* `--thematiq-nav-primary-inset: 1` (28 Dec 2026, from frankendesk and
+ * rijkshuisstijl): CnAppNav's primary action (`.cn-app-nav__primary-action`)
+ * spans the navigation column as a border box, inset by
+ * --thematiq-nav-primary-pad. The workplace layout sets its padding to 0 and
+ * loads later, hence !important. A set without the flag keeps that box. */
+@container style(--thematiq-nav-primary-inset: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__primary-action {
+		box-sizing: border-box;
+		width: 100%;
+		padding: var(--thematiq-nav-primary-pad, 0) !important;
+	}
+}
+
+/* `--thematiq-detail-header-card: 1` (29 Dec 2026, from kvk and
+ * rijkshuisstijl): a board record page's head is a square card on the main
+ * background. The set keeps its own border, top line and padding. A set
+ * without the flag keeps the library's head. */
+@container style(--thematiq-detail-header-card: 1) {
+	:is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board {
+		box-sizing: border-box;
+		border-radius: 0;
+		background-color: var(--color-main-background);
+	}
+}

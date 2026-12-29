@@ -745,11 +745,12 @@ button[class*='primary']:not([data-admin-theming-setting-color-picker]):not(
 	 * specificity nothing in the scope layer can outrank — so while it read the
 	 * BRAND token directly, no per-button label token could ever take effect.
 	 * That is why the login button's label stayed white: its own token was
-	 * never in the chain that painted it. */
+	 * never in the chain that painted it. No !important: an app's own, more
+	 * specific rule for a primary button's label colour decides it. */
 	color: var(
 		--nldesign-component-button-primary-action-color,
 		var(--nldesign-color-primary-text)
-	) !important;
+	);
 }
 
 /* ============================================
@@ -818,7 +819,10 @@ button[class*='primary']:not([data-admin-theming-setting-color-picker]):not(
    outranks it. Its Contacts header rule outranks this one again, because that
    header paints its own tint. */
 .avatardiv.avatardiv .avatardiv__initials-wrapper .avatardiv__initials {
-	color: var(--nldesign-color-primary-text, white) !important;
+	color: var(
+		--nldesign-component-avatar-initials-color,
+		var(--nldesign-color-primary-text, white)
+	) !important;
 }
 
 /* ============================================

@@ -396,7 +396,8 @@ class LayoutOptionsService {
 	 *     brandStripeEdge: string,
 	 *     workplaceBarLogo: string,
 	 *     pageWatermark: bool,
-	 *     navigationEntryStyle: string
+	 *     navigationEntryStyle: string,
+	 *     surfaceCorners: string
 	 * } The resolved options.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-layout-defaults
@@ -414,9 +415,23 @@ class LayoutOptionsService {
 			'brandStripeEdge' => $this->resolve(key: LayoutOptionValues::BRAND_STRIPE_EDGE_KEY, tokenSet: $tokenSet),
 			'workplaceBarLogo' => $this->resolve(key: LayoutOptionValues::WORKPLACE_BAR_LOGO_KEY, tokenSet: $tokenSet),
 			'pageWatermark' => ($this->resolve(key: LayoutOptionValues::PAGE_WATERMARK_KEY, tokenSet: $tokenSet) === '1'),
-			'navigationEntryStyle' => $this->resolve(key: LayoutOptionValues::NAVIGATION_ENTRY_STYLE_KEY, tokenSet: $tokenSet),
+			...$this->resolvedStyles(tokenSet: $tokenSet),
 		];
 	}//end resolved()
+
+	/**
+	 * The style options that resolve to a plain choice, in the order `resolved()` ends with.
+	 *
+	 * @param string $tokenSet The token set the page renders with.
+	 *
+	 * @return array{navigationEntryStyle: string, surfaceCorners: string} The resolved choices.
+	 */
+	private function resolvedStyles(string $tokenSet): array {
+		return [
+			'navigationEntryStyle' => $this->resolve(key: LayoutOptionValues::NAVIGATION_ENTRY_STYLE_KEY, tokenSet: $tokenSet),
+			'surfaceCorners' => $this->resolve(key: LayoutOptionValues::SURFACE_CORNERS_KEY, tokenSet: $tokenSet),
+		];
+	}//end resolvedStyles()
 
 	/**
 	 * The navigation width in pixels, or null when the set's own width applies.

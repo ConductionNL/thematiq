@@ -162,7 +162,10 @@ describe('the other sets', () => {
 				.readdirSync(path.join(ROOT, 'css'))
 				.filter((file) => file.endsWith('.css'))
 				.map((file) => `css/${file}`),
-		]
+		].filter(
+			// Loaded only by a set that names surface_corners: square; KVK does not.
+			(file) => file !== 'css/surface-corners-square.css',
+		)
 		const offenders = sheets.filter((file) =>
 			/--cn-board-control-radius\s*:|--cn-kpi-radius\s*:|--cn-detail-header-card-radius\s*:/.test(
 				read(file),

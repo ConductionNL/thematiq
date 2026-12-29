@@ -130,6 +130,7 @@
    Every colour is a token of the set; the file loads with the baarn set
    only, so no other set changes. */
 :root {
+	--thematiq-nav-settings-entry: 1;
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
@@ -139,6 +140,7 @@
 	--thematiq-nav-inset: 10px;
 	--thematiq-app-tile-fills-cell: 1;
 	--thematiq-nav-font-size: 15px;
+	--thematiq-nav-font-weight: 500;
 	--thematiq-nav-name-font-size: 14px;
 	--thematiq-nav-footer-sized: 1;
 	--thematiq-nav-new-sized: 1;
@@ -155,26 +157,10 @@
 	--lp-first-paint-card-radius: 0px;
 }
 
-/* Square surfaces (Ruben, 5 Dec 2026: square corners in every demo style;
- * the baarn boards are square already). Every card, panel, container and
- * tab panel draws radius 0: the library's own surface tokens (cards,
- * widgets, tabs, the detail header card, the board card) and Nextcloud's
- * card radius (--border-radius-large, already 0 in this set)
- * and container radius, which many library cards read directly. Buttons and
- * fields keep their control radius (--border-radius-element), and
- * dialogs keep theirs (--border-radius-container-large is left as it is).
- * The !important matches the bridge, which sets Nextcloud's radii the same
- * way. */
+/* Square surface corners come from css/surface-corners-square.css
+ * (surface_corners: square). Only the app tile's radius is this set's own. */
 body {
-	--cn-surface-radius: 0px;
-	--cn-tab-radius: 0px;
-	--cn-widget-radius: 0px;
-	--cn-detail-header-card-radius: 0px;
-	--cn-board-card-radius: 0px;
 	--cn-app-tile-radius: 0px;
-	--nldesign-nc-border-radius-container: 0px;
-	--border-radius-large: 0px !important;
-	--border-radius-container: 0px !important;
 }
 
 /* The board look declares its own card radius on `.cn-look-board` (12px,
@@ -291,24 +277,12 @@ body:not(#body-login) {
 	font-weight: 500;
 }
 
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-entry-wrapper
-	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
-	font-weight: 500;
-}
-
 :is(#content, #content-vue)
 	#app-navigation-vue
 	.app-navigation-entry:not(.active):hover {
 	background-color: var(
 		--nldesign-component-content-surface-background-color
 	) !important;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
-	font-weight: 500;
 }
 
 /* The entry you are on: the soft wash, its label and icon in the deep gold. */
@@ -351,11 +325,6 @@ body:not(#body-login) {
 
 /* The settings foldout above the footer entries, drawn as one of them:
    40px, square, its 20px icon 10px in, the label 42px into the row. */
-:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] {
-	margin: 0 !important;
-	padding: 0 !important;
-}
-
 :is(#content, #content-vue)
 	#app-navigation-vue
 	[data-testid='cn-nav-settings']
@@ -378,17 +347,6 @@ body:not(#body-login) {
 	height: 20px !important;
 }
 
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div
-	> .button-vue
-	.button-vue__text {
-	margin: 0;
-	padding: 0;
-	font-size: 15px;
-	font-weight: 400 !important;
-}
 
 :is(#content, #content-vue)
 	#app-navigation-vue
