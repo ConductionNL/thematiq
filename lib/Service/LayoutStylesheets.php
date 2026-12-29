@@ -158,6 +158,7 @@ final class LayoutStylesheets {
 			$this->workplaceStylesheets(resolved: $resolved),
 			$this->brandStripeStylesheets(resolved: $resolved),
 			$this->navigationStylesheets(resolved: $resolved),
+			$this->surfaceCornersStylesheets(resolved: $resolved),
 			$this->pageWatermarkStylesheets(resolved: $resolved)
 		);
 	}//end forOptions()
@@ -273,7 +274,22 @@ final class LayoutStylesheets {
 	}//end pageWatermarkStylesheets()
 
 	/**
-	 * The stylesheets of the navigation width and the soft active style.
+	 * The stylesheet of the square surface corners, while the set declares them.
+	 *
+	 * @param array<string, mixed> $resolved The resolved options.
+	 *
+	 * @return array<int, string> `surface-corners-square`, or none.
+	 */
+	private function surfaceCornersStylesheets(array $resolved): array {
+		if (($resolved['surfaceCorners'] ?? null) !== LayoutOptionValues::CORNERS_SQUARE) {
+			return [];
+		}
+
+		return ['surface-corners-square'];
+	}//end surfaceCornersStylesheets()
+
+	/**
+	 * The stylesheets of the navigation width, the active style and the flat entry style.
 	 *
 	 * @param array<string, mixed> $resolved The resolved options.
 	 *
@@ -293,6 +309,21 @@ final class LayoutStylesheets {
 			$files[] = 'navigation-active-rail';
 		}
 
-		return $files;
+		return [...$files, ...$this->navigationEntryStylesheets(resolved: $resolved)];
 	}//end navigationStylesheets()
+
+	/**
+	 * The stylesheet of the flat navigation entry style, while the set declares it.
+	 *
+	 * @param array<string, mixed> $resolved The resolved options.
+	 *
+	 * @return array<int, string> `navigation-entry-flat`, or none.
+	 */
+	private function navigationEntryStylesheets(array $resolved): array {
+		if (($resolved['navigationEntryStyle'] ?? null) !== LayoutOptionValues::ENTRY_STYLE_FLAT) {
+			return [];
+		}
+
+		return ['navigation-entry-flat'];
+	}//end navigationEntryStylesheets()
 }//end class

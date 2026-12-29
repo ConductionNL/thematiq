@@ -44,4 +44,20 @@ final class ConfigBundleTokenSources {
 		public readonly CssParserService $cssParser,
 	) {
 	}//end __construct()
+
+	/**
+	 * A check whether a token set id is carried by this bundle's own custom sets or installed.
+	 *
+	 * @param array<string, mixed> $resolved The per-section resolved data so far.
+	 *
+	 * @return \Closure(string): bool The check.
+	 *
+	 * @spec openspec/specs/config-portability/spec.md
+	 */
+	public function bundledOrInstalled(array $resolved): \Closure {
+		$bundledIds = array_column(($resolved['customTokenSets'] ?? []), 'id');
+
+		return fn (string $id): bool => in_array($id, $bundledIds, true) === true
+			|| $this->tokenSetService->isValidTokenSet(tokenSetId: $id) === true;
+	}//end bundledOrInstalled()
 }//end class

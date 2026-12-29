@@ -46,7 +46,7 @@ class TokenLifecycleBundleSectionTest extends TestCase {
 	 * @return TokenLifecycleBundleSection
 	 */
 	private function section(bool $withOverrides = true): TokenLifecycleBundleSection {
-		$own = $this->createMock(originalClassName: OwnTokenService::class);
+		$own = $this->createMock(type: OwnTokenService::class);
 		$own->method('checkAll')->willReturnCallback(
 			function (array $tokens): array {
 				$this->calls[] = 'own check ' . count($tokens);
@@ -64,7 +64,7 @@ class TokenLifecycleBundleSectionTest extends TestCase {
 				return 0;
 			}
 		);
-		$deprecations = $this->createMock(originalClassName: TokenDeprecationService::class);
+		$deprecations = $this->createMock(type: TokenDeprecationService::class);
 		$deprecations->method('checkAll')->willReturnCallback(
 			function (array $records): array {
 				$this->calls[] = 'deprecations check ' . count($records);
@@ -84,7 +84,7 @@ class TokenLifecycleBundleSectionTest extends TestCase {
 		);
 		$overrides = null;
 		if ($withOverrides === true) {
-			$overrides = $this->createMock(originalClassName: CustomOverridesService::class);
+			$overrides = $this->createMock(type: CustomOverridesService::class);
 			$overrides->method('rewriteAll')->willReturnCallback(
 				function (): array {
 					$this->calls[] = 'rewrite';

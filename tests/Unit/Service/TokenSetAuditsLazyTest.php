@@ -39,13 +39,13 @@ class TokenSetAuditsLazyTest extends TestCase {
 	 */
 	private function container(array &$asked): ContainerInterface {
 		$services = [
-			ShippedTokenSetAuditService::class => $this->createMock(originalClassName: ShippedTokenSetAuditService::class),
-			TokenSetVocabularyAuditService::class => $this->createMock(originalClassName: TokenSetVocabularyAuditService::class),
+			ShippedTokenSetAuditService::class => $this->createMock(type: ShippedTokenSetAuditService::class),
+			TokenSetVocabularyAuditService::class => $this->createMock(type: TokenSetVocabularyAuditService::class),
 			TokenSetFontAuditService::class => new TokenSetFontAuditService(),
-			AuditWarningsStore::class => $this->createMock(originalClassName: AuditWarningsStore::class),
+			AuditWarningsStore::class => $this->createMock(type: AuditWarningsStore::class),
 		];
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use (&$asked, $services): object {
 				$asked[] = $id;
@@ -87,8 +87,8 @@ class TokenSetAuditsLazyTest extends TestCase {
 	 * @return void
 	 */
 	public function testHandedInServicesNeedNoContainer(): void {
-		$audit = $this->createMock(originalClassName: ShippedTokenSetAuditService::class);
-		$vocabulary = $this->createMock(originalClassName: TokenSetVocabularyAuditService::class);
+		$audit = $this->createMock(type: ShippedTokenSetAuditService::class);
+		$vocabulary = $this->createMock(type: TokenSetVocabularyAuditService::class);
 		$audits = new TokenSetAudits(audit: $audit, vocabularyAudit: $vocabulary);
 
 		$this->assertSame(expected: $audit, actual: $audits->audit());
@@ -104,7 +104,7 @@ class TokenSetAuditsLazyTest extends TestCase {
 	 */
 	public function testAHandedInStoreIsKept(): void {
 		$asked = [];
-		$store = $this->createMock(originalClassName: AuditWarningsStore::class);
+		$store = $this->createMock(type: AuditWarningsStore::class);
 		$audits = new TokenSetAudits(stored: $store, container: $this->container(asked: $asked));
 
 		$this->assertSame(expected: $store, actual: $audits->stored());
@@ -128,7 +128,7 @@ class TokenSetAuditsLazyTest extends TestCase {
 	 */
 	public function testRegisterBindsTheLazyFactory(): void {
 		$factories = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->method('registerService')->willReturnCallback(
 			static function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = $factory;

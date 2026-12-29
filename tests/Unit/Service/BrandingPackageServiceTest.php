@@ -104,7 +104,7 @@ class BrandingPackageServiceTest extends TestCase {
 			'custom-body-text' => ['name' => 'Body Text', 'role' => 'body', 'size' => 8],
 		];
 
-		$this->bundleService = $this->createMock(originalClassName: ConfigBundleService::class);
+		$this->bundleService = $this->createMock(type: ConfigBundleService::class);
 		$this->bundleService->method('export')->willReturnCallback(fn (): array => $this->bundle());
 		$this->bundleService->method('import')->willReturnCallback(
 			function (array $bundle, bool $dryRun = false): array {
@@ -114,7 +114,7 @@ class BrandingPackageServiceTest extends TestCase {
 			}
 		);
 
-		$this->fontService = $this->createMock(originalClassName: FontService::class);
+		$this->fontService = $this->createMock(type: FontService::class);
 		$this->fontService->method('getManifest')->willReturnCallback(fn (): array => $this->manifest);
 		$this->fontService->method('readFontBytes')->willReturnCallback(fn (string $id): string => $this->fontBytes(id: $id));
 		$this->fontService->method('slugify')->willReturnCallback(
@@ -173,17 +173,17 @@ class BrandingPackageServiceTest extends TestCase {
 	 * @return BrandingPackageService The service.
 	 */
 	private function service(): BrandingPackageService {
-		$repoApp = $this->createMock(originalClassName: IAppManager::class);
+		$repoApp = $this->createMock(type: IAppManager::class);
 		$repoApp->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 		$converter = new TokenSetConverterService(
 			appManager: $repoApp,
 			cssParser: new CssParserService(),
 			contrast: new ContrastService(),
 			dtcgMapper: new DesignTokensMapper(),
-			fonts: $this->createMock(originalClassName: FontService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			fonts: $this->createMock(type: FontService::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
-		$customSets = $this->createMock(originalClassName: CustomTokenSetService::class);
+		$customSets = $this->createMock(type: CustomTokenSetService::class);
 		$customSets->method('isCustomId')->willReturnCallback(
 			fn (string $id): bool => preg_match('/^custom-[a-z0-9][a-z0-9-]*$/', $id) === 1
 		);
@@ -485,9 +485,9 @@ class BrandingPackageServiceTest extends TestCase {
 		$package = $this->dir . '/branding';
 		$this->service()->export(dir: $package);
 
-		$this->bundleService = $this->createMock(originalClassName: ConfigBundleService::class);
+		$this->bundleService = $this->createMock(type: ConfigBundleService::class);
 		$this->bundleService->expects($this->once())->method('import')
-			->with($this->isType('array'), true)
+			->with($this->callback('is_array'), true)
 			->willReturn(['valid' => false, 'errors' => [['section' => 'config', 'message' => 'Bad config.']]]);
 
 		$result = $this->service()->import(path: $package);

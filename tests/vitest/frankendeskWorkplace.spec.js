@@ -126,6 +126,8 @@ describe('La Frankendesk wears its boards', () => {
 			navigation_active_style: 'rail',
 			header_style: 'hairline',
 			page_watermark: '1',
+			navigation_entry_style: 'flat',
+			surface_corners: 'square',
 		})
 	})
 
@@ -310,7 +312,14 @@ describe('the La Frankendesk widget card geometry', () => {
 	}
 
 	it('pads the header 18px on top, 20px inline, 8px under', () => {
-		expect(decls('> .cn-widget-wrapper__header').padding).toBe('18px 20px 8px')
+		// The shared flat header (component-scopes.css) draws the inset from
+		// the set's tokens; the set no longer pads the header itself.
+		expect(decls('> .cn-widget-wrapper__header').padding).toBeUndefined()
+		const css = read('css/token-overrides/frankendesk.css')
+		expect(css).toMatch(/--thematiq-widget-header-flat:\s*1;/)
+		expect(css).toMatch(/--thematiq-widget-header-pad-top:\s*18px;/)
+		expect(css).toMatch(/--thematiq-widget-header-pad-inline:\s*20px;/)
+		expect(css).not.toMatch(/--thematiq-widget-header-pad-bottom:/)
 	})
 
 	it('sets the title at the card title size', () => {
@@ -420,9 +429,9 @@ describe('the La Frankendesk navigation rows', () => {
 		expect(
 			decls('#app-navigation-vue .app-navigation-caption')['margin-top'],
 		).toBe('22px')
-		expect(decls('> .app-navigation-caption:first-child')['margin-top']).toBe(
-			'0',
-		)
+		// The first caption's 0 comes from css/workplace-layout.css, which every
+		// light workplace set loads (navigationCaptionFirstChild.spec.js).
+		expect(decls('> .app-navigation-caption:first-child')).toEqual({})
 	})
 
 	it('draws the foot seam as the tricolore band, 10px in, 12px clear', () => {
@@ -1594,7 +1603,8 @@ describe('the La Frankendesk start-page table card', () => {
 describe('the La Frankendesk square surfaces', () => {
 	it('draws cards, panels, tabs and containers square and leaves dialogs and controls alone', () => {
 		const found = {}
-		CSS.walkRules((rule) => {
+		// This set adds nothing of its own: the shared square sheet (surface_corners: square) draws it.
+		postcss.parse(read('css/surface-corners-square.css')).walkRules((rule) => {
 			if (rule.selector === 'body') {
 				rule.walkDecls((decl) => {
 					found[decl.prop] = decl.important

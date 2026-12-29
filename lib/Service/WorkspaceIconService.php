@@ -332,16 +332,28 @@ class WorkspaceIconService {
 
 		$stamps = [];
 		foreach (array_keys(self::KINDS) as $kind) {
-			$image = $this->read(kind: $kind);
-			$stamps[$kind] = '';
-			if ($image !== null) {
-				$stamps[$kind] = substr(hash('sha256', $image['bytes']), 0, 8);
-			}
+			$stamps[$kind] = $this->stampOf(kind: $kind);
 		}
 
 		$this->stamps()?->set(self::STAMPS_KEY, $stamps, self::STAMPS_TTL);
 		return $stamps;
 	}//end versionStamps()
+
+	/**
+	 * The short content hash of one icon kind, empty when none is stored.
+	 *
+	 * @param string $kind The icon kind.
+	 *
+	 * @return string The first eight hex characters of the image's sha256.
+	 */
+	private function stampOf(string $kind): string {
+		$image = $this->read(kind: $kind);
+		if ($image === null) {
+			return '';
+		}
+
+		return substr(hash('sha256', $image['bytes']), 0, 8);
+	}//end stampOf()
 
 	/**
 	 * The distributed cache for the version stamps, or null without a cache factory.

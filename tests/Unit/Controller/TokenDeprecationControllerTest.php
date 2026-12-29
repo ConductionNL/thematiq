@@ -66,9 +66,9 @@ final class TokenDeprecationControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->deprecations = $this->createMock(originalClassName: TokenDeprecationService::class);
-		$this->overrides = $this->createMock(originalClassName: CustomOverridesService::class);
-		$this->audit = $this->createMock(originalClassName: ThemingAuditService::class);
+		$this->deprecations = $this->createMock(type: TokenDeprecationService::class);
+		$this->overrides = $this->createMock(type: CustomOverridesService::class);
+		$this->audit = $this->createMock(type: ThemingAuditService::class);
 	}//end setUp()
 
 	/**
@@ -79,11 +79,11 @@ final class TokenDeprecationControllerTest extends TestCase {
 	 * @return TokenDeprecationController The controller.
 	 */
 	private function controller(array $params = []): TokenDeprecationController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, $default = null) => (array_key_exists($key, $params) === true ? $params[$key] : $default)
 		);
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(type: IL10N::class);
 		$l->method('t')->willReturnArgument(0);
 
 		return new TokenDeprecationController(

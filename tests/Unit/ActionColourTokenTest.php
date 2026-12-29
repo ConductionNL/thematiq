@@ -290,7 +290,7 @@ class ActionColourTokenTest extends TestCase {
 			$reads += preg_match_all('/var\(\s*(--nldesign-color-action[\w-]*|--thematiq-action-hover)\s*,/', $css);
 		}
 
-		$this->assertGreaterThanOrEqual(expected: 14, actual: $reads, message: 'the readers this test guards are gone');
+		$this->assertGreaterThanOrEqual(minimum: 14, actual: $reads, message: 'the readers this test guards are gone');
 	}//end testTheTokenIsOptionalEverywhere()
 
 	/**
@@ -305,7 +305,7 @@ class ActionColourTokenTest extends TestCase {
 			(array)glob(self::root() . '/css/token-overrides/*.css')
 		);
 
-		$this->assertGreaterThan(expected: 100, actual: count($files));
+		$this->assertGreaterThan(minimum: 100, actual: count($files));
 		$declaring = [];
 		foreach ($files as $path) {
 			$this->assertStringNotContainsString(
@@ -397,7 +397,7 @@ class ActionColourTokenTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePreviewMapIsUnchanged(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(self::root());
 		$preview = new TokenSetPreviewService(appManager: $appManager);
 
@@ -424,13 +424,13 @@ class ActionColourTokenTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDarkVariantsAreUnchanged(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(self::root());
 		$generator = new DarkPaletteService(
 			contrast: new ContrastService(),
 			parser: new CssParserService(),
 			appManager: $appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		// conduction-new is left out: its dark variant is designed, not generated.
@@ -455,8 +455,8 @@ class ActionColourTokenTest extends TestCase {
 		$generator = new DarkPaletteService(
 			contrast: new ContrastService(),
 			parser: new CssParserService(),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			appManager: $this->createMock(type: IAppManager::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$light = array_merge(
 			((new CssParserService())->parseDeclarations(content: (string)file_get_contents(self::root() . '/css/systems/nldesign/defaults.css')) ?? []),
@@ -492,7 +492,7 @@ class ActionColourTokenTest extends TestCase {
 			":root {\n\t--nldesign-color-primary: #1a67a3;\n\t--nldesign-color-primary-hover: #124872;\n\t--nldesign-color-action: #1f883d;\n}\n"
 		);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($appPath);
 		$green = (new TokenSetPreviewService(appManager: $appManager))->getResolvedColors(tokenSetId: 'green-button');
 
@@ -547,7 +547,7 @@ class ActionColourTokenTest extends TestCase {
 		$this->assertCount(expectedCount: 1, haystack: $pale);
 		$this->assertSame(expected: '--nldesign-color-action-text vs --nldesign-color-action', actual: $pale[0]['pair']);
 		$this->assertSame(expected: 4.5, actual: $pale[0]['threshold']);
-		$this->assertLessThan(expected: 4.5, actual: $pale[0]['ratio']);
+		$this->assertLessThan(maximum: 4.5, actual: $pale[0]['ratio']);
 
 		// Only the text moved: grey on the primary.
 		$grey = $actionWarnings($contrast->check(declarations: ($set + ['--nldesign-color-action-text' => '#5a6b7d'])));

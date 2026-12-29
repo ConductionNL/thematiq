@@ -43,16 +43,16 @@ class BellCountControllerTest extends TestCase {
 	 * @return BellCountController The controller.
 	 */
 	private function controller(?string $uid, int $count, bool $notifiers, array &$asked): BellCountController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user    = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		$filter = $this->createMock(originalClassName: INotification::class);
+		$filter = $this->createMock(type: INotification::class);
 		$filter->method('setUser')->willReturnCallback(
 			function (string $who) use ($filter, &$asked): INotification {
 				$asked[] = $who;
@@ -60,14 +60,14 @@ class BellCountControllerTest extends TestCase {
 			}
 		);
 
-		$manager = $this->createMock(originalClassName: IManager::class);
+		$manager = $this->createMock(type: IManager::class);
 		$manager->method('hasNotifiers')->willReturn($notifiers);
 		$manager->method('createNotification')->willReturn($filter);
 		$manager->method('getCount')->willReturn($count);
 
 		return new BellCountController(
 			appName: 'thematiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			notifications: $manager,
 			userSession: $session
 		);

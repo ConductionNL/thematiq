@@ -98,16 +98,16 @@ class RijkshuisstijlReplacementKeepsAppliedInstancesTest extends TestCase {
 		// The shipped release itself; removeAppDir() is never called on it.
 		$this->appDir = dirname(__DIR__, 3);
 		$config = $this->memoryConfig();
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturnCallback(fn () => new DateTime(self::NOW));
 		$this->tokenSets = $this->fixtureTokenSets(config: $config);
 		$this->licences = new TokenSetLicenceService(
 			tokenSets: $this->tokenSets,
 			config: $config,
 			switches: new ScheduledSwitchStore(config: $config),
-			audit: $this->createMock(originalClassName: ThemingAuditService::class),
+			audit: $this->createMock(type: ThemingAuditService::class),
 			time: $time,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end setUp()
 
@@ -119,9 +119,9 @@ class RijkshuisstijlReplacementKeepsAppliedInstancesTest extends TestCase {
 	private function upgrade(): void {
 		$repair = new RecordRestrictedSetsAwaitingConfirmation(
 			licences: $this->licences,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
-		$repair->run(output: $this->createMock(originalClassName: IOutput::class));
+		$repair->run(output: $this->createMock(type: IOutput::class));
 	}//end upgrade()
 
 	/**

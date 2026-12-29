@@ -60,7 +60,7 @@ class SettingsControllerComplianceReportTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, $default = '') => (match ($key === 'token_set') {
 				true => 'utrecht', default => $default
@@ -72,29 +72,29 @@ class SettingsControllerComplianceReportTest extends TestCase {
 			})
 		);
 
-		$this->complianceReportService = $this->createMock(originalClassName: ComplianceReportService::class);
+		$this->complianceReportService = $this->createMock(type: ComplianceReportService::class);
 		$this->complianceReportService->method('renderJson')->willReturn("{\"scope\":\"x\"}\n");
 		$this->complianceReportService->method('renderMarkdown')->willReturn("# Report\n");
 
 		$this->controller = new SettingsController(
 			appName: 'nldesign',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			settings: new SettingsConfigServices(
 				config: $config,
-				auditService: $this->createMock(originalClassName: ThemingAuditService::class),
-				appThemingService: $this->createMock(originalClassName: AppThemingService::class),
-				groupThemingService: $this->createMock(originalClassName: GroupThemingService::class)
+				auditService: $this->createMock(type: ThemingAuditService::class),
+				appThemingService: $this->createMock(type: AppThemingService::class),
+				groupThemingService: $this->createMock(type: GroupThemingService::class)
 			),
 			tokenSets: new SettingsTokenSetServices(
-				tokenSetService: $this->createMock(originalClassName: TokenSetService::class),
-				previewService: $this->createMock(originalClassName: TokenSetPreviewService::class),
-				activeTokenSet: $this->createMock(originalClassName: ActiveTokenSetService::class),
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				tokenSetService: $this->createMock(type: TokenSetService::class),
+				previewService: $this->createMock(type: TokenSetPreviewService::class),
+				activeTokenSet: $this->createMock(type: ActiveTokenSetService::class),
+				themingService: $this->createMock(type: ThemingService::class)
 			),
 			reports: new SettingsReportServices(
 				complianceService: $this->complianceReportService,
-				emailTheming: $this->createMock(originalClassName: EmailThemingSettings::class),
-				freshnessService: $this->createMock(originalClassName: UpstreamFreshnessService::class)
+				emailTheming: $this->createMock(type: EmailThemingSettings::class),
+				freshnessService: $this->createMock(type: UpstreamFreshnessService::class)
 			)
 		);
 	}//end setUp()

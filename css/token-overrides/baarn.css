@@ -137,7 +137,9 @@
 	--thematiq-nav-column-fixed: 1;
 	--thematiq-nav-toggle-hidden: 1;
 	--thematiq-nav-inset: 10px;
+	--thematiq-app-tile-fills-cell: 1;
 	--thematiq-nav-font-size: 15px;
+	--thematiq-nav-font-weight: 500;
 	--thematiq-nav-name-font-size: 14px;
 	--thematiq-nav-footer-sized: 1;
 	--thematiq-nav-new-sized: 1;
@@ -154,26 +156,10 @@
 	--lp-first-paint-card-radius: 0px;
 }
 
-/* Square surfaces (Ruben, 5 Dec 2026: square corners in every demo style;
- * the baarn boards are square already). Every card, panel, container and
- * tab panel draws radius 0: the library's own surface tokens (cards,
- * widgets, tabs, the detail header card, the board card) and Nextcloud's
- * card radius (--border-radius-large, already 0 in this set)
- * and container radius, which many library cards read directly. Buttons and
- * fields keep their control radius (--border-radius-element), and
- * dialogs keep theirs (--border-radius-container-large is left as it is).
- * The !important matches the bridge, which sets Nextcloud's radii the same
- * way. */
+/* Square surface corners come from css/surface-corners-square.css
+ * (surface_corners: square). Only the app tile's radius is this set's own. */
 body {
-	--cn-surface-radius: 0px;
-	--cn-tab-radius: 0px;
-	--cn-widget-radius: 0px;
-	--cn-detail-header-card-radius: 0px;
-	--cn-board-card-radius: 0px;
 	--cn-app-tile-radius: 0px;
-	--nldesign-nc-border-radius-container: 0px;
-	--border-radius-large: 0px !important;
-	--border-radius-container: 0px !important;
 }
 
 /* The board look declares its own card radius on `.cn-look-board` (12px,
@@ -191,18 +177,6 @@ body .cn-dialog-board {
 
 body .cn-walkthrough--board {
 	--cn-board-card-radius: 12px;
-}
-
-/* An app tile is a tile like every launcher tile beside it (board
- * LpDepartment, measured 5 Dec 2026 in workspace-demo run 47516152833): square
- * corners and the whole cell. The library's app tile keeps itself a square
- * of the cell's short side with 8px corners, so in the department page's
- * 101 by 120 cells the Case system and Files tiles stood 20px shorter and
- * round beside the square launcher tiles. */
-:root #launchpad-app .launchpad-widget .cn-app-tile-widget > .cn-app-tile {
-	width: 100%;
-	height: 100%;
-	aspect-ratio: auto;
 }
 
 /* A people list's initials badge and status dot are square as every surface
@@ -302,28 +276,12 @@ body:not(#body-login) {
 	font-weight: 500;
 }
 
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-entry-wrapper
-	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
-	font-weight: 500;
-}
-
 :is(#content, #content-vue)
 	#app-navigation-vue
 	.app-navigation-entry:not(.active):hover {
 	background-color: var(
 		--nldesign-component-content-surface-background-color
 	) !important;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
-	font-weight: 500;
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
-	font-weight: inherit;
 }
 
 /* The entry you are on: the soft wash, its label and icon in the deep gold. */
@@ -366,11 +324,7 @@ body:not(#body-login) {
 
 /* The settings foldout above the footer entries, drawn as one of them:
    40px, square, its 20px icon 10px in, the label 42px into the row. */
-:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'],
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div:first-child {
+:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] {
 	margin: 0 !important;
 	padding: 0 !important;
 }
@@ -393,19 +347,7 @@ body:not(#body-login) {
 	[data-testid='cn-nav-settings']
 	> div
 	> .button-vue
-	.button-vue__wrapper {
-	gap: 12px;
-	justify-content: flex-start;
-}
-
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div
-	> .button-vue
-	:is(.button-vue__icon, .button-vue__icon svg) {
-	width: 20px !important;
-	min-width: 20px !important;
+	.button-vue__icon {
 	height: 20px !important;
 }
 

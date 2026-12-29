@@ -123,7 +123,7 @@
 
 /* The header sits on the app ground. */
 :is(#content, #content-vue).app-files #app-content-vue .files-list__header {
-	margin: 8px 8px 8px 56px !important;
+	margin: 8px var(--thematiq-files-header-inline-end, 8px) 8px 56px !important;
 	min-height: 56px !important;
 	gap: 8px !important;
 	align-items: center !important;

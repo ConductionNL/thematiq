@@ -311,6 +311,8 @@ describe('baarn: the manifest entry', () => {
 			navigation_active_style: 'soft',
 			header_style: 'workplace',
 			workplace_bar_logo: 'wordmark',
+			navigation_entry_style: 'flat',
+			surface_corners: 'square',
 		})
 	})
 })
@@ -904,15 +906,21 @@ describe("baarn: Dossiq is square, as the boards' shape", () => {
 describe('baarn: square surfaces (every demo style, 5 Dec 2026)', () => {
 	it('draws cards, panels, tabs and containers square and leaves dialogs and controls alone', () => {
 		const found = {}
-		postcss.parse(read('css/token-overrides/baarn.css')).walkRules((rule) => {
-			if (rule.selector === 'body') {
-				rule.walkDecls((decl) => {
-					found[decl.prop] = decl.important
-						? `${decl.value} !important`
-						: decl.value
-				})
-			}
-		})
+		// The shared square sheet (surface_corners: square) plus the set's own tile radius.
+		for (const file of [
+			'css/surface-corners-square.css',
+			'css/token-overrides/baarn.css',
+		]) {
+			postcss.parse(read(file)).walkRules((rule) => {
+				if (rule.selector === 'body') {
+					rule.walkDecls((decl) => {
+						found[decl.prop] = decl.important
+							? `${decl.value} !important`
+							: decl.value
+					})
+				}
+			})
+		}
 		expect(found).toMatchObject({
 			'--cn-surface-radius': '0px',
 			'--cn-tab-radius': '0px',
@@ -929,23 +937,14 @@ describe('baarn: square surfaces (every demo style, 5 Dec 2026)', () => {
 })
 
 describe('baarn: an app tile is a tile like its launcher tiles (board LpDepartment)', () => {
-	it('fills its cell on a launchpad dashboard', () => {
-		const found = {}
-		postcss.parse(read('css/token-overrides/baarn.css')).walkRules((rule) => {
-			if (
-				rule.selector
-				=== ':root #launchpad-app .launchpad-widget .cn-app-tile-widget > .cn-app-tile'
-			) {
-				rule.walkDecls((decl) => {
-					found[decl.prop] = decl.value
-				})
-			}
-		})
-		expect(found).toEqual({
-			width: '100%',
-			height: '100%',
-			'aspect-ratio': 'auto',
-		})
+	it('opts in to the shared fills-its-cell rule and carries no rule of its own', () => {
+		const sheet = read('css/token-overrides/baarn.css')
+		expect(sheet).toMatch(/--thematiq-app-tile-fills-cell:\s*1;/)
+		expect(sheet).not.toContain('.cn-app-tile')
+		const shared = read('css/component-scopes.css')
+		expect(shared).toMatch(
+			/@container style\(--thematiq-app-tile-fills-cell: 1\) \{[^}]*width: 100%;[^}]*height: 100%;[^}]*aspect-ratio: auto;/,
+		)
 	})
 })
 

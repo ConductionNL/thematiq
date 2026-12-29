@@ -27,6 +27,7 @@ use OCA\Thematiq\Service\DesignSystemService;
 use OCA\Thematiq\Service\LayoutOptionsService;
 use OCA\Thematiq\Service\LayoutStylesheets;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -112,7 +113,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->stored = [];
-		$this->config = $this->createMock(originalClassName: IConfig::class);
+		$this->config = $this->createMock(type: IConfig::class);
 		$this->config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->stored[$key] ?? $default)
 		);
@@ -123,7 +124,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		);
 
 		$manifest = $this->shippedManifest();
-		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystems = $this->createMock(type: DesignSystemService::class);
 		$designSystems->method('getTokenSetMeta')->willReturnCallback(
 			static fn (string $tokenSetId): array => ($manifest[$tokenSetId] ?? [])
 		);
@@ -208,7 +209,7 @@ class LayoutOptionsServiceTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 50, actual: $walked, message: 'The walk must cover the shipped sets, not an empty list.');
+		$this->assertGreaterThan(minimum: 50, actual: $walked, message: 'The walk must cover the shipped sets, not an empty list.');
 		$this->assertSame(expected: [], actual: $changed);
 	}//end testEveryOtherShippedSetKeepsTheDefaultLayout()
 
@@ -233,6 +234,8 @@ class LayoutOptionsServiceTest extends TestCase {
 				'brandStripeEdge' => 'bottom',
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => '0',
+				'navigationEntryStyle' => 'default',
+				'surfaceCorners' => 'default',
 			],
 			actual: $this->service->setDefaults(tokenSet: 'custom-does-not-exist')
 		);
@@ -260,11 +263,13 @@ class LayoutOptionsServiceTest extends TestCase {
 				'brandStripeEdge' => 'bottom',
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
+				'navigationEntryStyle' => 'flat',
+				'surfaceCorners' => 'square',
 			],
 			actual: $this->service->resolved(tokenSet: 'zuiddrecht')
 		);
 		$this->assertSame(
-			expected: ['workplace-layout', 'header-workplace', 'brand-stripe', 'brand-stripe-login-only', 'navigation-width', 'navigation-active-soft'],
+			expected: ['workplace-layout', 'header-workplace', 'brand-stripe', 'brand-stripe-login-only', 'navigation-width', 'navigation-active-soft', 'navigation-entry-flat', 'surface-corners-square'],
 			actual: $this->service->stylesheets(tokenSet: 'zuiddrecht')
 		);
 		$this->assertSame(
@@ -295,6 +300,8 @@ class LayoutOptionsServiceTest extends TestCase {
 				'brandStripeEdge' => 'top',
 				'workplaceBarLogo' => 'wordmark',
 				'pageWatermark' => true,
+				'navigationEntryStyle' => 'default',
+				'surfaceCorners' => 'default',
 			],
 			actual: $this->service->resolved(tokenSet: 'kvk')
 		);
@@ -331,11 +338,13 @@ class LayoutOptionsServiceTest extends TestCase {
 				'brandStripeEdge' => 'bottom',
 				'workplaceBarLogo' => 'wordmark',
 				'pageWatermark' => false,
+				'navigationEntryStyle' => 'flat',
+				'surfaceCorners' => 'square',
 			],
 			actual: $this->service->resolved(tokenSet: 'baarn')
 		);
 		$this->assertSame(
-			expected: ['workplace-layout', 'header-workplace', 'header-bar-logo-wordmark', 'brand-stripe', 'navigation-width', 'navigation-active-soft'],
+			expected: ['workplace-layout', 'header-workplace', 'header-bar-logo-wordmark', 'brand-stripe', 'navigation-width', 'navigation-active-soft', 'navigation-entry-flat', 'surface-corners-square'],
 			actual: $this->service->stylesheets(tokenSet: 'baarn')
 		);
 		$this->assertSame(
@@ -366,6 +375,8 @@ class LayoutOptionsServiceTest extends TestCase {
 				'brandStripeEdge' => 'top',
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
+				'navigationEntryStyle' => 'default',
+				'surfaceCorners' => 'default',
 			],
 			actual: $this->service->resolved(tokenSet: 'commonground')
 		);
@@ -387,7 +398,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * everything else is the default.
 	 *
 	 * @spec openspec/specs/officeeu-token-set/spec.md#requirement-the-tag-line-runs-along-the-top-of-the-navy-bar
-	 * @spec openspec/changes/header-style-dark/specs/officeeu-token-set/spec.md#requirement-the-tag-line-runs-along-the-top-of-the-navy-bar
+	 * @spec openspec/specs/officeeu-token-set/spec.md#requirement-the-tag-line-runs-along-the-top-of-the-navy-bar
 	 *
 	 * @return void
 	 */
@@ -404,6 +415,8 @@ class LayoutOptionsServiceTest extends TestCase {
 				'brandStripeEdge' => 'top',
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
+				'navigationEntryStyle' => 'default',
+				'surfaceCorners' => 'default',
 			],
 			actual: $this->service->resolved(tokenSet: 'officeeu')
 		);
@@ -446,6 +459,8 @@ class LayoutOptionsServiceTest extends TestCase {
 				'brandStripeEdge' => 'bottom',
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
+				'navigationEntryStyle' => 'default',
+				'surfaceCorners' => 'default',
 			],
 			actual: $this->service->resolved(tokenSet: 'proxyservices')
 		);
@@ -489,6 +504,8 @@ class LayoutOptionsServiceTest extends TestCase {
 				'brandStripeEdge' => 'bottom',
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
+				'navigationEntryStyle' => 'default',
+				'surfaceCorners' => 'default',
 			];
 			if ($newer !== $expected) {
 				$changed[] = $id;
@@ -500,7 +517,7 @@ class LayoutOptionsServiceTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 60, actual: $walked, message: 'The walk must cover the shipped sets, not an empty list.');
+		$this->assertGreaterThan(minimum: 60, actual: $walked, message: 'The walk must cover the shipped sets, not an empty list.');
 		$this->assertSame(expected: [], actual: $changed);
 	}//end testEveryOtherShippedSetKeepsTheNewerDefaults()
 
@@ -526,7 +543,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		$this->assertSame(expected: 'login', actual: $resolved['brandStripePlacement']);
 		$this->assertFalse(condition: $resolved['loginWatermark']);
 		$this->assertSame(
-			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'brand-stripe', 'brand-stripe-login-only', 'navigation-width'],
+			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'brand-stripe', 'brand-stripe-login-only', 'navigation-width', 'navigation-entry-flat', 'surface-corners-square'],
 			actual: $this->service->stylesheets(tokenSet: 'zuiddrecht')
 		);
 		$this->assertSame(
@@ -538,10 +555,47 @@ class LayoutOptionsServiceTest extends TestCase {
 		$this->assertSame(expected: 'login', actual: $this->service->setOption(key: 'brand_stripe_placement', value: 'header'));
 		$this->assertSame(expected: 264, actual: $this->service->resolved(tokenSet: 'zuiddrecht')['navigationWidth']);
 		$this->assertSame(
-			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'brand-stripe', 'brand-stripe-header-only', 'navigation-width'],
+			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'brand-stripe', 'brand-stripe-header-only', 'navigation-width', 'navigation-entry-flat', 'surface-corners-square'],
 			actual: $this->service->stylesheets(tokenSet: 'zuiddrecht')
 		);
 	}//end testAStoredNewerChoiceWinsOverTheSet()
+
+	/**
+	 * A set that names square corners loads the shared sheet until the administrator stores `default`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/surface-corners-square/specs/workplace-layout/spec.md
+	 */
+	public function testTheAdministratorsCornerChoiceWinsOverTheSet(): void {
+		$this->assertContains(needle: 'surface-corners-square', haystack: $this->service->stylesheets(tokenSet: 'baarn'));
+
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'surface_corners', value: 'default'));
+
+		$this->assertSame(expected: 'default', actual: $this->service->resolved(tokenSet: 'baarn')['surfaceCorners']);
+		$this->assertNotContains(needle: 'surface-corners-square', haystack: $this->service->stylesheets(tokenSet: 'baarn'));
+	}//end testTheAdministratorsCornerChoiceWinsOverTheSet()
+
+	/**
+	 * Scenario: the administrator's choice wins. Zuiddrecht names the flat
+	 * entry style; a stored `default` drops the shared sheet, and the empty
+	 * choice brings it back from the set.
+	 *
+	 * @spec openspec/changes/navigation-entry-flat/specs/workplace-layout/spec.md#requirement-the-navigation-entries-can-be-drawn-flat-from-one-shared-sheet
+	 *
+	 * @return void
+	 */
+	public function testAStoredDefaultEntryStyleDropsTheFlatSheet(): void {
+		$this->assertContains(needle: 'navigation-entry-flat', haystack: $this->service->stylesheets(tokenSet: 'zuiddrecht'));
+
+		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'navigation_entry_style', value: 'default'));
+		$this->assertSame(expected: 'default', actual: $this->service->resolved(tokenSet: 'zuiddrecht')['navigationEntryStyle']);
+		$this->assertNotContains(needle: 'navigation-entry-flat', haystack: $this->service->stylesheets(tokenSet: 'zuiddrecht'));
+
+		$this->assertSame(expected: 'default', actual: $this->service->setOption(key: 'navigation_entry_style', value: ''));
+		$this->assertSame(expected: 'flat', actual: $this->service->resolved(tokenSet: 'zuiddrecht')['navigationEntryStyle']);
+		$this->assertContains(needle: 'navigation-entry-flat', haystack: $this->service->stylesheets(tokenSet: 'zuiddrecht'));
+	}//end testAStoredDefaultEntryStyleDropsTheFlatSheet()
 
 	/**
 	 * Scenario: page watermark off. The kvk set switches the page watermark on;
@@ -571,10 +625,9 @@ class LayoutOptionsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider refusedNewerValueProvider
-	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-navigation-width-is-an-admin-option
 	 */
+	#[DataProvider('refusedNewerValueProvider')]
 	public function testAValueAnOptionDoesNotAcceptIsRefused(string $key, string $value): void {
 		$this->assertFalse(condition: $this->service->accepts(key: $key, value: $value));
 		try {
@@ -619,14 +672,14 @@ class LayoutOptionsServiceTest extends TestCase {
 		$this->assertSame(expected: '', actual: $this->service->setting(key: 'navigation_active_style'));
 		$this->assertSame(expected: 264, actual: $this->service->resolved(tokenSet: 'zuiddrecht')['navigationWidth']);
 
-		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystems = $this->createMock(type: DesignSystemService::class);
 		$designSystems->method('getTokenSetMeta')->willReturn(
 			['layout' => ['navigation_width' => 900, 'navigation_active_style' => 7, 'brand_stripe_placement' => 'roof', 'login_watermark' => 'no', 'header_style' => 'navy', 'brand_stripe_edge' => 'left', 'workplace_bar_logo' => 'banner', 'page_watermark' => 'always']]
 		);
 		$service = new LayoutOptionsService(config: $this->config, designSystemService: $designSystems);
 		$this->stored = [];
 		$this->assertSame(
-			expected: ['navigationWidth' => '', 'navigationActiveStyle' => 'default', 'brandStripePlacement' => 'header-and-login', 'loginWatermark' => '1', 'headerStyle' => 'default', 'brandStripeEdge' => 'bottom', 'workplaceBarLogo' => 'emblem', 'pageWatermark' => '0'],
+			expected: ['navigationWidth' => '', 'navigationActiveStyle' => 'default', 'brandStripePlacement' => 'header-and-login', 'loginWatermark' => '1', 'headerStyle' => 'default', 'brandStripeEdge' => 'bottom', 'workplaceBarLogo' => 'emblem', 'pageWatermark' => '0', 'navigationEntryStyle' => 'default', 'surfaceCorners' => 'default'],
 			actual: array_diff_key($service->setDefaults(tokenSet: 'odd'), ['workplaceLayout' => 1, 'brandStripe' => 1])
 		);
 	}//end testAnUnreadableNewerValueFollowsTheBuiltInDefault()
@@ -640,7 +693,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testASetMayDeclareEveryNewerDefault(): void {
-		$designSystems = $this->createMock(originalClassName: DesignSystemService::class);
+		$designSystems = $this->createMock(type: DesignSystemService::class);
 		$designSystems->method('getTokenSetMeta')->willReturn(
 			[
 				'layout' => [
@@ -671,6 +724,8 @@ class LayoutOptionsServiceTest extends TestCase {
 				'brandStripeEdge' => 'top',
 				'workplaceBarLogo' => 'none',
 				'pageWatermark' => true,
+				'navigationEntryStyle' => 'default',
+				'surfaceCorners' => 'default',
 			],
 			actual: $service->resolved(tokenSet: 'declares-all')
 		);
@@ -794,7 +849,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		$header = array_search('header-workplace', $sheets, true);
 		$this->assertIsInt(actual: $layout);
 		$this->assertIsInt(actual: $header);
-		$this->assertGreaterThan(expected: $layout, actual: $header);
+		$this->assertGreaterThan(minimum: $layout, actual: $header);
 	}//end testZuiddrechtWearsTheWorkplaceBarWithNothingStored()
 
 	/**
@@ -815,7 +870,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		$this->assertSame(expected: 'rail', actual: $resolved['navigationActiveStyle']);
 		$this->assertSame(expected: 'hairline', actual: $resolved['headerStyle']);
 		$this->assertSame(
-			expected: ['workplace-layout', 'header-workplace', 'header-hairline', 'navigation-width', 'navigation-active-rail', 'page-watermark'],
+			expected: ['workplace-layout', 'header-workplace', 'header-hairline', 'navigation-width', 'navigation-active-rail', 'navigation-entry-flat', 'surface-corners-square', 'page-watermark'],
 			actual: $this->service->stylesheets(tokenSet: 'frankendesk')
 		);
 	}//end testLaFrankendeskWearsTheHairlineBar()
@@ -842,7 +897,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * with its own differences right after it; with the default layout
 	 * neither loads, and no shipped set names it yet.
 	 *
-	 * @spec openspec/changes/header-style-dark/specs/workplace-layout/spec.md#requirement-the-workplace-header-styles-load-the-workplace-bar
+	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-styles-load-the-workplace-bar
 	 *
 	 * @return void
 	 */

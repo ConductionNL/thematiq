@@ -89,7 +89,7 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testRegistersPsr4PrefixWhenEnabled(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('isEnabledForAnyone')->with('openregister')->willReturn(true);
 		$appManager->method('getAppPath')->with('openregister')->willReturn($this->appPath . '/');
 
@@ -104,7 +104,7 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testDisabledOpenRegisterDegradesToFalse(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('isEnabledForAnyone')->willReturn(false);
 		$appManager->expects($this->never())->method('getAppPath');
 
@@ -117,7 +117,7 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAppDirectoryWithoutLibDegradesToFalse(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('isEnabledForAnyone')->with('openregister')->willReturn(true);
 		$appManager->expects($this->exactly(2))->method('getAppPath')->with('openregister')
 			->willReturn($this->appPath . '/lib/Fake/');
@@ -162,7 +162,7 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAbsentOpenRegisterDegradesToFalseWithoutThrowing(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('isEnabledForAnyone')->willReturn(true);
 		$appManager->method('getAppPath')
 			->willThrowException(new RuntimeException('App openregister not found'));
@@ -177,7 +177,7 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAsksTheAppManagerForOpenregistersPath(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('isEnabledForAnyone')->with('openregister')->willReturn(true);
 		$appManager->expects($this->once())
 			->method('getAppPath')

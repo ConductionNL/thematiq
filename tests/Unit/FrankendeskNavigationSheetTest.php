@@ -168,7 +168,7 @@ class FrankendeskNavigationSheetTest extends TestCase {
 		];
 		foreach ($dark as $role => $value) {
 			$count = preg_match_all('/--frankendesk-workplace-' . $role . ':\s*' . preg_quote($value, '/') . ';/', $sheet);
-			$this->assertGreaterThanOrEqual(expected: 2, actual: $count, message: 'dark ' . $role . ' ' . $value);
+			$this->assertGreaterThanOrEqual(minimum: 2, actual: $count, message: 'dark ' . $role . ' ' . $value);
 		}
 	}//end testTheWorkplaceRolesAreTheBoardsInLightAndDark()
 }//end class

@@ -255,18 +255,31 @@ class FilesDetailsSlotService {
 
 		$extensions = [];
 		foreach ($value as $extension) {
-			if (is_string($extension) === false) {
-				continue;
-			}
-
-			$extension = strtolower(ltrim(trim($extension), '.'));
-			if (preg_match('/^[a-z0-9]{1,10}$/', $extension) === 1) {
-				$extensions[] = $extension;
-			}
+			$extensions[] = self::extension(value: $extension);
 		}
 
-		return array_values(array_unique($extensions));
+		return array_values(array_unique(array_filter($extensions, static fn (?string $extension): bool => $extension !== null)));
 	}//end extensions()
+
+	/**
+	 * One file extension, lower case and without its dot, or null when it is not one.
+	 *
+	 * @param mixed $value The submitted extension.
+	 *
+	 * @return string|null The cleaned extension.
+	 */
+	private static function extension(mixed $value): ?string {
+		if (is_string($value) === false) {
+			return null;
+		}
+
+		$extension = strtolower(ltrim(trim($value), '.'));
+		if (preg_match('/^[a-z0-9]{1,10}$/', $extension) === 1) {
+			return $extension;
+		}
+
+		return null;
+	}//end extension()
 
 	/**
 	 * Provide the components and load the script on a Files page whose set lists any. Fails open.

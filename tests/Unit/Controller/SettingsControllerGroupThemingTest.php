@@ -53,23 +53,23 @@ class SettingsControllerGroupThemingTest extends TestCase {
 	): SettingsController {
 		return new SettingsController(
 			appName: 'nldesign',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			settings: new SettingsConfigServices(
-				config: $this->createMock(originalClassName: IConfig::class),
-				auditService: $this->createMock(originalClassName: ThemingAuditService::class),
-				appThemingService: $this->createMock(originalClassName: AppThemingService::class),
+				config: $this->createMock(type: IConfig::class),
+				auditService: $this->createMock(type: ThemingAuditService::class),
+				appThemingService: $this->createMock(type: AppThemingService::class),
 				groupThemingService: $groupThemingService
 			),
 			tokenSets: new SettingsTokenSetServices(
-				tokenSetService: ($tokenSetService ?? $this->createMock(originalClassName: TokenSetService::class)),
-				previewService: $this->createMock(originalClassName: TokenSetPreviewService::class),
-				activeTokenSet: $this->createMock(originalClassName: ActiveTokenSetService::class),
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				tokenSetService: ($tokenSetService ?? $this->createMock(type: TokenSetService::class)),
+				previewService: $this->createMock(type: TokenSetPreviewService::class),
+				activeTokenSet: $this->createMock(type: ActiveTokenSetService::class),
+				themingService: $this->createMock(type: ThemingService::class)
 			),
 			reports: new SettingsReportServices(
-				complianceService: $this->createMock(originalClassName: ComplianceReportService::class),
-				emailTheming: $this->createMock(originalClassName: EmailThemingSettings::class),
-				freshnessService: $this->createMock(originalClassName: UpstreamFreshnessService::class)
+				complianceService: $this->createMock(type: ComplianceReportService::class),
+				emailTheming: $this->createMock(type: EmailThemingSettings::class),
+				freshnessService: $this->createMock(type: UpstreamFreshnessService::class)
 			)
 		);
 	}//end makeController()
@@ -81,7 +81,7 @@ class SettingsControllerGroupThemingTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetGroupThemingReturnsMappingAndOptionLists(): void {
-		$groupThemingService = $this->createMock(originalClassName: GroupThemingService::class);
+		$groupThemingService = $this->createMock(type: GroupThemingService::class);
 		$groupThemingService->method('getMapping')->willReturn(
 			[['group' => 'gemeente-a', 'tokenSet' => 'amsterdam']]
 		);
@@ -89,7 +89,7 @@ class SettingsControllerGroupThemingTest extends TestCase {
 			[['id' => 'gemeente-a', 'displayName' => 'Gemeente A']]
 		);
 
-		$tokenSetService = $this->createMock(originalClassName: TokenSetService::class);
+		$tokenSetService = $this->createMock(type: TokenSetService::class);
 		// The group picker offers the SELECTABLE list, not the full catalogue.
 		// TokenSetSelectionPolicy derives that from this catalogue, so the real
 		// filter runs here; getAppPath() points at the repository so it reads the
@@ -114,7 +114,7 @@ class SettingsControllerGroupThemingTest extends TestCase {
 	 * @return void
 	 */
 	public function testSetGroupThemingReturnsPersistedMappingOnSuccess(): void {
-		$groupThemingService = $this->createMock(originalClassName: GroupThemingService::class);
+		$groupThemingService = $this->createMock(type: GroupThemingService::class);
 		$groupThemingService->method('getMapping')->willReturn([]);
 		$groupThemingService->expects($this->once())
 			->method('setMapping')
@@ -139,7 +139,7 @@ class SettingsControllerGroupThemingTest extends TestCase {
 	public function testSetGroupThemingReturns422OnValidationFailure(): void {
 		$badEntry = ['group' => 'nonexistent', 'tokenSet' => 'amsterdam'];
 
-		$groupThemingService = $this->createMock(originalClassName: GroupThemingService::class);
+		$groupThemingService = $this->createMock(type: GroupThemingService::class);
 		$groupThemingService->method('getMapping')->willReturn([]);
 		$groupThemingService->method('setMapping')
 			->willThrowException(new GroupThemingValidationException(entry: $badEntry, reason: 'Group "nonexistent" does not exist.'));

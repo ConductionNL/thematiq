@@ -405,12 +405,18 @@
 	clip-path: var(--dk-hex);
 }
 
-/* A board's actions menu is a 40px square: !important, or the shared
- * layout's 34px !important height leaves it 40x34 (button-size, core-apps). */
+/* A board's actions menu is a 40px square. NC 35 draws the trigger in
+ * .app-navigation-entry__utils; the shared layout's 34px !important height
+ * would leave it 40x34, not a square (button-size rule, core-apps). */
 :is(#content, #content-vue).app-deck
 	#app-navigation-vue
 	.app-navigation-entry__actions
-	.action-item__menutoggle {
+	.action-item__menutoggle,
+:is(#content, #content-vue).app-deck
+	#app-navigation-vue
+	.app-navigation-entry__utils
+	.action-item
+	.button-vue {
 	width: 40px !important;
 	min-width: 40px !important;
 	height: 40px !important;
