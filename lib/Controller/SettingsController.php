@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
 use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\CoreThemingState;
 use OCA\Thematiq\Service\Exception\GroupThemingValidationException;
@@ -40,7 +41,6 @@ use OCA\Thematiq\Service\SettingsConfigServices;
 use OCA\Thematiq\Service\SettingsReportServices;
 use OCA\Thematiq\Service\SettingsTokenSetServices;
 use OCA\Thematiq\Service\TokenSetSelectionPolicy;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -116,7 +116,7 @@ class SettingsController extends Controller {
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-complete-call-site-coverage
 	 * @spec openspec/specs/scheduled-switch/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function setTokenSet(string $tokenSet): JSONResponse {
 		try {
 			$this->tokenSets->activeTokenSet->switchTo(tokenSet: $tokenSet);
@@ -140,7 +140,7 @@ class SettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-settings-page-switches-nextclouds-theme-in-line-with-the-set-req-tqfs-013
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function setCoreThemingFollows(mixed $follows = null): JSONResponse {
 		if (is_bool($follows) === false) {
 			return new JSONResponse(['error' => 'invalid_value', 'key' => 'follows'], 400);
@@ -159,7 +159,7 @@ class SettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function applyCoreTheming(): JSONResponse {
 		$applied = $this->tokenSets->activeTokenSet->applyToNextcloud();
 
@@ -175,7 +175,7 @@ class SettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/token-sets/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function getAvailableTokenSets(): JSONResponse {
 		// Feeds the admin dropdown, so it is the SELECTABLE list, not the full
 		// catalogue — see TokenSetSelectionPolicy::selectable(), which
@@ -262,7 +262,7 @@ class SettingsController extends Controller {
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-complete-call-site-coverage
 	 * @spec openspec/specs/platform-properties/spec.md#requirement-name-slogan-and-web-address-are-core-theming-fields-req-tplat-006
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function setSloganSetting(bool $hideSlogan): JSONResponse {
 		$previous = ($this->settings->config->getAppValue(AppIdentity::APP_ID, 'hide_slogan', '0') === '1');
 		$this->saveBooleanSetting(key: 'hide_slogan', value: $hideSlogan);
@@ -290,7 +290,7 @@ class SettingsController extends Controller {
 	 * @SuppressWarnings(PHPMD.LongVariable) - the parameter name IS the wire contract: Nextcloud binds it from the JSON body key the
 	 * admin panel posts, so shortening it to satisfy a length rule would rename the API field.
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function setPrimaryDrivesComponentsSetting(bool $primaryDrivesComponents): JSONResponse {
 		$previous = ($this->settings->config->getAppValue(AppIdentity::APP_ID, 'primary_drives_components', '0') === '1');
 		$this->saveBooleanSetting(key: 'primary_drives_components', value: $primaryDrivesComponents);
@@ -322,7 +322,7 @@ class SettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-complete-call-site-coverage
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function setSaveConfirmSettings(bool $confirmSaveStock, bool $confirmSaveTheme): JSONResponse {
 		$this->saveConfirmation(key: 'confirm_save_stock', value: $confirmSaveStock);
 		$this->saveConfirmation(key: 'confirm_save_theme', value: $confirmSaveTheme);
@@ -364,7 +364,7 @@ class SettingsController extends Controller {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-complete-call-site-coverage
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function updateThemingValues(): JSONResponse {
 		$params = $this->request->getParams();
 
@@ -485,7 +485,7 @@ class SettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/theming-sync/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function getThemingValues(): JSONResponse {
 		$values = $this->coreThemingState()->snapshot();
 
@@ -513,7 +513,7 @@ class SettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/token-sets/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function getTokenSetPreview(string $tokenSetId): JSONResponse {
 		if ($this->tokenSets->tokenSetService->isValidTokenSet(tokenSetId: $tokenSetId) === false) {
 			return new JSONResponse(['error' => 'Token set not found'], 404);
@@ -531,7 +531,7 @@ class SettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/per-app-theming/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function getAppTheming(): JSONResponse {
 		return new JSONResponse(['apps' => $this->settings->appThemingService->getThemableApps()]);
 	}//end getAppTheming()
@@ -549,7 +549,7 @@ class SettingsController extends Controller {
 	 * @spec openspec/specs/per-app-theming/spec.md
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-complete-call-site-coverage
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function setAppTheming(array $disabledApps = []): JSONResponse {
 		$before = $this->settings->appThemingService->getDisabledApps();
 		$this->settings->appThemingService->setDisabledApps(appIds: $disabledApps);
@@ -574,7 +574,7 @@ class SettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/upstream-freshness/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function getUpstreamFreshness(): JSONResponse {
 		return new JSONResponse($this->reports->freshnessService->getStatus());
 	}//end getUpstreamFreshness()
@@ -590,7 +590,7 @@ class SettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/upstream-freshness/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function setUpstreamFreshness(bool $enabled): JSONResponse {
 		$this->reports->freshnessService->setEnabled(enabled: $enabled);
 
@@ -609,7 +609,7 @@ class SettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/upstream-freshness/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function dismissUpstreamNotice(string $setId, string $version): JSONResponse {
 		$this->reports->freshnessService->dismiss(setId: $setId, versionOrSha: $version);
 
@@ -630,7 +630,7 @@ class SettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/compliance-evidence/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function complianceReport(string $format = 'json'): Response {
 		$formats = ['json' => ['json', 'application/json'], 'markdown' => ['md', 'text/markdown']];
 		if (isset($formats[$format]) === false) {
@@ -657,7 +657,7 @@ class SettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/email-theming/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function getEmailTheming(): JSONResponse {
 		return new JSONResponse($this->reports->emailTheming->read());
 	}//end getEmailTheming()
@@ -679,7 +679,7 @@ class SettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/email-theming/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function setEmailTheming(
 		bool $enabled,
 		string $orgName = '',
@@ -701,7 +701,7 @@ class SettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function getDarkVariants(): JSONResponse {
 		$enabled = ($this->settings->config->getAppValue(AppIdentity::APP_ID, 'dark_variants', '1') === '1');
 
@@ -719,7 +719,7 @@ class SettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function setDarkVariants(bool $enabled): JSONResponse {
 		$previous = ($this->settings->config->getAppValue(AppIdentity::APP_ID, 'dark_variants', '1') === '1');
 		$this->saveBooleanSetting(key: 'dark_variants', value: $enabled);
@@ -736,7 +736,7 @@ class SettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/marianne-font/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function getMarianneEnabled(): JSONResponse {
 		$enabled = ($this->settings->config->getAppValue(AppIdentity::APP_ID, 'marianne_enabled', '0') === '1');
 
@@ -758,7 +758,7 @@ class SettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/marianne-font/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function setMarianneEnabled(bool $enabled): JSONResponse {
 		$previous = ($this->settings->config->getAppValue(AppIdentity::APP_ID, 'marianne_enabled', '0') === '1');
 		$this->saveBooleanSetting(key: 'marianne_enabled', value: $enabled);
@@ -775,7 +775,7 @@ class SettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/per-group-theming/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function getGroupTheming(): JSONResponse {
 		return new JSONResponse(
 			[
@@ -806,7 +806,7 @@ class SettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/per-group-theming/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function setGroupTheming(array $mapping = []): JSONResponse {
 		$before = $this->settings->groupThemingService->getMapping();
 

@@ -20,11 +20,11 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
 use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\DesignSystemService;
 use OCA\Thematiq\Service\LoginGrid;
 use OCA\Thematiq\Service\LoginGridValidator;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
@@ -68,7 +68,7 @@ class LoginGridController extends Controller {
 	 *
 	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function show(string $id): JSONResponse {
 		$login = $this->login(id: $id);
 		if ($login === null) {
@@ -97,7 +97,7 @@ class LoginGridController extends Controller {
 	 *
 	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function update(string $id, mixed $grid = null): JSONResponse {
 		if ($this->login(id: $id) === null) {
 			return new JSONResponse(['error' => 'unknown_set'], 404);
@@ -126,7 +126,7 @@ class LoginGridController extends Controller {
 	 *
 	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function destroy(string $id): JSONResponse {
 		if ($this->login(id: $id) === null) {
 			return new JSONResponse(['error' => 'unknown_set'], 404);

@@ -20,10 +20,10 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
 use OCA\Thematiq\Kernel\Contracts\GalleryInstallServiceInterface;
 use OCA\Thematiq\Kernel\Contracts\ThemeGalleryServiceInterface;
 use OCA\Thematiq\Service\Exception\GalleryException;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
@@ -61,7 +61,7 @@ class GalleryController extends Controller {
 	 *
 	 * @spec openspec/specs/theme-gallery/spec.md#requirement-an-administrator-browses-the-gallery
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function index(): JSONResponse {
 		return new JSONResponse($this->gallery->browse());
 	}//end index()
@@ -73,7 +73,7 @@ class GalleryController extends Controller {
 	 *
 	 * @spec openspec/specs/theme-gallery/spec.md#requirement-the-gallery-is-opt-in-and-disclosed
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function setEnabled(): JSONResponse {
 		$enabled = $this->request->getParam('enabled');
 		$this->gallery->setEnabled(enabled: ($enabled === true || $enabled === 'true' || $enabled === '1' || $enabled === 1));
@@ -90,7 +90,7 @@ class GalleryController extends Controller {
 	 *
 	 * @spec openspec/specs/theme-gallery/spec.md#requirement-installing-is-checked-and-goes-through-the-upload-path
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function install(string $id): JSONResponse {
 		try {
 			return new JSONResponse($this->installer->install(galleryId: $id));
