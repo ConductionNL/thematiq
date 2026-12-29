@@ -26,3 +26,12 @@ Under conduction-new the page behind the form MUST be white, not Nextcloud's def
 - GIVEN the conduction-new set and a login page with device login offered
 - WHEN the login page opens at 1440px
 - THEN the column right of the panel MUST be white and the device action MUST be a 48px secondary button
+
+### Requirement: The password toggle carries the board's name
+Under conduction-new the show/hide button of the password field MUST have the accessible name "Toon wachtwoord" (English "Show password") while the password is hidden and "Verberg wachtwoord" (English "Hide password") while it is shown, through the set's `password_toggle_label` and `password_toggle_hide_label`. The button keeps its eye icon, and the name MUST survive every toggle.
+
+#### Scenario: Toggle the password on the staff sign-in
+@e2e exclude covered by tests/vitest/loginCopy.spec.js::carries the board's words and keeps them after a toggle (vitest)
+- GIVEN the conduction-new set in Dutch
+- WHEN the login page opens and the toggle is pressed twice
+- THEN the button is named "Toon wachtwoord", then "Verberg wachtwoord", then "Toon wachtwoord" again
