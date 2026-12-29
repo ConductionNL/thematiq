@@ -20,8 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
 use OCA\Thematiq\Kernel\Contracts\AppIdentity;
+use OCA\Thematiq\Kernel\Contracts\EnvironmentConfig;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IConfig;
 use OCP\IL10N;
@@ -45,12 +45,12 @@ class EnvironmentMarkerService {
 	/**
 	 * The system config key in config.php.
 	 */
-	public const CONFIG_KEY = Application::ENVIRONMENT_CONFIG_KEY;
+	public const CONFIG_KEY = EnvironmentConfig::CONFIG_KEY;
 
 	/**
 	 * The command an administrator runs to declare the environment.
 	 */
-	public const OCC_SET_COMMAND = Application::ENVIRONMENT_OCC_COMMAND;
+	public const OCC_SET_COMMAND = EnvironmentConfig::OCC_SET_COMMAND;
 
 	/**
 	 * App config key holding the unknown value last logged, so a typo is
