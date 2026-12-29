@@ -17,7 +17,8 @@ const read = (path) => readFileSync(join(root, path), 'utf8')
 const norm = (text) => text.replace(/\s+/g, ' ').trim()
 const NAV = ':is(#content, #content-vue) #app-navigation-vue'
 const HOVER = `${NAV} .app-navigation-entry:not(.active):hover`
-const GREY = 'var( --nldesign-component-content-surface-background-color )'
+const GREY = (fallback) =>
+	`var( --nldesign-component-content-surface-background-color, var(${fallback}) )`
 
 /** Declarations per selector inside the flag's container query. */
 function shared(css) {
@@ -43,10 +44,12 @@ describe('the sidebar card and entry hover grey are shared', () => {
 	it('component-scopes.css draws the square card and the hover grey', () => {
 		expect(shared(read('css/component-scopes.css'))).toEqual({
 			[NAV]: {
-				'--cn-nav-card-background': GREY,
+				'--cn-nav-card-background': GREY('--color-main-background'),
 				'--cn-nav-card-radius': '0px',
 			},
-			[HOVER]: { 'background-color': `${GREY} !important` },
+			[HOVER]: {
+				'background-color': `${GREY('--color-background-hover')} !important`,
+			},
 		})
 	})
 
