@@ -622,6 +622,7 @@ The required semantic tokens are exactly:
 - AND a manifest entry with no `theming.primary_color` MUST NOT produce a mismatch either
 
 #### Scenario: A set whose design system reads no `--nldesign-*` name is not auditable
+@e2e exclude an audit result, not a page: covered by tests/Unit/Service/TokenSetVocabularyAuditServiceTest.php::testASetOnTheStockDesignSystemIsNotAuditableAndNeverFails (phpunit: a `design_system: none` set is not auditable, has empty missingRequired and foreignNldesignNames, and is complete)
 - GIVEN a set whose `design_system` is `none` (stock Nextcloud, no stylesheet)
 - WHEN the set is audited
 - THEN `auditable` MUST be false
