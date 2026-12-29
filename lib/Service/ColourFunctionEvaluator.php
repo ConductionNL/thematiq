@@ -70,6 +70,8 @@ class ColourFunctionEvaluator {
 		return $value;
 	}//end evaluate()
 
+	private const HSL_PATTERN = '/^hsla?\(\s*(-?[\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%\s*(?:[,\/]\s*[\d.]+%?\s*)?\)$/i';
+
 	/**
 	 * Parse hsl() or hsla(), comma or space separated, hue with or without `deg`.
 	 *
@@ -80,8 +82,7 @@ class ColourFunctionEvaluator {
 	 * @return array{0: int, 1: int, 2: int}|null The RGB triple, or null when the value is not hsl.
 	 */
 	private function hsl(string $value): ?array {
-		$pattern = '/^hsla?\(\s*(-?[\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%\s*(?:[,\/]\s*[\d.]+%?\s*)?\)$/i';
-		if (preg_match($pattern, $value, $match) !== 1) {
+		if (preg_match(self::HSL_PATTERN, $value, $match) !== 1) {
 			return null;
 		}
 

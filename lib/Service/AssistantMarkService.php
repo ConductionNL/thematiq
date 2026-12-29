@@ -153,11 +153,7 @@ class AssistantMarkService {
 	 * @spec openspec/specs/assistant-approved-mark/spec.md
 	 */
 	public function forUser(IL10N $l10n): array {
-		if ($this->get(key: self::KEY_ENABLED) !== '1') {
-			return ['enabled' => false];
-		}
-
-		$organisation = $this->effectiveOrganisation();
+		$organisation = ($this->get(key: self::KEY_ENABLED) === '1') ? $this->effectiveOrganisation() : '';
 		if ($organisation === '') {
 			return ['enabled' => false];
 		}
