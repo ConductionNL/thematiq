@@ -60,7 +60,7 @@ class PackageTokenSourceConverter {
 	 * @spec openspec/specs/theme-as-code/spec.md
 	 */
 	public function intoBundle(array $package, array &$errors): array {
-		$bundle = $package['bundle'];
+		$bundle = (array)$package['bundle'];
 		if (is_array($bundle['customTokenSets'] ?? []) === false) {
 			return $bundle;
 		}
