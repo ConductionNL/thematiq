@@ -341,6 +341,7 @@ already established (user choice or OS preference).
 A shipped token set whose `theming.logo_dark` is set MUST have that file under `img/logos/`, and the set's committed dark stylesheet `css/tokens/dark/{id}.css` MUST override `--nldesign-logo-url` with it. Every fill colour in a shipped dark logo MUST reach 3:1 against the dark background `#141414` (WCAG 1.4.11). The Epe set MUST ship one, because its light logo draws its letters in near black on a transparent background.
 
 #### Scenario: A user in dark mode sees the Epe logo in light ink
+@e2e exclude the served file and the swap are read from the dark sheet and the manifest, the absolute served url is proven in phpunit tests/Unit/Service/CssInjectionServiceTest.php::testADarkLogoLayerFollowsTheDarkVariant; vitest tests/vitest/epeDarkLogo.spec.js::Scenario: A user in dark mode sees the Epe logo in light ink, both dark scopes set --nldesign-logo-url to epe-dark.svg and the file ships
 
 - GIVEN the Epe token set is active and dark variants are enabled
 - WHEN a user whose system is in dark mode opens any page
