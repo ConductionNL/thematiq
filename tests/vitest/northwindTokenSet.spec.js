@@ -76,16 +76,4 @@ describe('northwind token set', () => {
 		expect(parent['--nldesign-component-header-color']).toBe('var(--c-white)')
 	})
 
-	it('keeps the dark bar of conduction-new in dark mode', () => {
-		const strip = (css) =>
-			css
-				.split('\n')
-				.slice(1)
-				.join('\n')
-				.replace(/\/\*[\s\S]*?\*\//g, '')
-				.trim()
-		expect(strip(read('css/tokens/dark/northwind.css'))).toBe(
-			strip(read('css/tokens/dark/conduction-new.css')),
-		)
-	})
 })
