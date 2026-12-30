@@ -2776,6 +2776,7 @@
 	function pinBar(menu) {
 		var labels = menu.labels || {}
 		var timer = null
+		var changes = 0
 		var ghost = null
 		var drop = null
 		var dropHint = null
@@ -2813,7 +2814,10 @@
 				return
 			}
 			clearTimeout(timer)
+			changes++
 			timer = setTimeout(function () {
+				timer = null
+				var now = changes
 				var failed = function () {
 					announce(text(labels, 'pinSaveFailed'))
 				}
@@ -2828,10 +2832,57 @@
 					.then(function (res) {
 						if (!res.ok) {
 							failed()
+						} else if (menu.pinsShared === true) {
+							return res.json().then(function (answer) {
+								adopt(answer, now)
+							})
 						}
 					})
 					.catch(failed)
 			}, SAVE_DELAY)
+		}
+		// Pins that came from the person's bar in OpenProject, unless the
+		// person changed the pins here meanwhile.
+		var adopt = function (answer, now) {
+			var pins = answer ? answer.pins : null
+			if (
+				!Array.isArray(pins)
+				|| now !== changes
+				|| pins.join() === menu.pins.join()
+			) {
+				return
+			}
+			menu.pins = pins.slice(0, PINS_MAX)
+			bar.render()
+		}
+		var fetchShared = function () {
+			if (
+				menu.pinsShared !== true
+				|| timer !== null
+				|| document.visibilityState === 'hidden'
+				|| typeof OC === 'undefined'
+				|| typeof fetch !== 'function'
+			) {
+				return
+			}
+			var now = changes
+			fetch(OC.generateUrl('/apps/thematiq/app-menu/pins/sync'), {
+				method: 'POST',
+				headers: {
+					requesttoken: OC.requestToken,
+					'Content-Type': 'application/json',
+				},
+				body: '{}',
+			})
+				.then(function (res) {
+					return res.ok ? res.json() : null
+				})
+				.then(function (answer) {
+					adopt(answer, now)
+				})
+				.catch(function () {
+					// The pins stay as they are; the next page asks again.
+				})
 		}
 		var anchor = function () {
 			return document.querySelector(
@@ -2868,6 +2919,7 @@
 			fullText: function () {
 				return fill(text(labels, 'pinFull'), { max: PINS_MAX })
 			},
+			fetchShared: fetchShared,
 			nav: nav,
 			announce: announce,
 			ensure: function () {
@@ -4074,6 +4126,14 @@
 		// After opening(): the walkthrough's Escape runs before the tooltip's.
 		wireTips()
 		menu.pinBar = pinBar(menu)
+		// Now, and when the person comes back to this page.
+		menu.pinBar.fetchShared()
+		document.addEventListener('visibilitychange', menu.pinBar.fetchShared)
+		window.addEventListener('pageshow', function (event) {
+			if (event.persisted) {
+				menu.pinBar.fetchShared()
+			}
+		})
 		shareCreateActions(menu)
 		prepareWalkthrough(menu)
 

@@ -420,6 +420,61 @@ describe('pinned apps in the top bar', () => {
 		expect(posted.filter((p) => p.url.endsWith('/pins'))).toEqual([])
 	})
 
+	it('takes over pins changed in OpenProject, and sends nothing back', async () => {
+		page()
+		let answer = { pins: ['mail', 'files'] }
+		global.fetch = vi.fn((url, options) => {
+			posted.push({ url, body: JSON.parse(options.body) })
+			return Promise.resolve({ ok: true, json: () => Promise.resolve(answer) })
+		})
+		installState({
+			labels: LABELS,
+			order: [],
+			pins: ['files'],
+			pinsShared: true,
+		})
+		await loadScript()
+		await tick()
+		expect(posted.map((p) => p.url)).toEqual([
+			'/apps/thematiq/app-menu/pins/sync',
+		])
+		expect(pinned()).toEqual(['mail', 'files'])
+		vi.advanceTimersByTime(500)
+		expect(posted).toHaveLength(1)
+
+		answer = { pins: null }
+		document.dispatchEvent(new Event('visibilitychange'))
+		await tick()
+		expect(posted).toHaveLength(2)
+		expect(pinned()).toEqual(['mail', 'files'])
+	})
+
+	it('keeps a pin the person changed while OpenProject was asked', async () => {
+		const grid = page()
+		let give
+		global.fetch = vi.fn(() => new Promise((resolve) => (give = resolve)))
+		installState({
+			labels: LABELS,
+			order: [],
+			pins: ['files'],
+			pinsShared: true,
+		})
+		await loadScript()
+		const deck = grid.querySelector('a[href*="/apps/deck/"]')
+		deck.focus()
+		altP(deck)
+		give({ ok: true, json: () => Promise.resolve({ pins: ['mail'] }) })
+		await tick()
+		expect(pinned()).toEqual(['files', 'deck'])
+	})
+
+	it('asks nobody when the pins are not shared', async () => {
+		page()
+		installState({ labels: LABELS, order: [], pins: ['files'] })
+		await loadScript()
+		expect(posted).toEqual([])
+	})
+
 	it('pins an app dragged onto the bar, with a drop slot and its hint', async () => {
 		const grid = page()
 		installState({ labels: LABELS, order: [], pins: ['files'] })

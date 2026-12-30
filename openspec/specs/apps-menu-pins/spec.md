@@ -70,6 +70,28 @@ value.
 - GIVEN a person saves pins
 - THEN only that person's user value MUST change
 
+### Requirement: The pins and the bar in OpenProject are the same
+For a person who connected their account in the OpenProject integration, whose OpenProject offers
+`/api/v3/thematiq_bar`, and whose pins the administrator leaves free, the pins and the bar there MUST be kept the
+same. A change here MUST be sent when it is saved; a change there MUST show here on the next page, and when the
+person returns to an open one. The first time both lists MUST be joined, the pins here first, at most 6. A pin that bar
+cannot hold MUST stay here. When both changed, the pins here win. When OpenProject does not answer, the pins
+MUST stay as they are, a page MUST leave it alone for 15 minutes, and a later change or page MUST send what it
+missed. Nothing MUST be asked for anyone else.
+
+#### Scenario: A bar changed in OpenProject
+@e2e exclude covered by tests/Unit/Service/AppMenuSharedPinsTest.php::testABarChangedInOpenProjectComesBackAndKeepsThePinsItCannotHold (phpunit)
+- GIVEN Files and Dashboard pinned and shared, and a bar that cannot hold Dashboard
+- WHEN the person makes the bar in OpenProject Mail and Files
+- THEN the pins MUST be Mail, Dashboard and Files, and nothing MUST be sent back
+
+#### Scenario: OpenProject does not answer
+@e2e exclude covered by tests/Unit/Service/AppMenuSharedPinsTest.php::testWithoutAnAnswerThePinsStayAndTheChangeIsSentLater (phpunit)
+- GIVEN shared pins and an OpenProject that is down
+- WHEN the person pins Mail
+- THEN Mail MUST be pinned
+- AND it MUST be sent once OpenProject answers again
+
 ### Requirement: A link tile can be pinned
 A pinned key that is neither a navigation entry nor an external app MUST be drawn as a pin when the menu's groups
 hold an app with that id and a local `href` that passes the link-tile address rule.

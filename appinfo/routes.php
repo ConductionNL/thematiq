@@ -90,6 +90,7 @@ return \OCA\Thematiq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		['name' => 'appMenuOrder#save', 'url' => '/app-menu/order', 'verb' => 'POST'],
 		// The signed-in user's pinned apps in the top bar (apps-menu-pins).
 		['name' => 'appMenuPins#save', 'url' => '/app-menu/pins', 'verb' => 'POST'],
+		['name' => 'appMenuPins#sync', 'url' => '/app-menu/pins/sync', 'verb' => 'POST'],
 		// The menu settings (apps-menu-settings): the person's own, and the defaults for everyone.
 		['name' => 'appMenuSettings#show', 'url' => '/app-menu/settings', 'verb' => 'GET'],
 		['name' => 'appMenuSettings#save', 'url' => '/app-menu/settings', 'verb' => 'POST'],
