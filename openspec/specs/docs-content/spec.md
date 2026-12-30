@@ -39,6 +39,7 @@ The documentation SHALL include a `docs/features/` directory with pages covering
 - **THEN** they see individual pages for token sets, CSS architecture, theming sync, admin settings, toggles, and icons
 
 #### Scenario: Token sets showcase page
+@e2e exclude documentation site files; covered by tests/vitest/docsContentStructure.spec.js::Scenario: Token sets showcase page, every listed set names its organisation and a primary colour (vitest)
 - **WHEN** a visitor opens the token sets feature page
 - **THEN** they see a listing of all 39 available token sets with organization name, primary color, and description
 
@@ -51,6 +52,7 @@ The documentation SHALL include a `docs/reference/` directory containing the exi
 - **THEN** they see the same content that was previously at the root of the docs folder
 
 #### Scenario: Reference sidebar ordering
+@e2e exclude documentation site files; covered by tests/vitest/docsContentStructure.spec.js::Scenario: Reference sidebar ordering, Reference follows Features (vitest)
 - **WHEN** the documentation site sidebar renders
 - **THEN** the "Reference" section appears after "Features" (sidebar_position: 3)
 
@@ -58,6 +60,7 @@ The documentation SHALL include a `docs/reference/` directory containing the exi
 The documentation SHALL include a page explaining how Nextcloud app developers can ensure their apps are compatible with nldesign. It SHALL cover: using standard Nextcloud CSS variables, avoiding hardcoded colors, testing with nldesign enabled, and using the `--nldesign-*` token namespace.
 
 #### Scenario: App developer reads integration guide
+@e2e exclude documentation site files; covered by tests/vitest/docsContentStructure.spec.js::Scenario: App developer reads integration guide, it covers variables, hardcoded colours, testing and the token namespace (vitest)
 - **WHEN** a Nextcloud app developer reads the integration guide
 - **THEN** they find concrete guidance on CSS variable usage, color avoidance patterns, and testing procedures to ensure nldesign compatibility
 
@@ -70,6 +73,7 @@ The homepage SHALL display feature cards that describe nldesign's key capabiliti
 - **THEN** they see a hero section with the app name and tagline, plus 6 feature cards summarizing nldesign's capabilities
 
 #### Scenario: Homepage documentation link
+@e2e exclude documentation site files; covered by tests/vitest/docsContentStructure.spec.js::Scenario: Homepage documentation link, the Read the docs button opens the intro page, not the tokens reference (vitest)
 - **WHEN** a visitor clicks the "Documentation" button on the homepage
 - **THEN** they are navigated to the docs intro page (`/docs/intro`), not to the tokens reference page
 

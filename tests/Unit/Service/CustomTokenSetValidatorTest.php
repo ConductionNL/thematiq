@@ -384,12 +384,11 @@ class CustomTokenSetValidatorTest extends TestCase {
 	 *
 	 * @param string $value The dangerous value.
 	 *
-	 * @dataProvider dangerousValueProvider
-	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-a-dangerous-construct-that-survives-normalisation-is-a-hard-422
 	 *
 	 * @return void
 	 */
+	#[DataProvider('dangerousValueProvider')]
 	public function testADangerousValueIsAHardFailureNamingItsProperty(string $value): void {
 		foreach (['--utrecht-colorPrimary', '--nldesign-color-primary'] as $name) {
 			$split = $this->validator->validateDeclarations(

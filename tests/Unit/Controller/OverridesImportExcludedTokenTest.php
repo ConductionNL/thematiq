@@ -71,7 +71,7 @@ class OverridesImportExcludedTokenTest extends TestCase {
 		$this->upload = (string)tempnam(sys_get_temp_dir(), 'overrides');
 		file_put_contents($this->upload, $css);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getUploadedFile')->willReturn(
 			['tmp_name' => $this->upload, 'name' => 'overrides.css', 'size' => strlen($css)]
 		);
@@ -80,7 +80,7 @@ class OverridesImportExcludedTokenTest extends TestCase {
 		);
 
 		$written = [];
-		$overrides = $this->createMock(originalClassName: CustomOverridesService::class);
+		$overrides = $this->createMock(type: CustomOverridesService::class);
 		$overrides->method('write')->willReturnCallback(
 			static function (array $tokens, ?string $tokenSet = null) use (&$written): void {
 				$written = $tokens;
@@ -93,11 +93,11 @@ class OverridesImportExcludedTokenTest extends TestCase {
 			writes: new OverridesWrites(
 				overridesService: $overrides,
 				cssParser: new CssParserService(),
-				auditService: $this->createMock(originalClassName: ThemingAuditService::class)
+				auditService: $this->createMock(type: ThemingAuditService::class)
 			),
 			themingSync: new OverridesThemingSync(
-				config: $this->createMock(originalClassName: IConfig::class),
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				config: $this->createMock(type: IConfig::class),
+				themingService: $this->createMock(type: ThemingService::class)
 			)
 		);
 		$response = $controller->importOverrides();
@@ -118,4 +118,20 @@ class OverridesImportExcludedTokenTest extends TestCase {
 		$this->assertSame(expected: 1, actual: $result['data']['imported']);
 		$this->assertSame(expected: 0, actual: $result['data']['skipped']);
 	}//end testAFormerlyExcludedTokenIsWrittenAndCounted()
+
+	/**
+	 * An excluded icon token is rejected and counted as skipped, a known colour beside it is written.
+	 *
+	 * @spec openspec/specs/token-import-export/spec.md#scenario-file-contains-excluded-tokens
+	 *
+	 * @return void
+	 */
+	public function testAnExcludedIconTokenIsSkippedAndCounted(): void {
+		$result = $this->import(css: ":root {\n  --icon-download-dark: url(x.svg);\n  --color-primary: #aa0000;\n}\n");
+
+		$this->assertSame(expected: 200, actual: $result['status']);
+		$this->assertSame(expected: ['--color-primary' => '#aa0000'], actual: $result['written']);
+		$this->assertSame(expected: 1, actual: $result['data']['imported']);
+		$this->assertSame(expected: 1, actual: $result['data']['skipped']);
+	}//end testAnExcludedIconTokenIsSkippedAndCounted()
 }//end class

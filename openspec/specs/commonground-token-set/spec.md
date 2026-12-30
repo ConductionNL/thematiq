@@ -22,6 +22,7 @@ colour. The radius scale MUST be 6px for controls and 12px for containers, the p
 colour #143462, background colour #F5F7FA (the workspace), a logo, a dark logo and a favicon.
 
 #### Scenario: The manifest matches the file
+@e2e tests/e2e/spec-coverage/commonground-token-set.spec.ts
 - GIVEN the shipped `commonground` entry and `css/tokens/commonground.css`
 - WHEN the primary and the background colour are compared
 - THEN the manifest's primary MUST equal `--nldesign-color-primary`
@@ -49,6 +50,7 @@ administrator's stored choice MUST win.
 - THEN it MUST be stripe on, edge `top`, 264px, `rail`, and nothing else
 
 #### Scenario: The seam on the page
+@e2e tests/e2e/spec-coverage/commonground-token-set.spec.ts
 - GIVEN an instance with the `commonground` set active
 - WHEN a signed-in page is drawn
 - THEN the bar MUST be navy #143462 with white text on it
@@ -77,6 +79,7 @@ reach 3:1 against a card. The figures the token file header states MUST be the m
 - THEN it MUST equal the stated figure, rounded to two places
 
 #### Scenario: The selected entry on the page
+@e2e tests/e2e/spec-coverage/commonground-token-set.spec.ts
 - GIVEN an instance with the `commonground` set active
 - WHEN the Files navigation is drawn
 - THEN the entry you are on MUST carry the navy label on the light blue, at least 4.5:1
@@ -121,6 +124,7 @@ use for commonground.nu was confirmed by Ruben van der Linde on 12 December 2026
 otherwise. The licence table in the docs MUST list the set.
 
 #### Scenario: The licence gate lists Common Ground
+@e2e tests/e2e/spec-coverage/commonground-token-set.spec.ts
 - GIVEN the admin theming page
 - WHEN the licence gate is drawn
 - THEN it MUST list `Common Ground` as a restricted set
@@ -130,6 +134,7 @@ The set MUST name Nunito Sans first, and `css/fonts.css` and `css/systems/nldesi
 serve it in 400, 600, 700 and 800 from the app's own files under the SIL Open Font License.
 
 #### Scenario: The weights are served
+@e2e tests/e2e/spec-coverage/commonground-token-set.spec.ts
 - GIVEN `css/fonts.css`
 - WHEN its Nunito Sans faces are read
 - THEN the weights MUST be 400, 600, 700 and 800 and each file MUST exist
