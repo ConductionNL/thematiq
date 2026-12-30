@@ -311,6 +311,7 @@ The `Current` and `Proposed` preview images MUST be constrained to their preview
 fill the dialog.
 
 #### Scenario: A wide wordmark stays inside its preview box
+@e2e exclude covered by tests/Unit/ThemingSyncPreviewLogoSheetTest.php::testAWideWordmarkIsCappedInWidthAndHeight and tests/Unit/ThemingSyncPreviewLogoSheetTest.php::testTheLogoKeepsItsAspectRatio (phpunit), which read css/admin.css: the preview logo is capped at 70% of its box wide and 56px high, with automatic width and height and object-fit contain, so a 1369 by 436 viewBox cannot fill the dialog
 - GIVEN the current logo is an SVG with a 1369 by 436 viewBox
 - WHEN the sync dialog shows it as `Current`
 - THEN the image MUST be no taller than its box and no wider than 70% of it
