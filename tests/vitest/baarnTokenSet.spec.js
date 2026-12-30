@@ -601,7 +601,8 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 	})
 
 	it('sets entries at 34px in 14px medium and the button at regular weight', () => {
-		expect(rule('.app-navigation-entry-link {')).toMatch(/font-weight:\s*500;/)
+		// The entry weight is the light layout's --thematiq-nav-font-weight token.
+		expect(OVERRIDES).toMatch(/--thematiq-nav-font-weight:\s*500;/)
 		expect(OVERRIDES).toMatch(/--thematiq-nav-name-font-size:\s*14px;/)
 		expect(OVERRIDES).not.toMatch(/--thematiq-nav-name-row/)
 		expect(rule('.button-vue {\n\tfont-size: 15px')).toMatch(
