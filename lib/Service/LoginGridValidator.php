@@ -264,10 +264,12 @@ final class LoginGridValidator {
 		foreach ($values as $name => $value) {
 			$here = self::childPath(path: $path, name: $name);
 			$rule = self::ruleFor(name: $name, key: $key);
-			$found = (is_array($value) === true)
-				? self::valueErrors(values: $value, path: $here, key: $rule)
-				: self::leafErrors(value: $value, path: $here, rule: $rule);
-			$errors = array_merge($errors, $found);
+			if (is_array($value) === true) {
+				$errors = array_merge($errors, self::valueErrors(values: $value, path: $here, key: $rule));
+				continue;
+			}
+
+			$errors = array_merge($errors, self::leafErrors(value: $value, path: $here, rule: $rule));
 		}
 
 		return $errors;
@@ -285,7 +287,10 @@ final class LoginGridValidator {
 	private static function leafErrors(mixed $value, string $path, string $rule): array {
 		$reason = self::leafError(value: $value, rule: $rule);
 
-		return ($reason === null) ? [] : [['path' => $path, 'reason' => $reason]];
+		return array_map(
+			static fn (string $refusal): array => ['path' => $path, 'reason' => $refusal],
+			array_values(array_filter([$reason], static fn ($refusal): bool => $refusal !== null))
+		);
 	}//end leafErrors()
 
 	/**
