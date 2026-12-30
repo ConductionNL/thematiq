@@ -105,6 +105,8 @@ class LoginCopyService {
 		'sso_icon',
 		'username_label',
 		'password_label',
+		'password_toggle_label',
+		'password_toggle_hide_label',
 		'remember_label',
 		'remember_default',
 		'submit_label',

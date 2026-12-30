@@ -576,3 +576,57 @@ describe('the brand caption beside the guest logo (login-brand-caption)', () => 
 		).toBe(false)
 	})
 })
+
+describe('the password show/hide button name', () => {
+	afterEach(() => {
+		document.body.innerHTML = ''
+		delete global.OCP
+	})
+
+	function togglePage() {
+		page()
+		document
+			.querySelector('.login-form fieldset')
+			.insertAdjacentHTML(
+				'beforeend',
+				'<input id="password" type="password">'
+					+ '<button type="button" class="input-field__trailing-button" aria-label="Show password"></button>',
+			)
+		const button = document.querySelector('.input-field__trailing-button')
+		const input = document.querySelector('#password')
+		// Like NcPasswordField: flips the type and rewrites its own name.
+		button.addEventListener('click', () => {
+			input.type = input.type === 'password' ? 'text' : 'password'
+			button.setAttribute(
+				'aria-label',
+				input.type === 'text' ? 'Hide password' : 'Show password',
+			)
+		})
+		return { button, input }
+	}
+
+	it("carries the board's words and keeps them after a toggle", async () => {
+		const { button } = togglePage()
+		installState({
+			passwordToggleLabel: 'Toon wachtwoord',
+			passwordToggleHideLabel: 'Verberg wachtwoord',
+		})
+		await loadScript()
+		expect(button.getAttribute('aria-label')).toBe('Toon wachtwoord')
+
+		button.click()
+		await new Promise((resolve) => setTimeout(resolve, 5))
+		expect(button.getAttribute('aria-label')).toBe('Verberg wachtwoord')
+
+		button.click()
+		await new Promise((resolve) => setTimeout(resolve, 5))
+		expect(button.getAttribute('aria-label')).toBe('Toon wachtwoord')
+	})
+
+	it("leaves Nextcloud's own name when the set has no words for it", async () => {
+		const { button } = togglePage()
+		installState({ submitLabel: 'Inloggen' })
+		await loadScript()
+		expect(button.getAttribute('aria-label')).toBe('Show password')
+	})
+})

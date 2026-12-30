@@ -1341,6 +1341,14 @@
 				"nl": "Gebruikersnaam of e-mailadres",
 				"en": "Username or email address"
 			},
+			"password_toggle_label": {
+				"nl": "Toon wachtwoord",
+				"en": "Show password"
+			},
+			"password_toggle_hide_label": {
+				"nl": "Verberg wachtwoord",
+				"en": "Hide password"
+			},
 			"submit_label": {
 				"nl": "Inloggen",
 				"en": "Sign in"
