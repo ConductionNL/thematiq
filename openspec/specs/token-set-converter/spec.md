@@ -168,7 +168,7 @@ the manifest entry at the written file. Without this a converted theme can never
 Nextcloud logo, however complete its colours are.
 
 #### Scenario: An inline logo is decoded into an asset
-@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; proven by vitest and PHPUnit
+@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; PHPUnit tests/Unit/Service/TokenSetConverterLogoTest.php::testBase64SvgLogoIsDecodedAndNamedAfterTheSet asserts logoAsset path img/logos/custom-voorbeeld.svg with the decoded bytes and the --nldesign-logo-url file reference
 - GIVEN an input declaring a logo token whose value is `url("data:image/svg+xml;base64,…")`
 - WHEN the content is converted with asset name `custom-openwoo`
 - THEN the result MUST carry a `logoAsset` of `{path: "img/logos/custom-openwoo.svg", contents}`
@@ -178,7 +178,7 @@ Nextcloud logo, however complete its colours are.
 - AND the report MUST carry reason `logo-extracted`
 
 #### Scenario: The payload is not repeated across the theme's other logo slots
-@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; proven by vitest and PHPUnit
+@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; PHPUnit tests/Unit/Service/TokenSetConverterLogoTest.php::testIdenticalArtworkInOtherSlotsIsRecordedAsAnAlias asserts the navbar and footer slots become var(--nldesign-logo-url) and no data:image payload is emitted
 - GIVEN a theme declaring the same artwork on its header, navbar and footer logo tokens
 - WHEN the content is converted
 - THEN each remaining slot MUST be emitted as `var(--nldesign-logo-url)`
@@ -186,7 +186,7 @@ Nextcloud logo, however complete its colours are.
   visitor on the login page
 
 #### Scenario: A logo already stored as a file keeps its path
-@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; proven by vitest and PHPUnit
+@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; PHPUnit tests/Unit/Service/TokenSetConverterLogoTest.php::testAnExistingLocalLogoPathIsKeptWithoutWritingBytes asserts no logoAsset, theming.logo is the existing path and the css points at the same file
 - GIVEN an input declaring `--nldesign-logo-url: url('../../img/logos/openwoo.svg')`
 - WHEN the content is converted
 - THEN `theming.logo` MUST be `img/logos/openwoo.svg`
