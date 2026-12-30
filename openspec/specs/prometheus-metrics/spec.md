@@ -24,6 +24,7 @@ exemption and authentication are independent properties, and this requirement na
 previous "publicly accessible without CSRF" wording, which incorrectly conflated the two.
 
 #### Scenario: Metrics endpoint rejects unauthenticated requests
+@e2e exclude SecurityMiddleware is Nextcloud core, not drivable here; PHPUnit tests/Unit/Controller/MetricsControllerTest.php::testIndexHasNoPublicPageAttribute and testIndexHasNoNoAdminRequiredAttribute assert the two attributes the admin-only default depends on
 
 - GIVEN an anonymous (non-admin-authenticated) caller requests `GET /index.php/apps/thematiq/api/metrics`
 - WHEN the request reaches `MetricsController::index()`
@@ -33,6 +34,7 @@ previous "publicly accessible without CSRF" wording, which incorrectly conflated
   other metric value
 
 #### Scenario: Metrics endpoint serves an authenticated admin without a CSRF token
+@e2e exclude the header and the CSRF exemption are PHP-level; PHPUnit tests/Unit/Controller/MetricsControllerFamiliesTest.php::testResponseIsPrometheusTextFormat asserts the content type and tests/Unit/Controller/MetricsControllerTest.php::testIndexDeclaresNoCsrfRequired the exemption
 
 - GIVEN an authenticated admin session (or an admin app-password via HTTP Basic, as configured for
   a Prometheus scrape target)
@@ -41,6 +43,7 @@ previous "publicly accessible without CSRF" wording, which incorrectly conflated
 - AND the response MUST have content type `text/plain; version=0.0.4; charset=utf-8`
 
 #### Scenario: Metrics endpoint returns all metric families for an authenticated admin
+@e2e exclude the families are string output; PHPUnit tests/Unit/Controller/MetricsControllerFamiliesTest.php::testEveryFamilyHasHelpTypeAndASample asserts one HELP, one TYPE and a sample for each family
 
 - GIVEN an authenticated admin session
 - WHEN the metrics endpoint is called
@@ -49,6 +52,7 @@ previous "publicly accessible without CSRF" wording, which incorrectly conflated
 - AND each metric family MUST have at least one sample line
 
 #### Scenario: Route registration is unchanged
+@e2e exclude a route table is configuration, not a browser state; PHPUnit tests/Unit/Controller/MetricsControllerFamiliesTest.php::testMetricsRouteIsMappedToTheController asserts the GET route maps to metrics#index
 
 - GIVEN the app's routes configuration
 - WHEN routes are loaded from `appinfo/routes.php`
@@ -110,6 +114,7 @@ The app MUST expose an up gauge indicating overall application health.
 The app MUST expose the total number of available token sets as a gauge.
 
 #### Scenario: Token sets counted from filesystem
+@e2e exclude the count is a service call; PHPUnit tests/Unit/Controller/MetricsControllerFamiliesTest.php::testTokenSetTotalIsTheServiceCount asserts the gauge equals the service count
 - GIVEN `css/tokens/` holds N CSS files (52 shipped sets in October 2026, plus any uploaded custom set)
 - WHEN the token set metric is collected via `TokenSetService::getAvailableTokenSets()`
 - THEN `nldesign_token_sets_total` MUST be a gauge with value N
@@ -194,6 +199,7 @@ The app MUST expose the number of admin-defined custom CSS overrides as a gauge.
 The app MUST expose the total number of theming sync operations as a counter.
 
 #### Scenario: Theming syncs counter reported
+@e2e exclude the counter is string output; PHPUnit tests/Unit/Controller/MetricsControllerFamiliesTest.php::testThemingSyncsCounterIsReported and tests/Unit/Controller/MetricsControllerTest.php::testThemingSyncsCounterDefaultsToZeroAndIsCastToInt
 - GIVEN the admin has performed 3 theming sync operations
 - AND `IConfig::getAppValue('thematiq', 'theming_syncs_total', '0')` returns `'3'`
 - WHEN the sync metric is collected
@@ -206,6 +212,7 @@ The app MUST expose the total number of theming sync operations as a counter.
 - THEN `nldesign_theming_syncs_total` MUST be `0`
 
 #### Scenario: Theming syncs with HELP and TYPE
+@e2e exclude the lines are a string assertion; PHPUnit tests/Unit/Controller/MetricsControllerFamiliesTest.php::testThemingSyncsCounterIsReported and testHelpAndTypeLinesFollowTheExpositionFormat
 - GIVEN the metrics are generated
 - THEN the output MUST include:
   - `# HELP nldesign_theming_syncs_total Total theming sync operations`
@@ -269,6 +276,7 @@ The app MUST expose a public health check endpoint at `GET /api/health` for moni
 - THEN the response MUST be HTTP 200 with `status: "degraded"` and `checks.filesystem` starting with `failed`
 
 #### Scenario: Health endpoint is publicly accessible without CSRF
+@e2e exclude attributes are PHP-level; PHPUnit tests/Unit/Controller/MetricsControllerFamiliesTest.php::testHealthIndexIsPublicAndCsrfExempt asserts them
 - GIVEN a monitoring system calls the health endpoint
 - WHEN the request is made
 - THEN the `#[PublicPage]` + `#[NoCSRFRequired]` attributes on `HealthController::index()` MUST allow access without a session or CSRF token
@@ -281,6 +289,7 @@ The app MUST expose a public health check endpoint at `GET /api/health` for moni
 - AND `/api/health` MUST answer HTTP 200 with `status: "degraded"` and `checks.openregister: "unavailable"`
 
 #### Scenario: Route registration
+@e2e exclude a route table is configuration, not a browser state; PHPUnit tests/Unit/Controller/MetricsControllerFamiliesTest.php::testHealthRouteIsMappedToTheController asserts the GET route maps to health#index
 - GIVEN the app's routes configuration
 - WHEN routes are loaded from `appinfo/routes.php`
 - THEN a GET route for `/api/health` MUST be mapped to `health#index`
@@ -304,6 +313,7 @@ All metrics MUST strictly comply with the Prometheus text exposition format spec
 - AND each metric MUST have exactly one TYPE line
 
 #### Scenario: Label values properly escaped
+@e2e exclude label building is PHP string work; PHPUnit tests/Unit/Controller/MetricsControllerFamiliesTest.php::testLabelValuesNeedNoEscaping asserts the label output
 - GIVEN the label values the endpoint emits: the active token set id and three version strings
 - WHEN they are output
 - THEN they are written unescaped, so none of them MAY contain a double quote, a backslash or a newline
