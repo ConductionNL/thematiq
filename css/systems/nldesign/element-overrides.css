@@ -1418,6 +1418,31 @@ body:not(#body-login) #notifications .header-menu__wrapper {
  * The shell canon's 34px rows carry !important and its 14px labels load later,
  * so the rules carry :root. A set without the flag keeps the canon rows. */
 @container style(--thematiq-nav-footer-sized: 1) {
+	/* The settings foldout above those entries (`[data-testid='cn-nav-settings']`,
+	 * from baarn and zuiddrecht, 28 Dec 2026), drawn as one of them: one row
+	 * high, no border, the main text colour, and the list after it pulled up
+	 * under it as one list. `--thematiq-nav-settings-entry: 1` (component-scopes)
+	 * makes it flush and draws the label. The padding stays in each set's own
+	 * file, because this layer never forces a button's padding. */
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		[data-testid='cn-nav-settings']
+		> div
+		> .button-vue {
+		height: var(--thematiq-nav-footer-row, 40px) !important;
+		min-height: var(--thematiq-nav-footer-row, 40px);
+		border: 0 !important;
+		color: var(--color-main-text) !important;
+	}
+
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__footer-list--after-settings {
+		margin-top: -18px;
+	}
+
 	:root
 		:is(#content, #content-vue)
 		#app-navigation-vue
