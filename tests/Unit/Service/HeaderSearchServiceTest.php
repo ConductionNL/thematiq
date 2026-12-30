@@ -17,6 +17,9 @@ use OCA\Thematiq\Service\HeaderSearchService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IConfig;
+use OCP\IUser;
+use OCP\IUserSession;
+use OCP\L10N\IFactory;
 use OCP\TaskProcessing\IManager;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
@@ -57,6 +60,20 @@ class HeaderSearchServiceTest extends TestCase {
 	private IInitialState $initialState;
 
 	/**
+	 * The session double.
+	 *
+	 * @var IUserSession&Stub
+	 */
+	private IUserSession $userSession;
+
+	/**
+	 * The language factory double.
+	 *
+	 * @var IFactory&Stub
+	 */
+	private IFactory $l10nFactory;
+
+	/**
 	 * Build the doubles.
 	 *
 	 * @return void
@@ -66,6 +83,8 @@ class HeaderSearchServiceTest extends TestCase {
 		$this->taskTypes = [];
 		$this->taskProcessing = $this->createStub(IManager::class);
 		$this->initialState = $this->createStub(IInitialState::class);
+		$this->userSession = $this->createStub(IUserSession::class);
+		$this->l10nFactory = $this->createStub(IFactory::class);
 	}//end setUp()
 
 	/**
@@ -92,6 +111,8 @@ class HeaderSearchServiceTest extends TestCase {
 			appManager: $appManager,
 			initialState: $this->initialState,
 			logger: $this->createStub(LoggerInterface::class),
+			userSession: $this->userSession,
+			l10nFactory: $this->l10nFactory,
 		);
 	}//end service()
 
@@ -162,6 +183,8 @@ class HeaderSearchServiceTest extends TestCase {
 			appManager: $this->createStub(IAppManager::class),
 			initialState: $this->initialState,
 			logger: $this->createStub(LoggerInterface::class),
+			userSession: $this->userSession,
+			l10nFactory: $this->l10nFactory,
 		);
 
 		$this->assertFalse($service->askAvailable(userId: 'anna'));
@@ -252,4 +275,87 @@ class HeaderSearchServiceTest extends TestCase {
 		$this->values = [];
 		$this->assertFalse($service->provide(userId: 'anna', language: 'en'), 'off gets nothing');
 	}//end testStateIsProvidedOnlyForASignedInPersonWhilePanelIsOn()
+
+	/**
+	 * Injecting loads the script and stylesheet once for a signed-in person while the panel is on.
+	 *
+	 * @return void
+	 */
+	public function testInjectLoadsTheAssetsOnlyWhileOnForASignedInPerson(): void {
+		$user = $this->createStub(IUser::class);
+		$user->method('getUID')->willReturn('anna');
+		$this->userSession = $this->createStub(IUserSession::class);
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->l10nFactory = $this->createStub(IFactory::class);
+		$this->l10nFactory->method('findLanguage')->willReturn('nl');
+
+		$this->values = ['header_search' => 'yes'];
+		$on = $this->recordingService();
+		$on->inject();
+		$this->assertSame(1, $on->emitted);
+
+		$this->values = [];
+		$off = $this->recordingService();
+		$off->inject();
+		$this->assertSame(0, $off->emitted, 'off loads nothing');
+	}//end testInjectLoadsTheAssetsOnlyWhileOnForASignedInPerson()
+
+	/**
+	 * A guest, and a failure while rendering, load nothing and do not throw.
+	 *
+	 * @return void
+	 */
+	public function testInjectLoadsNothingForAGuestAndFailsOpen(): void {
+		$this->values = ['header_search' => 'yes'];
+		$this->userSession = $this->createStub(IUserSession::class);
+		$this->userSession->method('getUser')->willReturn(null);
+		$guest = $this->recordingService();
+		$guest->inject();
+		$this->assertSame(0, $guest->emitted);
+
+		$this->userSession = $this->createStub(IUserSession::class);
+		$this->userSession->method('getUser')->willThrowException(new RuntimeException('no session'));
+		$broken = $this->recordingService();
+		$broken->inject();
+		$this->assertSame(0, $broken->emitted);
+	}//end testInjectLoadsNothingForAGuestAndFailsOpen()
+
+	/**
+	 * A service that counts the asset loads instead of calling Nextcloud's page.
+	 *
+	 * @return object&HeaderSearchService The service with a public `emitted` counter.
+	 */
+	private function recordingService(): object {
+		$config = $this->createStub(IConfig::class);
+		$config->method('getAppValue')->willReturnCallback(
+			fn (string $app, string $key, string $default = ''): string => ($this->values[$key] ?? $default)
+		);
+
+		return new class (
+			$config,
+			$this->taskProcessing,
+			$this->createStub(IAppManager::class),
+			$this->initialState,
+			$this->createStub(LoggerInterface::class),
+			$this->userSession,
+			$this->l10nFactory,
+		) extends HeaderSearchService {
+
+			/**
+			 * How many times the assets were loaded.
+			 *
+			 * @var int
+			 */
+			public int $emitted = 0;
+
+			/**
+			 * Count instead of loading.
+			 *
+			 * @return void
+			 */
+			protected function emitAssets(): void {
+				$this->emitted++;
+			}//end emitAssets()
+		};
+	}//end recordingService()
 }//end class

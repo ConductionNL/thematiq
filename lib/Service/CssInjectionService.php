@@ -275,6 +275,7 @@ class CssInjectionService {
 		$this->runLayer(layer: 'header-user', work: fn () => $this->chrome->headerUser?->inject(tokenSet: $tokenSet, layoutOptions: $this->layoutOptions));
 		$this->runLayer(layer: 'app-menu', work: fn () => $this->chrome->appMenu?->inject(tokenSet: $tokenSet, layoutOptions: $this->layoutOptions));
 		$this->runLayer(layer: 'search-placeholder', work: fn () => $this->chrome->searchPlaceholder?->inject(appId: $appId));
+		$this->runLayer(layer: 'header-search', work: fn () => $this->chrome->headerSearch?->inject());
 		$this->runLayer(
 			layer: 'preview-banner',
 			work: fn () => $this->layers->previewBannerService->inject(tokenSet: $tokenSet, tokenSetMeta: $page['tokenSetMeta'])

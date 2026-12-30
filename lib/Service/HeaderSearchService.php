@@ -24,6 +24,9 @@ use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IConfig;
+use OCP\IUserSession;
+use OCP\L10N\IFactory;
+use OCP\Util;
 use OCP\TaskProcessing\IManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -65,6 +68,13 @@ class HeaderSearchService {
 	 * @var string
 	 */
 	public const STATE_KEY = 'thematiq-header-search';
+
+	/**
+	 * The script and stylesheet name of the panel (`js/header-search.js`, `css/header-search.css`).
+	 *
+	 * @var string
+	 */
+	public const ASSET = 'header-search';
 
 	/**
 	 * The task type Context Chat answers questions through.
@@ -113,6 +123,8 @@ class HeaderSearchService {
 	 * @param IAppManager $appManager Tells whether the Assistant app is enabled.
 	 * @param IInitialState $initialState The initial state channel.
 	 * @param LoggerInterface $logger Records a swallowed failure.
+	 * @param IUserSession $userSession The signed-in person of the page being rendered.
+	 * @param IFactory $l10nFactory Names the person's language.
 	 */
 	public function __construct(
 		private readonly IConfig $config,
@@ -120,6 +132,8 @@ class HeaderSearchService {
 		private readonly IAppManager $appManager,
 		private readonly IInitialState $initialState,
 		private readonly LoggerInterface $logger,
+		private readonly IUserSession $userSession,
+		private readonly IFactory $l10nFactory,
 	) {
 	}//end __construct()
 
@@ -244,6 +258,44 @@ class HeaderSearchService {
 		$this->initialState->provideInitialState(self::STATE_KEY, $this->state(userId: $userId, language: $language));
 		return true;
 	}//end provide()
+
+	/**
+	 * Provide the state and load the panel's script and stylesheet for the page
+	 * being rendered, only while the panel is on and a person is signed in.
+	 * Fails open: an error leaves Nextcloud's own search field.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 */
+	public function inject(): void {
+		try {
+			$user = $this->userSession->getUser();
+			$userId = null;
+			if ($user !== null) {
+				$userId = $user->getUID();
+			}
+
+			if ($this->provide(userId: $userId, language: $this->l10nFactory->findLanguage()) === true) {
+				$this->emitAssets();
+			}
+		} catch (Throwable $error) {
+			$this->logger->warning(
+				'thematiq: the search panel failed for this render; the field stays Nextcloud\'s own.',
+				['app' => AppIdentity::APP_ID, 'exception' => $error]
+			);
+		}
+	}//end inject()
+
+	/**
+	 * Load the panel's script and stylesheet.
+	 *
+	 * @return void
+	 */
+	protected function emitAssets(): void {
+		Util::addScript(application: AppIdentity::APP_ID, file: self::ASSET);
+		Util::addStyle(application: AppIdentity::APP_ID, file: self::ASSET);
+	}//end emitAssets()
 
 	/**
 	 * Whether an app config switch is on; off until the value is exactly `yes`.
