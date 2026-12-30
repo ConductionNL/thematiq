@@ -63,6 +63,7 @@ token-set CSS stack is injected; it MUST NOT alter the injection order, the cust
 layer, or the conditional stylesheets.
 
 #### Scenario: User in a mapped group gets the mapped set
+@e2e tests/e2e/spec-coverage/per-group-theming-live.spec.ts
 
 - GIVEN the mapping `[{gemeente-a → amsterdam}]` and user `anna` in group `gemeente-a`
 - WHEN `anna` loads any themed page
@@ -87,6 +88,7 @@ layer, or the conditional stylesheets.
 - AND a user matching only the dead entry MUST resolve to the instance default set
 
 #### Scenario: Unmapped user and anonymous pages get the instance default
+@e2e tests/e2e/spec-coverage/per-group-theming-live.spec.ts
 
 - GIVEN a non-empty mapping and user `carol` in no mapped group
 - WHEN `carol` loads a page, and separately the login page is rendered with no session
@@ -120,6 +122,7 @@ group set).
 - AND Nextcloud core theming MUST continue to reflect the instance default set
 
 #### Scenario: Limitation is stated in the admin UI
+@e2e tests/e2e/spec-coverage/per-group-theming-live.spec.ts
 
 - GIVEN the admin opens the group theming section
 - WHEN the section renders
@@ -160,6 +163,7 @@ staleness bound); mapping changes MUST take effect on the next request.
 - AND `IGroupManager` MUST NOT be queried
 
 #### Scenario: Saving the mapping takes effect immediately
+@e2e tests/e2e/spec-coverage/per-group-theming-live.spec.ts
 
 - GIVEN cached resolutions exist for several users
 - WHEN the admin saves a changed mapping (generation bump)
@@ -176,6 +180,7 @@ carry the `@AuthorizedAdminSetting(settings=OCA\Thematiq\Settings\Admin)` postur
 `#[NoAdminRequired]`, no `#[NoCSRFRequired]`.
 
 #### Scenario: Admin reads the current mapping
+@e2e tests/e2e/spec-coverage/per-group-theming-live.spec.ts
 
 - GIVEN a stored mapping
 - WHEN the admin GETs `/apps/nldesign/settings/group-theming`
