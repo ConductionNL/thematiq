@@ -486,7 +486,6 @@ core branding follow the instance default set, not the group set. Rendering an e
 - AND the rows MUST remain editable with no silent state reset
 
 #### Scenario: Reordering works with the keyboard alone
-@e2e exclude the panel is mounted in jsdom with the endpoints mocked; vitest tests/vitest/admin-group-theming.spec.js::reorders with the keyboard alone and keeps focus on the moved row's move-up button
 
 - GIVEN focus is on a row's move-up button
 - WHEN the admin activates it with Enter or Space
