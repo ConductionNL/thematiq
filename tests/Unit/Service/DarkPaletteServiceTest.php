@@ -830,6 +830,8 @@ class DarkPaletteServiceTest extends TestCase {
 	 * falling back to white; white on the lighter red a dark variant derives
 	 * from #d70d0d (#e72e2e) is 4.35:1, and so is near-black #111111.
 	 *
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-the-generator-picks-the-label-that-reads
+	 *
 	 * @return void
 	 */
 	public function testGenerateForSetGivesTheErrorLabelAReadableColour(): void {
@@ -1352,6 +1354,8 @@ class DarkPaletteServiceTest extends TestCase {
 	 * generated dark declarations pass every evaluable ContrastService pair
 	 * at its AA threshold — the verification-loop contract, exercised
 	 * against the actual worktree files (not synthetic fixtures).
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-derived-output-is-aa-clean-by-construction
 	 *
 	 * @param string $setId The shipped token set id.
 	 *
