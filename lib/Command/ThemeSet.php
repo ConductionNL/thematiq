@@ -80,13 +80,13 @@ class ThemeSet extends Command {
 	 * @spec openspec/specs/theme-cli/spec.md#requirement-core-theming-is-changed-only-on-request
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$target = (string)$input->getArgument('token-set');
+		$target = $input->getArgument('token-set');
 		if ($this->reportUnknown(target: $target, output: $output) === true) {
 			return Command::FAILURE;
 		}
 
 		$switch = new ThemeSwitch(from: $this->active->getActive(), to: $target);
-		if ((bool)$input->getOption('dry-run') === true) {
+		if ($input->getOption('dry-run') === true) {
 			return $this->preview(switch: $switch, output: $output);
 		}
 
@@ -205,17 +205,17 @@ class ThemeSet extends Command {
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-nextcloud-theme-step-keeps-nextclouds-theme-in-line-with-the-set-req-tqfs-008
 	 */
 	private function reportCore(InputInterface $input, OutputInterface $output): void {
-		if ((bool)$input->getOption('sync-core') === false && $this->active->nextcloudFollows() === true) {
+		if ($input->getOption('sync-core') === false && $this->active->nextcloudFollows() === true) {
 			$output->writeln('Nextcloud theming follows the set (core_theming_follows_set), so the set was applied to it too.');
 			return;
 		}
 
-		if ((bool)$input->getOption('sync-core') === false) {
+		if ($input->getOption('sync-core') === false) {
 			$output->writeln('Nextcloud theming is unchanged. Pass --sync-core to apply the set\'s colours and logo.');
 			return;
 		}
 
-		$this->syncCore(target: (string)$input->getArgument('token-set'), output: $output);
+		$this->syncCore(target: $input->getArgument('token-set'), output: $output);
 	}//end reportCore()
 
 	/**

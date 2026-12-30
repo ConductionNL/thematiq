@@ -29,6 +29,7 @@ visual seam against the surrounding La Suite apps.
 @e2e exclude covered in part by tests/Unit/LasuiteDesignStackTest.php::testLasuiteDesignSystemResolvesFiveStylesheetsInOrder and ::testDeclaredStylesheetsHaveBackingFiles (phpunit: DesignSystemService resolves the five stylesheets in the declared order, each backed by a file). That injectThemeCSS hands them to addStyle in that order, with tokens/lasuite and custom-overrides after them, is not asserted
 
 #### Scenario: Deactivating lasuite leaves no residue
+@e2e tests/e2e/spec-coverage/lasuite-stack.spec.ts
 
 - GIVEN the admin switches from the `lasuite` set to any other set
 - WHEN the next page renders
@@ -64,6 +65,7 @@ activation is what is forbidden.
 @e2e exclude covered by tests/Unit/LasuiteDesignStackTest.php::testFontsDirectoryCarriesOflLicenceAndExpectedWeights, ::testMarianneAssetsAreScopedToTheGatedDirectoryAndStylesheet, ::testNoUrlSourceForMarianneOutsideTheGatedStylesheet and ::testFontsLayerNeverUrlSourcesMarianne (phpunit)
 
 #### Scenario: Marianne renders when the gate is on
+@e2e tests/e2e/spec-coverage/lasuite-stack.spec.ts
 
 - GIVEN the `lasuite` system is active AND an admin has enabled `marianne_enabled`
 - WHEN the font stack resolves
@@ -165,6 +167,7 @@ heights, nav-item font sizes, and list/detail pane counts are unaffected by this
 are Nextcloud component metrics and information architecture, not design-system theming.
 
 #### Scenario: Controls carry La Suite radii
+@e2e tests/e2e/spec-coverage/lasuite-stack-chrome.spec.ts
 
 - GIVEN the lasuite system is active
 - WHEN a primary button renders
@@ -180,6 +183,7 @@ are Nextcloud component metrics and information architecture, not design-system 
 @e2e exclude covered by tests/Unit/LasuiteDesignStackTest.php::testElementOverridesLeaveIconFontsTheirOwnFace (phpunit: no rule of element-overrides.css that sets the font has a universal selector or an !important font-family)
 
 #### Scenario: Header sits flush against content with no visible chrome
+@e2e tests/e2e/spec-coverage/lasuite-stack-chrome.spec.ts
 
 - GIVEN the lasuite system is active
 - WHEN `#header` and `#content-vue` render
@@ -200,6 +204,7 @@ are Nextcloud component metrics and information architecture, not design-system 
   box-shadow
 
 #### Scenario: Shell and sidebar render full-bleed
+@e2e tests/e2e/spec-coverage/lasuite-stack-chrome.spec.ts
 
 - GIVEN the lasuite system is active
 - WHEN `#content-vue` and the sidebar render
@@ -266,6 +271,7 @@ tokens (plus the short aliases the bridge reads) — and MUST load immediately a
 `scripts/generate-lasuite-tokens.mjs` and MUST NOT be included in the `cunningham` (blue-base) bundle.
 
 #### Scenario: Violet override wins the cascade for lasuite
+@e2e tests/e2e/spec-coverage/lasuite-bridge-cascade.spec.ts
 
 - GIVEN the `lasuite` bundle is active
 - WHEN `--color-primary` and `--lasuite--globals--colors--brand-600` are resolved on a page
