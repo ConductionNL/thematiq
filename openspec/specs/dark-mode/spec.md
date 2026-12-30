@@ -103,6 +103,7 @@ variant declares its own label at 7:1.
 @e2e exclude computed over the shipped stylesheets: no shipped page shows an error chip on demand; proven by tests/vitest/errorLabelContrast.spec.js (both labels resolved through each shipped set's real cascade, light and both dark scopes), tests/Unit/Service/ShippedDarkContrastTest.php (testTheErrorLabelReadsOnTheErrorFill) and tests/Unit/Service/DarkPaletteServiceTest.php (testGenerateForSetGivesTheErrorLabelAReadableColour, testGenerateForSetKeepsAReadableHandAuthoredErrorLabel).
 
 #### Scenario: The error chip label reads in light and dark
+@e2e exclude covered by tests/vitest/errorLabelContrast.spec.js (vitest: "reaches 4.5:1 for every shipped set in the ${envName}" runs for the light theme, the system dark preference and the explicit dark theme, for the chip and the button label) and tests/Unit/Service/ShippedDarkContrastTest.php::testTheErrorLabelReadsOnTheErrorFill (phpunit)
 
 - GIVEN any shipped token set and its dark variant
 - WHEN its stylesheets resolve in the light theme, under a dark system preference, and under an
