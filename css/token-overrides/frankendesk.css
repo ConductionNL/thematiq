@@ -154,6 +154,8 @@
 	--thematiq-launchpad-column-pad: 24px;
 	--thematiq-launchpad-item-margin: 8px;
 	--thematiq-nav-entry-fixed: 1;
+	/* Regular links, square row wrappers, rows 2px apart (board Sidebar). */
+	--thematiq-nav-entry-plain: 1;
 	--thematiq-nav-entry-height: 40px;
 	--thematiq-nav-inset: 12px;
 	--thematiq-nav-font-size: 15px;
@@ -738,11 +740,8 @@
 /* The light workplace layout pins rows at 34px and 14px with !important
  * (workplace-layout.css); `:root` and !important make the board's 40px and
  * 15px win for this set. */
-/* The board's 12px in, 12px gap (words 44px in) are the nav tokens above. */
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
-	font-weight: 400;
-}
-
+/* The board's 12px in, 12px gap (words 44px in) are the nav tokens above;
+ * the regular weight is --thematiq-nav-entry-plain. */
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
 	padding: 0;
 	font-size: 15px !important;
@@ -787,12 +786,6 @@
 	--thematiq-nav-caption-tracking: 0.04em;
 
 	padding-inline: 10px 0 !important;
-}
-
-/* The row's wrapper carries the square corners too, so the soft fill of the
- * current row and the hover grey end square. */
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-wrapper {
-	border-radius: 0 !important;
 }
 
 /* The create button at the top: 40px, blue with white 15px medium words,
@@ -850,17 +843,9 @@
 	background: var(--frankendesk-workplace-band);
 }
 
-/* The navigation's rhythm as board Sidebar draws it: rows 2px apart (the
- * light workplace layout sets 1px) and a caption 22px under the group above
- * it (the layout sets 18px); a caption that opens the list keeps no gap. */
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-entry-wrapper
-	+ .app-navigation-entry-wrapper {
-	margin-top: 2px;
-}
-
+/* The navigation's rhythm as board Sidebar draws it: rows 2px apart
+ * (--thematiq-nav-entry-plain) and a caption 22px under the group above it
+ * (the layout sets 18px); a caption that opens the list keeps no gap. */
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
 	margin-top: 22px;
 }

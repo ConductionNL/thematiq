@@ -71,6 +71,7 @@
 	--thematiq-launchpad-item-margin: 10px;
 	--thematiq-nav-entry-fixed: 1;
 	--thematiq-nav-entry-square: 1;
+	--thematiq-nav-entry-plain: 1;
 	--thematiq-nav-primary-inset: 1;
 	--thematiq-nav-primary-pad: 20px 14px 0;
 	--thematiq-nav-entry-height: 54px;
@@ -987,22 +988,6 @@ html {
 	:is(.app-navigation__list, .cn-app-nav__footer-list) {
 	gap: 0 !important;
 	padding: 22px 14px 8px !important;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-entry-wrapper
-	+ .app-navigation-entry-wrapper {
-	margin-top: 2px;
-}
-
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-wrapper {
-	border-radius: 0 !important;
-}
-
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
-	font-weight: 400;
 }
 
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
