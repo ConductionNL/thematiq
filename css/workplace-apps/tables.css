@@ -947,10 +947,19 @@
 }
 
 .modal-mask[data-cy='editRowModal'] .notecard--error {
-	border-left: 3px solid var(--tl-error-edge);
+	position: relative;
 	border-radius: 6px;
 	background: var(--tl-error-ground);
 	font-size: 14px;
+}
+
+.modal-mask[data-cy='editRowModal'] .notecard--error::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: 6px;
+	border-inline-start: 3px solid var(--tl-error-edge);
+	pointer-events: none;
 }
 
 .modal-mask[data-cy='editRowModal'] .fix-col-4.space-T.justify-between {

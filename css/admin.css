@@ -1775,16 +1775,25 @@
 	margin-top: 2px;
 }
 .nl-mini__note {
+	position: relative;
 	display: flex;
 	align-items: center;
 	gap: 4px;
 	padding: 4px 5px;
-	border-inline-start: 2px solid var(--nl-note-icon);
 	border-radius: var(
 		--nldesign-component-notecard-border-radius,
 		var(--border-radius, 3px)
 	);
 	background: var(--nl-note-fill);
+}
+
+.nl-mini__note::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--nldesign-component-notecard-border-radius, var(--border-radius, 3px));
+	border-inline-start: 2px solid var(--nl-note-icon);
+	pointer-events: none;
 }
 .nl-mini__note-icon {
 	width: 6px;
@@ -1867,15 +1876,24 @@
 	width: 70px;
 }
 .nl-mini__toast {
+	position: relative;
 	display: block;
 	padding: 4px 5px;
-	border-inline-start: 2px solid var(--nl-toast-stripe);
 	border-radius: var(
 		--nldesign-component-toast-border-radius,
 		var(--border-radius, 3px)
 	);
 	background: var(--nl-toast-fill);
 	box-shadow: 0 0 4px rgba(0, 0, 0, 0.2);
+}
+
+.nl-mini__toast::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--nldesign-component-toast-border-radius, var(--border-radius, 3px));
+	border-inline-start: 2px solid var(--nl-toast-stripe);
+	pointer-events: none;
 }
 .nl-mini__toast-text {
 	display: block;
