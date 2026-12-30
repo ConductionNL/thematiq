@@ -70,31 +70,60 @@ class HeaderSearchController extends Controller {
 	}//end settings()
 
 	/**
-	 * Save the switches and the suggested questions.
+	 * Save the switches and the suggested questions from the request body.
 	 *
-	 * @param bool $enabled Whether the search panel is on.
-	 * @param bool $ask Whether Ask AI is offered.
-	 * @param array<string, mixed> $suggestions The questions per language code.
+	 * The body carries `enabled`, `ask` (booleans) and `suggestions` (questions per language code).
+	 * They are read from the request, not bound as parameters, to keep the signature small.
 	 *
 	 * @return JSONResponse The saved settings, or 422 with the reason.
 	 *
 	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) - the toggle values from the form.
 	 */
 	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
-	public function save(bool $enabled = false, bool $ask = false, array $suggestions = []): JSONResponse {
+	public function save(): JSONResponse {
+		$form = $this->form();
 		try {
-			$settings = $this->search->save(enabled: $enabled, ask: $ask, suggestions: $suggestions, adminId: $this->adminId());
-		} catch (InvalidArgumentException) {
-			return new JSONResponse(
-				['error' => $this->l10n->t('Install Context Chat and an AI provider to offer Ask AI.')],
-				Http::STATUS_UNPROCESSABLE_ENTITY
+			$settings = $this->search->save(
+				enabled: $form['enabled'],
+				ask: $form['ask'],
+				suggestions: $form['suggestions'],
+				adminId: $this->adminId()
 			);
+		} catch (InvalidArgumentException) {
+			return $this->refused();
 		}
 
 		return new JSONResponse($settings);
 	}//end save()
+
+	/**
+	 * The save form from the request, with the switches as booleans.
+	 *
+	 * @return array{enabled: bool, ask: bool, suggestions: array<string, mixed>} The form.
+	 */
+	private function form(): array {
+		$body = $this->request->getParams();
+
+		$suggestions = ($body['suggestions'] ?? []);
+
+		return [
+			'enabled' => filter_var(value: ($body['enabled'] ?? false), filter: FILTER_VALIDATE_BOOLEAN),
+			'ask' => filter_var(value: ($body['ask'] ?? false), filter: FILTER_VALIDATE_BOOLEAN),
+			'suggestions' => (array) $suggestions,
+		];
+	}//end form()
+
+	/**
+	 * The 422 answer for a save that turned Ask AI on without a provider.
+	 *
+	 * @return JSONResponse The refusal with its reason.
+	 */
+	private function refused(): JSONResponse {
+		return new JSONResponse(
+			['error' => $this->l10n->t('Install Context Chat and an AI provider to offer Ask AI.')],
+			Http::STATUS_UNPROCESSABLE_ENTITY
+		);
+	}//end refused()
 
 	/**
 	 * The signed-in administrator's id.

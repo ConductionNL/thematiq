@@ -32,10 +32,13 @@ class HeaderSearchControllerTest extends TestCase {
 	 * Build the controller over a service double and a signed-in administrator.
 	 *
 	 * @param HeaderSearchService $service The service double.
+	 * @param array<string, mixed> $form The request body of a save.
 	 *
 	 * @return HeaderSearchController The controller.
 	 */
-	private function controller(HeaderSearchService $service): HeaderSearchController {
+	private function controller(HeaderSearchService $service, array $form = []): HeaderSearchController {
+		$request = $this->createStub(IRequest::class);
+		$request->method('getParams')->willReturn($form);
 		$admin = $this->createStub(IUser::class);
 		$admin->method('getUID')->willReturn('admin');
 		$session = $this->createStub(IUserSession::class);
@@ -45,7 +48,7 @@ class HeaderSearchControllerTest extends TestCase {
 
 		return new HeaderSearchController(
 			appName: 'thematiq',
-			request: $this->createStub(IRequest::class),
+			request: $request,
 			search: $service,
 			userSession: $session,
 			l10n: $l10n,
@@ -77,7 +80,7 @@ class HeaderSearchControllerTest extends TestCase {
 		$service = $this->createStub(HeaderSearchService::class);
 		$service->method('save')->willThrowException(new InvalidArgumentException('no', HeaderSearchService::ERROR_ASK_UNAVAILABLE));
 
-		$response = $this->controller(service: $service)->save(enabled: true, ask: true, suggestions: []);
+		$response = $this->controller(service: $service, form: ['enabled' => true, 'ask' => true, 'suggestions' => []])->save();
 
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
 		$this->assertSame('Install Context Chat and an AI provider to offer Ask AI.', $response->getData()['error']);
@@ -93,7 +96,7 @@ class HeaderSearchControllerTest extends TestCase {
 		$service = $this->createMock(HeaderSearchService::class);
 		$service->expects($this->once())->method('save')->with(true, false, ['en' => ['Q']], 'admin')->willReturn($saved);
 
-		$response = $this->controller(service: $service)->save(enabled: true, ask: false, suggestions: ['en' => ['Q']]);
+		$response = $this->controller(service: $service, form: ['enabled' => 'true', 'ask' => false, 'suggestions' => ['en' => ['Q']]])->save();
 
 		$this->assertSame($saved, $response->getData());
 	}//end testASaveAnswersTheSavedSettings()
