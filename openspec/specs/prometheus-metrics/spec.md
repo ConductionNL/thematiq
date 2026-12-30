@@ -55,6 +55,8 @@ previous "publicly accessible without CSRF" wording, which incorrectly conflated
 - THEN a GET route for `/api/metrics` MUST still be mapped to `metrics#index` (only the
   controller method's auth attributes change, not the route)
 
+@e2e exclude a scrape needs an admin session and a Prometheus text body, neither of which a browser DOM shows; proven by tests/Unit/Controller/MetricsControllerTest.php (testIndexHasNoPublicPageAttribute and testIndexHasNoNoAdminRequiredAttribute for the admin-only posture, testIndexDeclaresNoCsrfRequired for the missing CSRF token, testIndexAnswersInThePrometheusTextFormat for the content type, testEveryFamilyHasOneHelpOneTypeAndASample for the metric families, testTheMetricsRouteIsStillMappedToIndex for the route) (PHPUnit).
+
 ### Requirement: Application Info Metric
 The app MUST expose an info gauge with version labels for identification.
 

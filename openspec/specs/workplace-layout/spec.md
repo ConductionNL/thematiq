@@ -13,11 +13,13 @@ set's `layout` block MAY name it; with nothing stored the set's value applies, a
 none resolves to `default`. The configuration bundle MUST carry it as `config.layoutOptions.headerStyle`.
 
 #### Scenario: Zuiddrecht wears the workplace bar
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testZuiddrechtWearsTheWorkplaceBarWithNothingStored (phpunit)
 - GIVEN no stored choice and the active set `zuiddrecht`
 - WHEN the stylesheets are resolved
 - THEN `header-workplace` MUST be among them, after `workplace-layout`
 
 #### Scenario: The workplace bar needs the light layout
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testTheWorkplaceHeaderNeedsTheLightLayout (phpunit)
 - GIVEN the header style `workplace`
 - WHEN the workplace layout resolves to `default`
 - THEN `header-workplace` MUST NOT be emitted
@@ -151,6 +153,7 @@ with. A set without the block MUST resolve to `default` and to no stripe. A stor
 always win over the set.
 
 #### Scenario: Zuiddrecht wears the light layout
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testZuiddrechtWearsTheLightLayoutAndTheStripe (phpunit)
 - GIVEN no stored choice and the active set `zuiddrecht`
 - WHEN the layout is resolved
 - THEN it MUST be `light`
@@ -162,6 +165,7 @@ always win over the set.
 - THEN the layout MUST be `default` and the stripe MUST be off
 
 #### Scenario: The administrator switches it off
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testAStoredChoiceWinsOverTheSet (phpunit)
 - GIVEN the stored choice `default` and the active set `zuiddrecht`
 - WHEN the layout is resolved
 - THEN it MUST be `default`
@@ -174,6 +178,7 @@ and its top bar rule MUST leave the login page alone. The stylesheet MUST write 
 every colour MUST come from a Nextcloud scheme variable or a token.
 
 #### Scenario: The default layout loads nothing
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testLayoutStylesheetsAreAbsentByDefault (phpunit)
 - GIVEN the resolved layout `default`
 - WHEN a page is rendered
 - THEN `workplace-layout` MUST NOT be emitted
@@ -1025,21 +1030,25 @@ signed-in person's unread notifications on the bell; every other set MUST keep t
 page MUST NOT ask the notifications API for it.
 
 #### Scenario: KVK with three unread notifications
+@e2e tests/e2e/spec-coverage/workplace-bell-count.spec.ts
 - GIVEN the kvk set and a person with three unread notifications
 - WHEN any page is drawn
 - THEN the bell's button MUST carry `data-thematiq-bell-count="3"`
 - AND the badge MUST show "3" in 11px bold white figures on the unread red, at least 18px wide
 
 #### Scenario: More than 99
+@e2e tests/e2e/spec-coverage/workplace-bell-count.spec.ts
 - GIVEN 120 unread notifications
 - THEN the badge MUST show "99+"
 
 #### Scenario: Another set
+@e2e tests/e2e/spec-coverage/workplace-bell-count.spec.ts
 - GIVEN the zuiddrecht set
 - WHEN any page is drawn
 - THEN no request for the number MUST be made and the bell MUST keep its dot
 
 #### Scenario: The dot goes
+@e2e tests/e2e/spec-coverage/workplace-bell-count.spec.ts
 - GIVEN the badge shows a number
 - WHEN the notifications app drops its dot (everything read)
 - THEN the number MUST be removed
@@ -1052,11 +1061,13 @@ the set's error red (`--nldesign-color-error`), and a count's figures MUST use
 red for the token; no set MUST paint the mark in its accent or badge colour.
 
 #### Scenario: A set without a count
+@e2e tests/e2e/spec-coverage/workplace-bell-count.spec.ts
 - GIVEN the vaartveld set and a person with an unread notification
 - WHEN any page is drawn
 - THEN Nextcloud's dot on the bell MUST be filled with #B30000
 
 #### Scenario: A set with a count
+@e2e tests/e2e/spec-coverage/workplace-bell-count.spec.ts
 - GIVEN the kvk set and a person with two unread notifications
 - WHEN any page is drawn
 - THEN the badge MUST show "2" in white on #d70d0d
