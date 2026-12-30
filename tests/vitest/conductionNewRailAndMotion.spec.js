@@ -292,6 +292,58 @@ describe('conduction-new selected navigation row', () => {
 	})
 })
 
+describe('conduction-new navigation labels', () => {
+	it('draws every row as the menu in OpenProject: 15px, regular, cobalt-900', () => {
+		expect(tokens['--thematiq-nav-font-size']).toBe('15px')
+		for (const token of [
+			'--thematiq-nav-font-weight',
+			'--thematiq-nav-active-weight',
+			'--thematiq-navigation-rail-weight',
+		]) {
+			expect(tokens[token], token).toBe('400')
+		}
+		expect(
+			tokenValue(
+				'css/tokens/conduction-new.css',
+				'--nldesign-component-navigation-color',
+			),
+		).toEqual(['var(--c-cobalt-900)'])
+	})
+
+	it('gives the rows an app draws itself the same label', () => {
+		expect(tokens['--thematiq-nav-label-uniform']).toBe('1')
+		const label = {}
+		postcss
+			.parse(read('css/systems/nldesign/element-overrides.css'))
+			.walkAtRules('container', (at) => {
+				if (at.params.includes('--thematiq-nav-label-uniform: 1')) {
+					at.walkRules((rule) => {
+						label.selector = flat(rule.selector)
+						rule.walkDecls((d) => {
+							label[d.prop] = [d.value, d.important === true]
+						})
+					})
+				}
+			})
+		for (const row of [
+			'.app-navigation-entry__name',
+			'.left-sidebar-button__text',
+			'.button-vue--tertiary .button-vue__text',
+		]) {
+			expect(label.selector).toContain(row)
+		}
+		expect(label['font-size']).toEqual([
+			'var(--thematiq-nav-font-size, 14px)',
+			false,
+		])
+		expect(label['font-weight']).toEqual([
+			'var(--thematiq-nav-font-weight, 400)',
+			true,
+		])
+		expect(label.color).toEqual(['var(--color-main-text)', true])
+	})
+})
+
 describe('conduction-new motion tokens', () => {
 	const reduced = declsFor(
 		(s) => s === ':root',

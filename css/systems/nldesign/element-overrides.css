@@ -1403,6 +1403,28 @@ body:not(#body-login) #notifications .header-menu__wrapper {
 	}
 }
 
+/* NAVIGATION LABELS: `--thematiq-nav-label-uniform: 1` (30 Dec 2026, from
+ * conduction-new). One label for every row of the app navigation, in
+ * --thematiq-nav-font-size and --thematiq-nav-font-weight: Files draws its open
+ * row bold, Tasks and Talk have an ink of their own, and an app's settings
+ * button is no entry. In this scope --color-main-text is the set's navigation
+ * colour. `:not(#x)` lifts the rule over the app sheets.
+ * tests/vitest/conductionNewRailAndMotion.spec.js holds it. */
+@container style(--thematiq-nav-label-uniform: 1) {
+	body:not(#x)
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		:is(
+			.app-navigation-entry__name,
+			.left-sidebar-button__text,
+			.button-vue--tertiary .button-vue__text
+		) {
+		font-size: var(--thematiq-nav-font-size, 14px);
+		font-weight: var(--thematiq-nav-font-weight, 400) !important;
+		color: var(--color-main-text) !important;
+	}
+}
+
 /* NAVIGATION CREATE BUTTON: `--thematiq-nav-new-sized: 1` (19 Dec 2026, from
  * conduction-new and baarn). The primary button at the top of the app
  * navigation comes in two markups: NcAppNavigationNew (`.app-navigation-new`)

@@ -173,8 +173,9 @@
 	--thematiq-nav-row: 40px;
 	--thematiq-nav-gap: 12px;
 	--thematiq-nav-font-size: 15px;
-	--thematiq-nav-font-weight: 500;
-	--thematiq-nav-active-weight: 700;
+	--thematiq-nav-font-weight: 400;
+	--thematiq-nav-active-weight: 400;
+	--thematiq-nav-label-uniform: 1;
 	--thematiq-nav-icon-color: var(--c-cobalt-400);
 	--thematiq-nav-locked: 1;
 	/* The boards (conduction/Shell, PqCustomer) draw no fold button: on a wide
@@ -209,7 +210,7 @@
 	);
 	--thematiq-navigation-rail-width: 3px;
 	--thematiq-navigation-rail-radius: 0;
-	--thematiq-navigation-rail-weight: 700;
+	--thematiq-navigation-rail-weight: 400;
 	--thematiq-navigation-rail-background: var(
 		--nldesign-component-navigation-active-background-color
 	);
@@ -800,8 +801,10 @@
 }
 
 /* Navigation entries (boards conduction/Shell and Sidebar): 40px rows with a
-   6px corner, 12px in from the column edge, 15px labels at 500, the selected
-   row round on its far side only. Every part is a shared rule driven by the
+   6px corner, 12px in from the column edge, the selected row round on its far
+   side only. The labels are those of the menu in OpenProject, so the menu
+   reads the same in every app: 15px at 400 in cobalt-900, the selected row
+   too; the icons keep cobalt-400. Every part is a shared rule driven by the
    tokens in :root: css/workplace-layout.css draws the rows, and
    --thematiq-nav-locked (css/systems/nldesign/element-overrides.css) adds the
    list inset and keeps row height and corner over nldesign's !important entry
