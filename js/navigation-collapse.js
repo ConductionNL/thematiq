@@ -1,12 +1,12 @@
 /**
- * Navigation: a person collapses the app navigation to a column of icons.
+ * Workplace header styles: a person collapses the app navigation to a column of icons.
  *
- * One button on the navigation folds it to a 68 px column of icons. The choice
- * is kept per browser, so the next app draws the column from its first frame,
- * and another tab follows through the `storage` event. The person's choice is
- * written on the root element as `data-thematiq-nav-collapsed`, which
- * css/navigation-collapse.css reads. A window narrower than 1024 px keeps
- * Nextcloud's own panel and toggle: no button shows and the attribute is off.
+ * The script puts one button on the inline end edge of every navigation that nc-vue's
+ * NcAppNavigation draws (`.app-navigation` with a child `#app-navigation-vue`), from 1024 px
+ * wide, also when the app draws that navigation later or again. The choice holds for every app
+ * (`localStorage` key `thematiq-navigation`), is on the root as
+ * `data-thematiq-navigation="collapsed"` before the app draws, and other tabs follow it. Without
+ * storage the choice holds for the page. The look is css/navigation-collapse.css.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -14,165 +14,252 @@
  * @spec openspec/changes/navigation-collapse/specs/workplace-layout/spec.md
  */
 ;(function thematiqNavigationCollapseInit() {
-	var KEY = 'thematiq.navigation.collapsed'
-	var ATTR = 'data-thematiq-nav-collapsed'
+	var KEY = 'thematiq-navigation'
+	var ATTR = 'data-thematiq-navigation'
 	var BUTTON_CLASS = 'thematiq-nav-collapse'
-	var WIDE = '(min-width: 1024px)'
-	var PANEL = '#app-navigation-vue:not(.app-navigation__content), .app-navigation'
-	var SETTINGS = '.app-navigation__settings, #app-settings, .app-settings'
+	var MIN_WIDTH = 1024
+	var NAVIGATION = '.app-navigation'
+	var UNFOLDING = '.app-navigation-entry--collapsible'
+	var SETTINGS = '#app-settings__header button, .app-navigation-settings__trigger'
+	var scheduled = false
 
-	/**
-	 * A string in the person's language, or its English source.
-	 *
-	 * @param {string} text The English source.
-	 * @return {string} The translation.
-	 * @spec openspec/changes/navigation-collapse/specs/workplace-layout/spec.md
-	 */
-	function translate(text) {
-		if (typeof window.t === 'function') {
-			return window.t('thematiq', text)
-		}
-		return text
+	// Set before the app draws, so its first paint is already the column.
+	if (stored() === 'collapsed') {
+		document.documentElement.setAttribute(ATTR, 'collapsed')
+	}
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', thematiqNavigationCollapseMain)
+	} else {
+		thematiqNavigationCollapseMain()
 	}
 
 	/**
-	 * Whether the window is wide enough for the collapse button.
+	 * The stored choice.
 	 *
-	 * @return {boolean} True from 1024 px.
-	 * @spec openspec/changes/navigation-collapse/specs/workplace-layout/spec.md
-	 */
-	function isWide() {
-		return typeof window.matchMedia === 'function' && window.matchMedia(WIDE).matches
-	}
-
-	/**
-	 * The person's stored choice.
-	 *
-	 * @return {boolean} True when the navigation was collapsed.
+	 * @return {string|null} 'collapsed', or null when open or when storage is unavailable.
 	 * @spec openspec/changes/navigation-collapse/specs/workplace-layout/spec.md
 	 */
 	function stored() {
 		try {
-			return window.localStorage.getItem(KEY) === '1'
-		} catch (error) {
-			return false
+			return window.localStorage.getItem(KEY)
+		} catch (e) {
+			return null
 		}
 	}
 
 	/**
-	 * Write the choice on the root element, the one place the sheet reads.
+	 * Whether the navigation is collapsed now.
 	 *
-	 * @param {boolean} collapsed Whether the column of icons shows.
-	 * @return {void}
+	 * @return {boolean} True while the root says so.
 	 * @spec openspec/changes/navigation-collapse/specs/workplace-layout/spec.md
 	 */
-	function apply(collapsed) {
-		var on = collapsed && isWide()
-		if (on) {
-			document.documentElement.setAttribute(ATTR, '1')
-		} else {
-			document.documentElement.removeAttribute(ATTR)
-		}
-		var button = document.querySelector('.' + BUTTON_CLASS)
-		if (button) {
-			button.setAttribute('aria-expanded', on ? 'false' : 'true')
-			var label = translate(on ? 'Expand menu' : 'Collapse menu')
-			button.setAttribute('aria-label', label)
-			button.setAttribute('title', label)
-		}
+	function isCollapsed() {
+		return document.documentElement.getAttribute(ATTR) === 'collapsed'
 	}
 
 	/**
-	 * Keep the choice for the next page and the other tabs.
+	 * The words of the button for the current state.
 	 *
-	 * @param {boolean} collapsed The choice.
-	 * @return {void}
+	 * @return {string} "Expand menu" while collapsed, "Collapse menu" otherwise.
 	 * @spec openspec/changes/navigation-collapse/specs/workplace-layout/spec.md
 	 */
-	function remember(collapsed) {
-		try {
-			window.localStorage.setItem(KEY, collapsed ? '1' : '0')
-		} catch (error) {
-			// Storage is blocked: the choice lasts for this page only.
-		}
+	function label() {
+		return isCollapsed()
+			? t('thematiq', 'Expand menu')
+			: t('thematiq', 'Collapse menu')
 	}
 
 	/**
-	 * Add the button to the navigation panel once.
+	 * Make a button say what it does now.
 	 *
+	 * @param {HTMLElement} button The collapse button.
 	 * @return {void}
 	 * @spec openspec/changes/navigation-collapse/specs/workplace-layout/spec.md
 	 */
-	function mountButton() {
-		var panel = document.querySelector(PANEL)
-		if (!panel || panel.querySelector('.' + BUTTON_CLASS) || !isWide()) {
-			return
-		}
+	function refresh(button) {
+		var text = label()
+		button.setAttribute('aria-label', text)
+		button.setAttribute('title', text)
+		button.setAttribute('aria-expanded', isCollapsed() ? 'false' : 'true')
+	}
+
+	/**
+	 * Draw the button on one navigation.
+	 *
+	 * @return {HTMLElement} The new button.
+	 * @spec openspec/changes/navigation-collapse/specs/workplace-layout/spec.md
+	 */
+	function build() {
 		var button = document.createElement('button')
 		button.type = 'button'
 		button.className = BUTTON_CLASS
+		button.setAttribute('aria-controls', 'app-navigation-vue')
+		button.innerHTML =
+			'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">'
+			+ '<path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" '
+			+ 'stroke-linecap="round" stroke-linejoin="round"/></svg>'
+		refresh(button)
 		button.addEventListener('click', function () {
-			var next = document.documentElement.getAttribute(ATTR) !== '1'
-			remember(next)
-			apply(next)
+			apply(!isCollapsed(), true)
 		})
-		panel.insertBefore(button, panel.firstChild)
-		apply(stored())
+		return button
 	}
 
 	/**
-	 * Opening the settings at the bottom opens the navigation.
+	 * Every navigation that nc-vue's NcAppNavigation draws.
 	 *
-	 * @param {Event} event The click.
+	 * @return {Array<HTMLElement>} The navigation elements.
+	 * @spec openspec/changes/navigation-collapse/specs/workplace-layout/spec.md
+	 */
+	function navigations() {
+		var found = []
+		var inner = document.querySelectorAll(NAVIGATION + ' > #app-navigation-vue')
+		for (var i = 0; i < inner.length; i++) {
+			found.push(inner[i].parentElement)
+		}
+		return found
+	}
+
+	/**
+	 * Put the button on every navigation that has none, and take it off below 1024 px.
+	 *
 	 * @return {void}
 	 * @spec openspec/changes/navigation-collapse/specs/workplace-layout/spec.md
 	 */
-	function onClick(event) {
-		var target = event.target
-		if (
-			document.documentElement.getAttribute(ATTR) === '1'
-			&& target
-			&& typeof target.closest === 'function'
-			&& target.closest(SETTINGS)
-		) {
-			remember(false)
-			apply(false)
+	function place() {
+		var wide = window.innerWidth >= MIN_WIDTH
+		var present = document.querySelectorAll('.' + BUTTON_CLASS)
+		var i
+		if (wide === false) {
+			for (i = 0; i < present.length; i++) {
+				present[i].parentNode.removeChild(present[i])
+			}
+			return
+		}
+		var all = navigations()
+		for (i = 0; i < all.length; i++) {
+			if (all[i].querySelector(':scope > .' + BUTTON_CLASS) === null) {
+				all[i].appendChild(build())
+			}
 		}
 	}
 
 	/**
-	 * Start: set the attribute at once, then the button when the panel exists.
+	 * Run place() once per animation frame however many nodes the app drew.
 	 *
 	 * @return {void}
 	 * @spec openspec/changes/navigation-collapse/specs/workplace-layout/spec.md
 	 */
-	function main() {
-		apply(stored())
-		document.addEventListener('click', onClick, true)
+	function schedule() {
+		if (scheduled === true) {
+			return
+		}
+		scheduled = true
+		window.requestAnimationFrame(function () {
+			scheduled = false
+			place()
+		})
+	}
+
+	/**
+	 * Collapse or open the navigation.
+	 *
+	 * @param {boolean} collapse True to collapse.
+	 * @param {boolean} remember True to keep the choice for the browser.
+	 * @return {void}
+	 * @spec openspec/changes/navigation-collapse/specs/workplace-layout/spec.md
+	 */
+	function apply(collapse, remember) {
+		if (collapse === true) {
+			document.documentElement.setAttribute(ATTR, 'collapsed')
+		} else {
+			document.documentElement.removeAttribute(ATTR)
+		}
+		if (remember === true) {
+			try {
+				if (collapse === true) {
+					window.localStorage.setItem(KEY, 'collapsed')
+				} else {
+					window.localStorage.removeItem(KEY)
+				}
+			} catch (e) {
+				// Without storage the choice holds for this page only.
+			}
+		}
+		var buttons = document.querySelectorAll('.' + BUTTON_CLASS)
+		for (var i = 0; i < buttons.length; i++) {
+			refresh(buttons[i])
+		}
+		// Calendars and lists measure their width again.
+		window.dispatchEvent(new Event('resize'))
+	}
+
+	/**
+	 * Give a control in the collapsed column its visible name as a tooltip.
+	 *
+	 * @param {MouseEvent} event The pointer event.
+	 * @return {void}
+	 * @spec openspec/changes/navigation-collapse/specs/workplace-layout/spec.md
+	 */
+	function tooltip(event) {
+		if (isCollapsed() === false || event.target.closest === undefined) {
+			return
+		}
+		var control = event.target.closest(NAVIGATION + ' a, ' + NAVIGATION + ' button')
+		if (control === null || control.hasAttribute('title') === true) {
+			return
+		}
+		var name = (control.textContent || '').replace(/\s+/g, ' ').trim()
+		if (name !== '') {
+			control.setAttribute('title', name)
+		}
+	}
+
+	/**
+	 * Open the navigation first for an entry that only unfolds others and for the settings.
+	 *
+	 * @param {MouseEvent} event The click, seen in the capture phase.
+	 * @return {void}
+	 * @spec openspec/changes/navigation-collapse/specs/workplace-layout/spec.md
+	 */
+	function openFirst(event) {
+		if (isCollapsed() === false || event.target.closest === undefined) {
+			return
+		}
+		if (event.target.closest(NAVIGATION + ' ' + SETTINGS) !== null) {
+			apply(false, true)
+			return
+		}
+		var link = event.target.closest(NAVIGATION + ' ' + UNFOLDING + ' a')
+		if (link === null) {
+			return
+		}
+		var href = link.getAttribute('href')
+		if (href === null || href === '' || href === '#') {
+			apply(false, true)
+		}
+	}
+
+	/**
+	 * Start the script once the page has a body.
+	 *
+	 * @return {void}
+	 * @spec openspec/changes/navigation-collapse/specs/workplace-layout/spec.md
+	 */
+	function thematiqNavigationCollapseMain() {
+		place()
+		new window.MutationObserver(schedule).observe(document.body, {
+			childList: true,
+			subtree: true,
+		})
+		window.addEventListener('resize', schedule)
+		document.addEventListener('mouseover', tooltip)
+		document.addEventListener('click', openFirst, true)
 		window.addEventListener('storage', function (event) {
 			if (event.key === KEY) {
-				apply(event.newValue === '1')
+				apply(event.newValue === 'collapsed', false)
 			}
 		})
-		if (typeof window.matchMedia === 'function') {
-			var query = window.matchMedia(WIDE)
-			var onChange = function () {
-				mountButton()
-				apply(stored())
-			}
-			if (typeof query.addEventListener === 'function') {
-				query.addEventListener('change', onChange)
-			}
-		}
-		mountButton()
-		if (typeof MutationObserver === 'function') {
-			new MutationObserver(mountButton).observe(document.body, { childList: true, subtree: true })
-		}
-	}
-
-	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', main)
-	} else {
-		main()
 	}
 })()

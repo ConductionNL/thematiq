@@ -2665,7 +2665,9 @@
         "{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}": "{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}",
         "Not resolved": "Not resolved",
         "Not resolved, refers to {token}": "Not resolved, refers to {token}",
-        "A custom token set named \"%s\" already exists. Delete or rename it first.": "A custom token set named \"%s\" already exists. Delete or rename it first."
+        "A custom token set named \"%s\" already exists. Delete or rename it first.": "A custom token set named \"%s\" already exists. Delete or rename it first.",
+        "Collapse menu": "Collapse menu",
+        "Expand menu": "Expand menu"
     },
     "plurals": {}
 }

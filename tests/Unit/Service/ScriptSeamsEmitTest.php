@@ -123,11 +123,11 @@ class ScriptSeamsEmitTest extends TestCase {
 	}//end call()
 
 	/**
-	 * The workplace header loads its four scripts, each after the app's translations.
+	 * The workplace header loads its five scripts, each after the app's translations.
 	 *
 	 * @return void
 	 */
-	public function testTheHeaderLoadsItsFourScripts(): void {
+	public function testTheHeaderLoadsItsFiveScripts(): void {
 		$this->call(class: HeaderUserService::class, method: 'emitScript');
 
 		$this->assertSame(
@@ -136,10 +136,11 @@ class ScriptSeamsEmitTest extends TestCase {
 				'thematiq/l10n/nl', 'thematiq/js/header-brand',
 				'thematiq/l10n/nl', 'thematiq/js/header-create',
 				'thematiq/l10n/nl', 'thematiq/js/header-bell',
+				'thematiq/l10n/nl', 'thematiq/js/navigation-collapse',
 			]],
 			actual: $this->scripts()
 		);
-	}//end testTheHeaderLoadsItsFourScripts()
+	}//end testTheHeaderLoadsItsFiveScripts()
 
 	/**
 	 * The light layout loads js/workplace-apps.js.

@@ -1,9 +1,9 @@
 /**
  * @vitest-environment jsdom
  *
- * Navigation collapse: js/navigation-collapse.js folds the app navigation to a
- * column of icons, keeps the choice per browser, follows other tabs, opens on a
- * click on the settings, and leaves a narrow window to Nextcloud's own panel.
+ * A person collapses the app navigation to a column of icons: js/navigation-collapse.js draws
+ * one button on every NcAppNavigation, keeps the choice per browser, and the sheet keeps the
+ * column at 68 px under the pointer.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -11,90 +11,134 @@
  * @spec openspec/changes/navigation-collapse/specs/workplace-layout/spec.md
  */
 
+import fs from './helpers/cssSource.js'
+import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const ATTR = 'data-thematiq-nav-collapsed'
-const KEY = 'thematiq.navigation.collapsed'
+const ROOT = path.resolve(__dirname, '../..')
+const ATTR = 'data-thematiq-navigation'
+const KEY = 'thematiq-navigation'
 
-const page = () => {
-	document.body.innerHTML
-		= '<nav id="app-navigation-vue" class="app-navigation">'
-		+ '<ul><li><a href="#">Files</a></li></ul>'
-		+ '<div class="app-navigation__settings"><button id="settings">Settings</button></div>'
-		+ '</nav>'
-}
+const NAVIGATION =
+	'<div class="app-navigation"><div id="app-navigation-vue">'
+	+ '<ul><li class="app-navigation-entry--collapsible"><a class="app-navigation-entry-link">'
+	+ '<span class="app-navigation-entry__name">Folders</span></a></li>'
+	+ '<li><a href="/apps/files" class="app-navigation-entry-link">'
+	+ '<span class="app-navigation-entry__name">All files</span></a></li></ul>'
+	+ '<div id="app-settings"><div id="app-settings__header"><button>Settings</button></div></div>'
+	+ '</div></div>'
 
-function viewport(wide) {
-	window.matchMedia = vi.fn(() => ({
-		matches: wide,
-		addEventListener: vi.fn(),
-		removeEventListener: vi.fn(),
-	}))
-}
+const flush = () => new Promise((resolve) => setTimeout(resolve, 30))
+const button = () => document.querySelector('.thematiq-nav-collapse')
 
-async function load(wide = true) {
-	viewport(wide)
+async function load(width = 1440) {
+	window.innerWidth = width
 	vi.resetModules()
 	await import('../../js/navigation-collapse.js?t=' + Math.random())
+	await flush()
 }
 
-beforeEach(() => {
-	window.localStorage.clear()
-	document.documentElement.removeAttribute(ATTR)
-	// Observers of earlier loads see this page too: they must find a narrow window.
-	viewport(false)
-	page()
+describe('the collapse button', () => {
+	beforeEach(() => {
+		window.t = (app, text) => (text === 'Expand menu' ? 'Menu uitklappen' : text === 'Collapse menu' ? 'Menu inklappen' : text)
+		window.localStorage.clear()
+		document.documentElement.removeAttribute(ATTR)
+		document.body.innerHTML = NAVIGATION
+	})
+
+	afterEach(() => {
+		document.body.innerHTML = ''
+		document.documentElement.removeAttribute(ATTR)
+		delete window.t
+	})
+
+	it('collapses, says so on the button and remembers it', async () => {
+		await load()
+		expect(button().getAttribute('aria-controls')).toBe('app-navigation-vue')
+		expect(button().getAttribute('aria-expanded')).toBe('true')
+		expect(button().getAttribute('title')).toBe('Menu inklappen')
+
+		button().click()
+
+		expect(document.documentElement.getAttribute(ATTR)).toBe('collapsed')
+		expect(window.localStorage.getItem(KEY)).toBe('collapsed')
+		expect(button().getAttribute('aria-expanded')).toBe('false')
+		expect(button().getAttribute('aria-label')).toBe('Menu uitklappen')
+
+		button().click()
+
+		expect(document.documentElement.hasAttribute(ATTR)).toBe(false)
+		expect(window.localStorage.getItem(KEY)).toBeNull()
+	})
+
+	it('is collapsed before the app draws its navigation', async () => {
+		window.localStorage.setItem(KEY, 'collapsed')
+		document.body.innerHTML = ''
+
+		await load()
+		expect(document.documentElement.getAttribute(ATTR)).toBe('collapsed')
+		expect(button()).toBeNull()
+
+		document.body.innerHTML = NAVIGATION
+		await flush()
+
+		expect(button().getAttribute('aria-expanded')).toBe('false')
+	})
+
+	it('opens first for an entry that only unfolds others and for the settings', async () => {
+		window.localStorage.setItem(KEY, 'collapsed')
+		await load()
+
+		document.querySelector('[href="/apps/files"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))
+		expect(document.documentElement.getAttribute(ATTR)).toBe('collapsed')
+
+		document.querySelector('.app-navigation-entry--collapsible a').dispatchEvent(new MouseEvent('click', { bubbles: true }))
+		expect(document.documentElement.hasAttribute(ATTR)).toBe(false)
+
+		button().click()
+		document.querySelector('#app-settings__header button').dispatchEvent(new MouseEvent('click', { bubbles: true }))
+		expect(document.documentElement.hasAttribute(ATTR)).toBe(false)
+		expect(window.localStorage.getItem(KEY)).toBeNull()
+	})
+
+	it('keeps the names for assistive technology and gives a tooltip', async () => {
+		window.localStorage.setItem(KEY, 'collapsed')
+		await load()
+
+		const link = document.querySelector('[href="/apps/files"]')
+		link.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
+
+		expect(link.getAttribute('title')).toBe('All files')
+		expect(link.querySelector('.app-navigation-entry__name').textContent).toBe('All files')
+	})
+
+	it('follows a change made in another tab', async () => {
+		await load()
+
+		window.dispatchEvent(new StorageEvent('storage', { key: KEY, newValue: 'collapsed' }))
+		expect(document.documentElement.getAttribute(ATTR)).toBe('collapsed')
+		expect(button().getAttribute('aria-expanded')).toBe('false')
+
+		window.dispatchEvent(new StorageEvent('storage', { key: KEY, newValue: null }))
+		expect(document.documentElement.hasAttribute(ATTR)).toBe(false)
+	})
+
+	it('draws no button below 1024 px', async () => {
+		await load(800)
+
+		expect(button()).toBeNull()
+	})
 })
 
-afterEach(() => {
-	document.body.innerHTML = ''
-})
+describe('the collapse sheet', () => {
+	const css = fs.readFileSync(path.join(ROOT, 'css/navigation-collapse.css'), 'utf8')
 
-describe('navigation collapse', () => {
-	it('shows a button that says it is expanded', async () => {
-		await load()
-		const button = document.querySelector('.thematiq-nav-collapse')
-		expect(button).not.toBeNull()
-		expect(button.getAttribute('aria-expanded')).toBe('true')
-		expect(button.getAttribute('aria-label')).toBe('Collapse menu')
-	})
+	it('stays collapsed under the pointer while Mail folds its own rail', () => {
+		const rule = css.slice(css.indexOf(":root[data-thematiq-navigation='collapsed'] .app-navigation:has"))
+		const block = rule.slice(0, rule.indexOf('}'))
 
-	it('collapses on a click and says Expand menu', async () => {
-		await load()
-		const button = document.querySelector('.thematiq-nav-collapse')
-		button.click()
-		expect(document.documentElement.getAttribute(ATTR)).toBe('1')
-		expect(button.getAttribute('aria-expanded')).toBe('false')
-		expect(button.getAttribute('aria-label')).toBe('Expand menu')
-		expect(window.localStorage.getItem(KEY)).toBe('1')
-	})
-
-	it('draws the next page collapsed from the stored choice', async () => {
-		window.localStorage.setItem(KEY, '1')
-		await load()
-		expect(document.documentElement.getAttribute(ATTR)).toBe('1')
-	})
-
-	it('opens when the settings are clicked', async () => {
-		window.localStorage.setItem(KEY, '1')
-		await load()
-		document.getElementById('settings').click()
-		expect(document.documentElement.getAttribute(ATTR)).toBeNull()
-		expect(window.localStorage.getItem(KEY)).toBe('0')
-	})
-
-	it('follows another tab', async () => {
-		await load()
-		window.dispatchEvent(new StorageEvent('storage', { key: KEY, newValue: '1' }))
-		expect(document.documentElement.getAttribute(ATTR)).toBe('1')
-		window.dispatchEvent(new StorageEvent('storage', { key: KEY, newValue: '0' }))
-		expect(document.documentElement.getAttribute(ATTR)).toBeNull()
-	})
-
-	it('leaves a narrow window to Nextcloud', async () => {
-		window.localStorage.setItem(KEY, '1')
-		await load(false)
-		expect(document.querySelector('.thematiq-nav-collapse')).toBeNull()
-		expect(document.documentElement.getAttribute(ATTR)).toBeNull()
+		expect(block).toContain('--thematiq-rail: 0 !important')
+		expect(block).toContain('--thematiq-rail-armed: 0 !important')
+		expect(block).toContain('width: 68px !important')
 	})
 })

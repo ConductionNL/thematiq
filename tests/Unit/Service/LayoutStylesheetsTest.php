@@ -69,7 +69,7 @@ class LayoutStylesheetsTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'header-bar-logo-wordmark'],
+			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'navigation-collapse', 'header-bar-logo-wordmark'],
 			actual: $files
 		);
 	}//end testTheLightLayoutLoadsItsSheetsInOrder()
@@ -87,8 +87,8 @@ class LayoutStylesheetsTest extends TestCase {
 			resolved: self::options(over: ['workplaceLayout' => 'light', 'headerStyle' => 'dark', 'workplaceBarLogo' => 'none'])
 		);
 
-		$this->assertSame(expected: ['workplace-layout', 'header-workplace', 'header-hairline'], actual: $hairline);
-		$this->assertSame(expected: ['workplace-layout', 'header-workplace', 'header-dark', 'header-bar-logo-none'], actual: $dark);
+		$this->assertSame(expected: ['workplace-layout', 'header-workplace', 'navigation-collapse', 'header-hairline'], actual: $hairline);
+		$this->assertSame(expected: ['workplace-layout', 'header-workplace', 'navigation-collapse', 'header-dark', 'header-bar-logo-none'], actual: $dark);
 	}//end testTheHairlineAndDarkBarsFollowTheWorkplaceBar()
 
 	/**
