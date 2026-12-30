@@ -97,7 +97,7 @@ class ConfigRestore extends Command {
 	 */
 	private function request(InputInterface $input): RestoreRequest {
 		return new RestoreRequest(
-			id: (string)$input->getArgument('id'),
+			id: $input->getArgument('id'),
 			dryRun: ($input->getOption('dry-run') === true)
 		);
 	}//end request()

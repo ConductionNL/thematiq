@@ -191,6 +191,40 @@ class MetricsControllerTest extends TestCase {
 	}//end testIndexStillReturnsMetricsBody()
 
 	/**
+	 * The scrape answers in the Prometheus text exposition format.
+	 *
+	 * @return void
+	 */
+	public function testIndexAnswersInThePrometheusTextFormat(): void {
+		// Response::getHeaders() needs a booted server, so read what index() sets.
+		$source = (string)file_get_contents(__DIR__ . '/../../../lib/Controller/MetricsController.php');
+
+		$this->assertStringContainsString(
+			needle: "addHeader('Content-Type', 'text/plain; version=0.0.4; charset=utf-8')",
+			haystack: $source,
+			message: 'The scrape must carry the Prometheus exposition content type.'
+		);
+	}//end testIndexAnswersInThePrometheusTextFormat()
+
+	/**
+	 * The route is still a GET on /api/metrics mapped to metrics#index.
+	 *
+	 * @return void
+	 */
+	public function testTheMetricsRouteIsStillMappedToIndex(): void {
+		$routes = require __DIR__ . '/../../../appinfo/routes.php';
+
+		$matching = array_filter(
+			array: $routes['routes'],
+			callback: static fn (array $route): bool => ($route['url'] ?? '') === '/api/metrics'
+		);
+
+		$this->assertCount(expectedCount: 1, haystack: $matching);
+		$this->assertSame(expected: 'metrics#index', actual: array_values($matching)[0]['name']);
+		$this->assertSame(expected: 'GET', actual: array_values($matching)[0]['verb']);
+	}//end testTheMetricsRouteIsStillMappedToIndex()
+
+	/**
 	 * The audit counter defaults to zero when no entry has ever been
 	 * written (fresh install / unset app value).
 	 *

@@ -572,9 +572,8 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 
 	it('draws the column 14px in with a rule on its end, so entries are 235px', () => {
 		expect(OVERRIDES).toMatch(/--thematiq-nav-column-fixed:\s*1;/)
-		expect(rule('#app-navigation-vue.app-navigation {')).toMatch(
-			/border-inline-end:\s*1px solid var\(--color-border\)/,
-		)
+		// The rule on the column's end is the shared nav-end rule; baarn sets the flag.
+		expect(OVERRIDES).toMatch(/--thematiq-nav-end-rule:\s*1;/)
 	})
 
 	it('squares the create button, the entries, the settings row and the counts', () => {

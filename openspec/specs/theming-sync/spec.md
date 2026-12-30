@@ -19,7 +19,7 @@ The system MUST support an optional `theming` object in a token set manifest tha
 suitable for synchronization with Nextcloud's built-in theming system.
 
 #### Scenario: Token set with full theming metadata
-@e2e exclude covered by tests/Unit/AppInfo/ShippedThemingMetadataTest.php::testRijkshuisstijlCarriesFullThemingMetadata (phpunit)
+@e2e exclude the metadata is read from token-sets.json and the files it names, not from a rendered page; vitest tests/vitest/themingSyncManifest.spec.js::Scenario: Token set with full theming metadata, rijkshuisstijl carries both colours and a logo
 
 - GIVEN the `token-sets.json` entry for `rijkshuisstijl` has a `theming` object
 - WHEN the metadata is read
@@ -30,7 +30,7 @@ suitable for synchronization with Nextcloud's built-in theming system.
   `"img/logos/rijkshuisstijl-dark.svg"`)
 
 #### Scenario: Token set with logo and background theming
-@e2e exclude covered by tests/Unit/AppInfo/ShippedThemingMetadataTest.php::testEveryShippedImagePathIsInItsDirectoryAndExists (every logo, dark logo and background is in its directory, free of '..', and an existing file) (phpunit)
+@e2e exclude the metadata is read from token-sets.json and the files it names, not from a rendered page; vitest tests/vitest/themingSyncManifest.spec.js::Scenario: Token set with logo and background theming, the paths stay in img/logos/ and img/backgrounds/ and the files exist
 
 - GIVEN a token set entry has `theming.logo` and `theming.background` fields
 - WHEN the metadata is read
@@ -39,6 +39,7 @@ suitable for synchronization with Nextcloud's built-in theming system.
 - AND both paths MUST reference files that exist in the nldesign app directory
 
 #### Scenario: Dark logo path validated like the light logo
+@e2e exclude the metadata is read from token-sets.json and the files it names, not from a rendered page; vitest tests/vitest/themingSyncManifest.spec.js::Scenario: Dark logo path validated like the light logo, logo_dark has no traversal, stays in img/logos/ and exists
 
 - GIVEN a token set entry has a `theming.logo_dark` field
 - WHEN the metadata is validated (manifest audit or sync request)
@@ -73,6 +74,7 @@ suitable for synchronization with Nextcloud's built-in theming system.
 - AND the frontend can use this data to display the theming sync dialog
 
 #### Scenario: Partial theming metadata accepted
+@e2e exclude the metadata is read from token-sets.json and the files it names, not from a rendered page; vitest tests/vitest/themingSyncManifest.spec.js::Scenario: Partial theming metadata accepted, a set may carry any subset of the fields and every colour it has is a hex string
 
 - GIVEN a token set has `theming: {"primary_color": "#004699"}` with no background_color, logo,
   or logo_dark

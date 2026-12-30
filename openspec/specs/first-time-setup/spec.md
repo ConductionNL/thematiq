@@ -41,7 +41,7 @@ Board: TqSetupWelcome.
 - THEN no wizard MUST open and the page MUST NOT carry the wizard's state or script
 
 #### Scenario: A public share page carries nothing
-@e2e exclude a public page has no signed-in user, so the listener returns before any work; proven by tests/Unit/Listener/SetupWizardListenerTest.php (testOnlyAnAdminsUserPageGetsTheWizard)
+@e2e exclude a public page has no signed-in user, so the listener returns before any work; proven by tests/Unit/Listener/SetupWizardListenerTest.php (testNothingOnAPageThatIsNoUserPage)
 - GIVEN setup is due
 - WHEN anyone opens a public share link
 - THEN the page MUST NOT carry the wizard's state or script
@@ -214,7 +214,7 @@ Boards: TqSetupHouseStyle, TqSetupHouseStyleLicence.
 - THEN `amsterdam` MUST be confirmed by that administrator and be the active token set
 
 #### Scenario: A confirmation refused at Apply
-@e2e exclude a race between two administrators; proven by tests/vitest/setupWizard.spec.js (a 403 restricted_set_not_confirmed shows on the apps menu step) and tests/Unit/Service/SetupActionsTest.php (testTheHouseStyleGoesThroughTheLicenceGate)
+@e2e exclude a race between two administrators; proven by tests/vitest/setupWizard.spec.js (a 403 restricted_set_not_confirmed shows on the apps menu step) and tests/Unit/Service/SetupActionsTest.php (testTheLicenceGate)
 - GIVEN the administrator ticked the statement for `amsterdam`
 - AND the server refuses the set at Apply
 - THEN the apps menu step MUST show the refusal and nothing MUST be applied
