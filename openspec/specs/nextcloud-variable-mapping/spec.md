@@ -30,6 +30,7 @@ Every `theme` entry in the Nextcloud variable inventory MUST be either mapped to
 @e2e exclude The four scenarios below assert stylesheet content and the inventory status; the observable effect of a settable variable is proven in the browser by "A settable variable keeps Nextcloud's value until set" and "A set value reaches the page".
 
 #### Scenario: Mapped variable
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/nextcloudVariableMappingLayers.spec.js (overrides carry !important) (vitest)
 - GIVEN a Nextcloud CSS variable that has an appropriate NL Design equivalent
 - WHEN the `overrides.css` is loaded
 - THEN the variable MUST be overridden using `var(--nldesign-*)` syntax with `!important`
@@ -56,16 +57,19 @@ Every `theme` entry in the Nextcloud variable inventory MUST be either mapped to
 The system MUST include a `defaults.css` file that defines sensible default values for ALL `--nldesign-*` tokens.
 
 #### Scenario: Token has no organization-specific override
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/nextcloudVariableMappingLayers.spec.js (the default and sets without it) (vitest)
 - GIVEN an organization token set that does not define `--nldesign-color-favorite`
 - WHEN the CSS is loaded in order (defaults, then the token set)
 - THEN `--nldesign-color-favorite` MUST have the default value from `defaults.css`
 
 #### Scenario: Token is overridden by organization
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/nextcloudVariableMappingLayers.spec.js (amsterdam's primary) (vitest)
 - GIVEN an organization token set that defines `--nldesign-color-primary` (e.g. Gemeente Amsterdam: `#004699`)
 - WHEN the CSS is loaded in order
 - THEN `--nldesign-color-primary` MUST have the token set's value (`#004699`), overriding the default
 
 #### Scenario: New nldesign token is added
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/nextcloudVariableMappingLayers.spec.js (every directly mapped token has a default) (vitest)
 - GIVEN a developer adds a new `--nldesign-*` token
 - WHEN they update the system
 - THEN the new token MUST be added to `defaults.css` with a default value
@@ -96,6 +100,7 @@ The system MUST include a `mappings.md` file, generated from the inventory, docu
 The nldesign app MUST load CSS files in the following order to ensure correct cascading.
 
 #### Scenario: CSS files load in correct order
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/nextcloudVariableMappingLayers.spec.js (the stylesheet order in design-systems.json) (vitest)
 - GIVEN the nldesign app is enabled
 - WHEN the page loads
 - THEN the design system's stylesheets MUST be injected first, in the order `design-systems.json` declares: fonts, defaults, utrecht-bridge, theme, overrides, element-overrides
