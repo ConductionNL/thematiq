@@ -398,6 +398,9 @@ describe('the Menu settings dialog', () => {
 		expect(saved.body.settings.externalApps).toHaveLength(1)
 	})
 
+	/**
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-an-external-app-needs-an-https-address
+	 */
 	it('adds an external app after checking its title and https address', async () => {
 		const dialog = await openDialog(answer(false))
 		expect(dialog.textContent).toContain('noExternal')
@@ -422,10 +425,17 @@ describe('the Menu settings dialog', () => {
 				.querySelector('#thematiq-menu-settings-field-url')
 				.getAttribute('aria-invalid'),
 		).toBe('true')
-
 		const title = form.querySelector('#thematiq-menu-settings-field-title')
 		title.value = 'Intranet'
 		title.dispatchEvent(new Event('input'))
+		form.querySelector('[data-part="submit"]').click()
+		expect(
+			form
+				.querySelector('#thematiq-menu-settings-field-url')
+				.getAttribute('aria-invalid'),
+		).toBe('true')
+		expect(dialog.textContent).toContain('noExternal')
+
 		const url2 = form.querySelector('#thematiq-menu-settings-field-url')
 		url2.value = 'https://intranet.example.org'
 		url2.dispatchEvent(new Event('input'))

@@ -106,8 +106,10 @@ body:not(#body-login)
 	> a.app-item {
 	/* A set stacks the icon over the name as a card with tokens, not with its
 	 * own rule: --thematiq-app-menu-tile-display (flex), -direction, -align,
-	 * -justify, -gap, -min-height, -padding, -radius and -text-align. Unset,
-	 * they give the board's row tile. The card's line and ground stay the set's. */
+	 * -justify, -gap, -min-height, -padding, -radius, -text-align and
+	 * -text-self (where the name and the purpose line sit across the tile; a
+	 * stacked tile sets center). Unset, they give the board's row tile. The
+	 * card's line and ground stay the set's. */
 	display: var(--thematiq-app-menu-tile-display, grid) !important;
 	flex-direction: var(--thematiq-app-menu-tile-direction, row);
 	grid-column: span 1;
@@ -143,7 +145,7 @@ body:not(#body-login)
 	grid-row: 1 / span 2;
 	grid-column: 2;
 	max-width: 100%;
-	text-align: start;
+	text-align: var(--thematiq-app-menu-tile-text-align, start);
 }
 
 body:not(#body-login)
@@ -152,7 +154,7 @@ body:not(#body-login)
 	> a.app-item:has(.thematiq-app-menu__description)
 	> .app-item__label {
 	grid-row: 1;
-	align-self: end;
+	align-self: var(--thematiq-app-menu-tile-text-self, end);
 }
 
 /* Past the fold, folded until "More apps" unfolds them. The tile rule above
@@ -229,13 +231,13 @@ body:not(#body-login)
 body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__description {
 	grid-row: 2;
 	grid-column: 2;
-	align-self: start;
+	align-self: var(--thematiq-app-menu-tile-text-self, start);
 	max-width: 100%;
 	overflow: hidden;
 	color: var(--color-text-maxcontrast);
 	font-size: 12px;
 	line-height: 1.2;
-	text-align: start;
+	text-align: var(--thematiq-app-menu-tile-text-align, start);
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
@@ -265,7 +267,7 @@ body:not(#body-login)
 	.app-menu__grid
 	> a.app-item--active
 	.app-item__label {
-	font-weight: 600;
+	font-weight: var(--thematiq-app-menu-active-label-weight, 600);
 }
 
 /* "More apps" and the app store become the footer's link. */
@@ -1030,6 +1032,17 @@ body:not(#body-login) #header .thematiq-app-pins__name {
 		overflow: visible;
 		font-size: inherit;
 		font-weight: inherit;
+	}
+}
+
+/* `--thematiq-pin-name-inherit: 1` on `.thematiq-app-pins` (30 Dec 2026, from
+ * conduction-new and officeeu): a pin's name takes its pin's colour instead of
+ * the header's, so the set colours the pin once. `:not(#x)` and the
+ * `!important` outrank the header sheets' name colour, as the sets' own rules
+ * did. tests/vitest/pinNameInherit.spec.js holds it. */
+@container style(--thematiq-pin-name-inherit: 1) {
+	:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__name {
+		color: inherit !important;
 	}
 }
 

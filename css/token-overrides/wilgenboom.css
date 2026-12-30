@@ -34,11 +34,8 @@
    is under 3:1 on this accent. The design writes ink on the accent, so the
    label colour is ink for those entries only. The wash Nextcloud 34 and later
    draw keeps its own label (--nldesign-component-navigation-active-color).
-   Same selectors as the rule in css/systems/nldesign/element-overrides.css
-   that hands those entries the label colour, one `:root` in front. */
-:root #app-navigation li.active,
-:root #app-navigation .app-navigation-entry--legacy.active,
-:root #app-navigation-vue .app-navigation-entry--legacy.active,
-:root .app-navigation .app-navigation-entry--legacy.active {
-	--color-primary-element-text: #1a1a1a;
+   The rule is shared, in css/systems/nldesign/element-overrides.css, behind
+   this flag. */
+:root body {
+	--thematiq-legacy-active-ink: 1;
 }
