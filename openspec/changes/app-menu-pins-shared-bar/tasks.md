@@ -26,6 +26,7 @@ Each group is one story (one PR from fresh `main`). Order: 1, 2, 3, then 4 (wait
 - [ ] `AppMenuPinsController::save()` runs `sync(changed: true)`; new `sync()` action and route `POST /app-menu/pins/sync`
 - [ ] `AppMenuListState`: `pinsShared: true` when available
 - [ ] `js/app-menu.js`: change counter, `adopt()`, `fetchShared()` after draw, on `visibilitychange` and `pageshow` (persisted)
+- [ ] Fleet apps: `AppMenuKeys::FLEET`, the offered list from the person's navigation entries, POST `offered` in `sync()` step 8 with its hash in the agreed value; PHPUnit for the three scenarios of "OpenProject's app menu shows the fleet apps offered here"
 - [ ] Spec `@spec` tags on every new method
 - [ ] PHPUnit `tests/Unit/Service/AppMenuSharedPinsTest.php`: every scenario of the requirement, with the integration service mocked; controller test for 401 and the sync action
 - [ ] Vitest: an open page adopts, a change in flight is not overwritten
