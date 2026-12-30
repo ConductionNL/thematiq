@@ -1408,6 +1408,12 @@
 			"primary_color": "#21468B",
 			"background_color": "#EEF2F8",
 			"logo": "img/logos/conduction-new.svg"
+		},
+		"layout": {
+			"workplace_layout": "light",
+			"navigation_width": 264,
+			"navigation_active_style": "rail",
+			"header_style": "workplace"
 		}
 	},
 	{
