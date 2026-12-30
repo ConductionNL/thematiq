@@ -343,6 +343,31 @@ class ThemingServiceTest extends TestCase {
 	}//end testValidateImagePathsAcceptsAnExistingFile()
 
 	/**
+	 * `logo_dark` is refused and accepted on the same rules as `logo`, with the same error shapes.
+	 *
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-dark-logo-path-validated-like-the-light-logo
+	 *
+	 * @return void
+	 */
+	public function testTheDarkLogoPathFollowsTheSameRulesAndErrorShapesAsTheLogo(): void {
+		foreach (['css/tokens/utrecht.css', 'img/logos/absent.svg', '/etc/passwd'] as $path) {
+			$light = $this->service->validateImagePaths(params: ['logo' => $path]);
+			$dark = $this->service->validateImagePaths(params: ['logo_dark' => $path]);
+
+			$this->assertIsString(actual: $dark, message: $path);
+			$expected = str_replace(
+				search: ['for logo:', 'Invalid image path for logo '],
+				replace: ['for logo_dark:', 'Invalid image path for logo_dark '],
+				subject: $light
+			);
+			$this->assertSame(expected: $expected, actual: $dark, message: $path);
+		}
+
+		$this->assertNull(actual: $this->service->validateImagePaths(params: ['logo_dark' => 'img/logos/present.svg']));
+		$this->assertNull(actual: $this->service->validateImagePaths(params: ['logo_dark' => '']));
+	}//end testTheDarkLogoPathFollowsTheSameRulesAndErrorShapesAsTheLogo()
+
+	/**
 	 * Applying a primary colour writes exactly that setting and reports it.
 	 * No background colour means no `backgroundMime` write.
 	 *
