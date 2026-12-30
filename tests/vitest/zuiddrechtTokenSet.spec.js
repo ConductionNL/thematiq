@@ -670,15 +670,10 @@ describe('zuiddrecht: square surfaces (every demo style, 5 Dec 2026)', () => {
 				})
 			})
 		expect(bySelector.body['--nldesign-border-radius-large']).toBe('0px')
-		expect(bySelector['body .cn-look-board']).toEqual({
-			'--cn-board-card-radius': '0px',
-		})
-		expect(bySelector['body .cn-dialog-board']).toEqual({
-			'--cn-board-card-radius': '12px',
-		})
-		expect(bySelector['body .cn-walkthrough--board']).toEqual({
-			'--cn-board-card-radius': '12px',
-		})
+		// The board look, dialog and walkthrough rules come from the shared square
+		// sheet behind this flag (tests/vitest/boardCardSquare.spec.js).
+		expect(bySelector.body['--thematiq-board-card-square']).toBe('1')
+		expect(bySelector).not.toHaveProperty('body .cn-look-board')
 		const banner = Object.keys(bySelector).find((sel) =>
 			sel.includes('.launchpad-widget--banner'),
 		)
@@ -779,7 +774,9 @@ describe('zuiddrecht: the ink and border steps the boards need', () => {
 		expect(LIGHT['--nldesign-color-error']).toBe('#CC0000')
 		// The ink reads as text on the page ground, which the red does not.
 		expect(ratio('#A30000', MAIN_BACKGROUND.light)).toBeGreaterThanOrEqual(4.5)
-		expect(ratio('#A30000', LIGHT['--zuiddrecht-color-surface'])).toBeGreaterThanOrEqual(4.5)
+		expect(
+			ratio('#A30000', LIGHT['--zuiddrecht-color-surface']),
+		).toBeGreaterThanOrEqual(4.5)
 
 		// Nextcloud's error text reads the ink first and the red second.
 		expect(read('css/systems/nldesign/overrides.css')).toMatch(
@@ -790,8 +787,12 @@ describe('zuiddrecht: the ink and border steps the boards need', () => {
 	it('draws the save-view text in the primary-light step, 7:1 on the light primary and its hover', () => {
 		const text = LIGHT['--nldesign-color-primary-light-text']
 		expect(text).toBe('#234A78')
-		expect(ratio(text, LIGHT['--nldesign-color-primary-light-hover'])).toBeGreaterThanOrEqual(7)
-		expect(ratio(text, LIGHT['--nldesign-color-primary-light'])).toBeGreaterThanOrEqual(7)
+		expect(
+			ratio(text, LIGHT['--nldesign-color-primary-light-hover']),
+		).toBeGreaterThanOrEqual(7)
+		expect(
+			ratio(text, LIGHT['--nldesign-color-primary-light']),
+		).toBeGreaterThanOrEqual(7)
 	})
 
 	it('keeps the control border at 3:1 on every ground a control sits on', () => {
@@ -805,6 +806,9 @@ describe('zuiddrecht: the ink and border steps the boards need', () => {
 		]) {
 			expect(ratio(border, colour), ground).toBeGreaterThanOrEqual(3)
 		}
-		expect(ratio(border, LIGHT['--zuiddrecht-color-surface'])).toBeCloseTo(3.23, 1)
+		expect(ratio(border, LIGHT['--zuiddrecht-color-surface'])).toBeCloseTo(
+			3.23,
+			1,
+		)
 	})
 })

@@ -84,6 +84,7 @@ though it is reported as skipped. Judging only the accepted set would leave its 
 - AND the served CSS MUST NOT contain the comment or anything hidden inside it
 
 #### Scenario: A dangerous construct that survives normalisation is a hard 422
+@e2e exclude the gate sits behind the upload endpoint, which a browser reaches only with a crafted file; phpunit tests/Unit/Controller/CustomTokenSetControllerTest.php::testACssUploadWithADangerousValueIsRefusedAndNothingIsWritten
 
 - GIVEN a CSS upload declaring `--utrecht-colorPrimary: expression(alert(1))`
 - AND that name is kept verbatim by the converter but skipped by the whitelist

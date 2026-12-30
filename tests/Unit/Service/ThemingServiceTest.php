@@ -343,6 +343,31 @@ class ThemingServiceTest extends TestCase {
 	}//end testValidateImagePathsAcceptsAnExistingFile()
 
 	/**
+	 * `logo_dark` is refused and accepted on the same rules as `logo`, with the same error shapes.
+	 *
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-dark-logo-path-validated-like-the-light-logo
+	 *
+	 * @return void
+	 */
+	public function testTheDarkLogoPathFollowsTheSameRulesAndErrorShapesAsTheLogo(): void {
+		foreach (['css/tokens/utrecht.css', 'img/logos/absent.svg', '/etc/passwd'] as $path) {
+			$light = $this->service->validateImagePaths(params: ['logo' => $path]);
+			$dark = $this->service->validateImagePaths(params: ['logo_dark' => $path]);
+
+			$this->assertIsString(actual: $dark, message: $path);
+			$expected = str_replace(
+				search: ['for logo:', 'Invalid image path for logo '],
+				replace: ['for logo_dark:', 'Invalid image path for logo_dark '],
+				subject: $light
+			);
+			$this->assertSame(expected: $expected, actual: $dark, message: $path);
+		}
+
+		$this->assertNull(actual: $this->service->validateImagePaths(params: ['logo_dark' => 'img/logos/present.svg']));
+		$this->assertNull(actual: $this->service->validateImagePaths(params: ['logo_dark' => '']));
+	}//end testTheDarkLogoPathFollowsTheSameRulesAndErrorShapesAsTheLogo()
+
+	/**
 	 * Applying a primary colour writes exactly that setting and reports it.
 	 * No background colour means no `backgroundMime` write.
 	 *
@@ -627,7 +652,7 @@ class ThemingServiceTest extends TestCase {
 	 * The background colour does not claim the mime slot when an image comes with it, and
 	 * applyImages() then writes the image's own detected mime type for the background slot.
 	 *
-	 * @spec openspec/specs/theming-sync/spec.md
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-background-image-applied
 	 *
 	 * @return void
 	 */
@@ -969,4 +994,35 @@ class ThemingServiceTest extends TestCase {
 			$this->assertSame(expected: $expected, actual: $actual, message: json_encode($params));
 		}
 	}//end testTheExactRefusals()
+
+	/**
+	 * Applying a set and resetting to stock write and undo only colours and image slots: the name,
+	 * the web address, the slogan and the legal links are core Theming fields thematiq leaves alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/platform-properties/spec.md#requirement-name-slogan-and-web-address-are-core-theming-fields-req-tplat-006
+	 */
+	public function testApplyingASetAndResettingLeaveNameAndWebAddressAlone(): void {
+		$touched = [];
+		$record = function (string $setting) use (&$touched): void {
+			$touched[] = $setting;
+		};
+		$this->themingDefaults->method('set')->willReturnCallback($record);
+		$this->themingDefaults->method('undo')->willReturnCallback(
+			function (string $setting) use (&$touched): string {
+				$touched[] = $setting;
+				return '';
+			}
+		);
+
+		$this->service->applyColors(params: ['primary_color' => '#154273', 'background_color' => '#F4F4F4']);
+		$this->service->applyImages(params: ['logo' => 'img/logos/present.svg']);
+		$this->service->resetToDefaults();
+
+		$coreFields = ['name', 'url', 'slogan', 'imprintUrl', 'privacyUrl'];
+		$this->assertNotEmpty(actual: $touched);
+		$this->assertSame(expected: [], actual: array_values(array_intersect($coreFields, $touched)));
+		$this->assertSame(expected: [], actual: array_values(array_intersect($coreFields, ThemingService::RESETTABLE)));
+	}//end testApplyingASetAndResettingLeaveNameAndWebAddressAlone()
 }//end class

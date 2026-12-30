@@ -30,7 +30,7 @@ const declsFor = (test, media = null) => {
 }
 
 describe('conduction-new sign-in', () => {
-	it('draws the brand copy in the panel, in nl and en, hidden on the phone', () => {
+	it('draws the brand copy in the panel, in nl and en, and the pitch only beside the form', () => {
 		expect(
 			declsFor((s) => s === ':root body#body-login::after')['content'],
 		).toContain('Cases, documents')
@@ -48,7 +48,8 @@ describe('conduction-new sign-in', () => {
 			declsFor(
 				(s) =>
 					s.includes('body#body-login::after')
-					&& s.includes('.wrapper::before'),
+					&& s.includes('.wrapper::before')
+					&& !s.includes(':has(.login-box)'),
 				'(max-width: 719px)',
 			)['display'],
 		).toBe('none')
@@ -107,6 +108,40 @@ describe('conduction-new sign-in', () => {
 		expect(b['border-radius']).toBe('6px')
 	})
 
+	it('draws the Inloggen button with 20px sides and 16px words at 500, and a 40px password toggle', () => {
+		const b = declsFor((s) => s.endsWith("button[type='submit']"))
+		expect(b['padding-inline']).toBe('20px')
+		expect(b['font-size']).toBe('16px')
+		expect(b['font-weight']).toBe('500')
+		const words = declsFor((s) =>
+			s.endsWith("button[type='submit'] .button-vue__text"),
+		)
+		expect(words['font-weight']).toBe('500')
+		const toggle = declsFor((s) =>
+			s.endsWith('.login-form .input-field__trailing-button'),
+		)
+		expect(toggle.height).toBe('40px')
+		expect(toggle.width).toBe('40px')
+	})
+
+	it('shows the arrow after the Inloggen words, 20px', () => {
+		const icon = declsFor((s) =>
+			s.endsWith("button[type='submit'] .button-vue__icon"),
+		)
+		expect(icon.display).toBe('inline-flex')
+		expect(icon.order).toBe('1')
+		const svg = declsFor((s) =>
+			s.endsWith("button[type='submit'] .button-vue__icon svg"),
+		)
+		expect(svg.width).toBe('20px')
+	})
+
+	it('draws the key before the device login words, 20px', () => {
+		const key = declsFor((s) => s.endsWith('.button-vue__wrapper::before'))
+		expect(key.width).toBe('20px')
+		expect(key['mask-image']).toContain('M12.65,10')
+	})
+
 	it('draws the error banner with a straight 3px red-700 rail', () => {
 		const d = declsFor((s) => s.endsWith('.login-form .warning'))
 		expect(d['border-inline-start']).toBe('3px solid var(--c-red-700)')
@@ -149,6 +184,35 @@ describe('conduction-new sign-in', () => {
 		}
 	})
 
+	it('draws the phone panel of the board: eyebrow and headline in a 176px band, the form under it', () => {
+		const signIn =
+			':root body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave))'
+		const phone = '(max-width: 719px)'
+		expect(declsFor((s) => s === `${signIn}::before`, phone)['height']).toBe(
+			'176px',
+		)
+		const wrapper = declsFor((s) => s === `${signIn} .wrapper`, phone)
+		expect(wrapper['align-items']).toBe('flex-start')
+		expect(wrapper['padding-block-start']).toBe('176px')
+		expect(
+			declsFor((s) => s === `${signIn}::after`, phone)['content'],
+		).toContain('Workplace · Conduction')
+		expect(
+			declsFor(
+				(s) =>
+					s
+					=== `:root:lang(nl) body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave))::after`,
+				phone,
+			)['content'],
+		).toContain('Werkplek · Conduction')
+		const shown = declsFor((s) => s.startsWith(`${signIn}::after,`), phone)
+		expect(shown['display']).toBe('block')
+		expect(shown['position']).toBe('absolute')
+		expect(
+			declsFor((s) => s === `${signIn} .wrapper::before`, phone)['font-size'],
+		).toBe('26px')
+	})
+
 	it('goes to one column under 720px', () => {
 		const d = declsFor(
 			(s) => s === ':root body#body-login .wrapper',
@@ -185,8 +249,9 @@ describe('conduction-new sign-in', () => {
 		expect(box['border-radius']).toBe('6px')
 		const text = declsFor((s) => device(s) && s.includes('.button-vue__text'))
 		expect(text['font-size']).toBe('16px')
-		expect(text['font-weight']).toBe('600')
+		expect(text['font-weight']).toBe('500')
 		expect(text['text-decoration']).toBe('none')
+		expect(box['padding-inline']).toBe('20px')
 	})
 
 	it('draws the eyebrow above the form title, in nl and en', () => {

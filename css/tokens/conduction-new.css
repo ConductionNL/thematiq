@@ -952,4 +952,20 @@
 	/* The lede under a portal page's title: 15px, 8px under it (PtTickets). */
 	--nldesign-website-page-lede-font-size: 15px;
 	--nldesign-website-page-lede-gap: 8px;
+	/* An environment's facts (board conduction/PtEnvironment, .cn-card and
+	 * .cn-dl): a card on the page background (white; the dark ground in dark
+	 * mode) with a 1px cobalt-200 edge, 10px corners and 24px inside it. Each
+	 * fact stands 12px right of a 3px cobalt rule, its label in mono capitals
+	 * and its value in 600. */
+	--nldesign-website-collection-card-padding: 24px;
+	--nldesign-website-collection-card-border-width: 1px;
+	--nldesign-website-collection-card-border-color: var(--c-cobalt-200);
+	--nldesign-website-collection-card-border-radius: var(--radius-lg);
+	--nldesign-website-collection-card-background: var(--nldesign-color-background);
+	--nldesign-website-row-pairs-rule-width: 3px;
+	--nldesign-website-row-pairs-rule-color: var(--c-blue-cobalt);
+	--nldesign-website-row-pairs-rule-gap: 12px;
+	--nldesign-website-row-pairs-label-text-transform: uppercase;
+	--nldesign-website-row-pairs-value-font-weight: 600;
+	--nldesign-website-record-rows-key-font-family: var(--conduction-typography-font-family-code);
 }

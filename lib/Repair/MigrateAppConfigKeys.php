@@ -107,7 +107,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Repair;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -260,12 +260,12 @@ class MigrateAppConfigKeys implements IRepairStep {
 			return 'empty';
 		}
 
-		$existing = $this->appConfig->getValueString(Application::APP_ID, $key, '');
+		$existing = $this->appConfig->getValueString(AppIdentity::APP_ID, $key, '');
 		if ($existing !== '') {
 			return 'present';
 		}
 
-		$this->appConfig->setValueString(Application::APP_ID, $key, $old);
+		$this->appConfig->setValueString(AppIdentity::APP_ID, $key, $old);
 
 		return 'migrated';
 	}//end copyValue()

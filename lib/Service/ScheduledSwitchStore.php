@@ -23,7 +23,7 @@ namespace OCA\Thematiq\Service;
 use DateTimeImmutable;
 use DateTimeZone;
 use Exception;
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -84,7 +84,7 @@ class ScheduledSwitchStore {
 	 * @spec openspec/specs/scheduled-switch/spec.md
 	 */
 	public function all(): array {
-		$decoded = json_decode($this->config->getAppValue(Application::APP_ID, self::CONFIG_KEY, '[]'), true);
+		$decoded = json_decode($this->config->getAppValue(AppIdentity::APP_ID, self::CONFIG_KEY, '[]'), true);
 		if (is_array($decoded) === false) {
 			return [];
 		}
@@ -102,7 +102,7 @@ class ScheduledSwitchStore {
 	 * @spec openspec/specs/scheduled-switch/spec.md
 	 */
 	public function save(array $entries): void {
-		$this->config->setAppValue(Application::APP_ID, self::CONFIG_KEY, (string)json_encode(array_values($entries), JSON_UNESCAPED_SLASHES));
+		$this->config->setAppValue(AppIdentity::APP_ID, self::CONFIG_KEY, (string)json_encode(array_values($entries), JSON_UNESCAPED_SLASHES));
 	}//end save()
 
 	/**

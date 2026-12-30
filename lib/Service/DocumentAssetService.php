@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Kernel\Contracts\DocumentAssetServiceInterface;
 use OCP\Files\IAppData;
 use OCP\Files\NotFoundException;
@@ -38,6 +38,19 @@ use RuntimeException;
  * @spec openspec/specs/document-house-style/spec.md
  */
 class DocumentAssetService implements DocumentAssetServiceInterface {
+
+	/**
+	 * Patterns that make an uploaded SVG unsafe to embed.
+	 */
+	private const UNSAFE_SVG_PATTERNS = [
+		'/<\s*script/i',
+		'/<\s*foreignObject/i',
+		'/\son[a-z]+\s*=/i',
+		'/javascript\s*:/i',
+		'/<!ENTITY/i',
+		'/href\s*=\s*["\']\s*data:text\/html/i',
+	];
+
 
 	/**
 	 * The asset kinds.
@@ -113,7 +126,7 @@ class DocumentAssetService implements DocumentAssetServiceInterface {
 	 * @spec openspec/specs/document-house-style/spec.md
 	 */
 	public function getAssets(): array {
-		$assets = json_decode((string)$this->config->getAppValue(Application::APP_ID, self::KEY_ASSETS, '{}'), true);
+		$assets = json_decode((string)$this->config->getAppValue(AppIdentity::APP_ID, self::KEY_ASSETS, '{}'), true);
 		if (is_array($assets) === false) {
 			return [];
 		}
@@ -143,7 +156,7 @@ class DocumentAssetService implements DocumentAssetServiceInterface {
 
 		$assets = $this->getAssets();
 		$assets[$kind] = ['mime' => $mime, 'size' => strlen($bytes), 'uploadedAt' => time()];
-		$this->config->setAppValue(Application::APP_ID, self::KEY_ASSETS, (string)json_encode($assets));
+		$this->config->setAppValue(AppIdentity::APP_ID, self::KEY_ASSETS, (string)json_encode($assets));
 
 		return $assets[$kind];
 	}//end store()
@@ -190,7 +203,7 @@ class DocumentAssetService implements DocumentAssetServiceInterface {
 		$this->removeFiles(folder: $this->folder(), kind: $kind);
 		$assets = $this->getAssets();
 		unset($assets[$kind]);
-		$this->config->setAppValue(Application::APP_ID, self::KEY_ASSETS, (string)json_encode($assets));
+		$this->config->setAppValue(AppIdentity::APP_ID, self::KEY_ASSETS, (string)json_encode($assets));
 	}//end delete()
 
 	/**
@@ -225,7 +238,7 @@ class DocumentAssetService implements DocumentAssetServiceInterface {
 	 * @spec openspec/specs/document-house-style/spec.md
 	 */
 	public function getFooterLine(): string {
-		return (string)$this->config->getAppValue(Application::APP_ID, self::KEY_FOOTER_LINE, '');
+		return (string)$this->config->getAppValue(AppIdentity::APP_ID, self::KEY_FOOTER_LINE, '');
 	}//end getFooterLine()
 
 	/**
@@ -245,7 +258,7 @@ class DocumentAssetService implements DocumentAssetServiceInterface {
 			throw new RuntimeException(message: 'The footer line is one line of at most 200 characters.', code: 422);
 		}
 
-		$this->config->setAppValue(Application::APP_ID, self::KEY_FOOTER_LINE, $line);
+		$this->config->setAppValue(AppIdentity::APP_ID, self::KEY_FOOTER_LINE, $line);
 
 		return $line;
 	}//end setFooterLine()
@@ -321,15 +334,7 @@ class DocumentAssetService implements DocumentAssetServiceInterface {
 	 * @spec openspec/specs/document-house-style/spec.md
 	 */
 	private function isSafeSvg(string $svg): bool {
-		$patterns = [
-			'/<\s*script/i',
-			'/<\s*foreignObject/i',
-			'/\son[a-z]+\s*=/i',
-			'/javascript\s*:/i',
-			'/<!ENTITY/i',
-			'/href\s*=\s*["\']\s*data:text\/html/i',
-		];
-		foreach ($patterns as $pattern) {
+		foreach (self::UNSAFE_SVG_PATTERNS as $pattern) {
 			if (preg_match($pattern, $svg) === 1) {
 				return false;
 			}

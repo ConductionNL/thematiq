@@ -538,6 +538,78 @@ describe('mergeEntry', () => {
 		expect(manifest[0].licence.version).toBe('1.0.3')
 	})
 
+	it('stamps the checkout commit as upstreamRef and keeps the metadata a person wrote', () => {
+		const manifest = [
+			{
+				id: 'epe',
+				name: 'Gemeente Epe (hand name)',
+				description: 'Written by hand',
+				theming: { logo: 'epe.svg', primary_color: '#111111' },
+			},
+		]
+		mergeEntry(
+			manifest,
+			{ theming: { primary_color: '#00549e', logo: 'upstream.svg' } },
+			{ slug: 'epe', name: 'Gemeente Epe', version: '1.1.0' },
+			'abc123',
+		)
+		expect(manifest).toHaveLength(1)
+		expect(manifest[0].upstreamRef).toBe('abc123')
+		expect(manifest[0].upstreamVersion).toBe('1.1.0')
+		expect(manifest[0].name).toBe('Gemeente Epe (hand name)')
+		expect(manifest[0].description).toBe('Written by hand')
+		expect(manifest[0].theming.primary_color).toBe('#00549e')
+		expect(manifest[0].theming.logo).toBe('epe.svg')
+	})
+
+	it('omits upstreamVersion when the theme declares none, and upstreamRef when no commit was given', () => {
+		const manifest = [{ id: 'epe', name: 'Gemeente Epe', theming: {} }]
+		mergeEntry(
+			manifest,
+			{ theming: {} },
+			{ slug: 'epe', version: null },
+			'abc123',
+		)
+		expect('upstreamVersion' in manifest[0]).toBe(false)
+		expect(manifest[0].upstreamRef).toBe('abc123')
+
+		const noSha = [{ id: 'epe', name: 'Gemeente Epe', theming: {} }]
+		mergeEntry(
+			noSha,
+			{ theming: {} },
+			{ slug: 'epe', version: '2.0.0' },
+			undefined,
+		)
+		expect('upstreamRef' in noSha[0]).toBe(false)
+		expect(noSha[0].upstreamVersion).toBe('2.0.0')
+	})
+
+	it('adds a new organisation to the manifest on the nldesign system, with its provenance', () => {
+		const manifest = [{ id: 'borne', name: 'Gemeente Borne', theming: {} }]
+		mergeEntry(
+			manifest,
+			{ theming: { primary_color: '#123456' } },
+			{ slug: 'neworg', name: 'Gemeente Neworg', version: '3.0.0' },
+			'def456',
+		)
+		expect(manifest.map((set) => set.id)).toEqual(['borne', 'neworg'])
+		expect(manifest[1]).toEqual({
+			id: 'neworg',
+			name: 'Gemeente Neworg',
+			description:
+				'Design tokens for Gemeente Neworg, converted from nl-design-system/themes',
+			design_system: 'nldesign',
+			theming: { primary_color: '#123456' },
+			upstreamRef: 'def456',
+			upstreamVersion: '3.0.0',
+		})
+		expect(manifest[0]).toEqual({
+			id: 'borne',
+			name: 'Gemeente Borne',
+			theming: {},
+		})
+	})
+
 	it('adds no licence to a set that declares none', () => {
 		const manifest = [{ id: 'borne', name: 'Gemeente Borne', theming: {} }]
 		mergeEntry(

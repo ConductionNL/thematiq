@@ -572,9 +572,8 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 
 	it('draws the column 14px in with a rule on its end, so entries are 235px', () => {
 		expect(OVERRIDES).toMatch(/--thematiq-nav-column-fixed:\s*1;/)
-		expect(rule('#app-navigation-vue.app-navigation {')).toMatch(
-			/border-inline-end:\s*1px solid var\(--color-border\)/,
-		)
+		// The rule on the column's end is the shared nav-end rule; baarn sets the flag.
+		expect(OVERRIDES).toMatch(/--thematiq-nav-end-rule:\s*1;/)
 	})
 
 	it('squares the create button, the entries, the settings row and the counts', () => {
@@ -592,7 +591,13 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 		expect(
 			rule(':is(.app-navigation-entry, .app-navigation-entry-link) {'),
 		).toMatch(/border-radius:\s*0 !important;/)
-		expect(rule('> .button-vue {')).toMatch(/border-radius:\s*0 !important;/)
+		// The settings row is square through the shared flat sheet's radius token,
+		// which baarn leaves at its default of 0.
+		expect(read('css/navigation-entry-flat.css')).toMatch(
+			/border-radius:\s*var\(--thematiq-nav-settings-radius, 0\) !important;/,
+		)
+		expect(OVERRIDES).not.toMatch(/--thematiq-nav-settings-radius/)
+		expect(rule('> .button-vue {')).not.toMatch(/border-radius/)
 		expect(
 			rule(
 				':is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {',
@@ -601,7 +606,8 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 	})
 
 	it('sets entries at 34px in 14px medium and the button at regular weight', () => {
-		expect(rule('.app-navigation-entry-link {')).toMatch(/font-weight:\s*500;/)
+		// The entry weight is the light layout's --thematiq-nav-font-weight token.
+		expect(OVERRIDES).toMatch(/--thematiq-nav-font-weight:\s*500;/)
 		expect(OVERRIDES).toMatch(/--thematiq-nav-name-font-size:\s*14px;/)
 		expect(OVERRIDES).not.toMatch(/--thematiq-nav-name-row/)
 		expect(rule('.button-vue {\n\tfont-size: 15px')).toMatch(

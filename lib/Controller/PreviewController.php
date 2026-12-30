@@ -21,9 +21,9 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Controller;
 
 use InvalidArgumentException;
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
 use OCA\Thematiq\Service\Exception\RestrictedSetNotConfirmedException;
 use OCA\Thematiq\Service\ThemePreviewService;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
@@ -87,7 +87,7 @@ class PreviewController extends Controller {
 	 *
 	 * @spec openspec/specs/theme-preview/spec.md#requirement-preview-lifecycle-endpoints
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function start(string $tokenSet): JSONResponse {
 		$uid = $this->actingUid();
 		if ($uid === null) {
@@ -112,7 +112,7 @@ class PreviewController extends Controller {
 	 *
 	 * @spec openspec/specs/theme-preview/spec.md#requirement-preview-lifecycle-endpoints
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function discard(): JSONResponse {
 		$uid = $this->actingUid();
 		if ($uid === null) {
@@ -132,7 +132,7 @@ class PreviewController extends Controller {
 	 *
 	 * @spec openspec/specs/theme-preview/spec.md#requirement-preview-lifecycle-endpoints
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function publish(): JSONResponse {
 		$uid = $this->actingUid();
 		if ($uid === null) {

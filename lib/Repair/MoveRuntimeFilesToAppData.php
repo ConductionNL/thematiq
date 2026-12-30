@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Repair;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileNames;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
 use OCP\App\IAppManager;
@@ -106,7 +106,7 @@ class MoveRuntimeFilesToAppData implements IRepairStep {
 	 * @spec openspec/specs/runtime-file-storage/spec.md
 	 */
 	public function run(IOutput $output): void {
-		$appPath = rtrim($this->appManager->getAppPath(Application::APP_ID), '/');
+		$appPath = rtrim($this->appManager->getAppPath(AppIdentity::APP_ID), '/');
 		$moved = 0;
 		foreach ($this->candidates(appPath: $appPath) as $name) {
 			if ($this->moveOne(appPath: $appPath, name: $name) === true) {
@@ -195,7 +195,7 @@ class MoveRuntimeFilesToAppData implements IRepairStep {
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: could not move ' . $name . ' into app data; it stays in the app directory.',
-				['app' => Application::APP_ID, 'exception' => $e]
+				['app' => AppIdentity::APP_ID, 'exception' => $e]
 			);
 			return null;
 		}
@@ -216,7 +216,7 @@ class MoveRuntimeFilesToAppData implements IRepairStep {
 
 		$content = file_get_contents($path);
 		if ($content === false) {
-			$this->logger->warning('thematiq: could not read ' . $name . ' to move it into app data.', ['app' => Application::APP_ID]);
+			$this->logger->warning('thematiq: could not read ' . $name . ' to move it into app data.', ['app' => AppIdentity::APP_ID]);
 			return null;
 		}
 
@@ -237,7 +237,7 @@ class MoveRuntimeFilesToAppData implements IRepairStep {
 			$this->logger->warning(
 				'thematiq: ' . $name . ' is now in app data, but the copy in the app directory could not be removed. '
 				. 'Remove it by hand to clear the code integrity warning.',
-				['app' => Application::APP_ID]
+				['app' => AppIdentity::APP_ID]
 			);
 		}
 	}//end removeFromAppDirectory()

@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -294,7 +294,7 @@ class FilesDetailsSlotService {
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: the Files details slot failed for this render; the sidebar keeps Nextcloud\'s own content.',
-				['app' => Application::APP_ID, 'exception' => $e]
+				['app' => AppIdentity::APP_ID, 'exception' => $e]
 			);
 		}
 	}//end inject()
@@ -306,7 +306,7 @@ class FilesDetailsSlotService {
 	 */
 	private function provide(): void {
 		$tokenSet = $this->groupTheming->resolveTokenSetForRequest(appBrandSet: null);
-		$language = $this->sources->l10nFactory->get(Application::APP_ID)->getLanguageCode();
+		$language = $this->sources->l10nFactory->get(AppIdentity::APP_ID)->getLanguageCode();
 		$components = $this->resolveComponents(tokenSet: $tokenSet, language: $language);
 		if ($components === []) {
 			return;
@@ -326,7 +326,7 @@ class FilesDetailsSlotService {
 	 * @spec openspec/specs/files-details-slot/spec.md
 	 */
 	protected function emitAssets(): void {
-		\OCP\Util::addScript(application: Application::APP_ID, file: self::ASSET);
-		\OCP\Util::addStyle(application: Application::APP_ID, file: self::ASSET);
+		\OCP\Util::addScript(application: AppIdentity::APP_ID, file: self::ASSET);
+		\OCP\Util::addStyle(application: AppIdentity::APP_ID, file: self::ASSET);
 	}//end emitAssets()
 }//end class

@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -98,7 +98,7 @@ class AppMenuTopBarTitles {
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-show-titles-in-the-top-bar-is-a-theming-choice-of-the-administrator-req-tqmt-005
 	 */
 	public function set(bool $on): void {
-		$this->config->setAppValue(Application::APP_ID, self::APP_KEY, (string)json_encode($on));
+		$this->config->setAppValue(AppIdentity::APP_ID, self::APP_KEY, (string)json_encode($on));
 	}//end set()
 
 	/**
@@ -109,7 +109,7 @@ class AppMenuTopBarTitles {
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-show-titles-in-the-top-bar-is-a-theming-choice-of-the-administrator-req-tqmt-005
 	 */
 	public function stored(): ?bool {
-		$value = json_decode((string)$this->config->getAppValue(Application::APP_ID, self::APP_KEY, ''), true);
+		$value = json_decode((string)$this->config->getAppValue(AppIdentity::APP_ID, self::APP_KEY, ''), true);
 		if (is_bool($value) === false) {
 			return null;
 		}
@@ -145,7 +145,7 @@ class AppMenuTopBarTitles {
 	 */
 	public function forgetLegacyOnceChosen(array $values): void {
 		if (array_key_exists(self::KEY, $values) === true) {
-			$this->config->deleteAppValue(Application::APP_ID, self::LEGACY_KEY);
+			$this->config->deleteAppValue(AppIdentity::APP_ID, self::LEGACY_KEY);
 		}
 	}//end forgetLegacyOnceChosen()
 
@@ -157,7 +157,7 @@ class AppMenuTopBarTitles {
 	 * @spec openspec/specs/menu-labels/spec.md
 	 */
 	public function legacy(): ?bool {
-		return match ((string)$this->config->getAppValue(Application::APP_ID, self::LEGACY_KEY, '')) {
+		return match ((string)$this->config->getAppValue(AppIdentity::APP_ID, self::LEGACY_KEY, '')) {
 			'1' => true,
 			'0' => false,
 			default => null,
@@ -179,7 +179,7 @@ class AppMenuTopBarTitles {
 			return false;
 		}
 
-		$style = json_decode((string)$this->config->getAppValue(Application::APP_ID, 'menu.style', ''), true);
+		$style = json_decode((string)$this->config->getAppValue(AppIdentity::APP_ID, 'menu.style', ''), true);
 
 		return $style !== 'classic';
 	}//end workplaceMenu()

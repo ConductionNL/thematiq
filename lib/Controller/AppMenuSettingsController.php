@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Controller;
 
 use InvalidArgumentException;
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
 use OCA\Thematiq\Kernel\Contracts\ThemingAuditServiceInterface;
 use OCA\Thematiq\Service\AppMenuDialogLabels;
 use OCA\Thematiq\Service\AppMenuExternalApp;
@@ -27,7 +28,6 @@ use OCA\Thematiq\Service\AppMenuKeys;
 use OCA\Thematiq\Service\AppMenuLegacyExternalApps;
 use OCA\Thematiq\Service\AppMenuPolicy;
 use OCA\Thematiq\Service\AppMenuSettings;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -179,7 +179,7 @@ class AppMenuSettingsController extends Controller {
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-checked-before-they-are-stored
 	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-the-personal-policy-is-audited-and-can-be-seeded-req-tqpp-005
 	 */
-	#[AuthorizedAdminSetting(settings: Admin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSetting::CLASS_NAME)]
 	public function saveDefaults(array $settings = []): JSONResponse {
 		$uid = $this->userSession->getUser()?->getUID();
 		$before = $this->settings->policy()->stored();
@@ -257,7 +257,7 @@ class AppMenuSettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-reset-to-default
 	 */
-	#[AuthorizedAdminSetting(settings: Admin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSetting::CLASS_NAME)]
 	public function resetDefaults(): JSONResponse {
 		$before = $this->settings->policy()->stored();
 		$this->settings->resetDefaults();

@@ -18,3 +18,23 @@ body {
 	--border-radius-large: 0px !important;
 	--border-radius-container: 0px !important;
 }
+
+/* `--thematiq-board-card-square: 1` (30 Dec 2026, from baarn and zuiddrecht):
+   the board look declares its own card radius on `.cn-look-board` (12px,
+   nextcloud-vue), nearer the cards than the body above, so a set that opts in
+   gets it squared there, one step more specific. A board dialog and the menu
+   walkthrough's card (CnWalkthrough, a dialog over the page) read the same
+   token and keep the look's 12px. tests/vitest/boardCardSquare.spec.js holds it. */
+@container style(--thematiq-board-card-square: 1) {
+	body .cn-look-board {
+		--cn-board-card-radius: 0px;
+	}
+
+	body .cn-dialog-board {
+		--cn-board-card-radius: 12px;
+	}
+
+	body .cn-walkthrough--board {
+		--cn-board-card-radius: 12px;
+	}
+}

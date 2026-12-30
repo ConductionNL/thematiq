@@ -238,6 +238,19 @@ class CustomTokenSetsBundleSection {
 			return null;
 		}
 
+		return $this->acceptedDeclarations(shape: $shape, position: $position, errors: $errors);
+	}//end validateDeclarations()
+
+	/**
+	 * The declarations of a set's `:root` block that the validator accepts.
+	 *
+	 * @param array{id: string, name: string, css: string, index: int, set: array<string, mixed>} $shape The validated shape.
+	 * @param array{id: string, index: int} $position The set's position and id.
+	 * @param array<int, array<string, mixed>> $errors Accumulator, appended to on failure.
+	 *
+	 * @return array<string, string>|null The accepted declarations, or null on failure.
+	 */
+	private function acceptedDeclarations(array $shape, array $position, array &$errors): ?array {
 		$slug = substr($shape['id'], strlen(CustomTokenSetService::ID_PREFIX));
 		$declarations = $this->cssParser->parseRootBlock(css: $shape['css']);
 		$split = $this->validator->validateDeclarations(declarations: $declarations, slug: $slug);
@@ -249,7 +262,7 @@ class CustomTokenSetsBundleSection {
 		}
 
 		return $split['accepted'];
-	}//end validateDeclarations()
+	}//end acceptedDeclarations()
 
 	/**
 	 * The error for a set whose shape is fine.

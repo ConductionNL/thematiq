@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Kernel\Contracts\ThemingAuditServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\AppData\IAppDataFactory;
@@ -295,8 +295,8 @@ class ThemingAuditService implements ThemingAuditServiceInterface {
 	private function appendAndCount(string $line): void {
 		$this->store->append(line: $line);
 
-		$total = ((int)$this->config->getAppValue(Application::APP_ID, self::COUNTER_KEY, '0') + 1);
-		$this->config->setAppValue(Application::APP_ID, self::COUNTER_KEY, (string)$total);
+		$total = ((int)$this->config->getAppValue(AppIdentity::APP_ID, self::COUNTER_KEY, '0') + 1);
+		$this->config->setAppValue(AppIdentity::APP_ID, self::COUNTER_KEY, (string)$total);
 	}//end appendAndCount()
 
 	/**

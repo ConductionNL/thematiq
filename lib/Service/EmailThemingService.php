@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Mail\NLDesignEMailTemplate;
 use OCA\Thematiq\Service\Exception\ConfigReadOnlyException;
 use OCA\Thematiq\Service\Exception\FooterValidationException;
@@ -170,9 +170,9 @@ class EmailThemingService {
 	 */
 	public function getFooterConfig(): array {
 		return [
-			'orgName' => $this->config->getAppValue(Application::APP_ID, self::FOOTER_ORG_NAME_KEY, ''),
-			'accessibilityUrl' => $this->config->getAppValue(Application::APP_ID, self::FOOTER_ACCESSIBILITY_URL_KEY, ''),
-			'privacyUrl' => $this->config->getAppValue(Application::APP_ID, self::FOOTER_PRIVACY_URL_KEY, ''),
+			'orgName' => $this->config->getAppValue(AppIdentity::APP_ID, self::FOOTER_ORG_NAME_KEY, ''),
+			'accessibilityUrl' => $this->config->getAppValue(AppIdentity::APP_ID, self::FOOTER_ACCESSIBILITY_URL_KEY, ''),
+			'privacyUrl' => $this->config->getAppValue(AppIdentity::APP_ID, self::FOOTER_PRIVACY_URL_KEY, ''),
 		];
 	}//end getFooterConfig()
 
@@ -225,9 +225,9 @@ class EmailThemingService {
 	public function setFooterConfig(string $orgName, string $accessibilityUrl, string $privacyUrl): array {
 		$this->validateFooterConfig(orgName: $orgName, accessibilityUrl: $accessibilityUrl, privacyUrl: $privacyUrl);
 
-		$this->config->setAppValue(Application::APP_ID, self::FOOTER_ORG_NAME_KEY, $orgName);
-		$this->config->setAppValue(Application::APP_ID, self::FOOTER_ACCESSIBILITY_URL_KEY, $accessibilityUrl);
-		$this->config->setAppValue(Application::APP_ID, self::FOOTER_PRIVACY_URL_KEY, $privacyUrl);
+		$this->config->setAppValue(AppIdentity::APP_ID, self::FOOTER_ORG_NAME_KEY, $orgName);
+		$this->config->setAppValue(AppIdentity::APP_ID, self::FOOTER_ACCESSIBILITY_URL_KEY, $accessibilityUrl);
+		$this->config->setAppValue(AppIdentity::APP_ID, self::FOOTER_PRIVACY_URL_KEY, $privacyUrl);
 
 		return $this->getFooterConfig();
 	}//end setFooterConfig()
@@ -273,7 +273,7 @@ class EmailThemingService {
 	 * @spec openspec/specs/email-theming/spec.md
 	 */
 	public function getActiveEmailTheme(): ?array {
-		$tokenSetId = $this->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud');
+		$tokenSetId = $this->config->getAppValue(AppIdentity::APP_ID, 'token_set', 'nextcloud');
 		$theming = $this->activeTheming(tokenSetId: $tokenSetId);
 		if ($theming === null) {
 			return null;
@@ -353,7 +353,7 @@ class EmailThemingService {
 	 * @return string|null The path, or null when the logo stays linked.
 	 */
 	private function inlineLogoPath(): ?string {
-		$theming = $this->activeTheming(tokenSetId: $this->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud'));
+		$theming = $this->activeTheming(tokenSetId: $this->config->getAppValue(AppIdentity::APP_ID, 'token_set', 'nextcloud'));
 		$logo = ($theming['logo'] ?? null);
 		if ($this->files === null || is_string($logo) === false || preg_match(self::INLINE_LOGO_PATH, $logo) !== 1) {
 			return null;

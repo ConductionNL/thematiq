@@ -20,8 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
 use OCA\Thematiq\Controller\SettingsController;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Theming\ImageManager;
 use OCP\IConfig;
 
@@ -90,7 +90,7 @@ final class CoreThemingState {
 	public function rememberSyncedImages(array $imageKeys, array $params): void {
 		foreach ($imageKeys as $imageKey) {
 			$this->config->setAppValue(
-				Application::APP_ID,
+				AppIdentity::APP_ID,
 				SettingsController::SYNCED_IMAGE_PREFIX . $imageKey,
 				(string)$params[$imageKey]
 			);
@@ -106,7 +106,7 @@ final class CoreThemingState {
 	 */
 	public function forgetSyncedImages(): void {
 		foreach (['logo', 'logoheader', 'favicon', 'background'] as $imageKey) {
-			$this->config->deleteAppValue(Application::APP_ID, SettingsController::SYNCED_IMAGE_PREFIX . $imageKey);
+			$this->config->deleteAppValue(AppIdentity::APP_ID, SettingsController::SYNCED_IMAGE_PREFIX . $imageKey);
 		}
 	}//end forgetSyncedImages()
 
@@ -120,8 +120,8 @@ final class CoreThemingState {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 */
 	public function countSync(): void {
-		$current = (int)$this->config->getAppValue(Application::APP_ID, 'theming_syncs_total', '0');
-		$this->config->setAppValue(Application::APP_ID, 'theming_syncs_total', (string)($current + 1));
+		$current = (int)$this->config->getAppValue(AppIdentity::APP_ID, 'theming_syncs_total', '0');
+		$this->config->setAppValue(AppIdentity::APP_ID, 'theming_syncs_total', (string)($current + 1));
 	}//end countSync()
 
 	/**
@@ -152,7 +152,7 @@ final class CoreThemingState {
 		$synced = [];
 		foreach (['logo', 'background', 'logoheader', 'favicon'] as $slot) {
 			$synced['synced_' . $slot] = $this->config->getAppValue(
-				Application::APP_ID,
+				AppIdentity::APP_ID,
 				SettingsController::SYNCED_IMAGE_PREFIX . $slot,
 				''
 			);

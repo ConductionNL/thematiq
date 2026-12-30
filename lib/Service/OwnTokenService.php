@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use InvalidArgumentException;
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -92,7 +92,7 @@ class OwnTokenService {
 	 * @spec openspec/specs/own-tokens/spec.md#requirement-an-administrator-adds-an-own-token-from-the-token-editor
 	 */
 	public function list(): array {
-		$decoded = json_decode($this->config->getAppValue(Application::APP_ID, self::CONFIG_KEY, '{}'), true);
+		$decoded = json_decode($this->config->getAppValue(AppIdentity::APP_ID, self::CONFIG_KEY, '{}'), true);
 		if (is_array($decoded) === false) {
 			return [];
 		}
@@ -429,6 +429,6 @@ class OwnTokenService {
 	 */
 	private function persist(array $tokens): void {
 		ksort($tokens);
-		$this->config->setAppValue(Application::APP_ID, self::CONFIG_KEY, (string)json_encode($tokens, JSON_UNESCAPED_SLASHES));
+		$this->config->setAppValue(AppIdentity::APP_ID, self::CONFIG_KEY, (string)json_encode($tokens, JSON_UNESCAPED_SLASHES));
 	}//end persist()
 }//end class

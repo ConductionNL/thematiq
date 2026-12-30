@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 use Throwable;
 
@@ -107,7 +107,7 @@ final class ShellDeclarationStore {
 		}
 
 		$files = $this->fileStamps(set: $set);
-		$version = $this->config->getAppValue(Application::APP_ID, 'installed_version', '');
+		$version = $this->config->getAppValue(AppIdentity::APP_ID, 'installed_version', '');
 
 		return md5((string)json_encode([$version, $set['id'], $names, $files]));
 	}//end keyFor()
@@ -141,7 +141,7 @@ final class ShellDeclarationStore {
 	 * @return array<string, string>|null The declarations.
 	 */
 	private function kept(string $key): array|null {
-		$stored = json_decode($this->config->getAppValue(Application::APP_ID, self::STORE_KEY, ''), true);
+		$stored = json_decode($this->config->getAppValue(AppIdentity::APP_ID, self::STORE_KEY, ''), true);
 		if ($this->isStoredFor(stored: $stored, key: $key) === false) {
 			return null;
 		}
@@ -182,7 +182,7 @@ final class ShellDeclarationStore {
 	 */
 	private function keep(string $key, array $declarations): void {
 		try {
-			$this->config->setAppValue(Application::APP_ID, self::STORE_KEY, (string)json_encode(['key' => $key, 'declarations' => $declarations]));
+			$this->config->setAppValue(AppIdentity::APP_ID, self::STORE_KEY, (string)json_encode(['key' => $key, 'declarations' => $declarations]));
 		} catch (Throwable) {
 			return;
 		}

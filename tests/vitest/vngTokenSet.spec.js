@@ -57,6 +57,21 @@ function contrast(first, second) {
 }
 
 const tokens = rootTokens(read('css/tokens/vng.css'))
+const BRIDGE = rootTokens(read('css/systems/nldesign/utrecht-bridge.css'))
+
+// Resolves a value's var() chain against the given tokens, taking a fallback when a token is absent.
+function resolve(value, scope, depth = 0) {
+	const match = /^var\(\s*(--[\w-]+)\s*(?:,\s*([\s\S]*))?\)$/.exec(value.trim())
+	if (match === null || depth > 10) {
+		return value.trim()
+	}
+	if (scope[match[1]] !== undefined) {
+		return resolve(scope[match[1]], scope, depth + 1)
+	}
+	return match[2] === undefined
+		? value.trim()
+		: resolve(match[2], scope, depth + 1)
+}
 const ENTRY = JSON.parse(read('token-sets.json')).find((e) => e.id === 'vng')
 
 describe('the VNG token set', () => {
@@ -155,6 +170,32 @@ describe('the VNG token set', () => {
 	it('defines the animal spacing scale', () => {
 		expect(tokens['--tilburg-space-row-snail']).toBe('8px')
 		expect(tokens['--tilburg-space-row-rat']).toBe('16px')
+	})
+
+	it('resolves component padding from the spacing scale', () => {
+		expect(tokens['--utrecht-textarea-padding-block-start']).toBe(
+			'var(--tilburg-space-block-snail)',
+		)
+		expect(
+			resolve(tokens['--utrecht-textarea-padding-block-start'], tokens),
+		).toMatch(/^\d+px$/)
+		expect(
+			Object.keys(tokens).some((t) => t.startsWith('--nldesign-spacing-')),
+		).toBe(false)
+	})
+
+	it('supplies the Utrecht component tokens the bridge reads, in one :root block', () => {
+		const roots = []
+		postcss.parse(read('css/tokens/vng.css')).walkRules((rule) => {
+			if (rule.selector.trim() === ':root') {
+				roots.push(rule)
+			}
+		})
+		expect(roots).toHaveLength(1)
+		expect(resolve(tokens['--utrecht-button-border-radius'], tokens)).toBe('8px')
+		const bridged = BRIDGE['--nldesign-component-button-border-radius']
+		expect(bridged).toContain('--utrecht-button-border-radius')
+		expect(resolve(bridged, { ...BRIDGE, ...tokens })).toBe('8px')
 	})
 
 	it('uses the VNG medium border radius', () => {

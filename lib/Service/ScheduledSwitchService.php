@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\Exception\RestrictedSetNotConfirmedException;
 use OCA\Thematiq\Service\Exception\ScheduledSwitchException;
 use OCA\Thematiq\Service\Exception\ScheduledSwitchNotFoundException;
@@ -251,7 +251,7 @@ class ScheduledSwitchService {
 		$kept = array_values(array_filter($advanced, fn (?array $entry): bool => $entry !== null));
 
 		$this->store->save(entries: $kept);
-		$this->runtime->config->setAppValue(Application::APP_ID, self::LAST_RUN_KEY, $this->nowIso());
+		$this->runtime->config->setAppValue(AppIdentity::APP_ID, self::LAST_RUN_KEY, $this->nowIso());
 	}//end runDue()
 
 	/**
@@ -283,7 +283,7 @@ class ScheduledSwitchService {
 	 * @return string|null The time, or null when it never ran.
 	 */
 	private function lastRun(): ?string {
-		$lastRun = $this->runtime->config->getAppValue(Application::APP_ID, self::LAST_RUN_KEY, '');
+		$lastRun = $this->runtime->config->getAppValue(AppIdentity::APP_ID, self::LAST_RUN_KEY, '');
 		if ($lastRun === '') {
 			return null;
 		}

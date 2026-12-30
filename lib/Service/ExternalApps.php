@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 use OCP\IL10N;
 
@@ -206,11 +206,11 @@ class ExternalApps {
 	private function storeAddresses(array $clean): void {
 		$addresses = array_filter(array_merge($this->addresses(), $clean), static fn (string $url): bool => $url !== '');
 		if ($addresses === []) {
-			$this->config->deleteAppValue(Application::APP_ID, self::CONFIG_KEY);
+			$this->config->deleteAppValue(AppIdentity::APP_ID, self::CONFIG_KEY);
 			return;
 		}
 
-		$this->config->setAppValue(Application::APP_ID, self::CONFIG_KEY, (string)json_encode($addresses));
+		$this->config->setAppValue(AppIdentity::APP_ID, self::CONFIG_KEY, (string)json_encode($addresses));
 	}//end storeAddresses()
 
 	/**
@@ -266,7 +266,7 @@ class ExternalApps {
 	 * @spec openspec/specs/external-apps-in-the-app-menu/spec.md#requirement-the-apps-menu-lists-the-external-apps-from-menu-settings
 	 */
 	private function addresses(): array {
-		$stored = json_decode($this->config->getAppValue(Application::APP_ID, self::CONFIG_KEY, ''), true);
+		$stored = json_decode($this->config->getAppValue(AppIdentity::APP_ID, self::CONFIG_KEY, ''), true);
 		$addresses = [];
 		if (is_array($stored) === false) {
 			return $addresses;

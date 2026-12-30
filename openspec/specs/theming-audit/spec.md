@@ -43,6 +43,7 @@ for each of them.
   `ts`, and a `tokenSetVersion`
 
 #### Scenario: An auditor can answer "which version was live when"
+@e2e exclude the version field is written by the audit service; PHPUnit tests/Unit/Service/ThemingAuditServiceTest.php::testEntryShape asserts the entry carries tokenSetVersion, and testContentHashIsAppendedToVersion asserts the version it carries
 
 - GIVEN the audit file contains a `token_set_changed` entry
 - WHEN the entry is read
@@ -86,6 +87,7 @@ kept, bounding total storage at ~2 MB. Read APIs `getRecent(int $limit)` (newest
 @e2e exclude appdata storage mechanics — JSONL line format, size-capped rotation and cross-generation ordering are properties of files in appdata; no browser can open them; proven by tests/Unit/Service/ThemingAuditServiceTest.php.
 
 #### Scenario: Entries are appended as parseable JSON lines
+@e2e exclude covered by tests/Unit/Service/ThemingAuditServiceTest.php::testEntriesAreAppendedAsParseableJsonLinesInWriteOrder (phpunit: the file is written by the audit service, not a page)
 
 - GIVEN three theming changes occur
 - WHEN `audit.jsonl` is read
@@ -126,12 +128,14 @@ same change — an unaudited theming write is a spec violation.
 @e2e exclude call-site coverage — the assertion is that EVERY theming write path emits an entry and that rejected input emits none; that is enumerated per controller, not walked in a browser; proven by tests/Unit/Controller/SettingsControllerAuditTest.php, OverridesControllerAuditTest.php, CustomTokenSetControllerAuditTest.php and CustomCssControllerAuditTest.php.
 
 #### Scenario: Rejected input produces no entry
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerAuditTest.php::testInvalidTokenSetLogsNothing (phpunit: a 400 never reaches the audit service)
 
 - GIVEN `setTokenSet()` is called with an invalid id and returns 400
 - WHEN the request completes
 - THEN no audit entry MUST have been written
 
 #### Scenario: Custom set deletion records the side effect
+@e2e exclude deleting the active custom set resets the shared e2e instance; PHPUnit tests/Unit/Controller/CustomTokenSetControllerAuditTest.php::testDeleteActiveSetLogsActiveReset asserts the custom_set_deleted entry records the deleted id and the reset
 
 - GIVEN the active token set is `custom-gemeente-x` and the admin deletes that set
 - WHEN the `custom_set_deleted` entry is written
@@ -186,6 +190,7 @@ card shows as its Space row against the 20 MB cap. The stored entries do not cha
   file's, every line valid JSON
 
 #### Scenario: Non-admin access is rejected
+@e2e exclude a non-admin session needs the SecurityMiddleware; PHPUnit tests/Unit/Controller/AuditControllerTest.php::testBothMethodsAreAdminAnnotated asserts every audit endpoint carries the admin-setting attribute
 
 - GIVEN an unauthenticated caller or a non-admin user
 - WHEN either audit endpoint is called
