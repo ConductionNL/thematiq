@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\Service\RuntimeFile\AppFilePath;
 
 /**
  * Audits whether a shipped token set actually defines the vocabulary the
@@ -174,12 +173,21 @@ class TokenSetVocabularyAuditService {
 	private array $ownVocabularyCache = [];
 
 	/**
+	 * Reads app files and CSS source for the audit.
+	 *
+	 * @var NldesignCssSource
+	 */
+	private NldesignCssSource $css;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param CssParserService $parser The CSS custom-property parser.
+	 * @param NldesignCssSource|null $css The CSS source reader (defaults to a fresh one).
 	 */
-	public function __construct(CssParserService $parser) {
+	public function __construct(CssParserService $parser, ?NldesignCssSource $css = null) {
 		$this->parser = $parser;
+		$this->css = ($css ?? new NldesignCssSource());
 	}//end __construct()
 
 	/**
@@ -396,7 +404,7 @@ class TokenSetVocabularyAuditService {
 		$read = [];
 		$declared = [];
 		foreach ((new LayerCssFiles())->under(directory: $appPath . '/css') as $file) {
-			$css = $this->stripComments(css: $this->readFile(appPath: $appPath, filePath: $file));
+			$css = $this->css->stripComments(css: $this->css->read(appPath: $appPath, filePath: $file));
 			$read += $this->matchedNames(css: $css, pattern: '/var\(\s*(' . $quoted . '[A-Za-z0-9_-]+)/');
 			$declared += $this->matchedNames(css: $css, pattern: '/(' . $quoted . '[A-Za-z0-9_-]+)\s*:/');
 		}
@@ -542,7 +550,7 @@ class TokenSetVocabularyAuditService {
 
 		$names = [];
 		foreach ((new LayerCssFiles())->under(directory: $appPath . '/css') as $file) {
-			foreach ($this->nldesignNames(css: $this->readFile(appPath: $appPath, filePath: $file)) as $name) {
+			foreach ($this->css->nldesignNames(css: $this->css->read(appPath: $appPath, filePath: $file)) as $name) {
 				$names[$name] = true;
 			}
 		}
@@ -638,36 +646,13 @@ class TokenSetVocabularyAuditService {
 			}
 
 			$path = $appPath . '/css/' . $stylesheet . '.css';
-			if (is_file($path) === true && $this->nldesignNames(css: $this->readFile(appPath: $appPath, filePath: $path)) !== []) {
+			if (is_file($path) === true && $this->css->nldesignNames(css: $this->css->read(appPath: $appPath, filePath: $path)) !== []) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end anyStylesheetReadsNldesign()
-
-	/**
-	 * Every `--nldesign-*` name appearing anywhere in the given CSS —
-	 * declarations AND `var()` references alike, since a name a layer reads is
-	 * just as much part of the vocabulary as a name a layer defaults.
-	 *
-	 * @param string $css The CSS source.
-	 *
-	 * @return array<int, string> The token names (may contain duplicates).
-	 */
-	private function nldesignNames(string $css): array {
-		// Same character class CssParserService::parseDeclarations() uses
-		// (`[\w-]+`), so a camelCase name is scanned into the vocabulary exactly
-		// as it is parsed out of a token set. Narrowing this to lowercase made
-		// nijmegen's upstream `--nldesign-tokenSetOrder-0` metadata leak read as
-		// "declared but unknown" for the wrong reason.
-		$stripped = $this->stripComments(css: $css);
-		if (preg_match_all('/--nldesign-[A-Za-z0-9_-]+/', $stripped, $matches) === 0) {
-			return [];
-		}
-
-		return $matches[0];
-	}//end nldesignNames()
 
 	/**
 	 * The custom properties under one prefix (`--nldesign-` unless told
@@ -684,7 +669,7 @@ class TokenSetVocabularyAuditService {
 		// does not strip them, so a commented-out `--nldesign-color-primary: red;`
 		// would otherwise count as a declaration and hide a missing token. The Node
 		// mirror (scripts/audit-token-sets.mjs) strips them for the same reason.
-		$css = $this->stripComments(css: $this->readFile(appPath: $appPath, filePath: $filePath));
+		$css = $this->css->stripComments(css: $this->css->read(appPath: $appPath, filePath: $filePath));
 		$declarations = ($this->parser->parseDeclarations(content: $css) ?? []);
 
 		return array_filter(
@@ -693,40 +678,6 @@ class TokenSetVocabularyAuditService {
 			ARRAY_FILTER_USE_KEY
 		);
 	}//end declarationsOf()
-
-	/**
-	 * Strip CSS comments so a commented-out token never counts (same approach
-	 * as `TokenCssShapeTest` and `CustomTokenSetValidator`).
-	 *
-	 * @param string $css The CSS source.
-	 *
-	 * @return string The comment-free CSS.
-	 */
-	private function stripComments(string $css): string {
-		return (string)preg_replace('#/\*.*?\*/#s', '', $css);
-	}//end stripComments()
-
-	/**
-	 * Read a file, returning an empty string when it is absent or unreadable.
-	 *
-	 * @param string $appPath The app root path the file must lie under.
-	 * @param string $filePath The absolute file path.
-	 *
-	 * @return string The file contents.
-	 */
-	private function readFile(string $appPath, string $filePath): string {
-		$real = (new AppFilePath())->within(root: $appPath, path: $filePath);
-		if ($real === null) {
-			return '';
-		}
-
-		$content = file_get_contents($real);
-		if ($content === false) {
-			return '';
-		}
-
-		return $content;
-	}//end readFile()
 
 	/**
 	 * Normalise a hex colour to lowercase 6-digit form.
@@ -762,7 +713,7 @@ class TokenSetVocabularyAuditService {
 	 * @return array<string, array<string, mixed>> The manifest entries by id.
 	 */
 	private function readManifest(string $appPath): array {
-		$manifest = json_decode($this->readFile(appPath: $appPath, filePath: $appPath . '/token-sets.json'), true);
+		$manifest = json_decode($this->css->read(appPath: $appPath, filePath: $appPath . '/token-sets.json'), true);
 		if (is_array($manifest) === false) {
 			return [];
 		}
@@ -787,7 +738,7 @@ class TokenSetVocabularyAuditService {
 	 * @return array<int, mixed> The design-system entries.
 	 */
 	private function readDesignSystems(string $appPath): array {
-		$systems = json_decode($this->readFile(appPath: $appPath, filePath: $appPath . '/design-systems.json'), true);
+		$systems = json_decode($this->css->read(appPath: $appPath, filePath: $appPath . '/design-systems.json'), true);
 		if (is_array($systems) === false) {
 			return [];
 		}
