@@ -61,21 +61,46 @@ final class ToolTokenFileNormaliserTest extends TestCase {
 	}//end testAFigmaFileGetsItsCssNamesBack()
 
 	/**
-	 * The result of the OpenProject step goes through the Figma step: the output is what the Figma reader makes of the first step's output.
+	 * The plugin's set file is rewritten by the OpenProject step: its roles come out under thematiq's CSS names.
+	 *
+	 * @return void
+	 */
+	public function testAnOpenProjectSetFileIsRewritten(): void {
+		$skipped = [];
+		$file = ['id' => 'x', 'name' => 'X', 'tokens' => ['primary' => '#123456', 'sparkle' => '#ffffff']];
+
+		$out = (new ToolTokenFileNormaliser())->normalise(content: (string)json_encode($file), skipped: $skipped);
+		$read = (array)json_decode($out, true);
+
+		$this->assertSame(
+			expected: ['--nldesign-color-primary' => '#123456'],
+			actual: (array)$read['$extensions']['nl.conduction.thematiq']['cssOnly']
+		);
+		$this->assertSame(expected: [['path' => 'tokens.sparkle', 'reason' => 'unmapped']], actual: $skipped);
+	}//end testAnOpenProjectSetFileIsRewritten()
+
+	/**
+	 * Both steps run, the OpenProject step first: for a Figma file and for a set file the output is what
+	 * the Figma reader makes of the OpenProject step's output.
 	 *
 	 * @return void
 	 */
 	public function testTheTwoStepsRunInOrder(): void {
-		$document = ['nldesign' => ['color' => ['primary' => ['$type' => 'color', '$value' => '#123456']]]];
-		$content = (string)json_encode($document);
-		$onlySkipped = [];
-		$bothSkipped = [];
+		$documents = [
+			['nldesign' => ['color' => ['primary' => ['$type' => 'color', '$value' => '#123456']]]],
+			['id' => 'x', 'name' => 'X', 'tokens' => ['primary' => '#123456', 'sparkle' => '#ffffff']],
+		];
+		foreach ($documents as $document) {
+			$content = (string)json_encode($document);
+			$onlySkipped = [];
+			$bothSkipped = [];
 
-		$both = (new ToolTokenFileNormaliser())->normalise(content: $content, skipped: $bothSkipped);
-		$first = (new OpenProjectSetFile())->normalise(content: $content, skipped: $onlySkipped);
-		$second = (new FigmaTokenReader())->normalise(content: $first, skipped: $onlySkipped);
+			$both = (new ToolTokenFileNormaliser())->normalise(content: $content, skipped: $bothSkipped);
+			$first = (new OpenProjectSetFile())->normalise(content: $content, skipped: $onlySkipped);
+			$second = (new FigmaTokenReader())->normalise(content: $first, skipped: $onlySkipped);
 
-		$this->assertSame(expected: $second, actual: $both);
-		$this->assertSame(expected: $onlySkipped, actual: $bothSkipped);
+			$this->assertSame(expected: $second, actual: $both);
+			$this->assertSame(expected: $onlySkipped, actual: $bothSkipped);
+		}
 	}//end testTheTwoStepsRunInOrder()
 }//end class
