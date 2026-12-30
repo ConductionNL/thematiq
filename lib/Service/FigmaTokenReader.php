@@ -88,17 +88,27 @@ class FigmaTokenReader {
 
 		$read = $this->studioRead(document: $document, skipped: $skipped);
 		$document = $read['document'];
-		$dark = $read['dark'];
-		$darkValues = new FileDarkValues();
 		$own = $this->isOwnFile(document: $document);
+		$darkValues = new FileDarkValues();
 		if ($read['studio'] === false && $own === false) {
-			return $darkValues->withDark(content: $content, document: $document, dark: $dark);
+			return $darkValues->withDark(content: $content, document: $document, dark: $read['dark']);
 		}
 
 		$document = $this->rewritten(document: $document, own: $own, skipped: $skipped);
 
-		return $darkValues->withDark(content: (string)json_encode((object)$document, JSON_UNESCAPED_SLASHES), document: $document, dark: $dark);
+		return $darkValues->withDark(content: $this->encoded(document: $document), document: $document, dark: $read['dark']);
 	}//end normalise()
+
+	/**
+	 * The document as the JSON text the importer reads.
+	 *
+	 * @param array<string, mixed> $document The rewritten document.
+	 *
+	 * @return string The JSON text, slashes left unescaped.
+	 */
+	private function encoded(array $document): string {
+		return (string)json_encode((object)$document, JSON_UNESCAPED_SLASHES);
+	}//end encoded()
 
 	/**
 	 * The document with its values respelled and, for a file of our own, its tokens named.

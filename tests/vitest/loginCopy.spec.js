@@ -30,12 +30,16 @@ async function loadScript() {
 	await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
-function page({ sso = 0, legal = true } = {}) {
-	const buttons = Array.from(
-		{ length: sso },
-		(_, i) =>
-			`<a class="button-vue" href="/sso/${i}"><span class="button-vue__wrapper"><span class="button-vue__text">Login with provider ${i}</span></span></a>`,
-	).join('')
+function page({ sso = 0, legal = true, registration = false } = {}) {
+	const buttons =
+		Array.from(
+			{ length: sso },
+			(_, i) =>
+				`<a class="button-vue" href="/sso/${i}"><span class="button-vue__wrapper"><span class="button-vue__text">Login with provider ${i}</span></span></a>`,
+		).join('')
+		+ (registration
+			? '<a class="button-vue register-button" href="/apps/registration/"><span class="button-vue__wrapper"><span class="button-vue__text">Aanmelden</span></span></a>'
+			: '')
 	document.body.innerHTML =
 		'<div class="guest-content"><div id="login"><div class="guest-box login-box">'
 		+ '<div class="login-box__wrapper"><form class="login-form"><fieldset>'
@@ -117,6 +121,34 @@ describe('the login page of the board', () => {
 		).toBe('Inloggen met uw gemeenteaccount')
 		expect(box.querySelector('.thematiq-login-divider').textContent).toBe('of')
 		expect(box.hasAttribute('data-thematiq-sso')).toBe(true)
+	})
+
+	it('leaves a registration-only page without the SSO label, the move and the divider', async () => {
+		page({ registration: true })
+		installState(ZUIDDRECHT)
+		await loadScript()
+
+		const box = document.querySelector('.login-box')
+		expect(
+			box.querySelector('#alternative-logins .button-vue__text').textContent,
+		).toBe('Aanmelden')
+		expect(box.querySelector('.thematiq-login-divider')).toBeNull()
+		expect(box.hasAttribute('data-thematiq-sso')).toBe(false)
+		expect(box.firstElementChild.id).not.toBe('alternative-logins')
+	})
+
+	it('gives only the real SSO button the label when registration sits beside it', async () => {
+		page({ sso: 1, registration: true })
+		installState(ZUIDDRECHT)
+		await loadScript()
+
+		const names = Array.from(
+			document.querySelectorAll('#alternative-logins .button-vue__text'),
+		).map((el) => el.textContent)
+		expect(names).toEqual(['Inloggen met uw gemeenteaccount', 'Aanmelden'])
+		expect(document.querySelector('.thematiq-login-divider').textContent).toBe(
+			'of',
+		)
 	})
 
 	it('keeps the names of several SSO buttons', async () => {
@@ -542,5 +574,59 @@ describe('the brand caption beside the guest logo (login-brand-caption)', () => 
 				.querySelector('#header')
 				.hasAttribute('data-thematiq-login-brand'),
 		).toBe(false)
+	})
+})
+
+describe('the password show/hide button name', () => {
+	afterEach(() => {
+		document.body.innerHTML = ''
+		delete global.OCP
+	})
+
+	function togglePage() {
+		page()
+		document
+			.querySelector('.login-form fieldset')
+			.insertAdjacentHTML(
+				'beforeend',
+				'<input id="password" type="password">'
+					+ '<button type="button" class="input-field__trailing-button" aria-label="Show password"></button>',
+			)
+		const button = document.querySelector('.input-field__trailing-button')
+		const input = document.querySelector('#password')
+		// Like NcPasswordField: flips the type and rewrites its own name.
+		button.addEventListener('click', () => {
+			input.type = input.type === 'password' ? 'text' : 'password'
+			button.setAttribute(
+				'aria-label',
+				input.type === 'text' ? 'Hide password' : 'Show password',
+			)
+		})
+		return { button, input }
+	}
+
+	it("carries the board's words and keeps them after a toggle", async () => {
+		const { button } = togglePage()
+		installState({
+			passwordToggleLabel: 'Toon wachtwoord',
+			passwordToggleHideLabel: 'Verberg wachtwoord',
+		})
+		await loadScript()
+		expect(button.getAttribute('aria-label')).toBe('Toon wachtwoord')
+
+		button.click()
+		await new Promise((resolve) => setTimeout(resolve, 5))
+		expect(button.getAttribute('aria-label')).toBe('Verberg wachtwoord')
+
+		button.click()
+		await new Promise((resolve) => setTimeout(resolve, 5))
+		expect(button.getAttribute('aria-label')).toBe('Toon wachtwoord')
+	})
+
+	it("leaves Nextcloud's own name when the set has no words for it", async () => {
+		const { button } = togglePage()
+		installState({ submitLabel: 'Inloggen' })
+		await loadScript()
+		expect(button.getAttribute('aria-label')).toBe('Show password')
 	})
 })

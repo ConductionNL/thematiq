@@ -166,9 +166,22 @@ class TokenSetVocabularyAuditServiceTest extends TestCase {
 		$this->assertSame(expected: '#21468b', actual: $result['cssPrimary']);
 		$this->assertSame(expected: '#2874d1', actual: $result['declaredPrimary']);
 		$this->assertFalse(condition: $result['complete']);
-		$this->assertNotSame(
-			expected: [],
-			actual: $service->warningsFor(appPath: $this->appDir, id: 'example', meta: ['design_system' => 'summer-breeze'])
+		$this->assertSame(
+			expected: [
+				[
+					'kind' => 'incomplete',
+					'missing' => ['--summer-color-surface'],
+					'foreign' => ['--summer-color-primary', '--summer-unread'],
+					'primaryMismatch' => true,
+					'declaredPrimary' => '#2874d1',
+					'cssPrimary' => '#21468b',
+				],
+			],
+			actual: $service->warningsFor(
+				appPath: $this->appDir,
+				id: 'example',
+				meta: ['design_system' => 'summer-breeze', 'theming' => ['primary_color' => '#2874D1']]
+			)
 		);
 
 		// The control: declare what is read, drop what is not, agree on the primary.

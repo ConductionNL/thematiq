@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -114,7 +114,7 @@ class NotFoundCopyService {
 	public function resolveCopy(string $tokenSet, string $language): array {
 		$meta = $this->sources->designSystemService->getTokenSetMeta(tokenSetId: $tokenSet);
 		$fromSet = ($meta['not_found'] ?? null);
-		$fromAdmin = json_decode($this->sources->config->getAppValue(Application::APP_ID, self::CONFIG_KEY, ''), true);
+		$fromAdmin = json_decode($this->sources->config->getAppValue(AppIdentity::APP_ID, self::CONFIG_KEY, ''), true);
 
 		$copy = [];
 		foreach ([$fromSet, $fromAdmin] as $source) {
@@ -122,15 +122,28 @@ class NotFoundCopyService {
 				continue;
 			}
 
-			$copy = array_merge($copy, CopyValues::picked(values: CopyValues::only(source: $source, keys: self::KEYS), language: $language));
-
-			if (is_array($source['links'] ?? null) === true) {
-				$copy['links'] = self::links(rows: $source['links'], language: $language);
-			}
+			$copy = array_merge($copy, self::copyFrom(source: $source, language: $language));
 		}
 
 		return $copy;
 	}//end resolveCopy()
+
+	/**
+	 * The copy one source (the token set or the admin) supplies: its picked texts and its links.
+	 *
+	 * @param array<string, mixed> $source   The source's not-found block.
+	 * @param string               $language The reader's language.
+	 *
+	 * @return array<string, mixed> The texts and, when the source has links, the links.
+	 */
+	private static function copyFrom(array $source, string $language): array {
+		$copy = CopyValues::picked(values: CopyValues::only(source: $source, keys: self::KEYS), language: $language);
+		if (is_array($source['links'] ?? null) === true) {
+			$copy['links'] = self::links(rows: $source['links'], language: $language);
+		}
+
+		return $copy;
+	}//end copyFrom()
 
 	/**
 	 * The links that may be shown, at most {@see self::MAX_LINKS}.
@@ -184,7 +197,7 @@ class NotFoundCopyService {
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: the not-found copy failed for this render; the page keeps Nextcloud\'s words.',
-				['app' => Application::APP_ID, 'exception' => $e]
+				['app' => AppIdentity::APP_ID, 'exception' => $e]
 			);
 		}
 	}//end inject()
@@ -200,7 +213,7 @@ class NotFoundCopyService {
 			return;
 		}
 
-		$language = $this->sources->l10nFactory->get(Application::APP_ID)->getLanguageCode();
+		$language = $this->sources->l10nFactory->get(AppIdentity::APP_ID)->getLanguageCode();
 		$this->sources->initialState->provideInitialState(self::STATE_KEY, $this->resolveCopy(tokenSet: $tokenSet, language: $language));
 		$this->emitScript();
 	}//end provide()
@@ -213,6 +226,6 @@ class NotFoundCopyService {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-draws-the-not-found-page-of-the-board
 	 */
 	protected function emitScript(): void {
-		\OCP\Util::addScript(application: Application::APP_ID, file: self::SCRIPT);
+		\OCP\Util::addScript(application: AppIdentity::APP_ID, file: self::SCRIPT);
 	}//end emitScript()
 }//end class

@@ -1171,14 +1171,17 @@ unlabelled button with the `Quick add` label.
 
 ### Requirement: The KVK Set Draws The End Of Its Top Bar As The Board
 With the KVK set active the top bar MUST be 75px high with its row under the 6px band, the create button MUST be
-written, 40px high, in the set's action colour with 4px corners, the search field MUST be white, 40px high, at most
+the shared unlabelled button drawn as a 40px square in the set's action colour with 4px corners (no written label,
+as board kvk/Header draws it), the search field MUST be white, 40px high, at most
 420px wide with 4px corners, the new-notification mark MUST use the set's badge colour and the avatar MUST be a
 36px petrol circle. Other sets MUST keep the 68px bar and the round button.
 
 #### Scenario: The sheet draws the board
+@e2e exclude covered by tests/vitest/kvkHeader.spec.js::is 75px high with the row centred under the 6px band and tests/vitest/kvkHeader.spec.js::draws the create button as a magenta 40px square with 4px corners, no written label (vitest); the other sets keep 68px and the round plus per tests/vitest/kvkHeader.spec.js::leaves the shared bar alone: other sets keep 68px and the round plus
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN it is read
-- THEN it MUST set `--header-height: 75px`, `--thematiq-quick-add-labelled: 1` and the rules above from set tokens
+- THEN it MUST set `--header-height: 75px` and the rules above from set tokens
+- AND it MUST NOT set `--thematiq-quick-add-labelled`, so the create button carries no written label
 - AND `css/workplace-layout.css` MUST still set `--header-height: 68px`
 
 ### Requirement: The KVK Set Draws Headings In Its Heading Face And Colour

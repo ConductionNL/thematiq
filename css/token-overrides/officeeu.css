@@ -1238,6 +1238,7 @@ body#body-login .input-field__input:focus-visible,
 /* The share searches carry the 18px magnify glyph at 12px (FilesSharing). */
 #tab-sharing .sharing-search {
 	position: relative;
+	margin-block-end: 6px;
 }
 
 #tab-sharing .sharing-search::before {
@@ -1260,6 +1261,25 @@ body#body-login .input-field__input:focus-visible,
 #tab-sharing .sharing-search .vs__search {
 	padding-inline-start: 30px;
 	font-size: 14px !important;
+}
+
+/* The share fields are plain search fields on the board (FilesSharing): a
+ * 40px box with the field edge, 8px corners and the magnify glyph, no
+ * dropdown button. Nextcloud's select adds the open and clear buttons
+ * beside the input; with them a field reads as a row of controls rather than
+ * one search field. The input still opens the result list as you type and
+ * keeps its label, so only the buttons go. */
+:is(#content, #content-vue).app-files #tab-sharing .sharing-search .vs__actions {
+	display: none !important;
+}
+
+:is(#content, #content-vue).app-files #tab-sharing .sharing-search .vs__dropdown-toggle {
+	/* Outranks the shared rule in css/workplace-apps/files.css, which sets
+	 * the edge and corner as important. */
+	height: 40px;
+	min-height: 40px !important;
+	border: 1px solid var(--officeeu-color-field) !important;
+	border-radius: 8px !important;
 }
 
 /* A person's permission as a 32px ghost, the row's details button 40px.
@@ -1410,6 +1430,7 @@ body#body-login .input-field__input:focus-visible,
 
 /* The pins with their names; the open app raised with the yellow tag line. */
 :root body:not(#body-login) #header:not(#x) .thematiq-app-pins {
+	--thematiq-pin-name-inherit: 1;
 	--thematiq-pin-current-rail: 1;
 	--thematiq-pin-current-radius: 8px 8px 0 0;
 	--thematiq-pin-current-fill: var(--thematiq-bar-raised);
@@ -1442,10 +1463,6 @@ body#body-login .input-field__input:focus-visible,
 	> .thematiq-app-pins__icon {
 	--nldesign-component-header-color: var(--officeeu-bar-ink);
 	color: var(--officeeu-bar-ink);
-}
-
-:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__name {
-	color: inherit !important;
 }
 
 :root
@@ -1555,6 +1572,10 @@ body#body-login .input-field__input:focus-visible,
 	/* No login watermark: the signature sign-in draws the whole page and a
 	 * half-cut emblem in the corner would read as a leftover. */
 	--nldesign-login-watermark-image: none;
+	/* The start page column (board officeeu/LpWorkspace, below). */
+	--thematiq-launchpad-column-fixed: 1;
+	--thematiq-launchpad-column-pad: 22px;
+	--thematiq-launchpad-item-margin: 10px;
 }
 
 :root body#body-login {
@@ -2320,4 +2341,47 @@ body#body-login .input-field__input:focus-visible,
 	border-radius: var(--thematiq-item-shape-radius) !important;
 	-webkit-mask-image: var(--thematiq-item-shape-mask);
 	mask-image: var(--thematiq-item-shape-mask);
+}
+
+/* THE START PAGE (board officeeu/LpWorkspace). Launchpad draws the page and
+ * its cards in the board look and reads these tokens:
+ *
+ *   the page          a centred 1280px column, 22px in, 10px between the
+ *                     cards: two 598px columns from 112px at 1440px
+ *   the cards         16px corners, a 20px header 22px in with a rule under
+ *                     it, the title 18px in 600 in the heading colour, the
+ *                     body on the same 22px inset
+ *   the link cards    rows under a rule on the card's inset (Nieuw, Je
+ *                     bestanden), no tile, no ground of their own
+ *   the greeting      600 in the heading colour
+ *
+ * The heading colour is the set's (#020434, white in the dark). */
+body .cn-look-board .launchpad-container {
+	--cn-board-card-radius: 16px;
+	--cn-board-card-head-padding: 20px 22px 15px;
+	--cn-board-card-head-rule: 1px solid
+		var(--cn-board-hairline, var(--color-border));
+	--cn-board-card-title-size: 18px;
+	--cn-board-card-title-weight: 600;
+	--cn-board-card-title-color: var(--nldesign-component-heading-color);
+	--cn-board-card-content-padding: 0 22px 8px;
+	--cn-board-recent-work-head-gap: 16px;
+	--cn-board-links-padding: 0;
+	--cn-board-link-row-gap: 0;
+	--cn-board-link-row-padding: 9px 0;
+	--cn-board-link-row-border-width: 0 0 1px;
+	--cn-board-link-row-radius: 0;
+	--cn-board-link-row-background: transparent;
+	--lp-title-greeting-weight: 600;
+	--lp-title-greeting-color: var(--nldesign-component-heading-color);
+}
+
+/* The start page headings take the heading colour. The heading rule in
+ * systems/nldesign/element-overrides.css paints every h1 to h6 in
+ * --nldesign-color-on-surface (the ink, #181D27) with !important, which
+ * outranks the card titles' --cn-board-card-title-color and the greeting's
+ * --lp-title-greeting-color above. Pointing that token at the heading colour on
+ * the start page's headings keeps the rule and its dark value (white). */
+body .cn-look-board .launchpad-container :is(h1, h2, h3, h4, h5, h6) {
+	--nldesign-color-on-surface: var(--nldesign-component-heading-color);
 }

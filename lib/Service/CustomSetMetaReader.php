@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -84,7 +84,7 @@ final class CustomSetMetaReader {
 	 */
 	private function manifest(): array {
 		if ($this->manifest === null) {
-			$decoded = json_decode($this->config->getAppValue(Application::APP_ID, CustomTokenSetService::MANIFEST_KEY, '{}'), true);
+			$decoded = json_decode($this->config->getAppValue(AppIdentity::APP_ID, CustomTokenSetService::MANIFEST_KEY, '{}'), true);
 			$this->manifest = [];
 			if (is_array($decoded) === true) {
 				$this->manifest = $decoded;

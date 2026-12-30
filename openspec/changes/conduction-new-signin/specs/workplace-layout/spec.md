@@ -17,3 +17,21 @@ A failed login MUST show a red-50 banner with red-700 text and a straight 3px re
 - GIVEN the login page
 - WHEN the password is wrong
 - THEN the banner and the 2px field edge MUST show
+
+### Requirement: The form column is white and the device login is a secondary button
+Under conduction-new the page behind the form MUST be white, not Nextcloud's default blue, and the brand copy in the panel MUST sit flush left. The "Log in with a device" action MUST be the board's secondary button: 48px high, a 1px cobalt-300 edge, a 6px radius, its words in 16px semibold without underline.
+
+#### Scenario: Device login on the staff sign-in
+@e2e exclude covered by tests/vitest/conductionNewSignIn.spec.js::draws the form column white and the brand copy flush left and tests/vitest/conductionNewSignIn.spec.js::draws the device login as the board's 48px secondary button (vitest)
+- GIVEN the conduction-new set and a login page with device login offered
+- WHEN the login page opens at 1440px
+- THEN the column right of the panel MUST be white and the device action MUST be a 48px secondary button
+
+### Requirement: The password toggle carries the board's name
+Under conduction-new the show/hide button of the password field MUST have the accessible name "Toon wachtwoord" (English "Show password") while the password is hidden and "Verberg wachtwoord" (English "Hide password") while it is shown, through the set's `password_toggle_label` and `password_toggle_hide_label`. The button keeps its eye icon, and the name MUST survive every toggle.
+
+#### Scenario: Toggle the password on the staff sign-in
+@e2e exclude covered by tests/vitest/loginCopy.spec.js::carries the board's words and keeps them after a toggle (vitest)
+- GIVEN the conduction-new set in Dutch
+- WHEN the login page opens and the toggle is pressed twice
+- THEN the button is named "Toon wachtwoord", then "Verberg wachtwoord", then "Toon wachtwoord" again

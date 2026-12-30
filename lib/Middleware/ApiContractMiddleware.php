@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Middleware;
 
 use Exception;
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Middleware\Support\ApiPathAliases;
 use OCA\Thematiq\Middleware\Support\StandardProtocolPaths;
 use OCP\App\IAppManager;
@@ -146,7 +146,7 @@ class ApiContractMiddleware extends Middleware {
 			return $response;
 		}
 
-		$response->addHeader(name: 'API-Version', value: $this->appManager->getAppVersion(appId: Application::APP_ID));
+		$response->addHeader(name: 'API-Version', value: $this->appManager->getAppVersion(appId: AppIdentity::APP_ID));
 		$this->announceSuccessor(response: $response);
 		if ($response instanceof JSONResponse) {
 			$this->decorateError(response: $response);

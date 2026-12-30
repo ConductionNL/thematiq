@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\Thematiq\AppInfo;
 
 use OCA\Thematiq\Capabilities;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
+use OCA\Thematiq\Kernel\Contracts\EnvironmentConfig;
 use OCA\Thematiq\Listener\SetupWizardListener;
 use OCA\Thematiq\Listener\ThemeInjectionListener;
 use OCA\Thematiq\Listener\WorkspaceIconListener;
@@ -53,18 +55,18 @@ use Psr\Container\ContainerInterface;
  *                                                    middleware and service alias it registers.
  */
 class Application extends App implements IBootstrap {
-	public const APP_ID = 'thematiq';
+	public const APP_ID = AppIdentity::APP_ID;
 
 	/**
 	 * The config.php key that declares the server's OTAP environment
 	 * (openspec/specs/environment-marker/spec.md).
 	 */
-	public const ENVIRONMENT_CONFIG_KEY = 'thematiq.environment';
+	public const ENVIRONMENT_CONFIG_KEY = EnvironmentConfig::CONFIG_KEY;
 
 	/**
 	 * The command an administrator runs to declare the environment.
 	 */
-	public const ENVIRONMENT_OCC_COMMAND = 'occ config:system:set thematiq.environment --value=<environment>';
+	public const ENVIRONMENT_OCC_COMMAND = EnvironmentConfig::OCC_SET_COMMAND;
 
 	/**
 	 * Constructor.

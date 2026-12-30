@@ -678,12 +678,8 @@ class ShippedTokenSetAuditService implements ShippedTokenSetAuditServiceInterfac
 			return null;
 		}
 
-		// Measured as it renders, so a translucent colour is blended first.
-		$ratio = $this->contrast->measure(
-			foreground: $fgValue,
-			background: $bgValue,
-			page: ($declarations['--nldesign-color-background'] ?? null)
-		);
+		$ratio = $this->contrast->measure(foreground: $fgValue, background: $bgValue, page: ($declarations['--nldesign-color-background'] ?? null));
+
 		if ($ratio === null) {
 			return null;
 		}

@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IL10N;
 use Throwable;
 
@@ -133,7 +133,7 @@ class PlaygroundStateService {
 
 		// An uploaded set's dark file lives in the runtime store, a shipped one in the release.
 		$css = (string)$this->setFiles->files->read(
-			appPath: $this->sources->appManager->getAppPath(Application::APP_ID),
+			appPath: $this->sources->appManager->getAppPath(AppIdentity::APP_ID),
 			name: 'css/tokens/dark/' . $tokenSetId . '.css',
 			store: $this->setFiles->store
 		);
@@ -210,7 +210,7 @@ class PlaygroundStateService {
 	 * @spec openspec/specs/component-playground/spec.md
 	 */
 	public function getInventory(): array {
-		$path = $this->sources->appManager->getAppPath(Application::APP_ID) . '/js/playground/components.json';
+		$path = $this->sources->appManager->getAppPath(AppIdentity::APP_ID) . '/js/playground/components.json';
 
 		$raw = false;
 		if (is_file($path) === true) {

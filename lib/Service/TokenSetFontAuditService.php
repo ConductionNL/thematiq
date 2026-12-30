@@ -211,16 +211,33 @@ class TokenSetFontAuditService {
 		$selfHosted = ($family !== null && \in_array($family, $this->systemFaces(appPath: $appPath, meta: $meta, id: $id), true) === true);
 		$kind = ($this->servedKind(family: $family, selfHosted: $selfHosted) ?? $this->declaredKind(declared: $declared));
 
+		return $this->auditRow(
+			id: $id,
+			facts: ['family' => $family, 'stack' => ($declarations[self::FAMILY_PROPERTY] ?? null), 'selfHosted' => $selfHosted, 'declared' => $declared],
+			kind: $kind
+		);
+	}//end auditSet()
+
+	/**
+	 * The audit row of one set.
+	 *
+	 * @param string               $id    The set id.
+	 * @param array<string, mixed> $facts The family, stack, self-hosted flag and declared font block.
+	 * @param string               $kind  How the typeface is served.
+	 *
+	 * @return array<string, mixed> The row; `ok` is false only for an undeclared typeface.
+	 */
+	private function auditRow(string $id, array $facts, string $kind): array {
 		return [
 			'id' => $id,
-			'family' => $family,
-			'stack' => ($declarations[self::FAMILY_PROPERTY] ?? null),
+			'family' => $facts['family'],
+			'stack' => $facts['stack'],
 			'kind' => $kind,
-			'selfHosted' => $selfHosted,
-			'declared' => $declared,
+			'selfHosted' => $facts['selfHosted'],
+			'declared' => $facts['declared'],
 			'ok' => ($kind !== 'undeclared'),
 		];
-	}//end auditSet()
+	}//end auditRow()
 
 	/**
 	 * The families the set's design system serves itself.

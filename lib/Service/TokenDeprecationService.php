@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use InvalidArgumentException;
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\App\IAppManager;
 
 /**
@@ -336,7 +336,7 @@ class TokenDeprecationService {
 			return true;
 		}
 
-		$defaults = $this->appManager->getAppPath(Application::APP_ID) . '/css/systems/nldesign/defaults.css';
+		$defaults = $this->appManager->getAppPath(AppIdentity::APP_ID) . '/css/systems/nldesign/defaults.css';
 		if (is_readable($defaults) === false) {
 			return false;
 		}

@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileLocator;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -130,7 +130,7 @@ class TokenSetLayerEntries {
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: the internal scopes layer was skipped; the rest of the cascade still ran.',
-				['app' => Application::APP_ID, 'exception' => $e]
+				['app' => AppIdentity::APP_ID, 'exception' => $e]
 			);
 			return [];
 		}

@@ -21,9 +21,9 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Controller;
 
 use InvalidArgumentException;
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
 use OCA\Thematiq\Kernel\Contracts\TokenSetLicenceServiceInterface;
 use OCA\Thematiq\Service\Exception\RestrictedSetInUseException;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
@@ -67,7 +67,7 @@ class TokenSetLicenceController extends Controller {
 	 *
 	 * @spec openspec/specs/token-set-licences/spec.md#requirement-the-picker-shows-the-warning-and-the-licence-text
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function index(): JSONResponse {
 		return new JSONResponse(['sets' => $this->licences->restrictedSets(), 'awaiting' => $this->licences->awaitingConfirmation()]);
 	}//end index()
@@ -81,7 +81,7 @@ class TokenSetLicenceController extends Controller {
 	 *
 	 * @spec openspec/specs/token-set-licences/spec.md#requirement-the-picker-shows-the-warning-and-the-licence-text
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function show(string $id): JSONResponse {
 		$licence = $this->licences->describe(tokenSetId: $id);
 		if ($licence === null) {
@@ -104,7 +104,7 @@ class TokenSetLicenceController extends Controller {
 	 *
 	 * @spec openspec/specs/token-set-licences/spec.md#requirement-an-administrator-confirms-a-restricted-set
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function confirm(string $id, mixed $confirmed = null): JSONResponse {
 		$uid = (string)$this->userSession->getUser()?->getUID();
 		if ($confirmed !== true || $uid === '') {
@@ -129,7 +129,7 @@ class TokenSetLicenceController extends Controller {
 	 *
 	 * @spec openspec/specs/token-set-licences/spec.md#requirement-a-confirmation-can-be-withdrawn-once-the-set-is-no-longer-applied
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function withdraw(string $id): JSONResponse {
 		$uid = (string)$this->userSession->getUser()?->getUID();
 

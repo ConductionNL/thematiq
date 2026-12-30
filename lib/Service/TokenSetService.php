@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -244,7 +244,7 @@ class TokenSetService {
 	 */
 	private function readCapturedTheming(): array {
 		$captured = json_decode(
-			(string)$this->runtime->config->getAppValue(Application::APP_ID, BrandingCaptureService::CAPTURED_KEY, '{}'),
+			(string)$this->runtime->config->getAppValue(AppIdentity::APP_ID, BrandingCaptureService::CAPTURED_KEY, '{}'),
 			true
 		);
 		if (is_array($captured) === false) {
@@ -356,7 +356,7 @@ class TokenSetService {
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
 	private function readCustomManifest(): array {
-		$raw = $this->runtime->config->getAppValue(Application::APP_ID, 'custom_token_sets', '{}');
+		$raw = $this->runtime->config->getAppValue(AppIdentity::APP_ID, 'custom_token_sets', '{}');
 		$decoded = json_decode($raw, true);
 
 		if (is_array($decoded) === false) {

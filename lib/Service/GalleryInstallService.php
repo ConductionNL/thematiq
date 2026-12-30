@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Kernel\Contracts\GalleryInstallServiceInterface;
 use OCA\Thematiq\Service\Exception\GalleryException;
 use OCP\IL10N;
@@ -185,7 +185,7 @@ class GalleryInstallService implements GalleryInstallServiceInterface {
 			return false;
 		}
 
-		$wasActive = ($this->records->config->getAppValue(Application::APP_ID, 'token_set', '') === $existing['id']);
+		$wasActive = ($this->records->config->getAppValue(AppIdentity::APP_ID, 'token_set', '') === $existing['id']);
 		$this->records->customSets->delete(id: (string)$existing['id']);
 
 		return $wasActive;
@@ -247,7 +247,7 @@ class GalleryInstallService implements GalleryInstallServiceInterface {
 		$this->recordProvenance(id: $stored['id'], provenance: $this->provenanceOf(install: $install));
 
 		if ($install['wasActive'] === true) {
-			$this->records->config->setAppValue(Application::APP_ID, 'token_set', $stored['id']);
+			$this->records->config->setAppValue(AppIdentity::APP_ID, 'token_set', $stored['id']);
 		}
 
 		$this->records->audit->log(action: 'custom_set_uploaded', context: $this->auditContext(install: $install, id: $stored['id']));

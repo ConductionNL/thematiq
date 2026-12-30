@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 use OCP\L10N\IFactory;
@@ -127,7 +127,7 @@ class SearchPlaceholderService {
 		}
 
 		if (isset($map['*']) === true) {
-			return $this->words(appId: Application::APP_ID, entry: $map['*']);
+			return $this->words(appId: AppIdentity::APP_ID, entry: $map['*']);
 		}
 
 		return null;
@@ -173,7 +173,7 @@ class SearchPlaceholderService {
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: the search field words failed for this render; the field keeps Nextcloud\'s words.',
-				['app' => Application::APP_ID, 'exception' => $e]
+				['app' => AppIdentity::APP_ID, 'exception' => $e]
 			);
 		}
 	}//end inject()
@@ -216,7 +216,7 @@ class SearchPlaceholderService {
 		$pages = [];
 		foreach ($this->themeMap() as $key => $entry) {
 			if (str_starts_with($key, '/') === true && strlen($key) > 1) {
-				$pages[$key] = $this->words(appId: Application::APP_ID, entry: $entry);
+				$pages[$key] = $this->words(appId: AppIdentity::APP_ID, entry: $entry);
 			}
 		}
 
@@ -347,7 +347,7 @@ class SearchPlaceholderService {
 	 * @return array<array-key, mixed> The decoded map, or empty when unset or not a JSON object or list.
 	 */
 	private function storedMap(): array {
-		$raw = $this->appConfig->getValueString(Application::APP_ID, self::CONFIG_KEY, '');
+		$raw = $this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, '');
 		if ($raw === '') {
 			return [];
 		}
@@ -389,6 +389,6 @@ class SearchPlaceholderService {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-an-app-or-the-theme-words-the-search-field
 	 */
 	protected function emitScript(): void {
-		\OCP\Util::addScript(application: Application::APP_ID, file: self::SCRIPT);
+		\OCP\Util::addScript(application: AppIdentity::APP_ID, file: self::SCRIPT);
 	}//end emitScript()
 }//end class

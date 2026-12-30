@@ -532,6 +532,21 @@ a:not(#header a):not(:where(.tile-widget)):not(.tile-widget a):not(
 	--nldesign-color-on-surface: var(--color-primary-element-text);
 }
 
+/* `--thematiq-legacy-active-ink: 1` on the page (30 Dec 2026, from vaartveld
+ * and wilgenboom): where the accent is too light for the primary's white, a
+ * solid selected entry (the server-rendered navigation, an entry marked
+ * `--legacy`) takes ink as its label colour. The wash Nextcloud 34 and later
+ * draw keeps its own label. The selectors are the rule above, one `:root` in
+ * front. tests/vitest/legacyActiveInk.spec.js holds it. */
+@container style(--thematiq-legacy-active-ink: 1) {
+	:root #app-navigation li.active,
+	:root #app-navigation .app-navigation-entry--legacy.active,
+	:root #app-navigation-vue .app-navigation-entry--legacy.active,
+	:root .app-navigation .app-navigation-entry--legacy.active {
+		--color-primary-element-text: #1a1a1a;
+	}
+}
+
 /* The wash keeps the main text colour, computed on the entry itself, so a
  * set's `--nldesign-component-navigation-active-color` (component-scopes.css,
  * navigation-active-entry) reaches the label. Without this the entry would
@@ -745,11 +760,12 @@ button[class*='primary']:not([data-admin-theming-setting-color-picker]):not(
 	 * specificity nothing in the scope layer can outrank — so while it read the
 	 * BRAND token directly, no per-button label token could ever take effect.
 	 * That is why the login button's label stayed white: its own token was
-	 * never in the chain that painted it. */
+	 * never in the chain that painted it. No !important: an app's own, more
+	 * specific rule for a primary button's label colour decides it. */
 	color: var(
 		--nldesign-component-button-primary-action-color,
 		var(--nldesign-color-primary-text)
-	) !important;
+	);
 }
 
 /* ============================================
@@ -818,7 +834,10 @@ button[class*='primary']:not([data-admin-theming-setting-color-picker]):not(
    outranks it. Its Contacts header rule outranks this one again, because that
    header paints its own tint. */
 .avatardiv.avatardiv .avatardiv__initials-wrapper .avatardiv__initials {
-	color: var(--nldesign-color-primary-text, white) !important;
+	color: var(
+		--nldesign-component-avatar-initials-color,
+		var(--nldesign-color-primary-text, white)
+	) !important;
 }
 
 /* ============================================
@@ -1414,6 +1433,31 @@ body:not(#body-login) #notifications .header-menu__wrapper {
  * The shell canon's 34px rows carry !important and its 14px labels load later,
  * so the rules carry :root. A set without the flag keeps the canon rows. */
 @container style(--thematiq-nav-footer-sized: 1) {
+	/* The settings foldout above those entries (`[data-testid='cn-nav-settings']`,
+	 * from baarn and zuiddrecht, 28 Dec 2026), drawn as one of them: one row
+	 * high, no border, the main text colour, and the list after it pulled up
+	 * under it as one list. `--thematiq-nav-settings-entry: 1` (component-scopes)
+	 * makes it flush and draws the label. The padding stays in each set's own
+	 * file, because this layer never forces a button's padding. */
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		[data-testid='cn-nav-settings']
+		> div
+		> .button-vue {
+		height: var(--thematiq-nav-footer-row, 40px) !important;
+		min-height: var(--thematiq-nav-footer-row, 40px);
+		border: 0 !important;
+		color: var(--color-main-text) !important;
+	}
+
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__footer-list--after-settings {
+		margin-top: -18px;
+	}
+
 	:root
 		:is(#content, #content-vue)
 		#app-navigation-vue
@@ -1448,6 +1492,18 @@ body:not(#body-login) #notifications .header-menu__wrapper {
 		.cn-app-nav__footer-list
 		.app-navigation-entry__name {
 		line-height: var(--thematiq-nav-footer-row, 40px);
+	}
+}
+
+/* NAVIGATION CARD DOCKED: `--thematiq-nav-card-docked: 1` (28 Dec 2026, from
+ * baarn and zuiddrecht). The card the shared app shell's CnAppNav shows above
+ * the footer entries (`.cn-app-nav__card`) sits at the foot of the navigation,
+ * flush with its sides, with 16px inside. A set without the flag keeps the
+ * library's card, 8px in on every side. */
+@container style(--thematiq-nav-card-docked: 1) {
+	:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__card {
+		margin: auto 0 0;
+		padding: 16px;
 	}
 }
 
@@ -1788,7 +1844,7 @@ body:not(#body-login) #notifications .header-menu__wrapper {
 		> svg {
 		width: var(--thematiq-quick-add-labelled-icon-size, 18px);
 		height: var(--thematiq-quick-add-labelled-icon-size, 18px);
-		stroke-width: 2;
+		stroke-width: var(--thematiq-quick-add-labelled-icon-stroke, 2);
 	}
 
 	:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__label {
@@ -1798,30 +1854,66 @@ body:not(#body-login) #notifications .header-menu__wrapper {
 		) !important;
 	}
 
-	@media (max-width: 512px) {
-		:root body:not(#body-login) #header:not(#x) .thematiq-quick-add--labelled {
-			margin-inline-end: var(
-				--thematiq-quick-add-labelled-phone-end-space,
-				2px
-			);
-		}
+	/* A set that keeps the word on a phone says so with
+	 * `--thematiq-quick-add-labelled-phone-word: 1`. */
+	@container not style(--thematiq-quick-add-labelled-phone-word: 1) {
+		@media (max-width: 512px) {
+			:root
+				body:not(#body-login)
+				#header:not(#x)
+				.thematiq-quick-add--labelled {
+				margin-inline-end: var(
+					--thematiq-quick-add-labelled-phone-end-space,
+					2px
+				);
+			}
 
-		:root
-			body:not(#body-login)
-			#header:not(#x)
-			.thematiq-quick-add--labelled
-			.thematiq-quick-add__button {
-			width: var(--thematiq-quick-add-size, 40px);
-			padding: 0;
-		}
+			:root
+				body:not(#body-login)
+				#header:not(#x)
+				.thematiq-quick-add--labelled
+				.thematiq-quick-add__button {
+				width: var(--thematiq-quick-add-size, 40px);
+				padding: 0;
+			}
 
-		:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__label {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip-path: inset(50%);
-			white-space: nowrap;
+			:root body:not(#body-login) #header:not(#x) .thematiq-quick-add__label {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				overflow: hidden;
+				clip-path: inset(50%);
+				white-space: nowrap;
+			}
 		}
+	}
+}
+
+/* `--thematiq-quick-add-written-ink: 1` (30 Dec 2026, from rijkshuisstijl and
+ * zuidwaard): the NL Design header and text rules outrank the written create
+ * button's ink on its label, so the label takes the primary's paired text
+ * colour with `!important` (a set that also needs the button's own colour
+ * keeps that one rule), the button reads that colour as its surface ink,
+ * and it is capped at 420px with no start margin. Same selectors as the sets'
+ * own rules. tests/vitest/quickAddWrittenInk.spec.js holds it. */
+@container style(--thematiq-quick-add-written-ink: 1) {
+	:root
+		body:not(#x):not(#y)
+		#header
+		.thematiq-quick-add--labelled
+		.thematiq-quick-add__button
+		:is(.button-vue__text, span) {
+		color: var(--nldesign-color-primary-text) !important;
+	}
+
+	:root
+		body:not(#body-login)
+		#header
+		.thematiq-quick-add--labelled
+		.thematiq-quick-add__button {
+		--nldesign-color-on-surface: var(--nldesign-color-primary-text);
+
+		max-width: 420px;
+		margin-inline-start: 0;
 	}
 }

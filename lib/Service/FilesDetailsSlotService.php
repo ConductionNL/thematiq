@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -255,18 +255,31 @@ class FilesDetailsSlotService {
 
 		$extensions = [];
 		foreach ($value as $extension) {
-			if (is_string($extension) === false) {
-				continue;
-			}
-
-			$extension = strtolower(ltrim(trim($extension), '.'));
-			if (preg_match('/^[a-z0-9]{1,10}$/', $extension) === 1) {
-				$extensions[] = $extension;
-			}
+			$extensions[] = self::extension(value: $extension);
 		}
 
-		return array_values(array_unique($extensions));
+		return array_values(array_unique(array_filter($extensions, static fn (?string $extension): bool => $extension !== null)));
 	}//end extensions()
+
+	/**
+	 * One file extension, lower case and without its dot, or null when it is not one.
+	 *
+	 * @param mixed $value The submitted extension.
+	 *
+	 * @return string|null The cleaned extension.
+	 */
+	private static function extension(mixed $value): ?string {
+		if (is_string($value) === false) {
+			return null;
+		}
+
+		$extension = strtolower(ltrim(trim($value), '.'));
+		if (preg_match('/^[a-z0-9]{1,10}$/', $extension) === 1) {
+			return $extension;
+		}
+
+		return null;
+	}//end extension()
 
 	/**
 	 * Provide the components and load the script on a Files page whose set lists any. Fails open.
@@ -281,7 +294,7 @@ class FilesDetailsSlotService {
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: the Files details slot failed for this render; the sidebar keeps Nextcloud\'s own content.',
-				['app' => Application::APP_ID, 'exception' => $e]
+				['app' => AppIdentity::APP_ID, 'exception' => $e]
 			);
 		}
 	}//end inject()
@@ -293,7 +306,7 @@ class FilesDetailsSlotService {
 	 */
 	private function provide(): void {
 		$tokenSet = $this->groupTheming->resolveTokenSetForRequest(appBrandSet: null);
-		$language = $this->sources->l10nFactory->get(Application::APP_ID)->getLanguageCode();
+		$language = $this->sources->l10nFactory->get(AppIdentity::APP_ID)->getLanguageCode();
 		$components = $this->resolveComponents(tokenSet: $tokenSet, language: $language);
 		if ($components === []) {
 			return;
@@ -313,7 +326,7 @@ class FilesDetailsSlotService {
 	 * @spec openspec/specs/files-details-slot/spec.md
 	 */
 	protected function emitAssets(): void {
-		\OCP\Util::addScript(application: Application::APP_ID, file: self::ASSET);
-		\OCP\Util::addStyle(application: Application::APP_ID, file: self::ASSET);
+		\OCP\Util::addScript(application: AppIdentity::APP_ID, file: self::ASSET);
+		\OCP\Util::addStyle(application: AppIdentity::APP_ID, file: self::ASSET);
 	}//end emitAssets()
 }//end class

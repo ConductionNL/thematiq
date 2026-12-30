@@ -77,7 +77,7 @@ class FrankendeskNavigationSheetTest extends TestCase {
 	}//end testTheFootSeamIsTheBandInsetAsTheBoard()
 
 	/**
-	 * Rows are 2px apart and a caption sits 22px under the group above it, except one that opens the list.
+	 * Rows are 2px apart and a caption sits 22px under the group above it, except one that opens the list (the shared workplace layout zeroes that one).
 	 *
 	 * @return void
 	 */
@@ -88,8 +88,16 @@ class FrankendeskNavigationSheetTest extends TestCase {
 		$caption = $this->block(selectorTail: '#app-navigation-vue .app-navigation-caption');
 		$this->assertStringContainsString(needle: 'margin-top: 22px', haystack: $caption);
 
-		$first = $this->block(selectorTail: '> .app-navigation-caption:first-child');
-		$this->assertStringContainsString(needle: 'margin-top: 0', haystack: $first);
+		// The caption that opens the list loses its gap in the shared workplace layout, not here.
+		$this->assertDoesNotMatchRegularExpression(
+			pattern: '/\.app-navigation-caption:first-child\s*\{/',
+			string: $this->sheet()
+		);
+		$layout = (string)file_get_contents(__DIR__ . '/../../css/workplace-layout.css');
+		$this->assertMatchesRegularExpression(
+			pattern: '/> \.app-navigation-caption:first-child,[^{]*\{\s*margin-top: 0/s',
+			string: $layout
+		);
 	}//end testRowsAndCaptionsAreSpacedAsTheBoard()
 
 	/**

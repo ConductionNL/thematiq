@@ -40,7 +40,9 @@ Nextcloud core SHALL own the background image slot and its upload. thematiq SHAL
 
 ### Requirement: The favicon is a core image slot the theming sync may fill (REQ-TPLAT-003)
 
-Nextcloud core SHALL own the favicon slot, its upload and the icons it serves from it. thematiq SHALL write a favicon into that slot only through core's image manager, during a theming sync the administrator confirms in the dialog drawn by TqUpdateTheming. thematiq SHALL NOT serve a favicon of its own.
+Nextcloud core SHALL own the favicon slot, its upload and the icons it serves from it. thematiq SHALL write a favicon into that slot only through core's image manager, during a theming sync the administrator confirms in the dialog drawn by TqUpdateTheming. thematiq SHALL NOT serve a favicon file of its own and SHALL NOT replace a favicon uploaded in core.
+
+When the active token set declares an SVG favicon under `img/logos/`, thematiq SHALL add a `<link rel="icon" type="image/svg+xml">` to that file on every page, so the set's emblem (for example zuiddrecht's) shows in the browser tab. A favicon uploaded in core is the one shown whenever the active set declares no usable SVG favicon: none, a raster file, or a path outside `img/logos/` adds no link.
 
 #### Scenario: The sync dialog names the favicon
 @e2e exclude covered by tests/vitest/themingPlan.spec.js::offers every image slot the set fills and core does not already hold (vitest)
@@ -48,12 +50,19 @@ Nextcloud core SHALL own the favicon slot, its upload and the icons it serves fr
 - WHEN the administrator opens the theming sync dialog
 - THEN the favicon is listed among the images handed to core
 
+#### Scenario: The active set's SVG favicon is linked on every page
+@e2e exclude the link is a head tag proven at unit level; tests/Unit/Service/WorkspaceIconServiceTest.php::testTheListenerLinksTheSetFavicon
+- GIVEN the active token set declares an SVG favicon under `img/logos/`
+- WHEN a user opens any page, the login page included
+- THEN the page head carries a `<link rel="icon" type="image/svg+xml">` to that file
+
 #### Scenario: A favicon uploaded in core stays
-@e2e exclude covered in part by tests/Unit/Service/ScheduledCoreThemingSyncTest.php::testAFaviconUploadedInCoreStaysWhileAnotherSlotIsGivenBack (phpunit: a sync that gives another slot back never touches a favicon thematiq did not fill). Not asserted: the browser tab, which core serves.
+@e2e exclude the listener adds no link here, so core's favicon is untouched; tests/Unit/Service/WorkspaceIconServiceTest.php::testTheListenerSkipsAnUnusableSetFavicon, and a sync that gives another slot back never touches it: tests/Unit/Service/ScheduledCoreThemingSyncTest.php::testAFaviconUploadedInCoreStaysWhileAnotherSlotIsGivenBack
 - GIVEN an administrator uploaded a favicon in core
+- AND the active token set declares no usable SVG favicon
 - AND no theming sync runs
 - WHEN a user opens any page
-- THEN the browser tab shows the uploaded favicon
+- THEN thematiq adds no icon link, so the browser tab shows the uploaded favicon
 
 #### Scenario: A set without a favicon gives the previous set's back
 @e2e exclude two syncs in a row on core theming; proven by tests/Unit/Service/ScheduledCoreThemingSyncTest.php (testASlotTheNewSetDoesNotFillIsGivenBack)

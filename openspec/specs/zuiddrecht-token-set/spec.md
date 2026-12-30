@@ -46,9 +46,11 @@ the cards on it. `css/token-overrides/zuiddrecht.css` MUST set both for the two 
 MUST leave the light scheme alone.
 
 #### Scenario: The dark page is dark
-- GIVEN the set's overrides file
-- WHEN its rules are read
-- THEN every rule MUST sit in a dark scope, and MUST set the page background, its text colour and the content surface
+@e2e exclude covered by tests/vitest/zuiddrechtTokenSet.spec.js::sets only the status tints in both dark scopes, and no colour in the light (vitest)
+- GIVEN the set's overrides file and the generated dark variant `css/tokens/dark/zuiddrecht.css`
+- WHEN the dark scopes of both are read
+- THEN the overrides file MUST set no colour in either dark scope and no colour literal outside them
+- AND the generated variant MUST set the page background, its text colour, the content surface (below the cards) and the status tints in both dark scopes
 
 ### Requirement: The Bundled Font Carries Four Weights
 Fira Sans MUST be served in the weights 400, 500, 600 and 700, normal and italic, from the app's
@@ -120,14 +122,17 @@ tile in the same row.
 - THEN every tile in the row has the same width and height
 - AND every tile has radius 0
 
-### Requirement: The zuiddrecht set draws a people list's initials and status marks square
-The zuiddrecht set MUST draw a people list's initials badge and its status dot with radius 0.
+### Requirement: The zuiddrecht set leaves a people list's initials and status marks round
+The zuiddrecht set MUST NOT override the radius of a people list's initials badge or its status dot: both stay round, as
+the library draws them and as the boards LpDepartment, LpToday and LpIntranet draw them.
 
 #### Scenario: The department page's colleagues
+@e2e exclude covered by tests/vitest/zuiddrechtTokenSet.spec.js::leaves a people list's initials badge and status dot round, as the library draws them (vitest)
 - GIVEN the zuiddrecht set and a people widget in list layout with initials and a status dot
 - WHEN the widget renders
-- THEN the initials badge has radius 0
-- AND the status dot has radius 0
+- THEN the initials badge keeps the library's round radius
+- AND the status dot keeps the library's round radius
+- AND the overrides file sets no `border-radius` on either
 
 ### Requirement: Zuiddrecht draws the compact files list's names in the ink
 

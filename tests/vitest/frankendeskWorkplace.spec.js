@@ -127,6 +127,7 @@ describe('La Frankendesk wears its boards', () => {
 			header_style: 'hairline',
 			page_watermark: '1',
 			navigation_entry_style: 'flat',
+			surface_corners: 'square',
 		})
 	})
 
@@ -358,10 +359,10 @@ describe('the La Frankendesk navigation rows', () => {
 
 	it('draws an entry 40px, 12px in, 15px regular, icon 12px from the label', () => {
 		// The values carry !important to beat the workplace layout's 34px/14px.
-		const link = decls('#app-navigation-vue .app-navigation-entry-link')
-		expect(link['font-weight']).toBe('400')
-		// Gap, inset and size are the shared nav-link rule, driven by tokens.
+		// The regular weight is the shared plain-entry rule (navEntryPlain.spec.js).
 		const root = decls(':root')
+		expect(root['--thematiq-nav-entry-plain']).toBe('1')
+		// Gap, inset and size are the shared nav-link rule, driven by tokens.
 		expect(root['--thematiq-nav-link-fixed']).toBe('1')
 		// The row height is the shared entry rule, driven by tokens.
 		expect(root['--thematiq-nav-entry-fixed']).toBe('1')
@@ -394,9 +395,12 @@ describe('the La Frankendesk navigation rows', () => {
 		expect(caption['font-size']).toBeUndefined()
 	})
 
-	it('sets a caption in capitals', () => {
-		expect(decls('.app-navigation-caption__name')['text-transform']).toBe(
-			'uppercase',
+	it('sets a caption in capitals through the shared flag', () => {
+		expect(read('css/token-overrides/frankendesk.css')).toContain(
+			'--thematiq-nav-caption-capitals: 1;',
+		)
+		expect(read('css/component-scopes.css')).toContain(
+			'@container style(--thematiq-nav-caption-capitals: 1)',
 		)
 	})
 
@@ -420,11 +424,8 @@ describe('the La Frankendesk navigation rows', () => {
 	})
 
 	it('spaces rows 2px and a caption 22px, as board Sidebar', () => {
-		expect(
-			decls('.app-navigation-entry-wrapper + .app-navigation-entry-wrapper')[
-				'margin-top'
-			],
-		).toBe('2px')
+		// Rows 2px apart come from the shared plain-entry rule.
+		expect(decls(':root')['--thematiq-nav-entry-plain']).toBe('1')
 		expect(
 			decls('#app-navigation-vue .app-navigation-caption')['margin-top'],
 		).toBe('22px')
@@ -481,7 +482,17 @@ describe('the La Frankendesk navigation rows', () => {
 	})
 
 	it('insets the create button and the rows 14px, as board Sidebar', () => {
-		expect(decls('.cn-app-nav__primary-action').padding).toBe('20px 14px 14px')
+		// The create button's box is the shared --thematiq-nav-primary-inset rule.
+		const tokens = {}
+		CSS.walkRules((r) => {
+			if (r.selector === ':root' && r.parent.type === 'root') {
+				r.walkDecls(/^--thematiq-nav-primary-/, (d) => {
+					tokens[d.prop] = d.value.trim()
+				})
+			}
+		})
+		expect(tokens['--thematiq-nav-primary-inset']).toBe('1')
+		expect(tokens['--thematiq-nav-primary-pad']).toBe('20px 14px 14px')
 		const lists = decls(':is(.app-navigation__list, .cn-app-nav__footer-list)')
 		expect(lists.padding).toBe('8px 14px')
 		expect(lists.gap).toBe('0')
@@ -1602,7 +1613,8 @@ describe('the La Frankendesk start-page table card', () => {
 describe('the La Frankendesk square surfaces', () => {
 	it('draws cards, panels, tabs and containers square and leaves dialogs and controls alone', () => {
 		const found = {}
-		CSS.walkRules((rule) => {
+		// This set adds nothing of its own: the shared square sheet (surface_corners: square) draws it.
+		postcss.parse(read('css/surface-corners-square.css')).walkRules((rule) => {
 			if (rule.selector === 'body') {
 				rule.walkDecls((decl) => {
 					found[decl.prop] = decl.important

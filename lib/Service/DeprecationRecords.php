@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -61,7 +61,7 @@ class DeprecationRecords {
 	 * @spec openspec/specs/token-deprecations/spec.md#requirement-an-administrator-deprecates-a-token
 	 */
 	public function all(): array {
-		$decoded = json_decode($this->config->getAppValue(Application::APP_ID, self::CONFIG_KEY, '{}'), true);
+		$decoded = json_decode($this->config->getAppValue(AppIdentity::APP_ID, self::CONFIG_KEY, '{}'), true);
 		if (is_array($decoded) === false) {
 			return [];
 		}
@@ -80,7 +80,7 @@ class DeprecationRecords {
 	 */
 	public function save(array $records): void {
 		ksort($records);
-		$this->config->setAppValue(Application::APP_ID, self::CONFIG_KEY, (string)json_encode($records, JSON_UNESCAPED_SLASHES));
+		$this->config->setAppValue(AppIdentity::APP_ID, self::CONFIG_KEY, (string)json_encode($records, JSON_UNESCAPED_SLASHES));
 	}//end save()
 
 	/**

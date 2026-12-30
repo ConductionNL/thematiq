@@ -21,9 +21,14 @@ const css = fs.readFileSync(
 	'utf8',
 )
 
-const declsFor = (match, prop) => {
+const shared = fs.readFileSync(
+	path.resolve(__dirname, '../../css/surface-corners-square.css'),
+	'utf8',
+)
+
+const declsFor = (match, prop, source = css) => {
 	const values = []
-	postcss.parse(css).walkRules((rule) => {
+	postcss.parse(source).walkRules((rule) => {
 		if (match(rule.selector)) {
 			rule.walkDecls(prop, (d) => values.push(d.value))
 		}
@@ -32,15 +37,25 @@ const declsFor = (match, prop) => {
 }
 
 describe('zuiddrecht square board cards', () => {
-	it('redeclares the board card radius on the board look', () => {
+	it('opts in to the shared board look rule instead of repeating it', () => {
+		expect(
+			declsFor((s) => s.trim() === 'body', '--thematiq-board-card-square'),
+		).toEqual(['1'])
 		expect(
 			declsFor((s) => s.includes('.cn-look-board'), '--cn-board-card-radius'),
+		).toEqual([])
+		expect(
+			declsFor(
+				(s) => s.includes('.cn-look-board'),
+				'--cn-board-card-radius',
+				shared,
+			),
 		).toEqual(['0px'])
 	})
 
-	it('keeps the body block square as well', () => {
+	it('keeps the body block square as well, from the shared square sheet', () => {
 		expect(
-			declsFor((s) => s.trim() === 'body', '--cn-board-card-radius'),
+			declsFor((s) => s.trim() === 'body', '--cn-board-card-radius', shared),
 		).toEqual(['0px'])
 	})
 
