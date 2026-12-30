@@ -16,12 +16,14 @@ import { describe, expect, it } from 'vitest'
 
 const read = (f) => fs.readFileSync(path.resolve(__dirname, '../../', f), 'utf8')
 const LINE = /footer\.guest-box p\.info(?![\w-])/
-const SETS = fs.readdirSync(path.resolve(__dirname, '../../css/token-overrides'))
+const SETS = fs
+	.readdirSync(path.resolve(__dirname, '../../css/token-overrides'))
 	.filter((f) => f.endsWith('.css'))
 	.map((f) => f.replace(/\.css$/, ''))
 
 /** The number of id selectors in a selector, attribute values left out. */
-const ids = (selector) => (selector.replace(/\[[^\]]*\]/g, '').match(/#[\w-]+/g) || []).length
+const ids = (selector) =>
+	(selector.replace(/\[[^\]]*\]/g, '').match(/#[\w-]+/g) || []).length
 
 /** Every selector that gives the footer line itself a colour, with its id count. */
 const lineColors = (css) => {
@@ -50,11 +52,17 @@ describe('login footer line colour', () => {
 		}
 	})
 
-	it.each(SETS)('%s gives the line no colour the contrast layer outranks', (set) => {
-		for (const rule of lineColors(read(`css/token-overrides/${set}.css`))) {
-			expect({ selector: rule.selector, live: rule.ids > 2 && rule.important }).toEqual({ selector: rule.selector, live: true })
-		}
-	})
+	it.each(SETS)(
+		'%s gives the line no colour the contrast layer outranks',
+		(set) => {
+			for (const rule of lineColors(read(`css/token-overrides/${set}.css`))) {
+				expect({
+					selector: rule.selector,
+					live: rule.ids > 2 && rule.important,
+				}).toEqual({ selector: rule.selector, live: true })
+			}
+		},
+	)
 
 	it('kvk keeps its live three-id colour on the line', () => {
 		expect(lineColors(read('css/token-overrides/kvk.css'))).toContainEqual(
