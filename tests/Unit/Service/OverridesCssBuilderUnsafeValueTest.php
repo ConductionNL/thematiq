@@ -21,13 +21,18 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\OverridesCssBuilder;
+use OCA\Thematiq\Service\TokenRegistry;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Braces, semicolons and comment delimiters make a value unsafe; ordinary values do not.
  */
-class OverridesCssBuilderUnsafeValueTest extends TestCase {
+#[CoversClass(OverridesCssBuilder::class)]
+#[UsesClass(TokenRegistry::class)]
+final class OverridesCssBuilderUnsafeValueTest extends TestCase {
 
 	/**
 	 * Values the writer must drop.
@@ -82,4 +87,25 @@ class OverridesCssBuilderUnsafeValueTest extends TestCase {
 	public function testOrdinaryValuesAreSafe(string $value): void {
 		$this->assertFalse(condition: OverridesCssBuilder::isUnsafeValue(value: $value));
 	}//end testOrdinaryValuesAreSafe()
+
+	/**
+	 * Each unsafe value is skipped, the safe one is written.
+	 *
+	 * @return void
+	 */
+	public function testAnUnsafeValueIsSkipped(): void {
+		$lines = OverridesCssBuilder::declarationLines(
+			tokens: [
+				'--nldesign-color-primary' => 'red; } body { display: none',
+				'--nldesign-color-text' => '#111111',
+				'--nldesign-color-background' => '#fff /* x */',
+				'--nldesign-color-primary-text' => '{',
+			],
+			important: false
+		);
+
+		$this->assertCount(expectedCount: 1, haystack: $lines);
+		$this->assertStringContainsString(needle: '--nldesign-color-text: #111111;', haystack: implode("\n", $lines));
+		$this->assertStringNotContainsString(needle: 'display', haystack: implode("\n", $lines));
+	}//end testAnUnsafeValueIsSkipped()
 }//end class
