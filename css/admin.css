@@ -1017,7 +1017,7 @@
 }
 
 /* The accent edge is a straight bar that stops where the corner curve starts. */
-%s::before {
+.nldesign-contrast-warning::before {
 	content: '';
 	position: absolute;
 	inset-inline-start: 0;
@@ -1041,7 +1041,7 @@
 }
 
 /* The accent edge is a straight bar that stops where the corner curve starts. */
-%s::before {
+.nldesign-license-notice::before {
 	content: '';
 	position: absolute;
 	inset-inline-start: 0;
