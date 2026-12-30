@@ -143,6 +143,7 @@ override set (never error) for sets without such a block or with malformed CSS.
 - AND the derived value for that token MUST be discarded
 
 #### Scenario: Set without a dark block derives everything
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testASetWithoutADarkBlockDerivesEveryDarkColour (phpunit)
 
 - GIVEN a token set file with no `@media (prefers-color-scheme: dark)` block
 - WHEN its dark variant is generated
@@ -293,6 +294,7 @@ and as admin-only endpoints `GET/POST /settings/dark-variants` guarded by
 variant stylesheets from loading without deleting generated files.
 
 #### Scenario: Toggle disables dark variants
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testTurningDarkVariantsOffLoadsNoDarkFile (phpunit)
 
 - GIVEN an admin POSTs `dark_variants=0` to `/settings/dark-variants`
 - WHEN any page renders afterwards
