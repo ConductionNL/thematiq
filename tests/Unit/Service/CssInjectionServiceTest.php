@@ -553,6 +553,33 @@ class CssInjectionServiceTest extends TestCase {
 	}//end testConditionalStylesheetsLoadedWhenEnabled()
 
 	/**
+	 * The slogan stylesheet is linked whichever token set is active.
+	 *
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-feature-works-with-all-token-sets
+	 *
+	 * @return void
+	 */
+	public function testHideSloganLoadsForEveryTokenSet(): void {
+		foreach (['nextcloud', 'rijkshuisstijl', 'amsterdam'] as $tokenSet) {
+			$this->configureAppValues(overrides: ['hide_slogan' => '1', 'token_set' => $tokenSet]);
+			$this->designSystemService->method('getTokenSetMeta')->willReturn(['design_system' => 'nldesign']);
+			$this->designSystemService->method('getDesignSystem')->willReturn(
+				['id' => 'nldesign', 'name' => 'NL Design System', 'description' => '', 'stylesheets' => []]
+			);
+
+			$styleLog = [];
+			$fontLog = [];
+			$service = $this->buildService(styleLog: $styleLog, fontLog: $fontLog);
+			$service->inject('user');
+
+			$this->assertTrue(
+				condition: $this->linksStylesheet(linkLog: $fontLog, file: 'hide-slogan'),
+				message: "hide-slogan must load with the {$tokenSet} token set"
+			);
+		}
+	}//end testHideSloganLoadsForEveryTokenSet()
+
+	/**
 	 * The conditional stylesheets are absent when their flags are disabled.
 	 *
 	 * @return void

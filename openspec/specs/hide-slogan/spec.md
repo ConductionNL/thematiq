@@ -263,6 +263,8 @@ The hide slogan setting takes effect at boot time (CSS injection), so changes MU
 - THEN the slogan MUST be hidden
 - AND this confirms the setting is active
 
+@e2e exclude the stylesheet is a static file and its loading is decided in PHP, neither of which a browser run adds to; covered by tests/vitest/hideSloganSheet.spec.js::Scenario: Rijkshuisstijl login page compliance, the guest footer is hidden on the login page and tests/vitest/hideSloganSheet.spec.js::Scenario: Feature works with all token sets, the sheet names no token and no token set (vitest), and tests/Unit/Service/CssInjectionServiceTest.php::testHideSloganLoadsForEveryTokenSet (PHPUnit). The municipality scenario is the same sheet and the same loading rule as the Rijkshuisstijl one.
+
 ## Current Implementation Status
 
 **Fully implemented:**
