@@ -355,7 +355,11 @@ class ThemingServiceTest extends TestCase {
 			$dark = $this->service->validateImagePaths(params: ['logo_dark' => $path]);
 
 			$this->assertIsString(actual: $dark, message: $path);
-			$expected = str_replace(search: ['for logo:', 'Invalid image path for logo '], replace: ['for logo_dark:', 'Invalid image path for logo_dark '], subject: $light);
+			$expected = str_replace(
+				search: ['for logo:', 'Invalid image path for logo '],
+				replace: ['for logo_dark:', 'Invalid image path for logo_dark '],
+				subject: $light
+			);
 			$this->assertSame(expected: $expected, actual: $dark, message: $path);
 		}
 
