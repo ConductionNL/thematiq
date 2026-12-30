@@ -135,6 +135,12 @@ describe('conduction-new sign-in', () => {
 		expect(svg.width).toBe('20px')
 	})
 
+	it('draws the key before the device login words, 20px', () => {
+		const key = declsFor((s) => s.endsWith('.button-vue__wrapper::before'))
+		expect(key.width).toBe('20px')
+		expect(key['mask-image']).toContain('M12.65,10')
+	})
+
 	it('draws the error banner with a straight 3px red-700 rail', () => {
 		const d = declsFor((s) => s.endsWith('.login-form .warning'))
 		expect(d['border-inline-start']).toBe('3px solid var(--c-red-700)')
