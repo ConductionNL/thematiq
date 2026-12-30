@@ -774,7 +774,9 @@ describe('zuiddrecht: the ink and border steps the boards need', () => {
 		expect(LIGHT['--nldesign-color-error']).toBe('#CC0000')
 		// The ink reads as text on the page ground, which the red does not.
 		expect(ratio('#A30000', MAIN_BACKGROUND.light)).toBeGreaterThanOrEqual(4.5)
-		expect(ratio('#A30000', LIGHT['--zuiddrecht-color-surface'])).toBeGreaterThanOrEqual(4.5)
+		expect(
+			ratio('#A30000', LIGHT['--zuiddrecht-color-surface']),
+		).toBeGreaterThanOrEqual(4.5)
 
 		// Nextcloud's error text reads the ink first and the red second.
 		expect(read('css/systems/nldesign/overrides.css')).toMatch(
@@ -785,8 +787,12 @@ describe('zuiddrecht: the ink and border steps the boards need', () => {
 	it('draws the save-view text in the primary-light step, 7:1 on the light primary and its hover', () => {
 		const text = LIGHT['--nldesign-color-primary-light-text']
 		expect(text).toBe('#234A78')
-		expect(ratio(text, LIGHT['--nldesign-color-primary-light-hover'])).toBeGreaterThanOrEqual(7)
-		expect(ratio(text, LIGHT['--nldesign-color-primary-light'])).toBeGreaterThanOrEqual(7)
+		expect(
+			ratio(text, LIGHT['--nldesign-color-primary-light-hover']),
+		).toBeGreaterThanOrEqual(7)
+		expect(
+			ratio(text, LIGHT['--nldesign-color-primary-light']),
+		).toBeGreaterThanOrEqual(7)
 	})
 
 	it('keeps the control border at 3:1 on every ground a control sits on', () => {
@@ -800,6 +806,9 @@ describe('zuiddrecht: the ink and border steps the boards need', () => {
 		]) {
 			expect(ratio(border, colour), ground).toBeGreaterThanOrEqual(3)
 		}
-		expect(ratio(border, LIGHT['--zuiddrecht-color-surface'])).toBeCloseTo(3.23, 1)
+		expect(ratio(border, LIGHT['--zuiddrecht-color-surface'])).toBeCloseTo(
+			3.23,
+			1,
+		)
 	})
 })
