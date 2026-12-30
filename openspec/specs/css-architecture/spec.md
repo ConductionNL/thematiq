@@ -136,7 +136,7 @@ The defaults layer MUST define ALL `--nldesign-*` tokens on `:root` with Rijkshu
 - AND `--nldesign-color-primary-light-hover: #d4e4f2`
 
 #### Scenario: Status color tokens defined
-@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureLayers.spec.js::defines the four status colours, each with an -rgb variant that matches it (vitest)
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureLayers.spec.js::defines the four status colours, each with an -rgb variant that matches it (vitest) and tests/vitest/cssArchitectureLayers.spec.js::Scenario: Status color tokens defined, error, warning, success and info each carry a colour and an -rgb variant (vitest)
 - GIVEN the defaults CSS is loaded
 - WHEN the `:root` rule is processed
 - THEN it MUST define error (`#d52b1e`), warning (`#e17000`), success (`#39870c`), and info (`#007bc7`) colors
@@ -205,7 +205,7 @@ The Utrecht bridge MUST map `--utrecht-*` component tokens to `--nldesign-compon
 - THEN `--nldesign-component-button-primary-action-background-color` MUST fall back to `var(--nldesign-color-primary)` from Layer 2 defaults
 
 #### Scenario: No circular references
-@e2e exclude covered by tests/vitest/componentTokenBridge.spec.js::never references the property it declares, which would be a CSS cycle (vitest) and tests/vitest/cssArchitectureCascade.spec.js::never names a property as its own fallback (vitest)
+@e2e exclude covered by tests/vitest/componentTokenBridge.spec.js::never references the property it declares, which would be a CSS cycle (vitest) and tests/vitest/cssArchitectureLayers.spec.js::Scenario: No circular references, no fallback in the bridge names the variable it is declaring (vitest)
 - GIVEN the bridge CSS uses `var()` with fallback values
 - WHEN fallback values are specified
 - THEN fallback values MUST NOT self-reference (e.g. `var(--nldesign-foo, var(--nldesign-foo))` is forbidden)
@@ -267,7 +267,7 @@ The overrides layer MUST map Nextcloud `--color-*` CSS variables to `--nldesign-
 - THEN all primary-related Nextcloud variables (--color-primary, --color-primary-text, --color-primary-hover, --color-primary-element, etc.) MUST be mapped to corresponding `--nldesign-*` tokens with `!important`
 
 #### Scenario: Main background intentionally NOT overridden
-@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::leaves the main background and the dark mode variables alone, each with a comment saying why (vitest)
+@e2e exclude values are read from the CSS files, not from a rendered page; vitest tests/vitest/cssArchitectureLayers.spec.js::Scenario: Main background intentionally NOT overridden, the main background variables are never declared and each is explained
 - GIVEN Layer 6 is loaded
 - WHEN the `:root` rule is processed
 - THEN `--color-main-background` MUST NOT be overridden
@@ -277,7 +277,7 @@ The overrides layer MUST map Nextcloud `--color-*` CSS variables to `--nldesign-
 - AND each intentionally-unset variable MUST have a comment explaining why
 
 #### Scenario: Dark mode compatibility preserved
-@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::leaves the main background and the dark mode variables alone, each with a comment saying why (vitest)
+@e2e exclude values are read from the CSS files, not from a rendered page; vitest tests/vitest/cssArchitectureLayers.spec.js::Scenario: Dark mode compatibility preserved, the dark and bright inversion variables are never declared
 - GIVEN a user has Nextcloud dark mode enabled
 - WHEN the nldesign overrides are applied
 - THEN `--background-invert-if-dark` MUST NOT be overridden
@@ -285,7 +285,7 @@ The overrides layer MUST map Nextcloud `--color-*` CSS variables to `--nldesign-
 - AND the dark mode auto-calculated variables MUST continue to function
 
 #### Scenario: Typography variable mapped
-@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::maps the font face to the nldesign font family (vitest)
+@e2e exclude values are read from the CSS files, not from a rendered page; vitest tests/vitest/cssArchitectureLayers.spec.js::Scenario: Typography variable mapped, --font-face is the nldesign font family with !important
 - GIVEN Layer 6 is loaded
 - THEN `--font-face` MUST be mapped to `var(--nldesign-font-family) !important`
 - AND the Fira Sans font from Layer 1 MUST be the resolved value
@@ -435,7 +435,7 @@ share a single `css/systems/lasuite/` directory (the `cunningham` bundle reuses 
 minus the brand override); no separate `css/systems/cunningham/` directory is required.
 
 #### Scenario: NL Design system files in correct directory
-@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::keeps every nldesign stylesheet in css/systems/nldesign and the token sets in css/tokens (vitest)
+@e2e exclude values are read from the CSS files, not from a rendered page; vitest tests/vitest/cssArchitectureLayers.spec.js::Scenario: NL Design system files in correct directory, the six stylesheets sit in css/systems/nldesign/
 
 - GIVEN the nldesign design system is active
 - WHEN stylesheets are loaded
