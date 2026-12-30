@@ -55,6 +55,9 @@
    ⚠️ THIS LIVES OUTSIDE `css/tokens/` ON PURPOSE. A shipped token file is one
    flat `:root { }` block with no at-rule (TokenCssShapeTest). */
 :root {
+	/* The login title in lintblauw (--thematiq-login-title-colored). */
+	--thematiq-login-title-colored: 1;
+	--thematiq-login-title-color: var(--nldesign-color-primary);
 	--thematiq-search-fixed: 1;
 	--thematiq-search-height: 44px;
 	--thematiq-bar-search-size: 17px;
@@ -1148,9 +1151,7 @@ html {
    measured 4 Dec 2026): the heading in lintblauw (60px under the lint, section 6); the
    work-account button 48px with 20px bold words; the password form's
    button outlined (white, a 1px lintblauw edge, 20px lintblauw words). */
-:root body#body-login .guest-box .thematiq-login-intro__title {
-	color: var(--nldesign-color-primary) !important;
-}
+/* The login title in lintblauw is --thematiq-login-title-colored on :root. */
 
 :root
 	body#body-login
