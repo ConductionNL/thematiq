@@ -1805,6 +1805,57 @@ class CssInjectionServiceTest extends TestCase {
 	}//end testMenuLabelsLoadFromTopBarTitlesWithTheClassicHeader()
 
 	/**
+	 * With `menu.topBarTitles` off the labels stylesheet is not linked.
+	 *
+	 * @spec openspec/specs/menu-labels/spec.md#scenario-feature-disabled-skips-css
+	 *
+	 * @return void
+	 */
+	public function testMenuLabelsAreSkippedWhenTopBarTitlesIsOff(): void {
+		$this->configureAppValues(overrides: ['token_set' => 'zuiddrecht', 'menu.topBarTitles' => 'false']);
+		$this->configureLayoutSet(meta: ['layout' => ['workplace_layout' => 'light']]);
+
+		$styleLog = [];
+		$linkLog = [];
+		$this->buildService(styleLog: $styleLog, fontLog: $linkLog)->inject(context: 'user', appId: 'files');
+
+		$this->assertFalse(condition: $this->linksStylesheet(linkLog: $linkLog, file: 'show-menu-labels'));
+		$this->assertNotContains(needle: 'show-menu-labels', haystack: $styleLog);
+	}//end testMenuLabelsAreSkippedWhenTopBarTitlesIsOff()
+
+	/**
+	 * With hide_slogan and `menu.topBarTitles` on, hide-slogan loads before show-menu-labels and both after custom-overrides.
+	 *
+	 * @spec openspec/specs/menu-labels/spec.md#scenario-css-loading-order-relative-to-other-conditionals
+	 *
+	 * @return void
+	 */
+	public function testMenuLabelsLoadAfterHideSloganAndTheCustomOverridesFromTopBarTitles(): void {
+		$this->configureAppValues(overrides: ['hide_slogan' => '1', 'menu.topBarTitles' => 'true']);
+		$this->runtimeFiles->store()->write('css/custom-overrides-nextcloud.css', ':root {}');
+		$this->designSystemService->method('getTokenSetMeta')->willReturn(['design_system' => 'nldesign']);
+		$this->designSystemService->method('getDesignSystem')->willReturn(
+			[
+				'id' => 'nldesign',
+				'name' => 'NL Design System',
+				'description' => '',
+				'stylesheets' => [],
+			]
+		);
+
+		$styleLog = [];
+		$linkLog = [];
+		$this->buildService(styleLog: $styleLog, fontLog: $linkLog)->inject(context: 'user', appId: 'files');
+
+		$overrides = $this->indexStartingWith(log: $linkLog, prefix: 'runtime:css/custom-overrides-nextcloud.css');
+		$slogan = $this->indexStartingWith(log: $linkLog, prefix: '/custom_apps/thematiq/css/hide-slogan.css?v=');
+		$labels = $this->indexStartingWith(log: $linkLog, prefix: '/custom_apps/thematiq/css/show-menu-labels.css?v=');
+		$this->assertGreaterThanOrEqual(minimum: 0, actual: $overrides, message: 'the saved overrides are linked');
+		$this->assertGreaterThan(minimum: $overrides, actual: $slogan, message: 'hide-slogan loads after custom-overrides');
+		$this->assertGreaterThan(minimum: $slogan, actual: $labels, message: 'show-menu-labels loads after hide-slogan');
+	}//end testMenuLabelsLoadAfterHideSloganAndTheCustomOverridesFromTopBarTitles()
+
+	/**
 	 * On the workplace header with the classic menu style, Nextcloud's own apps menu is on the page,
 	 * so Show titles in the top bar gives it its names.
 	 *
