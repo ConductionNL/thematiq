@@ -27,6 +27,7 @@ const THEMING_URL = '/settings/admin/theming'
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 test.describe('token set inheritance', () => {
+	// @e2e token-set-inheritance::frankendesk
 	test('Scenario: Frankendesk: its panel shows "Builds on: lasuite"', async ({
 		page,
 	}) => {
