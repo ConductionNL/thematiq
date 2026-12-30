@@ -108,6 +108,22 @@ describe('conduction-new sign-in', () => {
 		expect(b['border-radius']).toBe('6px')
 	})
 
+	it('draws the Inloggen button with 20px sides and 16px words at 500, and a 40px password toggle', () => {
+		const b = declsFor((s) => s.endsWith("button[type='submit']"))
+		expect(b['padding-inline']).toBe('20px')
+		expect(b['font-size']).toBe('16px')
+		expect(b['font-weight']).toBe('500')
+		const words = declsFor((s) =>
+			s.endsWith("button[type='submit'] .button-vue__text"),
+		)
+		expect(words['font-weight']).toBe('500')
+		const toggle = declsFor((s) =>
+			s.endsWith('.login-form .input-field__trailing-button'),
+		)
+		expect(toggle.height).toBe('40px')
+		expect(toggle.width).toBe('40px')
+	})
+
 	it('draws the error banner with a straight 3px red-700 rail', () => {
 		const d = declsFor((s) => s.endsWith('.login-form .warning'))
 		expect(d['border-inline-start']).toBe('3px solid var(--c-red-700)')
@@ -215,8 +231,9 @@ describe('conduction-new sign-in', () => {
 		expect(box['border-radius']).toBe('6px')
 		const text = declsFor((s) => device(s) && s.includes('.button-vue__text'))
 		expect(text['font-size']).toBe('16px')
-		expect(text['font-weight']).toBe('600')
+		expect(text['font-weight']).toBe('500')
 		expect(text['text-decoration']).toBe('none')
+		expect(box['padding-inline']).toBe('20px')
 	})
 
 	it('draws the eyebrow above the form title, in nl and en', () => {

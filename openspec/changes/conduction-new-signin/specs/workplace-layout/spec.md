@@ -19,7 +19,7 @@ A failed login MUST show a red-50 banner with red-700 text and a straight 3px re
 - THEN the banner and the 2px field edge MUST show
 
 ### Requirement: The form column is white and the device login is a secondary button
-Under conduction-new the page behind the form MUST be white, not Nextcloud's default blue, and the brand copy in the panel MUST sit flush left. The "Log in with a device" action MUST be the board's secondary button: 48px high, a 1px cobalt-300 edge, a 6px radius, its words in 16px semibold without underline.
+Under conduction-new the page behind the form MUST be white, not Nextcloud's default blue, and the brand copy in the panel MUST sit flush left. The "Log in with a device" action MUST be the board's secondary button: 48px high, a 1px cobalt-300 edge, a 6px radius, 20px of space each side, its words in 16px at weight 500 without underline.
 
 #### Scenario: Device login on the staff sign-in
 @e2e exclude covered by tests/vitest/conductionNewSignIn.spec.js::draws the form column white and the brand copy flush left and tests/vitest/conductionNewSignIn.spec.js::draws the device login as the board's 48px secondary button (vitest)
@@ -35,6 +35,15 @@ Under conduction-new the show/hide button of the password field MUST have the ac
 - GIVEN the conduction-new set in Dutch
 - WHEN the login page opens and the toggle is pressed twice
 - THEN the button is named "Toon wachtwoord", then "Verberg wachtwoord", then "Toon wachtwoord" again
+
+### Requirement: The Inloggen button and the password toggle follow the board
+Under conduction-new the sign-in button MUST have 20px of space each side and its words in 16px at weight 500, and the password field's show/hide button MUST be a 40px square inside the 48px field, as board conduction/SignIn draws them.
+
+#### Scenario: Measuring the staff sign-in against the board
+@e2e exclude covered by tests/vitest/conductionNewSignIn.spec.js::draws the Inloggen button with 20px sides and 16px words at 500, and a 40px password toggle (vitest)
+- GIVEN the conduction-new set in Dutch
+- WHEN the login page at 1440px is measured against board conduction/SignIn
+- THEN the Inloggen button, the device button and the password toggle report no padding, font or size flag
 
 ### Requirement: The phone sign-in carries the board's panel
 Under conduction-new and below 720px the sign-in page MUST show a 176px cobalt band with the white wordmark, the eyebrow "Werkplek · Conduction" (English "Workplace · Conduction") and the headline "Welkom terug op je werkplek." (English "Welcome back to your workplace."), and the form MUST start directly under the band instead of being centred in the rest of the screen. The pitch and the app ring MUST stay hidden there, and an error page and the hex-wave sign-in keep their own layout.
