@@ -481,9 +481,7 @@
 :root body#body-login .thematiq-login-sso-hint,
 :root body#body-login .thematiq-login-divider,
 :root body#body-login .thematiq-login-divider span,
-:root body#body-login .thematiq-login-parts__label,
-:root body#body-login footer.guest-box p.info,
-:root body#body-login footer.guest-box p.info a.entity-name {
+:root body#body-login .thematiq-login-parts__label {
 	--nldesign-color-on-surface: var(--frankendesk-workplace-muted);
 
 	color: var(--frankendesk-workplace-muted) !important;

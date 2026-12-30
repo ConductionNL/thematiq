@@ -1867,7 +1867,6 @@ body#body-login .input-field__input:focus-visible,
 }
 
 :root body#body-login footer.guest-box p.info {
-	color: var(--officeeu-color-muted) !important;
 	font-size: 13px !important;
 	line-height: 20px !important;
 }
@@ -1877,8 +1876,7 @@ body#body-login .input-field__input:focus-visible,
 		--thematiq-login-title-color: #cbcdfd;
 	}
 
-	:root body#body-login .thematiq-login-intro__subtitle,
-	:root body#body-login footer.guest-box p.info {
+	:root body#body-login .thematiq-login-intro__subtitle {
 		--nldesign-color-on-surface: #a8a8a8;
 
 		color: #a8a8a8 !important;
