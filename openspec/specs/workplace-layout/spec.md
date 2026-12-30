@@ -1212,6 +1212,7 @@ Without a shipped `<set>-emblem-grey.svg`, the panel's watermark MUST read
 `--thematiq-login-aside-watermark`, centred in its square.
 
 #### Scenario: The theming logo as the watermark
+@e2e exclude covered by tests/Unit/LoginAsideWatermarkSheetTest.php::testTheNamedMarkIsTheWatermarkImage and tests/Unit/LoginAsideWatermarkSheetTest.php::testTheMarkIsCentredInAFiveHundredTwentyPixelSquare and tests/Unit/LoginAsideWatermarkSheetTest.php::testTheSetsWatermarkOpacityApplies (phpunit), which read css/workplace-login.css: the aside's watermark takes the mark the set names, centred and contained in a 520px square at the set's opacity
 - GIVEN a set that names `var(--image-logo)` as the panel watermark
 - WHEN the login page is drawn with an aside
 - THEN the logo MUST be drawn centred in the 520px square at the set's watermark opacity
