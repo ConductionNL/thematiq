@@ -160,6 +160,7 @@ describe('admin.js layout layers', () => {
 			'header-workplace',
 			'login-watermark-off',
 			'navigation-active-soft',
+			'navigation-collapse',
 			'navigation-entry-flat',
 			'navigation-width',
 			'workplace-layout',

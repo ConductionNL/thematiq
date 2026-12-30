@@ -774,6 +774,7 @@
 				&& (layout.headerStyle === 'workplace'
 					|| layout.headerStyle === 'hairline'
 					|| layout.headerStyle === 'dark')
+			setConditionalLayer('navigation-collapse', workplaceHeader)
 			setConditionalLayer(
 				'header-bar-logo-wordmark',
 				workplaceHeader && layout.workplaceBarLogo === 'wordmark',

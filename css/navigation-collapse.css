@@ -1,0 +1,243 @@
+/**
+ * The app navigation, collapsed by the person to a column of icons
+ * (openspec/specs/workplace-layout/spec.md).
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * Loaded with the workplace header. js/navigation-collapse.js puts the button
+ * on the edge of the navigation and marks the root while it is collapsed. It
+ * stays collapsed until the person opens it again: this is not the rail of
+ * css/workplace-layout.css, which an app folds itself and which unfolds under
+ * the pointer.
+ *
+ * From 1024px, Nextcloud's own breakpoint. Below it the navigation is a panel
+ * over the page, and its own button opens it.
+ *
+ * Names are hidden from view only: a screen reader still reads them.
+ * `:not(#x)` lifts the rules over those of an app's sheet and of a set.
+ */
+.thematiq-nav-collapse {
+	display: none;
+}
+
+@media (min-width: 1024px) {
+	body:not(#body-login) .app-navigation:not(.app-navigation--closed) {
+		position: relative;
+	}
+
+	.app-navigation:not(.app-navigation--closed) > .thematiq-nav-collapse {
+		position: absolute;
+		z-index: 10;
+		top: calc(50% + 12px);
+		inset-inline-end: -4px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 24px;
+		min-width: 24px;
+		height: 40px;
+		min-height: 40px;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-radius: var(--border-radius-element, 6px);
+		background-color: transparent;
+		color: var(--color-text-maxcontrast);
+		cursor: pointer;
+	}
+
+	.app-navigation > .thematiq-nav-collapse:hover {
+		background-color: var(--color-background-hover);
+		color: var(--color-main-text);
+	}
+
+	.thematiq-nav-collapse svg {
+		width: 16px;
+		height: 16px;
+	}
+
+	:root:is([data-thematiq-navigation='collapsed'], [dir='rtl'])
+		.thematiq-nav-collapse
+		svg {
+		transform: scaleX(-1);
+	}
+
+	:root[data-thematiq-navigation='collapsed'][dir='rtl']
+		.thematiq-nav-collapse
+		svg {
+		transform: none;
+	}
+
+	:root[data-thematiq-navigation='collapsed']
+		body:not(#x)
+		:is(#content, #content-vue)
+		.app-navigation:not(.app-navigation--closed) {
+		flex: 0 0 68px !important;
+		width: 68px !important;
+		min-width: 68px !important;
+		max-width: 68px !important;
+
+		& #app-navigation-vue {
+			width: 100% !important;
+			min-width: 0 !important;
+			padding-inline: 0 !important;
+			overflow-x: hidden;
+		}
+
+		/* What needs the width goes, until the navigation opens again. */
+		&
+			:is(
+				.app-navigation__search
+					:is(.input-field, .v-select, .app-navigation-search),
+				.new-conversation,
+				.thematiq-calendar-month,
+				.datepicker-button-section,
+				.app-navigation-caption > *,
+				.navigation-account-header > *,
+				.app-navigation-entry__children,
+				.app-navigation-entry__actions,
+				.icon-collapse,
+				.cn-app-nav__hint,
+				.list-item-content,
+				.app-navigation-entry-wrapper:has(
+					> .app-navigation-entry .app-navigation-entry-icon:empty
+				)
+			) {
+			display: none !important;
+		}
+
+		& :is(.app-navigation-entry__name, .button-vue__icon + .button-vue__text) {
+			position: absolute !important;
+			width: 1px !important;
+			height: 1px !important;
+			min-height: 0 !important;
+			margin: -1px !important;
+			padding: 0 !important;
+			overflow: hidden !important;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+
+		/* One column, 8px in from both edges. */
+		&
+			:is(
+				.app-navigation__search,
+				.app-navigation__body,
+				.app-navigation-list,
+				.app-navigation-entry__settings,
+				.app-navigation__footer,
+				.navigation-bottom,
+				.contacts-settings
+			) {
+			padding-inline: 8px !important;
+		}
+
+		& .app-navigation__body .app-navigation-list {
+			padding-inline: 0 !important;
+		}
+
+		&
+			:is(
+				.app-navigation-new,
+				.cn-app-nav__primary-action,
+				.app-navigation-header,
+				.new-event-today-view-section,
+				.app-navigation__search .header,
+				.navigation-top,
+				.navigation-buttons-container
+			) {
+			margin-inline: 0 !important;
+			padding-inline: 0 !important;
+		}
+
+		/* Mail's new message and refresh, one under the other. */
+		& .mail-navigation__new-message-button {
+			flex-direction: column;
+			height: auto !important;
+			padding-inline: 0 !important;
+		}
+
+		& :is(.app-navigation-entry, .app-navigation-entry-link) {
+			position: relative;
+			box-sizing: border-box;
+			justify-content: center !important;
+			width: 100% !important;
+			padding-inline: 0 !important;
+		}
+
+		& .app-navigation-entry-icon {
+			flex: none !important;
+			margin: 0 !important;
+		}
+
+		& .button-vue {
+			width: 100% !important;
+			min-width: 0 !important;
+			padding-inline: 0 !important;
+		}
+
+		& .button-vue__wrapper {
+			justify-content: center !important;
+			width: 100%;
+			padding-inline: 0 !important;
+		}
+
+		& .button-vue__icon {
+			margin: 0 !important;
+		}
+
+		& .list-item {
+			justify-content: center;
+			padding-inline: 0 !important;
+		}
+
+		/* The captions leave a gap, so the groups stay apart. */
+		& :is(.app-navigation-caption, .navigation-account-header) {
+			height: 0 !important;
+			min-height: 0 !important;
+			margin: 18px 0 0 !important;
+			padding: 0 !important;
+		}
+
+		/* A counter stays, small, at the corner of the icon. */
+		& .app-navigation-entry__utils {
+			position: absolute !important;
+			top: 0;
+			inset-inline-end: 0;
+			width: auto !important;
+			min-width: 0 !important;
+			height: auto !important;
+			min-height: 0 !important;
+			margin: 0 !important;
+			padding: 0 !important;
+			pointer-events: none;
+		}
+
+		& .app-navigation-entry__counter-wrapper {
+			margin: 0 !important;
+			padding: 0 !important;
+		}
+
+		& :is(.counter-bubble__counter, .cn-app-nav__count) {
+			min-width: 16px !important;
+			height: 16px !important;
+			min-height: 16px !important;
+			padding: 0 4px !important;
+			font-size: 10px !important;
+			line-height: 16px !important;
+		}
+
+		/* The open page is an entry inside a closed one: the outer one shows it. */
+		&
+			.app-navigation-entry-wrapper:has(
+				> .app-navigation-entry__children .app-navigation-entry.active
+			)
+			> .app-navigation-entry {
+			background-color: var(
+				--nldesign-color-primary-light,
+				var(--color-primary-element-light)
+			) !important;
+		}
+	}
+}

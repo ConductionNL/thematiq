@@ -762,6 +762,29 @@ app that declares nothing MUST keep its full navigation.
 - WHEN it renders
 - THEN the navigation MUST keep its full width
 
+### Requirement: A person collapses the app navigation to icons
+With the workplace header, `js/navigation-collapse.js` MUST put one button on the edge of an app's
+navigation (NcAppNavigation), from 1024 px wide. The button MUST collapse the navigation to a 68 px
+column of icons and open it again; it MUST carry `aria-expanded` and a name for what it does. The choice
+MUST hold for every app and be kept per browser, and MUST be on the root before the app draws. The
+collapsed navigation MUST stay collapsed under the pointer and with keyboard focus: this is the person's
+choice, not the rail an app folds itself (REQ-TQSS-004). Names MUST be hidden from view only, so a screen
+reader reads them, and MUST show as a tooltip. An entry without a page of its own that unfolds others,
+and the settings at the bottom of the navigation, MUST open the navigation first. Below 1024 px
+Nextcloud's own button and panel MUST stay as they are.
+
+#### Scenario: Collapsed in one app, collapsed in the next
+@e2e exclude covered by tests/vitest/navigationCollapse.spec.js::collapses, says so on the button and remembers it (vitest) and tests/vitest/navigationCollapse.spec.js::is collapsed before the app draws its navigation (vitest)
+- GIVEN Files in a 1440 px window
+- WHEN the person collapses the navigation and opens Calendar
+- THEN Calendar's navigation MUST be the column of icons from its first draw
+
+#### Scenario: Settings open the navigation
+@e2e exclude covered by tests/vitest/navigationCollapse.spec.js::opens first for an entry that only unfolds others and for the settings (vitest)
+- GIVEN a collapsed navigation with settings at the bottom
+- WHEN the person clicks the settings icon
+- THEN the navigation MUST open and show the settings
+
 ### Requirement: The light layout's script acts on every page (REQ-TQSS-005)
 While the layout is `light`, every page MUST load `js/workplace-apps.js`, whatever the header style.
 `css/workplace-layout.css` MUST set `--thematiq-light-layout: 1` on the root, and the script MUST do
@@ -847,7 +870,7 @@ and run an app's redraw only on that app's page (`#content.app-<app>` or `#conte
 
 ### Requirement: No page pays more layout CSS than Mail paid (REQ-TQSS-007)
 For every page, the stylesheets `LayoutStylesheets` gives it under the Zuiddrecht and La Frankendesk sets MUST together
-weigh no more than 76,165 bytes, and 13,777 bytes gzipped at level 9, measured with their comments stripped. Adding a
+weigh no more than 81,090 bytes, and 15,064 bytes gzipped at level 9, measured with their comments stripped. Adding a
 comment to a sheet MUST NOT change the measured weight. This holds for Files, Mail, Calendar, Deck and a page without an
 open app.
 
@@ -855,12 +878,12 @@ open app.
 @e2e exclude covered by tests/vitest/layoutBudget.spec.js::%s stays under the budget, raw and gzipped (vitest)
 - GIVEN the Zuiddrecht set
 - WHEN the stylesheets of a Deck page are summed without their comments
-- THEN they MUST weigh at most 76,165 bytes and 13,777 bytes gzipped
+- THEN they MUST weigh at most 81,090 bytes and 15,064 bytes gzipped
 
 #### Scenario: Files under the cap
 - GIVEN the Zuiddrecht set
 - WHEN the stylesheets of a Files page are summed without their comments
-- THEN they MUST weigh at most 76,165 bytes and 13,777 bytes gzipped
+- THEN they MUST weigh at most 81,090 bytes and 15,064 bytes gzipped
 
 #### Scenario: Comments do not count against the budget
 @e2e exclude covered by tests/vitest/layoutBudget.spec.js::what the budget measures does not change when a sheet gains a comment and no rule (vitest)

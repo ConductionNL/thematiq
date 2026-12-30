@@ -88,6 +88,13 @@ final class LayoutStylesheets {
 	public const string HEADER_DARK_STYLESHEET = 'header-dark';
 
 	/**
+	 * An app's navigation collapsed by the person to a column of icons, loaded with every workplace bar.
+	 *
+	 * @var string
+	 */
+	public const string NAVIGATION_COLLAPSE_STYLESHEET = 'navigation-collapse';
+
+	/**
 	 * The page's stylesheets with the light layout's login sheet right after the layout's own, on every
 	 * render that is not a signed-in user's page (the login page, a guest, error or public page, or a
 	 * context Nextcloud adds later). A user's page never shows the login card, so it does not load it.
@@ -202,6 +209,10 @@ final class LayoutStylesheets {
 
 		if ($resolved['headerStyle'] === LayoutOptionValues::HEADER_STYLE_DARK) {
 			$files[] = self::HEADER_DARK_STYLESHEET;
+		}
+
+		if ($files !== []) {
+			$files[] = self::NAVIGATION_COLLAPSE_STYLESHEET;
 		}
 
 		return $files;

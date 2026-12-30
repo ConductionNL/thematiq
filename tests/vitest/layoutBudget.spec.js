@@ -15,6 +15,9 @@
  * about 9,500 bytes more than that; growth is measured from today's numbers
  * and cutting the difference is a separate story.
  *
+ * On 30 Dec 2026 both caps went up by the weight of navigation-collapse.css, 4,925 bytes
+ * raw and 1,287 gzipped, for the button that collapses the navigation to icons.
+ *
  * The list follows LayoutStylesheets::forOptions() and forApp() for the set's
  * own layout block in token-sets.json, so a new option the set switches on is
  * counted too. The login page's sheet (workplace-login) is not loaded on a
@@ -29,8 +32,8 @@ import zlib from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const RAW_CAP = 76165
-const GZIP_CAP = 13777
+const RAW_CAP = 81090
+const GZIP_CAP = 15064
 
 /**
  * The CSS a page is served, as it is measured: without comments and the line a comment stood on.
@@ -88,6 +91,9 @@ function sheetsFor(layout, app) {
 		if (layout.header_style === 'dark') {
 			files.push('header-dark')
 		}
+		if (['workplace', 'hairline', 'dark'].includes(layout.header_style)) {
+			files.push('navigation-collapse')
+		}
 		if (
 			['workplace', 'hairline', 'dark'].includes(layout.header_style)
 			&& ['wordmark', 'none'].includes(layout.workplace_bar_logo)
@@ -128,6 +134,7 @@ describe('the layout CSS a page pays under Zuiddrecht', () => {
 		expect(sheetsFor(zuiddrecht.layout, 'deck')).toEqual([
 			'workplace-layout',
 			'header-workplace',
+			'navigation-collapse',
 			'brand-stripe',
 			'brand-stripe-login-only',
 			'navigation-width',
@@ -163,6 +170,7 @@ describe('the layout CSS a page pays under La Frankendesk', () => {
 			'workplace-layout',
 			'header-workplace',
 			'header-hairline',
+			'navigation-collapse',
 			'navigation-width',
 			'navigation-active-rail',
 			'workplace-apps/files',

@@ -23,6 +23,7 @@ const HEADER_SCRIPTS = [
 	'header-brand',
 	'header-create',
 	'header-bell',
+	'navigation-collapse',
 	'dialogs/menu-settings-dialog',
 	'app-menu',
 ]

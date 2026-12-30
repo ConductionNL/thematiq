@@ -269,7 +269,7 @@ class LayoutOptionsServiceTest extends TestCase {
 			actual: $this->service->resolved(tokenSet: 'zuiddrecht')
 		);
 		$this->assertSame(
-			expected: ['workplace-layout', 'header-workplace', 'brand-stripe', 'brand-stripe-login-only', 'navigation-width', 'navigation-active-soft', 'navigation-entry-flat', 'surface-corners-square'],
+			expected: ['workplace-layout', 'header-workplace', 'navigation-collapse', 'brand-stripe', 'brand-stripe-login-only', 'navigation-width', 'navigation-active-soft', 'navigation-entry-flat', 'surface-corners-square'],
 			actual: $this->service->stylesheets(tokenSet: 'zuiddrecht')
 		);
 		$this->assertSame(
@@ -306,7 +306,7 @@ class LayoutOptionsServiceTest extends TestCase {
 			actual: $this->service->resolved(tokenSet: 'kvk')
 		);
 		$this->assertSame(
-			expected: ['workplace-layout', 'header-workplace', 'header-bar-logo-wordmark', 'brand-stripe', 'brand-stripe-top', 'navigation-width', 'page-watermark'],
+			expected: ['workplace-layout', 'header-workplace', 'navigation-collapse', 'header-bar-logo-wordmark', 'brand-stripe', 'brand-stripe-top', 'navigation-width', 'page-watermark'],
 			actual: $this->service->stylesheets(tokenSet: 'kvk')
 		);
 		$this->assertSame(
@@ -344,7 +344,7 @@ class LayoutOptionsServiceTest extends TestCase {
 			actual: $this->service->resolved(tokenSet: 'baarn')
 		);
 		$this->assertSame(
-			expected: ['workplace-layout', 'header-workplace', 'header-bar-logo-wordmark', 'brand-stripe', 'navigation-width', 'navigation-active-soft', 'navigation-entry-flat', 'surface-corners-square'],
+			expected: ['workplace-layout', 'header-workplace', 'navigation-collapse', 'header-bar-logo-wordmark', 'brand-stripe', 'navigation-width', 'navigation-active-soft', 'navigation-entry-flat', 'surface-corners-square'],
 			actual: $this->service->stylesheets(tokenSet: 'baarn')
 		);
 		$this->assertSame(
@@ -424,6 +424,7 @@ class LayoutOptionsServiceTest extends TestCase {
 			expected: [
 				'workplace-layout',
 				'header-workplace',
+				'navigation-collapse',
 				'brand-stripe',
 				'brand-stripe-top',
 				'navigation-width',
@@ -465,7 +466,7 @@ class LayoutOptionsServiceTest extends TestCase {
 			actual: $this->service->resolved(tokenSet: 'proxyservices')
 		);
 		$this->assertSame(
-			expected: ['workplace-layout', 'header-workplace', 'brand-stripe', 'navigation-width', 'navigation-active-rail'],
+			expected: ['workplace-layout', 'header-workplace', 'navigation-collapse', 'brand-stripe', 'navigation-width', 'navigation-active-rail'],
 			actual: $this->service->stylesheets(tokenSet: 'proxyservices')
 		);
 		$this->assertSame(
@@ -543,7 +544,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		$this->assertSame(expected: 'login', actual: $resolved['brandStripePlacement']);
 		$this->assertFalse(condition: $resolved['loginWatermark']);
 		$this->assertSame(
-			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'brand-stripe', 'brand-stripe-login-only', 'navigation-width', 'navigation-entry-flat', 'surface-corners-square'],
+			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'navigation-collapse', 'brand-stripe', 'brand-stripe-login-only', 'navigation-width', 'navigation-entry-flat', 'surface-corners-square'],
 			actual: $this->service->stylesheets(tokenSet: 'zuiddrecht')
 		);
 		$this->assertSame(
@@ -555,7 +556,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		$this->assertSame(expected: 'login', actual: $this->service->setOption(key: 'brand_stripe_placement', value: 'header'));
 		$this->assertSame(expected: 264, actual: $this->service->resolved(tokenSet: 'zuiddrecht')['navigationWidth']);
 		$this->assertSame(
-			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'brand-stripe', 'brand-stripe-header-only', 'navigation-width', 'navigation-entry-flat', 'surface-corners-square'],
+			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'navigation-collapse', 'brand-stripe', 'brand-stripe-header-only', 'navigation-width', 'navigation-entry-flat', 'surface-corners-square'],
 			actual: $this->service->stylesheets(tokenSet: 'zuiddrecht')
 		);
 	}//end testAStoredNewerChoiceWinsOverTheSet()
@@ -750,7 +751,7 @@ class LayoutOptionsServiceTest extends TestCase {
 			actual: $service->resolved(tokenSet: 'declares-all')
 		);
 		$this->assertSame(
-			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'header-bar-logo-none', 'brand-stripe', 'brand-stripe-login-only', 'brand-stripe-top', 'navigation-width', 'navigation-active-soft', 'page-watermark'],
+			expected: ['workplace-layout', 'login-watermark-off', 'header-workplace', 'navigation-collapse', 'header-bar-logo-none', 'brand-stripe', 'brand-stripe-login-only', 'brand-stripe-top', 'navigation-width', 'navigation-active-soft', 'page-watermark'],
 			actual: $service->stylesheets(tokenSet: 'declares-all')
 		);
 	}//end testASetMayDeclareEveryNewerDefault()
@@ -890,7 +891,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		$this->assertSame(expected: 'rail', actual: $resolved['navigationActiveStyle']);
 		$this->assertSame(expected: 'hairline', actual: $resolved['headerStyle']);
 		$this->assertSame(
-			expected: ['workplace-layout', 'header-workplace', 'header-hairline', 'navigation-width', 'navigation-active-rail', 'navigation-entry-flat', 'surface-corners-square', 'page-watermark'],
+			expected: ['workplace-layout', 'header-workplace', 'header-hairline', 'navigation-collapse', 'navigation-width', 'navigation-active-rail', 'navigation-entry-flat', 'surface-corners-square', 'page-watermark'],
 			actual: $this->service->stylesheets(tokenSet: 'frankendesk')
 		);
 	}//end testLaFrankendeskWearsTheHairlineBar()

@@ -292,7 +292,7 @@ class HeaderUserServiceTest extends TestCase {
 	}//end testAFailureIsLoggedAndLeavesTheAvatar()
 	/**
 	 * The light layout's script is no longer the workplace header's: it goes with the light layout's
-	 * sheet (CssInjectionService), so the header names only its own four scripts.
+	 * sheet (CssInjectionService), so the header names only its own five scripts.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layouts-script-acts-on-every-page-req-tqss-005
 	 *
@@ -301,12 +301,13 @@ class HeaderUserServiceTest extends TestCase {
 	public function testTheHeaderNoLongerLoadsTheLightLayoutScript(): void {
 		$this->assertFalse(condition: defined(HeaderUserService::class . '::APPS_SCRIPT'));
 		$this->assertSame(
-			expected: ['header-user', 'header-brand', 'header-create', 'header-bell'],
+			expected: ['header-user', 'header-brand', 'header-create', 'header-bell', 'navigation-collapse'],
 			actual: [
 				HeaderUserService::SCRIPT,
 				HeaderUserService::BRAND_SCRIPT,
 				HeaderUserService::CREATE_SCRIPT,
 				HeaderUserService::BELL_SCRIPT,
+				HeaderUserService::NAVIGATION_COLLAPSE_SCRIPT,
 			]
 		);
 	}//end testTheHeaderNoLongerLoadsTheLightLayoutScript()

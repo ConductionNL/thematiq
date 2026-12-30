@@ -582,7 +582,7 @@ The app MUST expose `GET /settings/tokenset-stylesheets/{tokenSetId}` (admin-onl
 @e2e exclude no page state of its own: the list of layers the server computes for a render, whose visible effect is the stylesheets the page links (their own scenarios); proven by PHPUnit CssInjectionServiceTest::testTheManifestNamesTheTopBarScriptsTheSetLoads
 - GIVEN a set with the light layout and the workplace header style
 - WHEN its manifest is built
-- THEN `topBarScripts` MUST be `[{scripts: ["workplace-apps"], loads: true}, {scripts: ["header-user", "header-brand", "header-create", "header-bell", "dialogs/menu-settings-dialog", "app-menu"], loads: true}]`
+- THEN `topBarScripts` MUST be `[{scripts: ["workplace-apps"], loads: true}, {scripts: ["header-user", "header-brand", "header-create", "header-bell", "navigation-collapse", "dialogs/menu-settings-dialog", "app-menu"], loads: true}]`
 - AND for a set with the light layout under Nextcloud's own header, only the first group MUST load
 - AND for a set that names no layout, neither group MUST load
 
