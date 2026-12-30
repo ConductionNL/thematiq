@@ -32,7 +32,8 @@ function viewport(wide) {
 	}))
 }
 
-async function load() {
+async function load(wide = true) {
+	viewport(wide)
 	vi.resetModules()
 	await import('../../js/navigation-collapse.js?t=' + Math.random())
 }
@@ -40,8 +41,9 @@ async function load() {
 beforeEach(() => {
 	window.localStorage.clear()
 	document.documentElement.removeAttribute(ATTR)
+	// Observers of earlier loads see this page too: they must find a narrow window.
+	viewport(false)
 	page()
-	viewport(true)
 })
 
 afterEach(() => {
@@ -90,9 +92,8 @@ describe('navigation collapse', () => {
 	})
 
 	it('leaves a narrow window to Nextcloud', async () => {
-		viewport(false)
 		window.localStorage.setItem(KEY, '1')
-		await load()
+		await load(false)
 		expect(document.querySelector('.thematiq-nav-collapse')).toBeNull()
 		expect(document.documentElement.getAttribute(ATTR)).toBeNull()
 	})
