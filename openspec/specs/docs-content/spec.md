@@ -13,6 +13,7 @@ Documentation site content and structure specification.
 The documentation site SHALL have an `intro.md` file at `docs/intro.md` that serves as the entry point for all documentation. It SHALL provide a high-level overview of what nldesign is, link to key sections (getting started, features, reference), and use the Docusaurus `slug: /` frontmatter to become the docs root.
 
 #### Scenario: Visitor opens documentation
+@e2e exclude documentation site files; covered by tests/vitest/docsContentStructure.spec.js::Scenario: Visitor opens documentation, the intro links to getting started, features and reference (vitest)
 - **WHEN** a visitor navigates to `/docs/` on the documentation site
 - **THEN** they see the intro page with a description of nldesign, its purpose, and navigation links to getting started, features, and reference sections
 
@@ -20,10 +21,12 @@ The documentation site SHALL have an `intro.md` file at `docs/intro.md` that ser
 The documentation SHALL include a `docs/getting-started/` directory containing an installation and configuration guide. The guide SHALL cover: installing the app from the Nextcloud App Store, selecting a token set via admin settings, and verifying the theme is applied.
 
 #### Scenario: New administrator follows getting started guide
+@e2e exclude documentation site files; covered by tests/vitest/docsContentStructure.spec.js::Scenario: New administrator follows getting started guide, installation comes before configuration (vitest)
 - **WHEN** an administrator reads the getting started guide
 - **THEN** they find step-by-step instructions for installing nldesign, navigating to admin settings, selecting a token set, and confirming the theme is active
 
 #### Scenario: Getting started sidebar ordering
+@e2e exclude documentation site files; covered by tests/vitest/docsContentStructure.spec.js::Scenario: Getting started sidebar ordering, Getting Started is the first section after the intro (vitest)
 - **WHEN** the documentation site sidebar renders
 - **THEN** the "Getting Started" section appears as the first section after the intro page (sidebar_position: 1)
 
@@ -31,6 +34,7 @@ The documentation SHALL include a `docs/getting-started/` directory containing a
 The documentation SHALL include a `docs/features/` directory with pages covering: token sets overview, 7-layer CSS architecture, theming sync, admin settings panel, optional toggles (hide slogan, menu labels), and icon library.
 
 #### Scenario: Visitor browses features
+@e2e exclude documentation site files; covered by tests/vitest/docsContentStructure.spec.js::Scenario: Visitor browses features, the feature pages the spec names exist (vitest)
 - **WHEN** a visitor expands the "Features" section in the sidebar
 - **THEN** they see individual pages for token sets, CSS architecture, theming sync, admin settings, toggles, and icons
 
@@ -42,6 +46,7 @@ The documentation SHALL include a `docs/features/` directory with pages covering
 The documentation SHALL include a `docs/reference/` directory containing the existing technical documentation: tokens.md, mappings.md, compliance.md, token-audit.md, assets.md, and brand-identity.md. Each file SHALL retain its existing content and have `sidebar_position` frontmatter for ordering.
 
 #### Scenario: Existing doc content preserved
+@e2e exclude documentation site files; covered by tests/vitest/docsContentStructure.spec.js::Scenario: Existing doc content preserved, each technical reference page is still there with content (vitest)
 - **WHEN** a visitor navigates to a reference page (e.g., token mappings)
 - **THEN** they see the same content that was previously at the root of the docs folder
 
@@ -60,6 +65,7 @@ The documentation SHALL include a page explaining how Nextcloud app developers c
 The homepage SHALL display feature cards that describe nldesign's key capabilities: token sets, CSS architecture, government compliance, easy configuration, app compatibility, and open source nature. Each card SHALL have a title and a brief description.
 
 #### Scenario: Visitor lands on homepage
+@e2e exclude documentation site files; covered by tests/vitest/docsContentStructure.spec.js::Scenario: Visitor lands on homepage, six feature cards each carry a title and a description (vitest)
 - **WHEN** a visitor opens the documentation site root URL
 - **THEN** they see a hero section with the app name and tagline, plus 6 feature cards summarizing nldesign's capabilities
 
@@ -75,6 +81,7 @@ The Docusaurus build SHALL complete without errors after all documentation chang
 - **THEN** the build completes successfully with no broken link errors
 
 #### Scenario: Sidebar reflects directory structure
+@e2e exclude documentation site files; covered by tests/vitest/docsContentStructure.spec.js::Scenario: Sidebar reflects directory structure, the sidebar is generated from the docs folders (vitest)
 - **WHEN** the built site is served
 - **THEN** the sidebar shows sections for Getting Started, Features, and Reference as collapsible groups
 
