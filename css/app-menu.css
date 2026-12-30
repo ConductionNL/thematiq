@@ -1035,6 +1035,17 @@ body:not(#body-login) #header .thematiq-app-pins__name {
 	}
 }
 
+/* `--thematiq-pin-name-inherit: 1` on `.thematiq-app-pins` (30 Dec 2026, from
+ * conduction-new and officeeu): a pin's name takes its pin's colour instead of
+ * the header's, so the set colours the pin once. `:not(#x)` and the
+ * `!important` outrank the header sheets' name colour, as the sets' own rules
+ * did. tests/vitest/pinNameInherit.spec.js holds it. */
+@container style(--thematiq-pin-name-inherit: 1) {
+	:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__name {
+		color: inherit !important;
+	}
+}
+
 /* `--thematiq-pin-current-rail: 1` on `.thematiq-app-pins`: the open app's
  * pin carries a rail along its foot, from `--thematiq-pin-current-rail-width`
  * and `-rail-color`, with `-radius`, `-weight`, `-fill` and `-ink`. A hovered
