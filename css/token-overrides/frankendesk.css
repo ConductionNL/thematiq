@@ -141,6 +141,8 @@
 :root {
 	/* Brand: the login title in the workplace ink (--thematiq-login-title-colored). */
 	--thematiq-login-title-colored: 1;
+	/* Brand: a board record page's title in the workplace ink (--thematiq-detail-title-colored). */
+	--thematiq-detail-title-colored: 1;
 
 	--thematiq-search-square: 1;
 	/* The widget title row of board LpToday: 18px under the card's top line,
@@ -2572,8 +2574,9 @@ html {
 	.cn-look-board
 	.cn-detail-page__header--board
 	.cn-detail-page__title {
+	--thematiq-detail-title-color: var(--frankendesk-workplace-ink);
+
 	line-height: 36px;
-	color: var(--frankendesk-workplace-ink);
 }
 
 :is(#content, #content-vue)

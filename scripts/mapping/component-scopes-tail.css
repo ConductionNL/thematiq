@@ -304,6 +304,21 @@
 	}
 }
 
+/* `--thematiq-detail-title-colored: 1` (30 Dec 2026, from frankendesk, kvk and
+ * rijkshuisstijl): a board record page's title takes the set's brand colour
+ * from --thematiq-detail-title-color, which the set declares on the title so
+ * its dark ink resolves there. !important outranks the NL Design heading rule.
+ * A set without the flag keeps the library's title colour.
+ * tests/vitest/detailTitleColor.spec.js holds it. */
+@container style(--thematiq-detail-title-colored: 1) {
+	:is(#content, #content-vue)
+		.cn-look-board
+		.cn-detail-page__header--board
+		.cn-detail-page__title {
+		color: var(--thematiq-detail-title-color) !important;
+	}
+}
+
 /* `--thematiq-detail-header-card: 1` (29 Dec 2026, from kvk and
  * rijkshuisstijl): a board record page's head is a square card on the main
  * background. The set keeps its own border, top line and padding. A set
