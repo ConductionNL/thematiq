@@ -558,6 +558,30 @@ class ThemingAuditServiceTest extends TestCase {
 	}//end testUnknownActionIsDroppedWithWarning()
 
 	/**
+	 * Three entries make three lines of audit.jsonl, each a JSON object, in write order.
+	 *
+	 * @return void
+	 */
+	public function testEntriesAreAppendedAsParseableJsonLinesInWriteOrder(): void {
+		$service = $this->makeService();
+
+		$service->log(action: 'token_set_changed', context: ['old' => 'a', 'new' => 'b']);
+		$service->log(action: 'toggle_changed', context: ['key' => 'hide_slogan', 'old' => false, 'new' => true]);
+		$service->log(action: 'token_set_changed', context: ['old' => 'b', 'new' => 'c']);
+
+		$lines = explode(separator: "\n", string: trim($this->root->auditFolder->getFile('audit.jsonl')->getContent()));
+
+		$this->assertCount(expectedCount: 3, haystack: $lines);
+		$decoded = array_map(static fn (string $line): mixed => json_decode($line, true), $lines);
+		foreach ($decoded as $entry) {
+			$this->assertIsArray(actual: $entry);
+		}
+
+		$this->assertSame(expected: ['token_set_changed', 'toggle_changed', 'token_set_changed'], actual: array_column($decoded, 'action'));
+		$this->assertSame(expected: 'c', actual: $decoded[2]['new']);
+	}//end testEntriesAreAppendedAsParseableJsonLinesInWriteOrder()
+
+	/**
 	 * The counter app value increments by exactly one per successful entry.
 	 *
 	 * @return void

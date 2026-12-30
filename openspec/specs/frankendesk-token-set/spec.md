@@ -26,6 +26,7 @@ stack MUST start with self-hosted Public Sans and MUST NOT name Marianne. The se
 steps the bundle reads, so the bridge resolves to the same colours.
 
 #### Scenario: The set carries every lasuite token
+@e2e exclude covered by tests/vitest/frankendeskTokenSet.spec.js::resolves every token of its parent, from the chain or in its own colours (vitest)
 - GIVEN `css/tokens/lasuite.css` and `css/tokens/frankendesk.css`
 - WHEN every custom property of the parent is looked up in the set
 - THEN each one MUST be declared there
@@ -182,6 +183,7 @@ generated dark file. Every text pair it introduces MUST reach 4.5:1 and every co
 set MUST ship `img/logos/frankendesk-emblem-grey.svg` for the login watermark.
 
 #### Scenario: The surfaces reach AA in light and dark
+@e2e exclude covered by tests/vitest/frankendeskTokenSet.spec.js::declares the same dark values in both dark scopes and the per-scope text pair cases that follow it (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN its light values and its dark values are measured
 - THEN every text pair MUST clear 4.5:1 and the field edge and the button outline 3:1
@@ -193,7 +195,7 @@ in both dark scopes, 34 by 30px. The shipped dark logo and dark emblem MUST draw
 page, other than the stitch drawn on the frames.
 
 #### Scenario: The dark bar draws the white emblem
-@e2e exclude the values are read from the token-override sheet, not from a rendered page; vitest tests/vitest/frankendeskWorkplaceBar.spec.js::Scenario: The dark bar draws the white emblem, both dark scopes name frankendesk-emblem-white.svg
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the emblem alone 41 by 36, the name 17px bold (vitest); also tests/vitest/frankendeskWorkplaceBar.spec.js::Scenario: The dark bar draws the white emblem, both dark scopes name frankendesk-emblem-white.svg
 - GIVEN the system dark preference scope of `css/token-overrides/frankendesk.css`
 - WHEN `--frankendesk-workplace-emblem` is read
 - THEN it MUST name `frankendesk-emblem-white.svg`
@@ -248,7 +250,7 @@ brand bar) MUST draw the set's emblem without the wordmark, 36px high as board H
 be the theming name. The rules MUST be in `css/token-overrides/frankendesk.css`.
 
 #### Scenario: The logo is the emblem alone
-@e2e exclude the values are read from the token-override sheet, not from a rendered page; vitest tests/vitest/frankendeskWorkplaceBar.spec.js::Scenario: The logo is the emblem alone, the brand ::before is 41px by 36px and draws the emblem before the set logo
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the emblem alone 41 by 36, the name 17px bold (vitest); also tests/vitest/frankendeskWorkplaceBar.spec.js::Scenario: The logo is the emblem alone, the brand ::before is 41px by 36px and draws the emblem before the set logo
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the brand block logo rules are read
 - THEN both `::before` rules MUST draw the set's emblem (`--nldesign-emblem-url`) 41px wide and 36px high
@@ -399,6 +401,7 @@ With the `frankendesk` set active on a screen wider than 512px, the header's log
 window's start edge, as board Header pads it. A phone MUST keep the workplace header's own start padding.
 
 #### Scenario: The bar pads 24px at its start
+@e2e exclude covered by tests/Unit/FrankendeskHeaderSheetTest.php::testTheBarStartsTwentyFourPixelsInOnWideScreens (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the header rule is read
 - THEN `#header` MUST have `padding-inline-start: 24px` inside `@media (min-width: 513px)`
@@ -465,6 +468,7 @@ and the docs MUST credit it as "Illustration: MijnBureau (Ministerie van BZK), E
 - THEN `page_watermark` MUST be `"1"` and the light and dark scopes MUST name the two tone variants
 
 #### Scenario: Other sets draw no mark
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testNoOtherSetLoadsThePageWatermark (phpunit)
 - GIVEN any set other than `frankendesk` and `kvk`
 - WHEN a signed-in page loads
 - THEN `css/page-watermark.css` MUST NOT load and nothing MUST be drawn behind the content
@@ -671,6 +675,7 @@ it `18px !important`), and the pinned-app rules MUST carry `#header:not(#x)` so 
 `css/header-hairline.css`, which loads later with the same selectors.
 
 #### Scenario: The bar's start and the pins
+@e2e exclude covered by tests/Unit/FrankendeskHeaderSheetTest.php::testTheBarStartsTwentyFourPixelsInOnWideScreens and tests/Unit/FrankendeskHeaderSheetTest.php::testEveryPinRuleOutranksTheHairlineSheet (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the bar's media rule and the pin rules are read
 - THEN `padding-inline-start` MUST be `24px` and important, and the pin rules MUST end in
@@ -784,6 +789,7 @@ border but a 2px underline in `--frankendesk-workplace-field-edge`, square corne
 that outranks `css/header-hairline.css`'s field rule, and the search menu MUST be at most 394px wide.
 
 #### Scenario: The search field
+@e2e exclude covered by tests/Unit/FrankendeskHeaderSheetTest.php::testTheSearchFieldIsTheBoardField and tests/Unit/FrankendeskHeaderSheetTest.php::testTheSearchMenuIsAtMostBoardWidth (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the header search rules are read
 - THEN the field rule's selector MUST contain `#header:not(#x)` and set `background-color`

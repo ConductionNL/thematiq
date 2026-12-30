@@ -18,6 +18,7 @@ comparison.
 @e2e exclude background-job behaviour — a TimedJob's registration, interval, sensitivity and no-op-on-apply are not reachable from a browser; proven by tests/Unit/BackgroundJob/UpstreamFreshnessJobTest.php (testDeclaresDailyIntervalAndTimeInsensitive, testRunDelegatesToService, testServiceThrowDoesNotEscapeRun) and tests/Unit/Service/UpstreamFreshnessServiceTest.php (test200WithNewShaAndSuccessfulCompareProducesPerSetNotice, testSetsWithoutUpstreamRefAndCustomSetsAreExcluded).
 
 #### Scenario: Job is registered and scheduled
+@e2e exclude background jobs are listed by occ, not by a page; appinfo/info.xml registers the job and PHPUnit tests/Unit/BackgroundJob/UpstreamFreshnessJobTest.php::testDeclaresDailyIntervalAndTimeInsensitive asserts the 24-hour interval and time-insensitive flag
 
 - GIVEN the app is installed on a Nextcloud 34 instance
 - WHEN `occ background-job:list` is inspected
@@ -25,6 +26,7 @@ comparison.
 - AND the job MUST declare a 24-hour interval and time-insensitive execution
 
 #### Scenario: Upstream change produces a per-set notice
+@e2e exclude the check needs the upstream host and cron; PHPUnit tests/Unit/Service/UpstreamFreshnessServiceTest.php::test200WithNewShaAndSuccessfulCompareProducesPerSetNotice asserts the per-set notice and testSetsWithoutUpstreamRefAndCustomSetsAreExcluded the sets without one
 
 - GIVEN the check is enabled and the installed `utrecht` entry records
   `upstreamRef: <shaA>` and `upstreamVersion: 1.2.0`
@@ -57,6 +59,7 @@ headers plus the cached ETag).
 @e2e exclude egress and authorisation assertions — "zero network requests while disabled" and "non-admin is denied" are observations about outbound HTTP and route attributes, neither of which a browser DOM can witness; proven by tests/Unit/Service/UpstreamFreshnessServiceTest.php (testDisabledPerformsZeroHttpCalls) and tests/Unit/Controller/SettingsControllerUpstreamFreshnessTest.php (testAllThreeEndpointsCarryAuthorizedAdminSetting, testToggleEnabledPersists). The toggle's presence and disclosure label remain covered by the admin-settings e2e suite.
 
 #### Scenario: Default is off with no egress
+@e2e exclude outbound HTTP is not visible from a browser; PHPUnit tests/Unit/Service/UpstreamFreshnessServiceTest.php::testDisabledPerformsZeroHttpCalls asserts no client is created and no check time is stored
 
 - GIVEN a fresh install with no admin action taken
 - WHEN cron executes the job
@@ -73,6 +76,7 @@ headers plus the cached ETag).
   effect on the next job run without further configuration
 
 #### Scenario: Non-admin access denied
+@e2e exclude the admin check is Nextcloud middleware; PHPUnit tests/Unit/Controller/SettingsControllerUpstreamFreshnessTest.php::testAllThreeEndpointsCarryAuthorizedAdminSetting asserts the attribute on every endpoint
 
 - GIVEN a non-admin authenticated user
 - WHEN they call any `/settings/upstream-freshness*` endpoint
@@ -94,6 +98,7 @@ authentication credentials.
 @e2e exclude HTTP-layer assertions — conditional GET, If-None-Match/ETag round-tripping and the two-request-per-run cap are counted at the IClientService boundary, which no browser DOM observes; proven by tests/Unit/Service/UpstreamFreshnessServiceTest.php (test304OnlyUpdatesCheckedAtAndProducesNoNotices, test200WithUnchangedHeadShaProducesNoNotices, testNeverMoreThanTwoRequestsPerRun).
 
 #### Scenario: Steady state is one cheap request
+@e2e exclude cron and the upstream host are not drivable from a browser; PHPUnit tests/Unit/Service/UpstreamFreshnessServiceTest.php::testStoredEtagIsSentAsIfNoneMatchAndKeptOn304 asserts the single request with If-None-Match and test304OnlyUpdatesCheckedAtAndProducesNoNotices the check time
 
 - GIVEN the check is enabled and upstream has not changed since the last run
 - WHEN the job runs
@@ -102,6 +107,7 @@ authentication credentials.
 - AND the response 304 MUST result in only the last-checked timestamp being updated
 
 #### Scenario: Request cap holds even on change
+@e2e exclude request counts are not visible from a browser; PHPUnit tests/Unit/Service/UpstreamFreshnessServiceTest.php::testNeverMoreThanTwoRequestsPerRun asserts the cap and testACompareThatMatchesNothingOrFailsStoresTheGenericNotice the generic notice without a retry
 
 - GIVEN upstream has changed and attribution is needed
 - WHEN the job runs
@@ -121,6 +127,7 @@ enable the toggle anyway MUST experience nothing worse than an info-level log li
 @e2e exclude failure-inertness — the assertion is that a network error, timeout or malformed body produces NO visible effect, which a browser test cannot distinguish from the feature simply being off; proven by tests/Unit/Service/UpstreamFreshnessServiceTest.php (testFreshnessRequestThrowLeavesPriorNoticesUntouched, testMalformedHeadShaBodyIsDiscarded, testCompareFailureProducesGenericNoticeWithoutException) and tests/Unit/BackgroundJob/UpstreamFreshnessJobTest.php (testServiceThrowDoesNotEscapeRun).
 
 #### Scenario: Unreachable upstream is a non-event
+@e2e exclude an unreachable host cannot be induced from a browser; PHPUnit tests/Unit/Service/UpstreamFreshnessServiceTest.php::testFreshnessRequestThrowLeavesPriorNoticesUntouched and tests/Unit/BackgroundJob/UpstreamFreshnessJobTest.php::testServiceThrowDoesNotEscapeRun assert the notices stay and no exception escapes
 
 - GIVEN the check is enabled and the manifest URL host is unreachable (DNS failure or
   timeout)
@@ -131,6 +138,7 @@ enable the toggle anyway MUST experience nothing worse than an info-level log li
 - AND themed pages MUST render identically to before the run
 
 #### Scenario: Malformed upstream response is discarded
+@e2e exclude a malformed upstream body cannot be induced from a browser; PHPUnit tests/Unit/Service/UpstreamFreshnessServiceTest.php::testMalformedHeadShaBodyIsDiscarded asserts no notice and no stored ETag
 
 - GIVEN the freshness request returns 200 with an unparseable body
 - WHEN the job processes it
