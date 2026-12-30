@@ -904,6 +904,7 @@
 }
 
 .nldesign-import-result {
+	position: relative;
 	margin: 8px 0;
 	padding: 8px 12px;
 	border-radius: var(--border-radius);
@@ -914,9 +915,6 @@
 /* An outcome that cannot be mistaken for the other: Nextcloud's success and
    error border colours (--color-error and --color-success are pale tints on
    newer servers), the text in the readable variant of each. */
-.nldesign-import-result {
-	position: relative;
-}
 
 .nldesign-import-result::before {
 	content: '';
