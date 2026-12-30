@@ -6,7 +6,7 @@
 // GENERATED from token-sets.json by `composer compile:manifest`; do not edit.
 // Used only while its hash matches the JSON; see lib/Service/CompiledJsonFile.php.
 
-return ['hash'=>'7e393c81f513e01c','data'=>[0=>['id'=>'nextcloud',
+return ['hash'=>'21a0fe299069bf34','data'=>[0=>['id'=>'nextcloud',
 'name'=>'Nextcloud (Base)',
 'description'=>'Stock Nextcloud appearance — system fonts, rounded corners, Nextcloud blue (#00679e)',
 'design_system'=>'none',
@@ -882,7 +882,10 @@ return ['hash'=>'7e393c81f513e01c','data'=>[0=>['id'=>'nextcloud',
 'hidden'=>[0=>'dashboard'],
 'topBarTitles'=>true],
 'app_menu'=>['app_titles'=>['dossiq'=>['nl'=>'Zaken',
-'en'=>'Cases']]]],
+'en'=>'Cases'],
+'integration_openproject'=>['nl'=>'Projecten',
+'en'=>'Projects']],
+'app_icons'=>['launchpad'=>['path'=>'M12 1.5 15.5 3.5v4L12 9.5 8.5 7.5v-4ZM5 5.5 8.5 7.5v4L5 13.5l-3.5-2v-4Zm14 0 3.5 2v4L19 13.5l-3.5-2v-4ZM12 9.5l3.5 2v4L12 17.5l-3.5-2v-4Zm-7 8 3.5 2v4L5 21.5l-3.5-2v-4Zm14 0 3.5 2v4L19 21.5l-3.5-2v-4Z']]]],
 48=>['id'=>'example-basisschool',
 'name'=>'(EXAMPLE) Basisschool',
 'description'=>'Fictional example set for a primary school: warm brick orange, rounded corners, high contrast for parents. Not a real organisation.',

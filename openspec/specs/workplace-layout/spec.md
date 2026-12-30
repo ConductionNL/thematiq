@@ -982,8 +982,9 @@ of app id, or of external app key `external-<id>`, to `{path, stroke?}`: `path` 
 from 0.5 to 4. The override MUST win app by app and MUST NOT drop the set's icon of an app it does not name. An entry
 with an invalid key or with anything but SVG path data in `path` MUST be dropped; a stroke out of range MUST be left
 out. A kept icon MUST replace the app's own icon on its tile in the apps menu and on its pin in the top bar, drawn as
-an outline at the stroke width or filled without one, in the colour the set gives that icon. Without `app_icons` every
-app MUST keep its own icon.
+an outline at the stroke width or filled without one, in the colour the set gives that icon. This MUST also hold on a
+tile whose icon Nextcloud paints as a mask (`.app-icon__img`, 35.0.4). Without `app_icons` every app MUST keep its own
+icon.
 
 #### Scenario: KvK draws the board's outline glyphs for its external systems
 @e2e exclude covered by tests/vitest/appMenuAppIcons.spec.js::'draws a configured path on an external app’s tile in place of its own icon' and 'the kvk set gives the UBO register the board outline of two people at stroke 1.6' (vitest)
@@ -992,6 +993,12 @@ app MUST keep its own icon.
 - WHEN the apps menu opens
 - THEN the UBO-register tile MUST draw the outline at stroke 1.6, not the key
 - AND an external app without a configured glyph MUST keep its own icon
+
+#### Scenario: Conduction gives Launchpad the hexagons
+@e2e exclude covered by tests/vitest/appMenuAppIcons.spec.js::'paints the mask Nextcloud 35.0.4 draws on a tile, and leaves an app without a glyph' and tests/vitest/conductionNewRailAndMotion.spec.js::'keeps the shared nine blocks on the app grid and gives Launchpad the hexagons' (vitest)
+- GIVEN the token set `conduction-new`, whose `app_icons` give `launchpad` the cluster of hexagons
+- WHEN the apps menu opens
+- THEN the Launchpad tile MUST draw the hexagons and the menu button MUST show nine blocks
 
 ### Requirement: The selected navigation entry may be drawn as a rail
 `navigation_active_style` MUST also accept `rail`. With `rail` resolved, the page MUST load

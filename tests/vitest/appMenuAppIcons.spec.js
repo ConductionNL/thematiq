@@ -113,6 +113,29 @@ describe('an app’s configured icon', () => {
 		delete global.OCP
 	})
 
+	it('paints the mask Nextcloud 35.0.4 draws on a tile, and leaves an app without a glyph', async () => {
+		const grid = page()
+		grid.querySelectorAll('.app-item__circle').forEach((circle) => {
+			const mask = document.createElement('span')
+			mask.className = 'app-icon__img'
+			mask.style.setProperty('--app-icon-url', 'url("/own.svg")')
+			circle.replaceWith(mask)
+		})
+		installState(state({ launchpad: { path: 'M3 6h18v12H3z' } }))
+		await loadScript()
+
+		const mask = (id) =>
+			decodeURIComponent(
+				grid
+					.querySelector(
+						`a.app-item[href="/index.php/apps/${id}/"] .app-icon__img`,
+					)
+					.style.getPropertyValue('--app-icon-url'),
+			)
+		expect(mask('launchpad')).toContain("d='M3 6h18v12H3z'")
+		expect(mask('dossiq')).toBe('url("/own.svg")')
+	})
+
 	it('draws the configured path, outlined or filled, on its tile and its pin', async () => {
 		const grid = page()
 		installState(
