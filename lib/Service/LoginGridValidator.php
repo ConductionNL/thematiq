@@ -287,11 +287,10 @@ final class LoginGridValidator {
 	private static function leafErrors(mixed $value, string $path, string $rule): array {
 		$reason = self::leafError(value: $value, rule: $rule);
 
-		if ($reason === null) {
-			return [];
-		}
-
-		return [['path' => $path, 'reason' => $reason]];
+		return array_map(
+			static fn (string $refusal): array => ['path' => $path, 'reason' => $refusal],
+			array_values(array_filter([$reason], static fn ($refusal): bool => $refusal !== null))
+		);
 	}//end leafErrors()
 
 	/**
