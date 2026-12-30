@@ -294,6 +294,57 @@ class OverridesControllerValidationTest extends TestCase {
 	}//end testEachUploadRefusal()
 
 	/**
+	 * Import a CSS file through the endpoint.
+	 *
+	 * @param string $css The file's content.
+	 *
+	 * @return \OCP\AppFramework\Http\JSONResponse The import response.
+	 */
+	private function importFile(string $css): \OCP\AppFramework\Http\JSONResponse {
+		$file = (string)tempnam(sys_get_temp_dir(), 'thematiq-upload-');
+		file_put_contents($file, $css);
+		$request = $this->createMock(type: IRequest::class);
+		$request->method('getUploadedFile')->willReturn(['tmp_name' => $file, 'name' => 'overrides.css', 'size' => strlen($css)]);
+		$this->request = $request;
+		$response = $this->controller(service: $this->overridesService)->importOverrides();
+		unlink($file);
+
+		return $response;
+	}//end importFile()
+
+	/**
+	 * A known token is written and an unknown one silently skipped, and the answer counts both.
+	 *
+	 * @spec openspec/specs/token-import-export/spec.md#scenario-file-contains-unknown-tokens
+	 *
+	 * @return void
+	 */
+	public function testAKnownTokenIsImportedAndAnUnknownOneSkipped(): void {
+		$response = $this->importFile(css: ":root {\n  --color-primary: #aa0000;\n  --my-custom-var: red;\n}\n");
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: ['status' => 'ok', 'imported' => 1, 'skipped' => 1], actual: $response->getData());
+		$this->assertSame(expected: ['--color-primary' => '#aa0000'], actual: $this->overridesService->read());
+		$this->assertStringNotContainsString(needle: '--my-custom-var', haystack: $this->overridesService->getRawContent());
+	}//end testAKnownTokenIsImportedAndAnUnknownOneSkipped()
+
+	/**
+	 * A file of only unknown tokens is a valid import that writes an empty overrides file and throws nothing.
+	 *
+	 * @spec openspec/specs/token-import-export/spec.md#scenario-file-contains-only-unknown-tokens
+	 *
+	 * @return void
+	 */
+	public function testAFileOfOnlyUnknownTokensWritesAnEmptyOverridesFile(): void {
+		$response = $this->importFile(css: ":root {\n  --my-custom-var: red;\n  --another-custom-var: blue;\n}\n");
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: ['status' => 'ok', 'imported' => 0, 'skipped' => 2], actual: $response->getData());
+		$this->assertSame(expected: [], actual: $this->overridesService->read());
+		$this->assertStringNotContainsString(needle: '--my-custom-var', haystack: $this->overridesService->getRawContent());
+	}//end testAFileOfOnlyUnknownTokensWritesAnEmptyOverridesFile()
+
+	/**
 	 * An upload that passes the checks but whose temp file is gone by the time it is read is a 400.
 	 *
 	 * @return void
