@@ -182,6 +182,7 @@ Token set CSS files MUST override `--nldesign-*` variables on `:root` for organi
 - AND the logo MUST display in its natural colors without a filter
 
 #### Scenario: Token set only overrides `:root` scope
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::declares every custom property of every token set on :root, with no element selectors (vitest)
 - GIVEN a token set CSS file is loaded
 - WHEN it declares CSS custom properties
 - THEN all declarations MUST be on the `:root` selector
@@ -192,12 +193,13 @@ Token set CSS files MUST override `--nldesign-*` variables on `:root` for organi
 The Utrecht bridge MUST map `--utrecht-*` component tokens to `--nldesign-component-*` tokens with fallback to Layer 2 defaults.
 
 #### Scenario: Utrecht token present in token set
-@e2e exclude covered by tests/vitest/componentTokenBridge.spec.js::maps a button token to the Utrecht token of the same name (vitest)
+@e2e exclude covered by tests/vitest/componentTokenBridge.spec.js::maps a button token to the Utrecht token of the same name (vitest) and tests/vitest/cssArchitectureCascade.spec.js::reads the set's Utrecht token first and falls back to the primary colour (vitest)
 - GIVEN a token set defines `--utrecht-button-primary-action-background-color: #123456`
 - WHEN Layer 4 processes the bridge mapping
 - THEN `--nldesign-component-button-primary-action-background-color` MUST resolve to `#123456`
 
 #### Scenario: Utrecht token absent (fallback to defaults)
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::reads the set's Utrecht token first and falls back to the primary colour (vitest)
 - GIVEN a token set does NOT define any `--utrecht-*` button tokens
 - WHEN Layer 4 processes the bridge mapping
 - THEN `--nldesign-component-button-primary-action-background-color` MUST fall back to `var(--nldesign-color-primary)` from Layer 2 defaults
@@ -210,6 +212,7 @@ The Utrecht bridge MUST map `--utrecht-*` component tokens to `--nldesign-compon
 - AND fallback values MUST reference either a concrete value or a variable defined in Layer 2
 
 #### Scenario: Component categories bridged
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::bridges the component categories the spec lists (vitest)
 - GIVEN the bridge CSS is loaded
 - THEN it MUST map `--utrecht-*` tokens for: button (base, hover, active, disabled, focus, primary-action, secondary-action), textbox, form field/select, headings (h1-h6), paragraph, link, table, badge, separator, lists, breadcrumb, and code
 
@@ -350,17 +353,20 @@ token layers.
 All color token combinations used for text-on-background MUST meet WCAG 2.1 AA minimum contrast ratios.
 
 #### Scenario: Primary text on primary background
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::reaches 4.5:1 for the primary text on the primary and for the body text on white (vitest)
 - GIVEN `--nldesign-color-primary` and `--nldesign-color-primary-text` are defined
 - WHEN these colors are used together (e.g., primary buttons)
 - THEN the contrast ratio MUST be at least 4.5:1 for normal text
 - AND at least 3:1 for large text (18px or 14px bold)
 
 #### Scenario: Default text on default background
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::reaches 4.5:1 for the primary text on the primary and for the body text on white (vitest)
 - GIVEN `--nldesign-color-text` (#333333) on a white background
 - WHEN body text is rendered
 - THEN the contrast ratio MUST be at least 4.5:1
 
 #### Scenario: Muted text meets minimum contrast
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::reaches 4.5:1 for the primary text on the primary and for the body text on white (vitest)
 - GIVEN `--nldesign-color-text-muted` (#696969) on a white background
 - WHEN secondary text is rendered
 - THEN the contrast ratio MUST be at least 4.5:1 for normal text
@@ -448,6 +454,7 @@ minus the brand override); no separate `css/systems/cunningham/` directory is re
   `--lasuite--*` namespaces are exclusive to this directory)
 
 #### Scenario: Cunningham reuses the lasuite directory
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::serves Cunningham from the shared lasuite files without the brand override (vitest)
 
 - GIVEN the cunningham design system is active
 - WHEN stylesheets are loaded
@@ -456,6 +463,7 @@ minus the brand override); no separate `css/systems/cunningham/` directory is re
 - AND `systems/lasuite/brand-override` MUST NOT be loaded for the cunningham bundle
 
 #### Scenario: Future design systems have separate directories
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::gives every other design system its own directory, apart from the nldesign files (vitest)
 
 - GIVEN a new design system "custom-ds" is added
 - WHEN its stylesheets are declared in `design-systems.json`
