@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @e2e openspec/changes/token-set-inheritance/specs/token-set-inheritance/spec.md
+ * @spec openspec/specs/token-set-inheritance/spec.md
  *
  * Token set inheritance in the browser (thematiq#3754, task 3.1). The panel of
  * La Frankendesk says which set it builds on, a set without a parent says
@@ -27,6 +27,7 @@ const THEMING_URL = '/settings/admin/theming'
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 test.describe('token set inheritance', () => {
+	// @e2e token-set-inheritance::frankendesk
 	test('Scenario: Frankendesk: its panel shows "Builds on: lasuite"', async ({
 		page,
 	}) => {
