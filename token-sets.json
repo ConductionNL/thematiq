@@ -1406,7 +1406,8 @@
 		"extends": "conduction-new",
 		"theming": {
 			"primary_color": "#21468B",
-			"background_color": "#EEF2F8"
+			"background_color": "#EEF2F8",
+			"logo": "img/logos/conduction-new.svg"
 		}
 	},
 	{
