@@ -30,6 +30,7 @@ none resolves to `default`. The configuration bundle MUST carry it as `config.la
 - THEN they MUST be `workplace-layout`, `header-workplace`, `header-hairline`, `navigation-width`, `navigation-active-rail` and `page-watermark`, in that order
 
 #### Scenario: Every other shipped set keeps Nextcloud's bar
+@e2e exclude the values are read from the stylesheet and token-sets.json, not from a rendered page; vitest tests/vitest/workplaceLayoutSheet.spec.js::Scenario: Every other shipped set keeps Nextcloud's bar, only the sets with the newer layout defaults name a header style
 - GIVEN no stored choice
 - WHEN the header style is resolved for every shipped set except those that carry the newer layout defaults (`frankendesk`, `zuiddrecht`, `conduction-new`, `baarn`, `zeeland`, `kvk`, `zuidwaard`, `rijkshuisstijl`, `commonground`, `officeeu` and `proxyservices`)
 - THEN it MUST be `default`
@@ -184,6 +185,7 @@ every colour MUST come from a Nextcloud scheme variable or a token.
 - THEN `workplace-layout` MUST NOT be emitted
 
 #### Scenario: The light layout uses the scheme's own colours
+@e2e exclude the values are read from the stylesheet and token-sets.json, not from a rendered page; vitest tests/vitest/workplaceLayoutSheet.spec.js::Scenario: The light layout uses the scheme's own colours, the bar reads the main background and main text and no declaration holds a colour literal
 - GIVEN `css/workplace-layout.css`
 - WHEN its declarations are read
 - THEN the bar and its text MUST read Nextcloud's main background and main text variables, and no rule MUST carry a colour literal
