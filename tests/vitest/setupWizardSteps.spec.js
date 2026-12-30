@@ -363,6 +363,9 @@ describe('the setup wizard steps', () => {
 		document.body.innerHTML = ''
 	})
 
+	/**
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-the-switch-off-says-nextcloud-keeps-its-own-theme
+	 */
 	it("says on the done step what happened to Nextcloud's theme, naming a part that was not applied (#2492)", async () => {
 		const vm = await wizard()
 		vm.state.choices.tokenSet = 'zuiddrecht'
