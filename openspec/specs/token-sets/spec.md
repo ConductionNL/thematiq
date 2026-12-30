@@ -74,6 +74,7 @@ The app MUST discover available token sets by scanning the `css/tokens/` directo
 The `token-sets.json` manifest MUST follow a defined schema for each entry.
 
 #### Scenario: Manifest entry with full metadata
+@e2e exclude covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testEveryManifestEntryHasItsFileAndItsFields (phpunit: every shipped entry has a kebab-case id with a CSS file, a name and a description, and no id is listed twice) and tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testEveryDeclaredDesignSystemIsDefined (every declared design_system names an id in design-systems.json)
 
 - GIVEN a manifest entry for an organization
 - WHEN the entry is valid
@@ -350,6 +351,7 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
 - AND they MUST include government organizations: rijkshuisstijl, duo, vng
 
 #### Scenario: La Suite set manifest entry
+@e2e exclude covered by tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testTheLaSuiteEntryPinsTheVioletAndHasNoLogo (phpunit: design_system lasuite, primary #4844AD, background #FFFFFF, and no logo on the entry or in its theming)
 
 - GIVEN the `token-sets.json` manifest
 - WHEN the `lasuite` entry is read
@@ -360,6 +362,7 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
   stays empty for trademark reasons)
 
 #### Scenario: La Suite token set file is a standard Layer-3 set
+@e2e exclude covered in part by tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testTheLaSuiteFileDeclaresOnlyNldesignPropertiesOnRoot (phpunit: the file has only the :root selector and only --nldesign-* properties); that undefined tokens fall through to the bridge defaults is not asserted
 
 - GIVEN `css/tokens/lasuite.css`
 - WHEN it is loaded after the lasuite design system bundle
@@ -368,6 +371,7 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
 - AND undefined tokens MUST fall through to the lasuite bridge/defaults values
 
 #### Scenario: Cunningham blue-base set manifest entry (optional sibling)
+@e2e exclude covered in part by tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testTheCunninghamEntryPinsTheBlueBaseAndHasNoLogo (phpunit: design_system cunningham, primary #1A509F, background #E1E2E5, no logo) and ::testTheCunninghamFileIsALayerThreeSetMatchingItsManifest (the file exists as a :root --nldesign-* set whose background-dark is #E1E2E5); that it reuses the shared defaults.css and that omitting it changes nothing for lasuite are not asserted
 
 - GIVEN the app ships the optional `cunningham` sibling set
 - WHEN the `cunningham` entry in `token-sets.json` is read
@@ -1158,14 +1162,17 @@ unlabelled button with the `Quick add` label.
 
 ### Requirement: The KVK Set Draws The End Of Its Top Bar As The Board
 With the KVK set active the top bar MUST be 75px high with its row under the 6px band, the create button MUST be
-written, 40px high, in the set's action colour with 4px corners, the search field MUST be white, 40px high, at most
+the shared unlabelled button drawn as a 40px square in the set's action colour with 4px corners (no written label,
+as board kvk/Header draws it), the search field MUST be white, 40px high, at most
 420px wide with 4px corners, the new-notification mark MUST use the set's badge colour and the avatar MUST be a
 36px petrol circle. Other sets MUST keep the 68px bar and the round button.
 
 #### Scenario: The sheet draws the board
+@e2e exclude covered by tests/vitest/kvkHeader.spec.js::is 75px high with the row centred under the 6px band and tests/vitest/kvkHeader.spec.js::draws the create button as a magenta 40px square with 4px corners, no written label (vitest); the other sets keep 68px and the round plus per tests/vitest/kvkHeader.spec.js::leaves the shared bar alone: other sets keep 68px and the round plus
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN it is read
-- THEN it MUST set `--header-height: 75px`, `--thematiq-quick-add-labelled: 1` and the rules above from set tokens
+- THEN it MUST set `--header-height: 75px` and the rules above from set tokens
+- AND it MUST NOT set `--thematiq-quick-add-labelled`, so the create button carries no written label
 - AND `css/workplace-layout.css` MUST still set `--header-height: 68px`
 
 ### Requirement: The KVK Set Draws Headings In Its Heading Face And Colour

@@ -89,6 +89,8 @@ class ConfigExportTest extends TestCase {
 	/**
 	 * Without a file the bundle goes to stdout as pretty JSON.
 	 *
+	 * @spec openspec/specs/config-portability/spec.md#scenario-export-to-stdout-for-pipeline-use
+	 *
 	 * @return void
 	 */
 	public function testPrintsTheBundleToStdout(): void {

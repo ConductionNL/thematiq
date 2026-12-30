@@ -856,7 +856,7 @@ function runGate(command, env = {}) {
  * @param {Object} options Options.
  * @return {string} The markdown.
  */
-function renderReport(summary, options) {
+export function renderReport(summary, options) {
 	const lines = []
 	lines.push(
 		'Converted from [nl-design-system/themes](https://github.com/nl-design-system/themes)'

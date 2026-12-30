@@ -30,12 +30,16 @@ async function loadScript() {
 	await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
-function page({ sso = 0, legal = true } = {}) {
-	const buttons = Array.from(
-		{ length: sso },
-		(_, i) =>
-			`<a class="button-vue" href="/sso/${i}"><span class="button-vue__wrapper"><span class="button-vue__text">Login with provider ${i}</span></span></a>`,
-	).join('')
+function page({ sso = 0, legal = true, registration = false } = {}) {
+	const buttons =
+		Array.from(
+			{ length: sso },
+			(_, i) =>
+				`<a class="button-vue" href="/sso/${i}"><span class="button-vue__wrapper"><span class="button-vue__text">Login with provider ${i}</span></span></a>`,
+		).join('')
+		+ (registration
+			? '<a class="button-vue register-button" href="/apps/registration/"><span class="button-vue__wrapper"><span class="button-vue__text">Aanmelden</span></span></a>'
+			: '')
 	document.body.innerHTML =
 		'<div class="guest-content"><div id="login"><div class="guest-box login-box">'
 		+ '<div class="login-box__wrapper"><form class="login-form"><fieldset>'
@@ -117,6 +121,34 @@ describe('the login page of the board', () => {
 		).toBe('Inloggen met uw gemeenteaccount')
 		expect(box.querySelector('.thematiq-login-divider').textContent).toBe('of')
 		expect(box.hasAttribute('data-thematiq-sso')).toBe(true)
+	})
+
+	it('leaves a registration-only page without the SSO label, the move and the divider', async () => {
+		page({ registration: true })
+		installState(ZUIDDRECHT)
+		await loadScript()
+
+		const box = document.querySelector('.login-box')
+		expect(
+			box.querySelector('#alternative-logins .button-vue__text').textContent,
+		).toBe('Aanmelden')
+		expect(box.querySelector('.thematiq-login-divider')).toBeNull()
+		expect(box.hasAttribute('data-thematiq-sso')).toBe(false)
+		expect(box.firstElementChild.id).not.toBe('alternative-logins')
+	})
+
+	it('gives only the real SSO button the label when registration sits beside it', async () => {
+		page({ sso: 1, registration: true })
+		installState(ZUIDDRECHT)
+		await loadScript()
+
+		const names = Array.from(
+			document.querySelectorAll('#alternative-logins .button-vue__text'),
+		).map((el) => el.textContent)
+		expect(names).toEqual(['Inloggen met uw gemeenteaccount', 'Aanmelden'])
+		expect(document.querySelector('.thematiq-login-divider').textContent).toBe(
+			'of',
+		)
 	})
 
 	it('keeps the names of several SSO buttons', async () => {

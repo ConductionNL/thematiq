@@ -615,6 +615,26 @@ class LayoutOptionsServiceTest extends TestCase {
 	}//end testAnAdministratorSwitchesTheKvkPageWatermarkOff()
 
 	/**
+	 * Scenario: other sets draw no mark. Only frankendesk and kvk switch the
+	 * page watermark on, so no other shipped set loads its sheet.
+	 *
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#requirement-la-frankendesk-draws-the-europe-open-source-illustration-on-its-page-ground
+	 *
+	 * @return void
+	 */
+	public function testNoOtherSetLoadsThePageWatermark(): void {
+		$withMark = [];
+		foreach (array_keys($this->shippedManifest()) as $tokenSet) {
+			if (in_array(needle: 'page-watermark', haystack: $this->service->stylesheets(tokenSet: (string) $tokenSet), strict: true) === true) {
+				$withMark[] = (string) $tokenSet;
+			}
+		}
+
+		sort($withMark);
+		$this->assertSame(expected: ['frankendesk', 'kvk'], actual: $withMark);
+	}//end testNoOtherSetLoadsThePageWatermark()
+
+	/**
 	 * A value an option does not accept is refused and nothing is stored: a
 	 * width outside 200 to 480 or not a whole number, an unknown style, an
 	 * unknown placement, a watermark that is not 1 or 0, an unknown layout

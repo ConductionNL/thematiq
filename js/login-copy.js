@@ -209,6 +209,27 @@
 	}
 
 	/**
+	 * The alternative logins that are a single sign-on: every one except the
+	 * registration app's button, which is a sign-up and keeps its own label.
+	 *
+	 * @param {Element} alt The alternative logins.
+	 * @return {Element[]} The single sign-on buttons.
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function ssoLogins(alt) {
+		return Array.prototype.filter.call(
+			alt.querySelectorAll('a, button'),
+			function (el) {
+				var href = el.getAttribute('href') || ''
+				return (
+					!el.classList.contains('register-button')
+					&& href.indexOf('/apps/registration') === -1
+				)
+			},
+		)
+	}
+
+	/**
 	 * The alternative logins above the form, then the divider.
 	 *
 	 * @param {Element} box The login card.
@@ -218,7 +239,7 @@
 	 */
 	function placeAlternatives(box, intro, copy) {
 		var alt = box.querySelector(':scope > #alternative-logins')
-		var buttons = alt ? alt.querySelectorAll('a, button') : []
+		var buttons = alt ? ssoLogins(alt) : []
 		if (alt === null || buttons.length === 0) {
 			box.removeAttribute('data-thematiq-sso')
 			return

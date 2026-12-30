@@ -293,6 +293,8 @@ class ShellRoleMapperTest extends TestCase {
 	 * token, then the set's navigation colour, then white.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/menu-role/spec.md#scenario-the-read-order
 	 */
 	public function testTheMenuIsTheNavigationColumn(): void {
 		$this->assertSame(expected: '#ffffff', actual: $this->mapper()->map(tokens: [])['menu']);

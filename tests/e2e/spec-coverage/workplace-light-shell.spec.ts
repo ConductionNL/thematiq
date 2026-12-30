@@ -12,7 +12,7 @@
  *     sidebar open;
  *   - the content panel rule matches Files and not Dashboard or Settings;
  *   - the shared rules as the page is served them: the shared section names
- *     no app, and a Files page's layout CSS stays under Mail's old weight.
+ *     no app, and a Files page's layout CSS stays under the layout budget.
  *
  * Every test puts the active set back through withThemeState(); the empty
  * folder is removed in a `finally`.
