@@ -13,6 +13,7 @@ Zuiddrecht-type sets the pair SHALL be the boards' grey tint and pill text, at l
 scopes.
 
 #### Scenario: A neutral priority pill on the Taken board
+@e2e exclude covered by tests/vitest/zuiddrechtTokenContrast.spec.js::takes the boards grey tint and pill text in the light set (vitest): the Zuiddrecht set declares #F0F1F3 and #3D4047 as the neutral pill tokens and the status-badge scope reads them; that a rendered pill shows them needs the Taken board page, which the shared e2e instance does not give
 
 - **GIVEN** the Zuiddrecht set
 - **WHEN** a `.cn-status-badge--default` pill renders

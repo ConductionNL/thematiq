@@ -20,7 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
+use OCA\Thematiq\Kernel\Contracts\EnvironmentConfig;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IConfig;
 use OCP\IL10N;
@@ -44,12 +45,12 @@ class EnvironmentMarkerService {
 	/**
 	 * The system config key in config.php.
 	 */
-	public const CONFIG_KEY = Application::ENVIRONMENT_CONFIG_KEY;
+	public const CONFIG_KEY = EnvironmentConfig::CONFIG_KEY;
 
 	/**
 	 * The command an administrator runs to declare the environment.
 	 */
-	public const OCC_SET_COMMAND = Application::ENVIRONMENT_OCC_COMMAND;
+	public const OCC_SET_COMMAND = EnvironmentConfig::OCC_SET_COMMAND;
 
 	/**
 	 * App config key holding the unknown value last logged, so a typo is
@@ -219,15 +220,15 @@ class EnvironmentMarkerService {
 	 * @spec openspec/specs/environment-marker/spec.md
 	 */
 	private function logUnknownOnce(string $environment): void {
-		if ($this->config->getAppValue(Application::APP_ID, self::WARNED_KEY, '') === $environment) {
+		if ($this->config->getAppValue(AppIdentity::APP_ID, self::WARNED_KEY, '') === $environment) {
 			return;
 		}
 
 		$this->logger->warning(
 			'thematiq: unknown environment {value} in config.php; allowed are development, test, acceptance and production.',
-			['app' => Application::APP_ID, 'value' => $environment]
+			['app' => AppIdentity::APP_ID, 'value' => $environment]
 		);
-		$this->config->setAppValue(Application::APP_ID, self::WARNED_KEY, $environment);
+		$this->config->setAppValue(AppIdentity::APP_ID, self::WARNED_KEY, $environment);
 	}//end logUnknownOnce()
 
 	/**
@@ -250,7 +251,7 @@ class EnvironmentMarkerService {
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: the environment marker failed for this render; the page was served without it.',
-				['app' => Application::APP_ID, 'exception' => $e]
+				['app' => AppIdentity::APP_ID, 'exception' => $e]
 			);
 		}
 	}//end inject()
@@ -266,7 +267,7 @@ class EnvironmentMarkerService {
 	 * @spec openspec/specs/environment-marker/spec.md
 	 */
 	protected function emitAssets(): void {
-		\OCP\Util::addScript(application: Application::APP_ID, file: 'environment-marker');
-		\OCP\Util::addStyle(application: Application::APP_ID, file: 'environment-marker');
+		\OCP\Util::addScript(application: AppIdentity::APP_ID, file: 'environment-marker');
+		\OCP\Util::addStyle(application: AppIdentity::APP_ID, file: 'environment-marker');
 	}//end emitAssets()
 }//end class

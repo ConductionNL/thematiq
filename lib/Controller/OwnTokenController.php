@@ -25,10 +25,10 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Controller;
 
 use InvalidArgumentException;
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
 use OCA\Thematiq\Service\AuditAndTranslation;
 use OCA\Thematiq\Service\OwnTokenService;
 use OCA\Thematiq\Service\OwnTokenSources;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
@@ -66,7 +66,7 @@ class OwnTokenController extends Controller {
 	 *
 	 * @spec openspec/specs/own-tokens/spec.md#requirement-an-administrator-adds-an-own-token-from-the-token-editor
 	 */
-	#[AuthorizedAdminSetting(settings: Admin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSetting::CLASS_NAME)]
 	public function list(): JSONResponse {
 		$deprecations = $this->tokens->deprecations->list();
 		$tokens = [];
@@ -89,7 +89,7 @@ class OwnTokenController extends Controller {
 	 *
 	 * @spec openspec/specs/own-tokens/spec.md#requirement-an-administrator-adds-an-own-token-from-the-token-editor
 	 */
-	#[AuthorizedAdminSetting(settings: Admin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSetting::CLASS_NAME)]
 	public function create(): JSONResponse {
 		try {
 			$token = $this->tokens->ownTokens->create(input: $this->input());
@@ -109,7 +109,7 @@ class OwnTokenController extends Controller {
 	 *
 	 * @spec openspec/specs/own-tokens/spec.md#requirement-an-administrator-adds-an-own-token-from-the-token-editor
 	 */
-	#[AuthorizedAdminSetting(settings: Admin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSetting::CLASS_NAME)]
 	public function update(string $name): JSONResponse {
 		$old = ($this->tokens->ownTokens->list()[$name] ?? null);
 		try {
@@ -130,7 +130,7 @@ class OwnTokenController extends Controller {
 	 *
 	 * @spec openspec/specs/own-tokens/spec.md#requirement-an-administrator-adds-an-own-token-from-the-token-editor
 	 */
-	#[AuthorizedAdminSetting(settings: Admin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSetting::CLASS_NAME)]
 	public function delete(string $name): JSONResponse {
 		try {
 			$old = $this->tokens->ownTokens->remove(name: $name);

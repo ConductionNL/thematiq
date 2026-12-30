@@ -154,4 +154,65 @@ class TokenSetServiceCapturedThemingTest extends TestCase {
 
 		$this->assertSame(expected: ['primary_color' => '#ec0000'], actual: $this->themingOf(id: 'amsterdam'));
 	}//end testAnUnreadableStoreIsIgnored()
+
+	/**
+	 * Rewrite the shipped manifest with the given sets.
+	 *
+	 * @param array<int, array<string, mixed>> $sets The manifest entries.
+	 *
+	 * @return void
+	 */
+	private function shipSets(array $sets): void {
+		file_put_contents($this->appDir . '/token-sets.json', json_encode($sets));
+		foreach ($sets as $set) {
+			file_put_contents($this->appDir . '/css/tokens/' . $set['id'] . '.css', ':root { --nldesign-color-primary: #ec0000; }');
+		}
+	}//end shipSets()
+
+	/**
+	 * The listing carries a set's whole theming block, the dark logo included.
+	 *
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-theming-metadata-included-in-api-response
+	 *
+	 * @return void
+	 */
+	public function testTheListingCarriesTheFullThemingBlockWithTheDarkLogo(): void {
+		$theming = ['primary_color' => '#004699', 'background_color' => '#ffffff', 'logo' => 'img/logos/a.svg', 'logo_dark' => 'img/logos/a-dark.svg'];
+		$this->shipSets(sets: [['id' => 'full', 'name' => 'Full', 'theming' => $theming]]);
+
+		$this->assertSame(expected: $theming, actual: $this->themingOf(id: 'full'));
+	}//end testTheListingCarriesTheFullThemingBlockWithTheDarkLogo()
+
+	/**
+	 * A block with only a primary colour is served as it is, with no other field invented.
+	 *
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-partial-theming-metadata-accepted
+	 *
+	 * @return void
+	 */
+	public function testAPartialThemingBlockIsServedWithOnlyItsOwnFields(): void {
+		$this->shipSets(sets: [['id' => 'partial', 'name' => 'Partial', 'theming' => ['primary_color' => '#004699']]]);
+
+		$theming = $this->themingOf(id: 'partial');
+
+		$this->assertSame(expected: ['primary_color' => '#004699'], actual: $theming);
+		$this->assertArrayNotHasKey(key: 'logo_dark', array: $theming);
+		$this->assertArrayNotHasKey(key: 'background_color', array: $theming);
+	}//end testAPartialThemingBlockIsServedWithOnlyItsOwnFields()
+
+	/**
+	 * A set without theming metadata has no `theming` key in the listing, so the dialog is not offered.
+	 *
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-token-set-without-theming-metadata
+	 *
+	 * @return void
+	 */
+	public function testASetWithoutThemingMetadataHasNoThemingKey(): void {
+		$this->shipSets(sets: [['id' => 'plain', 'name' => 'Plain']]);
+
+		$byId = array_column($this->service->getAvailableTokenSets(), null, 'id');
+
+		$this->assertArrayHasKey(key: 'plain', array: $byId);
+		$this->assertArrayNotHasKey(key: 'theming', array: $byId['plain']);
+	}//end testASetWithoutThemingMetadataHasNoThemingKey()
 }//end class

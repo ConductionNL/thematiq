@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -73,9 +73,9 @@ class AppMenuOrder {
 	 * @spec openspec/specs/apps-menu-order/spec.md#requirement-the-order-is-stored-for-the-person-on-the-server
 	 */
 	public function get(string $userId): array {
-		$raw = (string)$this->config->getUserValue($userId, Application::APP_ID, self::KEY, '');
+		$raw = (string)$this->config->getUserValue($userId, AppIdentity::APP_ID, self::KEY, '');
 		if ($raw === '') {
-			$raw = (string)$this->config->getUserValue($userId, Application::APP_ID, self::LEGACY_KEY, '');
+			$raw = (string)$this->config->getUserValue($userId, AppIdentity::APP_ID, self::LEGACY_KEY, '');
 		}
 
 		$stored = json_decode($raw, true);
@@ -98,13 +98,13 @@ class AppMenuOrder {
 	 */
 	public function save(string $userId, array $keys): array {
 		$clean = self::clean(keys: $keys);
-		$this->config->deleteUserValue($userId, Application::APP_ID, self::LEGACY_KEY);
+		$this->config->deleteUserValue($userId, AppIdentity::APP_ID, self::LEGACY_KEY);
 		if ($clean === []) {
-			$this->config->deleteUserValue($userId, Application::APP_ID, self::KEY);
+			$this->config->deleteUserValue($userId, AppIdentity::APP_ID, self::KEY);
 			return [];
 		}
 
-		$this->config->setUserValue($userId, Application::APP_ID, self::KEY, (string)json_encode($clean));
+		$this->config->setUserValue($userId, AppIdentity::APP_ID, self::KEY, (string)json_encode($clean));
 
 		return $clean;
 	}//end save()

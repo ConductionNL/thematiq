@@ -20,10 +20,10 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\OpenProjectSetFileOutput;
 use OCA\Thematiq\Service\TokenSetFileLocation;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
@@ -62,14 +62,14 @@ class OpenProjectSetFileController extends Controller {
 	 *
 	 * @spec openspec/specs/openproject-set-file/spec.md#requirement-any-token-set-can-be-downloaded-as-the-plugins-set-file
 	 */
-	#[AuthorizedAdminSetting(settings: Admin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSetting::CLASS_NAME)]
 	public function export(string $id): JSONResponse {
 		if ($this->location->knows(id: $id) === false) {
 			return new JSONResponse(['error' => $this->output->l->t('Token set not found.')], 404);
 		}
 
 		$name = $this->location->nameOf(id: $id);
-		$appPath = $this->location->appManager->getAppPath(Application::APP_ID);
+		$appPath = $this->location->appManager->getAppPath(AppIdentity::APP_ID);
 		$file = $this->output->writer->setFile(appPath: $appPath, id: $id, name: $name, store: $this->location->store);
 		$response = new JSONResponse($file);
 		$response->addHeader('Content-Disposition', 'attachment; filename="thematiq-' . $id . '.json"');

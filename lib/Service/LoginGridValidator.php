@@ -269,14 +269,29 @@ final class LoginGridValidator {
 				continue;
 			}
 
-			$reason = self::leafError(value: $value, rule: $rule);
-			if ($reason !== null) {
-				$errors[] = ['path' => $here, 'reason' => $reason];
-			}
+			$errors = array_merge($errors, self::leafErrors(value: $value, path: $here, rule: $rule));
 		}
 
 		return $errors;
 	}//end valueErrors()
+
+	/**
+	 * The refusal of one leaf value, as a list of zero or one entry.
+	 *
+	 * @param mixed  $value The leaf value.
+	 * @param string $path  Where it sits.
+	 * @param string $rule  The rule it is read under.
+	 *
+	 * @return list<array{path: string, reason: string}> The refusals.
+	 */
+	private static function leafErrors(mixed $value, string $path, string $rule): array {
+		$reason = self::leafError(value: $value, rule: $rule);
+
+		return array_map(
+			static fn (string $refusal): array => ['path' => $path, 'reason' => $refusal],
+			array_values(array_filter([$reason], static fn ($refusal): bool => $refusal !== null))
+		);
+	}//end leafErrors()
 
 	/**
 	 * The path of a child: `path[0]` for a list entry, `path.name` for a key.

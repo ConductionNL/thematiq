@@ -20,8 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
 use OCA\Thematiq\Controller\SettingsController;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Theming\Service\BackgroundService;
 use OCP\App\IAppManager;
 use OCP\IConfig;
@@ -174,7 +174,7 @@ class SetupStatusService {
 	private function versions(): array {
 		return [
 			'version' => $this->value(key: 'installed_version', default: ''),
-			'appVersion' => (string)$this->appManager?->getAppVersion(Application::APP_ID),
+			'appVersion' => (string)$this->appManager?->getAppVersion(AppIdentity::APP_ID),
 			'nextcloudVersion' => implode('.', array_slice(explode('.', $this->config->getSystemValueString('version', '')), 0, 3)),
 		];
 	}//end versions()
@@ -191,7 +191,7 @@ class SetupStatusService {
 			return true;
 		}
 
-		$stored = $this->config->getAppKeys(Application::APP_ID);
+		$stored = $this->config->getAppKeys(AppIdentity::APP_ID);
 		foreach ($stored as $key) {
 			if (in_array($key, self::CONFIGURED_KEYS, true) === true || $this->isMenuDefault(key: $key) === true) {
 				return true;
@@ -360,7 +360,7 @@ class SetupStatusService {
 	 * @return array<string, bool> Done by step.
 	 */
 	private function stepsDone(bool $completed): array {
-		$stored = $this->config->getAppKeys(Application::APP_ID);
+		$stored = $this->config->getAppKeys(AppIdentity::APP_ID);
 
 		return [
 			'welcome' => $completed,
@@ -406,6 +406,6 @@ class SetupStatusService {
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-setup-status-is-derived-from-the-saved-configuration-req-tqfs-002
 	 */
 	private function value(string $key, string $default): string {
-		return $this->config->getAppValue(Application::APP_ID, $key, $default);
+		return $this->config->getAppValue(AppIdentity::APP_ID, $key, $default);
 	}//end value()
 }//end class

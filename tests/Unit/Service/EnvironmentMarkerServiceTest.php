@@ -212,6 +212,23 @@ class EnvironmentMarkerServiceTest extends TestCase {
 	}//end testInjectDoesNothingOnProduction()
 
 	/**
+	 * inject() does nothing when no environment is declared: no assets and no
+	 * initial state, so the page shows no stripe and no label.
+	 *
+	 * @spec openspec/specs/environment-marker/spec.md#scenario-an-unset-value-shows-nothing
+	 *
+	 * @return void
+	 */
+	public function testInjectDoesNothingWhenNoEnvironmentIsDeclared(): void {
+		$service = $this->service(value: '');
+		$service->expects($this->never())->method('emitAssets');
+		$this->initialState->expects($this->never())->method('provideInitialState');
+		$this->logger->expects($this->never())->method('warning');
+
+		$service->inject();
+	}//end testInjectDoesNothingWhenNoEnvironmentIsDeclared()
+
+	/**
 	 * A failure renders no marker, logs a warning and never escapes.
 	 *
 	 * @return void

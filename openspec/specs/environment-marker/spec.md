@@ -18,6 +18,7 @@ The app MUST read the environment from the system value `thematiq.environment` i
 - THEN the page MUST show the "Test environment" label
 
 #### Scenario: An unset value shows nothing
+@e2e exclude covered by tests/Unit/Service/EnvironmentMarkerServiceTest.php::testProductionAndUnsetResolveToNothing and ::testInjectDoesNothingWhenNoEnvironmentIsDeclared (PHPUnit: an unset value resolves to no marker and injects no assets or state) and tests/vitest/environment-marker.spec.js::renders nothing without state, as on production (vitest); a browser cannot remove thematiq.environment from config.php
 
 - GIVEN a server with no `thematiq.environment` in `config.php`
 - WHEN a user opens any page
@@ -102,6 +103,7 @@ Settings > Administration > Theming MUST show the environment the server declare
 - THEN the theming section MUST show "Environment: acceptance"
 
 #### Scenario: An administrator learns how to set it
+@e2e exclude covered by tests/Unit/Templates/AdminEnvironmentPanelTest.php::testTheNoEnvironmentTextOnlyShowsWithoutAnEnvironment (phpunit)
 
 - GIVEN a server with no `thematiq.environment` value
 - WHEN an administrator opens Settings > Administration > Theming

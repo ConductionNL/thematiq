@@ -286,6 +286,29 @@ class CustomTokenSetControllerTest extends TestCase {
 	}//end testUploadDtcgReturnsStructuredDiagnosticsAndVersion()
 
 	/**
+	 * A CSS file with two accepted tokens is stored under the slug of its display name and listed.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-admin-uploads-a-valid-css-token-set
+	 *
+	 * @return void
+	 */
+	public function testAValidCssUploadIsStoredUnderTheSlugOfItsNameAndListed(): void {
+		$css = ":root { --nldesign-color-primary: #007bc7; --nldesign-color-primary-text: #ffffff; }";
+		$this->mockUpload(name: 'Gemeente Voorbeeld', filename: 'huisstijl.css', content: $css);
+
+		$response = $this->controller->upload();
+
+		$data = $response->getData();
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: 'custom-gemeente-voorbeeld', actual: $data['id']);
+		$this->assertSame(expected: 2, actual: $data['imported']);
+		$this->assertSame(expected: [], actual: $data['skipped']);
+		$this->assertFileExists(filename: $this->appDir . '/css/tokens/custom-gemeente-voorbeeld.css');
+		$this->assertSame(expected: [], actual: glob($this->appDir . '/css/tokens/*.tmp*') ?: []);
+		$this->assertSame(expected: ['Gemeente Voorbeeld'], actual: array_column($this->service->list(), 'name'));
+	}//end testAValidCssUploadIsStoredUnderTheSlugOfItsNameAndListed()
+
+	/**
 	 * A zero-yield DTCG document (well-formed, but nothing maps) is rejected
 	 * with HTTP 422 carrying the full structured diagnostics.
 	 *
@@ -348,6 +371,9 @@ class CustomTokenSetControllerTest extends TestCase {
 		$data = $response->getData();
 		$errorPaths = array_column($data['errors'], 'reason', 'path');
 		$this->assertSame(expected: 'alias-cycle', actual: ($errorPaths['a.x'] ?? null));
+		$this->assertSame(expected: 1, actual: $data['imported']);
+		$details = array_column($data['errors'], 'detail', 'path');
+		$this->assertSame(expected: 'a.x -> b.y -> a.x', actual: ($details['a.x'] ?? null));
 	}//end testUploadWithAliasCycleStillImportsValidTokenAndReportsError()
 
 	/**

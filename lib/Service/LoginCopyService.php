@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -105,6 +105,8 @@ class LoginCopyService {
 		'sso_icon',
 		'username_label',
 		'password_label',
+		'password_toggle_label',
+		'password_toggle_hide_label',
 		'remember_label',
 		'remember_default',
 		'submit_label',
@@ -172,7 +174,7 @@ class LoginCopyService {
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: the login copy could not resolve the token set; the login page keeps Nextcloud\'s words.',
-				['app' => Application::APP_ID, 'exception' => $e]
+				['app' => AppIdentity::APP_ID, 'exception' => $e]
 			);
 			return;
 		}
@@ -202,7 +204,7 @@ class LoginCopyService {
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: the guest footer could not resolve the token set; the footer keeps Nextcloud\'s dash.',
-				['app' => Application::APP_ID, 'exception' => $e]
+				['app' => AppIdentity::APP_ID, 'exception' => $e]
 			);
 		}
 	}//end injectGuestFooter()
@@ -243,7 +245,7 @@ class LoginCopyService {
 	public function resolveCopy(string $tokenSet, string $language): array {
 		$meta = $this->sources->designSystemService->getTokenSetMeta(tokenSetId: $tokenSet);
 		$fromSet = ($meta['login'] ?? null);
-		$fromAdmin = json_decode($this->sources->config->getAppValue(Application::APP_ID, self::CONFIG_KEY, ''), true);
+		$fromAdmin = json_decode($this->sources->config->getAppValue(AppIdentity::APP_ID, self::CONFIG_KEY, ''), true);
 
 		$copy = [];
 		foreach ([$fromSet, $fromAdmin] as $source) {
@@ -268,7 +270,7 @@ class LoginCopyService {
 	 * @SuppressWarnings(PHPMD.StaticAccess) - LoginGrid holds the pure rules of the block.
 	 */
 	private function withOwnGrid(array $copy, array $scope): array {
-		$ownGrid = json_decode($this->sources->config->getAppValue(Application::APP_ID, LoginGrid::OVERRIDE_PREFIX . $scope['tokenSet'], ''), true);
+		$ownGrid = json_decode($this->sources->config->getAppValue(AppIdentity::APP_ID, LoginGrid::OVERRIDE_PREFIX . $scope['tokenSet'], ''), true);
 		if (is_array($ownGrid) === true) {
 			$grid = LoginGrid::fromSource(source: ['grid' => $ownGrid], language: $scope['language']);
 
@@ -402,7 +404,7 @@ class LoginCopyService {
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: the login copy failed for this render; the login page keeps Nextcloud\'s words.',
-				['app' => Application::APP_ID, 'exception' => $e]
+				['app' => AppIdentity::APP_ID, 'exception' => $e]
 			);
 		}//end try
 	}//end inject()
@@ -441,7 +443,7 @@ class LoginCopyService {
 	 * @return array<string, mixed> The copy.
 	 */
 	private function copyWithDefaults(string $tokenSet): array {
-		$l10n = $this->sources->l10nFactory->get(Application::APP_ID);
+		$l10n = $this->sources->l10nFactory->get(AppIdentity::APP_ID);
 		$copy = $this->resolveCopy(tokenSet: $tokenSet, language: $l10n->getLanguageCode());
 		$copy['divider'] = ($copy['divider'] ?? $l10n->t('or'));
 		$copy += $this->cardDefaults(l10n: $l10n);
@@ -505,7 +507,7 @@ class LoginCopyService {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-draws-the-login-card-of-the-board
 	 */
 	protected function emitScript(): void {
-		\OCP\Util::addScript(application: Application::APP_ID, file: self::SCRIPT);
+		\OCP\Util::addScript(application: AppIdentity::APP_ID, file: self::SCRIPT);
 	}//end emitScript()
 
 	/**
@@ -518,7 +520,7 @@ class LoginCopyService {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-joins-the-guest-footer-with-a-middle-dot
 	 */
 	protected function emitGuestFooterScript(): void {
-		\OCP\Util::addScript(application: Application::APP_ID, file: self::GUEST_FOOTER_SCRIPT);
+		\OCP\Util::addScript(application: AppIdentity::APP_ID, file: self::GUEST_FOOTER_SCRIPT);
 	}//end emitGuestFooterScript()
 
 	/**
@@ -543,7 +545,7 @@ class LoginCopyService {
 	 * @spec openspec/changes/login-widget-grid/specs/login-widget-grid/spec.md
 	 */
 	protected function emitGridScript(): void {
-		\OCP\Util::addScript(application: Application::APP_ID, file: self::GRID_SCRIPT);
+		\OCP\Util::addScript(application: AppIdentity::APP_ID, file: self::GRID_SCRIPT);
 	}//end emitGridScript()
 
 	/**
@@ -567,6 +569,6 @@ class LoginCopyService {
 	 * @spec openspec/specs/login-hex-wave/spec.md
 	 */
 	protected function emitHexWaveScript(): void {
-		\OCP\Util::addScript(application: Application::APP_ID, file: self::HEX_WAVE_SCRIPT);
+		\OCP\Util::addScript(application: AppIdentity::APP_ID, file: self::HEX_WAVE_SCRIPT);
 	}//end emitHexWaveScript()
 }//end class

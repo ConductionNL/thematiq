@@ -22,7 +22,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use InvalidArgumentException;
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -79,7 +79,7 @@ class ActiveTokenSetService {
 	 * @spec openspec/specs/scheduled-switch/spec.md
 	 */
 	public function getActive(): string {
-		return $this->config->getAppValue(Application::APP_ID, self::CONFIG_KEY, self::DEFAULT_SET);
+		return $this->config->getAppValue(AppIdentity::APP_ID, self::CONFIG_KEY, self::DEFAULT_SET);
 	}//end getActive()
 
 	/**
@@ -105,7 +105,7 @@ class ActiveTokenSetService {
 
 		$previous = $this->getActive();
 		$this->tokenSets->licenceGate()->assertMayApply(tokenSetId: $tokenSet, alreadyApplied: $previous);
-		$this->config->setAppValue(Application::APP_ID, self::CONFIG_KEY, $tokenSet);
+		$this->config->setAppValue(AppIdentity::APP_ID, self::CONFIG_KEY, $tokenSet);
 
 		$this->auditService->log(
 			action: $auditAction,

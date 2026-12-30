@@ -20,10 +20,10 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
 use OCA\Thematiq\Kernel\Contracts\ThemeVersionRestoreServiceInterface;
 use OCA\Thematiq\Kernel\Contracts\ThemingAuditServiceInterface;
 use OCA\Thematiq\Service\ThemeVersionService;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -96,7 +96,7 @@ class AuditController extends Controller {
 	 *
 	 * @spec openspec/specs/theme-versions/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function versions(): JSONResponse {
 		return new JSONResponse(['versions' => $this->versionService->list()]);
 	}//end versions()
@@ -110,7 +110,7 @@ class AuditController extends Controller {
 	 *
 	 * @spec openspec/specs/theme-versions/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function previewVersion(string $id): JSONResponse {
 		$preview = $this->restoreService->preview(id: $id);
 		if ($preview === null) {
@@ -129,7 +129,7 @@ class AuditController extends Controller {
 	 *
 	 * @spec openspec/specs/theme-versions/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function restoreVersion(string $id): JSONResponse {
 		$result = $this->restoreService->restore(id: $id);
 		if ($result === null) {
@@ -154,7 +154,7 @@ class AuditController extends Controller {
 	 *
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-admin-audit-endpoints
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function list(int $limit = 20): JSONResponse {
 		$who = [];
 		$entries = [];
@@ -271,7 +271,7 @@ class AuditController extends Controller {
 	 *
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-admin-audit-endpoints
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function export(): DataDownloadResponse {
 		return new DataDownloadResponse(
 			data: $this->auditService->exportAll(),

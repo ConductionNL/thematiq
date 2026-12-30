@@ -48,6 +48,7 @@ NOT fail the upgrade.
 @e2e exclude upgrade — needs an upgrade of an instance that applied the set before; proven by tests/Unit/Repair/RecordRestrictedSetsAwaitingConfirmationTest.php and by `occ upgrade` on a Nextcloud 34 instance.
 
 #### Scenario: An instance on Epe keeps Epe after the upgrade
+@e2e exclude an upgrade repair step, not a page; PHPUnit tests/Unit/Repair/RecordRestrictedSetsAwaitingConfirmationTest.php::testAnAppliedRestrictedSetStaysAndIsRecorded asserts the set stays active and is recorded
 
 - GIVEN `epe` is the active token set and nobody confirmed it
 - WHEN the instance upgrades to this version
@@ -56,6 +57,7 @@ NOT fail the upgrade.
 - AND the admin settings show that `epe` is in use without a confirmation, with the confirm action
 
 #### Scenario: A second upgrade changes nothing
+@e2e exclude an upgrade repair step, not a page; PHPUnit tests/Unit/Repair/RecordRestrictedSetsAwaitingConfirmationTest.php::testASecondUpgradeKeepsTheFirstDateAndWarnsNoMore
 
 - GIVEN an upgrade recorded `epe` on 14 October
 - WHEN the instance upgrades again
@@ -106,6 +108,7 @@ Hiding the set in the settings page is not the refusal: a direct request is refu
 @e2e exclude delivered status — no shipped set is restricted until the shipped sets are audited, so a browser has nothing to be refused on; the status that goes out is proven through Nextcloud's own Dispatcher and middleware chain by tests/Server/Controller/RestrictedSetRequestPathTest.php.
 
 #### Scenario: A direct request for an unconfirmed set gets a 403
+@e2e exclude refusing needs an unconfirmed restricted set, and the shared e2e instance confirms them; PHPUnit tests/Unit/Service/RestrictedSetWiringTest.php::testTheInstanceWideSwitchRefusesAndThenAccepts asserts the refusal first
 
 - GIVEN `owned` is restricted and nobody confirmed it
 - WHEN an administrator posts `owned` to `/settings/tokenset`
@@ -113,6 +116,7 @@ Hiding the set in the settings page is not the refusal: a direct request is refu
 - AND the active token set is unchanged
 
 #### Scenario: The same request succeeds after the confirmation
+@e2e exclude confirming a licence changes the shared e2e instance; PHPUnit tests/Unit/Service/RestrictedSetWiringTest.php::testTheInstanceWideSwitchRefusesAndThenAccepts asserts the switch is accepted after the confirmation
 
 - GIVEN an administrator confirmed `owned`
 - WHEN an administrator posts `owned` to `/settings/tokenset`
@@ -146,6 +150,7 @@ restricted, or does not exist, answers 404; a request without the statement answ
 - AND the audit trail holds a `restricted_set_confirmed` entry with actor `ruben` and set `owned`
 
 #### Scenario: A request without the statement confirms nothing
+@e2e exclude the request is sent without the field, which the page never does; PHPUnit tests/Unit/Controller/TokenSetLicenceControllerTest.php::testWithoutTheStatementNothingIsConfirmed
 
 - GIVEN `owned` is restricted
 - WHEN an administrator posts to the confirmation of `owned` without `confirmed: true`
@@ -305,6 +310,7 @@ confirmation. The notice is gone once the set is confirmed or no longer applied.
 @e2e exclude awaiting notice — needs an instance that applied a set before it became restricted; proven by tests/Unit/Service/TokenSetLicenceServiceTest.php and tests/vitest/admin-set-licence.spec.js.
 
 #### Scenario: An applied, unconfirmed set is announced and kept
+@e2e exclude an applied unconfirmed set cannot be created through the page; PHPUnit tests/Unit/Service/TokenSetLicenceServiceTest.php::testASetAppliedWithoutAConfirmationAwaitsOne asserts the set is listed as awaiting a confirmation
 
 - GIVEN `owned` is the active token set and nobody confirmed it
 - WHEN an administrator opens the admin settings

@@ -20,12 +20,12 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
 use OCA\Thematiq\Service\Exception\FontFormatException;
 use OCA\Thematiq\Service\FontLabel;
 use OCA\Thematiq\Service\FontService;
 use OCA\Thematiq\Service\FontUpload;
 use OCA\Thematiq\Service\FontValidator;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -112,7 +112,7 @@ class FontController extends Controller {
 	 *
 	 * @spec openspec/specs/custom-fonts/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function upload(): JSONResponse {
 		$label = new FontLabel(name: trim((string)$this->request->getParam('name', '')), role: trim((string)$this->request->getParam('role', 'body')));
 
@@ -177,7 +177,7 @@ class FontController extends Controller {
 	 *
 	 * @spec openspec/specs/custom-fonts/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function list(): JSONResponse {
 		return new JSONResponse(['fonts' => $this->service->list()]);
 	}//end list()
@@ -190,7 +190,7 @@ class FontController extends Controller {
 	 *
 	 * @spec openspec/specs/custom-fonts/spec.md#requirement-an-administrator-picks-a-font-from-an-approved-library
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function library(): JSONResponse {
 		return new JSONResponse(['library' => $this->service->library()]);
 	}//end library()
@@ -206,7 +206,7 @@ class FontController extends Controller {
 	 *
 	 * @spec openspec/specs/custom-fonts/spec.md#requirement-an-administrator-picks-a-font-from-an-approved-library
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function assignLibrary(): JSONResponse {
 		$name = trim((string)$this->request->getParam('name', ''));
 		$role = trim((string)$this->request->getParam('role', ''));
@@ -230,7 +230,7 @@ class FontController extends Controller {
 	 *
 	 * @spec openspec/specs/custom-fonts/spec.md#requirement-an-administrator-picks-a-font-from-an-approved-library
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function unassignLibrary(string $role): JSONResponse {
 		try {
 			$removed = $this->service->unassignLibraryFont(role: $role);
@@ -254,7 +254,7 @@ class FontController extends Controller {
 	 *
 	 * @spec openspec/specs/custom-fonts/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function delete(string $id): JSONResponse {
 		if ($this->service->delete(id: $id) === false) {
 			return new JSONResponse(['error' => $this->l->t('Font not found.')], 404);

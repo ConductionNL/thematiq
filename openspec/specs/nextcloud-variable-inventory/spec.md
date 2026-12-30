@@ -12,12 +12,14 @@ Record every CSS custom property that Nextcloud and the shared Conduction librar
 The repository MUST contain a generated inventory that lists every custom property a supported Nextcloud release declares or reads in its shipped core and bundled apps.
 
 #### Scenario: A property declared by the theming app is listed
+@e2e exclude covered by tests/vitest/nextcloudVariableInventory.spec.js::lists a property the theming app declares, as a theme entry (vitest)
 - GIVEN Nextcloud's theming app declares `--color-mark` in its theme stylesheet
 - WHEN the inventory is generated from that release
 - THEN the inventory MUST contain an entry for `--color-mark`
 - AND the entry's class MUST be `theme`
 
 #### Scenario: A property only read by a component is listed
+@e2e exclude covered by tests/vitest/nextcloudVariableInventory.spec.js::lists a property only a component reads, as a slot (vitest)
 - GIVEN the media player reads `var(--plyr-audio-control-background-hover, ...)` and no shipped file declares it
 - WHEN the inventory is generated
 - THEN the inventory MUST contain `--plyr-audio-control-background-hover` with class `slot`
@@ -33,6 +35,7 @@ The repository MUST contain a generated inventory that lists every custom proper
 The inventory MUST list every `--cn-*` custom property that `@conduction/nextcloud-vue` declares or reads.
 
 #### Scenario: A KPI tile property is listed
+@e2e exclude covered by tests/vitest/nextcloudVariableInventory.spec.js::lists the shared library KPI accent as a conduction entry (vitest)
 - GIVEN the shared library reads `--cn-kpi-accent`
 - WHEN the inventory is generated
 - THEN the inventory MUST contain `--cn-kpi-accent` with class `conduction`
@@ -42,11 +45,13 @@ The inventory MUST list every `--cn-*` custom property that `@conduction/nextclo
 Each entry MUST carry exactly one class from `theme`, `component`, `slot`, `icon`, `runtime`, `unread` or `conduction`.
 
 #### Scenario: An icon image is classed as icon
+@e2e exclude covered by tests/vitest/nextcloudVariableInventory.spec.js::classes an icon image as icon (vitest)
 - GIVEN Nextcloud declares `--icon-download-dark: url(...)`
 - WHEN the inventory is generated
 - THEN the entry MUST have class `icon`
 
 #### Scenario: A property written by JavaScript is classed as runtime
+@e2e exclude covered by tests/vitest/nextcloudVariableInventory.spec.js::classes a property written by JavaScript as runtime (vitest)
 - GIVEN the Files app sets `--systemtag-color` from JavaScript with `setProperty`
 - WHEN the inventory is generated
 - THEN the entry MUST have class `runtime`

@@ -44,4 +44,33 @@ final class AppMenuAppIconsLimitTest extends TestCase {
 		$this->assertArrayHasKey(key: 'app' . (AppMenuAppIcons::MAX - 1), array: $icons);
 		$this->assertArrayNotHasKey(key: 'app' . AppMenuAppIcons::MAX, array: $icons);
 	}//end testIconsPastTheLimitAreDropped()
+
+	/**
+	 * A value that is not a list of icons keeps nothing.
+	 *
+	 * @return void
+	 */
+	public function testAValueThatIsNotAnArrayKeepsNothing(): void {
+		$this->assertSame(expected: [], actual: AppMenuAppIcons::clean(value: 'M0 0L1 1Z'));
+		$this->assertSame(expected: [], actual: AppMenuAppIcons::clean(value: null));
+	}//end testAValueThatIsNotAnArrayKeepsNothing()
+
+	/**
+	 * A row that is not an icon, an id that is not an app key and a row without a path are dropped; a valid icon stays.
+	 *
+	 * @return void
+	 */
+	public function testInvalidRowsAreDroppedAndValidOnesKept(): void {
+		$icons = AppMenuAppIcons::clean(
+			value: [
+				'files' => ['path' => 'M0 0L1 1Z'],
+				'Bad Id' => ['path' => 'M0 0L1 1Z'],
+				'notarray' => 'M0 0L1 1Z',
+				'nopath' => ['stroke' => 2],
+			]
+		);
+
+		$this->assertSame(expected: ['files'], actual: array_keys($icons));
+		$this->assertSame(expected: 'M0 0L1 1Z', actual: $icons['files']['path']);
+	}//end testInvalidRowsAreDroppedAndValidOnesKept()
 }//end class

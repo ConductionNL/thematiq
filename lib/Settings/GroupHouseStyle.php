@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Settings;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\DelegatedGroupThemingService;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IL10N;
@@ -75,7 +75,7 @@ class GroupHouseStyle implements IDelegatedSettings {
 	 * @spec openspec/specs/per-group-theming/spec.md#requirement-a-group-subadmin-chooses-the-house-style-of-a-delegated-group
 	 */
 	public function getForm(): TemplateResponse {
-		return new TemplateResponse(Application::APP_ID, 'settings/group-house-style', []);
+		return new TemplateResponse(AppIdentity::APP_ID, 'settings/group-house-style', []);
 	}//end getForm()
 
 	/**

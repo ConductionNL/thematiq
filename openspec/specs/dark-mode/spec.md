@@ -61,6 +61,7 @@ there MUST produce warnings only.
 @e2e exclude contrast-ratio verification — WCAG ratios are computed against token pairs during generation; a browser can photograph the result but cannot assert the loop repaired a pathological pair or warned instead of silently changing a hand-authored one; proven by tests/Unit/Service/DarkPaletteServiceTest.php (testPathologicalPairIsRepairedToPassing, testHandAuthoredFailurePreservedAndWarned, testPassingPairProducesNoWarnings, testBrandPrimaryExceptionKeepsRecognisableBlue, testFailingBrandPrimaryIsNotExempted, testRealShippedSetsPassContrastAfterGeneration).
 
 #### Scenario: Derived output is AA-clean by construction
+@e2e exclude contrast arithmetic over generated declarations, nothing a page renders; covered by tests/Unit/Service/DarkPaletteServiceTest.php::testRealShippedSetsPassContrastAfterGeneration (phpunit, every shipped set's evaluable pairs reach their threshold)
 
 - GIVEN any shipped token set eligible for derivation
 - WHEN its dark variant is generated
@@ -109,6 +110,7 @@ variant declares its own label at 7:1.
 - THEN the error chip label and the error button label MUST each reach 4.5:1 on `--color-error`
 
 #### Scenario: The generator picks the label that reads
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testGenerateForSetGivesTheErrorLabelAReadableColour (phpunit)
 
 - GIVEN a set whose light error red is `#d70d0d`, derived in dark to `#e72e2e`
 - WHEN its dark variant is generated
@@ -163,6 +165,7 @@ custom uploaded sets MUST be generated at upload time and removed when the custo
 @e2e exclude occ command and file lifecycle — these scenarios assert what an `occ` invocation writes to css/tokens/, its exit code, its idempotency without --force and its deletion behaviour; none of that is reachable from a browser session; proven by tests/Unit/Command/GenerateDarkVariantsTest.php (testSetOptionWritesOnlyThatFile, testFullRunSkipsIneligibleSetsWithZeroExitCode, testSecondRunWithoutForceSkipsFreshFile, testForceRewritesFreshFile) and tests/Unit/Service/DarkPaletteServiceTest.php (testGenerateAndWriteIsIdempotentWithoutForce, testGenerateAndWriteForceRewrites, testDeleteDarkVariant, testDiscoverAllSetIds).
 
 #### Scenario: occ command generates a variant
+@e2e exclude covered by tests/Unit/Command/GenerateDarkVariantsTest.php::testSetOptionWritesOnlyThatFile (phpunit)
 
 - GIVEN the `amsterdam` token set exists
 - WHEN `occ thematiq:generate-dark-variants --set=amsterdam` runs
@@ -189,6 +192,7 @@ custom uploaded sets MUST be generated at upload time and removed when the custo
 - AND the command exit code MUST remain zero (skips are not failures)
 
 #### Scenario: Repair step degrades gracefully on read-only app dir
+@e2e exclude covered in part by tests/Unit/Migration/GenerateDarkVariantsRepairStepTest.php::testRunWarnsWhenNotWritable (phpunit: a not-writable result logs one warning and the step completes without an info line); that theming keeps working light-only for a set without a dark file is not asserted
 
 - GIVEN the app directory is not writable
 - WHEN the repair step runs during upgrade
@@ -196,6 +200,7 @@ custom uploaded sets MUST be generated at upload time and removed when the custo
 - AND theming MUST continue to work light-only for sets missing a dark file
 
 #### Scenario: Custom set upload produces a dark variant
+@e2e exclude covered in part by tests/Unit/Service/RuntimeFile/RuntimeFileWiringTest.php::testAnUploadedSetGetsItsDarkVariantInTheStore (phpunit: an uploaded custom set gets its dark file, stamped with the generator version, in the runtime store and not in the app directory); that the upload itself triggers it and that deleting the set deletes the variant are not asserted there
 
 - GIVEN an admin uploads a custom token set `custom-voorbeeld`
 - WHEN the upload is persisted
@@ -302,6 +307,7 @@ variant stylesheets from loading without deleting generated files.
 - THEN the dark variant MUST load
 
 #### Scenario: Non-admin access denied
+@e2e exclude covered in part by tests/Unit/Controller/SettingsControllerDarkVariantsTest.php::testBothEndpointsCarryAuthorizedAdminSetting (phpunit: both dark-variants endpoints carry the admin-settings attribute that Nextcloud enforces before the method runs); the rejected request itself is not exercised
 
 - GIVEN a non-admin authenticated user
 - WHEN `POST /settings/dark-variants` is called
@@ -460,6 +466,7 @@ primary-light wash at rest and on hover; links on a panel and on the page; each 
 badge fill and on a panel; all at 4.5:1. The input border on the input at 3:1 (WCAG SC 1.4.11).
 
 #### Scenario: Text, buttons, links and status colours reach AA in light mode
+@e2e exclude covered by tests/Unit/Service/SummerBreezeContrastTest.php::testEveryPaintedPairReachesAa with its light case (phpunit: body text on the page and a panel, the primary button label on its fill, links, the status colours and the input border at 3:1, all measured on the shipped file)
 
 - **GIVEN** the `summer-breeze` token set is active and the user is on the light theme
 - **WHEN** a page renders
@@ -468,6 +475,7 @@ badge fill and on a panel; all at 4.5:1. The input border on the input at 3:1 (W
 - **AND** a text input's border reaches 3:1 against the input
 
 #### Scenario: Both dark scopes remap every colour token and stay legible
+@e2e exclude covered by tests/Unit/Service/SummerBreezeContrastTest.php::testBothDarkScopesRemapEveryColourToken (phpunit: every colour literal has a value in both dark scopes and the scopes agree), ::testEveryPaintedPairReachesAa with its two dark cases (the contrast pairs and the input border) and ::testSurfacesFollowTheMode (the page and panels resolve dark)
 
 - **GIVEN** the `summer-breeze` token set is active
 - **WHEN** the page renders on the auto theme with a dark OS, or on the explicit dark theme

@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAvatarManager;
 use OCP\IURLGenerator;
@@ -201,7 +201,7 @@ class HeaderUserService {
 	private function logUnreadableAvatar(Throwable $exception): void {
 		$this->logger->debug(
 			'thematiq: the uploaded avatar could not be read; the top bar keeps the initials.',
-			['app' => Application::APP_ID, 'exception' => $exception]
+			['app' => AppIdentity::APP_ID, 'exception' => $exception]
 		);
 	}//end logUnreadableAvatar()
 
@@ -226,7 +226,7 @@ class HeaderUserService {
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: the name and role in the top bar failed for this render; the bar keeps the avatar.',
-				['app' => Application::APP_ID, 'exception' => $e]
+				['app' => AppIdentity::APP_ID, 'exception' => $e]
 			);
 		}
 	}//end inject()
@@ -277,7 +277,7 @@ class HeaderUserService {
 	 */
 	protected function emitScript(): void {
 		foreach (self::HEADER_SCRIPTS as $script) {
-			\OCP\Util::addScript(application: Application::APP_ID, file: $script);
+			\OCP\Util::addScript(application: AppIdentity::APP_ID, file: $script);
 		}
 	}//end emitScript()
 
@@ -291,6 +291,6 @@ class HeaderUserService {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layouts-script-acts-on-every-page-req-tqss-005
 	 */
 	protected function emitLightLayoutScript(): void {
-		\OCP\Util::addScript(application: Application::APP_ID, file: self::LIGHT_LAYOUT_SCRIPT);
+		\OCP\Util::addScript(application: AppIdentity::APP_ID, file: self::LIGHT_LAYOUT_SCRIPT);
 	}//end emitLightLayoutScript()
 }//end class

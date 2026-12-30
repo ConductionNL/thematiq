@@ -22,7 +22,7 @@ namespace OCA\Thematiq\Service;
 
 use DateTimeInterface;
 use InvalidArgumentException;
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Kernel\Contracts\TokenSetLicenceServiceInterface;
 use OCA\Thematiq\Service\Exception\RestrictedSetInUseException;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -200,7 +200,7 @@ class TokenSetLicenceService implements TokenSetLicenceServiceInterface {
 		);
 		$this->logger->warning(
 			'thematiq: {uid} confirmed that this organisation may use the restricted token set {set}',
-			['uid' => $uid, 'set' => $tokenSetId, 'app' => Application::APP_ID]
+			['uid' => $uid, 'set' => $tokenSetId, 'app' => AppIdentity::APP_ID]
 		);
 	}//end announceConfirmed()
 
@@ -261,7 +261,7 @@ class TokenSetLicenceService implements TokenSetLicenceServiceInterface {
 	private function logWithdrawal(string $tokenSetId, string $uid): void {
 		$this->logger->warning(
 			'thematiq: {uid} withdrew the confirmation for the restricted token set {set}',
-			['uid' => $uid, 'set' => $tokenSetId, 'app' => Application::APP_ID]
+			['uid' => $uid, 'set' => $tokenSetId, 'app' => AppIdentity::APP_ID]
 		);
 	}//end logWithdrawal()
 
@@ -277,7 +277,7 @@ class TokenSetLicenceService implements TokenSetLicenceServiceInterface {
 	 */
 	public function appliedIn(string $tokenSetId): array {
 		$places = [];
-		if ($this->config->getAppValue(Application::APP_ID, ActiveTokenSetService::CONFIG_KEY, ActiveTokenSetService::DEFAULT_SET) === $tokenSetId) {
+		if ($this->config->getAppValue(AppIdentity::APP_ID, ActiveTokenSetService::CONFIG_KEY, ActiveTokenSetService::DEFAULT_SET) === $tokenSetId) {
 			$places[] = ['kind' => 'instance', 'id' => ''];
 		}
 
@@ -381,7 +381,7 @@ class TokenSetLicenceService implements TokenSetLicenceServiceInterface {
 			}
 		}
 
-		$this->config->setAppValue(Application::APP_ID, self::AWAITING_KEY, (string)json_encode((object)$record, JSON_UNESCAPED_SLASHES));
+		$this->config->setAppValue(AppIdentity::APP_ID, self::AWAITING_KEY, (string)json_encode((object)$record, JSON_UNESCAPED_SLASHES));
 
 		return $new;
 	}//end recordAwaitingConfirmation()
@@ -400,7 +400,7 @@ class TokenSetLicenceService implements TokenSetLicenceServiceInterface {
 		}
 
 		unset($record[$tokenSetId]);
-		$this->config->setAppValue(Application::APP_ID, self::AWAITING_KEY, (string)json_encode((object)$record, JSON_UNESCAPED_SLASHES));
+		$this->config->setAppValue(AppIdentity::APP_ID, self::AWAITING_KEY, (string)json_encode((object)$record, JSON_UNESCAPED_SLASHES));
 	}//end forgetAwaiting()
 
 	/**
@@ -411,7 +411,7 @@ class TokenSetLicenceService implements TokenSetLicenceServiceInterface {
 	 * @return array<int|string, mixed> Empty when nothing is stored or the value is unreadable.
 	 */
 	private function stored(string $key): array {
-		$decoded = json_decode((string)$this->config->getAppValue(Application::APP_ID, $key, ''), true);
+		$decoded = json_decode((string)$this->config->getAppValue(AppIdentity::APP_ID, $key, ''), true);
 		if (is_array($decoded) === false) {
 			return [];
 		}

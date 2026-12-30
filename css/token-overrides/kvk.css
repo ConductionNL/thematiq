@@ -472,14 +472,18 @@
    end is the only other entry. Zuiddrecht and the other sets load their own
    override file, so their corners do not move. */
 :root {
+	--thematiq-nav-end-rule: 1;
+	--thematiq-app-menu-active-label-weight: 500;
 	--thematiq-search-fixed: 1;
 	--thematiq-widget-header-flat: 1;
+	--thematiq-detail-header-card: 1;
 	--thematiq-search-height: 40px;
 	--thematiq-search-border: 1px solid var(--kvk-basis-color-disabled-border-active);
 	--thematiq-search-radius: 4px;
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
+	--thematiq-nav-caption-capitals: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-nav-column-fixed: 1;
 	--thematiq-launchpad-column-fixed: 1;
@@ -700,13 +704,10 @@ body .cn-files-browser .cn-files-browser__bar {
 }
 
 :is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board {
-	box-sizing: border-box;
 	margin-bottom: 20px;
 	padding: 22px 24px;
 	border: 1px solid var(--color-border);
 	border-top: 4px solid var(--kvk-basis-color-highlight-border-default);
-	border-radius: 0;
-	background-color: var(--color-main-background);
 	box-shadow: none;
 	row-gap: 16px;
 	/* The rows as the boards draw them: see THE HEADER'S ROWS below. */
@@ -1075,13 +1076,6 @@ body .cn-files-browser .cn-files-browser__bar {
 
 /* An entry: 42px and square (tokens), 10px in, a 20px icon and a 15px regular
    label 42px into the row (kvk/Sidebar: icon glyph at 27, label at 57). */
-/* The rule on the column's end sits on the navigation box itself, once:
-   a second rule on the inner column made the entries 234px, not 235. */
-:is(#content, #content-vue) .app-navigation:has(#app-navigation-vue),
-:is(#content, #content-vue) #app-navigation-vue.app-navigation {
-	border-inline-end: 1px solid var(--color-border) !important;
-}
-
 /* The create label 500 also on its text, which the NL Design text rule sets. */
 :is(#content, #content-vue)
 	#app-navigation-vue
@@ -1194,7 +1188,6 @@ body .cn-files-browser .cn-files-browser__bar {
 	--thematiq-nav-caption-tracking: 0.06em;
 
 	font-family: var(--nldesign-font-family) !important;
-	text-transform: uppercase;
 }
 
 /* "Mijn weergaven" is a plain caption on the board (kvk/Sidebar), without
@@ -1545,6 +1538,7 @@ html {
 	--thematiq-app-menu-tile-padding: 14px 10px 12px;
 	--thematiq-app-menu-tile-radius: 8px;
 	--thematiq-app-menu-tile-text-align: center;
+	--thematiq-app-menu-tile-text-self: center;
 
 	/* Brand: the card's line and ground. */
 	border: 1px solid var(--kvk-basis-color-default-border-subtle);
@@ -1598,7 +1592,6 @@ html {
 	font-size: 15px;
 	font-weight: 500;
 	line-height: 1.25;
-	text-align: center;
 }
 
 :root
@@ -1611,28 +1604,6 @@ html {
 	color: var(--kvk-basis-color-default-color-subtle);
 	font-size: 12px;
 	line-height: 1.25;
-	text-align: center;
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item
-	> :is(.app-item__label, .thematiq-app-menu__description),
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item:has(.thematiq-app-menu__description)
-	> .app-item__label {
-	/* The shared rules place the name at the end and the purpose line at the
-	   start of a two-row grid (align-self end/start). In this flex column
-	   those read across the tile: the name ran right, the line left. The
-	   second selector repeats the shared name rule's :has(), so this one is
-	   more specific than it: at equal weight app-menu.css, which loads after
-	   this file, won and the name still ran right (compdiff 1 Dec 18:07). */
-	align-self: center;
 }
 
 :root
@@ -1652,15 +1623,6 @@ html {
 	.app-item__circle {
 	background: transparent;
 	color: var(--kvk-basis-color-highlight-bg-default);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item--active
-	.app-item__label {
-	font-weight: 500;
 }
 
 :root

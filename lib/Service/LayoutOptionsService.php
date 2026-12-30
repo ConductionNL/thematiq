@@ -24,7 +24,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use InvalidArgumentException;
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -138,7 +138,7 @@ class LayoutOptionsService {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-layout-is-an-admin-option
 	 */
 	public function workplaceLayoutSetting(): string {
-		$stored = $this->config->getAppValue(Application::APP_ID, self::WORKPLACE_LAYOUT_KEY, self::FOLLOW_SET);
+		$stored = $this->config->getAppValue(AppIdentity::APP_ID, self::WORKPLACE_LAYOUT_KEY, self::FOLLOW_SET);
 		if (in_array($stored, self::LAYOUTS, true) === true) {
 			return $stored;
 		}
@@ -154,7 +154,7 @@ class LayoutOptionsService {
 	 * @spec openspec/specs/brand-stripe/spec.md#requirement-the-brand-stripe-is-an-admin-option
 	 */
 	public function brandStripeSetting(): string {
-		$stored = $this->config->getAppValue(Application::APP_ID, self::BRAND_STRIPE_KEY, self::FOLLOW_SET);
+		$stored = $this->config->getAppValue(AppIdentity::APP_ID, self::BRAND_STRIPE_KEY, self::FOLLOW_SET);
 		if ($stored === '0' || $stored === '1') {
 			return $stored;
 		}
@@ -286,7 +286,7 @@ class LayoutOptionsService {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-navigation-width-is-an-admin-option
 	 */
 	public function setting(string $key): string {
-		$stored = $this->config->getAppValue(Application::APP_ID, $key, self::FOLLOW_SET);
+		$stored = $this->config->getAppValue(AppIdentity::APP_ID, $key, self::FOLLOW_SET);
 
 		return (LayoutOptionValues::accepted(key: $key, value: $stored) ?? self::FOLLOW_SET);
 	}//end setting()
@@ -339,7 +339,7 @@ class LayoutOptionsService {
 		}
 
 		$previous = $this->setting(key: $key);
-		$this->config->setAppValue(Application::APP_ID, $key, $value);
+		$this->config->setAppValue(AppIdentity::APP_ID, $key, $value);
 
 		return $previous;
 	}//end setOption()
@@ -518,7 +518,7 @@ class LayoutOptionsService {
 		}
 
 		$previous = $this->workplaceLayoutSetting();
-		$this->config->setAppValue(Application::APP_ID, self::WORKPLACE_LAYOUT_KEY, $layout);
+		$this->config->setAppValue(AppIdentity::APP_ID, self::WORKPLACE_LAYOUT_KEY, $layout);
 
 		return $previous;
 	}//end setWorkplaceLayout()
@@ -540,7 +540,7 @@ class LayoutOptionsService {
 		}
 
 		$previous = $this->brandStripeSetting();
-		$this->config->setAppValue(Application::APP_ID, self::BRAND_STRIPE_KEY, $stripe);
+		$this->config->setAppValue(AppIdentity::APP_ID, self::BRAND_STRIPE_KEY, $stripe);
 
 		return $previous;
 	}//end setBrandStripe()

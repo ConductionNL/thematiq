@@ -65,20 +65,31 @@ class GenerateDarkVariants extends Command {
 	 */
 	protected function configure(): void {
 		$this->setName(name: 'thematiq:generate-dark-variants')
-			->setDescription('Generate static dark-mode CSS variants (css/tokens/dark/{id}.css) for eligible NL Design token sets.')
-			->addOption(
-				name: 'set',
-				shortcut: null,
-				mode: InputOption::VALUE_REQUIRED,
-				description: 'Generate only this token set id (default: every discovered set)'
-			)
-			->addOption(
-				name: 'force',
-				shortcut: null,
-				mode: InputOption::VALUE_NONE,
-				description: 'Regenerate even when the existing file is already fresh'
-			);
+			->setDescription('Generate static dark-mode CSS variants (css/tokens/dark/{id}.css) for eligible NL Design token sets.');
+		$this->addOptions();
 	}//end configure()
+
+	/**
+	 * Declare the `--set` and `--force` options.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md
+	 */
+	private function addOptions(): void {
+		$this->addOption(
+			name: 'set',
+			shortcut: null,
+			mode: InputOption::VALUE_REQUIRED,
+			description: 'Generate only this token set id (default: every discovered set)'
+		);
+		$this->addOption(
+			name: 'force',
+			shortcut: null,
+			mode: InputOption::VALUE_NONE,
+			description: 'Regenerate even when the existing file is already fresh'
+		);
+	}//end addOptions()
 
 	/**
 	 * Execute the command.

@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -68,7 +68,7 @@ class AppMenuPins {
 	 * @spec openspec/specs/apps-menu-pins/spec.md#requirement-pins-are-stored-for-the-person-on-the-server
 	 */
 	public function get(string $userId): array {
-		$stored = json_decode((string)$this->config->getUserValue($userId, Application::APP_ID, self::KEY, ''), true);
+		$stored = json_decode((string)$this->config->getUserValue($userId, AppIdentity::APP_ID, self::KEY, ''), true);
 		if (is_array($stored) === false) {
 			return [];
 		}
@@ -91,11 +91,11 @@ class AppMenuPins {
 	public function save(string $userId, array $keys, array $known): array {
 		$clean = self::clean(keys: $keys, known: $known);
 		if ($clean === []) {
-			$this->config->deleteUserValue($userId, Application::APP_ID, self::KEY);
+			$this->config->deleteUserValue($userId, AppIdentity::APP_ID, self::KEY);
 			return [];
 		}
 
-		$this->config->setUserValue($userId, Application::APP_ID, self::KEY, (string)json_encode($clean));
+		$this->config->setUserValue($userId, AppIdentity::APP_ID, self::KEY, (string)json_encode($clean));
 
 		return $clean;
 	}//end save()

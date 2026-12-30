@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -222,7 +222,7 @@ class TokenSetLayers {
 			return false;
 		}
 
-		return $this->config->getAppValue(Application::APP_ID, 'marianne_enabled', '0') === '1';
+		return $this->config->getAppValue(AppIdentity::APP_ID, 'marianne_enabled', '0') === '1';
 	}//end marianneEnabled()
 
 	/**
@@ -412,7 +412,7 @@ class TokenSetLayers {
 	 * @spec openspec/specs/dark-mode/spec.md
 	 */
 	private function hasDarkVariantLayer(string $tokenSet): bool {
-		if ($this->config->getAppValue(Application::APP_ID, 'dark_variants', '1') !== '1') {
+		if ($this->config->getAppValue(AppIdentity::APP_ID, 'dark_variants', '1') !== '1') {
 			return false;
 		}
 
