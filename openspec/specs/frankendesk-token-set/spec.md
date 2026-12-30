@@ -195,7 +195,7 @@ in both dark scopes, 34 by 30px. The shipped dark logo and dark emblem MUST draw
 page, other than the stitch drawn on the frames.
 
 #### Scenario: The dark bar draws the white emblem
-@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the emblem alone 41 by 36, the name 17px bold (vitest)
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the emblem alone 41 by 36, the name 17px bold (vitest); also tests/vitest/frankendeskWorkplaceBar.spec.js::Scenario: The dark bar draws the white emblem, both dark scopes name frankendesk-emblem-white.svg
 - GIVEN the system dark preference scope of `css/token-overrides/frankendesk.css`
 - WHEN `--frankendesk-workplace-emblem` is read
 - THEN it MUST name `frankendesk-emblem-white.svg`
@@ -212,6 +212,7 @@ With the `frankendesk` set active, every focused link, button and field MUST sho
 `--nldesign-focus-ring-color` (`#0a76f6` in light and dark) outside a 2px gap in the card colour.
 
 #### Scenario: The ring
+@e2e exclude the values are read from the token-override sheet, not from a rendered page; vitest tests/vitest/frankendeskWorkplaceBar.spec.js::Scenario: The ring, focus-visible draws a 2px card ring and a 4px ring in the focus colour
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the `:focus-visible` rule is read
 - THEN its box-shadow MUST be `0 0 0 2px var(--frankendesk-workplace-card), 0 0 0 4px var(--nldesign-focus-ring-color, #0a76f6)`
@@ -224,6 +225,7 @@ divider, MUST draw the bar 68px with the row under the band, and MUST restate `-
 Sans first and without Marianne.
 
 #### Scenario: The bar opens with the band
+@e2e exclude the values are read from the token-override sheet, not from a rendered page; vitest tests/vitest/frankendeskWorkplaceBar.spec.js::Scenario: The bar opens with the band, the header ::after draws the band from the top edge and the header is 68px
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the `#header::after` rule is read
 - THEN it MUST draw `--frankendesk-workplace-band` from the bar's top edge, `--frankendesk-workplace-band-height` high
@@ -248,12 +250,13 @@ brand bar) MUST draw the set's emblem without the wordmark, 36px high as board H
 be the theming name. The rules MUST be in `css/token-overrides/frankendesk.css`.
 
 #### Scenario: The logo is the emblem alone
-@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the emblem alone 41 by 36, the name 17px bold (vitest)
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the emblem alone 41 by 36, the name 17px bold (vitest); also tests/vitest/frankendeskWorkplaceBar.spec.js::Scenario: The logo is the emblem alone, the brand ::before is 41px by 36px and draws the emblem before the set logo
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the brand block logo rules are read
 - THEN both `::before` rules MUST draw the set's emblem (`--nldesign-emblem-url`) 41px wide and 36px high
 
 #### Scenario: The caption is the theming name
+@e2e exclude the values are read from the token-override sheet, not from a rendered page; vitest tests/vitest/frankendeskWorkplaceBar.spec.js::Scenario: The caption is the theming name, the sheet never sets the caption to the slogan
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the sheet is read
 - THEN it MUST NOT set `--thematiq-brand-caption: slogan`
