@@ -762,6 +762,13 @@
 						|| layout.headerStyle === 'dark'),
 			)
 			setConditionalLayer(
+				'navigation-collapse',
+				light
+					&& (layout.headerStyle === 'workplace'
+						|| layout.headerStyle === 'hairline'
+						|| layout.headerStyle === 'dark'),
+			)
+			setConditionalLayer(
 				'header-hairline',
 				light && layout.headerStyle === 'hairline',
 			)

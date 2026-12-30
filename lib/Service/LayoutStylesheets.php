@@ -72,6 +72,14 @@ final class LayoutStylesheets {
 	public const string STRIPE_MOTION_STYLESHEET = 'brand-motion-stripe';
 
 	/**
+	 * The collapsed app navigation's sheet, loaded with the workplace header styles together with
+	 * js/navigation-collapse.js (never with Nextcloud's own header).
+	 *
+	 * @var string
+	 */
+	public const string NAVIGATION_COLLAPSE_STYLESHEET = 'navigation-collapse';
+
+	/**
 	 * The hairline bar's differences, loaded right after the workplace bar
 	 * (`header_style` = `hairline`, the La Frankendesk Header board).
 	 *
@@ -194,6 +202,7 @@ final class LayoutStylesheets {
 		$files = [];
 		if (in_array($resolved['headerStyle'], LayoutOptionValues::WORKPLACE_HEADER_STYLES, true) === true) {
 			$files[] = LayoutOptionsService::HEADER_WORKPLACE_STYLESHEET;
+			$files[] = self::NAVIGATION_COLLAPSE_STYLESHEET;
 		}
 
 		if ($resolved['headerStyle'] === LayoutOptionValues::HEADER_STYLE_HAIRLINE) {

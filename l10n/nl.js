@@ -2635,7 +2635,9 @@ OC.L10N.register(
         "{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}": "{passed} van {measured} gemeten paren voldoen, {unmeasured} niet gemeten, tokenset {name}",
         "Not resolved": "Niet herleid",
         "Not resolved, refers to {token}": "Niet herleid, verwijst naar {token}",
-        "A custom token set named \"%s\" already exists. Delete or rename it first.": "Er bestaat al een eigen tokenset met de naam \"%s\". Verwijder of hernoem die eerst."
+        "A custom token set named \"%s\" already exists. Delete or rename it first.": "Er bestaat al een eigen tokenset met de naam \"%s\". Verwijder of hernoem die eerst.",
+        "Collapse menu": "Menu inklappen",
+        "Expand menu": "Menu uitklappen"
     },
     "nplurals=2; plural=(n != 1);"
 )

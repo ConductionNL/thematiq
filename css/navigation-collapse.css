@@ -1,0 +1,138 @@
+/**
+ * Workplace header styles: the app navigation collapsed to a column of icons.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * Loaded with the workplace, hairline and dark header styles, together with
+ * js/navigation-collapse.js, which draws the button and sets the root attribute. It names
+ * only NcAppNavigation and nc-vue classes; what one app alone draws is in
+ * css/workplace-apps/<app>.css under the same root attribute.
+ *
+ * @spec openspec/changes/navigation-collapse/specs/workplace-layout/spec.md
+ */
+
+.thematiq-nav-collapse {
+	display: none;
+}
+
+@media (min-width: 1024px) {
+	.app-navigation:has(> #app-navigation-vue) {
+		position: relative;
+	}
+
+	.thematiq-nav-collapse {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		position: absolute;
+		inset-block-start: 56%;
+		inset-inline-end: 0;
+		z-index: 2;
+		width: 24px;
+		height: 40px;
+		padding: 0;
+		border: 1px solid var(--color-border);
+		border-inline-end: 0;
+		border-start-start-radius: var(--border-radius-element, 8px);
+		border-end-start-radius: var(--border-radius-element, 8px);
+		background: var(--color-main-background);
+		color: var(--color-text-maxcontrast);
+		cursor: pointer;
+	}
+
+	.thematiq-nav-collapse:is(:hover, :focus-visible) {
+		background: var(--color-background-hover);
+		color: var(--color-main-text);
+	}
+
+	.thematiq-nav-collapse svg {
+		transition: transform 0.15s;
+	}
+
+	:root[dir='rtl'] .thematiq-nav-collapse svg,
+	:root[data-thematiq-navigation='collapsed'] .thematiq-nav-collapse svg {
+		transform: scaleX(-1);
+	}
+
+	:root[dir='rtl'][data-thematiq-navigation='collapsed'] .thematiq-nav-collapse svg {
+		transform: none;
+	}
+
+	:root[data-thematiq-navigation='collapsed'] .app-navigation:has(> #app-navigation-vue) {
+		/* The person's collapse wins over the app's own rail: no unfolding under the pointer or focus. */
+		--thematiq-rail: 0 !important;
+		--thematiq-rail-armed: 0 !important;
+
+		flex: 0 0 68px !important;
+		width: 68px !important;
+		min-width: 68px !important;
+		max-width: 68px !important;
+	}
+
+	:root[data-thematiq-navigation='collapsed'] #app-navigation-vue {
+		--app-navigation-width: 68px;
+		padding-inline: 8px;
+		overflow-x: hidden;
+	}
+
+	:root[data-thematiq-navigation='collapsed'] #app-navigation-vue :is(.app-navigation-entry, .app-navigation-entry-link) {
+		justify-content: center;
+		padding-inline: 0;
+		inline-size: 100%;
+	}
+
+	:root[data-thematiq-navigation='collapsed'] #app-navigation-vue .app-navigation-entry__name {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	:root[data-thematiq-navigation='collapsed'] #app-navigation-vue :is(.app-navigation-entry__utils, .app-navigation-entry__children, .app-navigation__search, .app-navigation__footer .app-navigation-entry__name) {
+		display: none;
+	}
+
+	:root[data-thematiq-navigation='collapsed'] #app-navigation-vue .app-navigation-entry-icon {
+		margin: 0;
+	}
+
+	:root[data-thematiq-navigation='collapsed'] #app-navigation-vue .app-navigation-caption {
+		block-size: 18px;
+		margin: 0;
+		padding: 0;
+		overflow: hidden;
+		font-size: 0;
+	}
+
+	:root[data-thematiq-navigation='collapsed'] #app-navigation-vue .app-navigation-entry--opened > .app-navigation-entry {
+		background: var(--nldesign-color-primary-light, var(--color-primary-element-light));
+	}
+
+	:root[data-thematiq-navigation='collapsed'] #app-navigation-vue .app-navigation-new .button-vue {
+		inline-size: 44px;
+		min-inline-size: 44px;
+		padding: 0;
+	}
+
+	:root[data-thematiq-navigation='collapsed'] #app-navigation-vue .app-navigation-new .button-vue__text {
+		display: none;
+	}
+
+	:root[data-thematiq-navigation='collapsed'] #app-navigation-vue :is(.list-item__wrapper .list-item-content__main, .list-item-content__details) {
+		display: none;
+	}
+
+	:root[data-thematiq-navigation='collapsed'] #app-navigation-vue .counter-bubble__counter {
+		position: absolute;
+		inset-block-start: 4px;
+		inset-inline-end: 6px;
+		min-inline-size: 16px;
+		block-size: 16px;
+		padding: 0 4px;
+		font-size: 11px;
+		line-height: 16px;
+	}
+}
