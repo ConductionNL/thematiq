@@ -102,6 +102,7 @@ The `token-sets.json` manifest MUST follow a defined schema for each entry.
 - AND sets without `logo_dark` MUST simply omit the key (no null placeholder)
 
 #### Scenario: Dark logo consumed by the generated dark variant
+@e2e exclude read from the generated stylesheets, not the page; covered by tests/vitest/kvkNavigationAndHeadingTokens.spec.js::The generated dark variant of a set with a dark logo (vitest)
 
 - GIVEN a token set with `theming.logo_dark` set and an existing dark logo file
 - WHEN the set's dark variant is generated (see the `dark-mode` spec)
@@ -1205,6 +1206,7 @@ colours MUST follow the set's dark heading colour. A list page title in the boar
 32px in the heading face and colour. No other set's headings may change.
 
 #### Scenario: Headings read the set's heading tokens
+@e2e exclude read from the set's own file, not the page; covered by tests/vitest/kvkNavigationAndHeadingTokens.spec.js (vitest)
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN its `:root` heading block is read
 - THEN `--nldesign-component-heading-font-family` MUST be `var(--kvk-basis-heading-font-family)`
@@ -1245,11 +1247,13 @@ The rules MUST live in the set's own override file and MUST read the set's token
 literals, so that no other set's navigation changes.
 
 #### Scenario: The create button wears the action colour
+@e2e exclude read from the set's own file, not the page; covered by tests/vitest/kvkNavigationAndHeadingTokens.spec.js (vitest)
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN the rule for `.app-navigation-new .button-vue` is read
 - THEN its background MUST be `var(--nldesign-color-action)` and its height `42px`
 
 #### Scenario: The selected entry has a straight primary line
+@e2e exclude read from the set's own file, not the page; covered by tests/vitest/kvkNavigationAndHeadingTokens.spec.js (vitest)
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN the rule for the selected navigation entry is read
 - THEN its background MUST be `var(--nldesign-color-primary-light)`
