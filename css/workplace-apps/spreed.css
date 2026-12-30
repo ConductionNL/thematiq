@@ -1177,7 +1177,7 @@
 
 /* The person's collapse (css/navigation-collapse.css): what only this app draws in the column. */
 @media (min-width: 1024px) {
-	:root[data-thematiq-navigation='collapsed'] #app-navigation-vue .new-conversation {
+	:root[data-thematiq-navigation='collapsed'] :is(#content, #content-vue) #app-navigation-vue .new-conversation {
 		justify-content: center;
 		padding-inline: 0;
 	}

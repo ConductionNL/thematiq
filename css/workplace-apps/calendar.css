@@ -1111,7 +1111,7 @@
 
 /* The person's collapse (css/navigation-collapse.css): what only this app draws in the column. */
 @media (min-width: 1024px) {
-	:root[data-thematiq-navigation='collapsed'] #app-navigation-vue :is(.datepicker-button-section, .app-navigation-header .button-vue + .button-vue, .mx-datepicker) {
+	:root[data-thematiq-navigation='collapsed'] :is(#content, #content-vue) #app-navigation-vue :is(.datepicker-button-section, .app-navigation-header .button-vue + .button-vue, .mx-datepicker) {
 		display: none;
 	}
 }

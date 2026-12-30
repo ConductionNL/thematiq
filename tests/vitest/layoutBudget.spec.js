@@ -33,8 +33,8 @@ import zlib from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const RAW_CAP = 79607
-const GZIP_CAP = 14661
+const RAW_CAP = 79794
+const GZIP_CAP = 14701
 
 /**
  * The CSS a page is served, as it is measured: without comments and the line a comment stood on.

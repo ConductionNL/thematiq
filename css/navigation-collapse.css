@@ -50,6 +50,12 @@
 		transition: transform 0.15s;
 	}
 
+	@media (prefers-reduced-motion: reduce) {
+		.thematiq-nav-collapse svg {
+			transition: none;
+		}
+	}
+
 	:root[dir='rtl'] .thematiq-nav-collapse svg,
 	:root[data-thematiq-navigation='collapsed'] .thematiq-nav-collapse svg {
 		transform: scaleX(-1);
@@ -72,6 +78,8 @@
 
 	:root[data-thematiq-navigation='collapsed'] #app-navigation-vue {
 		--app-navigation-width: 68px;
+		--thematiq-app-navigation-width: 100% !important;
+		inline-size: 100% !important;
 		padding-inline: 8px;
 		overflow-x: hidden;
 	}

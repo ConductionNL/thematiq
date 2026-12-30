@@ -791,7 +791,7 @@
 
 /* The person's collapse (css/navigation-collapse.css): what only Mail draws in the column. */
 @media (min-width: 1024px) {
-	:root[data-thematiq-navigation='collapsed'] .app-mail #app-navigation-vue .app-navigation-new {
+	:root[data-thematiq-navigation='collapsed'] :is(#content, #content-vue).app-mail #app-navigation-vue .app-navigation-new {
 		display: flex;
 		justify-content: center;
 		padding-inline: 0;
