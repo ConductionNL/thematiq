@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use InvalidArgumentException;
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -209,7 +209,7 @@ class AppMenuSettings {
 	public function defaults(): array {
 		$values = [];
 		foreach (array_keys(self::DEFAULTS) as $key) {
-			$stored = (string)$this->config->getAppValue(Application::APP_ID, self::PREFIX . $key, '');
+			$stored = (string)$this->config->getAppValue(AppIdentity::APP_ID, self::PREFIX . $key, '');
 			$checked = $this->checked(key: $key, stored: $stored);
 			if ($checked !== null) {
 				$values[$key] = $checked;
@@ -234,9 +234,9 @@ class AppMenuSettings {
 	public function overrides(string $userId): array {
 		$values = [];
 		foreach (self::PERSONAL as $key) {
-			$stored = (string)$this->config->getUserValue($userId, Application::APP_ID, self::PREFIX . $key, '');
+			$stored = (string)$this->config->getUserValue($userId, AppIdentity::APP_ID, self::PREFIX . $key, '');
 			if ($stored === '' && $key === 'order') {
-				$stored = (string)$this->config->getUserValue($userId, Application::APP_ID, AppMenuOrder::LEGACY_KEY, '');
+				$stored = (string)$this->config->getUserValue($userId, AppIdentity::APP_ID, AppMenuOrder::LEGACY_KEY, '');
 			}
 
 			$checked = $this->checked(key: $key, stored: $stored);
@@ -273,11 +273,11 @@ class AppMenuSettings {
 		$clean = AppMenuPolicy::ownEntries(clean: $clean, admin: array_merge($this->base(), $this->defaults()), policy: $policy);
 		foreach (array_keys($values) as $key) {
 			if (array_key_exists($key, $clean) === true) {
-				$this->config->setUserValue($userId, Application::APP_ID, self::PREFIX . $key, (string)json_encode($clean[$key]));
+				$this->config->setUserValue($userId, AppIdentity::APP_ID, self::PREFIX . $key, (string)json_encode($clean[$key]));
 				continue;
 			}
 
-			$this->config->deleteUserValue($userId, Application::APP_ID, self::PREFIX . $key);
+			$this->config->deleteUserValue($userId, AppIdentity::APP_ID, self::PREFIX . $key);
 		}
 
 		return $clean;
@@ -350,11 +350,11 @@ class AppMenuSettings {
 	private function storeDefaults(array $values, array $clean): void {
 		foreach (array_keys($values) as $key) {
 			if (array_key_exists($key, $clean) === true) {
-				$this->config->setAppValue(Application::APP_ID, self::PREFIX . $key, (string)json_encode($clean[$key]));
+				$this->config->setAppValue(AppIdentity::APP_ID, self::PREFIX . $key, (string)json_encode($clean[$key]));
 				continue;
 			}
 
-			$this->config->deleteAppValue(Application::APP_ID, self::PREFIX . $key);
+			$this->config->deleteAppValue(AppIdentity::APP_ID, self::PREFIX . $key);
 		}
 	}//end storeDefaults()
 
@@ -395,10 +395,10 @@ class AppMenuSettings {
 	 */
 	public function resetOverrides(string $userId): void {
 		foreach (self::PERSONAL as $key) {
-			$this->config->deleteUserValue($userId, Application::APP_ID, self::PREFIX . $key);
+			$this->config->deleteUserValue($userId, AppIdentity::APP_ID, self::PREFIX . $key);
 		}
 
-		$this->config->deleteUserValue($userId, Application::APP_ID, AppMenuOrder::LEGACY_KEY);
+		$this->config->deleteUserValue($userId, AppIdentity::APP_ID, AppMenuOrder::LEGACY_KEY);
 	}//end resetOverrides()
 
 	/**
@@ -410,11 +410,11 @@ class AppMenuSettings {
 	 */
 	public function resetDefaults(): void {
 		foreach (array_keys(self::DEFAULTS) as $key) {
-			$this->config->deleteAppValue(Application::APP_ID, self::PREFIX . $key);
+			$this->config->deleteAppValue(AppIdentity::APP_ID, self::PREFIX . $key);
 		}
 
-		$this->config->deleteAppValue(Application::APP_ID, self::PREFIX . self::FORMER_CREATE_SWITCH);
-		$this->config->deleteAppValue(Application::APP_ID, AppMenuTopBarTitles::LEGACY_KEY);
+		$this->config->deleteAppValue(AppIdentity::APP_ID, self::PREFIX . self::FORMER_CREATE_SWITCH);
+		$this->config->deleteAppValue(AppIdentity::APP_ID, AppMenuTopBarTitles::LEGACY_KEY);
 		$this->policy()->reset();
 	}//end resetDefaults()
 

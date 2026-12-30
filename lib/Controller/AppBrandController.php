@@ -20,9 +20,9 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
 use OCA\Thematiq\Service\AppBrandSources;
 use OCA\Thematiq\Service\Exception\AppBrandException;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -68,7 +68,7 @@ class AppBrandController extends Controller {
 	 *
 	 * @spec openspec/specs/per-app-theming/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function index(): JSONResponse {
 		$apps = array_values(array_filter($this->sources->appTheming->getThemableApps(), static fn (array $app): bool => $app['themed'] === true));
 
@@ -91,7 +91,7 @@ class AppBrandController extends Controller {
 	 *
 	 * @spec openspec/specs/per-app-theming/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function save(string $appId, string $tokenSet = ''): JSONResponse {
 		try {
 			return new JSONResponse($this->sources->brands->setBrand(appId: $appId, tokenSet: $tokenSet));
@@ -109,7 +109,7 @@ class AppBrandController extends Controller {
 	 *
 	 * @spec openspec/specs/per-app-theming/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function remove(string $appId): JSONResponse {
 		$this->sources->brands->removeBrand(appId: $appId);
 
@@ -126,7 +126,7 @@ class AppBrandController extends Controller {
 	 *
 	 * @spec openspec/specs/per-app-theming/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function uploadLogo(string $appId, string $size): JSONResponse {
 		$file = $this->request->getUploadedFile('file');
 		if (empty($file) === true || isset($file['tmp_name']) === false || ($file['error'] ?? 0) !== 0) {

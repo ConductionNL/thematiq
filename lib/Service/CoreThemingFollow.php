@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -70,7 +70,7 @@ class CoreThemingFollow {
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-nextcloud-theme-step-keeps-nextclouds-theme-in-line-with-the-set-req-tqfs-008
 	 */
 	public function follows(): bool {
-		return $this->config->getAppValue(Application::APP_ID, self::KEY, '0') === '1';
+		return $this->config->getAppValue(AppIdentity::APP_ID, self::KEY, '0') === '1';
 	}//end follows()
 
 	/**
@@ -84,9 +84,9 @@ class CoreThemingFollow {
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-settings-page-switches-nextclouds-theme-in-line-with-the-set-req-tqfs-013
 	 */
 	public function setFollows(bool $follows, string $activeSet): array {
-		$old = $this->config->getAppValue(Application::APP_ID, self::KEY, '');
+		$old = $this->config->getAppValue(AppIdentity::APP_ID, self::KEY, '');
 		$new = ['0', '1'][(int)$follows];
-		$this->config->setAppValue(Application::APP_ID, self::KEY, $new);
+		$this->config->setAppValue(AppIdentity::APP_ID, self::KEY, $new);
 		if ($old !== $new) {
 			$this->auditService->log(action: 'toggle_changed', context: ['key' => self::KEY, 'old' => $old, 'new' => $new]);
 		}
@@ -126,7 +126,7 @@ class CoreThemingFollow {
 	 */
 	public function apply(string $tokenSet, array $auditContext): array {
 		$applied = $this->coreSync->sync(tokenSetId: $tokenSet);
-		$this->config->setAppValue(Application::APP_ID, self::SYNCED_KEY, $tokenSet);
+		$this->config->setAppValue(AppIdentity::APP_ID, self::SYNCED_KEY, $tokenSet);
 		if ($applied !== []) {
 			$this->auditService->log(
 				action: 'theming_sync_applied',
@@ -153,7 +153,7 @@ class CoreThemingFollow {
 			return [];
 		}
 
-		$synced = $this->config->getAppValue(Application::APP_ID, self::SYNCED_KEY, '');
+		$synced = $this->config->getAppValue(AppIdentity::APP_ID, self::SYNCED_KEY, '');
 		if ($synced === $activeSet || ($synced === '' && $activeSet === ActiveTokenSetService::DEFAULT_SET)) {
 			return [];
 		}

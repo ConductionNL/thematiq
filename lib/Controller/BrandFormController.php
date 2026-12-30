@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Controller;
 
 use InvalidArgumentException;
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
 use OCA\Thematiq\Service\AuditAndTranslation;
 use OCA\Thematiq\Service\BrandColours;
 use OCA\Thematiq\Service\BrandFormSources;
 use OCA\Thematiq\Service\BrandPalette;
 use OCA\Thematiq\Service\CustomTokenSetValidator;
 use OCA\Thematiq\Service\NewCustomTokenSet;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
@@ -75,7 +75,7 @@ class BrandFormController extends Controller {
 	 *
 	 * @spec openspec/specs/simple-brand-form/spec.md#requirement-the-derived-set-is-complete
 	 */
-	#[AuthorizedAdminSetting(settings: Admin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSetting::CLASS_NAME)]
 	public function inputs(): JSONResponse {
 		return new JSONResponse($this->sources->brandForm->inputs(appPath: $this->sources->apps->getAppPath('thematiq')));
 	}//end inputs()
@@ -88,7 +88,7 @@ class BrandFormController extends Controller {
 	 * @spec openspec/specs/simple-brand-form/spec.md#requirement-an-administrator-creates-a-house-style-from-a-short-form
 	 * @spec openspec/specs/simple-brand-form/spec.md#requirement-the-form-endpoint-is-admin-only
 	 */
-	#[AuthorizedAdminSetting(settings: Admin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSetting::CLASS_NAME)]
 	public function create(): JSONResponse {
 		$name = trim((string)$this->request->getParam('name', ''));
 		if ($name === '') {

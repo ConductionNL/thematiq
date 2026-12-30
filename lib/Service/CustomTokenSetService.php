@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
 use OCP\IConfig;
 use RuntimeException;
@@ -379,9 +379,9 @@ class CustomTokenSetService {
 		$this->darkPalette->deleteDarkVariant(setId: $id);
 		$this->deleteLogoAsset(id: $id);
 
-		$active = $this->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud');
+		$active = $this->config->getAppValue(AppIdentity::APP_ID, 'token_set', 'nextcloud');
 		if ($active === $id) {
-			$this->config->setAppValue(Application::APP_ID, 'token_set', 'nextcloud');
+			$this->config->setAppValue(AppIdentity::APP_ID, 'token_set', 'nextcloud');
 		}
 
 		return $removed;

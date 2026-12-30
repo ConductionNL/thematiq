@@ -21,9 +21,9 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
 use OCA\Thematiq\Kernel\Contracts\ThemingAuditServiceInterface;
 use OCA\Thematiq\Service\CustomCssService;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
@@ -88,7 +88,7 @@ class CustomCssController extends Controller {
 	 *
 	 * @spec openspec/specs/custom-css-freeform/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function getCustomCss(): JSONResponse {
 		return new JSONResponse(
 			[
@@ -112,7 +112,7 @@ class CustomCssController extends Controller {
 	 * @spec openspec/specs/custom-css-freeform/spec.md
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-complete-call-site-coverage
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function setCustomCss(): JSONResponse {
 		$params = $this->request->getParams();
 		$css = ($params['css'] ?? '');
