@@ -33,7 +33,7 @@ The logo layer, the dark logo layer and the shell value MUST come from the neare
 The set panel MUST show the parent set id as "Builds on" when the set declares `extends`.
 
 #### Scenario: Frankendesk
-@e2e tests/e2e/spec-coverage/token-set-inheritance.spec.ts
+@e2e exclude covered by tests/vitest/admin-token-set-panel.spec.js::says which set a set builds on, and nothing for a set without a parent (vitest)
 - GIVEN frankendesk extends lasuite
 - WHEN its panel is opened
 - THEN it MUST show "Builds on: lasuite"
