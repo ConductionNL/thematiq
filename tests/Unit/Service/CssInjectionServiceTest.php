@@ -1385,6 +1385,100 @@ class CssInjectionServiceTest extends TestCase {
 	}//end testASetWithElementOverridesGetsThemAfterItsTokens()
 
 	/**
+	 * The manifest layers of a set that has a generated dark variant, with the given app values.
+	 *
+	 * @param array<string, string> $values App values on top of the frankendesk token set.
+	 *
+	 * @return array<int, array<string, mixed>> The layers.
+	 */
+	private function layersWithADarkVariant(array $values): array {
+		$this->configureAppValues(overrides: ['token_set' => 'frankendesk'] + $values);
+		$this->designSystemService->method('getTokenSetMeta')->with('frankendesk')
+			->willReturn(['design_system' => 'lasuite']);
+		$this->designSystemService->method('getDesignSystem')->with('lasuite')->willReturn(
+			[
+				'id' => 'lasuite',
+				'name' => 'La Suite',
+				'description' => '',
+				'stylesheets' => ['systems/lasuite/element-overrides'],
+			]
+		);
+		$this->designSystemService->method('hasGeneratedDarkVariant')->willReturn(true);
+		$appManager = $this->createMock(type: IAppManager::class);
+		$appManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
+		$links = $this->createMock(type: IURLGenerator::class);
+		$links->method('linkTo')->willReturnCallback(static fn (string $appName, string $file): string => '/custom_apps/' . $appName . '/' . $file);
+		$this->runtimeFiles = new RuntimeFileLocator(
+			appManager: $appManager,
+			store: new DirectoryRuntimeFileStore(root: $this->runtimeDir . '/store'),
+			urlGenerator: $links,
+			tempManager: $this->createMock(type: ITempManager::class)
+		);
+
+		$styleLog = [];
+		$fontLog = [];
+
+		return $this->buildService(styleLog: $styleLog, fontLog: $fontLog)->getStylesheetManifest('frankendesk')['layers'];
+	}//end layersWithADarkVariant()
+
+	/**
+	 * The index of the first layer whose href contains the given text, or null.
+	 *
+	 * @param array<int, array<string, mixed>> $layers The layers.
+	 * @param string                           $needle The text in the href.
+	 *
+	 * @return int|null The index.
+	 */
+	private function layerIndexOf(array $layers, string $needle): ?int {
+		foreach ($layers as $index => $layer) {
+			if ($layer['kind'] !== 'inline' && str_contains((string)($layer['href'] ?? ''), $needle) === true) {
+				return $index;
+			}
+		}
+
+		return null;
+	}//end layerIndexOf()
+
+	/**
+	 * With dark variants on (the default), the dark file follows the set's token file and its token overrides,
+	 * and comes before the contrast layers.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-dark-stylesheet-loads-in-order
+	 *
+	 * @return void
+	 */
+	public function testTheDarkVariantLoadsAfterTheTokenFileAndItsOverrides(): void {
+		$layers = $this->layersWithADarkVariant(values: []);
+
+		$token = $this->layerIndexOf(layers: $layers, needle: '/css/tokens/frankendesk.css');
+		$overrides = $this->layerIndexOf(layers: $layers, needle: '/css/token-overrides/frankendesk.css');
+		$dark = $this->layerIndexOf(layers: $layers, needle: '/css/tokens/dark/frankendesk.css');
+		$contrast = $this->layerIndexOf(layers: $layers, needle: '/css/icon-contrast.css');
+
+		$this->assertNotNull(actual: $token, message: 'the token file is in the manifest');
+		$this->assertNotNull(actual: $dark, message: 'the dark variant is in the manifest');
+		$this->assertGreaterThan(minimum: $token, actual: $dark);
+		$this->assertGreaterThan(minimum: $overrides, actual: $dark, message: 'the dark variant follows the token overrides');
+		$this->assertLessThan(maximum: $contrast, actual: $dark, message: 'the dark variant comes before the contrast layers');
+		$this->assertSame(expected: 'dark-variant', actual: $layers[$dark]['layer']);
+	}//end testTheDarkVariantLoadsAfterTheTokenFileAndItsOverrides()
+
+	/**
+	 * Switching dark variants off stops the dark file loading, and leaves the files on disk alone.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-toggle-disables-dark-variants
+	 *
+	 * @return void
+	 */
+	public function testTurningDarkVariantsOffLoadsNoDarkFile(): void {
+		$layers = $this->layersWithADarkVariant(values: ['dark_variants' => '0']);
+
+		$this->assertNull(actual: $this->layerIndexOf(layers: $layers, needle: '/css/tokens/dark/'));
+		$this->assertNotNull(actual: $this->layerIndexOf(layers: $layers, needle: '/css/tokens/frankendesk.css'), message: 'the token file still loads');
+		$this->assertFileExists(filename: dirname(__DIR__, 3) . '/css/tokens/dark/frankendesk.css');
+	}//end testTurningDarkVariantsOffLoadsNoDarkFile()
+
+	/**
 	 * A set with a dark logo carries it AFTER its generated dark variant
 	 * (thematiq#1021).
 	 *

@@ -61,6 +61,7 @@ there MUST produce warnings only.
 @e2e exclude contrast-ratio verification — WCAG ratios are computed against token pairs during generation; a browser can photograph the result but cannot assert the loop repaired a pathological pair or warned instead of silently changing a hand-authored one; proven by tests/Unit/Service/DarkPaletteServiceTest.php (testPathologicalPairIsRepairedToPassing, testHandAuthoredFailurePreservedAndWarned, testPassingPairProducesNoWarnings, testBrandPrimaryExceptionKeepsRecognisableBlue, testFailingBrandPrimaryIsNotExempted, testRealShippedSetsPassContrastAfterGeneration).
 
 #### Scenario: Derived output is AA-clean by construction
+@e2e exclude contrast arithmetic over generated declarations, nothing a page renders; covered by tests/Unit/Service/DarkPaletteServiceTest.php::testRealShippedSetsPassContrastAfterGeneration (phpunit, every shipped set's evaluable pairs reach their threshold)
 
 - GIVEN any shipped token set eligible for derivation
 - WHEN its dark variant is generated
@@ -109,6 +110,7 @@ variant declares its own label at 7:1.
 - THEN the error chip label and the error button label MUST each reach 4.5:1 on `--color-error`
 
 #### Scenario: The generator picks the label that reads
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testGenerateForSetGivesTheErrorLabelAReadableColour (phpunit)
 
 - GIVEN a set whose light error red is `#d70d0d`, derived in dark to `#e72e2e`
 - WHEN its dark variant is generated
