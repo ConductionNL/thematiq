@@ -27,7 +27,7 @@ every declared set with its source package, version, source and finding.
 
 - GIVEN the shipped set `epe`
 - WHEN its licence is read
-- THEN it is restricted, names `@nl-design-system-unstable/epe-design-tokens` version 1.0.3 and holder Gemeente Epe
+- THEN it is restricted, names `@nl-design-system-unstable/epe-design-tokens` at the version the set was converted from (its `upstreamVersion`) and holder Gemeente Epe
 - AND `css/tokens/epe.LICENSE.md` holds the text of that package
 
 #### Scenario: The token sync records the version it converted in the licence
