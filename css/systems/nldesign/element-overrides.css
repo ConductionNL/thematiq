@@ -1888,3 +1888,32 @@ body:not(#body-login) #notifications .header-menu__wrapper {
 		}
 	}
 }
+
+/* `--thematiq-quick-add-written-ink: 1` (30 Dec 2026, from rijkshuisstijl and
+ * zuidwaard): the NL Design header and text rules outrank the written create
+ * button's ink on its label, so the label takes the primary's paired text
+ * colour with `!important` (a set that also needs the button's own colour
+ * keeps that one rule), the button reads that colour as its surface ink,
+ * and it is capped at 420px with no start margin. Same selectors as the sets'
+ * own rules. tests/vitest/quickAddWrittenInk.spec.js holds it. */
+@container style(--thematiq-quick-add-written-ink: 1) {
+	:root
+		body:not(#x):not(#y)
+		#header
+		.thematiq-quick-add--labelled
+		.thematiq-quick-add__button
+		:is(.button-vue__text, span) {
+		color: var(--nldesign-color-primary-text) !important;
+	}
+
+	:root
+		body:not(#body-login)
+		#header
+		.thematiq-quick-add--labelled
+		.thematiq-quick-add__button {
+		--nldesign-color-on-surface: var(--nldesign-color-primary-text);
+
+		max-width: 420px;
+		margin-inline-start: 0;
+	}
+}

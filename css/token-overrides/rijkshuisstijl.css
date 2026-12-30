@@ -437,6 +437,7 @@ html {
 	/* The written create button, drawn by the shared one (see 7 below). */
 	--thematiq-quick-add-board: 1;
 	--thematiq-quick-add-labelled-board: 1;
+	--thematiq-quick-add-written-ink: 1;
 	--thematiq-quick-add-size: 44px;
 	--thematiq-quick-add-radius: 0;
 	--thematiq-quick-add-fill: var(--nldesign-color-primary);
@@ -637,25 +638,8 @@ html {
 	body:not(#x):not(#y)
 	#header
 	.thematiq-quick-add--labelled
-	.thematiq-quick-add__button,
-:root
-	body:not(#x):not(#y)
-	#header
-	.thematiq-quick-add--labelled
-	.thematiq-quick-add__button
-	:is(.button-vue__text, span) {
-	color: var(--nldesign-color-primary-text) !important;
-}
-
-:root
-	body:not(#body-login)
-	#header
-	.thematiq-quick-add--labelled
 	.thematiq-quick-add__button {
-	--nldesign-color-on-surface: var(--nldesign-color-primary-text);
-
-	max-width: 420px;
-	margin-inline-start: 0;
+	color: var(--nldesign-color-primary-text) !important;
 }
 
 /* 7b. The top bar's remaining parts (board rijkshuisstijl/Header, measured

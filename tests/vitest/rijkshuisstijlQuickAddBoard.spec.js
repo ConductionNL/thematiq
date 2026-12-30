@@ -78,7 +78,9 @@ describe('rijkshuisstijl written create button on the shared board', () => {
 		]) {
 			expect(props.has(prop), prop).toBe(false)
 		}
-		expect(props.has('max-width')).toBe(true)
+		// The 420px cap is the shared rule behind --thematiq-quick-add-written-ink
+		// (tests/vitest/quickAddWrittenInk.spec.js); the button's own ink stays here.
+		expect(props.has('max-width')).toBe(false)
 		expect(props.has('color')).toBe(true)
 	})
 })
