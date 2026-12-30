@@ -432,7 +432,6 @@ body {
 	> div
 	> .button-vue {
 	padding: 0 10px !important;
-	border-radius: var(--border-radius-element, 8px);
 }
 
 :is(#content, #content-vue)

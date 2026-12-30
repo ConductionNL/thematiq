@@ -1099,7 +1099,6 @@ html {
 	min-height: 54px !important;
 	padding: 12px 10px !important;
 	border: 0 !important;
-	border-radius: 0 !important;
 	background: transparent !important;
 	color: var(--rijkshuisstijl-color-foreground-link) !important;
 	font-size: 20px !important;
