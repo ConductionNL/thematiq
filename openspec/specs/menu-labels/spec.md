@@ -160,6 +160,7 @@ When the feature is enabled, app menu labels MUST be visible and properly styled
 - AND `vertical-align: middle` for vertical alignment within the header
 
 #### Scenario: Labels use the NL Design font
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::sets no font family, so a label keeps the header font of the active design system
 - GIVEN labels are visible and the nldesign design system is active
 - WHEN text is rendered
 - THEN the font-family MUST inherit from `--nldesign-font-family` (Fira Sans) via the element-overrides layer
@@ -270,6 +271,7 @@ The menu labels feature MUST improve accessibility by providing text-based navig
 The menu labels feature MUST handle varying header widths without breaking the layout.
 
 #### Scenario: Labels on wide viewport
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::never truncates a label: no max-width, ellipsis or clipped overflow on a label rule
 - GIVEN the viewport is wider than 1200px
 - AND 8 apps are installed
 - WHEN the header renders with labels
@@ -277,6 +279,7 @@ The menu labels feature MUST handle varying header widths without breaking the l
 - AND no labels MUST be truncated
 
 #### Scenario: Labels on narrow viewport
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::keeps an entry at its natural width on a narrow header and tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::hides no label behind a media query, so a narrow viewport only overflows
 - GIVEN the viewport is narrower than 768px
 - AND many apps are installed
 - WHEN the header renders with labels
@@ -294,6 +297,7 @@ The menu labels feature MUST handle varying header widths without breaking the l
 The menu labels and hide slogan features MUST be independently configurable and MUST NOT interfere with each other.
 
 #### Scenario: Both features enabled simultaneously
+@e2e exclude the two stylesheets are read, not a rendered login and header; vitest tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::hide-slogan touches only the guest footer, never the header menu and tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::show-menu-labels touches only the header menu and its popover, never the login footer
 - GIVEN hide slogan is enabled AND show menu labels is enabled
 - WHEN a user navigates from the login page to the dashboard
 - THEN the login page MUST have the slogan hidden
@@ -301,6 +305,7 @@ The menu labels and hide slogan features MUST be independently configurable and 
 - AND both features MUST function correctly together
 
 #### Scenario: Only menu labels enabled
+@e2e exclude the two stylesheets are read, not a rendered login and header; vitest tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::show-menu-labels touches only the header menu and its popover, never the login footer
 - GIVEN hide slogan is disabled AND show menu labels is enabled
 - WHEN the user is on the login page
 - THEN the slogan MUST be visible
