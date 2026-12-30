@@ -22,6 +22,7 @@ the `nldesign` design system with primary colour #1570EF, background colour #F9F
 logo, a dark logo and a favicon.
 
 #### Scenario: The manifest matches the file
+@e2e tests/e2e/spec-coverage/officeeu-token-set.spec.ts
 - GIVEN the shipped `officeeu` entry and `css/tokens/officeeu.css`
 - WHEN the primary and the background colour are compared
 - THEN the manifest's primary MUST equal `--nldesign-color-primary`
@@ -54,6 +55,7 @@ An administrator's stored choice MUST win.
 - THEN `header-workplace` MUST be among them with `header-dark` right after it
 
 #### Scenario: The tag line on the page
+@e2e tests/e2e/spec-coverage/officeeu-token-set.spec.ts
 - GIVEN an instance with the `officeeu` set active
 - WHEN a signed-in page is drawn
 - THEN the bar MUST be navy #020434 with white text on it
@@ -82,6 +84,7 @@ blue rail on its tint MUST reach 3:1 against their ground; the bright blue is ne
 - THEN it MUST equal the stated figure, rounded to two places
 
 #### Scenario: The selected entry on the page
+@e2e tests/e2e/spec-coverage/officeeu-token-set.spec.ts
 - GIVEN an instance with the `officeeu` set active
 - WHEN the Files navigation is drawn
 - THEN the entry you are on MUST carry its label on the blue tint, at least 4.5:1
@@ -142,6 +145,7 @@ Europe's, that use for Office EU's environments was confirmed by Ruben van der L
 2026, and whom to ask otherwise. The licence table in the docs MUST list the set.
 
 #### Scenario: The licence gate lists Office EU
+@e2e tests/e2e/spec-coverage/officeeu-token-set.spec.ts
 - GIVEN the admin theming page
 - WHEN the licence gate is drawn
 - THEN it MUST list `Office EU` as a restricted set
@@ -151,6 +155,7 @@ The set MUST name Montserrat first, and `css/fonts.css` and `css/systems/nldesig
 serve it in 400, 500, 600 and 700 from the app's own files under the SIL Open Font License.
 
 #### Scenario: The weights are served
+@e2e tests/e2e/spec-coverage/officeeu-token-set.spec.ts
 - GIVEN `css/fonts.css`
 - WHEN its Montserrat faces are read
 - THEN the weights MUST be 400, 500, 600 and 700 and each file MUST exist
