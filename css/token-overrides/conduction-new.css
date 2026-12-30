@@ -1081,10 +1081,27 @@
 
 :root body#body-login .login-form button[type='submit'] {
 	min-height: 48px;
+	/* board conduction/SignIn: 20px each side, 16px words at 500 */
+	padding-inline: 20px;
 	border-radius: 6px;
 	background: var(--c-blue-cobalt);
 	color: var(--c-white);
-	font-weight: 600;
+	font-size: 16px;
+	font-weight: 500;
+}
+
+/* The button's words sit in their own span, which Nextcloud sets bold. */
+:root body#body-login .login-form button[type='submit'] .button-vue__text {
+	font-size: 16px;
+	font-weight: 500;
+}
+
+/* The password toggle is the board's 40px square inside the 48px field. */
+:root body#body-login .login-form .input-field__trailing-button {
+	width: 40px !important;
+	min-width: 40px !important;
+	height: 40px !important;
+	min-height: 40px !important;
 }
 
 :root body#body-login .login-form button[type='submit']:hover {
@@ -1126,6 +1143,7 @@
 	min-height: 48px !important;
 	margin-block: 0 !important;
 	padding-top: 0 !important;
+	padding-inline: 20px !important;
 	border: 1px solid var(--c-cobalt-300) !important;
 	border-radius: 6px !important;
 	background: var(--c-white);
@@ -1138,7 +1156,7 @@
 	> .button-vue--vue-tertiary:not(#lost-password)
 	.button-vue__text {
 	font-size: 16px !important;
-	font-weight: 600 !important;
+	font-weight: 500 !important;
 	text-decoration: none !important;
 }
 
