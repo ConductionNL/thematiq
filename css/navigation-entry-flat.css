@@ -11,7 +11,8 @@
    What every flat set draws the same way is here once; a set keeps only what
    is its own (the entry's height, padding, colour and type) in its
    token-overrides file. The gap between icon and label is
-   --thematiq-nav-settings-gap (12px by default).
+   --thematiq-nav-settings-gap (12px by default) and its corners
+   --thematiq-nav-settings-radius (0, square, by default).
 
    An entry's label takes its weight from its link, so the weight a set gives
    the link (or the open entry) is the one the label shows. */
@@ -21,6 +22,14 @@
 	> :first-child {
 	margin: 0 !important;
 	padding: 0 !important;
+}
+
+:is(#content, #content-vue)
+	#app-navigation-vue
+	[data-testid='cn-nav-settings']
+	> :first-child
+	> .button-vue {
+	border-radius: var(--thematiq-nav-settings-radius, 0) !important;
 }
 
 :is(#content, #content-vue)

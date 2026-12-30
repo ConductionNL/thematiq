@@ -11,6 +11,7 @@ Under a design system built on Cunningham, a nextcloud-vue widget card on a dash
 title. The Nextcloud dashboard chrome and chromeless cards are unchanged.
 
 #### Scenario: A dashboard under the cunningham set
+@e2e exclude the rule is read from the stylesheet, not a rendered dashboard; vitest tests/vitest/cunninghamCardHeaderRule.spec.js::removes the header border of a widget card on a dashboard page
 
 - **GIVEN** a nextcloud-vue dashboard under the `cunningham` token set
 - **THEN** no card draws a line between its title and its content
