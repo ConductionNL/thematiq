@@ -158,17 +158,12 @@ class ScheduledCoreThemingSync {
 	 * @return array<int, string> The core settings written.
 	 */
 	private function applyParams(array $params): array {
-		if ($params === []
-			|| $this->themingService->validateColors(params: $params) !== null
-			|| $this->themingService->validateImagePaths(params: $params) !== null
-		) {
+		if ($this->isApplicable(params: $params) === false) {
 			return [];
 		}
 
 		$updatedImages = $this->themingService->applyImages(params: $params);
-		foreach ($updatedImages as $imageKey) {
-			$this->config->setAppValue(AppIdentity::APP_ID, SettingsController::SYNCED_IMAGE_PREFIX . $imageKey, (string)$params[$imageKey]);
-		}
+		$this->recordSyncedImages(params: $params, imageKeys: $updatedImages);
 
 		return array_merge(
 			$this->themingService->applyColors(params: $params),
@@ -177,6 +172,33 @@ class ScheduledCoreThemingSync {
 			$this->syncName(params: $params)
 		);
 	}//end applyParams()
+
+	/**
+	 * Whether a theming block is non-empty and its colours and image paths validate.
+	 *
+	 * @param array<string, string> $params The block.
+	 *
+	 * @return bool True when the block may be written into core theming.
+	 */
+	private function isApplicable(array $params): bool {
+		return $params !== []
+			&& $this->themingService->validateColors(params: $params) === null
+			&& $this->themingService->validateImagePaths(params: $params) === null;
+	}//end isApplicable()
+
+	/**
+	 * Remember which image values this app wrote, so a later set can give them back.
+	 *
+	 * @param array<string, string> $params    The block applied.
+	 * @param array<int, string>    $imageKeys The image keys core theming updated.
+	 *
+	 * @return void
+	 */
+	private function recordSyncedImages(array $params, array $imageKeys): void {
+		foreach ($imageKeys as $imageKey) {
+			$this->config->setAppValue(AppIdentity::APP_ID, SettingsController::SYNCED_IMAGE_PREFIX . $imageKey, (string)$params[$imageKey]);
+		}
+	}//end recordSyncedImages()
 
 	/**
 	 * Write the set's name into core theming and record it, or give back a name an earlier set wrote.
