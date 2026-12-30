@@ -48,7 +48,7 @@ async function start(fetchImpl) {
 	global.fetch = vi.fn(fetchImpl)
 	global.OC = { generateUrl: (path) => path, requestToken: 'token' }
 	global.t = (app, text, vars) =>
-		vars ? text.replace('{provider}', vars.provider) : text
+		vars ? text.replaceAll('{provider}', vars.provider) : text
 	delete window.ThematiqWhenShown
 	vi.resetModules()
 	await import('../../js/admin-header-search.js?t=' + Math.random())
@@ -101,7 +101,12 @@ describe('admin header search block', () => {
 		).toBe('One\nTwo')
 		expect(
 			document.getElementById('thematiq-header-search-provider').textContent,
-		).toBe('Questions are answered by OpenAI and LocalAI integration.')
+		).toBe(
+			'Answers are written by OpenAI and LocalAI integration from passages Context Chat finds in what each person can read. '
+				+ 'Questions and those passages leave this server only if that provider sends them elsewhere. '
+				+ 'Check where OpenAI and LocalAI integration processes data before you turn Ask AI on. '
+				+ "Follow-ups in the Assistant reach people's documents only when a Context Agent provider is installed.",
+		)
 	})
 
 	it('saves the switches and the non-empty lines of each language', async () => {

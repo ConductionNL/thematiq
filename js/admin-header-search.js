@@ -88,9 +88,13 @@
 				settings.suggestions.nl.join('\n')
 			document.getElementById('thematiq-header-search-provider').textContent =
 				settings.provider
-					? t('thematiq', 'Questions are answered by {provider}.', {
-							provider: settings.provider,
-						})
+					? t(
+							'thematiq',
+							"Answers are written by {provider} from passages Context Chat finds in what each person can read. Questions and those passages leave this server only if that provider sends them elsewhere. Check where {provider} processes data before you turn Ask AI on. Follow-ups in the Assistant reach people's documents only when a Context Agent provider is installed.",
+							{
+								provider: settings.provider,
+							},
+						)
 					: t('thematiq', 'No AI provider answers text questions yet.')
 		}
 
