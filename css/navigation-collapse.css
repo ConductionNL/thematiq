@@ -1,0 +1,60 @@
+/**
+ * Navigation collapse (openspec/changes/navigation-collapse).
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * Loaded with js/navigation-collapse.js. While the person's choice is on
+ * (`data-thematiq-nav-collapsed` on the root element) the navigation is a
+ * 68 px column of icons: the labels hide, the entries keep their names for
+ * assistive technology, and the pointer does not unfold the column.
+ */
+.thematiq-nav-collapse {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--default-clickable-area, 44px);
+	height: var(--default-clickable-area, 44px);
+	margin: 4px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--border-radius-element, 8px);
+	background: transparent;
+	color: var(--color-main-text);
+	cursor: pointer;
+}
+
+.thematiq-nav-collapse::before {
+	content: '';
+	width: 20px;
+	height: 20px;
+	background-color: currentcolor;
+	mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>') center / contain no-repeat;
+}
+
+.thematiq-nav-collapse:hover,
+.thematiq-nav-collapse:focus-visible {
+	background: var(--color-background-hover);
+}
+
+:root[data-thematiq-nav-collapsed='1'] {
+	--navigation-width: 68px;
+}
+
+:root[data-thematiq-nav-collapsed='1'] #app-navigation-vue:not(.app-navigation__content),
+:root[data-thematiq-nav-collapsed='1'] .app-navigation {
+	width: 68px !important;
+	min-width: 68px !important;
+	max-width: 68px !important;
+}
+
+:root[data-thematiq-nav-collapsed='1'] .app-navigation-entry__name,
+:root[data-thematiq-nav-collapsed='1'] .app-navigation-entry__counter-wrapper,
+:root[data-thematiq-nav-collapsed='1'] .app-navigation-entry__utils {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

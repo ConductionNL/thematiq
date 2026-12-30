@@ -1,6 +1,8 @@
 OC.L10N.register(
     "thematiq",
     {
+        "Collapse menu": "Menu inklappen",
+        "Expand menu": "Menu uitklappen",
         "Own sets and gallery": "Eigen sets en galerij",
         "Lettering and dark variant": "Letters en donkere variant",
         "Groups and apps": "Groepen en apps",
