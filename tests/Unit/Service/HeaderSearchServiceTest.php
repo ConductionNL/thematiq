@@ -21,9 +21,11 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
 use OCP\TaskProcessing\IManager;
+use OCP\TaskProcessing\IProvider;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use InvalidArgumentException;
 use RuntimeException;
 
 /**
@@ -98,6 +100,11 @@ class HeaderSearchServiceTest extends TestCase {
 		$config = $this->createStub(IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->values[$key] ?? $default)
+		);
+		$config->method('setAppValue')->willReturnCallback(
+			function (string $app, string $key, string $value): void {
+				$this->values[$key] = $value;
+			}
 		);
 		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('isEnabledForAnyone')->willReturn($assistant);
@@ -358,4 +365,79 @@ class HeaderSearchServiceTest extends TestCase {
 			}//end emitAssets()
 		};
 	}//end recordingService()
+
+	/**
+	 * Saving stores the switches as yes and no and the questions per language, trimmed and capped.
+	 *
+	 * @return void
+	 */
+	public function testSaveStoresTheSwitchesAndTheCleanQuestions(): void {
+		$this->taskTypes = ['context_chat:context_chat'];
+		$service = $this->service();
+
+		$saved = $service->save(
+			enabled: true,
+			ask: true,
+			suggestions: ['en' => [' Where is the budget? ', '', 7, str_repeat('a', 300)], 'fr' => ['ignored']],
+			adminId: 'admin',
+		);
+
+		$this->assertSame('yes', $this->values['header_search']);
+		$this->assertSame('yes', $this->values['header_search_ask']);
+		$this->assertTrue($saved['enabled']);
+		$this->assertTrue($saved['ask']);
+		$this->assertTrue($saved['askPossible']);
+		$this->assertSame('Where is the budget?', $saved['suggestions']['en'][0]);
+		$this->assertCount(2, $saved['suggestions']['en']);
+		$this->assertSame(200, mb_strlen($saved['suggestions']['en'][1]));
+		$this->assertSame([], $saved['suggestions']['nl']);
+		$this->assertStringNotContainsString('ignored', $this->values['header_search_suggestions']);
+	}//end testSaveStoresTheSwitchesAndTheCleanQuestions()
+
+	/**
+	 * Ask cannot be turned on without Context Chat: the save is refused and nothing is stored.
+	 *
+	 * @return void
+	 */
+	public function testSaveRefusesAskWithoutContextChat(): void {
+		$this->taskTypes = ['core:text2text'];
+		$service = $this->service();
+
+		try {
+			$service->save(enabled: true, ask: true, suggestions: [], adminId: 'admin');
+			$this->fail('turning Ask on without Context Chat must be refused');
+		} catch (InvalidArgumentException $error) {
+			$this->assertSame(HeaderSearchService::ERROR_ASK_UNAVAILABLE, $error->getCode());
+		}
+
+		$this->assertSame([], $this->values);
+	}//end testSaveRefusesAskWithoutContextChat()
+
+	/**
+	 * Turning only the panel on needs no AI provider, and the settings say Ask is not possible.
+	 *
+	 * @return void
+	 */
+	public function testThePanelCanBeOnWithoutAnyProvider(): void {
+		$service = $this->service();
+		$saved = $service->save(enabled: true, ask: false, suggestions: [], adminId: 'admin');
+
+		$this->assertSame('yes', $this->values['header_search']);
+		$this->assertSame('no', $this->values['header_search_ask']);
+		$this->assertFalse($saved['askPossible']);
+		$this->assertNull($saved['provider']);
+	}//end testThePanelCanBeOnWithoutAnyProvider()
+
+	/**
+	 * The settings name the provider that answers text tasks.
+	 *
+	 * @return void
+	 */
+	public function testTheSettingsNameTheTextProvider(): void {
+		$provider = $this->createStub(IProvider::class);
+		$provider->method('getName')->willReturn('OpenAI and LocalAI integration');
+		$this->taskProcessing->method('getPreferredProvider')->willReturn($provider);
+
+		$this->assertSame('OpenAI and LocalAI integration', $this->service()->settings(adminId: 'admin')['provider']);
+	}//end testTheSettingsNameTheTextProvider()
 }//end class

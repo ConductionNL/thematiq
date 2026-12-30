@@ -29,6 +29,7 @@ use OCP\L10N\IFactory;
 use OCP\Util;
 use OCP\TaskProcessing\IManager;
 use Psr\Log\LoggerInterface;
+use InvalidArgumentException;
 use Throwable;
 
 /**
@@ -296,6 +297,129 @@ class HeaderSearchService {
 		Util::addScript(application: AppIdentity::APP_ID, file: self::ASSET);
 		Util::addStyle(application: AppIdentity::APP_ID, file: self::ASSET);
 	}//end emitAssets()
+
+	/**
+	 * Error code: turning Ask AI on without Context Chat and a provider.
+	 *
+	 * @var int
+	 */
+	public const ERROR_ASK_UNAVAILABLE = 1;
+
+	/**
+	 * The longest suggested question an administrator may write.
+	 *
+	 * @var int
+	 */
+	public const MAX_QUESTION_LENGTH = 200;
+
+	/**
+	 * The settings as the administrator edits them in the "Search and Ask AI" block.
+	 *
+	 * @param string|null $adminId The administrator, whose task types decide whether Ask can be offered.
+	 *
+	 * @return array{enabled: bool, ask: bool, askPossible: bool, suggestions: array<string, list<string>>, provider: string|null} The settings.
+	 *
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 */
+	public function settings(?string $adminId): array {
+		return [
+			'enabled' => $this->enabled(),
+			'ask' => $this->switchIsOn(key: self::KEY_ASK),
+			'askPossible' => $this->taskTypeAvailable(taskType: self::ASK_TASK_TYPE, userId: $adminId),
+			'suggestions' => [
+				'en' => $this->writtenSuggestions(code: 'en'),
+				'nl' => $this->writtenSuggestions(code: 'nl'),
+			],
+			'provider' => $this->providerName(taskType: 'core:text2text'),
+		];
+	}//end settings()
+
+	/**
+	 * Save the switches and the suggested questions.
+	 *
+	 * @param bool $enabled Whether the search panel is on.
+	 * @param bool $ask Whether Ask AI is offered.
+	 * @param array<string, mixed> $suggestions The questions per language code (`en`, `nl`); other keys are dropped.
+	 * @param string|null $adminId The administrator, whose task types decide whether Ask can be offered.
+	 *
+	 * @return array{enabled: bool, ask: bool, askPossible: bool, suggestions: array<string, list<string>>, provider: string|null} The saved.
+	 *
+	 * @throws InvalidArgumentException With ERROR_ASK_UNAVAILABLE when Ask is turned on without Context Chat; nothing is saved.
+	 *
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) - the toggle values from the form.
+	 */
+	public function save(bool $enabled, bool $ask, array $suggestions, ?string $adminId): array {
+		if ($ask === true && $this->taskTypeAvailable(taskType: self::ASK_TASK_TYPE, userId: $adminId) === false) {
+			throw new InvalidArgumentException('Ask AI needs Context Chat and an AI provider', self::ERROR_ASK_UNAVAILABLE);
+		}
+
+		$clean = [];
+		foreach (['en', 'nl'] as $code) {
+			$clean[$code] = $this->cleanLines(lines: ($suggestions[$code] ?? []));
+		}
+
+		$this->config->setAppValue(AppIdentity::APP_ID, self::KEY_ENABLED, $this->yesNo(on: $enabled));
+		$this->config->setAppValue(AppIdentity::APP_ID, self::KEY_ASK, $this->yesNo(on: $ask));
+		$this->config->setAppValue(AppIdentity::APP_ID, self::KEY_SUGGESTIONS, json_encode($clean, (JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)));
+
+		return $this->settings(adminId: $adminId);
+	}//end save()
+
+	/**
+	 * The name of the provider that answers a task type, null when none or on error.
+	 *
+	 * @param string $taskType The task type id.
+	 *
+	 * @return string|null The provider's name.
+	 */
+	private function providerName(string $taskType): ?string {
+		try {
+			return $this->taskProcessing->getPreferredProvider($taskType)->getName();
+		} catch (Throwable) {
+			return null;
+		}
+	}//end providerName()
+
+	/**
+	 * The strings of a list, trimmed, without blanks, cut to the length and count limits.
+	 *
+	 * @param mixed $lines The submitted value.
+	 *
+	 * @return list<string> The clean lines.
+	 */
+	private function cleanLines(mixed $lines): array {
+		if (is_array($lines) === false) {
+			return [];
+		}
+
+		$clean = [];
+		foreach ($lines as $line) {
+			if (is_string($line) === true && trim($line) !== '') {
+				$clean[] = mb_substr(trim($line), 0, self::MAX_QUESTION_LENGTH);
+			}
+		}
+
+		return array_slice($clean, 0, self::MAX_SUGGESTIONS);
+	}//end cleanLines()
+
+	/**
+	 * The stored word of a switch.
+	 *
+	 * @param bool $on Whether the switch is on.
+	 *
+	 * @return string `yes` or `no`.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) - maps a switch to its stored word.
+	 */
+	private function yesNo(bool $on): string {
+		if ($on === true) {
+			return 'yes';
+		}
+
+		return 'no';
+	}//end yesNo()
 
 	/**
 	 * Whether an app config switch is on; off until the value is exactly `yes`.
