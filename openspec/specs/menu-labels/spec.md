@@ -36,6 +36,7 @@ the labels on MUST keep them on.
 - THEN the app value `menu.topBarTitles` MUST be false
 
 #### Scenario: Non-admin access denied
+@e2e exclude the refusal is Nextcloud's own admin-setting check, so the test pins the guard: tests/Unit/Controller/AppMenuSettingsControllerTest.php::testWhoMayCallWhat (phpunit: saveDefaults and resetDefaults carry AuthorizedAdminSetting and never NoAdminRequired)
 - GIVEN a signed-in user who is not an administrator
 - WHEN `POST /apps/thematiq/app-menu/defaults` is called with `{topBarTitles: true}`
 - THEN the request MUST be refused with 403
@@ -76,11 +77,13 @@ names itself (apps-menu-settings REQ-TQMT-006).
 - THEN `show-menu-labels` CSS MUST be loaded
 
 #### Scenario: Feature disabled skips CSS
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testMenuLabelsAreSkippedWhenTopBarTitlesIsOff (phpunit: the stylesheet is neither linked nor inlined)
 - GIVEN `topBarTitles` is off
 - WHEN the theme CSS is injected
 - THEN `show-menu-labels` CSS MUST NOT be loaded
 
 #### Scenario: CSS loading order relative to other conditionals
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testMenuLabelsLoadAfterHideSloganAndTheCustomOverridesFromTopBarTitles (phpunit: the order of the linked files)
 - GIVEN hide_slogan and `topBarTitles` are on and the menu style is classic
 - WHEN the CSS files are loaded
 - THEN hide-slogan MUST be loaded before show-menu-labels
@@ -112,6 +115,7 @@ When the feature is enabled, app menu icons MUST be hidden from both visual disp
 - AND this MUST apply to both built-in Nextcloud apps and third-party apps
 
 #### Scenario: Menu overflow icons preserved
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::never hides the overflow trigger or its dropdown
 - GIVEN the show-menu-labels CSS is loaded
 - AND there are more apps than fit in the header
 - WHEN the overflow/more menu button renders
