@@ -177,6 +177,9 @@ class SetupWizardListenerTest extends TestCase {
 	/**
 	 * Nothing for a non-admin, a delegated theming administrator (not in the admin group) or a guest.
 	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-other-users-never-see-it
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-a-delegated-theming-administrator-does-not-get-it
+	 *
 	 * @return void
 	 */
 	public function testNothingForANonAdminOrAGuest(): void {

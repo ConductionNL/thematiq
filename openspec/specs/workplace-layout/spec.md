@@ -46,21 +46,25 @@ person's user setting `thematiq/role_translations` (a JSON map of language code 
 page's language, or its base language, the bar MUST show that role instead.
 
 #### Scenario: The board's person
+@e2e tests/e2e/spec-coverage/workplace-header-user.spec.ts; also tests/vitest/headerUser.spec.js::'puts the initials, the name and the role first in the account menu, hidden from assistive technology' and tests/Unit/Service/HeaderUserServiceTest.php::testTheNameAndTheRoleAreHandedToTheScript (vitest, phpunit)
 - GIVEN Pieter Jansen, whose profile role is "Woo-coördinator"
 - WHEN a page renders with the workplace bar
 - THEN the bar MUST show "PJ", "Pieter Jansen" and "Woo-coördinator"
 
 #### Scenario: No role
+@e2e tests/e2e/spec-coverage/workplace-header-user.spec.ts; also tests/vitest/headerUser.spec.js::'shows the name alone when the profile names no role' and tests/Unit/Service/HeaderUserServiceTest.php::testWithoutARoleTheNameStandsAlone (vitest, phpunit)
 - GIVEN a person without a profile role
 - WHEN the bar renders
 - THEN it MUST show the initials and the name only
 
 #### Scenario: The role in the page's language
+@e2e tests/e2e/spec-coverage/workplace-header-user.spec.ts; also tests/Unit/Service/HeaderUserServiceTest.php::testTheRoleTranslationsNameTheRoleInThePagesLanguage (phpunit)
 - GIVEN Sanne Verhoeven, whose profile role is "Registratiemedewerker" and whose role translations are `{"en": "Registration officer"}`
 - WHEN a page renders with the workplace bar in English, and later in Dutch
 - THEN the bar MUST show "Registration officer" in English and "Registratiemedewerker" in Dutch
 
 #### Scenario: A long role
+@e2e tests/e2e/spec-coverage/workplace-header-user.spec.ts; also tests/vitest/headerUser.spec.js::"carries the full name and role as the menu button's title, for a label the sheet cuts at 150px" and tests/vitest/headerWorkplace.spec.js::'keeps the words of the person in a 150px column, the name and the role each ending in an ellipsis' (vitest)
 - GIVEN Ellen Vink, whose profile role is "Kantoor en personeelszaken", on a bar with six titled pins and the written button Nieuwe medewerker
 - WHEN the bar renders at 1440
 - THEN the label's words MUST be cut at 150px with an ellipsis, the search field MUST keep 160px and no pin MUST fold, and the menu button's title MUST read "Ellen Vink, Kantoor en personeelszaken"
@@ -502,6 +506,7 @@ MUST follow with the drag hint, the hint and, when Nextcloud shows a "more apps"
 `manage_label` linking to that tile's address, which then hides.
 
 #### Scenario: Zuiddrecht's apps menu
+@e2e exclude covered by tests/vitest/appMenu.spec.js::'puts the group apps first, shows nine and folds the rest', 'adds the description, hidden from assistive technology, and hands each icon to its circle' and 'turns the outlined tile into the footer link, with the hints' (vitest)
 - GIVEN the token set `zuiddrecht`, a signed-in administrator with more than nine apps and no stored order
 - WHEN the grid button opens the apps menu
 - THEN the eight apps of "Werk" MUST come first with their descriptions, then one other app
@@ -510,6 +515,7 @@ MUST follow with the drag hint, the hint and, when Nextcloud shows a "more apps"
 - AND the footer MUST end with "Apps beheren"
 
 #### Scenario: All apps unfolds the rest
+@e2e exclude covered by tests/vitest/appMenu.spec.js::'unfolds the rest under a line, and folds it again' (vitest)
 - GIVEN the open apps menu of the previous scenario
 - WHEN "All apps" is activated
 - THEN every app MUST show, the rest under a line
@@ -518,11 +524,13 @@ MUST follow with the drag hint, the hint and, when Nextcloud shows a "more apps"
 - THEN only the first nine MUST show
 
 #### Scenario: Nine apps or fewer
+@e2e exclude covered by tests/vitest/appMenu.spec.js::'draws no toggle with nine entries' (vitest)
 - GIVEN a user who sees nine apps
 - WHEN the apps menu opens
 - THEN every app MUST show and no "All apps" button MUST be drawn
 
 #### Scenario: The arrow keys follow the screen
+@e2e exclude covered by tests/vitest/appMenu.spec.js::'moves focus in screen order and skips the folded rest' (vitest)
 - GIVEN the open apps menu, focus on its first app
 - WHEN Arrow right, then End is pressed
 - THEN focus MUST move to the second app on screen, then to the last visible entry
@@ -653,6 +661,7 @@ loaded for one app can set another board's height on its own scope without `!imp
 - THEN the selected folder MUST be the accent on its tint, as in Files and dossiq
 
 #### Scenario: dossiq takes the shared rows
+@e2e exclude covered in part by tests/vitest/workplaceLayout.spec.js::draws 34px navigation rows and the 20px sidebar title, and leaves the legacy navigation alone (vitest: the shared rule gives every app-navigation entry the `--tq-row` height, 34px in the workplace sheet, and names no app). Not asserted: the rendered 34px row and 14px text on a dossiq page in the Zuiddrecht set, which need a browser.
 - GIVEN the Zuiddrecht set and a dossiq page
 - WHEN its navigation renders
 - THEN its entries MUST be 34 px high in 14 px text

@@ -97,12 +97,15 @@ final class AppMenuIconsTest extends TestCase {
 	 * An SVG with script, another image type, or more than 100 kB is refused; an id of another
 	 * shape reads nothing.
 	 *
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-an-svg-with-script-is-refused
+	 *
 	 * @return void
 	 */
 	public function testWhatMayNotRunOrIsTooLargeIsRefused(): void {
 		$icons = $this->icons();
 		$this->assertNull(actual: $icons->store(bytes: '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'));
 		$this->assertNull(actual: $icons->store(bytes: '<svg onload="alert(1)"></svg>'));
+		$this->assertNull(actual: $icons->store(bytes: '<svg xmlns="http://www.w3.org/2000/svg"><foreignObject><p>x</p></foreignObject></svg>'));
 		$this->assertNull(actual: $icons->store(bytes: "\xFF\xD8\xFF" . 'jpeg'));
 		$this->assertNull(actual: $icons->store(bytes: "\x89PNG\r\n\x1a\n" . str_repeat('x', AppMenuIcons::MAX_BYTES)));
 		$this->assertSame(expected: [], actual: $this->files);

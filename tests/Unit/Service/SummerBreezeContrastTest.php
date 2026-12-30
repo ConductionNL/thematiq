@@ -190,6 +190,46 @@ class SummerBreezeContrastTest extends TestCase {
 	}//end testBothDarkScopesRemapEveryColourToken()
 
 	/**
+	 * The focus outline is the opaque focus colour: 2px solid, at least 3:1 against the page in every mode,
+	 * with the translucent token kept as the halo around it.
+	 *
+	 * @param string $mode The mode: light, media or explicit.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-the-summer-breeze-focus-ring-reaches-31
+	 *
+	 * @return void
+	 */
+	#[DataProvider('modeProvider')]
+	public function testTheFocusRingReachesThreeToOneOnThePage(string $mode): void {
+		$contrast = new ContrastService();
+		$values = $this->values(mode: $mode);
+		$this->assertArrayHasKey(key: '--summer-color-focus-rgb', array: $values, message: $mode . ': no opaque focus colour');
+
+		$channels = array_map('intval', explode(',', $values['--summer-color-focus-rgb']));
+		$this->assertCount(expectedCount: 3, haystack: $channels);
+		$ring = sprintf('#%02x%02x%02x', $channels[0], $channels[1], $channels[2]);
+		$ratio = $contrast->measure(foreground: $ring, background: $values['--summer-color-background-plain']);
+
+		$this->assertNotNull(actual: $ratio, message: $mode . ': cannot measure ' . $ring);
+		$this->assertGreaterThanOrEqual(minimum: 3.0, actual: $ratio, message: sprintf('%s: focus ring %s on the page is %.2f:1', $mode, $ring, $ratio));
+	}//end testTheFocusRingReachesThreeToOneOnThePage()
+
+	/**
+	 * The stylesheet draws the ring as a 2px solid outline in the opaque colour and the halo in the translucent one.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-the-summer-breeze-focus-ring-reaches-31
+	 *
+	 * @return void
+	 */
+	public function testTheStylesheetDrawsTheOpaqueRingAndTheTranslucentHalo(): void {
+		$css = (string)file_get_contents(dirname(__DIR__, 3) . '/css/systems/summer-breeze/theme.css');
+
+		$this->assertStringContainsString(needle: '--summer-focus-ring-color: rgb(var(--summer-color-focus-rgb));', haystack: $css);
+		$this->assertStringContainsString(needle: 'outline: 2px solid var(--summer-focus-ring-color) !important;', haystack: $css);
+		$this->assertStringContainsString(needle: 'box-shadow: 0 0 0 6px var(--summer-color-focus) !important;', haystack: $css);
+	}//end testTheStylesheetDrawsTheOpaqueRingAndTheTranslucentHalo()
+
+	/**
 	 * The committed dark file was generated from the committed light file: its
 	 * header names the light file's sha256.
 	 *
