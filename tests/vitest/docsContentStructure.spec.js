@@ -76,7 +76,45 @@ describe('Requirement: Reference section with existing docs', () => {
 	})
 })
 
+describe('Requirement: Features overview section (token sets page)', () => {
+	it('Scenario: Token sets showcase page, every listed set names its organisation and a primary colour', () => {
+		const rows = read('features/token-sets.md')
+			.split('\n')
+			.filter((line) => /^\| \*\*/.test(line))
+			.map((line) => line.split('|').map((cell) => cell.trim()))
+
+		expect(rows.length).toBeGreaterThan(0)
+		for (const cells of rows) {
+			expect(cells[1], 'organisation').toMatch(/^\*\*[^*]+\*\*/)
+			expect(cells[2], cells[1]).toMatch(/^`#[0-9A-Fa-f]{6}`$/)
+		}
+		expect(read('features/token-sets.md')).toMatch(/\*\*\d+ token sets\*\*/)
+	})
+})
+
+describe('Requirement: Integration guide for app developers', () => {
+	it('Scenario: App developer reads integration guide, it covers variables, hardcoded colours, testing and the token namespace', () => {
+		const guide = read('features/app-compatibility.md')
+
+		expect(guide).toContain("### Use Nextcloud's CSS Variables")
+		expect(guide).toContain('var(--color-primary)')
+		expect(guide).toContain('### Avoid Hardcoded Colors')
+		expect(guide).toContain('## Testing Your App')
+		expect(guide).toContain('--nldesign-*')
+	})
+})
+
 describe('Requirement: Enhanced homepage feature cards', () => {
+	it('Scenario: Homepage documentation link, the Read the docs button opens the intro page, not the tokens reference', () => {
+		const home = fs.readFileSync(path.join(DOCS, 'src/pages/index.js'), 'utf8')
+		const link = /label: 'Read the docs', href: '([^']+)'/.exec(home)
+
+		expect(link).not.toBeNull()
+		expect(link[1]).toBe('/docs/')
+		expect(read('intro.md')).toMatch(/^slug: \/$/m)
+		expect(link[1]).not.toContain('reference')
+	})
+
 	it('Scenario: Visitor lands on homepage, six feature cards each carry a title and a description', () => {
 		const source = fs.readFileSync(path.join(DOCS, 'src/components/HomepageFeatures/index.js'), 'utf8')
 		const list = source.slice(source.indexOf('const FeatureList'), source.indexOf('function Feature'))
