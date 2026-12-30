@@ -41,12 +41,12 @@ final class CssInjectionBrandsTest extends TestCase {
 		$brand = ['tokenSet' => 'rijkshuisstijl'];
 		$layer = ['layer' => 'logo', 'kind' => 'img', 'css' => '.logo{}', 'id' => 'thematiq-logo'];
 
-		$appBrands = $this->createMock(AppBrandService::class);
+		$appBrands = $this->createMock(type: AppBrandService::class);
 		$appBrands->expects($this->once())->method('brandFor')->with(appId: 'files')->willReturn($brand);
 		$appBrands->expects($this->once())->method('logoLayer')
 			->with(brand: $brand, tokenSet: 'wanted-by-group', styleId: 'thematiq-logo')
 			->willReturn($layer);
-		$groups = $this->createMock(GroupThemingService::class);
+		$groups = $this->createMock(type: GroupThemingService::class);
 		$groups->expects($this->once())->method('resolveTokenSetForRequest')->with(appBrandSet: 'rijkshuisstijl')->willReturn('wanted-by-group');
 
 		$result = (new CssInjectionBrands(groupThemingService: $groups, appBrands: $appBrands))->forApp(appId: 'files', styleId: 'thematiq-logo');
@@ -60,10 +60,10 @@ final class CssInjectionBrandsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAppWithoutABrandResolvesWithNoBrandSet(): void {
-		$appBrands = $this->createMock(AppBrandService::class);
+		$appBrands = $this->createMock(type: AppBrandService::class);
 		$appBrands->expects($this->once())->method('brandFor')->with(appId: null)->willReturn(null);
 		$appBrands->expects($this->once())->method('logoLayer')->with(brand: null, tokenSet: 'default', styleId: 's')->willReturn(null);
-		$groups = $this->createMock(GroupThemingService::class);
+		$groups = $this->createMock(type: GroupThemingService::class);
 		$groups->expects($this->once())->method('resolveTokenSetForRequest')->with(appBrandSet: null)->willReturn('default');
 
 		$result = (new CssInjectionBrands(groupThemingService: $groups, appBrands: $appBrands))->forApp(appId: null, styleId: 's');
