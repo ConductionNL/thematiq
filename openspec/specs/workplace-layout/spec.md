@@ -1473,7 +1473,7 @@ keep the grid's list of apps.
 #### Scenario: Pin title per set
 @e2e exclude covered by tests/vitest/appMenuAppTitles.spec.js::names the launchpad pin and tile Vandaag and keeps every app in the grid (vitest, seen failing with app_titles ignored)
 
-- GIVEN the conduction token set pins launchpad in the header and names it "Vandaag" in `app_titles`
+- GIVEN a token set that pins launchpad in the header and names it "Vandaag" in `app_titles`
 - WHEN the header renders
 - THEN the pin reads "Vandaag" instead of "Launchpad"
 - AND the apps menu still lists every app
