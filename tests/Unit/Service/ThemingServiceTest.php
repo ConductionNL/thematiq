@@ -652,7 +652,7 @@ class ThemingServiceTest extends TestCase {
 	 * The background colour does not claim the mime slot when an image comes with it, and
 	 * applyImages() then writes the image's own detected mime type for the background slot.
 	 *
-	 * @spec openspec/specs/theming-sync/spec.md
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-background-image-applied
 	 *
 	 * @return void
 	 */

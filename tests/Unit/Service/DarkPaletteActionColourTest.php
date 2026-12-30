@@ -109,6 +109,8 @@ class DarkPaletteActionColourTest extends TestCase {
 	/**
 	 * An action colour its text reads on is kept as it is in dark, like a primary.
 	 *
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-a-green-main-button-with-white-text
+	 *
 	 * @return void
 	 */
 	public function testAReadableActionColourKeepsItsLightValue(): void {
@@ -126,6 +128,8 @@ class DarkPaletteActionColourTest extends TestCase {
 
 	/**
 	 * An action colour declared without a text gets the primary's text to start from, as the light stylesheet reads it.
+	 *
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-an-action-colour-without-a-text-of-its-own
 	 *
 	 * @return void
 	 */

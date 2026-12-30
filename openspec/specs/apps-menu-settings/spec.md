@@ -92,11 +92,13 @@ icon MUST be a PNG or an SVG without script, event handlers or foreign objects, 
 people with `Content-Security-Policy: default-src 'none'` and `X-Content-Type-Options: nosniff`.
 
 #### Scenario: An http address is refused
+@e2e exclude covered by tests/Unit/Controller/AppMenuSettingsControllerTest.php::testAPersonSavesOnlyTheirOwnKeys (phpunit)
 - GIVEN an external app with the address `http://intranet.example.org`
 - WHEN it is saved
 - THEN the answer MUST be 400 naming `externalApps`
 
 #### Scenario: An SVG with script is refused
+@e2e exclude covered by tests/Unit/Service/AppMenuIconsTest.php::testWhatMayNotRunOrIsTooLargeIsRefused (phpunit)
 - GIVEN an SVG icon with a script element
 - WHEN it is uploaded
 - THEN it MUST NOT be stored
@@ -127,6 +129,7 @@ no menu state and no script. An administrator MUST get one row with the gear at 
 menu, so the style can be set back; only the dialog's script and stylesheet load for that.
 
 #### Scenario: A person on the classic menu
+@e2e exclude covered by tests/Unit/Service/AppMenuServiceTest.php::testTheClassicStyleLeavesTheMenuAlone (phpunit: a person who is not an administrator gets no state, no script and no menu stylesheet; an administrator gets the script only)
 - GIVEN the administrator chose the classic menu for everyone
 - WHEN a person who is not an administrator opens a page
 - THEN the apps menu script and stylesheet MUST NOT load
@@ -165,6 +168,7 @@ on a failure the dialog MUST say so in an alert. Closing MUST give focus back to
 - THEN `POST /apps/thematiq/app-menu/settings` MUST carry `pinned`, `hidden` and `order` only
 
 #### Scenario: An external app needs an https address
+@e2e exclude covered by tests/vitest/menuSettingsDialog.spec.js::'adds an external app after checking its title and https address' (vitest)
 - GIVEN the Add external app dialog with the address `http://intranet.example.org`
 - WHEN Add is pressed
 - THEN the URL field MUST be marked invalid and the app MUST NOT be added
@@ -208,18 +212,21 @@ Boards: AppMenuQuickActions, AppMenuConfiguration, MlInbox, ClWeek, TbBoard.
 - AND the apps menu MUST show the Create row above its footer
 
 #### Scenario: Only the Create button
+@e2e exclude covered by tests/vitest/appMenuCreate.spec.js::'shares the Create actions with the row switched off, and draws no row' (vitest)
 - GIVEN `showCreateButton` is on and `showCreateRow` is off for Anna
 - WHEN Anna opens Files and then the apps menu
 - THEN "Quick add" MUST stand before the bell and list the Create actions
 - AND the apps menu MUST NOT show the Create row
 
 #### Scenario: Only the Create row
+@e2e exclude covered by tests/vitest/appMenuCreate.spec.js::'shares the Create actions for the row with the button switched off' (vitest)
 - GIVEN `showCreateButton` is off and `showCreateRow` is on for Anna
 - WHEN Anna opens Files and then the apps menu
 - THEN no Quick add button MUST be drawn
 - AND the apps menu MUST show the Create row above its footer
 
 #### Scenario: Neither
+@e2e exclude covered by tests/vitest/appMenuCreate.spec.js::'shares nothing, draws no row and asks nothing with both switched off' (vitest)
 - GIVEN `showCreateButton` and `showCreateRow` are off for Anna
 - WHEN Anna opens Files and then the apps menu
 - THEN no Quick add button MUST be drawn and the apps menu MUST NOT show the Create row
