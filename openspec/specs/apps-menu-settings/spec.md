@@ -127,6 +127,7 @@ no menu state and no script. An administrator MUST get one row with the gear at 
 menu, so the style can be set back; only the dialog's script and stylesheet load for that.
 
 #### Scenario: A person on the classic menu
+@e2e exclude covered by tests/Unit/Service/AppMenuServiceTest.php::testTheClassicStyleLeavesTheMenuAlone (phpunit: a person who is not an administrator gets no state, no script and no menu stylesheet; an administrator gets the script only)
 - GIVEN the administrator chose the classic menu for everyone
 - WHEN a person who is not an administrator opens a page
 - THEN the apps menu script and stylesheet MUST NOT load
