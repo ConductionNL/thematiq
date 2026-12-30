@@ -1241,8 +1241,7 @@
 	border: 2px solid var(--c-red-700);
 }
 
-:root body#body-login footer.guest-box,
-:root body#body-login footer.guest-box p.info {
+:root body#body-login footer.guest-box {
 	color: var(--c-cobalt-400);
 	font-size: 13px;
 }
@@ -1382,8 +1381,7 @@
 		0 24px 48px -16px rgb(10 23 47 / 45%) !important;
 }
 
-:root body#body-login:has(> #thematiq-login-hexwave) footer.guest-box,
-:root body#body-login:has(> #thematiq-login-hexwave) footer.guest-box p.info {
+:root body#body-login:has(> #thematiq-login-hexwave) footer.guest-box {
 	color: var(--c-cobalt-100);
 }
 

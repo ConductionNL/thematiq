@@ -292,8 +292,6 @@ class HeaderSearchService {
 	 * Load the panel's script and stylesheet.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) - \OCP\Util is the Nextcloud API for asset injection.
 	 */
 	protected function emitAssets(): void {
 		Util::addScript(application: AppIdentity::APP_ID, file: self::ASSET);
