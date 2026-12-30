@@ -68,7 +68,10 @@ describe('kvk detail header card', () => {
 			s.endsWith(`${HEADER} .cn-detail-page__title`),
 		)
 		expect(title['font-family']).toBe('var(--kvk-basis-heading-font-family)')
-		expect(title.color).toBe('var(--kvk-basis-heading-color)')
+		// The shared --thematiq-detail-title-colored rule paints the token.
+		expect(title['--thematiq-detail-title-color']).toBe(
+			'var(--kvk-basis-heading-color)',
+		)
 		expect(title['font-size']).toBe('30px')
 	})
 
@@ -82,18 +85,22 @@ describe('kvk detail header card', () => {
 	})
 
 	it('outranks the NL Design heading colour, which is !important', () => {
+		// kvk raises the flag; the shared rule it turns on is !important.
+		expect(kvk).toMatch(/--thematiq-detail-title-colored:\s*1;/)
 		let important = false
-		postcss.parse(kvk).walkRules((rule) => {
-			if (
-				rule.selector
-					.replace(/\s+/g, ' ')
-					.endsWith(`${HEADER} .cn-detail-page__title`)
-			) {
-				rule.walkDecls('color', (d) => {
-					important = d.important === true
-				})
-			}
-		})
+		postcss
+			.parse(read('scripts/mapping/component-scopes-tail.css'))
+			.walkRules((rule) => {
+				if (
+					rule.selector
+						.replace(/\s+/g, ' ')
+						.endsWith(`${HEADER} .cn-detail-page__title`)
+				) {
+					rule.walkDecls('color', (d) => {
+						important = d.important === true
+					})
+				}
+			})
 		expect(important).toBe(true)
 	})
 
