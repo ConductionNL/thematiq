@@ -215,6 +215,7 @@ The app MUST validate that a token set is valid (exists on filesystem, no path t
 Each token set CSS file MUST define organization-specific `--nldesign-*` variables on `:root`.
 
 #### Scenario: Complete token set
+@e2e exclude the stylesheets are read and compared, not rendered; vitest tests/vitest/completeTokenSet.spec.js::declares the primary colour itself, in the value the organisation uses and tests/vitest/completeTokenSet.spec.js::declares the text colour on the primary colour itself and tests/vitest/completeTokenSet.spec.js::sets no --nldesign-* variable that defaults.css does not define
 - GIVEN a token set like `rijkshuisstijl.css`
 - WHEN loaded after `defaults.css`
 - THEN it MUST override `--nldesign-color-primary` with the organization's primary color
@@ -1221,6 +1222,7 @@ colours MUST follow the set's dark heading colour. A list page title in the boar
 - THEN its font family MUST be `var(--nldesign-font-family)` with `!important`
 
 #### Scenario: Ciutadella has a fallback
+@e2e exclude the font stack is read from css/tokens/kvk.css; vitest tests/vitest/kvkHeadings.spec.js::names Ciutadella first with a shipped face behind it
 - GIVEN `css/tokens/kvk.css`
 - WHEN `--kvk-basis-heading-font-family` is read
 - THEN it MUST name Ciutadella first and a shipped face after it
