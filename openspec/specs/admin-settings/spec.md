@@ -15,6 +15,7 @@ Defines the admin settings panel for the NL Design app. The settings panel is lo
 The admin settings panel MUST be registered in the Nextcloud Theming section with a defined priority.
 
 #### Scenario: Settings panel appears in admin area
+@e2e exclude the section and the priority 50 are proven in phpunit, the rendered section heading is not; phpunit tests/Unit/Settings/AdminDelegationTest.php::testThePanelSitsInTheThemingSection
 - GIVEN the nldesign app is enabled
 - WHEN the admin navigates to Settings -> Administration -> Theming
 - THEN a "Thematiq" section MUST appear
