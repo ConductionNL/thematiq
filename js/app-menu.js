@@ -1360,6 +1360,12 @@
 			if (circle !== null && configured !== '') {
 				circle.style.setProperty('--thematiq-app-icon', configured)
 			}
+			// Nextcloud 35.0.4 paints the icon as a mask of its own, without the
+			// circle around an image.
+			var mask = tile.querySelector('.app-icon__img')
+			if (mask !== null && configured !== '') {
+				mask.style.setProperty('--app-icon-url', configured)
+			}
 			var description = spot && payoff ? text(spot.app, 'description') : ''
 			var drawn = tile.querySelector('.' + BLOCK + '__description')
 			if (!payoff && drawn !== null) {

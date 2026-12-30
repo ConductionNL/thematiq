@@ -376,10 +376,20 @@ describe('conduction-new bar details (Header board)', () => {
 		)
 	})
 
-	it('draws the app grid as the board hex cluster', () => {
+	it('keeps the shared nine blocks on the app grid and gives Launchpad the hexagons', () => {
 		const grid = declsFor(ends('.app-menu__waffle .dots-grid-icon'))
-		expect(grid['--tq-icon']).toContain('M12 1.5 15.5 3.5v4L12 9.5 8.5 7.5v-4Z')
+		expect(grid['--tq-icon']).toBeUndefined()
 		expect(grid.width).toBe('22px')
+		const menu = JSON.parse(read('token-sets.json')).find(
+			(set) => set.id === 'conduction-new',
+		).app_menu
+		expect(menu.app_icons.launchpad.path).toContain(
+			'M12 1.5 15.5 3.5v4L12 9.5 8.5 7.5v-4Z',
+		)
+		expect(menu.app_titles.integration_openproject).toEqual({
+			nl: 'Projecten',
+			en: 'Projects',
+		})
 	})
 
 	it('writes Nieuw on the coral button through the shared written-button rule', () => {
