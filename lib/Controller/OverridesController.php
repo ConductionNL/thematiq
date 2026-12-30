@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
 use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\CssInjectionService;
 use OCA\Thematiq\Service\CssUploadCheck;
@@ -34,7 +35,6 @@ use OCA\Thematiq\Service\OverridesThemingSync;
 use OCA\Thematiq\Service\OverridesWrites;
 use OCA\Thematiq\Service\TokenDescriptions;
 use OCA\Thematiq\Service\TokenRegistry;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -120,7 +120,7 @@ class OverridesController extends Controller {
 	 *
 	 * @spec openspec/specs/custom-css-overrides/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function getOverrides(): JSONResponse {
 		return new JSONResponse($this->overridesPayload(tokenSet: $this->requestedTokenSet()));
 	}//end getOverrides()
@@ -187,7 +187,7 @@ class OverridesController extends Controller {
 	 * @spec openspec/specs/custom-css-overrides/spec.md
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-complete-call-site-coverage
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function setOverrides(): JSONResponse {
 		$params = $this->request->getParams();
 
@@ -397,7 +397,7 @@ class OverridesController extends Controller {
 	 *
 	 * @spec openspec/specs/token-import-export/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function exportOverrides(): DataDownloadResponse {
 		$content = $this->writes->overridesService->getRawContent(tokenSet: $this->requestedTokenSet());
 
@@ -419,7 +419,7 @@ class OverridesController extends Controller {
 	 *
 	 * @spec openspec/specs/token-import-export/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function importOverrides(): JSONResponse {
 		$validationError = $this->validateUploadedFile();
 		if ($validationError !== null) {

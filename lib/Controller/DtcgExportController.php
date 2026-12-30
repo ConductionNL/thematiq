@@ -24,13 +24,13 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
 use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\DtcgExportTools;
 use OCA\Thematiq\Service\FigmaTokenWriter;
 use OCA\Thematiq\Service\RuntimeFile\SetFileReader;
 use OCA\Thematiq\Service\TokenSetDownload;
 use OCA\Thematiq\Service\TokenSetFileLocation;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
@@ -71,7 +71,7 @@ class DtcgExportController extends Controller {
 	 *
 	 * @spec openspec/specs/token-set-dtcg-export/spec.md#requirement-any-token-set-can-be-downloaded-as-a-dtcg-document
 	 */
-	#[AuthorizedAdminSetting(settings: Admin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSetting::CLASS_NAME)]
 	public function export(string $id): JSONResponse {
 		if ($this->location->knows(id: $id) === false) {
 			return new JSONResponse(['error' => $this->tools->l->t('Token set not found.')], 404);
