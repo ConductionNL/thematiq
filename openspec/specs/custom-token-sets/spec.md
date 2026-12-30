@@ -13,6 +13,7 @@ Admins upload, validate, manage, and activate their own organization token sets 
 The admin settings panel MUST provide an upload control that accepts a CSS file containing `--nldesign-*` custom property declarations and stores it as a new token set with id `custom-{slug}`, where the slug is derived from the admin-supplied display name (`[a-z0-9-]`, max 64 chars).
 
 #### Scenario: Admin uploads a valid CSS token set
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetControllerTest.php::testAValidCssUploadIsStoredUnderTheSlugOfItsNameAndListed (phpunit)
 - GIVEN an admin on the NL Design settings panel
 - AND a file `huisstijl.css` containing `:root { --nldesign-color-primary: #007bc7; --nldesign-color-primary-text: #ffffff; }`
 - WHEN the admin uploads it with display name "Gemeente Voorbeeld"
@@ -84,6 +85,7 @@ though it is reported as skipped. Judging only the accepted set would leave its 
 - AND the served CSS MUST NOT contain the comment or anything hidden inside it
 
 #### Scenario: A dangerous construct that survives normalisation is a hard 422
+@e2e exclude covered by tests/Unit/Service/CustomTokenSetValidatorTest.php::testADangerousValueIsAHardFailureNamingItsProperty and tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAForbiddenValueUnderANameTheValidatorSkipsIsRefused (phpunit)
 
 - GIVEN a CSS upload declaring `--utrecht-colorPrimary: expression(alert(1))`
 - AND that name is kept verbatim by the converter but skipped by the whitelist
@@ -102,6 +104,7 @@ though it is reported as skipped. Judging only the accepted set would leave its 
   `CustomTokenSetController::upload()`; there is no separate JSON mapping entry point
 
 #### Scenario: Legitimate values with no injection characters still succeed
+@e2e exclude covered by tests/Unit/Service/CustomTokenSetValidatorTest.php::testLegitimateValuesStillPassTheGate and tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAWellFormedComponentTokenStillStores (phpunit)
 
 - GIVEN a CSS upload with `--nldesign-color-primary: #154273`
 - WHEN the admin uploads it
@@ -513,6 +516,7 @@ to a token set before validation and storage. It MUST NOT require the admin to p
 `--nldesign-*` CSS.
 
 #### Scenario: A design system's built CSS becomes a selectable token set
+@e2e exclude covered by tests/Unit/Service/BuiltThemeBecomesSelectableTokenSetTest.php::testTheConvertedFileDeclaresTheSemanticTokens and tests/Unit/Service/BuiltThemeBecomesSelectableTokenSetTest.php::testTheConvertedFilePassesTheValidator (phpunit)
 - GIVEN an admin picks a `design-tokens.css` whose declarations sit in a `.{prefix}-theme` block
 - AND enters the name "OpenWOO"
 - WHEN the upload is submitted

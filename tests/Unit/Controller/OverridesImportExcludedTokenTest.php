@@ -71,7 +71,7 @@ class OverridesImportExcludedTokenTest extends TestCase {
 		$this->upload = (string)tempnam(sys_get_temp_dir(), 'overrides');
 		file_put_contents($this->upload, $css);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getUploadedFile')->willReturn(
 			['tmp_name' => $this->upload, 'name' => 'overrides.css', 'size' => strlen($css)]
 		);
@@ -80,7 +80,7 @@ class OverridesImportExcludedTokenTest extends TestCase {
 		);
 
 		$written = [];
-		$overrides = $this->createMock(originalClassName: CustomOverridesService::class);
+		$overrides = $this->createMock(type: CustomOverridesService::class);
 		$overrides->method('write')->willReturnCallback(
 			static function (array $tokens, ?string $tokenSet = null) use (&$written): void {
 				$written = $tokens;
@@ -93,11 +93,11 @@ class OverridesImportExcludedTokenTest extends TestCase {
 			writes: new OverridesWrites(
 				overridesService: $overrides,
 				cssParser: new CssParserService(),
-				auditService: $this->createMock(originalClassName: ThemingAuditService::class)
+				auditService: $this->createMock(type: ThemingAuditService::class)
 			),
 			themingSync: new OverridesThemingSync(
-				config: $this->createMock(originalClassName: IConfig::class),
-				themingService: $this->createMock(originalClassName: ThemingService::class)
+				config: $this->createMock(type: IConfig::class),
+				themingService: $this->createMock(type: ThemingService::class)
 			)
 		);
 		$response = $controller->importOverrides();
