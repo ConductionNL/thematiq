@@ -123,6 +123,18 @@ describe('conduction-new sign-in', () => {
 		expect(toggle.width).toBe('40px')
 	})
 
+	it('shows the arrow after the Inloggen words, 20px', () => {
+		const icon = declsFor((s) =>
+			s.endsWith("button[type='submit'] .button-vue__icon"),
+		)
+		expect(icon.display).toBe('inline-flex')
+		expect(icon.order).toBe('1')
+		const svg = declsFor((s) =>
+			s.endsWith("button[type='submit'] .button-vue__icon svg"),
+		)
+		expect(svg.width).toBe('20px')
+	})
+
 	it('draws the error banner with a straight 3px red-700 rail', () => {
 		const d = declsFor((s) => s.endsWith('.login-form .warning'))
 		expect(d['border-inline-start']).toBe('3px solid var(--c-red-700)')

@@ -468,5 +468,15 @@
 		"selector": ":root body#body-login .login-form button[type='submit'] .button-vue__text",
 		"set": "conduction-new",
 		"reason": "Board conduction/SignIn draws the Inloggen words at 16px and weight 500. Nextcloud sets the button's words in their own span at 15px bold, so the weight on the button alone does not reach them; the sign-in button's type and weight are this set's brand, not a shared look (thematiq#4061)."
+	},
+	{
+		"selector": ":root body#body-login .guest-box.login-box[data-thematiq-login-intro]:not(#header) .login-form button[type='submit'] .button-vue__icon",
+		"set": "conduction-new",
+		"reason": "Board conduction/SignIn draws a 20px arrow after the Inloggen words. The shared login sheet hides Nextcloud's arrow for every set, and only this set's board shows it, so the rule that brings it back belongs to this set (thematiq#4061)."
+	},
+	{
+		"selector": ":root body#body-login .guest-box.login-box[data-thematiq-login-intro]:not(#header) .login-form button[type='submit'] .button-vue__icon svg",
+		"set": "conduction-new",
+		"reason": "Board conduction/SignIn draws a 20px arrow after the Inloggen words. The shared login sheet hides Nextcloud's arrow for every set, and only this set's board shows it, so the rule that brings it back belongs to this set (thematiq#4061)."
 	}
 ]

@@ -1096,6 +1096,32 @@
 	font-weight: 500;
 }
 
+/* Board conduction/SignIn draws the Inloggen button with a 20px arrow after
+   its words. The shared login sheet hides Nextcloud's own arrow for every
+   set (css/workplace-login.css); this set shows it again, after the words. */
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-form
+	button[type='submit']
+	.button-vue__icon {
+	display: inline-flex !important;
+	order: 1;
+	width: 20px;
+	height: 20px;
+}
+
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-form
+	button[type='submit']
+	.button-vue__icon
+	svg {
+	width: 20px;
+	height: 20px;
+}
+
 /* The password toggle is the board's 40px square inside the 48px field. */
 :root body#body-login .login-form .input-field__trailing-button {
 	width: 40px !important;

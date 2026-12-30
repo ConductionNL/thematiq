@@ -37,10 +37,10 @@ Under conduction-new the show/hide button of the password field MUST have the ac
 - THEN the button is named "Toon wachtwoord", then "Verberg wachtwoord", then "Toon wachtwoord" again
 
 ### Requirement: The Inloggen button and the password toggle follow the board
-Under conduction-new the sign-in button MUST have 20px of space each side and its words in 16px at weight 500, and the password field's show/hide button MUST be a 40px square inside the 48px field, as board conduction/SignIn draws them.
+Under conduction-new the sign-in button MUST have 20px of space each side and its words in 16px at weight 500, and the password field's show/hide button MUST be a 40px square inside the 48px field, as board conduction/SignIn draws them. The sign-in button MUST show a 20px arrow after its words.
 
 #### Scenario: Measuring the staff sign-in against the board
-@e2e exclude covered by tests/vitest/conductionNewSignIn.spec.js::draws the Inloggen button with 20px sides and 16px words at 500, and a 40px password toggle (vitest)
+@e2e exclude covered by tests/vitest/conductionNewSignIn.spec.js::draws the Inloggen button with 20px sides and 16px words at 500, and a 40px password toggle and tests/vitest/conductionNewSignIn.spec.js::shows the arrow after the Inloggen words, 20px (vitest)
 - GIVEN the conduction-new set in Dutch
 - WHEN the login page at 1440px is measured against board conduction/SignIn
 - THEN the Inloggen button, the device button and the password toggle report no padding, font or size flag
