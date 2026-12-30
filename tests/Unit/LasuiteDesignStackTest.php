@@ -881,6 +881,6 @@ class LasuiteDesignStackTest extends TestCase {
 			);
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $fontRules, message: 'The element overrides set the La Suite font somewhere.');
+		$this->assertGreaterThan(minimum: 0, actual: $fontRules, message: 'The element overrides set the La Suite font somewhere.');
 	}//end testElementOverridesLeaveIconFontsTheirOwnFace()
 }//end class

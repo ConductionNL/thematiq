@@ -34,8 +34,8 @@ class ConfigBundleCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCommandKeepsTheServicesItWasBuiltWith(): void {
-		$service = $this->createMock(originalClassName: ConfigBundleServiceInterface::class);
-		$packages = $this->createMock(originalClassName: BrandingPackageService::class);
+		$service = $this->createMock(type: ConfigBundleServiceInterface::class);
+		$packages = $this->createMock(type: BrandingPackageService::class);
 
 		$command = new class ($service, $packages) extends ConfigBundleCommand {
 

@@ -61,6 +61,7 @@ const doc = new JSDOM(`<body>
 	<textarea id="area-inside" class="textarea__input"></textarea>
 	<textarea id="area-outside" class="textarea__input textarea__input--label-outside"></textarea>
 	<input id="plain">
+	<div class="select"><div class="input-field"><input id="select-inside" class="input-field__input vs__search"></div></div>
 </body>`).window.document
 
 describe.each([
@@ -107,6 +108,15 @@ describe.each([
 			expect(opaqueOn(id), id).toBe(true)
 			doc.getElementById(id).blur()
 		}
+	})
+
+	it('hides the placeholder of a labelled NcSelect at rest and shows it on focus', () => {
+		// NcSelect draws its search field as an NcInputField with the label inside.
+		expect(opaqueOn('select-inside')).toBe(false)
+		doc.getElementById('select-inside').focus()
+		expect(opaqueOn('select-inside')).toBe(true)
+		doc.getElementById('select-inside').blur()
+		expect(opaqueOn('select-inside')).toBe(false)
 	})
 
 	it("draws every placeholder in the theme's placeholder colour", () => {

@@ -101,6 +101,6 @@ class ShippedThemingMetadataTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $checked);
+		$this->assertGreaterThan(minimum: 0, actual: $checked);
 	}//end testEveryShippedImagePathIsInItsDirectoryAndExists()
 }//end class
