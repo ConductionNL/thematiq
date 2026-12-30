@@ -2639,7 +2639,20 @@ OC.L10N.register(
         "Not resolved": "Not resolved",
         "Not resolved, refers to {token}": "Not resolved, refers to {token}",
         "Builds on": "Builds on",
-        "A custom token set named \"%s\" already exists. Delete or rename it first.": "A custom token set named \"%s\" already exists. Delete or rename it first."
+        "A custom token set named \"%s\" already exists. Delete or rename it first.": "A custom token set named \"%s\" already exists. Delete or rename it first.",
+        "Search and Ask AI": "Search and Ask AI",
+        "Use the search panel in the top bar": "Use the search panel in the top bar",
+        "Offer Ask AI": "Offer Ask AI",
+        "Suggested questions in English, one per line": "Suggested questions in English, one per line",
+        "Suggested questions in Dutch, one per line": "Suggested questions in Dutch, one per line",
+        "Leave a language empty to show the default questions.": "Leave a language empty to show the default questions.",
+        "Save search settings": "Save search settings",
+        "Install Context Chat and an AI provider to offer Ask AI.": "Install Context Chat and an AI provider to offer Ask AI.",
+        "No AI provider answers text questions yet.": "No AI provider answers text questions yet.",
+        "Questions are answered by {provider}.": "Questions are answered by {provider}.",
+        "Search settings saved.": "Search settings saved.",
+        "The search settings could not be loaded.": "The search settings could not be loaded.",
+        "The search settings could not be saved.": "The search settings could not be saved."
     },
     "nplurals=2; plural=(n != 1);"
 )

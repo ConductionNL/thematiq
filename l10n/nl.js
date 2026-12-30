@@ -2635,7 +2635,20 @@ OC.L10N.register(
         "{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}": "{passed} van {measured} gemeten paren voldoen, {unmeasured} niet gemeten, tokenset {name}",
         "Not resolved": "Niet herleid",
         "Not resolved, refers to {token}": "Niet herleid, verwijst naar {token}",
-        "A custom token set named \"%s\" already exists. Delete or rename it first.": "Er bestaat al een eigen tokenset met de naam \"%s\". Verwijder of hernoem die eerst."
+        "A custom token set named \"%s\" already exists. Delete or rename it first.": "Er bestaat al een eigen tokenset met de naam \"%s\". Verwijder of hernoem die eerst.",
+        "Search and Ask AI": "Zoeken en Vraag het de AI",
+        "Use the search panel in the top bar": "Gebruik het zoekpaneel in de bovenbalk",
+        "Offer Ask AI": "Bied Vraag het de AI aan",
+        "Suggested questions in English, one per line": "Voorgestelde vragen in het Engels, één per regel",
+        "Suggested questions in Dutch, one per line": "Voorgestelde vragen in het Nederlands, één per regel",
+        "Leave a language empty to show the default questions.": "Laat een taal leeg om de standaardvragen te tonen.",
+        "Save search settings": "Zoekinstellingen opslaan",
+        "Install Context Chat and an AI provider to offer Ask AI.": "Installeer Context Chat en een AI-aanbieder om Vraag het de AI aan te bieden.",
+        "No AI provider answers text questions yet.": "Nog geen AI-aanbieder beantwoordt tekstvragen.",
+        "Questions are answered by {provider}.": "Vragen worden beantwoord door {provider}.",
+        "Search settings saved.": "Zoekinstellingen opgeslagen.",
+        "The search settings could not be loaded.": "De zoekinstellingen konden niet worden geladen.",
+        "The search settings could not be saved.": "De zoekinstellingen konden niet worden opgeslagen."
     },
     "nplurals=2; plural=(n != 1);"
 )
