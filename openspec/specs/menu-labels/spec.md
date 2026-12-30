@@ -43,20 +43,20 @@ the labels on MUST keep them on.
 - AND the app value `menu.topBarTitles` MUST NOT change
 
 #### Scenario: Default value when not configured
-@e2e exclude a browser cannot remove a stored app value; proven by tests/Unit/Service/AppMenuSettingsTest.php (testTopBarTitlesShipOff)
+@e2e exclude a browser cannot remove a stored app value; proven by tests/Unit/Service/AppMenuSettingsTest.php (testTitlesAndTopBarTitlesAreTheAdministratorsSwitches)
 - GIVEN neither `menu.topBarTitles` nor `show_menu_labels` is stored
 - WHEN the setting is read
 - THEN `topBarTitles` MUST be false
 - AND menu icons MUST be displayed normally (Nextcloud default behaviour)
 
 #### Scenario: Setting persists across restarts
-@e2e exclude a server restart cannot be driven from a browser; the value is an app value, proven by tests/Unit/Service/AppMenuSettingsTest.php (testTopBarTitlesIsStoredForEveryone)
+@e2e exclude a server restart cannot be driven from a browser; the value is an app value, proven by tests/Unit/Service/AppMenuSettingsTest.php (tests/Unit/Controller/AppMenuSettingsControllerTest.php testTheAdministratorStoresTheTopBarTitlesSwitchOnAndOff)
 - GIVEN the administrator switched titles in the top bar on
 - WHEN the Nextcloud server restarts
 - THEN `menu.topBarTitles` MUST still be true
 
 #### Scenario: The former value moves once
-@e2e exclude a repair step on upgrade; proven by tests/Unit/Repair/MigrateMenuLabelsToTopBarTitlesTest.php (testTheFormerValueMovesOnceAndIsRemoved)
+@e2e exclude a repair step on upgrade; proven by tests/Unit/Repair/MigrateMenuLabelsToTopBarTitlesTest.php (testTheOlderValueMovesOnceAndGoes)
 - GIVEN the app value `show_menu_labels` is `'1'` and no `menu.topBarTitles` is stored
 - WHEN the repair step runs
 - THEN `menu.topBarTitles` MUST be true
