@@ -103,6 +103,17 @@ missed. Nothing MUST be asked for anyone else.
 - THEN Mail MUST be pinned
 - AND it MUST be sent once OpenProject answers again
 
+### Requirement: The bar in OpenProject shows the person's name here
+For a person who connected their account in the OpenProject integration, the display name in Nextcloud MUST be sent to
+`/api/v3/thematiq_bar` when the bar there shows another one, also when the administrator fixed the pins. It MUST NOT be
+sent to an OpenProject whose answer has no `name`. The name goes one way: nothing MUST change here.
+
+#### Scenario: The name of a person
+@e2e exclude covered by tests/Unit/Service/AppMenuSharedPinsTest.php::testTheNameGoesAlongOnceAndOnlyToABarThatKnowsIt (phpunit)
+- GIVEN Anna de Vries, whose bar in OpenProject has no name yet
+- WHEN she opens a page
+- THEN the name MUST be sent once
+
 ### Requirement: A link tile can be pinned
 A pinned key that is neither a navigation entry nor an external app MUST be drawn as a pin when the menu's groups
 hold an app with that id and a local `href` that passes the link-tile address rule.
