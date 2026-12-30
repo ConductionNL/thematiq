@@ -50,12 +50,11 @@ describe('login title colour', () => {
 	it.each(SETS)('%s sets the flag and the colour token, not its own rule', (set) => {
 		const file = `css/token-overrides/${set}.css`
 		expect(titleColors(file)).toEqual([])
-		const tokens = rootTokens(file)
-		expect(tokens['--thematiq-login-title-colored']).toBe('1')
-		expect(tokens['--thematiq-login-title-color']).toBeTruthy()
+		expect(rootTokens(file)['--thematiq-login-title-colored']).toBe('1')
+		expect(read(file)).toMatch(/intro__title \{[^}]*--thematiq-login-title-color:/)
 	})
 
 	it('officeeu keeps its dark title colour as a token', () => {
-		expect(read('css/token-overrides/officeeu.css')).toMatch(/prefers-color-scheme: dark\)[\s\S]*?--thematiq-login-title-color: #cbcdfd/)
+		expect(read('css/token-overrides/officeeu.css')).toMatch(/prefers-color-scheme: dark\)[\s\S]*?intro__title \{\s*--thematiq-login-title-color: #cbcdfd/)
 	})
 })

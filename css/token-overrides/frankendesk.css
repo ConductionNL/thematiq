@@ -141,7 +141,6 @@
 :root {
 	/* Brand: the login title in the workplace ink (--thematiq-login-title-colored). */
 	--thematiq-login-title-colored: 1;
-	--thematiq-login-title-color: var(--frankendesk-workplace-ink);
 
 	--thematiq-search-square: 1;
 	/* The widget title row of board LpToday: 18px under the card's top line,
@@ -474,6 +473,8 @@
 :root body#body-login .guest-box .thematiq-login-intro__title {
 	--thematiq-login-title-font-weight: 600;
 	--thematiq-login-title-letter-spacing: -0.01em;
+	/* Declared here, not on :root, so the ink resolves on the title in dark mode too. */
+	--thematiq-login-title-color: var(--frankendesk-workplace-ink);
 }
 
 :root body#body-login .thematiq-login-intro__subtitle,

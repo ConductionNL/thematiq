@@ -1551,7 +1551,6 @@ body#body-login .input-field__input:focus-visible,
 :root {
 	/* Brand: the login title in navy (--thematiq-login-title-colored). */
 	--thematiq-login-title-colored: 1;
-	--thematiq-login-title-color: var(--officeeu-color-navy);
 
 	--brand-motion: on;
 	--brand-motion-kind: label;
@@ -1803,6 +1802,7 @@ body#body-login .input-field__input:focus-visible,
 	--thematiq-login-title-font-size: 24px;
 	--thematiq-login-title-font-weight: 600;
 	--thematiq-login-title-line-height: 32px;
+	--thematiq-login-title-color: var(--officeeu-color-navy);
 }
 
 :root body#body-login .thematiq-login-intro__subtitle {
@@ -1873,7 +1873,7 @@ body#body-login .input-field__input:focus-visible,
 }
 
 @media (prefers-color-scheme: dark) {
-	:root {
+	:root body#body-login .guest-box .thematiq-login-intro__title {
 		--thematiq-login-title-color: #cbcdfd;
 	}
 
