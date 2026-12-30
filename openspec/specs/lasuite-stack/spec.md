@@ -26,6 +26,8 @@ visual seam against the surrounding La Suite apps.
   (fonts → defaults → brand-override → bridge → element-overrides)
 - AND `tokens/lasuite` MUST load after them, followed by `custom-overrides` (standard layering)
 
+@e2e exclude covered in part by tests/Unit/LasuiteDesignStackTest.php::testLasuiteDesignSystemResolvesFiveStylesheetsInOrder and ::testDeclaredStylesheetsHaveBackingFiles (phpunit: DesignSystemService resolves the five stylesheets in the declared order, each backed by a file). That injectThemeCSS hands them to addStyle in that order, with tokens/lasuite and custom-overrides after them, is not asserted
+
 #### Scenario: Deactivating lasuite leaves no residue
 
 - GIVEN the admin switches from the `lasuite` set to any other set
@@ -58,6 +60,8 @@ activation is what is forbidden.
 - THEN text MUST render in the bundled Inter
 - AND no HTTP request for any Marianne resource MUST occur (the gated `marianne.css` is not
   emitted)
+
+@e2e exclude covered by tests/Unit/LasuiteDesignStackTest.php::testFontsDirectoryCarriesOflLicenceAndExpectedWeights, ::testMarianneAssetsAreScopedToTheGatedDirectoryAndStylesheet, ::testNoUrlSourceForMarianneOutsideTheGatedStylesheet and ::testFontsLayerNeverUrlSourcesMarianne (phpunit)
 
 #### Scenario: Marianne renders when the gate is on
 
@@ -98,6 +102,8 @@ generation, naming, aliases, and drift live in the lasuite-parity spec.
 - THEN it MUST equal `#0659C5` (published Cunningham blue base)
 - AND the deployed violet `#4844AD` MUST come only from the `brand-override` layer, not this file
 
+@e2e exclude covered by tests/Unit/LasuiteDesignStackTest.php::testGeneratedDefaultsDefineTheBlueBaseNotTheViolet and ::testBrandOverrideIsGeneratedAndResolvesViolet (phpunit)
+
 #### Scenario: Attribution and generation present
 @e2e exclude A file header, no page involved: PHPUnit tests/Unit/LasuiteDesignStackTest.php (testGeneratedDefaultsCarryProvenanceHeader) and vitest tests/vitest/generateLasuiteTokens.spec.js (records the source package, version and token count; is deterministic)
 
@@ -126,6 +132,8 @@ MUST NOT be overridden (REQ-CSS-007 dark-mode compatibility); no circular `var()
 - THEN it MUST resolve to `#4844AD` via `--nldesign-color-primary` ← `--lasuite-color-brand-650`
 - AND `--color-primary-text` MUST resolve to a value with ≥ 4.5:1 contrast against it
 
+@e2e exclude covered by tests/Unit/LasuiteDesignStackTest.php::testBridgeDerivesColorPrimaryFromBrand650, ::testBrandOverrideIsGeneratedAndResolvesViolet and ::testBrandPrimaryTextContrastMeetsAa (phpunit)
+
 #### Scenario: Dark-compatibility variables untouched
 
 - GIVEN the bridge layer is loaded
@@ -133,6 +141,8 @@ MUST NOT be overridden (REQ-CSS-007 dark-mode compatibility); no circular `var()
 - THEN `--color-main-background` and both `--background-invert-if-*` variables MUST carry
   Nextcloud's own dark values (the bridge declares none of them)
 - AND no unreadable surface MUST result
+
+@e2e exclude covered by tests/Unit/LasuiteDesignStackTest.php::testBridgeNeverSetsDarkModeCompatibilityVariables and ::testBridgeDocumentsDarkModeCompatVariablesWithAReason (phpunit)
 
 ### Requirement: La Suite Element Overrides Layer
 
@@ -166,6 +176,8 @@ are Nextcloud component metrics and information architecture, not design-system 
 - GIVEN the element-overrides layer applies the Inter-based stack
 - WHEN a Material Design Icons glyph or code-editor monospace block renders
 - THEN its own font-family MUST be preserved (no universal `!important` font rule exists)
+
+@e2e exclude covered by tests/Unit/LasuiteDesignStackTest.php::testElementOverridesLeaveIconFontsTheirOwnFace (phpunit: no rule of element-overrides.css that sets the font has a universal selector or an !important font-family)
 
 #### Scenario: Header sits flush against content with no visible chrome
 

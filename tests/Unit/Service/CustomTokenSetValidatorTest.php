@@ -377,4 +377,68 @@ class CustomTokenSetValidatorTest extends TestCase {
 			$this->assertNull(actual: $split, message: $value);
 		}
 	}//end testAComponentPrefixDoesNotLoosenTheValueGate()
+
+	/**
+	 * Each dangerous construct is a hard 422 naming the property, under a name the whitelist
+	 * skips and under an accepted name alike.
+	 *
+	 * @param string $value The dangerous value.
+	 *
+	 * @dataProvider dangerousValueProvider
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-a-dangerous-construct-that-survives-normalisation-is-a-hard-422
+	 *
+	 * @return void
+	 */
+	public function testADangerousValueIsAHardFailureNamingItsProperty(string $value): void {
+		foreach (['--utrecht-colorPrimary', '--nldesign-color-primary'] as $name) {
+			$split = $this->validator->validateDeclarations(
+				declarations: [
+					'--nldesign-color-secondary' => '#007bc7',
+					$name => $value,
+				],
+				slug: 'gemeente'
+			);
+
+			$this->assertNull(actual: $split, message: $name.' '.$value);
+			$error = $this->validator->getLastError();
+			$this->assertSame(expected: 422, actual: $error['status'], message: $name.' '.$value);
+			$this->assertSame(expected: $name, actual: $error['property'], message: $name.' '.$value);
+		}
+	}//end testADangerousValueIsAHardFailureNamingItsProperty()
+
+	/**
+	 * The dangerous constructs the scenario names.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public static function dangerousValueProvider(): array {
+		return [
+			'expression()' => ['expression(alert(1))'],
+			'javascript: url' => ['javascript:alert(1)'],
+			'raw markup' => ['<script>alert(1)</script>'],
+		];
+	}//end dangerousValueProvider()
+
+	/**
+	 * Benign values and a well-formed component token still pass the gate.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-legitimate-values-with-no-injection-characters-still-succeed
+	 *
+	 * @return void
+	 */
+	public function testLegitimateValuesStillPassTheGate(): void {
+		$split = $this->validator->validateDeclarations(
+			declarations: [
+				'--nldesign-color-primary' => '#154273',
+				'--utrecht-button-border-radius' => '4px',
+			],
+			slug: 'gemeente'
+		);
+
+		$this->assertNotNull(actual: $split);
+		$this->assertSame(expected: '#154273', actual: $split['accepted']['--nldesign-color-primary']);
+		$this->assertSame(expected: '4px', actual: $split['accepted']['--utrecht-button-border-radius']);
+		$this->assertSame(expected: [], actual: $split['skipped']);
+	}//end testLegitimateValuesStillPassTheGate()
 }//end class

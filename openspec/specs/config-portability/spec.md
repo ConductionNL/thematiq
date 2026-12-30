@@ -27,6 +27,8 @@ violation, not an accepted gap.
 
 #### Scenario: Export captures all six configuration parts
 
+@e2e exclude a bundle export, not a page; proven by tests/Unit/Service/ConfigBundleServiceTest.php::testExportContainsAllSections
+
 - GIVEN an instance with token set `amsterdam`, hide-slogan on, menu-labels off, two excluded
   apps, three token overrides, and one custom token set `custom-gemeente-x`
 - WHEN the bundle is exported
@@ -56,12 +58,16 @@ violation, not an accepted gap.
 
 #### Scenario: Telemetry and platform-owned values are excluded
 
+@e2e exclude a bundle export, not a page; proven by tests/Unit/Service/ConfigBundleServiceTest.php::testExportLeavesOutTelemetryAndPlatformOwnedValues
+
 - GIVEN `theming_syncs_total` is `7` and Nextcloud's `theming` app has a primary color set
 - WHEN the bundle is exported
 - THEN the bundle MUST NOT contain the sync counter, `installed_version`, any `preview_*` user
   value, or any `theming` app value
 
 #### Scenario: The declared environment is not exported
+
+@e2e exclude a bundle export, not a page; proven by tests/Unit/Service/ConfigBundleServiceTest.php::testExportNeverCarriesTheEnvironment
 
 - GIVEN a server with `thematiq.environment` set to `test`
 - WHEN an administrator exports the bundle with `occ thematiq:config:export`
@@ -84,6 +90,7 @@ applying the same bundle twice MUST yield identical configuration state, files i
 @e2e exclude all-or-nothing import semantics — "one invalid section blocks every section" and idempotent re-application are assertions that NOTHING changed, which a browser cannot distinguish from an import that silently did nothing; proven by tests/Unit/Service/ConfigBundleServiceTest.php.
 
 #### Scenario: One invalid section blocks every section
+@e2e exclude covered by tests/Unit/Service/ConfigBundleServiceTest.php::testImportInvalidCustomSetWritesNothingAndListsError (phpunit)
 
 - GIVEN a bundle whose custom token set contains a forbidden declaration value
 - AND whose other sections are valid
@@ -138,12 +145,16 @@ validation path.
 
 #### Scenario: Export to stdout for pipeline use
 
+@e2e exclude covered by tests/Unit/Command/ConfigExportTest.php::testPrintsTheBundleToStdout (phpunit)
+
 - GIVEN an operator runs `occ thematiq:config:export` with no argument
 - WHEN the command completes
 - THEN the bundle JSON MUST be written to stdout with exit code 0 (usable in OTAP pipelines via
   redirection)
 
 #### Scenario: Dry-run validates without writing
+
+@e2e exclude covered by tests/Unit/Command/ConfigImportTest.php::testDryRunCallsServiceWithDryRunTrueAndExitsZero (phpunit)
 
 - GIVEN a valid bundle file and a differing live configuration
 - WHEN `occ thematiq:config:import bundle.json --dry-run` runs
@@ -174,12 +185,16 @@ With the form field `dryRun=1` it MUST run phase 1 only and answer with what app
 
 #### Scenario: Bundle download
 
+@e2e exclude covered by tests/Unit/Controller/ConfigBundleControllerTest.php::testExportReturnsAttachmentWithBundleBody (phpunit)
+
 - GIVEN an admin clicks Download in the Configuration block
 - WHEN `GET /settings/config/export` responds
 - THEN the response MUST carry Content-Disposition `attachment; filename="nldesign-config.json"`
   and the exact `export()` bundle as body
 
 #### Scenario: Upload of an invalid bundle reports and refuses
+
+@e2e exclude covered by tests/Unit/Controller/ConfigBundleControllerTest.php::testImportValidationFailureReturns400WithErrorsAndLogsNothing (phpunit)
 
 - GIVEN an admin uploads a bundle with a hard validation error
 - WHEN `POST /settings/config/import` responds
