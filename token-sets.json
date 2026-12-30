@@ -1349,6 +1349,14 @@
 				"nl": "Verberg wachtwoord",
 				"en": "Hide password"
 			},
+			"error_title": {
+				"nl": "Dat klopt niet.",
+				"en": "That is not right."
+			},
+			"error_body": {
+				"nl": "Je gebruikersnaam of wachtwoord is onjuist. Probeer het opnieuw.",
+				"en": "Your username or password is incorrect. Try again."
+			},
 			"submit_label": {
 				"nl": "Inloggen",
 				"en": "Sign in"
