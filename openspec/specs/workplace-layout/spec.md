@@ -25,7 +25,6 @@ none resolves to `default`. The configuration bundle MUST carry it as `config.la
 - THEN `header-workplace` MUST NOT be emitted
 
 #### Scenario: La Frankendesk wears the hairline bar
-@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testLaFrankendeskWearsTheHairlineBar (phpunit)
 - GIVEN no stored choice and the active set `frankendesk`
 - WHEN the stylesheets are resolved
 - THEN they MUST be `workplace-layout`, `header-workplace`, `header-hairline`, `navigation-width`, `navigation-active-rail` and `page-watermark`, in that order
