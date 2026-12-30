@@ -50,6 +50,17 @@ one place and the live region MUST say its new place.
 - WHEN Deck is dragged off the bar and released
 - THEN only Files MUST be pinned
 
+### Requirement: A person puts the pins in order
+A pin dragged along the top bar MUST take the place under the pointer while it is dragged, and MUST keep it when it is
+released anywhere on the bar, past the last pin too. The order MUST be saved, the live region MUST say the pin's new
+place, and a pin that is not drawn MUST keep its own place. A cancelled drag MUST change nothing.
+
+#### Scenario: Drag a pin to another place
+@e2e exclude covered by tests/vitest/appMenuPins.spec.js::moves a pin dragged along the bar, says so and saves the order (vitest)
+- GIVEN Files, Deck and Mail pinned
+- WHEN Files is dragged past Mail and released on the bar
+- THEN the pins MUST be Deck, Mail and Files
+
 ### Requirement: Pins are stored for the person on the server
 The pins MUST be saved in the person's own user settings (user value `thematiq` / `menu.pinned`, the personal key of the menu settings)
 through `POST /apps/thematiq/app-menu/pins` with `{pins: [keys]}`, and MUST be in the

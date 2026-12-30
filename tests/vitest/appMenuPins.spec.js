@@ -513,11 +513,11 @@ describe('pinned apps in the top bar', () => {
 		page()
 		installState({ labels: LABELS, order: [], pins: ['files', 'deck'] })
 		await loadScript()
-		bar().getBoundingClientRect = () => ({
-			left: 100,
-			right: 200,
-			top: 14,
-			bottom: 54,
+		document.getElementById('header').getBoundingClientRect = () => ({
+			left: 0,
+			right: 1000,
+			top: 0,
+			bottom: 68,
 		})
 
 		const deck = bar().querySelector('[data-thematiq-pin="deck"]')
@@ -538,11 +538,11 @@ describe('pinned apps in the top bar', () => {
 		page()
 		installState({ labels: LABELS, order: [], pins: ['files', 'deck'] })
 		await loadScript()
-		bar().getBoundingClientRect = () => ({
-			left: 100,
-			right: 200,
-			top: 14,
-			bottom: 54,
+		document.getElementById('header').getBoundingClientRect = () => ({
+			left: 0,
+			right: 1000,
+			top: 0,
+			bottom: 68,
 		})
 
 		const deck = bar().querySelector('[data-thematiq-pin="deck"]')
@@ -560,6 +560,47 @@ describe('pinned apps in the top bar', () => {
 		const click = new MouseEvent('click', { bubbles: true, cancelable: true })
 		deck.dispatchEvent(click)
 		expect(click.defaultPrevented).toBe(true)
+	})
+
+	it('moves a pin dragged along the bar, says so and saves the order', async () => {
+		page()
+		installState({
+			labels: LABELS,
+			order: [],
+			pins: ['files', 'gone', 'deck', 'mail'],
+		})
+		await loadScript()
+		document.getElementById('header').getBoundingClientRect = () => ({
+			left: 0,
+			right: 1000,
+			top: 0,
+			bottom: 68,
+		})
+		// Every pin is 40 wide, in the order it has on the bar. jsdom draws
+		// nothing, so the bar had folded them all.
+		bar()
+			.querySelectorAll('[data-thematiq-pin]')
+			.forEach((a) => {
+				a.inert = false
+				a.getBoundingClientRect = () => {
+					const left = 100 + [...a.parentNode.children].indexOf(a) * 40
+					return { left, right: left + 40, top: 14, bottom: 54 }
+				}
+			})
+		const files = bar().querySelector('[data-thematiq-pin="files"]')
+		pointer(files, 'pointerdown', 120, 30)
+		pointer(document, 'pointermove', 175, 30)
+		expect(pinned()).toEqual(['deck', 'files', 'mail'])
+		expect(document.querySelector('.thematiq-app-pins__ghost-hint').hidden).toBe(
+			true,
+		)
+		pointer(document, 'pointermove', 600, 30)
+		pointer(document, 'pointerup', 600, 30)
+		expect(pinned()).toEqual(['deck', 'mail', 'files'])
+		expect(live()).toBe('Files staat nu op plaats 3 van 3.')
+		vi.runAllTimers()
+		// A pin of an app the person cannot see now keeps its place.
+		expect(posted.at(-1).body.pins).toEqual(['deck', 'gone', 'mail', 'files'])
 	})
 
 	it('moves a pin with Alt and an arrow key and unpins it with Alt+P', async () => {

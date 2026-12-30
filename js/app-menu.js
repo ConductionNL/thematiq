@@ -3102,25 +3102,78 @@
 					}),
 				)
 			},
+			/**
+			 * Put a dragged pin where the pointer is: before the first other
+			 * pin whose middle lies past it.
+			 *
+			 * @param {Element} a The dragged pin.
+			 * @param {number} x The pointer's place.
+			 * @spec openspec/specs/apps-menu-pins/spec.md#requirement-a-person-puts-the-pins-in-order
+			 */
+			place: function (a, x) {
+				var el = a.parentNode
+				if (el === null) {
+					return
+				}
+				var next =
+					Array.prototype.filter.call(
+						el.querySelectorAll(':scope > a[data-thematiq-pin]'),
+						function (other) {
+							var box = other.getBoundingClientRect()
+							return (
+								other !== a
+								&& !other.inert
+								&& (box.left + box.right) / 2 > x
+							)
+						},
+					)[0] || null
+				if (a.nextElementSibling !== next) {
+					el.insertBefore(a, next)
+				}
+			},
+			/**
+			 * Keep the order the pins have on the bar. A pin that is not drawn
+			 * (an app the person cannot see now) stays in its own place.
+			 *
+			 * @param {string} key The pin that was dragged.
+			 * @spec openspec/specs/apps-menu-pins/spec.md#requirement-a-person-puts-the-pins-in-order
+			 */
+			reorder: function (key) {
+				var drawn = Array.prototype.map.call(
+					nav().querySelectorAll(':scope > a[data-thematiq-pin]'),
+					function (a) {
+						return a.getAttribute('data-thematiq-pin')
+					},
+				)
+				var place = drawn.indexOf(key) + 1
+				var total = drawn.length
+				var pins = menu.pins.map(function (pin) {
+					return drawn.indexOf(pin) === -1 ? pin : null
+				})
+				pins = pins.map(function (pin) {
+					return pin === null ? drawn.shift() : pin
+				})
+				if (pins.join() === menu.pins.join()) {
+					return
+				}
+				menu.pins = pins
+				bar.render()
+				persist()
+				var info = resolvePin(menu, key)
+				announce(
+					fill(text(labels, 'moved'), {
+						app: info ? info.name : key,
+						place: place,
+						total: total,
+					}),
+				)
+			},
 			over: function (x, y) {
 				var header = document.getElementById('header')
 				if (header === null) {
 					return false
 				}
 				var box = header.getBoundingClientRect()
-				return (
-					x >= box.left
-					&& x <= box.right
-					&& y >= box.top
-					&& y <= box.bottom
-				)
-			},
-			inBar: function (x, y) {
-				var el = nav()
-				if (el === null || el.hidden) {
-					return false
-				}
-				var box = el.getBoundingClientRect()
 				return (
 					x >= box.left
 					&& x <= box.right
@@ -3190,8 +3243,8 @@
 	}
 
 	/**
-	 * The pointer and the keyboard on the pinned apps: drag a pin off the bar
-	 * to unpin it, Alt+P unpins the focused pin, Alt with an arrow key moves it.
+	 * The pointer and the keyboard on the pinned apps: drag a pin along the bar
+	 * to move it or off the bar to unpin it, Alt+P unpins the focused pin, Alt with an arrow key moves it.
 	 *
 	 * @param {object} menu The menu.
 	 * @param {object} bar The pin bar.
@@ -3276,7 +3329,10 @@
 				)
 				drag.el.setAttribute('data-thematiq-dragging', '')
 			}
-			var off = !bar.inBar(event.clientX, event.clientY)
+			var off = !bar.over(event.clientX, event.clientY)
+			if (!off) {
+				bar.place(drag.el, event.clientX)
+			}
 			bar.ghost(
 				drag.info,
 				event.clientX,
@@ -3296,14 +3352,13 @@
 			done.el.removeAttribute('data-thematiq-dragging')
 			bar.ghost(null)
 			swallowUntil = Date.now() + 300
-			if (
-				event.type === 'pointerup'
-				&& !bar.inBar(event.clientX, event.clientY)
-			) {
-				bar.toggle(
-					done.el.getAttribute('data-thematiq-pin'),
-					done.el.getAttribute('aria-label'),
-				)
+			var key = done.el.getAttribute('data-thematiq-pin')
+			if (event.type !== 'pointerup' || done.el.parentNode !== el) {
+				bar.render()
+			} else if (bar.over(event.clientX, event.clientY)) {
+				bar.reorder(key)
+			} else {
+				bar.toggle(key, done.el.getAttribute('aria-label'))
 			}
 		}
 		document.addEventListener('pointerup', end)
