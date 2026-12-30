@@ -182,6 +182,7 @@ Token set CSS files MUST override `--nldesign-*` variables on `:root` for organi
 - AND the logo MUST display in its natural colors without a filter
 
 #### Scenario: Token set only overrides `:root` scope
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::declares every custom property of every token set on :root, with no element selectors (vitest)
 - GIVEN a token set CSS file is loaded
 - WHEN it declares CSS custom properties
 - THEN all declarations MUST be on the `:root` selector
@@ -192,22 +193,26 @@ Token set CSS files MUST override `--nldesign-*` variables on `:root` for organi
 The Utrecht bridge MUST map `--utrecht-*` component tokens to `--nldesign-component-*` tokens with fallback to Layer 2 defaults.
 
 #### Scenario: Utrecht token present in token set
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::reads the set's Utrecht token first and falls back to the primary colour (vitest)
 - GIVEN a token set defines `--utrecht-button-primary-action-background-color: #123456`
 - WHEN Layer 4 processes the bridge mapping
 - THEN `--nldesign-component-button-primary-action-background-color` MUST resolve to `#123456`
 
 #### Scenario: Utrecht token absent (fallback to defaults)
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::reads the set's Utrecht token first and falls back to the primary colour (vitest)
 - GIVEN a token set does NOT define any `--utrecht-*` button tokens
 - WHEN Layer 4 processes the bridge mapping
 - THEN `--nldesign-component-button-primary-action-background-color` MUST fall back to `var(--nldesign-color-primary)` from Layer 2 defaults
 
 #### Scenario: No circular references
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::never names a property as its own fallback (vitest)
 - GIVEN the bridge CSS uses `var()` with fallback values
 - WHEN fallback values are specified
 - THEN fallback values MUST NOT self-reference (e.g. `var(--nldesign-foo, var(--nldesign-foo))` is forbidden)
 - AND fallback values MUST reference either a concrete value or a variable defined in Layer 2
 
 #### Scenario: Component categories bridged
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::bridges the component categories the spec lists (vitest)
 - GIVEN the bridge CSS is loaded
 - THEN it MUST map `--utrecht-*` tokens for: button (base, hover, active, disabled, focus, primary-action, secondary-action), textbox, form field/select, headings (h1-h6), paragraph, link, table, badge, separator, lists, breadcrumb, and code
 
@@ -262,6 +267,7 @@ The overrides layer MUST map Nextcloud `--color-*` CSS variables to `--nldesign-
 - THEN all primary-related Nextcloud variables (--color-primary, --color-primary-text, --color-primary-hover, --color-primary-element, etc.) MUST be mapped to corresponding `--nldesign-*` tokens with `!important`
 
 #### Scenario: Main background intentionally NOT overridden
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::leaves the main background and the dark mode variables alone, each with a comment saying why (vitest)
 - GIVEN Layer 6 is loaded
 - WHEN the `:root` rule is processed
 - THEN `--color-main-background` MUST NOT be overridden
@@ -271,6 +277,7 @@ The overrides layer MUST map Nextcloud `--color-*` CSS variables to `--nldesign-
 - AND each intentionally-unset variable MUST have a comment explaining why
 
 #### Scenario: Dark mode compatibility preserved
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::leaves the main background and the dark mode variables alone, each with a comment saying why (vitest)
 - GIVEN a user has Nextcloud dark mode enabled
 - WHEN the nldesign overrides are applied
 - THEN `--background-invert-if-dark` MUST NOT be overridden
@@ -278,6 +285,7 @@ The overrides layer MUST map Nextcloud `--color-*` CSS variables to `--nldesign-
 - AND the dark mode auto-calculated variables MUST continue to function
 
 #### Scenario: Typography variable mapped
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::maps the font face to the nldesign font family (vitest)
 - GIVEN Layer 6 is loaded
 - THEN `--font-face` MUST be mapped to `var(--nldesign-font-family) !important`
 - AND the Fira Sans font from Layer 1 MUST be the resolved value
@@ -345,17 +353,20 @@ token layers.
 All color token combinations used for text-on-background MUST meet WCAG 2.1 AA minimum contrast ratios.
 
 #### Scenario: Primary text on primary background
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::reaches 4.5:1 for the primary text on the primary and for the body text on white (vitest)
 - GIVEN `--nldesign-color-primary` and `--nldesign-color-primary-text` are defined
 - WHEN these colors are used together (e.g., primary buttons)
 - THEN the contrast ratio MUST be at least 4.5:1 for normal text
 - AND at least 3:1 for large text (18px or 14px bold)
 
 #### Scenario: Default text on default background
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::reaches 4.5:1 for the primary text on the primary and for the body text on white (vitest)
 - GIVEN `--nldesign-color-text` (#333333) on a white background
 - WHEN body text is rendered
 - THEN the contrast ratio MUST be at least 4.5:1
 
 #### Scenario: Muted text meets minimum contrast
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::reaches 4.5:1 for the primary text on the primary and for the body text on white (vitest)
 - GIVEN `--nldesign-color-text-muted` (#696969) on a white background
 - WHEN secondary text is rendered
 - THEN the contrast ratio MUST be at least 4.5:1 for normal text
@@ -424,6 +435,7 @@ share a single `css/systems/lasuite/` directory (the `cunningham` bundle reuses 
 minus the brand override); no separate `css/systems/cunningham/` directory is required.
 
 #### Scenario: NL Design system files in correct directory
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::keeps every nldesign stylesheet in css/systems/nldesign and the token sets in css/tokens (vitest)
 
 - GIVEN the nldesign design system is active
 - WHEN stylesheets are loaded
@@ -442,6 +454,7 @@ minus the brand override); no separate `css/systems/cunningham/` directory is re
   `--lasuite--*` namespaces are exclusive to this directory)
 
 #### Scenario: Cunningham reuses the lasuite directory
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::serves Cunningham from the shared lasuite files without the brand override (vitest)
 
 - GIVEN the cunningham design system is active
 - WHEN stylesheets are loaded
@@ -450,6 +463,7 @@ minus the brand override); no separate `css/systems/cunningham/` directory is re
 - AND `systems/lasuite/brand-override` MUST NOT be loaded for the cunningham bundle
 
 #### Scenario: Future design systems have separate directories
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::gives every other design system its own directory, apart from the nldesign files (vitest)
 
 - GIVEN a new design system "custom-ds" is added
 - WHEN its stylesheets are declared in `design-systems.json`
