@@ -2014,6 +2014,7 @@ class CssInjectionServiceTest extends TestCase {
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
 				'navigationEntryStyle' => 'default',
+				'surfaceCorners' => 'default',
 			],
 			actual: $manifest['layout']
 		);

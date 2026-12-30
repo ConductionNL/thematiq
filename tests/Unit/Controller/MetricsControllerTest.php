@@ -80,6 +80,8 @@ class MetricsControllerTest extends TestCase {
 	 * @param \Exception|null $tokenSetError Thrown by `TokenSetService::countAvailableTokenSets()`.
 	 * @param \Exception|null $overridesError Thrown by `CustomOverridesService::read()`.
 	 * @param LoggerInterface|null $logger The logger, so a test can expect warnings.
+	 * @param int $tokenSetCount What `TokenSetService::countAvailableTokenSets()` returns.
+	 * @param array $overrides What `CustomOverridesService::read()` returns.
 	 *
 	 * @return MetricsController
 	 */
@@ -87,6 +89,8 @@ class MetricsControllerTest extends TestCase {
 		?\Exception $tokenSetError = null,
 		?\Exception $overridesError = null,
 		?LoggerInterface $logger = null,
+		int $tokenSetCount = 0,
+		array $overrides = [],
 	): MetricsController {
 		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
@@ -101,14 +105,14 @@ class MetricsControllerTest extends TestCase {
 		if ($tokenSetError !== null) {
 			$tokenSetService->method('countAvailableTokenSets')->willThrowException($tokenSetError);
 		} else {
-			$tokenSetService->method('countAvailableTokenSets')->willReturn(0);
+			$tokenSetService->method('countAvailableTokenSets')->willReturn($tokenSetCount);
 		}
 
 		$overridesService = $this->createMock(type: CustomOverridesService::class);
 		if ($overridesError !== null) {
 			$overridesService->method('read')->willThrowException($overridesError);
 		} else {
-			$overridesService->method('read')->willReturn([]);
+			$overridesService->method('read')->willReturn($overrides);
 		}
 
 		return new MetricsController(
@@ -426,4 +430,117 @@ class MetricsControllerTest extends TestCase {
 		$this->assertStringNotContainsString(needle: '\\OC::$server', haystack: $source);
 		$this->assertStringNotContainsString(needle: 'Server::get(', haystack: $source);
 	}//end testSourceHasNoDirectServiceInstantiation()
+
+	/**
+	 * The info gauge is exactly the documented line, with the three versions
+	 * and value 1, after its HELP and TYPE lines.
+	 *
+	 * @return void
+	 */
+	public function testInfoGaugeHasVersionLabelsAndHelpAndType(): void {
+		$this->appConfig['installed_version'] = '1.2.3';
+
+		$body = $this->controller->index()->render();
+
+		$expected = "# HELP nldesign_info Application information\n"
+			. "# TYPE nldesign_info gauge\n"
+			. 'nldesign_info{version="1.2.3",php_version="' . PHP_VERSION . '",nextcloud_version="34.0.0"} 1' . "\n";
+		$this->assertStringContainsString(needle: $expected, haystack: $body);
+	}//end testInfoGaugeHasVersionLabelsAndHelpAndType()
+
+	/**
+	 * The app version is read from `installed_version` with default `0.0.0`.
+	 *
+	 * @return void
+	 */
+	public function testAppVersionIsReadFromInstalledVersionWithZeroDefault(): void {
+		$body = $this->controller->index()->render();
+
+		$this->assertSame(expected: '0.0.0', actual: $this->defaults['installed_version']);
+		$this->assertStringContainsString(needle: 'nldesign_info{version="0.0.0",', haystack: $body);
+	}//end testAppVersionIsReadFromInstalledVersionWithZeroDefault()
+
+	/**
+	 * The up gauge is present with its HELP and TYPE lines and value 1.
+	 *
+	 * @return void
+	 */
+	public function testUpGaugeIsOneWithHelpAndType(): void {
+		$body = $this->controller->index()->render();
+
+		$this->assertStringContainsString(
+			needle: "# HELP nldesign_up Whether the application is up\n# TYPE nldesign_up gauge\nnldesign_up 1\n",
+			haystack: $body
+		);
+	}//end testUpGaugeIsOneWithHelpAndType()
+
+	/**
+	 * The token set total is the service's count, with HELP and TYPE.
+	 *
+	 * @return void
+	 */
+	public function testTokenSetTotalReportsTheServiceCount(): void {
+		$body = $this->buildController(tokenSetCount: 53)->index()->render();
+
+		$this->assertStringContainsString(
+			needle: "# HELP nldesign_token_sets_total Total number of available token sets\n"
+				. "# TYPE nldesign_token_sets_total gauge\nnldesign_token_sets_total 53\n",
+			haystack: $body
+		);
+	}//end testTokenSetTotalReportsTheServiceCount()
+
+	/**
+	 * The configured token set is the labelled gauge, with HELP and TYPE.
+	 *
+	 * @return void
+	 */
+	public function testActiveTokenSetIsReportedByName(): void {
+		$this->appConfig['token_set'] = 'amsterdam';
+
+		$body = $this->controller->index()->render();
+
+		$this->assertStringContainsString(
+			needle: "# HELP nldesign_active_token_set Currently active token set\n"
+				. "# TYPE nldesign_active_token_set gauge\nnldesign_active_token_set{name=\"amsterdam\"} 1\n",
+			haystack: $body
+		);
+	}//end testActiveTokenSetIsReportedByName()
+
+	/**
+	 * The override gauge counts what the service reads, zero when none.
+	 *
+	 * @return void
+	 */
+	public function testCustomOverridesAreCountedAndZeroWhenNone(): void {
+		$five = $this->buildController(overrides: ['a' => 1, 'b' => 2, 'c' => 3, 'd' => 4, 'e' => 5])->index()->render();
+		$none = $this->controller->index()->render();
+
+		$this->assertStringContainsString(
+			needle: "# HELP nldesign_custom_overrides_total Total custom CSS overrides\n"
+				. "# TYPE nldesign_custom_overrides_total gauge\nnldesign_custom_overrides_total 5\n",
+			haystack: $five
+		);
+		$this->assertStringContainsString(needle: "\nnldesign_custom_overrides_total 0\n", haystack: $none);
+	}//end testCustomOverridesAreCountedAndZeroWhenNone()
+
+	/**
+	 * Every family has exactly one HELP line, one TYPE line of a valid type,
+	 * and at least one sample line.
+	 *
+	 * @return void
+	 */
+	public function testEveryFamilyHasOneHelpOneTypeAndASample(): void {
+		$lines = array_filter(explode("\n", $this->controller->index()->render()));
+		$families = ['nldesign_info', 'nldesign_up', 'nldesign_token_sets_total', 'nldesign_active_token_set',
+			'nldesign_custom_overrides_total', 'nldesign_theming_syncs_total', 'nldesign_audit_entries_total'];
+
+		foreach ($families as $name) {
+			$help = array_filter($lines, static fn (string $l): bool => str_starts_with($l, '# HELP ' . $name . ' '));
+			$type = array_filter($lines, static fn (string $l): bool => preg_match('/^# TYPE ' . $name . ' (counter|gauge|histogram|summary|untyped)$/', $l) === 1);
+			$samples = array_filter($lines, static fn (string $l): bool => preg_match('/^' . $name . '[ {]/', $l) === 1);
+			$this->assertCount(expectedCount: 1, haystack: $help, message: $name . ' HELP');
+			$this->assertCount(expectedCount: 1, haystack: $type, message: $name . ' TYPE');
+			$this->assertNotEmpty(actual: $samples, message: $name . ' sample');
+		}
+	}//end testEveryFamilyHasOneHelpOneTypeAndASample()
 }//end class

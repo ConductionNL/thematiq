@@ -93,6 +93,7 @@ names itself (apps-menu-settings REQ-TQMT-006).
 When the feature is enabled, app menu icons MUST be hidden from both visual display and layout.
 
 #### Scenario: App menu icons hidden
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::hides both icon selectors with display none and visibility hidden
 - GIVEN the show-menu-labels CSS is loaded
 - WHEN the header navigation renders
 - THEN `#header nav.app-menu .app-menu-icon` MUST have `display: none !important`
@@ -100,6 +101,7 @@ When the feature is enabled, app menu icons MUST be hidden from both visual disp
 - AND both selectors MUST also have `visibility: hidden !important`
 
 #### Scenario: Icons hidden for all apps
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header, and no icon rule is scoped to one app; vitest tests/vitest/menuLabelsCss.spec.js::hides icons by class alone, never per app
 - GIVEN the show-menu-labels CSS is loaded
 - AND there are 10 apps in the menu
 - WHEN the header renders
@@ -117,6 +119,7 @@ When the feature is enabled, app menu icons MUST be hidden from both visual disp
 When the feature is enabled, app menu labels MUST be visible and properly styled for readability.
 
 #### Scenario: Labels made visible
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::makes labels visible
 - GIVEN the show-menu-labels CSS is loaded
 - WHEN the header navigation renders
 - THEN `#header nav.app-menu .app-menu-entry__label` MUST have `display: inline-block !important`
@@ -124,6 +127,7 @@ When the feature is enabled, app menu labels MUST be visible and properly styled
 - AND `opacity: 1 !important`
 
 #### Scenario: Label typography
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::types labels at 14px, weight 400, line height 1.4, nowrap, and the active label at 600
 - GIVEN labels are visible
 - WHEN the styling is applied
 - THEN font-size MUST be `14px`
@@ -133,6 +137,7 @@ When the feature is enabled, app menu labels MUST be visible and properly styled
 - AND line-height MUST be `1.4` for readability
 
 #### Scenario: Label positioning overrides Nextcloud defaults
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::overrides the default label positioning
 - GIVEN labels are visible
 - WHEN the styling is applied
 - THEN `position` MUST be `static` (overriding any absolute positioning from Nextcloud)
@@ -141,6 +146,7 @@ When the feature is enabled, app menu labels MUST be visible and properly styled
 - AND `text-align` MUST be `center`
 
 #### Scenario: Label padding for spacing
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::pads labels 0 8px and aligns them in the middle
 - GIVEN labels are visible
 - WHEN the styling is applied
 - THEN each label MUST have `padding: 0 8px` for horizontal spacing between labels
@@ -156,6 +162,7 @@ When the feature is enabled, app menu labels MUST be visible and properly styled
 When labels are shown, menu entries MUST be properly sized and laid out to accommodate text.
 
 #### Scenario: Menu entry dimensions
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::sizes each entry to its label, never below 80px
 - GIVEN the show-menu-labels CSS is loaded
 - WHEN menu entries render
 - THEN `.app-menu-entry` MUST have `height: var(--header-height)` for full header height
@@ -164,6 +171,7 @@ When labels are shown, menu entries MUST be properly sized and laid out to accom
 - AND `flex-shrink: 0` to prevent compression when header space is limited
 
 #### Scenario: Menu entry link layout
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::lays the entry link out as a centred column over the full entry height
 - GIVEN labels are visible
 - WHEN `.app-menu-entry__link` renders
 - THEN it MUST have `display: flex`, `flex-direction: column`, `align-items: center`, `justify-content: center`
@@ -171,6 +179,7 @@ When labels are shown, menu entries MUST be properly sized and laid out to accom
 - AND `padding: 0` to reset default Nextcloud padding
 
 #### Scenario: Menu stretches to accommodate all labels
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; the auto width and the 80px minimum are the rule; vitest tests/vitest/menuLabelsCss.spec.js::sizes each entry to its label, never below 80px
 - GIVEN there are 8 apps with labels of varying lengths
 - WHEN the header menu renders
 - THEN each entry MUST auto-size to its label width (minimum 80px)
@@ -180,6 +189,7 @@ When labels are shown, menu entries MUST be properly sized and laid out to accom
 When labels are shown, the active item MUST be indicated by bold text weight rather than the default Nextcloud indicator.
 
 #### Scenario: Default active indicator removed
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::removes the default active dot
 - GIVEN the show-menu-labels CSS is loaded
 - AND an app menu entry has the `app-menu-entry--active` class
 - WHEN the `::before` pseudo-element renders
@@ -188,6 +198,7 @@ When labels are shown, the active item MUST be indicated by bold text weight rat
 - AND the default Nextcloud black dot indicator MUST be invisible
 
 #### Scenario: Active item distinguished by font weight
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::types labels at 14px, weight 400, line height 1.4, nowrap, and the active label at 600
 - GIVEN the active app has the `app-menu-entry--active` class
 - WHEN the label renders
 - THEN the label MUST have `font-weight: 600` (semi-bold)
@@ -195,6 +206,7 @@ When labels are shown, the active item MUST be indicated by bold text weight rat
 - AND this weight difference MUST be the sole visual indicator of the active state
 
 #### Scenario: Active state visible on all backgrounds
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; no colour is set, so the header token applies; vitest tests/vitest/menuLabelsCss.spec.js::leaves the label colour to the header text token
 - GIVEN the header background varies by token set (white, dark, etc.)
 - WHEN the active label is displayed
 - THEN the font-weight difference MUST be perceivable regardless of background color
@@ -265,6 +277,7 @@ The menu labels feature MUST handle varying header widths without breaking the l
 - AND the Nextcloud overflow menu MUST accommodate apps that do not fit
 
 #### Scenario: Labels with nowrap prevent wrapping
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::types labels at 14px, weight 400, line height 1.4, nowrap, and the active label at 600
 - GIVEN a label text is "Zaakafhandelcomponent" (20+ characters)
 - WHEN the entry renders
 - THEN `white-space: nowrap` MUST prevent the text from wrapping to a second line

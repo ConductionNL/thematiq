@@ -127,6 +127,7 @@ describe('La Frankendesk wears its boards', () => {
 			header_style: 'hairline',
 			page_watermark: '1',
 			navigation_entry_style: 'flat',
+			surface_corners: 'square',
 		})
 	})
 
@@ -394,9 +395,12 @@ describe('the La Frankendesk navigation rows', () => {
 		expect(caption['font-size']).toBeUndefined()
 	})
 
-	it('sets a caption in capitals', () => {
-		expect(decls('.app-navigation-caption__name')['text-transform']).toBe(
-			'uppercase',
+	it('sets a caption in capitals through the shared flag', () => {
+		expect(read('css/token-overrides/frankendesk.css')).toContain(
+			'--thematiq-nav-caption-capitals: 1;',
+		)
+		expect(read('css/component-scopes.css')).toContain(
+			'@container style(--thematiq-nav-caption-capitals: 1)',
 		)
 	})
 
@@ -481,7 +485,17 @@ describe('the La Frankendesk navigation rows', () => {
 	})
 
 	it('insets the create button and the rows 14px, as board Sidebar', () => {
-		expect(decls('.cn-app-nav__primary-action').padding).toBe('20px 14px 14px')
+		// The create button's box is the shared --thematiq-nav-primary-inset rule.
+		const tokens = {}
+		CSS.walkRules((r) => {
+			if (r.selector === ':root' && r.parent.type === 'root') {
+				r.walkDecls(/^--thematiq-nav-primary-/, (d) => {
+					tokens[d.prop] = d.value.trim()
+				})
+			}
+		})
+		expect(tokens['--thematiq-nav-primary-inset']).toBe('1')
+		expect(tokens['--thematiq-nav-primary-pad']).toBe('20px 14px 14px')
 		const lists = decls(':is(.app-navigation__list, .cn-app-nav__footer-list)')
 		expect(lists.padding).toBe('8px 14px')
 		expect(lists.gap).toBe('0')
@@ -1602,7 +1616,8 @@ describe('the La Frankendesk start-page table card', () => {
 describe('the La Frankendesk square surfaces', () => {
 	it('draws cards, panels, tabs and containers square and leaves dialogs and controls alone', () => {
 		const found = {}
-		CSS.walkRules((rule) => {
+		// This set adds nothing of its own: the shared square sheet (surface_corners: square) draws it.
+		postcss.parse(read('css/surface-corners-square.css')).walkRules((rule) => {
 			if (rule.selector === 'body') {
 				rule.walkDecls((decl) => {
 					found[decl.prop] = decl.important

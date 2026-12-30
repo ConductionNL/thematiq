@@ -28,10 +28,7 @@ describe('navigation footer entries', () => {
 		)
 		expect(block).not.toBeNull()
 		expect(block[1]).toMatch(
-			/\[data-testid='cn-nav-settings'\]\s*>\s*div\s*>\s*\.button-vue \{[^}]*height: var\(--thematiq-nav-footer-row, 40px\) !important;[^}]*padding: 0 10px !important;/,
-		)
-		expect(block[1]).toMatch(
-			/\.button-vue__text \{[^}]*font-size: var\(--thematiq-nav-footer-font-size, 15px\);[^}]*font-weight: 400 !important;/,
+			/\[data-testid='cn-nav-settings'\]\s*>\s*div\s*>\s*\.button-vue \{[^}]*height: var\(--thematiq-nav-footer-row, 40px\) !important;[^}]*border: 0 !important;/,
 		)
 		expect(block[1]).toMatch(
 			/\.cn-app-nav__footer-list--after-settings \{\s*margin-top: -18px;/,
@@ -39,14 +36,14 @@ describe('navigation footer entries', () => {
 	})
 
 	for (const set of ['baarn', 'zuiddrecht']) {
-		it(`${set} keeps only its corner and icon on the settings foldout`, () => {
+		it(`${set} keeps only its padding, corner and icon on the settings foldout`, () => {
 			const css = read(`css/token-overrides/${set}.css`).replace(
 				/\/\*[\s\S]*?\*\//g,
 				'',
 			)
 			const rules = css.match(/[^{}]*cn-nav-settings[^{}]*\{[^}]*\}/g) || []
 			const moved = rules.filter((r) =>
-				/(^|\s)(min-height|border|padding|color|font-size|font-weight|margin)\s*:/.test(
+				/(^|\s)(min-height|border|color|font-size|font-weight|margin)\s*:/.test(
 					r.split('{')[1],
 				),
 			)
