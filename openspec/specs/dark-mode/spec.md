@@ -103,6 +103,7 @@ variant declares its own label at 7:1.
 @e2e exclude computed over the shipped stylesheets: no shipped page shows an error chip on demand; proven by tests/vitest/errorLabelContrast.spec.js (both labels resolved through each shipped set's real cascade, light and both dark scopes), tests/Unit/Service/ShippedDarkContrastTest.php (testTheErrorLabelReadsOnTheErrorFill) and tests/Unit/Service/DarkPaletteServiceTest.php (testGenerateForSetGivesTheErrorLabelAReadableColour, testGenerateForSetKeepsAReadableHandAuthoredErrorLabel).
 
 #### Scenario: The error chip label reads in light and dark
+@e2e exclude covered by tests/vitest/errorLabelContrast.spec.js (vitest: "reaches 4.5:1 for every shipped set in the ${envName}" runs for the light theme, the system dark preference and the explicit dark theme, for the chip and the button label) and tests/Unit/Service/ShippedDarkContrastTest.php::testTheErrorLabelReadsOnTheErrorFill (phpunit)
 
 - GIVEN any shipped token set and its dark variant
 - WHEN its stylesheets resolve in the light theme, under a dark system preference, and under an
@@ -143,6 +144,7 @@ override set (never error) for sets without such a block or with malformed CSS.
 - AND the derived value for that token MUST be discarded
 
 #### Scenario: Set without a dark block derives everything
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testASetWithoutADarkBlockDerivesEveryDarkColour (phpunit)
 
 - GIVEN a token set file with no `@media (prefers-color-scheme: dark)` block
 - WHEN its dark variant is generated
@@ -293,6 +295,7 @@ and as admin-only endpoints `GET/POST /settings/dark-variants` guarded by
 variant stylesheets from loading without deleting generated files.
 
 #### Scenario: Toggle disables dark variants
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testTurningDarkVariantsOffLoadsNoDarkFile (phpunit)
 
 - GIVEN an admin POSTs `dark_variants=0` to `/settings/dark-variants`
 - WHEN any page renders afterwards
@@ -339,6 +342,7 @@ already established (user choice or OS preference).
 A shipped token set whose `theming.logo_dark` is set MUST have that file under `img/logos/`, and the set's committed dark stylesheet `css/tokens/dark/{id}.css` MUST override `--nldesign-logo-url` with it. Every fill colour in a shipped dark logo MUST reach 3:1 against the dark background `#141414` (WCAG 1.4.11). The Epe set MUST ship one, because its light logo draws its letters in near black on a transparent background.
 
 #### Scenario: A user in dark mode sees the Epe logo in light ink
+@e2e exclude the served file and the swap are read from the dark sheet and the manifest, the absolute served url is proven in phpunit tests/Unit/Service/CssInjectionServiceTest.php::testADarkLogoLayerFollowsTheDarkVariant; vitest tests/vitest/epeDarkLogo.spec.js::Scenario: A user in dark mode sees the Epe logo in light ink, both dark scopes set --nldesign-logo-url to epe-dark.svg and the file ships
 
 - GIVEN the Epe token set is active and dark variants are enabled
 - WHEN a user whose system is in dark mode opens any page

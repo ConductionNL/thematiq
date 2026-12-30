@@ -193,7 +193,7 @@ Token set CSS files MUST override `--nldesign-*` variables on `:root` for organi
 The Utrecht bridge MUST map `--utrecht-*` component tokens to `--nldesign-component-*` tokens with fallback to Layer 2 defaults.
 
 #### Scenario: Utrecht token present in token set
-@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::reads the set's Utrecht token first and falls back to the primary colour (vitest)
+@e2e exclude covered by tests/vitest/componentTokenBridge.spec.js::maps a button token to the Utrecht token of the same name (vitest) and tests/vitest/cssArchitectureCascade.spec.js::reads the set's Utrecht token first and falls back to the primary colour (vitest)
 - GIVEN a token set defines `--utrecht-button-primary-action-background-color: #123456`
 - WHEN Layer 4 processes the bridge mapping
 - THEN `--nldesign-component-button-primary-action-background-color` MUST resolve to `#123456`
@@ -205,7 +205,7 @@ The Utrecht bridge MUST map `--utrecht-*` component tokens to `--nldesign-compon
 - THEN `--nldesign-component-button-primary-action-background-color` MUST fall back to `var(--nldesign-color-primary)` from Layer 2 defaults
 
 #### Scenario: No circular references
-@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureCascade.spec.js::never names a property as its own fallback (vitest)
+@e2e exclude covered by tests/vitest/componentTokenBridge.spec.js::never references the property it declares, which would be a CSS cycle (vitest) and tests/vitest/cssArchitectureCascade.spec.js::never names a property as its own fallback (vitest)
 - GIVEN the bridge CSS uses `var()` with fallback values
 - WHEN fallback values are specified
 - THEN fallback values MUST NOT self-reference (e.g. `var(--nldesign-foo, var(--nldesign-foo))` is forbidden)

@@ -13,6 +13,7 @@ Admins upload, validate, manage, and activate their own organization token sets 
 The admin settings panel MUST provide an upload control that accepts a CSS file containing `--nldesign-*` custom property declarations and stores it as a new token set with id `custom-{slug}`, where the slug is derived from the admin-supplied display name (`[a-z0-9-]`, max 64 chars).
 
 #### Scenario: Admin uploads a valid CSS token set
+@e2e exclude covered by tests/Unit/Controller/CustomTokenSetControllerTest.php::testAValidCssUploadIsStoredUnderTheSlugOfItsNameAndListed (phpunit)
 - GIVEN an admin on the NL Design settings panel
 - AND a file `huisstijl.css` containing `:root { --nldesign-color-primary: #007bc7; --nldesign-color-primary-text: #ffffff; }`
 - WHEN the admin uploads it with display name "Gemeente Voorbeeld"
@@ -84,6 +85,7 @@ though it is reported as skipped. Judging only the accepted set would leave its 
 - AND the served CSS MUST NOT contain the comment or anything hidden inside it
 
 #### Scenario: A dangerous construct that survives normalisation is a hard 422
+@e2e exclude the gate sits behind the upload endpoint, which a browser reaches only with a crafted file; phpunit tests/Unit/Controller/CustomTokenSetControllerTest.php::testACssUploadWithADangerousValueIsRefusedAndNothingIsWritten
 
 - GIVEN a CSS upload declaring `--utrecht-colorPrimary: expression(alert(1))`
 - AND that name is kept verbatim by the converter but skipped by the whitelist
@@ -102,6 +104,7 @@ though it is reported as skipped. Judging only the accepted set would leave its 
   `CustomTokenSetController::upload()`; there is no separate JSON mapping entry point
 
 #### Scenario: Legitimate values with no injection characters still succeed
+@e2e exclude covered by tests/Unit/Service/CustomTokenSetValidatorTest.php::testLegitimateValuesStillPassTheGate and tests/Unit/Controller/CustomTokenSetUploadWritesTest.php::testAWellFormedComponentTokenStillStores (phpunit)
 
 - GIVEN a CSS upload with `--nldesign-color-primary: #154273`
 - WHEN the admin uploads it
@@ -291,6 +294,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 The server MUST compute WCAG 2.1 relative-luminance contrast ratios for the fixed token pairs (`--nldesign-color-primary` vs `--nldesign-color-primary-text` at 4.5:1; `--nldesign-color-primary` vs `--nldesign-color-background` at 3:1) from the uploaded values. Failures MUST be returned as non-blocking warnings, persisted in the custom-set manifest entry, and resurfaced in the token-set apply dialog. Pairs with unresolvable (non-literal) values MUST be reported as `unevaluated`, never as passing.
 
 #### Scenario: Low-contrast upload succeeds with a warning
+@e2e exclude the service result is proven in phpunit, the panel text that explains the warning needs a rendered admin page; phpunit tests/Unit/Service/CustomTokenSetServiceContrastWarningsTest.php::testALowContrastUploadSucceedsWithAWarningNamingTheRatioAndTheThreshold
 - GIVEN a CSS upload with `--nldesign-color-primary: #cccccc` and `--nldesign-color-primary-text: #ffffff` (ratio ≈ 1.6:1)
 - WHEN the admin uploads it
 - THEN the upload MUST succeed
@@ -304,6 +308,7 @@ The server MUST compute WCAG 2.1 relative-luminance contrast ratios for the fixe
 - AND the admin MUST still be able to apply the set (warning is non-blocking)
 
 #### Scenario: Compliant upload produces no warnings
+@e2e exclude the service result is proven in phpunit; phpunit tests/Unit/Service/CustomTokenSetServiceContrastWarningsTest.php::testACompliantUploadHasNoWarnings
 - GIVEN a CSS upload with `--nldesign-color-primary: #154273` and `--nldesign-color-primary-text: #ffffff` (ratio ≥ 4.5:1)
 - WHEN the admin uploads it
 - THEN the response `warnings` array MUST be empty
@@ -513,6 +518,7 @@ to a token set before validation and storage. It MUST NOT require the admin to p
 `--nldesign-*` CSS.
 
 #### Scenario: A design system's built CSS becomes a selectable token set
+@e2e exclude covered by tests/Unit/Service/BuiltThemeBecomesSelectableTokenSetTest.php::testTheConvertedFileDeclaresTheSemanticTokens and tests/Unit/Service/BuiltThemeBecomesSelectableTokenSetTest.php::testTheConvertedFilePassesTheValidator (phpunit)
 - GIVEN an admin picks a `design-tokens.css` whose declarations sit in a `.{prefix}-theme` block
 - AND enters the name "OpenWOO"
 - WHEN the upload is submitted
