@@ -769,6 +769,7 @@ The frankendesk set MUST draw a launchpad title widget figure's value on a 1.25 
 in the set's warning colour.
 
 #### Scenario: The team lead's deadline figure
+@e2e exclude covered by tests/Unit/FrankendeskGreetingFigureSheetTest.php::testTheFigureValueIsTwentySixPixelsOnAOneTwentyFiveLine and tests/Unit/FrankendeskGreetingFigureSheetTest.php::testAWarningToneTileTakesTheSetsWarningColourAsItsAccent (phpunit), which read the sheet: the value is 26px on a 1.25 line (32.5px) and a warning-tone tile takes the set's warning colour #b34000
 - GIVEN the frankendesk set and the My team greeting band with a warning figure
 - WHEN the band renders
 - THEN the value is 26px on a 32.5px line in #b34000
@@ -872,6 +873,7 @@ single 1px rule, and MUST draw a warning greeting figure in the set's warning co
 - THEN one rule runs under the head and the first news row starts 11px below it
 
 #### Scenario: A warning figure on the greeting band
+@e2e exclude covered by tests/Unit/FrankendeskGreetingFigureSheetTest.php::testAWarningFigureOnTheGreetingBandReadsTheSetsWarningColour and tests/Unit/FrankendeskGreetingFigureSheetTest.php::testTheSetsWarningColourIsTheBoardsOrange (phpunit), which read the sheet and the set's token file: the band's figure takes --color-element-warning from the set's warning colour, which is #b34000
 - GIVEN a greeting figure whose caption asks for the warning colour
 - WHEN the page renders
 - THEN it is drawn in #b34000
