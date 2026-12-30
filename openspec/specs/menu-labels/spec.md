@@ -242,6 +242,7 @@ of Layout and options (admin-settings, Show Menu Labels Checkbox), saved through
 - THEN the switch MUST read "Show titles in the top bar" via `$l->t()` with `role="switch"` and its help text
 
 #### Scenario: Non-admin access denied
+@e2e exclude the refusal is Nextcloud's own admin-setting check, so the test pins the guard: tests/Unit/Controller/AppMenuSettingsControllerTest.php::testWhoMayCallWhat (phpunit: saveDefaults and resetDefaults carry AuthorizedAdminSetting and never NoAdminRequired)
 - GIVEN a signed-in person who is not an administrator
 - WHEN they post `{topBarTitles}` to `POST /apps/thematiq/app-menu/defaults`
 - THEN the request MUST be refused with HTTP 403
