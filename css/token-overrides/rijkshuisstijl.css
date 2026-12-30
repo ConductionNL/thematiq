@@ -71,6 +71,7 @@
 	--thematiq-launchpad-item-margin: 10px;
 	--thematiq-nav-entry-fixed: 1;
 	--thematiq-nav-entry-square: 1;
+	--thematiq-nav-entry-plain: 1;
 	--thematiq-nav-primary-inset: 1;
 	--thematiq-nav-primary-pad: 20px 14px 0;
 	--thematiq-nav-entry-height: 54px;
@@ -436,6 +437,7 @@ html {
 	/* The written create button, drawn by the shared one (see 7 below). */
 	--thematiq-quick-add-board: 1;
 	--thematiq-quick-add-labelled-board: 1;
+	--thematiq-quick-add-written-ink: 1;
 	--thematiq-quick-add-size: 44px;
 	--thematiq-quick-add-radius: 0;
 	--thematiq-quick-add-fill: var(--nldesign-color-primary);
@@ -636,25 +638,8 @@ html {
 	body:not(#x):not(#y)
 	#header
 	.thematiq-quick-add--labelled
-	.thematiq-quick-add__button,
-:root
-	body:not(#x):not(#y)
-	#header
-	.thematiq-quick-add--labelled
-	.thematiq-quick-add__button
-	:is(.button-vue__text, span) {
-	color: var(--nldesign-color-primary-text) !important;
-}
-
-:root
-	body:not(#body-login)
-	#header
-	.thematiq-quick-add--labelled
 	.thematiq-quick-add__button {
-	--nldesign-color-on-surface: var(--nldesign-color-primary-text);
-
-	max-width: 420px;
-	margin-inline-start: 0;
+	color: var(--nldesign-color-primary-text) !important;
 }
 
 /* 7b. The top bar's remaining parts (board rijkshuisstijl/Header, measured
@@ -987,22 +972,6 @@ html {
 	:is(.app-navigation__list, .cn-app-nav__footer-list) {
 	gap: 0 !important;
 	padding: 22px 14px 8px !important;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-entry-wrapper
-	+ .app-navigation-entry-wrapper {
-	margin-top: 2px;
-}
-
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-wrapper {
-	border-radius: 0 !important;
-}
-
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
-	font-weight: 400;
 }
 
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {

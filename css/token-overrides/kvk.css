@@ -473,6 +473,7 @@
    override file, so their corners do not move. */
 :root {
 	--thematiq-nav-end-rule: 1;
+	--thematiq-app-menu-active-label-weight: 500;
 	--thematiq-search-fixed: 1;
 	--thematiq-widget-header-flat: 1;
 	--thematiq-detail-header-card: 1;
@@ -1622,15 +1623,6 @@ html {
 	.app-item__circle {
 	background: transparent;
 	color: var(--kvk-basis-color-highlight-bg-default);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item--active
-	.app-item__label {
-	font-weight: 500;
 }
 
 :root

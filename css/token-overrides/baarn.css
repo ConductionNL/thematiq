@@ -145,6 +145,7 @@
 	--thematiq-nav-font-weight: 500;
 	--thematiq-nav-name-font-size: 14px;
 	--thematiq-nav-footer-sized: 1;
+	--thematiq-nav-card-docked: 1;
 	--thematiq-nav-new-sized: 1;
 	--thematiq-nav-new-height: 42px;
 	--thematiq-nav-new-radius: 0;
@@ -163,23 +164,7 @@
  * (surface_corners: square). Only the app tile's radius is this set's own. */
 body {
 	--cn-app-tile-radius: 0px;
-}
-
-/* The board look declares its own card radius on `.cn-look-board` (12px,
- * nextcloud-vue), nearer the cards than the body above, so the set
- * redeclares it there, one step more specific (as kvk.css). A board dialog
- * and the menu walkthrough's card (nextcloud-vue CnWalkthrough, a dialog over
- * the page, board TqMenuTour) read the same token and keep the look's 12px. */
-body .cn-look-board {
-	--cn-board-card-radius: 0px;
-}
-
-body .cn-dialog-board {
-	--cn-board-card-radius: 12px;
-}
-
-body .cn-walkthrough--board {
-	--cn-board-card-radius: 12px;
+	--thematiq-board-card-square: 1;
 }
 
 /* A people list's initials badge and status dot are square as every surface
@@ -291,24 +276,16 @@ body .cn-walkthrough--board {
 	line-height: 22px;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__card {
-	margin: auto 0 0;
-	padding: 16px;
-}
-
-/* The settings foldout above the footer entries, drawn as one of them:
-   40px, square, its 20px icon 10px in, the label 42px into the row. */
+/* The settings foldout above the footer entries, drawn as one of them
+   (`--thematiq-nav-footer-sized: 1` draws the row): its padding, square,
+   its 20px icon. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	[data-testid='cn-nav-settings']
 	> div
 	> .button-vue {
-	height: 40px !important;
-	min-height: 40px;
-	border: 0 !important;
 	padding: 0 10px !important;
 	border-radius: 0 !important;
-	color: var(--color-main-text) !important;
 }
 
 :is(#content, #content-vue)
@@ -318,12 +295,6 @@ body .cn-walkthrough--board {
 	> .button-vue
 	.button-vue__icon {
 	height: 20px !important;
-}
-
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__footer-list--after-settings {
-	margin-top: -18px;
 }
 
 /* 5. THE APPS MENU (board AppMenu with ds=baarn, measured 4 Dec 2026 in

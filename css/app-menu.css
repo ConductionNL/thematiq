@@ -267,7 +267,7 @@ body:not(#body-login)
 	.app-menu__grid
 	> a.app-item--active
 	.app-item__label {
-	font-weight: 600;
+	font-weight: var(--thematiq-app-menu-active-label-weight, 600);
 }
 
 /* "More apps" and the app store become the footer's link. */
@@ -1032,6 +1032,17 @@ body:not(#body-login) #header .thematiq-app-pins__name {
 		overflow: visible;
 		font-size: inherit;
 		font-weight: inherit;
+	}
+}
+
+/* `--thematiq-pin-name-inherit: 1` on `.thematiq-app-pins` (30 Dec 2026, from
+ * conduction-new and officeeu): a pin's name takes its pin's colour instead of
+ * the header's, so the set colours the pin once. `:not(#x)` and the
+ * `!important` outrank the header sheets' name colour, as the sets' own rules
+ * did. tests/vitest/pinNameInherit.spec.js holds it. */
+@container style(--thematiq-pin-name-inherit: 1) {
+	:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__name {
+		color: inherit !important;
 	}
 }
 

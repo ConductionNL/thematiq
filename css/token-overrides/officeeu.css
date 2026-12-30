@@ -1430,6 +1430,7 @@ body#body-login .input-field__input:focus-visible,
 
 /* The pins with their names; the open app raised with the yellow tag line. */
 :root body:not(#body-login) #header:not(#x) .thematiq-app-pins {
+	--thematiq-pin-name-inherit: 1;
 	--thematiq-pin-current-rail: 1;
 	--thematiq-pin-current-radius: 8px 8px 0 0;
 	--thematiq-pin-current-fill: var(--thematiq-bar-raised);
@@ -1462,10 +1463,6 @@ body#body-login .input-field__input:focus-visible,
 	> .thematiq-app-pins__icon {
 	--nldesign-component-header-color: var(--officeeu-bar-ink);
 	color: var(--officeeu-bar-ink);
-}
-
-:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__name {
-	color: inherit !important;
 }
 
 :root

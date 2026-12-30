@@ -75,6 +75,7 @@
 	--thematiq-app-tile-fills-cell: 1;
 	--thematiq-nav-font-size: 15px;
 	--thematiq-nav-footer-sized: 1;
+	--thematiq-nav-card-docked: 1;
 	/* Headings: the NL Design sheet sizes every h2 and h3 from these tokens
 	 * with !important, so a class rule cannot. h2 stays the defaults' 2rem
 	 * (30px: DqTokens "Paginatitel 30"); h3, the card title, is 18px
@@ -91,27 +92,11 @@
  * (surface_corners: square). The app tile and the theme's own radius token are this set's own. */
 body {
 	--cn-app-tile-radius: 0px;
+	--thematiq-board-card-square: 1;
 	/* The NL Design theme sets --border-radius-large from this token on
 	 * `body[data-themes]`, which outranks the shared plain `body`, so the token
 	 * itself goes to 0 (measured 6 Dec 2026: cards stayed 12px). */
 	--nldesign-border-radius-large: 0px;
-}
-
-/* The board look declares its own card radius on `.cn-look-board` (12px,
- * nextcloud-vue), nearer the cards than the body above, so the set
- * redeclares it there, one step more specific (as kvk.css). A board dialog
- * and the menu walkthrough's card (nextcloud-vue CnWalkthrough, a dialog over
- * the page, board TqMenuTour) read the same token and keep the look's 12px. */
-body .cn-look-board {
-	--cn-board-card-radius: 0px;
-}
-
-body .cn-dialog-board {
-	--cn-board-card-radius: 12px;
-}
-
-body .cn-walkthrough--board {
-	--cn-board-card-radius: 12px;
 }
 
 /* Pills keep their round radius on the square cards: launchpad's announcement
@@ -415,13 +400,9 @@ body .cn-walkthrough--board {
 	line-height: 22px;
 }
 
-/* The card ("Dag afsluiten") sits at the foot of the column, on the
- * workspace grey with the cards' radius. */
-:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__card {
-	margin: auto 0 0;
-	padding: 16px;
-}
-
+/* The card ("Dag afsluiten") sits at the foot of the column
+ * (`--thematiq-nav-card-docked: 1`), on the workspace grey with the cards'
+ * radius. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	.cn-app-nav__card-title:not(#header *) {
@@ -443,18 +424,15 @@ body .cn-walkthrough--board {
 /* The settings foldout the library puts above the footer entries
  * (`nav.footer: ["settings", …]`): drawn as one of those entries, 40px,
  * regular weight, its icon where the entries carry theirs, 2px above the
- * next entry as in one list. */
+ * next entry as in one list. `--thematiq-nav-footer-sized: 1` draws the row
+ * and the pull-up; this file keeps the padding, the corner and the icon. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	[data-testid='cn-nav-settings']
 	> div
 	> .button-vue {
-	height: 40px !important;
-	min-height: 40px;
-	border: 0 !important;
 	padding: 0 10px !important;
 	border-radius: var(--border-radius-element, 8px);
-	color: var(--color-main-text) !important;
 }
 
 :is(#content, #content-vue)
@@ -464,12 +442,6 @@ body .cn-walkthrough--board {
 	> .button-vue
 	.button-vue__icon {
 	height: 40px;
-}
-
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__footer-list--after-settings {
-	margin-top: -18px;
 }
 
 /* The Team files list (board LpDepartment, zuiddrecht, measured 5 Dec 2026 on
