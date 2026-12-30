@@ -457,6 +457,7 @@ core branding follow the instance default set, not the group set. Rendering an e
 `$l->t()` / the JS translation helpers with English source keys.
 
 #### Scenario: Section lists mappings in priority order
+@e2e exclude the panel is mounted in jsdom with the endpoints mocked; vitest tests/vitest/admin-group-theming.spec.js::renders mapping rows in the stored priority order
 
 - GIVEN a stored mapping `[{gemeente-a → amsterdam}, {gemeente-b → utrecht}]`
 - WHEN the admin opens the settings panel
@@ -673,6 +674,7 @@ demo data (names, counts, dates) MAY differ.
 - AND `#tokens`, `#components` and the preview's own fragment `#preview=<tab>/<component>` MUST open Components and tokens with the selector, the preview and the token editor
 
 #### Scenario: A panel's lead line sits in the row under the strip
+@e2e exclude the panel is mounted in jsdom with the endpoints mocked; vitest tests/vitest/admin-panels.spec.js::writes the panel's lead line, its pills first, in the row under the strip, not under the breadcrumb and tests/vitest/admin-panels.spec.js::puts the panel's actions in the row under the strip and keeps the head's Documentation
 - GIVEN an administrator
 - WHEN they open `/settings/admin/theming#switches`
 - THEN the panel's line, how many switches are planned, MUST sit at the left of the row under the tab strip, beside Plan a switch
@@ -698,6 +700,7 @@ demo data (names, counts, dates) MAY differ.
 - AND no paired component MUST carry a flag
 
 #### Scenario: The tab strip wraps and holds still
+@e2e exclude the rules are read from the stylesheet, not a rendered window; vitest tests/vitest/admin-tabs-hold-still.spec.js::wraps instead of scrolling, rows flush under one rule and tests/vitest/admin-tabs-hold-still.spec.js::changes nothing that sizes or places a tab when it is open, hovered or focused
 - GIVEN an administrator on `/settings/admin/theming` in a window too narrow for the eight tabs on one row
 - WHEN the strip wraps onto a second row
 - THEN it MUST keep one rule under the whole strip and MUST NOT scroll
@@ -805,6 +808,7 @@ Boards: TqLayout.
 - AND the session card MUST say "No choices waiting to be saved."
 
 #### Scenario: Leaving unsaved sets the choices back
+@e2e exclude the panel is mounted in jsdom with the endpoints mocked; vitest tests/vitest/admin-panels.spec.js::sets an unsaved choice back when the panel closes
 - GIVEN an administrator on Layout and options with one waiting choice
 - WHEN they leave the panel without Save
 - THEN nothing MUST be saved
