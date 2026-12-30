@@ -1096,6 +1096,46 @@
 	font-weight: 500;
 }
 
+/* Board conduction/SignIn draws the Inloggen button with a 20px arrow after
+   its words. The shared login sheet hides Nextcloud's own arrow for every
+   set (css/workplace-login.css); this set shows it again, after the words. */
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-form
+	button[type='submit']
+	.button-vue__icon {
+	display: inline-flex !important;
+	order: 1;
+	width: 20px;
+	height: 20px;
+}
+
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-form
+	button[type='submit']
+	.button-vue__icon
+	svg {
+	width: 20px;
+	height: 20px;
+}
+
+/* The device login carries the board's 20px key before its words, where
+   the shared login sheet draws a phone for every set. */
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-box__wrapper
+	> .button-vue--vue-tertiary:not(#lost-password)
+	.button-vue__wrapper::before {
+	flex-basis: 20px;
+	width: 20px;
+	height: 20px;
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7,14A2,2 0 0,1 5,12A2,2 0 0,1 7,10A2,2 0 0,1 9,12A2,2 0 0,1 7,14M12.65,10C11.83,7.67 9.61,6 7,6A6,6 0 0,0 1,12A6,6 0 0,0 7,18C9.61,18 11.83,16.33 12.65,14H17V18H21V14H23V10H12.65Z'/%3E%3C/svg%3E");
+}
+
 /* The password toggle is the board's 40px square inside the 48px field. */
 :root body#body-login .login-form .input-field__trailing-button {
 	width: 40px !important;
