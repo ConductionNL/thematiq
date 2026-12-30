@@ -262,7 +262,7 @@ class SettingsControllerThemingSyncTest extends TestCase {
 	 * A malformed colour is refused with the validator's own message, and
 	 * nothing is written — not the colours, not the images, not the counter.
 	 *
-	 * @spec openspec/specs/theming-sync/spec.md
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-failed-validation-prevents-all-changes
 	 *
 	 * @return void
 	 */
@@ -285,7 +285,7 @@ class SettingsControllerThemingSyncTest extends TestCase {
 	 * check has already passed at this point, so this is the case where a
 	 * half-applied theme would be easiest to ship by accident.
 	 *
-	 * @spec openspec/specs/theming-sync/spec.md
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-colors-validated-before-images
 	 *
 	 * @return void
 	 */
