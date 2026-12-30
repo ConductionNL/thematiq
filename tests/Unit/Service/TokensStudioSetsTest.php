@@ -137,21 +137,22 @@ class TokensStudioSetsTest extends TestCase {
 	}//end testTheLightTreeMergesTheSetsThatAreNotDark()
 
 	/**
-	 * With one theme, a set it does not enable is skipped and reported.
+	 * With one theme, an enabled or source set is kept and a set it does not enable is skipped and reported.
 	 *
 	 * @return void
 	 */
 	public function testASetTheOneThemeDoesNotEnableIsSkippedAndReported(): void {
 		$document = [
-			'$themes' => [['selectedTokenSets' => ['a' => 'enabled', 'b' => 'disabled']]],
+			'$themes' => [['selectedTokenSets' => ['a' => 'enabled', 'b' => 'disabled', 'c' => 'source']]],
 			'a'       => ['x' => self::WHITE],
 			'b'       => ['y' => self::WHITE],
+			'c'       => ['z' => self::WHITE],
 		];
 		$skipped = [];
 
 		$merged = (new TokensStudioSets())->merged(document: $document, skipped: $skipped);
 
-		$this->assertSame(['x' => self::WHITE], $merged);
+		$this->assertSame(['x' => self::WHITE, 'z' => self::WHITE], $merged);
 		$this->assertSame([['path' => 'b', 'reason' => 'token-set-disabled']], $skipped);
 	}//end testASetTheOneThemeDoesNotEnableIsSkippedAndReported()
 
