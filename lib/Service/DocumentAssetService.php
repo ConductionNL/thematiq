@@ -324,15 +324,6 @@ class DocumentAssetService implements DocumentAssetServiceInterface {
 		return (new ImageSniffer())->type(bytes: $bytes);
 	}//end detectType()
 
-	private const UNSAFE_SVG_PATTERNS = [
-		'/<\s*script/i',
-		'/<\s*foreignObject/i',
-		'/\son[a-z]+\s*=/i',
-		'/javascript\s*:/i',
-		'/<!ENTITY/i',
-		'/href\s*=\s*["\']\s*data:text\/html/i',
-	];
-
 	/**
 	 * Whether an SVG holds no active content.
 	 *
