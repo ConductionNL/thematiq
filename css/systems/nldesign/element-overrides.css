@@ -532,6 +532,21 @@ a:not(#header a):not(:where(.tile-widget)):not(.tile-widget a):not(
 	--nldesign-color-on-surface: var(--color-primary-element-text);
 }
 
+/* `--thematiq-legacy-active-ink: 1` on the page (30 Dec 2026, from vaartveld
+ * and wilgenboom): where the accent is too light for the primary's white, a
+ * solid selected entry (the server-rendered navigation, an entry marked
+ * `--legacy`) takes ink as its label colour. The wash Nextcloud 34 and later
+ * draw keeps its own label. The selectors are the rule above, one `:root` in
+ * front. tests/vitest/legacyActiveInk.spec.js holds it. */
+@container style(--thematiq-legacy-active-ink: 1) {
+	:root #app-navigation li.active,
+	:root #app-navigation .app-navigation-entry--legacy.active,
+	:root #app-navigation-vue .app-navigation-entry--legacy.active,
+	:root .app-navigation .app-navigation-entry--legacy.active {
+		--color-primary-element-text: #1a1a1a;
+	}
+}
+
 /* The wash keeps the main text colour, computed on the entry itself, so a
  * set's `--nldesign-component-navigation-active-color` (component-scopes.css,
  * navigation-active-entry) reaches the label. Without this the entry would
