@@ -361,6 +361,24 @@ class TokenSetServiceSelectableTest extends TestCase {
 	}//end testTheActiveSetIsAlwaysSelectable()
 
 	/**
+	 * vng-token-set 'VNG appears in admin dropdown': once VNG is the active set
+	 * the real catalogue offers it under its display name.
+	 *
+	 * @spec openspec/specs/vng-token-set/spec.md
+	 *
+	 * @return void
+	 */
+	public function testVngIsOfferedUnderItsNameOnTheRealCatalogueWhileItIsActive(): void {
+		$config = ['token_set' => 'vng'];
+
+		$offered = $this->selectable(appConfig: $config, appPath: $this->repoRoot());
+		$names = array_column($offered, 'name', 'id');
+
+		$this->assertArrayHasKey(key: 'vng', array: $names);
+		$this->assertSame(expected: 'VNG Vereniging Nederlandse Gemeenten', actual: $names['vng']);
+	}//end testVngIsOfferedUnderItsNameOnTheRealCatalogueWhileItIsActive()
+
+	/**
 	 * A set only a per-group mapping points at is still selectable: the group
 	 * picker is fed from this same list, so filtering it out would hide a
 	 * theme that is still being applied.

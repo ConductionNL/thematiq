@@ -202,6 +202,7 @@ With the form field `dryRun=1` it MUST run phase 1 only and answer with what app
 - AND no configuration MUST have changed
 
 #### Scenario: Endpoints are admin-only
+@e2e exclude covered by tests/Unit/Controller/ConfigBundleControllerTest.php::testBothEndpointsAreAdminOnly (phpunit: both actions carry the authorized-admin-setting attribute and neither is public or open to ordinary users; Nextcloud's own framework does the rejection)
 
 - GIVEN an unauthenticated caller or a non-admin user
 - WHEN either `/settings/config/*` endpoint is called
