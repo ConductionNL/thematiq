@@ -24,6 +24,7 @@ use OCA\Thematiq\Service\AppMenuSharedPins;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IConfig;
+use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -54,6 +55,20 @@ final class AppMenuSharedPinsTest extends TestCase {
 	 * @var int
 	 */
 	private int $version = 0;
+
+	/**
+	 * The name in that bar.
+	 *
+	 * @var string|null
+	 */
+	private ?string $name = null;
+
+	/**
+	 * Whether that OpenProject knows a name.
+	 *
+	 * @var bool
+	 */
+	private bool $named = false;
 
 	/**
 	 * Whether OpenProject answers.
@@ -91,14 +106,18 @@ final class AppMenuSharedPinsTest extends TestCase {
 		}
 
 		if ($method === 'POST') {
-			$this->change(bar: json_decode($params['body'], true)['apps']);
+			$body = json_decode($params['body'], true);
+			$this->name = ($body['name'] ?? $this->name);
+			if (isset($body['apps']) === true) {
+				$this->change(bar: $body['apps']);
+			}
 		}
 
 		return [
 			'apps' => $this->bar,
 			'known' => ['files', 'mail', 'calendar', 'deck', 'talk', 'notes', 'photos'],
 			'changedAt' => ($this->bar === null ? null : 'v'.$this->version),
-		];
+		] + ($this->named === true ? ['name' => $this->name] : []);
 	}//end answer()
 
 	/**
@@ -147,8 +166,10 @@ final class AppMenuSharedPinsTest extends TestCase {
 		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn (): int => $this->now);
 		$pins = new AppMenuPins(config: $config);
+		$users = $this->createMock(type: IUserManager::class);
+		$users->method('getDisplayName')->willReturn('Anna de Vries');
 
-		return [$pins, new AppMenuSharedPins(config: $config, apps: $apps, container: $container, pins: $pins, keys: $keys, time: $time)];
+		return [$pins, new AppMenuSharedPins(config: $config, apps: $apps, container: $container, pins: $pins, keys: $keys, time: $time, users: $users)];
 	}//end services()
 
 	/**
@@ -251,6 +272,23 @@ final class AppMenuSharedPinsTest extends TestCase {
 		$shared->sync(userId: 'anna');
 		$this->assertSame(expected: ['files', 'mail'], actual: $this->bar);
 	}//end testWithoutAnAnswerThePinsStayAndTheChangeIsSentLater()
+
+	/**
+	 * Scenario: the name of a person.
+	 *
+	 * @return void
+	 */
+	public function testTheNameGoesAlongOnceAndOnlyToABarThatKnowsIt(): void {
+		$shared = $this->services()[1];
+		$shared->sync(userId: 'anna');
+		$this->assertSame(expected: ['GET'], actual: $this->asked);
+
+		$this->named = true;
+		$this->assertNull(actual: $shared->sync(userId: 'anna'));
+		$this->assertSame(expected: 'Anna de Vries', actual: $this->name);
+		$shared->sync(userId: 'anna');
+		$this->assertSame(expected: ['GET', 'GET', 'POST', 'GET'], actual: $this->asked);
+	}//end testTheNameGoesAlongOnceAndOnlyToABarThatKnowsIt()
 
 	/**
 	 * Without the integration, or without a connected account, nobody is asked.
