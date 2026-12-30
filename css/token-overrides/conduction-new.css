@@ -457,6 +457,7 @@
 :root body:not(#body-login) #header:not(#x) .thematiq-app-pins {
 	--thematiq-pin-icon-display: none;
 	--thematiq-pin-name-display: inline;
+	--thematiq-pin-name-inherit: 1;
 	--thematiq-pin-tab-fixed: 1;
 	--thematiq-pin-tab-height: 40px;
 	--thematiq-pin-tab-pad: 12px;
@@ -482,10 +483,6 @@
 	#header:not(#x)
 	.thematiq-app-pins__pin[data-thematiq-pin] {
 	color: var(--conduction-new-bar-ink);
-}
-
-:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__name {
-	color: inherit !important;
 }
 
 :root
