@@ -44,3 +44,12 @@ Under conduction-new the sign-in button MUST have 20px of space each side and it
 - GIVEN the conduction-new set in Dutch
 - WHEN the login page at 1440px is measured against board conduction/SignIn
 - THEN the Inloggen button, the device button and the password toggle report no padding, font or size flag
+
+### Requirement: The phone sign-in carries the board's panel
+Under conduction-new and below 720px the sign-in page MUST show a 176px cobalt band with the white wordmark, the eyebrow "Werkplek · Conduction" (English "Workplace · Conduction") and the headline "Welkom terug op je werkplek." (English "Welcome back to your workplace."), and the form MUST start directly under the band instead of being centred in the rest of the screen. The pitch and the app ring MUST stay hidden there, and an error page and the hex-wave sign-in keep their own layout.
+
+#### Scenario: Staff login on a phone
+@e2e exclude covered by tests/vitest/conductionNewSignIn.spec.js::draws the phone panel of the board: eyebrow and headline in a 176px band, the form under it (vitest)
+- GIVEN the conduction-new set in Dutch
+- WHEN the login page opens at 390px
+- THEN the cobalt band shows the wordmark, "Werkplek · Conduction" and "Welkom terug op je werkplek.", and the form title follows right under it
