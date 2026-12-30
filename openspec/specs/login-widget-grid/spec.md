@@ -85,6 +85,7 @@ A token set MAY ship `login.grid` in token-sets.json. kvk MUST ship the kvk/Sign
 default. Sets without a default MUST keep their login page unchanged.
 
 #### Scenario: KvK draws its board
+@e2e exclude covered by tests/Unit/Service/LoginGridKvkBoardTest.php (phpunit: the shipped grid, its two figures and the 560px column in the stylesheet; the rendered 1440 by 1020 layout is not measured)
 - GIVEN the kvk set and no override
 - WHEN the login page loads at 1440 by 1020
 - THEN the form column MUST be 560px wide at the start, and the panel MUST hold two figure cards in a row and the Werkplek feature under them
