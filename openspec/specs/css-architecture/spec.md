@@ -95,6 +95,7 @@ identical for all users.
 The fonts layer MUST declare Fira Sans @font-face rules for all required weights and styles.
 
 #### Scenario: Fira Sans font faces registered
+@e2e exclude values are read from the CSS files, not from a rendered page; vitest tests/vitest/cssArchitectureFontsAndBrandTokens.spec.js::Scenario: Fira Sans font faces registered, weight %i %s is declared with font-display swap
 - GIVEN the `css/systems/nldesign/fonts.css` file is loaded
 - WHEN the browser processes the @font-face rules
 - THEN it MUST register `'Fira Sans'` at weight 400 normal
@@ -104,6 +105,7 @@ The fonts layer MUST declare Fira Sans @font-face rules for all required weights
 - AND each @font-face MUST use `font-display: swap` for performance
 
 #### Scenario: Font file formats supported
+@e2e exclude values are read from the CSS files, not from a rendered page; vitest tests/vitest/cssArchitectureFontsAndBrandTokens.spec.js::Scenario: Font file formats supported, every Fira Sans face asks for the local font first, then woff2, then woff, from the fonts directory
 - GIVEN each @font-face declaration
 - WHEN the `src` descriptor is processed
 - THEN it MUST specify `local()` first (for system-installed fonts)
@@ -124,6 +126,7 @@ The fonts layer MUST declare Fira Sans @font-face rules for all required weights
 The defaults layer MUST define ALL `--nldesign-*` tokens on `:root` with Rijkshuisstijl-based values as the foundation for all theming.
 
 #### Scenario: Brand color tokens defined
+@e2e exclude values are read from the CSS files, not from a rendered page; vitest tests/vitest/cssArchitectureFontsAndBrandTokens.spec.js::Scenario: Brand color tokens defined, the defaults carry the Rijkshuisstijl blue and its four companions on :root
 - GIVEN the `css/systems/nldesign/defaults.css` file is loaded
 - WHEN the `:root` rule is processed
 - THEN it MUST define `--nldesign-color-primary: #154273` (Rijkshuisstijl blue)
