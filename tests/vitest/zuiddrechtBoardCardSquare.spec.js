@@ -37,9 +37,19 @@ const declsFor = (match, prop, source = css) => {
 }
 
 describe('zuiddrecht square board cards', () => {
-	it('redeclares the board card radius on the board look', () => {
+	it('opts in to the shared board look rule instead of repeating it', () => {
+		expect(
+			declsFor((s) => s.trim() === 'body', '--thematiq-board-card-square'),
+		).toEqual(['1'])
 		expect(
 			declsFor((s) => s.includes('.cn-look-board'), '--cn-board-card-radius'),
+		).toEqual([])
+		expect(
+			declsFor(
+				(s) => s.includes('.cn-look-board'),
+				'--cn-board-card-radius',
+				shared,
+			),
 		).toEqual(['0px'])
 	})
 

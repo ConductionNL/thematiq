@@ -163,23 +163,7 @@
  * (surface_corners: square). Only the app tile's radius is this set's own. */
 body {
 	--cn-app-tile-radius: 0px;
-}
-
-/* The board look declares its own card radius on `.cn-look-board` (12px,
- * nextcloud-vue), nearer the cards than the body above, so the set
- * redeclares it there, one step more specific (as kvk.css). A board dialog
- * and the menu walkthrough's card (nextcloud-vue CnWalkthrough, a dialog over
- * the page, board TqMenuTour) read the same token and keep the look's 12px. */
-body .cn-look-board {
-	--cn-board-card-radius: 0px;
-}
-
-body .cn-dialog-board {
-	--cn-board-card-radius: 12px;
-}
-
-body .cn-walkthrough--board {
-	--cn-board-card-radius: 12px;
+	--thematiq-board-card-square: 1;
 }
 
 /* A people list's initials badge and status dot are square as every surface
