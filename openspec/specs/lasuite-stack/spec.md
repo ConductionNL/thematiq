@@ -18,6 +18,7 @@ design system) — so a Nextcloud core inside a MijnBureau/EDIC sovereign-workpl
 visual seam against the surrounding La Suite apps.
 
 #### Scenario: Bundle resolves and loads in declared order
+@e2e exclude read from the stylesheets and config, not the page; covered by tests/vitest/lasuiteStackLayers.spec.js (stylesheet order in design-systems.json) (vitest)
 
 - GIVEN the active token set has `design_system: "lasuite"`
 - WHEN `Application::injectThemeCSS()` runs
@@ -98,6 +99,7 @@ MUST be committed and guarded against drift (see the lasuite-parity spec). The f
 generation, naming, aliases, and drift live in the lasuite-parity spec.
 
 #### Scenario: Brand base matches the published Cunningham blue base
+@e2e exclude read from the stylesheets and config, not the page; covered by tests/vitest/lasuiteStackLayers.spec.js (brand base) (vitest)
 
 - GIVEN the generated defaults layer is loaded on its own (no brand override)
 - WHEN `--lasuite--globals--colors--brand-600` is resolved
@@ -137,6 +139,7 @@ MUST NOT be overridden (REQ-CSS-007 dark-mode compatibility); no circular `var()
 @e2e exclude covered by tests/Unit/LasuiteDesignStackTest.php::testBridgeDerivesColorPrimaryFromBrand650, ::testBrandOverrideIsGeneratedAndResolvesViolet and ::testBrandPrimaryTextContrastMeetsAa (phpunit)
 
 #### Scenario: Dark-compatibility variables untouched
+@e2e exclude read from the stylesheets and config, not the page; covered by tests/vitest/lasuiteStackLayers.spec.js (dark variables) (vitest)
 
 - GIVEN the bridge layer is loaded
 - WHEN a user enables Nextcloud's dark theme
@@ -175,6 +178,7 @@ are Nextcloud component metrics and information architecture, not design-system 
 - AND its hover state MUST use a darker brand-scale step
 
 #### Scenario: Icon fonts survive
+@e2e exclude read from the stylesheets and config, not the page; covered by tests/vitest/lasuiteStackLayers.spec.js (no universal font rule) (vitest)
 
 - GIVEN the element-overrides layer applies the Inter-based stack
 - WHEN a Material Design Icons glyph or code-editor monospace block renders
