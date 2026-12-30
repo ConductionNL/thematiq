@@ -178,6 +178,7 @@ final class AppMenuSettingsControllerTest extends TestCase {
 		$this->assertSame(expected: 400, actual: $refused->getStatus());
 		$this->assertSame(expected: 'columns', actual: $refused->getData()['field']);
 		$bad = $this->controller(uid: 'anna')->save(settings: ['externalApps' => [['url' => 'http://x.org'] + $app]]);
+		$this->assertSame(expected: 400, actual: $bad->getStatus());
 		$this->assertSame(expected: 'externalApps', actual: $bad->getData()['field']);
 		$this->assertSame(expected: 401, actual: $this->controller(uid: null)->save(settings: [])->getStatus());
 	}//end testAPersonSavesOnlyTheirOwnKeys()
