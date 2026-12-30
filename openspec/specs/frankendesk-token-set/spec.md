@@ -26,6 +26,7 @@ stack MUST start with self-hosted Public Sans and MUST NOT name Marianne. The se
 steps the bundle reads, so the bridge resolves to the same colours.
 
 #### Scenario: The set carries every lasuite token
+@e2e exclude covered by tests/vitest/frankendeskTokenSet.spec.js::resolves every token of its parent, from the chain or in its own colours (vitest)
 - GIVEN `css/tokens/lasuite.css` and `css/tokens/frankendesk.css`
 - WHEN every custom property of the parent is looked up in the set
 - THEN each one MUST be declared there
@@ -182,6 +183,7 @@ generated dark file. Every text pair it introduces MUST reach 4.5:1 and every co
 set MUST ship `img/logos/frankendesk-emblem-grey.svg` for the login watermark.
 
 #### Scenario: The surfaces reach AA in light and dark
+@e2e exclude covered by tests/vitest/frankendeskTokenSet.spec.js::declares the same dark values in both dark scopes and the text-pair cases of La Frankendesk reaches WCAG AA (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN its light values and its dark values are measured
 - THEN every text pair MUST clear 4.5:1 and the field edge and the button outline 3:1
@@ -394,6 +396,7 @@ With the `frankendesk` set active on a screen wider than 512px, the header's log
 window's start edge, as board Header pads it. A phone MUST keep the workplace header's own start padding.
 
 #### Scenario: The bar pads 24px at its start
+@e2e exclude covered by tests/Unit/FrankendeskHeaderSheetTest.php::testTheBarStartsTwentyFourPixelsInOnWideScreens (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the header rule is read
 - THEN `#header` MUST have `padding-inline-start: 24px` inside `@media (min-width: 513px)`
@@ -666,6 +669,7 @@ it `18px !important`), and the pinned-app rules MUST carry `#header:not(#x)` so 
 `css/header-hairline.css`, which loads later with the same selectors.
 
 #### Scenario: The bar's start and the pins
+@e2e exclude covered by tests/Unit/FrankendeskHeaderSheetTest.php::testTheBarStartsTwentyFourPixelsInOnWideScreens and tests/Unit/FrankendeskHeaderSheetTest.php::testEveryPinRuleOutranksTheHairlineSheet (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the bar's media rule and the pin rules are read
 - THEN `padding-inline-start` MUST be `24px` and important, and the pin rules MUST end in
@@ -779,6 +783,7 @@ border but a 2px underline in `--frankendesk-workplace-field-edge`, square corne
 that outranks `css/header-hairline.css`'s field rule, and the search menu MUST be at most 394px wide.
 
 #### Scenario: The search field
+@e2e exclude covered by tests/Unit/FrankendeskHeaderSheetTest.php::testTheSearchFieldIsTheBoardField and tests/Unit/FrankendeskHeaderSheetTest.php::testTheSearchMenuIsAtMostBoardWidth (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the header search rules are read
 - THEN the field rule's selector MUST contain `#header:not(#x)` and set `background-color`
