@@ -13,11 +13,15 @@ Updates the existing nl-design shared spec to reflect expanded token set support
 The nldesign app MUST support all organization token sets available in the `nl-design-system/themes` repository. Token sets are auto-generated from upstream JSON files and synchronized nightly via GitHub Actions.
 
 #### Scenario: Custom municipality theme
+@e2e exclude covered by tests/vitest/nlDesignTokenSets.spec.js 'every listed set with a design system has its token file' and 'an app adapts to a municipality: the Nextcloud primary variables read the set's primary token' (vitest: each listed set has its file, the Nextcloud primary variables read `--nldesign-color-primary`, and Amsterdam's file sets it to #004699; the rendered result in an app is not asserted here)
+
 - GIVEN a municipality has a token set in the `nl-design-system/themes` repository
 - WHEN their token set is selected in nldesign admin settings
 - THEN all apps MUST adapt to that municipality's design tokens
 
 #### Scenario: Incomplete token set renders correctly
+@e2e exclude covered by tests/vitest/nlDesignTokenSets.spec.js 'a set that leaves tokens out falls back to a default for each of them' (vitest: Amsterdam's file leaves out the button and logo tokens and defaults.css declares each of them; the spec's own example `--nldesign-color-favorite` is now declared by Amsterdam, so the test uses tokens it really leaves out)
+
 - GIVEN a municipality's token set defines only part of the token vocabulary (e.g. Gemeente Amsterdam defines its primary colors but no `--nldesign-color-favorite`)
 - WHEN their token set is selected
 - THEN the defined tokens MUST use the municipality's values
@@ -33,6 +37,8 @@ All visual styling MUST use CSS variables from design tokens, NOT hardcoded valu
 - AND it MUST NOT use hardcoded hex/rgb values
 
 #### Scenario: Component uses component-level token
+@e2e exclude covered by tests/vitest/nlDesignTokenSets.spec.js 'a button takes its radius from the component token, which a set can set' (vitest: theme.css reads `var(--nldesign-component-button-border-radius)`, defaults.css falls back to the base radius and the KVK file sets its own value)
+
 - GIVEN a button component that needs styling
 - WHEN button-specific styling is applied
 - THEN it MUST use component tokens (e.g., `var(--nldesign-component-button-border-radius)`)
