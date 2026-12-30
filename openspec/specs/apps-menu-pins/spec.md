@@ -24,6 +24,12 @@ a polite live region. The footer MUST read "Drag an app to reorder it or pin it 
 - THEN a dashed slot with "Drop to pin" MUST show
 - AND after release Deck MUST be pinned after Files
 
+#### Scenario: Pin an app that links to another program
+@e2e exclude covered by tests/vitest/appMenuPins.spec.js::pins an app whose navigation entry links to another program, under the id the server knows (vitest)
+- GIVEN the navigation entry `integration_openproject` links to `https://openproject.example.org`, an address without `/apps/`
+- WHEN the person pins its tile
+- THEN the pin is stored as `integration_openproject`, the id of the navigation entry, and leads to that address
+
 #### Scenario: Pin with the keyboard
 @e2e exclude covered by tests/vitest/appMenuPins.spec.js::pins and unpins the focused app with Alt+P, says so and saves (vitest)
 - GIVEN focus on Mail in the open apps menu

@@ -320,6 +320,48 @@ describe('pinned apps in the top bar', () => {
 		expect(bar().querySelector('[data-thematiq-pin="nowhere"]')).toBeNull()
 	})
 
+	it('pins an app whose navigation entry links to another program, under the id the server knows', async () => {
+		const address = 'https://openproject.example.org'
+		CORE_APPS.push({
+			id: 'integration_openproject',
+			name: 'OpenProject',
+			href: address,
+			icon: '',
+			active: false,
+		})
+		try {
+			const grid = page()
+			const tile = document.createElement('a')
+			tile.className = 'app-item'
+			tile.setAttribute('href', address)
+			tile.setAttribute('tabindex', '-1')
+			tile.innerHTML = '<span class="app-item__label">OpenProject</span>'
+			grid.appendChild(tile)
+			installState({
+				groups: [],
+				external: null,
+				labels: LABELS,
+				pins: ['files'],
+			})
+			await loadScript()
+
+			tile.focus()
+			altP(tile)
+			vi.runAllTimers()
+
+			expect(pinned()).toEqual(['files', 'integration_openproject'])
+			expect(posted[0].body).toEqual({
+				pins: ['files', 'integration_openproject'],
+			})
+			expect(
+				bar().querySelector('[data-thematiq-pin="integration_openproject"]')
+					.href,
+			).toBe(address + '/')
+		} finally {
+			CORE_APPS.pop()
+		}
+	})
+
 	it('hides the bar without pins', async () => {
 		page()
 		installState({ labels: LABELS, order: [], pins: [] })
