@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use Throwable;
 
 /**
@@ -152,7 +152,7 @@ class CssInjectionService {
 			$this->context->logger->warning(
 				'nldesign: stylesheet layer "' . $layer . '" was skipped; the rest of the cascade still ran.',
 				[
-					'app' => Application::APP_ID,
+					'app' => AppIdentity::APP_ID,
 					'layer' => $layer,
 					'exception' => $e,
 				]
@@ -225,7 +225,7 @@ class CssInjectionService {
 		} catch (Throwable $e) {
 			$this->context->logger->warning(
 				'nldesign: could not resolve the active token set; no stylesheet layer was injected.',
-				['app' => Application::APP_ID, 'exception' => $e]
+				['app' => AppIdentity::APP_ID, 'exception' => $e]
 			);
 			return null;
 		}
@@ -320,10 +320,10 @@ class CssInjectionService {
 	 * @return string The URL.
 	 */
 	private function staticLayerUrl(string $file): string {
-		$version = $this->context->config->getAppValue(Application::APP_ID, 'installed_version', '0')
+		$version = $this->context->config->getAppValue(AppIdentity::APP_ID, 'installed_version', '0')
 			. '-' . $this->context->config->getAppValue('theming', 'cachebuster', '0');
 
-		return $this->context->urlGenerator->linkTo(appName: Application::APP_ID, file: 'css/' . $file . '.css') . '?v=' . rawurlencode($version);
+		return $this->context->urlGenerator->linkTo(appName: AppIdentity::APP_ID, file: 'css/' . $file . '.css') . '?v=' . rawurlencode($version);
 	}//end staticLayerUrl()
 
 	/**
@@ -610,7 +610,7 @@ class CssInjectionService {
 	 * @return void
 	 */
 	private function emitLayerWhen(string $setting, string $file): void {
-		if ($this->context->config->getAppValue(Application::APP_ID, $setting, '0') === '1') {
+		if ($this->context->config->getAppValue(AppIdentity::APP_ID, $setting, '0') === '1') {
 			$this->emitStylesheetLink(url: $this->staticLayerUrl(file: $file));
 		}
 	}//end emitLayerWhen()
@@ -705,7 +705,7 @@ class CssInjectionService {
 			return true;
 		}
 
-		$raw = $this->context->config->getAppValue(Application::APP_ID, self::THEMED_CONTEXTS_KEY, '[]');
+		$raw = $this->context->config->getAppValue(AppIdentity::APP_ID, self::THEMED_CONTEXTS_KEY, '[]');
 		$decoded = json_decode($raw, true);
 		if (is_array($decoded) === false || empty($decoded) === true) {
 			return true;
@@ -726,7 +726,7 @@ class CssInjectionService {
 	 * @spec openspec/specs/css-architecture/spec.md
 	 */
 	protected function emitStyle(string $file): void {
-		\OCP\Util::addStyle(application: Application::APP_ID, file: $file);
+		\OCP\Util::addStyle(application: AppIdentity::APP_ID, file: $file);
 	}//end emitStyle()
 
 	/**

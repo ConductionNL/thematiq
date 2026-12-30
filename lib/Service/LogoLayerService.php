@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileLocator;
 use OCP\IConfig;
 use OCP\IURLGenerator;
@@ -271,7 +271,7 @@ class LogoLayerService {
 			$this->logger->debug(
 				'nldesign: core logo.svg could not be resolved, so the header keeps the active set\'s own (absent) logo.',
 				[
-					'app' => Application::APP_ID,
+					'app' => AppIdentity::APP_ID,
 					'exception' => $e,
 				]
 			);
@@ -342,7 +342,7 @@ class LogoLayerService {
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
 	 */
 	private function chosenDarkLogoUrl(string $tokenSet): ?string {
-		$mode = (string)$this->config->getAppValue(Application::APP_ID, DarkLogoService::KEY_MODE, 'set');
+		$mode = (string)$this->config->getAppValue(AppIdentity::APP_ID, DarkLogoService::KEY_MODE, 'set');
 
 		if ($mode === 'custom') {
 			$stamp = $this->ownDarkLogoStamp();
@@ -364,7 +364,7 @@ class LogoLayerService {
 	 * @return int|null The upload time.
 	 */
 	private function ownDarkLogoStamp(): ?int {
-		$meta = json_decode((string)$this->config->getAppValue(Application::APP_ID, DarkLogoService::KEY_ASSET, ''), true);
+		$meta = json_decode((string)$this->config->getAppValue(AppIdentity::APP_ID, DarkLogoService::KEY_ASSET, ''), true);
 		if (is_array($meta) === false || in_array($meta['mime'] ?? '', ['image/png', 'image/svg+xml'], true) === false) {
 			return null;
 		}

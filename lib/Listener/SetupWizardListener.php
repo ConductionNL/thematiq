@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Listener;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\SetupAudience;
 use OCA\Thematiq\Service\SetupStatusService;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
@@ -84,7 +84,7 @@ class SetupWizardListener implements IEventListener {
 		try {
 			$this->offer();
 		} catch (Throwable $e) {
-			$this->logger->warning('thematiq: the first-time setup was not offered: {message}', ['app' => Application::APP_ID, 'message' => $e->getMessage()]);
+			$this->logger->warning('thematiq: the first-time setup was not offered: {message}', ['app' => AppIdentity::APP_ID, 'message' => $e->getMessage()]);
 		}
 	}//end handle()
 
@@ -142,6 +142,6 @@ class SetupWizardListener implements IEventListener {
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-wizard-opens-for-an-administrator-on-the-first-nextcloud-page-while-setup-is-due-req-tqfs-001
 	 */
 	protected function addLoader(): void {
-		\OCP\Util::addScript(Application::APP_ID, 'setup-wizard-loader');
+		\OCP\Util::addScript(AppIdentity::APP_ID, 'setup-wizard-loader');
 	}//end addLoader()
 }//end class

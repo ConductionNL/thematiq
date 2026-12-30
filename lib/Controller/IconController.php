@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Kernel\Contracts\GroupThemingServiceInterface;
 use OCA\Thematiq\Service\DesignSystemService;
 use OCP\AppFramework\Controller;
@@ -66,7 +66,7 @@ class IconController extends Controller {
 		private readonly GroupThemingServiceInterface $groupTheming,
 		private readonly IURLGenerator $urlGenerator,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -90,6 +90,6 @@ class IconController extends Controller {
 			return new NotFoundResponse();
 		}
 
-		return new RedirectResponse($this->urlGenerator->imagePath(appName: Application::APP_ID, file: $path));
+		return new RedirectResponse($this->urlGenerator->imagePath(appName: AppIdentity::APP_ID, file: $path));
 	}//end show()
 }//end class

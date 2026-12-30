@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IConfig;
 use OCP\L10N\IFactory;
@@ -155,7 +155,7 @@ class AppMenuService {
 	public function resolveMenu(string $tokenSet, string $language): array {
 		$meta = $this->designSystemService->getTokenSetMeta(tokenSetId: $tokenSet);
 		$fromSet = ($meta['app_menu'] ?? null);
-		$fromAdmin = json_decode($this->config->getAppValue(Application::APP_ID, self::CONFIG_KEY, ''), true);
+		$fromAdmin = json_decode($this->config->getAppValue(AppIdentity::APP_ID, self::CONFIG_KEY, ''), true);
 
 		$menu = [];
 		foreach ([$fromSet, $fromAdmin] as $source) {
@@ -276,7 +276,7 @@ class AppMenuService {
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: the apps menu sections failed for this render; the menu keeps one grid.',
-				['app' => Application::APP_ID, 'exception' => $e]
+				['app' => AppIdentity::APP_ID, 'exception' => $e]
 			);
 		}
 	}//end inject()
@@ -324,7 +324,7 @@ class AppMenuService {
 			return null;
 		}
 
-		$l10n = $this->l10nFactory->get(Application::APP_ID);
+		$l10n = $this->l10nFactory->get(AppIdentity::APP_ID);
 		$menu = $this->resolveMenu(tokenSet: $tokenSet, language: $l10n->getLanguageCode());
 		if ($this->listState !== null) {
 			$menu = array_merge($menu, $this->listState->state(l: $l10n));
@@ -343,9 +343,9 @@ class AppMenuService {
 	 */
 	protected function emitScript(): void {
 		foreach (self::SCRIPTS as $script) {
-			\OCP\Util::addScript(application: Application::APP_ID, file: $script);
+			\OCP\Util::addScript(application: AppIdentity::APP_ID, file: $script);
 		}
-		\OCP\Util::addStyle(application: Application::APP_ID, file: 'menu-settings-dialog');
+		\OCP\Util::addStyle(application: AppIdentity::APP_ID, file: 'menu-settings-dialog');
 	}//end emitScript()
 
 	/**
@@ -357,7 +357,7 @@ class AppMenuService {
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-classic-style-leaves-nextclouds-apps-menu-alone
 	 */
 	protected function emitMenuStyle(): void {
-		\OCP\Util::addStyle(application: Application::APP_ID, file: self::SCRIPT);
+		\OCP\Util::addStyle(application: AppIdentity::APP_ID, file: self::SCRIPT);
 	}//end emitMenuStyle()
 
 	/**
@@ -370,6 +370,6 @@ class AppMenuService {
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-contacts-menu-in-the-top-bar-switches-off-for-a-person-req-tqcm-001
 	 */
 	protected function emitNoContactsStyle(): void {
-		\OCP\Util::addStyle(application: Application::APP_ID, file: 'top-bar-no-contacts');
+		\OCP\Util::addStyle(application: AppIdentity::APP_ID, file: 'top-bar-no-contacts');
 	}//end emitNoContactsStyle()
 }//end class

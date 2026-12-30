@@ -24,7 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\BrandDocument;
 use OCA\Thematiq\Service\BrandSelection;
 use OCA\Thematiq\Service\CustomSetRecords;
@@ -34,7 +35,6 @@ use OCA\Thematiq\Service\CustomTokenSetService;
 use OCA\Thematiq\Service\CustomTokenSetValidator;
 use OCA\Thematiq\Service\MultiBrandImportService;
 use OCA\Thematiq\Service\NewCustomTokenSet;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -117,7 +117,7 @@ class CustomTokenSetController extends Controller {
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function upload(): JSONResponse {
 		$input = $this->namedInput();
 		if ($input instanceof JSONResponse) {
@@ -925,7 +925,7 @@ class CustomTokenSetController extends Controller {
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function list(): JSONResponse {
 		return new JSONResponse(['sets' => $this->pipeline->service->list()]);
 	}//end list()
@@ -939,7 +939,7 @@ class CustomTokenSetController extends Controller {
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function export(string $id) {
 		$content = $this->pipeline->service->getRawContent(id: $id);
 		if ($content === null) {
@@ -963,7 +963,7 @@ class CustomTokenSetController extends Controller {
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-complete-call-site-coverage
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function delete(string $id): JSONResponse {
 		if ($this->pipeline->service->isCustomId(id: $id) === false) {
 			return new JSONResponse(['error' => $this->records->l->t('Only custom token sets can be deleted.')], 400);
@@ -990,7 +990,7 @@ class CustomTokenSetController extends Controller {
 	 *     active one, and the hash of the content it served.
 	 */
 	private function deletionContext(string $id): array {
-		$activeReset = ($this->records->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud') === $id);
+		$activeReset = ($this->records->config->getAppValue(AppIdentity::APP_ID, 'token_set', 'nextcloud') === $id);
 
 		return ['id' => $id, 'activeReset' => $activeReset, 'themingReset' => $activeReset, 'contentHash' => $this->servedHash(id: $id)];
 	}//end deletionContext()
@@ -1034,7 +1034,7 @@ class CustomTokenSetController extends Controller {
 		$this->records->themingService->resetToDefaults();
 		foreach (['logo', 'logoheader', 'favicon', 'background'] as $imageKey) {
 			$this->records->config->deleteAppValue(
-				Application::APP_ID,
+				AppIdentity::APP_ID,
 				SettingsController::SYNCED_IMAGE_PREFIX . $imageKey
 			);
 		}

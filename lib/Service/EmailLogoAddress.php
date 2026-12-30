@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileLocator;
 use OCP\IURLGenerator;
 
@@ -100,7 +100,7 @@ final class EmailLogoAddress {
 		}
 
 		try {
-			return $this->urlGenerator->getAbsoluteURL($this->urlGenerator->imagePath(Application::APP_ID, $relative));
+			return $this->urlGenerator->getAbsoluteURL($this->urlGenerator->imagePath(AppIdentity::APP_ID, $relative));
 		} catch (\Throwable $e) {
 			return null;
 		}

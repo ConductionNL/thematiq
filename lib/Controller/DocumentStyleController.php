@@ -20,9 +20,9 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
 use OCA\Thematiq\Kernel\Contracts\DocumentAssetServiceInterface;
 use OCA\Thematiq\Service\DocumentStyleService;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -106,7 +106,7 @@ class DocumentStyleController extends Controller {
 	 *
 	 * @spec openspec/specs/document-house-style/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function settings(): JSONResponse {
 		return new JSONResponse(
 			[
@@ -126,7 +126,7 @@ class DocumentStyleController extends Controller {
 	 *
 	 * @spec openspec/specs/document-house-style/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function saveFooter(string $footerLine = ''): JSONResponse {
 		try {
 			$this->assets->setFooterLine(line: $footerLine);
@@ -146,7 +146,7 @@ class DocumentStyleController extends Controller {
 	 *
 	 * @spec openspec/specs/document-house-style/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function upload(string $kind): JSONResponse {
 		$file = $this->request->getUploadedFile('file');
 		if ($this->isUsableUpload(file: $file) === false) {
@@ -199,7 +199,7 @@ class DocumentStyleController extends Controller {
 	 *
 	 * @spec openspec/specs/document-house-style/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function remove(string $kind): JSONResponse {
 		try {
 			$this->assets->delete(kind: $kind);

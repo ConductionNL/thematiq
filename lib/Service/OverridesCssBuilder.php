@@ -161,9 +161,7 @@ class OverridesCssBuilder {
 			return self::CSS_HEADER . PHP_EOL . ':root {}' . PHP_EOL;
 		}
 
-		$css = self::CSS_HEADER . PHP_EOL . ':root {' . PHP_EOL . implode(PHP_EOL, $lines) . PHP_EOL . '}' . PHP_EOL
-			. $this->motionBlock(tokens: $tokens)
-			. $this->lightBodyBlock(tokens: $tokens);
+		$css = $this->lightCss(tokens: $tokens, lines: $lines);
 
 		$darkLines = array_merge($this->darkLines(tokens: $tokens, darkTokens: $darkTokens), $own->darkLines());
 		if ($darkLines === []) {
@@ -172,6 +170,20 @@ class OverridesCssBuilder {
 
 		return $css . $this->darkBlocks(darkLines: $darkLines);
 	}//end build()
+
+	/**
+	 * The light part of the file: the `:root` block, the motion block and the light body block.
+	 *
+	 * @param array<string, string> $tokens The editor's tokens, page text repaired.
+	 * @param array<int, string> $lines The `:root` declaration lines.
+	 *
+	 * @return string The light CSS.
+	 */
+	private function lightCss(array $tokens, array $lines): string {
+		return self::CSS_HEADER . PHP_EOL . ':root {' . PHP_EOL . implode(PHP_EOL, $lines) . PHP_EOL . '}' . PHP_EOL
+			. $this->motionBlock(tokens: $tokens)
+			. $this->lightBodyBlock(tokens: $tokens);
+	}//end lightCss()
 
 	/**
 	 * The editor's `:root` lines, each motion token with its thematiq twin.

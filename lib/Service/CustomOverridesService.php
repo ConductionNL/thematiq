@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\RuntimeFile\SetFileReader;
 use RuntimeException;
 
@@ -418,7 +418,7 @@ class CustomOverridesService {
 		}
 
 		return $this->setContext->config->getAppValue(
-			Application::APP_ID,
+			AppIdentity::APP_ID,
 			'token_set',
 			CssInjectionService::STOCK_TOKEN_SET
 		);
