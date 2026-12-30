@@ -75,5 +75,4 @@ describe('northwind token set', () => {
 		)
 		expect(parent['--nldesign-component-header-color']).toBe('var(--c-white)')
 	})
-
 })
