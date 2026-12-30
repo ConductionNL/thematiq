@@ -13,6 +13,7 @@ interactive colour MUST be blue #1A7ABF with hover #156299, links MUST be #176BA
 colour #1A7ABF and background colour #F4F4F4, and MUST ship no logo.
 
 #### Scenario: The manifest matches the file
+@e2e exclude covered by tests/vitest/baarnTokenSetScenarios.spec.js::names the primary colour the file declares as --nldesign-color-primary and tests/vitest/baarnTokenSetScenarios.spec.js::names the workspace colour the file declares as the content surface token (vitest)
 - GIVEN the shipped `baarn` entry and `css/tokens/baarn.css`
 - WHEN the primary and the workspace colour are compared
 - THEN the manifest's primary MUST equal `--nldesign-color-primary`
@@ -23,6 +24,7 @@ Every radius token of the set MUST be `0px`, except `--nldesign-border-radius-pi
 stay `100px`. No dark scope MUST redeclare a radius.
 
 #### Scenario: Controls, cards and containers are square
+@e2e exclude covered by tests/vitest/baarnTokenSetScenarios.spec.js::declares %s as 0px and tests/vitest/baarnTokenSetScenarios.spec.js::keeps the pill radius at 100px (vitest)
 - GIVEN `css/tokens/baarn.css`
 - WHEN the radius tokens are read
 - THEN `--nldesign-border-radius`, `-small`, `-large`, `-rounded` and the website radii MUST be `0px`
@@ -67,6 +69,7 @@ The set MUST declare a restricted licence held by Gemeente Baarn, and MUST be re
 administrator confirms it.
 
 #### Scenario: The licence gate lists Baarn
+@e2e exclude covered by tests/vitest/baarnTokenSetScenarios.spec.js::is restricted and held by Gemeente Baarn (vitest; the entry the gate lists from, the list itself is TokenSetLicenceServiceTest)
 - GIVEN the shipped token sets
 - WHEN the restricted sets are listed
 - THEN the list MUST include `baarn`
