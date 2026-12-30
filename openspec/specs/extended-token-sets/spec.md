@@ -39,6 +39,7 @@ Token CSS files MUST be auto-generated from the official JSON token files in the
 - WHEN the generation script runs
 - THEN it MUST produce `css/tokens/groningen.css`
 - AND the CSS file MUST contain `:root` declarations with `--nldesign-*` prefixed variables
+@e2e exclude Node script internals; covered by tests/vitest/extendedTokenSetsGeneration.spec.js::Scenario: Token generation from JSON, the output is a :root rule of --nldesign-* variables (vitest)
 
 #### Scenario: Token naming conversion
 - GIVEN a JSON token like `{ "groningen": { "color": { "primary": { "value": "#2e7d32" } } } }`
@@ -52,6 +53,7 @@ Token CSS files MUST be auto-generated from the official JSON token files in the
 - WHEN the generation script runs
 - THEN organization-specific palette values MUST be preserved as `--{org}-color-*` (e.g., `--haarlem-color-oceaan-10`)
 - AND standard mappable tokens MUST be converted to `--nldesign-*` prefix
+@e2e exclude Node script and a shipped file; covered by tests/vitest/extendedTokenSetsGeneration.spec.js::Scenario: Organization-specific palette preservation, the palette keeps its own prefix beside the --nldesign-* name (vitest)
 
 ### Requirement: Token Set Manifest
 The system MUST maintain a `token-sets.json` manifest file that maps token set IDs to display names and descriptions.
