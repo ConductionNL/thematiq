@@ -160,6 +160,7 @@ When the feature is enabled, app menu labels MUST be visible and properly styled
 - AND `vertical-align: middle` for vertical alignment within the header
 
 #### Scenario: Labels use the NL Design font
+@e2e exclude covered by tests/vitest/menuLabelsCss.spec.js::sets no font of its own, so labels keep the application typography (vitest: the labels inherit the font the active design system sets)
 - GIVEN labels are visible and the nldesign design system is active
 - WHEN text is rendered
 - THEN the font-family MUST inherit from `--nldesign-font-family` (Fira Sans) via the element-overrides layer
@@ -230,6 +231,7 @@ of Layout and options (admin-settings, Show Menu Labels Checkbox), saved through
 - THEN "Show titles in the top bar" MUST be checked
 
 #### Scenario: Checkbox change triggers save
+@e2e exclude covered by tests/vitest/adminLayoutTopBarTitles.spec.js::saves topBarTitles alone for everyone through the menu defaults on Save and says Saved (vitest)
 - GIVEN an administrator on Layout and options with "Show titles in the top bar" off
 - WHEN they switch it on
 - THEN the app value `menu.topBarTitles` MUST be true
@@ -240,6 +242,7 @@ of Layout and options (admin-settings, Show Menu Labels Checkbox), saved through
 - THEN the switch MUST read "Show titles in the top bar" via `$l->t()` with `role="switch"` and its help text
 
 #### Scenario: Non-admin access denied
+@e2e exclude the refusal is Nextcloud's own admin-setting check, so the test pins the guard: tests/Unit/Controller/AppMenuSettingsControllerTest.php::testWhoMayCallWhat (phpunit: saveDefaults and resetDefaults carry AuthorizedAdminSetting and never NoAdminRequired)
 - GIVEN a signed-in person who is not an administrator
 - WHEN they post `{topBarTitles}` to `POST /apps/thematiq/app-menu/defaults`
 - THEN the request MUST be refused with HTTP 403
