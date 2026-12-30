@@ -267,7 +267,7 @@ body:not(#body-login)
 	.app-menu__grid
 	> a.app-item--active
 	.app-item__label {
-	font-weight: 600;
+	font-weight: var(--thematiq-app-menu-active-label-weight, 600);
 }
 
 /* "More apps" and the app store become the footer's link. */

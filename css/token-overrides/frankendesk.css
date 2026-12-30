@@ -678,6 +678,7 @@
 /* The page ground behind the cards, and the 68px bar (the band and 64px). */
 :root body:not(#body-login) {
 	/* The menu footer and its settings link: shared rules in app-menu.css. */
+	--thematiq-app-menu-active-label-weight: 500;
 	--thematiq-app-menu-footer-fixed: 1;
 	--thematiq-app-menu-footer-gap: 6px;
 	--thematiq-app-menu-footer-pad: 12px;
@@ -2503,15 +2504,6 @@ html {
 	.app-item__circle {
 	background: var(--frankendesk-workplace-card);
 	color: var(--frankendesk-workplace-link);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item--active
-	.app-item__label {
-	font-weight: 500;
 }
 
 :root
