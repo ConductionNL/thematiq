@@ -17,6 +17,7 @@ Token sets are organization-specific CSS files that override default Rijkshuisst
 The app MUST discover available token sets by scanning the `css/tokens/` directory for CSS files and merging metadata from `token-sets.json` for shipped sets and from the `custom_token_sets` appconfig manifest for uploaded sets (files matching `custom-*.css`).
 
 #### Scenario: Token sets discovered from filesystem
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testEveryCssFileBecomesASetWithTheFourFields (phpunit)
 - GIVEN the nldesign app is installed
 - AND the `css/tokens/` directory contains CSS files (e.g. `rijkshuisstijl.css`, `amsterdam.css`)
 - WHEN `TokenSetService::getAvailableTokenSets()` is called
@@ -25,6 +26,7 @@ The app MUST discover available token sets by scanning the `css/tokens/` directo
 - AND each entry MUST have a `name`, `description`, and `design_system` field
 
 #### Scenario: Metadata merged from manifest
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testShippedManifestSuppliesTheMetadataAndTheDesignSystemDefault (phpunit)
 - GIVEN `token-sets.json` exists and contains an entry with `id: "amsterdam"`
 - AND `css/tokens/amsterdam.css` exists on the filesystem
 - WHEN the available token sets are retrieved
@@ -34,6 +36,7 @@ The app MUST discover available token sets by scanning the `css/tokens/` directo
 - AND if the manifest entry has a `theming` object, it MUST be included in the response
 
 #### Scenario: Custom set metadata merged from appconfig manifest
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testCustomFileWithManifestCarriesMetadata (phpunit)
 - GIVEN `css/tokens/custom-gemeente-voorbeeld.css` exists
 - AND the `custom_token_sets` appconfig manifest contains an entry for `custom-gemeente-voorbeeld` with name "Gemeente Voorbeeld" and a `theming` object
 - WHEN the available token sets are retrieved
@@ -41,6 +44,7 @@ The app MUST discover available token sets by scanning the `css/tokens/` directo
 - AND the entry MUST be marked as custom (`custom: true`) so the dropdown can label it
 
 #### Scenario: CSS file exists without manifest entry
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testCustomFileWithoutManifestUsesIdFallback and tests/Unit/Service/TokenSetServiceMergeTest.php::testAnUndescribedFileGetsTheGeneratedNameDescriptionAndDesignSystem (phpunit)
 - GIVEN a file `css/tokens/custom-org.css` exists
 - AND neither `token-sets.json` nor the `custom_token_sets` appconfig manifest contains an entry with `id: "custom-org"`
 - WHEN the available token sets are retrieved
@@ -65,6 +69,7 @@ The app MUST discover available token sets by scanning the `css/tokens/` directo
 - AND the collision MUST be logged at warning level
 
 #### Scenario: Token sets sorted alphabetically
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testAlphabeticalSortSpansBothGroups (phpunit)
 - GIVEN multiple token sets are discovered, shipped and custom
 - WHEN the list is returned
 - THEN the token sets MUST be sorted alphabetically by `name` (case-insensitive via `strcasecmp`) across both groups
@@ -88,6 +93,7 @@ The `token-sets.json` manifest MUST follow a defined schema for each entry.
   `logo_dark` (relative path to a dark-surface logo variant within `img/logos/`)
 
 #### Scenario: Dark logo metadata passed through
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testTheDarkLogoPathPassesThroughAndIsOmittedWhenAbsent (phpunit)
 
 - GIVEN a manifest entry whose `theming` object contains
   `logo_dark: "img/logos/rijkshuisstijl-dark.svg"`

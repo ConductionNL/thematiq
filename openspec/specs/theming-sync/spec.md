@@ -358,6 +358,7 @@ The theming sync feature MUST depend on the Nextcloud `theming` app for `Theming
 The theming sync endpoint MUST validate all inputs before applying any changes, ensuring atomicity of the validation phase.
 
 #### Scenario: Colors validated before images
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testAnInvalidImagePathIsRefusedBeforeAnythingIsApplied (an image path failing validation applies neither colours nor images) (phpunit)
 - GIVEN a request with both color and image parameters
 - WHEN `updateThemingValues()` processes the request
 - THEN `validateColors()` MUST be called first
@@ -365,6 +366,7 @@ The theming sync endpoint MUST validate all inputs before applying any changes, 
 - AND only if both return `null` MUST `applyColors()` and `applyImages()` be called
 
 #### Scenario: Failed validation prevents all changes
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testAnInvalidColourIsRefusedBeforeAnythingIsApplied (nothing applied, no counter, no audit entry) (phpunit)
 - GIVEN color validation fails
 - WHEN the error response is returned
 - THEN no IConfig values MUST be modified
