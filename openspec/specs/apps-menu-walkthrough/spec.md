@@ -13,7 +13,7 @@ have these steps, in this order, each spotlighting the part it explains through 
 `data-walkthrough-id` the menu script sets: `open` (the grid button: click, pointing, Enter and Escape),
 `apps` (the list of entries), `more` (the More apps / Fewer apps toggle and the line between the first
 apps and More), `reorder` (dragging, Alt with an arrow key), `pin` (dragging onto and off the top bar,
-Alt+P, at most five), `create` (the Create row) and `settings` (the Menu settings gear). The steps
+Alt+P, at most six), `create` (the Create row) and `settings` (the Menu settings gear). The steps
 `more` and `create` MUST be optional and skipped when their part is not drawn. Every step MUST carry
 the title, body and keyboard hints of its board, in English and Dutch. The keyboard hints of `open`,
 `more`, `reorder` and `pin` MUST be drawn as their boards draw them: key caps between plain words

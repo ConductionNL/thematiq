@@ -12,8 +12,9 @@ their accessible name. A pin of the page's own app MUST carry `aria-current="pag
 the person cannot see MUST be left out. Dragging an entry of the open apps menu onto the top bar MUST
 show a dashed drop slot after the pins with the hint "Drop to pin" (a status) and a chip with the
 app under the pointer; releasing it there MUST pin the app at the end. With focus on an entry of the
-menu, Alt+P MUST pin it, or unpin it when it is pinned. At most 5 apps MAY be pinned: a sixth MUST
-NOT be added and the live region MUST say "You can pin up to 5 apps." A pin or unpin MUST be said in
+menu, Alt+P MUST pin it, or unpin it when it is pinned. At most 6 apps MAY be pinned: a seventh MUST
+NOT be added, the live region MUST say "You can pin up to 6 apps.", and while an app is dragged over
+the full bar its chip MUST show the same text. A pin or unpin MUST be said in
 a polite live region. The footer MUST read "Drag an app to reorder it or pin it to the top bar." and
 "Alt with an arrow key moves, Alt+P pins or unpins."
 
@@ -55,7 +56,7 @@ through `POST /apps/thematiq/app-menu/pins` with `{pins: [keys]}`, and MUST be i
 `thematiq/app-menu` initial state as `pins`. The endpoint MUST take no user id and MUST refuse a request
 without a session. Before storing, the server MUST keep only keys of entries the person can see: an
 app in their Nextcloud navigation, by its id or the app id in its address, or an external app of the
-menu. Malformed keys and duplicates MUST be dropped, at most 5 kept, and an empty list MUST remove the
+menu. Malformed keys and duplicates MUST be dropped, at most 6 kept, and an empty list MUST remove the
 value.
 
 #### Scenario: What may not be pinned is dropped

@@ -75,7 +75,7 @@
 	var TIP_HIDE = 120
 	var TIP = BLOCK + '__tooltip'
 	var TIP_TARGET = 'data-thematiq-tip'
-	var PINS_MAX = 5
+	var PINS_MAX = 6
 	var PINS = 'thematiq-app-pins'
 	var CREATE_MAX = 4
 	var CREATE_TRIES = 20
@@ -2389,13 +2389,14 @@
 			drag.overBar = !!bar && bar.over(event.clientX, event.clientY)
 			if (bar) {
 				var dragKey = keyOf(drag.el, menu, grid)
-				var pinnable = drag.overBar && !bar.has(dragKey)
+				var unpinned = drag.overBar && !bar.has(dragKey)
+				var pinnable = unpinned && !bar.full()
 				bar.slot(pinnable)
 				bar.ghost(
-					pinnable ? resolvePin(menu, dragKey) : null,
+					unpinned ? resolvePin(menu, dragKey) : null,
 					event.clientX,
 					event.clientY,
-					'',
+					unpinned && !pinnable ? bar.fullText() : '',
 				)
 			}
 			if (drag.overBar) {
@@ -2861,6 +2862,12 @@
 			has: function (key) {
 				return menu.pins.indexOf(key) !== -1
 			},
+			full: function () {
+				return menu.pins.length >= PINS_MAX
+			},
+			fullText: function () {
+				return fill(text(labels, 'pinFull'), { max: PINS_MAX })
+			},
 			nav: nav,
 			announce: announce,
 			ensure: function () {
@@ -3011,8 +3018,8 @@
 						return other !== key
 					})
 					announce(fill(text(labels, 'unpinnedApp'), { app: name }))
-				} else if (menu.pins.length >= PINS_MAX) {
-					announce(fill(text(labels, 'pinFull'), { max: PINS_MAX }))
+				} else if (bar.full()) {
+					announce(bar.fullText())
 					return false
 				} else if (resolvePin(menu, key) === null) {
 					return false

@@ -135,7 +135,7 @@ class AppMenuSettings {
 	 *
 	 * @var int
 	 */
-	public const MAX_PINNED = 5;
+	public const MAX_PINNED = 6;
 
 	/**
 	 * Constructor.
