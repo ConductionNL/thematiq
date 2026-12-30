@@ -19,6 +19,7 @@ The system MUST support an optional `theming` object in a token set manifest tha
 suitable for synchronization with Nextcloud's built-in theming system.
 
 #### Scenario: Token set with full theming metadata
+@e2e exclude covered by tests/Unit/AppInfo/ShippedThemingMetadataTest.php::testRijkshuisstijlCarriesFullThemingMetadata (phpunit)
 
 - GIVEN the `token-sets.json` entry for `rijkshuisstijl` has a `theming` object
 - WHEN the metadata is read
@@ -29,6 +30,7 @@ suitable for synchronization with Nextcloud's built-in theming system.
   `"img/logos/rijkshuisstijl-dark.svg"`)
 
 #### Scenario: Token set with logo and background theming
+@e2e exclude covered by tests/Unit/AppInfo/ShippedThemingMetadataTest.php::testEveryShippedImagePathIsInItsDirectoryAndExists (every logo, dark logo and background is in its directory, free of '..', and an existing file) (phpunit)
 
 - GIVEN a token set entry has `theming.logo` and `theming.background` fields
 - WHEN the metadata is read
@@ -354,6 +356,7 @@ The theming sync feature MUST depend on the Nextcloud `theming` app for `Theming
 The theming sync endpoint MUST validate all inputs before applying any changes, ensuring atomicity of the validation phase.
 
 #### Scenario: Colors validated before images
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testAnInvalidImagePathIsRefusedBeforeAnythingIsApplied (an image path failing validation applies neither colours nor images) (phpunit)
 - GIVEN a request with both color and image parameters
 - WHEN `updateThemingValues()` processes the request
 - THEN `validateColors()` MUST be called first
@@ -361,6 +364,7 @@ The theming sync endpoint MUST validate all inputs before applying any changes, 
 - AND only if both return `null` MUST `applyColors()` and `applyImages()` be called
 
 #### Scenario: Failed validation prevents all changes
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testAnInvalidColourIsRefusedBeforeAnythingIsApplied (nothing applied, no counter, no audit entry) (phpunit)
 - GIVEN color validation fails
 - WHEN the error response is returned
 - THEN no IConfig values MUST be modified
