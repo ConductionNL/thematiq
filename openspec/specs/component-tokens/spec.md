@@ -13,11 +13,13 @@ Introduces component-level NL Design System tokens using the `--nldesign-compone
 All component-level tokens MUST use the `--nldesign-component-*` prefix for consistency with the rest of the nldesign token system.
 
 #### Scenario: Button component token
+@e2e exclude values are read from the CSS files, not from a rendered page; vitest tests/vitest/componentTokensBridge.spec.js::Scenario: Bridge maps Utrecht tokens to nldesign, --nldesign-component-%s reads --%s
 - GIVEN the NL Design System defines `--utrecht-button-primary-action-background-color`
 - WHEN it is used in the nldesign system
 - THEN it MUST be available as `--nldesign-component-button-primary-action-background-color`
 
 #### Scenario: Heading component token
+@e2e exclude values are read from the CSS files, not from a rendered page; vitest tests/vitest/componentTokensBridge.spec.js::Scenario: Bridge maps Utrecht tokens to nldesign, --nldesign-component-%s reads --%s
 - GIVEN the NL Design System defines `--utrecht-heading-1-font-size`
 - WHEN it is used in the nldesign system
 - THEN it MUST be available as `--nldesign-component-heading-1-font-size`
@@ -26,16 +28,19 @@ All component-level tokens MUST use the `--nldesign-component-*` prefix for cons
 The system MUST include a `utrecht-bridge.css` file that maps `--utrecht-*` component tokens to `--nldesign-component-*` tokens.
 
 #### Scenario: Bridge maps Utrecht tokens to nldesign
+@e2e exclude values are read from the CSS files, not from a rendered page; vitest tests/vitest/componentTokensBridge.spec.js::Scenario: Bridge maps Utrecht tokens to nldesign, --nldesign-component-%s reads --%s
 - GIVEN an organization token set defines `--utrecht-button-border-radius: 4px`
 - WHEN the CSS is loaded with the bridge file
 - THEN `--nldesign-component-button-border-radius` MUST resolve to `4px`
 
 #### Scenario: Bridge falls back to defaults
+@e2e exclude values are read from the CSS files, not from a rendered page; vitest tests/vitest/componentTokensBridge.spec.js::Scenario: Bridge falls back to defaults, the button radius falls back to the default border radius
 - GIVEN an organization token set does NOT define `--utrecht-button-border-radius`
 - WHEN the CSS is loaded with the bridge file
 - THEN `--nldesign-component-button-border-radius` MUST fall back to the value from `defaults.css`
 
 #### Scenario: Bridge file is clearly marked as temporary
+@e2e exclude values are read from the CSS files, not from a rendered page; vitest tests/vitest/componentTokensBridge.spec.js::Scenario: Bridge file is clearly marked as temporary, its header says so, names the removal condition and the themes repository
 - GIVEN a developer opens `utrecht-bridge.css`
 - WHEN they read the file header
 - THEN the header MUST contain a comment explaining that this file is temporary
@@ -71,6 +76,7 @@ The system MUST support component tokens for the following NL Design System comp
 All component tokens MUST have sensible default values in `defaults.css`.
 
 #### Scenario: Component token defaults reference brand tokens
+@e2e exclude values are read from the CSS files, not from a rendered page; vitest tests/vitest/componentTokensBridge.spec.js::Scenario: Component token defaults reference brand tokens, the primary action background ends in the primary colour
 - GIVEN `defaults.css` defines `--nldesign-component-button-primary-action-background-color`
 - WHEN no organization token overrides it
 - THEN it MUST default to `var(--nldesign-color-primary)` (referencing the brand token)
