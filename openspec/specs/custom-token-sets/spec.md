@@ -292,6 +292,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 The server MUST compute WCAG 2.1 relative-luminance contrast ratios for the fixed token pairs (`--nldesign-color-primary` vs `--nldesign-color-primary-text` at 4.5:1; `--nldesign-color-primary` vs `--nldesign-color-background` at 3:1) from the uploaded values. Failures MUST be returned as non-blocking warnings, persisted in the custom-set manifest entry, and resurfaced in the token-set apply dialog. Pairs with unresolvable (non-literal) values MUST be reported as `unevaluated`, never as passing.
 
 #### Scenario: Low-contrast upload succeeds with a warning
+@e2e exclude the service result is proven in phpunit, the panel text that explains the warning needs a rendered admin page; phpunit tests/Unit/Service/CustomTokenSetServiceContrastWarningsTest.php::testALowContrastUploadSucceedsWithAWarningNamingTheRatioAndTheThreshold
 - GIVEN a CSS upload with `--nldesign-color-primary: #cccccc` and `--nldesign-color-primary-text: #ffffff` (ratio ≈ 1.6:1)
 - WHEN the admin uploads it
 - THEN the upload MUST succeed
@@ -305,6 +306,7 @@ The server MUST compute WCAG 2.1 relative-luminance contrast ratios for the fixe
 - AND the admin MUST still be able to apply the set (warning is non-blocking)
 
 #### Scenario: Compliant upload produces no warnings
+@e2e exclude the service result is proven in phpunit; phpunit tests/Unit/Service/CustomTokenSetServiceContrastWarningsTest.php::testACompliantUploadHasNoWarnings
 - GIVEN a CSS upload with `--nldesign-color-primary: #154273` and `--nldesign-color-primary-text: #ffffff` (ratio ≥ 4.5:1)
 - WHEN the admin uploads it
 - THEN the response `warnings` array MUST be empty
