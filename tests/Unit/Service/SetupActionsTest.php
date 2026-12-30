@@ -454,6 +454,8 @@ class SetupActionsTest extends TestCase {
 	/**
 	 * The menu off stores classic alone and leaves the top bar.
 	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-the-menu-off-keeps-nextclouds-own-menu
+	 *
 	 * @return void
 	 */
 	public function testTheMenuOffStoresClassicAlone(): void {
@@ -489,6 +491,8 @@ class SetupActionsTest extends TestCase {
 
 	/**
 	 * Skip stores who and when, and nothing else.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-skip-keeps-nextcloud-as-it-is
 	 *
 	 * @return void
 	 */
