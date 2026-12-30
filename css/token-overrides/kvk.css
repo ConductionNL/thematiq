@@ -562,11 +562,9 @@ body {
 
 /* The workplace has no floating page: Nextcloud draws the content area as a
    card 8px in from the window with 16px corners; the boards run the
-   navigation and the workspace flush to the window under the top bar. */
-body:not(#body-login) {
-	--body-container-margin: 0px;
-	--body-container-radius: 0px;
-}
+   navigation and the workspace flush to the window under the top bar,
+   drawn by css/shell-full-bleed.css ("shell": "full-bleed" in
+   token-sets.json). */
 
 /* The board look of the Conduction apps declares its own control and card
    radius on `.cn-look-board` (8 and 12), so the set redeclares them there,
