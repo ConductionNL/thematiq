@@ -1030,21 +1030,25 @@ signed-in person's unread notifications on the bell; every other set MUST keep t
 page MUST NOT ask the notifications API for it.
 
 #### Scenario: KVK with three unread notifications
+@e2e tests/e2e/spec-coverage/workplace-bell-count.spec.ts
 - GIVEN the kvk set and a person with three unread notifications
 - WHEN any page is drawn
 - THEN the bell's button MUST carry `data-thematiq-bell-count="3"`
 - AND the badge MUST show "3" in 11px bold white figures on the unread red, at least 18px wide
 
 #### Scenario: More than 99
+@e2e tests/e2e/spec-coverage/workplace-bell-count.spec.ts
 - GIVEN 120 unread notifications
 - THEN the badge MUST show "99+"
 
 #### Scenario: Another set
+@e2e tests/e2e/spec-coverage/workplace-bell-count.spec.ts
 - GIVEN the zuiddrecht set
 - WHEN any page is drawn
 - THEN no request for the number MUST be made and the bell MUST keep its dot
 
 #### Scenario: The dot goes
+@e2e tests/e2e/spec-coverage/workplace-bell-count.spec.ts
 - GIVEN the badge shows a number
 - WHEN the notifications app drops its dot (everything read)
 - THEN the number MUST be removed
@@ -1057,11 +1061,13 @@ the set's error red (`--nldesign-color-error`), and a count's figures MUST use
 red for the token; no set MUST paint the mark in its accent or badge colour.
 
 #### Scenario: A set without a count
+@e2e tests/e2e/spec-coverage/workplace-bell-count.spec.ts
 - GIVEN the vaartveld set and a person with an unread notification
 - WHEN any page is drawn
 - THEN Nextcloud's dot on the bell MUST be filled with #B30000
 
 #### Scenario: A set with a count
+@e2e tests/e2e/spec-coverage/workplace-bell-count.spec.ts
 - GIVEN the kvk set and a person with two unread notifications
 - WHEN any page is drawn
 - THEN the badge MUST show "2" in white on #d70d0d
