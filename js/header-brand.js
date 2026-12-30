@@ -250,6 +250,24 @@
 	}
 
 	/**
+	 * The name the set gives the open app (the `appTitles` of thematiq's
+	 * `app-menu` state), which its pin and tile show too, or ''.
+	 *
+	 * @param {string} appId The open app's id.
+	 * @return {string} The set's name for the app, trimmed, or ''.
+	 * @spec openspec/specs/workplace-header-brand/spec.md#requirement-the-brand-block-may-take-its-name-from-the-page-or-the-apps-menu
+	 */
+	function setTitle(appId) {
+		var menu = readState('thematiq', 'app-menu', null)
+		var titles = menu && menu.appTitles
+		var title =
+			titles && Object.prototype.hasOwnProperty.call(titles, appId)
+				? titles[appId]
+				: ''
+		return typeof title === 'string' ? title.trim() : ''
+	}
+
+	/**
 	 * Which name the block shows for the open app: `menu` when the active
 	 * sheets set `--thematiq-brand-name: menu` on the host (a set whose apps
 	 * menu renames apps, so the bar says what the menu says), else the
@@ -268,7 +286,7 @@
 	/**
 	 * Write the name the block shows. When the sheets ask for it: the page's
 	 * own name, else the menu's title; else, and for every other set, the
-	 * navigation entry's name.
+	 * name the set gives the app, else the navigation entry's name.
 	 * Without any, the name element goes, never an empty name.
 	 *
 	 * @param {HTMLElement} host The host.
@@ -282,7 +300,9 @@
 			return
 		}
 		var wanted =
-			(fromMenu ? pageName() || menuTitle(brand.appId) : '') || brand.name
+			(fromMenu ? pageName() || menuTitle(brand.appId) : '')
+			|| setTitle(brand.appId)
+			|| brand.name
 		var name = text.querySelector('.thematiq-brand__name')
 		if (wanted === '') {
 			if (name !== null) {

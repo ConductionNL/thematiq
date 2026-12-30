@@ -175,6 +175,8 @@ slogan. The `frankendesk` set MUST set the property.
 For a set that sets `--thematiq-brand-name: menu`, the workplace brand block MUST show, in this order: the
 name the page gives itself in `data-page-name` on the root element; the title the apps menu gives the open
 app; Nextcloud's navigation name for the open app. Every other set MUST show Nextcloud's navigation name.
+A name the set gives the open app in `app_titles` MUST come before Nextcloud's navigation name, with and
+without the property, so the block says what the app's pin and tile say.
 
 #### Scenario: KVK start page
 @e2e exclude covered by tests/vitest/headerBrand.spec.js::shows the apps menu title when the sheets ask for it (vitest)
@@ -188,6 +190,12 @@ app; Nextcloud's navigation name for the open app. Every other set MUST show Nex
 - WHEN the page is drawn or the app moves to that page without a reload
 - THEN the brand block MUST read "Dashboard"
 - AND when the app removes the attribute the block MUST read the name it had before
+
+#### Scenario: A set that names an app
+@e2e exclude covered by tests/vitest/headerBrand.spec.js::shows the name the set gives the app (vitest)
+- GIVEN a set whose `app_titles` name dossiq "Cases"
+- WHEN a page of Dossiq is drawn
+- THEN the brand block MUST read "Cases"
 
 #### Scenario: Another set
 @e2e exclude covered by tests/vitest/headerBrand.spec.js::keeps the navigation name without the property, even when the menu renames the app and tests/vitest/headerBrand.spec.js::ignores the page name without the property (vitest)

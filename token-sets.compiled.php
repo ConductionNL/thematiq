@@ -6,7 +6,7 @@
 // GENERATED from token-sets.json by `composer compile:manifest`; do not edit.
 // Used only while its hash matches the JSON; see lib/Service/CompiledJsonFile.php.
 
-return ['hash'=>'9189af94236cea50','data'=>[0=>['id'=>'nextcloud',
+return ['hash'=>'7e393c81f513e01c','data'=>[0=>['id'=>'nextcloud',
 'name'=>'Nextcloud (Base)',
 'description'=>'Stock Nextcloud appearance — system fonts, rounded corners, Nextcloud blue (#00679e)',
 'design_system'=>'none',
@@ -880,7 +880,9 @@ return ['hash'=>'9189af94236cea50','data'=>[0=>['id'=>'nextcloud',
 3=>'pipelinq',
 4=>'calendar'],
 'hidden'=>[0=>'dashboard'],
-'topBarTitles'=>true]],
+'topBarTitles'=>true],
+'app_menu'=>['app_titles'=>['dossiq'=>['nl'=>'Zaken',
+'en'=>'Cases']]]],
 48=>['id'=>'example-basisschool',
 'name'=>'(EXAMPLE) Basisschool',
 'description'=>'Fictional example set for a primary school: warm brick orange, rounded corners, high contrast for parents. Not a real organisation.',

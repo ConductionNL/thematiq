@@ -1386,6 +1386,14 @@
 				"dashboard"
 			],
 			"topBarTitles": true
+		},
+		"app_menu": {
+			"app_titles": {
+				"dossiq": {
+					"nl": "Zaken",
+					"en": "Cases"
+				}
+			}
 		}
 	},
 	{

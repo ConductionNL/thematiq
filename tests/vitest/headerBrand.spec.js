@@ -192,6 +192,13 @@ describe('header brand', () => {
 			expect(name()).toBe('Launchpad')
 		})
 
+		it('shows the name the set gives the app', async () => {
+			installState(LAUNCHPAD_APPS, CAPABILITIES)
+			menuState = { appTitles: { launchpad: ' Start ', files: 'Documents' } }
+			await loadScript()
+			expect(name()).toBe('Start')
+		})
+
 		it('shows the apps menu title when the sheets ask for it', async () => {
 			installState(LAUNCHPAD_APPS, CAPABILITIES)
 			menuState = MENU
