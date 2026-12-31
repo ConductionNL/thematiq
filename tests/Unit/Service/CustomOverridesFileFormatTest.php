@@ -232,4 +232,25 @@ class CustomOverridesFileFormatTest extends TestCase {
 			actual: $this->service->getRawContent()
 		);
 	}//end testDeletingTheFileIsAFullReset()
+
+	/**
+	 * With no customisation made, creating the file writes the header comment
+	 * and an empty `:root` block: valid CSS that styles nothing.
+	 *
+	 * @spec openspec/specs/css-architecture/spec.md
+	 *
+	 * @return void
+	 */
+	public function testCreatingTheFileWithNoCustomisationWritesAnEmptyRoot(): void {
+		$this->assertFileDoesNotExist(filename: $this->file());
+
+		$this->service->ensureExists();
+
+		$this->assertFileExists(filename: $this->file());
+		$this->assertSame(
+			expected: OverridesCssBuilder::CSS_HEADER . PHP_EOL . ':root {}' . PHP_EOL,
+			actual: (string)file_get_contents($this->file())
+		);
+		$this->assertSame(expected: [], actual: $this->service->read());
+	}//end testCreatingTheFileWithNoCustomisationWritesAnEmptyRoot()
 }//end class
