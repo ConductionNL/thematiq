@@ -372,9 +372,13 @@ class RuntimeFileWiringTest extends TestCase {
 	}//end refusedNames()
 
 	/**
+	 * The route answers 404 for a name thematiq does not write: a traversal, an
+	 * absolute path, a name outside the set, an absent file, a shipped set.
+	 *
 	 * @param string $name The name.
 	 *
 	 * @return void
+	 * @spec openspec/specs/runtime-file-storage/spec.md#scenario-an-unknown-name-is-refused
 	 */
 	#[DataProvider('refusedNames')]
 	public function testTheRouteRefusesEverythingElse(string $name): void {

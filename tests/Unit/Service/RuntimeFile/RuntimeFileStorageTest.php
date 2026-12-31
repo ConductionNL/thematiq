@@ -160,6 +160,7 @@ class RuntimeFileStorageTest extends TestCase {
 	 * The store refuses a name outside the set.
 	 *
 	 * @return void
+	 * @spec openspec/specs/runtime-file-storage/spec.md#scenario-an-unknown-name-is-refused
 	 */
 	public function testTheStoreRefusesANameOutsideTheSet(): void {
 		$this->expectException(exception: InvalidArgumentException::class);
