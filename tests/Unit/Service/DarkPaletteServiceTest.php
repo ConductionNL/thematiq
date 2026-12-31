@@ -754,6 +754,7 @@ class DarkPaletteServiceTest extends TestCase {
 	 * everything else is eligible.
 	 *
 	 * @return void
+	 * @spec openspec/specs/high-contrast-token-set/spec.md#scenario-the-generator-leaves-the-hand-written-variant-alone
 	 */
 	public function testEligibility(): void {
 		$this->assertFalse(condition: $this->service->isEligible(designSystemId: 'none'));
