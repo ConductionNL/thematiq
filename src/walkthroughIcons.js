@@ -14,6 +14,60 @@
 import { h } from 'vue'
 
 /**
+ * The path of an icon, with a title when the icon has one.
+ *
+ * @param {object} vm The icon component.
+ * @param {string} d The path.
+ * @return {object} The vnode.
+ */
+function pathNode(vm, d) {
+	return h('path', { d }, vm.title ? [h('title', vm.title)] : [])
+}
+
+/**
+ * The svg of an icon.
+ *
+ * @param {object} vm The icon component.
+ * @param {string} d The path.
+ * @return {object} The vnode.
+ */
+function svgNode(vm, d) {
+	return h(
+		'svg',
+		{
+			fill: vm.fillColor,
+			class: 'material-design-icon__svg',
+			width: vm.size,
+			height: vm.size,
+			viewBox: '0 0 24 24',
+		},
+		[pathNode(vm, d)],
+	)
+}
+
+/**
+ * The markup of an icon: the span the package draws, around its svg.
+ *
+ * @param {object} vm The icon component.
+ * @param {string} cls The icon's class.
+ * @param {string} d The path.
+ * @return {object} The vnode.
+ */
+function iconNode(vm, cls, d) {
+	return h(
+		'span',
+		{
+			'aria-hidden': vm.title ? null : 'true',
+			'aria-label': vm.title,
+			class: 'material-design-icon ' + cls,
+			role: 'img',
+			onClick: (event) => vm.$emit('click', event),
+		},
+		[svgNode(vm, d)],
+	)
+}
+
+/**
  * An icon component for one path.
  *
  * @param {string} name The component name.
@@ -31,35 +85,7 @@ export function icon(name, cls, d) {
 			size: { type: Number, default: 24 },
 		},
 		render() {
-			return h(
-				'span',
-				{
-					'aria-hidden': this.title ? null : 'true',
-					'aria-label': this.title,
-					class: 'material-design-icon ' + cls,
-					role: 'img',
-					onClick: (event) => this.$emit('click', event),
-				},
-				[
-					h(
-						'svg',
-						{
-							fill: this.fillColor,
-							class: 'material-design-icon__svg',
-							width: this.size,
-							height: this.size,
-							viewBox: '0 0 24 24',
-						},
-						[
-							h(
-								'path',
-								{ d },
-								this.title ? [h('title', this.title)] : [],
-							),
-						],
-					),
-				],
-			)
+			return iconNode(this, cls, d)
 		},
 	}
 }
