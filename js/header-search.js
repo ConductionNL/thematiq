@@ -170,6 +170,76 @@
 	}
 
 	/**
+	 * The person's recent items, from the preference route.
+	 *
+	 * @return {Promise<object[]>} The items, newest first.
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 */
+	function loadRecent() {
+		return fetch(preferenceUrl(), {
+			headers: tokenHeaders(),
+			credentials: 'same-origin',
+		}).then(function (response) {
+			if (!response.ok) {
+				throw new Error('HTTP ' + response.status)
+			}
+			return response.json()
+		}).then(function (body) {
+			try {
+				var list = JSON.parse(body && body.value ? body.value : '[]')
+				return Array.isArray(list) ? list : []
+			} catch (e) {
+				return []
+			}
+		})
+	}
+
+	/**
+	 * Store the recent items; an empty list clears them.
+	 *
+	 * @param {object[]} items The items to keep, newest first.
+	 * @return {Promise<*>} The request.
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 */
+	function saveRecent(items) {
+		var headers = tokenHeaders()
+		headers['Content-Type'] = 'application/json'
+		return Promise.resolve().then(function () {
+			return fetch(preferenceUrl(), {
+			method: 'PUT',
+			headers: headers,
+			credentials: 'same-origin',
+			body: JSON.stringify({ value: items.length > 0 ? JSON.stringify(items) : '' }),
+			})
+		})
+	}
+
+	/**
+	 * The route of the `search_recent` preference.
+	 *
+	 * @return {string} The path.
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 */
+	function preferenceUrl() {
+		var root = window.OC && typeof OC.webroot === 'string' ? OC.webroot : ''
+		return root + '/index.php/apps/thematiq/api/preferences/search_recent'
+	}
+
+	/**
+	 * The headers of a request as the signed-in person.
+	 *
+	 * @return {object} The headers.
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 */
+	function tokenHeaders() {
+		var headers = { Accept: 'application/json' }
+		if (window.OC && OC.requestToken) {
+			headers.requesttoken = OC.requestToken
+		}
+		return headers
+	}
+
+	/**
 	 * One result row: icon or thumbnail, title, subline, linked to the entry.
 	 *
 	 * @param {object} entry The provider's entry.
@@ -222,7 +292,7 @@
 	 * @param {Element} container The element the groups go in.
 	 * @param {Element} status The polite status line.
 	 * @param {boolean} askAvailable Whether the Ask AI row is offered.
-	 * @return {{search: function(string): void, clear: function(): void}} Starts or empties a search.
+	 * @return {{search: function(string): void, recent: function(): void, clear: function(): void}} Starts or empties a search.
 	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
 	 */
 	function resultsArea(container, status, askAvailable) {
@@ -232,6 +302,75 @@
 
 		function say(text) {
 			status.textContent = text
+		}
+
+		function remember(provider, entry) {
+			var item = {
+				title: String(entry.title || ''),
+				subline: String(entry.subline || ''),
+				url: String(entry.resourceUrl || ''),
+				icon: String(entry.icon || ''),
+				provider: String(provider.id || ''),
+			}
+			if (item.url === '') {
+				return
+			}
+			Promise.resolve().then(loadRecent).then(function (list) {
+				var kept = list.filter(function (other) {
+					return other.url !== item.url
+				})
+				return saveRecent([item].concat(kept).slice(0, 8))
+			}).catch(function () {})
+		}
+
+		function showRecent() {
+			Promise.resolve().then(loadRecent).then(function (list) {
+				if (container.childNodes.length > 0 || list.length === 0) {
+					return
+				}
+				var group = make('section', {
+					class: 'thematiq-header-search__group thematiq-header-search__recent',
+				})
+				group.appendChild(
+					make('h3', { class: 'thematiq-header-search__group-title' }, t('thematiq', 'Recent')),
+				)
+				var ul = make('ul', { class: 'thematiq-header-search__list' })
+				list.slice(0, 5).forEach(function (item) {
+					var row = rowFor({
+						title: item.title,
+						subline: item.subline,
+						resourceUrl: item.url,
+						icon: item.icon,
+					})
+					var remove = make(
+						'button',
+						{ type: 'button', class: 'thematiq-header-search__remove' },
+						t('thematiq', 'Remove'),
+					)
+					remove.addEventListener('click', function () {
+						saveRecent(list.filter(function (other) {
+							return other.url !== item.url
+						})).then(function () {
+							row.remove()
+						})
+					})
+					row.appendChild(remove)
+					ul.appendChild(row)
+				})
+				group.appendChild(ul)
+				var clear = make(
+					'button',
+					{ type: 'button', class: 'thematiq-header-search__clear' },
+					t('thematiq', 'Clear'),
+				)
+				clear.addEventListener('click', function () {
+					saveRecent([]).then(function () {
+						group.remove()
+					})
+				})
+				group.appendChild(clear)
+				container.appendChild(group)
+			}).catch(function () {})
 		}
 
 		function cancel() {
@@ -259,9 +398,14 @@
 				make('h3', { class: 'thematiq-header-search__group-title' }, String(provider.name || provider.id)),
 			)
 			var list = make('ul', { class: 'thematiq-header-search__list' })
-			page.entries.forEach(function (entry) {
-				list.appendChild(rowFor(entry))
-			})
+			function addRow(entry) {
+				var row = rowFor(entry)
+				row.addEventListener('click', function () {
+					remember(provider, entry)
+				})
+				list.appendChild(row)
+			}
+			page.entries.forEach(addRow)
 			group.appendChild(list)
 			var cursor = page.cursor
 			if (cursor !== null && cursor !== undefined) {
@@ -274,9 +418,7 @@
 					more.disabled = true
 					searchProvider(provider.id, term, cursor, signal).then(
 						function (next) {
-							next.entries.forEach(function (entry) {
-								list.appendChild(rowFor(entry))
-							})
+							next.entries.forEach(addRow)
 							cursor = next.cursor
 							if (cursor === null || cursor === undefined) {
 								more.remove()
@@ -355,12 +497,16 @@
 		}
 
 		return {
+			recent: showRecent,
 			search: function (term) {
 				cancel()
 				var words = term.trim()
 				if (words.length < 2) {
 					container.textContent = ''
 					say('')
+					if (words.length === 0) {
+						showRecent()
+					}
 					return
 				}
 				timer = setTimeout(function () {
@@ -480,6 +626,9 @@
 		function open() {
 			panel.removeAttribute('hidden')
 			input.setAttribute('aria-expanded', 'true')
+			if (input.value.trim() === '' && results.childNodes.length === 0) {
+				area.recent()
+			}
 		}
 
 		function close() {
