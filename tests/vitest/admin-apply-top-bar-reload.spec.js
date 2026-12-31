@@ -753,6 +753,7 @@ describe('admin.js: applying a set with another top bar', () => {
 			expect(carried()).toBe('Applied. ' + RELOADED)
 		})
 
+		// @spec openspec/specs/theming-sync-dialog/spec.md#scenario-user-confirms-update-for-a-set-with-another-top-bar
 		it('waits for the theming offer: reloads with its result when confirmed', async () => {
 			await load({
 				from: 'conduction-new',

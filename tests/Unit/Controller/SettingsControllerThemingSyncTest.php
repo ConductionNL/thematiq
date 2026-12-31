@@ -435,6 +435,7 @@ class SettingsControllerThemingSyncTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec openspec/specs/theming-sync/spec.md#scenario-reset-undoes-a-synced-logo
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-a-reset-forgets-what-was-synced
 	 */
 	public function testResetUndoesTheSyncAndForgetsTheSyncedImages(): void {
 		$this->appConfig['thematiq|synced_logo'] = 'img/logos/rijkshuisstijl.svg';

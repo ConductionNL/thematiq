@@ -78,6 +78,7 @@ class ShippedThemingMetadataTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-logo-file-stored-correctly
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-background-file-stored-correctly
 	 */
 	public function testEveryShippedImagePathIsInItsDirectoryAndExists(): void {
 		$directories = ['logo' => 'img/logos/', 'logo_dark' => 'img/logos/', 'background' => 'img/backgrounds/'];
