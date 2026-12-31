@@ -227,6 +227,7 @@ Declarations MUST NOT use `!important` and MUST NOT restyle a page whose body ca
 `data-theme-light`.
 
 #### Scenario: Auto theme follows a dark OS
+@e2e exclude covered by tests/vitest/darkScopeSelectors.spec.js::applies the media block to the System default theme on a dark OS (vitest: the generated dark file's selectors are matched against the body attributes)
 
 - GIVEN a user on the "System default" theme (body has `data-theme-default`, no explicit choice)
 - AND the OS reports `prefers-color-scheme: dark`
@@ -234,6 +235,7 @@ Declarations MUST NOT use `!important` and MUST NOT restyle a page whose body ca
 - THEN the media-scoped block MUST apply and nldesign surfaces MUST render dark
 
 #### Scenario: Explicit light choice on a dark OS stays light
+@e2e exclude covered by tests/vitest/darkScopeSelectors.spec.js::applies neither block to an explicit light choice (vitest: the generated dark file's selectors are matched against the body attributes)
 
 - GIVEN a user who explicitly enabled the Light theme (body carries `data-theme-light`)
 - AND the OS reports `prefers-color-scheme: dark`
@@ -242,6 +244,7 @@ Declarations MUST NOT use `!important` and MUST NOT restyle a page whose body ca
 - AND all nldesign surfaces MUST render with the light palette
 
 #### Scenario: Explicit dark choice on a light OS renders dark
+@e2e exclude covered by tests/vitest/darkScopeSelectors.spec.js::applies the explicit block to an explicit dark choice and keeps the media block off it (vitest: the generated dark file's selectors are matched against the body attributes)
 
 - GIVEN a user who explicitly enabled the Dark theme (body carries `data-theme-dark` and
   `data-themes` containing `dark`)
@@ -250,6 +253,7 @@ Declarations MUST NOT use `!important` and MUST NOT restyle a page whose body ca
 - THEN the `body[data-theme-dark]` block MUST apply and nldesign surfaces MUST render dark
 
 #### Scenario: Anonymous login page follows the OS
+@e2e exclude covered by tests/vitest/darkScopeSelectors.spec.js::applies the media block to an anonymous page with no theme attributes (vitest: the generated dark file's selectors are matched against the body attributes)
 
 - GIVEN an anonymous user on the login page (body has no `data-theme-*` attributes and an empty
   `data-themes`)
