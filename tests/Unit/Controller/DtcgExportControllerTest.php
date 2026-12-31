@@ -112,6 +112,7 @@ final class DtcgExportControllerTest extends TestCase {
 
 	/**
 	 * Scenario: an administrator downloads a shipped set.
+	 * @spec openspec/specs/token-set-dtcg-export/spec.md#scenario-an-administrator-downloads-a-shipped-set
 	 *
 	 * @return void
 	 */

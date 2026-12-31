@@ -542,6 +542,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * choice follows the set again.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-navigation-width-is-an-admin-option
+	 * @spec openspec/specs/brand-stripe/spec.md#scenario-a-stored-placement-wins-over-the-set
 	 *
 	 * @return void
 	 */

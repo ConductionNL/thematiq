@@ -25,6 +25,7 @@ import {
 } from '../../scripts/sync-upstream-tokens.mjs'
 
 describe('classifySet', () => {
+	// @spec openspec/specs/token-sync-workflow/spec.md#scenario-hand-resolved-set-is-never-overwritten
 	it('leaves a hand-resolved set alone even when upstream has the organisation', () => {
 		const zwolle =
 			'/**\n * Gemeente Zwolle — Token Set\n *\n * hand-authored the way css/tokens/cunningham.css is\n */\n:root {\n\t--nldesign-color-primary: #476db8;\n}\n'
@@ -123,6 +124,7 @@ describe('local overrides', () => {
 		'}',
 	].join('\n')
 
+	// @spec openspec/specs/token-sync-workflow/spec.md#scenario-local-overrides-survive-a-conversion
 	it('keeps what a person added to a raw-sync set, not what upstream wrote', () => {
 		const raw = new Set([
 			'--nldesign-color-primary',
@@ -217,6 +219,7 @@ describe('coverage claims', () => {
 })
 
 describe('Tokens Studio exports (thematiq#994)', () => {
+	// @spec openspec/specs/token-sync-workflow/spec.md#scenario-upstream-publishes-a-tokens-studio-export
 	it('merges the token sets in their export order and leaves the dark colour scheme out', async () => {
 		const { tokensStudioTree, buildThemeCss } =
 			await import('../../scripts/sync-upstream-tokens.mjs')
@@ -601,6 +604,7 @@ describe('mergeEntry', () => {
 		expect(manifest[0].theming.logo).toBe('epe.svg')
 	})
 
+	// @spec openspec/specs/token-sync-workflow/spec.md#scenario-script-updates-manifest
 	it('omits upstreamVersion when the theme declares none, and upstreamRef when no commit was given', () => {
 		const manifest = [{ id: 'epe', name: 'Gemeente Epe', theming: {} }]
 		mergeEntry(
@@ -623,6 +627,7 @@ describe('mergeEntry', () => {
 		expect(noSha[0].upstreamVersion).toBe('2.0.0')
 	})
 
+	// @spec openspec/specs/token-sync-workflow/spec.md#scenario-new-organization-added-upstream
 	it('adds a new organisation to the manifest on the nldesign system, with its provenance', () => {
 		const manifest = [{ id: 'borne', name: 'Gemeente Borne', theming: {} }]
 		mergeEntry(
@@ -663,6 +668,7 @@ describe('mergeEntry', () => {
 })
 
 describe('narrowGate', () => {
+	// @spec openspec/specs/token-sync-workflow/spec.md#scenario-a-set-that-fails-the-gate-is-left-unchanged
 	it('narrows the retry to the PHPUnit tests and vitest specs that failed', () => {
 		expect(
 			narrowGate([
@@ -705,6 +711,7 @@ describe('bisectCandidates', () => {
 	}
 	const never = Number.MAX_SAFE_INTEGER
 
+	// @spec openspec/specs/token-sync-workflow/spec.md#scenario-the-retry-after-a-failed-gate-stays-inside-the-jobs-time
 	it('finds the one failing set among 41 in far fewer runs than one per set', () => {
 		const gate = gateFailingOn(['set-21'])
 		const outcome = bisectCandidates(

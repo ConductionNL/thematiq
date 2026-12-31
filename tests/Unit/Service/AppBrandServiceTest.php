@@ -361,6 +361,7 @@ class AppBrandServiceTest extends TestCase {
 
 	/**
 	 * The logo layer carries the large logo, and the small one under the narrow-screen breakpoint.
+	 * @spec openspec/specs/per-app-theming/spec.md#scenario-a-phone-shows-the-small-logo
 	 *
 	 * @return void
 	 * @spec openspec/specs/per-app-theming/spec.md#scenario-an-administrator-gives-the-knowledge-base-its-own-brand
@@ -385,6 +386,7 @@ class AppBrandServiceTest extends TestCase {
 
 	/**
 	 * Protected, excluded and uninstalled apps, and unknown sets, are refused.
+	 * @spec openspec/specs/per-app-theming/spec.md#scenario-a-protected-app-cannot-be-branded
 	 *
 	 * @return void
 	 * @spec openspec/specs/per-app-theming/spec.md#scenario-a-protected-app-cannot-be-branded
@@ -446,6 +448,7 @@ class AppBrandServiceTest extends TestCase {
 
 	/**
 	 * The settings endpoints are admin settings; the logo is for signed-in users; a protected app gets 422.
+	 * @spec openspec/specs/per-app-theming/spec.md#scenario-a-protected-app-cannot-be-branded
 	 *
 	 * @return void
 	 * @spec openspec/specs/per-app-theming/spec.md#scenario-a-protected-app-cannot-be-branded

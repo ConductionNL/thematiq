@@ -72,6 +72,7 @@ describe('the brand stripe sheets', () => {
 		(r) => r.selectors.includes(BAR) && r.selectors.includes(CARD),
 	)
 
+	// @spec openspec/specs/brand-stripe/spec.md#scenario-one-set-of-tokens-two-places
 	it('draws the bar and the login card stripe from one rule of colours, stops and height', () => {
 		expect(shared).toBeDefined()
 		expect(shared.decls['--thematiq-stripe-first'].value).toBe(
@@ -90,6 +91,7 @@ describe('the brand stripe sheets', () => {
 		expect(card.map((r) => r.decls.top?.value)).toContain('0')
 	})
 
+	// @spec openspec/specs/brand-stripe/spec.md#scenario-the-stripe-outranks-the-reset
 	it('outranks every design-system reset of the bar pseudo-element', () => {
 		expect(shared.decls.content).toEqual({ value: "''", important: true })
 		expect(shared.decls.display).toEqual({ value: 'block', important: true })
@@ -118,6 +120,7 @@ describe('the brand stripe sheets', () => {
 		}
 	})
 
+	// @spec openspec/specs/brand-stripe/spec.md#scenario-the-top-bar-only
 	it('hides only the login card copy in the top-bar-only sheet', () => {
 		const sheet = rules('css/brand-stripe-header-only.css')
 		expect(sheet).toHaveLength(1)
@@ -125,6 +128,7 @@ describe('the brand stripe sheets', () => {
 		expect(sheet[0].decls.content).toEqual({ value: 'none', important: true })
 	})
 
+	// @spec openspec/specs/brand-stripe/spec.md#scenario-the-login-card-only
 	it('hides only the top bar copy in the login-card-only sheet', () => {
 		const sheet = rules('css/brand-stripe-login-only.css')
 		expect(sheet).toHaveLength(1)
@@ -132,6 +136,7 @@ describe('the brand stripe sheets', () => {
 		expect(sheet[0].decls.content).toEqual({ value: 'none', important: true })
 	})
 
+	// @spec openspec/specs/brand-stripe/spec.md#scenario-the-top-edge-sheet-moves-only-the-bars-copy
 	it("moves only the bar's copy to the top edge in the top-edge sheet", () => {
 		const sheet = rules('css/brand-stripe-top.css')
 		expect(sheet).toHaveLength(1)

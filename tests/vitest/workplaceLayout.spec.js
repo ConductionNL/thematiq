@@ -267,6 +267,7 @@ describe('brand stripe', () => {
 	const HEADER = ':where(body:not(#body-login)) #header::after'
 	const LOGIN = "#body-login div[class*='login-box__wrapper']::before"
 
+	// @spec openspec/specs/brand-stripe/spec.md#scenario-a-set-names-none
 	it('is one shared rule for the top bar and the login card, plus where each one sits', () => {
 		expect(rules.length).toBe(4)
 		expect([...rules[0].selectors].sort()).toEqual([LOGIN, HEADER].sort())
@@ -449,6 +450,7 @@ describe('the brand stripe: a motif of its own', () => {
 	/**
 	 * @spec openspec/changes/login-brand-stripe-own/specs/brand-stripe/spec.md
 	 */
+	// @spec openspec/specs/brand-stripe/spec.md#scenario-a-set-names-a-login-stripe
 	it("lets the login card wear a stripe of its own, the bar's stripe without one", () => {
 		const sheet = postcss.parse(read('css/brand-stripe.css'))
 		const login = []

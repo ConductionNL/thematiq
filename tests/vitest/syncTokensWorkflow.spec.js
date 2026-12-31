@@ -42,6 +42,8 @@ describe('sync-tokens.yml triggers', () => {
 		expect(triggers).toMatch(/\n {2}workflow_dispatch:/)
 	})
 
+	// @spec openspec/specs/token-sync-workflow/spec.md#scenario-manual-trigger
+	// @spec openspec/specs/token-sync-workflow/spec.md#scenario-scheduled-execution
 	it('clones the themes repository and runs the generation script, for either trigger', () => {
 		expect(step('Clone NL Design System themes')).toContain(
 			'git clone --depth 1 https://github.com/nl-design-system/themes.git',
@@ -50,6 +52,7 @@ describe('sync-tokens.yml triggers', () => {
 		expect(WORKFLOW).not.toMatch(/github\.event_name\s*==/)
 	})
 
+	// @spec openspec/specs/token-sync-workflow/spec.md#scenario-workflow-provides-the-upstream-commit-sha
 	it('passes the checkout commit SHA to the generation script', () => {
 		expect(step('Clone NL Design System themes')).toMatch(
 			/sha=\$\(git -C \/tmp\/themes rev-parse HEAD\)" >> "\$GITHUB_OUTPUT"/,
@@ -67,6 +70,7 @@ describe('sync-tokens.yml change detection and PR', () => {
 		expect(detect).toMatch(/has_changes=false[\s\S]*has_changes=true/)
 	})
 
+	// @spec openspec/specs/token-sync-workflow/spec.md#scenario-no-upstream-changes
 	it('opens, updates and pushes nothing when nothing changed', () => {
 		for (const name of [
 			'Check for existing PR',
@@ -80,6 +84,8 @@ describe('sync-tokens.yml change detection and PR', () => {
 		}
 	})
 
+	// @spec openspec/specs/token-sync-workflow/spec.md#scenario-pr-creation
+	// @spec openspec/specs/token-sync-workflow/spec.md#scenario-upstream-changes-detected
 	it('names the PR and its branch as the spec says', () => {
 		const create = step('Create pull request')
 		expect(create).toContain('--title "chore: sync NL Design System tokens"')
@@ -90,6 +96,7 @@ describe('sync-tokens.yml change detection and PR', () => {
 		)
 	})
 
+	// @spec openspec/specs/token-sync-workflow/spec.md#scenario-existing-open-pr
 	it('updates the open sync PR instead of creating a second one', () => {
 		expect(step('Check for existing PR')).toContain(
 			'gh pr list --head chore/sync-nldesign-tokens',
@@ -105,6 +112,7 @@ describe('sync-tokens.yml change detection and PR', () => {
 })
 
 describe('sync-tokens.yml verification', () => {
+	// @spec openspec/specs/token-sync-workflow/spec.md#scenario-a-red-tree-opens-no-pr
 	it('verifies the tree before any branch is pushed and cannot be skipped by a failure', () => {
 		const verify = step('Verify the shipped token sets')
 		expect(verify).toContain('phpunit')
@@ -130,6 +138,7 @@ describe('sync-tokens.yml generated files', () => {
 		}
 	})
 
+	// @spec openspec/specs/token-sync-workflow/spec.md#scenario-generated-docs-follow-the-sets
 	it('commits the generated token files, contrast report and reference pages in the same change', () => {
 		const staged = step('Check for changes')
 		expect(staged).toContain('git add')

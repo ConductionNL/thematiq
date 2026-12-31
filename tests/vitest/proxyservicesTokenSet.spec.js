@@ -670,6 +670,7 @@ describe('proxyservices: the sign-in button (board SignIn)', () => {
 		})
 	}
 
+	// @spec openspec/specs/proxyservices-token-set/spec.md#scenario-a-primary-button-in-an-app
 	it('leaves Nextcloud primary elsewhere Proxy black', () => {
 		expect(LIGHT['--nldesign-color-primary']).toBe('#1e1e1e')
 		expect(LIGHT['--nldesign-color-primary-text']).toBe('#ffffff')
