@@ -16,6 +16,7 @@ MUST NOT open it a second time. With `prefers-reduced-motion: reduce`, the menu 
 without a transition.
 
 #### Scenario: Pointing opens, leaving closes
+@e2e exclude covered by tests/vitest/appMenuOpening.spec.js::opens after a pause and closes when the pointer leaves (vitest): the hover timing is driven with fake timers in jsdom
 - GIVEN a page with the workplace header
 - WHEN the pointer rests on the grid button
 - THEN the apps menu MUST open
@@ -23,6 +24,7 @@ without a transition.
 - THEN the apps menu MUST close
 
 #### Scenario: A click pins the menu
+@e2e exclude covered by tests/vitest/appMenuOpening.spec.js::a click during a look pins the menu, and another click closes it and tests/vitest/appMenuOpening.spec.js::after a pinning click, Escape reaches the popover and the closed menu stays closed (vitest): closing on Escape is Nextcloud's own popover, the tests prove the script pins the menu and leaves Escape to it
 - GIVEN the apps menu opened by pointing
 - WHEN the grid button is clicked and the pointer moves away
 - THEN the apps menu MUST stay open
@@ -36,6 +38,7 @@ without a transition.
 - THEN the apps menu MUST NOT open
 
 #### Scenario: The keyboard opens and closes the menu
+@e2e exclude covered by tests/vitest/appMenuOpening.spec.js::Enter on the grid button opens the menu as pinned, and Escape is left to the popover (vitest): moving focus into the menu and back to the button is Nextcloud's own popover, the test proves the script keeps a keyboard open and does not take Enter or Escape
 - GIVEN focus on the grid button
 - WHEN Enter is pressed
 - THEN the apps menu MUST open with focus inside it

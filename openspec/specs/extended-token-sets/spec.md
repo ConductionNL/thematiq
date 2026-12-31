@@ -77,10 +77,13 @@ The system MUST maintain a `token-sets.json` manifest file that maps token set I
 The system MUST dynamically discover available token sets from the filesystem instead of using a hardcoded list.
 
 #### Scenario: Token set validation
+@e2e exclude validation is a file check in PHP, not a browser state; PHPUnit tests/Unit/Service/TokenSetServiceMergeTest.php::testAnIdThatLeavesTheTokensDirectoryIsNoSet asserts a set is valid exactly when css/tokens/<id>.css exists and refuses an id with a slash or dots, tests/Unit/Service/ActiveTokenSetServiceTest.php::testInvalidSetWritesNothing that an invalid set is refused and stores nothing, and tests/Unit/Controller/SettingsControllerTest.php::testSetTokenSetAnswers that the controller answers 400
 - GIVEN an admin submits a `setTokenSet` API request with `tokenSet=groningen`
 - WHEN the controller validates the request
 - THEN it MUST check that `css/tokens/groningen.css` exists on disk
 - AND it MUST NOT use a hardcoded array of valid set names
+
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceValidityTest.php::testAPlainIdIsValidOnlyWhenItsStylesheetExists and tests/Unit/Controller/SettingsControllerTest.php::testSetTokenSetAnswers (phpunit): a set is valid only when `css/tokens/<id>.css` exists (utrecht, written to disk in the test, is valid; atlantis, with no file, is not), and the controller answers 400 for a set the service refuses
 
 #### Scenario: Available token sets API
 - GIVEN a client requests the list of available token sets

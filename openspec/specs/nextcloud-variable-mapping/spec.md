@@ -13,12 +13,14 @@ Provides a complete, audited mapping between all Nextcloud CSS custom properties
 The system MUST account for every CSS custom property in the generated Nextcloud variable inventory, covering the theming app's vocabulary, the properties Nextcloud's shipped code reads, and the Conduction `--cn-*` layer.
 
 #### Scenario: All Nextcloud variables are accounted for
+@e2e exclude covered by tests/vitest/nextcloudVariableInventory.spec.js (vitest, `npm run test:inventory`): every inventory entry has a status and every excluded entry a reason; an inventory check, not a browser state.
 - GIVEN the inventory lists every custom property of the supported Nextcloud release
 - WHEN `npm run test:inventory` runs
 - THEN every entry MUST have a status of `mapped`, `settable` or `excluded`
 - AND every `excluded` entry MUST carry a reason
 
 #### Scenario: New Nextcloud variable is added upstream
+@e2e exclude covered in part by tests/vitest/nextcloudVariableInventory.spec.js (vitest): an inventory entry without a status fails the suite, and the generated mappings page must match the inventory. Not run here: regenerating the inventory from a newer Nextcloud release.
 - GIVEN Nextcloud adds a new CSS custom property in a future release
 - WHEN the inventory is regenerated from that release
 - THEN `npm run test:inventory` MUST fail until the new property has a status
@@ -57,11 +59,13 @@ Every `theme` entry in the Nextcloud variable inventory MUST be either mapped to
 The system MUST include a `defaults.css` file that defines sensible default values for ALL `--nldesign-*` tokens.
 
 #### Scenario: Token has no organization-specific override
+@e2e exclude covered by tests/vitest/nldesignDefaultsLayer.spec.js (vitest): a shipped set leaves the favourite colour out and defaults.css declares it; the cascade itself is plain CSS.
 - GIVEN an organization token set that does not define `--nldesign-color-favorite`
 - WHEN the CSS is loaded in order (defaults, then the token set)
 - THEN `--nldesign-color-favorite` MUST have the default value from `defaults.css`
 
 #### Scenario: Token is overridden by organization
+@e2e exclude covered by tests/vitest/nldesignDefaultsLayer.spec.js (vitest): Amsterdam declares its own primary colour, and it differs from the default.
 - GIVEN an organization token set that defines `--nldesign-color-primary` (e.g. Gemeente Amsterdam: `#004699`)
 - WHEN the CSS is loaded in order
 - THEN `--nldesign-color-primary` MUST have the token set's value (`#004699`), overriding the default
@@ -97,6 +101,7 @@ The system MUST include a `mappings.md` file, generated from the inventory, docu
 The nldesign app MUST load CSS files in the following order to ensure correct cascading.
 
 #### Scenario: CSS files load in correct order
+@e2e exclude covered by tests/vitest/nldesignDefaultsLayer.spec.js (the bundle declares the six stylesheets in order) and tests/Unit/Service/CssInjectionServiceTest.php::testStandardNldesignOrder, testCustomOverridesAlwaysLoadedLast (phpunit: the token set follows them and the saved overrides come last).
 - GIVEN the nldesign app is enabled
 - WHEN the page loads
 - THEN the design system's stylesheets MUST be injected first, in the order `design-systems.json` declares: fonts, defaults, utrecht-bridge, theme, overrides, element-overrides
