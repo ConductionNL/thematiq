@@ -200,6 +200,9 @@ class RestrictedSetWiringTest extends TestCase {
 	 * The instance wide switch refuses and then accepts.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-set-licences/spec.md#scenario-a-direct-request-for-an-unconfirmed-set-gets-a-403
+	 * @spec openspec/specs/token-set-licences/spec.md#scenario-an-open-licensed-set-needs-no-confirmation
+	 * @spec openspec/specs/token-set-licences/spec.md#scenario-the-same-request-succeeds-after-the-confirmation
 	 */
 	public function testTheInstanceWideSwitchRefusesAndThenAccepts(): void {
 		$active = new ActiveTokenSetService(
@@ -268,6 +271,7 @@ class RestrictedSetWiringTest extends TestCase {
 	 * A group mapping refuses and then accepts.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-set-licences/spec.md#scenario-a-group-mapping-with-an-unconfirmed-set-is-refused-whole
 	 */
 	public function testAGroupMappingRefusesAndThenAccepts(): void {
 		$groups = $this->groupTheming();
@@ -289,6 +293,7 @@ class RestrictedSetWiringTest extends TestCase {
 	 * A group that keeps its set is saved again but another group is not.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-set-licences/spec.md#scenario-a-group-that-keeps-its-set-is-saved-again
 	 */
 	public function testAGroupThatKeepsItsSetIsSavedAgainButAnotherGroupIsNot(): void {
 		$this->appValues['group_token_sets'] = (string)json_encode([['group' => 'ruimte', 'tokenSet' => 'owned']]);
@@ -394,6 +399,7 @@ class RestrictedSetWiringTest extends TestCase {
 	 * A planned switch refuses when planned and when it starts.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-set-licences/spec.md#scenario-a-planned-switch-does-not-start-without-the-confirmation
 	 */
 	public function testAPlannedSwitchRefusesWhenPlannedAndWhenItStarts(): void {
 		$switches = $this->scheduledSwitches();
@@ -444,6 +450,7 @@ class RestrictedSetWiringTest extends TestCase {
 	 * A configuration bundle refuses every place it names the set.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-set-licences/spec.md#scenario-a-bundle-that-names-the-set-is-refused
 	 */
 	public function testAConfigurationBundleRefusesEveryPlaceItNamesTheSet(): void {
 		$bundles = $this->bundles();

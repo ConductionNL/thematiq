@@ -284,6 +284,8 @@ class FontControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/custom-fonts/spec.md#requirement-font-management-lifecycle
+	 *
+	 * @spec openspec/specs/custom-fonts/spec.md#scenario-admin-sees-the-stored-fonts-listed
 	 */
 	public function testListReturnsEveryStoredFontWithNameRoleAndSize(): void {
 		$fonts = [
@@ -308,6 +310,8 @@ class FontControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/custom-fonts/spec.md#requirement-font-management-lifecycle
+	 *
+	 * @spec openspec/specs/custom-fonts/spec.md#scenario-admin-sees-the-stored-fonts-listed
 	 */
 	public function testTheAdminPageRendersADeleteActionPerFont(): void {
 		$script = (string)file_get_contents(__DIR__ . '/../../../js/admin.js');

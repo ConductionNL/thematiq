@@ -226,6 +226,7 @@ of Layout and options (admin-settings, Show Menu Labels Checkbox), saved through
 `POST /apps/thematiq/app-menu/defaults` with `{topBarTitles}`.
 
 #### Scenario: Checkbox reflects current state on load
+@e2e exclude the switch is server-rendered by the admin template and a shared e2e instance cannot hold the app value true; PHPUnit tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheTopBarTitlesSwitchFollowsItsSetting asserts it is checked exactly when the parameter is true
 - GIVEN `menu.topBarTitles` is true
 - WHEN the settings panel loads
 - THEN "Show titles in the top bar" MUST be checked
@@ -238,6 +239,7 @@ of Layout and options (admin-settings, Show Menu Labels Checkbox), saved through
 - AND a person's pinned apps in the workplace top bar MUST show their names next to their icons
 
 #### Scenario: Checkbox label is localized and accessible
+@e2e exclude the label is template markup; PHPUnit tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheTopBarTitlesLabelIsTranslatedAndAssociatedWithItsHelp asserts the translated label, role="switch" and the help text association
 - GIVEN the settings panel renders
 - THEN the switch MUST read "Show titles in the top bar" via `$l->t()` with `role="switch"` and its help text
 
@@ -252,7 +254,7 @@ of Layout and options (admin-settings, Show Menu Labels Checkbox), saved through
 The menu labels feature MUST improve accessibility by providing text-based navigation alternatives.
 
 #### Scenario: Screen reader improvement
-@e2e exclude no screen reader runs in the suite; vitest tests/vitest/menuLabelsVisibleText.spec.js::puts the visible text and the accessible name side by side in a rendered header (the label text equals the link's aria-label)
+@e2e exclude the visible label is the one Nextcloud's own markup renders, so only the CSS that shows it is ours; vitest tests/vitest/menuLabelsCss.spec.js::makes labels visible and tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::never truncates a label: no max-width, ellipsis or clipped overflow on a label rule pin that every label shows in full (the match with the accessible name is core markup and is not asserted here)
 - GIVEN the show-menu-labels feature is enabled
 - WHEN a screen reader user navigates the header menu
 - THEN each menu item MUST have visible text that matches the `aria-label` or accessible name

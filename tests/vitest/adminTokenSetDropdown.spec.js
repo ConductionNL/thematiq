@@ -38,4 +38,11 @@ describe('the token set dropdown', () => {
 			/<\?php if \(\$_\['currentTokenSet'\] === \$tokenSet\['id'\]\): \?>selected<\?php endif; \?>/,
 		)
 	})
+
+	it('lists every available set, however many there are, with no cap and no script-built options', () => {
+		const body = SELECT[1]
+		expect(body).not.toMatch(/array_slice|array_chunk|limit|break|LIMIT/i)
+		expect(body).not.toMatch(/<script|\.innerHTML|createElement/)
+		expect(body.match(/\bforeach\b/g)).toHaveLength(1)
+	})
 })

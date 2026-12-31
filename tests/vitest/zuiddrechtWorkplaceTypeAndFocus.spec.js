@@ -8,6 +8,10 @@
  * draws from a token of the set, with the ring of any other set as fallback.
  *
  * @spec openspec/specs/zuiddrecht-token-set/spec.md#requirement-the-set-declares-the-dqtokens-type-scale-req-tqzd-001
+ * @spec openspec/specs/zuiddrecht-token-set/spec.md#scenario-a-dashboard-card-title
+ * @spec openspec/specs/zuiddrecht-token-set/spec.md#scenario-another-set-keeps-its-ring
+ * @spec openspec/specs/zuiddrecht-token-set/spec.md#scenario-tabbing-to-a-button
+ * @spec openspec/specs/zuiddrecht-token-set/spec.md#scenario-the-sizes-of-dqtokens
  * @spec openspec/specs/zuiddrecht-token-set/spec.md#requirement-keyboard-focus-shows-a-2-px-blue-ring-req-tqzd-002
  */
 
