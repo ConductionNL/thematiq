@@ -164,6 +164,7 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-invalid-hex-color-rejected
 	 */
 	#[DataProvider('hexColorProvider')]
 	public function testIsValidHexColor(string $color, bool $expected): void {
@@ -274,6 +275,7 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-path-traversal-rejected
 	 */
 	#[DataProvider('traversalPathProvider')]
 	public function testValidateImagePathsRefusesTraversal(string $key, string $path): void {
@@ -454,6 +456,7 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-update-colors-only
 	 */
 	public function testBothColoursInOneRequestAreWrittenAndReported(): void {
 		$written = [];
@@ -628,6 +631,7 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-update-logo
 	 */
 	public function testApplyImagesPairsTheStoredFileWithItsMime(): void {
 		$this->imageManager->expects($this->once())
@@ -656,6 +660,7 @@ class ThemingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec openspec/specs/platform-properties/spec.md#scenario-a-set-with-a-background-is-synced
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-update-background-image
 	 */
 	public function testABackgroundImageWritesItsOwnMimeAfterTheColourLeftItAlone(): void {
 		file_put_contents($this->appDir . '/img/backgrounds/present.jpg', 'jpeg');

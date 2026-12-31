@@ -256,6 +256,9 @@ final class AppMenuSettingsControllerTest extends TestCase {
 	 * @spec openspec/specs/menu-labels/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/menu-labels/spec.md#scenario-setting-stored-as-enabled
+	 * @spec openspec/specs/menu-labels/spec.md#scenario-setting-stored-as-disabled
+	 * @spec openspec/specs/menu-labels/spec.md#scenario-setting-persists-across-restarts
 	 */
 	public function testTheAdministratorStoresTheTopBarTitlesSwitchOnAndOff(): void {
 		$on = $this->controller(uid: 'root', admin: true)->saveDefaults(settings: ['topBarTitles' => true]);

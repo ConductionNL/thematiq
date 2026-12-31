@@ -1949,6 +1949,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/menu-labels/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/menu-labels/spec.md#scenario-feature-enabled-loads-css
 	 */
 	public function testMenuLabelsLoadFromTopBarTitlesWithTheClassicHeader(): void {
 		$this->configureAppValues(overrides: ['token_set' => 'zuiddrecht', 'menu.topBarTitles' => 'true']);

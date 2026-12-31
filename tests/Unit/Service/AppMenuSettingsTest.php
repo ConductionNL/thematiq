@@ -425,6 +425,7 @@ final class AppMenuSettingsTest extends TestCase {
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-show-titles-in-the-top-bar-is-a-theming-choice-of-the-administrator-req-tqmt-005
 	 *
 	 * @return void
+	 * @spec openspec/specs/menu-labels/spec.md#scenario-default-value-when-not-configured
 	 */
 	public function testTitlesAndTopBarTitlesAreTheAdministratorsSwitches(): void {
 		$shipped = $this->settings()->effective(userId: 'anna');

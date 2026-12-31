@@ -209,6 +209,7 @@ class SettingsControllerThemingSyncTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md#scenario-values-built-from-buildthemingsnapshot
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-retrieve-current-theming-values
 	 */
 	public function testThemingValuesCarryCurrentDefaultAndSyncedState(): void {
 		$this->appConfig['theming|primary_color'] = '#154273';
@@ -269,6 +270,7 @@ class SettingsControllerThemingSyncTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md#scenario-failed-validation-prevents-all-changes
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-invalid-hex-color-rejected
 	 */
 	public function testAnInvalidColourIsRefusedBeforeAnythingIsApplied(): void {
 		$this->withParams(params: ['primary_color' => 'not-a-colour']);
@@ -292,6 +294,7 @@ class SettingsControllerThemingSyncTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md#scenario-colors-validated-before-images
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-path-traversal-rejected
 	 */
 	public function testAnInvalidImagePathIsRefusedBeforeAnythingIsApplied(): void {
 		$this->withParams(params: ['logo' => '../../etc/passwd']);
