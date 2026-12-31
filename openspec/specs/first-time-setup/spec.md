@@ -23,6 +23,7 @@ Board: TqSetupWelcome.
 - THEN the welcome screen MUST open over the dashboard with the title "Welcome to Thematiq" and "Set up Thematiq, step 1 of 6"
 
 #### Scenario: The wizard opens in any app
+@e2e exclude the listener loads the wizard on every user page for an administrator when setup is due; proven by tests/Unit/Listener/SetupWizardListenerTest.php::testAnAdminsUserPageGetsTheWizard (phpunit: the state and the loader are added)
 - GIVEN setup is due
 - WHEN an administrator opens Files
 - THEN the welcome screen MUST open over Files
@@ -151,6 +152,7 @@ configuration source every write MUST be refused with 423, as the settings page 
 Board: TqSetupDone.
 
 #### Scenario: A user who is not an administrator is refused
+@e2e exclude the refusal is Nextcloud's own admin-setting check on a route that opts out of nothing; proven by tests/Unit/Controller/SetupControllerTest.php::testTheRoutesAreForAdministratorsOnly (phpunit: neither route carries NoAdminRequired)
 - GIVEN a user who is not an administrator
 - WHEN they request `GET /apps/thematiq/api/setup/status`
 - THEN the answer MUST be 403
