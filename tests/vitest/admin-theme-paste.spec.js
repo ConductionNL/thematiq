@@ -10,7 +10,6 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/custom-token-sets/spec.md#requirement-pasted-content-is-a-first-class-input
- * @spec openspec/specs/custom-token-sets/spec.md#requirement-pasted-content-is-a-first-class-input
  * @spec openspec/specs/custom-token-sets/spec.md#scenario-the-new-set-appears-in-the-dropdown-without-a-page-reload
  */
 

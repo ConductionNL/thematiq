@@ -658,7 +658,6 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 	 * Pasting a theme stores exactly what uploading the same bytes as a file stores.
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md#requirement-pasted-content-is-a-first-class-input
-	 * @spec openspec/specs/custom-token-sets/spec.md#requirement-pasted-content-is-a-first-class-input
 	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-pasting-the-contents-of-a-theme-file-creates-the-same-set-as-uploading-it
 	 *
 	 * @return void
