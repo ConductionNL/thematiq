@@ -41,6 +41,7 @@ when handling `BeforeLoginTemplateRenderedEvent` (login is never an app page). R
 failures MUST fail open to themed (theming is presentation, not security).
 
 #### Scenario: Excluded app renders without any nldesign CSS
+@e2e exclude covered in part by tests/Unit/Listener/ThemeInjectionListenerTest.php::testExcludedResponseAppSkipsInjection (phpunit: a render whose response reports the excluded app `calendar` injects nothing and never reads the request path). Not asserted: the page head and the stock styling in a browser
 - GIVEN the active token set is `rijkshuisstijl`
 - AND `calendar` is in the exclusion list
 - WHEN a user opens `/apps/calendar/` and its `TemplateResponse` (app id `calendar`) dispatches
@@ -49,6 +50,7 @@ failures MUST fail open to themed (theming is presentation, not security).
 - AND the page MUST render with stock Nextcloud styling (including the header on that page)
 
 #### Scenario: Non-excluded app stays fully themed
+@e2e exclude covered in part by tests/Unit/Listener/ThemeInjectionListenerTest.php::testNonExcludedResponseAppInjectsNormally (phpunit: a render of `files` injects once, with the user context). Not asserted: the resolved `--nldesign-color-primary` value
 - GIVEN the active token set is `rijkshuisstijl`
 - AND `calendar` is in the exclusion list
 - WHEN a user opens `/apps/files/`
@@ -72,6 +74,7 @@ failures MUST fail open to themed (theming is presentation, not security).
 - AND injection MUST be skipped identically for both
 
 #### Scenario: Login and settings pages are always themed
+@e2e exclude covered in part by tests/Unit/Listener/ThemeInjectionListenerTest.php::testLoginEventInjectsWithLoginContextAndSkipsGuard (phpunit: the login event injects with the login context and never consults the guard). Not asserted: an admin settings page with a non-empty exclusion list
 - GIVEN any non-empty exclusion list
 - WHEN the login page (`/login`, via `BeforeLoginTemplateRenderedEvent`) or an admin settings
   page (`/settings/admin/theming`) is rendered
@@ -115,6 +118,7 @@ The app MUST expose `GET /settings/app-theming` returning the enabled user-facin
 The NL Design settings panel MUST show a "Theming per app" section listing each enabled user-facing app as a labelled checkbox (checked = themed), sorted by display name, with a save action, saved/error feedback, and a localized hint explaining that excluded apps render with stock Nextcloud styling including the header on those pages. The UI MUST use standard Nextcloud form markup and CSS variables only (no hardcoded colors) and MUST be keyboard- and screen-reader-accessible (every checkbox has an associated label, WCAG 2.1 AA).
 
 #### Scenario: Admin excludes an app via the panel
+@e2e exclude covered in part by tests/vitest/admin.spec.js 'posts the unchecked apps as the exclusion list' (vitest, real DOM events on js/admin.js) and tests/Unit/Listener/ThemeInjectionListenerTest.php::testExcludedResponseAppSkipsInjection (phpunit). Not asserted: the success message and the reloaded pages
 - GIVEN the admin opens the NL Design settings panel with an active token set
 - WHEN the admin unchecks "Calendar" in the Theming per app section and saves
 - THEN a success message MUST appear
@@ -127,6 +131,7 @@ The NL Design settings panel MUST show a "Theming per app" section listing each 
 - THEN `/apps/calendar/` MUST render with the active token set after reload
 
 #### Scenario: Checkboxes are accessible
+@e2e exclude covered in part by tests/vitest/admin-a11y.spec.js 'names its search field and labels every app checkbox' and 'keeps Show more out of the tab order until there are more apps than shown' (vitest). Not asserted: the visible focus states
 - GIVEN the Theming per app section is rendered
 - WHEN inspected for accessibility
 - THEN every checkbox MUST be associated with a visible label naming the app
