@@ -456,6 +456,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec openspec/specs/theming-audit/spec.md#scenario-token-set-change-is-recorded-with-old-and-new-values
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-an-auditor-can-answer-which-version-was-live-when
 	 */
 	public function testEntryShape(): void {
 		$service = $this->makeService(time: 1700000000);
@@ -869,6 +870,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-audit/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-the-panel-knows-which-rows-can-be-restored
 	 */
 	public function testAnEntryNamesTheVersionItProduced(): void {
 		$versions = $this->createMock(type: ThemeVersionService::class);
@@ -940,6 +942,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-audit/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-a-restore-from-the-command-line-is-recorded
 	 */
 	public function testVersionRestoredIsAcceptedAction(): void {
 		$service = $this->makeService();
@@ -957,6 +960,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-audit/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-a-start-and-an-end-leave-two-entries
 	 */
 	public function testScheduledSwitchAppliedIsAcceptedWithSystemActor(): void {
 		$service = $this->makeService();
@@ -1094,6 +1098,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * A content hash in the context is appended to the token set version.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-an-auditor-can-answer-which-version-was-live-when
 	 */
 	public function testContentHashIsAppendedToVersion(): void {
 		$service = $this->makeService();

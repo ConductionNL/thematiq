@@ -141,6 +141,7 @@ class ThemeVersionRestoreServiceTest extends TestCase {
 	 * version it replaced.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-a-restore-from-the-command-line-is-recorded
 	 */
 	public function testARestoreImportsAndIsAudited(): void {
 		$this->bundles->expects($this->exactly(count: 2))->method('import')->willReturnCallback(
