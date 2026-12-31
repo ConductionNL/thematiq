@@ -24,6 +24,7 @@ const block = (sheet, selector) => {
 }
 
 describe('the KVK top bar', () => {
+	// @spec openspec/specs/token-sets/spec.md#scenario-one-divider-after-the-label
 	it('draws the logo without a divider of its own: the block draws it after the label', () => {
 		const logo = block(
 			wordmark,
@@ -36,6 +37,7 @@ describe('the KVK top bar', () => {
 		expect(logo).toMatch(/background-size: contain;/)
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-a-pin-is-a-text-tab
 	it('draws a pin as a text tab without the icon tile', () => {
 		const pins = block(
 			kvk,
@@ -87,6 +89,7 @@ describe('the KVK top bar', () => {
 		expect(tokens).toMatch(/--kvk-basis-color-action-1-bg-default: #aa418c;/)
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-other-sets-keep-their-icon-pins
 	it('leaves the shared pin sheets alone: other sets keep their icon pins', () => {
 		expect(read('css/app-menu.css')).toMatch(
 			/#header \.thematiq-app-pins__pin,\nbody:not\(#body-login\) #header \.thematiq-app-pins__drop \{[\s\S]*?width: 40px;/,
@@ -98,6 +101,7 @@ describe('the KVK top bar', () => {
 })
 
 describe('the KVK top bar, its end', () => {
+	// @spec openspec/specs/token-sets/spec.md#scenario-the-sheet-draws-the-board
 	it('is 75px high with the row centred under the 6px band', () => {
 		expect(block(kvk, ':root body:not(#body-login)')).toMatch(
 			/--header-height: 75px;/,
@@ -215,6 +219,7 @@ describe('the KVK top bar, its end', () => {
 		)
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-kvk-top-bar
 	it('draws the contacts button as the board card with a solid person', () => {
 		const icon = block(
 			kvk,

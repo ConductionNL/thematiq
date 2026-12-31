@@ -228,6 +228,7 @@ class TokenSetVocabularyAuditServiceTest extends TestCase {
 	 * @spec openspec/specs/token-sets/spec.md#requirement-shipped-token-set-vocabulary-completeness
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-sets/spec.md#scenario-a-set-whose-design-system-reads-no---nldesign--name-is-not-auditable
 	 */
 	public function testASetOnTheStockDesignSystemIsNotAuditableAndNeverFails(): void {
 		file_put_contents($this->appDir . '/css/tokens/example.css', ":root {\n\t--nldesign-color-primary: red;\n}\n");

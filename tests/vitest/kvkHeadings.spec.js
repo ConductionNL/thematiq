@@ -29,6 +29,7 @@ const ruleWith = (property, ...parts) => {
 }
 
 describe('the KVK headings', () => {
+	// @spec openspec/specs/token-sets/spec.md#scenario-headings-read-the-sets-heading-tokens
 	it('maps the set heading tokens onto the generic heading tokens', () => {
 		const root = ruleWith('--nldesign-component-heading-font-family', ':root')
 		expect(root).toMatch(
@@ -53,6 +54,7 @@ describe('the KVK headings', () => {
 		}
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-dark-headings-keep-the-sets-dark-heading-colour
 	it('keeps the set dark heading colour on every level in both dark scopes', () => {
 		for (const scope of [
 			'body:not([data-theme-light])',
@@ -69,6 +71,7 @@ describe('the KVK headings', () => {
 		}
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-the-list-title-is-32px
 	it('draws the board-look list title 32px in the heading face and colour', () => {
 		const title = ruleWith(
 			'font-size',
@@ -86,6 +89,7 @@ describe('the KVK headings', () => {
 		)
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-navigation-section-labels-keep-the-body-face
 	it('keeps the navigation section labels in the body face', () => {
 		const caption = ruleWith('font-family', '.app-navigation-caption__name')
 		expect(caption).toMatch(

@@ -40,6 +40,7 @@ describe('withoutComments', () => {
 })
 
 describe('readDeclarations', () => {
+	// @spec openspec/specs/token-sets/spec.md#scenario-a-comment-with-an-apostrophe-and-a-token-name-swallows-nothing
 	it('does not read a token named inside a comment as a declaration', () => {
 		const css =
 			"/* set further down as `--utrecht-document-background-color: var(--white)`. Nextcloud's LOGIN */\n--nldesign-color-background: #ffffff;\n--nldesign-logo-url: url('../../img/logos/x.svg');"

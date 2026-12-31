@@ -422,6 +422,7 @@ describe('the Quick add button', () => {
 		expect(document.querySelector('.thematiq-quick-add--labelled')).toBeNull()
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-the-open-apps-own-words
 	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-a-set-with-only-the-labelled-option
 	it('writes the open app create label when the set asks for it', async () => {
 		document.documentElement.style.setProperty(

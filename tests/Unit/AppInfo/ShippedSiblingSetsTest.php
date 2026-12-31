@@ -91,6 +91,7 @@ class ShippedSiblingSetsTest extends TestCase {
 	 * The lasuite entry declares its design system and brand colours and no logo.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-sets/spec.md#scenario-la-suite-set-manifest-entry
 	 */
 	public function testTheLaSuiteEntryPinsTheVioletAndHasNoLogo(): void {
 		$entry = $this->entry(id: 'lasuite');
@@ -106,6 +107,7 @@ class ShippedSiblingSetsTest extends TestCase {
 	 * The lasuite CSS file declares only --nldesign-* properties on :root.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-sets/spec.md#scenario-la-suite-token-set-file-is-a-standard-layer-3-set
 	 */
 	public function testTheLaSuiteFileDeclaresOnlyNldesignPropertiesOnRoot(): void {
 		$parts = $this->parts(css: $this->css(id: 'lasuite'));
@@ -121,6 +123,7 @@ class ShippedSiblingSetsTest extends TestCase {
 	 * The cunningham entry pins the blue base and has no logo.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-sets/spec.md#scenario-cunningham-blue-base-set-manifest-entry-optional-sibling
 	 * @spec openspec/specs/css-architecture/spec.md#scenario-cunningham-blue-base-design-system-resolves
 	 */
 	public function testTheCunninghamEntryPinsTheBlueBaseAndHasNoLogo(): void {
@@ -165,6 +168,7 @@ class ShippedSiblingSetsTest extends TestCase {
 	 * Every manifest design system names a design system that design-systems.json defines.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-sets/spec.md#scenario-manifest-entry-with-full-metadata
 	 */
 	public function testEveryDeclaredDesignSystemIsDefined(): void {
 		$systems = json_decode((string)file_get_contents($this->root() . '/design-systems.json'), true);

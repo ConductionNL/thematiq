@@ -255,6 +255,7 @@ describe('admin.js: confirming the token-set apply dialog', () => {
 		expect(applyDialog()).not.toBeNull()
 	}
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-a-licensed-family-is-refused-and-declared
 	it('names the licensed family, its licence position and the action when the set cannot serve its typeface', async () => {
 		await openOnEpe({
 			setExtras: {

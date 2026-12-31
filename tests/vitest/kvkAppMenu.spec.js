@@ -36,6 +36,7 @@ describe('the KVK apps menu', () => {
 		)
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-cards-from-set-tokens
 	it('draws an app as a bordered card, icon over name over purpose', () => {
 		// Shape as tokens: css/app-menu.css draws the stacked tile from them.
 		const tile = block(kvk, TILE)

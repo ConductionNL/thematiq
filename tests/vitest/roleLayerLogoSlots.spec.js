@@ -80,6 +80,7 @@ describe("the role layer's logo slots", () => {
 		)
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-the-vng-set-keeps-its-own-mark
 	it('give the VNG set its own mark, and a page-named light mark on the footer', () => {
 		const slots = slotsOf('vng')
 		expect(slots['--conduction-logo-header-background-image']).toBe(
@@ -124,6 +125,7 @@ describe("the role layer's logo slots", () => {
 })
 
 describe("a shipped set's public-site logo", () => {
+	// @spec openspec/specs/token-sets/spec.md#scenario-a-converted-sets-public-site-shows-its-own-logo
 	it("is the set's own file when it names one (amsterdam)", () => {
 		const slots = slotsOf('amsterdam')
 		expect(slots['--conduction-logo-header-background-image']).toBe(
@@ -138,6 +140,7 @@ describe("a shipped set's public-site logo", () => {
 		)
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-a-converted-set-without-a-logo-shows-none
 	it('is none when the set names no logo (kvk)', () => {
 		for (const id of ['kvk']) {
 			const slots = slotsOf(id)
