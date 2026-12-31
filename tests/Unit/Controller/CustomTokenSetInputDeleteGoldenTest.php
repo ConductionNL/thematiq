@@ -85,6 +85,7 @@ class CustomTokenSetInputDeleteGoldenTest extends TestCase {
 	 * Every seeded upload and delete answers as recorded.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-an-empty-paste-and-an-empty-file-picker-are-the-same-error
 	 */
 	public function testInputAndDeleteMatchTheGoldenRecording(): void {
 		$this->upload = (string)tempnam(sys_get_temp_dir(), 'thematiq-set-input-');

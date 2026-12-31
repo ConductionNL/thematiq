@@ -78,6 +78,7 @@ class BuiltThemeBecomesSelectableTokenSetTest extends TestCase {
 	 * The converted file declares the semantic tokens the theme resolves from, not a var() chain.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-a-design-systems-built-css-becomes-a-selectable-token-set
 	 */
 	public function testTheConvertedFileDeclaresTheSemanticTokens(): void {
 		$declarations = $this->storedDeclarations();
