@@ -106,6 +106,8 @@ final class LogoLayerServiceTest extends TestCase {
 	 * @spec openspec/specs/platform-properties/spec.md#requirement-an-uploaded-core-logo-wins-over-the-sets-logo-req-tplat-001
 	 *
 	 * @return void
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-an-administrator-uploaded-a-logo-in-core
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-no-logo-was-uploaded
 	 */
 	public function testAnUploadedCoreLogoWinsOverTheSetsOwnLogo(): void {
 		$files = ['img/logos/b.svg', 'img/logos/b-emblem-grey.svg', 'img/logos/b-emblem.png'];

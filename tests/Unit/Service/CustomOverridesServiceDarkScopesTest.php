@@ -125,6 +125,7 @@ class CustomOverridesServiceDarkScopesTest extends TestCase {
 	 * so both kinds of dark user see one colour.
 	 *
 	 * @return void
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-a-user-picks-dark
 	 */
 	public function testDarkScopesWritten(): void {
 		$this->service->write(tokens: ['--color-primary' => '#154273', '--border-radius' => '4px']);
