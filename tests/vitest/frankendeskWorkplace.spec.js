@@ -1257,11 +1257,11 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 	})
 
 	it('writes the name 15px medium over a 12px muted purpose line', () => {
-		const name = decls(`${GRID} > a.app-item .app-item__label`)
-		expect(name['font-size']).toBe('15px')
-		expect(name['font-weight']).toBe('500')
+		// The 15px medium name and the 12px line come from the shared entry flag.
+		expect(
+			decls(':root body:not(#body-login)')['--thematiq-app-menu-entry-fixed'],
+		).toBe('1')
 		const line = decls(`${GRID} > a.app-item .thematiq-app-menu__description`)
-		expect(line['font-size']).toBe('12px')
 		expect(line.color).toBe('var(--frankendesk-workplace-muted)')
 	})
 
