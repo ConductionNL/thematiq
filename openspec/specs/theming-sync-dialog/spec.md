@@ -128,6 +128,7 @@ publish mode for both. It MUST show only the fields that differ.
 - AND the token set change SHALL complete normally
 
 #### Scenario: Dialog not shown when values already match
+@e2e tests/e2e/spec-coverage/theming-sync-dialog-flows.spec.ts
 - GIVEN the admin selects a token set whose theming values already match Nextcloud's current values
 - WHEN the token set is saved successfully
 - THEN no dialog SHALL appear
@@ -166,6 +167,7 @@ The dialog MUST provide Cancel and Update actions. Confirming MUST refresh the p
 - AND the page MUST then reload, and after the reload show the apply result and the theming result
 
 #### Scenario: User cancels update
+@e2e tests/e2e/spec-coverage/theming-sync.spec.ts
 - GIVEN the dialog is displayed
 - WHEN the admin clicks "Cancel"
 - THEN no theming values SHALL be changed
@@ -224,6 +226,7 @@ show, where it is the only dialog. Both surfaces MUST derive their rows and thei
 one shared computation so they cannot disagree.
 
 #### Scenario: Switching sets with token changes
+@e2e tests/e2e/spec-coverage/theming-sync-dialog-flows.spec.ts
 - GIVEN the admin selects OpenWOO while core theming is stock
 - WHEN the apply dialog opens
 - THEN it SHALL show the token rows AND a checked "Also update Nextcloud theming" section listing
@@ -232,6 +235,7 @@ one shared computation so they cannot disagree.
   with those values, then refresh core's stylesheets — with no further dialog
 
 #### Scenario: Admin unticks the section
+@e2e tests/e2e/spec-coverage/theming-sync-dialog-flows.spec.ts
 - GIVEN the apply dialog is open with the theming section checked
 - WHEN the admin unticks it and confirms
 - THEN the set SHALL be applied and core theming SHALL be left untouched
@@ -245,6 +249,7 @@ one shared computation so they cannot disagree.
 - AND confirming SHALL call `POST /settings/theming` with `reset=1` after the swap
 
 #### Scenario: No token changes
+@e2e tests/e2e/spec-coverage/theming-sync-dialog-flows.spec.ts
 - GIVEN the token preview reports nothing to change
 - WHEN the set is saved
 - THEN the standalone sync (or reset) dialog SHALL open as before — the only dialog shown
@@ -257,6 +262,7 @@ exists (`{key}Mime`), never which file, so the app MUST record the path it appli
 nothing differs, no dialog and no section MUST appear.
 
 #### Scenario: Re-applying a set that is already synced
+@e2e tests/e2e/spec-coverage/theming-sync-dialog-flows.spec.ts
 - GIVEN a set whose primary, background and logo are already in core theming
 - WHEN it is selected again
 - THEN no theming dialog and no theming section MUST appear
@@ -305,6 +311,7 @@ The `Current` and `Proposed` preview images MUST be constrained to their preview
 fill the dialog.
 
 #### Scenario: A wide wordmark stays inside its preview box
+@e2e exclude covered by tests/Unit/ThemingSyncPreviewLogoSheetTest.php::testAWideWordmarkIsCappedInWidthAndHeight and tests/Unit/ThemingSyncPreviewLogoSheetTest.php::testTheLogoKeepsItsAspectRatio (phpunit), which read css/admin.css: the preview logo is capped at 70% of its box wide and 56px high, with automatic width and height and object-fit contain, so a 1369 by 436 viewBox cannot fill the dialog
 - GIVEN the current logo is an SVG with a 1369 by 436 viewBox
 - WHEN the sync dialog shows it as `Current`
 - THEN the image MUST be no taller than its box and no wider than 70% of it

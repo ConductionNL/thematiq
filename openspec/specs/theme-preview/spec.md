@@ -117,6 +117,8 @@ without an active preview.
 - THEN neither `preview-banner.js`, `preview-banner.css`, nor the preview initial-state payload
   MUST be included in the response
 
+@e2e exclude the banner's payload and assets are chosen in PHP and its controls are a vanilla script, both proven below the browser; covered by tests/Unit/Service/ThemePreviewBannerServiceTest.php::testActivePreviewEmitsAssetsAndState (banner assets and the preview state for the previewer), tests/Unit/Service/ThemePreviewBannerServiceTest.php::testInactivePreviewEmitsNothing (no payload without a preview), tests/vitest/previewBanner.spec.js::shows the preview by name, as a status, with a Publish link to the theming settings (the banner text, role and Publish) and tests/vitest/previewBanner.spec.js::discards the preview with a DELETE and reloads the page (Discard) (PHPUnit and vitest).
+
 ### Requirement: Preview Lifecycle Endpoints
 
 The app MUST expose three admin-only endpoints, each annotated
@@ -148,6 +150,8 @@ never from request input. Publish MUST promote the caller's previewed id to the 
 - GIVEN the caller has no preview user values (or only expired ones)
 - WHEN `POST /settings/preview/publish` is called
 - THEN the response MUST be HTTP 400 and the app value `token_set` MUST be unchanged
+
+@e2e exclude the endpoints answer admins only and publish writes app config, which a browser cannot read; covered by tests/Unit/Controller/PreviewControllerTest.php::testAllMethodsAreAdminAnnotated (admin-only), tests/Unit/Service/ThemePreviewServiceTest.php::testPublishPreviewSetsAppValueAndClearsUserValues (token_set promoted and both preview values deleted), tests/Unit/Controller/PreviewControllerTest.php::testPublishReturns400WhenNoActivePreview and tests/Unit/Service/ThemePreviewServiceTest.php::testPublishPreviewThrowsWhenNoActivePreview (publish without a preview) (PHPUnit).
 
 ### Requirement: Publish Runs The Existing Instance-Wide Dialogs
 Publishing a preview from the UI MUST run the same guarded flow as a direct instance-wide token set

@@ -15,6 +15,7 @@ Defines the admin settings panel for the NL Design app. The settings panel is lo
 The admin settings panel MUST be registered in the Nextcloud Theming section with a defined priority.
 
 #### Scenario: Settings panel appears in admin area
+@e2e exclude the section and the priority 50 are proven in phpunit, the rendered section heading is not; phpunit tests/Unit/Settings/AdminDelegationTest.php::testThePanelSitsInTheThemingSection
 - GIVEN the nldesign app is enabled
 - WHEN the admin navigates to Settings -> Administration -> Theming
 - THEN a "Thematiq" section MUST appear
@@ -353,6 +354,7 @@ change that moves or renames the carrying element leaves the script parsing an
 empty string and rendering as though the server had sent nothing at all.
 
 #### Scenario: Token sets provided as initial state
+@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testEveryKeyTheScriptReadsIsProvided (phpunit)
 - GIVEN the settings panel renders
 - WHEN `lib/Settings/Admin.php` builds the form
 - THEN it MUST call `provideInitialState('tokenSets', ...)` with the full token set array
@@ -360,12 +362,14 @@ empty string and rendering as though the server had sent nothing at all.
 - AND encoding MUST be left to the initial-state channel rather than to `p(json_encode(...))` in the template
 
 #### Scenario: Current token set provided as initial state
+@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testEveryKeyTheScriptReadsIsProvided (phpunit)
 - GIVEN the active token set is "amsterdam"
 - WHEN `lib/Settings/Admin.php` builds the form
 - THEN it MUST call `provideInitialState('currentTokenSet', 'amsterdam')`
 - AND the `#nldesign-settings` div MUST NOT carry a `data-current-token-set` attribute
 
 #### Scenario: Active preview and icon pack source provided as initial state
+@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testEveryKeyTheScriptReadsIsProvided (phpunit)
 - GIVEN a theme preview is running for the requesting admin, or an `icon_pack` override is set
 - WHEN `lib/Settings/Admin.php` builds the form
 - THEN it MUST call `provideInitialState('activePreview', ...)` and `provideInitialState('iconPackSource', ...)`
@@ -456,6 +460,7 @@ core branding follow the instance default set, not the group set. Rendering an e
 `$l->t()` / the JS translation helpers with English source keys.
 
 #### Scenario: Section lists mappings in priority order
+@e2e exclude the panel is mounted in jsdom with the endpoints mocked; vitest tests/vitest/admin-group-theming.spec.js::renders mapping rows in the stored priority order
 
 - GIVEN a stored mapping `[{gemeente-a → amsterdam}, {gemeente-b → utrecht}]`
 - WHEN the admin opens the settings panel
@@ -672,6 +677,7 @@ demo data (names, counts, dates) MAY differ.
 - AND `#tokens`, `#components` and the preview's own fragment `#preview=<tab>/<component>` MUST open Components and tokens with the selector, the preview and the token editor
 
 #### Scenario: A panel's lead line sits in the row under the strip
+@e2e exclude the panel is mounted in jsdom with the endpoints mocked; vitest tests/vitest/admin-panels.spec.js::writes the panel's lead line, its pills first, in the row under the strip, not under the breadcrumb and tests/vitest/admin-panels.spec.js::puts the panel's actions in the row under the strip and keeps the head's Documentation
 - GIVEN an administrator
 - WHEN they open `/settings/admin/theming#switches`
 - THEN the panel's line, how many switches are planned, MUST sit at the left of the row under the tab strip, beside Plan a switch
@@ -697,6 +703,7 @@ demo data (names, counts, dates) MAY differ.
 - AND no paired component MUST carry a flag
 
 #### Scenario: The tab strip wraps and holds still
+@e2e exclude the rules are read from the stylesheet, not a rendered window; vitest tests/vitest/admin-tabs-hold-still.spec.js::wraps instead of scrolling, rows flush under one rule and tests/vitest/admin-tabs-hold-still.spec.js::changes nothing that sizes or places a tab when it is open, hovered or focused
 - GIVEN an administrator on `/settings/admin/theming` in a window too narrow for the eight tabs on one row
 - WHEN the strip wraps onto a second row
 - THEN it MUST keep one rule under the whole strip and MUST NOT scroll
@@ -804,6 +811,7 @@ Boards: TqLayout.
 - AND the session card MUST say "No choices waiting to be saved."
 
 #### Scenario: Leaving unsaved sets the choices back
+@e2e exclude the panel is mounted in jsdom with the endpoints mocked; vitest tests/vitest/admin-panels.spec.js::sets an unsaved choice back when the panel closes
 - GIVEN an administrator on Layout and options with one waiting choice
 - WHEN they leave the panel without Save
 - THEN nothing MUST be saved
