@@ -77,6 +77,8 @@ class AdminIconPackIndicatorTest extends TestCase {
 	 * The nldesign theme's packs, the design system as the source, and the core-icons note.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/icon-packs/spec.md#scenario-indicator-shows-the-design-system-pack
 	 */
 	public function testIndicatorShowsTheDesignSystemPack(): void {
 		$text = $this->render(packs: ['rvo', 'open-gemeenten', 'den-haag'], source: 'design-system');
@@ -91,6 +93,8 @@ class AdminIconPackIndicatorTest extends TestCase {
 	 * An appconfig override shows its pack and says an administrator set it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/icon-packs/spec.md#scenario-indicator-shows-an-active-admin-override
 	 */
 	public function testIndicatorShowsAnActiveAdminOverride(): void {
 		$text = $this->render(packs: ['dsfr'], source: 'override');

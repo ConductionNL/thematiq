@@ -9,6 +9,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/token-set-licences/spec.md#requirement-the-picker-shows-the-warning-and-the-licence-text
+ * @spec openspec/specs/token-set-licences/spec.md#scenario-a-restricted-set-shows-its-warning-and-text
+ * @spec openspec/specs/token-set-licences/spec.md#scenario-the-confirm-button-needs-the-statement
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

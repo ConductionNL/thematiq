@@ -196,6 +196,7 @@ tasks.md#task-6.4
 - AND body text MUST render with the shipped Fira Sans chain
 
 #### Scenario: Admin sees the stored fonts listed
+@e2e exclude covered by tests/Unit/Controller/FontControllerTest.php::testListReturnsEveryStoredFontWithNameRoleAndSize, tests/Unit/Controller/FontControllerTest.php::testTheAdminPageRendersADeleteActionPerFont and tests/vitest/admin-fonts.spec.js (says so when there are no fonts) (phpunit and vitest: the list carries every font's name, role and size, each row has its delete action, and an empty list says no fonts are uploaded)
 - GIVEN two stored fonts, one for the body role and one for the heading role
 - WHEN the admin opens Settings > Administration > Theming
 - THEN the Custom fonts list MUST show both fonts with their name, role and size
@@ -230,6 +231,7 @@ NOT ship a font stylesheet that nothing links.
 The Theming page SHALL list a library of approved fonts: the fonts the app bundles, each with its licence, and the fonts administrators uploaded. An administrator SHALL be able to assign a font from the library to the body or heading role without uploading a file. A font assigned this way SHALL be served from the instance, like an uploaded font.
 
 #### Scenario: An administrator assigns a bundled font
+@e2e exclude covered by tests/Unit/Service/FontServiceLibraryTest.php::testTheLibraryListsBundledFontsWithTheirLicence and ::testAssigningABundledFontWritesTheSameTokenAnUploadWould, and tests/Unit/Controller/FontControllerLibraryTest.php::testAssignPassesTheNameAndRole (phpunit: Barlow is listed with its licence, assigning it writes the heading font token with its fallback chain, and no file is read)
 - GIVEN the app bundles the Barlow font
 - WHEN the administrator opens the font list on the Theming page
 - THEN Barlow is listed with its licence
