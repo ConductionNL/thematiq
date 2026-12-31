@@ -2687,7 +2687,9 @@
         "Search settings saved.": "Search settings saved.",
         "The search settings could not be loaded.": "The search settings could not be loaded.",
         "The search settings could not be saved.": "The search settings could not be saved.",
-        "Search results": "Search results"
+        "Search results": "Search results",
+        "Searching…": "Searching…",
+        "Results found: {count}": "Results found: {count}"
     },
     "plurals": {}
 }

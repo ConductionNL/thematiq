@@ -2663,7 +2663,9 @@ OC.L10N.register(
         "More results": "More results",
         "No exact matches for \"{term}\".": "No exact matches for \"{term}\".",
         "Search is not available right now. Try again.": "Search is not available right now. Try again.",
-        "Search results": "Search results"
+        "Search results": "Search results",
+        "Searching…": "Searching…",
+        "Results found: {count}": "Results found: {count}"
     },
     "nplurals=2; plural=(n != 1);"
 )

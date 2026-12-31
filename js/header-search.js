@@ -436,9 +436,20 @@
 			return group
 		}
 
+		function skeleton() {
+			var block = make('div', { class: 'thematiq-header-search__skeleton', 'aria-hidden': 'true' })
+			for (var at = 0; at < 3; at += 1) {
+				block.appendChild(make('span', { class: 'thematiq-header-search__skeleton-row' }))
+			}
+			return block
+		}
+
 		function run(term) {
 			controller = new AbortController()
 			var signal = controller.signal
+			container.textContent = ''
+			container.appendChild(skeleton())
+			say(t('thematiq', 'Searching…'))
 			var ready = providers !== null
 				? Promise.resolve(providers)
 				: loadProviders(signal).then(function (list) {
@@ -483,7 +494,9 @@
 						container.appendChild(askRow(term))
 					}
 				} else {
-					say('')
+					say(t('thematiq', 'Results found: {count}', {
+						count: container.querySelectorAll('.thematiq-header-search__row').length,
+					}))
 					if (askAvailable === true) {
 						container.appendChild(askRow(term))
 					}

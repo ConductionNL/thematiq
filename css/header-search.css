@@ -199,3 +199,31 @@
 	margin: 12px 0 0;
 	color: var(--thematiq-search-accent);
 }
+
+.thematiq-header-search__skeleton {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.thematiq-header-search__skeleton-row {
+	display: block;
+	height: 40px;
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--thematiq-search-muted);
+	opacity: 0.15;
+	animation: thematiq-header-search-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes thematiq-header-search-pulse {
+	50% {
+		opacity: 0.3;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.thematiq-header-search__skeleton-row {
+		animation: none;
+	}
+}
