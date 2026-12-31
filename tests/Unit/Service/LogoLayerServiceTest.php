@@ -189,6 +189,8 @@ final class LogoLayerServiceTest extends TestCase {
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
 	 *
 	 * @return void
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-same-logo-in-dark-mode
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-own-file
 	 */
 	public function testTheDarkLogoFollowsTheChoice(): void {
 		$pair = ['img/logos/a.svg', 'img/logos/a-dark.png'];

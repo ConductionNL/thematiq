@@ -247,6 +247,7 @@ class SettingsControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-updating-the-nextcloud-theme-once
 	 */
 	public function testApplyCoreThemingAppliesOnceWithoutFollowing(): void {
 		$active = $this->createMock(type: ActiveTokenSetService::class);

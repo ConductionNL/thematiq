@@ -521,6 +521,7 @@ describe('admin.js group theming section', () => {
 		).toEqual(['utrecht', 'amsterdam'])
 	})
 
+	// @spec openspec/specs/admin-settings/spec.md#scenario-server-validation-error-is-surfaced-per-entry
 	it('surfaces a 422 validation error per entry without resetting the rows', async () => {
 		buildDom()
 		installFetchRouter([
