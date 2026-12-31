@@ -90,6 +90,7 @@ When the feature is enabled, the login page footer containing the slogan MUST be
 - AND all three selectors MUST apply the same `display: none !important` and `visibility: hidden !important`
 
 #### Scenario: Slogan visible when feature disabled
+@e2e exclude the rules are read from css/hide-slogan.css and a jsdom page, not a rendered login page; vitest tests/vitest/hideSloganIndependence.spec.js::shows the slogan footer while the sheet is not loaded, and leaves no other stylesheet hiding the footer
 - GIVEN the hide-slogan CSS is NOT loaded
 - WHEN the login page renders
 - THEN the `footer.guest-box` element MUST display normally
@@ -190,6 +191,7 @@ The hide slogan CSS MUST use both `display: none` and `visibility: hidden` to en
 - AND both properties MUST use `!important` to override any Nextcloud core styles or third-party theme styles
 
 #### Scenario: Accessibility tree impact
+@e2e exclude no screen reader runs in the suite; vitest tests/vitest/hideSloganIndependence.spec.js::takes the hidden footer out of the layout, so its text is not read in order (display none removes it from the accessibility tree)
 - GIVEN the slogan footer is hidden with `display: none`
 - WHEN a screen reader traverses the login page
 - THEN the slogan text MUST NOT be announced
@@ -243,6 +245,7 @@ The hide slogan feature MUST support Dutch government branding requirements for 
 - AND the Nextcloud slogan MUST NOT distract from the government branding
 
 #### Scenario: Feature works with all token sets
+@e2e exclude the rules are read from css/hide-slogan.css and a jsdom page, not a rendered login page; vitest tests/vitest/hideSloganIndependence.spec.js::hides the footer whichever token set sheet is also on the page (every sheet under css/token-overrides), and reads no variable
 - GIVEN any token set is active (including stock Nextcloud)
 - WHEN the hide slogan feature is enabled
 - THEN the slogan MUST be hidden regardless of which token set is selected
