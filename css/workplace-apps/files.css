@@ -69,7 +69,7 @@
 	#app-navigation-vue
 	.app-navigation-entry.active {
 	background: var(--tq-files-ground-selected) !important;
-	box-shadow: inset var(--thematiq-files-rail-width, 3px) 0 0 var(--tq-files-accent) !important;
+	box-shadow: inset 3px 0 0 var(--tq-files-accent) !important;
 	border-radius: 0 6px 6px 0 !important;
 }
 
@@ -512,7 +512,7 @@
 :is(#content, #content-vue).app-files
 	tr.files-list__row[aria-selected='true']
 	td:first-child {
-	box-shadow: inset 3px 0 0 var(--tq-files-accent) !important;
+	box-shadow: inset var(--thematiq-files-rail-width, 3px) 0 0 var(--tq-files-accent) !important;
 }
 
 :is(#content, #content-vue).app-files
