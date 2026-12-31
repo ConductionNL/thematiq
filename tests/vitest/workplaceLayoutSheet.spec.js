@@ -9,6 +9,7 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
+import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
@@ -39,5 +40,42 @@ describe('Requirement: The header style follows the set', () => {
 		for (const set of sets.filter((candidate) => !SETS_WITH_LAYOUT_DEFAULTS.includes(candidate.id))) {
 			expect(set.layout?.header_style, set.id).toBeUndefined()
 		}
+	})
+})
+
+describe('Requirement: Every app\'s standard structures', () => {
+	const raw = fs.readFileSync(path.join(ROOT, 'css/workplace-layout.css'), 'utf8')
+	const start = raw.indexOf("EVERY APP'S STANDARD STRUCTURES")
+	const end = raw.indexOf('The navigation rail (REQ-TQSS-004)')
+	const section = postcss.parse(raw.slice(raw.lastIndexOf('/*', start), raw.lastIndexOf('/*', end)))
+
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-the-shared-rules-name-no-app
+	it('Scenario: The shared rules name no app, every selector starts at the content element', () => {
+		expect(start).toBeGreaterThan(0)
+		expect(end).toBeGreaterThan(start)
+		const selectors = []
+		section.walkRules((rule) => {
+			if (rule.parent.type === 'root') {
+				selectors.push(rule.selector)
+			}
+		})
+		expect(selectors.length).toBeGreaterThan(0)
+		// The one flag js/workplace-apps.js reads is declared on :root, outside the rules.
+		for (const selector of selectors.filter((candidate) => candidate !== ':root')) {
+			for (const part of selector.split(/,\s*(?![^()]*\))/)) {
+				expect(part.trim(), part).toMatch(/^:where\(body:not\(#body-login\)\)\s+:is\(#content, #content-vue\)/)
+			}
+		}
+	})
+
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-the-shared-rules-name-no-app
+	it('Scenario: The shared rules name no app, no selector holds an .app-<id> class of one app', () => {
+		const offenders = []
+		section.walkRules((rule) => {
+			if (/\.app-(mail|calendar|deck|contacts|notes|tasks|talk|forms|photos|files|dashboard)\b(?!-)/.test(rule.selector)) {
+				offenders.push(rule.selector)
+			}
+		})
+		expect(offenders).toEqual([])
 	})
 })
