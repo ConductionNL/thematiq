@@ -547,6 +547,7 @@ describe('the apps menu walkthrough', { timeout: 60000 }, () => {
 		tour.close()
 	})
 
+	// @spec openspec/specs/apps-menu-walkthrough/spec.md#scenario-reduced-motion
 	it('passes the reduced-motion look to the engine', async () => {
 		const original = window.matchMedia
 		window.matchMedia = (q) => ({

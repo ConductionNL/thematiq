@@ -84,6 +84,7 @@ final class PreferencesControllerTest extends TestCase {
 	 * session, without being admin-only.
 	 *
 	 * @return void
+	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#scenario-one-persons-tour-state-is-not-anothers
 	 */
 	public function testItWritesOnlyTheSignedInUser(): void {
 		$response = $this->controller(uid: 'anna')->update(key: WalkthroughPreferences::SEEN, value: '1.2.49');
