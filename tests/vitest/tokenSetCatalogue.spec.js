@@ -35,6 +35,7 @@ function rootTokens(id) {
 }
 
 describe('the shipped token set catalogue', () => {
+	// @spec openspec/specs/token-sets/spec.md#scenario-all-required-token-sets-present
 	it('contains the core sets and at least 40 token files', () => {
 		for (const id of [
 			'rijkshuisstijl',
@@ -50,6 +51,7 @@ describe('the shipped token set catalogue', () => {
 		expect(FILES.length).toBeGreaterThanOrEqual(40)
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-token-sets-include-major-dutch-municipalities
 	it('includes the major Dutch municipalities and the government organisations', () => {
 		for (const id of [
 			'amsterdam',
@@ -70,6 +72,7 @@ describe('the shipped token set catalogue', () => {
 		}
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-token-set-count-matches-manifest
 	it('gives every manifest entry a CSS file', () => {
 		for (const entry of MANIFEST) {
 			expect(FILES, entry.id).toContain(entry.id)

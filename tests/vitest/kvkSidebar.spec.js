@@ -26,6 +26,7 @@ const block = (...parts) => {
 }
 
 describe('the KVK sidebar', () => {
+	// @spec openspec/specs/token-sets/spec.md#scenario-the-create-button-wears-the-action-colour
 	it('draws the create button in the action colour, 42px', () => {
 		const button = block('.app-navigation-new .button-vue')
 		expect(button).toMatch(
@@ -40,6 +41,7 @@ describe('the KVK sidebar', () => {
 		)
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-the-selected-entry-has-a-straight-primary-line
 	it('draws the selected entry as a light tint with a straight 3px primary line', () => {
 		const entry = block(
 			'.app-navigation-entry:not(.app-navigation-entry--legacy).active',
@@ -61,6 +63,7 @@ describe('the KVK sidebar', () => {
 		)
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-counts-are-the-sets-badge
 	it('draws counts in the set badge colours, 22px round', () => {
 		const badge = block('#app-navigation-vue .counter-bubble__counter')
 		expect(badge).toMatch(

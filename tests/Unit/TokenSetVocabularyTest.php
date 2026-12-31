@@ -290,6 +290,7 @@ class TokenSetVocabularyTest extends TestCase {
 	 * @spec openspec/specs/token-sets/spec.md#requirement-a-design-system-with-its-own-vocabulary-is-audited-against-it
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-sets/spec.md#scenario-every-name-the-summer-breeze-stylesheets-read-is-declared-by-its-token-file
 	 */
 	public function testSummerBreezeIsCompleteForItsOwnVocabulary(): void {
 		$service = $this->service();

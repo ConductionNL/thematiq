@@ -24,6 +24,7 @@ const block = (selector) => {
 }
 
 describe('the KVK corners', () => {
+	// @spec openspec/specs/token-sets/spec.md#scenario-a-dialog-keeps-its-corners
 	it('squares Nextcloud cards and keeps dialogs at 8px', () => {
 		const root = block(':root')
 		expect(root).toMatch(/--nldesign-nc-border-radius-container: 0px;/)
@@ -44,6 +45,7 @@ describe('the KVK corners', () => {
 		)
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-the-case-page
 	it('squares the cards the library rounds with a fixed corner', () => {
 		const at = sheet.indexOf('.cn-look-board .cn-next-step-card--board,')
 		expect(at).toBeGreaterThan(-1)
@@ -157,6 +159,8 @@ describe('the other sets', () => {
 			.filter((file) => String(file).endsWith('.css'))
 			.map((file) => path.join(dir, String(file)))
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-other-sets-keep-their-corners
+	// @spec openspec/specs/token-sets/spec.md#scenario-zuiddrecht-keeps-its-corners
 	it('keep their corners: no shared sheet names the corners KVK sets', () => {
 		const sheets = [
 			...shared('css/systems'),

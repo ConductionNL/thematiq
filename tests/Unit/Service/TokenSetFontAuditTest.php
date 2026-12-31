@@ -141,6 +141,7 @@ class TokenSetFontAuditTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/token-sets/spec.md#requirement-a-set-says-when-its-typeface-cannot-be-served
+	 * @spec openspec/specs/token-sets/spec.md#scenario-a-licensed-family-is-refused-and-declared
 	 */
 	public function testAnUndistributableFamilyCarriesItsLicencePositionAndAction(): void {
 		$manifest = $this->manifest();

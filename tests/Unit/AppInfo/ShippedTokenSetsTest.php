@@ -86,6 +86,7 @@ class ShippedTokenSetsTest extends TestCase {
 	 * Every manifest entry has an id matching a CSS file and a name and description; a file without an entry gets an auto name.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-sets/spec.md#scenario-manifest-entry-with-full-metadata
 	 */
 	public function testEveryManifestEntryHasItsFileAndItsFields(): void {
 		$css = $this->cssIds();
