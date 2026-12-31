@@ -200,6 +200,7 @@ describe('the DqHeader bar', () => {
 		)
 	})
 
+	// @spec openspec/specs/workplace-header-brand/spec.md#scenario-files-before-the-script-runs
 	it('draws the logo and the bold app name before the apps grid until the brand script ran', () => {
 		// @spec openspec/specs/workplace-header-brand/spec.md
 		const FALLBACK = `${BAR}:not([data-thematiq-brand]):not(:has(> .cn-brand-bar-host))`
@@ -212,6 +213,7 @@ describe('the DqHeader bar', () => {
 		).toBe('700 !important')
 	})
 
+	// @spec openspec/specs/workplace-header-brand/spec.md#scenario-dossiq-keeps-one-brand
 	it("keeps Nextcloud's logo and app name hidden when the bar holds nextcloud-vue's brand", () => {
 		// @spec openspec/specs/workplace-header-brand/spec.md
 		expect(declsOf(`${BAR} #nextcloud`).display).toBe('none !important')

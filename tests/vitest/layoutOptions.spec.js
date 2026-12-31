@@ -249,6 +249,7 @@ describe('the workplace bar logo', () => {
 		'body:not(#body-login) #header .cn-brand-bar__emblem',
 	]
 
+	// @spec openspec/specs/workplace-header-brand/spec.md#scenario-the-wordmark-sheet-draws-the-theming-header-logo
 	it('the wordmark: hides both emblems and draws the theming header logo, never cropped', () => {
 		const sheet = rules('css/header-bar-logo-wordmark.css')
 		const hide = sheet.find((rule) => rule.selector.includes('__emblem'))

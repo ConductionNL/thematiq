@@ -260,6 +260,7 @@ class HeaderUserServiceTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-shows-the-name-and-the-role
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-header-brand/spec.md#scenario-another-header-style-loads-nothing
 	 */
 	public function testWithoutTheWorkplaceBarNothingLoads(): void {
 		$this->signIn(name: 'Pieter Jansen', role: 'Woo-coördinator');
