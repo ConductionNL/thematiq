@@ -3046,7 +3046,7 @@
 		/**
 		 * Initialise and mount the token editor panel into #nldesign-token-editor.
 		 */
-		function initTokenEditor() {
+		function initTokenEditor(onRendered) {
 			var container = document.getElementById('nldesign-token-editor')
 			if (container === null) {
 				return
@@ -3114,6 +3114,9 @@
 					})
 
 					renderTokenEditor(container, overrides)
+					if (typeof onRendered === 'function') {
+						onRendered()
+					}
 				})
 				.catch(function (err) {
 					console.error('Failed to load token editor:', err)
@@ -6085,9 +6088,16 @@
 					return r.json()
 				})
 				.then(function (data) {
-					var resultEl = document.getElementById('nldesign-import-result')
 					if (data.status === 'ok') {
-						if (resultEl !== null) {
+						// The editor rebuilds its markup, the result line included,
+						// so the summary is written once it has been redrawn.
+						initTokenEditor(function () {
+							var resultEl = document.getElementById(
+								'nldesign-import-result',
+							)
+							if (resultEl === null) {
+								return
+							}
 							resultEl.textContent = t(
 								'thematiq',
 								'{imported} tokens imported, {skipped} tokens skipped (not recognized)',
@@ -6098,8 +6108,7 @@
 							setTimeout(function () {
 								resultEl.style.display = 'none'
 							}, 8000)
-						}
-						initTokenEditor()
+						})
 					} else {
 						notify(t('thematiq', 'Import failed:') + (data.error || ''))
 					}
