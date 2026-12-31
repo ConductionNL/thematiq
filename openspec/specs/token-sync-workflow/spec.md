@@ -174,6 +174,7 @@ upstream, and MUST NOT open a PR unless the shipped token-set tests pass. The wo
 - AND a new organisation MUST NOT join the vocabulary allow-list or bring a logo
 
 #### Scenario: Generated docs follow the sets
+@e2e exclude covered in part by tests/vitest/syncTokensWorkflow.spec.js::regenerates the dark variants, the contrast report and the token reference in the gate every accepted set passes and ::commits the generated token files, contrast report and reference pages in the same change (vitest on the workflow and the gate script: the generators run in the gate and their output paths are staged for the sync PR; that a real sync run produces the files needs the nightly job)
 
 - GIVEN the sync changed at least one set
 - WHEN it finishes
