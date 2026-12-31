@@ -32,6 +32,7 @@ element-overrides layers read (e.g. `--lasuite-color-brand-650`, `--lasuite-bord
 - AND the transform MUST be reversible by swapping the prefix back
 
 #### Scenario: Base is the blue Cunningham base, not the deployed violet
+@e2e exclude the values are read from css/systems/lasuite/defaults.css, not a rendered page; vitest tests/vitest/lasuiteParityBase.spec.js::sets brand-600 to the published blue #0659c5 wherever the defaults declare it, and holds no violet deployment value in a declaration of the defaults
 
 - GIVEN the generated defaults layer is loaded on its own (no brand override)
 - WHEN `--lasuite--globals--colors--brand-600` is resolved
