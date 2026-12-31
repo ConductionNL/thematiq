@@ -24,6 +24,7 @@ The download MUST carry the request token: the endpoint is CSRF-protected, so a 
 refused and the browser reports the download as failed.
 
 #### Scenario: Download says what it does first
+@e2e exclude covered by tests/vitest/admin-overrides-download-upload.spec.js 'Download names the theme and downloads nothing until it is confirmed' (vitest, real DOM events on js/admin.js)
 
 - GIVEN the admin is on the theming settings with the token editor loaded
 - WHEN the admin clicks Download
@@ -33,6 +34,7 @@ refused and the browser reports the download as failed.
 - AND Cancel MUST close the dialog without downloading
 
 #### Scenario: Admin downloads overrides
+@e2e exclude covered by tests/vitest/admin-overrides-download-upload.spec.js 'confirming Download fetches the saved overrides as custom-overrides.css' (vitest: the saved file is requested with the request token and offered as custom-overrides.css)
 
 - GIVEN `custom-overrides.css` contains `--color-primary: #c00000` and `--color-error: #b30000`
 - WHEN the admin clicks Download
@@ -81,6 +83,7 @@ Before the file picker opens, the panel MUST say in a dialog that the file repla
 saved for the theme.
 
 #### Scenario: Upload says what it does first
+@e2e exclude covered by tests/vitest/admin-overrides-download-upload.spec.js 'Upload says what it replaces and opens the file picker only after the admin confirms' (vitest, real DOM events on js/admin.js)
 
 - GIVEN the admin is on the theming settings with the token editor loaded
 - WHEN the admin clicks Upload
@@ -91,6 +94,7 @@ saved for the theme.
 - AND Cancel MUST close the dialog without opening the file picker
 
 #### Scenario: Admin uploads a valid overrides file
+@e2e exclude covered by tests/vitest/admin-overrides-download-upload.spec.js 'an uploaded file is posted to the import endpoint and its result is counted' and 'after an upload the editor reloads and shows the imported values' (vitest; the preview follows the editor rows, which are asserted)
 
 - GIVEN a CSS file contains `--color-primary: #aa0000` and `--color-error: #990000`
 - WHEN the admin uploads the file

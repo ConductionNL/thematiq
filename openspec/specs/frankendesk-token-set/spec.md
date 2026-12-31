@@ -195,7 +195,7 @@ in both dark scopes, 34 by 30px. The shipped dark logo and dark emblem MUST draw
 page, other than the stitch drawn on the frames.
 
 #### Scenario: The dark bar draws the white emblem
-@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the emblem alone 41 by 36, the name 17px bold (vitest)
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the emblem alone 41 by 36, the name 17px bold (vitest); also tests/vitest/frankendeskWorkplaceBar.spec.js::Scenario: The dark bar draws the white emblem, both dark scopes name frankendesk-emblem-white.svg
 - GIVEN the system dark preference scope of `css/token-overrides/frankendesk.css`
 - WHEN `--frankendesk-workplace-emblem` is read
 - THEN it MUST name `frankendesk-emblem-white.svg`
@@ -212,6 +212,7 @@ With the `frankendesk` set active, every focused link, button and field MUST sho
 `--nldesign-focus-ring-color` (`#0a76f6` in light and dark) outside a 2px gap in the card colour.
 
 #### Scenario: The ring
+@e2e exclude the values are read from the token-override sheet, not from a rendered page; vitest tests/vitest/frankendeskWorkplaceBar.spec.js::Scenario: The ring, focus-visible draws a 2px card ring and a 4px ring in the focus colour
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the `:focus-visible` rule is read
 - THEN its box-shadow MUST be `0 0 0 2px var(--frankendesk-workplace-card), 0 0 0 4px var(--nldesign-focus-ring-color, #0a76f6)`
@@ -224,6 +225,7 @@ divider, MUST draw the bar 68px with the row under the band, and MUST restate `-
 Sans first and without Marianne.
 
 #### Scenario: The bar opens with the band
+@e2e exclude the values are read from the token-override sheet, not from a rendered page; vitest tests/vitest/frankendeskWorkplaceBar.spec.js::Scenario: The bar opens with the band, the header ::after draws the band from the top edge and the header is 68px
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the `#header::after` rule is read
 - THEN it MUST draw `--frankendesk-workplace-band` from the bar's top edge, `--frankendesk-workplace-band-height` high
@@ -248,12 +250,13 @@ brand bar) MUST draw the set's emblem without the wordmark, 36px high as board H
 be the theming name. The rules MUST be in `css/token-overrides/frankendesk.css`.
 
 #### Scenario: The logo is the emblem alone
-@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the emblem alone 41 by 36, the name 17px bold (vitest)
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the emblem alone 41 by 36, the name 17px bold (vitest); also tests/vitest/frankendeskWorkplaceBar.spec.js::Scenario: The logo is the emblem alone, the brand ::before is 41px by 36px and draws the emblem before the set logo
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the brand block logo rules are read
 - THEN both `::before` rules MUST draw the set's emblem (`--nldesign-emblem-url`) 41px wide and 36px high
 
 #### Scenario: The caption is the theming name
+@e2e exclude the values are read from the token-override sheet, not from a rendered page; vitest tests/vitest/frankendeskWorkplaceBar.spec.js::Scenario: The caption is the theming name, the sheet never sets the caption to the slogan
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the sheet is read
 - THEN it MUST NOT set `--thematiq-brand-caption: slogan`
@@ -398,6 +401,7 @@ With the `frankendesk` set active on a screen wider than 512px, the header's log
 window's start edge, as board Header pads it. A phone MUST keep the workplace header's own start padding.
 
 #### Scenario: The bar pads 24px at its start
+@e2e exclude covered by tests/Unit/FrankendeskHeaderSheetTest.php::testTheBarStartsTwentyFourPixelsInOnWideScreens (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the header rule is read
 - THEN `#header` MUST have `padding-inline-start: 24px` inside `@media (min-width: 513px)`
@@ -671,6 +675,7 @@ it `18px !important`), and the pinned-app rules MUST carry `#header:not(#x)` so 
 `css/header-hairline.css`, which loads later with the same selectors.
 
 #### Scenario: The bar's start and the pins
+@e2e exclude covered by tests/Unit/FrankendeskHeaderSheetTest.php::testTheBarStartsTwentyFourPixelsInOnWideScreens and tests/Unit/FrankendeskHeaderSheetTest.php::testEveryPinRuleOutranksTheHairlineSheet (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the bar's media rule and the pin rules are read
 - THEN `padding-inline-start` MUST be `24px` and important, and the pin rules MUST end in
@@ -764,6 +769,7 @@ The frankendesk set MUST draw a launchpad title widget figure's value on a 1.25 
 in the set's warning colour.
 
 #### Scenario: The team lead's deadline figure
+@e2e exclude covered by tests/Unit/FrankendeskGreetingFigureSheetTest.php::testTheFigureValueIsTwentySixPixelsOnAOneTwentyFiveLine and tests/Unit/FrankendeskGreetingFigureSheetTest.php::testAWarningToneTileTakesTheSetsWarningColourAsItsAccent (phpunit), which read the sheet: the value is 26px on a 1.25 line (32.5px) and a warning-tone tile takes the set's warning colour #b34000
 - GIVEN the frankendesk set and the My team greeting band with a warning figure
 - WHEN the band renders
 - THEN the value is 26px on a 32.5px line in #b34000
@@ -784,6 +790,7 @@ border but a 2px underline in `--frankendesk-workplace-field-edge`, square corne
 that outranks `css/header-hairline.css`'s field rule, and the search menu MUST be at most 394px wide.
 
 #### Scenario: The search field
+@e2e exclude covered by tests/Unit/FrankendeskHeaderSheetTest.php::testTheSearchFieldIsTheBoardField and tests/Unit/FrankendeskHeaderSheetTest.php::testTheSearchMenuIsAtMostBoardWidth (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the header search rules are read
 - THEN the field rule's selector MUST contain `#header:not(#x)` and set `background-color`
@@ -866,6 +873,7 @@ single 1px rule, and MUST draw a warning greeting figure in the set's warning co
 - THEN one rule runs under the head and the first news row starts 11px below it
 
 #### Scenario: A warning figure on the greeting band
+@e2e exclude covered by tests/Unit/FrankendeskGreetingFigureSheetTest.php::testAWarningFigureOnTheGreetingBandReadsTheSetsWarningColour and tests/Unit/FrankendeskGreetingFigureSheetTest.php::testTheSetsWarningColourIsTheBoardsOrange (phpunit), which read the sheet and the set's token file: the band's figure takes --color-element-warning from the set's warning colour, which is #b34000
 - GIVEN a greeting figure whose caption asks for the warning colour
 - WHEN the page renders
 - THEN it is drawn in #b34000

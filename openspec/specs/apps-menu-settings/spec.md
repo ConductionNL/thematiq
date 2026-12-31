@@ -444,13 +444,13 @@ Boards: AppMenuTheming.
 - AND after an administrator stores `{titles: false}` for everyone it MUST be false for every person
 
 #### Scenario: A person may not switch titles off for themselves
-@e2e exclude a request the page never sends: the settings form offers no such value, so only a hand-made request reaches this refusal; proven by PHPUnit tests/Unit/Controller/AppMenuSettingsControllerTest.php (testAPersonMayNotSetTitles)
+@e2e exclude a request the page never sends: the settings form offers no such value, so only a hand-made request reaches this refusal; proven by PHPUnit tests/Unit/Controller/AppMenuSettingsControllerTest.php (testAPersonsTitlesAreRefused)
 - GIVEN a person who is not an administrator
 - WHEN they send `{titles: false}` to `POST /apps/thematiq/app-menu/settings`
 - THEN the answer MUST be 400 naming `titles` and nothing MUST change
 
 #### Scenario: A value that is not a switch is refused
-@e2e exclude a request the page never sends: the settings form offers no such value, so only a hand-made request reaches this refusal; proven by PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTitlesIsASwitch)
+@e2e exclude a request the page never sends: the settings form offers no such value, so only a hand-made request reaches this refusal; proven by PHPUnit tests/Unit/Service/AppMenuSettingsTest.php (testTitlesAndTopBarTitlesAreTheAdministratorsSwitches)
 - GIVEN an administrator
 - WHEN they send `{titles: "no"}` to `POST /apps/thematiq/app-menu/defaults`
 - THEN the answer MUST be 400 naming `titles` and nothing MUST be stored
@@ -584,7 +584,7 @@ Boards: AppMenuTheming, TqLayout.
 - THEN the effective `topBarTitles` MUST be false
 
 #### Scenario: An instance that had text labels keeps them
-@e2e exclude a repair step on upgrade; proven by tests/Unit/Repair/MigrateMenuLabelsToTopBarTitlesTest.php (testTheFormerValueMovesOnceAndIsRemoved)
+@e2e exclude a repair step on upgrade; proven by tests/Unit/Repair/MigrateMenuLabelsToTopBarTitlesTest.php (testTheOlderValueMovesOnceAndGoes)
 - GIVEN the app value `show_menu_labels` is `'1'`
 - WHEN thematiq is upgraded
 - THEN `menu.topBarTitles` MUST be true and `show_menu_labels` MUST be gone
@@ -597,7 +597,7 @@ Boards: AppMenuTheming, TqLayout.
 - AND "Show payoff" MUST stay as it was
 
 #### Scenario: A person may not set titles in the top bar
-@e2e exclude a request the page never sends: the settings form offers no such value, so only a hand-made request reaches this refusal; proven by PHPUnit tests/Unit/Controller/AppMenuSettingsControllerTest.php (testAPersonMayNotSetTopBarTitles)
+@e2e exclude a request the page never sends: the settings form offers no such value, so only a hand-made request reaches this refusal; proven by PHPUnit tests/Unit/Controller/AppMenuSettingsControllerTest.php (testAPersonsTitlesAreRefused)
 - GIVEN a person who is not an administrator
 - WHEN they send `{topBarTitles: true}` to `POST /apps/thematiq/app-menu/settings`
 - THEN the answer MUST be 400 naming `topBarTitles` and nothing MUST change

@@ -32,7 +32,7 @@ element-overrides layers read (e.g. `--lasuite-color-brand-650`, `--lasuite-bord
 - AND the transform MUST be reversible by swapping the prefix back
 
 #### Scenario: Base is the blue Cunningham base, not the deployed violet
-@e2e exclude the values are read from css/systems/lasuite/defaults.css, not a rendered page; vitest tests/vitest/lasuiteParityBase.spec.js::sets brand-600 to the published blue #0659c5 wherever the defaults declare it, and holds no violet deployment value in a declaration of the defaults
+@e2e tests/e2e/spec-coverage/lasuite-bridge-cascade.spec.ts
 
 - GIVEN the generated defaults layer is loaded on its own (no brand override)
 - WHEN `--lasuite--globals--colors--brand-600` is resolved
@@ -64,6 +64,7 @@ deployed violet values. `brand-override.css` MUST NOT be produced by the generat
 hand-authored, sourced artifact).
 
 #### Scenario: Deployed cascade resolves to violet
+@e2e tests/e2e/spec-coverage/lasuite-bridge-cascade.spec.ts
 
 - GIVEN the `lasuite` design system is active (bundle order fonts → defaults → brand-override → bridge
   → element-overrides)
@@ -72,6 +73,7 @@ hand-authored, sourced artifact).
 - AND `--lasuite--globals--colors--brand-600` MUST resolve to `#534fc2` on that page
 
 #### Scenario: Override is sourced and separate, not generated
+@e2e tests/e2e/spec-coverage/lasuite-bridge-cascade.spec.ts
 
 - GIVEN `css/systems/lasuite/brand-override.css`
 - WHEN its header comment is read
@@ -90,6 +92,7 @@ artifact the npm packages actually distribute. When shipped, it MUST reuse the s
 behaviour.
 
 #### Scenario: Blue base resolves without the violet override
+@e2e tests/e2e/spec-coverage/lasuite-bridge-cascade.spec.ts
 
 - GIVEN the `cunningham` token set is active
 - WHEN `--color-primary` is resolved
@@ -153,6 +156,7 @@ load-fragile (issue #181), the spec MUST run serial with a small, fixed batch (o
 element) rather than heavy parallel navigation.
 
 #### Scenario: Rendered components match Cunningham reference values
+@e2e tests/e2e/spec-coverage/lasuite-parity.spec.ts
 
 - GIVEN the `lasuite` token set is active on the dev instance
 - WHEN the parity spec reads the computed styles of a rendered primary button, text input, modal,
@@ -164,6 +168,7 @@ element) rather than heavy parallel navigation.
   for lasuite's violet `#4844AD`; brand-600 `#0659C5` is a different, unrendered step)
 
 #### Scenario: Mismatch names the property and delta
+@e2e tests/e2e/spec-coverage/lasuite-parity.spec.ts
 
 - GIVEN a rendered component whose computed `border-radius` is `8px` while the reference is `4px`
 - WHEN the parity spec compares them
@@ -171,6 +176,7 @@ element) rather than heavy parallel navigation.
 - AND the failure message MUST name `border-radius` and report expected `4px` vs actual `8px`
 
 #### Scenario: Spec is small and batchable
+@e2e tests/e2e/spec-coverage/lasuite-parity.spec.ts
 
 - GIVEN the load-fragile e2e instance (issue #181)
 - WHEN the parity spec runs
