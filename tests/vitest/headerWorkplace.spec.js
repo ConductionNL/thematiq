@@ -85,6 +85,7 @@ describe('the DqHeader bar', () => {
 		expect(declsOf(BAR)['flex-wrap']).toBe('nowrap')
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-the-field-leaves-the-absolute-centre
 	it('puts the create button directly right of the search, the pair in the flow of the bar', () => {
 		expect(
 			declsOf(`${BAR} .unified-search-menu:has(+ .thematiq-quick-add)`),
@@ -104,6 +105,7 @@ describe('the DqHeader bar', () => {
 		).toEqual({ 'margin-inline': '0' })
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-the-pair-is-centred-on-nextcloud-35-too
 	it('gives the Nextcloud 35 centre column the room between the start and the bell when it holds the pair', () => {
 		// The end column keeps `flex: 1 1 auto`; 1000 to 1 leaves it its content.
 		expect(declsOf(`${BAR} .header-center:has(> .thematiq-quick-add)`)).toEqual({

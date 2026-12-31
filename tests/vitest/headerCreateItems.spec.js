@@ -107,6 +107,7 @@ describe('the create menu names its own entries', () => {
 		vi.restoreAllMocks()
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-the-kvk-menu-on-a-dossiq-page
 	it('lists the written entries in order, leaving out what is missing here', async () => {
 		document.body.innerHTML =
 			'<div id="app-navigation-vue"><div class="app-navigation-new"><button type="button"> Nieuwe zaak </button></div></div>'
@@ -204,6 +205,7 @@ describe('the create menu names its own entries', () => {
 		expect(requests).toEqual([])
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-nieuwe-lead-on-a-pipelinq-page
 	it("leaves out a written entry with the open app's own name, so nothing is listed twice", async () => {
 		document.body.innerHTML =
 			'<div id="app-navigation-vue"><div class="app-navigation-new"><button type="button"> Nieuwe lead </button></div></div>'
@@ -247,6 +249,7 @@ describe('the create menu names its own entries', () => {
 		expect(clicked).toHaveBeenCalledTimes(1)
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-nieuwe-lead-on-a-page-without-an-own-button
 	it('keeps a written entry on a page whose app has no create button of its own', async () => {
 		installState(
 			{
@@ -270,6 +273,7 @@ describe('the create menu names its own entries', () => {
 		expect(entries.map((entry) => entry.name)).toEqual(['Nieuwe lead'])
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-another-set-keeps-its-menu
 	it('keeps the Files creators without written entries', async () => {
 		installState(
 			{
