@@ -546,12 +546,14 @@ identical for both paths.
 - AND the validator MUST have run on the emitted CSS
 
 #### Scenario: An empty paste and an empty file picker are the same error
+@e2e exclude pure controller validation; proven by tests/Unit/Controller/CustomTokenSetInputDeleteGoldenTest.php::testInputAndDeleteMatchTheGoldenRecording (phpunit), seen failing with the empty-paste check changed
 - GIVEN neither a file nor pasted content is supplied
 - WHEN the form is submitted
 - THEN the response MUST be a 400 naming that a file or pasted content is required
 - AND no set MUST be created
 
 #### Scenario: Pasted content over the size limit is refused
+@e2e exclude pure controller validation; proven by tests/Unit/Controller/CustomTokenSetInputDeleteGoldenTest.php::testInputAndDeleteMatchTheGoldenRecording (phpunit), seen failing with the size limit moved
 - GIVEN pasted content larger than `CustomTokenSetValidator::MAX_SIZE`
 - WHEN Convert is submitted
 - THEN the response MUST refuse it with the same 512 KB limit the file path enforces
