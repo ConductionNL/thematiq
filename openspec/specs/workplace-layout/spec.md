@@ -315,17 +315,20 @@ inline width, when a choice or the set changes.
 - THEN the links MUST be `workplace-layout`, `login-watermark-off`, `brand-stripe`, `brand-stripe-login-only`, `navigation-width`, `navigation-active-soft`, then the inline width `264px`
 
 #### Scenario: The width stylesheet reads the inline variable only
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/workplaceLayoutSheets.spec.js (navigation width) (vitest)
 - GIVEN `css/navigation-width.css`
 - WHEN its declarations are read
 - THEN every value MUST read `--thematiq-navigation-width` and none MUST be a pixel literal
 
 #### Scenario: The soft entry is the accent on its tint, the primary otherwise
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/workplaceLayoutSheets.spec.js (soft entry) (vitest)
 - GIVEN `css/navigation-active-soft.css`
 - WHEN its rules are read
 - THEN the entry's ground MUST be `--nldesign-color-accent-light` with the primary tint as fallback, its label `--nldesign-color-accent-text` in 600 with the primary as fallback, and no colour literal
 - AND for `zuiddrecht` the pair MUST be #A30000 on #FCEDEC, 7.22:1
 
 #### Scenario: The watermark switch takes the mark off the layout sheet's pseudo-element
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/workplaceLayoutSheets.spec.js (watermark switch) (vitest)
 - GIVEN `css/login-watermark-off.css` and the watermark rule in `css/workplace-layout.css`
 - WHEN both are read
 - THEN the switch MUST address the same pseudo-element and declare `content: none` and `background-image: none`, both `!important`

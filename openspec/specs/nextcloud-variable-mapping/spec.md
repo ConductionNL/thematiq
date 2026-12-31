@@ -32,6 +32,7 @@ Every `theme` entry in the Nextcloud variable inventory MUST be either mapped to
 @e2e exclude The four scenarios below assert stylesheet content and the inventory status; the observable effect of a settable variable is proven in the browser by "A settable variable keeps Nextcloud's value until set" and "A set value reaches the page".
 
 #### Scenario: Mapped variable
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/nextcloudVariableMappingLayers.spec.js (overrides carry !important) (vitest)
 - GIVEN a Nextcloud CSS variable that has an appropriate NL Design equivalent
 - WHEN the `overrides.css` is loaded
 - THEN the variable MUST be overridden using `var(--nldesign-*)` syntax with `!important`
@@ -71,6 +72,7 @@ The system MUST include a `defaults.css` file that defines sensible default valu
 - THEN `--nldesign-color-primary` MUST have the token set's value (`#004699`), overriding the default
 
 #### Scenario: New nldesign token is added
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/nextcloudVariableMappingLayers.spec.js (every directly mapped token has a default) (vitest)
 - GIVEN a developer adds a new `--nldesign-*` token
 - WHEN they update the system
 - THEN the new token MUST be added to `defaults.css` with a default value
