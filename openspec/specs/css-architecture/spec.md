@@ -350,6 +350,7 @@ token layers.
 - THEN the custom override value MUST win because it loads later in the cascade
 
 #### Scenario: Custom overrides file initially empty
+@e2e exclude file creation by the service; proven by tests/Unit/Service/CustomOverridesServicePerSetTest.php::testNoSetNamedMeansTheActiveSet (phpunit), seen failing when the new file carries a token
 - GIVEN no admin customizations have been made
 - WHEN `CustomOverridesService::ensureExists()` creates the file
 - THEN the file MUST contain valid CSS (possibly just a comment)
@@ -407,6 +408,7 @@ Shipped design systems are `none`, `nldesign`, `summer-breeze`, `high-contrast`,
 - AND activating the `lasuite` token set MUST load that bundle followed by `tokens/lasuite`
 
 #### Scenario: Cunningham blue-base design system resolves
+@e2e exclude config shape of the design systems file; proven by tests/vitest/cssArchitectureCascade.spec.js ('serves Cunningham from the shared lasuite files without the brand override'), seen failing with the bundle reordered
 
 - GIVEN `token-sets.json` contains a `cunningham` entry with `design_system: "cunningham"`
 - WHEN `DesignSystemService::getDesignSystem("cunningham")` is called
