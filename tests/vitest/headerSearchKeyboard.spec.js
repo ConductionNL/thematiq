@@ -67,9 +67,6 @@ async function type(words) {
 	await flush()
 }
 
-const groups = () => [...document.querySelectorAll('.thematiq-header-search__group')]
-const titles = (group) => [...group.querySelectorAll('.thematiq-header-search__title')].map((node) => node.textContent)
-const status = () => document.querySelector('.thematiq-header-search__status').textContent
 
 /**
  * Mount the panel with the given Ask availability.
