@@ -25,9 +25,10 @@ none resolves to `default`. The configuration bundle MUST carry it as `config.la
 - THEN `header-workplace` MUST NOT be emitted
 
 #### Scenario: La Frankendesk wears the hairline bar
+@e2e exclude the list is resolved by the service, not drawn by a page; covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testLaFrankendeskWearsTheHairlineBar (phpunit)
 - GIVEN no stored choice and the active set `frankendesk`
 - WHEN the stylesheets are resolved
-- THEN they MUST be `workplace-layout`, `header-workplace`, `header-hairline`, `navigation-width`, `navigation-active-rail` and `page-watermark`, in that order
+- THEN they MUST be `workplace-layout`, `header-workplace`, `header-hairline`, `navigation-width`, `navigation-active-rail`, `navigation-entry-flat`, `navigation-settings-icon-filled`, `surface-corners-square` and `page-watermark`, in that order
 
 #### Scenario: Every other shipped set keeps Nextcloud's bar
 @e2e exclude the values are read from the stylesheet and token-sets.json, not from a rendered page; vitest tests/vitest/workplaceLayoutSheet.spec.js::Scenario: Every other shipped set keeps Nextcloud's bar, only the sets with the newer layout defaults name a header style
@@ -285,9 +286,10 @@ the behaviour every set had before it existed: Nextcloud's navigation width, the
 the stripe in both places, the watermark drawn. A stored choice MUST always win over the set.
 
 #### Scenario: Zuiddrecht names a 264px navigation and the soft entry
+@e2e exclude the options are resolved by the service, not drawn by a page; covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testZuiddrechtWearsTheNewerDefaults (phpunit)
 - GIVEN no stored choice and the active set `zuiddrecht`
 - WHEN the options are resolved
-- THEN the navigation width MUST be 264, the entry style `soft`, the placement `header-and-login` and the watermark on
+- THEN the navigation width MUST be 264, the entry style `soft`, the placement `login` (the stripe on the login card only) and the watermark on
 
 #### Scenario: Every other shipped set stays as it was (token Set May Carry The Newer Layout Defaults)
 @e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testEveryOtherShippedSetKeepsTheNewerDefaults (phpunit)
@@ -682,6 +684,7 @@ loaded for one app can set another board's height on its own scope without `!imp
 - THEN its entries MUST be 34 px high in 14 px text
 
 #### Scenario: The shared rules name no app
+@e2e exclude a property of the stylesheet, not of a page; covered by tests/vitest/workplaceLayoutSheet.spec.js::Scenario: The shared rules name no app, every selector starts at the content element and tests/vitest/workplaceLayoutSheet.spec.js::Scenario: The shared rules name no app, no selector holds an .app-<id> class of one app (vitest), seen failing when a rule named .app-mail
 - GIVEN the section "Every app's standard structures" of `css/workplace-layout.css`
 - WHEN its selectors are read
 - THEN every selector MUST start at `:where(body:not(#body-login)) :is(#content, #content-vue)`

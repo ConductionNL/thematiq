@@ -252,6 +252,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * watermark to the built-in default.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-newer-layout-defaults
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrecht-names-a-264px-navigation-and-the-soft-entry
 	 *
 	 * @return void
 	 * @spec openspec/specs/workplace-header-brand/spec.md#scenario-a-set-that-names-nothing-keeps-the-emblem
@@ -906,6 +907,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-header-style-is-a-layout-option
 	 * @spec openspec/specs/workplace-layout/spec.md#scenario-la-frankendesk-names-the-rail
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-la-frankendesk-wears-the-hairline-bar
 	 *
 	 * @return void
 	 * @spec openspec/specs/workplace-layout/spec.md#scenario-la-frankendesk-names-the-rail
