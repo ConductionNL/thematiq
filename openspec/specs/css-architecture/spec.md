@@ -350,7 +350,7 @@ token layers.
 - THEN the custom override value MUST win because it loads later in the cascade
 
 #### Scenario: Custom overrides file initially empty
-@e2e exclude file creation by the service; proven by tests/Unit/Service/CustomOverridesServicePerSetTest.php::testNoSetNamedMeansTheActiveSet (phpunit), seen failing when the new file carries a token
+@e2e exclude file creation by the service; proven by tests/Unit/Service/CustomOverridesServicePerSetTest.php::testNoSetNamedMeansTheActiveSet (phpunit), seen failing when the new file carries a token; also covered by tests/Unit/Service/CustomOverridesServicePerSetTest.php::testAFreshOverridesFileDeclaresNothing (phpunit): the new file holds a comment, no declaration, balanced braces, and reads back as no overrides
 - GIVEN no admin customizations have been made
 - WHEN `CustomOverridesService::ensureExists()` creates the file
 - THEN the file MUST contain valid CSS (possibly just a comment)
