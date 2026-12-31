@@ -54,3 +54,12 @@ Under conduction-new and below 720px the sign-in page MUST show a 176px cobalt b
 - GIVEN the conduction-new set in Dutch
 - WHEN the login page opens at 390px
 - THEN the cobalt band shows the wordmark, "Werkplek · Conduction" and "Welkom terug op je werkplek.", and the form title follows right under it
+
+### Requirement: A failed sign-in shows the board's banner
+Under conduction-new a failed login MUST show, right under the form's headline, a banner with the role alert whose bold first line reads "Dat klopt niet." (English "That is not right.") followed by "Je gebruikersnaam of wachtwoord is onjuist. Probeer het opnieuw." (English "Your username or password is incorrect. Try again."). Nextcloud's own message under the password field MUST stay, and the banner MUST go again once Nextcloud clears the error. A set without this copy shows no banner.
+
+#### Scenario: Wrong password on the staff sign-in
+@e2e exclude covered by tests/vitest/loginErrorBanner.spec.js::draws the banner right under the headline, with its title and text and tests/vitest/loginErrorBanner.spec.js::appears when Nextcloud writes its error later and goes when it clears (vitest)
+- GIVEN the conduction-new set in Dutch
+- WHEN a user signs in with a wrong password
+- THEN the banner "Dat klopt niet." shows under the headline, above the username field

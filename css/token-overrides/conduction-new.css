@@ -1243,6 +1243,26 @@
 	border: 2px solid var(--c-red-700);
 }
 
+/* The banner js/login-copy.js draws under the headline after a failed
+   sign-in, as board SignIn draws it: the same red rail, a bold first line. */
+:root body#body-login .login-form .thematiq-login-error {
+	display: flex;
+	flex-direction: column;
+	padding: 12px 14px;
+	border-inline-start: 3px solid var(--c-red-700);
+	border-radius: 0;
+	border-start-end-radius: 6px;
+	border-end-end-radius: 6px;
+	background: var(--c-red-50);
+	color: var(--c-red-700);
+	font-size: 14px;
+	line-height: 1.45;
+}
+
+:root body#body-login .login-form .thematiq-login-error__title {
+	font-weight: 700;
+}
+
 :root body#body-login footer.guest-box {
 	color: var(--c-cobalt-400);
 	font-size: 13px;
