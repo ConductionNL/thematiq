@@ -551,12 +551,14 @@ REQ-CSS-007 MUST keep holding for every layer: `--color-main-background`, `--col
 @e2e exclude The browser check is "Unset under the dark theme" in `nextcloud-variable-mapping`, run once per variable in this list.
 
 #### Scenario: A light-only admin value leaves dark mode alone
+@e2e exclude covered by tests/Unit/Service/OverridesCssBuilderDarkScopesTest.php::testALightOnlyMainBackgroundWritesNothingForDark (phpunit; the written file carries no `--color-main-background` in its dark scopes, so Nextcloud's dark value computes; what the browser computes is the "Unset under the dark theme" check in nextcloud-variable-mapping)
 - GIVEN the admin saves `--color-main-background: #fdfcf8` with no dark value
 - AND the user has chosen Nextcloud's dark theme
 - WHEN a page renders
 - THEN the computed `--color-main-background` MUST equal Nextcloud's dark value
 
 #### Scenario: The rule for every other admin override is unchanged
+@e2e exclude covered by tests/Unit/Service/OverridesCssBuilderDarkScopesTest.php::testABrandOverrideIsWrittenForDarkWithItsDerivedValue (phpunit; the dark scopes carry the value the writer derives from the saved colour)
 - GIVEN the admin saves `--color-primary: #24578f`
 - AND the user has chosen Nextcloud's dark theme
 - WHEN a page renders
