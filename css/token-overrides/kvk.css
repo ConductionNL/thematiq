@@ -478,6 +478,7 @@
 	--thematiq-widget-header-ruleless: 1;
 	--thematiq-widget-card-flat: 1;
 	--thematiq-widget-card-square: 1;
+	--thematiq-brand-hugs-caption: 1;
 	--thematiq-detail-header-card: 1;
 	--thematiq-search-height: 40px;
 	--thematiq-search-border: 1px solid var(--kvk-basis-color-disabled-border-active);
@@ -1454,8 +1455,6 @@ html {
    274.5, 25px after "Kamer van Koophandel" (divider and gaps); the block's
    6px end padding and its 237px floor pushed it 6px further right. */
 :root body:not(#body-login) #header a.thematiq-brand {
-	--cn-board-brand-width: 0px;
-
 	padding-inline-end: 0 !important;
 }
 
