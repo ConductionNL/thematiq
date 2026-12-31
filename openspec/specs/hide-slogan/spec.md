@@ -90,7 +90,7 @@ When the feature is enabled, the login page footer containing the slogan MUST be
 - AND all three selectors MUST apply the same `display: none !important` and `visibility: hidden !important`
 
 #### Scenario: Slogan visible when feature disabled
-@e2e exclude the stylesheet is applied to a jsdom login page, not a rendered one; vitest tests/vitest/hideSloganScope.spec.js::leaves the slogan footer shown when the stylesheet is not loaded, and PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsAbsentWhenDisabled asserts it is not linked
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsAbsentWhenDisabled (phpunit), seen failing with the stylesheet loaded whatever the setting; also vitest tests/vitest/hideSloganScope.spec.js::leaves the slogan footer shown when the stylesheet is not loaded
 - GIVEN the hide-slogan CSS is NOT loaded
 - WHEN the login page renders
 - THEN the `footer.guest-box` element MUST display normally
@@ -191,7 +191,7 @@ The hide slogan CSS MUST use both `display: none` and `visibility: hidden` to en
 - AND both properties MUST use `!important` to override any Nextcloud core styles or third-party theme styles
 
 #### Scenario: Accessibility tree impact
-@e2e exclude a screen reader is not driven by the suite; vitest tests/vitest/hideSloganScope.spec.js::takes the slogan out of the layout, so no screen reader reaches it, and keeps the form asserts display none on the footer and its text, with the form still in the layout
+@e2e exclude covered by tests/vitest/hideSloganCss.spec.js::hides the slogan footer on the login page and leaves the login box shown (vitest), seen failing with display: block in place of display: none; also vitest tests/vitest/hideSloganScope.spec.js::takes the slogan out of the layout, so no screen reader reaches it, and keeps the form asserts display none on the footer and its text, with the form still in the layout
 - GIVEN the slogan footer is hidden with `display: none`
 - WHEN a screen reader traverses the login page
 - THEN the slogan text MUST NOT be announced

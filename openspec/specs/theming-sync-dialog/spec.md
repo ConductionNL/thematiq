@@ -14,16 +14,19 @@ The system MUST support an optional `theming` object on each token set entry in 
 @e2e exclude API response structure assertion (GET /settings/tokensets) — backend/JSON validation, not testable via browser UI.
 
 #### Scenario: Token set with full theming metadata
+@e2e exclude covered by tests/Unit/Service/TokenSetEntryThemingTest.php::testAllThemingFieldsReachTheEntry (phpunit, the catalogue entry builder)
 - GIVEN a token set entry in `token-sets.json` has a `theming` object with `primary_color`, `background_color`, `logo`, and `background` fields
 - WHEN the token sets are loaded via `GET /settings/tokensets`
 - THEN all theming fields SHALL be included in the response for that token set
 
 #### Scenario: Token set without theming metadata
+@e2e exclude covered by tests/Unit/Service/TokenSetEntryThemingTest.php::testASetWithoutThemingHasNoThemingKey (phpunit)
 - GIVEN a token set entry in `token-sets.json` has no `theming` object
 - WHEN the token sets are loaded via `GET /settings/tokensets`
 - THEN the `theming` field SHALL be absent from the response for that token set
 
 #### Scenario: Token set with partial theming metadata
+@e2e exclude covered by tests/Unit/Service/TokenSetEntryThemingTest.php::testAPartialThemingBlockIsNotPaddedWithNulls (phpunit)
 - GIVEN a token set entry has a `theming` object with only `primary_color` defined
 - WHEN the token sets are loaded
 - THEN only `primary_color` SHALL be included in the `theming` response
@@ -42,6 +45,7 @@ The system MUST provide a `GET /settings/theming` endpoint that returns the curr
 - AND image URLs SHALL be absolute paths to the current NC theming images
 
 #### Scenario: Unauthenticated access denied
+@e2e exclude covered by tests/Unit/AppInfo/ThemingSyncRoutesTest.php::testBothThemingMethodsAreAdminOnly (phpunit: the method carries the admin-setting attribute, which is what makes Nextcloud refuse a non-admin)
 - GIVEN the requester is not an admin
 - WHEN `GET /settings/theming` is called
 - THEN the response SHALL be a 403 status
@@ -115,6 +119,7 @@ publish mode for both. It MUST show only the fields that differ.
 - THEN the theming sync MUST run for the published set from that same confirm
 
 #### Scenario: Dialog shown for token set with theming metadata
+@e2e exclude a sync changes core theming for every other test on the shared instance; tests/vitest/admin-core-theming-follows.spec.js ('a different set from the dropdown is saved, repaints the preview and offers the theming sync', vitest) saves a set that carries theming and asserts the offer dialog opens, and tests/vitest/themingPlan.spec.js ('offers the colours that differ, ignoring case, with a note for a translucent original', vitest) asserts that only the settings that differ are offered.
 - GIVEN the admin selects a token set that has a `theming` object and no token diffs
 - WHEN the token set is saved successfully
 - THEN a dialog SHALL appear showing the current and proposed theming values
@@ -176,15 +181,17 @@ The dialog MUST provide Cancel and Update actions. Confirming MUST refresh the p
 
 ### Requirement: Bundled Organization Images
 Organization logos and background images MUST be stored as static files within the nldesign app directory.
-@e2e exclude Filesystem assertions (file existence, valid image type) — not testable via browser UI.
+@e2e exclude covered by tests/vitest/themingBundledImages.spec.js (vitest): every logo and background a token set names exists under the app directory and is a valid image of an accepted type; a file check, not a browser state.
 
 #### Scenario: Logo file stored correctly
+@e2e exclude covered by tests/Unit/AppInfo/ShippedThemingMetadataTest.php::testEveryShippedImagePathIsInItsDirectoryAndExists (phpunit: every shipped logo path sits under img/logos/ and the file exists)
 - GIVEN a token set has `"logo": "img/logos/vng.svg"` in its theming metadata
 - WHEN the file path is resolved
 - THEN the file SHALL exist at `nldesign/img/logos/vng.svg`
 - AND it SHALL be a valid image file (SVG, PNG, JPG, or WebP)
 
 #### Scenario: Background file stored correctly
+@e2e exclude covered by tests/Unit/AppInfo/ShippedThemingMetadataTest.php::testEveryShippedImagePathIsInItsDirectoryAndExists (phpunit: every shipped background path sits under img/backgrounds/ and the file exists)
 - GIVEN a token set has `"background": "img/backgrounds/vng.jpg"` in its theming metadata
 - WHEN the file path is resolved
 - THEN the file SHALL exist at `nldesign/img/backgrounds/vng.jpg`

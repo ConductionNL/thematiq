@@ -202,6 +202,7 @@ core icons beyond what the active theme's CSS already restyles. An override MUST
 command that sets it, `occ config:app:set thematiq icon_pack`.
 
 #### Scenario: Indicator shows the design-system pack
+@e2e exclude covered by tests/Unit/Settings/AdminIconPackIndicatorTest.php::testIndicatorShowsTheDesignSystemPack (phpunit: the rendered indicator lists rvo, open-gemeenten and den-haag, names the design system as the source and carries the core-icons note)
 - GIVEN the active theme resolves to the `nldesign` design system with no appconfig override
 - WHEN an admin opens the nldesign settings page
 - THEN a read-only indicator MUST show the pack list `rvo, open-gemeenten, den-haag`
@@ -209,6 +210,7 @@ command that sets it, `occ config:app:set thematiq icon_pack`.
 - AND it MUST show the core-icons limitation note
 
 #### Scenario: Indicator shows an active admin override
+@e2e exclude covered by tests/Unit/Settings/AdminIconPackIndicatorTest.php::testIndicatorShowsAnActiveAdminOverride (phpunit: the rendered indicator shows dsfr and says an administrator set it)
 - GIVEN the appconfig `icon_pack` override is set to `dsfr`
 - WHEN an admin opens the nldesign settings page
 - THEN the indicator MUST show `dsfr`

@@ -206,6 +206,8 @@ class SettingsControllerThemingSyncTest extends TestCase {
 	 *
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-values-built-from-buildthemingsnapshot
+	 *
 	 * @return void
 	 */
 	public function testThemingValuesCarryCurrentDefaultAndSyncedState(): void {
@@ -243,6 +245,8 @@ class SettingsControllerThemingSyncTest extends TestCase {
 	 * Scenario: Custom theming previously configured. A set colour and an uploaded logo are reported as they are.
 	 *
 	 * @spec openspec/specs/theming-sync/spec.md#scenario-custom-theming-previously-configured
+	 *
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-values-built-from-buildthemingsnapshot
 	 *
 	 * @return void
 	 */
