@@ -849,12 +849,10 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(ground.selector).toBe(
 			':root :is(#content, #content-vue) #app-content-vue:not(#x):has(.cn-look-board.cn-detail-page)',
 		)
-		const side = rules.find((rule) =>
-			rule.selector.endsWith(
-				'.cn-detail-page--with-side > .cn-detail-page__side',
-			),
+		// The 360px side column comes from the shared board detail side flag.
+		expect(read('css/token-overrides/rijkshuisstijl.css')).toMatch(
+			/--thematiq-board-detail-side-fixed:\s*1;/,
 		)
-		expect(side.body).toContain('flex: 0 0 360px')
 		const head = rules.find((rule) =>
 			rule.selector.endsWith(
 				'.cn-detail-page__catalog-card > .cn-widget-wrapper__header',
@@ -863,7 +861,7 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(head.body).toContain(
 			'border-bottom: 1px solid var(--rijkshuisstijl-color-cool-grey-300)',
 		)
-		for (const rule of [ground, side, head]) {
+		for (const rule of [ground, head]) {
 			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
 		}
 	})

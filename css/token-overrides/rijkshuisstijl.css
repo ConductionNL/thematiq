@@ -68,6 +68,7 @@
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-launchpad-column-fixed: 1;
 	--thematiq-widget-header-flat: 1;
+	--thematiq-board-detail-side-fixed: 1;
 	--thematiq-widget-card-flat: 1;
 	--thematiq-detail-header-card: 1;
 	--thematiq-launchpad-column-pad: 22px;
@@ -1535,13 +1536,6 @@ html {
 	:is(#content, #content-vue)
 	#app-content-vue:not(#x):has(.cn-look-board.cn-detail-page) {
 	background-color: var(--rijkshuisstijl-color-cool-grey-50) !important;
-}
-
-:root
-	:is(#content, #content-vue)
-	.cn-look-board.cn-detail-page--with-side
-	> .cn-detail-page__side {
-	flex: 0 0 360px !important;
 }
 
 :root
