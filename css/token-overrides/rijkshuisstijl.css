@@ -69,6 +69,7 @@
 	--thematiq-launchpad-column-fixed: 1;
 	--thematiq-widget-header-flat: 1;
 	--thematiq-widget-card-flat: 1;
+	--thematiq-page-title-bold: 1;
 	--thematiq-detail-header-card: 1;
 	--thematiq-launchpad-column-pad: 22px;
 	--thematiq-launchpad-item-margin: 10px;
@@ -1422,7 +1423,6 @@ html {
 :root :is(#content, #content-vue) .cn-page-header .cn-page-header__title {
 	color: var(--nldesign-color-primary) !important;
 	font-size: 30px !important;
-	font-weight: 700 !important;
 	line-height: 1.25 !important;
 }
 
