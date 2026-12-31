@@ -957,6 +957,7 @@ the login card MUST be sized independently of its parent: `min(var(--thematiq-lo
 and centred, so a wordmark is never cropped and the box never collapses in a flex-centred column.
 
 #### Scenario: A wordmark above the card
+@e2e exclude covered by tests/Unit/LoginLogoAndCardRadiusSheetTest.php::testTheLogoBoxIsSizedByMinAndDrawnWithContain and ::testTheGuestHeaderStretches (phpunit: the logo rule's min() width, contain and the stretching guest header read from css/workplace-login.css)
 - GIVEN `css/workplace-login.css`
 - WHEN the rule for `#header.header-guest .logo` is read
 - THEN its width MUST be the `min()` above, not a percentage, and its background size `contain`
@@ -967,6 +968,7 @@ and centred, so a wordmark is never cropped and the box never collapses in a fle
 falling back to `--border-radius-container-large`.
 
 #### Scenario: A set pins its login card radius
+@e2e exclude covered by tests/Unit/LoginLogoAndCardRadiusSheetTest.php::testAGuestPagesCardReadsTheLoginCardRadius (phpunit: the guest page card's radius reads the login box radius token with the container radius as fallback)
 - GIVEN a set whose tokens name `--nldesign-component-login-box-border-radius: 8px`
 - WHEN a guest page draws its card
 - THEN the card's radius MUST read that token
