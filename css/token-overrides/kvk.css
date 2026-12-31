@@ -89,7 +89,6 @@
 			--cn-widget-accent-color,
 			var(--kvk-basis-color-highlight-border-default)
 		) !important;
-	border-radius: var(--cn-widget-radius, 0) !important;
 }
 
 /* A record page's cards (boards kvk/DqCaseSoleProprietorship,
@@ -478,6 +477,7 @@
 	--thematiq-widget-header-flat: 1;
 	--thematiq-widget-header-ruleless: 1;
 	--thematiq-widget-card-flat: 1;
+	--thematiq-widget-card-square: 1;
 	--thematiq-detail-header-card: 1;
 	--thematiq-search-height: 40px;
 	--thematiq-search-border: 1px solid var(--kvk-basis-color-disabled-border-active);

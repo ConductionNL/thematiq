@@ -73,6 +73,7 @@
 	--thematiq-widget-header-ruleless: 1;
 	--thematiq-board-detail-side-fixed: 1;
 	--thematiq-widget-card-flat: 1;
+	--thematiq-widget-card-square: 1;
 	--thematiq-page-title-bold: 1;
 	--thematiq-detail-header-card: 1;
 	--thematiq-launchpad-column-pad: 22px;
@@ -1216,7 +1217,6 @@ html {
 		.cn-widget-wrapper--borderless
 	) {
 	border: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
-	border-radius: 0 !important;
 }
 
 :root #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title {
