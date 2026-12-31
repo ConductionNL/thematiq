@@ -14,6 +14,8 @@
  * without the baseline moving with it, in either direction.
  *
  * @spec openspec/specs/nextcloud-variable-inventory/spec.md
+ * @spec openspec/specs/nextcloud-variable-mapping/spec.md#scenario-all-nextcloud-variables-are-accounted-for
+ * @spec openspec/specs/nextcloud-variable-mapping/spec.md#scenario-new-nextcloud-variable-is-added-upstream
  */
 
 import { describe, expect, it } from 'vitest'

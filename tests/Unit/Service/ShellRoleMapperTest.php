@@ -328,6 +328,8 @@ class ShellRoleMapperTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/action-colour/spec.md#requirement-the-shell-tokens-answer-the-main-button-not-the-element-colour
+	 * @spec openspec/specs/action-colour/spec.md#scenario-an-administrator-changed-the-element-colour
+	 * @spec openspec/specs/action-colour/spec.md#scenario-the-set-declares-no-hover-step
 	 */
 	public function testASetsActionColourIsTheActionRole(): void {
 		$set = [

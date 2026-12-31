@@ -124,6 +124,7 @@ On upload, the importer MUST validate each CSS custom property against the canon
 @e2e exclude All import-validation scenarios require a file upload and assertions on the server's parse response: backend validation logic with no DOM surface, and a run would change the shared environment's custom-overrides.css.
 
 #### Scenario: File contains unknown tokens
+@e2e exclude covered by tests/Unit/Controller/OverridesImportUnknownTokensTest.php::testAnUnknownTokenIsRejectedAndTheKnownOneWritten (phpunit, the real parser)
 - GIVEN an uploaded CSS file contains `--color-primary: #aa0000` (known) and `--my-custom-var: red` (unknown)
 - WHEN the file is imported
 - THEN `--color-primary` MUST be written to `custom-overrides.css`
@@ -131,6 +132,7 @@ On upload, the importer MUST validate each CSS custom property against the canon
 - AND the response MUST report: "2 tokens found: 1 imported, 1 skipped"
 
 #### Scenario: File contains only unknown tokens
+@e2e exclude covered by tests/Unit/Controller/OverridesImportUnknownTokensTest.php::testAFileOfOnlyUnknownTokensWritesNothingAndIsNotAnError (phpunit, the real parser)
 - GIVEN an uploaded CSS file contains only variables not in the editable token registry
 - WHEN the file is imported
 - THEN `custom-overrides.css` MUST be written as empty (header + empty `:root {}`)
@@ -150,6 +152,7 @@ On upload, the importer MUST validate each CSS custom property against the canon
 - AND it MUST be counted in the "imported" total
 
 #### Scenario: File is not valid CSS
+@e2e exclude covered by tests/Unit/Controller/OverridesImportUnknownTokensTest.php::testAFileThatIsNotCssIsRefusedAndNothingIsWritten (phpunit: a JSON file is refused 415 by the upload check, a stylesheet without custom properties 400, nothing written either way)
 - GIVEN the admin uploads a file that is not parseable CSS (e.g. a JSON file or empty file)
 - WHEN the import endpoint receives the file
 - THEN the server MUST return HTTP 400
