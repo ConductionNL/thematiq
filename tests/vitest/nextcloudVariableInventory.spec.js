@@ -195,6 +195,21 @@ describe('the status file', () => {
 		expect(silent).toEqual([])
 	})
 
+	/**
+	 * @spec openspec/specs/nextcloud-variable-mapping/spec.md#scenario-excluded-variable
+	 */
+	it('excludes every icon entry with a reason, and no thematiq stylesheet assigns one', () => {
+		const icons = Object.keys(vars).filter((n) => vars[n].class === 'icon')
+		// A guard that found no icon entry would pass on nothing at all.
+		expect(icons.length).toBeGreaterThan(0)
+		expect(
+			icons.filter(
+				(n) => st[n]?.status !== 'excluded' || !st[n].reason?.trim(),
+			),
+		).toEqual([])
+		expect(icons.filter((n) => nextcloudFacing.has(n))).toEqual([])
+	})
+
 	it('excludes no theme entry outside the icon class without a recorded reason', () => {
 		const unexplained = Object.entries(st)
 			.filter(

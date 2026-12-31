@@ -93,6 +93,26 @@ class ThemingAuditVocabularyTest extends TestCase {
 	}//end testTheActionsThatWereDroppedAreKnown()
 
 	/**
+	 * The two actions the portability and preview changes log are reserved in the vocabulary, so
+	 * whichever change lands second can log them without the audit dropping the entry.
+	 *
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-reserved-cross-change-actions
+	 *
+	 * @return void
+	 */
+	public function testTheReservedCrossChangeActionsAreInTheVocabulary(): void {
+		foreach (['config_imported', 'preview_published'] as $action) {
+			$this->assertContains(needle: $action, haystack: ThemingAuditService::VOCABULARY);
+		}
+
+		$this->assertSame(
+			expected: count(ThemingAuditService::VOCABULARY),
+			actual: count(array_unique(ThemingAuditService::VOCABULARY)),
+			message: 'no action is listed twice'
+		);
+	}//end testTheReservedCrossChangeActionsAreInTheVocabulary()
+
+	/**
 	 * The literal actions in a source file.
 	 *
 	 * @param string $code The PHP source.
