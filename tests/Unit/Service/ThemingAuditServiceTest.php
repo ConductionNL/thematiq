@@ -758,6 +758,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * Proves openspec/specs/prometheus-metrics/spec.md, scenario "Counter
 	 * survives log rotation": MetricsController emits this app value, never a
 	 * line count of the file.
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-counter-survives-log-rotation
 	 *
 	 * @return void
 	 */
