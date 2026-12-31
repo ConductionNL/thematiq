@@ -398,6 +398,7 @@ Shipped design systems are `none`, `nldesign`, `summer-breeze`, `high-contrast`,
 - AND `DesignSystemService::getDesignSystem("nldesign")` MUST return the nldesign stylesheet bundle
 
 #### Scenario: La Suite design system resolves
+@e2e exclude covered by tests/Unit/Service/DesignSystemBundlesTest.php::testLasuiteResolvesToFiveStylesheetsInOrder (phpunit): the bundle lists exactly the five stylesheets in order; not asserted here: that activating the set loads that bundle
 
 - GIVEN `token-sets.json` contains the `lasuite` entry with `design_system: "lasuite"`
 - WHEN `DesignSystemService::getDesignSystem("lasuite")` is called
@@ -407,6 +408,7 @@ Shipped design systems are `none`, `nldesign`, `summer-breeze`, `high-contrast`,
 - AND activating the `lasuite` token set MUST load that bundle followed by `tokens/lasuite`
 
 #### Scenario: Cunningham blue-base design system resolves
+@e2e exclude covered by tests/Unit/Service/DesignSystemBundlesTest.php::testCunninghamResolvesToFourSharedStylesheetsWithoutTheBrandOverride (phpunit): the bundle lists exactly the four shared stylesheets, brand-override left out; not asserted here: that activating the set loads that bundle
 
 - GIVEN `token-sets.json` contains a `cunningham` entry with `design_system: "cunningham"`
 - WHEN `DesignSystemService::getDesignSystem("cunningham")` is called
