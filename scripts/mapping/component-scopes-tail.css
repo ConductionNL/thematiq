@@ -384,6 +384,8 @@
 		font-size: 12px;
 		font-weight: 700;
 		line-height: 22px;
+	}
+}
 
 /* `--thematiq-widget-header-ruleless: 1` (31 Dec 2026, from kvk and
  * rijkshuisstijl): a widget's title row draws no rule under itself, so the
