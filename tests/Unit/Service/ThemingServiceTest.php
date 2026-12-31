@@ -164,6 +164,7 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-invalid-hex-color-rejected
 	 * @spec openspec/specs/theming-sync/spec.md#scenario-valid-6-digit-hex-color-accepted
 	 * @spec openspec/specs/theming-sync/spec.md#scenario-valid-3-digit-hex-color-accepted
 	 */
@@ -278,6 +279,7 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-path-traversal-rejected
 	 * @spec openspec/specs/theming-sync/spec.md#scenario-path-traversal-via-dot-dot-prevented
 	 * @spec openspec/specs/theming-sync/spec.md#scenario-absolute-path-rejected
 	 */
@@ -464,6 +466,7 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-update-colors-only
 	 * @spec openspec/specs/theming-sync/spec.md#scenario-multiple-colors-applied-simultaneously
 	 */
 	public function testBothColoursInOneRequestAreWrittenAndReported(): void {
@@ -640,6 +643,7 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-update-logo
 	 */
 	public function testApplyImagesPairsTheStoredFileWithItsMime(): void {
 		$this->imageManager->expects($this->once())
@@ -668,6 +672,7 @@ class ThemingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec openspec/specs/platform-properties/spec.md#scenario-a-set-with-a-background-is-synced
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-update-background-image
 	 * @spec openspec/specs/theming-sync/spec.md#scenario-background-color-with-a-background-image-in-the-same-request
 	 */
 	public function testABackgroundImageWritesItsOwnMimeAfterTheColourLeftItAlone(): void {

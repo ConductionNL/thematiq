@@ -426,6 +426,7 @@ final class AppMenuSettingsTest extends TestCase {
 	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-a-value-that-is-not-a-switch-is-refused
 	 *
 	 * @return void
+	 * @spec openspec/specs/menu-labels/spec.md#scenario-default-value-when-not-configured
 	 */
 	public function testTitlesAndTopBarTitlesAreTheAdministratorsSwitches(): void {
 		$shipped = $this->settings()->effective(userId: 'anna');
