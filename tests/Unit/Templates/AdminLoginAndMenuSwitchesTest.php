@@ -51,6 +51,7 @@ class AdminLoginAndMenuSwitchesTest extends TestCase {
 	 * Hide slogan is checked exactly when the parameter is true, and styled as a Nextcloud checkbox.
 	 *
 	 * @return void
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-checkbox-reflects-current-state-on-load
 	 */
 	public function testTheHideSloganCheckboxFollowsItsSetting(): void {
 		$tag = $this->inputTag(id: 'nldesign-hide-slogan');
@@ -67,6 +68,7 @@ class AdminLoginAndMenuSwitchesTest extends TestCase {
 	 * The slogan label is the translated English text and points at its input.
 	 *
 	 * @return void
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-checkbox-label-is-localized
 	 */
 	public function testTheHideSloganLabelIsTranslatedAndAssociated(): void {
 		$template = $this->template();

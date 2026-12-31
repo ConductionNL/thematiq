@@ -97,6 +97,7 @@ describe('the hide-slogan checkbox', () => {
 		vi.restoreAllMocks()
 	})
 
+	// @spec openspec/specs/hide-slogan/spec.md#scenario-checkbox-change-triggers-save
 	it('posts the choice as a boolean when it changes', async () => {
 		await mount()
 

@@ -199,6 +199,9 @@ class SettingsControllerEndpointsTest extends TestCase {
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-complete-call-site-coverage
 	 *
 	 * @return void
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-setting-stored-as-disabled
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-false-boolean-converted-to-string-0
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-toggle-slogan-hiding-off
 	 */
 	#[DataProvider('toggleProvider')]
 	public function testATogglePersistsEchoesAndAuditsThePreviousValue(
@@ -232,6 +235,10 @@ class SettingsControllerEndpointsTest extends TestCase {
 	 * @spec openspec/specs/admin-settings/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-setting-stored-as-enabled
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-setting-persists-across-app-restarts
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-true-boolean-converted-to-string-1
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-toggle-slogan-hiding-on
 	 */
 	#[DataProvider('toggleProvider')]
 	public function testATogglePersistsTheOnValue(string $method, string $key, string $property): void {
