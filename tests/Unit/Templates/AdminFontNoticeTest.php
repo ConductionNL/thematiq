@@ -31,6 +31,7 @@ class AdminFontNoticeTest extends TestCase {
 	/**
 	 * The license notice must be present, translatable (ENGLISH key), and
 	 * positioned before the upload control markup.
+	 * @spec openspec/specs/custom-fonts/spec.md#scenario-license-notice-is-visible-before-upload
 	 *
 	 * @return void
 	 */
