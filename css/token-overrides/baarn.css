@@ -211,11 +211,10 @@ body {
 	line-height: 16px !important;
 }
 
-/* An entry: 34px, square, 14px medium. */
+/* An entry: square, 14px medium. The 34px row comes from the shared layer. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	:is(.app-navigation-entry, .app-navigation-entry-link) {
-	min-height: 34px;
 	border-radius: 0 !important;
 }
 
