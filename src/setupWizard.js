@@ -154,6 +154,61 @@ export function preloadedStatus() {
 }
 
 /**
+ * The sets after the lead sets: all of them, or only the chosen one when it is not a lead set.
+ *
+ * @param {object} state The wizard state.
+ * @param {Array<string>} leadIds The ids of the lead sets.
+ * @param {Array<object>} rest The sets that are not lead sets.
+ * @return {Array<object>} The sets to add.
+ */
+function extraSets(state, leadIds, rest) {
+	if (state.showAll) {
+		return rest
+	}
+	const tokenSet = state.choices.tokenSet
+	return leadIds.includes(tokenSet)
+		? []
+		: rest.filter((set) => set.id === tokenSet)
+}
+
+/**
+ * A list from an answer: the value when it is an array, else an empty list.
+ *
+ * @param {*} value The value.
+ * @return {Array} The list.
+ */
+function listOf(value) {
+	return Array.isArray(value) ? value : []
+}
+
+/**
+ * Whether a theme was chosen in the personal settings.
+ *
+ * @param {HTMLElement} body The page body.
+ * @return {boolean} True when one of the theme attributes is set.
+ */
+function themeChosen(body) {
+	return [
+		'data-theme-light',
+		'data-theme-dark',
+		'data-theme-light-highcontrast',
+		'data-theme-dark-highcontrast',
+	].some((name) => body.hasAttribute(name))
+}
+
+/**
+ * Whether the system asks for a dark colour scheme.
+ *
+ * @return {boolean} True in a dark system.
+ */
+function systemIsDark() {
+	return (
+		typeof window.matchMedia === 'function'
+		&& window.matchMedia('(prefers-color-scheme: dark)').matches
+	)
+}
+
+/**
  * Whether the page shows Nextcloud's dark theme: chosen in the personal settings, or following a
  * dark system.
  *
@@ -164,17 +219,7 @@ export function pageIsDark() {
 	if ((body.getAttribute('data-themes') || '').indexOf('dark') !== -1) {
 		return true
 	}
-	const chosen = [
-		'data-theme-light',
-		'data-theme-dark',
-		'data-theme-light-highcontrast',
-		'data-theme-dark-highcontrast',
-	].some((name) => body.hasAttribute(name))
-	return (
-		!chosen
-		&& typeof window.matchMedia === 'function'
-		&& window.matchMedia('(prefers-color-scheme: dark)').matches
-	)
+	return !themeChosen(body) && systemIsDark()
 }
 
 /**
@@ -1599,12 +1644,8 @@ export const SetupWizard = {
 					request('GET', '/settings/tokensets'),
 					request('GET', '/settings/tokensets/licences'),
 				])
-				this.state.sets = Array.isArray(sets.data.tokenSets)
-					? sets.data.tokenSets
-					: []
-				this.state.licences = Array.isArray(licences.data.sets)
-					? licences.data.sets
-					: []
+				this.state.sets = listOf(sets.data.tokenSets)
+				this.state.licences = listOf(licences.data.sets)
 			} finally {
 				this.state.setsLoaded = true
 			}
@@ -1627,14 +1668,7 @@ export const SetupWizard = {
 				state.sets.find((set) => set.id === id),
 			)
 			const rest = state.sets.filter((set) => !leadIds.includes(set.id))
-			if (state.showAll) {
-				return shown.concat(rest)
-			}
-			const tokenSet = state.choices.tokenSet
-			if (leadIds.includes(tokenSet)) {
-				return shown
-			}
-			return shown.concat(rest.filter((set) => set.id === tokenSet))
+			return shown.concat(extraSets(state, leadIds, rest))
 		},
 
 		/**
