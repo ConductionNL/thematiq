@@ -436,6 +436,7 @@ strings.
 - THEN the characters MUST appear as literal text and MUST NOT be parsed as HTML
 
 #### Scenario: Full log download from the panel
+@e2e exclude download button and response headers; proven by tests/vitest/admin-log-panel.spec.js ("downloads through the table's own button") and tests/Unit/Controller/AuditControllerTest.php::testExportHeaders (phpunit)
 
 - GIVEN entries exist
 - WHEN the admin activates "Download full log"
@@ -646,6 +647,7 @@ radii of their boards (`TqTheming`, `TqAdminNameColourLogo`, `TqOwnSets`, `TqLay
 demo data (names, counts, dates) MAY differ.
 
 #### Scenario: Each tab opens by its fragment
+@e2e exclude fragment routing of the tab strip; proven by tests/vitest/admin-tabs.spec.js ('opens #%s from the fragment', one case per tab), seen failing with the fragment ignored
 - GIVEN an administrator
 - WHEN they open `/settings/admin/theming#layout`
 - THEN the Layout tab MUST be selected and the Layout card shown
@@ -653,6 +655,7 @@ demo data (names, counts, dates) MAY differ.
 - AND the same MUST hold for `#general`, `#nextcloud`, `#sets`, `#typography`, `#tokens`, `#groups` and `#log` with their own content
 
 #### Scenario: General opens on arrival
+@e2e exclude start tab of the tab strip; proven by tests/vitest/admin-tabs.spec.js ('draws the eight tabs of TqAdminHeader and opens General, with the version card, on arrival'), seen failing with another tab as the start
 - GIVEN an administrator
 - WHEN they open `/settings/admin/theming` without a fragment
 - THEN General MUST be selected and the version card shown first
