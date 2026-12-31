@@ -115,4 +115,10 @@ describe('northwind token set', () => {
 		})
 		expect(filter).toBe('none')
 	})
+	it('carries the menu, app menu and login of conduction-new', () => {
+		const parent = MANIFEST.find((e) => e.id === 'conduction-new')
+		for (const block of ['menu', 'app_menu', 'login']) {
+			expect(SET[block]).toEqual(parent[block])
+		}
+	})
 })
