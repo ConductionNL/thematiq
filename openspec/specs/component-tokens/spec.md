@@ -51,17 +51,20 @@ The system MUST include a `utrecht-bridge.css` file that maps `--utrecht-*` comp
 The system MUST support component tokens for the following NL Design System component types.
 
 #### Scenario: Button tokens
+@e2e exclude covered by tests/vitest/componentTokenSpecScenarios.spec.js::supports the button tokens and their state variants (vitest), which declares every button token and state variant the scenario lists
 - GIVEN the NL Design System defines button component tokens
 - WHEN the nldesign app processes them
 - THEN it MUST support tokens for: background-color, color, border-radius, border-width, border-color, font-family, font-size, padding, and state variants (hover, active, disabled, focus, primary-action, secondary-action)
 
 #### Scenario: Form input tokens
+@e2e exclude covered by tests/vitest/componentTokenSpecScenarios.spec.js::supports the textbox, form field, select and fieldset tokens with their states (vitest), which declares the textbox states, the form field, select focus and fieldset tokens
 - GIVEN the NL Design System defines form input component tokens
 - WHEN the nldesign app processes them
 - THEN it MUST support tokens for: textbox, form-field, form-select, and form-fieldset components
 - AND the textbox MUST support state variants (focus, hover, disabled, invalid), and form-select a focus variant
 
 #### Scenario: Typography tokens
+@e2e exclude covered by tests/vitest/componentTokenSpecScenarios.spec.js::supports four tokens for each heading level and the paragraph tokens (vitest), which declares font size, weight, line height and color for headings 1 to 6 and the three paragraph tokens
 - GIVEN the NL Design System defines heading and paragraph component tokens
 - WHEN the nldesign app processes them
 - THEN it MUST support tokens for heading levels 1-6 (font-size, font-weight, line-height, color)
@@ -83,6 +86,7 @@ All component tokens MUST have sensible default values in `defaults.css`.
 - THEN it MUST default to `var(--nldesign-color-primary)` (referencing the brand token)
 
 #### Scenario: Component token defaults are self-consistent
+@e2e exclude covered by tests/vitest/componentTokenSpecScenarios.spec.js::gives every default a value of its own that never points at another component token that is missing (vitest), which asserts no default is empty and none reads a component token defaults.css does not declare
 - GIVEN `defaults.css` defines all component token defaults
 - WHEN loaded without any organization token file
 - THEN all components MUST render with visually consistent styling using the default brand tokens
