@@ -288,6 +288,7 @@ class CustomTokenSetControllerEdgesTest extends TestCase {
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-upload-endpoint-is-admin-only-and-csrf-protected
 	 */
 	public function testTheUploadEndpointIsAdminOnlyAndKeepsCsrf(): void {
 		$method = new \ReflectionMethod(CustomTokenSetController::class, 'upload');

@@ -1262,6 +1262,7 @@ describe('admin.js token editor', () => {
 				)
 			})
 
+			// @spec openspec/specs/custom-token-sets/spec.md#scenario-a-new-theme-with-another-top-bar-does-not-reload-over-other-unsaved-work
 			it('does not reload over other unsaved work, and says to reload', async () => {
 				await saveAsOpenWoo(
 					[],
@@ -1277,6 +1278,8 @@ describe('admin.js token editor', () => {
 				)
 			})
 
+			// @spec openspec/specs/custom-token-sets/spec.md#scenario-a-new-theme-with-another-top-bar-reloads-once-it-is-saved
+			// @spec openspec/specs/custom-token-sets/spec.md#scenario-values-that-fit-no-token-set-stay-as-overrides
 			it('saves the values the theme cannot hold before it reloads, and says so after', async () => {
 				answer('POST', '/settings/overrides', 200, { status: 'ok' })
 				await saveAsOpenWoo([FONT])

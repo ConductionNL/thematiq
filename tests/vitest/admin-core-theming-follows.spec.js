@@ -318,6 +318,7 @@ describe('admin.js: keep the Nextcloud theme in line with the set', () => {
 		).not.toBeNull()
 	})
 
+	// @spec openspec/specs/custom-token-sets/spec.md#scenario-uploaded-set-participates-in-theming-sync
 	it("offers an uploaded set's primary colour in the theming sync dialog, and syncs it as for a shipped set", async () => {
 		// The theming the upload derived from --nldesign-color-primary
 		// (CustomTokenSetServiceTest::testStoreWritesFileAndManifest).
