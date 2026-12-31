@@ -166,6 +166,7 @@ class IconAssetsTest extends TestCase {
 	 * "### {set} (N icons)" heading, and that heading exists for every set.
 	 *
 	 * @return void
+	 * @spec openspec/specs/icon-assets/spec.md#scenario-documented-icons-exist-on-disk
 	 */
 	public function testIconSetCountsMatchDocumentedTotals(): void {
 		$icons = $this->readDoc(relativePath: 'img/ICONS.md');
@@ -195,6 +196,7 @@ class IconAssetsTest extends TestCase {
 	 * resolves to a real file on disk.
 	 *
 	 * @return void
+	 * @spec openspec/specs/icon-assets/spec.md#scenario-documented-icons-exist-on-disk
 	 */
 	public function testDocumentedIconSampleResolvesOnDisk(): void {
 		$icons = $this->readDoc(relativePath: 'img/ICONS.md');
@@ -217,6 +219,7 @@ class IconAssetsTest extends TestCase {
 	 * The logo directory count matches the count stated in img/ICONS.md.
 	 *
 	 * @return void
+	 * @spec openspec/specs/icon-assets/spec.md#scenario-documented-icons-exist-on-disk
 	 */
 	public function testLogoCountMatchesDocumentedTotal(): void {
 		$this->assertDirectoryExists(directory: $this->logosDir());
@@ -264,6 +267,7 @@ class IconAssetsTest extends TestCase {
 	 * no set-prefixed subdirectories, no stray output.
 	 *
 	 * @return void
+	 * @spec openspec/specs/icon-assets/spec.md#scenario-logos-are-not-build-output
 	 */
 	public function testLogosDirectoryHasNoBuildArtifacts(): void {
 		$entries = FileList::entries(directory: $this->logosDir());
@@ -313,6 +317,7 @@ class IconAssetsTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec openspec/specs/icon-assets/spec.md#scenario-unmapped-legacy-name-is-gone
+	 * @spec openspec/specs/icon-assets/spec.md#scenario-no-proprietary-amsterdam-assets-ship
 	 */
 	public function testNoOrphanedTopLevelIconFiles(): void {
 		$aliases = $this->loadAliases();
@@ -331,6 +336,7 @@ class IconAssetsTest extends TestCase {
 	 * package.json must not declare the proprietary Amsterdam packages as dependencies.
 	 *
 	 * @return void
+	 * @spec openspec/specs/icon-assets/spec.md#scenario-no-proprietary-amsterdam-assets-ship
 	 */
 	public function testNoAmsterdamDependency(): void {
 		$packageJson = $this->readDoc(relativePath: 'package.json');
@@ -381,6 +387,7 @@ class IconAssetsTest extends TestCase {
 	 * A sample of assets are well-formed standalone SVG with no scriptable content.
 	 *
 	 * @return void
+	 * @spec openspec/specs/icon-assets/spec.md#scenario-assets-are-valid-standalone-svg
 	 */
 	public function testSampledAssetsAreSafeStandaloneSvg(): void {
 		$icons = [];
@@ -462,6 +469,7 @@ class IconAssetsTest extends TestCase {
 	 * A sample of dsfr assets are well-formed standalone SVG with no scriptable content.
 	 *
 	 * @return void
+	 * @spec openspec/specs/icon-assets/spec.md#scenario-assets-are-valid-standalone-svg
 	 */
 	public function testDsfrSampledAssetsAreSafeStandaloneSvg(): void {
 		$icons = FileList::glob(pattern: $this->iconsDir() . '/dsfr/*.svg');
@@ -552,6 +560,7 @@ class IconAssetsTest extends TestCase {
 	 * nc-vue's ATTRIBUTION.md as the canonical record, and never claims MPL-2.0.
 	 *
 	 * @return void
+	 * @spec openspec/specs/icon-assets/spec.md#scenario-licence-attribution-present-and-correct
 	 */
 	public function testLicenceAttributionPresentAndCorrect(): void {
 		$icons = $this->readDoc(relativePath: 'img/ICONS.md');
@@ -585,6 +594,7 @@ class IconAssetsTest extends TestCase {
 	 * The icon and logo counts agree across README.md, docs/reference/icons.md and img/ICONS.md.
 	 *
 	 * @return void
+	 * @spec openspec/specs/icon-assets/spec.md#scenario-counts-and-sources-agree-across-documents
 	 */
 	public function testCountsAgreeAcrossDocuments(): void {
 		$iconCount = 0;
@@ -690,6 +700,7 @@ class IconAssetsTest extends TestCase {
 	 * The README "View Icon Documentation" link resolves to an existing file.
 	 *
 	 * @return void
+	 * @spec openspec/specs/icon-assets/spec.md#scenario-readme-link-resolves
 	 */
 	public function testReadmeIconDocumentationLinkResolves(): void {
 		$readme = $this->readDoc(relativePath: 'README.md');
