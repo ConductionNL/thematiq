@@ -153,6 +153,7 @@ thematiq's administration section SHALL implement Nextcloud's `IDelegatedSetting
 thematiq SHALL be published in the Nextcloud app store under the id `thematiq`, in the category `customization`, under the EUPL-1.2 licence, with the Nextcloud versions it supports declared in `appinfo/info.xml`. An administrator SHALL be able to install and update it from the Apps page without a shell.
 
 #### Scenario: An administrator installs thematiq
+@e2e exclude covered in part by tests/Unit/AppInfo/InfoXmlTest.php::testTheStoreFieldsAreDeclared (phpunit: the id, licence, category and Nextcloud range the app store reads). Installing from the store needs a published release and store access, which no test instance has; not asserted here
 - GIVEN a Nextcloud server within the declared version range with app store access
 - WHEN an administrator clicks "Download and enable" for thematiq on the Apps page
 - THEN thematiq is enabled and its section appears on the Theming administration page
