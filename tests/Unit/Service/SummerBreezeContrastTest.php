@@ -152,6 +152,7 @@ class SummerBreezeContrastTest extends TestCase {
 	 * @spec openspec/specs/dark-mode/spec.md#requirement-summer-breeze-is-legible-in-light-and-in-both-dark-scopes
 	 *
 	 * @return void
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-both-dark-scopes-remap-every-colour-token-and-stay-legible
 	 */
 	public function testBothDarkScopesRemapEveryColourToken(): void {
 		$contrast = new ContrastService();

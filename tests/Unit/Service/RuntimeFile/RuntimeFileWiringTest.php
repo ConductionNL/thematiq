@@ -318,6 +318,7 @@ class RuntimeFileWiringTest extends TestCase {
 	 * An uploaded set gets its dark variant in the store.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-custom-set-upload-produces-a-dark-variant
 	 */
 	public function testAnUploadedSetGetsItsDarkVariantInTheStore(): void {
 		$this->store->write('css/tokens/custom-gemeente-voorbeeld.css', ':root { --nldesign-color-primary: #24578f; }');
