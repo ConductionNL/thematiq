@@ -325,6 +325,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * is the default.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-newer-layout-defaults
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-set-that-says-nothing-loads-nothing
 	 *
 	 * @return void
 	 */

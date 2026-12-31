@@ -103,6 +103,7 @@ describe('the login page of the board', () => {
 		expect(document.querySelector('.thematiq-login-intro p')).toBeNull()
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-an-sso-button-comes-first
 	it('moves a single SSO button above the form, labels it and adds the divider', async () => {
 		page({ sso: 1 })
 		installState(ZUIDDRECHT)
@@ -563,6 +564,7 @@ describe('the brand caption beside the guest logo (login-brand-caption)', () => 
 		).toBe('werkplek')
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-no-brand-keys-no-change
 	it('draws nothing without a name or a tagline', async () => {
 		page()
 		document.body.insertAdjacentHTML('afterbegin', header)
