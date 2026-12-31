@@ -392,6 +392,7 @@ Nextcloud's login page.
 - AND the footer MUST read "Gemeente Zuiddrecht · werkplek op Nextcloud"
 
 #### Scenario: An SSO button comes first
+@e2e exclude covered in part by tests/vitest/loginCopy.spec.js::moves a single SSO button above the form, labels it and adds the divider (vitest on the real login script: the button comes before the form, reads the set's label and is followed by "of"; that the password button is drawn outlined is a paint check that needs the login page in a browser)
 - GIVEN a login app registers one alternative login
 - WHEN the login page renders
 - THEN the button MUST come before the form in the DOM, read "Inloggen met uw gemeenteaccount", and be followed by "of"
@@ -411,6 +412,7 @@ Nextcloud's login page.
 - THEN the login copy MUST NOT be asked
 
 #### Scenario: The default layout keeps Nextcloud's login page
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testTheDefaultLayoutLoadsNothing (phpunit; on the default layout no initial state is provided and no script is loaded)
 - GIVEN a set on the default layout that carries a `login` block
 - WHEN the login page renders
 - THEN no login copy state and no script MUST be emitted
@@ -1240,6 +1242,7 @@ When the login copy has a footer line and a footer link but no footer hint, the 
 footer line after " · ", in the same paragraph.
 
 #### Scenario: KVK's footer
+@e2e exclude covered by tests/vitest/loginCopy.spec.js::closes the footer line with a link that has no hint (vitest on the real login script; the kvk set's own words are asserted in tests/Unit/Service/LoginCopyServiceTest.php::testKvkShipsTheSignInBoardsCopy)
 - GIVEN footer "KVK · werkplek op Nextcloud" and link "Storing en onderhoud" to `/status.php`
 - WHEN the login page is drawn
 - THEN the footer line MUST read "KVK · werkplek op Nextcloud · Storing en onderhoud"
@@ -1249,6 +1252,7 @@ The login copy key `remember_default` MUST accept only `on` and `off`. With `off
 MUST untick Remember me once when the form first shows it ticked, and MUST NOT untick it again.
 
 #### Scenario: KVK's form
+@e2e exclude covered by tests/vitest/loginCopy.spec.js::unticks Remember me once when the set says off (vitest; the box starts unticked and stays ticked once a reader ticks it; the kvk set carrying remember_default off is asserted in tests/Unit/Service/LoginCopyServiceTest.php::testKvkShipsTheSignInBoardsCopy)
 - GIVEN the kvk set with `remember_default: off`
 - WHEN the login form is shown
 - THEN Remember me MUST be unticked
