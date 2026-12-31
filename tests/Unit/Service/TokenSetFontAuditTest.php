@@ -117,6 +117,7 @@ class TokenSetFontAuditTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/token-sets/spec.md#requirement-a-set-says-when-its-typeface-cannot-be-served
+	 * @spec openspec/specs/token-sets/spec.md#scenario-a-family-behind-a-var-chain-is-resolved-before-it-is-judged
 	 */
 	public function testAFamilyBehindAVarChainIsResolved(): void {
 		$result = $this->service()->auditSet(
@@ -171,6 +172,7 @@ class TokenSetFontAuditTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/token-sets/spec.md#requirement-a-set-says-when-its-typeface-cannot-be-served
+	 * @spec openspec/specs/token-sets/spec.md#scenario-a-declared-block-that-has-become-wrong-fails-the-gate
 	 */
 	public function testADeclaredFontBlockMatchesTheSetsOwnCss(): void {
 		$drift = [];
@@ -206,6 +208,7 @@ class TokenSetFontAuditTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/token-sets/spec.md#requirement-a-set-says-when-its-typeface-cannot-be-served
+	 * @spec openspec/specs/token-sets/spec.md#scenario-a-system-font-raises-nothing
 	 */
 	public function testASystemFamilyIsNotReportedAsMissing(): void {
 		$result = $this->service()->auditSet($this->repoRoot(), 'tilburg', $this->manifest()['tilburg'] ?? []);

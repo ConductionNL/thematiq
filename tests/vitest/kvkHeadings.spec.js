@@ -97,6 +97,7 @@ describe('the KVK headings', () => {
 		)
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-ciutadella-has-a-fallback
 	it('names Ciutadella first with a shipped face behind it', () => {
 		const set = read('css/tokens/kvk.css')
 		expect(set).toMatch(

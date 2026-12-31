@@ -87,6 +87,7 @@ class TokenSetVocabularyTest extends TestCase {
 	 * @return void
 	 * @spec openspec/specs/zuiddrecht-token-set/spec.md#scenario-the-vocabulary-audit-passes
 	 * @spec openspec/specs/school-token-sets/spec.md#scenario-the-vocabulary-audit-passes
+	 * @spec openspec/specs/token-sets/spec.md#scenario-the-manifest-primary-follows-the-css-not-the-reverse
 	 */
 	public function testEveryShippedSetIsCompleteOrAllowListed(): void {
 		$allowlist = $this->allowlist();
@@ -368,6 +369,7 @@ class TokenSetVocabularyTest extends TestCase {
 	 * @spec openspec/specs/token-sets/spec.md#requirement-shipped-token-set-vocabulary-completeness
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-sets/spec.md#scenario-the-audit-is-runnable-without-a-php-runtime
 	 */
 	public function testNodeMirrorRequiresTheSameTokens(): void {
 		$script = (string)file_get_contents($this->repoRoot() . '/scripts/audit-token-sets.mjs');

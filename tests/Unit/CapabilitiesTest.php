@@ -251,6 +251,7 @@ class CapabilitiesTest extends TestCase {
 	 * No `token_set` appconfig value → stock Nextcloud defaults, no audit call.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-sets/spec.md#scenario-no-token-set-configured-fresh-install
 	 */
 	public function testDefaultConfigNoTokenSet(): void {
 		$config = $this->configWith(values: []);
