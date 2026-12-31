@@ -183,6 +183,7 @@ class ScheduledCoreThemingSyncTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/core-theming-name/specs/theming-sync/spec.md#requirement-a-set-may-give-nextcloud-its-name
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-applying-a-set-leaves-the-name-and-web-address-alone
 	 */
 	public function testANameThematiqNeverWroteStays(): void {
 		$this->store = [];

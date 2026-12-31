@@ -528,6 +528,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/menu-labels/spec.md#scenario-css-loading-order-relative-to-other-conditionals
 	 *
 	 * @return void
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-the-slogan-is-hidden
 	 */
 	public function testConditionalStylesheetsLoadedWhenEnabled(): void {
 		$this->configureAppValues(overrides: ['hide_slogan' => '1', 'show_menu_labels' => '1']);
