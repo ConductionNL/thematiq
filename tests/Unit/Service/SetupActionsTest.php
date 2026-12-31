@@ -228,6 +228,7 @@ class SetupActionsTest extends TestCase {
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-and-the-setup-wizard-offer-show-titles-req-tqmt-004
 	 *
 	 * @return void
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-the-setup-wizard-stores-titles
 	 */
 	public function testTheWizardStoresShowTitles(): void {
 		$keys = \OCA\Thematiq\Service\SetupRequest::MENU_KEYS;

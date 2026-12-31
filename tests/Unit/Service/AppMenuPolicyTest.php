@@ -116,6 +116,7 @@ final class AppMenuPolicyTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-the-administrator-sets-a-personal-policy-per-personal-key-req-tqpp-001
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-no-policy-leaves-everything-free
 	 */
 	public function testNoPolicyLeavesEverythingFree(): void {
 		$settings = $this->settings();
@@ -223,6 +224,7 @@ final class AppMenuPolicyTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-a-fixed-key-applies-the-administrators-value-to-everyone-req-tqpp-002
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-a-fixed-order-wins-over-the-persons
 	 */
 	public function testAFixedOrderWinsAndFreeRestoresThePersons(): void {
 		$settings = $this->settings();
@@ -315,6 +317,7 @@ final class AppMenuPolicyTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-an-additive-list-keeps-the-administrators-entries-req-tqpp-003
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-the-administrators-pins-stay
 	 */
 	public function testTheAdministratorsPinsStay(): void {
 		$settings = $this->settings();
@@ -338,6 +341,7 @@ final class AppMenuPolicyTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-an-additive-list-keeps-the-administrators-entries-req-tqpp-003
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-five-pins-in-total
 	 */
 	public function testFivePinsInTotal(): void {
 		$settings = $this->settings();
@@ -360,6 +364,7 @@ final class AppMenuPolicyTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-an-additive-list-keeps-the-administrators-entries-req-tqpp-003
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-an-app-the-administrator-hid-stays-hidden
 	 */
 	public function testAnAppTheAdministratorHidStaysHidden(): void {
 		$settings = $this->settings();
