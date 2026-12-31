@@ -1549,6 +1549,9 @@ body#body-login .input-field__input:focus-visible,
  * EU tag. The tokens name the motion in the engine's own vocabulary; the url
  * resolves against this sheet, which also reads it. */
 :root {
+	/* Brand: the login title in navy (--thematiq-login-title-colored). */
+	--thematiq-login-title-colored: 1;
+
 	--brand-motion: on;
 	--brand-motion-kind: label;
 	--brand-motion-loop: 16s;
@@ -1799,9 +1802,7 @@ body#body-login .input-field__input:focus-visible,
 	--thematiq-login-title-font-size: 24px;
 	--thematiq-login-title-font-weight: 600;
 	--thematiq-login-title-line-height: 32px;
-
-	/* Brand: the title in navy. */
-	color: var(--officeeu-color-navy) !important;
+	--thematiq-login-title-color: var(--officeeu-color-navy);
 }
 
 :root body#body-login .thematiq-login-intro__subtitle {
@@ -1866,18 +1867,16 @@ body#body-login .input-field__input:focus-visible,
 }
 
 :root body#body-login footer.guest-box p.info {
-	color: var(--officeeu-color-muted) !important;
 	font-size: 13px !important;
 	line-height: 20px !important;
 }
 
 @media (prefers-color-scheme: dark) {
 	:root body#body-login .guest-box .thematiq-login-intro__title {
-		color: #cbcdfd !important;
+		--thematiq-login-title-color: #cbcdfd;
 	}
 
-	:root body#body-login .thematiq-login-intro__subtitle,
-	:root body#body-login footer.guest-box p.info {
+	:root body#body-login .thematiq-login-intro__subtitle {
 		--nldesign-color-on-surface: #a8a8a8;
 
 		color: #a8a8a8 !important;

@@ -10,6 +10,7 @@
  * must be at least as wide.
  *
  * @spec openspec/specs/high-contrast-token-set/spec.md
+ * @spec openspec/specs/high-contrast-token-set/spec.md#scenario-prefers-contrastmore-strengthens-the-theme
  */
 
 import fs from 'node:fs'

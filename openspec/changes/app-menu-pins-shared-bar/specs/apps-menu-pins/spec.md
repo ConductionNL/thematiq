@@ -151,6 +151,27 @@ that answers 404 MUST leave the pins local, as without the integration.
 - WHEN the person changes the bar in OpenProject to Files and Mail and comes back to the Nextcloud tab
 - THEN the bar MUST show Files and Mail without a reload
 
+### Requirement: OpenProject's app menu shows the fleet apps offered here
+For a person whose pins and bar are kept the same (the requirement above), thematiq MUST send OpenProject the
+Conduction fleet apps this person can open here, with their names in the person's language and their paths, whenever
+that list changes and OpenProject's answer carries `offered`. It MUST send no app the person cannot open, no full URL
+and nothing to an OpenProject whose answer has no `offered` key. This MUST also run when the administrator fixed the pins.
+
+#### Scenario: Pipelinq for a person who has it
+- GIVEN Anna can open Pipelinq and Dossiq here, and her OpenProject answers with `offered` null
+- WHEN her next page loads
+- THEN thematiq MUST post `offered` with `pipelinq` and `dossiq`, in the order of her app menu, with their names here
+
+#### Scenario: An app restricted to another group
+- GIVEN Pipelinq is restricted to a group Bob is not in
+- WHEN thematiq sends Bob's offered list
+- THEN the list MUST NOT hold `pipelinq`
+
+#### Scenario: Nothing changed
+- GIVEN the offered list equals the one last sent
+- WHEN a page loads
+- THEN thematiq MUST NOT post `offered` again
+
 ### Requirement: The bar in OpenProject shows the person's name here
 For a person who connected their account in the OpenProject integration, the trimmed Nextcloud display name (at most
 255 characters) MUST be sent to `/api/v3/thematiq_bar` as `{name}` when the bar there shows another name, also when the

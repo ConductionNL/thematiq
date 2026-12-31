@@ -209,6 +209,74 @@ describe('the apps menu opens on hover and pins on click', () => {
 		expect(isOpen()).toBe(true)
 	})
 
+	it('Enter on the grid button opens the menu as pinned, and Escape is left to the popover', async () => {
+		const waffle = header()
+		await loadScript()
+
+		waffle.focus()
+		const enter = new KeyboardEvent('keydown', {
+			key: 'Enter',
+			bubbles: true,
+			cancelable: true,
+		})
+		waffle.dispatchEvent(enter)
+		expect(enter.defaultPrevented, 'the script leaves Enter alone').toBe(false)
+		// A browser turns Enter on a button into a click.
+		waffle.click()
+		expect(isOpen()).toBe(true)
+		expect(coreClicks).toBe(1)
+
+		out(waffle)
+		vi.advanceTimersByTime(1000)
+		expect(isOpen(), 'a keyboard open ignores the pointer').toBe(true)
+
+		const popoverHeard = vi.fn()
+		document.addEventListener('keydown', popoverHeard)
+		const escape = new KeyboardEvent('keydown', {
+			key: 'Escape',
+			bubbles: true,
+			cancelable: true,
+		})
+		waffle.dispatchEvent(escape)
+		document.removeEventListener('keydown', popoverHeard)
+		expect(popoverHeard, 'Escape reaches the popover').toHaveBeenCalledOnce()
+		expect(escape.defaultPrevented).toBe(false)
+	})
+
+	it('after a pinning click, Escape reaches the popover and the closed menu stays closed', async () => {
+		const waffle = header()
+		await loadScript()
+
+		over(waffle)
+		vi.advanceTimersByTime(150)
+		waffle.dispatchEvent(
+			new MouseEvent('click', { bubbles: true, cancelable: true }),
+		)
+		out(waffle)
+		vi.advanceTimersByTime(1000)
+		expect(isOpen(), 'pinned').toBe(true)
+
+		const escape = new KeyboardEvent('keyup', {
+			key: 'Escape',
+			bubbles: true,
+			cancelable: true,
+		})
+		const popoverHeard = vi.fn()
+		document.addEventListener('keyup', popoverHeard)
+		waffle.dispatchEvent(escape)
+		document.removeEventListener('keyup', popoverHeard)
+		expect(popoverHeard, 'Escape reaches the popover').toHaveBeenCalledOnce()
+		expect(escape.defaultPrevented).toBe(false)
+
+		// The popover closes on Escape, well after the pinning click's
+		// reopen window; the pin is gone with it.
+		const later = Date.now() + 5000
+		vi.spyOn(Date, 'now').mockReturnValue(later)
+		waffle.setAttribute('aria-expanded', 'false')
+		await Promise.resolve()
+		expect(isOpen(), 'the script does not open it again').toBe(false)
+	})
+
 	it('a touch screen or an unfocused window does not open on hover', async () => {
 		const waffle = header()
 		window.matchMedia = vi.fn(() => ({ matches: false }))
