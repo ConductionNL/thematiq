@@ -190,6 +190,7 @@ describe('admin.js multi-brand sources', () => {
 		)
 	})
 
+	// @spec openspec/specs/multi-brand-token-sources/spec.md#scenario-the-administrator-imports-two-of-three-brands
 	it('puts the two imported brand sets in the token set dropdown without a reload, and none for the unticked one', async () => {
 		buildDom()
 		document
@@ -286,6 +287,7 @@ describe('admin.js multi-brand sources', () => {
 		)
 	})
 
+	// @spec openspec/specs/multi-brand-token-sources/spec.md#scenario-the-set-list-groups-brands-under-their-source
 	it('groups brands under their source and reports an update', async () => {
 		buildDom()
 		const sets = [

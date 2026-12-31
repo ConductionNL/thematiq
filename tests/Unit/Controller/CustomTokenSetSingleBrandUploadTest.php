@@ -43,6 +43,7 @@ class CustomTokenSetSingleBrandUploadTest extends TestCase {
 	 * The single-brand upload is converted and stored in the same request, with no multi-brand answer.
 	 *
 	 * @return void
+	 * @spec openspec/specs/multi-brand-token-sources/spec.md#scenario-a-single-brand-source-behaves-as-before
 	 */
 	public function testASingleBrandSourceIsConvertedAndStoredInTheSameRequest(): void {
 		$source = ".openwoo-theme {\n\t--color-primary: #154273;\n}\n";

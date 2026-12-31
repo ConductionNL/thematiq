@@ -480,6 +480,8 @@ class GroupThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/multi-brand-token-sources/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/multi-brand-token-sources/spec.md#scenario-a-group-is-switched-to-another-brand
+	 * @spec openspec/specs/multi-brand-token-sources/spec.md#scenario-the-administrator-updates-a-source-with-a-changed-primary-colour
 	 */
 	public function testAGroupMappedToABrandSetSeesThatBrandAndOthersSeeTheDefault(): void {
 		$brands = ['custom-gemeente-voorbeeld-noord', 'custom-gemeente-voorbeeld-zuid'];
