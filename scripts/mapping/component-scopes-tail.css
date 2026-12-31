@@ -311,6 +311,28 @@
 	}
 }
 
+/* `--thematiq-widget-body-padded: 1` (31 Dec 2026, from kvk and
+ * rijkshuisstijl): a widget card's body runs --thematiq-widget-body-pad-inline
+ * (22px by default) in from the card's sides and closes
+ * --thematiq-widget-body-pad-end (12px) above its foot, as the boards pad a
+ * card. A card that draws no body padding (chromeless, borderless, flush, a
+ * table) keeps none. A set's own, more specific body rules (a list card's
+ * first row) still win. A set without the flag keeps the library's padding. */
+@container style(--thematiq-widget-body-padded: 1) {
+	:is(#content, #content-vue)
+		.cn-widget-wrapper:not(
+			.cn-widget-wrapper--chromeless,
+			.cn-widget-wrapper--borderless,
+			.cn-widget-wrapper--flush
+		)
+		> .cn-widget-wrapper__content:not(
+			:has(> .cn-table-container, > .cn-widget-object-table)
+		) {
+		padding-inline: var(--thematiq-widget-body-pad-inline, 22px);
+		padding-block-end: var(--thematiq-widget-body-pad-end, 12px);
+	}
+}
+
 /* `--thematiq-brand-hugs-caption: 1` (31 Dec 2026, from kvk and zuidwaard):
  * the workplace bar's brand block ends at its caption instead of keeping the
  * shared 237px floor, so the apps button follows the caption as the set's
