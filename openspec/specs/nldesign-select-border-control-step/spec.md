@@ -11,6 +11,7 @@ The nldesign defaults SHALL give `--nldesign-component-form-select-border-color`
 `--nldesign-color-border-dark`, directly and as the Utrecht bridge's fallback.
 
 #### Scenario: the board view's selects
+@e2e exclude the border is read from the nldesign defaults and the Utrecht bridge, not a rendered board; vitest tests/vitest/selectBorderControlStep.spec.js::is left to those defaults by Zuiddrecht, whose control border is rgb(130, 138, 149) and tests/vitest/nldesignSelectBorderControlStep.spec.js::matches the text box default
 
 - **GIVEN** the Zuiddrecht set, which sets no select border of its own
 - **THEN** the DqWorkBoard "Zaaktype:" select has the border `rgb(130, 138, 149)`, the same as a text box

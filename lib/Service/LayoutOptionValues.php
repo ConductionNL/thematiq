@@ -54,6 +54,14 @@ final class LayoutOptionValues {
 	public const NAVIGATION_ENTRY_STYLE_KEY = 'navigation_entry_style';
 
 	/**
+	 * The app config key holding which cog the navigation's settings foldout shows. A set declares it;
+	 * there is no administrator control for it.
+	 *
+	 * @var string
+	 */
+	public const NAVIGATION_SETTINGS_ICON_KEY = 'navigation_settings_icon';
+
+	/**
 	 * The app config key holding how the surfaces' corners are drawn. A set declares it; there is no
 	 * administrator control for it.
 	 *
@@ -155,6 +163,21 @@ final class LayoutOptionValues {
 	 * @var string
 	 */
 	public const ENTRY_STYLE_FLAT = 'flat';
+
+	/**
+	 * The settings foldout shows Nextcloud's outline cog.
+	 *
+	 * @var string
+	 */
+	public const SETTINGS_ICON_DEFAULT = 'default';
+
+	/**
+	 * The settings foldout shows the filled cog (mdi Cog). The shared rule is in
+	 * `css/navigation-settings-icon-filled.css`.
+	 *
+	 * @var string
+	 */
+	public const SETTINGS_ICON_FILLED = 'filled';
 
 	/**
 	 * Surface corners as the set's tokens draw them.
@@ -301,6 +324,7 @@ final class LayoutOptionValues {
 		LayoutOptionsService::BRAND_STRIPE_KEY => ['1', '0'],
 		self::NAVIGATION_ACTIVE_STYLE_KEY => [self::ACTIVE_STYLE_DEFAULT, self::ACTIVE_STYLE_SOFT, self::ACTIVE_STYLE_RAIL],
 		self::NAVIGATION_ENTRY_STYLE_KEY => [self::ENTRY_STYLE_DEFAULT, self::ENTRY_STYLE_FLAT],
+		self::NAVIGATION_SETTINGS_ICON_KEY => [self::SETTINGS_ICON_DEFAULT, self::SETTINGS_ICON_FILLED],
 		self::SURFACE_CORNERS_KEY => [self::CORNERS_DEFAULT, self::CORNERS_SQUARE],
 		self::BRAND_STRIPE_PLACEMENT_KEY => [self::PLACEMENT_HEADER_AND_LOGIN, self::PLACEMENT_HEADER, self::PLACEMENT_LOGIN],
 		self::BRAND_STRIPE_EDGE_KEY => [self::EDGE_BOTTOM, self::EDGE_TOP],
@@ -327,6 +351,7 @@ final class LayoutOptionValues {
 		self::WORKPLACE_BAR_LOGO_KEY => self::BAR_LOGO_EMBLEM,
 		self::PAGE_WATERMARK_KEY => '0',
 		self::NAVIGATION_ENTRY_STYLE_KEY => self::ENTRY_STYLE_DEFAULT,
+		self::NAVIGATION_SETTINGS_ICON_KEY => self::SETTINGS_ICON_DEFAULT,
 		self::SURFACE_CORNERS_KEY => self::CORNERS_DEFAULT,
 	];
 

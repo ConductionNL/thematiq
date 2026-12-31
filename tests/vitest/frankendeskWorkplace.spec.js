@@ -128,6 +128,7 @@ describe('La Frankendesk wears its boards', () => {
 			page_watermark: '1',
 			navigation_entry_style: 'flat',
 			surface_corners: 'square',
+			navigation_settings_icon: 'filled',
 		})
 	})
 

@@ -400,7 +400,6 @@ class AssistantMarkService {
 	 */
 	private function emailTheming(): EmailThemingService {
 		$service = $this->container->get(EmailThemingService::class);
-		assert($service instanceof EmailThemingService);
 
 		return $service;
 	}//end emailTheming()
@@ -412,7 +411,6 @@ class AssistantMarkService {
 	 */
 	private function capabilities(): Capabilities {
 		$capabilities = $this->container->get(Capabilities::class);
-		assert($capabilities instanceof Capabilities);
 
 		return $capabilities;
 	}//end capabilities()

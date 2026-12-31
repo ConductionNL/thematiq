@@ -12,6 +12,7 @@ NcButton through `--font-weight-element` and `--border-radius-element`, and to a
 core's own specificity.
 
 #### Scenario: A component draws its own button weight
+@e2e exclude covered by tests/vitest/buttonTokensNotForced.spec.js::gives an NcButton its weight and corner through the two Nextcloud variables, in a rule with no specificity (vitest), which asserts the weight is handed over in a zero-specificity rule and never forced with !important
 
 - **GIVEN** a component rule more specific than core's that sets a button's font weight
 - **THEN** that weight shows, and no theme rule forces the token's weight over it

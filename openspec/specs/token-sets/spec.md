@@ -17,6 +17,7 @@ Token sets are organization-specific CSS files that override default Rijkshuisst
 The app MUST discover available token sets by scanning the `css/tokens/` directory for CSS files and merging metadata from `token-sets.json` for shipped sets and from the `custom_token_sets` appconfig manifest for uploaded sets (files matching `custom-*.css`).
 
 #### Scenario: Token sets discovered from filesystem
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testEveryCssFileBecomesASetWithTheFourFields (phpunit)
 - GIVEN the nldesign app is installed
 - AND the `css/tokens/` directory contains CSS files (e.g. `rijkshuisstijl.css`, `amsterdam.css`)
 - WHEN `TokenSetService::getAvailableTokenSets()` is called
@@ -25,6 +26,7 @@ The app MUST discover available token sets by scanning the `css/tokens/` directo
 - AND each entry MUST have a `name`, `description`, and `design_system` field
 
 #### Scenario: Metadata merged from manifest
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testShippedManifestSuppliesTheMetadataAndTheDesignSystemDefault (phpunit)
 - GIVEN `token-sets.json` exists and contains an entry with `id: "amsterdam"`
 - AND `css/tokens/amsterdam.css` exists on the filesystem
 - WHEN the available token sets are retrieved
@@ -34,6 +36,7 @@ The app MUST discover available token sets by scanning the `css/tokens/` directo
 - AND if the manifest entry has a `theming` object, it MUST be included in the response
 
 #### Scenario: Custom set metadata merged from appconfig manifest
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testCustomFileWithManifestCarriesMetadata (phpunit)
 - GIVEN `css/tokens/custom-gemeente-voorbeeld.css` exists
 - AND the `custom_token_sets` appconfig manifest contains an entry for `custom-gemeente-voorbeeld` with name "Gemeente Voorbeeld" and a `theming` object
 - WHEN the available token sets are retrieved
@@ -41,6 +44,7 @@ The app MUST discover available token sets by scanning the `css/tokens/` directo
 - AND the entry MUST be marked as custom (`custom: true`) so the dropdown can label it
 
 #### Scenario: CSS file exists without manifest entry
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testCustomFileWithoutManifestUsesIdFallback and tests/Unit/Service/TokenSetServiceMergeTest.php::testAnUndescribedFileGetsTheGeneratedNameDescriptionAndDesignSystem (phpunit)
 - GIVEN a file `css/tokens/custom-org.css` exists
 - AND neither `token-sets.json` nor the `custom_token_sets` appconfig manifest contains an entry with `id: "custom-org"`
 - WHEN the available token sets are retrieved
@@ -65,6 +69,7 @@ The app MUST discover available token sets by scanning the `css/tokens/` directo
 - AND the collision MUST be logged at warning level
 
 #### Scenario: Token sets sorted alphabetically
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testAlphabeticalSortSpansBothGroups (phpunit)
 - GIVEN multiple token sets are discovered, shipped and custom
 - WHEN the list is returned
 - THEN the token sets MUST be sorted alphabetically by `name` (case-insensitive via `strcasecmp`) across both groups
@@ -88,6 +93,7 @@ The `token-sets.json` manifest MUST follow a defined schema for each entry.
   `logo_dark` (relative path to a dark-surface logo variant within `img/logos/`)
 
 #### Scenario: Dark logo metadata passed through
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testTheDarkLogoPathPassesThroughAndIsOmittedWhenAbsent (phpunit)
 
 - GIVEN a manifest entry whose `theming` object contains
   `logo_dark: "img/logos/rijkshuisstijl-dark.svg"`
@@ -191,18 +197,21 @@ The app MUST validate that a token set is valid (exists on filesystem, no path t
 - AND IConfig MUST NOT be updated
 
 #### Scenario: Path traversal with forward slash prevented
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceValidityTest.php::testAnIdWithAForwardSlashIsRefusedWithoutLookingAtAnyFile (phpunit)
 - GIVEN a malicious token set id containing `/` (e.g., "../../etc/passwd")
 - WHEN `isValidTokenSet()` is called
 - THEN `str_contains($tokenSetId, '/')` MUST return `true`
 - AND the method MUST return `false` immediately without filesystem access
 
 #### Scenario: Path traversal with dot-dot prevented
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceValidityTest.php::testAnIdWithTwoDotsIsRefusedWithoutLookingAtAnyFile (phpunit)
 - GIVEN a malicious token set id containing `..` (e.g., "..%2F..%2Fetc%2Fpasswd")
 - WHEN `isValidTokenSet()` is called
 - THEN `str_contains($tokenSetId, '..')` MUST return `true`
 - AND the method MUST return `false` immediately
 
 #### Scenario: Validation checks actual file existence
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceValidityTest.php::testAPlainIdIsValidOnlyWhenItsStylesheetExists (phpunit)
 - GIVEN the id passes path traversal checks
 - WHEN `isValidTokenSet()` continues
 - THEN it MUST construct the path `{appPath}/css/tokens/{tokenSetId}.css`
@@ -212,6 +221,7 @@ The app MUST validate that a token set is valid (exists on filesystem, no path t
 Each token set CSS file MUST define organization-specific `--nldesign-*` variables on `:root`.
 
 #### Scenario: Complete token set
+@e2e exclude the stylesheets are read and compared, not rendered; vitest tests/vitest/completeTokenSet.spec.js::declares the primary colour itself, in the value the organisation uses and tests/vitest/completeTokenSet.spec.js::declares the text colour on the primary colour itself and tests/vitest/completeTokenSet.spec.js::sets no --nldesign-* variable that defaults.css does not define
 - GIVEN a token set like `rijkshuisstijl.css`
 - WHEN loaded after `defaults.css`
 - THEN it MUST override `--nldesign-color-primary` with the organization's primary color
@@ -459,18 +469,22 @@ The `TokenSetService` MUST be a clean service class with `IAppManager` as its on
 Token set management endpoints MUST be registered in the route configuration.
 
 #### Scenario: List token sets route
+@e2e exclude a routes file read; PHPUnit tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheTokenSetRoutesAreMapped asserts GET /settings/tokensets is settings#getAvailableTokenSets
 - GIVEN the routes configuration in `appinfo/routes.php`
 - THEN `GET /settings/tokensets` MUST be mapped to `settings#getAvailableTokenSets`
 
 #### Scenario: No separate read route for the active token set
+@e2e exclude a routes file read; PHPUnit tests/Unit/AppInfo/NoTokenSetReadRouteTest.php::testOnlyThePostIsRegistered asserts only the POST is registered on /settings/tokenset
 - GIVEN the routes configuration
 - THEN `GET /settings/tokenset` MUST NOT be registered: the admin page reads the active set from initial state, and scripts read it from the public capability (`nldesign.tokenSet.id`)
 
 #### Scenario: Set active token set route
+@e2e exclude a routes file read; PHPUnit tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheTokenSetRoutesAreMapped asserts POST /settings/tokenset is settings#setTokenSet
 - GIVEN the routes configuration
 - THEN `POST /settings/tokenset` MUST be mapped to `settings#setTokenSet`
 
 #### Scenario: Token set preview route
+@e2e exclude a routes file read; PHPUnit tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheTokenSetRoutesAreMapped asserts GET /settings/tokenset-preview/{tokenSetId} is settings#getTokenSetPreview
 - GIVEN the routes configuration
 - THEN `GET /settings/tokenset-preview/{tokenSetId}` MUST be mapped to `settings#getTokenSetPreview`
 
@@ -484,6 +498,7 @@ The number of `--utrecht-*` component tokens a set declares MUST NOT affect sele
 Narrowing a picker MUST NOT be able to change what an instance is doing, so three ids survive both conditions.
 
 #### Scenario: Every named shipped set the audit passes is offered
+@e2e exclude the whole catalogue is read from disk by the service; PHPUnit tests/Unit/Service/TokenSetServiceSelectableTest.php::testEveryNamedShippedSetTheAuditPassesIsOfferedOnTheRealCatalogue asserts the real catalogue offers every named set the audit passes
 
 - GIVEN an instance running the stock set
 - AND `tests/Unit/fixtures/token-set-vocabulary-allowlist.json` reports no incomplete set
@@ -506,6 +521,7 @@ Narrowing a picker MUST NOT be able to change what an instance is doing, so thre
 - BECAUSE the bridge resolves 42 of its 84 declarations from `--nldesign-*` tokens the set declares, 38 from non-colour literals and 3 from a colour literal, so the set's own brand colours reach its components
 
 #### Scenario: The active set is always selectable
+@e2e exclude the dropdown is built by a policy class; PHPUnit tests/Unit/Service/TokenSetSelectionPolicyTest.php::testTheThreeSurvivorsOutrankBothConditions asserts the active set survives both conditions
 
 - GIVEN the instance is running a set the two conditions would otherwise drop
 - WHEN the dropdown is built
@@ -513,12 +529,14 @@ Narrowing a picker MUST NOT be able to change what an instance is doing, so thre
 - BECAUSE dropping it would render the panel with no option selected, and the first save would silently re-theme the instance to whatever happened to come first
 
 #### Scenario: A set a group mapping points at is always selectable
+@e2e exclude the dropdown is built by a policy class; PHPUnit tests/Unit/Service/TokenSetSelectionPolicyTest.php::testTheThreeSurvivorsOutrankBothConditions asserts a mapped set survives both conditions
 - GIVEN a per-group mapping assigns a token set to a group
 - WHEN the dropdown is built
 - THEN that set MUST still be offered
 - BECAUSE the group picker is fed from this same list, and a group's theme would disappear from the UI while still being applied
 
 #### Scenario: An imported set is always selectable
+@e2e exclude the dropdown is built by a policy class; PHPUnit tests/Unit/Service/TokenSetSelectionPolicyTest.php::testTheThreeSurvivorsOutrankBothConditions asserts a custom-* import survives both conditions
 - GIVEN an admin has imported a `custom-*` set
 - WHEN the dropdown is built
 - THEN that set MUST be offered unconditionally
@@ -622,6 +640,7 @@ The required semantic tokens are exactly:
 - AND a manifest entry with no `theming.primary_color` MUST NOT produce a mismatch either
 
 #### Scenario: A set whose design system reads no `--nldesign-*` name is not auditable
+@e2e exclude an audit result, not a page: covered by tests/Unit/Service/TokenSetVocabularyAuditServiceTest.php::testASetOnTheStockDesignSystemIsNotAuditableAndNeverFails (phpunit: a `design_system: none` set is not auditable, has empty missingRequired and foreignNldesignNames, and is complete)
 - GIVEN a set whose `design_system` is `none` (stock Nextcloud, no stylesheet)
 - WHEN the set is audited
 - THEN `auditable` MUST be false
@@ -1209,6 +1228,7 @@ colours MUST follow the set's dark heading colour. A list page title in the boar
 - THEN its font family MUST be `var(--nldesign-font-family)` with `!important`
 
 #### Scenario: Ciutadella has a fallback
+@e2e exclude the font stack is read from css/tokens/kvk.css; vitest tests/vitest/kvkHeadings.spec.js::names Ciutadella first with a shipped face behind it
 - GIVEN `css/tokens/kvk.css`
 - WHEN `--kvk-basis-heading-font-family` is read
 - THEN it MUST name Ciutadella first and a shipped face after it

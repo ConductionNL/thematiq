@@ -130,6 +130,7 @@
    Every colour is a token of the set; the file loads with the baarn set
    only, so no other set changes. */
 :root {
+	--thematiq-nav-end-rule: 1;
 	--thematiq-nav-settings-entry: 1;
 	--thematiq-nav-workspace-grey: 1;
 	--thematiq-nav-icon-size: 20px;
@@ -173,11 +174,6 @@ body {
 :root body .cn-people-widget .cn-people-widget__list-initials,
 :root body .cn-people-widget .cn-people-widget__status--dot::before {
 	border-radius: 0;
-}
-
-:is(#content, #content-vue) .app-navigation:has(#app-navigation-vue),
-:is(#content, #content-vue) #app-navigation-vue.app-navigation {
-	border-inline-end: 1px solid var(--color-border) !important;
 }
 
 /* The create button: 42px, square (the shared --thematiq-nav-new-sized rule,
@@ -289,7 +285,6 @@ body {
 	> div
 	> .button-vue {
 	padding: 0 10px !important;
-	border-radius: 0 !important;
 }
 
 :is(#content, #content-vue)

@@ -11,6 +11,7 @@ The nldesign layer SHALL set the body text colour on `body` only, with zero spec
 component's own text colour (for example `--color-text-maxcontrast`) is drawn.
 
 #### Scenario: Muted text in a card
+@e2e exclude covered by tests/vitest/bodyInkZeroSpecificity.spec.js::leaves the muted text rules to win over the inherited colour (vitest); the cascade is read from the stylesheet source, no browser renders the card
 
 - **GIVEN** the Zuiddrecht set
 - **WHEN** a card draws its empty line in `--color-text-maxcontrast`

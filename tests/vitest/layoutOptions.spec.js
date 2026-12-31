@@ -375,6 +375,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 						|| entry.layout.workplace_bar_logo !== undefined
 						|| entry.layout.page_watermark !== undefined
 						|| entry.layout.navigation_entry_style !== undefined
+						|| entry.layout.navigation_settings_icon !== undefined
 						|| entry.layout.surface_corners !== undefined),
 			)
 			.map((entry) => [entry.id, entry.layout])
@@ -385,6 +386,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					workplace_layout: 'light',
 					header_style: 'workplace',
 					navigation_entry_style: 'flat',
+					navigation_settings_icon: 'filled',
 				},
 			],
 			[
@@ -398,6 +400,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					page_watermark: '1',
 					navigation_entry_style: 'flat',
 					surface_corners: 'square',
+					navigation_settings_icon: 'filled',
 				},
 			],
 			[
@@ -432,6 +435,7 @@ describe('the newer layout stylesheets are off unless asked for', () => {
 					workplace_bar_logo: 'wordmark',
 					navigation_width: 264,
 					page_watermark: '1',
+					navigation_settings_icon: 'filled',
 				},
 			],
 			[

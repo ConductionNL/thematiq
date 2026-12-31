@@ -82,7 +82,7 @@ class ShippedAssetsTest extends TestCase
 	{
 		$assets = $this->registeredAssets();
 
-		self::assertGreaterThan(expected: 5, actual: count($assets));
+		self::assertGreaterThan(minimum: 5, actual: count($assets));
 		self::assertContains(needle: ['js', 'preview-banner', 'ThemePreviewBannerService.php'], haystack: $assets);
 		self::assertContains(needle: ['css', 'preview-banner', 'ThemePreviewBannerService.php'], haystack: $assets);
 	}

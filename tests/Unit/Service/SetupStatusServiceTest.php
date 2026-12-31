@@ -100,6 +100,8 @@ class SetupStatusServiceTest extends TestCase {
 	/**
 	 * A set stored by an earlier version means configured, so set up.
 	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-an-instance-configured-by-an-earlier-version-shows-nothing
+	 *
 	 * @return void
 	 */
 	public function testAnInstanceConfiguredByAnEarlierVersionIsNotDue(): void {

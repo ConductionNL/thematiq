@@ -90,8 +90,6 @@
 			var(--kvk-basis-color-highlight-border-default)
 		) !important;
 	border-radius: var(--cn-widget-radius, 0) !important;
-	background-color: var(--color-main-background) !important;
-	box-shadow: none !important;
 }
 
 /* A record page's cards (boards kvk/DqCaseSoleProprietorship,
@@ -472,9 +470,11 @@
    end is the only other entry. Zuiddrecht and the other sets load their own
    override file, so their corners do not move. */
 :root {
+	--thematiq-nav-end-rule: 1;
 	--thematiq-app-menu-active-label-weight: 500;
 	--thematiq-search-fixed: 1;
 	--thematiq-widget-header-flat: 1;
+	--thematiq-widget-card-flat: 1;
 	--thematiq-detail-header-card: 1;
 	--thematiq-search-height: 40px;
 	--thematiq-search-border: 1px solid var(--kvk-basis-color-disabled-border-active);
@@ -561,11 +561,9 @@ body {
 
 /* The workplace has no floating page: Nextcloud draws the content area as a
    card 8px in from the window with 16px corners; the boards run the
-   navigation and the workspace flush to the window under the top bar. */
-body:not(#body-login) {
-	--body-container-margin: 0px;
-	--body-container-radius: 0px;
-}
+   navigation and the workspace flush to the window under the top bar,
+   drawn by css/shell-full-bleed.css ("shell": "full-bleed" in
+   token-sets.json). */
 
 /* The board look of the Conduction apps declares its own control and card
    radius on `.cn-look-board` (8 and 12), so the set redeclares them there,
@@ -1060,28 +1058,8 @@ body .cn-files-browser .cn-files-browser__bar {
 	margin-top: -8px;
 }
 
-/* Advanced shows the filled cog of the board, not Nextcloud's outline. */
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> :first-child
-	.button-vue__icon
-	svg
-	path {
-	d: path(
-		'M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z'
-	);
-}
-
 /* An entry: 42px and square (tokens), 10px in, a 20px icon and a 15px regular
    label 42px into the row (kvk/Sidebar: icon glyph at 27, label at 57). */
-/* The rule on the column's end sits on the navigation box itself, once:
-   a second rule on the inner column made the entries 234px, not 235. */
-:is(#content, #content-vue) .app-navigation:has(#app-navigation-vue),
-:is(#content, #content-vue) #app-navigation-vue.app-navigation {
-	border-inline-end: 1px solid var(--color-border) !important;
-}
-
 /* The create label 500 also on its text, which the NL Design text rule sets. */
 :is(#content, #content-vue)
 	#app-navigation-vue
