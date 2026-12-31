@@ -162,6 +162,7 @@ afterEach(() => {
 })
 
 describe('the token editor at scale', () => {
+	// @spec openspec/specs/token-editor-ui/spec.md#scenario-the-count-matches-the-registry
 	it('states the count the server reports', () => {
 		expect(document.getElementById('nldesign-token-count').textContent).toBe(
 			'7 editable tokens',
@@ -172,6 +173,7 @@ describe('the token editor at scale', () => {
 		expect(document.getElementById('nldesign-token-count').tagName).toBe('H2')
 	})
 
+	// @spec openspec/specs/token-editor-ui/spec.md#scenario-page-load-builds-no-groups-rows
 	it('builds no row of a collapsed group on load', () => {
 		expect(rowOf('--color-primary')).not.toBeNull()
 		expect(rowOf('--nldesign-nc-dp-hover-color')).toBeNull()
@@ -182,6 +184,7 @@ describe('the token editor at scale', () => {
 	})
 
 	// @spec openspec/specs/token-editor-ui/spec.md#scenario-the-date-picker-has-its-own-group
+	// @spec openspec/specs/token-editor-ui/spec.md#scenario-stock-value-of-a-hardcoded-colour
 	it("lists the date picker token in its own group, by its Nextcloud name, with Nextcloud's value", () => {
 		toggle('date-picker').click()
 
@@ -219,6 +222,7 @@ describe('the token editor at scale', () => {
 	})
 
 	// @spec openspec/specs/token-editor-ui/spec.md#scenario-the-group-starts-collapsed
+	// @spec openspec/specs/token-editor-ui/spec.md#scenario-opening-shows-the-warning-first
 	it('puts the layout variables in a collapsed Advanced group that warns before the first field', () => {
 		expect(rowOf('--header-height')).toBeNull()
 		expect(toggle('advanced').getAttribute('aria-expanded')).toBe('false')
@@ -263,6 +267,7 @@ describe('the token editor at scale', () => {
 		expect(rowOf('--color-primary').hidden).toBe(false)
 	})
 
+	// @spec openspec/specs/token-editor-ui/spec.md#scenario-the-search-field-has-a-label
 	it('gives the search field a label', () => {
 		const label = document.querySelector('label[for="nldesign-token-search"]')
 		expect(label.textContent).toBe('Search tokens')
@@ -278,6 +283,7 @@ describe('the token editor at scale', () => {
 		).toBe('Nextcloud: #4d3800')
 	})
 
+	// @spec openspec/specs/token-editor-ui/spec.md#scenario-an-internal-size-has-no-dark-field
 	it('offers a dark value on an internal colour, not on an internal size', () => {
 		toggle('date-picker').click()
 

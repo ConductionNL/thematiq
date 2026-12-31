@@ -62,6 +62,7 @@ class ActiveTokenSetServiceTest extends TestCase {
 	/**
 	 * A valid switch stores the set, returns the previous one and audits it
 	 * with the caller's action and context.
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-admin-selects-a-different-token-set
 	 *
 	 * @return void
 	 */

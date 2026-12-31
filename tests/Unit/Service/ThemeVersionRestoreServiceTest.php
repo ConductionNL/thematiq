@@ -144,6 +144,7 @@ class ThemeVersionRestoreServiceTest extends TestCase {
 	 * @return void
 	 * @spec openspec/specs/theme-versions/spec.md#scenario-an-administrator-restores-the-version-from-before-a-bad-change
 	 * @spec openspec/specs/theme-versions/spec.md#scenario-undoing-a-restore
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-a-restore-from-the-command-line-is-recorded
 	 */
 	public function testARestoreImportsAndIsAudited(): void {
 		$this->bundles->expects($this->exactly(count: 2))->method('import')->willReturnCallback(

@@ -257,6 +257,7 @@ class AuditControllerTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec openspec/specs/theme-versions/spec.md#scenario-a-non-admin-cannot-list-or-restore-versions
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-non-admin-access-is-rejected
 	 */
 	public function testBothMethodsAreAdminAnnotated(): void {
 		foreach (['list', 'export', 'versions', 'previewVersion', 'restoreVersion'] as $method) {
