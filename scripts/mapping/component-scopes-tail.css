@@ -166,6 +166,25 @@
 	}
 }
 
+/* `--thematiq-nav-caption-block: 1` (31 Dec 2026, from baarn and zuiddrecht):
+ * a navigation group caption is a plain 16px line with no box of its own, so
+ * the set's caption spacing alone places it. A caption drawn as a heading
+ * (Settings: "Personal", "Administration") is an h2, which the NL Design
+ * heading sheet sizes with !important, hence the !important here. Sets without
+ * the flag keep Nextcloud's own heading box. The selector has no :root on
+ * purpose: the collapsed rail (workplace-layout.css, `--thematiq-rail: 1`)
+ * hides the caption with the same strength and loads later, so it still wins. */
+@container style(--thematiq-nav-caption-block: 1) {
+	:is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
+		display: block !important;
+		height: auto !important;
+		min-height: 0 !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		line-height: 16px !important;
+	}
+}
+
 /* `--thematiq-nav-caption-eyebrow: 1`: the caption is an eyebrow with a face
  * and an inline inset of its own (--thematiq-nav-caption-family,
  * --thematiq-nav-caption-inset), as the conduction Sidebar board draws it.
