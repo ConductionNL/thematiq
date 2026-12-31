@@ -1776,6 +1776,7 @@ if ($_['mockUi'] === true) {
 						<span class="thematiq-panel__fact-hint"><?php p($l->t('Leave a language empty to show the default questions.')); ?></span>
 					</div>
 					<p id="thematiq-header-search-provider" class="thematiq-panel__fact-hint"></p>
+					<p id="thematiq-header-search-ratings" class="thematiq-panel__fact-hint"></p>
 					<div class="thematiq-css-panel__actions">
 						<span id="thematiq-header-search-feedback" class="thematiq-css-panel__feedback" role="status" aria-live="polite"></span>
 						<span class="thematiq-preview__spacer"></span>

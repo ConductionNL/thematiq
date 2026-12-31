@@ -733,6 +733,14 @@
 			container.appendChild(
 				make('p', { class: 'thematiq-header-search__caution' }, t('thematiq', 'AI answers can be wrong. Check the sources before you act on them.')),
 			)
+			var rating = make('div', { class: 'thematiq-header-search__feedback' })
+			;[[true, t('thematiq', 'Helpful')], [false, t('thematiq', 'Not helpful')]].forEach(function (choice) {
+				rating.appendChild(button(choice[1], function () {
+					sendFeedback(choice[0])
+					rating.textContent = t('thematiq', 'Thanks, this helps improve the answers.')
+				}))
+			})
+			container.appendChild(rating)
 			var follow = make('input', {
 				type: 'text',
 				class: 'thematiq-header-search__follow-up',
@@ -787,6 +795,10 @@
 				}
 				return response.json()
 			})
+		}
+
+		function sendFeedback(helpful) {
+			appJson('/index.php/apps/thematiq/search/feedback', 'POST', { helpful: helpful }).catch(function () {})
 		}
 
 		function openUrl(url) {

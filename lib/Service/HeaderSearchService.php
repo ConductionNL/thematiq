@@ -23,6 +23,7 @@ namespace OCA\Thematiq\Service;
 use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IInitialState;
+use DateTimeImmutable;
 use OCP\IConfig;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
@@ -62,6 +63,13 @@ class HeaderSearchService {
 	 * @var string
 	 */
 	public const KEY_SUGGESTIONS = 'header_search_suggestions';
+
+	/**
+	 * App config key holding the Helpful and Not helpful counts per month, counts only.
+	 *
+	 * @var string
+	 */
+	public const KEY_FEEDBACK = 'search_ask_feedback';
 
 	/**
 	 * Initial state key the panel script reads.
@@ -313,11 +321,67 @@ class HeaderSearchService {
 	public const MAX_QUESTION_LENGTH = 200;
 
 	/**
+	 * Count one Helpful or Not helpful choice in the current month.
+	 *
+	 * Only the two counts per month are kept: no question, answer, source or user id.
+	 *
+	 * @param bool $helpful Whether the answer was helpful.
+	 * @param DateTimeImmutable|null $now The moment of the choice, now by default.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) - the choice from the panel.
+	 */
+	public function recordFeedback(bool $helpful, ?DateTimeImmutable $now=null): void {
+		$month = ($now ?? new DateTimeImmutable())->format('Y-m');
+		$counts = $this->feedbackCounts();
+		$entry = ($counts[$month] ?? ['helpful' => 0, 'notHelpful' => 0]);
+		$field = 'notHelpful';
+		if ($helpful === true) {
+			$field = 'helpful';
+		}
+
+		$entry[$field]++;
+		$counts[$month] = $entry;
+
+		$this->config->setAppValue(AppIdentity::APP_ID, self::KEY_FEEDBACK, json_encode($counts));
+	}//end recordFeedback()
+
+	/**
+	 * The feedback counts per month, newest month first.
+	 *
+	 * @return array<string, array{helpful: int, notHelpful: int}> The counts by `YYYY-MM`.
+	 *
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 */
+	public function feedbackCounts(): array {
+		$decoded = json_decode($this->config->getAppValue(AppIdentity::APP_ID, self::KEY_FEEDBACK, ''), true);
+		if (is_array($decoded) === false) {
+			return [];
+		}
+
+		$counts = [];
+		foreach ($decoded as $month => $entry) {
+			if (is_array($entry) === true) {
+				$counts[(string) $month] = [
+					'helpful' => max(0, (int) ($entry['helpful'] ?? 0)),
+					'notHelpful' => max(0, (int) ($entry['notHelpful'] ?? 0)),
+				];
+			}
+		}
+
+		krsort($counts);
+		return $counts;
+	}//end feedbackCounts()
+
+	/**
 	 * The settings as the administrator edits them in the "Search and Ask AI" block.
 	 *
 	 * @param string|null $adminId The administrator, whose task types decide whether Ask can be offered.
 	 *
-	 * @return array{enabled: bool, ask: bool, askPossible: bool, suggestions: array<string, list<string>>, provider: string|null} The settings.
+	 * @return array<string, mixed> The settings: enabled, ask, askPossible, suggestions, provider and feedback.
 	 *
 	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
 	 */
@@ -331,6 +395,7 @@ class HeaderSearchService {
 				'nl' => $this->writtenSuggestions(code: 'nl'),
 			],
 			'provider' => $this->providerName(taskType: 'core:text2text'),
+			'feedback' => $this->feedbackCounts(),
 		];
 	}//end settings()
 
@@ -342,7 +407,7 @@ class HeaderSearchService {
 	 * @param array<string, mixed> $suggestions The questions per language code (`en`, `nl`); other keys are dropped.
 	 * @param string|null $adminId The administrator, whose task types decide whether Ask can be offered.
 	 *
-	 * @return array{enabled: bool, ask: bool, askPossible: bool, suggestions: array<string, list<string>>, provider: string|null} The saved.
+	 * @return array<string, mixed> The saved settings, as settings() returns them.
 	 *
 	 * @throws InvalidArgumentException With ERROR_ASK_UNAVAILABLE when Ask is turned on without Context Chat; nothing is saved.
 	 *

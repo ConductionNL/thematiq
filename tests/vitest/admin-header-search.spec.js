@@ -21,6 +21,7 @@ const BLOCK = `
 	<textarea id="thematiq-header-search-suggestions-en"></textarea>
 	<textarea id="thematiq-header-search-suggestions-nl"></textarea>
 	<p id="thematiq-header-search-provider"></p>
+	<p id="thematiq-header-search-ratings"></p>
 	<span id="thematiq-header-search-feedback"></span>
 	<button type="button" id="thematiq-header-search-save"></button>
 </section>`
@@ -48,7 +49,12 @@ async function start(fetchImpl) {
 	global.fetch = vi.fn(fetchImpl)
 	global.OC = { generateUrl: (path) => path, requestToken: 'token' }
 	global.t = (app, text, vars) =>
-		vars ? text.replaceAll('{provider}', vars.provider) : text
+		vars
+			? Object.keys(vars).reduce(
+					(out, key) => out.replaceAll('{' + key + '}', vars[key]),
+					text,
+				)
+			: text
 	delete window.ThematiqWhenShown
 	vi.resetModules()
 	await import('../../js/admin-header-search.js?t=' + Math.random())
@@ -107,6 +113,30 @@ describe('admin header search block', () => {
 				+ 'Check where OpenAI and LocalAI integration processes data before you turn Ask AI on. '
 				+ "Follow-ups in the Assistant reach people's documents only when a Context Agent provider is installed.",
 		)
+	})
+
+	it('shows the Helpful and Not helpful counts per month, newest first', async () => {
+		await start(() =>
+			answer({
+				...SETTINGS,
+				feedback: {
+					'2027-01': { helpful: 1, notHelpful: 0 },
+					'2026-12': { helpful: 4, notHelpful: 2 },
+				},
+			}),
+		)
+
+		expect(
+			document.getElementById('thematiq-header-search-ratings').textContent,
+		).toBe('2027-01: 1 helpful, 0 not helpful. 2026-12: 4 helpful, 2 not helpful')
+	})
+
+	it('shows no counts before anyone rated an answer', async () => {
+		await start(() => answer({ ...SETTINGS, feedback: [] }))
+
+		expect(
+			document.getElementById('thematiq-header-search-ratings').textContent,
+		).toBe('')
 	})
 
 	it('saves the switches and the non-empty lines of each language', async () => {

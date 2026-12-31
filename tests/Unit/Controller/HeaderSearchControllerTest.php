@@ -100,4 +100,19 @@ class HeaderSearchControllerTest extends TestCase {
 
 		$this->assertSame($saved, $response->getData());
 	}//end testASaveAnswersTheSavedSettings()
+
+	/**
+	 * A Not helpful choice from the body is counted as not helpful.
+	 *
+	 * @return void
+	 */
+	public function testFeedbackIsCountedWithTheChoiceFromTheBody(): void {
+		$service = $this->createMock(HeaderSearchService::class);
+		$service->expects($this->once())->method('recordFeedback')->with(false);
+
+		$response = $this->controller(service: $service, form: ['helpful' => 'false'])->feedback();
+
+		$this->assertSame(['recorded' => true], $response->getData());
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}//end testFeedbackIsCountedWithTheChoiceFromTheBody()
 }//end class

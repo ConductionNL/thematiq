@@ -96,6 +96,22 @@
 							},
 						)
 					: t('thematiq', 'No AI provider answers text questions yet.')
+			var months = settings.feedback ? Object.keys(settings.feedback) : []
+			document.getElementById('thematiq-header-search-ratings').textContent =
+				months
+					.slice(0, 6)
+					.map(function (month) {
+						return t(
+							'thematiq',
+							'{month}: {helpful} helpful, {notHelpful} not helpful',
+							{
+								month: month,
+								helpful: settings.feedback[month].helpful,
+								notHelpful: settings.feedback[month].notHelpful,
+							},
+						)
+					})
+					.join('. ')
 		}
 
 		fetch(url, { headers: { requesttoken: OC.requestToken } })

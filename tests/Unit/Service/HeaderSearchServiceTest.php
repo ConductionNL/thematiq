@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Tests\Unit\Service;
 
+use DateTimeImmutable;
 use OCA\Thematiq\Service\HeaderSearchService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IInitialState;
@@ -440,4 +441,53 @@ class HeaderSearchServiceTest extends TestCase {
 
 		$this->assertSame('OpenAI and LocalAI integration', $this->service()->settings(adminId: 'admin')['provider']);
 	}//end testTheSettingsNameTheTextProvider()
+
+	/**
+	 * Each choice raises its own count in its own month and stores nothing else.
+	 *
+	 * @return void
+	 */
+	public function testFeedbackIsCountedPerMonthAndNothingElseIsStored(): void {
+		$service = $this->service();
+
+		$service->recordFeedback(helpful: true, now: new DateTimeImmutable('2026-12-30'));
+		$service->recordFeedback(helpful: false, now: new DateTimeImmutable('2026-12-31'));
+		$service->recordFeedback(helpful: false, now: new DateTimeImmutable('2026-12-31'));
+		$service->recordFeedback(helpful: true, now: new DateTimeImmutable('2027-01-02'));
+
+		$this->assertSame(
+			['2027-01' => ['helpful' => 1, 'notHelpful' => 0], '2026-12' => ['helpful' => 1, 'notHelpful' => 2]],
+			$service->feedbackCounts()
+		);
+		$this->assertSame(
+			'{"2026-12":{"helpful":1,"notHelpful":2},"2027-01":{"helpful":1,"notHelpful":0}}',
+			$this->values[HeaderSearchService::KEY_FEEDBACK]
+		);
+	}//end testFeedbackIsCountedPerMonthAndNothingElseIsStored()
+
+	/**
+	 * A stored value that is not a list of counts reads as no feedback.
+	 *
+	 * @return void
+	 */
+	public function testStoredFeedbackThatIsNotCountsReadsAsNone(): void {
+		$this->values[HeaderSearchService::KEY_FEEDBACK] = 'garbage';
+		$service = $this->service();
+
+		$this->assertSame([], $service->feedbackCounts());
+		$service->recordFeedback(helpful: true, now: new DateTimeImmutable('2026-12-31'));
+		$this->assertSame(['2026-12' => ['helpful' => 1, 'notHelpful' => 0]], $service->feedbackCounts());
+	}//end testStoredFeedbackThatIsNotCountsReadsAsNone()
+
+	/**
+	 * The settings carry the counts so the administrator sees them.
+	 *
+	 * @return void
+	 */
+	public function testTheSettingsCarryTheFeedbackCounts(): void {
+		$service = $this->service();
+		$service->recordFeedback(helpful: true, now: new DateTimeImmutable('2026-12-31'));
+
+		$this->assertSame(['2026-12' => ['helpful' => 1, 'notHelpful' => 0]], $service->settings(adminId: 'admin')['feedback']);
+	}//end testTheSettingsCarryTheFeedbackCounts()
 }//end class

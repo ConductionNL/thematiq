@@ -50,9 +50,9 @@ Each group is one story, in build order. Screens of Gina's boards are in `screen
 - [x] 7.3 vitest for both paths
 
 ## 8. Feedback and the provider statement
-- [ ] 8.1 Helpful / Not helpful counted per month in `search_ask_feedback`; counts in the admin block
+- [x] 8.1 Helpful / Not helpful counted per month in `search_ask_feedback`; counts in the admin block
 - [ ] 8.2 Provider names from TaskProcessing in the statement; the Context Agent note
-- [ ] 8.3 PHPUnit and vitest
+- [x] 8.3 PHPUnit and vitest
 
 ## 9. Keyboard and screen reader
 - [x] 9.1 Listbox rows across groups, ArrowUp/Down, Home/End, Enter, `aria-activedescendant`

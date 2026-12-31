@@ -227,6 +227,7 @@ return \OCA\Thematiq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		['name' => 'assistantMark#save', 'url' => '/settings/assistant-mark', 'verb' => 'POST'],
 		['name' => 'headerSearch#settings', 'url' => '/settings/header-search', 'verb' => 'GET'],
 		['name' => 'headerSearch#save', 'url' => '/settings/header-search', 'verb' => 'POST'],
+		['name' => 'headerSearch#feedback', 'url' => '/search/feedback', 'verb' => 'POST'],
 		['name' => 'myGroups#index', 'url' => '/api/my-groups/house-style', 'verb' => 'GET'],
 		['name' => 'myGroups#update', 'url' => '/api/my-groups/{group}/house-style', 'verb' => 'POST'],
 		['name' => 'documentStyle#settings', 'url' => '/settings/document-style', 'verb' => 'GET'],

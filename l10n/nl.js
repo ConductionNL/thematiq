@@ -2674,7 +2674,11 @@ OC.L10N.register(
         "Ask a follow-up question": "Stel een vervolgvraag",
         "Continue in Assistant": "Verder in de Assistent",
         "New question": "Nieuwe vraag",
-        "The Assistant could not be opened.": "De Assistent kon niet worden geopend."
+        "The Assistant could not be opened.": "De Assistent kon niet worden geopend.",
+        "Helpful": "Nuttig",
+        "Not helpful": "Niet nuttig",
+        "Thanks, this helps improve the answers.": "Bedankt, dit helpt de antwoorden te verbeteren.",
+        "{month}: {helpful} helpful, {notHelpful} not helpful": "{month}: {helpful} nuttig, {notHelpful} niet nuttig"
     },
     "nplurals=2; plural=(n != 1);"
 )

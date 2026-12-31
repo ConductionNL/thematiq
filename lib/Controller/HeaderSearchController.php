@@ -26,6 +26,8 @@ use OCA\Thematiq\Service\HeaderSearchService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -95,6 +97,24 @@ class HeaderSearchController extends Controller {
 
 		return new JSONResponse($settings);
 	}//end save()
+
+	/**
+	 * Count a Helpful or Not helpful choice on an answer. Only the count per month is kept.
+	 *
+	 * The body carries `helpful` (boolean).
+	 *
+	 * @return JSONResponse An empty confirmation.
+	 *
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 */
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 20, period: 60)]
+	public function feedback(): JSONResponse {
+		$helpful = filter_var(value: ($this->request->getParams()['helpful'] ?? false), filter: FILTER_VALIDATE_BOOLEAN);
+		$this->search->recordFeedback(helpful: $helpful);
+
+		return new JSONResponse(['recorded' => true]);
+	}//end feedback()
 
 	/**
 	 * The save form from the request, with the switches as booleans.

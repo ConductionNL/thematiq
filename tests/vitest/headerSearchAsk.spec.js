@@ -315,4 +315,18 @@ describe('the search panel, Ask AI', () => {
 		expect(document.querySelector('.thematiq-header-search__assistant-error').textContent).toBe('The Assistant could not be opened.')
 		expect(document.querySelector('.thematiq-header-search__answer-text').textContent).toBe('Answer.')
 	})
+
+	it('counts Helpful and replaces the buttons with a thank-you', async () => {
+		taskReplies = [successful('Answer.', [])]
+		await openAsk()
+		await ask('The question')
+		await vi.advanceTimersByTimeAsync(1000)
+		;[...document.querySelectorAll('.thematiq-header-search__action')].find((b) => b.textContent === 'Not helpful').click()
+		await flush()
+
+		const sent = calls.find((c) => c.url.includes('/search/feedback'))
+		expect(sent.method).toBe('POST')
+		expect(sent.body).toEqual({ helpful: false })
+		expect(document.querySelector('.thematiq-header-search__feedback').textContent).toBe('Thanks, this helps improve the answers.')
+	})
 })

@@ -2678,7 +2678,11 @@ OC.L10N.register(
         "Ask a follow-up question": "Ask a follow-up question",
         "Continue in Assistant": "Continue in Assistant",
         "New question": "New question",
-        "The Assistant could not be opened.": "The Assistant could not be opened."
+        "The Assistant could not be opened.": "The Assistant could not be opened.",
+        "Helpful": "Helpful",
+        "Not helpful": "Not helpful",
+        "Thanks, this helps improve the answers.": "Thanks, this helps improve the answers.",
+        "{month}: {helpful} helpful, {notHelpful} not helpful": "{month}: {helpful} helpful, {notHelpful} not helpful"
     },
     "nplurals=2; plural=(n != 1);"
 )
