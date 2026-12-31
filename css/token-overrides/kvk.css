@@ -472,6 +472,7 @@
 	--thematiq-detail-title-colored: 1;
 	--thematiq-nav-end-rule: 1;
 	--thematiq-nav-count-badge: 1;
+	--thematiq-app-menu-entry-fixed: 1;
 	--thematiq-app-menu-active-label-weight: 500;
 	--thematiq-search-fixed: 1;
 	--thematiq-widget-header-flat: 1;
@@ -1537,10 +1538,6 @@ html {
 	.app-menu__grid[data-thematiq-app-menu]
 	> a.app-item
 	.app-item__circle {
-	display: flex;
-	flex: none;
-	align-items: center;
-	justify-content: center;
 	/* The icon itself is the 28px box, 8px inside the board's 44px square
 	   (compdiff measures the box: board 28 at 23px, live was 44 at 15px). */
 	box-sizing: content-box;
@@ -1567,9 +1564,6 @@ html {
 	> a.app-item
 	.app-item__label {
 	color: var(--color-main-text);
-	font-size: 15px;
-	font-weight: 500;
-	line-height: 1.25;
 }
 
 :root
@@ -1578,10 +1572,7 @@ html {
 	.app-menu__grid[data-thematiq-app-menu]
 	> a.app-item
 	.thematiq-app-menu__description {
-	max-width: 100%;
 	color: var(--kvk-basis-color-default-color-subtle);
-	font-size: 12px;
-	line-height: 1.25;
 }
 
 :root

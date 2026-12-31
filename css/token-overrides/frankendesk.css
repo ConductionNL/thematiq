@@ -685,6 +685,7 @@
 :root body:not(#body-login) {
 	/* The menu footer and its settings link: shared rules in app-menu.css. */
 	--thematiq-app-menu-active-label-weight: 500;
+	--thematiq-app-menu-entry-fixed: 1;
 	--thematiq-app-menu-footer-fixed: 1;
 	--thematiq-app-menu-footer-gap: 6px;
 	--thematiq-app-menu-footer-pad: 12px;
@@ -2409,10 +2410,6 @@ html {
 	.app-menu__grid[data-thematiq-app-menu]
 	> a.app-item
 	.app-item__circle {
-	display: flex;
-	flex: none;
-	align-items: center;
-	justify-content: center;
 	box-sizing: border-box;
 	width: 44px;
 	height: 44px;
@@ -2449,9 +2446,6 @@ html {
 	> a.app-item
 	.app-item__label {
 	color: var(--frankendesk-workplace-ink);
-	font-size: 15px;
-	font-weight: 500;
-	line-height: 1.25;
 }
 
 :root
@@ -2460,10 +2454,7 @@ html {
 	.app-menu__grid[data-thematiq-app-menu]
 	> a.app-item
 	.thematiq-app-menu__description {
-	max-width: 100%;
 	color: var(--frankendesk-workplace-muted);
-	font-size: 12px;
-	line-height: 1.25;
 	white-space: normal;
 }
 
