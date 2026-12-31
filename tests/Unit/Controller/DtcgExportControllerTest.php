@@ -267,6 +267,7 @@ final class DtcgExportControllerTest extends TestCase {
 	 * Scenario: an administrator downloads a custom set from its row; uploaded sets live in the runtime store.
 	 *
 	 * @return void
+	 * @spec openspec/specs/multi-brand-token-sources/spec.md#scenario-a-brand-set-works-like-any-custom-set
 	 */
 	public function testExportsACustomSetFromTheStore(): void {
 		$dir = sys_get_temp_dir() . '/thematiq-dtcg-store-' . bin2hex(random_bytes(4));
