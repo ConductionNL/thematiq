@@ -532,8 +532,12 @@ describe('the Rijkshuisstijl override layer', () => {
 		const create = nav.find((rule) =>
 			rule.selector.endsWith('.cn-app-nav__primary-action .button-vue'),
 		)
-		expect(create.body).toContain('border-radius: 0 !important')
-		expect(create.body).toContain('height: 48px !important')
+		// 48px and square come from the shared --thematiq-nav-new-sized rule
+		// (tests/vitest/navNewSized.spec.js); the set draws the fill.
+		expect(create.body).toContain(
+			'background-color: var(--nldesign-color-primary) !important',
+		)
+		expect(create.body).not.toContain('border-radius')
 	})
 
 	it('draws a navigation count as a 24px pill on the primary, the attention count donkergeel 500 with ink figures', () => {

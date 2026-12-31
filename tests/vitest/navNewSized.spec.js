@@ -24,6 +24,7 @@ const FLAG = '--thematiq-nav-new-sized: 1'
 const OPTED_IN = {
 	'conduction-new': { height: '44px', radius: '6px' },
 	baarn: { height: '42px', radius: '0' },
+	rijkshuisstijl: { height: '48px', radius: '0' },
 }
 
 const parse = (file) => postcss.parse(fs.readFileSync(path.join(root, file), 'utf8'))
