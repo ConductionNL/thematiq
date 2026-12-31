@@ -243,6 +243,7 @@ class TokenSetConverterServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/action-colour/spec.md#requirement-an-imported-theme-may-bring-an-action-colour
+	 * @spec openspec/specs/action-colour/spec.md#scenario-a-theme-without-an-action-colour
 	 */
 	public function testAThemeWithoutAnActionColourGetsNone(): void {
 		$result = $this->convert(content: $this->theme(tokens: [
@@ -267,6 +268,7 @@ class TokenSetConverterServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/action-colour/spec.md#requirement-an-imported-theme-may-bring-an-action-colour
+	 * @spec openspec/specs/action-colour/spec.md#scenario-a-theme-with-a-green-main-button
 	 */
 	public function testAThemesActionColourIsConverted(): void {
 		$bare = $this->convert(content: $this->theme(tokens: [
@@ -312,6 +314,7 @@ class TokenSetConverterServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/action-colour/spec.md#requirement-an-imported-theme-may-bring-an-action-colour
+	 * @spec openspec/specs/action-colour/spec.md#scenario-a-design-tokens-file
 	 */
 	public function testADtcgDocumentBringsItsActionColour(): void {
 		$result = $this->convert(content: (string)json_encode([
