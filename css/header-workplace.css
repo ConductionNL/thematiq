@@ -812,7 +812,7 @@ body:not(#body-login)
 
 #header .thematiq-user-chip__role {
 	color: var(--color-text-maxcontrast) !important;
-	font-size: 13px;
+	font-size: var(--thematiq-user-chip-role-size, 13px);
 }
 
 #header .thematiq-user-chip__chevron {

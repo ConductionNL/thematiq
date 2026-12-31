@@ -694,10 +694,15 @@
 }
 
 /* The person: a white hexagon with the initials in cobalt, the name in
-   white, the role in cobalt-100. The board's bar keeps 20px before the
+   white, the role in cobalt-100 (the shared `--thematiq-bar-painted` rule
+   draws both from the bar's tokens; the role's colour is set on the chip
+   only, so the search field keeps its own muted ink). The board's bar keeps 20px before the
    emblem and 16px after the account, whose chevron sits 6px in, at every
    width: on a phone too the account closes the bar 22px from the edge. */
 :root body:not(#body-login) #header:not(#x) .thematiq-user-chip {
+	--thematiq-bar-muted: var(--conduction-new-bar-muted);
+	--thematiq-user-chip-role-size: 12px;
+
 	padding: 0 6px 0 4px;
 	color: var(--conduction-new-bar-ink) !important;
 }
@@ -724,13 +729,7 @@
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-user-chip__name {
-	color: var(--conduction-new-bar-ink) !important;
 	font-weight: 600;
-}
-
-:root body:not(#body-login) #header:not(#x) .thematiq-user-chip__role {
-	color: var(--conduction-new-bar-muted) !important;
-	font-size: 12px;
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-user-chip__chevron {

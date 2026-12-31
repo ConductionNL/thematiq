@@ -512,4 +512,13 @@
 	:root body:not(#body-login) #header:not(#x) .header-end > :has(+ #user-menu)::after {
 		background: var(--thematiq-bar-line);
 	}
+
+	/* The person's name and role. */
+	:root body:not(#body-login) #header:not(#x) .thematiq-user-chip__name {
+		color: var(--thematiq-bar-ink) !important;
+	}
+
+	:root body:not(#body-login) #header:not(#x) .thematiq-user-chip__role {
+		color: var(--thematiq-bar-muted) !important;
+	}
 }

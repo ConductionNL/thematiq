@@ -4,8 +4,9 @@
 /**
  * conduction-new and officeeu each painted the workplace bar in their own
  * colour, dropped its bottom line, kept the icons unfiltered and drew a focus
- * ring in their own colour, and drew the brand divider in their bar's line colour, in their
- * own token-overrides file. That is one
+ * ring in their own colour, drew the brand divider in their bar's line colour and
+ * the person's name and role in the bar's ink and muted ink, in their own
+ * token-overrides file. That is one
  * shared rule now, behind `--thematiq-bar-painted: 1` in
  * css/component-scopes.css; the sets turn the flag on and only name the
  * colours on their `#header` rule.
@@ -22,6 +23,8 @@ const norm = (text) =>
 const BAR = ':root body:not(#body-login) #header:not(#x)'
 const FOCUS = `${BAR} > * :is(a, button, input, [tabindex]):focus-visible`
 const LINES = `${BAR} .thematiq-brand__divider, ${BAR} .header-end > :has(+ #user-menu)::after`
+const NAME = `${BAR} .thematiq-user-chip__name`
+const ROLE = `${BAR} .thematiq-user-chip__role`
 
 /** Declarations per selector inside the flag's container query. */
 function shared(css) {
@@ -72,6 +75,8 @@ describe('the painted workplace bar is shared', () => {
 				'outline-offset': '2px',
 			},
 			[LINES]: { background: 'var(--thematiq-bar-line)' },
+			[NAME]: { color: 'var(--thematiq-bar-ink) !important' },
+			[ROLE]: { color: 'var(--thematiq-bar-muted) !important' },
 		})
 	})
 
@@ -114,6 +119,53 @@ describe('the painted workplace bar is shared', () => {
 			}
 			expect(topLevel(css, FOCUS).outline).toBeUndefined()
 			expect(topLevel(css, LINES).background).toBeUndefined()
+			expect(topLevel(css, NAME).color).toBeUndefined()
+			expect(topLevel(css, ROLE)).toEqual({})
+			expect(
+				topLevel(css, `${BAR} .thematiq-user-chip`)[
+					'--thematiq-user-chip-role-size'
+				] ?? topLevel(css, BAR)['--thematiq-user-chip-role-size'],
+			).toBe('12px')
 		})
 	}
+})
+
+describe('the person in the painted bar', () => {
+	it('the role line takes its size from a token, 13px unset', () => {
+		const css = read('css/header-workplace.css')
+		const decls = {}
+		postcss.parse(css).walkRules((rule) => {
+			if (norm(rule.selector) === '#header .thematiq-user-chip__role') {
+				rule.walkDecls((decl) => {
+					decls[decl.prop] = norm(decl.value)
+				})
+			}
+		})
+		expect(decls['font-size']).toBe('var(--thematiq-user-chip-role-size, 13px)')
+	})
+
+	it('conduction-new sets its muted ink on the chip only, so the search keeps its own', () => {
+		const css = read('css/token-overrides/conduction-new.css')
+		const bar = ':root body:not(#body-login) #header:not(#x)'
+		const chip = {}
+		const onBar = {}
+		postcss.parse(css).walkRules((rule) => {
+			if (rule.parent.type !== 'root') {
+				return
+			}
+			const target =
+				norm(rule.selector) === `${bar} .thematiq-user-chip`
+					? chip
+					: norm(rule.selector) === bar
+						? onBar
+						: null
+			if (target) {
+				rule.walkDecls((decl) => {
+					target[decl.prop] = norm(decl.value)
+				})
+			}
+		})
+		expect(chip['--thematiq-bar-muted']).toBe('var(--conduction-new-bar-muted)')
+		expect(onBar['--thematiq-bar-muted']).toBeUndefined()
+	})
 })
