@@ -523,12 +523,14 @@ The app MUST inject `css/theme-scopes.css` after every stylesheet of the active 
 @e2e exclude Stylesheet order is a server-side injection fact; the browser-visible consequence is tested in `nextcloud-variable-mapping` ("A set value reaches the page").
 
 #### Scenario: Order on a workspace page
+@e2e exclude the injected stylesheet order is built server-side, not seen in a browser; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testStandardNldesignOrder asserts element-overrides, then theme-scopes, then component-scopes
 - GIVEN the nldesign design system is active
 - WHEN a workspace page is rendered
 - THEN the injected stylesheets MUST list `systems/nldesign/element-overrides` before `theme-scopes`
 - AND they MUST list `theme-scopes` before `component-scopes`
 
 #### Scenario: Order on the login page
+@e2e exclude the injected stylesheet order is built server-side, not seen in a browser; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testThemeScopesFollowTheLastLasuiteStylesheetOnTheLoginPage asserts theme-scopes after the last lasuite stylesheet and before component-scopes
 - GIVEN the lasuite design system is active
 - WHEN the login page is rendered
 - THEN `theme-scopes` MUST follow the last lasuite stylesheet
