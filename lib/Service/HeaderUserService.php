@@ -106,11 +106,19 @@ class HeaderUserService {
 	public const BELL_SCRIPT = 'header-bell';
 
 	/**
+	 * The script that lets a person collapse the app navigation to a column of icons
+	 * (js/navigation-collapse.js). It goes with css/navigation-collapse.css.
+	 *
+	 * @var string
+	 */
+	public const NAVIGATION_COLLAPSE_SCRIPT = 'navigation-collapse';
+
+	/**
 	 * The workplace header's scripts, in the order {@see self::emitScript()} loads them.
 	 *
 	 * @var list<string>
 	 */
-	public const HEADER_SCRIPTS = [self::SCRIPT, self::BRAND_SCRIPT, self::CREATE_SCRIPT, self::BELL_SCRIPT];
+	public const HEADER_SCRIPTS = [self::SCRIPT, self::BRAND_SCRIPT, self::CREATE_SCRIPT, self::BELL_SCRIPT, self::NAVIGATION_COLLAPSE_SCRIPT];
 
 	/**
 	 * The light layout's script (js/workplace-apps.js): the input mode and the words on every page,
@@ -265,7 +273,7 @@ class HeaderUserService {
 	}//end providePerson()
 
 	/**
-	 * Load js/header-user.js, js/header-brand.js, js/header-create.js and js/header-bell.js. A seam, so unit tests need no
+	 * Load js/header-user.js, js/header-brand.js, js/header-create.js, js/header-bell.js and js/navigation-collapse.js. A seam, so unit tests need no
 	 * Nextcloud bootstrap. js/workplace-apps.js is not one of them: {@see self::emitLightLayoutScript()}.
 	 *
 	 * @return void

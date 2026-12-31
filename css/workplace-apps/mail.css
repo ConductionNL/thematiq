@@ -788,3 +788,12 @@
 .modal-mask .modal-wrapper--large .app-settings__navigation .app-settings__title {
 	padding-block: 20px 12px;
 }
+
+/* The person's collapse (css/navigation-collapse.css): what only Mail draws in the column. */
+@media (min-width: 1024px) {
+	:root[data-thematiq-navigation='collapsed'] :is(#content, #content-vue).app-mail #app-navigation-vue .app-navigation-new {
+		display: flex;
+		justify-content: center;
+		padding-inline: 0;
+	}
+}

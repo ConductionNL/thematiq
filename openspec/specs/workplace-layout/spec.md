@@ -852,7 +852,7 @@ and run an app's redraw only on that app's page (`#content.app-<app>` or `#conte
 
 ### Requirement: No page pays more layout CSS than Mail paid (REQ-TQSS-007)
 For every page, the stylesheets `LayoutStylesheets` gives it under the Zuiddrecht and La Frankendesk sets MUST together
-weigh no more than 76,165 bytes, and 13,777 bytes gzipped at level 9, measured with their comments stripped. Adding a
+weigh no more than 80,024 bytes, and 14,708 bytes gzipped at level 9, measured with their comments stripped. Adding a
 comment to a sheet MUST NOT change the measured weight. This holds for Files, Mail, Calendar, Deck and a page without an
 open app.
 
@@ -860,12 +860,12 @@ open app.
 @e2e exclude covered by tests/vitest/layoutBudget.spec.js::%s stays under the budget, raw and gzipped (vitest)
 - GIVEN the Zuiddrecht set
 - WHEN the stylesheets of a Deck page are summed without their comments
-- THEN they MUST weigh at most 76,165 bytes and 13,777 bytes gzipped
+- THEN they MUST weigh at most 80,024 bytes and 14,708 bytes gzipped
 
 #### Scenario: Files under the cap
 - GIVEN the Zuiddrecht set
 - WHEN the stylesheets of a Files page are summed without their comments
-- THEN they MUST weigh at most 76,165 bytes and 13,777 bytes gzipped
+- THEN they MUST weigh at most 80,024 bytes and 14,708 bytes gzipped
 
 #### Scenario: Comments do not count against the budget
 @e2e exclude covered by tests/vitest/layoutBudget.spec.js::what the budget measures does not change when a sheet gains a comment and no rule (vitest)

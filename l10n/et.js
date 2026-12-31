@@ -2639,7 +2639,9 @@ OC.L10N.register(
         "Not resolved": "Not resolved",
         "Not resolved, refers to {token}": "Not resolved, refers to {token}",
         "Builds on": "Builds on",
-        "A custom token set named \"%s\" already exists. Delete or rename it first.": "A custom token set named \"%s\" already exists. Delete or rename it first."
+        "A custom token set named \"%s\" already exists. Delete or rename it first.": "A custom token set named \"%s\" already exists. Delete or rename it first.",
+        "Collapse menu": "Collapse menu",
+        "Expand menu": "Expand menu"
     },
     "nplurals=2; plural=(n != 1);"
 )
