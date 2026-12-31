@@ -770,6 +770,7 @@ app that declares nothing MUST keep its full navigation.
 - THEN the navigation MUST be 64 px wide through the shared declared-fold rule
 
 #### Scenario: An app that declares nothing never folds
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::carries the rail once: one registered property, folded rules under its style query, switched on only for an app that declares the fold (vitest: the rail is switched on only under the declared-fold query and the shared rules name no app) and tests/vitest/workplaceApps.spec.js (vitest: mail.css sets no rail property)
 - GIVEN a Files page with the sidebar open, Files declaring no fold
 - WHEN it renders
 - THEN the navigation MUST keep its full width
