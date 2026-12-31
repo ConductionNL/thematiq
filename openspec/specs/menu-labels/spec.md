@@ -252,18 +252,21 @@ of Layout and options (admin-settings, Show Menu Labels Checkbox), saved through
 The menu labels feature MUST improve accessibility by providing text-based navigation alternatives.
 
 #### Scenario: Screen reader improvement
+@e2e exclude no screen reader runs in the suite; vitest tests/vitest/menuLabelsVisibleText.spec.js::puts the visible text and the accessible name side by side in a rendered header (the label text equals the link's aria-label)
 - GIVEN the show-menu-labels feature is enabled
 - WHEN a screen reader user navigates the header menu
 - THEN each menu item MUST have visible text that matches the `aria-label` or accessible name
 - AND the visible label MUST improve discoverability compared to icon-only navigation
 
 #### Scenario: Cognitive accessibility
+@e2e exclude whether a person recognises an app by its name is a judgement, not a browser state; vitest tests/vitest/menuLabelsVisibleText.spec.js::shows the label of every header menu entry as text with !important, and never takes it away again
 - GIVEN users unfamiliar with Nextcloud's icon set
 - WHEN they navigate the header menu with labels enabled
 - THEN they MUST be able to identify each app by its text name
 - AND this MUST reduce the cognitive load of memorizing icon meanings
 
 #### Scenario: Feature satisfies WCAG guidelines
+@e2e exclude the rules are read from css/show-menu-labels.css and a jsdom header, not a rendered page; vitest tests/vitest/menuLabelsVisibleText.spec.js::never takes label text away with a clip, a zero size or an indent off screen, and shows every label as text
 - GIVEN the show-menu-labels CSS is loaded
 - WHEN the header navigation renders
 - THEN visible labels MUST satisfy WCAG 2.1 AA SC 1.3.1 (Info and Relationships) by providing explicit text
