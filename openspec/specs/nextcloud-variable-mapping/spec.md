@@ -47,6 +47,7 @@ Every `theme` entry in the Nextcloud variable inventory MUST be either mapped to
 - AND the reason it was once left alone MUST be kept as the token's note for theme authors
 
 #### Scenario: Excluded variable
+@e2e exclude an inventory guard over the stylesheets, no page of its own; covered by tests/vitest/nextcloudVariableInventory.spec.js::excludes every icon entry with a reason, and no thematiq stylesheet assigns one (vitest)
 - GIVEN a Nextcloud CSS variable whose inventory class is `icon`
 - WHEN the inventory guard runs
 - THEN the variable MUST carry status `excluded` with a reason
