@@ -311,6 +311,7 @@ class TokenValueTypesTest extends TestCase {
 	 * Scenario: a translucent primary is synced as its blend over the background; an opaque one unchanged.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-a-translucent-primary-colour-is-synced-as-its-blend
 	 */
 	public function testTranslucentPrimaryIsBlendedForCore(): void {
 		$stored = [];
