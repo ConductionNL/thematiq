@@ -276,6 +276,7 @@ describe('admin.js: applying a set with another top bar', () => {
 			expect(carried()).toBe('Applied. ' + RELOADED)
 		})
 
+		// @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-the-theming-offer-comes-before-the-reload
 		it('runs the ticked theming sync before the reload, and carries its result', async () => {
 			await load({
 				from: 'conduction-new',

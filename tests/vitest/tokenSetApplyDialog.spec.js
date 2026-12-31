@@ -205,6 +205,7 @@ describe('admin.js token-set apply dialog', () => {
 		document.body.innerHTML = ''
 	})
 
+	// @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-dialog-shows-only-changed-tokens
 	it('opens on another set and shows only the values that differ from what the page resolves', async () => {
 		const { overlay } = await switchSet({ [A]: '#123456', [B]: '#abcdef' }, () =>
 			document.documentElement.style.setProperty(B, '#abcdef'),
@@ -216,6 +217,7 @@ describe('admin.js token-set apply dialog', () => {
 		expect(tokens).toEqual([A])
 	})
 
+	// @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-admin-selects-the-same-token-set-that-is-already-active
 	it('opens no dialog when the new set changes no value the page shows', async () => {
 		const { overlay } = await switchSet({ [A]: '#123456' }, () =>
 			document.documentElement.style.setProperty(A, '#123456'),
@@ -223,6 +225,8 @@ describe('admin.js token-set apply dialog', () => {
 		expect(overlay).toBeNull()
 	})
 
+	// @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-all-changes-selected-by-default
+	// @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-admin-checks-a-row
 	it('ticks every value at first and previews each one inline on the page', async () => {
 		const { overlay } = await switchSet({ [A]: '#123456', [B]: '#abcdef' })
 		expect(check(overlay, A).checked).toBe(true)
@@ -231,6 +235,8 @@ describe('admin.js token-set apply dialog', () => {
 		expect(inline(B)).toBe('#abcdef')
 	})
 
+	// @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-admin-unchecks-a-row
+	// @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-admin-unchecks-a-row-live-preview-in-dialog
 	it('puts an unticked value back to what the page showed, and leaves it out of the write', async () => {
 		const { overlay, posts } = await switchSet(
 			{ [A]: '#123456', [B]: '#abcdef' },
@@ -251,6 +257,7 @@ describe('admin.js token-set apply dialog', () => {
 		})
 	})
 
+	// @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-select-all--deselect-all
 	it('ticks every value again with Select all after Select none', async () => {
 		const { overlay } = await switchSet({ [A]: '#123456', [B]: '#abcdef' })
 		overlay.querySelector('#nldesign-apply-deselect-all').click()
@@ -262,6 +269,7 @@ describe('admin.js token-set apply dialog', () => {
 		expect(inline(A)).toBe('#123456')
 	})
 
+	// @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-dialog-closed-with-cancel
 	it('on Cancel drops the preview, writes nothing and puts the dropdown back', async () => {
 		const { overlay, posts, select } = await switchSet({ [A]: '#123456' })
 		overlay.querySelector('.nldesign-dialog-cancel').click()
