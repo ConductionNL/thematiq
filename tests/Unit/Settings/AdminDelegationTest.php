@@ -101,6 +101,7 @@ class AdminDelegationTest extends TestCase {
 	 * claiming one of its own, and sorts after core's entries.
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-settings-panel-appears-in-admin-area
 	 *
 	 * @return void
 	 */

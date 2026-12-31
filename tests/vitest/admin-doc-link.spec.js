@@ -108,6 +108,7 @@ describe('admin.js documentation link', () => {
 		document.body.innerHTML = ''
 	})
 
+	// @spec openspec/specs/admin-settings/spec.md#scenario-the-link-follows-the-dropdown
 	it('follows the dropdown to the docs of the picked design system', async () => {
 		await mount({
 			tokenSets: TOKEN_SETS,

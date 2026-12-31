@@ -135,6 +135,7 @@ describe('admin.js group theming section', () => {
 		vi.restoreAllMocks()
 	})
 
+	// @spec openspec/specs/admin-settings/spec.md#scenario-section-lists-mappings-in-priority-order
 	it('renders mapping rows in the stored priority order', async () => {
 		buildDom()
 		installFetchRouter([
@@ -430,6 +431,7 @@ describe('admin.js group theming section', () => {
 	/**
 	 * @spec openspec/specs/admin-settings/spec.md#admin-adds-reorders-and-saves-a-mapping
 	 */
+	// @spec openspec/specs/admin-settings/spec.md#scenario-admin-adds-reorders-and-saves-a-mapping
 	it('adds a mapping, saves it, moves it up, saves the order and reloads in that order', async () => {
 		buildDom()
 		let stored = [{ group: 'gemeente-a', tokenSet: 'amsterdam' }]

@@ -146,6 +146,7 @@ describe('tabs of the Theming page', () => {
 		listeners = []
 	})
 
+	// @spec openspec/specs/admin-settings/spec.md#scenario-general-opens-on-arrival
 	it('draws the eight tabs of TqAdminHeader and opens General, with the version card, on arrival', async () => {
 		await load()
 
