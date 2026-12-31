@@ -708,6 +708,7 @@ class DarkPaletteServiceTest extends TestCase {
 	 * private method, so it fails if either half drifts from the other.
 	 *
 	 * @return void
+	 * @spec openspec/specs/runtime-file-storage/spec.md#scenario-the-generator-changes
 	 */
 	public function testAnArtefactFromAnOlderGeneratorIsNotFresh(): void {
 		$tokenCss = ":root {\n\t--nldesign-color-primary: #154273;\n}\n";
@@ -754,6 +755,7 @@ class DarkPaletteServiceTest extends TestCase {
 	 * everything else is eligible.
 	 *
 	 * @return void
+	 * @spec openspec/specs/high-contrast-token-set/spec.md#scenario-the-generator-leaves-the-hand-written-variant-alone
 	 */
 	public function testEligibility(): void {
 		$this->assertFalse(condition: $this->service->isEligible(designSystemId: 'none'));
