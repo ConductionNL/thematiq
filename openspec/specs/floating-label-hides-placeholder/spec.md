@@ -10,6 +10,7 @@
 A theme that sets placeholder opacity SHALL keep the placeholder of a field with a floating label (`.input-field` without `--label-outside`, and `.textarea__input` without `--label-outside`) hidden while the field has no focus. It SHALL do so by not reaching those placeholders, so Nextcloud's own `opacity: 0` applies, and SHALL NOT need a rule that hides a placeholder with `!important`.
 
 #### Scenario: A labelled select at rest shows only its label
+@e2e exclude covered by tests/vitest/floatingLabelPlaceholder.spec.js::hides the placeholder of a labelled NcSelect at rest and shows it on focus and tests/vitest/floatingLabelPlaceholder.spec.js::draws every placeholder in the theme's placeholder colour (vitest: NcSelect draws its search field as an NcInputField with the label inside)
 - **GIVEN** the nldesign or high-contrast theme is active
 - **WHEN** an NcSelect with `inputLabel` "Soort" and placeholder "Alle soorten" is at rest
 - **THEN** the placeholder SHALL have opacity 0 and only "Soort" SHALL show

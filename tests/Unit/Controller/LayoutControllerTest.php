@@ -163,6 +163,7 @@ class LayoutControllerTest extends TestCase {
 					'workplaceBarLogo' => 'emblem',
 					'pageWatermark' => false,
 					'navigationEntryStyle' => 'default',
+					'navigationSettingsIcon' => 'default',
 					'surfaceCorners' => 'default',
 				],
 			],
@@ -200,6 +201,7 @@ class LayoutControllerTest extends TestCase {
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
 				'navigationEntryStyle' => 'default',
+				'navigationSettingsIcon' => 'default',
 				'surfaceCorners' => 'default',
 			],
 			actual: $response->getData()['resolved']
@@ -251,6 +253,7 @@ class LayoutControllerTest extends TestCase {
 				'workplaceBarLogo' => 'wordmark',
 				'pageWatermark' => false,
 				'navigationEntryStyle' => 'default',
+				'navigationSettingsIcon' => 'default',
 				'surfaceCorners' => 'default',
 			],
 			actual: $response->getData()['resolved']

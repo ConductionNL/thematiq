@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
@@ -233,7 +233,7 @@ class StockTokensService {
 	private function cacheKey(): string {
 		$version = $this->config->getSystemValueString('version', '0.0.0');
 		$cachebuster = $this->config->getAppValue('theming', 'cachebuster', '0');
-		$appVersion = $this->config->getAppValue(Application::APP_ID, 'installed_version', '0');
+		$appVersion = $this->config->getAppValue(AppIdentity::APP_ID, 'installed_version', '0');
 
 		return $version . ':' . $cachebuster . ':' . $appVersion;
 	}//end cacheKey()

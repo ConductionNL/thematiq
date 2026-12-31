@@ -24,16 +24,19 @@ becomes true, `'0'` false) by a repair step on upgrade, and MUST then be removed
 the labels on MUST keep them on.
 
 #### Scenario: Setting stored as enabled
+@e2e exclude covered by tests/Unit/Controller/AppMenuSettingsControllerTest.php::testTheAdministratorStoresTheTopBarTitlesSwitchOnAndOff (phpunit: the stored app value is true)
 - GIVEN an administrator
 - WHEN `POST /apps/thematiq/app-menu/defaults` is called with `{topBarTitles: true}`
 - THEN the app value `menu.topBarTitles` MUST be true
 
 #### Scenario: Setting stored as disabled
+@e2e exclude covered by tests/Unit/Controller/AppMenuSettingsControllerTest.php::testTheAdministratorStoresTheTopBarTitlesSwitchOnAndOff (phpunit: the stored app value is false)
 - GIVEN an administrator
 - WHEN `POST /apps/thematiq/app-menu/defaults` is called with `{topBarTitles: false}`
 - THEN the app value `menu.topBarTitles` MUST be false
 
 #### Scenario: Non-admin access denied
+@e2e exclude the refusal is Nextcloud's own admin-setting check, so the test pins the guard: tests/Unit/Controller/AppMenuSettingsControllerTest.php::testWhoMayCallWhat (phpunit: saveDefaults and resetDefaults carry AuthorizedAdminSetting and never NoAdminRequired)
 - GIVEN a signed-in user who is not an administrator
 - WHEN `POST /apps/thematiq/app-menu/defaults` is called with `{topBarTitles: true}`
 - THEN the request MUST be refused with 403
@@ -68,16 +71,19 @@ rules would put names back into an icon-only workplace menu; the workplace top b
 names itself (apps-menu-settings REQ-TQMT-006).
 
 #### Scenario: Feature enabled loads CSS
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testMenuLabelsLoadFromTopBarTitlesWithTheClassicHeader (phpunit)
 - GIVEN `topBarTitles` is on and the menu style is classic
 - WHEN the theme CSS is injected
 - THEN `show-menu-labels` CSS MUST be loaded
 
 #### Scenario: Feature disabled skips CSS
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testMenuLabelsAreSkippedWhenTopBarTitlesIsOff (phpunit: the stylesheet is neither linked nor inlined)
 - GIVEN `topBarTitles` is off
 - WHEN the theme CSS is injected
 - THEN `show-menu-labels` CSS MUST NOT be loaded
 
 #### Scenario: CSS loading order relative to other conditionals
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testMenuLabelsLoadAfterHideSloganAndTheCustomOverridesFromTopBarTitles (phpunit: the order of the linked files)
 - GIVEN hide_slogan and `topBarTitles` are on and the menu style is classic
 - WHEN the CSS files are loaded
 - THEN hide-slogan MUST be loaded before show-menu-labels
@@ -93,6 +99,7 @@ names itself (apps-menu-settings REQ-TQMT-006).
 When the feature is enabled, app menu icons MUST be hidden from both visual display and layout.
 
 #### Scenario: App menu icons hidden
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::hides both icon selectors with display none and visibility hidden
 - GIVEN the show-menu-labels CSS is loaded
 - WHEN the header navigation renders
 - THEN `#header nav.app-menu .app-menu-icon` MUST have `display: none !important`
@@ -100,6 +107,7 @@ When the feature is enabled, app menu icons MUST be hidden from both visual disp
 - AND both selectors MUST also have `visibility: hidden !important`
 
 #### Scenario: Icons hidden for all apps
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header, and no icon rule is scoped to one app; vitest tests/vitest/menuLabelsCss.spec.js::hides icons by class alone, never per app
 - GIVEN the show-menu-labels CSS is loaded
 - AND there are 10 apps in the menu
 - WHEN the header renders
@@ -107,6 +115,7 @@ When the feature is enabled, app menu icons MUST be hidden from both visual disp
 - AND this MUST apply to both built-in Nextcloud apps and third-party apps
 
 #### Scenario: Menu overflow icons preserved
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::never hides the overflow trigger or its dropdown
 - GIVEN the show-menu-labels CSS is loaded
 - AND there are more apps than fit in the header
 - WHEN the overflow/more menu button renders
@@ -117,6 +126,7 @@ When the feature is enabled, app menu icons MUST be hidden from both visual disp
 When the feature is enabled, app menu labels MUST be visible and properly styled for readability.
 
 #### Scenario: Labels made visible
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::makes labels visible
 - GIVEN the show-menu-labels CSS is loaded
 - WHEN the header navigation renders
 - THEN `#header nav.app-menu .app-menu-entry__label` MUST have `display: inline-block !important`
@@ -124,6 +134,7 @@ When the feature is enabled, app menu labels MUST be visible and properly styled
 - AND `opacity: 1 !important`
 
 #### Scenario: Label typography
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::types labels at 14px, weight 400, line height 1.4, nowrap, and the active label at 600
 - GIVEN labels are visible
 - WHEN the styling is applied
 - THEN font-size MUST be `14px`
@@ -133,6 +144,7 @@ When the feature is enabled, app menu labels MUST be visible and properly styled
 - AND line-height MUST be `1.4` for readability
 
 #### Scenario: Label positioning overrides Nextcloud defaults
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::overrides the default label positioning
 - GIVEN labels are visible
 - WHEN the styling is applied
 - THEN `position` MUST be `static` (overriding any absolute positioning from Nextcloud)
@@ -141,12 +153,14 @@ When the feature is enabled, app menu labels MUST be visible and properly styled
 - AND `text-align` MUST be `center`
 
 #### Scenario: Label padding for spacing
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::pads labels 0 8px and aligns them in the middle
 - GIVEN labels are visible
 - WHEN the styling is applied
 - THEN each label MUST have `padding: 0 8px` for horizontal spacing between labels
 - AND `vertical-align: middle` for vertical alignment within the header
 
 #### Scenario: Labels use the NL Design font
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::sets no font family, so a label keeps the header font of the active design system
 - GIVEN labels are visible and the nldesign design system is active
 - WHEN text is rendered
 - THEN the font-family MUST inherit from `--nldesign-font-family` (Fira Sans) via the element-overrides layer
@@ -156,6 +170,7 @@ When the feature is enabled, app menu labels MUST be visible and properly styled
 When labels are shown, menu entries MUST be properly sized and laid out to accommodate text.
 
 #### Scenario: Menu entry dimensions
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::sizes each entry to its label, never below 80px
 - GIVEN the show-menu-labels CSS is loaded
 - WHEN menu entries render
 - THEN `.app-menu-entry` MUST have `height: var(--header-height)` for full header height
@@ -164,6 +179,7 @@ When labels are shown, menu entries MUST be properly sized and laid out to accom
 - AND `flex-shrink: 0` to prevent compression when header space is limited
 
 #### Scenario: Menu entry link layout
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::lays the entry link out as a centred column over the full entry height
 - GIVEN labels are visible
 - WHEN `.app-menu-entry__link` renders
 - THEN it MUST have `display: flex`, `flex-direction: column`, `align-items: center`, `justify-content: center`
@@ -171,6 +187,7 @@ When labels are shown, menu entries MUST be properly sized and laid out to accom
 - AND `padding: 0` to reset default Nextcloud padding
 
 #### Scenario: Menu stretches to accommodate all labels
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; the auto width and the 80px minimum are the rule; vitest tests/vitest/menuLabelsCss.spec.js::sizes each entry to its label, never below 80px
 - GIVEN there are 8 apps with labels of varying lengths
 - WHEN the header menu renders
 - THEN each entry MUST auto-size to its label width (minimum 80px)
@@ -180,6 +197,7 @@ When labels are shown, menu entries MUST be properly sized and laid out to accom
 When labels are shown, the active item MUST be indicated by bold text weight rather than the default Nextcloud indicator.
 
 #### Scenario: Default active indicator removed
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::removes the default active dot
 - GIVEN the show-menu-labels CSS is loaded
 - AND an app menu entry has the `app-menu-entry--active` class
 - WHEN the `::before` pseudo-element renders
@@ -188,6 +206,7 @@ When labels are shown, the active item MUST be indicated by bold text weight rat
 - AND the default Nextcloud black dot indicator MUST be invisible
 
 #### Scenario: Active item distinguished by font weight
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::types labels at 14px, weight 400, line height 1.4, nowrap, and the active label at 600
 - GIVEN the active app has the `app-menu-entry--active` class
 - WHEN the label renders
 - THEN the label MUST have `font-weight: 600` (semi-bold)
@@ -195,6 +214,7 @@ When labels are shown, the active item MUST be indicated by bold text weight rat
 - AND this weight difference MUST be the sole visual indicator of the active state
 
 #### Scenario: Active state visible on all backgrounds
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; no colour is set, so the header token applies; vitest tests/vitest/menuLabelsCss.spec.js::leaves the label colour to the header text token
 - GIVEN the header background varies by token set (white, dark, etc.)
 - WHEN the active label is displayed
 - THEN the font-weight difference MUST be perceivable regardless of background color
@@ -251,6 +271,7 @@ The menu labels feature MUST improve accessibility by providing text-based navig
 The menu labels feature MUST handle varying header widths without breaking the layout.
 
 #### Scenario: Labels on wide viewport
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::never truncates a label: no max-width, ellipsis or clipped overflow on a label rule
 - GIVEN the viewport is wider than 1200px
 - AND 8 apps are installed
 - WHEN the header renders with labels
@@ -258,6 +279,7 @@ The menu labels feature MUST handle varying header widths without breaking the l
 - AND no labels MUST be truncated
 
 #### Scenario: Labels on narrow viewport
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::keeps an entry at its natural width on a narrow header and tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::hides no label behind a media query, so a narrow viewport only overflows
 - GIVEN the viewport is narrower than 768px
 - AND many apps are installed
 - WHEN the header renders with labels
@@ -265,6 +287,7 @@ The menu labels feature MUST handle varying header widths without breaking the l
 - AND the Nextcloud overflow menu MUST accommodate apps that do not fit
 
 #### Scenario: Labels with nowrap prevent wrapping
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::types labels at 14px, weight 400, line height 1.4, nowrap, and the active label at 600
 - GIVEN a label text is "Zaakafhandelcomponent" (20+ characters)
 - WHEN the entry renders
 - THEN `white-space: nowrap` MUST prevent the text from wrapping to a second line
@@ -274,6 +297,7 @@ The menu labels feature MUST handle varying header widths without breaking the l
 The menu labels and hide slogan features MUST be independently configurable and MUST NOT interfere with each other.
 
 #### Scenario: Both features enabled simultaneously
+@e2e exclude the two stylesheets are read, not a rendered login and header; vitest tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::hide-slogan touches only the guest footer, never the header menu and tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::show-menu-labels touches only the header menu and its popover, never the login footer
 - GIVEN hide slogan is enabled AND show menu labels is enabled
 - WHEN a user navigates from the login page to the dashboard
 - THEN the login page MUST have the slogan hidden
@@ -281,6 +305,7 @@ The menu labels and hide slogan features MUST be independently configurable and 
 - AND both features MUST function correctly together
 
 #### Scenario: Only menu labels enabled
+@e2e exclude the two stylesheets are read, not a rendered login and header; vitest tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::show-menu-labels touches only the header menu and its popover, never the login footer
 - GIVEN hide slogan is disabled AND show menu labels is enabled
 - WHEN the user is on the login page
 - THEN the slogan MUST be visible

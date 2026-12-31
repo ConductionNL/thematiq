@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IUserSession;
 
@@ -145,7 +145,7 @@ class ThemePreviewBannerService {
 	 * @spec openspec/specs/theme-preview/spec.md#requirement-preview-banner
 	 */
 	protected function emitPreviewAssets(): void {
-		\OCP\Util::addScript(application: Application::APP_ID, file: 'preview-banner');
-		\OCP\Util::addStyle(application: Application::APP_ID, file: 'preview-banner');
+		\OCP\Util::addScript(application: AppIdentity::APP_ID, file: 'preview-banner');
+		\OCP\Util::addStyle(application: AppIdentity::APP_ID, file: 'preview-banner');
 	}//end emitPreviewAssets()
 }//end class

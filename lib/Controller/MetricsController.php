@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\CustomOverridesService;
 use OCA\Thematiq\Service\TokenSetService;
 use OCP\AppFramework\Controller;
@@ -102,7 +102,7 @@ class MetricsController extends Controller {
 	 * @return list<string> The metric lines.
 	 */
 	private function infoLines(): array {
-		$appVersion = $this->config->getAppValue(Application::APP_ID, 'installed_version', '0.0.0');
+		$appVersion = $this->config->getAppValue(AppIdentity::APP_ID, 'installed_version', '0.0.0');
 		$ncVersion = $this->config->getSystemValueString('version', '0.0.0');
 
 		return [
@@ -125,8 +125,8 @@ class MetricsController extends Controller {
 	 * @return list<string> The metric lines.
 	 */
 	private function counterLines(): array {
-		$syncsTotal = (int)$this->config->getAppValue(Application::APP_ID, 'theming_syncs_total', '0');
-		$auditTotal = (int)$this->config->getAppValue(Application::APP_ID, 'audit_entries_total', '0');
+		$syncsTotal = (int)$this->config->getAppValue(AppIdentity::APP_ID, 'theming_syncs_total', '0');
+		$auditTotal = (int)$this->config->getAppValue(AppIdentity::APP_ID, 'audit_entries_total', '0');
 
 		return [
 			'# HELP nldesign_theming_syncs_total Total theming sync operations',
@@ -152,7 +152,7 @@ class MetricsController extends Controller {
 			$lines = array_merge($lines, $this->tokenSetTotalLines(count: $this->tokenSetService->countAvailableTokenSets()));
 
 			// Active token set.
-			$activeSet = $this->config->getAppValue(Application::APP_ID, 'token_set', 'rijkshuisstijl');
+			$activeSet = $this->config->getAppValue(AppIdentity::APP_ID, 'token_set', 'rijkshuisstijl');
 			$lines[] = '# HELP nldesign_active_token_set Currently active token set';
 			$lines[] = '# TYPE nldesign_active_token_set gauge';
 			$lines[] = 'nldesign_active_token_set{name="' . $activeSet . '"} 1';

@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Settings;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\AppMenuTopBarTitles;
 use OCA\Thematiq\Service\EmailThemingService;
 use OCA\Thematiq\Service\TokenSetSelectionPolicy;
@@ -129,7 +129,7 @@ class Admin implements IDelegatedSettings {
 		$state = $this->formState();
 		$this->publishBootState(state: $state);
 
-		return new TemplateResponse(Application::APP_ID, 'settings/admin', $this->templateParams(state: $state));
+		return new TemplateResponse(AppIdentity::APP_ID, 'settings/admin', $this->templateParams(state: $state));
 	}//end getForm()
 
 	/**
@@ -143,7 +143,7 @@ class Admin implements IDelegatedSettings {
 	private function formState(): array {
 		// The PICKER, not the catalogue. See TokenSetSelectionPolicy.
 		$tokenSets = $this->selectableTokenSets();
-		$currentTokenSet = $this->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud');
+		$currentTokenSet = $this->config->getAppValue(AppIdentity::APP_ID, 'token_set', 'nextcloud');
 		$state = ['tokenSets' => $tokenSets, 'currentTokenSet' => $currentTokenSet] + $this->flagState();
 		$state['currentDesignSystem'] = $this->designSystemOf(tokenSets: $tokenSets, tokenSetId: $currentTokenSet);
 		$state['emailThemingState'] = $this->services->emailTheming->getState();
@@ -352,7 +352,7 @@ class Admin implements IDelegatedSettings {
 	 * @return bool Whether the flag is on.
 	 */
 	private function isFlagOn(string $key, string $fallback = '0'): bool {
-		return ($this->config->getAppValue(Application::APP_ID, $key, $fallback) === '1');
+		return ($this->config->getAppValue(AppIdentity::APP_ID, $key, $fallback) === '1');
 	}//end isFlagOn()
 
 	/**
@@ -426,7 +426,7 @@ class Admin implements IDelegatedSettings {
 	private function getActiveIconPackIndicator(string $tokenSetId): array {
 		$activeIconPacks = $this->services->designSystems->resolveActiveIconPacks(tokenSetId: $tokenSetId);
 
-		$override = trim($this->config->getAppValue(Application::APP_ID, 'icon_pack', ''));
+		$override = trim($this->config->getAppValue(AppIdentity::APP_ID, 'icon_pack', ''));
 
 		$iconPackSource = 'design-system';
 		if ($override !== '' && $activeIconPacks === [$override]) {
@@ -567,7 +567,7 @@ class Admin implements IDelegatedSettings {
 	 * @spec openspec/specs/platform-properties/spec.md#requirement-theming-can-be-delegated-through-cores-admin-delegation-req-tplat-008
 	 */
 	public function getAuthorizedAppConfig(): array {
-		return [Application::APP_ID => self::AUTHORIZED_CONFIG_KEYS];
+		return [AppIdentity::APP_ID => self::AUTHORIZED_CONFIG_KEYS];
 	}//end getAuthorizedAppConfig()
 	/**
 	 * The sets the picker offers: every named shipped set the vocabulary audit

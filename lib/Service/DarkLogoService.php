@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\Files\IAppData;
 use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFolder;
@@ -102,7 +102,7 @@ class DarkLogoService {
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
 	 */
 	public function getMode(): string {
-		return self::normaliseMode(mode: (string)$this->config->getAppValue(Application::APP_ID, self::KEY_MODE, 'set'));
+		return self::normaliseMode(mode: (string)$this->config->getAppValue(AppIdentity::APP_ID, self::KEY_MODE, 'set'));
 	}//end getMode()
 
 	/**
@@ -143,7 +143,7 @@ class DarkLogoService {
 			throw new RuntimeException(message: 'No own dark logo uploaded.', code: 409);
 		}
 
-		$this->config->setAppValue(Application::APP_ID, self::KEY_MODE, $mode);
+		$this->config->setAppValue(AppIdentity::APP_ID, self::KEY_MODE, $mode);
 	}//end setMode()
 
 	/**
@@ -154,7 +154,7 @@ class DarkLogoService {
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
 	 */
 	public function getAsset(): ?array {
-		return self::readAssetMeta(raw: (string)$this->config->getAppValue(Application::APP_ID, self::KEY_ASSET, ''));
+		return self::readAssetMeta(raw: (string)$this->config->getAppValue(AppIdentity::APP_ID, self::KEY_ASSET, ''));
 	}//end getAsset()
 
 	/**
@@ -183,7 +183,7 @@ class DarkLogoService {
 			'uploadedAt' => time(),
 			'name' => self::cleanName(name: $name, extension: self::TYPES[$mime]),
 		];
-		$this->config->setAppValue(Application::APP_ID, self::KEY_ASSET, (string)json_encode($meta));
+		$this->config->setAppValue(AppIdentity::APP_ID, self::KEY_ASSET, (string)json_encode($meta));
 
 		return $meta;
 	}//end store()

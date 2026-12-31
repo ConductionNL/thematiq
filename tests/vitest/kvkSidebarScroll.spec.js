@@ -48,11 +48,13 @@ describe('the KVK navigation column', () => {
 		)
 	})
 
-	it('draws Advanced with the filled cog', () => {
-		expect(
-			body(
-				":is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__icon svg path",
-			),
-		).toMatch(/d: path\('M12,15\.5A3\.5/)
+	it('draws Advanced with the filled cog from the shared sheet', () => {
+		const sets = JSON.parse(fs.readFileSync(path.join(ROOT, 'token-sets.json'), 'utf8'))
+		expect(sets.find((set) => set.id === 'kvk').layout.navigation_settings_icon).toBe('filled')
+		expect(kvk).not.toMatch(/M12,15\.5A3\.5/)
+		const shared = strip(
+			fs.readFileSync(path.join(ROOT, 'css/navigation-settings-icon-filled.css'), 'utf8'),
+		)
+		expect(shared).toMatch(/\[data-testid='cn-nav-settings'\]\s*> :first-child\s*\.button-vue__icon\s*svg\s*path \{\s*d: path\(\s*'M12,15\.5A3\.5/)
 	})
 })

@@ -9,6 +9,9 @@
  * value the NL Design System source gives it, from steps of the Rijksoverheid
  * palette (docs/reference/token-set-notes/rijkshuisstijl.md). The layer may
  * choose which step paints a role; it may not invent a colour.
+ *
+ * @spec openspec/specs/rijkshuisstijl-case-page-ground-and-card-rules/spec.md#scenario-the-ground-side-column-and-card-rule
+ * @spec openspec/specs/rijkshuisstijl-start-page-lists-and-link-cards/spec.md#scenario-lists-link-cards-and-news-cards
  */
 import fs from './helpers/cssSource.js'
 import path from 'node:path'
@@ -388,6 +391,7 @@ describe('the Rijkshuisstijl override layer', () => {
 			workplace_layout: 'light',
 			header_style: 'workplace',
 			navigation_entry_style: 'flat',
+			navigation_settings_icon: 'filled',
 		})
 		const flags = rules.find((rule) => rule.selector === 'html')
 		expect(flags.body).toContain('--thematiq-quick-add-labelled: 1')
@@ -815,7 +819,8 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(head.body).toContain(
 			'border: 1px solid var(--rijkshuisstijl-color-cool-grey-300)',
 		)
-		expect(head.body).toContain('border-radius: 0')
+		// Square corners come from the shared --thematiq-detail-header-card rule.
+		expect(overrides).toMatch(/--thematiq-detail-header-card:\s*1;/)
 		const title = rules.find((rule) =>
 			rule.selector.endsWith(
 				'.cn-detail-page__header--board .cn-detail-page__title',

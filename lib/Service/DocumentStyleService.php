@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 
 /**
  * The values a generated document needs to follow the house style: the
@@ -274,7 +274,7 @@ class DocumentStyleService {
 		}
 
 		return [
-			'url' => $this->brandAssets->urls->imagePath(Application::APP_ID, $relative),
+			'url' => $this->brandAssets->urls->imagePath(AppIdentity::APP_ID, $relative),
 			'mime' => $this->imageMime(path: $relative),
 		];
 	}//end setLogo()

@@ -73,6 +73,8 @@ class ClaimAccuracyTest extends TestCase {
 	 *
 	 * @spec openspec/specs/claim-accuracy/spec.md
 	 *
+	 * @spec openspec/specs/claim-accuracy/spec.md#scenario-declared-licence-equals-the-bundled-licence
+	 *
 	 * @return void
 	 */
 	public function testManifestLicenceMatchesBundledLicence(): void {
@@ -118,6 +120,8 @@ class ClaimAccuracyTest extends TestCase {
 	 *
 	 * @spec openspec/specs/beta-alignment/spec.md#requirement-infoxml-localisation
 	 *
+	 * @spec openspec/specs/beta-alignment/spec.md#scenario-dutch-summary-is-a-translation-not-a-copy
+	 *
 	 * @return void
 	 */
 	public function testManifestTextIsPairedInEnglishAndDutch(): void {
@@ -152,6 +156,8 @@ class ClaimAccuracyTest extends TestCase {
 	 * Every PHP file under lib/ carries SPDX-License-Identifier: EUPL-1.2 and none declares AGPL.
 	 *
 	 * @spec openspec/specs/claim-accuracy/spec.md
+	 *
+	 * @spec openspec/specs/claim-accuracy/spec.md#scenario-spdx-headers-agree-with-the-manifest
 	 *
 	 * @return void
 	 */
@@ -197,6 +203,8 @@ class ClaimAccuracyTest extends TestCase {
 	 *
 	 * @spec openspec/specs/claim-accuracy/spec.md
 	 *
+	 * @spec openspec/specs/claim-accuracy/spec.md#scenario-checklist-licence-and-host-are-correct
+	 *
 	 * @return void
 	 */
 	public function testGovernmentChecklistStatesRealLicenceAndHost(): void {
@@ -239,6 +247,8 @@ class ClaimAccuracyTest extends TestCase {
 	 * every referenced woff2/woff file exists on disk.
 	 *
 	 * @spec openspec/specs/claim-accuracy/spec.md
+	 *
+	 * @spec openspec/specs/claim-accuracy/spec.md#scenario-stylesheet-uses-only-bundled-fonts
 	 *
 	 * @return void
 	 */
@@ -315,6 +325,8 @@ class ClaimAccuracyTest extends TestCase {
 	 * and project.md does not state a different total.
 	 *
 	 * @spec openspec/specs/claim-accuracy/spec.md
+	 *
+	 * @spec openspec/specs/claim-accuracy/spec.md#scenario-readme-count-equals-the-inventory
 	 *
 	 * @return void
 	 */
@@ -533,6 +545,8 @@ class ClaimAccuracyTest extends TestCase {
 	 *
 	 * @spec openspec/specs/claim-accuracy/spec.md
 	 *
+	 * @spec openspec/specs/claim-accuracy/spec.md#scenario-declared-floor-equals-the-lowest-tested-nextcloud-ref
+	 *
 	 * @return void
 	 */
 	public function testDeclaredNextcloudRangeMatchesTheTestedMatrix(): void {
@@ -582,6 +596,8 @@ class ClaimAccuracyTest extends TestCase {
 	 * instances whose PHP it cannot run on.
 	 *
 	 * @spec openspec/specs/claim-accuracy/spec.md
+	 *
+	 * @spec openspec/specs/claim-accuracy/spec.md#scenario-declared-php-floor-is-satisfiable-on-the-declared-nextcloud-floor
 	 *
 	 * @return void
 	 */

@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\Exception\RestrictedSetNotConfirmedException;
 use OCP\IConfig;
 
@@ -260,7 +260,7 @@ class RestrictedSetGate {
 	public function storeConfirmation(string $tokenSetId, string $uid, string $confirmedAt): void {
 		$all = $this->confirmations();
 		$all[$tokenSetId] = ['uid' => $uid, 'at' => $confirmedAt];
-		$this->config->setAppValue(Application::APP_ID, self::CONFIG_KEY, (string)json_encode($all, JSON_UNESCAPED_SLASHES));
+		$this->config->setAppValue(AppIdentity::APP_ID, self::CONFIG_KEY, (string)json_encode($all, JSON_UNESCAPED_SLASHES));
 	}//end storeConfirmation()
 
 	/**
@@ -276,7 +276,7 @@ class RestrictedSetGate {
 	public function dropConfirmation(string $tokenSetId): void {
 		$all = $this->confirmations();
 		unset($all[$tokenSetId]);
-		$this->config->setAppValue(Application::APP_ID, self::CONFIG_KEY, (string)json_encode((object)$all, JSON_UNESCAPED_SLASHES));
+		$this->config->setAppValue(AppIdentity::APP_ID, self::CONFIG_KEY, (string)json_encode((object)$all, JSON_UNESCAPED_SLASHES));
 	}//end dropConfirmation()
 
 	/**
@@ -285,7 +285,7 @@ class RestrictedSetGate {
 	 * @return array<string, mixed> Empty when nothing is stored or the value is unreadable.
 	 */
 	private function confirmations(): array {
-		$decoded = json_decode((string)$this->config->getAppValue(Application::APP_ID, self::CONFIG_KEY, '{}'), true);
+		$decoded = json_decode((string)$this->config->getAppValue(AppIdentity::APP_ID, self::CONFIG_KEY, '{}'), true);
 		if (is_array($decoded) === false) {
 			return [];
 		}

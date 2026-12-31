@@ -74,6 +74,7 @@ The app MUST discover available token sets by scanning the `css/tokens/` directo
 The `token-sets.json` manifest MUST follow a defined schema for each entry.
 
 #### Scenario: Manifest entry with full metadata
+@e2e exclude covered by tests/Unit/AppInfo/ShippedTokenSetsTest.php::testEveryManifestEntryHasItsFileAndItsFields (phpunit: every shipped entry has a kebab-case id with a CSS file, a name and a description, and no id is listed twice) and tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testEveryDeclaredDesignSystemIsDefined (every declared design_system names an id in design-systems.json)
 
 - GIVEN a manifest entry for an organization
 - WHEN the entry is valid
@@ -190,18 +191,21 @@ The app MUST validate that a token set is valid (exists on filesystem, no path t
 - AND IConfig MUST NOT be updated
 
 #### Scenario: Path traversal with forward slash prevented
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceValidityTest.php::testAnIdWithAForwardSlashIsRefusedWithoutLookingAtAnyFile (phpunit)
 - GIVEN a malicious token set id containing `/` (e.g., "../../etc/passwd")
 - WHEN `isValidTokenSet()` is called
 - THEN `str_contains($tokenSetId, '/')` MUST return `true`
 - AND the method MUST return `false` immediately without filesystem access
 
 #### Scenario: Path traversal with dot-dot prevented
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceValidityTest.php::testAnIdWithTwoDotsIsRefusedWithoutLookingAtAnyFile (phpunit)
 - GIVEN a malicious token set id containing `..` (e.g., "..%2F..%2Fetc%2Fpasswd")
 - WHEN `isValidTokenSet()` is called
 - THEN `str_contains($tokenSetId, '..')` MUST return `true`
 - AND the method MUST return `false` immediately
 
 #### Scenario: Validation checks actual file existence
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceValidityTest.php::testAPlainIdIsValidOnlyWhenItsStylesheetExists (phpunit)
 - GIVEN the id passes path traversal checks
 - WHEN `isValidTokenSet()` continues
 - THEN it MUST construct the path `{appPath}/css/tokens/{tokenSetId}.css`
@@ -350,6 +354,7 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
 - AND they MUST include government organizations: rijkshuisstijl, duo, vng
 
 #### Scenario: La Suite set manifest entry
+@e2e exclude covered by tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testTheLaSuiteEntryPinsTheVioletAndHasNoLogo (phpunit: design_system lasuite, primary #4844AD, background #FFFFFF, and no logo on the entry or in its theming)
 
 - GIVEN the `token-sets.json` manifest
 - WHEN the `lasuite` entry is read
@@ -360,6 +365,7 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
   stays empty for trademark reasons)
 
 #### Scenario: La Suite token set file is a standard Layer-3 set
+@e2e exclude covered in part by tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testTheLaSuiteFileDeclaresOnlyNldesignPropertiesOnRoot (phpunit: the file has only the :root selector and only --nldesign-* properties); that undefined tokens fall through to the bridge defaults is not asserted
 
 - GIVEN `css/tokens/lasuite.css`
 - WHEN it is loaded after the lasuite design system bundle
@@ -368,6 +374,7 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
 - AND undefined tokens MUST fall through to the lasuite bridge/defaults values
 
 #### Scenario: Cunningham blue-base set manifest entry (optional sibling)
+@e2e exclude covered in part by tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testTheCunninghamEntryPinsTheBlueBaseAndHasNoLogo (phpunit: design_system cunningham, primary #1A509F, background #E1E2E5, no logo) and ::testTheCunninghamFileIsALayerThreeSetMatchingItsManifest (the file exists as a :root --nldesign-* set whose background-dark is #E1E2E5); that it reuses the shared defaults.css and that omitting it changes nothing for lasuite are not asserted
 
 - GIVEN the app ships the optional `cunningham` sibling set
 - WHEN the `cunningham` entry in `token-sets.json` is read
@@ -455,18 +462,22 @@ The `TokenSetService` MUST be a clean service class with `IAppManager` as its on
 Token set management endpoints MUST be registered in the route configuration.
 
 #### Scenario: List token sets route
+@e2e exclude a routes file read; PHPUnit tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheTokenSetRoutesAreMapped asserts GET /settings/tokensets is settings#getAvailableTokenSets
 - GIVEN the routes configuration in `appinfo/routes.php`
 - THEN `GET /settings/tokensets` MUST be mapped to `settings#getAvailableTokenSets`
 
 #### Scenario: No separate read route for the active token set
+@e2e exclude a routes file read; PHPUnit tests/Unit/AppInfo/NoTokenSetReadRouteTest.php::testOnlyThePostIsRegistered asserts only the POST is registered on /settings/tokenset
 - GIVEN the routes configuration
 - THEN `GET /settings/tokenset` MUST NOT be registered: the admin page reads the active set from initial state, and scripts read it from the public capability (`nldesign.tokenSet.id`)
 
 #### Scenario: Set active token set route
+@e2e exclude a routes file read; PHPUnit tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheTokenSetRoutesAreMapped asserts POST /settings/tokenset is settings#setTokenSet
 - GIVEN the routes configuration
 - THEN `POST /settings/tokenset` MUST be mapped to `settings#setTokenSet`
 
 #### Scenario: Token set preview route
+@e2e exclude a routes file read; PHPUnit tests/Unit/AppInfo/ShippedTokenSetsTest.php::testTheTokenSetRoutesAreMapped asserts GET /settings/tokenset-preview/{tokenSetId} is settings#getTokenSetPreview
 - GIVEN the routes configuration
 - THEN `GET /settings/tokenset-preview/{tokenSetId}` MUST be mapped to `settings#getTokenSetPreview`
 
@@ -480,6 +491,7 @@ The number of `--utrecht-*` component tokens a set declares MUST NOT affect sele
 Narrowing a picker MUST NOT be able to change what an instance is doing, so three ids survive both conditions.
 
 #### Scenario: Every named shipped set the audit passes is offered
+@e2e exclude the whole catalogue is read from disk by the service; PHPUnit tests/Unit/Service/TokenSetServiceSelectableTest.php::testEveryNamedShippedSetTheAuditPassesIsOfferedOnTheRealCatalogue asserts the real catalogue offers every named set the audit passes
 
 - GIVEN an instance running the stock set
 - AND `tests/Unit/fixtures/token-set-vocabulary-allowlist.json` reports no incomplete set
@@ -502,6 +514,7 @@ Narrowing a picker MUST NOT be able to change what an instance is doing, so thre
 - BECAUSE the bridge resolves 42 of its 84 declarations from `--nldesign-*` tokens the set declares, 38 from non-colour literals and 3 from a colour literal, so the set's own brand colours reach its components
 
 #### Scenario: The active set is always selectable
+@e2e exclude the dropdown is built by a policy class; PHPUnit tests/Unit/Service/TokenSetSelectionPolicyTest.php::testTheThreeSurvivorsOutrankBothConditions asserts the active set survives both conditions
 
 - GIVEN the instance is running a set the two conditions would otherwise drop
 - WHEN the dropdown is built
@@ -509,12 +522,14 @@ Narrowing a picker MUST NOT be able to change what an instance is doing, so thre
 - BECAUSE dropping it would render the panel with no option selected, and the first save would silently re-theme the instance to whatever happened to come first
 
 #### Scenario: A set a group mapping points at is always selectable
+@e2e exclude the dropdown is built by a policy class; PHPUnit tests/Unit/Service/TokenSetSelectionPolicyTest.php::testTheThreeSurvivorsOutrankBothConditions asserts a mapped set survives both conditions
 - GIVEN a per-group mapping assigns a token set to a group
 - WHEN the dropdown is built
 - THEN that set MUST still be offered
 - BECAUSE the group picker is fed from this same list, and a group's theme would disappear from the UI while still being applied
 
 #### Scenario: An imported set is always selectable
+@e2e exclude the dropdown is built by a policy class; PHPUnit tests/Unit/Service/TokenSetSelectionPolicyTest.php::testTheThreeSurvivorsOutrankBothConditions asserts a custom-* import survives both conditions
 - GIVEN an admin has imported a `custom-*` set
 - WHEN the dropdown is built
 - THEN that set MUST be offered unconditionally
@@ -618,6 +633,7 @@ The required semantic tokens are exactly:
 - AND a manifest entry with no `theming.primary_color` MUST NOT produce a mismatch either
 
 #### Scenario: A set whose design system reads no `--nldesign-*` name is not auditable
+@e2e exclude an audit result, not a page: covered by tests/Unit/Service/TokenSetVocabularyAuditServiceTest.php::testASetOnTheStockDesignSystemIsNotAuditableAndNeverFails (phpunit: a `design_system: none` set is not auditable, has empty missingRequired and foreignNldesignNames, and is complete)
 - GIVEN a set whose `design_system` is `none` (stock Nextcloud, no stylesheet)
 - WHEN the set is audited
 - THEN `auditable` MUST be false
@@ -1158,14 +1174,17 @@ unlabelled button with the `Quick add` label.
 
 ### Requirement: The KVK Set Draws The End Of Its Top Bar As The Board
 With the KVK set active the top bar MUST be 75px high with its row under the 6px band, the create button MUST be
-written, 40px high, in the set's action colour with 4px corners, the search field MUST be white, 40px high, at most
+the shared unlabelled button drawn as a 40px square in the set's action colour with 4px corners (no written label,
+as board kvk/Header draws it), the search field MUST be white, 40px high, at most
 420px wide with 4px corners, the new-notification mark MUST use the set's badge colour and the avatar MUST be a
 36px petrol circle. Other sets MUST keep the 68px bar and the round button.
 
 #### Scenario: The sheet draws the board
+@e2e exclude covered by tests/vitest/kvkHeader.spec.js::is 75px high with the row centred under the 6px band and tests/vitest/kvkHeader.spec.js::draws the create button as a magenta 40px square with 4px corners, no written label (vitest); the other sets keep 68px and the round plus per tests/vitest/kvkHeader.spec.js::leaves the shared bar alone: other sets keep 68px and the round plus
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN it is read
-- THEN it MUST set `--header-height: 75px`, `--thematiq-quick-add-labelled: 1` and the rules above from set tokens
+- THEN it MUST set `--header-height: 75px` and the rules above from set tokens
+- AND it MUST NOT set `--thematiq-quick-add-labelled`, so the create button carries no written label
 - AND `css/workplace-layout.css` MUST still set `--header-height: 68px`
 
 ### Requirement: The KVK Set Draws Headings In Its Heading Face And Colour

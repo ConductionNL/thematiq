@@ -241,17 +241,15 @@ class DesignTokensMapper {
 			return [];
 		}
 
-		$ownType = $this->stringMember(map: $node, key: '$type');
+		$type = ($this->stringMember(map: $node, key: '$type') ?? $scope->inheritedType);
 
 		if (array_key_exists('$value', $node) === true) {
-			return [$scope->prefix => $this->buildLeafEntry(node: $node, type: ($ownType ?? $scope->inheritedType))];
+			return [$scope->prefix => $this->buildLeafEntry(node: $node, type: $type)];
 		}
-
-		$effectiveInherited = ($ownType ?? $scope->inheritedType);
 
 		$leaves = [];
 		foreach ($this->groupChildren(node: $node) as $key => $child) {
-			$childScope = new LeafScope(prefix: $this->childPath(prefix: $scope->prefix, key: $key), inheritedType: $effectiveInherited);
+			$childScope = new LeafScope(prefix: $this->childPath(prefix: $scope->prefix, key: $key), inheritedType: $type);
 			$leaves = array_replace($leaves, $this->collectLeaves(node: $child, scope: $childScope));
 		}
 
@@ -592,12 +590,23 @@ class DesignTokensMapper {
 		}
 
 		$token->mapping->declarations[$target] = $result['value'];
-		if (isset($result['adapted']) === true) {
-			$this->adapted[] = ['path' => $path, 'target' => $target, 'value' => $result['value']] + $result['adapted'];
-		}
-
+		$this->recordAdapted(where: ['path' => $path, 'target' => $target], result: $result);
 		$this->maybeWarnDeprecated(token: $token, target: $target);
 	}//end assignSingleTarget()
+
+	/**
+	 * Remember that the serializer adapted a value, with what it changed.
+	 *
+	 * @param array{path: string, target: string} $where The token path and the `--nldesign-*` target it was assigned to.
+	 * @param array{ok: bool, value?: string, reason?: string, detail?: string, adapted?: array<string, mixed>} $result The serializer result.
+	 *
+	 * @return void
+	 */
+	private function recordAdapted(array $where, array $result): void {
+		if (isset($result['adapted']) === true) {
+			$this->adapted[] = $where + ['value' => $result['value']] + $result['adapted'];
+		}
+	}//end recordAdapted()
 
 	/**
 	 * The `--nldesign-*` target a token takes, when it has one no earlier token took.
@@ -667,17 +676,29 @@ class DesignTokensMapper {
 			return;
 		}
 
-		$mapped = 0;
-		$members = array_filter($value, static fn ($key): bool => is_string($key), ARRAY_FILTER_USE_KEY);
-		foreach ($members as $subKey => $subValue) {
-			$member = new TypographyMember(path: $path . '.' . $subKey, key: $subKey, value: $subValue);
-			$mapped += (int)$this->mapTypographyMember(mapping: $token->mapping, member: $member);
-		}
-
-		if ($mapped > 0) {
+		if ($this->mapTypographyMembers(token: $token, value: $value) > 0) {
 			$this->maybeWarnDeprecated(token: $token, target: null);
 		}
 	}//end processTypographyComposite()
+
+	/**
+	 * Map every string-keyed sub-property of a typography composite.
+	 *
+	 * @param MappedToken $token The composite token and the outcome so far.
+	 * @param array<mixed> $value The resolved `$value`.
+	 *
+	 * @return int How many sub-properties were mapped.
+	 */
+	private function mapTypographyMembers(MappedToken $token, array $value): int {
+		$mapped = 0;
+		$members = array_filter($value, static fn ($key): bool => is_string($key), ARRAY_FILTER_USE_KEY);
+		foreach ($members as $subKey => $subValue) {
+			$member = new TypographyMember(path: $token->ref->path . '.' . $subKey, key: $subKey, value: $subValue);
+			$mapped += (int)$this->mapTypographyMember(mapping: $token->mapping, member: $member);
+		}
+
+		return $mapped;
+	}//end mapTypographyMembers()
 
 	/**
 	 * Map one typography sub-property to its fixed target, or record why it was not.

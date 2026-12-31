@@ -55,6 +55,8 @@
    ⚠️ THIS LIVES OUTSIDE `css/tokens/` ON PURPOSE. A shipped token file is one
    flat `:root { }` block with no at-rule (TokenCssShapeTest). */
 :root {
+	/* The login title in lintblauw (--thematiq-login-title-colored). */
+	--thematiq-login-title-colored: 1;
 	--thematiq-search-fixed: 1;
 	--thematiq-search-height: 44px;
 	--thematiq-bar-search-size: 17px;
@@ -62,15 +64,20 @@
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
+	--thematiq-nav-caption-capitals: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-launchpad-column-fixed: 1;
 	--thematiq-widget-header-flat: 1;
+	--thematiq-detail-header-card: 1;
 	--thematiq-launchpad-column-pad: 22px;
 	--thematiq-launchpad-item-margin: 10px;
 	--thematiq-nav-entry-fixed: 1;
 	--thematiq-nav-entry-square: 1;
 	--thematiq-nav-caption-spaced: 1;
 	--thematiq-nav-caption-margin-top: 22px;
+	--thematiq-nav-entry-plain: 1;
+	--thematiq-nav-primary-inset: 1;
+	--thematiq-nav-primary-pad: 20px 14px 0;
 	--thematiq-nav-entry-height: 54px;
 	--thematiq-nav-inset: 10px;
 	--thematiq-nav-font-size: 20px;
@@ -431,6 +438,24 @@
 html {
 	--thematiq-quick-add-labelled: 1;
 	--thematiq-quick-add-own-only: 1;
+	/* The written create button, drawn by the shared one (see 7 below). */
+	--thematiq-quick-add-board: 1;
+	--thematiq-quick-add-labelled-board: 1;
+	--thematiq-quick-add-written-ink: 1;
+	--thematiq-quick-add-size: 44px;
+	--thematiq-quick-add-radius: 0;
+	--thematiq-quick-add-fill: var(--nldesign-color-primary);
+	--thematiq-quick-add-ink: var(--nldesign-color-primary-text);
+	--thematiq-quick-add-hover-fill: var(--nldesign-color-primary-hover);
+	--thematiq-quick-add-hover-filter: none;
+	--thematiq-quick-add-labelled-end-space: 4px;
+	--thematiq-quick-add-labelled-padding: 6px 12px 6px 10px;
+	--thematiq-quick-add-labelled-border: 1px solid transparent;
+	--thematiq-quick-add-labelled-font-size: 16px;
+	--thematiq-quick-add-labelled-font-weight: 700;
+	--thematiq-quick-add-labelled-icon-size: 22px;
+	--thematiq-quick-add-labelled-icon-stroke: 1.75;
+	--thematiq-quick-add-labelled-phone-word: 1;
 	--thematiq-bell-count: 1;
 	--thematiq-bell-badge-fixed: 1;
 	--thematiq-bell-size: 24px;
@@ -607,57 +632,18 @@ html {
 	height: 20px !important;
 }
 
-:root body:not(#body-login) #header .thematiq-quick-add--labelled {
-	margin-inline-end: 4px;
-}
-
+/* The written create button: lintblauw, 44px, square, a white bold label.
+ * The shared written create button (`--thematiq-quick-add-board` and
+ * `--thematiq-quick-add-labelled-board` in
+ * css/systems/nldesign/element-overrides.css) draws it from the tokens in
+ * the html block above. What it leaves to the set: the NL Design header and
+ * text rules outrank its ink on the label, and the 420px cap. */
 :root
 	body:not(#x):not(#y)
-	#header
-	.thematiq-quick-add--labelled
-	.thematiq-quick-add__button,
-:root
-	body:not(#x):not(#y)
-	#header
-	.thematiq-quick-add--labelled
-	.thematiq-quick-add__button
-	:is(.button-vue__text, span) {
-	color: var(--nldesign-color-primary-text) !important;
-}
-
-:root
-	body:not(#body-login)
 	#header
 	.thematiq-quick-add--labelled
 	.thematiq-quick-add__button {
-	--nldesign-color-on-surface: var(--nldesign-color-primary-text);
-
-	gap: 8px;
-	width: auto;
-	height: 44px;
-	min-height: 44px;
-	max-width: 420px;
-	margin-inline-start: 0;
-	padding: 6px 12px 6px 10px;
-	border: 1px solid transparent;
-	border-radius: 0;
-	background: var(--nldesign-color-primary);
-	font-size: 16px;
-	font-weight: 700;
-	white-space: nowrap;
-}
-
-:root
-	body:not(#body-login)
-	#header
-	.thematiq-quick-add--labelled
-	.thematiq-quick-add__button:hover,
-:root
-	body:not(#body-login)
-	#header
-	.thematiq-quick-add--labelled
-	.thematiq-quick-add__button[aria-expanded='true'] {
-	background: var(--nldesign-color-primary-hover);
+	color: var(--nldesign-color-primary-text) !important;
 }
 
 /* 7b. The top bar's remaining parts (board rijkshuisstijl/Header, measured
@@ -807,6 +793,7 @@ html {
 	--thematiq-app-menu-tile-padding: 16px 10px 14px;
 	--thematiq-app-menu-tile-radius: 0;
 	--thematiq-app-menu-tile-text-align: center;
+	--thematiq-app-menu-tile-text-self: center;
 
 	/* Brand: the card's line and ground. */
 	border: 1px solid var(--rijkshuisstijl-color-cool-grey-300);
@@ -866,11 +853,9 @@ html {
 	.app-menu__grid[data-thematiq-app-menu]
 	> a.app-item:has(.thematiq-app-menu__description)
 	> .app-item__label {
-	align-self: center;
 	max-width: 100%;
 	overflow: visible;
 	line-height: 1.25;
-	text-align: center;
 	white-space: normal;
 }
 
@@ -957,12 +942,6 @@ html {
 	background: var(--color-main-background);
 }
 
-:root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__primary-action {
-	box-sizing: border-box;
-	width: 100%;
-	padding: 20px 14px 0 !important;
-}
-
 :root
 	:is(#content, #content-vue)
 	#app-navigation-vue
@@ -997,22 +976,6 @@ html {
 	:is(.app-navigation__list, .cn-app-nav__footer-list) {
 	gap: 0 !important;
 	padding: 22px 14px 8px !important;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-entry-wrapper
-	+ .app-navigation-entry-wrapper {
-	margin-top: 2px;
-}
-
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-wrapper {
-	border-radius: 0 !important;
-}
-
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
-	font-weight: 400;
 }
 
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
@@ -1140,7 +1103,6 @@ html {
 	min-height: 54px !important;
 	padding: 12px 10px !important;
 	border: 0 !important;
-	border-radius: 0 !important;
 	background: transparent !important;
 	color: var(--rijkshuisstijl-color-foreground-link) !important;
 	font-size: 20px !important;
@@ -1174,20 +1136,6 @@ html {
 	height: 20px !important;
 }
 
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div:first-child
-	> .button-vue
-	.button-vue__icon
-	svg
-	path {
-	d: path(
-		'M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z'
-	);
-}
-
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
 	padding: 0 10px 6px !important;
 }
@@ -1197,8 +1145,6 @@ html {
 	--thematiq-nav-caption-size: 14px;
 	--thematiq-nav-caption-weight: 700;
 	--thematiq-nav-caption-tracking: 0.06em;
-
-	text-transform: uppercase;
 }
 
 /* 6b. The login page's remaining parts (board rijkshuisstijl/SignIn,
@@ -1206,7 +1152,8 @@ html {
    work-account button 48px with 20px bold words; the password form's
    button outlined (white, a 1px lintblauw edge, 20px lintblauw words). */
 :root body#body-login .guest-box .thematiq-login-intro__title {
-	color: var(--nldesign-color-primary) !important;
+	/* Declared on the title, so lintblauw resolves where the title is drawn. */
+	--thematiq-login-title-color: var(--nldesign-color-primary);
 }
 
 :root
@@ -1565,11 +1512,8 @@ body:not(#body-login) {
    in, and writes the title as the source's page title, 30px bold lintblauw at
    1.25, as the list pages of section 12. Only this set loads the rule. */
 :root :is(#content, #content-vue) .cn-look-board .cn-detail-page__header--board {
-	box-sizing: border-box;
 	padding: 24px !important;
 	border: 1px solid var(--rijkshuisstijl-color-cool-grey-300);
-	border-radius: 0;
-	background: var(--color-main-background);
 }
 
 :root

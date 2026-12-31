@@ -748,11 +748,7 @@ class DarkPaletteService implements DarkPaletteServiceInterface {
 		$this->appManager = $appManager;
 		$this->logger = $logger;
 		$this->mayWriteShipped = ($store === null);
-		if ($store === null) {
-			$store = new DirectoryRuntimeFileStore(root: $appManager->getAppPath('thematiq'));
-		}
-
-		$this->store = $store;
+		$this->store = ($store ?? new DirectoryRuntimeFileStore(root: $appManager->getAppPath('thematiq')));
 	}//end __construct()
 
 	/**

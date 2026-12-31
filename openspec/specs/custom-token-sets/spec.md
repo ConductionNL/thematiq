@@ -84,6 +84,7 @@ though it is reported as skipped. Judging only the accepted set would leave its 
 - AND the served CSS MUST NOT contain the comment or anything hidden inside it
 
 #### Scenario: A dangerous construct that survives normalisation is a hard 422
+@e2e exclude the gate sits behind the upload endpoint, which a browser reaches only with a crafted file; phpunit tests/Unit/Controller/CustomTokenSetControllerTest.php::testACssUploadWithADangerousValueIsRefusedAndNothingIsWritten
 
 - GIVEN a CSS upload declaring `--utrecht-colorPrimary: expression(alert(1))`
 - AND that name is kept verbatim by the converter but skipped by the whitelist
@@ -93,6 +94,7 @@ though it is reported as skipped. Judging only the accepted set would leave its 
 - AND the same MUST hold for `javascript:` and for raw `<`, and under an accepted name equally
 
 #### Scenario: The W3C Design Tokens path is gated identically
+@e2e exclude the gate sits behind the upload endpoint, which a browser reaches only with a crafted file; PHPUnit tests/Unit/Controller/CustomTokenSetControllerTest.php::testJsonUploadWithSemicolonSmugglingIsRejected and testJsonUploadWithCommentMarkerSmugglingIsRejected assert the same refusal on the JSON path, and testJsonUploadWithCleanValueIsAccepted the benign case
 
 - GIVEN a W3C Design Tokens JSON upload whose mapped value carries a dangerous construct
 - WHEN the admin uploads the file
@@ -219,6 +221,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 - AND the token MUST count as imported, not skipped
 
 #### Scenario: A display-p3 colour outside sRGB is clipped and reported
+@e2e exclude a data rule of the import, shown in no page; PHPUnit tests/Unit/Service/DesignTokensMapperTest.php::testOutOfGamutWithoutHexIsClipped asserts #ff0000, the out-of-gamut-clipped reason and the original value
 
 - GIVEN a `color.primary` token `{ "colorSpace": "display-p3", "components": [1, 0, 0] }` with no `hex`
 - WHEN the document is imported
@@ -260,6 +263,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
   with its sub-path
 
 #### Scenario: Unmapped DTCG tokens degrade to skipped counts
+@e2e exclude a data rule of the import; PHPUnit tests/Unit/Service/DesignTokensMapperTest.php::testUnmappedTokensAreSkippedWithReason asserts the skipped path and its unmapped-path reason
 
 - GIVEN a DTCG file containing a recognized `color.primary` token and an unrecognized
   `shadow.elevation-1` token
@@ -277,6 +281,7 @@ v2025.10. The importer MUST implement the format's core semantics, not a lookali
 - AND the admin panel MUST display the warning after upload
 
 #### Scenario: Malformed JSON is rejected
+@e2e exclude an invalid file is a crafted upload; PHPUnit tests/Unit/Controller/CustomTokenSetControllerTest.php::testUploadMalformedJsonReturns422 asserts the 422
 
 - GIVEN a `.json` upload that is not valid JSON
 - WHEN the admin uploads it
@@ -372,6 +377,7 @@ than a documented bound (at least 10 hops) MUST fail with reason `alias-depth-ex
 - AND `imported` MUST count the aliased token as one imported token
 
 #### Scenario: Alias cycle produces an actionable per-token error
+@e2e exclude a data rule of the import; PHPUnit tests/Unit/Service/DesignTokensMapperTest.php::testAliasCycleProducesActionableError asserts the alias-cycle reason and path, and tests/Unit/Controller/CustomTokenSetControllerTest.php::testUploadWithAliasCycleStillImportsValidTokenAndReportsError asserts the valid token still imports
 
 - GIVEN a document where `a.x.$value` is `{b.y}` and `b.y.$value` is `{a.x}` alongside an
   unrelated valid `color.primary` token
@@ -381,6 +387,7 @@ than a documented bound (at least 10 hops) MUST fail with reason `alias-depth-ex
   `a.x -> b.y -> a.x`
 
 #### Scenario: Dangling alias is reported with its missing target
+@e2e exclude a data rule of the import; PHPUnit tests/Unit/Service/DesignTokensMapperTest.php::testDanglingAliasReportsMissingTarget asserts alias-target-missing and the path
 
 - GIVEN a token whose `$value` is `{does.not.exist}`
 - WHEN the document is imported
@@ -411,6 +418,7 @@ imported declarations.
 - AND the upload MUST succeed because at least one declaration was imported
 
 #### Scenario: Zero-yield import fails actionably
+@e2e exclude a document that maps nothing is a crafted upload; PHPUnit tests/Unit/Controller/CustomTokenSetControllerTest.php::testUploadZeroYieldDtcgReturns422WithDiagnostics asserts the 422 and the diagnostics body
 
 - GIVEN a syntactically valid DTCG document none of whose tokens map to an `--nldesign-*` target
 - WHEN the admin uploads it
@@ -432,6 +440,7 @@ and for compliance-report metadata (change `compliance-evidence-report`); this r
 covers recording and display.
 
 #### Scenario: Declared package version is recorded and listed
+@e2e exclude the manifest entry is a stored file, not a page; PHPUnit tests/Unit/Service/CustomTokenSetServiceTest.php::testStorePersistsDeclaredVersion asserts version 2.3.1 in the entry, and tests/Unit/Controller/CustomTokenSetControllerTest.php::testUploadDtcgReturnsStructuredDiagnosticsAndVersion asserts it in the response
 
 - GIVEN a DTCG upload whose document carries `"$version": "2.3.1"`
 - WHEN the import succeeds as set `custom-eigen-huisstijl`
@@ -440,6 +449,7 @@ covers recording and display.
 - AND the admin panel custom-set list MUST display it
 
 #### Scenario: Version-less package stores no fabricated version
+@e2e exclude the manifest entry is a stored file, not a page; PHPUnit tests/Unit/Service/CustomTokenSetServiceTest.php::testStoreWithoutVersionOmitsVersionKey asserts the version key is absent
 
 - GIVEN a DTCG upload declaring no version in any recognized location
 - WHEN the import succeeds

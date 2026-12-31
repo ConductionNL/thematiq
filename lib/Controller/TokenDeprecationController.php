@@ -26,10 +26,10 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Controller;
 
 use InvalidArgumentException;
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
 use OCA\Thematiq\Service\AuditAndTranslation;
 use OCA\Thematiq\Service\DeprecationSources;
 use OCA\Thematiq\Service\OwnTokenService;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
@@ -69,7 +69,7 @@ class TokenDeprecationController extends Controller {
 	 *
 	 * @spec openspec/specs/token-deprecations/spec.md#requirement-consuming-apps-can-read-every-deprecation
 	 */
-	#[AuthorizedAdminSetting(settings: Admin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSetting::CLASS_NAME)]
 	public function list(): JSONResponse {
 		$rows = [];
 		foreach ($this->sources->deprecations->publicList() as $row) {
@@ -87,7 +87,7 @@ class TokenDeprecationController extends Controller {
 	 *
 	 * @spec openspec/specs/token-deprecations/spec.md#requirement-consuming-apps-can-read-every-deprecation
 	 */
-	#[AuthorizedAdminSetting(settings: Admin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSetting::CLASS_NAME)]
 	public function save(): JSONResponse {
 		$token = trim((string)$this->request->getParam('token', ''));
 		$old = ($this->sources->deprecations->list()[$token] ?? null);
@@ -123,7 +123,7 @@ class TokenDeprecationController extends Controller {
 	 *
 	 * @spec openspec/specs/token-deprecations/spec.md#requirement-consuming-apps-can-read-every-deprecation
 	 */
-	#[AuthorizedAdminSetting(settings: Admin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSetting::CLASS_NAME)]
 	public function delete(string $token): JSONResponse {
 		try {
 			$old = $this->sources->deprecations->withdraw(token: $token);
@@ -141,7 +141,7 @@ class TokenDeprecationController extends Controller {
 	 *
 	 * @spec openspec/specs/token-deprecations/spec.md#requirement-imported-deprecation-notices-can-be-recorded
 	 */
-	#[AuthorizedAdminSetting(settings: Admin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSetting::CLASS_NAME)]
 	public function adopt(): JSONResponse {
 		$notices = $this->request->getParam('notices', []);
 		if (is_array($notices) === false) {

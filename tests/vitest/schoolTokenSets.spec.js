@@ -228,6 +228,19 @@ function legacyLabel(css) {
 	postcss.parse(css).walkDecls('--color-primary-element-text', (d) => {
 		found = d.value.trim()
 	})
+	// The rule is shared behind `--thematiq-legacy-active-ink: 1` (the nldesign
+	// element sheet), so a set that sets the flag takes the sheet's ink.
+	if (found === null && css.includes('--thematiq-legacy-active-ink: 1;')) {
+		postcss
+			.parse(read('css/systems/nldesign/element-overrides.css'))
+			.walkAtRules('container', (at) => {
+				if (at.params.includes('--thematiq-legacy-active-ink')) {
+					at.walkDecls('--color-primary-element-text', (d) => {
+						found = d.value.trim()
+					})
+				}
+			})
+	}
 	return found
 }
 

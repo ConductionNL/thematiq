@@ -153,6 +153,7 @@ On upload, the importer MUST validate each CSS custom property against the canon
 - AND `custom-overrides.css` MUST remain unchanged
 
 #### Scenario: File exceeds size limit
+@e2e exclude covered by tests/Unit/Controller/OverridesControllerValidationTest.php::testEachUploadRefusal (phpunit, 'one byte too large': 413 before anything is read or written)
 - GIVEN the admin uploads a file larger than 256 KB
 - WHEN the upload is submitted
 - THEN the server MUST return HTTP 413
@@ -217,6 +218,7 @@ Exporting the overrides and importing the file again MUST restore every override
 - THEN the override MUST be restored with the same value
 
 #### Scenario: A dark value survives the round trip
+@e2e exclude covered by tests/Unit/Service/CustomOverridesServiceEveryTokenTest.php::testAnInternalTokenAndItsDarkValueSurviveTheRoundTrip (phpunit)
 - GIVEN the admin has set `--color-mark` with a dark value `#5c4a00`
 - WHEN the overrides are exported and imported
 - THEN the dark value MUST be restored for the dark scopes only

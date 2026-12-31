@@ -101,14 +101,27 @@ class FigmaCssValue {
 			}
 
 			$seen[$current] = true;
-			$value = $leaves[$current]['token']['$value'];
-			if (is_string($value) === false || preg_match('/^\{([^{}]+)\}$/', trim($value), $match) !== 1) {
+			$current = $this->aliasTarget(value: $leaves[$current]['token']['$value']);
+			if ($current === null) {
 				return false;
 			}
-
-			$current = $match[1];
 		}
 
 		return false;
 	}//end cycles()
+
+	/**
+	 * The token a value points at, or null when the value is not a `{token}` alias.
+	 *
+	 * @param mixed $value The leaf's `$value`.
+	 *
+	 * @return string|null The referenced token name.
+	 */
+	private function aliasTarget(mixed $value): ?string {
+		if (is_string($value) === false || preg_match('/^\{([^{}]+)\}$/', trim($value), $match) !== 1) {
+			return null;
+		}
+
+		return $match[1];
+	}//end aliasTarget()
 }//end class

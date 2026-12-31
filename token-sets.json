@@ -31,7 +31,8 @@
 		"layout": {
 			"workplace_layout": "light",
 			"header_style": "workplace",
-			"navigation_entry_style": "flat"
+			"navigation_entry_style": "flat",
+			"navigation_settings_icon": "filled"
 		},
 		"login": {
 			"title": {
@@ -1027,7 +1028,8 @@
 			"header_style": "hairline",
 			"page_watermark": "1",
 			"navigation_entry_style": "flat",
-			"surface_corners": "square"
+			"surface_corners": "square",
+			"navigation_settings_icon": "filled"
 		},
 		"app_menu": {
 			"groups": [
@@ -1338,8 +1340,16 @@
 				"en": "Sign in with your Conduction account"
 			},
 			"username_label": {
-				"nl": "Gebruikersnaam of e-mail",
-				"en": "Username or email"
+				"nl": "Gebruikersnaam of e-mailadres",
+				"en": "Username or email address"
+			},
+			"password_toggle_label": {
+				"nl": "Toon wachtwoord",
+				"en": "Show password"
+			},
+			"password_toggle_hide_label": {
+				"nl": "Verberg wachtwoord",
+				"en": "Hide password"
 			},
 			"submit_label": {
 				"nl": "Inloggen",
@@ -1551,6 +1561,7 @@
 		"name": "Gemeente Zuiddrecht",
 		"description": "A demo municipality that does not exist, for demonstrations and acceptance environments. Blue #3669A5 for actions, red #CC0000 as the accent, Fira Sans. A light workplace: white top bar and navigation, grey workspace, white cards and the three-colour brand stripe.",
 		"design_system": "nldesign",
+		"shell": "full-bleed",
 		"theming": {
 			"name": "Gemeente Zuiddrecht",
 			"primary_color": "#3669A5",
@@ -2053,6 +2064,7 @@
 		"name": "KVK",
 		"description": "The house style of the Kamer van Koophandel (KVK): a white top bar under a magenta-to-orange band, petrol for selection and focus, magenta for the main button, converted from nl-design-system/themes.",
 		"design_system": "nldesign",
+		"shell": "full-bleed",
 		"theming": {
 			"primary_color": "#00526e",
 			"background_color": "#efefef"
@@ -2064,7 +2076,8 @@
 			"brand_stripe_edge": "top",
 			"workplace_bar_logo": "wordmark",
 			"navigation_width": 264,
-			"page_watermark": "1"
+			"page_watermark": "1",
+			"navigation_settings_icon": "filled"
 		},
 		"app_menu": {
 			"groups": [
@@ -2461,6 +2474,7 @@
 		"name": "Gemeente Baarn",
 		"description": "The house style of Gemeente Baarn as baarn.nl wears it: blue #1A7ABF for actions, links and light headings, the gold of the arms #E0AD10 as the accent, square corners, Calibri. A light workplace: a white top bar with a gold and blue stripe on its edge, the site's grey band as the workspace and white cards on it.",
 		"design_system": "nldesign",
+		"shell": "full-bleed",
 		"theming": {
 			"primary_color": "#1A7ABF",
 			"background_color": "#F4F4F4"

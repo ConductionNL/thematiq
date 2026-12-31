@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Kernel\Contracts\ConfigBundleServiceInterface;
 use OCA\Thematiq\Service\Exception\FooterValidationException;
 
@@ -162,8 +162,8 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 	 */
 	private function exportedApp(): array {
 		return [
-			'id' => Application::APP_ID,
-			'version' => $this->appSettings->appManager->getAppVersion(Application::APP_ID),
+			'id' => AppIdentity::APP_ID,
+			'version' => $this->appSettings->appManager->getAppVersion(AppIdentity::APP_ID),
 		];
 	}//end exportedApp()
 
@@ -178,11 +178,11 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 		$config = $this->appSettings->config;
 
 		return [
-			'tokenSet' => $config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud'),
-			'hideSlogan' => ($config->getAppValue(Application::APP_ID, 'hide_slogan', '0') === '1'),
+			'tokenSet' => $config->getAppValue(AppIdentity::APP_ID, 'token_set', 'nextcloud'),
+			'hideSlogan' => ($config->getAppValue(AppIdentity::APP_ID, 'hide_slogan', '0') === '1'),
 			// The bundle key keeps its name and carries "Show titles in the top bar" (apps-menu-show-titles).
 			'showMenuLabels' => (new AppMenuTopBarTitles(config: $config))->isOn(),
-			'primaryDrivesComponents' => ($config->getAppValue(Application::APP_ID, 'primary_drives_components', '0') === '1'),
+			'primaryDrivesComponents' => ($config->getAppValue(AppIdentity::APP_ID, 'primary_drives_components', '0') === '1'),
 			'layoutOptions' => $this->exportLayoutOptions(),
 			'disabledApps' => $this->appSettings->appThemingService->getDisabledApps(),
 			'upstreamFreshnessEnabled' => $this->appSettings->freshnessService->isEnabled(),
@@ -216,7 +216,7 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 	private function exportLayoutOptions(): array {
 		$export = [];
 		foreach (LayoutOptionValues::BUNDLE_KEYS as $name => $key) {
-			$export[$name] = $this->appSettings->config->getAppValue(Application::APP_ID, $key, '');
+			$export[$name] = $this->appSettings->config->getAppValue(AppIdentity::APP_ID, $key, '');
 		}
 
 		return $export;
@@ -624,17 +624,17 @@ class ConfigBundleService implements ConfigBundleServiceInterface {
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-show-titles-in-the-top-bar-is-a-theming-choice-of-the-administrator-req-tqmt-005
 	 */
 	private function applyConfig(array $config): void {
-		$this->appSettings->config->setAppValue(Application::APP_ID, 'token_set', $config['tokenSet']);
+		$this->appSettings->config->setAppValue(AppIdentity::APP_ID, 'token_set', $config['tokenSet']);
 		foreach (self::CONFIG_FLAG_KEYS as $flag => $key) {
-			$this->appSettings->config->setAppValue(Application::APP_ID, $key, (string)(int)$config[$flag]);
+			$this->appSettings->config->setAppValue(AppIdentity::APP_ID, $key, (string)(int)$config[$flag]);
 		}
 
 		// `showMenuLabels` is "Show titles in the top bar" now: menu.topBarTitles, the older key gone.
 		(new AppMenuTopBarTitles(config: $this->appSettings->config))->set(on: (bool)$config['showMenuLabels']);
-		$this->appSettings->config->deleteAppValue(Application::APP_ID, AppMenuTopBarTitles::LEGACY_KEY);
+		$this->appSettings->config->deleteAppValue(AppIdentity::APP_ID, AppMenuTopBarTitles::LEGACY_KEY);
 
 		foreach ($config['layoutOptions'] as $key => $value) {
-			$this->appSettings->config->setAppValue(Application::APP_ID, $key, $value);
+			$this->appSettings->config->setAppValue(AppIdentity::APP_ID, $key, $value);
 		}
 
 		$this->appSettings->appThemingService->setDisabledApps(appIds: $config['disabledApps']);

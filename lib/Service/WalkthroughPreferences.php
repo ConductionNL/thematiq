@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\App\IAppManager;
 use OCP\IConfig;
 
@@ -100,7 +100,7 @@ class WalkthroughPreferences {
 			return null;
 		}
 
-		$value = $this->config->getUserValue($userId, Application::APP_ID, $key, '');
+		$value = $this->config->getUserValue($userId, AppIdentity::APP_ID, $key, '');
 		if ($value === '') {
 			return null;
 		}
@@ -126,11 +126,11 @@ class WalkthroughPreferences {
 
 		$value = substr($value, 0, self::MAX_LENGTH);
 		if ($value === '') {
-			$this->config->deleteUserValue($userId, Application::APP_ID, $key);
+			$this->config->deleteUserValue($userId, AppIdentity::APP_ID, $key);
 			return null;
 		}
 
-		$this->config->setUserValue($userId, Application::APP_ID, $key, $value);
+		$this->config->setUserValue($userId, AppIdentity::APP_ID, $key, $value);
 		return $value;
 	}//end set()
 
@@ -155,7 +155,7 @@ class WalkthroughPreferences {
 		return [
 			'seen' => self::versionCore(version: $seen),
 			'progress' => $progress,
-			'appVersion' => self::versionCore(version: $this->appManager->getAppVersion(Application::APP_ID)),
+			'appVersion' => self::versionCore(version: $this->appManager->getAppVersion(AppIdentity::APP_ID)),
 		];
 	}//end state()
 

@@ -25,8 +25,8 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Controller;
 
 use InvalidArgumentException;
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
 use OCA\Thematiq\Service\OwnComponentService;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
@@ -65,7 +65,7 @@ class OwnComponentController extends Controller {
 	 *
 	 * @spec openspec/specs/own-component-preview/spec.md#requirement-an-administrator-saves-own-components
 	 */
-	#[AuthorizedAdminSetting(settings: Admin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSetting::CLASS_NAME)]
 	public function list(): JSONResponse {
 		try {
 			$components = $this->components->list();
@@ -85,7 +85,7 @@ class OwnComponentController extends Controller {
 	 *
 	 * @spec openspec/specs/own-component-preview/spec.md#requirement-an-administrator-saves-own-components
 	 */
-	#[AuthorizedAdminSetting(settings: Admin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSetting::CLASS_NAME)]
 	public function save(): JSONResponse {
 		try {
 			$component = $this->components->save(
@@ -128,7 +128,7 @@ class OwnComponentController extends Controller {
 	 *
 	 * @spec openspec/specs/own-component-preview/spec.md#requirement-an-administrator-saves-own-components
 	 */
-	#[AuthorizedAdminSetting(settings: Admin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSetting::CLASS_NAME)]
 	public function delete(string $slug): JSONResponse {
 		try {
 			$this->components->delete(slug: $slug);
