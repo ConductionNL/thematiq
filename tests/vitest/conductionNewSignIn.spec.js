@@ -89,6 +89,22 @@ describe('conduction-new sign-in', () => {
 		expect(lead['color']).toBe('var(--c-cobalt-100)')
 	})
 
+	it('draws the trust line at the foot of the panel when the window is tall enough', () => {
+		const trust =
+			':root body#body-login:not(:has(> #thematiq-login-hexwave)):not(:has(.body-login-container)) .wrapper > .v-align::before'
+		const line = declsFor((s) => s === trust)
+		expect(line['content']).toContain('Open source, EUPL-1.2')
+		expect(line['inset-block']).toBe('auto 48px')
+		expect(line['font-size']).toBe('11px')
+		expect(line['display']).toBe('none')
+		expect(
+			declsFor((s) => s === trust.replace(':root body', ':root:lang(nl) body'))['content'],
+		).toContain('Gehost in Nederland')
+		expect(
+			declsFor((s) => s === trust, '(min-width: 720px) and (min-height: 700px)')['display'],
+		).toBe('block')
+	})
+
 	it('keeps the field radius in every state so the focus ring follows it', () => {
 		expect(
 			declsFor(

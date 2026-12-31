@@ -81,3 +81,12 @@ Under conduction-new, at 720px and wider, the panel MUST show the eyebrow "Werkp
 - GIVEN the conduction-new set
 - WHEN the login page opens at 1440 by 900 px in Dutch
 - THEN "Werkplek · Conduction" MUST show above "Welkom terug op je werkplek." with the orange hex before it
+
+### Requirement: The panel carries the board's trust line
+Under conduction-new, in a window at least 720px wide and 700px high, the panel MUST show the trust line "Nextcloud · Open source, EUPL-1.2 · Gehost in Nederland" (English "Hosted in the Netherlands") 48px from its bottom, in 11px IBM Plex Mono capitals in cobalt-100, as board conduction/SignIn draws it. In a smaller window it MUST NOT show, so it never overlaps the lead. Error pages and the hex-wave sign-in MUST NOT get it from this rule.
+
+#### Scenario: Trust line at 1440 by 900
+@e2e exclude covered by tests/vitest/conductionNewSignIn.spec.js::draws the trust line at the foot of the panel when the window is tall enough (vitest)
+- GIVEN the conduction-new set
+- WHEN the login page opens at 1440 by 900 px in Dutch
+- THEN "Nextcloud · Open source, EUPL-1.2 · Gehost in Nederland" MUST show at the foot of the panel

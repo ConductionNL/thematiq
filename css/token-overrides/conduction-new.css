@@ -1019,6 +1019,43 @@
 	}
 }
 
+/* The trust line at the foot of the panel (board conduction/SignIn,
+   .cn-trust): 11px IBM Plex Mono capitals in cobalt-100, 48px from the
+   bottom. The wrapper's own pseudo-elements carry the copy, so the inner
+   column's draws this one. It leaves when the window is too short to keep
+   it clear of the lead, and on phones, as the board drops it. */
+:root body#body-login:not(:has(> #thematiq-login-hexwave)):not(:has(.body-login-container)) .wrapper > .v-align::before {
+	content: 'Nextcloud  ·  Open source, EUPL-1.2  ·  Hosted in the Netherlands';
+	position: fixed;
+	inset-block: auto 48px;
+	inset-inline-start: 48px;
+	z-index: 0;
+	display: none;
+	box-sizing: border-box;
+	width: calc(var(--thematiq-login-split) - 96px);
+	margin: 0;
+	color: var(--c-cobalt-100);
+	font-family: var(--conduction-typography-font-family-code);
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	line-height: 1.4;
+	text-align: start;
+	text-transform: uppercase;
+	white-space: pre-wrap;
+	pointer-events: none;
+}
+
+:root:lang(nl) body#body-login:not(:has(> #thematiq-login-hexwave)):not(:has(.body-login-container)) .wrapper > .v-align::before {
+	content: 'Nextcloud  ·  Open source, EUPL-1.2  ·  Gehost in Nederland';
+}
+
+@media (min-width: 720px) and (min-height: 700px) {
+	:root body#body-login:not(:has(> #thematiq-login-hexwave)):not(:has(.body-login-container)) .wrapper > .v-align::before {
+		display: block;
+	}
+}
+
 /* The wordmark sits in the panel's top left corner, white. */
 :root body#body-login #header.header-guest:not(#x) {
 	position: fixed !important;
