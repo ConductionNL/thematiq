@@ -511,6 +511,7 @@ class ConfigBundleServiceTest extends TestCase {
 	 * import proceeds and writes only the recognised editable token.
 	 *
 	 * @return void
+	 * @spec openspec/specs/config-portability/spec.md#scenario-unknown-override-tokens-are-skipped-not-fatal
 	 */
 	public function testUnknownOverrideTokensSkippedNotFatal(): void {
 		$bundle = $this->baseBundle(
@@ -536,6 +537,7 @@ class ConfigBundleServiceTest extends TestCase {
 	 * instance before, and becomes the active set after apply.
 	 *
 	 * @return void
+	 * @spec openspec/specs/config-portability/spec.md#scenario-token-set-resolvable-from-within-the-bundle
 	 */
 	public function testTokenSetResolvableFromWithinBundle(): void {
 		$bundle = $this->baseBundle(
@@ -564,6 +566,7 @@ class ConfigBundleServiceTest extends TestCase {
 	 * bundle's own custom sets is a hard error naming the unresolvable id.
 	 *
 	 * @return void
+	 * @spec openspec/specs/config-portability/spec.md#scenario-nonexistent-token-set-is-a-hard-error
 	 */
 	public function testNonexistentTokenSetIsHardError(): void {
 		$bundle = $this->baseBundle(overrides: ['config' => ['tokenSet' => 'atlantis']]);
@@ -825,6 +828,7 @@ class ConfigBundleServiceTest extends TestCase {
 	 * app values, custom-overrides.css bytes, and custom-set files/manifest.
 	 *
 	 * @return void
+	 * @spec openspec/specs/config-portability/spec.md#scenario-import-is-idempotent
 	 */
 	public function testImportIsIdempotent(): void {
 		$this->seedConfig();
