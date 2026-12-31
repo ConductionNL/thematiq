@@ -13,6 +13,7 @@ value in `css/public-bridge.css`. Each value MUST end in a literal fallback. Wit
 loaded before any shipped set, no such property MAY resolve to its initial value.
 
 #### Scenario: A set with only the semantic layer paints a case card
+@e2e exclude Build-time check of the cascade, no page involved: vitest tests/vitest/denhaagBridge.spec.js (a set with only the semantic layer paints a case card in its own colours: border, title and subtitle; the card background is not asserted, because tilburg declares no --nldesign-color-background and the bridge falls back to white)
 - **GIVEN** the `denhaag` set, which declares `--nldesign-*` tokens and no case card token
 - **WHEN** the bridge and the set are loaded and a `denhaag-case-card` is rendered
 - **THEN** the card background, border, title and subtitle colours MUST resolve to the set's background, border, text and muted text colours
@@ -30,6 +31,7 @@ A colour property MUST be mapped from the `--nldesign-*` semantic layer, through
 read the set's `--nldesign-border-radius` first.
 
 #### Scenario: The primary colour reaches the current step
+@e2e exclude Build-time check of the cascade, no page involved: vitest tests/vitest/denhaagBridge.spec.js (the primary colour reaches the current step of a set without Den Haag values: marker background and number)
 - **GIVEN** the `tilburg` set, which declares a primary colour and no Den Haag property
 - **WHEN** a process step marked current renders
 - **THEN** its marker background MUST resolve to the set's primary colour and its number to the set's primary text colour
@@ -51,6 +53,7 @@ A shipped or uploaded set that declares a `--denhaag-*` or `--nl-data-badge-*` p
 keep its own value when the bridge is loaded before it.
 
 #### Scenario: Rotterdam keeps its process steps
+@e2e exclude Build-time check of the cascade, no page involved: vitest tests/vitest/denhaagBridge.spec.js (rotterdam keeps its own process steps)
 - **GIVEN** the `rotterdam` set, which declares its own `--denhaag-process-steps-*` values
 - **WHEN** the bridge and the set are loaded in that order
 - **THEN** every process steps property MUST resolve to the value in `css/tokens/rotterdam.css`

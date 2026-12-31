@@ -174,6 +174,9 @@ describe('the cascade a portal sees', () => {
 		expect(
 			value('tilburg', '--denhaag-step-marker-current-background-color'),
 		).toBe(resolve(merged.get('--nldesign-color-primary'), merged))
+		expect(value('tilburg', '--denhaag-step-marker-current-color')).toBe(
+			resolve(merged.get('--nldesign-color-primary-text'), merged),
+		)
 	})
 
 	it('a set with its own step marker keeps it', () => {
