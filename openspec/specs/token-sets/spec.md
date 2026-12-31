@@ -102,6 +102,7 @@ The `token-sets.json` manifest MUST follow a defined schema for each entry.
 - AND sets without `logo_dark` MUST simply omit the key (no null placeholder)
 
 #### Scenario: Dark logo consumed by the generated dark variant
+@e2e exclude read from the generated stylesheets, not the page; covered by tests/vitest/kvkNavigationAndHeadingTokens.spec.js::The generated dark variant of a set with a dark logo (vitest)
 
 - GIVEN a token set with `theming.logo_dark` set and an existing dark logo file
 - WHEN the set's dark variant is generated (see the `dark-mode` spec)
