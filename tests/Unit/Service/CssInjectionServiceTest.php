@@ -330,6 +330,8 @@ class CssInjectionServiceTest extends TestCase {
 	 * The standard nldesign order: design-system stylesheets (declared
 	 * order), token set, icon/error contrast, custom-overrides — layers 1-8.
 	 *
+	 * @spec openspec/specs/nextcloud-variable-mapping/spec.md#scenario-css-files-load-in-correct-order
+	 *
 	 * @return void
 	 */
 	public function testStandardNldesignOrder(): void {
@@ -826,6 +828,48 @@ class CssInjectionServiceTest extends TestCase {
 		$marianneIndex = array_search('systems/lasuite/marianne', $styleLog, true);
 		$this->assertGreaterThan(minimum: $fontsIndex, actual: $marianneIndex, message: 'marianne.css must load after the base fonts layer.');
 	}//end testMarianneEmittedWhenLasuiteAndGateEnabled()
+
+	/**
+	 * On the login page the theme scopes follow the last stylesheet of the
+	 * lasuite design system and come before the component scopes.
+	 *
+	 * @spec openspec/specs/css-architecture/spec.md
+	 *
+	 * @return void
+	 */
+	public function testThemeScopesFollowTheLastLasuiteStylesheetOnTheLoginPage(): void {
+		$this->configureAppValues(overrides: ['token_set' => 'lasuite', 'marianne_enabled' => '0']);
+		$this->designSystemService->method('getTokenSetMeta')->with('lasuite')
+			->willReturn(['design_system' => 'lasuite']);
+		$this->designSystemService->method('getDesignSystem')->with('lasuite')->willReturn(
+			[
+				'id' => 'lasuite',
+				'name' => 'La Suite numérique',
+				'description' => '',
+				'stylesheets' => [
+					'systems/lasuite/fonts',
+					'systems/lasuite/defaults',
+					'systems/lasuite/brand-override',
+					'systems/lasuite/bridge',
+					'systems/lasuite/element-overrides',
+				],
+			]
+		);
+
+		$styleLog = [];
+		$fontLog = [];
+		$service = $this->buildService(styleLog: $styleLog, fontLog: $fontLog);
+		$service->inject('login');
+
+		$lastSystem = array_search(needle: 'systems/lasuite/element-overrides', haystack: $styleLog, strict: true);
+		$themeScopes = array_search(needle: 'theme-scopes', haystack: $styleLog, strict: true);
+		$componentScopes = array_search(needle: 'component-scopes', haystack: $styleLog, strict: true);
+		$this->assertNotFalse(condition: $lastSystem);
+		$this->assertNotFalse(condition: $themeScopes);
+		$this->assertNotFalse(condition: $componentScopes);
+		$this->assertGreaterThan(minimum: $lastSystem, actual: $themeScopes);
+		$this->assertGreaterThan(minimum: $themeScopes, actual: $componentScopes);
+	}//end testThemeScopesFollowTheLastLasuiteStylesheetOnTheLoginPage()
 
 	/**
 	 * `systems/lasuite/marianne` is NOT emitted when the gate is off (the

@@ -27,6 +27,7 @@ Boards: TqMenuTour, TqMenuTourApps, TqMenuTourMore, TqMenuTourReorder,
 TqMenuTourPin, TqMenuTourNew, TqMenuTourSettings.
 
 #### Scenario: The tour walks every feature of the menu
+@e2e exclude covered by tests/vitest/menuWalkthrough.spec.js::walks every step with the card of the boards, and Done stores the version core as seen (vitest)
 - GIVEN a person who never saw the tour, on a page with the workplace apps menu and more apps than fit above the fold
 - WHEN they open the apps menu
 - THEN the tour MUST show the steps open, apps, more, reorder, pin, create and settings, in that order
@@ -35,6 +36,7 @@ TqMenuTourPin, TqMenuTourNew, TqMenuTourSettings.
 - AND the last step MUST offer Done
 
 #### Scenario: A step whose part is absent is skipped
+@e2e exclude covered by tests/vitest/menuWalkthrough.spec.js::leaves out an optional step whose part is not drawn, and counts only the steps shown (vitest), seen failing with the skip removed
 - GIVEN the administrator switched create actions off for everyone
 - WHEN a person who never saw the tour opens the apps menu
 - THEN the tour MUST NOT show the create step
@@ -62,6 +64,7 @@ the first-time setup wizard is open on the page.
 Board: TqMenuTour.
 
 #### Scenario: Opening the menu for the first time starts the tour
+@e2e exclude covered by tests/vitest/appMenuWalkthroughHooks.spec.js::loads the tour only on the first open of the menu with a tour due, never on page load and ::starts the tour inside the menu's popover with the state, once per page (vitest)
 - GIVEN a person who never saw the tour
 - WHEN they open a page
 - THEN no tour MUST show and the tour's script MUST NOT be loaded
@@ -111,6 +114,7 @@ Boards: TqMenuTourMore, TqMenuTourReorder, TqMenuTourPin.
 - THEN that app MUST show after the menu is folded again
 
 #### Scenario: Escape closes the tour, not the menu
+@e2e exclude covered by tests/vitest/appMenuWalkthroughHooks.spec.js::Escape closes the tour first and leaves the menu open (vitest)
 - GIVEN the tour on the apps step
 - WHEN Escape is pressed
 - THEN the tour MUST close and the apps menu MUST stay open
@@ -186,6 +190,7 @@ whatever the seen version. With the classic menu style, the account menu entry M
 Boards: TqMenuTourReplay, TqMenuTourSettings, TqSetupAgain.
 
 #### Scenario: Replay from the account menu
+@e2e exclude covered by tests/vitest/appMenuWalkthroughHooks.spec.js::replays from step 1: opens the menu and starts in replay mode (vitest)
 - GIVEN a person who finished the tour
 - WHEN they choose "Replay walkthrough" under Help in the account menu
 - THEN the apps menu MUST open and the tour MUST start at the open step

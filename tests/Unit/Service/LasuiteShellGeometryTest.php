@@ -143,6 +143,8 @@ class LasuiteShellGeometryTest extends TestCase {
 	 * On Nextcloud 35 the lasuite set loads the shell layer directly after its
 	 * design-system stylesheets and before the token layer.
 	 *
+	 * @spec openspec/specs/lasuite-stack/spec.md#scenario-the-shell-layer-loads-exactly-on-the-nextcloud-majors-it-lists
+	 *
 	 * @return void
 	 */
 	public function testLasuiteOnNextcloud35LoadsTheShellLayerAfterTheDesignSystem(): void {
@@ -157,6 +159,8 @@ class LasuiteShellGeometryTest extends TestCase {
 	/**
 	 * A major the layer was not written against gets no shell layer at all:
 	 * the stock Nextcloud geometry stays, rather than half-fitting overrides.
+	 *
+	 * @spec openspec/specs/lasuite-stack/spec.md#scenario-the-shell-layer-loads-exactly-on-the-nextcloud-majors-it-lists
 	 *
 	 * @return void
 	 */
@@ -173,6 +177,8 @@ class LasuiteShellGeometryTest extends TestCase {
 	/**
 	 * The geometry belongs to the La Suite deployment, not to the unbranded
 	 * Cunningham sibling or any other design system.
+	 *
+	 * @spec openspec/specs/lasuite-stack/spec.md#scenario-the-cunningham-sibling-keeps-the-stock-header-height
 	 *
 	 * @return void
 	 */
