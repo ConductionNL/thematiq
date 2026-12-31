@@ -15,6 +15,7 @@ import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'
+import { sharedListBody } from './helpers/sharedListBody.js'
 
 const read = (file) =>
 	fs.readFileSync(path.resolve(__dirname, '../../', file), 'utf8')
@@ -110,7 +111,16 @@ describe('kvk table card', () => {
 	})
 
 	it('rules the first row of a card without a drawn head, so a hidden head gets the rule and a drawn head none', () => {
+		// The rule is the shared list-card rule (component-scopes.css), resolved
+		// against kvk's tokens; kvk itself draws no other first-row rule.
 		const ruled = []
+		const shared = sharedListBody('kvk')
+		if (
+			shared.selector.includes('.cn-widget-wrapper__content:not(')
+			&& shared.selector.includes('thead:not(.cn-data-table__hidden-head) th')
+		) {
+			ruled.push(shared.decls['border-top'])
+		}
 		postcss.parse(kvk).walkRules((rule) => {
 			rule.walkDecls('border-top', (decl) => {
 				if (

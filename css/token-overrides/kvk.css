@@ -132,27 +132,9 @@
    where the rows do and the text stays where #2443 put it. A chart, or a
    table with a head of its own (its rule lies under the head), draws none.
    A head hidden for a screen reader (`hideHeader`, cn-data-table__hidden-head)
-   is no head of its own: the card rules its first row. */
-:is(#content, #content-vue)
-	.cn-widget-wrapper:not(
-		.cn-widget-wrapper--chromeless,
-		.cn-widget-wrapper--borderless,
-		.cn-widget-wrapper--flush
-	)
-	> .cn-widget-wrapper__content:not(
-		:has(
-			> .cn-table-container,
-			> .cn-widget-object-table,
-			.cn-chart-widget,
-			thead:not(.cn-data-table__hidden-head) th
-		)
-	) {
-	margin-inline: 20px;
-	padding-inline: 0;
-	border-top: var(--cn-widget-body-rule-width, 1px) solid
-		var(--kvk-basis-color-default-bg-subtle);
-}
-
+   is no head of its own: the card rules its first row. The shape is the
+   shared rule behind --thematiq-widget-list-ruled; the set names the rule's
+   colour on its body, where its dark tokens redefine the ground colour. */
 /* A STRIP CARD (board kvk/LpStart "Team registratie Utrecht"): a single-row
    card (cn-widget-wrapper--single-row) lays title, note and body out on one
    line, centred in its 18px padding, so the body closes nothing at its foot
@@ -478,6 +460,7 @@
 	--thematiq-widget-header-ruleless: 1;
 	--thematiq-widget-card-flat: 1;
 	--thematiq-widget-card-square: 1;
+	--thematiq-widget-list-ruled: 1;
 	--thematiq-brand-hugs-caption: 1;
 	--thematiq-detail-header-card: 1;
 	--thematiq-search-height: 40px;
@@ -1221,6 +1204,9 @@ html {
 	--thematiq-app-menu-footer-fixed: 1;
 	--thematiq-app-menu-footer-gap: 4px;
 	--thematiq-app-menu-footer-pad: 12px;
+	/* A list card's rule colour (--thematiq-widget-list-ruled), on the body
+	   so the dark scheme's value applies. */
+	--thematiq-widget-list-rule-color: var(--kvk-basis-color-default-bg-subtle);
 	--thematiq-app-menu-footer-rule: var(--kvk-basis-color-default-border-subtle);
 	--thematiq-app-menu-footer-size: 14px;
 	--thematiq-app-menu-settings-link: 1;

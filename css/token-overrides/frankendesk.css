@@ -139,6 +139,8 @@
    css/ depth, not to this file (LogoLayerService explains the rule), so it
    is ../img/, not ../../img/. */
 :root {
+	/* Widgets: a list card's body inset under a rule (--thematiq-widget-list-ruled). */
+	--thematiq-widget-list-ruled: 1;
 	/* Brand: the login title in the workplace ink (--thematiq-login-title-colored). */
 	--thematiq-login-title-colored: 1;
 	/* Brand: a board record page's title in the workplace ink (--thematiq-detail-title-colored). */
@@ -683,6 +685,9 @@
 
 /* The page ground behind the cards, and the 68px bar (the band and 64px). */
 :root body:not(#body-login) {
+	/* A list card's rule colour (--thematiq-widget-list-ruled), on the body
+	   so the dark scheme's value applies. */
+	--thematiq-widget-list-rule-color: var(--frankendesk-workplace-hover);
 	/* The menu footer and its settings link: shared rules in app-menu.css. */
 	--thematiq-app-menu-active-label-weight: 500;
 	--thematiq-app-menu-entry-fixed: 1;
@@ -974,29 +979,10 @@
  * tokens at the top of this file; its 17px is the card title rule above. */
 
 /* A list card's body: 20px in from the card's sides, each row under a 1px
- * rule in the hover grey, the first one too (the board's .f-item border-top),
- * so a rule runs under the title. The body is inset by margin, so the rule
- * ends where the rows do. A chart, a table with a head of its own, and a card
- * that draws no chrome keep their body as it is. */
-:is(#content, #content-vue)
-	.cn-widget-wrapper:not(
-		.cn-widget-wrapper--chromeless,
-		.cn-widget-wrapper--borderless,
-		.cn-widget-wrapper--flush
-	)
-	> .cn-widget-wrapper__content:not(
-		:has(
-			> .cn-table-container,
-			> .cn-widget-object-table,
-			.cn-chart-widget,
-			thead:not(.cn-data-table__hidden-head) th
-		)
-	) {
-	margin-inline: 20px;
-	padding-inline: 0;
-	border-top: 1px solid var(--frankendesk-workplace-hover);
-}
-
+ * rule in the hover grey, the first one too (the board's .f-item border-top).
+ * The shape is the shared rule behind --thematiq-widget-list-ruled; the set
+ * names the rule's colour on its body (below), where its dark scheme redefines the
+ * hover grey. */
 /* A start page's table card as board LpTeamLead "Termijnen in gevaar" draws
  * it (.f-card with overflow hidden): the head 18px 20px 12px, then a table
  * with a head of its own from border to border, its cells carrying the 14px

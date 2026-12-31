@@ -36,6 +36,7 @@ import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'
+import { sharedListBody } from './helpers/sharedListBody.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
@@ -330,11 +331,13 @@ describe('the La Frankendesk widget card geometry', () => {
 	})
 
 	it('insets a list body 20px by margin under a hover-grey rule', () => {
-		const body = decls('> .cn-widget-wrapper__content')
+		// The shared list-card rule (component-scopes.css) resolved against
+		// the set's --thematiq-widget-list-* tokens.
+		const body = sharedListBody('frankendesk').decls
 		expect(body['margin-inline']).toBe('20px')
 		expect(body['padding-inline']).toBe('0')
 		expect(body['border-top']).toBe(
-			'1px solid var(--frankendesk-workplace-hover)',
+			'var(--cn-widget-body-rule-width, 1px) solid var(--frankendesk-workplace-hover)',
 		)
 	})
 })
