@@ -66,6 +66,7 @@ class GenerateDarkVariantsRepairStepTest extends TestCase {
 	 * A read-only folder warns and skips the info line.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-repair-step-degrades-gracefully-on-read-only-app-dir
 	 */
 	public function testRunWarnsWhenNotWritable(): void {
 		$output = $this->createMock(IOutput::class);

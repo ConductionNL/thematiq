@@ -133,6 +133,7 @@ class GenerateDarkVariantsTest extends TestCase {
 	 * `--set=amsterdam` writes only that set's file.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-occ-command-generates-a-variant
 	 */
 	public function testSetOptionWritesOnlyThatFile(): void {
 		$exitCode = $this->tester->execute(['--set' => 'amsterdam']);
@@ -146,6 +147,7 @@ class GenerateDarkVariantsTest extends TestCase {
 	 * A full run skips `none`/`high-contrast` sets without failing the exit code.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-ineligible-sets-are-skipped
 	 */
 	public function testFullRunSkipsIneligibleSetsWithZeroExitCode(): void {
 		$exitCode = $this->tester->execute([]);
@@ -183,6 +185,7 @@ class GenerateDarkVariantsTest extends TestCase {
 	 * A second run without `--force` skips the now-fresh file.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-fresh-files-are-skipped-without---force
 	 */
 	public function testSecondRunWithoutForceSkipsFreshFile(): void {
 		$this->tester->execute(['--set' => 'amsterdam']);

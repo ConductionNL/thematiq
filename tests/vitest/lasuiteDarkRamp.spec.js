@@ -175,6 +175,7 @@ const SHELL = [
 ]
 
 describe('the shipped La Suite overrides', () => {
+	// @spec openspec/specs/dark-mode/spec.md#scenario-a-ground-dependent-token-consumed-by-an-override-has-a-dark-value
 	it('read no raw gray step and no token the dark blocks leave unmapped', () => {
 		expect(checkDarkRamp(OVERRIDES).findings).toEqual([])
 	})
