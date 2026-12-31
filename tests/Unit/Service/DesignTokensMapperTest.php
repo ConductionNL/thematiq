@@ -240,6 +240,7 @@ class DesignTokensMapperTest extends TestCase {
 	 * The action colour has its own paths, and the longer path wins over `color.action`.
 	 *
 	 * @return void
+	 * @spec openspec/specs/action-colour/spec.md#scenario-a-design-tokens-file
 	 */
 	public function testTheActionColourMapsByPath(): void {
 		$result = $this->mapper->map(document: [

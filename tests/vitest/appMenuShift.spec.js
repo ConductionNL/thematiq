@@ -6,6 +6,7 @@
  * opens where Nextcloud places it.
  *
  * @spec openspec/specs/apps-menu-opening/spec.md
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-menu-rules
  */
 import fs from 'node:fs'
 import path from 'node:path'

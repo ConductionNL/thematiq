@@ -23,6 +23,7 @@ Board: TqSetupWelcome.
 - THEN the welcome screen MUST open over the dashboard with the title "Welcome to Thematiq" and "Set up Thematiq, step 1 of 6"
 
 #### Scenario: The wizard opens in any app
+@e2e exclude the listener loads the wizard on every user page for an administrator when setup is due; proven by tests/Unit/Listener/SetupWizardListenerTest.php::testAnAdminsUserPageGetsTheWizard (phpunit: the state and the loader are added)
 - GIVEN setup is due
 - WHEN an administrator opens Files
 - THEN the welcome screen MUST open over Files
@@ -394,11 +395,13 @@ Board: TqSetupAgain.
 - THEN on the next page no wizard MUST open
 
 #### Scenario: The card names who completed setup
+@e2e exclude rendering of one card line; proven by tests/vitest/adminVersionCard.spec.js ('names who completed setup and when, with the set and the theme switch'), seen failing with the wording changed
 - GIVEN administrator `admin` completed setup
 - WHEN the Theming settings page opens
 - THEN the version card MUST read "Completed by admin on" followed by the date and time
 
 #### Scenario: No apps menu disables the walkthrough button
+@e2e exclude state of one button; proven by tests/vitest/adminVersionCardDetail.spec.js ('marks "Apps menu walkthrough" unavailable with the reason when the page has no apps menu'), seen failing with the aria-disabled mark removed
 - GIVEN the active token set does not use the workplace top bar, so the page loads no apps menu
 - WHEN an administrator opens the Theming settings page
 - THEN "Apps menu walkthrough" MUST be marked unavailable and described by the note why

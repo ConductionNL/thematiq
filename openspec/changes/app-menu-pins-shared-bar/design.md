@@ -66,8 +66,9 @@ User value `thematiq` / `menu.pinned_shared`, JSON `{"pins": string[], "version"
    - else OpenProject's `apps`, with each local pin OpenProject cannot hold (not in `known`) put back at its old index while the total stays under 6.
 6. Store the wanted pins through `AppMenuPins::save()` (which filters them to what the person can see) when they differ.
 7. Send only a change made here: on the first sync with non-empty local pins, or when local pins differ from the agreed ones, POST `{"apps": stored ∩ known, in order}`. A bar that came in is never echoed back. When that POST fails, return what was stored without remembering, so the next call sends it again.
-8. Remember `{pins: stored, version: changedAt of the last answer}` (no `retry`).
-9. Return the stored pins when they differ from the local ones before, else null.
+8. Fleet apps (section 6): when the answer has the key `offered` and the person's offered list differs from the one last sent (its hash in the agreed value), POST `{"offered": [...]}`. This runs whatever the pin policy is, because it fills the app menu, not the bar.
+9. Remember `{pins: stored, version: changedAt of the last answer, offered: hash}` (no `retry`).
+10. Return the stored pins when they differ from the local ones before, else null.
 
 ### Endpoints and the page
 
@@ -86,6 +87,14 @@ User value `thematiq` / `menu.pinned_shared`, JSON `{"pins": string[], "version"
 ## 5. The name in OpenProject
 
 In `sync()`, after a usable GET and before the policy check (so it also runs when the administrator fixed the pins): when the answer has the key `name` (an older plugin without names has none and gets none), and the trimmed Nextcloud display name is not empty and its first 255 characters differ from `name`, POST `{"name": displayName}`. One way: nothing in Nextcloud changes.
+
+## 6. The fleet apps in OpenProject's app menu
+
+Ruben decided on 30 Dec 2026 that OpenProject's app menu shows whichever Conduction fleet apps Nextcloud offers the person, instead of a fixed entry per app (openproject-thematiq, change `launchpad-shell-integration`, field `offered` of `/api/v3/thematiq_bar`).
+
+- The offered list is the person's own navigation entries (`INavigationManager::getAll('link')` for that user, so app restrictions and groups apply) whose app id is in the fleet list (`AppMenuKeys::FLEET`: openregister, dossiq, pipelinq and the other fleet app ids of `fleet-apps.json`, kept in one constant), in the order of the person's app menu: `{app: <id>, name: <the entry's name in the person's language>, path: <the entry's href without the host, starting with /apps/<id>>}`.
+- Sent in `sync()` step 8 only when OpenProject's answer carries `offered` (an older plugin has none and gets none) and the list's hash differs from the agreed one. Never a full URL, never an app the person cannot open.
+- One way: nothing OpenProject sends back changes Nextcloud's menu.
 
 ## Design canon
 
