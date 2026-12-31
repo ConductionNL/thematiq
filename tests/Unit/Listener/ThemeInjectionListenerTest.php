@@ -181,6 +181,7 @@ class ThemeInjectionListenerTest extends TestCase {
 	 * @spec openspec/specs/per-app-theming/spec.md#scenario-excluded-app-renders-without-any-nldesign-css
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-excluded-app-is-unthemed-for-a-group-mapped-user
 	 */
 	public function testExcludedResponseAppSkipsInjection(): void {
 		$response = new TemplateResponse('calendar', 'index', [], TemplateResponse::RENDER_AS_USER);

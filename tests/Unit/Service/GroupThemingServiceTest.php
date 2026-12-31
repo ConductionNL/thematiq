@@ -679,6 +679,7 @@ class GroupThemingServiceTest extends TestCase {
 	 * cached resolution: the very next resolve re-queries group membership.
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-a-subadmin-picks-the-house-style-of-their-municipality
 	 */
 	public function testGenerationBumpInvalidatesCache(): void {
 		$config = $this->fakeConfig(initial: ['token_set' => 'nextcloud']);
