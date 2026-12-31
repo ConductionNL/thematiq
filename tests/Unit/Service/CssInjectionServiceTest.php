@@ -1886,6 +1886,7 @@ class CssInjectionServiceTest extends TestCase {
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-is-one-conditional-stylesheet
 	 * @spec openspec/specs/brand-stripe/spec.md#requirement-the-stripe-is-one-conditional-stylesheet
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-default-layout-loads-nothing
 	 *
 	 * @return void
 	 */
@@ -2282,6 +2283,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * that carries none gets none of them (the control).
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-each-newer-option-is-one-conditional-stylesheet
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-set-carrying-every-newer-default-loads-each-stylesheet-and-the-inline-width
 	 *
 	 * @return void
 	 */

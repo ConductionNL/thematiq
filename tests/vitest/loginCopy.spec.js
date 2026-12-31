@@ -431,6 +431,7 @@ describe('the sign-in board details (login-aside-board-details)', () => {
 			+ '</p></footer>'
 	}
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-kvks-form
 	it('unticks Remember me once when the set says off', async () => {
 		boardPage()
 		installState({ rememberDefault: 'off' })
@@ -477,6 +478,7 @@ describe('the sign-in board details (login-aside-board-details)', () => {
 		expect(document.querySelector('.thematiq-login-device')).toBeNull()
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-kvks-footer
 	it('closes the footer line with a link that has no hint', async () => {
 		boardPage()
 		installState({

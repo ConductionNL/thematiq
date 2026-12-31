@@ -42,6 +42,7 @@ function rulesOf(sheet) {
 }
 
 describe("every app's content panel has one ground", () => {
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-calendar-deck-and-files-share-the-panel-ground
 	it("the shared rule paints the panel with the body's main background", () => {
 		const rule = rulesOf('css/workplace-layout.css').find(
 			(r) => r.selector === SHARED,

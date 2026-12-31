@@ -47,6 +47,7 @@ class LoginAsideTest extends TestCase {
 	/**
 	 * Figures and the feature are read in the page's language; a figure
 	 * without a value is left out.
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-aside-resolves-in-the-pages-language
 	 *
 	 * @return void
 	 */

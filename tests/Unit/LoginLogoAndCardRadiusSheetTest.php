@@ -56,6 +56,7 @@ class LoginLogoAndCardRadiusSheetTest extends TestCase {
 
 	/**
 	 * The logo is as wide as the min() of the set's width and the viewport, never a percentage, and drawn with contain.
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-wordmark-above-the-card
 	 *
 	 * @return void
 	 */
@@ -75,6 +76,7 @@ class LoginLogoAndCardRadiusSheetTest extends TestCase {
 
 	/**
 	 * The guest header stretches across the guest column, so the logo in it has a width to centre in.
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-wordmark-above-the-card
 	 *
 	 * @return void
 	 */
@@ -87,6 +89,7 @@ class LoginLogoAndCardRadiusSheetTest extends TestCase {
 
 	/**
 	 * A guest page's card reads the login card radius token and falls back to the large container radius.
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-set-pins-its-login-card-radius
 	 *
 	 * @return void
 	 */

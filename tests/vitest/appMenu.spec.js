@@ -186,6 +186,7 @@ describe('the apps menu as one ordered list', () => {
 		global.fetch = vi.fn(() => Promise.resolve({ ok: true }))
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrechts-apps-menu
 	it('puts the group apps first, shows nine and folds the rest', async () => {
 		const grid = openMenu()
 		installState(menu())
@@ -213,6 +214,7 @@ describe('the apps menu as one ordered list', () => {
 		expect(grid.querySelectorAll('.thematiq-app-menu__heading')).toHaveLength(0)
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-all-apps-unfolds-the-rest
 	it('unfolds the rest under a line, and folds it again', async () => {
 		const grid = openMenu()
 		installState(menu())
@@ -231,6 +233,7 @@ describe('the apps menu as one ordered list', () => {
 		expect(onScreen(grid)).toHaveLength(9)
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-nine-apps-or-fewer
 	it('draws no toggle with nine entries', async () => {
 		const grid = openMenu(APPS.slice(0, 9))
 		installState(menu())
@@ -416,6 +419,7 @@ describe('the apps menu as one ordered list', () => {
 		expect(onScreen(grid)).toContain('talk')
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-the-arrow-keys-follow-the-screen
 	it('moves focus in screen order and skips the folded rest', async () => {
 		const grid = openMenu()
 		installState(menu())

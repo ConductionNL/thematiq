@@ -141,6 +141,7 @@ class SearchPlaceholderServiceTest extends TestCase {
 
 	/**
 	 * An app's own text, translated through the app's catalogue (DqHeader).
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-dqheader
 	 *
 	 * @return void
 	 */
@@ -161,6 +162,7 @@ class SearchPlaceholderServiceTest extends TestCase {
 
 	/**
 	 * The theme's entry for the app wins over the app's own text.
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-theme-overrides-an-app
 	 *
 	 * @return void
 	 */
@@ -230,6 +232,7 @@ class SearchPlaceholderServiceTest extends TestCase {
 	/**
 	 * A language map entry gives the person's language as written, its base
 	 * language for a regional code, else its first entry.
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-theme-entry-per-language
 	 *
 	 * @return void
 	 */
