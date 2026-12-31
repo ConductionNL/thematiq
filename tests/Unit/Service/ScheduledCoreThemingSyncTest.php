@@ -87,6 +87,7 @@ class ScheduledCoreThemingSyncTest extends TestCase {
 	 * The previous set's favicon, synced by thematiq, goes back to Nextcloud's own.
 	 *
 	 * @return void
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-a-set-without-a-favicon-gives-the-previous-sets-back
 	 */
 	public function testASlotTheNewSetDoesNotFillIsGivenBack(): void {
 		$this->store = ['synced_favicon' => 'img/logos/zuiddrecht-emblem.svg', 'synced_logo' => 'img/logos/zuiddrecht.svg'];
@@ -117,6 +118,7 @@ class ScheduledCoreThemingSyncTest extends TestCase {
 	 * A favicon an administrator uploaded in core stays when the sync gives another slot back.
 	 *
 	 * @return void
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-a-favicon-uploaded-in-core-stays
 	 */
 	public function testAFaviconUploadedInCoreStaysWhileAnotherSlotIsGivenBack(): void {
 		$this->store = ['synced_logoheader' => 'img/logos/zuiddrecht-header.svg'];

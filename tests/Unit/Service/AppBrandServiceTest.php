@@ -318,6 +318,7 @@ class AppBrandServiceTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec openspec/specs/per-group-theming/spec.md#scenario-a-branded-app-looks-the-same-for-every-municipality
+	 * @spec openspec/specs/per-app-theming/spec.md#scenario-an-administrator-gives-the-knowledge-base-its-own-brand
 	 */
 	public function testBrandedAppLooksTheSameForEveryGroup(): void {
 		$this->brandCollectives();
@@ -362,6 +363,8 @@ class AppBrandServiceTest extends TestCase {
 	 * The logo layer carries the large logo, and the small one under the narrow-screen breakpoint.
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-app-theming/spec.md#scenario-an-administrator-gives-the-knowledge-base-its-own-brand
+	 * @spec openspec/specs/per-app-theming/spec.md#scenario-a-phone-shows-the-small-logo
 	 */
 	public function testLogoLayerUsesLargeAndSmall(): void {
 		$this->brandCollectives();
@@ -384,6 +387,7 @@ class AppBrandServiceTest extends TestCase {
 	 * Protected, excluded and uninstalled apps, and unknown sets, are refused.
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-app-theming/spec.md#scenario-a-protected-app-cannot-be-branded
 	 */
 	public function testRefusals(): void {
 		$cases = [
@@ -444,6 +448,7 @@ class AppBrandServiceTest extends TestCase {
 	 * The settings endpoints are admin settings; the logo is for signed-in users; a protected app gets 422.
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-app-theming/spec.md#scenario-a-protected-app-cannot-be-branded
 	 */
 	public function testEndpoints(): void {
 		foreach (['index', 'save', 'remove', 'uploadLogo'] as $method) {
@@ -507,6 +512,7 @@ class AppBrandServiceTest extends TestCase {
 	 * The brand of a page names its set and its logo URLs, versioned by upload time; re-branding keeps the logos.
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-app-theming/spec.md#scenario-an-administrator-gives-the-knowledge-base-its-own-brand
 	 */
 	public function testABrandNamesItsSetAndLogosAndKeepsThemWhenRebranded(): void {
 		$this->assertNull(actual: $this->brands()->brandFor(appId: null));

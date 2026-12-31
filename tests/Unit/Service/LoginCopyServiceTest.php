@@ -226,6 +226,8 @@ class LoginCopyServiceTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-login-copy
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrecht-ships-the-boards-copy
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrechts-login-page
 	 */
 	public function testZuiddrechtShipsTheBoardsCopy(): void {
 		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../token-sets.json'), true);
@@ -326,6 +328,7 @@ class LoginCopyServiceTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-rijkshuisstijl-set-carries-the-rijks-words-only
 	 */
 	public function testRijkshuisstijlShipsTheRijksWordsAndAnOverrideAddsTheBrand(): void {
 		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../token-sets.json'), true);
@@ -441,6 +444,7 @@ class LoginCopyServiceTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-login-copy
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-language-the-copy-does-not-name-keeps-nextclouds-words
 	 */
 	public function testALanguageMapPicksTheRequestsLanguage(): void {
 		$this->configure(login: ['title' => ['nl' => 'Inloggen', 'en' => 'Log in'], 'footer' => 'Overal'], override: '');
@@ -462,6 +466,7 @@ class LoginCopyServiceTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-login-copy
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-administrators-override-wins-key-by-key
 	 */
 	public function testTheOverrideWinsKeyByKey(): void {
 		$this->configure(
@@ -715,6 +720,7 @@ class LoginCopyServiceTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-every-word-on-the-login-card-follows-the-language
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-dutch-browser-on-zuiddrecht
 	 */
 	public function testTheCardWordsFollowTheLanguage(): void {
 		$this->configure(login: null);
@@ -755,6 +761,8 @@ class LoginCopyServiceTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-login-card-may-list-the-parts-of-the-workplace
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-la-frankendesks-six-parts
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-la-frankendesk-sets-shield
 	 */
 	public function testLaFrankendeskShipsTheBoardsCopy(): void {
 		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../token-sets.json'), true);
