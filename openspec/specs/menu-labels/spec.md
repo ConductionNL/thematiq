@@ -250,18 +250,21 @@ of Layout and options (admin-settings, Show Menu Labels Checkbox), saved through
 The menu labels feature MUST improve accessibility by providing text-based navigation alternatives.
 
 #### Scenario: Screen reader improvement
+@e2e exclude no screen reader runs in the suite; vitest tests/vitest/menuLabelsVisibleText.spec.js::puts the visible text and the accessible name side by side in a rendered header (the label text equals the link's aria-label)
 - GIVEN the show-menu-labels feature is enabled
 - WHEN a screen reader user navigates the header menu
 - THEN each menu item MUST have visible text that matches the `aria-label` or accessible name
 - AND the visible label MUST improve discoverability compared to icon-only navigation
 
 #### Scenario: Cognitive accessibility
+@e2e exclude whether a person recognises an app by its name is a judgement, not a browser state; vitest tests/vitest/menuLabelsVisibleText.spec.js::shows the label of every header menu entry as text with !important, and never takes it away again
 - GIVEN users unfamiliar with Nextcloud's icon set
 - WHEN they navigate the header menu with labels enabled
 - THEN they MUST be able to identify each app by its text name
 - AND this MUST reduce the cognitive load of memorizing icon meanings
 
 #### Scenario: Feature satisfies WCAG guidelines
+@e2e exclude the rules are read from css/show-menu-labels.css and a jsdom header, not a rendered page; vitest tests/vitest/menuLabelsVisibleText.spec.js::never takes label text away with a clip, a zero size or an indent off screen, and shows every label as text
 - GIVEN the show-menu-labels CSS is loaded
 - WHEN the header navigation renders
 - THEN visible labels MUST satisfy WCAG 2.1 AA SC 1.3.1 (Info and Relationships) by providing explicit text
@@ -315,6 +318,7 @@ The menu labels and hide slogan features MUST be independently configurable and 
 From Nextcloud 33 the header has no `app-menu-entry` elements: core `AppMenu.vue` renders a waffle button (`.app-menu__waffle`), a button with the current app's icon and name (`.app-menu__current-app`, `.app-menu__current-app-name`), and a popover grid of `.app-item` tiles, each with an `.app-item__label` (`AppMenuItem.vue`). The show-menu-labels stylesheet MUST keep the app names visible on that menu, and MUST keep its Nextcloud 32 rules, because the app supports both. Each half matches nothing on the other server.
 
 #### Scenario: Current app name shown next to the waffle at every width
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered page; vitest tests/vitest/menuLabelsWaffle.spec.js::keeps the current-app button shown at every width, over core's narrow-screen hide, and shows the current app name next to the waffle
 - GIVEN the show-menu-labels CSS is loaded on Nextcloud 33 or newer
 - AND the viewport is 1024px wide or narrower, where core hides the current-app button with `display: none !important`
 - WHEN the header renders
@@ -324,6 +328,7 @@ From Nextcloud 33 the header has no `app-menu-entry` elements: core `AppMenu.vue
 - AND the waffle MUST stay, because it is the only way to open the app grid
 
 #### Scenario: Grid tiles keep their labels
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered page; vitest tests/vitest/menuLabelsWaffle.spec.js::keeps every grid tile label visible, matched outside #header, and marks the active app tile by weight, as on Nextcloud 32
 - GIVEN the show-menu-labels CSS is loaded on Nextcloud 33 or newer
 - WHEN the user opens the waffle menu
 - THEN every `.app-menu__popover .app-item__label` MUST have `display: block`, `visibility: visible` and `opacity: 1`, each `!important`
