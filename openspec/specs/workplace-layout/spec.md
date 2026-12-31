@@ -82,6 +82,8 @@ section MUST be cards. The layout MUST NOT size the theme picker's token set sel
 Theming page's shared field style, as every other dropdown there (#2549).
 
 #### Scenario: The dashboard's panels are cards
+@e2e exclude covered by tests/vitest/dashboardPanelsAreCards.spec.js (vitest): the panel rule carries the container radius, a 1px border and the card shadow colour, and the panel title rule the card title size
+
 - GIVEN `css/workplace-layout.css`
 - WHEN the dashboard panel rules are read
 - THEN the panel MUST carry the container radius, a 1px border and the card shadow colour, and its title the card title size
