@@ -80,7 +80,7 @@ class TokenSetServiceValidityTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnIdWithAForwardSlashIsRefusedWithoutLookingAtAnyFile(): void {
-		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store = $this->createMock(type: RuntimeFileStore::class);
 		$store->expects($this->never())->method('exists');
 		mkdir(directory: $this->appDir . '/css/tokens/sub');
 		file_put_contents($this->appDir . '/css/tokens/sub/utrecht.css', ":root {\n}\n");
@@ -97,7 +97,7 @@ class TokenSetServiceValidityTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnIdWithTwoDotsIsRefusedWithoutLookingAtAnyFile(): void {
-		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store = $this->createMock(type: RuntimeFileStore::class);
 		$store->expects($this->never())->method('exists');
 		file_put_contents($this->appDir . '/css/tokens/a..b.css', ":root {\n}\n");
 
@@ -113,7 +113,7 @@ class TokenSetServiceValidityTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPlainIdIsValidOnlyWhenItsStylesheetExists(): void {
-		$store = $this->createMock(originalClassName: RuntimeFileStore::class);
+		$store = $this->createMock(type: RuntimeFileStore::class);
 		$store->method('exists')->willReturn(false);
 		file_put_contents($this->appDir . '/css/tokens/utrecht.css', ":root {\n  --nldesign-color-primary: #000000;\n}\n");
 
@@ -131,18 +131,18 @@ class TokenSetServiceValidityTest extends TestCase {
 	 * @return TokenSetService
 	 */
 	private function service(RuntimeFileStore $store): TokenSetService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->willReturnArgument(2);
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
-		$cacheFactory->method('createLocal')->willReturn($this->createMock(originalClassName: ICache::class));
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
+		$cacheFactory->method('createLocal')->willReturn($this->createMock(type: ICache::class));
 		$parser = new CssParserService();
 
 		return new TokenSetService(
 			setFiles: new TokenSetFiles(appManager: $appManager, store: $store),
-			runtime: new TokenSetRuntime(config: $config, cacheFactory: $cacheFactory, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			runtime: new TokenSetRuntime(config: $config, cacheFactory: $cacheFactory, logger: $this->createMock(type: LoggerInterface::class)),
 			audits: new TokenSetAudits(
 				audit: new ShippedTokenSetAuditService(contrast: new ContrastService(), parser: $parser),
 				vocabularyAudit: new TokenSetVocabularyAuditService(parser: $parser)

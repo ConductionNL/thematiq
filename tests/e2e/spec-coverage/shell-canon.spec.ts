@@ -13,6 +13,7 @@ import { test, expect } from '@playwright/test'
 import { adminContext } from './_fixtures'
 import { applyThemeState, restoreThemeState } from './_theme-state'
 
+// @e2e shell-canon-check::files-with-the-zuiddrecht-set
 test('the shell matches the canon', async ({ browser }) => {
 	test.setTimeout(180_000)
 	const { measure, judge } = await import('../../css/check-shell-canon.mjs')

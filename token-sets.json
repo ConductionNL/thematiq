@@ -1400,6 +1400,95 @@
 		}
 	},
 	{
+		"id": "northwind",
+		"name": "Northwind",
+		"description": "The Northwind demo company: Conduction 2026 with a white workplace bar and navy ink on Nextcloud and OpenProject. Extends conduction-new and overrides only the workplace header tokens.",
+		"design_system": "nldesign",
+		"extends": "conduction-new",
+		"theming": {
+			"primary_color": "#21468B",
+			"background_color": "#EEF2F8",
+			"logo": "img/logos/conduction-new.svg"
+		},
+		"layout": {
+			"workplace_layout": "light",
+			"navigation_width": 264,
+			"navigation_active_style": "rail",
+			"header_style": "workplace"
+		},
+		"login": {
+			"title": {
+				"nl": "Log in op je werkplek",
+				"en": "Sign in to your workplace"
+			},
+			"subtitle": {
+				"nl": "Voor medewerkers van Conduction.",
+				"en": "For the people of Conduction."
+			},
+			"sso_label": {
+				"nl": "Inloggen met je Conduction-account",
+				"en": "Sign in with your Conduction account"
+			},
+			"username_label": {
+				"nl": "Gebruikersnaam of e-mailadres",
+				"en": "Username or email address"
+			},
+			"password_toggle_label": {
+				"nl": "Toon wachtwoord",
+				"en": "Show password"
+			},
+			"password_toggle_hide_label": {
+				"nl": "Verberg wachtwoord",
+				"en": "Hide password"
+			},
+			"submit_label": {
+				"nl": "Inloggen",
+				"en": "Sign in"
+			},
+			"reset_label": {
+				"nl": "Wachtwoord vergeten?",
+				"en": "Forgot your password?"
+			},
+			"reset_place": "beside_password",
+			"divider": {
+				"nl": "of",
+				"en": "or"
+			},
+			"footer": {
+				"nl": "Conduction · werkplek op Nextcloud",
+				"en": "Conduction · workplace on Nextcloud"
+			},
+			"hex_wave": {
+				"origin_x": 100,
+				"origin_y": 84,
+				"origin_x_narrow": 48,
+				"origin_y_narrow": 52,
+				"emblem": "img/logos/conduction-new-emblem-white.svg"
+			}
+		},
+		"menu": {
+			"pinned": [
+				"launchpad",
+				"files",
+				"dossiq",
+				"pipelinq",
+				"calendar"
+			],
+			"hidden": [
+				"dashboard"
+			],
+			"topBarTitles": true
+		},
+		"app_menu": {
+			"app_titles": {
+				"launchpad": {
+					"nl": "Vandaag",
+					"en": "Today"
+				}
+			}
+		}
+	},
+	{
 		"id": "example-basisschool",
 		"name": "(EXAMPLE) Basisschool",
 		"description": "Fictional example set for a primary school: warm brick orange, rounded corners, high contrast for parents. Not a real organisation.",

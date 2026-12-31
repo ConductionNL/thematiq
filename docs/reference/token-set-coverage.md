@@ -73,6 +73,7 @@ that lowers the allow-list count with nothing fixed, so it has to be written dow
 | noordoostpolder | 54/87 | self-hosted | no (known) | pass |
 | noordwijk | 79/87 | self-hosted | yes | pass |
 | nora | 50/87 | self-hosted | no (known) | pass |
+| northwind | 0/87 | system | yes | pass |
 | officeeu | 0/87 | self-hosted | yes | pass |
 | opencatalogi | 79/87 | declared | yes | pass |
 | openwoo | 0/87 | system | no (known) | pass |
@@ -105,9 +106,9 @@ that lowers the allow-list count with nothing fixed, so it has to be written dow
 | zuidwaard | 0/87 | self-hosted | yes | pass |
 | zwolle | 65/87 | declared | no (known) | pass |
 
-- 72 sets measured; 33 pass every gated dimension (font, logo, contrast).
-- bridge (measured, NOT gated): 12 of 68 bridged sets declare none of the 87 --utrecht-* names; median 56.
-- font: 24 declared, 43 self-hosted, 5 system.
-- logo: 39 of 72 point Nextcloud at no logo.
-- contrast: 0 of 72 do not pass.
+- 73 sets measured; 34 pass every gated dimension (font, logo, contrast).
+- bridge (measured, NOT gated): 13 of 69 bridged sets declare none of the 87 --utrecht-* names; median 56.
+- font: 24 declared, 43 self-hosted, 6 system.
+- logo: 39 of 73 point Nextcloud at no logo.
+- contrast: 0 of 73 do not pass.
 
