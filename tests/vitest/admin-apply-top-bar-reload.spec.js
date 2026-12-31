@@ -10,6 +10,11 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/css-architecture/spec.md
+ * @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-the-apply-dialog-warns-about-unsaved-work
+ * @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-unsaved-work-is-asked-about-before-anything-is-saved
+ * @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-typed-custom-css-counts-until-it-is-saved
+ * @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-a-card-the-page-filled-on-load-is-not-unsaved-work
+ * @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-the-upload-tab-counts-until-its-set-is-stored
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
