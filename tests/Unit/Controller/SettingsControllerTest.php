@@ -233,6 +233,7 @@ class SettingsControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-settings-page-switches-nextclouds-theme-in-line-with-the-set-req-tqfs-013
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-theme-as-code-disables-the-switch
 	 */
 	public function testCoreThemingFollowsIsLockedUnderASource(): void {
 		$this->assertNotContains(

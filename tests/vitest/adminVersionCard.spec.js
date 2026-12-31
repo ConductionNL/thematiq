@@ -172,6 +172,7 @@ describe('the version card', () => {
 		expect(window.thematiqAppMenuReplay).toHaveBeenCalled()
 	})
 
+	// @spec openspec/specs/first-time-setup/spec.md#scenario-theme-as-code-disables-the-button
 	it('disables Set up again under a configuration source, with the note', async () => {
 		answers['/index.php/apps/thematiq/settings/config-source'] = {
 			managed: true,
