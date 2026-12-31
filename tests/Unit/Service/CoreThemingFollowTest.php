@@ -109,6 +109,7 @@ class CoreThemingFollowTest extends TestCase {
 	 * @spec openspec/specs/first-time-setup/spec.md#scenario-turning-the-switch-on-brings-the-set-to-nextcloud
 	 *
 	 * @return void
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-the-sets-logo-colours-and-favicon-reach-nextcloud
 	 */
 	public function testSetFollowsOnAppliesActiveSet(): void {
 		$service = $this->service();
@@ -146,6 +147,7 @@ class CoreThemingFollowTest extends TestCase {
 	 * @spec openspec/specs/first-time-setup/spec.md#scenario-a-change-of-set-follows-without-the-dialog
 	 *
 	 * @return void
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-a-later-change-of-set-follows
 	 */
 	public function testAfterSwitchAppliesOnlyWhileFollowing(): void {
 		$service = $this->service();

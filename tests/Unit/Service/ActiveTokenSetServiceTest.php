@@ -174,6 +174,7 @@ class ActiveTokenSetServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-settings-page-switches-nextclouds-theme-in-line-with-the-set-req-tqfs-013
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-off-leaves-nextclouds-theme-alone-settings-page-switches-nextclouds-theme-in-line-with-the
 	 */
 	public function testTurningFollowingOnAppliesTheActiveSet(): void {
 		$coreSync = $this->createMock(type: ScheduledCoreThemingSync::class);

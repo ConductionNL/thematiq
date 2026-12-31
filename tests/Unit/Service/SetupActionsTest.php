@@ -186,6 +186,7 @@ class SetupActionsTest extends TestCase {
 	 * @spec openspec/specs/first-time-setup/spec.md#scenario-turning-the-menu-on-brings-the-workplace-top-bar
 	 *
 	 * @return void
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-the-sets-logo-colours-and-favicon-reach-nextcloud
 	 */
 	public function testApplyWritesEveryPartThenCompletes(): void {
 		$actions = $this->make();
@@ -377,6 +378,7 @@ class SetupActionsTest extends TestCase {
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-done-step-sums-up-and-offers-the-apps-menu-walkthrough-req-tqfs-011
 	 *
 	 * @return void
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-off-leaves-nextclouds-theme-alone
 	 */
 	public function testTheSwitchOffSaysNextcloudKeepsItsTheme(): void {
 		$actions = $this->make();
@@ -524,6 +526,7 @@ class SetupActionsTest extends TestCase {
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-skip-on-a-later-step-keeps-an-uploaded-set
 	 */
 	public function testSkipKeepsAnUploadedSetWithoutActivatingIt(): void {
 		$manifest = json_encode(['custom-gemeente-voorbeeld' => ['name' => 'Gemeente Voorbeeld', 'design_system' => 'nldesign']]);
