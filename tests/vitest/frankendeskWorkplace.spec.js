@@ -897,6 +897,39 @@ describe('the La Frankendesk list page controls', () => {
 		expect(hidesIcon).toBe(true)
 	})
 
+	it("draws the secondary header button's words in the link blue, the colour of its edge", () => {
+		const secondary = declsOf(
+			'.cn-detail-page__header-actions .button-vue--secondary:not(',
+		)
+		expect(LIGHT['--frankendesk-workplace-link']).toBe('#000091')
+		expect(secondary.color).toBe('var(--frankendesk-workplace-link)')
+		expect(secondary.border).toBe('1px solid var(--frankendesk-workplace-link)')
+	})
+
+	it("leaves the list stepper's icon-only buttons out of the record header rules", () => {
+		const selectors = []
+		CSS.walkRules((rule) => {
+			const selector = rule.selector.replace(/\s+/g, ' ')
+			let sizesButton = false
+			rule.walkDecls('height', (decl) => {
+				sizesButton = decl.value === '40px'
+			})
+			if (
+				sizesButton
+				&& selector.includes(
+					'.cn-detail-page__header-actions .button-vue:is(',
+				)
+			) {
+				selectors.push(selector)
+			}
+		})
+		expect(selectors.length).toBeGreaterThan(0)
+		for (const selector of selectors) {
+			expect(selector).toContain(':not(.cn-detail-page__list-nav *)')
+			expect(selector).toContain(':not(.button-vue--icon-only)')
+		}
+	})
+
 	it('draws the create button 40px, square, with 15px words', () => {
 		const button = declsOf('.cn-index-page__header-buttons .button-vue--primary')
 		expect(button.height).toBe('40px')
