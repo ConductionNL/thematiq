@@ -6,7 +6,7 @@
 // GENERATED from token-sets.json by `composer compile:manifest`; do not edit.
 // Used only while its hash matches the JSON; see lib/Service/CompiledJsonFile.php.
 
-return ['hash'=>'7895b5044e13e381','data'=>[0=>['id'=>'nextcloud',
+return ['hash'=>'a64777fca6524510','data'=>[0=>['id'=>'nextcloud',
 'name'=>'Nextcloud (Base)',
 'description'=>'Stock Nextcloud appearance — system fonts, rounded corners, Nextcloud blue (#00679e)',
 'design_system'=>'none',
@@ -21,6 +21,7 @@ return ['hash'=>'7895b5044e13e381','data'=>[0=>['id'=>'nextcloud',
 2=>['id'=>'rijkshuisstijl',
 'name'=>'Rijkshuisstijl',
 'description'=>'The house style of the Dutch central government (Rijksoverheid), converted from the community tokens 18.0.1. Fira Sans stands in for the restricted RijksSansVF until an administrator uploads it.',
+'shell'=>'full-bleed',
 'theming'=>['primary_color'=>'#154273',
 'background_color'=>'#F5F6F7',
 'logo'=>'img/logos/rijkshuisstijl.svg'],

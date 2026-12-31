@@ -23,6 +23,7 @@
 		"id": "rijkshuisstijl",
 		"name": "Rijkshuisstijl",
 		"description": "The house style of the Dutch central government (Rijksoverheid), converted from the community tokens 18.0.1. Fira Sans stands in for the restricted RijksSansVF until an administrator uploads it.",
+		"shell": "full-bleed",
 		"theming": {
 			"primary_color": "#154273",
 			"background_color": "#F5F6F7",

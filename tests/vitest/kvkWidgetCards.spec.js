@@ -50,7 +50,9 @@ describe('kvk widget cards', () => {
 		expect(card['border-top'].replace(/\s+/g, ' ')).toBe(
 			'var(--cn-widget-accent-width, 4px) solid var(--cn-widget-accent-color, var(--kvk-basis-color-highlight-border-default)) !important',
 		)
-		expect(card['box-shadow']).toBe('none !important')
+		// Flat (main background, no shadow) comes from the shared
+		// --thematiq-widget-card-flat rule (widgetCardFlat.spec.js).
+		expect(kvk).toMatch(/--thematiq-widget-card-flat:\s*1;/)
 	})
 
 	it('sets the title in the heading face and colour', () => {

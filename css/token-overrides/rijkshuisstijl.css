@@ -68,6 +68,7 @@
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-launchpad-column-fixed: 1;
 	--thematiq-widget-header-flat: 1;
+	--thematiq-widget-card-flat: 1;
 	--thematiq-detail-header-card: 1;
 	--thematiq-launchpad-column-pad: 22px;
 	--thematiq-launchpad-item-margin: 10px;
@@ -1211,8 +1212,6 @@ html {
 	) {
 	border: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
 	border-radius: 0 !important;
-	background-color: var(--color-main-background) !important;
-	box-shadow: none !important;
 }
 
 :root :is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
@@ -1262,12 +1261,9 @@ html {
    content as a card 8px in with rounded corners, the boards run the
    navigation and the page flush to the window under the bar. A section
    heading ("Snel naar") is the source's section title: 24px bold lintblauw
-   at 1.25, as the widget titles of section 9. */
-body:not(#body-login) {
-	--body-container-margin: 0px;
-	--body-container-radius: 0px;
-}
-
+   at 1.25, as the widget titles of section 9. The flush page (no margin, no
+   rounded container) is the shared full-bleed shell, which token-sets.json
+   names for this set. */
 :root #launchpad-app .lp-section-heading .lp-section-heading__title {
 	color: var(--nldesign-color-primary) !important;
 	font-size: 24px !important;
