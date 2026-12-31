@@ -34,6 +34,7 @@ class ComponentTokenTableTwoRuntimesTest extends TestCase {
 	 * Each token of the mapping table is editable and applied by a scope rule.
 	 *
 	 * @return void
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-one-table-two-runtimes
 	 */
 	public function testEveryTableTokenIsEditableAndAppliedByAScopeRule(): void {
 		$root = dirname(__DIR__, 3);

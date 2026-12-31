@@ -199,6 +199,7 @@ function fill(button, rootValues) {
 }
 
 describe('component-tokens: two components sharing one global move independently', () => {
+	// @spec openspec/specs/component-tokens/spec.md#scenario-two-components-sharing-one-global-move-independently
 	it('the login button takes its own token while every other primary button keeps the brand', () => {
 		const rootValues = new Map([
 			['--color-primary-element', BRAND],
@@ -223,6 +224,7 @@ describe('component-tokens: two components sharing one global move independently
 		}
 	})
 
+	// @spec openspec/specs/component-tokens/spec.md#scenario-the-scope-does-not-need-to-outrank-the-brand-layer
 	it('the scope does not need to outrank the brand layer: a token wins over an !important global on :root without !important of its own', () => {
 		// custom-overrides.css declares the global on :root with !important;
 		// importance only ranks declarations on the same element, and the

@@ -115,6 +115,7 @@ class TokenRegistryTest extends TestCase {
 	 * @spec openspec/specs/component-tokens/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-a-token-says-which-layer-it-is-in
 	 */
 	public function testAComponentTokenIsGroupedUnderItsComponentId(): void {
 		$table = json_decode(

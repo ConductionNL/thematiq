@@ -125,6 +125,7 @@ describe('component inventory: the tokens', () => {
 		expect(unknown).toEqual([])
 	})
 
+	// @spec openspec/specs/component-tokens/spec.md#scenario-the-brand-globals-stay-reachable-from-the-list-rather-than-a-chip
 	it('reaches every component token the editor can write', () => {
 		// The chips are the visual way into the same file the four-tab list
 		// edits. A component token no chip reads is one an admin can only find by
@@ -154,6 +155,7 @@ describe('component inventory: the tokens', () => {
 		expect(globals).toEqual([])
 	})
 
+	// @spec openspec/specs/component-tokens/spec.md#scenario-a-chip-reaches-its-own-component
 	it('reaches the primary button through its own component tokens only', () => {
 		// The Primary button chip used to write --color-primary-element, which
 		// every primary-coloured component shares. Every row it names now is a

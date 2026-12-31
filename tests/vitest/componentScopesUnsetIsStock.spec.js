@@ -127,6 +127,7 @@ function evaluate(page) {
 }
 
 describe('component-tokens: the capture falls back to what the page declares', () => {
+	// @spec openspec/specs/component-tokens/spec.md#scenario-an-unset-component-token-is-indistinguishable-from-stock
 	it('an unset component token is indistinguishable from stock', () => {
 		const page = (name) => `page(${name})`
 		const rows = evaluate(page)
@@ -138,6 +139,7 @@ describe('component-tokens: the capture falls back to what the page declares', (
 		}
 	})
 
+	// @spec openspec/specs/component-tokens/spec.md#scenario-the-capture-loses-to-an-admin-override
 	it('the capture loses to an admin override: a component with no token of its own takes the admin value', () => {
 		const admin = (name) => `admin(${name})`
 		const rows = evaluate(admin)
@@ -152,6 +154,7 @@ describe('component-tokens: the capture falls back to what the page declares', (
 		}
 	})
 
+	// @spec openspec/specs/component-tokens/spec.md#scenario-off-is-a-no-op-on-an-instance-that-never-themed-a-component
 	it('off is a no-op on an instance that never themed a component: every primary-coloured component resolves to the brand primary', () => {
 		const brand = (name) => `brand(${name})`
 		const primaries = evaluate(brand).filter((row) =>
