@@ -23,10 +23,10 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
 use OCA\Thematiq\Service\BrandDocument;
 use OCA\Thematiq\Service\CustomTokenSetValidator;
 use OCA\Thematiq\Service\MultiBrandImportService;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
@@ -65,7 +65,7 @@ class TokenSourceController extends Controller {
 	 *
 	 * @spec openspec/specs/multi-brand-token-sources/spec.md#requirement-the-administrator-chooses-which-brands-to-import
 	 */
-	#[AuthorizedAdminSetting(settings: Admin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSetting::CLASS_NAME)]
 	public function list(): JSONResponse {
 		return new JSONResponse(['sources' => (object)$this->imports->records()]);
 	}//end list()
@@ -79,7 +79,7 @@ class TokenSourceController extends Controller {
 	 *
 	 * @spec openspec/specs/multi-brand-token-sources/spec.md#requirement-a-new-version-of-a-source-updates-every-brand-together
 	 */
-	#[AuthorizedAdminSetting(settings: Admin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSetting::CLASS_NAME)]
 	public function update(string $sourceId): JSONResponse {
 		$read = $this->readInput();
 		if ($read instanceof JSONResponse) {

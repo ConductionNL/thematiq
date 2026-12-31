@@ -690,6 +690,7 @@ demo data (names, counts, dates) MAY differ.
 - THEN the Lettering and dark variant tab MUST be selected and the Fonts panel open
 
 #### Scenario: The page against its board
+@e2e exclude a board pairing is a visual measure, not a DOM assertion: measured by compdiff with the TqTheming row and the one row per tab of tests/compdiff/admin-boards.tsv against its design-system board
 - GIVEN an administrator on `/settings/admin/theming`
 - WHEN compdiff measures each tab against its board
 - THEN every board component MUST pair with a live component
@@ -711,6 +712,7 @@ TqAddToken, TqDeprecateToken, TqRestoreVersion). Each dialog MUST be a file of i
 close on Escape and give focus back to the control that opened it.
 
 #### Scenario: Applying another set
+@e2e exclude a board pairing is a visual measure, not a DOM assertion: measured by compdiff with the TqApplyTokenSet row of tests/compdiff/admin-boards.tsv against its design-system board
 - GIVEN an administrator on the Theming page
 - WHEN they choose another set and apply it
 - THEN the dialog of TqApplyTokenSet MUST open
@@ -725,6 +727,7 @@ TqEnvironmentMarker and TqPreviewSession. A board element whose feature thematiq
 MUST be left out and named in the task of its board.
 
 #### Scenario: The token set page
+@e2e exclude a board pairing is a visual measure, not a DOM assertion: measured by compdiff with the TqTokenSet row of tests/compdiff/admin-boards.tsv against its design-system board
 - GIVEN an administrator on the Theming page
 - WHEN they open the Zuiddrecht set
 - THEN the page MUST be drawn as TqTokenSet
@@ -893,6 +896,7 @@ changed, and show each token's value and reset button without the source column 
 - THEN the next group MUST open and take the focus
 
 #### Scenario: The panels pair with their boards
+@e2e exclude a board pairing is a visual measure, not a DOM assertion: measured by compdiff with the TqComponents and TqOwnComponent rows of tests/compdiff/admin-boards.tsv against its design-system board
 - GIVEN the seeded instance of tests/compdiff/seed.sh
 - WHEN compdiff measures the three rows of tests/compdiff/admin-boards.tsv
 - THEN every component of each board MUST pair with the panel, except the drawing of an own
@@ -915,6 +919,7 @@ locked under a note that points to the switch; turning the switch off MUST unloc
 reload. The card's intro MUST NOT name a count its facts do not match.
 
 #### Scenario: The tab opens on the cards
+@e2e exclude a board pairing is a visual measure, not a DOM assertion: measured by compdiff with the TqAdminNameColourLogo row of tests/compdiff/admin-boards.tsv against its design-system board
 - GIVEN the seeded instance of tests/compdiff/seed.sh
 - WHEN compdiff measures the TqAdminNameColourLogo row of tests/compdiff/admin-boards.tsv
 - THEN Name and links and Colours and images MUST pair with their board with no flag
@@ -958,6 +963,7 @@ pairs measured, how many meet AA and AAA, when it was measured, the Markdown and
 Open report.
 
 #### Scenario: The tab opens on the four cards
+@e2e exclude a board pairing is a visual measure, not a DOM assertion: measured by compdiff with the TqAdminFonts row of tests/compdiff/admin-boards.tsv against its design-system board
 - GIVEN the seeded instance of tests/compdiff/seed.sh
 - WHEN compdiff measures the TqAdminFonts row of tests/compdiff/admin-boards.tsv
 - THEN every card MUST pair with its board with no flag
@@ -981,6 +987,7 @@ that runs no script. An SVG with script or other active content, a file of anoth
 be refused with the reason.
 
 #### Scenario: The card pairs with its board
+@e2e exclude a board pairing is a visual measure, not a DOM assertion: measured by compdiff with the TqAdminNameColourLogo row of tests/compdiff/admin-boards.tsv against its design-system board
 - GIVEN the seeded instance of tests/compdiff/seed.sh
 - WHEN compdiff measures the TqAdminNameColourLogo row of tests/compdiff/admin-boards.tsv
 - THEN the card Dark version of the logo MUST pair with its board

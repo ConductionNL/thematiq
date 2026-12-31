@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Kernel\Contracts\ThemeGalleryServiceInterface;
 use OCP\Http\Client\IResponse;
 use OCP\IConfig;
@@ -137,7 +137,7 @@ class ThemeGalleryService implements ThemeGalleryServiceInterface {
 	 * @spec openspec/specs/theme-gallery/spec.md#requirement-the-gallery-is-opt-in-and-disclosed
 	 */
 	public function getIndexUrl(): string {
-		$url = trim($this->config->getAppValue(Application::APP_ID, self::CONFIG_INDEX_URL, ''));
+		$url = trim($this->config->getAppValue(AppIdentity::APP_ID, self::CONFIG_INDEX_URL, ''));
 		if ($url === '') {
 			return self::DEFAULT_INDEX_URL;
 		}
@@ -393,7 +393,7 @@ class ThemeGalleryService implements ThemeGalleryServiceInterface {
 	 * @return array{url: string, fetchedAt: int, etag: string, entries: array<int, mixed>}|null The cache.
 	 */
 	private function readCache(): ?array {
-		$cache = json_decode($this->cache->appConfig->getValueString(Application::APP_ID, self::CONFIG_CACHE, '', lazy: true), true);
+		$cache = json_decode($this->cache->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_CACHE, '', lazy: true), true);
 		if (is_array($cache) === false || ($cache['url'] ?? null) !== $this->getIndexUrl() || is_array($cache['entries'] ?? null) === false) {
 			return null;
 		}
@@ -409,7 +409,7 @@ class ThemeGalleryService implements ThemeGalleryServiceInterface {
 	 * @return void
 	 */
 	private function writeCache(array $cache): void {
-		$this->cache->appConfig->setValueString(Application::APP_ID, self::CONFIG_CACHE, (string)json_encode($cache, JSON_UNESCAPED_SLASHES), lazy: true);
+		$this->cache->appConfig->setValueString(AppIdentity::APP_ID, self::CONFIG_CACHE, (string)json_encode($cache, JSON_UNESCAPED_SLASHES), lazy: true);
 	}//end writeCache()
 
 	/**

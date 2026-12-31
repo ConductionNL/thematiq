@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Kernel\Contracts\GroupThemingServiceInterface;
 use OCA\Thematiq\Service\Exception\GroupThemingValidationException;
 use OCP\ICache;
@@ -128,7 +128,7 @@ class GroupThemingService implements GroupThemingServiceInterface {
 	 * @spec openspec/specs/per-group-theming/spec.md
 	 */
 	public function getMapping(): array {
-		$raw = $this->config->getAppValue(appName: Application::APP_ID, key: self::CONFIG_KEY, default: '[]');
+		$raw = $this->config->getAppValue(appName: AppIdentity::APP_ID, key: self::CONFIG_KEY, default: '[]');
 
 		$decoded = json_decode($raw, true);
 		if (is_array($decoded) === false) {
@@ -176,7 +176,7 @@ class GroupThemingService implements GroupThemingServiceInterface {
 
 		// Nothing above persisted anything — only reached once every entry
 		// validated, so a failed save never leaves a partial mapping.
-		$this->config->setAppValue(appName: Application::APP_ID, key: self::CONFIG_KEY, value: json_encode($clean));
+		$this->config->setAppValue(appName: AppIdentity::APP_ID, key: self::CONFIG_KEY, value: json_encode($clean));
 		$this->bumpGeneration();
 
 		return $clean;
@@ -209,7 +209,7 @@ class GroupThemingService implements GroupThemingServiceInterface {
 		}
 
 		$mapping[$index] = $clean;
-		$this->config->setAppValue(appName: Application::APP_ID, key: self::CONFIG_KEY, value: json_encode($mapping));
+		$this->config->setAppValue(appName: AppIdentity::APP_ID, key: self::CONFIG_KEY, value: json_encode($mapping));
 		$this->bumpGeneration();
 
 		return $clean;
@@ -464,7 +464,7 @@ class GroupThemingService implements GroupThemingServiceInterface {
 	 * @spec openspec/specs/per-group-theming/spec.md
 	 */
 	private function getDefaultTokenSet(): string {
-		return $this->config->getAppValue(appName: Application::APP_ID, key: self::DEFAULT_TOKEN_SET_KEY, default: 'nextcloud');
+		return $this->config->getAppValue(appName: AppIdentity::APP_ID, key: self::DEFAULT_TOKEN_SET_KEY, default: 'nextcloud');
 	}//end getDefaultTokenSet()
 
 	/**
@@ -475,7 +475,7 @@ class GroupThemingService implements GroupThemingServiceInterface {
 	 * @spec openspec/specs/per-group-theming/spec.md
 	 */
 	private function getGeneration(): int {
-		return (int)$this->config->getAppValue(appName: Application::APP_ID, key: self::GENERATION_KEY, default: '0');
+		return (int)$this->config->getAppValue(appName: AppIdentity::APP_ID, key: self::GENERATION_KEY, default: '0');
 	}//end getGeneration()
 
 	/**
@@ -491,6 +491,6 @@ class GroupThemingService implements GroupThemingServiceInterface {
 	 */
 	private function bumpGeneration(): void {
 		$next = ($this->getGeneration() + 1);
-		$this->config->setAppValue(appName: Application::APP_ID, key: self::GENERATION_KEY, value: (string)$next);
+		$this->config->setAppValue(appName: AppIdentity::APP_ID, key: self::GENERATION_KEY, value: (string)$next);
 	}//end bumpGeneration()
 }//end class

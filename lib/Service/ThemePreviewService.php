@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Thematiq\Service;
 
 use InvalidArgumentException;
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\Exception\RestrictedSetNotConfirmedException;
 use OCP\IConfig;
 use OCP\IGroupManager;
@@ -147,8 +147,8 @@ class ThemePreviewService {
 
 		$expiresAt = (time() + self::PREVIEW_DURATION_SECONDS);
 
-		$this->config->setUserValue($uid, Application::APP_ID, self::USER_KEY_TOKEN_SET, $tokenSetId);
-		$this->config->setUserValue($uid, Application::APP_ID, self::USER_KEY_EXPIRES_AT, (string)$expiresAt);
+		$this->config->setUserValue($uid, AppIdentity::APP_ID, self::USER_KEY_TOKEN_SET, $tokenSetId);
+		$this->config->setUserValue($uid, AppIdentity::APP_ID, self::USER_KEY_EXPIRES_AT, (string)$expiresAt);
 
 		return [
 			'tokenSet' => $tokenSetId,
@@ -171,7 +171,7 @@ class ThemePreviewService {
 	 * @spec openspec/specs/theme-preview/spec.md#requirement-per-user-preview-state
 	 */
 	public function getActivePreview(string $uid): ?array {
-		$tokenSetId = $this->config->getUserValue($uid, Application::APP_ID, self::USER_KEY_TOKEN_SET, '');
+		$tokenSetId = $this->config->getUserValue($uid, AppIdentity::APP_ID, self::USER_KEY_TOKEN_SET, '');
 		if ($tokenSetId === '') {
 			return null;
 		}
@@ -198,8 +198,8 @@ class ThemePreviewService {
 	 * @spec openspec/specs/theme-preview/spec.md#requirement-per-user-preview-state
 	 */
 	public function clearPreview(string $uid): void {
-		$this->config->deleteUserValue($uid, Application::APP_ID, self::USER_KEY_TOKEN_SET);
-		$this->config->deleteUserValue($uid, Application::APP_ID, self::USER_KEY_EXPIRES_AT);
+		$this->config->deleteUserValue($uid, AppIdentity::APP_ID, self::USER_KEY_TOKEN_SET);
+		$this->config->deleteUserValue($uid, AppIdentity::APP_ID, self::USER_KEY_EXPIRES_AT);
 	}//end clearPreview()
 
 	/**
@@ -223,9 +223,9 @@ class ThemePreviewService {
 
 		$this->tokenSetService->licenceGate()->assertMayApply(
 			tokenSetId: $active['tokenSet'],
-			alreadyApplied: (string)$this->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud')
+			alreadyApplied: (string)$this->config->getAppValue(AppIdentity::APP_ID, 'token_set', 'nextcloud')
 		);
-		$this->config->setAppValue(Application::APP_ID, 'token_set', $active['tokenSet']);
+		$this->config->setAppValue(AppIdentity::APP_ID, 'token_set', $active['tokenSet']);
 		$this->clearPreview(uid: $uid);
 
 		return $active['tokenSet'];
@@ -299,7 +299,7 @@ class ThemePreviewService {
 	 * @throws RestrictedSetNotConfirmedException When the previewed set lost its confirmation.
 	 */
 	private function adminPreview(string $uid, string $activeTokenSet): array|null {
-		$previewTokenSet = $this->config->getUserValue($uid, Application::APP_ID, self::USER_KEY_TOKEN_SET, '');
+		$previewTokenSet = $this->config->getUserValue($uid, AppIdentity::APP_ID, self::USER_KEY_TOKEN_SET, '');
 		if ($previewTokenSet === '') {
 			return null;
 		}
@@ -341,7 +341,7 @@ class ThemePreviewService {
 	 * @return int|null The expiry, or null when it has passed.
 	 */
 	private function liveExpiry(string $uid): ?int {
-		$expiresAt = (int)$this->config->getUserValue($uid, Application::APP_ID, self::USER_KEY_EXPIRES_AT, '0');
+		$expiresAt = (int)$this->config->getUserValue($uid, AppIdentity::APP_ID, self::USER_KEY_EXPIRES_AT, '0');
 		if ($expiresAt <= time()) {
 			return null;
 		}

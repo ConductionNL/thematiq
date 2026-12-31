@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\Accounts\IAccountManager;
 use OCP\IConfig;
 use OCP\IUser;
@@ -78,7 +78,7 @@ class HeaderUserRole {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-header-shows-the-name-and-the-role
 	 */
 	private function translated(string $userId): ?string {
-		$map = json_decode((string)$this->config->getUserValue($userId, Application::APP_ID, HeaderUserService::ROLE_TRANSLATIONS_KEY, ''), true);
+		$map = json_decode((string)$this->config->getUserValue($userId, AppIdentity::APP_ID, HeaderUserService::ROLE_TRANSLATIONS_KEY, ''), true);
 		if (is_array($map) === false) {
 			return null;
 		}

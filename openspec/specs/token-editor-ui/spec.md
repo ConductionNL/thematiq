@@ -156,6 +156,8 @@ Each token row MUST have an inline reset button that clears that token's custom 
 - AND the live preview MUST immediately reflect the reset value
 - AND the token MUST be removed from `custom-overrides.css` on the next Save
 
+@e2e exclude the editor is a page script whose rows and preview are asserted against a mounted DOM; covered by tests/vitest/admin-token-editor.spec.js::resets a row to its saved value and keeps that value on the preview (the input reverts, the customised badge goes, the preview follows) and tests/vitest/admin-token-editor.spec.js::drops the preview value of a reset row that was never saved (vitest).
+
 ### Requirement: Colour fields accept transparency
 
 Every `color` row MUST offer an opacity control next to the colour picker. The text field MUST
@@ -316,6 +318,8 @@ The editor MUST offer one search field that filters every tab and group by label
 - WHEN the field gets focus
 - THEN its accessible name MUST state that it searches the tokens
 
+@e2e exclude covered by tests/vitest/admin-token-editor-scale.spec.js::finds a token by its CSS name and hides the groups without a match (Search by CSS name), tests/vitest/admin-token-editor-scale.spec.js::finds every token of a group by its translated heading (Search by component name) and tests/vitest/admin-token-editor-scale.spec.js::gives the search field a label (The search field has a label) (vitest).
+
 ### Requirement: Advanced tokens warn before they are edited
 The Advanced group MUST be collapsed by default and MUST show a warning, in text, that its values change Nextcloud's layout and can break it.
 
@@ -330,6 +334,8 @@ The Advanced group MUST be collapsed by default and MUST show a warning, in text
 - WHEN its content renders
 - THEN the warning MUST appear above the first field
 - AND it MUST NOT rely on colour alone
+
+@e2e exclude covered by tests/vitest/admin-token-editor-scale.spec.js::puts the layout variables in a collapsed Advanced group that warns before the first field (the group starts collapsed with aria-expanded false, and opening it shows the text warning as the first element of the panel) (vitest).
 
 ### Requirement: Each row shows Nextcloud's own value and the token's note
 Each row MUST show the value Nextcloud gives the variable under the admin's current theme, and the token's description when one exists. The description is the `description` of its `variable-status.json` entry: plain text for an administrator, saying what the token changes and when changing it is risky, translated into the administrator's language. The entry's `note` is a developer note and MUST NOT be shown in the editor.
@@ -380,6 +386,8 @@ The editor MUST NOT build the rows of a collapsed group until the admin opens it
 - GIVEN the registry holds 453 internal tokens
 - WHEN the settings page loads
 - THEN no row of a collapsed group MUST be in the document
+
+@e2e exclude covered by tests/vitest/admin-token-editor-scale.spec.js::builds no row of a collapsed group on load (vitest).
 
 ### Requirement: The editor states the registry's count
 The editor MUST show the number of editable tokens the registry reports, and the user documentation MUST state the same number.

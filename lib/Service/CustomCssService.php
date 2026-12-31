@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
 use OCP\IAppConfig;
 use RuntimeException;
@@ -117,7 +117,7 @@ class CustomCssService {
 	 * @spec openspec/specs/custom-css-freeform/spec.md
 	 */
 	public function isEnabled(): bool {
-		return $this->appConfig->getValueString(Application::APP_ID, self::ENABLED_KEY, '0') === '1';
+		return $this->appConfig->getValueString(AppIdentity::APP_ID, self::ENABLED_KEY, '0') === '1';
 	}//end isEnabled()
 
 	/**
@@ -135,7 +135,7 @@ class CustomCssService {
 			$value = '1';
 		}
 
-		$this->appConfig->setValueString(Application::APP_ID, self::ENABLED_KEY, $value);
+		$this->appConfig->setValueString(AppIdentity::APP_ID, self::ENABLED_KEY, $value);
 
 	}//end setEnabled()
 

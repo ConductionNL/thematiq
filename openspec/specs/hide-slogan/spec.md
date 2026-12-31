@@ -17,12 +17,14 @@ Dutch government organizations typically need to present a clean, branded login 
 The hide slogan setting MUST be stored in Nextcloud's `IConfig` as a string value with clear on/off semantics.
 
 #### Scenario: Setting stored as enabled
+@e2e exclude the endpoint writes an IConfig row a browser cannot read; PHPUnit tests/Unit/Controller/SettingsControllerEndpointsTest.php::testATogglePersistsTheOnValue asserts the endpoint stores '1' under hide_slogan and echoes hideSlogan true (seen failing when the stored value was inverted)
 - GIVEN the admin enables the hide slogan feature
 - WHEN `POST /apps/nldesign/settings/slogan` is called with `hideSlogan=true`
 - THEN `IConfig::setAppValue('nldesign', 'hide_slogan', '1')` MUST be called
 - AND the response MUST be JSON with `{"status": "ok", "hideSlogan": true}`
 
 #### Scenario: Setting stored as disabled
+@e2e exclude the endpoint writes an IConfig row a browser cannot read; PHPUnit tests/Unit/Controller/SettingsControllerEndpointsTest.php::testATogglePersistsEchoesAndAuditsThePreviousValue asserts the endpoint stores '0' under hide_slogan and echoes hideSlogan false (seen failing when the stored value was inverted)
 - GIVEN the admin disables the hide slogan feature
 - WHEN `POST /apps/nldesign/settings/slogan` is called with `hideSlogan=false`
 - THEN `IConfig::setAppValue('nldesign', 'hide_slogan', '0')` MUST be called
@@ -125,6 +127,7 @@ The hide slogan CSS MUST only affect the login page footer and MUST NOT affect o
 The controller MUST correctly convert the boolean API parameter to a string for IConfig storage, using strict type comparison.
 
 #### Scenario: True boolean converted to string '1'
+@e2e exclude the endpoint writes an IConfig row a browser cannot read; PHPUnit tests/Unit/Controller/SettingsControllerEndpointsTest.php::testATogglePersistsTheOnValue asserts the endpoint stores '1' under hide_slogan and echoes hideSlogan true (seen failing when the stored value was inverted)
 - GIVEN the API receives `hideSlogan` as boolean `true`
 - WHEN `setSloganSetting(true)` is called
 - THEN `saveBooleanSetting('hide_slogan', true)` MUST be called
@@ -132,6 +135,7 @@ The controller MUST correctly convert the boolean API parameter to a string for 
 - AND the value stored in IConfig MUST be the string `'1'`
 
 #### Scenario: False boolean converted to string '0'
+@e2e exclude the endpoint writes an IConfig row a browser cannot read; PHPUnit tests/Unit/Controller/SettingsControllerEndpointsTest.php::testATogglePersistsEchoesAndAuditsThePreviousValue asserts the endpoint stores '0' under hide_slogan and echoes hideSlogan false (seen failing when the stored value was inverted)
 - GIVEN the API receives `hideSlogan` as boolean `false`
 - WHEN `setSloganSetting(false)` is called
 - THEN `saveBooleanSetting('hide_slogan', false)` MUST be called
@@ -148,12 +152,14 @@ The controller MUST correctly convert the boolean API parameter to a string for 
 The app MUST expose an admin-only API endpoint for toggling the hide slogan setting.
 
 #### Scenario: Toggle slogan hiding on
+@e2e exclude the endpoint writes an IConfig row a browser cannot read; PHPUnit tests/Unit/Controller/SettingsControllerEndpointsTest.php::testATogglePersistsTheOnValue asserts the endpoint stores '1' under hide_slogan and echoes hideSlogan true (seen failing when the stored value was inverted)
 - GIVEN the admin is authenticated
 - WHEN `POST /apps/nldesign/settings/slogan` is called with `hideSlogan=true`
 - THEN the setting MUST be stored as `'1'` in IConfig
 - AND the response MUST confirm success with `{"status": "ok", "hideSlogan": true}`
 
 #### Scenario: Toggle slogan hiding off
+@e2e exclude the endpoint writes an IConfig row a browser cannot read; PHPUnit tests/Unit/Controller/SettingsControllerEndpointsTest.php::testATogglePersistsEchoesAndAuditsThePreviousValue asserts the endpoint stores '0' under hide_slogan and echoes hideSlogan false (seen failing when the stored value was inverted)
 - GIVEN the admin is authenticated
 - WHEN `POST /apps/nldesign/settings/slogan` is called with `hideSlogan=false`
 - THEN the setting MUST be stored as `'0'` in IConfig
@@ -199,6 +205,7 @@ The hide slogan CSS MUST use both `display: none` and `visibility: hidden` to en
 The hide slogan checkbox in the admin settings MUST reflect and control the current state.
 
 #### Scenario: Checkbox reflects current state on load
+@e2e exclude the checked state and class are written by the PHP template from one parameter; PHPUnit tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheHideSloganCheckboxFollowsItsSetting reads the template source (seen failing when the condition was inverted)
 - GIVEN the hide slogan setting is enabled
 - WHEN the settings panel loads
 - THEN the `#nldesign-hide-slogan` checkbox MUST be checked
@@ -212,6 +219,7 @@ The hide slogan checkbox in the admin settings MUST reflect and control the curr
 - AND on success, the change takes effect on next page load (CSS is injected at boot time)
 
 #### Scenario: Checkbox label is localized
+@e2e exclude the label text and its for attribute are fixed in the PHP template; PHPUnit tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheHideSloganLabelIsTranslatedAndAssociated reads the template source (seen failing when the label text was changed)
 - GIVEN the settings panel renders
 - THEN the checkbox label MUST read "Hide the Nextcloud slogan on the login page" (via `$l->t()`)
 - AND the label MUST be linked to the checkbox via `for="nldesign-hide-slogan"`

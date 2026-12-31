@@ -242,6 +242,7 @@ final class AppMenuSettingsTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-reset-to-default
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-a-person-resets-their-menu-items
 	 */
 	public function testResetClearsTheScope(): void {
 		$settings = $this->settings();
@@ -265,6 +266,7 @@ final class AppMenuSettingsTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-create-button-and-the-create-row-switch-on-and-off-independently-req-tqqt-001
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-a-person-turns-the-create-row-back-on
 	 */
 	public function testAPersonsCreateSwitchesWinOverTheAdministrators(): void {
 		$settings = $this->settings();

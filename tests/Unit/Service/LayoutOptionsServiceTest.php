@@ -235,6 +235,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => '0',
 				'navigationEntryStyle' => 'default',
+				'navigationSettingsIcon' => 'default',
 				'surfaceCorners' => 'default',
 			],
 			actual: $this->service->setDefaults(tokenSet: 'custom-does-not-exist')
@@ -264,6 +265,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
 				'navigationEntryStyle' => 'flat',
+				'navigationSettingsIcon' => 'default',
 				'surfaceCorners' => 'square',
 			],
 			actual: $this->service->resolved(tokenSet: 'zuiddrecht')
@@ -301,12 +303,13 @@ class LayoutOptionsServiceTest extends TestCase {
 				'workplaceBarLogo' => 'wordmark',
 				'pageWatermark' => true,
 				'navigationEntryStyle' => 'default',
+				'navigationSettingsIcon' => 'filled',
 				'surfaceCorners' => 'default',
 			],
 			actual: $this->service->resolved(tokenSet: 'kvk')
 		);
 		$this->assertSame(
-			expected: ['workplace-layout', 'header-workplace', 'header-bar-logo-wordmark', 'brand-stripe', 'brand-stripe-top', 'navigation-width', 'page-watermark'],
+			expected: ['workplace-layout', 'header-workplace', 'header-bar-logo-wordmark', 'brand-stripe', 'brand-stripe-top', 'navigation-width', 'navigation-settings-icon-filled', 'page-watermark'],
 			actual: $this->service->stylesheets(tokenSet: 'kvk')
 		);
 		$this->assertSame(
@@ -339,6 +342,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'workplaceBarLogo' => 'wordmark',
 				'pageWatermark' => false,
 				'navigationEntryStyle' => 'flat',
+				'navigationSettingsIcon' => 'default',
 				'surfaceCorners' => 'square',
 			],
 			actual: $this->service->resolved(tokenSet: 'baarn')
@@ -376,6 +380,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
 				'navigationEntryStyle' => 'default',
+				'navigationSettingsIcon' => 'default',
 				'surfaceCorners' => 'default',
 			],
 			actual: $this->service->resolved(tokenSet: 'commonground')
@@ -416,6 +421,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
 				'navigationEntryStyle' => 'default',
+				'navigationSettingsIcon' => 'default',
 				'surfaceCorners' => 'default',
 			],
 			actual: $this->service->resolved(tokenSet: 'officeeu')
@@ -460,6 +466,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
 				'navigationEntryStyle' => 'default',
+				'navigationSettingsIcon' => 'default',
 				'surfaceCorners' => 'default',
 			],
 			actual: $this->service->resolved(tokenSet: 'proxyservices')
@@ -505,6 +512,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
 				'navigationEntryStyle' => 'default',
+				'navigationSettingsIcon' => 'default',
 				'surfaceCorners' => 'default',
 			];
 			if ($newer !== $expected) {
@@ -699,7 +707,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		$service = new LayoutOptionsService(config: $this->config, designSystemService: $designSystems);
 		$this->stored = [];
 		$this->assertSame(
-			expected: ['navigationWidth' => '', 'navigationActiveStyle' => 'default', 'brandStripePlacement' => 'header-and-login', 'loginWatermark' => '1', 'headerStyle' => 'default', 'brandStripeEdge' => 'bottom', 'workplaceBarLogo' => 'emblem', 'pageWatermark' => '0', 'navigationEntryStyle' => 'default', 'surfaceCorners' => 'default'],
+			expected: ['navigationWidth' => '', 'navigationActiveStyle' => 'default', 'brandStripePlacement' => 'header-and-login', 'loginWatermark' => '1', 'headerStyle' => 'default', 'brandStripeEdge' => 'bottom', 'workplaceBarLogo' => 'emblem', 'pageWatermark' => '0', 'navigationEntryStyle' => 'default', 'navigationSettingsIcon' => 'default', 'surfaceCorners' => 'default'],
 			actual: array_diff_key($service->setDefaults(tokenSet: 'odd'), ['workplaceLayout' => 1, 'brandStripe' => 1])
 		);
 	}//end testAnUnreadableNewerValueFollowsTheBuiltInDefault()
@@ -745,6 +753,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'workplaceBarLogo' => 'none',
 				'pageWatermark' => true,
 				'navigationEntryStyle' => 'default',
+				'navigationSettingsIcon' => 'default',
 				'surfaceCorners' => 'default',
 			],
 			actual: $service->resolved(tokenSet: 'declares-all')
@@ -890,7 +899,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		$this->assertSame(expected: 'rail', actual: $resolved['navigationActiveStyle']);
 		$this->assertSame(expected: 'hairline', actual: $resolved['headerStyle']);
 		$this->assertSame(
-			expected: ['workplace-layout', 'header-workplace', 'header-hairline', 'navigation-width', 'navigation-active-rail', 'navigation-entry-flat', 'surface-corners-square', 'page-watermark'],
+			expected: ['workplace-layout', 'header-workplace', 'header-hairline', 'navigation-width', 'navigation-active-rail', 'navigation-entry-flat', 'navigation-settings-icon-filled', 'surface-corners-square', 'page-watermark'],
 			actual: $this->service->stylesheets(tokenSet: 'frankendesk')
 		);
 	}//end testLaFrankendeskWearsTheHairlineBar()

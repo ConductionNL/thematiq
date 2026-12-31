@@ -26,18 +26,21 @@ stack MUST start with self-hosted Public Sans and MUST NOT name Marianne. The se
 steps the bundle reads, so the bridge resolves to the same colours.
 
 #### Scenario: The set carries every lasuite token
+@e2e exclude covered by tests/vitest/frankendeskTokenSet.spec.js::resolves every token of its parent, from the chain or in its own colours (vitest)
 - GIVEN `css/tokens/lasuite.css` and `css/tokens/frankendesk.css`
 - WHEN every custom property of the parent is looked up in the set
 - THEN each one MUST be declared there
 - AND each one that is not a colour, font family or radius MUST have the parent's value
 
 #### Scenario: The set wears the tricolore
+@e2e exclude the values are read from the token files and resolved through the cascade in vitest, not from a rendered page; vitest tests/vitest/frankendeskTokenSet.spec.js::wears the tricolore record and tests/vitest/frankendeskTokenSet.spec.js::redirects the lasuite ramp so the bundle bridge derives the tricolore
 - GIVEN `frankendesk` is the active token set
 - WHEN the bundle bridge's colour mappings are resolved with the set loaded after it
 - THEN `--lasuite-color-brand-650` and `-550` MUST resolve to `#000091`
 - AND each bridge colour the set declares MUST resolve to the set's value, except the dark border
 
 #### Scenario: Public Sans, square corners
+@e2e exclude the values are read from the token files and resolved through the cascade in vitest, not from a rendered page; vitest tests/vitest/frankendeskTokenSet.spec.js::sets every corner square and tests/vitest/frankendeskTokenSet.spec.js::sets body copy in self-hosted Public Sans and never names Marianne
 - GIVEN `frankendesk` is the active token set
 - WHEN `--nldesign-font-family`, `--nldesign-body-font-family` and `--lasuite-font-family` are read
 - THEN each MUST start with `'Public Sans'` and none MUST contain `Marianne`
@@ -75,6 +78,7 @@ Cunningham's 8px grid. These tokens are inert inside Nextcloud: nothing in the N
 paints them, so they change nothing there.
 
 #### Scenario: The delta declares the portal surfaces
+@e2e exclude the values are read from the token files and resolved through the cascade in vitest, not from a rendered page; vitest tests/vitest/frankendeskTokenSet.spec.js::declares the portal surfaces the spec names (card radius, card body colour, footer)
 
 - GIVEN `frankendesk` is the active token set
 - WHEN the portal-layer tokens are resolved on `:root`
@@ -108,6 +112,7 @@ scopes, in an inline layer emitted after the dark file. A set ships a dark logo 
 `img/logos/<set>-dark.<ext>`, which is also what its `logo_dark` names.
 
 #### Scenario: The header shows the La Frankendesk mark unmasked
+@e2e exclude the values are read from the token files and resolved through the cascade in vitest, not from a rendered page; vitest tests/vitest/frankendeskTokenSet.spec.js::shows the logo unmasked through %s and tests/vitest/frankendeskTokenSet.spec.js::points --nldesign-logo-url at that file, relative to css/tokens/
 
 - GIVEN `frankendesk` is the active token set
 - WHEN an authenticated page renders
@@ -143,18 +148,21 @@ footer under a `#9e9e9e` label (1.67:1, thematiq#1021). The hero foregrounds and
 colour and its hover are repaired against their surfaces like the other control pairs.
 
 #### Scenario: Light mode text reaches AA
+@e2e exclude the values are read from the token files and resolved through the cascade in vitest, not from a rendered page; vitest tests/vitest/frankendeskTokenSet.spec.js::light: %s on %s clears 4.5:1
 
 - GIVEN `frankendesk` is the active token set and the page is in light mode
 - WHEN each foreground/surface pair above is resolved on the page
 - THEN each pair MUST measure at least 4.5:1
 
 #### Scenario: Dark mode text reaches AA in both dark scopes
+@e2e exclude the values are read from the token files and resolved through the cascade in vitest, not from a rendered page; vitest tests/vitest/frankendeskTokenSet.spec.js::declares the same dark values in both dark scopes and tests/vitest/frankendeskTokenSet.spec.js::dark (OS preference): %s on %s clears 4.5:1 and tests/vitest/frankendeskTokenSet.spec.js::dark (explicit choice): %s on %s clears 4.5:1
 
 - GIVEN `frankendesk` is the active token set
 - WHEN the page is in dark mode by OS preference, and again by an explicit dark theme
 - THEN each foreground/surface pair above MUST measure at least 4.5:1 in both
 
 #### Scenario: The footer stays a dark band in dark mode
+@e2e exclude the values are read from the token files and resolved through the cascade in vitest, not from a rendered page; vitest tests/vitest/frankendeskTokenSet.spec.js::keeps the footer a dark band in dark mode instead of inverting it
 
 - GIVEN `frankendesk` is the active token set and the page is in dark mode
 - WHEN `--nldesign-color-footer-background` and `--nldesign-color-footer-text` are resolved on `body`
@@ -175,6 +183,7 @@ generated dark file. Every text pair it introduces MUST reach 4.5:1 and every co
 set MUST ship `img/logos/frankendesk-emblem-grey.svg` for the login watermark.
 
 #### Scenario: The surfaces reach AA in light and dark
+@e2e exclude covered by tests/vitest/frankendeskTokenSet.spec.js::declares the same dark values in both dark scopes and the per-scope text pair cases that follow it (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN its light values and its dark values are measured
 - THEN every text pair MUST clear 4.5:1 and the field edge and the button outline 3:1
@@ -186,6 +195,7 @@ in both dark scopes, 34 by 30px. The shipped dark logo and dark emblem MUST draw
 page, other than the stitch drawn on the frames.
 
 #### Scenario: The dark bar draws the white emblem
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the emblem alone 41 by 36, the name 17px bold (vitest)
 - GIVEN the system dark preference scope of `css/token-overrides/frankendesk.css`
 - WHEN `--frankendesk-workplace-emblem` is read
 - THEN it MUST name `frankendesk-emblem-white.svg`
@@ -238,6 +248,7 @@ brand bar) MUST draw the set's emblem without the wordmark, 36px high as board H
 be the theming name. The rules MUST be in `css/token-overrides/frankendesk.css`.
 
 #### Scenario: The logo is the emblem alone
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the emblem alone 41 by 36, the name 17px bold (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the brand block logo rules are read
 - THEN both `::before` rules MUST draw the set's emblem (`--nldesign-emblem-url`) 41px wide and 36px high
@@ -453,6 +464,7 @@ and the docs MUST credit it as "Illustration: MijnBureau (Ministerie van BZK), E
 - THEN `page_watermark` MUST be `"1"` and the light and dark scopes MUST name the two tone variants
 
 #### Scenario: Other sets draw no mark
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testNoOtherSetLoadsThePageWatermark (phpunit)
 - GIVEN any set other than `frankendesk` and `kvk`
 - WHEN a signed-in page loads
 - THEN `css/page-watermark.css` MUST NOT load and nothing MUST be drawn behind the content

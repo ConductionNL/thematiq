@@ -77,8 +77,11 @@ describe('the KVK sidebar', () => {
 		const caption = block('.app-navigation-caption__name')
 		expect(caption).toMatch(/--thematiq-nav-caption-weight: 500;/)
 		expect(caption).toMatch(/--thematiq-nav-caption-tracking: 0.06em;/)
-		expect(caption).toMatch(/text-transform: uppercase;/)
 		expect(caption).toMatch(/var\(--kvk-basis-color-default-color-subtle\)/)
+		// The capitals come from the shared caption flag.
+		expect(read('css/token-overrides/kvk.css')).toContain(
+			'--thematiq-nav-caption-capitals: 1;',
+		)
 	})
 
 	it('reads tokens the set declares', () => {
@@ -101,9 +104,8 @@ describe('the KVK sidebar', () => {
 		// The column's inset is the shared nav-column rule; kvk sets the flag and its 22px gap.
 		expect(sheet).toMatch(/--thematiq-nav-column-fixed: 1;/)
 		expect(sheet).toMatch(/--thematiq-nav-column-gap: 22px;/)
-		expect(block('.app-navigation:has(#app-navigation-vue)')).toMatch(
-			/border-inline-end: 1px solid/,
-		)
+		// The rule on the column's end is the shared nav-end rule; kvk sets the flag.
+		expect(sheet).toMatch(/--thematiq-nav-end-rule: 1;/)
 		// The entry's start inset and label size are the shared nav-link tokens.
 		expect(sheet).toMatch(/--thematiq-nav-inset: 10px;/)
 		expect(sheet).toMatch(/--thematiq-nav-font-size: 15px;/)

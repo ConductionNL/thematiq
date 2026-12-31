@@ -13,11 +13,13 @@ set's `layout` block MAY name it; with nothing stored the set's value applies, a
 none resolves to `default`. The configuration bundle MUST carry it as `config.layoutOptions.headerStyle`.
 
 #### Scenario: Zuiddrecht wears the workplace bar
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testZuiddrechtWearsTheWorkplaceBarWithNothingStored (phpunit)
 - GIVEN no stored choice and the active set `zuiddrecht`
 - WHEN the stylesheets are resolved
 - THEN `header-workplace` MUST be among them, after `workplace-layout`
 
 #### Scenario: The workplace bar needs the light layout
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testTheWorkplaceHeaderNeedsTheLightLayout (phpunit)
 - GIVEN the header style `workplace`
 - WHEN the workplace layout resolves to `default`
 - THEN `header-workplace` MUST NOT be emitted
@@ -46,21 +48,25 @@ person's user setting `thematiq/role_translations` (a JSON map of language code 
 page's language, or its base language, the bar MUST show that role instead.
 
 #### Scenario: The board's person
+@e2e tests/e2e/spec-coverage/workplace-header-user.spec.ts; also tests/vitest/headerUser.spec.js::'puts the initials, the name and the role first in the account menu, hidden from assistive technology' and tests/Unit/Service/HeaderUserServiceTest.php::testTheNameAndTheRoleAreHandedToTheScript (vitest, phpunit)
 - GIVEN Pieter Jansen, whose profile role is "Woo-coördinator"
 - WHEN a page renders with the workplace bar
 - THEN the bar MUST show "PJ", "Pieter Jansen" and "Woo-coördinator"
 
 #### Scenario: No role
+@e2e tests/e2e/spec-coverage/workplace-header-user.spec.ts; also tests/vitest/headerUser.spec.js::'shows the name alone when the profile names no role' and tests/Unit/Service/HeaderUserServiceTest.php::testWithoutARoleTheNameStandsAlone (vitest, phpunit)
 - GIVEN a person without a profile role
 - WHEN the bar renders
 - THEN it MUST show the initials and the name only
 
 #### Scenario: The role in the page's language
+@e2e tests/e2e/spec-coverage/workplace-header-user.spec.ts; also tests/Unit/Service/HeaderUserServiceTest.php::testTheRoleTranslationsNameTheRoleInThePagesLanguage (phpunit)
 - GIVEN Sanne Verhoeven, whose profile role is "Registratiemedewerker" and whose role translations are `{"en": "Registration officer"}`
 - WHEN a page renders with the workplace bar in English, and later in Dutch
 - THEN the bar MUST show "Registration officer" in English and "Registratiemedewerker" in Dutch
 
 #### Scenario: A long role
+@e2e tests/e2e/spec-coverage/workplace-header-user.spec.ts; also tests/vitest/headerUser.spec.js::"carries the full name and role as the menu button's title, for a label the sheet cuts at 150px" and tests/vitest/headerWorkplace.spec.js::'keeps the words of the person in a 150px column, the name and the role each ending in an ellipsis' (vitest)
 - GIVEN Ellen Vink, whose profile role is "Kantoor en personeelszaken", on a bar with six titled pins and the written button Nieuwe medewerker
 - WHEN the bar renders at 1440
 - THEN the label's words MUST be cut at 150px with an ellipsis, the search field MUST keep 160px and no pin MUST fold, and the menu button's title MUST read "Ellen Vink, Kantoor en personeelszaken"
@@ -147,6 +153,7 @@ with. A set without the block MUST resolve to `default` and to no stripe. A stor
 always win over the set.
 
 #### Scenario: Zuiddrecht wears the light layout
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testZuiddrechtWearsTheLightLayoutAndTheStripe (phpunit)
 - GIVEN no stored choice and the active set `zuiddrecht`
 - WHEN the layout is resolved
 - THEN it MUST be `light`
@@ -158,6 +165,7 @@ always win over the set.
 - THEN the layout MUST be `default` and the stripe MUST be off
 
 #### Scenario: The administrator switches it off
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testAStoredChoiceWinsOverTheSet (phpunit)
 - GIVEN the stored choice `default` and the active set `zuiddrecht`
 - WHEN the layout is resolved
 - THEN it MUST be `default`
@@ -170,6 +178,7 @@ and its top bar rule MUST leave the login page alone. The stylesheet MUST write 
 every colour MUST come from a Nextcloud scheme variable or a token.
 
 #### Scenario: The default layout loads nothing
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testLayoutStylesheetsAreAbsentByDefault (phpunit)
 - GIVEN the resolved layout `default`
 - WHEN a page is rendered
 - THEN `workplace-layout` MUST NOT be emitted
@@ -502,6 +511,7 @@ MUST follow with the drag hint, the hint and, when Nextcloud shows a "more apps"
 `manage_label` linking to that tile's address, which then hides.
 
 #### Scenario: Zuiddrecht's apps menu
+@e2e exclude covered by tests/vitest/appMenu.spec.js::'puts the group apps first, shows nine and folds the rest', 'adds the description, hidden from assistive technology, and hands each icon to its circle' and 'turns the outlined tile into the footer link, with the hints' (vitest)
 - GIVEN the token set `zuiddrecht`, a signed-in administrator with more than nine apps and no stored order
 - WHEN the grid button opens the apps menu
 - THEN the eight apps of "Werk" MUST come first with their descriptions, then one other app
@@ -510,6 +520,7 @@ MUST follow with the drag hint, the hint and, when Nextcloud shows a "more apps"
 - AND the footer MUST end with "Apps beheren"
 
 #### Scenario: All apps unfolds the rest
+@e2e exclude covered by tests/vitest/appMenu.spec.js::'unfolds the rest under a line, and folds it again' (vitest)
 - GIVEN the open apps menu of the previous scenario
 - WHEN "All apps" is activated
 - THEN every app MUST show, the rest under a line
@@ -518,11 +529,13 @@ MUST follow with the drag hint, the hint and, when Nextcloud shows a "more apps"
 - THEN only the first nine MUST show
 
 #### Scenario: Nine apps or fewer
+@e2e exclude covered by tests/vitest/appMenu.spec.js::'draws no toggle with nine entries' (vitest)
 - GIVEN a user who sees nine apps
 - WHEN the apps menu opens
 - THEN every app MUST show and no "All apps" button MUST be drawn
 
 #### Scenario: The arrow keys follow the screen
+@e2e exclude covered by tests/vitest/appMenu.spec.js::'moves focus in screen order and skips the folded rest' (vitest)
 - GIVEN the open apps menu, focus on its first app
 - WHEN Arrow right, then End is pressed
 - THEN focus MUST move to the second app on screen, then to the last visible entry
@@ -653,6 +666,7 @@ loaded for one app can set another board's height on its own scope without `!imp
 - THEN the selected folder MUST be the accent on its tint, as in Files and dossiq
 
 #### Scenario: dossiq takes the shared rows
+@e2e exclude covered in part by tests/vitest/workplaceLayout.spec.js::draws 34px navigation rows and the 20px sidebar title, and leaves the legacy navigation alone (vitest: the shared rule gives every app-navigation entry the `--tq-row` height, 34px in the workplace sheet, and names no app). Not asserted: the rendered 34px row and 14px text on a dossiq page in the Zuiddrecht set, which need a browser.
 - GIVEN the Zuiddrecht set and a dossiq page
 - WHEN its navigation renders
 - THEN its entries MUST be 34 px high in 14 px text
@@ -837,20 +851,27 @@ and run an app's redraw only on that app's page (`#content.app-<app>` or `#conte
   use the caption only to tell one account's rows from the next and MUST set nothing but `order` or `display`
 
 ### Requirement: No page pays more layout CSS than Mail paid (REQ-TQSS-007)
-For every page, the stylesheets `LayoutStylesheets` gives it under the Zuiddrecht set MUST together
-weigh no more than Mail's did on development at commit ae4a4e0d3: 94,592 bytes, and 24,669 bytes
-gzipped at level 9. This holds for Files, Mail, Calendar, Deck and a page without an open app.
+For every page, the stylesheets `LayoutStylesheets` gives it under the Zuiddrecht and La Frankendesk sets MUST together
+weigh no more than 76,165 bytes, and 13,777 bytes gzipped at level 9, measured with their comments stripped. Adding a
+comment to a sheet MUST NOT change the measured weight. This holds for Files, Mail, Calendar, Deck and a page without an
+open app.
 
 #### Scenario: Deck under the cap
-@e2e exclude covered by tests/vitest/layoutBudget.spec.js::%s stays under Mail's old weight, raw and gzipped (vitest)
+@e2e exclude covered by tests/vitest/layoutBudget.spec.js::%s stays under the budget, raw and gzipped (vitest)
 - GIVEN the Zuiddrecht set
-- WHEN the stylesheets of a Deck page are summed
-- THEN they MUST weigh at most 94,592 bytes and 24,669 bytes gzipped
+- WHEN the stylesheets of a Deck page are summed without their comments
+- THEN they MUST weigh at most 76,165 bytes and 13,777 bytes gzipped
 
 #### Scenario: Files under the cap
 - GIVEN the Zuiddrecht set
-- WHEN the stylesheets of a Files page are summed
-- THEN they MUST weigh at most 94,592 bytes and 24,669 bytes gzipped
+- WHEN the stylesheets of a Files page are summed without their comments
+- THEN they MUST weigh at most 76,165 bytes and 13,777 bytes gzipped
+
+#### Scenario: Comments do not count against the budget
+@e2e exclude covered by tests/vitest/layoutBudget.spec.js::what the budget measures does not change when a sheet gains a comment and no rule (vitest)
+- GIVEN a layout sheet that a page loads gains a comment and no rule
+- WHEN the budget measures that page
+- THEN the measured bytes for that page MUST NOT change
 
 ### Requirement: Apps without a layer keep their layout (REQ-TQSS-008)
 Under the light layout and the workplace header, Files, the personal and the administration settings,

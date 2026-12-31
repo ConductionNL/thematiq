@@ -18,6 +18,7 @@ The app MUST read the environment from the system value `thematiq.environment` i
 - THEN the page MUST show the "Test environment" label
 
 #### Scenario: An unset value shows nothing
+@e2e exclude covered by tests/Unit/Service/EnvironmentMarkerServiceTest.php::testProductionAndUnsetResolveToNothing and ::testInjectDoesNothingWhenNoEnvironmentIsDeclared (PHPUnit: an unset value resolves to no marker and injects no assets or state) and tests/vitest/environment-marker.spec.js::renders nothing without state, as on production (vitest); a browser cannot remove thematiq.environment from config.php
 
 - GIVEN a server with no `thematiq.environment` in `config.php`
 - WHEN a user opens any page

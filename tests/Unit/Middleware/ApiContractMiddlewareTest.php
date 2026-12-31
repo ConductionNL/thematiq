@@ -59,6 +59,8 @@ class ApiContractMiddlewareTest extends TestCase {
 	/**
 	 * A successful API response carries the installed version and keeps its body.
 	 *
+	 * @spec openspec/specs/api-contract/spec.md#scenario-a-successful-api-call-names-its-version
+	 *
 	 * @return void
 	 */
 	public function testApiResponseCarriesTheVersionHeader(): void {
@@ -86,6 +88,8 @@ class ApiContractMiddlewareTest extends TestCase {
 
 	/**
 	 * A JSON error becomes problem details and keeps the members it had.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md#scenario-a-not-found-error-becomes-problem-details
 	 *
 	 * @return void
 	 */
@@ -170,6 +174,8 @@ class ApiContractMiddlewareTest extends TestCase {
 	/**
 	 * An unversioned API path keeps answering and names its `/api/v1/` successor.
 	 *
+	 * @spec openspec/specs/api-contract/spec.md#scenario-an-unversioned-path-names-its-successor
+	 *
 	 * @return void
 	 */
 	public function testUnversionedPathAnnouncesItsSuccessor(): void {
@@ -232,6 +238,8 @@ class ApiContractMiddlewareTest extends TestCase {
 
 	/**
 	 * A path that speaks a protocol defined elsewhere keeps that protocol's formats.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md#scenario-a-protocol-path-is-left-alone
 	 *
 	 * @return void
 	 */

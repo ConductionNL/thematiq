@@ -24,16 +24,19 @@ becomes true, `'0'` false) by a repair step on upgrade, and MUST then be removed
 the labels on MUST keep them on.
 
 #### Scenario: Setting stored as enabled
+@e2e exclude covered by tests/Unit/Controller/AppMenuSettingsControllerTest.php::testTheAdministratorStoresTheTopBarTitlesSwitchOnAndOff (phpunit: the stored app value is true)
 - GIVEN an administrator
 - WHEN `POST /apps/thematiq/app-menu/defaults` is called with `{topBarTitles: true}`
 - THEN the app value `menu.topBarTitles` MUST be true
 
 #### Scenario: Setting stored as disabled
+@e2e exclude covered by tests/Unit/Controller/AppMenuSettingsControllerTest.php::testTheAdministratorStoresTheTopBarTitlesSwitchOnAndOff (phpunit: the stored app value is false)
 - GIVEN an administrator
 - WHEN `POST /apps/thematiq/app-menu/defaults` is called with `{topBarTitles: false}`
 - THEN the app value `menu.topBarTitles` MUST be false
 
 #### Scenario: Non-admin access denied
+@e2e exclude the refusal is Nextcloud's own admin-setting check, so the test pins the guard: tests/Unit/Controller/AppMenuSettingsControllerTest.php::testWhoMayCallWhat (phpunit: saveDefaults and resetDefaults carry AuthorizedAdminSetting and never NoAdminRequired)
 - GIVEN a signed-in user who is not an administrator
 - WHEN `POST /apps/thematiq/app-menu/defaults` is called with `{topBarTitles: true}`
 - THEN the request MUST be refused with 403
@@ -68,16 +71,19 @@ rules would put names back into an icon-only workplace menu; the workplace top b
 names itself (apps-menu-settings REQ-TQMT-006).
 
 #### Scenario: Feature enabled loads CSS
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testMenuLabelsLoadFromTopBarTitlesWithTheClassicHeader (phpunit)
 - GIVEN `topBarTitles` is on and the menu style is classic
 - WHEN the theme CSS is injected
 - THEN `show-menu-labels` CSS MUST be loaded
 
 #### Scenario: Feature disabled skips CSS
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testMenuLabelsAreSkippedWhenTopBarTitlesIsOff (phpunit: the stylesheet is neither linked nor inlined)
 - GIVEN `topBarTitles` is off
 - WHEN the theme CSS is injected
 - THEN `show-menu-labels` CSS MUST NOT be loaded
 
 #### Scenario: CSS loading order relative to other conditionals
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testMenuLabelsLoadAfterHideSloganAndTheCustomOverridesFromTopBarTitles (phpunit: the order of the linked files)
 - GIVEN hide_slogan and `topBarTitles` are on and the menu style is classic
 - WHEN the CSS files are loaded
 - THEN hide-slogan MUST be loaded before show-menu-labels
@@ -109,6 +115,7 @@ When the feature is enabled, app menu icons MUST be hidden from both visual disp
 - AND this MUST apply to both built-in Nextcloud apps and third-party apps
 
 #### Scenario: Menu overflow icons preserved
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::never hides the overflow trigger or its dropdown
 - GIVEN the show-menu-labels CSS is loaded
 - AND there are more apps than fit in the header
 - WHEN the overflow/more menu button renders
@@ -153,6 +160,7 @@ When the feature is enabled, app menu labels MUST be visible and properly styled
 - AND `vertical-align: middle` for vertical alignment within the header
 
 #### Scenario: Labels use the NL Design font
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::sets no font family, so a label keeps the header font of the active design system
 - GIVEN labels are visible and the nldesign design system is active
 - WHEN text is rendered
 - THEN the font-family MUST inherit from `--nldesign-font-family` (Fira Sans) via the element-overrides layer
@@ -263,6 +271,7 @@ The menu labels feature MUST improve accessibility by providing text-based navig
 The menu labels feature MUST handle varying header widths without breaking the layout.
 
 #### Scenario: Labels on wide viewport
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::never truncates a label: no max-width, ellipsis or clipped overflow on a label rule
 - GIVEN the viewport is wider than 1200px
 - AND 8 apps are installed
 - WHEN the header renders with labels
@@ -270,6 +279,7 @@ The menu labels feature MUST handle varying header widths without breaking the l
 - AND no labels MUST be truncated
 
 #### Scenario: Labels on narrow viewport
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::keeps an entry at its natural width on a narrow header and tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::hides no label behind a media query, so a narrow viewport only overflows
 - GIVEN the viewport is narrower than 768px
 - AND many apps are installed
 - WHEN the header renders with labels
@@ -287,6 +297,7 @@ The menu labels feature MUST handle varying header widths without breaking the l
 The menu labels and hide slogan features MUST be independently configurable and MUST NOT interfere with each other.
 
 #### Scenario: Both features enabled simultaneously
+@e2e exclude the two stylesheets are read, not a rendered login and header; vitest tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::hide-slogan touches only the guest footer, never the header menu and tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::show-menu-labels touches only the header menu and its popover, never the login footer
 - GIVEN hide slogan is enabled AND show menu labels is enabled
 - WHEN a user navigates from the login page to the dashboard
 - THEN the login page MUST have the slogan hidden
@@ -294,6 +305,7 @@ The menu labels and hide slogan features MUST be independently configurable and 
 - AND both features MUST function correctly together
 
 #### Scenario: Only menu labels enabled
+@e2e exclude the two stylesheets are read, not a rendered login and header; vitest tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::show-menu-labels touches only the header menu and its popover, never the login footer
 - GIVEN hide slogan is disabled AND show menu labels is enabled
 - WHEN the user is on the login page
 - THEN the slogan MUST be visible

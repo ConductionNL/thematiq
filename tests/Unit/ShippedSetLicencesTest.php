@@ -117,6 +117,31 @@ class ShippedSetLicencesTest extends TestCase {
 	}//end testEveryDeclarationIsCompleteAndEveryRestrictedSetShipsItsText()
 
 	/**
+	 * Epe is restricted, names its package and holder, and ships the text of that package.
+	 *
+	 * @spec openspec/specs/token-set-licences/spec.md#scenario-epe-ships-its-licence-text
+	 *
+	 * @return void
+	 */
+	public function testEpeIsRestrictedNamesItsPackageAndHolderAndShipsItsText(): void {
+		$epe = array_values(array_filter($this->manifest(), static fn (array $entry): bool => $entry['id'] === 'epe'));
+		$this->assertCount(expectedCount: 1, haystack: $epe);
+
+		$licence = $epe[0]['licence'];
+		$this->assertTrue(condition: $licence['restricted']);
+		$this->assertSame(expected: '@nl-design-system-unstable/epe-design-tokens', actual: $licence['package']);
+		$this->assertSame(expected: 'Gemeente Epe', actual: $licence['holder']);
+		$this->assertSame(
+			expected: $epe[0]['upstreamVersion'],
+			actual: $licence['version'],
+			message: 'the licence names the version the set was converted from'
+		);
+
+		$text = (new RestrictedSetGate(config: $this->createMock(type: IConfig::class), appPath: $this->root()))->licenceText('epe');
+		$this->assertStringContainsString(needle: 'Gemeente Epe', haystack: (string)$text);
+	}//end testEpeIsRestrictedNamesItsPackageAndHolderAndShipsItsText()
+
+	/**
 	 * The audit table lists every declared set.
 	 *
 	 * @return void

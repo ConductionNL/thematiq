@@ -39,7 +39,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -89,9 +89,9 @@ class TokenSetSelectionPolicy {
 			// and a key that was never written back comes through as null on
 			// some paths. Null would make the active-set rule key on '' and the
 			// mapping parse throw.
-			activeId: (string)$config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud'),
+			activeId: (string)$config->getAppValue(AppIdentity::APP_ID, 'token_set', 'nextcloud'),
 			mappedIds: $this->mappedIds(
-				rawMapping: (string)$config->getAppValue(Application::APP_ID, 'group_token_sets', '[]')
+				rawMapping: (string)$config->getAppValue(AppIdentity::APP_ID, 'group_token_sets', '[]')
 			)
 		);
 	}

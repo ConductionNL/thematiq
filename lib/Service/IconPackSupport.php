@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -57,7 +57,7 @@ final class IconPackSupport {
 	 * @spec openspec/specs/icon-packs/spec.md
 	 */
 	public function override(string $appPath): array {
-		$override = trim((string)$this->config->getAppValue(appName: Application::APP_ID, key: self::ICON_PACK_CONFIG_KEY, default: ''));
+		$override = trim((string)$this->config->getAppValue(appName: AppIdentity::APP_ID, key: self::ICON_PACK_CONFIG_KEY, default: ''));
 		if ($override !== '' && $this->packDirectoryExists(appPath: $appPath, pack: $override) === true) {
 			return [$override];
 		}

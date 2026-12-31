@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Listener;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\DesignSystemService;
 use OCA\Thematiq\Service\WorkspaceIconService;
 use OCP\AppFramework\Http\Events\BeforeLoginTemplateRenderedEvent;
@@ -133,7 +133,7 @@ class WorkspaceIconListener implements IEventListener {
 	 */
 	private function setFavicon(): ?string {
 		try {
-			$setId = $this->config->getAppValue(appName: Application::APP_ID, key: 'token_set', default: 'nextcloud');
+			$setId = $this->config->getAppValue(appName: AppIdentity::APP_ID, key: 'token_set', default: 'nextcloud');
 			$path = ($this->designSystems->getTokenSetMeta(tokenSetId: $setId)['theming']['favicon'] ?? null);
 		} catch (Throwable $e) {
 			$this->logger->warning('Thematiq: the set favicon could not be read.', ['exception' => $e]);
@@ -146,7 +146,7 @@ class WorkspaceIconListener implements IEventListener {
 		}
 
 		// IURLGenerator::imagePath() prepends "img/" itself.
-		return $this->urls->imagePath(appName: Application::APP_ID, file: substr($path, 4));
+		return $this->urls->imagePath(appName: AppIdentity::APP_ID, file: substr($path, 4));
 	}//end setFavicon()
 
 	/**

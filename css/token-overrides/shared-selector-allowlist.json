@@ -443,5 +443,45 @@
 		"selector": ":is(#content, #content-vue).app-files #app-sidebar-vue .app-sidebar-header__subname",
 		"set": "officeeu",
 		"reason": "Office EU's FilesSharing and FilesDetails boards start the sidebar's file name and details line 20px in, on the tabs' edge, 24px apart; Nextcloud pads the header 16px and sets the line 17px under the name. Other sets keep Nextcloud's header, so a shared rule would change them (hydra#947)."
+	},
+	{
+		"selector": ":root body#body-login .guest-box.login-box[data-thematiq-login-intro]:not(#header) .login-box__wrapper > .button-vue--vue-tertiary:not(#lost-password)",
+		"set": "conduction-new",
+		"reason": "The shared sign-in sheet (workplace-login.css) draws the device login as a 40px strip with a top rule, and its --thematiq-login-device-* tokens only move that rule, the margin, the padding and the corner. Conduction New's sign-in board draws it as a 48px secondary button with a cobalt edge and 16px semibold words, which no other set draws, so the set repeats the selector with the root in front."
+	},
+	{
+		"selector": ":root body#body-login .guest-box.login-box[data-thematiq-login-intro]:not(#header) .login-box__wrapper > .button-vue--vue-tertiary:not(#lost-password) .button-vue__text",
+		"set": "conduction-new",
+		"reason": "The shared sign-in sheet (workplace-login.css) draws the device login as a 40px strip with a top rule, and its --thematiq-login-device-* tokens only move that rule, the margin, the padding and the corner. Conduction New's sign-in board draws it as a 48px secondary button with a cobalt edge and 16px semibold words, which no other set draws, so the set repeats the selector with the root in front."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #tab-sharing .sharing-search .vs__actions",
+		"set": "officeeu",
+		"reason": "Office EU's FilesSharing board draws the share fields as plain 40px search fields with its own field edge and 8px corners and without the select's open and clear buttons. The shared Files sheet (workplace-apps/files.css) sets the edge and corner with !important for every set, and no other set has a board for the sharing tab, so a token rule there would have no second user."
+	},
+	{
+		"selector": ":is(#content, #content-vue).app-files #tab-sharing .sharing-search .vs__dropdown-toggle",
+		"set": "officeeu",
+		"reason": "Office EU's FilesSharing board draws the share fields as plain 40px search fields with its own field edge and 8px corners and without the select's open and clear buttons. The shared Files sheet (workplace-apps/files.css) sets the edge and corner with !important for every set, and no other set has a board for the sharing tab, so a token rule there would have no second user."
+	},
+	{
+		"selector": ":root body#body-login .login-form button[type='submit'] .button-vue__text",
+		"set": "conduction-new",
+		"reason": "Board conduction/SignIn draws the Inloggen words at 16px and weight 500. Nextcloud sets the button's words in their own span at 15px bold, so the weight on the button alone does not reach them; the sign-in button's type and weight are this set's brand, not a shared look (thematiq#4061)."
+	},
+	{
+		"selector": ":root body#body-login .guest-box.login-box[data-thematiq-login-intro]:not(#header) .login-form button[type='submit'] .button-vue__icon",
+		"set": "conduction-new",
+		"reason": "Board conduction/SignIn draws a 20px arrow after the Inloggen words. The shared login sheet hides Nextcloud's arrow for every set, and only this set's board shows it, so the rule that brings it back belongs to this set (thematiq#4061)."
+	},
+	{
+		"selector": ":root body#body-login .guest-box.login-box[data-thematiq-login-intro]:not(#header) .login-form button[type='submit'] .button-vue__icon svg",
+		"set": "conduction-new",
+		"reason": "Board conduction/SignIn draws a 20px arrow after the Inloggen words. The shared login sheet hides Nextcloud's arrow for every set, and only this set's board shows it, so the rule that brings it back belongs to this set (thematiq#4061)."
+	},
+	{
+		"selector": ":root body#body-login .guest-box.login-box[data-thematiq-login-intro]:not(#header) .login-box__wrapper > .button-vue--vue-tertiary:not(#lost-password) .button-vue__wrapper::before",
+		"set": "conduction-new",
+		"reason": "Board conduction/SignIn draws a key before 'Inloggen met een apparaat'. The shared login sheet draws a phone there for every set, so the key is this set's own icon (thematiq#4061)."
 	}
 ]
