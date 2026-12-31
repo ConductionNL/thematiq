@@ -595,6 +595,17 @@ body#body-login .guest-box .thematiq-login-intro__title {
 	text-align: start !important;
 }
 
+/* `--thematiq-login-title-colored: 1` (30 Dec 2026, from frankendesk, officeeu
+ * and rijkshuisstijl): the title takes the set's brand colour from
+ * --thematiq-login-title-color. A set without the flag keeps the colour it
+ * inherits today. `:root` keeps the weight the per-set rules had.
+ * tests/vitest/loginTitleColor.spec.js holds it. */
+@container style(--thematiq-login-title-colored: 1) {
+	:root body#body-login .guest-box .thematiq-login-intro__title {
+		color: var(--thematiq-login-title-color) !important;
+	}
+}
+
 /* The NL Design text rule paints every paragraph in the body text with id
  * strength; `--nldesign-color-on-surface` is the opt-out it reads first. */
 body#body-login .thematiq-login-intro__subtitle {
