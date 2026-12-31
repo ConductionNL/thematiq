@@ -21,6 +21,17 @@
  *     background, 22% while it is hovered.
  *
  * @spec openspec/specs/zuidwaard-token-set/spec.md
+ * @spec openspec/specs/zuidwaard-token-set/spec.md#scenario-a-string-of-the-entry
+ * @spec openspec/specs/zuidwaard-token-set/spec.md#scenario-light-and-dark-pairs
+ * @spec openspec/specs/zuidwaard-token-set/spec.md#scenario-the-dark-page-is-dark
+ * @spec openspec/specs/zuidwaard-token-set/spec.md#scenario-the-dark-variant-is-fresh
+ * @spec openspec/specs/zuidwaard-token-set/spec.md#scenario-the-entries-of-the-set
+ * @spec openspec/specs/zuidwaard-token-set/spec.md#scenario-the-headers-figures-are-measured
+ * @spec openspec/specs/zuidwaard-token-set/spec.md#scenario-the-layout-block
+ * @spec openspec/specs/zuidwaard-token-set/spec.md#scenario-the-logo-box
+ * @spec openspec/specs/zuidwaard-token-set/spec.md#scenario-the-manifest-matches-the-file
+ * @spec openspec/specs/zuidwaard-token-set/spec.md#scenario-the-sun-paints-nothing-interactive
+ * @spec openspec/specs/zuidwaard-token-set/spec.md#scenario-the-weights-the-boards-use-are-served
  */
 
 import fs from 'node:fs'
