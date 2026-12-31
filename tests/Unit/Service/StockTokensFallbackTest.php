@@ -206,6 +206,8 @@ final class StockTokensFallbackTest extends TestCase {
 	 * The contrast: a readable theme replaces the shipped file with the
 	 * instance's own values, and nothing is logged.
 	 *
+	 * @spec openspec/specs/nextcloud-variable-mapping/spec.md#scenario-the-set-follows-the-installed-version
+	 *
 	 * @return void
 	 */
 	public function testAReadableThemeIsUsedInsteadOfTheShippedFile(): void {
