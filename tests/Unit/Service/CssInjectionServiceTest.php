@@ -1605,6 +1605,13 @@ class CssInjectionServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/app-token-set-selection/spec.md
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-menu-la-frankendesk-apps-menu-follows-the-appmenu-board
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-brand-bar
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-widget-titles
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-tables
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-title-widget
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-launchpad-layout
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-bar-top-bar-ends-as-board-header-draws-it
 	 */
 	public function testASetWithoutElementOverridesLoadsNothingExtra(): void {
 		// Amsterdam ships no css/token-overrides/ file (Rijkshuisstijl does since it carries the lint).

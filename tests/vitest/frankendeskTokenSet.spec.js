@@ -361,6 +361,7 @@ describe('La Frankendesk is the lasuite structure in the tricolore palette', () 
 		expect(repeated).toEqual([])
 	})
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-set-carries-every-lasuite-token
 	it('resolves every token of its parent, from the chain or in its own colours', () => {
 		const missing = Object.keys(PARENT_TOKENS).filter(
 			(name) => SET[name] === undefined,
@@ -556,6 +557,7 @@ describe('the La Frankendesk dark logo (thematiq#1021)', () => {
 		}
 	})
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-dark-logo-reads-on-dark
 	it('draws every fill but the cut-out at 3:1 or more on #141414, #1e1e1e and #161616', () => {
 		// The spec's three dark grounds: the dark page, the dark bar and card,
 		// and the DSFR dark ground. #1e1e1e is the inner frame's cut-out, the
@@ -582,6 +584,7 @@ describe('the La Frankendesk dark logo (thematiq#1021)', () => {
 })
 
 describe('La Frankendesk reaches WCAG AA', () => {
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-surfaces-reach-aa-in-light-and-dark
 	it('declares the same dark values in both dark scopes', () => {
 		expect(DARK_FILE.media).toEqual(DARK_FILE.explicit)
 		expect(Object.keys(DARK_FILE.media).length).toBeGreaterThan(0)

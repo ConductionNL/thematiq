@@ -223,6 +223,7 @@ describe('the La Frankendesk surfaces reach WCAG AA', () => {
 		).toBeGreaterThanOrEqual(4.5)
 	})
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-dark-scopes-use-the-dsfr-dark-surfaces
 	it('keeps the DSFR dark values of the v2 SignInDark board', () => {
 		// The tricolore record (design-system frankendesk-v2.css, dark).
 		expect(MEDIA_DARK['--frankendesk-workplace-ground']).toBe('#161616')
@@ -262,6 +263,7 @@ describe('the La Frankendesk surfaces reach WCAG AA', () => {
 })
 
 describe('the La Frankendesk text face', () => {
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-la-suite-font-variable-is-public-sans-first
 	it('sets the La Suite font variable in Public Sans and never names Marianne', () => {
 		let stack = null
 		CSS.walkRules((rule) => {
@@ -279,6 +281,7 @@ describe('the La Frankendesk text face', () => {
 })
 
 describe('the La Frankendesk widget title', () => {
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-widget-title-reads-the-card-heading-weight
 	it('takes its weight from the card heading token', () => {
 		let weight = null
 		CSS.walkRules((rule) => {
@@ -312,6 +315,7 @@ describe('the La Frankendesk widget card geometry', () => {
 		return out
 	}
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-header-and-title-follow-the-board
 	it('pads the header 18px on top, 20px inline, 8px under', () => {
 		// The shared flat header (component-scopes.css) draws the inset from
 		// the set's tokens; the set no longer pads the header itself.
@@ -329,6 +333,7 @@ describe('the La Frankendesk widget card geometry', () => {
 		)
 	})
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-a-list-body-is-ruled-under-the-title
 	it('insets a list body 20px by margin under a hover-grey rule', () => {
 		const body = decls('> .cn-widget-wrapper__content')
 		expect(body['margin-inline']).toBe('20px')
@@ -387,6 +392,7 @@ describe('the La Frankendesk navigation rows', () => {
 		expect(colour).toBe('var(--frankendesk-workplace-text)')
 	})
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-a-group-caption
 	it('sets a caption 12px bold in the subtle grey', () => {
 		const caption = decls('.app-navigation-caption__name')
 		expect(caption['--thematiq-nav-caption-color']).toBe(
@@ -405,6 +411,7 @@ describe('the La Frankendesk navigation rows', () => {
 		)
 	})
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-current-entry
 	it('draws the current entry bold with a 2px rail in the link colour', () => {
 		const css = read('css/token-overrides/frankendesk.css')
 		expect(css).toMatch(
@@ -538,6 +545,7 @@ describe('the La Frankendesk header parts', () => {
 		).toBe('var(--frankendesk-workplace-band-height, 4px)')
 	})
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-brand-and-the-pins
 	it('sets the app name 17px bold in the ink and the organisation 12px subtle', () => {
 		const name = decls('#header .thematiq-brand__name')
 		expect(name['--thematiq-brand-name-size']).toBe('17px')
@@ -770,6 +778,7 @@ describe('the La Frankendesk today column and tiles', () => {
 		return out
 	}
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-column-band-and-tiles-follow-the-board
 	it('centres launchpad in a 1280px column, 24px plus the 8px item margin from its sides', () => {
 		const sheet = fs.readFileSync(
 			path.join(ROOT, 'css/token-overrides/frankendesk.css'),
@@ -811,6 +820,7 @@ describe('the La Frankendesk list page controls', () => {
 		return out
 	}
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-views-follow-the-board
 	it('joins the views into 36px buttons under the control edge, the chosen one violet', () => {
 		let height = null
 		CSS.walkRules((rule) => {
@@ -852,6 +862,7 @@ describe('the La Frankendesk list page controls', () => {
 		)
 	})
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-segment-switch
 	it('fills the pressed segment blue with white words, square (board DqCases v2 .f-seg)', () => {
 		const page = declsOf('#app-content-vue .cn-look-board')
 		expect(page['--cn-segment-radius']).toBe('0')
@@ -869,6 +880,7 @@ describe('the La Frankendesk list page controls', () => {
 		).toBe('14px')
 	})
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-case-page-header
 	it('draws the record header buttons square, 15px, blue, without icons (board DqCase)', () => {
 		const base = declsOf('.cn-detail-page__header-actions .button-vue:is(')
 		expect(base['border-radius']).toBe('0')
@@ -897,6 +909,7 @@ describe('the La Frankendesk list page controls', () => {
 		expect(hidesIcon).toBe(true)
 	})
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-aanvulling-vragen
 	it("draws the secondary header button's words in the link blue, the colour of its edge", () => {
 		const secondary = declsOf(
 			'.cn-detail-page__header-actions .button-vue--secondary:not(',
@@ -906,6 +919,7 @@ describe('the La Frankendesk list page controls', () => {
 		expect(secondary.border).toBe('1px solid var(--frankendesk-workplace-link)')
 	})
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-list-stepper
 	it("leaves the list stepper's icon-only buttons out of the record header rules", () => {
 		const selectors = []
 		CSS.walkRules((rule) => {
@@ -937,6 +951,7 @@ describe('the La Frankendesk list page controls', () => {
 		expect(button['font-size']).toBe('15px')
 	})
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-kolommen-and-exporteren-on-my-cases
 	it('draws the text buttons beside the title 40px, square, edgeless on the ground, in blue 15px words', () => {
 		const button = declsOf(
 			'.cn-index-page__header-buttons .button-vue--tertiary',
@@ -964,6 +979,7 @@ describe('the La Frankendesk case list head (board DqCases)', () => {
 		return out
 	}
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-table-head-of-my-cases
 	it('draws the selection column 44px with the checkbox 14px in', () => {
 		const cell = declsOf(
 			'.cn-table-container--board .cn-data-table .cn-table-col--checkbox',
@@ -979,6 +995,7 @@ describe('the La Frankendesk case list head (board DqCases)', () => {
 		)
 	})
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-head-and-toolbar-of-my-cases
 	it('draws the trail as one flat line of words', () => {
 		const crumb = declsOf('.vue-crumb .button-vue__text)')
 		expect(crumb['min-height']).toBe('0')
@@ -1026,6 +1043,7 @@ describe('the La Frankendesk case list head (board DqCases)', () => {
 })
 
 describe('the La Frankendesk person chip', () => {
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-chip-follows-the-board
 	it('sets the initials 11px bold in blue on the soft blue', () => {
 		const out = {}
 		CSS.walkRules((rule) => {
@@ -1059,6 +1077,7 @@ describe('the La Frankendesk case list (board DqCases)', () => {
 		return out
 	}
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-a-list-page-under-a-board-look-app
 	it("reaches the index page under the app root's board look (CnAppRoot puts .cn-look-board on #content-vue, above #app-content-vue)", () => {
 		CSS.walkRules((rule) => {
 			const selector = rule.selector
@@ -1075,6 +1094,7 @@ describe('the La Frankendesk case list (board DqCases)', () => {
 		})
 	})
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-card-the-title-the-search-and-the-chip
 	it('squares the list card', () => {
 		expect(
 			rulesWith('.cn-look-board) .cn-table-container')['border-radius'],
@@ -1102,6 +1122,7 @@ describe('the La Frankendesk case list (board DqCases)', () => {
 		expect(link['text-decoration']).toBe('none')
 	})
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-list-head
 	it('lays the list on the grey ground with no floating card, title at x 296', () => {
 		const panel = rulesWith('#app-content-vue:has(.cn-index-page)')
 		expect(panel.margin).toBe('0')
@@ -1150,6 +1171,8 @@ describe('the La Frankendesk case list (board DqCases)', () => {
 })
 
 describe('the La Frankendesk brand bar on a board-look app', () => {
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-dark-bar-draws-the-white-emblem
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-logo-is-the-emblem-alone
 	it('draws the emblem alone 41 by 36, the name 17px bold', () => {
 		const out = {}
 		CSS.walkRules((rule) => {
@@ -1211,6 +1234,7 @@ describe('the La Frankendesk contextual roles (design-system #1297)', () => {
 		expect(box.width).toBe('auto')
 	})
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-a-count
 	it('draws a navigation counter as a 22px pill, 12px medium on the chip grey', () => {
 		const pill = declsOf('.counter-bubble__counter')
 		expect(pill.height).toBe('22px')
@@ -1269,6 +1293,7 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 		expect(tile.background).toBe('var(--frankendesk-workplace-card)')
 	})
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-an-organisation-app
 	it('puts a 26px blue glyph on a 44px soft blue ground, white on the open app', () => {
 		const circle = decls(`${GRID} > a.app-item .app-item__circle`)
 		expect(circle.width).toBe('44px')
@@ -1330,6 +1355,7 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 		)
 	})
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-every-app-has-its-board-glyph
 	it('gives every app of the set its board glyph as a 1.6 outline', () => {
 		const icons = ENTRY.app_menu.app_icons
 		for (const app of ENTRY.app_menu.groups[0].apps) {
@@ -1405,6 +1431,7 @@ describe('the La Frankendesk header search', () => {
 })
 
 describe('the La Frankendesk greeting band', () => {
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-board-lptodays-greeting
 	it('draws the title as the board .f-h: bold, a 1.25 line, no tracking', () => {
 		const title = {}
 		CSS.walkRules((rule) => {
@@ -1426,6 +1453,7 @@ describe('the La Frankendesk greeting band', () => {
 })
 
 describe('the La Frankendesk state tabs', () => {
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-dqcases-state-tabs
 	it('draws them 42px high with the words (the label span too) on an 18px line, as board DqCases', () => {
 		const found = {}
 		CSS.walkRules((rule) => {
@@ -1536,6 +1564,7 @@ describe('the La Frankendesk greeting figures', () => {
 })
 
 describe('the La Frankendesk start-page news', () => {
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-news-on-the-today-page
 	it('draws one-column announcement cards as the board rows', () => {
 		const found = {}
 		CSS.walkRules((rule) => {
@@ -1699,6 +1728,7 @@ describe('the La Frankendesk case page side column', () => {
 })
 
 describe('the La Frankendesk case name', () => {
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-name-of-a-case
 	it('draws the name in the ink on a 36px line and the line under it regular', () => {
 		const found = {}
 		CSS.walkRules((rule) => {
@@ -1728,6 +1758,7 @@ describe('the La Frankendesk case name', () => {
 })
 
 describe('the La Frankendesk next-step card', () => {
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-next-step-on-a-case-page
 	it('draws the card square, so its accent edge does not bend round a corner', () => {
 		let radius = null
 		CSS.walkRules((rule) => {
@@ -1742,6 +1773,7 @@ describe('the La Frankendesk next-step card', () => {
 })
 
 describe('the La Frankendesk case type pill', () => {
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-case-type-above-a-case
 	it('draws the type pill as the grey chip, 12px 500 on 22px', () => {
 		const found = {}
 		CSS.walkRules((rule) => {

@@ -87,6 +87,8 @@ class FrankendeskDarkSchemeTest extends TestCase {
 	 * Both dark scopes give the ground, card, link and button the DSFR dark values.
 	 *
 	 * @return void
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-dark-scheme-follows-the-dsfr-dark
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-dark-scopes-use-the-dsfr-dark-surfaces
 	 */
 	public function testBothDarkScopesGiveTheWorkplaceRolesTheDsfrDarkValues(): void {
 		$expected = [

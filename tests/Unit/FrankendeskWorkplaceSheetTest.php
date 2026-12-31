@@ -145,6 +145,7 @@ class FrankendeskWorkplaceSheetTest extends TestCase {
 	 * in the text colour, the user's name weight 500 and the avatar's initials on the active tint.
 	 *
 	 * @return void
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-header-parts-follow-the-board
 	 */
 	public function testTheHeaderPartsDeclareTheBoardValues(): void {
 		$name = $this->block(selectorPattern: '#header \.cn-brand-bar__name');
