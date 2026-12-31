@@ -327,6 +327,43 @@ function reducedMotion() {
 }
 
 /**
+ * Whether a part is drawn: as the start request says, else whether it is in the page.
+ *
+ * @param {object} parts The drawn state per part ref, from the start request.
+ * @param {string} ref The part's ref.
+ * @return {boolean} Whether it is drawn.
+ */
+function partDrawn(parts, ref) {
+	if (typeof parts[ref] === 'boolean') {
+		return parts[ref]
+	}
+	return document.querySelector('[data-walkthrough-id="' + ref + '"]') !== null
+}
+
+/**
+ * Where a tour resumes: the step left part-way, else the first.
+ *
+ * @param {Array<object>} steps The due steps.
+ * @param {string} stepId The step left part-way, or ''.
+ * @return {number} The step's index.
+ */
+function stepIndex(steps, stepId) {
+	return Math.max(0, steps.findIndex((step) => step.id === stepId))
+}
+
+/**
+ * The steps due for this person, without optional steps whose part is not drawn.
+ *
+ * @param {object} state The walkthrough state: `{ seen, appVersion }`.
+ * @param {Function} present Whether a part ref is drawn.
+ * @return {Array<object>} The steps.
+ */
+function dueStepsOf(state, present) {
+	const steps = stepsFor(tourSteps(), { seen: state.seen, appVersion: state.appVersion })
+	return steps.filter((step) => !step.optional || present(step.target.ref))
+}
+
+/**
  * The walkthrough controller for this page. One per page: the engine keeps
  * one machine per app id.
  *
@@ -400,12 +437,7 @@ export function createMenuWalkthrough(options = {}) {
 	const present =
 		typeof options.present === 'function'
 			? options.present
-			: (ref) =>
-					typeof parts[ref] === 'boolean'
-						? parts[ref]
-						: document.querySelector(
-								'[data-walkthrough-id="' + ref + '"]',
-							) !== null
+			: (ref) => partDrawn(parts, ref)
 	/**
 	 * Mount a fresh engine for one run, over the steps whose part is drawn
 	 * now: an optional step whose part is absent is left out, so the counter
@@ -514,28 +546,11 @@ export function createMenuWalkthrough(options = {}) {
 	}
 
 	/**
-	 * Where a tour resumes: the step left part-way, else the first.
-	 *
-	 * @param {Array<object>} steps The due steps.
-	 * @param {string} stepId The step left part-way, or ''.
-	 * @return {number} The step's index.
-	 */
-	const stepIndex = (steps, stepId) =>
-		Math.max(
-			0,
-			steps.findIndex((step) => step.id === stepId),
-		)
-
-	/**
 	 * The steps due for this person, without optional steps whose part is not drawn.
 	 *
 	 * @return {Array<object>} The steps.
 	 */
-	const dueSteps = () =>
-		stepsFor(tourSteps(), {
-			seen: state.seen,
-			appVersion: state.appVersion,
-		}).filter((step) => !step.optional || present(step.target.ref))
+	const dueSteps = () => dueStepsOf(state, present)
 
 	/**
 	 * The overlay's classes: reduced motion and the current step.
@@ -606,13 +621,9 @@ export function createMenuWalkthrough(options = {}) {
 		return true
 	}
 
-	return {
-		start,
-		close,
-		isRunning,
-		currentStepId: () =>
-			wt && wt.currentStep.value ? wt.currentStep.value.id : '',
-	}
+	const currentStepId = () => (wt && wt.currentStep.value ? wt.currentStep.value.id : '')
+
+	return { start, close, isRunning, currentStepId }
 }
 
 if (typeof window !== 'undefined' && !window.thematiqMenuWalkthrough) {

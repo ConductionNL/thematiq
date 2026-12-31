@@ -158,10 +158,10 @@ export function preloadedStatus() {
  *
  * @param {object} state The wizard state.
  * @param {Array<string>} leadIds The ids of the lead sets.
- * @param {Array<object>} rest The sets that are not lead sets.
  * @return {Array<object>} The sets to add.
  */
-function extraSets(state, leadIds, rest) {
+function extraSets(state, leadIds) {
+	const rest = state.sets.filter((set) => !leadIds.includes(set.id))
 	if (state.showAll) {
 		return rest
 	}
@@ -1667,8 +1667,7 @@ export const SetupWizard = {
 			const shown = leadIds.map((id) =>
 				state.sets.find((set) => set.id === id),
 			)
-			const rest = state.sets.filter((set) => !leadIds.includes(set.id))
-			return shown.concat(extraSets(state, leadIds, rest))
+			return shown.concat(extraSets(state, leadIds))
 		},
 
 		/**

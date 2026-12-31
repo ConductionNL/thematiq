@@ -147,12 +147,11 @@ function noticeLevel(level) {
 /**
  * The banner of a notice.
  *
- * @param {string} level The level.
- * @param {string} title The title.
- * @param {string} text The text.
+ * @param {object} notice The notice: `{ level, title, text }`.
  * @return {object} The vnode.
  */
-function noticeNode(level, title, text) {
+function noticeNode(notice) {
+	const level = noticeLevel(notice.level)
 	return h(
 		'section',
 		{
@@ -160,8 +159,8 @@ function noticeNode(level, title, text) {
 			role: level === 'error' ? 'alert' : 'status',
 		},
 		[
-			textNode('strong', WIDGET + '__title', title),
-			textNode('p', WIDGET + '__text', text),
+			textNode('strong', WIDGET + '__title', notice.title),
+			textNode('p', WIDGET + '__text', notice.text),
 		],
 	)
 }
@@ -181,7 +180,7 @@ export const LoginNotice = {
 		if (textOf(this.text) === '') {
 			return null
 		}
-		return noticeNode(noticeLevel(this.level), this.title, this.text)
+		return noticeNode(this)
 	},
 }
 
