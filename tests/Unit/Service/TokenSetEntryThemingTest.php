@@ -79,6 +79,7 @@ class TokenSetEntryThemingTest extends TestCase {
 	 * A set whose manifest has no theming block has none in its entry.
 	 *
 	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-token-set-without-theming-metadata
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-token-set-without-theming-metadata
 	 *
 	 * @return void
 	 */
@@ -100,4 +101,26 @@ class TokenSetEntryThemingTest extends TestCase {
 
 		$this->assertSame(expected: ['primary_color' => '#154273'], actual: $entry['theming']);
 	}//end testAPartialThemingBlockIsNotPaddedWithNulls()
+
+	/**
+	 * The dark logo is in the entry next to the other theming fields, unchanged.
+	 *
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-theming-metadata-included-in-api-response
+	 *
+	 * @return void
+	 */
+	public function testTheDarkLogoReachesTheEntryWithTheOtherThemingFields(): void {
+		$theming = [
+			'primary_color' => '#154273',
+			'background_color' => '#ffffff',
+			'logo' => 'img/logos/example.svg',
+			'logo_dark' => 'img/logos/example-dark.svg',
+			'background' => 'img/backgrounds/example.jpg',
+		];
+
+		$entry = $this->entry(meta: ['name' => 'Example', 'theming' => $theming]);
+
+		$this->assertSame(expected: $theming, actual: $entry['theming']);
+		$this->assertSame(expected: 'img/logos/example-dark.svg', actual: $entry['theming']['logo_dark']);
+	}//end testTheDarkLogoReachesTheEntryWithTheOtherThemingFields()
 }//end class
