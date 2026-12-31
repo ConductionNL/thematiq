@@ -2665,7 +2665,16 @@ OC.L10N.register(
         "Search is not available right now. Try again.": "Search is not available right now. Try again.",
         "Search results": "Search results",
         "Searching…": "Searching…",
-        "Results found: {count}": "Results found: {count}"
+        "Results found: {count}": "Results found: {count}",
+        "AI answers can be wrong. Check the sources before you act on them.": "AI answers can be wrong. Check the sources before you act on them.",
+        "Answers come from the files and items you can see. Try:": "Answers come from the files and items you can see. Try:",
+        "Ask about your work": "Ask about your work",
+        "Ask AI could not answer this time.": "Ask AI could not answer this time.",
+        "Open the Assistant": "Open the Assistant",
+        "Sources": "Sources",
+        "Thinking…": "Thinking…",
+        "This takes longer than usual. You will find the answer in the Assistant.": "This takes longer than usual. You will find the answer in the Assistant.",
+        "You asked many questions in a short time. Try again in a minute.": "You asked many questions in a short time. Try again in a minute."
     },
     "nplurals=2; plural=(n != 1);"
 )

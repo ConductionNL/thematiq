@@ -536,6 +536,272 @@
 	}
 
 	/**
+	 * An answer as paragraphs and line breaks with `**bold**` kept. Everything
+	 * else is text: nothing in the answer is ever inserted as HTML.
+	 *
+	 * @param {string} text The answer.
+	 * @return {DocumentFragment} The paragraphs.
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 */
+	function answerNodes(text) {
+		var fragment = document.createDocumentFragment()
+		String(text).split(/\n{2,}/).forEach(function (block) {
+			if (block.trim() === '') {
+				return
+			}
+			var paragraph = make('p', { class: 'thematiq-header-search__answer-text' })
+			block.trim().split('\n').forEach(function (line, lineIndex) {
+				if (lineIndex > 0) {
+					paragraph.appendChild(document.createElement('br'))
+				}
+				line.split('**').forEach(function (part, partIndex) {
+					if (part === '') {
+						return
+					}
+					if (partIndex % 2 === 1) {
+						paragraph.appendChild(make('strong', {}, part))
+					} else {
+						paragraph.appendChild(document.createTextNode(part))
+					}
+				})
+			})
+			fragment.appendChild(paragraph)
+		})
+		return fragment
+	}
+
+	/**
+	 * The sources of an answer: JSON strings of `{id, label, icon, url}`. A
+	 * source that does not parse, or has no label or url, is left out.
+	 *
+	 * @param {*} sources The `sources` output of the task.
+	 * @return {object[]} The sources that can be shown.
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 */
+	function parseSources(sources) {
+		if (!Array.isArray(sources)) {
+			return []
+		}
+		var parsed = []
+		sources.forEach(function (source) {
+			try {
+				var item = typeof source === 'string' ? JSON.parse(source) : source
+				if (
+					item
+					&& typeof item.label === 'string'
+					&& item.label !== ''
+					&& typeof item.url === 'string'
+					&& /^(\/|https?:\/\/)/.test(item.url)
+				) {
+					parsed.push(item)
+				}
+			} catch (e) {
+				// A source that does not parse is left out.
+			}
+		})
+		return parsed
+	}
+
+	/**
+	 * POST an OCS route with a JSON body and return the parsed response.
+	 *
+	 * @param {string} path The route after `/ocs/v2.php`.
+	 * @param {object} body The JSON body.
+	 * @return {Promise<{status: number, data: *}>} The status and the OCS data.
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 */
+	function ocsPost(path, body) {
+		var root = window.OC && typeof OC.webroot === 'string' ? OC.webroot : ''
+		var headers = {
+			'OCS-APIRequest': 'true',
+			Accept: 'application/json',
+			'Content-Type': 'application/json',
+		}
+		if (window.OC && OC.requestToken) {
+			headers.requesttoken = OC.requestToken
+		}
+		return fetch(root + '/ocs/v2.php/' + path, {
+			method: 'POST',
+			headers: headers,
+			body: JSON.stringify(body),
+			credentials: 'same-origin',
+		}).then(function (response) {
+			return response.json().then(
+				function (json) {
+					return { status: response.status, data: json && json.ocs ? json.ocs.data : null }
+				},
+				function () {
+					return { status: response.status, data: null }
+				},
+			)
+		})
+	}
+
+	/**
+	 * The Ask tab: suggested questions, then a question scheduled as a
+	 * Context Chat task, polled until it ends, and its answer with sources.
+	 *
+	 * @param {Element} container Where the Ask view is drawn.
+	 * @param {object} state The initial state.
+	 * @return {{show: Function, ask: Function, cancel: Function}} The Ask view.
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 */
+	function askView(container, state) {
+		var DELAYS = [1000, 2000]
+		var POLL = 3000
+		var LIMIT = 180000
+		var taskId = null
+		var timer = null
+		var run = 0
+
+		function stop() {
+			run++
+			if (timer !== null) {
+				clearTimeout(timer)
+				timer = null
+			}
+		}
+
+		function cancel() {
+			var id = taskId
+			stop()
+			taskId = null
+			if (id !== null) {
+				ocsPost('taskprocessing/tasks/' + id + '/cancel', {}).catch(function () {})
+			}
+		}
+
+		function message(text) {
+			container.textContent = ''
+			container.appendChild(make('p', { class: 'thematiq-header-search__ask-message' }, text))
+		}
+
+		function show(onSuggestion) {
+			cancel()
+			container.textContent = ''
+			container.appendChild(
+				make('h3', { class: 'thematiq-header-search__group-title' }, t('thematiq', 'Ask about your work')),
+			)
+			container.appendChild(
+				make('p', {}, t('thematiq', 'Answers come from the files and items you can see. Try:')),
+			)
+			var list = make('ul', { class: 'thematiq-header-search__list' })
+			;(Array.isArray(state.suggestions) ? state.suggestions : []).slice(0, 5).forEach(function (question) {
+				var item = make('li', {})
+				var button = make('button', { type: 'button', class: 'thematiq-header-search__suggestion' }, String(question))
+				button.addEventListener('click', function () {
+					onSuggestion(String(question))
+				})
+				item.appendChild(button)
+				list.appendChild(item)
+			})
+			container.appendChild(list)
+		}
+
+		function answer(question, text, sources) {
+			container.textContent = ''
+			container.appendChild(
+				make('p', { class: 'thematiq-header-search__asked' }, question),
+			)
+			var card = make('div', { class: 'thematiq-header-search__answer' })
+			card.appendChild(answerNodes(text))
+			var chips = parseSources(sources)
+			if (chips.length > 0) {
+				var row = make('div', { class: 'thematiq-header-search__sources' })
+				row.appendChild(make('span', {}, t('thematiq', 'Sources')))
+				chips.forEach(function (source, index) {
+					row.appendChild(
+						make('a', { class: 'thematiq-header-search__source', href: source.url }, (index + 1) + ' ' + source.label),
+					)
+				})
+				card.appendChild(row)
+			}
+			container.appendChild(card)
+			container.appendChild(
+				make('p', { class: 'thematiq-header-search__caution' }, t('thematiq', 'AI answers can be wrong. Check the sources before you act on them.')),
+			)
+		}
+
+		function failed(detail) {
+			var text = t('thematiq', 'Ask AI could not answer this time.')
+			message(typeof detail === 'string' && detail !== '' ? text + ' ' + detail : text)
+		}
+
+		function poll(question, id, mine, started, attempt) {
+			var delay = attempt < DELAYS.length ? DELAYS[attempt] : POLL
+			timer = setTimeout(function () {
+				timer = null
+				if (mine !== run) {
+					return
+				}
+				if (Date.now() - started >= LIMIT) {
+					taskId = null
+					container.textContent = ''
+					container.appendChild(make('p', {}, t('thematiq', 'This takes longer than usual. You will find the answer in the Assistant.')))
+					if (state.assistantEnabled === true) {
+						container.appendChild(make('a', { href: '/apps/assistant/task/view/' + id }, t('thematiq', 'Open the Assistant')))
+					}
+					return
+				}
+				ocsGet('taskprocessing/task/' + id + '?format=json').then(function (data) {
+					if (mine !== run) {
+						return
+					}
+					var task = data && data.task ? data.task : data
+					var status = task ? task.status : null
+					if (status === 'STATUS_SUCCESSFUL') {
+						taskId = null
+						var output = task.output || {}
+						answer(question, String(output.output || ''), output.sources)
+					} else if (status === 'STATUS_FAILED' || status === 'STATUS_UNKNOWN' || status === 'STATUS_CANCELLED') {
+						taskId = null
+						failed(task.userFacingErrorMessage)
+					} else {
+						poll(question, id, mine, started, attempt + 1)
+					}
+				}).catch(function () {
+					if (mine === run) {
+						poll(question, id, mine, started, attempt + 1)
+					}
+				})
+			}, delay)
+		}
+
+		function ask(question) {
+			cancel()
+			var mine = run
+			message(t('thematiq', 'Thinking…'))
+			ocsPost('taskprocessing/schedule', {
+				type: 'context_chat:context_chat',
+				appId: 'thematiq',
+				customId: 'thematiq-search-ask:' + Date.now(),
+				input: { prompt: question, scopeType: 'none', scopeList: [], scopeListMeta: '' },
+			}).then(function (result) {
+				if (mine !== run) {
+					return
+				}
+				if (result.status === 429) {
+					message(t('thematiq', 'You asked many questions in a short time. Try again in a minute.'))
+					return
+				}
+				var task = result.data && result.data.task ? result.data.task : null
+				if (result.status >= 400 || task === null || typeof task.id === 'undefined') {
+					failed('')
+					return
+				}
+				taskId = task.id
+				poll(question, task.id, mine, Date.now(), 0)
+			}).catch(function () {
+				if (mine === run) {
+					failed('')
+				}
+			})
+		}
+
+		return { show: show, ask: ask, cancel: cancel }
+	}
+
+	/**
 	 * Draw the field and the panel and wire them up.
 	 *
 	 * @param {Element} nativeSearch Nextcloud's unified search menu.
@@ -588,19 +854,19 @@
 			t('thematiq', 'Search'),
 		)
 		tabs.appendChild(searchTab)
+		var askTab = null
 		if (state.askAvailable === true) {
-			tabs.appendChild(
-				make(
-					'button',
-					{
-						type: 'button',
-						role: 'tab',
-						class: 'thematiq-header-search__tab thematiq-header-search__tab--ask',
-						'aria-selected': 'false',
-					},
-					t('thematiq', 'Ask AI'),
-				),
+			askTab = make(
+				'button',
+				{
+					type: 'button',
+					role: 'tab',
+					class: 'thematiq-header-search__tab thematiq-header-search__tab--ask',
+					'aria-selected': 'false',
+				},
+				t('thematiq', 'Ask AI'),
 			)
+			tabs.appendChild(askTab)
 		}
 		head.appendChild(tabs)
 		head.appendChild(
@@ -633,8 +899,57 @@
 		panel.appendChild(status)
 		panel.appendChild(results)
 		var area = resultsArea(results, status, state.askAvailable === true)
+		var askArea = make('div', {
+			class: 'thematiq-header-search__ask',
+			role: 'region',
+			'aria-live': 'polite',
+			'aria-label': t('thematiq', 'Ask AI'),
+			hidden: 'hidden',
+		})
+		panel.appendChild(askArea)
+		var asking = askView(askArea, state)
+		var inAsk = false
+
+		function ask(question) {
+			input.value = question
+			asking.ask(question)
+		}
+
+		function showTab(wantAsk) {
+			inAsk = wantAsk && askTab !== null
+			searchTab.setAttribute('aria-selected', inAsk ? 'false' : 'true')
+			if (askTab !== null) {
+				askTab.setAttribute('aria-selected', inAsk ? 'true' : 'false')
+			}
+			if (inAsk) {
+				results.setAttribute('hidden', 'hidden')
+				askArea.removeAttribute('hidden')
+				asking.show(ask)
+			} else {
+				asking.cancel()
+				askArea.setAttribute('hidden', 'hidden')
+				results.removeAttribute('hidden')
+			}
+		}
+
+		searchTab.addEventListener('click', function () {
+			showTab(false)
+		})
+		if (askTab !== null) {
+			askTab.addEventListener('click', function () {
+				showTab(true)
+			})
+		}
 		input.addEventListener('input', function () {
-			area.search(input.value)
+			if (!inAsk) {
+				area.search(input.value)
+			}
+		})
+		input.addEventListener('keydown', function (event) {
+			if (inAsk && event.key === 'Enter' && input.value.trim() !== '') {
+				event.preventDefault()
+				ask(input.value.trim())
+			}
 		})
 
 		wrapper.appendChild(input)
@@ -707,10 +1022,14 @@
 		}
 
 		function close() {
+			asking.cancel()
 			panel.setAttribute('hidden', 'hidden')
 			input.setAttribute('aria-expanded', 'false')
 		}
 
+		window.addEventListener('pagehide', function () {
+			asking.cancel()
+		})
 		input.addEventListener('focus', open)
 		input.addEventListener('click', open)
 		wrapper.addEventListener('keydown', function (event) {

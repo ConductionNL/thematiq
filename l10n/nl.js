@@ -2661,7 +2661,16 @@ OC.L10N.register(
         "Answers are written by {provider} from passages Context Chat finds in what each person can read. Questions and those passages leave this server only if that provider sends them elsewhere. Check where {provider} processes data before you turn Ask AI on. Follow-ups in the Assistant reach people's documents only when a Context Agent provider is installed.": "Antwoorden worden geschreven door {provider} op basis van passages die Context Chat vindt in wat ieder persoon kan lezen. Vragen en die passages verlaten deze server alleen als die aanbieder ze ergens anders heen stuurt. Controleer waar {provider} gegevens verwerkt voordat je Vraag het de AI aanzet. Vervolgvragen in de Assistent bereiken de documenten van mensen alleen als er een Context Agent-aanbieder is geïnstalleerd.",
         "Search settings saved.": "Zoekinstellingen opgeslagen.",
         "The search settings could not be loaded.": "De zoekinstellingen konden niet worden geladen.",
-        "The search settings could not be saved.": "De zoekinstellingen konden niet worden opgeslagen."
+        "The search settings could not be saved.": "De zoekinstellingen konden niet worden opgeslagen.",
+        "AI answers can be wrong. Check the sources before you act on them.": "AI-antwoorden kunnen fout zijn. Controleer de bronnen voordat je ernaar handelt.",
+        "Answers come from the files and items you can see. Try:": "Antwoorden komen uit de bestanden en items die je kunt zien. Probeer:",
+        "Ask about your work": "Vraag iets over je werk",
+        "Ask AI could not answer this time.": "Vraag het de AI kon dit keer niet antwoorden.",
+        "Open the Assistant": "Open de Assistent",
+        "Sources": "Bronnen",
+        "Thinking…": "Even denken…",
+        "This takes longer than usual. You will find the answer in the Assistant.": "Dit duurt langer dan normaal. Je vindt het antwoord in de Assistent.",
+        "You asked many questions in a short time. Try again in a minute.": "Je stelde veel vragen in korte tijd. Probeer het over een minuut opnieuw."
     },
     "nplurals=2; plural=(n != 1);"
 )

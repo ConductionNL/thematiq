@@ -234,3 +234,42 @@
 		animation: none;
 	}
 }
+
+.thematiq-header-search__suggestion {
+	width: 100%;
+	text-align: start;
+	padding: 8px 12px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large, 12px);
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+	cursor: pointer;
+}
+
+.thematiq-header-search__suggestion:hover,
+.thematiq-header-search__suggestion:focus-visible {
+	background: var(--color-background-hover);
+}
+
+.thematiq-header-search__asked {
+	font-weight: bold;
+}
+
+.thematiq-header-search__sources {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-block-start: 8px;
+}
+
+.thematiq-header-search__source {
+	padding: 2px 10px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-pill, 100px);
+	color: var(--color-main-text);
+}
+
+.thematiq-header-search__caution {
+	color: var(--color-text-maxcontrast);
+}

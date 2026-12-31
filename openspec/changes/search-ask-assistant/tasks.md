@@ -38,10 +38,10 @@ Each group is one story, in build order. Screens of Gina's boards are in `screen
 - [x] 5.3 PHPUnit for the key (own user only); vitest for the list
 
 ## 6. Ask mode: suggestions and answers with sources
-- [ ] 6.1 Suggestions view; a suggestion asks
-- [ ] 6.2 Schedule, poll with backoff, cancel on close, three minute limit with the Assistant link
-- [ ] 6.3 Answer as escaped text with bold and paragraphs; sources parsed and numbered as chips
-- [ ] 6.4 429, 412, FAILED and UNKNOWN messages
+- [x] 6.1 Suggestions view; a suggestion asks
+- [x] 6.2 Schedule, poll with backoff, cancel on close, three minute limit with the Assistant link
+- [x] 6.3 Answer as escaped text with bold and paragraphs; sources parsed and numbered as chips
+- [x] 6.4 429, 412, FAILED and UNKNOWN messages
 - [ ] 6.5 vitest with stubbed TaskProcessing answers (including the markup case); Playwright on an instance with Context Chat when CI has one, else documented manual check
 
 ## 7. Follow-ups and Continue in Assistant
