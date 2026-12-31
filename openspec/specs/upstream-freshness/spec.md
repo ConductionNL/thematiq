@@ -67,6 +67,7 @@ headers plus the cached ETag).
 - AND no notice state MUST be created
 
 #### Scenario: Admin enables the check knowingly
+@e2e exclude the label and the toggle are template markup and the flag is a PHP-level setting; PHPUnit tests/Unit/Templates/AdminUpstreamFreshnessToggleTest.php::testTheLabelNamesTheDailyRequestAndTheHost asserts the label states the daily request and api.github.com, ::testTheToggleShipsUncheckedAndTiedToItsHint that it starts off, and tests/Unit/Controller/SettingsControllerUpstreamFreshnessTest.php::testToggleEnabledPersists that the POST persists the flag
 
 - GIVEN an admin opens the nldesign settings panel
 - WHEN they read the "Upstream token updates" block
