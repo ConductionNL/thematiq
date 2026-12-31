@@ -170,6 +170,7 @@ class RuntimeFileStorageTest extends TestCase {
 	 * The directory store round trips and revises on change.
 	 *
 	 * @return void
+	 * @spec openspec/specs/runtime-file-storage/spec.md#scenario-a-change-gets-a-new-url
 	 */
 	public function testTheDirectoryStoreRoundTripsAndRevisesOnChange(): void {
 		$store = new DirectoryRuntimeFileStore(root: $this->storeDir);
@@ -212,6 +213,8 @@ class RuntimeFileStorageTest extends TestCase {
 	 * An uploaded set is read from the store and served by route.
 	 *
 	 * @return void
+	 * @spec openspec/specs/runtime-file-storage/spec.md#scenario-an-uploaded-logo-is-shown
+	 * @spec openspec/specs/runtime-file-storage/spec.md#scenario-an-uploaded-set-is-stored-in-app-data
 	 */
 	public function testAnUploadedSetIsReadFromTheStoreAndServedByRoute(): void {
 		$locator = $this->locator();
@@ -234,6 +237,7 @@ class RuntimeFileStorageTest extends TestCase {
 	 * The store wins over a stale app directory copy of a runtime file.
 	 *
 	 * @return void
+	 * @spec openspec/specs/runtime-file-storage/spec.md#scenario-overrides-survive-an-app-update
 	 */
 	public function testTheStoreWinsOverAStaleAppDirectoryCopyOfARuntimeFile(): void {
 		// An older install whose copy could not be moved: saves go to the store,

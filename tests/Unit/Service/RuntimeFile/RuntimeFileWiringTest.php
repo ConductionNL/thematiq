@@ -216,6 +216,9 @@ class RuntimeFileWiringTest extends TestCase {
 	 * A custom house style leaves the app directory unchanged.
 	 *
 	 * @return void
+	 * @spec openspec/specs/runtime-file-storage/spec.md#scenario-a-custom-house-style-leaves-the-directory-unchanged
+	 * @spec openspec/specs/runtime-file-storage/spec.md#scenario-an-uploaded-set-is-stored-in-app-data
+	 * @spec openspec/specs/runtime-file-storage/spec.md#scenario-overrides-survive-an-app-update
 	 */
 	public function testACustomHouseStyleLeavesTheAppDirectoryUnchanged(): void {
 		$before = $this->hashTree(root: $this->appDir);
@@ -299,6 +302,7 @@ class RuntimeFileWiringTest extends TestCase {
 	 * A shipped dark variant is never rewritten at runtime.
 	 *
 	 * @return void
+	 * @spec openspec/specs/runtime-file-storage/spec.md#scenario-forcing-regeneration-touches-only-uploaded-sets
 	 */
 	public function testAShippedDarkVariantIsNeverRewrittenAtRuntime(): void {
 		$before = $this->hashTree(root: $this->appDir);
@@ -331,6 +335,7 @@ class RuntimeFileWiringTest extends TestCase {
 	 * The route serves a runtime file with a policy that runs nothing.
 	 *
 	 * @return void
+	 * @spec openspec/specs/runtime-file-storage/spec.md#scenario-an-uploaded-logo-is-shown
 	 */
 	public function testTheRouteServesARuntimeFileWithAPolicyThatRunsNothing(): void {
 		$this->store->write('img/logos/custom-gemeente-voorbeeld.svg', '<svg><script>alert(1)</script></svg>');
@@ -410,6 +415,8 @@ class RuntimeFileWiringTest extends TestCase {
 	 * The repair step moves an older installs files and keeps shipped ones.
 	 *
 	 * @return void
+	 * @spec openspec/specs/runtime-file-storage/spec.md#scenario-an-install-from-before-this-change
+	 * @spec openspec/specs/runtime-file-storage/spec.md#scenario-install-and-upgrade-write-nothing
 	 */
 	public function testTheRepairStepMovesAnOlderInstallsFilesAndKeepsShippedOnes(): void {
 		file_put_contents($this->appDir . '/css/custom-overrides.css', ':root { --color-primary: #111111; }');
@@ -440,6 +447,7 @@ class RuntimeFileWiringTest extends TestCase {
 	 * The repair step keeps a newer stored copy.
 	 *
 	 * @return void
+	 * @spec openspec/specs/runtime-file-storage/spec.md#scenario-a-file-that-is-already-in-app-data-is-not-overwritten
 	 */
 	public function testTheRepairStepKeepsANewerStoredCopy(): void {
 		$this->store->write('css/custom-overrides.css', ':root { --color-primary: #222222; }');
@@ -459,6 +467,7 @@ class RuntimeFileWiringTest extends TestCase {
 	 * Every shipped dark variant is fresh for its source.
 	 *
 	 * @return void
+	 * @spec openspec/specs/runtime-file-storage/spec.md#scenario-the-generator-changes
 	 */
 	public function testEveryShippedDarkVariantIsFreshForItsSource(): void {
 		// Shipped dark variants are build output now: the release may never
@@ -518,6 +527,8 @@ class RuntimeFileWiringTest extends TestCase {
 	 * Nothing in lib writes files outside the known places.
 	 *
 	 * @return void
+	 * @spec openspec/specs/runtime-file-storage/spec.md#scenario-install-and-upgrade-write-nothing
+	 * @spec openspec/specs/runtime-file-storage/spec.md#scenario-rendering-a-page-writes-nothing
 	 */
 	public function testNothingInLibWritesFilesOutsideTheKnownPlaces(): void {
 		// Every place allowed to write a file, and why. A new write anywhere
