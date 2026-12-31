@@ -72,6 +72,7 @@ token-overrides, dark variant, contrast fixes, theme and component scopes).
 When a brand-group colour token is set, the file MUST also carry its dark value, with `!important`, in two dark scopes after the `:root` block: a `@media (prefers-color-scheme: dark)` block scoped to a `body` with no chosen theme, and a `body[data-theme-dark], body[data-themes*=dark]` block. A user who chose the dark theme gets Nextcloud's dark colours declared on `body`, which a `:root` value never reaches. The dark value is derived by `DarkPaletteService`, or is the admin's own dark value when one was given; a settable Nextcloud variable gets a dark line only from the admin's own value. PHPUnit tests/Unit/Service/CustomOverridesServiceDarkScopesTest.php::testDarkScopesWritten asserts both scopes.
 
 #### Scenario: File is written by the save endpoint
+@e2e exclude covered by tests/Unit/Service/CustomOverridesFileFormatTest.php::testASaveWritesTheHeaderAndOneImportantLinePerToken (phpunit), seen failing with the !important dropped
 - GIVEN the admin saves token overrides via the editor
 - WHEN the backend writes `custom-overrides.css`
 - THEN the file MUST match the format:
@@ -87,6 +88,7 @@ When a brand-group colour token is set, the file MUST also carry its dark value,
 - AND a posted brand-group colour MUST also get its dark value in the two dark scopes the file format requirement names, below the `:root` block
 
 #### Scenario: No custom tokens results in empty overrides block
+@e2e exclude covered by tests/Unit/Service/CustomOverridesFileFormatTest.php::testSavingWithEveryTokenResetLeavesAnEmptyRootAndKeepsTheFile (phpunit)
 - GIVEN the admin saves with all tokens reset to default
 - WHEN the backend writes `custom-overrides.css`
 - THEN the file MUST contain only the header comment and an empty `:root {}` block
@@ -146,6 +148,7 @@ Token overrides MUST NOT be stored in Nextcloud's `appconfig` table or any datab
 - AND no database query MUST be required to restore custom tokens
 
 #### Scenario: Resetting to defaults requires only file deletion
+@e2e exclude covered by tests/Unit/Service/CustomOverridesFileFormatTest.php::testDeletingTheFileIsAFullReset (phpunit)
 - GIVEN an admin wants to remove all custom overrides
 - WHEN they delete `custom-overrides.css` (or use a "Reset all" action that empties it)
 - THEN the CSS stack MUST revert entirely to the NL Design token set and Nextcloud defaults
