@@ -221,7 +221,7 @@ The app MUST validate that a token set is valid (exists on filesystem, no path t
 Each token set CSS file MUST define organization-specific `--nldesign-*` variables on `:root`.
 
 #### Scenario: Complete token set
-@e2e exclude the stylesheets are read and compared, not rendered; vitest tests/vitest/completeTokenSet.spec.js::declares the primary colour itself, in the value the organisation uses and tests/vitest/completeTokenSet.spec.js::declares the text colour on the primary colour itself and tests/vitest/completeTokenSet.spec.js::sets no --nldesign-* variable that defaults.css does not define
+@e2e exclude the stylesheets are read and compared, not rendered; vitest tests/vitest/completeTokenSet.spec.js::declares the primary colour itself, in the value the organisation uses and tests/vitest/completeTokenSet.spec.js::declares the text colour on the primary colour itself and tests/vitest/completeTokenSet.spec.js::sets no --nldesign-* variable that defaults.css does not define and tests/vitest/tokenSetCatalogue.spec.js::overrides the primary colour and the text on it, and may override any other nldesign token
 - GIVEN a token set like `rijkshuisstijl.css`
 - WHEN loaded after `defaults.css`
 - THEN it MUST override `--nldesign-color-primary` with the organization's primary color
@@ -338,6 +338,7 @@ sets, plus the `lasuite` set for European sovereign-workplace (MijnBureau/EDIC) 
 additionally ship the published Cunningham blue base as a `cunningham` set.
 
 #### Scenario: All required token sets present
+@e2e exclude read from the token files, not the page; covered by tests/vitest/tokenSetCatalogue.spec.js::contains the core sets and at least 40 token files (vitest)
 
 - GIVEN the nldesign app is installed
 - WHEN the `css/tokens/` directory is scanned
@@ -346,6 +347,7 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
 - AND the total number MUST be at least 40
 
 #### Scenario: Token set count matches manifest
+@e2e exclude read from the token files, not the page; covered by tests/vitest/tokenSetCatalogue.spec.js::gives every manifest entry a CSS file (vitest)
 
 - GIVEN the `token-sets.json` manifest lists N entries
 - WHEN the `css/tokens/` directory is scanned
@@ -354,6 +356,7 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
   manifest entries receive auto-generated names)
 
 #### Scenario: Token sets include major Dutch municipalities
+@e2e exclude read from the token files, not the page; covered by tests/vitest/tokenSetCatalogue.spec.js::includes the major Dutch municipalities and the government organisations (vitest)
 
 - GIVEN the available token sets
 - THEN they MUST include: amsterdam, rotterdam, denhaag, utrecht, groningen, nijmegen, leiden,

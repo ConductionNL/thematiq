@@ -236,16 +236,19 @@ pass over it. The house style step's summary MUST say the step is skipped.
 Board: TqSetupTheming.
 
 #### Scenario: The set's logo, colours and favicon reach Nextcloud
+@e2e exclude covered by tests/Unit/Service/SetupActionsTest.php::testApplyWritesEveryPartThenCompletes (the step syncs the chosen set to Nextcloud's theme and stores `core_theming_follows_set` 1) and tests/Unit/Service/CoreThemingFollowTest.php::testSetFollowsOnAppliesActiveSet (phpunit)
 - GIVEN the administrator chose a set whose theming metadata has a primary colour, a logo and a favicon
 - WHEN the switch stays on and they press Apply
 - THEN Nextcloud's primary colour, logo and favicon MUST be the set's
 
 #### Scenario: Off leaves Nextcloud's theme alone
+@e2e exclude covered by tests/Unit/Service/SetupActionsTest.php::testTheSwitchOffSaysNextcloudKeepsItsTheme (the sync is never called, `core_theming_follows_set` stays 0) (phpunit)
 - GIVEN the Nextcloud theme step is open
 - WHEN the administrator turns the switch off and presses Apply
 - THEN Nextcloud's theming values MUST be unchanged
 
 #### Scenario: Nextcloud default passes over the step and keeps the count
+@e2e exclude covered by tests/vitest/setupWizardSteps.spec.js::keeps six steps in the rail whatever the set, and names no number in the welcome (#2493) and ::passes over the theme step for Nextcloud default, says so, and marks the step bodies (#2493) (vitest)
 - GIVEN the wizard opens on an instance with no house style, so Nextcloud default is chosen
 - THEN the eyebrow MUST read "Set up Thematiq, step 1 of 6"
 - WHEN the administrator keeps Nextcloud default and presses Next on the house style step
@@ -254,6 +257,7 @@ Board: TqSetupTheming.
 - THEN the total MUST stay 6
 
 #### Scenario: A later change of set follows
+@e2e exclude covered by tests/Unit/Service/CoreThemingFollowTest.php::testAfterSwitchAppliesOnlyWhileFollowing and tests/Unit/Command/ThemeCommandsTest.php::testAPlainSwitchFollowsInNextcloudWhenItFollows (phpunit)
 - GIVEN `core_theming_follows_set` is `1`
 - WHEN an operator runs `occ thematiq:theme:set rijkshuisstijl`
 - THEN Nextcloud's primary colour MUST be the Rijkshuisstijl's

@@ -146,6 +146,10 @@ describe('conduction-new sign-in', () => {
 		const d = declsFor((s) => s.endsWith('.login-form .warning'))
 		expect(d['border-inline-start']).toBe('3px solid var(--c-red-700)')
 		expect(d['background']).toBe('var(--c-red-50)')
+		// The rounded corners follow the logical end side, so the rail stays square in right-to-left.
+		expect(d['border-radius']).toBe('0')
+		expect(d['border-start-end-radius']).toBe('6px')
+		expect(d['border-end-end-radius']).toBe('6px')
 	})
 
 	it('draws the invalid field with a 2px red-700 edge', () => {

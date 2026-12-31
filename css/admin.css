@@ -904,6 +904,7 @@
 }
 
 .nldesign-import-result {
+	position: relative;
 	margin: 8px 0;
 	padding: 8px 12px;
 	border-radius: var(--border-radius);
@@ -914,18 +915,29 @@
 /* An outcome that cannot be mistaken for the other: Nextcloud's success and
    error border colours (--color-error and --color-success are pale tints on
    newer servers), the text in the readable variant of each. */
+
+.nldesign-import-result::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 4px solid var(--thematiq-import-result-edge, transparent);
+	pointer-events: none;
+}
+
 .nldesign-import-result--success {
-	border-left: 4px solid
-		var(
-			--color-border-success,
-			var(--color-element-success, var(--color-success))
-		);
+	--thematiq-import-result-edge: var(
+		--color-border-success,
+		var(--color-element-success, var(--color-success))
+	);
 	color: var(--color-success-text, var(--color-main-text));
 }
 
 .nldesign-import-result--error {
-	border-left: 4px solid
-		var(--color-border-error, var(--color-element-error, var(--color-error)));
+	--thematiq-import-result-edge: var(
+		--color-border-error,
+		var(--color-element-error, var(--color-error))
+	);
 	color: var(--color-error-text, var(--color-main-text));
 }
 
@@ -999,9 +1011,19 @@
 .nldesign-contrast-warning {
 	margin: 8px 0 12px;
 	padding: 10px 12px;
-	border-left: 4px solid var(--color-warning, #c7a008);
+	position: relative;
 	background: var(--color-background-dark);
 	border-radius: var(--border-radius);
+}
+
+/* The accent edge is a straight bar that stops where the corner curve starts. */
+.nldesign-contrast-warning::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 4px solid var(--color-warning, #c7a008);
+	pointer-events: none;
 }
 
 .nldesign-contrast-warning ul {
@@ -1013,9 +1035,19 @@
 .nldesign-license-notice {
 	margin: 8px 0 12px;
 	padding: 10px 12px;
-	border-left: 4px solid var(--color-warning, #c7a008);
+	position: relative;
 	background: var(--color-background-dark);
 	border-radius: var(--border-radius);
+}
+
+/* The accent edge is a straight bar that stops where the corner curve starts. */
+.nldesign-license-notice::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 4px solid var(--color-warning, #c7a008);
+	pointer-events: none;
 }
 
 .nldesign-font-name {
@@ -1741,16 +1773,25 @@
 	margin-top: 2px;
 }
 .nl-mini__note {
+	position: relative;
 	display: flex;
 	align-items: center;
 	gap: 4px;
 	padding: 4px 5px;
-	border-inline-start: 2px solid var(--nl-note-icon);
 	border-radius: var(
 		--nldesign-component-notecard-border-radius,
 		var(--border-radius, 3px)
 	);
 	background: var(--nl-note-fill);
+}
+
+.nl-mini__note::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--nldesign-component-notecard-border-radius, var(--border-radius, 3px));
+	border-inline-start: 2px solid var(--nl-note-icon);
+	pointer-events: none;
 }
 .nl-mini__note-icon {
 	width: 6px;
@@ -1833,15 +1874,24 @@
 	width: 70px;
 }
 .nl-mini__toast {
+	position: relative;
 	display: block;
 	padding: 4px 5px;
-	border-inline-start: 2px solid var(--nl-toast-stripe);
 	border-radius: var(
 		--nldesign-component-toast-border-radius,
 		var(--border-radius, 3px)
 	);
 	background: var(--nl-toast-fill);
 	box-shadow: 0 0 4px rgba(0, 0, 0, 0.2);
+}
+
+.nl-mini__toast::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--nldesign-component-toast-border-radius, var(--border-radius, 3px));
+	border-inline-start: 2px solid var(--nl-toast-stripe);
+	pointer-events: none;
 }
 .nl-mini__toast-text {
 	display: block;
