@@ -151,8 +151,7 @@ html {
 	--thematiq-pin-tab-radius: 6px 6px 0 0;
 	--thematiq-pin-tab-size: 15px;
 	--thematiq-pin-tab-hover-fill: var(--color-background-hover);
-
-	gap: 6px;
+	--thematiq-pin-gap: 6px;
 }
 
 :root
