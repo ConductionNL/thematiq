@@ -727,6 +727,7 @@ in Dutch and English, sentence case.
 - THEN the Create row switch MUST be disabled with "Ingesteld door de beheerder"
 
 #### Scenario: The administrator's pins are locked
+@e2e exclude covered by tests/vitest/menuSettingsPolicy.spec.js::locks the administrator's pins and hidden apps of an additive list (vitest), which asserts the administrator's pin has a disabled pin switch with the note, and the saved pins keep it first
 - GIVEN `pinned` is additive and the administrator pinned Mail
 - WHEN Anna opens Menu settings
 - THEN Mail MUST be listed first among the pins and MUST NOT offer unpin
