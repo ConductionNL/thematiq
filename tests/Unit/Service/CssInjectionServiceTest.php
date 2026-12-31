@@ -2486,6 +2486,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/css-architecture/spec.md#requirement-the-theme-adds-no-script-to-an-ordinary-page
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-an-ordinary-page-under-a-theme
 	 */
 	public function testAnOrdinaryPageGetsStylesheetsAndHeadersOnly(): void {
 		$this->configureAppValues(overrides: ['token_set' => 'rijkshuisstijl']);

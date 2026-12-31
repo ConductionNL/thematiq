@@ -34,6 +34,7 @@ sheet.walkRules((rule) => {
 })
 
 describe('the table row hover', () => {
+	// @spec openspec/specs/css-architecture/spec.md#scenario-calendars-week-grid
 	it('is one rule, scoped to data tables', () => {
 		expect(hoverRules).toEqual([
 			":where(table:has(> thead):not([role='presentation']):not(:has(table))) > tbody > tr:hover > td",

@@ -79,6 +79,7 @@ final class LogoLayerServiceTest extends TestCase {
 	 * A set's own logo, the first extension that exists, with its watermark and emblem when it ships them.
 	 *
 	 * @return void
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-the-logo-style-is-found-by-its-id-and-a-raster-logo-is-served-like-an-svg
 	 */
 	public function testASetsOwnLogoWithItsWatermarkAndEmblem(): void {
 		$plain = $this->service(files: ['img/logos/a.png', 'img/logos/a.webp'])->layer(tokenSet: 'a');
