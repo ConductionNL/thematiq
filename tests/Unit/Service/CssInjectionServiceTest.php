@@ -2007,6 +2007,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-show-titles-in-the-top-bar-is-a-theming-choice-of-the-administrator-req-tqmt-005
 	 *
 	 * @return void
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-the-classic-menu-keeps-its-text-labels
 	 */
 	public function testMenuLabelsLoadWithTheClassicMenuStyleUnderTheWorkplaceHeader(): void {
 		$this->configureAppValues(overrides: ['token_set' => 'zuiddrecht', 'menu.topBarTitles' => 'true', 'menu.style' => '"classic"']);

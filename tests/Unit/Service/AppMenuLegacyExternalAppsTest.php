@@ -81,6 +81,7 @@ final class AppMenuLegacyExternalAppsTest extends TestCase {
 	 * icon and menu key, after an app already in the settings; the old values go; it runs once.
 	 *
 	 * @return void
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-the-demos-openproject-and-xwiki-move
 	 */
 	public function testTheAdminPageAppsMoveOnceAndKeepTheirKeys(): void {
 		$this->app = [

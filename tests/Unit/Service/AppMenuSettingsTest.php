@@ -93,6 +93,7 @@ final class AppMenuSettingsTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-are-admin-defaults-with-per-user-overrides
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-a-persons-pins-win-the-theming-is-the-administrators
 	 */
 	public function testThePersonsOwnKeysWinAndTheirAppsFollowTheAdministrators(): void {
 		$settings = $this->settings();
@@ -267,6 +268,7 @@ final class AppMenuSettingsTest extends TestCase {
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-create-button-and-the-create-row-switch-on-and-off-independently-req-tqqt-001
 	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-a-person-turns-the-create-row-back-on
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-a-persons-switch-wins-over-the-administrators-default
 	 */
 	public function testAPersonsCreateSwitchesWinOverTheAdministrators(): void {
 		$settings = $this->settings();

@@ -180,6 +180,7 @@ final class AppMenuPolicyControllersTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-the-personal-policy-is-audited-and-can-be-seeded-req-tqpp-005
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-a-changed-policy-is-audited
 	 */
 	public function testAChangedPolicyIsAudited(): void {
 		$response = $this->settingsController(uid: 'admin', admin: true)->saveDefaults(settings: ['personalPolicy' => ['pinned' => 'additive']]);

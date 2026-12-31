@@ -204,6 +204,7 @@ describe('the personal policy in Menu settings', () => {
 		).not.toContain('policySetByAdmin')
 	})
 
+	// @spec openspec/specs/apps-menu-settings/spec.md#scenario-the-administrators-pins-are-locked
 	it("locks the administrator's pins and hidden apps of an additive list", async () => {
 		const data = withPolicy(
 			false,

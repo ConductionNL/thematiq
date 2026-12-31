@@ -1336,6 +1336,7 @@ class ConfigBundleServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-the-personal-policy-is-audited-and-can-be-seeded-req-tqpp-005
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-a-bundle-carries-the-policy
 	 */
 	public function testABundleCarriesTheAppMenuPolicy(): void {
 		$this->seedConfig();

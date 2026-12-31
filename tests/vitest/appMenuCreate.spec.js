@@ -339,6 +339,7 @@ describe('the title, the chevron and the Create row', () => {
 		).toBe(false)
 	})
 
+	// @spec openspec/specs/apps-menu-settings/spec.md#scenario-only-the-create-button
 	it('shares the Create actions with the row switched off, and draws no row', async () => {
 		const grid = openMenu()
 		installState({
