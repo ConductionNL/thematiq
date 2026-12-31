@@ -300,6 +300,7 @@ describe('admin.js typed token values', () => {
 	})
 
 	describe('transparency', () => {
+		// @spec openspec/specs/token-editor-ui/spec.md#scenario-an-administrator-makes-the-focus-colour-half-transparent
 		it('lets an administrator make a colour half transparent', async () => {
 			await mount()
 			const r = row(BASE)
@@ -315,6 +316,7 @@ describe('admin.js typed token values', () => {
 			)
 		})
 
+		// @spec openspec/specs/token-editor-ui/spec.md#scenario-moving-the-picker-keeps-the-alpha
 		it('keeps the alpha when the picker moves', async () => {
 			await mount()
 			const r = row(BASE)
@@ -324,6 +326,7 @@ describe('admin.js typed token values', () => {
 			expect(r.text.value).toBe('#aa000080')
 		})
 
+		// @spec openspec/specs/token-editor-ui/spec.md#scenario-a-typed-8-digit-hex-updates-both-controls
 		it('updates the picker and the opacity from a typed 8-digit hex', async () => {
 			await mount()
 			const r = row(BASE)
@@ -335,6 +338,7 @@ describe('admin.js typed token values', () => {
 	})
 
 	describe('dark values', () => {
+		// @spec openspec/specs/token-editor-ui/spec.md#scenario-an-empty-dark-value-is-derived-and-shown
 		it('shows the derived dark value and saves an own one', async () => {
 			answer('POST', '/settings/overrides', 200, { status: 'ok' })
 			await mount({
@@ -477,6 +481,7 @@ describe('admin.js typed token values', () => {
 			expect(lastBody('/settings/overrides').overrides[QUICK]).toBe('150ms')
 		})
 
+		// @spec openspec/specs/token-editor-ui/spec.md#scenario-an-administrator-picks-a-custom-easing-curve
 		it('builds a custom easing curve from four numbers', async () => {
 			answer('POST', '/settings/overrides', 200, { status: 'ok' })
 			await mount()
@@ -496,6 +501,7 @@ describe('admin.js typed token values', () => {
 			)
 		})
 
+		// @spec openspec/specs/token-editor-ui/spec.md#scenario-the-motion-preview-can-be-followed-by-eye
 		it('plays Animation fast and Animation slow slowed down and repeated, stating the real values', async () => {
 			const animate = vi.fn()
 			window.HTMLElement.prototype.animate = animate

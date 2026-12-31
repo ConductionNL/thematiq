@@ -217,6 +217,7 @@ describe('admin.js token editor in the dark theme', () => {
 		)
 	})
 
+	// @spec openspec/specs/token-editor-ui/spec.md#scenario-a-brand-rows-empty-dark-field-is-derived
 	it("shows a brand row's derived dark value as the placeholder of its empty Dark field", async () => {
 		const PRIMARY = '--color-primary'
 		extra = {
