@@ -474,6 +474,8 @@ class EmailThemingServiceTest extends TestCase {
 	 * A token set without a `theming` block falls back to
 	 * TokenSetPreviewService::getResolvedColors().
 	 *
+	 * @spec openspec/specs/email-theming/spec.md#scenario-token-set-without-explicit-theming-metadata-falls-back-to-resolved-tokens
+	 *
 	 * @return void
 	 */
 	public function testGetActiveEmailThemeFallsBackToResolvedColorsWithoutTheming(): void {
@@ -577,6 +579,8 @@ class EmailThemingServiceTest extends TestCase {
 
 	/**
 	 * The manifest colours win; the resolved colours fill only what is missing, and only when something is.
+	 *
+	 * @spec openspec/specs/email-theming/spec.md#scenario-token-set-without-explicit-theming-metadata-falls-back-to-resolved-tokens
 	 *
 	 * @return void
 	 */

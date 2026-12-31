@@ -384,6 +384,43 @@ describe('Tokens Studio exports (thematiq#994)', () => {
 	})
 })
 
+describe('malformed upstream input', () => {
+	/**
+	 * @spec openspec/specs/token-sync-workflow/spec.md#scenario-script-handles-malformed-input
+	 */
+	it('reports the file that holds invalid JSON and still reads the organisation next to it', async () => {
+		const { readUpstreamTokens } =
+			await import('../../scripts/sync-upstream-tokens.mjs')
+		const { mkdtempSync, mkdirSync, writeFileSync, rmSync } =
+			await import('node:fs')
+		const { join } = await import('node:path')
+		const { tmpdir } = await import('node:os')
+		const root = mkdtempSync(join(tmpdir(), 'tokens-malformed-'))
+		try {
+			for (const org of ['broken', 'fine']) {
+				mkdirSync(join(root, org, 'src'), { recursive: true })
+			}
+			writeFileSync(join(root, 'broken', 'src', 'x.tokens.json'), '{ "x": ')
+			writeFileSync(
+				join(root, 'fine', 'src', 'x.tokens.json'),
+				JSON.stringify({ x: { a: { value: '#222222' } } }),
+			)
+
+			const broken = readUpstreamTokens(join(root, 'broken'))
+			expect(broken.error).toMatch(
+				/^malformed upstream JSON in src\/x\.tokens\.json/,
+			)
+			expect(broken.tokens).toEqual({})
+
+			const fine = readUpstreamTokens(join(root, 'fine'))
+			expect(fine.error).toBe(null)
+			expect(fine.tokens.x.a.value).toBe('#222222')
+		} finally {
+			rmSync(root, { recursive: true, force: true })
+		}
+	})
+})
+
 describe('count claims (thematiq#994)', () => {
 	it('rewrites the README and project.md set counts a new organisation changes', async () => {
 		const { rewriteReadme, rewriteProject } =

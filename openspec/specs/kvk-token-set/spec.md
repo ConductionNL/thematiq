@@ -64,6 +64,7 @@ ink (#343434, 400), and the bar's end MUST space its parts as board kvk/Header d
 - AND Dossiq MUST stay petrol on the light petrol with the magenta foot line
 
 #### Scenario: The bar's end
+@e2e exclude covered in part by tests/vitest/kvkHeader.spec.js::spaces the bar's end 4px apart and ends the field 16px before the create button (vitest: the stylesheet's 4px gap, and the field's 12px end margin that with the gap makes 16px before the create button). Not asserted: the 8px after the create button, since the 8px end margin the set declares on it is added to the 4px gap, and the rendered positions in a browser
 - GIVEN the kvk set with the written create button
 - THEN the create button, the bell, contacts and the person MUST be 4px apart (8px after the create button)
 - AND the search field MUST end 16px before the create button

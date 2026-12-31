@@ -226,6 +226,7 @@ of Layout and options (admin-settings, Show Menu Labels Checkbox), saved through
 `POST /apps/thematiq/app-menu/defaults` with `{topBarTitles}`.
 
 #### Scenario: Checkbox reflects current state on load
+@e2e exclude the switch is server-rendered by the admin template and a shared e2e instance cannot hold the app value true; PHPUnit tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheTopBarTitlesSwitchFollowsItsSetting asserts it is checked exactly when the parameter is true
 - GIVEN `menu.topBarTitles` is true
 - WHEN the settings panel loads
 - THEN "Show titles in the top bar" MUST be checked
@@ -238,6 +239,7 @@ of Layout and options (admin-settings, Show Menu Labels Checkbox), saved through
 - AND a person's pinned apps in the workplace top bar MUST show their names next to their icons
 
 #### Scenario: Checkbox label is localized and accessible
+@e2e exclude the label is template markup; PHPUnit tests/Unit/Templates/AdminLoginAndMenuSwitchesTest.php::testTheTopBarTitlesLabelIsTranslatedAndAssociatedWithItsHelp asserts the translated label, role="switch" and the help text association
 - GIVEN the settings panel renders
 - THEN the switch MUST read "Show titles in the top bar" via `$l->t()` with `role="switch"` and its help text
 
@@ -252,21 +254,21 @@ of Layout and options (admin-settings, Show Menu Labels Checkbox), saved through
 The menu labels feature MUST improve accessibility by providing text-based navigation alternatives.
 
 #### Scenario: Screen reader improvement
-@e2e exclude covered in part by tests/vitest/menuLabelsAccessibility.spec.js (vitest): the stylesheet makes the name Nextcloud already renders visible, writes no text of its own and hides, clips or shrinks none. What a screen reader announces and whether people recognise the apps by name are not asserted; those need a person
+@e2e exclude the visible label is the one Nextcloud's own markup renders, so only the CSS that shows it is ours; vitest tests/vitest/menuLabelsCss.spec.js::makes labels visible and tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::never truncates a label: no max-width, ellipsis or clipped overflow on a label rule pin that every label shows in full (the match with the accessible name is core markup and is not asserted here); also covered in part by tests/vitest/menuLabelsAccessibility.spec.js (vitest): the stylesheet makes the name Nextcloud already renders visible, writes no text of its own and hides, clips or shrinks none. What a screen reader announces and whether people recognise the apps by name are not asserted; those need a person
 - GIVEN the show-menu-labels feature is enabled
 - WHEN a screen reader user navigates the header menu
 - THEN each menu item MUST have visible text that matches the `aria-label` or accessible name
 - AND the visible label MUST improve discoverability compared to icon-only navigation
 
 #### Scenario: Cognitive accessibility
-@e2e exclude covered in part by tests/vitest/menuLabelsAccessibility.spec.js (vitest): the stylesheet makes the name Nextcloud already renders visible, writes no text of its own and hides, clips or shrinks none. What a screen reader announces and whether people recognise the apps by name are not asserted; those need a person
+@e2e exclude a comprehension outcome cannot be asserted by a test; the part that is ours, that every entry shows its text name next to or instead of its icon, is pinned by tests/vitest/menuLabelsCss.spec.js::hides both icon selectors with display none and visibility hidden and ::makes labels visible (vitest); also covered in part by tests/vitest/menuLabelsAccessibility.spec.js (vitest): the stylesheet makes the name Nextcloud already renders visible, writes no text of its own and hides, clips or shrinks none. What a screen reader announces and whether people recognise the apps by name are not asserted; those need a person
 - GIVEN users unfamiliar with Nextcloud's icon set
 - WHEN they navigate the header menu with labels enabled
 - THEN they MUST be able to identify each app by its text name
 - AND this MUST reduce the cognitive load of memorizing icon meanings
 
 #### Scenario: Feature satisfies WCAG guidelines
-@e2e exclude covered in part by tests/vitest/menuLabelsAccessibility.spec.js (vitest): the stylesheet makes the name Nextcloud already renders visible, writes no text of its own and hides, clips or shrinks none. What a screen reader announces and whether people recognise the apps by name are not asserted; those need a person
+@e2e exclude the success criteria need a human audit; the part a test can pin is that labels are visible text and keep the header text colour, tests/vitest/menuLabelsCss.spec.js::makes labels visible and ::leaves the label colour to the header text token (vitest), and their contrast is audited with the token set; also covered in part by tests/vitest/menuLabelsAccessibility.spec.js (vitest): the stylesheet makes the name Nextcloud already renders visible, writes no text of its own and hides, clips or shrinks none. What a screen reader announces and whether people recognise the apps by name are not asserted; those need a person
 - GIVEN the show-menu-labels CSS is loaded
 - WHEN the header navigation renders
 - THEN visible labels MUST satisfy WCAG 2.1 AA SC 1.3.1 (Info and Relationships) by providing explicit text

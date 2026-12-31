@@ -94,6 +94,8 @@ class OverridesControllerPerSetReadTest extends TestCase {
 	 * The named set's overrides come back with the registry the editor
 	 * renders them against.
 	 *
+	 * @spec openspec/specs/custom-css-overrides/spec.md#scenario-read-current-overrides
+	 *
 	 * @return void
 	 */
 	public function testReadsTheNamedSetsOverrides(): void {
