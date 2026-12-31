@@ -48,6 +48,7 @@ const LICENCES = [
 ]
 
 describe('the setup model', () => {
+	// @spec openspec/specs/first-time-setup/spec.md#scenario-set-up-again-after-finishing
 	it('opens on the shipped defaults when nothing is set, and on the stored choices on Set up again', () => {
 		const fresh = initialChoices({
 			completed: false,
