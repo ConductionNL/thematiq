@@ -356,17 +356,11 @@ body {
 	line-height: 16px !important;
 }
 
-/* An entry: the shell canon's 34px row at 14px (same-shell-every-page,
- * decision 2: navigation rows 34px in every app), 10px in from its edge, a
- * 20px icon 12px from the label; the selected one is the soft style's
- * (navigation-active-soft.css). */
+/* An entry: 10px in from its edge, a 20px icon 12px from the label; the selected
+ * one is the soft style's (navigation-active-soft.css). The 34px row comes from
+ * the shared layer (workplace-layout.css, --tq-row), so it is not repeated here. */
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry {
-	min-height: 34px;
 	border-radius: var(--border-radius-element, 8px);
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
-	min-height: 34px;
 }
 
 /* Labels in 500, as board DqSidebar draws them (coordinator decision of
