@@ -46,7 +46,10 @@ describe('kvk widget cards', () => {
 	)
 
 	it('draws a square flat card with a 4px highlight line on top', () => {
-		expect(card['border-radius']).toBe('var(--cn-widget-radius, 0) !important')
+		// Square (a placement's --cn-widget-radius still wins) comes from the
+		// shared --thematiq-widget-card-square rule (widgetCardSquare.spec.js).
+		expect(card['border-radius']).toBeUndefined()
+		expect(kvk).toMatch(/--thematiq-widget-card-square:\s*1;/)
 		expect(card['border-top'].replace(/\s+/g, ' ')).toBe(
 			'var(--cn-widget-accent-width, 4px) solid var(--cn-widget-accent-color, var(--kvk-basis-color-highlight-border-default)) !important',
 		)

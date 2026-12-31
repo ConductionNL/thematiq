@@ -133,6 +133,7 @@
 	--thematiq-nav-end-rule: 1;
 	--thematiq-nav-count-badge: 1;
 	--thematiq-nav-count-radius: 0;
+	--thematiq-widget-card-square: 1;
 	--thematiq-nav-settings-entry: 1;
 	--thematiq-nav-workspace-grey: 1;
 	--thematiq-nav-icon-size: 20px;
@@ -303,7 +304,9 @@ body {
    every card title. The live pages drew them bold in ink (700, #333); a card
    title also takes the boards' 24px line. The blue is the set's primary,
    4.59:1 on the white card. Cards are square on four of the five boards and
-   on baarn.nl; LpToday's 12px corner is the Zuiddrecht board's literal. */
+   on baarn.nl; LpToday's 12px corner is the Zuiddrecht board's literal. The
+   square card is the shared --thematiq-widget-card-square rule, turned on in
+   section 4. */
 :root #launchpad-app .cn-widget-wrapper .cn-widget-wrapper__title {
 	color: var(--nldesign-color-primary) !important;
 	font-weight: 300 !important;
@@ -319,14 +322,6 @@ body {
 	) {
 	color: var(--nldesign-color-primary) !important;
 	font-weight: 300 !important;
-}
-
-:root
-	#launchpad-app
-	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless):not(
-		.cn-widget-wrapper--borderless
-	) {
-	border-radius: 0 !important;
 }
 
 /* 7. THE TODAY PAGE (board LpToday with ds=baarn, measured 4 Dec 2026 in
