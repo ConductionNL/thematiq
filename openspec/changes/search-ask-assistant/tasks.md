@@ -28,14 +28,14 @@ Each group is one story, in build order. Screens of Gina's boards are in `screen
 ## 4. Search mode: grouped results
 - [x] 4.1 Providers list, parallel searches with `limit=4`, debounce, abort
 - [x] 4.2 Groups in provider order, rows with icon, title, subline, link; skeletons
-- [ ] 4.3 "More results" per group with the cursor
-- [ ] 4.4 "Ask AI: …" row when Ask is available; empty and error states
+- [x] 4.3 "More results" per group with the cursor
+- [x] 4.4 "Ask AI: …" row when Ask is available; empty and error states
 - [ ] 4.5 vitest with stubbed OCS answers; Playwright on :8080 with real providers
 
 ## 5. Recent items
 - [x] 5.1 Preference key `search_recent` in the preferences contract (JSON, at most 8, fields as specified)
 - [x] 5.2 Record opened results; Recent list, Remove, Clear
-- [ ] 5.3 PHPUnit for the key (own user only); vitest for the list
+- [x] 5.3 PHPUnit for the key (own user only); vitest for the list
 
 ## 6. Ask mode: suggestions and answers with sources
 - [ ] 6.1 Suggestions view; a suggestion asks
