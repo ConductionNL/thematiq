@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * baarn and zuiddrecht draw the page edge to edge through the shared
+ * baarn, kvk and zuiddrecht draw the page edge to edge through the shared
  * full-bleed shell (`"shell": "full-bleed"` in token-sets.json, which loads
  * css/shell-full-bleed.css before the set's overrides). Their override files
  * no longer copy its body margin, radius and height (thematiq#3742).
@@ -25,7 +25,7 @@ const SHELL_PROPS = [
 	'--body-height',
 ]
 
-describe.each(['baarn', 'zuiddrecht'])('%s on the full-bleed shell', (id) => {
+describe.each(['baarn', 'kvk', 'zuiddrecht'])('%s on the full-bleed shell', (id) => {
 	it('opts into the shared full-bleed shell', () => {
 		expect(shell(id)).toBe('full-bleed')
 	})
