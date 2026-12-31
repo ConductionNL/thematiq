@@ -330,6 +330,8 @@ class CssInjectionServiceTest extends TestCase {
 	 * The standard nldesign order: design-system stylesheets (declared
 	 * order), token set, icon/error contrast, custom-overrides — layers 1-8.
 	 *
+	 * @spec openspec/specs/nextcloud-variable-mapping/spec.md#scenario-css-files-load-in-correct-order
+	 *
 	 * @return void
 	 */
 	public function testStandardNldesignOrder(): void {
