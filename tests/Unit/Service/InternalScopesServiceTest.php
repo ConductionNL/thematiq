@@ -109,6 +109,8 @@ class InternalScopesServiceTest extends TestCase {
 	/**
 	 * Nothing set means no rules.
 	 *
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-nothing-set-adds-nothing
+	 *
 	 * @return void
 	 */
 	public function testNothingSetMeansNoRules(): void {
