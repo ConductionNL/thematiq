@@ -15,7 +15,7 @@ properties, (B) a W3C DTCG document, (C) a Style Dictionary `tokens.json` tree, 
 `:root`-scoped `--nldesign-*` token set.
 
 #### Scenario: Built theme CSS is converted from a class-scoped block
-@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; proven by vitest on tokenConverter and PHPUnit on TokenSetConverterService
+@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; PHPUnit tests/Unit/Service/TokenSetConverterServiceTest.php::testBuiltThemeCssIsInputAWithItsChainResolved asserts input A, #23845c as --nldesign-color-primary and the var() chain resolved to a literal
 - GIVEN content whose only selector block is `.openwoo-theme { --utrecht-button-primary-action-background-color: var(--openwoo-color-primary); --openwoo-color-primary: #23845c; }`
 - WHEN the content is converted with slug `openwoo`
 - THEN the input MUST be detected as input A
@@ -23,7 +23,7 @@ properties, (B) a W3C DTCG document, (C) a Style Dictionary `tokens.json` tree, 
 - AND the `var()` chain MUST be resolved to a literal in the emitted file
 
 #### Scenario: A DTCG document is routed to the existing mapper
-@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; proven by vitest and PHPUnit parity fixtures
+@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; PHPUnit tests/Unit/Service/TokenSetConverterServiceTest.php::testADtcgDocumentIsInputB asserts the DTCG document is detected as input B
 - GIVEN content that parses as JSON and contains at least one leaf with a `$value` key
 - WHEN the content is converted
 - THEN the input MUST be detected as input B
@@ -32,7 +32,7 @@ properties, (B) a W3C DTCG document, (C) a Style Dictionary `tokens.json` tree, 
 - AND no second DTCG parser MUST be introduced
 
 #### Scenario: An existing token set is detected as input D
-@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; proven by vitest and PHPUnit parity fixtures
+@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; PHPUnit tests/Unit/Service/TokenSetConverterServiceTest.php::testAnExistingSetIsInputDAndKeepsItsValues asserts input D and that existing values are kept (add-only)
 - GIVEN content whose selector is `:root` and whose declarations are predominantly `--nldesign-*`
 - WHEN the content is converted
 - THEN the input MUST be detected as input D
@@ -71,7 +71,7 @@ same input diff cleanly.
 - AND the report MUST carry the move as `adapted` with reason `palette-reprefixed`
 
 #### Scenario: A var() chain that leaves the input is not emitted as-is
-@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; proven by vitest and PHPUnit
+@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; PHPUnit tests/Unit/Service/TokenSetConverterServiceTest.php::testAnUnresolvedVarIsReportedAndNotEmitted asserts the unresolved var() is reported as unresolved-var and absent from the emitted CSS
 - GIVEN a declaration whose value is `var(--some-foreign-token)` that the input does not define
 - WHEN the content is converted
 - THEN the value MUST be reported with reason `unresolved-var`
@@ -100,7 +100,7 @@ service and the JS module) MUST load that same file. The transform set MUST be c
 - AND the report entry MUST have action `adapted`, not `applied`
 
 #### Scenario: The contrast guard cannot emit a set that fails the contrast audit
-@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; proven by vitest and PHPUnit
+@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; PHPUnit tests/Unit/Service/TokenSetConverterServiceTest.php::testTheContrastGuardDarkensAFailingPrimary asserts a failing primary is darkened by the guard
 - GIVEN a theme whose primary and primary-text pair measures below 4.5:1
 - WHEN the content is converted
 - THEN the guarded value MUST be darkened in steps until the ratio is met, to a maximum of 10 steps
@@ -121,7 +121,7 @@ Tokens deliberately not applied to Nextcloud MUST be distinguished from tokens k
 NL Design System components.
 
 #### Scenario: Layout, type scale and clickable-area tokens are refused with a reason
-@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; proven by vitest and PHPUnit
+@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; PHPUnit tests/Unit/Service/TokenSetConverterServiceTest.php::testTheNeverPolicySkipsLayoutAndKeepsComponents asserts layout, type-scale and clickable-area tokens get their refusal reason and are not emitted
 - GIVEN an input declaring `--utrecht-page-max-inline-size`, `--utrecht-document-font-size` and
   `--utrecht-button-padding-block-start`
 - WHEN the content is converted
@@ -130,7 +130,7 @@ NL Design System components.
 - AND none of them MUST appear in the semantic layer
 
 #### Scenario: Component tokens Nextcloud does not have are kept, not skipped
-@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; proven by vitest and PHPUnit
+@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; PHPUnit tests/Unit/Service/TokenSetConverterServiceTest.php::testTheNeverPolicySkipsLayoutAndKeepsComponents asserts an accordion component token is kept with reason kept-for-nlds-components
 - GIVEN an input declaring accordion, breadcrumb and skip-link component tokens
 - WHEN the content is converted
 - THEN they MUST be emitted in the component section
@@ -146,7 +146,7 @@ NL Design System components.
 - AND the report MUST carry reason `routed-to-core-theming`
 
 #### Scenario: An external url() value is dropped before the validator sees it
-@e2e exclude a pure data rule of the conversion: the dropped value never reaches the stored file or the page; proven by PHPUnit on TokenSetConverterService and CustomTokenSetValidator
+@e2e exclude a pure data rule of the conversion: the dropped value never reaches the stored file or the page; PHPUnit tests/Unit/Service/TokenSetConverterServiceTest.php::testAnExternalUrlIsDroppedBeforeTheValidator asserts reason external-url-blocked and no example.com in the emitted CSS
 - GIVEN an input declaring a logo or background token whose value points at a remote host
 - WHEN the content is converted
 - THEN the declaration MUST NOT be emitted
@@ -168,7 +168,7 @@ the manifest entry at the written file. Without this a converted theme can never
 Nextcloud logo, however complete its colours are.
 
 #### Scenario: An inline logo is decoded into an asset
-@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; proven by vitest and PHPUnit
+@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; PHPUnit tests/Unit/Service/TokenSetConverterLogoTest.php::testBase64SvgLogoIsDecodedAndNamedAfterTheSet asserts logoAsset path img/logos/custom-voorbeeld.svg with the decoded bytes and the --nldesign-logo-url file reference
 - GIVEN an input declaring a logo token whose value is `url("data:image/svg+xml;base64,…")`
 - WHEN the content is converted with asset name `custom-openwoo`
 - THEN the result MUST carry a `logoAsset` of `{path: "img/logos/custom-openwoo.svg", contents}`
@@ -178,7 +178,7 @@ Nextcloud logo, however complete its colours are.
 - AND the report MUST carry reason `logo-extracted`
 
 #### Scenario: The payload is not repeated across the theme's other logo slots
-@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; proven by vitest and PHPUnit
+@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; PHPUnit tests/Unit/Service/TokenSetConverterLogoTest.php::testIdenticalArtworkInOtherSlotsIsRecordedAsAnAlias asserts the navbar and footer slots become var(--nldesign-logo-url) and no data:image payload is emitted
 - GIVEN a theme declaring the same artwork on its header, navbar and footer logo tokens
 - WHEN the content is converted
 - THEN each remaining slot MUST be emitted as `var(--nldesign-logo-url)`
@@ -186,7 +186,7 @@ Nextcloud logo, however complete its colours are.
   visitor on the login page
 
 #### Scenario: A logo already stored as a file keeps its path
-@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; proven by vitest and PHPUnit
+@e2e exclude a pure data rule of the conversion: the content of the generated token file, which no page displays; PHPUnit tests/Unit/Service/TokenSetConverterLogoTest.php::testAnExistingLocalLogoPathIsKeptWithoutWritingBytes asserts no logoAsset, theming.logo is the existing path and the css points at the same file
 - GIVEN an input declaring `--nldesign-logo-url: url('../../img/logos/openwoo.svg')`
 - WHEN the content is converted
 - THEN `theming.logo` MUST be `img/logos/openwoo.svg`

@@ -153,24 +153,31 @@ class AssistantMarkService {
 	 * @spec openspec/specs/assistant-approved-mark/spec.md
 	 */
 	public function forUser(IL10N $l10n): array {
-		$organisation = '';
-		if ($this->get(key: self::KEY_ENABLED) === '1') {
-			$organisation = $this->effectiveOrganisation();
-		}
-
+		$organisation = $this->shownOrganisation();
 		if ($organisation === '') {
 			return ['enabled' => false];
 		}
-
-		$logo = $this->logoFor(organisation: $organisation, l10n: $l10n);
 
 		return [
 			'enabled' => true,
 			'label' => $l10n->t('Approved by %s', [$organisation]),
 			'organisation' => $organisation,
-			'logo' => $logo,
+			'logo' => $this->logoFor(organisation: $organisation, l10n: $l10n),
 		];
 	}//end forUser()
+
+	/**
+	 * The organisation the mark shows, or '' when the mark is off.
+	 *
+	 * @return string The organisation name.
+	 */
+	private function shownOrganisation(): string {
+		if ($this->get(key: self::KEY_ENABLED) !== '1') {
+			return '';
+		}
+
+		return $this->effectiveOrganisation();
+	}//end shownOrganisation()
 
 	/**
 	 * The three values for the configuration bundle.

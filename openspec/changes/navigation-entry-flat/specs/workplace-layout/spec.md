@@ -2,7 +2,7 @@
 
 ### Requirement: The navigation entries can be drawn flat from one shared sheet
 
-A token set MAY name `navigation_entry_style: "flat"` in its `layout` block. While the option resolves to `flat`, the settings foldout above the navigation footer MUST be drawn as one of the footer entries by one shared stylesheet. A set keeps only its own values (height, padding, colour, type and the `--thematiq-nav-settings-gap` token), never a copy of the shared rules.
+A token set MAY name `navigation_entry_style: "flat"` in its `layout` block. While the option resolves to `flat`, the settings foldout above the navigation footer MUST be drawn as one of the footer entries by one shared stylesheet. A set keeps only its own values (height, padding, colour, type and the `--thematiq-nav-settings-gap` and `--thematiq-nav-settings-radius` tokens), never a copy of the shared rules.
 
 #### Scenario: A fix lands everywhere
 

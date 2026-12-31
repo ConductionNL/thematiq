@@ -397,6 +397,7 @@ class LayoutOptionsService {
 	 *     workplaceBarLogo: string,
 	 *     pageWatermark: bool,
 	 *     navigationEntryStyle: string,
+	 *     navigationSettingsIcon: string,
 	 *     surfaceCorners: string
 	 * } The resolved options.
 	 *
@@ -424,11 +425,12 @@ class LayoutOptionsService {
 	 *
 	 * @param string $tokenSet The token set the page renders with.
 	 *
-	 * @return array{navigationEntryStyle: string, surfaceCorners: string} The resolved choices.
+	 * @return array{navigationEntryStyle: string, navigationSettingsIcon: string, surfaceCorners: string} The resolved choices.
 	 */
 	private function resolvedStyles(string $tokenSet): array {
 		return [
 			'navigationEntryStyle' => $this->resolve(key: LayoutOptionValues::NAVIGATION_ENTRY_STYLE_KEY, tokenSet: $tokenSet),
+			'navigationSettingsIcon' => $this->resolve(key: LayoutOptionValues::NAVIGATION_SETTINGS_ICON_KEY, tokenSet: $tokenSet),
 			'surfaceCorners' => $this->resolve(key: LayoutOptionValues::SURFACE_CORNERS_KEY, tokenSet: $tokenSet),
 		];
 	}//end resolvedStyles()

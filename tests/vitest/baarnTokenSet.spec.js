@@ -591,7 +591,13 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 		expect(
 			rule(':is(.app-navigation-entry, .app-navigation-entry-link) {'),
 		).toMatch(/border-radius:\s*0 !important;/)
-		expect(rule('> .button-vue {')).toMatch(/border-radius:\s*0 !important;/)
+		// The settings row is square through the shared flat sheet's radius token,
+		// which baarn leaves at its default of 0.
+		expect(read('css/navigation-entry-flat.css')).toMatch(
+			/border-radius:\s*var\(--thematiq-nav-settings-radius, 0\) !important;/,
+		)
+		expect(OVERRIDES).not.toMatch(/--thematiq-nav-settings-radius/)
+		expect(rule('> .button-vue {')).not.toMatch(/border-radius/)
 		expect(
 			rule(
 				':is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {',

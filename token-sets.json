@@ -31,7 +31,8 @@
 		"layout": {
 			"workplace_layout": "light",
 			"header_style": "workplace",
-			"navigation_entry_style": "flat"
+			"navigation_entry_style": "flat",
+			"navigation_settings_icon": "filled"
 		},
 		"login": {
 			"title": {
@@ -1027,7 +1028,8 @@
 			"header_style": "hairline",
 			"page_watermark": "1",
 			"navigation_entry_style": "flat",
-			"surface_corners": "square"
+			"surface_corners": "square",
+			"navigation_settings_icon": "filled"
 		},
 		"app_menu": {
 			"groups": [
@@ -2070,6 +2072,7 @@
 		"name": "KVK",
 		"description": "The house style of the Kamer van Koophandel (KVK): a white top bar under a magenta-to-orange band, petrol for selection and focus, magenta for the main button, converted from nl-design-system/themes.",
 		"design_system": "nldesign",
+		"shell": "full-bleed",
 		"theming": {
 			"primary_color": "#00526e",
 			"background_color": "#efefef"
@@ -2081,7 +2084,8 @@
 			"brand_stripe_edge": "top",
 			"workplace_bar_logo": "wordmark",
 			"navigation_width": 264,
-			"page_watermark": "1"
+			"page_watermark": "1",
+			"navigation_settings_icon": "filled"
 		},
 		"app_menu": {
 			"groups": [

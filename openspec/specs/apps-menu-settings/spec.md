@@ -25,6 +25,7 @@ effective settings MUST be in the `thematiq/app-menu` initial state as `settings
 - AND Bob's menu MUST have Files pinned
 
 #### Scenario: A person turns the Create row back on
+@e2e tests/e2e/spec-coverage/apps-menu-person-and-admin.spec.ts
 - GIVEN an administrator switched the Create row off for everyone
 - AND Anna switched it on for herself
 - THEN Anna's apps menu MUST show the Create row
@@ -54,6 +55,7 @@ the order kept before these settings, so the administrator's values apply again.
 confirmation first and then call the endpoint of the chosen scope.
 
 #### Scenario: A person resets their menu items
+@e2e tests/e2e/spec-coverage/apps-menu-person-and-admin.spec.ts
 - GIVEN Anna pinned nothing for herself while the administrator pinned Deck
 - WHEN she resets
 - THEN Deck MUST be pinned in her menu again
@@ -92,11 +94,13 @@ icon MUST be a PNG or an SVG without script, event handlers or foreign objects, 
 people with `Content-Security-Policy: default-src 'none'` and `X-Content-Type-Options: nosniff`.
 
 #### Scenario: An http address is refused
+@e2e exclude covered by tests/Unit/Controller/AppMenuSettingsControllerTest.php::testAPersonSavesOnlyTheirOwnKeys (phpunit)
 - GIVEN an external app with the address `http://intranet.example.org`
 - WHEN it is saved
 - THEN the answer MUST be 400 naming `externalApps`
 
 #### Scenario: An SVG with script is refused
+@e2e exclude covered by tests/Unit/Service/AppMenuIconsTest.php::testWhatMayNotRunOrIsTooLargeIsRefused (phpunit)
 - GIVEN an SVG icon with a script element
 - WHEN it is uploaded
 - THEN it MUST NOT be stored
@@ -116,6 +120,7 @@ shipped value or the nearest allowed number. The footer MUST show a gear button 
 apps their payoff too.
 
 #### Scenario: Four columns of two rows
+@e2e tests/e2e/spec-coverage/apps-menu-person-and-admin.spec.ts
 - GIVEN the shipped settings
 - WHEN the apps menu opens
 - THEN 8 entries MUST show before More
@@ -127,6 +132,7 @@ no menu state and no script. An administrator MUST get one row with the gear at 
 menu, so the style can be set back; only the dialog's script and stylesheet load for that.
 
 #### Scenario: A person on the classic menu
+@e2e exclude covered by tests/Unit/Service/AppMenuServiceTest.php::testTheClassicStyleLeavesTheMenuAlone (phpunit: a person who is not an administrator gets no state, no script and no menu stylesheet; an administrator gets the script only)
 - GIVEN the administrator chose the classic menu for everyone
 - WHEN a person who is not an administrator opens a page
 - THEN the apps menu script and stylesheet MUST NOT load
@@ -165,6 +171,7 @@ on a failure the dialog MUST say so in an alert. Closing MUST give focus back to
 - THEN `POST /apps/thematiq/app-menu/settings` MUST carry `pinned`, `hidden` and `order` only
 
 #### Scenario: An external app needs an https address
+@e2e exclude covered by tests/vitest/menuSettingsDialog.spec.js::'adds an external app after checking its title and https address' (vitest)
 - GIVEN the Add external app dialog with the address `http://intranet.example.org`
 - WHEN Add is pressed
 - THEN the URL field MUST be marked invalid and the app MUST NOT be added
@@ -180,6 +187,7 @@ because there is no workplace menu to tour.
 Boards: TqMenuTourReplay, AppMenuSettings.
 
 #### Scenario: Replay from Menu settings
+@e2e tests/e2e/spec-coverage/apps-menu-walkthrough.spec.ts
 - GIVEN a person who finished the tour opens Menu settings
 - WHEN they press "Replay walkthrough"
 - THEN the dialog MUST close, the apps menu MUST open and the tour MUST start at the open step
@@ -202,24 +210,28 @@ button, when on, MUST be on every page with the workplace top bar, the same on e
 Boards: AppMenuQuickActions, AppMenuConfiguration, MlInbox, ClWeek, TbBoard.
 
 #### Scenario: Both on
+@e2e tests/e2e/spec-coverage/quick-actions-toggles.spec.ts
 - GIVEN `showCreateButton` and `showCreateRow` are on for Anna
 - WHEN Anna opens Files and then the apps menu
 - THEN "Quick add" MUST stand before the bell
 - AND the apps menu MUST show the Create row above its footer
 
 #### Scenario: Only the Create button
+@e2e exclude covered by tests/vitest/appMenuCreate.spec.js::'shares the Create actions with the row switched off, and draws no row' (vitest)
 - GIVEN `showCreateButton` is on and `showCreateRow` is off for Anna
 - WHEN Anna opens Files and then the apps menu
 - THEN "Quick add" MUST stand before the bell and list the Create actions
 - AND the apps menu MUST NOT show the Create row
 
 #### Scenario: Only the Create row
+@e2e exclude covered by tests/vitest/appMenuCreate.spec.js::'shares the Create actions for the row with the button switched off' (vitest)
 - GIVEN `showCreateButton` is off and `showCreateRow` is on for Anna
 - WHEN Anna opens Files and then the apps menu
 - THEN no Quick add button MUST be drawn
 - AND the apps menu MUST show the Create row above its footer
 
 #### Scenario: Neither
+@e2e exclude covered by tests/vitest/appMenuCreate.spec.js::'shares nothing, draws no row and asks nothing with both switched off' (vitest)
 - GIVEN `showCreateButton` and `showCreateRow` are off for Anna
 - WHEN Anna opens Files and then the apps menu
 - THEN no Quick add button MUST be drawn and the apps menu MUST NOT show the Create row
@@ -268,6 +280,7 @@ the changes in this session, as the panel's other options are.
 Boards: TqLayout.
 
 #### Scenario: The administrator switches the Create row off for everyone
+@e2e tests/e2e/spec-coverage/quick-actions-toggles.spec.ts
 - GIVEN an administrator on Layout and options with both create switches on
 - WHEN they switch "Create row in the apps menu" off
 - THEN the app value `menu.showCreateRow` MUST still be true
@@ -276,6 +289,7 @@ Boards: TqLayout.
 - AND a person without their own value MUST get no Create row in the apps menu
 
 #### Scenario: The classic menu disables the switches
+@e2e tests/e2e/spec-coverage/apps-menu-classic-admin-switches.spec.ts
 - GIVEN the administrator chose the classic menu for everyone
 - WHEN they open Layout and options
 - THEN both create switches MUST be disabled with "Only with the workplace menu."
@@ -296,23 +310,27 @@ script of the apps menu MUST write the checked shape on the page root as `data-t
 rules of the bar can read it; with the classic menu style it MUST NOT write it.
 
 #### Scenario: Square buttons in the bar
+@e2e tests/e2e/spec-coverage/header-buttons-follow-shape.spec.ts
 - GIVEN the administrator set the shape to square for everyone, on the Zuiddrecht set
 - WHEN a person rests the pointer on the bell
 - THEN its hover background MUST have the radius of `--border-radius-element`
 - AND the contacts menu's and the Create button's hover backgrounds MUST have the same radius
 
 #### Scenario: The contacts menu shows its hover
+@e2e tests/e2e/spec-coverage/header-buttons-follow-shape.spec.ts
 - GIVEN the workplace menu style, in either shape
 - WHEN a person rests the pointer on the contacts menu
 - THEN it MUST show the hover background of the bar's other icon buttons
 
 #### Scenario: Square icons everywhere in the menu
+@e2e tests/e2e/spec-coverage/header-buttons-follow-shape.spec.ts
 - GIVEN the administrator set the shape to square for everyone, on the Zuiddrecht set
 - WHEN a person opens the apps menu
 - THEN every app icon, every icon of the Create row, More included, and every external app's icon MUST
   have the radius of `--border-radius-element`
 
 #### Scenario: Round again
+@e2e tests/e2e/spec-coverage/header-buttons-follow-shape.spec.ts
 - GIVEN the administrator set the shape back to round
 - WHEN a person rests the pointer on the bell and on the Create button
 - THEN their hover backgrounds MUST be round, as before this requirement
@@ -324,6 +342,7 @@ rules of the bar can read it; with the classic menu style it MUST NOT write it.
 - THEN the page root MUST carry `data-thematiq-shape="round"`
 
 #### Scenario: The classic style leaves the bar alone
+@e2e tests/e2e/spec-coverage/apps-menu-person-and-admin.spec.ts
 - GIVEN the classic menu style
 - WHEN the apps menu script starts
 - THEN the page root MUST NOT carry `data-thematiq-shape`
@@ -344,6 +363,7 @@ follow the create switches and stay editable in Only for me, saved as the person
 Boards: AppMenuConfiguration, AppMenu.
 
 #### Scenario: A person switches the contacts menu off
+@e2e tests/e2e/spec-coverage/top-bar-contacts-switch.spec.ts
 - GIVEN `showContactsMenu` is off for Anna
 - WHEN Anna opens Files
 - THEN the top bar MUST have no contacts menu button
@@ -351,6 +371,7 @@ Boards: AppMenuConfiguration, AppMenu.
 - AND the Contacts app MUST still open from the apps menu
 
 #### Scenario: On by default
+@e2e tests/e2e/spec-coverage/top-bar-contacts-switch.spec.ts
 - GIVEN no `showContactsMenu` is stored for anyone
 - WHEN Anna opens Files
 - THEN the contacts menu button MUST stand after the bell in the top bar
@@ -368,6 +389,7 @@ Boards: AppMenuConfiguration, AppMenu.
 - THEN `css/top-bar-no-contacts.css` MUST be added, and with it on MUST NOT
 
 #### Scenario: The classic header loses the button too
+@e2e tests/e2e/spec-coverage/apps-menu-person-and-admin.spec.ts
 - GIVEN the classic menu style and `showContactsMenu` off for everyone
 - WHEN a person who is not an administrator opens Files
 - THEN Nextcloud's header MUST have no contacts menu button
@@ -392,12 +414,14 @@ works there too. The change MUST be listed among the changes in this session.
 Boards: TqLayout.
 
 #### Scenario: The administrator switches the contacts menu off for everyone
+@e2e tests/e2e/spec-coverage/top-bar-contacts-switch.spec.ts
 - GIVEN an administrator on Layout and options with the contacts menu switch on
 - WHEN they switch "Contacts button in the top bar" off and press Save in the header
 - THEN the app value `menu.showContactsMenu` MUST be false
 - AND a person without their own value MUST get no contacts menu button in the top bar
 
 #### Scenario: The switch stays enabled with the classic menu
+@e2e tests/e2e/spec-coverage/apps-menu-classic-admin-switches.spec.ts
 - GIVEN the administrator chose the classic menu for everyone
 - WHEN they open Layout and options
 - THEN the create switches MUST be disabled and the contacts button switch MUST NOT
@@ -414,6 +438,7 @@ MUST remove it with the other `menu.<key>` values. With the classic menu style i
 Boards: AppMenuTheming.
 
 #### Scenario: Titles are on unless the administrator switches them off
+@e2e tests/e2e/spec-coverage/apps-menu-titles-default.spec.ts
 - GIVEN no `menu.titles` is stored
 - THEN the effective `titles` MUST be true
 - AND after an administrator stores `{titles: false}` for everyone it MUST be false for every person
@@ -443,6 +468,7 @@ With titles on the menu MUST be drawn as before this change.
 Boards: AppMenuWithoutTitles, AppMenuAll.
 
 #### Scenario: The administrator switches titles off
+@e2e tests/e2e/spec-coverage/apps-menu-show-titles.spec.ts
 - GIVEN the administrator stored `{titles: false}` for everyone
 - WHEN a person opens the apps menu
 - THEN no Nextcloud app, create chip or external app MUST show its name or payoff as text
@@ -475,24 +501,28 @@ mode. An icon-only entry or pin MUST keep its visible focus ring (WCAG 2.2 AA, 1
 Boards: AppMenuWithoutTitles, AppMenuPin.
 
 #### Scenario: Keyboard focus shows the name
+@e2e tests/e2e/spec-coverage/apps-menu-show-titles.spec.ts
 - GIVEN titles off and the open apps menu
 - WHEN the person moves focus to Calendar with the keyboard
 - THEN a tooltip reading "Calendar" MUST be visible
 - AND Calendar MUST show a visible focus ring
 
 #### Scenario: Escape dismisses the tooltip and keeps the menu open
+@e2e tests/e2e/spec-coverage/apps-menu-show-titles.spec.ts
 - GIVEN titles off and a tooltip showing on the focused Calendar entry
 - WHEN Escape is pressed
 - THEN the tooltip MUST be hidden
 - AND the apps menu MUST still be open with focus on Calendar
 
 #### Scenario: A pin shows its name on focus
+@e2e tests/e2e/spec-coverage/apps-menu-show-titles.spec.ts
 - GIVEN `topBarTitles` off and Deck pinned
 - WHEN the person moves focus to the Deck pin with the keyboard
 - THEN a tooltip reading "Deck" MUST be visible under the pin
 - AND the pin MUST show a visible focus ring
 
 #### Scenario: The tooltip can be hovered
+@e2e tests/e2e/spec-coverage/apps-menu-show-titles.spec.ts
 - GIVEN titles off and a tooltip showing on hover over Deck
 - WHEN the pointer moves from Deck onto the tooltip
 - THEN the tooltip MUST stay visible
@@ -511,6 +541,7 @@ disabled while titles is off, and Apply MUST store `menu.titles` as the administ
 Boards: AppMenuTheming, TqSetupAppMenu.
 
 #### Scenario: The administrator switches titles off in Menu settings
+@e2e tests/e2e/spec-coverage/apps-menu-show-titles.spec.ts
 - GIVEN an administrator in Menu settings, For everyone, tab Theming
 - WHEN they switch "Show titles" off
 - THEN "Show payoff" MUST be disabled with "Only with Show titles."
@@ -548,6 +579,7 @@ disable Show payoff. Save with For everyone MUST send it with the other settings
 Boards: AppMenuTheming, TqLayout.
 
 #### Scenario: Titles in the top bar are off unless the administrator switches them on
+@e2e tests/e2e/spec-coverage/apps-menu-top-bar-titles-default.spec.ts
 - GIVEN neither `menu.topBarTitles` nor `show_menu_labels` is stored
 - THEN the effective `topBarTitles` MUST be false
 
@@ -583,6 +615,7 @@ menu its names, as the former option did (menu-labels).
 Boards: AppMenuBarTitles, AppMenuPin, TqLayout.
 
 #### Scenario: Pins show their names
+@e2e tests/e2e/spec-coverage/apps-menu-show-titles.spec.ts
 - GIVEN the administrator switched "Show titles in the top bar" on and Anna pinned Files and Deck
 - WHEN Anna opens Files
 - THEN the Files and Deck pins MUST show "Files" and "Deck" next to their icons
@@ -646,6 +679,7 @@ MUST answer 403 when `order` is fixed; nothing MUST be stored.
 - THEN the answer MUST be 400 naming `showCreateRow` and nothing MUST change
 
 #### Scenario: Drag to pin is refused when pins are fixed
+@e2e tests/e2e/spec-coverage/apps-menu-pins-policy.spec.ts
 - GIVEN `pinned` is fixed
 - WHEN Anna drags Deck to the pins
 - THEN the answer MUST be 403 and her stored pins MUST NOT change
@@ -687,6 +721,7 @@ MUST offer "Gebruikers mogen dit aanpassen", "Alleen toevoegen" (only for the th
 in Dutch and English, sentence case.
 
 #### Scenario: A fixed switch is read-only
+@e2e tests/e2e/spec-coverage/apps-menu-person-and-admin.spec.ts
 - GIVEN `showCreateRow` is fixed
 - WHEN Anna opens Menu settings
 - THEN the Create row switch MUST be disabled with "Ingesteld door de beheerder"
@@ -722,12 +757,14 @@ default MUST be an empty list, which leaves the menu as it was. A person MUST NO
 set `menu.folded`.
 
 #### Scenario: Folded apps behind More with room to spare
+@e2e tests/e2e/spec-coverage/apps-menu-person-and-admin.spec.ts
 - GIVEN 12 apps, 5 columns, 3 rows above the fold and `folded` deck and talk
 - WHEN the apps menu opens
 - THEN 10 apps MUST show, without deck and talk, and the More toggle MUST show
 - AND after More, deck and talk MUST show after the toggle
 
 #### Scenario: No folded apps
+@e2e tests/e2e/spec-coverage/apps-menu-person-and-admin.spec.ts
 - GIVEN 12 apps, 5 columns, 3 rows above the fold and no `folded`
 - WHEN the apps menu opens
 - THEN all 12 apps MUST show and no More toggle
