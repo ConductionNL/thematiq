@@ -443,6 +443,7 @@ Asserting stylesheet order, scoping and toggle state alone is insufficient: a st
 correctly ordered, correctly scoped, and have no effect on the system under test.
 
 #### Scenario: The shell is dark in dark mode
+@e2e exclude covered by tests/vitest/lasuiteDarkRamp.spec.js (vitest: the La Suite shell resolved from its shipped stylesheets in load order. Header, content canvas, card, navigation and search field are dark ("resolve %s to a dark surface in dark mode"), the card is lighter than the canvas, and heading, brand header text and the muted search label reach 4.5:1) and tests/e2e/spec-coverage/dark-mode-shell.spec.ts (Playwright: the header and navigation of the probe set render dark with readable text)
 
 
 - **WHEN** the dark scope is active
