@@ -674,8 +674,9 @@ class ThemingServiceTest extends TestCase {
 		$this->service->applyColors(params: $params);
 		$this->assertArrayNotHasKey(key: 'backgroundMime', array: $written);
 
-		$this->service->applyImages(params: $params);
+		$updated = $this->service->applyImages(params: $params);
 		$this->assertSame(expected: 'image/jpeg', actual: ($written['backgroundMime'] ?? null));
+		$this->assertSame(expected: ['background'], actual: $updated);
 	}//end testABackgroundImageWritesItsOwnMimeAfterTheColourLeftItAlone()
 
 	/**

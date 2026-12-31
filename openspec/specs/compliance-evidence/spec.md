@@ -237,6 +237,7 @@ evidence produced".
 The admin settings page MUST offer the compliance evidence report as two download links, one for JSON and one for Markdown, in a section of its own. Each link MUST point at the Admin Export Endpoint with its `format` parameter, so the browser saves the file the endpoint names. The section MUST state that the report covers the colour contrast of the theme tokens only and is not a full WCAG audit.
 
 #### Scenario: An administrator downloads the contrast evidence report from the settings page
+@e2e tests/e2e/spec-coverage/evidence-download-and-dark-logo.spec.ts
 
 - GIVEN an administrator on the Theming settings page with a token set active
 - WHEN they look at the "Contrast evidence report" section

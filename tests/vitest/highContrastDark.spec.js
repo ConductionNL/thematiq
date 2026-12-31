@@ -13,6 +13,8 @@
  * paint, not the token file alone.
  *
  * @spec openspec/specs/high-contrast-token-set/spec.md
+ * @spec openspec/specs/high-contrast-token-set/spec.md#scenario-dark-mode-turns-the-high-contrast-set-white-on-black
+ * @spec openspec/specs/high-contrast-token-set/spec.md#scenario-the-dark-variant-reaches-aaa-through-the-real-bundle
  */
 
 import fs from 'node:fs'

@@ -72,6 +72,7 @@ logo masked in `--nldesign-color-primary-text` at its foot. The set's logo file
 - AND in the dark the ribbon MUST be `#6492c9` with the map in black
 
 #### Scenario: The header
+@e2e exclude stylesheet rule, no page of its own; covered by tests/vitest/rijkshuisstijlHeaderBar.spec.js::The rijkshuisstijl header (vitest) and, for the missing lint, tests/vitest/rijkshuisstijlTokenSet.spec.js (vitest)
 - GIVEN a Nextcloud with the rijkshuisstijl set active
 - WHEN the header renders
 - THEN no coloured strip MUST appear behind or beside the logo, in the light or in the dark
@@ -216,6 +217,7 @@ bell's count on the primary.
 - THEN one bar MUST show the map with "Ministerie van Voorbeeldzaken" over "Dossiq", the apps button, the search with "Nieuwe nota" right of it, the bell, contacts and the person
 
 #### Scenario: The pinned apps run the bar's height on one line
+@e2e exclude stylesheet rule, no page of its own; covered by tests/vitest/rijkshuisstijlHeaderBar.spec.js::The rijkshuisstijl pinned apps (vitest)
 - GIVEN the workplace header with five pinned apps at 1440px
 - WHEN the bar renders
 - THEN the row of pins MUST be 72px high, its words centred in the bar

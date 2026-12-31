@@ -83,7 +83,14 @@ class DirectoryRuntimeFileStore implements RuntimeFileStore {
 			throw new RuntimeException('Could not create ' . $directory);
 		}
 
-		if (file_put_contents($path, $content) === false) {
+		// Write beside the target and rename over it, so a reader never sees half a file.
+		$temp = $path . '.' . bin2hex(random_bytes(4)) . '.tmp';
+		if (file_put_contents($temp, $content) === false) {
+			throw new RuntimeException('Could not write ' . $path);
+		}
+
+		if (rename($temp, $path) === false) {
+			unlink($temp);
 			throw new RuntimeException('Could not write ' . $path);
 		}
 	}//end write()
