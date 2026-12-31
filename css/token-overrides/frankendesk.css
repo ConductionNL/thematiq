@@ -150,6 +150,7 @@
 	/* The widget title row of board LpToday: 18px under the card's top line,
 	   20px in from its side, 8px above the body. */
 	--thematiq-widget-header-flat: 1;
+	--thematiq-page-title-bold: 1;
 	--thematiq-widget-header-pad-top: 18px;
 	--thematiq-widget-header-pad-inline: 20px;
 	--thematiq-nav-icon-size: 20px;
@@ -1260,7 +1261,6 @@ html {
 /* The page title as the board's .f-h draws it. */
 /* v2 tricolore (board DqCases .f-h): bold, no tracking. */
 :is(#content, #content-vue) .cn-page-header .cn-page-header__title {
-	font-weight: 700 !important;
 	letter-spacing: 0;
 }
 
