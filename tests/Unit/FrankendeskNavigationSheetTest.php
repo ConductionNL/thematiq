@@ -77,7 +77,7 @@ class FrankendeskNavigationSheetTest extends TestCase {
 	}//end testTheFootSeamIsTheBandInsetAsTheBoard()
 
 	/**
-	 * Rows are 2px apart and a caption sits 22px under the group above it, except one that opens the list.
+	 * Rows are 2px apart and a caption sits 22px under the group above it, except one that opens the list (the shared workplace layout zeroes that one).
 	 *
 	 * @return void
 	 */
@@ -88,8 +88,16 @@ class FrankendeskNavigationSheetTest extends TestCase {
 		$caption = $this->block(selectorTail: '#app-navigation-vue .app-navigation-caption');
 		$this->assertStringContainsString(needle: 'margin-top: 22px', haystack: $caption);
 
-		$first = $this->block(selectorTail: '> .app-navigation-caption:first-child');
-		$this->assertStringContainsString(needle: 'margin-top: 0', haystack: $first);
+		// The caption that opens the list loses its gap in the shared workplace layout, not here.
+		$this->assertDoesNotMatchRegularExpression(
+			pattern: '/\.app-navigation-caption:first-child\s*\{/',
+			string: $this->sheet()
+		);
+		$layout = (string)file_get_contents(__DIR__ . '/../../css/workplace-layout.css');
+		$this->assertMatchesRegularExpression(
+			pattern: '/> \.app-navigation-caption:first-child,[^{]*\{\s*margin-top: 0/s',
+			string: $layout
+		);
 	}//end testRowsAndCaptionsAreSpacedAsTheBoard()
 
 	/**
@@ -121,6 +129,14 @@ class FrankendeskNavigationSheetTest extends TestCase {
 		$this->assertStringContainsString(needle: '--thematiq-nav-caption-weight: 700', haystack: $name);
 		$this->assertStringContainsString(needle: '--thematiq-nav-caption-tracking: 0.04em', haystack: $name);
 		$this->assertStringContainsString(needle: 'text-transform: uppercase', haystack: $name);
+
+		// The 12px size is the shared caption rule's, which the set switches on and does not override.
+		$this->assertStringContainsString(needle: '--thematiq-nav-caption-fixed: 1;', haystack: $this->sheet());
+		$this->assertStringNotContainsString(needle: '--thematiq-nav-caption-size', haystack: $this->sheet());
+		$this->assertMatchesRegularExpression(
+			pattern: '/font-size: var\(--thematiq-nav-caption-size, 12px\)/',
+			string: (string) file_get_contents(__DIR__ . '/../../css/component-scopes.css')
+		);
 	}//end testACaptionIsBoldTrackedCapitalsInTheSubtleGrey()
 
 	/**

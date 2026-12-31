@@ -1408,6 +1408,42 @@
 		--nldesign-website-page-lede-font-size
 	);
 	--thematiq-website-page-lede-gap: var(--nldesign-website-page-lede-gap);
+	/* A collection drawn as label and value pairs (portaliq
+	 * .pq-row-pairs, board conduction/PtEnvironment): the card around it,
+	 * the rule beside each pair, the label's case and the value's weight. */
+	--thematiq-website-collection-card-padding: var(
+		--nldesign-website-collection-card-padding
+	);
+	--thematiq-website-collection-card-border-width: var(
+		--nldesign-website-collection-card-border-width
+	);
+	--thematiq-website-collection-card-border-color: var(
+		--nldesign-website-collection-card-border-color
+	);
+	--thematiq-website-collection-card-border-radius: var(
+		--nldesign-website-collection-card-border-radius
+	);
+	--thematiq-website-collection-card-background: var(
+		--nldesign-website-collection-card-background
+	);
+	--thematiq-website-row-pairs-rule-width: var(
+		--nldesign-website-row-pairs-rule-width
+	);
+	--thematiq-website-row-pairs-rule-color: var(
+		--nldesign-website-row-pairs-rule-color
+	);
+	--thematiq-website-row-pairs-rule-gap: var(
+		--nldesign-website-row-pairs-rule-gap
+	);
+	--thematiq-website-row-pairs-label-text-transform: var(
+		--nldesign-website-row-pairs-label-text-transform
+	);
+	--thematiq-website-row-pairs-value-font-weight: var(
+		--nldesign-website-row-pairs-value-font-weight
+	);
+	--thematiq-website-record-rows-key-font-family: var(
+		--nldesign-website-record-rows-key-font-family
+	);
 	--thematiq-website-band-max-width: var(--nldesign-website-band-max-width);
 	--thematiq-website-header-max-width: var(--nldesign-website-header-max-width);
 	--thematiq-website-header-gutter: var(--nldesign-website-header-gutter);

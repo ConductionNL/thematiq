@@ -139,6 +139,9 @@
    css/ depth, not to this file (LogoLayerService explains the rule), so it
    is ../img/, not ../../img/. */
 :root {
+	/* Brand: the login title in the workplace ink (--thematiq-login-title-colored). */
+	--thematiq-login-title-colored: 1;
+
 	--thematiq-search-square: 1;
 	/* The widget title row of board LpToday: 18px under the card's top line,
 	   20px in from its side, 8px above the body. */
@@ -148,16 +151,21 @@
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
+	--thematiq-nav-caption-capitals: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-launchpad-column-fixed: 1;
 	--thematiq-launchpad-column-pad: 24px;
 	--thematiq-launchpad-item-margin: 8px;
 	--thematiq-nav-entry-fixed: 1;
+	/* Regular links, square row wrappers, rows 2px apart (board Sidebar). */
+	--thematiq-nav-entry-plain: 1;
 	--thematiq-nav-entry-height: 40px;
 	--thematiq-nav-inset: 12px;
 	--thematiq-nav-font-size: 15px;
 	--thematiq-nav-gap: 12px;
 	--thematiq-nav-gap-fixed: 1;
+	--thematiq-nav-primary-inset: 1;
+	--thematiq-nav-primary-pad: 20px 14px 14px;
 	--frankendesk-workplace-ground: #f6f6f6;
 	--thematiq-page-watermark-image: url('../img/illustrations/europe_opensource-tone.svg');
 	--thematiq-page-watermark-width: 440px;
@@ -465,18 +473,15 @@
 :root body#body-login .guest-box .thematiq-login-intro__title {
 	--thematiq-login-title-font-weight: 600;
 	--thematiq-login-title-letter-spacing: -0.01em;
-
-	/* Brand: the title in the workplace ink. */
-	color: var(--frankendesk-workplace-ink) !important;
+	/* Declared here, not on :root, so the ink resolves on the title in dark mode too. */
+	--thematiq-login-title-color: var(--frankendesk-workplace-ink);
 }
 
 :root body#body-login .thematiq-login-intro__subtitle,
 :root body#body-login .thematiq-login-sso-hint,
 :root body#body-login .thematiq-login-divider,
 :root body#body-login .thematiq-login-divider span,
-:root body#body-login .thematiq-login-parts__label,
-:root body#body-login footer.guest-box p.info,
-:root body#body-login footer.guest-box p.info a.entity-name {
+:root body#body-login .thematiq-login-parts__label {
 	--nldesign-color-on-surface: var(--frankendesk-workplace-muted);
 
 	color: var(--frankendesk-workplace-muted) !important;
@@ -673,6 +678,7 @@
 /* The page ground behind the cards, and the 68px bar (the band and 64px). */
 :root body:not(#body-login) {
 	/* The menu footer and its settings link: shared rules in app-menu.css. */
+	--thematiq-app-menu-active-label-weight: 500;
 	--thematiq-app-menu-footer-fixed: 1;
 	--thematiq-app-menu-footer-gap: 6px;
 	--thematiq-app-menu-footer-pad: 12px;
@@ -735,11 +741,8 @@
 /* The light workplace layout pins rows at 34px and 14px with !important
  * (workplace-layout.css); `:root` and !important make the board's 40px and
  * 15px win for this set. */
-/* The board's 12px in, 12px gap (words 44px in) are the nav tokens above. */
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
-	font-weight: 400;
-}
-
+/* The board's 12px in, 12px gap (words 44px in) are the nav tokens above;
+ * the regular weight is --thematiq-nav-entry-plain. */
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
 	padding: 0;
 	font-size: 15px !important;
@@ -784,13 +787,6 @@
 	--thematiq-nav-caption-tracking: 0.04em;
 
 	padding-inline: 10px 0 !important;
-	text-transform: uppercase;
-}
-
-/* The row's wrapper carries the square corners too, so the soft fill of the
- * current row and the hover grey end square. */
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-wrapper {
-	border-radius: 0 !important;
 }
 
 /* The create button at the top: 40px, blue with white 15px medium words,
@@ -848,17 +844,9 @@
 	background: var(--frankendesk-workplace-band);
 }
 
-/* The navigation's rhythm as board Sidebar draws it: rows 2px apart (the
- * light workplace layout sets 1px) and a caption 22px under the group above
- * it (the layout sets 18px); a caption that opens the list keeps no gap. */
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-entry-wrapper
-	+ .app-navigation-entry-wrapper {
-	margin-top: 2px;
-}
-
+/* The navigation's rhythm as board Sidebar draws it: rows 2px apart
+ * (--thematiq-nav-entry-plain) and a caption 22px under the group above it
+ * (the layout sets 18px); a caption that opens the list keeps no gap. */
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
 	margin-top: 22px;
 }
@@ -868,12 +856,6 @@
  * sides, the button 20px from its top and 22px above the first row; rows
  * follow each other with only their own 2px (no list gap); a caption's words
  * start 10px into the row column, level with the rows' icons. */
-:root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__primary-action {
-	box-sizing: border-box;
-	width: 100%;
-	padding: 20px 14px 14px !important;
-}
-
 :root
 	:is(#content, #content-vue)
 	#app-navigation-vue
@@ -917,7 +899,6 @@
 	min-height: 40px !important;
 	padding: 0 0 0 12px !important;
 	border: 0 !important;
-	border-radius: 0 !important;
 	background: transparent !important;
 	color: var(--frankendesk-workplace-text) !important;
 	font-size: 15px !important;
@@ -955,20 +936,6 @@
 	.button-vue__icon
 	svg {
 	fill: currentcolor;
-}
-
-/* The board's filled cog (mdi Cog), not Nextcloud's outline. */
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> :first-child
-	.button-vue__icon
-	svg
-	path {
-	d: path(
-		'M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z'
-	);
 }
 
 /* The widgets: flat white cards with a hairline, square corners, no shadow
@@ -2420,6 +2387,7 @@ html {
 	--thematiq-app-menu-tile-padding: 14px 10px 12px;
 	--thematiq-app-menu-tile-radius: 0;
 	--thematiq-app-menu-tile-text-align: center;
+	--thematiq-app-menu-tile-text-self: center;
 
 	/* Brand: the card's line and ground. */
 	border: 1px solid var(--frankendesk-workplace-line);
@@ -2483,7 +2451,6 @@ html {
 	font-size: 15px;
 	font-weight: 500;
 	line-height: 1.25;
-	text-align: center;
 }
 
 :root
@@ -2496,26 +2463,7 @@ html {
 	color: var(--frankendesk-workplace-muted);
 	font-size: 12px;
 	line-height: 1.25;
-	text-align: center;
 	white-space: normal;
-}
-
-/* The shared rules place the name at the end and the purpose line at the
-   start of a two-row grid; in this column both are centred. The second
-   selector repeats the shared name rule's :has(), so it outranks it. */
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item
-	> :is(.app-item__label, .thematiq-app-menu__description),
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item:has(.thematiq-app-menu__description)
-	> .app-item__label {
-	align-self: center;
 }
 
 :root
@@ -2541,15 +2489,6 @@ html {
 	.app-item__circle {
 	background: var(--frankendesk-workplace-card);
 	color: var(--frankendesk-workplace-link);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item--active
-	.app-item__label {
-	font-weight: 500;
 }
 
 :root

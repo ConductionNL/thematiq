@@ -457,6 +457,7 @@
 :root body:not(#body-login) #header:not(#x) .thematiq-app-pins {
 	--thematiq-pin-icon-display: none;
 	--thematiq-pin-name-display: inline;
+	--thematiq-pin-name-inherit: 1;
 	--thematiq-pin-tab-fixed: 1;
 	--thematiq-pin-tab-height: 40px;
 	--thematiq-pin-tab-pad: 12px;
@@ -482,10 +483,6 @@
 	#header:not(#x)
 	.thematiq-app-pins__pin[data-thematiq-pin] {
 	color: var(--conduction-new-bar-ink);
-}
-
-:root body:not(#body-login) #header:not(#x) .thematiq-app-pins__name {
-	color: inherit !important;
 }
 
 :root
@@ -847,6 +844,9 @@
 :root body#body-login {
 	color-scheme: light;
 	background-color: var(--c-white);
+	/* The NL Design sheet paints the body with this variable, !important: the
+	   form column is white, not Nextcloud's default blue. */
+	--color-background-plain: var(--c-white);
 	--thematiq-login-split: 58.3333%;
 	--thematiq-login-logo-width: 200px;
 	--nldesign-logo-url: url('../../img/logos/conduction-new-dark.svg');
@@ -949,6 +949,8 @@
 	margin: 0;
 	color: var(--c-white);
 	pointer-events: none;
+	/* The board sets the copy flush left under the wordmark. */
+	text-align: start;
 }
 
 :root body#body-login::after {
@@ -1079,10 +1081,67 @@
 
 :root body#body-login .login-form button[type='submit'] {
 	min-height: 48px;
+	/* board conduction/SignIn: 20px each side, 16px words at 500 */
+	padding-inline: 20px;
 	border-radius: 6px;
 	background: var(--c-blue-cobalt);
 	color: var(--c-white);
-	font-weight: 600;
+	font-size: 16px;
+	font-weight: 500;
+}
+
+/* The button's words sit in their own span, which Nextcloud sets bold. */
+:root body#body-login .login-form button[type='submit'] .button-vue__text {
+	font-size: 16px;
+	font-weight: 500;
+}
+
+/* Board conduction/SignIn draws the Inloggen button with a 20px arrow after
+   its words. The shared login sheet hides Nextcloud's own arrow for every
+   set (css/workplace-login.css); this set shows it again, after the words. */
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-form
+	button[type='submit']
+	.button-vue__icon {
+	display: inline-flex !important;
+	order: 1;
+	width: 20px;
+	height: 20px;
+}
+
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-form
+	button[type='submit']
+	.button-vue__icon
+	svg {
+	width: 20px;
+	height: 20px;
+}
+
+/* The device login carries the board's 20px key before its words, where
+   the shared login sheet draws a phone for every set. */
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-box__wrapper
+	> .button-vue--vue-tertiary:not(#lost-password)
+	.button-vue__wrapper::before {
+	flex-basis: 20px;
+	width: 20px;
+	height: 20px;
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7,14A2,2 0 0,1 5,12A2,2 0 0,1 7,10A2,2 0 0,1 9,12A2,2 0 0,1 7,14M12.65,10C11.83,7.67 9.61,6 7,6A6,6 0 0,0 1,12A6,6 0 0,0 7,18C9.61,18 11.83,16.33 12.65,14H17V18H21V14H23V10H12.65Z'/%3E%3C/svg%3E");
+}
+
+/* The password toggle is the board's 40px square inside the 48px field. */
+:root body#body-login .login-form .input-field__trailing-button {
+	width: 40px !important;
+	min-width: 40px !important;
+	height: 40px !important;
+	min-height: 40px !important;
 }
 
 :root body#body-login .login-form button[type='submit']:hover {
@@ -1109,6 +1168,56 @@
 	color: var(--c-blue-cobalt);
 }
 
+/* Nextcloud 35 draws the device login as a tertiary button under the form
+   (not in `.login-form__passwordless`): the board's secondary button, 48px
+   high with its words in 16px semibold. The layout sheet draws it as a 40px
+   strip with a top rule (`--thematiq-login-device-*`) and !important, so the
+   rule here repeats its selector with the root in front. The forgot-password
+   twin keeps its link look. */
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-box__wrapper
+	> .button-vue--vue-tertiary:not(#lost-password) {
+	height: 48px !important;
+	min-height: 48px !important;
+	margin-block: 0 !important;
+	padding-top: 0 !important;
+	padding-inline: 20px !important;
+	border: 1px solid var(--c-cobalt-300) !important;
+	border-radius: 6px !important;
+	background: var(--c-white);
+}
+
+:root
+	body#body-login
+	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
+	.login-box__wrapper
+	> .button-vue--vue-tertiary:not(#lost-password)
+	.button-vue__text {
+	font-size: 16px !important;
+	font-weight: 500 !important;
+	text-decoration: none !important;
+}
+
+/* The eyebrow above the form's title (board: "Inloggen", mono 12px,
+   uppercase, cobalt-400). Nextcloud has no slot for it, so the intro's own
+   pseudo-element draws it, in the reader's language (nl, otherwise en). */
+:root body#body-login .thematiq-login-intro::before {
+	content: 'Sign in';
+	color: var(--c-cobalt-400);
+	font-family: var(--conduction-typography-font-family-code);
+	font-size: 12px;
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	line-height: 1.2;
+	text-transform: uppercase;
+}
+
+:root:lang(nl) body#body-login .thematiq-login-intro::before {
+	content: 'Inloggen';
+}
+
 /* The "of" divider: a line each side of the word. */
 :root body#body-login .alternative-logins::before,
 :root body#body-login .alternative-logins::after {
@@ -1132,8 +1241,7 @@
 	border: 2px solid var(--c-red-700);
 }
 
-:root body#body-login footer.guest-box,
-:root body#body-login footer.guest-box p.info {
+:root body#body-login footer.guest-box {
 	color: var(--c-cobalt-400);
 	font-size: 13px;
 }
@@ -1161,6 +1269,57 @@
 	:root body#body-login #header.header-guest:not(#x) {
 		inset-block-start: 36px;
 		inset-inline-start: 28px;
+	}
+
+	/* The phone panel of board conduction/SignIn ("Telefoon, 390 breed"):
+	   the wordmark, the eyebrow "Werkplek · Conduction" and the headline
+	   "Welkom terug op je werkplek." in a 176px cobalt band, the form
+	   straight under it instead of centred in the rest of the screen. The
+	   pitch and the app ring stay away. Only on the sign-in form itself: an
+	   error page keeps its plain card, and the hex wave draws its own. */
+	:root body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave))::before {
+		height: 176px;
+	}
+
+	:root body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave)) .wrapper {
+		align-items: flex-start;
+		padding-block-start: 176px !important;
+	}
+
+	:root body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave)) #header.header-guest:not(#x) {
+		inset-block-start: 24px;
+		inset-inline-start: 20px;
+	}
+
+	:root body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave))::after,
+	:root body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave)) .wrapper::before {
+		display: block;
+		position: absolute;
+		inset-inline-start: 20px;
+		inset-block-end: auto;
+		width: calc(100% - 40px);
+		max-width: none;
+	}
+
+	:root body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave))::after {
+		content: 'Workplace · Conduction';
+		inset-block-start: 84px;
+		color: var(--c-cobalt-100);
+		font-family: var(--conduction-typography-font-family-code);
+		font-size: 12px;
+		font-weight: 500;
+		letter-spacing: 0.08em;
+		line-height: 1.2;
+		text-transform: uppercase;
+	}
+
+	:root:lang(nl) body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave))::after {
+		content: 'Werkplek · Conduction';
+	}
+
+	:root body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave)) .wrapper::before {
+		inset-block-start: 108px;
+		font-size: 26px;
 	}
 }
 
@@ -1222,8 +1381,7 @@
 		0 24px 48px -16px rgb(10 23 47 / 45%) !important;
 }
 
-:root body#body-login:has(> #thematiq-login-hexwave) footer.guest-box,
-:root body#body-login:has(> #thematiq-login-hexwave) footer.guest-box p.info {
+:root body#body-login:has(> #thematiq-login-hexwave) footer.guest-box {
 	color: var(--c-cobalt-100);
 }
 

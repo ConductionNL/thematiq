@@ -355,8 +355,11 @@ describe('the title, the chevron and the Create row', () => {
 		expect(entries.length).toBeGreaterThan(0)
 	})
 
+	/**
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-only-the-create-row
+	 */
 	it('shares the Create actions for the row with the button switched off', async () => {
-		openMenu()
+		const grid = openMenu()
 		installState({
 			labels: LABELS,
 			order: [],
@@ -365,8 +368,12 @@ describe('the title, the chevron and the Create row', () => {
 		await loadScript()
 
 		expect(window.thematiqCreateActions.button).toBe(false)
+		expect(grid.querySelector('[data-thematiq-row="create"]')).not.toBeNull()
 	})
 
+	/**
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-neither
+	 */
 	it('shares nothing, draws no row and asks nothing with both switched off', async () => {
 		const grid = openMenu()
 		installState({

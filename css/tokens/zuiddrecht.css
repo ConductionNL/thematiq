@@ -362,4 +362,7 @@
 	 * body on one surface, with no rule between them (as the lasuite and
 	 * cunningham systems draw it). */
 	--nldesign-component-dashboard-card-header-border-style: none;
+
+	/* The flat settings entry (navigation_entry_style = flat) keeps the entry corners. */
+	--thematiq-nav-settings-radius: var(--border-radius-element, 8px);
 }

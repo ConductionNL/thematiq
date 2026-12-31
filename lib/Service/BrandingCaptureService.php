@@ -18,8 +18,8 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
 use OCA\Thematiq\Controller\SettingsController;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\RuntimeFile\RuntimeFileStore;
 use OCA\Theming\ImageManager;
 use OCP\IConfig;
@@ -216,7 +216,7 @@ class BrandingCaptureService {
 				$theming['background_mode'] = 'image';
 			}
 
-			$this->config->setAppValue(Application::APP_ID, SettingsController::SYNCED_IMAGE_PREFIX . $imageKey, $path);
+			$this->config->setAppValue(AppIdentity::APP_ID, SettingsController::SYNCED_IMAGE_PREFIX . $imageKey, $path);
 		}
 
 		return $theming;
@@ -230,7 +230,7 @@ class BrandingCaptureService {
 	 * @spec openspec/specs/theming-sync/spec.md#requirement-theming-metadata-in-token-sets
 	 */
 	public function all(): array {
-		$decoded = json_decode((string)$this->config->getAppValue(Application::APP_ID, self::CAPTURED_KEY, '{}'), true);
+		$decoded = json_decode((string)$this->config->getAppValue(AppIdentity::APP_ID, self::CAPTURED_KEY, '{}'), true);
 		if (is_array($decoded) === false) {
 			return [];
 		}
@@ -389,7 +389,7 @@ class BrandingCaptureService {
 	 */
 	private function save(array $captured): void {
 		$this->config->setAppValue(
-			Application::APP_ID,
+			AppIdentity::APP_ID,
 			self::CAPTURED_KEY,
 			json_encode($captured, JSON_UNESCAPED_SLASHES)
 		);

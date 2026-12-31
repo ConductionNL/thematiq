@@ -95,15 +95,26 @@ class ShellCatalogueService {
 
 		$sets = $this->setsOf(evidence: $evidence);
 		$fonts = $this->fonts->fontsOf(evidence: $evidence, families: $this->familiesOf(sets: $sets));
-		$digest = 'sets:' . substr(hash('sha256', (string)json_encode([$sets, $fonts])), 0, 16);
 
 		return [
 			'version' => self::VERSION,
-			'generated_from' => ($generatedFrom ?? $digest),
+			'generated_from' => ($generatedFrom ?? $this->digestOf(sets: $sets, fonts: $fonts)),
 			'sets' => $sets,
 			'fonts' => $fonts,
 		];
 	}//end build()
+
+	/**
+	 * What a catalogue is generated from when no source is named: a digest of its sets and fonts.
+	 *
+	 * @param array<int, array<string, mixed>> $sets The sets.
+	 * @param array<int, array<string, mixed>> $fonts The fonts.
+	 *
+	 * @return string The digest.
+	 */
+	private function digestOf(array $sets, array $fonts): string {
+		return 'sets:' . substr(hash('sha256', (string)json_encode([$sets, $fonts])), 0, 16);
+	}//end digestOf()
 
 	/**
 	 * The ids of the shipped sets: one per `css/tokens/<id>.css`, sorted.

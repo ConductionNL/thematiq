@@ -455,6 +455,17 @@ class TokenRegistry implements TokenRegistryInterface {
 	 * @spec openspec/specs/token-editor-ui/spec.md
 	 */
 	private static function getLoginTokens(): array {
+		return array_merge(self::getLoginPrimaryTokens(), self::getLoginPrimaryElementTokens());
+	}//end getLoginTokens()
+
+	/**
+	 * Returns the primary colour tokens of the login tab.
+	 *
+	 * @return array<string, array{tab: string, type: string, label: string}> Login tokens.
+	 *
+	 * @spec openspec/specs/token-editor-ui/spec.md
+	 */
+	private static function getLoginPrimaryTokens(): array {
 		return [
 			'--color-primary' => ['tab' => 'login', 'type' => 'color', 'label' => 'Primary color'],
 			'--color-primary-text' => ['tab' => 'login', 'type' => 'color', 'label' => 'Primary text color'],
@@ -462,6 +473,18 @@ class TokenRegistry implements TokenRegistryInterface {
 			'--color-primary-element' => ['tab' => 'login', 'type' => 'color', 'label' => 'Primary element color'],
 			'--color-primary-element-hover' => ['tab' => 'login', 'type' => 'color', 'label' => 'Primary element hover'],
 			'--color-primary-element-text' => ['tab' => 'login', 'type' => 'color', 'label' => 'Primary element text'],
+		];
+	}//end getLoginPrimaryTokens()
+
+	/**
+	 * Returns the primary element colour tokens of the login tab.
+	 *
+	 * @return array<string, array{tab: string, type: string, label: string}> Login tokens.
+	 *
+	 * @spec openspec/specs/token-editor-ui/spec.md
+	 */
+	private static function getLoginPrimaryElementTokens(): array {
+		return [
 			'--color-primary-light' => ['tab' => 'login', 'type' => 'color', 'label' => 'Primary light'],
 			'--color-primary-light-hover' => ['tab' => 'login', 'type' => 'color', 'label' => 'Primary light hover'],
 			'--color-primary-light-text' => ['tab' => 'login', 'type' => 'color', 'label' => 'Primary light text'],
@@ -469,7 +492,7 @@ class TokenRegistry implements TokenRegistryInterface {
 			'--color-primary-element-light-text' => ['tab' => 'login', 'type' => 'color', 'label' => 'Primary element light text'],
 			'--color-primary-element-light-hover' => ['tab' => 'login', 'type' => 'color', 'label' => 'Primary element light hover'],
 		];
-	}//end getLoginTokens()
+	}//end getLoginPrimaryElementTokens()
 
 	/**
 	 * Returns content area tab tokens.

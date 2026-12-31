@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\Exception\RestrictedSetNotConfirmedException;
 use OCA\Thematiq\Service\Exception\ScheduledSwitchException;
 use OCA\Thematiq\Service\Exception\ScheduledSwitchNotFoundException;
@@ -251,7 +251,7 @@ class ScheduledSwitchService {
 		$kept = array_values(array_filter($advanced, fn (?array $entry): bool => $entry !== null));
 
 		$this->store->save(entries: $kept);
-		$this->runtime->config->setAppValue(Application::APP_ID, self::LAST_RUN_KEY, $this->nowIso());
+		$this->runtime->config->setAppValue(AppIdentity::APP_ID, self::LAST_RUN_KEY, $this->nowIso());
 	}//end runDue()
 
 	/**
@@ -283,7 +283,7 @@ class ScheduledSwitchService {
 	 * @return string|null The time, or null when it never ran.
 	 */
 	private function lastRun(): ?string {
-		$lastRun = $this->runtime->config->getAppValue(Application::APP_ID, self::LAST_RUN_KEY, '');
+		$lastRun = $this->runtime->config->getAppValue(AppIdentity::APP_ID, self::LAST_RUN_KEY, '');
 		if ($lastRun === '') {
 			return null;
 		}
@@ -491,12 +491,7 @@ class ScheduledSwitchService {
 	 */
 	private function switchBack(array $entry): bool {
 		$revertTo = (string)($entry['revertTo'] ?? '');
-		$context = ['actor' => 'system', 'switchId' => $entry['id']];
-		if (($entry['coreSnapshot'] ?? false) === true) {
-			$context['coreThemingRestored'] = $this->targets->coreSync->restore(switchId: (string)$entry['id']);
-		} elseif (($entry['syncCoreTheming'] ?? false) === true) {
-			$context['coreThemingSynced'] = $this->targets->coreSync->sync(tokenSetId: $revertTo);
-		}
+		$context = (['actor' => 'system', 'switchId' => $entry['id']] + $this->coreThemingOutcome(entry: $entry, revertTo: $revertTo));
 
 		try {
 			$this->targets->activeTokenSet->switchTo(tokenSet: $revertTo, auditAction: self::AUDIT_ACTION, auditContext: $context);
@@ -507,6 +502,29 @@ class ScheduledSwitchService {
 
 		return true;
 	}//end switchBack()
+
+	/**
+	 * Put the core theming back for a switch going back, and report what was done.
+	 *
+	 * Restores the snapshot taken when the switch started, or, without one, syncs core theming to the
+	 * set it goes back to when the entry asks for it.
+	 *
+	 * @param array<string, mixed> $entry    The planned switch.
+	 * @param string               $revertTo The token set it goes back to.
+	 *
+	 * @return array<string, mixed> The audit context entry for the restore or sync, empty when neither ran.
+	 */
+	private function coreThemingOutcome(array $entry, string $revertTo): array {
+		if (($entry['coreSnapshot'] ?? false) === true) {
+			return ['coreThemingRestored' => $this->targets->coreSync->restore(switchId: (string)$entry['id'])];
+		}
+
+		if (($entry['syncCoreTheming'] ?? false) === true) {
+			return ['coreThemingSynced' => $this->targets->coreSync->sync(tokenSetId: $revertTo)];
+		}
+
+		return [];
+	}//end coreThemingOutcome()
 
 	/**
 	 * Apply a switch's token set the way the apply dialog does: Nextcloud's

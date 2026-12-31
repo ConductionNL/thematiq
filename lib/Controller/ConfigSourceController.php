@@ -20,8 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
 use OCA\Thematiq\Service\ConfigSourceService;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
@@ -58,7 +58,7 @@ class ConfigSourceController extends Controller {
 	 *
 	 * @spec openspec/specs/theme-as-code/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function status(): JSONResponse {
 		return new JSONResponse($this->source->getStatus());
 	}//end status()

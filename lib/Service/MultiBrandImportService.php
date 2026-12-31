@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use RuntimeException;
 
 /**
@@ -345,7 +345,7 @@ class MultiBrandImportService {
 	 * @spec openspec/specs/multi-brand-token-sources/spec.md#requirement-a-brand-is-a-custom-token-set-linked-to-its-source
 	 */
 	public function records(): array {
-		$decoded = json_decode($this->records->config->getAppValue(Application::APP_ID, self::SOURCES_KEY, '{}'), true);
+		$decoded = json_decode($this->records->config->getAppValue(AppIdentity::APP_ID, self::SOURCES_KEY, '{}'), true);
 
 		if (is_array($decoded) === false) {
 			return [];
@@ -523,6 +523,6 @@ class MultiBrandImportService {
 	 */
 	private function saveRecords(array $records): void {
 		ksort($records);
-		$this->records->config->setAppValue(Application::APP_ID, self::SOURCES_KEY, (string)json_encode($records, JSON_UNESCAPED_SLASHES));
+		$this->records->config->setAppValue(AppIdentity::APP_ID, self::SOURCES_KEY, (string)json_encode($records, JSON_UNESCAPED_SLASHES));
 	}//end saveRecords()
 }//end class

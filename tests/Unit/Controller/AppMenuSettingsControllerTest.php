@@ -178,6 +178,7 @@ final class AppMenuSettingsControllerTest extends TestCase {
 		$this->assertSame(expected: 400, actual: $refused->getStatus());
 		$this->assertSame(expected: 'columns', actual: $refused->getData()['field']);
 		$bad = $this->controller(uid: 'anna')->save(settings: ['externalApps' => [['url' => 'http://x.org'] + $app]]);
+		$this->assertSame(expected: 400, actual: $bad->getStatus());
 		$this->assertSame(expected: 'externalApps', actual: $bad->getData()['field']);
 		$this->assertSame(expected: 401, actual: $this->controller(uid: null)->save(settings: [])->getStatus());
 	}//end testAPersonSavesOnlyTheirOwnKeys()
@@ -289,6 +290,8 @@ final class AppMenuSettingsControllerTest extends TestCase {
 	/**
 	 * The defaults are an administrator's; the person's endpoints are any signed-in user's,
 	 * with the CSRF check except for reading an icon.
+	 *
+	 * @spec openspec/specs/menu-labels/spec.md#scenario-non-admin-access-denied
 	 *
 	 * @return void
 	 */

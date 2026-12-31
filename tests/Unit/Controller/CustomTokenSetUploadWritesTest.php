@@ -279,6 +279,7 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 	 * @param string $value The forbidden value.
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-a-dangerous-construct-that-survives-normalisation-is-a-hard-422
 	 *
 	 * @return void
 	 */
@@ -383,6 +384,7 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 	 * did not move from one set to the other, it widened to cover both.
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-a-dangerous-construct-that-survives-normalisation-is-a-hard-422
 	 *
 	 * @return void
 	 */
@@ -399,6 +401,7 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 	 * component layer is the reason those prefixes are accepted at all.
 	 *
 	 * @spec openspec/specs/custom-token-sets/spec.md
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-legitimate-values-with-no-injection-characters-still-succeed
 	 *
 	 * @return void
 	 */

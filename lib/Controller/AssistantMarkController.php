@@ -20,9 +20,9 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
 use OCA\Thematiq\Service\AssistantMarkService;
 use OCA\Thematiq\Service\Exception\AssistantMarkException;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -79,7 +79,7 @@ class AssistantMarkController extends Controller {
 	 *
 	 * @spec openspec/specs/assistant-approved-mark/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function settings(): JSONResponse {
 		return new JSONResponse($this->mark->getSettings());
 	}//end settings()
@@ -97,7 +97,7 @@ class AssistantMarkController extends Controller {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) - the toggle value from the form.
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function save(bool $enabled = false, string $organisation = '', string $logo = ''): JSONResponse {
 		try {
 			$settings = $this->mark->save(enabled: $enabled, organisation: $organisation, logo: $logo);

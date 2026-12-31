@@ -66,6 +66,7 @@ use Random\Randomizer;
 #[CoversClass(\OCA\Thematiq\Service\CustomTokenSetsBundleSection::class)]
 #[UsesClass(\OCA\Thematiq\Service\ConfigBundleAppSettings::class)]
 #[UsesClass(\OCA\Thematiq\Service\ConfigBundleBranding::class)]
+#[UsesClass(\OCA\Thematiq\Service\ConfigBundleFieldChecks::class)]
 #[UsesClass(\OCA\Thematiq\Service\ConfigBundleSections::class)]
 #[UsesClass(\OCA\Thematiq\Service\ConfigBundleTokenSources::class)]
 #[UsesClass(\OCA\Thematiq\Service\Exception\FooterValidationException::class)]
@@ -80,6 +81,7 @@ use Random\Randomizer;
 #[UsesClass(\OCA\Thematiq\Service\AppMenuTopBarTitles::class)]
 #[UsesClass(\OCA\Thematiq\Service\CustomTokenSetLineage::class)]
 #[UsesClass(\OCA\Thematiq\Service\DecodedJsonFile::class)]
+#[UsesClass(\OCA\Thematiq\Service\ConfigBundleFieldChecks::class)]
 class ConfigBundleImportGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../fixtures/golden/config-bundle-import.golden.json';

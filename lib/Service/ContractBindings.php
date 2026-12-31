@@ -49,6 +49,27 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 final class ContractBindings {
 
 	/**
+	 * Service interface to implementing class, as bound in the container.
+	 */
+	private const ALIASES = [
+		ComplianceReportServiceInterface::class => ComplianceReportService::class,
+		ConfigBundleServiceInterface::class => ConfigBundleService::class,
+		ContrastServiceInterface::class => ContrastService::class,
+		DarkPaletteServiceInterface::class => DarkPaletteService::class,
+		DocumentAssetServiceInterface::class => DocumentAssetService::class,
+		GalleryInstallServiceInterface::class => GalleryInstallService::class,
+		GroupThemingServiceInterface::class => GroupThemingService::class,
+		ShippedTokenSetAuditServiceInterface::class => LazyShippedTokenSetAudit::class,
+		ThemeGalleryServiceInterface::class => ThemeGalleryService::class,
+		ThemeVersionRestoreServiceInterface::class => ThemeVersionRestoreService::class,
+		ThemingAuditServiceInterface::class => ThemingAuditService::class,
+		TokenReferenceServiceInterface::class => TokenReferenceService::class,
+		TokenSetLicenceServiceInterface::class => TokenSetLicenceService::class,
+		UpstreamFreshnessServiceInterface::class => UpstreamFreshnessService::class,
+	];
+
+
+	/**
 	 * Alias every contract to its implementation.
 	 *
 	 * @param IRegistrationContext $context Registration context
@@ -58,19 +79,8 @@ final class ContractBindings {
 	 * @spec exclude Composition root wiring, no functional requirement.
 	 */
 	public function register(IRegistrationContext $context): void {
-		$context->registerServiceAlias(ComplianceReportServiceInterface::class, ComplianceReportService::class);
-		$context->registerServiceAlias(ConfigBundleServiceInterface::class, ConfigBundleService::class);
-		$context->registerServiceAlias(ContrastServiceInterface::class, ContrastService::class);
-		$context->registerServiceAlias(DarkPaletteServiceInterface::class, DarkPaletteService::class);
-		$context->registerServiceAlias(DocumentAssetServiceInterface::class, DocumentAssetService::class);
-		$context->registerServiceAlias(GalleryInstallServiceInterface::class, GalleryInstallService::class);
-		$context->registerServiceAlias(GroupThemingServiceInterface::class, GroupThemingService::class);
-		$context->registerServiceAlias(ShippedTokenSetAuditServiceInterface::class, LazyShippedTokenSetAudit::class);
-		$context->registerServiceAlias(ThemeGalleryServiceInterface::class, ThemeGalleryService::class);
-		$context->registerServiceAlias(ThemeVersionRestoreServiceInterface::class, ThemeVersionRestoreService::class);
-		$context->registerServiceAlias(ThemingAuditServiceInterface::class, ThemingAuditService::class);
-		$context->registerServiceAlias(TokenReferenceServiceInterface::class, TokenReferenceService::class);
-		$context->registerServiceAlias(TokenSetLicenceServiceInterface::class, TokenSetLicenceService::class);
-		$context->registerServiceAlias(UpstreamFreshnessServiceInterface::class, UpstreamFreshnessService::class);
+		foreach (self::ALIASES as $interface => $service) {
+			$context->registerServiceAlias($interface, $service);
+		}
 	}//end register()
 }//end class

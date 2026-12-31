@@ -286,6 +286,29 @@ class CustomTokenSetControllerTest extends TestCase {
 	}//end testUploadDtcgReturnsStructuredDiagnosticsAndVersion()
 
 	/**
+	 * A CSS file with two accepted tokens is stored under the slug of its display name and listed.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-admin-uploads-a-valid-css-token-set
+	 *
+	 * @return void
+	 */
+	public function testAValidCssUploadIsStoredUnderTheSlugOfItsNameAndListed(): void {
+		$css = ":root { --nldesign-color-primary: #007bc7; --nldesign-color-primary-text: #ffffff; }";
+		$this->mockUpload(name: 'Gemeente Voorbeeld', filename: 'huisstijl.css', content: $css);
+
+		$response = $this->controller->upload();
+
+		$data = $response->getData();
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: 'custom-gemeente-voorbeeld', actual: $data['id']);
+		$this->assertSame(expected: 2, actual: $data['imported']);
+		$this->assertSame(expected: [], actual: $data['skipped']);
+		$this->assertFileExists(filename: $this->appDir . '/css/tokens/custom-gemeente-voorbeeld.css');
+		$this->assertSame(expected: [], actual: glob($this->appDir . '/css/tokens/*.tmp*') ?: []);
+		$this->assertSame(expected: ['Gemeente Voorbeeld'], actual: array_column($this->service->list(), 'name'));
+	}//end testAValidCssUploadIsStoredUnderTheSlugOfItsNameAndListed()
+
+	/**
 	 * A zero-yield DTCG document (well-formed, but nothing maps) is rejected
 	 * with HTTP 422 carrying the full structured diagnostics.
 	 *
@@ -348,6 +371,9 @@ class CustomTokenSetControllerTest extends TestCase {
 		$data = $response->getData();
 		$errorPaths = array_column($data['errors'], 'reason', 'path');
 		$this->assertSame(expected: 'alias-cycle', actual: ($errorPaths['a.x'] ?? null));
+		$this->assertSame(expected: 1, actual: $data['imported']);
+		$details = array_column($data['errors'], 'detail', 'path');
+		$this->assertSame(expected: 'a.x -> b.y -> a.x', actual: ($details['a.x'] ?? null));
 	}//end testUploadWithAliasCycleStillImportsValidTokenAndReportsError()
 
 	/**
@@ -461,6 +487,55 @@ class CustomTokenSetControllerTest extends TestCase {
 		$this->assertSame(expected: 422, actual: $response->getStatus());
 		$this->assertArrayHasKey(key: 'error', array: $response->getData());
 	}//end testJsonUploadWithCommentMarkerSmugglingIsRejected()
+
+	/**
+	 * Scenario: A dangerous construct that survives normalisation is a hard 422.
+	 * A CSS upload carrying `expression(`, `javascript:` or a raw `<` is refused
+	 * with HTTP 422 naming the property, and neither a CSS file nor a manifest
+	 * entry is written.
+	 *
+	 * @param string $property       The declared property.
+	 * @param string $value          The dangerous value.
+	 * @param bool   $namesProperty  Whether the refusal names the declared property: an accepted name is
+	 *                               refused at a property derived from it, so only a kept name is named.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 *
+	 * @return void
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('dangerousCssDeclarations')]
+	public function testACssUploadWithADangerousValueIsRefusedAndNothingIsWritten(string $property, string $value, bool $namesProperty): void {
+		$this->mockUpload(name: 'Gemeente Voorbeeld', filename: 'huisstijl.css', content: ':root { ' . $property . ': ' . $value . '; }');
+
+		$response = $this->controller->upload();
+
+		$this->assertSame(expected: 422, actual: $response->getStatus());
+		$this->assertStringContainsString(needle: 'forbidden value', haystack: json_encode($response->getData()));
+		if ($namesProperty === true) {
+			$this->assertStringContainsString(needle: $property, haystack: json_encode($response->getData()));
+		}
+
+		$written = glob($this->appDir . '/css/tokens/custom-*');
+		$this->assertSame(expected: [], actual: $written);
+		$this->assertSame(expected: [], actual: $this->service->list());
+	}//end testACssUploadWithADangerousValueIsRefusedAndNothingIsWritten()
+
+	/**
+	 * Dangerous declarations: under a name the converter keeps verbatim and
+	 * under an accepted name.
+	 *
+	 * @return array<string, array{string, string, bool}> The declarations.
+	 */
+	public static function dangerousCssDeclarations(): array {
+		return [
+			'expression() under a kept name' => ['--utrecht-colorPrimary', 'expression(alert(1))', true],
+			'javascript: under a kept name' => ['--utrecht-colorPrimary', 'url(javascript:alert(1))', true],
+			'raw markup under a kept name' => ['--utrecht-colorPrimary', '<script>', true],
+			'expression() under an accepted name' => ['--nldesign-color-primary', 'expression(alert(1))', false],
+			'javascript: under an accepted name' => ['--nldesign-color-primary', 'url(javascript:alert(1))', false],
+			'raw markup under an accepted name' => ['--nldesign-color-primary', '<script>', false],
+		];
+	}//end dangerousCssDeclarations()
 
 	/**
 	 * A legitimate mapped value (no injection characters) is accepted and

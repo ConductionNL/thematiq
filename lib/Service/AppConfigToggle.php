@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -50,7 +50,7 @@ final class AppConfigToggle {
 	 * @spec openspec/specs/theme-gallery/spec.md#requirement-the-gallery-is-opt-in-and-disclosed
 	 */
 	public function isOn(): bool {
-		return $this->config->getAppValue(Application::APP_ID, $this->key, 'no') === 'yes';
+		return $this->config->getAppValue(AppIdentity::APP_ID, $this->key, 'no') === 'yes';
 	}//end isOn()
 
 	/**
@@ -68,6 +68,6 @@ final class AppConfigToggle {
 			$value = 'yes';
 		}
 
-		$this->config->setAppValue(Application::APP_ID, $this->key, $value);
+		$this->config->setAppValue(AppIdentity::APP_ID, $this->key, $value);
 	}//end set()
 }//end class

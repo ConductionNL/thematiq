@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Kernel\Contracts\ComplianceReportServiceInterface;
 use OCP\ServerVersion;
 
@@ -157,7 +157,7 @@ class ComplianceReportService implements ComplianceReportServiceInterface {
 	 * @spec openspec/specs/compliance-evidence/spec.md
 	 */
 	public function generate(): array {
-		$activeTokenSetId = $this->instance->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud');
+		$activeTokenSetId = $this->instance->config->getAppValue(AppIdentity::APP_ID, 'token_set', 'nextcloud');
 		$set = new ReportedTokenSet(id: $activeTokenSetId, meta: $this->resolveTokenSetMeta(tokenSetId: $activeTokenSetId));
 		$layers = $this->layersOf(appPath: $this->instance->appManager->getAppPath('thematiq'), set: $set);
 		$pairs = $this->evaluatedPairs(layers: $layers, tokenSetMeta: $set->meta);

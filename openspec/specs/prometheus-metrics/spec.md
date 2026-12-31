@@ -59,12 +59,14 @@ previous "publicly accessible without CSRF" wording, which incorrectly conflated
 The app MUST expose an info gauge with version labels for identification.
 
 #### Scenario: Info gauge with version labels
+@e2e exclude the labels are PHP string building, not a browser state; PHPUnit tests/Unit/Controller/MetricsControllerTest.php::testInfoGaugeHasVersionLabelsAndHelpAndType asserts the gauge, its value 1 and the three labels
 - GIVEN the metrics endpoint is called
 - WHEN the info metric is generated
 - THEN `nldesign_info` MUST be a gauge with value `1`
 - AND it MUST have labels: `version` (app version from IConfig `installed_version`), `php_version` (PHP_VERSION), `nextcloud_version` (from system config `version`)
 
 #### Scenario: Info gauge format
+@e2e exclude the exact line is a string assertion; PHPUnit tests/Unit/Controller/MetricsControllerTest.php::testInfoGaugeHasVersionLabelsAndHelpAndType asserts the whole line after HELP and TYPE
 - GIVEN the app version is "1.2.3", PHP is "8.2.0", Nextcloud is "29.0.0"
 - WHEN the info metric is output
 - THEN the line MUST be: `nldesign_info{version="1.2.3",php_version="8.2.0",nextcloud_version="29.0.0"} 1`
@@ -72,6 +74,7 @@ The app MUST expose an info gauge with version labels for identification.
 - AND `# TYPE nldesign_info gauge`
 
 #### Scenario: Versions read from correct sources
+@e2e exclude config reads are PHP-level; PHPUnit tests/Unit/Controller/MetricsControllerTest.php::testAppVersionIsReadFromInstalledVersionWithZeroDefault asserts the installed_version key and its 0.0.0 default, and testInfoGaugeHasVersionLabelsAndHelpAndType the system version and PHP_VERSION
 - GIVEN the metrics controller is initialized
 - WHEN version values are collected
 - THEN the app version MUST come from `IConfig::getAppValue('thematiq', 'installed_version', '0.0.0')`
@@ -82,18 +85,21 @@ The app MUST expose an info gauge with version labels for identification.
 The app MUST expose an up gauge indicating overall application health.
 
 #### Scenario: App is healthy
+@e2e exclude the gauge line is a string assertion; PHPUnit tests/Unit/Controller/MetricsControllerTest.php::testUpGaugeIsOneWithHelpAndType
 - GIVEN the metrics endpoint responds successfully
 - WHEN the up metric is generated
 - THEN `nldesign_up` MUST be a gauge with value `1`
 - AND it MUST be preceded by HELP and TYPE lines
 
 #### Scenario: Up gauge always 1 when endpoint responds
+@e2e exclude the gauge line is a string assertion; PHPUnit tests/Unit/Controller/MetricsControllerTest.php::testUpGaugeIsOneWithHelpAndType and testIndexStillReturnsMetricsBody
 - GIVEN the metrics controller is operational
 - WHEN the endpoint is called
 - THEN `nldesign_up 1` MUST always be present
 - AND if the endpoint itself fails to respond, Prometheus will treat the target as down
 
 #### Scenario: Up gauge format
+@e2e exclude the lines are a string assertion; PHPUnit tests/Unit/Controller/MetricsControllerTest.php::testUpGaugeIsOneWithHelpAndType asserts HELP, TYPE and the sample in order
 - GIVEN the metrics are generated
 - THEN the output MUST include:
   - `# HELP nldesign_up Whether the application is up`
@@ -110,6 +116,7 @@ The app MUST expose the total number of available token sets as a gauge.
 - AND N MUST equal the number of entries in the public catalogue (`GET /api/token-sets`), which is built from the same scan
 
 #### Scenario: Token set metric with HELP and TYPE
+@e2e exclude the lines are a string assertion; PHPUnit tests/Unit/Controller/MetricsControllerTest.php::testTokenSetTotalReportsTheServiceCount asserts HELP, TYPE and the count
 - GIVEN the metrics are generated
 - THEN the output MUST include:
   - `# HELP nldesign_token_sets_total Total number of available token sets`
@@ -128,11 +135,13 @@ The app MUST expose the total number of available token sets as a gauge.
 The app MUST expose which token set is currently active as a labeled gauge.
 
 #### Scenario: Active token set reported
+@e2e exclude the labelled line is a string assertion; PHPUnit tests/Unit/Controller/MetricsControllerTest.php::testActiveTokenSetIsReportedByName asserts name="amsterdam" with value 1
 - GIVEN the active token set is "amsterdam"
 - WHEN the active set metric is collected
 - THEN `nldesign_active_token_set{name="amsterdam"}` MUST be a gauge with value `1`
 
 #### Scenario: Active token set with HELP and TYPE
+@e2e exclude the lines are a string assertion; PHPUnit tests/Unit/Controller/MetricsControllerTest.php::testActiveTokenSetIsReportedByName
 - GIVEN the metrics are generated
 - THEN the output MUST include:
   - `# HELP nldesign_active_token_set Currently active token set`
@@ -155,16 +164,19 @@ The app MUST expose which token set is currently active as a labeled gauge.
 The app MUST expose the number of admin-defined custom CSS overrides as a gauge.
 
 #### Scenario: Custom overrides counted
+@e2e exclude the count comes from a service read; PHPUnit tests/Unit/Controller/MetricsControllerTest.php::testCustomOverridesAreCountedAndZeroWhenNone asserts 5 overrides give 5
 - GIVEN the admin has defined 5 custom CSS overrides in `custom-overrides.css`
 - WHEN the override metric is collected via `CustomOverridesService::read()`
 - THEN `nldesign_custom_overrides_total` MUST be a gauge with value `5`
 
 #### Scenario: No custom overrides
+@e2e exclude the count comes from a service read; PHPUnit tests/Unit/Controller/MetricsControllerTest.php::testCustomOverridesAreCountedAndZeroWhenNone asserts an empty read gives 0
 - GIVEN no custom overrides have been defined
 - WHEN the metric is collected
 - THEN `nldesign_custom_overrides_total` MUST be `0`
 
 #### Scenario: Custom overrides with HELP and TYPE
+@e2e exclude the lines are a string assertion; PHPUnit tests/Unit/Controller/MetricsControllerTest.php::testCustomOverridesAreCountedAndZeroWhenNone asserts HELP and TYPE
 - GIVEN the metrics are generated
 - THEN the output MUST include:
   - `# HELP nldesign_custom_overrides_total Total custom CSS overrides`
@@ -237,6 +249,7 @@ The metrics endpoint MUST be resilient to individual metric collection failures 
 The app MUST expose a public health check endpoint at `GET /api/health` for monitoring and load balancers. `OCA\Thematiq\Controller\HealthController` (route `health#index`) MUST run the checks through the OpenRegister AppHost observability engine (ADR-040) by composition: it resolves the engine's `ManifestLoader` and `HealthCheckExecutor` from the container by class-name string at dispatch time, and never extends or imports an OpenRegister class. The checks MUST be declared in `src/manifest.json` using only the OpenRegister-independent primitives (`database`, `filesystem`, `appEnabled`), never `orAvailable`, because thematiq has no OpenRegister dependency. The `appEnabled` check MUST name the app's own id, `thematiq`.
 
 #### Scenario: Health check returns the canonical envelope
+@e2e exclude covered by tests/Unit/Controller/HealthControllerEngineResultTest.php::testAHealthyResultIsTheCanonicalEnvelope (phpunit: the envelope keys and the checks the manifest declares)
 - GIVEN the app configuration is accessible and the database and filesystem are healthy
 - WHEN `GET /index.php/apps/thematiq/api/health` is called
 - THEN the response MUST be JSON with the ADR-006 envelope `{"status", "app", "version", "checks"}`
@@ -276,12 +289,14 @@ The app MUST expose a public health check endpoint at `GET /api/health` for moni
 All metrics MUST strictly comply with the Prometheus text exposition format specification.
 
 #### Scenario: HELP line format
+@e2e exclude the text format is checked on the response string; PHPUnit tests/Unit/Controller/MetricsControllerTest.php::testEveryFamilyHasOneHelpOneTypeAndASample asserts exactly one HELP line per family
 - GIVEN any metric family
 - WHEN the HELP line is output
 - THEN it MUST follow the format: `# HELP <metric_name> <docstring>`
 - AND each metric MUST have exactly one HELP line
 
 #### Scenario: TYPE line format
+@e2e exclude the text format is checked on the response string; PHPUnit tests/Unit/Controller/MetricsControllerTest.php::testEveryFamilyHasOneHelpOneTypeAndASample asserts exactly one TYPE line of a valid type per family
 - GIVEN any metric family
 - WHEN the TYPE line is output
 - THEN it MUST follow the format: `# TYPE <metric_name> <type>`
@@ -311,6 +326,7 @@ The MetricsController MUST receive all required dependencies via constructor inj
 - AND it MUST NOT use `new TokenSetService()` or similar direct instantiation
 
 #### Scenario: Health controller is engine-owned
+@e2e exclude covered by tests/Unit/Controller/HealthControllerEngineResultTest.php::testTheServedChecksAreExactlyTheEnginesChecks (phpunit: the served checks are the engine's, none added or dropped)
 - GIVEN the health endpoint is dispatched with OpenRegister installed
 - THEN the checks MUST be executed by the AppHost `HealthCheckExecutor` from the `observability.health` block of `src/manifest.json`, so the keys of `checks` are exactly the declared check ids
 - AND the status and HTTP code MUST be the ones the engine's `statusCodePolicy` resolved
@@ -327,6 +343,7 @@ and TYPE lines and default to `0` when the app value is unset, and it inherits t
 existing admin-auth posture and error-resilience requirements unchanged.
 
 #### Scenario: Counter format
+@e2e exclude the lines are a string assertion; PHPUnit tests/Unit/Controller/MetricsControllerTest.php::testAuditCounterDefaultsToZero asserts HELP and TYPE, and testAuditCounterReflectsAppValue asserts the value 12
 
 - GIVEN 12 audit entries have been written since installation
 - WHEN an authenticated admin scrapes the metrics endpoint

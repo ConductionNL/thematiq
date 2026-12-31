@@ -429,6 +429,15 @@ describe('La Frankendesk is the lasuite structure in the tricolore palette', () 
 		}
 	})
 
+	it('declares the portal surfaces the spec names (card radius, card body colour, footer)', () => {
+		// The spec scenario "The delta declares the portal surfaces".
+		expect(SET['--frankendesk-card-radius']).toBe('0')
+		expect(SET['--frankendesk-card-body-color'].toLowerCase()).toBe('#666666')
+		expect(SET['--nldesign-color-footer-background'].toLowerCase()).toBe(
+			'#161616',
+		)
+	})
+
 	it('paints a white header and a dark footer in light mode', () => {
 		expect(
 			luminance(rgba(SET['--nldesign-color-header-background'])),

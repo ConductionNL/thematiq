@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -52,7 +52,7 @@ final class AppConfigManifest {
 	 * @spec openspec/specs/custom-fonts/spec.md
 	 */
 	public function read(): array {
-		$raw = $this->config->getAppValue(Application::APP_ID, $this->key, '{}');
+		$raw = $this->config->getAppValue(AppIdentity::APP_ID, $this->key, '{}');
 		$decoded = json_decode($raw, true);
 
 		if (is_array($decoded) === false) {
@@ -73,7 +73,7 @@ final class AppConfigManifest {
 	 */
 	public function save(array $manifest): void {
 		$this->config->setAppValue(
-			Application::APP_ID,
+			AppIdentity::APP_ID,
 			$this->key,
 			json_encode($manifest, JSON_UNESCAPED_SLASHES)
 		);
@@ -89,7 +89,7 @@ final class AppConfigManifest {
 	 * @spec openspec/specs/custom-fonts/spec.md
 	 */
 	public function value(string $default): string {
-		return $this->config->getAppValue(Application::APP_ID, $this->key, $default);
+		return $this->config->getAppValue(AppIdentity::APP_ID, $this->key, $default);
 	}//end value()
 
 	/**
@@ -102,7 +102,7 @@ final class AppConfigManifest {
 	 * @spec openspec/specs/custom-fonts/spec.md
 	 */
 	public function setValue(string $value): void {
-		$this->config->setAppValue(Application::APP_ID, $this->key, $value);
+		$this->config->setAppValue(AppIdentity::APP_ID, $this->key, $value);
 	}//end setValue()
 
 	/**

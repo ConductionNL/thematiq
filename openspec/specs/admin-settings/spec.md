@@ -38,13 +38,14 @@ The settings form MUST return a `TemplateResponse` with all required parameters 
 @e2e exclude no UI: the TemplateResponse name and the parameters and defaults it hands the template are server internals, not page state.
 
 #### Scenario: Settings panel loads template with all parameters
+@e2e exclude the form is a PHP method answering a template response; PHPUnit tests/Unit/Settings/AdminPanelTemplateTest.php::testTheFormIsTheAdminTemplateWithItsParameters asserts the settings/admin template and the tokenSets, currentTokenSet, hideSlogan and showMenuLabels parameters
 - GIVEN the admin opens the NL Design settings panel
 - WHEN `Admin::getForm()` is called
 - THEN it MUST return a `TemplateResponse` for `settings/admin`
 - AND the template parameters MUST include `tokenSets` (array of all available token sets from `TokenSetService::getAvailableTokenSets()`)
 - AND the template parameters MUST include `currentTokenSet` (string, current active token set id, default `'nextcloud'`)
 - AND the template parameters MUST include `hideSlogan` (boolean, from IConfig `hide_slogan` compared with `=== '1'`)
-- AND the template parameters MUST include `topBarTitles` (boolean, the administrator's effective `menu.topBarTitles`)
+- AND the template parameters MUST include `showMenuLabels` (boolean, the administrator's effective `menu.topBarTitles`)
 
 #### Scenario: Token sets include design system metadata
 - GIVEN `Admin::getForm()` retrieves token sets
@@ -53,11 +54,12 @@ The settings form MUST return a `TemplateResponse` with all required parameters 
 - AND token sets with theming metadata MUST include the `theming` object
 
 #### Scenario: Default values for fresh installation
+@e2e exclude a fresh install cannot be recreated on the shared e2e instance; PHPUnit tests/Unit/Settings/AdminPanelTemplateTest.php::testAFreshInstallStartsOnNextcloudWithBothSwitchesOff
 - GIVEN nldesign is freshly installed with no configuration
 - WHEN `Admin::getForm()` is called
 - THEN `currentTokenSet` MUST be `'nextcloud'`
 - AND `hideSlogan` MUST be `false`
-- AND `topBarTitles` MUST be `false`
+- AND `showMenuLabels` MUST be `false`
 
 ### Requirement: Token Set Selector Dropdown
 The settings panel MUST provide a searchable dropdown for selecting the active design token set from the SELECTABLE sets — the fully functional brands, plus the sets an instance is already using. See the token-sets spec, "Only Fully Functional Brands Are Selectable": the catalogue is unchanged and still holds every shipped set, but a brand that does not declare the vocabulary the design system reads is not offered for selection.
@@ -225,12 +227,14 @@ initial-state key. `js/admin.js` MUST update the link's href when the token set 
 a set of another design system. The section heading MUST read "Thematiq", not a design system name.
 
 #### Scenario: The link opens the docs of the active design system
+@e2e exclude the link target is computed by the form; PHPUnit tests/Unit/Settings/AdminInitialStateTest.php::testTheDocumentationLinkFollowsTheDesignSystem asserts lasuite gives the cunningham docs and nldesign gives nldesignsystem.nl
 - GIVEN the active token set belongs to the `lasuite` design system
 - WHEN the settings panel renders
 - THEN the Documentation link MUST point at `https://github.com/suitenumerique/cunningham`
 - AND a token set of the `nldesign` design system MUST get `https://nldesignsystem.nl`
 
 #### Scenario: The link follows the dropdown
+@e2e exclude the dropdown is a control of the admin script in jsdom; vitest tests/vitest/admin-doc-link.spec.js::follows the dropdown to the docs of the picked design system
 - GIVEN the settings panel shows an `nldesign` token set
 - WHEN the admin picks a token set of the `lasuite` design system in the dropdown
 - THEN the Documentation link's href MUST change to the lasuite documentation without a reload
@@ -263,6 +267,7 @@ The admin settings MUST be implemented using vanilla PHP templates and vanilla J
 - AND localized strings MUST use `p($l->t(...))` for safe output
 
 #### Scenario: No build step required
+@e2e exclude a source invariant of the template; PHPUnit tests/Unit/Settings/AdminPanelTemplateTest.php::testTheTemplateIsPlainPhpWithNoVueMountPoint asserts the vanilla admin script and style and no Vue mount point or webpack
 - GIVEN a developer modifies the admin template or JavaScript
 - WHEN they want to test the changes
 - THEN the changes MUST take effect immediately without running any build command
@@ -292,6 +297,7 @@ All settings endpoints and the settings panel MUST be restricted to administrato
 The settings panel MUST include a mount point for the token editor that allows customizing individual Nextcloud CSS tokens.
 
 #### Scenario: Token editor mount point rendered
+@e2e exclude the mount point is in the template source; PHPUnit tests/Unit/Settings/AdminPanelTemplateTest.php::testTheTokenEditorMountPointCarriesALoadingLine asserts the div and its localized loading line
 - GIVEN the settings panel is loaded
 - WHEN the template renders
 - THEN a `<div id="nldesign-token-editor">` element MUST be present
@@ -599,6 +605,7 @@ a component to set it.
 - THEN it MUST be written through the overrides endpoint exactly as before this change
 
 #### Scenario: The full list is one click away
+@e2e exclude covered by tests/vitest/playgroundInstrument.spec.js::lists only the chosen component tokens, names what each paints, and returns to the full list (vitest, seen failing with the tab's panel left hidden)
 - GIVEN a component selected in the instrument
 - WHEN the admin returns to the full view
 - THEN every token of the open tab MUST be listed again, unchanged
@@ -683,6 +690,7 @@ demo data (names, counts, dates) MAY differ.
 - THEN the Lettering and dark variant tab MUST be selected and the Fonts panel open
 
 #### Scenario: The page against its board
+@e2e exclude a board pairing is a visual measure, not a DOM assertion: measured by compdiff with the TqTheming row and the one row per tab of tests/compdiff/admin-boards.tsv against its design-system board
 - GIVEN an administrator on `/settings/admin/theming`
 - WHEN compdiff measures each tab against its board
 - THEN every board component MUST pair with a live component
@@ -704,6 +712,7 @@ TqAddToken, TqDeprecateToken, TqRestoreVersion). Each dialog MUST be a file of i
 close on Escape and give focus back to the control that opened it.
 
 #### Scenario: Applying another set
+@e2e exclude a board pairing is a visual measure, not a DOM assertion: measured by compdiff with the TqApplyTokenSet row of tests/compdiff/admin-boards.tsv against its design-system board
 - GIVEN an administrator on the Theming page
 - WHEN they choose another set and apply it
 - THEN the dialog of TqApplyTokenSet MUST open
@@ -718,6 +727,7 @@ TqEnvironmentMarker and TqPreviewSession. A board element whose feature thematiq
 MUST be left out and named in the task of its board.
 
 #### Scenario: The token set page
+@e2e exclude a board pairing is a visual measure, not a DOM assertion: measured by compdiff with the TqTokenSet row of tests/compdiff/admin-boards.tsv against its design-system board
 - GIVEN an administrator on the Theming page
 - WHEN they open the Zuiddrecht set
 - THEN the page MUST be drawn as TqTokenSet
@@ -886,6 +896,7 @@ changed, and show each token's value and reset button without the source column 
 - THEN the next group MUST open and take the focus
 
 #### Scenario: The panels pair with their boards
+@e2e exclude a board pairing is a visual measure, not a DOM assertion: measured by compdiff with the TqComponents and TqOwnComponent rows of tests/compdiff/admin-boards.tsv against its design-system board
 - GIVEN the seeded instance of tests/compdiff/seed.sh
 - WHEN compdiff measures the three rows of tests/compdiff/admin-boards.tsv
 - THEN every component of each board MUST pair with the panel, except the drawing of an own
@@ -908,6 +919,7 @@ locked under a note that points to the switch; turning the switch off MUST unloc
 reload. The card's intro MUST NOT name a count its facts do not match.
 
 #### Scenario: The tab opens on the cards
+@e2e exclude a board pairing is a visual measure, not a DOM assertion: measured by compdiff with the TqAdminNameColourLogo row of tests/compdiff/admin-boards.tsv against its design-system board
 - GIVEN the seeded instance of tests/compdiff/seed.sh
 - WHEN compdiff measures the TqAdminNameColourLogo row of tests/compdiff/admin-boards.tsv
 - THEN Name and links and Colours and images MUST pair with their board with no flag
@@ -951,6 +963,7 @@ pairs measured, how many meet AA and AAA, when it was measured, the Markdown and
 Open report.
 
 #### Scenario: The tab opens on the four cards
+@e2e exclude a board pairing is a visual measure, not a DOM assertion: measured by compdiff with the TqAdminFonts row of tests/compdiff/admin-boards.tsv against its design-system board
 - GIVEN the seeded instance of tests/compdiff/seed.sh
 - WHEN compdiff measures the TqAdminFonts row of tests/compdiff/admin-boards.tsv
 - THEN every card MUST pair with its board with no flag
@@ -974,6 +987,7 @@ that runs no script. An SVG with script or other active content, a file of anoth
 be refused with the reason.
 
 #### Scenario: The card pairs with its board
+@e2e exclude a board pairing is a visual measure, not a DOM assertion: measured by compdiff with the TqAdminNameColourLogo row of tests/compdiff/admin-boards.tsv against its design-system board
 - GIVEN the seeded instance of tests/compdiff/seed.sh
 - WHEN compdiff measures the TqAdminNameColourLogo row of tests/compdiff/admin-boards.tsv
 - THEN the card Dark version of the logo MUST pair with its board
