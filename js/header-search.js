@@ -611,7 +611,12 @@
 			role: 'status',
 			'aria-live': 'polite',
 		})
-		var results = make('div', { class: 'thematiq-header-search__results' })
+		var results = make('div', {
+			class: 'thematiq-header-search__results',
+			id: MOUNT_ID + '-results',
+			role: 'listbox',
+			'aria-label': t('thematiq', 'Search results'),
+		})
 		panel.appendChild(status)
 		panel.appendChild(results)
 		var area = resultsArea(results, status, state.askAvailable === true)
@@ -622,6 +627,63 @@
 		wrapper.appendChild(input)
 		wrapper.appendChild(panel)
 		nativeSearch.parentNode.insertBefore(wrapper, nativeSearch)
+
+		var active = -1
+		var optionCount = 0
+
+		function options() {
+			return Array.prototype.slice.call(
+				results.querySelectorAll('.thematiq-header-search__link'),
+			)
+		}
+
+		function activate(index) {
+			var rows = options()
+			rows.forEach(function (row, at) {
+				if (row.id === '') {
+					row.id = MOUNT_ID + '-option-' + (++optionCount)
+				}
+				row.setAttribute('role', 'option')
+				row.setAttribute('aria-selected', at === index ? 'true' : 'false')
+			})
+			active = rows.length === 0 ? -1 : index
+			if (active === -1) {
+				input.removeAttribute('aria-activedescendant')
+				return
+			}
+			input.setAttribute('aria-activedescendant', rows[active].id)
+			if (typeof rows[active].scrollIntoView === 'function') {
+				rows[active].scrollIntoView({ block: 'nearest' })
+			}
+		}
+
+		input.addEventListener('keydown', function (event) {
+			var rows = options()
+			if (panel.hasAttribute('hidden') || rows.length === 0) {
+				return
+			}
+			var next = null
+			if (event.key === 'ArrowDown') {
+				next = active + 1 >= rows.length ? 0 : active + 1
+			} else if (event.key === 'ArrowUp') {
+				next = active - 1 < 0 ? rows.length - 1 : active - 1
+			} else if (event.key === 'Home' && active !== -1) {
+				next = 0
+			} else if (event.key === 'End' && active !== -1) {
+				next = rows.length - 1
+			} else if (event.key === 'Enter' && active !== -1) {
+				event.preventDefault()
+				rows[active].click()
+				return
+			}
+			if (next !== null) {
+				event.preventDefault()
+				activate(next)
+			}
+		})
+		input.addEventListener('input', function () {
+			activate(-1)
+		})
 
 		function open() {
 			panel.removeAttribute('hidden')

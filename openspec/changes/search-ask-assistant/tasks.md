@@ -55,7 +55,7 @@ Each group is one story, in build order. Screens of Gina's boards are in `screen
 - [ ] 8.3 PHPUnit and vitest
 
 ## 9. Keyboard and screen reader
-- [ ] 9.1 Listbox rows across groups, ArrowUp/Down, Home/End, Enter, `aria-activedescendant`
+- [x] 9.1 Listbox rows across groups, ArrowUp/Down, Home/End, Enter, `aria-activedescendant`
 - [ ] 9.2 One polite live region for counts and answers
 - [ ] 9.3 Panel contrast pairs in the token set audit for every shipped set
 - [ ] 9.4 axe check in Playwright on the open panel in both modes
