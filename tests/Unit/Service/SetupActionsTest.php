@@ -176,6 +176,15 @@ class SetupActionsTest extends TestCase {
 	/**
 	 * A full apply writes every part through its own path, then completes.
 	 *
+	 * The set becomes the active one, the slogan flag and the menu defaults are stored, and a set
+	 * that draws no workplace top bar gets one when the menu is on. What a visitor or a user who is
+	 * not an administrator then sees is the rendering the hide-slogan and apps-menu specs prove.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-an-open-set-is-applied
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-the-slogan-is-hidden-on-the-login-page
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-the-menu-defaults-reach-everyone
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-turning-the-menu-on-brings-the-workplace-top-bar
+	 *
 	 * @return void
 	 */
 	public function testApplyWritesEveryPartThenCompletes(): void {
@@ -320,6 +329,8 @@ class SetupActionsTest extends TestCase {
 
 	/**
 	 * An unconfirmed restricted set is refused without the confirmation, and confirmed then applied with it.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-a-restricted-set-needs-the-statement
 	 *
 	 * @return void
 	 */
