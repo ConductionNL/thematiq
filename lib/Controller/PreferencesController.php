@@ -28,7 +28,7 @@ use OCP\IUserSession;
 
 /**
  * The nextcloud-vue preference contract (`GET` / `PUT /api/preferences/{key}`, answering `{value}`)
- * for the two keys of the apps menu tour. The routes take no user id: a person reads and writes only
+ * for the two keys of the apps menu tour and the search panel's `search_recent` list. The routes take no user id: a person reads and writes only
  * their own values. Any other key answers 404.
  *
  * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-finishing-or-closing-records-the-seen-version-req-tqwt-004

@@ -33,7 +33,7 @@ Each group is one story, in build order. Screens of Gina's boards are in `screen
 - [ ] 4.5 vitest with stubbed OCS answers; Playwright on :8080 with real providers
 
 ## 5. Recent items
-- [ ] 5.1 Preference key `search_recent` in the preferences contract (JSON, at most 8, fields as specified)
+- [x] 5.1 Preference key `search_recent` in the preferences contract (JSON, at most 8, fields as specified)
 - [ ] 5.2 Record opened results; Recent list, Remove, Clear
 - [ ] 5.3 PHPUnit for the key (own user only); vitest for the list
 
