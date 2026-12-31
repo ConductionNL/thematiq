@@ -221,6 +221,10 @@ class OverridesControllerValidationTest extends TestCase {
 		$this->assertSame(expected: 2, actual: $response->getData()['written']);
 		$this->assertSame(
 			expected: ['--color-primary' => '#112233', '--color-primary-element' => '#445566'],
+			actual: $response->getData()['tokens']
+		);
+		$this->assertSame(
+			expected: ['--color-primary' => '#112233', '--color-primary-element' => '#445566'],
 			actual: $this->overridesService->read()
 		);
 	}//end testValidSaveReportsAndAuditsWhatWasWritten()
