@@ -37,6 +37,7 @@ comparison.
 - AND no notice MUST be stored for installed sets whose upstream paths did not change
 
 #### Scenario: Job never applies anything
+@e2e exclude a scheduled job with no page of its own; PHPUnit tests/Unit/Service/UpstreamFreshnessServiceTest.php::testRunningTheCheckAnyNumberOfTimesChangesNeitherTheTokenFilesNorTheActiveSet, which runs the check three times and asserts the token files (content and mtime) and the active token set are unchanged
 
 - GIVEN a stored notice for `utrecht`
 - WHEN the job runs any number of times
