@@ -68,7 +68,7 @@ headers plus the cached ETag).
 - AND no notice state MUST be created
 
 #### Scenario: Admin enables the check knowingly
-@e2e exclude a settings block whose label and persisted flag are proven below the page; vitest tests/vitest/outboundHostsNamed.spec.js::names api.github.com in the upstream updates block and says it is off by default (the label), PHPUnit tests/Unit/Controller/SettingsControllerUpstreamFreshnessTest.php::testToggleEnabledPersists (the POST persists the flag) and tests/Unit/Service/UpstreamFreshnessServiceTest.php::testDisabledPerformsZeroHttpCalls (the job reads the flag, so it takes effect on the next run)
+@e2e exclude the label and the toggle are template markup and the flag is a PHP-level setting; PHPUnit tests/Unit/Templates/AdminUpstreamFreshnessToggleTest.php::testTheLabelNamesTheDailyRequestAndTheHost asserts the label states the daily request and api.github.com, ::testTheToggleShipsUncheckedAndTiedToItsHint that it starts off, tests/Unit/Controller/SettingsControllerUpstreamFreshnessTest.php::testToggleEnabledPersists that the POST persists the flag, and tests/Unit/Service/UpstreamFreshnessServiceTest.php::testDisabledPerformsZeroHttpCalls that the job reads the flag, so it takes effect on the next run; vitest tests/vitest/outboundHostsNamed.spec.js::names api.github.com in the upstream updates block and says it is off by default
 
 - GIVEN an admin opens the nldesign settings panel
 - WHEN they read the "Upstream token updates" block

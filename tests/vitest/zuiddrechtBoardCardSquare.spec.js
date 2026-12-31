@@ -9,6 +9,8 @@
  * announcement category chip is round as board LpToday draws it.
  *
  * @spec openspec/specs/zuiddrecht-token-set/spec.md
+ * @spec openspec/specs/zuiddrecht-token-set/spec.md#scenario-a-card-in-the-board-look
+ * @spec openspec/specs/zuiddrecht-token-set/spec.md#scenario-pills-stay-round
  */
 
 import fs from 'node:fs'
