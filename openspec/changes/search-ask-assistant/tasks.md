@@ -22,7 +22,7 @@ Each group is one story, in build order. Screens of Gina's boards are in `screen
 - [x] 3.2 Panel open on focus, close on Escape and outside click, tablist, hint, Esc chip, width rules, narrow screens
 - [x] 3.3 Ctrl+K and Ctrl+F with Nextcloud's guards
 - [x] 3.4 Show Nextcloud's field again when mounting fails
-- [ ] 3.5 `css/header-search.css` on `--thematiq-search-*` tokens with Nextcloud defaults; the `zuiddrecht` set's accent
+- [x] 3.5 `css/header-search.css` on `--thematiq-search-*` tokens with Nextcloud defaults; the `zuiddrecht` set's accent
 - [ ] 3.6 vitest and one Playwright check (panel on, off, failing)
 
 ## 4. Search mode: grouped results

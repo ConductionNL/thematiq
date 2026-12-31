@@ -20,6 +20,8 @@
 	--thematiq-search-muted: var(--color-text-maxcontrast);
 	--thematiq-search-accent: var(--color-primary-element);
 	--thematiq-search-accent-text: var(--color-primary-element-text);
+	--thematiq-search-ask-accent: var(--thematiq-search-accent);
+	--thematiq-search-ask-accent-text: var(--thematiq-search-accent-text);
 	--thematiq-search-radius: var(--border-radius-element, 8px);
 }
 
@@ -93,6 +95,11 @@
 .thematiq-header-search__tab[aria-selected="true"] {
 	color: var(--thematiq-search-accent-text);
 	background: var(--thematiq-search-accent);
+}
+
+.thematiq-header-search__tab--ask[aria-selected="true"] {
+	color: var(--thematiq-search-ask-accent-text);
+	background: var(--thematiq-search-ask-accent);
 }
 
 .thematiq-header-search__esc {
@@ -197,7 +204,7 @@
 
 .thematiq-header-search__ask-row {
 	margin: 12px 0 0;
-	color: var(--thematiq-search-accent);
+	color: var(--thematiq-search-ask-accent);
 }
 
 .thematiq-header-search__skeleton {

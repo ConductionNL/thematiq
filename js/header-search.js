@@ -595,7 +595,7 @@
 					{
 						type: 'button',
 						role: 'tab',
-						class: 'thematiq-header-search__tab',
+						class: 'thematiq-header-search__tab thematiq-header-search__tab--ask',
 						'aria-selected': 'false',
 					},
 					t('thematiq', 'Ask AI'),
