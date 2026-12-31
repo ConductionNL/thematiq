@@ -90,7 +90,7 @@ When the feature is enabled, the login page footer containing the slogan MUST be
 - AND all three selectors MUST apply the same `display: none !important` and `visibility: hidden !important`
 
 #### Scenario: Slogan visible when feature disabled
-@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsAbsentWhenDisabled (phpunit), seen failing with the stylesheet loaded whatever the setting
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsAbsentWhenDisabled (phpunit), seen failing with the stylesheet loaded whatever the setting; also vitest tests/vitest/hideSloganScope.spec.js::leaves the slogan footer shown when the stylesheet is not loaded
 - GIVEN the hide-slogan CSS is NOT loaded
 - WHEN the login page renders
 - THEN the `footer.guest-box` element MUST display normally
@@ -191,7 +191,7 @@ The hide slogan CSS MUST use both `display: none` and `visibility: hidden` to en
 - AND both properties MUST use `!important` to override any Nextcloud core styles or third-party theme styles
 
 #### Scenario: Accessibility tree impact
-@e2e exclude covered by tests/vitest/hideSloganCss.spec.js::hides the slogan footer on the login page and leaves the login box shown (vitest), seen failing with display: block in place of display: none
+@e2e exclude covered by tests/vitest/hideSloganCss.spec.js::hides the slogan footer on the login page and leaves the login box shown (vitest), seen failing with display: block in place of display: none; also vitest tests/vitest/hideSloganScope.spec.js::takes the slogan out of the layout, so no screen reader reaches it, and keeps the form asserts display none on the footer and its text, with the form still in the layout
 - GIVEN the slogan footer is hidden with `display: none`
 - WHEN a screen reader traverses the login page
 - THEN the slogan text MUST NOT be announced
@@ -230,6 +230,7 @@ The hide slogan checkbox in the admin settings MUST reflect and control the curr
 The hide slogan feature MUST support Dutch government branding requirements for clean login pages.
 
 #### Scenario: Rijkshuisstijl login page compliance
+@e2e exclude the rijkshuisstijl sheets and the stylesheet are applied to a jsdom login page, not a rendered one; vitest tests/vitest/hideSloganScope.spec.js::hides the slogan footer with the rijkshuisstijl set active and leaves nothing of it to show
 - GIVEN the rijkshuisstijl token set is active
 - AND the hide slogan feature is enabled
 - WHEN the login page renders
@@ -238,6 +239,7 @@ The hide slogan feature MUST support Dutch government branding requirements for 
 - AND the clean appearance MUST align with Rijkshuisstijl guidelines
 
 #### Scenario: Municipality login page compliance
+@e2e exclude the amsterdam sheets and the stylesheet are applied to a jsdom login page, not a rendered one; vitest tests/vitest/hideSloganScope.spec.js::hides the slogan footer with the amsterdam set active and leaves nothing of it to show
 - GIVEN a gemeente token set (e.g., amsterdam) is active
 - AND the hide slogan feature is enabled
 - WHEN the login page renders
@@ -245,7 +247,7 @@ The hide slogan feature MUST support Dutch government branding requirements for 
 - AND the Nextcloud slogan MUST NOT distract from the government branding
 
 #### Scenario: Feature works with all token sets
-@e2e exclude the rules are read from css/hide-slogan.css and a jsdom page, not a rendered login page; vitest tests/vitest/hideSloganIndependence.spec.js::hides the footer whichever token set sheet is also on the page (every sheet under css/token-overrides), and reads no variable
+@e2e exclude a browser run per token set would repeat what the stylesheets say; vitest tests/vitest/hideSloganScope.spec.js::scopes its rules to the footer alone, with no token set in a selector and ::is not undone by any token set: no set stylesheet sets the display of the slogan footer, which reads every token set stylesheet; also its rules are read from css/hide-slogan.css and a jsdom page, not a rendered login page; vitest tests/vitest/hideSloganIndependence.spec.js::hides the footer whichever token set sheet is also on the page (every sheet under css/token-overrides), and reads no variable
 - GIVEN any token set is active (including stock Nextcloud)
 - WHEN the hide slogan feature is enabled
 - THEN the slogan MUST be hidden regardless of which token set is selected
@@ -255,12 +257,14 @@ The hide slogan feature MUST support Dutch government branding requirements for 
 The hide slogan setting takes effect at boot time (CSS injection), so changes MUST take effect on the next page load.
 
 #### Scenario: Setting change not immediate
+@e2e exclude the admin page is mounted in jsdom with a stubbed request; vitest tests/vitest/adminSloganSave.spec.js::adds no stylesheet to the page that saves it asserts the page gains no hide-slogan stylesheet after the save, and the stylesheet is linked at boot (PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsLoadedWhenEnabled)
 - GIVEN the admin enables hide slogan in the settings panel
 - WHEN the API call succeeds
 - THEN the current page MUST NOT immediately hide the slogan on the login page
 - AND the CSS MUST be injected on the next full page load via `Application::boot()`
 
 #### Scenario: Admin sees effect by navigating to login page
+@e2e exclude the login page is a jsdom fixture with the stylesheet applied, as a fresh load would carry it; vitest tests/vitest/hideSloganScope.spec.js::hides the slogan on a login page that loads with the stylesheet, and PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsLoadedWhenEnabled asserts the stylesheet is linked when the setting is on
 - GIVEN the admin has enabled the hide slogan setting
 - WHEN the admin opens the login page in a new tab or incognito window
 - THEN the slogan MUST be hidden
