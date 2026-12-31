@@ -110,6 +110,7 @@ describe('diffLayers', () => {
 		expect(diff.removed).toHaveLength(amsterdam.length)
 	})
 
+	// @spec openspec/specs/css-architecture/spec.md#scenario-leaving-and-returning-to-stock
 	it('treats leaving stock Nextcloud as adding everything', () => {
 		const diff = diffLayers([], zwolle)
 		expect(diff.removed).toEqual([])

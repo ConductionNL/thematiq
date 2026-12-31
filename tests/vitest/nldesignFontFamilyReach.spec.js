@@ -43,6 +43,7 @@ function fontDeclarations(rel) {
 }
 
 describe('the NL Design font family reach', () => {
+	// @spec openspec/specs/css-architecture/spec.md#scenario-font-family-forced-on-all-elements
 	it('sets the font on the body and the app containers in Layer 5', () => {
 		const body = fontDeclarations(`${SYSTEM}/theme.css`).find(
 			(d) => d.value === FONT && d.selectors.includes('body'),

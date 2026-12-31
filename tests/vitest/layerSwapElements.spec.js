@@ -69,6 +69,7 @@ describe('the layer DOM helpers', () => {
 		)
 	})
 
+	// @spec openspec/specs/css-architecture/spec.md#scenario-leaving-and-returning-to-stock
 	it('anchors a new run before the admin layers, else before core theming, else nowhere', () => {
 		document.head.innerHTML =
 			link('/apps/theming/theme/default.css', ' class="theme"')

@@ -121,6 +121,7 @@ class ShippedSiblingSetsTest extends TestCase {
 	 * The cunningham entry pins the blue base and has no logo.
 	 *
 	 * @return void
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-cunningham-blue-base-design-system-resolves
 	 */
 	public function testTheCunninghamEntryPinsTheBlueBaseAndHasNoLogo(): void {
 		$entry = $this->entry(id: 'cunningham');
