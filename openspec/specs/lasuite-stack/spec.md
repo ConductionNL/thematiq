@@ -301,18 +301,21 @@ fixed pixel value. The `cunningham` sibling and every other design system SHALL 
 Nextcloud header height.
 
 #### Scenario: On Nextcloud 35 the lasuite header row is 64px tall
+@e2e tests/e2e/spec-coverage/lasuite-shell-geometry.spec.ts
 
 - **GIVEN** the `lasuite` token set is active on a Nextcloud 35 server
 - **WHEN** an admin opens any page
 - **THEN** `#header` renders 64px tall
 
 #### Scenario: The content starts directly under the taller header
+@e2e tests/e2e/spec-coverage/lasuite-shell-geometry.spec.ts
 
 - **GIVEN** the `lasuite` token set is active on a Nextcloud 35 server
 - **WHEN** an admin opens the Files app
 - **THEN** the top edge of `#content-vue` equals the bottom edge of `#header`, with no gap and no overlap
 
 #### Scenario: The search field stays centred in the header
+@e2e tests/e2e/spec-coverage/lasuite-shell-geometry.spec.ts
 
 - **GIVEN** the `lasuite` token set is active
 - **WHEN** an admin opens a page that shows the unified search field
@@ -320,12 +323,14 @@ Nextcloud header height.
 - **AND** the search field renders 34px tall, its 1px borders included
 
 #### Scenario: The app navigation keeps La Suite Docs' 300px width
+@e2e tests/e2e/spec-coverage/lasuite-shell-geometry.spec.ts
 
 - **GIVEN** the `lasuite` token set is active
 - **WHEN** an admin opens the Files app at a desktop viewport
 - **THEN** the app navigation renders 300px wide
 
 #### Scenario: The Cunningham sibling keeps the stock header height
+@e2e tests/e2e/spec-coverage/lasuite-shell-geometry.spec.ts
 
 - **GIVEN** the `cunningham` token set is active
 - **WHEN** an admin opens any page
@@ -342,6 +347,7 @@ not listed SHALL load none of them, so a new Nextcloud release falls back to sto
 instead of overrides written for different markup.
 
 #### Scenario: The shell layer loads exactly on the Nextcloud majors it lists
+@e2e tests/e2e/spec-coverage/lasuite-shell-geometry.spec.ts
 
 - **GIVEN** the `lasuite` token set is active
 - **WHEN** an admin opens any page
