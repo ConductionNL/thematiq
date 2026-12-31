@@ -135,6 +135,38 @@ export const LoginText = {
 }
 
 /**
+ * The level of a notice: an unknown level is `info`.
+ *
+ * @param {string} level The level as set.
+ * @return {string} `info`, `warning` or `error`.
+ */
+function noticeLevel(level) {
+	return ['info', 'warning', 'error'].includes(level) ? level : 'info'
+}
+
+/**
+ * The banner of a notice.
+ *
+ * @param {string} level The level.
+ * @param {string} title The title.
+ * @param {string} text The text.
+ * @return {object} The vnode.
+ */
+function noticeNode(level, title, text) {
+	return h(
+		'section',
+		{
+			class: [WIDGET, WIDGET + '--notice', WIDGET + '--' + level],
+			role: level === 'error' ? 'alert' : 'status',
+		},
+		[
+			textNode('strong', WIDGET + '__title', title),
+			textNode('p', WIDGET + '__text', text),
+		],
+	)
+}
+
+/**
  * A notice or outage banner: `level` (`info`, `warning`, `error`), `text` and an optional `title`.
  */
 export const LoginNotice = {
@@ -149,21 +181,36 @@ export const LoginNotice = {
 		if (textOf(this.text) === '') {
 			return null
 		}
-		const level = ['info', 'warning', 'error'].includes(this.level)
-			? this.level
-			: 'info'
-		return h(
-			'section',
-			{
-				class: [WIDGET, WIDGET + '--notice', WIDGET + '--' + level],
-				role: level === 'error' ? 'alert' : 'status',
-			},
-			[
-				textNode('strong', WIDGET + '__title', this.title),
-				textNode('p', WIDGET + '__text', this.text),
-			],
-		)
+		return noticeNode(noticeLevel(this.level), this.title, this.text)
 	},
+}
+
+/**
+ * The links that have a label and an address that may be linked.
+ *
+ * @param {Array<object>} links The links as set.
+ * @return {Array<object>} The usable links.
+ */
+function usableLinks(links) {
+	return links.filter(
+		(link) => link && textOf(link.label) !== '' && isLink(link.url),
+	)
+}
+
+/**
+ * The list of links.
+ *
+ * @param {Array<object>} links The usable links.
+ * @return {object} The vnode.
+ */
+function linksList(links) {
+	return h(
+		'ul',
+		{ class: WIDGET + '__links' },
+		links.map((link) =>
+			h('li', [h('a', linkAttrs(link.url), textOf(link.label))]),
+		),
+	)
 }
 
 /**
@@ -177,21 +224,10 @@ export const LoginLinks = {
 		links: { type: Array, default: () => [] },
 	},
 	render() {
-		const links = this.links.filter(
-			(link) => link && textOf(link.label) !== '' && isLink(link.url),
-		)
-		if (links.length === 0) {
-			return null
-		}
-		return card('links', this.title, [
-			h(
-				'ul',
-				{ class: WIDGET + '__links' },
-				links.map((link) =>
-					h('li', [h('a', linkAttrs(link.url), textOf(link.label))]),
-				),
-			),
-		])
+		const links = usableLinks(this.links)
+		return links.length === 0
+			? null
+			: card('links', this.title, [linksList(links)])
 	},
 }
 
