@@ -103,6 +103,7 @@ describe('Show titles in the top bar on the admin page', () => {
 	})
 
 	// @spec openspec/specs/admin-settings/spec.md#scenario-checkbox-change-triggers-api-call-show-menu-labels-checkbox
+	// @spec openspec/specs/menu-labels/spec.md#scenario-checkbox-change-triggers-save
 	it('saves topBarTitles alone for everyone through the menu defaults on Save and says Saved', async () => {
 		const fetch = vi.fn(() => Promise.resolve({ ok: true }))
 		vi.stubGlobal('fetch', fetch)
