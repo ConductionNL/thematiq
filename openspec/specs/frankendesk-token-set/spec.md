@@ -911,6 +911,7 @@ The frankendesk set MUST draw the board-look detail page's side column 360px wid
 the set's ink colour.
 
 #### Scenario: The Termijn card on a case
+@e2e exclude covered in part by tests/vitest/frankendeskWorkplace.spec.js::draws the side column 360px wide and ::draws the side card titles in the ink, and the ink is #161616 in the light scope (vitest on the override file: the rule's values are asserted, not their `!important` flags, and not the rendered page)
 - GIVEN the frankendesk set and a Dossiq case page with a side column
 - WHEN the page renders
 - THEN the side column is 360px wide
@@ -922,6 +923,7 @@ the link blue and an open step in the line grey, with no gap between steps and 1
 step name in 14px weight 500, in the ink for done and current steps and the muted grey for open ones.
 
 #### Scenario: A case at its second step
+@e2e exclude covered in part by tests/vitest/frankendeskWorkplace.spec.js::draws the stage bars 6px, square and gapless: done green, current the link blue, open the line grey and ::draws step names 14px 500, in the ink for done and current steps and the muted grey for open ones (vitest on the override file: the bar tokens and the label rules are asserted, not the rendered strip at step 2)
 - GIVEN the frankendesk set and a Dossiq case page in the board look at step 2
 - WHEN the stage strip renders
 - THEN step 1's bar is green, step 2's blue and the later steps grey, all square

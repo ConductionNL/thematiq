@@ -1826,3 +1826,66 @@ describe('the La Frankendesk start page column', () => {
 		expect(padding).toBe('24px')
 	})
 })
+
+describe('the La Frankendesk case page side column and stage strip (board DqCase)', () => {
+	const declsOf = (needle) => {
+		const out = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector.replace(/\s+/g, ' ').endsWith(needle)) {
+				rule.walkDecls((decl) => {
+					out[decl.prop] = decl.value
+				})
+			}
+		})
+		return out
+	}
+
+	it('draws the side column 360px wide', () => {
+		expect(
+			declsOf(
+				'.cn-look-board.cn-detail-page--with-side > .cn-detail-page__side',
+			).flex,
+		).toBe('0 0 360px')
+	})
+
+	it('draws the side card titles in the ink, and the ink is #161616 in the light scope', () => {
+		expect(LIGHT['--frankendesk-workplace-ink']).toBe('#161616')
+		const title = declsOf(
+			'.cn-detail-page__side :is(.cn-widget-wrapper__title, .cn-detail-card__title, .cn-timeline-widget__title, .cn-side-heading)',
+		)
+		expect(title.color).toBe('var(--frankendesk-workplace-ink)')
+	})
+
+	it('draws the stage bars 6px, square and gapless: done green, current the link blue, open the line grey', () => {
+		const bars = declsOf('.cn-look-board .cn-stages-widget__bars')
+		expect(bars['--cn-stages-bar-height']).toBe('6px')
+		expect(bars['--cn-stages-bar-radius']).toBe('0')
+		expect(bars['--cn-stages-bar-done']).toBe(
+			'var(--nldesign-color-success, #18753c)',
+		)
+		expect(bars['--cn-stages-bar-current']).toBe(
+			'var(--frankendesk-workplace-link)',
+		)
+		expect(bars['--cn-stages-bar-todo']).toBe(
+			'var(--frankendesk-workplace-line)',
+		)
+		expect(bars.gap).toBe('0')
+		expect(
+			declsOf('.cn-stages-widget__bars .cn-stages-widget__bar-step')[
+				'padding-right'
+			],
+		).toBe('12px')
+	})
+
+	it('draws step names 14px 500, in the ink for done and current steps and the muted grey for open ones', () => {
+		expect(LIGHT['--frankendesk-workplace-muted']).toBe('#666666')
+		const open = declsOf('.cn-stages-widget__bars .cn-stages-widget__bar-label')
+		expect(open['font-size']).toBe('14px')
+		expect(open['font-weight']).toBe('500')
+		expect(open.color).toBe('var(--frankendesk-workplace-muted)')
+		const reached = declsOf(
+			'.cn-stages-widget__bars :is(.cn-stages-widget__bar-step--done, .cn-stages-widget__bar-step--current, .cn-stages-widget__bar-step--missed) .cn-stages-widget__bar-label',
+		)
+		expect(reached.color).toBe('var(--frankendesk-workplace-ink)')
+	})
+})
