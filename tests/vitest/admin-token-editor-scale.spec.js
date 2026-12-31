@@ -181,6 +181,7 @@ describe('the token editor at scale', () => {
 		expect(toggle('date-picker').getAttribute('aria-expanded')).toBe('false')
 	})
 
+	// @spec openspec/specs/token-editor-ui/spec.md#scenario-the-date-picker-has-its-own-group
 	it("lists the date picker token in its own group, by its Nextcloud name, with Nextcloud's value", () => {
 		toggle('date-picker').click()
 
@@ -217,6 +218,7 @@ describe('the token editor at scale', () => {
 		).toBe('1.25rem')
 	})
 
+	// @spec openspec/specs/token-editor-ui/spec.md#scenario-the-group-starts-collapsed
 	it('puts the layout variables in a collapsed Advanced group that warns before the first field', () => {
 		expect(rowOf('--header-height')).toBeNull()
 		expect(toggle('advanced').getAttribute('aria-expanded')).toBe('false')
@@ -233,6 +235,7 @@ describe('the token editor at scale', () => {
 		expect(rowOf('--header-height')).not.toBeNull()
 	})
 
+	// @spec openspec/specs/token-editor-ui/spec.md#scenario-search-by-css-name
 	it('finds a token by its CSS name and hides the groups without a match', async () => {
 		await search('dp-hover')
 
@@ -242,6 +245,7 @@ describe('the token editor at scale', () => {
 		expect(rowOf('--color-primary').hidden).toBe(true)
 	})
 
+	// @spec openspec/specs/token-editor-ui/spec.md#scenario-search-by-component-name
 	it('finds every token of a group by its translated heading', async () => {
 		await search('datumkiezer')
 
