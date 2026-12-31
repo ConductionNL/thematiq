@@ -31,6 +31,7 @@ Selecting a different NL Design token set from the selector MUST open the apply 
 The dialog MUST compare the resolved current values — what the browser is actually rendering — against the values the new token set would contribute. Only tokens where the values differ MUST be shown.
 
 #### Scenario: Dialog shows only changed tokens
+@e2e exclude covered by tests/vitest/tokenSetApplyDialog.spec.js::opens on another set and shows only the values that differ from what the page resolves (vitest; fails when the comparison with the resolved value is removed)
 - GIVEN switching from rijkshuisstijl to utrecht would change 8 out of 44 tokens
 - WHEN the apply dialog opens
 - THEN exactly 8 token rows MUST be shown

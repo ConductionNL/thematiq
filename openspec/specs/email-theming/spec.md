@@ -17,6 +17,7 @@ it cannot derive — a theming failure MUST never prevent an email from being bu
 @e2e exclude email rendering — these scenarios assert the markup and colours of a built email message; an email is never rendered in the browser session Playwright drives; proven by tests/Unit/Mail/NLDesignEMailTemplateTest.php and tests/Unit/Service/EmailThemingServiceTest.php.
 
 #### Scenario: Header and buttons use active token set colors and logo
+@e2e exclude covered by tests/Unit/Mail/NLDesignEMailTemplateTest.php::testHeaderAndButtonUseActiveTokenSetTheme and ::testBodyButtonUsesActiveTokenSetColours (phpunit)
 
 - GIVEN `mail_template_class` is set to `OCA\Thematiq\Mail\NLDesignEMailTemplate`
 - AND the active token set is `amsterdam` with `theming.primary_color: #004699` and
@@ -39,6 +40,7 @@ it cannot derive — a theming failure MUST never prevent an email from being bu
   rendering for that element
 
 #### Scenario: Any theming failure degrades to stock rendering
+@e2e exclude covered by tests/Unit/Mail/NLDesignEMailTemplateTest.php::testThrowingServiceFallsBackToStock, ::testRealServiceLookupFailureFallsBackToStock and ::testNullServiceFallsBackToStockRendering (phpunit): the output is byte-identical to the stock template
 
 - GIVEN `mail_template_class` points at the nldesign template
 - AND resolving nldesign services throws (app disabled mid-request, unreadable manifest, DI
@@ -70,6 +72,7 @@ HTML-escaped and URLs attribute-escaped in the HTML part; stored URLs MUST be va
 @e2e exclude footer rendering in both mail parts — the assertion spans the HTML and plain-text bodies of a generated message, neither of which exists in a page; proven by tests/Unit/Mail/NLDesignEMailTemplateTest.php and tests/Unit/Service/EmailThemingServiceTest.php.
 
 #### Scenario: Footer renders in both mail parts
+@e2e exclude covered by tests/Unit/Mail/NLDesignEMailTemplateTest.php::testFooterConfigRendersInBothParts and ::testPlainTextPartStaysIntact (phpunit)
 
 - GIVEN footer config org name "Gemeente Voorbeeld",
   accessibility URL `https://voorbeeld.nl/toegankelijkheid`, privacy URL
@@ -81,6 +84,7 @@ HTML-escaped and URLs attribute-escaped in the HTML part; stored URLs MUST be va
 - AND the plain-text part MUST contain no HTML markup
 
 #### Scenario: Empty footer values are omitted
+@e2e exclude covered by tests/Unit/Mail/ComplianceMailFooterTest.php::testOnlyTheOrgNameIsWrittenWhenNoUrlIsSet (phpunit)
 
 - GIVEN only `email_footer_org_name` is configured
 - WHEN an email is rendered
@@ -141,6 +145,7 @@ succeed even when the system config cannot be written.
   response indicating per-part success
 
 #### Scenario: Non-admin access denied
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerTest.php::testEmailThemingEndpointsAreAdminOnly (phpunit): both endpoints carry only the AuthorizedAdminSetting attribute, which Nextcloud enforces for every admin setting route
 
 - GIVEN a non-admin authenticated user
 - WHEN they call `GET` or `POST /settings/email-theming`

@@ -97,17 +97,20 @@ For every inventory entry of class `component`, `slot` or `conduction` whose sta
 @e2e exclude Registry content; the browser-visible effect is tested by the two "reaches" requirements below.
 
 #### Scenario: A date picker variable has a token
+@e2e exclude covered by tests/Unit/Service/InternalScopesServiceTest.php::testTheRegistryHoldsEveryInternalTokenAndNoRuntimeOne (phpunit: `--nldesign-nc-dp-hover-color` is in the registry, editable, and its owner is `dp`)
 - GIVEN the inventory lists `--dp-hover-color` with class `component` and status `settable`
 - WHEN the token registry is read
 - THEN it MUST contain `--nldesign-nc-dp-hover-color`
 - AND the entry MUST name the date picker as its owner
 
 #### Scenario: A KPI tile variable has a token
+@e2e exclude covered by tests/Unit/Service/InternalScopesServiceTest.php::testTheRegistryHoldsEveryInternalTokenAndNoRuntimeOne (phpunit: `--nldesign-cn-kpi-accent` is in the registry and stands for `--cn-kpi-accent`)
 - GIVEN the inventory lists `--cn-kpi-accent` with class `conduction`
 - WHEN the token registry is read
 - THEN it MUST contain `--nldesign-cn-kpi-accent`
 
 #### Scenario: A runtime variable has no token
+@e2e exclude covered by tests/Unit/Service/InternalScopesServiceTest.php::testTheRegistryHoldsEveryInternalTokenAndNoRuntimeOne (phpunit: no registry token stands for `--systemtag-color` and `--nldesign-nc-systemtag-color` is not editable)
 - GIVEN the inventory lists `--systemtag-color`, which the Files app writes with `setProperty`, with class `runtime`
 - WHEN the token registry is read
 - THEN it MUST NOT contain a token for `--systemtag-color`

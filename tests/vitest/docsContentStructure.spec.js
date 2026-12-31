@@ -7,6 +7,17 @@
  * site is built from.
  *
  * @spec openspec/specs/docs-content/spec.md
+ * @spec openspec/specs/docs-content/spec.md#scenario-app-developer-reads-integration-guide
+ * @spec openspec/specs/docs-content/spec.md#scenario-existing-doc-content-preserved
+ * @spec openspec/specs/docs-content/spec.md#scenario-getting-started-sidebar-ordering
+ * @spec openspec/specs/docs-content/spec.md#scenario-homepage-documentation-link
+ * @spec openspec/specs/docs-content/spec.md#scenario-new-administrator-follows-getting-started-guide
+ * @spec openspec/specs/docs-content/spec.md#scenario-reference-sidebar-ordering
+ * @spec openspec/specs/docs-content/spec.md#scenario-sidebar-reflects-directory-structure
+ * @spec openspec/specs/docs-content/spec.md#scenario-token-sets-showcase-page
+ * @spec openspec/specs/docs-content/spec.md#scenario-visitor-browses-features
+ * @spec openspec/specs/docs-content/spec.md#scenario-visitor-lands-on-homepage
+ * @spec openspec/specs/docs-content/spec.md#scenario-visitor-opens-documentation
  */
 import fs from 'node:fs'
 import path from 'node:path'
