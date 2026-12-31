@@ -103,12 +103,14 @@ editor's own rows and its own Save rather than through a path of its own, so the
 implementation of "what an edit is" and it cannot disagree with itself.
 
 #### Scenario: Read current overrides
+@e2e exclude covered by tests/Unit/Controller/OverridesControllerPerSetReadTest.php::testReadsTheNamedSetsOverrides and tests/Unit/Service/CustomOverridesFileFormatTest.php::testAReadGivesOnlyWhatTheFileDeclares (phpunit)
 - GIVEN `custom-overrides.css` exists with some overrides
 - WHEN the admin settings panel loads
 - THEN a GET request to `/settings/overrides` MUST return the list of currently overridden token names and values as JSON
 - AND the response MUST include only tokens present in `custom-overrides.css` (not defaults or resolved values)
 
 #### Scenario: Write new overrides
+@e2e exclude covered by tests/Unit/Controller/OverridesControllerValidationTest.php::testValidSaveReportsAndAuditsWhatWasWritten and ::testUnknownTokenIs400, and tests/Unit/Service/RuntimeFile/DirectoryRuntimeFileStoreTest.php::testAWriteReplacesTheFileAndLeavesNoTemporaryFile (phpunit)
 - GIVEN the admin clicks Save with a new set of token values
 - WHEN a POST request is made to `/settings/overrides` with the token map
 - THEN the backend MUST validate each token name against the editable token registry
