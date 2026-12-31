@@ -9,6 +9,10 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/token-set-licences/spec.md#requirement-the-house-styles-of-other-organisations-are-a-searchable-card
+ * @spec openspec/specs/token-set-licences/spec.md#scenario-a-search-filters-the-rows-by-name
+ * @spec openspec/specs/token-set-licences/spec.md#scenario-nothing-matches
+ * @spec openspec/specs/token-set-licences/spec.md#scenario-six-rows-show-beside-an-open-row
+ * @spec openspec/specs/token-set-licences/spec.md#scenario-six-rows-show-without-a-search
  */
 
 import { readFileSync } from 'fs'

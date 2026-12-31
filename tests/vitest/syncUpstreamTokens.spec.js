@@ -4,6 +4,8 @@
  * with the raw upstream dump, and dropped the local values people had added.
  * These tests pin the parts that decide what the sync may touch and what it
  * keeps.
+ *
+ * @spec openspec/specs/token-set-licences/spec.md#scenario-the-token-sync-records-the-version-it-converted-in-the-licence
  */
 import { describe, expect, it } from 'vitest'
 import {
