@@ -148,6 +148,7 @@ class CustomTokenSetServiceTest extends TestCase {
 	 * Storing writes the canonical CSS file and persists a manifest entry.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-uploaded-set-participates-in-theming-sync
 	 */
 	public function testStoreWritesFileAndManifest(): void {
 		$result = $this->service->store(
@@ -184,6 +185,7 @@ class CustomTokenSetServiceTest extends TestCase {
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-shipped-set-ids-can-never-be-shadowed
 	 */
 	public function testAShippedNameIsStoredUnderTheCustomPrefix(): void {
 		$result = $this->service->store(
@@ -212,6 +214,7 @@ class CustomTokenSetServiceTest extends TestCase {
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-a-smuggled-second-declaration-never-reaches-the-served-file
 	 */
 	public function testASmuggledSecondDeclarationNeverReachesTheServedFile(): void {
 		$css = ':root { --nldesign-color-primary: red; background: url(https://evil.example/x.png); }';
@@ -448,6 +451,7 @@ class CustomTokenSetServiceTest extends TestCase {
 	 * Deleting the active set resets the active token_set to nextcloud.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-deleting-the-active-set-falls-back-to-nextcloud
 	 */
 	public function testDeleteActiveSetFallsBackToNextcloud(): void {
 		$this->service->store(
