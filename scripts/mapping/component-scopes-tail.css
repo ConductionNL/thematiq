@@ -280,13 +280,21 @@
 
 /* `--thematiq-nav-settings-entry: 1` (29 Dec 2026, from baarn and
  * zuiddrecht): the sidebar's settings foldout is drawn as one of the footer
- * entries, with no margin or padding of its own and a 15px regular label. The
- * set keeps its own height, corners and icon. A set without the flag keeps
+ * entries, with no margin or padding of its own, a 10px side padding on its button
+ * and a 15px regular label. The set keeps its own height, corners and icon. A set without the flag keeps
  * the library's foldout. */
 @container style(--thematiq-nav-settings-entry: 1) {
 	:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] {
 		margin: 0 !important;
 		padding: 0 !important;
+	}
+
+	:is(#content, #content-vue)
+		#app-navigation-vue
+		[data-testid='cn-nav-settings']
+		> div
+		> .button-vue {
+		padding: 0 10px !important;
 	}
 
 	:is(#content, #content-vue)

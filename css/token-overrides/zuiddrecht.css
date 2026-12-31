@@ -425,15 +425,7 @@ body {
  * (`nav.footer: ["settings", …]`): drawn as one of those entries, 40px,
  * regular weight, its icon where the entries carry theirs, 2px above the
  * next entry as in one list. `--thematiq-nav-footer-sized: 1` draws the row
- * and the pull-up; this file keeps the padding, the corner and the icon. */
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div
-	> .button-vue {
-	padding: 0 10px !important;
-}
-
+ * and the pull-up; this file keeps the corner and the icon. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	[data-testid='cn-nav-settings']

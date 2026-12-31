@@ -277,16 +277,7 @@ body {
 }
 
 /* The settings foldout above the footer entries, drawn as one of them
-   (`--thematiq-nav-footer-sized: 1` draws the row): its padding, square,
-   its 20px icon. */
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div
-	> .button-vue {
-	padding: 0 10px !important;
-}
-
+   (`--thematiq-nav-footer-sized: 1` draws the row): its 20px icon. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	[data-testid='cn-nav-settings']

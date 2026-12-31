@@ -597,7 +597,7 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 			/border-radius:\s*var\(--thematiq-nav-settings-radius, 0\) !important;/,
 		)
 		expect(OVERRIDES).not.toMatch(/--thematiq-nav-settings-radius/)
-		expect(rule('> .button-vue {')).not.toMatch(/border-radius/)
+		expect(rule('.button-vue__icon {')).not.toMatch(/border-radius/)
 		expect(
 			rule(
 				':is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {',
