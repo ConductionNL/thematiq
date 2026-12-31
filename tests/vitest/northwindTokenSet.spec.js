@@ -75,4 +75,44 @@ describe('northwind token set', () => {
 		)
 		expect(parent['--nldesign-component-header-color']).toBe('var(--c-white)')
 	})
+
+	it('sets the bar tokens of conduction-new for a white bar, in light mode only', () => {
+		const palette = declared('css/tokens/conduction-new.css')
+		const colour = (value) => palette[value.replace(/^var\((.*)\)$/, '$1')]
+		const sheet = postcss.parse(read('css/token-overrides/northwind.css'))
+		const rules = []
+		sheet.walkRules((rule) => rules.push(rule))
+		for (const rule of rules) {
+			expect(rule.selector).toContain(':root:not(')
+			expect(rule.selector).toContain('data-theme-dark')
+		}
+		const own = declared('css/token-overrides/northwind.css')
+		const white = '#FFFFFF'
+		expect(
+			contrast(white, colour(own['--conduction-new-bar-muted'])),
+		).toBeGreaterThanOrEqual(4.5)
+		expect(
+			contrast(
+				colour(own['--conduction-new-bar-badge']),
+				colour(own['--conduction-new-bar-badge-ink']),
+			),
+		).toBeGreaterThanOrEqual(4.5)
+		expect(
+			contrast(white, colour(own['--conduction-new-bar-badge'])),
+		).toBeGreaterThanOrEqual(3)
+	})
+
+	it('ships a coloured emblem that the bar does not whiten', () => {
+		expect(
+			fs.existsSync(path.join(ROOT, 'img/logos/northwind-emblem.svg')),
+		).toBe(true)
+		const sheet = postcss.parse(read('css/token-overrides/northwind.css'))
+		let filter = null
+		sheet.walkRules(/thematiq-brand__emblem/, (rule) => {
+			rule.walkDecls('filter', (decl) => {
+				filter = decl.value
+			})
+		})
+		expect(filter).toBe('none')
+	})
 })
