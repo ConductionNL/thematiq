@@ -102,6 +102,7 @@ The `token-sets.json` manifest MUST follow a defined schema for each entry.
 - AND sets without `logo_dark` MUST simply omit the key (no null placeholder)
 
 #### Scenario: Dark logo consumed by the generated dark variant
+@e2e exclude read from the generated stylesheets, not the page; covered by tests/vitest/kvkNavigationAndHeadingTokens.spec.js::The generated dark variant of a set with a dark logo (vitest)
 
 - GIVEN a token set with `theming.logo_dark` set and an existing dark logo file
 - WHEN the set's dark variant is generated (see the `dark-mode` spec)
@@ -1161,6 +1162,7 @@ MUST be radii only, no colours, so that no other set's corners change.
 - AND it MUST hold no hex or rgb colour literal
 
 #### Scenario: Other sets keep their corners
+@e2e exclude covered by tests/vitest/kvkCorners.spec.js::keep their corners: no shared sheet names the corners KVK sets (vitest: the shared sheets are read)
 - GIVEN the shared sheets (`css/systems/**`, `css/*.css`)
 - WHEN they are read
 - THEN none of them MUST name `--cn-board-control-radius`, `--cn-kpi-radius` or `--cn-detail-header-card-radius`
@@ -1205,6 +1207,7 @@ colours MUST follow the set's dark heading colour. A list page title in the boar
 32px in the heading face and colour. No other set's headings may change.
 
 #### Scenario: Headings read the set's heading tokens
+@e2e exclude covered by tests/vitest/kvkHeadings.spec.js::maps the set heading tokens onto the generic heading tokens (vitest: the :root block of the set's own file)
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN its `:root` heading block is read
 - THEN `--nldesign-component-heading-font-family` MUST be `var(--kvk-basis-heading-font-family)`
@@ -1245,11 +1248,13 @@ The rules MUST live in the set's own override file and MUST read the set's token
 literals, so that no other set's navigation changes.
 
 #### Scenario: The create button wears the action colour
+@e2e exclude covered by tests/vitest/kvkSidebar.spec.js::draws the create button in the action colour, 42px (vitest: read from the set's own file)
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN the rule for `.app-navigation-new .button-vue` is read
 - THEN its background MUST be `var(--nldesign-color-action)` and its height `42px`
 
 #### Scenario: The selected entry has a straight primary line
+@e2e exclude covered by tests/vitest/kvkSidebar.spec.js::draws the selected entry as a light tint with a straight 3px primary line (vitest: read from the set's own file)
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN the rule for the selected navigation entry is read
 - THEN its background MUST be `var(--nldesign-color-primary-light)`
@@ -1324,6 +1329,7 @@ on screen, a 44/52px page title, and the hero band's 48px and 56px room. A workp
 change.
 
 #### Scenario: The portal's content column
+@e2e exclude covered in part by tests/vitest/kvkPortalContentColumn.spec.js (vitest: the set's page width, gutter and header width put the content column at x 114 on a 1440px screen). Not asserted: that the portal's own sheet reads those tokens and the rendered position of the logo, title and tiles, which live in portaliq
 - **GIVEN** a portal on the kvk set at 1440px wide
 - **WHEN** a visitor opens its start page
 - **THEN** the logo, the title and the task tiles start at x 114

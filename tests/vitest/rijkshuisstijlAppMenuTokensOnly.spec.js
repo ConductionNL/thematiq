@@ -3,6 +3,7 @@
  * rule that styles the apps menu writes a colour literal.
  *
  * @spec openspec/specs/rijkshuisstijl-token-set/spec.md
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-menu-rules
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
