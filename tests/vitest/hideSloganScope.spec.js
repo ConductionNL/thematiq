@@ -93,6 +93,7 @@ describe('the hide-slogan stylesheet beside the rest of the theme', () => {
 	})
 
 	/** @spec openspec/specs/hide-slogan/spec.md#scenario-admin-sees-effect-by-navigating-to-login-page */
+	// @spec openspec/specs/hide-slogan/spec.md#scenario-admin-sees-effect-by-navigating-to-login-page
 	it('hides the slogan on a login page that loads with the stylesheet', () => {
 		loginPage([hideSlogan])
 		expect(inLayout(document.querySelector('footer.guest-box'))).toBe(false)
@@ -102,6 +103,8 @@ describe('the hide-slogan stylesheet beside the rest of the theme', () => {
 	 * @spec openspec/specs/hide-slogan/spec.md#scenario-rijkshuisstijl-login-page-compliance
 	 * @spec openspec/specs/hide-slogan/spec.md#scenario-municipality-login-page-compliance
 	 */
+	// @spec openspec/specs/hide-slogan/spec.md#scenario-rijkshuisstijl-login-page-compliance
+	// @spec openspec/specs/hide-slogan/spec.md#scenario-municipality-login-page-compliance
 	it.each(['rijkshuisstijl', 'amsterdam'])(
 		'hides the slogan footer with the %s set active and leaves nothing of it to show',
 		(set) => {
@@ -119,6 +122,7 @@ describe('the hide-slogan stylesheet beside the rest of the theme', () => {
 	)
 
 	/** @spec openspec/specs/hide-slogan/spec.md#scenario-feature-works-with-all-token-sets */
+	// @spec openspec/specs/hide-slogan/spec.md#scenario-feature-works-with-all-token-sets
 	it('scopes its rules to the footer alone, with no token set in a selector', () => {
 		postcss.parse(hideSlogan).walkRules((rule) => {
 			for (const selector of rule.selectors) {

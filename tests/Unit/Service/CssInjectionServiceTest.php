@@ -535,6 +535,8 @@ class CssInjectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec openspec/specs/platform-properties/spec.md#scenario-the-slogan-is-hidden
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-feature-enabled-loads-css
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-css-loading-position-in-cascade
 	 */
 	public function testConditionalStylesheetsLoadedWhenEnabled(): void {
 		$this->configureAppValues(overrides: ['hide_slogan' => '1', 'show_menu_labels' => '1']);
@@ -570,6 +572,8 @@ class CssInjectionServiceTest extends TestCase {
 	 * @return void
 	 * @spec openspec/specs/component-tokens/spec.md#scenario-off-by-default-leaves-stored-component-colours-alone
 	 * @spec openspec/specs/component-tokens/spec.md#scenario-on-does-not-destroy-what-it-overrules
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-feature-disabled-skips-css
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-slogan-visible-when-feature-disabled
 	 */
 	public function testConditionalStylesheetsAbsentWhenDisabled(): void {
 		$this->configureAppValues();
