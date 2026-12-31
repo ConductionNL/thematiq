@@ -825,3 +825,9 @@
 		flex: 1;
 	}
 }
+
+@media (min-width: 1024px) {
+	:root[data-thematiq-navigation='collapsed'] :is(#content, #content-vue) #app-navigation-vue .contacts-settings .button-vue__text {
+		display: none;
+	}
+}

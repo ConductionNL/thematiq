@@ -115,6 +115,15 @@
 		font-size: 0;
 	}
 
+	:root[data-thematiq-navigation='collapsed'] #app-navigation-vue .app-navigation-caption__name {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
 	:root[data-thematiq-navigation='collapsed'] #app-navigation-vue .app-navigation-entry--opened > .app-navigation-entry {
 		background: var(--nldesign-color-primary-light, var(--color-primary-element-light));
 	}
