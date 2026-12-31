@@ -151,6 +151,7 @@ configuration source every write MUST be refused with 423, as the settings page 
 Board: TqSetupDone.
 
 #### Scenario: A user who is not an administrator is refused
+@e2e exclude the refusal is Nextcloud's own admin-setting check, so the test pins the guard: tests/Unit/Controller/SetupControllerTest.php::testTheRoutesAreForAdministratorsOnly (phpunit: status and action carry no `#[NoAdminRequired]`, no public page and no CSRF opt-out). The 403 itself is the middleware's answer and is not asserted here
 - GIVEN a user who is not an administrator
 - WHEN they request `GET /apps/thematiq/api/setup/status`
 - THEN the answer MUST be 403
@@ -306,6 +307,7 @@ as they are.
 Board: TqSetupAppMenu, without its Style row (Ruben, 27 November 2026).
 
 #### Scenario: The step offers no style choice
+@e2e exclude covered by tests/vitest/setupWizard.spec.js::offers one switch, Use the Thematiq apps menu, and no Workplace or Classic choice (vitest; the step is drawn from its vnodes without a server)
 - GIVEN the apps menu step is open
 - THEN it MUST show the switch "Use the Thematiq apps menu"
 - AND it MUST NOT offer Workplace or Classic
