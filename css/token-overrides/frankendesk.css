@@ -954,10 +954,15 @@
 	box-shadow: none !important;
 }
 
+/* The widget card's title row is cleared by --thematiq-widget-header-flat
+ * above; only the dashboard panel header still needs its own fill. */
+:is(#content, #content-vue).app-dashboard .panel > .panel--header {
+	background: transparent !important;
+}
+
 :is(#content, #content-vue).app-dashboard .panel > .panel--header,
 :is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
 	border-top: 0 !important;
-	background: transparent !important;
 }
 
 /* The widget title as the boards draw it: semibold with the slight negative
