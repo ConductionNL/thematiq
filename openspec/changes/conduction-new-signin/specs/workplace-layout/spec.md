@@ -63,3 +63,12 @@ Under conduction-new a failed login MUST show, right under the form's headline, 
 - GIVEN the conduction-new set in Dutch
 - WHEN a user signs in with a wrong password
 - THEN the banner "Dat klopt niet." shows under the headline, above the username field
+
+### Requirement: The brand copy sits centred beside the app ring
+Under conduction-new, at 720px and wider, the panel's headline and lead MUST sit in a 360px column at the panel's left edge, centred on the panel's height beside the app ring, as board conduction/SignIn draws them: the headline ends just under the middle and wraps over two lines, and the lead starts under it.
+
+#### Scenario: Sign-in at 1440 by 900
+@e2e exclude covered by tests/vitest/conductionNewSignIn.spec.js::centres the brand copy on the panel in a 360px column, left of the app ring (vitest)
+- GIVEN the conduction-new set
+- WHEN the login page opens at 1440 by 900 px
+- THEN the headline "Welkom terug op je werkplek." MUST end near the middle of the panel in a 360px column, the lead MUST start under it, and neither MUST overlap the app ring
