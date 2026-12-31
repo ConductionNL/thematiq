@@ -140,12 +140,14 @@ On upload, the importer MUST validate each CSS custom property against the canon
 - AND no error MUST be thrown (it is valid to import a file that contributes no tokens)
 
 #### Scenario: File contains excluded tokens
+@e2e exclude covered by tests/Unit/Controller/OverridesImportExcludedTokenTest.php::testAnExcludedIconTokenIsSkippedAndCounted (phpunit, the real parser: `--icon-download-dark` is not written and counts as skipped, the known colour beside it is written)
 - GIVEN an uploaded CSS file contains `--icon-download-dark: url(x.svg)` (excluded, class `icon`)
 - WHEN the file is imported
 - THEN `--icon-download-dark` MUST be silently rejected
 - AND it MUST be counted in the "skipped" total
 
 #### Scenario: File contains a formerly excluded token
+@e2e exclude covered by tests/Unit/Controller/OverridesImportExcludedTokenTest.php::testAFormerlyExcludedTokenIsWrittenAndCounted (phpunit, the real parser: `--color-main-background` is written and counts as imported)
 - GIVEN an uploaded CSS file contains `--color-main-background: #fdfcf8`
 - WHEN the file is imported
 - THEN `--color-main-background` MUST be written to `custom-overrides.css`
@@ -171,6 +173,7 @@ After a successful import, the UI MUST show a summary of the import result befor
 @e2e exclude Requires performing a file upload that mutates shared-env custom-overrides.css — not safe to run in shared test environment.
 
 #### Scenario: Import summary is shown
+@e2e exclude covered in part by tests/vitest/admin-overrides-download-upload.spec.js 'an uploaded file is posted to the import endpoint and its result is counted' and 'after an upload the editor reloads and shows the imported values' (vitest, real DOM events on js/admin.js): the summary sentence is shown with the counts, and the editor rows show the imported values without a page reload. Not asserted: that the message can be dismissed
 - GIVEN a file with 15 tokens was uploaded, of which 12 were known and 3 were unknown
 - WHEN the import completes
 - THEN the UI MUST show a message: "12 tokens imported, 3 tokens skipped (not recognized)"
@@ -182,6 +185,7 @@ The import MUST be handled by a dedicated POST endpoint that accepts a multipart
 @e2e exclude API endpoint assertion (multipart POST, JSON response format) — backend/network-layer, not testable via DOM; upload control presence is covered by token-import-export spec-coverage.
 
 #### Scenario: Upload endpoint receives file
+@e2e exclude covered in part by tests/vitest/admin-overrides-download-upload.spec.js 'an uploaded file is posted to the import endpoint and its result is counted' (vitest: one POST to the import endpoint whose form data carries the file) and tests/Unit/Controller/OverridesImportExcludedTokenTest.php (phpunit: the server parses the file with the real parser and answers `imported` and `skipped`). Not asserted: the multipart content type header
 - GIVEN the admin submits a file via the Upload button
 - WHEN the request is made
 - THEN it MUST POST to `POST /api/overrides/import` as `multipart/form-data`
