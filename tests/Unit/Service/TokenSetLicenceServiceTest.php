@@ -142,6 +142,7 @@ class TokenSetLicenceServiceTest extends TestCase {
 	 * A confirmation is stored with who and when and logged.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-set-licences/spec.md#scenario-the-confirmation-is-stored-and-logged
 	 */
 	public function testAConfirmationIsStoredWithWhoAndWhenAndLogged(): void {
 		$confirmation = $this->service->confirm('owned', 'ruben');
@@ -226,6 +227,7 @@ class TokenSetLicenceServiceTest extends TestCase {
 	 * @param string $value The value.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-set-licences/spec.md#scenario-a-withdrawal-while-the-set-is-active-is-refused
 	 */
 	#[DataProvider('places')]
 	public function testAWithdrawalIsRefusedWhileTheSetIsApplied(string $key, string $value, array $place): void {
@@ -262,6 +264,7 @@ class TokenSetLicenceServiceTest extends TestCase {
 	 * A withdrawal is logged with the confirmation it ends.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-set-licences/spec.md#scenario-a-withdrawal-of-an-unused-set-is-logged
 	 */
 	public function testAWithdrawalIsLoggedWithTheConfirmationItEnds(): void {
 		$this->service->confirm('owned', 'ruben');
@@ -282,6 +285,7 @@ class TokenSetLicenceServiceTest extends TestCase {
 	 * A set applied without a confirmation awaits one.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-set-licences/spec.md#scenario-an-applied-unconfirmed-set-is-announced-and-kept
 	 */
 	public function testASetAppliedWithoutAConfirmationAwaitsOne(): void {
 		$this->assertSame(expected: [], actual: $this->service->awaitingConfirmation());

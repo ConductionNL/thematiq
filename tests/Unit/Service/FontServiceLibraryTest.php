@@ -101,6 +101,8 @@ class FontServiceLibraryTest extends TestCase {
 	 * Barlow is listed with its licence, and with no role until assigned.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/custom-fonts/spec.md#scenario-an-administrator-assigns-a-bundled-font
 	 */
 	public function testTheLibraryListsBundledFontsWithTheirLicence(): void {
 		$byName = array_column($this->service->library(), null, 'name');
@@ -114,6 +116,8 @@ class FontServiceLibraryTest extends TestCase {
 	 * name and role would (task 3.3).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/custom-fonts/spec.md#scenario-an-administrator-assigns-a-bundled-font
 	 */
 	public function testAssigningABundledFontWritesTheSameTokenAnUploadWould(): void {
 		$this->appConfig[FontService::MANIFEST_KEY] = json_encode(['custom-barlow' => ['name' => 'Barlow', 'role' => 'heading']]);

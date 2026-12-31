@@ -161,6 +161,8 @@ class ThemeInjectionListenerTest extends TestCase {
 	 * The login event injects with context `login` and never consults the
 	 * per-app guard.
 	 *
+	 * @spec openspec/specs/per-app-theming/spec.md#scenario-login-and-settings-pages-are-always-themed
+	 *
 	 * @return void
 	 */
 	public function testLoginEventInjectsWithLoginContextAndSkipsGuard(): void {
@@ -176,6 +178,8 @@ class ThemeInjectionListenerTest extends TestCase {
 	/**
 	 * An excluded app (identified via the response's own app id) skips injection.
 	 *
+	 * @spec openspec/specs/per-app-theming/spec.md#scenario-excluded-app-renders-without-any-nldesign-css
+	 *
 	 * @return void
 	 */
 	public function testExcludedResponseAppSkipsInjection(): void {
@@ -190,6 +194,8 @@ class ThemeInjectionListenerTest extends TestCase {
 
 	/**
 	 * A non-excluded response app stays fully themed.
+	 *
+	 * @spec openspec/specs/per-app-theming/spec.md#scenario-non-excluded-app-stays-fully-themed
 	 *
 	 * @return void
 	 */

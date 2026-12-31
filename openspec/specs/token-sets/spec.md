@@ -102,6 +102,7 @@ The `token-sets.json` manifest MUST follow a defined schema for each entry.
 - AND sets without `logo_dark` MUST simply omit the key (no null placeholder)
 
 #### Scenario: Dark logo consumed by the generated dark variant
+@e2e exclude read from the generated stylesheets, not the page; covered by tests/vitest/kvkNavigationAndHeadingTokens.spec.js::The generated dark variant of a set with a dark logo (vitest)
 
 - GIVEN a token set with `theming.logo_dark` set and an existing dark logo file
 - WHEN the set's dark variant is generated (see the `dark-mode` spec)
@@ -1328,6 +1329,7 @@ on screen, a 44/52px page title, and the hero band's 48px and 56px room. A workp
 change.
 
 #### Scenario: The portal's content column
+@e2e exclude covered in part by tests/vitest/kvkPortalContentColumn.spec.js (vitest: the set's page width, gutter and header width put the content column at x 114 on a 1440px screen). Not asserted: that the portal's own sheet reads those tokens and the rendered position of the logo, title and tiles, which live in portaliq
 - **GIVEN** a portal on the kvk set at 1440px wide
 - **WHEN** a visitor opens its start page
 - **THEN** the logo, the title and the task tiles start at x 114
