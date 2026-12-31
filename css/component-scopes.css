@@ -1625,8 +1625,10 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
  * the workplace bar is painted in the set's own colour, with no line under it,
  * icons in their own colour and a focus ring in the set's colour. The set names
  * the colours on its own `#header` rule (`--thematiq-bar-background`,
- * `--thematiq-bar-ink`, `--thematiq-bar-focus`), not on `:root`, so a dark
- * scope that moves its colour tokens still reaches the bar. The set also hands
+ * `--thematiq-bar-ink`, `--thematiq-bar-focus`, `--thematiq-bar-line`), not on
+ * `:root`, so a dark scope that moves its colour tokens still reaches the bar,
+ * and the brand divider and the rule before the person take the line colour.
+ * The set also hands
  * Nextcloud's `--color-background-plain-text` the bar's ink there, because this
  * layer never sets a Nextcloud global itself. `:not(#x)` outranks
  * css/header-hairline.css. A set without the flag keeps the NL Design header. */
@@ -1647,5 +1649,12 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 		:is(a, button, input, [tabindex]):focus-visible {
 		outline: 2px solid var(--thematiq-bar-focus) !important;
 		outline-offset: 2px;
+	}
+
+	/* The rules beside the brand and before the person, in the bar's own line
+	 * colour (`--thematiq-bar-line`). */
+	:root body:not(#body-login) #header:not(#x) .thematiq-brand__divider,
+	:root body:not(#body-login) #header:not(#x) .header-end > :has(+ #user-menu)::after {
+		background: var(--thematiq-bar-line);
 	}
 }
