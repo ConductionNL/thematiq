@@ -311,6 +311,7 @@ class ComplianceReportServiceTest extends TestCase {
 	 * Known ratio: #000000 on #ffffff is exactly 21.00:1 and passes.
 	 *
 	 * @return void
+	 * @spec openspec/specs/compliance-evidence/spec.md#scenario-known-color-pair-yields-the-known-ratio
 	 */
 	public function testKnownRatioBlackOnWhiteIs21AndPasses(): void {
 		$data = $this->service->generate();
@@ -357,6 +358,7 @@ class ComplianceReportServiceTest extends TestCase {
 	 * the unresolved token named in the note.
 	 *
 	 * @return void
+	 * @spec openspec/specs/compliance-evidence/spec.md#scenario-unresolvable-value-is-unevaluated-never-passing
 	 */
 	public function testUnresolvedVarIsUnevaluatedNeverPassing(): void {
 		$this->writeDefaults(tokens: array_merge($this->allPassDefaults(), ['--nldesign-color-text' => 'var(--nldesign-does-not-exist)']));
@@ -373,6 +375,7 @@ class ComplianceReportServiceTest extends TestCase {
 	 * The report contains exactly 18 pairs, in matrix order.
 	 *
 	 * @return void
+	 * @spec openspec/specs/compliance-evidence/spec.md#scenario-report-contains-one-row-per-matrix-pair
 	 */
 	public function testReportContainsEighteenPairsInMatrixOrder(): void {
 		$data = $this->service->generate();
@@ -399,6 +402,7 @@ class ComplianceReportServiceTest extends TestCase {
 	 * A custom override for --color-primary wins over the token set's value.
 	 *
 	 * @return void
+	 * @spec openspec/specs/compliance-evidence/spec.md#scenario-custom-override-changes-the-reported-effective-value
 	 */
 	public function testCustomOverrideWinsOverTokenSetValue(): void {
 		$this->customOverrides = ['--color-primary' => '#767676'];
@@ -446,6 +450,7 @@ class ComplianceReportServiceTest extends TestCase {
 	 * One failing pair caps the overall verdict at "fail".
 	 *
 	 * @return void
+	 * @spec openspec/specs/compliance-evidence/spec.md#scenario-one-failing-pair-fails-the-overall-verdict
 	 */
 	public function testOneFailingPairFailsOverallVerdict(): void {
 		$this->writeDefaults(tokens: array_merge($this->allPassDefaults(), ['--nldesign-color-text-muted' => '#999999']));
@@ -463,6 +468,7 @@ class ComplianceReportServiceTest extends TestCase {
 	 * "incomplete", never a clean "pass".
 	 *
 	 * @return void
+	 * @spec openspec/specs/compliance-evidence/spec.md#scenario-unevaluated-pairs-cannot-produce-a-clean-pass
 	 */
 	public function testUnevaluatedPairsCapVerdictAtIncomplete(): void {
 		$this->writeDefaults(
@@ -488,6 +494,7 @@ class ComplianceReportServiceTest extends TestCase {
 	 * values the runtime never actually loads.
 	 *
 	 * @return void
+	 * @spec openspec/specs/compliance-evidence/spec.md#scenario-stock-nextcloud-configuration-still-produces-a-report
 	 */
 	public function testStockNextcloudConfigurationStillProducesReport(): void {
 		$this->activeTokenSetId = 'nextcloud';
@@ -513,6 +520,7 @@ class ComplianceReportServiceTest extends TestCase {
 	 * "unversioned" token-set version.
 	 *
 	 * @return void
+	 * @spec openspec/specs/compliance-evidence/spec.md#scenario-metadata-identifies-the-audited-configuration
 	 */
 	public function testMetadataIdentifiesTheAuditedConfiguration(): void {
 		$data = $this->service->generate();
@@ -575,6 +583,7 @@ class ComplianceReportServiceTest extends TestCase {
 	 * byte-identical in both formats.
 	 *
 	 * @return void
+	 * @spec openspec/specs/compliance-evidence/spec.md#scenario-deterministic-regeneration
 	 */
 	public function testDeterministicRegeneration(): void {
 		$this->assertSame(expected: $this->service->renderJson(), actual: $this->service->renderJson());
@@ -586,6 +595,7 @@ class ComplianceReportServiceTest extends TestCase {
 	 * "WCAG compliant" or "voldoet aan WCAG" — even on a fully-passing report.
 	 *
 	 * @return void
+	 * @spec openspec/specs/compliance-evidence/spec.md#scenario-scope-statement-is-always-present
 	 */
 	public function testScopeStatementAlwaysPresentNeverClaimsCompliance(): void {
 		$json = $this->service->renderJson();
