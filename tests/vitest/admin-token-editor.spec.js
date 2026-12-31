@@ -628,6 +628,7 @@ describe('admin.js token editor', () => {
 			expect(info.picker.value).toBe('#112233')
 		})
 
+		// @spec openspec/specs/token-editor-ui/spec.md#scenario-admin-resets-a-customized-token
 		it('resets a row to its saved value and keeps that value on the preview', async () => {
 			await mount({ overrides: { [BUTTON]: '#aa0000' } })
 			const button = row(BUTTON)
@@ -804,6 +805,7 @@ describe('admin.js token editor', () => {
 			expect(toasts()).toContain('Token overrides saved.')
 		})
 
+		// @spec openspec/specs/token-editor-ui/spec.md#scenario-an-administrator-overrides-the-heading-weight
 		it('stops saving a value whose field was cleared', async () => {
 			answer('POST', '/settings/overrides', 200, { status: 'ok' })
 			await mount({

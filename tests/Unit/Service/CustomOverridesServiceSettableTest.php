@@ -101,6 +101,7 @@ class CustomOverridesServiceSettableTest extends TestCase {
 	 * A settable value is stored as its token in the light scope only.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-editor-ui/spec.md#scenario-no-dark-value-given
 	 */
 	public function testASettableValueIsStoredAsItsTokenInTheLightScopeOnly(): void {
 		$this->service->write(tokens: ['--color-mark' => '#ffe08a', '--color-primary' => '#24578f']);
@@ -126,6 +127,7 @@ class CustomOverridesServiceSettableTest extends TestCase {
 	 * @spec openspec/specs/token-editor-ui/spec.md#requirement-settable-rows-take-a-separate-dark-value
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-editor-ui/spec.md#scenario-admin-gives-a-dark-value
 	 */
 	public function testASettableDarkValueIsStoredAsItsTokenInTheDarkScopes(): void {
 		$this->service->write(tokens: ['--color-mark' => '#ffe08a'], darkTokens: ['--color-mark' => '#5c4a00']);

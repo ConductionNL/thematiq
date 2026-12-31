@@ -97,6 +97,7 @@ class OverridesControllerPerSetReadTest extends TestCase {
 	 * @spec openspec/specs/custom-css-overrides/spec.md#scenario-read-current-overrides
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-editor-ui/spec.md#scenario-the-count-matches-the-registry
 	 */
 	public function testReadsTheNamedSetsOverrides(): void {
 		$this->asking(tokenSet: 'custom-openwoo');
@@ -196,6 +197,7 @@ class OverridesControllerPerSetReadTest extends TestCase {
 	 * @spec openspec/specs/token-editor-ui/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-editor-ui/spec.md#scenario-non-admin-user-visits-settings
 	 */
 	public function testEveryEditEndpointIsAdminOnly(): void {
 		foreach (['getOverrides', 'setOverrides', 'exportOverrides', 'importOverrides'] as $method) {

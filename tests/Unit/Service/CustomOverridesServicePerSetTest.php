@@ -161,6 +161,7 @@ class CustomOverridesServicePerSetTest extends TestCase {
 	 * @spec openspec/specs/token-editor-ui/spec.md#requirement-font-family-size-and-weight-come-from-the-house-style
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-editor-ui/spec.md#scenario-an-administrator-overrides-the-heading-weight
 	 */
 	public function testTheHeadingWeightIsSavedAndAResetHandsItBackToTheSet(): void {
 		$this->service->write(tokens: ['--font-weight-heading' => '800', '--color-primary' => '#445566'], tokenSet: 'amsterdam');
