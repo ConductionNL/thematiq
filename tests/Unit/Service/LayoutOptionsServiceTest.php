@@ -156,6 +156,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrecht-wears-the-light-layout
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrecht-wears-the-light-layout
 	 */
 	public function testZuiddrechtWearsTheLightLayoutAndTheStripe(): void {
 		$this->assertSame(expected: '', actual: $this->service->workplaceLayoutSetting());
@@ -196,6 +197,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#scenario-every-other-shipped-set-stays-as-it-was
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-every-other-shipped-set-stays-as-it-was
 	 */
 	public function testEveryOtherShippedSetKeepsTheDefaultLayout(): void {
 		$changed = [];
@@ -621,6 +623,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#scenario-page-watermark-off
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-page-watermark-off
 	 */
 	public function testAnAdministratorSwitchesTheKvkPageWatermarkOff(): void {
 		$this->assertContains(needle: 'page-watermark', haystack: $this->service->stylesheets(tokenSet: 'kvk'));
@@ -854,6 +857,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-workplace-bar-needs-the-light-layout
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-workplace-bar-needs-the-light-layout
 	 */
 	public function testTheWorkplaceHeaderNeedsTheLightLayout(): void {
 		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'header_style', value: 'workplace'));
@@ -879,6 +883,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrecht-wears-the-workplace-bar
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrecht-wears-the-workplace-bar
 	 */
 	public function testZuiddrechtWearsTheWorkplaceBarWithNothingStored(): void {
 		$this->assertSame(expected: [], actual: $this->stored);
@@ -902,6 +907,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#scenario-la-frankendesk-names-the-rail
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-la-frankendesk-names-the-rail
 	 */
 	public function testLaFrankendeskWearsTheHairlineBar(): void {
 		$resolved = $this->service->resolved(tokenSet: 'frankendesk');

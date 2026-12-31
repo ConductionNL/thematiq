@@ -321,6 +321,7 @@ class AppMenuServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-group-the-apps-menu
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-external-section-takes-the-configured-title
 	 */
 	public function testTheExternalAppsSectionTakesTheConfiguredTitle(): void {
 		$this->configure(block: ['external_title' => ['nl' => 'KVK-systemen', 'en' => 'KVK systems']]);
@@ -378,6 +379,7 @@ class AppMenuServiceTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-kvk-set-ships-the-boards-menu
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-kvk-set-ships-the-boards-menu
 	 */
 	public function testKvkShipsTheBoardsMenuOptions(): void {
 		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../token-sets.json'), true);

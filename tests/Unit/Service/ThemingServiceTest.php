@@ -705,6 +705,7 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-favicon-is-a-core-image-slot-the-theming-sync-may-fill-req-tplat-003
 	 *
 	 * @return void
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-a-favicon-core-cannot-take-is-left-out
 	 */
 	public function testApplyImagesLeavesOutAnImageCoreRefuses(): void {
 		$this->imageManager->method('updateImage')->willReturnCallback(

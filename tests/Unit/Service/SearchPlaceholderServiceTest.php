@@ -144,6 +144,7 @@ class SearchPlaceholderServiceTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#scenario-dqheader
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-dqheader
 	 */
 	public function testTheAppsOwnTextThroughItsCatalogue(): void {
 		$this->values['dossiq']['search_placeholder'] = 'Search cases, documents or contacts';
@@ -165,6 +166,7 @@ class SearchPlaceholderServiceTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-theme-overrides-an-app
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-theme-overrides-an-app
 	 */
 	public function testTheThemesEntryWins(): void {
 		$this->values['dossiq']['search_placeholder'] = 'Search cases, documents or contacts';
@@ -214,6 +216,7 @@ class SearchPlaceholderServiceTest extends TestCase {
 	 * Keys that start with `/` name page addresses, through thematiq's catalogue, and never an app.
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-kvk-dashboard
 	 */
 	public function testPageEntries(): void {
 		$this->values['thematiq']['search_placeholders'] = json_encode([
@@ -235,6 +238,7 @@ class SearchPlaceholderServiceTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-theme-entry-per-language
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-theme-entry-per-language
 	 */
 	public function testALanguageMapEntryGivesThePersonsLanguage(): void {
 		$this->values['thematiq']['search_placeholders'] = json_encode([

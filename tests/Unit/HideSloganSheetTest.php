@@ -39,6 +39,7 @@ class HideSloganSheetTest extends TestCase {
 	 * Every selector the sheet hides is the login page's footer, never an element of an administration page.
 	 *
 	 * @return void
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-the-slogan-is-hidden
 	 */
 	public function testOnlyTheLoginFooterIsHidden(): void {
 		$matched = preg_match_all('/([^{}]+) \{([^}]*)\}/', $this->sheet(), $rules, PREG_SET_ORDER);

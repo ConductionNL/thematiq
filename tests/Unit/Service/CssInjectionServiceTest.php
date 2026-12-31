@@ -1900,6 +1900,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-default-layout-loads-nothing
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-default-layout-loads-nothing
 	 */
 	public function testLayoutStylesheetsAreAbsentByDefault(): void {
 		$this->configureAppValues(overrides: ['token_set' => 'rijkshuisstijl']);
@@ -2298,6 +2299,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-set-carrying-every-newer-default-loads-each-stylesheet-and-the-inline-width
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-set-carrying-every-newer-default-loads-each-stylesheet-and-the-inline-width
 	 */
 	public function testTheNewerLayoutDefaultsEmitTheirStylesheetsAndTheInlineWidth(): void {
 		$this->configureAppValues(overrides: ['token_set' => 'zuiddrecht']);

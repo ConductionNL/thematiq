@@ -50,6 +50,7 @@ class LoginAsideTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-aside-resolves-in-the-pages-language
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-aside-resolves-in-the-pages-language
 	 */
 	public function testFiguresAndFeatureFollowTheLanguage(): void {
 		$source = [

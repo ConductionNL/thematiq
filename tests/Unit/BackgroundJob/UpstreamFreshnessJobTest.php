@@ -51,6 +51,7 @@ class UpstreamFreshnessJobTest extends TestCase {
 	 * reflection to assert the exact declared level.
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-job-is-registered-and-scheduled
 	 */
 	public function testDeclaresDailyIntervalAndTimeInsensitive(): void {
 		$time = $this->createMock(type: ITimeFactory::class);
@@ -89,6 +90,7 @@ class UpstreamFreshnessJobTest extends TestCase {
 	 * alone: UpstreamFreshnessService::runCheck() already never throws).
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-unreachable-upstream-is-a-non-event
 	 */
 	public function testServiceThrowDoesNotEscapeRun(): void {
 		$time = $this->createMock(type: ITimeFactory::class);
