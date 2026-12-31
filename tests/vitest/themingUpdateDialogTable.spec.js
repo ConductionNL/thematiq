@@ -92,4 +92,56 @@ describe('theming sync dialog: the Current / Proposed table', () => {
 			'Reset theme',
 		)
 	})
+
+	// @spec openspec/specs/theming-sync/spec.md#scenario-dialog-shows-color-comparison
+	it('shows a colour as a swatch beside its value, current and proposed, and no swatch for a text', () => {
+		const diffs = [
+			...DIFFS.slice(0, 1),
+			{
+				label: 'Name',
+				kind: 'text',
+				current: 'Nextcloud',
+				proposed: 'Gemeente',
+			},
+		]
+		const rows = [
+			...open({ setName: 'Rijkshuisstijl', diffs }).el.querySelectorAll(
+				'tbody tr',
+			),
+		]
+		const swatches = (row) => [...row.querySelectorAll('[class*="__swatch"]')]
+
+		expect(swatches(rows[0]).map((el) => el.style.background)).toEqual([
+			'rgb(0, 103, 158)',
+			'rgb(21, 66, 115)',
+		])
+		expect(swatches(rows[1])).toHaveLength(0)
+	})
+
+	// @spec openspec/specs/theming-sync/spec.md#scenario-admin-confirms-theming-sync
+	it('hands the open dialog to onConfirm when Update theme is pressed, and keeps it open for the request', () => {
+		const calls = []
+		const dialog = open({
+			setName: 'Rijkshuisstijl',
+			diffs: DIFFS,
+			onConfirm: (handle, button) => calls.push({ handle, button }),
+		})
+
+		dialog.el.querySelector('.nldesign-dialog-confirm').click()
+
+		expect(calls).toHaveLength(1)
+		expect(calls[0].button.textContent.trim()).toBe('Update theme')
+		expect(document.body.contains(dialog.el)).toBe(true)
+	})
+
+	// @spec openspec/specs/theming-sync/spec.md#scenario-admin-cancels-theming-sync
+	it('closes on Cancel without calling onConfirm, so nothing is sent to Nextcloud', () => {
+		const onConfirm = vi.fn()
+		const dialog = open({ setName: 'Rijkshuisstijl', diffs: DIFFS, onConfirm })
+
+		dialog.el.querySelector('.nldesign-dialog-cancel').click()
+
+		expect(onConfirm).not.toHaveBeenCalled()
+		expect(document.body.contains(dialog.el)).toBe(false)
+	})
 })
