@@ -1660,8 +1660,11 @@ describe('the La Frankendesk case page side column', () => {
 				})
 			}
 		})
+		// The 360px column comes from the shared board detail side flag.
+		expect(read('css/token-overrides/frankendesk.css')).toMatch(
+			/--thematiq-board-detail-side-fixed:\s*1;/,
+		)
 		expect(found).toEqual({
-			flex: '0 0 360px',
 			title: 'var(--frankendesk-workplace-ink)',
 		})
 	})

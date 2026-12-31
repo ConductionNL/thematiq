@@ -146,6 +146,7 @@
 
 	--thematiq-search-square: 1;
 	--thematiq-search-fixed: 1;
+	--thematiq-board-detail-side-fixed: 1;
 	/* The widget title row of board LpToday: 18px under the card's top line,
 	   20px in from its side, 8px above the body. */
 	--thematiq-widget-header-flat: 1;
@@ -2542,15 +2543,10 @@ html {
 /* ---------------------------------------------------------------- */
 
 /* Board DqCase draws its side column 360px wide (live: the library's
- * 300px) and titles every side card (Termijn, Gekoppeld, Notitie) as the
- * other cards, .f-sect in the ink, where the board look mutes them to a
- * label in the grey. The id outranks the library's `!important` tone. */
-:is(#content, #content-vue)
-	.cn-look-board.cn-detail-page--with-side
-	> .cn-detail-page__side {
-	flex: 0 0 360px !important;
-}
-
+ * 300px; `--thematiq-board-detail-side-fixed`) and titles every side card
+ * (Termijn, Gekoppeld, Notitie) as the other cards, .f-sect in the ink, where
+ * the board look mutes them to a label in the grey. The id outranks the
+ * library's `!important` tone. */
 :is(#content, #content-vue)
 	.cn-look-board
 	.cn-detail-page__side

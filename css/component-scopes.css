@@ -1557,3 +1557,16 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 		border-bottom: 0 !important;
 	}
 }
+
+/* `--thematiq-board-detail-side-width` (31 Dec 2026, from frankendesk and
+ * rijkshuisstijl): the width of a board detail page's side column, where the
+ * library draws 300px. A set that leaves it unset keeps the library's column.
+ * The id outranks the library's `!important` width. */
+@container style(--thematiq-board-detail-side-fixed: 1) {
+	:root
+		:is(#content, #content-vue)
+		.cn-look-board.cn-detail-page--with-side
+		> .cn-detail-page__side {
+		flex: 0 0 var(--thematiq-board-detail-side-width, 360px) !important;
+	}
+}
