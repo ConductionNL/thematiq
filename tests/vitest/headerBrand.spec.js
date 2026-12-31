@@ -285,7 +285,6 @@ describe('header brand', () => {
 		expect(header.hasAttribute('data-thematiq-brand')).toBe(true)
 	})
 
-	// @spec openspec/specs/workplace-header-brand/spec.md#scenario-no-name-to-show
 	it('links to the open app and shows the emblem, the organisation and the divider', async () => {
 		await loadScript()
 		const host = document.querySelector('.thematiq-brand-host')
@@ -431,6 +430,7 @@ describe('header brand', () => {
 		)
 	})
 
+	// @spec openspec/specs/workplace-header-brand/spec.md#scenario-no-name-to-show
 	it.each([
 		['no apps state', null],
 		['no open app', { files: { active: false, name: 'Files' } }],
