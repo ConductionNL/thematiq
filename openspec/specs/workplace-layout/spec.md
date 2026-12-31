@@ -392,6 +392,7 @@ Nextcloud's login page.
 - AND the footer MUST read "Gemeente Zuiddrecht · werkplek op Nextcloud"
 
 #### Scenario: An SSO button comes first
+@e2e exclude covered in part by tests/vitest/loginCopy.spec.js::moves a single SSO button above the form, labels it and adds the divider (vitest on the real login script: the button comes before the form, reads the set's label and is followed by "of"; that the password button is drawn outlined is a paint check that needs the login page in a browser)
 - GIVEN a login app registers one alternative login
 - WHEN the login page renders
 - THEN the button MUST come before the form in the DOM, read "Inloggen met uw gemeenteaccount", and be followed by "of"
@@ -411,6 +412,7 @@ Nextcloud's login page.
 - THEN the login copy MUST NOT be asked
 
 #### Scenario: The default layout keeps Nextcloud's login page
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testTheDefaultLayoutLoadsNothing (phpunit; on the default layout no initial state is provided and no script is loaded)
 - GIVEN a set on the default layout that carries a `login` block
 - WHEN the login page renders
 - THEN no login copy state and no script MUST be emitted
@@ -495,6 +497,7 @@ app's own name on its tile in the apps menu and on its pin in the top bar; witho
 - AND the page state MUST NOT carry `externalTitle`
 
 #### Scenario: An app carries the organisation's name for it
+@e2e exclude covered by tests/vitest/appMenuAppTitle.spec.js::replaces the app’s own name on its tile and its pin and ::keeps every app’s own name without a configured one (vitest on the real apps menu script)
 - GIVEN `app_menu_config` with launchpad titled "Intranet" and launchpad pinned to the top bar
 - WHEN the apps menu opens
 - THEN launchpad's tile MUST read "Intranet"
@@ -770,6 +773,7 @@ app that declares nothing MUST keep its full navigation.
 - THEN the navigation MUST be 64 px wide through the shared declared-fold rule
 
 #### Scenario: An app that declares nothing never folds
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::carries the rail once: one registered property, folded rules under its style query, switched on only for an app that declares the fold (vitest: the rail is switched on only under the declared-fold query and the shared rules name no app) and tests/vitest/workplaceApps.spec.js (vitest: mail.css sets no rail property)
 - GIVEN a Files page with the sidebar open, Files declaring no fold
 - WHEN it renders
 - THEN the navigation MUST keep its full width
@@ -957,6 +961,7 @@ the login card MUST be sized independently of its parent: `min(var(--thematiq-lo
 and centred, so a wordmark is never cropped and the box never collapses in a flex-centred column.
 
 #### Scenario: A wordmark above the card
+@e2e exclude covered by tests/Unit/LoginLogoAndCardRadiusSheetTest.php::testTheLogoBoxIsSizedByMinAndDrawnWithContain and ::testTheGuestHeaderStretches (phpunit: the logo rule's min() width, contain and the stretching guest header read from css/workplace-login.css)
 - GIVEN `css/workplace-login.css`
 - WHEN the rule for `#header.header-guest .logo` is read
 - THEN its width MUST be the `min()` above, not a percentage, and its background size `contain`
@@ -967,6 +972,7 @@ and centred, so a wordmark is never cropped and the box never collapses in a fle
 falling back to `--border-radius-container-large`.
 
 #### Scenario: A set pins its login card radius
+@e2e exclude covered by tests/Unit/LoginLogoAndCardRadiusSheetTest.php::testAGuestPagesCardReadsTheLoginCardRadius (phpunit: the guest page card's radius reads the login box radius token with the container radius as fallback)
 - GIVEN a set whose tokens name `--nldesign-component-login-box-border-radius: 8px`
 - WHEN a guest page draws its card
 - THEN the card's radius MUST read that token
@@ -1133,6 +1139,7 @@ external apps, and MUST follow a change of the shown entries.
   "11 apps, 4 systemen"
 
 #### Scenario: Zuiddrecht's menu is unchanged
+@e2e exclude covered by tests/vitest/appMenuBoardOptions.spec.js::arranges the menu as before without the options (vitest on the real apps menu script)
 - GIVEN a menu without the keys
 - WHEN it is arranged
 - THEN the external apps MUST fold behind the toggle, the hints MUST be in the footer and no count MUST be drawn
@@ -1197,6 +1204,7 @@ The login aside's feature block MUST read `--thematiq-login-feature-radius` firs
 `--thematiq-login-aside-radius`, then `--border-radius-container`.
 
 #### Scenario: KVK's panel
+@e2e exclude covered in part by tests/vitest/kvkLoginPanelCorners.spec.js (vitest on the files the login page loads: the kvk set gives the panel radius 0 and the feature radius 8px, and the login sheet reads the feature radius first, then the panel radius; the rendered corners at 1440px need the login page in a browser)
 - GIVEN the kvk set (panel radius 0, feature radius 8px)
 - WHEN the login page is drawn at 1440px
 - THEN the figure cards MUST be square and the Werkplek block MUST have an 8px corner
@@ -1237,6 +1245,7 @@ When the login copy has a footer line and a footer link but no footer hint, the 
 footer line after " · ", in the same paragraph.
 
 #### Scenario: KVK's footer
+@e2e exclude covered by tests/vitest/loginCopy.spec.js::closes the footer line with a link that has no hint (vitest on the real login script; the kvk set's own words are asserted in tests/Unit/Service/LoginCopyServiceTest.php::testKvkShipsTheSignInBoardsCopy)
 - GIVEN footer "KVK · werkplek op Nextcloud" and link "Storing en onderhoud" to `/status.php`
 - WHEN the login page is drawn
 - THEN the footer line MUST read "KVK · werkplek op Nextcloud · Storing en onderhoud"
@@ -1246,6 +1255,7 @@ The login copy key `remember_default` MUST accept only `on` and `off`. With `off
 MUST untick Remember me once when the form first shows it ticked, and MUST NOT untick it again.
 
 #### Scenario: KVK's form
+@e2e exclude covered by tests/vitest/loginCopy.spec.js::unticks Remember me once when the set says off (vitest; the box starts unticked and stays ticked once a reader ticks it; the kvk set carrying remember_default off is asserted in tests/Unit/Service/LoginCopyServiceTest.php::testKvkShipsTheSignInBoardsCopy)
 - GIVEN the kvk set with `remember_default: off`
 - WHEN the login form is shown
 - THEN Remember me MUST be unticked

@@ -118,6 +118,7 @@ class LayerControllerTest extends TestCase {
 	 * what the client would insert into the live page.
 	 *
 	 * @spec openspec/specs/css-architecture/spec.md
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-unknown-set
 	 *
 	 * @return void
 	 */

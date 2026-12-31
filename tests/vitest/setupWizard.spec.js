@@ -48,6 +48,7 @@ const LICENCES = [
 ]
 
 describe('the setup model', () => {
+	// @spec openspec/specs/first-time-setup/spec.md#scenario-set-up-again-after-finishing
 	it('opens on the shipped defaults when nothing is set, and on the stored choices on Set up again', () => {
 		const fresh = initialChoices({
 			completed: false,
@@ -333,6 +334,50 @@ describe('the wizard', () => {
 			titles: false,
 			payoff: true,
 		})
+	})
+
+	// @spec openspec/specs/first-time-setup/spec.md#scenario-the-step-offers-no-style-choice
+	it('offers one switch, Use the Thematiq apps menu, and no Workplace or Classic choice', async () => {
+		const vm = await wizard()
+		const words = []
+		const walk = (node) => {
+			if (Array.isArray(node)) {
+				node.forEach(walk)
+			} else if (typeof node === 'string') {
+				words.push(node)
+			} else if (node && typeof node === 'object') {
+				if (node.props) {
+					words.push(
+						...['label', 'aria-label', 'value', 'title']
+							.map((key) => node.props[key])
+							.filter((value) => typeof value === 'string'),
+					)
+				}
+				walk(node.children)
+			}
+		}
+		walk(vm.appsMenu())
+
+		expect(words).toContain('Use the Thematiq apps menu')
+		expect(
+			words.filter((word) => /\b(workplace|classic)\b/i.test(word)),
+		).toEqual([])
+		const radios = []
+		const find = (node) => {
+			if (Array.isArray(node)) {
+				node.forEach(find)
+			} else if (node && typeof node === 'object') {
+				if (
+					node.props
+					&& (node.props.type === 'radio' || node.type === 'select')
+				) {
+					radios.push(node.props.id)
+				}
+				find(node.children)
+			}
+		}
+		find(vm.appsMenu())
+		expect(radios.filter((id) => /style/i.test(String(id)))).toEqual([])
 	})
 
 	it('names the parts that were not applied and keeps Apply open', async () => {

@@ -484,6 +484,9 @@ class CssInjectionServiceTest extends TestCase {
 	 * design-system and token layer.
 	 *
 	 * @spec openspec/specs/runtime-file-storage/spec.md
+	 * @spec openspec/specs/custom-css-overrides/spec.md#scenario-file-exists-with-custom-tokens
+	 * @spec openspec/specs/custom-css-overrides/spec.md#scenario-custom-override-wins-over-nl-design-token-set
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-custom-overrides-still-come-last
 	 *
 	 * @return void
 	 */
@@ -876,6 +879,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * default), even for the `lasuite` design system.
 	 *
 	 * @spec openspec/specs/marianne-font/spec.md
+	 * @spec openspec/specs/lasuite-stack/spec.md#scenario-inter-served-by-default-marianne-gated
 	 *
 	 * @return void
 	 */
