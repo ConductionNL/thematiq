@@ -148,6 +148,14 @@ describe('conduction-new sign-in', () => {
 		expect(d['background']).toBe('var(--c-red-50)')
 	})
 
+	it('draws the failed sign-in banner with its rail on the squared inline-start side', () => {
+		const banner = declsFor((s) => s.endsWith('.login-form .thematiq-login-error'))
+		expect(banner['border-inline-start']).toBe('3px solid var(--c-red-700)')
+		expect(banner['border-radius']).toBe('0')
+		expect(banner['border-start-end-radius']).toBe('6px')
+		expect(banner['border-end-end-radius']).toBe('6px')
+	})
+
 	it('draws the invalid field with a 2px red-700 edge', () => {
 		const d = declsFor((s) =>
 			s.endsWith(".login-form .input-field__input[aria-invalid='true']"),
