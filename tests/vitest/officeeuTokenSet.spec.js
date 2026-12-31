@@ -697,6 +697,7 @@ describe('officeeu: Files as the boards draw it', () => {
 		expect(declared(batch, 'color')[0]).toMatch(/--officeeu-files-link/)
 	})
 
+	// @spec openspec/specs/officeeu-token-set/spec.md#scenario-files-on-the-officeeu-set-with-the-recommendations-app-enabled
 	it('leaves out the recommendations strip above the Files list, no other list header', () => {
 		const hidden = rules
 			.filter((rule) =>
