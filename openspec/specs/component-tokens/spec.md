@@ -185,6 +185,7 @@ Code today: the checkbox in `templates/settings/admin.php` (`nldesign-primary-dr
 @e2e exclude Covered by unit tests (tests/Unit/Service/CssInjectionServiceTest.php, tests/Unit/Controller/SettingsControllerEndpointsTest.php, tests/vitest/admin-token-editor.spec.js); no Playwright spec drives the switch yet.
 
 #### Scenario: Off by default leaves stored component colours alone
+@e2e exclude covered in part by tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsAbsentWhenDisabled (phpunit; with the setting never written, `css/primary-lock.css` is not emitted. That the stored login button colour then paints is the unchanged cascade of the overrides file and needs a rendered page)
 - GIVEN `primary_drives_components` was never set
 - AND the admin stored a background colour for the login button
 - WHEN a page renders
@@ -487,6 +488,7 @@ design system's stylesheet, never asserted.
 @e2e exclude Record content; nothing on screen changes, and tests/vitest/nextcloudTokenReach.spec.js proves every entry.
 
 #### Scenario: The record covers the inventory (each Nextcloud internal token has a recorded reach)
+@e2e exclude covered by tests/vitest/nextcloudTokenReach.spec.js::covers every Nextcloud component and slot token of the inventory and nothing else and ::gives each token one of the four reaches (vitest)
 
 - GIVEN the internal token map
 - WHEN its Nextcloud component and slot tokens are listed
@@ -494,12 +496,14 @@ design system's stylesheet, never asserted.
 - AND each has one of the four reaches
 
 #### Scenario: A fixed colour counts as literal
+@e2e exclude covered by tests/vitest/nextcloudTokenReach.spec.js::records the fixed colours of the PDF viewer, code highlighting and the date picker as literal (vitest)
 
 - GIVEN a PDF viewer, code highlighting or date picker token whose stock value is a fixed colour
 - WHEN the record is read
 - THEN the token is recorded as `literal`, not as a gap a set must fill
 
 #### Scenario: A token that reads another internal token inherits its reach
+@e2e exclude covered by tests/vitest/nextcloudTokenReach.spec.js::records the fixed colours of the PDF viewer, code highlighting and the date picker as literal and ::gives a token that reads only other internal tokens the reach of the first one it reads (vitest; the first asserts `--nldesign-nc-alt-text-active-bg-color` is literal and names `--nldesign-nc-alt-text-opacity`)
 
 - GIVEN `--nldesign-nc-alt-text-active-bg-color`, whose stock value reads `--alt-text-opacity`
 - WHEN the record is read
