@@ -25,6 +25,10 @@
  * workplace-layout.css, so La Frankendesk and Rijkshuisstijl lose their own
  * `gap: 0 !important` rule (override sheets are not counted here).
  *
+ * Raised again on 31 Dec 2026 to 13,849 gzipped (thematiq#3742): the create
+ * menu in header-workplace.css reads --thematiq-quick-add-menu-radius first,
+ * so kvk and zuidwaard lose their own 8px corner rule.
+ *
  * The list follows LayoutStylesheets::forOptions() and forApp() for the set's
  * own layout block in token-sets.json, so a new option the set switches on is
  * counted too. The login page's sheet (workplace-login) is not loaded on a
@@ -40,7 +44,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const RAW_CAP = 76547
-const GZIP_CAP = 13842
+const GZIP_CAP = 13849
 
 /**
  * The CSS a page is served, as it is measured: without comments and the line a comment stood on.
