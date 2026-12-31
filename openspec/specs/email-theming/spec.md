@@ -40,7 +40,7 @@ it cannot derive — a theming failure MUST never prevent an email from being bu
   rendering for that element
 
 #### Scenario: Any theming failure degrades to stock rendering
-@e2e exclude covered by tests/Unit/Mail/NLDesignEMailTemplateTest.php::testThrowingServiceFallsBackToStock, ::testRealServiceLookupFailureFallsBackToStock and ::testNullServiceFallsBackToStock (phpunit): the output is byte-identical to the stock template
+@e2e exclude covered by tests/Unit/Mail/NLDesignEMailTemplateTest.php::testThrowingServiceFallsBackToStock, ::testRealServiceLookupFailureFallsBackToStock and ::testNullServiceFallsBackToStockRendering (phpunit): the output is byte-identical to the stock template
 
 - GIVEN `mail_template_class` points at the nldesign template
 - AND resolving nldesign services throws (app disabled mid-request, unreadable manifest, DI
