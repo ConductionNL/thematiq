@@ -128,6 +128,8 @@ class TokenSetConverterServiceTest extends TestCase {
 	/**
 	 * Input A: a class-scoped block, its var() chain resolved to a literal.
 	 *
+	 * @spec openspec/specs/token-set-converter/spec.md#scenario-built-theme-css-is-converted-from-a-class-scoped-block
+	 *
 	 * @return void
 	 */
 	public function testBuiltThemeCssIsInputAWithItsChainResolved(): void {
@@ -143,6 +145,8 @@ class TokenSetConverterServiceTest extends TestCase {
 
 	/**
 	 * Input B: a DTCG document goes through DesignTokensMapper.
+	 *
+	 * @spec openspec/specs/token-set-converter/spec.md#scenario-a-dtcg-document-is-routed-to-the-existing-mapper
 	 *
 	 * @return void
 	 */
@@ -173,6 +177,8 @@ class TokenSetConverterServiceTest extends TestCase {
 	/**
 	 * Input D: an existing set runs add-only.
 	 *
+	 * @spec openspec/specs/token-set-converter/spec.md#scenario-an-existing-token-set-is-detected-as-input-d
+	 *
 	 * @return void
 	 */
 	public function testAnExistingSetIsInputDAndKeepsItsValues(): void {
@@ -187,6 +193,8 @@ class TokenSetConverterServiceTest extends TestCase {
 	/**
 	 * Content matching no accepted shape is refused with a 422 and nothing to store.
 	 *
+	 * @spec openspec/specs/token-set-converter/spec.md#scenario-unrecognised-content-is-refused
+	 *
 	 * @return void
 	 */
 	public function testUnrecognisedContentIsRefused(): void {
@@ -200,6 +208,8 @@ class TokenSetConverterServiceTest extends TestCase {
 
 	/**
 	 * The contrast guard darkens a primary that fails its declared text colour.
+	 *
+	 * @spec openspec/specs/token-set-converter/spec.md#scenario-the-contrast-guard-cannot-emit-a-set-that-fails-the-contrast-audit
 	 *
 	 * @return void
 	 */
@@ -322,6 +332,8 @@ class TokenSetConverterServiceTest extends TestCase {
 	/**
 	 * The never policy refuses layout, type scale and clickable areas, and keeps components.
 	 *
+	 * @spec openspec/specs/token-set-converter/spec.md#scenario-layout-type-scale-and-clickable-area-tokens-are-refused-with-a-reason
+	 *
 	 * @return void
 	 */
 	public function testTheNeverPolicySkipsLayoutAndKeepsComponents(): void {
@@ -358,6 +370,8 @@ class TokenSetConverterServiceTest extends TestCase {
 	/**
 	 * A var() chain that leaves the input is reported, never emitted.
 	 *
+	 * @spec openspec/specs/token-set-converter/spec.md#scenario-a-var-chain-that-leaves-the-input-is-not-emitted-as-is
+	 *
 	 * @return void
 	 */
 	public function testAnUnresolvedVarIsReportedAndNotEmitted(): void {
@@ -372,6 +386,8 @@ class TokenSetConverterServiceTest extends TestCase {
 
 	/**
 	 * An external url() is dropped by the converter, so the validator never sees it.
+	 *
+	 * @spec openspec/specs/token-set-converter/spec.md#scenario-an-external-url-value-is-dropped-before-the-validator-sees-it
 	 *
 	 * @return void
 	 */
