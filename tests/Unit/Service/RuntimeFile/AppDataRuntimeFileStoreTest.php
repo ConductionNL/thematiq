@@ -114,6 +114,7 @@ final class AppDataRuntimeFileStoreTest extends TestCase {
 	 * The revision is twelve characters that follow the etag, the time and the size.
 	 *
 	 * @return void
+	 * @spec openspec/specs/runtime-file-storage/spec.md#scenario-a-change-gets-a-new-url
 	 */
 	public function testTheRevisionFollowsTheEtagTimeAndSize(): void {
 		$revision = function (string $etag, int $mtime, int $size): string {
