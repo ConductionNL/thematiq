@@ -224,6 +224,8 @@ class LoginCopyServiceTest extends TestCase {
 	 * The shipped Zuiddrecht copy, in Dutch, as the NcLogin board writes it.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-login-copy
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrecht-ships-the-boards-copy
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrechts-login-page
 	 *
 	 * @return void
 	 */
@@ -288,6 +290,8 @@ class LoginCopyServiceTest extends TestCase {
 	 * The shipped KVK copy, in Dutch and English, as board kvk/SignIn writes it.
 	 *
 	 * @spec openspec/changes/kvk-login-copy/specs/workplace-layout/spec.md
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-kvks-footer
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-kvks-form
 	 *
 	 * @return void
 	 */
@@ -324,6 +328,7 @@ class LoginCopyServiceTest extends TestCase {
 	 * which resolve as the brand caption.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-rijkshuisstijl-set-carries-the-rijks-words-only
 	 *
 	 * @return void
 	 */
@@ -439,6 +444,7 @@ class LoginCopyServiceTest extends TestCase {
 	 * a language it does not name gets nothing, so Nextcloud's words stay.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-login-copy
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-language-the-copy-does-not-name-keeps-nextclouds-words
 	 *
 	 * @return void
 	 */
@@ -460,6 +466,7 @@ class LoginCopyServiceTest extends TestCase {
 	 * The administrator's override wins key by key; the set's other keys stay.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-login-copy
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-administrators-override-wins-key-by-key
 	 *
 	 * @return void
 	 */
@@ -621,6 +628,7 @@ class LoginCopyServiceTest extends TestCase {
 	 * Every other layout keeps Nextcloud's login page: no state, no script.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-draws-the-login-card-of-the-board
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-default-layout-keeps-nextclouds-login-page
 	 *
 	 * @return void
 	 */
@@ -713,6 +721,8 @@ class LoginCopyServiceTest extends TestCase {
 	 * language this app has no translation for leaves Nextcloud's own.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-every-word-on-the-login-card-follows-the-language
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-dutch-browser-on-zuiddrecht
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-language-without-a-translation
 	 *
 	 * @return void
 	 */
@@ -753,6 +763,8 @@ class LoginCopyServiceTest extends TestCase {
 	 * words and the six parts of the workplace, in Dutch and in English.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-login-card-may-list-the-parts-of-the-workplace
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-la-frankendesks-six-parts
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-la-frankendesk-sets-shield
 	 *
 	 * @return void
 	 */

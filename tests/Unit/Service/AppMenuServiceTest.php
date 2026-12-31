@@ -375,6 +375,7 @@ class AppMenuServiceTest extends TestCase {
 	 * The shipped KVK menu, in Dutch: the board's apps with their purpose lines and the section and footer options.
 	 *
 	 * @spec openspec/changes/apps-menu-board-options/specs/workplace-layout/spec.md#requirement-a-token-set-may-shape-the-apps-menus-sections-and-footer
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-kvk-set-ships-the-boards-menu
 	 *
 	 * @return void
 	 */

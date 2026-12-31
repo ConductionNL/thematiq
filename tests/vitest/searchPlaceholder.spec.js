@@ -202,6 +202,7 @@ describe('the search placeholder', () => {
 		window.history.pushState({}, '', '/')
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-kvk-dashboard
 	it('KVK dashboard: the address key wins on a dashboard, also after moving there without a reload, and the app words stay on the start page', async () => {
 		const pages = { '/apps/launchpad/dashboards/': 'Zoek in alle apps' }
 		global.OCP = {
@@ -231,6 +232,7 @@ describe('the search placeholder', () => {
 		window.history.pushState({}, '', '/')
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-a-map-without-address-keys
 	it('a map without address keys: a dashboard address keeps the app words', async () => {
 		installState('Zoek op het intranet')
 		for (const address of [

@@ -166,6 +166,7 @@ describe('pinned apps in the top bar', () => {
 		).toBe('page')
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-kvk-dashboard-named-page-may-mark-no-pinned-app-current
 	it('takes the current mark off the open app on a page that names itself, only when the sheets ask', async () => {
 		page()
 		installState({ labels: LABELS, order: [], pins: ['files', 'deck'] })
@@ -515,6 +516,7 @@ describe('pinned apps in the top bar', () => {
 		delete global.ResizeObserver
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-pins-with-fractional-widths
 	it("gives the row its pins' drawn widths, fractions included, so the last pin does not fold", async () => {
 		let callback = null
 		global.ResizeObserver = class {
@@ -552,6 +554,8 @@ describe('pinned apps in the top bar', () => {
 		delete global.ResizeObserver
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-a-settled-bar
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-the-web-font-loads-after-the-first-fold
 	it('re-folds after a web font narrows the pins: the row asks for less and the last pin unfolds; a settled bar changes nothing', async () => {
 		let callback = null
 		global.ResizeObserver = class {

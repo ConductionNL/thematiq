@@ -40,6 +40,7 @@ class LoginPartsTest extends TestCase {
 
 	/**
 	 * A part keeps its label in the page's language and a path icon; anything else is left out.
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-an-icon-that-is-not-a-path
 	 *
 	 * @return void
 	 */

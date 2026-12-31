@@ -53,6 +53,7 @@ function idCount(selector) {
 describe("every app's sidebar has one width", () => {
 	const shared = rulesOf('css/workplace-layout.css')
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-files-deck-and-a-conduction-index-page-share-the-sidebar
 	it('the shared rule sets one width for every app', () => {
 		const rule = shared.find((r) => r.selector === SIDEBAR)
 		expect(rule?.decls).toEqual({

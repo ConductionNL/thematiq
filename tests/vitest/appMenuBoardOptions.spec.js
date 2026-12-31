@@ -131,6 +131,7 @@ describe('the set options of the apps menu', () => {
 		delete window.ThematiqMenuSettingsDialog
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-the-external-apps-stay-open-with-a-count
 	it('keeps the external apps open under the set heading and counts the entries', async () => {
 		const grid = openMenu()
 		installState(menu(BOARD))
@@ -188,6 +189,7 @@ describe('the set options of the apps menu', () => {
 		expect(footer.lastElementChild.className).toBe('thematiq-app-menu__count')
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-a-configured-title-names-the-panel
 	it('names the panel with the menu title and keeps the hint beside it', async () => {
 		const grid = openMenu()
 		installState(
@@ -207,6 +209,7 @@ describe('the set options of the apps menu', () => {
 		)
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-without-a-title-the-panel-keeps-apps
 	it('keeps "Apps" as the title without a menu title', async () => {
 		const grid = openMenu()
 		installState(menu(BOARD))
@@ -217,6 +220,7 @@ describe('the set options of the apps menu', () => {
 		).toBe('Apps')
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrechts-menu-is-unchanged
 	it('arranges the menu as before without the options', async () => {
 		const grid = openMenu()
 		installState(menu())
