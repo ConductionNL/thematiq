@@ -116,6 +116,8 @@ class ThemePreviewBannerServiceTest extends TestCase {
 	/**
 	 * Without an active preview nothing at all is emitted.
 	 *
+	 * @spec openspec/specs/theme-preview/spec.md#scenario-no-banner-payload-without-a-preview
+	 * @spec openspec/specs/theme-preview/spec.md#scenario-non-admin-users-are-never-affected
 	 * @return void
 	 */
 	public function testInactivePreviewEmitsNothing(): void {
