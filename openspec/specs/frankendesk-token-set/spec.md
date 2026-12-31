@@ -666,6 +666,7 @@ Under the frankendesk set, the buttons with words in a record page's header SHAL
 - THEN both are square 40px buttons with 15px words and no icon, outlined and filled in #000091
 
 #### Scenario: List stepper
+@e2e exclude covered in part by tests/vitest/frankendeskWorkplace.spec.js::leaves the list stepper's icon-only buttons out of the record header rules (vitest on the override file: every record header button rule excludes the list navigation and icon-only buttons; that the stepper then paints its own look needs the record page in a browser)
 - GIVEN the previous and next record buttons (icon only)
 - THEN they keep their own look
 
@@ -902,6 +903,7 @@ The frankendesk set MUST draw the words of a board-look detail header's secondar
 the same colour as its edge.
 
 #### Scenario: Aanvulling vragen
+@e2e exclude covered in part by tests/vitest/frankendeskWorkplace.spec.js::draws the secondary header button's words in the link blue, the colour of its edge (vitest on the override file: the words and the edge both read the link blue, which is #000091 in the light scope; the rendered label on a Dossiq case page needs a browser)
 - GIVEN the frankendesk set and a Dossiq case page in the board look
 - WHEN a secondary header button renders
 - THEN its label is drawn in #000091, as its border
