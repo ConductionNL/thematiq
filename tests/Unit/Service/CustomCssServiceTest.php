@@ -107,6 +107,8 @@ class CustomCssServiceTest extends TestCase {
 	 * The enabled flag is one app config value, not a database table.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-feature-disabled-by-default-on-fresh-install
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-enabled-flag-stored-via-appconfig-not-a-database-table
 	 */
 	public function testEnabledFlagLivesInAppConfig(): void {
 		$this->appConfig->expects($this->once())
@@ -135,6 +137,8 @@ class CustomCssServiceTest extends TestCase {
 	 * What the administrator saves is what the editor shows again.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-well-formed-submission-accepted
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-write-new-custom-css
 	 */
 	public function testSavedCssReadsBackExactlyAsWritten(): void {
 		$css = ".header {\n\tcolor: red;\n}";
@@ -198,6 +202,7 @@ class CustomCssServiceTest extends TestCase {
 	 * A rejected submission writes nothing and leaves no temp file.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-validation-failure-returns-a-structured-error-nothing-is-written
 	 */
 	public function testValidationFailureWritesNothing(): void {
 		$this->service->write(css: 'a { color: red; }');
@@ -216,6 +221,10 @@ class CustomCssServiceTest extends TestCase {
 	 * @spec openspec/specs/custom-css-freeform/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-oversized-submission-rejected
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-remote-import-directives-rejected
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-unbalanced-braces-rejected
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-reserved-variable-declared-at-root-is-rejected
 	 */
 	public function testEveryRejectionLeavesTheStoredFileUnchanged(): void {
 		$this->service->write(css: 'a { color: red; }');

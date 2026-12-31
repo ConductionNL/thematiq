@@ -1073,6 +1073,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/custom-css-freeform/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-freeform-css-wins-over-the-token-editor
 	 */
 	public function testCustomCssEmittedLastWhenEnabledAndPresent(): void {
 		$this->configureAppValues();
@@ -1102,6 +1103,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/custom-css-freeform/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-freeform-css-does-not-affect-the-preview-banner
 	 */
 	public function testCustomCssIsLinkedBeforeThePreviewBannerAssets(): void {
 		$this->configureAppValues();
@@ -1133,6 +1135,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/custom-css-freeform/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-feature-disabled-by-default-on-fresh-install
 	 */
 	public function testCustomCssNotEmittedWhenDisabled(): void {
 		$this->configureAppValues();
