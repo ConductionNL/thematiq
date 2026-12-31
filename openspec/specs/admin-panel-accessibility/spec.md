@@ -45,6 +45,7 @@ by any path (cancel, overlay click, confirm, or Escape).
   to the control that opened the dialog
 
 #### Scenario: Apply-token-set dialog traps focus and closes on Escape
+@e2e exclude covered by tests/vitest/admin-a11y.spec.js::closes on Escape the way Cancel does: the old set comes back and focus returns (vitest; the selector value, the custom properties and the focus are asserted on the real admin script, the page itself needs a browser session on the shared instance)
 
 
 - GIVEN the apply-token-set dialog is open (triggered by switching the active token set)
@@ -60,6 +61,7 @@ Every `role="tablist"` on the admin settings page MUST contain elements with `ro
 MUST move the selection and focus between tabs.
 
 #### Scenario: The preview switch is operated with the arrow keys
+@e2e exclude covered by tests/vitest/admin-a11y.spec.js::moves to the next view with the right arrow and shows its stage and ::gives each view button the tab role, with only the selected one in the tab order (vitest on the real admin script)
 
 
 - GIVEN the App/Login preview switch with keyboard focus on the App tab
