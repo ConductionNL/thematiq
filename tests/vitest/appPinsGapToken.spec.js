@@ -37,13 +37,40 @@ describe('the gap between pinned apps', () => {
 	})
 
 	it('is set as the token by the hairline header and by kvk and zuidwaard', () => {
-		expect(pinsBarBodies(read('header-hairline.css')).join('')).toContain('--thematiq-pin-gap: 4px;')
-		expect(pinsBarBodies(read('token-overrides/kvk.css')).join('')).toContain('--thematiq-pin-gap: 6px;')
-		expect(pinsBarBodies(read('token-overrides/zuidwaard.css')).join('')).toContain('--thematiq-pin-gap: 6px;')
+		expect(pinsBarBodies(read('header-hairline.css')).join('')).toContain(
+			'--thematiq-pin-gap: 4px;',
+		)
+		expect(pinsBarBodies(read('token-overrides/kvk.css')).join('')).toContain(
+			'--thematiq-pin-gap: 6px;',
+		)
+		expect(
+			pinsBarBodies(read('token-overrides/zuidwaard.css')).join(''),
+		).toContain('--thematiq-pin-gap: 6px;')
 	})
 
-	it('is not also declared as a bare gap by kvk and zuidwaard', () => {
-		for (const file of ['kvk.css', 'zuidwaard.css']) {
+	it('is set as the token by conduction-new, officeeu and rijkshuisstijl', () => {
+		const sets = {
+			'conduction-new.css': '2px',
+			'officeeu.css': '8px',
+			'rijkshuisstijl.css': '2px',
+		}
+		for (const [file, gap] of Object.entries(sets)) {
+			expect(
+				pinsBarBodies(read(join('token-overrides', file))).join(''),
+				file,
+			).toContain(`--thematiq-pin-gap: ${gap};`)
+		}
+	})
+
+	it('is not also declared as a bare gap by the sets that use the token', () => {
+		// rijkshuisstijl keeps a bare gap in its 7e rule, which outranks the workplace header's row-gap.
+		const files = [
+			'kvk.css',
+			'zuidwaard.css',
+			'conduction-new.css',
+			'officeeu.css',
+		]
+		for (const file of files) {
 			for (const body of pinsBarBodies(read(join('token-overrides', file)))) {
 				expect(body, file).not.toMatch(/(^|[;\s])gap\s*:/)
 			}

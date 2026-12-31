@@ -583,11 +583,11 @@ html {
 	--thematiq-pin-tab-pad: 8px;
 	--thematiq-pin-tab-size: 16px;
 	--thematiq-pin-tab-hover-fill: var(--nldesign-color-primary-light);
+	--thematiq-pin-gap: 2px;
 
 	flex: none;
 	align-self: stretch;
 	align-items: stretch;
-	gap: 2px;
 }
 
 :root body:not(#x):not(#y) #header .thematiq-app-pins__pin[data-thematiq-pin],
