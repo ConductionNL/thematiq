@@ -392,6 +392,7 @@ Shipped design systems are `none`, `nldesign`, `summer-breeze`, `high-contrast`,
 (optionally) `cunningham`.
 
 #### Scenario: Design system resolved from token set metadata
+@e2e exclude the bundle is data read from design-systems.json and token-sets.json, not a rendered page; vitest tests/vitest/designSystemResolution.spec.js::resolves a token set to its design system and the nldesign bundle
 
 - GIVEN `token-sets.json` contains an entry with `design_system: "nldesign"`
 - WHEN `DesignSystemService::getTokenSetMeta()` is called for that token set
@@ -399,6 +400,7 @@ Shipped design systems are `none`, `nldesign`, `summer-breeze`, `high-contrast`,
 - AND `DesignSystemService::getDesignSystem("nldesign")` MUST return the nldesign stylesheet bundle
 
 #### Scenario: La Suite design system resolves
+@e2e exclude the bundle is data read from design-systems.json and token-sets.json, not a rendered page; vitest tests/vitest/designSystemResolution.spec.js::loads the five lasuite stylesheets in order, then the lasuite token set
 
 - GIVEN `token-sets.json` contains the `lasuite` entry with `design_system: "lasuite"`
 - WHEN `DesignSystemService::getDesignSystem("lasuite")` is called
