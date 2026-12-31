@@ -18,13 +18,14 @@ const PAGE =
 	+ '<div class="unified-search-menu"><button>Unified search</button></div>'
 	+ '</div></header>'
 
-const STATE = {
+let STATE = {
 	enabled: true,
 	askAvailable: true,
 	assistantEnabled: true,
 	suggestions: ['Which of my documents mention the budget?', 'Summarise the latest meeting notes'],
 }
 
+const BASE_STATE = { ...STATE }
 let calls
 let scheduleStatus
 let taskReplies
@@ -40,6 +41,12 @@ let added
 function fakeFetch(url, options = {}) {
 	calls.push({ url, method: options.method || 'GET', body: options.body ? JSON.parse(options.body) : null })
 	const answer = (status, data) => Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve({ ocs: { data } }) })
+	if (url.includes('/apps/assistant/chat/sessions')) {
+		return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ session: { id: 42 } }) })
+	}
+	if (url.includes('/apps/assistant/chat/new_message')) {
+		return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({}) })
+	}
 	if (url.includes('/taskprocessing/schedule')) {
 		return scheduleStatus === 200 ? answer(200, { task: { id: 7 } }) : answer(scheduleStatus, null)
 	}
@@ -83,6 +90,7 @@ describe('the search panel, Ask AI', () => {
 	beforeEach(() => {
 		vi.useFakeTimers()
 		document.body.innerHTML = PAGE
+		STATE = { ...BASE_STATE }
 		calls = []
 		scheduleStatus = 200
 		taskReplies = []
@@ -208,5 +216,103 @@ describe('the search panel, Ask AI', () => {
 		const view = document.querySelector('.thematiq-header-search__ask')
 		expect(view.textContent).toContain('This takes longer than usual. You will find the answer in the Assistant.')
 		expect(view.querySelector('a').getAttribute('href')).toBe('/apps/assistant/task/view/7')
+	})
+
+	it('asks a follow-up with the last exchange in the prompt and keeps both answers', async () => {
+		taskReplies = [
+			successful('Two documents.', [JSON.stringify({ id: '1', label: 'Budget', icon: '', url: '/f/1' })]),
+			successful('The second one.', [JSON.stringify({ id: '2', label: 'Minutes', icon: '', url: '/f/2' })]),
+		]
+		await openAsk()
+		await ask('Which of my documents mention the budget?')
+		await vi.advanceTimersByTimeAsync(1000)
+		const follow = document.querySelector('.thematiq-header-search__follow-up')
+		follow.value = 'And which of them is the newest?'
+		follow.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+		await flush()
+		await vi.advanceTimersByTimeAsync(1000)
+
+		const prompts = calls.filter((c) => c.url.includes('/taskprocessing/schedule')).map((c) => c.body.input.prompt)
+		expect(prompts[1]).toContain('Which of my documents mention the budget?')
+		expect(prompts[1]).toContain('Two documents.')
+		expect(prompts[1]).toContain('And which of them is the newest?')
+		const view = document.querySelector('.thematiq-header-search__ask')
+		expect(view.querySelectorAll('.thematiq-header-search__answer')).toHaveLength(2)
+		expect([...view.querySelectorAll('.thematiq-header-search__source')].map((c) => c.textContent)).toEqual(['1 Budget', '1 Minutes'])
+	})
+
+	it('cuts the earlier exchange to 2,000 characters in a follow-up prompt', async () => {
+		taskReplies = [successful('x'.repeat(5000), []), successful('ok', [])]
+		await openAsk()
+		await ask('Long')
+		await vi.advanceTimersByTimeAsync(1000)
+		const follow = document.querySelector('.thematiq-header-search__follow-up')
+		follow.value = 'More'
+		follow.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+		await flush()
+
+		const prompt = calls.filter((c) => c.url.includes('/taskprocessing/schedule'))[1].body.input.prompt
+		expect(prompt.length).toBeLessThan(2100)
+		expect(prompt).toContain('Follow-up question: More')
+	})
+
+	it('shows no Continue in Assistant without the Assistant app', async () => {
+		STATE = { ...STATE, assistantEnabled: false }
+		taskReplies = [successful('Answer.', [])]
+		await openAsk()
+		await ask('Q')
+		await vi.advanceTimersByTimeAsync(1000)
+
+		expect(document.body.textContent).not.toContain('Continue in Assistant')
+	})
+
+	it('continues in the Assistant chat with every question and answer, then opens its session', async () => {
+		STATE = { ...STATE, chatAvailable: true }
+		global.OC = { webroot: '', redirect: vi.fn() }
+		taskReplies = [successful('Two documents.', [JSON.stringify({ id: '1', label: 'Budget', icon: '', url: '/f/1' })])]
+		await openAsk()
+		await ask('Which of my documents mention the budget?')
+		await vi.advanceTimersByTimeAsync(1000)
+		;[...document.querySelectorAll('.thematiq-header-search__action')].find((b) => b.textContent === 'Continue in Assistant').click()
+		for (let i = 0; i < 6; i++) {
+			await flush()
+		}
+
+		const sessions = calls.filter((c) => c.url.includes('/chat/sessions'))
+		expect(sessions[0].body).toEqual({ title: 'Which of my documents mention the budget?' })
+		const messages = calls.filter((c) => c.url.includes('/chat/new_message')).map((c) => [c.method, c.body.role, c.body.content])
+		expect(messages).toEqual([
+			['PUT', 'human', 'Which of my documents mention the budget?'],
+			['PUT', 'assistant', 'Two documents.\n\n- [Budget](/f/1)'],
+		])
+		expect(OC.redirect).toHaveBeenCalledWith('/apps/assistant/?sessionId=42')
+		delete global.OC
+	})
+
+	it('opens the Assistant form with the last question when its chat is not available', async () => {
+		global.OCA = { Assistant: { openAssistantForm: vi.fn() } }
+		taskReplies = [successful('Answer.', [])]
+		await openAsk()
+		await ask('The question')
+		await vi.advanceTimersByTimeAsync(1000)
+		;[...document.querySelectorAll('.thematiq-header-search__action')].find((b) => b.textContent === 'Continue in Assistant').click()
+
+		expect(global.OCA.Assistant.openAssistantForm).toHaveBeenCalledWith({
+			appId: 'thematiq',
+			taskType: 'context_chat:context_chat',
+			inputs: { prompt: 'The question' },
+		})
+		delete global.OCA
+	})
+
+	it('says the Assistant could not be opened and keeps the conversation', async () => {
+		taskReplies = [successful('Answer.', [])]
+		await openAsk()
+		await ask('The question')
+		await vi.advanceTimersByTimeAsync(1000)
+		;[...document.querySelectorAll('.thematiq-header-search__action')].find((b) => b.textContent === 'Continue in Assistant').click()
+
+		expect(document.querySelector('.thematiq-header-search__assistant-error').textContent).toBe('The Assistant could not be opened.')
+		expect(document.querySelector('.thematiq-header-search__answer-text').textContent).toBe('Answer.')
 	})
 })

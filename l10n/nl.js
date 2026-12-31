@@ -2670,7 +2670,11 @@ OC.L10N.register(
         "Sources": "Bronnen",
         "Thinking…": "Even denken…",
         "This takes longer than usual. You will find the answer in the Assistant.": "Dit duurt langer dan normaal. Je vindt het antwoord in de Assistent.",
-        "You asked many questions in a short time. Try again in a minute.": "Je stelde veel vragen in korte tijd. Probeer het over een minuut opnieuw."
+        "You asked many questions in a short time. Try again in a minute.": "Je stelde veel vragen in korte tijd. Probeer het over een minuut opnieuw.",
+        "Ask a follow-up question": "Stel een vervolgvraag",
+        "Continue in Assistant": "Verder in de Assistent",
+        "New question": "Nieuwe vraag",
+        "The Assistant could not be opened.": "De Assistent kon niet worden geopend."
     },
     "nplurals=2; plural=(n != 1);"
 )

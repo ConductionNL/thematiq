@@ -273,3 +273,19 @@
 .thematiq-header-search__caution {
 	color: var(--color-text-maxcontrast);
 }
+
+.thematiq-header-search__follow-up {
+	width: 100%;
+	margin-block-start: 8px;
+}
+
+.thematiq-header-search__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-block-start: 8px;
+}
+
+.thematiq-header-search__assistant-error {
+	color: var(--color-error-text, var(--color-main-text));
+}

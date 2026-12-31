@@ -653,6 +653,7 @@
 		var taskId = null
 		var timer = null
 		var run = 0
+		var history = []
 
 		function stop() {
 			run++
@@ -678,6 +679,7 @@
 
 		function show(onSuggestion) {
 			cancel()
+			history = []
 			container.textContent = ''
 			container.appendChild(
 				make('h3', { class: 'thematiq-header-search__group-title' }, t('thematiq', 'Ask about your work')),
@@ -698,14 +700,10 @@
 			container.appendChild(list)
 		}
 
-		function answer(question, text, sources) {
-			container.textContent = ''
-			container.appendChild(
-				make('p', { class: 'thematiq-header-search__asked' }, question),
-			)
+		function exchange(item) {
 			var card = make('div', { class: 'thematiq-header-search__answer' })
-			card.appendChild(answerNodes(text))
-			var chips = parseSources(sources)
+			card.appendChild(answerNodes(item.text))
+			var chips = parseSources(item.sources)
 			if (chips.length > 0) {
 				var row = make('div', { class: 'thematiq-header-search__sources' })
 				row.appendChild(make('span', {}, t('thematiq', 'Sources')))
@@ -716,10 +714,149 @@
 				})
 				card.appendChild(row)
 			}
-			container.appendChild(card)
+			return card
+		}
+
+		function button(label, onClick) {
+			var element = make('button', { type: 'button', class: 'thematiq-header-search__action' }, label)
+			element.addEventListener('click', onClick)
+			return element
+		}
+
+		function answer(question, text, sources) {
+			history.push({ question: question, text: text, sources: sources })
+			container.textContent = ''
+			history.forEach(function (item) {
+				container.appendChild(make('p', { class: 'thematiq-header-search__asked' }, item.question))
+				container.appendChild(exchange(item))
+			})
 			container.appendChild(
 				make('p', { class: 'thematiq-header-search__caution' }, t('thematiq', 'AI answers can be wrong. Check the sources before you act on them.')),
 			)
+			var follow = make('input', {
+				type: 'text',
+				class: 'thematiq-header-search__follow-up',
+				'aria-label': t('thematiq', 'Ask a follow-up question'),
+				placeholder: t('thematiq', 'Ask a follow-up question'),
+			})
+			follow.addEventListener('keydown', function (event) {
+				if (event.key === 'Enter' && follow.value.trim() !== '') {
+					event.preventDefault()
+					event.stopPropagation()
+					ask(follow.value.trim(), true)
+				}
+			})
+			container.appendChild(follow)
+			var actions = make('div', { class: 'thematiq-header-search__actions' })
+			actions.appendChild(button(t('thematiq', 'New question'), function () {
+				show(askFromSuggestion)
+			}))
+			if (state.assistantEnabled === true) {
+				actions.appendChild(button(t('thematiq', 'Continue in Assistant'), continueInAssistant))
+			}
+			container.appendChild(actions)
+		}
+
+		/**
+		 * The prompt of a follow-up: the last exchange, cut to 2,000 characters,
+		 * then the new question.
+		 *
+		 * @param {string} question The follow-up.
+		 * @return {string} The prompt.
+		 */
+		function followUpPrompt(question) {
+			var last = history[history.length - 1]
+			var context = ('Question: ' + last.question + '\nAnswer: ' + last.text).slice(0, 2000)
+			return context + '\n\nFollow-up question: ' + question
+		}
+
+		function appJson(path, method, body) {
+			var root = window.OC && typeof OC.webroot === 'string' ? OC.webroot : ''
+			var headers = { Accept: 'application/json', 'Content-Type': 'application/json' }
+			if (window.OC && OC.requestToken) {
+				headers.requesttoken = OC.requestToken
+			}
+			return fetch(root + path, {
+				method: method,
+				headers: headers,
+				body: JSON.stringify(body),
+				credentials: 'same-origin',
+			}).then(function (response) {
+				if (!response.ok) {
+					throw new Error('HTTP ' + response.status)
+				}
+				return response.json()
+			})
+		}
+
+		function openUrl(url) {
+			var root = window.OC && typeof OC.webroot === 'string' ? OC.webroot : ''
+			if (window.OC && typeof OC.redirect === 'function') {
+				OC.redirect(root + url)
+			} else {
+				window.location.assign(root + url)
+			}
+		}
+
+		function assistantFailed() {
+			var note = container.querySelector('.thematiq-header-search__assistant-error')
+			if (note === null) {
+				note = make('p', { class: 'thematiq-header-search__assistant-error', role: 'alert' })
+				container.appendChild(note)
+			}
+			note.textContent = t('thematiq', 'The Assistant could not be opened.')
+		}
+
+		function sourceList(sources) {
+			return parseSources(sources).map(function (source) {
+				return '- [' + source.label + '](' + source.url + ')'
+			}).join('\n')
+		}
+
+		function continueInAssistant() {
+			if (state.chatAvailable === true) {
+				appJson('/apps/assistant/chat/sessions', 'POST', { title: history[0].question }).then(function (created) {
+					var id = created && created.session ? created.session.id : created ? created.id : null
+					if (id === null || typeof id === 'undefined') {
+						throw new Error('no session')
+					}
+					return history.reduce(function (chain, item) {
+						return chain.then(function () {
+							return appJson('/apps/assistant/chat/new_message', 'PUT', {
+								sessionId: id, role: 'human', content: item.question, timestamp: Math.floor(Date.now() / 1000),
+							})
+						}).then(function () {
+							var list = sourceList(item.sources)
+							return appJson('/apps/assistant/chat/new_message', 'PUT', {
+								sessionId: id,
+								role: 'assistant',
+								content: list === '' ? item.text : item.text + '\n\n' + list,
+								timestamp: Math.floor(Date.now() / 1000),
+							})
+						})
+					}, Promise.resolve()).then(function () {
+						openUrl('/apps/assistant/?sessionId=' + encodeURIComponent(id))
+					})
+				}).catch(assistantFailed)
+				return
+			}
+			if (window.OCA && OCA.Assistant && typeof OCA.Assistant.openAssistantForm === 'function') {
+				try {
+					OCA.Assistant.openAssistantForm({
+						appId: 'thematiq',
+						taskType: 'context_chat:context_chat',
+						inputs: { prompt: history[history.length - 1].question },
+					})
+				} catch (e) {
+					assistantFailed()
+				}
+				return
+			}
+			assistantFailed()
+		}
+
+		function askFromSuggestion(question) {
+			ask(question, false)
 		}
 
 		function failed(detail) {
@@ -767,7 +904,11 @@
 			}, delay)
 		}
 
-		function ask(question) {
+		function ask(question, followUp) {
+			var prompt = followUp === true && history.length > 0 ? followUpPrompt(question) : question
+			if (followUp !== true) {
+				history = []
+			}
 			cancel()
 			var mine = run
 			message(t('thematiq', 'Thinking…'))
@@ -775,7 +916,7 @@
 				type: 'context_chat:context_chat',
 				appId: 'thematiq',
 				customId: 'thematiq-search-ask:' + Date.now(),
-				input: { prompt: question, scopeType: 'none', scopeList: [], scopeListMeta: '' },
+				input: { prompt: prompt, scopeType: 'none', scopeList: [], scopeListMeta: '' },
 			}).then(function (result) {
 				if (mine !== run) {
 					return
@@ -798,7 +939,7 @@
 			})
 		}
 
-		return { show: show, ask: ask, cancel: cancel }
+		return { show: show, ask: askFromSuggestion, cancel: cancel }
 	}
 
 	/**

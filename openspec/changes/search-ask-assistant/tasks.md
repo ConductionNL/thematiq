@@ -45,9 +45,9 @@ Each group is one story, in build order. Screens of Gina's boards are in `screen
 - [ ] 6.5 vitest with stubbed TaskProcessing answers (including the markup case); Playwright on an instance with Context Chat when CI has one, else documented manual check
 
 ## 7. Follow-ups and Continue in Assistant
-- [ ] 7.1 Follow-up prompt with the last exchange (2,000 characters at most)
-- [ ] 7.2 "Continue in Assistant": session, messages, open by `sessionId`; fallback to `openAssistantForm`; error message
-- [ ] 7.3 vitest for both paths
+- [x] 7.1 Follow-up prompt with the last exchange (2,000 characters at most)
+- [x] 7.2 "Continue in Assistant": session, messages, open by `sessionId`; fallback to `openAssistantForm`; error message
+- [x] 7.3 vitest for both paths
 
 ## 8. Feedback and the provider statement
 - [ ] 8.1 Helpful / Not helpful counted per month in `search_ask_feedback`; counts in the admin block

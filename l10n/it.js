@@ -2674,7 +2674,11 @@ OC.L10N.register(
         "Sources": "Sources",
         "Thinking…": "Thinking…",
         "This takes longer than usual. You will find the answer in the Assistant.": "This takes longer than usual. You will find the answer in the Assistant.",
-        "You asked many questions in a short time. Try again in a minute.": "You asked many questions in a short time. Try again in a minute."
+        "You asked many questions in a short time. Try again in a minute.": "You asked many questions in a short time. Try again in a minute.",
+        "Ask a follow-up question": "Ask a follow-up question",
+        "Continue in Assistant": "Continue in Assistant",
+        "New question": "New question",
+        "The Assistant could not be opened.": "The Assistant could not be opened."
     },
     "nplurals=2; plural=(n != 1);"
 )
