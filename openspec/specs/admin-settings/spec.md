@@ -29,6 +29,7 @@ The admin settings panel MUST be registered in the Nextcloud Theming section wit
 - AND both sections MUST be independently scrollable
 
 #### Scenario: Settings panel is absent when app is disabled
+@e2e exclude no UI to drive when the app is off; asserted by phpunit:OCA\Thematiq\Tests\Unit\AppInfo\AdminSettingsRegistrationTest::testEveryAdminPanelIsDeclaredInInfoXmlAndImplementsASettingsInterface and ::testNoCodePathRegistersAPanelOutsideInfoXml (the panel exists only as an info.xml declaration, which Nextcloud reads for enabled apps, and no code or legacy app.php registers it another way; seen red with the Admin declaration removed and with an app.php added)
 - GIVEN the nldesign app is not enabled
 - WHEN the admin navigates to Settings -> Administration -> Theming
 - THEN the "Thematiq" section MUST NOT appear
