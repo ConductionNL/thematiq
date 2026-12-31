@@ -10,7 +10,7 @@ Under conduction-new the login page MUST show a cobalt brand panel over 7/12 of 
 - THEN the panel MUST fill the left 7/12 in cobalt with the mesh and the white wordmark, and the form MUST sit in the right 5/12 on white
 
 ### Requirement: The sign-in error is a rail, not a card
-A failed login MUST show a red-50 banner with red-700 text and a straight 3px red-700 rail on its inline-start side, and the invalid field MUST have a 2px red-700 edge.
+A failed login MUST show a red-50 banner with red-700 text and a straight 3px red-700 rail on its inline-start side, which stays square while the corners on the end side are rounded, also in a right-to-left language, and the invalid field MUST have a 2px red-700 edge.
 
 #### Scenario: Wrong password
 @e2e exclude covered by tests/vitest/conductionNewSignIn.spec.js::draws the error banner with a straight 3px red-700 rail and tests/vitest/conductionNewSignIn.spec.js::draws the invalid field with a 2px red-700 edge (vitest)
