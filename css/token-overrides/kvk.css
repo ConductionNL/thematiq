@@ -468,6 +468,8 @@
    end is the only other entry. Zuiddrecht and the other sets load their own
    override file, so their corners do not move. */
 :root {
+	/* A board record page's title in the heading colour (--thematiq-detail-title-colored). */
+	--thematiq-detail-title-colored: 1;
 	--thematiq-nav-end-rule: 1;
 	--thematiq-nav-count-badge: 1;
 	--thematiq-app-menu-active-label-weight: 500;
@@ -735,9 +737,8 @@ body .cn-files-browser .cn-files-browser__bar {
 	.cn-detail-page__title {
 	font-family: var(--kvk-basis-heading-font-family);
 	font-size: 30px;
-	/* !important: the NL Design heading rule (systems/nldesign/element-overrides.css)
-	   paints every h1-h6 in the surface text colour with !important. */
-	color: var(--kvk-basis-heading-color) !important;
+	/* The shared title rule (--thematiq-detail-title-colored) paints it. */
+	--thematiq-detail-title-color: var(--kvk-basis-heading-color);
 }
 
 /* A late case's header draws its top line red (kvk/DqCaseAnnualAccounts,

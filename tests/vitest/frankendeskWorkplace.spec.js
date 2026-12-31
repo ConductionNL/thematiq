@@ -1687,8 +1687,8 @@ describe('the La Frankendesk case name', () => {
 			}
 		})
 		expect(found).toEqual({
+			'--thematiq-detail-title-color': 'var(--frankendesk-workplace-ink)',
 			'line-height': '36px',
-			color: 'var(--frankendesk-workplace-ink)',
 			lineWeight: '400',
 		})
 	})

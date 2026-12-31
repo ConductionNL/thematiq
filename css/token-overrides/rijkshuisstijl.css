@@ -57,6 +57,8 @@
 :root {
 	/* The login title in lintblauw (--thematiq-login-title-colored). */
 	--thematiq-login-title-colored: 1;
+	/* A board record page's title in lintblauw (--thematiq-detail-title-colored). */
+	--thematiq-detail-title-colored: 1;
 	--thematiq-search-fixed: 1;
 	--thematiq-search-height: 44px;
 	--thematiq-bar-search-size: 17px;
@@ -1513,7 +1515,9 @@ html {
 	.cn-look-board
 	.cn-detail-page__header--board
 	.cn-detail-page__title {
-	color: var(--nldesign-color-primary) !important;
+	/* The shared title rule (--thematiq-detail-title-colored) paints it. */
+	--thematiq-detail-title-color: var(--nldesign-color-primary);
+
 	font-size: 30px !important;
 	font-weight: 700 !important;
 	line-height: 1.25 !important;
