@@ -945,7 +945,9 @@
 	z-index: 0;
 	box-sizing: border-box;
 	width: calc(var(--thematiq-login-split) - 96px);
-	max-width: 560px;
+	/* The board's copy column is 360px: it stays left of the app ring at
+	   440px, so the headline wraps over two lines as drawn. */
+	max-width: 360px;
 	margin: 0;
 	color: var(--c-white);
 	pointer-events: none;
@@ -953,16 +955,19 @@
 	text-align: start;
 }
 
+/* The board centres the copy on the panel's height, beside the app ring:
+   the headline ends just under the middle and the lead starts 24px below
+   it. */
 :root body#body-login::after {
 	content: 'Cases, documents and customers in one workspace. Our own apps, on our own Nextcloud.';
-	inset-block-end: 56px;
+	inset-block: calc(50% + 52px) auto;
 	font-size: 17px;
 	line-height: 1.5;
 }
 
 :root body#body-login .wrapper::before {
 	content: 'Welcome back to your workplace.';
-	inset-block-end: 152px;
+	inset-block: auto calc(50% - 28px);
 	font-size: 40px;
 	font-weight: 700;
 	line-height: 1.15;

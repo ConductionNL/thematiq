@@ -55,6 +55,19 @@ describe('conduction-new sign-in', () => {
 		).toBe('none')
 	})
 
+	it('centres the brand copy on the panel in a 360px column, left of the app ring', () => {
+		const shared = declsFor(
+			(s) => s === ':root body#body-login::after,\n:root body#body-login .wrapper::before',
+		)
+		expect(shared['max-width']).toBe('360px')
+		expect(
+			declsFor((s) => s === ':root body#body-login .wrapper::before')['inset-block'],
+		).toBe('auto calc(50% - 28px)')
+		expect(
+			declsFor((s) => s === ':root body#body-login::after')['inset-block'],
+		).toBe('calc(50% + 52px) auto')
+	})
+
 	it('keeps the field radius in every state so the focus ring follows it', () => {
 		expect(
 			declsFor(
