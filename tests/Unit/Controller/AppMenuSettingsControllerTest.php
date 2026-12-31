@@ -184,6 +184,37 @@ final class AppMenuSettingsControllerTest extends TestCase {
 	}//end testAPersonSavesOnlyTheirOwnKeys()
 
 	/**
+	 * Scenario: an administrator or a person saves an external app whose address is not one.
+	 *
+	 * The answer is 400 naming `externalApps`, and nothing is stored for the person or for everyone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/external-apps-in-the-app-menu/spec.md#scenario-an-address-that-is-not-one
+	 */
+	public function testAnExternalAppWithAScriptAddressIsRefusedAndNothingIsStored(): void {
+		$app = [
+			'id' => 'intra',
+			'title' => 'Intranet',
+			'payoff' => '',
+			'url' => 'javascript:alert(1)',
+			'icon' => ['library' => 'news'],
+			'visible' => true,
+			'order' => 0,
+		];
+
+		$byAdmin = $this->controller(uid: 'root', admin: true)->saveDefaults(settings: ['externalApps' => [$app]]);
+		$this->assertSame(expected: 400, actual: $byAdmin->getStatus());
+		$this->assertSame(expected: 'externalApps', actual: $byAdmin->getData()['field']);
+		$this->assertSame(expected: [], actual: $this->app);
+
+		$byPerson = $this->controller(uid: 'anna')->save(settings: ['externalApps' => [$app]]);
+		$this->assertSame(expected: 400, actual: $byPerson->getStatus());
+		$this->assertSame(expected: 'externalApps', actual: $byPerson->getData()['field']);
+		$this->assertSame(expected: [], actual: $this->user);
+	}//end testAnExternalAppWithAScriptAddressIsRefusedAndNothingIsStored()
+
+	/**
 	 * A person saves the contacts menu switch as their own key.
 	 *
 	 * @return void

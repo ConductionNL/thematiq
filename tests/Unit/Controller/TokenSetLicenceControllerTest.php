@@ -142,6 +142,7 @@ class TokenSetLicenceControllerTest extends TestCase {
 	 * Without the statement nothing is confirmed.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-set-licences/spec.md#scenario-a-request-without-the-statement-confirms-nothing
 	 */
 	public function testWithoutTheStatementNothingIsConfirmed(): void {
 		$controller = $this->controller();
