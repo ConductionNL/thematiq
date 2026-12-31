@@ -221,7 +221,7 @@ The baarn set MUST draw an app tile on a launchpad dashboard with square corners
 tile in the same row.
 
 #### Scenario: The department page's team tiles
-@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::fills its cell on a launchpad dashboard and tests/vitest/baarnTokenSet.spec.js::draws cards, panels, tabs and containers square and leaves dialogs and controls alone (vitest)
+@e2e exclude covered by tests/vitest/baarnTokenSet.spec.js::opts in to the shared fills-its-cell rule and carries no rule of its own and tests/vitest/baarnTokenSet.spec.js::draws cards, panels, tabs and containers square and leaves dialogs and controls alone (vitest)
 - GIVEN the baarn set and a department dashboard with launcher tiles and app tiles in one row of 1 by 2 cells
 - WHEN the dashboard renders
 - THEN every tile in the row has the same width and height

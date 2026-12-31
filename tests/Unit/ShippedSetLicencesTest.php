@@ -76,6 +76,7 @@ class ShippedSetLicencesTest extends TestCase {
 	 * Every converted set declares a licence.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-set-licences/spec.md#scenario-a-converted-set-without-a-declaration-fails-the-build
 	 */
 	public function testEveryConvertedSetDeclaresALicence(): void {
 		foreach ($this->manifest() as $entry) {

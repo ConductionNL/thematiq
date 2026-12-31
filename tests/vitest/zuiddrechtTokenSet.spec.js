@@ -19,6 +19,14 @@
  *     background, 22% while it is hovered.
  *
  * @spec openspec/specs/zuiddrecht-token-set/spec.md
+ * @spec openspec/specs/zuiddrecht-token-set/spec.md#scenario-a-weight-the-design-uses-is-served
+ * @spec openspec/specs/zuiddrecht-token-set/spec.md#scenario-cards-on-the-case-page-and-the-start-page
+ * @spec openspec/specs/zuiddrecht-token-set/spec.md#scenario-dark-pairs
+ * @spec openspec/specs/zuiddrecht-token-set/spec.md#scenario-light-pairs
+ * @spec openspec/specs/zuiddrecht-token-set/spec.md#scenario-the-dark-page-is-dark
+ * @spec openspec/specs/zuiddrecht-token-set/spec.md#scenario-the-department-pages-colleagues
+ * @spec openspec/specs/zuiddrecht-token-set/spec.md#scenario-the-department-pages-team-tiles
+ * @spec openspec/specs/zuiddrecht-token-set/spec.md#scenario-the-login-logo-is-200-pixels-wide
  */
 
 import fs from 'node:fs'

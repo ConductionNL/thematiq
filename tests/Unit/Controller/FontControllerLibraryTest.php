@@ -86,6 +86,8 @@ class FontControllerLibraryTest extends TestCase {
 	 * Assigning passes the trimmed name and role to the service; no file is read.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/custom-fonts/spec.md#scenario-an-administrator-assigns-a-bundled-font
 	 */
 	public function testAssignPassesTheNameAndRole(): void {
 		$this->request->method('getParam')->willReturnMap([

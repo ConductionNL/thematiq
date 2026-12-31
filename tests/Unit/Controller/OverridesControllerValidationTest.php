@@ -145,6 +145,8 @@ class OverridesControllerValidationTest extends TestCase {
 	/**
 	 * An unknown token name is refused with 400 naming it, and nothing is written.
 	 *
+	 * @spec openspec/specs/custom-css-overrides/spec.md#scenario-write-new-overrides
+	 *
 	 * @return void
 	 */
 	public function testUnknownTokenIs400(): void {
@@ -198,6 +200,8 @@ class OverridesControllerValidationTest extends TestCase {
 	/**
 	 * A valid save reports the count that reached the file, and the audit entry
 	 * records exactly what was written.
+	 *
+	 * @spec openspec/specs/custom-css-overrides/spec.md#scenario-write-new-overrides
 	 *
 	 * @return void
 	 */
