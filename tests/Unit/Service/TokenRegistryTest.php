@@ -342,4 +342,32 @@ class TokenRegistryTest extends TestCase {
 			$this->assertSame(expected: 'typography', actual: $registered[$name]['tab'], message: $name);
 		}
 	}
+
+	/**
+	 * A settable component variable and a Conduction variable each have an internal token that
+	 * names its owner, and a variable the Files app writes at runtime has none.
+	 *
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-a-date-picker-variable-has-a-token
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-a-kpi-tile-variable-has-a-token
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-a-runtime-variable-has-no-token
+	 *
+	 * @return void
+	 */
+	public function testInternalTokensCoverComponentAndConductionVariablesButNotRuntimeOnes(): void {
+		$tokens = TokenRegistry::getInternalTokens();
+
+		$this->assertArrayHasKey(key: '--nldesign-nc-dp-hover-color', array: $tokens);
+		$this->assertSame(expected: '--dp-hover-color', actual: $tokens['--nldesign-nc-dp-hover-color']['variable']);
+		$this->assertSame(expected: 'component', actual: $tokens['--nldesign-nc-dp-hover-color']['class']);
+		$this->assertSame(expected: 'dp', actual: $tokens['--nldesign-nc-dp-hover-color']['owner']);
+		$this->assertSame(expected: 'date-picker', actual: $tokens['--nldesign-nc-dp-hover-color']['group']);
+
+		$this->assertArrayHasKey(key: '--nldesign-cn-kpi-accent', array: $tokens);
+		$this->assertSame(expected: '--cn-kpi-accent', actual: $tokens['--nldesign-cn-kpi-accent']['variable']);
+		$this->assertSame(expected: 'conduction', actual: $tokens['--nldesign-cn-kpi-accent']['class']);
+
+		$variables = array_column(array: $tokens, column_key: 'variable');
+		$this->assertNotContains(needle: '--systemtag-color', haystack: $variables);
+		$this->assertArrayNotHasKey(key: '--nldesign-nc-systemtag-color', array: $tokens);
+	}//end testInternalTokensCoverComponentAndConductionVariablesButNotRuntimeOnes()
 }
