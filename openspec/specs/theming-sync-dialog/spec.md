@@ -179,6 +179,7 @@ Organization logos and background images MUST be stored as static files within t
 @e2e exclude Filesystem assertions (file existence, valid image type) — not testable via browser UI.
 
 #### Scenario: Logo file stored correctly
+@e2e exclude the files are read from the repository, not a rendered page; vitest tests/vitest/themingAssetFiles.spec.js::keeps every logo a real image of a type the dialog shows, and keeps every logo under img/logos/ and in the app
 - GIVEN a token set has `"logo": "img/logos/vng.svg"` in its theming metadata
 - WHEN the file path is resolved
 - THEN the file SHALL exist at `nldesign/img/logos/vng.svg`
