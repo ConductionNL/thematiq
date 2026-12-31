@@ -11,10 +11,10 @@ Each group is one story, in build order. Screens of Gina's boards are in `screen
 - [ ] 1.6 Write the findings into this change's design.md (Nextcloud facts) and amend the spec if anything differs
 
 ## 2. Availability and the admin block
-- [ ] 2.1 `HeaderSearchService`: `enabled`, `askAvailable`, `assistantEnabled`, `chatAvailable`, suggestions, placeholder; fails closed for Ask
-- [ ] 2.2 App config keys `header_search`, `header_search_ask`, `header_search_suggestions` (en, nl) with lexicon defaults
+- [x] 2.1 `HeaderSearchService`: `enabled`, `askAvailable`, `assistantEnabled`, `chatAvailable`, suggestions, placeholder; fails closed for Ask
+- [x] 2.2 App config keys `header_search`, `header_search_ask`, `header_search_suggestions` (en, nl) with lexicon defaults
 - [ ] 2.3 "Search and Ask AI" block on the Theming page: two switches, the disabled reason, suggestions, provider statement
-- [ ] 2.4 Load `js/header-search.js` and `css/header-search.css` as a layer of `CssInjectionService::inject()` only when enabled
+- [x] 2.4 Load `js/header-search.js` and `css/header-search.css` as a layer of `CssInjectionService::inject()` only when enabled
 - [ ] 2.5 PHPUnit for the service and the settings save; vitest for the block; Dutch strings
 
 ## 3. The panel shell in the top bar

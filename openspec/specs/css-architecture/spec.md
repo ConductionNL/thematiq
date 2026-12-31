@@ -153,6 +153,7 @@ The defaults layer MUST define ALL `--nldesign-*` tokens on `:root` with Rijkshu
 - THEN it MUST define `--nldesign-component-*` tokens for: button (base, hover, active, disabled, focus, primary-action, secondary-action), textbox (base, states), form field/select/fieldset, headings (h1-h6 with font-size, font-weight, line-height, color), paragraph, link, table, badge, separator, and ordered/unordered lists
 
 #### Scenario: Defaults serve as fallback for incomplete token sets
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureLayerRules.spec.js (the error colour default and its reading by the theme layer) (vitest)
 - GIVEN an incomplete token set is loaded in Layer 3
 - AND that token set does NOT define `--nldesign-color-error`
 - WHEN the error color is used in Layers 5-7
@@ -176,6 +177,7 @@ Token set CSS files MUST override `--nldesign-*` variables on `:root` for organi
 - THEN a colored lint/ribbon MUST appear behind the logo in that colour and size
 
 #### Scenario: Non-lint theme (no logo background)
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureLayerRules.spec.js (the lint defaults and no shipped set colouring the ribbon) (vitest)
 - GIVEN the active token set does NOT define `--nldesign-color-logo-background` (every shipped set, the `rijkshuisstijl` set included: brand decision 2 December 2026, no lint)
 - WHEN the header renders
 - THEN the lint pseudo-element MUST be invisible (0px width, transparent background from defaults)
@@ -226,6 +228,7 @@ The Utrecht bridge MUST map `--utrecht-*` component tokens to `--nldesign-compon
 The theme layer MUST apply `--nldesign-*` tokens to Nextcloud element selectors and override Nextcloud CSS variables at high specificity.
 
 #### Scenario: Nextcloud CSS variables overridden on body
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureLayerRules.spec.js (Layer 5's body rule) (vitest)
 - GIVEN Layer 5 (`css/systems/nldesign/theme.css`) is loaded
 - WHEN the `body` and `body[data-themes]` rules are processed
 - THEN `--color-primary` MUST be set to `var(--nldesign-color-primary) !important`
@@ -234,6 +237,7 @@ The theme layer MUST apply `--nldesign-*` tokens to Nextcloud element selectors 
 - AND border-radius variables MUST be mapped
 
 #### Scenario: Header styled from tokens
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureLayerRules.spec.js (Layer 5's header rules) (vitest)
 - GIVEN Layer 5 is loaded
 - WHEN the `#header` element renders
 - THEN background MUST use `var(--nldesign-color-header-background)`
@@ -251,6 +255,7 @@ The theme layer MUST apply `--nldesign-*` tokens to Nextcloud element selectors 
 - AND where a set's login board draws the password form's button outlined (rijkshuisstijl/SignIn), that button MUST be white with a 1px edge and its words in `--nldesign-color-primary`, instead of the primary-action fill
 
 #### Scenario: Focus states for accessibility
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureLayerRules.spec.js (Layer 5's focus ring) (vitest)
 - GIVEN any interactive element receives keyboard focus
 - WHEN `:focus-visible` is triggered
 - THEN the element MUST show a 2px solid outline in the colour of `--nldesign-color-focus` made opaque (`rgb(from var(--nldesign-color-focus) r g b)`, or `rgb(var(--nldesign-color-focus-rgb))` where relative colour syntax is unsupported)
@@ -262,6 +267,7 @@ The theme layer MUST apply `--nldesign-*` tokens to Nextcloud element selectors 
 The overrides layer MUST map Nextcloud `--color-*` CSS variables to `--nldesign-*` tokens on `:root`, while preserving dark mode compatibility.
 
 #### Scenario: Primary color variables mapped
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureLayerRules.spec.js (Layer 6's primary mappings) (vitest)
 - GIVEN Layer 6 (`css/systems/nldesign/overrides.css`) is loaded
 - WHEN the `:root` rule is processed
 - THEN all primary-related Nextcloud variables (--color-primary, --color-primary-text, --color-primary-hover, --color-primary-element, etc.) MUST be mapped to corresponding `--nldesign-*` tokens with `!important`
@@ -344,6 +350,7 @@ token layers.
 - THEN the custom override value MUST win because it loads later in the cascade
 
 #### Scenario: Custom overrides file initially empty
+@e2e exclude file creation by the service; proven by tests/Unit/Service/CustomOverridesServicePerSetTest.php::testNoSetNamedMeansTheActiveSet (phpunit), seen failing when the new file carries a token
 - GIVEN no admin customizations have been made
 - WHEN `CustomOverridesService::ensureExists()` creates the file
 - THEN the file MUST contain valid CSS (possibly just a comment)
@@ -385,6 +392,7 @@ Shipped design systems are `none`, `nldesign`, `summer-breeze`, `high-contrast`,
 (optionally) `cunningham`.
 
 #### Scenario: Design system resolved from token set metadata
+@e2e exclude the bundle is data read from design-systems.json and token-sets.json, not a rendered page; vitest tests/vitest/designSystemResolution.spec.js::resolves a token set to its design system and the nldesign bundle
 
 - GIVEN `token-sets.json` contains an entry with `design_system: "nldesign"`
 - WHEN `DesignSystemService::getTokenSetMeta()` is called for that token set
@@ -392,6 +400,7 @@ Shipped design systems are `none`, `nldesign`, `summer-breeze`, `high-contrast`,
 - AND `DesignSystemService::getDesignSystem("nldesign")` MUST return the nldesign stylesheet bundle
 
 #### Scenario: La Suite design system resolves
+@e2e exclude the bundle is data read from design-systems.json and token-sets.json, not a rendered page; vitest tests/vitest/designSystemResolution.spec.js::loads the five lasuite stylesheets in order, then the lasuite token set
 
 - GIVEN `token-sets.json` contains the `lasuite` entry with `design_system: "lasuite"`
 - WHEN `DesignSystemService::getDesignSystem("lasuite")` is called
@@ -401,6 +410,7 @@ Shipped design systems are `none`, `nldesign`, `summer-breeze`, `high-contrast`,
 - AND activating the `lasuite` token set MUST load that bundle followed by `tokens/lasuite`
 
 #### Scenario: Cunningham blue-base design system resolves
+@e2e exclude config shape of the design systems file; proven by tests/vitest/cssArchitectureCascade.spec.js ('serves Cunningham from the shared lasuite files without the brand override'), seen failing with the bundle reordered, and for the blue base by tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testTheCunninghamEntryPinsTheBlueBaseAndHasNoLogo (phpunit)
 
 - GIVEN `token-sets.json` contains a `cunningham` entry with `design_system: "cunningham"`
 - WHEN `DesignSystemService::getDesignSystem("cunningham")` is called
@@ -517,12 +527,14 @@ The app MUST inject `css/theme-scopes.css` after every stylesheet of the active 
 @e2e exclude Stylesheet order is a server-side injection fact; the browser-visible consequence is tested in `nextcloud-variable-mapping` ("A set value reaches the page").
 
 #### Scenario: Order on a workspace page
+@e2e exclude the injected stylesheet order is built server-side, not seen in a browser; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testStandardNldesignOrder asserts element-overrides, then theme-scopes, then component-scopes
 - GIVEN the nldesign design system is active
 - WHEN a workspace page is rendered
 - THEN the injected stylesheets MUST list `systems/nldesign/element-overrides` before `theme-scopes`
 - AND they MUST list `theme-scopes` before `component-scopes`
 
 #### Scenario: Order on the login page
+@e2e exclude the injected stylesheet order is built server-side, not seen in a browser; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testThemeScopesFollowTheLastLasuiteStylesheetOnTheLoginPage asserts theme-scopes after the last lasuite stylesheet and before component-scopes
 - GIVEN the lasuite design system is active
 - WHEN the login page is rendered
 - THEN `theme-scopes` MUST follow the last lasuite stylesheet

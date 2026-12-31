@@ -227,7 +227,7 @@ Declarations MUST NOT use `!important` and MUST NOT restyle a page whose body ca
 `data-theme-light`.
 
 #### Scenario: Auto theme follows a dark OS
-@e2e exclude the scopes are read from the generated stylesheets, not the page; covered by tests/vitest/darkVariantScopes.spec.js (OS block scope, every dark variant) (vitest)
+@e2e exclude covered by tests/vitest/darkScopeSelectors.spec.js::applies the media block to the System default theme on a dark OS (vitest: the generated dark file's selectors are matched against the body attributes), and by tests/vitest/darkVariantScopes.spec.js (OS block scope, every dark variant) (vitest: the same scope for every dark variant's generated stylesheet)
 
 - GIVEN a user on the "System default" theme (body has `data-theme-default`, no explicit choice)
 - AND the OS reports `prefers-color-scheme: dark`
@@ -235,7 +235,7 @@ Declarations MUST NOT use `!important` and MUST NOT restyle a page whose body ca
 - THEN the media-scoped block MUST apply and nldesign surfaces MUST render dark
 
 #### Scenario: Explicit light choice on a dark OS stays light
-@e2e exclude the scopes are read from the generated stylesheets, not the page; covered by tests/vitest/darkVariantScopes.spec.js (OS block scope, every dark variant) (vitest)
+@e2e exclude covered by tests/vitest/darkScopeSelectors.spec.js::applies neither block to an explicit light choice (vitest: the generated dark file's selectors are matched against the body attributes), and by tests/vitest/darkVariantScopes.spec.js (OS block scope, every dark variant) (vitest: the same scope for every dark variant's generated stylesheet)
 
 - GIVEN a user who explicitly enabled the Light theme (body carries `data-theme-light`)
 - AND the OS reports `prefers-color-scheme: dark`
@@ -244,7 +244,7 @@ Declarations MUST NOT use `!important` and MUST NOT restyle a page whose body ca
 - AND all nldesign surfaces MUST render with the light palette
 
 #### Scenario: Explicit dark choice on a light OS renders dark
-@e2e exclude the scopes are read from the generated stylesheets, not the page; covered by tests/vitest/darkVariantScopes.spec.js (explicit dark block, every dark variant) (vitest)
+@e2e exclude covered by tests/vitest/darkScopeSelectors.spec.js::applies the explicit block to an explicit dark choice and keeps the media block off it (vitest: the generated dark file's selectors are matched against the body attributes), and by tests/vitest/darkVariantScopes.spec.js (explicit dark block, every dark variant) (vitest: the same scope for every dark variant's generated stylesheet)
 
 - GIVEN a user who explicitly enabled the Dark theme (body carries `data-theme-dark` and
   `data-themes` containing `dark`)
@@ -253,7 +253,7 @@ Declarations MUST NOT use `!important` and MUST NOT restyle a page whose body ca
 - THEN the `body[data-theme-dark]` block MUST apply and nldesign surfaces MUST render dark
 
 #### Scenario: Anonymous login page follows the OS
-@e2e exclude the scopes are read from the generated stylesheets, not the page; covered by tests/vitest/darkVariantScopes.spec.js (OS block scope, every dark variant) (vitest)
+@e2e exclude covered by tests/vitest/darkScopeSelectors.spec.js::applies the media block to an anonymous page with no theme attributes (vitest: the generated dark file's selectors are matched against the body attributes), and by tests/vitest/darkVariantScopes.spec.js (OS block scope, every dark variant) (vitest: the same scope for every dark variant's generated stylesheet)
 
 - GIVEN an anonymous user on the login page (body has no `data-theme-*` attributes and an empty
   `data-themes`)
@@ -443,6 +443,7 @@ Asserting stylesheet order, scoping and toggle state alone is insufficient: a st
 correctly ordered, correctly scoped, and have no effect on the system under test.
 
 #### Scenario: The shell is dark in dark mode
+@e2e exclude covered by tests/vitest/lasuiteDarkRamp.spec.js (vitest: the La Suite shell resolved from its shipped stylesheets in load order. Header, content canvas, card, navigation and search field are dark ("resolve %s to a dark surface in dark mode"), the card is lighter than the canvas, and heading, brand header text and the muted search label reach 4.5:1) and tests/e2e/spec-coverage/dark-mode-shell.spec.ts (Playwright: the header and navigation of the probe set render dark with readable text)
 
 
 - **WHEN** the dark scope is active

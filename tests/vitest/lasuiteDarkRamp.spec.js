@@ -214,6 +214,26 @@ describe('the shipped La Suite overrides', () => {
 		expect(contrast(heading, card)).toBeGreaterThanOrEqual(4.5)
 	})
 
+	// @spec openspec/specs/dark-mode/spec.md#scenario-the-shell-is-dark-in-dark-mode
+	it('give the brand text in the header 4.5:1 on the dark header', () => {
+		const header = resolve(shellValue('#header', 'background'), DARK)
+		const brand = resolve(shellValue('#header .header-appname', 'color'), DARK)
+		expect(contrast(brand, header)).toBeGreaterThanOrEqual(4.5)
+	})
+
+	// @spec openspec/specs/dark-mode/spec.md#scenario-the-shell-is-dark-in-dark-mode
+	it('give the muted search label 4.5:1 on the dark search field', () => {
+		const field = resolve(
+			shellValue('#header .unified-search-input', 'background-color'),
+			DARK,
+		)
+		const muted = resolve(
+			shellValue('#header .unified-search-input__label', 'color'),
+			DARK,
+		)
+		expect(contrast(muted, field)).toBeGreaterThanOrEqual(4.5)
+	})
+
 	it('keep the selected row visible on the dark navigation', () => {
 		const nav = resolve(shellValue('#app-navigation', 'background'), DARK)
 		const wash = resolve(

@@ -38,6 +38,7 @@ control which does nothing; a token no chip reaches is one an admin can only fin
 scrolling.
 
 #### Scenario: Choosing a component filters the editor
+@e2e exclude covered by tests/vitest/playgroundInstrument.spec.js::lists only the chosen component tokens, names what each paints, and returns to the full list (vitest in jsdom: the panel lists exactly the component's tokens, each row names what it paints, and the Full view control restores the tab's list); the clause about each row carrying its state's number is open, because the instrument no longer draws numbers (see the legend note in playground.js)
 - GIVEN the theming panel with a tab open
 - WHEN the admin picks a component chip
 - THEN the editor MUST list only that component's tokens

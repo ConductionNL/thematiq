@@ -94,6 +94,7 @@ MUST show the previewed set's name, a statement that only the current user sees 
 without an active preview.
 
 #### Scenario: Banner appears on all themed pages for the previewer
+@e2e exclude the banner is one script that every themed page loads, so a jsdom page proves it; which pages receive the script is the injection layer's part; vitest tests/vitest/previewBanner.spec.js::shows the preview by name as a status, with a Publish link to the theming settings (the link and the Discard button are native, so the keyboard reaches both)
 
 - GIVEN an admin with an active preview of "Gemeente Amsterdam"
 - WHEN they load Files, Dashboard, or the settings area
@@ -102,6 +103,7 @@ without an active preview.
 - AND the banner MUST expose Publish and Discard controls operable by keyboard
 
 #### Scenario: Discard from the banner
+@e2e exclude the banner script runs in a jsdom page with fetch and reload replaced; vitest tests/vitest/previewBanner.spec.js::discards the preview with a DELETE and reloads the page
 
 - GIVEN the banner is shown
 - WHEN the admin activates Discard
