@@ -67,6 +67,7 @@
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
+	--thematiq-nav-caption-block: 1;
 	--thematiq-nav-caption-capitals: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-nav-column-fixed: 1;
@@ -339,20 +340,12 @@ body {
 /* A group caption: 12px small capitals in grey, 6px above its first entry
  * and 20px under the group before it. */
 
-/* A caption drawn as a heading (Settings: "Personal", "Administration") is
- * an h2, which the NL Design heading sheet sizes with !important. */
+/* The caption's box (a plain 16px line, also for a caption drawn as a
+ * heading) comes from --thematiq-nav-caption-block in css/component-scopes.css. */
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
-	/* The NL Design text sheet paints every span the surface text with an
-	 * id-strength !important rule; it reads this variable first. */
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-	display: block !important;
-	height: auto !important;
-	min-height: 0 !important;
-	margin: 0 !important;
-	padding: 0 !important;
-	line-height: 16px !important;
 }
 
 /* An entry: the shell canon's 34px row at 14px (same-shell-every-page,
