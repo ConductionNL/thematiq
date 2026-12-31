@@ -96,6 +96,7 @@ describe('component tokens: the Utrecht bridge', () => {
 		expect(header).toMatch(/TEMPORARY/)
 		expect(header).toMatch(/vendor-neutral prefix/)
 		expect(header).toMatch(/can be removed/)
+		expect(header).toContain('https://github.com/nl-design-system/themes')
 	})
 })
 

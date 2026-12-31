@@ -60,6 +60,7 @@
 	var ASIDE = 'thematiq-login-aside'
 	var DEVICE = 'thematiq-login-device'
 	var RESET = 'thematiq-login-reset'
+	var ERROR = 'thematiq-login-error'
 	var DEVICE_BUTTON =
 		'.login-box__wrapper:not(.login-additional) > .button-vue:not(#lost-password)'
 	var BRAND = 'thematiq-login-brand'
@@ -784,6 +785,44 @@
 	}
 
 	/**
+	 * A failed sign-in: Nextcloud writes its message under the password field,
+	 * and the copy's `errorTitle` / `errorBody` draw the banner the board puts
+	 * at the top of the form, right under the headline. The banner goes again
+	 * once Nextcloud clears its error.
+	 *
+	 * @param {Element} box The login card.
+	 * @param {object} copy The copy.
+	 * @spec openspec/changes/conduction-new-signin/specs/workplace-layout/spec.md
+	 */
+	function placeErrorBanner(box, copy) {
+		var title = text(copy, 'errorTitle')
+		var body = text(copy, 'errorBody')
+		var failed = box.querySelector(
+			'.login-form .input-field__helper-text-message--error',
+		)
+		var banner = box.querySelector('.' + ERROR)
+		var fieldset = box.querySelector('.login-form fieldset')
+		if (failed === null || fieldset === null || (title === '' && body === '')) {
+			if (banner !== null) {
+				banner.parentNode.removeChild(banner)
+			}
+			return
+		}
+		if (banner === null) {
+			banner = document.createElement('div')
+			banner.className = ERROR
+			banner.setAttribute('role', 'alert')
+			appendText(banner, 'strong', ERROR + '__title', title)
+			appendText(banner, 'span', ERROR + '__body', body)
+		}
+		var headline = fieldset.querySelector('.login-form__headline')
+		var anchor = headline ? headline.nextSibling : fieldset.firstChild
+		if (banner.parentNode !== fieldset || banner.previousSibling !== headline) {
+			fieldset.insertBefore(banner, anchor)
+		}
+	}
+
+	/**
 	 * Apply the copy now and whenever the card re-renders.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md
@@ -812,6 +851,7 @@
 			rememberDefault(box, copy)
 			placeDeviceLink(box)
 			placeResetLink(box, copy)
+			placeErrorBanner(box, copy)
 		}
 
 		apply()

@@ -285,6 +285,28 @@ class LoginCopyServiceTest extends TestCase {
 	}//end testConductionNewNamesThePasswordToggle()
 
 	/**
+	 * The conduction-new set carries the banner a failed sign-in shows, in
+	 * Dutch and in English, as board SignIn writes it.
+	 *
+	 * @spec openspec/changes/conduction-new-signin/specs/workplace-layout/spec.md#requirement-a-failed-sign-in-shows-the-boards-banner
+	 *
+	 * @return void
+	 */
+	public function testConductionNewCarriesTheErrorBanner(): void {
+		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../token-sets.json'), true);
+		$entry = array_values(array_filter($manifest, fn (array $set) => $set['id'] === 'conduction-new'))[0];
+		$this->configure(login: $entry['login']);
+
+		$dutch = $this->service()->resolveCopy(tokenSet: 'conduction-new', language: 'nl');
+		$this->assertSame(expected: 'Dat klopt niet.', actual: $dutch['errorTitle']);
+		$this->assertSame(expected: 'Je gebruikersnaam of wachtwoord is onjuist. Probeer het opnieuw.', actual: $dutch['errorBody']);
+
+		$english = $this->service()->resolveCopy(tokenSet: 'conduction-new', language: 'en');
+		$this->assertSame(expected: 'That is not right.', actual: $english['errorTitle']);
+		$this->assertSame(expected: 'Your username or password is incorrect. Try again.', actual: $english['errorBody']);
+	}//end testConductionNewCarriesTheErrorBanner()
+
+	/**
 	 * The shipped KVK copy, in Dutch and English, as board kvk/SignIn writes it.
 	 *
 	 * @spec openspec/changes/kvk-login-copy/specs/workplace-layout/spec.md

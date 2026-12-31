@@ -141,11 +141,16 @@
 :root {
 	/* Brand: the login title in the workplace ink (--thematiq-login-title-colored). */
 	--thematiq-login-title-colored: 1;
+	/* Brand: a board record page's title in the workplace ink (--thematiq-detail-title-colored). */
+	--thematiq-detail-title-colored: 1;
 
 	--thematiq-search-square: 1;
+	--thematiq-search-fixed: 1;
+	--thematiq-board-detail-side-fixed: 1;
 	/* The widget title row of board LpToday: 18px under the card's top line,
 	   20px in from its side, 8px above the body. */
 	--thematiq-widget-header-flat: 1;
+	--thematiq-page-title-bold: 1;
 	--thematiq-widget-header-pad-top: 18px;
 	--thematiq-widget-header-pad-inline: 20px;
 	--thematiq-nav-icon-size: 20px;
@@ -166,6 +171,7 @@
 	--thematiq-nav-gap-fixed: 1;
 	--thematiq-nav-caption-spaced: 1;
 	--thematiq-nav-caption-margin-top: 22px;
+	--thematiq-nav-list-gap-fixed: 1;
 	--thematiq-nav-primary-inset: 1;
 	--thematiq-nav-primary-pad: 20px 14px 14px;
 	--frankendesk-workplace-ground: #f6f6f6;
@@ -681,6 +687,7 @@
 :root body:not(#body-login) {
 	/* The menu footer and its settings link: shared rules in app-menu.css. */
 	--thematiq-app-menu-active-label-weight: 500;
+	--thematiq-app-menu-entry-fixed: 1;
 	--thematiq-app-menu-footer-fixed: 1;
 	--thematiq-app-menu-footer-gap: 6px;
 	--thematiq-app-menu-footer-pad: 12px;
@@ -855,7 +862,6 @@
 	:is(#content, #content-vue)
 	#app-navigation-vue
 	:is(.app-navigation__list, .cn-app-nav__footer-list) {
-	gap: 0 !important;
 	padding: 8px 14px !important;
 }
 
@@ -1251,7 +1257,6 @@ html {
 /* The page title as the board's .f-h draws it. */
 /* v2 tricolore (board DqCases .f-h): bold, no tracking. */
 :is(#content, #content-vue) .cn-page-header .cn-page-header__title {
-	font-weight: 700 !important;
 	letter-spacing: 0;
 }
 
@@ -2258,20 +2263,17 @@ html {
 	fill: currentColor;
 }
 
-/* The search as the board's field (v2): the grey fill, 40px, no box, a 2px
- * dark underline, square. `#header:not(#x)` so the set wins over
- * css/header-hairline.css's `.unified-search-menu button:not(...)` field
- * (specificity 2,2,2), which drew it white in a 1px maxcontrast box. */
+/* The search as the board's field: grey, 40px, a 2px underline, square
+ * (shared rule). Colours on the field: the dark ones sit on the body. */
 :root
 	body:not(#body-login)
 	#header:not(#x)
 	:is(.unified-search-input__button, .unified-search-input__field) {
-	box-sizing: border-box;
-	height: 40px !important;
-	min-height: 40px !important;
-	border: 0 !important;
-	border-bottom: 2px solid var(--frankendesk-workplace-field-edge) !important;
-	background-color: var(--frankendesk-workplace-field) !important;
+	--thematiq-search-height: 40px;
+	--thematiq-search-border: 0;
+	--thematiq-search-border-bottom: 2px solid
+		var(--frankendesk-workplace-field-edge);
+	--thematiq-search-fill: var(--frankendesk-workplace-field);
 }
 
 /* Board Header draws the field 394px wide (css/header-hairline.css caps it
@@ -2403,10 +2405,6 @@ html {
 	.app-menu__grid[data-thematiq-app-menu]
 	> a.app-item
 	.app-item__circle {
-	display: flex;
-	flex: none;
-	align-items: center;
-	justify-content: center;
 	box-sizing: border-box;
 	width: 44px;
 	height: 44px;
@@ -2443,9 +2441,6 @@ html {
 	> a.app-item
 	.app-item__label {
 	color: var(--frankendesk-workplace-ink);
-	font-size: 15px;
-	font-weight: 500;
-	line-height: 1.25;
 }
 
 :root
@@ -2454,10 +2449,7 @@ html {
 	.app-menu__grid[data-thematiq-app-menu]
 	> a.app-item
 	.thematiq-app-menu__description {
-	max-width: 100%;
 	color: var(--frankendesk-workplace-muted);
-	font-size: 12px;
-	line-height: 1.25;
 	white-space: normal;
 }
 
@@ -2537,15 +2529,10 @@ html {
 /* ---------------------------------------------------------------- */
 
 /* Board DqCase draws its side column 360px wide (live: the library's
- * 300px) and titles every side card (Termijn, Gekoppeld, Notitie) as the
- * other cards, .f-sect in the ink, where the board look mutes them to a
- * label in the grey. The id outranks the library's `!important` tone. */
-:is(#content, #content-vue)
-	.cn-look-board.cn-detail-page--with-side
-	> .cn-detail-page__side {
-	flex: 0 0 360px !important;
-}
-
+ * 300px; `--thematiq-board-detail-side-fixed`) and titles every side card
+ * (Termijn, Gekoppeld, Notitie) as the other cards, .f-sect in the ink, where
+ * the board look mutes them to a label in the grey. The id outranks the
+ * library's `!important` tone. */
 :is(#content, #content-vue)
 	.cn-look-board
 	.cn-detail-page__side
@@ -2565,8 +2552,9 @@ html {
 	.cn-look-board
 	.cn-detail-page__header--board
 	.cn-detail-page__title {
+	--thematiq-detail-title-color: var(--frankendesk-workplace-ink);
+
 	line-height: 36px;
-	color: var(--frankendesk-workplace-ink);
 }
 
 :is(#content, #content-vue)

@@ -1311,6 +1311,25 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 	}
 }
 
+/* `--thematiq-nav-caption-block: 1` (31 Dec 2026, from baarn and zuiddrecht):
+ * a navigation group caption is a plain 16px line with no box of its own, so
+ * the set's caption spacing alone places it. A caption drawn as a heading
+ * (Settings: "Personal", "Administration") is an h2, which the NL Design
+ * heading sheet sizes with !important, hence the !important here. Sets without
+ * the flag keep Nextcloud's own heading box. The selector has no :root on
+ * purpose: the collapsed rail (workplace-layout.css, `--thematiq-rail: 1`)
+ * hides the caption with the same strength and loads later, so it still wins. */
+@container style(--thematiq-nav-caption-block: 1) {
+	:is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
+		display: block !important;
+		height: auto !important;
+		min-height: 0 !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		line-height: 16px !important;
+	}
+}
+
 /* `--thematiq-nav-caption-eyebrow: 1`: the caption is an eyebrow with a face
  * and an inline inset of its own (--thematiq-nav-caption-family,
  * --thematiq-nav-caption-inset), as the conduction Sidebar board draws it.
@@ -1420,15 +1439,46 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 	}
 }
 
+/* `--thematiq-widget-card-flat: 1` (29 Dec 2026, from kvk and rijkshuisstijl):
+ * a bordered widget card sits on the main background with no shadow, so the
+ * set's own border alone draws it. A chromeless or borderless card is left
+ * alone, as before. A set without the flag keeps the library's card. */
+@container style(--thematiq-widget-card-flat: 1) {
+	:is(#content, #content-vue)
+		.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless):not(
+			.cn-widget-wrapper--borderless
+		) {
+		background-color: var(--color-main-background) !important;
+		box-shadow: none !important;
+	}
+}
+
+/* `--thematiq-page-title-bold: 1` (31 Dec 2026, from frankendesk and
+ * rijkshuisstijl): a page's title is bold. The set keeps its own colour, size
+ * and spacing. A set without the flag keeps the library's title weight. */
+@container style(--thematiq-page-title-bold: 1) {
+	:is(#content, #content-vue) .cn-page-header .cn-page-header__title {
+		font-weight: 700 !important;
+	}
+}
+
 /* `--thematiq-nav-settings-entry: 1` (29 Dec 2026, from baarn and
  * zuiddrecht): the sidebar's settings foldout is drawn as one of the footer
- * entries, with no margin or padding of its own and a 15px regular label. The
- * set keeps its own height, corners and icon. A set without the flag keeps
+ * entries, with no margin or padding of its own, a 10px side padding on its button
+ * and a 15px regular label. The set keeps its own height, corners and icon. A set without the flag keeps
  * the library's foldout. */
 @container style(--thematiq-nav-settings-entry: 1) {
 	:is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] {
 		margin: 0 !important;
 		padding: 0 !important;
+	}
+
+	:is(#content, #content-vue)
+		#app-navigation-vue
+		[data-testid='cn-nav-settings']
+		> div
+		> .button-vue {
+		padding: 0 10px !important;
 	}
 
 	:is(#content, #content-vue)
@@ -1457,6 +1507,21 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 		box-sizing: border-box;
 		width: 100%;
 		padding: var(--thematiq-nav-primary-pad, 0) !important;
+	}
+}
+
+/* `--thematiq-detail-title-colored: 1` (30 Dec 2026, from frankendesk, kvk and
+ * rijkshuisstijl): a board record page's title takes the set's brand colour
+ * from --thematiq-detail-title-color, which the set declares on the title so
+ * its dark ink resolves there. !important outranks the NL Design heading rule.
+ * A set without the flag keeps the library's title colour.
+ * tests/vitest/detailTitleColor.spec.js holds it. */
+@container style(--thematiq-detail-title-colored: 1) {
+	:is(#content, #content-vue)
+		.cn-look-board
+		.cn-detail-page__header--board
+		.cn-detail-page__title {
+		color: var(--thematiq-detail-title-color) !important;
 	}
 }
 
@@ -1505,5 +1570,50 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 	:is(#content, #content-vue) .app-navigation:has(#app-navigation-vue),
 	:is(#content, #content-vue) #app-navigation-vue.app-navigation {
 		border-inline-end: 1px solid var(--color-border) !important;
+	}
+}
+
+/* `--thematiq-nav-count-badge: 1` (31 Dec 2026, from baarn, kvk and
+ * zuiddrecht): a navigation count is a 22px badge with 12px bold figures that
+ * grows into a pill past two figures. The NL Design element sheet paints every
+ * `div` outside the header with an id-strength rule, so this carries three.
+ * `--thematiq-nav-count-radius` rounds it (11px default; 0 draws a square).
+ * The colours stay with each set. */
+@container style(--thematiq-nav-count-badge: 1) {
+	:is(#content, #content-vue)
+		#app-navigation-vue
+		:is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {
+		box-sizing: border-box;
+		min-width: 22px;
+		height: 22px;
+		padding: 0 6px;
+		border-radius: var(--thematiq-nav-count-radius, 11px);
+		font-size: 12px;
+		font-weight: 700;
+		line-height: 22px;
+	}
+}
+
+/* `--thematiq-widget-header-ruleless: 1` (31 Dec 2026, from kvk and
+ * rijkshuisstijl): a widget's title row draws no rule under itself, so the
+ * card's body runs straight on. `:root` keeps the strength the sets' own rule
+ * had; a set's more specific header rule (a catalog card's own line) still
+ * wins. A set without the flag keeps the library's rule. */
+@container style(--thematiq-widget-header-ruleless: 1) {
+	:root :is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
+		border-bottom: 0 !important;
+	}
+}
+
+/* `--thematiq-board-detail-side-width` (31 Dec 2026, from frankendesk and
+ * rijkshuisstijl): the width of a board detail page's side column, where the
+ * library draws 300px. A set that leaves it unset keeps the library's column.
+ * The id outranks the library's `!important` width. */
+@container style(--thematiq-board-detail-side-fixed: 1) {
+	:root
+		:is(#content, #content-vue)
+		.cn-look-board.cn-detail-page--with-side
+		> .cn-detail-page__side {
+		flex: 0 0 var(--thematiq-board-detail-side-width, 360px) !important;
 	}
 }

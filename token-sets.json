@@ -23,6 +23,7 @@
 		"id": "rijkshuisstijl",
 		"name": "Rijkshuisstijl",
 		"description": "The house style of the Dutch central government (Rijksoverheid), converted from the community tokens 18.0.1. Fira Sans stands in for the restricted RijksSansVF until an administrator uploads it.",
+		"shell": "full-bleed",
 		"theming": {
 			"primary_color": "#154273",
 			"background_color": "#F5F6F7",
@@ -1319,6 +1320,103 @@
 			"logo": "img/logos/conduction-new.svg",
 			"logo_dark": "img/logos/conduction-new-dark.svg",
 			"favicon": "img/logos/conduction-new-emblem.svg"
+		},
+		"layout": {
+			"workplace_layout": "light",
+			"navigation_width": 264,
+			"navigation_active_style": "rail",
+			"header_style": "workplace"
+		},
+		"login": {
+			"title": {
+				"nl": "Log in op je werkplek",
+				"en": "Sign in to your workplace"
+			},
+			"subtitle": {
+				"nl": "Voor medewerkers van Conduction.",
+				"en": "For the people of Conduction."
+			},
+			"sso_label": {
+				"nl": "Inloggen met je Conduction-account",
+				"en": "Sign in with your Conduction account"
+			},
+			"username_label": {
+				"nl": "Gebruikersnaam of e-mailadres",
+				"en": "Username or email address"
+			},
+			"password_toggle_label": {
+				"nl": "Toon wachtwoord",
+				"en": "Show password"
+			},
+			"password_toggle_hide_label": {
+				"nl": "Verberg wachtwoord",
+				"en": "Hide password"
+			},
+			"error_title": {
+				"nl": "Dat klopt niet.",
+				"en": "That is not right."
+			},
+			"error_body": {
+				"nl": "Je gebruikersnaam of wachtwoord is onjuist. Probeer het opnieuw.",
+				"en": "Your username or password is incorrect. Try again."
+			},
+			"submit_label": {
+				"nl": "Inloggen",
+				"en": "Sign in"
+			},
+			"reset_label": {
+				"nl": "Wachtwoord vergeten?",
+				"en": "Forgot your password?"
+			},
+			"reset_place": "beside_password",
+			"divider": {
+				"nl": "of",
+				"en": "or"
+			},
+			"footer": {
+				"nl": "Conduction · werkplek op Nextcloud",
+				"en": "Conduction · workplace on Nextcloud"
+			},
+			"hex_wave": {
+				"origin_x": 100,
+				"origin_y": 84,
+				"origin_x_narrow": 48,
+				"origin_y_narrow": 52,
+				"emblem": "img/logos/conduction-new-emblem-white.svg"
+			}
+		},
+		"menu": {
+			"pinned": [
+				"launchpad",
+				"files",
+				"dossiq",
+				"pipelinq",
+				"calendar"
+			],
+			"hidden": [
+				"dashboard"
+			],
+			"topBarTitles": true
+		},
+		"app_menu": {
+			"app_titles": {
+				"launchpad": {
+					"nl": "Vandaag",
+					"en": "Today"
+				}
+			}
+		}
+	},
+	{
+		"id": "northwind",
+		"name": "Northwind",
+		"description": "The Northwind demo company: Conduction 2026 with a white workplace bar and navy ink on Nextcloud and OpenProject. Extends conduction-new and overrides only the workplace header tokens.",
+		"design_system": "nldesign",
+		"extends": "conduction-new",
+		"theming": {
+			"primary_color": "#21468B",
+			"background_color": "#EEF2F8",
+			"logo": "img/logos/conduction-new.svg"
 		},
 		"layout": {
 			"workplace_layout": "light",

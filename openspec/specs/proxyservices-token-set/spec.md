@@ -20,6 +20,7 @@ Every radius MUST be 0 except the pill. `token-sets.json` MUST name the set `Pro
 logo, a dark logo and a favicon.
 
 #### Scenario: The manifest matches the file
+@e2e tests/e2e/spec-coverage/proxyservices-token-set.spec.ts
 - GIVEN the shipped `proxyservices` entry and `css/tokens/proxyservices.css`
 - WHEN the primary and the background colour are compared
 - THEN the manifest's primary MUST equal `--nldesign-color-primary`
@@ -47,6 +48,7 @@ proxy.nl's grey #efefef, the label in 600). An administrator's stored choice MUS
 - THEN it MUST be the light workplace, the workplace header, stripe on, 264px, `rail`, and nothing else
 
 #### Scenario: The flame line on the page
+@e2e tests/e2e/spec-coverage/proxyservices-token-set.spec.ts
 - GIVEN an instance with the `proxyservices` set active
 - WHEN a signed-in page is drawn
 - THEN the bar MUST be white with the ink on it
@@ -75,6 +77,7 @@ reach 3:1 against a card. The figures the token file header states MUST be the m
 - THEN it MUST equal the stated figure, rounded to two places
 
 #### Scenario: The selected entry on the page
+@e2e tests/e2e/spec-coverage/proxyservices-token-set.spec.ts
 - GIVEN an instance with the `proxyservices` set active
 - WHEN the Files navigation is drawn
 - THEN the entry you are on MUST carry the ink label on the grey with the black rail, at least 4.5:1
@@ -115,6 +118,7 @@ confirmed by Ruben van der Linde on 12 December 2026, and whom to ask otherwise.
 in the docs MUST list the set.
 
 #### Scenario: The licence gate lists Proxy Services
+@e2e tests/e2e/spec-coverage/proxyservices-token-set.spec.ts
 - GIVEN the admin theming page
 - WHEN the licence gate is drawn
 - THEN it MUST list `Proxy Services` as a restricted set
@@ -124,6 +128,7 @@ The set MUST name Poppins first, and `css/fonts.css` and `css/systems/nldesign/f
 it in 400, 500 and 600 from the app's own files under the SIL Open Font License.
 
 #### Scenario: The weights are served
+@e2e tests/e2e/spec-coverage/proxyservices-token-set.spec.ts
 - GIVEN `css/fonts.css`
 - WHEN its Poppins faces are read
 - THEN the weights MUST be 400, 500 and 600 and each file MUST exist

@@ -138,6 +138,37 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	}//end test304OnlyUpdatesCheckedAtAndProducesNoNotices()
 
 	/**
+	 * A stored ETag is sent as If-None-Match, and a 304 leaves it in place.
+	 *
+	 * Proves scenario "Steady state is one cheap request".
+	 *
+	 * @return void
+	 */
+	public function testStoredEtagIsSentAsIfNoneMatchAndKeptOn304(): void {
+		$this->configStore['upstream_etag'] = '"abc123"';
+		$response = $this->createMock(type: IResponse::class);
+		$response->method('getStatusCode')->willReturn(304);
+
+		$client = $this->createMock(type: IClient::class);
+		$client->expects($this->once())->method('get')->with(
+			$this->anything(),
+			$this->callback(
+				static fn (array $options): bool => ($options['headers']['If-None-Match'] ?? null) === '"abc123"'
+			)
+		)->willReturn($response);
+
+		$clientService = $this->createMock(type: IClientService::class);
+		$clientService->method('newClient')->willReturn($client);
+
+		$service = $this->makeService(tokenSets: [], clientService: $clientService);
+		$service->setEnabled(enabled: true);
+		$service->runCheck();
+
+		$this->assertSame(expected: '"abc123"', actual: $this->configStore['upstream_etag']);
+		$this->assertNotNull(actual: $service->getStatus()['lastChecked']);
+	}//end testStoredEtagIsSentAsIfNoneMatchAndKeptOn304()
+
+	/**
 	 * (c) 200 with SHA equal to all installed refs ⇒ no notices, and no
 	 * second (compare) request is made since nothing is stale.
 	 *

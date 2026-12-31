@@ -46,7 +46,7 @@ class BuiltThemeBecomesSelectableTokenSetTest extends TestCase {
 	 * @return array<string, string>
 	 */
 	private function storedDeclarations(): array {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(\dirname(__DIR__, 3));
 
 		$converter = new TokenSetConverterService(
@@ -54,8 +54,8 @@ class BuiltThemeBecomesSelectableTokenSetTest extends TestCase {
 			cssParser: new CssParserService(),
 			contrast: new ContrastService(),
 			dtcgMapper: new DesignTokensMapper(),
-			fonts: $this->createMock(originalClassName: FontService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			fonts: $this->createMock(type: FontService::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$result = $converter->convert(

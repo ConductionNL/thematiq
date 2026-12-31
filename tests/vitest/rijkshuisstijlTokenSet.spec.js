@@ -648,9 +648,14 @@ describe('the Rijkshuisstijl override layer', () => {
 	})
 
 	it("runs the start page flush under the bar: no page margin, no rounded page, a 24px lintblauw section heading in launchpad's own bold", () => {
-		const page = rules.find((rule) => rule.selector === 'body:not(#body-login)')
-		expect(page.body).toMatch(/--body-container-margin:\s*0px;/)
-		expect(page.body).toMatch(/--body-container-radius:\s*0px;/)
+		const sets = JSON.parse(read('token-sets.json'))
+		expect(sets.find((s) => s.id === 'rijkshuisstijl').shell).toBe('full-bleed')
+		expect(read('css/shell-full-bleed.css')).toMatch(
+			/--body-container-margin:\s*0px;[\s\S]*--body-container-radius:\s*0px;/,
+		)
+		expect(
+			rules.find((rule) => rule.selector === 'body:not(#body-login)'),
+		).toBeUndefined()
 		const heading = rules.find(
 			(rule) =>
 				rule.selector
@@ -827,8 +832,10 @@ describe('the Rijkshuisstijl override layer', () => {
 			),
 		)
 		expect(title.body).toContain('font-size: 30px !important')
+		// The shared --thematiq-detail-title-colored rule paints the token.
+		expect(overrides).toMatch(/--thematiq-detail-title-colored:\s*1;/)
 		expect(title.body).toContain(
-			'color: var(--nldesign-color-primary) !important',
+			'--thematiq-detail-title-color: var(--nldesign-color-primary)',
 		)
 		for (const rule of [head, title]) {
 			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
@@ -844,12 +851,10 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(ground.selector).toBe(
 			':root :is(#content, #content-vue) #app-content-vue:not(#x):has(.cn-look-board.cn-detail-page)',
 		)
-		const side = rules.find((rule) =>
-			rule.selector.endsWith(
-				'.cn-detail-page--with-side > .cn-detail-page__side',
-			),
+		// The 360px side column comes from the shared board detail side flag.
+		expect(read('css/token-overrides/rijkshuisstijl.css')).toMatch(
+			/--thematiq-board-detail-side-fixed:\s*1;/,
 		)
-		expect(side.body).toContain('flex: 0 0 360px')
 		const head = rules.find((rule) =>
 			rule.selector.endsWith(
 				'.cn-detail-page__catalog-card > .cn-widget-wrapper__header',
@@ -858,7 +863,7 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(head.body).toContain(
 			'border-bottom: 1px solid var(--rijkshuisstijl-color-cool-grey-300)',
 		)
-		for (const rule of [ground, side, head]) {
+		for (const rule of [ground, head]) {
 			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
 		}
 	})
