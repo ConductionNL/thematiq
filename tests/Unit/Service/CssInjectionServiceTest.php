@@ -562,6 +562,8 @@ class CssInjectionServiceTest extends TestCase {
 	 * The conditional stylesheets are absent when their flags are disabled.
 	 *
 	 * @return void
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-off-by-default-leaves-stored-component-colours-alone
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-on-does-not-destroy-what-it-overrules
 	 */
 	public function testConditionalStylesheetsAbsentWhenDisabled(): void {
 		$this->configureAppValues();
@@ -685,6 +687,8 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/component-tokens/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-switching-it-on-makes-the-primary-win
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-on-overrules-a-stored-per-component-value
 	 */
 	public function testPrimaryLockEmittedLastWhenTheSettingIsOn(): void {
 		$this->configureAppValues(overrides: ['primary_drives_components' => '1']);

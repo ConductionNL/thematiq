@@ -42,6 +42,7 @@ const mapsFromSetToken = (variable) =>
 const isInherited = (token) => reach[token].inherits !== undefined
 
 describe('the recorded reach of the Nextcloud internal tokens', () => {
+	// @spec openspec/specs/component-tokens/spec.md#scenario-the-record-covers-the-inventory-each-nextcloud-internal-token-has-a-recorded-reach
 	it('covers every Nextcloud component and slot token of the inventory and nothing else', () => {
 		expect(nextcloud.length).toBeGreaterThan(400)
 		expect(Object.keys(reach).sort()).toEqual(nextcloud)
@@ -147,6 +148,8 @@ describe('the recorded reach of the Nextcloud internal tokens', () => {
 		}
 	})
 
+	// @spec openspec/specs/component-tokens/spec.md#scenario-a-fixed-colour-counts-as-literal
+	// @spec openspec/specs/component-tokens/spec.md#scenario-a-token-that-reads-another-internal-token-inherits-its-reach
 	it('records the fixed colours of the PDF viewer, code highlighting and the date picker as literal', () => {
 		const fixedColours = nextcloud.filter(
 			(token) =>

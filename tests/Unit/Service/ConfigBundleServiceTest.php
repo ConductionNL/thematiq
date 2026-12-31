@@ -629,6 +629,7 @@ class ConfigBundleServiceTest extends TestCase {
 	 * @spec openspec/specs/component-tokens/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-the-switch-travels-with-the-theme
 	 */
 	public function testPrimaryDrivesComponentsSurvivesExportAndImport(): void {
 		$this->seedConfig();

@@ -54,6 +54,7 @@ function tokensOf(component) {
 }
 
 describe('component tokens named by the spec scenarios', () => {
+	// @spec openspec/specs/component-tokens/spec.md#scenario-button-tokens
 	it('supports the button tokens and their state variants', () => {
 		const names = tokensOf('button')
 		for (const base of [
@@ -84,6 +85,7 @@ describe('component tokens named by the spec scenarios', () => {
 		}
 	})
 
+	// @spec openspec/specs/component-tokens/spec.md#scenario-form-input-tokens
 	it('supports the textbox, form field, select and fieldset tokens with their states', () => {
 		const textbox = tokensOf('textbox')
 		for (const state of ['focus', 'hover', 'disabled', 'invalid']) {
@@ -97,6 +99,7 @@ describe('component tokens named by the spec scenarios', () => {
 		expect(tokensOf('form-fieldset').length).toBeGreaterThan(0)
 	})
 
+	// @spec openspec/specs/component-tokens/spec.md#scenario-typography-tokens
 	it('supports four tokens for each heading level and the paragraph tokens', () => {
 		for (let level = 1; level <= 6; level++) {
 			for (const prop of [
@@ -119,6 +122,7 @@ describe('component tokens named by the spec scenarios', () => {
 		}
 	})
 
+	// @spec openspec/specs/component-tokens/spec.md#scenario-component-token-defaults-are-self-consistent
 	it('gives every default a value of its own that never points at another component token that is missing', () => {
 		for (const [prop, value] of Object.entries(DEFAULTS)) {
 			if (!prop.startsWith(PREFIX)) {

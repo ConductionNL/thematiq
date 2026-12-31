@@ -475,6 +475,8 @@ describe('admin.js token editor', () => {
 			)
 		})
 
+		// @spec openspec/specs/component-tokens/spec.md#scenario-locked-controls-say-why
+		// @spec openspec/specs/component-tokens/spec.md#scenario-only-the-tokens-the-primary-owns-are-locked
 		it('locks only the primary-owned component rows; radius, weight, duration and the brand stay editable', async () => {
 			const RADIUS = '--nldesign-component-button-border-radius'
 			const WEIGHT = '--nldesign-component-button-font-weight'
@@ -529,6 +531,7 @@ describe('admin.js token editor', () => {
 			).toBe(false)
 		})
 
+		// @spec openspec/specs/component-tokens/spec.md#scenario-switching-it-off-restores-the-stored-values
 		it('unlocks them in place when the setting is switched off', async () => {
 			answer('POST', '/settings/primary-drives-components', 200, {
 				status: 'ok',

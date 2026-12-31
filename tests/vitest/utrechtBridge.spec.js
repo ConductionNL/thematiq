@@ -138,6 +138,7 @@ describe('the Utrecht bridge', () => {
 		)
 	})
 
+	// @spec openspec/specs/component-tokens/spec.md#scenario-component-token-defaults-reference-brand-tokens
 	it('defaults the primary button to the brand colour', () => {
 		expect(
 			defaults['--nldesign-component-button-primary-action-background-color'],

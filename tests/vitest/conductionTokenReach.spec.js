@@ -66,6 +66,7 @@ const stylesheets = (dir) => {
 const declares = (css, name) => new RegExp(`(^|[\\s;{])${name}\\s*:`).test(css)
 
 describe('the recorded reach of the Conduction component tokens', () => {
+	// @spec openspec/specs/component-tokens/spec.md#scenario-the-record-covers-the-inventory
 	it('covers every Conduction token of the inventory and nothing else', () => {
 		expect(conduction).toHaveLength(33)
 		expect(Object.keys(reach()).sort()).toEqual(conduction)
@@ -77,6 +78,7 @@ describe('the recorded reach of the Conduction component tokens', () => {
 		}
 	})
 
+	// @spec openspec/specs/component-tokens/spec.md#scenario-a-token-that-follows-the-set-is-proved-to
 	it('proves a token that follows the set: its stock value reads a Nextcloud variable the design system maps from a set token', () => {
 		const following = conduction.filter(
 			(token) => reach()[token].reach === 'follows',

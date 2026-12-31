@@ -86,6 +86,8 @@ class InternalScopesServiceTest extends TestCase {
 	 * A set token and an override produce exactly two rules.
 	 *
 	 * @return void
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-a-read-only-slot-is-reached
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-a-variable-the-component-declares-itself-is-reached
 	 */
 	public function testASetTokenAndAnOverrideProduceExactlyTwoRules(): void {
 		$this->store->write(
@@ -112,6 +114,7 @@ class InternalScopesServiceTest extends TestCase {
 	 * @spec openspec/specs/css-architecture/spec.md#scenario-nothing-set-adds-nothing
 	 *
 	 * @return void
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-nothing-set-means-no-rule
 	 */
 	public function testNothingSetMeansNoRules(): void {
 		$this->store->write('css/tokens/custom-test.css', ":root {\n\t--nldesign-color-primary: #154273;\n\t--nldesign-nc-color-mark: #ffe08a;\n}\n");
@@ -124,6 +127,8 @@ class InternalScopesServiceTest extends TestCase {
 	 * An override save is reflected on the next build.
 	 *
 	 * @return void
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-a-conduction-dashboard-tile-is-reached
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-saving-an-override-changes-the-next-render
 	 */
 	public function testAnOverrideSaveIsReflectedOnTheNextBuild(): void {
 		$this->store->write('css/tokens/custom-test.css', ":root {\n\t--nldesign-nc-dp-hover-color: #e8eef5;\n}\n");
@@ -140,6 +145,7 @@ class InternalScopesServiceTest extends TestCase {
 	 * A token declared only in dark applies only in the dark scopes.
 	 *
 	 * @return void
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-a-token-set-only-in-the-dark-file-leaves-light-alone
 	 */
 	public function testATokenDeclaredOnlyInDarkAppliesOnlyInTheDarkScopes(): void {
 		$this->store->write(

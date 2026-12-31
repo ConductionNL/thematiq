@@ -47,6 +47,7 @@ const DEFAULTS = rootTokens(read('css/systems/nldesign/defaults.css'))
 const PREFIX = '--nldesign-component-'
 
 describe('component tokens: the Utrecht bridge', () => {
+	// @spec openspec/specs/component-tokens/spec.md#scenario-button-component-token
 	// @spec openspec/specs/css-architecture/spec.md#scenario-utrecht-token-present-in-token-set
 	it('maps a button token to the Utrecht token of the same name', () => {
 		expect(BRIDGE[`${PREFIX}button-primary-action-background-color`]).toContain(
@@ -54,18 +55,21 @@ describe('component tokens: the Utrecht bridge', () => {
 		)
 	})
 
+	// @spec openspec/specs/component-tokens/spec.md#scenario-heading-component-token
 	it('maps a heading token to the Utrecht token of the same name', () => {
 		expect(BRIDGE[`${PREFIX}heading-1-font-size`]).toMatch(
 			/^var\(--utrecht-heading-1-font-size,/,
 		)
 	})
 
+	// @spec openspec/specs/component-tokens/spec.md#scenario-bridge-maps-utrecht-tokens-to-nldesign
 	it('reads --utrecht-button-border-radius first, so a set that defines it wins', () => {
 		expect(BRIDGE[`${PREFIX}button-border-radius`]).toMatch(
 			/^var\(--utrecht-button-border-radius,/,
 		)
 	})
 
+	// @spec openspec/specs/component-tokens/spec.md#scenario-bridge-falls-back-to-defaults
 	it('falls back to the same value defaults.css declares when the Utrecht token is absent', () => {
 		expect(BRIDGE[`${PREFIX}button-border-radius`]).toBe(
 			'var(--utrecht-button-border-radius, var(--nldesign-border-radius))',
@@ -93,6 +97,7 @@ describe('component tokens: the Utrecht bridge', () => {
 		}
 	})
 
+	// @spec openspec/specs/component-tokens/spec.md#scenario-bridge-file-is-clearly-marked-as-temporary
 	it('says in its header that it is temporary and can go once the design system has a vendor-neutral prefix', () => {
 		const header = BRIDGE_CSS.slice(0, BRIDGE_CSS.indexOf('*/') + 2)
 		expect(header).toMatch(/TEMPORARY/)
