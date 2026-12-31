@@ -114,6 +114,7 @@ final class AppMenuListStateTest extends TestCase {
 	 * the filled shield stays filled.
 	 *
 	 * @return void
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-keycloak-with-the-line-shield
 	 */
 	public function testALineShieldTileCarriesTheOutlineDrawnAsALine(): void {
 		$state = $this->state(

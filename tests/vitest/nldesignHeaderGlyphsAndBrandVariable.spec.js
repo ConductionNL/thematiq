@@ -52,6 +52,7 @@ describe('header glyphs on a light header', () => {
 		'#header .app-menu__waffle',
 	]
 
+	// @spec openspec/specs/css-architecture/spec.md#scenario-header-icons-visible-on-themed-background
 	it('colours every header glyph in the header text colour with no filter, keeping the avatar and the status badge out of the forced fill', () => {
 		const glyph = rules.find((r) => GLYPHS.every((g) => r.selectors.includes(g)))
 		expect(glyph).toBeDefined()

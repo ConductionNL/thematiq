@@ -655,6 +655,7 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md#scenario-background-image-applied
 	 *
 	 * @return void
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-a-set-with-a-background-is-synced
 	 */
 	public function testABackgroundImageWritesItsOwnMimeAfterTheColourLeftItAlone(): void {
 		file_put_contents($this->appDir . '/img/backgrounds/present.jpg', 'jpeg');
@@ -887,6 +888,7 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-an-administrator-resets-to-stock-nextcloud
 	 */
 	public function testResetToDefaultsUndoesEverySyncedSetting(): void {
 		$undone = [];
@@ -1003,6 +1005,7 @@ class ThemingServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/platform-properties/spec.md#requirement-name-slogan-and-web-address-are-core-theming-fields-req-tplat-006
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-applying-a-set-leaves-the-name-and-web-address-alone
 	 */
 	public function testApplyingASetAndResettingLeaveNameAndWebAddressAlone(): void {
 		$touched = [];

@@ -114,6 +114,7 @@ const anchors = () =>
 	])
 
 describe('a link drawn as a button reads as a button', () => {
+	// @spec openspec/specs/css-architecture/spec.md#scenario-a-blue-tile-on-lptoday
 	it('is never painted by a forced link colour rule', () => {
 		for (const [name, anchor] of anchors()) {
 			const forced = declarations(anchor, 'color').filter(

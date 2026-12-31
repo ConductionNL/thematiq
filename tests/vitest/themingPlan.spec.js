@@ -174,6 +174,7 @@ describe('computeThemingPlan for a set with theming', () => {
 		expect(result.payload).toEqual({ background_color: '#112233' })
 	})
 
+	// @spec openspec/specs/platform-properties/spec.md#scenario-the-sync-dialog-names-the-favicon
 	it('offers every image slot the set fills and core does not already hold', () => {
 		const result = plan(
 			{

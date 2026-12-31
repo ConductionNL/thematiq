@@ -40,6 +40,7 @@ describe('Requirement: The frankendesk workplace bar', () => {
 		expect(flat).toContain('--header-height: 68px;')
 	})
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-dark-bar-draws-the-white-emblem
 	it('Scenario: The dark bar draws the white emblem, both dark scopes name frankendesk-emblem-white.svg', () => {
 		const emblems = [...css.matchAll(/--frankendesk-workplace-emblem:\s*url\('([^']+)'\)/g)].map((match) => match[1])
 
@@ -50,6 +51,7 @@ describe('Requirement: The frankendesk workplace bar', () => {
 		}
 	})
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-logo-is-the-emblem-alone
 	it('Scenario: The logo is the emblem alone, the brand ::before is 41px by 36px and draws the emblem before the set logo', () => {
 		const block = rule('#header a.thematiq-brand::before {')
 

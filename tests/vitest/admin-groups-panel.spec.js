@@ -129,6 +129,7 @@ describe('House style per group panel', () => {
 			new CustomEvent('thematiq:audit-rendered', { detail: { entries } }),
 		)
 
+	// @spec openspec/specs/per-group-theming/spec.md#scenario-an-administrator-sees-the-latest-sub-admin-choice
 	it('names the latest sub-admin choice in Last change', () => {
 		audit([
 			{ action: 'toggle_changed', ts: '2026-10-04T08:00:00Z', actor: 'admin' },

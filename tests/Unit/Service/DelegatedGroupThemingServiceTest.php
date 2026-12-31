@@ -303,6 +303,7 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/per-group-theming/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-an-administrator-delegates-a-group
 	 */
 	public function testDelegatingARowKeepsItsSetForMembersUntilAChoice(): void {
 		$this->app['group_token_sets'] = (string)json_encode([['group' => 'gemeente-a', 'tokenSet' => 'rijkshuisstijl']]);
@@ -361,6 +362,8 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	 * The subadmin of a delegated group sets an allowed set: mapping updated, generation bumped, audited.
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-a-subadmin-picks-the-house-style-of-their-municipality
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-the-brand-owner-sees-who-changed-a-groups-look
 	 */
 	public function testSubadminOfTheGroupChoosesAnAllowedSet(): void {
 		$generation = (int)($this->app['group_token_sets_generation'] ?? 0);
@@ -454,6 +457,7 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	 * Locking a group back keeps its current set and removes it from the subadmin's list.
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-an-administrator-locks-a-group-again
 	 */
 	public function testLockingBackKeepsTheSetAndHidesTheGroup(): void {
 		$this->service()->setDelegatedTokenSet(uid: 'anna', choice: new DelegatedChoice(group: 'gemeente-a', tokenSet: 'gemeente-a-huisstijl'));
@@ -632,6 +636,7 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	 * The list holds only the subadmin's delegated groups, in mapping order, each with the fields the page reads.
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-undelegated-groups-stay-locked
 	 */
 	public function testTheListHoldsOnlyTheSubadminsDelegatedGroups(): void {
 		$this->subAdmins[] = 'anna:gemeente-b';

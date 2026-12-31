@@ -107,6 +107,7 @@ describe('the Quick add button', () => {
 		expect(button.getAttribute('aria-expanded')).toBe('false')
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-nextcloud-34
 	it('stands directly right of the search when the end of the bar holds it (Nextcloud 34)', async () => {
 		document.body.innerHTML =
 			'<header id="header"><div class="header-end">'
@@ -121,6 +122,7 @@ describe('the Quick add button', () => {
 		expect(wrap.nextElementSibling.id).toBe('notifications')
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-nextcloud-35
 	it('stands directly right of the search in the centre column (Nextcloud 35)', async () => {
 		document.body.innerHTML =
 			'<header id="header"><div class="header-start"></div>'
@@ -135,6 +137,7 @@ describe('the Quick add button', () => {
 		expect(wrap.previousElementSibling.id).toBe('unified-search')
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-the-search-mounts-late
 	it('follows the search again when Nextcloud mounts it after the button', async () => {
 		document.body.innerHTML =
 			'<header id="header"><div class="header-end">'
@@ -154,6 +157,7 @@ describe('the Quick add button', () => {
 		expect(search.nextElementSibling).toBe(wrap)
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-calendar-gets-the-same-button-as-files
 	it('draws the same button and the same entries on every app', async () => {
 		const drawn = []
 		for (const app of ['files', 'calendar', 'settings', 'dossiq']) {
@@ -183,6 +187,7 @@ describe('the Quick add button', () => {
 		expect(window.thematiqCreateActions.list).not.toHaveBeenCalled()
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-the-create-button-switched-off
 	it('is not drawn with the Create button switched off', async () => {
 		window.thematiqCreateActions.button = false
 		installState('files')
@@ -203,6 +208,8 @@ describe('the Quick add button', () => {
 		expect(document.querySelector('.thematiq-quick-add')).not.toBeNull()
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-drawing-the-button-asks-nothing
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-the-same-list-as-the-apps-menu
 	it('lists the shared actions on the first open, fetched once, and runs one', async () => {
 		installState('deck')
 		await loadScript()
@@ -229,6 +236,7 @@ describe('the Quick add button', () => {
 		expect(window.thematiqCreateActions.list).toHaveBeenCalledTimes(1)
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-a-filled-icon
 	it('draws a stroked entry icon as an outline and an entry without a stroke filled in the icon colour', async () => {
 		window.thematiqCreateActions.list = vi.fn(() =>
 			Promise.resolve([
@@ -260,6 +268,7 @@ describe('the Quick add button', () => {
 		expect(filled.hasAttribute('stroke')).toBe(false)
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-escape-closes
 	it('closes on Escape and gives the focus back to the button', async () => {
 		installState('mail')
 		await loadScript()
@@ -413,6 +422,7 @@ describe('the Quick add button', () => {
 		expect(document.querySelector('.thematiq-quick-add--labelled')).toBeNull()
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-a-set-with-only-the-labelled-option
 	it('writes the open app create label when the set asks for it', async () => {
 		document.documentElement.style.setProperty(
 			'--thematiq-quick-add-labelled',
@@ -457,6 +467,7 @@ describe('the Quick add button', () => {
 			)
 		}
 	})
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-the-conduction-new-set-on-a-dossiq-page
 	it('writes the one generic word on every page when the set asks for it', async () => {
 		document.documentElement.style.setProperty(
 			'--thematiq-quick-add-labelled',
@@ -488,6 +499,7 @@ describe('the Quick add button', () => {
 		}
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-the-generic-option-alone
 	it('keeps the generic word round and unlabelled without the labelled option', async () => {
 		document.documentElement.style.setProperty(
 			'--thematiq-quick-add-generic-label',
@@ -509,6 +521,7 @@ describe('the Quick add button', () => {
 		}
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-the-start-page-with-the-option
 	it('hides the button on an app without its own create button when the set asks for it', async () => {
 		document.documentElement.style.setProperty(
 			'--thematiq-quick-add-own-only',
@@ -592,6 +605,7 @@ describe('the Quick add button', () => {
 		}
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-a-set-without-the-option
 	it('keeps the button on every app without the own-only option', async () => {
 		installState('launchpad')
 		await loadScript()

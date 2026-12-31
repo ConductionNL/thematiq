@@ -174,6 +174,7 @@ class ActiveTokenSetServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-settings-page-switches-nextclouds-theme-in-line-with-the-set-req-tqfs-013
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-off-leaves-nextclouds-theme-alone-settings-page-switches-nextclouds-theme-in-line-with-the
 	 */
 	public function testTurningFollowingOnAppliesTheActiveSet(): void {
 		$coreSync = $this->createMock(type: ScheduledCoreThemingSync::class);
@@ -211,6 +212,7 @@ class ActiveTokenSetServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-updating-the-nextcloud-theme-once
 	 */
 	public function testApplyingOnceLeavesFollowingAsItIs(): void {
 		$this->store['core_theming_follows_set'] = '0';

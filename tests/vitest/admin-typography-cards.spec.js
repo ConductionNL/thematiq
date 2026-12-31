@@ -148,6 +148,7 @@ describe('Dark variant', () => {
 })
 
 describe('Contrast report', () => {
+	// @spec openspec/specs/admin-settings/spec.md#scenario-aaa-is-counted-against-the-stricter-threshold
 	it('counts AA by verdict and AAA against the stricter threshold', async () => {
 		await load()
 		const figures = [

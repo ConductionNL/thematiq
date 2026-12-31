@@ -67,6 +67,7 @@ class FrankendeskGreetingFigureSheetTest extends TestCase {
 	 * A figure on the greeting band that asks for the warning colour reads the set's warning, not Nextcloud's element warning.
 	 *
 	 * @return void
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-a-warning-figure-on-the-greeting-band
 	 */
 	public function testAWarningFigureOnTheGreetingBandReadsTheSetsWarningColour(): void {
 		$block = $this->block(selectorTail: '#app-content-vue .lp-title-widget__figures .cn-header-widget__figure');
@@ -87,6 +88,7 @@ class FrankendeskGreetingFigureSheetTest extends TestCase {
 	 * The figure value is 26px on a 1.25 line, which is 32.5px.
 	 *
 	 * @return void
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-team-leads-deadline-figure
 	 */
 	public function testTheFigureValueIsTwentySixPixelsOnAOneTwentyFiveLine(): void {
 		$block = $this->block(selectorTail: '#app-content-vue .lp-title-widget__figures');

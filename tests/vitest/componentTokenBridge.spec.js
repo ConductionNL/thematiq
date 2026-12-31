@@ -48,6 +48,7 @@ const PREFIX = '--nldesign-component-'
 
 describe('component tokens: the Utrecht bridge', () => {
 	// @spec openspec/specs/component-tokens/spec.md#scenario-button-component-token
+	// @spec openspec/specs/css-architecture/spec.md#scenario-utrecht-token-present-in-token-set
 	it('maps a button token to the Utrecht token of the same name', () => {
 		expect(BRIDGE[`${PREFIX}button-primary-action-background-color`]).toContain(
 			'var(--utrecht-button-primary-action-background-color,',
@@ -78,6 +79,7 @@ describe('component tokens: the Utrecht bridge', () => {
 		)
 	})
 
+	// @spec openspec/specs/css-architecture/spec.md#scenario-no-circular-references
 	it('never references the property it declares, which would be a CSS cycle', () => {
 		for (const [prop, value] of Object.entries(BRIDGE)) {
 			expect(value, prop).not.toContain(`var(${prop}`)

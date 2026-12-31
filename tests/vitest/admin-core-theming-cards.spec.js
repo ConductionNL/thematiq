@@ -84,6 +84,7 @@ describe('Name and links', () => {
 		).toBe('Saved.')
 	})
 
+	// @spec openspec/specs/admin-settings/spec.md#scenario-saving-a-link
 	it("saves the Legal notice link as Nextcloud's imprintUrl (Saving a link)", async () => {
 		await load(() =>
 			Promise.resolve({

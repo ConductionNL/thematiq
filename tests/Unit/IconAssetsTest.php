@@ -283,6 +283,7 @@ class IconAssetsTest extends TestCase {
 	 * that is byte-identical to its mapped {set}/{key} replacement.
 	 *
 	 * @return void
+	 * @spec openspec/specs/icon-assets/spec.md#scenario-aliased-legacy-url-serves-replacement-artwork
 	 */
 	public function testAllAliasesResolveAndAreByteIdenticalToReplacement(): void {
 		$aliases = $this->loadAliases();
@@ -311,6 +312,7 @@ class IconAssetsTest extends TestCase {
 	 * scripts/icon-aliases.json — no orphaned Amsterdam-era file survives.
 	 *
 	 * @return void
+	 * @spec openspec/specs/icon-assets/spec.md#scenario-unmapped-legacy-name-is-gone
 	 */
 	public function testNoOrphanedTopLevelIconFiles(): void {
 		$aliases = $this->loadAliases();

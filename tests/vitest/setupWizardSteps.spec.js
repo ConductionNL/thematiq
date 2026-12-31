@@ -429,6 +429,7 @@ describe('the setup wizard steps', () => {
 		expect(item.props.class).toContain('tq-setup__part--failed')
 	})
 
+	// @spec openspec/specs/first-time-setup/spec.md#scenario-nextcloud-default-passes-over-the-step-and-keeps-the-count
 	it('keeps six steps in the rail whatever the set, and names no number in the welcome (#2493)', async () => {
 		const vm = await wizard()
 		expect(vm.state.choices.tokenSet).toBe('nextcloud')

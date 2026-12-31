@@ -95,6 +95,7 @@ class SettingsControllerDarkVariantsTest extends TestCase {
 	 * requests are rejected by that posture before the method body runs.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-non-admin-access-denied
 	 */
 	public function testBothEndpointsCarryAuthorizedAdminSetting(): void {
 		foreach (['getDarkVariants', 'setDarkVariants'] as $method) {

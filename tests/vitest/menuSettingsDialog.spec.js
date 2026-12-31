@@ -259,6 +259,7 @@ describe('the Menu settings dialog', () => {
 		expect(tabNames(dialog)).toEqual(['tabItems', 'tabConfiguration'])
 	})
 
+	// @spec openspec/specs/apps-menu-settings/spec.md#scenario-a-person-pins-an-app-in-the-dialog
 	it('orders, pins and hides apps, and a person saves only what they changed', async () => {
 		const dialog = await openDialog(answer(false))
 
@@ -315,6 +316,7 @@ describe('the Menu settings dialog', () => {
 		expect(reload).toHaveBeenCalled()
 	})
 
+	// @spec openspec/specs/apps-menu-settings/spec.md#scenario-a-person-switches-it-in-menu-settings
 	it('the contacts menu switch is editable in Only for me and saved as a personal key', async () => {
 		const dialog = await openDialog(answer(false))
 		dialog.querySelector('#thematiq-menu-settings-tab-configuration').click()
@@ -576,6 +578,7 @@ describe('the Menu settings dialog', () => {
 	})
 
 	// @spec openspec/specs/apps-menu-settings/spec.md#requirement-menu-settings-and-the-setup-wizard-offer-show-titles-req-tqmt-004
+	// @spec openspec/specs/apps-menu-settings/spec.md#scenario-switching-titles-back-on-brings-the-payoff-back
 	it('brings the payoff back when Show titles is switched on again, and saves both on', async () => {
 		const dialog = await openDialog(answer(true))
 		dialog.querySelector('#thematiq-menu-settings-tab-theming').click()
@@ -603,6 +606,7 @@ describe('the Menu settings dialog', () => {
 		expect(saved.body.settings).toMatchObject({ titles: true, payoff: true })
 	})
 
+	// @spec openspec/specs/apps-menu-settings/spec.md#scenario-the-administrator-switches-titles-in-the-top-bar-on-in-menu-settings
 	it('places Show titles after the tiles and Show titles in the top bar under it, disables Show payoff without titles and keeps its value', async () => {
 		const dialog = await openDialog(answer(true))
 		dialog.querySelector('#thematiq-menu-settings-tab-theming').click()
@@ -783,6 +787,7 @@ describe('replaying the apps menu walkthrough from Menu settings', () => {
 		expect(requests.filter((r) => r.method !== 'GET')).toHaveLength(0)
 	})
 
+	// @spec openspec/specs/apps-menu-settings/spec.md#scenario-unsaved-changes-are-not-lost-without-asking
 	it('asks before dropping unsaved changes, and stays when the answer is no', async () => {
 		const dialog = await openWithTour(answer(false), TOUR)
 		row(dialog, 'calendar').querySelector('[data-part="pin"]').click()

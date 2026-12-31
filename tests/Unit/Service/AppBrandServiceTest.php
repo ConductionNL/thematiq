@@ -317,6 +317,7 @@ class AppBrandServiceTest extends TestCase {
 	 * A branded app renders in its set for a group member; another app renders in the group's set.
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-a-branded-app-looks-the-same-for-every-municipality
 	 */
 	public function testBrandedAppLooksTheSameForEveryGroup(): void {
 		$this->brandCollectives();
@@ -329,6 +330,7 @@ class AppBrandServiceTest extends TestCase {
 	 * An admin preview still wins on a branded app.
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-a-preview-still-wins
 	 */
 	public function testPreviewStillWins(): void {
 		$this->brandCollectives();

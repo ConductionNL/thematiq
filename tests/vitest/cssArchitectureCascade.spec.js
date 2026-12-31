@@ -58,6 +58,7 @@ const bundles = Object.fromEntries(
 )
 
 describe('Layer 3 -- organisation token overrides', () => {
+	// @spec openspec/specs/css-architecture/spec.md#scenario-token-set-only-overrides-root-scope
 	it('declares every custom property of every token set on :root, with no element selectors', () => {
 		const files = fs
 			.readdirSync(path.join(ROOT, 'css/tokens'))
@@ -83,6 +84,8 @@ describe('Layer 3 -- organisation token overrides', () => {
 describe('Layer 4 -- the Utrecht bridge', () => {
 	const bridge = read(`${SYSTEM}/utrecht-bridge.css`)
 
+	// @spec openspec/specs/css-architecture/spec.md#scenario-utrecht-token-present-in-token-set
+	// @spec openspec/specs/css-architecture/spec.md#scenario-utrecht-token-absent-fallback-to-defaults
 	it("reads the set's Utrecht token first and falls back to the primary colour", () => {
 		const root = declarationsOf(`${SYSTEM}/utrecht-bridge.css`, ':root')
 		const value =
@@ -104,6 +107,7 @@ describe('Layer 4 -- the Utrecht bridge', () => {
 		}
 	})
 
+	// @spec openspec/specs/css-architecture/spec.md#scenario-component-categories-bridged
 	it('bridges the component categories the spec lists', () => {
 		const names = Object.keys(
 			declarationsOf(`${SYSTEM}/utrecht-bridge.css`, ':root'),
@@ -194,6 +198,9 @@ describe('Layer 6 -- overrides', () => {
 })
 
 describe('Contrast of the default colours', () => {
+	// @spec openspec/specs/css-architecture/spec.md#scenario-primary-text-on-primary-background
+	// @spec openspec/specs/css-architecture/spec.md#scenario-default-text-on-default-background
+	// @spec openspec/specs/css-architecture/spec.md#scenario-muted-text-meets-minimum-contrast
 	it('reaches 4.5:1 for the primary text on the primary and for the body text on white', () => {
 		expect(contrast('#ffffff', '#154273')).toBeGreaterThanOrEqual(4.5)
 		expect(contrast('#333333', '#ffffff')).toBeGreaterThanOrEqual(4.5)
@@ -259,6 +266,7 @@ describe('Design system directories', () => {
 		).toBe(true)
 	})
 
+	// @spec openspec/specs/css-architecture/spec.md#scenario-cunningham-reuses-the-lasuite-directory
 	it('serves Cunningham from the shared lasuite files without the brand override', () => {
 		expect(bundles.cunningham).toEqual(
 			['fonts', 'defaults', 'bridge', 'element-overrides'].map(
@@ -268,6 +276,7 @@ describe('Design system directories', () => {
 		expect(bundles.cunningham).not.toContain('systems/lasuite/brand-override')
 	})
 
+	// @spec openspec/specs/css-architecture/spec.md#scenario-future-design-systems-have-separate-directories
 	it('gives every other design system its own directory, apart from the nldesign files', () => {
 		for (const [id, sheets] of Object.entries(bundles)) {
 			if (['none', 'nldesign', 'lasuite', 'cunningham'].includes(id)) continue

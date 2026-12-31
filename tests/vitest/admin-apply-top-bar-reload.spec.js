@@ -276,6 +276,7 @@ describe('admin.js: applying a set with another top bar', () => {
 			expect(carried()).toBe('Applied. ' + RELOADED)
 		})
 
+		// @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-the-theming-offer-comes-before-the-reload
 		it('runs the ticked theming sync before the reload, and carries its result', async () => {
 			await load({
 				from: 'conduction-new',
@@ -937,6 +938,7 @@ describe('admin.js: applying a set with another top bar', () => {
 			await flush()
 		}
 
+		// @spec openspec/specs/custom-token-sets/spec.md#scenario-deleting-the-active-set-that-has-the-workplace-top-bar
 		it('reloads with the result carried over', async () => {
 			await deleteActiveSet()
 
@@ -944,6 +946,7 @@ describe('admin.js: applying a set with another top bar', () => {
 			expect(carried()).toBe('Custom token set deleted. ' + RELOADED)
 		})
 
+		// @spec openspec/specs/custom-token-sets/spec.md#scenario-deleting-the-active-set
 		it('without the workplace top bar, drops the set in place and shows nextcloud, with no reload', async () => {
 			await deleteActiveSet('', {
 				scripts: '',

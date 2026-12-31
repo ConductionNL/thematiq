@@ -237,6 +237,7 @@ describe('admin.js group delegation', () => {
 		expect(added.querySelector('select[data-field="group"]')).toBeNull()
 	})
 
+	// @spec openspec/specs/per-group-theming/spec.md#scenario-an-administrator-searches-for-a-group-to-link
 	it("finds a new row's group by search, leaving out groups already linked", async () => {
 		buildDom()
 		installFetchRouter([
@@ -276,6 +277,7 @@ describe('admin.js group delegation', () => {
 		expect(search.value).toBe(options[0])
 	})
 
+	// @spec openspec/specs/per-group-theming/spec.md#scenario-a-row-without-a-group-is-not-saved
 	it('refuses to save while a new row has no group', async () => {
 		buildDom()
 		installFetchRouter([
@@ -302,6 +304,7 @@ describe('admin.js group delegation', () => {
 		expect(posts).toHaveLength(0)
 	})
 
+	// @spec openspec/specs/per-group-theming/spec.md#scenario-an-administrator-delegates-a-group
 	it('delegates a row starting from its current set, and saves the fields', async () => {
 		buildDom()
 		installFetchRouter([

@@ -48,6 +48,7 @@ final class AppMenuExternalAppLineIconsTest extends TestCase {
 	 * The filled library icons stay filled.
 	 *
 	 * @return void
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-the-filled-icons-stay-filled
 	 */
 	public function testFilledIconsStayFilled(): void {
 		$stroke = AppMenuExternalApp::strokeIcons();

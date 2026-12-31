@@ -168,6 +168,7 @@ describe('the apps menu without titles', () => {
 		expect(dossiq.querySelector('.app-item__label')).not.toBeNull()
 	})
 
+	// @spec openspec/specs/apps-menu-settings/spec.md#scenario-an-icon-only-external-app-says-it-opens-in-a-new-tab
 	it('names an external app with its new tab note, and shows only its title in the tooltip', async () => {
 		const grid = page()
 		installState(menu({ titles: false }))
@@ -260,6 +261,7 @@ describe('the apps menu without titles', () => {
 		expect(tip().hidden).toBe(true)
 	})
 
+	// @spec openspec/specs/apps-menu-settings/spec.md#scenario-pinning-still-names-the-app
 	it('still names the app when Alt+P pins an icon-only entry', async () => {
 		const grid = page()
 		installState(menu({ titles: false }))

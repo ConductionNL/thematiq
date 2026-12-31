@@ -441,6 +441,7 @@ class DesignTokensMapperTest extends TestCase {
 	 * token path and the deprecation message.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-deprecated-token-imports-with-a-surfaced-warning
 	 */
 	public function testDeprecatedTokenImportsWithWarning(): void {
 		$document = $this->loadFixture(name: '09-deprecated.tokens.json');

@@ -90,6 +90,7 @@ describe('the Den Haag section of the public bridge', () => {
 		).toThrow(/--denhaag-case-card-title-color/)
 	})
 
+	// @spec openspec/specs/brand-motif-on-portals/spec.md#scenario-the-generator-refuses-a-website-rule-nothing-reads
 	it('refuses a website rule no pinned component reads', () => {
 		const stale = structuredClone(mapping)
 		stale.website['--denhaag-nothing-reads-this'] = {
