@@ -219,6 +219,10 @@ describe('the apps menu walkthrough in the menu script', () => {
 		expect(document.querySelector('[data-walkthrough-id]')).toBeNull()
 	})
 
+	/*
+	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#scenario-opening-the-menu-for-the-first-time-starts-the-tour
+	 * No script on page load; the first open of the menu loads it (the start itself: the next test).
+	 */
 	it('loads the tour only on the first open of the menu with a tour due, never on page load', async () => {
 		installState(menu({ ...DUE }))
 		const waffle = header(false)
@@ -237,6 +241,9 @@ describe('the apps menu walkthrough in the menu script', () => {
 		)
 	})
 
+	/*
+	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#scenario-opening-the-menu-for-the-first-time-starts-the-tour
+	 */
 	it("starts the tour inside the menu's popover with the state, once per page", async () => {
 		const tour = fakeTour()
 		installState(menu({ ...DUE }, { showCreateRow: true }))
@@ -261,6 +268,10 @@ describe('the apps menu walkthrough in the menu script', () => {
 		expect(tour.start).toHaveBeenCalledTimes(1)
 	})
 
+	/*
+	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#scenario-a-person-who-finished-the-tour-does-not-get-it-again
+	 * Not asserted here: that the tour's script stays unloaded.
+	 */
 	it('does not start for a person who saw the tour, nor while the setup wizard is open', async () => {
 		const tour = fakeTour()
 		installState(menu({ ...SEEN }))
@@ -334,6 +345,9 @@ describe('the apps menu walkthrough in the menu script', () => {
 		expect(waffle.getAttribute('aria-expanded')).toBe('true')
 	})
 
+	/*
+	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#scenario-escape-closes-the-tour-not-the-menu
+	 */
 	it('Escape closes the tour first and leaves the menu open', async () => {
 		const tour = fakeTour()
 		installState(menu({ ...DUE }))
@@ -421,6 +435,10 @@ describe('the apps menu walkthrough in the menu script', () => {
 		delete global.fetch
 	})
 
+	/*
+	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#scenario-replay-from-the-account-menu
+	 * Calls the replay hook the account menu's entry calls; the entry itself: tests/vitest/headerUser.spec.js.
+	 */
 	it('replays from step 1: opens the menu and starts in replay mode', async () => {
 		vi.useFakeTimers()
 		const tour = fakeTour()
