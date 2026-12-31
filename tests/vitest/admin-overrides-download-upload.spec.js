@@ -295,15 +295,7 @@ describe('admin.js overrides download and upload', () => {
 			imported: 2,
 			skipped: 1,
 		})
-		// The editor reloads after an import; hold that read back to see the summary.
-		const reload = global.fetch
-		global.fetch = vi.fn((url, options = {}) =>
-			(options.method || 'GET') === 'GET'
-			&& url.indexOf('/settings/overrides?') !== -1
-				? new Promise(() => {})
-				: reload(url, options),
-		)
-
+		// The summary is written once the editor has reloaded, so let the reload finish.
 		chooseFile()
 		await flush()
 
