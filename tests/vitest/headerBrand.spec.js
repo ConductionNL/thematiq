@@ -129,6 +129,7 @@ describe('header brand', () => {
 		const caption = () =>
 			document.querySelector('.thematiq-brand__caption').textContent
 
+		// @spec openspec/specs/workplace-header-brand/spec.md#scenario-a-set-asks-for-the-slogan
 		it('shows the slogan when the sheets ask for it', async () => {
 			installState(MAIL_APPS, SLOGAN_CAPABILITIES)
 			captionValue = ' slogan '
@@ -137,12 +138,14 @@ describe('header brand', () => {
 			expect(styleReads).toBe(1)
 		})
 
+		// @spec openspec/specs/workplace-header-brand/spec.md#scenario-without-the-property-the-caption-is-the-theming-name
 		it('keeps the theming name without the property', async () => {
 			installState(MAIL_APPS, SLOGAN_CAPABILITIES)
 			await loadScript()
 			expect(caption()).toBe('La Frankendesk')
 		})
 
+		// @spec openspec/specs/workplace-header-brand/spec.md#scenario-without-a-slogan-the-caption-is-the-theming-name
 		it('keeps the theming name when theming has no slogan', async () => {
 			captionValue = 'slogan'
 			await loadScript()
@@ -185,6 +188,7 @@ describe('header brand', () => {
 			return el === null ? null : el.textContent
 		}
 
+		// @spec openspec/specs/workplace-header-brand/spec.md#scenario-another-set
 		it('keeps the navigation name without the property, even when the menu renames the app', async () => {
 			installState(LAUNCHPAD_APPS, CAPABILITIES)
 			menuState = MENU
@@ -192,6 +196,7 @@ describe('header brand', () => {
 			expect(name()).toBe('Launchpad')
 		})
 
+		// @spec openspec/specs/workplace-header-brand/spec.md#scenario-kvk-start-page
 		it('shows the apps menu title when the sheets ask for it', async () => {
 			installState(LAUNCHPAD_APPS, CAPABILITIES)
 			menuState = MENU
@@ -224,6 +229,7 @@ describe('header brand', () => {
 			expect(name()).toBe('Mail')
 		})
 
+		// @spec openspec/specs/workplace-header-brand/spec.md#scenario-a-page-that-names-itself
 		it('prefers the name the page gives itself', async () => {
 			installState(LAUNCHPAD_APPS, CAPABILITIES)
 			menuState = MENU
@@ -268,6 +274,7 @@ describe('header brand', () => {
 		})
 	})
 
+	// @spec openspec/specs/workplace-header-brand/spec.md#scenario-files-gets-the-brand-block
 	it('draws the block first in the bar and marks the bar', async () => {
 		await loadScript()
 		const header = document.getElementById('header')
@@ -278,6 +285,7 @@ describe('header brand', () => {
 		expect(header.hasAttribute('data-thematiq-brand')).toBe(true)
 	})
 
+	// @spec openspec/specs/workplace-header-brand/spec.md#scenario-no-name-to-show
 	it('links to the open app and shows the emblem, the organisation and the divider', async () => {
 		await loadScript()
 		const host = document.querySelector('.thematiq-brand-host')
@@ -315,6 +323,7 @@ describe('header brand', () => {
 		expect(document.querySelector('.thematiq-brand__emblem')).toBeNull()
 	})
 
+	// @spec openspec/specs/workplace-header-brand/spec.md#scenario-settings-names-its-section
 	it('names the active settings section on a page without an open app', async () => {
 		installState({ files: { active: false, name: 'Files' } }, CAPABILITIES, {
 			settings: {
@@ -491,6 +500,7 @@ describe('header brand', () => {
 		)
 	})
 
+	// @spec openspec/specs/workplace-header-brand/spec.md#scenario-an-old-sheet-in-the-cache
 	it('takes the block out again when the sheet does not style it', async () => {
 		blockValue = ''
 		await loadScript()
@@ -499,6 +509,7 @@ describe('header brand', () => {
 		expect(header.hasAttribute('data-thematiq-brand')).toBe(false)
 	})
 
+	// @spec openspec/specs/workplace-header-brand/spec.md#scenario-an-app-with-its-brand-in-the-navigation-keeps-the-top-bar-brand
 	it('draws the block when the app navigation carries its own brand', async () => {
 		document.body.innerHTML =
 			BAR + '<nav><div class="cn-app-nav__brand"></div></nav>'
@@ -508,6 +519,7 @@ describe('header brand', () => {
 		expect(header.hasAttribute('data-thematiq-brand')).toBe(true)
 	})
 
+	// @spec openspec/specs/workplace-header-brand/spec.md#scenario-an-older-nextcloud-vue-draws-its-own
 	it('does not draw the block when an older nextcloud-vue mounts its brand in the bar', async () => {
 		document.body.innerHTML = BAR
 		const own = document.createElement('div')
@@ -520,6 +532,7 @@ describe('header brand', () => {
 		).toBe(false)
 	})
 
+	// @spec openspec/specs/workplace-header-brand/spec.md#scenario-unrelated-changes-do-not-resync
 	it('does not re-check the style or rewrite the bar when the page changes elsewhere', async () => {
 		await loadScript()
 		const header = document.getElementById('header')

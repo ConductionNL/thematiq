@@ -250,6 +250,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-newer-layout-defaults
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-header-brand/spec.md#scenario-a-set-that-names-nothing-keeps-the-emblem
 	 */
 	public function testZuiddrechtWearsTheNewerDefaults(): void {
 		$this->assertSame(
@@ -288,6 +289,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * @spec openspec/specs/brand-stripe/spec.md#requirement-which-edge-of-the-top-bar-the-stripe-runs-along-is-a-layout-option
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-header-brand/spec.md#scenario-a-set-names-the-wordmark
 	 */
 	public function testKvkWearsTheTopBand(): void {
 		$this->assertSame(
