@@ -66,7 +66,7 @@ Stylesheets and images stored in app data MUST be served by public routes that c
 - THEN the next page MUST link it with a different revision
 
 #### Scenario: An unknown name is refused
-@e2e exclude Path validation of a public route; asserted in PHPUnit with `../` and absolute names.
+@e2e exclude covered by tests/Unit/Service/RuntimeFile/RuntimeFileWiringTest.php::testTheRouteRefusesEverythingElse (phpunit: the route answers 404 for `css/tokens/../../config/config.php`, `/etc/passwd`, a name outside the set, an absent file and a shipped set) and tests/Unit/Service/RuntimeFile/RuntimeFileStorageTest.php::testTheStoreRefusesANameOutsideTheSet (phpunit: the store refuses to write a `../` name); path validation of a public route, no browser surface
 - GIVEN a request for a runtime file whose name is not one thematiq writes, such as `../../config/config.php`
 - WHEN the route handles it
 - THEN it MUST return 404 without reading anything outside thematiq's app data

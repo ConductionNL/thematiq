@@ -192,6 +192,10 @@ class InternalScopesServiceTest extends TestCase {
 	 * The registry holds every internal token and no runtime one.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-a-date-picker-variable-has-a-token
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-a-kpi-tile-variable-has-a-token
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-a-runtime-variable-has-no-token
 	 */
 	public function testTheRegistryHoldsEveryInternalTokenAndNoRuntimeOne(): void {
 		$internal = TokenRegistry::getInternalTokens();

@@ -350,6 +350,7 @@ token layers.
 - THEN the custom override value MUST win because it loads later in the cascade
 
 #### Scenario: Custom overrides file initially empty
+@e2e exclude file creation by the service; proven by tests/Unit/Service/CustomOverridesServicePerSetTest.php::testNoSetNamedMeansTheActiveSet (phpunit), seen failing when the new file carries a token
 - GIVEN no admin customizations have been made
 - WHEN `CustomOverridesService::ensureExists()` creates the file
 - THEN the file MUST contain valid CSS (possibly just a comment)
@@ -391,6 +392,7 @@ Shipped design systems are `none`, `nldesign`, `summer-breeze`, `high-contrast`,
 (optionally) `cunningham`.
 
 #### Scenario: Design system resolved from token set metadata
+@e2e exclude the bundle is data read from design-systems.json and token-sets.json, not a rendered page; vitest tests/vitest/designSystemResolution.spec.js::resolves a token set to its design system and the nldesign bundle
 
 - GIVEN `token-sets.json` contains an entry with `design_system: "nldesign"`
 - WHEN `DesignSystemService::getTokenSetMeta()` is called for that token set
@@ -398,7 +400,7 @@ Shipped design systems are `none`, `nldesign`, `summer-breeze`, `high-contrast`,
 - AND `DesignSystemService::getDesignSystem("nldesign")` MUST return the nldesign stylesheet bundle
 
 #### Scenario: La Suite design system resolves
-@e2e exclude covered by tests/Unit/Service/DesignSystemBundlesTest.php::testLasuiteResolvesToFiveStylesheetsInOrder (phpunit): the bundle lists exactly the five stylesheets in order; not asserted here: that activating the set loads that bundle
+@e2e exclude the bundle is data read from design-systems.json and token-sets.json, not a rendered page; vitest tests/vitest/designSystemResolution.spec.js::loads the five lasuite stylesheets in order, then the lasuite token set; also covered by tests/Unit/Service/DesignSystemBundlesTest.php::testLasuiteResolvesToFiveStylesheetsInOrder (phpunit): the bundle lists exactly the stylesheets in order, read through DesignSystemService::getDesignSystem()
 
 - GIVEN `token-sets.json` contains the `lasuite` entry with `design_system: "lasuite"`
 - WHEN `DesignSystemService::getDesignSystem("lasuite")` is called
@@ -408,7 +410,7 @@ Shipped design systems are `none`, `nldesign`, `summer-breeze`, `high-contrast`,
 - AND activating the `lasuite` token set MUST load that bundle followed by `tokens/lasuite`
 
 #### Scenario: Cunningham blue-base design system resolves
-@e2e exclude covered by tests/Unit/Service/DesignSystemBundlesTest.php::testCunninghamResolvesToFourSharedStylesheetsWithoutTheBrandOverride (phpunit): the bundle lists exactly the four shared stylesheets, brand-override left out; not asserted here: that activating the set loads that bundle
+@e2e exclude config shape of the design systems file; proven by tests/vitest/cssArchitectureCascade.spec.js ('serves Cunningham from the shared lasuite files without the brand override'), seen failing with the bundle reordered, and for the blue base by tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testTheCunninghamEntryPinsTheBlueBaseAndHasNoLogo (phpunit); also covered by tests/Unit/Service/DesignSystemBundlesTest.php::testCunninghamResolvesToFourSharedStylesheetsWithoutTheBrandOverride (phpunit): the bundle lists exactly the stylesheets in order, read through DesignSystemService::getDesignSystem()
 
 - GIVEN `token-sets.json` contains a `cunningham` entry with `design_system: "cunningham"`
 - WHEN `DesignSystemService::getDesignSystem("cunningham")` is called
@@ -525,12 +527,14 @@ The app MUST inject `css/theme-scopes.css` after every stylesheet of the active 
 @e2e exclude Stylesheet order is a server-side injection fact; the browser-visible consequence is tested in `nextcloud-variable-mapping` ("A set value reaches the page").
 
 #### Scenario: Order on a workspace page
+@e2e exclude the injected stylesheet order is built server-side, not seen in a browser; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testStandardNldesignOrder asserts element-overrides, then theme-scopes, then component-scopes
 - GIVEN the nldesign design system is active
 - WHEN a workspace page is rendered
 - THEN the injected stylesheets MUST list `systems/nldesign/element-overrides` before `theme-scopes`
 - AND they MUST list `theme-scopes` before `component-scopes`
 
 #### Scenario: Order on the login page
+@e2e exclude the injected stylesheet order is built server-side, not seen in a browser; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testThemeScopesFollowTheLastLasuiteStylesheetOnTheLoginPage asserts theme-scopes after the last lasuite stylesheet and before component-scopes
 - GIVEN the lasuite design system is active
 - WHEN the login page is rendered
 - THEN `theme-scopes` MUST follow the last lasuite stylesheet
