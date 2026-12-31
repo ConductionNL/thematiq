@@ -84,6 +84,9 @@ describe('the parity fixtures', () => {
 })
 
 describe('accepted inputs', () => {
+	/**
+	 * @spec openspec/specs/token-set-converter/spec.md#scenario-built-theme-css-is-converted-from-a-class-scoped-block
+	 */
 	it('detects a class-scoped block as input A and resolves its var() chain', () => {
 		const result = run(
 			'.openwoo-theme { --utrecht-button-primary-action-background-color: var(--openwoo-color-primary); --openwoo-color-primary: #23845c; }',
@@ -100,6 +103,9 @@ describe('accepted inputs', () => {
 		).toThrow(/server/)
 	})
 
+	/**
+	 * @spec openspec/specs/token-set-converter/spec.md#scenario-an-existing-token-set-is-detected-as-input-d
+	 */
 	it('detects a :root set of --nldesign-* names as input D and runs add-only', () => {
 		const result = run(
 			':root { --nldesign-color-primary: #1b3d6b; --nldesign-color-primary-text: #ffffff; }',
@@ -111,6 +117,9 @@ describe('accepted inputs', () => {
 		})
 	})
 
+	/**
+	 * @spec openspec/specs/token-set-converter/spec.md#scenario-unrecognised-content-is-refused
+	 */
 	it('refuses unrecognised content with a 422 naming the accepted shapes', () => {
 		let error = null
 		try {
@@ -158,6 +167,9 @@ describe('accepted inputs', () => {
 })
 
 describe('output shape and provenance', () => {
+	/**
+	 * @spec openspec/specs/token-set-converter/spec.md#scenario-the-four-sections-are-emitted-in-order-with-a-provenance-block
+	 */
 	it('emits one flat :root in four sections with the provenance block', () => {
 		const result = run(
 			theme({
@@ -185,6 +197,9 @@ describe('output shape and provenance', () => {
 		expect(context.tableHash).toMatch(/^[0-9a-f]{64}$/)
 	})
 
+	/**
+	 * @spec openspec/specs/token-set-converter/spec.md#scenario-palette-steps-found-under-the-app-vocabulary-are-re-prefixed
+	 */
 	it('re-prefixes a palette step found under the app vocabulary', () => {
 		const result = run(
 			':root { --nldesign-color-blue-40: #1b3d6b; --nldesign-color-primary: #1b3d6b; }',
@@ -198,6 +213,9 @@ describe('output shape and provenance', () => {
 		})
 	})
 
+	/**
+	 * @spec openspec/specs/token-set-converter/spec.md#scenario-a-var-chain-that-leaves-the-input-is-not-emitted-as-is
+	 */
 	it('does not emit a var() chain that leaves the input', () => {
 		const result = run(
 			theme({
@@ -213,6 +231,9 @@ describe('output shape and provenance', () => {
 })
 
 describe('table-driven mapping', () => {
+	/**
+	 * @spec openspec/specs/token-set-converter/spec.md#scenario-the-first-matching-source-wins
+	 */
 	it('takes the first matching source and names it', () => {
 		const result = run(
 			theme({
@@ -227,6 +248,9 @@ describe('table-driven mapping', () => {
 		).toBe('--utrecht-button-primary-action-background-color')
 	})
 
+	/**
+	 * @spec openspec/specs/token-set-converter/spec.md#scenario-a-missing-source-falls-back-and-is-reported-as-adapted
+	 */
 	it('derives a missing hover colour by darken and reports it adapted', () => {
 		const result = run(
 			theme({ '--utrecht-button-primary-action-background-color': '#154273' }),
@@ -240,6 +264,9 @@ describe('table-driven mapping', () => {
 		)
 	})
 
+	/**
+	 * @spec openspec/specs/token-set-converter/spec.md#scenario-the-contrast-guard-cannot-emit-a-set-that-fails-the-contrast-audit
+	 */
 	it('darkens a guarded colour until the pair passes 4.5:1', () => {
 		const result = run(
 			theme({
@@ -275,6 +302,9 @@ describe('nothing is dropped silently', () => {
 		}),
 	)
 
+	/**
+	 * @spec openspec/specs/token-set-converter/spec.md#scenario-layout-type-scale-and-clickable-area-tokens-are-refused-with-a-reason
+	 */
 	it('refuses layout, type scale and clickable-area tokens with their reasons', () => {
 		expect(entry(result, '--utrecht-page-max-inline-size')).toMatchObject({
 			action: 'skipped',
@@ -291,6 +321,9 @@ describe('nothing is dropped silently', () => {
 		expect(result.decl['--utrecht-page-max-inline-size']).toBeUndefined()
 	})
 
+	/**
+	 * @spec openspec/specs/token-set-converter/spec.md#scenario-component-tokens-nextcloud-does-not-have-are-kept-not-skipped
+	 */
 	it('keeps component tokens Nextcloud does not have', () => {
 		for (const name of [
 			'--utrecht-accordion-button-background-color',
@@ -305,6 +338,9 @@ describe('nothing is dropped silently', () => {
 		}
 	})
 
+	/**
+	 * @spec openspec/specs/token-set-converter/spec.md#scenario-the-page-background-is-routed-to-core-theming-rather-than-the-content-background
+	 */
 	it('routes the page background to core theming', () => {
 		expect(result.manifestEntry.theming.background_color).toBe('#f5f5f5')
 		expect(result.decl['--color-main-background']).toBeUndefined()
@@ -313,6 +349,9 @@ describe('nothing is dropped silently', () => {
 		).toBe(true)
 	})
 
+	/**
+	 * @spec openspec/specs/token-set-converter/spec.md#scenario-an-external-url-value-is-dropped-before-the-validator-sees-it
+	 */
 	it('drops an external url() before anything sees it', () => {
 		expect(
 			entry(result, '--utrecht-page-header-background-image'),
@@ -320,6 +359,9 @@ describe('nothing is dropped silently', () => {
 		expect(result.css).not.toContain('example.com')
 	})
 
+	/**
+	 * @spec openspec/specs/token-set-converter/spec.md#scenario-a-source-token-with-no-rule-is-reported-rather-than-forgotten
+	 */
 	it('reports a token no rule knows as unmapped', () => {
 		expect(entry(result, '--demo-made-up-thing').reason).toBe('unmapped')
 	})

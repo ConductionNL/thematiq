@@ -90,8 +90,6 @@
 			var(--kvk-basis-color-highlight-border-default)
 		) !important;
 	border-radius: var(--cn-widget-radius, 0) !important;
-	background-color: var(--color-main-background) !important;
-	box-shadow: none !important;
 }
 
 /* A record page's cards (boards kvk/DqCaseSoleProprietorship,
@@ -476,6 +474,7 @@
 	--thematiq-app-menu-active-label-weight: 500;
 	--thematiq-search-fixed: 1;
 	--thematiq-widget-header-flat: 1;
+	--thematiq-widget-card-flat: 1;
 	--thematiq-detail-header-card: 1;
 	--thematiq-search-height: 40px;
 	--thematiq-search-border: 1px solid var(--kvk-basis-color-disabled-border-active);
@@ -562,11 +561,9 @@ body {
 
 /* The workplace has no floating page: Nextcloud draws the content area as a
    card 8px in from the window with 16px corners; the boards run the
-   navigation and the workspace flush to the window under the top bar. */
-body:not(#body-login) {
-	--body-container-margin: 0px;
-	--body-container-radius: 0px;
-}
+   navigation and the workspace flush to the window under the top bar,
+   drawn by css/shell-full-bleed.css ("shell": "full-bleed" in
+   token-sets.json). */
 
 /* The board look of the Conduction apps declares its own control and card
    radius on `.cn-look-board` (8 and 12), so the set redeclares them there,

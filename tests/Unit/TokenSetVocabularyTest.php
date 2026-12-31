@@ -85,6 +85,7 @@ class TokenSetVocabularyTest extends TestCase {
 	 * @spec openspec/specs/token-sets/spec.md#requirement-shipped-token-set-vocabulary-completeness
 	 *
 	 * @return void
+	 * @spec openspec/specs/zuiddrecht-token-set/spec.md#scenario-the-vocabulary-audit-passes
 	 */
 	public function testEveryShippedSetIsCompleteOrAllowListed(): void {
 		$allowlist = $this->allowlist();
