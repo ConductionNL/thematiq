@@ -82,6 +82,8 @@ The system MUST dynamically discover available token sets from the filesystem in
 - THEN it MUST check that `css/tokens/groningen.css` exists on disk
 - AND it MUST NOT use a hardcoded array of valid set names
 
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceValidityTest.php::testAPlainIdIsValidOnlyWhenItsStylesheetExists and tests/Unit/Controller/SettingsControllerTest.php::testSetTokenSetAnswers (phpunit): a set is valid only when `css/tokens/<id>.css` exists (utrecht, written to disk in the test, is valid; atlantis, with no file, is not), and the controller answers 400 for a set the service refuses
+
 #### Scenario: Available token sets API
 - GIVEN a client requests the list of available token sets
 - WHEN the catalogue `GET /apps/thematiq/api/token-sets` is called
