@@ -47,11 +47,39 @@ class WalkthroughPreferences {
 	public const PROGRESS = 'apps_menu_walkthrough_seen_version-progress';
 
 	/**
+	 * The items a person opened from the top bar search panel, as a JSON list.
+	 *
+	 * @var string
+	 */
+	public const RECENT = 'search_recent';
+
+	/**
+	 * The most recent items kept.
+	 *
+	 * @var int
+	 */
+	public const RECENT_MAX_ITEMS = 8;
+
+	/**
+	 * The fields a recent item keeps; the words typed are never stored.
+	 *
+	 * @var array<int, string>
+	 */
+	public const RECENT_FIELDS = ['title', 'subline', 'url', 'icon', 'provider'];
+
+	/**
+	 * The longest value of a recent item field, in characters.
+	 *
+	 * @var int
+	 */
+	public const RECENT_FIELD_LENGTH = 300;
+
+	/**
 	 * The keys the preference routes serve; nothing else.
 	 *
 	 * @var array<int, string>
 	 */
-	public const KEYS = [self::SEEN, self::PROGRESS];
+	public const KEYS = [self::SEEN, self::PROGRESS, self::RECENT];
 
 	/**
 	 * The longest value stored, in bytes: a version or a small progress object.
@@ -124,7 +152,14 @@ class WalkthroughPreferences {
 			return null;
 		}
 
-		$value = substr($value, 0, self::MAX_LENGTH);
+		if ($key === self::RECENT) {
+			$value = self::recentItems(value: $value);
+		}
+
+		if ($key !== self::RECENT) {
+			$value = substr($value, 0, self::MAX_LENGTH);
+		}
+
 		if ($value === '') {
 			$this->config->deleteUserValue($userId, AppIdentity::APP_ID, $key);
 			return null;
@@ -133,6 +168,54 @@ class WalkthroughPreferences {
 		$this->config->setUserValue($userId, AppIdentity::APP_ID, $key, $value);
 		return $value;
 	}//end set()
+
+	/**
+	 * The recent items as stored: a JSON list of at most {@see self::RECENT_MAX_ITEMS} items with only the
+	 * fields of {@see self::RECENT_FIELDS}, no duplicate url. Anything that is not such a list reads as empty.
+	 *
+	 * @param string $value The JSON the panel sent.
+	 *
+	 * @return string The JSON to store, or '' when there is nothing to keep.
+	 *
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 */
+	public static function recentItems(string $value): string {
+		$decoded = json_decode($value, true);
+		if (is_array($decoded) === false || array_is_list($decoded) === false) {
+			return '';
+		}
+
+		$items = [];
+		$seen = [];
+		foreach ($decoded as $candidate) {
+			if (is_array($candidate) === false || is_string(($candidate['url'] ?? null)) === false
+				|| $candidate['url'] === '' || isset($seen[$candidate['url']]) === true
+			) {
+				continue;
+			}
+
+			$seen[$candidate['url']] = true;
+			$item = [];
+			foreach (self::RECENT_FIELDS as $field) {
+				$text = $candidate[$field] ?? '';
+				$item[$field] = '';
+				if (is_string($text) === true) {
+					$item[$field] = mb_substr($text, 0, self::RECENT_FIELD_LENGTH);
+				}
+			}
+
+			$items[] = $item;
+			if (count($items) === self::RECENT_MAX_ITEMS) {
+				break;
+			}
+		}
+
+		if ($items === []) {
+			return '';
+		}
+
+		return (string)json_encode($items, (JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+	}//end recentItems()
 
 	/**
 	 * The tour part of the menu's initial state for a person: seen version, progress and the
