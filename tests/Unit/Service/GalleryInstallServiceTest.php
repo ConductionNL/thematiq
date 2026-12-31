@@ -257,6 +257,7 @@ class GalleryInstallServiceTest extends TestCase {
 	 * A matching file is stored as a custom set that carries its provenance.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-gallery/spec.md#scenario-an-administrator-installs-a-house-style-from-the-gallery
 	 */
 	public function testAMatchingFileIsInstalledWithProvenance(): void {
 		$result = $this->service()->install(galleryId: 'provincie-utrecht');
@@ -286,6 +287,7 @@ class GalleryInstallServiceTest extends TestCase {
 	 * A file that no longer matches the index stores nothing.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-gallery/spec.md#scenario-a-tampered-file-is-refused
 	 */
 	public function testATamperedFileIsRefused(): void {
 		$this->body .= "\n:root { --nldesign-color-primary: #000000; }\n";

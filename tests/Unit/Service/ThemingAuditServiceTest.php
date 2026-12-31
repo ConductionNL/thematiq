@@ -870,6 +870,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-audit/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-versions/spec.md#scenario-switching-the-token-set-leaves-a-version
 	 * @spec openspec/specs/theming-audit/spec.md#scenario-the-panel-knows-which-rows-can-be-restored
 	 */
 	public function testAnEntryNamesTheVersionItProduced(): void {
@@ -923,6 +924,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * A capture that throws still writes the entry.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-versions/spec.md#scenario-a-full-app-data-folder-does-not-block-a-change
 	 */
 	public function testAThrowingCaptureStillWritesTheEntry(): void {
 		$versions = $this->createMock(type: ThemeVersionService::class);

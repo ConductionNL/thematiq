@@ -256,6 +256,7 @@ class AuditControllerTest extends TestCase {
 	 * route-auth/semantic-auth gates' expectation for this controller.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-versions/spec.md#scenario-a-non-admin-cannot-list-or-restore-versions
 	 * @spec openspec/specs/theming-audit/spec.md#scenario-non-admin-access-is-rejected
 	 */
 	public function testBothMethodsAreAdminAnnotated(): void {
@@ -318,6 +319,7 @@ class AuditControllerTest extends TestCase {
 	 * @spec openspec/specs/theme-versions/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-versions/spec.md#scenario-a-version-that-no-longer-validates-is-refused-whole
 	 */
 	public function testRestoreAnswersByOutcome(): void {
 		$this->restorer->method('restore')->willReturnOnConsecutiveCalls(

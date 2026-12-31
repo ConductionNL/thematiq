@@ -249,6 +249,7 @@ class ScheduledSwitchServiceTest extends TestCase {
 	 * Scenario "Overlapping plans are refused".
 	 *
 	 * @return void
+	 * @spec openspec/specs/scheduled-switch/spec.md#scenario-overlapping-plans-are-refused
 	 */
 	public function testOverlappingPlanIsRefused(): void {
 		$this->service->create(plan: new SwitchPlan(tokenSet: 'koningsdag-oranje', window: new SwitchWindow(startAt: '2027-05-01T00:00:00Z', endAt: '2027-05-07T00:00:00Z')), createdBy: 'admin');
@@ -307,6 +308,7 @@ class ScheduledSwitchServiceTest extends TestCase {
 	 * reverted on the next run.
 	 *
 	 * @return void
+	 * @spec openspec/specs/scheduled-switch/spec.md#scenario-a-start-in-the-past-is-refused
 	 */
 	public function testAWindowThatIsAlreadyOverIsRefused(): void {
 		try {
@@ -360,6 +362,7 @@ class ScheduledSwitchServiceTest extends TestCase {
 	 * start and an end leave two entries".
 	 *
 	 * @return void
+	 * @spec openspec/specs/scheduled-switch/spec.md#scenario-the-look-starts-and-ends-on-time
 	 * @spec openspec/specs/theming-audit/spec.md#scenario-a-start-and-an-end-leave-two-entries
 	 */
 	public function testTheLookStartsAndEndsOnTime(): void {
@@ -431,6 +434,7 @@ class ScheduledSwitchServiceTest extends TestCase {
 	 * set the switch replaced.
 	 *
 	 * @return void
+	 * @spec openspec/specs/scheduled-switch/spec.md#scenario-a-set-picked-by-hand-during-a-running-switch-does-not-last
 	 */
 	public function testARunningSwitchKeepsItsSetActive(): void {
 		$entry = $this->planKingsDay();
@@ -462,6 +466,7 @@ class ScheduledSwitchServiceTest extends TestCase {
 	 * Putting the set back brings its logo and colours back too.
 	 *
 	 * @return void
+	 * @spec openspec/specs/scheduled-switch/spec.md#scenario-a-set-picked-by-hand-during-a-running-switch-does-not-last
 	 */
 	public function testKeepingASwitchActiveSyncsCoreThemingAgain(): void {
 		$this->planKingsDay();
@@ -486,6 +491,7 @@ class ScheduledSwitchServiceTest extends TestCase {
 	 * every run and at the end.
 	 *
 	 * @return void
+	 * @spec openspec/specs/scheduled-switch/spec.md#scenario-a-switch-planned-with-the-core-sync-switched-off-keeps-it-off
 	 */
 	public function testASwitchStoredWithoutCoreSyncLeavesCoreThemingAlone(): void {
 		$this->store['thematiq/scheduled_switches'] = json_encode(
@@ -654,6 +660,7 @@ class ScheduledSwitchServiceTest extends TestCase {
 	 * Scenario "A switch to a deleted set fails visibly".
 	 *
 	 * @return void
+	 * @spec openspec/specs/scheduled-switch/spec.md#scenario-a-switch-to-a-deleted-set-fails-visibly
 	 */
 	public function testASwitchToADeletedSetFailsVisibly(): void {
 		$entry = $this->service->create(plan: new SwitchPlan(tokenSet: 'custom-campagne', window: new SwitchWindow(startAt: '2027-04-21T00:00:00Z', endAt: '2027-04-22T00:00:00Z')), createdBy: 'admin');
@@ -687,6 +694,7 @@ class ScheduledSwitchServiceTest extends TestCase {
 	 * administrator's own values), not the previous set's block.
 	 *
 	 * @return void
+	 * @spec openspec/specs/scheduled-switch/spec.md#scenario-a-planned-switch-brings-the-sets-logo-and-colours-and-gives-back-what-it-replaced
 	 */
 	public function testASwitchRestoresTheBrandingItReplaced(): void {
 		$entry = $this->planKingsDay();
@@ -821,6 +829,8 @@ class ScheduledSwitchServiceTest extends TestCase {
 	 * Scenario "Cancelling a running campaign".
 	 *
 	 * @return void
+	 * @spec openspec/specs/scheduled-switch/spec.md#scenario-a-planned-switch-brings-the-sets-logo-and-colours-and-gives-back-what-it-replaced
+	 * @spec openspec/specs/scheduled-switch/spec.md#scenario-cancelling-a-running-campaign
 	 */
 	public function testCancellingARunningCampaignSwitchesBackAtOnce(): void {
 		$entry = $this->planKingsDay();
@@ -869,6 +879,7 @@ class ScheduledSwitchServiceTest extends TestCase {
 	 * names the last run and what is active until when.
 	 *
 	 * @return void
+	 * @spec openspec/specs/scheduled-switch/spec.md#scenario-an-administrator-on-ajax-cron-is-warned
 	 */
 	public function testStatusNamesTheLastRunTheCronModeAndTheActiveWindow(): void {
 		$this->store['core/backgroundjobs_mode'] = 'ajax';

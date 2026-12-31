@@ -80,6 +80,7 @@ class ConfigVersionCommandsTest extends TestCase {
 	 * --dry-run prints the changes and writes nothing; without it the restore applies and exits 0.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-versions/spec.md#scenario-an-operator-restores-on-a-server-without-the-web-interface
 	 */
 	public function testRestoreDryRunThenApply(): void {
 		$restorer = $this->createMock(type: ThemeVersionRestoreService::class);
