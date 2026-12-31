@@ -578,4 +578,61 @@ class CustomTokenSetServiceTest extends TestCase {
 		$this->assertNull(actual: $this->service->getRawContent(id: 'rijkshuisstijl'));
 		$this->assertNull(actual: $this->service->getRawContent(id: '../css/tokens/rijkshuisstijl'));
 	}//end testGetRawContentRefusesANonCustomId()
+
+	/**
+	 * Deleting an inactive set removes its file, manifest entry and listing, and no other set.
+	 *
+	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-admin-deletes-an-inactive-custom-set
+	 */
+	public function testDeletingAnInactiveSetRemovesOnlyThatSetFromDiskManifestAndList(): void {
+		foreach (['Gemeente Voorbeeld', 'Midden Delfland'] as $name) {
+			$this->service->store(
+				set: new NewCustomTokenSet(
+					fields: [
+						'displayName' => $name,
+						'description' => '',
+						'declarations' => ['--nldesign-color-primary' => '#007bc7'],
+					]
+				)
+			);
+		}
+
+		$this->assertTrue(condition: $this->service->delete(id: 'custom-gemeente-voorbeeld'));
+
+		$this->assertFileDoesNotExist(filename: $this->appDir . '/css/tokens/custom-gemeente-voorbeeld.css');
+		$this->assertFileExists(filename: $this->appDir . '/css/tokens/custom-midden-delfland.css');
+		$this->assertSame(
+			expected: ['custom-midden-delfland'],
+			actual: array_keys(array: $this->service->getManifest())
+		);
+		$this->assertSame(
+			expected: ['custom-midden-delfland'],
+			actual: array_column(array: $this->service->list(), column_key: 'id')
+		);
+	}//end testDeletingAnInactiveSetRemovesOnlyThatSetFromDiskManifestAndList()
+
+	/**
+	 * A stored set is served under its own file name, byte for byte as stored.
+	 *
+	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-admin-downloads-an-uploaded-set
+	 */
+	public function testAStoredSetIsServedByteIdenticalUnderItsOwnFileName(): void {
+		$this->service->store(
+			set: new NewCustomTokenSet(
+				fields: [
+					'displayName' => 'Gemeente Voorbeeld',
+					'description' => '',
+					'declarations' => ['--nldesign-color-primary' => '#007bc7'],
+				]
+			)
+		);
+
+		$path = $this->appDir . '/css/tokens/custom-gemeente-voorbeeld.css';
+		$this->assertFileExists(filename: $path);
+		$served = $this->service->getRawContent(id: 'custom-gemeente-voorbeeld');
+		$this->assertSame(expected: file_get_contents(filename: $path), actual: $served);
+		$this->assertStringContainsString(needle: '--nldesign-color-primary', haystack: (string)$served);
+	}//end testAStoredSetIsServedByteIdenticalUnderItsOwnFileName()
 }//end class
