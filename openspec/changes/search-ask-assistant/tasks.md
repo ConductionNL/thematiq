@@ -26,8 +26,8 @@ Each group is one story, in build order. Screens of Gina's boards are in `screen
 - [ ] 3.6 vitest and one Playwright check (panel on, off, failing)
 
 ## 4. Search mode: grouped results
-- [ ] 4.1 Providers list, parallel searches with `limit=4`, debounce, abort
-- [ ] 4.2 Groups in provider order, rows with icon, title, subline, link; skeletons
+- [x] 4.1 Providers list, parallel searches with `limit=4`, debounce, abort
+- [x] 4.2 Groups in provider order, rows with icon, title, subline, link; skeletons
 - [ ] 4.3 "More results" per group with the cursor
 - [ ] 4.4 "Ask AI: …" row when Ask is available; empty and error states
 - [ ] 4.5 vitest with stubbed OCS answers; Playwright on :8080 with real providers
