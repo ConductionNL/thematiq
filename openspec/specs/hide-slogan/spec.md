@@ -247,7 +247,7 @@ The hide slogan feature MUST support Dutch government branding requirements for 
 - AND the Nextcloud slogan MUST NOT distract from the government branding
 
 #### Scenario: Feature works with all token sets
-@e2e exclude a browser run per token set would repeat what the stylesheets say; vitest tests/vitest/hideSloganScope.spec.js::scopes its rules to the footer alone, with no token set in a selector and ::is not undone by any token set: no set stylesheet sets the display of the slogan footer, which reads every token set stylesheet
+@e2e exclude a browser run per token set would repeat what the stylesheets say; vitest tests/vitest/hideSloganScope.spec.js::scopes its rules to the footer alone, with no token set in a selector and ::is not undone by any token set: no set stylesheet sets the display of the slogan footer, which reads every token set stylesheet; also its rules are read from css/hide-slogan.css and a jsdom page, not a rendered login page; vitest tests/vitest/hideSloganIndependence.spec.js::hides the footer whichever token set sheet is also on the page (every sheet under css/token-overrides), and reads no variable
 - GIVEN any token set is active (including stock Nextcloud)
 - WHEN the hide slogan feature is enabled
 - THEN the slogan MUST be hidden regardless of which token set is selected

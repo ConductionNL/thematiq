@@ -12,6 +12,10 @@
  * choice, and neither for an explicit light one. The `:root` twins use
  * `:has()`, which jsdom lacks; their shape is pinned by
  * tests/Unit/Service/DarkPaletteServiceTest.php.
+ *
+ * @spec openspec/specs/dark-mode/spec.md#scenario-os-switch-flips-theme-live-without-app-involvement
+ * @spec openspec/specs/dark-mode/spec.md#scenario-both-kinds-of-dark-user-see-the-same-override
+ * @spec openspec/specs/dark-mode/spec.md#scenario-a-light-theme-user-is-not-affected-by-dark-values
  */
 
 import fs from 'fs'

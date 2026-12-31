@@ -142,6 +142,7 @@ same change — an unaudited theming write is a spec violation.
 - THEN it MUST record the deleted id AND that the active set was reset to `nextcloud`
 
 #### Scenario: Reserved cross-change actions
+@e2e exclude a log vocabulary with no page of its own; PHPUnit tests/Unit/Service/ThemingAuditVocabularyTest.php::testTheReservedCrossChangeActionsAreInTheVocabulary, which asserts config_imported and preview_published are in the vocabulary, and tests/Unit/Controller/ConfigBundleControllerTest.php::testImportSuccessReturns200AndLogsOneAuditEntry asserts the import logs config_imported
 
 - GIVEN changes `theme-config-portability` and/or `theme-preview-workflow` are merged
 - WHEN a config bundle import applies or a preview is published

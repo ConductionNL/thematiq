@@ -252,6 +252,8 @@ class OverridesControllerAuditTest extends TestCase {
 	 * A successful import logs one overrides_imported entry with the
 	 * imported/skipped counts and a hashed CSS payload — never the raw CSS.
 	 *
+	 * @spec openspec/specs/token-import-export/spec.md#scenario-upload-endpoint-receives-file
+	 *
 	 * @return void
 	 */
 	public function testImportOverridesLogsHashedPayload(): void {

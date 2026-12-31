@@ -13,6 +13,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/token-import-export/spec.md
+ * @spec openspec/specs/token-import-export/spec.md#scenario-import-summary-is-shown
+ * @spec openspec/specs/token-import-export/spec.md#scenario-upload-endpoint-receives-file
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

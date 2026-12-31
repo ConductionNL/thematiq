@@ -244,6 +244,70 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	}//end test200WithNewShaAndSuccessfulCompareProducesPerSetNotice()
 
 	/**
+	 * The check only stores notices: any number of runs leave the shipped token files and
+	 * the active token set exactly as they were.
+	 *
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-job-never-applies-anything
+	 *
+	 * @return void
+	 */
+	public function testRunningTheCheckAnyNumberOfTimesChangesNeitherTheTokenFilesNorTheActiveSet(): void {
+		$oldSha = str_repeat('a', 40);
+		$newSha = str_repeat('b', 40);
+
+		$freshResponse = $this->createMock(type: IResponse::class);
+		$freshResponse->method('getStatusCode')->willReturn(200);
+		$freshResponse->method('getBody')->willReturn($newSha);
+		$freshResponse->method('getHeader')->willReturn('"etag-2"');
+
+		$compareResponse = $this->createMock(type: IResponse::class);
+		$compareResponse->method('getStatusCode')->willReturn(200);
+		$compareResponse->method('getBody')->willReturn(
+			json_encode(['files' => [['filename' => 'proprietary/utrecht-design-tokens/src/brand/utrecht/color.tokens.json']]])
+		);
+
+		$client = $this->createMock(type: IClient::class);
+		$client->method('get')->willReturnCallback(
+			static function (string $url) use ($compareResponse, $freshResponse) {
+				if (str_contains(haystack: $url, needle: 'compare') === true) {
+					return $compareResponse;
+				}
+
+				return $freshResponse;
+			}
+		);
+		$clientService = $this->createMock(type: IClientService::class);
+		$clientService->method('newClient')->willReturn($client);
+
+		$snapshot = static function (): array {
+			$files = [];
+			$found = glob(pattern: dirname(path: __DIR__, levels: 3) . '/css/tokens/*.css');
+			foreach ($found as $file) {
+				$files[basename(path: $file)] = [md5_file(filename: $file), filemtime(filename: $file)];
+			}
+
+			return $files;
+		};
+
+		$before = $snapshot();
+		$this->assertNotEmpty(actual: $before, message: 'the shipped token files must exist for this check to mean anything');
+		$this->configStore['token_set'] = 'amsterdam';
+
+		$service = $this->makeService(
+			tokenSets: [['id' => 'utrecht', 'name' => 'Gemeente Utrecht', 'upstreamRef' => $oldSha, 'upstreamVersion' => '1.2.0']],
+			clientService: $clientService
+		);
+		$service->setEnabled(enabled: true);
+		$service->runCheck();
+		$service->runCheck();
+		$service->runCheck();
+
+		$this->assertCount(expectedCount: 1, haystack: $service->getStatus()['notices']);
+		$this->assertSame(expected: $before, actual: $snapshot());
+		$this->assertSame(expected: 'amsterdam', actual: $this->configStore['token_set']);
+	}//end testRunningTheCheckAnyNumberOfTimesChangesNeitherTheTokenFilesNorTheActiveSet()
+
+	/**
 	 * (e) The compare request fails ⇒ a single generic notice, no exception.
 	 *
 	 * @return void

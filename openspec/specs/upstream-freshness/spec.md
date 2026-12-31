@@ -37,6 +37,7 @@ comparison.
 - AND no notice MUST be stored for installed sets whose upstream paths did not change
 
 #### Scenario: Job never applies anything
+@e2e exclude a scheduled job with no page of its own; PHPUnit tests/Unit/Service/UpstreamFreshnessServiceTest.php::testRunningTheCheckAnyNumberOfTimesChangesNeitherTheTokenFilesNorTheActiveSet, which runs the check three times and asserts the token files (content and mtime) and the active token set are unchanged
 
 - GIVEN a stored notice for `utrecht`
 - WHEN the job runs any number of times
@@ -67,7 +68,7 @@ headers plus the cached ETag).
 - AND no notice state MUST be created
 
 #### Scenario: Admin enables the check knowingly
-@e2e exclude the label and the toggle are template markup and the flag is a PHP-level setting; PHPUnit tests/Unit/Templates/AdminUpstreamFreshnessToggleTest.php::testTheLabelNamesTheDailyRequestAndTheHost asserts the label states the daily request and api.github.com, ::testTheToggleShipsUncheckedAndTiedToItsHint that it starts off, and tests/Unit/Controller/SettingsControllerUpstreamFreshnessTest.php::testToggleEnabledPersists that the POST persists the flag
+@e2e exclude the label and the toggle are template markup and the flag is a PHP-level setting; PHPUnit tests/Unit/Templates/AdminUpstreamFreshnessToggleTest.php::testTheLabelNamesTheDailyRequestAndTheHost asserts the label states the daily request and api.github.com, ::testTheToggleShipsUncheckedAndTiedToItsHint that it starts off, tests/Unit/Controller/SettingsControllerUpstreamFreshnessTest.php::testToggleEnabledPersists that the POST persists the flag, vitest tests/vitest/outboundHostsNamed.spec.js::names api.github.com in the upstream updates block and says it is off by default names the host, and tests/Unit/Service/UpstreamFreshnessServiceTest.php::testDisabledPerformsZeroHttpCalls that the job reads the flag, so it takes effect on the next run
 
 - GIVEN an admin opens the nldesign settings panel
 - WHEN they read the "Upstream token updates" block
