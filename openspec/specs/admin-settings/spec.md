@@ -172,22 +172,26 @@ MUST save at once through `POST /apps/thematiq/app-menu/defaults` with `{topBarT
 back. The change MUST be listed among the changes in this session.
 
 #### Scenario: Checkbox reflects enabled state (show Menu Labels Checkbox)
+@e2e exclude the template is read as source and the setting through its service; covered by tests/Unit/Templates/AdminTopBarTitlesSwitchTest.php::testTheSwitchIsCheckedWhenTheSettingIsOn (phpunit)
 - GIVEN the administrator's `menu.topBarTitles` is true
 - WHEN the settings panel loads
 - THEN "Show titles in the top bar" MUST be checked
 
 #### Scenario: Checkbox reflects disabled state (show Menu Labels Checkbox)
+@e2e exclude the template is read as source and the setting through its service; covered by tests/Unit/Templates/AdminTopBarTitlesSwitchTest.php::testTheSwitchIsNotCheckedWhenNothingIsStored (phpunit)
 - GIVEN no `menu.topBarTitles` is stored
 - WHEN the settings panel loads
 - THEN "Show titles in the top bar" MUST NOT be checked
 
 #### Scenario: Checkbox label text and accessibility (show Menu Labels Checkbox)
+@e2e exclude the template is read as source; covered by tests/Unit/Templates/AdminTopBarTitlesSwitchTest.php::testTheSwitchIsATranslatedSwitchTiedToItsHelpText and tests/Unit/Templates/AdminTopBarTitlesSwitchTest.php::testTheFormerWordingIsGone (phpunit), seen failing when the switch role was removed
 - GIVEN the settings panel renders
 - THEN the switch MUST read "Show titles in the top bar" (localized via `$l->t()`) with `role="switch"`
 - AND its help text MUST be its description
 - AND the former text "Show text labels in app menu (hide icons)" MUST NOT be on the page
 
 #### Scenario: Checkbox change triggers API call (show Menu Labels Checkbox)
+@e2e exclude the request and the live region are asserted without a browser; covered by tests/vitest/adminLayoutTopBarTitles.spec.js::saves topBarTitles alone for everyone through the menu defaults on Save and says Saved (vitest)
 - GIVEN the administrator toggles "Show titles in the top bar" on
 - WHEN the change is saved
 - THEN `POST /apps/thematiq/app-menu/defaults` MUST be called with `{topBarTitles: true}`
