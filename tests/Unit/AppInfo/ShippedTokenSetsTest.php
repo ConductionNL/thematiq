@@ -108,6 +108,9 @@ class ShippedTokenSetsTest extends TestCase {
 	 * Listing, setting and previewing token sets are mapped to the settings controller.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-sets/spec.md#scenario-list-token-sets-route
+	 * @spec openspec/specs/token-sets/spec.md#scenario-set-active-token-set-route
+	 * @spec openspec/specs/token-sets/spec.md#scenario-token-set-preview-route
 	 */
 	public function testTheTokenSetRoutesAreMapped(): void {
 		$routes = (require $this->root() . '/appinfo/routes.php')['routes'];

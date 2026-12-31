@@ -512,6 +512,7 @@ class TokenSetServiceSelectableTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec openspec/specs/zuiddrecht-token-set/spec.md#scenario-the-set-is-selectable
+	 * @spec openspec/specs/token-sets/spec.md#scenario-every-named-shipped-set-the-audit-passes-is-offered
 	 */
 	public function testEveryNamedShippedSetTheAuditPassesIsOfferedOnTheRealCatalogue(): void {
 		$config = ['token_set' => 'nextcloud'];

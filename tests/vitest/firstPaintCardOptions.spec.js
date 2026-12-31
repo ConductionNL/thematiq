@@ -39,6 +39,7 @@ describe('launchpad loading card options', () => {
 		expect(baarn).not.toContain('--lp-first-paint-card-accent')
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-the-kvk-set
 	it('kvk and rijkshuisstijl hold the loading page in their 1280px start page column, 10px between cards', () => {
 		for (const set of ['kvk', 'rijkshuisstijl']) {
 			const css = read(`css/token-overrides/${set}.css`)
@@ -49,6 +50,7 @@ describe('launchpad loading card options', () => {
 		}
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-the-zuiddrecht-set
 	it('no other set names the column options', () => {
 		const others = fs
 			.readdirSync(SETS)
@@ -64,6 +66,7 @@ describe('launchpad loading card options', () => {
 		}
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-the-zuiddrecht-set
 	it('no other set names the options', () => {
 		const others = fs
 			.readdirSync(SETS)

@@ -34,6 +34,7 @@ const defaults = properties('css/systems/nldesign/defaults.css')
 const rijks = properties('css/tokens/rijkshuisstijl.css')
 
 describe('a complete token set loaded after defaults.css', () => {
+	// @spec openspec/specs/token-sets/spec.md#scenario-complete-token-set
 	it('declares the primary colour itself, in the value the organisation uses', () => {
 		expect(defaults.has('--nldesign-color-primary')).toBe(true)
 		expect(rijks.get('--nldesign-color-primary')).toMatch(/^#[0-9a-f]{6}$/i)
