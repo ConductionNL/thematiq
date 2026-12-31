@@ -16,6 +16,14 @@
  * @spec openspec/specs/nextcloud-variable-inventory/spec.md
  * @spec openspec/specs/nextcloud-variable-mapping/spec.md#scenario-all-nextcloud-variables-are-accounted-for
  * @spec openspec/specs/nextcloud-variable-mapping/spec.md#scenario-new-nextcloud-variable-is-added-upstream
+ * @spec openspec/specs/nextcloud-variable-mapping/spec.md#scenario-unmapped-variable
+ * @spec openspec/specs/nextcloud-variable-mapping/spec.md#scenario-intentionally-unoverridden-variable
+ * @spec openspec/specs/nextcloud-variable-mapping/spec.md#scenario-excluded-variable
+ * @spec openspec/specs/nextcloud-variable-mapping/spec.md#scenario-developer-looks-up-a-nextcloud-variable
+ * @spec openspec/specs/nextcloud-variable-mapping/spec.md#scenario-unmapped-variable-in-documentation
+ * @spec openspec/specs/nextcloud-variable-mapping/spec.md#scenario-unset-under-the-dark-theme
+ * @spec openspec/specs/nextcloud-variable-mapping/spec.md#scenario-a-set-gives-a-light-value-only
+ * @spec openspec/specs/nextcloud-variable-mapping/spec.md#scenario-header-height-is-advanced
  */
 
 import { describe, expect, it } from 'vitest'
