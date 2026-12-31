@@ -117,6 +117,7 @@ class AuditControllerTest extends TestCase {
 	 * sub-admin, occ, the background job and a user that no longer exists.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-the-panel-names-who-acted-and-how
 	 */
 	public function testListNamesWhoActedAndHow(): void {
 		$admin = $this->createMock(type: IUser::class);
@@ -182,6 +183,7 @@ class AuditControllerTest extends TestCase {
 	 * The default limit (20) is passed straight through to getRecent().
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-recent-entries-for-the-panel-table
 	 */
 	public function testListUsesDefaultLimit(): void {
 		$this->auditService->expects($this->once())
