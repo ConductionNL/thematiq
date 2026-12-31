@@ -152,7 +152,7 @@ On upload, the importer MUST validate each CSS custom property against the canon
 - AND it MUST be counted in the "imported" total
 
 #### Scenario: File is not valid CSS
-@e2e exclude covered by tests/Unit/Controller/OverridesImportUnknownTokensTest.php::testAFileThatIsNotCssIsRefusedAndNothingIsWritten (phpunit: a JSON file is refused 415 by the upload check, a stylesheet without custom properties 400, nothing written either way)
+@e2e exclude covered by tests/Unit/Controller/OverridesImportUnknownTokensTest.php::testAFileThatIsNotCssIsRefusedAndNothingIsWritten (phpunit: a JSON file is refused 415 by the upload check, a stylesheet without custom properties 400, nothing written either way); also covered in part by tests/Unit/Controller/OverridesControllerValidationTest.php::testAFileThatIsNotCssIsRefusedAndTheSavedOverridesStay (phpunit): plain text with no custom property is a 400, JSON and an empty file are refused earlier as a 415, and the saved overrides stay as they were. Not asserted: the exact error wording
 - GIVEN the admin uploads a file that is not parseable CSS (e.g. a JSON file or empty file)
 - WHEN the import endpoint receives the file
 - THEN the server MUST return HTTP 400
