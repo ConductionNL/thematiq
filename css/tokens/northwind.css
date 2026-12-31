@@ -1,0 +1,21 @@
+/**
+ * Northwind: token set, deltas on Conduction 2026
+ *
+ * The Northwind demo company wears the Conduction 2026 look with one change:
+ * the workplace bar is white with navy ink, on Nextcloud and on OpenProject
+ * (which follows the Nextcloud bar of the same set), as the Northwind boards
+ * draw it. The set extends `conduction-new` in token-sets.json, so the chain
+ * loads that set's layers first and this file only overrides the workplace
+ * header tokens; everything else is inherited. Spec: openspec/specs/token-set-inheritance/spec.md.
+ *
+ * Contrast: navy ink #0A172F on white is 17.7:1 (AA needs 4.5:1); the hover
+ * wash cobalt-50 keeps the same ink above 16:1.
+ *
+ * Dark mode inherits conduction-new's dark bar (#102246 with white ink): a
+ * white bar on a dark page would glare, so the dark layer carries no delta.
+ */
+:root {
+	--nldesign-component-header-background-color: var(--c-white);
+	--nldesign-component-header-color: var(--c-cobalt-900);
+	--nldesign-component-header-hover-background-color: var(--c-cobalt-50);
+}

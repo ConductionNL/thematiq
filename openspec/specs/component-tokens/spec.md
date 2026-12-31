@@ -68,6 +68,7 @@ The system MUST support component tokens for the following NL Design System comp
 - AND it MUST support paragraph tokens (font-size, line-height, color)
 
 #### Scenario: Additional component tokens
+@e2e exclude covered by tests/vitest/utrechtBridgeCategories.spec.js::reads a token for %s (link, table, badge, separator, ordered list, unordered list) (vitest)
 - GIVEN the NL Design System defines tokens for link, table, badge, separator, ordered-list, and unordered-list
 - WHEN the nldesign app processes them
 - THEN these MUST be available as `--nldesign-component-{component}-*` tokens
@@ -76,6 +77,7 @@ The system MUST support component tokens for the following NL Design System comp
 All component tokens MUST have sensible default values in `defaults.css`.
 
 #### Scenario: Component token defaults reference brand tokens
+@e2e exclude covered by tests/vitest/utrechtBridge.spec.js::defaults the primary button to the brand colour (vitest)
 - GIVEN `defaults.css` defines `--nldesign-component-button-primary-action-background-color`
 - WHEN no organization token overrides it
 - THEN it MUST default to `var(--nldesign-color-primary)` (referencing the brand token)

@@ -469,6 +469,7 @@
    override file, so their corners do not move. */
 :root {
 	--thematiq-nav-end-rule: 1;
+	--thematiq-nav-count-badge: 1;
 	--thematiq-app-menu-active-label-weight: 500;
 	--thematiq-search-fixed: 1;
 	--thematiq-widget-header-flat: 1;
@@ -1143,21 +1144,14 @@ body .cn-files-browser .cn-files-browser__bar {
 }
 
 /* The board look draws its counts as `.cn-app-nav__count` (grey, red when
-   it asks for attention); the board draws every count orange. */
+   it asks for attention); the board draws every count orange. The 22px
+   shape comes from `--thematiq-nav-count-badge: 1`. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	.counter-bubble__counter:not(#header *),
 :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__count:not(#header *) {
-	box-sizing: border-box;
-	min-width: 22px;
-	height: 22px;
-	padding: 0 6px;
-	border-radius: 11px;
 	background-color: var(--nldesign-component-badge-background-color) !important;
 	color: var(--nldesign-component-badge-color) !important;
-	font-size: 12px;
-	font-weight: 700;
-	line-height: 22px;
 }
 
 :is(#content, #content-vue)
