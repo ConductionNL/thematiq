@@ -99,3 +99,12 @@ Under conduction-new, the sign-in panel MUST show the white Conduction emblem (3
 - GIVEN the conduction-new set
 - WHEN the login page opens at 1440 by 900 px
 - THEN the panel's top left corner MUST show the white emblem followed by the white wordmark
+
+### Requirement: The form column ends with the board's footer line
+Under conduction-new, in a window at least 720px wide and 700px high, the footer line "Conduction · werkplek op Nextcloud" MUST sit 32px from the bottom of the form column, as wide as the form and aligned with it, under a straight cobalt-200 rule with 20px above the text, as board conduction/SignIn draws its footer. There the line MUST read cobalt-400 on the white column. In a shorter window it MUST stay under the form in the page flow, in the colour it has today.
+
+#### Scenario: Footer at 1440 by 900
+@e2e exclude covered by tests/vitest/conductionNewSignIn.spec.js::pins the footer line to the foot of the form column under a square cobalt-200 rule (vitest)
+- GIVEN the conduction-new set
+- WHEN the login page opens at 1440 by 900 px
+- THEN "Conduction · werkplek op Nextcloud" MUST show at the foot of the form column under a straight rule, in cobalt-400

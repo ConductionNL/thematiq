@@ -118,6 +118,21 @@ describe('conduction-new sign-in', () => {
 		expect(logo['background-position']).toContain('left 47px center')
 	})
 
+	it('pins the footer line to the foot of the form column under a square cobalt-200 rule', () => {
+		const sel =
+			':root body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave)) footer.guest-box'
+		const tall = '(min-width: 720px) and (min-height: 700px)'
+		const foot = declsFor((s) => s === sel, tall)
+		expect(foot['position']).toBe('fixed')
+		expect(foot['inset-block-end']).toBe('32px')
+		expect(foot['width']).toBe('358px')
+		expect(foot['border-block-start']).toBe('1px solid var(--c-cobalt-200)')
+		expect(foot['border-radius']).toBe('0')
+		expect(declsFor((s) => s === `${sel} p.info`, tall)['color']).toBe(
+			'var(--c-cobalt-400)',
+		)
+	})
+
 	it('keeps the field radius in every state so the focus ring follows it', () => {
 		expect(
 			declsFor(

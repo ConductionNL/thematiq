@@ -1365,6 +1365,43 @@
 	font-size: 13px;
 }
 
+/* The footer of the form column (board conduction/SignIn, .cn-foot): the
+   line "Conduction · werkplek op Nextcloud" at the foot of the column, as
+   wide as the form, under a cobalt-200 rule with 20px above the text. Only
+   where the window is tall enough to keep it clear of the form; in a
+   shorter one it stays under the form in the page flow. */
+@media (min-width: 720px) and (min-height: 700px) {
+	:root body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave)) footer.guest-box {
+		/* !important: a shared guest rule pins the footer relative. */
+		position: fixed !important;
+		inset-block-end: 32px;
+		/* The middle of the form column, less half the form's width (the
+		   card's 358px inside its 32px padding). */
+		inset-inline-start: calc(
+			var(--thematiq-login-split) + (100% - var(--thematiq-login-split)) / 2 - 179px
+		);
+		z-index: 1;
+		box-sizing: border-box;
+		width: 358px;
+		margin: 0 !important;
+		padding-block-start: 20px !important;
+		/* !important: the guest-box rules zero every border. */
+		border-block-start: 1px solid var(--c-cobalt-200) !important;
+		/* Square, so the rule runs straight to both ends instead of curling
+		   round the guest-box radius. */
+		border-radius: 0 !important;
+		text-align: start;
+	}
+
+	/* On the white column the line reads cobalt-400; the shared rule gives it
+	   the plain text colour, white, which a shorter window keeps because
+	   there the line sits under the form over the cobalt panel. */
+	:root body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave)) footer.guest-box p.info {
+		color: var(--c-cobalt-400) !important;
+		text-align: start;
+	}
+}
+
 @media (max-width: 719px) {
 	/* One column: the cobalt panel above the form. */
 	:root body#body-login::before {
