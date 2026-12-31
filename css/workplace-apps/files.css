@@ -505,14 +505,14 @@
 /* Selected row: tinted, the rail on its first cell. */
 :is(#content, #content-vue).app-files tr.files-list__row--active,
 :is(#content, #content-vue).app-files tr.files-list__row[aria-selected='true'] {
-	background: var(--tq-files-ground-selected) !important;
+	background: var(--thematiq-files-selected-ground, var(--tq-files-ground-selected)) !important;
 }
 
 :is(#content, #content-vue).app-files tr.files-list__row--active td:first-child,
 :is(#content, #content-vue).app-files
 	tr.files-list__row[aria-selected='true']
 	td:first-child {
-	box-shadow: inset 3px 0 0 var(--tq-files-accent) !important;
+	box-shadow: inset var(--thematiq-files-rail-width, 3px) 0 0 var(--tq-files-accent) !important;
 }
 
 :is(#content, #content-vue).app-files
