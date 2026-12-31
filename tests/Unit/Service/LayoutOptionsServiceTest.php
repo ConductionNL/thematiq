@@ -629,6 +629,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * @spec openspec/specs/frankendesk-token-set/spec.md#requirement-la-frankendesk-draws-the-europe-open-source-illustration-on-its-page-ground
 	 *
 	 * @return void
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-draw-no-mark
 	 */
 	public function testNoOtherSetLoadsThePageWatermark(): void {
 		$withMark = [];

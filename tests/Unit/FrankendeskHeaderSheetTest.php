@@ -51,6 +51,8 @@ class FrankendeskHeaderSheetTest extends TestCase {
 	 * The bar pads its start 24px, important, in the media rule that opens above 512px.
 	 *
 	 * @return void
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-bar-pads-24px-at-its-start
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-bars-start-and-the-pins
 	 */
 	public function testTheBarStartsTwentyFourPixelsInOnWideScreens(): void {
 		$this->assertMatchesRegularExpression(
@@ -78,6 +80,7 @@ class FrankendeskHeaderSheetTest extends TestCase {
 	 * The search field is the board's grey field: filled, no box, a 2px underline, 40px; the square corners come from --thematiq-search-square.
 	 *
 	 * @return void
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-search-field
 	 */
 	public function testTheSearchFieldIsTheBoardField(): void {
 		$block = $this->block(selectorTail: '#header:not(#x) :is(.unified-search-input__button, .unified-search-input__field)');

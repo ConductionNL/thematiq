@@ -401,6 +401,7 @@ class AppMenuServiceTest extends TestCase {
 	 * @spec openspec/changes/frankendesk-app-menu/specs/frankendesk-token-set/spec.md#requirement-la-frankendesks-apps-menu-follows-board-appmenu
 	 *
 	 * @return void
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-sets-block-resolves-to-the-boards-texts
 	 */
 	public function testFrankendeskShipsTheBoardsMenu(): void {
 		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../token-sets.json'), true);
