@@ -1851,7 +1851,7 @@ describe('the La Frankendesk case page side column and stage strip (board DqCase
 	it('draws the side card titles in the ink, and the ink is #161616 in the light scope', () => {
 		expect(LIGHT['--frankendesk-workplace-ink']).toBe('#161616')
 		const title = declsOf(
-			'.cn-detail-page__side :is(.cn-widget-wrapper__title, .cn-detail-card__title, .cn-timeline-widget__title, .cn-side-heading)',
+			'.cn-detail-page__side :is( .cn-widget-wrapper__title, .cn-detail-card__title, .cn-timeline-widget__title, .cn-side-heading )',
 		)
 		expect(title.color).toBe('var(--frankendesk-workplace-ink)')
 	})
@@ -1884,7 +1884,7 @@ describe('the La Frankendesk case page side column and stage strip (board DqCase
 		expect(open['font-weight']).toBe('500')
 		expect(open.color).toBe('var(--frankendesk-workplace-muted)')
 		const reached = declsOf(
-			'.cn-stages-widget__bars :is(.cn-stages-widget__bar-step--done, .cn-stages-widget__bar-step--current, .cn-stages-widget__bar-step--missed) .cn-stages-widget__bar-label',
+			'.cn-stages-widget__bars :is( .cn-stages-widget__bar-step--done, .cn-stages-widget__bar-step--current, .cn-stages-widget__bar-step--missed ) .cn-stages-widget__bar-label',
 		)
 		expect(reached.color).toBe('var(--frankendesk-workplace-ink)')
 	})
