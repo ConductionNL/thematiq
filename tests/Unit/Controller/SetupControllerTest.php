@@ -156,6 +156,8 @@ class SetupControllerTest extends TestCase {
 	/**
 	 * Neither route lets a non-admin or a page without CSRF in.
 	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-a-user-who-is-not-an-administrator-is-refused
+	 *
 	 * @return void
 	 */
 	public function testTheRoutesAreForAdministratorsOnly(): void {

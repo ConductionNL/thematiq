@@ -28,6 +28,9 @@
  * @spec openspec/specs/token-editor-ui/spec.md#requirement-per-token-reset
  * @spec openspec/specs/token-editor-ui/spec.md#requirement-editable-token-input
  * @spec openspec/specs/token-editor-ui/spec.md#requirement-live-preview
+ * @spec openspec/specs/custom-token-sets/spec.md#scenario-edits-become-a-new-named-theme
+ * @spec openspec/specs/custom-token-sets/spec.md#scenario-changing-the-nextcloud-theme-saves-overrides
+ * @spec openspec/specs/custom-token-sets/spec.md#scenario-a-name-already-in-use-is-refused
  * @spec openspec/specs/token-set-apply-dialog/spec.md#requirement-resolved-value-comparison
  * @spec openspec/specs/theming-sync/spec.md#requirement-theming-sync-dialog-frontend
  */
