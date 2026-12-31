@@ -84,6 +84,12 @@ describe('show menu labels on the Nextcloud 32 header', () => {
 		expect(scoped).toBe(0)
 	})
 
+	it('sets no font of its own, so labels keep the application typography', () => {
+		const fonts = []
+		css.walkDecls(/^font(-family)?$/, (decl) => fonts.push(decl.parent.selector))
+		expect(fonts).toEqual([])
+	})
+
 	it('makes labels visible', () => {
 		expectImportant(LABEL, {
 			display: 'inline-block',

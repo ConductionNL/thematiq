@@ -141,8 +141,11 @@
 :root {
 	/* Brand: the login title in the workplace ink (--thematiq-login-title-colored). */
 	--thematiq-login-title-colored: 1;
+	/* Brand: a board record page's title in the workplace ink (--thematiq-detail-title-colored). */
+	--thematiq-detail-title-colored: 1;
 
 	--thematiq-search-square: 1;
+	--thematiq-search-fixed: 1;
 	/* The widget title row of board LpToday: 18px under the card's top line,
 	   20px in from its side, 8px above the body. */
 	--thematiq-widget-header-flat: 1;
@@ -2263,20 +2266,17 @@ html {
 	fill: currentColor;
 }
 
-/* The search as the board's field (v2): the grey fill, 40px, no box, a 2px
- * dark underline, square. `#header:not(#x)` so the set wins over
- * css/header-hairline.css's `.unified-search-menu button:not(...)` field
- * (specificity 2,2,2), which drew it white in a 1px maxcontrast box. */
+/* The search as the board's field: grey, 40px, a 2px underline, square
+ * (shared rule). Colours on the field: the dark ones sit on the body. */
 :root
 	body:not(#body-login)
 	#header:not(#x)
 	:is(.unified-search-input__button, .unified-search-input__field) {
-	box-sizing: border-box;
-	height: 40px !important;
-	min-height: 40px !important;
-	border: 0 !important;
-	border-bottom: 2px solid var(--frankendesk-workplace-field-edge) !important;
-	background-color: var(--frankendesk-workplace-field) !important;
+	--thematiq-search-height: 40px;
+	--thematiq-search-border: 0;
+	--thematiq-search-border-bottom: 2px solid
+		var(--frankendesk-workplace-field-edge);
+	--thematiq-search-fill: var(--frankendesk-workplace-field);
 }
 
 /* Board Header draws the field 394px wide (css/header-hairline.css caps it
@@ -2570,8 +2570,9 @@ html {
 	.cn-look-board
 	.cn-detail-page__header--board
 	.cn-detail-page__title {
+	--thematiq-detail-title-color: var(--frankendesk-workplace-ink);
+
 	line-height: 36px;
-	color: var(--frankendesk-workplace-ink);
 }
 
 :is(#content, #content-vue)

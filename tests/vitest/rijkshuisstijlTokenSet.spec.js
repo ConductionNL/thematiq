@@ -832,8 +832,10 @@ describe('the Rijkshuisstijl override layer', () => {
 			),
 		)
 		expect(title.body).toContain('font-size: 30px !important')
+		// The shared --thematiq-detail-title-colored rule paints the token.
+		expect(overrides).toMatch(/--thematiq-detail-title-colored:\s*1;/)
 		expect(title.body).toContain(
-			'color: var(--nldesign-color-primary) !important',
+			'--thematiq-detail-title-color: var(--nldesign-color-primary)',
 		)
 		for (const rule of [head, title]) {
 			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)

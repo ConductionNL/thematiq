@@ -99,6 +99,7 @@ The guard MUST fail when the number of `mapped` or `settable` entries is lower t
 The committed inventory MUST be exactly what the extractor produces for the recorded versions.
 
 #### Scenario: A hand edit is caught
+@e2e exclude the check is a script run on a fixture tree, not a rendered page; vitest tests/vitest/nextcloudVariableInventoryDrift.spec.js::fails on a hand edit and reports the first differing entry
 - GIVEN someone edits `nextcloud-variables.json` by hand
 - WHEN the drift check runs with the recorded versions
 - THEN it MUST fail and MUST report the first differing entry
