@@ -365,3 +365,14 @@
 		border-inline-end: 1px solid var(--color-border) !important;
 	}
 }
+
+/* `--thematiq-widget-header-ruleless: 1` (31 Dec 2026, from kvk and
+ * rijkshuisstijl): a widget's title row draws no rule under itself, so the
+ * card's body runs straight on. `:root` keeps the strength the sets' own rule
+ * had; a set's more specific header rule (a catalog card's own line) still
+ * wins. A set without the flag keeps the library's rule. */
+@container style(--thematiq-widget-header-ruleless: 1) {
+	:root :is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
+		border-bottom: 0 !important;
+	}
+}

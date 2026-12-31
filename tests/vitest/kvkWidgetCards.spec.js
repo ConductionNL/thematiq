@@ -127,7 +127,9 @@ describe('kvk widget cards', () => {
 		// The shared flat header (component-scopes.css) pads it 20px 22px 8px
 		// and honours both placement variables; kvk only turns it on.
 		expect(head.padding).toBeUndefined()
-		expect(head['border-bottom']).toBe('0 !important')
+		// The rule under the title row comes off through the shared ruleless flag.
+		expect(head['border-bottom']).toBeUndefined()
+		expect(kvk).toMatch(/--thematiq-widget-header-ruleless:\s*1;/)
 		expect(kvk).toMatch(/--thematiq-widget-header-flat:\s*1;/)
 		expect(kvk).not.toMatch(/--thematiq-widget-header-pad-(top|inline|bottom):/)
 	})
