@@ -960,15 +960,16 @@
    it. */
 :root body#body-login::after {
 	content: 'Cases, documents and customers in one workspace. Our own apps, on our own Nextcloud.';
-	inset-block: calc(50% + 52px) auto;
-	font-size: 17px;
-	line-height: 1.5;
+	inset-block: calc(50% + 49px) auto;
+	color: var(--c-cobalt-100);
+	font-size: 18px;
+	line-height: 1.55;
 }
 
 :root body#body-login .wrapper::before {
 	content: 'Welcome back to your workplace.';
-	inset-block: auto calc(50% - 28px);
-	font-size: 40px;
+	inset-block: auto calc(50% - 29px);
+	font-size: 44px;
 	font-weight: 700;
 	line-height: 1.15;
 	letter-spacing: -0.02em;
@@ -980,6 +981,42 @@
 
 :root:lang(nl) body#body-login .wrapper::before {
 	content: 'Welkom terug op je werkplek.';
+}
+
+/* The eyebrow over the headline (board conduction/SignIn, .cn-eyebrow in
+   the pitch): an orange pointy-top hex and "Werkplek · Conduction" in IBM
+   Plex Mono, 20px above the headline. The wrapper's other pseudo-element
+   is free on the panel; the hex wave draws its own kicker there. */
+:root body#body-login:not(:has(> #thematiq-login-hexwave)):not(:has(.body-login-container)) .wrapper::after {
+	content: 'Workplace · Conduction';
+	position: fixed;
+	inset-block: calc(50% - 106px) auto;
+	inset-inline-start: 48px;
+	z-index: 0;
+	box-sizing: border-box;
+	max-width: 360px;
+	margin: 0;
+	padding-inline-start: 22px;
+	background: url('../../img/login-eyebrow-hex.svg') no-repeat left center / 12px 14px;
+	color: var(--c-cobalt-100);
+	font-family: var(--conduction-typography-font-family-code);
+	font-size: 12px;
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	line-height: 1.2;
+	text-align: start;
+	text-transform: uppercase;
+	pointer-events: none;
+}
+
+:root:lang(nl) body#body-login:not(:has(> #thematiq-login-hexwave)):not(:has(.body-login-container)) .wrapper::after {
+	content: 'Werkplek · Conduction';
+}
+
+@media (max-width: 719px) {
+	:root body#body-login:not(:has(> #thematiq-login-hexwave)):not(:has(.body-login-container)) .wrapper::after {
+		display: none;
+	}
 }
 
 /* The wordmark sits in the panel's top left corner, white. */

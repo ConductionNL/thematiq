@@ -72,3 +72,12 @@ Under conduction-new, at 720px and wider, the panel's headline and lead MUST sit
 - GIVEN the conduction-new set
 - WHEN the login page opens at 1440 by 900 px
 - THEN the headline "Welkom terug op je werkplek." MUST end near the middle of the panel in a 360px column, the lead MUST start under it, and neither MUST overlap the app ring
+
+### Requirement: The brand copy opens with the board's eyebrow
+Under conduction-new, at 720px and wider, the panel MUST show the eyebrow "Werkplek · Conduction" (English "Workplace · Conduction") 20px above the headline, in 12px IBM Plex Mono capitals in cobalt-100 after an orange pointy-top hex, as board conduction/SignIn draws it. The headline MUST be 44px and the lead 18px in cobalt-100. Error pages and the hex-wave sign-in MUST NOT get this eyebrow.
+
+#### Scenario: Eyebrow at 1440 by 900
+@e2e exclude covered by tests/vitest/conductionNewSignIn.spec.js::draws the eyebrow with the orange hex over the headline, and sizes the copy as the board (vitest)
+- GIVEN the conduction-new set
+- WHEN the login page opens at 1440 by 900 px in Dutch
+- THEN "Werkplek · Conduction" MUST show above "Welkom terug op je werkplek." with the orange hex before it

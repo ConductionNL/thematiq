@@ -62,10 +62,31 @@ describe('conduction-new sign-in', () => {
 		expect(shared['max-width']).toBe('360px')
 		expect(
 			declsFor((s) => s === ':root body#body-login .wrapper::before')['inset-block'],
-		).toBe('auto calc(50% - 28px)')
+		).toBe('auto calc(50% - 29px)')
 		expect(
 			declsFor((s) => s === ':root body#body-login::after')['inset-block'],
-		).toBe('calc(50% + 52px) auto')
+		).toBe('calc(50% + 49px) auto')
+	})
+
+	it('draws the eyebrow with the orange hex over the headline, and sizes the copy as the board', () => {
+		const panel =
+			':root body#body-login:not(:has(> #thematiq-login-hexwave)):not(:has(.body-login-container)) .wrapper::after'
+		const eyebrow = declsFor((s) => s === panel)
+		expect(eyebrow['content']).toBe("'Workplace · Conduction'")
+		expect(eyebrow['inset-block']).toBe('calc(50% - 106px) auto')
+		expect(eyebrow['font-size']).toBe('12px')
+		expect(eyebrow['background']).toContain('login-eyebrow-hex.svg')
+		expect(
+			declsFor((s) => s === panel.replace(':root body', ':root:lang(nl) body'))['content'],
+		).toBe("'Werkplek · Conduction'")
+		expect(declsFor((s) => s === panel, '(max-width: 719px)')['display']).toBe('none')
+		expect(read('img/login-eyebrow-hex.svg')).toContain('#F36C21')
+		expect(
+			declsFor((s) => s === ':root body#body-login .wrapper::before')['font-size'],
+		).toBe('44px')
+		const lead = declsFor((s) => s === ':root body#body-login::after')
+		expect(lead['font-size']).toBe('18px')
+		expect(lead['color']).toBe('var(--c-cobalt-100)')
 	})
 
 	it('keeps the field radius in every state so the focus ring follows it', () => {
