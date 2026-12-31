@@ -2664,7 +2664,18 @@
         "{passed} of {measured} measured pairs pass, {unmeasured} not measured, token set {name}": "{passed} van {measured} gemeten paren voldoen, {unmeasured} niet gemeten, tokenset {name}",
         "Not resolved": "Niet herleid",
         "Not resolved, refers to {token}": "Niet herleid, verwijst naar {token}",
-        "A custom token set named \"%s\" already exists. Delete or rename it first.": "Er bestaat al een eigen tokenset met de naam \"%s\". Verwijder of hernoem die eerst."
+        "A custom token set named \"%s\" already exists. Delete or rename it first.": "Er bestaat al een eigen tokenset met de naam \"%s\". Verwijder of hernoem die eerst.",
+        "Talk bot avatars": "Avatars van Talk-bots",
+        "Talk draws every bot with the same icon. Give a bot its own avatar so people see at a glance which bot wrote a message. PNG, JPEG, WebP or SVG without script, at most 1 MB.": "Talk tekent elke bot met hetzelfde pictogram. Geef een bot een eigen avatar, zodat mensen in één oogopslag zien welke bot een bericht schreef. PNG, JPEG, WebP of SVG zonder script, hoogstens 1 MB.",
+        "The avatars show in Talk in the browser. The Talk desktop and mobile apps keep their own icon. Two bots with the same name keep the icon too.": "De avatars staan in Talk in de browser. De desktop- en mobiele apps van Talk houden hun eigen pictogram. Twee bots met dezelfde naam houden het pictogram ook.",
+        "Actor id: {id}": "Actor-id: {id}",
+        "Not set: Talk's own icon is used.": "Niet ingesteld: het eigen pictogram van Talk wordt gebruikt.",
+        "Avatar saved.": "Avatar opgeslagen.",
+        "Avatar removed.": "Avatar verwijderd.",
+        "Nextcloud Talk is not installed.": "Nextcloud Talk is niet geïnstalleerd.",
+        "No bots are installed in Talk.": "Er zijn geen bots geïnstalleerd in Talk.",
+        "This bot is not installed in Talk.": "Deze bot is niet geïnstalleerd in Talk.",
+        "The Talk bots could not be loaded. Reload the page in a while; a new Nextcloud route can take up to an hour to be known.": "De Talk-bots konden niet worden geladen. Laad de pagina over een tijdje opnieuw; een nieuwe Nextcloud-route kan tot een uur nodig hebben om bekend te zijn."
     },
     "plurals": {}
 }
