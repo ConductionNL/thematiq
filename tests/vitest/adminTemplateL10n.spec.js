@@ -46,6 +46,7 @@ describe('the settings template and l10n', () => {
 		expect(prose).toEqual([])
 	})
 
+	// @spec openspec/specs/admin-settings/spec.md#scenario-all-static-text-uses-l10n
 	it('carries no prose in a title, label or placeholder attribute outside PHP', () => {
 		const source = read('templates/settings/admin.php').replace(
 			/<\?php[\s\S]*?\?>/g,

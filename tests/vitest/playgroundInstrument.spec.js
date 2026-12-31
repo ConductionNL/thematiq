@@ -323,6 +323,7 @@ describe('the component instrument in the browser', { timeout: 20000 }, () => {
 	// Covers the filtering, the 'what it paints' text and the way back. The spec
 	// also says a row carries its state's number; the instrument no longer draws
 	// numbers (see the legend note in playground.js), so that clause is open.
+	// @spec openspec/specs/admin-settings/spec.md#scenario-the-full-list-is-one-click-away
 	it('lists only the chosen component tokens, names what each paints, and returns to the full list', async () => {
 		await boot(35)
 		const sidebar = inventory.components.find((entry) => entry.id === 'sidebar')

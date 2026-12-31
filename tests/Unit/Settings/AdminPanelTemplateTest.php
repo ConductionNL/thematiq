@@ -133,6 +133,7 @@ class AdminPanelTemplateTest extends TestCase {
 	 * The template is plain PHP: it loads the vanilla admin script and style and mounts no Vue app.
 	 *
 	 * @return void
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-template-is-plain-php
 	 */
 	public function testTheTemplateIsPlainPhpWithNoVueMountPoint(): void {
 		$template = $this->template();
@@ -147,6 +148,7 @@ class AdminPanelTemplateTest extends TestCase {
 	 * Output goes through p(); the template never prints a value unescaped.
 	 *
 	 * @return void
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-xss-prevention-via-output-escaping
 	 */
 	public function testTheTemplatePrintsNothingUnescaped(): void {
 		$template = $this->template();

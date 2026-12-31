@@ -111,6 +111,7 @@ class DarkLogoControllerTest extends TestCase {
 	 * A valid choice is saved and the state comes back.
 	 *
 	 * @return void
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-same-logo-in-dark-mode
 	 */
 	public function testSaveStoresTheModeAndReturnsTheState(): void {
 		$this->darkLogo->expects($this->once())->method('setMode')->with('custom');
@@ -175,6 +176,7 @@ class DarkLogoControllerTest extends TestCase {
 	 * An upload stores the bytes under its name and returns the state.
 	 *
 	 * @return void
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-own-file
 	 */
 	public function testUploadStoresTheFile(): void {
 		$tmp = tempnam(sys_get_temp_dir(), 'dlc');
