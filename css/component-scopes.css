@@ -1620,3 +1620,32 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 		flex: 0 0 var(--thematiq-board-detail-side-width, 360px) !important;
 	}
 }
+
+/* `--thematiq-bar-painted: 1` (31 Dec 2026, from conduction-new and officeeu):
+ * the workplace bar is painted in the set's own colour, with no line under it,
+ * icons in their own colour and a focus ring in the set's colour. The set names
+ * the colours on its own `#header` rule (`--thematiq-bar-background`,
+ * `--thematiq-bar-ink`, `--thematiq-bar-focus`), not on `:root`, so a dark
+ * scope that moves its colour tokens still reaches the bar. The set also hands
+ * Nextcloud's `--color-background-plain-text` the bar's ink there, because this
+ * layer never sets a Nextcloud global itself. `:not(#x)` outranks
+ * css/header-hairline.css. A set without the flag keeps the NL Design header. */
+@container style(--thematiq-bar-painted: 1) {
+	:root body:not(#body-login) #header:not(#x) {
+		--nldesign-header-icon-filter: none;
+		--background-image-invert-if-bright: no;
+
+		background-color: var(--thematiq-bar-background) !important;
+		border-bottom: 0 !important;
+		color: var(--thematiq-bar-ink);
+	}
+
+	:root
+		body:not(#body-login)
+		#header:not(#x)
+		> *
+		:is(a, button, input, [tabindex]):focus-visible {
+		outline: 2px solid var(--thematiq-bar-focus) !important;
+		outline-offset: 2px;
+	}
+}

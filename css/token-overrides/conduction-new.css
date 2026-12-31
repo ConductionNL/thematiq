@@ -50,6 +50,9 @@
 	/* A focused field keeps its edge and gets a separate ring outside it
 	   (css/systems/nldesign/element-overrides.css, FIELD FOCUS). */
 	--thematiq-field-focus-outside: 1;
+	/* The bar is painted in the set's own cobalt (the shared rule in
+	   css/component-scopes.css, colours on the #header rule below). */
+	--thematiq-bar-painted: 1;
 	/* The backdrop is the ::before layer below, so the mask itself is
 	   clear; a 1px outline on the container only (NcDialog's inner .dialog
 	   drew a second line before); the action row is 8px apart and 28px in
@@ -356,18 +359,17 @@
 	--header-height: 64px;
 }
 
+/* The bar's colours, painted by the shared `--thematiq-bar-painted` rule in
+   css/component-scopes.css. */
 :root body:not(#body-login) #header:not(#x) {
+	--thematiq-bar-background: var(--conduction-new-bar-background);
+	--thematiq-bar-ink: var(--conduction-new-bar-ink);
 	--color-background-plain-text: var(--conduction-new-bar-ink);
-	--nldesign-header-icon-filter: none;
-	--background-image-invert-if-bright: no;
-
+	--thematiq-bar-focus: var(--conduction-new-bar-focus);
 	--thematiq-bar-inset-start: 20px;
 
 	box-sizing: border-box;
 	padding-inline: var(--thematiq-bar-inset-start) 16px !important;
-	background-color: var(--conduction-new-bar-background) !important;
-	border-bottom: 0 !important;
-	color: var(--conduction-new-bar-ink);
 }
 
 /* The hex mesh in the bar's right corner: 520px of pointy-top hexagon
@@ -391,14 +393,13 @@
 	mask: var(--conduction-new-bar-mesh) right top / 520px 100% no-repeat;
 }
 
-/* Focus on the bar: the kit's orange ring with a cobalt-900 halo. */
+/* Focus on the bar: the shared ring is the kit's orange
+   (`--thematiq-bar-focus`); the cobalt-900 halo around it is this set's own. */
 :root
 	body:not(#body-login)
 	#header:not(#x)
 	> *
 	:is(a, button, input, [tabindex]):focus-visible {
-	outline: 2px solid var(--conduction-new-bar-focus) !important;
-	outline-offset: 2px;
 	box-shadow: 0 0 0 4px var(--conduction-new-bar-focus-halo) !important;
 }
 
