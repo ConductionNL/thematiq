@@ -68,6 +68,7 @@
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-launchpad-column-fixed: 1;
 	--thematiq-widget-header-flat: 1;
+	--thematiq-widget-header-ruleless: 1;
 	--thematiq-board-detail-side-fixed: 1;
 	--thematiq-widget-card-flat: 1;
 	--thematiq-detail-header-card: 1;
@@ -1213,10 +1214,6 @@ html {
 	) {
 	border: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
 	border-radius: 0 !important;
-}
-
-:root :is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
-	border-bottom: 0 !important;
 }
 
 :root #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title {

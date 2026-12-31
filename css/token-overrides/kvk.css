@@ -188,10 +188,8 @@
    on one row (board kvk/LpStart "Team registratie Utrecht", padding 18px
    around a 34px avatar row) opens its title higher through
    `--cn-widget-header-pad-top` and draws no rule over its body through
-   `--cn-widget-body-rule-width: 0` (rule above). Unset, 20px and 1px hold. */
-:is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
-	border-bottom: 0 !important;
-}
+   `--cn-widget-body-rule-width: 0` (rule above). Unset, 20px and 1px hold.
+   The title row draws no rule of its own: `--thematiq-widget-header-ruleless`. */
 
 #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title {
 	font-family: var(--kvk-basis-heading-font-family) !important;
@@ -475,6 +473,7 @@
 	--thematiq-app-menu-active-label-weight: 500;
 	--thematiq-search-fixed: 1;
 	--thematiq-widget-header-flat: 1;
+	--thematiq-widget-header-ruleless: 1;
 	--thematiq-widget-card-flat: 1;
 	--thematiq-detail-header-card: 1;
 	--thematiq-search-height: 40px;
