@@ -244,7 +244,8 @@
 	background-color: var(--nldesign-color-background-dark) !important;
 }
 
-:is(#content, #content-vue).app-files .files-list__row--active,
+/* The open row takes its tint and rail from --thematiq-files-selected-ground and
+ * --thematiq-files-rail-width in css/workplace-apps/files.css; a checked row looks the same. */
 :is(#content, #content-vue).app-files
 	.files-list__row:has(.files-list__row-checkbox input:checked) {
 	background-color: var(--color-primary-element-light) !important;
