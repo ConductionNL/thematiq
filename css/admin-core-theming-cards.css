@@ -284,12 +284,22 @@
 #settings-admin-theming .thematiq-core-lock-note {
 	margin: 0;
 	padding: 10px 12px;
-	border-inline-start: 3px solid var(--color-primary-element);
+	position: relative;
 	border-radius: var(--border-radius-element, 8px);
 	background: var(--color-background-hover);
 	color: var(--color-main-text);
 	font-size: 14px;
 	line-height: 1.5;
+}
+
+/* The accent edge is a straight bar that stops where the corner curve starts. */
+#settings-admin-theming .thematiq-core-lock-note::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius-element, 8px);
+	border-inline-start: 3px solid var(--color-primary-element);
+	pointer-events: none;
 }
 
 /* Nextcloud's own form: its dividers are gone, the one between the name fields and the one above

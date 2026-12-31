@@ -478,7 +478,7 @@ describe('the search field on Nextcloud 35', () => {
 			expect(tokens['--thematiq-search-fixed']).toBe('1')
 			expect(tokens['--thematiq-search-radius']).toBeDefined()
 			const shared = declsOf(
-				`:root ${BAR} .unified-search-input__field`,
+				`:root ${BAR}:not(#x) :is(.unified-search-input__button, .unified-search-input__field)`,
 				'style(--thematiq-search-fixed: 1)',
 				'css/header-workplace.css',
 			)

@@ -303,6 +303,8 @@
 	/* The list as a 16px card, the heads 12px semibold in the house font, the
 	   size in the house font too (no mono). */
 	--thematiq-files-card-radius: 16px;
+	--thematiq-files-selected-ground: var(--color-primary-element-light);
+	--thematiq-files-rail-width: 4px;
 	--thematiq-files-head-font: 600 12px var(--font-face);
 	--thematiq-files-head-spacing: 0.04em;
 	--thematiq-files-size-family: var(--font-face);

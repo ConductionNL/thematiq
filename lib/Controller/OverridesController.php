@@ -182,7 +182,7 @@ class OverridesController extends Controller {
 	 * route of its own because Nextcloud caches the route collection per host
 	 * for an hour, so a new route 404s on every warm instance until then.
 	 *
-	 * @return JSONResponse Status and count of written tokens.
+	 * @return JSONResponse Status, count and final set of written tokens.
 	 *
 	 * @spec openspec/specs/custom-css-overrides/spec.md
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-complete-call-site-coverage
@@ -262,7 +262,7 @@ class OverridesController extends Controller {
 	}//end writeOverrides()
 
 	/**
-	 * The answer to a save: the written count, and the captured branding when asked for.
+	 * The answer to a save: the written count, the tokens now in the file, and the captured branding when asked for.
 	 *
 	 * Saving a theme keeps the Nextcloud branding that is on now (colours, background, logos,
 	 * favicon) with it, so applying the theme later brings that back as well. Not for the stock
@@ -275,7 +275,8 @@ class OverridesController extends Controller {
 	 * @spec openspec/specs/custom-css-overrides/spec.md
 	 */
 	private function savedResponse(array $tokens): array {
-		$response = ['status' => 'ok', 'written' => count($tokens['overrides'])];
+		$written = $this->writes->overridesService->read(tokenSet: $tokens['tokenSet']);
+		$response = ['status' => 'ok', 'written' => count($tokens['overrides']), 'tokens' => $written];
 		$setId = ($tokens['tokenSet'] ?? $this->themingSync->config->getAppValue(AppIdentity::APP_ID, 'token_set', CssInjectionService::STOCK_TOKEN_SET));
 		if ($this->request->getParam('captureTheming', false) === true
 			&& $this->themingSync->brandingCapture !== null

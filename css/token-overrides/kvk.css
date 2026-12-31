@@ -89,7 +89,6 @@
 			--cn-widget-accent-color,
 			var(--kvk-basis-color-highlight-border-default)
 		) !important;
-	border-radius: var(--cn-widget-radius, 0) !important;
 }
 
 /* A record page's cards (boards kvk/DqCaseSoleProprietorship,
@@ -188,10 +187,8 @@
    on one row (board kvk/LpStart "Team registratie Utrecht", padding 18px
    around a 34px avatar row) opens its title higher through
    `--cn-widget-header-pad-top` and draws no rule over its body through
-   `--cn-widget-body-rule-width: 0` (rule above). Unset, 20px and 1px hold. */
-:is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
-	border-bottom: 0 !important;
-}
+   `--cn-widget-body-rule-width: 0` (rule above). Unset, 20px and 1px hold.
+   The title row draws no rule of its own: `--thematiq-widget-header-ruleless`. */
 
 #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title {
 	font-family: var(--kvk-basis-heading-font-family) !important;
@@ -470,11 +467,18 @@
    end is the only other entry. Zuiddrecht and the other sets load their own
    override file, so their corners do not move. */
 :root {
+	/* A board record page's title in the heading colour (--thematiq-detail-title-colored). */
+	--thematiq-detail-title-colored: 1;
 	--thematiq-nav-end-rule: 1;
+	--thematiq-nav-count-badge: 1;
+	--thematiq-app-menu-entry-fixed: 1;
 	--thematiq-app-menu-active-label-weight: 500;
 	--thematiq-search-fixed: 1;
 	--thematiq-widget-header-flat: 1;
+	--thematiq-widget-header-ruleless: 1;
 	--thematiq-widget-card-flat: 1;
+	--thematiq-widget-card-square: 1;
+	--thematiq-brand-hugs-caption: 1;
 	--thematiq-detail-header-card: 1;
 	--thematiq-search-height: 40px;
 	--thematiq-search-border: 1px solid var(--kvk-basis-color-disabled-border-active);
@@ -735,9 +739,8 @@ body .cn-files-browser .cn-files-browser__bar {
 	.cn-detail-page__title {
 	font-family: var(--kvk-basis-heading-font-family);
 	font-size: 30px;
-	/* !important: the NL Design heading rule (systems/nldesign/element-overrides.css)
-	   paints every h1-h6 in the surface text colour with !important. */
-	color: var(--kvk-basis-heading-color) !important;
+	/* The shared title rule (--thematiq-detail-title-colored) paints it. */
+	--thematiq-detail-title-color: var(--kvk-basis-heading-color);
 }
 
 /* A late case's header draws its top line red (kvk/DqCaseAnnualAccounts,
@@ -1144,21 +1147,14 @@ body .cn-files-browser .cn-files-browser__bar {
 }
 
 /* The board look draws its counts as `.cn-app-nav__count` (grey, red when
-   it asks for attention); the board draws every count orange. */
+   it asks for attention); the board draws every count orange. The 22px
+   shape comes from `--thematiq-nav-count-badge: 1`. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	.counter-bubble__counter:not(#header *),
 :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__count:not(#header *) {
-	box-sizing: border-box;
-	min-width: 22px;
-	height: 22px;
-	padding: 0 6px;
-	border-radius: 11px;
 	background-color: var(--nldesign-component-badge-background-color) !important;
 	color: var(--nldesign-component-badge-color) !important;
-	font-size: 12px;
-	font-weight: 700;
-	line-height: 22px;
 }
 
 :is(#content, #content-vue)
@@ -1459,8 +1455,6 @@ html {
    274.5, 25px after "Kamer van Koophandel" (divider and gaps); the block's
    6px end padding and its 237px floor pushed it 6px further right. */
 :root body:not(#body-login) #header a.thematiq-brand {
-	--cn-board-brand-width: 0px;
-
 	padding-inline-end: 0 !important;
 }
 
@@ -1543,10 +1537,6 @@ html {
 	.app-menu__grid[data-thematiq-app-menu]
 	> a.app-item
 	.app-item__circle {
-	display: flex;
-	flex: none;
-	align-items: center;
-	justify-content: center;
 	/* The icon itself is the 28px box, 8px inside the board's 44px square
 	   (compdiff measures the box: board 28 at 23px, live was 44 at 15px). */
 	box-sizing: content-box;
@@ -1573,9 +1563,6 @@ html {
 	> a.app-item
 	.app-item__label {
 	color: var(--color-main-text);
-	font-size: 15px;
-	font-weight: 500;
-	line-height: 1.25;
 }
 
 :root
@@ -1584,10 +1571,7 @@ html {
 	.app-menu__grid[data-thematiq-app-menu]
 	> a.app-item
 	.thematiq-app-menu__description {
-	max-width: 100%;
 	color: var(--kvk-basis-color-default-color-subtle);
-	font-size: 12px;
-	line-height: 1.25;
 }
 
 :root

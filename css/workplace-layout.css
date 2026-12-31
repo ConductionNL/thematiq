@@ -658,6 +658,17 @@ body:not(#body-login) {
 	}
 }
 
+/* `--thematiq-nav-list-gap-fixed: 1`: rows follow each other with the list's
+ * own `--thematiq-nav-list-gap` (default none), not the list's gap. */
+@container style(--thematiq-nav-list-gap-fixed: 1) {
+	:where(body:not(#body-login))
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		:is(.app-navigation__list, .cn-app-nav__footer-list) {
+		gap: var(--thematiq-nav-list-gap, 0) !important;
+	}
+}
+
 /* `--thematiq-nav-entry-fixed: 1`: entry height; `-square: 1`: no corner. */
 @container style(--thematiq-nav-entry-fixed: 1) {
 	:where(body:not(#body-login))

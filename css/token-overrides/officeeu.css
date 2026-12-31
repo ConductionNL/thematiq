@@ -244,7 +244,8 @@
 	background-color: var(--nldesign-color-background-dark) !important;
 }
 
-:is(#content, #content-vue).app-files .files-list__row--active,
+/* The open row takes its tint and rail from --thematiq-files-selected-ground and
+ * --thematiq-files-rail-width in css/workplace-apps/files.css; a checked row looks the same. */
 :is(#content, #content-vue).app-files
 	.files-list__row:has(.files-list__row-checkbox input:checked) {
 	background-color: var(--color-primary-element-light) !important;
@@ -1375,13 +1376,11 @@ body#body-login .input-field__input:focus-visible,
  * carry `:not(#x)` to outrank css/header-hairline.css, which loads after
  * this sheet. */
 :root body:not(#body-login) #header:not(#x) {
+	--thematiq-bar-background: var(--officeeu-bar);
+	--thematiq-bar-ink: var(--officeeu-bar-ink);
 	--color-background-plain-text: var(--officeeu-bar-ink);
-	--nldesign-header-icon-filter: none;
-	--background-image-invert-if-bright: no;
-
-	background-color: var(--officeeu-bar) !important;
-	border-bottom: 0 !important;
-	color: var(--officeeu-bar-ink);
+	--thematiq-bar-focus: var(--officeeu-bar-tag);
+	--thematiq-bar-line: var(--officeeu-bar-line);
 }
 
 /* The bar's plain-text ink is white here, so the menus it nests (page sheets)
@@ -1392,15 +1391,6 @@ body#body-login .input-field__input:focus-visible,
 	#header:not(#x)
 	:is(.header-menu__wrapper, .thematiq-quick-add__menu) {
 	--color-background-plain-text: var(--color-main-text);
-}
-
-:root
-	body:not(#body-login)
-	#header:not(#x)
-	> *
-	:is(a, button, input, [tabindex]):focus-visible {
-	outline: 2px solid var(--officeeu-bar-tag) !important;
-	outline-offset: 2px;
 }
 
 /* The brand block: the emblem, "Office EU" muted, the app's name in white. */
@@ -1421,11 +1411,6 @@ body#body-login .input-field__input:focus-visible,
 	--thematiq-brand-name-color: var(--officeeu-bar-ink);
 	--thematiq-brand-name-size: 17px;
 	--thematiq-brand-name-weight: 700;
-}
-
-:root body:not(#body-login) #header:not(#x) .thematiq-brand__divider,
-:root body:not(#body-login) #header:not(#x) .header-end > :has(+ #user-menu)::after {
-	background: var(--officeeu-bar-line);
 }
 
 /* The pins with their names; the open app raised with the yellow tag line. */
@@ -1551,6 +1536,9 @@ body#body-login .input-field__input:focus-visible,
 :root {
 	/* Brand: the login title in navy (--thematiq-login-title-colored). */
 	--thematiq-login-title-colored: 1;
+	/* Brand: the bar in navy with the yellow ring (--thematiq-bar-painted,
+	   colours on the #header rule). */
+	--thematiq-bar-painted: 1;
 
 	--brand-motion: on;
 	--brand-motion-kind: label;
