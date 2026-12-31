@@ -3,8 +3,8 @@
 Each group is one story (one PR from fresh `main`). Order: 1, 2, 3, then 4 (waits for 1, 2 and the OpenProject endpoint), then 5.
 
 ## 1. Pin an app that links to another program
-- [ ] `js/app-menu.js`: one `navigationEntries()` reader of `core` / `apps`; `navigationIds()` and `resolvePin()` use it
-- [ ] `keyOf()`: app id from `/apps/<id>`, else the id of the navigation entry whose `href` equals the tile's, else the old fallback
+- [x] `js/app-menu.js`: one `navigationEntries()` reader of `core` / `apps`; `navigationIds()` and `resolvePin()` use it
+- [x] `keyOf()`: app id from `/apps/<id>`, else the id of the navigation entry whose `href` equals the tile's, else the old fallback
 - [ ] Vitest: pin `integration_openproject` linking to `https://openproject.example.org`, save sends `integration_openproject`, a reload draws the pin; the saved order keeps its key when another app is added
 
 ## 2. Six pins, and the full bar on screen

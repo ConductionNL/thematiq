@@ -50,6 +50,7 @@ npx vitest run \
 	tests/vitest/frankendeskTokenSet.spec.js \
 	tests/vitest/layerSwap.spec.js \
 	tests/vitest/layerSwapDom.spec.js \
+	tests/vitest/northwindTokenSet.spec.js \
 	tests/vitest/playgroundSelection.spec.js \
 	tests/vitest/rotterdamBrandSet.spec.js \
 	tests/vitest/generateTokensManifest.spec.js \
