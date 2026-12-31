@@ -37,13 +37,14 @@ Under conduction-new the show/hide button of the password field MUST have the ac
 - THEN the button is named "Toon wachtwoord", then "Verberg wachtwoord", then "Toon wachtwoord" again
 
 ### Requirement: The Inloggen button and the password toggle follow the board
-Under conduction-new the sign-in button MUST have 20px of space each side and its words in 16px at weight 500, and the password field's show/hide button MUST be a 40px square inside the 48px field, as board conduction/SignIn draws them. The sign-in button MUST show a 20px arrow after its words.
+Under conduction-new the sign-in button MUST have 20px of space each side and its words in 16px at weight 500, and the password field's show/hide button MUST be a 40px square inside the 48px field, as board conduction/SignIn draws them. The sign-in button MUST show a 20px arrow after its words, and the device login button (Inloggen met een apparaat) MUST show the board's 20px key before its words.
 
 #### Scenario: Measuring the staff sign-in against the board
-@e2e exclude covered by tests/vitest/conductionNewSignIn.spec.js::draws the Inloggen button with 20px sides and 16px words at 500, and a 40px password toggle and tests/vitest/conductionNewSignIn.spec.js::shows the arrow after the Inloggen words, 20px (vitest)
+@e2e exclude covered by tests/vitest/conductionNewSignIn.spec.js::draws the Inloggen button with 20px sides and 16px words at 500, and a 40px password toggle and tests/vitest/conductionNewSignIn.spec.js::shows the arrow after the Inloggen words, 20px and tests/vitest/conductionNewSignIn.spec.js::draws the key before the device login words, 20px (vitest)
 - GIVEN the conduction-new set in Dutch
 - WHEN the login page at 1440px is measured against board conduction/SignIn
 - THEN the Inloggen button, the device button and the password toggle report no padding, font or size flag
+- AND the Inloggen button shows the arrow after its words and the device button shows the key before its words, both 20px
 
 ### Requirement: The phone sign-in carries the board's panel
 Under conduction-new and below 720px the sign-in page MUST show a 176px cobalt band with the white wordmark, the eyebrow "Werkplek · Conduction" (English "Workplace · Conduction") and the headline "Welkom terug op je werkplek." (English "Welcome back to your workplace."), and the form MUST start directly under the band instead of being centred in the rest of the screen. The pitch and the app ring MUST stay hidden there, and an error page and the hex-wave sign-in keep their own layout.
