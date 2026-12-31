@@ -240,6 +240,7 @@ Sans first and without Marianne.
 @e2e exclude covered by tests/Unit/FrankendeskDarkSchemeTest.php::testBothDarkScopesGiveTheWorkplaceRolesTheDsfrDarkValues and ::testTheDarkButtonTextReachesFourPointFiveToOne (phpunit, both dark scopes)
 
 #### Scenario: Other sets are unchanged
+@e2e exclude a property of which files load, not of a page; covered by tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is in the chain of no other set, so its override file loads only when it is applied and tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is read by no stylesheet that every set loads (vitest)
 - GIVEN any set other than `frankendesk`
 - WHEN a page loads
 - THEN none of these rules MUST apply
@@ -262,6 +263,7 @@ be the theming name. The rules MUST be in `css/token-overrides/frankendesk.css`.
 - THEN it MUST NOT set `--thematiq-brand-caption: slogan`
 
 #### Scenario: Other sets keep their brand block
+@e2e exclude a property of which files load, not of a page; covered by tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is in the chain of no other set, so its override file loads only when it is applied and tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is read by no stylesheet that every set loads (vitest)
 - GIVEN any set other than `frankendesk`
 - WHEN a page with the top bar loads
 - THEN its logo and caption MUST look as before
@@ -392,6 +394,7 @@ name MUST be weight 500 with the avatar's initials in `--frankendesk-workplace-l
 - THEN they MUST declare the values above
 
 #### Scenario: Other sets keep their header
+@e2e exclude a property of which files load, not of a page; covered by tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is in the chain of no other set, so its override file loads only when it is applied and tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is read by no stylesheet that every set loads (vitest)
 - GIVEN any set other than `frankendesk`
 - WHEN a page loads
 - THEN its header MUST look as before
@@ -407,6 +410,7 @@ window's start edge, as board Header pads it. A phone MUST keep the workplace he
 - THEN `#header` MUST have `padding-inline-start: 24px` inside `@media (min-width: 513px)`
 
 #### Scenario: Other sets keep their bar
+@e2e exclude a property of which files load, not of a page; covered by tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is in the chain of no other set, so its override file loads only when it is applied and tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is read by no stylesheet that every set loads (vitest)
 - GIVEN any set other than `frankendesk`
 - WHEN a signed-in page loads
 - THEN the header's start padding MUST be as before
@@ -428,6 +432,7 @@ With the `frankendesk` set active, muted text MUST be #666666 in the light schem
 @e2e exclude covered by tests/Unit/FrankendeskDarkSchemeTest.php::testBothDarkScopesGiveTheWorkplaceRolesTheDsfrDarkValues and ::testBothDarkScopesGiveTheSurfaceRolesTheDsfrDarkValues (phpunit, all six values in both dark scopes) and tests/vitest/frankendeskWorkplace.spec.js::keeps the DSFR dark values of the v2 SignInDark board (vitest)
 
 #### Scenario: Other sets keep their look
+@e2e exclude a property of which files load, not of a page; covered by tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is in the chain of no other set, so its override file loads only when it is applied and tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is read by no stylesheet that every set loads (vitest)
 - GIVEN any set other than `frankendesk`
 - WHEN a page loads
 - THEN its counters, table head, focus and colours MUST look as before
@@ -449,6 +454,7 @@ a group caption MUST be 12px bold (700) capitals tracked 0.04em, in `--frankende
 - THEN it MUST be 12px, weight 700, uppercase with 0.04em letter spacing, in `--frankendesk-workplace-subtle`
 
 #### Scenario: Other sets keep their navigation
+@e2e exclude a property of which files load, not of a page; covered by tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is in the chain of no other set, so its override file loads only when it is applied and tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is read by no stylesheet that every set loads (vitest)
 - GIVEN any set other than `frankendesk`
 - WHEN an app with a navigation loads
 - THEN its entries MUST look as before
@@ -510,6 +516,7 @@ button. The rules MUST be in `css/token-overrides/frankendesk.css`.
 - THEN the create button wrapper MUST pad 20px 14px 14px, the lists 8px 14px with no gap, and a caption name 10px inline-start
 
 #### Scenario: Other sets keep their navigation (la Frankendesk navigation insets follow the Sidebar board)
+@e2e exclude a property of which files load, not of a page; covered by tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is in the chain of no other set, so its override file loads only when it is applied and tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is read by no stylesheet that every set loads (vitest)
 - GIVEN any set other than `frankendesk`
 - WHEN an app with a navigation loads
 - THEN its button, rows, captions and foot MUST look as before
@@ -531,6 +538,7 @@ under it and 10px in from the rows' sides. The rules MUST be in `css/token-overr
 - THEN it MUST have margin 12px 10px, be `--frankendesk-workplace-band-height` high and draw `--frankendesk-workplace-band`
 
 #### Scenario: Other sets keep their navigation (la Frankendesk navigation spacing follows the Sidebar board)
+@e2e exclude a property of which files load, not of a page; covered by tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is in the chain of no other set, so its override file loads only when it is applied and tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is read by no stylesheet that every set loads (vitest)
 - GIVEN any set other than `frankendesk`
 - WHEN an app with a navigation loads
 - THEN its rows, captions and foot MUST look as before

@@ -12,6 +12,14 @@
  * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-the-board-looks-chips
  * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-the-board-look-chip
  * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-widget-cards
+ * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-are-unchanged
+ * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-brand-block
+ * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-header
+ * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-bar
+ * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-look
+ * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-navigation
+ * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-navigation-la-frankendesk-navigation-insets-follow-the-sidebar-board
+ * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-navigation-la-frankendesk-navigation-spacing-follows-the-sidebar-board
  */
 
 import fs from './helpers/cssSource.js'
