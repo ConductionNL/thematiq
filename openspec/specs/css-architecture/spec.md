@@ -408,7 +408,7 @@ Shipped design systems are `none`, `nldesign`, `summer-breeze`, `high-contrast`,
 - AND activating the `lasuite` token set MUST load that bundle followed by `tokens/lasuite`
 
 #### Scenario: Cunningham blue-base design system resolves
-@e2e exclude config shape of the design systems file; proven by tests/vitest/cssArchitectureCascade.spec.js ('serves Cunningham from the shared lasuite files without the brand override'), seen failing with the bundle reordered
+@e2e exclude config shape of the design systems file; proven by tests/vitest/cssArchitectureCascade.spec.js ('serves Cunningham from the shared lasuite files without the brand override'), seen failing with the bundle reordered, and for the blue base by tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testTheCunninghamEntryPinsTheBlueBaseAndHasNoLogo (phpunit)
 
 - GIVEN `token-sets.json` contains a `cunningham` entry with `design_system: "cunningham"`
 - WHEN `DesignSystemService::getDesignSystem("cunningham")` is called
