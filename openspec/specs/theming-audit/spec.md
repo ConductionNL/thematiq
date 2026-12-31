@@ -87,6 +87,7 @@ kept, bounding total storage at ~2 MB. Read APIs `getRecent(int $limit)` (newest
 @e2e exclude appdata storage mechanics — JSONL line format, size-capped rotation and cross-generation ordering are properties of files in appdata; no browser can open them; proven by tests/Unit/Service/ThemingAuditServiceTest.php.
 
 #### Scenario: Entries are appended as parseable JSON lines
+@e2e exclude covered by tests/Unit/Service/ThemingAuditServiceTest.php::testEntriesAreAppendedAsParseableJsonLinesInWriteOrder (phpunit: the file is written by the audit service, not a page)
 
 - GIVEN three theming changes occur
 - WHEN `audit.jsonl` is read
@@ -127,6 +128,7 @@ same change — an unaudited theming write is a spec violation.
 @e2e exclude call-site coverage — the assertion is that EVERY theming write path emits an entry and that rejected input emits none; that is enumerated per controller, not walked in a browser; proven by tests/Unit/Controller/SettingsControllerAuditTest.php, OverridesControllerAuditTest.php, CustomTokenSetControllerAuditTest.php and CustomCssControllerAuditTest.php.
 
 #### Scenario: Rejected input produces no entry
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerAuditTest.php::testInvalidTokenSetLogsNothing (phpunit: a 400 never reaches the audit service)
 
 - GIVEN `setTokenSet()` is called with an invalid id and returns 400
 - WHEN the request completes

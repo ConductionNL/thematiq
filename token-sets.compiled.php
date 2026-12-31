@@ -6,7 +6,7 @@
 // GENERATED from token-sets.json by `composer compile:manifest`; do not edit.
 // Used only while its hash matches the JSON; see lib/Service/CompiledJsonFile.php.
 
-return ['hash'=>'3e9d8daaff0e3e24','data'=>[0=>['id'=>'nextcloud',
+return ['hash'=>'1f14cb73e0aa3c88','data'=>[0=>['id'=>'nextcloud',
 'name'=>'Nextcloud (Base)',
 'description'=>'Stock Nextcloud appearance — system fonts, rounded corners, Nextcloud blue (#00679e)',
 'design_system'=>'none',
@@ -1244,6 +1244,7 @@ return ['hash'=>'3e9d8daaff0e3e24','data'=>[0=>['id'=>'nextcloud',
 'name'=>'KVK',
 'description'=>'The house style of the Kamer van Koophandel (KVK): a white top bar under a magenta-to-orange band, petrol for selection and focus, magenta for the main button, converted from nl-design-system/themes.',
 'design_system'=>'nldesign',
+'shell'=>'full-bleed',
 'theming'=>['primary_color'=>'#00526e',
 'background_color'=>'#efefef'],
 'layout'=>['workplace_layout'=>'light',

@@ -13,11 +13,13 @@ Introduces component-level NL Design System tokens using the `--nldesign-compone
 All component-level tokens MUST use the `--nldesign-component-*` prefix for consistency with the rest of the nldesign token system.
 
 #### Scenario: Button component token
+@e2e exclude covered by tests/vitest/componentTokenBridge.spec.js::maps a button token to the Utrecht token of the same name (vitest)
 - GIVEN the NL Design System defines `--utrecht-button-primary-action-background-color`
 - WHEN it is used in the nldesign system
 - THEN it MUST be available as `--nldesign-component-button-primary-action-background-color`
 
 #### Scenario: Heading component token
+@e2e exclude covered by tests/vitest/componentTokenBridge.spec.js::maps a heading token to the Utrecht token of the same name (vitest)
 - GIVEN the NL Design System defines `--utrecht-heading-1-font-size`
 - WHEN it is used in the nldesign system
 - THEN it MUST be available as `--nldesign-component-heading-1-font-size`
@@ -26,16 +28,19 @@ All component-level tokens MUST use the `--nldesign-component-*` prefix for cons
 The system MUST include a `utrecht-bridge.css` file that maps `--utrecht-*` component tokens to `--nldesign-component-*` tokens.
 
 #### Scenario: Bridge maps Utrecht tokens to nldesign
+@e2e exclude covered by tests/vitest/componentTokenBridge.spec.js::reads --utrecht-button-border-radius first, so a set that defines it wins (vitest)
 - GIVEN an organization token set defines `--utrecht-button-border-radius: 4px`
 - WHEN the CSS is loaded with the bridge file
 - THEN `--nldesign-component-button-border-radius` MUST resolve to `4px`
 
 #### Scenario: Bridge falls back to defaults
+@e2e exclude covered by tests/vitest/componentTokenBridge.spec.js::falls back to the same value defaults.css declares when the Utrecht token is absent (vitest)
 - GIVEN an organization token set does NOT define `--utrecht-button-border-radius`
 - WHEN the CSS is loaded with the bridge file
 - THEN `--nldesign-component-button-border-radius` MUST fall back to the value from `defaults.css`
 
 #### Scenario: Bridge file is clearly marked as temporary
+@e2e exclude covered by tests/vitest/componentTokenBridge.spec.js::says in its header that it is temporary and can go once the design system has a vendor-neutral prefix (vitest)
 - GIVEN a developer opens `utrecht-bridge.css`
 - WHEN they read the file header
 - THEN the header MUST contain a comment explaining that this file is temporary
