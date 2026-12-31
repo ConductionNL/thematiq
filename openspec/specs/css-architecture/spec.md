@@ -350,7 +350,7 @@ token layers.
 - THEN the custom override value MUST win because it loads later in the cascade
 
 #### Scenario: Custom overrides file initially empty
-@e2e exclude file creation by the service; proven by tests/Unit/Service/CustomOverridesServicePerSetTest.php::testNoSetNamedMeansTheActiveSet (phpunit), seen failing when the new file carries a token
+@e2e exclude file creation by the service; proven by tests/Unit/Service/CustomOverridesServicePerSetTest.php::testNoSetNamedMeansTheActiveSet (phpunit), seen failing when the new file carries a token; also covered by tests/Unit/Service/CustomOverridesServicePerSetTest.php::testAFreshOverridesFileDeclaresNothing (phpunit): the new file holds a comment, no declaration, balanced braces, and reads back as no overrides
 - GIVEN no admin customizations have been made
 - WHEN `CustomOverridesService::ensureExists()` creates the file
 - THEN the file MUST contain valid CSS (possibly just a comment)
@@ -400,7 +400,7 @@ Shipped design systems are `none`, `nldesign`, `summer-breeze`, `high-contrast`,
 - AND `DesignSystemService::getDesignSystem("nldesign")` MUST return the nldesign stylesheet bundle
 
 #### Scenario: La Suite design system resolves
-@e2e exclude the bundle is data read from design-systems.json and token-sets.json, not a rendered page; vitest tests/vitest/designSystemResolution.spec.js::loads the five lasuite stylesheets in order, then the lasuite token set
+@e2e exclude the bundle is data read from design-systems.json and token-sets.json, not a rendered page; vitest tests/vitest/designSystemResolution.spec.js::loads the five lasuite stylesheets in order, then the lasuite token set; also covered by tests/Unit/Service/DesignSystemBundlesTest.php::testLasuiteResolvesToFiveStylesheetsInOrder (phpunit): the bundle lists exactly the stylesheets in order, read through DesignSystemService::getDesignSystem()
 
 - GIVEN `token-sets.json` contains the `lasuite` entry with `design_system: "lasuite"`
 - WHEN `DesignSystemService::getDesignSystem("lasuite")` is called
@@ -410,7 +410,7 @@ Shipped design systems are `none`, `nldesign`, `summer-breeze`, `high-contrast`,
 - AND activating the `lasuite` token set MUST load that bundle followed by `tokens/lasuite`
 
 #### Scenario: Cunningham blue-base design system resolves
-@e2e exclude config shape of the design systems file; proven by tests/vitest/cssArchitectureCascade.spec.js ('serves Cunningham from the shared lasuite files without the brand override'), seen failing with the bundle reordered, and for the blue base by tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testTheCunninghamEntryPinsTheBlueBaseAndHasNoLogo (phpunit)
+@e2e exclude config shape of the design systems file; proven by tests/vitest/cssArchitectureCascade.spec.js ('serves Cunningham from the shared lasuite files without the brand override'), seen failing with the bundle reordered, and for the blue base by tests/Unit/AppInfo/ShippedSiblingSetsTest.php::testTheCunninghamEntryPinsTheBlueBaseAndHasNoLogo (phpunit); also covered by tests/Unit/Service/DesignSystemBundlesTest.php::testCunninghamResolvesToFourSharedStylesheetsWithoutTheBrandOverride (phpunit): the bundle lists exactly the stylesheets in order, read through DesignSystemService::getDesignSystem()
 
 - GIVEN `token-sets.json` contains a `cunningham` entry with `design_system: "cunningham"`
 - WHEN `DesignSystemService::getDesignSystem("cunningham")` is called

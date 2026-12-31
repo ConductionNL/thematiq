@@ -59,4 +59,19 @@ class ColourContrastAdjusterTest extends TestCase {
 		$this->assertNull(actual: $adjuster->opaque(value: 'not a colour', page: [255, 255, 255]));
 		$this->assertSame(expected: [0, 0, 0], actual: $adjuster->opaque(value: '#000000', page: [255, 255, 255]));
 	}//end testOpaqueBlendsOverThePageOrGivesNull()
+
+	/**
+	 * Text goes white on a dark background and black on a light one, whichever order is preferred.
+	 *
+	 * @return void
+	 */
+	public function testBlackOrWhitePicksTheMoreReadableOfTheTwo(): void {
+		$adjuster = new ColourContrastAdjuster(contrast: new ContrastService(), parser: new ColourLiteralParser());
+		foreach ([true, false] as $preferWhite) {
+			$this->assertSame(expected: [255, 255, 255], actual: $adjuster->blackOrWhite(background: [0, 0, 0], preferWhite: $preferWhite));
+			$this->assertSame(expected: [255, 255, 255], actual: $adjuster->blackOrWhite(background: [20, 40, 120], preferWhite: $preferWhite));
+			$this->assertSame(expected: [0, 0, 0], actual: $adjuster->blackOrWhite(background: [255, 255, 255], preferWhite: $preferWhite));
+			$this->assertSame(expected: [0, 0, 0], actual: $adjuster->blackOrWhite(background: [240, 220, 100], preferWhite: $preferWhite));
+		}
+	}//end testBlackOrWhitePicksTheMoreReadableOfTheTwo()
 }//end class
