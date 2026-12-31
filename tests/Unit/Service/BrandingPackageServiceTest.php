@@ -257,6 +257,7 @@ class BrandingPackageServiceTest extends TestCase {
 	 * A manifest entry without its file is refused whole: no bundle apply, no font stored.
 	 *
 	 * @return void
+	 * @spec openspec/specs/config-portability/spec.md#scenario-a-package-with-a-missing-font-file-is-refused-whole
 	 */
 	public function testMissingFontFileRefusesThePackageWhole(): void {
 		$package = $this->dir . '/branding';
@@ -423,6 +424,7 @@ class BrandingPackageServiceTest extends TestCase {
 	 * A bare bundle file is not a package, so the import keeps its old font behaviour.
 	 *
 	 * @return void
+	 * @spec openspec/specs/config-portability/spec.md#scenario-a-bare-bundle-keeps-its-old-font-behaviour
 	 */
 	public function testBareBundleFileIsNotAPackage(): void {
 		$file = $this->dir . '/bundle.json';

@@ -360,6 +360,7 @@ class ScheduledSwitchServiceTest extends TestCase {
 	 * start and an end leave two entries".
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-a-start-and-an-end-leave-two-entries
 	 */
 	public function testTheLookStartsAndEndsOnTime(): void {
 		$entry = $this->planKingsDay();

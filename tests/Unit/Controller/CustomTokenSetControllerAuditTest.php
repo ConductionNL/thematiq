@@ -193,6 +193,7 @@ class CustomTokenSetControllerAuditTest extends TestCase {
 	 * activeReset === true.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-custom-set-deletion-records-the-side-effect
 	 */
 	public function testDeleteActiveSetLogsActiveReset(): void {
 		$this->appConfig['token_set'] = 'custom-gemeente-voorbeeld';
