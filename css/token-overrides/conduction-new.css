@@ -1076,6 +1076,24 @@
 	background-position: left center !important;
 }
 
+/* The brand block of the panel (board conduction/SignIn): the white emblem
+   (35 by 40px), 12px apart from the white wordmark at 28px high. Only on
+   the sign-in form itself: error pages and the hex wave size their own
+   logo. */
+:root body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave)) #header.header-guest:not(#x) .logo {
+	width: 164px !important;
+	background-image:
+		url('../../img/logos/conduction-new-emblem-white.svg'),
+		url('../../img/logos/conduction-new-dark.svg') !important;
+	background-repeat: no-repeat !important;
+	background-position:
+		left center,
+		left 47px center !important;
+	background-size:
+		35px 40px,
+		auto 28px !important;
+}
+
 /* The cobalt panel is the same in dark mode, but the form column and its card
    follow the scheme: the page used to keep a light ground and a white card
    with the dark scheme's light text on them (title and labels near-white on

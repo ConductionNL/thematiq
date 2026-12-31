@@ -90,3 +90,12 @@ Under conduction-new, in a window at least 720px wide and 700px high, the panel 
 - GIVEN the conduction-new set
 - WHEN the login page opens at 1440 by 900 px in Dutch
 - THEN "Nextcloud · Open source, EUPL-1.2 · Gehost in Nederland" MUST show at the foot of the panel
+
+### Requirement: The panel's brand block is the emblem beside the wordmark
+Under conduction-new, the sign-in panel MUST show the white Conduction emblem (35 by 40px) 12px before the white wordmark at 28px high in its top left corner, as board conduction/SignIn draws its brand block. Error pages and the hex-wave sign-in MUST keep their own logo.
+
+#### Scenario: Brand block at 1440 by 900
+@e2e exclude covered by tests/vitest/conductionNewSignIn.spec.js::sets the white emblem before the wordmark in the panel, as the board brand block (vitest)
+- GIVEN the conduction-new set
+- WHEN the login page opens at 1440 by 900 px
+- THEN the panel's top left corner MUST show the white emblem followed by the white wordmark

@@ -105,6 +105,19 @@ describe('conduction-new sign-in', () => {
 		).toBe('block')
 	})
 
+	it('sets the white emblem before the wordmark in the panel, as the board brand block', () => {
+		const logo = declsFor(
+			(s) =>
+				s
+				=== ':root body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave)) #header.header-guest:not(#x) .logo',
+		)
+		expect(logo['background-image']).toContain('conduction-new-emblem-white.svg')
+		expect(logo['background-image']).toContain('conduction-new-dark.svg')
+		expect(logo['background-size']).toContain('35px 40px')
+		expect(logo['background-size']).toContain('auto 28px')
+		expect(logo['background-position']).toContain('left 47px center')
+	})
+
 	it('keeps the field radius in every state so the focus ring follows it', () => {
 		expect(
 			declsFor(
