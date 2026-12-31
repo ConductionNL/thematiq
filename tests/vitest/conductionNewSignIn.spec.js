@@ -62,10 +62,75 @@ describe('conduction-new sign-in', () => {
 		expect(shared['max-width']).toBe('360px')
 		expect(
 			declsFor((s) => s === ':root body#body-login .wrapper::before')['inset-block'],
-		).toBe('auto calc(50% - 28px)')
+		).toBe('auto calc(50% - 29px)')
 		expect(
 			declsFor((s) => s === ':root body#body-login::after')['inset-block'],
-		).toBe('calc(50% + 52px) auto')
+		).toBe('calc(50% + 49px) auto')
+	})
+
+	it('draws the eyebrow with the orange hex over the headline, and sizes the copy as the board', () => {
+		const panel =
+			':root body#body-login:not(:has(> #thematiq-login-hexwave)):not(:has(.body-login-container)) .wrapper::after'
+		const eyebrow = declsFor((s) => s === panel)
+		expect(eyebrow['content']).toBe("'Workplace · Conduction'")
+		expect(eyebrow['inset-block']).toBe('calc(50% - 106px) auto')
+		expect(eyebrow['font-size']).toBe('12px')
+		expect(eyebrow['background']).toContain('login-eyebrow-hex.svg')
+		expect(
+			declsFor((s) => s === panel.replace(':root body', ':root:lang(nl) body'))['content'],
+		).toBe("'Werkplek · Conduction'")
+		expect(declsFor((s) => s === panel, '(max-width: 719px)')['display']).toBe('none')
+		expect(read('img/login-eyebrow-hex.svg')).toContain('#F36C21')
+		expect(
+			declsFor((s) => s === ':root body#body-login .wrapper::before')['font-size'],
+		).toBe('44px')
+		const lead = declsFor((s) => s === ':root body#body-login::after')
+		expect(lead['font-size']).toBe('18px')
+		expect(lead['color']).toBe('var(--c-cobalt-100)')
+	})
+
+	it('draws the trust line at the foot of the panel when the window is tall enough', () => {
+		const trust =
+			':root body#body-login:not(:has(> #thematiq-login-hexwave)):not(:has(.body-login-container)) .wrapper > .v-align::before'
+		const line = declsFor((s) => s === trust)
+		expect(line['content']).toContain('Open source, EUPL-1.2')
+		expect(line['inset-block']).toBe('auto 48px')
+		expect(line['font-size']).toBe('11px')
+		expect(line['display']).toBe('none')
+		expect(
+			declsFor((s) => s === trust.replace(':root body', ':root:lang(nl) body'))['content'],
+		).toContain('Gehost in Nederland')
+		expect(
+			declsFor((s) => s === trust, '(min-width: 720px) and (min-height: 700px)')['display'],
+		).toBe('block')
+	})
+
+	it('sets the white emblem before the wordmark in the panel, as the board brand block', () => {
+		const logo = declsFor(
+			(s) =>
+				s
+				=== ':root body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave)) #header.header-guest:not(#x) .logo',
+		)
+		expect(logo['background-image']).toContain('conduction-new-emblem-white.svg')
+		expect(logo['background-image']).toContain('conduction-new-dark.svg')
+		expect(logo['background-size']).toContain('35px 40px')
+		expect(logo['background-size']).toContain('auto 28px')
+		expect(logo['background-position']).toContain('left 47px center')
+	})
+
+	it('pins the footer line to the foot of the form column under a square cobalt-200 rule', () => {
+		const sel =
+			':root body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave)) footer.guest-box'
+		const tall = '(min-width: 720px) and (min-height: 700px)'
+		const foot = declsFor((s) => s === sel, tall)
+		expect(foot['position']).toBe('fixed')
+		expect(foot['inset-block-end']).toBe('32px')
+		expect(foot['width']).toBe('358px')
+		expect(foot['border-block-start']).toBe('1px solid var(--c-cobalt-200)')
+		expect(foot['border-radius']).toBe('0')
+		expect(declsFor((s) => s === `${sel} p.info`, tall)['color']).toBe(
+			'var(--c-cobalt-400)',
+		)
 	})
 
 	it('keeps the field radius in every state so the focus ring follows it', () => {

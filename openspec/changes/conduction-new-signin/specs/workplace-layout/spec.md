@@ -72,3 +72,39 @@ Under conduction-new, at 720px and wider, the panel's headline and lead MUST sit
 - GIVEN the conduction-new set
 - WHEN the login page opens at 1440 by 900 px
 - THEN the headline "Welkom terug op je werkplek." MUST end near the middle of the panel in a 360px column, the lead MUST start under it, and neither MUST overlap the app ring
+
+### Requirement: The brand copy opens with the board's eyebrow
+Under conduction-new, at 720px and wider, the panel MUST show the eyebrow "Werkplek · Conduction" (English "Workplace · Conduction") 20px above the headline, in 12px IBM Plex Mono capitals in cobalt-100 after an orange pointy-top hex, as board conduction/SignIn draws it. The headline MUST be 44px and the lead 18px in cobalt-100. Error pages and the hex-wave sign-in MUST NOT get this eyebrow.
+
+#### Scenario: Eyebrow at 1440 by 900
+@e2e exclude covered by tests/vitest/conductionNewSignIn.spec.js::draws the eyebrow with the orange hex over the headline, and sizes the copy as the board (vitest)
+- GIVEN the conduction-new set
+- WHEN the login page opens at 1440 by 900 px in Dutch
+- THEN "Werkplek · Conduction" MUST show above "Welkom terug op je werkplek." with the orange hex before it
+
+### Requirement: The panel carries the board's trust line
+Under conduction-new, in a window at least 720px wide and 700px high, the panel MUST show the trust line "Nextcloud · Open source, EUPL-1.2 · Gehost in Nederland" (English "Hosted in the Netherlands") 48px from its bottom, in 11px IBM Plex Mono capitals in cobalt-100, as board conduction/SignIn draws it. In a smaller window it MUST NOT show, so it never overlaps the lead. Error pages and the hex-wave sign-in MUST NOT get it from this rule.
+
+#### Scenario: Trust line at 1440 by 900
+@e2e exclude covered by tests/vitest/conductionNewSignIn.spec.js::draws the trust line at the foot of the panel when the window is tall enough (vitest)
+- GIVEN the conduction-new set
+- WHEN the login page opens at 1440 by 900 px in Dutch
+- THEN "Nextcloud · Open source, EUPL-1.2 · Gehost in Nederland" MUST show at the foot of the panel
+
+### Requirement: The panel's brand block is the emblem beside the wordmark
+Under conduction-new, the sign-in panel MUST show the white Conduction emblem (35 by 40px) 12px before the white wordmark at 28px high in its top left corner, as board conduction/SignIn draws its brand block. Error pages and the hex-wave sign-in MUST keep their own logo.
+
+#### Scenario: Brand block at 1440 by 900
+@e2e exclude covered by tests/vitest/conductionNewSignIn.spec.js::sets the white emblem before the wordmark in the panel, as the board brand block (vitest)
+- GIVEN the conduction-new set
+- WHEN the login page opens at 1440 by 900 px
+- THEN the panel's top left corner MUST show the white emblem followed by the white wordmark
+
+### Requirement: The form column ends with the board's footer line
+Under conduction-new, in a window at least 720px wide and 700px high, the footer line "Conduction · werkplek op Nextcloud" MUST sit 32px from the bottom of the form column, as wide as the form and aligned with it, under a straight cobalt-200 rule with 20px above the text, as board conduction/SignIn draws its footer. There the line MUST read cobalt-400 on the white column. In a shorter window it MUST stay under the form in the page flow, in the colour it has today.
+
+#### Scenario: Footer at 1440 by 900
+@e2e exclude covered by tests/vitest/conductionNewSignIn.spec.js::pins the footer line to the foot of the form column under a square cobalt-200 rule (vitest)
+- GIVEN the conduction-new set
+- WHEN the login page opens at 1440 by 900 px
+- THEN "Conduction · werkplek op Nextcloud" MUST show at the foot of the form column under a straight rule, in cobalt-400
