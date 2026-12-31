@@ -35,6 +35,7 @@ The admin settings page MUST use a `<select>` dropdown instead of radio buttons 
 - AND a success or error notification SHALL be displayed
 
 #### Scenario: Dropdown handles 400+ entries
+@e2e exclude covered in part by tests/vitest/adminTokenSetDropdown.spec.js::lists every available set, however many there are, with no cap and no script-built options (vitest; the template renders every set in one server-side loop, seen failing when the loop is capped); not asserted here: the browser's responsiveness with 400 options
 - GIVEN 400+ token sets are available
 - WHEN the admin opens the dropdown
 - THEN all entries SHALL be listed

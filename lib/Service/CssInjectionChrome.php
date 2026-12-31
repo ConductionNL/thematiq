@@ -34,6 +34,7 @@ final class CssInjectionChrome {
 	 * @param HeaderUserService|null $headerUser The name and role in the workplace top bar; null leaves the avatar alone.
 	 * @param AppMenuService|null $appMenu The sections of the apps menu in the workplace top bar; null keeps one grid.
 	 * @param SearchPlaceholderService|null $searchPlaceholder The words in the top bar's search field per app; null keeps Nextcloud's.
+	 * @param HeaderSearchService|null $headerSearch The search panel an administrator turns on; null keeps Nextcloud's field.
 	 *
 	 * @spec openspec/specs/css-architecture/spec.md
 	 */
@@ -42,6 +43,7 @@ final class CssInjectionChrome {
 		public readonly ?HeaderUserService $headerUser = null,
 		public readonly ?AppMenuService $appMenu = null,
 		public readonly ?SearchPlaceholderService $searchPlaceholder = null,
+		public readonly ?HeaderSearchService $headerSearch = null,
 	) {
 	}//end __construct()
 }//end class

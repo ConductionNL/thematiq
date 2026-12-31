@@ -26,6 +26,7 @@ Settings > Administration > Theming MUST let an administrator plan a switch to a
 - AND with no switch planned or running it MUST read "No switch is running now."
 
 #### Scenario: Overlapping plans are refused
+<!-- @e2e exclude covered by tests/Unit/Service/ScheduledSwitchServiceTest.php::testOverlappingPlanIsRefused (PHPUnit; fails when the overlap check is removed) -->
 
 
 - GIVEN a planned switch from 1 May to 7 May
@@ -35,6 +36,7 @@ Settings > Administration > Theming MUST let an administrator plan a switch to a
 - AND the message MUST name the planned switch's token set by its name
 
 #### Scenario: A start in the past is refused
+<!-- @e2e exclude covered by tests/Unit/Service/ScheduledSwitchServiceTest.php::testAStartThatHasPassedIsRefused and ::testAWindowThatIsAlreadyOverIsRefused (PHPUnit; fails when the start check is removed) -->
 
 
 - GIVEN it is 20 April 2027, 12:00
