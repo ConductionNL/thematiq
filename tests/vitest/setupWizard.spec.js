@@ -582,6 +582,22 @@ describe('the wizard', () => {
 		).toBe(true)
 	})
 
+	/**
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-the-welcome-offers-three-ways-on
+	 */
+	it('offers Skip, Later and Start on the welcome step', async () => {
+		const vm = await framed()
+		vm.state.stepId = 'welcome'
+		const [skip] = vm.footer({
+			currentStep: { id: 'welcome' },
+			loading: false,
+		})
+		expect(skip.children).toBe('Skip, keep Nextcloud as it is')
+		const props = vm.render().props
+		expect(props.cancelLabel).toBe('Later')
+		expect(props.nextLabel).toBe('Start')
+	})
+
 	// @spec openspec/changes/archive/2026-11-28-first-time-setup/tasks.md#6-live-check
 	it('done with the menu on: Close beside the walkthrough as the primary button with a chevron', async () => {
 		const reload = vi.fn()
@@ -622,6 +638,9 @@ describe('the wizard', () => {
 		expect(node.children[0].props).toMatchObject({ width: 16, height: 16 })
 	})
 
+	/**
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-start-the-walkthrough
+	 */
 	it('hands over to the walkthrough: stores an immediate start and reloads', async () => {
 		const reload = vi.fn()
 		vi.stubGlobal('location', { reload })

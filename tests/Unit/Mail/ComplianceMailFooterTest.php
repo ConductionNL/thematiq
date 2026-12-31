@@ -50,4 +50,26 @@ class ComplianceMailFooterTest extends TestCase {
 		$this->assertStringContainsString(needle: '>A &amp; B</p>', haystack: $html);
 		$this->assertStringContainsString(needle: 'nldesign-compliance-footer', haystack: $html);
 	}//end testNoConfigGivesNoBlock()
+
+	/**
+	 * With only the organisation name configured, one line is written and no link or placeholder for the two unset URLs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/email-theming/spec.md#scenario-empty-footer-values-are-omitted
+	 */
+	public function testOnlyTheOrgNameIsWrittenWhenNoUrlIsSet(): void {
+		$l10n = $this->createMock(type: IL10N::class);
+		$l10n->expects($this->never())->method('t');
+		$footer = new ComplianceMailFooter();
+		$config = ['orgName' => 'Gemeente Voorbeeld', 'accessibilityUrl' => '', 'privacyUrl' => ''];
+
+		$html = $footer->html(footerConfig: $config, l10n: $l10n);
+
+		$this->assertSame(expected: 1, actual: substr_count($html, '<p '));
+		$this->assertStringContainsString(needle: '>Gemeente Voorbeeld</p>', haystack: $html);
+		$this->assertStringNotContainsString(needle: '<a ', haystack: $html);
+		$this->assertStringNotContainsString(needle: 'href', haystack: $html);
+		$this->assertSame(expected: 'Gemeente Voorbeeld' . PHP_EOL, actual: $footer->plain(footerConfig: $config, l10n: $l10n));
+	}//end testOnlyTheOrgNameIsWrittenWhenNoUrlIsSet()
 }//end class

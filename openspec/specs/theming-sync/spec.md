@@ -254,6 +254,7 @@ Nextcloud reads the image through the `{key}Mime` app value rather than through 
 - AND `"logo"` MUST appear in the list of updated fields
 
 #### Scenario: Background image applied
+@e2e exclude the value goes to core theming, which a browser cannot read back in this suite; PHPUnit tests/Unit/Service/ThemingServiceTest.php::testABackgroundImageWritesItsOwnMimeAfterTheColourLeftItAlone, which asserts the image manager gets the file, the mime is written and "background" is the updated field
 - GIVEN a valid request with `background: "img/backgrounds/default.jpg"`
 - AND the file exists
 - WHEN `applyImages()` is called
@@ -410,6 +411,7 @@ theming metadata, allowing the admin to review and approve theming changes.
   `POST /settings/theming` request
 
 #### Scenario: Dialog omits the dark logo row when absent
+@e2e exclude covered by tests/vitest/admin-dark-mode.spec.js::omits the dark-logo row when theming.logo_dark is absent (vitest), which opens the dialog for a set without a dark logo and asserts no dark-logo row
 
 - GIVEN the selected token set's `theming` object has no `logo_dark`
 - WHEN the theming dialog opens
