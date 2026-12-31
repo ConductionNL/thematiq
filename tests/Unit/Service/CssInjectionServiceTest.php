@@ -878,6 +878,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * default), even for the `lasuite` design system.
 	 *
 	 * @spec openspec/specs/marianne-font/spec.md
+	 * @spec openspec/specs/lasuite-stack/spec.md#scenario-inter-served-by-default-marianne-gated
 	 *
 	 * @return void
 	 */
