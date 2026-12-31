@@ -181,7 +181,7 @@ The dialog MUST provide Cancel and Update actions. Confirming MUST refresh the p
 
 ### Requirement: Bundled Organization Images
 Organization logos and background images MUST be stored as static files within the nldesign app directory.
-@e2e exclude Filesystem assertions (file existence, valid image type) — not testable via browser UI.
+@e2e exclude covered by tests/vitest/themingBundledImages.spec.js (vitest): every logo and background a token set names exists under the app directory and is a valid image of an accepted type; a file check, not a browser state.
 
 #### Scenario: Logo file stored correctly
 @e2e exclude covered by tests/Unit/AppInfo/ShippedThemingMetadataTest.php::testEveryShippedImagePathIsInItsDirectoryAndExists (phpunit: every shipped logo path sits under img/logos/ and the file exists)
