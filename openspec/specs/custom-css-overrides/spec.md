@@ -22,6 +22,7 @@ The system MUST maintain a `custom-overrides.css` file in the nldesign app's CSS
 - AND the CSS stack MUST function correctly with the file absent
 
 #### Scenario: File exists with custom tokens
+@e2e exclude covered in part by tests/Unit/Service/CssInjectionServiceTest.php::testCustomOverridesAlwaysLoadedLast (phpunit): the saved overrides are the last stylesheet the page is given, after every design-system and token layer. Not asserted: that the browser applies them, which is the cascade
 - GIVEN `custom-overrides.css` contains one or more `--color-*` overrides
 - WHEN the browser loads the CSS stack
 - THEN the overrides MUST apply on top of all other CSS layers
@@ -53,6 +54,7 @@ loaded after design system stylesheets" states. It only has to follow `defaults.
 token-overrides, dark variant, contrast fixes, theme and component scopes).
 
 #### Scenario: Custom override wins over NL Design token set
+@e2e exclude covered in part by tests/Unit/Service/CssInjectionServiceTest.php::testCustomOverridesAlwaysLoadedLast (phpunit): the overrides file loads after the token set and its mapping layer, so the cascade lets it win. Not asserted: the resolved colour, which needs a rendered page
 - GIVEN `tokens/utrecht.css` sets `--nldesign-color-primary: #CC0000`
 - AND `overrides.css` maps `--color-primary: var(--nldesign-color-primary)`
 - AND `custom-overrides.css` sets `--color-primary: #0000FF`
@@ -107,6 +109,7 @@ implementation of "what an edit is" and it cannot disagree with itself.
 - AND the response MUST include only tokens present in `custom-overrides.css` (not defaults or resolved values)
 
 #### Scenario: Write new overrides
+@e2e exclude covered in part by tests/Unit/Controller/OverridesControllerValidationTest.php::testUnknownTokenIs400 and ::testValidSaveReportsAndAuditsWhatWasWritten (phpunit): a token outside the registry is a 400 that writes nothing, and a valid save answers 200 with the number written and leaves exactly those tokens in the file. Not asserted: the temp-file-and-rename step, and the answer lists a count, not the tokens
 - GIVEN the admin clicks Save with a new set of token values
 - WHEN a POST request is made to `/settings/overrides` with the token map
 - THEN the backend MUST validate each token name against the editable token registry
