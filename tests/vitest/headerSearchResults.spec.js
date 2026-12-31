@@ -205,6 +205,45 @@ describe('the search panel, search mode', () => {
 		await type('lyon')
 
 		expect(groups().length).toBe(1)
-		expect(status()).toBe('')
+		expect(status()).toBe('Results found: 1')
+	})
+
+	it('shows skeleton rows and says it is searching until the answers come', async () => {
+		answers['search/providers?'] = PROVIDERS
+		let release
+		answers['providers/files/search'] = () => ({ entries: [], isPaginated: false })
+		answers['providers/cases/search'] = () => ({ entries: [], isPaginated: false })
+		const gate = new Promise((resolve) => { release = resolve })
+		const inner = global.fetch
+		global.fetch = vi.fn((url) => (url.includes('providers/files/search')
+			? gate.then(() => inner(url))
+			: inner(url)))
+		await mountPanel(false)
+
+		await type('lyon')
+
+		const results = document.querySelector('.thematiq-header-search__results')
+		expect(results.querySelectorAll('.thematiq-header-search__skeleton-row').length).toBe(3)
+		expect(results.querySelector('.thematiq-header-search__skeleton').getAttribute('aria-hidden')).toBe('true')
+		expect(status()).toBe('Searching…')
+
+		release()
+		await flush()
+		await flush()
+		await flush()
+
+		expect(results.querySelector('.thematiq-header-search__skeleton')).toBeNull()
+	})
+
+	it('announces the number of rows in the polite status line', async () => {
+		answers['search/providers?'] = PROVIDERS
+		answers['providers/files/search'] = { entries: [entry('a'), entry('b')], isPaginated: false }
+		answers['providers/cases/search'] = { entries: [entry('c')], isPaginated: false }
+		await mountPanel(false)
+
+		await type('lyon')
+
+		expect(status()).toBe('Results found: 3')
+		expect(document.querySelector('.thematiq-header-search__status').getAttribute('aria-live')).toBe('polite')
 	})
 })
