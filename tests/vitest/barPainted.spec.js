@@ -4,7 +4,8 @@
 /**
  * conduction-new and officeeu each painted the workplace bar in their own
  * colour, dropped its bottom line, kept the icons unfiltered and drew a focus
- * ring in their own colour, in their own token-overrides file. That is one
+ * ring in their own colour, and drew the brand divider in their bar's line colour, in their
+ * own token-overrides file. That is one
  * shared rule now, behind `--thematiq-bar-painted: 1` in
  * css/component-scopes.css; the sets turn the flag on and only name the
  * colours on their `#header` rule.
@@ -20,6 +21,7 @@ const norm = (text) =>
 	text.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')').trim()
 const BAR = ':root body:not(#body-login) #header:not(#x)'
 const FOCUS = `${BAR} > * :is(a, button, input, [tabindex]):focus-visible`
+const LINES = `${BAR} .thematiq-brand__divider, ${BAR} .header-end > :has(+ #user-menu)::after`
 
 /** Declarations per selector inside the flag's container query. */
 function shared(css) {
@@ -69,6 +71,7 @@ describe('the painted workplace bar is shared', () => {
 				outline: '2px solid var(--thematiq-bar-focus) !important',
 				'outline-offset': '2px',
 			},
+			[LINES]: { background: 'var(--thematiq-bar-line)' },
 		})
 	})
 
@@ -84,12 +87,14 @@ describe('the painted workplace bar is shared', () => {
 			'--thematiq-bar-ink': 'var(--conduction-new-bar-ink)',
 			'--color-background-plain-text': 'var(--conduction-new-bar-ink)',
 			'--thematiq-bar-focus': 'var(--conduction-new-bar-focus)',
+			'--thematiq-bar-line': 'var(--conduction-new-bar-line)',
 		},
 		officeeu: {
 			'--thematiq-bar-background': 'var(--officeeu-bar)',
 			'--thematiq-bar-ink': 'var(--officeeu-bar-ink)',
 			'--color-background-plain-text': 'var(--officeeu-bar-ink)',
 			'--thematiq-bar-focus': 'var(--officeeu-bar-tag)',
+			'--thematiq-bar-line': 'var(--officeeu-bar-line)',
 		},
 	}
 
@@ -108,6 +113,7 @@ describe('the painted workplace bar is shared', () => {
 				expect(bar[prop]).toBeUndefined()
 			}
 			expect(topLevel(css, FOCUS).outline).toBeUndefined()
+			expect(topLevel(css, LINES).background).toBeUndefined()
 		})
 	}
 })

@@ -366,6 +366,7 @@
 	--thematiq-bar-ink: var(--conduction-new-bar-ink);
 	--color-background-plain-text: var(--conduction-new-bar-ink);
 	--thematiq-bar-focus: var(--conduction-new-bar-focus);
+	--thematiq-bar-line: var(--conduction-new-bar-line);
 	--thematiq-bar-inset-start: 20px;
 
 	box-sizing: border-box;
@@ -422,11 +423,6 @@
 :root body:not(#body-login) #header:not(#x) .thematiq-brand__name {
 	--thematiq-brand-name-color: var(--conduction-new-bar-ink);
 	--thematiq-brand-name-size: 17px;
-}
-
-:root body:not(#body-login) #header:not(#x) .thematiq-brand__divider,
-:root body:not(#body-login) #header:not(#x) .header-end > :has(+ #user-menu)::after {
-	background: var(--conduction-new-bar-line);
 }
 
 /* The app grid button: no fill, a white icon, cobalt-600 under the pointer

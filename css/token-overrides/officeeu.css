@@ -1380,6 +1380,7 @@ body#body-login .input-field__input:focus-visible,
 	--thematiq-bar-ink: var(--officeeu-bar-ink);
 	--color-background-plain-text: var(--officeeu-bar-ink);
 	--thematiq-bar-focus: var(--officeeu-bar-tag);
+	--thematiq-bar-line: var(--officeeu-bar-line);
 }
 
 /* The bar's plain-text ink is white here, so the menus it nests (page sheets)
@@ -1410,11 +1411,6 @@ body#body-login .input-field__input:focus-visible,
 	--thematiq-brand-name-color: var(--officeeu-bar-ink);
 	--thematiq-brand-name-size: 17px;
 	--thematiq-brand-name-weight: 700;
-}
-
-:root body:not(#body-login) #header:not(#x) .thematiq-brand__divider,
-:root body:not(#body-login) #header:not(#x) .header-end > :has(+ #user-menu)::after {
-	background: var(--officeeu-bar-line);
 }
 
 /* The pins with their names; the open app raised with the yellow tag line. */
