@@ -34,7 +34,7 @@ Each group is one story, in build order. Screens of Gina's boards are in `screen
 
 ## 5. Recent items
 - [x] 5.1 Preference key `search_recent` in the preferences contract (JSON, at most 8, fields as specified)
-- [ ] 5.2 Record opened results; Recent list, Remove, Clear
+- [x] 5.2 Record opened results; Recent list, Remove, Clear
 - [ ] 5.3 PHPUnit for the key (own user only); vitest for the list
 
 ## 6. Ask mode: suggestions and answers with sources
