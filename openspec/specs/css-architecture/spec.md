@@ -164,6 +164,7 @@ The defaults layer MUST define ALL `--nldesign-*` tokens on `:root` with Rijkshu
 Token set CSS files MUST override `--nldesign-*` variables on `:root` for organization-specific values.
 
 #### Scenario: Organization colors applied
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureSystemFiles.spec.js::sets the Amsterdam primary colour once, on :root of the token set and tests/vitest/cssArchitectureSystemFiles.spec.js::lets the layers above the token set use the colour through var(), never by value (vitest)
 - GIVEN the active token set is `amsterdam`
 - AND `css/tokens/amsterdam.css` defines `--nldesign-color-primary: #004699`
 - WHEN the CSS cascade resolves `--nldesign-color-primary`
@@ -219,6 +220,7 @@ The Utrecht bridge MUST map `--utrecht-*` component tokens to `--nldesign-compon
 - THEN it MUST map `--utrecht-*` tokens for: button (base, hover, active, disabled, focus, primary-action, secondary-action), textbox, form field/select, headings (h1-h6), paragraph, link, table, badge, separator, lists, breadcrumb, and code
 
 #### Scenario: Bridge is a temporary layer
+@e2e exclude a property of the files, not the page; covered by tests/vitest/cssArchitectureSystemFiles.spec.js::lets the Utrecht bridge be removed: it declares only its two component namespaces and no sheet imports it (vitest), seen failing when the bridge declared a Nextcloud variable
 - GIVEN the utrecht-bridge layer exists
 - WHEN upstream NL Design System alignment is achieved
 - THEN the bridge MUST be removable without affecting other layers
@@ -454,6 +456,7 @@ minus the brand override); no separate `css/systems/cunningham/` directory is re
 - AND token set files MUST remain in `css/tokens/` regardless of design system
 
 #### Scenario: La Suite system files in correct directory
+@e2e exclude file layout, no page of its own; covered by tests/vitest/cssArchitectureSystemFiles.spec.js::keeps every La Suite stylesheet and font binary under css/systems/lasuite and tests/vitest/cssArchitectureSystemFiles.spec.js::keeps the --lasuite namespaces out of every other design system (vitest), seen failing when a --lasuite property was added to the nldesign defaults
 
 - GIVEN the lasuite design system is active
 - WHEN stylesheets are loaded
