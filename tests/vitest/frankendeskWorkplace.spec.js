@@ -1329,13 +1329,15 @@ describe('the La Frankendesk header search', () => {
 		const field = decls((s) =>
 			s.includes('#header:not(#x) :is(.unified-search-input__button'),
 		)
-		expect(field['background-color']).toBe(
-			'var(--frankendesk-workplace-field) !important',
+		// The shared --thematiq-search-fixed rule draws the box; the set gives
+		// only its tokens (frankendeskSearchFieldTokens.spec.js).
+		expect(field['--thematiq-search-fill']).toBe(
+			'var(--frankendesk-workplace-field)',
 		)
-		expect(field['border-bottom']).toBe(
-			'2px solid var(--frankendesk-workplace-field-edge) !important',
+		expect(field['--thematiq-search-border-bottom'].replace(/\s+/g, ' ')).toBe(
+			'2px solid var(--frankendesk-workplace-field-edge)',
 		)
-		expect(field.border).toBe('0 !important')
+		expect(field['--thematiq-search-border']).toBe('0')
 	})
 
 	it('keeps the field at most 394px wide', () => {
@@ -1658,8 +1660,11 @@ describe('the La Frankendesk case page side column', () => {
 				})
 			}
 		})
+		// The 360px column comes from the shared board detail side flag.
+		expect(read('css/token-overrides/frankendesk.css')).toMatch(
+			/--thematiq-board-detail-side-fixed:\s*1;/,
+		)
 		expect(found).toEqual({
-			flex: '0 0 360px',
 			title: 'var(--frankendesk-workplace-ink)',
 		})
 	})
@@ -1687,8 +1692,8 @@ describe('the La Frankendesk case name', () => {
 			}
 		})
 		expect(found).toEqual({
+			'--thematiq-detail-title-color': 'var(--frankendesk-workplace-ink)',
 			'line-height': '36px',
-			color: 'var(--frankendesk-workplace-ink)',
 			lineWeight: '400',
 		})
 	})

@@ -799,12 +799,12 @@
 	}
 
 	/**
-	 * The ids of the apps in the person's navigation.
+	 * The entries of Nextcloud's own navigation (`core` / `apps`).
 	 *
-	 * @return {Array<string>} The ids.
-	 * @spec openspec/changes/header-create-items/specs/workplace-quick-add/spec.md
+	 * @return {Array<object>} The entries.
+	 * @spec openspec/changes/app-menu-pins-shared-bar/specs/apps-menu-pins/spec.md
 	 */
-	function navigationIds() {
+	function navigationEntries() {
 		var apps = []
 		try {
 			apps = OCP.InitialState.loadState('core', 'apps', [])
@@ -812,11 +812,39 @@
 			apps = []
 		}
 		var list = Array.isArray(apps) ? apps : Object.values(apps || {})
-		return list
+		return list.filter(Boolean)
+	}
+
+	/**
+	 * The ids of the apps in the person's navigation.
+	 *
+	 * @return {Array<string>} The ids.
+	 * @spec openspec/changes/header-create-items/specs/workplace-quick-add/spec.md
+	 */
+	function navigationIds() {
+		return navigationEntries()
 			.map(function (entry) {
-				return entry ? entry.id || appIdOfHref(entry.href) : ''
+				return entry.id || appIdOfHref(entry.href)
 			})
 			.filter(Boolean)
+	}
+
+	/**
+	 * The id of the navigation entry a tile's address belongs to, for an
+	 * entry that links to another program and has no `/apps/` segment.
+	 *
+	 * @param {string} href The tile's address.
+	 * @return {string} The entry's id, or the empty string.
+	 * @spec openspec/changes/app-menu-pins-shared-bar/specs/apps-menu-pins/spec.md
+	 */
+	function navigationIdOfHref(href) {
+		if (!href) {
+			return ''
+		}
+		var hit = navigationEntries().filter(function (entry) {
+			return typeof entry.id === 'string' && entry.href === href
+		})[0]
+		return hit ? hit.id : ''
 	}
 
 	/**
@@ -1348,7 +1376,10 @@
 				tile.style.order = String(FOOTER - 1)
 				return
 			}
-			var id = appIdOf(tile) || 'tile-' + i
+			var id =
+				appIdOf(tile)
+				|| navigationIdOfHref(tile.getAttribute('href'))
+				|| 'tile-' + i
 			var key = id
 			for (var k = 2; key in seen; k++) {
 				key = id + '-' + k
@@ -2631,15 +2662,9 @@
 	 * @spec openspec/specs/apps-menu-pins/spec.md#requirement-a-person-pins-apps-to-the-top-bar
 	 */
 	function resolvePin(menu, key) {
-		var apps = []
-		try {
-			apps = OCP.InitialState.loadState('core', 'apps', [])
-		} catch (e) {
-			apps = []
-		}
-		var list = Array.isArray(apps) ? apps : Object.values(apps || {})
+		var list = navigationEntries()
 		var app = list.filter(function (entry) {
-			return entry && (entry.id === key || appIdOfHref(entry.href) === key)
+			return entry.id === key || appIdOfHref(entry.href) === key
 		})[0]
 		if (app && linkable(app.href) && text(app, 'name') !== '') {
 			return {

@@ -167,6 +167,29 @@ describe('the KVK top bar, its end', () => {
 		expect(menu).toMatch(/max-width: 420px;/)
 	})
 
+	/*
+	 * @spec openspec/specs/kvk-token-set/spec.md#scenario-the-bar-s-end
+	 * Asserts the 4px between the end's parts and the 16px between the field and
+	 * the create button. Not asserted: "(8px after the create button)"; the set
+	 * declares an 8px end margin on the create button, which the 4px gap adds to.
+	 */
+	it("spaces the bar's end 4px apart and ends the field 16px before the create button", () => {
+		const end = block(
+			kvk,
+			':root body:not(#body-login) #header:has(.thematiq-quick-add) .header-end',
+		)
+		expect(end).toMatch(/\n\tgap: 4px;/)
+		const menu = block(
+			kvk,
+			':root body:not(#body-login) #header:has(.thematiq-quick-add) .unified-search-menu',
+		)
+		const [, fieldEnd] = menu.match(/margin-inline: 0 (\d+)px;/) ?? []
+		expect(Number(fieldEnd) + 4).toBe(16)
+		expect(block(kvk, ':root body:not(#body-login) #header .thematiq-quick-add')).toMatch(
+			/margin-inline-end: 8px;/,
+		)
+	})
+
 	it('lets the search field fill the bar beside titled pins without a create button', () => {
 		const menu = block(
 			kvk,

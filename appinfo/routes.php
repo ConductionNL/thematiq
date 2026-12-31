@@ -225,6 +225,8 @@ return \OCA\Thematiq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		['name' => 'settings#setGroupTheming', 'url' => '/settings/group-theming', 'verb' => 'POST'],
 		['name' => 'assistantMark#settings', 'url' => '/settings/assistant-mark', 'verb' => 'GET'],
 		['name' => 'assistantMark#save', 'url' => '/settings/assistant-mark', 'verb' => 'POST'],
+		['name' => 'headerSearch#settings', 'url' => '/settings/header-search', 'verb' => 'GET'],
+		['name' => 'headerSearch#save', 'url' => '/settings/header-search', 'verb' => 'POST'],
 		['name' => 'myGroups#index', 'url' => '/api/my-groups/house-style', 'verb' => 'GET'],
 		['name' => 'myGroups#update', 'url' => '/api/my-groups/{group}/house-style', 'verb' => 'POST'],
 		['name' => 'documentStyle#settings', 'url' => '/settings/document-style', 'verb' => 'GET'],
