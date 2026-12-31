@@ -495,6 +495,7 @@ app's own name on its tile in the apps menu and on its pin in the top bar; witho
 - AND the page state MUST NOT carry `externalTitle`
 
 #### Scenario: An app carries the organisation's name for it
+@e2e exclude covered by tests/vitest/appMenuAppTitle.spec.js::replaces the app’s own name on its tile and its pin and ::keeps every app’s own name without a configured one (vitest on the real apps menu script)
 - GIVEN `app_menu_config` with launchpad titled "Intranet" and launchpad pinned to the top bar
 - WHEN the apps menu opens
 - THEN launchpad's tile MUST read "Intranet"
@@ -1136,6 +1137,7 @@ external apps, and MUST follow a change of the shown entries.
   "11 apps, 4 systemen"
 
 #### Scenario: Zuiddrecht's menu is unchanged
+@e2e exclude covered by tests/vitest/appMenuBoardOptions.spec.js::arranges the menu as before without the options (vitest on the real apps menu script)
 - GIVEN a menu without the keys
 - WHEN it is arranged
 - THEN the external apps MUST fold behind the toggle, the hints MUST be in the footer and no count MUST be drawn
@@ -1200,6 +1202,7 @@ The login aside's feature block MUST read `--thematiq-login-feature-radius` firs
 `--thematiq-login-aside-radius`, then `--border-radius-container`.
 
 #### Scenario: KVK's panel
+@e2e exclude covered in part by tests/vitest/kvkLoginPanelCorners.spec.js (vitest on the files the login page loads: the kvk set gives the panel radius 0 and the feature radius 8px, and the login sheet reads the feature radius first, then the panel radius; the rendered corners at 1440px need the login page in a browser)
 - GIVEN the kvk set (panel radius 0, feature radius 8px)
 - WHEN the login page is drawn at 1440px
 - THEN the figure cards MUST be square and the Werkplek block MUST have an 8px corner
