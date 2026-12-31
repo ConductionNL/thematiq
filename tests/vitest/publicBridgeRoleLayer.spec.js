@@ -117,6 +117,7 @@ const token = (set, name) => {
 }
 
 describe('the bridge names every role the portal site reads', () => {
+	// @spec openspec/specs/brand-motif-on-portals/spec.md#scenario-a-school-set-paints-the-whole-site
 	it('declares each of them, so a set with only --nldesign-* paints the whole site', () => {
 		const missing = SITE_ROLES.filter((role) => BRIDGE[role] === undefined)
 		expect(missing).toEqual([])
@@ -145,6 +146,7 @@ describe.each([...SCHOOLS, 'zuiddrecht'])('%s on a portal', (set) => {
 		expect(token(set, '--tilburg-navigation-background-color')).toBe(primary)
 	})
 
+	// @spec openspec/specs/brand-motif-on-portals/spec.md#scenario-the-school-logo-carries-the-name
 	it('shows its own logo in the header and a light one on the footer band', () => {
 		expect(token(set, '--conduction-logo-header-background-image')).toContain(
 			`img/logos/${set}.svg`,
@@ -182,6 +184,7 @@ describe.each([...SCHOOLS, 'zuiddrecht'])('%s on a portal', (set) => {
 })
 
 describe.each(SCHOOLS)('%s accent agrees with its own palette', (set) => {
+	// @spec openspec/specs/brand-motif-on-portals/spec.md#scenario-the-school-accents
 	it('declares the palette entries as the vocabulary values', () => {
 		for (const step of ['', '-light', '-text']) {
 			expect(token(set, `--nldesign-color-accent${step}`)).toBe(
@@ -192,6 +195,7 @@ describe.each(SCHOOLS)('%s accent agrees with its own palette', (set) => {
 })
 
 describe('the stripe and the motif', () => {
+	// @spec openspec/specs/brand-motif-on-portals/spec.md#scenario-a-school-motif-and-its-inverse
 	it('draws the motif image on the portal, and its inverse on a dark band', () => {
 		expect(token('wilgenboom', '--cn-brand-stripe-image')).toMatch(
 			/^url\("data:image\/svg\+xml,/,
@@ -208,6 +212,7 @@ describe('the stripe and the motif', () => {
 		)
 	})
 
+	// @spec openspec/specs/brand-motif-on-portals/spec.md#scenario-zuiddrecht-keeps-its-three-bands
 	it('keeps zuiddrecht at three bands: red, blue, red, 6 : 3 : 1, 5px, no image', () => {
 		expect(token('zuiddrecht', '--cn-brand-stripe-image')).toBeNull()
 		expect(
@@ -223,6 +228,7 @@ describe('the stripe and the motif', () => {
 		expect(token('zuiddrecht', '--cn-brand-stripe-height')).toBe('5px')
 	})
 
+	// @spec openspec/specs/brand-motif-on-portals/spec.md#scenario-a-set-without-a-stripe-draws-none
 	it('draws nothing for a set that declares no stripe', () => {
 		expect(token('vng', '--cn-brand-stripe-height')).toBeNull()
 		expect(token('vng', '--cn-brand-stripe-image')).toBeNull()
@@ -478,6 +484,7 @@ describe('the website type scale, controls and marks are vocabulary', () => {
 })
 
 describe('a set with a role layer of its own keeps it', () => {
+	// @spec openspec/specs/brand-motif-on-portals/spec.md#scenario-a-set-with-a-role-layer-keeps-it
 	it('example-basisschool still paints its primary button with its own value', () => {
 		const own = rootTokens(read('css/tokens/example-basisschool.css'))
 		const role = '--utrecht-button-primary-action-background-color'
@@ -485,6 +492,7 @@ describe('a set with a role layer of its own keeps it', () => {
 		expect(pageTokens('example-basisschool')[role]).toBe(own[role])
 	})
 
+	// @spec openspec/specs/brand-motif-on-portals/spec.md#scenario-a-set-without-an-accent
 	it('a set without an accent still marks the current item, in its primary', () => {
 		expect(token('vng', '--thematiq-accent-color')).toBe(
 			token('vng', '--nldesign-color-primary'),
@@ -585,6 +593,7 @@ describe('the four other example sets draw their buttons in their primary (token
 })
 
 describe('an info melding may be a tinted card without a line', () => {
+	// @spec openspec/specs/brand-motif-on-portals/spec.md#scenario-a-set-names-nothing
 	it('keeps the width every melding has when the set names nothing', () => {
 		expect(token('zuiddrecht', '--utrecht-alert-info-border-width')).toBe(
 			token('zuiddrecht', '--utrecht-alert-border-width'),
@@ -612,6 +621,8 @@ describe('an info melding may be a tinted card without a line', () => {
 })
 
 describe('the school sets follow their boards (school-sets-follow-their-boards)', () => {
+	// @spec openspec/specs/brand-motif-on-portals/spec.md#scenario-zuiddrecht-draws-a-yellow-strip-next-to-its-blue-notice
+	// @spec openspec/specs/brand-motif-on-portals/spec.md#scenario-a-set-that-names-none-draws-no-strip-colours
 	it('zuiddrecht draws a yellow attention strip next to its blue notice, and a set that names none draws no strip colours', () => {
 		expect(token('zuiddrecht', '--thematiq-attention-background-color')).toBe(
 			'#FFF4DE',
@@ -634,6 +645,7 @@ describe('the school sets follow their boards (school-sets-follow-their-boards)'
 		}
 	})
 
+	// @spec openspec/specs/brand-motif-on-portals/spec.md#scenario-wilgenbooms-let-op
 	it('three schools tint their notice strip; the academy draws none', () => {
 		expect(token('wilgenboom', '--thematiq-attention-background-color')).toBe(
 			'#FDF3D7',
@@ -652,6 +664,7 @@ describe('the school sets follow their boards (school-sets-follow-their-boards)'
 		)
 	})
 
+	// @spec openspec/specs/brand-motif-on-portals/spec.md#scenario-de-wilgenbooms-content-page
 	it('each school draws its page title, 17px text and a 21px lead (school-sets-type-scale)', () => {
 		for (const set of SCHOOLS) {
 			expect(token(set, '--utrecht-heading-1-font-size')).toBe(
@@ -665,6 +678,7 @@ describe('the school sets follow their boards (school-sets-follow-their-boards)'
 		}
 	})
 
+	// @spec openspec/specs/brand-motif-on-portals/spec.md#scenario-the-academys-course-days
 	it('only the academy writes the month of a date tile in capitals', () => {
 		expect(
 			token('warmtepompacademie', '--thematiq-date-month-text-transform'),
@@ -725,6 +739,7 @@ describe('the Zuiddrecht controls follow the Mijn Zuiddrecht boards', () => {
  * --utrecht-alert-error-background-color, found nothing, and drew white.
  */
 describe('a typed melding draws a ground and a line of its own', () => {
+	// @spec openspec/specs/brand-motif-on-portals/spec.md#scenario-zuiddrecht-draws-the-storing-strip-as-its-home-board-does
 	it('zuiddrecht draws the Storing strip as the Home board does, in the site ink', () => {
 		expect(token('zuiddrecht', '--utrecht-alert-error-background-color')).toBe(
 			'#FDECEC',
@@ -753,6 +768,7 @@ describe('a typed melding draws a ground and a line of its own', () => {
 		}
 	})
 
+	// @spec openspec/specs/brand-motif-on-portals/spec.md#scenario-a-set-with-a-badge-wash-takes-it
 	it('zuidwaard, which names no melding colours, takes its status badge wash', () => {
 		expect(token('zuidwaard', '--utrecht-alert-error-background-color')).toBe(
 			'#FCEDEC',
@@ -768,6 +784,7 @@ describe('a typed melding draws a ground and a line of its own', () => {
 		expect(token('zuidwaard', '--utrecht-heading-1-color')).toBe('#1B1C1D')
 	})
 
+	// @spec openspec/specs/brand-motif-on-portals/spec.md#scenario-a-set-with-neither-mixes-a-wash-from-its-status-colour
 	it('a set with neither mixes a wash and a line from its status colour on its ground', () => {
 		const ground = token('amsterdam', '--utrecht-alert-error-background-color')
 		expect(ground).toMatch(/^color-mix\( ?in srgb, #[0-9a-fA-F]{6} 12%, #/)

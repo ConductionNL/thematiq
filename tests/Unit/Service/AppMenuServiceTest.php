@@ -401,6 +401,7 @@ class AppMenuServiceTest extends TestCase {
 	 * @spec openspec/changes/frankendesk-app-menu/specs/frankendesk-token-set/spec.md#requirement-la-frankendesks-apps-menu-follows-board-appmenu
 	 *
 	 * @return void
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-sets-block-resolves-to-the-boards-texts
 	 */
 	public function testFrankendeskShipsTheBoardsMenu(): void {
 		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../token-sets.json'), true);
@@ -758,6 +759,7 @@ class AppMenuServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-classic-style-leaves-nextclouds-apps-menu-alone
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-a-person-on-the-classic-menu
 	 */
 	public function testTheClassicStyleLeavesTheMenuAlone(): void {
 		$this->configure(block: ['hint' => 'Hint']);
@@ -853,6 +855,7 @@ class AppMenuServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-the-contacts-menu-in-the-top-bar-switches-off-for-a-person-req-tqcm-001
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-the-stylesheet-comes-only-with-the-switch-off
 	 */
 	public function testTheContactsMenuStylesheetLoadsOnlyWhenSwitchedOff(): void {
 		$off = $this->contactsService(values: ['menu.showContactsMenu' => 'false']);

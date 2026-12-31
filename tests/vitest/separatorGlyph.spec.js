@@ -41,6 +41,7 @@ describe.each([
 	const main = faces.filter((face) => face['unicode-range'] === undefined)
 	const separator = faces.filter((face) => face['unicode-range'] === 'U+2E31')
 
+	// @spec openspec/specs/css-architecture/spec.md#scenario-decks-card-panel
 	it('gives every Fira face a separator face with the same weight and style', () => {
 		expect(main.length).toBeGreaterThan(0)
 		expect(

@@ -167,6 +167,7 @@ describe('workplace layout: the light top bar', () => {
 describe('workplace layout: the login watermark', () => {
 	const watermark = rulesOf('css/workplace-layout.css')[1].decls
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-a-set-without-a-watermark-draws-nothing
 	it('draws nothing for a set that names no image', () => {
 		expect(watermark['background-image']).toBe(
 			'var(--nldesign-login-watermark-image, none)',

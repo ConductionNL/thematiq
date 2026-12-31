@@ -37,6 +37,7 @@ describe('design system resolution', () => {
 		])
 	})
 
+	// @spec openspec/specs/css-architecture/spec.md#scenario-la-suite-design-system-resolves
 	it('loads the five lasuite stylesheets in order, then the lasuite token set', () => {
 		expect(tokenSet('lasuite').design_system).toBe('lasuite')
 		expect(bundle('lasuite').stylesheets).toEqual([

@@ -287,6 +287,7 @@ describe('admin.js: confirming the token-set apply dialog', () => {
 		)
 	})
 
+	// @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-current-value-is-from-custom-overridescss
 	it("shows the value the page resolves today in the current column, beside the new set's value", async () => {
 		// What custom-overrides.css puts on the page: the resolved value, not the set file's.
 		document.documentElement.style.setProperty(
@@ -310,6 +311,7 @@ describe('admin.js: confirming the token-set apply dialog', () => {
 		expect(applyDialog().querySelector('[role="alert"]')).toBeNull()
 	})
 
+	// @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-admin-applies-selected-changes
 	it('writes only the ticked values, merged over the saved overrides, and closes', async () => {
 		await openOnEpe()
 		const unticked = checkbox('--color-main-text')
@@ -331,6 +333,7 @@ describe('admin.js: confirming the token-set apply dialog', () => {
 		expect(applyDialog()).toBeNull()
 	})
 
+	// @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-apply-merges-with-existing-custom-overrides
 	it('keeps every saved override when it adds the ticked ones', async () => {
 		await openOnEpe()
 		await confirmApply()
@@ -340,6 +343,7 @@ describe('admin.js: confirming the token-set apply dialog', () => {
 		expect(merged['--color-primary-element']).toBe('#cc0000')
 	})
 
+	// @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-active-token-set-in-config-after-apply
 	it('makes the chosen set the active one after the overrides are written', async () => {
 		await openOnEpe()
 		await confirmApply()

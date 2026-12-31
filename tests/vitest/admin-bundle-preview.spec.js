@@ -165,6 +165,7 @@ describe('uploading a configuration bundle', () => {
 	/**
 	 * @spec openspec/specs/admin-settings/spec.md#successful-upload-refreshes-panel-state
 	 */
+	// @spec openspec/specs/config-portability/spec.md#scenario-the-panel-shows-what-an-upload-would-change
 	it('shows what the file would change, per section, before applying anything', async () => {
 		await load()
 		await upload()
@@ -199,6 +200,7 @@ describe('uploading a configuration bundle', () => {
 		expect(buttons().map((b) => b.textContent)).toEqual(['Cancel', 'Apply'])
 	})
 
+	// @spec openspec/specs/config-portability/spec.md#scenario-cancel-applies-nothing
 	it('applies nothing on Cancel and gives focus back to the upload button', async () => {
 		await load()
 		const uploadBtn = $('nldesign-config-bundle-upload-btn')
@@ -367,6 +369,7 @@ describe('uploading a configuration bundle', () => {
 	/**
 	 * @spec openspec/specs/admin-settings/spec.md#successful-upload-refreshes-panel-state
 	 */
+	// @spec openspec/specs/config-portability/spec.md#scenario-apply-imports-the-previewed-file-once
 	it('posts the previewed contents once on Apply and reloads as before', async () => {
 		await load()
 		await upload()
@@ -418,6 +421,7 @@ describe('uploading a configuration bundle', () => {
 		)
 	})
 
+	// @spec openspec/specs/config-portability/spec.md#scenario-a-bundle-that-changes-nothing-says-so
 	it('says so and offers only Close when nothing would change', async () => {
 		previewAnswer.body.changes = []
 		await load()
@@ -465,6 +469,7 @@ describe('uploading a configuration bundle', () => {
 		expect(result.classList.contains('nldesign-import-result--error')).toBe(true)
 	})
 
+	// @spec openspec/specs/config-portability/spec.md#scenario-an-invalid-file-is-refused-without-a-dialog
 	it('shows why an invalid file is refused, without a dialog', async () => {
 		previewAnswer = {
 			status: 400,

@@ -66,6 +66,7 @@ describe('the New menu groups', () => {
 		global.OCP = { InitialState: { loadState: (a, k, fallback) => fallback } }
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-a-line-between-the-files-and-the-appointment
 	it('draws a line where the group changes, and none at the top of a list', async () => {
 		await openMenu([
 			['New document', 'files'],

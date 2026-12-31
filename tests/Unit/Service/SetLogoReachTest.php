@@ -413,6 +413,7 @@ class SetLogoReachTest extends TestCase {
 	 * at another depth than the token file that names it.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-may-draw-a-login-watermark
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrecht-draws-its-grey-shield
 	 *
 	 * @return void
 	 */

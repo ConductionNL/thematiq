@@ -233,6 +233,7 @@ class SettingsControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-settings-page-switches-nextclouds-theme-in-line-with-the-set-req-tqfs-013
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-theme-as-code-disables-the-switch
 	 */
 	public function testCoreThemingFollowsIsLockedUnderASource(): void {
 		$this->assertNotContains(
@@ -247,6 +248,7 @@ class SettingsControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-updating-the-nextcloud-theme-once
 	 */
 	public function testApplyCoreThemingAppliesOnceWithoutFollowing(): void {
 		$active = $this->createMock(type: ActiveTokenSetService::class);

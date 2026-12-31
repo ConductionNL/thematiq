@@ -455,6 +455,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * A logged entry contains ts/actor/action/old/new/tokenSetVersion.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-token-set-change-is-recorded-with-old-and-new-values
 	 */
 	public function testEntryShape(): void {
 		$service = $this->makeService(time: 1700000000);
@@ -546,6 +547,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * An action outside the closed vocabulary is dropped with a warning.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-unknown-action-is-refused
 	 */
 	public function testUnknownActionIsDroppedWithWarning(): void {
 		$this->logger->expects($this->once())->method('warning');
@@ -561,6 +563,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * Three entries make three lines of audit.jsonl, each a JSON object, in write order.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-entries-are-appended-as-parseable-json-lines
 	 */
 	public function testEntriesAreAppendedAsParseableJsonLinesInWriteOrder(): void {
 		$service = $this->makeService();
@@ -601,6 +604,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * embedded verbatim.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-css-payloads-are-hashed-not-embedded
 	 */
 	public function testCssPayloadIsHashedNotEmbedded(): void {
 		$css = str_repeat('--nldesign-color-primary: #007bc7;', 200);
@@ -723,6 +727,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * overflowing entry lands in the rotated file.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-rotation-at-the-size-cap-keeps-one-generation
 	 */
 	public function testRotationAtSizeCapKeepsOneGeneration(): void {
 		$service = $this->makeService();
@@ -774,6 +779,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * getRecent() returns newest-first and respects the limit.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-recent-entries-for-the-panel-table
 	 */
 	public function testGetRecentOrderAndLimit(): void {
 		$service = $this->makeService();
@@ -793,6 +799,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * oldest first overall.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-full-export-includes-rotated-entries
 	 */
 	public function testExportAllIncludesRotatedGenerationFirst(): void {
 		$service = $this->makeService();
@@ -820,6 +827,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * log() never propagates it to the caller.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-audit-failure-never-breaks-the-audited-operation
 	 */
 	public function testAppdataFailureIsSwallowedAndWarned(): void {
 		$this->logger->expects($this->once())->method('warning');

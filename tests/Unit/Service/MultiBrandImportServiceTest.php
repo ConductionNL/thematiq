@@ -276,6 +276,7 @@ final class MultiBrandImportServiceTest extends TestCase {
 	 * Scenario: the administrator imports two of three brands; the source record lists them.
 	 *
 	 * @return void
+	 * @spec openspec/specs/multi-brand-token-sources/spec.md#scenario-the-administrator-imports-two-of-three-brands
 	 */
 	public function testSourceRecordListsBrands(): void {
 		$this->audit->expects($this->exactly(count: 2))->method('log')->with(
@@ -338,6 +339,7 @@ final class MultiBrandImportServiceTest extends TestCase {
 	 * A brand is stored with the converter's own stylesheet and theming.
 	 *
 	 * @return void
+	 * @spec openspec/specs/multi-brand-token-sources/spec.md#scenario-a-brand-set-works-like-any-custom-set
 	 */
 	public function testStoredBrandKeepsTheConvertedCssAndTheming(): void {
 		$result = $this->imports->import(
@@ -430,6 +432,7 @@ final class MultiBrandImportServiceTest extends TestCase {
 	 * Scenario: an update replaces every listed brand, reports a vanished one as missing and keeps it, and names a new one.
 	 *
 	 * @return void
+	 * @spec openspec/specs/multi-brand-token-sources/spec.md#scenario-the-administrator-updates-a-source-with-a-changed-primary-colour
 	 */
 	public function testUpdateReplacesEveryBrand(): void {
 		$this->imports->import(
@@ -480,6 +483,7 @@ final class MultiBrandImportServiceTest extends TestCase {
 	 * A brand gone from the source is kept and reported missing; a new one is named, not added.
 	 *
 	 * @return void
+	 * @spec openspec/specs/multi-brand-token-sources/spec.md#scenario-a-brand-that-disappeared-is-kept-and-reported
 	 */
 	public function testMissingBrandIsKept(): void {
 		$this->imports->import(

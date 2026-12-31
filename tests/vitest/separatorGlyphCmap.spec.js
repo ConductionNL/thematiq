@@ -90,6 +90,7 @@ describe.each([
 	const buf = fs.readFileSync(path.join(ROOT, file))
 	const tables = tablesOf(buf)
 
+	// @spec openspec/specs/css-architecture/spec.md#scenario-decks-card-panel
 	it("maps the word separator dot to a drawn glyph, not the missing-glyph box, so Deck's card panel shows a dot", () => {
 		expect(tables.cmap).toBeDefined()
 		const glyph = glyphFor(buf, tables.cmap.offset, SEPARATOR)

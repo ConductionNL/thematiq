@@ -90,6 +90,7 @@ class AdminDelegationTest extends TestCase {
 	 * @spec openspec/specs/platform-properties/spec.md#requirement-theming-can-be-delegated-through-cores-admin-delegation-req-tplat-008
 	 *
 	 * @return void
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-a-brand-manager-edits-the-theme
 	 */
 	public function testThePanelIsADelegatedSetting(): void {
 		$this->assertInstanceOf(expected: IDelegatedSettings::class, actual: $this->admin());

@@ -528,6 +528,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/menu-labels/spec.md#scenario-css-loading-order-relative-to-other-conditionals
 	 *
 	 * @return void
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-the-slogan-is-hidden
 	 */
 	public function testConditionalStylesheetsLoadedWhenEnabled(): void {
 		$this->configureAppValues(overrides: ['hide_slogan' => '1', 'show_menu_labels' => '1']);
@@ -1073,6 +1074,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/custom-css-freeform/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-freeform-css-wins-over-the-token-editor
 	 */
 	public function testCustomCssEmittedLastWhenEnabledAndPresent(): void {
 		$this->configureAppValues();
@@ -1102,6 +1104,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/custom-css-freeform/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-freeform-css-does-not-affect-the-preview-banner
 	 */
 	public function testCustomCssIsLinkedBeforeThePreviewBannerAssets(): void {
 		$this->configureAppValues();
@@ -1133,6 +1136,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/custom-css-freeform/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-feature-disabled-by-default-on-fresh-install
 	 */
 	public function testCustomCssNotEmittedWhenDisabled(): void {
 		$this->configureAppValues();
@@ -1602,6 +1606,13 @@ class CssInjectionServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/app-token-set-selection/spec.md
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-menu-la-frankendesk-apps-menu-follows-the-appmenu-board
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-brand-bar
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-widget-titles
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-tables
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-title-widget
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-launchpad-layout
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-bar-top-bar-ends-as-board-header-draws-it
 	 */
 	public function testASetWithoutElementOverridesLoadsNothingExtra(): void {
 		// Amsterdam ships no css/token-overrides/ file (Rijkshuisstijl does since it carries the lint).
@@ -2004,6 +2015,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-show-titles-in-the-top-bar-is-a-theming-choice-of-the-administrator-req-tqmt-005
 	 *
 	 * @return void
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-the-classic-menu-keeps-its-text-labels
 	 */
 	public function testMenuLabelsLoadWithTheClassicMenuStyleUnderTheWorkplaceHeader(): void {
 		$this->configureAppValues(overrides: ['token_set' => 'zuiddrecht', 'menu.topBarTitles' => 'true', 'menu.style' => '"classic"']);
@@ -2475,6 +2487,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/css-architecture/spec.md#requirement-the-theme-adds-no-script-to-an-ordinary-page
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-an-ordinary-page-under-a-theme
 	 */
 	public function testAnOrdinaryPageGetsStylesheetsAndHeadersOnly(): void {
 		$this->configureAppValues(overrides: ['token_set' => 'rijkshuisstijl']);

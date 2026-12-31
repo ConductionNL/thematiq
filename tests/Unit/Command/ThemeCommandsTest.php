@@ -297,6 +297,7 @@ class ThemeCommandsTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-nextcloud-theme-step-keeps-nextclouds-theme-in-line-with-the-set-req-tqfs-008
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-a-later-change-of-set-follows
 	 */
 	public function testAPlainSwitchFollowsInNextcloudWhenItFollows(): void {
 		$this->store['core_theming_follows_set'] = '1';

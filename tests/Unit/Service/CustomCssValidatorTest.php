@@ -228,6 +228,7 @@ class CustomCssValidatorTest extends TestCase {
 	 * rejects everything is not a fix.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-same-origin-and-data-urls-permitted
 	 */
 	public function testAcceptsMultipleDataUrisAndRelativePaths(): void {
 		$css = '.a { background: url(data:image/gif;base64,R0lGODlhAQABAAAAACw=); }' . "\n"
@@ -243,6 +244,7 @@ class CustomCssValidatorTest extends TestCase {
 	 * Legacy script-execution vectors are refused.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-script-execution-vectors-rejected
 	 */
 	public function testRejectsScriptExecutionVectors(): void {
 		$cases = [
@@ -277,6 +279,7 @@ class CustomCssValidatorTest extends TestCase {
 	 * @spec openspec/specs/custom-css-freeform/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-markup-breakout-strings-rejected
 	 */
 	public function testEachMarkupBreakoutStringIsRefusedWithItsReason(): void {
 		foreach (['</style>', '</STYLE>', '</ style>', '<script>', '<SCRIPT src=x>', '< script>'] as $breakout) {
@@ -308,6 +311,7 @@ class CustomCssValidatorTest extends TestCase {
 	 * A custom property off the reserved list is accepted, at :root and in use.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-non-reserved-custom-properties-are-permitted
 	 */
 	public function testAcceptsANonReservedCustomProperty(): void {
 		$css = ':root { --my-brand-accent: #123456; } .x { color: var(--my-brand-accent); }';
@@ -351,6 +355,7 @@ class CustomCssValidatorTest extends TestCase {
 	 * A reserved variable is caught under ANY selector, not just :root.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-reserved-variable-declared-on-an-arbitrary-selector-is-also-rejected
 	 */
 	public function testRejectsReservedVariableOutsideRoot(): void {
 		$this->assertNotEmpty(

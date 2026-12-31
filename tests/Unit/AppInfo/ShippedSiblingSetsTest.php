@@ -124,6 +124,7 @@ class ShippedSiblingSetsTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec openspec/specs/token-sets/spec.md#scenario-cunningham-blue-base-set-manifest-entry-optional-sibling
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-cunningham-blue-base-design-system-resolves
 	 */
 	public function testTheCunninghamEntryPinsTheBlueBaseAndHasNoLogo(): void {
 		$entry = $this->entry(id: 'cunningham');

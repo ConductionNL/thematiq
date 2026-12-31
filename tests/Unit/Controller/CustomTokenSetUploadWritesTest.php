@@ -366,6 +366,7 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-a-comment-marker-in-a-value-never-reaches-the-served-file
 	 */
 	public function testACommentMarkerInAValueNeverReachesTheServedFile(): void {
 		$response = $this->upload(
@@ -582,6 +583,9 @@ class CustomTokenSetUploadWritesTest extends TestCase {
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-a-hand-authored-upload-is-backfilled
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-a-declared-value-is-never-overwritten-by-a-fallback
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-the-backfill-is-inspectable
 	 */
 	public function testAHandAuthoredUploadIsStoredBackfilledButNeverOverwritten(): void {
 		$response = $this->upload(

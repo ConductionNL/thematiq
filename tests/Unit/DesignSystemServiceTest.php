@@ -198,6 +198,7 @@ class DesignSystemServiceTest extends TestCase {
 	 * An active French (`lasuite`) theme resolves the DSFR pack.
 	 *
 	 * @return void
+	 * @spec openspec/specs/icon-packs/spec.md#scenario-active-french-theme-resolves-the-dsfr-pack
 	 */
 	public function testResolveActiveIconPacksLasuiteDefault(): void {
 		$this->assertSame(expected: ['dsfr'], actual: $this->service()->resolveActiveIconPacks('lasuite'));
@@ -207,6 +208,7 @@ class DesignSystemServiceTest extends TestCase {
 	 * An active Dutch (`nldesign`) theme resolves the ordered Dutch packs.
 	 *
 	 * @return void
+	 * @spec openspec/specs/icon-packs/spec.md#scenario-active-dutch-theme-resolves-the-dutch-packs
 	 */
 	public function testResolveActiveIconPacksNldesignDefault(): void {
 		$this->assertSame(expected: ['rvo', 'open-gemeenten', 'den-haag'], actual: $this->service()->resolveActiveIconPacks('rijkshuisstijl'));
@@ -232,6 +234,7 @@ class DesignSystemServiceTest extends TestCase {
 	 * A `none` (stock) design system resolves to no pack.
 	 *
 	 * @return void
+	 * @spec openspec/specs/icon-packs/spec.md#scenario-unknown-or-pack-less-theme-resolves-to-no-pack
 	 */
 	public function testResolveActiveIconPacksNoneDesignSystemReturnsEmpty(): void {
 		$this->assertSame(expected: [], actual: $this->service()->resolveActiveIconPacks('nextcloud'));
@@ -260,6 +263,7 @@ class DesignSystemServiceTest extends TestCase {
 	 * token set's design system.
 	 *
 	 * @return void
+	 * @spec openspec/specs/icon-packs/spec.md#scenario-admin-override-wins-over-the-design-system-default
 	 */
 	public function testResolveActiveIconPacksAdminOverrideWins(): void {
 		$this->assertSame(expected: ['dsfr'], actual: $this->service(override: 'dsfr')->resolveActiveIconPacks('rijkshuisstijl'));

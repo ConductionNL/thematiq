@@ -376,6 +376,7 @@ describe('admin.js typed token values', () => {
 			expect(line.querySelector('[data-dark-token]')).toBeNull()
 		})
 
+		// @spec openspec/specs/admin-settings/spec.md#scenario-the-dark-line-resets-on-its-own
 		it('resets the dark line on its own, back to the derived value', async () => {
 			await mount({
 				overrides: { [HOVER]: '#f0f1f3' },

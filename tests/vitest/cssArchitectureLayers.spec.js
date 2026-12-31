@@ -62,6 +62,7 @@ describe('Layer 1 -- font declarations', () => {
 	const fira = fontFaces().filter((face) => face.family === 'Fira Sans')
 	const webFaces = fira.filter((face) => /woff2/.test(face.src))
 
+	// @spec openspec/specs/css-architecture/spec.md#scenario-fira-sans-font-faces-registered
 	it('registers Fira Sans at 400 and 700, upright and italic', () => {
 		for (const weight of ['400', '700']) {
 			for (const style of ['normal', 'italic']) {
@@ -130,6 +131,7 @@ describe('Layer 1 -- font declarations', () => {
 describe('Layer 2 -- default token definitions', () => {
 	const tokens = defaults()
 
+	// @spec openspec/specs/css-architecture/spec.md#scenario-brand-color-tokens-defined
 	it('defines the Rijkshuisstijl brand colours', () => {
 		expect(tokens['--nldesign-color-primary']).toBe('#154273')
 		expect(tokens['--nldesign-color-primary-text']).toBe('#ffffff')
@@ -138,6 +140,7 @@ describe('Layer 2 -- default token definitions', () => {
 		expect(tokens['--nldesign-color-primary-light-hover']).toBe('#d4e4f2')
 	})
 
+	// @spec openspec/specs/css-architecture/spec.md#scenario-status-color-tokens-defined
 	it('defines the four status colours, each with an -rgb variant that matches it', () => {
 		const status = {
 			error: '#d52b1e',
@@ -151,6 +154,7 @@ describe('Layer 2 -- default token definitions', () => {
 		}
 	})
 
+	// @spec openspec/specs/css-architecture/spec.md#scenario-all-token-categories-defined
 	it('covers every token category the spec lists', () => {
 		const names = Object.keys(tokens)
 		const categories = [
@@ -174,6 +178,7 @@ describe('Layer 2 -- default token definitions', () => {
 		}
 	})
 
+	// @spec openspec/specs/css-architecture/spec.md#scenario-component-tokens-defined
 	it('defines the component tokens the spec lists', () => {
 		const names = Object.keys(tokens)
 		for (const component of [
@@ -247,6 +252,7 @@ describe('Requirement: Layer 6 -- Nextcloud variable overrides', () => {
 })
 
 describe('Requirement: Layer 4 -- Utrecht bridge', () => {
+	// @spec openspec/specs/css-architecture/spec.md#scenario-no-circular-references
 	it('Scenario: No circular references, no fallback in the bridge names the variable it is declaring', () => {
 		const bridge = declarations(readSystem('utrecht-bridge.css'))
 		const selfReferences = [...bridge.matchAll(/(--[\w-]+)\s*:\s*[^;]*var\(\s*(--[\w-]+)\s*,\s*[^;]*var\(\s*(--[\w-]+)/g)]

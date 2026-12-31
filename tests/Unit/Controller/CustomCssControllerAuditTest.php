@@ -163,6 +163,8 @@ class CustomCssControllerAuditTest extends TestCase {
 	 * delegated admin of the theming section also holds.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-unauthenticated-or-non-admin-request-is-rejected
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-delegated-admin-can-reach-the-endpoint
 	 */
 	public function testEveryEndpointIsAdminOnly(): void {
 		foreach (['getCustomCss', 'setCustomCss'] as $method) {
@@ -178,6 +180,7 @@ class CustomCssControllerAuditTest extends TestCase {
 	 * The editor loads the stored CSS and the enabled state.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-read-current-custom-css
 	 */
 	public function testReadReturnsTheStoredCssAndState(): void {
 		$this->customCssService->method('read')->willReturn('.a { color: red; }');
@@ -214,6 +217,10 @@ class CustomCssControllerAuditTest extends TestCase {
 	 * The exact audit contexts and responses of a write, with and without the enable flag, and of a rejection.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-successful-save-is-audit-logged
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-enabling-or-disabling-the-feature-is-audit-logged
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-write-new-custom-css
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-validation-failure-returns-a-structured-error-nothing-is-written
 	 */
 	public function testTheAuditContextsAndResponses(): void {
 		$calls = [];
