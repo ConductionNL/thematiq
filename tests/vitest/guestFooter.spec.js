@@ -30,6 +30,7 @@ describe('guest footer', () => {
 		document.body.innerHTML = ''
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-the-403-page-in-conduction-new
 	it('swaps the dash between the name and the slogan for a middle dot', async () => {
 		footer(
 			'<a href="https://conduction.nl" class="entity-name">Conduction</a> – Demo-omgeving, alle gegevens zijn verzonnen',

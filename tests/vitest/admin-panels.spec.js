@@ -292,6 +292,7 @@ describe('panels of the Theming page', () => {
 	})
 
 	// @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-is-drawn-as-tqtheming-req-aset-101
+	// @spec openspec/specs/admin-settings/spec.md#scenario-a-panels-lead-line-sits-in-the-row-under-the-strip
 	it("writes the panel's lead line, its pills first, in the row under the strip, not under the breadcrumb", async () => {
 		const pill = (cls, text) => {
 			const el = document.createElement('span')
@@ -415,6 +416,7 @@ describe('panels of the Theming page', () => {
 		expect(save.disabled).toBe(true)
 	})
 
+	// @spec openspec/specs/admin-settings/spec.md#scenario-leaving-unsaved-sets-the-choices-back
 	it('sets an unsaved choice back when the panel closes', async () => {
 		await load()
 		await hashTo('#layout')

@@ -209,6 +209,8 @@ class SettingsControllerThemingSyncTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md#scenario-values-built-from-buildthemingsnapshot
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-retrieve-current-theming-values
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-retrieve-theming-values
 	 */
 	public function testThemingValuesCarryCurrentDefaultAndSyncedState(): void {
 		$this->appConfig['theming|primary_color'] = '#154273';
@@ -269,6 +271,8 @@ class SettingsControllerThemingSyncTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md#scenario-failed-validation-prevents-all-changes
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-invalid-hex-color-rejected
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-color-validation-failure-stops-all-processing
 	 */
 	public function testAnInvalidColourIsRefusedBeforeAnythingIsApplied(): void {
 		$this->withParams(params: ['primary_color' => 'not-a-colour']);
@@ -292,6 +296,8 @@ class SettingsControllerThemingSyncTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md#scenario-colors-validated-before-images
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-path-traversal-rejected
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-image-validation-failure-stops-image-processing
 	 */
 	public function testAnInvalidImagePathIsRefusedBeforeAnythingIsApplied(): void {
 		$this->withParams(params: ['logo' => '../../etc/passwd']);
@@ -315,6 +321,7 @@ class SettingsControllerThemingSyncTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-successful-theming-update
 	 */
 	public function testASuccessfulApplyRecordsTheSyncedImageAndCountsIt(): void {
 		$this->withParams(params: ['primary_color' => '#154273', 'logo' => 'img/logos/rijkshuisstijl.svg']);
@@ -427,6 +434,7 @@ class SettingsControllerThemingSyncTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-reset-undoes-a-synced-logo
 	 */
 	public function testResetUndoesTheSyncAndForgetsTheSyncedImages(): void {
 		$this->appConfig['thematiq|synced_logo'] = 'img/logos/rijkshuisstijl.svg';

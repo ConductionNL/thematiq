@@ -313,6 +313,7 @@ class AdminInitialStateTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec openspec/specs/admin-settings/spec.md#scenario-the-instrument-describes-the-set-on-the-page
+	 * @spec openspec/specs/theme-preview/spec.md#scenario-the-instrument-follows-the-preview
 	 */
 	public function testThePlaygroundDescribesThePreviewedSet(): void {
 		$captured = [];

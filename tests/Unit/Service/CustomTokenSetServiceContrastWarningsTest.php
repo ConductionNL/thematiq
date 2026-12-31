@@ -140,6 +140,7 @@ class CustomTokenSetServiceContrastWarningsTest extends TestCase {
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-low-contrast-upload-succeeds-with-a-warning
 	 */
 	public function testALowContrastUploadSucceedsWithAWarningNamingTheRatioAndTheThreshold(): void {
 		$result = $this->service->store(
@@ -170,6 +171,7 @@ class CustomTokenSetServiceContrastWarningsTest extends TestCase {
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-compliant-upload-produces-no-warnings
 	 */
 	public function testACompliantUploadHasNoWarnings(): void {
 		$result = $this->service->store(

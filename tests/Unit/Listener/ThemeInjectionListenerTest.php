@@ -391,6 +391,7 @@ class ThemeInjectionListenerTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-draws-the-login-card-of-the-board
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-only-the-login-page-asks-for-the-copy
 	 */
 	#[DataProvider('loginCopyProvider')]
 	public function testTheLoginCopyRunsOnAThemedLoginPageOnly(bool $themed, bool $login, int $expected): void {
@@ -451,6 +452,7 @@ class ThemeInjectionListenerTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-draws-the-not-found-page-of-the-board
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-only-nextclouds-own-404-page-asks-for-the-copy
 	 */
 	#[DataProvider('notFoundProvider')]
 	public function testTheNotFoundCopyRunsOnTheCore404Only(string $app, string $template, bool $themed, int $expected): void {

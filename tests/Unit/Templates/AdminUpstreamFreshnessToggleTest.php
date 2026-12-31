@@ -35,6 +35,7 @@ class AdminUpstreamFreshnessToggleTest extends TestCase {
 	 * The toggle ships unchecked, so nothing is requested until an administrator enables it.
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-admin-enables-the-check-knowingly
 	 */
 	public function testTheToggleShipsUncheckedAndTiedToItsHint(): void {
 		$found = preg_match('/<input type="checkbox" id="nldesign-upstream-freshness-toggle"[^>]*>/', $this->template(), $match);

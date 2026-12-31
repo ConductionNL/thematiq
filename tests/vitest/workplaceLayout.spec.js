@@ -532,6 +532,7 @@ describe('workplace layout: the login page and the guest pages', () => {
 	// @spec openspec/specs/workplace-layout/spec.md
 	const rules = rulesOf('css/workplace-login.css')
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-the-403-page
 	it("hides every guest page's big icon, so no empty white box sits above the title", () => {
 		const [icon] = withSelector(rules, '.body-login-container > .icon-big')
 		expect(icon.decls.display).toBe('none !important')
@@ -545,6 +546,7 @@ describe('workplace layout: the login page and the guest pages', () => {
 		)
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-the-logo-moves-above-the-card
 	it("shows Nextcloud's own guest logo above the card, 56px high, with the set's logo in it", () => {
 		const [logo] = withSelector(rules, '#header.header-guest .logo')
 		expect(logo.decls.display).toBe('block !important')
@@ -598,6 +600,7 @@ describe('workplace layout: the login page and the guest pages', () => {
 		)
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-the-card-is-a-workplace-card
 	it('draws the card 420px wide with a hairline, the container radius and the card shadow colour', () => {
 		const [card] = rules.filter(
 			(rule) =>
@@ -626,6 +629,7 @@ describe('workplace layout: the login page and the guest pages', () => {
 		expect(input.decls['border-width']).toBe('1px !important')
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-the-label-reads-on-the-button
 	it('paints the guest action button label with the login button label colour', () => {
 		// The NL Design link rule `a:not(#header a)…` scores (1,2,4); these
 		// selectors must outrank it or the label stays link-blue on blue.
@@ -689,6 +693,7 @@ describe('workplace layout: the top bar', () => {
 		expect(body.decls['--header-height']).toBe('68px')
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-the-bar-the-grid-button-and-the-search-field
 	it('draws the app grid button as a 40px square on the workspace colour', () => {
 		const [waffle] = withSelector(rules, '.app-menu__waffle')
 		expect(waffle.decls['--button-size']).toBe('40px')
@@ -933,6 +938,7 @@ describe("workplace layout: every app's standard structures", () => {
 		expect(bad).toEqual([])
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-dossiq-takes-the-shared-rows
 	it('draws 34px navigation rows and the 20px sidebar title, and leaves the legacy navigation alone', () => {
 		const row = leaf(
 			/#content-vue\) #app-navigation-vue :is\(\.app-navigation-entry, \.app-navigation-entry-link\)$/,
@@ -955,6 +961,7 @@ describe("workplace layout: every app's standard structures", () => {
 		})
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-contacts-list-rows
 	it('draws list rows as one column with a hairline, the selected row in the light tint with a 3px primary edge', () => {
 		const row = leaf(/#content-vue\) \.list-item$/)
 		expect(row).toBeDefined()
@@ -983,6 +990,7 @@ describe("workplace layout: every app's standard structures", () => {
 		)
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-a-help-link-in-settings-keeps-its-underline
 	it('takes the underline off rows only, so a link in running text keeps it', () => {
 		const off = []
 		for (const rule of rules) {
@@ -1024,6 +1032,7 @@ describe("workplace layout: every app's standard structures", () => {
 		expect(pointer.toString()).toMatch(/outline: none !important/)
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-an-app-that-declares-nothing-never-folds
 	it('carries the rail once: one registered property, folded rules under its style query, switched on only for an app that declares the fold', () => {
 		const properties = []
 		section.walkAtRules('property', (at) => properties.push(at.params))

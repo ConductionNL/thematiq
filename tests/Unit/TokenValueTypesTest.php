@@ -196,6 +196,7 @@ class TokenValueTypesTest extends TestCase {
 	 * Scenario: an administrator slows down quick animations. Both names are written.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-editor-ui/spec.md#scenario-an-administrator-slows-down-quick-animations
 	 */
 	public function testMotionOverrideWritesBothNames(): void {
 		[$status] = $this->post(params: ['overrides' => ['--animation-quick' => '150ms']]);
@@ -263,6 +264,7 @@ class TokenValueTypesTest extends TestCase {
 	 * and it reads back apart from a derived one.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-editor-ui/spec.md#scenario-an-administrator-gives-the-primary-colour-its-own-dark-value
 	 */
 	public function testOwnDarkValueIsWrittenAndReadBack(): void {
 		[$status] = $this->post(params: ['overrides' => ['--color-primary' => '#154273', '--color-primary-element' => '#154273'], 'darkOverrides' => ['--color-primary' => '#5b9bd5']]);
@@ -277,6 +279,7 @@ class TokenValueTypesTest extends TestCase {
 	 * Scenario: an empty dark value is derived; it is not reported as the administrator's own.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-editor-ui/spec.md#scenario-an-empty-dark-value-is-derived-and-shown
 	 */
 	public function testEmptyDarkValueIsDerived(): void {
 		$this->post(params: ['overrides' => ['--color-primary' => '#154273']]);
@@ -308,6 +311,7 @@ class TokenValueTypesTest extends TestCase {
 	 * Scenario: a translucent primary is synced as its blend over the background; an opaque one unchanged.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-a-translucent-primary-colour-is-synced-as-its-blend
 	 */
 	public function testTranslucentPrimaryIsBlendedForCore(): void {
 		$stored = [];

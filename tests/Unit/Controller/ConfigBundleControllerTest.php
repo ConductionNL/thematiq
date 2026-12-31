@@ -310,6 +310,7 @@ class ConfigBundleControllerTest extends TestCase {
 	 * exactly one audit entry carrying those sections.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-reserved-cross-change-actions
 	 */
 	public function testImportSuccessReturns200AndLogsOneAuditEntry(): void {
 		$this->request->method('getUploadedFile')->willReturn(

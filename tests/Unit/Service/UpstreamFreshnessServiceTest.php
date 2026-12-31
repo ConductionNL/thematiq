@@ -100,6 +100,8 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	 * (a) Disabled ⇒ runCheck() performs zero HTTP calls.
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-default-is-off-with-no-egress
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-admin-enables-the-check-knowingly
 	 */
 	public function testDisabledPerformsZeroHttpCalls(): void {
 		$clientService = $this->createMock(type: IClientService::class);
@@ -117,6 +119,7 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	 * (b) 304 ⇒ only upstream_checked_at updated, no notices.
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-steady-state-is-one-cheap-request
 	 */
 	public function test304OnlyUpdatesCheckedAtAndProducesNoNotices(): void {
 		$response = $this->createMock(type: IResponse::class);
@@ -205,6 +208,7 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	 * its recorded upstreamVersion, none for the untouched set.
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-upstream-change-produces-a-per-set-notice
 	 */
 	public function test200WithNewShaAndSuccessfulCompareProducesPerSetNotice(): void {
 		$oldSha = str_repeat('a', 40);
@@ -356,6 +360,7 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	 * logged.
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-unreachable-upstream-is-a-non-event
 	 */
 	public function testFreshnessRequestThrowLeavesPriorNoticesUntouched(): void {
 		$this->configStore['upstream_updates'] = json_encode(
@@ -396,6 +401,7 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	 * creating a notice or updating the stored ETag.
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-malformed-upstream-response-is-discarded
 	 */
 	public function testMalformedHeadShaBodyIsDiscarded(): void {
 		$response = $this->createMock(type: IResponse::class);
@@ -423,6 +429,7 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	 * compare request is never made (only the freshness GET runs).
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-upstream-change-produces-a-per-set-notice
 	 */
 	public function testSetsWithoutUpstreamRefAndCustomSetsAreExcluded(): void {
 		$newSha = str_repeat('d', 40);
@@ -455,6 +462,7 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	 * detection carrying a newer version for the same set re-surfaces it.
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-dismissal-is-per-version-and-re-surfaces-on-newer-updates
 	 */
 	public function testDismissalHidesNoticeUntilNewerVersionDetected(): void {
 		$this->configStore['upstream_updates'] = json_encode(
@@ -517,6 +525,7 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	 * stale, attributable sets.
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-request-cap-holds-even-on-change
 	 */
 	public function testNeverMoreThanTwoRequestsPerRun(): void {
 		$oldSha = str_repeat('e', 40);
@@ -565,6 +574,7 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	 * The compare request names the base and head; a compare that matches no set, or answers other than 200, stores the generic notice.
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-request-cap-holds-even-on-change
 	 */
 	public function testACompareThatMatchesNothingOrFailsStoresTheGenericNotice(): void {
 		$oldSha = str_repeat('a', 40);

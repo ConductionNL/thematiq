@@ -39,6 +39,7 @@ class LoginAsideWatermarkSheetTest extends TestCase {
 
 	/**
 	 * A set that names a mark for the panel gets it as the watermark image, after the set's own shipped emblem.
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-theming-logo-as-the-watermark
 	 *
 	 * @return void
 	 */

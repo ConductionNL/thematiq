@@ -86,6 +86,7 @@ class TokenSetVocabularyTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec openspec/specs/zuiddrecht-token-set/spec.md#scenario-the-vocabulary-audit-passes
+	 * @spec openspec/specs/school-token-sets/spec.md#scenario-the-vocabulary-audit-passes
 	 */
 	public function testEveryShippedSetIsCompleteOrAllowListed(): void {
 		$allowlist = $this->allowlist();
@@ -139,6 +140,7 @@ class TokenSetVocabularyTest extends TestCase {
 	 * @spec openspec/specs/token-sets/spec.md#requirement-the-known-incomplete-allow-list-is-empty
 	 *
 	 * @return void
+	 * @spec openspec/specs/school-token-sets/spec.md#scenario-the-vocabulary-audit-passes
 	 */
 	public function testAllowlistIsEmpty(): void {
 		$this->assertSame(

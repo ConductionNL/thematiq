@@ -54,6 +54,7 @@ describe('getPreviewColors', () => {
 	/**
 	 * @spec openspec/specs/admin-settings/spec.md#preview-reflects-rijkshuisstijl-defaults-for-unknown-sets
 	 */
+	// @spec openspec/specs/admin-settings/spec.md#scenario-preview-reflects-rijkshuisstijl-defaults-for-unknown-sets
 	it('falls back to a neutral dark when there is no theming metadata', () => {
 		expect(getPreviewColors(null)).toEqual({
 			primary: '#333333',

@@ -243,6 +243,7 @@ class PlaygroundStateServiceTest extends TestCase {
 	 * two keys are separate.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-preview/spec.md#scenario-the-instrument-follows-the-preview
 	 */
 	public function testTheExportBaseIsWhatTheSetDeclares(): void {
 		$previewValues = $this->createMock(type: TokenSetPreviewService::class);
@@ -317,6 +318,7 @@ class PlaygroundStateServiceTest extends TestCase {
 	 * WEARING — a session preview changes it, and an export is named after it.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-preview/spec.md#scenario-the-instrument-follows-the-preview
 	 */
 	public function testItPublishesTheSetItWasAskedFor(): void {
 		$state = $this->build()->getInitialState(tokenSetId: 'openwoo');

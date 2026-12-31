@@ -49,6 +49,7 @@ describe('a named page may mark no pinned app current', () => {
 		expect(body).toMatch(/--thematiq-pin-current-on-named-page: none;/)
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-another-set-named-page-may-mark-no-pinned-app-current
 	it('no other sheet sets it, so zuiddrecht keeps the open app current', () => {
 		const setters = sheets('css').filter((file) => SETTER.test(read(file)))
 		expect(setters).toEqual(['css/token-overrides/kvk.css'])

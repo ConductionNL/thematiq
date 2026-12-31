@@ -127,6 +127,8 @@ describe('the workplace app layer script', () => {
 	})
 
 	// @spec openspec/specs/workplace-app-sheets/spec.md#scenario-the-keyboard-brings-the-focus-ring-back
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-files-gets-the-input-mode
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-files-asks-nothing-of-deck
 	it('marks pointer use on a Files page and asks nothing of Deck there', async () => {
 		global.fetch = vi.fn()
 		window.history.replaceState({}, '', '/apps/deck/board/2')
@@ -1019,6 +1021,7 @@ describe('the app sheets hold no shared rule', () => {
 			})
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-deck-declares-the-fold
 	it('Deck declares the fold while its sidebar is open and sets no rail itself', () => {
 		const declared = []
 		const sheet = postcss.parse(read('css/workplace-apps/deck.css'))

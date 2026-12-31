@@ -164,6 +164,9 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-invalid-hex-color-rejected
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-valid-6-digit-hex-color-accepted
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-valid-3-digit-hex-color-accepted
 	 */
 	#[DataProvider('hexColorProvider')]
 	public function testIsValidHexColor(string $color, bool $expected): void {
@@ -196,6 +199,7 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-empty-color-field-skipped
 	 */
 	public function testValidateColorsAcceptsAbsentAndEmptyValues(): void {
 		$this->assertNull(actual: $this->service->validateColors(params: []));
@@ -212,6 +216,7 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-invalid-color-rejected-with-descriptive-error
 	 */
 	public function testValidateColorsNamesTheOffendingKey(): void {
 		$error = $this->service->validateColors(params: ['background_color' => 'not-a-colour']);
@@ -274,6 +279,9 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-path-traversal-rejected
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-path-traversal-via-dot-dot-prevented
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-absolute-path-rejected
 	 */
 	#[DataProvider('traversalPathProvider')]
 	public function testValidateImagePathsRefusesTraversal(string $key, string $path): void {
@@ -304,6 +312,7 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-path-outside-allowed-directories-rejected
 	 */
 	public function testValidateImagePathsRefusesDirectoriesOutsideTheAllowedTwo(): void {
 		$error = $this->service->validateImagePaths(params: ['logo' => 'css/tokens/utrecht.css']);
@@ -320,6 +329,7 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-non-existent-image-rejected
 	 */
 	public function testValidateImagePathsRefusesAMissingFile(): void {
 		$error = $this->service->validateImagePaths(params: ['logo' => 'img/logos/absent.svg']);
@@ -335,6 +345,7 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-valid-logo-path-accepted
 	 */
 	public function testValidateImagePathsAcceptsAnExistingFile(): void {
 		$this->assertNull(actual: $this->service->validateImagePaths(params: ['logo' => 'img/logos/present.svg']));
@@ -374,6 +385,7 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-primary-color-applied
 	 */
 	public function testApplyColorsWritesOnlyWhatWasGiven(): void {
 		$written = [];
@@ -454,6 +466,8 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-update-colors-only
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-multiple-colors-applied-simultaneously
 	 */
 	public function testBothColoursInOneRequestAreWrittenAndReported(): void {
 		$written = [];
@@ -579,6 +593,7 @@ class ThemingServiceTest extends TestCase {
 	 * stored file paired with its mime.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-logo-image-applied
 	 */
 	public function testApplyImagesSyncsTheNavigationBarLogoAndFavicon(): void {
 		$this->imageManager->method('updateImage')->willReturn('image/svg+xml');
@@ -628,6 +643,7 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-update-logo
 	 */
 	public function testApplyImagesPairsTheStoredFileWithItsMime(): void {
 		$this->imageManager->expects($this->once())
@@ -656,6 +672,8 @@ class ThemingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec openspec/specs/platform-properties/spec.md#scenario-a-set-with-a-background-is-synced
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-update-background-image
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-background-color-with-a-background-image-in-the-same-request
 	 */
 	public function testABackgroundImageWritesItsOwnMimeAfterTheColourLeftItAlone(): void {
 		file_put_contents($this->appDir . '/img/backgrounds/present.jpg', 'jpeg');
@@ -687,6 +705,7 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/platform-properties/spec.md#requirement-the-favicon-is-a-core-image-slot-the-theming-sync-may-fill-req-tplat-003
 	 *
 	 * @return void
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-a-favicon-core-cannot-take-is-left-out
 	 */
 	public function testApplyImagesLeavesOutAnImageCoreRefuses(): void {
 		$this->imageManager->method('updateImage')->willReturnCallback(
@@ -819,6 +838,7 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-dark-logo-is-not-synced-to-nextcloud-core-theming
 	 */
 	public function testApplyImagesIgnoresTheDarkLogo(): void {
 		$this->imageManager->expects($this->never())->method('updateImage');
@@ -889,6 +909,7 @@ class ThemingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec openspec/specs/platform-properties/spec.md#scenario-an-administrator-resets-to-stock-nextcloud
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-reset-undoes-a-synced-logo
 	 */
 	public function testResetToDefaultsUndoesEverySyncedSetting(): void {
 		$undone = [];
@@ -915,6 +936,7 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-reset-is-idempotent
 	 */
 	public function testResetIsIdempotent(): void {
 		$calls = 0;
@@ -956,6 +978,7 @@ class ThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync/spec.md#scenario-imagemanager-accessible-via-getter
 	 */
 	public function testGetImageManagerReturnsTheInjectedInstance(): void {
 		$this->assertSame(expected: $this->imageManager, actual: $this->service->getImageManager());

@@ -153,8 +153,10 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * Zuiddrecht carries both defaults, and wears them with nothing stored.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-layout-defaults
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrecht-wears-the-light-layout
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrecht-wears-the-light-layout
 	 */
 	public function testZuiddrechtWearsTheLightLayoutAndTheStripe(): void {
 		$this->assertSame(expected: '', actual: $this->service->workplaceLayoutSetting());
@@ -192,8 +194,10 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * block has to be named here on purpose.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-layout-defaults
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-every-other-shipped-set-stays-as-it-was
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-every-other-shipped-set-stays-as-it-was
 	 */
 	public function testEveryOtherShippedSetKeepsTheDefaultLayout(): void {
 		$changed = [];
@@ -491,6 +495,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * Nextcloud's own top bar.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-newer-layout-defaults
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-every-other-shipped-set-stays-as-it-was-token-set-may-carry-the-newer-layout-defaults
 	 *
 	 * @return void
 	 */
@@ -616,8 +621,10 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * its `none` fallback.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-page-watermark-is-not-hidden-by-a-ground-inside-the-content-panel
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-page-watermark-off
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-page-watermark-off
 	 */
 	public function testAnAdministratorSwitchesTheKvkPageWatermarkOff(): void {
 		$this->assertContains(needle: 'page-watermark', haystack: $this->service->stylesheets(tokenSet: 'kvk'));
@@ -773,6 +780,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * The administrator's choice always wins, in both directions.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-layout-defaults
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-administrator-switches-it-off
 	 *
 	 * @return void
 	 */
@@ -847,8 +855,10 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * nothing, since the bar it places is the light one.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-header-style-is-a-layout-option
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-workplace-bar-needs-the-light-layout
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-workplace-bar-needs-the-light-layout
 	 */
 	public function testTheWorkplaceHeaderNeedsTheLightLayout(): void {
 		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'header_style', value: 'workplace'));
@@ -871,8 +881,10 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * the setting reads empty so the set's own value applies.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-header-style-is-a-layout-option
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrecht-wears-the-workplace-bar
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrecht-wears-the-workplace-bar
 	 */
 	public function testZuiddrechtWearsTheWorkplaceBarWithNothingStored(): void {
 		$this->assertSame(expected: [], actual: $this->stored);
@@ -893,8 +905,10 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * watermark (the Europe open source illustration on the ground) loads last.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-header-style-is-a-layout-option
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-la-frankendesk-names-the-rail
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-la-frankendesk-names-the-rail
 	 */
 	public function testLaFrankendeskWearsTheHairlineBar(): void {
 		$resolved = $this->service->resolved(tokenSet: 'frankendesk');

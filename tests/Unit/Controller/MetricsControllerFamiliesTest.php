@@ -75,6 +75,7 @@ class MetricsControllerFamiliesTest extends TestCase {
 	 * The response is Prometheus text exposition format 0.0.4.
 	 *
 	 * Proves scenario "Metrics endpoint serves an authenticated admin without a CSRF token".
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-metrics-endpoint-serves-an-authenticated-admin-without-a-csrf-token
 	 *
 	 * @return void
 	 */
@@ -92,6 +93,7 @@ class MetricsControllerFamiliesTest extends TestCase {
 	 * Every family has HELP, TYPE and at least one sample line.
 	 *
 	 * Proves scenario "Metrics endpoint returns all metric families for an authenticated admin".
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-metrics-endpoint-returns-all-metric-families-for-an-authenticated-admin
 	 *
 	 * @return void
 	 */
@@ -163,6 +165,7 @@ class MetricsControllerFamiliesTest extends TestCase {
 	 * The token set total is the service's count, with HELP and TYPE.
 	 *
 	 * Proves scenarios "Token sets counted from filesystem" and "Token set metric with HELP and TYPE".
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-token-sets-counted-from-filesystem
 	 *
 	 * @return void
 	 */
@@ -211,6 +214,8 @@ class MetricsControllerFamiliesTest extends TestCase {
 	 * The theming sync counter is the stored value, typed counter.
 	 *
 	 * Proves scenarios "Theming syncs counter reported" and "Theming syncs with HELP and TYPE".
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-theming-syncs-counter-reported
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-theming-syncs-with-help-and-type
 	 *
 	 * @return void
 	 */
@@ -241,6 +246,7 @@ class MetricsControllerFamiliesTest extends TestCase {
 	 * HELP and TYPE lines follow the exposition format, once per family.
 	 *
 	 * Proves scenarios "HELP line format" and "TYPE line format".
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-theming-syncs-with-help-and-type
 	 *
 	 * @return void
 	 */
@@ -271,6 +277,7 @@ class MetricsControllerFamiliesTest extends TestCase {
 	 * The metrics route stays mapped to metrics#index on GET.
 	 *
 	 * Proves scenario "Route registration is unchanged".
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-route-registration-is-unchanged
 	 *
 	 * @return void
 	 */
@@ -287,6 +294,7 @@ class MetricsControllerFamiliesTest extends TestCase {
 	 * The health route stays mapped to health#index on GET.
 	 *
 	 * Proves scenario "Route registration".
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-route-registration
 	 *
 	 * @return void
 	 */
@@ -303,6 +311,7 @@ class MetricsControllerFamiliesTest extends TestCase {
 	 * The health endpoint is public and CSRF-exempt through attributes.
 	 *
 	 * Proves scenario "Health endpoint is publicly accessible without CSRF".
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-health-endpoint-is-publicly-accessible-without-csrf
 	 *
 	 * @return void
 	 */
@@ -322,6 +331,7 @@ class MetricsControllerFamiliesTest extends TestCase {
 	 *
 	 * Proves scenario "Label values properly escaped": the emitted labels are the active set id and
 	 * three version strings, and the validator half is TokenSetServiceMergeTest, which refuses a traversal id.
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-label-values-properly-escaped
 	 *
 	 * @return void
 	 */
