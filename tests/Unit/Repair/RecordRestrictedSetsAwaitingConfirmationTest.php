@@ -161,6 +161,7 @@ class RecordRestrictedSetsAwaitingConfirmationTest extends TestCase {
 	 * An applied restricted set stays and is recorded.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-set-licences/spec.md#scenario-an-instance-on-epe-keeps-epe-after-the-upgrade
 	 */
 	public function testAnAppliedRestrictedSetStaysAndIsRecorded(): void {
 		$this->appValues['token_set'] = 'owned';
@@ -186,6 +187,7 @@ class RecordRestrictedSetsAwaitingConfirmationTest extends TestCase {
 	 * A second upgrade keeps the first date and warns no more.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-set-licences/spec.md#scenario-a-second-upgrade-changes-nothing
 	 */
 	public function testASecondUpgradeKeepsTheFirstDateAndWarnsNoMore(): void {
 		$this->appValues['token_set'] = 'owned';
