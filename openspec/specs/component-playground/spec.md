@@ -38,6 +38,7 @@ control which does nothing; a token no chip reaches is one an admin can only fin
 scrolling.
 
 #### Scenario: Choosing a component filters the editor
+@e2e exclude covered by tests/vitest/playgroundInstrument.spec.js::lists only the chosen component tokens, names what each paints, and returns to the full list (vitest, on the real panel script)
 - GIVEN the theming panel with a tab open
 - WHEN the admin picks a component chip
 - THEN the editor MUST list only that component's tokens
@@ -144,6 +145,7 @@ carry, or one filed under another tab, MUST be ignored rather than half-applied.
 The playground SHALL show Nextcloud's login card, drawn with Nextcloud's own login-page stylesheet scoped to the playground, using the token values the editor holds at that moment. A change in the editor SHALL show in the preview before the administrator saves it, and the live login page SHALL NOT change until the set is saved.
 
 #### Scenario: An administrator changes the primary colour
+@e2e exclude covered in part by tests/vitest/playgroundComponentEdit.spec.js::shows an unsaved login button colour in the preview and writes nothing to the instance (vitest): a colour typed under the login button reaches the preview only, and no request and no style on the real page follows. The test types a login-button component token, not the primary colour row
 - GIVEN the administrator opens the playground's login page tab
 - WHEN they change the primary colour in the token editor without saving
 - THEN the preview's login button takes the new colour
