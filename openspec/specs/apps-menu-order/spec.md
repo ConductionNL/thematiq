@@ -15,12 +15,14 @@ example "Files moved to place 3 of 14." An entry moved into the first nine MUST 
 unfolding; an entry moved out of them MUST fold away with the rest.
 
 #### Scenario: Drag an app into the first nine
+@e2e exclude covered in part by tests/vitest/appMenu.spec.js::reorders by dragging, and a drag does not open the app (vitest, real pointer events on the script's menu): an app dragged onto another lands at place 1 and the new order is posted. Not asserted: the fold after dragging an app from place 12, which needs the real layout of an unfolded menu
 - GIVEN the open apps menu with "All apps" unfolded, and an app at place 12
 - WHEN that app is dragged onto the first app
 - THEN it MUST be at place 1
 - AND after the menu is folded again it MUST still show
 
 #### Scenario: Move an app with the keyboard
+@e2e exclude covered in part by tests/vitest/appMenu.spec.js::moves an app with Alt and an arrow key, keeps focus, says where, and saves (vitest): the app moves up one place, keeps focus, the live region names its place, and the order is saved. The test reads the Dutch sentence of the live region, the scenario quotes the English one
 - GIVEN the open apps menu, focus on the app at place 2
 - WHEN Alt and Arrow up is pressed
 - THEN that app MUST be at place 1 and keep focus
@@ -42,6 +44,7 @@ dropped and at most 200 kept. An empty list MUST remove the value. Entries the s
 name MUST follow the named ones in the default order; stored keys not on the page MUST be ignored.
 
 #### Scenario: The order follows the person to another browser
+@e2e exclude covered in part by tests/vitest/appMenu.spec.js::follows the stored order, and an app the order does not name follows the named ones (vitest: the initial state's order decides the places) and ::moves an app with Alt and an arrow key, keeps focus, says where, and saves (the order is posted to the server). Not asserted: a second browser context signing in, which needs two sessions
 - GIVEN a person moved an app to place 1
 - WHEN they sign in again in a new browser context and open the apps menu
 - THEN that app MUST be at place 1

@@ -9,6 +9,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/token-reference/spec.md
+ * @spec openspec/specs/custom-token-sets/spec.md#scenario-admin-downloads-an-uploaded-set
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
