@@ -371,6 +371,7 @@ describe('the Replay walkthrough entry in the account menu', () => {
 		expect(names()).toContain('Replay walkthrough')
 	})
 
+	// @spec openspec/specs/apps-menu-walkthrough/spec.md#scenario-the-classic-style-has-no-tour-entry
 	it('draws no entry without the tour state (the classic style)', async () => {
 		document.body.innerHTML = MENU
 		menuState(undefined)

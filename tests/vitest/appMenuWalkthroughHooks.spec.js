@@ -373,6 +373,7 @@ describe('the apps menu walkthrough in the menu script', () => {
 		expect(seen).toEqual(['Escape'])
 	})
 
+	// @spec openspec/specs/apps-menu-walkthrough/spec.md#scenario-dragging-still-works-under-the-tour
 	it('still reorders by dragging while the tour runs: the dragged app lands at place 1', async () => {
 		const posted = []
 		global.fetch = vi.fn((url, options) => {
