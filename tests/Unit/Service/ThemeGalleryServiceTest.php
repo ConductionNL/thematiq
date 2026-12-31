@@ -205,6 +205,7 @@ class ThemeGalleryServiceTest extends TestCase {
 	 * A fresh install is off and contacts nobody, and still names the host.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-gallery/spec.md#scenario-a-fresh-install-contacts-nobody
 	 */
 	public function testAFreshInstallContactsNobody(): void {
 		$this->clientService->expects($this->never())->method('newClient');
@@ -221,6 +222,7 @@ class ThemeGalleryServiceTest extends TestCase {
 	 * A mirror URL is read and named.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-gallery/spec.md#scenario-an-administrator-points-the-gallery-at-a-mirror
 	 */
 	public function testAMirrorIsReadAndNamedWithATenSecondTimeout(): void {
 		$this->appConfig['gallery_enabled'] = 'yes';
@@ -242,6 +244,7 @@ class ThemeGalleryServiceTest extends TestCase {
 	 * An entry without a licence, or with a malformed field, is not listed.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-gallery/spec.md#scenario-an-administrator-finds-their-province
 	 */
 	public function testInvalidEntriesAreNotListed(): void {
 		$this->appConfig['gallery_enabled'] = 'yes';
@@ -322,6 +325,7 @@ class ThemeGalleryServiceTest extends TestCase {
 	 * An unreachable index is reported, not thrown.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-gallery/spec.md#scenario-the-index-is-unreachable
 	 */
 	public function testAnUnreachableIndexIsReported(): void {
 		$this->appConfig['gallery_enabled'] = 'yes';
@@ -373,6 +377,7 @@ class ThemeGalleryServiceTest extends TestCase {
 	 * An installed set is marked, and a different checksum offers an update.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-gallery/spec.md#scenario-a-supplier-publishes-a-corrected-set
 	 */
 	public function testAnInstalledSetWithANewChecksumOffersAnUpdate(): void {
 		$this->appConfig['gallery_enabled'] = 'yes';
