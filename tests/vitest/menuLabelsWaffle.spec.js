@@ -102,6 +102,7 @@ function expectImportant(decls, prop, value) {
 }
 
 describe('show menu labels on the Nextcloud 33+ waffle menu (#895)', () => {
+	// @spec openspec/specs/menu-labels/spec.md#scenario-current-app-name-shown-next-to-the-waffle-at-every-width
 	it("keeps the current-app button shown at every width, over core's narrow-screen hide", () => {
 		const selector = '#header nav.app-menu .app-menu__current-app'
 		const found = rulesFor(selector)
@@ -122,6 +123,7 @@ describe('show menu labels on the Nextcloud 33+ waffle menu (#895)', () => {
 	})
 
 	// @spec openspec/specs/apps-menu-settings/spec.md#scenario-the-classic-menu-keeps-its-text-labels
+	// @spec openspec/specs/menu-labels/spec.md#scenario-grid-tiles-keep-their-labels
 	it('keeps every grid tile label visible, matched outside #header', () => {
 		const found = rulesFor('.app-menu__popover .app-item__label')
 		expect(found.length).toBe(1)

@@ -46,11 +46,13 @@ function declarations(sheet) {
 }
 
 describe('menu-labels: label font, width and responsive behaviour', () => {
+	// @spec openspec/specs/menu-labels/spec.md#scenario-labels-use-the-nl-design-font
 	it('sets no font family, so a label keeps the header font of the active design system', () => {
 		const fonts = declarations(labels).filter((d) => d.prop === 'font-family' || d.prop === 'font')
 		expect(fonts).toEqual([])
 	})
 
+	// @spec openspec/specs/menu-labels/spec.md#scenario-labels-on-wide-viewport
 	it('never truncates a label: no max-width, ellipsis or clipped overflow on a label rule', () => {
 		const onLabels = declarations(labels).filter((d) => d.selectors.some((s) => /app-menu-entry__label/.test(s)))
 		const byProp = Object.fromEntries(onLabels.map((d) => [d.prop, d.value.replace(/\s*!important/, '')]))
@@ -59,6 +61,7 @@ describe('menu-labels: label font, width and responsive behaviour', () => {
 		expect(onLabels.filter((d) => d.prop === 'text-overflow' || d.prop === 'overflow')).toEqual([])
 	})
 
+	// @spec openspec/specs/menu-labels/spec.md#scenario-labels-on-narrow-viewport
 	it('keeps an entry at its natural width on a narrow header', () => {
 		const entry = declarations(labels).filter((d) => d.selectors.includes('#header nav.app-menu .app-menu-entry'))
 		const byProp = Object.fromEntries(entry.map((d) => [d.prop, d.value.replace(/\s*!important/, '')]))
@@ -73,6 +76,7 @@ describe('menu-labels: label font, width and responsive behaviour', () => {
 })
 
 describe('menu-labels: independent of the hide-slogan stylesheet', () => {
+	// @spec openspec/specs/menu-labels/spec.md#scenario-both-features-enabled-simultaneously
 	it('hide-slogan touches only the guest footer, never the header menu', () => {
 		const selectors = declarations(slogan).flatMap((d) => d.selectors)
 		expect(selectors.length).toBeGreaterThan(0)
@@ -82,6 +86,7 @@ describe('menu-labels: independent of the hide-slogan stylesheet', () => {
 		}
 	})
 
+	// @spec openspec/specs/menu-labels/spec.md#scenario-only-menu-labels-enabled
 	it('show-menu-labels touches only the header menu and its popover, never the login footer', () => {
 		const selectors = declarations(labels).flatMap((d) => d.selectors)
 		for (const selector of selectors) {
