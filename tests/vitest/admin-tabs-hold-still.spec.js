@@ -111,6 +111,7 @@ describe('the tab strip holds still', () => {
 		expect(value(TAB, 'align-items')).toBe('center')
 	})
 
+	// @spec openspec/specs/admin-settings/spec.md#scenario-the-tab-strip-wraps-and-holds-still
 	it('changes nothing that sizes or places a tab when it is open, hovered or focused', () => {
 		const states = declarations(
 			(s) => s.startsWith(TAB) && /:hover|:focus|:active|--active/.test(s),

@@ -89,6 +89,8 @@ class SummerBreezeContrastTest extends TestCase {
 	 * @spec openspec/specs/dark-mode/spec.md#requirement-summer-breeze-is-legible-in-light-and-in-both-dark-scopes
 	 *
 	 * @return void
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-text-buttons-links-and-status-colours-reach-aa-in-light-mode
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-both-dark-scopes-remap-every-colour-token-and-stay-legible
 	 */
 	#[DataProvider('modeProvider')]
 	public function testEveryPaintedPairReachesAa(string $mode): void {
@@ -125,6 +127,7 @@ class SummerBreezeContrastTest extends TestCase {
 	 * @spec openspec/specs/dark-mode/spec.md#requirement-summer-breeze-is-legible-in-light-and-in-both-dark-scopes
 	 *
 	 * @return void
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-both-dark-scopes-remap-every-colour-token-and-stay-legible
 	 */
 	#[DataProvider('modeProvider')]
 	public function testSurfacesFollowTheMode(string $mode): void {
@@ -237,6 +240,7 @@ class SummerBreezeContrastTest extends TestCase {
 	 * @spec openspec/specs/dark-mode/spec.md#requirement-summer-breeze-is-legible-in-light-and-in-both-dark-scopes
 	 *
 	 * @return void
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-a-stale-summer-breeze-dark-file-fails-the-gate
 	 */
 	public function testTheDarkFileWasGeneratedFromTheCurrentLightFile(): void {
 		$root = dirname(__DIR__, 3);
@@ -260,6 +264,7 @@ class SummerBreezeContrastTest extends TestCase {
 	 * @spec openspec/specs/dark-mode/spec.md#requirement-summer-breeze-is-legible-in-light-and-in-both-dark-scopes
 	 *
 	 * @return void
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-the-shipped-contrast-audit-reports-the-colours-summer-breeze-paints
 	 */
 	public function testTheShippedAuditMeasuresSummerBreezeOnItsOwnColours(): void {
 		$contrast = new ContrastService();

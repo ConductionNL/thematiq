@@ -156,6 +156,8 @@ final class AppMenuSettingsControllerTest extends TestCase {
 	/**
 	 * Scenario: a person saves their own keys, may pin a new external app in the same save, and
 	 * may not save a configuration key.
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-a-person-may-not-change-the-theming
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-an-http-address-is-refused
 	 *
 	 * @return void
 	 */
@@ -234,6 +236,8 @@ final class AppMenuSettingsControllerTest extends TestCase {
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-show-titles-is-a-theming-choice-of-the-administrator-req-tqmt-001
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-show-titles-in-the-top-bar-is-a-theming-choice-of-the-administrator-req-tqmt-005
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-a-person-may-not-set-titles-in-the-top-bar
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-a-person-may-not-switch-titles-off-for-themselves
 	 *
 	 * @return void
 	 */

@@ -431,6 +431,7 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	 * Another group, a set outside the list, and a locked group are refused; nothing changes.
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-a-set-outside-the-allowed-list-is-refused
 	 */
 	public function testRefusedChoicesChangeNothing(): void {
 		$this->subAdmins[] = 'anna:concern';
@@ -527,6 +528,9 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	 * The subadmin endpoints: a choice for the own group, 403 for another group or a plain user.
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-the-endpoints-need-the-grant
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-a-subadmin-cannot-change-another-group
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-a-set-outside-the-allowed-list-is-refused
 	 */
 	public function testSubadminEndpoints(): void {
 		// The endpoints need the delegated setting, not just a session.
@@ -568,6 +572,7 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	 * group, and tells Administration privileges its name.
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-undelegated-groups-stay-locked
 	 */
 	public function testGroupHouseStyleBlockOnlyForSubadminsOfDelegatedGroups(): void {
 		$block = new GroupHouseStyle(delegation: $this->service(), userSession: $this->session(), l10n: $this->l10n());

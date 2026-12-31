@@ -1034,6 +1034,7 @@ class ConfigBundleServiceTest extends TestCase {
 	 * @spec openspec/specs/config-portability/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/config-portability/spec.md#scenario-a-campaign-prepared-on-acceptance-goes-to-production
 	 */
 	public function testExportCarriesPlannedSwitchesWithoutRuntimeState(): void {
 		$this->seedConfig();
@@ -1075,6 +1076,7 @@ class ConfigBundleServiceTest extends TestCase {
 	 * @spec openspec/specs/config-portability/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/config-portability/spec.md#scenario-a-campaign-prepared-on-acceptance-goes-to-production
 	 */
 	public function testAPlannedSwitchToABundledCustomSetIsImported(): void {
 		$this->seedConfig();
@@ -1174,6 +1176,7 @@ class ConfigBundleServiceTest extends TestCase {
 	 * @spec openspec/specs/config-portability/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/config-portability/spec.md#scenario-a-custom-set-keeps-its-design-system
 	 */
 	public function testACustomSetKeepsItsDesignSystemThroughARoundTrip(): void {
 		$this->seedConfig();
@@ -1217,6 +1220,7 @@ class ConfigBundleServiceTest extends TestCase {
 	 * @spec openspec/specs/config-portability/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/config-portability/spec.md#scenario-an-overlapping-plan-blocks-the-whole-import
 	 */
 	public function testOverlappingPlannedSwitchesBlockTheWholeImport(): void {
 		$bundle = $this->baseBundle(overrides: ['bundleVersion' => 2]);
@@ -1424,6 +1428,7 @@ class ConfigBundleServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 * @spec openspec/specs/config-portability/spec.md#scenario-a-custom-set-keeps-where-it-came-from
 	 */
 	public function testAnOwnSetKeepsItsProvenanceAndSourceThroughExportAndImport(): void {
 		$this->seedEverySection();
@@ -1467,6 +1472,7 @@ class ConfigBundleServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 * @spec openspec/specs/config-portability/spec.md#scenario-a-custom-set-keeps-where-it-came-from
 	 */
 	public function testAnOwnSetLinkedToASourceThisServerDoesNotHaveArrivesWithoutTheLink(): void {
 		$this->seedEverySection();
@@ -1564,6 +1570,7 @@ class ConfigBundleServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 * @spec openspec/specs/config-portability/spec.md#scenario-an-own-set-whose-colour-differs-is-a-change
 	 */
 	public function testADryRunCountsAnOwnSetWhoseThemingOrDesignSystemDiffers(): void {
 		$this->seedEverySection();
@@ -1587,6 +1594,7 @@ class ConfigBundleServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 * @spec openspec/specs/config-portability/spec.md#scenario-an-own-dark-override-value-survives-the-import
 	 */
 	public function testAnOwnDarkOverrideValueSurvivesExportAndImport(): void {
 		$this->seedConfig();
@@ -1632,6 +1640,7 @@ class ConfigBundleServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 * @spec openspec/specs/config-portability/spec.md#scenario-an-own-dark-override-value-survives-the-import
 	 */
 	public function testADryRunCountsAnOverrideOnceWithItsDarkValue(): void {
 		$this->seedConfig();

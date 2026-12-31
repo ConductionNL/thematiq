@@ -141,6 +141,7 @@ class HealthControllerEngineResultTest extends TestCase {
 	 *
 	 * Proves openspec/specs/prometheus-metrics/spec.md, scenario "Critical
 	 * check failure yields 503 under adr006 policy".
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-critical-check-failure-yields-503-under-adr006-policy
 	 *
 	 * @return void
 	 */
@@ -165,6 +166,7 @@ class HealthControllerEngineResultTest extends TestCase {
 	 *
 	 * Proves openspec/specs/prometheus-metrics/spec.md, scenario "Degraded
 	 * filesystem check does not error the overall status".
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-degraded-filesystem-check-does-not-error-the-overall-status
 	 *
 	 * @return void
 	 */
@@ -252,6 +254,7 @@ class HealthControllerEngineResultTest extends TestCase {
 	 *
 	 * Proves openspec/specs/prometheus-metrics/spec.md, scenario "Nextcloud
 	 * boots when OpenRegister is absent" (the response half).
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-nextcloud-boots-when-openregister-is-absent
 	 *
 	 * @return void
 	 */
@@ -283,6 +286,7 @@ class HealthControllerEngineResultTest extends TestCase {
 	 *
 	 * Proves openspec/specs/prometheus-metrics/spec.md, scenario "Nextcloud
 	 * boots when OpenRegister is absent" (the boot half).
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-nextcloud-boots-when-openregister-is-absent
 	 *
 	 * @return void
 	 */

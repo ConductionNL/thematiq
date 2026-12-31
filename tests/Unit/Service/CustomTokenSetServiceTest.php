@@ -241,6 +241,7 @@ class CustomTokenSetServiceTest extends TestCase {
 	 * manifest and returned by list().
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-declared-package-version-is-recorded-and-listed
 	 */
 	public function testStorePersistsDeclaredVersion(): void {
 		$this->service->store(
@@ -265,6 +266,7 @@ class CustomTokenSetServiceTest extends TestCase {
 	 * Absent a declared version, the manifest entry never fabricates one.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-version-less-package-stores-no-fabricated-version
 	 */
 	public function testStoreWithoutVersionOmitsVersionKey(): void {
 		$this->service->store(

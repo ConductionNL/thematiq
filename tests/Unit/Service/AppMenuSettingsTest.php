@@ -423,6 +423,7 @@ final class AppMenuSettingsTest extends TestCase {
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-show-titles-is-a-theming-choice-of-the-administrator-req-tqmt-001
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-show-titles-in-the-top-bar-is-a-theming-choice-of-the-administrator-req-tqmt-005
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-a-value-that-is-not-a-switch-is-refused
 	 *
 	 * @return void
 	 * @spec openspec/specs/menu-labels/spec.md#scenario-default-value-when-not-configured

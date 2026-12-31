@@ -249,6 +249,7 @@ class CustomTokenSetControllerTest extends TestCase {
 	 * `version` fields alongside the pre-existing `imported`/`skipped`/`warnings`.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-declared-package-version-is-recorded-and-listed
 	 */
 	public function testUploadDtcgReturnsStructuredDiagnosticsAndVersion(): void {
 		$document = [
@@ -313,6 +314,7 @@ class CustomTokenSetControllerTest extends TestCase {
 	 * with HTTP 422 carrying the full structured diagnostics.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-zero-yield-import-fails-actionably
 	 */
 	public function testUploadZeroYieldDtcgReturns422WithDiagnostics(): void {
 		$document = [
@@ -339,6 +341,7 @@ class CustomTokenSetControllerTest extends TestCase {
 	 * A malformed JSON upload is rejected with HTTP 422 and no file is written.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-malformed-json-is-rejected
 	 */
 	public function testUploadMalformedJsonReturns422(): void {
 		$this->mockUpload(name: 'Broken', filename: 'broken.tokens.json', content: '{ "color": { "primary": {');
@@ -355,6 +358,7 @@ class CustomTokenSetControllerTest extends TestCase {
 	 * full cycle path, while the valid sibling token still imports.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-alias-cycle-produces-an-actionable-per-token-error
 	 */
 	public function testUploadWithAliasCycleStillImportsValidTokenAndReportsError(): void {
 		$document = [
@@ -445,6 +449,7 @@ class CustomTokenSetControllerTest extends TestCase {
 	 * not limited to the CSS upload format.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-the-w3c-design-tokens-path-is-gated-identically
 	 */
 	public function testJsonUploadWithSemicolonSmugglingIsRejected(): void {
 		$document = [
@@ -502,6 +507,7 @@ class CustomTokenSetControllerTest extends TestCase {
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-a-dangerous-construct-that-survives-normalisation-is-a-hard-422
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('dangerousCssDeclarations')]
 	public function testACssUploadWithADangerousValueIsRefusedAndNothingIsWritten(string $property, string $value, bool $namesProperty): void {
@@ -542,6 +548,7 @@ class CustomTokenSetControllerTest extends TestCase {
 	 * stored — no regression for benign W3C Design Tokens uploads.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-the-w3c-design-tokens-path-is-gated-identically
 	 */
 	public function testJsonUploadWithCleanValueIsAccepted(): void {
 		$document = [

@@ -357,6 +357,7 @@ class ShippedDarkContrastTest extends TestCase {
 	 * @param string $setId The token set id.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-the-error-chip-label-reads-in-light-and-dark
 	 */
 	#[DataProvider('darkSetProvider')]
 	public function testTheErrorLabelReadsOnTheErrorFill(string $setId): void {

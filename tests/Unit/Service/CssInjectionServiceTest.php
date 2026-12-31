@@ -333,6 +333,9 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/nextcloud-variable-mapping/spec.md#scenario-css-files-load-in-correct-order
 	 *
 	 * @return void
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-standard-css-load-order-for-nldesign-design-system
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-token-set-css-loaded-after-design-system-stylesheets
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-order-on-a-workspace-page
 	 */
 	public function testStandardNldesignOrder(): void {
 		$this->configureAppValues(overrides: ['token_set' => 'rijkshuisstijl']);
@@ -399,6 +402,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * renders byte-identically to stock.
 	 *
 	 * @return void
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-stock-nextcloud-design-system-loads-no-stylesheets
 	 */
 	public function testNoneDesignSystemLoadsOnlyTheComponentLayer(): void {
 		$this->configureAppValues(overrides: ['token_set' => 'nextcloud']);
@@ -456,6 +460,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/css-architecture/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-order-on-a-workspace-page-internal-scopes-sit-after-the-component-scopes
 	 */
 	public function testASetWithAnInternalTokenCarriesTheInternalScopesAfterTheComponentScopes(): void {
 		$this->configureAppValues(overrides: ['token_set' => 'custom-openwoo']);
@@ -489,6 +494,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/css-architecture/spec.md#scenario-custom-overrides-still-come-last
 	 *
 	 * @return void
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-custom-overrides-always-loaded-last
 	 */
 	public function testCustomOverridesAlwaysLoadedLast(): void {
 		$this->configureAppValues();
@@ -844,6 +850,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/css-architecture/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-order-on-the-login-page
 	 */
 	public function testThemeScopesFollowTheLastLasuiteStylesheetOnTheLoginPage(): void {
 		$this->configureAppValues(overrides: ['token_set' => 'lasuite', 'marianne_enabled' => '0']);
@@ -941,6 +948,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * Absent `themed_contexts` themes every context (byte-identical default).
 	 *
 	 * @return void
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-default-themes-every-context
 	 */
 	public function testAbsentThemedContextsThemesEveryContext(): void {
 		$this->configureAppValues(overrides: ['themed_contexts' => '[]']);
@@ -969,6 +977,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * nothing, `user` remains fully themed.
 	 *
 	 * @return void
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-a-context-can-be-deliberately-unthemed
 	 */
 	public function testConfiguredListExcludesUnlistedContexts(): void {
 		$this->configureAppValues(overrides: ['themed_contexts' => '["user"]']);
@@ -999,6 +1008,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * Unparseable JSON in `themed_contexts` fails open to themed, without raising.
 	 *
 	 * @return void
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-invalid-configuration-fails-open-to-themed
 	 */
 	public function testInvalidJsonThemedContextsFailsOpen(): void {
 		$this->configureAppValues(overrides: ['themed_contexts' => 'not-json{']);
@@ -1547,6 +1557,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/frankendesk-token-set/spec.md
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-a-user-in-dark-mode-sees-the-epe-logo-in-light-ink
 	 */
 	public function testADarkLogoLayerFollowsTheDarkVariant(): void {
 		$this->configureAppValues(overrides: ['token_set' => 'frankendesk']);

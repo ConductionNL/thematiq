@@ -256,6 +256,7 @@ class AuditControllerTest extends TestCase {
 	 * route-auth/semantic-auth gates' expectation for this controller.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-non-admin-access-is-rejected
 	 */
 	public function testBothMethodsAreAdminAnnotated(): void {
 		foreach (['list', 'export', 'versions', 'previewVersion', 'restoreVersion'] as $method) {
