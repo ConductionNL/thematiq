@@ -31,6 +31,7 @@ The nldesign app MUST support all organization token sets available in the `nl-d
 All visual styling MUST use CSS variables from design tokens, NOT hardcoded values. Component-level tokens from the NL Design System MUST be available via the `--nldesign-component-*` prefix.
 
 #### Scenario: Component uses color
+@e2e exclude a stylesheet rule, no page of its own; covered by tests/vitest/nldesignNoHardcodedColour.spec.js::no nldesign declaration hardcodes a colour (vitest), which reads every nldesign stylesheet and asserts no declaration carries a literal hex or rgb colour
 - GIVEN a UI component that needs styling
 - WHEN colors are applied
 - THEN it MUST use CSS variables (e.g., `var(--nldesign-color-primary)` or `var(--nldesign-component-button-primary-action-background-color)`)

@@ -196,6 +196,7 @@ class ActionColourTokenTest extends TestCase {
 	 * Each reading line is the action token with the line's old value as its fallback.
 	 *
 	 * @return void
+	 * @spec openspec/specs/action-colour/spec.md#scenario-a-reader-without-a-fallback
 	 */
 	public function testEveryReaderFallsBackToItsOldValue(): void {
 		foreach (self::READERS as $file => $declarations) {
@@ -261,6 +262,7 @@ class ActionColourTokenTest extends TestCase {
 	 * would then hand the light primary to a dark page.
 	 *
 	 * @return void
+	 * @spec openspec/specs/action-colour/spec.md#scenario-a-reader-without-a-fallback
 	 */
 	public function testTheTokenIsOptionalEverywhere(): void {
 		$files = array_merge(
@@ -297,6 +299,8 @@ class ActionColourTokenTest extends TestCase {
 	 * Only the sets named in {@see self::SETS_WITH_AN_ACTION_COLOUR} declare the action colour, in their file, dark variant or overrides.
 	 *
 	 * @return void
+	 * @spec openspec/specs/action-colour/spec.md#scenario-every-other-set
+	 * @spec openspec/specs/action-colour/spec.md#scenario-a-cunningham-instance
 	 */
 	public function testNoShippedSetDeclaresAnActionColour(): void {
 		$files = array_merge(
@@ -336,6 +340,8 @@ class ActionColourTokenTest extends TestCase {
 	 * @param string $id The token set id.
 	 *
 	 * @return void
+	 * @spec openspec/specs/action-colour/spec.md#scenario-every-other-set
+	 * @spec openspec/specs/action-colour/spec.md#scenario-every-shipped-set
 	 */
 	#[DataProvider('shippedSetIds')]
 	public function testAShippedSetResolvesAsBefore(string $id): void {
@@ -395,6 +401,7 @@ class ActionColourTokenTest extends TestCase {
 	 * The variable-to-token map of the preview is what it was: the element variables still map to the primary.
 	 *
 	 * @return void
+	 * @spec openspec/specs/action-colour/spec.md#scenario-every-shipped-set
 	 */
 	public function testThePreviewMapIsUnchanged(): void {
 		$appManager = $this->createMock(type: IAppManager::class);
@@ -450,6 +457,8 @@ class ActionColourTokenTest extends TestCase {
 	 * A set that declares an action colour gets it in the preview and in its dark variant.
 	 *
 	 * @return void
+	 * @spec openspec/specs/action-colour/spec.md#scenario-a-set-with-a-green-main-button-token-set-may-declare-an-action-colour
+	 * @spec openspec/specs/action-colour/spec.md#scenario-a-cunningham-instance
 	 */
 	public function testASetWithAnActionColourIsFollowed(): void {
 		$generator = new DarkPaletteService(
@@ -522,6 +531,8 @@ class ActionColourTokenTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/action-colour/spec.md#requirement-the-text-on-the-action-colour-is-checked
+	 * @spec openspec/specs/action-colour/spec.md#scenario-white-text-on-a-light-green
+	 * @spec openspec/specs/action-colour/spec.md#scenario-a-set-without-the-token
 	 */
 	public function testTheTextOnTheActionColourIsChecked(): void {
 		$contrast = new ContrastService();

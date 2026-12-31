@@ -9,6 +9,7 @@
  * out with `forced-color-adjust: none`.
  *
  * @spec openspec/specs/high-contrast-token-set/spec.md
+ * @spec openspec/specs/high-contrast-token-set/spec.md#scenario-forced-colors-mode-keeps-the-ui-operable
  */
 
 import fs from './helpers/cssSource.js'

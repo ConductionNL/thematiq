@@ -9,6 +9,7 @@
  * files; nothing else is needed.
  *
  * @spec openspec/specs/high-contrast-token-set/spec.md
+ * @spec openspec/specs/high-contrast-token-set/spec.md#scenario-high-contrast-set-is-selectable-and-themes-the-instance
  */
 
 import fs from 'node:fs'

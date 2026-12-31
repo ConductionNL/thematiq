@@ -210,6 +210,24 @@ class SettingsControllerTest extends TestCase {
 	}//end testCoreThemingFollowsIsAdminOnly()
 
 	/**
+	 * Both email theming endpoints carry the admin setting attribute alone, so a non-admin is refused like on the other settings routes.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/email-theming/spec.md#scenario-non-admin-access-denied
+	 */
+	public function testEmailThemingEndpointsAreAdminOnly(): void {
+		foreach (['getEmailTheming', 'setEmailTheming'] as $method) {
+			$attributes = array_map(
+				static fn ($attribute) => $attribute->getName(),
+				(new \ReflectionMethod(SettingsController::class, $method))->getAttributes()
+			);
+
+			$this->assertSame(expected: [\OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting::class], actual: $attributes, message: $method);
+		}
+	}//end testEmailThemingEndpointsAreAdminOnly()
+
+	/**
 	 * Under a configuration source the lock middleware refuses the POST, as for every other setting.
 	 *
 	 * @return void

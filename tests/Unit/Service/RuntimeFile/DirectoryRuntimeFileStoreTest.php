@@ -138,4 +138,42 @@ class DirectoryRuntimeFileStoreTest extends TestCase {
 		$this->assertSame(substr(sha1('one'), 0, 12), $first);
 		$this->assertNotSame($first, $second);
 	}//end testRevisionFollowsContent()
+
+	/**
+	 * A write replaces the file through a temporary file in the same directory:
+	 * the new content is whole, and no temporary file is left behind.
+	 *
+	 * @spec openspec/specs/custom-css-overrides/spec.md#scenario-write-new-overrides
+	 *
+	 * @return void
+	 */
+	public function testAWriteReplacesTheFileAndLeavesNoTemporaryFile(): void {
+		$store = new DirectoryRuntimeFileStore(root: $this->root);
+		$store->write('css/custom-overrides.css', 'old');
+		$store->write('css/custom-overrides.css', 'new');
+
+		$this->assertSame(expected: 'new', actual: $store->read('css/custom-overrides.css'));
+		$this->assertSame(expected: ['custom-overrides.css'], actual: array_values(array_diff(scandir($this->root . '/css'), ['.', '..'])));
+	}//end testAWriteReplacesTheFileAndLeavesNoTemporaryFile()
+
+	/**
+	 * A write that cannot replace the target throws and leaves no temporary file.
+	 *
+	 * @spec openspec/specs/custom-css-overrides/spec.md#scenario-write-new-overrides
+	 *
+	 * @return void
+	 */
+	public function testAFailedReplaceThrowsAndLeavesNoTemporaryFile(): void {
+		$store = new DirectoryRuntimeFileStore(root: $this->root);
+		mkdir($this->root . '/css/custom-overrides.css', 0775, true);
+
+		try {
+			$store->write('css/custom-overrides.css', 'new');
+			$this->fail(message: 'The write should have thrown.');
+		} catch (\RuntimeException $e) {
+			$this->assertStringContainsString(needle: 'Could not write', haystack: $e->getMessage());
+		}
+
+		$this->assertSame(expected: ['custom-overrides.css'], actual: array_values(array_diff(scandir($this->root . '/css'), ['.', '..'])));
+	}//end testAFailedReplaceThrowsAndLeavesNoTemporaryFile()
 }//end class

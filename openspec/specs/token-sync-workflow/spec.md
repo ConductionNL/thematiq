@@ -86,6 +86,7 @@ fields are the comparison baseline for the deployed instances' upstream-freshnes
 - AND the script MUST output converted CSS files to `css/tokens/`
 
 #### Scenario: Script handles malformed input
+@e2e exclude covered in part by tests/vitest/syncUpstreamTokens.spec.js::reports the file that holds invalid JSON and still reads the organisation next to it (vitest): the reader names the malformed file and reads the next organisation; not asserted here: the main loop's skip of the existing CSS and provenance
 
 - GIVEN an upstream token JSON file contains invalid JSON
 - WHEN the generation script encounters it
