@@ -7,6 +7,11 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
+const GATE = readFileSync(
+	new URL('../../scripts/token-set-gate.sh', import.meta.url),
+	'utf8',
+)
+
 const WORKFLOW = readFileSync(
 	new URL('../../.github/workflows/sync-tokens.yml', import.meta.url),
 	'utf8',
@@ -109,5 +114,27 @@ describe('sync-tokens.yml verification', () => {
 			WORKFLOW.indexOf('- name: Create or update sync branch'),
 		)
 		expect(verifyAt).toBeLessThan(WORKFLOW.indexOf('git push'))
+	})
+})
+
+describe('sync-tokens.yml generated files', () => {
+	it('regenerates the dark variants, the contrast report and the token reference in the gate every accepted set passes', () => {
+		const convert = step('Convert upstream themes onto the nldesign vocabulary')
+		expect(convert).toContain('node scripts/sync-upstream-tokens.mjs')
+		for (const generator of [
+			'php scripts/generate-dark-variants.php',
+			'php scripts/generate-contrast-report.php',
+			'php scripts/generate-token-reference.php',
+		]) {
+			expect(GATE, generator).toContain(generator)
+		}
+	})
+
+	it('commits the generated token files, contrast report and reference pages in the same change', () => {
+		const staged = step('Check for changes')
+		expect(staged).toContain('git add')
+		for (const path of ['css/tokens/', 'docs/reference/', 'token-sets.json']) {
+			expect(staged, path).toContain(path)
+		}
 	})
 })

@@ -183,6 +183,7 @@ describe('the token editor at scale', () => {
 		expect(toggle('date-picker').getAttribute('aria-expanded')).toBe('false')
 	})
 
+	// @spec openspec/specs/token-editor-ui/spec.md#scenario-the-date-picker-has-its-own-group
 	// @spec openspec/specs/token-editor-ui/spec.md#scenario-stock-value-of-a-hardcoded-colour
 	it("lists the date picker token in its own group, by its Nextcloud name, with Nextcloud's value", () => {
 		toggle('date-picker').click()
@@ -220,6 +221,7 @@ describe('the token editor at scale', () => {
 		).toBe('1.25rem')
 	})
 
+	// @spec openspec/specs/token-editor-ui/spec.md#scenario-the-group-starts-collapsed
 	// @spec openspec/specs/token-editor-ui/spec.md#scenario-opening-shows-the-warning-first
 	it('puts the layout variables in a collapsed Advanced group that warns before the first field', () => {
 		expect(rowOf('--header-height')).toBeNull()
@@ -237,7 +239,7 @@ describe('the token editor at scale', () => {
 		expect(rowOf('--header-height')).not.toBeNull()
 	})
 
-	// @spec openspec/specs/token-editor-ui/spec.md#scenario-the-search-field-has-a-label
+	// @spec openspec/specs/token-editor-ui/spec.md#scenario-search-by-css-name
 	it('finds a token by its CSS name and hides the groups without a match', async () => {
 		await search('dp-hover')
 
@@ -247,6 +249,7 @@ describe('the token editor at scale', () => {
 		expect(rowOf('--color-primary').hidden).toBe(true)
 	})
 
+	// @spec openspec/specs/token-editor-ui/spec.md#scenario-search-by-component-name
 	it('finds every token of a group by its translated heading', async () => {
 		await search('datumkiezer')
 
@@ -264,6 +267,7 @@ describe('the token editor at scale', () => {
 		expect(rowOf('--color-primary').hidden).toBe(false)
 	})
 
+	// @spec openspec/specs/token-editor-ui/spec.md#scenario-the-search-field-has-a-label
 	it('gives the search field a label', () => {
 		const label = document.querySelector('label[for="nldesign-token-search"]')
 		expect(label.textContent).toBe('Search tokens')
