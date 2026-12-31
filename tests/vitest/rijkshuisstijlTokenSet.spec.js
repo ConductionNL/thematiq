@@ -11,6 +11,33 @@
  * choose which step paints a role; it may not invent a colour.
  *
  * @spec openspec/specs/rijkshuisstijl-case-page-ground-and-card-rules/spec.md#scenario-the-ground-side-column-and-card-rule
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-a-button-a-field-a-card-and-a-badge
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-a-rows-next-action-reads-as-a-link
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-a-text-fields-edge-is-the-accent
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-counts
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-dark-pairs
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-every-colour-is-a-step-of-the-set
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-no-ribbon-tokens-in-the-header
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-one-bar
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-band-and-ground-rules
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-bar-parts
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-card-rules
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-container-radius-rules
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-greeting-line-and-case-row-rules
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-head-card-rules
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-header
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-icon-colour-rule
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-login-page
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-ministrys-navigation
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-ministrys-navigation-box
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-navigation-rules
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-note-exists
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-page-title-and-table-card-rules
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-pager-rule
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-ribbon-tokens-on-the-login-page
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-section-card-rules
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-start-page-runs-flush-under-the-bar
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-table-head-and-cell-rules
  * @spec openspec/specs/rijkshuisstijl-start-page-lists-and-link-cards/spec.md#scenario-lists-link-cards-and-news-cards
  */
 import fs from './helpers/cssSource.js'
