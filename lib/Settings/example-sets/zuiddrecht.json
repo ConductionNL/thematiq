@@ -1,6 +1,6 @@
 {
 	"set": "zuiddrecht",
-	"$comment": "thematiq's part of the Zuiddrecht example set: the zuiddrecht token set, the top bar pins, the login page copy and pieter's seen apps menu walkthrough. Replaces the 'House style' steps of workspace-demo's zuiddrecht setup.sh (occ thematiq:theme:set, config:app:set menu.* and login_copy), so the demo needs no shell (OpenRegister change example-sets-from-config). login_copy quotes the run password through {{set:password}}: OpenRegister refuses the install when no run password is given, and records only a fingerprint of the written value. Removing the set puts every old value back.",
+	"$comment": "thematiq's part of the Zuiddrecht example set: the zuiddrecht token set, the top bar pins, the login page copy and pieter's seen apps menu walkthrough. Replaces the 'House style' steps of workspace-demo's zuiddrecht setup.sh (occ thematiq:theme:set, config:app:set menu.* and login_copy), so the demo needs no shell (OpenRegister change example-sets-from-config). login_copy points visitors to the demo access request on zuiddrecht.nl and names no user or password (thematiq#4608); OpenRegister records a fingerprint of the written value, so a refresh replaces the old hint unless an administrator changed it. Removing the set puts every old value back.",
 	"appConfig": [
 		{
 			"key": "token_set",
@@ -24,7 +24,7 @@
 		},
 		{
 			"key": "login_copy",
-			"value": "{\"subtitle\": {\"en\": \"A public demo of a municipal workplace. Everything in it is made up.\", \"nl\": \"Een openbare demo van een gemeentelijke werkplek. Alles erin is verzonnen.\"}, \"footer_hint\": {\"en\": \"Log in as pieter, marieke, sanne, hanneke, communicatie, beheer, nieuw with password {{set:password}}\", \"nl\": \"Log in als pieter, marieke, sanne, hanneke, communicatie, beheer, nieuw met wachtwoord {{set:password}}\"}}"
+			"value": "{\"subtitle\": {\"en\": \"A public demo of a municipal workplace. Everything in it is made up.\", \"nl\": \"Een openbare demo van een gemeentelijke werkplek. Alles erin is verzonnen.\"}, \"footer_hint\": {\"en\": \"Would you like to see the demo? Request access on zuiddrecht.nl.\", \"nl\": \"Wilt u de demo bekijken? Vraag toegang aan op zuiddrecht.nl.\"}, \"footer_link_label\": {\"en\": \"Request access\", \"nl\": \"Toegang aanvragen\"}, \"footer_link_url\": \"https://zuiddrecht.nl/demo-toegang\"}"
 		}
 	],
 	"userPreferences": [
