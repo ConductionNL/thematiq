@@ -34,9 +34,9 @@
  * header-workplace.css, so conduction-new and officeeu lose their own colour
  * and size declarations.
  *
- * Raised on 1 Jan 2027 to 13,880 gzipped (thematiq#4652): the navigation lists'
+ * Raised on 1 Jan 2027 to 13,905 gzipped (thematiq#4652): the navigation lists.
  * padding is the shared --thematiq-nav-list-padding rule in workplace-layout.css,
- * so La Frankendesk and Rijkshuisstijl lose their own padding rule.
+ * and the footer list top padding a token too, so La Frankendesk and Rijkshuisstijl lose their own padding rules.
  *
  * The list follows LayoutStylesheets::forOptions() and forApp() for the set's
  * own layout block in token-sets.json, so a new option the set switches on is
@@ -53,7 +53,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const RAW_CAP = 76547
-const GZIP_CAP = 13880
+const GZIP_CAP = 13905
 
 /**
  * The CSS a page is served, as it is measured: without comments and the line a comment stood on.

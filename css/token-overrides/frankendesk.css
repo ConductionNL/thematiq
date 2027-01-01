@@ -176,6 +176,8 @@
 	--thematiq-nav-list-gap-fixed: 1;
 	--thematiq-nav-list-padding-fixed: 1;
 	--thematiq-nav-list-padding: 8px 14px;
+	--thematiq-nav-footer-padding-top-fixed: 1;
+	--thematiq-nav-footer-padding-top: 0;
 	--thematiq-nav-primary-inset: 1;
 	--thematiq-nav-primary-pad: 20px 14px 14px;
 	--frankendesk-workplace-ground: #f6f6f6;
@@ -886,10 +888,6 @@
  * follow each other with only their own 2px (no list gap); a caption's words
  * start 10px into the row column, level with the rows' icons. */
 /* The foot opens with the seam's own 12px, not the list's 8px. */
-:root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list {
-	padding-top: 0 !important;
-}
-
 /* The settings foldout at the foot (Instellingen) as board Sidebar draws it:
  * an entry like the others, 14px in from the panel's sides, 40px, a 20px
  * filled cog 12px in and its words 44px in, 15px regular in the text colour.

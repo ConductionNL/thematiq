@@ -681,6 +681,18 @@ body:not(#body-login) {
 	}
 }
 
+/* `--thematiq-nav-footer-padding-top-fixed: 1`: the footer list's own top
+ * padding from `--thematiq-nav-footer-padding-top`; placed after the list
+ * padding rule so it wins at equal specificity. */
+@container style(--thematiq-nav-footer-padding-top-fixed: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__footer-list {
+		padding-top: var(--thematiq-nav-footer-padding-top, 0) !important;
+	}
+}
+
 /* `--thematiq-nav-entry-fixed: 1`: entry height; `-square: 1`: no corner. */
 @container style(--thematiq-nav-entry-fixed: 1) {
 	:where(body:not(#body-login))
