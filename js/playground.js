@@ -776,25 +776,8 @@
 	/* The instrument                                                    */
 	/* ---------------------------------------------------------------- */
 
-	/**
-	 * Build the selector, the stage and the filtered token panel into the
-	 * editor that admin.js has just rendered.
-	 *
-	 * @return {void}
-	 */
-	function build() {
-		var editor = document.querySelector('.nldesign-token-editor')
-		var preview = document.getElementById('nldesign-preview')
-		var tabs = editor !== null ? editor.querySelector('.nldesign-tabs') : null
-		if (editor === null || preview === null || tabs === null) {
-			return
-		}
-
-		// Everything a previous run put OUTSIDE the editor, which a re-render
-		// cannot clear on its own: the selector holding the moved strip and
-		// heading, and the stage appended to the preview. The actions block
-		// needs no cleanup — it is moved into the save bar, which lives inside
-		// the editor and goes with it.
+	// What a previous run left OUTSIDE the editor, which a re-render cannot clear.
+	function removeStaleInstrument(preview) {
 		var stale = preview.parentNode.querySelector('.nldesign-pg-selector')
 		if (stale !== null) {
 			stale.parentNode.removeChild(stale)
@@ -803,16 +786,10 @@
 		if (staleStage !== null) {
 			staleStage.parentNode.removeChild(staleStage)
 		}
+	}
 
-		var inventory = loadState('playgroundInventory', {
-			tabs: [],
-			components: [],
-		})
-		if ((inventory.components || []).length === 0) {
-			return
-		}
-
-		var state = {
+	function initialState(inventory, editor, preview, tabs) {
+		return {
 			inventory: inventory,
 			reasons: loadState('playgroundReasons', {}),
 			tokens: loadState('playgroundTokens', {}),
@@ -845,15 +822,10 @@
 			// The administrator's own --nldesign-org-* tokens by name, once loaded.
 			orgTokens: null,
 		}
+	}
 
-		// The selector: the editor's own tab strip, moved above the preview, with
-		// the component chips under it. Moving rather than copying is what keeps
-		// one set of tabs on the page — two strips that could disagree about
-		// which tab is open would be worse than none.
-		var selector = el('div', 'nldesign-pg-selector')
-		selector.appendChild(tabs)
-		// "Your components": a tab of their own after the shipped ones, so what
-		// a builder makes never sits among the components Nextcloud ships.
+	// "Your components": a tab of their own after the shipped ones.
+	function addOwnTab(tabs) {
 		if (tabs.querySelector('[data-tab="' + OWN_TAB + '"]') === null) {
 			var ownTab = el(
 				'button',
@@ -864,6 +836,108 @@
 			ownTab.setAttribute('data-tab', OWN_TAB)
 			tabs.appendChild(ownTab)
 		}
+	}
+
+	// Bound once, because build() runs again on every re-render.
+	function bindPreviewLinks(preview) {
+		if (preview.hasAttribute('data-pg-links') === false) {
+			preview.setAttribute('data-pg-links', '')
+			preview.addEventListener('click', function (event) {
+				if (
+					typeof event.target.closest === 'function'
+					&& event.target.closest('.nl-mini a[href]') !== null
+				) {
+					event.preventDefault()
+				}
+			})
+		}
+	}
+
+	// The breadcrumb that names the open component, next to the preview's title.
+	function addCrumb(state, preview) {
+		var head = preview.querySelector('.nldesign-preview-head')
+		var title = head !== null ? head.querySelector('h3') : null
+		state.crumb = el('span', 'nldesign-pg-crumb')
+		if (title !== null) {
+			title.appendChild(state.crumb)
+		}
+
+		// The app mock's typography link is a real `<a href>` as well, for its
+		// hover and focus; following it would rewrite the hash the selection
+		// lives in. Bound once, because build() runs again on every re-render.
+	}
+
+	// Download, Upload and the export belong with Save.
+	function moveActions(state, editor) {
+		var actions = editor.querySelector('.nldesign-token-editor-actions')
+		var saveBar = editor.querySelector('.nldesign-save-bar')
+		var saveBtn = document.getElementById('nldesign-save-btn')
+		if (actions !== null && saveBar !== null && saveBtn !== null) {
+			actions.appendChild(exportButton(state))
+			saveBar.insertBefore(actions, saveBtn)
+		}
+		state.saveBar = saveBar
+	}
+
+	// Open the tab and component the hash names.
+	function openWantedView(state, tabs, inventory) {
+		var wanted = parseHash(window.location.hash, inventory) || {
+			tab: 'content',
+			component: FULL_VIEW,
+		}
+		var wantedBtn = tabs.querySelector(
+			'.nldesign-tab-btn[data-tab="' + wanted.tab + '"]',
+		)
+		if (wantedBtn !== null) {
+			wantedBtn.click()
+		} else {
+			setTab(state, state.tab)
+		}
+		if (wanted.component !== FULL_VIEW) {
+			select(state, wanted.component)
+		}
+	}
+
+	/**
+	 * Build the selector, the stage and the filtered token panel into the
+	 * editor that admin.js has just rendered.
+	 *
+	 * @return {void}
+	 */
+	function build() {
+		var editor = document.querySelector('.nldesign-token-editor')
+		var preview = document.getElementById('nldesign-preview')
+		var tabs = editor !== null ? editor.querySelector('.nldesign-tabs') : null
+		if (editor === null || preview === null || tabs === null) {
+			return
+		}
+
+		// Everything a previous run put OUTSIDE the editor, which a re-render
+		// cannot clear on its own: the selector holding the moved strip and
+		// heading, and the stage appended to the preview. The actions block
+		// needs no cleanup — it is moved into the save bar, which lives inside
+		// the editor and goes with it.
+		removeStaleInstrument(preview)
+
+		var inventory = loadState('playgroundInventory', {
+			tabs: [],
+			components: [],
+		})
+		if ((inventory.components || []).length === 0) {
+			return
+		}
+
+		var state = initialState(inventory, editor, preview, tabs)
+
+		// The selector: the editor's own tab strip, moved above the preview, with
+		// the component chips under it. Moving rather than copying is what keeps
+		// one set of tabs on the page — two strips that could disagree about
+		// which tab is open would be worse than none.
+		var selector = el('div', 'nldesign-pg-selector')
+		selector.appendChild(tabs)
+		// "Your components": a tab of their own after the shipped ones, so what
+		// a builder makes never sits among the components Nextcloud ships.
+		addOwnTab(tabs)
 		makeTablist(tabs)
 		state.chips = el('div', 'nldesign-pg-chips')
 		// A plain group of toggle buttons, NOT a radiogroup. The semantics of a
@@ -886,27 +960,9 @@
 		// css/playground.css: `.nldesign-preview-switch` carries
 		// `display: inline-flex`, which beats the `hidden` attribute outright.
 
-		var head = preview.querySelector('.nldesign-preview-head')
-		var title = head !== null ? head.querySelector('h3') : null
-		state.crumb = el('span', 'nldesign-pg-crumb')
-		if (title !== null) {
-			title.appendChild(state.crumb)
-		}
+		addCrumb(state, preview)
 
-		// The app mock's typography link is a real `<a href>` as well, for its
-		// hover and focus; following it would rewrite the hash the selection
-		// lives in. Bound once, because build() runs again on every re-render.
-		if (preview.hasAttribute('data-pg-links') === false) {
-			preview.setAttribute('data-pg-links', '')
-			preview.addEventListener('click', function (event) {
-				if (
-					typeof event.target.closest === 'function'
-					&& event.target.closest('.nl-mini a[href]') !== null
-				) {
-					event.preventDefault()
-				}
-			})
-		}
+		bindPreviewLinks(preview)
 
 		// The third stage, next to the app and login views.
 		state.stage = el('div', 'nldesign-preview-stage nldesign-pg-stage')
@@ -918,14 +974,7 @@
 		// Download and Upload act on the overrides file, so they belong with
 		// Save rather than in a header of their own; the token-set export joins
 		// them, because it is the third thing an admin leaves this panel with.
-		var actions = editor.querySelector('.nldesign-token-editor-actions')
-		var saveBar = editor.querySelector('.nldesign-save-bar')
-		var saveBtn = document.getElementById('nldesign-save-btn')
-		if (actions !== null && saveBar !== null && saveBtn !== null) {
-			actions.appendChild(exportButton(state))
-			saveBar.insertBefore(actions, saveBtn)
-		}
-		state.saveBar = saveBar
+		moveActions(state, editor)
 
 		// The editor's OWN heading goes to the top of the selector, so the
 		// section has one. Lifting the tab strip out and leaving the heading
@@ -955,21 +1004,7 @@
 		// Read before the selection below rewrites it: an own component's hash is
 		// resolved once the saved components have loaded.
 		var bootHash = window.location.hash
-		var wanted = parseHash(window.location.hash, inventory) || {
-			tab: 'content',
-			component: FULL_VIEW,
-		}
-		var wantedBtn = tabs.querySelector(
-			'.nldesign-tab-btn[data-tab="' + wanted.tab + '"]',
-		)
-		if (wantedBtn !== null) {
-			wantedBtn.click()
-		} else {
-			setTab(state, state.tab)
-		}
-		if (wanted.component !== FULL_VIEW) {
-			select(state, wanted.component)
-		}
+		openWantedView(state, tabs, inventory)
 
 		loadOwnComponents(state, bootHash)
 		loadOrgTokens(state)
