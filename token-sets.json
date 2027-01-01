@@ -1400,9 +1400,13 @@
 		},
 		"app_menu": {
 			"app_titles": {
-				"launchpad": {
-					"nl": "Vandaag",
-					"en": "Today"
+				"dossiq": {
+					"nl": "Zaken",
+					"en": "Cases"
+				},
+				"integration_openproject": {
+					"nl": "Projecten",
+					"en": "Projects"
 				}
 			}
 		}

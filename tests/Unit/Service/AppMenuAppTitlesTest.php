@@ -46,6 +46,26 @@ final class AppMenuAppTitlesTest extends TestCase {
 	}//end testTitlesAreReadInTheRequestLanguage()
 
 	/**
+	 * The conduction-new set names the apps as OpenProject does: Cases and Projects, no Today.
+	 *
+	 * @return void
+	 */
+	public function testConductionNewNamesTheAppsAsOpenProjectDoes(): void {
+		$sets = json_decode(json: (string) file_get_contents(filename: __DIR__.'/../../../token-sets.json'), associative: true);
+		$byId = [];
+		foreach ($sets as $set) {
+			$byId[$set['id']] = $set;
+		}
+
+		$titles = $byId['conduction-new']['app_menu']['app_titles'];
+		$this->assertSame(expected: 'Zaken', actual: AppMenuAppTitles::clean(value: $titles, language: 'nl')['dossiq']);
+		$this->assertSame(expected: 'Cases', actual: AppMenuAppTitles::clean(value: $titles, language: 'en')['dossiq']);
+		$this->assertSame(expected: 'Projecten', actual: AppMenuAppTitles::clean(value: $titles, language: 'nl')['integration_openproject']);
+		$this->assertSame(expected: 'Projects', actual: AppMenuAppTitles::clean(value: $titles, language: 'en')['integration_openproject']);
+		$this->assertArrayNotHasKey(key: 'launchpad', array: $titles);
+	}//end testConductionNewNamesTheAppsAsOpenProjectDoes()
+
+	/**
 	 * An invalid app id, an empty title or a value that is no block gives nothing.
 	 *
 	 * @return void
