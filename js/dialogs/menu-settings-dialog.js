@@ -408,7 +408,16 @@
 			}
 		})
 
-		var render = function (focusSelector) {
+		var focusIn = function (root, focusSelector) {
+			if (focusSelector) {
+				var target = root.querySelector(focusSelector)
+				if (target) {
+					target.focus()
+				}
+			}
+		}
+
+		var visibleTabs = function () {
 			var tabs = [
 				['items', t('tabItems')],
 				['configuration', t('tabConfiguration')],
@@ -416,6 +425,11 @@
 			if (admin && scope === 'everyone') {
 				tabs.push(['theming', t('tabTheming')])
 			}
+			return tabs
+		}
+
+		var render = function (focusSelector) {
+			var tabs = visibleTabs()
 			if (
 				!tabs.some(function (item) {
 					return item[0] === tab
@@ -444,12 +458,7 @@
 				themingPanel(panel)
 			}
 			body.appendChild(panel)
-			if (focusSelector) {
-				var target = dialog.querySelector(focusSelector)
-				if (target) {
-					target.focus()
-				}
-			}
+			focusIn(dialog, focusSelector)
 		}
 
 		var scopeSwitch = function () {
@@ -1934,17 +1943,21 @@
 					}
 				}
 			}
-			var submit = function () {
+			var validateDraft = function () {
 				draft.title = String(draft.title || '').trim()
 				draft.payoff = String(draft.payoff || '').trim()
 				draft.url = String(draft.url || '').trim()
-				error = {}
+				var found = {}
 				if (draft.title === '') {
-					error.title = t('titleRequired')
+					found.title = t('titleRequired')
 				}
 				if (!isHttps(draft.url)) {
-					error.url = t('urlRequired')
+					found.url = t('urlRequired')
 				}
+				return found
+			}
+			var submit = function () {
+				error = validateDraft()
 				if (error.title || error.url) {
 					redraw(
 						error.title
