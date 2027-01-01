@@ -2962,11 +2962,7 @@
 			// it — and every specimen then renders unstamped, which reads as a
 			// theme that has stopped working rather than as a bug in here.
 			if (rule.styleSheet) {
-				try {
-					collectScopes(rule.styleSheet.cssRules, found)
-				} catch (error) {
-					// Same as above: another origin, nothing we wanted.
-				}
+				collectImported(rule, found)
 				continue
 			}
 
@@ -2993,17 +2989,32 @@
 			if (!rule.selectorText) {
 				continue
 			}
-			var pattern = /\.([A-Za-z0-9_-]+)\[(data-v-[0-9a-f]+)\]/g
-			var match = pattern.exec(rule.selectorText)
-			while (match !== null) {
-				if (found[match[1]] === undefined) {
-					found[match[1]] = []
-				}
-				if (found[match[1]].indexOf(match[2]) === -1) {
-					found[match[1]].push(match[2])
-				}
-				match = pattern.exec(rule.selectorText)
+			recordScopes(rule.selectorText, found)
+		}
+	}
+
+	// An @import's stylesheet can belong to another origin, and reading its
+	// rules then throws: nothing we wanted.
+	function collectImported(rule, found) {
+		try {
+			collectScopes(rule.styleSheet.cssRules, found)
+		} catch (error) {
+			// Another origin.
+		}
+	}
+
+	// Every `.class[data-v-hash]` in a selector, noted once per class.
+	function recordScopes(selectorText, found) {
+		var pattern = /\.([A-Za-z0-9_-]+)\[(data-v-[0-9a-f]+)\]/g
+		var match = pattern.exec(selectorText)
+		while (match !== null) {
+			if (found[match[1]] === undefined) {
+				found[match[1]] = []
 			}
+			if (found[match[1]].indexOf(match[2]) === -1) {
+				found[match[1]].push(match[2])
+			}
+			match = pattern.exec(selectorText)
 		}
 	}
 
