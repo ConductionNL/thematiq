@@ -137,6 +137,19 @@ describe('kvk widget cards', () => {
 		expect(kvk).not.toMatch(/--thematiq-widget-header-pad-(top|inline|bottom):/)
 	})
 
+	it('sits the body of a single-row strip card on the row, with no end padding and no list inset', () => {
+		const strip = declsFor(
+			kvk,
+			/\.cn-widget-wrapper--single-row\s*>\s*\.cn-widget-wrapper__content/,
+		)
+		expect(strip['margin-inline']).toBe('0')
+		expect(strip['padding-block-end']).toBe('0')
+		// The doubled content class is what outranks the list rules' :not(:has()) counts.
+		expect(kvk).toMatch(
+			/\.cn-widget-wrapper--single-row\s*>\s*\.cn-widget-wrapper__content\.cn-widget-wrapper__content\.cn-widget-wrapper__content/,
+		)
+	})
+
 	it("sets the name cell of a headed widget table at 500, not a list card's", () => {
 		const cell = declsFor(
 			kvk,
