@@ -167,6 +167,7 @@ control MUST work for a preview started on that page without a reload, so it MUS
 the control exists and read the current preview at click time, not at page load.
 
 #### Scenario: Publish flows through apply and theming-sync dialogs
+@e2e exclude covered by tests/vitest/previewBanner.spec.js::shows the preview by name as a status, with a Publish link to the theming settings and tests/vitest/admin-apply-dialog-writes.spec.js::in publish mode promotes the preview instead of setting the set, and ends the preview on the page (vitest: the banner link, the apply dialog for the previewed set, and the publish endpoint called only after confirmation; the theming sync is a section of the apply dialog in the code, not a second dialog)
 - GIVEN an active preview of a set with theming metadata
 - WHEN the admin activates Publish on the banner
 - THEN the browser MUST navigate to the nldesign settings panel with the preview detected

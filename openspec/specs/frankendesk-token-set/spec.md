@@ -733,6 +733,7 @@ The frankendesk set MUST draw a bar list inside a launchpad widget as rows on an
 a 180px label column, a square 10px track and a 56px value column at weight 500, without a norm mark.
 
 #### Scenario: The team lead's workload card
+@e2e exclude stylesheet rules, no page of their own; covered by tests/vitest/frankendeskWorkplace.spec.js::the La Frankendesk start-page bar list draws the board LpTeamLead .f-bar rows and ::the La Frankendesk start-page bar list body starts on the head's 8px and runs 20px in from the card sides (vitest)
 - GIVEN the frankendesk set and the "Werkvoorraad per adviseur" bar-list chart
 - WHEN the card renders
 - THEN the first row's rule is the line under the head and the rows are 8px 0 apart under 1px rules
@@ -845,6 +846,7 @@ The frankendesk set MUST give the label span of a board-look state tab a line-he
 The frankendesk set MUST draw a board-look list page's quick-filter tabs 42px high with their words on an 18px line.
 
 #### Scenario: Board DqCases' tabs
+@e2e exclude stylesheet rule, no page of its own; covered by tests/vitest/frankendeskWorkplace.spec.js::the La Frankendesk state tabs draws them 42px high with the words (the label span too) on an 18px line, as board DqCases (vitest)
 - GIVEN the frankendesk set and My cases with its state tabs
 - WHEN the page renders
 - THEN each tab MUST be 42px high and its label line 18px
@@ -883,6 +885,7 @@ The frankendesk set MUST draw the words of a table's bordered next-action button
 back to the set's link blue, the same colour as its edge.
 
 #### Scenario: Voorrang geven
+@e2e exclude stylesheet rule, no page of its own; covered by tests/vitest/frankendeskWorkplace.spec.js::the La Frankendesk bordered next action points La Suite's tertiary content token at the next-action colour (vitest)
 - GIVEN the frankendesk set and the Launchpad team lead Termijnen table with `--cn-next-action-color` set
 - WHEN a bordered next-action button renders
 - THEN its label is drawn in that colour, not La Suite's violet

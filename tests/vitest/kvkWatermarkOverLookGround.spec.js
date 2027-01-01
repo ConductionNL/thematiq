@@ -58,6 +58,17 @@ describe('the page watermark over a look ground', () => {
 		expect(mark).toMatch(/pointer-events: none;/)
 	})
 
+	it('sits at the window\'s bottom right, past its edges, so the window crops it', () => {
+		const mark = body(kvk, LOOK + '::after')
+		expect(mark).toMatch(/position: fixed;/)
+		const end = mark.match(/inset-inline-end: var\(--thematiq-page-watermark-inset-x, (-?\d+)px\);/)
+		const bottom = mark.match(/bottom: var\(--thematiq-page-watermark-inset-y, (-?\d+)px\);/)
+		expect(end, 'inset-inline-end').not.toBeNull()
+		expect(bottom, 'bottom').not.toBeNull()
+		expect(Number(end[1])).toBeLessThan(0)
+		expect(Number(bottom[1])).toBeLessThan(0)
+	})
+
 	it('hides the mark on paper', () => {
 		expect(kvk).toMatch(
 			/@media print \{\s*#launchpad-app \.launchpad-container\[style\*='--launchpad-look-background'\]::after \{\s*display: none;/,
