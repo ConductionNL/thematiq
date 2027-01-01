@@ -2146,6 +2146,55 @@
 		return { wrap: wrap, range: range, number: number }
 	}
 
+	// A colour value split into its hex and alpha, or null for anything else.
+	function orgSplit(colour, value) {
+		var transforms = window.NldesignTokenTransforms || {}
+		if (colour && typeof transforms.splitAlpha === 'function') {
+			return transforms.splitAlpha(value)
+		}
+		return null
+	}
+
+	// The colour swatch of an organisation token: the fill and the picker in it.
+	function orgSwatch(token, parts) {
+		var swatch = el('span', 'nldesign-color-swatch')
+		var fill = el('span', 'nldesign-color-swatch-fill')
+		fill.style.background = token.value
+		var picker = el('input', 'nldesign-color-picker')
+		picker.type = 'color'
+		picker.setAttribute(
+			'aria-label',
+			t('thematiq', 'Color picker for {label}', { label: token.label }),
+		)
+		picker.value = parts !== null ? parts.hex : '#000000'
+		swatch.appendChild(fill)
+		swatch.appendChild(picker)
+		return { swatch: swatch, fill: fill, picker: picker }
+	}
+
+	// The reset button of an organisation token row.
+	function orgResetButton(token, fallbackValue) {
+		var reset = el(
+			'button',
+			'nldesign-btn nldesign-btn--small nldesign-reset-btn',
+		)
+		var resetIcon = el('span', 'nldesign-reset-icon')
+		resetIcon.setAttribute('aria-hidden', 'true')
+		reset.appendChild(resetIcon)
+		var resetGlyph = el('span', 'nldesign-reset-glyph', '↺')
+		resetGlyph.setAttribute('aria-hidden', 'true')
+		reset.appendChild(resetGlyph)
+		reset.type = 'button'
+		// Without a fallback in the code there is no value to go back to.
+		reset.disabled = fallbackValue === ''
+		reset.title = t('thematiq', 'Reset to default')
+		reset.setAttribute(
+			'aria-label',
+			t('thematiq', 'Reset {label} to default', { label: token.label }),
+		)
+		return reset
+	}
+
 	/**
 	 * The controls of an own token's row, the same as an editor row's: for a
 	 * colour the swatch that is its picker, the text field and the opacity; for
@@ -2174,25 +2223,13 @@
 		var fill = null
 		var picker = null
 		var opacity = null
-		var parts =
-			colour && typeof transforms.splitAlpha === 'function'
-				? transforms.splitAlpha(token.value)
-				: null
+		var parts = orgSplit(colour, token.value)
 
 		if (colour) {
-			var swatch = el('span', 'nldesign-color-swatch')
-			fill = el('span', 'nldesign-color-swatch-fill')
-			fill.style.background = token.value
-			picker = el('input', 'nldesign-color-picker')
-			picker.type = 'color'
-			picker.setAttribute(
-				'aria-label',
-				t('thematiq', 'Color picker for {label}', { label: token.label }),
-			)
-			picker.value = parts !== null ? parts.hex : '#000000'
-			swatch.appendChild(fill)
-			swatch.appendChild(picker)
-			controls.appendChild(swatch)
+			var drawn = orgSwatch(token, parts)
+			fill = drawn.fill
+			picker = drawn.picker
+			controls.appendChild(drawn.swatch)
 		}
 		controls.appendChild(text)
 		if (colour && typeof transforms.joinAlpha === 'function') {
@@ -2201,24 +2238,7 @@
 		}
 		row.appendChild(controls)
 
-		var reset = el(
-			'button',
-			'nldesign-btn nldesign-btn--small nldesign-reset-btn',
-		)
-		var resetIcon = el('span', 'nldesign-reset-icon')
-		resetIcon.setAttribute('aria-hidden', 'true')
-		reset.appendChild(resetIcon)
-		var resetGlyph = el('span', 'nldesign-reset-glyph', '↺')
-		resetGlyph.setAttribute('aria-hidden', 'true')
-		reset.appendChild(resetGlyph)
-		reset.type = 'button'
-		// Without a fallback in the code there is no value to go back to.
-		reset.disabled = fallbackValue === ''
-		reset.title = t('thematiq', 'Reset to default')
-		reset.setAttribute(
-			'aria-label',
-			t('thematiq', 'Reset {label} to default', { label: token.label }),
-		)
+		var reset = orgResetButton(token, fallbackValue)
 		row.appendChild(reset)
 
 		var show = function (value) {
@@ -2232,10 +2252,7 @@
 		}
 		// The picker and the opacity follow a typed value they can show.
 		var follow = function (value) {
-			var split =
-				colour && typeof transforms.splitAlpha === 'function'
-					? transforms.splitAlpha(value)
-					: null
+			var split = orgSplit(colour, value)
 			if (split === null) {
 				return
 			}
