@@ -133,8 +133,8 @@ cannot show is left out.
 @e2e tests/e2e/spec-coverage/workplace-layout-options-and-sheets.spec.ts
 - GIVEN the files under `css/workplace-apps/`
 - WHEN their declarations are read
-- THEN no value MUST hold a hex, rgb() or hsl() colour
-- AND every selector MUST start at `:is(#content, #content-vue)`, at `body:not(#body-login) #header`, at `#openregister-mail-sidebar`, at `.event-popover`, at `:root` (the sheet's own tokens), or at a dialog Nextcloud mounts on `<body>`: `.modal-mask`, `.file-picker` or `.calendar-edit-full`
+- THEN no value MUST hold a hex, rgb() or hsl() colour, except in the declaration of a custom property of the sheet's own (`--tl-danger: #8d1720`), because a token has to hold its value once; a colour inside a `var()` fallback is a token reference and is allowed
+- AND every selector MUST start at `:is(#content, #content-vue)`, at `body:not(#body-login) #header`, at `#openregister-mail-sidebar`, at `.event-popover`, at `:root` (the sheet's own tokens, with or without an attribute marker), or at a popup Nextcloud mounts on `<body>`: `.modal-mask`, `.file-picker`, `.calendar-edit-full` or `.action-item__popper`
 - AND a selector with `:has(` MUST start at `:is(#content, #content-vue)`
 
 ### Requirement: The Workplace Layout Is An Admin Option

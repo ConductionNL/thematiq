@@ -57,16 +57,15 @@ test.describe('the per-app workplace sheets', () => {
 			'.modal-mask',
 			'.file-picker',
 			'.calendar-edit-full',
-			// Spec drift: calendar.css also scopes by the :root marker
-			// (--thematiq-app-layer, --thematiq-calendar-new-event); the spec text does not list it.
+			// The action menus (NcActions) mount their popper on <body> too.
+			'.action-item__popper',
 			':root',
 		]
 		for (const sheet of sheets) {
 			const css = stripComments(fs.readFileSync(path.join(dir, sheet), 'utf8'))
 			const decls = [...css.matchAll(/\{([^{}]*)\}/g)].map((m) => m[1])
-			// Spec drift: deck.css defines its own status tokens (--thematiq-deck-status-*)
-			// with hex values; a custom property is a token definition, so only the
-			// declarations that use a colour are held to the rule.
+			// A custom property is a token definition and may hold a literal colour
+			// (the spec allows it); only the other declarations are held to the rule.
 			for (const raw of decls) {
 				const body = raw.replace(/(^|;)\s*--[\w-]+\s*:[^;]*/g, '$1')
 				expect(body, `${sheet} colour literal`).not.toMatch(
