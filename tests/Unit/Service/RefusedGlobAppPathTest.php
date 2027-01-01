@@ -19,6 +19,7 @@ use OCA\Thematiq\Service\ContrastService;
 use OCA\Thematiq\Service\CssParserService;
 use OCA\Thematiq\Service\DenhaagContrastPairs;
 use OCA\Thematiq\Service\FontStylesheet;
+use OCA\Thematiq\Service\NldesignCssSource;
 use OCA\Thematiq\Service\ReuseLicences;
 use OCA\Thematiq\Service\RuntimeFile\AppFilePath;
 use OCA\Thematiq\Service\SettableContrastPairs;
@@ -47,6 +48,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ColourFunctionEvaluator::class)]
 #[UsesClass(DenhaagContrastPairs::class)]
 #[UsesClass(FontStylesheet::class)]
+#[UsesClass(NldesignCssSource::class)]
 #[UsesClass(ReuseLicences::class)]
 #[UsesClass(SettableContrastPairs::class)]
 #[UsesClass(ShellRoleMapper::class)]
