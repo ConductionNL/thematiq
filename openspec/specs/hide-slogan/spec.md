@@ -228,6 +228,7 @@ The hide slogan checkbox in the admin settings MUST reflect and control the curr
 The hide slogan feature MUST support Dutch government branding requirements for clean login pages.
 
 #### Scenario: Rijkshuisstijl login page compliance
+@e2e exclude the stylesheet is a static file and its loading is decided in PHP, neither of which a browser run adds to; vitest tests/vitest/hideSloganSheet.spec.js::Scenario: Rijkshuisstijl login page compliance, the guest footer is hidden on the login page, and PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testHideSloganLoadsForEveryTokenSet (the rijkshuisstijl row)
 - GIVEN the rijkshuisstijl token set is active
 - AND the hide slogan feature is enabled
 - WHEN the login page renders
@@ -236,6 +237,7 @@ The hide slogan feature MUST support Dutch government branding requirements for 
 - AND the clean appearance MUST align with Rijkshuisstijl guidelines
 
 #### Scenario: Municipality login page compliance
+@e2e exclude the same sheet and the same loading rule as the Rijkshuisstijl scenario; vitest tests/vitest/hideSloganSheet.spec.js::Scenario: Rijkshuisstijl login page compliance, the guest footer is hidden on the login page, and PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testHideSloganLoadsForEveryTokenSet (the amsterdam row)
 - GIVEN a gemeente token set (e.g., amsterdam) is active
 - AND the hide slogan feature is enabled
 - WHEN the login page renders
@@ -243,6 +245,7 @@ The hide slogan feature MUST support Dutch government branding requirements for 
 - AND the Nextcloud slogan MUST NOT distract from the government branding
 
 #### Scenario: Feature works with all token sets
+@e2e exclude the stylesheet is a static file and its loading is decided in PHP; vitest tests/vitest/hideSloganSheet.spec.js::Scenario: Feature works with all token sets, the sheet names no token and no token set, and PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testHideSloganLoadsForEveryTokenSet (nextcloud, rijkshuisstijl and amsterdam)
 - GIVEN any token set is active (including stock Nextcloud)
 - WHEN the hide slogan feature is enabled
 - THEN the slogan MUST be hidden regardless of which token set is selected
@@ -262,8 +265,6 @@ The hide slogan setting takes effect at boot time (CSS injection), so changes MU
 - WHEN the admin opens the login page in a new tab or incognito window
 - THEN the slogan MUST be hidden
 - AND this confirms the setting is active
-
-@e2e exclude the stylesheet is a static file and its loading is decided in PHP, neither of which a browser run adds to; covered by tests/vitest/hideSloganSheet.spec.js::Scenario: Rijkshuisstijl login page compliance, the guest footer is hidden on the login page and tests/vitest/hideSloganSheet.spec.js::Scenario: Feature works with all token sets, the sheet names no token and no token set (vitest), and tests/Unit/Service/CssInjectionServiceTest.php::testHideSloganLoadsForEveryTokenSet (PHPUnit). The municipality scenario is the same sheet and the same loading rule as the Rijkshuisstijl one.
 
 ## Current Implementation Status
 
