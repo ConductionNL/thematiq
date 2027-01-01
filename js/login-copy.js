@@ -830,17 +830,30 @@
 			return
 		}
 		if (banner === null) {
-			banner = document.createElement('div')
-			banner.className = ERROR
-			banner.setAttribute('role', 'alert')
-			appendText(banner, 'strong', ERROR + '__title', title)
-			appendText(banner, 'span', ERROR + '__body', body)
+			banner = buildErrorBanner(title, body)
 		}
 		var headline = fieldset.querySelector('.login-form__headline')
 		var anchor = headline ? headline.nextSibling : fieldset.firstChild
 		if (banner.parentNode !== fieldset || banner.previousSibling !== headline) {
 			fieldset.insertBefore(banner, anchor)
 		}
+	}
+
+	/**
+	 * The alert that replaces Nextcloud's bare failure line.
+	 *
+	 * @param {string} title The bold headline.
+	 * @param {string} body The explanation.
+	 * @return {Element} The banner, not yet placed.
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function buildErrorBanner(title, body) {
+		var banner = document.createElement('div')
+		banner.className = ERROR
+		banner.setAttribute('role', 'alert')
+		appendText(banner, 'strong', ERROR + '__title', title)
+		appendText(banner, 'span', ERROR + '__body', body)
+		return banner
 	}
 
 	/**
