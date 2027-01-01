@@ -3129,6 +3129,122 @@
 	/* The stage                                                         */
 	/* ---------------------------------------------------------------- */
 
+	// The specimens of a stage: one wide drawing, or one cell per drawn state.
+	function drawSpecimens(state, component, build, ground) {
+		if (component.layout === 'wide') {
+			// One specimen, full width. A table,
+			// a list, a dialog or a navigation column cannot be judged from a
+			// thumbnail of one state: what an admin is deciding about is the
+			// rhythm of the whole thing — the rules between rows, the zebra
+			// against the hover, the spacing of the crumbs.
+			var wide = el('div', 'nldesign-pg-wide')
+			renderMarkup(
+				wide,
+				typeof build === 'function'
+					? build(null, component, versionOf(state, component))
+					: fallbackSample(),
+			)
+			scopeSpecimen(wide)
+			ground.appendChild(wide)
+		} else {
+			var cells = el('div', 'nldesign-pg-states')
+			drawnStates(component).forEach(function (stateDef) {
+				var cell = el('div', 'nldesign-pg-st')
+				var sample = el('div', 'nldesign-pg-sample')
+				renderMarkup(
+					sample,
+					typeof build === 'function'
+						? build(stateDef.id, component)
+						: fallbackSample(),
+				)
+				scopeSpecimen(sample)
+				cell.appendChild(sample)
+				// The STATE under the specimen ("hover"), not the label — the
+				// label says what the state's tokens paint and is the legend's
+				// job. Saying it twice leaves the cells unnamed and the legend
+				// redundant.
+				cell.appendChild(el('span', '', stateDef.id))
+				cells.appendChild(cell)
+			})
+			ground.appendChild(cells)
+		}
+
+		// What is left of the legend: the corner radius, which is the one fact
+		// about a specimen that no row below states in the same words. The
+		// numbered list that used to sit here, and the markers that replaced
+		// it, both said what the cell captions and the rows already say — the
+		// state's name above each specimen, and what each token paints beside
+		// its own row.
+	}
+
+	// The corner radius the component is drawn with, when it names a token.
+	function appendLegend(state, component) {
+		var legend = el('div', 'nldesign-pg-callouts')
+		if (component.radiusToken) {
+			legend.appendChild(
+				el(
+					'span',
+					'nldesign-pg-dim',
+					t('thematiq', 'corner radius {value}', {
+						value: readVar(state.preview, component.radiusToken, '8px'),
+					})
+						+ ' ← '
+						+ component.radiusToken,
+				),
+			)
+		}
+		if (legend.childNodes.length > 0) {
+			state.stage.appendChild(legend)
+		}
+
+		// Where the stage reports what a specimen just did. Always present and
+		// always the same height, so saying something never moves anything.
+		// The states an admin makes for themselves get a line saying so, rather
+		// than a frozen copy pretending to be one.
+	}
+
+	// What hover and focus show, and what the header glyphs do on old releases.
+	function appendPointerNotes(state, component) {
+		var pointable = component.states.filter(isPointable)
+		if (pointable.length > 0) {
+			state.stage.appendChild(
+				el(
+					'div',
+					'nldesign-pg-pointable',
+					t(
+						'thematiq',
+						'Hover the component, or give it focus, for {states}.',
+						{
+							states: pointable
+								.map(function (stateDef) {
+									return stateDef.id
+								})
+								.join(t('thematiq', ' and ')),
+						},
+					),
+				),
+			)
+		}
+
+		// Nextcloud 32 and 33 draw the app menu from white icon IMAGES, and a
+		// colour cannot reach an image — only a filter can, and Nextcloud picks
+		// that filter from its own background colour, not from the header's.
+		// Said on the stage, because the specimen is right and still looks like
+		// the glyph token is broken.
+		if (component.id === 'header-bar' && versionOf(state, component) < 34) {
+			state.stage.appendChild(
+				el(
+					'div',
+					'nldesign-pg-pointable',
+					t(
+						'thematiq',
+						'On Nextcloud 32 and 33 the app icons are images, so "Header glyphs" does not recolor them: they stay white. The other header glyphs do follow it. From Nextcloud 34 the app menu follows it too.',
+					),
+				),
+			)
+		}
+	}
+
 	/**
 	 * Draw one component on the stage: its title, one cell per state under its
 	 * own name, and the legend.
@@ -3206,110 +3322,11 @@
 		)
 		state.stage.appendChild(ground)
 
-		if (component.layout === 'wide') {
-			// One specimen, full width. A table,
-			// a list, a dialog or a navigation column cannot be judged from a
-			// thumbnail of one state: what an admin is deciding about is the
-			// rhythm of the whole thing — the rules between rows, the zebra
-			// against the hover, the spacing of the crumbs.
-			var wide = el('div', 'nldesign-pg-wide')
-			renderMarkup(
-				wide,
-				typeof build === 'function'
-					? build(null, component, versionOf(state, component))
-					: fallbackSample(),
-			)
-			scopeSpecimen(wide)
-			ground.appendChild(wide)
-		} else {
-			var cells = el('div', 'nldesign-pg-states')
-			drawnStates(component).forEach(function (stateDef) {
-				var cell = el('div', 'nldesign-pg-st')
-				var sample = el('div', 'nldesign-pg-sample')
-				renderMarkup(
-					sample,
-					typeof build === 'function'
-						? build(stateDef.id, component)
-						: fallbackSample(),
-				)
-				scopeSpecimen(sample)
-				cell.appendChild(sample)
-				// The STATE under the specimen ("hover"), not the label — the
-				// label says what the state's tokens paint and is the legend's
-				// job. Saying it twice leaves the cells unnamed and the legend
-				// redundant.
-				cell.appendChild(el('span', '', stateDef.id))
-				cells.appendChild(cell)
-			})
-			ground.appendChild(cells)
-		}
+		drawSpecimens(state, component, build, ground)
 
-		// What is left of the legend: the corner radius, which is the one fact
-		// about a specimen that no row below states in the same words. The
-		// numbered list that used to sit here, and the markers that replaced
-		// it, both said what the cell captions and the rows already say — the
-		// state's name above each specimen, and what each token paints beside
-		// its own row.
-		var legend = el('div', 'nldesign-pg-callouts')
-		if (component.radiusToken) {
-			legend.appendChild(
-				el(
-					'span',
-					'nldesign-pg-dim',
-					t('thematiq', 'corner radius {value}', {
-						value: readVar(state.preview, component.radiusToken, '8px'),
-					})
-						+ ' ← '
-						+ component.radiusToken,
-				),
-			)
-		}
-		if (legend.childNodes.length > 0) {
-			state.stage.appendChild(legend)
-		}
+		appendLegend(state, component)
 
-		// Where the stage reports what a specimen just did. Always present and
-		// always the same height, so saying something never moves anything.
-		// The states an admin makes for themselves get a line saying so, rather
-		// than a frozen copy pretending to be one.
-		var pointable = component.states.filter(isPointable)
-		if (pointable.length > 0) {
-			state.stage.appendChild(
-				el(
-					'div',
-					'nldesign-pg-pointable',
-					t(
-						'thematiq',
-						'Hover the component, or give it focus, for {states}.',
-						{
-							states: pointable
-								.map(function (stateDef) {
-									return stateDef.id
-								})
-								.join(t('thematiq', ' and ')),
-						},
-					),
-				),
-			)
-		}
-
-		// Nextcloud 32 and 33 draw the app menu from white icon IMAGES, and a
-		// colour cannot reach an image — only a filter can, and Nextcloud picks
-		// that filter from its own background colour, not from the header's.
-		// Said on the stage, because the specimen is right and still looks like
-		// the glyph token is broken.
-		if (component.id === 'header-bar' && versionOf(state, component) < 34) {
-			state.stage.appendChild(
-				el(
-					'div',
-					'nldesign-pg-pointable',
-					t(
-						'thematiq',
-						'On Nextcloud 32 and 33 the app icons are images, so "Header glyphs" does not recolor them: they stay white. The other header glyphs do follow it. From Nextcloud 34 the app menu follows it too.',
-					),
-				),
-			)
-		}
+		appendPointerNotes(state, component)
 
 		versionNotes(state, component).forEach(function (line) {
 			state.stage.appendChild(el('div', 'nldesign-pg-pointable', line))
