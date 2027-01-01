@@ -12,6 +12,7 @@ MUST sit under it, and the preview MUST gain a component stage alongside its exi
 login views. The panel MUST keep working when the playground does not build.
 
 #### Scenario: An admin opens the theming panel
+@e2e tests/e2e/spec-coverage/component-playground-selector.spec.ts
 - GIVEN an authenticated administrator
 - WHEN they open the admin theming settings
 - THEN the token editor's tabs MUST appear above the preview as the selector

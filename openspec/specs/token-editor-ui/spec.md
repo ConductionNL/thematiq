@@ -53,6 +53,7 @@ Component groups follow the tabs, one per owning component or app, each under a 
 - AND no token MUST appear in more than one
 
 #### Scenario: The date picker has its own group
+@e2e tests/e2e/spec-coverage/token-editor-search-and-groups.spec.ts
 - GIVEN the registry holds `--nldesign-nc-dp-hover-color` owned by the date picker
 - WHEN the admin opens the "Date picker" group
 - THEN the token MUST be listed there with `--dp-hover-color` as its row label
@@ -303,12 +304,14 @@ with 400.
 The editor MUST offer one search field that filters every tab and group by label, CSS name and owning component.
 
 #### Scenario: Search by CSS name
+@e2e tests/e2e/spec-coverage/token-editor-search-and-groups.spec.ts
 - GIVEN the editor is open
 - WHEN the admin types `dp-hover` in the search field
 - THEN `--nldesign-nc-dp-hover-color` MUST be shown
 - AND groups without a match MUST be hidden
 
 #### Scenario: Search by component name
+@e2e tests/e2e/spec-coverage/token-editor-dutch-search.spec.ts
 - GIVEN the editor is open in Dutch
 - WHEN the admin types `datumkiezer`
 - THEN every token of the date picker group MUST be shown
@@ -324,6 +327,7 @@ The editor MUST offer one search field that filters every tab and group by label
 The Advanced group MUST be collapsed by default and MUST show a warning, in text, that its values change Nextcloud's layout and can break it.
 
 #### Scenario: The group starts collapsed
+@e2e tests/e2e/spec-coverage/token-editor-search-and-groups.spec.ts
 - GIVEN the editor is opened
 - WHEN the page renders
 - THEN the Advanced group MUST be collapsed
@@ -347,6 +351,7 @@ Each row MUST show the value Nextcloud gives the variable under the admin's curr
 - THEN the row for `--dp-hover-color` MUST show Nextcloud's own light value next to the field
 
 #### Scenario: A note is shown
+@e2e tests/e2e/spec-coverage/token-editor-search-and-groups.spec.ts
 - GIVEN the description of `--color-text-selection` says it colours the text the user has selected
 - WHEN its row renders
 - THEN the description MUST be shown with the row

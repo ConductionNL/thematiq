@@ -91,6 +91,7 @@ When the active token set declares an SVG favicon under `img/logos/`, thematiq S
 The domain the workspace answers on SHALL be set in Nextcloud's `config.php` (`trusted_domains`, `overwrite.cli.url`) and in hosting, not in thematiq. Every URL thematiq writes into a page, a stylesheet or an email SHALL be built through Nextcloud's `IURLGenerator`, so it carries the configured domain.
 
 #### Scenario: The workspace moves to the organisation's domain
+@e2e tests/e2e/spec-coverage/platform-properties.spec.ts
 - GIVEN an administrator serves the workspace on `werkplek.example.nl`
 - WHEN a user opens a page with a token set that has a logo
 - THEN every URL thematiq emitted on that page points at `werkplek.example.nl`
@@ -100,6 +101,7 @@ The domain the workspace answers on SHALL be set in Nextcloud's `config.php` (`t
 The imprint and privacy statement links in the footer and on the login page SHALL be core Theming fields. thematiq SHALL NOT hide or restyle them out of view. The email footer links thematiq adds (privacy and accessibility statement) SHALL be thematiq settings and SHALL NOT change core's fields.
 
 #### Scenario: A privacy link is set in core
+@e2e tests/e2e/spec-coverage/platform-properties.spec.ts
 - GIVEN an administrator set a privacy statement URL on core's Theming page
 - WHEN a visitor opens the login page with any thematiq token set active
 - THEN the privacy statement link is visible

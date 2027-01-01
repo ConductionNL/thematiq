@@ -90,11 +90,13 @@ Theming page's shared field style, as every other dropdown there (#2549).
 - THEN the panel MUST carry the container radius, a 1px border and the card shadow colour, and its title the card title size
 
 #### Scenario: The Files list is one card
+@e2e tests/e2e/spec-coverage/workplace-light-surface.spec.ts
 - GIVEN `css/workplace-layout.css`
 - WHEN the Files list rules are read
 - THEN the list MUST carry the main background, a 1px border and the container radius, its header and footer rows the main background, and its header labels 14px
 
 #### Scenario: Settings sections are cards
+@e2e tests/e2e/spec-coverage/workplace-light-surface.spec.ts
 - GIVEN `css/workplace-layout.css`
 - WHEN the settings rules are read
 - THEN every section MUST carry the main background, a 1px border and the container radius
@@ -122,11 +124,13 @@ cannot show is left out.
 - AND neither `workplace-apps/brand` nor `workplace-apps/common` MUST be linked
 
 #### Scenario: Another app loads none
+@e2e tests/e2e/spec-coverage/workplace-layout-app-sheets.spec.ts
 - GIVEN the light layout
 - WHEN a Files page renders
 - THEN no `workplace-apps/` sheet MUST be linked
 
 #### Scenario: The sheets use tokens only
+@e2e tests/e2e/spec-coverage/workplace-layout-options-and-sheets.spec.ts
 - GIVEN the files under `css/workplace-apps/`
 - WHEN their declarations are read
 - THEN no value MUST hold a hex, rgb() or hsl() colour
@@ -139,6 +143,7 @@ The app MUST store the choice in the app config key `workplace_layout`. The valu
 be admin only, MUST reject any other value with HTTP 400 and MUST write an audit entry.
 
 #### Scenario: The choice is stored
+@e2e tests/e2e/spec-coverage/workplace-layout-default.spec.ts
 - GIVEN an administrator
 - WHEN `POST /settings/layout` is called with `workplaceLayout=light`
 - THEN `workplace_layout` MUST be stored as `light`
@@ -201,11 +206,13 @@ image MUST get nothing drawn. A set that ships `img/logos/<set>-emblem-grey.svg`
 file's absolute url in the logo layer, and no other set's logo layer MUST change.
 
 #### Scenario: A set without a watermark draws nothing
+@e2e tests/e2e/spec-coverage/workplace-light-surface.spec.ts
 - GIVEN the light layout and a set that declares no watermark image
 - WHEN the watermark rule is resolved
 - THEN its background image MUST be `none`
 
 #### Scenario: Zuiddrecht draws its grey shield
+@e2e tests/e2e/spec-coverage/workplace-layout-options-and-sheets.spec.ts
 - GIVEN the set `zuiddrecht`, which ships `img/logos/zuiddrecht-emblem-grey.svg`
 - WHEN its logo layer is built
 - THEN the layer MUST declare `--nldesign-login-watermark-image` with the absolute url of that file
@@ -266,6 +273,7 @@ value an option does not accept with HTTP 400 and store nothing, and MUST write 
 option that changed. The admin page MUST show each with the pattern the two older options use.
 
 #### Scenario: The newer choices are stored and audited
+@e2e tests/e2e/spec-coverage/workplace-layout-options-and-sheets.spec.ts
 - GIVEN an administrator
 - WHEN `POST /settings/layout` is called with `navigationWidth=300`, `navigationActiveStyle=soft`, `brandStripePlacement=login` and `loginWatermark=0`
 - THEN each MUST be stored under its key
@@ -401,6 +409,7 @@ Nextcloud's login page.
 - AND the password button MUST be drawn outlined
 
 #### Scenario: Remember me and Log in with a device stay on the card
+@e2e tests/e2e/spec-coverage/workplace-light-options.spec.ts
 - GIVEN the light workplace
 - WHEN the login page renders
 - THEN Remember me MUST show under the password, before the login button, with its box on the fields' left edge and its words in regular 14px
@@ -429,6 +438,7 @@ this server. At most six links MUST be shown. An administrator MAY store the sam
 config key `not_found_copy`; its keys MUST win over the set's, key by key.
 
 #### Scenario: Zuiddrecht ships the board's copy (token set may carry the not-found copy)
+@e2e tests/e2e/spec-coverage/workplace-not-found.spec.ts
 - GIVEN the token set `zuiddrecht` and a Dutch request
 - WHEN the not-found copy is resolved
 - THEN the eyebrow MUST be "Foutcode 404" and the title "Pagina niet gevonden"
@@ -450,6 +460,7 @@ assistive technology) and the hint. With at least one link, Nextcloud's "Back to
 give way to them; without links it MUST stay. A failure MUST be logged and MUST leave Nextcloud's page.
 
 #### Scenario: Zuiddrecht's not-found page
+@e2e tests/e2e/spec-coverage/workplace-not-found.spec.ts
 - GIVEN the token set `zuiddrecht` and a Dutch browser
 - WHEN a page that does not exist is opened
 - THEN the card MUST show "Foutcode 404", "Pagina niet gevonden", the explanation, "Of ga verder naar" and "De homepage"
@@ -462,6 +473,7 @@ give way to them; without links it MUST stay. A failure MUST be logged and MUST 
 - THEN the not-found copy MUST NOT be asked
 
 #### Scenario: Without links the back button stays
+@e2e tests/e2e/spec-coverage/workplace-not-found.spec.ts
 - GIVEN a copy without links
 - WHEN the page renders
 - THEN Nextcloud's "Back to …" button MUST stay
@@ -580,6 +592,7 @@ token.
 - THEN the search field MUST start at 437px, and the bell, the contacts menu, the divider and the person MUST follow at the end of the bar
 
 #### Scenario: A narrow window
+@e2e tests/e2e/spec-coverage/workplace-light-shell.spec.ts
 - GIVEN a window of 1200px
 - WHEN the bar renders
 - THEN the search field MUST follow the grid button instead of being centred
@@ -660,6 +673,7 @@ The entry height MUST be the custom property `--tq-row` (default 34 px), so an a
 loaded for one app can set another board's height on its own scope without `!important` and without a higher-specificity override.
 
 #### Scenario: Files has the boards' navigation
+@e2e tests/e2e/spec-coverage/same-shell-every-page.spec.ts
 - GIVEN the Zuiddrecht set and a 1440 px window
 - WHEN a Files page renders
 - THEN every entry of `#app-navigation-vue` MUST be 34 px high with a 14 px label
@@ -729,6 +743,7 @@ empty state (`NcEmptyContent`) MUST show its icon centred in a 64 px circle of t
 a hairline, over its title in 20 px bold. Every colour MUST read a token.
 
 #### Scenario: The Files sidebar
+@e2e tests/e2e/spec-coverage/same-shell-every-page.spec.ts
 - GIVEN the Zuiddrecht set
 - WHEN the sidebar of a file is opened
 - THEN its title MUST be 20 px bold and its tabs a strip of folder tabs
@@ -740,11 +755,13 @@ a hairline, over its title in 20 px bold. Every colour MUST read a token.
 - THEN its title MUST be 20 px bold, as in the Files sidebar
 
 #### Scenario: The keyboard keeps the ring
+@e2e tests/e2e/spec-coverage/workplace-light-shell.spec.ts
 - GIVEN a sidebar whose title the app focuses
 - WHEN the person reached it with the keyboard
 - THEN the title MUST show the focus ring
 
 #### Scenario: An empty folder
+@e2e tests/e2e/spec-coverage/workplace-light-shell.spec.ts
 - GIVEN an empty folder in Files
 - WHEN it renders
 - THEN its icon MUST sit in a 64 px circle over a 20 px bold title
@@ -795,6 +812,7 @@ word set as a quoted CSS variable on the root. It MUST write text only.
 - THEN the root MUST carry `data-thematiq-pointer` after the click and not after the key
 
 #### Scenario: Without the light layout
+@e2e tests/e2e/spec-coverage/workplace-layout-app-sheets.spec.ts
 - GIVEN the default layout
 - WHEN a page renders
 - THEN `js/workplace-apps.js` MUST NOT be loaded, and run on its own it MUST change nothing
@@ -814,6 +832,7 @@ MUST set the content panel's ground.
 - THEN its content panel MUST carry the main background from the shared rule, and neither app sheet MUST set it
 
 #### Scenario: Dashboard canvases and settings pages keep the page ground
+@e2e tests/e2e/spec-coverage/workplace-light-shell.spec.ts
 - GIVEN the light layout
 - WHEN core Dashboard, a Conduction dashboard page on the page ground, or an admin or personal settings page renders
 - THEN the shared rule MUST NOT match its content panel
@@ -877,6 +896,7 @@ open app.
 - THEN they MUST weigh at most 76,165 bytes and 13,777 bytes gzipped
 
 #### Scenario: Files under the cap
+@e2e tests/e2e/spec-coverage/workplace-light-shell.spec.ts
 - GIVEN the Zuiddrecht set
 - WHEN the stylesheets of a Files page are summed without their comments
 - THEN they MUST weigh at most 76,165 bytes and 13,777 bytes gzipped
@@ -894,6 +914,7 @@ navigation entry's text inside its entry, with the content beside the navigation
 1440 px, and with the brand start in the bar.
 
 #### Scenario: The four apps in the light layout
+@e2e tests/e2e/spec-coverage/same-shell-every-page.spec.ts
 - GIVEN the Zuiddrecht set
 - WHEN Files, the personal settings, the administration settings, Talk and Contacts are opened at 1440 px and at 390 px
 - THEN no page MUST scroll sideways
@@ -1186,6 +1207,7 @@ English: the title, the intro line, the SSO label, the divider, the field and re
 submit, reset and device labels and the footer line.
 
 #### Scenario: The Dutch copy resolves from the set
+@e2e tests/e2e/spec-coverage/workplace-kvk-login.spec.ts
 - GIVEN the kvk set's `login` block from `token-sets.json`
 - WHEN the login copy is resolved for `nl`
 - THEN the title MUST be "Inloggen op de werkplek"
@@ -1218,6 +1240,7 @@ carry `--thematiq-login-aside-ground` (default `--color-primary-element-light`) 
 colour under its gradient.
 
 #### Scenario: A set with a 6px band
+@e2e tests/e2e/spec-coverage/workplace-kvk-login.spec.ts
 - GIVEN a set that sets `--thematiq-login-band-height` to 6px
 - WHEN the login page is drawn at 1440px with an aside
 - THEN the aside MUST start at y=6
@@ -1239,6 +1262,7 @@ presses Nextcloud's device login button, and MUST hide that button in the card. 
 the card's button MUST stay and the footer link MUST NOT show.
 
 #### Scenario: Pressing the footer link
+@e2e tests/e2e/spec-coverage/workplace-login-aside.spec.ts
 - GIVEN a login card with a device login
 - WHEN the reader presses "Inloggen met een apparaat" in the footer
 - THEN Nextcloud's device login button MUST be pressed
@@ -1279,12 +1303,14 @@ drawn. Every value MUST be written as text.
 - AND `aside.feature` MUST hold the English title
 
 #### Scenario: The page is drawn in two columns
+@e2e tests/e2e/spec-coverage/workplace-login-aside.spec.ts
 - GIVEN the resolved copy has an aside
 - WHEN the login page loads with the light workplace
 - THEN an `aside.thematiq-login-aside` MUST be the last child of the body, drawn once
 - AND the body MUST carry `data-thematiq-login-aside`
 
 #### Scenario: No aside, no change
+@e2e tests/e2e/spec-coverage/workplace-login-aside.spec.ts
 - GIVEN the resolved copy has no aside, or one with neither a figure value nor a feature title
 - WHEN the login page loads
 - THEN no aside MUST be drawn and the body MUST NOT carry `data-thematiq-login-aside`
@@ -1354,12 +1380,14 @@ its `layout` block; a stored administrator value MUST win over the set's. While 
 every page MUST load `css/page-watermark.css`; while it resolves to `0`, no page MUST load it.
 
 #### Scenario: A set that says nothing loads nothing
+@e2e tests/e2e/spec-coverage/workplace-login-brand.spec.ts
 - GIVEN a token set whose `layout` block has no `page_watermark`
 - WHEN the page's stylesheets are resolved
 - THEN `pageWatermark` MUST be false
 - AND the stylesheets MUST NOT contain `page-watermark`
 
 #### Scenario: A set switches it on
+@e2e tests/e2e/spec-coverage/workplace-login-brand.spec.ts
 - GIVEN a token set with `layout.page_watermark` `"1"`
 - WHEN the page's stylesheets are resolved
 - THEN `pageWatermark` MUST be true
@@ -1437,12 +1465,14 @@ MUST draw nothing and set no attribute. The caption's colour MUST come from
 `--thematiq-login-brand-color`, the main text colour when unset.
 
 #### Scenario: A ministry names itself beside the lint
+@e2e tests/e2e/spec-coverage/workplace-login-brand.spec.ts
 - GIVEN the copy `{brandName: "Ministerie van Voorbeeldzaken", brandTagline: "werkplek voor beleid en wetgeving"}`
 - WHEN the login page renders
 - THEN the guest header MUST hold the logo and one caption with the two lines as text
 - AND the header MUST carry `data-thematiq-login-brand`
 
 #### Scenario: No brand keys, no change
+@e2e tests/e2e/spec-coverage/workplace-login-brand.spec.ts
 - GIVEN copy without `brandName` and `brandTagline`
 - WHEN the login page renders
 - THEN no caption MUST be drawn and the header MUST NOT carry `data-thematiq-login-brand`
