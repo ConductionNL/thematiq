@@ -418,6 +418,39 @@
 	}
 }
 
+/* `--thematiq-title-band-text: 1` (1 Jan 2027, from frankendesk and kvk): the
+ * date line and the sentence of a launchpad title widget with figures beside
+ * it (the greeting band). Date: --thematiq-title-band-date-size (14px) and
+ * --thematiq-title-band-date-color (the muted text colour). Sentence:
+ * --thematiq-title-band-summary-size (the title widget's own summary size, 16px),
+ * -weight (400) and -color (the main text colour). A set without the flag keeps
+ * the library's band. */
+@container style(--thematiq-title-band-text: 1) {
+	#app-content-vue
+		.lp-title-widget:has(.lp-title-widget__figures)
+		.lp-title-widget__date {
+		font-size: var(--thematiq-title-band-date-size, 14px);
+		color: var(
+			--thematiq-title-band-date-color,
+			var(--color-text-maxcontrast)
+		) !important;
+	}
+
+	#app-content-vue
+		.lp-title-widget:has(.lp-title-widget__figures)
+		.lp-title-widget__summary {
+		font-size: var(
+			--thematiq-title-band-summary-size,
+			var(--lp-title-summary-size, 16px)
+		);
+		font-weight: var(--thematiq-title-band-summary-weight, 400);
+		color: var(
+			--thematiq-title-band-summary-color,
+			var(--color-main-text)
+		) !important;
+	}
+}
+
 /* `--thematiq-nav-settings-entry: 1` (29 Dec 2026, from baarn and
  * zuiddrecht): the sidebar's settings foldout is drawn as one of the footer
  * entries, with no margin or padding of its own, a 10px side padding on its button

@@ -112,14 +112,13 @@ describe('kvk greeting band', () => {
 	})
 
 	it("dates launchpad's title with figures in the heading colour at 15px, and keeps its page out of the 18px dashboard titles", () => {
-		const date = declsFor(
-			kvk,
-			(s) =>
-				s
-				=== '#app-content-vue .lp-title-widget:has(.lp-title-widget__figures) .lp-title-widget__date',
+		// The date line is the shared greeting band rule (--thematiq-title-band-text),
+		// fed by kvk's tokens.
+		expect(kvk).toMatch(/--thematiq-title-band-text:\s*1;/)
+		expect(kvk).toMatch(/--thematiq-title-band-date-size:\s*15px;/)
+		expect(kvk).toMatch(
+			/--thematiq-title-band-date-color:\s*var\(--kvk-basis-heading-color\);/,
 		)
-		expect(date['font-size']).toBe('15px')
-		expect(date.color).toBe('var(--kvk-basis-heading-color)')
 
 		const eighteen = []
 		postcss.parse(kvk).walkDecls('--cn-widget-title-size', (d) => {
