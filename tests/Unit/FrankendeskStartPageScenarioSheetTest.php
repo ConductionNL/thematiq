@@ -173,7 +173,7 @@ class FrankendeskStartPageScenarioSheetTest extends TestCase {
 	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-settings-foldout
 	 */
 	public function testTheSettingsFoldoutIsAnEntryWithWordsAndAnIconAsTheBoardDrawsThem(): void {
-		$container = $this->block(selectorTail: self::SETTINGS . ')';
+		$container = $this->block(selectorTail: self::SETTINGS);
 		$this->assertStringContainsString(needle: 'margin-inline: 14px !important;', haystack: $container);
 		$this->assertStringContainsString(needle: 'padding-inline: 0 !important;', haystack: $container);
 
