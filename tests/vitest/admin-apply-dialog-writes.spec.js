@@ -421,6 +421,8 @@ describe('admin.js: confirming the token-set apply dialog', () => {
 		click(document.getElementById('nldesign-preview-publish-btn'))
 		await flush()
 		expect(applyDialog()).not.toBeNull()
+		// Only the confirmation calls the publish endpoint.
+		expect(sent('/settings/preview/publish')).toHaveLength(0)
 
 		await confirmApply()
 
