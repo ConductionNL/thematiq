@@ -2025,12 +2025,7 @@
 			countOf(drawn, count, counts)
 			return
 		}
-		var lines = hintAtTitle(menu)
-			? []
-			: [text(labels, 'dragHint'), text(labels, 'moveHint')].filter(Boolean)
-		if (lines.length === 0 && !hintAtTitle(menu) && text(menu, 'hint') !== '') {
-			lines = [text(menu, 'hint')]
-		}
+		var lines = footerHints(menu, labels)
 		var label = text(menu, 'manageLabel')
 		if (
 			lines.length === 0
@@ -2051,9 +2046,45 @@
 			})
 			el.appendChild(hints)
 		}
+		footerManage(el, grid, menu, manage)
+		countOf(el, count, counts)
+	}
+
+	/**
+	 * The hint lines the footer shows: none when the hint sits beside the
+	 * title, else the drag and keyboard hints, else the set's own hint.
+	 *
+	 * @param {object} menu The menu.
+	 * @param {object} labels The texts.
+	 * @return {Array<string>} The non-empty lines.
+	 * @spec openspec/changes/apps-menu-board-options/specs/workplace-layout/spec.md#requirement-a-token-set-may-shape-the-apps-menus-sections-and-footer
+	 */
+	function footerHints(menu, labels) {
+		if (hintAtTitle(menu)) {
+			return []
+		}
+		var lines = [text(labels, 'dragHint'), text(labels, 'moveHint')].filter(
+			Boolean,
+		)
+		if (lines.length === 0 && text(menu, 'hint') !== '') {
+			lines = [text(menu, 'hint')]
+		}
+		return lines
+	}
+
+	/**
+	 * Add the settings button, or else the manage link, to the footer.
+	 *
+	 * @param {Element} el The footer row.
+	 * @param {Element} grid The grid.
+	 * @param {object} menu The menu.
+	 * @param {string} manage The manage link.
+	 * @spec openspec/specs/apps-menu-create/spec.md#requirement-the-apps-menu-has-a-title-and-a-chevron-on-its-toggle
+	 */
+	function footerManage(el, grid, menu, manage) {
+		var labels = menu.labels || {}
 		var dialog = window.ThematiqMenuSettingsDialog
-		var settingsLabel =
-			text(menu, 'settingsLabel') || text(labels, 'menuSettings')
+		var label = text(menu, 'manageLabel')
 		if (
 			dialog
 			&& typeof dialog.open === 'function'
@@ -2064,7 +2095,11 @@
 			gear.className = BLOCK + '__settings'
 			gear.setAttribute('aria-haspopup', 'dialog')
 			gear.appendChild(icon(COG))
-			gear.appendChild(document.createTextNode(settingsLabel))
+			gear.appendChild(
+				document.createTextNode(
+					text(menu, 'settingsLabel') || text(labels, 'menuSettings'),
+				),
+			)
 			gear.addEventListener('click', function () {
 				dialog.open({
 					menu: menu,
@@ -2082,7 +2117,6 @@
 			el.appendChild(a)
 			grid.setAttribute('data-thematiq-app-menu-manage', '')
 		}
-		countOf(el, count, counts)
 	}
 
 	/**
