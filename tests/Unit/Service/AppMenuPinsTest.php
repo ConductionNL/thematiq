@@ -66,11 +66,11 @@ final class AppMenuPinsTest extends TestCase {
 
 	/**
 	 * Scenario: what may not be pinned is dropped. Unknown, malformed and repeated keys go, and at
-	 * most five stay.
+	 * most six stay.
 	 *
 	 * @return void
 	 */
-	public function testOnlyKnownKeysAreStoredAndAtMostFive(): void {
+	public function testOnlyKnownKeysAreStoredAndAtMostSix(): void {
 		$pins = new AppMenuPins(config: $this->config());
 		$known = ['files', 'deck', 'mail', 'talk', 'notes', 'calendar', 'external-code'];
 		$stored = $pins->save(
@@ -79,9 +79,9 @@ final class AppMenuPinsTest extends TestCase {
 			known: $known
 		);
 
-		$this->assertSame(expected: ['files', 'external-code', 'deck', 'mail', 'talk'], actual: $stored);
+		$this->assertSame(expected: ['files', 'external-code', 'deck', 'mail', 'talk', 'notes'], actual: $stored);
 		$this->assertSame(expected: $stored, actual: $pins->get(userId: 'anna'));
-	}//end testOnlyKnownKeysAreStoredAndAtMostFive()
+	}//end testOnlyKnownKeysAreStoredAndAtMostSix()
 
 	/**
 	 * An empty list removes the value, and a broken value reads as none.

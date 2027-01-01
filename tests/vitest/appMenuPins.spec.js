@@ -350,20 +350,48 @@ describe('pinned apps in the top bar', () => {
 		expect(posted[1].body.pins).toEqual([])
 	})
 
-	it('pins at most five apps', async () => {
+	it('pins at most six apps', async () => {
 		const grid = page()
 		installState({
 			labels: LABELS,
 			order: [],
-			pins: ['files', 'dossiq', 'calendar', 'pipelinq', 'mail'],
+			pins: ['files', 'dossiq', 'calendar', 'pipelinq', 'mail', 'contacts'],
 		})
 		await loadScript()
 
 		const deck = grid.querySelector('a[href*="/apps/deck/"]')
 		deck.focus()
 		altP(deck)
-		expect(pinned()).toHaveLength(5)
-		expect(live()).toBe('Je kunt maximaal 5 apps vastzetten.')
+		expect(pinned()).toHaveLength(6)
+		expect(live()).toBe('Je kunt maximaal 6 apps vastzetten.')
+	})
+
+	it('shows the chip and no drop slot when an app is dragged over a full bar, and pins nothing on release', async () => {
+		const grid = page()
+		installState({
+			labels: LABELS,
+			order: [],
+			pins: ['files', 'dossiq', 'calendar', 'pipelinq', 'mail', 'contacts'],
+		})
+		await loadScript()
+		document.elementsFromPoint = () => []
+
+		const deck = grid.querySelector('a[href*="/apps/deck/"]')
+		pointer(deck, 'pointerdown', 300, 300)
+		pointer(document, 'pointermove', 300, 200)
+		pointer(document, 'pointermove', 300, 30)
+		expect(bar().querySelector('.thematiq-app-pins__drop')).toBeNull()
+		expect(document.querySelector('.thematiq-app-pins__drop-hint')).toBeNull()
+		expect(
+			document.querySelector('.thematiq-app-pins__ghost-hint').textContent,
+		).toBe('Je kunt maximaal 6 apps vastzetten.')
+
+		pointer(document, 'pointerup', 300, 30)
+		expect(document.querySelector('.thematiq-app-pins__ghost')).toBeNull()
+		expect(pinned()).toHaveLength(6)
+		expect(pinned()).not.toContain('deck')
+		vi.advanceTimersByTime(500)
+		expect(posted.filter((p) => p.url.endsWith('/pins'))).toHaveLength(0)
 	})
 
 	it('pins an app dragged onto the bar, with a drop slot and its hint', async () => {
