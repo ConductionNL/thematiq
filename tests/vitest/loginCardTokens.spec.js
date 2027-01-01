@@ -231,6 +231,6 @@ describe('the submit button words are one shared rule behind two flags', () => {
 		expect(cn).toMatch(/--thematiq-login-submit-text-sized: 1;/)
 		expect(cn).not.toMatch(/--thematiq-login-submit-text-colored/)
 		expect(rk).toMatch(/--thematiq-login-submit-text-colored: 1;/)
-		expect(rk).toMatch(/--thematiq-login-submit-text-color: var\(--nldesign-color-primary\);/)
+		expect(rk).toMatch(/:root body#body-login \{[^}]*--thematiq-login-submit-text-color: var\(--nldesign-color-primary\);/)
 	})
 })

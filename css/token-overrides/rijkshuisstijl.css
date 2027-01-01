@@ -57,9 +57,9 @@
 :root {
 	/* The login title in lintblauw (--thematiq-login-title-colored). */
 	--thematiq-login-title-colored: 1;
-	/* The submit button's words in lintblauw (--thematiq-login-submit-text-colored). */
+	/* The submit button's words in lintblauw (--thematiq-login-submit-text-colored);
+	   its colour token sits on the login body, where the dark primary is set. */
 	--thematiq-login-submit-text-colored: 1;
-	--thematiq-login-submit-text-color: var(--nldesign-color-primary);
 	/* A board record page's title in lintblauw (--thematiq-detail-title-colored). */
 	--thematiq-detail-title-colored: 1;
 	--thematiq-search-fixed: 1;
@@ -284,6 +284,7 @@
    the map as its watermark. Tokens only. */
 :root body#body-login {
 	--thematiq-login-brand-color: var(--nldesign-color-primary);
+	--thematiq-login-submit-text-color: var(--nldesign-color-primary);
 	--thematiq-login-aside-ground: var(--rijkshuisstijl-color-cool-grey-100);
 	--thematiq-login-aside-watermark: var(--nldesign-logo-url, none);
 	--thematiq-login-aside-radius: 0;
