@@ -101,20 +101,42 @@
 				return
 			}
 			var number = String(Number(day[1]))
-			var current = link.querySelector(':scope > .' + DAY_NUMBER)
-			if (
-				link.textContent === weekday + ' ' + number
-				&& current !== null
-				&& link.childNodes.length === 2
-			) {
-				return
+			if (!isShortened(link, weekday, number)) {
+				writeShortDay(link, weekday, number)
 			}
-			var span = document.createElement('span')
-			span.className = DAY_NUMBER
-			span.textContent = number
-			link.textContent = weekday + ' '
-			link.appendChild(span)
 		})
+	}
+
+	/**
+	 * Whether a day link already reads as the weekday and the number in a span of its own.
+	 *
+	 * @param {HTMLElement} link The day link.
+	 * @param {string} weekday The weekday's name.
+	 * @param {string} number The day of the month.
+	 * @return {boolean} True when nothing is left to write.
+	 */
+	function isShortened(link, weekday, number) {
+		var current = link.querySelector(':scope > .' + DAY_NUMBER)
+		return (
+			link.textContent === weekday + ' ' + number
+			&& current !== null
+			&& link.childNodes.length === 2
+		)
+	}
+
+	/**
+	 * Write a day link as the weekday and the number in a span of its own.
+	 *
+	 * @param {HTMLElement} link The day link.
+	 * @param {string} weekday The weekday's name.
+	 * @param {string} number The day of the month.
+	 */
+	function writeShortDay(link, weekday, number) {
+		var span = document.createElement('span')
+		span.className = DAY_NUMBER
+		span.textContent = number
+		link.textContent = weekday + ' '
+		link.appendChild(span)
 	}
 
 	/**
@@ -128,35 +150,54 @@
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-draws-mail-calendar-and-deck-as-the-boards
 	 */
 	function shortDate(text, locale) {
-		var dayFirst = /(\d{1,2})(?:st|nd|rd|th)? ([A-Za-z]+),? (\d{4})/.exec(
-			text || '',
-		)
-		var monthFirst = /([A-Za-z]+) (\d{1,2}),? (\d{4})/.exec(text || '')
-		var day = null
-		var month = -1
-		var year = null
-		if (dayFirst !== null && MONTHS.indexOf(dayFirst[2].toLowerCase()) >= 0) {
-			day = Number(dayFirst[1])
-			month = MONTHS.indexOf(dayFirst[2].toLowerCase())
-			year = Number(dayFirst[3])
-		} else if (
-			monthFirst !== null
-			&& MONTHS.indexOf(monthFirst[1].toLowerCase()) >= 0
-		) {
-			day = Number(monthFirst[2])
-			month = MONTHS.indexOf(monthFirst[1].toLowerCase())
-			year = Number(monthFirst[3])
-		}
-		if (day === null) {
+		var parts = englishDateParts(text || '')
+		if (parts === null) {
 			return null
 		}
 		try {
 			return new Intl.DateTimeFormat(locale, {
 				day: 'numeric',
 				month: 'short',
-			}).format(new Date(year, month, day))
+			}).format(new Date(parts.year, parts.month, parts.day))
 		} catch (e) {
 			return null
+		}
+	}
+
+	/**
+	 * The day, month and year of a full English date, day first or month first.
+	 *
+	 * @param {string} text The full date.
+	 * @return {{day: number, month: number, year: number}|null} The parts, month from 0, or null when it is no such date.
+	 */
+	function englishDateParts(text) {
+		var dayFirst = /(\d{1,2})(?:st|nd|rd|th)? ([A-Za-z]+),? (\d{4})/.exec(text)
+		var monthFirst = /([A-Za-z]+) (\d{1,2}),? (\d{4})/.exec(text)
+		if (dayFirst !== null && MONTHS.indexOf(dayFirst[2].toLowerCase()) >= 0) {
+			return datePartsOf(dayFirst[1], dayFirst[2], dayFirst[3])
+		}
+		if (
+			monthFirst !== null
+			&& MONTHS.indexOf(monthFirst[1].toLowerCase()) >= 0
+		) {
+			return datePartsOf(monthFirst[2], monthFirst[1], monthFirst[3])
+		}
+		return null
+	}
+
+	/**
+	 * The numbers of a date written as a day, a month name and a year.
+	 *
+	 * @param {string} day The day of the month.
+	 * @param {string} monthName The English month name.
+	 * @param {string} year The year.
+	 * @return {{day: number, month: number, year: number}} The parts, month from 0.
+	 */
+	function datePartsOf(day, monthName, year) {
+		return {
+			day: Number(day),
+			month: MONTHS.indexOf(monthName.toLowerCase()),
+			year: Number(year),
 		}
 	}
 
@@ -445,6 +486,21 @@
 	}
 
 	/**
+	 * The date an address names: today for "now", else the day written as YYYY-MM-DD.
+	 *
+	 * @param {string} text `now` or YYYY-MM-DD.
+	 * @param {Date} today Today, for "now".
+	 * @return {Date} The date, at midnight.
+	 */
+	function routeDate(text, today) {
+		if (text === 'now') {
+			return new Date(today.getFullYear(), today.getMonth(), today.getDate())
+		}
+		var parts = text.split('-')
+		return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))
+	}
+
+	/**
 	 * The view and the date of the Calendar page, from its address
 	 * (`/apps/calendar/<view>/<now|YYYY-MM-DD>/...`); null elsewhere.
 	 *
@@ -461,18 +517,24 @@
 		if (match === null) {
 			return null
 		}
-		var date = new Date(today.getFullYear(), today.getMonth(), today.getDate())
-		if (match[3] !== 'now') {
-			var parts = match[3].split('-')
-			date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))
-		}
-		var popover = /^\/(new|edit)\/popover\//.exec(match[4] || '')
+		var date = routeDate(match[3], today)
 		return {
 			view: match[2],
 			date: date,
 			prefix: match[1],
-			popover: popover === null ? '' : popover[1],
+			popover: popoverOf(match[4] || ''),
 		}
+	}
+
+	/**
+	 * The popover an address opens: `new` or `edit`, or '' when it opens none.
+	 *
+	 * @param {string} rest The address after the date.
+	 * @return {string} The popover.
+	 */
+	function popoverOf(rest) {
+		var popover = /^\/(new|edit)\/popover\//.exec(rest)
+		return popover === null ? '' : popover[1]
 	}
 
 	/**
