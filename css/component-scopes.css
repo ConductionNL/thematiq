@@ -1897,7 +1897,12 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 }
 
 @container style(--thematiq-app-menu-waffle-hover: 1) {
-	:root body:not(#body-login) #header .app-menu__waffle.button-vue:hover {
+	/* Carries the closed state's :not(), so it is as strong as the closed
+	 * ground above and wins it by coming later. */
+	:root
+		body:not(#body-login)
+		#header
+		.app-menu__waffle.button-vue:hover:not([aria-expanded='true']) {
 		background-color: var(--thematiq-app-menu-waffle-hover-color) !important;
 	}
 }

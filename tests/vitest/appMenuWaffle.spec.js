@@ -76,7 +76,7 @@ describe('the apps button grounds are shared', () => {
 				},
 			})
 			expect(shared(css, '--thematiq-app-menu-waffle-hover')).toEqual({
-				[`${BUTTON}:hover`]: {
+				[`${BUTTON}:hover:not([aria-expanded='true'])`]: {
 					'background-color':
 						'var(--thematiq-app-menu-waffle-hover-color) !important',
 				},
