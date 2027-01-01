@@ -161,6 +161,8 @@
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
 	--thematiq-nav-caption-capitals: 1;
+	--thematiq-nav-caption-inset-fixed: 1;
+	--thematiq-nav-caption-inset-start: 10px;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-launchpad-column-fixed: 1;
 	--thematiq-launchpad-column-pad: 24px;
@@ -813,10 +815,6 @@
 	--thematiq-nav-caption-color: var(--frankendesk-workplace-subtle);
 	--thematiq-nav-caption-weight: 700;
 	--thematiq-nav-caption-tracking: 0.04em;
-}
-
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
-	padding-inline: 10px 0 !important;
 }
 
 /* The create button at the top: 40px, blue with white 15px medium words,
