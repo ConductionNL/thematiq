@@ -135,6 +135,8 @@
 	--thematiq-nav-count-radius: 0;
 	--thematiq-widget-card-square: 1;
 	--thematiq-nav-settings-entry: 1;
+	/* The settings foldout's 20px icon (--thematiq-nav-settings-icon-fixed). */
+	--thematiq-nav-settings-icon-fixed: 1;
 	--thematiq-nav-workspace-grey: 1;
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
@@ -200,15 +202,6 @@ body {
 	font-weight: 400 !important;
 }
 
-/* A group caption: 6px above its first entry, 20px under the group before. */
-
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
-	--thematiq-nav-caption-color: var(--baarn-navigation-caption-color);
-	--thematiq-nav-caption-tracking: 0.06em;
-
-	font-family: var(--nldesign-font-family) !important;
-}
-
 /* An entry: square, 14px medium. The 34px row comes from the shared layer. */
 :is(#content, #content-vue)
 	#app-navigation-vue
@@ -264,17 +257,6 @@ body {
 		--nldesign-component-navigation-badge-background-color
 	) !important;
 	color: var(--nldesign-component-navigation-badge-color) !important;
-}
-
-/* The settings foldout above the footer entries, drawn as one of them
-   (`--thematiq-nav-footer-sized: 1` draws the row): its 20px icon. */
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div
-	> .button-vue
-	.button-vue__icon {
-	height: 20px !important;
 }
 
 /* 5. THE APPS MENU (board AppMenu with ds=baarn, measured 4 Dec 2026 in
@@ -439,6 +421,12 @@ body {
    (design-system baarn --sc-work-text, the department page's Files tile). The white glyph on the gold is the board's; the tile's name
    is its tooltip and label, so the gold carries no text. */
 :root body {
+	/* A group caption: the shared caption rules in css/component-scopes.css
+	 * read these. They sit on body, where the dark scheme declares the colour. */
+	--thematiq-nav-caption-color: var(--baarn-navigation-caption-color);
+	--thematiq-nav-caption-tracking: 0.06em;
+	--thematiq-nav-caption-eyebrow: 1;
+	--thematiq-nav-caption-family: var(--nldesign-font-family);
 	--sc-primary: var(--baarn-color-blue);
 	--sc-primary-deep: var(--baarn-color-blue-deep);
 	--sc-accent: var(--baarn-color-gold);

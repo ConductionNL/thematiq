@@ -112,14 +112,13 @@ describe('kvk greeting band', () => {
 	})
 
 	it("dates launchpad's title with figures in the heading colour at 15px, and keeps its page out of the 18px dashboard titles", () => {
-		const date = declsFor(
-			kvk,
-			(s) =>
-				s
-				=== '#app-content-vue .lp-title-widget:has(.lp-title-widget__figures) .lp-title-widget__date',
+		// The date line is the shared greeting band rule (--thematiq-title-band-text),
+		// fed by kvk's tokens.
+		expect(kvk).toMatch(/--thematiq-title-band-text:\s*1;/)
+		expect(kvk).toMatch(/--thematiq-title-band-date-size:\s*15px;/)
+		expect(kvk).toMatch(
+			/--thematiq-title-band-date-color:\s*var\(--kvk-basis-heading-color\);/,
 		)
-		expect(date['font-size']).toBe('15px')
-		expect(date.color).toBe('var(--kvk-basis-heading-color)')
 
 		const eighteen = []
 		postcss.parse(kvk).walkDecls('--cn-widget-title-size', (d) => {
@@ -142,7 +141,10 @@ describe('kvk greeting as the heading on the ground', () => {
 				s
 				=== '#app-content-vue .cn-header-widget--ground:not(.cn-header-widget--greeting-line) .cn-header-widget__title',
 		)
-		expect(title['font-size']).toBe('40px !important')
+		// The size is the shared rule's (--thematiq-header-title-ground), at kvk's 40px.
+		expect(title['font-size']).toBeUndefined()
+		expect(kvk).toMatch(/--thematiq-header-title-ground:\s*1;/)
+		expect(kvk).toMatch(/--thematiq-header-title-size:\s*40px;/)
 		expect(title['font-family']).toBe(
 			'var(--kvk-basis-heading-font-family) !important',
 		)

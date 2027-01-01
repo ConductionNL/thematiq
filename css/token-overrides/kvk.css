@@ -400,7 +400,6 @@
 	.cn-header-widget--ground:not(.cn-header-widget--greeting-line)
 	.cn-header-widget__title {
 	font-family: var(--kvk-basis-heading-font-family) !important;
-	font-size: 40px !important;
 	color: var(--kvk-basis-heading-color) !important;
 }
 
@@ -434,9 +433,14 @@
 	--thematiq-detail-title-colored: 1;
 	--thematiq-nav-end-rule: 1;
 	--thematiq-nav-count-badge: 1;
+	/* The settings foldout's icon is 20px high (--thematiq-nav-settings-icon-fixed). */
+	--thematiq-nav-settings-icon-fixed: 1;
 	--thematiq-app-menu-entry-fixed: 1;
 	--thematiq-app-menu-active-label-weight: 500;
 	--thematiq-search-fixed: 1;
+	/* The greeting on the page ground is 40px (--thematiq-header-title-ground). */
+	--thematiq-header-title-ground: 1;
+	--thematiq-header-title-size: 40px;
 	--thematiq-widget-header-flat: 1;
 	--thematiq-widget-header-ruleless: 1;
 	--thematiq-widget-card-flat: 1;
@@ -532,6 +536,13 @@
    declares this one on `:root` itself, so the set says it one step lower. */
 body {
 	--cn-kpi-radius: 0px;
+	/* The greeting band as a title (board kvk/LpStart): its date line is 15px in the
+	   heading colour and its sentence 17px 300 (--thematiq-title-band-text). */
+	--thematiq-title-band-text: 1;
+	--thematiq-title-band-date-size: 15px;
+	--thematiq-title-band-date-color: var(--kvk-basis-heading-color);
+	--thematiq-title-band-summary-size: 17px;
+	--thematiq-title-band-summary-weight: 300;
 }
 
 /* The workplace has no floating page: Nextcloud draws the content area as a
@@ -1080,7 +1091,6 @@ body .cn-files-browser .cn-files-browser__bar {
 	.button-vue__icon {
 	width: 20px !important;
 	min-width: 20px !important;
-	height: 20px !important;
 }
 
 :is(#content, #content-vue)
@@ -1882,24 +1892,6 @@ body[data-themes*='dark']
 	--launchpad-announcement-card-accent: var(
 		--kvk-basis-color-highlight-border-default
 	);
-}
-
-/* THE GREETING BAND AS A TITLE (board kvk/LpStart): launchpad's title widget
-   with figures beside it draws the band; its date line is 15px in the heading
-   colour and its sentence 17px 300 in the text colour. */
-#app-content-vue
-	.lp-title-widget:has(.lp-title-widget__figures)
-	.lp-title-widget__date {
-	font-size: 15px;
-	color: var(--kvk-basis-heading-color);
-}
-
-#app-content-vue
-	.lp-title-widget:has(.lp-title-widget__figures)
-	.lp-title-widget__summary {
-	font-size: 17px;
-	font-weight: 300;
-	color: var(--color-main-text);
 }
 
 /* THE PAGE WATERMARK (item 10, the SignIn board's panel mark on every page):

@@ -61,7 +61,6 @@ describe('kvk greeting heading top', () => {
 				s.includes(':has(.lp-title-widget__figures)')
 				&& !s.includes(':not(:has('),
 		)
-		expect(withFigures.length).toBeGreaterThan(0)
 		for (const rule of withFigures) {
 			expect(rule.decls['padding-block-start']).toBeUndefined()
 		}

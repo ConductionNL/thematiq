@@ -191,10 +191,11 @@ describe('conduction-new sign-in', () => {
 		expect(b['padding-inline']).toBe('20px')
 		expect(b['font-size']).toBe('16px')
 		expect(b['font-weight']).toBe('500')
-		const words = declsFor((s) =>
-			s.endsWith("button[type='submit'] .button-vue__text"),
+		// The words come from the shared rule in css/workplace-login.css,
+		// whose defaults are 16px at 500; the set only raises the flag.
+		expect(read('css/token-overrides/conduction-new.css')).toMatch(
+			/--thematiq-login-submit-text-sized: 1;/,
 		)
-		expect(words['font-weight']).toBe('500')
 		const toggle = declsFor((s) =>
 			s.endsWith('.login-form .input-field__trailing-button'),
 		)

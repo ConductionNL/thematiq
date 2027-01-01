@@ -42,6 +42,8 @@
    sheet with the same selectors. */
 
 :root {
+	/* The submit button's words at 16px, weight 500 (--thematiq-login-submit-text-sized). */
+	--thematiq-login-submit-text-sized: 1;
 	/* Dialog (shared rule in css/systems/nldesign/theme.css): the board
 	   conduction/Dialog draws a 10px corner and no shadow. Set here, not in
 	   tokens/conduction-new.css, so the generated dark file stays as is. */
@@ -1178,12 +1180,6 @@
 	border-radius: 6px;
 	background: var(--c-blue-cobalt);
 	color: var(--c-white);
-	font-size: 16px;
-	font-weight: 500;
-}
-
-/* The button's words sit in their own span, which Nextcloud sets bold. */
-:root body#body-login .login-form button[type='submit'] .button-vue__text {
 	font-size: 16px;
 	font-weight: 500;
 }
