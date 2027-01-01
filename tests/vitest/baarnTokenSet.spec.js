@@ -597,7 +597,10 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 			/border-radius:\s*var\(--thematiq-nav-settings-radius, 0\) !important;/,
 		)
 		expect(OVERRIDES).not.toMatch(/--thematiq-nav-settings-radius/)
-		expect(rule('.button-vue__icon {')).not.toMatch(/border-radius/)
+		// The settings icon's height is the shared --thematiq-nav-settings-icon-fixed
+		// rule (navSettingsIconFixed.spec.js); baarn draws no icon rule of its own.
+		expect(OVERRIDES).toMatch(/--thematiq-nav-settings-icon-fixed:\s*1;/)
+		expect(section).not.toContain('.button-vue__icon {')
 		// The count badge is squared through the shared badge's radius token.
 		expect(OVERRIDES).toMatch(/--thematiq-nav-count-radius:\s*0;/)
 	})

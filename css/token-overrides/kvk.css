@@ -433,6 +433,8 @@
 	--thematiq-detail-title-colored: 1;
 	--thematiq-nav-end-rule: 1;
 	--thematiq-nav-count-badge: 1;
+	/* The settings foldout's icon is 20px high (--thematiq-nav-settings-icon-fixed). */
+	--thematiq-nav-settings-icon-fixed: 1;
 	--thematiq-app-menu-entry-fixed: 1;
 	--thematiq-app-menu-active-label-weight: 500;
 	--thematiq-search-fixed: 1;
@@ -1082,7 +1084,6 @@ body .cn-files-browser .cn-files-browser__bar {
 	.button-vue__icon {
 	width: 20px !important;
 	min-width: 20px !important;
-	height: 20px !important;
 }
 
 :is(#content, #content-vue)
