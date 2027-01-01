@@ -23,6 +23,7 @@ import { freezePage } from './_visual-helpers'
 
 test.use({ viewport: { width: 1440, height: 1000 } })
 
+// @e2e shell-pixel-check::the-shell-has-not-moved
 test('the shell of Files looks as it did', async ({ page }) => {
 	const snapshot = await applyThemeState(page, { tokenSet: 'zuiddrecht' })
 	try {
