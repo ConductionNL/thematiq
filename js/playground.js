@@ -3533,73 +3533,100 @@
 	 * @return {void}
 	 */
 	function interact(stage, target) {
-		// The actions menu: its trigger is the whole point of an actions menu,
-		// and it did nothing at all.
-		var toggle = target.closest('.nldesign-pg-actions .action-item__menutoggle')
-		if (toggle !== null) {
-			var menu = toggle.closest('.nldesign-pg-actions')
-			var closed = menu.classList.toggle('is-closed')
-			toggle.setAttribute('aria-expanded', closed ? 'false' : 'true')
-			say(
-				stage,
-				closed ? t('thematiq', 'Menu closed') : t('thematiq', 'Menu opened'),
-			)
-			return
-		}
-
-		// Choosing from the select writes the choice into the field.
-		var option = target.closest('.nldesign-pg-option')
-		if (option !== null) {
-			var field = stage.querySelector('.nldesign-pg-select')
-			if (field !== null) {
-				setLabel(field, firstLine(option))
-			}
-			var options = option.closest(OPTIONS.group)
-			if (options !== null) {
-				pick(options, option, OPTIONS.row, OPTIONS.on)
-			}
-			// The name is the specimen's own label and stays in the language the
-			// drawing is in; the sentence around it is the instrument speaking.
-			say(
-				stage,
-				t('thematiq', '{name} selected', {
-					name: firstLine(option),
-				}),
-			)
-			return
-		}
-
-		// Picking a menu item closes the menu behind it, the way a menu does.
-		var item = target.closest('.nldesign-pg-action')
-		if (item !== null) {
-			var owner = item.closest('.nldesign-pg-actions')
-			if (owner !== null) {
-				owner.classList.add('is-closed')
-			}
-			say(stage, t('thematiq', '{name} selected', { name: firstLine(item) }))
-			return
-		}
-
-		var choice = target.closest('.nldesign-pg-choice')
-		if (choice !== null) {
-			// A click on the label is followed by the browser's own click on
-			// the input it names, which lands here as well. Answering both
-			// flipped the choice twice and left it where it was.
-			var label = target.closest('label')
-			if (label !== null && choice.contains(label) && label.htmlFor !== '') {
+		var handlers = [
+			interactMenu,
+			interactOption,
+			interactAction,
+			interactChoice,
+			interactPickable,
+		]
+		for (var i = 0; i < handlers.length; i++) {
+			if (handlers[i](stage, target)) {
 				return
 			}
-			toggleChoice(choice)
-			say(
-				stage,
-				choice.classList.contains('checkbox-radio-switch--checked')
-					? t('thematiq', 'Switched on')
-					: t('thematiq', 'Switched off'),
-			)
-			return
 		}
+	}
 
-		// Everything that is one of a set: rows, entries, tabs, crumbs.
+	// The actions menu: its trigger is the whole point of an actions menu, and
+	// it did nothing at all.
+	function interactMenu(stage, target) {
+		var toggle = target.closest('.nldesign-pg-actions .action-item__menutoggle')
+		if (toggle === null) {
+			return false
+		}
+		var menu = toggle.closest('.nldesign-pg-actions')
+		var closed = menu.classList.toggle('is-closed')
+		toggle.setAttribute('aria-expanded', closed ? 'false' : 'true')
+		say(
+			stage,
+			closed ? t('thematiq', 'Menu closed') : t('thematiq', 'Menu opened'),
+		)
+		return true
+	}
+
+	// Choosing from the select writes the choice into the field.
+	function interactOption(stage, target) {
+		var option = target.closest('.nldesign-pg-option')
+		if (option === null) {
+			return false
+		}
+		var field = stage.querySelector('.nldesign-pg-select')
+		if (field !== null) {
+			setLabel(field, firstLine(option))
+		}
+		var options = option.closest(OPTIONS.group)
+		if (options !== null) {
+			pick(options, option, OPTIONS.row, OPTIONS.on)
+		}
+		// The name is the specimen's own label and stays in the language the
+		// drawing is in; the sentence around it is the instrument speaking.
+		say(
+			stage,
+			t('thematiq', '{name} selected', {
+				name: firstLine(option),
+			}),
+		)
+		return true
+	}
+
+	// Picking a menu item closes the menu behind it, the way a menu does.
+	function interactAction(stage, target) {
+		var item = target.closest('.nldesign-pg-action')
+		if (item === null) {
+			return false
+		}
+		var owner = item.closest('.nldesign-pg-actions')
+		if (owner !== null) {
+			owner.classList.add('is-closed')
+		}
+		say(stage, t('thematiq', '{name} selected', { name: firstLine(item) }))
+		return true
+	}
+
+	function interactChoice(stage, target) {
+		var choice = target.closest('.nldesign-pg-choice')
+		if (choice === null) {
+			return false
+		}
+		// A click on the label is followed by the browser's own click on
+		// the input it names, which lands here as well. Answering both
+		// flipped the choice twice and left it where it was.
+		var label = target.closest('label')
+		if (label !== null && choice.contains(label) && label.htmlFor !== '') {
+			return true
+		}
+		toggleChoice(choice)
+		say(
+			stage,
+			choice.classList.contains('checkbox-radio-switch--checked')
+				? t('thematiq', 'Switched on')
+				: t('thematiq', 'Switched off'),
+		)
+		return true
+	}
+
+	// Everything that is one of a set: rows, entries, tabs, crumbs.
+	function interactPickable(stage, target) {
 		for (var i = 0; i < PICKABLE.length; i++) {
 			var group = PICKABLE[i]
 			var row = target.closest(group.row)
@@ -3614,8 +3641,9 @@
 
 			pick(within, row, group.row, group.on)
 			say(stage, t('thematiq', '{name} selected', { name: firstLine(row) }))
-			return
+			return true
 		}
+		return false
 	}
 
 	/**
@@ -3795,18 +3823,39 @@
 	 * @param {KeyboardEvent} event The key event.
 	 * @return {void}
 	 */
+	// A space on a specimen button must not scroll the page.
+	function holdSpaceOnButton(target, event) {
+		if (
+			event.key === ' '
+			&& typeof target.closest === 'function'
+			&& target.closest('.nldesign-pg-btn') !== null
+		) {
+			event.preventDefault()
+		}
+	}
+
+	// The row an arrow, Home or End key moves to, or -1 when it moves nowhere.
+	function rowToFocus(key, arrows, index, count) {
+		var back = arrows === 'horizontal' ? 'ArrowLeft' : 'ArrowUp'
+		var next = arrows === 'horizontal' ? 'ArrowRight' : 'ArrowDown'
+		if (key === next) {
+			return (index + 1) % count
+		}
+		if (key === back) {
+			return (index - 1 + count) % count
+		}
+		if (key === 'Home') {
+			return 0
+		}
+		return key === 'End' ? count - 1 : -1
+	}
+
 	function keyOn(stage, event) {
 		var target = event.target
 		var set = rowSetOf(target)
 
 		if (set === null) {
-			if (
-				event.key === ' '
-				&& typeof target.closest === 'function'
-				&& target.closest('.nldesign-pg-btn') !== null
-			) {
-				event.preventDefault()
-			}
+			holdSpaceOnButton(target, event)
 			return
 		}
 
@@ -3820,20 +3869,8 @@
 			return
 		}
 
-		var back = set.arrows === 'horizontal' ? 'ArrowLeft' : 'ArrowUp'
-		var next = set.arrows === 'horizontal' ? 'ArrowRight' : 'ArrowDown'
 		var rows = rowsOf(target.closest(set.group), set)
-		var index = rows.indexOf(target)
-		var to = -1
-		if (event.key === next) {
-			to = (index + 1) % rows.length
-		} else if (event.key === back) {
-			to = (index - 1 + rows.length) % rows.length
-		} else if (event.key === 'Home') {
-			to = 0
-		} else if (event.key === 'End') {
-			to = rows.length - 1
-		}
+		var to = rowToFocus(event.key, set.arrows, rows.indexOf(target), rows.length)
 		if (to === -1) {
 			return
 		}
