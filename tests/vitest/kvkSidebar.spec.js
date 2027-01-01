@@ -62,12 +62,12 @@ describe('the KVK sidebar', () => {
 	})
 
 	it('draws counts in the set badge colours, 22px round', () => {
-		const badge = block('#app-navigation-vue .counter-bubble__counter')
-		expect(badge).toMatch(
-			/background-color: var\(--nldesign-component-badge-background-color\) !important;/,
+		// The colour rule is shared; kvk names the colours as tokens.
+		expect(read('css/token-overrides/kvk.css')).toMatch(
+			/--thematiq-nav-count-background:\s*var\(--nldesign-component-badge-background-color\);/,
 		)
-		expect(badge).toMatch(
-			/color: var\(--nldesign-component-badge-color\) !important;/,
+		expect(read('css/token-overrides/kvk.css')).toMatch(
+			/--thematiq-nav-count-color:\s*var\(--nldesign-component-badge-color\);/,
 		)
 		// The 22px round shape comes from the shared count badge flag.
 		expect(read('css/token-overrides/kvk.css')).toMatch(

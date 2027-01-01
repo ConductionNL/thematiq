@@ -679,18 +679,13 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 	})
 
 	it('counts in the gold with ink figures, AA', () => {
-		expect(
-			rule(
-				':is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {',
-			),
-		).toMatch(/--nldesign-component-navigation-badge-background-color/)
-		const count = rule(
-			':is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {',
-		)
-		// The 22px shape comes from the shared count badge flag.
+		// The shape and the colour rule are shared; baarn names the colours.
 		expect(OVERRIDES).toMatch(/--thematiq-nav-count-badge:\s*1;/)
-		expect(count).toMatch(
-			/color: var\(--nldesign-component-navigation-badge-color\) !important;/,
+		expect(OVERRIDES).toMatch(
+			/--thematiq-nav-count-background:\s*var\(\s*--nldesign-component-navigation-badge-background-color\s*\);/,
+		)
+		expect(OVERRIDES).toMatch(
+			/--thematiq-nav-count-color:\s*var\(--nldesign-component-navigation-badge-color\);/,
 		)
 		expect(
 			ratio(
