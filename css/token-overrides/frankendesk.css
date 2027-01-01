@@ -171,6 +171,8 @@
 	--thematiq-nav-font-size: 15px;
 	--thematiq-nav-gap: 12px;
 	--thematiq-nav-gap-fixed: 1;
+	--thematiq-nav-caption-spaced: 1;
+	--thematiq-nav-caption-margin-top: 22px;
 	--thematiq-nav-list-gap-fixed: 1;
 	--thematiq-nav-primary-inset: 1;
 	--thematiq-nav-primary-pad: 20px 14px 14px;
@@ -284,6 +286,16 @@
 		--frankendesk-workplace-text: #cecece;
 		--frankendesk-workplace-muted: #929292;
 		--frankendesk-workplace-subtle: #929292;
+		/* La Suite's dark text roles name its ramp's light end (gray-050,
+		 * gray-200); this set's dark file inverts that ramp, so they came out
+		 * dark on the dark card (guest 404, invalid share: axe contrast). */
+		--lasuite-content-primary: var(--frankendesk-workplace-ink);
+		--lasuite-content-muted: var(--frankendesk-workplace-muted);
+		/* The same for La Suite's bridge, which maps Nextcloud's main and
+		 * maxcontrast text to gray-050 and gray-200 in dark: #232323 on the
+		 * #1e1e1e card. !important as the bridge's own mapping is. */
+		--color-main-text: var(--frankendesk-workplace-text) !important;
+		--color-text-maxcontrast: var(--frankendesk-workplace-muted) !important;
 		--frankendesk-workplace-link: #8585f6;
 		--frankendesk-workplace-link-hover: #b1b1f9;
 		--frankendesk-workplace-hover: #242424;
@@ -357,6 +369,16 @@
 	--frankendesk-workplace-text: #cecece;
 	--frankendesk-workplace-muted: #929292;
 	--frankendesk-workplace-subtle: #929292;
+	/* La Suite's dark text roles name its ramp's light end (gray-050,
+	 * gray-200); this set's dark file inverts that ramp, so they came out
+	 * dark on the dark card (guest 404, invalid share: axe contrast). */
+	--lasuite-content-primary: var(--frankendesk-workplace-ink);
+	--lasuite-content-muted: var(--frankendesk-workplace-muted);
+	/* The same for La Suite's bridge, which maps Nextcloud's main and
+	 * maxcontrast text to gray-050 and gray-200 in dark: #232323 on the
+	 * #1e1e1e card. !important as the bridge's own mapping is. */
+	--color-main-text: var(--frankendesk-workplace-text) !important;
+	--color-text-maxcontrast: var(--frankendesk-workplace-muted) !important;
 	--frankendesk-workplace-link: #8585f6;
 	--frankendesk-workplace-link-hover: #b1b1f9;
 	--frankendesk-workplace-hover: #242424;
@@ -856,13 +878,6 @@
 	background: var(--frankendesk-workplace-band);
 }
 
-/* The navigation's rhythm as board Sidebar draws it: rows 2px apart
- * (--thematiq-nav-entry-plain) and a caption 22px under the group above it
- * (the layout sets 18px); a caption that opens the list keeps no gap. */
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
-	margin-top: 22px;
-}
-
 /* The navigation's insets as board Sidebar draws them: the panel pads 20px
  * 14px, so the create button and every row stand 14px in from the panel's
  * sides, the button 20px from its top and 22px above the first row; rows
@@ -959,10 +974,15 @@
 	box-shadow: none !important;
 }
 
+/* The widget card's title row is cleared by --thematiq-widget-header-flat
+ * above; only the dashboard panel header still needs its own fill. */
+:is(#content, #content-vue).app-dashboard .panel > .panel--header {
+	background: transparent !important;
+}
+
 :is(#content, #content-vue).app-dashboard .panel > .panel--header,
 :is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
 	border-top: 0 !important;
-	background: transparent !important;
 }
 
 /* The widget title as the boards draw it: semibold with the slight negative
@@ -2330,6 +2350,7 @@ html {
 :root body:not(#body-login) .app-menu__popover-base {
 	--thematiq-app-menu-width: 760px;
 	--thematiq-app-menu-padding: 20px 24px 18px;
+	--thematiq-app-menu-glyph-size: 26px;
 	--thematiq-app-menu-border-color: var(--frankendesk-workplace-line);
 	--thematiq-app-menu-radius: 0;
 	--thematiq-app-menu-title-margin: 0;
@@ -2351,13 +2372,6 @@ html {
 			color-mix(in srgb, var(--frankendesk-workplace-ink) 10%, transparent),
 		0 2px 6px
 			color-mix(in srgb, var(--frankendesk-workplace-ink) 6%, transparent);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu] {
-	gap: 8px;
 }
 
 :root
@@ -2403,15 +2417,6 @@ html {
 	border-radius: 0;
 	background: var(--frankendesk-workplace-soft);
 	color: var(--frankendesk-workplace-link);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	.app-item__circle::before {
-	width: 26px;
-	height: 26px;
 }
 
 :root

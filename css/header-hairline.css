@@ -72,8 +72,7 @@ body:not(#body-login) #header .thematiq-brand__text {
 :root body:not(#body-login) #header .thematiq-app-pins {
 	--thematiq-pin-icon-display: none;
 	--thematiq-pin-name-display: inline;
-
-	gap: 4px;
+	--thematiq-pin-gap: 4px;
 }
 
 :root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] {
