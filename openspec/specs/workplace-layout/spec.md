@@ -626,6 +626,7 @@ token.
 - AND no part of the bar MUST overlap another or reach past the window's edge
 
 #### Scenario: An app's own search takes the field's place
+@e2e exclude covered in part by tests/vitest/headerWorkplace.spec.js::'hides the global field while the local search bar is open' and "lets the open local search bar take the field's width" (vitest on css/header-workplace.css); that a normal click on 'Search everywhere' reaches its button needs a browser and is not asserted
 - GIVEN the workplace header style and an app with its own search (Deck)
 - WHEN the user opens the search and Nextcloud shows the local search bar
 - THEN the global field MUST be hidden while the local bar is open, the local bar MUST take the field's width, and a normal click on 'Search everywhere' MUST reach that button and open the global search
@@ -782,6 +783,7 @@ conversation is open). An app sheet MUST NOT declare a rail property or the fold
 app that declares nothing MUST keep its full navigation.
 
 #### Scenario: Mail folds through the shared rail
+@e2e exclude covered in part by tests/vitest/workplaceLayout.spec.js::carries the rail once: one registered property, folded rules under its style query, switched on only for an app that declares the fold and tests/vitest/workplaceApps.spec.js (vitest: the rail is one shared mechanism and Mail's sheet reads it); the 64 px width with a label per folder needs Mail and a conversation in a browser
 - GIVEN Mail in a 1440 px window
 - WHEN a conversation is opened
 - THEN the navigation MUST be 64 px wide with an icon and a label per folder
@@ -1173,6 +1175,7 @@ With the kvk set, the header's written create button MUST draw its label white, 
 navigation MUST draw a 1px rule on its end, a 500 create label and 4px footer rows.
 
 #### Scenario: Dossiq's work queue
+@e2e exclude covered in part by tests/vitest/headerCreate.spec.js (vitest: the dossiq set's create button carries the written label "Nieuwe zaak") and tests/vitest/kvkSidebar.spec.js::draws the column rule once and the labels 42px into the row (vitest: the kvk set switches on the 1px rule at the navigation's end); the white-on-magenta colour at 1440px needs the page in a browser
 - GIVEN the kvk set
 - WHEN the work queue is drawn at 1440px
 - THEN "Nieuwe zaak" in the bar MUST be white on magenta
@@ -1183,11 +1186,13 @@ With a written create button in the workplace bar, the search field MUST stay in
 bar's end, so the button and the field never overlap.
 
 #### Scenario: The KVK bar at 1440px
+@e2e exclude covered by tests/vitest/kvkHeader.spec.js::spaces the bar's end 4px apart and ends the field 16px before the create button (vitest: the field ends 16px before the create button, whose 8px margin the 4px gap adds to, and the field is static in the flow, at most 420px); the box comparison at 1440px needs the page in a browser
 - GIVEN the kvk set (a written create button) and no pinned apps
 - WHEN an app page is drawn at 1440px
 - THEN the search field's box MUST NOT intersect the create button's box
 
 #### Scenario: A set with the round plus
+@e2e exclude covered in part by tests/vitest/kvkHeader.spec.js::leaves the shared bar alone: other sets keep 68px and the round plus (vitest on the shared sheets: the round plus stays the default and the labelled create flag is only the kvk set's); the centred field at 1440px needs the page in a browser
 - GIVEN the zuiddrecht set
 - WHEN an app page is drawn at 1440px
 - THEN the search field MUST stay centred in the bar as before
@@ -1197,6 +1202,7 @@ On a page without a create button of its own, with titled pinned apps, the kvk s
 MUST fill the room between the last pin and the bell, up to 420px, as the board's flex field does.
 
 #### Scenario: The KVK start page at 1440px
+@e2e exclude covered by tests/vitest/kvkHeader.spec.js::lets the search field fill the bar beside titled pins without a create button (vitest: the field flexes from 200px up to 420px with no start margin on a bar with titled pins); the 16px gaps to the last pin and the bell at 1440px need the page in a browser
 - GIVEN the kvk set, titled pins and no create button (the start page)
 - WHEN the page is drawn at 1440px for a user with a short name
 - THEN the search field MUST start 16px after the last pin and end 16px before the bell
@@ -1219,6 +1225,7 @@ With the kvk set, the app navigation MUST draw its column as board kvk/Sidebar: 
 side padding, 42px square entries 10px in from the column, and every count orange with dark figures.
 
 #### Scenario: Dossiq's work queue (kVK Navigation Column Follows kvk/Sidebar)
+@e2e exclude covered in part by tests/vitest/kvkSidebar.spec.js::draws the column rule once and the labels 42px into the row and tests/vitest/kvkSidebar.spec.js::draws counts in the set badge colours, 22px round (vitest: the column inset, the entry inset and the set's badge colours); the 14px and 20px positions of the create button at 1440px need the page in a browser
 - GIVEN the kvk set and Dossiq's navigation in nextcloud-vue's board look
 - WHEN the work queue is drawn at 1440px
 - THEN the create button MUST start 14px from the column's edge and 20px from its top
@@ -1403,6 +1410,7 @@ and be hidden in a dark theme unless `--thematiq-page-watermark-opacity-dark` is
 page MUST NOT draw it.
 
 #### Scenario: Cards keep their own background
+@e2e exclude covered by tests/vitest/pageWatermarkUnderCards.spec.js (vitest on css/page-watermark.css: the content panel is its own stacking context and the mark is a fixed, pointer-transparent child at z-index -1 with no background of its own, so a card with a background paints over it and the mark shows only on the panel's ground)
 - GIVEN the option is on and a page shows a white card over the mark's area
 - WHEN the page is drawn
 - THEN the card MUST paint over the mark
@@ -1431,6 +1439,7 @@ the app's name, then one divider, the apps button and the pinned apps by name; t
 field after the pins, 16px on and at most 420px wide, followed by the bell and the person.
 
 #### Scenario: La Frankendesk on Dossiq at 1440px
+@e2e exclude covered in part by tests/e2e/spec-coverage/frankendesk-top-bar.spec.ts (Playwright: the 40px field at most 420px wide after the pins, the 40px square pins, the user chip's end) and tests/vitest/frankendeskWorkplaceBar.spec.js (vitest: the logo, the band and the bar's height); the two-notification badge needs a seeded user and a browser
 - GIVEN the frankendesk set and Inês with five pinned apps, two unread notifications
 - WHEN the cases list is drawn
 - THEN no line MUST stand between the logo and the label, and one MUST stand right of the label
@@ -1485,6 +1494,7 @@ MUST draw nothing and set no attribute. The caption's colour MUST come from
 - AND an override with `brand_name` MUST resolve as `brandName` beside the set's words
 
 #### Scenario: The SignIn board
+@e2e exclude covered by tests/vitest/rijkshuisstijlTokenSet.spec.js::draws the SignIn board on the light workplace: lint and caption in one grid, a flat square panel, no colour of its own and tests/e2e/spec-coverage/workplace-login-brand.spec.ts (vitest on the login sheets and the set; Playwright on the caption beside the logo); the full 1440 px board with the ministry demo's copy needs the demo data in a browser
 - GIVEN the ministry demo with the rijkshuisstijl set and its `login_copy` override
 - WHEN `/login` renders at 1440 wide
 - THEN the lint MUST hang from the top of the form column with the name and tagline beside it in lintblauw, the Dutch heading, the SSO button with its note, "of", the form, and the panel with two square figure cards and the blue Werkplek block on cool-grey 100
