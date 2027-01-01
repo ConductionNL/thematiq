@@ -114,6 +114,23 @@ describe('shared login card rules read tokens', () => {
 			'var(--frankendesk-workplace-button-text)',
 		)
 	})
+
+	it('frankendesk draws the device button rule with the token', () => {
+		const rule = declsFor(
+			'css/token-overrides/frankendesk.css',
+			(s) => s.endsWith('.button-vue--vue-tertiary:not(#lost-password)'),
+		)
+		expect(rule).toEqual({})
+		const body = declsFor(
+			'css/token-overrides/frankendesk.css',
+			(s) => s === ':root body#body-login',
+		)
+		expect(body['--thematiq-login-device-rule']).toBe(
+			'1px solid var(--frankendesk-workplace-line)',
+		)
+		expect(shared('.button-vue--vue-tertiary:not(#lost-password)')['border-top'])
+			.toMatch(/^var\(\s*--thematiq-login-device-rule,\s*1px solid var\(--color-border\)\s*\) !important$/)
+	})
 })
 
 describe('sets keep token values, not their own shape declarations', () => {

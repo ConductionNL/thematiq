@@ -181,7 +181,6 @@
 		":root body#body-login .guest-box .login-box__wrapper > .button-vue--vue-tertiary",
 		":root body#body-login .guest-box .login-box__wrapper > .button-vue--vue-tertiary .button-vue__text",
 		":root body#body-login .guest-box .login-box__wrapper > div > .button-vue--vue-tertiary",
-		":root body#body-login .guest-box.login-box[data-thematiq-login-intro]:not(#header) .login-box__wrapper > .button-vue--vue-tertiary:not(#lost-password)",
 		":root body#body-login .guest-box.login-box[data-thematiq-sso]:not(#header) .login-form button[type='submit'] .button-vue__text",
 		":root body#body-login .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue",
 		":root body#body-login .guest-box.login-box[data-thematiq-sso]:not(#header) > #alternative-logins .button-vue:hover",

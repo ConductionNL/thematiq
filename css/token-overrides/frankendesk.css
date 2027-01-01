@@ -435,6 +435,9 @@
 /* ---------------------------------------------------------------- */
 
 :root body#body-login {
+	/* The hairline above the intro's "this device" button. */
+	--thematiq-login-device-rule: 1px solid var(--frankendesk-workplace-line);
+
 	background-color: var(--frankendesk-workplace-ground) !important;
 }
 
@@ -664,14 +667,6 @@
 	--nldesign-color-on-surface: var(--frankendesk-workplace-link);
 
 	color: var(--frankendesk-workplace-link) !important;
-}
-
-:root
-	body#body-login
-	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
-	.login-box__wrapper
-	> .button-vue--vue-tertiary:not(#lost-password) {
-	border-top-color: var(--frankendesk-workplace-line) !important;
 }
 
 /* The parts under the card: white tiles with a hairline, blue icons. */
