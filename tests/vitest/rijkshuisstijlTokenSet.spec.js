@@ -617,16 +617,13 @@ describe('the Rijkshuisstijl override layer', () => {
 			),
 		)
 		expect(open.body).toContain('font-weight: 700 !important')
-		const advanced = find(
-			`${NAV} #app-navigation-vue [data-testid='cn-nav-settings'] > div:first-child > .button-vue`,
-		)
 		// its 54px row and 20px label are the shared --thematiq-nav-settings-button rule
 		const sheet = read('css/token-overrides/rijkshuisstijl.css')
 		expect(sheet).toMatch(/--thematiq-nav-settings-button:\s*1;/)
 		expect(sheet).toMatch(/--thematiq-nav-settings-button-height:\s*54px;/)
 		expect(sheet).toMatch(/--thematiq-nav-settings-button-font-size:\s*20px;/)
-		expect(advanced.body).toContain(
-			'color: var(--rijkshuisstijl-color-foreground-link) !important',
+		expect(sheet).toMatch(
+			/--thematiq-nav-settings-button-color:\s*var\(--rijkshuisstijl-color-foreground-link\);/,
 		)
 	})
 
