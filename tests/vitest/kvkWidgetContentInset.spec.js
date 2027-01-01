@@ -5,7 +5,10 @@
  * The kvk set insets a padded widget body as its boards do: 20px of body padding
  * plus the list row's 2px indent puts the text 22px in from the card's sides,
  * and the body ends 12px above the foot. Chromeless, borderless, flush and table
- * bodies keep none, and only the kvk overrides carry the rule.
+ * bodies keep none. The rule is shared (css/component-scopes.css, behind
+ * `--thematiq-widget-body-padded: 1`); kvk turns it on and sets the 20px inset
+ * as `--thematiq-widget-body-pad-inline`, so the values below are the shared
+ * rule's declarations resolved against kvk's own tokens.
  *
  * @spec openspec/specs/kvk-widget-content-inset/spec.md
  */
@@ -46,8 +49,34 @@ const insetRule = (css) => {
 	return found
 }
 
+/** A custom property's value in a set's overrides, or undefined. */
+const tokenOf = (css, prop) => {
+	let value
+	postcss.parse(css).walkDecls(prop, (decl) => {
+		value = decl.value.trim()
+	})
+	return value
+}
+
+/** The shared rule with each `var(--token, fallback)` resolved for one set. */
+const resolvedFor = (set) => {
+	const shared = insetRule(read('css/component-scopes.css'))
+	const css = read(`css/token-overrides/${set}.css`)
+	if (shared === null || tokenOf(css, '--thematiq-widget-body-padded') !== '1') {
+		return null
+	}
+	const decls = {}
+	for (const [prop, value] of Object.entries(shared.decls)) {
+		decls[prop] = value.replace(
+			/var\((--[\w-]+),\s*([^)]+)\)/g,
+			(_, token, fallback) => tokenOf(css, token) ?? fallback.trim(),
+		)
+	}
+	return { selector: shared.selector, decls }
+}
+
 describe('kvk widget content inset', () => {
-	const rule = insetRule(read('css/token-overrides/kvk.css'))
+	const rule = resolvedFor('kvk')
 
 	it('has one rule that pads the widget body', () => {
 		expect(rule).not.toBeNull()
@@ -74,7 +103,8 @@ describe('kvk widget content inset', () => {
 		)
 	})
 
-	it('leaves other sets unchanged: the rule is in the kvk overrides only', () => {
+	it('leaves other sets unchanged: a set without the flag gets no inset', () => {
 		expect(insetRule(read('css/token-overrides/zuiddrecht.css'))).toBeNull()
+		expect(resolvedFor('zuiddrecht')).toBeNull()
 	})
 })

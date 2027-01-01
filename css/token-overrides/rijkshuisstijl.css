@@ -74,6 +74,7 @@
 	--thematiq-board-detail-side-fixed: 1;
 	--thematiq-widget-card-flat: 1;
 	--thematiq-widget-card-square: 1;
+	--thematiq-widget-body-padded: 1;
 	--thematiq-page-title-bold: 1;
 	--thematiq-detail-header-card: 1;
 	--thematiq-launchpad-column-pad: 22px;
@@ -1224,20 +1225,6 @@ html {
 	font-size: 24px !important;
 	font-weight: 700 !important;
 	line-height: 1.25 !important;
-}
-
-:root
-	:is(#content, #content-vue)
-	.cn-widget-wrapper:not(
-		.cn-widget-wrapper--chromeless,
-		.cn-widget-wrapper--borderless,
-		.cn-widget-wrapper--flush
-	)
-	> .cn-widget-wrapper__content:not(
-		:has(> .cn-table-container, > .cn-widget-object-table)
-	) {
-	padding-inline: 22px;
-	padding-block-end: 12px;
 }
 
 :root
