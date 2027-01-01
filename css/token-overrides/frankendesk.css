@@ -2364,6 +2364,7 @@ html {
 :root body:not(#body-login) .app-menu__popover-base {
 	--thematiq-app-menu-width: 760px;
 	--thematiq-app-menu-padding: 20px 24px 18px;
+	--thematiq-app-menu-glyph-size: 26px;
 	--thematiq-app-menu-border-color: var(--frankendesk-workplace-line);
 	--thematiq-app-menu-radius: 0;
 	--thematiq-app-menu-title-margin: 0;
@@ -2430,15 +2431,6 @@ html {
 	border-radius: 0;
 	background: var(--frankendesk-workplace-soft);
 	color: var(--frankendesk-workplace-link);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	.app-item__circle::before {
-	width: 26px;
-	height: 26px;
 }
 
 :root

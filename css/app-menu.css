@@ -216,8 +216,9 @@ body:not(#body-login)
 	.app-menu__grid[data-thematiq-app-menu]
 	.app-item__circle::before {
 	content: '';
-	width: 22px;
-	height: 22px;
+	/* The drawn icon; a set sets --thematiq-app-menu-glyph-size. */
+	width: var(--thematiq-app-menu-glyph-size, 22px);
+	height: var(--thematiq-app-menu-glyph-size, 22px);
 	background-color: currentcolor;
 	mask: var(--thematiq-app-icon) center / contain no-repeat;
 }
