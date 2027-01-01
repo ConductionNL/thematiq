@@ -844,6 +844,7 @@ The frankendesk set MUST give the label span of a board-look state tab a line-he
 The frankendesk set MUST draw a board-look list page's quick-filter tabs 42px high with their words on an 18px line.
 
 #### Scenario: Board DqCases' tabs
+@e2e exclude stylesheet rule, no page of its own; covered by tests/vitest/frankendeskWorkplace.spec.js::the La Frankendesk state tabs draws them 42px high with the words (the label span too) on an 18px line, as board DqCases (vitest)
 - GIVEN the frankendesk set and My cases with its state tabs
 - WHEN the page renders
 - THEN each tab MUST be 42px high and its label line 18px
