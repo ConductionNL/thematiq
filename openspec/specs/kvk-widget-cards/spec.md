@@ -107,6 +107,7 @@ no list inset, so the card's height is its 18px padding around the tallest part 
 on that row, as board kvk/LpStart draws the team strip.
 
 #### Scenario: The team strip
+@e2e exclude covered by tests/vitest/kvkWidgetCards.spec.js::sits the body of a single-row strip card on the row, with no end padding and no list inset (vitest); the 76px height needs a rendered page, so the rule that sets it is proven here and the pixel check stays with the shell-pixel-check scenario
 
 - **GIVEN** the kvk set and the registratie start page with the team strip and its 38px initials
 - **WHEN** the page renders at 1440px
