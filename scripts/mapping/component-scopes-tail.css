@@ -212,6 +212,32 @@
 	}
 }
 
+/* `--thematiq-nav-caption-inset-fixed: 1` (1 Jan 2027, from frankendesk): a
+ * navigation group caption is set in from its inline start by
+ * `--thematiq-nav-caption-inset-start` (0 by default) and not at its end. The
+ * !important keeps the set's earlier !important padding as it was.
+ * Sets without the flag keep the caption's own padding. */
+@container style(--thematiq-nav-caption-inset-fixed: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.app-navigation-caption__name {
+		padding-inline: var(--thematiq-nav-caption-inset-start, 0) 0 !important;
+	}
+}
+
+/* `--thematiq-nav-caption-ellipsis: 1` (1 Jan 2027, from zuiddrecht): a long
+ * navigation group caption stays on one line and ends in an ellipsis. Sets
+ * without the flag let it wrap. The selector has no :root, like the caption
+ * block above, so the collapsed rail still wins. */
+@container style(--thematiq-nav-caption-ellipsis: 1) {
+	:is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+}
+
 /* `--thematiq-launchpad-column-fixed: 1`: the dashboard page as a centred
  * column, from `--thematiq-launchpad-column-pad` and `-item-margin`. */
 @container style(--thematiq-launchpad-column-fixed: 1) {
@@ -504,6 +530,75 @@
 	}
 }
 
+/* `--thematiq-nav-settings-button: 1` (1 Jan 2027, from frankendesk and
+ * rijkshuisstijl): the button of the sidebar's settings foldout is a plain
+ * full-width row, --thematiq-nav-settings-button-height high with
+ * --thematiq-nav-settings-button-padding, no border or fill, its label at
+ * --thematiq-nav-settings-button-font-size and regular weight. A set that sets
+ * the flag sets all three tokens. The colour stays in the set's own rule: the
+ * sets redefine their colours on `body` for the dark scheme, and a token
+ * declared on :root would keep the light value. `:root` and !important keep
+ * the strength the sets' own rules had. A set without the flag keeps the
+ * library's button. tests/vitest/navSettingsButton.spec.js
+ * holds it. */
+@container style(--thematiq-nav-settings-button: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		[data-testid='cn-nav-settings']
+		> :first-child
+		> .button-vue {
+		width: 100% !important;
+		height: var(--thematiq-nav-settings-button-height) !important;
+		min-height: var(--thematiq-nav-settings-button-height) !important;
+		padding: var(--thematiq-nav-settings-button-padding) !important;
+		border: 0 !important;
+		background: transparent !important;
+		font-size: var(--thematiq-nav-settings-button-font-size) !important;
+		font-weight: 400 !important;
+	}
+
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		[data-testid='cn-nav-settings']
+		> :first-child
+		> .button-vue
+		:is(.button-vue__text, .button-vue__icon) {
+		font-size: var(--thematiq-nav-settings-button-font-size) !important;
+		font-weight: 400 !important;
+	}
+}
+
+/* `--thematiq-nav-create-button-type: 1` (1 Jan 2027, from frankendesk and
+ * rijkshuisstijl): the sidebar's create button and its label and icon are
+ * drawn at --thematiq-nav-create-button-font-size and
+ * --thematiq-nav-create-button-font-weight. A set that sets the flag sets both
+ * tokens. The colours stay in the set's own rules, because they change with the
+ * scheme on `body`. `:root` and !important keep the strength the sets' own
+ * rules had. A set without the flag keeps the library's button.
+ * tests/vitest/navCreateButtonType.spec.js holds it. */
+@container style(--thematiq-nav-create-button-type: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__primary-action
+		.button-vue {
+		font-size: var(--thematiq-nav-create-button-font-size) !important;
+		font-weight: var(--thematiq-nav-create-button-font-weight) !important;
+	}
+
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__primary-action
+		.button-vue
+		:is(.button-vue__text, .button-vue__icon) {
+		font-size: var(--thematiq-nav-create-button-font-size) !important;
+		font-weight: var(--thematiq-nav-create-button-font-weight) !important;
+	}
+}
+
 /* `--thematiq-nav-settings-icon-fixed: 1` (1 Jan 2027, from baarn, frankendesk
  * and kvk): the icon of the sidebar's settings foldout is
  * --thematiq-nav-settings-icon-size high (20px by default). The set keeps its
@@ -701,5 +796,52 @@
 
 	:root body:not(#body-login) #header:not(#x) .thematiq-user-chip__role {
 		color: var(--thematiq-bar-muted) !important;
+	}
+}
+
+/* The apps button in the top bar (1 Jan 2027, from kvk and rijkshuisstijl):
+ * its ground while the menu is closed (`--thematiq-app-menu-waffle-ground: 1`,
+ * --thematiq-app-menu-waffle-ground-color), while hovered
+ * (`--thematiq-app-menu-waffle-hover: 1`, -hover-color) and while the menu is
+ * open (`--thematiq-app-menu-waffle-open: 1`, -open-color), and the ring round
+ * it while open (`--thematiq-app-menu-waffle-ring: 1`, -ring-color). Each flag
+ * is its own, so a set names only the states it draws. The tokens sit on
+ * `body`, so the dark scheme's colours apply. tests/vitest/appMenuWaffle.spec.js
+ * holds it. */
+@container style(--thematiq-app-menu-waffle-ground: 1) {
+	:root
+		body:not(#body-login)
+		#header
+		.app-menu__waffle.button-vue:not([aria-expanded='true']) {
+		background-color: var(--thematiq-app-menu-waffle-ground-color) !important;
+	}
+}
+
+@container style(--thematiq-app-menu-waffle-hover: 1) {
+	/* Carries the closed state's :not(), so it is as strong as the closed
+	 * ground above and wins it by coming later. */
+	:root
+		body:not(#body-login)
+		#header
+		.app-menu__waffle.button-vue:hover:not([aria-expanded='true']) {
+		background-color: var(--thematiq-app-menu-waffle-hover-color) !important;
+	}
+}
+
+@container style(--thematiq-app-menu-waffle-open: 1) {
+	:root
+		body:not(#body-login)
+		#header
+		.app-menu__waffle.button-vue[aria-expanded='true'] {
+		background-color: var(--thematiq-app-menu-waffle-open-color) !important;
+	}
+}
+
+@container style(--thematiq-app-menu-waffle-ring: 1) {
+	:root
+		body:not(#body-login)
+		#header
+		.app-menu__waffle.button-vue[aria-expanded='true'] {
+		box-shadow: inset 0 0 0 2px var(--thematiq-app-menu-waffle-ring-color);
 	}
 }

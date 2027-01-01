@@ -1191,6 +1191,84 @@ html {
 :root body:not(#body-login) {
 	/* The menu footer and its settings link: shared rules in app-menu.css. */
 	--thematiq-app-menu-footer-fixed: 1;
+	/* The apps button: transparent while the menu is closed, the primary's light
+	   tint while it is open (kvk/AppMenu); shared rules in component-scopes.css. */
+	--thematiq-app-menu-waffle-ground: 1;
+	--thematiq-app-menu-waffle-ground-color: transparent;
+	--thematiq-app-menu-waffle-open: 1;
+	--thematiq-app-menu-waffle-open-color: var(--kvk-basis-color-accent-1-bg-subtle);
+	/* The menu panel, its cards and its entries: shared rules in app-menu.css,
+	   tokens here on the body so the dark scheme's values apply. */
+	--thematiq-app-menu-width: 760px;
+	--thematiq-app-menu-padding: 20px;
+	--thematiq-app-menu-grid-gap: 10px;
+	--thematiq-app-menu-glyph-size: 28px;
+	--thematiq-app-menu-border-color: var(--kvk-basis-color-default-border-subtle);
+	--thematiq-app-menu-radius: 8px;
+	--thematiq-app-menu-title-color: var(--kvk-basis-color-accent-1-color-default);
+	--thematiq-app-menu-title-size: 20px;
+	/* The board keeps 14px between its blocks; the grid gap is 10px, so the
+	   title row and the section heading add the difference. */
+	--thematiq-app-menu-title-row-end: 4px;
+	--thematiq-app-menu-section-fixed: 1;
+	--thematiq-app-menu-section-margin-start: 10px;
+	--thematiq-app-menu-section-margin-end: 4px;
+	--thematiq-app-menu-section-pad: 14px;
+	--thematiq-app-menu-section-rule: 1px solid
+		var(--kvk-basis-color-default-border-subtle);
+	--thematiq-app-menu-section-ink: var(--kvk-basis-color-default-color-subtle);
+	--thematiq-app-menu-section-size: 12px;
+	--thematiq-app-menu-section-weight: 500;
+	--thematiq-app-menu-note-leading: normal;
+	--thematiq-app-menu-hint-ink: var(--kvk-basis-color-default-color-subtle);
+	--thematiq-app-menu-shadow:
+		0 7px 14px
+			color-mix(
+				in srgb,
+				var(--kvk-basis-color-disabled-border-active) 33%,
+				transparent
+			),
+		0 3px 6px
+			color-mix(
+				in srgb,
+				var(--kvk-basis-color-disabled-border-active) 33%,
+				transparent
+			);
+	--thematiq-app-menu-card-fixed: 1;
+	--thematiq-app-menu-card-line: var(--kvk-basis-color-default-border-subtle);
+	--thematiq-app-menu-card-ground: var(--color-main-background);
+	--thematiq-app-menu-card-hover-ground: var(--color-background-hover);
+	--thematiq-app-menu-card-active-line: var(--kvk-basis-color-accent-1-bg-default);
+	--thematiq-app-menu-card-active-ground: var(
+		--kvk-basis-color-accent-1-bg-subtle
+	);
+	--thematiq-app-menu-entry-tokens: 1;
+	--thematiq-app-menu-entry-box: content-box;
+	--thematiq-app-menu-entry-size: 28px;
+	--thematiq-app-menu-entry-margin: 8px;
+	--thematiq-app-menu-entry-ground: transparent;
+	--thematiq-app-menu-entry-ink: var(--kvk-basis-color-highlight-bg-default);
+	--thematiq-app-menu-entry-svg-size: 28px;
+	--thematiq-app-menu-entry-label-ink: var(--color-main-text);
+	--thematiq-app-menu-entry-note-ink: var(--kvk-basis-color-default-color-subtle);
+	--thematiq-app-menu-entry-note-wrap: nowrap;
+	--thematiq-app-menu-entry-active-ground: transparent;
+	--thematiq-app-menu-entry-active-ink: var(
+		--kvk-basis-color-highlight-bg-default
+	);
+	--thematiq-app-menu-entry-external-ink: var(
+		--kvk-basis-color-accent-1-bg-default
+	);
+	--thematiq-app-menu-tile-display: flex;
+	--thematiq-app-menu-tile-direction: column;
+	--thematiq-app-menu-tile-align: center;
+	--thematiq-app-menu-tile-justify: flex-start;
+	--thematiq-app-menu-tile-gap: 4px;
+	--thematiq-app-menu-tile-min-height: 112px;
+	--thematiq-app-menu-tile-padding: 14px 10px 12px;
+	--thematiq-app-menu-tile-radius: 8px;
+	--thematiq-app-menu-tile-text-align: center;
+	--thematiq-app-menu-tile-text-self: center;
 	--thematiq-app-menu-footer-gap: 4px;
 	--thematiq-app-menu-footer-pad: 12px;
 	/* A list card's rule colour (--thematiq-widget-list-ruled), on the body
@@ -1218,22 +1296,6 @@ html {
 	--thematiq-bar-inset-top: 6px;
 	/* The wordmark 24px in (the brand block adds 6px to the bar's inset). */
 	padding-inline-start: 18px !important;
-}
-
-/* The apps button sits on the bar's own ground while the menu is closed. */
-:root
-	body:not(#body-login)
-	#header
-	.app-menu__waffle.button-vue:not([aria-expanded='true']) {
-	background-color: transparent !important;
-}
-
-/* Open, it sits on the primary's light tint (kvk/AppMenu). */
-:root
-	body:not(#body-login)
-	#header
-	.app-menu__waffle.button-vue[aria-expanded='true'] {
-	background-color: var(--kvk-basis-color-accent-1-bg-subtle) !important;
 }
 
 :root body:not(#body-login) #header .thematiq-quick-add {
@@ -1430,136 +1492,6 @@ html {
 	padding-inline-end: 0 !important;
 }
 
-:root body:not(#body-login) .app-menu__popover-base {
-	--thematiq-app-menu-width: 760px;
-	--thematiq-app-menu-padding: 20px;
-	--thematiq-app-menu-grid-gap: 10px;
-	--thematiq-app-menu-glyph-size: 28px;
-	--thematiq-app-menu-border-color: var(--kvk-basis-color-default-border-subtle);
-	--thematiq-app-menu-radius: 8px;
-	--thematiq-app-menu-title-color: var(--kvk-basis-color-accent-1-color-default);
-	--thematiq-app-menu-title-size: 20px;
-	/* The board keeps 14px between its blocks; the grid gap is 10px, so the
-	   title row and the section heading add the difference. */
-	--thematiq-app-menu-title-row-end: 4px;
-	--thematiq-app-menu-section-fixed: 1;
-	--thematiq-app-menu-section-margin-start: 10px;
-	--thematiq-app-menu-section-margin-end: 4px;
-	--thematiq-app-menu-section-pad: 14px;
-	--thematiq-app-menu-section-rule: 1px solid
-		var(--kvk-basis-color-default-border-subtle);
-	--thematiq-app-menu-section-ink: var(--kvk-basis-color-default-color-subtle);
-	--thematiq-app-menu-section-size: 12px;
-	--thematiq-app-menu-section-weight: 500;
-	--thematiq-app-menu-note-leading: normal;
-	--thematiq-app-menu-hint-ink: var(--kvk-basis-color-default-color-subtle);
-	--thematiq-app-menu-shadow:
-		0 7px 14px
-			color-mix(
-				in srgb,
-				var(--kvk-basis-color-disabled-border-active) 33%,
-				transparent
-			),
-		0 3px 6px
-			color-mix(
-				in srgb,
-				var(--kvk-basis-color-disabled-border-active) 33%,
-				transparent
-			);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item {
-	/* Shape: the shared stacked tile in css/app-menu.css reads these. */
-	--thematiq-app-menu-tile-display: flex;
-	--thematiq-app-menu-tile-direction: column;
-	--thematiq-app-menu-tile-align: center;
-	--thematiq-app-menu-tile-justify: flex-start;
-	--thematiq-app-menu-tile-gap: 4px;
-	--thematiq-app-menu-tile-min-height: 112px;
-	--thematiq-app-menu-tile-padding: 14px 10px 12px;
-	--thematiq-app-menu-tile-radius: 8px;
-	--thematiq-app-menu-tile-text-align: center;
-	--thematiq-app-menu-tile-text-self: center;
-
-	/* Brand: the card's line and ground. */
-	border: 1px solid var(--kvk-basis-color-default-border-subtle);
-	background: var(--color-main-background);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item:hover {
-	background: var(--color-background-hover);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item
-	.app-item__circle {
-	/* The icon itself is the 28px box, 8px inside the board's 44px square
-	   (compdiff measures the box: board 28 at 23px, live was 44 at 15px). */
-	box-sizing: content-box;
-	width: 28px;
-	height: 28px;
-	margin: 8px;
-	background: transparent;
-	color: var(--kvk-basis-color-highlight-bg-default);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item
-	.app-item__label {
-	color: var(--color-main-text);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item
-	.thematiq-app-menu__description {
-	color: var(--kvk-basis-color-default-color-subtle);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item.app-item--active {
-	border-color: var(--kvk-basis-color-accent-1-bg-default);
-	background: var(--kvk-basis-color-accent-1-bg-subtle);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item--active
-	.app-item__circle {
-	background: transparent;
-	color: var(--kvk-basis-color-highlight-bg-default);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.thematiq-app-menu__external
-	.app-item__circle {
-	color: var(--kvk-basis-color-accent-1-bg-default);
-}
-
 :root
 	body:not(#body-login)
 	.app-menu__popover-base
@@ -1567,17 +1499,6 @@ html {
 	:is(h2, h3).thematiq-app-menu__title {
 	/* Brand: the section heading in the set's body face, not the heading face. */
 	font-family: var(--nldesign-font-family) !important;
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.thematiq-app-menu__external
-	.app-item__circle
-	svg {
-	width: 28px;
-	height: 28px;
 }
 
 :root

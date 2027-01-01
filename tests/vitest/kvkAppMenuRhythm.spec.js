@@ -27,13 +27,13 @@ const body = (selectorPart) => {
 
 describe('kvk app menu rhythm', () => {
 	it('adds 4px under the title row', () => {
-		expect(body(':root body:not(#body-login) .app-menu__popover-base')).toMatch(
+		expect(body(':root body:not(#body-login)')).toMatch(
 			/--thematiq-app-menu-title-row-end:\s*4px/,
 		)
 	})
 
 	it('puts 10px above the systems heading rule and 4px under it', () => {
-		const panel = body(':root body:not(#body-login) .app-menu__popover-base')
+		const panel = body(':root body:not(#body-login)')
 		expect(panel).toMatch(/--thematiq-app-menu-section-fixed:\s*1/)
 		expect(panel).toMatch(/--thematiq-app-menu-section-margin-start:\s*10px/)
 		expect(panel).toMatch(/--thematiq-app-menu-section-margin-end:\s*4px/)
@@ -48,7 +48,7 @@ describe('kvk app menu rhythm', () => {
 	})
 
 	it('sets the notes, the count and the settings link at the normal line height', () => {
-		const panel = body(':root body:not(#body-login) .app-menu__popover-base')
+		const panel = body(':root body:not(#body-login)')
 		expect(panel).toMatch(/--thematiq-app-menu-note-leading:\s*normal/)
 		expect(body(':root body:not(#body-login)')).toMatch(
 			/--thematiq-app-menu-settings-leading:\s*normal/,
