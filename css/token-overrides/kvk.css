@@ -435,6 +435,10 @@
 	--thematiq-nav-count-badge: 1;
 	/* The settings foldout's icon is 20px high (--thematiq-nav-settings-icon-fixed). */
 	--thematiq-nav-settings-icon-fixed: 1;
+	/* The create button's 15px medium label (--thematiq-nav-new-font). */
+	--thematiq-nav-new-font: 1;
+	--thematiq-nav-new-font-size: 15px;
+	--thematiq-nav-new-font-weight: 500;
 	--thematiq-app-menu-entry-fixed: 1;
 	--thematiq-app-menu-active-label-weight: 500;
 	--thematiq-search-fixed: 1;
@@ -1008,8 +1012,6 @@ body .cn-files-browser .cn-files-browser__bar {
 	border-color: var(--nldesign-color-action) !important;
 	background-color: var(--nldesign-color-action) !important;
 	color: var(--nldesign-color-action-text) !important;
-	font-size: 15px;
-	font-weight: 500 !important;
 }
 
 :is(#content, #content-vue)
@@ -1044,15 +1046,6 @@ body .cn-files-browser .cn-files-browser__bar {
 
 /* An entry: 42px and square (tokens), 10px in, a 20px icon and a 15px regular
    label 42px into the row (kvk/Sidebar: icon glyph at 27, label at 57). */
-/* The create label 500 also on its text, which the NL Design text rule sets. */
-:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation-new, .cn-app-nav__primary-action)
-	.button-vue
-	:is(.button-vue__text, span) {
-	font-weight: 500 !important;
-}
-
 /* The footer rows (help, Advanced) keep a 4px corner, and Advanced is drawn
    as an entry: its 20px icon 10px in, the label 42px into the row (the
    button's wrapper adds 1px, so its gap is 11px). */
