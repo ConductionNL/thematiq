@@ -5448,11 +5448,7 @@
 	 *   `placeholder` is the hint an empty field shows.
 	 * @return {string} The markup.
 	 */
-	function field(label, state, options) {
-		var settings = options || {}
-		var inside = settings.inside === true
-		var filled = state === 'focus' || state === 'invalid'
-		var id = specimenId()
+	function fieldClasses(inside, state, settings) {
 		var classes = ['input-field', 'nldesign-pg-field']
 		if (inside === false) {
 			classes.push('input-field--label-outside')
@@ -5463,10 +5459,15 @@
 		if (state === 'invalid') {
 			classes.push('input-field--error')
 		}
+		return classes
+	}
 
-		var box =
+	function fieldBox(label, state, settings, id) {
+		var inside = settings.inside === true
+		var filled = state === 'focus' || state === 'invalid'
+		return (
 			'<div class="'
-			+ classes.join(' ')
+			+ fieldClasses(inside, state, settings).join(' ')
 			+ '">'
 			+ '<div class="input-field__main-wrapper">'
 			+ '<input id="'
@@ -5498,6 +5499,14 @@
 					+ '</p>'
 				: '')
 			+ '</div>'
+		)
+	}
+
+	function field(label, state, options) {
+		var settings = options || {}
+		var inside = settings.inside === true
+		var id = specimenId()
+		var box = fieldBox(label, state, settings, id)
 
 		if (inside === true) {
 			return box
@@ -5673,17 +5682,11 @@
 	 *   is an aria-label, for an icon-only button that has no text to read.
 	 * @return {string} The markup.
 	 */
-	function button(kind, state, label, options) {
-		var settings = options || {}
-		var hasIcon = Boolean(settings.icon)
-		var hasText = Boolean(label)
-		var shape =
-			hasIcon && hasText
-				? 'icon-and-text'
-				: hasIcon
-					? 'icon-only'
-					: 'text-only'
-
+	/**
+	 * The class list of one button specimen: its shape, both spellings of the
+	 * variant, the width and extra classes, and the pressed state.
+	 */
+	function buttonClasses(kind, state, shape, settings) {
 		// Both spellings of the variant, because NcButton renamed it between the
 		// releases this app supports: @nextcloud/vue 8 (NC 32) emits
 		// `button-vue--vue-${variant}`, vue 9 (NC 34) emits
@@ -5722,6 +5725,26 @@
 		if (state === 'active') {
 			classes.push('is-active')
 		}
+		return classes
+	}
+
+	function buttonShape(hasIcon, hasText) {
+		if (hasIcon && hasText) {
+			return 'icon-and-text'
+		}
+		return hasIcon ? 'icon-only' : 'text-only'
+	}
+
+	function button(kind, state, label, options) {
+		var settings = options || {}
+		var hasIcon = Boolean(settings.icon)
+		var hasText = Boolean(label)
+		var classes = buttonClasses(
+			kind,
+			state,
+			buttonShape(hasIcon, hasText),
+			settings,
+		)
 
 		var element =
 			'<button type="button" class="'
