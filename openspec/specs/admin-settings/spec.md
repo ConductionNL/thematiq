@@ -131,6 +131,7 @@ The settings panel MUST include a preview box that shows the visual effect of th
   stays stable)
 
 #### Scenario: The preview shows the app shell navigation
+@e2e exclude covered by tests/vitest/adminPreviewAppShell.spec.js (vitest): the markup of the App stage, the active entry's fill and the variables that repaint the bar and the navigation together
 - GIVEN the settings panel is loaded with the App view of the preview
 - WHEN the preview section renders
 - THEN it MUST show a header bar with the logo, the app entries and the account glyphs
