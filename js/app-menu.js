@@ -348,20 +348,33 @@
 		el.appendChild(h)
 		var beside = text(menu || {}, 'hint') || text(labels, 'dragHint')
 		if (hintAtTitle(menu) && beside !== '') {
-			el.setAttribute('data-thematiq-hint-place', 'title')
-			var hint = document.createElement('span')
-			hint.className = BLOCK + '__title-hint'
-			hint.textContent = beside
-			el.appendChild(hint)
-			if (text(labels, 'moveHint') !== '') {
-				var keys = document.createElement('span')
-				keys.className = 'hidden-visually'
-				keys.textContent = text(labels, 'moveHint')
-				el.appendChild(keys)
-			}
+			appendTitleHint(el, beside, text(labels, 'moveHint'))
 		}
 		if (grid.getAttribute('role') === 'menu') {
 			grid.setAttribute('aria-labelledby', h.id)
+		}
+	}
+
+	/**
+	 * Put the drag hint beside the title, and the keyboard hint after it for
+	 * assistive technology only.
+	 *
+	 * @param {Element} el The title row.
+	 * @param {string} beside The drag hint.
+	 * @param {string} moveHint The keyboard hint, or an empty string.
+	 * @spec openspec/changes/apps-menu-board-options/specs/workplace-layout/spec.md#requirement-a-token-set-may-shape-the-apps-menus-sections-and-footer
+	 */
+	function appendTitleHint(el, beside, moveHint) {
+		el.setAttribute('data-thematiq-hint-place', 'title')
+		var hint = document.createElement('span')
+		hint.className = BLOCK + '__title-hint'
+		hint.textContent = beside
+		el.appendChild(hint)
+		if (moveHint !== '') {
+			var keys = document.createElement('span')
+			keys.className = 'hidden-visually'
+			keys.textContent = moveHint
+			el.appendChild(keys)
 		}
 	}
 
@@ -748,40 +761,10 @@
 	function configuredEntry(item, row, navigation) {
 		var label = text(item, 'label')
 		if (item.own === true) {
-			var own = document.querySelector(OWN_CREATE)
-			var ownText = own
-				? String(own.textContent || '')
-						.replace(/\s+/g, ' ')
-						.trim()
-				: ''
-			if (own === null || (label === '' && ownText === '')) {
-				return null
-			}
-			return {
-				name: label || ownText,
-				icon: PLUS_ICON,
-				run: function () {
-					var target = own.matches('button, a')
-						? own
-						: own.querySelector('button, a')
-					;(target || own).click()
-				},
-			}
+			return ownEntry(label)
 		}
 		if (typeof item.kind === 'string') {
-			var found = row.filter(function (entry) {
-				return entry.kind.kind === item.kind
-			})[0]
-			if (!found) {
-				return null
-			}
-			return {
-				name: label,
-				icon: found.kind.icon,
-				run: function (failed) {
-					return createFile(found.creator, failed)
-				},
-			}
+			return kindEntry(item.kind, label, row)
 		}
 		if (typeof item.href !== 'string' || !linkable(item.href)) {
 			return null
@@ -794,6 +777,62 @@
 			icon: FILE_ICON,
 			run: function () {
 				window.location.assign((OC.webroot || '') + item.href)
+			},
+		}
+	}
+
+	/**
+	 * The entry that clicks the page's own create button, or null when the
+	 * page has none or it has no text.
+	 *
+	 * @param {string} label The configured label.
+	 * @return {object|null} `{name, icon, run}`.
+	 * @spec openspec/changes/header-create-items/specs/workplace-quick-add/spec.md
+	 */
+	function ownEntry(label) {
+		var own = document.querySelector(OWN_CREATE)
+		var ownText = own
+			? String(own.textContent || '')
+					.replace(/\s+/g, ' ')
+					.trim()
+			: ''
+		if (own === null || (label === '' && ownText === '')) {
+			return null
+		}
+		return {
+			name: label || ownText,
+			icon: PLUS_ICON,
+			run: function () {
+				var target = own.matches('button, a')
+					? own
+					: own.querySelector('button, a')
+				;(target || own).click()
+			},
+		}
+	}
+
+	/**
+	 * The entry that creates a file of one kind, or null when this page has
+	 * no creator for that kind.
+	 *
+	 * @param {string} kind The configured kind.
+	 * @param {string} label The configured label.
+	 * @param {Array<object>} row The Files creator per kind.
+	 * @return {object|null} `{name, icon, run}`.
+	 * @spec openspec/changes/header-create-items/specs/workplace-quick-add/spec.md
+	 */
+	function kindEntry(kind, label, row) {
+		var found = row.filter(function (entry) {
+			return entry.kind.kind === kind
+		})[0]
+		if (!found) {
+			return null
+		}
+		return {
+			name: label,
+			icon: found.kind.icon,
+			run: function (failed) {
+				return createFile(found.creator, failed)
 			},
 		}
 	}
