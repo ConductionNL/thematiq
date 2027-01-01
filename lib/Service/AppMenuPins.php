@@ -46,7 +46,7 @@ class AppMenuPins {
 	 *
 	 * @var int
 	 */
-	public const MAX = 5;
+	public const MAX = 6;
 
 	/**
 	 * Constructor.

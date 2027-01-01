@@ -357,9 +357,16 @@ describe('the Menu settings dialog', () => {
 		expect(saved.body.settings).toEqual({ showCreateButton: false })
 	})
 
-	it('pins at most five apps', async () => {
+	it('pins at most six apps', async () => {
 		const data = answer(false)
-		data.effective.pinned = ['launchpad', 'dossiq', 'files', 'calendar', 'deck']
+		data.effective.pinned = [
+			'launchpad',
+			'dossiq',
+			'files',
+			'calendar',
+			'deck',
+			'talk',
+		]
 		const dialog = await openDialog(data)
 
 		expect(

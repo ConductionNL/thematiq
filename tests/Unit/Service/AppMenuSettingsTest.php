@@ -197,7 +197,7 @@ final class AppMenuSettingsTest extends TestCase {
 	}//end testAValueThatIsNotAllowedRefusesTheSave()
 
 	/**
-	 * Unknown entries are dropped from the lists, at most five pins stay, and the order of the
+	 * Unknown entries are dropped from the lists, at most six pins stay, and the order of the
 	 * time before the settings is still read.
 	 *
 	 * @return void
@@ -208,10 +208,10 @@ final class AppMenuSettingsTest extends TestCase {
 		$settings = $this->settings();
 		$stored = $settings->saveOverrides(
 			userId: 'anna',
-			values: ['pinned' => ['a', 'b', 'nope', 'c', 'd', 'e', 'f'], 'hidden' => ['b', 'admin_audit']],
-			known: ['a', 'b', 'c', 'd', 'e', 'f']
+			values: ['pinned' => ['a', 'b', 'nope', 'c', 'd', 'e', 'f', 'g'], 'hidden' => ['b', 'admin_audit']],
+			known: ['a', 'b', 'c', 'd', 'e', 'f', 'g']
 		);
-		$this->assertSame(expected: ['a', 'b', 'c', 'd', 'e'], actual: $stored['pinned']);
+		$this->assertSame(expected: ['a', 'b', 'c', 'd', 'e', 'f'], actual: $stored['pinned']);
 		$this->assertSame(expected: ['b'], actual: $stored['hidden']);
 
 		$this->user['bob']['app_menu_order'] = '["deck","files"]';
