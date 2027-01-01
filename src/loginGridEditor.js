@@ -216,6 +216,22 @@ export function previewProps(props, language) {
 }
 
 /**
+ * The first id of a type that no widget has: the type's name, a dash and a number.
+ *
+ * @param {string} type The type.
+ * @param {Array<object>} widgets The widgets so far.
+ * @return {string} The id.
+ */
+function freeId(type, widgets) {
+	const name = type.replace(/^login-/, '')
+	let n = 1
+	while (widgets.some((w) => w.id === name + '-' + n)) {
+		n++
+	}
+	return name + '-' + n
+}
+
+/**
  * A new widget of a type, on the first free row.
  *
  * @param {string} type The type.
@@ -227,12 +243,8 @@ export function newWidget(type, widgets) {
 		(max, w) => Math.max(max, (w.gridY || 0) + (w.gridHeight || 1)),
 		0,
 	)
-	let n = 1
-	while (widgets.some((w) => w.id === type.replace(/^login-/, '') + '-' + n)) {
-		n++
-	}
 	return {
-		id: type.replace(/^login-/, '') + '-' + n,
+		id: freeId(type, widgets),
 		widgetKey: type,
 		gridX: 0,
 		gridY: row,
@@ -325,13 +337,13 @@ function saveMessage(status) {
 }
 
 /**
- * The editor's state and actions.
+ * The editor's state before anything is loaded.
  *
  * @param {string} activeSet The set to open with.
  * @return {object} The state.
  */
-export function createEditor(activeSet) {
-	const state = reactive({
+function initialState(activeSet) {
+	return {
 		sets: [],
 		tokenSet: activeSet,
 		formSide: 'start',
@@ -342,7 +354,17 @@ export function createEditor(activeSet) {
 		busy: false,
 		language: 'nl',
 		revision: 0,
-	})
+	}
+}
+
+/**
+ * The editor's state and actions.
+ *
+ * @param {string} activeSet The set to open with.
+ * @return {object} The state.
+ */
+export function createEditor(activeSet) {
+	const state = reactive(initialState(activeSet))
 
 	state.load = async (id) => {
 		state.tokenSet = id
@@ -479,6 +501,43 @@ function fieldInput(field, holder, id) {
 }
 
 /**
+ * A translated field: a group that spans both columns of the form.
+ *
+ * @param {object} field The field.
+ * @param {object} holder The object that holds the value.
+ * @param {string} id A unique id prefix.
+ * @return {object} The vnode.
+ */
+function translatedField(field, holder, id) {
+	return h(
+		'div',
+		{
+			class: 'thematiq-login-editor__field thematiq-login-editor__wide',
+			role: 'group',
+			'aria-labelledby': id + '-label',
+		},
+		[
+			h('span', { id: id + '-label' }, field.label),
+			fieldInput(field, holder, id),
+		],
+	)
+}
+
+/**
+ * The rows a list field holds, started as an empty list when it has none.
+ *
+ * @param {object} props The widget's props.
+ * @param {string} key The field's key.
+ * @return {Array<object>} The rows.
+ */
+function rowsOf(props, key) {
+	if (!Array.isArray(props[key])) {
+		props[key] = []
+	}
+	return props[key]
+}
+
+/**
  * A field with its name. A translated field is a group of one labelled field per language, which
  * spans both columns of the form.
  *
@@ -489,18 +548,7 @@ function fieldInput(field, holder, id) {
  */
 function labelledField(field, holder, id) {
 	if (field.i18n) {
-		return h(
-			'div',
-			{
-				class: 'thematiq-login-editor__field thematiq-login-editor__wide',
-				role: 'group',
-				'aria-labelledby': id + '-label',
-			},
-			[
-				h('span', { id: id + '-label' }, field.label),
-				fieldInput(field, holder, id),
-			],
-		)
+		return translatedField(field, holder, id)
 	}
 	return h('label', { class: 'thematiq-login-editor__field', for: id }, [
 		h('span', field.label),
@@ -518,22 +566,27 @@ function labelledField(field, holder, id) {
  */
 function listField(field, ctx) {
 	const { props, base } = ctx
-	const rows = Array.isArray(props[field.key])
-		? props[field.key]
-		: (props[field.key] = [])
+	const rows = rowsOf(props, field.key)
 	return h(
 		'div',
 		{ class: 'thematiq-login-editor__list thematiq-login-editor__wide' },
 		[
 			h('span', { class: 'thematiq-login-editor__label' }, field.label),
 			...rows.map((row, r) => listRow(field, { rows, base, r })),
-			h(
-				'button',
-				{ type: 'button', class: 'button', onClick: () => rows.push({}) },
-				t(APP_ID, 'Add row'),
-			),
+			plainButton(t(APP_ID, 'Add row'), () => rows.push({})),
 		],
 	)
+}
+
+/**
+ * A plain button.
+ *
+ * @param {string} label The label.
+ * @param {Function} onClick Called on a click.
+ * @return {object} The vnode.
+ */
+function plainButton(label, onClick) {
+	return h('button', { type: 'button', class: 'button', onClick }, label)
 }
 
 function listRow(field, ctx) {
@@ -541,11 +594,7 @@ function listRow(field, ctx) {
 	const prefix = base + '-' + field.key + '-' + r + '-'
 	return h('div', { class: 'thematiq-login-editor__row' }, [
 		...field.list.map((sub) => labelledField(sub, rows[r], prefix + sub.key)),
-		h(
-			'button',
-			{ type: 'button', class: 'button', onClick: () => rows.splice(r, 1) },
-			t(APP_ID, 'Remove row'),
-		),
+		plainButton(t(APP_ID, 'Remove row'), () => rows.splice(r, 1)),
 	])
 }
 
@@ -564,36 +613,71 @@ function widgetErrors(errors) {
 }
 
 function widgetForm(state, widget, index) {
-	const fields = fieldsByType()[widget.widgetKey] || []
 	widget.props = widget.props || {}
 	const errors = state.errorsFor(index)
-	const base = 'thematiq-login-editor-' + index
+	return h('fieldset', { class: widgetClass(errors) }, [
+		h('legend', typeNames()[widget.widgetKey] || widget.widgetKey),
+		...widgetFields(widget, 'thematiq-login-editor-' + index),
+		widgetErrors(errors),
+		removeButton(() => state.remove(index)),
+	])
+}
+
+/**
+ * The class of a widget's form: marked when the widget has errors.
+ *
+ * @param {Array<object>} errors The widget's errors.
+ * @return {Array} The class list.
+ */
+function widgetClass(errors) {
+	return [
+		'thematiq-login-editor__widget',
+		{ 'thematiq-login-editor__widget--error': errors.length > 0 },
+	]
+}
+
+/**
+ * The fields of a widget's form, by its type.
+ *
+ * @param {object} widget The widget.
+ * @param {string} base The id prefix of the widget's form.
+ * @return {Array<object>} The vnodes.
+ */
+function widgetFields(widget, base) {
+	const fields = fieldsByType()[widget.widgetKey] || []
+	return fields.map((field) => formField(field, widget.props, base))
+}
+
+/**
+ * One field of a widget form: a list of rows or a single labelled field.
+ *
+ * @param {object} field The field.
+ * @param {object} props The widget's props.
+ * @param {string} base The id prefix of the widget's form.
+ * @return {object} The vnode.
+ */
+function formField(field, props, base) {
+	if (field.list) {
+		return listField(field, { props, base })
+	}
+	return labelledField(field, props, base + '-' + field.key)
+}
+
+/**
+ * The button that removes a widget.
+ *
+ * @param {Function} onRemove Called on a click.
+ * @return {object} The vnode.
+ */
+function removeButton(onRemove) {
 	return h(
-		'fieldset',
+		'button',
 		{
-			class: [
-				'thematiq-login-editor__widget',
-				{ 'thematiq-login-editor__widget--error': errors.length > 0 },
-			],
+			type: 'button',
+			class: 'button thematiq-login-editor__remove',
+			onClick: onRemove,
 		},
-		[
-			h('legend', typeNames()[widget.widgetKey] || widget.widgetKey),
-			...fields.map((field) =>
-				field.list
-					? listField(field, { props: widget.props, base })
-					: labelledField(field, widget.props, base + '-' + field.key),
-			),
-			widgetErrors(errors),
-			h(
-				'button',
-				{
-					type: 'button',
-					class: 'button thematiq-login-editor__remove',
-					onClick: () => state.remove(index),
-				},
-				t(APP_ID, 'Remove widget'),
-			),
-		],
+		t(APP_ID, 'Remove widget'),
 	)
 }
 
@@ -654,49 +738,65 @@ function barSelect(label, select) {
 
 function editorBar(state) {
 	return h('div', { class: 'thematiq-login-editor__bar' }, [
-		barSelect(
-			t(APP_ID, 'Theme'),
-			h(
-				'select',
-				{
-					value: state.tokenSet,
-					onChange: (e) => state.load(e.target.value),
-				},
-				state.sets.map((set) => h('option', { value: set.id }, set.name)),
-			),
-		),
-		barSelect(
-			t(APP_ID, 'Login form'),
-			h(
-				'select',
-				{
-					value: state.formSide,
-					onChange: (e) => {
-						state.formSide = e.target.value
-					},
-				},
-				[
-					h('option', { value: 'start' }, t(APP_ID, 'Left side')),
-					h('option', { value: 'end' }, t(APP_ID, 'Right side')),
-				],
-			),
-		),
-		barSelect(
-			t(APP_ID, 'Preview language'),
-			h(
-				'select',
-				{
-					value: state.language,
-					onChange: (e) => {
-						state.language = e.target.value
-					},
-				},
-				LANGUAGES.map((code) =>
-					h('option', { value: code }, code.toUpperCase()),
-				),
-			),
-		),
+		barSelect(t(APP_ID, 'Theme'), themeSelect(state)),
+		barSelect(t(APP_ID, 'Login form'), formSideSelect(state)),
+		barSelect(t(APP_ID, 'Preview language'), languageSelect(state)),
 	])
+}
+
+/**
+ * The select that loads another theme's grid.
+ *
+ * @param {object} state The editor.
+ * @return {object} The vnode.
+ */
+function themeSelect(state) {
+	return h(
+		'select',
+		{ value: state.tokenSet, onChange: (e) => state.load(e.target.value) },
+		state.sets.map((set) => h('option', { value: set.id }, set.name)),
+	)
+}
+
+/**
+ * The select that puts the login form on the left or the right.
+ *
+ * @param {object} state The editor.
+ * @return {object} The vnode.
+ */
+function formSideSelect(state) {
+	return h(
+		'select',
+		{
+			value: state.formSide,
+			onChange: (e) => {
+				state.formSide = e.target.value
+			},
+		},
+		[
+			h('option', { value: 'start' }, t(APP_ID, 'Left side')),
+			h('option', { value: 'end' }, t(APP_ID, 'Right side')),
+		],
+	)
+}
+
+/**
+ * The select for the language the preview is shown in.
+ *
+ * @param {object} state The editor.
+ * @return {object} The vnode.
+ */
+function languageSelect(state) {
+	return h(
+		'select',
+		{
+			value: state.language,
+			onChange: (e) => {
+				state.language = e.target.value
+			},
+		},
+		LANGUAGES.map((code) => h('option', { value: code }, code.toUpperCase())),
+	)
 }
 
 /**
@@ -729,28 +829,30 @@ function editorStage(state, registry) {
  */
 function editorAddRow(state, picked) {
 	return h('div', { class: 'thematiq-login-editor__add' }, [
-		h(
-			'select',
-			{
-				'aria-label': t(APP_ID, 'Widget to add'),
-				onChange: (e) => {
-					picked.type = e.target.value
-				},
-			},
-			Object.entries(typeNames()).map(([key, name]) =>
-				h('option', { value: key }, name),
-			),
-		),
-		h(
-			'button',
-			{
-				type: 'button',
-				class: 'button',
-				onClick: () => state.add(picked.type),
-			},
-			t(APP_ID, 'Add widget'),
-		),
+		widgetTypeSelect(picked),
+		plainButton(t(APP_ID, 'Add widget'), () => state.add(picked.type)),
 	])
+}
+
+/**
+ * The select that picks the type of the widget to add.
+ *
+ * @param {object} picked Holds the picked type.
+ * @return {object} The vnode.
+ */
+function widgetTypeSelect(picked) {
+	return h(
+		'select',
+		{
+			'aria-label': t(APP_ID, 'Widget to add'),
+			onChange: (e) => {
+				picked.type = e.target.value
+			},
+		},
+		Object.entries(typeNames()).map(([key, name]) =>
+			h('option', { value: key }, name),
+		),
+	)
 }
 
 /**
@@ -775,18 +877,42 @@ function editorActions(state) {
 			onClick: () => state.save(),
 			extraClass: 'primary',
 		}),
-		state.hasOverride
-			? actionButton(t(APP_ID, "Reset to the theme's own"), {
-					disabled: state.busy,
-					onClick: () => state.reset(),
-				})
-			: null,
+		state.hasOverride ? resetButton(state) : null,
 		h(
 			'span',
 			{ class: 'thematiq-login-editor__message', role: 'status' },
 			state.message,
 		),
 	])
+}
+
+/**
+ * The button that drops the edited grid and goes back to the theme's own.
+ *
+ * @param {object} state The editor.
+ * @return {object} The vnode.
+ */
+function resetButton(state) {
+	return actionButton(t(APP_ID, "Reset to the theme's own"), {
+		disabled: state.busy,
+		onClick: () => state.reset(),
+	})
+}
+
+/**
+ * The hint above the preview.
+ *
+ * @return {object} The vnode.
+ */
+function editorHint() {
+	return h(
+		'p',
+		{ class: 'settings-hint' },
+		t(
+			APP_ID,
+			'The login form always stays on the page. Drag and resize the widgets in the panel beside it.',
+		),
+	)
 }
 
 /**
@@ -809,14 +935,7 @@ export function editorComponent(state) {
 		render() {
 			return h('div', { class: 'thematiq-login-editor' }, [
 				editorBar(state),
-				h(
-					'p',
-					{ class: 'settings-hint' },
-					t(
-						APP_ID,
-						'The login form always stays on the page. Drag and resize the widgets in the panel beside it.',
-					),
-				),
+				editorHint(),
 				editorStage(state, registry),
 				editorAddRow(state, picked),
 				...state.widgets.map((widget, index) =>
@@ -880,6 +999,17 @@ export async function mountEditor() {
 	const app = createApp(editorComponent(state))
 	app.mount(el)
 	await whenShown(el)
+	await openFirstSet(state)
+	return app
+}
+
+/**
+ * Read the sets and open the editor's set, or the first one when it has none.
+ *
+ * @param {object} state The editor.
+ * @return {Promise<void>}
+ */
+async function openFirstSet(state) {
 	state.sets = await fetchSets()
 	if (state.tokenSet === '' && state.sets.length > 0) {
 		state.tokenSet = state.sets[0].id
@@ -887,7 +1017,6 @@ export async function mountEditor() {
 	if (state.tokenSet !== '') {
 		await state.load(state.tokenSet)
 	}
-	return app
 }
 
 if (typeof window !== 'undefined' && !window.__THEMATIQ_LOGIN_GRID_EDITOR_TEST__) {
