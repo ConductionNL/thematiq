@@ -142,7 +142,10 @@ describe('kvk greeting as the heading on the ground', () => {
 				s
 				=== '#app-content-vue .cn-header-widget--ground:not(.cn-header-widget--greeting-line) .cn-header-widget__title',
 		)
-		expect(title['font-size']).toBe('40px !important')
+		// The size is the shared rule's (--thematiq-header-title-ground), at kvk's 40px.
+		expect(title['font-size']).toBeUndefined()
+		expect(kvk).toMatch(/--thematiq-header-title-ground:\s*1;/)
+		expect(kvk).toMatch(/--thematiq-header-title-size:\s*40px;/)
 		expect(title['font-family']).toBe(
 			'var(--kvk-basis-heading-font-family) !important',
 		)
