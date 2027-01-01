@@ -1357,6 +1357,7 @@ While the page watermark is on, a set MAY draw the same mark on an opaque ground
 set MUST draw it on a launchpad dashboard region with a look background, over that ground and under the cards.
 
 #### Scenario: the KCC page in the kvk set
+@e2e exclude the placement is read from the kvk sheet, not measured on a rendered launchpad page; covered by tests/vitest/kvkWatermarkOverLookGround.spec.js::'draws the mark after the ground, under the cards, as the panel does' (6%, over the ground, under the cards) and ::'sits at the window's bottom right, past its edges, so the window crops it' (vitest)
 - GIVEN the kvk set with page_watermark on and the KCC dashboard with look background #efefef
 - WHEN it is drawn at 1440 by 1280
 - THEN the KVK wordmark shows at 6% bottom right over the grey ground, cropped by the window's edge, and the cards keep
