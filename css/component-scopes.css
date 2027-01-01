@@ -1428,6 +1428,17 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 	}
 }
 
+/* `--thematiq-nav-caption-spaced: 1` (28 Dec 2026, from frankendesk and
+ * rijkshuisstijl): a navigation group caption keeps
+ * --thematiq-nav-caption-margin-top above it. The workplace layout's rule for
+ * the first caption, which loads later, still sets that one to 0. A set
+ * without the flag keeps its captions as they were. */
+@container style(--thematiq-nav-caption-spaced: 1) {
+	:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
+		margin-top: var(--thematiq-nav-caption-margin-top, 0);
+	}
+}
+
 /* `--thematiq-widget-card-flat: 1` (29 Dec 2026, from kvk and rijkshuisstijl):
  * a bordered widget card sits on the main background with no shadow, so the
  * set's own border alone draws it. A chromeless or borderless card is left
