@@ -504,11 +504,12 @@ function fieldInput(field, holder, id) {
  * A translated field: a group that spans both columns of the form.
  *
  * @param {object} field The field.
- * @param {object} holder The object that holds the value.
- * @param {string} id A unique id prefix.
+ * @param {object} slot Where the value lives.
+ * @param {object} slot.holder The object that holds the value.
+ * @param {string} slot.id A unique id prefix.
  * @return {object} The vnode.
  */
-function translatedField(field, holder, id) {
+function translatedField(field, { holder, id }) {
 	return h(
 		'div',
 		{
@@ -548,7 +549,7 @@ function rowsOf(props, key) {
  */
 function labelledField(field, holder, id) {
 	if (field.i18n) {
-		return translatedField(field, holder, id)
+		return translatedField(field, { holder, id })
 	}
 	return h('label', { class: 'thematiq-login-editor__field', for: id }, [
 		h('span', field.label),
@@ -645,18 +646,19 @@ function widgetClass(errors) {
  */
 function widgetFields(widget, base) {
 	const fields = fieldsByType()[widget.widgetKey] || []
-	return fields.map((field) => formField(field, widget.props, base))
+	return fields.map((field) => formField(field, { props: widget.props, base }))
 }
 
 /**
  * One field of a widget form: a list of rows or a single labelled field.
  *
  * @param {object} field The field.
- * @param {object} props The widget's props.
- * @param {string} base The id prefix of the widget's form.
+ * @param {object} form The widget's form.
+ * @param {object} form.props The widget's props.
+ * @param {string} form.base The id prefix of the widget's form.
  * @return {object} The vnode.
  */
-function formField(field, props, base) {
+function formField(field, { props, base }) {
 	if (field.list) {
 		return listField(field, { props, base })
 	}
