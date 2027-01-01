@@ -840,6 +840,9 @@
 
 	// Bound once, because build() runs again on every re-render.
 	function bindPreviewLinks(preview) {
+		// The app mock's typography link is a real `<a href>` as well, for its
+		// hover and focus; following it would rewrite the hash the selection
+		// lives in.
 		if (preview.hasAttribute('data-pg-links') === false) {
 			preview.setAttribute('data-pg-links', '')
 			preview.addEventListener('click', function (event) {
@@ -861,10 +864,6 @@
 		if (title !== null) {
 			title.appendChild(state.crumb)
 		}
-
-		// The app mock's typography link is a real `<a href>` as well, for its
-		// hover and focus; following it would rewrite the hash the selection
-		// lives in. Bound once, because build() runs again on every re-render.
 	}
 
 	// Download, Upload and the export belong with Save.
@@ -3944,18 +3943,6 @@
 		return null
 	}
 
-	/**
-	 * Answer a key on a stage the way the widget it draws would.
-	 *
-	 * Enter and Space pick the focused row, as a click does. In a composite
-	 * widget the arrow keys, Home and End move between its rows, and in tabs
-	 * the pick follows the focus. Space never scrolls the panel from under a
-	 * row or a specimen button.
-	 *
-	 * @param {Element} stage The stage element.
-	 * @param {KeyboardEvent} event The key event.
-	 * @return {void}
-	 */
 	// A space on a specimen button must not scroll the page.
 	function holdSpaceOnButton(target, event) {
 		if (
@@ -3983,6 +3970,18 @@
 		return key === 'End' ? count - 1 : -1
 	}
 
+	/**
+	 * Answer a key on a stage the way the widget it draws would.
+	 *
+	 * Enter and Space pick the focused row, as a click does. In a composite
+	 * widget the arrow keys, Home and End move between its rows, and in tabs
+	 * the pick follows the focus. Space never scrolls the panel from under a
+	 * row or a specimen button.
+	 *
+	 * @param {Element} stage The stage element.
+	 * @param {KeyboardEvent} event The key event.
+	 * @return {void}
+	 */
 	function keyOn(stage, event) {
 		var target = event.target
 		var set = rowSetOf(target)
@@ -4210,24 +4209,6 @@
 		return '<span class="nldesign-pg-swatch"></span>'
 	}
 
-	/**
-	 * The stage markup per component, keyed by the inventory's component id.
-	 *
-	 * Called once per state for a component the stage draws as cells, and once
-	 * with a null state for a `layout: wide` one, which returns its whole
-	 * specimen in a single drawing.
-	 *
-	 * Two rules hold throughout. Every specimen carries the class names
-	 * Nextcloud's own components emit — `button-vue`, `notecard`, `list-item`,
-	 * `app-navigation-entry` — so that whatever the page already has loaded for
-	 * those components styles the specimen exactly as it styles the real thing,
-	 * and so Thematiq's own rules for them apply here too. And every value comes
-	 * from the REAL Nextcloud variables, never the preview's `--prev-*` scale
-	 * model: a second set of values would only show what the preview thinks the
-	 * theme does.
-	 *
-	 * @type {Object<string, function(?string, Object): string>}
-	 */
 	// The login form's fields, as `Login.vue` renders them.
 	function loginFieldset() {
 		return (
@@ -4259,6 +4240,24 @@
 		)
 	}
 
+	/**
+	 * The stage markup per component, keyed by the inventory's component id.
+	 *
+	 * Called once per state for a component the stage draws as cells, and once
+	 * with a null state for a `layout: wide` one, which returns its whole
+	 * specimen in a single drawing.
+	 *
+	 * Two rules hold throughout. Every specimen carries the class names
+	 * Nextcloud's own components emit — `button-vue`, `notecard`, `list-item`,
+	 * `app-navigation-entry` — so that whatever the page already has loaded for
+	 * those components styles the specimen exactly as it styles the real thing,
+	 * and so Thematiq's own rules for them apply here too. And every value comes
+	 * from the REAL Nextcloud variables, never the preview's `--prev-*` scale
+	 * model: a second set of values would only show what the preview thinks the
+	 * theme does.
+	 *
+	 * @type {Object<string, function(?string, Object): string>}
+	 */
 	var STAGES = {
 		'header-bar': function (state, component, version) {
 			var major = headerMajor(version)
@@ -5602,29 +5601,6 @@
 		})
 	}
 
-	/**
-	 * One input, in NcInputField's own DOM.
-	 *
-	 * A real `<input>` inside a real `input-field__main-wrapper`, because that
-	 * is the structure the component's stylesheet is written against: the label
-	 * is placed over the input and floats onto its top edge on
-	 * `:not(:placeholder-shown)`, the border is a box-shadow on the input
-	 * itself, and the trailing button is positioned against the wrapper. None
-	 * of that can reach a stack of spans.
-	 *
-	 * Two label placements, both real. Without `label-outside` — the default,
-	 * and what the login form uses — the label sits inside the box. With it the
-	 * consumer renders its own caption above, which is what the remaining
-	 * specimens show. The input stays typeable on purpose: the float is
-	 * behaviour worth seeing, and it is a pseudo-class, not a picture.
-	 *
-	 * @param {string} label The field label.
-	 * @param {string} state default, focus or invalid.
-	 * @param {Object} [options] `inside` places the label over the input,
-	 *   `trailing` is markup for a trailing button, `type` is the input type,
-	 *   `placeholder` is the hint an empty field shows.
-	 * @return {string} The markup.
-	 */
 	function fieldClasses(inside, state, settings) {
 		var classes = ['input-field', 'nldesign-pg-field']
 		if (inside === false) {
@@ -5679,6 +5655,29 @@
 		)
 	}
 
+	/**
+	 * One input, in NcInputField's own DOM.
+	 *
+	 * A real `<input>` inside a real `input-field__main-wrapper`, because that
+	 * is the structure the component's stylesheet is written against: the label
+	 * is placed over the input and floats onto its top edge on
+	 * `:not(:placeholder-shown)`, the border is a box-shadow on the input
+	 * itself, and the trailing button is positioned against the wrapper. None
+	 * of that can reach a stack of spans.
+	 *
+	 * Two label placements, both real. Without `label-outside` — the default,
+	 * and what the login form uses — the label sits inside the box. With it the
+	 * consumer renders its own caption above, which is what the remaining
+	 * specimens show. The input stays typeable on purpose: the float is
+	 * behaviour worth seeing, and it is a pseudo-class, not a picture.
+	 *
+	 * @param {string} label The field label.
+	 * @param {string} state default, focus or invalid.
+	 * @param {Object} [options] `inside` places the label over the input,
+	 *   `trailing` is markup for a trailing button, `type` is the input type,
+	 *   `placeholder` is the hint an empty field shows.
+	 * @return {string} The markup.
+	 */
 	function field(label, state, options) {
 		var settings = options || {}
 		var inside = settings.inside === true
@@ -5836,30 +5835,6 @@
 	}
 
 	/**
-	 * One button, in NcButton's own DOM.
-	 *
-	 * A real `<button>`: hover, focus, the press and disabled are pseudo-classes
-	 * and an attribute on exactly that element, so drawing it as a span means
-	 * imitating every one of them.
-	 *
-	 * The variant class keeps its `vue-` infix, which is what this Nextcloud's
-	 * login page actually emits and what Thematiq's element-overrides.css is
-	 * written against. Which spans are rendered follows the shape: a button with
-	 * no text renders no text span at all, because the component's own `:empty`
-	 * and `:has()` rules are what turn an icon-only button square.
-	 *
-	 * @param {string} kind The NcButton variant: primary, secondary, tertiary,
-	 *   tertiary-no-background, error or success.
-	 * @param {string} state The state to draw.
-	 * @param {string} label Its label.
-	 * @param {Object} [options] `icon` is markup for the icon slot; `wide` fills
-	 *   the container, as NcButton's `wide` prop does; `done` replaces the line
-	 *   the press writes below the stage; `extra` is a class the consuming
-	 *   component adds, the way NcInputField marks its trailing button; `label`
-	 *   is an aria-label, for an icon-only button that has no text to read.
-	 * @return {string} The markup.
-	 */
-	/**
 	 * The class list of one button specimen: its shape, both spellings of the
 	 * variant, the width and extra classes, and the pressed state.
 	 */
@@ -5912,6 +5887,30 @@
 		return hasIcon ? 'icon-only' : 'text-only'
 	}
 
+	/**
+	 * One button, in NcButton's own DOM.
+	 *
+	 * A real `<button>`: hover, focus, the press and disabled are pseudo-classes
+	 * and an attribute on exactly that element, so drawing it as a span means
+	 * imitating every one of them.
+	 *
+	 * The variant class keeps its `vue-` infix, which is what this Nextcloud's
+	 * login page actually emits and what Thematiq's element-overrides.css is
+	 * written against. Which spans are rendered follows the shape: a button with
+	 * no text renders no text span at all, because the component's own `:empty`
+	 * and `:has()` rules are what turn an icon-only button square.
+	 *
+	 * @param {string} kind The NcButton variant: primary, secondary, tertiary,
+	 *   tertiary-no-background, error or success.
+	 * @param {string} state The state to draw.
+	 * @param {string} label Its label.
+	 * @param {Object} [options] `icon` is markup for the icon slot; `wide` fills
+	 *   the container, as NcButton's `wide` prop does; `done` replaces the line
+	 *   the press writes below the stage; `extra` is a class the consuming
+	 *   component adds, the way NcInputField marks its trailing button; `label`
+	 *   is an aria-label, for an icon-only button that has no text to read.
+	 * @return {string} The markup.
+	 */
 	function button(kind, state, label, options) {
 		var settings = options || {}
 		var hasIcon = Boolean(settings.icon)
