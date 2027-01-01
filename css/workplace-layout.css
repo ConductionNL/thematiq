@@ -669,6 +669,18 @@ body:not(#body-login) {
 	}
 }
 
+/* `--thematiq-nav-list-padding-fixed: 1`: the lists' own padding from
+ * `--thematiq-nav-list-padding` (default 0). Same selector as the per-set rules
+ * it replaced, so the cascade position is unchanged. */
+@container style(--thematiq-nav-list-padding-fixed: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		:is(.app-navigation__list, .cn-app-nav__footer-list) {
+		padding: var(--thematiq-nav-list-padding, 0) !important;
+	}
+}
+
 /* `--thematiq-nav-entry-fixed: 1`: entry height; `-square: 1`: no corner. */
 @container style(--thematiq-nav-entry-fixed: 1) {
 	:where(body:not(#body-login))

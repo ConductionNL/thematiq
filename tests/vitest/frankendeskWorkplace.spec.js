@@ -500,15 +500,17 @@ describe('the La Frankendesk navigation rows', () => {
 		const tokens = {}
 		CSS.walkRules((r) => {
 			if (r.selector === ':root' && r.parent.type === 'root') {
-				r.walkDecls(/^--thematiq-nav-primary-/, (d) => {
+				r.walkDecls(/^--thematiq-nav-(primary-|list-padding)/, (d) => {
 					tokens[d.prop] = d.value.trim()
 				})
 			}
 		})
 		expect(tokens['--thematiq-nav-primary-inset']).toBe('1')
 		expect(tokens['--thematiq-nav-primary-pad']).toBe('20px 14px 14px')
+		expect(tokens['--thematiq-nav-list-padding-fixed']).toBe('1')
+		expect(tokens['--thematiq-nav-list-padding']).toBe('8px 14px')
 		const lists = decls(':is(.app-navigation__list, .cn-app-nav__footer-list)')
-		expect(lists.padding).toBe('8px 14px')
+		expect(lists.padding).toBeUndefined()
 		expect(lists.gap).toBeUndefined()
 		let listGapFixed
 		CSS.walkRules((r) => {

@@ -96,6 +96,8 @@
 	--thematiq-nav-font-size: 20px;
 	--thematiq-nav-gap: 8px;
 	--thematiq-nav-list-gap-fixed: 1;
+	--thematiq-nav-list-padding-fixed: 1;
+	--thematiq-nav-list-padding: 22px 14px 8px;
 	/* 1. No lint in the header: --nldesign-color-logo-background,
 	   --nldesign-size-lint and --nldesign-size-lint-height keep the nldesign
 	   defaults (transparent, 0px) here; the login scope below sets them. */
@@ -975,13 +977,6 @@ html {
 	color: var(--nldesign-color-primary-text) !important;
 	font-size: 20px !important;
 	font-weight: 700 !important;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation__list, .cn-app-nav__footer-list) {
-	padding: 22px 14px 8px !important;
 }
 
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
