@@ -178,6 +178,10 @@
 	--thematiq-nav-list-gap-fixed: 1;
 	--thematiq-nav-primary-inset: 1;
 	--thematiq-nav-primary-pad: 20px 14px 14px;
+	--thematiq-nav-settings-button: 1;
+	--thematiq-nav-settings-button-height: 40px;
+	--thematiq-nav-settings-button-padding: 0 0 0 12px;
+	--thematiq-nav-settings-button-font-size: 15px;
 	--frankendesk-workplace-ground: #f6f6f6;
 	--thematiq-page-watermark-image: url('../img/illustrations/europe_opensource-tone.svg');
 	--thematiq-page-watermark-width: 440px;
@@ -902,6 +906,9 @@
 	padding-inline: 0 !important;
 }
 
+/* The button's 40px row, 12px padding and 15px regular label are the shared
+ * --thematiq-nav-settings-button rule (tokens in :root above); its colour
+ * follows the scheme, so it stays here. */
 :root
 	:is(#content, #content-vue)
 	#app-navigation-vue
@@ -910,15 +917,7 @@
 	> .button-vue {
 	--nldesign-color-on-surface: var(--frankendesk-workplace-text);
 
-	width: 100% !important;
-	height: 40px !important;
-	min-height: 40px !important;
-	padding: 0 0 0 12px !important;
-	border: 0 !important;
-	background: transparent !important;
 	color: var(--frankendesk-workplace-text) !important;
-	font-size: 15px !important;
-	font-weight: 400 !important;
 }
 
 :root
