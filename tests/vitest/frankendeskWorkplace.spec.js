@@ -510,18 +510,21 @@ describe('the La Frankendesk navigation rows', () => {
 		})
 		expect(tokens['--thematiq-nav-primary-inset']).toBe('1')
 		expect(tokens['--thematiq-nav-primary-pad']).toBe('20px 14px 14px')
+		// The lists' padding is the shared --thematiq-nav-list-padded rule.
 		const lists = decls(':is(.app-navigation__list, .cn-app-nav__footer-list)')
-		expect(lists.padding).toBe('8px 14px')
+		expect(lists.padding).toBeUndefined()
 		expect(lists.gap).toBeUndefined()
-		let listGapFixed
+		const listTokens = {}
 		CSS.walkRules((r) => {
 			if (r.selector === ':root' && r.parent.type === 'root') {
-				r.walkDecls('--thematiq-nav-list-gap-fixed', (d) => {
-					listGapFixed = d.value.trim()
+				r.walkDecls(/^--thematiq-nav-list-/, (d) => {
+					listTokens[d.prop] = d.value.trim()
 				})
 			}
 		})
-		expect(listGapFixed).toBe('1')
+		expect(listTokens['--thematiq-nav-list-gap-fixed']).toBe('1')
+		expect(listTokens['--thematiq-nav-list-padded']).toBe('1')
+		expect(listTokens['--thematiq-nav-list-padding']).toBe('8px 14px')
 		expect(
 			decls('#app-navigation-vue .cn-app-nav__footer-list')['padding-top'],
 		).toBe('0')

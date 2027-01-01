@@ -176,6 +176,8 @@
 	--thematiq-nav-caption-spaced: 1;
 	--thematiq-nav-caption-margin-top: 22px;
 	--thematiq-nav-list-gap-fixed: 1;
+	--thematiq-nav-list-padded: 1;
+	--thematiq-nav-list-padding: 8px 14px;
 	--thematiq-nav-primary-inset: 1;
 	--thematiq-nav-primary-pad: 20px 14px 14px;
 	--frankendesk-workplace-ground: #f6f6f6;
@@ -872,13 +874,9 @@
  * 14px, so the create button and every row stand 14px in from the panel's
  * sides, the button 20px from its top and 22px above the first row; rows
  * follow each other with only their own 2px (no list gap); a caption's words
- * start 10px into the row column, level with the rows' icons. */
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation__list, .cn-app-nav__footer-list) {
-	padding: 8px 14px !important;
-}
+ * start 10px into the row column, level with the rows' icons. The lists'
+ * 8px 14px padding is the shared --thematiq-nav-list-padded rule (tokens in
+ * :root above). */
 
 /* The foot opens with the seam's own 12px, not the list's 8px. */
 :root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list {
