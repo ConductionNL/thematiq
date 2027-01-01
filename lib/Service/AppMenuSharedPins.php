@@ -107,17 +107,39 @@ class AppMenuSharedPins {
 	 * Make both sides the same. When OpenProject does not answer, nothing changes and the next call tries again.
 	 *
 	 * @param string $userId The person.
-	 * @param bool $changed Whether the person changed the pins just now, which does not wait for the pause.
 	 *
 	 * @return array<int, string>|null The pins when they came from OpenProject, or null when they are as they were.
 	 *
 	 * @spec openspec/specs/apps-menu-pins/spec.md#requirement-the-pins-and-the-bar-in-openproject-are-the-same
 	 */
-	public function sync(string $userId, bool $changed = false): ?array {
+	public function sync(string $userId): ?array {
+		return $this->run(userId: $userId, pauseLimit: $this->time->getTime());
+	}//end sync()
+
+	/**
+	 * Make both sides the same right after the person changed the pins, which does not wait for the pause.
+	 *
+	 * @param string $userId The person.
+	 *
+	 * @return array<int, string>|null The pins when they came from OpenProject, or null when they are as they were.
+	 *
+	 * @spec openspec/specs/apps-menu-pins/spec.md#requirement-the-pins-and-the-bar-in-openproject-are-the-same
+	 */
+	public function syncNow(string $userId): ?array {
+		return $this->run(userId: $userId, pauseLimit: PHP_INT_MAX);
+	}//end syncNow()
+
+	/**
+	 * Run one sync.
+	 *
+	 * @param string $userId The person.
+	 * @param int $pauseLimit A pause that ends after this moment still holds the call back.
+	 *
+	 * @return array<int, string>|null The pins when they came from OpenProject, or null when they are as they were.
+	 */
+	private function run(string $userId, int $pauseLimit): ?array {
 		$agreed = $this->agreed(userId: $userId);
-		if ($this->available(userId: $userId) === false
-			|| ($changed === false && ($agreed['retry'] ?? 0) > $this->time->getTime())
-		) {
+		if ($this->available(userId: $userId) === false || ($agreed['retry'] ?? 0) > $pauseLimit) {
 			return null;
 		}
 
@@ -138,19 +160,54 @@ class AppMenuSharedPins {
 			$stored = $this->pins->save(userId: $userId, keys: $wanted, known: $this->keys->known(userId: $userId));
 		}
 
-		// Only a change made here goes out. A bar that came in is left as it is there, also when it holds an app this person does not have here.
-		$first = array_key_exists('pins', $agreed) === false;
-		if (($first === true && $pins !== []) || ($first === false && $pins !== $agreed['pins'])) {
-			$bar = $this->ask(userId: $userId, apps: array_values(array_intersect($stored, $bar['known'])));
-			if ($bar === null) {
-				return ($stored === $pins ? null : $stored);
-			}
+		$sent = $this->send(userId: $userId, pins: $pins, stored: $stored, bar: $bar, agreed: $agreed);
+		if ($sent !== null) {
+			$this->remember(userId: $userId, agreed: ['pins' => $stored, 'version' => $sent['version']]);
 		}
 
-		$this->remember(userId: $userId, agreed: ['pins' => $stored, 'version' => $bar['version']]);
+		return $this->changedOrNull(stored: $stored, pins: $pins);
+	}//end run()
 
-		return ($stored === $pins ? null : $stored);
-	}//end sync()
+	/**
+	 * Send the pins when the person changed them here. A bar that came in is left as it is there.
+	 *
+	 * @param string $userId The person.
+	 * @param array<int, string> $pins The pins before this sync.
+	 * @param array<int, string> $stored The pins now.
+	 * @param array{apps: array<int, string>|null, known: array<int, string>, version: string} $bar The bar as it was read.
+	 * @param array<string, mixed> $agreed What both sides last agreed on.
+	 *
+	 * @return array{apps: array<int, string>|null, known: array<int, string>, version: string}|null The bar to agree on, or null without an answer.
+	 */
+	private function send(string $userId, array $pins, array $stored, array $bar, array $agreed): ?array {
+		$first = array_key_exists('pins', $agreed) === false;
+		$changedHere = $first === true && $pins !== [];
+		if ($first === false && $pins !== $agreed['pins']) {
+			$changedHere = true;
+		}
+
+		if ($changedHere === false) {
+			return $bar;
+		}
+
+		return $this->ask(userId: $userId, apps: array_values(array_intersect($stored, $bar['known'])));
+	}//end send()
+
+	/**
+	 * The new pins, or null when they did not change.
+	 *
+	 * @param array<int, string> $stored The pins now.
+	 * @param array<int, string> $pins The pins before.
+	 *
+	 * @return array<int, string>|null
+	 */
+	private function changedOrNull(array $stored, array $pins): ?array {
+		if ($stored === $pins) {
+			return null;
+		}
+
+		return $stored;
+	}//end changedOrNull()
 
 	/**
 	 * The pins as they should be, or null when both sides are as they were agreed.
@@ -165,7 +222,11 @@ class AppMenuSharedPins {
 		if (array_key_exists('pins', $agreed) === false) {
 			// The first time: nobody loses an app. The pins here come first.
 			$both = array_values(array_unique(array_merge($pins, ($bar['apps'] ?? []))));
-			return ($both === [] ? null : array_slice($both, 0, AppMenuPins::MAX));
+			if ($both === []) {
+				return null;
+			}
+
+			return array_slice($both, 0, AppMenuPins::MAX);
 		}
 
 		if ($pins !== $agreed['pins']) {
@@ -198,10 +259,15 @@ class AppMenuSharedPins {
 	 * @return array{apps: array<int, string>|null, known: array<int, string>, version: string}|null Null without a usable answer.
 	 */
 	private function ask(string $userId, ?array $apps = null): ?array {
+		$params = [];
+		$method = 'GET';
+		if ($apps !== null) {
+			$params = ['body' => (string)json_encode(['apps' => $apps])];
+			$method = 'POST';
+		}
+
 		try {
-			$api = $this->container->get(self::API);
-			$params = ($apps === null ? [] : ['body' => (string)json_encode(['apps' => $apps])]);
-			$answer = $api->request($userId, 'thematiq_bar', $params, ($apps === null ? 'GET' : 'POST'));
+			$answer = $this->container->get(self::API)->request($userId, 'thematiq_bar', $params, $method);
 		} catch (Throwable) {
 			return null;
 		}
@@ -211,12 +277,12 @@ class AppMenuSharedPins {
 		}
 
 		$list = static fn (mixed $value): array => array_values(array_filter((array)$value, 'is_string'));
+		$bar = null;
+		if (is_array($answer['apps'] ?? null) === true) {
+			$bar = $list($answer['apps']);
+		}
 
-		return [
-			'apps' => (is_array($answer['apps'] ?? null) === true ? $list($answer['apps']) : null),
-			'known' => $list($answer['known']),
-			'version' => (string)($answer['changedAt'] ?? ''),
-		];
+		return ['apps' => $bar, 'known' => $list($answer['known']), 'version' => (string)($answer['changedAt'] ?? '')];
 	}//end ask()
 
 	/**
@@ -229,7 +295,11 @@ class AppMenuSharedPins {
 	private function agreed(string $userId): array {
 		$stored = json_decode((string)$this->config->getUserValue($userId, AppIdentity::APP_ID, self::KEY, ''), true);
 
-		return (is_array($stored) === true ? $stored : []);
+		if (is_array($stored) === false) {
+			return [];
+		}
+
+		return $stored;
 	}//end agreed()
 
 	/**

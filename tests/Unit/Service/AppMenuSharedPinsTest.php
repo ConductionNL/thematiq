@@ -94,10 +94,15 @@ final class AppMenuSharedPinsTest extends TestCase {
 			$this->change(bar: json_decode($params['body'], true)['apps']);
 		}
 
+		$changedAt = null;
+		if ($this->bar !== null) {
+			$changedAt = 'v'.$this->version;
+		}
+
 		return [
 			'apps' => $this->bar,
 			'known' => ['files', 'mail', 'calendar', 'deck', 'talk', 'notes', 'photos'],
-			'changedAt' => ($this->bar === null ? null : 'v'.$this->version),
+			'changedAt' => $changedAt,
 		];
 	}//end answer()
 
@@ -109,7 +114,10 @@ final class AppMenuSharedPinsTest extends TestCase {
 	 * @return void
 	 */
 	private function change(array $bar): void {
-		$this->version += ($bar === $this->bar ? 0 : 1);
+		if ($bar !== $this->bar) {
+			$this->version++;
+		}
+
 		$this->bar = $bar;
 	}//end change()
 
@@ -122,7 +130,9 @@ final class AppMenuSharedPinsTest extends TestCase {
 	 */
 	private function services(bool $enabled = true): array {
 		$config = $this->createMock(type: IConfig::class);
-		$config->method('getUserValue')->willReturnCallback(fn (string $user, string $app, string $key, $default = '') => ($this->values[$key] ?? $default));
+		$config->method('getUserValue')->willReturnCallback(
+			fn (string $user, string $app, string $key, $default = '') => ($this->values[$key] ?? $default)
+		);
 		$config->method('setUserValue')->willReturnCallback(function (string $user, string $app, string $key, $value): void {
 			$this->values[$key] = (string)$value;
 		});
@@ -134,9 +144,22 @@ final class AppMenuSharedPinsTest extends TestCase {
 		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn(
 			new class($this) {
+				/**
+				 * @param AppMenuSharedPinsTest $test The test that answers.
+				 */
 				public function __construct(private readonly AppMenuSharedPinsTest $test) {
 				}
 
+				/**
+				 * The integration's request.
+				 *
+				 * @param string $userId The person.
+				 * @param string $endPoint The end point.
+				 * @param array<string, mixed> $params The parameters.
+				 * @param string $method The HTTP method.
+				 *
+				 * @return array<string, mixed> The answer.
+				 */
 				public function request(string $userId, string $endPoint, array $params = [], string $method = 'GET'): array {
 					return $this->test->answer(method: $method, params: $params);
 				}
@@ -219,11 +242,11 @@ final class AppMenuSharedPinsTest extends TestCase {
 		$pins->save(userId: 'anna', keys: ['files'], known: self::KNOWN);
 		$shared->sync(userId: 'anna');
 		$pins->save(userId: 'anna', keys: ['mail', 'files'], known: self::KNOWN);
-		$this->assertNull(actual: $shared->sync(userId: 'anna', changed: true));
+		$this->assertNull(actual: $shared->syncNow(userId: 'anna'));
 		$this->assertSame(expected: ['mail', 'files'], actual: $this->bar);
 
 		$pins->save(userId: 'anna', keys: [], known: self::KNOWN);
-		$shared->sync(userId: 'anna', changed: true);
+		$shared->syncNow(userId: 'anna');
 		$this->assertSame(expected: [], actual: $this->bar);
 		$this->assertNull(actual: $shared->sync(userId: 'anna'));
 	}//end testAChangeHereGoesOut()
@@ -240,7 +263,7 @@ final class AppMenuSharedPinsTest extends TestCase {
 
 		$this->up = false;
 		$pins->save(userId: 'anna', keys: ['files', 'mail'], known: self::KNOWN);
-		$this->assertNull(actual: $shared->sync(userId: 'anna', changed: true));
+		$this->assertNull(actual: $shared->syncNow(userId: 'anna'));
 		$this->assertSame(expected: ['files', 'mail'], actual: $pins->get(userId: 'anna'));
 
 		$this->up = true;
@@ -259,9 +282,9 @@ final class AppMenuSharedPinsTest extends TestCase {
 	 */
 	public function testNobodyIsAskedWithoutAConnectedAccount(): void {
 		$this->values['menu.pinned'] = '["files"]';
-		$this->assertNull(actual: $this->services(enabled: false)[1]->sync(userId: 'anna', changed: true));
+		$this->assertNull(actual: $this->services(enabled: false)[1]->syncNow(userId: 'anna'));
 		unset($this->values['user_name']);
-		$this->assertNull(actual: $this->services()[1]->sync(userId: 'anna', changed: true));
+		$this->assertNull(actual: $this->services()[1]->syncNow(userId: 'anna'));
 		$this->assertSame(expected: [], actual: $this->asked);
 	}//end testNobodyIsAskedWithoutAConnectedAccount()
 }//end class

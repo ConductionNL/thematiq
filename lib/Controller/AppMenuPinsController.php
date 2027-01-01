@@ -92,7 +92,7 @@ class AppMenuPinsController extends Controller {
 
 		$stored = $this->pins->save(userId: $uid, keys: $pins, known: $this->keys->known(userId: $uid));
 
-		return new JSONResponse(['pins' => ($this->shared?->sync(userId: $uid, changed: true) ?? $stored)]);
+		return new JSONResponse(['pins' => ($this->shared?->syncNow(userId: $uid) ?? $stored)]);
 	}//end save()
 
 	/**
