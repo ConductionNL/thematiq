@@ -2390,13 +2390,6 @@ html {
 :root
 	body:not(#body-login)
 	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu] {
-	gap: 8px;
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
 	.app-menu__grid[data-thematiq-app-menu]
 	> a.app-item {
 	/* Shape: the shared stacked tile in css/app-menu.css reads these. */
