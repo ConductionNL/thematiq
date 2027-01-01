@@ -533,6 +533,13 @@ body {
 	--thematiq-widget-title-text: 1;
 	--thematiq-widget-title-color: var(--kvk-basis-heading-color);
 	--cn-kpi-radius: 0px;
+	/* The greeting band as a title (board kvk/LpStart): its date line is 15px in the
+	   heading colour and its sentence 17px 300 (--thematiq-title-band-text). */
+	--thematiq-title-band-text: 1;
+	--thematiq-title-band-date-size: 15px;
+	--thematiq-title-band-date-color: var(--kvk-basis-heading-color);
+	--thematiq-title-band-summary-size: 17px;
+	--thematiq-title-band-summary-weight: 300;
 }
 
 /* The workplace has no floating page: Nextcloud draws the content area as a
