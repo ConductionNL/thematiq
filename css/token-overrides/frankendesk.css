@@ -139,6 +139,8 @@
    css/ depth, not to this file (LogoLayerService explains the rule), so it
    is ../img/, not ../../img/. */
 :root {
+	/* Navigation: the settings foldout's 20px icon (--thematiq-nav-settings-icon-fixed). */
+	--thematiq-nav-settings-icon-fixed: 1;
 	/* Widgets: a list card's body inset under a rule (--thematiq-widget-list-ruled). */
 	--thematiq-widget-list-ruled: 1;
 	/* Brand: the login title in the workplace ink (--thematiq-login-title-colored). */
@@ -931,15 +933,6 @@
 	color: var(--frankendesk-workplace-text) !important;
 	font-size: 15px !important;
 	font-weight: 400 !important;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> :first-child
-	.button-vue__icon {
-	height: 20px !important;
 }
 
 :root
