@@ -107,6 +107,8 @@ class LoginCopyService {
 		'password_label',
 		'password_toggle_label',
 		'password_toggle_hide_label',
+		'error_title',
+		'error_body',
 		'remember_label',
 		'remember_default',
 		'submit_label',

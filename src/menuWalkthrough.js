@@ -327,6 +327,43 @@ function reducedMotion() {
 }
 
 /**
+ * Whether a part is drawn: as the start request says, else whether it is in the page.
+ *
+ * @param {object} parts The drawn state per part ref, from the start request.
+ * @param {string} ref The part's ref.
+ * @return {boolean} Whether it is drawn.
+ */
+function partDrawn(parts, ref) {
+	if (typeof parts[ref] === 'boolean') {
+		return parts[ref]
+	}
+	return document.querySelector('[data-walkthrough-id="' + ref + '"]') !== null
+}
+
+/**
+ * Where a tour resumes: the step left part-way, else the first.
+ *
+ * @param {Array<object>} steps The due steps.
+ * @param {string} stepId The step left part-way, or ''.
+ * @return {number} The step's index.
+ */
+function stepIndex(steps, stepId) {
+	return Math.max(0, steps.findIndex((step) => step.id === stepId))
+}
+
+/**
+ * The steps due for this person, without optional steps whose part is not drawn.
+ *
+ * @param {object} state The walkthrough state: `{ seen, appVersion }`.
+ * @param {Function} present Whether a part ref is drawn.
+ * @return {Array<object>} The steps.
+ */
+function dueStepsOf(state, present) {
+	const steps = stepsFor(tourSteps(), { seen: state.seen, appVersion: state.appVersion })
+	return steps.filter((step) => !step.optional || present(step.target.ref))
+}
+
+/**
  * The walkthrough controller for this page. One per page: the engine keeps
  * one machine per app id.
  *
@@ -400,12 +437,7 @@ export function createMenuWalkthrough(options = {}) {
 	const present =
 		typeof options.present === 'function'
 			? options.present
-			: (ref) =>
-					typeof parts[ref] === 'boolean'
-						? parts[ref]
-						: document.querySelector(
-								'[data-walkthrough-id="' + ref + '"]',
-							) !== null
+			: (ref) => partDrawn(parts, ref)
 	/**
 	 * Mount a fresh engine for one run, over the steps whose part is drawn
 	 * now: an optional step whose part is absent is left out, so the counter
@@ -460,12 +492,7 @@ export function createMenuWalkthrough(options = {}) {
 					look: 'board',
 					zIndex: 100000,
 					translate,
-					class: [
-						reducedMotion() ? REDUCED_MOTION_CLASS : '',
-						wt && wt.currentStep.value
-							? STEP_CLASS + wt.currentStep.value.id
-							: '',
-					],
+					class: overlayClasses(),
 					...labels(),
 					...handlers,
 				}),
@@ -507,10 +534,7 @@ export function createMenuWalkthrough(options = {}) {
 	 * @return {void}
 	 */
 	const runDue = () => {
-		const steps = stepsFor(tourSteps(), {
-			seen: state.seen,
-			appVersion: state.appVersion,
-		}).filter((step) => !step.optional || present(step.target.ref))
+		const steps = dueSteps()
 		const progress = progressOf(state.progress)
 		const stepId = progress ? progress.stepId : ''
 		if (steps.length === 0) {
@@ -518,13 +542,46 @@ export function createMenuWalkthrough(options = {}) {
 			wt.resumeAt(TOUR_ID, stepId)
 			return
 		}
-		wt.start(
-			TOUR_ID,
-			Math.max(
-				0,
-				steps.findIndex((step) => step.id === stepId),
-			),
-		)
+		wt.start(TOUR_ID, stepIndex(steps, stepId))
+	}
+
+	/**
+	 * The steps due for this person, without optional steps whose part is not drawn.
+	 *
+	 * @return {Array<object>} The steps.
+	 */
+	const dueSteps = () => dueStepsOf(state, present)
+
+	/**
+	 * The overlay's classes: reduced motion and the current step.
+	 *
+	 * @return {Array<string>} The classes.
+	 */
+	const overlayClasses = () => [
+		reducedMotion() ? REDUCED_MOTION_CLASS : '',
+		wt && wt.currentStep.value ? STEP_CLASS + wt.currentStep.value.id : '',
+	]
+
+	/**
+	 * Whether a tour is running.
+	 *
+	 * @return {boolean} Whether one runs.
+	 */
+	const isRunning = () => !!(wt && wt.running.value)
+
+	/**
+	 * Mount the overlay and run the tour: from the start on a replay, else the due steps.
+	 *
+	 * @param {boolean} replay Whether this is a replay.
+	 * @return {void}
+	 */
+	const run = (replay) => {
+		mount()
+		if (replay) {
+			wt.restart(TOUR_ID)
+		} else {
+			runDue()
+		}
 	}
 
 	/**
@@ -536,8 +593,6 @@ export function createMenuWalkthrough(options = {}) {
 	 *                         cannot tell yet.
 	 * @return {boolean} Whether a tour runs.
 	 */
-	const isRunning = () => !!(wt && wt.running.value)
-
 	const start = (request = {}) => {
 		if (isRunning()) {
 			return true
@@ -547,12 +602,7 @@ export function createMenuWalkthrough(options = {}) {
 		if (!replay && !isDue(state)) {
 			return false
 		}
-		mount()
-		if (replay) {
-			wt.restart(TOUR_ID)
-		} else {
-			runDue()
-		}
+		run(replay)
 		place(request.container)
 		return true
 	}
@@ -571,13 +621,9 @@ export function createMenuWalkthrough(options = {}) {
 		return true
 	}
 
-	return {
-		start,
-		close,
-		isRunning,
-		currentStepId: () =>
-			wt && wt.currentStep.value ? wt.currentStep.value.id : '',
-	}
+	const currentStepId = () => (wt && wt.currentStep.value ? wt.currentStep.value.id : '')
+
+	return { start, close, isRunning, currentStepId }
 }
 
 if (typeof window !== 'undefined' && !window.thematiqMenuWalkthrough) {

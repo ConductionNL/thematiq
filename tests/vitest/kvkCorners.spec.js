@@ -93,8 +93,10 @@ describe('the KVK corners', () => {
 		expect(squaredBadges).toEqual([])
 		// The pill radius every badge reads is left alone.
 		expect(sheet).not.toMatch(/--border-radius-pill\s*:/)
-		// The control: a count the set does style is drawn round.
-		expect(sheet).toMatch(/\.cn-app-nav__count[^{]*\{[^}]*border-radius: 11px;/)
+		// The control: the set's navigation counts take the shared badge,
+		// round by default, and the set does not square it.
+		expect(sheet).toMatch(/--thematiq-nav-count-badge:\s*1;/)
+		expect(sheet).not.toMatch(/--thematiq-nav-count-radius/)
 	})
 
 	it('lays the files tab out as one toolbar row, chips below, square table', () => {
@@ -134,9 +136,9 @@ describe('the KVK corners', () => {
 
 	it('squares KPI tiles; the widget cards are squared by the widget style', () => {
 		expect(block('body')).toMatch(/--cn-kpi-radius: 0px;/)
-		expect(sheet).toMatch(
-			/\.cn-widget-wrapper[\s\S]*?border-radius: var\(--cn-widget-radius, 0\) !important;/,
-		)
+		// The widget cards are square through the shared
+		// --thematiq-widget-card-square rule (widgetCardSquare.spec.js).
+		expect(sheet).toMatch(/--thematiq-widget-card-square:\s*1;/)
 	})
 
 	it('keeps the controls at the set token, 4px', () => {

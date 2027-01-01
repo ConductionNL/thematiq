@@ -65,6 +65,7 @@ script('thematiq', 'dialogs/bundle-preview-dialog');
 style('thematiq', 'admin-dialog');
 script('thematiq', 'admin');
 script('thematiq', 'admin-assistant-mark');
+script('thematiq', 'admin-header-search');
 script('thematiq', 'admin-active-set-preview');
 script('thematiq', 'admin-token-sets-table');
 script('thematiq', 'admin-website-lettering');
@@ -1752,6 +1753,33 @@ if ($_['mockUi'] === true) {
 						<span id="nldesign-assistant-mark-feedback" class="thematiq-css-panel__feedback" role="status" aria-live="polite"></span>
 						<span class="thematiq-preview__spacer"></span>
 						<button type="button" id="nldesign-assistant-mark-save" class="thematiq-css-panel__save"><?php p($l->t('Save AI assistant settings')); ?></button>
+					</div>
+				</section>
+				<section class="thematiq-card thematiq-panel__card thematiq-fonts-panel__card" id="thematiq-header-search" aria-labelledby="thematiq-header-search-title">
+					<h2 id="thematiq-header-search-title" class="thematiq-panel__card-title thematiq-css-panel__title"><?php p($l->t('Search and Ask AI')); ?></h2>
+					<div class="thematiq-css-panel__check">
+						<input type="checkbox" id="thematiq-header-search-enabled">
+						<label for="thematiq-header-search-enabled"><?php p($l->t('Use the search panel in the top bar')); ?></label>
+					</div>
+					<div class="thematiq-css-panel__check">
+						<input type="checkbox" id="thematiq-header-search-ask" aria-describedby="thematiq-header-search-ask-hint">
+						<label for="thematiq-header-search-ask"><?php p($l->t('Offer Ask AI')); ?></label>
+					</div>
+					<p id="thematiq-header-search-ask-hint" class="thematiq-panel__fact-hint" aria-live="polite"></p>
+					<div class="thematiq-fonts-panel__field">
+						<label for="thematiq-header-search-suggestions-en"><?php p($l->t('Suggested questions in English, one per line')); ?></label>
+						<textarea id="thematiq-header-search-suggestions-en" rows="4" maxlength="1200"></textarea>
+					</div>
+					<div class="thematiq-fonts-panel__field">
+						<label for="thematiq-header-search-suggestions-nl"><?php p($l->t('Suggested questions in Dutch, one per line')); ?></label>
+						<textarea id="thematiq-header-search-suggestions-nl" rows="4" maxlength="1200"></textarea>
+						<span class="thematiq-panel__fact-hint"><?php p($l->t('Leave a language empty to show the default questions.')); ?></span>
+					</div>
+					<p id="thematiq-header-search-provider" class="thematiq-panel__fact-hint"></p>
+					<div class="thematiq-css-panel__actions">
+						<span id="thematiq-header-search-feedback" class="thematiq-css-panel__feedback" role="status" aria-live="polite"></span>
+						<span class="thematiq-preview__spacer"></span>
+						<button type="button" id="thematiq-header-search-save" class="thematiq-css-panel__save"><?php p($l->t('Save search settings')); ?></button>
 					</div>
 				</section>
 				<section class="thematiq-card thematiq-panel__card thematiq-fonts-panel__card" aria-labelledby="thematiq-assistant-sample-title">

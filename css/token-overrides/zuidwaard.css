@@ -119,6 +119,7 @@ html {
 
 :root body:not(#body-login) {
 	--header-height: 75px;
+	--thematiq-brand-hugs-caption: 1;
 	/* The navigation badge: the sun with ink on it (6.95:1). The bell's
 	 * count is red instead (--thematiq-bell-unread, below). */
 	--nldesign-component-badge-background-color: var(--zuidwaard-color-sun);
@@ -150,8 +151,7 @@ html {
 	--thematiq-pin-tab-radius: 6px 6px 0 0;
 	--thematiq-pin-tab-size: 15px;
 	--thematiq-pin-tab-hover-fill: var(--color-background-hover);
-
-	gap: 6px;
+	--thematiq-pin-gap: 6px;
 }
 
 :root
@@ -215,15 +215,10 @@ html {
  * top bar fits 1440 with every role and own action"): 12px between the
  * bar's groups (the shared sheet keeps 16 before the field and 14 after it
  * and after the create button), 4px between the bell, contacts and the
- * person, and the brand block ends at its caption (the shared 237px floor
- * put the apps button at 276, the board at 246). Live 11 Dec 2026 at 1440:
+ * person, and the brand block ends at its caption (--thematiq-brand-hugs-caption,
+ * section above: the shared 237px floor put the apps button at 276, the board
+ * at 246). Live 11 Dec 2026 at 1440:
  * the field sat at its 160px floor and a pin folded. */
-:root body:not(#body-login) #header a.thematiq-brand {
-	--cn-board-brand-width: 0px;
-
-	width: auto;
-}
-
 :root body:not(#body-login) #header[data-thematiq-pinned] .header-end {
 	gap: 4px;
 	padding-inline-start: 12px !important;

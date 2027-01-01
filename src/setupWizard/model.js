@@ -249,6 +249,50 @@ export function houseStyleReady(choices, licences) {
 }
 
 /**
+ * The apps menu part of the Apply body: only `{enabled: false}` when the menu is off, so none of
+ * the workplace defaults is stored.
+ *
+ * @param {object} menu The apps menu choices.
+ * @return {object} The menu part of the request body.
+ */
+function menuRequest(menu) {
+	if (!menu.enabled) {
+		return { enabled: false }
+	}
+	return { enabled: true, ...menuGrid(menu), ...menuFlags(menu) }
+}
+
+/**
+ * The size of the apps menu, kept in range.
+ *
+ * @param {object} menu The apps menu choices.
+ * @return {object} The columns and rows above the fold.
+ */
+function menuGrid(menu) {
+	return {
+		columns: clamp(menu.columns, MENU_RANGES.columns, 4),
+		rowsAboveFold: clamp(menu.rowsAboveFold, MENU_RANGES.rowsAboveFold, 2),
+	}
+}
+
+/**
+ * The switches of the apps menu: titles are on unless turned off, the rest are off unless on.
+ *
+ * @param {object} menu The apps menu choices.
+ * @return {object} The switches.
+ */
+function menuFlags(menu) {
+	return {
+		titles: menu.titles !== false,
+		payoff: menu.payoff === true,
+		showCreateRow: menu.showCreateRow === true,
+		showExternalApps: menu.showExternalApps === true,
+		showCreateButton: menu.showCreateButton === true,
+		showContactsMenu: menu.showContactsMenu === true,
+	}
+}
+
+/**
  * The body of Apply: every choice, once. With the apps menu off only `{enabled: false}` goes, so
  * none of the workplace defaults is stored (REQ-TQFS-010); `confirmRestricted` only when a
  * confirmation is needed and given.
@@ -260,38 +304,19 @@ export function houseStyleReady(choices, licences) {
  * @spec openspec/specs/apps-menu-settings/spec.md
  */
 export function applyRequest(choices, licences) {
-	const body = {
+	const confirmed =
+		confirmationNeeded(choices.tokenSet, licences) !== null
+		&& choices.confirmRestricted === true
+	return {
 		tokenSet: choices.tokenSet,
 		nextcloudThemeFollows:
 			choices.tokenSet !== NEXTCLOUD_DEFAULT
 			&& choices.nextcloudThemeFollows === true,
 		loginStyle: choices.loginStyle,
 		hideSlogan: choices.hideSlogan === true,
-		menu: choices.menu.enabled
-			? {
-					enabled: true,
-					columns: clamp(choices.menu.columns, MENU_RANGES.columns, 4),
-					rowsAboveFold: clamp(
-						choices.menu.rowsAboveFold,
-						MENU_RANGES.rowsAboveFold,
-						2,
-					),
-					titles: choices.menu.titles !== false,
-					payoff: choices.menu.payoff === true,
-					showCreateRow: choices.menu.showCreateRow === true,
-					showExternalApps: choices.menu.showExternalApps === true,
-					showCreateButton: choices.menu.showCreateButton === true,
-					showContactsMenu: choices.menu.showContactsMenu === true,
-				}
-			: { enabled: false },
+		menu: menuRequest(choices.menu),
+		...(confirmed ? { confirmRestricted: true } : {}),
 	}
-	if (
-		confirmationNeeded(choices.tokenSet, licences) !== null
-		&& choices.confirmRestricted === true
-	) {
-		body.confirmRestricted = true
-	}
-	return body
 }
 
 /**
