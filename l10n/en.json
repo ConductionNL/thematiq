@@ -2670,6 +2670,11 @@
         "Esc": "Esc",
         "Search apps, files and messages": "Search apps, files and messages",
         "Type to search. Press Esc to close.": "Type to search. Press Esc to close.",
+        "Ask AI looks wider.": "Ask AI looks wider.",
+        "Ask AI: \"{term}\"": "Ask AI: \"{term}\"",
+        "More results": "More results",
+        "No exact matches for \"{term}\".": "No exact matches for \"{term}\".",
+        "Search is not available right now. Try again.": "Search is not available right now. Try again.",
         "Use the search panel in the top bar": "Use the search panel in the top bar",
         "Offer Ask AI": "Offer Ask AI",
         "Suggested questions in English, one per line": "Suggested questions in English, one per line",
@@ -2681,7 +2686,10 @@
         "Answers are written by {provider} from passages Context Chat finds in what each person can read. Questions and those passages leave this server only if that provider sends them elsewhere. Check where {provider} processes data before you turn Ask AI on. Follow-ups in the Assistant reach people's documents only when a Context Agent provider is installed.": "Answers are written by {provider} from passages Context Chat finds in what each person can read. Questions and those passages leave this server only if that provider sends them elsewhere. Check where {provider} processes data before you turn Ask AI on. Follow-ups in the Assistant reach people's documents only when a Context Agent provider is installed.",
         "Search settings saved.": "Search settings saved.",
         "The search settings could not be loaded.": "The search settings could not be loaded.",
-        "The search settings could not be saved.": "The search settings could not be saved."
+        "The search settings could not be saved.": "The search settings could not be saved.",
+        "Search results": "Search results",
+        "Searching…": "Searching…",
+        "Results found: {count}": "Results found: {count}"
     },
     "plurals": {}
 }

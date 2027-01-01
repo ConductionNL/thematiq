@@ -93,6 +93,303 @@
 	}
 
 	/**
+	 * GET an OCS route as JSON and return its data.
+	 *
+	 * @param {string} path The route after `/ocs/v2.php`, with its query.
+	 * @param {AbortSignal} signal Aborts the request.
+	 * @return {Promise<*>} The OCS data.
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 */
+	function ocsGet(path, signal) {
+		var root = window.OC && typeof OC.webroot === 'string' ? OC.webroot : ''
+		var headers = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
+		if (window.OC && OC.requestToken) {
+			headers.requesttoken = OC.requestToken
+		}
+		return fetch(root + '/ocs/v2.php/' + path, {
+			headers: headers,
+			signal: signal,
+			credentials: 'same-origin',
+		}).then(function (response) {
+			if (!response.ok) {
+				throw new Error('HTTP ' + response.status)
+			}
+			return response.json()
+		}).then(function (body) {
+			return body && body.ocs ? body.ocs.data : null
+		})
+	}
+
+	/**
+	 * The unified search providers in their order.
+	 *
+	 * @param {AbortSignal} signal Aborts the request.
+	 * @return {Promise<object[]>} The providers.
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 */
+	function loadProviders(signal) {
+		return ocsGet('search/providers?format=json', signal).then(function (data) {
+			var list = Array.isArray(data) ? data.slice() : []
+			return list.sort(function (a, b) {
+				return (a.order || 0) - (b.order || 0)
+			})
+		})
+	}
+
+	/**
+	 * One page of a provider's entries.
+	 *
+	 * @param {string} id The provider id.
+	 * @param {string} term The words searched for.
+	 * @param {string|null} cursor The cursor of the page, null for the first.
+	 * @param {AbortSignal} signal Aborts the request.
+	 * @return {Promise<{entries: object[], cursor: *}>} The entries and the next cursor.
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 */
+	function searchProvider(id, term, cursor, signal) {
+		var query =
+			'term=' + encodeURIComponent(term)
+			+ '&limit=4&from=' + encodeURIComponent(window.location.pathname)
+			+ '&format=json'
+		if (cursor !== null && cursor !== undefined) {
+			query += '&cursor=' + encodeURIComponent(cursor)
+		}
+		return ocsGet(
+			'search/providers/' + encodeURIComponent(id) + '/search?' + query,
+			signal,
+		).then(function (data) {
+			var entries = data && Array.isArray(data.entries) ? data.entries : []
+			return {
+				entries: entries.slice(0, 4),
+				cursor:
+					data && data.isPaginated === true && entries.length > 0
+						? data.cursor
+						: null,
+			}
+		})
+	}
+
+	/**
+	 * One result row: icon or thumbnail, title, subline, linked to the entry.
+	 *
+	 * @param {object} entry The provider's entry.
+	 * @return {Element} The list item.
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 */
+	function rowFor(entry) {
+		var item = make('li', { class: 'thematiq-header-search__row' })
+		var link = make('a', {
+			class: 'thematiq-header-search__link',
+			href: typeof entry.resourceUrl === 'string' ? entry.resourceUrl : '#',
+		})
+		var picture =
+			typeof entry.thumbnailUrl === 'string' && entry.thumbnailUrl !== ''
+				? entry.thumbnailUrl
+				: ''
+		if (picture !== '') {
+			link.appendChild(
+				make('img', {
+					class: 'thematiq-header-search__thumb',
+					src: picture,
+					alt: '',
+				}),
+			)
+		} else {
+			link.appendChild(
+				make('span', {
+					class: 'thematiq-header-search__icon ' + String(entry.icon || ''),
+					'aria-hidden': 'true',
+				}),
+			)
+		}
+		var words = make('span', { class: 'thematiq-header-search__words' })
+		words.appendChild(
+			make('span', { class: 'thematiq-header-search__title' }, String(entry.title || '')),
+		)
+		if (entry.subline) {
+			words.appendChild(
+				make('span', { class: 'thematiq-header-search__subline' }, String(entry.subline)),
+			)
+		}
+		link.appendChild(words)
+		item.appendChild(link)
+		return item
+	}
+
+	/**
+	 * The results area of the panel: groups per provider, a status line, "More results".
+	 *
+	 * @param {Element} container The element the groups go in.
+	 * @param {Element} status The polite status line.
+	 * @param {boolean} askAvailable Whether the Ask AI row is offered.
+	 * @return {{search: function(string): void, clear: function(): void}} Starts or empties a search.
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 */
+	function resultsArea(container, status, askAvailable) {
+		var timer = null
+		var controller = null
+		var providers = null
+
+		function say(text) {
+			status.textContent = text
+		}
+
+		function cancel() {
+			if (timer !== null) {
+				clearTimeout(timer)
+				timer = null
+			}
+			if (controller !== null) {
+				controller.abort()
+				controller = null
+			}
+		}
+
+		function askRow(term) {
+			return make(
+				'p',
+				{ class: 'thematiq-header-search__ask-row' },
+				t('thematiq', 'Ask AI: "{term}"', { term: term }),
+			)
+		}
+
+		function addGroup(provider, page, term, signal) {
+			var group = make('section', { class: 'thematiq-header-search__group' })
+			group.appendChild(
+				make('h3', { class: 'thematiq-header-search__group-title' }, String(provider.name || provider.id)),
+			)
+			var list = make('ul', { class: 'thematiq-header-search__list' })
+			page.entries.forEach(function (entry) {
+				list.appendChild(rowFor(entry))
+			})
+			group.appendChild(list)
+			var cursor = page.cursor
+			if (cursor !== null && cursor !== undefined) {
+				var more = make(
+					'button',
+					{ type: 'button', class: 'thematiq-header-search__more' },
+					t('thematiq', 'More results'),
+				)
+				more.addEventListener('click', function () {
+					more.disabled = true
+					searchProvider(provider.id, term, cursor, signal).then(
+						function (next) {
+							next.entries.forEach(function (entry) {
+								list.appendChild(rowFor(entry))
+							})
+							cursor = next.cursor
+							if (cursor === null || cursor === undefined) {
+								more.remove()
+							} else {
+								more.disabled = false
+							}
+						},
+						function () {
+							more.disabled = false
+						},
+					)
+				})
+				group.appendChild(more)
+			}
+			return group
+		}
+
+		function skeleton() {
+			var block = make('div', { class: 'thematiq-header-search__skeleton', 'aria-hidden': 'true' })
+			for (var at = 0; at < 3; at += 1) {
+				block.appendChild(make('span', { class: 'thematiq-header-search__skeleton-row' }))
+			}
+			return block
+		}
+
+		function run(term) {
+			controller = new AbortController()
+			var signal = controller.signal
+			container.textContent = ''
+			container.appendChild(skeleton())
+			say(t('thematiq', 'Searching…'))
+			var ready = providers !== null
+				? Promise.resolve(providers)
+				: loadProviders(signal).then(function (list) {
+					providers = list
+					return list
+				})
+			ready.then(function (list) {
+				var pages = list.map(function (provider) {
+					return searchProvider(provider.id, term, null, signal).then(
+						function (page) {
+							return { provider: provider, page: page }
+						},
+						function () {
+							return { provider: provider, failed: true }
+						},
+					)
+				})
+				return Promise.all(pages)
+			}).then(function (answers) {
+				if (signal.aborted) {
+					return
+				}
+				container.textContent = ''
+				var failed = 0
+				var shown = 0
+				answers.forEach(function (answer) {
+					if (answer.failed === true) {
+						failed += 1
+					} else if (answer.page.entries.length > 0) {
+						shown += 1
+						container.appendChild(addGroup(answer.provider, answer.page, term, signal))
+					}
+				})
+				if (shown === 0 && failed === answers.length && answers.length > 0) {
+					say(t('thematiq', 'Search is not available right now. Try again.'))
+				} else if (shown === 0) {
+					say(t('thematiq', 'No exact matches for "{term}".', { term: term }))
+					if (askAvailable === true) {
+						container.appendChild(
+							make('p', {}, t('thematiq', 'Ask AI looks wider.')),
+						)
+						container.appendChild(askRow(term))
+					}
+				} else {
+					say(t('thematiq', 'Results found: {count}', {
+						count: container.querySelectorAll('.thematiq-header-search__row').length,
+					}))
+					if (askAvailable === true) {
+						container.appendChild(askRow(term))
+					}
+				}
+			}, function () {
+				if (!signal.aborted) {
+					container.textContent = ''
+					say(t('thematiq', 'Search is not available right now. Try again.'))
+				}
+			})
+		}
+
+		return {
+			search: function (term) {
+				cancel()
+				var words = term.trim()
+				if (words.length < 2) {
+					container.textContent = ''
+					say('')
+					return
+				}
+				timer = setTimeout(function () {
+					timer = null
+					run(words)
+				}, 250)
+			},
+			clear: function () {
+				cancel()
+				container.textContent = ''
+				say('')
+			},
+		}
+	}
+
+	/**
 	 * Draw the field and the panel and wire them up.
 	 *
 	 * @param {Element} nativeSearch Nextcloud's unified search menu.
@@ -175,6 +472,19 @@
 				t('thematiq', 'Type to search. Press Esc to close.'),
 			),
 		)
+
+		var status = make('p', {
+			class: 'thematiq-header-search__status',
+			role: 'status',
+			'aria-live': 'polite',
+		})
+		var results = make('div', { class: 'thematiq-header-search__results' })
+		panel.appendChild(status)
+		panel.appendChild(results)
+		var area = resultsArea(results, status, state.askAvailable === true)
+		input.addEventListener('input', function () {
+			area.search(input.value)
+		})
 
 		wrapper.appendChild(input)
 		wrapper.appendChild(panel)

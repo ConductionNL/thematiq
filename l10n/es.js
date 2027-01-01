@@ -2657,7 +2657,15 @@ OC.L10N.register(
         "Ask AI": "Ask AI",
         "Esc": "Esc",
         "Search apps, files and messages": "Search apps, files and messages",
-        "Type to search. Press Esc to close.": "Type to search. Press Esc to close."
+        "Type to search. Press Esc to close.": "Type to search. Press Esc to close.",
+        "Ask AI looks wider.": "Ask AI looks wider.",
+        "Ask AI: \"{term}\"": "Ask AI: \"{term}\"",
+        "More results": "More results",
+        "No exact matches for \"{term}\".": "No exact matches for \"{term}\".",
+        "Search is not available right now. Try again.": "Search is not available right now. Try again.",
+        "Search results": "Search results",
+        "Searching…": "Searching…",
+        "Results found: {count}": "Results found: {count}"
     },
     "nplurals=2; plural=(n != 1);"
 )
