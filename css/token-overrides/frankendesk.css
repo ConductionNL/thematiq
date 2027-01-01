@@ -169,6 +169,8 @@
 	--thematiq-nav-font-size: 15px;
 	--thematiq-nav-gap: 12px;
 	--thematiq-nav-gap-fixed: 1;
+	--thematiq-nav-caption-spaced: 1;
+	--thematiq-nav-caption-margin-top: 22px;
 	--thematiq-nav-list-gap-fixed: 1;
 	--thematiq-nav-primary-inset: 1;
 	--thematiq-nav-primary-pad: 20px 14px 14px;
@@ -869,13 +871,6 @@
 	height: var(--frankendesk-workplace-band-height);
 	margin: 12px 10px;
 	background: var(--frankendesk-workplace-band);
-}
-
-/* The navigation's rhythm as board Sidebar draws it: rows 2px apart
- * (--thematiq-nav-entry-plain) and a caption 22px under the group above it
- * (the layout sets 18px); a caption that opens the list keeps no gap. */
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
-	margin-top: 22px;
 }
 
 /* The navigation's insets as board Sidebar draws them: the panel pads 20px
