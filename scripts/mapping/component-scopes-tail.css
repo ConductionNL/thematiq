@@ -732,3 +732,45 @@
 		color: var(--thematiq-bar-muted) !important;
 	}
 }
+
+/* The apps button in the top bar (1 Jan 2027, from kvk and rijkshuisstijl):
+ * its ground while the menu is closed (`--thematiq-app-menu-waffle-ground: 1`,
+ * --thematiq-app-menu-waffle-ground-color), while hovered
+ * (`--thematiq-app-menu-waffle-hover: 1`, -hover-color) and while the menu is
+ * open (`--thematiq-app-menu-waffle-open: 1`, -open-color), and the ring round
+ * it while open (`--thematiq-app-menu-waffle-ring: 1`, -ring-color). Each flag
+ * is its own, so a set names only the states it draws. The tokens sit on
+ * `body`, so the dark scheme's colours apply. tests/vitest/appMenuWaffle.spec.js
+ * holds it. */
+@container style(--thematiq-app-menu-waffle-ground: 1) {
+	:root
+		body:not(#body-login)
+		#header
+		.app-menu__waffle.button-vue:not([aria-expanded='true']) {
+		background-color: var(--thematiq-app-menu-waffle-ground-color) !important;
+	}
+}
+
+@container style(--thematiq-app-menu-waffle-hover: 1) {
+	:root body:not(#body-login) #header .app-menu__waffle.button-vue:hover {
+		background-color: var(--thematiq-app-menu-waffle-hover-color) !important;
+	}
+}
+
+@container style(--thematiq-app-menu-waffle-open: 1) {
+	:root
+		body:not(#body-login)
+		#header
+		.app-menu__waffle.button-vue[aria-expanded='true'] {
+		background-color: var(--thematiq-app-menu-waffle-open-color) !important;
+	}
+}
+
+@container style(--thematiq-app-menu-waffle-ring: 1) {
+	:root
+		body:not(#body-login)
+		#header
+		.app-menu__waffle.button-vue[aria-expanded='true'] {
+		box-shadow: inset 0 0 0 2px var(--thematiq-app-menu-waffle-ring-color);
+	}
+}

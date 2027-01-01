@@ -492,6 +492,20 @@ html {
 :root body:not(#body-login) {
 	/* The menu footer and its settings link: shared rules in app-menu.css. */
 	--thematiq-app-menu-footer-fixed: 1;
+	/* The apps button: a cool grey ground, darker while hovered or open, and a
+	   lintblauw ring while open; shared rules in component-scopes.css. */
+	--thematiq-app-menu-waffle-ground: 1;
+	--thematiq-app-menu-waffle-ground-color: var(
+		--rijkshuisstijl-color-cool-grey-100
+	);
+	--thematiq-app-menu-waffle-hover: 1;
+	--thematiq-app-menu-waffle-hover-color: var(
+		--rijkshuisstijl-color-cool-grey-200
+	);
+	--thematiq-app-menu-waffle-open: 1;
+	--thematiq-app-menu-waffle-open-color: var(--rijkshuisstijl-color-cool-grey-200);
+	--thematiq-app-menu-waffle-ring: 1;
+	--thematiq-app-menu-waffle-ring-color: var(--nldesign-color-primary);
 	/* The menu panel and its cards: shared rules in app-menu.css, tokens here
 	   on the body so the dark scheme's values apply. */
 	--thematiq-app-menu-width: 800px;
@@ -619,22 +633,6 @@ html {
 	height: 40px !important;
 	min-height: 40px !important;
 	border-radius: 0 !important;
-	background-color: var(--rijkshuisstijl-color-cool-grey-100) !important;
-}
-
-:root body:not(#body-login) #header .app-menu__waffle.button-vue:hover,
-:root
-	body:not(#body-login)
-	#header
-	.app-menu__waffle.button-vue[aria-expanded='true'] {
-	background-color: var(--rijkshuisstijl-color-cool-grey-200) !important;
-}
-
-:root
-	body:not(#body-login)
-	#header
-	.app-menu__waffle.button-vue[aria-expanded='true'] {
-	box-shadow: inset 0 0 0 2px var(--nldesign-color-primary);
 }
 
 /* The pins keep their width, as the board's nav (flex: none): shrunk, the
