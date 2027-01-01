@@ -25,6 +25,12 @@
  * workplace-layout.css, so La Frankendesk and Rijkshuisstijl lose their own
  * `gap: 0 !important` rule (override sheets are not counted here).
  *
+ * Raised on 31 Dec 2026 to 13,850 gzipped (thematiq#3742): the person's name
+ * and role in the painted bar are shared rules in component-scopes.css and the
+ * role's size is the --thematiq-user-chip-role-size token in
+ * header-workplace.css, so conduction-new and officeeu lose their own colour
+ * and size declarations.
+ *
  * The list follows LayoutStylesheets::forOptions() and forApp() for the set's
  * own layout block in token-sets.json, so a new option the set switches on is
  * counted too. The login page's sheet (workplace-login) is not loaded on a
@@ -40,7 +46,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const RAW_CAP = 76547
-const GZIP_CAP = 13842
+const GZIP_CAP = 13850
 
 /**
  * The CSS a page is served, as it is measured: without comments and the line a comment stood on.

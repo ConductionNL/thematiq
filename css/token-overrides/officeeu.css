@@ -1381,6 +1381,7 @@ body#body-login .input-field__input:focus-visible,
 	--color-background-plain-text: var(--officeeu-bar-ink);
 	--thematiq-bar-focus: var(--officeeu-bar-tag);
 	--thematiq-bar-line: var(--officeeu-bar-line);
+	--thematiq-user-chip-role-size: 12px;
 }
 
 /* The bar's plain-text ink is white here, so the menus it nests (page sheets)
@@ -1480,7 +1481,8 @@ body#body-login .input-field__input:focus-visible,
 	background: var(--officeeu-bar-create-hover);
 }
 
-/* The person: yellow initials, the name in white, the role muted. */
+/* The person: yellow initials; the name in white and the role muted come
+ * from the shared `--thematiq-bar-painted` rule. */
 :root body:not(#body-login) #header:not(#x) .thematiq-user-chip__avatar {
 	clip-path: none !important;
 	border-radius: var(--thematiq-item-shape-radius) !important;
@@ -1493,14 +1495,8 @@ body#body-login .input-field__input:focus-visible,
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-user-chip__name {
-	color: var(--officeeu-bar-ink) !important;
 	font-size: 14px;
 	font-weight: 700;
-}
-
-:root body:not(#body-login) #header:not(#x) .thematiq-user-chip__role {
-	color: var(--thematiq-bar-muted) !important;
-	font-size: 12px;
 }
 
 /* The search on Nextcloud 35: a raised navy field with the bar's hairline
