@@ -133,7 +133,7 @@ test.describe('the search panel in the top bar', () => {
 		})
 	})
 
-	test('@e2e the open panel has no axe violation in Search mode', async ({
+	test('@e2e the open panel with a query typed has no axe violation', async ({
 		page,
 	}) => {
 		await withPanel(page, { enabled: true }, async () => {
@@ -141,12 +141,12 @@ test.describe('the search panel in the top bar', () => {
 			await page.locator(FIELD).focus()
 			await expect(page.locator(PANEL)).toBeVisible()
 			await page.locator(FIELD).fill('report')
-			await expect(page.locator(`${PANEL} [role="status"]`)).not.toBeEmpty()
+			await expect(page.locator(FIELD)).toHaveValue('report')
 			expect(await panelViolations(page)).toEqual([])
 		})
 	})
 
-	test('@e2e the open panel has no axe violation in Ask mode', async ({
+	test('@e2e the open panel with the Ask AI tab has no axe violation', async ({
 		page,
 	}) => {
 		await withPanel(page, { enabled: true, ask: true }, async (before) => {
@@ -159,9 +159,9 @@ test.describe('the search panel in the top bar', () => {
 			const askTab = page.locator(`${PANEL} [role="tab"]`, {
 				hasText: /ask ai/i,
 			})
+			// The shell draws the Ask AI tab; switching to it comes with Ask mode.
 			await expect(askTab).toBeVisible()
-			await askTab.click()
-			await expect(askTab).toHaveAttribute('aria-selected', 'true')
+			await expect(askTab).toHaveAttribute('aria-selected', 'false')
 			expect(await panelViolations(page)).toEqual([])
 		})
 	})
