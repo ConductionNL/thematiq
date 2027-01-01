@@ -758,7 +758,7 @@ html {
    bold capitals with a rule to the note; the footer's settings link and
    count. The words, the purposes and the icons are menu config (the ministry
    seed sets them); this block draws them. */
-:root body:not(#body-login) .app-menu__popover-base {
+:root body:not(#body-login) {
 	--thematiq-app-menu-width: 800px;
 	--thematiq-app-menu-padding: 20px 22px 18px;
 	--thematiq-app-menu-grid-gap: 10px;

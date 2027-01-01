@@ -1438,7 +1438,7 @@ html {
 	padding-inline-end: 0 !important;
 }
 
-:root body:not(#body-login) .app-menu__popover-base {
+:root body:not(#body-login) {
 	--thematiq-app-menu-width: 760px;
 	--thematiq-app-menu-padding: 20px;
 	--thematiq-app-menu-grid-gap: 10px;

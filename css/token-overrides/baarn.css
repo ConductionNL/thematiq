@@ -265,7 +265,7 @@ body {
    "Apps" title is a light heading in the blue as baarn.nl sets its headings,
    and the panel opens 34px further to the left, its edge at the apps
    button's. */
-:root body:not(#body-login) .app-menu__popover-base {
+:root body:not(#body-login) {
 	--thematiq-app-menu-shift-x: -34px;
 	--thematiq-app-menu-radius: 0;
 	--thematiq-app-menu-title-color: var(--nldesign-color-primary);

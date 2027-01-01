@@ -2320,7 +2320,7 @@ body {
    is a set token, so the dark scheme follows. Only this set loads the file:
    kvk, zuiddrecht and every other set keep their menu.
    ================================================================ */
-:root body:not(#body-login) .app-menu__popover-base {
+:root body:not(#body-login) {
 	--thematiq-app-menu-width: 760px;
 	--thematiq-app-menu-padding: 20px 24px 18px;
 	--thematiq-app-menu-glyph-size: 26px;
