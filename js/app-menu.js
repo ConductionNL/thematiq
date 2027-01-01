@@ -242,22 +242,6 @@
 	}
 
 	/**
-	 * Nextcloud's navigation entries, from the page's initial state.
-	 *
-	 * @return {Array<object>} The entries.
-	 * @spec openspec/specs/apps-menu-order/spec.md
-	 */
-	function navigationEntries() {
-		var apps = []
-		try {
-			apps = OCP.InitialState.loadState('core', 'apps', [])
-		} catch (e) {
-			apps = []
-		}
-		return Array.isArray(apps) ? apps : Object.values(apps || {})
-	}
-
-	/**
 	 * A row that spans the grid: the toggle, a heading, the line or the footer.
 	 *
 	 * @param {Element} grid The grid.
@@ -2955,12 +2939,6 @@
 		var bar = {
 			has: function (key) {
 				return menu.pins.indexOf(key) !== -1
-			},
-			full: function () {
-				return menu.pins.length >= PINS_MAX
-			},
-			fullText: function () {
-				return fill(text(labels, 'pinFull'), { max: PINS_MAX })
 			},
 			fetchShared: fetchShared,
 			nav: nav,
