@@ -667,6 +667,7 @@ colour it and the segment switch from its workplace tokens.
 - THEN the tabs draw underlined on the hairline with their counts in pills, the current tab in #000091 with a 2px indicator
 
 #### Scenario: Quick filters drawn as chips
+@e2e exclude covered by tests/Unit/FrankendeskStartPageScenarioSheetTest.php::testQuickFiltersDrawnAsChipsAreJoined36pxButtons (phpunit), which reads the joined 36px square buttons' rule
 - GIVEN an index page in the board look with chip quick filters under the frankendesk set
 - THEN they draw as joined 36px buttons as before
 
@@ -853,6 +854,7 @@ The frankendesk set MUST draw a status badge inside a `.cn-status-list` at 12px,
 9px and a normal line height, with the purple tone in the set's soft blue and link blue.
 
 #### Scenario: A case in progress on the start page
+@e2e exclude covered by tests/Unit/FrankendeskStartPageScenarioSheetTest.php::testACaseInProgressIsASmallPillInTheSetsSoftBlueAndLinkBlue (phpunit), which reads the pill's 12px 500 text on a 2px 10px pad and the set's #000091 on #e3e3fd
 - GIVEN the frankendesk set and launchpad's "Mijn zaken" card listing a case with a purple status
 - WHEN the card renders
 - THEN the pill is 18px tall, 12px 500 text in #000091 on #e3e3fd
@@ -890,6 +892,7 @@ The frankendesk set MUST place the first row of a start page news list and bar l
 single 1px rule, and MUST draw a warning greeting figure in the set's warning colour.
 
 #### Scenario: The team lead's news card
+@e2e exclude covered by tests/Unit/FrankendeskStartPageScenarioSheetTest.php::testTheNewsCardDrawsOneRulePerRowOn11pxPad (phpunit), which reads the row rule and the 11px pad
 - GIVEN the frankendesk set and a start page with a one-column news card
 - WHEN the page renders
 - THEN one rule runs under the head and the first news row starts 11px below it
@@ -905,6 +908,7 @@ The frankendesk set MUST pad the Launchpad container 24px on each side from 641p
 cards start 32px into the 1280px column, as boards LpToday and LpTeamLead draw them.
 
 #### Scenario: A 1440px window
+@e2e exclude covered by tests/Unit/FrankendeskStartPageScenarioSheetTest.php::testA1440pxWindowPadsTheColumn24pxFromTheWindowsWidth641Up (phpunit), which reads the sheet's 24px column padding from 641px up and checks the board's x 112 and 1216px row against the 1440px window
 - GIVEN the frankendesk set and a Launchpad start page in a 1440px window
 - WHEN the grid renders
 - THEN the first card starts at x 112 and the row is 1216px wide
@@ -914,6 +918,7 @@ The frankendesk set MUST draw cards, panels, containers and tab panels with radi
 radius of buttons and fields and the radius of dialogs as they are.
 
 #### Scenario: The case page's next step card
+@e2e exclude covered by tests/Unit/FrankendeskStartPageScenarioSheetTest.php::testTheNextStepCardIsSquareAndItsButtonKeepsTheControlRadius (phpunit), which reads the card's radius 0 and finds no rule that reshapes its button
 - GIVEN the frankendesk set and a Dossiq case page with a "Wat nu?" card
 - WHEN the page renders
 - THEN the card and its left accent have square corners
