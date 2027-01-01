@@ -96,27 +96,44 @@
 			return '#000000'
 		}
 		var v = String(value).trim()
-		if (/^#[0-9a-fA-F]{6}$/.test(v) === true) {
-			return v.toLowerCase()
-		}
-		if (/^#[0-9a-fA-F]{3}$/.test(v) === true) {
-			return ('#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3]).toLowerCase()
+		if (/^#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/.test(v) === true) {
+			return expandHex(v).toLowerCase()
 		}
 		var triplet = /^(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})$/.exec(v)
 		if (triplet !== null) {
-			return (
-				'#'
-				+ triplet
-					.slice(1)
-					.map(function (channel) {
-						return (
-							'0' + Math.min(255, Number(channel)).toString(16)
-						).slice(-2)
-					})
-					.join('')
-			)
+			return channelsToHex(triplet.slice(1).map(Number))
 		}
 		return null
+	}
+
+	/**
+	 * A #rgb colour as #rrggbb; a #rrggbb colour as it is.
+	 *
+	 * @param {string} v The colour.
+	 * @return {string} The six-digit colour.
+	 */
+	function expandHex(v) {
+		if (v.length === 7) {
+			return v
+		}
+		return '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3]
+	}
+
+	/**
+	 * Three channel values as a #rrggbb string; a channel above 255 is cut to 255.
+	 *
+	 * @param {Array<number>} channels The red, green and blue channels.
+	 * @return {string} The colour.
+	 */
+	function channelsToHex(channels) {
+		return (
+			'#'
+			+ channels
+				.map(function (channel) {
+					return ('0' + Math.min(255, channel).toString(16)).slice(-2)
+				})
+				.join('')
+		)
 	}
 
 	/**
@@ -225,61 +242,93 @@
 	 */
 	function isValidTokenValue(type, value) {
 		var v = String(value).trim()
-		var number = '\\s*-?[0-9.]+%?\\s*'
-		var match
 
 		switch (type) {
 			case 'color':
-				v = v.toLowerCase()
-				return (
-					/^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(v)
-					|| new RegExp(
-						'^(rgb|rgba|hsl|hsla)\\(('
-							+ number
-							+ ',){2}'
-							+ number
-							+ '(,'
-							+ number
-							+ ')?\\)$',
-					).test(v)
-					|| NAMED_COLOURS.indexOf(v) !== -1
-				)
+				return isValidColour(v.toLowerCase())
 			case 'duration':
-				match = /^([0-9]+(?:\.[0-9]+)?)(ms|s)$/.exec(v)
-				return (
-					match !== null
-					&& parseFloat(match[1]) <= (match[2] === 's' ? 5 : 5000)
-				)
+				return isValidDuration(v)
 			case 'easing':
-				if (
-					['linear', 'ease', 'ease-in', 'ease-out', 'ease-in-out'].indexOf(
-						v,
-					) !== -1
-				) {
-					return true
-				}
-				var n = '\\s*(-?[0-9]*\\.?[0-9]+)\\s*'
-				match = new RegExp(
-					'^cubic-bezier\\(' + n + ',' + n + ',' + n + ',' + n + '\\)$',
-				).exec(v)
-				return (
-					match !== null
-					&& parseFloat(match[1]) >= 0
-					&& parseFloat(match[1]) <= 1
-					&& parseFloat(match[3]) >= 0
-					&& parseFloat(match[3]) <= 1
-				)
+				return isValidEasing(v)
 			case 'rgb':
-				match = /^([0-9]{1,3})\s*,\s*([0-9]{1,3})\s*,\s*([0-9]{1,3})$/.exec(
-					v,
-				)
-				return (
-					match !== null
-					&& Math.max(+match[1], +match[2], +match[3]) <= 255
-				)
+				return isValidRgbTriplet(v)
 			default:
 				return v !== ''
 		}
+	}
+
+	/**
+	 * Whether a lower-cased value is a hex colour, an rgb/rgba/hsl/hsla call or a named colour.
+	 *
+	 * @param {string} v The value.
+	 * @return {boolean} True when it passes.
+	 */
+	function isValidColour(v) {
+		var number = '\\s*-?[0-9.]+%?\\s*'
+		var call = '^(rgb|rgba|hsl|hsla)\\((' + number + ',){2}' + number
+		return (
+			/^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(v)
+			|| new RegExp(call + '(,' + number + ')?\\)$').test(v)
+			|| NAMED_COLOURS.indexOf(v) !== -1
+		)
+	}
+
+	/**
+	 * Whether a value is a duration in ms (up to 5000) or s (up to 5).
+	 *
+	 * @param {string} v The value.
+	 * @return {boolean} True when it passes.
+	 */
+	function isValidDuration(v) {
+		var match = /^([0-9]+(?:\.[0-9]+)?)(ms|s)$/.exec(v)
+		return (
+			match !== null && parseFloat(match[1]) <= (match[2] === 's' ? 5 : 5000)
+		)
+	}
+
+	/**
+	 * Whether a value is a named easing or a cubic-bezier with its x values in 0 to 1.
+	 *
+	 * @param {string} v The value.
+	 * @return {boolean} True when it passes.
+	 */
+	function isValidEasing(v) {
+		var keywords = ['linear', 'ease', 'ease-in', 'ease-out', 'ease-in-out']
+		if (keywords.indexOf(v) !== -1) {
+			return true
+		}
+		return isValidBezier(v)
+	}
+
+	/**
+	 * Whether a value is a cubic-bezier with its x values in 0 to 1.
+	 *
+	 * @param {string} v The value.
+	 * @return {boolean} True when it passes.
+	 */
+	function isValidBezier(v) {
+		var n = '\\s*(-?[0-9]*\\.?[0-9]+)\\s*'
+		var match = new RegExp(
+			'^cubic-bezier\\(' + n + ',' + n + ',' + n + ',' + n + '\\)$',
+		).exec(v)
+		return (
+			match !== null
+			&& parseFloat(match[1]) >= 0
+			&& parseFloat(match[1]) <= 1
+			&& parseFloat(match[3]) >= 0
+			&& parseFloat(match[3]) <= 1
+		)
+	}
+
+	/**
+	 * Whether a value is an `r, g, b` triplet with every channel up to 255.
+	 *
+	 * @param {string} v The value.
+	 * @return {boolean} True when it passes.
+	 */
+	function isValidRgbTriplet(v) {
+		var match = /^([0-9]{1,3})\s*,\s*([0-9]{1,3})\s*,\s*([0-9]{1,3})$/.exec(v)
+		return match !== null && Math.max(+match[1], +match[2], +match[3]) <= 255
 	}
 
 	/**
@@ -291,48 +340,58 @@
 	function splitAlpha(value) {
 		var v = String(value).trim().toLowerCase()
 		var hex = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(v)
-		var channels
-		var alpha = 1
+		var parts = hex !== null ? hexParts(hex[1]) : rgbParts(v)
 
-		if (hex !== null) {
-			var digits = hex[1]
-			if (digits.length <= 4) {
-				digits = digits
-					.split('')
-					.map(function (c) {
-						return c + c
-					})
-					.join('')
-			}
-			channels = [0, 2, 4].map(function (i) {
-				return parseInt(digits.slice(i, i + 2), 16)
-			})
-			if (digits.length === 8) {
-				alpha = parseInt(digits.slice(6, 8), 16) / 255
-			}
-		} else {
-			var rgb =
-				/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(
-					v,
-				)
-			if (rgb === null) {
-				return null
-			}
-			channels = [+rgb[1], +rgb[2], +rgb[3]]
-			if (rgb[4] !== undefined) {
-				alpha = Math.min(1, parseFloat(rgb[4]))
-			}
+		if (parts === null) {
+			return null
 		}
 
 		return {
-			hex:
-				'#'
-				+ channels
-					.map(function (c) {
-						return ('0' + Math.min(255, c).toString(16)).slice(-2)
-					})
-					.join(''),
-			alpha: Math.round(alpha * 100),
+			hex: channelsToHex(parts.channels),
+			alpha: Math.round(parts.alpha * 100),
+		}
+	}
+
+	/**
+	 * The channels and the opacity of the digits of a hex colour.
+	 *
+	 * @param {string} digits The 3, 4, 6 or 8 digits after the `#`.
+	 * @return {{channels: Array<number>, alpha: number}} The channels and the opacity from 0 to 1.
+	 */
+	function hexParts(digits) {
+		if (digits.length <= 4) {
+			digits = digits
+				.split('')
+				.map(function (c) {
+					return c + c
+				})
+				.join('')
+		}
+		return {
+			channels: [0, 2, 4].map(function (i) {
+				return parseInt(digits.slice(i, i + 2), 16)
+			}),
+			alpha: digits.length === 8 ? parseInt(digits.slice(6, 8), 16) / 255 : 1,
+		}
+	}
+
+	/**
+	 * The channels and the opacity of an `rgb()` or `rgba()` colour.
+	 *
+	 * @param {string} v The lower-cased colour.
+	 * @return {{channels: Array<number>, alpha: number}|null} The parts, or null when it is neither.
+	 */
+	function rgbParts(v) {
+		var rgb =
+			/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(
+				v,
+			)
+		if (rgb === null) {
+			return null
+		}
+		return {
+			channels: [+rgb[1], +rgb[2], +rgb[3]],
+			alpha: rgb[4] !== undefined ? Math.min(1, parseFloat(rgb[4])) : 1,
 		}
 	}
 
@@ -379,6 +438,19 @@
 	}
 
 	/**
+	 * The contrast ratio of two colours, lighter over darker.
+	 *
+	 * @param {string} first A #rrggbb colour.
+	 * @param {string} second A #rrggbb colour.
+	 * @return {number} The ratio, from 1 to 21.
+	 */
+	function contrastRatio(first, second) {
+		var light = Math.max(luminance(first), luminance(second))
+		var dark = Math.min(luminance(first), luminance(second))
+		return (light + 0.05) / (dark + 0.05)
+	}
+
+	/**
 	 * The contrast of a page text colour on the page background, when it falls
 	 * under 4.5:1 (WCAG 1.4.3). The server steps such a value when it writes
 	 * the file; the editor says so beside the field.
@@ -398,13 +470,8 @@
 		}
 		var page =
 			(background ? normaliseColorForPicker(background) : null) || '#ffffff'
-		var light = Math.max(luminance(foreground), luminance(page))
-		var dark = Math.min(luminance(foreground), luminance(page))
-		var ratio = (light + 0.05) / (dark + 0.05)
-		if (ratio >= 4.5) {
-			return null
-		}
-		return Math.floor(ratio * 100) / 100
+		var ratio = contrastRatio(foreground, page)
+		return ratio >= 4.5 ? null : Math.floor(ratio * 100) / 100
 	}
 
 	return {
