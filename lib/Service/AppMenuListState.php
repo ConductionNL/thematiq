@@ -47,6 +47,7 @@ class AppMenuListState {
 	 * @param IGroupManager|null $groups Whether the person is an administrator.
 	 * @param AppMenuLegacyExternalApps|null $legacy Moves the admin page's external apps into the settings, once.
 	 * @param WalkthroughPreferences|null $walkthrough The person's apps menu tour state.
+	 * @param AppMenuSharedPins|null $shared Whether the person shares the pins with OpenProject.
 	 */
 	public function __construct(
 		private readonly AppMenuOrder $order,
@@ -57,6 +58,7 @@ class AppMenuListState {
 		private readonly IGroupManager|null $groups = null,
 		private readonly AppMenuLegacyExternalApps|null $legacy = null,
 		private readonly WalkthroughPreferences|null $walkthrough = null,
+		private readonly AppMenuSharedPins|null $shared = null,
 	) {
 	}//end __construct()
 
@@ -65,7 +67,8 @@ class AppMenuListState {
 	 *
 	 * @param IL10N $l The language of this request.
 	 *
-	 * @return array<string, mixed> `external` (when an app has an address), `order`, `pins`, `settings`, `labels`
+	 * @return array<string, mixed> `external` (when an app has an address), `order`, `pins`, `settings`, `labels`,
+	 *                              `pinsShared` when the pins are shared with OpenProject,
 	 *                              and, with the workplace menu, `walkthrough`.
 	 *
 	 * @spec openspec/specs/apps-menu-order/spec.md#requirement-the-order-is-stored-for-the-person-on-the-server
@@ -83,6 +86,10 @@ class AppMenuListState {
 		$user = $this->userSession->getUser();
 		$state = $this->personState(userId: $user?->getUID(), l: $l);
 		$state['admin'] = ($user !== null && $this->groups?->isAdmin($user->getUID()) === true);
+
+		if ($user !== null && $this->shared?->available(userId: $user->getUID()) === true) {
+			$state['pinsShared'] = true;
+		}
 
 		$walkthrough = $this->walkthroughState(settings: ($state['settings'] ?? []), userId: $user?->getUID());
 		if ($walkthrough !== null) {

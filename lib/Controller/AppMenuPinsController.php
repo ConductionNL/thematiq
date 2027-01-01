@@ -23,6 +23,7 @@ use OCA\Thematiq\Service\AppMenuKeys;
 use OCA\Thematiq\Service\AppMenuPins;
 use OCA\Thematiq\Service\AppMenuPolicy;
 use OCA\Thematiq\Service\AppMenuSettings;
+use OCA\Thematiq\Service\AppMenuSharedPins;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -47,6 +48,7 @@ class AppMenuPinsController extends Controller {
 	 * @param AppMenuKeys $keys The entries the user can see.
 	 * @param IUserSession $userSession The signed-in user.
 	 * @param AppMenuSettings|null $settings Applies the personal policy of the pins.
+	 * @param AppMenuSharedPins|null $shared Keeps the pins and the person's bar in OpenProject the same.
 	 */
 	public function __construct(
 		string $appName,
@@ -55,6 +57,7 @@ class AppMenuPinsController extends Controller {
 		private readonly AppMenuKeys $keys,
 		private readonly IUserSession $userSession,
 		private readonly ?AppMenuSettings $settings = null,
+		private readonly ?AppMenuSharedPins $shared = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -87,8 +90,27 @@ class AppMenuPinsController extends Controller {
 			return $this->saveAdditive(uid: $uid, pins: $pins);
 		}
 
-		return new JSONResponse(['pins' => $this->pins->save(userId: $uid, keys: $pins, known: $this->keys->known(userId: $uid))]);
+		$stored = $this->pins->save(userId: $uid, keys: $pins, known: $this->keys->known(userId: $uid));
+
+		return new JSONResponse(['pins' => ($this->shared?->sync(userId: $uid, changed: true) ?? $stored)]);
 	}//end save()
+
+	/**
+	 * Fetch what changed in the person's bar in OpenProject since the last time.
+	 *
+	 * @return JSONResponse `{pins}`: the pins when they changed, else null. 401 without a signed-in user.
+	 *
+	 * @spec openspec/specs/apps-menu-pins/spec.md#requirement-the-pins-and-the-bar-in-openproject-are-the-same
+	 */
+	#[NoAdminRequired]
+	public function sync(): JSONResponse {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return new JSONResponse(['pins' => null], Http::STATUS_UNAUTHORIZED);
+		}
+
+		return new JSONResponse(['pins' => $this->shared?->sync(userId: $user->getUID())]);
+	}//end sync()
 
 	/**
 	 * The refusal for pins the administrator fixed.
