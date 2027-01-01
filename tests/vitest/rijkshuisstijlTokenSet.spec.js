@@ -642,12 +642,11 @@ describe('the Rijkshuisstijl override layer', () => {
 			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
 			expect(rule.body, rule.selector).not.toMatch(/border-radius:\s*[1-9]/)
 		}
-		const title = cards.find((rule) =>
-			rule.selector.endsWith('.cn-widget-wrapper__title'),
-		)
-		expect(title.body).toContain('font-size: 24px !important')
-		expect(title.body).toContain(
-			'color: var(--nldesign-color-primary) !important',
+		// The title is the shared rule (--thematiq-widget-title-text), fed by tokens.
+		const css = read('css/token-overrides/rijkshuisstijl.css')
+		expect(css).toContain('--thematiq-widget-title-size: 24px;')
+		expect(css).toContain(
+			'--thematiq-widget-title-color: var(--nldesign-color-primary);',
 		)
 	})
 

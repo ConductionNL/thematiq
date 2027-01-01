@@ -155,10 +155,6 @@
 
 #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title {
 	font-family: var(--kvk-basis-heading-font-family) !important;
-	font-size: var(--cn-widget-title-size, 20px) !important;
-	font-weight: 700 !important;
-	line-height: 1.2;
-	color: var(--kvk-basis-heading-color) !important;
 }
 
 #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__icon {
@@ -539,6 +535,9 @@
 /* KPI tiles are square like the widgets they sit beside. The library
    declares this one on `:root` itself, so the set says it one step lower. */
 body {
+	/* A card's title: 700 in the heading colour, its size from --cn-widget-title-size (--thematiq-widget-title-text). */
+	--thematiq-widget-title-text: 1;
+	--thematiq-widget-title-color: var(--kvk-basis-heading-color);
 	--cn-kpi-radius: 0px;
 	/* The greeting band as a title (board kvk/LpStart): its date line is 15px in the
 	   heading colour and its sentence 17px 300 (--thematiq-title-band-text). */
