@@ -242,6 +242,23 @@ class HeaderSearchServiceTest extends TestCase {
 	}//end testMalformedSuggestionsFallBackToTheDefaults()
 
 	/**
+	 * Stored lines are trimmed and non-strings dropped; a language whose value is not a list reads as none.
+	 *
+	 * @return void
+	 */
+	public function testStoredLinesAreTrimmedAndANonListLanguageReadsAsNone(): void {
+		$this->values = ['header_search_suggestions' => json_encode(['en' => ['  Where is the budget?  ', 7, null, 'Who chairs?'], 'nl' => 'not a list'])];
+		$service = $this->service();
+
+		$this->assertSame(['Where is the budget?', 'Who chairs?'], $service->suggestions(language: 'en'));
+		$this->assertSame(
+			'Vat de laatste notulen samen',
+			$service->suggestions(language: 'nl')[1],
+			'a value that is not a list keeps the defaults'
+		);
+	}//end testStoredLinesAreTrimmedAndANonListLanguageReadsAsNone()
+
+	/**
 	 * The state names the Assistant and chat only while Ask is available.
 	 *
 	 * @return void
