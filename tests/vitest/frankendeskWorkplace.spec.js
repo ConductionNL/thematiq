@@ -430,9 +430,19 @@ describe('the La Frankendesk navigation rows', () => {
 	it('spaces rows 2px and a caption 22px, as board Sidebar', () => {
 		// Rows 2px apart come from the shared plain-entry rule.
 		expect(decls(':root')['--thematiq-nav-entry-plain']).toBe('1')
-		expect(
-			decls('#app-navigation-vue .app-navigation-caption')['margin-top'],
-		).toBe('22px')
+		// The caption's 22px is the shared --thematiq-nav-caption-spaced rule.
+		const tokens = {}
+		CSS.walkRules((r) => {
+			if (r.selector === ':root' && r.parent.type === 'root') {
+				r.walkDecls(/^--thematiq-nav-caption-(spaced|margin-top)$/, (d) => {
+					tokens[d.prop] = d.value.trim()
+				})
+			}
+		})
+		expect(tokens).toEqual({
+			'--thematiq-nav-caption-spaced': '1',
+			'--thematiq-nav-caption-margin-top': '22px',
+		})
 		// The first caption's 0 comes from css/workplace-layout.css, which every
 		// light workplace set loads (navigationCaptionFirstChild.spec.js).
 		expect(decls('> .app-navigation-caption:first-child')).toEqual({})
@@ -1237,7 +1247,11 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 	})
 
 	it('draws every app as a white card under a hairline, 8px apart', () => {
-		expect(decls(`.app-menu__popover-base ${GRID}`).gap).toBe('8px')
+		// The 8px is the base's default of --thematiq-app-menu-grid-gap (appMenuGridGapToken.spec.js).
+		expect(decls(`.app-menu__popover-base ${GRID}`).gap).toBeUndefined()
+		expect(
+			decls('.app-menu__popover-base')['--thematiq-app-menu-grid-gap'],
+		).toBeUndefined()
 		const tile = decls(`${GRID} > a.app-item`)
 		// Shape as tokens: css/app-menu.css draws the stacked tile from them.
 		expect(tile['--thematiq-app-menu-tile-direction']).toBe('column')
@@ -1254,7 +1268,13 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 		expect(circle.height).toBe('44px')
 		expect(circle.background).toBe('var(--frankendesk-workplace-soft)')
 		expect(circle.color).toBe('var(--frankendesk-workplace-link)')
-		expect(decls(`${GRID} .app-item__circle::before`).width).toBe('26px')
+		// The 26px icon is the set's token, read by the base (appMenuGlyphSizeToken.spec.js).
+		expect(decls(`${GRID} .app-item__circle::before`).width).toBeUndefined()
+		expect(
+			decls(':root body:not(#body-login) .app-menu__popover-base')[
+				'--thematiq-app-menu-glyph-size'
+			],
+		).toBe('26px')
 		const work = decls(
 			`${GRID}[data-thematiq-icon-colour] > a.app-item[data-thematiq-work]:not(.app-item--active) .app-item__circle`,
 		)

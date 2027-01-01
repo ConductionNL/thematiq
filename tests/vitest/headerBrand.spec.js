@@ -192,6 +192,38 @@ describe('header brand', () => {
 			expect(name()).toBe('Launchpad')
 		})
 
+		it('shows the name the set gives the app', async () => {
+			installState(
+				{
+					dossiq: {
+						id: 'dossiq',
+						active: true,
+						name: 'Dossiq',
+						href: '/apps/dossiq/',
+					},
+				},
+				CAPABILITIES,
+			)
+			menuState = { appTitles: { dossiq: ' Cases ' } }
+			await loadScript()
+			expect(name()).toBe('Cases')
+		})
+
+		it('lets the apps menu title and the page name win over the name the set gives', async () => {
+			installState(LAUNCHPAD_APPS, CAPABILITIES)
+			menuState = { ...MENU, appTitles: { launchpad: 'Today' } }
+			nameValue = 'menu'
+			await loadScript()
+			expect(name()).toBe('Intranet')
+		})
+
+		it('keeps the navigation name when the set names a different app', async () => {
+			installState(LAUNCHPAD_APPS, CAPABILITIES)
+			menuState = { appTitles: { dossiq: 'Cases' } }
+			await loadScript()
+			expect(name()).toBe('Launchpad')
+		})
+
 		it('shows the apps menu title when the sheets ask for it', async () => {
 			installState(LAUNCHPAD_APPS, CAPABILITIES)
 			menuState = MENU

@@ -87,6 +87,8 @@ body:not(#body-login)
 		var(--thematiq-app-menu-columns, 4),
 		minmax(0, 1fr)
 	) !important;
+	/* The space between tiles and rows; a set sets --thematiq-app-menu-grid-gap. */
+	gap: var(--thematiq-app-menu-grid-gap, 8px);
 	/* Nextcloud gives every row at least a tile's height; a heading row is a line. */
 	grid-auto-rows: auto !important;
 }
@@ -214,8 +216,9 @@ body:not(#body-login)
 	.app-menu__grid[data-thematiq-app-menu]
 	.app-item__circle::before {
 	content: '';
-	width: 22px;
-	height: 22px;
+	/* The drawn icon; a set sets --thematiq-app-menu-glyph-size. */
+	width: var(--thematiq-app-menu-glyph-size, 22px);
+	height: var(--thematiq-app-menu-glyph-size, 22px);
 	background-color: currentcolor;
 	mask: var(--thematiq-app-icon) center / contain no-repeat;
 }
@@ -749,7 +752,8 @@ body:not(#body-login)
 body:not(#body-login) #header .thematiq-app-pins {
 	display: flex;
 	align-items: center;
-	gap: 8px;
+	/* The space between pins; a set or a header layer sets the token. */
+	gap: var(--thematiq-pin-gap, 8px);
 	margin-inline-start: 12px;
 }
 

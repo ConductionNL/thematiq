@@ -973,5 +973,32 @@ class LoginCopyServiceTest extends TestCase {
 
 		$this->assertSame(expected: 0, actual: $this->guestFooterEmits(layout: new RuntimeException('no set')));
 	}//end testTheGuestFooterFailsOpenWhenTheSetCannotBeResolved()
-}//end class
 
+	/**
+	 * The Zuiddrecht example set's login copy points visitors to the demo access
+	 * request and names no user or password (thematiq#4608); its subtitle stays.
+	 *
+	 * @return void
+	 */
+	public function testTheZuiddrechtSetLoginCopyNamesNoPassword(): void {
+		$set = json_decode((string)file_get_contents(__DIR__.'/../../../lib/Settings/example-sets/zuiddrecht.json'), true);
+		$rows = array_values(array_filter($set['appConfig'], fn (array $row): bool => $row['key'] === LoginCopyService::CONFIG_KEY));
+		$written = (string)$rows[0]['value'];
+
+		$this->assertStringNotContainsString(needle: '{{set:password}}', haystack: $written);
+		foreach (['pieter', 'marieke', 'sanne', 'hanneke', 'wachtwoord', 'password'] as $word) {
+			$this->assertStringNotContainsStringIgnoringCase(needle: $word, haystack: $written);
+		}
+
+		$this->configure(login: [], override: $written);
+		$this->assertSame(
+			expected: [
+				'subtitle' => 'Een openbare demo van een gemeentelijke werkplek. Alles erin is verzonnen.',
+				'footerHint' => 'Wilt u de demo bekijken? Vraag toegang aan op zuiddrecht.nl.',
+				'footerLinkLabel' => 'Toegang aanvragen',
+				'footerLinkUrl' => 'https://zuiddrecht.nl/demo-toegang',
+			],
+			actual: $this->service()->resolveCopy(tokenSet: 'zuiddrecht', language: 'nl')
+		);
+	}//end testTheZuiddrechtSetLoginCopyNamesNoPassword()
+}//end class

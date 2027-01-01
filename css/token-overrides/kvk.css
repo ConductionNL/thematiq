@@ -106,25 +106,6 @@
 		var(--cn-widget-accent-color, var(--color-border)) !important;
 }
 
-/* The card body runs 22px in from the card's sides and closes 8px above its
-   foot, as the boards pad a widget card (padding 20px 22px 8px; compdiff on
-   kvk/Dashboard measured the text 4px further out and the foot 4px taller).
-   The library pads the body 16px and its list rows indent another 2px, so the
-   set pads 20px inline and 12px at the end. Cards that draw no body padding
-   (chromeless, borderless, flush, a table) keep none. */
-:is(#content, #content-vue)
-	.cn-widget-wrapper:not(
-		.cn-widget-wrapper--chromeless,
-		.cn-widget-wrapper--borderless,
-		.cn-widget-wrapper--flush
-	)
-	> .cn-widget-wrapper__content:not(
-		:has(> .cn-table-container, > .cn-widget-object-table)
-	) {
-	padding-inline: 20px;
-	padding-block-end: 12px;
-}
-
 /* A LIST CARD'S FIRST ROW (boards kvk/Dashboard, kvk/LpStart, kvk/LpTeamLead):
    every list row of a board card sits under a 1px rule in the page ground
    colour, the first one too, so a rule runs under the title across the body.
@@ -460,6 +441,13 @@
 	--thematiq-widget-header-ruleless: 1;
 	--thematiq-widget-card-flat: 1;
 	--thematiq-widget-card-square: 1;
+	/* The create menu keeps the boards' 8px, like a dialog; the container
+	   radius the shared sheet falls back to is square in this set. */
+	--thematiq-quick-add-menu-radius: 8px;
+	/* The boards pad a card body 22px; the library's list rows indent 2px
+	   more, so the set pads 20px (compdiff on kvk/Dashboard). */
+	--thematiq-widget-body-padded: 1;
+	--thematiq-widget-body-pad-inline: 20px;
 	--thematiq-widget-list-ruled: 1;
 	--thematiq-brand-hugs-caption: 1;
 	--thematiq-detail-header-card: 1;
@@ -960,8 +948,7 @@ body .cn-files-browser .cn-files-browser__bar {
 	--thematiq-pin-current-weight: 500;
 	--thematiq-pin-current-rail-width: 3px;
 	--thematiq-pin-current-rail-color: var(--kvk-basis-color-action-1-bg-default);
-
-	gap: 6px;
+	--thematiq-pin-gap: 6px;
 }
 
 :root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] {
@@ -1338,9 +1325,6 @@ html {
 
 :root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__menu {
 	inset-block-start: calc(50% + 32px);
-	/* A dropped menu keeps the boards' 8px, like a dialog; the container
-	   radius it reads in the shared sheet is square in this set. */
-	border-radius: 8px;
 }
 
 /* Nextcloud draws the collapsed search as `.unified-search-input__button`
@@ -1447,6 +1431,8 @@ html {
 :root body:not(#body-login) .app-menu__popover-base {
 	--thematiq-app-menu-width: 760px;
 	--thematiq-app-menu-padding: 20px;
+	--thematiq-app-menu-grid-gap: 10px;
+	--thematiq-app-menu-glyph-size: 28px;
 	--thematiq-app-menu-border-color: var(--kvk-basis-color-default-border-subtle);
 	--thematiq-app-menu-radius: 8px;
 	--thematiq-app-menu-title-color: var(--kvk-basis-color-accent-1-color-default);
@@ -1478,13 +1464,6 @@ html {
 				var(--kvk-basis-color-disabled-border-active) 33%,
 				transparent
 			);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu] {
-	gap: 10px;
 }
 
 :root
@@ -1531,15 +1510,6 @@ html {
 	margin: 8px;
 	background: transparent;
 	color: var(--kvk-basis-color-highlight-bg-default);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	.app-item__circle::before {
-	width: 28px;
-	height: 28px;
 }
 
 :root

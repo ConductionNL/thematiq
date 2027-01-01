@@ -74,12 +74,20 @@
 	--thematiq-board-detail-side-fixed: 1;
 	--thematiq-widget-card-flat: 1;
 	--thematiq-widget-card-square: 1;
+	/* The create button: 48px, square (the shared --thematiq-nav-new-sized rule
+	   in the nldesign element overrides). */
+	--thematiq-nav-new-sized: 1;
+	--thematiq-nav-new-height: 48px;
+	--thematiq-nav-new-radius: 0;
+	--thematiq-widget-body-padded: 1;
 	--thematiq-page-title-bold: 1;
 	--thematiq-detail-header-card: 1;
 	--thematiq-launchpad-column-pad: 22px;
 	--thematiq-launchpad-item-margin: 10px;
 	--thematiq-nav-entry-fixed: 1;
 	--thematiq-nav-entry-square: 1;
+	--thematiq-nav-caption-spaced: 1;
+	--thematiq-nav-caption-margin-top: 22px;
 	--thematiq-nav-entry-plain: 1;
 	--thematiq-nav-primary-inset: 1;
 	--thematiq-nav-primary-pad: 20px 14px 0;
@@ -583,11 +591,11 @@ html {
 	--thematiq-pin-tab-pad: 8px;
 	--thematiq-pin-tab-size: 16px;
 	--thematiq-pin-tab-hover-fill: var(--nldesign-color-primary-light);
+	--thematiq-pin-gap: 2px;
 
 	flex: none;
 	align-self: stretch;
 	align-items: stretch;
-	gap: 2px;
 }
 
 :root body:not(#x):not(#y) #header .thematiq-app-pins__pin[data-thematiq-pin],
@@ -749,6 +757,8 @@ html {
 :root body:not(#body-login) .app-menu__popover-base {
 	--thematiq-app-menu-width: 800px;
 	--thematiq-app-menu-padding: 20px 22px 18px;
+	--thematiq-app-menu-grid-gap: 10px;
+	--thematiq-app-menu-glyph-size: 28px;
 	--thematiq-app-menu-border-color: var(--rijkshuisstijl-color-cool-grey-300);
 	--thematiq-app-menu-radius: 0;
 	--thematiq-app-menu-title-margin: 0;
@@ -781,7 +791,6 @@ html {
 	.app-menu__popover-base
 	.app-menu__grid[data-thematiq-app-menu] {
 	grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
-	gap: 10px;
 }
 
 :root
@@ -832,11 +841,6 @@ html {
 	color: var(--nldesign-color-primary);
 }
 
-:root
-	body:not(#x):not(#y)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	.app-item__circle::before,
 :root
 	body:not(#x):not(#y)
 	.app-menu__popover-base
@@ -956,9 +960,6 @@ html {
 	--nldesign-color-on-surface: var(--nldesign-color-primary-text);
 
 	width: 100% !important;
-	height: 48px !important;
-	min-height: 48px !important;
-	border-radius: 0 !important;
 	background-color: var(--nldesign-color-primary) !important;
 	color: var(--nldesign-color-primary-text) !important;
 	font-size: 20px !important;
@@ -1142,7 +1143,6 @@ html {
 }
 
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption {
-	margin-top: 22px;
 	padding: 0 10px 6px !important;
 }
 
@@ -1224,20 +1224,6 @@ html {
 	font-size: 24px !important;
 	font-weight: 700 !important;
 	line-height: 1.25 !important;
-}
-
-:root
-	:is(#content, #content-vue)
-	.cn-widget-wrapper:not(
-		.cn-widget-wrapper--chromeless,
-		.cn-widget-wrapper--borderless,
-		.cn-widget-wrapper--flush
-	)
-	> .cn-widget-wrapper__content:not(
-		:has(> .cn-table-container, > .cn-widget-object-table)
-	) {
-	padding-inline: 22px;
-	padding-block-end: 12px;
 }
 
 :root

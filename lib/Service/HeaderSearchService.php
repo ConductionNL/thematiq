@@ -271,13 +271,7 @@ class HeaderSearchService {
 	 */
 	public function inject(): void {
 		try {
-			$user = $this->userSession->getUser();
-			$userId = null;
-			if ($user !== null) {
-				$userId = $user->getUID();
-			}
-
-			if ($this->provide(userId: $userId, language: $this->l10nFactory->findLanguage()) === true) {
+			if ($this->provide(userId: $this->signedInUserId(), language: $this->l10nFactory->findLanguage()) === true) {
 				$this->emitAssets();
 			}
 		} catch (Throwable $error) {
@@ -289,9 +283,20 @@ class HeaderSearchService {
 	}//end inject()
 
 	/**
+	 * The uid of the signed-in person.
+	 *
+	 * @return string|null The uid, or null when nobody is signed in.
+	 */
+	private function signedInUserId(): ?string {
+		return $this->userSession->getUser()?->getUID();
+	}//end signedInUserId()
+
+	/**
 	 * Load the panel's script and stylesheet.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - \OCP\Util is the Nextcloud API for asset injection.
 	 */
 	protected function emitAssets(): void {
 		Util::addScript(application: AppIdentity::APP_ID, file: self::ASSET);
@@ -459,19 +464,34 @@ class HeaderSearchService {
 	 * @return list<string> The lines, trimmed; empty when none were written or the value is malformed.
 	 */
 	private function writtenSuggestions(string $code): array {
-		$raw = $this->config->getAppValue(AppIdentity::APP_ID, self::KEY_SUGGESTIONS, '');
+		$raw     = $this->config->getAppValue(AppIdentity::APP_ID, self::KEY_SUGGESTIONS, '');
 		$decoded = json_decode($raw, true);
-		if (is_array($decoded) === false || isset($decoded[$code]) === false || is_array($decoded[$code]) === false) {
+		if (is_array($decoded) === false) {
+			return [];
+		}
+
+		return $this->nonEmptyLines(values: ($decoded[$code] ?? null));
+	}//end writtenSuggestions()
+
+	/**
+	 * The non-empty string lines of one language's stored value, trimmed.
+	 *
+	 * @param mixed $values The stored value for one language.
+	 *
+	 * @return list<string> The lines; empty when the value is not a list.
+	 */
+	private function nonEmptyLines(mixed $values): array {
+		if (is_array($values) === false) {
 			return [];
 		}
 
 		$lines = [];
-		foreach ($decoded[$code] as $line) {
+		foreach ($values as $line) {
 			if (is_string($line) === true && trim($line) !== '') {
 				$lines[] = trim($line);
 			}
 		}
 
 		return $lines;
-	}//end writtenSuggestions()
+	}//end nonEmptyLines()
 }//end class
