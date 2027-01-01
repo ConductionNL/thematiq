@@ -626,7 +626,7 @@ token.
 - AND no part of the bar MUST overlap another or reach past the window's edge
 
 #### Scenario: An app's own search takes the field's place
-@e2e tests/e2e/spec-coverage/header-local-search.spec.ts
+@e2e exclude covered in part by tests/vitest/headerWorkplace.spec.js::'hides the global field while the local search bar is open' and "lets the open local search bar take the field's width" (vitest on css/header-workplace.css); that a normal click on 'Search everywhere' reaches its button needs a browser and is not asserted
 - GIVEN the workplace header style and an app with its own search (Deck)
 - WHEN the user opens the search and Nextcloud shows the local search bar
 - THEN the global field MUST be hidden while the local bar is open, the local bar MUST take the field's width, and a normal click on 'Search everywhere' MUST reach that button and open the global search
@@ -1409,7 +1409,7 @@ and be hidden in a dark theme unless `--thematiq-page-watermark-opacity-dark` is
 page MUST NOT draw it.
 
 #### Scenario: Cards keep their own background
-@e2e exclude covered in part by tests/vitest/kvkWatermarkOverLookGround.spec.js::draws the mark after the ground, under the cards, as the panel does (vitest: the mark is a fixed layer at z-index -1 with pointer-events none); the painted card over the mark needs the page in a browser
+@e2e exclude covered by tests/vitest/pageWatermarkUnderCards.spec.js (vitest on css/page-watermark.css: the content panel is its own stacking context and the mark is a fixed, pointer-transparent child at z-index -1 with no background of its own, so a card with a background paints over it and the mark shows only on the panel's ground)
 - GIVEN the option is on and a page shows a white card over the mark's area
 - WHEN the page is drawn
 - THEN the card MUST paint over the mark
