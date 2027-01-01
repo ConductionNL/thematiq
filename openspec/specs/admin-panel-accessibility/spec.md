@@ -1,27 +1,35 @@
 # admin-panel-accessibility Specification
 
 ## Purpose
-Every hand-rolled widget on the admin settings page works from the keyboard: dialogs trap and restore focus, the app-theming dropdown closes on Escape, tablists take the arrow keys. Created by archiving change admin-panel-keyboard-accessibility.
+Every hand-rolled widget on the admin settings page works from the keyboard: dialogs trap and restore focus, the app-theming list is named and its Show more button reports its state, tablists take the arrow keys. Created by archiving change admin-panel-keyboard-accessibility.
 
 ## Requirements
 
-### Requirement: App-Theming Dropdown Exposes Combobox Semantics and Closes on Escape
+### Requirement: App-Theming List Is Operable from the Keyboard
 
-The per-app theming dropdown built by `renderAppThemingList()` MUST expose its open/closed state
-via `aria-expanded` on the trigger button and `aria-haspopup`, MUST expose the option panel via an
-appropriate ARIA role (`listbox` or `dialog`), and MUST close on `Escape` with focus returned to
-the trigger — a mouse click MUST NOT be the only way to close it.
+The per-app theming list built by `renderAppThemingList()` is drawn open. Its search field MUST have
+an accessible name, every app checkbox MUST have a label naming the app, and the Show more button
+MUST say through `aria-expanded` whether it has expanded the list and through `aria-controls` which
+list it expands. Show more MUST be hidden, and so out of the tab order, while every app is already
+shown.
 
-#### Scenario: Keyboard user opens and closes the app-theming dropdown without a mouse
+#### Scenario: Keyboard user reaches every app and expands the list
+@e2e exclude covered by tests/vitest/admin-a11y.spec.js::names its search field and labels every app checkbox, ::keeps Show more out of the tab order until there are more apps than shown, ::tells assistive technology whether Show more has expanded the list and ::collapses the list again and says so (vitest)
 
+- GIVEN the Brand per app panel with more apps than the list shows at first
+- WHEN a keyboard user moves through the list
+- THEN the search field MUST be named "Search apps" and every app checkbox MUST have a label with the app's name
+- WHEN the user activates Show more
+- THEN `aria-expanded` on Show more MUST become `"true"` and every app MUST be shown
+- WHEN the user activates it again
+- THEN `aria-expanded` MUST become `"false"` and the button MUST read Show more again
 
-- GIVEN the admin settings page at `/settings/admin/theming` with keyboard focus on the app-theming
-  dropdown trigger button
-- WHEN the user presses Enter or Space
-- THEN the dropdown panel MUST open and the trigger's `aria-expanded` attribute MUST become `"true"`
-- WHEN the user then presses `Escape`
-- THEN the dropdown panel MUST close, the trigger's `aria-expanded` MUST become `"false"`, and
-  keyboard focus MUST return to the trigger button
+#### Scenario: Show more stays out of the way when nothing more is hidden
+@e2e exclude covered by tests/vitest/admin-a11y.spec.js::keeps Show more out of the tab order until there are more apps than shown (vitest)
+
+- GIVEN the Brand per app panel with no more apps than the list shows at first
+- WHEN the list is drawn
+- THEN Show more MUST be hidden
 
 ### Requirement: Confirmation Dialogs Are Modal with Focus Management
 
