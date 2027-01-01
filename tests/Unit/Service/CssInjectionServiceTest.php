@@ -567,6 +567,49 @@ class CssInjectionServiceTest extends TestCase {
 	}//end testConditionalStylesheetsLoadedWhenEnabled()
 
 	/**
+	 * The slogan stylesheet is linked whichever token set is active.
+	 *
+	 * One set per run, so each case gets a fresh config mock.
+	 *
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-feature-works-with-all-token-sets
+	 *
+	 * @param string $tokenSet The active token set.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('sloganTokenSetProvider')]
+	public function testHideSloganLoadsForEveryTokenSet(string $tokenSet): void {
+		$this->configureAppValues(overrides: ['hide_slogan' => '1', 'token_set' => $tokenSet]);
+		$this->designSystemService->method('getTokenSetMeta')->willReturn(['design_system' => 'nldesign']);
+		$this->designSystemService->method('getDesignSystem')->willReturn(
+			['id' => 'nldesign', 'name' => 'NL Design System', 'description' => '', 'stylesheets' => []]
+		);
+
+		$styleLog = [];
+		$fontLog = [];
+		$service = $this->buildService(styleLog: $styleLog, fontLog: $fontLog);
+		$service->inject('user');
+
+		$this->assertTrue(
+			condition: $this->linksStylesheet(linkLog: $fontLog, file: 'hide-slogan'),
+			message: "hide-slogan must load with the {$tokenSet} token set"
+		);
+	}//end testHideSloganLoadsForEveryTokenSet()
+
+	/**
+	 * Token sets the slogan test runs against.
+	 *
+	 * @return array<string, array{string}> One row per set.
+	 */
+	public static function sloganTokenSetProvider(): array {
+		return [
+			'stock nextcloud' => ['nextcloud'],
+			'rijkshuisstijl' => ['rijkshuisstijl'],
+			'a municipality' => ['amsterdam'],
+		];
+	}//end sloganTokenSetProvider()
+
+	/**
 	 * The conditional stylesheets are absent when their flags are disabled.
 	 *
 	 * @return void
