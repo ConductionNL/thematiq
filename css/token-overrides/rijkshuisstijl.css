@@ -57,6 +57,9 @@
 :root {
 	/* The login title in lintblauw (--thematiq-login-title-colored). */
 	--thematiq-login-title-colored: 1;
+	/* The submit button's words in lintblauw (--thematiq-login-submit-text-colored). */
+	--thematiq-login-submit-text-colored: 1;
+	--thematiq-login-submit-text-color: var(--nldesign-color-primary);
 	/* A board record page's title in lintblauw (--thematiq-detail-title-colored). */
 	--thematiq-detail-title-colored: 1;
 	--thematiq-search-fixed: 1;
@@ -1184,10 +1187,6 @@ html {
 	/* Brand: the outlined button in the primary colour. */
 	border: 1px solid var(--nldesign-color-primary) !important;
 	background-color: var(--color-main-background) !important;
-	color: var(--nldesign-color-primary) !important;
-}
-
-:root body#body-login .login-form button[type='submit'] .button-vue__text {
 	color: var(--nldesign-color-primary) !important;
 }
 

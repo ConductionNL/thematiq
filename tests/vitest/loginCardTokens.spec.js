@@ -176,3 +176,61 @@ describe('sets keep token values, not their own shape declarations', () => {
 		}
 	})
 })
+
+describe('the submit button words are one shared rule behind two flags', () => {
+	const WORDS = "body#body-login .login-form button[type='submit'] .button-vue__text"
+
+	/** The declarations of the shared words rule inside `@container <params>`. */
+	const flagged = (params) => {
+		const out = {}
+		postcss.parse(read('css/workplace-login.css')).walkAtRules('container', (at) => {
+			if (at.params !== params) {
+				return
+			}
+			at.walkRules((rule) => {
+				if (rule.selector.replace(/\s+/g, ' ').endsWith(WORDS)) {
+					rule.walkDecls((d) => {
+						out[d.prop] = d.value + (d.important ? ' !important' : '')
+					})
+				}
+			})
+		})
+		return out
+	}
+
+	it('sets size and weight from tokens, defaulting to 16px at 500, without !important', () => {
+		expect(flagged('style(--thematiq-login-submit-text-sized: 1)')).toEqual({
+			'font-size': 'var(--thematiq-login-submit-text-size, 16px)',
+			'font-weight': 'var(--thematiq-login-submit-text-weight, 500)',
+		})
+	})
+
+	it('sets the colour from a token only under its own flag', () => {
+		expect(flagged('style(--thematiq-login-submit-text-colored: 1)')).toEqual({
+			color: 'var(--thematiq-login-submit-text-color) !important',
+		})
+	})
+
+	it('has no unflagged copy, so a set without a flag keeps what it has today', () => {
+		expect(shared("button[type='submit'] .button-vue__text")).toEqual({})
+	})
+
+	it.each(['conduction-new', 'rijkshuisstijl'])('%s no longer declares the words rule', (set) => {
+		const found = []
+		postcss.parse(read(`css/token-overrides/${set}.css`)).walkRules((rule) => {
+			if (rule.selectors.some((s) => s.replace(/\s+/g, ' ').endsWith(WORDS))) {
+				found.push(rule.selector)
+			}
+		})
+		expect(found).toEqual([])
+	})
+
+	it('conduction-new raises only the size flag; rijkshuisstijl the colour flag with lintblauw', () => {
+		const cn = read('css/token-overrides/conduction-new.css')
+		const rk = read('css/token-overrides/rijkshuisstijl.css')
+		expect(cn).toMatch(/--thematiq-login-submit-text-sized: 1;/)
+		expect(cn).not.toMatch(/--thematiq-login-submit-text-colored/)
+		expect(rk).toMatch(/--thematiq-login-submit-text-colored: 1;/)
+		expect(rk).toMatch(/--thematiq-login-submit-text-color: var\(--nldesign-color-primary\);/)
+	})
+})

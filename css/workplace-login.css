@@ -606,6 +606,23 @@ body#body-login .guest-box .thematiq-login-intro__title {
 	}
 }
 
+/* The submit button's words sit in their own span, which Nextcloud sets bold
+ * (from conduction-new and rijkshuisstijl). `--thematiq-login-submit-text-sized:
+ * 1` sets their size and weight from tokens; `--thematiq-login-submit-text-colored:
+ * 1` their colour. A set without a flag keeps what it has today. */
+@container style(--thematiq-login-submit-text-sized: 1) {
+	:root body#body-login .login-form button[type='submit'] .button-vue__text {
+		font-size: var(--thematiq-login-submit-text-size, 16px);
+		font-weight: var(--thematiq-login-submit-text-weight, 500);
+	}
+}
+
+@container style(--thematiq-login-submit-text-colored: 1) {
+	:root body#body-login .login-form button[type='submit'] .button-vue__text {
+		color: var(--thematiq-login-submit-text-color) !important;
+	}
+}
+
 /* The NL Design text rule paints every paragraph in the body text with id
  * strength; `--nldesign-color-on-surface` is the opt-out it reads first. */
 body#body-login .thematiq-login-intro__subtitle {
