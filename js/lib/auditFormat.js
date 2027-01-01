@@ -94,21 +94,27 @@
 			return entry.changed.join(', ')
 		}
 
-		// One overrides_written entry names forty tokens. Printed in full it
-		// made this cell taller than the rest of the row put together and,
-		// before the table layout was fixed, wider than the page. The count is
-		// the part a reader acts on — "did this write touch more than I
-		// expected" — and the names themselves are in the exported log, which
-		// is the artefact that gets filed.
+		return formatChangedOverflow(entry.changed)
+	}
+
+	/**
+	 * The first changed identities and how many more there are.
+	 *
+	 * One overrides_written entry names forty tokens. Printed in full it
+	 * made this cell taller than the rest of the row put together and,
+	 * before the table layout was fixed, wider than the page. The count is
+	 * the part a reader acts on — "did this write touch more than I
+	 * expected" — and the names themselves are in the exported log, which
+	 * is the artefact that gets filed.
+	 *
+	 * @param {Array<string>} changed The changed identities, more than are shown.
+	 * @return {string} The shown ones and the count of the rest.
+	 */
+	function formatChangedOverflow(changed) {
 		return (
-			entry.changed.slice(0, CHANGED_SHOWN).join(', ')
+			changed.slice(0, CHANGED_SHOWN).join(', ')
 			+ ' '
-			+ n(
-				'thematiq',
-				'+%n more',
-				'+%n more',
-				entry.changed.length - CHANGED_SHOWN,
-			)
+			+ n('thematiq', '+%n more', '+%n more', changed.length - CHANGED_SHOWN)
 		)
 	}
 
@@ -165,27 +171,47 @@
 			return value === true ? t('thematiq', 'On') : t('thematiq', 'Off')
 		}
 		if (typeof value === 'object') {
-			// An array the service counted. Deliberately "entries" and not
-			// "tokens": the same shape carries override maps, per-app
-			// exclusion lists and group→set mappings.
-			if (typeof value.count === 'number') {
-				return n('thematiq', '%n entry', '%n entries', value.count)
-			}
-			// A CSS payload: its length, and the digest that identifies
-			// which payload it was — the evidence half of the record.
-			if (typeof value.bytes === 'number') {
-				return (
-					formatAuditBytes(value.bytes)
-					+ (value.hash ? ' · ' + value.hash : '')
-				)
-			}
-			try {
-				return JSON.stringify(value)
-			} catch (e) {
-				return String(value)
-			}
+			return formatAuditObject(value)
 		}
 		return String(value)
+	}
+
+	/**
+	 * An object side of a change: a counted array, a CSS payload or any other object.
+	 *
+	 * @param {object} value The side.
+	 * @return {string} The side in words.
+	 */
+	function formatAuditObject(value) {
+		// An array the service counted. Deliberately "entries" and not
+		// "tokens": the same shape carries override maps, per-app
+		// exclusion lists and group→set mappings.
+		if (typeof value.count === 'number') {
+			return n('thematiq', '%n entry', '%n entries', value.count)
+		}
+		// A CSS payload: its length, and the digest that identifies
+		// which payload it was — the evidence half of the record.
+		if (typeof value.bytes === 'number') {
+			return (
+				formatAuditBytes(value.bytes)
+				+ (value.hash ? ' · ' + value.hash : '')
+			)
+		}
+		return stringifySafely(value)
+	}
+
+	/**
+	 * A value as JSON, or as its plain string when it cannot be stringified.
+	 *
+	 * @param {*} value The value.
+	 * @return {string} The text.
+	 */
+	function stringifySafely(value) {
+		try {
+			return JSON.stringify(value)
+		} catch (e) {
+			return String(value)
+		}
 	}
 
 	/**
@@ -203,14 +229,12 @@
 	}
 
 	/**
-	 * The option an option change names, as the settings page calls it; the
-	 * stored key when there is no name for it.
+	 * Option names, part 1.
 	 *
-	 * @param {string} key The app config key the entry stores.
-	 * @return {string} The option's name.
+	 * @return {object} The name per app config key.
 	 */
-	function formatAuditOption(key) {
-		var names = {
+	function themeOptionNames1() {
+		return {
 			core_theming_follows_set: t(
 				'thematiq',
 				'Keep the Nextcloud theme in line with the set',
@@ -220,10 +244,30 @@
 				'thematiq',
 				'Let the primary colour drive every component',
 			),
+		}
+	}
+
+	/**
+	 * Some names or actions, split out to stay small.
+	 *
+	 * @return {object} The entries.
+	 */
+	function themeOptionNames2() {
+		return {
 			confirm_save_stock: t(
 				'thematiq',
 				'Ask before saving while the stock Nextcloud theme is active',
 			),
+		}
+	}
+
+	/**
+	 * Some names or actions, split out to stay small.
+	 *
+	 * @return {object} The entries.
+	 */
+	function themeOptionNames2More() {
+		return {
 			confirm_save_theme: t(
 				'thematiq',
 				'Ask before saving while a token set is active',
@@ -232,7 +276,27 @@
 				'thematiq',
 				'Turn on the dark variant of the active token set',
 			),
+		}
+	}
+
+	/**
+	 * Option names, part 3.
+	 *
+	 * @return {object} The name per app config key.
+	 */
+	function themeOptionNames3() {
+		return {
 			marianne_enabled: t('thematiq', 'Marianne typeface'),
+		}
+	}
+
+	/**
+	 * Some names or actions, split out to stay small.
+	 *
+	 * @return {object} The entries.
+	 */
+	function layoutOptionNames1() {
+		return {
 			workplace_layout: t('thematiq', 'Workplace layout'),
 			brand_stripe: t('thematiq', 'Brand stripe under the top bar'),
 			brand_stripe_placement: t('thematiq', 'Where the brand stripe is drawn'),
@@ -240,11 +304,31 @@
 				'thematiq',
 				'Edge of the top bar the brand stripe runs along',
 			),
+		}
+	}
+
+	/**
+	 * Some names or actions, split out to stay small.
+	 *
+	 * @return {object} The entries.
+	 */
+	function layoutOptionNames1More() {
+		return {
 			navigation_width: t('thematiq', 'Navigation width in pixels'),
 			navigation_active_style: t('thematiq', 'Selected navigation entry'),
 			login_watermark: t('thematiq', 'Login watermark'),
 			header_style: t('thematiq', 'Top bar style'),
 			workplace_bar_logo: t('thematiq', 'Logo in the workplace top bar'),
+		}
+	}
+
+	/**
+	 * Option names, part 5.
+	 *
+	 * @return {object} The name per app config key.
+	 */
+	function layoutOptionNames2() {
+		return {
 			themed_contexts: t('thematiq', 'Pages in the house style'),
 			'menu.personalPolicy': t(
 				'thematiq',
@@ -252,6 +336,26 @@
 			),
 			'menu.defaults': t('thematiq', 'App menu defaults'),
 		}
+	}
+
+	/**
+	 * The option an option change names, as the settings page calls it; the
+	 * stored key when there is no name for it.
+	 *
+	 * @param {string} key The app config key the entry stores.
+	 * @return {string} The option's name.
+	 */
+	function formatAuditOption(key) {
+		var names = Object.assign(
+			{},
+			themeOptionNames1(),
+			themeOptionNames2(),
+			themeOptionNames2More(),
+			themeOptionNames3(),
+			layoutOptionNames1(),
+			layoutOptionNames1More(),
+			layoutOptionNames2(),
+		)
 		var name = names[String(key)]
 		return name !== undefined ? name : String(key)
 	}
@@ -275,29 +379,44 @@
 	}
 
 	/**
-	 * What an entry's action did, in words, and the family its pill is drawn in.
-	 * TqLog draws six families: a switch in primary, a scheduled switch in
-	 * teal, a group theme in amber, tokens in purple, added in green and
-	 * removed in red.
+	 * Some names or actions, split out to stay small.
 	 *
-	 * @spec openspec/specs/admin-settings/spec.md
-	 * @param {string} action The action as the log stores it.
-	 * @return {{label: string, kind: string}} The words and the family.
+	 * @return {object} The entries.
 	 */
-	function formatAuditAction(action) {
-		var actions = {
+	function auditActions1() {
+		return {
 			token_set_changed: [t('thematiq', 'Token set switched'), 'switch'],
 			scheduled_switch_applied: [
 				t('thematiq', 'Scheduled switch applied'),
 				'scheduled',
 			],
 			overrides_written: [t('thematiq', 'Tokens changed'), 'tokens'],
+		}
+	}
+
+	/**
+	 * Some names or actions, split out to stay small.
+	 *
+	 * @return {object} The entries.
+	 */
+	function auditActions1More() {
+		return {
 			overrides_imported: [t('thematiq', 'Tokens imported'), 'tokens'],
 			own_token_changed: [t('thematiq', 'Own token changed'), 'tokens'],
 			token_deprecation_changed: [
 				t('thematiq', 'Deprecated token changed'),
 				'tokens',
 			],
+		}
+	}
+
+	/**
+	 * The words and the pill family of some actions, part 2.
+	 *
+	 * @return {object} A label and a family per action.
+	 */
+	function auditActions2() {
+		return {
 			custom_set_uploaded: [t('thematiq', 'Custom token set added'), 'added'],
 			custom_set_deleted: [
 				t('thematiq', 'Custom token set deleted'),
@@ -308,18 +427,48 @@
 				'added',
 			],
 			group_theming_changed: [t('thematiq', 'Group theme changed'), 'group'],
+		}
+	}
+
+	/**
+	 * Some names or actions, split out to stay small.
+	 *
+	 * @return {object} The entries.
+	 */
+	function auditActions3() {
+		return {
 			app_exclusions_changed: [
 				t('thematiq', 'Theme per app changed'),
 				'switch',
 			],
 			custom_css_written: [t('thematiq', 'Custom CSS saved'), 'tokens'],
 			custom_css_rejected: [t('thematiq', 'Custom CSS refused'), 'removed'],
+		}
+	}
+
+	/**
+	 * Some names or actions, split out to stay small.
+	 *
+	 * @return {object} The entries.
+	 */
+	function auditActions3More() {
+		return {
 			config_imported: [t('thematiq', 'Configuration imported'), 'added'],
 			theming_sync_applied: [
 				t('thematiq', 'Nextcloud theme updated'),
 				'switch',
 			],
 			theming_sync_reset: [t('thematiq', 'Nextcloud theme reset'), 'removed'],
+		}
+	}
+
+	/**
+	 * The words and the pill family of some actions, part 4.
+	 *
+	 * @return {object} A label and a family per action.
+	 */
+	function auditActions4() {
+		return {
 			toggle_changed: [t('thematiq', 'Option changed'), 'neutral'],
 			version_restored: [t('thematiq', 'Version restored'), 'switch'],
 			preview_published: [t('thematiq', 'Preview published'), 'added'],
@@ -331,10 +480,61 @@
 			setup_completed: [t('thematiq', 'First-time setup completed'), 'switch'],
 			setup_skipped: [t('thematiq', 'First-time setup skipped'), 'neutral'],
 		}
+	}
+
+	/**
+	 * What an entry's action did, in words, and the family its pill is drawn in.
+	 * TqLog draws six families: a switch in primary, a scheduled switch in
+	 * teal, a group theme in amber, tokens in purple, added in green and
+	 * removed in red.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 * @param {string} action The action as the log stores it.
+	 * @return {{label: string, kind: string}} The words and the family.
+	 */
+	function formatAuditAction(action) {
+		var actions = Object.assign(
+			{},
+			auditActions1(),
+			auditActions1More(),
+			auditActions2(),
+			auditActions3(),
+			auditActions3More(),
+			auditActions4(),
+		)
 		var found = actions[String(action || '')]
 		return found !== undefined
 			? { label: found[0], kind: found[1] }
 			: { label: String(action || ''), kind: 'neutral' }
+	}
+
+	/**
+	 * The date of a moment, as day, short month and year.
+	 *
+	 * @param {Date} moment The moment.
+	 * @param {string} [locale] The language, as a BCP 47 tag.
+	 * @return {string} The date.
+	 */
+	function formatMomentDate(moment, locale) {
+		return moment.toLocaleDateString(locale || undefined, {
+			day: 'numeric',
+			month: 'short',
+			year: 'numeric',
+		})
+	}
+
+	/**
+	 * The time of day of a moment, as hours and minutes.
+	 *
+	 * @param {Date} moment The moment.
+	 * @param {string} [locale] The language, as a BCP 47 tag.
+	 * @return {string} The time.
+	 */
+	function formatMomentTime(moment, locale) {
+		return moment.toLocaleTimeString(locale || undefined, {
+			hour: '2-digit',
+			minute: '2-digit',
+		})
 	}
 
 	/**
@@ -351,15 +551,8 @@
 			return { date: String(ts || ''), time: '' }
 		}
 		return {
-			date: moment.toLocaleDateString(locale || undefined, {
-				day: 'numeric',
-				month: 'short',
-				year: 'numeric',
-			}),
-			time: moment.toLocaleTimeString(locale || undefined, {
-				hour: '2-digit',
-				minute: '2-digit',
-			}),
+			date: formatMomentDate(moment, locale),
+			time: formatMomentTime(moment, locale),
 		}
 	}
 
