@@ -1175,14 +1175,6 @@ html {
 	line-height: 30px !important;
 }
 
-:root
-	body#body-login
-	.guest-box.login-box[data-thematiq-sso]:not(#header)
-	> #alternative-logins
-	.button-vue__text {
-	font-weight: 700 !important;
-}
-
 :root body#body-login .login-form button[type='submit'] {
 	--thematiq-login-button-height: 48px;
 	--thematiq-login-button-radius: 0;

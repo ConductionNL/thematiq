@@ -83,6 +83,36 @@ describe('shared login card rules read tokens', () => {
 		expect(d['font-weight']).toBe(
 			'var(--thematiq-login-sso-font-weight, 600) !important',
 		)
+		expect(d.color).toMatch(
+			/^var\(\s*--thematiq-login-sso-text,\s*var\(--color-primary-element-text\)\s*\) !important$/,
+		)
+	})
+
+	it('the SSO button label follows the button tokens', () => {
+		const d = shared('> #alternative-logins .button-vue__text')
+		expect(d['font-weight']).toBe(
+			'var(--thematiq-login-sso-font-weight, 600) !important',
+		)
+		expect(d.color).toMatch(
+			/^var\(\s*--thematiq-login-sso-text,\s*var\(--color-primary-element-text\)\s*\) !important$/,
+		)
+	})
+
+	it('no set repeats the SSO label rule', () => {
+		for (const set of ['frankendesk', 'rijkshuisstijl']) {
+			const d = declsFor(
+				`css/token-overrides/${set}.css`,
+				(s) => s.endsWith('> #alternative-logins .button-vue__text'),
+			)
+			expect(d).toEqual({})
+		}
+		const f = declsFor(
+			'css/token-overrides/frankendesk.css',
+			(s) => s.endsWith('> #alternative-logins .button-vue'),
+		)
+		expect(f['--thematiq-login-sso-text']).toBe(
+			'var(--frankendesk-workplace-button-text)',
+		)
 	})
 })
 

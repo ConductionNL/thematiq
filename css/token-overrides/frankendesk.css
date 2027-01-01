@@ -544,11 +544,11 @@
 	--thematiq-login-sso-radius: 0;
 	--thematiq-login-sso-font-size: 15px;
 	--thematiq-login-sso-font-weight: 500;
+	--thematiq-login-sso-text: var(--frankendesk-workplace-button-text);
 
-	/* Brand: the button colours and the label flush with the icon. */
+	/* Brand: the button colour and the label flush with the icon. */
 	padding-inline: 0 !important;
 	background-color: var(--frankendesk-workplace-button) !important;
-	color: var(--frankendesk-workplace-button-text) !important;
 }
 
 :root
@@ -557,15 +557,6 @@
 	> #alternative-logins
 	.button-vue:hover {
 	background-color: var(--frankendesk-workplace-button-hover) !important;
-}
-
-:root
-	body#body-login
-	.guest-box.login-box[data-thematiq-sso]:not(#header)
-	> #alternative-logins
-	.button-vue__text {
-	color: var(--frankendesk-workplace-button-text) !important;
-	font-weight: 500 !important;
 }
 
 /* The SSO icon 10px before the button's words (board SignIn). */

@@ -638,7 +638,10 @@ body#body-login
 		var(--border-radius-element, 8px)
 	) !important;
 	background-color: var(--color-primary-element) !important;
-	color: var(--color-primary-element-text) !important;
+	color: var(
+		--thematiq-login-sso-text,
+		var(--color-primary-element-text)
+	) !important;
 	font-size: var(--thematiq-login-sso-font-size, 16px) !important;
 	font-weight: var(--thematiq-login-sso-font-weight, 600) !important;
 	text-decoration: none !important;
@@ -655,8 +658,11 @@ body#body-login
 	.guest-box.login-box[data-thematiq-sso]:not(#header)
 	> #alternative-logins
 	.button-vue__text {
-	color: var(--color-primary-element-text) !important;
-	font-weight: 600 !important;
+	color: var(
+		--thematiq-login-sso-text,
+		var(--color-primary-element-text)
+	) !important;
+	font-weight: var(--thematiq-login-sso-font-weight, 600) !important;
 }
 
 /* The helper line under the SSO button ("via Keycloak"): 13px muted text,
