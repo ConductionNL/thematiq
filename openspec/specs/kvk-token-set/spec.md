@@ -93,6 +93,7 @@ The kvk set MUST draw the portal footer's logo at 116x32 without the portal's na
 - THEN the footer's first row starts at x 114 with "Vraag over je inschrijving ..."
 
 #### Scenario: Another set (mijn KVK footer takes the board's brand column and)
+@e2e exclude the footer size is a custom-property fallback chain, no page of its own; covered by tests/vitest/kvkFooterLogoOtherSet.spec.js::gives the zuiddrecht footer logo its header logo's size (vitest)
 - GIVEN the zuiddrecht set
 - WHEN a resident opens the portal
 - THEN the footer logo has the header logo's size, as before

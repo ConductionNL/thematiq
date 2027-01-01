@@ -78,4 +78,35 @@ describe('ownComponentFrame', () => {
 			'#c00000',
 		)
 	})
+
+	// @spec openspec/specs/own-component-preview/spec.md#scenario-an-administrator-previews-a-card-they-are-building
+	it("draws a pasted card in the active set's primary colour and primary text colour", () => {
+		const html = '<div class="card"><h2>Afval</h2><p>Ophaaldagen</p></div>'
+		const css =
+			'.card { background: var(--nldesign-color-primary); color: var(--nldesign-color-primary-text); padding: 16px; }'
+		const names = frame.scanVars(html, css)
+		expect(names).toEqual([
+			'--nldesign-color-primary',
+			'--nldesign-color-primary-text',
+		])
+
+		const doc = frame.srcdoc(html, css, '')
+		expect(doc).toContain(html)
+		expect(doc).toContain(css)
+
+		const iframe = frame.createFrame(document, 'Your component: Afvalkaart')
+		document.body.appendChild(iframe)
+		const active = {
+			'--nldesign-color-primary': '#154273',
+			'--nldesign-color-primary-text': '#ffffff',
+		}
+		expect(frame.applyVars(iframe, names, (n) => active[n])).toBe(2)
+		const rootStyle = iframe.contentDocument.documentElement.style
+		expect(rootStyle.getPropertyValue('--nldesign-color-primary')).toBe(
+			'#154273',
+		)
+		expect(rootStyle.getPropertyValue('--nldesign-color-primary-text')).toBe(
+			'#ffffff',
+		)
+	})
 })

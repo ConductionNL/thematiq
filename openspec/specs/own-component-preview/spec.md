@@ -19,6 +19,7 @@ MUST keep working when this stage cannot build, as the playground's own spec req
 rest of the instrument.
 
 #### Scenario: An administrator previews a card they are building
+@e2e exclude the frame is a sandboxed iframe whose pixels no page test reads; covered by tests/vitest/playgroundOwnComponent.spec.js::draws a pasted card in the active set's primary colour and primary text colour (vitest)
 - GIVEN an administrator on Settings > Administration > Theming, in the component playground
 - WHEN the administrator opens "Your components" and pastes
   `<div class="card"><h2>Afval</h2><p>Ophaaldagen</p></div>` as HTML and
