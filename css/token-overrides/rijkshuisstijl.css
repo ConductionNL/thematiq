@@ -1128,8 +1128,6 @@ html {
 	margin: 0;
 	padding: 0;
 	color: var(--rijkshuisstijl-color-foreground-link) !important;
-	font-size: 20px !important;
-	font-weight: 400 !important;
 	line-height: 30px;
 }
 

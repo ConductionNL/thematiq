@@ -1676,6 +1676,17 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 		font-size: var(--thematiq-nav-settings-button-font-size) !important;
 		font-weight: 400 !important;
 	}
+
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		[data-testid='cn-nav-settings']
+		> :first-child
+		> .button-vue
+		:is(.button-vue__text, .button-vue__icon) {
+		font-size: var(--thematiq-nav-settings-button-font-size) !important;
+		font-weight: 400 !important;
+	}
 }
 
 /* `--thematiq-nav-settings-icon-fixed: 1` (1 Jan 2027, from baarn, frankendesk

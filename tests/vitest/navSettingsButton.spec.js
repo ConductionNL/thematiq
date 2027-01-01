@@ -98,6 +98,46 @@ describe('settings foldout button by tokens', () => {
 		})
 	}
 
+	for (const file of SHEETS) {
+		it(`${file} sizes the button's label and icon from the same token`, () => {
+			const rules = []
+			parse(file).walkRules((rule) => {
+				const sel = rule.selector.replace(/\s+/g, ' ')
+				if (
+					rule.parent.type === 'atrule'
+					&& rule.parent.params.includes(FLAG)
+					&& sel.endsWith(
+						'> .button-vue :is(.button-vue__text, .button-vue__icon)',
+					)
+				) {
+					rules.push(rule)
+				}
+			})
+			expect(rules).toHaveLength(1)
+			expect(decls(rules[0])).toEqual({
+				'font-size': ['var(--thematiq-nav-settings-button-font-size)', true],
+				'font-weight': ['400', true],
+			})
+		})
+	}
+
+	for (const [id] of Object.entries(OPTED_IN)) {
+		it(`${id} no longer sizes the button's label and icon itself`, () => {
+			parse(`css/token-overrides/${id}.css`).walkRules((rule) => {
+				const sel = rule.selector.replace(/\s+/g, ' ')
+				if (
+					/cn-nav-settings'\] > (div)?:first-child > \.button-vue :is\(\.button-vue__text, \.button-vue__icon\)$/.test(
+						sel,
+					)
+				) {
+					const d = decls(rule)
+					expect(d['font-size']).toBeUndefined()
+					expect(d['font-weight']).toBeUndefined()
+				}
+			})
+		})
+	}
+
 	for (const [id, want] of Object.entries(OPTED_IN)) {
 		it(`${id} opts in with tokens and keeps only the colour itself`, () => {
 			const set = parse(`css/token-overrides/${id}.css`)
