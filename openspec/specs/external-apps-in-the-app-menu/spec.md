@@ -17,6 +17,7 @@ The addresses an administrator gave on the admin page before Menu settings exist
 `menu.externalApps` once, keeping their menu keys.
 
 #### Scenario: An administrator adds two external apps
+@e2e tests/e2e/spec-coverage/apps-menu-ordered-list.spec.ts
 - GIVEN an administrator adds OpenProject at `https://op.example.org` and Forgejo at `https://code.example.org` for everyone
 - WHEN a person opens the apps menu with More unfolded
 - THEN both MUST be listed after the Nextcloud apps

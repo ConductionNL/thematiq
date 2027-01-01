@@ -203,12 +203,14 @@ Every failure path MUST degrade to the shipped file. A stale stock theme is a co
 no stock theme at all is a blank page.
 
 #### Scenario: The set follows the installed version
+@e2e tests/e2e/spec-coverage/nextcloud-stock-set.spec.ts
 - GIVEN an instance running a Nextcloud version whose stock values differ from `css/tokens/nextcloud.css`
 - WHEN the `nextcloud` token set is applied
 - THEN the `--nldesign-*` token values MUST be the ones the instance's own theme computes
 - AND the shipped file MUST NOT be loaded for that set
 
 #### Scenario: The set follows core theming
+@e2e tests/e2e/spec-coverage/nextcloud-stock-set.spec.ts
 - GIVEN an admin who has set a primary colour in Nextcloud's own theming settings
 - WHEN the `nextcloud` token set is applied
 - THEN the resolved tokens MUST carry that colour, because it is the colour the instance wears

@@ -49,6 +49,7 @@ consumers. This URL contract only holds while the nldesign app is enabled; consu
 MUST state that consumers need a fallback (or an app dependency) for instances without nldesign.
 
 #### Scenario: Icon resolves through the image-path API
+@e2e tests/e2e/spec-coverage/icon-assets-image-path.spec.ts
 - GIVEN the nldesign app is enabled
 - WHEN a page references the URL produced by `imagePath('nldesign', 'icons/rvo/home.svg')` (any
   existing pack key)

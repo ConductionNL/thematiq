@@ -1058,6 +1058,7 @@ a generated dark variant, a manifest entry in `token-sets.json` and a logo at
 organisation.
 
 #### Scenario: The set is listed and selectable
+@e2e tests/e2e/spec-coverage/example-gemeente-set.spec.ts
 - **GIVEN** the app installed from this change
 - **WHEN** an admin opens the token set dropdown
 - **THEN** "(EXAMPLE) Gemeente" MUST be listed beside the four example school sets
@@ -1100,6 +1101,7 @@ weights 400, 600 and 700 (latin subset, woff2) under the SIL Open Font License 1
 licence recorded in `REUSE.toml`. The family stack MUST end in a generic fallback.
 
 #### Scenario: The font loads from the app
+@e2e tests/e2e/spec-coverage/example-gemeente-set.spec.ts
 - **GIVEN** the `example-gemeente` set active
 - **WHEN** a page renders body text
 - **THEN** the computed font family MUST resolve to Source Sans 3 from the app's own `css/fonts/` files
@@ -1174,6 +1176,7 @@ label MUST be the button's accessible name (no `aria-label`). Without the proper
 unlabelled button with the `Quick add` label.
 
 #### Scenario: Unlabelled by default
+@e2e tests/e2e/spec-coverage/kvk-sidebar-and-headings.spec.ts
 - GIVEN no set property
 - WHEN the bar is drawn
 - THEN the button MUST have `aria-label` "Quick add" and no `.thematiq-quick-add__label`

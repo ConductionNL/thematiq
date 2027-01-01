@@ -630,6 +630,7 @@ The app MUST expose `GET /settings/tokenset-stylesheets/{tokenSetId}` (admin-onl
 - THEN `layers` MUST be `[]`, so a client switching to stock removes every Thematiq layer
 
 #### Scenario: Unknown set
+@e2e tests/e2e/spec-coverage/links-drawn-as-buttons.spec.ts
 - GIVEN an id `TokenSetService::isValidTokenSet()` rejects
 - WHEN the endpoint is called
 - THEN the response MUST be HTTP 404 and nothing MUST be computed for it
@@ -691,6 +692,7 @@ high-contrast system. A link in prose SHALL keep the link colour and the set's
 link decoration.
 
 #### Scenario: the Vandaag eerst card on Mijn werk
+@e2e tests/e2e/spec-coverage/links-drawn-as-buttons.spec.ts
 - GIVEN dossiq's Mijn werk card "Vandaag eerst" with the link actions "Open deze zaken", "Naar het werkbord", "Zaak openen" and the button "Termijn opschorten"
 - WHEN it renders under the Zuiddrecht set
 - THEN no action text is underlined
@@ -702,6 +704,7 @@ link decoration.
 A CnWeekStripWidget item (`a.cn-week-strip__item`) MUST NOT be painted by a forced link colour rule and MUST NOT be underlined, in any state; its frame marks it as a control.
 
 #### Scenario: DqMyWork Termijnen deze week
+@e2e tests/e2e/spec-coverage/links-drawn-as-buttons.spec.ts
 - GIVEN the case "Parkeervergunningen binnenstad" in Wednesday's column
 - THEN its title reads in the body ink, not underlined
 
@@ -739,6 +742,7 @@ button items of the same menu. A link in prose SHALL keep the link colour and
 the set's link decoration.
 
 #### Scenario: the case page Acties menu
+@e2e tests/e2e/spec-coverage/links-drawn-as-buttons.spec.ts
 - GIVEN dossiq's case page "Acties" menu with button items and the link items "Een bug melden" and "Documentatie"
 - WHEN it opens under the Zuiddrecht set
 - THEN every item, button or link, reads in the main text colour

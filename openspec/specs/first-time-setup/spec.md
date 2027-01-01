@@ -18,6 +18,7 @@ that one is closed.
 Board: TqSetupWelcome.
 
 #### Scenario: The administrator meets the wizard on the dashboard
+@e2e tests/e2e/spec-coverage/first-time-setup.spec.ts
 - GIVEN thematiq was just enabled on an instance with no thematiq configuration
 - WHEN an administrator opens the dashboard
 - THEN the welcome screen MUST open over the dashboard with the title "Welcome to Thematiq" and "Set up Thematiq, step 1 of 6"
@@ -180,6 +181,7 @@ English and Dutch.
 Board: TqSetupWelcome.
 
 #### Scenario: The welcome offers three ways on
+@e2e tests/e2e/spec-coverage/first-time-setup.spec.ts
 - GIVEN the welcome screen is open
 - THEN it MUST offer "Skip, keep Nextcloud as it is", Later and Start
 
@@ -202,12 +204,14 @@ house style step.
 Boards: TqSetupHouseStyle, TqSetupHouseStyleLicence.
 
 #### Scenario: An open set is applied
+@e2e tests/e2e/spec-coverage/first-time-setup.spec.ts
 - GIVEN the house style step is open
 - WHEN the administrator chooses an open-licensed set and walks on to Apply
 - THEN that set MUST be the active token set
 - AND the audit log MUST hold a token set change by that administrator
 
 #### Scenario: A restricted set needs the statement
+@e2e tests/e2e/spec-coverage/first-time-setup.spec.ts
 - GIVEN the house style step is open and `amsterdam` is restricted and not confirmed
 - WHEN the administrator chooses `amsterdam`
 - THEN "This house style belongs to Gemeente Amsterdam", the source package and the licence text MUST show
@@ -276,6 +280,7 @@ at least 4.5:1 on it in the light and the dark theme.
 Board: TqSetupLoginPage.
 
 #### Scenario: The slogan is hidden on the login page
+@e2e tests/e2e/spec-coverage/first-time-setup.spec.ts
 - GIVEN the login page step is open
 - WHEN the administrator keeps Follow the house style, ticks "Hide the Nextcloud slogan" and Apply is pressed
 - THEN an anonymous visitor of the login page MUST NOT see the slogan
@@ -314,12 +319,14 @@ Board: TqSetupAppMenu, without its Style row (Ruben, 27 November 2026).
 - AND it MUST NOT offer Workplace or Classic
 
 #### Scenario: The menu defaults reach everyone
+@e2e tests/e2e/spec-coverage/first-time-setup.spec.ts
 - GIVEN the apps menu step is open
 - WHEN the administrator keeps the switch on, sets 3 columns and presses Apply
 - THEN the administrator's `menu.style` default MUST be workplace
 - AND a user who is not an administrator MUST see the workplace apps menu with 3 columns
 
 #### Scenario: Turning the menu on brings the workplace top bar
+@e2e tests/e2e/spec-coverage/first-time-setup.spec.ts
 - GIVEN the administrator chose a house style that does not draw the workplace top bar
 - WHEN they keep "Use the Thematiq apps menu" on and press Apply
 - THEN `workplace_layout` MUST be light and `header_style` MUST be workplace
@@ -357,12 +364,14 @@ Board: TqSetupDone.
 - THEN the done step MUST say "Nextcloud keeps its own theme" and not "Nextcloud theme updated"
 
 #### Scenario: Start the walkthrough
+@e2e tests/e2e/spec-coverage/first-time-setup.spec.ts
 - GIVEN the done step with the apps menu on
 - WHEN the administrator presses "Start the apps menu walkthrough"
 - THEN the page MUST reload without the wizard
 - AND the apps menu MUST open and the walkthrough MUST start at "Open the apps menu"
 
 #### Scenario: Close ends setup
+@e2e tests/e2e/spec-coverage/first-time-setup.spec.ts
 - GIVEN the done step is open
 - WHEN the administrator presses Close
 - THEN on the next page no wizard MUST open
@@ -388,6 +397,7 @@ source Set up again MUST be disabled with the note who manages the house style.
 Board: TqSetupAgain.
 
 #### Scenario: Set up again after finishing
+@e2e tests/e2e/spec-coverage/first-time-setup.spec.ts
 - GIVEN setup was completed with `zuiddrecht`
 - WHEN the administrator presses "Set up again" on the version card
 - THEN the wizard MUST open at the welcome step, and the house style step MUST have `zuiddrecht` chosen
@@ -431,6 +441,7 @@ house style, and the route MUST answer 423.
 Board: TqTheming (Active token set card), not drawn yet (Ruben, 27 November 2026).
 
 #### Scenario: Turning the switch on brings the set to Nextcloud
+@e2e tests/e2e/spec-coverage/first-time-setup.spec.ts
 - GIVEN the active set has a primary colour, a logo and a favicon in its theming metadata
 - AND `core_theming_follows_set` is `0`
 - WHEN an administrator turns on "Keep the Nextcloud theme in line with the set" on the Theming settings page
@@ -439,6 +450,7 @@ Board: TqTheming (Active token set card), not drawn yet (Ruben, 27 November 2026
 - AND the audit log MUST hold the change by that administrator
 
 #### Scenario: A change of set follows without the dialog
+@e2e tests/e2e/spec-coverage/first-time-setup.spec.ts
 - GIVEN the switch is on
 - WHEN the administrator chooses another set with theming metadata on the settings page
 - THEN no theming sync dialog MUST open
@@ -452,6 +464,7 @@ Board: TqTheming (Active token set card), not drawn yet (Ruben, 27 November 2026
 - AND the theming sync dialog MUST ask before Nextcloud's theme changes
 
 #### Scenario: The wizard's choice shows on the settings page
+@e2e tests/e2e/spec-coverage/first-time-setup.spec.ts
 - GIVEN the administrator kept "Keep the Nextcloud theme in line with the set" on in the wizard and pressed Apply
 - WHEN they open the Theming settings page
 - THEN the switch MUST be on

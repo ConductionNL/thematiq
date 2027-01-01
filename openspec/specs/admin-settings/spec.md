@@ -86,6 +86,7 @@ The settings panel MUST provide a searchable dropdown for selecting the active d
 - AND if the selected token set has theming metadata, the theming sync dialog MUST be triggered
 
 #### Scenario: Token set with stock Nextcloud design system
+@e2e tests/e2e/spec-coverage/admin-settings-panel.spec.ts
 - GIVEN the admin selects the "Nextcloud" token set (design_system: "none")
 - WHEN the selection is saved
 - THEN no nldesign design system stylesheets MUST be loaded
@@ -114,6 +115,7 @@ The settings panel MUST include a preview box that shows the visual effect of th
 - AND the preview MUST be contained in a `.nldesign-preview-box` element
 
 #### Scenario: Preview updates on token set change
+@e2e tests/e2e/spec-coverage/admin-settings-panel.spec.ts
 - GIVEN the admin selects a different token set from the dropdown
 - WHEN the JavaScript handles the change event
 - THEN the preview box MUST update its colors to reflect the newly selected token set
@@ -146,6 +148,7 @@ The settings panel MUST include a checkbox to toggle the hide slogan feature.
 - AND the checkbox MUST have `class="checkbox"` for Nextcloud styling
 
 #### Scenario: Checkbox reflects disabled state
+@e2e tests/e2e/spec-coverage/admin-settings-head-and-links.spec.ts
 - GIVEN the hide slogan setting is disabled (value `'0'` in IConfig)
 - WHEN the settings panel loads
 - THEN the `#nldesign-hide-slogan` checkbox MUST NOT be checked
@@ -216,6 +219,7 @@ The settings panel MUST include external links to relevant documentation with pr
 - AND the link text MUST read "Learn more about NL Design System" (localized) with an arrow indicator
 
 #### Scenario: Links open in new tab without security risk
+@e2e tests/e2e/spec-coverage/admin-settings-external-links.spec.ts
 - GIVEN the admin clicks any external link in the settings panel
 - WHEN the link opens
 - THEN `rel="noopener noreferrer"` MUST prevent the opened page from accessing `window.opener`
@@ -283,11 +287,13 @@ The admin settings MUST be implemented using vanilla PHP templates and vanilla J
 All settings endpoints and the settings panel MUST be restricted to administrators.
 
 #### Scenario: Settings panel restricted to admin
+@e2e tests/e2e/spec-coverage/admin-settings-panel.spec.ts
 - GIVEN a non-admin user navigates to the admin settings area
 - WHEN Nextcloud checks the `ISettings` implementation
 - THEN the NL Design settings panel MUST NOT be visible to non-admin users
 
 #### Scenario: API endpoints restricted to admin via annotation
+@e2e tests/e2e/spec-coverage/admin-settings-restricted.spec.ts
 - GIVEN the `@AuthorizedAdminSetting(settings=OCA\Thematiq\Settings\Admin)` annotation on all controller methods
 - WHEN a non-admin user calls any `/settings/*` endpoint
 - THEN the request MUST be rejected with an appropriate error response
@@ -311,12 +317,14 @@ The settings panel MUST include a mount point for the token editor that allows c
 - AND the JavaScript MUST populate this element with the token editor UI on page load
 
 #### Scenario: Token editor loads override data from API
+@e2e tests/e2e/spec-coverage/admin-settings-panel.spec.ts
 - GIVEN the settings panel loads and JavaScript initializes
 - WHEN the token editor mounts
 - THEN it MUST call `GET /apps/nldesign/settings/overrides` to fetch the registry, tabs, and current overrides
 - AND it MUST render a tabbed interface for browsing tokens by category
 
 #### Scenario: Token editor saves changes via API
+@e2e tests/e2e/spec-coverage/admin-settings-panel.spec.ts
 - GIVEN the admin modifies a token value in the editor
 - WHEN the save action is triggered
 - THEN it MUST call `POST /apps/nldesign/settings/overrides` with the updated overrides map
@@ -400,12 +408,14 @@ All user-visible text in the settings panel MUST be localizable via Nextcloud's 
 - AND this includes: section title, button labels, checkbox labels, hint text, link text, and loading text
 
 #### Scenario: Dutch translation available
+@e2e tests/e2e/spec-coverage/admin-settings-languages.spec.ts
 - GIVEN the admin has Nextcloud set to Dutch language
 - WHEN the settings panel loads
 - THEN all localizable strings MUST display in Dutch if translations are provided
 - AND the app MUST include Dutch (nl) as a supported locale
 
 #### Scenario: English fallback
+@e2e tests/e2e/spec-coverage/admin-settings-languages.spec.ts
 - GIVEN the admin has a language set for which no translation exists
 - WHEN the settings panel loads
 - THEN all strings MUST fall back to English (the source strings)
@@ -422,6 +432,7 @@ strings.
 
 #### Scenario: Recent entries are shown after a change
 
+@e2e tests/e2e/spec-coverage/admin-audit-and-downloads.spec.ts
 - GIVEN the admin has just changed the token set
 - WHEN the settings panel reloads
 - THEN the audit table's top row MUST show the `token_set_changed` entry with the admin's uid,
@@ -429,12 +440,14 @@ strings.
 
 #### Scenario: Empty state
 
+@e2e tests/e2e/spec-coverage/admin-audit-and-downloads.spec.ts
 - GIVEN no audit entries exist yet
 - WHEN the panel loads
 - THEN the block MUST show a localized empty-state message instead of an empty table
 
 #### Scenario: Entry content is escaped
 
+@e2e tests/e2e/spec-coverage/admin-audit-and-downloads.spec.ts
 - GIVEN an audit entry whose details contain markup-like characters (e.g. a custom set named
   `<img src=x>`)
 - WHEN the table renders
@@ -497,6 +510,7 @@ core branding follow the instance default set, not the group set. Rendering an e
 
 #### Scenario: Reordering works with the keyboard alone
 
+@e2e tests/e2e/spec-coverage/admin-group-theming-panel.spec.ts
 - GIVEN focus is on a row's move-up button
 - WHEN the admin activates it with Enter or Space
 - THEN the row MUST swap with its predecessor
@@ -504,6 +518,7 @@ core branding follow the instance default set, not the group set. Rendering an e
 
 #### Scenario: Empty state and limitation hint are shown
 
+@e2e tests/e2e/spec-coverage/admin-group-theming-panel.spec.ts
 - GIVEN no group mappings are configured
 - WHEN the section renders
 - THEN it MUST show the localized empty state
@@ -564,6 +579,7 @@ path and covers the complete configuration, unlike the overrides-only download.
 
 #### Scenario: Download configuration button
 
+@e2e tests/e2e/spec-coverage/admin-audit-and-downloads.spec.ts
 - GIVEN the settings panel is loaded
 - WHEN the admin activates "Download configuration"
 - THEN the browser MUST download `nldesign-config.json` containing the full bundle
@@ -611,6 +627,7 @@ restore the complete list, so an admin who knows the variable's name is never fo
 a component to set it.
 
 #### Scenario: The token editor still saves
+@e2e tests/e2e/spec-coverage/admin-settings-panel.spec.ts
 - GIVEN an edit made in the settings section's token editor
 - WHEN the admin saves
 - THEN it MUST be written through the overrides endpoint exactly as before this change
@@ -666,12 +683,14 @@ demo data (names, counts, dates) MAY differ.
 - THEN General MUST be selected and the version card shown first
 
 #### Scenario: Every tab draws the same head
+@e2e tests/e2e/spec-coverage/admin-settings-head-and-links.spec.ts
 - GIVEN an administrator on `/settings/admin/theming`
 - WHEN they switch from General to Lettering and dark variant, Changes and Name, colour and logo
 - THEN the head MUST show each tab's label as its title, the breadcrumb and the scope line
 - AND the tab strip MUST stay at the same height
 
 #### Scenario: No link empties the page
+@e2e tests/e2e/spec-coverage/admin-settings-links.spec.ts
 - GIVEN an administrator on a panel of `/settings/admin/theming`
 - WHEN they follow "Themes and appearance" or "Token sets" in the breadcrumb, or a link to a bare `#`
 - THEN General MUST be selected and shown
@@ -773,18 +792,21 @@ reference table, whose rows are the same on every server, MUST get none either: 
 marker's "What the marker looks like" table (TqEnvironmentMarker) carries plain headers.
 
 #### Scenario: Sorting the switches by token set
+@e2e tests/e2e/spec-coverage/admin-group-theming-panel.spec.ts
 - GIVEN an administrator on the Scheduled switches panel with two switches listed
 - WHEN they press the "Token set" header
 - THEN the rows MUST be ordered by token set, A to Z
 - AND the header MUST carry `aria-sort="ascending"`
 
 #### Scenario: Filtering the log by action
+@e2e tests/e2e/spec-coverage/admin-settings-head-and-links.spec.ts
 - GIVEN an administrator on the Log panel
 - WHEN they press "Filter by Action", tick one action and press Apply
 - THEN only the rows with that action MUST stay visible
 - AND the filter button's name MUST be "Filter by Action (active)"
 
 #### Scenario: The environment marker's reference table has plain headers
+@e2e tests/e2e/spec-coverage/admin-group-theming-panel.spec.ts
 - GIVEN an administrator on the Environment marker panel
 - WHEN they look at the "What the marker looks like" table
 - THEN its headers MUST carry no sort button and no filter button
@@ -806,6 +828,7 @@ options on the overview card MUST keep saving at once.
 Boards: TqLayout.
 
 #### Scenario: A choice waits in the preview
+@e2e tests/e2e/spec-coverage/admin-settings-panel.spec.ts
 - GIVEN an administrator on Layout and options
 - WHEN they switch "Create row in the apps menu" off
 - THEN no save request MUST be sent
@@ -813,6 +836,7 @@ Boards: TqLayout.
 - AND Save in the header MUST be enabled
 
 #### Scenario: Save puts the waiting choices live
+@e2e tests/e2e/spec-coverage/quick-actions-toggles.spec.ts
 - GIVEN an administrator on Layout and options with one waiting choice
 - WHEN they press Save in the header
 - THEN the choice MUST be saved for everyone
@@ -895,6 +919,7 @@ changed, and show each token's value and reset button without the source column 
 - AND the token's light value MUST stay as it was
 
 #### Scenario: The locked base tokens say why, above the rows
+@e2e tests/e2e/spec-coverage/admin-settings-base-token-note.spec.ts
 - GIVEN an administrator on Components and tokens
 - WHEN the token list renders
 - THEN a note above the first row MUST say that Nextcloud's base tokens are locked and why
@@ -907,6 +932,7 @@ changed, and show each token's value and reset button without the source column 
 - AND Animation fast, Animation slow and Animation easing MUST be editable
 
 #### Scenario: The component groups are a tablist
+@e2e tests/e2e/spec-coverage/admin-settings-head-and-links.spec.ts
 - GIVEN an administrator on Components and tokens with the focus on the Content group
 - WHEN they press the right arrow key
 - THEN the next group MUST open and take the focus

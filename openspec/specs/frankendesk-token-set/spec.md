@@ -57,6 +57,7 @@ from `lasuite`, and the parent's tokens come first in the cascade.
 
 #### Scenario: Selecting frankendesk loads the lasuite bundle and one token file
 
+@e2e tests/e2e/spec-coverage/frankendesk-token-set.spec.ts
 - GIVEN an administrator has applied the `frankendesk` token set
 - WHEN an authenticated page renders
 - THEN the Thematiq stylesheets MUST include, in this order, every `lasuite` bundle stylesheet,
@@ -123,6 +124,7 @@ scopes, in an inline layer emitted after the dark file. A set ships a dark logo 
 
 #### Scenario: The header shows the dark mark in dark mode
 
+@e2e tests/e2e/spec-coverage/frankendesk-token-set.spec.ts
 - GIVEN `frankendesk` is the active token set
 - WHEN the page is in dark mode, by OS preference or by an explicit dark theme
 - THEN the computed `background-image` of `#header .logo` MUST end in
@@ -278,6 +280,7 @@ With the `frankendesk` set active, the apps menu MUST show one section headed "A
 - THEN the first group MUST be titled "Apps" and start with launchpad as "Vandaag", `hintPlace` MUST be "title", `externalTitle` "Systemen van het bureau", `externalOpen` true and `settingsLabel` "Appmenu instellen"
 
 #### Scenario: Other sets keep their menu
+@e2e tests/e2e/spec-coverage/frankendesk-apps-menu-cards.spec.ts
 - GIVEN any set other than `frankendesk`
 - WHEN the menu is resolved
 - THEN it MUST be the same as before
@@ -290,6 +293,7 @@ light violet under a violet edge with a white icon ground. The external systems 
 The rules MUST be in `css/token-overrides/frankendesk.css` and the glyphs in the set's `app_menu.app_icons`.
 
 #### Scenario: Apps are cards
+@e2e tests/e2e/spec-coverage/frankendesk-apps-menu-cards.spec.ts
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the app tile rules are read
 - THEN a tile MUST be a column with 14px 10px 12px padding, a 1px line, square corners and a 44px icon ground
@@ -301,6 +305,7 @@ The rules MUST be in `css/token-overrides/frankendesk.css` and the glyphs in the
 - THEN every app id MUST have an `app_icons` entry with stroke 1.6
 
 #### Scenario: The bell glyph is in the text colour
+@e2e tests/e2e/spec-coverage/frankendesk-workplace-chrome.spec.ts
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the bell icon rule is read
 - THEN its colour MUST be the set's text token
@@ -355,6 +360,7 @@ show; the index page's primary header button MUST be 40px with square corners an
 - THEN the views MUST be 36px, the chosen one in the link blue on the soft active fill, the create button 40px with square corners
 
 #### Scenario: Other sets keep the board look's chips
+@e2e tests/e2e/spec-coverage/frankendesk-other-sets-board-looks.spec.ts
 - GIVEN any set other than `frankendesk`
 - WHEN a list page loads
 - THEN its chips MUST look as before
@@ -444,11 +450,13 @@ a group caption MUST be 12px bold (700) capitals tracked 0.04em, in `--frankende
 `css/token-overrides/frankendesk.css`.
 
 #### Scenario: An entry follows the board
+@e2e tests/e2e/spec-coverage/frankendesk-navigation-rows.spec.ts
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the navigation entry rules are read
 - THEN the link MUST be 40px high, padded 12px at its inline start, 15px, with a 12px gap and a 20px icon
 
 #### Scenario: A caption follows the board
+@e2e tests/e2e/spec-coverage/frankendesk-navigation-rows.spec.ts
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the caption rule is read
 - THEN it MUST be 12px, weight 700, uppercase with 0.04em letter spacing, in `--frankendesk-workplace-subtle`
@@ -469,6 +477,7 @@ published PNG next to the vectors, and `img/illustrations/SOURCE.md`, `REUSE.tom
 and the docs MUST credit it as "Illustration: MijnBureau (Ministerie van BZK), EUPL-1.2".
 
 #### Scenario: The set switches the watermark on and names the picture
+@e2e tests/e2e/spec-coverage/frankendesk-brand-and-ground.spec.ts
 - GIVEN `token-sets.json` and `css/token-overrides/frankendesk.css`
 - WHEN the `frankendesk` layout block and the override's custom properties are read
 - THEN `page_watermark` MUST be `"1"` and the light and dark scopes MUST name the two tone variants
@@ -495,6 +504,7 @@ With the `frankendesk` set active, the initials chip in a board-look table that 
 - THEN its initials MUST be 11px, weight 700, in the link blue on the soft blue
 
 #### Scenario: Other sets keep the board look chip
+@e2e tests/e2e/spec-coverage/frankendesk-other-sets-board-looks.spec.ts
 - GIVEN any set other than `frankendesk`
 - WHEN a list with people loads
 - THEN the chip MUST look as before
@@ -511,6 +521,7 @@ button. The rules MUST be in `css/token-overrides/frankendesk.css`.
 - THEN its selector MUST follow `.app-navigation__list` and MUST NOT follow `.app-navigation__body`
 
 #### Scenario: Button, rows and captions are inset as the board
+@e2e tests/e2e/spec-coverage/frankendesk-navigation-insets.spec.ts
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the inset rules are read
 - THEN the create button wrapper MUST pad 20px 14px 14px, the lists 8px 14px with no gap, and a caption name 10px inline-start
@@ -617,6 +628,7 @@ be `--frankendesk-card-title-size` (17px), and a list card's body MUST be inset 
 - THEN it MUST set `margin-inline: 20px`, `padding-inline: 0` and a 1px top rule in the hover grey
 
 #### Scenario: Other sets keep their widget cards
+@e2e tests/e2e/spec-coverage/frankendesk-other-sets-board-looks.spec.ts
 - GIVEN any set other than `frankendesk`
 - WHEN a dashboard loads
 - THEN its widget cards MUST look as before
@@ -695,6 +707,7 @@ With the `frankendesk` set active, the user's name MUST be in `--frankendesk-wor
 700, the apps menu's "Apps" title and section headings 700, and an external entry's name in the ink.
 
 #### Scenario: The chip and the titles
+@e2e tests/e2e/spec-coverage/frankendesk-apps-menu-cards.spec.ts
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the user chip, title and external label rules are read
 - THEN they MUST carry those values
@@ -1014,6 +1027,7 @@ on `.header-end`, the divider before the person 10px after the control before it
 the chip's chevron in the subtle grey.
 
 #### Scenario: The search field reaches its board width
+@e2e tests/e2e/spec-coverage/frankendesk-top-bar.spec.ts
 - GIVEN the frankendesk set at 1440px, five named pins, the bell and the user chip of board Header
 - WHEN the top bar is drawn
 - THEN the user chip ends 20px from the window's right edge

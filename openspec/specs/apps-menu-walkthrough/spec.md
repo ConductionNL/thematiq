@@ -72,6 +72,7 @@ Board: TqMenuTour.
 - THEN the tour MUST start at the open step with the menu open
 
 #### Scenario: A person who finished the tour does not get it again
+@e2e tests/e2e/spec-coverage/apps-menu-walkthrough.spec.ts
 - GIVEN a person who finished the tour at the installed version
 - WHEN they open the apps menu
 - THEN no tour MUST start and the tour's script MUST NOT be loaded
@@ -94,12 +95,14 @@ MUST close the tour first and leave the menu open; a second Escape closes the me
 Boards: TqMenuTourMore, TqMenuTourReorder, TqMenuTourPin.
 
 #### Scenario: Reordering works on the reorder step
+@e2e tests/e2e/spec-coverage/apps-menu-walkthrough.spec.ts
 - GIVEN the tour on the reorder step and focus on the app at place 2
 - WHEN Alt and Arrow up is pressed
 - THEN that app MUST be at place 1 and the tour MUST still show the reorder step
 - AND after a reload the app MUST still be at place 1
 
 #### Scenario: Pinning and unpinning work on the pin step
+@e2e tests/e2e/spec-coverage/apps-menu-walkthrough.spec.ts
 - GIVEN the tour on the pin step and focus on an app that is not pinned
 - WHEN Alt+P is pressed
 - THEN the app MUST be pinned in the top bar
@@ -107,6 +110,7 @@ Boards: TqMenuTourMore, TqMenuTourReorder, TqMenuTourPin.
 - THEN the app MUST no longer be pinned
 
 #### Scenario: More apps unfolds on the more step and an app moves across the line
+@e2e tests/e2e/spec-coverage/apps-menu-walkthrough.spec.ts
 - GIVEN the tour on the more step
 - WHEN More apps is pressed
 - THEN the folded apps MUST show and the toggle MUST read "Fewer apps"
@@ -137,6 +141,7 @@ answer 404 and store nothing.
 Board: TqMenuTourSettings.
 
 #### Scenario: Closing is remembered on the server
+@e2e tests/e2e/spec-coverage/apps-menu-walkthrough.spec.ts
 - GIVEN a person who closes the tour on its first step
 - WHEN they sign in again in a new browser context and open the apps menu
 - THEN no tour MUST start
@@ -212,6 +217,7 @@ card's text MUST meet WCAG AA contrast in every token set.
 Board: TqMenuTour.
 
 #### Scenario: A step change is announced
+@e2e tests/e2e/spec-coverage/apps-menu-walkthrough.spec.ts
 - GIVEN the tour on the open step
 - WHEN Next is pressed with the keyboard
 - THEN the live region MUST say "Step 2 of 7: Your apps in a row"

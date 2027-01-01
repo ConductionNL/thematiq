@@ -277,6 +277,7 @@ generated file exists. A missing file MUST simply not load (no error).
 
 #### Scenario: Dark stylesheet loads in order
 
+@e2e tests/e2e/spec-coverage/dark-mode-scope.spec.ts
 - GIVEN the active set is `amsterdam` with `dark_variants` enabled and a generated dark file
 - WHEN `injectThemeCSS()` runs
 - THEN `tokens/dark/amsterdam` MUST be added directly after `tokens/amsterdam`
@@ -336,6 +337,7 @@ already established (user choice or OS preference).
 
 #### Scenario: OS switch flips theme live without app involvement
 
+@e2e tests/e2e/spec-coverage/dark-mode-scope.spec.ts
 - GIVEN a user on the auto theme with the app's dark variant loaded
 - WHEN the OS toggles from light to dark
 - THEN the rendered palette MUST switch via the CSS media query alone
@@ -363,12 +365,14 @@ declaration in both dark scopes: the administrator's dark value, or the derived 
 follows a dark system setting and a user who chose the dark theme MUST see the same colour.
 
 #### Scenario: Both kinds of dark user see the same override
+@e2e tests/e2e/spec-coverage/dark-mode-overrides.spec.ts
 - GIVEN the administrator saved "Primary color" `#154273` with dark value `#8fb8e6`
 - WHEN one user on "System default" with a dark operating system loads Files
 - AND another user who chose the dark theme loads Files
 - THEN both MUST see `#8fb8e6` as the primary colour
 
 #### Scenario: A light theme user is not affected by dark values
+@e2e tests/e2e/spec-coverage/dark-mode-overrides.spec.ts
 - GIVEN the same overrides
 - WHEN a user who chose the light theme loads Files on a dark operating system
 - THEN the user MUST see `#154273`
@@ -428,6 +432,7 @@ unchanged on a dark surface.
 
 #### Scenario: The active-row wash remains visible in dark mode
 
+@e2e tests/e2e/spec-coverage/dark-mode-shell.spec.ts
 
 - **GIVEN** the active navigation row is marked by a translucent wash
 - **WHEN** the interface renders in dark mode
