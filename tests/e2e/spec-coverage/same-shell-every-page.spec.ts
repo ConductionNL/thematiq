@@ -79,6 +79,7 @@ test.describe('the same shell on every page', () => {
 	test.describe.configure({ mode: 'serial' })
 
 	// @e2e workplace-layout::files-has-the-boards-navigation
+	// @e2e zuiddrecht-token-set::the-case-apps-navigation-in-zuiddrecht
 	test("@e2e Files has the boards' navigation", async ({ page, browser }) => {
 		await withThemeState(browser, { tokenSet: 'zuiddrecht' }, async () => {
 			await page.setViewportSize({ width: 1440, height: 900 })
