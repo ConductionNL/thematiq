@@ -74,6 +74,11 @@
 	--thematiq-board-detail-side-fixed: 1;
 	--thematiq-widget-card-flat: 1;
 	--thematiq-widget-card-square: 1;
+	/* The create button: 48px, square (the shared --thematiq-nav-new-sized rule
+	   in the nldesign element overrides). */
+	--thematiq-nav-new-sized: 1;
+	--thematiq-nav-new-height: 48px;
+	--thematiq-nav-new-radius: 0;
 	--thematiq-widget-body-padded: 1;
 	--thematiq-page-title-bold: 1;
 	--thematiq-detail-header-card: 1;
@@ -959,9 +964,6 @@ html {
 	--nldesign-color-on-surface: var(--nldesign-color-primary-text);
 
 	width: 100% !important;
-	height: 48px !important;
-	min-height: 48px !important;
-	border-radius: 0 !important;
 	background-color: var(--nldesign-color-primary) !important;
 	color: var(--nldesign-color-primary-text) !important;
 	font-size: 20px !important;

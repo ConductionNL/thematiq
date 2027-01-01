@@ -25,6 +25,9 @@
  * workplace-layout.css, so La Frankendesk and Rijkshuisstijl lose their own
  * `gap: 0 !important` rule (override sheets are not counted here).
  *
+ * Raised again on 1 Jan 2027 to 13,855 gzipped (thematiq#3742): the create
+ * menu in header-workplace.css reads --thematiq-quick-add-menu-radius first,
+ * so kvk and zuidwaard lose their own 8px corner rule.
  * Raised on 31 Dec 2026 to 13,850 gzipped (thematiq#3742): the person's name
  * and role in the painted bar are shared rules in component-scopes.css and the
  * role's size is the --thematiq-user-chip-role-size token in
@@ -46,7 +49,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const RAW_CAP = 76547
-const GZIP_CAP = 13850
+const GZIP_CAP = 13855
 
 /**
  * The CSS a page is served, as it is measured: without comments and the line a comment stood on.
