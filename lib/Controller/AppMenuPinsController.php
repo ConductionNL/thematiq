@@ -90,10 +90,24 @@ class AppMenuPinsController extends Controller {
 			return $this->saveAdditive(uid: $uid, pins: $pins);
 		}
 
+		return $this->saveFree(uid: $uid, pins: $pins);
+	}//end save()
+
+	/**
+	 * Save the pins of a person who is free to pin, and make the bar in OpenProject the same.
+	 *
+	 * @param string $uid The person.
+	 * @param array<int, string> $pins The pins sent.
+	 *
+	 * @return JSONResponse `{pins}`: what OpenProject sent back, or else what was stored.
+	 *
+	 * @spec openspec/specs/apps-menu-pins/spec.md#requirement-the-pins-and-the-bar-in-openproject-are-the-same
+	 */
+	private function saveFree(string $uid, array $pins): JSONResponse {
 		$stored = $this->pins->save(userId: $uid, keys: $pins, known: $this->keys->known(userId: $uid));
 
 		return new JSONResponse(['pins' => ($this->shared?->syncNow(userId: $uid) ?? $stored)]);
-	}//end save()
+	}//end saveFree()
 
 	/**
 	 * Fetch what changed in the person's bar in OpenProject since the last time.

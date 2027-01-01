@@ -87,9 +87,7 @@ class AppMenuListState {
 		$state = $this->personState(userId: $user?->getUID(), l: $l);
 		$state['admin'] = ($user !== null && $this->groups?->isAdmin($user->getUID()) === true);
 
-		if ($user !== null && $this->shared?->available(userId: $user->getUID()) === true) {
-			$state['pinsShared'] = true;
-		}
+		$state = $this->withShared(state: $state, uid: $user?->getUID());
 
 		$walkthrough = $this->walkthroughState(settings: ($state['settings'] ?? []), userId: $user?->getUID());
 		if ($walkthrough !== null) {
@@ -100,6 +98,24 @@ class AppMenuListState {
 
 		return $state;
 	}//end state()
+
+	/**
+	 * The state with `pinsShared` when the person's pins follow their bar in OpenProject.
+	 *
+	 * @param array<string, mixed> $state The state so far.
+	 * @param string|null $uid The signed-in person.
+	 *
+	 * @return array<string, mixed> The state.
+	 *
+	 * @spec openspec/specs/apps-menu-pins/spec.md#requirement-the-pins-and-the-bar-in-openproject-are-the-same
+	 */
+	private function withShared(array $state, ?string $uid): array {
+		if ($uid !== null && $this->shared?->available(userId: $uid) === true) {
+			$state['pinsShared'] = true;
+		}
+
+		return $state;
+	}//end withShared()
 
 	/**
 	 * The person's order and pins, and, with settings, the effective settings and external apps.
