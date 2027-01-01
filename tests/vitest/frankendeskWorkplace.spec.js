@@ -1265,7 +1265,13 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 		expect(circle.height).toBe('44px')
 		expect(circle.background).toBe('var(--frankendesk-workplace-soft)')
 		expect(circle.color).toBe('var(--frankendesk-workplace-link)')
-		expect(decls(`${GRID} .app-item__circle::before`).width).toBe('26px')
+		// The 26px icon is the set's token, read by the base (appMenuGlyphSizeToken.spec.js).
+		expect(decls(`${GRID} .app-item__circle::before`).width).toBeUndefined()
+		expect(
+			decls(':root body:not(#body-login) .app-menu__popover-base')[
+				'--thematiq-app-menu-glyph-size'
+			],
+		).toBe('26px')
 		const work = decls(
 			`${GRID}[data-thematiq-icon-colour] > a.app-item[data-thematiq-work]:not(.app-item--active) .app-item__circle`,
 		)

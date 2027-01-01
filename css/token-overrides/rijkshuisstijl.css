@@ -758,6 +758,7 @@ html {
 	--thematiq-app-menu-width: 800px;
 	--thematiq-app-menu-padding: 20px 22px 18px;
 	--thematiq-app-menu-grid-gap: 10px;
+	--thematiq-app-menu-glyph-size: 28px;
 	--thematiq-app-menu-border-color: var(--rijkshuisstijl-color-cool-grey-300);
 	--thematiq-app-menu-radius: 0;
 	--thematiq-app-menu-title-margin: 0;
@@ -840,11 +841,6 @@ html {
 	color: var(--nldesign-color-primary);
 }
 
-:root
-	body:not(#x):not(#y)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	.app-item__circle::before,
 :root
 	body:not(#x):not(#y)
 	.app-menu__popover-base

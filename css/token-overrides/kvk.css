@@ -1446,6 +1446,7 @@ html {
 	--thematiq-app-menu-width: 760px;
 	--thematiq-app-menu-padding: 20px;
 	--thematiq-app-menu-grid-gap: 10px;
+	--thematiq-app-menu-glyph-size: 28px;
 	--thematiq-app-menu-border-color: var(--kvk-basis-color-default-border-subtle);
 	--thematiq-app-menu-radius: 8px;
 	--thematiq-app-menu-title-color: var(--kvk-basis-color-accent-1-color-default);
@@ -1523,15 +1524,6 @@ html {
 	margin: 8px;
 	background: transparent;
 	color: var(--kvk-basis-color-highlight-bg-default);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	.app-item__circle::before {
-	width: 28px;
-	height: 28px;
 }
 
 :root
