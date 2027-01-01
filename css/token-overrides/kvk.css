@@ -155,10 +155,6 @@
 
 #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title {
 	font-family: var(--kvk-basis-heading-font-family) !important;
-	font-size: var(--cn-widget-title-size, 20px) !important;
-	font-weight: 700 !important;
-	line-height: 1.2;
-	color: var(--kvk-basis-heading-color) !important;
 }
 
 #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__icon {
@@ -536,6 +532,13 @@
    declares this one on `:root` itself, so the set says it one step lower. */
 body {
 	--cn-kpi-radius: 0px;
+	/* A widget card's title (--thematiq-widget-title-text); the heading font stays
+	   with the title rule above. */
+	--thematiq-widget-title-text: 1;
+	--thematiq-widget-title-color: var(--kvk-basis-heading-color);
+	--thematiq-widget-title-size: var(--cn-widget-title-size, 20px);
+	--thematiq-widget-title-weight: 700;
+	--thematiq-widget-title-line-height: 1.2;
 	/* The greeting band as a title (board kvk/LpStart): its date line is 15px in the
 	   heading colour and its sentence 17px 300 (--thematiq-title-band-text). */
 	--thematiq-title-band-text: 1;

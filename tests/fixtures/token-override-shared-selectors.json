@@ -432,7 +432,6 @@
 	],
 	"proxyservices": [],
 	"rijkshuisstijl": [
-		":root #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title",
 		":root #app-content-vue .cn-widget-wrapper:has(.cn-people-widget--avatars) .cn-widget-wrapper__title",
 		":root #app-content-vue:has(#launchpad-app .lp-title-widget)",
 		":root :is(#content, #content-vue) #app-content-vue:not(#x):has(.cn-look-board.cn-detail-page)",

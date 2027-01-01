@@ -88,13 +88,14 @@ describe('kvk dashboard card scope', () => {
 
 	it('keeps 20px titles and plain header links on a page whose title carries figures', () => {
 		// The set's title size falls back to 20px when no scope sets it.
-		const title = rules().find(
-			(r) =>
-				r.selector
-				=== '#app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title',
-		)
-		expect(title.decls['font-size']).toBe(
-			'var(--cn-widget-title-size, 20px) !important',
+		// The size is a token of the shared widget title rule now.
+		expect(
+			fs.readFileSync(
+				path.resolve(__dirname, '../../css/token-overrides/kvk.css'),
+				'utf8',
+			),
+		).toMatch(
+			/--thematiq-widget-title-size:\s*var\(--cn-widget-title-size, 20px\);/,
 		)
 		// Every rule that sets 18px or draws the chevron needs a greeting
 		// heading AND no figures, so the band page matches none of them.

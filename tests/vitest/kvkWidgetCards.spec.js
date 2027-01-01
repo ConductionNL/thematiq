@@ -62,13 +62,18 @@ describe('kvk widget cards', () => {
 	it('sets the title in the heading face and colour', () => {
 		// The title itself, not the title icon beside it.
 		const title = declsFor(kvk, /\.cn-widget-wrapper__title(?![\w-])/)
-		expect(title['font-size']).toBe(
-			'var(--cn-widget-title-size, 20px) !important',
+		// Size, weight and colour are tokens of the shared widget title rule
+		// (--thematiq-widget-title-text, widgetTitleText.spec.js).
+		expect(kvk).toMatch(/--thematiq-widget-title-text:\s*1;/)
+		expect(kvk).toMatch(
+			/--thematiq-widget-title-size:\s*var\(--cn-widget-title-size, 20px\);/,
+		)
+		expect(kvk).toMatch(
+			/--thematiq-widget-title-color:\s*var\(--kvk-basis-heading-color\);/,
 		)
 		expect(title['font-family']).toBe(
 			'var(--kvk-basis-heading-font-family) !important',
 		)
-		expect(title.color).toBe('var(--kvk-basis-heading-color) !important')
 	})
 
 	it("draws 18px card titles on a page that greets as its heading, also via launchpad's title widget", () => {

@@ -642,12 +642,17 @@ describe('the Rijkshuisstijl override layer', () => {
 			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
 			expect(rule.body, rule.selector).not.toMatch(/border-radius:\s*[1-9]/)
 		}
-		const title = cards.find((rule) =>
-			rule.selector.endsWith('.cn-widget-wrapper__title'),
-		)
-		expect(title.body).toContain('font-size: 24px !important')
-		expect(title.body).toContain(
-			'color: var(--nldesign-color-primary) !important',
+		// The title is the shared widget title rule with this set's tokens.
+		expect(
+			cards.find(
+				(rule) =>
+					rule.selector
+					=== ':root #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title',
+			),
+		).toBeUndefined()
+		expect(sheet).toMatch(/--thematiq-widget-title-size:\s*24px;/)
+		expect(sheet).toMatch(
+			/--thematiq-widget-title-color:\s*var\(--nldesign-color-primary\);/,
 		)
 	})
 
