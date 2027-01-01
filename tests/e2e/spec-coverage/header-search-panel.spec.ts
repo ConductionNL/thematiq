@@ -133,7 +133,7 @@ test.describe('the search panel in the top bar', () => {
 		})
 	})
 
-	test('@e2e the open panel with a query typed has no axe violation', async ({
+	test('@e2e the open panel has no axe violation in Search mode', async ({
 		page,
 	}) => {
 		await withPanel(page, { enabled: true }, async () => {
@@ -141,7 +141,7 @@ test.describe('the search panel in the top bar', () => {
 			await page.locator(FIELD).focus()
 			await expect(page.locator(PANEL)).toBeVisible()
 			await page.locator(FIELD).fill('report')
-			await expect(page.locator(FIELD)).toHaveValue('report')
+			await expect(page.locator(`${PANEL} [role="status"]`)).not.toBeEmpty()
 			expect(await panelViolations(page)).toEqual([])
 		})
 	})
