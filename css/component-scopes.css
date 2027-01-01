@@ -1596,6 +1596,27 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 	}
 }
 
+/* `--thematiq-widget-title-text: 1` (1 Jan 2027, from kvk and rijkshuisstijl):
+ * a widget card's title is bold (700) and takes its colour from
+ * --thematiq-widget-title-color (the main text colour), its size from
+ * --thematiq-widget-title-size, else --cn-widget-title-size, else 20px, and its
+ * line height from --thematiq-widget-title-line-height (1.2). The set keeps its
+ * own font. A set without the flag keeps the library's title. */
+@container style(--thematiq-widget-title-text: 1) {
+	:root #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title {
+		font-size: var(
+			--thematiq-widget-title-size,
+			var(--cn-widget-title-size, 20px)
+		) !important;
+		font-weight: 700 !important;
+		line-height: var(--thematiq-widget-title-line-height, 1.2) !important;
+		color: var(
+			--thematiq-widget-title-color,
+			var(--color-main-text)
+		) !important;
+	}
+}
+
 /* `--thematiq-nav-settings-entry: 1` (29 Dec 2026, from baarn and
  * zuiddrecht): the sidebar's settings foldout is drawn as one of the footer
  * entries, with no margin or padding of its own, a 10px side padding on its button

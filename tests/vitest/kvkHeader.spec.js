@@ -185,9 +185,9 @@ describe('the KVK top bar, its end', () => {
 		)
 		const [, fieldEnd] = menu.match(/margin-inline: 0 (\d+)px;/) ?? []
 		expect(Number(fieldEnd) + 4).toBe(16)
-		expect(block(kvk, ':root body:not(#body-login) #header .thematiq-quick-add')).toMatch(
-			/margin-inline-end: 8px;/,
-		)
+		expect(
+			block(kvk, ':root body:not(#body-login) #header .thematiq-quick-add'),
+		).toMatch(/margin-inline-end: 8px;/)
 	})
 
 	it('lets the search field fill the bar beside titled pins without a create button', () => {

@@ -1219,11 +1219,12 @@ html {
 	border: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
 }
 
-:root #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title {
-	color: var(--nldesign-color-primary) !important;
-	font-size: 24px !important;
-	font-weight: 700 !important;
-	line-height: 1.25 !important;
+body {
+	/* A card's title: 24px in the primary colour on a 1.25 line (--thematiq-widget-title-text). */
+	--thematiq-widget-title-text: 1;
+	--thematiq-widget-title-size: 24px;
+	--thematiq-widget-title-line-height: 1.25;
+	--thematiq-widget-title-color: var(--nldesign-color-primary);
 }
 
 :root
