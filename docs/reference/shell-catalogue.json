@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated_from": "sets:6aad11f60328ba9b",
+    "generated_from": "sets:5f741f147194ca3c",
     "sets": [
         {
             "id": "amsterdam",
@@ -1536,6 +1536,11 @@
                 "website-button-padding-inline": "18px",
                 "website-button-secondary-border-color": "#8095BD",
                 "website-card-border-color": "#DCE3F0",
+                "website-collection-card-background": "#FFFFFF",
+                "website-collection-card-border-color": "#B6C2DD",
+                "website-collection-card-border-radius": "10px",
+                "website-collection-card-border-width": "1px",
+                "website-collection-card-padding": "24px",
                 "website-color-text-muted": "#4D69A4",
                 "website-control-border-color": "#4D69A4",
                 "website-nav-current-color": "#21468B",
@@ -1549,6 +1554,12 @@
                 "website-page-lede-gap": "8px",
                 "website-page-max-width": "1280px",
                 "website-placeholder-background-color": "#DCE3F0",
+                "website-record-rows-key-font-family": "'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
+                "website-row-pairs-label-text-transform": "uppercase",
+                "website-row-pairs-rule-color": "#21468B",
+                "website-row-pairs-rule-gap": "12px",
+                "website-row-pairs-rule-width": "3px",
+                "website-row-pairs-value-font-weight": "600",
                 "website-step-current-background-color": "#FFFFFF",
                 "website-step-current-color": "#21468B",
                 "website-step-done-color": "#21468B",

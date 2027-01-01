@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 use OCP\IL10N;
 
@@ -103,7 +103,7 @@ class OpenProjectModules {
 	 * @spec openspec/specs/external-apps-in-the-app-menu/spec.md#requirement-the-apps-menu-lists-the-external-apps-from-menu-settings
 	 */
 	public function section(IL10N $l): ?array {
-		$base = $this->normalize(value: $this->config->getAppValue(Application::APP_ID, self::URL_KEY, ''));
+		$base = $this->normalize(value: $this->config->getAppValue(AppIdentity::APP_ID, self::URL_KEY, ''));
 		if ($base === null) {
 			return null;
 		}
@@ -122,7 +122,7 @@ class OpenProjectModules {
 	private function modules(string $base, IL10N $l): array {
 		$labels = $this->labels(l: $l);
 		$modules = [];
-		foreach ($this->wanted(value: $this->config->getAppValue(Application::APP_ID, self::MODULES_KEY, '')) as $key) {
+		foreach ($this->wanted(value: $this->config->getAppValue(AppIdentity::APP_ID, self::MODULES_KEY, '')) as $key) {
 			$modules[] = [
 				'key' => $key,
 				'label' => $labels[$key],
@@ -164,8 +164,8 @@ class OpenProjectModules {
 	 */
 	public function stored(): array {
 		return [
-			'url' => ($this->normalize(value: $this->config->getAppValue(Application::APP_ID, self::URL_KEY, '')) ?? ''),
-			'modules' => $this->wanted(value: $this->config->getAppValue(Application::APP_ID, self::MODULES_KEY, '')),
+			'url' => ($this->normalize(value: $this->config->getAppValue(AppIdentity::APP_ID, self::URL_KEY, '')) ?? ''),
+			'modules' => $this->wanted(value: $this->config->getAppValue(AppIdentity::APP_ID, self::MODULES_KEY, '')),
 			'available' => array_keys(self::MODULES),
 		];
 	}//end stored()
@@ -186,13 +186,13 @@ class OpenProjectModules {
 			return false;
 		}
 
-		$this->config->deleteAppValue(Application::APP_ID, self::URL_KEY);
+		$this->config->deleteAppValue(AppIdentity::APP_ID, self::URL_KEY);
 		if ($normalized !== null) {
-			$this->config->setAppValue(Application::APP_ID, self::URL_KEY, $normalized);
+			$this->config->setAppValue(AppIdentity::APP_ID, self::URL_KEY, $normalized);
 		}
 
 		if ($modules !== null) {
-			$this->config->setAppValue(Application::APP_ID, self::MODULES_KEY, implode(',', $this->wanted(value: $modules)));
+			$this->config->setAppValue(AppIdentity::APP_ID, self::MODULES_KEY, implode(',', $this->wanted(value: $modules)));
 		}
 
 		return true;

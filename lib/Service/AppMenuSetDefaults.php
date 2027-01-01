@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\IConfig;
 
 /**
@@ -52,7 +52,7 @@ final class AppMenuSetDefaults {
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-a-token-set-may-carry-apps-menu-defaults-req-tqsm-001
 	 */
 	public function values(): array {
-		$tokenSet = (string)$this->config->getAppValue(Application::APP_ID, 'token_set', 'nextcloud');
+		$tokenSet = (string)$this->config->getAppValue(AppIdentity::APP_ID, 'token_set', 'nextcloud');
 		$menu = ($this->designSystem->getTokenSetMeta(tokenSetId: $tokenSet)['menu'] ?? null);
 		if (is_array($menu) === false) {
 			return [];

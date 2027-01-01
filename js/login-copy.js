@@ -4,7 +4,7 @@
  * Loaded only on the login page while the workplace layout resolves to
  * `light` (LoginCopyService), with the copy of the page's token set as
  * initial state (`thematiq/login-copy`): brandName, brandTagline, title, subtitle, ssoLabel, ssoHint, ssoIcon (one SVG path),
- * usernameLabel, passwordLabel, rememberLabel, submitLabel, resetLabel,
+ * usernameLabel, passwordLabel, passwordToggleLabel, passwordToggleHideLabel, rememberLabel, submitLabel, resetLabel,
  * deviceLabel, divider, footer, footerHint, footerLinkLabel, footerLinkUrl,
  * rememberDefault (`on` or `off`), partsLabel and parts (a list of
  * `{label, icon}`).
@@ -60,6 +60,7 @@
 	var ASIDE = 'thematiq-login-aside'
 	var DEVICE = 'thematiq-login-device'
 	var RESET = 'thematiq-login-reset'
+	var ERROR = 'thematiq-login-error'
 	var DEVICE_BUTTON =
 		'.login-box__wrapper:not(.login-additional) > .button-vue:not(#lost-password)'
 	var BRAND = 'thematiq-login-brand'
@@ -382,6 +383,46 @@
 				setText(el.querySelector('.button-vue__text') || el, label)
 			}
 		})
+	}
+
+	/**
+	 * The accessible name of the password field's show/hide button: the
+	 * board's words instead of Nextcloud's. NcPasswordField rewrites the
+	 * name on every toggle, so a watcher on the button restores ours.
+	 *
+	 * @param {Element} box The login card.
+	 * @param {object} copy The copy.
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function labelPasswordToggle(box, copy) {
+		var show = text(copy, 'passwordToggleLabel')
+		var hide = text(copy, 'passwordToggleHideLabel') || show
+		var button = show
+			? box.querySelector('.login-form .input-field__trailing-button')
+			: null
+		var input = button ? box.querySelector('.login-form input#password') : null
+		if (button === null || input === null) {
+			return
+		}
+		var name = function () {
+			var wanted = input.type === 'text' ? hide : show
+			if (button.getAttribute('aria-label') !== wanted) {
+				button.setAttribute('aria-label', wanted)
+			}
+		}
+		name()
+		if (button.getAttribute('data-thematiq-toggle') === null) {
+			button.setAttribute('data-thematiq-toggle', '1')
+			if (typeof MutationObserver === 'function') {
+				new MutationObserver(name).observe(button, {
+					attributes: true,
+					attributeFilter: ['aria-label'],
+				})
+			}
+			button.addEventListener('click', function () {
+				setTimeout(name, 0)
+			})
+		}
 	}
 
 	/**
@@ -744,6 +785,44 @@
 	}
 
 	/**
+	 * A failed sign-in: Nextcloud writes its message under the password field,
+	 * and the copy's `errorTitle` / `errorBody` draw the banner the board puts
+	 * at the top of the form, right under the headline. The banner goes again
+	 * once Nextcloud clears its error.
+	 *
+	 * @param {Element} box The login card.
+	 * @param {object} copy The copy.
+	 * @spec openspec/changes/conduction-new-signin/specs/workplace-layout/spec.md
+	 */
+	function placeErrorBanner(box, copy) {
+		var title = text(copy, 'errorTitle')
+		var body = text(copy, 'errorBody')
+		var failed = box.querySelector(
+			'.login-form .input-field__helper-text-message--error',
+		)
+		var banner = box.querySelector('.' + ERROR)
+		var fieldset = box.querySelector('.login-form fieldset')
+		if (failed === null || fieldset === null || (title === '' && body === '')) {
+			if (banner !== null) {
+				banner.parentNode.removeChild(banner)
+			}
+			return
+		}
+		if (banner === null) {
+			banner = document.createElement('div')
+			banner.className = ERROR
+			banner.setAttribute('role', 'alert')
+			appendText(banner, 'strong', ERROR + '__title', title)
+			appendText(banner, 'span', ERROR + '__body', body)
+		}
+		var headline = fieldset.querySelector('.login-form__headline')
+		var anchor = headline ? headline.nextSibling : fieldset.firstChild
+		if (banner.parentNode !== fieldset || banner.previousSibling !== headline) {
+			fieldset.insertBefore(banner, anchor)
+		}
+	}
+
+	/**
 	 * Apply the copy now and whenever the card re-renders.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md
@@ -766,11 +845,13 @@
 			placeAlternatives(box, intro, copy)
 			labelUsername(box, copy)
 			labelCard(box, copy)
+			labelPasswordToggle(box, copy)
 			labelActions(box, copy)
 			placeParts(box, copy)
 			rememberDefault(box, copy)
 			placeDeviceLink(box)
 			placeResetLink(box, copy)
+			placeErrorBanner(box, copy)
 		}
 
 		apply()

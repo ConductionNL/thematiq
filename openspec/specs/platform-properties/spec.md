@@ -57,7 +57,7 @@ When the active token set declares an SVG favicon under `img/logos/`, thematiq S
 - THEN the page head carries a `<link rel="icon" type="image/svg+xml">` to that file
 
 #### Scenario: A favicon uploaded in core stays
-@e2e exclude the listener adds no link here, so core's favicon is untouched; tests/Unit/Service/WorkspaceIconServiceTest.php::testTheListenerSkipsAnUnusableSetFavicon
+@e2e exclude the listener adds no link here, so core's favicon is untouched; tests/Unit/Service/WorkspaceIconServiceTest.php::testTheListenerSkipsAnUnusableSetFavicon, and a sync that gives another slot back never touches it: tests/Unit/Service/ScheduledCoreThemingSyncTest.php::testAFaviconUploadedInCoreStaysWhileAnotherSlotIsGivenBack
 - GIVEN an administrator uploaded a favicon in core
 - AND the active token set declares no usable SVG favicon
 - AND no theming sync runs
@@ -115,6 +115,7 @@ The product name, slogan and web address SHALL be set on core's Theming page. th
 - AND core's Theming page still shows "Samen werken"
 
 #### Scenario: Applying a set leaves the name and web address alone
+@e2e exclude covered by tests/Unit/Service/ThemingServiceTest.php::testApplyingASetAndResettingLeaveNameAndWebAddressAlone (phpunit; no write or undo reaches name, url, slogan or the legal links) and tests/Unit/Service/ScheduledCoreThemingSyncTest.php::testANameThematiqNeverWroteStays (an administrator's own name stays)
 - GIVEN core holds the name "Werkplek Voorbeeld" and the web address `https://werkplek.example.nl`
 - WHEN the administrator applies another token set and confirms the theming sync
 - THEN every page title still shows "Werkplek Voorbeeld"

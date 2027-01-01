@@ -78,6 +78,8 @@ Board: TqMenuTour.
 - WHEN they reload the page and open the apps menu
 - THEN the tour MUST resume at the reorder step
 
+@e2e exclude the tour is a script driven by initial state and the menu's open event, asserted on a mounted page; covered by tests/vitest/appMenuWalkthroughHooks.spec.js::loads the tour only on the first open of the menu with a tour due, never on page load and tests/vitest/appMenuWalkthroughHooks.spec.js::starts the tour inside the menu's popover with the state, once per page (Opening the menu for the first time starts the tour), tests/vitest/appMenuWalkthroughHooks.spec.js::does not start for a person who saw the tour, nor while the setup wizard is open (A person who finished the tour does not get it again: no start is made), and tests/vitest/menuWalkthrough.spec.js::resumes at the step left part-way together with tests/vitest/appMenuWalkthroughHooks.spec.js::is due again for progress left part-way, and opens the menu by itself for an immediate start (Leaving part-way resumes at the same step) (vitest).
+
 ### Requirement: The menu keeps working while the tour runs (REQ-TQWT-003)
 
 While the tour runs, the apps menu MUST stay open: a click on the dimmer, the pointer leaving the menu

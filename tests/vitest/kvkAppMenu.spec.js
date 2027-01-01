@@ -49,10 +49,8 @@ describe('the KVK apps menu', () => {
 		expect(block(kvk, `${TILE} .app-item__circle`)).toMatch(
 			/color: var\(--kvk-basis-color-highlight-bg-default\);/,
 		)
-		expect(block(kvk, `${TILE} .app-item__label`)).toMatch(/font-size: 15px;/)
-		expect(block(kvk, `${TILE} .thematiq-app-menu__description`)).toMatch(
-			/font-size: 12px;/,
-		)
+		// The 15px name and 12px purpose line come from the shared entry flag.
+		expect(kvk).toMatch(/--thematiq-app-menu-entry-fixed:\s*1;/)
 	})
 
 	it('keeps folded cards folded', () => {

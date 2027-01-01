@@ -74,8 +74,19 @@ class AppMenuAppIcons {
 			return [];
 		}
 
+		return self::keep(rows: $value);
+	}//end clean()
+
+	/**
+	 * The valid icons of the written rows, up to the maximum.
+	 *
+	 * @param array<array-key, mixed> $rows The `app_icons` rows as written.
+	 *
+	 * @return array<string, array{path: string, stroke?: float}> The kept icons.
+	 */
+	private static function keep(array $rows): array {
 		$icons = [];
-		foreach ($value as $id => $row) {
+		foreach ($rows as $id => $row) {
 			if (count($icons) >= self::MAX) {
 				break;
 			}
@@ -87,7 +98,7 @@ class AppMenuAppIcons {
 		}
 
 		return $icons;
-	}//end clean()
+	}//end keep()
 
 	/**
 	 * One icon: an app id or external app key (lower case, digits, underscores,

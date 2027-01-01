@@ -26,6 +26,7 @@ layer order, the custom-overrides layer, and the conditional stylesheets are unc
 identical for all users.
 
 #### Scenario: Standard CSS load order for nldesign design system
+@e2e exclude the stylesheet order is built server-side by the injection service; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testStandardNldesignOrder asserts the layer order and the token file after the bundle
 
 - GIVEN the nldesign app boots via `Application::boot()`
 - AND the token set resolved for the request belongs to the `nldesign` design system
@@ -45,6 +46,7 @@ identical for all users.
 - AND the token file MUST stay out of the bundle's `stylesheets` array, because the bundle is shared by every token set on the design system while the token file is the set-dependent layer the admin panel swaps without a reload
 
 #### Scenario: Stock Nextcloud design system loads no stylesheets
+@e2e exclude the stylesheet order is built server-side by the injection service; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testNoneDesignSystemLoadsOnlyTheComponentLayer asserts no nldesign layer 1 to 7 stylesheet is linked
 
 - GIVEN the token set resolved for the request has `design_system: "none"`
 - WHEN `injectThemeCSS()` is called
@@ -53,6 +55,7 @@ identical for all users.
 - AND Nextcloud's default theming MUST remain untouched
 
 #### Scenario: Token set CSS loaded after design system stylesheets
+@e2e exclude the stylesheet order is built server-side by the injection service; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testStandardNldesignOrder asserts the token file follows the bundle and precedes custom-overrides
 
 - GIVEN the design system stylesheets have been loaded
 - AND the design system is not `"none"`
@@ -61,6 +64,7 @@ identical for all users.
 - AND before the custom-overrides layer
 
 #### Scenario: Custom overrides always loaded last
+@e2e exclude the stylesheet order is built server-side by the injection service; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testCustomOverridesAlwaysLoadedLast
 
 - GIVEN all design system stylesheets and token set CSS are loaded
 - WHEN `injectThemeCSS()` continues
@@ -71,6 +75,7 @@ identical for all users.
   whichever token set was resolved for the request
 
 #### Scenario: Conditional CSS loading
+@e2e exclude the stylesheet order is built server-side by the injection service; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsLoadedWhenEnabled asserts hide-slogan then show-menu-labels after custom-overrides
 
 - GIVEN the hide_slogan setting is enabled (value `'1'`)
 - WHEN `injectThemeCSS()` is called
@@ -90,6 +95,7 @@ identical for all users.
 The fonts layer MUST declare Fira Sans @font-face rules for all required weights and styles.
 
 #### Scenario: Fira Sans font faces registered
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureLayers.spec.js::registers Fira Sans at 400 and 700, upright and italic and tests/vitest/cssArchitectureLayers.spec.js::uses font-display: swap on every face (vitest)
 - GIVEN the `css/systems/nldesign/fonts.css` file is loaded
 - WHEN the browser processes the @font-face rules
 - THEN it MUST register `'Fira Sans'` at weight 400 normal
@@ -99,6 +105,7 @@ The fonts layer MUST declare Fira Sans @font-face rules for all required weights
 - AND each @font-face MUST use `font-display: swap` for performance
 
 #### Scenario: Font file formats supported
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureLayers.spec.js::names local() first, then woff2, then woff, from the fonts directory (vitest)
 - GIVEN each @font-face declaration
 - WHEN the `src` descriptor is processed
 - THEN it MUST specify `local()` first (for system-installed fonts)
@@ -119,6 +126,7 @@ The fonts layer MUST declare Fira Sans @font-face rules for all required weights
 The defaults layer MUST define ALL `--nldesign-*` tokens on `:root` with Rijkshuisstijl-based values as the foundation for all theming.
 
 #### Scenario: Brand color tokens defined
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureLayers.spec.js::defines the Rijkshuisstijl brand colours (vitest)
 - GIVEN the `css/systems/nldesign/defaults.css` file is loaded
 - WHEN the `:root` rule is processed
 - THEN it MUST define `--nldesign-color-primary: #154273` (Rijkshuisstijl blue)
@@ -128,16 +136,19 @@ The defaults layer MUST define ALL `--nldesign-*` tokens on `:root` with Rijkshu
 - AND `--nldesign-color-primary-light-hover: #d4e4f2`
 
 #### Scenario: Status color tokens defined
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureLayers.spec.js::defines the four status colours, each with an -rgb variant that matches it (vitest) and tests/vitest/cssArchitectureLayers.spec.js::Scenario: Status color tokens defined, error, warning, success and info each carry a colour and an -rgb variant (vitest)
 - GIVEN the defaults CSS is loaded
 - WHEN the `:root` rule is processed
 - THEN it MUST define error (`#d52b1e`), warning (`#e17000`), success (`#39870c`), and info (`#007bc7`) colors
 - AND each status color MUST also have an `-rgb` variant for use in rgba() expressions
 
 #### Scenario: All token categories defined
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureLayers.spec.js::covers every token category the spec lists (vitest)
 - GIVEN the defaults CSS is loaded
 - THEN it MUST define tokens for: brand colors, status colors, background colors (hover, dark, darker, header, nav), text colors (text, text-muted, text-light), border colors, focus colors, link colors, button colors, typography (font-family), border-radius (default, small, large, rounded, pill), animation timing, placeholder colors, and logo/lint variables
 
 #### Scenario: Component tokens defined
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/cssArchitectureLayers.spec.js::defines the component tokens the spec lists (vitest)
 - GIVEN the defaults CSS is loaded
 - THEN it MUST define `--nldesign-component-*` tokens for: button (base, hover, active, disabled, focus, primary-action, secondary-action), textbox (base, states), form field/select/fieldset, headings (h1-h6 with font-size, font-weight, line-height, color), paragraph, link, table, badge, separator, and ordered/unordered lists
 
@@ -181,6 +192,7 @@ Token set CSS files MUST override `--nldesign-*` variables on `:root` for organi
 The Utrecht bridge MUST map `--utrecht-*` component tokens to `--nldesign-component-*` tokens with fallback to Layer 2 defaults.
 
 #### Scenario: Utrecht token present in token set
+@e2e exclude covered by tests/vitest/componentTokenBridge.spec.js::maps a button token to the Utrecht token of the same name (vitest)
 - GIVEN a token set defines `--utrecht-button-primary-action-background-color: #123456`
 - WHEN Layer 4 processes the bridge mapping
 - THEN `--nldesign-component-button-primary-action-background-color` MUST resolve to `#123456`
@@ -191,6 +203,7 @@ The Utrecht bridge MUST map `--utrecht-*` component tokens to `--nldesign-compon
 - THEN `--nldesign-component-button-primary-action-background-color` MUST fall back to `var(--nldesign-color-primary)` from Layer 2 defaults
 
 #### Scenario: No circular references
+@e2e exclude covered by tests/vitest/componentTokenBridge.spec.js::never references the property it declares, which would be a CSS cycle (vitest) and tests/vitest/cssArchitectureLayers.spec.js::Scenario: No circular references, no fallback in the bridge names the variable it is declaring (vitest)
 - GIVEN the bridge CSS uses `var()` with fallback values
 - WHEN fallback values are specified
 - THEN fallback values MUST NOT self-reference (e.g. `var(--nldesign-foo, var(--nldesign-foo))` is forbidden)
@@ -251,6 +264,7 @@ The overrides layer MUST map Nextcloud `--color-*` CSS variables to `--nldesign-
 - THEN all primary-related Nextcloud variables (--color-primary, --color-primary-text, --color-primary-hover, --color-primary-element, etc.) MUST be mapped to corresponding `--nldesign-*` tokens with `!important`
 
 #### Scenario: Main background intentionally NOT overridden
+@e2e exclude values are read from the CSS files, not from a rendered page; vitest tests/vitest/cssArchitectureLayers.spec.js::Scenario: Main background intentionally NOT overridden, the main background variables are never declared and each is explained
 - GIVEN Layer 6 is loaded
 - WHEN the `:root` rule is processed
 - THEN `--color-main-background` MUST NOT be overridden
@@ -260,6 +274,7 @@ The overrides layer MUST map Nextcloud `--color-*` CSS variables to `--nldesign-
 - AND each intentionally-unset variable MUST have a comment explaining why
 
 #### Scenario: Dark mode compatibility preserved
+@e2e exclude values are read from the CSS files, not from a rendered page; vitest tests/vitest/cssArchitectureLayers.spec.js::Scenario: Dark mode compatibility preserved, the dark and bright inversion variables are never declared
 - GIVEN a user has Nextcloud dark mode enabled
 - WHEN the nldesign overrides are applied
 - THEN `--background-invert-if-dark` MUST NOT be overridden
@@ -267,6 +282,7 @@ The overrides layer MUST map Nextcloud `--color-*` CSS variables to `--nldesign-
 - AND the dark mode auto-calculated variables MUST continue to function
 
 #### Scenario: Typography variable mapped
+@e2e exclude values are read from the CSS files, not from a rendered page; vitest tests/vitest/cssArchitectureLayers.spec.js::Scenario: Typography variable mapped, --font-face is the nldesign font family with !important
 - GIVEN Layer 6 is loaded
 - THEN `--font-face` MUST be mapped to `var(--nldesign-font-family) !important`
 - AND the Fira Sans font from Layer 1 MUST be the resolved value
@@ -413,6 +429,7 @@ share a single `css/systems/lasuite/` directory (the `cunningham` bundle reuses 
 minus the brand override); no separate `css/systems/cunningham/` directory is required.
 
 #### Scenario: NL Design system files in correct directory
+@e2e exclude values are read from the CSS files, not from a rendered page; vitest tests/vitest/cssArchitectureLayers.spec.js::Scenario: NL Design system files in correct directory, the six stylesheets sit in css/systems/nldesign/
 
 - GIVEN the nldesign design system is active
 - WHEN stylesheets are loaded
@@ -457,6 +474,7 @@ previous boot-time injection on every surface. This change ships no admin UI for
 (occ-only); ambiguity always resolves to themed because theming is presentation, not security.
 
 #### Scenario: Default themes every context
+@e2e exclude the stylesheet order is built server-side by the injection service; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testAbsentThemedContextsThemesEveryContext
 - GIVEN the `themed_contexts` appconfig key is absent
 - WHEN a login page, a user page, a guest page, a public share page, and an app-framework error
   page are each rendered
@@ -530,6 +548,7 @@ The app MUST emit the internal scopes as an inline `<style id="thematiq-internal
 @e2e exclude Stylesheet order is a server-side injection fact; the browser-visible effect is tested in `component-tokens`.
 
 #### Scenario: Order on a workspace page (internal scopes sit after the component scopes)
+@e2e exclude the stylesheet order is built server-side by the injection service; PHPUnit tests/Unit/Service/CssInjectionServiceTest.php::testASetWithAnInternalTokenCarriesTheInternalScopesAfterTheComponentScopes
 - GIVEN the active set gives `--nldesign-nc-dp-hover-color` a value
 - WHEN a workspace page is rendered
 - THEN the stylesheet manifest MUST list `component-scopes`, then `internal-scopes`, as an inline layer

@@ -16,12 +16,14 @@ The system MUST support all organization token sets available in the `nl-design-
 - GIVEN an organization (e.g., Utrecht) has a complete token set
 - WHEN an admin selects "Gemeente Utrecht" in the nldesign settings
 - THEN the Nextcloud instance MUST render with Utrecht's brand colors, typography, and border radius
+@e2e exclude the rendered result is the declarations the set file ships; covered by tests/vitest/extendedTokenSetsSelection.spec.js::Scenario: Organization with complete token set, Utrecht brings its own colour, font and radius (vitest)
 
 #### Scenario: Organization with incomplete token set
 - GIVEN an organization (e.g., Groningen) has a partial token set that only defines font weights
 - WHEN an admin selects "Gemeente Groningen" in the nldesign settings
 - THEN the defined tokens (font weights) MUST use Groningen's values
 - AND undefined tokens (primary color, border radius) MUST fall back to the defaults from `defaults.css`
+@e2e exclude a token a set leaves out is resolved by the cascade from defaults.css; covered by tests/vitest/extendedTokenSetsSelection.spec.js::Scenario: Organization with incomplete token set, Groningen keeps its own values and leaves the rest to defaults.css (vitest)
 
 #### Scenario: New organization added upstream
 - GIVEN a new municipality adds their token set to the `nl-design-system/themes` repository
@@ -39,6 +41,7 @@ Token CSS files MUST be auto-generated from the official JSON token files in the
 - WHEN the generation script runs
 - THEN it MUST produce `css/tokens/groningen.css`
 - AND the CSS file MUST contain `:root` declarations with `--nldesign-*` prefixed variables
+@e2e exclude Node script internals; covered by tests/vitest/extendedTokenSetsGeneration.spec.js::Scenario: Token generation from JSON, the output is a :root rule of --nldesign-* variables (vitest)
 
 #### Scenario: Token naming conversion
 - GIVEN a JSON token like `{ "groningen": { "color": { "primary": { "value": "#2e7d32" } } } }`
@@ -52,6 +55,7 @@ Token CSS files MUST be auto-generated from the official JSON token files in the
 - WHEN the generation script runs
 - THEN organization-specific palette values MUST be preserved as `--{org}-color-*` (e.g., `--haarlem-color-oceaan-10`)
 - AND standard mappable tokens MUST be converted to `--nldesign-*` prefix
+@e2e exclude Node script and a shipped file; covered by tests/vitest/extendedTokenSetsGeneration.spec.js::Scenario: Organization-specific palette preservation, the palette keeps its own prefix beside the --nldesign-* name (vitest)
 
 ### Requirement: Token Set Manifest
 The system MUST maintain a `token-sets.json` manifest file that maps token set IDs to display names and descriptions.

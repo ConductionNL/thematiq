@@ -51,6 +51,7 @@ starting under the header bar, with a 1px bottom line in the subtle border colou
 figures stay on the board's 1216px column.
 
 #### Scenario: Band at 1440
+@e2e exclude covered in part by tests/vitest/kvkGreetingAndGround.spec.js::paints the band from window side to window side in the subtle accent, closed by a 1px subtle border line, with a 15px heading-coloured date (vitest): the band is bled out to the window's sides, with only a 1px bottom border in the subtle colour and no shadow; the 1440px width and the greeting starting at x 112 need the rendered registratie start page
 
 - **GIVEN** the kvk set and the registratie start page at a 1440px window
 - **WHEN** the page renders

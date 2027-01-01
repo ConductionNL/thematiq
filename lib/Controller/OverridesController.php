@@ -27,14 +27,14 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\CssInjectionService;
 use OCA\Thematiq\Service\CssUploadCheck;
 use OCA\Thematiq\Service\OverridesThemingSync;
 use OCA\Thematiq\Service\OverridesWrites;
 use OCA\Thematiq\Service\TokenDescriptions;
 use OCA\Thematiq\Service\TokenRegistry;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -120,7 +120,7 @@ class OverridesController extends Controller {
 	 *
 	 * @spec openspec/specs/custom-css-overrides/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function getOverrides(): JSONResponse {
 		return new JSONResponse($this->overridesPayload(tokenSet: $this->requestedTokenSet()));
 	}//end getOverrides()
@@ -182,12 +182,12 @@ class OverridesController extends Controller {
 	 * route of its own because Nextcloud caches the route collection per host
 	 * for an hour, so a new route 404s on every warm instance until then.
 	 *
-	 * @return JSONResponse Status and count of written tokens.
+	 * @return JSONResponse Status, count and final set of written tokens.
 	 *
 	 * @spec openspec/specs/custom-css-overrides/spec.md
 	 * @spec openspec/specs/theming-audit/spec.md#requirement-complete-call-site-coverage
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function setOverrides(): JSONResponse {
 		$params = $this->request->getParams();
 
@@ -262,7 +262,7 @@ class OverridesController extends Controller {
 	}//end writeOverrides()
 
 	/**
-	 * The answer to a save: the written count, and the captured branding when asked for.
+	 * The answer to a save: the written count, the tokens now in the file, and the captured branding when asked for.
 	 *
 	 * Saving a theme keeps the Nextcloud branding that is on now (colours, background, logos,
 	 * favicon) with it, so applying the theme later brings that back as well. Not for the stock
@@ -275,8 +275,9 @@ class OverridesController extends Controller {
 	 * @spec openspec/specs/custom-css-overrides/spec.md
 	 */
 	private function savedResponse(array $tokens): array {
-		$response = ['status' => 'ok', 'written' => count($tokens['overrides'])];
-		$setId = ($tokens['tokenSet'] ?? $this->themingSync->config->getAppValue(Application::APP_ID, 'token_set', CssInjectionService::STOCK_TOKEN_SET));
+		$written = $this->writes->overridesService->read(tokenSet: $tokens['tokenSet']);
+		$response = ['status' => 'ok', 'written' => count($tokens['overrides']), 'tokens' => $written];
+		$setId = ($tokens['tokenSet'] ?? $this->themingSync->config->getAppValue(AppIdentity::APP_ID, 'token_set', CssInjectionService::STOCK_TOKEN_SET));
 		if ($this->request->getParam('captureTheming', false) === true
 			&& $this->themingSync->brandingCapture !== null
 			&& $setId !== CssInjectionService::STOCK_TOKEN_SET
@@ -322,19 +323,19 @@ class OverridesController extends Controller {
 	 */
 	private function resetToStock(): JSONResponse {
 		$stock = CssInjectionService::STOCK_TOKEN_SET;
-		$previous = $this->themingSync->config->getAppValue(Application::APP_ID, 'token_set', $stock);
+		$previous = $this->themingSync->config->getAppValue(AppIdentity::APP_ID, 'token_set', $stock);
 
 		$emptied = $this->emptyOverrides(tokenSets: array_unique([$previous, $stock]));
 		if ($emptied instanceof JSONResponse) {
 			return $emptied;
 		}
 
-		$this->themingSync->config->setAppValue(Application::APP_ID, 'token_set', $stock);
+		$this->themingSync->config->setAppValue(AppIdentity::APP_ID, 'token_set', $stock);
 		$this->themingSync->themingService->resetToDefaults();
 		// Nothing is synced any more, so nothing is remembered as synced: the
 		// same keys SettingsController::resetThemingValues() clears.
 		foreach (['logo', 'background'] as $imageKey) {
-			$this->themingSync->config->deleteAppValue(Application::APP_ID, SettingsController::SYNCED_IMAGE_PREFIX . $imageKey);
+			$this->themingSync->config->deleteAppValue(AppIdentity::APP_ID, SettingsController::SYNCED_IMAGE_PREFIX . $imageKey);
 		}
 
 		$this->logReset(emptied: $emptied, change: ['old' => $previous, 'new' => $stock]);
@@ -397,7 +398,7 @@ class OverridesController extends Controller {
 	 *
 	 * @spec openspec/specs/token-import-export/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function exportOverrides(): DataDownloadResponse {
 		$content = $this->writes->overridesService->getRawContent(tokenSet: $this->requestedTokenSet());
 
@@ -419,7 +420,7 @@ class OverridesController extends Controller {
 	 *
 	 * @spec openspec/specs/token-import-export/spec.md
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function importOverrides(): JSONResponse {
 		$validationError = $this->validateUploadedFile();
 		if ($validationError !== null) {

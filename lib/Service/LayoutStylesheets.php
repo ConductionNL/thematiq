@@ -317,13 +317,18 @@ final class LayoutStylesheets {
 	 *
 	 * @param array<string, mixed> $resolved The resolved options.
 	 *
-	 * @return array<int, string> `navigation-entry-flat`, or none.
+	 * @return array<int, string> `navigation-entry-flat` and `navigation-settings-icon-filled`, each while its option is set.
 	 */
 	private function navigationEntryStylesheets(array $resolved): array {
-		if (($resolved['navigationEntryStyle'] ?? null) !== LayoutOptionValues::ENTRY_STYLE_FLAT) {
-			return [];
+		$files = [];
+		if (($resolved['navigationEntryStyle'] ?? null) === LayoutOptionValues::ENTRY_STYLE_FLAT) {
+			$files[] = 'navigation-entry-flat';
 		}
 
-		return ['navigation-entry-flat'];
+		if (($resolved['navigationSettingsIcon'] ?? null) === LayoutOptionValues::SETTINGS_ICON_FILLED) {
+			$files[] = 'navigation-settings-icon-filled';
+		}
+
+		return $files;
 	}//end navigationEntryStylesheets()
 }//end class

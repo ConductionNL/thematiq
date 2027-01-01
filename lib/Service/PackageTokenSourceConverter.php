@@ -60,13 +60,27 @@ class PackageTokenSourceConverter {
 	 * @spec openspec/specs/theme-as-code/spec.md
 	 */
 	public function intoBundle(array $package, array &$errors): array {
-		$bundle = $package['bundle'];
+		$bundle = (array)$package['bundle'];
 		if (is_array($bundle['customTokenSets'] ?? []) === false) {
 			return $bundle;
 		}
 
-		$sets = array_values($bundle['customTokenSets'] ?? []);
-		foreach ($package['tokens'] as $id => $content) {
+		$bundle['customTokenSets'] = $this->convertAll(sets: array_values($bundle['customTokenSets'] ?? []), tokens: $package['tokens'], errors: $errors);
+
+		return $bundle;
+	}//end intoBundle()
+
+	/**
+	 * Convert every DTCG source into its set, replacing the bundle's set of the same id.
+	 *
+	 * @param array<int, array<string, mixed>> $sets The bundle's custom token sets.
+	 * @param array<string|int, string> $tokens The package's token sources by id.
+	 * @param array<int, array<string, mixed>> $errors Accumulator.
+	 *
+	 * @return array<int, array<string, mixed>> The sets with the converted ones in place.
+	 */
+	private function convertAll(array $sets, array $tokens, array &$errors): array {
+		foreach ($tokens as $id => $content) {
 			$index = $this->findSet(sets: $sets, id: (string)$id);
 			$converted = $this->convertOne(source: ['id' => (string)$id, 'content' => $content, 'existing' => ($sets[$index] ?? null)], errors: $errors);
 			if ($converted !== null) {
@@ -74,10 +88,8 @@ class PackageTokenSourceConverter {
 			}
 		}
 
-		$bundle['customTokenSets'] = $sets;
-
-		return $bundle;
-	}//end intoBundle()
+		return $sets;
+	}//end convertAll()
 
 	/**
 	 * Convert one DTCG source into a bundle `customTokenSets[]` entry.

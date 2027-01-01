@@ -632,11 +632,20 @@
 }
 
 :is(#content, #content-vue).app-settings .notecard--info {
+	position: relative;
 	padding: 8px 12px;
 	border-radius: 6px;
 	background: var(--st-note) !important;
-	border-left: 3px solid var(--st-accent) !important;
 	color: var(--st-strong);
+}
+
+:is(#content, #content-vue).app-settings .notecard--info::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: 6px;
+	border-inline-start: 3px solid var(--st-accent) !important;
+	pointer-events: none;
 }
 
 :is(#content, #content-vue).app-settings .notecard--info svg {

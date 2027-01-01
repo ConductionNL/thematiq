@@ -130,10 +130,16 @@
    Every colour is a token of the set; the file loads with the baarn set
    only, so no other set changes. */
 :root {
+	--thematiq-nav-end-rule: 1;
+	--thematiq-nav-count-badge: 1;
+	--thematiq-nav-count-radius: 0;
+	--thematiq-widget-card-square: 1;
 	--thematiq-nav-settings-entry: 1;
+	--thematiq-nav-workspace-grey: 1;
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
+	--thematiq-nav-caption-block: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-nav-column-fixed: 1;
 	--thematiq-nav-toggle-hidden: 1;
@@ -143,6 +149,7 @@
 	--thematiq-nav-font-weight: 500;
 	--thematiq-nav-name-font-size: 14px;
 	--thematiq-nav-footer-sized: 1;
+	--thematiq-nav-card-docked: 1;
 	--thematiq-nav-new-sized: 1;
 	--thematiq-nav-new-height: 42px;
 	--thematiq-nav-new-radius: 0;
@@ -161,23 +168,7 @@
  * (surface_corners: square). Only the app tile's radius is this set's own. */
 body {
 	--cn-app-tile-radius: 0px;
-}
-
-/* The board look declares its own card radius on `.cn-look-board` (12px,
- * nextcloud-vue), nearer the cards than the body above, so the set
- * redeclares it there, one step more specific (as kvk.css). A board dialog
- * and the menu walkthrough's card (nextcloud-vue CnWalkthrough, a dialog over
- * the page, board TqMenuTour) read the same token and keep the look's 12px. */
-body .cn-look-board {
-	--cn-board-card-radius: 0px;
-}
-
-body .cn-dialog-board {
-	--cn-board-card-radius: 12px;
-}
-
-body .cn-walkthrough--board {
-	--cn-board-card-radius: 12px;
+	--thematiq-board-card-square: 1;
 }
 
 /* A people list's initials badge and status dot are square as every surface
@@ -187,27 +178,6 @@ body .cn-walkthrough--board {
 :root body .cn-people-widget .cn-people-widget__list-initials,
 :root body .cn-people-widget .cn-people-widget__status--dot::before {
 	border-radius: 0;
-}
-
-body:not(#body-login) {
-	--body-container-margin: 0px;
-	--body-container-radius: 0px;
-	--body-height: calc(
-		100% - env(safe-area-inset-bottom) - var(--header-height) -
-			var(--body-container-margin)
-	);
-}
-
-:is(#content, #content-vue) .app-navigation:has(#app-navigation-vue),
-:is(#content, #content-vue) #app-navigation-vue.app-navigation {
-	border-inline-end: 1px solid var(--color-border) !important;
-}
-
-:is(#content, #content-vue) #app-navigation-vue {
-	--cn-nav-card-background: var(
-		--nldesign-component-content-surface-background-color
-	);
-	--cn-nav-card-radius: 0px;
 }
 
 /* The create button: 42px, square (the shared --thematiq-nav-new-sized rule,
@@ -237,19 +207,12 @@ body:not(#body-login) {
 	--thematiq-nav-caption-tracking: 0.06em;
 
 	font-family: var(--nldesign-font-family) !important;
-	display: block !important;
-	height: auto !important;
-	min-height: 0 !important;
-	margin: 0 !important;
-	padding: 0 !important;
-	line-height: 16px !important;
 }
 
-/* An entry: 34px, square, 14px medium. */
+/* An entry: square, 14px medium. The 34px row comes from the shared layer. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	:is(.app-navigation-entry, .app-navigation-entry-link) {
-	min-height: 34px;
 	border-radius: 0 !important;
 }
 
@@ -277,14 +240,6 @@ body:not(#body-login) {
 	font-weight: 500;
 }
 
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-entry:not(.active):hover {
-	background-color: var(
-		--nldesign-component-content-surface-background-color
-	) !important;
-}
-
 /* The entry you are on: the soft wash, its label and icon in the deep gold. */
 :is(#content, #content-vue)
 	#app-navigation-vue
@@ -298,46 +253,21 @@ body:not(#body-login) {
 	font-weight: 600;
 }
 
-/* The count: a 22px gold square with ink figures. The NL Design element
-   sheet paints every `div` outside the header with an id-strength rule, so
-   this carries three ids' worth. */
+/* The count: gold with ink figures. Its square 22px shape comes from
+   `--thematiq-nav-count-badge: 1` with `--thematiq-nav-count-radius: 0`. The
+   NL Design element sheet paints every `div` outside the header with an
+   id-strength rule, so this carries three ids' worth. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	:is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {
-	box-sizing: border-box;
-	min-width: 22px;
-	height: 22px;
-	padding: 0 6px;
-	border-radius: 0 !important;
 	background-color: var(
 		--nldesign-component-navigation-badge-background-color
 	) !important;
 	color: var(--nldesign-component-navigation-badge-color) !important;
-	font-size: 12px;
-	font-weight: 700;
-	line-height: 22px;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__card {
-	margin: auto 0 0;
-	padding: 16px;
-}
-
-/* The settings foldout above the footer entries, drawn as one of them:
-   40px, square, its 20px icon 10px in, the label 42px into the row. */
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div
-	> .button-vue {
-	height: 40px !important;
-	min-height: 40px;
-	border: 0 !important;
-	padding: 0 10px !important;
-	border-radius: 0 !important;
-	color: var(--color-main-text) !important;
-}
-
+/* The settings foldout above the footer entries, drawn as one of them
+   (`--thematiq-nav-footer-sized: 1` draws the row): its 20px icon. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	[data-testid='cn-nav-settings']
@@ -345,13 +275,6 @@ body:not(#body-login) {
 	> .button-vue
 	.button-vue__icon {
 	height: 20px !important;
-}
-
-
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__footer-list--after-settings {
-	margin-top: -18px;
 }
 
 /* 5. THE APPS MENU (board AppMenu with ds=baarn, measured 4 Dec 2026 in
@@ -381,7 +304,9 @@ body:not(#body-login) {
    every card title. The live pages drew them bold in ink (700, #333); a card
    title also takes the boards' 24px line. The blue is the set's primary,
    4.59:1 on the white card. Cards are square on four of the five boards and
-   on baarn.nl; LpToday's 12px corner is the Zuiddrecht board's literal. */
+   on baarn.nl; LpToday's 12px corner is the Zuiddrecht board's literal. The
+   square card is the shared --thematiq-widget-card-square rule, turned on in
+   section 4. */
 :root #launchpad-app .cn-widget-wrapper .cn-widget-wrapper__title {
 	color: var(--nldesign-color-primary) !important;
 	font-weight: 300 !important;
@@ -397,14 +322,6 @@ body:not(#body-login) {
 	) {
 	color: var(--nldesign-color-primary) !important;
 	font-weight: 300 !important;
-}
-
-:root
-	#launchpad-app
-	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless):not(
-		.cn-widget-wrapper--borderless
-	) {
-	border-radius: 0 !important;
 }
 
 /* 7. THE TODAY PAGE (board LpToday with ds=baarn, measured 4 Dec 2026 in

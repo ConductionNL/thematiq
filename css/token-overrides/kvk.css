@@ -89,9 +89,6 @@
 			--cn-widget-accent-color,
 			var(--kvk-basis-color-highlight-border-default)
 		) !important;
-	border-radius: var(--cn-widget-radius, 0) !important;
-	background-color: var(--color-main-background) !important;
-	box-shadow: none !important;
 }
 
 /* A record page's cards (boards kvk/DqCaseSoleProprietorship,
@@ -107,25 +104,6 @@
 	) {
 	border-top: var(--cn-widget-accent-width, 1px) solid
 		var(--cn-widget-accent-color, var(--color-border)) !important;
-}
-
-/* The card body runs 22px in from the card's sides and closes 8px above its
-   foot, as the boards pad a widget card (padding 20px 22px 8px; compdiff on
-   kvk/Dashboard measured the text 4px further out and the foot 4px taller).
-   The library pads the body 16px and its list rows indent another 2px, so the
-   set pads 20px inline and 12px at the end. Cards that draw no body padding
-   (chromeless, borderless, flush, a table) keep none. */
-:is(#content, #content-vue)
-	.cn-widget-wrapper:not(
-		.cn-widget-wrapper--chromeless,
-		.cn-widget-wrapper--borderless,
-		.cn-widget-wrapper--flush
-	)
-	> .cn-widget-wrapper__content:not(
-		:has(> .cn-table-container, > .cn-widget-object-table)
-	) {
-	padding-inline: 20px;
-	padding-block-end: 12px;
 }
 
 /* A LIST CARD'S FIRST ROW (boards kvk/Dashboard, kvk/LpStart, kvk/LpTeamLead):
@@ -190,10 +168,8 @@
    on one row (board kvk/LpStart "Team registratie Utrecht", padding 18px
    around a 34px avatar row) opens its title higher through
    `--cn-widget-header-pad-top` and draws no rule over its body through
-   `--cn-widget-body-rule-width: 0` (rule above). Unset, 20px and 1px hold. */
-:is(#content, #content-vue) .cn-widget-wrapper > .cn-widget-wrapper__header {
-	border-bottom: 0 !important;
-}
+   `--cn-widget-body-rule-width: 0` (rule above). Unset, 20px and 1px hold.
+   The title row draws no rule of its own: `--thematiq-widget-header-ruleless`. */
 
 #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title {
 	font-family: var(--kvk-basis-heading-font-family) !important;
@@ -472,8 +448,22 @@
    end is the only other entry. Zuiddrecht and the other sets load their own
    override file, so their corners do not move. */
 :root {
+	/* A board record page's title in the heading colour (--thematiq-detail-title-colored). */
+	--thematiq-detail-title-colored: 1;
+	--thematiq-nav-end-rule: 1;
+	--thematiq-nav-count-badge: 1;
+	--thematiq-app-menu-entry-fixed: 1;
+	--thematiq-app-menu-active-label-weight: 500;
 	--thematiq-search-fixed: 1;
 	--thematiq-widget-header-flat: 1;
+	--thematiq-widget-header-ruleless: 1;
+	--thematiq-widget-card-flat: 1;
+	--thematiq-widget-card-square: 1;
+	/* The boards pad a card body 22px; the library's list rows indent 2px
+	   more, so the set pads 20px (compdiff on kvk/Dashboard). */
+	--thematiq-widget-body-padded: 1;
+	--thematiq-widget-body-pad-inline: 20px;
+	--thematiq-brand-hugs-caption: 1;
 	--thematiq-detail-header-card: 1;
 	--thematiq-search-height: 40px;
 	--thematiq-search-border: 1px solid var(--kvk-basis-color-disabled-border-active);
@@ -481,6 +471,7 @@
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
+	--thematiq-nav-caption-capitals: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-nav-column-fixed: 1;
 	--thematiq-launchpad-column-fixed: 1;
@@ -559,11 +550,9 @@ body {
 
 /* The workplace has no floating page: Nextcloud draws the content area as a
    card 8px in from the window with 16px corners; the boards run the
-   navigation and the workspace flush to the window under the top bar. */
-body:not(#body-login) {
-	--body-container-margin: 0px;
-	--body-container-radius: 0px;
-}
+   navigation and the workspace flush to the window under the top bar,
+   drawn by css/shell-full-bleed.css ("shell": "full-bleed" in
+   token-sets.json). */
 
 /* The board look of the Conduction apps declares its own control and card
    radius on `.cn-look-board` (8 and 12), so the set redeclares them there,
@@ -735,9 +724,8 @@ body .cn-files-browser .cn-files-browser__bar {
 	.cn-detail-page__title {
 	font-family: var(--kvk-basis-heading-font-family);
 	font-size: 30px;
-	/* !important: the NL Design heading rule (systems/nldesign/element-overrides.css)
-	   paints every h1-h6 in the surface text colour with !important. */
-	color: var(--kvk-basis-heading-color) !important;
+	/* The shared title rule (--thematiq-detail-title-colored) paints it. */
+	--thematiq-detail-title-color: var(--kvk-basis-heading-color);
 }
 
 /* A late case's header draws its top line red (kvk/DqCaseAnnualAccounts,
@@ -974,8 +962,7 @@ body .cn-files-browser .cn-files-browser__bar {
 	--thematiq-pin-current-weight: 500;
 	--thematiq-pin-current-rail-width: 3px;
 	--thematiq-pin-current-rail-color: var(--kvk-basis-color-action-1-bg-default);
-
-	gap: 6px;
+	--thematiq-pin-gap: 6px;
 }
 
 :root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] {
@@ -1058,28 +1045,8 @@ body .cn-files-browser .cn-files-browser__bar {
 	margin-top: -8px;
 }
 
-/* Advanced shows the filled cog of the board, not Nextcloud's outline. */
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> :first-child
-	.button-vue__icon
-	svg
-	path {
-	d: path(
-		'M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z'
-	);
-}
-
 /* An entry: 42px and square (tokens), 10px in, a 20px icon and a 15px regular
    label 42px into the row (kvk/Sidebar: icon glyph at 27, label at 57). */
-/* The rule on the column's end sits on the navigation box itself, once:
-   a second rule on the inner column made the entries 234px, not 235. */
-:is(#content, #content-vue) .app-navigation:has(#app-navigation-vue),
-:is(#content, #content-vue) #app-navigation-vue.app-navigation {
-	border-inline-end: 1px solid var(--color-border) !important;
-}
-
 /* The create label 500 also on its text, which the NL Design text rule sets. */
 :is(#content, #content-vue)
 	#app-navigation-vue
@@ -1164,21 +1131,14 @@ body .cn-files-browser .cn-files-browser__bar {
 }
 
 /* The board look draws its counts as `.cn-app-nav__count` (grey, red when
-   it asks for attention); the board draws every count orange. */
+   it asks for attention); the board draws every count orange. The 22px
+   shape comes from `--thematiq-nav-count-badge: 1`. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	.counter-bubble__counter:not(#header *),
 :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__count:not(#header *) {
-	box-sizing: border-box;
-	min-width: 22px;
-	height: 22px;
-	padding: 0 6px;
-	border-radius: 11px;
 	background-color: var(--nldesign-component-badge-background-color) !important;
 	color: var(--nldesign-component-badge-color) !important;
-	font-size: 12px;
-	font-weight: 700;
-	line-height: 22px;
 }
 
 :is(#content, #content-vue)
@@ -1192,7 +1152,6 @@ body .cn-files-browser .cn-files-browser__bar {
 	--thematiq-nav-caption-tracking: 0.06em;
 
 	font-family: var(--nldesign-font-family) !important;
-	text-transform: uppercase;
 }
 
 /* "Mijn weergaven" is a plain caption on the board (kvk/Sidebar), without
@@ -1480,8 +1439,6 @@ html {
    274.5, 25px after "Kamer van Koophandel" (divider and gaps); the block's
    6px end padding and its 237px floor pushed it 6px further right. */
 :root body:not(#body-login) #header a.thematiq-brand {
-	--cn-board-brand-width: 0px;
-
 	padding-inline-end: 0 !important;
 }
 
@@ -1564,10 +1521,6 @@ html {
 	.app-menu__grid[data-thematiq-app-menu]
 	> a.app-item
 	.app-item__circle {
-	display: flex;
-	flex: none;
-	align-items: center;
-	justify-content: center;
 	/* The icon itself is the 28px box, 8px inside the board's 44px square
 	   (compdiff measures the box: board 28 at 23px, live was 44 at 15px). */
 	box-sizing: content-box;
@@ -1594,9 +1547,6 @@ html {
 	> a.app-item
 	.app-item__label {
 	color: var(--color-main-text);
-	font-size: 15px;
-	font-weight: 500;
-	line-height: 1.25;
 }
 
 :root
@@ -1605,10 +1555,7 @@ html {
 	.app-menu__grid[data-thematiq-app-menu]
 	> a.app-item
 	.thematiq-app-menu__description {
-	max-width: 100%;
 	color: var(--kvk-basis-color-default-color-subtle);
-	font-size: 12px;
-	line-height: 1.25;
 }
 
 :root
@@ -1628,15 +1575,6 @@ html {
 	.app-item__circle {
 	background: transparent;
 	color: var(--kvk-basis-color-highlight-bg-default);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item--active
-	.app-item__label {
-	font-weight: 500;
 }
 
 :root

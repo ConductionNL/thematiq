@@ -271,13 +271,57 @@ async function request(method, path, body) {
 		},
 		body: body === undefined ? undefined : JSON.stringify(body),
 	})
-	let data = {}
+	return { status: response.status, data: await jsonBody(response) }
+}
+
+/**
+ * The JSON body of an answer, or an empty object when it has none.
+ *
+ * @param {Response} response The answer.
+ * @return {Promise<object>} The body.
+ */
+async function jsonBody(response) {
 	try {
-		data = await response.json()
+		return await response.json()
 	} catch (e) {
-		data = {}
+		return {}
 	}
-	return { status: response.status, data }
+}
+
+/**
+ * The settings path of one set's login grid.
+ *
+ * @param {string} id The set id.
+ * @return {string} The path.
+ */
+function gridPath(id) {
+	return '/settings/login-grid/' + encodeURIComponent(id)
+}
+
+/**
+ * The grid a load answered: the override, else the default, else an empty grid.
+ *
+ * @param {number} status The answer's status.
+ * @param {object} data The answer's body.
+ * @return {object} The grid.
+ */
+function loadedGrid(status, data) {
+	if (status !== 200) {
+		return { widgets: [] }
+	}
+	return data.override || data.default || { widgets: [] }
+}
+
+/**
+ * The message after a save.
+ *
+ * @param {number} status The answer's status.
+ * @return {string} The message.
+ */
+function saveMessage(status) {
+	return status === 200
+		? t(APP_ID, 'Saved. The login page shows it from the next visit.')
+		: t(APP_ID, 'Not saved. Check the marked fields.')
 }
 
 /**
@@ -304,14 +348,8 @@ export function createEditor(activeSet) {
 		state.tokenSet = id
 		state.errors = []
 		state.message = ''
-		const { status, data } = await request(
-			'GET',
-			'/settings/login-grid/' + encodeURIComponent(id),
-		)
-		const grid =
-			status === 200
-				? data.override || data.default || { widgets: [] }
-				: { widgets: [] }
+		const { status, data } = await request('GET', gridPath(id))
+		const grid = loadedGrid(status, data)
 		state.hasOverride = status === 200 && data.override !== null
 		state.formSide = grid.formSide === 'end' ? 'end' : 'start'
 		state.widgets = JSON.parse(JSON.stringify(grid.widgets || []))
@@ -320,27 +358,19 @@ export function createEditor(activeSet) {
 
 	state.save = async () => {
 		state.busy = true
-		const { status, data } = await request(
-			'PUT',
-			'/settings/login-grid/' + encodeURIComponent(state.tokenSet),
-			{ grid: { formSide: state.formSide, widgets: state.widgets } },
-		)
+		const { status, data } = await request('PUT', gridPath(state.tokenSet), {
+			grid: { formSide: state.formSide, widgets: state.widgets },
+		})
 		state.busy = false
 		state.errors =
 			status === 400 && Array.isArray(data.errors) ? data.errors : []
 		state.hasOverride = status === 200 || state.hasOverride
-		state.message =
-			status === 200
-				? t(APP_ID, 'Saved. The login page shows it from the next visit.')
-				: t(APP_ID, 'Not saved. Check the marked fields.')
+		state.message = saveMessage(status)
 	}
 
 	state.reset = async () => {
 		state.busy = true
-		await request(
-			'DELETE',
-			'/settings/login-grid/' + encodeURIComponent(state.tokenSet),
-		)
+		await request('DELETE', gridPath(state.tokenSet))
 		state.busy = false
 		await state.load(state.tokenSet)
 		state.message = t(APP_ID, "The set's own login page is back.")

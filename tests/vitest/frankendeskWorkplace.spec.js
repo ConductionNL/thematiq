@@ -128,6 +128,7 @@ describe('La Frankendesk wears its boards', () => {
 			page_watermark: '1',
 			navigation_entry_style: 'flat',
 			surface_corners: 'square',
+			navigation_settings_icon: 'filled',
 		})
 	})
 
@@ -359,10 +360,10 @@ describe('the La Frankendesk navigation rows', () => {
 
 	it('draws an entry 40px, 12px in, 15px regular, icon 12px from the label', () => {
 		// The values carry !important to beat the workplace layout's 34px/14px.
-		const link = decls('#app-navigation-vue .app-navigation-entry-link')
-		expect(link['font-weight']).toBe('400')
-		// Gap, inset and size are the shared nav-link rule, driven by tokens.
+		// The regular weight is the shared plain-entry rule (navEntryPlain.spec.js).
 		const root = decls(':root')
+		expect(root['--thematiq-nav-entry-plain']).toBe('1')
+		// Gap, inset and size are the shared nav-link rule, driven by tokens.
 		expect(root['--thematiq-nav-link-fixed']).toBe('1')
 		// The row height is the shared entry rule, driven by tokens.
 		expect(root['--thematiq-nav-entry-fixed']).toBe('1')
@@ -395,9 +396,12 @@ describe('the La Frankendesk navigation rows', () => {
 		expect(caption['font-size']).toBeUndefined()
 	})
 
-	it('sets a caption in capitals', () => {
-		expect(decls('.app-navigation-caption__name')['text-transform']).toBe(
-			'uppercase',
+	it('sets a caption in capitals through the shared flag', () => {
+		expect(read('css/token-overrides/frankendesk.css')).toContain(
+			'--thematiq-nav-caption-capitals: 1;',
+		)
+		expect(read('css/component-scopes.css')).toContain(
+			'@container style(--thematiq-nav-caption-capitals: 1)',
 		)
 	})
 
@@ -421,11 +425,8 @@ describe('the La Frankendesk navigation rows', () => {
 	})
 
 	it('spaces rows 2px and a caption 22px, as board Sidebar', () => {
-		expect(
-			decls('.app-navigation-entry-wrapper + .app-navigation-entry-wrapper')[
-				'margin-top'
-			],
-		).toBe('2px')
+		// Rows 2px apart come from the shared plain-entry rule.
+		expect(decls(':root')['--thematiq-nav-entry-plain']).toBe('1')
 		expect(
 			decls('#app-navigation-vue .app-navigation-caption')['margin-top'],
 		).toBe('22px')
@@ -495,7 +496,16 @@ describe('the La Frankendesk navigation rows', () => {
 		expect(tokens['--thematiq-nav-primary-pad']).toBe('20px 14px 14px')
 		const lists = decls(':is(.app-navigation__list, .cn-app-nav__footer-list)')
 		expect(lists.padding).toBe('8px 14px')
-		expect(lists.gap).toBe('0')
+		expect(lists.gap).toBeUndefined()
+		let listGapFixed
+		CSS.walkRules((r) => {
+			if (r.selector === ':root' && r.parent.type === 'root') {
+				r.walkDecls('--thematiq-nav-list-gap-fixed', (d) => {
+					listGapFixed = d.value.trim()
+				})
+			}
+		})
+		expect(listGapFixed).toBe('1')
 		expect(
 			decls('#app-navigation-vue .cn-app-nav__footer-list')['padding-top'],
 		).toBe('0')
@@ -1256,11 +1266,11 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 	})
 
 	it('writes the name 15px medium over a 12px muted purpose line', () => {
-		const name = decls(`${GRID} > a.app-item .app-item__label`)
-		expect(name['font-size']).toBe('15px')
-		expect(name['font-weight']).toBe('500')
+		// The 15px medium name and the 12px line come from the shared entry flag.
+		expect(
+			decls(':root body:not(#body-login)')['--thematiq-app-menu-entry-fixed'],
+		).toBe('1')
 		const line = decls(`${GRID} > a.app-item .thematiq-app-menu__description`)
-		expect(line['font-size']).toBe('12px')
 		expect(line.color).toBe('var(--frankendesk-workplace-muted)')
 	})
 
@@ -1328,13 +1338,15 @@ describe('the La Frankendesk header search', () => {
 		const field = decls((s) =>
 			s.includes('#header:not(#x) :is(.unified-search-input__button'),
 		)
-		expect(field['background-color']).toBe(
-			'var(--frankendesk-workplace-field) !important',
+		// The shared --thematiq-search-fixed rule draws the box; the set gives
+		// only its tokens (frankendeskSearchFieldTokens.spec.js).
+		expect(field['--thematiq-search-fill']).toBe(
+			'var(--frankendesk-workplace-field)',
 		)
-		expect(field['border-bottom']).toBe(
-			'2px solid var(--frankendesk-workplace-field-edge) !important',
+		expect(field['--thematiq-search-border-bottom'].replace(/\s+/g, ' ')).toBe(
+			'2px solid var(--frankendesk-workplace-field-edge)',
 		)
-		expect(field.border).toBe('0 !important')
+		expect(field['--thematiq-search-border']).toBe('0')
 	})
 
 	it('keeps the field at most 394px wide', () => {
@@ -1657,8 +1669,11 @@ describe('the La Frankendesk case page side column', () => {
 				})
 			}
 		})
+		// The 360px column comes from the shared board detail side flag.
+		expect(read('css/token-overrides/frankendesk.css')).toMatch(
+			/--thematiq-board-detail-side-fixed:\s*1;/,
+		)
 		expect(found).toEqual({
-			flex: '0 0 360px',
 			title: 'var(--frankendesk-workplace-ink)',
 		})
 	})
@@ -1686,8 +1701,8 @@ describe('the La Frankendesk case name', () => {
 			}
 		})
 		expect(found).toEqual({
+			'--thematiq-detail-title-color': 'var(--frankendesk-workplace-ink)',
 			'line-height': '36px',
-			color: 'var(--frankendesk-workplace-ink)',
 			lineWeight: '400',
 		})
 	})

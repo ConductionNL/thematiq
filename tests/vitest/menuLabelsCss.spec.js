@@ -84,6 +84,12 @@ describe('show menu labels on the Nextcloud 32 header', () => {
 		expect(scoped).toBe(0)
 	})
 
+	it('sets no font of its own, so labels keep the application typography', () => {
+		const fonts = []
+		css.walkDecls(/^font(-family)?$/, (decl) => fonts.push(decl.parent.selector))
+		expect(fonts).toEqual([])
+	})
+
 	it('makes labels visible', () => {
 		expectImportant(LABEL, {
 			display: 'inline-block',
@@ -152,5 +158,26 @@ describe('show menu labels on the Nextcloud 32 header', () => {
 				'#header nav.app-menu .app-menu-entry--active .app-menu-entry__label',
 			).color,
 		).toBeUndefined()
+	})
+})
+
+describe('show menu labels leave the overflow menu working', () => {
+	// @spec openspec/specs/menu-labels/spec.md#scenario-menu-overflow-icons-preserved
+	it('never hides the overflow trigger or its dropdown', () => {
+		const hidden = []
+		css.walkRules((rule) => {
+			const hides = rule.nodes.some((node) => node.type === 'decl'
+				&& ((node.prop === 'display' && node.value === 'none')
+					|| (node.prop === 'visibility' && node.value === 'hidden')))
+			if (!hides) {
+				return
+			}
+			for (const selector of rule.selectors) {
+				if (/more|overflow|popover|popup/i.test(selector)) {
+					hidden.push(selector.trim())
+				}
+			}
+		})
+		expect(hidden).toEqual([])
 	})
 })

@@ -20,8 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Service;
 
-use OCA\Thematiq\AppInfo\Application;
 use OCA\Thematiq\Capabilities;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\Exception\AssistantMarkException;
 use OCP\IConfig;
 use OCP\IL10N;
@@ -153,24 +153,31 @@ class AssistantMarkService {
 	 * @spec openspec/specs/assistant-approved-mark/spec.md
 	 */
 	public function forUser(IL10N $l10n): array {
-		if ($this->get(key: self::KEY_ENABLED) !== '1') {
-			return ['enabled' => false];
-		}
-
-		$organisation = $this->effectiveOrganisation();
+		$organisation = $this->shownOrganisation();
 		if ($organisation === '') {
 			return ['enabled' => false];
 		}
-
-		$logo = $this->logoFor(organisation: $organisation, l10n: $l10n);
 
 		return [
 			'enabled' => true,
 			'label' => $l10n->t('Approved by %s', [$organisation]),
 			'organisation' => $organisation,
-			'logo' => $logo,
+			'logo' => $this->logoFor(organisation: $organisation, l10n: $l10n),
 		];
 	}//end forUser()
+
+	/**
+	 * The organisation the mark shows, or '' when the mark is off.
+	 *
+	 * @return string The organisation name.
+	 */
+	private function shownOrganisation(): string {
+		if ($this->get(key: self::KEY_ENABLED) !== '1') {
+			return '';
+		}
+
+		return $this->effectiveOrganisation();
+	}//end shownOrganisation()
 
 	/**
 	 * The three values for the configuration bundle.
@@ -228,9 +235,9 @@ class AssistantMarkService {
 			$enabled = '1';
 		}
 
-		$this->config->setAppValue(Application::APP_ID, self::KEY_ORGANISATION, $value['organisation']);
-		$this->config->setAppValue(Application::APP_ID, self::KEY_LOGO, $value['logo']);
-		$this->config->setAppValue(Application::APP_ID, self::KEY_ENABLED, $enabled);
+		$this->config->setAppValue(AppIdentity::APP_ID, self::KEY_ORGANISATION, $value['organisation']);
+		$this->config->setAppValue(AppIdentity::APP_ID, self::KEY_LOGO, $value['logo']);
+		$this->config->setAppValue(AppIdentity::APP_ID, self::KEY_ENABLED, $enabled);
 	}//end applyBundle()
 
 	/**
@@ -383,7 +390,7 @@ class AssistantMarkService {
 	 * @spec openspec/specs/assistant-approved-mark/spec.md
 	 */
 	private function get(string $key): string {
-		return trim((string)$this->config->getAppValue(Application::APP_ID, $key, ''));
+		return trim((string)$this->config->getAppValue(AppIdentity::APP_ID, $key, ''));
 	}//end get()
 
 	/**
@@ -393,7 +400,6 @@ class AssistantMarkService {
 	 */
 	private function emailTheming(): EmailThemingService {
 		$service = $this->container->get(EmailThemingService::class);
-		assert($service instanceof EmailThemingService);
 
 		return $service;
 	}//end emailTheming()
@@ -405,7 +411,6 @@ class AssistantMarkService {
 	 */
 	private function capabilities(): Capabilities {
 		$capabilities = $this->container->get(Capabilities::class);
-		assert($capabilities instanceof Capabilities);
 
 		return $capabilities;
 	}//end capabilities()

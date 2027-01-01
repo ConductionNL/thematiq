@@ -20,13 +20,13 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
 use OCA\Thematiq\Service\Exception\RestrictedSetNotConfirmedException;
 use OCA\Thematiq\Service\Exception\ScheduledSwitchException;
 use OCA\Thematiq\Service\Exception\ScheduledSwitchNotFoundException;
 use OCA\Thematiq\Service\ScheduledSwitchService;
 use OCA\Thematiq\Service\SwitchPlan;
 use OCA\Thematiq\Service\SwitchWindow;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
@@ -68,7 +68,7 @@ class ScheduledSwitchController extends Controller {
 	 *
 	 * @spec openspec/specs/scheduled-switch/spec.md#requirement-the-page-warns-when-switches-may-run-late
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function index(): JSONResponse {
 		return new JSONResponse(['switches' => $this->service->list(), 'status' => $this->service->getStatus()]);
 	}//end index()
@@ -84,7 +84,7 @@ class ScheduledSwitchController extends Controller {
 	 *
 	 * @spec openspec/specs/scheduled-switch/spec.md#requirement-an-administrator-plans-a-switch
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function create(string $tokenSet, string $startAt, ?string $endAt = null): JSONResponse {
 		if ($endAt === '') {
 			$endAt = null;
@@ -126,7 +126,7 @@ class ScheduledSwitchController extends Controller {
 	 *
 	 * @spec openspec/specs/scheduled-switch/spec.md#requirement-an-administrator-cancels-a-planned-switch
 	 */
-	#[AuthorizedAdminSetting(Admin::class)]
+	#[AuthorizedAdminSetting(AdminSetting::CLASS_NAME)]
 	public function cancel(string $id): JSONResponse {
 		try {
 			$this->service->cancel(id: $id);

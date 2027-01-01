@@ -34,6 +34,13 @@ namespace OCA\Thematiq\Service;
 final class ConfigBundleChanges {
 
 	/**
+	 * Counts one section's changes.
+	 *
+	 * @var SectionChangeCounter
+	 */
+	private readonly SectionChangeCounter $counter;
+
+	/**
 	 * The `config` toggles, as both the export and the resolved bundle name them.
 	 *
 	 * @var array<int, string>
@@ -55,6 +62,7 @@ final class ConfigBundleChanges {
 	public function __construct(
 		private readonly ConfigBundleTokenSources $tokenSources,
 	) {
+		$this->counter = new SectionChangeCounter();
 	}//end __construct()
 
 	/**
@@ -220,19 +228,38 @@ final class ConfigBundleChanges {
 	private function extraChanges(array $current, array $extra): array {
 		return [
 			$this->countedIfPresent(section: 'assistantMark', before: ($current['assistantMark'] ?? []), after: ($extra['assistantMark'] ?? null)),
-			$this->countedIfPresent(
-				section: 'documentStyle',
-				before: ['footerLine' => ($current['documentStyle']['footerLine'] ?? '')],
-				after: $this->footerLine(style: ($extra['documentStyle'] ?? null))
-			),
+			$this->footerLineChange(current: $current, extra: $extra),
 			$this->countedIfPresent(section: 'appBrands', before: $this->currentBrands(current: $current), after: ($extra['appBrands'] ?? null)),
-			$this->countedIfPresent(
-				section: 'appMenu',
-				before: (array)($current['appMenu'][AppMenuPolicy::FIELD] ?? []),
-				after: ($extra['appMenu'] ?? null)
-			),
+			$this->countedIfPresent(section: 'appMenu', before: $this->currentMenuPolicy(current: $current), after: ($extra['appMenu'] ?? null)),
 		];
 	}//end extraChanges()
+
+	/**
+	 * The change to the document footer line.
+	 *
+	 * @param array<string, mixed> $current The configuration as it is.
+	 * @param array<string, mixed> $extra The validated extra sections.
+	 *
+	 * @return array<string, mixed>|null The change, null where the bundle brings no footer.
+	 */
+	private function footerLineChange(array $current, array $extra): ?array {
+		return $this->countedIfPresent(
+			section: 'documentStyle',
+			before: ['footerLine' => ($current['documentStyle']['footerLine'] ?? '')],
+			after: $this->footerLine(style: ($extra['documentStyle'] ?? null))
+		);
+	}//end footerLineChange()
+
+	/**
+	 * The app menu policy as it is.
+	 *
+	 * @param array<string, mixed> $current The configuration as it is.
+	 *
+	 * @return array<mixed> The policy.
+	 */
+	private function currentMenuPolicy(array $current): array {
+		return (array)($current['appMenu'][AppMenuPolicy::FIELD] ?? []);
+	}//end currentMenuPolicy()
 
 	/**
 	 * The document footer line a bundle brings.
@@ -488,11 +515,7 @@ final class ConfigBundleChanges {
 	 * @return array<string, mixed>|null The change, or null when nothing changes.
 	 */
 	private function countedIfPresent(string $section, array $before, ?array $after): ?array {
-		if ($after === null) {
-			return null;
-		}
-
-		return $this->counted(section: $section, before: $before, after: $after);
+		return $this->counter->countedIfPresent(section: $section, before: $before, after: $after);
 	}//end countedIfPresent()
 
 	/**
@@ -508,56 +531,6 @@ final class ConfigBundleChanges {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) - Own sets are the one section an import never removes from.
 	 */
 	private function counted(string $section, array $before, array $after, bool $removes = true): array|null {
-		$added = count(array_diff_key($after, $before));
-		$removed = 0;
-		if ($removes === true) {
-			$removed = count(array_diff_key($before, $after));
-		}
-
-		$changed = $this->changedCount(before: $before, after: $after);
-		if (($added + $changed + $removed) === 0) {
-			return null;
-		}
-
-		return ['section' => $section, 'added' => $added, 'changed' => $changed, 'removed' => $removed];
+		return $this->counter->counted(section: $section, before: $before, after: $after, removes: $removes);
 	}//end counted()
-
-	/**
-	 * Count the keys present on both sides whose value differs.
-	 *
-	 * @param array<array-key, mixed> $before The values as they are.
-	 * @param array<array-key, mixed> $after The values the bundle writes.
-	 *
-	 * @return int The number of changed keys.
-	 */
-	private function changedCount(array $before, array $after): int {
-		$changed = 0;
-		foreach (array_intersect_key($after, $before) as $key => $value) {
-			if ($this->canonical(value: $value) !== $this->canonical(value: $before[$key])) {
-				$changed++;
-			}
-		}
-
-		return $changed;
-	}//end changedCount()
-
-	/**
-	 * A value as a string that does not depend on key order.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string The value, JSON-encoded with its keys sorted.
-	 */
-	private function canonical(mixed $value): string {
-		if (is_object($value) === true) {
-			$value = get_object_vars($value);
-		}
-
-		if (is_array($value) === true) {
-			ksort($value);
-			$value = array_map(fn ($item): string => $this->canonical(value: $item), $value);
-		}
-
-		return (string)json_encode($value, JSON_UNESCAPED_SLASHES);
-	}//end canonical()
 }//end class

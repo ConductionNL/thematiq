@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Repair;
 
-use OCA\Thematiq\AppInfo\Application;
+use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCA\Thematiq\Service\AppMenuTopBarTitles;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
@@ -81,7 +81,7 @@ class MigrateMenuLabelsToTopBarTitles implements IRepairStep {
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'thematiq: the menu labels option could not be moved; it keeps being read as it is.',
-				['app' => Application::APP_ID, 'exception' => $e]
+				['app' => AppIdentity::APP_ID, 'exception' => $e]
 			);
 		}//end try
 	}//end run()
@@ -105,6 +105,6 @@ class MigrateMenuLabelsToTopBarTitles implements IRepairStep {
 			$output->info('Moved show_menu_labels into menu.topBarTitles.');
 		}
 
-		$this->config->deleteAppValue(Application::APP_ID, AppMenuTopBarTitles::LEGACY_KEY);
+		$this->config->deleteAppValue(AppIdentity::APP_ID, AppMenuTopBarTitles::LEGACY_KEY);
 	}//end move()
 }//end class

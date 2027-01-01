@@ -18,9 +18,9 @@ declare(strict_types=1);
 
 namespace OCA\Thematiq\Controller;
 
+use OCA\Thematiq\Kernel\Contracts\AdminSetting;
 use OCA\Thematiq\Service\Exception\AppBrandException;
 use OCA\Thematiq\Service\WorkspaceIconService;
-use OCA\Thematiq\Settings\Admin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -65,7 +65,7 @@ class WorkspaceIconController extends Controller {
 	 *
 	 * @spec openspec/specs/mobile-logo-and-touch-icon/spec.md#requirement-an-administrator-sets-a-mobile-logo-and-a-touch-icon
 	 */
-	#[AuthorizedAdminSetting(settings: Admin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSetting::CLASS_NAME)]
 	public function index(): JSONResponse {
 		$status = $this->icons->status();
 		$status['names'] = $this->icons->fileNames();
@@ -82,7 +82,7 @@ class WorkspaceIconController extends Controller {
 	 *
 	 * @spec openspec/specs/mobile-logo-and-touch-icon/spec.md#requirement-an-administrator-sets-a-mobile-logo-and-a-touch-icon
 	 */
-	#[AuthorizedAdminSetting(settings: Admin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSetting::CLASS_NAME)]
 	public function upload(string $kind): JSONResponse {
 		$file = $this->request->getUploadedFile('file');
 		if (empty($file) === true || isset($file['tmp_name']) === false || ($file['error'] ?? 0) !== 0) {
@@ -106,7 +106,7 @@ class WorkspaceIconController extends Controller {
 	 *
 	 * @spec openspec/specs/mobile-logo-and-touch-icon/spec.md#requirement-an-administrator-sets-a-mobile-logo-and-a-touch-icon
 	 */
-	#[AuthorizedAdminSetting(settings: Admin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSetting::CLASS_NAME)]
 	public function remove(string $kind): JSONResponse {
 		try {
 			$this->icons->remove(kind: $kind);

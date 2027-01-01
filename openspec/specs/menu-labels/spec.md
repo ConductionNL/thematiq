@@ -24,36 +24,39 @@ becomes true, `'0'` false) by a repair step on upgrade, and MUST then be removed
 the labels on MUST keep them on.
 
 #### Scenario: Setting stored as enabled
+@e2e exclude covered by tests/Unit/Controller/AppMenuSettingsControllerTest.php::testTheAdministratorStoresTheTopBarTitlesSwitchOnAndOff (phpunit: the stored app value is true)
 - GIVEN an administrator
 - WHEN `POST /apps/thematiq/app-menu/defaults` is called with `{topBarTitles: true}`
 - THEN the app value `menu.topBarTitles` MUST be true
 
 #### Scenario: Setting stored as disabled
+@e2e exclude covered by tests/Unit/Controller/AppMenuSettingsControllerTest.php::testTheAdministratorStoresTheTopBarTitlesSwitchOnAndOff (phpunit: the stored app value is false)
 - GIVEN an administrator
 - WHEN `POST /apps/thematiq/app-menu/defaults` is called with `{topBarTitles: false}`
 - THEN the app value `menu.topBarTitles` MUST be false
 
 #### Scenario: Non-admin access denied
+@e2e exclude the refusal is Nextcloud's own admin-setting check, so the test pins the guard: tests/Unit/Controller/AppMenuSettingsControllerTest.php::testWhoMayCallWhat (phpunit: saveDefaults and resetDefaults carry AuthorizedAdminSetting and never NoAdminRequired)
 - GIVEN a signed-in user who is not an administrator
 - WHEN `POST /apps/thematiq/app-menu/defaults` is called with `{topBarTitles: true}`
 - THEN the request MUST be refused with 403
 - AND the app value `menu.topBarTitles` MUST NOT change
 
 #### Scenario: Default value when not configured
-@e2e exclude a browser cannot remove a stored app value; proven by tests/Unit/Service/AppMenuSettingsTest.php (testTopBarTitlesShipOff)
+@e2e exclude a browser cannot remove a stored app value; proven by tests/Unit/Service/AppMenuSettingsTest.php (testTitlesAndTopBarTitlesAreTheAdministratorsSwitches)
 - GIVEN neither `menu.topBarTitles` nor `show_menu_labels` is stored
 - WHEN the setting is read
 - THEN `topBarTitles` MUST be false
 - AND menu icons MUST be displayed normally (Nextcloud default behaviour)
 
 #### Scenario: Setting persists across restarts
-@e2e exclude a server restart cannot be driven from a browser; the value is an app value, proven by tests/Unit/Service/AppMenuSettingsTest.php (testTopBarTitlesIsStoredForEveryone)
+@e2e exclude a server restart cannot be driven from a browser; the value is an app value, proven by tests/Unit/Service/AppMenuSettingsTest.php (tests/Unit/Controller/AppMenuSettingsControllerTest.php testTheAdministratorStoresTheTopBarTitlesSwitchOnAndOff)
 - GIVEN the administrator switched titles in the top bar on
 - WHEN the Nextcloud server restarts
 - THEN `menu.topBarTitles` MUST still be true
 
 #### Scenario: The former value moves once
-@e2e exclude a repair step on upgrade; proven by tests/Unit/Repair/MigrateMenuLabelsToTopBarTitlesTest.php (testTheFormerValueMovesOnceAndIsRemoved)
+@e2e exclude a repair step on upgrade; proven by tests/Unit/Repair/MigrateMenuLabelsToTopBarTitlesTest.php (testTheOlderValueMovesOnceAndGoes)
 - GIVEN the app value `show_menu_labels` is `'1'` and no `menu.topBarTitles` is stored
 - WHEN the repair step runs
 - THEN `menu.topBarTitles` MUST be true
@@ -68,16 +71,19 @@ rules would put names back into an icon-only workplace menu; the workplace top b
 names itself (apps-menu-settings REQ-TQMT-006).
 
 #### Scenario: Feature enabled loads CSS
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testMenuLabelsLoadFromTopBarTitlesWithTheClassicHeader (phpunit)
 - GIVEN `topBarTitles` is on and the menu style is classic
 - WHEN the theme CSS is injected
 - THEN `show-menu-labels` CSS MUST be loaded
 
 #### Scenario: Feature disabled skips CSS
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testMenuLabelsAreSkippedWhenTopBarTitlesIsOff (phpunit: the stylesheet is neither linked nor inlined)
 - GIVEN `topBarTitles` is off
 - WHEN the theme CSS is injected
 - THEN `show-menu-labels` CSS MUST NOT be loaded
 
 #### Scenario: CSS loading order relative to other conditionals
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testMenuLabelsLoadAfterHideSloganAndTheCustomOverridesFromTopBarTitles (phpunit: the order of the linked files)
 - GIVEN hide_slogan and `topBarTitles` are on and the menu style is classic
 - WHEN the CSS files are loaded
 - THEN hide-slogan MUST be loaded before show-menu-labels
@@ -109,6 +115,7 @@ When the feature is enabled, app menu icons MUST be hidden from both visual disp
 - AND this MUST apply to both built-in Nextcloud apps and third-party apps
 
 #### Scenario: Menu overflow icons preserved
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsCss.spec.js::never hides the overflow trigger or its dropdown
 - GIVEN the show-menu-labels CSS is loaded
 - AND there are more apps than fit in the header
 - WHEN the overflow/more menu button renders
@@ -153,6 +160,7 @@ When the feature is enabled, app menu labels MUST be visible and properly styled
 - AND `vertical-align: middle` for vertical alignment within the header
 
 #### Scenario: Labels use the NL Design font
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::sets no font family, so a label keeps the header font of the active design system
 - GIVEN labels are visible and the nldesign design system is active
 - WHEN text is rendered
 - THEN the font-family MUST inherit from `--nldesign-font-family` (Fira Sans) via the element-overrides layer
@@ -223,6 +231,7 @@ of Layout and options (admin-settings, Show Menu Labels Checkbox), saved through
 - THEN "Show titles in the top bar" MUST be checked
 
 #### Scenario: Checkbox change triggers save
+@e2e exclude the switch is mounted in jsdom with the menu defaults endpoint mocked; vitest tests/vitest/adminLayoutTopBarTitles.spec.js::saves topBarTitles alone for everyone through the menu defaults on Save and says Saved
 - GIVEN an administrator on Layout and options with "Show titles in the top bar" off
 - WHEN they switch it on
 - THEN the app value `menu.topBarTitles` MUST be true
@@ -233,6 +242,7 @@ of Layout and options (admin-settings, Show Menu Labels Checkbox), saved through
 - THEN the switch MUST read "Show titles in the top bar" via `$l->t()` with `role="switch"` and its help text
 
 #### Scenario: Non-admin access denied
+@e2e exclude the refusal is Nextcloud's own admin-setting check, so the test pins the guard: tests/Unit/Controller/AppMenuSettingsControllerTest.php::testWhoMayCallWhat (phpunit: saveDefaults and resetDefaults carry AuthorizedAdminSetting and never NoAdminRequired)
 - GIVEN a signed-in person who is not an administrator
 - WHEN they post `{topBarTitles}` to `POST /apps/thematiq/app-menu/defaults`
 - THEN the request MUST be refused with HTTP 403
@@ -263,6 +273,7 @@ The menu labels feature MUST improve accessibility by providing text-based navig
 The menu labels feature MUST handle varying header widths without breaking the layout.
 
 #### Scenario: Labels on wide viewport
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::never truncates a label: no max-width, ellipsis or clipped overflow on a label rule
 - GIVEN the viewport is wider than 1200px
 - AND 8 apps are installed
 - WHEN the header renders with labels
@@ -270,6 +281,7 @@ The menu labels feature MUST handle varying header widths without breaking the l
 - AND no labels MUST be truncated
 
 #### Scenario: Labels on narrow viewport
+@e2e exclude the rules are read from css/show-menu-labels.css, not a rendered header; vitest tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::keeps an entry at its natural width on a narrow header and tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::hides no label behind a media query, so a narrow viewport only overflows
 - GIVEN the viewport is narrower than 768px
 - AND many apps are installed
 - WHEN the header renders with labels
@@ -287,6 +299,7 @@ The menu labels feature MUST handle varying header widths without breaking the l
 The menu labels and hide slogan features MUST be independently configurable and MUST NOT interfere with each other.
 
 #### Scenario: Both features enabled simultaneously
+@e2e exclude the two stylesheets are read, not a rendered login and header; vitest tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::hide-slogan touches only the guest footer, never the header menu and tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::show-menu-labels touches only the header menu and its popover, never the login footer
 - GIVEN hide slogan is enabled AND show menu labels is enabled
 - WHEN a user navigates from the login page to the dashboard
 - THEN the login page MUST have the slogan hidden
@@ -294,6 +307,7 @@ The menu labels and hide slogan features MUST be independently configurable and 
 - AND both features MUST function correctly together
 
 #### Scenario: Only menu labels enabled
+@e2e exclude the two stylesheets are read, not a rendered login and header; vitest tests/vitest/menuLabelsResponsiveAndIndependence.spec.js::show-menu-labels touches only the header menu and its popover, never the login footer
 - GIVEN hide slogan is disabled AND show menu labels is enabled
 - WHEN the user is on the login page
 - THEN the slogan MUST be visible
@@ -303,6 +317,7 @@ The menu labels and hide slogan features MUST be independently configurable and 
 From Nextcloud 33 the header has no `app-menu-entry` elements: core `AppMenu.vue` renders a waffle button (`.app-menu__waffle`), a button with the current app's icon and name (`.app-menu__current-app`, `.app-menu__current-app-name`), and a popover grid of `.app-item` tiles, each with an `.app-item__label` (`AppMenuItem.vue`). The show-menu-labels stylesheet MUST keep the app names visible on that menu, and MUST keep its Nextcloud 32 rules, because the app supports both. Each half matches nothing on the other server.
 
 #### Scenario: Current app name shown next to the waffle at every width
+@e2e exclude the rules are read from the stylesheet, not a rendered header; vitest tests/vitest/menuLabelsWaffle.spec.js::keeps the current-app button shown at every width, over core's narrow-screen hide and tests/vitest/menuLabelsWaffle.spec.js::shows the current app name next to the waffle
 - GIVEN the show-menu-labels CSS is loaded on Nextcloud 33 or newer
 - AND the viewport is 1024px wide or narrower, where core hides the current-app button with `display: none !important`
 - WHEN the header renders
@@ -312,6 +327,7 @@ From Nextcloud 33 the header has no `app-menu-entry` elements: core `AppMenu.vue
 - AND the waffle MUST stay, because it is the only way to open the app grid
 
 #### Scenario: Grid tiles keep their labels
+@e2e exclude the rules are read from the stylesheet, not a rendered header; vitest tests/vitest/menuLabelsWaffle.spec.js::keeps every grid tile label visible, matched outside #header and tests/vitest/menuLabelsWaffle.spec.js::marks the active app tile by weight, as on Nextcloud 32
 - GIVEN the show-menu-labels CSS is loaded on Nextcloud 33 or newer
 - WHEN the user opens the waffle menu
 - THEN every `.app-menu__popover .app-item__label` MUST have `display: block`, `visibility: visible` and `opacity: 1`, each `!important`

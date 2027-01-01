@@ -46,11 +46,16 @@ describe('kvk widget cards', () => {
 	)
 
 	it('draws a square flat card with a 4px highlight line on top', () => {
-		expect(card['border-radius']).toBe('var(--cn-widget-radius, 0) !important')
+		// Square (a placement's --cn-widget-radius still wins) comes from the
+		// shared --thematiq-widget-card-square rule (widgetCardSquare.spec.js).
+		expect(card['border-radius']).toBeUndefined()
+		expect(kvk).toMatch(/--thematiq-widget-card-square:\s*1;/)
 		expect(card['border-top'].replace(/\s+/g, ' ')).toBe(
 			'var(--cn-widget-accent-width, 4px) solid var(--cn-widget-accent-color, var(--kvk-basis-color-highlight-border-default)) !important',
 		)
-		expect(card['box-shadow']).toBe('none !important')
+		// Flat (main background, no shadow) comes from the shared
+		// --thematiq-widget-card-flat rule (widgetCardFlat.spec.js).
+		expect(kvk).toMatch(/--thematiq-widget-card-flat:\s*1;/)
 	})
 
 	it('sets the title in the heading face and colour', () => {
@@ -125,7 +130,9 @@ describe('kvk widget cards', () => {
 		// The shared flat header (component-scopes.css) pads it 20px 22px 8px
 		// and honours both placement variables; kvk only turns it on.
 		expect(head.padding).toBeUndefined()
-		expect(head['border-bottom']).toBe('0 !important')
+		// The rule under the title row comes off through the shared ruleless flag.
+		expect(head['border-bottom']).toBeUndefined()
+		expect(kvk).toMatch(/--thematiq-widget-header-ruleless:\s*1;/)
 		expect(kvk).toMatch(/--thematiq-widget-header-flat:\s*1;/)
 		expect(kvk).not.toMatch(/--thematiq-widget-header-pad-(top|inline|bottom):/)
 	})
